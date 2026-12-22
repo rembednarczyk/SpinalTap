@@ -1,15 +1,16 @@
 import "./fonts";
 import { degToRad } from "@seki/core";
-import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, captureFrame, whenSceneReady } from "@seki/engine";
+import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
-import { FixedStepLoop, SIM_DT, ground, koiPoint, playerFootstep } from "@seki/sim";
+import { FixedStepLoop, SIM_DT, playerFootstep } from "@seki/sim";
 import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
 import { browserClock } from "./browser-clock";
-import { type DebugApi, createDebugApi } from "./debug-api";
+import type { DebugApi } from "./debug-api";
+import { createFrameLog, wireDebug } from "./debug-wiring";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
@@ -33,6 +34,7 @@ import { feedLookTuning, viewLook } from "./look-tuning";
 import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
+import { bindBackdrop, startReference } from "./reference-mode";
 import { bootParams } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
@@ -194,22 +196,9 @@ const applyControls = (s: typeof settings) => {
   applyEffects(renderer, s);
 };
 
-/** Frames drawn after the renderer updated its camera and city in them (debug `frames()`, G-013). */
-let framesDrawn = 0;
-/** The FPP viewmodel's aim in the last frame drawn, which `capture()` reads (not in a frame posed but skipped). */
-let drawnViewAim = 0;
-/**
- * The sim's tick the last frame was drawn at while the figures run on the simulation's clock (debug
- * `simClock`, ADR-0128 stage 2), else null: each frame then moves their walks, eases and idles by the
- * steps since the last one, none without a step, so a frozen game settles on the same picture each run.
- */
-let simClockTick: number | null = null;
+const frames = createFrameLog();
 /** False while the reference frame waits for its start: the frames update the scene but draw nothing. */
 let drawScene = !reference;
-/**
- * The first frame of a start skips the scene (ADR-0057): the browser paints the loading screen
- * before that frame's update builds the new game's city, which took 1.7 s under SwiftShader.
- */
 /** Where the pad's menu keys go (ADR-0107): the UI's key handlers, and Start to the pause. */
 const padMenu: PadMenuTarget = {
   inControl: () => session.inControl,
@@ -220,6 +209,10 @@ const padMenu: PadMenuTarget = {
 };
 /** The stick's angle for the dialogue wheel (ADR-0107 stage 2), as an event on the window. */
 const padAim = createPadAimFeed((angle) => window.dispatchEvent(new CustomEvent(PAD_AIM_EVENT, { detail: angle })));
+/**
+ * The first frame of a start skips the scene (ADR-0057): the browser paints the loading screen
+ * before that frame's update builds the new game's city, which took 1.7 s under SwiftShader.
+ */
 let loadingPainted = false;
 const loop = new FixedStepLoop(browserClock, {
   update: () => {
@@ -262,8 +255,8 @@ const loop = new FixedStepLoop(browserClock, {
     const tick = session.sim.tick;
     // What is on before Centrum Kultury (ADR-0111 stage 3a): the film's beam and picture, the stage's light.
     feedCkStage(renderer.ckStage, session.sim);
-    renderer.frame(dt, simClockTick === null ? dt : Math.max(0, tick - simClockTick) * SIM_DT);
-    if (simClockTick !== null) simClockTick = tick;
+    renderer.frame(dt, frames.simClock === null ? dt : Math.max(0, tick - frames.simClock) * SIM_DT);
+    if (frames.simClock !== null) frames.simClock = tick;
     const player = renderer.cameraTargetTransform;
     // Her footfalls in the picture lead the footsteps' sound (user notes of 18.11); her gait, stats
     // and clothes make the step itself (user notes of 13.12).
@@ -281,32 +274,12 @@ const loop = new FixedStepLoop(browserClock, {
     if (!drawScene || session.preparing || (!reference && !stage.pacer.canDraw)) return;
     stage.scene.render();
     if (!reference) stage.pacer.drawn();
-    framesDrawn++;
-    drawnViewAim = renderer.rig.viewAim;
+    frames.drawn++;
+    frames.viewAim = renderer.rig.viewAim;
   },
 });
 
-// Title screen backdrop: from the corner of Plac Litewski by the wreck, down the deptak.
-const TITLE_VIEW = { position: ground(146, -49, 2.2), target: ground(232, -64, 3.5) };
-// Reference frame for NPR snapshots: Seki on the deptak in front of Neon Koi, under its sign.
-const REFERENCE_VIEW = { position: koiPoint(2.83, 1.66, 5.59), target: koiPoint(5.5, 1.15, 0.9) };
-const REFERENCE_SPOT = koiPoint(4.6, 0, 0.6);
-
-let lastScreen: string | null = null;
-/** Fixed camera on the title screen and in reference mode; reacts to screen changes only. */
-const applyBackdrop = () => {
-  const screen = ui.getState().screen;
-  if (screen === lastScreen) return;
-  lastScreen = screen;
-  if (screen === "title" || reference) {
-    const view = reference ? REFERENCE_VIEW : TITLE_VIEW;
-    renderer.rig.setReferenceView(view.position, view.target);
-  } else {
-    renderer.rig.setReferenceView(null);
-  }
-};
-ui.subscribe(applyBackdrop);
-applyBackdrop();
+bindBackdrop(ui, renderer.rig, reference);
 
 // Music ducks under conversations; the volumes follow the settings live.
 bindAudioMix(ui, audio, settings);
@@ -325,45 +298,12 @@ bindCrashWatch(window, canvas, () => performance.now(), (r) => {
 
 createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={touchDevice ? input.virtualPad : undefined} version={__APP_VERSION__} />);
 
-const debug = createDebugApi(session, ui, loop, () => probe.sample(), (position, target) => renderer.rig.setReferenceView(position, target),
-  () => renderer.stats.dressedCount,
-  () => renderer.rig.camera.position.y,
-  () => preview.state,
-  () => renderer.stats.modelsLoading,
-  () => renderer.stats.citySettled,
-);
-debug.capture = () => captureFrame(stage);
-debug.camera = () => {
-  const { position: p, rotation: r } = renderer.rig.camera;
-  return { x: p.x, y: p.y, z: p.z, yaw: r.y, pitch: r.x };
-};
-debug.frames = () => framesDrawn;
-debug.simClock = (on) => {
-  simClockTick = on ? session.sim.tick : null;
-  // The film grain is drawn afresh each frame; held, its pattern stays (the reference frame has none).
-  if (!reference) renderer.grading.pipeline.grain.animated = !on;
-};
-debug.viewAim = () => drawnViewAim;
-debug.ownLamps = () => {
-  const id = session.sim.session.driving;
-  const rear = id === null ? null : renderer.vehicles.own.rear(id, 0);
-  return rear && { side: renderer.vehicles.own.hand.side, tail: rear.tail, reversing: rear.backwards, drawn: renderer.vehicles.indicators.drawn };
-};
-debug.probeRenders = () => renderer.stats.wetProbeRenders;
+const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
 
 bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 
-if (reference) {
-  // The snapshot guards the 3D look only; the HUD has its own component tests.
-  uiRoot.style.display = "none";
-  session.newGame();
-  input.enabled = false;
-  loop.paused = true;
-  debug.teleport(REFERENCE_SPOT.x, REFERENCE_SPOT.z, Math.PI - 0.3);
-  session.render(0);
-  ui.setState({ toasts: [] });
-}
+if (reference) startReference({ session, ui, uiRoot, input, loop, debug });
 
 /**
  * The reference frame is a still: rendering stops once it is drawn complete. Under SwiftShader a
