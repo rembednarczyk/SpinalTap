@@ -1,0 +1,1 @@
+Strażnik, który stracił powód walki albo drogę do tropu, wraca do swojej roboty: fala Hebi po śmierci Oyajiego i zasadzka po śmierci Miki odpuszczają, trop bez drogi gaśnie po 20 s, a nieprzytomnego nikt nie budzi przez strop (G-1889, G-1890, G-1895).

@@ -137,6 +137,10 @@ export interface VictimPerception {
 
 export const NO_VICTIM: VictimPerception = { victim: null, distance: Infinity, visible: false };
 
+/** At its lead, on its floor: the spot under a gallery is not the one on it. */
+const arrivedAt = (g: Entity, lead: Vec3): boolean =>
+  Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;
+
 /**
  * Keeps the last known position and the search of one AI up to date (ADR-0029). Seen: the
  * player's position. Alerted out of sight: still tracked for `TRACK_GRACE`, then chased as it
@@ -159,8 +163,7 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
     // Alerted without having seen the player (a hit, a shot, the hack's wave): it knows roughly where.
     if (ai.lost <= TRACK_GRACE || !ai.lastKnown) ai.lastKnown = { ...player.position };
     const lead = ai.lastKnown;
-    const there = Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;
-    if (ai.lost > TRACK_GRACE && (there || ai.lost > GIVE_UP) && !ai.victim) {
+    if (ai.lost > TRACK_GRACE && (arrivedAt(g, lead) || ai.lost > GIVE_UP) && !ai.victim) {
       ai.alerted = false;
       ai.lost = 0;
       ai.search = SEARCH_SECONDS;
@@ -176,7 +179,7 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
     if (ai.search === 0) ai.lastKnown = null;
     return;
   }
-  if (Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE || nowhereFor(ai) > GIVE_UP) ai.search = SEARCH_SECONDS;
+  if (arrivedAt(g, lead) || nowhereFor(ai) > GIVE_UP) ai.search = SEARCH_SECONDS;
 };
 
 /**

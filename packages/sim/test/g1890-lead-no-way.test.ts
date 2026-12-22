@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Vec3 } from "@seki/core";
-import { GIVE_UP, LEAD_ARRIVE, SEARCH_SECONDS, SIM_HZ, type Entity, type Simulation, gangerEntity, w3 } from "../src";
+import { GIVE_UP, SIM_HZ, type Entity, type Simulation, gangerEntity, w3 } from "../src";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { hash, reload, taken } from "./contract-save-helpers";
 import { byKey, teleportPlayer } from "./helpers";
@@ -48,11 +48,11 @@ describe("G-1890: a lead with no way to it", () => {
     const g = guard(sim, post);
     teleportPlayer(sim, offset(sim, 0, -90), 0);
     giveLead(g, lead);
-    const searching = until(sim, GIVE_UP + 5, () => (g.ai!.search ?? 0) > 0);
-    expect(searching).toBeGreaterThan(GIVE_UP - 0.1);
-    expect(searching).toBeLessThan(GIVE_UP + 2);
-    const over = until(sim, SEARCH_SECONDS + 1, () => !g.ai!.lastKnown);
-    expect(over).toBeCloseTo(SEARCH_SECONDS, 0);
+    const searching = until(sim, 25, () => (g.ai!.search ?? 0) > 0);
+    expect(searching).toBeGreaterThan(19.9);
+    expect(searching).toBeLessThan(22);
+    const over = until(sim, 8, () => !g.ai!.lastKnown);
+    expect(over).toBeCloseTo(6, 1);
     expect(until(sim, 5, () => !!g.ai!.lastKnown)).toBe(Infinity);
     expect(flat(g.position, post)).toBeLessThan(0.5);
     // A fresh lead there starts its time anew.
@@ -72,7 +72,8 @@ describe("G-1890: a lead with no way to it", () => {
     const took = until(sim, 60, () => (g.ai!.search ?? 0) > 0);
     expect(took).toBeGreaterThan(GIVE_UP + 5);
     expect(took).toBeLessThan(60);
-    expect(flat(g.position, lead)).toBeLessThan(LEAD_ARRIVE + 0.1);
+    expect(flat(g.position, lead)).toBeLessThan(1.5);
+    expect(flat(g.position, lead)).toBeGreaterThan(1.3);
   }, 10_000);
 
   it("alerted while it waits: it goes after her as a guard that has just lost her, not one about to give up", () => {
