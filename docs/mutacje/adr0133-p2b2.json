@@ -4,7 +4,8 @@
     "packages/sim/test/traffic-driver-profile.test.ts",
     "packages/sim/test/traffic-pass-kerb.test.ts",
     "packages/sim/test/traffic-pass-room.test.ts",
-    "packages/sim/test/traffic-appear-stop-way.test.ts"
+    "packages/sim/test/traffic-appear-stop-way.test.ts",
+    "packages/sim/test/traffic-panic-turn.test.ts"
   ],
   "mutacje": [
     {
@@ -419,6 +420,13 @@
       "testy": [
         "packages/sim/test/traffic-pass-kerb.test.ts"
       ]
+    },
+    {
+      "nazwa": "zawrotka bez ograniczenia przy ucieczce (R6)",
+      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "tekst": "  // A turn round is driven at `TURN_SPEED`, fleeing too: its way is laid out for that speed.\n  if (turning()) want = Math.min(want, TURN_SPEED);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
     }
   ]
 }

@@ -715,7 +715,6 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
   const chase = time.slowed ? Math.min(0, lag) : lag;
   // Never over its lane's limit, a bold driver's share over it (art. 20 PoRD, ADR-0133 question 2: `hurryCap`).
   let want = st.guest ? plan.speed : Math.max(0, Math.min(hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL), tt.v + GAIN * chase));
-  if (turning()) want = Math.min(want, TURN_SPEED);
   // A patrol's crew does not take fright at a shot (its call comes in stage 5 of ADR-0116).
   if (!wreck && !st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
     const kind = coin(v.id, ctx.tick) ? "stop" : "flee";
@@ -726,6 +725,8 @@ const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player
     st.panic.left -= dt;
     if (st.panic.left <= 0) st.panic = null;
   }
+  // A turn round is driven at `TURN_SPEED`, fleeing too: its way is laid out for that speed.
+  if (turning()) want = Math.min(want, TURN_SPEED);
   // A patrol keeping behind the player drives no faster than its watch lets it (`patrolWatchSystem`).
   if (st.patrol) want = Math.min(want, st.patrol.cap);
   // Hit past `WEAK_FROM` its engine leaves it the less of its pace, a wreck's none (ADR-0130 §3).
