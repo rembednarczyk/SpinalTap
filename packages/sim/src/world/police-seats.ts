@@ -31,5 +31,10 @@ export const seatNow = (u: PoliceUnit, key: string, now: "in" | "gone"): void =>
   u.crew.splice(i, 1);
 };
 
-/** Nobody left to get into it: the car stands where it is, on the hunt no more, till it is off the street unseen. */
+/** Nobody left to drive it (G-1896): the car stands where it is, on the hunt no more, till it is off the street unseen. */
 export const deserted = (u: Pick<PoliceUnit, "seats">): boolean => u.seats.every((s) => s === "gone");
+
+/** The one man left in the car sits over to its wheel, by whichever door he got in. */
+export const takeWheel = (u: PoliceUnit): void => {
+  if (u.crew.length === 0 && crewInside(u).length === 1) u.seats = crewSeats(1);
+};

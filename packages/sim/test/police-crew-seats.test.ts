@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { policeCarsOf, policeHearShot } from "../src/systems/police-shots";
 import { crewWitness, unitSees } from "../src/systems/police-sight";
 import type { Simulation } from "../src";
-import { atWheel, beforeCar, called, carOf, crewOf, ctxOf, hunted, kill, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
+import { crewInside, crewSeats, deserted, seatNow, takeWheel } from "../src/world/police-seats";
+import type { PoliceUnit } from "../src/world/police-unit";
+import { atWheel, beforeCar, called, carOf, crewOf, ctxOf, hunted, kill, load, pastCall, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
 import { collect } from "./helpers";
 
 /*
@@ -14,13 +16,18 @@ import { collect } from "./helpers";
 
 beforeAll(() => void tenOClock());
 
-/** A call answered, its crew out, `dead` of them (0 the driver, 1 the other) killed at the place, the rest back in: up to nobody out. */
-const back = (seed: number, dead: readonly number[]): Simulation => {
+/** A call answered, its crew out, `dead` of them (0 the driver, 1 the other) killed at the place. */
+const secured = (seed: number, dead: readonly number[]): Simulation => {
   const sim = called(seed);
   expect(until(sim, () => stage(sim) === "engage" && unitOf(sim)!.acts.length === 0)).toBe(true);
   const crew = crewOf(sim);
   expect(crew).toHaveLength(2);
   for (const i of dead) kill(crew[i]!);
+  return sim;
+};
+/** The rest of it back in: up to nobody out. */
+const back = (seed: number, dead: readonly number[]): Simulation => {
+  const sim = secured(seed, dead);
   expect(until(sim, () => stage(sim) !== "engage" && unitOf(sim)!.crew.length === 0)).toBe(true);
   return sim;
 };
@@ -120,5 +127,82 @@ describe("a shot into a patrol car with its crew in it on a call (G-1893)", () =
     const { sim, assaults } = parked(true);
     shoot(sim);
     expect(assaults.filter((r) => r.crime === "assault")).toHaveLength(0);
+  });
+});
+
+describe("a patrol car back on the hunt after its call (G-1896)", () => {
+  /** Its crew all at its doors or dead, Tessen hunts her, seen 120 m on along the lane: its stages then, and the most of its own men out on its next stop. */
+  const again = (seed: number, dead: readonly number[]): { stages: Set<string>; out: number } => {
+    const sim = secured(seed, dead);
+    const getting = (): boolean => unitOf(sim)!.crew.every((k) => unitOf(sim)!.acts.some((a) => a.key === k));
+    expect(until(sim, () => stage(sim) === "remount" && getting())).toBe(true);
+    const { id } = unitOf(sim)!;
+    const run = { stages: new Set<string>(), out: 0 };
+    const far = pastCall(sim, 120);
+    beforeCar(sim, 40);
+    for (let i = 0; i < 60 * 60; i++) {
+      hunted(sim, far);
+      sim.step();
+      const u = sim.session.police.units.find((o) => o.id === id);
+      if (!u) break;
+      run.stages.add(u.stage);
+      if (run.stages.has("respond")) run.out = Math.max(run.out, u.crew.length);
+      if (u.stage === "engage") break;
+    }
+    return run;
+  };
+
+  it("with its crew dead goes after nobody and lets out no new one (seeds 9, 17)", () => {
+    for (const seed of [9, 17]) {
+      const run = again(seed, [0, 1]);
+      expect(run.out).toBe(0);
+      expect(run.stages.has("respond")).toBe(false);
+    }
+  });
+
+  it("drives nowhere: it stands while she looks at it, off the street once she does not, nobody at its wheel (seed 9)", () => {
+    const sim = back(9, [0, 1]);
+    beforeCar(sim, 12);
+    const at = { ...carOf(sim)!.position };
+    for (let i = 0; i < 20 * 60; i++) sim.step();
+    const car = carOf(sim)!;
+    expect(Math.hypot(car.position.x - at.x, car.position.z - at.z)).toBeLessThan(0.5);
+    const { id } = unitOf(sim)!;
+    const p = sim.player()!;
+    p.yaw += Math.PI;
+    p.prevYaw = p.yaw;
+    expect(until(sim, () => !sim.session.police.units.some((u) => u.id === id), 5)).toBe(true);
+  });
+
+  it("lets out as many as got back in: its driver with the other dead, the two with neither (seed 9)", () => {
+    for (const [dead, out] of [[[1], 1], [[], 2]] as const) {
+      const run = again(9, dead);
+      expect(run.stages.has("dismount"), `dead ${dead.join()}`).toBe(true);
+      expect(run.out, `dead ${dead.join()}`).toBe(out);
+    }
+  });
+});
+
+describe("the seats of a patrol car on a call", () => {
+  const unit = (seats: PoliceUnit["seats"], crew: string[] = []): PoliceUnit => ({ seats, crew }) as unknown as PoliceUnit;
+
+  it("a full crew has both, one alone the wheel; those out keep the order of their keys as each gets in or stays", () => {
+    expect([crewSeats(), crewSeats(1)]).toEqual([["in", "in"], ["in", "gone"]]);
+    const u = unit(["out", "out"], ["a", "b"]);
+    seatNow(u, "a", "in");
+    expect([u.seats, u.crew, crewInside(u)]).toEqual([["in", "out"], ["b"], [0]]);
+    seatNow(u, "a", "gone");
+    expect(u.seats).toEqual(["in", "out"]);
+    seatNow(u, "b", "gone");
+    expect([u.seats, u.crew, deserted(u)]).toEqual([["in", "gone"], [], false]);
+  });
+
+  it("one left in it takes its wheel, once nobody is out; a car with nobody in it nor out is deserted, one with somebody out is not", () => {
+    const wheel = (u: PoliceUnit): PoliceUnit["seats"] => (takeWheel(u), u.seats);
+    expect(wheel(unit(["gone", "in"]))).toEqual(["in", "gone"]);
+    expect(wheel(unit(["out", "in"], ["a"]))).toEqual(["out", "in"]);
+    expect(wheel(unit(["in", "in"]))).toEqual(["in", "in"]);
+    expect(wheel(unit(["gone", "gone"]))).toEqual(["gone", "gone"]);
+    expect([deserted(unit(["gone", "gone"])), deserted(unit(["gone", "out"], ["b"]))]).toEqual([true, false]);
   });
 });

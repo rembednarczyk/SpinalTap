@@ -68,6 +68,15 @@ export const raise = (sim: Simulation, ...flags: string[]): void => {
   holder(sim).domain = { ...holder(sim).domain, flags: [...holder(sim).domain.flags, ...flags] };
 };
 
+/** `d` m on along Grafa's lane past the unit's call. */
+export const pastCall = (sim: Simulation, d: number): Vec3 => {
+  const { at } = unitOf(sim)!.call;
+  const off = (s: number): number => Math.hypot(lanePose(ROUTE, s).x - at.x, lanePose(ROUTE, s).z - at.z);
+  const s = Array.from({ length: Math.floor(ROUTE.length) }, (_, i) => i).reduce((a, b) => (off(b) < off(a) ? b : a));
+  const p = lanePose(ROUTE, s + d);
+  return { x: p.x, y: at.y, z: p.z };
+};
+
 /** She `d` m before the car's nose, facing it: in its crew's eyes, the car in hers. */
 export const beforeCar = (sim: Simulation, d: number, car = carOf(sim)!): void => {
   const at = ground(car.position.x + Math.sin(car.yaw) * d, car.position.z + Math.cos(car.yaw) * d, 0.05);

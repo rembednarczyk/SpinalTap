@@ -2,10 +2,9 @@ import { type CarPose, type Vec3, bodySpec } from "@seki/core";
 import type { Entity } from "./components";
 import type { CrewAct } from "./components/police";
 import type { SimContext } from "./context";
-import { CREW_SIZE, seatNow } from "./police-seats";
+import { CREW_SIZE, crewInside, seatNow, takeWheel } from "./police-seats";
 import type { PoliceDispatch, PoliceUnit } from "./police-unit";
 import { reinforcementEntity, securityKey } from "./reinforcements";
-import { tessenHuntCrew } from "./tessen-squad";
 import { enemyScalingIn } from "./enemy-scaling";
 import { doorTarget, onTheWay, seatInWorld, startAct, stepAct } from "./vehicle/car-act";
 import { doorFacing, doorSpot, exitSpot, nextRound, stepApproach } from "./vehicle/door-approach";
@@ -84,16 +83,14 @@ export const seatsFor = (size: number): number[] =>
   Array.from({ length: Math.ceil(size / CREW_SIZE) }, (_, i) => Math.min(CREW_SIZE, size - i * CREW_SIZE));
 
 /**
- * The crew gets out of the car `car` by their doors with the clip of getting out, then walks to the call's place: the
- * two, or one of the hunt's car short of them (stage 6h, the driver).
+ * The crew in the car `car` (`crewInside`) gets out by their doors with the clip of getting out, then walks to the call's
+ * place: the two, or the one of a hunt's car short of them (stage 6h) or left of them (G-1896: the dead come back in none).
  */
 export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
   const watch = ctx.session.watch;
   // On the car's own level, as in 5b (the walk settles it on the ground); the clip's floor is the ground under the car.
   const [y, floor] = [car.position.y, driveModeOf(car.car).groundUnder(car.car)];
-  const size = tessenHuntCrew(ctx.state.domain.flags, u.id) ?? CREW_SIZE;
-  u.seats = u.seats.map((_, i) => (i < size ? "out" : "gone"));
-  for (let i = 0; i < size; i++) {
+  for (const i of crewInside(u)) {
     const right = i === 1;
     const out = exitSpot(car.car, right);
     watch.sent += 1;
@@ -103,6 +100,7 @@ export const crewOut = (ctx: SimContext, u: PoliceUnit, car: Car): void => {
     ctx.world.add(g);
     const key = securityKey(g.security!);
     u.crew.push(key);
+    u.seats[i] = "out";
     u.acts.push({ key, right, act: startAct("exit") });
     pin(g, car, u.acts[u.acts.length - 1]!, floor);
   }
@@ -153,6 +151,7 @@ export const crewIn = (ctx: SimContext, u: PoliceUnit, car: Car | null, parked: 
       u.acts.push({ key, right, act: startAct("enter", 0, [doorSpot(car.car, right)]) });
     }
   });
+  takeWheel(u);
   return u.crew.length === 0;
 };
 
