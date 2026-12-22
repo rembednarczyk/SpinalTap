@@ -1,0 +1,1 @@
+Dłonie postaci nie mają już stale wyprostowanych palców: palce idą za animacją w staniu, chodzie, biegu, walce, rozmowie, przy telefonie, na drabinie i za kierownicą, a wolna dłoń jest odprężona (G-2017).

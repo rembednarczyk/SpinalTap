@@ -101,7 +101,7 @@ describe("Seki's hands in what she does (G-2017)", () => {
     fists(open, "right").slice(1).forEach((v) => expect(v).toBeLessThan(0.7));
   });
 
-  it("move with a talk's gestures and hold a phone, a can and a broom", () => {
+  it("move with a talk's gestures and hold a phone, a can, a bowl and a broom", () => {
     emptyHanded();
     doing("phone");
     const phone = fists(play("the phone", 1.5), "right");
@@ -109,6 +109,9 @@ describe("Seki's hands in what she does (G-2017)", () => {
     doing("drink");
     play("a drink", 1.2);
     expectHeld(was!, "right", 0.5);
+    doing("eat");
+    play("a meal", 1.2);
+    expectHeld(was!, "left", 0.35);
     doing("sweep");
     play("sweeping", 1.2);
     expectHeld(was!, "right", 0.85);
@@ -177,5 +180,21 @@ describe("Seki's hands in what she does (G-2017)", () => {
     const back = play("seen again", 1 / FPS);
     back.forEach((v, i) => expect(v / FIST_DEGREES[i % 5]!, `finger ${i}`).toBeCloseTo(fingerTarget(rig, i), 1));
     expect(back[1]).toBeLessThan(fight[1]! - 60);
+  });
+
+  it("go slack over the first half second of a death", () => {
+    stage.scene.activeCamera = null;
+    stage.views.setAppearance(1, HANDGUN);
+    play("the handgun out", 1);
+    expect(rig.hold[1]).toBe(1);
+    stage.views.despawn(1, true);
+    const fall = (seconds: number): void => {
+      for (let f = 0; f < seconds * FPS; f++) stage.views.update(1 / FPS);
+    };
+    fall(0.4);
+    // Still going slack: a third of what the fall's clip does with the hand is left.
+    expect(Math.max(...LIMP.map((v, i) => Math.abs(fingerTarget(rig, i) - v)))).toBeGreaterThan(0.1);
+    fall(0.3);
+    LIMP.forEach((v, i) => expect(fingerTarget(rig, i), `finger ${i}`).toBeCloseTo(v, 2));
   });
 });
