@@ -557,3 +557,6 @@ Test phone w e2e/graphics-toggles.spec.ts jako jedyny dawał startowi gry 20 s (
 
 ## ADR-0133 P2b2: objazd w odstępie poniżej 1 m z ograniczoną prędkością (21.12, tryb nocny)
 Weryfikator P2b2: PASS_LEAST 0,5 m (decyzja nocna 21.12) w komentarzu przewiduje przejazd powoli, kod tego nie wymusza. Wybór zalecany: przy odstępie bocznym poniżej 1 m auto przejeżdża z ograniczoną prędkością (rząd living_street, 20 km/h, chyba że ADR-0133 albo docs prawo-drogowe.md wskazują niższą), z testem po obu stronach progu. Opcja odrzucona: zostawić pełną prędkość przy 0,5 m (niezgodne z intencją decyzji i z ostrożnością z art. 23 PoRD).
+
+## Audyt kodu na nowym modelu (22.12, polecenie użytkownika)
+Dodatkowy agent (ponad limit 3 ciężkich) robi audyt samego kodu: tylko odczyt, kolejno zapis, symulacja, zasoby i praca w klatce, kontrakty, martwy i zdublowany kod. Znaleziska idą do rejestru glitchy po sprawdzeniu przez orkiestratora. Audyt luk z 31.10 dotyczył funkcji gry, nie kodu.
