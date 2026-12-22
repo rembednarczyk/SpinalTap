@@ -2,7 +2,7 @@
 
 Odpowiedź na pytanie użytkownika: tak, budynki dostają alternatywne wersje elewacji. Wymyślamy je teraz jako rodziny i reguły w kodzie. Gra nie wymyśla niczego w trakcie: ten sam budynek wygląda tak samo przy każdym uruchomieniu. Obrys, wysokość i miejsce zostają, megabudowle zostają nasze (ADR-0063, ADR-0067).
 
-Rysunek: `rodziny.svg` i `rodziny.png` w tym katalogu. To szkic płaski, bez światła i cieni gry. Różni się od gry w trzech miejscach: Koi ma w grze płaski taras i nadbudowę 18 m zamiast dachu spadzistego, żar grzebienia i sieć świecą na rysunku mocniej, niż pozwala limit 2%, a parter dostaje portale i ramy witryn, których rysunek nie ma.
+Rysunek: `proby/elewacje/rodziny.svg` i `rodziny.png` na gałęzi `proby/generator-22-12`, tam też prototyp i pomiary. To szkic płaski, bez światła i cieni gry. Różni się od gry w trzech miejscach: Koi ma w grze płaski taras i nadbudowę 18 m zamiast dachu spadzistego, żar grzebienia i sieć świecą na rysunku mocniej, niż pozwala limit 2%, a parter dostaje portale i ramy witryn, których rysunek nie ma.
 Skróty: `MC` = `packages/engine/src/renderer/mapcity`, `NPR` = `packages/engine/src/npr`. Liczby z prototypu poza repozytorium (`projekt-pomiar/proto.ts`), który używa siatek i ramek ścian z gry.
 
 ## 1. Rodziny
