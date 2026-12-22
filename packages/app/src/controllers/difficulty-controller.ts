@@ -28,6 +28,11 @@ export class DifficultyController implements DifficultyIntents {
     this.sync();
   }
 
+  /** A new game or a load: the store shows the new game's difficulty. */
+  reset(): void {
+    this.sync();
+  }
+
   /** The store follows the simulation: after a new game, a load, a pause and every change. */
   sync(): void {
     const { ui } = this.deps;

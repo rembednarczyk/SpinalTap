@@ -2,7 +2,7 @@ import type { DomainEvents, EntityId, EventBus } from "@seki/core";
 import { VehicleHud } from "./presenters/vehicle-hud";
 import type { Entity } from "@seki/sim";
 import { type UiState, type UiStore, patchUi } from "@seki/ui";
-import type { PhoneInbox, PhoneQueue } from "./phone";
+import type { PhoneQueue } from "./phone";
 import { CombatFeedback } from "./presenters/combat-feedback";
 import { ContractCards } from "./presenters/contract-cards";
 import { HackingHud } from "./presenters/hacking-hud";
@@ -52,10 +52,6 @@ export class Wave1Hud {
 
   get queue(): PhoneQueue {
     return this.phone.queue;
-  }
-
-  get inbox(): PhoneInbox {
-    return this.phone.inbox;
   }
 
   dispose(): void {
