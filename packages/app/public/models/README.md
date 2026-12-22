@@ -22,4 +22,6 @@ mają puste powiązania. Bez tego pliki ważą 14–21 MB. Polecenie:
 `base-female.vrm`: 15,9 MB → 5,2 MB, bez COLOR_0 już w oryginale. `kurosawa.vrm`: 18,9 MB → 6,3 MB,
 bez COLOR_0 już w oryginale.
 
+Szorty Seki pod spódnicą (`"shorts": true` w `manifest.json`) robi gra z jej własnej siatki, plik się nie zmienia.
+
 Ta obsada zostaje w MVP gry (decyzja z 27.10.2026); własne postacie mogą ją zastąpić później. Wyłączenie: `?models=off`.
