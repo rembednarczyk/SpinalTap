@@ -429,7 +429,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "droga przed zawrotką: hamowanie ×0,5",
+      "nazwa": "droga przed zawrotką: hamowanie ×0.5",
       "plik": "packages/sim/src/systems/traffic-system.ts",
       "tekst": "BRAKE * 1.5, TURN_BRAKE)",
       "zamiana": "BRAKE * 0.75, TURN_BRAKE)",
@@ -450,7 +450,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "TURN_BRAKE ×0,5",
+      "nazwa": "TURN_BRAKE ×0.5",
       "plik": "packages/sim/src/systems/traffic-system.ts",
       "tekst": "const TURN_BRAKE = 12;",
       "zamiana": "const TURN_BRAKE = 6;",
