@@ -1,0 +1,12 @@
+{
+  "opis": "Wybuch ładunku (G-1966, G-1967): przestępstwo, zapis w jego kroku, pancerz i trudność",
+  "testy": ["packages/sim/test/w3-blast.test.ts"],
+  "mutacje": [
+    { "nazwa": "wybuch bez napaści", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "      noteAssault: !!by,", "zamiana": "      noteAssault: false,", "oczekiwanie": "pada" },
+    { "nazwa": "bez pancerza", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), \"torso\")))", "zamiana": "raw", "oczekiwanie": "pada" },
+    { "nazwa": "bez trudności", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "landedDamage(ctx, e, Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), \"torso\"))))", "zamiana": "Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), \"torso\")))", "oczekiwanie": "pada" },
+    { "nazwa": "pancerz także innym", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "  e.player ? landedDamage", "zamiana": "  e.id > 0 ? landedDamage", "oczekiwanie": "pada" },
+    { "nazwa": "zapis bez śmierci po wybuchu", "plik": "packages/sim/src/simulation.ts", "tekst": "deathSystem.run(ctx);", "zamiana": "{}", "oczekiwanie": "pada" },
+    { "nazwa": "zapis bez zgłoszenia", "plik": "packages/sim/src/simulation.ts", "tekst": "    settleOffences(ctx);\n", "zamiana": "", "oczekiwanie": "pada" }
+  ]
+}
