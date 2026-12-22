@@ -619,3 +619,15 @@ Odpowiedzi użytkownika na pytania orkiestratora (AskUserQuestion), 22.12:
 - **Wzrok policji (G-1390):** „Widzą głowę nad dachem”: stojąca Seki jest widoczna ponad autami, kucnięcie ją chowa.
 - **Cel paranoid (G-1851):** „Tak, zawsze okno”: cicha droga istnieje w każdym układzie, strażnik zostaje czujniejszy.
 - Zgody na złoty hash w tych odpowiedziach nie ma; jeśli któraś poprawka go zmieni, pytanie wraca do użytkownika.
+
+## Przegląd otwartych ADR-ów: osiem odpowiedzi (22.12)
+Użytkownik po przeglądzie `docs/plany/przeglad-adr-22-12.md`: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr.” Znaczy to:
+1. **Wyróżnik:** najpierw prognoza pogody Golema w oknie czekania, potem wspomnienie świadka jako 1–3 nieruchome kadry w telefonie.
+2. **Zamykamy:** grafikę realistyczną (0123), przebudowę parkingu Alchemii (0093) i plan 1200 mieszkańców (0081). W zamian 12 stałych bywalców, zaczynając od siedmiu osób z gotowym planem dnia.
+3. **Złoty hash, zgoda z góry na cztery zmiany:** tempo radiowozu (G-1839), śliska jezdnia (G-1939), cicha droga (G-1851), wersja zapisu przy Golemie (0135). Każda ręcznie, z opisem w commicie i po PRZYJĘTE weryfikatora. Inne zmiany hasha wracają do użytkownika.
+4. **Generator postaci (0132):** Mori pierwszy skróconą drogą: jeden styl, włosy i dłonie z szablonu, ocena użytkownika na zrzutach z gry zamiast progu 90%; styl wampirów później.
+5. **Walka z grupą (0089):** bez zmian do czasu gry użytkownika w W-3; bezwładne ciała tylko przy potrąceniach (0075, 0132).
+6. **Światła na skrzyżowaniach (0133):** razem z pierwszeństwem, w drugim PR-ze tego samego etapu (zmienia ustalenie z 19.12).
+7. **Mapa (0114):** najpierw jedna scena i jedno zlecenie w każdej z czterech nowych dzielnic; rozrost po naprawie importu i skończeniu gruntu Starego Miasta.
+8. **Telefon (0079):** cel 30 klatek na sekundę, 60 jako opcja; 15 minut z telefonem użytkownika, gdy przycisk pomiaru będzie gotowy.
+Przyjęte są też połączenia i domknięcia z sekcji 4, liczby robocze z sekcji 3 (bez pomiaru, do sprawdzenia przy budowie) i kolejność z sekcji 6. Wybory z nocy 20.12 (postój 2 m/s, kopnięcie z biegu, ciężki cios z przytrzymania, unik nie chroni przed kulami, ekipa 11–15 m od wraku) obowiązują do uwag użytkownika.
