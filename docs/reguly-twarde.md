@@ -10,6 +10,7 @@
 
 ## Bez god objectów (ADR-0031)
 Plik źródłowy do 500 linii, funkcja i komponent do 120 (ESLint pilnuje; wyjątki tylko dla tabel z danymi). Klasa powyżej 20 metod to god object: zapadka `tools/code-health` trzyma listę z bazą, która tylko spada (`GOD_BASELINE=update` w commicie podziału), a nowa klasa ponad limit to czerwony test. Nowa funkcja w app dostaje własny kontroler i prezenter, w UI wąski interfejs intencji i hook, w engine własną część za fasadą `BabylonRenderer`.
+Ta sama zapadka trzyma pola klasy (20), pola interfejsu (25), linie wykonywane na poziomie modułu (120) i importy pliku (40): baza zgadza się co do jednego i tylko spada, a przelicza ją komenda z `tools/code-health/README.md`.
 
 ## Schemat zapisu
 Zmiana schematu zapisu: podbij `SAVE_SCHEMA_VERSION` i dodaj migrację w `packages/persistence/src/migrations.ts` z testem.

@@ -2,6 +2,8 @@ import { type GameCommand, METRO_PASS_FLAG, type MetroStationId, debit, hasFlag,
 import { type MetroStationDef, kioskAt, metroStation } from "../content/metro";
 import type { Entity } from "./components";
 import type { SimContext, System } from "./context";
+import { clearFocus, closeTalk } from "./focus";
+import { atEase, endOnFoot } from "./on-foot";
 
 /**
  * The metro (ADR-0032, ADR-0034). A ticket bought at a kiosk takes the player off the street:
@@ -24,12 +26,11 @@ const park = (ctx: SimContext, player: Entity, to: MetroStationDef): void => {
   player.yaw = to.arrivalYaw;
   player.prevYaw = to.arrivalYaw;
   player.velocity = { x: 0, y: 0, z: 0 };
-  delete player.fall;
-  delete player.climb;
-  delete player.mantle;
+  endOnFoot(player);
+  atEase(player);
   ctx.session.passenger = player;
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+  // The focus only, and the HUD hears of it from `travelMetro`: a ride found under way (a load) ends no talk and says nothing.
+  clearFocus(ctx.session);
 };
 
 /** Buys the ticket at the kiosk the player stands at and starts the ride, or says why not. */
@@ -60,8 +61,8 @@ export const travelMetro = (ctx: SimContext, cmd: Extract<GameCommand, { type: "
   const arriveTick = ctx.tick + Math.round(seconds / ctx.dt);
   ctx.state.domain = { ...domain, wallet: paid.wallet, metro: { ride: { from: from.id, to: cmd.to, arriveTick } } };
   if (fare > 0) ctx.bus.emit("EddiesChanged", { balance: paid.wallet.eddies, delta: -fare });
-  ctx.session.dialogueActive = false;
-  ctx.session.talkingTo = null;
+  // The line map is a talk with the kiosk; `park` clears the focus.
+  closeTalk(ctx.session);
   park(ctx, player, metroStation(cmd.to));
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   ctx.bus.emit("MetroDeparted", { from: from.id, to: cmd.to, seconds });

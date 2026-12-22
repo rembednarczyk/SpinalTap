@@ -77,6 +77,7 @@ export {
   CARRY_SPEED,
   HIDE_REACH,
   shuttleProgress,
+  wholeRam,
 } from "./systems";
 export { GRAB_PROMPT, TAKEDOWN_PROMPT } from "./world/takedown";
 export { LADDER_DROP_MIN, LADDER_OFF_TIME } from "./world/ladder-off";

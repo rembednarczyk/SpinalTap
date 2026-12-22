@@ -43,4 +43,10 @@ export class EndScreenController implements EndScreenIntents {
     patchUi(this.deps.ui, { endScreen: null });
     this.deps.focus.settle();
   }
+
+  /** Closes the screen without marking it seen or moving the pointer (the panels' registry, `panels.ts`). */
+  closeSilently(): void {
+    this.open = false;
+    patchUi(this.deps.ui, { endScreen: null });
+  }
 }

@@ -1,0 +1,25 @@
+import { ACT_THREE_EPILOGUE, seenFlag } from "@seki/core";
+import type { GameSession } from "../src/game-session";
+import type { PanelId } from "../src/panels";
+
+/** Puts a panel up as the game does, for the tests that go through every panel of the registry (H10). */
+export const openPanel = (session: GameSession, panel: PanelId): void => {
+  const c = session["c"];
+  const by: Record<PanelId, () => void> = {
+    dialogue: () => c.dialogue.open("fixer"),
+    shop: () => c.shop.open("clinic", "mori"),
+    loot: () => c.loot.open("bag"),
+    character: () => c.character.openCharacterScreen("inventory"),
+    phone: () => c.phone.openPhone(),
+    breach: () => c.hack.openBreach("terminal"),
+    metro: () => c.metro.open("doki", false),
+    ride: () => session.bus.emit("MetroDeparted", { from: "doki", to: "kanal", seconds: 30 }),
+    wait: () => c.wait.openWait(),
+    endScreen: () => {
+      session.sim.enqueue({ type: "set-flag", flag: seenFlag(ACT_THREE_EPILOGUE) });
+      session.sim.applyPendingCommands();
+      c.endScreen.showIfDue();
+    },
+  };
+  by[panel]();
+};
