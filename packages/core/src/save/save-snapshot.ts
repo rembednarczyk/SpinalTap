@@ -165,6 +165,7 @@ export interface EntitySnapshot {
   readonly alerted: boolean;
   /**
    * Where an AI last saw the player and the seconds it still looks around there (ADR-0029).
+   * A negative `search` is the seconds an unalerted one has got nowhere on its way there (G-1890).
    * Optional: absent for everyone who is not looking for the player.
    */
   readonly lastKnown?: Vec3;

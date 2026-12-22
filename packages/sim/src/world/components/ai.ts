@@ -24,8 +24,8 @@ export interface DownedBody {
   /** How, when and by whom it was killed (ADR-0119 §1), only on the dead. Saved. */
   readonly death?: CorpseDeath;
   /**
-   * Who has looked at it dead already (an NPC walks over only once): the others still may, so a
-   * passer-by does not keep the security from finding it. Not saved.
+   * Who has looked at it dead already, or found no way to it (an NPC walks over only once): the
+   * others still may, so a passer-by does not keep the security from finding it. Not saved.
    */
   lookedBy: readonly EntityId[];
   /** On the player's shoulder (stage 3): it follows her and nobody sees it lie. */
@@ -60,7 +60,7 @@ export interface GangerAi {
   /**
    * Key of the NPC this ganger was sent to kill (a protection job's wave, an escort's ambush).
    * It goes for the victim, and turns on the player only once alerted and with the player in
-   * sight and range.
+   * sight and range. Gone once that NPC is dead (`forgetDeadVictims`, G-1889).
    */
   readonly victim?: string;
   /**
@@ -81,7 +81,11 @@ export interface GangerAi {
    * look. Saved with the entity.
    */
   lastKnown?: Vec3 | null;
-  /** Seconds it still looks around `lastKnown` before going back to its post. Saved. */
+  /**
+   * Seconds it still looks around `lastKnown` before going back to its post. Below zero, before
+   * that: the seconds it has got nowhere on its way there (G-1890), dropped by a new lead or an
+   * alarm as the rest of a search is. Saved.
+   */
   search?: number;
   /** Seconds the player has been out of its sight while alerted. Saved (`EntitySnapshot.lost`, since v11). */
   lost?: number;
