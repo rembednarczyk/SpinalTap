@@ -135,8 +135,8 @@ describe("rooms behind the windows (ADR-0143)", () => {
       return luma(mean(now!)) / luma(mean(today!));
     };
     expect(bright(true, 0)).toBeGreaterThan(0.85);
-    expect(bright(true, 0.7)).toBeGreaterThan(0.8);
-    expect(bright(false, 0)).toBeGreaterThan(0.75);
+    expect(bright(true, 0.7)).toBeGreaterThan(0.85);
+    expect(bright(false, 0)).toBeGreaterThan(0.85);
   });
 
   it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
@@ -208,6 +208,10 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(luma(jamb.now)).toBeGreaterThan(1.05 * luma(jamb.today));
     // Looked at from the other side that jamb is out of sight: the passage is there, dark.
     expect(luma(at([3 + 0.16 * 3 + 0.12, 1.5], gate, 6, 0.9).now)).toBeLessThan(0.9 * luma(jamb.now));
+    // The jamb is as wide as the wall is deep there: at this look 23 cm of it, then the passage.
+    expect(luma(at([3 + 0.16 * 3 + 0.4, 1.5], gate, 6, -0.9).now)).toBeLessThan(0.9 * luma(jamb.now));
+    // Its outer edge has a line of ink, darker than the jamb it runs along.
+    expect(luma(at([3 + 0.16 * 3 + 0.008, 1.5], gate, 6, -0.9).now)).toBeLessThan(0.8 * luma(jamb.now));
     const [low, high] = [at([4.2, 1.5], gate), at([4.2, 0.8 * 1.25 * 3.2 - 0.1], gate)];
     expect(luma(high.now)).toBeLessThan(0.9 * luma(low.now));
   });

@@ -54,6 +54,7 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
     const wall = { at: [1.4, 122], lit: 0, dist: 200 } as const;
     const [bright, dark] = [pixel("now", { ...wall, n: SOUTH }), pixel("now", { ...wall, n: NORTH })];
     expect(luma(bright) / luma(dark)).toBeGreaterThan(3);
+    expect(luma(bright) / luma(dark)).toBeLessThan(5);
     expect(luma(dark)).toBeLessThan(luma(pixel("today", wall)));
     expect(luma(bright)).toBeLessThan(0.25);
     // Each wall is whole, one side of the moon or the other; of a side the two walls differ by a little.

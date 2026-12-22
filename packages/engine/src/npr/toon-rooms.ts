@@ -56,7 +56,7 @@ float calm(float x, float mean, float wide) {
 
 /** The light's colour k times as bright, deeper rather than greyer: the shade in a room of one light. */
 vec3 dusk(vec3 light, float k) {
-  return light * mix(vec3(1.0), light, 0.55) * k;
+  return light * mix(vec3(1.0), light, 0.4) * k;
 }
 
 /** Somebody seen against the room: head, neck, sloping shoulders and arms; p from the middle between their feet (m). */
@@ -101,7 +101,7 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   float tone = hash(vec2(id, 5.0));
   vec3 paint = light * (tone > 0.72 ? vec3(0.9, 0.97, 1.0) : tone > 0.45 ? vec3(1.0, 0.9, 0.84) : vec3(1.0, 0.97, 0.92));
   vec3 col = paint;
-  if (hit.y > 2.5) col = dusk(paint, 0.42);
+  if (hit.y > 2.5) col = dusk(paint, 0.55);
   else if (hit.y > 1.5) col = paint * 1.02;
   else if (hit.y > 0.5) {
     col = dusk(paint, 0.92);
@@ -118,11 +118,11 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     // The back wall: a door or a wardrobe, a picture, the skirting's darker band.
     float where = 0.2 + 0.6 * hash(vec2(id, 11.0));
     float door = span(at.x, size.x * where - 0.45, size.x * where + 0.45, fine) * cut(-2.05, -at.y, fine);
-    col = mix(col, dusk(paint, 0.55), door);
+    col = mix(col, dusk(paint, 0.68), door);
     float off = size.x * fract(where + 0.45);
     float picture = span(at.x, off - 0.32, off + 0.32, fine) * span(at.y, 1.35, 1.85, fine);
     col = mix(col, paint * vec3(0.5, 0.52, 0.66), picture * (1.0 - door));
-    col *= 1.0 - 0.2 * cut(-0.85, -at.y, fine);
+    col *= 1.0 - 0.12 * cut(-0.85, -at.y, fine);
   }
   // The lamp hangs in the middle of the room: a flex, a shade and the light on the ceiling round it.
   float lz = depth * 0.45;
@@ -154,9 +154,9 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     float open = 0.26 + 0.1 * hash(vec2(id, 29.0)) - 0.09 * smoothstep(pane.w, pane.y, c.y);
     float inside = min(c.x - pane.x, pane.z - c.x);
     float drape = cut(-w * open, -inside, px);
-    vec3 cloth = tone > 0.6 ? vec3(0.95, 0.74, 0.7) : tone > 0.3 ? vec3(1.0, 0.92, 0.8) : vec3(0.8, 0.84, 0.95);
+    vec3 cloth = tone > 0.6 ? vec3(1.0, 0.82, 0.78) : tone > 0.3 ? vec3(1.05, 0.98, 0.86) : vec3(0.88, 0.92, 1.0);
     float folds = calm(step(0.45, fract(inside / 0.13)), 0.55, 0.13 / px);
-    col = mix(col, light * cloth * mix(0.8, 1.06, folds), drape);
+    col = mix(col, light * cloth * mix(0.86, 1.1, folds), drape);
   }
   return col;
 }

@@ -69,7 +69,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
     // The clinic: white cabinets over a counter's height of boxes, a cross between them.
     float cabinet = span(q.y, 1.95, 2.75, px.y);
     float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.6 / px.x);
-    col = mix(col, mix(pale, dusk(light, 0.7), door), cabinet);
+    col = mix(col, mix(dusk(light, 0.62), pale, door), cabinet);
     goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
     goods.a *= span(q.y, 1.12, 1.9, px.y);
     board = span(q.y, 1.06, 1.12, px.y) + span(q.y, 1.48, 1.52, px.y);
@@ -177,7 +177,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   vec2 deep = fine / max(abs(s), vec2(0.12));
   vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
   vec3 col = light;
-  if (hit.y > 2.5) col = dusk(light, 0.62 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
+  if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
   else if (hit.y > 1.5) {
     // Rows of tubes going back; the office has square panels.
     float across = kind > 3.5 && kind < 4.5 ? 0.3 : 0.09;
@@ -187,7 +187,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   } else {
     bool side = hit.y > 0.5;
     col = shopWall(light * 1.04, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
-    if (side) col = col * mix(vec3(1.0), light, 0.3) * 0.9;
+    if (side) col = col * mix(vec3(1.0), light, 0.2) * 0.94;
   }
   float lz = 1.5;
   if (kind > 0.5 && kind < 1.5 && lz < hit.x) {
@@ -213,7 +213,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     }
     if (kind < 1.5 || kind > 3.5) {
       float counter = span(c.x, size.x * 0.12, size.x * 0.75, cp) * cut(-1.02, -c.y, cp);
-      col = mix(col, mix(dusk(light, 0.45), light * 0.8, cut(0.94, c.y, cp)), counter);
+      col = mix(col, mix(dusk(light, 0.62), light * 0.95, cut(0.94, c.y, cp)), counter);
       // The office's screens on the desk.
       float screen = cut(-0.27, -abs(fract(c.x / 1.1) - 0.5) * 1.1, cp) * span(c.y, 1.08, 1.42, cp) * span(c.x, size.x * 0.12, size.x * 0.75, cp) * step(3.5, kind) * step(kind, 4.5);
       col = mix(col, dusk(light, 0.3), screen);

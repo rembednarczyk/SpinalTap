@@ -164,6 +164,9 @@ describe("the painted ink (ADR-0143)", () => {
       for (let y = 0; y < px; y++) expect(inked(0, y), `${px} px, row ${y}`).toBe(0);
       expect(inked(0, -1)).toBeGreaterThan(0.9);
     }
+    // Four pixels under the edge and two over it: the narrow side alone is reason enough.
+    picture = (_, y) => (y >= 0 && y < 6 ? { d: 6, n: y < 4 ? [0, -1, 0] : EYEWARD, mark: INK_MARK.glow } : { d: 6.05, n: EYEWARD });
+    expect(inked(0, 3)).toBe(0);
   });
 
   it("breathes slowly: the hand hardly changes over a few centimetres and does over a few metres", () => {
