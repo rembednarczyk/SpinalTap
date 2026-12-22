@@ -32,7 +32,7 @@ Woda zachowuje się jak prawdziwa (miejsce, ciemnienie, odbicie, deszcz), a jest
 ### 3. Odbicia według jakości (ADR-0036)
 - **low (telefon):** bez sondy; strefa „mokro” i pasy odbić neonów przycięte do maski. Zero nowych wywołań rysowania i siatek.
 - **medium:** sonda z korekcją paralaksy (rzut na prostopadłościan ulicy), więc neon odbija się pod szyldem; Fresnel w stojącej wodzie.
-- **high:** dodatkowo własne odbicie w przestrzeni ekranu na buforze głębi, tylko w masce stojącej wody, w połowie rozdzielczości, ze sondą jako zapasem.
+- **high:** sonda jak w medium. Własne odbicie w przestrzeni ekranu (SSR) skreślone (decyzja użytkownika 22.12).
 
 ### 4. Deszcz i czas
 - Kręgi od kropli (animowana mapa normalnych z atlasu klatek) tylko w stojącej wodzie i tylko w deszczu; bez deszczu lekka zmarszczka.
@@ -41,14 +41,13 @@ Woda zachowuje się jak prawdziwa (miejsce, ciemnienie, odbicie, deszcz), a jest
 
 ## Etapy (osobne PR-y)
 1. **Maska i strefa „mokro”.** Testy bez przeglądarki: pokrycie jezdni 5–12%, przy krawężniku więcej niż na osi, zero na zebrach, dachach i ścianach, ta sama maska przy każdym uruchomieniu; migawka NPR aktualizowana świadomie; budżety npr-perf i phone-low bez wzrostu.
-2. **Sonda z paralaksą i Fresnel** (medium, high).
+2. **Sonda z paralaksą i Fresnel** (medium, high). Najpierw kadr testowy z kałużą, bo dzisiejsza migawka NPR nie widzi odbicia sondy (G-1128).
 3. **Kręgi deszczu, rozbryzgi pod stopą, wysychanie.**
-4. **Własne SSR wody na high** z pomiarem czasu klatki (raport) i bramką wywołań rysowania.
+4. Skreślony (decyzja użytkownika 22.12): własne SSR wody na high.
 
 Przed etapem 1: plansza „przed / cel” z obecnego zrzutu do akceptacji kierunku przez użytkownika.
 
 ## Konsekwencje
 - Etap 1 daje największą zmianę wyglądu najmniejszym kosztem i działa na telefonie.
 - Maska w kanale wierzchołka gruntu: siatki gruntu rosną o jeden atrybut; `map-ground-golden` zmienia się świadomie (opis w commicie).
-- Ryzyko etapu 4: koszt na słabszych kartach; zostaje wyłącznie na high, z możliwością wyłączenia w opcjach.
 - Kolorystyka dzielnic (`district-palette.ts`) dostaje odcień wody „mokro” na dzielnicę.

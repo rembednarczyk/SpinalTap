@@ -1,6 +1,6 @@
 # ADR-0114: Skalowanie mapy na cały Lublin
 
-Status: przyjęty kierunek (decyzja użytkownika 4.12), etapy do zrobienia.
+Status: Przyjęty kierunek (decyzja użytkownika 4.12), rozrost wstrzymany od 20.12. E0–E2, E3a, E4 i pilot E5 są w main; E3b, E3c i kolejne dzielnice czekają na warunki z sekcji „Warunki wznowienia”.
 
 ## Kontekst
 Użytkownik chce zmapować cały Lublin (ok. 147 km²). Kolejność według decyzji z 4.12 (`docs/decyzje.md`):
@@ -52,6 +52,14 @@ Różnice wobec wzorców i dlaczego:
   - Baza skanu podzielona na pliki per kafel.
   - Kontrole krawędzi kafli wyłączone do decyzji o scaleniu (decyzja 4.12).
 - **E5. Pilot.** Jedna nowa dzielnica surowo przez cały proces, z pomiarem czasu każdego kroku. Wycena z 4.12 dostaje realne tempo.
+
+### Warunki wznowienia (22.12)
+
+Zastępują etapy rozrostu (decyzja użytkownika 22.12). Magazyn wyciągów (E3b, E3c) zostaje na później, od ok. 10 km². Najpierw po jednej scenie i jednym zleceniu w każdej z czterech nowych dzielnic: Dolina Czechówki, Podwale, Niecała, Chopina. Nowe dzielnice wracają, gdy wszystkie warunki są spełnione:
+1. Grunt Starego Miasta skończony, ADR-0104 E6 w main.
+2. „Następne kroki” 1 i 2 pilota E5 w main: numery ulic i ruchu liczone w kaflu, dzielnica zgłaszana w jednym miejscu.
+3. G-1752 naprawione: powrót patrolu do 300 s (na gałęzi próbnej było 389 s).
+4. Import nie dodaje nowych rodzajów wpisów w skanie.
 
 ### E0: kontrakt (4.12, gałąź feat/mapa-kafle-e0)
 
