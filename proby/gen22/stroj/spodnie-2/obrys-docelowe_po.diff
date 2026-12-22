@@ -1,0 +1,221 @@
+--- a/packages/engine/src/npr/toon-material-factory.ts
++++ b/packages/engine/src/npr/toon-material-factory.ts
+@@ -51,6 +51,7 @@
+   skin: ["#a27272", "#704858"],
+   cloth: ["#7480a0", "#444c6c"],
+   hair: ["#6d7390", "#4c5270"],
++  canvas: ["#a4968c", "#6e6460"],
+   eye: ["#d8d4e2", "#c0bccc"],
+ } as const;
+ export type SheetTone = keyof typeof SHEET_TONES;
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -423,6 +423,7 @@
+   vec3 lit = ambientColor + sunColor * mix(0.3, 1.0, thrown.x) + fillColor * fill * sheetParams.y;
+ #else
+   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
++  float sunlit = moon;
+   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
+   if (fill > 0.0) {
+     vec3 key = normalize(v + vec3(0.0, 0.35, 0.0));
+@@ -512,13 +513,26 @@
+ #endif
+   vec3 color = paint * lit + spec + emissiveColor;
+ 
+-  float fres = 1.0 - max(dot(n, v), 0.0);
++  // The rim is light behind the silhouette. Smoothed normals turn it on in hollows too (a crotch, under a
++  // buttock, an armpit), as pale patches inside the figure, so the surface itself must turn away from the eye
++  // and must curve like a bulge: going deeper along it the normal turns away, in a hollow it turns back.
++  // It is a line, not a side: a limb seen almost end-on would light up whole, so only the last two centimetres count.
++  // It falls from above and behind: undersides get none, and in the shade (the body's own too) it is dim.
++  float facing = dot(n, v);
++  float fres = 1.0 - max(facing, 0.0);
++  float turned = abs(dot(normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)) + 1e-12), v));
++  vec2 deeper = vec2(dFdx(dist), dFdy(dist));
++  float bend = dot(vec2(dFdx(facing), dFdy(facing)), deeper) / max(dot(deeper, deeper), 1e-12);
++  vec3 pixel = dFdx(vWorldPos) - v * dot(dFdx(vWorldPos), v);
++  float edge = max(facing, 0.0) * length(pixel) / max(length(vec2(dFdx(facing), dFdy(facing))), 1e-5); // metres to the outline
++  float silhouette = (1.0 - smoothstep(0.5, 0.65, turned)) * (1.0 - smoothstep(0.0, 2.0, bend)) * smoothstep(-0.35, -0.05, n.y) * (1.0 - smoothstep(0.012, 0.026, edge));
++  silhouette = mix(1.0, silhouette, step(0.01, fill)); // characters only: the city's surfaces keep the plain rim
+ #ifdef SHEET
+   // A light behind the figure, across from the key: a hard sliver on one side only.
+-  float back = smoothstep(0.6, 0.63, fres) * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eye * 0.62 - side * 0.7)));
++  float back = smoothstep(0.6, 0.63, fres) * silhouette * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eye * 0.62 - side * 0.7)));
+   color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * sheetParams.z * step(0.01, rimStrength));
+ #else
+-  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
++  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * silhouette * rimStrength * (0.35 + 0.65 * sunlit);
+ #endif
+ 
+   if (windows > 0.5 && abs(n.y) < 0.5) {
+--- a/packages/engine/src/renderer/character-models.ts
++++ b/packages/engine/src/renderer/character-models.ts
+@@ -41,6 +41,7 @@
+   readonly name: string;
+   readonly wearing: Wearing;
+   readonly donors: Donors;
++  readonly armsOut?: number;
+ }
+ 
+ const NO_DONORS: Donors = { torso: [], legs: [] };
+@@ -178,7 +179,7 @@
+     const pooled = this.pool.get(poolKey)?.pop();
+     const ready = needs ? this.donorsReady.get(spec.url) : NO_DONORS;
+     if (pooled && ready) {
+-      this.attach(rig, pooled, { url: spec.url, poolKey, who, name, wearing, donors: ready });
++      this.attach(rig, pooled, { url: spec.url, poolKey, who, name, wearing, donors: ready, armsOut: spec.armsOut });
+       return;
+     }
+     this.loading.set(rig, spec.url);
+@@ -189,7 +190,7 @@
+           this.giveBack(wearing);
+           return this.pooled(model, poolKey);
+         }
+-        this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors });
++        this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors, armsOut: spec.armsOut });
+       })
+       .catch((err: unknown) => {
+         this.loading.delete(rig);
+@@ -295,7 +296,7 @@
+ 
+   private attach(rig: CharacterRig, model: ModelInstance, at: Attach): void {
+     model.root.setEnabled(true);
+-    const retarget = HumanoidRetarget.create(rig, model.root, model.prefix);
++    const retarget = HumanoidRetarget.create(rig, model.root, model.prefix, at.armsOut);
+     if (!retarget) {
+       console.warn(`[models] ${at.poolKey}: no humanoid bones found, keeping the procedural ${at.who}`);
+       this.giveBack(at.wearing);
+--- a/packages/engine/src/renderer/model-library.ts
++++ b/packages/engine/src/renderer/model-library.ts
+@@ -37,6 +37,8 @@
+   readonly run?: string;
+   readonly preset?: PresetName;
+   readonly outline?: boolean;
++  /** Degrees a hanging arm leans out from the body at least, for fuller hips than the rig's (the hands stay clear of them). */
++  readonly armsOut?: number;
+   /**
+    * Which look of the file (ADR-0076 §3, `variantOf`): 0 is the file's own, 1..16 the
+    * background's, the named characters' from 100 up. Part of the pool key.
+@@ -132,7 +134,7 @@
+    * top (a one-piece dress too), trousers or skirt, and the tie or bow over the top. Null for the eyes, mouth, shoes and the rest.
+    */
+   readonly part: ModelPart | null;
+-  readonly tone: "skin" | "cloth" | "hair" | "eye";
++  readonly tone: "skin" | "cloth" | "hair" | "eye" | "canvas";
+   readonly shade: Texture | null;
+   /** The VRoid base the material belongs to ("F00", "M00"), from its name; null for other files. */
+   readonly family: string | null;
+@@ -190,7 +192,7 @@
+     outline: mode < 2 && m?.backFaceCulling !== false && !/face|eye|mouth|lash|brow|highlight/i.test(m?.name ?? ""),
+     garment: /tops/i.test(m?.name ?? "") ? "torso" : /bottoms/i.test(m?.name ?? "") ? "legs" : null,
+     part: partOf(m?.name ?? ""),
+-    tone: /_SKIN\b/.test(m?.name ?? "") ? "skin" : /_HAIR(\b|_)|facebrow|eyelash/i.test(m?.name ?? "") ? "hair" : /_EYE\b|_FACE\b|Szklo/.test(m?.name ?? "") ? "eye" : "cloth",
++    tone: /_SKIN\b/.test(m?.name ?? "") ? "skin" : /_HAIR(\b|_)|facebrow|eyelash/i.test(m?.name ?? "") ? "hair" : /_EYE\b|_FACE\b|Szklo/.test(m?.name ?? "") ? "eye" : /bottoms/i.test(m?.name ?? "") ? "canvas" : "cloth",
+     shade: (m?.ambientTexture ?? null) as Texture | null,
+     family: /^([FM]\d\d)_/.exec(m?.name ?? "")?.[1] ?? null,
+     cut: /^([FM]\d\d_\d{3})_/.exec(m?.name ?? "")?.[1] ?? null,
+--- a/packages/engine/src/renderer/model-rig.ts
++++ b/packages/engine/src/renderer/model-rig.ts
+@@ -7,6 +7,7 @@
+ import type { ArmReach } from "./two-hand-grip";
+ 
+ const IDENTITY = Matrix.Identity();
++const DOWN = new Vector3(0, -1, 0);
+ 
+ /** Humanoid bones driven by the procedural rig. Upper limbs come before their lower limbs. */
+ const DRIVEN = ["head", "upperLegL", "lowerLegL", "upperLegR", "lowerLegR", "upperArmL", "lowerArmL", "upperArmR", "lowerArmR"] as const;
+@@ -72,6 +73,8 @@
+ 
+ interface DrivenBone {
+   readonly node: TransformNode;
++  /** Which arm it belongs to: 0 left, 1 right; undefined: neither. */
++  readonly arm?: 0 | 1;
+   readonly joints: TransformNode[];
+   /** Bind rotation in model (glTF) space, already turned from T/A-pose to arms and legs down. */
+   readonly rest: Matrix;
+@@ -99,17 +102,20 @@
+   private headY = 0;
+   private hipY = 0;
+   private broad = false;
++  /** Radians each hanging arm is turned out from the body (left, right), this frame. */
++  private readonly out: [number, number] = [0, 0];
+ 
+   private constructor(
+     private readonly root: TransformNode,
+     private readonly rig: CharacterRig,
++    private readonly armsOut: number,
+   ) {}
+ 
+   /** Returns null when the model has no recognisable legs and arms. */
+-  static create(rig: CharacterRig, root: TransformNode, prefix = ""): HumanoidRetarget | null {
++  static create(rig: CharacterRig, root: TransformNode, prefix = "", armsOut = 0): HumanoidRetarget | null {
+     const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
+     if (!DRIVEN.every((k) => found[k])) return null;
+-    const self = new HumanoidRetarget(root, rig);
++    const self = new HumanoidRetarget(root, rig, (armsOut * Math.PI) / 180);
+     const handOf = (side: "L" | "R") =>
+       found[`lowerArm${side}`]!.getChildren((n): n is TransformNode => (HAND[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0] ?? null;
+     const hands = { L: handOf("L"), R: handOf("R") };
+@@ -147,7 +153,7 @@
+         rest = bind;
+       }
+       restOf.set(key, rest);
+-      self.bones.push({ node, joints: joints[key], rest });
++      self.bones.push({ node, joints: joints[key], rest, ...(key.includes("Arm") ? { arm: key.endsWith("L") ? (0 as const) : (1 as const) } : {}) });
+     }
+     // Hands turn at the rig's wrists (a long gun's grip, G-282) and keep their bind turn against the forearm.
+     for (const side of ["L", "R"] as const) {
+@@ -156,7 +162,7 @@
+       const lower = found[`lowerArm${side}`]!;
+       const rest = self.modelRotation(hand).multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerArm${side}`)!);
+       const wrist = side === "L" ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+-      self.bones.push({ node: hand, joints: wrist, rest });
++      self.bones.push({ node: hand, joints: wrist, rest, arm: side === "L" ? 0 : 1 });
+       const curl = FingerCurl.create(hand, side === "L" ? "l" : "r", (n) => self.modelRotation(n), down, (name) => normaliseBoneName(name, prefix));
+       if (curl) self.fingers.push({ side: side === "L" ? 0 : 1, curl });
+     }
+@@ -191,6 +197,23 @@
+     return self;
+   }
+ 
++  /**
++   * The procedural walk and run tuck the arms 4 degrees in, the clips let them hang close: a model with fuller hips
++   * has its hands in them. A hanging arm that leans out less than `armsOut` is turned out to it; an arm raised or
++   * with a weapon drawn stays as posed.
++   */
++  private spread(): void {
++    if (this.armsOut === 0) return;
++    const free = (1 - (this.rig.aiming ? this.rig.drawn : 0)) * (1 - this.rig.guard) * (this.rig.grip || this.rig.handsBusy ? 0 : 1);
++    [this.rig.armL, this.rig.armR].forEach((arm, i) => {
++      const side = i === 0 ? -1 : 1;
++      const along = Vector3.TransformNormal(DOWN, localRotation(arm, new Matrix()));
++      const hangs = Math.min(1, Math.max(0, (-along.y - 0.5) / 0.3));
++      const lean = Math.asin(Math.min(1, Math.max(-1, along.x * side)));
++      this.out[i as 0 | 1] = side * Math.max(0, this.armsOut - lean) * hangs * free;
++    });
++  }
++
+   /** Applies the rig's current joint rotations. Call after `animateRig`. */
+   update(): void {
+     this.updateFrame();
+@@ -200,10 +223,12 @@
+     const delta = new Matrix();
+     const local = new Matrix();
+     const q = new Quaternion();
++    this.spread();
+     for (const b of this.bones) {
+       // Joint rotation relative to the body: child local first, then its parents.
+       Matrix.IdentityToRef(delta);
+       for (let i = b.joints.length - 1; i >= 0; i--) delta.multiplyToRef(localRotation(b.joints[i]!, joint), delta);
++      if (b.arm !== undefined && this.out[b.arm] !== 0) delta.multiplyToRef(Matrix.RotationZToRef(this.out[b.arm], joint), delta);
+       // Body space -> model space: conjugate by the model frame.
+       this.toBody.multiplyToRef(delta, tmp);
+       tmp.multiplyToRef(this.toBody.transpose(), delta);
+@@ -222,6 +247,7 @@
+       // model's scale and glTF mirror so that R stays a proper rotation.
+       Matrix.IdentityToRef(delta);
+       for (let i = h.joints.length - 1; i >= 0; i--) delta.multiplyToRef(localRotation(h.joints[i]!, joint), delta);
++      if (this.out[1] !== 0) delta.multiplyToRef(Matrix.RotationZToRef(this.out[1], joint), delta);
+       delta.multiplyToRef(this.toBody.transpose(), tmp);
+       const hand = this.modelRotation(h.hand).transpose();
+       const rs = this.root.scaling;

@@ -1,0 +1,33 @@
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -376,6 +376,7 @@
+ #endif
+ 
+   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
++  float sunlit = moon;
+   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
+   if (fill > 0.0) {
+     vec3 key = normalize(v + vec3(0.0, 0.35, 0.0));
+@@ -451,8 +452,20 @@
+   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
+   vec3 color = paint * lit + spec + emissiveColor;
+ 
+-  float fres = 1.0 - max(dot(n, v), 0.0);
+-  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
++  // The rim is light behind the silhouette. Smoothed normals turn it on in hollows too (a crotch, under a
++  // buttock, an armpit), as pale patches inside the figure, so the surface itself must turn away from the eye
++  // and must curve like a bulge: going deeper along it the normal turns away, in a hollow it turns back.
++  // It is a line, not a side: a limb seen almost end-on would light up whole, so only the last centimetre counts.
++  // It falls from above and behind: undersides get none, and in the shade (the body's own too) it is dim.
++  float facing = dot(n, v);
++  float fres = 1.0 - max(facing, 0.0);
++  float turned = abs(dot(normalize(cross(dFdx(vWorldPos), dFdy(vWorldPos)) + 1e-12), v));
++  vec2 deeper = vec2(dFdx(dist), dFdy(dist));
++  float bend = dot(vec2(dFdx(facing), dFdy(facing)), deeper) / max(dot(deeper, deeper), 1e-12);
++  vec3 pixel = dFdx(vWorldPos) - v * dot(dFdx(vWorldPos), v);
++  float edge = max(facing, 0.0) * length(pixel) / max(length(vec2(dFdx(facing), dFdy(facing))), 1e-5); // metres to the outline
++  float silhouette = (1.0 - smoothstep(0.5, 0.65, turned)) * (1.0 - smoothstep(0.0, 2.0, bend)) * smoothstep(-0.35, -0.05, n.y) * (1.0 - smoothstep(0.008, 0.018, edge));
++  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * silhouette * rimStrength * (0.35 + 0.65 * sunlit);
+ 
+   if (windows > 0.5 && abs(n.y) < 0.5) {
+     float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
