@@ -1,6 +1,6 @@
-import { DIFFICULTY_PRESETS, type DifficultyPresetId, type DomainState, type Vec3, contractTag } from "@seki/core";
+import { DIFFICULTY_PRESETS, type DifficultyPresetId, type DomainState, type SaveSnapshot, type Vec3, contractTag } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type Entity, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, w3 } from "../src";
+import { type Entity, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, stateHash, w3 } from "../src";
 import { gangerAt, plac } from "./corpse-scenes";
 import { run, teleportPlayer } from "./helpers";
 import { crimes, record } from "./strike-helpers";
@@ -17,7 +17,7 @@ const YARD = w3(2585, 0, 415);
 
 type Blast = { sim: Simulation; blow: (steps?: number) => void };
 
-/** The loud way with one charge on S2, the job's guards away; `blow` lights it off, `steps` pass. She stands at `at`. */
+/** The loud way with one charge on S2, the job's guards dead; `blow` lights it off, `steps` pass. She stands at `at`. */
 const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): Blast => {
   const sim = Simulation.create({ seed: 3 });
   teleportPlayer(sim, W3_CORE_BLIND_SPOT, 0);
@@ -25,7 +25,8 @@ const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): B
   sim.enqueue({ type: "accept-contract", kind: "sabotage" });
   sim.step();
   const c = sim.domain.contracts.active!;
-  for (const e of [...sim.world]) if (e.tag === contractTag(c.id)) sim.world.remove(e);
+  for (const e of [...sim.world]) if (e.tag === contractTag(c.id)) e.health = { current: 0, max: e.health!.max };
+  sim.step();
   teleportPlayer(sim, at, Math.PI);
   sim.step();
   return {
@@ -33,7 +34,7 @@ const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): B
     blow: (steps = 60) => {
       const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
       const d = patch(holder.domain);
-      holder.domain = { ...d, contracts: { ...d.contracts, active: { ...c, route: "loud", charges: ["S2"], fuseTick: sim.tick } } };
+      holder.domain = { ...d, contracts: { ...d.contracts, active: { ...d.contracts.active!, route: "loud", charges: ["S2"], fuseTick: sim.tick } } };
       run(sim, steps);
     },
   };
@@ -63,6 +64,22 @@ describe("her charge is a crime as her shot is (G-1966)", () => {
     };
     expect(deed(YARD)).toEqual({ of: ["assault", "murder"], known: true });
     expect(deed(byS2(4))).toEqual({ of: ["assault", "murder"], known: false });
+  });
+
+  it("saved in the step of the blast, the assault and the murder are the same after a load", () => {
+    const { sim, blow } = charged(YARD);
+    const w = worker(sim, 1);
+    const reports = record(sim, "CrimeReported");
+    blow(1);
+    expect(w.health!.current).toBe(0);
+    sim.calmForSave();
+    expect(reports.map((r) => r.crime)).toContain("murder");
+    const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot);
+    for (let i = 0; i < 30; i++) {
+      sim.step();
+      loaded.step();
+      expect(stateHash(loaded.snapshot(null, "t", "")), `step ${i}`).toBe(stateHash(sim.snapshot(null, "t", "")));
+    }
   });
 
   it("a guard fighting her is neither", () => {

@@ -54,7 +54,8 @@ import { restoreScoutDrones } from "./systems/scout-drone-system";
 import { policeSnapshot, restorePolice } from "./world/police-save";
 import { calmStreet } from "./systems/ai/civilian-ai-system";
 import { type EnemyScaling, enemyScalingOf } from "./world/enemy-grade";
-import { settleCalls } from "./systems/crime-system";
+import { settleCalls, settleOffences } from "./systems/crime-system";
+import { deathSystem } from "./systems/death-system";
 import { calmStaff } from "./systems/sabotage-witness";
 
 export { BREACH_DATAMINE_EDDIES, BREACH_ICEPICK_SECONDS, BREACH_MARK_SECONDS } from "./world/contract-commands";
@@ -303,6 +304,9 @@ export class Simulation {
    */
   calmForSave(): void {
     const ctx = this.context(EMPTY_INPUT);
+    // Killed after the death system in the step (a blast, G-1966): whose doing it was is not saved, so they die before the save.
+    if ((this.player()?.health?.current ?? 0) > 0) deathSystem.run(ctx);
+    settleOffences(ctx);
     settleCalls(ctx);
     // Noise made after the crime system (a blast, a job's alarm, a body found, G-891) waits for
     // the next step's crowd; it only scares, and the fear goes with the save, so it goes too.
