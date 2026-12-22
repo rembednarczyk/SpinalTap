@@ -583,3 +583,7 @@ Polecenie użytkownika: „H3: jedna funkcja obrażeń - jeśli widzisz jakieś 
 4. **Alarm wroga:** „Rozgląda się”. Cudze trafienie każe gangerowi szukać tam, gdzie stoi; trafienia Seki alarmują jak dotąd.
 
 Kolejność: najpierw H3 bez zmiany zachowania, potem te poprawki osobnymi małymi PR-ami.
+
+## Auta potrącają Seki, gdy idzie pieszo (22.12, użytkownik)
+
+Dziś kod pomija ją celowo (`world-car.ts`, `run-over.ts`), bez uzasadnienia w ADR-ach. Na pytanie, czy tak ma zostać, czy radiowóz i rozpędzone auto mają ją potrącać, odpowiedź: „Tak, radiowóz i rozpędzone auto mają ją potrącać”. Nowa funkcja, więc najpierw ADR (rozszerza ADR-0118), potem etapy po H3 (`dealDamage`).
