@@ -5901,18 +5901,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools, .github
 
-### G-1987 Nowa gra po śmierci zaczyna się z otwartym telefonem albo włamaniem z poprzedniej gry
-- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: startNewGame nie zamyka paneli (packages/app/src/session-flow.ts:62-72), a robi to wczytanie (111) i tytuł (95). phone i breach mają closesOnScreenChange: false (panels.ts:41-42), więc ekran śmierci ich nie zamyka (session-screen.ts:38). Przycisk: packages/ui/src/menus/death-screen.tsx:17. Gracz może panel zamknąć sam. Nieodtworzone. Plan H1: etap P1.
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1988 Ekran ładowania bez żadnego przycisku, gdy wczytanie padnie z innego powodu niż brak kafla
-- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: Przy dociąganych kaflach wyjątek ze start() trafia do failed() (packages/app/src/controllers/loading-controller.ts:107-109), a tilesNamed (6) daje pustą listę dla błędu bez nazwy kafla. packages/ui/src/menus/loading-screen.tsx:35 pokazuje ponowienie i powrót do tytułu tylko przy niepustej liście. Zostaje F9 albo przeładowanie strony. Nieodtworzone. Plan H1: etap P1.
-- Status: zgłoszone
-- Pakiet właściciela: app, ui
-
 ### G-1989 Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
@@ -5922,18 +5910,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1990 Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej gry
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: loadAsync po await bezwarunkowo woła restore (packages/app/src/controllers/save-controller.ts:170-178); quitToTitle unieważnia tylko ekran ładowania (session-flow.ts:92-98). Przyciski w death-screen.tsx:17, 20 i pause-menu.tsx:44 nie patrzą na busy. To samo start-save-controller.ts:37-48, które podczas zapisu nie ustawia busy. Okno to czas odczytu z IndexedDB. Nieodtworzone. Plan H1: etap P4.
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1991 Uszkodzony stan ink w zapisie: symulacja już podmieniona, narracja stara, komunikat o nieudanym wczytaniu
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: narrative.loadState idzie po replaceSimulation (packages/app/src/session-flow.ts:112-115), a walidacja sprawdza tylko, że to napis albo null (packages/persistence/src/validate.ts:112). Skrypt na inkjs potwierdził, że LoadJson rzuca dla {}, pustego napisu i starej wersji. Możliwe przy imporcie pliku i po zmianie biblioteki ink. Plan H1: etap P1.
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1992 Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ekranie
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: closePanels stoi przed fromSnapshot (packages/app/src/session-flow.ts:111-112); błąd łapie dopiero loadAsync (save-controller.ts:181). Dotyczy ścieżki z gotowymi kaflami. Nie sprawdzono, czy walidacja dopuszcza taki zapis. Plan H1: etap P1.
 - Status: zgłoszone
 - Pakiet właściciela: app
 

@@ -2,6 +2,30 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1992 Wyjątek w Simulation.fromSnapshot zamyka panele starej gry, która zostaje na ekranie
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: closePanels stoi przed fromSnapshot (packages/app/src/session-flow.ts:111-112); błąd łapie dopiero loadAsync (save-controller.ts:181). Dotyczy ścieżki z gotowymi kaflami. Nie sprawdzono, czy walidacja dopuszcza taki zapis. Plan H1: etap P1.
+- Status: naprawione (22.12, 2025 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1991 Uszkodzony stan ink w zapisie: symulacja już podmieniona, narracja stara, komunikat o nieudanym wczytaniu
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: narrative.loadState idzie po replaceSimulation (packages/app/src/session-flow.ts:112-115), a walidacja sprawdza tylko, że to napis albo null (packages/persistence/src/validate.ts:112). Skrypt na inkjs potwierdził, że LoadJson rzuca dla {}, pustego napisu i starej wersji. Możliwe przy imporcie pliku i po zmianie biblioteki ink. Plan H1: etap P1.
+- Status: naprawione (22.12, 2025 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1988 Ekran ładowania bez żadnego przycisku, gdy wczytanie padnie z innego powodu niż brak kafla
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: Przy dociąganych kaflach wyjątek ze start() trafia do failed() (packages/app/src/controllers/loading-controller.ts:107-109), a tilesNamed (6) daje pustą listę dla błędu bez nazwy kafla. packages/ui/src/menus/loading-screen.tsx:35 pokazuje ponowienie i powrót do tytułu tylko przy niepustej liście. Zostaje F9 albo przeładowanie strony. Nieodtworzone. Plan H1: etap P1.
+- Status: naprawione (22.12, 2025 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app, ui
+
+### G-1987 Nowa gra po śmierci zaczyna się z otwartym telefonem albo włamaniem z poprzedniej gry
+- Ważność: S3 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: startNewGame nie zamyka paneli (packages/app/src/session-flow.ts:62-72), a robi to wczytanie (111) i tytuł (95). phone i breach mają closesOnScreenChange: false (panels.ts:41-42), więc ekran śmierci ich nie zamyka (session-screen.ts:38). Przycisk: packages/ui/src/menus/death-screen.tsx:17. Gracz może panel zamknąć sam. Nieodtworzone. Plan H1: etap P1.
+- Status: naprawione (22.12, 2025 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
 ### G-1881 Autozapis po błędzie zapisu gubi wyzwalacz i czeka do następnego interwału
 - Ważność: S4 · Zasięg: autozapis przy błędzie zapisu
 - Opis: autosave-controller.ts flush() przesuwa sinceTick przed wynikiem zapisu; błąd przy hidden() jest połknięty. Źródło: audyt kodu 22.12 (D1, docs/plany/audyt-kodu-22-12.md).
