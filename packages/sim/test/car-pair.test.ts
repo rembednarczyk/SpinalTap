@@ -102,4 +102,39 @@ describe("car into car (ADR-0116 stage 6e, step 0)", () => {
     const h = 2 * bodySpec("sedan").half.y;
     expect([over(h - 0.01), over(h + 0.01)]).toEqual([2, 0]);
   });
+
+  // G-1829: the pairs one after another in the ids' order; a car pushed by one pair is met by the next in the same step.
+  describe("a chain of cars nose to tail, rammed from behind (G-1829)", () => {
+    const half = bodySpec("sedan").half.z;
+    /** `n` sedans on the z axis 2 cm into each other, the last at 10 m/s into the rest standing; `ids` theirs from the back. */
+    const chain = (ids: number[]): { cars: PairCar[]; hits: ReturnType<typeof collideCars> } => {
+      const cars = ids.map((id, k) => ({ id, car: car("sedan", 0, k * (2 * half - 0.02), 0, 0, k === 0 ? 10 : 0) }));
+      return { cars, hits: collideCars(cars) };
+    };
+    const hitIds = (hits: ReturnType<typeof collideCars>): number[] => [...hits.keys()].sort((a, b) => a - b);
+
+    it("her between the ramming car and another: the other is hit in the same step, whatever their ids' order", () => {
+      // The front car's id the least, then the most: the same hits, the front car's at the same speed.
+      const [low, high] = [chain([3, 2, 1]), chain([1, 2, 3])];
+      expect(hitIds(low.hits)).toEqual([1, 2, 3]);
+      expect(hitIds(high.hits)).toEqual([1, 2, 3]);
+      expect(low.hits.get(1)!.speed).toBeCloseTo(high.hits.get(3)!.speed, 6);
+      expect(low.cars[2]!.car.vel.z).toBeCloseTo(high.cars[2]!.car.vel.z, 6);
+      // Each hit as hard as the pair's closing speed; the momentum kept.
+      const p = (cs: PairCar[]): number => momentum(cs.map((c) => c.car)).z;
+      expect(p(low.cars)).toBeCloseTo(1350 * 10, 6);
+      expect(p(high.cars)).toBeCloseTo(1350 * 10, 6);
+    });
+
+    it("four in a row, the front car's id the least: all four hit in the step", () => {
+      expect(hitIds(chain([4, 3, 2, 1]).hits)).toEqual([1, 2, 3, 4]);
+    });
+
+    it("a sweep a link: the ramming car's second touch on her, slowed by the front car, waits for the next step", () => {
+      // Her slowed by the front car in the last sweep (`n - 1` of them): the ramming car closes on her again, met then.
+      const { cars } = chain([3, 2, 1]);
+      expect(cars[0]!.car.vel.z - cars[1]!.car.vel.z).toBeGreaterThan(1);
+      expect(collideCars(cars).get(3)?.other).toBe(2);
+    });
+  });
 });

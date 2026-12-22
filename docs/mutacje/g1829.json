@@ -1,0 +1,46 @@
+{
+  "opis": "G-1829: zderzenia aut z fizyką w powtarzanych przebiegach par (najwyżej n - 1), para znów, gdy jej auto dostało impuls od innej pary. Testy: łańcuch trzech aut w obu kolejnościach id (te same trafienia w kroku), czterech (trzy przebiegi), drugie dotknięcie taranującego czeka do następnego kroku (n - 1, nie więcej); złote hashe aut. Runda 2: bez alokacji, gdy nic się nie zderzyło.",
+  "testy": [
+    "packages/sim/test/car-pair.test.ts",
+    "packages/sim/test/car-pair-hit.test.ts",
+    "packages/sim/test/car-pair-world.test.ts",
+    "packages/sim/test/determinism-cars.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "jeden przebieg (stan przed poprawką)",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "sweep < n - 1 &&",
+      "zamiana": "sweep < 1 &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "limit przebiegów ×0,5 (ceil((n - 1) / 2))",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "sweep < n - 1 &&",
+      "zamiana": "sweep < Math.ceil((n - 1) / 2) &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "limit przebiegów ×3 (3 (n - 1))",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "sweep < n - 1 &&",
+      "zamiana": "sweep < 3 * (n - 1) &&",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "para znów także po własnym impulsie",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "if (k !== i * n + j && (a === i",
+      "zamiana": "if ((a === i",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "para znów tylko po własnym impulsie",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "    if (k !== i * n + j && (a === i || a === j || b === i || b === j)) return true;",
+      "zamiana": "    if (k === i * n + j) return true;",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

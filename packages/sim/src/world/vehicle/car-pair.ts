@@ -94,17 +94,20 @@ const keep = (hits: Map<EntityId, PairHit>, id: EntityId, hit: PairHit): void =>
   if (hit.speed > (hits.get(id)?.speed ?? 0)) hits.set(id, hit);
 };
 
-/** One pair: each circle of the one against each of the other's. */
-const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): void => {
+/** One pair: each circle of the one against each of the other's. Whether either took an impulse. */
+const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): boolean => {
   const [ha, hb] = [bodySpec(a.car.model).half, bodySpec(b.car.model).half];
   const reach = ha.z + hb.z + ha.x + hb.x;
-  if (Math.hypot(b.car.pos.x - a.car.pos.x, b.car.pos.z - a.car.pos.z) > reach) return;
+  if (Math.hypot(b.car.pos.x - a.car.pos.x, b.car.pos.z - a.car.pos.z) > reach) return false;
   // One over the other (a ramp, a deck): they pass.
-  if (Math.abs(a.car.pos.y - b.car.pos.y) > ha.y + hb.y) return;
+  if (Math.abs(a.car.pos.y - b.car.pos.y) > ha.y + hb.y) return false;
+  let kicked = false;
   const [sa, sb] = [sideOf(a.car), sideOf(b.car)];
   const shareA = sb.mass / (sa.mass + sb.mass);
+  // The other's circles once a pair (G-1829, a chain's sweeps): offsets by its heading, which the pair leaves alone.
+  const theirs = bodyCircles(b.car);
   for (const ca of bodyCircles(a.car)) {
-    for (const cb of bodyCircles(b.car)) {
+    for (const cb of theirs) {
       const pa = v3(a.car.pos.x + ca.at.x, 0, a.car.pos.z + ca.at.z);
       const dx = b.car.pos.x + cb.at.x - pa.x;
       const dz = b.car.pos.z + cb.at.z - pa.z;
@@ -121,6 +124,7 @@ const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): void => {
       const rb = v3(at.x - b.car.pos.x, 0, at.z - b.car.pos.z);
       const speed = pairImpulse(sa, sb, ra, rb, n);
       if (speed <= 0) continue;
+      kicked = true;
       wake(a.car);
       wake(b.car);
       const share = crashShares(sa.mass, sb.mass, speed);
@@ -128,12 +132,39 @@ const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): void => {
       keep(hits, b.id, { speed, other: a.id, energy: share.b, theirs: share.a });
     }
   }
+  return kicked;
 };
 
-/** Every pair of the cars, in their ids' order, once a step: the hardest hit of each car hit. */
+/** Did a car of pair `(i, j)` take an impulse from another pair of `struck` (each `a * n + b`)? */
+const kickedElsewhere = (struck: readonly number[], n: number, i: number, j: number): boolean => {
+  for (const k of struck) {
+    const a = Math.floor(k / n);
+    const b = k % n;
+    if (k !== i * n + j && (a === i || a === j || b === i || b === j)) return true;
+  }
+  return false;
+};
+
+/**
+ * Every pair of the cars, in their ids' order, then again those with a car that took an impulse from another pair:
+ * a car rammed into one standing by it meets that one in the same step, whatever their ids (G-1829). A chain of `n`
+ * cars takes `n - 1` sweeps at most; a pair alone, one. The hardest hit of each car hit.
+ */
 export const collideCars = (cars: readonly PairCar[]): Map<EntityId, PairHit> => {
   const hits = new Map<EntityId, PairHit>();
   const sorted = [...cars].sort((a, b) => a.id - b.id);
-  for (let i = 0; i < sorted.length; i++) for (let j = i + 1; j < sorted.length; j++) pair(sorted[i]!, sorted[j]!, hits);
+  const n = sorted.length;
+  // The pairs that took an impulse in the last sweep, as `i * n + j`; none made while nothing meets (a step's cost).
+  let struck: number[] | null = null;
+  for (let sweep = 0; sweep < n - 1 && (sweep === 0 || struck !== null); sweep++) {
+    const last: number[] | null = struck;
+    struck = null;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        if (last !== null && !kickedElsewhere(last, n, i, j)) continue;
+        if (pair(sorted[i]!, sorted[j]!, hits)) (struck ??= []).push(i * n + j);
+      }
+    }
+  }
   return hits;
 };
