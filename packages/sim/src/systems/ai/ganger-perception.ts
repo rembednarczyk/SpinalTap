@@ -85,6 +85,14 @@ export const SEARCH_SUSPICION = 0.5;
 /** AwarenessChanged goes out when the state changes or the level moves this much. */
 export const AWARENESS_STEP = 0.25;
 
+/** Seconds an unalerted AI has got nowhere on its way to its lead (G-1890): `search` below zero. */
+const nowhereFor = (ai: Ganger["ai"]): number => Math.max(0, -(ai.search ?? 0));
+
+/** One more step (`dt`) it got nowhere on its way to its lead (G-1890): past `GIVE_UP` of them it looks around where it is (`track`). */
+export const gotNowhere = (ai: Ganger["ai"], dt: number): void => {
+  ai.search = -(nowhereFor(ai) + dt);
+};
+
 /** The awareness the HUD shows for an AI (ADR-0029): state and level 0..1. */
 export const awarenessOf = (ai: Ganger["ai"]): { state: AwarenessState; level: number } => {
   const suspicion = ai.suspicion ?? 0;
@@ -133,7 +141,8 @@ export const NO_VICTIM: VictimPerception = { victim: null, distance: Infinity, v
  * Keeps the last known position and the search of one AI up to date (ADR-0029). Seen: the
  * player's position. Alerted out of sight: still tracked for `TRACK_GRACE`, then chased as it
  * was; reached (or chased for `GIVE_UP`) without contact, the AI stops fighting and searches.
- * A lead's search running out clears it.
+ * Unalerted, it searches at its lead, or where it is after `GIVE_UP` seconds of getting nowhere
+ * on the way (G-1890); a way there takes as long as it takes. A lead's search running out clears it.
  */
 export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible: boolean, dt: number): void => {
   const ai = g.ai;
@@ -167,7 +176,7 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
     if (ai.search === 0) ai.lastKnown = null;
     return;
   }
-  if (Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE) ai.search = SEARCH_SECONDS;
+  if (Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE || nowhereFor(ai) > GIVE_UP) ai.search = SEARCH_SECONDS;
 };
 
 /**

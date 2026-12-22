@@ -81,7 +81,11 @@ export interface GangerAi {
    * look. Saved with the entity.
    */
   lastKnown?: Vec3 | null;
-  /** Seconds it still looks around `lastKnown` before going back to its post. Saved. */
+  /**
+   * Seconds it still looks around `lastKnown` before going back to its post. Below zero, before
+   * that: the seconds it has got nowhere on its way there (G-1890), dropped by a new lead or an
+   * alarm as the rest of a search is. Saved.
+   */
   search?: number;
   /** Seconds the player has been out of its sight while alerted. Saved (`EntitySnapshot.lost`, since v11). */
   lost?: number;
