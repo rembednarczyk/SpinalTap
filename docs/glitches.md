@@ -6045,6 +6045,78 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
+### G-1951 HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
+- Ważność: S3 · Zasięg: każde wczytanie i nowa gra po zużyciu RAM
+- Opis: HackingHud.reset() nie ustawia ram (packages/app/src/presenters/hacking-hud.ts:76), a symulacja po wznowieniu nie wysyła RamChanged. Na dotyku przy pełnym RAM i starym niskim liczniku droższe hacki są wyłączone do przeładowania strony. Klasa G-1515. Sonda: sim 8, HUD 1. Poprawka: ram z domeny w reset(). Źródło: audyt kodu 22.12 (U1, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1952 Kiosk metra zostaje otwarty pod ostrzałem
+- Ważność: S3 · Zasięg: gracz trafiony przy otwartym kiosku
+- Opis: interruptDialogue() (packages/app/src/session-screen.ts:60) nie sprawdza metro.isOpen: symulacja przerywa rozmowę, a panel zostaje i gracz obrywa bez sterowania, aż sam go zamknie (wbrew ADR-0016). Sonda potwierdza. Poprawka: warunek z metro.isOpen. Źródło: audyt kodu 22.12 (U2, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1953 Breach Protocol nie reaguje na pada ani Escape
+- Ważność: S3 · Zasięg: gra na padzie, zlecenie hakerskie i sabotaż
+- Opis: Panel (packages/ui/src/breach/breach-panel.tsx:67) nie jest .screen, nie ma data-pad-nav ani klawisza wstecz; otwiera się, gdy alarm już trwa. Sonda: strzałki, Enter i Escape z pada bez skutku. Poprawka: data-pad-nav i useBackKey na rozłączeniu. Źródło: audyt kodu 22.12 (U3, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1954 Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
+- Ważność: S4 · Zasięg: gra na padzie albo klawiaturze
+- Opis: setWaypoint i karta przestępstwa mają tylko stuknięcie w SVG (packages/ui/src/citymap/city-map-panel.tsx:77, crime-layer.tsx:25), bez fokusu i klawisza. Źródło: audyt kodu 22.12 (U4, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1955 Premia kontraktu znika z HUD po wczytaniu
+- Ważność: S4 · Zasięg: wczytanie w trakcie zlecenia z premią
+- Opis: reset() daje contractBonus: null (packages/app/src/presenters/contract-cards.ts:29), choć premia w domenie dalej obowiązuje. Sonda: 120 przed zapisem, null po wczytaniu. Źródło: audyt kodu 22.12 (U5, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1956 Okno czekania: Enter na Anuluj czeka godziny
+- Ważność: S4 · Zasięg: obsługa okna z klawiatury
+- Opis: Nasłuch okna woła waitHours przy każdym Enter bez względu na fokus (packages/ui/src/wait/wait-panel.tsx:35). Sonda potwierdza. Źródło: audyt kodu 22.12 (U6, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1957 Ekwipunek: klawisze działają na siatkę pod arkuszem wyrzucenia rzadkiego przedmiotu
+- Ważność: S4 · Zasięg: obsługa ekwipunku z klawiatury
+- Opis: ConfirmSheet nie bierze fokusu (packages/ui/src/inventory/actions.tsx:135), więc Enter zakłada broń pod arkuszem. Sonda potwierdza. Pokrewne G-1834 i G-1835. Źródło: audyt kodu 22.12 (U7, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1958 Podgląd leczenia pomija perk Polowy medyk
+- Ważność: S4 · Zasięg: gracz z perkiem
+- Opis: healPreview (packages/ui/src/inventory/health-bar.tsx:7) liczy bez healScale: podgląd +30, leczy 45. Sonda potwierdza. Źródło: audyt kodu 22.12 (U8, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1959 Przytrzymane E zamyka świeży sklep i kiosk albo bierze cały łup
+- Ważność: S4 · Zasięg: E trzymane ponad pół sekundy
+- Opis: Trzy nasłuchy nie sprawdzają e.repeat (packages/ui/src/metro/use-metro-kiosk.ts:48, shop/shop-panel.tsx:46, loot/loot-panel.tsx:23). Sonda potwierdza. Pokrewne G-1885. Źródło: audyt kodu 22.12 (U9, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1960 Ponowny import tego samego pliku zapisu nic nie robi
+- Ważność: S4 · Zasięg: powtórzony import po błędzie
+- Opis: onChange nie zeruje wartości pola (packages/ui/src/menus/save-slots.tsx:70), więc przeglądarka nie wysyła zdarzenia dla tej samej ścieżki. Ślad w kodzie, bez próby w przeglądarce. Źródło: audyt kodu 22.12 (U10, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1961 Pusta strona, gdy nie dojdzie główny moduł gry
+- Ważność: S4 · Zasięg: zerwana sieć albo stara strona po wdrożeniu
+- Opis: import głównego modułu w packages/app/src/boot.ts:37 nie obsługuje odrzucenia, brak ekranu ponowienia. Prawdopodobne, niesprawdzone w przeglądarce. Źródło: audyt kodu 22.12 (U11, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-1962 Liczby po polsku z kropką zamiast przecinka
+- Ważność: S4 · Zasięg: minimapa, unik, wszczep, Breach, ceny
+- Opis: toFixed bez języka w minimap.tsx:180, body-hud.tsx:48, ability-widget.tsx:24, breach-panel.tsx:74; ceny bez formatNumber w app/src/presenters/trade.ts:32 i loot-view.ts:32. Portfel to G-1884. Źródło: audyt kodu 22.12 (U12, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
