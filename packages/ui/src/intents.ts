@@ -23,6 +23,8 @@ export interface SessionIntents {
   exportSave(slot: string): void;
   /** Reads a save file the player picked into its own slot. */
   importSave(text: string): void;
+  /** The list of saves could not be read: read it again (G-1878). */
+  refreshSlots(): void;
   quitToTitle(): void;
 }
 

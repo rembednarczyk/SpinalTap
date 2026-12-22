@@ -29,7 +29,8 @@ const FullscreenButton = () => {
 };
 
 export const TitleScreen = ({ version }: { version?: string | undefined }) => {
-  const hasSaves = useUi((s) => s.hasSaves);
+  // Saves that could not be read are not "no saves": the list says so and reads them again (G-1878).
+  const canLoad = useUi((s) => s.hasSaves || s.slotsUnread);
   const busy = useUi((s) => s.busy);
   const t = useT();
   const [view, setView] = useState<"main" | "new" | "load" | "settings" | "credits">("main");
@@ -45,7 +46,7 @@ export const TitleScreen = ({ version }: { version?: string | undefined }) => {
           <button type="button" className="menu__item" disabled={busy} onClick={() => setView("new")}>
             {t("title.newGame")}
           </button>
-          <button type="button" className="menu__item" disabled={!hasSaves || busy} onClick={() => setView("load")}>
+          <button type="button" className="menu__item" disabled={!canLoad || busy} onClick={() => setView("load")}>
             {t("title.load")}
           </button>
           <button type="button" className="menu__item" onClick={() => setView("settings")}>
