@@ -13,7 +13,7 @@ interface Joint {
   /** The next joint (or the tip's end bone): where this one points. */
   readonly child: TransformNode;
   /** Bind rotation against the parent. */
-  readonly bind: Matrix;
+  readonly bind: Quaternion;
   /** Axis the joint bends about, in the parent's frame. */
   readonly axis: Vector3;
   readonly bend: number;
@@ -33,6 +33,7 @@ export class FingerCurl {
   private readonly rotation = new Matrix();
   private readonly turn = new Matrix();
   private readonly parentBack = new Matrix();
+  private readonly bending = new Quaternion();
   private last = "";
   /** Each finger's bend as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
   private readonly bent = FINGERS_OF_HAND.map(() => -1);
@@ -63,8 +64,7 @@ export class FingerCurl {
         const turn = Vector3.Cross(along, finger === "thumb" ? thumbTo : down);
         if (turn.lengthSquared() < 1e-8) continue;
         const axis = Vector3.TransformNormal(turn.normalize(), rotationOf(parent).transpose());
-        const bind = Matrix.Identity();
-        (node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z)).toRotationMatrix(bind);
+        const bind = node.rotationQuaternion?.clone().normalize() ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
         joints.push({ finger, at: i, node, child, bind, axis, bend: FINGER_BEND[finger][i - 1]! });
       }
     }
@@ -109,11 +109,9 @@ export class FingerCurl {
   }
 
   private turnJoint(j: Joint, share: number): void {
-    Matrix.RotationAxisToRef(j.axis, j.bend * share, this.turn);
-    j.bind.multiplyToRef(this.turn, this.rotation);
-    const q = j.node.rotationQuaternion ?? new Quaternion();
-    Quaternion.FromRotationMatrixToRef(this.rotation, q);
-    j.node.rotationQuaternion = q;
+    Quaternion.RotationAxisToRef(j.axis, j.bend * share, this.bending);
+    j.node.rotationQuaternion ??= new Quaternion();
+    this.bending.multiplyToRef(j.bind, j.node.rotationQuaternion);
   }
 
   /**
