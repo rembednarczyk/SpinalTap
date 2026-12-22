@@ -96,7 +96,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
       for (const h of Taken.on(c.f, w, c.d, front, clinicCell().over).all) held.add(h.what);
       for (const b of blocks) if (b.part !== "cornice" && b.part !== "bracket") for (const h of crossed(c.f, w, c.d, front, b)) found.push(`${say(c, b)} in ${h.what} u ${h.u0.toFixed(2)}..${h.u1.toFixed(2)} y ${h.y0.toFixed(2)}..${h.y1.toFixed(2)}`);
     });
-    expect([...held].sort()).toEqual(["banner", "billboard", "board", "cable", "door", "doorway", "fixture", "gate", "neon", "plaque"]);
+    expect([...held].sort()).toEqual(["banner", "billboard", "board", "cable", "clear", "door", "doorway", "fixture", "gate", "neon", "plaque"]);
     expect(found).toEqual([]);
   });
 

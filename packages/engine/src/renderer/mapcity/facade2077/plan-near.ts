@@ -56,8 +56,6 @@ const frames = (k: Work, size: FrameSize, hoods: (g: UpperGlass) => Hood | null,
 const hang = (k: Work, bay: number, bays: number, row: number, look: BalconyLook): boolean => {
   const { fr, d } = k;
   if (bay < 0 || bay + bays > k.bays || row > k.rows) return false;
-  const clear = d.clear;
-  if (clear && clear.bay >= bay && clear.bay < bay + bays && row >= clear.rows[0] && row <= clear.rows[1] + 1) return false;
   const inset = bays > 1 ? 0.13 * k.bay : 0.12 * k.bay;
   const [u0, u1] = [Math.max(bay * k.bay + inset, 0.42), Math.min((bay + bays) * k.bay - inset, fr.w.length - 0.42)];
   // Over the ledge on the first storey, a hand under the sill on the others.

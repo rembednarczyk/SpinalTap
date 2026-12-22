@@ -171,10 +171,18 @@ describe("what a wall holds (ADR-0143, P3a)", () => {
       return Taken.on(c.f, fronts(c)[0]!, c.d, 0, clinicCell().over).all;
     };
     const kinds = (id: string) => new Set(on(id).map((h) => h.what));
-    expect(kinds("w67499277")).toEqual(new Set(["doorway", "neon", "banner", "cable"]));
+    expect(kinds("w67499277")).toEqual(new Set(["doorway", "neon", "banner", "cable", "clear"]));
     // KLINIKA over the clinic's door (ADR-0038), 2.75..3.65 m up.
     const klinika = on("w67499277").find((h) => h.what === "neon")!;
     expect([klinika.y0, klinika.y1].map((y) => +y.toFixed(2))).toEqual([2.75, 3.65]);
+    // The hologram of the patroness (P4): the third bay on the second and third storeys, bare but for the windows' frames.
+    const clear = on("w67499277").find((h) => h.what === "clear")!;
+    const grid = wallGrid(clinicCell().fronts.find((x) => x.d.id === "w67499277")!.f, fronts(clinicCell().fronts.find((x) => x.d.id === "w67499277")!)[0]!)!;
+    expect([clear.u0, clear.u1].map((u) => +(u / grid.bay).toFixed(3))).toEqual([2, 3]);
+    expect([clear.y0, clear.y1].map((y) => +((y - grid.ground) / grid.storey).toFixed(3))).toEqual([1.1, 2.8]);
+    const [u, y] = [(clear.u0 + clear.u1) / 2, (clear.y0 + clear.y1) / 2];
+    expect(new Taken([clear]).free(u - 0.5, u + 0.5, y - 0.5, y + 0.5, 0.14)).toBe(true);
+    expect(new Taken([clear]).free(u - 0.5, u + 0.5, y - 0.5, y + 0.5, 0.24)).toBe(false);
     expect(kinds("w67499283").has("fixture")).toBe(true);
     expect(kinds("w67499295").has("gate")).toBe(true);
     // The banner by w67499295's end stands a metre off the wall: a bay as deep would cut it, a frame does not.

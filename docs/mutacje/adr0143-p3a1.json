@@ -105,9 +105,9 @@
   },
   {
    "nazwa": "klinika bez wolnego pola na patronkę",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
-   "tekst": "row >= clear.rows[0] && row <= clear.rows[1] + 1",
-   "zamiana": "row > 99",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/taken.ts",
+   "tekst": " ...clearHeld(f, w, d, front),",
+   "zamiana": "",
    "oczekiwanie": "pada"
   },
   {

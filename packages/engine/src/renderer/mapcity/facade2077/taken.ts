@@ -9,6 +9,7 @@ import type { P2 } from "../polygon";
 import { shopBlades } from "../sign-plan";
 import { venueBoards } from "../venue-plan";
 import type { FacadeDesign, FrontDoor } from "./family";
+import { wallGrid } from "./window-grid";
 
 /**
  * What already holds a wall of a front of 2077 (ADR-0143, P3a) before anything is built onto it: the game's doors and
@@ -38,6 +39,9 @@ const THREADS: ReadonlySet<string> = new Set(["cable", "billboard"]);
 const CABLE_ROOM = 0.12;
 /** How far out a sign flat on a wall is read as hanging on it, and what a neon's plate takes before and behind its plane (m). */
 const PLATE = { reach: 0.9, thick: 0.06 } as const;
+
+/** The hologram of a clear stretch hangs from here out (m): over the frames, under it. */
+const CLEAR_FROM = 0.2;
 
 type Thread = Pick<SpanCable, "a" | "b" | "sag"> & { readonly what: string };
 
@@ -112,6 +116,17 @@ const signsHeld = (f: FacadeFrame): ((w: Wall) => Held[]) => {
   ];
 };
 
+/**
+ * The bay a design keeps clear (`FacadeDesign.clear`), from past the windows' frames out: no balcony, bay or hood there. From
+ * over the hood of the storey under it to its last windows' heads, so the cornice runs on over it.
+ */
+const clearHeld = (f: FacadeFrame, w: Wall, d: FacadeDesign | null, front: number): Held[] => {
+  const g = d?.clear && front === 0 ? wallGrid(f, w) : null;
+  if (!g || !d?.clear) return [];
+  const { bay, rows } = d.clear;
+  return [{ what: "clear", u0: bay * g.bay, u1: (bay + 1) * g.bay, y0: g.ground + (rows[0] - 0.9) * g.storey, y1: g.ground + (rows[1] - 0.2) * g.storey, from: CLEAR_FROM, to: 2 }];
+};
+
 /** The stretches of the cables near the wall, from either of their ends, and the footbridges' ends. */
 const overheadHeld = (f: FacadeFrame, w: Wall, over: Overhead): Held[] => {
   const ax = axisOf(w);
@@ -152,7 +167,7 @@ export class Taken {
     return (w, front) => {
       const doors = d?.doors.filter((x) => x.front === front) ?? [];
       const fixtures = (d?.fixtures ?? []).flatMap(({ front: on, ...at }): Held[] => (on === front ? [{ what: "fixture", ...at, from: 0, to: 0.2 }] : []));
-      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signs(w), ...overheadHeld(f, w, over)]);
+      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signs(w), ...clearHeld(f, w, d, front), ...overheadHeld(f, w, over)]);
     };
   }
 
