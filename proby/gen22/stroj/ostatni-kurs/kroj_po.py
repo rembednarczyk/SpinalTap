@@ -22,9 +22,15 @@ def wagi_po(P):
 def krok(p):
     """Normalne w kroku skierowane do przodu i do tyłu: bez jasnej plamy światła obrysowego po wewnętrznej stronie uda."""
     x,y,z=p.P.T;k=ss(.66,.74,y)*(1-ss(.90,.94,y))*(1-ss(.045,.085,np.abs(x)));k=k*np.clip(np.abs(p.N[:,0])+np.maximum(-p.N[:,1],0),0,1);T=np.stack([p.N[:,0]*.25,p.N[:,1]*0,np.where(z<.0,-1.,1.)*ss(0,.012,np.abs(z))],1);N=p.N*(1-k[:,None])+T*k[:,None];p.N=N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-9);return p
+def pacha(P,W,r=.026):
+    """Wagi pod pachą uśrednione w kuli 2,6 cm: rękaw przechodzi w bok kurtki łagodnie, zamiast rozciągać kilka krótkich krawędzi."""
+    ax=np.abs(P[:,0]);a=ss(.095,.115,ax)*(1-ss(.175,.215,ax))*ss(1.10,1.13,P[:,1])*(1-ss(1.215,1.250,P[:,1]));k=np.nonzero(a>0)[0]
+    if not len(k): return W
+    D=np.random.default_rng(9).normal(size=(28,3));D/=np.linalg.norm(D,axis=1,keepdims=True);D*=r*np.cbrt(np.linspace(.05,1,28))[:,None];o=sum(weights(P[k]+d) for d in D)/28;W=W.copy();W[k]=W[k]*(1-a[k,None])+o*a[k,None];return W
 def dokoncz(parts):
     for p in parts:
         if p.W is None: p.W=wagi_po(p.P)
+        if p.W is not None and p.mat=='Tops' and 'przedłużka' not in p.name: p.W=pacha(p.P,p.W)
         if p.name in('spodnie',): krok(p)
     return parts
 def buty_po(g,H,podeszwa=.022,luz=.007,szaft=None,czub=.004,sz=.004):

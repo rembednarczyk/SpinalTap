@@ -104,9 +104,9 @@ def porty(col='#b9c0c4'):
         # najbliższa część w sensie trójkąta: kolor z barycentrum wierzchołków
         cen=np.concatenate([P[T]*.8+P[T].mean(1,keepdims=True)*.2]);k=cKDTree(cen.reshape(-1,3)).query(Q)[1]//3;return C[T[k,0]]
     return Part('porty','Accessory',(P,N,T,np.ones(len(T),bool)),paint,W,px=2.)
-def panel(F,off,regs,n,mat,paint,name,th=.004,px=1.,lo=None,hi=None,minA=1e-5):
+def panel(F,off,regs,n,mat,paint,name,th=.004,px=1.,lo=None,hi=None,minA=1e-5,FN=None):
     """Nakładka: powłoka pola F odsunięta o off (liczba albo pole), przycięta funkcjami regs."""
-    f=F-off;return Part(name,mat,shell(f,regs,n,th,lo,hi,minA),paint,px=px)
+    f=F-off;return Part(name,mat,shell(f,regs,n,th,lo,hi,minA,FN=FN),paint,px=px)
 
 def denka(K,kolor):
     """Zamknięcie rękawa od środka tuż za łokciem: bez niego kamera FPP patrzy w pustą rurę."""

@@ -1,6 +1,6 @@
 """Rdzeń: pole odległości od ciała, bryła ubrania z pola (marching cubes), krojenie, brzegi z grubością, redukcja, wagi, UV, malowanie po pozycji."""
 import os,sys
-G='/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/gen22/';H=G+'stroj/';PO=G+'seki/po/'
+G='/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/gen22/';H=G+'stroj/ostatni-kurs/';PO=G+'seki/po/';GL=G+'seki/blisko-dzis/seki-glowa'
 sys.path[:0]=[H,H+'_t/pk',PO]
 import numpy as np
 from scipy.spatial import cKDTree
@@ -15,7 +15,7 @@ NX=np.round((HI-LO)/D).astype(int)+1
 AX=[LO[i]+D*np.arange(NX[i]) for i in range(3)]
 def body():
     """Trójkąty ciała (skóra razem z częścią zamaskowaną) i wagi gęste na wierzchołek."""
-    v=V(PO+'v2.vrm');J,A=v.J,v.A;q=J['meshes'][1]['primitives'];a=q[0]['attributes'];P=A[a['POSITION']].astype(float);N=A[a['NORMAL']].astype(float)
+    v=V(GL+'.vrm');J,A=v.J,v.A;q=J['meshes'][1]['primitives'];a=q[0]['attributes'];P=A[a['POSITION']].astype(float);N=A[a['NORMAL']].astype(float)
     nm=lambda k:J['materials'][q[k]['material']]['name'];T=np.concatenate([A[x['indices']].reshape(-1,3) for i,x in enumerate(q) if 'SKIN' in nm(i)])
     nj=len(J['skins'][1]['joints']);W=np.zeros((len(P),nj),np.float32);jo=A[a['JOINTS_0']].astype(int);we=A[a['WEIGHTS_0']].astype(np.float32)
     for k in range(4): np.add.at(W,(np.arange(len(P)),jo[:,k]),we[:,k])
@@ -31,7 +31,7 @@ def sample(P,T,n,seed=1):
 _c={}
 def base():
     if _c: return _c
-    v,P,N,T,W,ix=body();f=H+'_t/sdf.npz';t,b=sample(P,T,400000);S=(P[T[t]]*b[...,None]).sum(1);n=(N[T[t]]*b[...,None]).sum(1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;kd=cKDTree(S)
+    v,P,N,T,W,ix=body();T=T[(P[T][:,:,1]<1.324).all(1)];f=H+'_t/sdf.npz';t,b=sample(P,T,400000);S=(P[T[t]]*b[...,None]).sum(1);n=(N[T[t]]*b[...,None]).sum(1);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;kd=cKDTree(S)
     r=np.random.default_rng(3);a=r.random(6000)*2*np.pi;q=.046*np.sqrt(r.random(6000));cap=np.stack([q*np.cos(a),np.full(6000,1.316),.013+q*np.sin(a)*.85],1);S2=np.concatenate([S,cap]);n2=np.concatenate([n,np.tile([0,1.,0],(6000,1))]);kd2=cKDTree(S2)
     if os.path.exists(f): F=np.load(f)['F']
     else:
@@ -91,9 +91,9 @@ def rim(V_,T,F,th,lean=0.):
 def reduce(V_,T,n):
     if len(T)<=n: return V_,T
     p,f=fast_simplification.simplify(V_.astype(np.float32),T.astype(np.int32),target_count=int(n),agg=5);return weld(p.astype(float),f.astype(int))
-def shade(V_,T,F,ang=.55):
+def shade(V_,T,F,ang=.55,FN=None):
     """Normalne: z pola dla powierzchni, własne dla brzegów i załamań. Zwraca wierzchołki rozdzielone na krawędziach."""
-    fn=np.cross(V_[T[:,1]]-V_[T[:,0]],V_[T[:,2]]-V_[T[:,0]]);ar=np.linalg.norm(fn,axis=1,keepdims=True);fn=fn/(ar+1e-12);g=grad(F,V_);main=(fn[:,None]*g[T]).sum(-1).min(1)>ang
+    fn=np.cross(V_[T[:,1]]-V_[T[:,0]],V_[T[:,2]]-V_[T[:,0]]);ar=np.linalg.norm(fn,axis=1,keepdims=True);fn=fn/(ar+1e-12);g=grad(F,V_) if FN is None else grad(FN,V_,.007);main=(fn[:,None]*g[T]).sum(-1).min(1)>ang
     P=[];N=[];o=0;TT=np.empty_like(T)
     for flag in(True,False):
         k=np.nonzero(main==flag)[0]
@@ -115,12 +115,12 @@ def weights(P,it=0,skip=()):
     return o
 XE=.3277
 lokiec=lambda: XE
-def shell(F,cut=None,n=2000,th=.005,lo=None,hi=None,minA=2e-4):
+def shell(F,cut=None,n=2000,th=.005,lo=None,hi=None,minA=2e-4,FN=None):
     V_,T=iso(F,lo,hi);T=fix(V_,T,F)
     for g in cut or []: V_,T=clip(V_,T,g)
     V_,T=comps(V_,T,minA)
     if th: V_,T=rim(V_,T,F,th)
-    V_,T=reduce(V_,T,n);return shade(V_,T,F)
+    V_,T=reduce(V_,T,n);return shade(V_,T,F,FN=FN)
 Bk=ctypes.CDLL(H+'bake.so')
 def posmap(UV,T,A,size):
     o=np.zeros((size,size,4),np.float32);c=lambda a:a.ctypes.data_as(ctypes.c_void_p);UV=np.ascontiguousarray(UV,np.float32);T=np.ascontiguousarray(T,np.int32);A=np.ascontiguousarray(A,np.float32);Bk.bake(size,size,len(T),c(T),c(UV),c(A),c(o));return o
@@ -189,3 +189,13 @@ def inpoly(poly):
             t=np.clip(((x-a)*(c-a)+(y-b)*(e-b))/((c-a)**2+(e-b)**2+1e-12),0,1);d=np.minimum(d,np.hypot(x-a-t*(c-a),y-b-t*(e-b)));k=((b>y)!=(e>y));s^=k&(x<(c-a)*(y-b)/(e-b+1e-12)+a)
         return np.where(s,-d,d)
     return f
+
+_sz={}
+def szum(u,v,seed=0):
+    """Gładki szum 2D 0..1 o jednostkowej kratce, wyrównany do rozkładu równomiernego."""
+    if seed not in _sz:
+        a=np.random.default_rng(100+seed).random((256,256));q=[]
+        t=np.random.default_rng(7).random((2,20000))*250;_sz[seed]=[a,None];w=np.sort(szum(t[0],t[1],seed));_sz[seed][1]=w
+    a,w=_sz[seed];x=np.asarray(u,float);y=np.asarray(v,float);i=np.floor(x).astype(int);j=np.floor(y).astype(int);f=x-i;h=y-j;f=f*f*(3-2*f);h=h*h*(3-2*h);g=lambda p,q:a[p%256,q%256]
+    r=(g(i,j)*(1-f)+g(i+1,j)*f)*(1-h)+(g(i,j+1)*(1-f)+g(i+1,j+1)*f)*h
+    return r if w is None else np.interp(r,w,np.linspace(0,1,len(w)))
