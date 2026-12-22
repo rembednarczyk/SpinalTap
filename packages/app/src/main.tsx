@@ -20,6 +20,7 @@ import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
 import { cityPropUrls } from "./city-prop-files";
 import { bindCrashWatch } from "./crash-watch";
+import { bindHotkeys } from "./hotkeys";
 import { bindPageHidden } from "./page-lifecycle";
 import { pointerFocus } from "./pointer-focus";
 import { feedTouchFire } from "./touch-fire";
@@ -323,35 +324,7 @@ applyBackdrop();
 bindAudioMix(ui, audio, settings);
 
 // System keys and pointer-lock driven pause.
-window.addEventListener("keydown", (e) => {
-  audio.unlock();
-  if (e.code === "F5") {
-    e.preventDefault();
-    void session.saves.saveAsync("quick");
-  } else if (e.code === "F9") {
-    e.preventDefault();
-    void session.saves.loadAsync("quick");
-  } else if (e.code === "Escape") {
-    // With pointer lock the browser consumes Esc and pointerlockchange pauses instead.
-    if (session.screen === "paused") session.resume();
-    else if (!input.locked) session.pause();
-  } else if (e.code === "KeyP" && !e.repeat) {
-    // P pauses too, as in most PC games (Esc is taken by the browser while the mouse is locked).
-    if (session.screen === "paused") session.resume();
-    else if (session.inControl) {
-      input.releasePointerLock();
-      session.pause();
-    }
-  }
-});
-window.addEventListener("pointerdown", () => {
-  audio.unlock();
-  audio.startAmbience();
-  if (session.inControl && !touchDevice) input.requestPointerLock();
-});
-document.addEventListener("pointerlockchange", () => {
-  if (!input.locked && session.inControl && !reference) session.pause();
-});
+bindHotkeys({ window, document }, session, input, audio, { touch: touchDevice, reference });
 // A phone kills a tab in the background without warning: autosave the moment it hides.
 if (!reference) bindPageHidden(document, window, () => session.pageHidden());
 // A broken frame or a lost GPU context gets a notice instead of a silent black screen (gap audit).
