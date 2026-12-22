@@ -176,30 +176,45 @@ Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów wedł
 ## Dane do budowy (22.12)
 ### Stan na main
 - Na main nie ma nic z tego ADR-u (brak `playerStrikes` i `strikePlayer`). Dwa warunki wstępne spełnione: `dealDamage` (#2010) i rzut pieszych (ADR-0118).
-- Sonda etapu 0 jest na gałęzi `test/adr0136-etap0`, bez PR-a i z niezapisanymi jeszcze zmianami. Ostatni przebieg trwa.
+- Sonda etapu 0 jest gotowa (gałąź `test/adr0136-etap0`), pomiary niżej.
 
-**Wyniki etapu 0** (22.12, ziarna 3, 5 i 9, mediana):
+**Wyniki etapu 0** (22.12, komplet):
 
-| Punkt | Co zmierzono | Wynik | Bramka |
-|---|---|---|---|
-| 1 | stoi na pasie, widoczna z daleka | 0 uderzeń na 300 prób przy ruchu i 0 na 300 przy radiowozach | zaliczona |
-| 2, radiowóz | wejście do 6,5 m przed autem 47,4 km/h | 95% przechodząc i 97% stając na pasie daje co najmniej 5 m/s, mediana 37–38 km/h | zaliczona (próg 80%) |
-| 2, radiowóz | wejście 6,5–10 m i 10–15 m | 25% i 0% przechodząc, 50% i 8% stając | tylko raport |
-| 2, ruch | to samo | **czeka** | co najmniej 80 na 100 |
-| 3, radiowozy | 10 min pościgu pieszo | mediana 0 w trzech sposobach chodzenia, razem jedno uderzenie w 90 min (19 km/h, 3 HP) | przyjęte przez użytkownika |
-| 3, ruch | 10 min: środkiem pasa, zygzak co 8 s, zygzak na 80 m | mediana 1, 6 i 1 uderzenie, w tym 0, 3 i 1 rzut | punkt odniesienia |
-| 4 | strzelanina, te same trzy sposoby | auta spłoszone 0, 2 i 2, pozostałe 0, 1 i 1 | punkt odniesienia dla §4 |
-| 5, radiowóz | rzuty przy skanerze i przyspieszeniu | 100% zostaje rzutem, 21 HP i 21 HP | zaliczona, ale do powtórzenia po 4a: dziś radiowozy nie zwalniają (G-1863) |
-| 5, ruch | rzuty przy skanerze i przyspieszeniu | **czeka** | co najmniej 90 na 100 rzutów i co najmniej połowa HP |
-| 5, po skanerze | punkt 1 w 15 s po skanerze, ruch | 0 na 300 | zaliczona |
+Sonda: `sim/test/audit/player-strike.audit.ts` (komendy i czasy w nagłówku), ziarna 3, 5 i 9, od 10:00, bez tłumu, Grafa i al. Tysiąclecia. „Przed” to gra z `origin/main` 0e241c0f, „po” z 12bc0e99, czyli z #2016 (ADR-0133 P2b2), który zmienia jazdę ruchu ulicznego. Po nim powtórzono punkty 2, 4 i 5 dla ruchu, reszta jest z „przed”. Wszystkie liczby zmierzone: mediana, w nawiasie zakres po ziarnach. HP przy poziomie normalnym i pancerzu 3. Sprawdzian sondy: auto dokładnie 50 km/h daje jeden rzut przy 50 km/h i 26 HP, przejazd 0,1 m obok niej nic.
 
-**Na pomiar innego agenta czekają** (przebieg „punkt 2 i 5, ruch”): odsetek wejść do 6 m kończących się uderzeniem od 5 m/s, odsetek rzutów zachowanych przy skanerze, stosunek mediany HP przy skanerze do mediany bez niego oraz sama liczba dla przyspieszenia. Do ich wpisania etapy od 6 stoją, a wartości „przyjęte” z §1–§6 nie są potwierdzone.
+| Punkt | Przed #2016 | Po #2016 | Prób na ziarno | Bramka |
+|---|---|---|---|---|
+| **1. Widoczna z daleka** | ruch 0 uderzeń (0–0), radiowóz 0 (0–0) | nie powtarzano | 100 i 100 | **Spełniona** |
+| **2. Ruch**, wejście 2–6 m przed auto jadące od 45 km/h, przechodzi | 92% (92–95), 33 km/h | 92% (91–92), 33 km/h | 92–100 | **Spełniona** |
+| 2. Ruch, to samo, ale staje na pasie | 100% (99–100), 33 km/h | 98% (98–99), 33 km/h | 92–100 | spełniona |
+| **2. Radiowóz** na sygnale, przechodzi | 95% (93–96), 38 km/h | nie powtarzano | 100 | **Spełniona** |
+| 2. Radiowóz, staje na pasie | 97% (95–98), 37 km/h | nie powtarzano | 100 | spełniona |
+| 2. Przechodzi z dalszego odstępu, ruch | 6,5 m i dalej: 0% (0–0) | 0% (0–0) | 91–97 | bez progu |
+| 2. Przechodzi z dalszego odstępu, radiowóz | 6,5–10 m: 25% (11–33), dalej 0% (0–0) | nie powtarzano | 96–97 | bez progu |
+| **3. Pościg pieszo, 10 min**, uderzenia radiowozów: środkiem pasa / zygzakiem przez całą ulicę / zygzakiem na 80 m | 0 (0–0) / 0 (0–1) / 0 (0–0) | nie powtarzano | 1 przebieg na sposób biegu | Mediana 0; użytkownik przyjął, że radiowóz mimo to zawsze hamuje. W 90 minutach jedno uderzenie: 19 km/h, 3 HP |
+| 3. Te same przebiegi, auta ruchu | 1 (1–1) / 6 (4–9) / 1 (1–4); 18–45 km/h, 2–22 HP | nie powtarzano | jak wyżej | bez progu |
+| **4. Strzelanina, 10 min**, auta spłoszone, w tej samej kolejności | 0 (0–1) / 2 (0–2) / 2 (2–3); 21–43 km/h | 0 (0–2) / 2 (1–3) / 3 (2–4); 22–46 km/h | 1 przebieg na sposób ruchu | bez progu, punkt odniesienia dla §4 |
+| 4. Auta pozostałe | 0 (0–1) / 1 (0–2) / 1 (1–1); 19–41 km/h | 0 (0–0) / 0 (0–1) / 1 (0–2); 20–33 km/h | jak wyżej | bez progu |
+| **5. Skaner, ruch, przechodzi** | rzutem zostaje 66% (65–68), HP 16 wobec 17 | 66% (63–67), HP 16 wobec 17 | 67–74 rzutów bez skanera | **Niespełniona:** wymagane 90%. Warunek HP spełniony |
+| 5. Skaner, ruch, staje na pasie | 100% (100–100), HP 16 wobec 17 | 100% (100–100), HP 16 wobec 17 | 67–74 | spełniona, ale tylko dla tej, która się zatrzymuje |
+| 5. Skaner, radiowóz | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | **Niczego nie dowodzi:** radiowozy nie zwalniają (G-1863), do powtórzenia po etapie 4 |
+| 5. Do 15 s po skanerze, punkt 1, ruch | 0 uderzeń (0–0) | 0 (0–0) | 100 | **Spełniona** |
+| 5. Przyspieszenie, ruch, przechodzi | rzutem zostaje 0% (0–0) | 0% (0–0) | 67–74 | sama liczba |
+
+Uwagi do pomiaru:
+- **Bramka 5 dla skanera nie jest spełniona, gdy Seki przechodzi przez jezdnię**, więc według tej sekcji etapy od 6 stoją do rozstrzygnięcia. Seki idzie w skanerze zwykłym tempem, a auto jedzie wolniej, więc zdąży zejść. Po #2016 z rzutów bez skanera 13% (6–16) mija ją bez styku, a reszta utraconych to styk bez szkody (unik z §5.1, bok albo poniżej 5 m/s), ani razu potknięcie. Gdy staje na pasie, prędkość własna auta wystarcza do rzutu zawsze.
+- **Pościg:** Tessen przez cały czas zna jej miejsce, zdrowie jest uzupełniane, poziom poszukiwania to po 1/3 czasu 1, 2 i 3. Radiowóz jadący od 5 m/s był do 30 m od niej przez 45, 47 i 16 s z 600 (mediany trzech sposobów biegu). W śladzie przebiegu radiowozy jadą tam, gdzie była, stają kilkadziesiąt metrów od niej i wysadzają załogę.
+- **Prędkość aut:** ruch na tych ulicach jedzie zwykle 39–44 km/h, a 45 i więcej tylko przy nadrabianiu rozkładu, dlatego punkt 2 mierzono tam, gdzie to robi. Radiowozy jechały 45–63 km/h (mediana 52). Ich 100 prób pochodzi z ok. 28 przejazdów tymi samymi trasami, więc ziarna mało się różnią.
+- **Droga zatrzymania w punkcie 1** to droga, na jaką planuje kierowca: ruch z reakcją 1 s i 6 m/s², radiowóz z 4 m/s² i miejscem, które zostawia przed człowiekiem.
+- **Uderzenie jest słabsze niż w §5.3** (z 2 m przy 50 km/h 41 zamiast 45 km/h), bo kierowca hamuje już, gdy Seki jest 0,35 m obok jego toru.
+
+**Bramka 5 wraca do użytkownika (22.12).** Propozycja: uznać różnicę za zamierzoną. Skaner daje jej więcej czasu na zejście, a gdy zostaje na pasie, auto rzuca nią zawsze i z prawie tą samą szkodą. Nowe brzmienie bramki: stojąc na pasie co najmniej 90 na 100 rzutów (zmierzone 100) i co najmniej połowa HP (zmierzone 16 z 17), przechodząc sama liczba. Do odpowiedzi etapy od 6 stoją.
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
 
 | Kolejno | Etap | Rozmiar | Zależy od | Uwagi do plików |
 |---|---|---|---|---|
-| 1 | 0 dokończenie sondy | S | przebieg w toku | `sim/test/audit/player-strike.audit.ts` |
+| 1 | 0 dokończenie sondy (zrobione 22.12) | S | nic | `sim/test/audit/player-strike.audit.ts` |
 | 2 | 1 wypychanie z aut | M | nic | razem z G-1085, G-1086 i G-1088 |
 | 3 | 2 kontrakty | S | nic | `core/src/events/domain-events.ts` |
 | 4 | 3 przeniesienia | M | nic | dodatkowo `car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 108 ze 120 linii) |
@@ -219,7 +234,7 @@ Wszystkie liczby stoją przy regułach §1–§10 razem ze źródłem („oblicz
 
 | Co | Wartość | Źródło |
 |---|---|---|
-| Obrażenia od | 5 m/s (18 km/h) | przyjęte 22.12, potwierdza bramka 2 dla ruchu |
+| Obrażenia od | 5 m/s (18 km/h) | przyjęte 22.12, potwierdzone bramką 2 (ruch 92%, radiowóz 95%) |
 | Rzut od | 30 km/h | jak wyżej, bramka 5 |
 | Limit jednego potrącenia | 80% maksymalnego zdrowia | odpowiedź użytkownika 1 („jedno auto nie zabija zdrowej”), sama liczba przyjęta |
 | Karencja | 2 s | przyjęte, bez pomiaru |
@@ -238,6 +253,6 @@ Rozstrzygnięte w regułach: wczytanie i zapis (§11), pauza i menu w locie (§9
 ### Zapis i złoty hash
 Schemat bez zmian. Oba hashe (`determinism`, `determinism-cars`) bez zmian: w pierwszym nie ma aut, w drugim Seki siedzi za kierownicą i nie używa skanera. Zgody na zmianę nie ma. Gdy któryś się ruszy, autor najpierw szuka błędu.
 ### Czego nie wiadomo
-- Wyniki punktów 2 i 5 dla ruchu. Rozstrzyga trwający pomiar; wynik poza bramką zatrzymuje etapy od 6 i wraca do użytkownika.
+- Czy użytkownik przyjmuje nowe brzmienie bramki 5 dla skanera (wyżej).
 - Czy 3,5–4,5 s bez kontroli przy 50 km/h nie jest za długo. Ocenia użytkownik po etapie 14.
 - Jak wygląda Seki pod ragdollem (spódnica, włosy, broń). Rozstrzygają zrzuty etapu 12.
