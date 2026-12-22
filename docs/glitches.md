@@ -6033,6 +6033,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
+### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
+- Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
+- Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
