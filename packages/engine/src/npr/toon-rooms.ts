@@ -81,11 +81,11 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   // The paint of the walls: the light's own colour, warmer or cooler room by room.
   float tone = hash(vec2(id, 5.0));
   vec3 paint = light * (tone > 0.72 ? vec3(0.82, 0.92, 0.98) : tone > 0.45 ? vec3(1.0, 0.84, 0.74) : vec3(1.0, 0.95, 0.86));
-  vec3 col = paint * 0.82;
+  vec3 col = paint * 0.94;
   if (hit.y > 2.5) col = paint * vec3(0.36, 0.27, 0.24);
   else if (hit.y > 1.5) col = paint * 1.0;
   else if (hit.y > 0.5) {
-    col = paint * 0.56;
+    col = paint * 0.66;
     // A bookcase along the side wall: dark shelves with a few backs of books.
     float shelf = step(0.5, hash(vec2(id, 7.0))) * step(1.0, hit.x);
     float books = step(0.45, hash(vec2(floor(hit.x * 9.0), floor(at.y / 0.38) + id)));
@@ -120,7 +120,7 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   if (hang < ${f(L.blind)}) {
     // A drawn blind, lit from behind, and the shadow of who stands at it.
     float slats = 0.92 + 0.08 * step(0.5, fract(from.y / 0.14));
-    vec3 blind = light * 0.86 * slats;
+    vec3 blind = light * 0.95 * slats;
     blind = mix(blind, light * 0.5, who * standing(from - vec2(mix(pane.x, pane.z, 0.45), 0.1), px * 3.0));
     col = mix(col, blind, cut(pane.y + (pane.w - pane.y) * 0.22, from.y, px));
   } else if (hang < ${f(L.blind + L.curtains)}) {
@@ -133,7 +133,7 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     vec3 cloth = tone > 0.6 ? vec3(0.8, 0.54, 0.5) : tone > 0.3 ? vec3(0.92, 0.8, 0.64) : vec3(0.6, 0.62, 0.72);
     // Folds finer than a pixel are their mean.
     float folds = mix(step(0.45, fract(inside / 0.13)), 0.55, smoothstep(0.02, 0.05, px));
-    col = mix(col, light * cloth * mix(0.66, 0.98, folds), drape);
+    col = mix(col, light * cloth * mix(0.78, 1.08, folds), drape);
   }
   return col;
 }
