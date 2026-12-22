@@ -8,11 +8,11 @@ export interface DamageHit {
   /** Whole points that land; a hit of 0 is told too. */
   readonly amount: number;
   readonly critical: boolean;
-  /** Whose doing it is, the event's source and `lastHitBy`: a car's id with nobody of hers at its wheel, the target's own for a fall. */
+  /** Whose doing it is, the event's source and `lastHitBy`: a car's id with nobody of hers at its wheel, the target's own for a fall and a blast nobody set off. */
   readonly by: EntityId;
   readonly cause: CorpseCause;
-  /** What it counts to in her style (`lastHitStyle`): null clears it, "keep" leaves the last one (a blast). */
-  readonly style: StyleKind | null | "keep";
+  /** What it counts to in her style (`lastHitStyle`): null (a car, a blast, a fall, anyone else's) clears it. */
+  readonly style: StyleKind | null;
   readonly zone: HitZone;
   readonly at: Vec3;
   /**
@@ -24,8 +24,6 @@ export interface DamageHit {
   readonly alert: boolean;
   /** The way of a car's blow; the event of any other hit has no `dir`. */
   readonly dir?: Vec3;
-  /** Leave `lastHitBy` as it was, though the hit is `by` someone else: today's fault G-1172 (a blast). To go with its fix. */
-  readonly keepKiller?: boolean;
 }
 
 /**
@@ -41,8 +39,8 @@ export const dealDamage = (ctx: SimContext, target: Entity, hit: DamageHit): voi
   const alive = target.health.current > 0;
   target.health = applyDamage(target.health, hit.amount);
   if (alive) {
-    if (!hit.keepKiller) target.lastHitBy = hit.by;
-    if (hit.style !== "keep") target.lastHitStyle = hit.style ?? undefined;
+    target.lastHitBy = hit.by;
+    target.lastHitStyle = hit.style ?? undefined;
     target.lastHitCause = hit.cause;
   }
   if (hit.alert && target.ai && !target.unconscious) target.ai.alerted = true;

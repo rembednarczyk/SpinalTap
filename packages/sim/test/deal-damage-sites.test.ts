@@ -297,7 +297,7 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
     ],
   ],
   ["a fall: nobody's but its own", fall, [dealt({ by: "it", zone: "leg", at: "floor" }, { killer: "it", cause: "fall" }), told("Landed")]],
-  ["her charge by a ganger: provoked, no crime, the last style left", () => blast((s, at) => gangerAt(s, 4104, at, TOUGH)), [dealt({}, { style: "pistol", cause: "blast", alerted: true })]],
+  ["her charge by a ganger: provoked, no crime, no style of hers", () => blast((s, at) => gangerAt(s, 4104, at, TOUGH)), [dealt({}, { cause: "blast", alerted: true })]],
   [
     "her charge by one knocked out: not provoked",
     () =>
@@ -306,16 +306,26 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
         knockedOut(s, g);
         return g;
       }),
-    [dealt({}, { style: "pistol", cause: "blast" })],
+    [dealt({}, { cause: "blast" })],
   ],
   [
-    "her charge by herself: the earlier hit stays the last one's (G-1172)",
+    "a charge nobody is left behind, by one hit before: his own, the earlier marks gone (G-1172)",
+    () =>
+      blast((s, at) => {
+        const g = gangerAt(s, 4104, at, TOUGH);
+        s.world.remove(s.player()!);
+        return g;
+      }),
+    [dealt({ by: "it" }, { killer: "it", cause: "blast", alerted: true })],
+  ],
+  [
+    "her charge by herself: her own, the earlier hit's marks gone (G-1172)",
     () =>
       blast((s, at) => {
         teleportPlayer(s, at);
         return s.player()!;
       }),
-    [dealt({}, { killer: "earlier", style: "pistol", cause: "blast" })],
+    [dealt({}, { cause: "blast" })],
   ],
   ["her car, survived: a hit-and-run, no style of hers", () => drive(5, 9, 25 / 3.6, () => ({}), hit), [crime("hitAndRun", "feet"), dealt({ at: "feet", dir: "along" }, { cause: "struck", wronged: true })]],
   [

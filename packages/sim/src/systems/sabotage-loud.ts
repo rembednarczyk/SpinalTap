@@ -160,13 +160,11 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
       critical: false,
       by: by?.id ?? e.id,
       cause: "blast",
-      style: "keep",
+      style: null,
       zone: "torso",
       at: { ...chest },
       noteAssault: false,
       alert: true,
-      // With nobody behind it, or on herself, the last one to hit stays (G-1172).
-      keepKiller: !by || !!e.player,
     });
   }
   disturb(ctx, "gunshot", at, BLAST_NOISE, by?.id ?? 0);
