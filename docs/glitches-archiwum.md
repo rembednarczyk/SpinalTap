@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1898 Wygląd dopalacza zostaje po wczytaniu, nowej grze i śmierci
+- Ważność: S3 · Zasięg: wczytanie albo śmierć w trakcie dopalacza (4 s); wyprane kolory, linie prędkości i zwolniony deszcz do następnego użycia
+- Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: naprawione (22.12, 2001 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine, app
+- Potwierdzone niezależnie drugą sondą (K1, docs/plany/audyt-kodu-22-12-postacie-kamera.md): minutę po clear() nasycenie -67 zamiast -12. Bez wszczepu w wczytanej grze ustępuje dopiero po przeładowaniu strony.
+
+### G-1875 Drony-duchy Tessen wiszą po wczytaniu w pościgu na 3 gwiazdkach
+- Ważność: S2 · Zasięg: wczytanie, F9 lub nowa gra w trakcie pościgu z dronami, do przeładowania strony
+- Opis: BabylonRenderer.clear() (babylon-renderer.ts:533) nie czyści DroneViews.scouts; do dwóch duchów zabiera sloty prawdziwym dronom, a despawn(id) trafia na ducha i zostawia postać o tym samym id. Źródło: audyt kodu 22.12 (Z4, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2001 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-1915 Ponowione merge:main po padniętym kroku pomija przeliczenie, hashe i skan
 - Ważność: S3 · Zasięg: drugie uruchomienie po czerwonym skanie albo hashes:check; łapie dopiero CI
 - Opis: merge-main.sh:54 kończy „ma już origin/main”, kod 0. Poprawka: commit dopiero po kontrolach albo znacznik nieukończonego scalenia. Źródło: audyt kodu 22.12 (N8, docs/plany/audyt-kodu-22-12-narzedzia.md).

@@ -5605,12 +5605,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: persistence
 
-### G-1875 Drony-duchy Tessen wiszą po wczytaniu w pościgu na 3 gwiazdkach
-- Ważność: S2 · Zasięg: wczytanie, F9 lub nowa gra w trakcie pościgu z dronami, do przeładowania strony
-- Opis: BabylonRenderer.clear() (babylon-renderer.ts:533) nie czyści DroneViews.scouts; do dwóch duchów zabiera sloty prawdziwym dronom, a despawn(id) trafia na ducha i zostawia postać o tym samym id. Źródło: audyt kodu 22.12 (Z4, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
 - Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
 - Opis: main.tsx woła carAudio.frame w każdej klatce bez względu na ekran; w menu postaci zostaje ostatni dźwięk. Poprawka: gdy sesja nie działa, engine.set(null) i bez czujnika. Źródło: audyt kodu 22.12 (Z8, docs/plany/audyt-kodu-22-12.md).
@@ -5742,13 +5736,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: joinHunt i watchRoad (police-patrol-system.ts:91) wołają nearestPatrol 60 razy na sekundę bez odstępu ponowienia. Źródło: audyt kodu 22.12 (A9, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1898 Wygląd dopalacza zostaje po wczytaniu, nowej grze i śmierci
-- Ważność: S3 · Zasięg: wczytanie albo śmierć w trakcie dopalacza (4 s); wyprane kolory, linie prędkości i zwolniony deszcz do następnego użycia
-- Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).
-- Status: zgłoszone
-- Pakiet właściciela: engine, app
-- Potwierdzone niezależnie drugą sondą (K1, docs/plany/audyt-kodu-22-12-postacie-kamera.md): minutę po clear() nasycenie -67 zamiast -12. Bez wszczepu w wczytanej grze ustępuje dopiero po przeładowaniu strony.
 
 ### G-1899 Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
 - Ważność: S4 · Zasięg: wejście w nową okolicę, do 19 nazw na jedno przejście w Starym Mieście; czas klatki niezmierzony, na telefonie możliwe S3
