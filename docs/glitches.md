@@ -5408,18 +5408,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
-- Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
-- Opis: main.tsx woła carAudio.frame w każdej klatce bez względu na ekran; w menu postaci zostaje ostatni dźwięk. Poprawka: gdy sesja nie działa, engine.set(null) i bez czujnika. Źródło: audyt kodu 22.12 (Z8, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1877 Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie we wczytanej grze
-- Ważność: S3 · Zasięg: wczytanie na ekranie końca gry
-- Opis: closePanels() (session-screen.ts:67) nie zamyka endScreen; zamknięcie wpisuje seen:end_screen do wczytanej gry. Źródło: audyt kodu 22.12 (Z9, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
-
 ### G-1878 Jeden błąd IndexedDB psuje zapisy i odczyty do przeładowania strony
 - Ważność: S3 · Zasięg: przeglądarki zrywające połączenie w tle (Safari); do potwierdzenia na urządzeniu
 - Opis: indexed-db-store.ts zapamiętuje odrzuconą obietnicę openDB (this.db ??=) i nie obsługuje terminated; lista slotów pokazuje brak zapisów. Źródło: audyt kodu 22.12 (Z3, docs/plany/audyt-kodu-22-12.md).
@@ -5449,13 +5437,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: session-flow.ts:151 pokazuje toast przed replaceSimulation, które kasuje toasty. Źródło: audyt kodu 22.12 (D2, docs/plany/audyt-kodu-22-12.md).
 - Status: zgłoszone
 - Pakiet właściciela: app
-
-### G-1883 Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
-- Ważność: S4 · Zasięg: wczytanie w aucie
-- Opis: car-audio.ts odczytuje podmianę sesji jako wysiadanie. Źródło: audyt kodu 22.12 (D3, docs/plany/audyt-kodu-22-12.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
-- Paczka z G-1876 (22.12): ten sam CarAudio.frame w car-audio.ts; idzie w zleceniu „okna i HUD” po H10.
 
 ### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - Ważność: S4 · Zasięg: HUD, język en
@@ -5779,18 +5760,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1951 HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
-- Ważność: S3 · Zasięg: każde wczytanie i nowa gra po zużyciu RAM
-- Opis: HackingHud.reset() nie ustawia ram (packages/app/src/presenters/hacking-hud.ts:76), a symulacja po wznowieniu nie wysyła RamChanged. Na dotyku przy pełnym RAM i starym niskim liczniku droższe hacki są wyłączone do przeładowania strony. Klasa G-1515. Sonda: sim 8, HUD 1. Poprawka: ram z domeny w reset(). Źródło: audyt kodu 22.12 (U1, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1952 Kiosk metra zostaje otwarty pod ostrzałem
-- Ważność: S3 · Zasięg: gracz trafiony przy otwartym kiosku
-- Opis: interruptDialogue() (packages/app/src/session-screen.ts:60) nie sprawdza metro.isOpen: symulacja przerywa rozmowę, a panel zostaje i gracz obrywa bez sterowania, aż sam go zamknie (wbrew ADR-0016). Sonda potwierdza. Poprawka: warunek z metro.isOpen. Źródło: audyt kodu 22.12 (U2, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
-
 ### G-1953 Breach Protocol nie reaguje na pada ani Escape
 - Ważność: S3 · Zasięg: gra na padzie, zlecenie hakerskie i sabotaż
 - Opis: Panel (packages/ui/src/breach/breach-panel.tsx:67) nie jest .screen, nie ma data-pad-nav ani klawisza wstecz; otwiera się, gdy alarm już trwa. Sonda: strzałki, Enter i Escape z pada bez skutku. Poprawka: data-pad-nav i useBackKey na rozłączeniu. Źródło: audyt kodu 22.12 (U3, docs/plany/audyt-kodu-22-12-app-ui.md).
@@ -5800,18 +5769,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1954 Mapa miasta: punkt GPS i śledzenie przestępstwa tylko myszą albo palcem
 - Ważność: S4 · Zasięg: gra na padzie albo klawiaturze
 - Opis: setWaypoint i karta przestępstwa mają tylko stuknięcie w SVG (packages/ui/src/citymap/city-map-panel.tsx:77, crime-layer.tsx:25), bez fokusu i klawisza. Źródło: audyt kodu 22.12 (U4, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: zgłoszone
-- Pakiet właściciela: ui
-
-### G-1955 Premia kontraktu znika z HUD po wczytaniu
-- Ważność: S4 · Zasięg: wczytanie w trakcie zlecenia z premią
-- Opis: reset() daje contractBonus: null (packages/app/src/presenters/contract-cards.ts:29), choć premia w domenie dalej obowiązuje. Sonda: 120 przed zapisem, null po wczytaniu. Źródło: audyt kodu 22.12 (U5, docs/plany/audyt-kodu-22-12-app-ui.md).
-- Status: zgłoszone
-- Pakiet właściciela: app
-
-### G-1956 Okno czekania: Enter na Anuluj czeka godziny
-- Ważność: S4 · Zasięg: obsługa okna z klawiatury
-- Opis: Nasłuch okna woła waitHours przy każdym Enter bez względu na fokus (packages/ui/src/wait/wait-panel.tsx:35). Sonda potwierdza. Źródło: audyt kodu 22.12 (U6, docs/plany/audyt-kodu-22-12-app-ui.md).
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
@@ -5931,18 +5888,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikator #2006 (22.12), z podstawionym stanem: sitDown (cinema-seat.ts) nie kasuje mantle i Seki siedzi 3,6 m od leżaka. Nie wiadomo, czy przy operatorze jest krawędź do podciągania. Test przyjęcia: siadanie woła wspólną funkcję z on-foot.ts.
 - Status: zgłoszone
 - Pakiet właściciela: sim
-
-### G-1977 Telefon i menu postaci otwierają się nad oknem czekania, a Enter pod nimi przewija czas
-- Ważność: S3 · Zasięg: średni
-- Opis: Weryfikator H10 (#2003, 22.12), na main tak samo, odtworzone w jsdom na prawdziwej sesji: T w oknie czekania otwiera telefon, zegar stoi; Esc zamyka oba okna, Enter przeskakuje godzinę, a telefon zostaje. I otwiera menu postaci, Enter pod nim też przeskakuje godzinę. W packages/app/src/panels.ts to wait.blocksPhone i wait.blocksMenus = false; ui/src/phone/phone.tsx:101 ma własną listę okien. Paczka z G-1951, G-1952, G-1955, G-1876, G-1877. Test przyjęcia: przy otwartym czekaniu T i I nic nie otwierają, a Enter działa tylko dla okna na wierzchu.
-- Status: potwierdzone
-- Pakiet właściciela: app
-
-### G-1978 Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekranem końca
-- Ważność: S4 · Zasięg: mały
-- Opis: Z kodu, nieodtworzone (weryfikator H10, 22.12): ui/src/radio/radio.tsx:12 ma własną listę okien bez tych czterech. Paczka z poprzednim wpisem i G-1951. Test przyjęcia: B pod każdym oknem z packages/app/src/panels.ts nie zmienia stacji.
-- Status: zgłoszone
-- Pakiet właściciela: ui
 
 ### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia

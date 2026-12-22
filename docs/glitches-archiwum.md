@@ -2,6 +2,61 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1978 Klawisz B zmienia stację radia pod telefonem, czekaniem, przejazdem metra i ekranem końca
+- Ważność: S4 · Zasięg: mały
+- Opis: Z kodu, nieodtworzone (weryfikator H10, 22.12): ui/src/radio/radio.tsx:12 ma własną listę okien bez tych czterech. Paczka z poprzednim wpisem i G-1951. Test przyjęcia: B pod każdym oknem z packages/app/src/panels.ts nie zmienia stacji.
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1977 Telefon i menu postaci otwierają się nad oknem czekania, a Enter pod nimi przewija czas
+- Ważność: S3 · Zasięg: średni
+- Opis: Weryfikator H10 (#2003, 22.12), na main tak samo, odtworzone w jsdom na prawdziwej sesji: T w oknie czekania otwiera telefon, zegar stoi; Esc zamyka oba okna, Enter przeskakuje godzinę, a telefon zostaje. I otwiera menu postaci, Enter pod nim też przeskakuje godzinę. W packages/app/src/panels.ts to wait.blocksPhone i wait.blocksMenus = false; ui/src/phone/phone.tsx:101 ma własną listę okien. Paczka z G-1951, G-1952, G-1955, G-1876, G-1877. Test przyjęcia: przy otwartym czekaniu T i I nic nie otwierają, a Enter działa tylko dla okna na wierzchu.
+- Status: naprawione (22.12, 2017 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: app
+
+### G-1956 Okno czekania: Enter na Anuluj czeka godziny
+- Ważność: S4 · Zasięg: obsługa okna z klawiatury
+- Opis: Nasłuch okna woła waitHours przy każdym Enter bez względu na fokus (packages/ui/src/wait/wait-panel.tsx:35). Sonda potwierdza. Źródło: audyt kodu 22.12 (U6, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: ui
+
+### G-1883 Wczytanie zapisu pieszo w trakcie jazdy gra zgaszenie silnika i drzwi
+- Ważność: S4 · Zasięg: wczytanie w aucie
+- Opis: car-audio.ts odczytuje podmianę sesji jako wysiadanie. Źródło: audyt kodu 22.12 (D3, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+- Paczka z G-1876 (22.12): ten sam CarAudio.frame w car-audio.ts; idzie w zleceniu „okna i HUD” po H10.
+
+### G-1877 Ekran końca gry zostaje po F9, a jego zamknięcie kasuje prawdziwe zakończenie we wczytanej grze
+- Ważność: S3 · Zasięg: wczytanie na ekranie końca gry
+- Opis: closePanels() (session-screen.ts:67) nie zamyka endScreen; zamknięcie wpisuje seen:end_screen do wczytanej gry. Źródło: audyt kodu 22.12 (Z9, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1876 Silnik, pisk opon i czujnik parkowania grają w pauzie i na ekranie tytułowym
+- Ważność: S3 · Zasięg: pauza albo wyjście do tytułu podczas jazdy
+- Opis: main.tsx woła carAudio.frame w każdej klatce bez względu na ekran; w menu postaci zostaje ostatni dźwięk. Poprawka: gdy sesja nie działa, engine.set(null) i bez czujnika. Źródło: audyt kodu 22.12 (Z8, docs/plany/audyt-kodu-22-12.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1955 Premia kontraktu znika z HUD po wczytaniu
+- Ważność: S4 · Zasięg: wczytanie w trakcie zlecenia z premią
+- Opis: reset() daje contractBonus: null (packages/app/src/presenters/contract-cards.ts:29), choć premia w domenie dalej obowiązuje. Sonda: 120 przed zapisem, null po wczytaniu. Źródło: audyt kodu 22.12 (U5, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1952 Kiosk metra zostaje otwarty pod ostrzałem
+- Ważność: S3 · Zasięg: gracz trafiony przy otwartym kiosku
+- Opis: interruptDialogue() (packages/app/src/session-screen.ts:60) nie sprawdza metro.isOpen: symulacja przerywa rozmowę, a panel zostaje i gracz obrywa bez sterowania, aż sam go zamknie (wbrew ADR-0016). Sonda potwierdza. Poprawka: warunek z metro.isOpen. Źródło: audyt kodu 22.12 (U2, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1951 HUD: licznik RAM zostaje z poprzedniej gry po wczytaniu i nowej grze
+- Ważność: S3 · Zasięg: każde wczytanie i nowa gra po zużyciu RAM
+- Opis: HackingHud.reset() nie ustawia ram (packages/app/src/presenters/hacking-hud.ts:76), a symulacja po wznowieniu nie wysyła RamChanged. Na dotyku przy pełnym RAM i starym niskim liczniku droższe hacki są wyłączone do przeładowania strony. Klasa G-1515. Sonda: sim 8, HUD 1. Poprawka: ram z domeny w reset(). Źródło: audyt kodu 22.12 (U1, docs/plany/audyt-kodu-22-12-app-ui.md).
+- Status: naprawione (22.12, 2017 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
 ### G-1916 osm:fetch nie ponawia zerwanego połączenia
 - Ważność: S4 · Zasięg: pobieranie map; 21.12 przepadło 1605 s
 - Opis: fetch.ts:44 get() ponawia tylko odpowiedzi HTTP. Źródło: audyt kodu 22.12 (N9, docs/plany/audyt-kodu-22-12-narzedzia.md).
