@@ -2,6 +2,18 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1934 Wsiadanie z drabiny zostawia wspinanie: po wysiadce Seki nie chodzi ani nie skacze
+- Ważność: S3 · Zasięg: auto do 2,4 m od drabiny; przy ulicy jest jedna (pawilon Alchemii), dojazdu autem nie sprawdzono
+- Opis: boarded() nie kasuje climb, a ladder-system.ts:194 wraca przed jego obsługą, gdy żadna drabina nie jest wczytana. Ta sama poprawka co przy podciąganiu na auto (R1). Źródło: audyt kodu 22.12 (R2, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: naprawione (22.12, 2006 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1933 Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed jazdy
+- Ważność: S2 · Zasięg: klawisz akcji w 0,5 s podciągania na zaparkowane auto; po dłuższej jeździe skok przez miasto z pominięciem ścian (sonda: 20 m)
+- Opis: boarded() (vehicle-system.ts:281) nie kasuje player.mantle, które czeka zamrożone przez jazdę. Poprawka: kasować mantle i climb, jak metro-ride.ts:28. Źródło: audyt kodu 22.12 (R1, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
+- Status: naprawione (22.12, 2006 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-1965 main-check zgłasza czerwony main, gdy test padł z braku pamięci albo czasu na przeciążonej maszynie
 - Ważność: S3 · Zasięg: średni
 - Opis: Po scaleniu #1991 (22.12 09:16) main-check dał kod 12: dwa testy vehicle-glass-plates po 33 i 22 s przy limicie 20 s i dwa procesy zabite SIGKILL (dmesg: brak pamięci w cgroup) przy obciążeniu 65 na 4 rdzeniach. Ten sam plik osobno 10/10, w CI najwolniejszy test 3,7 s. Fałszywy alarm wstrzymuje scalanie. Propozycja: przekroczony czas albo SIGKILL to wynik nierozstrzygnięty (kod 13), powtórka samych takich plików w jednym procesie, a dopiero jej porażka to czerwony main; prawdziwa asercja zostaje kodem 12 od razu. Strażnik: test main-check na atrapie z asercją, przekroczonym czasem i SIGKILL.

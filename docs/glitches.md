@@ -5703,18 +5703,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine, tools
 
-### G-1933 Wsiadanie w trakcie podciągania na auto cofa Seki po wysiadce na miejsce sprzed jazdy
-- Ważność: S2 · Zasięg: klawisz akcji w 0,5 s podciągania na zaparkowane auto; po dłuższej jeździe skok przez miasto z pominięciem ścian (sonda: 20 m)
-- Opis: boarded() (vehicle-system.ts:281) nie kasuje player.mantle, które czeka zamrożone przez jazdę. Poprawka: kasować mantle i climb, jak metro-ride.ts:28. Źródło: audyt kodu 22.12 (R1, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
-### G-1934 Wsiadanie z drabiny zostawia wspinanie: po wysiadce Seki nie chodzi ani nie skacze
-- Ważność: S3 · Zasięg: auto do 2,4 m od drabiny; przy ulicy jest jedna (pawilon Alchemii), dojazdu autem nie sprawdzono
-- Opis: boarded() nie kasuje climb, a ladder-system.ts:194 wraca przed jego obsługą, gdy żadna drabina nie jest wczytana. Ta sama poprawka co przy podciąganiu na auto (R1). Źródło: audyt kodu 22.12 (R2, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-
 ### G-1935 Kierowca wyrzucony przy kradzieży biegnie w powietrzu albo pod jezdnią
 - Ważność: S3 · Zasięg: kradzież auta z ruchu na pochyłości; mediana największej różnicy 0,51 m, w 9 z 40 miejsc ponad 1 m, najwięcej 5,3 m
 - Opis: ejected-driver.ts:156 trzyma stałą wysokość. Poprawka: wysokość z podłoża w każdym kroku. Źródło: audyt kodu 22.12 (R3, docs/plany/audyt-kodu-22-12-ruch-swiat.md).
