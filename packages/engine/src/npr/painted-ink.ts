@@ -34,23 +34,23 @@ export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
 
 /** Weights in pixels of a 720-line picture; the pass scales them with the render height. */
 export const INK = {
-  /** Weight times distance (px·m): 2 px at 26 m, 1 px at 52 m. */
-  reach: 52,
-  hair: 0.55,
+  /** Weight times distance (px·m): 2 px at 36 m, 1 px at 72 m. */
+  reach: 72,
+  hair: 0.8,
   broad: 3.6,
   /** The noise's factor on the weight, lifted to pressed, and its grain (cells per metre). */
   press: [0.6, 1.45],
   grain: 0.8,
   /** A crease within a surface against a silhouette: upright, and along a floor, a cornice or a sill. */
-  crease: [1, 1.6],
+  crease: [1.3, 1.7],
   /** A line is at most this share of what it goes round: a post, a ledge or a cable keeps its own colour. */
   share: 0.2,
   /** The least the ground counts as turned to the eye: under it even the edge of a far roof would lose its line. */
   slant: 0.15,
-  /** Metres up to which the top of a plinth a pixel or two wide is a line of its own, and from which it is none. */
+  /** Up to so many pixels wide the top of a plinth or a sill is the line itself, from so many on the walls by it have it. */
+  top: [3, 6],
+  /** Metres up to which such a sliver is a line of its own, and from which it is none. */
   sliver: [6, 12],
-  /** The outline of a light, on the dark beside it, and the edges between its own faces. */
-  light: 1.2,
   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
   figure: [40, 75],
   /** What the haze takes of a line's strength where it is thickest. */
@@ -145,14 +145,25 @@ float inkFace(vec2 step1, vec3 n) {
   return room / ${f(ROOM - 2)};
 }
 
+/** How much of its line a face px pixels wide leaves to its neighbours: none up to ${INK.top[0]}, all from ${INK.top[1]}. */
+float inkTop(float px) {
+  return clamp((px - ${f(INK.top[0])}) / ${f(INK.top[1] - INK.top[0])}, 0.0, 1.0);
+}
+
 /**
- * The top of a plinth or a sill seen as a sliver, a = a step across it: one pixel wide it is itself the line, at three its
- * neighbours have it. Far off, where the sliver is there in one column and gone in the next, it would be a row of dashes.
+ * The top of a plinth or a sill seen as a sliver takes the line on itself, from both its edges, to = a step over the edge
+ * by this pixel. Far off, where the sliver is there in one column and gone in the next, it would be a row of dashes.
  */
-float inkSliver(vec3 n, float d, vec2 a, float da, float db) {
-  if (max(abs(da - d), abs(db - d)) > 0.05 + 0.02 * d || min(da, db) <= 0.0) return 0.0;
-  float wide = (1.0 - inkTurn(n, vUV + a)) * (2.0 - inkTurn(n, vUV + 2.0 * a)) + (1.0 - inkTurn(n, vUV - a)) * (2.0 - inkTurn(n, vUV - 2.0 * a));
-  return clamp(1.0 - 0.5 * wide, 0.0, 1.0) * (1.0 - smoothstep(${f(INK.sliver[0])}, ${f(INK.sliver[1])}, d));
+float inkSliver(vec3 n, float d, vec2 to, float dn) {
+  float px = 1.0;
+  float on = d;
+  for (int j = 1; j < ${INK.top[1]}; j++) {
+    on = depthAt(vUV - to * float(j));
+    if (inkTurn(n, vUV - to * float(j)) > 0.5) break;
+    px += 1.0;
+  }
+  // Both its edges are a wall's: a railing or a bench in the open has its outline by its depth.
+  return (1.0 - inkTop(px)) * step(max(abs(on - d), abs(dn - d)), 0.05 + 0.02 * d) * (1.0 - smoothstep(${f(INK.sliver[0])}, ${f(INK.sliver[1])}, d));
 }
 
 /** The characters' line: today's. */
@@ -191,7 +202,7 @@ float lightLine(vec3 n, float d, float light) {
       line = max(line, c);
     }
   }
-  return line * inkRing(${f(INK.light)}, 1.0);
+  return line;
 }
 
 vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
@@ -224,23 +235,22 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
         if (i > 0) s *= inkRoom(-away, d, over ? db : da, edge);
       }
       line = max(line, s * cover);
-      if (i == 0 && k0 > 0.75) line = max(line, inkSliver(n, d, a, da, db));
       hits += s * (step(d * 1.01, da) + step(d * 1.01, db) + step(da, 0.0) + step(db, 0.0));
       for (int side = 0; side < 2; side++) {
         float dn = side == 0 ? da : db;
         // Across a step in depth the crease is the nearer surface's silhouette, drawn above.
-        if (abs(dn - d) > 0.06 * d + 0.05) continue;
+        if (abs(dn - d) > 0.08 * d + 0.05) continue;
         vec2 to = side == 0 ? a : -a;
         vec3 m = normalAt(vUV + to);
         float km = dot(m, inkSide);
-        float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, km);
+        float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m));
+        if (i == 0 && c > 0.5 && k0 > 0.75 && km < k0) line = max(line, inkSliver(n, d, to, dn));
+        c *= step(k0, km);
         if (c > 0.0) {
-          // Two faces meet at a crease but for their own slants, on this side and beyond it. What stands out in front, a
-          // cable's end by a wall, does not meet the wall; the ground a little lower than a wall's foot still does.
-          float slant = abs(d - (side == 0 ? db : da)) + r * abs(depthAt(vUV + to * (r + 1.0) / r) - dn);
-          c *= step(d - dn, 0.05 + 0.005 * d + slant);
-          // A face one pixel wide has the line on itself (inkSliver), one of three and more on its neighbours.
-          c *= 0.5 * (inkTurn(n, vUV + to * (r + 1.0) / r) + inkTurn(n, vUV + to * (r + 2.0) / r));
+          // A sliver of a face has the line on itself (inkSliver), a wider one on its neighbours; nor has a wall one by a cable's end.
+          float px = 1.0;
+          for (int k = 1; k < ${INK.top[1]}; k++) px += inkTurn(n, vUV + to * (r + float(k)) / r);
+          c *= inkTop(px);
           if (i > 0) c *= inkFace(-to, n);
         }
         // Along a floor, a cornice or a sill the hand leans on the line; upright it does not.

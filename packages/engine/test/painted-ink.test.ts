@@ -83,10 +83,10 @@ describe("the painted ink (ADR-0143)", () => {
     // Today's line is 1.5 px wide at any distance.
     expect(w(6)).toBeGreaterThan(3);
     expect(w(6)).toBeLessThan(4.5);
-    expect(w(52)).toBeCloseTo(1.02, 1);
-    expect(w(26) / w(52)).toBeCloseTo(2, 1);
-    expect(w(150)).toBeLessThan(0.7);
-    expect(w(150)).toBeGreaterThan(0.4);
+    expect(w(72)).toBeCloseTo(1.02, 1);
+    expect(w(36) / w(72)).toBeCloseTo(2, 1);
+    expect(w(150)).toBeLessThan(0.95);
+    expect(w(150)).toBeGreaterThan(0.6);
     for (let d = 0; d < 300; d += 3) expect(w(d + 3)).toBeLessThanOrEqual(w(d));
   });
 
@@ -202,30 +202,32 @@ describe("the painted ink (ADR-0143)", () => {
 
   it("draws a corner on one of its two faces, broader along the ground than upright", () => {
     picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: UP });
-    const drawn = row(-6, 6, 3);
+    const drawn = row(-6, 6, 2);
     expect(drawn.slice(6)).toEqual([0, 0, 0, 0, 0, 0]);
     expect(drawn[5]).toBe(1);
     const width = drawn.reduce((a, b) => a + b, 0);
     // Along the ground the hand leans on it: broader than a silhouette.
-    expect(width).toBeGreaterThan(4);
-    expect(width).toBeLessThan(6);
+    expect(width).toBeCloseTo(2 * INK.crease[1], 6);
+    expect(INK.crease[1]).toBeGreaterThan(1.3);
+    expect(INK.crease[1]).toBeLessThan(2);
     // Upright, between two walls, it is as broad as a silhouette.
     picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: [1, 0, 0] });
     expect(row(-6, 0, 3).reduce((a, b) => a + b, 0)).toBeCloseTo(3 * INK.crease[0], 6);
-    expect(INK.crease[0]).toBeGreaterThan(0.7);
-    expect(INK.crease[0]).toBeLessThan(1.2);
+    expect(INK.crease[0]).toBeGreaterThan(1);
+    expect(INK.crease[0]).toBeLessThan(1.6);
   });
 
-  it("draws a plinth's top one pixel wide as the line itself, and hands it to the walls as it widens to three", () => {
+  it("draws a plinth's top up to three pixels wide as the line itself, and hands it to the walls as it widens to six", () => {
     const ledge = (px: number, d = 5) => {
       picture = (_, y) => ({ d, n: y >= 0 && y < px ? UP : EYEWARD });
-      return { beside: line(0, -1, 1), on: line(0, 0, 1), across: line(0, -1, 1) + line(0, px, 1) + Array.from({ length: px }, (_, y) => line(0, y, 1)).reduce((a, b) => a + b, 0) };
+      return { beside: line(0, -1, 1), on: line(0, 0, 1), over: line(0, px, 1), last: line(0, px - 1, 1) };
     };
-    expect(ledge(1)).toMatchObject({ beside: 0, on: 1 });
-    expect(ledge(2)).toMatchObject({ beside: 0.5, on: 0.5 });
-    expect(ledge(3)).toMatchObject({ beside: 1, on: 0 });
-    // So a wall's plinth has one line without a break, whether its top is one pixel wide or two there.
-    for (const px of [1, 2, 3]) expect(ledge(px).across).toBeGreaterThanOrEqual(1);
+    for (const px of [1, 2, 3]) expect(ledge(px)).toEqual({ beside: 0, on: 1, over: 0, last: 1 });
+    expect(ledge(4).on).toBeCloseTo(2 / 3, 6);
+    expect(ledge(4).beside).toBeCloseTo(1 / 3, 6);
+    expect(ledge(5).on).toBeCloseTo(1 / 3, 6);
+    expect(ledge(5).over).toBeCloseTo(2 / 3, 6);
+    expect(ledge(6)).toEqual({ beside: 1, on: 0, over: 1, last: 0 });
     // Whole up to 6 m; past 12 m the sliver comes and goes from column to column, and no row of dashes is drawn.
     expect(ledge(1, 5.9).on).toBe(1);
     expect(ledge(1, 7).on).toBeLessThan(1);
@@ -233,7 +235,7 @@ describe("the painted ink (ADR-0143)", () => {
     expect(ledge(1, 11).on).toBeGreaterThan(0);
     expect(ledge(1, 12.1).on).toBe(0);
     // A railing's top in front of a far wall is no plinth: its outline is drawn by its depth.
-    picture = (_, y) => (y === 0 ? { d: 5, n: UP } : { d: 5.4, n: EYEWARD });
+    picture = (_, y) => (y === 0 ? { d: 5, n: UP } : { d: y < 0 ? 5 : 5.4, n: EYEWARD });
     expect(line(0, 0, 0.5)).toBeLessThan(1);
   });
 
@@ -274,15 +276,21 @@ describe("the painted ink (ADR-0143)", () => {
     expect(gap(8)).toBeCloseTo(3, 6);
   });
 
-  it("draws no crease between a cable and the wall behind it, and one where a wall meets the ground", () => {
-    // A cable three pixels thick, its normal up, `off` metres in front of a wall 14 m away.
-    const cable = (off: number) => {
-      picture = (_, y) => (y >= 0 && y < 4 ? { d: 14 - off, n: UP } : { d: 14, n: EYEWARD });
+  it("draws no crease between a cable's end and the wall behind it, and one where a wall meets the ground", () => {
+    // A cable three pixels thick, its normal up, 30 cm in front of a wall 14 m away; and a box's top by the wall, eight thick.
+    const end = (px: number, off: number) => {
+      picture = (_, y) => (y >= 0 && y < px ? { d: 14 - off, n: UP } : { d: 14, n: EYEWARD });
       return line(0, -1, 3);
     };
-    expect(cable(0.5)).toBe(0);
-    expect(cable(0.2)).toBe(0);
-    expect(cable(0.05)).toBeGreaterThan(0.9);
+    expect(end(3, 0.3)).toBe(0);
+    expect(end(8, 0.3)).toBe(1);
+    // A metre and a sixth off is where a step in depth stops being a crease here.
+    expect(end(8, 1.1)).toBe(1);
+    expect(end(8, 1.3)).toBe(0);
+    // The pavement that stops 10 cm short of the wall lies a third of a metre nearer in depth where it hides the wall's foot.
+    picture = (_, y) => (y >= 0 ? { d: 4.97, n: EYEWARD } : { d: 4.66 + 0.02 * (y + 1), n: UP });
+    expect(line(0, 0, 3)).toBe(1);
+    expect(line(0, 1, 3)).toBe(1);
     // Where the pavement lies a little lower than the wall's foot, the ground at the edge is a step further off: the line stays.
     picture = (_, y) => (y >= 0 ? { d: 4, n: EYEWARD } : { d: 4.22 + 0.012 * y, n: UP });
     expect(line(0, 0, 3)).toBe(1);

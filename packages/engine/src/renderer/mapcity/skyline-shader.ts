@@ -8,7 +8,7 @@ export const MOONLIT_LOOK = {
   /** The body's colour over the silhouette's on the moon's side and in the shadow, at night and by day. */
   side: { night: [1.6, 0.55], day: [1.3, 0.85] },
   /** The mist takes the feet: whole at `solid` metres over the ground, gone at `clear` plus a share of the height; only `near` of it up to `from` metres off, all of it from `to`. */
-  mist: { solid: 4, clear: 36, share: 0.07, near: 0.5, from: 350, to: 1000 },
+  mist: { solid: 4, clear: 30, share: 0.05, near: 0.5, from: 350, to: 1000 },
   /** A thin veil over a whole tower far off, so it stands behind the roofs of the street: its share, and where it is whole (m). */
   veil: { share: 0.2, from: 150, to: 700 },
   /** A window's cell (m). */
@@ -73,7 +73,7 @@ vec3 towerWindows(vec2 at, vec2 cell, float seed, float shade, float far) {
   float band = step(mod(floorNo, every), 0.5) * step(0.4, hash(vec2(floor(floorNo / every), floor(id.x / 9.0) + seed * 19.0)));
   float bandIn = max(step(0.34, f.y) * step(f.y, 0.7) * step(0.05, f.x), step(0.5, far));
   // Rooms rented by the block: a patch some seven windows across and eleven floors high is lit or dark.
-  float cluster = step(mix(0.7, 0.57, shade), softNoise(id / vec2(6.0, 10.0) + seed * 57.0));
+  float cluster = step(mix(0.75, 0.66, shade), softNoise(id / vec2(6.0, 10.0) + seed * 57.0));
   float r = hash(id + seed * 137.0);
   float block = cluster * step(0.3, r);
   float lone = step(mix(0.992, 0.98, shade), r);

@@ -91,13 +91,13 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
     const top = clear + share * H;
     const veiled = (y: number, dist = 1100) => off(pixel("now", { at: [1.4, y], lit: 0, rise: 0, dist }), pixel("now", { at: [1.4, y], lit: 0, rise: 1, dist }));
     expect(veiled(top + 1)).toBe(0);
-    expect(veiled(top - 12)).toBeGreaterThan(0);
+    expect(veiled(top - 6)).toBeGreaterThan(0);
     expect(veiled(solid + 1)).toBeGreaterThan(0.9 * veiled(solid - 1));
-    // In metres, on a tower of 200: whole at 4 m, half gone at 27, a last veil at 45.
+    // In metres, on a tower of 200: whole at 4 m, half gone at 22, a last veil at 37.
     expect(veiled(4)).toBeCloseTo(veiled(1), 9);
-    expect(veiled(27) / veiled(1)).toBeGreaterThan(0.4);
-    expect(veiled(27) / veiled(1)).toBeLessThan(0.6);
-    expect(veiled(45) / veiled(1)).toBeGreaterThan(0.01);
+    expect(veiled(22) / veiled(1)).toBeGreaterThan(0.4);
+    expect(veiled(22) / veiled(1)).toBeLessThan(0.6);
+    expect(veiled(37) / veiled(1)).toBeGreaterThan(0.01);
     // Up to 350 m off half of it, so near towers keep their black; all of it from a kilometre.
     expect(veiled(2, 340)).toBeCloseTo(0.5 * veiled(2), 6);
     expect(veiled(2, 200)).toBeCloseTo(0.5 * veiled(2), 6);
