@@ -1,9 +1,25 @@
 # ADR-0132: Generator postaci i NPC z sześciu widoków w Blenderze
 
-Status: Przyjęty (19.12, odpowiedzi użytkownika w sekcji „Decyzje użytkownika (19.12)”; poza T jako decyzja orkiestratora, pkt 3). E1 (#1879) i E2 (#1883) w main, w grze nie ma jeszcze postaci z generatora. Od 22.12 obowiązuje skrócona droga Moriego (decyzja użytkownika), plan w sekcji „Dane do budowy (22.12)”. Polecenie użytkownika 19.12: „Nowe zadanie: stworzenie generatora postaci i npców w grze. Opiera się na skillu. Tworzy 6 widoków postaci i nakłada je na viewport. Chcesz, żeby tworzyło jeden obraz na każdy widok, czyli 6 obrazów rozmieszczonych na sześcianie wokół modelowanego obiektu w blenderze. Procentowo porównujesz dopasowanie każdego widoku. Ma całą listę części ciała. Dla ułatwienia twojej pracy zgodnie z listą tworzy każdą część ciała oddzielnie jako pustą formę bez koloru, a na końcu składa całość i riguje, daje fizykę elementom - najlepiej w sposób deterministyczny.” Właściciele: Infra / Build (`tools/blender/characters/`, umiejętność w `.claude/skills/generator-postaci/`), Rendering / NPR (`packages/engine/src/renderer`: wczytanie pliku, sprężyste kości, ragdoll z pliku postaci, tekstura z rzutu), Architekt (manifest obsady). Dotyczy ADR-0076 (obsada VRoid, kości `J_Bip_*`, manifest `cast` i `pools`, warianty z `look`, decyzja 7.11 o spójnym stylu), ADR-0086 (ubrania na szkielecie VRoid), ADR-0075 §4 i ADR-0118 (ragdoll na werletach w rendererze), ADR-0098 (Blender bez okna, `tools/blender/shapes.py`, te same bajty z dwóch przebiegów), ADR-0096 i ADR-0099 (generatory deterministyczne z `hashf`), ADR-0063 (licencje i ekran „Autorzy”). Bez zmian w `core`, `sim`, zapisie i złotym hashu.
+Status: Przyjęty (19.12), przepisany 22.12 po próbach zleconych przez użytkownika. E1 (#1879) i E2 (#1883) w main, w grze nie ma jeszcze postaci z generatora. Dłuższa historia prototypu, E1 i E2 jest w gicie (wersja `4556db07`). Właściciele: Infra / Build (`tools/blender/characters/`, umiejętność `generator-postaci`), Rendering / NPR (`packages/engine/src/renderer`), Architekt (manifest obsady). Dotyczy ADR-0076 (obsada, manifest, limit pamięci), ADR-0086 (ubrania), ADR-0075 §4 i ADR-0118 (ragdoll), ADR-0098 (Blender bez okna, te same bajty), ADR-0063 (licencje), ADR-0041 (tłum, tylko styk). Bez zmian w zapisie i złotym hashu.
 
-## Decyzje użytkownika (19.12)
-Odpowiedzi na pytania pierwszej wersji ADR-u, dosłownie:
+## Cel
+**Generator ma dać Lublinowi 2077 dorosłych, starych i młodych ludzi, których gracz rozpozna po twarzy, sylwetce i modyfikacji ciała, a każda następna postać ma być tańsza od poprzedniej.** Dziś gra takich ludzi nie ma: 34 wpisy obsady stoją na 6 plikach VRoid, w siatkach są dwie twarze (różnice w obrębie płci średnio 0,6–3,2 mm), a pięć z siedmiu plików to ta sama kamizelka szkolna (pomiar plików i `manifest.json`, 22.12).
+
+| Cel | Miara | Źródło liczby |
+|---|---|---|
+| dla kogo | gracz w rozmowie (ok. 1,6 m) i na ulicy (3, 10 i 25 m) | kamera gry, 80° w poziomie; 1,6 m to założenie próby |
+| ile postaci | najpierw 8 nazwanych: Mori, Kaito, Ume, Ren, Oyaji, Kurosawa, Genzō, Nao; dalsi z biblioteki 7 głów, 6 ciał, 8 krojów | 8 pierwszych: słowa dialogów, wątek główny, miejsce; biblioteka: ocena z tabeli obsady, bez próby |
+| rozpoznanie | niezależny agent przypisuje 8 portretów do ról 8/8, a 8 czarnych sylwetek co najmniej 6/8; potem to samo ogląda użytkownik | propozycja bez pomiaru |
+| wiek i rola | ktoś bez podpisu podaje wiek w granicach ±10 lat od karty i trafia zawód albo zajęcie | propozycja bez pomiaru |
+| modyfikacja | widoczna w rozmowie, a u poziomów 1–3 także z 10 m | życzenie użytkownika 22.12; odległość to propozycja |
+| koszt jednej postaci | do 20 000 trójkątów, 1,6 MiB, 5,3 MiB w GPU; od trzeciej postaci jeden PR rozmiaru S i żadnych zmian w kodzie narzędzia | „Wartości” niżej; rozmiar PR-a: propozycja bez pomiaru |
+
+**Procent zgodności sześciu widoków jest narzędziem pomocniczym.** Porównuje model z rysunkiem tego samego agenta, więc 100% znaczy tylko „zbudował to, co narysował”. Przód i tył, lewy i prawy, góra i dół to te same sylwetki w lustrze, czyli trzy pomiary zamiast sześciu. Twarzy i wklęsłości sylwetka nie widzi: głowa bez oczu i brwi ma 100% IoU, a głowa spłaszczona o 40% ma 100% z przodu i 88,3% dopiero w skosie 35° (pomiar 22.12). Zostaje tam, gdzie działa: proporcje ciała, długości kończyn, obrys ubrania i wykrycie, że poprawka ruszyła coś poza swoją częścią.
+
+## Decyzje użytkownika
+**19.12, polecenie:** „Nowe zadanie: stworzenie generatora postaci i npców w grze. Opiera się na skillu. Tworzy 6 widoków postaci i nakłada je na viewport. Chcesz, żeby tworzyło jeden obraz na każdy widok, czyli 6 obrazów rozmieszczonych na sześcianie wokół modelowanego obiektu w blenderze. Procentowo porównujesz dopasowanie każdego widoku. Ma całą listę części ciała. Dla ułatwienia twojej pracy zgodnie z listą tworzy każdą część ciała oddzielnie jako pustą formę bez koloru, a na końcu składa całość i riguje, daje fizykę elementom - najlepiej w sposób deterministyczny.”
+
+**19.12, odpowiedzi:**
 1. Skąd obrazy referencyjne: „Czerpiesz inspiracje z internetu, przełączniki stylu stwórz na cyberpunk i wampiry”.
 2. Poza T czy A: „Co jest dla Ciebie lepsze, żeby później dodać to do gry”.
 3. Próg 90% IoU w każdym widoku: „Tak”.
@@ -11,218 +27,203 @@ Odpowiedzi na pytania pierwszej wersji ADR-u, dosłownie:
 5. Kolor: „Rzutowany z obrazów wzmacnia paletę ról”.
 6. Fizyka z ragdollem: „Tak”.
 7. Pierwsza postać: „Zaczynamy od Moriego”.
-8. Przełącznik stylu w grze (pytanie 1 tej wersji): „Styl tylko w generatorze”.
-9. Wampiry w świecie gry (pytanie 2 tej wersji): „wampiry to wygląd”.
+8. Przełącznik stylu w grze: „Styl tylko w generatorze”.
+9. Wampiry w świecie gry: „wampiry to wygląd”.
 
-Odczytanie (orkiestrator, 19.12):
-- Pkt 1: obrazy z sieci są tylko inspiracją. Sześć widoków referencji rysujemy sami ze źródła, które da się przebudować. Przełącznik stylu ma dwa ustawienia, `cyberpunk` i `wampiry` (pkt 4 Decyzji).
-- Pkt 2: wybór należy do nas; poza T z uzasadnieniem z kodu (pkt 3 Decyzji).
-- Pkt 4: generator obsługuje postacie nazwane i tło, więc musi trzymać styl obsady VRoid (pkt 11 Decyzji).
-- Pkt 5: kolor to rzut obrazów widoków na model na wierzchu palety ról (pkt 10 Decyzji).
-- Pkt 6: postać z generatora ma ragdoll (pkt 8 Decyzji).
-- Pkt 7: pierwszy etap docelowy to Mori z generatora w miejsce obecnego modelu, z drogą powrotu (pkt 12 Decyzji, etapy).
-- Pkt 8: przełącznik `cyberpunk`/`wampiry` działa tylko w generatorze; gra dostaje gotowy plik, bez przełączania stylu w grze (pkt 4 Decyzji).
-- Pkt 9: `wampiry` to tylko wygląd, bez frakcji i bez wątku fabularnego, więc bez ADR-u narracji.
+- **19.12, elementy K1–K7:** „Tak, dopisz etapy do ADR i przekaż agentowi E2”.
+- **22.12, przegląd ADR-ów:** „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr.” Dla generatora znaczy to: Mori pierwszy skróconą drogą, jeden styl, włosy i dłonie z szablonu, ocena użytkownika na zrzutach z gry zamiast progu 90%, wampiry później, bezwładne ciała tylko przy potrąceniach.
+- **22.12, kierunek stylu:** „Dla generatora: Styl ghost in The Shell, widoczne modyfikacje ciała, dorzucam kilka grafik”.
+- **22.12, zamożność:** „Generator: zależnie od stopnia zamożności będą też mieszkańcy którzy mają lepiej wkomponowane wszczepy i modyfikacje - to pewnie połączymy z żywą grą i planem na ich cykl dnia etc”.
+- **22.12, próba jednej protezy ręki w czterech poziomach zamożności:** „Zgoda”.
+- **22.12, po pierwszych arkuszach:** „Super, modele idą w dobrą stronę i zgadzam się z uwagami, pracujemy dalej”. Uwagi: nowa głowa w stylu z grafik; zaokrąglona, podzielona dłoń; siłownik poza pachą; kable na łańcuchu `J_Sec_*`; łączenie materiałów do 5 jest warunkiem odbioru.
+- **22.12, cieniowanie:** „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek, czekam na Seki”. Wskazuje kierunek; przyjęcie postaci i zmiana renderu całej gry czekają na osobną zgodę (pytanie 3).
+- **22.12, Seki:** użytkownik zamówił próbę jej twarzy w trzech wariantach (w toku). Styl całej obsady jest otwarty do jej wyniku (pytanie 1).
+- **22.12, ta wersja ADR-u:** „W ADR z generatorem postaci uwzględnij swoje obecne większe możliwości modelu, oraz dodaj dodatkowe rzeczy które pomogą Ci pracować. Daj mi znać co mogłem pominąć, czy coś dodać, czy coś zrobiłbyś lepiej. Napisz mi też jaki wg Ciebie jest cel tego generatora”.
 
-## Wzorzec
-- **Arkusz modelu z rzutami (model sheet, turnaround) i obrazy referencyjne w programie 3D.** Modelarz postaci ustawia rysunki przodu, boku i góry na płaszczyznach w osiach sceny i modeluje w widokach ortograficznych, aż bryła pokryje rysunek (praktyka animacji i gier, w Blenderze obiekty „Reference” i „Background” przypięte do widoku). Tu sześć rzutów leży na wewnętrznych ścianach sześcianu, który jest zarazem ramką kamer.
-- **Analiza przez syntezę (render and compare, inverse graphics):** model z parametrów, render, porównanie z obserwacją, poprawka parametrów, kolejny obieg. Kształt z sylwetek to **powłoka wizualna** (visual hull, A. Laurentini, „The Visual Hull Concept for Silhouette-Based Image Understanding”, IEEE PAMI 1994): sześć sylwetek ogranicza bryłę od zewnątrz i nie widzi wklęsłości.
-- **Miary dopasowania:** indeks Jaccarda (IoU) masek sylwetek, standard oceny segmentacji (np. PASCAL VOC); odległość konturów w milimetrach jako odległość chamferowa (H. G. Barrow i in., „Parametric Correspondence and Chamfer Matching”, IJCAI 1977).
-- **Parametryczny model ciała z części** (jak MakeHuman albo kreatory postaci w grach: części na kościach, suwaki proporcji) oraz kitbashing z gotowych brył.
-- **Skinning liniowy (linear blend skinning)** z wagami ze wzoru: część sztywno na swojej kości, płynne przejście w stawie. Odchodzimy od wag automatycznych Blendera (dyfuzja ciepła, I. Baran i J. Popović, „Automatic Rigging and Animation of 3D Characters”, SIGGRAPH 2007), bo solver potrafi zawieść na niezamkniętych częściach i nie mamy dowodu, że daje te same liczby w każdym przebiegu.
-- **Sprężyste kości VRM (springBone, całkowanie Verleta)** ze stałym krokiem i akumulatorem (G. Fiedler, „Fix Your Timestep!”, 2004).
-- **Powtarzalne budowanie (reproducible builds, reproducible-builds.org):** te same wejścia dają te same bajty pliku; w repo ten sam wymóg mają `tools/city_blender.py` i wypiek aut (ADR-0098, `tools/blender/README.md`).
-- **Ragdoll na cząstkach Verleta z więzami odległości** (T. Jakobsen, „Advanced Character Physics”, GDC 2001; ragdolle „Hitman: Codename 47”), w repo od ADR-0075 §4 i ADR-0118: stały krok 1/60 s, wynik w rendererze.
-- **Rzutowanie tekstury z kamer** (projective texture mapping, M. Segal i in., „Fast Shadows and Lighting Effects Using Texture Mapping”, SIGGRAPH 1992; w praktyce camera projection z matte paintingu i „Project from View” Blendera): każdy punkt powierzchni bierze kolor z widoku, do którego jest najbardziej zwrócony i w którym jest widoczny.
-- **Preset jako dane (Type Object, R. Nystrom, „Game Programming Patterns”):** styl to plik z proporcjami, sylwetką, częściami i paletą, a kod generatora jest jeden; tak działają szablony kreatorów postaci (np. „presety” ras i frakcji).
-- **Różnice wobec wzorców:** model składa się z brył o parametrach z pliku, a „modelarzem” jest agent prowadzony umiejętnością; porównanie liczy narzędzie. Obrazy na sześcianie służą człowiekowi w oknie Blendera; agent widzi ten sam układ jako arkusz nakładek z renderu, bo Blender bez okna nie ma viewportu.
+## Co obecny model robi sam, a co musi zmierzyć narzędzie
+Wszystko z prób 22.12; skrypty i raporty leżą na gałęzi `proby/generator-22-12` (katalog `proby/gen22/`, bez scalania do main), arkusze obrazów tylko w scratchpadzie sesji. **Test oka:** 14 arkuszy tej samej postaci, 10 z jedną wsadzoną wadą i 4 czyste, po jednym sędzim na wariant. Wady wstawił i ocenił ten sam model.
 
-## Kontekst
-- **Obsada dziś** (ADR-0076): siedem plików VRoid VRM w `packages/app/public/models` (5,4–7,7 MB, 15–40 tys. trójkątów, ok. 45 MiB tekstur na plik w GPU), postacie nazwane i tło jako warianty tych plików (`manifest.json`: `cast` z `variant`, `dress`, `figure`). Nowy wygląd wymaga nowego pliku VRoid albo kombinacji odcieni i akcesoriów; starszych i nietypowych sylwetek brakuje.
-- **Retarget** (`packages/engine/src/renderer/model-rig.ts`): `normaliseBoneName` zdejmuje przedrostki `J_Bip`, `mixamorig`, `DEF`, więc `J_Bip_L_UpperLeg` daje `lupperleg`; `HumanoidRetarget` prowadzi głowę, ramiona i nogi z riga gry, a klipy Mixamo (`renderer/clips/`) działają na rigu gry i trafiają na model przez retarget. Szkielet z nazwami `J_Bip_*` działa więc bez zmian w kodzie.
-- **Sprężyste kości już są** (`spring-bones.ts`, 265 linii): kości wtórne rozpoznane po nazwie (`/(^|-)(j_sec_|hairjoint)/i`), parametry grup z rozszerzenia `VRM.secondaryAnimation` albo `VRMC_springBone` czytane z JSON pliku `.glb` (`vrm-meta.ts`, `model-library.ts:410`), zderzacze z kości humanoidalnych (`humanoidColliders`). Krok jest zmienny: `update(dt)` liczy `Math.min(dt, 1 / 30)`, więc ruch włosów zależy od liczby klatek na sekundę. `isVrm` patrzy tylko na `VRM` i `VRMC_vrm`, więc plik z samym `VRMC_springBone` zachowuje się jak zwykły glTF z fizyką kości.
-- **Blender w repo** (ADR-0098): `tools/blender/shapes.py` buduje bryły w układzie gry (x w bok, y w górę, z przód, metry, stopa na y = 0; gra lewoskrętna, `Model` odbija x), role materiałów jako nazwy, `hashf` (FNV-1a) jako ziarno wariantu. Blender 4.0.2 w `/usr/bin/blender`, numpy z apt.
-- **Kolor z ról:** ADR-0076 pkt 3 planował dla plików Quaterniusa tabelę „nazwa materiału → rola (skóra, włosy, góra, dół, buty) → paleta”; ten sam mechanizm pasuje do brył bez koloru z nazwą roli.
-- **Ragdoll już jest** (ADR-0075 §4, ADR-0118 etap 2): `packages/engine/src/renderer/ragdoll/`, 14 cząstek w stawach riga gry (głowa, szyja, biodra, barki, łokcie, dłonie, kolana, stopy) i 27 więzów, masy i promienie stałe w `skeleton.ts` (`MASS`, `RADIUS`), długości z riga (`particlesOfRig`), stały krok `STEP = 1 / 60` w `drive.ts`, bez losowości („the same input gives the same pose”, `verlet.ts`). Symulacja planuje tor potrącenia (`Transform.struck`, `sim/src/world/vehicle/strike-run.ts`), a ragdoll go tylko pokazuje; ADR-0075 decyzja 3 (7.11): „Działa w rendererze, bez wpływu na symulację i złote hashe”. Ragdoll czyta rig gry, więc działa z każdym modelem, który przechodzi retarget.
-- **Mori dziś** (`packages/app/public/models/manifest.json`): `cast.mori` i zapasowy klucz `ripperdoc` to ten sam wpis: `ganger.vrm` (Base_Male, M00), `scale` 1,06, `variant` 101, `dress` (skóra #d9ad8a, włosy #4a3326, góra #c9c2b0, dół #23262d, okulary, fartuch #e8e4da z `model-apron.ts`). Plik `mori.vrm` nosi dziś Hana. Spawn `MORI_SPAWN` w klinice (`sim/src/content/interiors.ts:320`), klucz obsady `mori` w `sim/src/content/cast.ts`.
-- **Poza spoczynkowa obsady** (sprawdzone importem `ganger.vrm` do Blendera 19.12): poza T, ramiona poziomo (bark, łokieć i nadgarstek na wysokości 1,39–1,41 m), wzrost 1,757 m w jednostkach modelu, rozpiętość 1,56 m, stopy na z = 0, 67 kości, bez kości `J_Sec_*`. Postać mieści się w sześcianie 2,0 m z zapasem.
+| Metoda | trafienia (z 10) | przeoczenia | fałszywe alarmy (z 4 czystych) |
+|---|---|---|---|
+| agent ze wzorcem obok | 10 | 0 | 0 |
+| agent bez wzorca | 10 | 0 | 0 |
+| próg IoU ≥ 90% (najgorszy z sześciu paneli arkusza; odległości konturów nie mierzono) | 0 | 10 | 0 |
 
+- Wykryte zostały też wady małe: oko niżej o 3 mm, ramię grubsze o 5 mm promienia, policzek wklęsły do 10 mm. Każda z dziesięciu ma IoU od 98,79% wzwyż, a cztery równo 100% (oko 3 i 8 mm, odwrócone normalne, przesunięta tekstura).
+- **Granice testu.** Przy tej liczbie prób przedział 95% dopuszcza skuteczność od 69% i fałszywe alarmy do 60%. Wariant „bez wzorca” miał 14 arkuszy tej samej postaci naraz, więc służyły sobie nawzajem za wzorzec. Pojedynczego obrazu nieznanej postaci nikt jeszcze nie sprawdził, tak samo krzywych ust i zamiany lewej strony z prawą.
+- **Objaw tak, przyczyna nie zawsze.** Miejsce wady było trafne za każdym razem, przyczyna myliła się w 2 z 10 (ze wzorcem) i 1 z 10 (bez): przesunięte UV uznane za odwrócone normalne, a odwrócone normalne za plamę tekstury. Agent wskazuje więc miejsce, a przyczynę sprawdza narzędzie.
+- **Czego obraz nie pokazał, a pomiar tak:** skorupy protezy wchodziły w siebie na 8,3 mm przy zgięciu łokcia 110° i na obrazie wyglądało to dobrze. Odwrotnie też się zdarzyło: pomiar przepuścił siłownik, który niczego nie pchał, i bark bez podparcia, a wykrył je krytyk oglądający obraz.
+- **Zbudowana głowa.** Dwie próby, dwie drogi: A, siatka `ganger.vrm` odkształcona, i B, rzeźba od zera (17 przekrojów po 11 punktów, na to nos, oczodoły, wargi, bruzdy i rysunek w centymetrach). W starym stylu wygrywała A. W stylu użytkownika wygrywa B: czystszy cień, 10 616 trójkątów wobec 14 224 z włosami, okularami i wszczepem, 7 obiegów, budowa 3–8 s, obie drogi razem ok. 40 minut zegara. Czyta się jako starszy ripperdoc, także w cieniowaniu przybliżonym do gry, ale raczej na 50–55 lat niż na zamierzone ok. 60. Droga A w tej próbie brała punkty i normalne z rzeźby B; bez nich była wyraźnie gorsza.
+- **Zbudowana mechanika.** Proteza ręki od barku (4884 trójkąty), gniazda głowy i szyi (354) i kręgosłup z kablami (5448 w geometrii, 1224 w teksturze) usiadły na ciałach VRoid. Części mechaniczne w geometrii mieszczą się w jednym materiale i mają ten sam skrót siatki w dwóch procesach. Niezależny krytyk dał tej wersji 6/10 (ręka), 6/10 (kręgosłup) i 3/10 (głowa i szyja). **Wersja 2** po krytyce (4900 / 1420 / 5532, kręgosłup w teksturze 1892) ma siłownik łokcia, który działa, dłoń z dwóch płyt i duży moduł w miejscu ucha; ocenił ją tylko autor. Budowa idzie z wersji 2.
+- **Czego próby nie dowiodły:** włosy z przodu wyglądają jak karbowany czepiec, ucho jest uproszczone, są dwa kształty z sześciu, których używa silnik (`blink` i `a`), a kreska powieki przy mrugnięciu jest za gruba. Nowej głowy i mechaniki nikt jeszcze nie sprawdził w grze ani w animacji. Drugiej głowy z tego samego kodu nie ma, więc tańsza kolejna postać to założenie. Wszystkie oceny wyglądu są oceną modelu, bez użytkownika.
+
+**Pętla pracy, która z tego wynika:**
+1. **Liczby (narzędzie, każda poprawka).** Każdy niespełniony warunek odrzuca wersję: te same bajty z dwóch przebiegów, komplet 9 kości prowadzonych, wagi, stopy na podłodze, trójkąty, materiały, rozmiar, przenikanie w skrajnych pozach, normalne na zewnątrz, kształty twarzy. IoU i kontur są tylko w raporcie.
+2. **Autor ogląda stały arkusz** i poprawia najwyżej jedną główną wadę na obieg. Poprawka, która psuje liczby albo przegrywa w kroku 3, jest cofana.
+3. **Niezależny agent ocenia na ślepo parami (co 2–3 obiegi i przed oddaniem etapu).** Dostaje „poprzedni | nowy” bez podpisów, każdą parę dwa razy z zamianą stron; różne odpowiedzi znaczą remis, a remis nie jest postępem. W zestawie są arkusze kontrolne, jeden z wsadzoną wadą i jeden czysty: kto się na nich pomyli, tego ocena się nie liczy. Drugi świeży agent szuka samych usterek bryły. Źródła: sędzia modelowy zgadza się z ludźmi w ok. 73% rozstrzygniętych par (3DCodeBench 2026) i ma błąd pozycji (GPTEval3D 2024); dwaj recenzenci podnieśli wynik agenta w Blenderze z 61,63 do 75,39 (arXiv 2612.11310, 30 przypadków, głównie przedmioty).
+4. **Użytkownik na zrzutach z gry:** czy to ta osoba, czy styl jest dobry, czy postać wchodzi do gry. Agent wybiera kandydatów, decyzji o przyjęciu nie podejmuje.
+
+## Kontekst z kodu
+- **Kości i ruch:** retarget (`model-rig.ts`) wymaga 9 kości o nazwach VRoid i sprawdza same nazwy. `parts.glb` z E2 ma kości w zerze: silnik go przyjmuje bez ostrzeżenia i rozrywa postać na kawałki. Silnik nie stawia stóp na ziemi (`model-rig.ts:119`), robi to plik.
+- **Twarz:** silnik używa `blink` i pięciu samogłosek losowanych w rozmowie (`vrm-meta.ts:118`, `face.ts:13`). Miny `joy`, `angry` i `sorrow` mają we wszystkich 7 plikach puste powiązania (pomiar 22.12), a patrzenia oczami w kodzie nie ma.
+- **Kolor:** rolę materiału silnik zgaduje z nazwy (`partOf`, `model-library.ts:146`). `dress.skin` zamienia teksturę na jasność razy jeden kolor, więc spłaszczyłby rysunek twarzy.
+- **Odległość:** modele nazwane nie mają LOD, do 60 m rysuje się cały plik (`character-lod.ts:6`). Z 25 m postać ma ok. 50–57 pikseli wysokości w 1280 × 720 (obliczone dla 1,6–1,86 m). **Pamięć:** limit liczy pliki (`quality.ts:53-55`): 11 w `medium` i `high`, z czego 6 dawców nigdy nie wypada. Zostaje 5 miejsc.
+- **Tłum:** mieszkańcy z ADR-0041 to proste figury rysowane hurtem (`crowd-views.ts`), bez modeli i bez wszczepów. **Płaszcze** są usunięte z gry na polecenie użytkownika (20.11), także u postaci nazwanych.
 
 ## Decyzja
-1. **Narzędzie offline i umiejętność.** Kod w `tools/blender/characters/` (skrypty Blendera bez okna, uruchamiane jak `tools/city_blender.py`), prowadzenie w umiejętności `.claude/skills/generator-postaci/SKILL.md` z listą kroków i warunkiem wyjścia każdego kroku: (1) inspiracje i karta postaci, (2) sześć widoków referencji w SVG dla wybranego stylu, (3) budowa części z listy, (4) porównanie widoków, (5) poprawka parametrów według raportu i powrót do (4) do progu albo limitu obiegów, (6) złożenie i rig, (7) fizyka: sprężyste kości i dane ragdolla, (8) kolor z rzutu, (9) eksport i test bajtów, (10) raport z arkuszem nakładek. Gra niczego z narzędzia nie importuje; dostaje zatwierdzony plik `.glb`.
-2. **Sześcian widoków.** Sześć rzutów ortograficznych: przód, tył, lewy, prawy, góra, dół. Sześcian o boku S = 2,0 m stoi środkiem na wysokości 0,95 m (podłoga 5 cm nad dolną ścianą), jego ściana jest ramką kamery danego widoku, więc piksel ma stały wymiar w metrach (1024 px: 1,95 mm), a stopa leży w stałym wierszu obrazu. Obraz referencyjny leży na płaszczyźnie na przeciwległej ścianie, zwrócony do środka, z odrzucaniem tylnych ścian: z każdej strony widać za modelem właściwy rysunek, a bliższa ściana znika. Płaszczyzny są niewidoczne dla kamer renderu (`visible_camera = False`). Narzędzie zapisuje `scene.blend` z sześcianem, kamerami i modelem do obejrzenia w Blenderze. Góra obrazu: głowa w widokach bocznych, tył postaci w widoku z góry, przód w widoku z dołu.
-3. **Poza T** (decyzja orkiestratora 19.12 na odpowiedź 2: „Co jest dla Ciebie lepsze, żeby później dodać to do gry”). Postać, jej szkielet spoczynkowy i referencje są w pozie T: ramiona poziomo, łokcie i kolana proste, dłonie w dół, palce proste. Uzasadnienie z kodu:
-   - VRM 0.x i 1.0 wymagają pozy T w spoczynku, a cała obsada ją ma (pomiar `ganger.vrm`, Kontekst).
-   - `HumanoidRetarget` (`model-rig.ts:127-146`) obraca kość górną kończyny z jej kierunku spoczynkowego do pionu w dół, a dolną trzyma względem górnej tak, jak stoi w spoczynku. To działa dla T i A, ale wymaga prostego łokcia i kolana w spoczynku; poza T daje je wprost.
-   - Ubrania jako osobne skinned meshe na szkielecie VRoid (ADR-0086) i doczepki `garment-addons.ts` są dopasowane do szkieletu w T: ta sama poza spoczynkowa pozwala je nosić bez przeliczania.
-   - Klipy Mixamo działają przez rig gry, więc poza pliku ich nie dotyczy; plik w T da się też wgrać do Mixamo po nowe klipy.
-   - W porównaniu widoków ramiona w T nie zasłaniają tułowia z przodu i z boku, a widok z góry pokazuje całą rozpiętość.
-   - Koszt: poza A lepiej układa bark przy ramionach w dół, więc wagi barku ze wzoru (pkt 7) stroimy pod ramiona w dół, bo tak gra pokazuje postać prawie zawsze; sprawdza to sonda stawów w E4.
-4. **Referencje i przełącznik stylu** (odpowiedź 1).
-   - **Inspiracje z sieci.** Agent szuka obrazów i opisów (moda, stroje, sylwetki, postacie z gier i filmów) i zapisuje w karcie postaci `tools/blender/characters/chars/<id>/inspiracje.md` link, autora, licencję i co z niego bierze (sylwetka, element stroju, kolor). Obrazy z sieci nie trafiają do repo ani do wejścia narzędzia, chyba że są CC0 albo CC-BY z wpisem w `models/README.md` i na ekranie „Autorzy” (ADR-0063). Zapytania bez danych użytkownika.
-   - **Sześć widoków rysujemy sami** w pliku `chars/<id>/<styl>/views.svg`: sześć grup o `id` `front`, `back`, `left`, `right`, `top`, `bottom`, każda w kwadracie 2000 × 2000 jednostek (1 jednostka = 1 mm ramki sześcianu, podłoga w stałym wierszu), kształty wypełnione kolorem i z `id` roli (`skin`, `hair`, `top`, `bottom`, `shoes`, `accessory`, `eye`, `brow`). SVG jest źródłem w repo; PNG z kanałem alfa robi z niego Blender (import SVG jako krzywe i render tą samą kamerą ortograficzną; sprawdzone 19.12: obiekty dostają nazwy z `id`, materiały kolor wypełnienia). Projekt w SVG jest osobnym dziełem agenta, a model dopasowuje się do niego, więc porównanie sprawdza model względem niezależnego projektu.
-   - **Przełącznik stylu: `cyberpunk` i `wampiry`.** Preset to dane w `tools/blender/characters/styles/<styl>.json`: proporcje (mnożniki parametrów części w granicach ±15% wokół szablonu VRoid, np. wampiry smuklejsze, z dłuższymi kończynami i palcami), sylwetka (części stylu: w `cyberpunk` wizjer, implant ramienia, kurtka z kołnierzem, ciężkie buty; w `wampiry` płaszcz z wysokim kołnierzem i połami, peleryna, kły w części głowy, długie włosy), lista części włączonych z `parts.json` z wariantami i paleta ról (`cyberpunk`: ciemne bazy z neonowymi akcentami; `wampiry`: czerń, burgund, blada skóra). Karta postaci `chars/<id>/character.json` wskazuje styl i nadpisania. Każdy styl daje własne referencje i własny plik `gen-<id>-<styl>.glb`; w grze manifest wskazuje jeden z nich, `cyberpunk` (świat gry), decyzja rekomendowana; przełącznik działa tylko w generatorze, gra stylu nie przełącza (odpowiedź 8).
-5. **Dopasowanie w procentach dla każdego widoku.** Maska sylwetki modelu renderowana Cycles na CPU tą samą kamerą i w tej samej rozdzielczości co referencja (1 próbka na piksel, filtr pudełkowy o szerokości 0,01 piksela, bez odbić, tło przezroczyste, maska z alfy). Raport `report.json`: dla każdego widoku IoU w procentach i średnia odległość konturów w milimetrach (chamferowa, symetryczna), plus przypisanie pikseli niezgodnych do najbliższej części (render indeksu obiektu), np. „przedramię L za szerokie w widoku przód, ok. 6 mm”. **Próg przyjęcia: IoU ≥ 90% w każdym widoku** (odpowiedź 3: „Tak”), a drugim warunkiem jest średnia odległość konturów ≤ 10 mm (decyzja rekomendowana, do kalibracji w E1). Tolerancje są w milimetrach, bo tolerancja w pikselach zmienia sens z rozdzielczością (prototyp). Arkusz nakładek `views.png`: sześć paneli, referencja szara, sylwetka modelu konturem, różnica kolorem.
-6. **Lista części ciała** `tools/blender/characters/parts.json` (plik danych): id części, kość, kształt (`lathe` z profilem, `obox`, `tube`, kula z jawnej siatki), parametry domyślne, symetria L/P, styl (wspólna albo tylko w jednym presecie). Zakres: miednica (`J_Bip_C_Hips`), brzuch (`Spine`), klatka (`Chest`), górna klatka (`UpperChest`), szyja, głowa, oczy (gałki jako wgłębione kule, `J_Adj_*_FaceEye`), uszy, nos, włosy (pasma z łańcuchami `J_Sec_Hair*`), bark, ramię, przedramię, dłoń, palce (kciuk, wskazujący, środkowy, serdeczny, mały po trzy człony, `Thumb1–3` … `Little1–3`), udo, goleń, stopa, palce stopy (`ToeBase`), elementy z fizyką (poły, spódnica, peleryna, torba, `J_Sec_*`) i części stylów (pkt 4). Każda część to osobny obiekt bez koloru i tekstury, nazwany kością, z materiałem roli jako nazwą, w jednym neutralnym szarym. Warianty i asymetrie z `hashf(ziarno, część)`, bez innych źródeł losowości. Geometria tylko przez `shapes.Model` albo jawne listy wierzchołków i ścian; `bmesh.ops.create_uvsphere` zakazany (prototyp: zmienna kolejność ścian między procesami).
-7. **Składanie i rig.** Części łączą się w jedną siatkę (jeden prymityw na rolę), szkielet `J_Bip_*` w hierarchii VRoid (Hips → Spine → Chest → UpperChest → Neck → Head; Shoulder → UpperArm → LowerArm → Hand → palce; UpperLeg → LowerLeg → Foot → ToeBase), stawy w punktach styku części wyliczonych z parametrów, poza T. Wagi ze wzoru w numpy: wierzchołek części dostaje wagę 1 swojej kości; w strefie stawu (odległość od stawu wzdłuż osi kości mniejsza niż 0,5 promienia części) waga przechodzi do kości rodzica krzywą smoothstep; najwyżej 4 kości na wierzchołek, wagi kwantowane do 1/255 i normalizowane przed eksportem.
-8. **Fizyka: sprężyste kości i ragdoll** (odpowiedź 6: „Tak”).
-   - **Sprężyste kości:** łańcuchy `J_Sec_*` (włosy, poły, peleryna, torba) z parametrami (sztywność, opór, grawitacja, zderzacze) z karty postaci i presetu stylu, zapisane w `.glb` jako `VRMC_springBone` przez dopisanie do JSON po eksporcie (jak `extras` w `tools/city_blender.py`); silnik czyta je bez zmian (`readVrmSprings`). `SpringBones.update` przechodzi na stały krok 1/60 s z akumulatorem, jak ragdoll (`drive.ts`): ten sam czas gry daje tę samą pozę przy 30 i 60 kl./s.
-   - **Ragdoll: istniejący z ADR-0075 §4 i ADR-0118, w rendererze** (decyzja rekomendowana, zgodna z decyzją użytkownika 7.11 w ADR-0075: „Działa w rendererze, bez wpływu na symulację i złote hashe”). Postać z generatora dostaje go bez zmian w kodzie, bo ragdoll czyta rig gry. Nowe: generator liczy masy i promienie 14 cząstek z objętości części przypisanych do każdej cząstki (gęstość 1000 kg/m³) i zapisuje je w `extras.ragdoll` węzła głównego; `ragdoll/skeleton.ts` bierze je zamiast stałych `MASS` i `RADIUS`, gdy plik je ma, więc chudy wampir i krępy cyberpunk upadają inaczej.
-   - **Determinizm ragdolla:** stały krok `STEP = 1 / 60`, bez `Math.random`. Zmienność upadku pochodzi tylko z planu symulacji (tor `Transform.struck`, kierunek i siła trafienia, ryzyko z ziarna przez `RandomPort` w `sim`, ADR-0118), a renderer jest deterministyczną funkcją tego planu i danych pliku. Ragdoll w `sim` (z wpływem na złoty hash i zapis) odrzucony: symulacja już ustala miejsce spoczynku ciała (`settle-body`, ADR-0075), a 14 cząstek na każde ciało w kroku symulacji to koszt bez zmiany rozgrywki.
-9. **Determinizm narzędzia.** Dwa przebiegi z tych samych wejść dają te same bajty `.glb` (sha256), sprawdzane testem w `tools/blender/characters/test/` jak w ADR-0098; Blender jednowątkowo przy kroku, który ma remisy, i przez `setarch -R` jak wypiek aut. Raport, arkusz porównań i `scene.blend` są wynikiem roboczym, bez wymogu bajtów (`scene.blend` zawiera ścieżki i znaczniki czasu).
-10. **Kolor: rzut z obrazów wzmacnia paletę ról** (odpowiedź 5).
-    - Narzędzie układa UV deterministycznie (każda część własna wyspa w atlasie, kolejność z listy części) i piecze jedną teksturę koloru na postać: 1024 px dla postaci nazwanych, 512 px dla tła (jak tło w ADR-0076 §4).
-    - Rzut w numpy: dla każdego teksela pozycja i normalna z UV, wybór widoków, w których punkt jest widoczny (test głębi z renderu głębi tego widoku), waga `max(0, n · d)^4` dla kierunku d do kamery widoku, kolor jako średnia ważona z obrazów referencji. Bez próbkowania losowego, więc te same bajty.
-    - Wzmocnienie palety: kolorem bazowym jest kolor roli z palety (`dress` w manifeście albo paleta stylu). Z rzutu bierzemy detal względem średniego koloru tej roli w obrazie (iloraz, przycięty do 0,6–1,4), mnożony przez kolor roli. `dress` i warianty `look` dalej przemalowują postać, a rzut dokłada wzór, szwy, cienie stroju oraz oczy, brwi i usta z widoku przód.
-11. **Postacie nazwane i tło w spójnym stylu VRoid** (odpowiedź 4 wobec decyzji 7.11 pkt 1 w ADR-0076: „Postacie nazwane: spójny styl VRoid. Bez mieszania z low-poly w jednej scenie”). Generator trzyma styl obsady:
-    - **Proporcje z VRoid:** szablony `vroid-m` i `vroid-f` zmierzone z `ganger.vrm` i `base-female.vrm` (wzrost, wysokość i szerokość głowy, położenie oczu, barki, biodra, długości kończyn); preset stylu zmienia je najwyżej o ±15%.
-    - **Ten sam łańcuch obrazu:** szkielet `J_Bip_*`, poza T, materiał toon i kontur NPR gry, paleta `dress`, warianty `look` i doczepki z ADR-0076.
-    - **Twarz w stylu anime:** duże oczy, brwi i usta rysowane w SVG widoku przód i rzutowane na głowę; mruganie i samogłoski jako kształty siatki `blink` i `aa` w minimalnym `VRMC_vrm.expressions` (silnik czyta je w `readVrmExpressions`; `isVrm` zdejmuje wtedy kolory wierzchołków, których plik nie ma).
-    - **Gęstość siatki** zbliżona do VRoid (10–20 tys. trójkątów dla postaci nazwanych), żeby kontur NPR rysował się tak samo gładko.
-    - **Bramka stylu:** przed podmianą postaci nazwanej zrzut obok obsady VRoid w tej samej scenie NPR (klinika z Seki) i akceptacja użytkownika; tło przechodzi tę samą bramkę raz na preset.
-12. **Mori pierwszy, z drogą powrotu** (odpowiedź 7: „Zaczynamy od Moriego”).
-    - Pliki `gen-mori-cyberpunk.glb` i `gen-mori-wampiry.glb` w `packages/app/public/models/`. Manifest: `cast.mori` dostaje `url` pliku w stylu `cyberpunk`, `scale` 1 (wzrost jest w pliku), bez `variant`; kolory `dress` zostają jako paleta ról, a okulary i fartuch stają się częściami generatora i wychodzą z `dress.accessories`, żeby się nie dublowały.
-    - Droga powrotu: klucz `ripperdoc` zostaje bez zmian (`ganger.vrm`, `variant` 101 z obecnym `dress`), a obecny wpis `cast.mori` jest zapisany tutaj: `{ "url": "ganger.vrm", "scale": 1.06, "variant": 101, "dress": { "skin": "#d9ad8a", "hair": "#4a3326", "top": "#c9c2b0", "bottom": "#23262d", "topFrom": null, "bottomFrom": null, "accessories": ["glasses", { "id": "apron", "color": "#e8e4da" }] } }`. Cofnięcie to przywrócenie tej jednej linii manifestu. Do czasu wczytania pliku i przy błędzie wczytania Mori stoi w modelu zapasowym roli (ADR-0076 §4); test w E7 sprawdza oba przypadki.
+Numery punktów są te same co 19.12, bo odwołują się do nich pliki narzędzia. Bez dopisku „użytkownik” to decyzje orkiestratora.
+1. **Narzędzie offline i umiejętność.** `tools/blender/characters/` i `generator-postaci`. Kroki: karta postaci, rysunek, części, porównanie i poprawki, głowa, złożenie i rig, kolor, eksport, arkusze. Gra dostaje gotowy plik.
+2. **Sześcian widoków:** bok 2,0 m, środek na 0,95 m, sześć kamer ortograficznych, rysunki na wewnętrznych ścianach, 1024 px na widok. Do arkusza dochodzą dwa ujęcia kontrolne poza sześcianem: trzy czwarte ciała i twarz w skosie 35°.
+3. **Poza T**, jak cała obsada: retarget obraca kończyny z pozy spoczynkowej, a ubrania z ADR-0086 leżą na szkielecie w T.
+4. **Rysunek i styl.** Obrazy z sieci i od użytkownika są tylko inspiracją: nie trafiają do repo, nie są teksturą ani wejściem narzędzia i nie odtwarzamy z nich żadnej postaci. Sześć widoków rysujemy sami w `views.svg`. Preset jest danymi (`styles/<styl>.json`), gra stylu nie przełącza (użytkownik). **Preset `cyberpunk` dostaje kierunek z 22.12:** dorosłe proporcje, mniejsze oczy, twardy cień nosa, zarysowane usta i szyja, dwa lub trzy tony z ostrą krawędzią, cienki kontur, proste użytkowe ubranie, morska zieleń i granat z akcentem miedzianym lub bursztynowym, kość słoniowa na obudowach.
+5. **Dopasowanie w procentach** zostaje w raporcie dla każdego widoku razem z konturem w milimetrach i przypisaniem błędu do części. Próg 90% jest informacją (użytkownik, 22.12), tak samo próg konturu 10 mm.
+6. **Lista części** `parts.json`: każda część osobno, bez koloru, nazwana kością (użytkownik). Geometria tylko z jawnych list wierzchołków, wymiary liczone z położenia kości. Części mechaniczne są na tej samej liście.
+7. **Składanie i rig:** szkielet `J_Bip_*`, jeden prymityw na materiał. Mechanika ma wagę 1 na jednej kości, a segmenty kręgosłupa jeden wspólny zestaw wag. Skóra i ubranie mają płynne przejście w stawie: wagi ze wzoru (smoothstep w strefie 0,5 promienia części od stawu, bez wag automatycznych Blendera), najwyżej 4 kości na wierzchołek, kwantowane do 1/255 i normalizowane. Bark stroi się pod rękę opuszczoną, bo tak gra pokazuje postać prawie zawsze. Proteza nie usuwa kości `LowerLeg` ani `LowerArm`: plik bez nich silnik odrzuca.
+8. **Fizyka:** ragdoll w rendererze jak dziś (ADR-0075), masy z objętości części w `extras.ragdoll` (E5). Masy liczy się z gęstości 1000 kg/m³ dla 14 cząstek ragdolla, zamiast stałych `MASS` i `RADIUS`. Kable dostają łańcuch `J_Sec_*` (parametry w `VRMC_springBone`), bo przy pochyleniu o 60° na samych wagach najgorszy odcinek rozciąga się do 2,6 raza (wersja 2: do 2,9).
+9. **Determinizm:** dwa przebiegi, te same bajty; warianty tylko z `hashf(ziarno, część)`.
+10. **Kolor:** rzut rysunku wzmacnia paletę ról (użytkownik) na ubraniu i dodatkach: widok liczy się z wagą `max(0, n · d)^4` i testem głębi, a detal to iloraz względem średniej barwy roli, przycięty do 0,6–1,4. Twarz jest rysowana na płótnie w centymetrach i trafia na UV przez mapę położeń, a `dress.skin` i `dress.hair` zostają puste. Linie paneli, śruby, napisy i szwy idą w teksturę. Geometria jest tylko tam, gdzie zmienia sylwetkę albo pokazuje prześwit.
+11. **Głowa: droga B** (rzeźba z siatki sterującej, normalne z gęstej rzeźby wpisane w wierzchołki). Droga A jest zapasem. Granica ±15% wokół szablonu VRoid przestaje dotyczyć głowy, dziecka, osoby starszej i bardzo tęgiej: ich proporcje podaje karta, a stopy zostają na zerze.
+12. **Mori pierwszy** (użytkownik), z drogą powrotu: `cast.mori` wskazuje `gen-mori-cyberpunk.glb`, okulary i fartuch są w pliku i wychodzą z `dress.accessories`. Powrót to przywrócenie dzisiejszej linii: `{ "url": "ganger.vrm", "scale": 1.06, "variant": 101, "dress": { "skin": "#d9ad8a", "hair": "#4a3326", "top": "#c9c2b0", "bottom": "#23262d", "topFrom": null, "bottomFrom": null, "accessories": ["glasses", { "id": "apron", "color": "#e8e4da" }] } }`. Klucz `ripperdoc` zostaje zapasem.
+13. **Licencje:** siatki szablonów tylko z `ganger.vrm`, `base-female.vrm` i `kurosawa.vrm` (CC0 w metadanych). Nowy eksport z VRoid Studio nie wchodzi, bo jego zawartość nie jest CC0 (wytyczne pixiv, 21.12.2023).
 
-## Prototyp (19.12)
-Skrypt w scratchpadzie sesji (`proto.py`, Blender 4.0.2 bez okna, `--factory-startup`, Cycles CPU na 2 wątkach): 11 części jak bryły bez materiału nazwane kośćmi `J_Bip_*`, sześcian S = 2,0 m z sześcioma kamerami ortograficznymi i sześcioma płaszczyznami z obrazami referencji, maski referencji z renderu bryły, maski kandydata z tej samej bryły przesuniętej, IoU i miara konturu (F1 krawędzi z tolerancją 2 px), złożenie w jedną siatkę, szkielet z rodzicami, wagi sztywne z grup wierzchołków, eksport GLB ze skórą.
+## Modyfikacje pierwszych ośmiu postaci
+Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej historii. „Dziś” to tekst gry, reszta to propozycje do zatwierdzenia razem z kartą postaci.
 
-| Przesunięcie kandydata | Rozdzielczość | przód / tył | lewy / prawy | góra / dół |
+| Postać | Co mówi dziś gra | Modyfikacja | Poziom |
+|---|---|---|---|
+| Mori | wszczepia innym, o sobie nic (`m3-echo.ink:98-101`) | propozycja: wszczep w miejscu ucha z kablem do dwóch portów na szyi; stracił słuch, sprzęt służy mu za stetoskop | 2, z własnymi przeróbkami |
+| Kaito | nic; pośredniczy w wiadomościach (`m0.ink:191`) | propozycja: łącze od skroni po żuchwę; słucha kilku rozmów naraz | 3, po dawnym pracodawcy, ze zdrapanym numerem |
+| Ume | nic; „chodzi od drzwi do drzwi z chipami” z głosami bliskich (`m3-lustro.ink:154`, `m0.ink:258`) | **bez modyfikacji** (propozycja): pamięta sama, więc jej świadectwa nikt nie poprawił | brak |
+| Ren | wąż Hebi na karku (`m3-lustro.ink:61`), „Ren pokazuje ci mapę na dłoni. Kropka pulsuje” (`m3-zrodlo.ink:65`) | wyświetlacz pod skórą dłoni ze świecącymi ścieżkami (odczyt tekstu) | 1 |
+| Oyaji | nic; „Kupuję złom, sprzedaję naboje, łatam kurtki” (`m4-oyaji.ink`) | propozycja: proteza ręki poskładana ze złomu, który skupuje | 1 |
+| Kurosawa | dział odzysku Kagami; „unosi dwa palce” i przychodzą ludzie (`m3-lustro.ink:229`) | propozycja: zbyt równa skóra, linia przy szyi, perłowe końce dwóch palców, którymi wydaje polecenia | 4 |
+| Genzō | „Pływam nocą”, mgła nad rzeką (`m4-doki.ink`) | propozycja: jedno oko z widzeniem w nocy, w grubej oprawie z drona | 2 |
+| Nao | dziecko; „wpina kabel w deck” (`sq-hologram.ink:118`) | **bez modyfikacji** (propozycja): ciało rośnie, więc nosi gogle i deck na pasku | brak |
+
+- **Reguły konstrukcji (z prób, wersja 2):** siłownik przechodzi przez staw i ma dwa sworznie po jego przeciwnych stronach; część zaczyna się i kończy płytą albo kołnierzem; jedna duża bryła czytelna z 10 m (na głowie od ok. 70 mm); jedna szczelina z geometrii na skorupę i najwyżej dwie linie w teksturze; skorupa o 12–15 jednostek L ciemniejsza od skóry; skóra pod częścią znika, a brzeg cięcia ma osłonę. Siłownik łokcia i naramiennik potrzebują trzech kości pomocniczych na rękę, które dziś porusza tylko skrypt Blendera. Czy liczy je gra, czy klipy, rozstrzyga próba w Babylonie przed pierwszą postacią z protezą ręki.
+- Najmocniejszy tekst o protezie ma ktoś spoza ósemki: Nobu, „starszy facet z pustym rękawem. Z ramienia sterczą mu kable”, ręka „z odzysku” wygrana przez automat (`enc-shinsekai.ink:7-10`). Rękę z próby poziomów warto najpierw dać jemu albo Oyajiemu. Brak wszczepu bywa wyborem i gra już to mówi: „Sprzedaję chrom, a we mnie ani grama. Ktoś tu musi zostać człowiekiem” (`sellers.ink:604`).
+- **Sprzeczność do rozstrzygnięcia poza tym ADR-em:** skaner pozwala hakować „przez wszczepy” każdą osobę, bez sprawdzenia, czy je ma (`scanner-system.ts:56`). Ume i Nao byłyby wyjątkiem.
+
+## Zamożność a wszczepy
+**Od użytkownika:** stopień zamożności decyduje, jak dobrze wszczep jest wkomponowany w ciało; dotyczy to mieszkańców i łączy się z ich cyklem dnia. Próbę P1 użytkownik zatwierdził; pozostałe punkty to propozycje orkiestratora.
+- **Cztery poziomy tej samej części:** 1 z odzysku (kable i siłowniki na wierzchu, obcy kolor, naprawy), 2 seryjny (pełne osłony, szwy, marka), 3 służbowy (jednolity, z numerem firmy), 4 na miarę (kolor skóry albo biżuteria, zdradza go zbyt równa skóra i cienka linia; z daleka ma być prawie niewidoczny, więc zamożność musi być widać też po ubraniu i postawie). Osobno ktoś bez wszczepu. Poziom jest parametrem części (osłony, szczeliny, kable, materiał, zużycie), a rdzeń i mocowanie do kości są wspólne. Jedna część daje cztery wersje.
+- **Pierwszy krok, zatwierdzony przez użytkownika (P1, w toku):** jedna proteza ręki w czterech poziomach na tym samym ciele. Przyjęcie (propozycja): ktoś bez podpisów ustawia cztery ręce od najtańszej do najdroższej z 3 m, a z 10 m wskazuje poziomy 1 i 3. Wynik zostanie dopisany osobno.
+- **Styk z żywą grą, bez budowy w tym ADR-ze.** Dwunastu stałych bywalców dostaje poziom i modyfikację z ręki; siedmioro z nich ma gotowy plan dnia (`schedules.ts`, lista w `docs/backlog.md`), więc zamożność widać po tym, gdzie i kiedy są. Tłum bierze poziom z ziarna, profilu miejsca i godziny, z osobnego strumienia losowego obok `crowd-look`, żeby nie zmienić dzisiejszych ludzi. Test mówi, że tłum nie jest zapisywany i nie zmienia wyniku gry (`determinism.test.ts`); wpływ na hash sprawdza autor przed budową. Wszczep na figurach tłumu zobaczymy dopiero po etapie 6 z ADR-0076 albo jako prosty kolor kończyny w `crowd-look.ts`. To osobna pozycja, tak samo jak marka wszczepu w skanerze. Plan 1200 mieszkańców (ADR-0081) nie wraca.
+
+## Narzędzia dla agenta
+| Narzędzie | Co daje (dowód z próby) | Rozmiar | Przyjęte, gdy | Etap |
 |---|---|---|---|---|
-| 0 | 1024 px | 100% | 100% | 100% |
-| 1 cm w bok | 1024 px | 87,3% | 100% | 92,1% |
-| 3 cm w bok, 2 cm w przód | 256 px | 66,3% | 77,9% | 65,6% |
-| 3 cm w bok, 2 cm w przód | 1024 px | 66,2% | 77,2% | 65,5% |
+| podgląd w stylu gry `tools/character-preview`: prawdziwy renderer bez symulacji i miasta | pokazał wady, których sylwetki nie widzą: okulary przed twarzą, zęby fartucha, szwy części; 6 ujęć w 15–25 s, 36 ujęć w 47 s, pełna gra 181 s na jedno | M | dwa świeże procesy dają 0 różnych pikseli; 6 ujęć do 30 s; `parts.glb` odrzucony z ostrzeżeniem | E2b |
+| stałe arkusze: obrót, pozy, miny, rozmowa obok Seki, 3/10/25 m, „dziś i nowy” | zbliżenie i miny wykryły błędy niewidoczne w całym kadrze | w podglądzie | ustalona poza i ziarno, te same kadry dla każdej postaci | E2b |
+| raport liczbowy, w tym przenikanie w pozach | wykrył 8,3 mm w łokciu, których nie było widać | S | łapie wsadzone: przenikanie 8 mm, odwrócone normalne, stopy 3 cm nad podłogą | E2b |
+| zestaw do ślepej oceny: miesza pary, zamienia strony, dokłada arkusze kontrolne, klucz zapisuje osobno | test oka 10 z 10 i 0 fałszywych alarmów, ale na małej próbie | S | powtórka z nowymi wadami i trzema sędziami: co najmniej 27 z 30 trafień i najwyżej 1 fałszywy alarm na 12 czystych (propozycja) | E2b |
+| szybki podgląd głowy bez Blendera | arkusz trzech widoków ok. 30 s, 7 obiegów głowy bez uruchamiania Blendera | S | jeden zrzut z gry i ten sam kadr z podglądu różnią się tylko światłem sceny (ocena okiem) | E3b |
+| karta postaci: rola, wiek, cytaty z `ink` z linią, modyfikacja z powodem i poziomem, historia prób, przeciwwskazania | modele przeczą dziś tekstowi: Ren jest bez tatuażu i zarostu, Nobu ma obie ręce; przeciwwskazania zapisują pułapki, np. „bez `dress.skin`”, „bez płaszcza” | S | test sprawdza, że cytat jest w pliku i linii z karty | E3 |
+| dziennik prób `chars/<id>/dziennik.md`: zmiana, wynik, przyczyna cofnięcia | u nas bez próby; w badaniu umiejętność z zapisów przebiegów dała +8,36 pkt, z samych ocen +3,62 (arXiv 2612.11310) | S | każdy obieg ma wiersz; po postaci powtarzalne poprawki trafiają do umiejętności | E3 |
+| warianty obok siebie: 3 wersje głowy albo modyfikacji w jednym arkuszu | porównanie A i B dało wybór, którego jedna wersja by nie dała; budowa głowy 3–8 s, więc robi to jeden proces po kolei | S | trzy głowy w jednym arkuszu do 2 minut | E3b |
+| miary odróżnialności: pary sylwetek i twarzy całej obsady | sylwetka wycinka twarzy Moriego i Kaito ma 99,7% IoU, choć to dwie osoby; potrzebne są krawędzie i najgorsze pole DINOv2 | S | wskazuje dzisiejsze powtórzenia (12 wpisów na `ganger.vrm`) i nie łączy Moriego z nowym Kaito; bez progu do kalibracji | E8a |
+| biblioteka części z miniaturami | **brak dowodu:** próby zbudowały po jednej sztuce, więc nie było czego wybierać; wchodzi, gdy druga postać bierze części pierwszej | S | Kaito używa co najmniej 3 części Moriego bez zmian w kodzie | E8a |
 
-- **IoU reaguje zgodnie z geometrią:** przy 3 cm suma pionowych krawędzi sylwetki frontu (ok. 7,6 m) razy przesunięcie daje ok. 0,23 m², czyli 3730 px przy 256 px; zmierzona różnica sumy i części wspólnej to 3661 px. Przesunięcie w bok nie zmienia widoków z boku (100%), zgodnie z rzutem ortograficznym. Wynik prawie nie zależy od rozdzielczości (66,3 przy 256 i 66,2 przy 1024). Wąskie kończyny są czułe: 1 cm błędu zbija przód do 87%, stąd próg 90% i miara w milimetrach obok IoU.
-- **Tolerancja konturu w pikselach nie działa:** F1 krawędzi przy 2 px spada z 21,7% (256 px) do 9,8% (1024 px) dla tego samego błędu. Decyzja pkt 4: odległość w milimetrach.
-- **Czasy:** 256 px: 12 renderów (6 referencji i 6 kandydata) 0,7 s, cały proces 1,6 s, szczyt pamięci 254 MB. 1024 px: 6 widoków 2,9–4,2 s, cały proces 7,5–7,9 s, szczyt 386–403 MB. Eksport GLB 0,03–0,11 s. Obieg pętli dopasowania w 1024 px kosztuje więc kilka sekund; 50 obiegów to kilka minut i jeden proces Blendera.
-- **Bajty GLB:** z `bmesh.ops.create_uvsphere` na głowie eksport **nie był powtarzalny**: 6 przebiegów tej samej postaci dało 4 różne sha256 (z `setarch -R` i bez), 7 przebiegów z triangulacją w narzędziu 6 różnych. JSON i bufory wierzchołków były identyczne, różnił się bufor indeksów (672 z 1806 indeksów, ta sama kolejność po posortowaniu): `create_uvsphere` daje w różnych procesach różną kolejność ścian (sprawdzone osobno w 6 procesach: 5 różnych kolejności), a eksporter sortuje wierzchołki, ale zachowuje kolejność trójkątów. Po zamianie na kulę z jawną listą wierzchołków i ścian 9 przebiegów (256 i 1024 px po trzy razy, bez `setarch -R`, dwa końcowe) dało ten sam plik: 56 008 B, sha256 `e0d4de814049b6b1fc17968e3bbff7cd6eb76545d57a195b2e6d56ce98441900`. `bmesh.ops.remove_doubles` (używany w `shapes.Model.to_object`) był stabilny w 6 procesach. `scene.blend` różni się między przebiegami (pkt 8).
-- **Nie sprawdzone w prototypie:** wagi z przejściem w stawach, wczytanie pliku w grze i retarget, rozszerzenie `VRMC_springBone`, okno Blendera z sześcianem (tylko plik `scene.blend`, bez GUI w kontenerze), referencje rysowane zamiast renderu.
-- **Szybkie sprawdzenia po odpowiedziach (19.12):** import `ganger.vrm` (obecny Mori) do Blendera 4.0.2 trwa 0,3 s, 67 kości `J_Bip_*`, poza T, wzrost 1,757 m, rozpiętość 1,56 m: render Moriego do kalibracji E1 nie wymaga konwersji. Import SVG jako krzywe działa bez okna: obiekty dostają nazwy z `id`, materiały kolor wypełnienia (skala 90 DPI, narzędzie przelicza ją na milimetry ramki).
+**Odrzucone:**
+- Automatyczny próg podobieństwa jako bramka twarzy (średnia ukrywa brak oczu: 0,977 na całej głowie) i samokrytyka autora jako dowód jakości (w 3DCodeBench zmiana od −0,0088 do +0,009). Detektor punktów twarzy anime: niesprawdzony na naszym renderze, a oko i tak wykryło przesunięcie o 3 mm.
+- Obraz do 3D: TRELLIS.2 i UniRig wymagają karty NVIDIA, licencja Hunyuan3D wyklucza UE, usługi płatne tylko za zgodą użytkownika (reguła stopu).
+- MPFB z nowszym Blenderem: wymiana 4.0.2 rusza powtarzalność bajtów miasta i aut. Dane MakeHuman (CC0) da się wczytać bez dodatku; próba dopiero, gdy starsza kobieta nie wyjdzie z rzeźby.
 
-
-## Z budowy E1 (19.12)
-Narzędzie: `tools/blender/characters/` (`views.py` uruchamia `cube.py` w Blenderze bez okna przez `setarch -R`; `metrics.py`, `svgviews.py`, `pngio.py`, `calibrate.py`; opis w `README.md` katalogu), umiejętność `.claude/skills/generator-postaci/SKILL.md` z krokami 2 i 4. Rozstrzygnięcia tam, gdzie ADR był niejasny (wybrane najprostsze):
-- **Osie i strony:** w Blenderze przód postaci w −y, jej lewa strona w +x. VRM po imporcie glTF patrzy w +y, narzędzie obraca go o 180° (rozpoznaje po `J_Bip_L_ToeBase` przed `J_Bip_L_Foot`). Widok `left` patrzy z lewej strony postaci.
-- **Kontur:** wewnętrzny brzeg maski (piksel z sąsiadem z 4 poza maską), średnia odległość każdego piksela brzegu do najbliższego piksela drugiego brzegu w obie strony (dokładnie, bez transformaty odległości: Blender nie ma scipy), raport podaje oba kierunki, średnią i maksimum.
-- **Maska modelu:** jeden materiał na wszystkich obiektach (nadpisanie warstwy widoku), więc przezroczyste karty włosów i rzęsy liczą się jak pełne; kość wyświetlania z importu glTF (ikosfera w scenie) jest usuwana.
-- **SVG:** każda grupa trafia do osobnego pliku i osobnego importu, kształty w kolejności dokumentu (kolekcja importu, bo `bpy.data.objects` sortuje po nazwie; bez tego kwadrat skóry znikał pod prostokątem stroju, test tego pilnuje) i po 0,1 mm wyżej każdy. Kolor wypełnienia wraca w PNG z błędem najwyżej 1 na kanał (sRGB → liniowy → sRGB).
-- **Próbkowanie:** maska bierze piksel po jego środku. Podłoga (1950 mm) wypada w wierszu 998,4 przy 1024 px, więc dół stóp w raporcie to 1949,2 mm; prostokąt 500 × 1000 mm z SVG daje przy 256 px dokładnie 64 × 128 pikseli.
-- **Pliki:** PNG zapisuje własny koder (Blender wpisuje datę i czas renderu), zlib 6: poziom 9 kosztował 15 s z 20 s przebiegu 1024 px, poziom 6 daje 0,9 s. Raport nie zawiera ścieżek, tylko nazwy plików. Czasy w osobnym `times.json`.
-- **Testy:** `tools/blender/test/characters.test.ts`, bo projekt vitest czyta `tools/<x>/test/`; pliki testowe (`figure.py`, `rect.svg`, `test_metrics.py`) w `tools/blender/characters/test/`. CI nie ma Blendera ani numpy, więc tam testy są pomijane; pilnują narzędzia na maszynie, która buduje postacie. Cztery testy po 0,4–1,9 s (limit 20 s).
-
-**Kalibracja** (`calibrate.py`, 1024 px, referencja: obecny Mori, `ganger.vrm` w skali manifestu 1,06, sama bryła bez okularów i fartucha; IoU / kontur):
-
-| Model względem Moriego | przód | tył | lewy | prawy | góra | dół | wszystkie |
-|---|---|---|---|---|---|---|---|
-| Mori sam ze sobą | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | tak |
-| Mori przesunięty 1 cm w bok | 90,28% / 6,12 mm | 90,28% / 6,12 mm | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 93,7% / 2,45 mm | 93,69% / 2,45 mm | tak |
-| Mori przesunięty 1 cm w głąb | 100,0% / 0,0 mm | 100,0% / 0,0 mm | 89,43% / 8,28 mm | 89,43% / 8,28 mm | 81,62% / 7,41 mm | 81,62% / 7,41 mm | nie |
-| Mori w skali 1,03 zamiast 1,06 | 77,02% / 14,17 mm | 77,03% / 14,17 mm | 90,77% / 6,75 mm | 90,77% / 6,74 mm | 91,35% / 3,64 mm | 91,35% / 3,64 mm | nie |
-| Mori w skali 1,00 | 65,56% / 26,66 mm | 65,56% / 26,66 mm | 84,0% / 12,38 mm | 84,0% / 12,38 mm | 84,42% / 8,14 mm | 84,42% / 8,14 mm | nie |
-| Kaito (skala 1,03) | 65,31% / 34,17 mm | 65,31% / 34,17 mm | 82,39% / 14,65 mm | 82,39% / 14,65 mm | 87,02% / 5,86 mm | 87,02% / 5,86 mm | nie |
-| Kaito (skala 1,00) | 74,43% / 21,15 mm | 74,43% / 21,15 mm | 87,56% / 9,56 mm | 87,56% / 9,56 mm | 81,91% / 9,29 mm | 81,9% / 9,29 mm | nie |
-| Kurosawa (skala 1,05) | 78,69% / 16,38 mm | 78,68% / 16,38 mm | 82,74% / 14,08 mm | 82,74% / 14,08 mm | 69,73% / 17,62 mm | 69,73% / 17,62 mm | nie |
-| Kurosawa (skala 1,00) | 62,09% / 27,99 mm | 62,09% / 27,99 mm | 77,55% / 19,24 mm | 77,55% / 19,24 mm | 69,5% / 18,8 mm | 69,5% / 18,8 mm | nie |
-
-- **Ten sam model daje 100 % i 0 mm** w każdym widoku; inny mężczyzna obsady najwyżej 87,56 % w jednym widoku (Kaito w skali 1,00, widoki boczne) i 87,02 % (Kaito w skali gry 1,03, góra), a w najsłabszym widoku 65–70 %. **Próg 90 % leży powyżej IoU między różnymi postaciami**, korekta progu konturu nie jest potrzebna. Kontur ≤ 10 mm zostaje drugim warunkiem: sam przepuściłby Kaito w widoku góra (5,86 mm) i boku (9,56 mm), więc rozstrzyga IoU, a kontur łapie odstające cienkie części, które mało ważą w IoU. Jedyny widok powyżej progu wśród zmierzonych par: Kaito i Mori oba w skali pliku 1,00, góra 90,02 % / 4,17 mm (pozostałe widoki tej pary 60,24–77,87 %); przyjęcie wymaga wszystkich sześciu widoków.
-- **Trzy niezależne sylwetki:** przód i tył, lewy i prawy, góra i dół to te same maski w lustrze (różnice do 0,01 pp z próbkowania). Sześć widoków ma znaczenie dla koloru (E6) i dla człowieka w Blenderze; dopasowanie kształtu prowadzą trzy pary.
-- **Czułość:** 1 cm przesunięcia całego Moriego w głąb zbija widoki boczne do 89,43 %, a w bok przód do 90,28 %; skala 3 % mniejsza daje 77 % z przodu. Cienkie części (palce, pasma włosów, ramiona w T) ważą najwięcej. Pętla E2 musi więc trafiać z dokładnością poniżej 1 cm, co jest ryzykiem tego etapu; przypisanie pikseli do części (render indeksu obiektu) zostaje w E2.
-- **Czasy:** przebieg 1024 px 5,7–6,1 s (referencja z importem VRM 1,9–2,2 s, sześć masek modelu 2,0 s, PNG 0,9 s, porównanie 0,7–0,8 s, `scene.blend` 0,02 s); bryła testowa przy 256 px 1,35 s; cała tabela 63 s.
-- **Determinizm:** trzy przebiegi Kurosawy (2 i 4 wątki, różne katalogi wyjścia) dały ten sam sha256 wszystkich plików poza `scene.blend` i `times.json`; test sprawdza to samo dla bryły testowej.
-
-## Z budowy E2 (19.12)
-Narzędzie: `parts.json` (47 części: 30 zmierzonych `loft`, oczy, uszy, nos, kły, części z fizyką `J_Sec_*`: spódnica, torba, poły, peleryna, długie włosy, części stylów), `templates/vroid-m.json` i `vroid-f.json`, `styles/cyberpunk.json` i `wampiry.json`, karta `chars/mori/character.json`, `build.py` (części w `parts.glb` i `build.json`), `fit.py` (pętla), `attrib.py` (przypisanie błędu); opis w `README.md` katalogu, umiejętność z krokami 3 i 5. Rozstrzygnięcia tam, gdzie ADR był niejasny (wybrane najprostsze):
-- **Szablon to profil, nie tylko proporcje.** `measure.py` przypisuje każdy trójkąt modelu VRoid kości o największej sumie wag (kość bez części do rodzica, włosy po materiale) i tnie trójkąty każdej części płaszczyznami w poprzek jej osi co 3–10 mm; promień pierścienia na 12–32 kątach to najdalsze trafienie promienia ze środka przekroju. Promień bez trafienia kończy się na cięciwie między trafieniami sąsiadów (sam promień sąsiadów rysował kolce bioder pod kręgosłupem: góra 96,22 % zamiast 97,94 %). Para L/P uśredniona w lewą, więc postać jest symetryczna. Szablon ma stawy i rodziców kości, 97–102 KB, jedna część w wierszu. Preset mnoży długość i obwód grup (tułów, szyja, głowa, ramię, dłoń, palce, noga, stopa) najwyżej o ±15 % (narzędzie odrzuca więcej); stopy zostają na podłodze.
-- **Mori z części to szablon `vroid-m` w skali 1,06** (decyzja orkiestratora), goły, bez stylu: referencja to goła bryła `ganger.vrm`. Style dokładają części: `cyberpunk` wizjer, implant prawego przedramienia, kurtkę z kołnierzem, buty z cholewą, torbę (Mori 67 części, 69 124 trójkąty); `wampiry` płaszcz z wysokim kołnierzem, poły, pelerynę, kły, długie włosy (66 części, 64 336 trójkątów). Goły Mori: 58 części, 50 680 trójkątów, więcej niż VRoid (15–40 tys.) i cel 10–20 tys. z pkt 11: do zmniejszenia w E4 albo K7.
-- **Włosy, dłonie, ubranie i buty to bryły zastępcze** (decyzja użytkownika 19.12): włosy jedna powłoka na głowie, palce po trzy człony bez riga, ubranie jako obwód części z rolą stroju. Szczegóły w K1–K7.
-- **Przypisanie błędu:** części renderowane kolorem indeksu (16 poziomów na kanał, odczyt do najbliższego), etykiety rosną po 4 sąsiadach do wszystkich pikseli referencji i modelu, więc każda część i grupa (`ciało`, `włosy`, `dłonie`, `ubranie`, `buty`) ma swój obszar; w nim IoU, piksele brakujące i nadmiarowe oraz milimetry (piksele przez długość konturu części). Raport podaje też zdania (`hints`), np. „lower_leg_R: za wąska w widoku right, ok. 1,33 mm”.
-- **Pętla:** agent poprawia kartę (`grow_mm`, `shift_mm`) według raportu; `fit.py` robi to samo spadkiem po `grow_mm` części `loft` ze stałym krokiem 0,5 mm i kolejnością `parts.json`, wynik to suma IoU widoków przód, lewy i góra przy 512 px. Dwa obiegi, 34 przebiegi, 3 min 2 s, 13 przyjętych zmian (wszystkie +0,5–1,0 mm: przekrój z cięciwami leży lekko wewnątrz siatki).
-- **Awaria Cycles:** ściany z powtórzonym punktem (stacja bez przekroju, promień 0; 3891 z 27 368 ścian) wywracały Blendera 4.0.2 w `rtcSetSharedGeometryBuffer` (Embree) w 2 z 12 przebiegów przy 512 px. Stacja bez przekroju wypada, promień ma co najmniej 0,5 mm: 0 ścian zdegenerowanych, 0 awarii w 20 przebiegach; test części tego pilnuje.
-
-**Mori z części względem obecnego Moriego** (`ganger.vrm`, skala 1,06, 1024 px; IoU / kontur; ostatni wiersz: IoU grup części w ich obszarach, wejście etapów K):
-
-| Model | przód | tył | lewy | prawy | góra | dół | wszystkie |
-|---|---|---|---|---|---|---|---|
-| szablon `vroid-m` bez poprawek | 98,45% / 1,77 mm | 98,45% / 1,77 mm | 98,25% / 1,98 mm | 98,25% / 1,98 mm | 97,79% / 1,32 mm | 97,79% / 1,32 mm | tak |
-| karta po `fit.py` | 98,62% / 1,64 mm | 98,62% / 1,64 mm | 98,6% / 1,71 mm | 98,6% / 1,71 mm | 97,97% / 1,25 mm | 97,97% / 1,25 mm | tak |
-| grupy karty: `dłonie` / `ciało` / `ubranie` / `buty` / `włosy` | 96,49 / 97,56 / 98,83 / 98,62 / 98,38 % | 96,43 / 96,05 / 98,84 / 98,33 / 99,45 % | 99,62 / 96,38 / 98,76 / 97,56 / 99,7 % | 99,62 / 96,39 / 98,76 / 97,55 / 99,7 % | 95,44 / 98,67 / 97,51 / 97,44 / 100 % | 95,41 / 98,68 / 97,45 / 99,44 / – | |
-
-- Próg przechodzi z zapasem ok. 8 pp: E1 pokazał, że 1 cm przesunięcia całej postaci zbija widok do 89–90 %, a części leżą w swoich stawach z szablonu. Największy błąd zostaje w głowie (kąty między promieniami ścinają owal o ok. 4–5 mm w widoku przód) i w goleniach (1,3 mm). Maksimum konturu (do 98 mm w przodzie) to pojedyncze piksele szczelin referencji, średnia go nie czuje. Dopasowanie do niezależnego projektu SVG sprawdzi E3.
-- Szablon `vroid-f` z `base-female.vrm` przy 512 px bez poprawek: przód 94,46 % z włączoną spódnicą zastępczą; spódnicę VRoid (`J_Sec_*Skirt*`) liczy część uda, więc widoki boczne i góra (73 %, 85 %) różnią się kształtem spódnicy, nie ciała. Kryterium E2 dotyczy tylko Moriego.
-- **Czasy:** pomiar szablonu 1,3 s na model; `build.py` 1,6–2,2 s (budowa 0,3 s, eksport 0,3 s); porównanie karty z `ganger.vrm` przy 1024 px 9–12 s (referencja 3,2–4,5 s, sześć renderów części 2,0–3,3 s, PNG 0,8–1,2 s, porównanie z przypisaniem 2,3–2,9 s); przy 256 px 3,3 s. Testy: części bez Blendera 5,2 s, każdy preset dwa razy 4,4–4,7 s, Mori przy 256 px 2,5 s (limit 20 s).
-- **Determinizm:** dwa przebiegi `build.py` karty Moriego dały te same bajty `parts.glb` i `build.json` w trzech wariantach (sha256 `parts.glb`: goły `8bbc98fb…`, `cyberpunk` `2192d85b…`, `wampiry` `cdcdf800…`); dwa pomiary szablonów te same bajty; dwa przebiegi `views.py` karty te same `report.json` (`79bfdcf0…`), `views.png` i maski.
+## Z budowy E1 i E2 (19.12): fakty potrzebne dalej
+- **Osie:** w Blenderze przód postaci w −y, lewa strona w +x; VRM po imporcie patrzy w +y i narzędzie go obraca. `create_uvsphere` daje różną kolejność ścian między procesami, więc jest zakazany; ściany z powtórzonym punktem wywracają Cycles.
+- **Kalibracja IoU na obecnym Morim** (`calibrate.py` odtwarza całą tabelę): 1 cm w głąb zbija boki do 89,43%, 1 cm w bok przód do 90,28%, skala 1,03 zamiast 1,06 przód do 77,02%. Inny mężczyzna obsady ma najwyżej 87,56% w jednym widoku. Miara jest czuła na proporcje i ślepa na resztę.
+- **Mori z 47 rodzajów części:** 97,97–98,62% względem `ganger.vrm`, ale 50 680 trójkątów goły i 69 124 w stylu. W renderze gry widać tuszowany szew między częściami, czyli manekina. W E4 powierzchnia musi być zszyta i ok. trzy razy rzadsza. **Czasy:** `build.py` ok. 2 s, porównanie 1024 px 9–12 s, `fit.py` ok. 3 min na dwa obiegi.
 
 ## Dane do budowy (22.12)
-
-**Skrócona droga Moriego** (decyzja użytkownika 22.12): Mori jest pierwszy, w jednym stylu (`cyberpunk`), z włosami i dłońmi z szablonu. O przyjęciu decyduje użytkownik na zrzutach z gry, a próg 90% z pkt 5 zostaje w raporcie tylko jako informacja. Styl wampirów, własne włosy i dłonie oraz reszta elementów czekają na tę ocenę. Tam, gdzie „Decyzja” mówi inaczej (dwa style, K1–K3 przed E7), obowiązuje ta sekcja.
-
 ### Stan na main
-- E1 i E2 działają: `tools/blender/characters/` buduje części, porównuje sześć widoków i dopasowuje obwody. Mori z części ma IoU 97,97–98,62% względem dzisiejszego Moriego.
-- Brakuje szkieletu i wag w pliku, koloru, ust oraz samej postaci w grze. `cast.mori` to `ganger.vrm` w skali 1,06 z okularami i fartuchem z silnika.
-- Za dużo trójkątów (budowa sprawdzona 22.12): goły Mori 50 680, w stylu `cyberpunk` 69 124. Włosy i dłonie zastępcze to 13 648 z nich (2752 i 10 896). W `ganger.vrm` te same części mają 408 i 2126.
+E1 i E2 działają. Brakuje podglądu w stylu gry, głowy, mechaniki, szkieletu z wagami, koloru i samej postaci w grze. Skrypty głowy, mechaniki i podglądu są na gałęzi `proby/generator-22-12`; E2b i E3b zaczynają się od przeniesienia ich do `tools/blender/characters/` z testem bajtów.
 
-### Etapy, które zostały
+### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| E3 | projekt: `views.svg` jednego stylu, `inspiracje.md`, wybór części stylu dla Moriego | M | nic | `tools/blender/characters/chars/mori/`, `styles/cyberpunk.json` |
-| E4 | szkielet `J_Bip_*`, wagi, eksport `.glb`; dłonie i włosy wycięte z `ganger.vrm` razem z wagami; rzadsze przekroje części | L | E3 | `tools/blender/characters/{template,build,body,dress}.py`, nowy test w `packages/engine/test` |
-| E6 | kolor z rzutu na paletę ról, twarz, kształty `blink` i `aa` | L | E4 | `tools/blender/characters`, plik `gen-mori-cyberpunk.glb` |
-| E7 | Mori w grze, zrzuty z kliniki i z rozmowy, ocena użytkownika | S | E6 | `app/public/models/{manifest.json,README.md}`, `credits.ts` |
-| E5 | stały krok 1/60 s sprężystych kości, masy ragdolla z `extras.ragdoll` | M | nic, nie blokuje E7 | `engine/src/renderer/spring-bones.ts`, `ragdoll/skeleton.ts` |
+| P1 | próba ręki w czterech poziomach (zatwierdzona, w toku), wynik do tego ADR-u | S | nic | dokumenty |
+| E0 | obsada bez generatora: krawaty w kolorze stroju, stałe włosy Tetsu, Hideo i Takumiego, fartuch Akane, kamizelka Tomo, Hina i Nao na `civilian.vrm`, `mori.vrm` poza pulą dzieci, wpis Archiwistki, test „każda nazwana postać z rozmową ma wpis” | S | pytanie 6; zrzut Kaito i Kojiego dla użytkownika przed zmianą ich włosów | `models/manifest.json`, `sim/src/content/cast.ts` |
+| E2b | podgląd w stylu gry, stałe arkusze, raport liczbowy, ślepa ocena; silnik odrzuca szkielet o zerowych kościach | M | nic | `tools/character-preview`, `renderer/model-rig.ts`, mały jawny dostęp do twarzy i kości głowy |
+| E3 | karta Moriego z cytatami i modyfikacją, `views.svg`, preset `cyberpunk` w nowym kierunku, dziennik | M | nic | `chars/mori/`, `styles/cyberpunk.json` |
+| E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy szablonu dopasowane do nowej czaszki, obok wariant z własnymi pasmami; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
+| E4 | ciało z części zszyte i przerzedzone, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika | `{template,build,body,dress}.py`, test w `packages/engine/test` |
+| E6 | jeden atlas, rzut rysunku na ubranie, połączenie materiałów, pozostałe samogłoski | M | E4 | `tools/blender/characters`, `gen-mori-cyberpunk.glb` |
+| E7 | Mori w grze, ocena użytkownika | S | E6, użytkownik | `models/{manifest.json,README.md}`, `credits.ts` |
+| E8a | Kaito z tego samego kodu: dowód różnorodności, biblioteka części, miary odróżnialności | M | E7 przyjęte | `chars/kaito/`, `parts.json` |
+| E8b | po jednej postaci na PR: Ume, Ren, Oyaji, Kurosawa (garnitur bez płaszcza, G-546), Genzō, Nao | M przy nowym szablonie, S przy znanym | E8a; od szóstego pliku ADR-0076 5a | `chars/<id>/`, manifest |
+| E9 | poziomy zamożności jako parametr każdej części mechanicznej, bywalcy z poziomem z ręki | M | P1, E8a | `parts.json`, `mech.py`, karty |
+| E5 | stały krok 1/60 s sprężystych kości, masy ragdolla z pliku | M | nic, nie blokuje E7 | `spring-bones.ts`, `ragdoll/skeleton.ts` |
 
-**Po ocenie użytkownika** (bez terminu): K1 fryzury, K2 dłonie z chwytami, K3 ubranie warstwami, K4 mimika, K5 akcesoria, K6 buty, K7 wersje dla tła (512 px, mniej trójkątów), styl `wampiry`, E8 kolejne postacie po jednej na PR. Kryteria K1–K7 z 19.12 są w historii tego pliku. Pierwszy kandydat do E8 to Kurosawa w garniturze (G-546), potem starsi (G-515).
+**Dlaczego twarz jest przed ciałem:** to ona decyduje, czy postać jest sobą, próba pokazała, że da się ją zrobić, a użytkownik zobaczy ją w grze przed etapem L. Po E8b bez terminu: dalsze elementy z 19.12 (K1 fryzury, K2 dłonie z chwytami, K3 ubranie warstwami, K4 mimika, K5 akcesoria i implanty, K6 buty, K7 wersje dla tła w 512 px), styl `wampiry`. Dopisanie pliku generatora do pul tła zmienia `donorFiles`, bo pliki z pul zostają w pamięci na stałe.
 
 ### Wartości
 | Wartość | Liczba | Źródło |
 |---|---|---|
-| trójkąty postaci nazwanej | do 20 000 | pkt 11 (10–20 tys.); obecna obsada ma od 14 804 do 39 548 (pomiar plików 22.12) |
-| podział: ciało i głowa / ubranie / dłonie / włosy | 11 000 / 5000 / 2126 / 408 | dłonie i włosy z pomiaru `ganger.vrm`, reszta propozycja bez pomiaru |
-| przekroje części | co 10–15 mm, 12–16 kątów (dziś 3–10 mm, 12–32) | propozycja bez pomiaru: potrzebna redukcja do ok. 1/3 |
-| części stylu u Moriego | implant prawego przedramienia, buty, okulary, fartuch; bez wizjera, kurtki i torby | propozycja: wizjer zasłania okulary, kurtka leży pod fartuchem; oszczędza 8576 trójkątów |
-| materiały | 5: `_SKIN`, `_HAIR`, `Tops`, `Bottoms` i jeden bez roli (implant, okulary) | nazwy czyta `partOf` w `model-library.ts:144`; dziś `ganger.vrm` ma 15 |
-| tekstura | jedna, 1024 × 1024 px, 5,3 MiB w GPU | pkt 10; pamięć policzona z wymiarów |
-| plik | do 4 MiB | propozycja bez pomiaru: dziś 5,4–7,9 MB, a tekstur jest mniej |
-| przenikanie w ruchu | do 1 cm | propozycja bez pomiaru: poniżej tego nie widać z kamery rozmowy |
+| trójkąty postaci nazwanej | do 20 000; z protezą całej ręki do 24 000 | 20 000: cel z 19.12; 24 000: propozycja bez pomiaru, dzisiejsza obsada ma 14 804–39 548 |
+| głowa Moriego | twarz z szyją 3172, włosy do 3000, okulary i wszczep do 1200 | twarz: pomiar; reszta propozycja, próba miała razem 10 616 |
+| ciało z ubraniem i dłonie | do 9500 i 2126 | `ganger.vrm` bez twarzy, włosów i dłoni ma 9474; dłonie: pomiar |
+| proteza ręki od barku | do 4000 | pomiar 4884 (wersja 2: 4900) minus 800–1000 szacowanej oszczędności |
+| materiały | do 5: `_SKIN` (z twarzą), `_HAIR`, `Tops`, `Bottoms` i jeden bez roli (oczy, mechanika, dodatki) | liczba uzgodniona z użytkownikiem 22.12; podział to propozycja bez próby: w próbie wyszło 17, `ganger.vrm` ma 15 |
+| tekstura | jedna 1024 × 1024 px, 5,3 MiB w GPU, twarz co najmniej na 1/4 powierzchni | rozmiar z 19.12, pamięć policzona; podział to propozycja bez pomiaru |
+| plik | do 1,6 MiB | po etapie 5b ADR-0076 zostaje 13,3 MiB paczki na 8 plików; wypiek niesprawdzony |
+| przenikanie; stopy | do 1 cm w klipach gry; do 2 cm od podłogi | propozycja bez pomiaru; próba: łokieć 0 do 120°, przy ręce opuszczonej o 78° 13 mm, w wersji 2 7,6 mm |
+| czytelność cechy | 8 mm z 3 m, 26 mm z 10 m | 3 piksele przy 1920 × 1080 i 80°, obliczone |
+
+Zmierzona widoczność (piksele zmienione względem postaci bez modyfikacji, 3 / 10 / 25 m): ręka z głową 8140 / 601 / 71, kręgosłup z tyłu 5890 / 547 / 81, same gniazda głowy 201 / 13 / 1. Wersja 2: 10 817 / 771 / 87, 7521 / 676 / 103 i 1411 / 119 / 16. Drobne gniazda z 10 m znikają, a moduł w miejscu ucha jest tam małą plamą, więc Moriego z ulicy rozpoznaje się po sylwetce i fartuchu. Wszczepu z próby głowy nikt z tej odległości nie mierzył.
 
 ### Test przyjęcia
-- **E3:** SVG przechodzi walidację (podłoga, sześć grup, role), dwa przebiegi dają te same bajty, arkusz nakładek w PR-ze.
-- **E4:** test silnika na pliku z repo, więc działa w CI bez Blendera: kości prowadzone i dłonie znalezione, najwyżej 4 wagi na wierzchołek o sumie 1, ≤ 20 000 trójkątów, w klipach stania, chodu, biegu, prostego i upadku dłoń, fartuch i udo nie wchodzą w siebie głębiej niż 1 cm. Dziś pada, bo pliku nie ma.
-- **E6:** `readVrmExpressions` oddaje `blink` i `a`; zmiana `dress.top` zmienia kolor fartucha, skóra zostaje; kolor bazowy żadnego materiału nie jest czarny (G-474).
-- **E7:** manifest z plikiem generatora i z `ganger.vrm` daje postać, brak pliku daje zapas `ripperdoc`; `credits.test.ts`; `models.spec` do 651 wywołań i 222 siatek bez podnoszenia. Ostatnia bramka: użytkownik porównuje zrzuty „dziś” i „nowy” z kliniki obok Seki i ze zbliżenia rozmowy. Odrzucenie zostawia dzisiejszy wpis manifestu.
-- **E5:** końcówki włosów po 1 s w tej samej pozie przy 30 i 60 kl./s (różnica do 1 mm); plik bez `extras` daje ragdoll jak dziś.
+- **P1:** próg w „Zamożność a wszczepy”. **E0:** test obsady pada dziś na Archiwistce, po zmianie przechodzi; zrzut dzieci i czterech mężczyzn; złoty hash bez zmian. **E2b:** warunki z tabeli narzędzi; ta sama cecha (pas na linii włosów `ganger.vrm`) wygląda tak samo w podglądzie i w klinice.
+- **E3:** SVG przechodzi walidację, cytaty z karty istnieją, dwa przebiegi dają te same bajty. **E3b:** `blink` i `a` działają w podglądzie bez rozciągania brwi i szpar w ustach; ślepa ocena wybiera nową głowę wobec dzisiejszej w obu kolejnościach; użytkownik ocenia zrzut z kliniki i kadr obok Seki. Za jego zgodą głowa na starym ciele może wejść do gry od razu.
+- **E4:** test silnika na pliku z repo (działa w CI bez Blendera): kości i dłonie znalezione, najwyżej 4 wagi o sumie 1, trójkąty w limicie, w klipach stania, chodu, biegu, prostego i upadku przenikanie do 1 cm; w podglądzie bez kresek na szwach.
+- **E6:** `readVrmExpressions` oddaje `blink` i pięć samogłosek; zmiana `dress.top` zmienia kolor góry, skóra zostaje; najwyżej 5 materiałów i 1,6 MiB; żaden kolor bazowy nie jest czarny (G-474).
+- **E7:** plik generatora i `ganger.vrm` dają postać, brak pliku daje zapas `ripperdoc`; `credits.test.ts`; `models.spec` do 651 wywołań i 222 siatek bez podnoszenia. Użytkownik porównuje zrzuty „dziś” i „nowy”. Odrzucenie zostawia dzisiejszy wpis.
+- **E8a:** Kaito i Mori obok siebie; użytkownik mówi, że to dwie różne osoby. Bez tego nie ma trzeciej. **E8b (każda postać):** warunki E3b, E4, E6 i E7 na jej pliku, trafiony wiek i rola z tabeli celów, zgoda użytkownika na zrzucie z gry; po ósmej test rozpoznania 8 portretów i 8 sylwetek.
+- **E9:** próg z P1 powtórzony na postaci w grze. **E5:** końcówki włosów po 1 s przy 30 i 60 kl./s różnią się do 1 mm; plik bez `extras` działa jak dziś.
 
 ### Przypadki brzegowe
-- Plik się nie wczyta albo jeszcze idzie: figura riga, potem model zapasowy roli (ADR-0076 §4). Rozmowa działa w obu.
-- Wczytanie zapisu w trakcie rozmowy z Morim: usta zaczynają od zamkniętych.
-- Bezwładne ciało tylko przy potrąceniach (decyzja użytkownika 22.12, ADR-0075). Mori stoi w klinice, więc E5 mu niepotrzebne.
-- Mori nie ma długich włosów ani pół, więc jego plik nie potrzebuje `VRMC_springBone`.
-- Słaby telefon: ta sama tekstura 1024 px waży mniej niż dowolny plik VRoid przy 512 px (11,7–14,0 MiB).
+- Plik się nie wczyta albo jeszcze idzie: figura riga, potem zapas roli. Rozmowa działa w obu. Gra losuje klip stania, więc zdjęcia porównawcze robi się w ustalonej pozie.
+- Ręka przy ciele: powyżej 70° siłownik wchodził w pachę (wersja 1), a w wersji 2 skorupa wchodzi w koszulkę. Skrócić skorupę albo zmienić jej kształt; ogranicznika animacji nie dodajemy.
+- Gęsta mechanika z 10 m zlewa się w czarną plamę, gdy kreska ma stałą grubość. Mniej krawędzi w geometrii, reszta w teksturze.
+- Niesprawdzone: kabel między głową a szyją przy obrocie i w upadku, chwyt broni i telefonu protezą (próba przed Renem i Oyajim).
 
 ### Zapis i złoty hash
-Bez zmian: narzędzie działa poza grą, a wygląd jest polem widoku. Migawka NPR zmienia się w E5 i wymaga obejrzenia.
+Bez zmian: wygląd jest polem widoku. E0 dotyka `sim/src/content/cast.ts`, więc autor potwierdza hash. Migawka NPR zmienia się w E7 i E5 i wymaga obejrzenia. Zamożność tłumu jest poza tym ADR-em.
 
 ### Czego nie wiadomo
-- Czy ciemna plama włosów z szablonu (408 trójkątów, prawie sama tekstura) wystarczy na zbliżeniu. Zapas: włosy z `kurosawa.vrm` (9196 trójkątów) po redukcji. Rozstrzyga użytkownik na zrzucie z E6.
-- Czy twarz rzutowana z rysunku dorówna obsadzie VRoid. Zapas: głowa z szablonu, tak jak dłonie. Rozstrzyga ta sama ocena.
-- Pamięć: `ganger.vrm` zostaje wczytany jako dawca ubrań, więc Mori na razie dokłada 5,3 MiB. Zysk przyjdzie dopiero z większą liczbą postaci z generatora.
+- Czy głowa B wygląda w grze tak jak na arkuszu: „jak w grze” to przybliżenie bez świateł sceny. Rozstrzyga E3b. Czy zmiana liczb w karcie daje drugą, wyraźnie inną osobę: rozstrzyga E8a.
+- Czy jedna tekstura 1024 px wystarczy na twarz w rozmowie. Zapas: osobne 1024 px na głowę, czyli 10,7 MiB na postać i mniej postaci naraz w limicie z ADR-0076.
+- Czy włosy szablonu pasują do czaszki B. Zapas: pytanie 2. Trójkątów postaci nie liczy żadna bramka CI. Limit w `perf-budgets.json` dopiero po pomiarze Moriego.
+- **Poza tym ADR-em (osobne pozycje):** prędkość chodu i wysokość oczu z danych postaci, klipy chodu osoby starszej, wózek, dziecięca bryła kolizji (G-518), miny i patrzenie na rozmówczynię, wszczepy na figurach tłumu.
 
-## Decyzje orkiestratora i rekomendowane (19.12)
-1. Narzędzie w `tools/blender/characters/` i umiejętność `generator-postaci` (pkt 1).
-2. Obraz referencyjny na przeciwległej wewnętrznej ścianie sześcianu, z odrzucaniem tylnych ścian; sześcian 2,0 m, 1024 px na widok (pkt 2).
-3. Poza T, decyzja orkiestratora na odpowiedź 2 (pkt 3).
-4. Referencje jako SVG rysowane przez agenta, inspiracje tylko jako linki; w grze styl `cyberpunk`, przełącznik tylko w generatorze (pkt 4, odpowiedź 8).
-5. Drugi warunek dopasowania: kontur ≤ 10 mm, do kalibracji w E1 (pkt 5).
-6. Wagi ze wzoru zamiast wag automatycznych Blendera (pkt 7).
-7. Ragdoll w rendererze, masy z części, bez wpływu na `sim` i złoty hash (pkt 8).
-8. Tekstura 1024 px dla nazwanych, 512 px dla tła; rzut przycięty do 0,6–1,4 wokół koloru roli (pkt 10).
-9. Szablony proporcji z modeli VRoid i bramka stylu przed podmianą postaci nazwanej (pkt 11).
+## Reguła stopu
+Obieg to budowa, liczby, arkusz i poprawka. Liczby obiegów są propozycją: w próbach czytelna głowa wyszła w 2. obiegu, a najlepsza w 7.
+- **3 obiegi:** niezależny agent nie odgaduje roli i wieku z portretu. Wracamy do karty i rysunku, bez dalszego poprawiania siatki.
+- **8 obiegów na element albo 3 kolejne bez wygranej w ślepej ocenie:** koniec prac nad tym elementem. Autor oddaje najlepszą wersję z dziennika i listę wad.
+- **2 odrzucenia tej samej postaci przez użytkownika:** generator przestaje ją robić.
+- **Zamienniki części, w tej kolejności:** głowa: droga A na `ganger.vrm` albo `base-female.vrm`, potem głowa CC0 z rysunkiem zmarszczek i zarostu; ciało i dłonie: siatka z plików CC0; mechanika: wersja w teksturze (kręgosłup 1224 trójkątów zamiast 5448).
+- **Zamiennik całej postaci:** dzisiejszy plik VRoid po E0, z gotową modyfikacją jako dodatkiem na kości; przy postaci kluczowej dla fabuły, za zgodą użytkownika, płatny model albo usługa jako bryła odniesienia (np. Meshy, 20 USD za miesiąc, cena z 22.12).
+- **Stop dla całego generatora:** gdy Mori i Kaito skończą na zamienniku, nie zaczynamy trzeciej postaci. Zostają E0, części mechaniczne jako dodatki do plików VRoid i podgląd, a ADR idzie do archiwum z tym wnioskiem.
+
+## Pytania do użytkownika
+Do odpowiedzi obowiązują dotychczasowe decyzje.
+1. **Styl obok obsady VRoid** (decyzja 7.11: „spójny styl VRoid”). Nowy Mori ma oko 2,9 × 0,8 cm, a dzisiejszy 3,7 × 2,1 cm; obok Seki wyglądają jak dorosły i nastolatka z dwóch filmów. **Rekomendacja:** nowe postacie od razu w nowym stylu, Seki bez zmiany modelu, wspólne cieniowanie z pytania 3, a po ósemce ocena, czy odświeżyć Seki. Część o Seki czeka na wynik próby jej twarzy w trzech wariantach. Skutek: przez czas budowy ósemki dwa style w jednym kadrze.
+2. **Włosy z szablonu** (decyzja 22.12). Szablon to 408 trójkątów z namalowaną fryzurą, zrobionych pod inną czaszkę. **Rekomendacja:** własne pasma, do 3000 trójkątów, wybór na arkuszu z E3b. Skutek: E3b trochę dłuższe, a włosy trzeba jeszcze poprawić, bo dziś z przodu wyglądają jak czepiec.
+3. **Cieniowanie postaci w całej grze.** Dzisiejszy shader rozjaśnia twarz od kamery i gubi płaty cienia. Mapa cienia twarzy, słabsze dopełnienie i chłodne światło z tyłu zbliżają do grafik nawet Seki bez zmiany modelu (ocena okiem na arkuszach). Kierunek użytkownik już wskazał 22.12; otwarta jest zgoda na zmianę w całej grze. **Rekomendacja:** tak, osobnym ADR-em, po próbie w prawdziwym renderze i zrzucie z E3b. Skutek: zmienia się wygląd wszystkich postaci i migawka NPR.
+4. **Ciało z siatki szablonu zamiast z listy części** (polecenie z 19.12: każda część osobno). **Rekomendacja:** skóra i ubranie podstawowe z siatki CC0, a głowa, mechanika, dodatki i stroje dalej z listy części. Skutek: bez szwów manekina i gotowe wagi; w próbie taka postać z protezą i gniazdami miała 18 088 trójkątów. Cena: tułów zależy od pliku dawcy.
+5. **Modyfikacje ośmiu postaci** z tabeli wyżej. **Rekomendacja:** przyjąć, razem z Ume i Nao bez wszczepów. Skutek: krótkie wzmianki w dialogach, osobnym PR-em narracji.
+6. **E0 przed generatorem.** **Rekomendacja:** tak; dzieci dziś noszą odkryty strój dorosłej, a 20 mężczyzn pomarańczowy krawat szkolny. Skutek: zmiana wyglądu kilkunastu osób małym PR-em.
+7. **Seki.** Mori dał jej „dwa porty na karku, trochę chromu tam, gdzie było mięso” (`m3-echo.ink:100`), a na modelu portów nie ma, choć gracz ogląda ją od tyłu. **Rekomendacja:** po E3b dodać porty z tych samych części, a o reszcie jej wyglądu zdecydować po próbie twarzy. Skutek: migawka NPR do obejrzenia i sprawdzenie włosów oraz kołnierzy.
+
+## Czego brakowało w pierwotnym pomyśle
+- **Kto ma powstać i po czym go poznać.** Procent mówi tylko, czy model pasuje do rysunku. Twarzy, wieku i min sylwetka nie widzi, a rozmowa z nich żyje. **Ocena w obrazie gry i w ruchu,** sędzia inny niż autor i moment, w którym przestajemy.
+- **Seki:** najczęściej widoczna postać gry, a pomysł jej nie obejmował (pytanie 7).
+- **Frakcje i pamięć:** Hebi i Kagami biorą dziś ludzi z jednej męskiej puli, bez mundurów; poziom „służbowy” dałby im wspólny znak. Bez etapu 5a z ADR-0076 szósty własny plik nie mieści się w limicie.
+- **Powód w fabule:** proteza bez historii jest ozdobą, dlatego karta wymaga cytatu albo zatwierdzonej propozycji.
+
+## Wzorzec
+Arkusz modelu z rzutami i analiza przez syntezę (render, porównanie, poprawka); powłoka wizualna (Laurentini, IEEE PAMI 1994) tłumaczy, czemu sylwetki nie widzą wklęsłości; IoU i odległość chamferowa (Barrow i in., IJCAI 1977). Rzeźba z siatki sterującej i normalne przeniesione z gęstej siatki. Skinning liniowy, springBone VRM, ragdoll na werletach (Jakobsen, GDC 2001) ze stałym krokiem. Rzut tekstury z kamer (Segal i in., SIGGRAPH 1992). Preset i poziom wykonania jako dane (Type Object, Nystrom). Sylwetka i kontrast na wysokości piersi jako znak postaci (Team Fortress 2, GDC 2008). Ślepe porównanie parami z zamianą stron (GPTEval3D 2024). Powtarzalne budowanie.
 
 ## Konsekwencje
-- Nowe postacie nazwane i tło bez szukania plików VRoid: projekt w SVG, sylwetka dopasowana w sześciu widokach, szkielet zgodny z obsadą, animacje, sprężyste kości i ragdoll gry bez zmian w logice.
-- Plik z generatora jest lżejszy od VRoid (jedna tekstura 512–1024 px zamiast ok. 45 MiB tekstur). Obsada tanieje dopiero wtedy, gdy znikają kolejne pliki VRoid.
-- Zgodność z sześcioma sylwetkami nie gwarantuje kształtu wklęsłości (powłoka wizualna); kształt twarzy i dłoni pochodzi z parametrów części, a ich rysunek z rzutu widoku przód.
-- E5 zmienia ruch włosów wszystkich postaci VRoid (stały krok zamiast zmiennego): migawka NPR do obejrzenia.
-- Determinizm wymaga dyscypliny w narzędziu: tylko jawne siatki lub `shapes.Model`, bez generatorów brył Blendera o nieustalonej kolejności ścian; test bajtów pilnuje tego w każdym PR-ze.
-- Mori ma drogę powrotu jedną linią manifestu, a klucz `ripperdoc` zostaje zapasem.
+- Pierwszy widoczny wynik jest wcześniej: głowa w klinice już po E3b. Nowe postacie odejdą wyglądem od obsady VRoid. Bez pytań 1 i 3 ta różnica zostanie.
+- Każda mina głowy B jest do napisania, a zmiana kodu głowy dotyka wszystkich postaci, więc ich pliki i arkusze trzeba wtedy przebudować i porównać.
+- Pamięć spadnie dopiero, gdy znikną pliki dawców; do tego czasu każda postać dokłada 5,3 MiB. E5 zmienia ruch włosów całej obsady i migawkę NPR.

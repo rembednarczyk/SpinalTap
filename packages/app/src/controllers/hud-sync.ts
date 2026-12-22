@@ -125,14 +125,11 @@ export class HudSync implements ContractIntents {
     return !isCalm(this.deps.sim()) || this.deps.wave1.fighting || this.deps.wave1.engaged;
   }
 
-  /** A new game or a load: the views were cleared and the district is the new one's. */
+  /** A new game or a load: the views were cleared and the district is the new one's. The waves and the GPS start over before it, on their own (`SESSION_PARTS`). */
   reset(next: Simulation): void {
     this.daylightSent = null;
     this.w3Mission.reset();
     this.faraHolo.reset();
-    this.deps.wave1.reset();
-    this.deps.wave2.reset();
-    this.deps.gps.reset();
     this.district = next.district;
     // A save made in the overdrive: `AbilityActivated` does not come again, the cleared screen's look does (G-1898).
     if (next.domain.ability.activeTime > 0) this.deps.render.playEffect({ kind: "overdrive", active: true });
