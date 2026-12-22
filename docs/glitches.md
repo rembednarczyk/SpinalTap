@@ -6019,6 +6019,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: persistence, app
 
+### G-2004 „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak śladu po kolejnej porażce
+- Ważność: S4 · Zasięg: telefon; nieodczytana lista zapisów
+- Opis: Znalezisko weryfikatora G-1878 (pomiar w Chromium 667 × 375): przycisk ma 32 px wysokości, cel dotyku to 44 px. Gdy ponowienie też się nie uda, ekran się nie zmienia, więc gracz nie wie, że coś się wydarzyło. Dodatkowo Firefox starszy niż 115 w trybie prywatnym pokaże „nie odczytano” zamiast pustych miejsc (z kodu).
+- Status: potwierdzone
+- Pakiet właściciela: ui, app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
