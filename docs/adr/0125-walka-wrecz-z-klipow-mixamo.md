@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12, etap 1; 17.12 etap 2: broń biała; 17.12 etap 3 cz. 1: pięści w FPP, obrót, parowanie; 17.12 etap 3 cz. 2: cios kończący, powalenie, parowanie w FPP). Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`.
+Status: Przyjęty (16.12, etap 1; 17.12 etap 2: broń biała; 17.12 etap 3 cz. 1: pięści w FPP, obrót, parowanie; 17.12 etap 3 cz. 2: cios kończący, powalenie, parowanie w FPP; 20.12 etapy 4a i 4b1; 22.12 etap 4b2a: obraz ruchów). Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -75,8 +75,17 @@ Całość 4b (kopnięcia, unik, ciężki cios, prowokacja, klipy NPC, osiłek w 
 6. **G-1844.** Pięści gangera z pustym magazynkiem idą przez poziom wroga jak jego broń (`enemyScale(level)` na obrażeniach, `meleeWeaponOf`).
 7. **Zapis.** `SAVE_SCHEMA_VERSION` 68 → 69: `MeleeSnapshot.move` i `hold` (opcjonalne), `StanceSnapshot.dodge` (jak `roll`); migracja zmienia tylko wersję (starszy zapis nie ma ruchu w toku).
 
-### 4b2 (plan)
-Renderer: klipy kopnięć, „Knee Jabs To Uppercut” i „Dodging” dla graczki (pole `move` w `MeleeSwing` albo w stanie renderu, zmiana kontraktu z akapitem), klipy „Boxing” i „Fist Fight A” dla ciosów NPC bez broni. Prowokacja „Taunt”: `NpcReaction` `"taunt"`, osiłek prowokuje graczkę przed bijatyką (dymek, klip). Osiłek Hebi rozstawiony w świecie (posterunek, łup).
+### 4b2a: obraz ruchów (22.12)
+Tylko obraz graczki i NPC: symulacja, zapis i złoty hash bez zmian.
+1. **Kontrakt.** `MeleeSwing` dostaje opcjonalne `move` (`"heavy"` albo `"kick"`, brak przy ciosie combo), tak samo efekt `melee` w `RenderPort`. `Transform` dostaje `dodge` (`t` w sekundach i `side`: 1 w prawo, -1 w lewo od jej zwrotu), wzorem `roll` z ADR-0126. Oba pola uniku i przewrotu są w nowym `EvasiveMoves`, który `Transform` rozszerza, bo sam typ jest na limicie pól (`god-measures`). `move` i `dodge` powstają ze stanu, który już jest w zapisie (`MeleeState.move`, `Entity.dodge`).
+2. **Klipy** (wycięte do samego ciosu, `tools/animations/manifest.json`): ciężki cios to koniec „Knee Jabs To Uppercut”, kopnięcie graczki ze sprintu „Knee Kick Lead”, kopnięcie z powietrza „Flying Kick”, kopnięcie NPC z miejsca „Roundhouse Kick”, unik „Dodging” (w lewo odbity). `body-clips.generated.ts` rośnie o 35,8 KB (budżet 80 KB).
+3. **Chwila trafienia** jest zmierzona z klipu (`MOVE_IMPACT`: kolano, stopa albo pięść najdalej z przodu), a zamach profilu rozciąga klip do niej, więc trafienie wypada w chwili ciosu symulacji (test: do jednej klatki klipu, 1/30 s, także przy dłuższym zamachu NPC). Unik jest rozciągnięty na `DODGE_TIME` i ma wagę 0 w chwili jego końca.
+4. **Nogi i ręce.** W biegu klip ma tylko nogę kopiącą, druga biegnie dalej. Na ziemi niższa stopa zostaje na podłożu (`plant`). Strzelec bez naboi kopie z bronią w rękach.
+5. **FPP.** Jej lewa noga (z tego samego modelu co ręce, `fpp-leg.ts`) wchodzi w kadr od dołu tylko na czas kopnięcia, podbródkowy idzie od dołu w górę, unik obniża oko o 16 cm i przechyla je w stronę kroku (przy wyłączonym ruchu kamery nie).
+6. **Przerwanie.** Ogłuszenie, śmierć, chwyt, drabina, auto, nieprzytomność, potrącenie i zmiana broni kasują cios razem z klipem, w figurze i w FPP.
+
+### 4b2b (plan)
+Klipy „Boxing” i „Fist Fight A” dla ciosów NPC bez broni (dziś cios pięścią strzelca bez naboi nie ma własnego ruchu). Prowokacja „Taunt”: `NpcReaction` `"taunt"`, osiłek prowokuje graczkę przed bijatyką (dymek, klip). Osiłek Hebi rozstawiony w świecie (posterunek, łup).
 
 ## Konsekwencje
 - Kółko myszy z samym pistoletem przełącza teraz między pistoletem a pięściami (wcześniej nic). Testy `weapon-system` opisują nowe zachowanie.
