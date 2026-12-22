@@ -51,7 +51,7 @@ const OLD_GAME: Record<string, (g: Game) => void> = {
   },
   HeatHud: ({ session }) => {
     const id = someone(session);
-    const heat: HeatState = { level: 4, faction: "tessen", searching: true, lastKnown: { x: -5, y: 0, z: 5 }, searchLeft: 20, cooldown: 0 };
+    const heat = { level: 3, faction: "tessen", searching: true, lastKnown: { x: -5, y: 0, z: 5 }, searchLeft: 20, cooldown: 0 } as const satisfies HeatState;
     setDomain(session, { heat });
     session.bus.emit("HeatChanged", { ...heat, previous: 0 });
     session.bus.emit("AwarenessChanged", { observerId: id, state: "suspicious", level: 0.5, lastKnown: null });
@@ -126,7 +126,7 @@ const played = (): Game => {
   steps(session, 2);
   const { contracts } = session.sim.domain;
   const hook = CONTRACT_HOOKS.find((h) => h.kind === "hack")!;
-  const heat: HeatState = { level: 2, faction: "tessen", searching: true, lastKnown: { x: 40, y: 0, z: -12 }, searchLeft: 25, cooldown: 0 };
+  const heat = { level: 2, faction: "tessen", searching: true, lastKnown: { x: 40, y: 0, z: -12 }, searchLeft: 25, cooldown: 0 } as const satisfies HeatState;
   setDomain(session, { contracts: { ...contracts, hooks: [hook.id] }, heat, disguise: { role: "tessen_guard", blown: false }, buffs: [{ id: "regen", left: 30 }] });
   session.bus.emit("ContractHookFound", { contractId: contracts.active!.id, hookId: hook.id, text: hook.text });
   session.bus.emit("HeatChanged", { ...heat, previous: 0 });
