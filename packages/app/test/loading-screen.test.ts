@@ -109,6 +109,18 @@ describe("loading screen (ADR-0057)", () => {
     expect(session.screen).toBe("playing");
   });
 
+  it("starts the game as well when preparing throws at once: no loading screen without a way out (G-1988)", async () => {
+    const render = new PreparingRender();
+    render.prepare = () => {
+      throw new Error("no shadow");
+    };
+    const { session } = setup(render);
+    session.newGame();
+    await settle();
+    expect(session.screen).toBe("playing");
+    expect(session.preparing).toBe(false);
+  });
+
   it("loads a save through the loading screen too", async () => {
     const render = new PreparingRender();
     const { session } = setup(render);

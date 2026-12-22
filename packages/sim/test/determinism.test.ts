@@ -108,7 +108,9 @@ describe("determinism on the test floor", () => {
     // with the flag never raised the run hashes to bc23334b, the golden of before.
     // v69 (ADR-0125 4b1, a heavy blow, a kick and a dodge saved; the floor's baton has none of them) changes only the
     // version, by hand on the user's consent of 17.12 to the hashes of the ADRs in progress; at v68 the run hashes to 602de1b2.
-    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"72cff01b"`);
+    // v70 (G-1391, G-1295, who sits in Tessen's cars on calls and how far up their doors are in the save; no car of
+    // Tessen's on the floor) changes only the version: with SAVE_SCHEMA_VERSION at 69 the run hashes to 72cff01b, the golden of before.
+    expect(hashOf(floorRun(1234))).toMatchInlineSnapshot(`"a60f575d"`);
   });
 
   it("the same run on 'hard' (ADR-0066) ends elsewhere, and the same each time", () => {

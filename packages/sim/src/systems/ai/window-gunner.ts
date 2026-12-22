@@ -4,6 +4,7 @@ import type { SimContext, System } from "../../world/context";
 import { lowerFlag } from "../../world/domain-ops";
 import { chestOf, clearShot } from "../../world/hitscan";
 import { FIRED_FLAG, joinedUnits, keptOnHunt, tessenOn } from "../../world/police-chase";
+import { CREW_SIZE, crewInside } from "../../world/police-seats";
 import type { PoliceUnit } from "../../world/police-unit";
 import { deriveRandom } from "../../rng/derive-random";
 import { rayAabb } from "../../world/collision";
@@ -85,14 +86,14 @@ const windowGunner = (car: Entity, at: Vec3): Entity => {
 };
 
 /**
- * The hunt's cars whose passenger may fire at her now: a body, the whole crew in, one of the hunt's, and she in its crew's
+ * The hunt's cars whose passenger may fire at her now: a body, both seats' men in (one alone drives, G-1868), one of the hunt's, and she in its crew's
  * sight (40 m, the gun's reach as the NPCs fire it) and the window's line, past its own body and nobody Tessen spares on it.
  */
 const gunners = (ctx: SimContext, player: Entity): CarBody[] => {
   const d = ctx.session.police;
   const heat = ctx.state.domain.heat;
   const joined = joinedUnits(ctx.state.domain.flags);
-  const units = new Map(d.units.filter((u) => u.stage !== "return" && u.crew.length === 0 && u.acts.length === 0 && keptOnHunt(d, u, heat, joined)).map((u) => [u.id, u] as const));
+  const units = new Map(d.units.filter((u) => u.stage !== "return" && crewInside(u).length === CREW_SIZE && keptOnHunt(d, u, heat, joined)).map((u) => [u.id, u] as const));
   return (ctx.world.with("car", "police").entities as CarBody[])
     .filter((e) => units.has(e.id))
     .sort((a, b) => a.id - b.id)

@@ -7,6 +7,7 @@ import { progressOn } from "../src/world/police-driver";
 import { patrolBeats, patrolId } from "../src/world/police-patrol";
 import { PIT_PREFIX } from "../src/world/police-pit";
 import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { attitude } from "../src/world/vehicle/frame";
 import { type CarState, forwardSpeed } from "../src/world/vehicle/state";
@@ -117,7 +118,7 @@ export const approachScene = (straight: Straight, { level = 3, speed = 13, behin
   sim.session.driving = her.id;
   const points = Array.from({ length: 34 }, (_, k) => lanePose(route, straight.s - 60 + 10 * k, 0)).map((q) => [q.x, q.z] as const);
   const beats = patrolBeats();
-  const us: PoliceUnit[] = Array.from({ length: units }, (_, k) => ({ unit: beats[k]!.unit, id: patrolId(beats[k]!.unit), call: { at: { ...car.pos }, kind: "secure", seconds: 10 }, stage: "respond", path: lanePath(points, points.map(() => route.speed)), along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], acts: [] }));
+  const us: PoliceUnit[] = Array.from({ length: units }, (_, k) => ({ unit: beats[k]!.unit, id: patrolId(beats[k]!.unit), call: { at: { ...car.pos }, kind: "secure", seconds: 10 }, stage: "respond", path: lanePath(points, points.map(() => route.speed)), along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] }));
   sim.session.police.units.push(...us);
   holder(sim).domain = { ...holder(sim).domain, heat: tessen(level, { ...car.pos }) };
   sim.step();
