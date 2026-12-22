@@ -3,7 +3,10 @@ import type { Controllers } from "./controllers/compose";
 
 /** A controller that takes something off the game being left: before the change, the old game still the running one. */
 export interface LeavesGame {
-  /** The way to the title calls it too, and the next game again: a second call does nothing. It asks for the simulation only when it has something to take off, since the one behind the title may not be made yet. */
+  /**
+   * The way to the title calls it too, and the next game again: a second call does nothing. It asks for the simulation
+   * only when it has something to take off, since the one behind the title may not be made yet.
+   */
   leave(): void;
 }
 
