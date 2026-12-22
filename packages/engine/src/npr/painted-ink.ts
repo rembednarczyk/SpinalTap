@@ -138,6 +138,8 @@ vec2 paintedLine(vec3 n, float d, float weight, float stepPx) {
           float wide = 0.0;
           for (int k = 1; k < 4; k++) wide += smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV + out1 * (r + float(k)))));
           c *= wide / 3.0;
+          // A narrow stripe (a road marking, a glazing bar) has the same crease on its other side: one thin line there too.
+          if (i > 0) c *= 1.0 - smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV - (side == 0 ? a : -a) * ${f(1 / INK.share - 1)})));
         }
         line = max(line, c * creased);
         hits += c;

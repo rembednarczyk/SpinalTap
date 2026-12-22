@@ -48,7 +48,7 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
   it("are split hard into a moonlit side and a dark one, dark as the night all the same", () => {
     const wall = { at: [1.4, 122], lit: 0, dist: 200 } as const;
     const [bright, dark] = [pixel("now", { ...wall, side: 0.1 }), pixel("now", { ...wall, side: -0.1 })];
-    expect(luma(bright) / luma(dark)).toBeGreaterThan(2.4);
+    expect(luma(bright) / luma(dark)).toBeGreaterThan(4.5);
     expect(luma(dark)).toBeLessThan(luma(pixel("today", wall)));
     expect(luma(bright)).toBeLessThan(0.25);
     // No half-light: a step to either side of the middle is all bright or all dark.

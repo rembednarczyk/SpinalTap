@@ -135,6 +135,16 @@ describe("the painted ink (ADR-0143)", () => {
     expect(ledge(4)).toBeCloseTo(INK.crease, 6);
   });
 
+  it("does not close over a painted stripe: a thin line at its edges, the whole one on a broad face", () => {
+    const stripe = (px: number) => {
+      picture = (x) => ({ d: 6, n: x >= 0 && x < px ? EYEWARD : UP });
+      return row(0, px, 3).reduce((a, b) => a + b, 0) / px;
+    };
+    expect(stripe(6)).toBeLessThan(0.35);
+    expect(stripe(6)).toBeGreaterThan(0.2);
+    expect(stripe(20) * 20).toBeGreaterThan(2 * 2.2);
+  });
+
   it("goes round a lantern or a cable with one thin line, round a wide post with the whole one", () => {
     const post = (px: number) => {
       picture = (x) => (x >= 0 && x < px ? { d: 6, n: EYEWARD } : { d: 30, n: EYEWARD });
