@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Simulation } from "../src";
+import { crewIn } from "../src/world/police-crew";
 import { securityKey } from "../src/world/reinforcements";
 import { doorSpot } from "../src/world/vehicle/door-approach";
-import { byKey, called, carOf, crewOf, kill, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
+import { byKey, called, carOf, crewOf, ctxOf, kill, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
 
 /*
  * Each of a patrol car's crew has his own door from getting out to getting back in (G-1294): the driver the left one, the
@@ -67,6 +68,25 @@ describe("a patrol car's crew at its own doors (G-1294)", () => {
       }
     });
   }
+
+  it("each starts his clip within 0.6 m of his own door, not farther, nor at the other's (seed 17)", () => {
+    const sim = called(17);
+    until(sim, () => stage(sim) === "remount");
+    const [u, car] = [unitOf(sim)!, carOf(sim)!];
+    const started = (i: number, right: boolean, d: number): string[] => {
+      u.acts = [];
+      const e = crewOf(sim)[i]!;
+      const door = doorSpot(car.car, right);
+      e.position = { ...e.position, x: door.x + Math.sin(car.yaw) * d, z: door.z + Math.cos(car.yaw) * d };
+      crewIn(ctxOf(sim), u, car, { x: car.position.x, z: car.position.z, yaw: car.yaw }, false);
+      return u.acts.map((a) => side(a.right));
+    };
+    // The one not asked about is out of reach of any door meanwhile.
+    for (const k of u.crew) off(sim, k, 14);
+    expect([started(0, false, 0.59), started(0, false, 0.61), started(0, true, 0)]).toEqual([["left"], [], []]);
+    off(sim, u.crew[0]!, 14);
+    expect([started(1, true, 0.59), started(1, true, 0.61), started(1, false, 0)]).toEqual([["right"], [], []]);
+  });
 
   it("saved with the driver in and the other on his way, he gets in by his own door (seed 17)", () => {
     const sim = called(17);

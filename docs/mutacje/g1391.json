@@ -234,6 +234,46 @@
         "packages/persistence/test/police-seats-save.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SAVE_SCHEMA_VERSION 35",
+      "plik": "packages/core/src/save/save-snapshot.ts",
+      "tekst": "export const SAVE_SCHEMA_VERSION = 70;",
+      "zamiana": "export const SAVE_SCHEMA_VERSION = 35;",
+      "testy": [
+        "packages/persistence/test/police-seats-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SAVE_SCHEMA_VERSION 210",
+      "plik": "packages/core/src/save/save-snapshot.ts",
+      "tekst": "export const SAVE_SCHEMA_VERSION = 70;",
+      "zamiana": "export const SAVE_SCHEMA_VERSION = 210;",
+      "testy": [
+        "packages/persistence/test/police-seats-save.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "IN_REACH 0.3",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const IN_REACH = 0.6;",
+      "zamiana": "const IN_REACH = 0.3;",
+      "testy": [
+        "packages/sim/test/police-crew-doors.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "IN_REACH 1.8",
+      "plik": "packages/sim/src/world/police-crew.ts",
+      "tekst": "const IN_REACH = 0.6;",
+      "zamiana": "const IN_REACH = 1.8;",
+      "testy": [
+        "packages/sim/test/police-crew-doors.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
