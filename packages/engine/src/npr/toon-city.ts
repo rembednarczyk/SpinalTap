@@ -1,6 +1,8 @@
 import { STEP_NORM, normTread } from "@seki/core";
 import { layerGlsl } from "./detail-layers";
 
+export { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
+
 /**
  * Toon shader parts of the city from map data (ADR-0044), compiled in only with the FACADE or
  * MAP_GROUND define, so every other material is unchanged. They paint in metres from the UVs

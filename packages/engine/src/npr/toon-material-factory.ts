@@ -4,6 +4,7 @@ import { ditherOf } from "./body-dither";
 import type { DetailBinding } from "./detail-textures";
 import { type CityLook, TODAY_LOOK } from "./city-look";
 import { PAINTED_INK } from "./painted-ink";
+import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
 
 const UNIFORMS = [
@@ -91,6 +92,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(env ? ["ENV_REFLECT"] : []),
         ...(detail ? ["DETAIL"] : []),
         ...(look.ink ? [PAINTED_INK] : []),
+        ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
     },
