@@ -117,6 +117,22 @@ const debrief: ContractDebriefVm = {
 };
 
 describe("contract debrief", () => {
+  it("leaves Enter to a window over it, which does not start its 15 s again (G-1984)", () => {
+    vi.useFakeTimers();
+    const { store, i } = mount({ debrief });
+    act(() => vi.advanceTimersByTime(10_000));
+    act(() => patchUi(store, { controlBlocked: true }));
+    fireEvent.keyDown(window, { code: "Enter" });
+    act(() => vi.advanceTimersByTime(4000));
+    expect(i.dismissDebrief).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(i.dismissDebrief).toHaveBeenCalledTimes(1);
+    act(() => patchUi(store, { controlBlocked: false }));
+    fireEvent.keyDown(window, { code: "Enter" });
+    expect(i.dismissDebrief).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
   it("shows rank, badges with icons and labels, the pay split and the time", () => {
     const { i, store } = mount({ debrief });
     const card = screen.getByTestId("debrief");
