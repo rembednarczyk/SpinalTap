@@ -35,7 +35,7 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "wykusz niżej o 0,5 m",
+   "nazwa": "wykusz niżej o 0.5 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
    "tekst": "const y0 = k.floor(row) + (row === 1 ? LEDGE.top + 0.24",
    "zamiana": "const y0 = k.floor(row) - 0.5 + (row === 1 ? LEDGE.top + 0.24",
@@ -210,28 +210,28 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "kikut gzymsiku od 0,65 m",
+   "nazwa": "kikut gzymsiku od 0.65 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/trim.ts",
    "tekst": "export const LEAST_RUN = 1.3;",
    "zamiana": "export const LEAST_RUN = 0.65;",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "gzymsik dopiero od 3,9 m",
+   "nazwa": "gzymsik dopiero od 3.9 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/trim.ts",
    "tekst": "export const LEAST_RUN = 1.3;",
    "zamiana": "export const LEAST_RUN = 3.9;",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "gzymsik 0,16 m",
+   "nazwa": "gzymsik 0.16 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/trim.ts",
    "tekst": "LEDGE = { out: 0.32,",
    "zamiana": "LEDGE = { out: 0.16,",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "gzymsik 0,96 m",
+   "nazwa": "gzymsik 0.96 m",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/trim.ts",
    "tekst": "LEDGE = { out: 0.32,",
    "zamiana": "LEDGE = { out: 0.96,",
@@ -329,7 +329,7 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "pilaster 1,2 m od rogu",
+   "nazwa": "pilaster 1.2 m od rogu",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
    "tekst": "const PAST_PIPE = 0.405;",
    "zamiana": "const PAST_PIPE = 1.2;",
