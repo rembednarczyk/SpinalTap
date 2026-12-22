@@ -307,16 +307,15 @@ void main(void) {
   vec3 albedo = baseColor;
 #ifdef TEXTURE
   vec4 texel = texture2D(baseSampler, vUV);
+#ifdef ALPHATEST
+  // Cut out (glTF MASK: iris, hair strands, ribbons, belt holes): no colour and no depth, tinted
+  // or not, so what lies behind shows (G-493: the hole was painted magenta).
+  if (texel.a < 0.5) discard;
+#endif
 #ifdef TINT
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
-  // A cut-out texel takes the tint too: its brightness floor would light up the key below, a
-  // magenta fringe round tinted hair and cloth (ADR-0076).
   albedo *= 0.3 + 0.85 * dot(texel.rgb, vec3(0.299, 0.587, 0.114));
 #else
-#ifdef ALPHATEST
-  // Cut-out hair strands, lashes and brows; the toon pass stays opaque.
-  if (texel.a < 0.5) albedo = vec3(1.0, 0.0, 1.0);
-#endif
   albedo *= texel.rgb;
 #endif
 #endif
@@ -517,8 +516,15 @@ attribute vec3 position;
 #include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
 uniform mat4 viewProjection;
 varying float vDepth;
+#ifdef ALPHATEST
+attribute vec2 uv;
+varying vec2 vUV;
+#endif
 
 void main(void) {
+#ifdef ALPHATEST
+  vUV = uv;
+#endif
   vec3 positionUpdated = position;
 #include<morphTargetsVertexGlobal>
 #include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
@@ -532,8 +538,16 @@ void main(void) {
 export const SHADOW_DEPTH_FRAGMENT = /* glsl */ `
 precision highp float;
 varying float vDepth;
+#ifdef ALPHATEST
+varying vec2 vUV;
+uniform sampler2D baseSampler;
+#endif
 
 void main(void) {
+#ifdef ALPHATEST
+  // The holes of cut-out cloth let the light through (G-493), at the toon pass's edge.
+  if (texture2D(baseSampler, vUV).a < 0.5) discard;
+#endif
   gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
 }
 `;

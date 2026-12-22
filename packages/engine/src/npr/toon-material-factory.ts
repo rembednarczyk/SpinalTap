@@ -88,8 +88,12 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(detail ? ["DETAIL"] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
+      // Babylon's own passes over the figure cut the same holes (G-493): the ink hull, and the depth
+      // and normals the line art is drawn from. They ask the material for the texture to test.
+      needAlphaTesting: alpha === "ALPHATEST",
     },
   );
+  if (alpha === "ALPHATEST") m.getAlphaTestTexture = () => texture;
   // Per mesh, after the shared uniforms: only the player's figure is ever faded. The bones too:
   // ShaderMaterial binds them only when the material or effect changes (`mustRebind`), so the cut
   // garments and cloth of several characters, drawn one after another in the alpha-test list with
