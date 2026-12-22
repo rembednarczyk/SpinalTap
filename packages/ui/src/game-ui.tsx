@@ -69,7 +69,7 @@ const Screens = ({ touch, version }: { touch: TouchPadSink | undefined; version:
           <DebriefCard />
         </div>
       )}
-      {screen === "playing" && <PhonePanel />}
+      {screen === "playing" && <PhonePanel touch={touch !== undefined} />}
       {screen === "playing" && <BreachPanel />}
       {screen === "playing" && <MetroMap />}
       {screen === "playing" && <MetroRide />}

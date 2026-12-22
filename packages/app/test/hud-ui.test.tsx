@@ -76,8 +76,8 @@ describe("wave 2 HUD in the game", () => {
     run(() => seki.emit("MetroArrived", { station: "doki" }));
     expect(screen.queryByTestId("metro-ride")).toBeNull();
 
-    // B tunes the radio; the phone shows the station picked.
-    key("KeyB");
+    // N tunes the radio; the phone shows the station picked.
+    key("KeyN");
     key("KeyT");
     expect(screen.getByTestId("radio-drift").getAttribute("aria-checked")).toBe("true");
     expect(ui.getState().settings.radioStation).toBe("drift");

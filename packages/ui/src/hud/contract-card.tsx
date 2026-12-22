@@ -93,12 +93,17 @@ const MODAL_CLOSE_KEYS = new Set(["Enter", "NumpadEnter", "Space", "Escape"]);
 /**
  * The card's keys and its timer. Over a conversation it is the top layer of a modal stack
  * (G-1116): it hears its keys first (capture) and stops them there, so neither the wheel nor the
- * pause takes the same press, and it waits for the player. Out of one, Enter or 15 s close it.
+ * pause takes the same press, and it waits for the player. Out of one, Enter or 15 s close it;
+ * under a window (`covered`) Enter is the window's, not the card's below it (G-1984).
  */
-const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntents) => {
+const useDebriefClose = (shown: boolean, modal: boolean, covered: boolean, intents: ContractIntents) => {
   useEffect(() => {
-    if (!shown) return;
-    const timer = modal ? undefined : setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
+    if (!shown || modal) return;
+    const timer = setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [shown, modal, intents]);
+  useEffect(() => {
+    if (!shown || (covered && !modal)) return;
     const onKey = (e: KeyboardEvent) => {
       if (!modal) {
         if (e.code === "Enter" || e.code === "NumpadEnter") intents.dismissDebrief();
@@ -111,11 +116,8 @@ const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntent
       if (!e.repeat) intents.dismissDebrief();
     };
     window.addEventListener("keydown", onKey, modal);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKey, modal);
-    };
-  }, [shown, modal, intents]);
+    return () => window.removeEventListener("keydown", onKey, modal);
+  }, [shown, modal, covered, intents]);
 };
 
 /**
@@ -127,11 +129,13 @@ const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntent
 export const DebriefCard = () => {
   const debrief = useUi((s) => s.debrief);
   const modal = useUi((s) => s.dialogue !== null);
+  // The metro ride takes the controls but is no window: a strip with no keys, beside the card.
+  const covered = useUi((s) => s.controlBlocked && s.metroRide === null);
   const intents = useContractIntents();
   const shown = debrief !== null;
   const t = useT();
   const locale = useLocale();
-  useDebriefClose(shown, modal, intents);
+  useDebriefClose(shown, modal, covered, intents);
 
   if (!shown) return null;
   const total = debriefTotal(debrief);

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { patchUi } from "@seki/ui";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
-import { openPanel } from "./open-panel";
+import { JOB_CARD, fillBag, openPanel } from "./open-panel";
 import { CITY_BUILD_MS, buildCity } from "./story-helpers";
 
 /*
@@ -19,11 +20,7 @@ const start = (touch = false): Game => {
   const game = mountGame({ seed: 7, touch });
   run(() => game.session.newGame());
   game.step(1);
-  // The bag `openPanel` searches has something in it: an emptied one closes with the next frame.
-  const { sim } = game.session;
-  const { loot } = sim.domain;
-  const bag = { key: "bag", position: sim.player()!.position, chunk: "", expiresAtTick: 1e9, lines: [{ kind: "stack", item: "medkit", qty: 1 }] } as const;
-  sim["holder"].domain = { ...sim.domain, loot: { ...loot, containers: [...loot.containers, bag] } };
+  fillBag(game.session);
   return game;
 };
 
@@ -98,19 +95,78 @@ describe("the keys that open something, under every panel (G-1977)", () => {
   });
 });
 
-describe("B under every panel (G-1978)", () => {
+describe("one window at a time (G-1983)", () => {
+  it("no key that opens a window opens a second one over any panel", () => {
+    const game = start();
+    const { session } = game;
+    const up = (): PanelId[] => PANELS.filter((p) => session["c"].panels["handles"][p].isOpen());
+    const wait = game.ui.getState().controls.find((c) => c.action === "wait")!.codes[0]!;
+    const over = overEach(game, (panel) => {
+      const second: Record<string, PanelId[]> = {};
+      for (const code of ["KeyI", "Tab", "KeyK", "KeyJ", "KeyM", "KeyT", wait]) {
+        key(code);
+        const others = up().filter((p) => p !== panel);
+        if (others.length > 0) second[code] = others;
+        // The panel's own key closed it, or the other window stays: from the start for the next key.
+        if (others.length > 0 || !up().includes(panel)) {
+          run(() => {
+            session["view"].closePanels();
+            session["c"].metro.reset();
+          });
+          run(() => openPanel(session, panel));
+        }
+      }
+      return second;
+    });
+    expect(over).toEqual(Object.fromEntries(PANELS.map((p) => [p, {}])));
+  });
+});
+
+describe("Enter with a paid job's card on screen (G-1984)", () => {
+  it.each(["Enter", "NumpadEnter"])("%s is the panel's over the card, not the card's; over a talk, on the metro and with none up it closes the card", (code) => {
+    const game = start();
+    const { ui } = game;
+    const put = () => run(() => patchUi(ui, { debrief: JOB_CARD }));
+    const stays = overEach(game, () => {
+      put();
+      key(code);
+      return ui.getState().debrief !== null;
+    });
+    // In a conversation the card lies over the panel and takes its keys first (G-1116); the ride is no window.
+    expect(stays).toEqual(answers((p) => p !== "dialogue" && p !== "ride"));
+    put();
+    key(code);
+    expect(ui.getState().debrief).toBeNull();
+  });
+
+  it("waits the hours in the wait window and leaves the card for the next press", () => {
+    const game = start();
+    const { session, ui } = game;
+    const before = session.sim.clock.seconds;
+    run(() => patchUi(ui, { debrief: JOB_CARD }));
+    run(() => session.intents.openWait());
+    key("Enter");
+    expect(session.sim.clock.seconds - before).toBe(3600);
+    expect(ui.getState()).toMatchObject({ wait: null, debrief: JOB_CARD });
+    key("Enter");
+    expect(ui.getState().debrief).toBeNull();
+    expect(session.sim.clock.seconds - before).toBe(3600);
+  });
+});
+
+describe("N under every panel (G-1978)", () => {
   it("leaves the station alone while a panel is up, and tunes the radio with none", () => {
     const game = start();
     const station = () => game.ui.getState().settings.radioStation;
     const was = station();
     const tuned = overEach(game, () => {
-      key("KeyB");
+      key("KeyN");
       const changed = station() !== was;
       if (changed) run(() => game.session.intents.setRadioStation(was));
       return changed;
     });
     expect(Object.entries(tuned).filter(([, changed]) => changed).map(([panel]) => panel)).toEqual([]);
-    key("KeyB");
+    key("KeyN");
     expect(station()).not.toBe(was);
   });
 });

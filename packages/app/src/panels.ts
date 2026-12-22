@@ -9,8 +9,13 @@ export interface PanelTraits {
   readonly blocksControl: boolean;
   /** The clock stands while it is up; the others freeze the player but not the world. */
   readonly stopsTime: boolean;
-  /** Neither the character menu nor the metro's kiosk nor a street encounter opens over it. */
+  /** The character menu does not open over it, by a key or by a click (G-1983). */
   readonly blocksMenus: boolean;
+  /**
+   * Neither the metro's kiosk nor a street encounter opens over it. The world starts those and the simulation waits
+   * for them to end, so a panel that lets the world go on without holding a talk (the phone, a breach) lets them in.
+   */
+  readonly blocksScenes: boolean;
   /** The phone does not open over it. */
   readonly blocksPhone: boolean;
   /** The wait window does not open over it. */
@@ -29,18 +34,18 @@ export interface PanelTraits {
 
 /** The panels in the order they close. */
 export const PANEL_TRAITS = {
-  metro: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
+  metro: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   // The ride ends at its stop, or with its game (`MetroController.reset`); its screen carries no panel to close.
-  ride: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: true, closesOnLoad: false, closesOnScreenChange: false, closesUnderFire: false },
-  wait: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: false, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
-  dialogue: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
+  ride: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: true, closesOnLoad: false, closesOnScreenChange: false, closesUnderFire: false },
+  wait: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: false, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
+  dialogue: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   // `holdsBanners`: the HUD asks about the character menu by itself (`HudPanels.characterOpen`).
-  character: { blocksControl: true, stopsTime: true, blocksMenus: false, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
-  shop: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
-  loot: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
-  phone: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
-  breach: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
-  endScreen: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
+  character: { blocksControl: true, stopsTime: true, blocksMenus: false, blocksScenes: false, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
+  shop: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
+  loot: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
+  phone: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
+  breach: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksScenes: false, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
+  endScreen: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksScenes: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
 } as const satisfies Record<string, PanelTraits>;
 
 export type PanelId = keyof typeof PANEL_TRAITS;

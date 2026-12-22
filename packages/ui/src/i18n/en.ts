@@ -94,6 +94,7 @@ export const en = {
   "help.medkit": "medkit",
   "help.look": "look around",
   "help.panels": "inventory / character / journal / map",
+  "help.radio": "radio: next station",
   "help.quickSave": "quicksave / quickload",
   "help.pause": "pause",
   // Key names; letters, digits and most symbols need none.
