@@ -51,11 +51,15 @@ export const litAtNight = (seed: number, c: number, row: number): boolean => {
   return hashes(row, single(seed * 91)).every((h) => h >= 0.22 + SURE) && hashes(single(c + single(seed * 137)), single(row + single(seed * 137))).every((h) => h >= 1 - share + SURE && h < 1 - SURE);
 };
 
-/** A seed that lights the lower window of a capsule (both panes of a wide one) and, of those, leaves the upper one dark where it can. */
+/** Of the lit seeds, the building takes one of this many smallest: a small seed is a small argument of the sine, which a card reduces the most truly. */
+const FIRST = 3;
+
+/** A seed that lights the lower window of a capsule (both panes of a wide one) and leaves the upper one dark where it can. */
 export const capsuleSeed = (look: number, panes: number, rows: number): number => {
-  const bins = Array.from({ length: 256 }, (_, k) => seedBin((((look >>> 8) + k) % 256) / 256));
+  const bins = Array.from({ length: 256 }, (_, k) => seedBin(k / 256));
   const lit = bins.filter((s) => Array.from({ length: panes }, (_, c) => litAtNight(s, c, 1)).every(Boolean));
-  return lit.find((s) => rows < 2 || !litAtNight(s, 0, 2)) ?? lit[0] ?? bins[0]!;
+  const dark = lit.filter((s) => rows < 2 || !litAtNight(s, 0, 2));
+  return (dark.length > 0 ? dark : lit)[(look >>> 8) % FIRST]!;
 };
 
 export const capsule = (fr: Front, s: CapsuleSpot, colors: FrontColors, lite: boolean): void => {

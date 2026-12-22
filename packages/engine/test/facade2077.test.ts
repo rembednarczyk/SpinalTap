@@ -340,12 +340,18 @@ describe("the capsule (ADR-0143, P3a)", () => {
   });
 
   it("finds a lit seed for any building", () => {
+    const seeds = new Set<number>();
     for (let look = 0; look < 40; look++) {
+      seeds.add(capsuleSeed(look * 7919 * 257, 1, 1));
       const wide = capsuleSeed(look * 7919 * 257, 2, 1);
       expect(litAtNight(wide, 0, 1) && litAtNight(wide, 1, 1)).toBe(true);
       const tall = capsuleSeed(look * 7919 * 257, 1, 2);
       expect(litAtNight(tall, 0, 1)).toBe(true);
       expect(litAtNight(tall, 0, 2)).toBe(false);
+      // The smallest arguments of the shader's sine: a card's error grows with them.
+      expect(Math.max(wide, tall)).toBeLessThan(0.2);
     }
+    // Not one for all: their lights and curtains differ from building to building.
+    expect(seeds.size).toBe(3);
   });
 });
