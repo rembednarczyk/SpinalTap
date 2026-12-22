@@ -682,3 +682,6 @@ Użytkownik: „Wydaje mi się, że generator też powinien tworzyć stroje do g
 Użytkownik: „Zgadzam się na te etapy, do tego chyba od razu powinniśmy zadbać o fizykę ciał? Mam na myśli ruchomość atrybutów płciowych? Co przy okazji przetestuje ubrania”.
 - Przyjęte etapy E10–E12 z ADR-0132. Ruch ciała dopisany jako E3d, przed kreatorem ubrań.
 - Zasada orkiestratora: tylko dorośli. Dzieciom sprężyny z plików VRoid wyłącza E0, dzisiejszej Seki do czasu nowego modelu też.
+
+## Seki ma 27 lat (22.12)
+Użytkownik: „Tak, wpisz Seki 27 lat”. Wiek jest kanonem: trafia do karty postaci w generatorze (ADR-0132) i obowiązuje w tekstach.
