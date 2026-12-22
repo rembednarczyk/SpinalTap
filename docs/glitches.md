@@ -5827,26 +5827,26 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1982 Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
 - Ważność: S3 · Zasięg: jazda, klawiatura; każde użycie klaksonu
 - Opis: Z kodu: horn: ["KeyB"] (packages/engine/src/input/keymap.ts:77) i RADIO_KEY = "KeyB" (packages/ui/src/radio/radio.tsx:7), oba działają za kierownicą. Klawisz jest w RESERVED_KEYS (menus/key-label.ts:63), więc gracz go nie przestawi. Potrzebny inny klawisz dla jednej z czynności. Znalezisko paczki G-1951.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: engine (input), ui
 - Decyzja użytkownika 22.12: Radio na N, klakson zostaje na B. Złoty hash tylko za osobną zgodą.
 
 ### G-1983 Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
 - Ważność: S3 · Zasięg: telefon albo breach otwarty, klawiatura
 - Opis: Odtworzone przez autora paczki G-1951: dwa okna naraz, klasa G-1977 (cechy paneli w packages/app/src/panels.ts nie blokują menu).
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: app, ui
 
 ### G-1984 Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
 - Ważność: S4 · Zasięg: karta rozliczenia na ekranie i otwarte czekanie
 - Opis: Odtworzone przez autora paczki G-1951: nasłuch Entera w contract-card.tsx:104 nie sprawdza, czy nad kartą jest okno. Klasa G-1956.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: ui
 
 ### G-1985 Szum repulsorów aut gra dalej, gdy zegar gry stoi
 - Ważność: S4 · Zasięg: pauza, dialog i czekanie przy autach na repulsorach
 - Opis: Z kodu: audio.hover.set w pętli klatki packages/app/src/main.tsx:285 dostaje auta także przy stojącym zegarze. Klasa G-1876, której poprawka ucisza silnik i czujnik, ale nie repulsory.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: app, engine (audio)
 
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
@@ -6038,6 +6038,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-2021 Drobiazgi po zmianie klawisza radia i Entera w oknach
+- Ważność: S4 · Zasięg: radio, lista sterowania, okno czekania z klawiatury
+- Opis: Uwagi weryfikatora paczki G-1982 (22.12): przytrzymany Enter zamyka okno czekania, a powtórzenie klawisza kartę pod nim (contract-card.tsx:109, brak e.repeat); lista sterowania nie ma klaksonu; telefon pokazuje N, choć pod otwartym telefonem N nie działa; stare B w komentarzach radio-controller.ts:27, ui/src/intents.ts:216, wave2.test.ts:226; akcja, której klawisz domyślny jest zajęty, zostaje pusta bez komunikatu; brak testu karty pojawiającej się już pod oknem.
+- Status: zgłoszone
+- Pakiet właściciela: ui
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
