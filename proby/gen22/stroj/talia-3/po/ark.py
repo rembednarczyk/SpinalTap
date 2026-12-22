@@ -3,7 +3,7 @@ import sys
 _a=sys.argv[:];sys.argv=['x','nic'];from pokaz import *
 exec(open(H+'arkusze.py').read().split("\nPN=")[0])
 from PIL import ImageOps
-D={'P':'../../spodnie-2/po/gra/wyniki/ok_lata','PD':'../../spodnie-2/po/gra/wyniki/ok_doc_latad','N':'gra/wyniki/ok','ND':'gra/wyniki/ok_doc','P2':'gra/wyniki/przed','PD2':'gra/wyniki/przed_doc'}
+D={'P':'../../spodnie-2/po/gra/wyniki/ok_lata','PD':'../../spodnie-2/po/gra/wyniki/ok_doc_latad','N':'gra/wyniki/ok','ND':'gra/wyniki/ok_doc','P2':'../kod/gra/wyniki/przed','PD2':'../kod/gra/wyniki/przed_doc','H':'gra/wyniki/ok-h','HB':'gra/wyniki/ok-b','HD':'gra/wyniki/ok_doc-h','S':'gra/wyniki/stare','SD':'gra/wyniki/stare_doc'}
 I=lambda n,a: Image.open(H+D[n]+f'/{a}.png').convert('RGB')
 def W(n,a,i,cw,ch,s=None,box=None):
     im=I(n,a);k=im.width//cw;q=im.crop((i%k*cw,i//k*ch,(i%k+1)*cw,(i//k+1)*ch));q=q.crop(box) if box else q
@@ -15,11 +15,11 @@ def sklej(O,n):
     for i in q: o.paste(i,(0,y));y+=i.height
     o.save(O,optimize=True);print(O,o.size)
 for w in _a[1:]:
-    O=H+f'../ark-{w}.png'
+    O=H+f'../ark-{w}_po.png'
     if w=='przed-po':
         S4=(0,35,-90,180);R=[[cala(p,a,size=900,w=470,key=RK(a)) for a in S4] for p in(laduj('wzor/przed'),laduj('ok'))]
         V4=('przód','trzy czwarte','bok','tył');par=lambda a,b:[x for q in zip(a,b) for x in q];hd=[(f'{v}: {x}','') for v in('Przód','Trzy czwarte','Bok','Tył') for x in('przed','po')]
-        table([par(*R)],hd,['Rysunek'],H+'_t/_0.png','Seki: kurtka węższa w talii, włosy węższe przy uszach',AR+' Szerokość kurtki w talii 26,2 → 24,2 cm, włosy po 5 mm z każdej strony.',side=170)
+        table([par(*R)],hd,['Rysunek'],H+'_t/_0.png','Seki: kurtka węższa w talii, włosy węższe przy uszach',AR+' Szerokość kurtki w talii 26,2 → 24,2 cm, głębokość 20,2 → 19,4 cm, włosy po 5 mm z każdej strony.',side=170)
         s=(470,880);r=lambda n,k:[W(n,k,i,400,600,s,(56,38,356,600)) for i in range(4)]
         table([par(r(a,k),r(b,k)) for a,b in(('P','N'),('PD','ND')) for k in('obrotw','obrotwn')],hd,['Silnik,\ndzisiejsze,\ndzień','Silnik,\ndzisiejsze,\nnoc','Silnik,\ndocelowe,\ndzień','Silnik,\ndocelowe,\nnoc'],H+'_t/_1.png','',GR+' W trybie docelowym podgląd nie rysuje obręczy wszczepu.',side=170)
         zb=lambda n:[W(n,'obrotw',i,400,600,(470,470),(110,150,310,350)) for i in range(4)]
@@ -41,4 +41,10 @@ for w in _a[1:]:
         e=lambda n:[W(n,'ekw',i,400,600,(330,495)) for i in(0,1,2,3,5,6,7,8)]
         table([e('P')+[W('P','hebi',i,400,600,(330,495)) for i in(0,2,4,6)],e('N')+[W('N','hebi',i,400,600,(330,495)) for i in(0,2,4,6)]],[('Kurtka Hebi','przód'),('Kurtka Hebi','skos'),('Kurtka Hebi','tył'),('Kamizelka','przód'),('Kamizelka','tył'),('Hełm, komplet','przód'),('Hełm, komplet','skos'),('Hełm, komplet','tył'),('Kurtka Hebi','bliżej'),('Kurtka Hebi','bok'),('Kurtka Hebi','bieg'),('Kurtka Hebi','celowanie')],L[:2],H+'_t/_2.png','',GR+' Kurtka Hebi leży na wierzchu kurtki kurierskiej, dlatego z przodu widać nową talię.',side=170)
         z=lambda n:[W(n,'ekz',i,480,480) for i in range(8)]
-        table([z('P2'),z('N')],[('Kamizelka',x) for x in('przód','bok','tył','skos')]+[('Hełm',x) for x in('przód','lewy bok','tył','prawy bok')],L[:2],H+'_t/_3.png','',GR,side=170);sklej(O,(0,1,2,3))
+        table([z('P2'),z('N'),z('H')],[('Kamizelka',x) for x in('przód','bok','tył','skos')]+[('Hełm',x) for x in('przód','lewy bok','tył','prawy bok')],['Przed,\ndzisiejsze','Po, bez\nłatki hełmu','Po, z łatką\nhelm_po'],H+'_t/_3.png','',GR,side=170);sklej(O,(0,1,2,3))
+    if w=='poprawki':
+        s=(420,420);b=lambda n,a:[W(n,a,i,560,560,s) for i in range(6)]
+        table([b('S','bokz'),b('N','bokz'),b('SD','bokz'),b('ND','bokz')],[(f'{k}°','dzisiejsze: ręce uniesione') for k in(70,110,140,-70,-110,-140)],['Poprzednia,\ndzisiejsze','Po,\ndzisiejsze','Poprzednia,\ndocelowe','Po,\ndocelowe'],H+'_t/_0.png','Seki: poprawki po ocenie','Poprzednia = talia-3/seki.vrm. Pas zabrudzenia kończy się na szwie panelu, jeden szew boczny od pachy do ściągacza, talia z boku płytsza o 8 mm. '+GR,side=170)
+        table([b('S','bieg2'),b('N','bieg2'),b('SD','bieg2'),b('ND','bieg2')],[('Bieg',x) for x in('80°','120°','-120°','-80°','180°','45°')],['Poprzednia,\ndzisiejsze','Po,\ndzisiejsze','Poprzednia,\ndocelowe','Po,\ndocelowe'],H+'_t/_1.png','',GR,side=170)
+        h=lambda n:[W(n,'hel8',i,460,460,(330,330)) for i in range(8)]
+        table([h('HB'),h('H')],[('Hełm',f'{a}°') for a in(0,45,90,135,180,-135,-90,-45)],['Bez łatki','Z łatką\nhelm_po'],H+'_t/_2.png','','Ten sam nowy model. Łatka silnika: włosy cięte na brzegu hełmu, obwódka hełmu i kamizelki 6 mm zamiast ok. 20 mm. Podgląd docelowego cieniowania nie zakłada hełmu, więc go tu nie ma.',side=170);sklej(O,(0,1,2))

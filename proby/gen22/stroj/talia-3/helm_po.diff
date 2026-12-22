@@ -1,0 +1,226 @@
+--- a/packages/engine/src/renderer/garment-addons.ts
++++ b/packages/engine/src/renderer/garment-addons.ts
+@@ -1,5 +1,5 @@
+ import type { GarmentMeshId } from "@seki/core";
+-import { type AbstractMesh, type Mesh, MeshBuilder, MeshClass, type Scene, type TransformNode } from "../babylon";
++import { type AbstractMesh, type Mesh, MeshBuilder, MeshClass, type Scene, type TransformNode, type Vector3 } from "../babylon";
+ import type { PresetName } from "../npr/presets";
+ import type { CharacterRig } from "./character-rig";
+ import type { SkinnedGarmentId } from "./garment-assets";
+@@ -20,14 +20,21 @@
+   readonly rig: (rig: CharacterRig) => { parent: TransformNode; at: [number, number, number]; size: number };
+   readonly model: { bone: AnchorBone; at: [number, number, number]; size: number };
+   readonly shell?: (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode) => Mesh | null;
++  /** A hat: the height of a point over its rim, in the shape's own space (over it the model's hair is not drawn). */
++  readonly overRim?: (p: Vector3) => number;
+ }
+ 
++const DOME = { sink: 0.12, tilt: -0.28, slice: 0.56 } as const;
++
++/** Height over a dome's tilted rim: just inside it, so neither the ink hull of the hair cut there climbs the shell nor skin shows under the rim. */
++const overDome = (h: number) => (p: Vector3): number => (p.y + h * DOME.sink) * Math.cos(DOME.tilt) + p.z * Math.sin(DOME.tilt) - h * Math.cos(Math.PI * DOME.slice) - 0.001;
++
+ /** A dome: the top of a sphere, open below and seen from inside too, its front edge tilted up off the eyes. */
+ const dome = (scene: Scene, name: string, w: number, h: number, d: number): Mesh => {
+-  const m = MeshBuilder.CreateSphere(name, { diameterX: w, diameterY: h * 2, diameterZ: d, segments: 12, slice: 0.56, sideOrientation: MeshClass.DOUBLESIDE }, scene);
++  const m = MeshBuilder.CreateSphere(name, { diameterX: w, diameterY: h * 2, diameterZ: d, segments: 12, slice: DOME.slice, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+   // Baked, so the mesh has no own transform and the rim sits near y = 0.
+-  m.position.y = -h * 0.12;
+-  m.rotation.x = -0.28;
++  m.position.y = -h * DOME.sink;
++  m.rotation.x = DOME.tilt;
+   m.bakeCurrentTransformIntoVertices();
+   return m;
+ };
+@@ -68,6 +75,7 @@
+     build: (scene, name) => dome(scene, name, 0.2, 0.13, 0.23),
+     rig: (r) => ({ parent: r.head, at: [0, 0.07, -0.015], size: 1.3 }),
+     model: { bone: "head", at: [0, 0.115, -0.015], size: 1.25 },
++    overRim: overDome(0.13),
+   },
+   "vest-plate": {
+     preset: "cyberDark",
+--- a/packages/engine/src/renderer/garment-dress.ts
++++ b/packages/engine/src/renderer/garment-dress.ts
+@@ -6,6 +6,8 @@
+ import { ADD_ONS } from "./garment-addons";
+ import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
+ import { GarmentWear } from "./garment-wear";
++import { type CutHair, cutHair } from "./hair-under";
++import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
+ import type { AnchorBone } from "./model-rig";
+ 
+ /** What of a dressed model the garments need: its meshes, its bone anchors and its size against the rig's. */
+@@ -19,8 +21,15 @@
+   readonly id: GarmentMeshId;
+   readonly mesh: Mesh;
+   readonly onModel: boolean;
++  /** The model's hair cut to a hat's rim, while it is worn. */
++  readonly hair: CutHair | null;
+ }
+ 
++const takeOff = (a: Attached): void => {
++  a.mesh.dispose();
++  a.hair?.undo();
++};
++
+ /**
+  * The garments a character wears, a part of `Loadouts` (ADR-0031): the rigid add-ons on the
+  * procedural rig's head and body or the model's bones, the shells of the model's own cloth
+@@ -50,7 +59,7 @@
+   /** Takes off what hangs on the model (it is about to go); the rest stays on the rig. */
+   dropModel(rig: CharacterRig): void {
+     const list = this.attached.get(rig) ?? [];
+-    for (const a of list.filter((x) => x.onModel)) a.mesh.dispose();
++    for (const a of list.filter((x) => x.onModel)) takeOff(a);
+     this.attached.set(
+       rig,
+       list.filter((x) => !x.onModel),
+@@ -59,7 +68,7 @@
+ 
+   /** Everything off, the character gone. */
+   dispose(rig: CharacterRig): void {
+-    for (const a of this.attached.get(rig) ?? []) a.mesh.dispose();
++    for (const a of this.attached.get(rig) ?? []) takeOff(a);
+     this.attached.delete(rig);
+     this.wear.drop(rig);
+   }
+@@ -81,7 +90,7 @@
+ 
+   /** The rigid add-ons and shells, on the model's bones and cloth while dressed. */
+   private attach(rig: CharacterRig, name: string, look: AppearanceDescriptor, model: GarmentModel | null): void {
+-    for (const a of this.attached.get(rig) ?? []) a.mesh.dispose();
++    for (const a of this.attached.get(rig) ?? []) takeOff(a);
+     const list: Attached[] = [];
+     this.attached.set(rig, list);
+     for (const garment of Object.values(look.garments)) {
+@@ -106,10 +115,14 @@
+         }
+         mesh.material = this.materials.get(spec.preset);
+         mesh.isPickable = false;
+-        applyOutline(mesh);
+-        list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
++        // On a model as thin a line as its own, whatever the add-on's scale; the rig keeps its thick one.
++        if (anchor) applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);
++        else if (shell) applyOutline(mesh, IMPORTED_OUTLINE_WIDTH);
++        else applyOutline(mesh);
++        const hair = anchor && spec.overRim ? cutHair(this.scene, mesh, model!.meshes, spec.overRim) : null;
++        list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined, hair });
+       }
+     }
+-    this.onMeshes(list.map((a) => a.mesh));
++    this.onMeshes(list.flatMap((a) => [a.mesh, ...(a.hair?.rest ?? [])]));
+   }
+ }
+--- /dev/null
++++ b/packages/engine/src/renderer/hair-under.ts
+@@ -0,0 +1,109 @@
++import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer } from "../babylon";
++import { toonSourceOf } from "./model-library";
++import { type Blend, blendSkin } from "./model-shell-clip";
++
++/**
++ * Hair under a helmet (G-2015): VRoid hair is bulkier than the skull, and its ink hull bulkier still, so
++ * strands and black patches of the hull came through the shell. While a hat is worn the hair is drawn by
++ * a mesh of its own, cut along the hat's rim: every instance of a file shares the hair's buffers.
++ */
++export interface CutHair {
++  readonly hidden: Mesh[];
++  readonly rest: Mesh[];
++  /** Shows the whole hair again. */
++  readonly undo: () => void;
++}
++
++/** One hair mesh's triangles below the rim, the ones across it cut; `over` is a vertex's height over the rim. */
++const below = (scene: Scene, src: Mesh, over: readonly number[], name: string): Mesh | null => {
++  const idx = src.getIndices();
++  const [pos, nor, uv, joints, weights] = [VertexBuffer.PositionKind, VertexBuffer.NormalKind, VertexBuffer.UVKind, VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind].map((k) => src.getVerticesData(k));
++  if (!idx || !pos || !nor || !joints || !weights) return null;
++  const out = { p: [] as number[], n: [] as number[], uv: [] as number[], j: [] as number[], w: [] as number[], i: [] as number[] };
++  const mix = (data: ArrayLike<number>, size: number, b: Blend): number[] => Array.from({ length: size }, (_, k) => b.reduce((s, [v, share]) => s + data[v * size + k]! * share, 0));
++  const made = new Map<string, number>();
++  const put = (b: Blend): number => {
++    const key = b.map(([v, share]) => `${v}:${share.toFixed(4)}`).join("|");
++    let at = made.get(key);
++    if (at === undefined) {
++      at = out.p.length / 3;
++      made.set(key, at);
++      const skin = blendSkin(b, joints, weights, null, 4);
++      out.p.push(...mix(pos, 3, b));
++      out.n.push(...mix(nor, 3, b));
++      if (uv) out.uv.push(...mix(uv, 2, b));
++      out.j.push(...skin.bones);
++      out.w.push(...skin.weights);
++    }
++    return at;
++  };
++  for (let t = 0; t + 2 < idx.length; t += 3) {
++    const tri = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
++    const poly: number[] = [];
++    tri.forEach((a, k) => {
++      const b = tri[(k + 1) % 3]!;
++      const [ha, hb] = [over[a]!, over[b]!];
++      if (ha <= 0) poly.push(put([[a, 1]]));
++      // The lower vertex first, so both triangles of an edge get the same point.
++      if (ha <= 0 !== hb <= 0) {
++        const [lo, hi] = ha <= 0 ? [a, b] : [b, a];
++        const share = over[hi]! / (over[hi]! - over[lo]!);
++        poly.push(put([[lo, share], [hi, 1 - share]]));
++      }
++    });
++    for (let k = 1; k + 1 < poly.length; k++) out.i.push(poly[0]!, poly[k]!, poly[k + 1]!);
++  }
++  if (out.i.length === 0) return null;
++  const mesh = new MeshClass(name, scene);
++  mesh.setVerticesData(VertexBuffer.PositionKind, out.p, false, 3);
++  mesh.setVerticesData(VertexBuffer.NormalKind, out.n, false, 3);
++  if (uv) mesh.setVerticesData(VertexBuffer.UVKind, out.uv, false, 2);
++  mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, out.j, false, 4);
++  mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, out.w, false, 4);
++  mesh.setIndices(out.i);
++  mesh.sideOrientation = src.sideOrientation;
++  mesh.skeleton = src.skeleton;
++  mesh.numBoneInfluencers = 4;
++  mesh.parent = src.parent;
++  mesh.position.copyFrom(src.position);
++  mesh.rotationQuaternion = src.rotationQuaternion?.clone() ?? null;
++  mesh.rotation.copyFrom(src.rotation);
++  mesh.scaling.copyFrom(src.scaling);
++  mesh.material = src.material;
++  mesh.metadata = src.metadata as unknown;
++  mesh.renderOutline = src.renderOutline;
++  mesh.outlineColor = src.outlineColor;
++  mesh.outlineWidth = src.outlineWidth;
++  mesh.isPickable = false;
++  return mesh;
++};
++
++/** Cuts the model's hair along the rim of `hat`; `overRim` is the height over it of a point in the hat's own space. */
++export const cutHair = (scene: Scene, hat: TransformNode, meshes: readonly AbstractMesh[], overRim: (p: Vector3) => number): CutHair => {
++  const toHat = Matrix.Invert(hat.computeWorldMatrix(true));
++  const hidden: Mesh[] = [];
++  const rest: Mesh[] = [];
++  for (const m of meshes) {
++    if (!(m instanceof MeshClass) || toonSourceOf(m)?.source.part !== "hair" || !m.skeleton || !m.isEnabled(false)) continue;
++    // Where the bones hold the hair now, not its bind pose: the hat stands on the head bone as it is now.
++    m.skeleton.prepare(true);
++    const at = m.getPositionData(true, false);
++    if (!at) continue;
++    const local = m.computeWorldMatrix(true).multiply(toHat);
++    const p = Vector3.Zero();
++    const over = Array.from({ length: at.length / 3 }, (_, v) => overRim(Vector3.TransformCoordinatesFromFloatsToRef(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!, local, p)));
++    if (!over.some((h) => h > 0)) continue;
++    const left = below(scene, m, over, `${m.name}-under`);
++    m.setEnabled(false);
++    hidden.push(m);
++    if (left) rest.push(left);
++  }
++  return {
++    hidden,
++    rest,
++    undo: () => {
++      for (const m of hidden) if (!m.isDisposed()) m.setEnabled(true);
++      for (const r of rest) r.dispose(false, false);
++    },
++  };
++};

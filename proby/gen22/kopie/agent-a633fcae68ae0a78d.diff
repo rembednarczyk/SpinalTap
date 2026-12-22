@@ -156,18 +156,24 @@ index ef47b0f7..1e10cfe8 100644
   * The suspicion an AI searches with once it gives up a chase (G-295): half full, as the HUD shows
   * a search. Left full from the alarm, the first glimpse of the player alerted it again in one step.
 diff --git a/packages/sim/src/systems/combat-system.ts b/packages/sim/src/systems/combat-system.ts
-index c5eb69d7..57d7307b 100644
+index c5eb69d7..349107fa 100644
 --- a/packages/sim/src/systems/combat-system.ts
 +++ b/packages/sim/src/systems/combat-system.ts
-@@ -200,7 +200,7 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
+@@ -199,10 +199,10 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
+ 
  /**
   * One pellet hits `target` in `zone`: a raised melee guard takes some of a shot from the front
-  * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI
+- * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI
 - * hit is alerted. Returns whether the player was hurt. A rolling (ADR-0126) or dashing player is not there for the
-+ * hit is alerted by hers, set looking around by another's (G-1968). Returns whether the player was hurt. A rolling (ADR-0126) or dashing player is not there for the
-  * bullet (with Bullet Dance it flies back, ADR-0059), and a guard with the Tsubame reflex sends
-  * it back instead (ADR-0033).
+- * bullet (with Bullet Dance it flies back, ADR-0059), and a guard with the Tsubame reflex sends
+- * it back instead (ADR-0033).
++ * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI hit
++ * is alerted by hers, set looking around by another's (G-1968). Returns whether the player was
++ * hurt. A rolling (ADR-0126) or dashing player is not there for the bullet (with Bullet Dance it
++ * flies back, ADR-0059), and a guard with the Tsubame reflex sends it back instead (ADR-0033).
   */
+ const hitWithPellet = (
+   ctx: SimContext,
 @@ -241,8 +241,8 @@ const hitWithPellet = (
      zone: outcome.zone,
      at: point,
@@ -216,15 +222,16 @@ index b5d8a899..9a874077 100644
        if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
        // Its loot in its body, searched there (ADR-0119 E3); with no body left, a bag where it died.
 diff --git a/packages/sim/src/systems/melee-system.ts b/packages/sim/src/systems/melee-system.ts
-index 6f079bf0..40456bdf 100644
+index 6f079bf0..304cb79c 100644
 --- a/packages/sim/src/systems/melee-system.ts
 +++ b/packages/sim/src/systems/melee-system.ts
-@@ -164,7 +164,7 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
+@@ -164,7 +164,8 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
        zone: outcome.zone,
        at: chest,
        noteAssault: !!f.player,
 -      alert: true,
-+      alert: f.player ? "fight" : "search",
++      // Only her blow meets anyone with an AI (gangers never hit each other).
++      alert: "fight",
      });
      if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
      else {

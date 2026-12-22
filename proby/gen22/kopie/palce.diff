@@ -5,6 +5,19 @@ index 00000000..9ce4a292
 +++ b/changelog.d/2026-12-22-palce-dloni.md
 @@ -0,0 +1 @@
 +Dłonie postaci nie mają już stale wyprostowanych palców: palce idą za animacją w staniu, chodzie, biegu, walce, rozmowie, przy telefonie, na drabinie i za kierownicą, a wolna dłoń jest odprężona (G-2017).
+diff --git a/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md b/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md
+index a081bf7a..264c7dc9 100644
+--- a/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md
++++ b/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md
+@@ -12,7 +12,7 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
+ 2. **Cios lekki i mocny bez nowego wejścia.** Combo pięści (ten sam `meleeSystem` co ADR-0019): dwa lekkie proste (×1, zamach 0,12 s, ogłuszenie 0,3 s) i mocny sierpowy na koniec (×1,8, zamach 0,3 s, ogłuszenie 0,7 s). Obrażenia 14, zasięg 1,5 m, łuk 0,8 rad. Osobny przycisk ciężkiego ciosu zmieniałby `InputFrame` (kontrakt), więc idzie do etapu 4, jeśli użytkownik go zechce.
+ 3. **Garda pięściami** na przycisku celowania jak w ADR-0019: cios wręcz ×0,4 (pałka ×0,25), kula ×1 (ręce nie zatrzymują kul), chód ×0,6, parowanie w 0,15 s, ogłuszenie sparowanego 0,9 s.
+ 3a. **Pięści neutralne do pierwszego ciosu (decyzja użytkownika 16.12).** Podniesione pięści nie są dobytą bronią dla przebrania (`forbiddenAct`), ostrzeżenia gangu na jego terenie, świadka z telefonem (zastraszenie celem) ani technika Tessenu. Od ciosu działają w tych systemach jak broń biała przez `FIST_COMBAT_TIME` = 15 s od ostatniego ciosu (propozycja użytkownika 17.12; `Combatant.fistFight`, ustawiane przy zamachu gracza, każdy cios odnawia), potem znów są neutralne; opuszczenie pięści albo zmiana broni kończy walkę od razu. Jedno miejsce decyzji: `weaponShown` w `player-weapon.ts`. Postawa w rendererze idzie za walką: w walce (okno po ciosie, garda, zamach) Seki stoi w „Fight Idle” z pięściami w górze, neutralna ma ręce opuszczone (`render-sync` wysyła rigowi pięści jako broń dobytą albo schowaną; cios podnosi je od razu). Stan jest przejściowy: wczytana gra startuje z pięściami neutralnymi. Garda pięściami nie spotyka kul (`guardOutcome`: `block.projectile >= 1` to brak bloku), więc nie ma efektu bloku ani odbicia kul implantem Tsubame.
+-4. **Import.** Klipy walki to wpisy sekcji `body` w `tools/animations/manifest.json` (`combat/<plik>.fbx`), importowane z `--only <nazwy>`: narzędzie przepisuje tylko je, a pozostałe klipy zostają w tablicy co do znaku (paczek z poprzednich importów nie ma w kontenerze). Tablica `body-clips.generated.ts` rośnie o ok. 63 KB (etap 1, pięć klipów).
++4. **Import.** Klipy walki to wpisy sekcji `body` w `tools/animations/manifest.json` (`combat/<plik>.fbx`), importowane z `--only <nazwy>`: narzędzie przepisuje tylko je, a pozostałe klipy zostają w tablicy co do znaku (paczek z poprzednich importów nie ma w kontenerze). Tablica `body-clips.generated.ts` rośnie o ok. 63 KB (etap 1, pięć klipów). Palce każdego klipu (także `walk`, `run` i reszty nóg) idą do osobnej tablicy `finger-clips.generated.ts` (G-2017): zgięcie dziesięciu palców od pozy spoczynkowej w procentach pięści, klucze co tyle klatek, ile pozwala 5° błędu. Paczki z bronią palną palców nie dają (`GUN_PACK`), dłoń jest w nich odprężona; chwyt przedmiotu (`rig.hold`) ma pierwszeństwo przed klipem.
+ 5. **Renderer (`clips/fist-clips.ts`).** `rig.fists` (aktywny slot 3 bez broni w wyglądzie). Postać Mixamo stoi bokiem (tułów ok. 60° od przeciwnika), więc każdy klip obracam wokół pionu tak, by głowa patrzyła średnio w +Z postaci. Z dobytymi pięściami postać stoi w „Fight Idle”; nad nią garda („Body Block” w klatce, w której obie pięści są najwyżej) z wagą `rig.guard`, nad nią cios. Cios ląduje, gdy kończy się zamach symulacji: zamach gra 0,35 s klipu przed klatką, w której pięść sięga najdalej, reszta ciosu 0,5 s po niej. Stojąc, postawa bierze też nogi; w ruchu nogi zostają z klipów chodu, a postawa trzyma górną część ciała. Proceduralny skręt tułowia przy zamachu broni białej nie działa przy pięściach.
+ 6. **Trafienie u celu.** Trafienie, które przyszło z ogłuszeniem (cios bez gardy), gra „Taking Punch” (1,75 s klipu od 0,25 s, wygaszane w ostatnich 0,5 s) zamiast krótkiego „hit reaction”: głowa i tułów odchylają się w tył.
+ 
 diff --git a/docs/mutacje/g2017.json b/docs/mutacje/g2017.json
 new file mode 100644
 index 00000000..fb96c668
@@ -2185,10 +2198,10 @@ index 47e9c417..34286992 100644
  console.log(Object.entries(body).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));
 diff --git a/tools/animations/test/finger-math.test.ts b/tools/animations/test/finger-math.test.ts
 new file mode 100644
-index 00000000..f692e690
+index 00000000..820ad673
 --- /dev/null
 +++ b/tools/animations/test/finger-math.test.ts
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,104 @@
 +import { readFileSync } from "node:fs";
 +import { gzipSync } from "node:zlib";
 +import { describe, expect, it } from "vitest";
@@ -2269,6 +2282,9 @@ index 00000000..f692e690
 +    expect([0, 1, 4, 5, 6, 8].map(at)).toEqual([0.2, 0.3, 0.6, 0.5, 0.4, 0.4]);
 +    expect(at(8.5)).toBeCloseTo(0.3, 9);
 +    expect(fingersAt([0, ...ten(35)], 9, 7.3)).toEqual(ten(0.35));
++    // Each finger its own: the left thumb first, the right little finger last.
++    const each = Array.from({ length: BOTH_HANDS }, (_, i) => 5 * (i + 1));
++    expect(fingersAt([0, ...each], 9, 3)).toEqual(each.map((v) => v / 100));
 +  });
 +
 +  it("turns a clip left for right with half a loop on, as its legs", () => {
@@ -2290,3 +2306,15 @@ index 00000000..f692e690
 +    expect(fingerClipsModule(keptFingers(table.toString()))).toBe(table.toString());
 +  });
 +});
+diff --git a/tools/map-przelicz/test/tables.test.ts b/tools/map-przelicz/test/tables.test.ts
+index 8c419f49..f2fbfd73 100644
+--- a/tools/map-przelicz/test/tables.test.ts
++++ b/tools/map-przelicz/test/tables.test.ts
+@@ -10,6 +10,7 @@ const REPO = resolve(import.meta.dirname, "../../..");
+ /** The generated modules no step of `BAKE_STEPS` writes, each with the command that does. */
+ const NOT_BAKED: Readonly<Record<string, string>> = {
+   "packages/engine/src/renderer/clips/body-clips.generated.ts": "tools/animations/src/import.ts",
++  "packages/engine/src/renderer/clips/finger-clips.generated.ts": "tools/animations/src/import.ts",
+   "packages/engine/src/renderer/clips/leg-clips.generated.ts": "tools/animations/src/import.ts",
+   "tools/osm-import/src/ortho-widths.generated.ts": "pnpm orto:widths",
+ };

@@ -95,7 +95,7 @@ K('reka-ciegnowa','Ręka cięgnowa','Cable arm', rodzaj='proteza cała', rodzina
   par=dict(lej=['skora','tworzywo','tworzywo-z-numerem','skora-osoby'], linka=['sznur','tasma','tasma','tasma-tkana'], dlon=['rekawica-wypchana','drewno','drewno-lakier','drewno-laka']),
   cechy=['skórzany lej i sznur, dłoń z wypchanej rękawicy','lej z tworzywa, równa taśma','ręka zapasowa z punktu pomocy, jednolita, numer wypożyczenia','drewno i czerniony metal, lej w kolorze skóry ze złotą opaską'],
   wyk=['karwasz-plytowy','stelaz-plecowy'], ubr=dict(zakrywa=['kurtka'], wyklucza=['rekawiczka','dlugi-rekaw']), rekaw='krótki',
-  czynn=['jedzenie z miską: nie','bez broni'], zawody=['emeryt','bezrobotny','weteran'], partia=7, zr=['reka-ciegnowa-lokiec'], powod='nie chce ani grama elektroniki; poziom 3 dodany przy scalaniu')
+  czynn=['jedzenie z miską: nie','bez broni'], zawody=['emeryt','bezrobotny','weteran'], partia=7, zr=['reka-ciegnowa-lokiec'], powod='nie chce ani grama elektroniki')
 
 K('reka-zebrowa','Ręka żebrowa','Ribbed arm', rodzaj='proteza cała', rodzina='zebro', nosnik='bryla',
   miejsce='ręka od łokcia albo od barku', gniazdo='nad-lokciem', kosci=['J_Bip_*_UpperArm','J_Bip_*_LowerArm','J_Bip_*_Hand','J_Bip_*_{palce}1-3'], strona='L albo P',
@@ -158,8 +158,8 @@ K('stopa-plytowa','Stopa płytowa','Plated foot', rodzaj='proteza częściowa', 
 
 K('noga-ploza','Noga z płozą','Running blade leg', rodzaj='proteza częściowa', rodzina='resor', nosnik='bryla',
   miejsce='podudzie albo noga od kolana', gniazdo='srodek-podudzia', kosci=['J_Bip_*_LowerLeg','J_Bip_*_UpperLeg (kołnierz przy cięciu od kolana)'], strona='L albo P; para tylko dla ruchliwych ról',
-  opis='Lej z tyłu wycięty do 45 mm, dalej jedna listwa 60 × 9 mm: cofa się o 90 mm i wraca pod śródstopie, łuk 380 mm. Podłogi dotyka 50 mm gumy pod śródstopiem.',
-  staw='zdrowe kolano; od kolana krążek Ø 72 mm, 140°', wym=(380,90), traj=[720,640,500,380], pewnosc='rozpis', usuwa=1150, z10='tak', co10='pusty tył łydki i łuk 380 mm, najsilniejsza sylwetka za najmniej trójkątów',
+  opis='Lej z tyłu wycięty do 45 mm, dalej jedna listwa 60 × 16 mm (z projektu 9 mm, z boku tylko 1 piksel z 10 m): cofa się o 90 mm i wraca pod śródstopie, łuk 380 mm. Podłogi dotyka 50 mm gumy pod śródstopiem.',
+  staw='zdrowe kolano; od kolana krążek Ø 72 mm, 140°', wym=(380,60), traj=[720,640,500,380], pewnosc='rozpis', usuwa=1150, z10='tak', co10='pusty tył łydki i łuk 380 mm, najsilniejsza sylwetka za najmniej trójkątów',
   ciecia=[dict(id='podudzie',gniazdo='srodek-podudzia',rodzaj='proteza częściowa',traj=[720,640,500,380],partia=1), dict(id='kolano',gniazdo='nad-kolanem',rodzaj='proteza cała',traj=[1140,1020,800,610],partia=8)],
   par=dict(listwy=[2,1,1,1], szerokosc_mm=[60,60,76,56], otwor=[0,0,1,0], brzeg=['zadzior','gladki','gladki','zloty']),
   cechy=['resor piórowy z auta, dwie blachy na śrubach','jedna szara listwa i pomarańczowa klamra','szersza 76 mm, z otworem i numerem na leju','ciemny kompozyt ze złotym brzegiem, lej w kolorze skóry'],
@@ -192,7 +192,7 @@ K('noga-podporowa','Noga podporowa','Outrigger leg', rodzaj='proteza częściowa
   par=dict(szerokosc_stopy_mm=[150,150,150,116], amortyzatory=['dwa-rozne','dwa-rowne','dwa-rowne','schowane'], lapy=['blacha','szare','zolte','brak']),
   cechy=['stopa z żebrowanej blachy, dwa różne amortyzatory','komplet','żółte łapy i napis udźwigu','węższa, amortyzatory w obrysie łydki, lej w kolorze skóry ze złotą opaską'],
   wyk=['stopa-plytowa','noga-ploza','noga-kolek','noga-plytowa','noga-zebrowa','noga-schowkowa','noga-powlokowa','kolano-krazkowe','orteza-nogi'], ubr=dict(wyklucza=['but','dlugie-spodnie','spodnica']), nogawka='podwinięta albo krótka',
-  czynn=['drabina: nie'], zawody=['doker','mechanik'], partia=4, zr=['podudzie-podporowe'], powod='dźwiganie w magazynie; poziom 4 dodany przy scalaniu')
+  czynn=['drabina: nie'], zawody=['doker','mechanik'], partia=4, zr=['podudzie-podporowe'], powod='dźwiganie w magazynie')
 
 K('kolano-krazkowe','Wymienione kolano','Replacement knee', rodzaj='element', rodzina='blok', nosnik='bryla',
   miejsce='kolano', gniazdo='nad-kolanem', kosci=['J_Bip_*_UpperLeg','J_Bip_*_LowerLeg'], strona='L, P albo para',
@@ -237,4 +237,4 @@ K('orteza-nogi','Szyna wspomagająca nogi','Leg brace', rodzaj='element', rodzin
   par=dict(opaski=[3,4,4,3], listwa_mm=[34,34,40,22], beben_mm=[70,70,70,50]),
   cechy=['listwa z półki sklepowej, opaski z pasów bagażowych','szara listwa i cztery równe opaski','szersza, z białym pasem i numerem','wąska listwa w kolorze spodni, złote zapięcia'],
   wyk=['noga-ploza','noga-kolek','noga-plytowa','noga-podporowa','noga-zebrowa','noga-schowkowa','noga-powlokowa','kolano-krazkowe','uchwyt-narzedzi'], ubr=dict(wyklucza=['spodnica']), nogawka='dowolna, także długa',
-  czynn=['siad: listwa po zewnętrznej stronie, do próby'], zawody=['emeryt','doker','weteran','kierowca'], partia=4, zr=['dodane przy scalaniu'], powod='żadna proteza nogi nie pasowała do długich spodni')
+  czynn=['siad: listwa po zewnętrznej stronie, do próby'], zawody=['emeryt','doker','weteran','kierowca'], partia=4, zr=['dodane przy scalaniu'], powod='porażenie, praca w dźwiganiu, słabe kolana')

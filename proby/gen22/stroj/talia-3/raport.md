@@ -95,3 +95,48 @@ bash gra.sh ok biegx,ekz lata; bash gra.sh ok_doc biegx latad
 bash rece.sh $PWD/ok.vrm ok                     # przenikanie
 bash py.sh ark.py przed-po twarz ruch
 ```
+
+# Dopisek po ocenie: wersja _po
+
+Do wdrożenia służą `seki_po.vrm` i `seki-docelowe_po.vrm` (10 materiałów o tych samych nazwach, 49 724 trójkąty, 5,73 MB). Nadal potrzebne są łatki `obrys_po.diff` i `ramiona_po.diff` ze `spodnie-2` oraz `"armsOut": 12`. Nowa jest łatka silnika `helm_po.diff`; model działa też bez niej, tylko hełm zostaje wtedy z czarnymi plamami.
+
+Arkusze: `ark-poprawki_po.png` (poprzednia wersja obok nowej, hełm z 8 kątów), `ark-przed-po_po.png`, `ark-twarz_po.png`, `ark-ruch_po.png`. Kod: `po/`.
+
+## Poprawione
+1. **Pas zabrudzenia na prawym boku (ważna).** Kończy się na szwie ciemnego panelu, z postrzępionym brzegiem do 6 mm. Panel i ściągacz są czyste w obu cieniowaniach, sprawdzone z 45, 70, 80, 110, 120 i 140°.
+2. **Hełm (ważna, silnik, G-2015).** Czarne plamy to najpewniej obwódka włosów, która wychodziła przez skorupę. Łatka na czas noszenia hełmu tnie włosy równo z jego brzegiem, a po zdjęciu przywraca całe. Czarnych skupisk powyżej 3 × 3 px na skorupie jest 0 z 8 kątów. Obwódka hełmu ma 6 mm zamiast 22 mm.
+3. **Kamizelka.** Ta sama łatka daje jej obwódkę 6 mm zamiast 18 mm. Płyta nadal jest płaska, a na barkach zostały strzępy linii.
+4. **Szew boczny.** Jeden, 2,4 mm, od pachy do ściągacza. Grube urwane odcinki zniknęły.
+5. **Talia z boku.** Głębokość na 1,06 m 20,2 → 19,4 cm (3 mm z przodu, 5 mm z tyłu), do zera na 0,98 i 1,15 m. Mieści się w 1 cm na stronę, ale to dodatkowe zwężenie ponad to, co było widać od przodu. Cofnięcie: `GLEB=(0,0)` w `po/wok.py`.
+6. **Ręce w górze.** Rozciągnięcie pod pachą 3,08 → 2,26 (granica 2,5).
+
+## Pomiary (poprzednia → _po)
+- Szerokość kurtki bez zmian: 1,06 m 24,2 cm, 1,16 m 27,4–27,5 cm, dół 27,9 cm.
+- Obwód talii w ubraniu 73,2 → 71,9 cm, biodra 91,9 cm, stosunek 0,78. Odczyt klatki 75,3 → 74,8 cm.
+- Luz między ciałem a kurtką na 1,02–1,10 m: najmniej 19,6 mm, z tyłu 23,3 mm.
+- Twarz, oczy, skóra, włosy, spodnie, buty: 0,00 mm różnicy. Kurtka powyżej 1,165 m: do 2,6 mm (99 % punktów do 1,5 mm).
+- Rozciągnięcie kurtki, największe: ręce w dół 2,01, skłon i skręt z uniesionymi rękami 2,16, ręce w przód 2,31.
+- Przenikanie jak poprzednio: dłoń w spodniach 0 mm w staniu, rozmowie, chodzie i biegu; kucanie 28 i 22 mm.
+- Łatka hełmu: 24 testy silnika (`loadout`, `garment-assets`) zielone z podmienionymi plikami, kontrola typów bez błędów w trzech zmienionych plikach, `git apply --check` na głównym katalogu repozytorium przechodzi. Własnego testu łatka nie ma, trzeba go dopisać przy wdrożeniu.
+
+## Niewykonane i dlaczego
+- **S podudzia.** Próba z 5 mm więcej materiału pod kolanem podniosła rozciągnięcie spodni w wykroku z 2,29 do 2,54, ponad granicę. Cofnięte. Zmiana samej łydki wymaga ponownego strojenia spodni.
+- **Kucanie: rękaw w przedramieniu 28 mm, spodnie w kurtce 22 mm.** Poszerzenie mankietu o 6–8 mm nie usunie 28 mm, a zmieni rękaw we wszystkich pozach.
+- **Jasna kreska na biodrze, czarne dłonie z 10 m.** To cieniowanie wszystkich postaci. Wymaga osobnej decyzji i nowych migawek NPR.
+- **Czarne kropki na włosach z tyłu z 3 m.** Nieruszane: ujednolicenie normalnych zmienia cieniowanie całej fryzury.
+- **Zaokrąglenie krawędzi płyt kamizelki.** Osobne zadanie dla silnika.
+
+Sprostowanie: według oceniającego talię widać do ok. 5 m, nie do 10 m, jak podano wyżej.
+
+## Niesprawdzone
+Hełm i kamizelka w docelowym cieniowaniu (podgląd ich tam nie zakłada), hełm w ruchu i na innych postaciach, wspinaczka w silniku, prawdziwa karta graficzna i telefon, bramki repozytorium i migawki NPR.
+
+## Odtworzenie
+```
+cd po
+bash py.sh obieg.py ok doc                         # ok.vrm, ok_doc.vrm = seki_po.vrm, seki-docelowe_po.vrm
+bash py.sh rozc.py ok.vrm; bash py.sh luz.py; bash py.sh por_po.py
+node helm/buduj.mjs lata                           # silnik z łatką hełmu (15 MB, helm/dist)
+bash gra.sh ok hel8,ekz helm h; python3 plamy_helm.py gra/wyniki/ok-h/hel8.png
+bash py.sh ark.py poprawki przed-po twarz ruch
+```
