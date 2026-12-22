@@ -1,7 +1,7 @@
 // @ts-expect-error The engine is typed for the browser; the tests read the files off disk.
 import { inflateSync } from "node:zlib";
 import type { CastKey, ViewDescriptor } from "@seki/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { type AbstractMesh, type Color3, type Mesh, type Scene, type ShaderMaterial, Vector3, VertexBuffer } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
@@ -24,28 +24,46 @@ const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))
 const cast = (key: string): ViewDescriptor => ({ kind: "npc", preset: "civilian", umbrella: false, cast: key as CastKey });
 const passerBy = (look: number, body?: "child" | "woman"): ViewDescriptor => ({ kind: "npc", preset: "civilian", umbrella: false, look, ...(body ? { body } : {}) });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-  disposeModelScenes();
-});
-
-/** The meshes of `views` dressed by `manifest`, a list a character. */
-const dressed = async (manifest: CharacterModelManifest, views: readonly ViewDescriptor[]): Promise<{ url: string; meshes: Mesh[] }[]> => {
-  serveModels();
+/**
+ * One set of characters for the whole file, as in the game: reading a model file is nine tenths of
+ * a test's time, and the pools' looks borrow cloth from six of them, so each is read once.
+ */
+let stage: CharacterViews | null = null;
+const stageOf = (): CharacterViews => {
+  if (stage) return stage;
   const scene: Scene = modelScene();
-  const characters = new CharacterViews({
+  return (stage = new CharacterViews({
     scene,
     materials: new ToonMaterials(scene),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
     camera: { camera: { position: new Vector3(2, 1.6, 2) } } as unknown as CameraRig,
     cameraTarget: () => 1,
     lift: () => 0,
-  });
+  }));
+};
+/** The models handed out so far: a test gets fresh ones, never one another test has dressed. */
+const worn = new WeakSet<object>();
+
+afterEach(() => {
+  stage?.clear();
+  vi.unstubAllGlobals();
+});
+afterAll(() => {
+  stage = null;
+  disposeModelScenes();
+});
+
+/** The meshes of `views` dressed by `manifest`, a list a character. */
+const dressed = async (manifest: CharacterModelManifest, views: readonly ViewDescriptor[]): Promise<{ url: string; meshes: Mesh[] }[]> => {
+  serveModels();
+  const characters = stageOf();
   characters.setCharacterModels(manifest);
   views.forEach((v, i) => characters.spawn(i + 1, v as Parameters<CharacterViews["spawn"]>[1], { position: { x: i, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 }));
   await vi.waitFor(() => expect(characters.modelCounts).toEqual({ dressed: views.length, loading: 0 }), { timeout: 40_000, interval: 5 });
   return views.map((_, i) => {
     const d = (characters as unknown as { models: CharacterModels }).models.of(characters.rigOf(i + 1)!)!;
+    expect(worn.has(d.model), d.url).toBe(false);
+    worn.add(d.model);
     return { url: d.url, meshes: d.model.meshes.filter((m: AbstractMesh) => m.getTotalVertices() > 0) as Mesh[] };
   });
 };
@@ -81,6 +99,8 @@ const bare = /leggingsBare < 0\.5 \|\| texel\.r > texel\.b \+ ([\d.]+)/.exec(TOO
 /** The hips' bone of every file stands at 0.90 to 1.00 m at rest, the ankles at 0.1 to 0.15. */
 const HIPS = 0.93;
 const SHOE = 0.12;
+/** The four samples of a triangle: its middle and one by each corner. */
+const WEIGHTS = [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]] as const;
 
 /**
  * Bare skin the character shows between the shoes and the hips: samples of the skin's triangles
@@ -97,17 +117,19 @@ const bareLegs = ({ url, meshes }: { url: string; meshes: Mesh[] }): { bare: num
     const [pos, uv, idx] = [m.getVerticesData(VertexBuffer.PositionKind)!, m.getVerticesData(VertexBuffer.UVKind)!, m.getIndices()!];
     const { _floats: f } = uniformsOf(m);
     const legs = definesOf(m).includes("LEGGINGS");
+    const redder = Number(bare![1]);
     for (let t = 0; t + 2 < idx.length; t += 3) {
-      const at = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
-      for (const w of [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]]) {
-        const of = (data: ArrayLike<number>, stride: number, k: number) => at.reduce((s, i, j) => s + data[i * stride + k]! * w[j]!, 0);
-        const y = of(pos, 3, 1);
+      const [i, j, k] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
+      for (const [wi, wj, wk] of WEIGHTS) {
+        const y = pos[i * 3 + 1]! * wi + pos[j * 3 + 1]! * wj + pos[k * 3 + 1]! * wk;
         if (y < SHOE || y > HIPS) continue;
-        const texel = (Math.min(skin.height - 1, Math.floor(of(uv, 2, 1) * skin.height)) * skin.width + Math.min(skin.width - 1, Math.floor(of(uv, 2, 0) * skin.width))) * 4;
-        const [r, , b, a] = [0, 1, 2, 3].map((k) => skin.data[texel + k]! / 255) as [number, number, number, number];
+        const u = uv[i * 2]! * wi + uv[j * 2]! * wj + uv[k * 2]! * wk;
+        const v = uv[i * 2 + 1]! * wi + uv[j * 2 + 1]! * wj + uv[k * 2 + 1]! * wk;
+        const texel = (Math.min(skin.height - 1, Math.floor(v * skin.height)) * skin.width + Math.min(skin.width - 1, Math.floor(u * skin.width))) * 4;
+        const [r, b, a] = [skin.data[texel]! / 255, skin.data[texel + 2]! / 255, skin.data[texel + 3]! / 255];
         samples++;
         if (a < 0.5) continue;
-        const covered = legs && y < f.leggingsTop! && (f.leggingsBare! < 0.5 || r > b + Number(bare![1]));
+        const covered = legs && y < f.leggingsTop! && (f.leggingsBare! < 0.5 || r > b + redder);
         if (!covered && r > b + 0.08) n++;
         if (!covered && b > r + 0.1) stockings++;
       }
@@ -139,6 +161,23 @@ const expectDarkLeggings = (meshes: readonly Mesh[], who: string): void => {
 };
 
 describe("the cloth on the legs (ADR-0132 E0)", () => {
+  it.each(GAME_MODEL_FILES)("covers a child put on %s, by its entry or by the pool, and leaves the grown as they were", { timeout: 60_000 }, async (url) => {
+    // Scales the game's manifest gives nobody on that file, so the later tests get models of their own.
+    const manifest: CharacterModelManifest = { cast: { nao: { url, scale: 0.76, child: true }, mei: { url, scale: 0.97 } }, pools: { child: [{ url, scale: 0.73 }] } };
+    const [nao, pooled, mei] = await dressed(manifest, [cast("nao"), passerBy(3, "child"), cast("mei")]);
+    for (const child of [nao!, pooled!]) {
+      expect(child.url).toBe(url);
+      const seen = bareLegs(child);
+      expect(seen.samples).toBeGreaterThan(1000);
+      expect(seen.bare).toBe(0);
+      expectDarkLeggings(child.meshes, url);
+      expect(child.meshes.filter((m) => definesOf(m).includes("LEGGINGS")).every((m) => uniformsOf(m)._floats.leggingsBare === 0)).toBe(true);
+    }
+    // A grown woman's own outfit is the file's.
+    if (url !== "mori.vrm") expect(mei!.meshes.filter((m) => definesOf(m).includes("LEGGINGS")).length).toBe(0);
+    if (url === "civilian.vrm") expect(bareLegs(mei!).bare).toBeGreaterThan(500);
+  });
+
   it("covers every named child of the game's manifest and the looks of the children's pool, from the hips to the shoes", { timeout: 60_000 }, async () => {
     const named = Object.entries(GAME.cast!).filter(([, s]) => s.child).map(([k]) => k);
     expect(named).toContain("hina");
@@ -148,22 +187,6 @@ describe("the cloth on the legs (ADR-0132 E0)", () => {
       expect(seen.samples, `child ${i}`).toBeGreaterThan(1000);
       expect(seen.bare, `child ${i}`).toBe(0);
       expectDarkLeggings(child.meshes, `child ${i}`);
-    }
-  });
-
-  it("covers a child put on any file of the game, by its entry or by the pool, and leaves the grown as they were", { timeout: 60_000 }, async () => {
-    for (const url of GAME_MODEL_FILES) {
-      const manifest: CharacterModelManifest = { cast: { nao: { url, scale: 0.76, child: true }, mei: { url } }, pools: { child: [{ url, scale: 0.74 }] } };
-      const [nao, pooled, mei] = await dressed(manifest, [cast("nao"), passerBy(3, "child"), cast("mei")]);
-      for (const child of [nao!, pooled!]) {
-        expect(bareLegs(child).bare, url).toBe(0);
-        expectDarkLeggings(child.meshes, url);
-        expect(child.meshes.filter((m) => definesOf(m).includes("LEGGINGS")).every((m) => uniformsOf(m)._floats.leggingsBare === 0), url).toBe(true);
-      }
-      // A grown woman's own outfit is the file's.
-      if (url !== "mori.vrm") expect(mei!.meshes.filter((m) => definesOf(m).includes("LEGGINGS")).length, url).toBe(0);
-      if (url === "civilian.vrm") expect(bareLegs(mei!).bare).toBeGreaterThan(500);
-      disposeModelScenes();
     }
   });
 });
