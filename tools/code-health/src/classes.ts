@@ -28,9 +28,13 @@ const countMembers = (c: ts.ClassLikeDeclaration): number =>
       (ts.isPropertyDeclaration(m) && isFunction(m.initializer)),
   ).length;
 
+/** One file's tree for the ratchets: no parent links and no JSDoc, which none of them reads and which cost most of the parse. */
+export const parseSource = (path: string, text: string): ts.SourceFile =>
+  ts.createSourceFile(path, text, { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone });
+
 /** Every named class in one file's text. */
 export const classSizes = (path: string, text: string): ClassSize[] => {
-  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const source = parseSource(path, text);
   const out: ClassSize[] = [];
   const visit = (n: ts.Node): void => {
     if ((ts.isClassDeclaration(n) || ts.isClassExpression(n)) && n.name) out.push({ key: `${path}#${n.name.text}`, members: countMembers(n) });
@@ -48,24 +52,21 @@ export const sources = (dir: string): string[] =>
     return /\.tsx?$/.test(name) && !/\.(d|generated)\.ts$/.test(name) ? [full] : [];
   });
 
+/** `packages/<name>/src` and `tools/<name>/src`, as paths from `root`. */
+export const sourceDirs = (root: string): string[] =>
+  ["packages", "tools"].flatMap((top) =>
+    readdirSync(join(root, top))
+      .map((name) => `${top}/${name}/src`)
+      .filter((d) => statSync(join(root, d), { throwIfNoEntry: false })?.isDirectory() ?? false),
+  );
+
 /** The keyword without which no class can be declared or expressed in a file. */
 const CLASS_WORD = /\bclass\b/;
 
 /** Classes of `packages/<name>/src` and `tools/<name>/src` over `MEMBER_LIMIT`, largest first. */
-export const godObjects = (root: string): ClassSize[] => {
-  const dirs = ["packages", "tools"].flatMap((top) =>
-    readdirSync(join(root, top))
-      .map((name) => join(root, top, name, "src"))
-      .filter((d) => {
-        try {
-          return statSync(d).isDirectory();
-        } catch {
-          return false;
-        }
-      }),
-  );
-  return dirs
-    .flatMap(sources)
+export const godObjects = (root: string): ClassSize[] =>
+  sourceDirs(root)
+    .flatMap((dir) => sources(join(root, dir)))
     .flatMap((file) => {
       const text = readFileSync(file, "utf8");
       // Only a file that names a class can hold one: most of the tree parses for nothing
@@ -74,4 +75,3 @@ export const godObjects = (root: string): ClassSize[] => {
     })
     .filter((c) => c.members > MEMBER_LIMIT)
     .sort((a, b) => b.members - a.members || a.key.localeCompare(b.key));
-};
