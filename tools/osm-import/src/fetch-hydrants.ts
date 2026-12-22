@@ -13,12 +13,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DISTRICTS, FETCH_MARGIN, MAX_TILE_DEG } from "./config.ts";
+import { getBytes } from "./fetch-http.ts";
 import { parseOsmXml } from "./osm.ts";
 import { REPO } from "./paths.ts";
 import { geoToWorld, worldToGeo } from "./project.ts";
 
-/** Who asks the OSM API (ADR-0042: no user data). */
-const USER_AGENT = "SekiSenshi-topo/1.0";
 const OSM_DIR = join(REPO, "data/osm");
 const CACHE = join(OSM_DIR, "cache");
 const refresh = process.argv.includes("--refresh");
@@ -43,9 +42,7 @@ for (const d of DISTRICTS) {
       const file = join(CACHE, `osm-${b.join("_")}.osm`);
       if (refresh || !existsSync(file)) {
         console.log(`osm ${d.slug} tile ${i},${j}: ${b.join(",")}`);
-        const res = await fetch(`https://api.openstreetmap.org/api/0.6/map?bbox=${b.join(",")}`, { headers: { "User-Agent": USER_AGENT } });
-        if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${b.join(",")}`);
-        writeFileSync(file, new Uint8Array(await res.arrayBuffer()));
+        writeFileSync(file, await getBytes(`https://api.openstreetmap.org/api/0.6/map?bbox=${b.join(",")}`));
         await pause(3000);
       }
       for (const n of parseOsmXml(readFileSync(file, "utf8")).nodes.values()) {

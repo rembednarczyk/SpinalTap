@@ -13,43 +13,38 @@
  *   district's tiles were read, so `--only` keeps the files as they were.
  * - Every raw tile (OSM and NMT) gets its address, date, size and sha256 in `data/osm/sources/tiles.json`
  *   (`fetch-manifest.ts`, ADR-0114 E3a); a cached tile whose bytes differ from it is reported.
+ * All of it is written only after the last download (`staged-files.ts`, G-1907): a fetch cut short leaves every
+ * district as it was, not some of them newer than the others.
  * Flags: `--refresh` refetches cached tiles, `--only=<slug>` limits to one district, `--keep-terrain` keeps a
  *   grown district's mosaic where it had cells (`keepTerrain`),
  * `--skip-osm`, `--skip-dtm`, `--eudem`, `--points-only` (the furniture file alone: no extract, no terrain).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { DISTRICTS, type DistrictSpec, ELEVATION_MARGIN, ELEVATION_STEP, FETCH_MARGIN, MAX_TILE_DEG, USER_AGENT } from "./config.ts";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { DISTRICTS, type DistrictSpec, ELEVATION_MARGIN, ELEVATION_STEP, FETCH_MARGIN, MAX_TILE_DEG } from "./config.ts";
 import { DTM_OFFSET, DTM_SCALE, type DtmHeader, dtmFromBytes, dtmToBytes, encodeHeight } from "./dtm.ts";
-import { FETCH_MANIFEST, FetchManifest, today } from "./fetch-manifest.ts";
+import { getBytes } from "./fetch-http.ts";
+import { FETCH_MANIFEST, FetchManifest, WAITING_TILES, today } from "./fetch-manifest.ts";
 import { parseAsciiGrid } from "../../gugik/src/nmpt.ts";
 import { BOLLARD_LINES_FILE, type BollardLineRow, type FurnitureRow, FURNITURE_FILE, bollardLineRows, furnitureRows, serializeBollardLines, serializeFurniture } from "./furniture.ts";
 import { type OsmData, filterOsm, mergeOsm, parseOsmXml, serializeOsm } from "./osm.ts";
 import { worldToGeo, worldToPuwg } from "./project.ts";
 import { REPO } from "./paths.ts";
+import { StagedFiles } from "./staged-files.ts";
 
 const args = new Set(process.argv.slice(2));
 const only = [...args].find((a) => a.startsWith("--only="))?.slice(7);
 const refresh = args.has("--refresh");
 const pointsOnly = args.has("--points-only");
-const OSM_DIR = join(REPO, "data/osm");
-const CACHE = join(OSM_DIR, "cache");
-const TERRAIN_DIR = join(REPO, "data/terrain");
+const CACHE = join(REPO, "data/osm/cache");
+const TERRAIN = "data/terrain";
+/** The run's results, moved to their places when every download has come. */
+const staged = new StagedFiles(REPO, join(CACHE, "staged"));
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The raw tiles' addresses, dates and sha256 (`fetch-manifest.ts`, ADR-0114 E3a). */
-const MANIFEST_FILE = join(REPO, FETCH_MANIFEST);
-const manifest = new FetchManifest(existsSync(MANIFEST_FILE) ? readFileSync(MANIFEST_FILE, "utf8") : null);
-
-const get = async (url: string, attempts = 3): Promise<Uint8Array> => {
-  for (let i = 1; ; i++) {
-    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
-    if (res.ok) return new Uint8Array(await res.arrayBuffer());
-    // Too many requests: the service asks to stop, not to be asked again.
-    if (res.status === 429 || i >= attempts) throw new Error(`${res.status} ${res.statusText}: ${url}`);
-    await pause(5000 * i);
-  }
-};
+const textOf = (path: string): string | null => (existsSync(join(REPO, path)) ? readFileSync(join(REPO, path), "utf8") : null);
+const manifest = new FetchManifest(textOf(FETCH_MANIFEST), textOf(WAITING_TILES));
 
 /**
  * The cache file of a raw tile: downloaded (and recorded in the manifest) when missing or with
@@ -60,7 +55,7 @@ const rawTile = async (name: string, url: string, label: string, wait: number): 
   const file = join(CACHE, name);
   if (refresh || !existsSync(file)) {
     console.log(label);
-    const body = await get(url);
+    const body = await getBytes(url);
     writeFileSync(file, body);
     manifest.record(name, url, body, today());
     await pause(wait);
@@ -111,7 +106,7 @@ const fetchOsm = async (d: DistrictSpec) => {
   if (pointsOnly) return;
   const merged = mergeOsm(parts);
   const header = { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors", district: d.slug, bbox: box, tiles: nx * nz, fetched: dates.sort()[0] };
-  writeFileSync(join(OSM_DIR, `${d.slug}.json`), serializeOsm(merged, header));
+  staged.write(`data/osm/${d.slug}.json`, serializeOsm(merged, header));
   console.log(`osm ${d.slug}: ${merged.nodes.size} nodes, ${merged.ways.size} ways, ${merged.relations.size} relations`);
 };
 
@@ -160,10 +155,10 @@ const KEEP_TRIM = 40;
  * mosaic's nearest cell, fading out over `KEEP_BAND` m, so the seam has no step.
  */
 const keepTerrain = (slug: string, box: { e0: number; n1: number }, cols: number, rows: number, cells: Uint16Array): void => {
-  const head = join(TERRAIN_DIR, `${slug}.json`);
+  const head = join(REPO, TERRAIN, `${slug}.json`);
   if (!existsSync(head)) return;
   const old = JSON.parse(readFileSync(head, "utf8")) as DtmHeader;
-  const kept = dtmFromBytes(new Uint8Array(readFileSync(join(TERRAIN_DIR, `${slug}.bin`))));
+  const kept = dtmFromBytes(new Uint8Array(readFileSync(join(REPO, TERRAIN, `${slug}.bin`))));
   // The kept box: the old mosaic less its rim.
   const k = { e0: old.e0 + KEEP_TRIM, e1: old.e0 + old.cols - 1 - KEEP_TRIM, n0: old.n0 - KEEP_TRIM, n1: old.n0 - old.rows + 1 + KEEP_TRIM };
   const oldAt = (e: number, n: number): number => {
@@ -231,8 +226,8 @@ const fetchDtm = async (d: DistrictSpec) => {
     offset: DTM_OFFSET,
     scale: DTM_SCALE,
   };
-  writeFileSync(join(TERRAIN_DIR, `${d.slug}.json`), `${JSON.stringify(header, null, 2)}\n`);
-  writeFileSync(join(TERRAIN_DIR, `${d.slug}.bin`), dtmToBytes(cells));
+  staged.write(`${TERRAIN}/${d.slug}.json`, `${JSON.stringify(header, null, 2)}\n`);
+  staged.write(`${TERRAIN}/${d.slug}.bin`, dtmToBytes(cells));
   console.log(`nmt ${d.slug}: ${cols}×${rows} m, ${missing} cells without data`);
 };
 
@@ -250,45 +245,60 @@ const fetchEudem = async (d: DistrictSpec) => {
       .slice(k, k + 100)
       .map((p) => `${p.lat.toFixed(6)},${p.lon.toFixed(6)}`)
       .join("|");
-    const res = JSON.parse(new TextDecoder().decode(await get(`https://api.opentopodata.org/v1/eudem25m?locations=${loc}`))) as {
+    const res = JSON.parse(new TextDecoder().decode(await getBytes(`https://api.opentopodata.org/v1/eudem25m?locations=${loc}`))) as {
       results: { elevation: number | null }[];
     };
     heights.push(...res.results.map((r) => Math.round((r.elevation ?? Number.NaN) * 100) / 100));
     await pause(1100);
   }
   const lattice = { source: "EU-DEM 25 m v1.1 (Copernicus) via api.opentopodata.org", originX, originZ, step: s, cols, rows, heights };
-  writeFileSync(join(TERRAIN_DIR, `${d.slug}.eudem.json`), `${JSON.stringify(lattice)}\n`);
+  staged.write(`${TERRAIN}/${d.slug}.eudem.json`, `${JSON.stringify(lattice)}\n`);
   console.log(`eu-dem ${d.slug}: ${cols}×${rows} points`);
 };
 
-const main = async () => {
-  mkdirSync(CACHE, { recursive: true });
-  mkdirSync(TERRAIN_DIR, { recursive: true });
-  try {
-    for (const d of DISTRICTS) {
-      if (only && d.slug !== only) continue;
-      if (!args.has("--skip-osm") || pointsOnly) await fetchOsm(d);
-      if (pointsOnly) continue;
-      if (!args.has("--skip-dtm")) await fetchDtm(d);
-      if (args.has("--eudem")) await fetchEudem(d);
-    }
-  } finally {
-    // Also after a failed request: the tiles cached before it keep their entries.
-    if (manifest.recorded) {
-      mkdirSync(dirname(MANIFEST_FILE), { recursive: true });
-      writeFileSync(MANIFEST_FILE, manifest.text());
-    }
+const fetchDistricts = async () => {
+  for (const d of DISTRICTS) {
+    if (only && d.slug !== only) continue;
+    if (!args.has("--skip-osm") || pointsOnly) await fetchOsm(d);
+    if (pointsOnly) continue;
+    if (!args.has("--skip-dtm")) await fetchDtm(d);
+    if (args.has("--eudem")) await fetchEudem(d);
   }
+};
+
+/** The furniture and the rows of bollards of every district's tiles; a run without them keeps the files. */
+const writePoints = () => {
   if (only || (args.has("--skip-osm") && !pointsOnly)) return;
   const rows = [...furniture.values()].sort((a, b) => a[0] - b[0]);
-  mkdirSync(join(OSM_DIR, "points"), { recursive: true });
-  writeFileSync(join(REPO, FURNITURE_FILE), serializeFurniture(rows, { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors" }));
+  staged.write(FURNITURE_FILE, serializeFurniture(rows, { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors" }));
   const per = new Map<string, number>();
   for (const r of rows) per.set(r[3], (per.get(r[3]) ?? 0) + 1);
   console.log(`furniture.json: ${rows.length} points (${[...per].map(([t, n]) => `${t} ${n}`).join(", ")})`);
   const lines = [...bollardLines.values()].sort((a, b) => a[0] - b[0]);
-  writeFileSync(join(REPO, BOLLARD_LINES_FILE), serializeBollardLines(lines, { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors" }));
+  staged.write(BOLLARD_LINES_FILE, serializeBollardLines(lines, { source: "api.openstreetmap.org/api/0.6/map", license: "ODbL 1.0, © OpenStreetMap contributors" }));
   console.log(`bollard-lines.json: ${lines.length} lines`);
+};
+
+/** The entries of the cached tiles whose fetch was cut short, beside those tiles. */
+const keepWaiting = (cutShort: boolean) => {
+  const text = manifest.waitingText(cutShort);
+  if (text === null) rmSync(join(REPO, WAITING_TILES), { force: true });
+  else writeFileSync(join(REPO, WAITING_TILES), text);
+};
+
+const main = async () => {
+  mkdirSync(CACHE, { recursive: true });
+  try {
+    await fetchDistricts();
+    writePoints();
+    if (manifest.recorded) staged.write(FETCH_MANIFEST, manifest.text());
+  } catch (e) {
+    staged.discard();
+    keepWaiting(true);
+    throw e;
+  }
+  staged.commit();
+  keepWaiting(false);
 };
 
 await main();

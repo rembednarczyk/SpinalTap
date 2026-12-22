@@ -13,6 +13,7 @@ import { type DebugApi, createDebugApi } from "./debug-api";
 import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
+import { bindGameplayFx } from "./presenters/gameplay-fx";
 import { hoversHeard } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
@@ -390,19 +391,7 @@ debug.ownLamps = () => {
 debug.probeRenders = () => renderer.stats.wetProbeRenders;
 window.__seki = debug;
 
-// Wave 1 effects over the whole frame (ADR-0030): hits on the player, quickhack uploads, heat
-// and the scanner's focus. The scanner itself follows the store in the render loop.
-session.bus.on("DamageDealt", (e) => {
-  if (e.targetId === session.sim.player()?.id) renderer.effects.gameplayFx({ kind: "player-hurt", amount: e.amount });
-});
-session.bus.on("QuickhackStarted", () => renderer.effects.gameplayFx({ kind: "quickhack", phase: "started" }));
-session.bus.on("QuickhackApplied", () => renderer.effects.gameplayFx({ kind: "quickhack", phase: "applied" }));
-session.bus.on("HeatChanged", (e) => renderer.effects.gameplayFx({ kind: "heat", level: e.level, searching: e.searching }));
-session.bus.on("ScanFocusChanged", (e) => renderer.effects.setScanFocus(e.targetId, e.kind));
-// Wave 2 (ADR-0036): dash and reflection effects. The metro car goes through `MetroController`,
-// which also hands it back after a load in the car.
-session.bus.on("Dashed", (e) => renderer.effects.gameplayFx({ kind: "dash", entityId: e.entityId, at: e.at, air: e.air }));
-session.bus.on("ProjectileReflected", (e) => renderer.effects.gameplayFx({ kind: "reflect", defenderId: e.defenderId, at: e.at, to: e.to }));
+bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 
 if (reference) {
   // The snapshot guards the 3D look only; the HUD has its own component tests.
