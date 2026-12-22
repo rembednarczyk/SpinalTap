@@ -1,0 +1,22 @@
+<title>Lublin 2077, trzy wizje</title>
+<meta name="claude:search" content="@SZUKAJ@">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>@CSS@</style>
+<h1>@TYTUL@: Krakowskie Przedmieście po wyjściu z kliniki Moriego</h1>
+<div id="scena"></div>
+<img id="obraz" alt="" src="obrazy/@PIERWSZA@-mega.webp">
+<script>/* plakat od pierwszej chwili, zanim wczyta się reszta */(function(){var h=/^#([a-z-]+?)-(mega|zdobienia|prog|dachy)$/.exec(location.hash)||[],w=@IDS@.indexOf(h[1])<0?'@PIERWSZA@':h[1];document.getElementById('obraz').src='obrazy/'+w+'-'+(h[2]||'mega')+(innerHeight>innerWidth?'-pion':'')+'.webp'})()</script>
+<div id="dol">
+  <div id="stan" role="status"><i></i><span>Gotowy obraz. Scena 3D się wczytuje.</span></div>
+  <div id="pasek">
+    <div class="grupa" id="wizje" role="group" aria-label="Wizja"></div>
+    <p id="opis"></p>
+    <div class="grupa" id="kadry" role="group" aria-label="Kadr"></div>
+    <div id="koniec">
+      <button id="dzis" type="button" aria-pressed="false" hidden><span>Dziś w grze</span></button>
+      <button id="ukryj" class="ikona" type="button" aria-label="Ukryj pasek" title="Ukryj pasek (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    </div>
+  </div>
+  <button id="pokaz" class="ikona" type="button" aria-label="Pokaż pasek" title="Pokaż pasek (H)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+</div>
+<script src="app.js"></script>

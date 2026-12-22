@@ -1,0 +1,10 @@
+# Umowa techniczna (katalog /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/wizja)
+- three 0.180.0 (moduły ES), esbuild. Wszystko pakowane do dist/ bez zewnętrznych adresów; czcionki tylko osadzone (woff2 z npm @fontsource, licencja OFL) albo litery rysowane własną ścieżką. Żadnych pobrań w czasie działania.
+- Własność: src/kit/plac.js, src/kit/scene.js, src/main.js, build.mjs, shot.mjs, src/kit/data.json: agent PLAC. src/kit/ornament.js, src/kit/mega.js: agent ORNAMENT. src/variants/<id>/**: autor wariantu. Cudzych plików nie edytuj; brak w kicie dorób u siebie i zgłoś.
+- Wariant: src/variants/<id>/index.js eksportuje `export default { id, nazwa, async create(ctx) }`, ctx = { THREE, renderer, plac, ornament, mega, views, quality }; create zwraca { scene, camera (opcjonalnie), views (nadpisania), update(dt, t, camera), render(camera, size), resize(w, h, dpr), dispose() }. Wariant sam robi postprocessing w render().
+- quality: 'high' (komputer, zrzuty) i 'phone' (mniej próbek, mniejsze cele renderowania). Cel: płynnie na zwykłym laptopie z GPU i znośnie na telefonie. Shadery WebGL2, highp, bez rozszerzeń, których nie ma iPhone.
+- Rozmiar: cały dist/ do 20 MB.
+- Zrzut: `nice -n 10 node shot.mjs <wariant> <kadr> <plik.png> [--w 960 --h 540] [--dpr 1] [--t 3]` (Playwright z chromium jest zainstalowany globalnie: require('playwright') działa z każdego katalogu; WebGL przez SwiftShader). Naraz najwyżej jeden zrzut na agenta, maszyna ma 4 rdzenie i dzieli je z innymi pracami. Tylko własne procesy, żadnego pkill.
+- Repozytorium /home/user/SpinalTap tylko do odczytu. Niczego tam nie zapisuj.
+- Czwarta wizja `pelna-moc` powstaje osobno i trafi na stronę po trzech pierwszych. Strona trzyma wizje w jednej tablicy (id, nazwa, opis, klawisz, plakaty) i ładuje je z src/variants/<id>/index.js; dołożenie wizji to jeden wpis. Agent ZŁOŻENIE: zostaw miejsce na cztery przyciski przy 360 px szerokości; dopóki shots/pelna-moc-mega.png nie istnieje, publikuj trzy.
+- shots/dzis/ to zrzuty z obecnej gry: tylko do odczytu dla wszystkich poza agentem DZIŚ.

@@ -1,0 +1,83 @@
+@font-face{font-family:Poltawski;font-weight:500;src:url(@pn500@) format("woff2")}
+@font-face{font-family:Poltawski;font-weight:500;src:url(@pn500-pl@) format("woff2");unicode-range:U+0104-017C,U+201D-201E}
+@font-face{font-family:Poltawski;font-weight:700;src:url(@pn700@) format("woff2")}
+@font-face{font-family:Poltawski;font-weight:700;src:url(@pn700-pl@) format("woff2");unicode-range:U+0104-017C,U+201D-201E}
+:root{--tlo:#14244a;--tekst:#f3e7cd;--znak:#e2b454;--na-znaku:#1b1408}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--tlo);color:var(--tekst);font:500 16px/1.35 Poltawski,Georgia,serif;-webkit-text-size-adjust:100%}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#scena,#scena canvas,#obraz{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scena canvas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#scena canvas:active{cursor:grabbing}
+#obraz{object-fit:cover;max-width:none;pointer-events:none;transition:opacity .35s ease}
+#obraz.schowany{opacity:0}
+
+#dol{position:fixed;left:0;right:0;bottom:0;pointer-events:none}
+#stan{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;width:fit-content;max-width:calc(100% - 32px);margin:0 max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));padding:9px 14px;background:var(--tlo);color:var(--tekst);font-size:15px;pointer-events:auto}
+#stan i{width:9px;height:9px;border-radius:50%;background:var(--znak);animation:puls 1.1s ease-in-out infinite alternate}
+#stan button{text-decoration:underline;text-underline-offset:4px;min-height:44px}
+@keyframes puls{to{transform:scale(.45);opacity:.5}}
+
+body.bez #stan{margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));margin-right:76px;max-width:calc(100% - 92px)}
+
+/* tło prawie pełne, 97%: pod w pełni kryjącym paskiem Chromium przycina płótno od dołu i przesuwa obraz w dół o wysokość paska */
+#pasek{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:0 22px;pointer-events:auto;background:color-mix(in srgb,var(--tlo) 97%,transparent);color:var(--tekst);transition:background-color .4s,color .4s;
+  padding:9px max(16px,env(safe-area-inset-right,0px)) calc(9px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#pasek p{margin:0;font-size:15px;line-height:1.3;text-wrap:pretty;max-width:64ch}
+.grupa{display:flex}
+button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--tekst);outline-offset:-3px}
+.grupa button{display:grid;place-items:center;padding:0 14px;white-space:nowrap}
+#wizje button{font-weight:700;font-size:18px}
+#wizje button[aria-pressed=true]{background:var(--znak);color:var(--na-znaku)}
+#wizje button[aria-pressed=true]:focus-visible{outline-color:var(--na-znaku)}
+#kadry button{font-size:16px;padding-inline:11px}
+#kadry button span{border-bottom:3px solid transparent;padding-block:4px 2px}
+#kadry button[aria-pressed=true] span,#dzis[aria-pressed=true] span{border-color:var(--znak)}
+#dzis{font-size:16px;display:grid;place-items:center;padding-inline:11px;white-space:nowrap}
+#dzis span{border-bottom:3px solid transparent;padding-block:4px 2px}
+#koniec{display:flex;align-items:center}
+.ikona{width:44px;height:44px;display:grid;place-items:center}
+.ikona svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#pokaz{pointer-events:auto;position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--tlo);color:var(--tekst)}
+@media(hover:hover){.grupa button:not([aria-pressed=true]):hover span,#dzis:hover span,#stan button:hover{color:var(--znak)}}
+
+/* cztery wizje i „Dziś w grze” potrzebują dwóch wierszy wcześniej */
+@media(min-width:1240.02px) and (max-width:1420px){
+  .duzo #pasek{grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px}
+  .duzo #pasek p{grid-row:1;grid-column:1/3;padding:4px 0 8px}
+  .duzo #koniec{grid-row:1;grid-column:3}
+  .duzo #wizje{grid-column:1}.duzo #kadry{grid-column:2/4;justify-content:flex-end}
+}
+@media(max-width:1240px){
+  #pasek{grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px}
+  #pasek p{grid-row:1;grid-column:1/3;padding:4px 0 8px}
+  #koniec{grid-row:1;grid-column:3}
+  #wizje{grid-column:1}#kadry{grid-column:2/4;justify-content:flex-end}
+}
+@media(max-width:900px){
+  #pasek{align-content:center;grid-template-columns:minmax(0,1fr) auto;padding-top:6px}
+  #pasek p{grid-column:1;padding:4px 0;font-size:14px}
+  #koniec{grid-column:2}
+  #wizje,#kadry{grid-column:1/3}
+  #wizje button,#kadry button{flex:1 1 auto;padding-inline:4px}
+  #wizje button{font-size:15px}#kadry button{font-size:14.5px}
+  #dzis{font-size:14.5px;padding-inline:6px}
+}
+@media(max-width:380px){#wizje button{font-size:14px;padding-inline:3px}}
+@media(max-width:760px) and (max-aspect-ratio:9/16){
+  /* wysoki telefon: obraz ma pełną szerokość, a pasek zajmuje dokładnie to, co zostaje pod nim */
+  body:not(.bez) #pasek{min-height:calc(100dvh - 177.78vw)}
+  body:not(.bez) #obraz{object-fit:contain;object-position:top}
+}
+@media(max-height:480px){
+  #pasek{padding-block:2px calc(2px + env(safe-area-inset-bottom,0px))}#pasek p{display:none}
+  #wizje{grid-row:1;grid-column:1}#koniec{grid-row:1;grid-column:2}
+}
+@media(max-height:480px) and (min-width:800px){
+  body:not(.duzo) #pasek{grid-template-columns:auto minmax(0,1fr) auto}
+  body:not(.duzo) #kadry{grid-row:1;grid-column:2;justify-content:flex-end}body:not(.duzo) #koniec{grid-column:3}
+  #wizje button{font-size:15px;padding-inline:8px}#kadry button{font-size:14.5px;padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){#stan i{animation:none}#pasek{transition:none}}
