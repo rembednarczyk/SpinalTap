@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1965 main-check zgłasza czerwony main, gdy test padł z braku pamięci albo czasu na przeciążonej maszynie
+- Ważność: S3 · Zasięg: średni
+- Opis: Po scaleniu #1991 (22.12 09:16) main-check dał kod 12: dwa testy vehicle-glass-plates po 33 i 22 s przy limicie 20 s i dwa procesy zabite SIGKILL (dmesg: brak pamięci w cgroup) przy obciążeniu 65 na 4 rdzeniach. Ten sam plik osobno 10/10, w CI najwolniejszy test 3,7 s. Fałszywy alarm wstrzymuje scalanie. Propozycja: przekroczony czas albo SIGKILL to wynik nierozstrzygnięty (kod 13), powtórka samych takich plików w jednym procesie, a dopiero jej porażka to czerwony main; prawdziwa asercja zostaje kodem 12 od razu. Strażnik: test main-check na atrapie z asercją, przekroczonym czasem i SIGKILL.
+- Status: naprawione (22.12, 2009 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: tools
+- Drugi raz 22.12 po #2002: alchemia-ramp-pass.test.ts przekroczył 20 s przy obciążeniu ok. 20 na 4 rdzeniach; osobno 6/6, cały plik 27 s, w CI #2002 zielony. Main bez błędu.
+
 ### G-1046 Wczytanie zapisu z przejazdu metrem nie pokazuje wagonu
 - Ważność: S4 · Zasięg: lokalnie: wczytanie w trakcie przejazdu metrem
 - Opis: Sim trzyma domain.metro.ride i parkuje gracza, ale po wczytaniu clear() zdejmuje widok wagonu, a MetroDeparted nie przychodzi ponownie: renderer pokazuje ulicę aż do MetroArrived. Stan sprzed #1202.
