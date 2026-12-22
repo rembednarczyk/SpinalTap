@@ -295,7 +295,7 @@ describe("the cut end of her kicking leg in first person (ADR-0125 4b2a)", () =>
     const { thigh } = kickInView({ strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed: WINDUP, move: "kick", air: true })!;
     const up = (Math.asin(thigh.along.y) * 180) / Math.PI;
     expect(up).toBeGreaterThan(5);
-    expect(up, `${up}`).toBeLessThan(25);
+    expect(up).toBeLessThan(15);
   });
 });
 
