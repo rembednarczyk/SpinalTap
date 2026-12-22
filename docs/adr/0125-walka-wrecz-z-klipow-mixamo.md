@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w budowie, zostaje 4b2b. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
+Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w main (#2028), zostają 4b2b i 4b2c. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -73,7 +73,7 @@ Obie części są w main (#1964, #1974). Obowiązują, dopóki użytkownik nie z
 ### Stan na main
 - Symulacja wszystkich ruchów działa, a obraz ich nie rozróżnia. `MeleeSwing` niesie tylko indeks ciosu (`core/src/events/domain-events.ts:122`), więc ciężki cios i kopnięcie grają sierpowy, a unik nie ma klipu.
 - `hebi_thug` jest w `core/src/items/enemies.ts:66` i ma nazwę w skanerze, ale nie stoi nigdzie na mapie. `NpcReaction` to `warn`, `flee`, `reload`, `flank` (`domain-events.ts:328`), bez zaczepki.
-- Etap 4b2a jest w budowie (gałąź `feat/adr0125-4b2a-obraz`), z kontraktem opisanym niżej.
+- Etap 4b2a jest w main (#2028, 22.12), z kontraktem opisanym niżej.
 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
