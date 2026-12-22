@@ -3,9 +3,9 @@ import sys, time; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from cztery im
 t0 = time.time(); n = int(sys.argv[-2]); Z = sys.argv[-1].split(','); KF = TMP + 'kafle/'; os.makedirs(KF, exist_ok=True)
 def S(at, az, d, w, h, f, el=4, **k): look(s, at, az, d, w, h, el, math.radians(f)); return shot(s, **k)
 def K_(nm, a): save(a, KF + '%s-%d-%s.png' % (z, n, nm))
-ST = Z[0] == 'stroj'
+ST = Z[0] in ('stroj', 'samo'); SAMO = Z[0] == 'samo'   # samo: ubranie i postawa bez protezy
 if ST: import stroje
-s, arm, mods, rep, ob = nosiciel(n, stroje.STROJE[n] if ST else None, 512 if '512' in Z else 1024); print('REP', n, rep, 'budowa', round(time.time() - t0, 1)); AZ = 32
+s, arm, mods, rep, ob = nosiciel(0 if SAMO else n, stroje.STROJE[n] if ST else None, 512 if '512' in Z else 1024); print('REP', n, rep, 'budowa', round(time.time() - t0, 1)); AZ = 32
 kosc = lambda k: arm.matrix_world @ arm.pose.bones[J + 'L_' + k].head
 for z in Z:
     t1 = time.time(); pose(arm, neutralna())
@@ -14,13 +14,13 @@ for z in Z:
     if z == 'glowny':
         K_('cala', S((0, 0, .85), AZ, 5, 480, 960, 21.5, 3)); K_('reka', S((.19, -.03, 1.12), 48, 2.6, 480, 760, 16))
     if z == 'zbliz':
-        K_('styk', S((.13, 0, 1.36), 42, 2.2, 460, 460, 6.5)); K_('lokiec', S(kosc('LowerArm'), 58, 2.2, 460, 460, 6.5)); K_('dlon', S(kosc('Hand') + Vector((0, 0, -.045)), 62, 2.2, 460, 460, 6))
+        K_('pacha', S((.13, 0, 1.33), 5, 2.2, 460, 460, 6.5, -12)); K_('tyl', S((.19, -.0, 1.12), 160, 2.6, 480, 760, 16)); K_('styk', S((.13, 0, 1.36), 42, 2.2, 460, 460, 6.5)); K_('lokiec', S(kosc('LowerArm'), 58, 2.2, 460, 460, 6.5)); K_('dlon', S(kosc('Hand') + Vector((0, 0, -.045)), 62, 2.2, 460, 460, 6))
         pose(arm, stoi(l=62, ell=90)); K_('zgiety', S((.19, -.09, 1.19), 52, 2.2, 460, 460, 12, 8))
     if z == '512': K_('3m', S((0, 0, .85), AZ, 3, 380, 740, math.degrees(2 * math.atan(math.tan(VFOV / 2) * 740 / 1080)), math.degrees(math.asin(.25)), gra=True)); K_('reka', S((.19, -.03, 1.12), 48, 2.6, 480, 760, 16))
     if z == 'daleko':
         for d, w, h in ((3, 380, 740), (10, 114, 222), (25, 46, 89)):
             v = 2 * math.atan(math.tan(VFOV / 2) * h / 1080); K_('%dm' % d, S((0, 0, .85), AZ, d, w, h, math.degrees(v), math.degrees(math.asin((1.6 - .85) / d)), gra=True))
-    if z == 'stroj':
+    if z in ('stroj', 'samo'):
         pose(arm, stroje.poz(n)); K_('cala', S((0, 0, .85), AZ, 5, 480, 960, 21.5, 3)); K_('tyl', S((0, 0, .85), 150, 5, 480, 960, 21.5, 3)) if '-t' in sys.argv else 0
         for d, w, h in ((3, 380, 740), (10, 114, 222), (25, 46, 89)):
             v = 2 * math.atan(math.tan(VFOV / 2) * h / 1080); K_('%dm' % d, S((0, 0, .85), AZ, d, w, h, math.degrees(v), math.degrees(math.asin((1.6 - .85) / d)), gra=True))
@@ -39,7 +39,7 @@ for z in Z:
         pose(arm, {}); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in mods + [arm]]; bpy.ops.export_scene.gltf(filepath=TMP + 'p%d.glb' % n, use_selection=True, export_animations=False, export_apply=False); print('REPglb', os.path.getsize(TMP + 'p%d.glb' % n))
     if z == 'przenik':
         import przenik
-        ps = {'stoi': neutralna(), **{'lokiec%d' % a: stoi(l=62, ell=a) for a in (45, 90, 110, 125)}, 'nadg40': stoi(l=66, ell=22, extra={J + 'L_Hand': [((1, 0, 0), 40)]}), 'reka75': stoi(l=75, ell=15)}
+        ps = {**({'stroj%d' % k: __import__('stroje').poz(k) for k in (min(n, 4),)}), 'stoi': neutralna(), **{'lokiec%d' % a: stoi(l=62, ell=a) for a in (45, 90, 110, 125)}, 'nadg40': stoi(l=66, ell=22, extra={J + 'L_Hand': [((1, 0, 0), 40)]}), 'reka75': stoi(l=75, ell=15)}
         b, o = przenik.check(arm, mods, ob, ps); print('PrzenBAZA', n, sorted(b.items(), key=lambda q: -q[1])[:40])
         if n == 4:
             def wlasne():

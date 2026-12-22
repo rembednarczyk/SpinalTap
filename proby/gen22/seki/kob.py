@@ -6,14 +6,14 @@ from scipy import ndimage as nd
 import sculpt as m0
 from canvas import *
 ss,smax,ga=m0.ss,m0.smax,m0.ga
-FULL=dict(name='v3',S=.985,Y0=1.373,EYE=(3.0,10.35),ER=1.75,EZ=6.02,EHW=1.52,up=.70,lo=.44,slant=.12,MY=3.98,MHW=1.52,
- fx=[.90,.80,.69,.67,.67,.755,.80,.795,.85,.875,.895,.90,.905,.91,.92,.93,.93],
+FULL=dict(name='v3',S=.985,Y0=1.373,EYE=(3.0,10.35),ER=1.75,EZ=6.02,EHW=1.58,up=.80,lo=.48,slant=.12,MY=4.02,MHW=1.38,
+ fx=[.88,.73,.61,.61,.65,.755,.80,.795,.85,.875,.895,.90,.905,.91,.92,.93,.93],
  bz=[.88,.82,.80,.82,.90,.93,.95,.96,.97,.97,.97,.97,.97,.97,.97,.97,.97],
  dz=[-.9,-1.0,-1.05,-1.0,-.50,-.35,-.25,-.15,-.05,-.05,.0,-.20,-.15,0,0,0,0],
  NR=[(12.5,9.05),(11.5,8.72),(10.5,8.85),(9.5,9.32),(8.5,9.92),(7.95,10.26),(7.45,10.45),(7.1,10.34),(6.8,9.9),(6.55,9.45),(6.3,9.0)],
- brow=.12,sock=.34,cheek=.26,hol=.10,nw=.62,wing=.65,lipk=1.0,IR=.82,irdy=.10,sig=5.,sat=1.)
+ brow=.12,sock=.34,cheek=.26,hol=.02,nw=.57,wing=.60,lipk=1.0,IR=.88,irdy=.10,sig=5.,sat=1.)
 MID=dict(FULL,name='v2',S=1.0,Y0=1.367,EYE=(3.18,9.75),ER=2.0,EZ=5.70,EHW=1.62,up=1.06,lo=.66,slant=.08,MY=3.75,MHW=1.38,
- fx=[.88,.76,.65,.63,.64,.745,.815,.83,.905,.945,.975,.98,.985,.99,.99,.99,.99],
+ fx=[.86,.71,.59,.59,.64,.745,.815,.83,.905,.945,.975,.98,.985,.99,.99,.99,.99],
  NR=[(12.0,9.1),(11.0,8.74),(10.0,8.82),(9.0,9.22),(8.1,9.75),(7.55,10.05),(7.05,10.24),(6.75,10.12),(6.5,9.75),(6.25,9.4),(6.0,9.0)],
  brow=.04,sock=.18,cheek=.22,hol=.0,nw=.50,wing=.40,lipk=.8,IR=1.16,irdy=.12,sig=7.,sat=1.)
 def face_ops(x,y,z,p):
@@ -64,7 +64,7 @@ class Head:
     def __init__(s,p):
         s.p=p;s.K=Sculpt(p);s.points();T=Delaunay(s.UV*s.K.scale).simplices;a=s.UV[T];A=(a[:,1,0]-a[:,0,0])*(a[:,2,1]-a[:,0,1])-(a[:,2,0]-a[:,0,0])*(a[:,1,1]-a[:,0,1]);T[A>0]=T[A>0][:,::-1];T=T[np.abs(A)>1e-9];bad=np.zeros(len(T),bool)
         for sg in(1,-1): bad|=np.isin(T,s.eyes[sg][0]).all(1)
-        bad|=np.isin(T,np.unique(np.concatenate(s.mouth))).all(1);s.P0=s.K.at(s.UV);s.N0=s.K.at(s.UV,s.K.N);s.N0/=np.linalg.norm(s.N0,axis=1,keepdims=True);bad|=(s.P0[T][:,:,1]<-6.6).all(1);s.T=T[~bad]
+        bad|=np.isin(T,np.unique(np.concatenate(s.mouth))).all(1);s.P0=s.K.at(s.UV);s.N0=s.K.at(s.UV,s.K.N);s.N0/=np.linalg.norm(s.N0,axis=1,keepdims=True);s.Tall=T[~bad];bad|=(s.P0[T][:,:,1]<-6.6).all(1);s.T=T[~bad]
     def lid(s,c,sg=1):
         p=s.p;q=np.clip(1-c**2,0,1);sl=p['slant'];up=p['up']*q**.55*(1+.06*c)+sl*c;lo=-p['lo']*q**.75*(1+.16*c)+sl*c;return up,lo
     def lip(s,c): return .05*np.cos(np.pi*c)-.02+.07*ss(.45,1.,np.abs(c)) # prawie prosta, kąciki lekko w górę
@@ -123,7 +123,7 @@ class Head:
     def jaw(s,P,aa,wd=1.,inner=None):
         p=s.p;x,y,z=P.T;MY,MHW=p['MY'],p['MHW'];c=np.clip(x/MHW,-1,1);yl=MY+s.lip(c)
         w=ss(.10,-.9,y-yl)*ss(-1.,4.5,z);inm=np.abs(x)<MHW*.98;bow=np.sqrt(np.clip(1-(x/MHW)**2,0,1));w=np.where(inm&(y<yl)&(z>5),np.maximum(w,.25+.75*bow),w)
-        if inner is None: low=np.isin(np.arange(len(P)),s.mouth[1][1:-1]);upm=np.isin(np.arange(len(P)),s.mouth[0]);w=np.where(low,.15+.85*bow,w);w=np.where(upm,0,w)
+        if inner is None: low=np.isin(np.arange(len(P)),s.mouth[1][1:-1]);upm=np.isin(np.arange(len(P)),s.mouth[0]);w=np.where(low,.10+.90*bow**.7,w);w=np.where(upm,0,w)
         w=w*ss(-3.5,-1.0,y);t=np.radians(8.5)*aa;dy,dz=y-8.8,z;Q=P.copy();Q[:,1]+=w*(dy*np.cos(t)-dz*np.sin(t)-dy);Q[:,2]+=w*(dy*np.sin(t)*.6+dz*np.cos(t)-dz)
         m=np.exp(-((y-MY)/1.3)**2)*np.exp(-(np.maximum(np.abs(x)-MHW,0)/1.0)**2)*(z>4);Q[:,0]*=1+(wd-1)*m;Q[:,2]+=(1-wd)*.7*m*(wd<1)
         up=ss(-.05,.25,y-yl)*np.exp(-((y-yl)/.8)**2)*bow*(z>4);Q[:,1]+=.16*aa*up*(1 if inner is None else 0);

@@ -1,6 +1,6 @@
 """Arkusze. python3 -I ark.py obieg v3 1"""
 import sys,os;sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))]
-import time,pickle
+import lib,time,pickle
 import gbr
 from gbr import *
 import buduj

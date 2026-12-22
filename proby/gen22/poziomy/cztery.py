@@ -4,10 +4,10 @@ from postac import *
 import atlas, parametry, proteza
 from bryly import Mesh, Frame
 SZARY = '#8b8d92'
-def mech4(m, arm, name, mat, polysk):
+def mech4(m, arm, name, mat, polysk, porc=0):
     o = mech(m, arm, name, mat); G = np.array(m.G); sk = np.array([n.startswith('skora') for n in m.names]); me = o.data
-    g = .6 + .35 * G / 110.; g = np.where(sk[G - 1], .1, g).astype(np.float32); me.attributes['grp'].data.foreach_set('value', g)
-    a = me.attributes.new('mechv', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.where(sk[G - 1], 0, .6 + .4 * polysk).astype(np.float32))
+    g = .6 + .35 * G / 110.; g = np.where(sk[G - 1], .1 if not porc else .58, g).astype(np.float32); me.attributes['grp'].data.foreach_set('value', g)
+    a = me.attributes.new('mechv', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.where(sk[G - 1], 0 if not porc else .6 + .4 * polysk, .6 + .4 * polysk).astype(np.float32))
     if sk.any():   # skóra: spójne normalne
         for p in me.polygons: p.use_smooth = True
     return o
@@ -46,23 +46,25 @@ def nosiciel(n, stroj=None, atl=1024):
         ring = c + np.outer(r * np.cos(th), ey) + np.outer(r * np.sin(th), ez)
         rd = (ring - c) / np.linalg.norm(ring - c, axis=1)[:, None]
         def naskora(h, d):
-            o = []
+            """h: odległość od płaszczyzny cięcia, liczba albo 24 wartości na obwodzie."""
+            H = c + np.outer(np.broadcast_to(h, 24), N0); o = []
             for k in range(24):
-                hit = t.ray_cast(Vector(c + N0 * h), Vector(rd[k]))[0]; x = np.array(hit) if hit else ring[k] + N0 * h
-                if np.linalg.norm(x - c - N0 * h) > 1.35 * r[k]: x = ring[k] + N0 * h
+                hit = t.ray_cast(Vector(H[k]), Vector(rd[k]))[0]; x = np.array(hit) if hit else H[k] + ring[k] - c
+                if np.linalg.norm(x - H[k]) > 1.35 * r[k]: x = H[k] + ring[k] - c
                 o.append(x)
-            o = np.array(o); w = (o - c - N0 * h); l = np.linalg.norm(w, axis=1); 
-            for _ in range(4 * (d > 0)): l = np.maximum(l, (np.roll(l, 1) + 2 * l + np.roll(l, -1)) / 4)
-            return c + N0 * h + rd * (l + d)[:, None]
+            l = np.linalg.norm(np.array(o) - H, axis=1)
+            for _ in range((8 if np.ndim(h) else 4) * (d > 0)): l = np.maximum(l, (np.roll(l, 1) + 2 * l + np.roll(l, -1)) / 4)
+            return H + rd * (l + d)[:, None]
         cast = lambda o, d: (lambda h: h[3])(t.ray_cast(Vector(o), Vector(d)))
         J_ = lambda k: J + 'L_' + k; fu = Frame(B[J_('UpperArm')], B[J_('LowerArm')] - B[J_('UpperArm')], (0, 0, 1)); fl = Frame(B[J_('LowerArm')], B[J_('Hand')] - B[J_('LowerArm')], (0, 0, 1))
-        Ru = proteza.Obrys(cast, fu, .0, .235, .052); Rl = proteza.Obrys(cast, fl, -.03, .25, .055); wagi = lambda p: smooth_weights(caly, p, .02)
+        Ru = proteza.Obrys(cast, fu, .0, .235, .052); Rl = proteza.Obrys(cast, fl, -.03, .25, .055); wagi = lambda p, r=.02: smooth_weights(caly, p, r)
         if P['skorny']:
             m = Mesh(); bm = bmesh.new(); bm.from_mesh(rek.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5); bm.verts.ensure_lookup_table(); W = rek.matrix_world; dl = bm.verts.layers.deform.active; gn = [g.name for g in rek.vertex_groups]
             V = [np.array(W @ v.co) for v in bm.verts]; F_ = [tuple(v.index for v in f.verts) for f in bm.faces]; WW = [{gn[k]: x for k, x in v[dl].items() if x > 1e-4 and gn[k].startswith(J)} for v in bm.verts]; WW = [{k: x / sum(w.values()) for k, x in w.items()} for w in WW]; bm.free()
-            proteza.rekaw_skorny(m, V, F_, WW, B); b = proteza.proteza(B, (c, N0, ring), P, Ru, Rl, naskora, wagi)
-            o1 = mech4(m, arm, 'rekaw', mat, 0); o2 = mech4(b, arm, 'bizuteria', mat, P['polysk']); mods = [o1, o2]
+            proteza.rekaw_skorny(m, V, F_, WW, B, rzezba=P['rzezba']); b = proteza.proteza(B, (c, N0, ring), P, Ru, Rl, naskora, wagi)
+            o1 = mech4(m, arm, 'rekaw', mat, P['polysk'], P['porcelana']); o2 = mech4(b, arm, 'bizuteria', mat, P['polysk']); mods = [o1, o2]
         else:
+            if P['silownik']: ka, kp = proteza.silownik(B); addbone(arm, CYL, J_('UpperArm'), ka, ka + (kp - ka) * .7); addbone(arm, ROD, J_('LowerArm'), kp, kp + (ka - kp) * .7)
             arms = [J_(k) for k in ('UpperArm', 'LowerArm', 'Hand')]; reweight(body, arms, J_('Shoulder')); reweight(tank, arms, J_('Shoulder'))
             mods = [mech4(proteza.proteza(B, (c, N0, ring), P, Ru, Rl, naskora, wagi), arm, 'proteza', mat, P['polysk'])]
         bpy.data.objects.remove(rek, do_unlink=True); rep['luz'] = [round(float(Ru(x, a) * 1000), 1) for x in (.06, .12, .2) for a in (0, 90, 180, 270)] + [round(float(Rl(x, a) * 1000), 1) for x in (.0, .05, .12, .22) for a in (0, 90, 180, 270)]

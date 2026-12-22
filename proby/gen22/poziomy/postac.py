@@ -4,7 +4,19 @@ import bmesh
 from scena import *
 from mathutils.bvhtree import BVHTree
 import atlas, czesci
-J = 'J_Bip_'
+J = 'J_Bip_'; CYL, ROD = 'J_Mod_L_Silownik', 'J_Mod_L_Tloczysko'
+_pose = pose
+def addbone(arm, name, parent, h, t):
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT'); I = arm.matrix_world.inverted(); b = arm.data.edit_bones.new(name)
+    b.head = I @ Vector(h); b.tail = I @ Vector(t); b.parent = arm.data.edit_bones[parent]; b.use_connect = False; bpy.ops.object.mode_set(mode='OBJECT'); arm.pose.bones[name].rotation_mode = 'QUATERNION'
+def pose(arm, rot):
+    """Poza, a po niej dwie kości siłownika celują w siebie (z próby modyfikacje v2)."""
+    _pose(arm, rot)
+    if CYL in arm.pose.bones:
+        bc, bd = arm.pose.bones[CYL], arm.pose.bones[ROD]; W = arm.matrix_world; a, d = (W @ bc.matrix).to_translation(), (W @ bd.matrix).to_translation(); pose.skok = (a - d).length * 1000
+        for b, v in ((bc, d - a), (bd, a - d)):
+            m = W @ b.matrix; q = m.to_3x3().col[1].rotation_difference(v); h = m.to_translation(); b.matrix = W.inverted() @ Matrix.Translation(h) @ q.to_matrix().to_4x4() @ Matrix.Translation(-h) @ m
+        bpy.context.view_layer.update()
 def rest(arm): return {b.name: np.array(arm.matrix_world @ b.head_local) for b in arm.data.bones}
 def split(ms):
     """Rozdziela siatkę ciała na obiekty materiałów."""

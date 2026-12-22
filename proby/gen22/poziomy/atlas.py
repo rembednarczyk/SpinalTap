@@ -40,33 +40,55 @@ def build(path, p):
     for r, c in R_: d.ellipse([x - r * K, y - r * K, x + r * K, y + r * K], fill=H[c])
     fill('fing', 'ivory'); wear('fing', 5, 8); line('fing', [(.75, 0), (.75, 1)], 4) if lv != 3 else 0
     if lv == 1:
-        fill('fore', 'fore'); wear('fore', 2, 46, 'fore2', 9, 'copper'); full('fore', 60); line('fore', [(28, 60), (28, 200)]); line('fore', [(120, 60), (132, 40), (132, -20)]); line('fore', [(28, 150), (90, 150), (104, 165), (200, 165)])
+        r = random.Random(8); x0, y0, x1, y1 = P['core']; [d.ellipse([(u := r.uniform(x0, x1 - 40)) * K, (v := r.uniform(y0, y1 - 40)) * K, (u + r.uniform(18, 44)) * K, (v + r.uniform(12, 34)) * K], fill=c_(('#6d3f2c', '#4a2f26')[i % 2])) for i in range(16)]
+        fill('fore', 'fore'); wear('fore', 2, 46, 'fore2', 9, 'copper'); r = random.Random(21); x0, y0, x1, y1 = P['fore']
+        def plama(n, x, a, g, c, c2=None):   # zdarta farba albo smar: nieregularny płat, środek goły metal
+            t = T(n); q = [(x + g * r.uniform(.6, 1.2) * math.cos(k * .57), a + g * 1.35 * r.uniform(.6, 1.1) * math.sin(k * .57)) for k in range(11)]; d.polygon([t(*k) for k in q], fill=c_(c)); d.polygon([t((u - x) * .62 + x, (v - a) * .62 + a) for u, v in q], fill=c_(c2)) if c2 else 0
+        for a in range(-85, 270, 17): plama('fore', r.uniform(28, 34) + 20 * (a > 60 and a < 200) * 0, a, r.uniform(4, 9), 'copper', 'steel') ; plama('fore', r.uniform(176, 186), a, r.uniform(4, 10), '#2a2723')
+        [plama('fore', x, a, g, 'copper', 'steel') for x, a, g in ((42, 172, 12), (112, 185, 9), (150, 150, 11), (160, 90, 12), (95, 95, 7))]; [plama('fore', x, a, g, '#2a2723') for x, a, g in ((36, 120, 9), (30, 205, 12), (160, 200, 12))]; full('fore', 60); line('fore', [(28, 60), (28, 200)]); line('fore', [(120, 60), (132, 40), (132, -20)]); line('fore', [(28, 150), (90, 150), (104, 165), (200, 165)])
         box('fore', (47, 84), (80, 118), 3, 'steel'); text('fore', 63.5, 101, 'SR 88/2', 7, 'black', sx=.7); [screw('fore', *q, 10, f, a) for q, f, a in (((10, 70), 'steel', .2), ((10, 190), 'copper', 1.4), ((190, 80), 'steel', 2.2), ((188, 150), 'black', 0), ((100, 80), 'copper', .9), ((112, 190), 'steel', .3))]
-        text('fore', 128, 128, '214 zł', 15, '#e9e6da', sx=.62, bold=False); box('fore', (112, 62), (142, 106), 3, 'ivory'); [screw('fore', *q, 6, 'steel') for q in ((117, 69), (137, 69), (117, 99), (137, 99))]
+        text('fore', 126, 137, '214 zł', 15, '#e9e6da', sx=.42, bold=False); box('fore', (112, 62), (142, 106), 3, 'ivory'); [screw('fore', *q, 6, 'steel') for q in ((117, 69), (137, 69), (117, 99), (137, 99))]
         [line('fore', [(138 + i * 7, 60), (141 + i * 7, 46)], 4, 'steel') for i in range(6)]
-        fill('hand', 'ivory'); wear('hand', 4, 24, 'ivory2', 3, 'copper'); line('hand', [(0, .62), (.4, .62), (.55, .3), (1, .3)]); line('hand', [(.2, .62), (.32, .95)], 3); [screw('hand', *q, 10, f) for q, f in (((.12, .14), 'steel'), ((.85, .8), 'copper'))]
+        fill('hand', 'ivory'); [plama('hand', x, a, g / 100, c, c2) for x, a, g, c, c2 in ((.86, .3, 15, 'copper', 'steel'), (.5, .75, 13, 'copper', 'steel'), (.06, .3, 12, '#2a2723', None), (.04, .7, 15, '#2a2723', None))]; wear('hand', 4, 40, 'ivory2', 3, 'copper'); line('hand', [(.62, 0), (.62, 1)]); screw('hand', .2, .5, 12, 'steel')
         fill('collar', 'dark2'); wear('collar', 7, 34, 'copper'); [line('collar', [(i / 9 + .03, 0), (i / 9 + .05, 1)], 4) for i in range(9)]; [screw('collar', i / 5 + .09, .5, 11, ('steel', 'copper', 'black')[i % 3], i) for i in range(5)]
-        fill('tasma', 'orange'); [line('tasma', [(0, v), (1, v + .03)], 2, '#8f3d1a') for v in (.3, .62)]
+        fill('tasma', 'orange'); [line('tasma', [(0, v), (1, v + .03)], 2, '#8f3d1a') for v in (.3, .62)]; r = random.Random(3); t = T('tasma'); [d.polygon([t(u, v), t(u + r.uniform(.05, .09), v), t(u + r.uniform(0, .06), v + (.5 - v) * r.uniform(.5, 1.1))], fill=H['fore']) for u in [i / 11 for i in range(11)] for v in (0, 1) if r.random() < .75]; [line('tasma', [(u, r.uniform(.1, .5)), (u + r.uniform(.02, .06), r.uniform(.5, .9))], 3, '#dca27c') for u in [i / 9 for i in range(9)]]
+    def odprysk(n, seed, k):   # odpryski plastiku przy krawędziach panelu
+        r = random.Random(seed); l, a0, a1 = MM.get(n, (1, 0, 1)); t = T(n)
+        for i in range(k): x = l * (r.uniform(0, .06) if i % 2 else r.uniform(.90, .98)); a = r.uniform(a0, a1); g = r.uniform(.012, .035); d.polygon([t(x + l * g * r.uniform(.5, 1.2) * math.cos(j * .9), a + (a1 - a0) * g * .7 * r.uniform(.5, 1.2) * math.sin(j * .9)) for j in range(7)], fill=H['dark2'])
     if lv == 2:
-        fill('upper', 'ivory'); wear('upper', 1, 16); [full('upper', a) for a in (-30, 210)]; line('upper', [(0, 55), (34, 55), (46, 80), (90, 80), (102, 55), (130, 55)]); line('upper', [(46, 80), (46, 135), (90, 135), (90, 80)]); ring('upper', 116, 9, 'ivory2'); ring('upper', 112); text('upper', 68, 108, 'NR-3', 12)
+        fill('upper', 'ivory'); wear('upper', 1, 16); ring('upper', 5, 14, 'fore2'); ring('upper', 14); text('upper', 56, 145, 'NR-3', 17)
         [screw('upper', x, a) for x, a in ((14, 80), (14, 150), (104, 100), (104, 170), (14, 20), (104, 20))]
-        fill('fore', 'ivory'); wear('fore', 2, 18); [full('fore', a) for a in (-30, 205)]; line('fore', [(0, 70), (34, 70), (46, 95), (150, 95), (162, 70), (200, 70)]); line('fore', [(46, 95), (46, 160), (150, 160), (150, 95)]); ring('fore', 176, 9, 'ivory2'); ring('fore', 171); ring('fore', 14)
-        text('fore', 98, 135, 'NEUROTEK', 11); box('fore', (118, 102), (134, 114), 3, 'black'); line('fore', [(121, 108), (131, 108)], 8, 'glow'); [screw('fore', x, a) for x, a in ((24, 95), (24, 170), (163, 100), (163, 165), (24, 30), (160, 30))]
-        fill('cap', 'ivory'); wear('cap', 3, 8); line('cap', [(74, 8), (74, 172)]); line('cap', [(16, 8), (16, 172)]); box('cap', (26, 78), (64, 122), 3, 'orange'); text('cap', 45, 100, 'N', 22, 'ivory'); [screw('cap', *q, 10) for q in ((86, 40), (86, 90), (86, 140), (45, 40), (45, 150))]
-        fill('hand', 'ivory'); wear('hand', 4, 6); line('hand', [(0, .5), (.35, .5), (.5, .3), (1, .3)]); line('hand', [(.5, .3), (.6, .72), (1, .72)]); [screw('hand', *q) for q in ((.12, .14), (.12, .86))]
+        fill('fore', 'ivory'); box('fore', (0, -90), (200, 120), 0, 'fore2'); wear('fore', 2, 30, '#e6e8e4'); ring('fore', 172)
+        text('fore', 100, 160, 'NEUROTEK', 12); box('fore', (32, 146), (48, 160), 3, 'black'); line('fore', [(35, 153), (45, 153)], 8, 'glow'); odprysk('fore', 5, 12); odprysk('upper', 6, 9); [screw('fore', x, a) for x, a in ((24, 95), (24, 170), (163, 100), (163, 165), (24, 30), (160, 30))]
+        fill('cap', 'ivory'); box('cap', (20, 8), (74, 172), 0, 'orange'); line('cap', [(74, 8), (74, 172)]); line('cap', [(20, 8), (20, 172)]); wear('cap', 3, 14, '#efa07a'); odprysk('cap', 9, 7); text('cap', 46, 112, 'N', 30, '#eceee9'); [screw('cap', *q, 10) for q in ((86, 40), (86, 90), (86, 140), (45, 40), (45, 150))]
+        fill('hand', 'ivory'); wear('hand', 4, 12, '#e6e8e4'); line('hand', [(.70, 0), (.70, 1)]); screw('hand', .2, .5, 12); odprysk('hand', 3, 5)
         fill('collar', 'ivory'); [line('collar', [(i / 8 + .03, 0), (i / 8 + .03, 1)], 3) for i in range(8)]; [screw('collar', i / 8 + .092, .5, 10) for i in range(8)]
     if lv == 3:
-        fill('upper', 'ivory'); x0, x1 = 38, 83; box('upper', (x0, -90), (x1, 270), 0, 'orange'); ring('upper', x0, 2.5); ring('upper', x1, 2.5); text('upper', (x0 + x1) / 2, 144, 'T-0417', 34, 'black', False, sx=.48)
-        ring('upper', 2, 6, 'ivory2'); [full('upper', a) for a in (-45, 225)][:0]; line('upper', [(83, 30), (130, 30)], 2.2); line('upper', [(83, 200), (130, 200)], 2.2)
-        fill('fore', 'ivory'); line('fore', [(0, 60), (150, 60), (164, 80), (200, 80)], 2.2); line('fore', [(0, 190), (150, 190), (164, 170), (200, 170)], 2.2); box('fore', (56, 114), (134, 132), 0, 'black'); box('fore', (60, 117.5), (130, 128.5), 0, 'glow'); box('fore', (184, -90), (194, 270), 0, 'orange'); ring('fore', 184, 2.2); ring('fore', 197, 4, 'ivory2')
-        box('fore', (146, 92), (164, 122), 0, 'orange'); r = random.Random(4); [box('fore', (147 + i * 2.7, 94 + j * 4.4), (149.7 + i * 2.7, 98.4 + j * 4.4), 0, 'black') for i in range(6) for j in range(6) if r.random() < .5]
+        fill('upper', 'ivory'); x0, x1 = 30, 92; box('upper', (x0, -90), (x1, 270), 0, 'orange'); ring('upper', x0, 2.5); ring('upper', x1, 2.5); text('upper', (x0 + x1) / 2, 150, 'T-0417', 40, 'black', False, sx=.34)
+        ring('upper', 2, 6, 'ivory2'); [full('upper', a) for a in (-45, 225)][:0]; line('upper', [(92, 30), (130, 30)], 2.2)
+        fill('fore', 'ivory'); line('fore', [(0, 60), (150, 60), (164, 80), (200, 80)], 2.2); box('fore', (38, 126), (142, 160), 0, 'black'); box('fore', (43, 131), (137, 155), 0, 'glow'); box('fore', (178, -90), (194, 270), 0, 'orange'); ring('fore', 178, 2.2); ring('fore', 197, 4, 'ivory2')
+        box('fore', (150, 128), (168, 158), 0, 'orange'); r = random.Random(4); [box('fore', (151 + i * 2.7, 130 + j * 4.4), (153.7 + i * 2.7, 134.4 + j * 4.4), 0, 'black') for i in range(6) for j in range(6) if r.random() < .5]
         for n in ('upper', 'fore'):   # zużycie tylko na krawędziach
             for i in range(22): x = MM[n][0] * (r.random() < .5); a = r.uniform(-80, 260); line(n, [(abs(x - 1.5), a), (abs(x - 1.5), a + r.uniform(4, 14))], 5, 'ivory2')
         fill('cap', 'ivory'); line('cap', [(12, 8), (12, 172)], 2.2); line('cap', [(84, 8), (84, 172)], 2.2); line('cap', [(12, 60), (30, 75), (30, 125), (12, 140)], 2.2)
-        fill('hand', 'ivory'); line('hand', [(0, .25), (.7, .25), (.8, .4), (1, .4)], 2.2); line('hand', [(0, .75), (.7, .75), (.8, .6), (1, .6)], 2.2); fill('collar', 'black')
+        fill('hand', 'ivory'); line('hand', [(.45, 0), (.45, 1)], 2.2); fill('collar', 'black')
     if lv == 4:   # gładka skóra: jeden błysk, złota linia; pionowo kąt względem błysku, poziomo droga od barku do palców
-        fill('skora', 'skin'); t = T('skora'); wd = lambda x: .022 * min(1, (x - .03) / .06, max(.35, abs(x - .40) / .05), (.77 - x) / .16); q = [.03 + i * .74 / 60 for i in range(61)]; d.polygon([t(x, .5 - wd(x)) for x in q] + [t(x, .5 + wd(x)) for x in q[::-1]], fill=H['glow'])
-        box('skora', (.397, 0), (.4025, 1), 0, 'ivory2'); box('skora', (.803, 0), (.818, 1), 0, 'copper'); box('skora', (.8005, 0), (.803, 1), 0, 'black'); box('skora', (.925, 0), (1, 1), 0, 'amber'); box('skora', (.917, 0), (.925, 1), 0, 'copper'); fill('collar', 'copper'); [(lambda t, u: (d.ellipse([*t(u + .008, .24), *t(u + .055, .76)], fill=H['skin'], outline=H['black'], width=3 * K)))(T('collar'), i / 16) for i in range(16)]
+        fill('skora', 'skin'); t = T('skora')
+        if p['porcelana']:   # inkrustacja: cienkie złote łuki, bez rysowanego błysku (odblask liczy render z krzywizny)
+            def luk(q, w):
+                n = 24; e = [q[0]] + q + [q[-1]]; o = []
+                for i in range(1, len(e) - 2):
+                    for j in range(n): u = j / n; o.append(tuple(.5 * (2 * e[i][k] + (e[i + 1][k] - e[i - 1][k]) * u + (2 * e[i - 1][k] - 5 * e[i][k] + 4 * e[i + 1][k] - e[i + 2][k]) * u * u + (3 * e[i][k] - e[i - 1][k] - 3 * e[i + 1][k] + e[i + 2][k]) * u ** 3) for k in (0, 1)))
+                d.line([t(*k) for k in o + [q[-1]]], fill=H['copper'], width=int(w * K), joint='curve')
+            def kropka(u, v, r): x, y = t(u, v); d.ellipse([x - r * K, y - r * K, x + r * K, y + r * K], fill=H['copper'])
+            luk([(.07, .40), (.16, .47), (.25, .60), (.33, .60), (.397, .52)], 7); luk([(.16, .47), (.22, .45), (.29, .47), (.335, .43)], 5); luk([(.25, .60), (.28, .69), (.33, .73)], 4)
+            luk([(.402, .52), (.47, .42), (.56, .42), (.65, .52), (.71, .54)], 7); luk([(.47, .42), (.53, .33), (.60, .31)], 5); luk([(.56, .42), (.60, .50), (.60, .60), (.645, .66)], 4); luk([(.84, .52), (.865, .50)], 5)
+            [kropka(*k) for k in ((.335, .43, 8), (.33, .73, 7), (.60, .31, 8), (.645, .66, 7))]; box('skora', (.390, 0), (.4035, 1), 0, 'copper'); box('skora', (.3950, 0), (.3985, 1), 0, '#5b4a2a'); box('skora', (.803, 0), (.818, 1), 0, 'copper'); box('skora', (.8005, 0), (.803, 1), 0, '#5b4a2a'); box('skora', (.876, 0), (.884, 1), 0, 'copper')
+        t = T('skora')
+        if not p['porcelana']:
+            wd = lambda x: .022 * min(1, (x - .03) / .06, max(.35, abs(x - .40) / .05), (.77 - x) / .16); q = [.03 + i * .74 / 60 for i in range(61)]; d.polygon([t(x, .5 - wd(x)) for x in q] + [t(x, .5 + wd(x)) for x in q[::-1]], fill=H['glow'])
+            box('skora', (.397, 0), (.4025, 1), 0, 'ivory2'); box('skora', (.803, 0), (.818, 1), 0, 'copper'); box('skora', (.8005, 0), (.803, 1), 0, 'black'); box('skora', (.925, 0), (1, 1), 0, 'amber'); box('skora', (.917, 0), (.925, 1), 0, 'copper')
+        fill('collar', 'copper'); [(lambda t, u: (d.ellipse([*t(u + .008, .24), *t(u + .055, .76)], fill=H['skin'], outline=H['black'], width=3 * K)))(T('collar'), i / 16) for i in range(16)]
     fill('blizna', 'scar'); r = random.Random(11); x0, y0, x1, y1 = P['blizna']
     if lv == 1: [line('blizna', [(u := i / 40, 0), (u + r.uniform(-.01, .01), 1)], r.uniform(2, 7), ('#c98374', '#944a44')[i % 2]) for i in range(40)]
     im.resize((S, S), Image.LANCZOS).save(path)

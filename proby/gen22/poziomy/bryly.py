@@ -71,6 +71,16 @@ def block(m, fr, lx, ly, lz, ch=.004, role='dark', top=None, taper=1., x0=0., be
             if top and i == 1 and j == 2: u = _uv(top, A([1., 0, 0, 1]), A([0., 0, 1, 1]))
             m.add(q, [(0, 1, 2, 3)], u)
     m.add(R[0], [tuple(range(8))[::-1]], S); m.add(R[-1], [tuple(range(8))], S)
+def slab(m, fr, poly, z0, z1, ch=.003, role='ivory', top=None, inset=None):
+    """Płyta o dowolnym wypukłym obrysie (x, y) przeciwnie do zegara, od z0 do z1, z fazą ch; top: panel atlasu na wierzchu."""
+    p = A(poly, float); k = len(p); c = p.mean(0); d = p - c; ln = np.linalg.norm(d, axis=1)[:, None]; q = c + d * (1 - (inset or ch) * 1.3 / ln)
+    R = [fr.p(p[:, 0], p[:, 1], np.full(k, z0)), fr.p(p[:, 0], p[:, 1], np.full(k, z1 - ch)), fr.p(q[:, 0], q[:, 1], np.full(k, z1))]
+    S_ = A(atlas.uv(role if role in atlas.SW else 'ivory'))
+    for i in range(2):
+        for j in range(k): m.add(np.stack([R[i][j], R[i][(j + 1) % k], R[i + 1][(j + 1) % k], R[i + 1][j]]), [(0, 1, 2, 3)], S_)
+    u = S_
+    if top: n = (q - p.min(0)) / (p.max(0) - p.min(0)); u = _uv(top, n[:, 1], n[:, 0])
+    m.add(R[2], [tuple(range(k))], u)
 def tube(m, pts, r, n=6, role='rubber', W=None, cap=False):
     pts = A(pts, float); k = len(pts); t = np.gradient(pts, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]
     u = unit(np.cross(t[0], (.31, .52, .79))); R = []; r = np.broadcast_to(r, k); a = np.arange(n) * 2 * np.pi / n

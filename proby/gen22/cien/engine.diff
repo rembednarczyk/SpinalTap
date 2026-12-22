@@ -1,6 +1,6 @@
 diff -ruN cien/engine/src.orig/npr/toon-material-factory.ts cien/engine/src/npr/toon-material-factory.ts
 --- cien/engine/src.orig/npr/toon-material-factory.ts	2026-12-22 14:29:57.707506913 +0000
-+++ cien/engine/src/npr/toon-material-factory.ts	2026-12-22 14:33:57.769636496 +0000
++++ cien/engine/src/npr/toon-material-factory.ts	2026-12-22 15:03:10.746902021 +0000
 @@ -39,10 +39,22 @@
    "streakLamp",
    "streakColor",
@@ -78,7 +78,7 @@ diff -ruN cien/engine/src.orig/npr/toon-material-factory.ts cien/engine/src/npr/
  };
 +
 +const cien = {
-+  look: "dzis", mats: new Map<ShaderMaterial, ToonPreset>(), params: [1.15, 0.35, 0.75, 0.5], preset: { fill: 0.18, rimStrength: 0.2 },
++  look: "dzis", mats: new Map<ShaderMaterial, ToonPreset>(), params: [2.6, 0.35, 0.85, 0.5], preset: { fill: 0.18, rimStrength: 0.2 },
 +  add(m: ShaderMaterial, p: ToonPreset) { this.mats.set(m, p); this.apply(m, p); m.onDisposeObservable.addOnce(() => this.mats.delete(m)); },
 +  apply(m: ShaderMaterial, p: ToonPreset) {
 +    const pr = this.look === "preset";
@@ -93,7 +93,7 @@ diff -ruN cien/engine/src.orig/npr/toon-material-factory.ts cien/engine/src/npr/
 +(globalThis as unknown as { __cien: unknown }).__cien = cien;
 diff -ruN cien/engine/src.orig/npr/toon-material.ts cien/engine/src/npr/toon-material.ts
 --- cien/engine/src.orig/npr/toon-material.ts	2026-12-22 14:29:57.707799867 +0000
-+++ cien/engine/src/npr/toon-material.ts	2026-12-22 14:33:57.772807008 +0000
++++ cien/engine/src/npr/toon-material.ts	2026-12-22 15:03:10.747829627 +0000
 @@ -3,7 +3,7 @@
  import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
  import { PRESETS, type PresetName, type ToonPreset } from "./presets";
@@ -128,7 +128,7 @@ diff -ruN cien/engine/src.orig/npr/toon-material.ts cien/engine/src/npr/toon-mat
          // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
 diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shader.ts
 --- cien/engine/src.orig/npr/toon-shader.ts	2026-12-22 14:29:57.707530980 +0000
-+++ cien/engine/src/npr/toon-shader.ts	2026-12-22 14:33:57.767398415 +0000
++++ cien/engine/src/npr/toon-shader.ts	2026-12-22 15:03:10.745708072 +0000
 @@ -147,6 +147,17 @@
  uniform sampler2D shadowMovingSampler;
  /** x: depth bias, y: texel size, z: shadow strength (0 disables). */
@@ -202,7 +202,21 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
  }
  
  void main(void) {
-@@ -375,6 +397,24 @@
+@@ -307,6 +329,13 @@
+   vec3 albedo = baseColor;
+ #ifdef TEXTURE
+   vec4 texel = texture2D(baseSampler, vUV);
++#ifdef SHEET
++  // The file's textures come from sRGB buffers, linear here; the paint is mixed and shown as it was painted.
++  texel.rgb = pow(texel.rgb, vec3(0.4545));
++#ifdef ALPHATEST
++  if (texel.a < 0.5) discard;
++#endif
++#endif
+ #ifdef TINT
+   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
+   // A cut-out texel takes the tint too: its brightness floor would light up the key below, a
+@@ -375,6 +404,24 @@
    shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
  #endif
  
@@ -214,7 +228,7 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
 +  vec3 side = vec3(eye.z, 0.0, -eye.x);
 +  float s = dot(sun, side);
 +  side *= s / (abs(s) + 0.08);
-+  float turn = dot(n, normalize(eye * 0.76 + side * 0.42 + vec3(0.0, 0.52, 0.0)));
++  float turn = dot(n, normalize(eye * 0.64 + side * 0.6 + vec3(0.0, 0.5, 0.0)));
 +#ifdef SHEET_MAP
 +  turn += (texture2D(shadeSampler, vUV).r * 255.0 - 128.0) / 80.0;
 +#endif
@@ -227,7 +241,7 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
    float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
    vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
    if (fill > 0.0) {
-@@ -384,6 +424,7 @@
+@@ -384,6 +431,7 @@
      lit += fillColor * k * fill;
      moon = max(moon, k * fill * 0.8);
    }
@@ -235,7 +249,7 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
    vec3 spec = vec3(0.0);
  
    for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
-@@ -397,7 +438,11 @@
+@@ -397,7 +445,11 @@
      att *= step(clip.x, vWorldPos.x) * step(vWorldPos.x, clip.z) * step(clip.y, vWorldPos.z) * step(vWorldPos.z, clip.w);
      att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
      float ndl = max(dot(n, l), 0.0);
@@ -247,14 +261,15 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
      // A face turned from the light gets no highlight of it: else a lamp over a ceiling glows
      // on its underside along the eye's line to it (G-490).
      if (g > 0.0 && ndl > 0.0) {
-@@ -448,11 +493,23 @@
+@@ -448,11 +500,24 @@
    }
  
    // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
 +#ifdef SHEET
-+  // The sum of the lights is brought under white with its hue kept; the shade is a share of it.
-+  lit *= (1.0 - exp(-sheetParams.x * max(lit.r, max(lit.g, lit.b)))) / max(max(lit.r, max(lit.g, lit.b)), 1e-3);
-+  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.05, 1.0, 0.94), moon);
++  // The sum of the lights is brought under white with two thirds of its hue; the shade is a share of it.
++  float peak = max(max(lit.r, max(lit.g, lit.b)), 1e-3);
++  lit = mix(lit / peak, vec3(1.0), 0.35) * (1.0 - exp(-sheetParams.x * peak));
++  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.06, 1.0, 0.93), moon);
 +#else
    vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
 +#endif
@@ -264,16 +279,27 @@ diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shade
 +#ifdef SHEET
 +  // A light behind the figure, across from the key: a hard sliver on one side only.
 +  float back = smoothstep(0.6, 0.63, fres) * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eye * 0.62 - side * 0.7)));
-+  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, max(lit.g, lit.b)), back * sheetParams.z * step(0.01, rimStrength));
++  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * sheetParams.z * step(0.01, rimStrength));
 +#else
    color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
 +#endif
  
    if (windows > 0.5 && abs(n.y) < 0.5) {
      float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
+diff -ruN cien/engine/src.orig/renderer/babylon-renderer.ts cien/engine/src/renderer/babylon-renderer.ts
+--- cien/engine/src.orig/renderer/babylon-renderer.ts	2026-12-22 14:29:57.707982652 +0000
++++ cien/engine/src/renderer/babylon-renderer.ts	2026-12-22 15:03:10.748871727 +0000
+@@ -208,6 +208,7 @@
+     options: RendererOptions = {},
+   ) {
+     const { scene } = stage;
++    (globalThis as unknown as { __r2: unknown }).__r2 = this; // PROBA
+     this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null);
+     const tier = qualityTier(stage.options.quality);
+     const high = tier.shadowMap > 1024;
 diff -ruN cien/engine/src.orig/renderer/model-library.ts cien/engine/src/renderer/model-library.ts
 --- cien/engine/src.orig/renderer/model-library.ts	2026-12-22 14:29:57.708264027 +0000
-+++ cien/engine/src/renderer/model-library.ts	2026-12-22 14:33:57.773869541 +0000
++++ cien/engine/src/renderer/model-library.ts	2026-12-22 15:03:10.748531138 +0000
 @@ -132,6 +132,8 @@
     * top (a one-piece dress too), trousers or skirt, and the tie or bow over the top. Null for the eyes, mouth, shoes and the rest.
     */
@@ -300,7 +326,15 @@ diff -ruN cien/engine/src.orig/renderer/model-library.ts cien/engine/src/rendere
      family: /^([FM]\d\d)_/.exec(m?.name ?? "")?.[1] ?? null,
      cut: /^([FM]\d\d_\d{3})_/.exec(m?.name ?? "")?.[1] ?? null,
    };
-@@ -222,6 +227,7 @@
+@@ -215,6 +220,7 @@
+   for (const mesh of container.meshes) {
+     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
+     if (!vertexColors && mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) (mesh as Mesh).removeVerticesData(VertexBuffer.ColorKind);
++    if (!vertexColors) mesh.hasVertexAlpha = false; // USTERKA: bez tego kaito.vrm rysuje sie bez zapisu glebi
+     const source = readSourceMaterial(mesh.material);
+     replaced.add(mesh.material);
+     if (source.hidden) {
+@@ -222,6 +228,7 @@
        continue;
      }
      if (source.texture) read.add(source.texture);

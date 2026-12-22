@@ -42,6 +42,15 @@ bool shadowEdge(float x) { return x > 0.0 && x < 4.0; }
 ('  float inner = shadowTap(base, d)','  LIT inner = shadowTap(base, d)'),
 ('  float lit = inner * 0.25;\n  if (inner > 0.0 && inner < 4.0) {\n    float rim = ','  LIT lit = inner * 0.25;\n  if (shadowEdge(inner)) {\n    LIT rim = '),
 ('  float w = clamp(fwidth(lit) * 0.6, 0.01, 0.15);\n  return mix(1.0, smooth','  LIT w = clamp(fwidth(lit) * 0.6, 0.01, 0.15);\n  return mix(LIT(1.0), smooth'),
+('  vec4 texel = texture2D(baseSampler, vUV);\n','''  vec4 texel = texture2D(baseSampler, vUV);
+#ifdef SHEET
+  // The file's textures come from sRGB buffers, linear here; the paint is mixed and shown as it was painted.
+  texel.rgb = pow(texel.rgb, vec3(0.4545));
+#ifdef ALPHATEST
+  if (texel.a < 0.5) discard;
+#endif
+#endif
+'''),
 ('  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();\n','''#ifdef SHEET
   // The key stands on the sun's side of the view, two thirds towards the camera, so the shade falls in
   // large shapes and on the side the city's does; the city's shadow only dims it.
@@ -50,7 +59,7 @@ bool shadowEdge(float x) { return x > 0.0 && x < 4.0; }
   vec3 side = vec3(eye.z, 0.0, -eye.x);
   float s = dot(sun, side);
   side *= s / (abs(s) + 0.08);
-  float turn = dot(n, normalize(eye * 0.76 + side * 0.42 + vec3(0.0, 0.52, 0.0)));
+  float turn = dot(n, normalize(eye * 0.64 + side * 0.6 + vec3(0.0, 0.5, 0.0)));
 #ifdef SHEET_MAP
   turn += (texture2D(shadeSampler, vUV).r * 255.0 - 128.0) / 80.0;
 #endif
@@ -75,9 +84,10 @@ bool shadowEdge(float x) { return x > 0.0 && x < 4.0; }
 #endif
 '''),
 ('  vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));\n','''#ifdef SHEET
-  // The sum of the lights is brought under white with its hue kept; the shade is a share of it.
-  lit *= (1.0 - exp(-sheetParams.x * max(lit.r, max(lit.g, lit.b)))) / max(max(lit.r, max(lit.g, lit.b)), 1e-3);
-  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.05, 1.0, 0.94), moon);
+  // The sum of the lights is brought under white with two thirds of its hue; the shade is a share of it.
+  float peak = max(max(lit.r, max(lit.g, lit.b)), 1e-3);
+  lit = mix(lit / peak, vec3(1.0), 0.35) * (1.0 - exp(-sheetParams.x * peak));
+  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.06, 1.0, 0.93), moon);
 #else
   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
 #endif
@@ -85,7 +95,7 @@ bool shadowEdge(float x) { return x > 0.0 && x < 4.0; }
 ('  color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);\n','''#ifdef SHEET
   // A light behind the figure, across from the key: a hard sliver on one side only.
   float back = smoothstep(0.6, 0.63, fres) * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eye * 0.62 - side * 0.7)));
-  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, max(lit.g, lit.b)), back * sheetParams.z * step(0.01, rimStrength));
+  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * sheetParams.z * step(0.01, rimStrength));
 #else
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
 #endif
@@ -117,7 +127,7 @@ export const hex = '''),
 };
 
 const cien = {
-  look: "dzis", mats: new Map<ShaderMaterial, ToonPreset>(), params: [1.15, 0.35, 0.75, 0.5], preset: { fill: 0.18, rimStrength: 0.2 },
+  look: "dzis", mats: new Map<ShaderMaterial, ToonPreset>(), params: [2.6, 0.35, 0.85, 0.5], preset: { fill: 0.18, rimStrength: 0.2 },
   add(m: ShaderMaterial, p: ToonPreset) { this.mats.set(m, p); this.apply(m, p); m.onDisposeObservable.addOnce(() => this.mats.delete(m)); },
   apply(m: ShaderMaterial, p: ToonPreset) {
     const pr = this.look === "preset";
@@ -136,6 +146,7 @@ ed('npr/toon-material.ts',
 ('${tint ? ":tint" : ""}`;','${tint ? ":tint" : ""}:${options.tone ?? "cloth"}`;'),
 ('{ texture, alpha, tint, env','{ texture, alpha, tint, tone: options.tone, shade: options.shade, env'))
 ed('renderer/model-library.ts',
+('if (!vertexColors && mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) (mesh as Mesh).removeVerticesData(VertexBuffer.ColorKind);','if (!vertexColors && mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) (mesh as Mesh).removeVerticesData(VertexBuffer.ColorKind);\n    if (!vertexColors) mesh.hasVertexAlpha = false; // USTERKA: bez tego kaito.vrm rysuje sie bez zapisu glebi'),
 ('  readonly part: ModelPart | null;\n','  readonly part: ModelPart | null;\n  readonly tone: "skin" | "cloth" | "hair" | "eye";\n  readonly shade: Texture | null;\n'),
 ('    backFaceCulling?: boolean;\n','    backFaceCulling?: boolean;\n    ambientTexture?: BaseTexture | null;\n'),
 ('    part: partOf(m?.name ?? ""),\n','''    part: partOf(m?.name ?? ""),
@@ -143,3 +154,4 @@ ed('renderer/model-library.ts',
     shade: (m?.ambientTexture ?? null) as Texture | null,
 '''),
 ('    if (source.texture) read.add(source.texture);\n','    if (source.texture) read.add(source.texture);\n    if (source.shade) read.add(source.shade);\n'))
+ed('renderer/babylon-renderer.ts',('    const { scene } = stage;\n    this.materials = new','    const { scene } = stage;\n    (globalThis as unknown as { __r2: unknown }).__r2 = this; // PROBA\n    this.materials = new'))

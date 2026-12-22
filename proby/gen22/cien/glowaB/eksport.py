@@ -29,7 +29,7 @@ H,NK,UC,SL,SR,UL,UR=(bone['J_Bip_'+n] for n in('C_Head','C_Neck','C_UpperChest',
 def wh(P):  # szyja i glowa
     y=(P[:,1]-sc.Y0)/sc.S*100;w=ss(-5.5,.8,y);c=1-ss(-9.5,-6.,y);a=np.zeros((len(P),4),np.uint16);a[:,0]=H;a[:,1]=NK;a[:,2]=UC;q=np.zeros((len(P),4),np.float32);q[:,0]=w;q[:,2]=(1-w)*c;q[:,1]=1-q[:,0]-q[:,2];return a,q
 def wc(P):  # ubranie: gorna klatka, po bokach bark i ramie
-    s=ss(.10,.21,np.abs(P[:,0]))*.75;a=np.zeros((len(P),4),np.uint16);a[:,0]=UC;a[:,1]=np.where(P[:,0]<0,UL,UR);q=np.zeros((len(P),4),np.float32);q[:,1]=s;q[:,0]=1-s;return a,q
+    s=0*P[:,0];a=np.zeros((len(P),4),np.uint16);a[:,0]=UC;a[:,1]=np.where(P[:,0]<0,UL,UR);q=np.zeros((len(P),4),np.float32);q[:,1]=s;q[:,0]=1-s;return a,q
 rig=lambda P:(np.tile(np.array([H,0,0,0],np.uint16),(len(P),1)),np.tile(np.array([1,0,0,0],np.float32),(len(P),1)))
 for i,p in enumerate(b0+teeth):
     t=i>=len(b0);n=p.name;m=p.mat;q1=p if t else find(bb,i,n);q2=p if t else find(ba,i,n);d1=q1.P-p.P if len(q1.P)==len(p.P) else 0*p.P;d2=q2.P-p.P if len(q2.P)==len(p.P) else 0*p.P
@@ -82,7 +82,7 @@ nb=[]
 for q in J['meshes'][1]['primitives']:
     nm=old.J['materials'][q['material']]['name'];P=v.A[q['attributes']['POSITION']]
     if 'HAIR' in nm or 'Tie' in nm: continue
-    T=v.A[q['indices']].reshape(-1,3);C=P[T].mean(1);kill=(C[:,1]>1.30)&(np.abs(C[:,0])<.150)
+    T=v.A[q['indices']].reshape(-1,3);C=P[T].mean(1);X=np.abs(C[:,0]);Y=C[:,1];kill=((Y>1.33)|((Y>1.24)&(X>.150))) if 'Tops' in nm else ((Y>.95)&(X<.16))|((Y>1.24)&(X<.30))
     if 'Tops' in nm or 'SKIN' in nm: T=T[~kill]
     if not len(T): continue
     v.A.append(T.astype(np.uint32).ravel());d=dict(J['accessors'][q['indices']]);d.update(componentType=5125,count=T.size);d.pop('bufferView',None);J['accessors'].append(d)

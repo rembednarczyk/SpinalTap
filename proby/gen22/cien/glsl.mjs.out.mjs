@@ -1875,6 +1875,13 @@ void main(void) {
   vec3 albedo = baseColor;
 #ifdef TEXTURE
   vec4 texel = texture2D(baseSampler, vUV);
+#ifdef SHEET
+  // The file's textures come from sRGB buffers, linear here; the paint is mixed and shown as it was painted.
+  texel.rgb = pow(texel.rgb, vec3(0.4545));
+#ifdef ALPHATEST
+  if (texel.a < 0.5) discard;
+#endif
+#endif
 #ifdef TINT
   // Garment colour (ADR-0015 E7): the cloth's shading kept as brightness, the hue from baseColor.
   // A cut-out texel takes the tint too: its brightness floor would light up the key below, a
@@ -1951,7 +1958,7 @@ void main(void) {
   vec3 side = vec3(eye.z, 0.0, -eye.x);
   float s = dot(sun, side);
   side *= s / (abs(s) + 0.08);
-  float turn = dot(n, normalize(eye * 0.76 + side * 0.42 + vec3(0.0, 0.52, 0.0)));
+  float turn = dot(n, normalize(eye * 0.64 + side * 0.6 + vec3(0.0, 0.5, 0.0)));
 #ifdef SHEET_MAP
   turn += (texture2D(shadeSampler, vUV).r * 255.0 - 128.0) / 80.0;
 #endif
@@ -2040,9 +2047,10 @@ void main(void) {
 
   // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
 #ifdef SHEET
-  // The sum of the lights is brought under white with its hue kept; the shade is a share of it.
-  lit *= (1.0 - exp(-sheetParams.x * max(lit.r, max(lit.g, lit.b)))) / max(max(lit.r, max(lit.g, lit.b)), 1e-3);
-  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.05, 1.0, 0.94), moon);
+  // The sum of the lights is brought under white with two thirds of its hue; the shade is a share of it.
+  float peak = max(max(lit.r, max(lit.g, lit.b)), 1e-3);
+  lit = mix(lit / peak, vec3(1.0), 0.35) * (1.0 - exp(-sheetParams.x * peak));
+  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.06, 1.0, 0.93), moon);
 #else
   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
 #endif
@@ -2052,7 +2060,7 @@ void main(void) {
 #ifdef SHEET
   // A light behind the figure, across from the key: a hard sliver on one side only.
   float back = smoothstep(0.6, 0.63, fres) * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eye * 0.62 - side * 0.7)));
-  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, max(lit.g, lit.b)), back * sheetParams.z * step(0.01, rimStrength));
+  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, lit.b), back * sheetParams.z * step(0.01, rimStrength));
 #else
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
 #endif

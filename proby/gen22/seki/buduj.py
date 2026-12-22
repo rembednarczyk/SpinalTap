@@ -40,12 +40,13 @@ def full(name):
     D=[]
     for f in fields():
         d=np.zeros_like(P);d[:nf]=H.pose(**{f:1.})-H.P0
+        if f=='blink': d[ne:oj,2]-=.75;d[ne:oj,1]-=.10
         if f!='blink': w=kob.VOW[f];q=P[oj:oj+36];d[oj:oj+36]=(H.jaw(q,w[0],w[1],inner=True)-q)*kj[:,None]*1.0;d[oj:oj+36,1]-=kj*np.repeat([0,0,.35,.9],9)*w[0];d[oj:oj+54,0]=P[oj:oj+54,0]*(w[1]-1)*.9
         D.append(d)
     ref=np.sign(np.median((np.cross(P[H.T][:,1]-P[H.T][:,0],P[H.T][:,2]-P[H.T][:,0])*N[H.T].mean(1)).sum(1)))
     def orient(T): s_=(np.cross(P[T][:,1]-P[T][:,0],P[T][:,2]-P[T][:,0])*N[T].mean(1)).sum(1)*ref;T=T.copy();T[s_<0]=T[s_<0][:,::-1];return T
     TF[len(H.T):]=orient(TF[len(H.T):]);TE=orient(TE);TM=orient(TM);print('zwrot',ref)
-    fr_=(ss(1.5,5,P[:nf,2])*ss(-.5,1.,P[:nf,1]))[:,None]*.22;N[:nf]=N[:nf]*(1-fr_)+np.array([0,.1,1.])*fr_
+    fr_=(ss(-2,8,P[:nf,2])*ss(-1.5,2.,P[:nf,1]))[:,None]*.13;N[:nf]=N[:nf]*(1-fr_)+np.array([0,.1,1.])*fr_
     f32=lambda a:np.ascontiguousarray(a,np.float32);S=p['S']/100;wP=f32(W(P));wN=f32(N*[1,1,-1])
     wN/=np.linalg.norm(wN,axis=1,keepdims=True)
     # wagi: głowa, pod żuchwą i na karku przejście w szyję
@@ -77,9 +78,9 @@ def full(name):
     ht=malo.hairtex(st);hm=v.mat('HAIR_01');J['materials'][hm]['pbrMetallicRoughness']['baseColorFactor']=[1,1,1,1]
     ir=malo.iris(p,st);mo=Image.new('RGB',(64,64),(96,40,44));mo.paste((62,24,30),(0,12,32,64));mo.paste((150,72,72),(0,46,32,64));mo.paste((240,234,222),(32,0,64,64))
     # tekstura do gry: projektowane cienie wpalone lekko w kolor
-    k_=((128-np.clip(sb,0,128))/128)[...,None]*st.get('bake',.55);game=col*(1-k_)+col*np.array(hx('#b9807c'))*k_
-    v.setimg(v.tex(fm),Image.fromarray(game.clip(0,255).astype(np.uint8)));v.setimg(v.tex(em),ir.resize((512,512),Image.BOX));v.setimg(v.tex(mm),mo);v.setimg(v.tex(hm),ht.convert('RGB'))
-    v.prune();info=dict(twarz=len(H.T),uszy=len(TF)-len(H.T),oczy=len(TE),usta=len(TM));ov={'Face_00_SKIN':dict(tex=np.dstack([col.clip(0,255).astype(np.uint8),np.full((n,n),255,np.uint8)]),bias=sh,kind='skinF'),'Body_00_SKIN':dict(kind='skinF'),'HAIR':dict(kind='hairF',ink=.8)}
+    k_=((128-np.clip(sb,0,128))/128)[...,None]*st.get('bake',.55);game=col*(1-k_)+col*np.array(hx('#b9807c'))*k_;sk_=hx(st['skin'])*255;g1=sk_*(game/sk_).clip(1e-4,1.1)**.55;lin=lambda im,G=2.2:Image.fromarray((np.asarray(im.convert('RGB'))/255.)**(1/2.2)*255+.5).convert('RGB') if 0 else Image.fromarray(((np.asarray(im.convert('RGB'))/255.)**(1/G)*255+.5).astype(np.uint8));game=g1*(1-sc[...,None])+255*(hx(st['h0'])**(1/1.45))*sc[...,None]
+    v.setimg(v.tex(fm),Image.fromarray(game.clip(0,255).astype(np.uint8)));v.setimg(v.tex(em),lin(ir.resize((512,512),Image.BOX)));v.setimg(v.tex(mm),lin(mo));v.setimg(v.tex(hm),lin(ht,1.45))
+    v.prune();info=dict(twarz=len(H.T),uszy=len(TF)-len(H.T),oczy=len(TE),usta=len(TM));ov={'Face_00_SKIN':dict(tex=np.dstack([col.clip(0,255).astype(np.uint8),np.full((n,n),255,np.uint8)]),bias=sh,kind='skinF'),'EyeWhite':dict(tex=np.asarray(ir.convert('RGBA'))),'FaceMouth':dict(tex=np.asarray(mo.convert('RGBA'))),'Body_00_SKIN':dict(kind='skinF'),'HAIR_01':dict(kind='hairF',ink=.8,tex=np.asarray(ht.convert('RGBA'))),'HAIR':dict(kind='hairF',ink=.8)}
     return v,ov,info,H
 def g(x,y,cx,cy,rx,ry): return np.exp(-((x-cx)/rx)**2-((y-cy)/ry)**2)
 def v1(kx=.88,ky=.80):
@@ -104,7 +105,7 @@ def v1(kx=.88,ky=.80):
         for _ in range(it): a_=g_*1.5;np.add.at(a_,E[:,0],g_[E[:,1]]*.5);g_=a_/(np.linalg.norm(a_,axis=1,keepdims=True)+1e-9)
         return g_[k]
     T=np.concatenate([v.A[i['indices']].reshape(-1,3) for i in q[7:9]]).astype(int);Q=F(C);no=v.A[q[0]['attributes']['NORMAL']].astype(float);dn=(sm(nrm(Q,T))-nrm(C,T))*[1,1,-1]
-    sg=np.sign(((nrm(C,T)*[1,1,-1])*no).sum(1).sum());no=no+dn*sg;no/=np.linalg.norm(no,axis=1,keepdims=True)
+    sg=np.sign(((nrm(C,T)*[1,1,-1])*no).sum(1).sum());no=no+dn*sg*ss(.8,1.3,np.hypot((np.abs(C[:,0])-4.15)/3.0,(C[:,1]-144.4)/2.6))[:,None];no/=np.linalg.norm(no,axis=1,keepdims=True)
     M=[v.A[t].astype(float)*[100,100,-100] for t in TG];D=[(F(C+m)-Q)/[100,100,-100] for m in M]
     lz=(np.abs(C[:,0])<1.6)&(np.abs(C[:,1]-138.67)<.05)&(C[:,2]>8.6);Q[lz&(C[:,1]>138.67),1]-=.035;Q[lz&(C[:,1]<138.67),1]+=.035
     kt=np.unique(v.A[q[0]['indices']]);Q[kt,2]-=.55

@@ -152,6 +152,7 @@ def shot(scene, sun=(-35, 40), bg=None, line=1., inner=1., gra=False, szkic=None
     s1 = L > .30; deep = (N @ np.array(q @ Vector((0, 1, 0))) < -.35) & ~s1
     shade = np.ones((h, w, 3)); skin = (np.abs(G[..., 0] - .1) < .04)
     cs = np.where(skin[..., None], (.50, .30, .30), (.30, .33, .46)); cd = np.where(skin[..., None], (.30, .17, .21), (.15, .17, .27))
+    cm = np.array([.325, .343, .617]); cs = np.where(mech[..., None], cm, cs); cd = np.where(mech[..., None], cm * .5, cd)   # cień mechaniki z v2: chłodny fiolet
     shade = np.where(s1[..., None], 1., cs); shade = np.where(deep[..., None], cd, shade)
     hi = s1 & mech & (nh > 1 - .046 * pol) & (pol > .12); col = C * shade
     col = np.where(hi[..., None], np.minimum(1, C * 1.4 + .25 * pol[..., None]), col)
