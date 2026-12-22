@@ -142,9 +142,11 @@ describe("a reinforcement leans to the side of its number (G-208)", () => {
   // only, the golden column of both seeds; as v68 the runs hash to the columns of before.
   // Re-recorded for G-1890 (the user's consent of 22.12 to this hash), a field: the seconds an unalerted guard gets nowhere on its way to a lead are saved
   // as a negative `search` (2.7 s of one stuck by the tower here). With it back at 0 every column is as before.
+  // Re-recorded for v70 (G-1391, who sits in Tessen's cars on calls; none out in these runs): the version only, the golden
+  // column of both seeds; as v69 the runs hash to the goldens of before (seed 21 f3ec1dd3, seed 5 1744cdef).
   for (const [seed, level, golden, v64Hash, v63Hash, v62Hash, v59Hash, v58Hash, v57, v56, v55, v54, v53, v52, v51, v50, v49, v48, v47, v40, v32, v31, v30, v28, v27] of [
-    [21, 2, "f3ec1dd3", "1640bae2", "43f00b05", "ecf58ff1", "33683587", "a28441ea", "fac4b699", "2ac2f9e4", "0bafce83", "6cff31a6", "a336cfe5", "0327ab40", "12a97cff", "fa73caef", "3d8f4eb9", "b7319088", "c837ce79", "57e29a20", "35f84b1b", "f9d14f8c", "c9d5daeb", "25d4bc4b", "a8f4324a"],
-    [5, 3, "1744cdef", "3997ab26", "f53d7a01", "c8c72739", "ed1338ff", "f36e79e2", "878b8f21", "037323bc", "765459eb", "963f6ede", "8866b1bd", "da03e538", "610242f7", "59ee6f65", "e9ddd1c7", "2e6a100c", "8eadbc13", "b649f6cf", "9250ad82", "fa36225b", "c9919a40", "e6c4b688", "c9801d87"],
+    [21, 2, "0d35b251", "1640bae2", "43f00b05", "ecf58ff1", "33683587", "a28441ea", "fac4b699", "2ac2f9e4", "0bafce83", "6cff31a6", "a336cfe5", "0327ab40", "12a97cff", "fa73caef", "3d8f4eb9", "b7319088", "c837ce79", "57e29a20", "35f84b1b", "f9d14f8c", "c9d5daeb", "25d4bc4b", "a8f4324a"],
+    [5, 3, "40441bed", "3997ab26", "f53d7a01", "c8c72739", "ed1338ff", "f36e79e2", "878b8f21", "037323bc", "765459eb", "963f6ede", "8866b1bd", "da03e538", "610242f7", "59ee6f65", "e9ddd1c7", "2e6a100c", "8eadbc13", "b649f6cf", "9250ad82", "fa36225b", "c9919a40", "e6c4b688", "c9801d87"],
   ] as const) {
     it(`seed ${seed}, ${level} stars, the player on the platform of W-3's tower`, () => {
       const sim = onTheRoof(seed, level);

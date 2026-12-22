@@ -16,7 +16,10 @@ export type LoadingStage = "tiles" | PrepareStage;
 export interface LoadingVm {
   readonly progress: number;
   readonly stage: LoadingStage | null;
-  /** The map's tiles that did not load (ADR-0115 B3c6d3): the screen names them and offers to try again. */
+  /**
+   * The start failed: the screen offers to try again and the way to the title. The map's tiles that did not load are
+   * named (ADR-0115 B3c6d3); empty when something else stopped it (G-1988).
+   */
   readonly failed?: readonly string[];
 }
 

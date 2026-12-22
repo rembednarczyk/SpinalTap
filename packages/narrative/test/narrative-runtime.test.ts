@@ -232,6 +232,28 @@ describe("state persistence", () => {
     other.resetState();
     expect(other.saveState()).not.toBe(json);
   });
+
+  it("a state that will not load leaves the ink where it was, the talk in progress with it (G-1991)", () => {
+    const { runtime } = setup();
+    const first = runtime.start("fixer", createDomainState());
+    const before = runtime.saveState();
+    const { variablesState: _, ...cutShort } = JSON.parse(setup().runtime.saveState()) as Record<string, unknown>;
+    for (const json of ["{}", "", JSON.stringify({ ...cutShort, inkSaveVersion: 1 }), JSON.stringify(cutShort)]) {
+      expect(() => runtime.loadState(json)).toThrow();
+      expect(runtime.saveState()).toBe(before);
+    }
+    // The talk goes on, and cut short it still goes back to before it began.
+    const same = setup().runtime;
+    same.start("fixer", createDomainState());
+    expect(first.choices.length).toBeGreaterThan(0);
+    expect(runtime.choose(0)).toEqual(same.choose(0));
+    const other = setup();
+    const untouched = other.runtime.saveState();
+    other.runtime.start("fixer", createDomainState());
+    expect(() => other.runtime.loadState(JSON.stringify(cutShort))).toThrow();
+    expect(other.runtime.interrupt()).toBe(true);
+    expect(JSON.parse(other.runtime.saveState())).toEqual(JSON.parse(untouched));
+  });
 });
 
 describe("fixer contracts (M1)", () => {

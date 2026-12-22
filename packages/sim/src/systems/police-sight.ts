@@ -2,6 +2,7 @@ import { type EntityId, PATROL_SIGHT, angleTo, sightOf } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { chestOf, clearSight } from "../world/hitscan";
+import { crewInside } from "../world/police-seats";
 import { weatherSightShare } from "./ai/weather-sight";
 
 /*
@@ -33,11 +34,11 @@ export const crewSight = (ctx: SimContext, car: Pick<Entity, "position" | "yaw">
  */
 export const unitSees = (ctx: SimContext, player: Entity): boolean => crewedUnits(ctx).some((e) => crewSight(ctx, e, player) !== null);
 
-/** The cars of the units on calls with their crew in them. */
+/** The cars of the units on calls with somebody of their crew in them (`crewInside`): one whose crew is dead or out has no eyes (G-1391). */
 const crewedUnits = (ctx: SimContext): Entity[] => {
   const units = ctx.session.police.units;
   if (units.length === 0) return [];
-  const inside = new Set(units.filter((u) => u.crew.length === 0 && u.acts.length === 0).map((u) => u.id));
+  const inside = new Set(units.filter((u) => crewInside(u).length > 0).map((u) => u.id));
   return ctx.world.with("car", "police").entities.filter((e) => inside.has(e.id));
 };
 

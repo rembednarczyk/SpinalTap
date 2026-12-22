@@ -1,0 +1,1 @@
+Zabici policjanci nie wracają do radiowozu, nie widzą i nie strzelają z pustego auta; ocalały wsiada swoimi drzwiami, a chwycony przy drzwiach zostaje w rękach Seki (G-1391, G-1896, G-1868, G-1294, G-1892).
