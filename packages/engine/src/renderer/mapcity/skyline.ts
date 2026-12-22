@@ -295,7 +295,7 @@ void main(void) {
   vSeed = uv2.x;
   gl_Position = viewProjection * vec4(impostor(position, uv, uv2.y, vDist), 1.0);
 #ifdef MOONLIT
-  moonlit(position, uv, uv2.y);
+  moonlit(position, uv2.y);
 #endif
   // A landmark's silhouette near its real building: behind the near plane, gone (ADR-0082).
   if (uv2.x < ${(LANDMARK + 0.5).toFixed(1)} && vDist < ${LANDMARK_NEAR.toFixed(1)}) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
@@ -356,7 +356,7 @@ export class MapSkyline {
     const plan = withLandmarks(planSkyline(MEGA_SITES, [], layout), layout);
     const towers = new ShaderMaterial("map-skyline", scene, { vertexSource: TOWER_VERTEX, fragmentSource: TOWER_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2"],
-      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "cityGlow"] : [])],
+      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "moonColor", "cityGlow"] : [])],
       ...(moonlit ? { defines: [MOONLIT] } : {}),
     });
     if (moonlit) towers.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
@@ -414,7 +414,7 @@ export class MapSkyline {
     const t = Math.max(0, Math.min(1, daylight));
     for (const m of this.materials) {
       m.setFloat("fogDensity", rig.fogDensity);
-      if (this.moonlit) m.setVector3("moonDir", new Vector3(rig.sunDir.x, rig.sunDir.y, rig.sunDir.z));
+      if (this.moonlit) m.setVector3("moonDir", new Vector3(rig.sunDir.x, rig.sunDir.y, rig.sunDir.z)).setColor3("moonColor", Color3.FromHexString(rig.sunColor));
       m.setColor3("fogColor", Color3.FromHexString(rig.fogColor));
       m.setColor3("silhouette", Color3.FromHexString(mixHex(NIGHT_SILHOUETTE, DAY_SILHOUETTE, t)));
       m.setFloat("lit", 1 - 0.7 * t);

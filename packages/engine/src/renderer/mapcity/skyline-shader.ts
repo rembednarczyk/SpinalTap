@@ -6,32 +6,27 @@ export const MOONLIT = "MOONLIT";
 
 export const MOONLIT_LOOK = {
   /** The body's colour over the silhouette's on the moon's side and in the shadow, at night and by day. */
-  side: { night: [3.3, 0.6], day: [1.35, 0.8] },
-  /** The mist takes the feet: whole at `solid` metres over the ground, gone at `clear` plus a share of the height. */
-  mist: { solid: 12, clear: 90, share: 0.16 },
-  /** A window's cell (m) near, and twice as large past `far` metres: single windows would alias there. */
-  cell: [7, 6],
-  far: [620, 980],
+  side: { night: [1.6, 0.55], day: [1.3, 0.85] },
+  /** The mist takes the feet: whole at `solid` metres over the ground, gone at `clear` plus a share of the height; only `near` of it up to `from` metres off, all of it from `to`. */
+  mist: { solid: 4, clear: 36, share: 0.07, near: 0.5, from: 350, to: 1000 },
+  /** A thin veil over a whole tower far off, so it stands behind the roofs of the street: its share, and where it is whole (m). */
+  veil: { share: 0.2, from: 150, to: 700 },
+  /** A window's cell (m). */
+  cell: [4.5, 4],
+  /** From here on whole floors shine in place of windows, which would alias (m). */
+  far: [700, 1100],
+  /** The day's bands of glass: floors in one, how much darker, and where they are gone (m). */
+  glass: { floors: 6, dark: 0.12, gone: [500, 1300] },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
-/**
- * The vertex stage's part: which way across the picture the moon lies from this tower (a unit vector on the ground), and
- * how far to that side of the tower's middle the vertex is, in shares of the tower's height.
- */
+/** The vertex stage's part: the tower's height, and how steeply the eye looks up at the vertex. */
 export const MOONLIT_VERTEX = /* glsl */ `
 #ifdef MOONLIT
-uniform vec3 moonDir;
-varying vec2 vMoon;
-varying float vSide;
 varying float vTop;
 varying float vRise;
-void moonlit(vec3 p, vec2 centre, float h) {
-  vec2 view = normalize(centre - eye.xz + vec2(1e-4, 0.0));
-  vec2 across = vec2(-view.y, view.x);
-  vMoon = across * (dot(across, moonDir.xz) < 0.0 ? -1.0 : 1.0);
-  vSide = dot(p.xz - centre, vMoon) / max(h, 1.0);
+void moonlit(vec3 p, float h) {
   vTop = h;
   vRise = (p.y - eye.y) / max(length(p - eye), 1.0);
 }
@@ -40,10 +35,10 @@ void moonlit(vec3 p, vec2 centre, float h) {
 
 const MOONLIT_GLSL = /* glsl */ `
 #ifdef MOONLIT
-varying vec2 vMoon;
-varying float vSide;
 varying float vTop;
 varying float vRise;
+uniform vec3 moonDir;
+uniform vec3 moonColor;
 uniform vec3 cityGlow;
 
 float softNoise(vec2 p) {
@@ -53,11 +48,9 @@ float softNoise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-/** 1 on the moon's half of a tower, 0 in the shadow: whole faces by their normal, a face turned to the eye split down its middle. */
-float moonHalf(vec2 n, vec2 moon, float side) {
-  float turned = dot(n, moon) * 0.35 + clamp(side * 14.0, -1.0, 1.0) * 0.2;
-  float w = clamp(fwidth(turned), 1e-4, 0.1);
-  return smoothstep(-w, w, turned);
+/** 1 on a wall the moon shines on, 0 on one turned from it, by the wall alone: the same wherever the eye stands. */
+float moonSide(vec3 n) {
+  return n.y > 0.5 ? 1.0 : smoothstep(-0.03, 0.03, dot(n.xz, normalize(moonDir.xz)));
 }
 
 /** How much of the mist lies over a point y metres up a tower h metres tall. */
@@ -65,26 +58,32 @@ float mistOver(float y, float h) {
   return 1.0 - smoothstep(${f(MOONLIT_LOOK.mist.solid)}, ${f(MOONLIT_LOOK.mist.clear)} + ${f(MOONLIT_LOOK.mist.share)} * h, y);
 }
 
-/** Lit windows in one grid of cells (m): rgb. Whole floors in bands, whole blocks of rooms, a few on their own. */
-vec3 towerWindows(vec2 at, vec2 cell, float seed, float shade) {
+/**
+ * The lights of a wall in one grid of cells (m): whole floors in bands, whole blocks of rooms, a few windows on their own.
+ * far 0 windows .. 1 whole floors three cells high, whose light is that of their windows on the whole.
+ */
+vec3 towerWindows(vec2 at, vec2 cell, float seed, float shade, float far) {
   vec2 g = at / cell;
   vec2 id = floor(g);
   vec2 f = fract(g);
   float inWin = step(0.16, f.x) * step(f.x, 0.84) * step(0.3, f.y) * step(f.y, 0.78);
   // A band of light every so many floors, some of them broken off part of the way.
-  float every = 7.0 + floor(5.0 * hash(vec2(seed * 31.0, 3.0)));
+  float every = 9.0 + floor(7.0 * hash(vec2(seed * 31.0, 3.0)));
   float floorNo = id.y + floor(seed * 40.0);
-  float band = step(mod(floorNo, every), 0.5) * step(0.3, hash(vec2(floor(floorNo / every), floor(id.x / 6.0) + seed * 19.0)));
-  float bandIn = step(0.34, f.y) * step(f.y, 0.7) * step(0.05, f.x);
-  // Rooms rented by the block: a patch some five windows across and eight floors high is lit or dark.
-  float patchy = softNoise(id / vec2(4.0, 7.0) + seed * 57.0);
+  float band = step(mod(floorNo, every), 0.5) * step(0.4, hash(vec2(floor(floorNo / every), floor(id.x / 9.0) + seed * 19.0)));
+  float bandIn = max(step(0.34, f.y) * step(f.y, 0.7) * step(0.05, f.x), step(0.5, far));
+  // Rooms rented by the block: a patch some seven windows across and eleven floors high is lit or dark.
+  float cluster = step(mix(0.7, 0.57, shade), softNoise(id / vec2(6.0, 10.0) + seed * 57.0));
   float r = hash(id + seed * 137.0);
-  float block = step(mix(0.68, 0.5, shade), patchy) * step(0.16, r);
-  float lone = step(mix(0.988, 0.965, shade), r);
-  float kind = hash(vec2(floor(id.x / 9.0) + seed * 11.0, floor(id.y / 13.0)));
+  float block = cluster * step(0.3, r);
+  float lone = step(mix(0.992, 0.98, shade), r);
+  float kind = hash(vec2(floor(id.x / 14.0) + seed * 11.0, floor(id.y / 19.0)));
   vec3 colour = kind > 0.86 ? vec3(0.42, 0.86, 1.0) : kind > 0.76 ? vec3(1.0, 0.46, 0.8) : vec3(1.0, 0.7, 0.4);
-  vec3 lit = colour * inWin * max(block, lone) * (0.72 + 0.28 * step(0.5, hash(id.yx + seed * 71.0)));
-  return max(lit, mix(vec3(1.0, 0.78, 0.5), vec3(0.5, 0.85, 1.0), step(0.6, hash(vec2(seed, 9.0)))) * band * bandIn * 0.8);
+  vec3 near = colour * inWin * max(block, lone) * (0.62 + 0.38 * step(0.5, hash(id.yx + seed * 71.0)));
+  // Far off a floor of lit rooms is one stroke, a floor's width of dark over it.
+  float stroke = step(mod(id.y, 3.0), 0.5) * step(0.2, hash(vec2(floor(id.y / 3.0), floor(id.x / 8.0) + seed * 23.0)));
+  vec3 lit = mix(near, colour * cluster * stroke * 0.65, far);
+  return max(lit, mix(vec3(1.0, 0.78, 0.5), vec3(0.5, 0.85, 1.0), step(0.6, hash(vec2(seed, 9.0)))) * band * bandIn * 0.75);
 }
 #endif
 `;
@@ -116,9 +115,11 @@ void main(void) {
   vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
   if (n.y > 0.5) col *= 0.7;
 #ifdef MOONLIT
-  float moon = n.y > 0.5 ? 1.0 : moonHalf(n.xz, vMoon, vSide);
-  vec3 paint = silhouette * body;
-  col = mix(paint * mix(${f(MOONLIT_LOOK.side.night[1])}, ${f(MOONLIT_LOOK.side.day[1])}, day), paint * mix(${f(MOONLIT_LOOK.side.night[0])}, ${f(MOONLIT_LOOK.side.day[0])}, day) + vec3(0.02, 0.024, 0.045) * (1.0 - day), moon);
+  float moon = moonSide(n);
+  // The two walls of a side are not quite alike: the one turned further to the moon, or from it, by a little.
+  vec3 paint = silhouette * body * (0.9 + 0.2 * abs(n.x));
+  vec3 cold = moonColor * 0.05 * (1.0 - day);
+  col = mix(paint * mix(${f(MOONLIT_LOOK.side.night[1])}, ${f(MOONLIT_LOOK.side.day[1])}, day), paint * mix(${f(MOONLIT_LOOK.side.night[0])}, ${f(MOONLIT_LOOK.side.day[0])}, day) + cold, moon);
 #endif
   vec3 glow = vec3(0.0);
   if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
@@ -133,17 +134,14 @@ void main(void) {
 #ifdef MOONLIT
     vec2 at = vec2(abs(n.x) > 0.5 ? vLocal.z : vLocal.x, vLocal.y);
     vec2 cell = vec2(${MOONLIT_LOOK.cell.map(f).join(", ")});
-    float coarse = smoothstep(${MOONLIT_LOOK.far.map(f).join(", ")}, vDist);
-    // Pilasters every four windows and a floor's ledge every twelve give the wall its bones.
-    float pillar = step(fract(at.x / (cell.x * 4.0)), 0.09);
-    float ledge = step(fract(at.y / (cell.y * 12.0)), 0.05);
-    col *= 1.0 - 0.3 * max(pillar, ledge) * (1.0 - 0.5 * coarse);
-    vec3 rooms = coarse >= 1.0 ? vec3(0.0) : towerWindows(at, cell, seed, 1.0 - moon);
-    if (coarse > 0.0) rooms = mix(rooms, towerWindows(at, cell * 1.7, seed, 1.0 - moon), coarse);
-    glow = lit * (1.0 - day) * rooms;
-    // By day the panes are dark glass in rows between the pilasters.
-    float pane = step(0.25, fract(at.y / cell.y)) * step(fract(at.y / cell.y), 0.75) * (1.0 - pillar);
-    col = mix(col, mix(fogColor * 0.5, fogColor * 1.05, moon), pane * day * 0.5);
+    float far = smoothstep(${MOONLIT_LOOK.far.map(f).join(", ")}, vDist);
+    // Pilasters every six windows and a floor's ledge every sixteen give the wall its bones at night.
+    float bones = max(step(fract(at.x / (cell.x * 6.0)), 0.08), step(fract(at.y / (cell.y * 16.0)), 0.05));
+    col *= 1.0 - 0.25 * bones * (1.0 - far) * (1.0 - day);
+    if (day < 1.0) glow = lit * (1.0 - day) * towerWindows(at, cell, seed, 1.0 - moon, far);
+    // By day a calm wall: broad bands of glass several floors high, a shade darker, and none of them far off.
+    float glass = step(fract(at.y / (cell.y * ${f(MOONLIT_LOOK.glass.floors)})), 0.5) * (1.0 - smoothstep(${MOONLIT_LOOK.glass.gone.map(f).join(", ")}, vDist));
+    col *= 1.0 - ${f(MOONLIT_LOOK.glass.dark)} * glass * day;
 #else
     float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
     vec2 g = vec2(u / 4.0, vLocal.y / 4.2);
@@ -167,8 +165,9 @@ void main(void) {
 #ifdef MOONLIT
   // The feet stand in the mist of the sky behind them, so no tower is cut off at the horizon.
   vec3 haze = fogColor + cityGlow * pow(1.0 - clamp(vRise, 0.0, 1.0), 6.0);
-  float mist = vSeed < -0.5 ? 0.0 : mistOver(vLocal.y, vTop);
-  col = mix(mix(col, fogColor * 1.15, fog * 0.7), haze, mist) + glow * (1.0 - 0.6 * fog) * (1.0 - mist);
+  float mist = vSeed < -0.5 ? 0.0 : mistOver(vLocal.y, vTop) * mix(${f(MOONLIT_LOOK.mist.near)}, 1.0, smoothstep(${f(MOONLIT_LOOK.mist.from)}, ${f(MOONLIT_LOOK.mist.to)}, vDist));
+  float veil = max(fog * mix(0.7, 1.0, day), ${f(MOONLIT_LOOK.veil.share)} * smoothstep(${f(MOONLIT_LOOK.veil.from)}, ${f(MOONLIT_LOOK.veil.to)}, vDist));
+  col = mix(mix(col, fogColor * mix(1.0, 1.15, day), veil), haze, mist) + glow * (1.0 - 0.6 * max(fog, veil)) * (1.0 - mist);
 #else
   col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
 #endif
