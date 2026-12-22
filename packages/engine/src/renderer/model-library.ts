@@ -215,6 +215,9 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
   for (const mesh of container.meshes) {
     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
     if (!vertexColors && mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) (mesh as Mesh).removeVerticesData(VertexBuffer.ColorKind);
+    // The loader marks a mesh with COLOR_0 as blended by it: `kaito.vrm` drew after everything solid and
+    // without its depth, so its front hair and irises lay behind the face and no ink was drawn (G-2006).
+    if (!vertexColors) mesh.hasVertexAlpha = false;
     const source = readSourceMaterial(mesh.material);
     replaced.add(mesh.material);
     if (source.hidden) {
