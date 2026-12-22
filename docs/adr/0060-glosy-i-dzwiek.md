@@ -110,6 +110,10 @@ Trzy rodzaje, wszystkie rozstrzygane w `sim` (deterministycznie, losowość prze
 5. **Tagi `#voice` w ink i kluczowe linie wątku w TTS.**
 6. **Pełne dialogi postaci nazwanych i rozmowy w tle w pozostałych dzielnicach,** stopniowo.
 
+### Przejęte z ADR-0124 (22.12)
+
+ADR-0124 (dialog kwestiami) jest [w archiwum](archiwum/0124-dialog-kwestiami.md). Jego E2 wchodzi do etapu 5: runtime czyta tag `#voice` jako `DialogueLine.voice`, `playLine` na start kwestii, `stopLine` na pominięcie, czas kwestii to długość nagrania plus 0,3 s. `AudioScenePort` ma oddawać długość nagrania (zmiana kontraktu). Bramka: test sesji z fałszywym portem audio. Głosy zostają odłożone (decyzja użytkownika 16.12), więc ta pozycja czeka razem z nimi.
+
 ## Konsekwencje
 - Wszystkie głosy są po angielsku, a gracz z polskim ustawieniem słyszy angielski i czyta polskie napisy. Polskiego dubbingu nie planujemy.
 - Bez aktorów cała mowa zależy od jakości TTS: wybór modelu i głosów sprawdzamy na odsłuchu, zanim pójdzie do treści, a jakość ocenia użytkownik.

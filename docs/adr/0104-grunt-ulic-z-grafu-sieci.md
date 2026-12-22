@@ -1,6 +1,6 @@
 # ADR-0104: Grunt ulic z grafu sieci: jezdnie, skrzyżowania i chodniki z jednej geometrii
 
-Status: Przyjęty (26.11, decyzja użytkownika: „tak, przygotuj ADR nowego modelu i ulic oraz od razu zabieramy się za implementację”). Kontynuuje ADR-0080 (przekrój ulicy, niezrealizowany PR 7 „przekrój zamiast łatek”) i korzysta z ADR-0078 (Clipper2, podział płaszczyzny). Dotyczy ADR-0042 (import OSM i NMT), ADR-0077 (pokrycie z danych) i ADR-0054 (glitche). Stan kodu: `origin/main` 1ddfb97.
+Status: Przyjęty (26.11, decyzja użytkownika: „tak, przygotuj ADR nowego modelu i ulic oraz od razu zabieramy się za implementację”). Kontynuuje ADR-0080 (przekrój ulicy, niezrealizowany PR 7 „przekrój zamiast łatek”) i korzysta z ADR-0078 (Clipper2, podział płaszczyzny); oba połączone z tym ADR-em 22.12. Dotyczy ADR-0042 (import OSM i NMT), ADR-0077 (pokrycie z danych) i ADR-0054 (glitche). Stan kodu: `origin/main` 1ddfb97.
 
 ## Kontekst
 
@@ -145,6 +145,16 @@ Geometria ulicy wynika z tego, jak ulicę opisują źródła, a nie z oceny wzro
 | E4 | Podzamcze i Nabrzeże, potem Stare Miasto z brukiem | te same miary w każdej dzielnicy |
 | E5 | Wypełnienia ortofoto tylko we wnętrzach kwartałów (kwartał = reszta po C i S); ortofoto wybiera nawierzchnię, nie kształt | `landuse-bare`, `bare-on-cover`, `fill-*` w dół bez nowych miejsc |
 | E6 | Usunięcie starych etapów i kontroli bez przedmiotu (`kerb-fill-wide-estimated`, `kerb-fill-flicker`), zapadka `code-health` | ok. −1000 linii w `tools/osm-import` |
+
+### Przejęte z ADR-0078 i ADR-0080 (22.12)
+
+Zostały E4 dla Starego Miasta, E5 i E6. Oba ADR-y są [w archiwum](archiwum/README.md), ich resztę robią etapy tego planu:
+
+- **ADR-0078 etap 5 → E5:** domknięcie szczelin zamiast `kerbFills` i `kerb-widen`, sprawdzone nakładką ortofoto.
+- **ADR-0080 PR 8 → E6:** szczelina na styku przekroju ulicy i powierzchni z mapy.
+- **ADR-0078 etap 4 → E6:** `rectClip` zamiast `clipRingToRect` (dziś `ground.ts:73`, `ground.ts:477`, `kerb-widen.ts:112`) i jeden próg okruchów po podziale (G-665). Ma też ograniczyć przyrost wierzchołków.
+- **ADR-0078 etap 6 → E6:** usunięcie martwych funkcji i spadek bazy `tools/code-health`.
+- **ADR-0080 PR 9 → osobny mały PR, tylko skan:** `walk-blocked` przejmuje `deck-abutment-step`, `deck-step-face`, `deck-slot`, `steps-riser-tall`, `flight-underpass` i `deck-drawn-over-flight`. W bazie jest z nich tylko `deck-abutment-step` (6 miejsc). Porównanie robi `tools/glitch-scan/src/walk-coverage.ts`. `ledgesOf` w sim zostaje osobno, chyba że w grze wyjdzie różnica.
 
 ## Konsekwencje
 

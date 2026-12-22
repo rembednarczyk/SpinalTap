@@ -82,6 +82,16 @@ Sprawdzone przez strony źródeł i API wyszukiwarki Sketchfaba (`license=by`, `
 5. **Hełmy z modeli** (sztywne, chowanie włosów) i maska ciała pod ubraniem, jeśli etap 1 pokaże, że jest potrzebna.
 6. **CC-BY ze Sketchfaba i Quaternius** po dopasowaniu w Blenderze (`tools`, Blender bez okna, odtwarzalnie z `sources.json`), z wpisem w „Autorach”.
 
+### Przejęte z ADR-0073 (22.12)
+
+ADR-0073 jest [w archiwum](archiwum/0073-ikony-przedmiotow-i-wyglad-ubran.md), jego etap 4 (warianty siatek) skreślony, bo to zakres tego ADR-u. Zostało:
+
+- **Lamówka rzadkości** (decyzja użytkownika 6.11: tylko na Seki i w podglądzie menu): świecący pasek na krawędzi kurtki od „niezwykłej” w górę, kolor w wierzchołkach. `AppearanceDescriptor` nie ma rzadkości, więc to zmiana kontraktu i nowa migawka NPR.
+- **Wspólna tabela barw rzadkości** w `core/items/rarity.ts` zamiast `LOOT_STRIP` (engine) i `RARITY_INK` (ui), przed lamówką.
+- **Osobny wygląd kombinezonu Tessen** (`tessen_overalls` ma dziś odcień `cargo`, jak spodnie).
+
+Hełm i kamizelkę budujemy własnymi skryptami Blendera (decyzja użytkownika 22.12), bez czekania na VRoid Studio.
+
 ## Pytania do użytkownika
 1. Czy przyjmujesz A (osobne ubrania na szkielecie VRoid) jako docelową drogę dla ubrań z ekwipunku, a B tylko dla G-870 i drobnych rzeczy (fartuch, kamizelka sprzedawcy)?
 2. Kto robi ubrania w VRoid Studio (ty, osoba z zewnątrz), i pod jaką licencją zapisujemy je w README i metadanych (np. CC0 albo „własność autora gry”)?

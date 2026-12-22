@@ -2,6 +2,8 @@
 
 To archiwum wdrożonych decyzji: ADR-y, których etapy są zakończone w `main` (decyzja użytkownika 18.12: „Te wdrożone archiwizujemy żeby nie zjadały tokenów”). Czytaj je tylko wtedy, gdy zadanie dotyczy wdrożonej funkcji; zwykłe szukanie: `grep -r … docs/adr --exclude-dir=archiwum`. Numery ADR-ów się nie zmieniają, a `pnpm adr <numer>` znajduje też pliki stąd.
 
+Od 22.12 leżą tu też ADR-y połączone z innym (reszta jest w ADR-ze docelowym) i zamknięte bez budowy; mówi o tym ich Status i sekcja „Zamknięcie”.
+
 Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozytorium w #583). Wdrożenie: PR-y, których commity w `main` podają numer ADR-u (pierwsze trzy i ostatni).
 
 | ADR | Tytuł | Data | Wdrożony |
@@ -65,8 +67,11 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0070](0070-reputacja-miasta.md) | Reputacja w mieście: progi reakcji, kara u sprzedawców, gangerzy i bilans zleceń | 5.11 | #261, #263, #267 … #1944 (16 PR-ów) |
 | [0071](0071-metro-stacje.md) | Metro: stacje w stylu warszawskim i mapa linii jako nakładka | 5.11 | #1019, #1184, #1255 … #1692 (5 PR-ów) |
 | [0072](0072-celowanie-telefon-i-pad.md) | Celowanie na telefonie i padzie: wspomaganie i strzał z celowaniem jednym kciukiem | 6.11 | #1792 |
+| [0073](0073-ikony-przedmiotow-i-wyglad-ubran.md) | Ikony przedmiotów i wygląd ubrań | 6.11 | przed importem repozytorium (#583), bez PR-ów z numerem ADR-u |
 | [0074](0074-alchemia-wedlug-planu-inwestora.md) | Przebudowa Alchemii według planu inwestora | 6.11 | #758, #761, #767 … #1809 (26 PR-ów) |
 | [0077](0077-pokrycie-mapy-z-danych.md) | Pokrycie mapy z danych, nie z ręcznych poprawek | 11.11 | #573, #736, #981 … #1809 (6 PR-ów) |
+| [0078](0078-operacje-na-wielokatach-clipper2.md) | Operacje na wielokątach w imporcie mapy na Clipper2 | 12.11 | #652, #1094, #1826 |
+| [0080](0080-przekroj-ulicy.md) | Jeden przekrój ulicy, pasy ruchu z przekroju i jedna kontrola przejścia | 13.11 | #588, #595, #623 … #1090 (9 PR-ów) |
 | [0082](0082-tessen-w3-wycinek-dwie-drogi.md) | Sektor W-3, hale montowni dronów Tessen: pionowy wycinek „Dwie drogi” | 15.11 | #592, #602, #610 … #1742 (33 PR-ów) |
 | [0083](0083-testy-miasta-bez-wyscigu-z-limitem.md) | Testy całego miasta bez wyścigu z limitem czasu | 15.11 | #583, #585, #590 … #1830 (41 PR-ów) |
 | [0085](0085-jedna-skala-interfejsu.md) | Jedna skala interfejsu i strefy ekranu | 15.11 | #587, #607, #611 |
@@ -76,6 +81,7 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0095](0095-watek-glowny-akt-3.md) | Wątek główny, akt III „Źródło”: Zamek, Kaplica Trójcy, trzy zakończenia, epilog | 20.11 | #831, #832 |
 | [0096](0096-modele-ccby-generator.md) | Nieużyte modele CC-BY w mieście z deterministycznym generatorem | 20.11 | #835, #836, #839 … #1692 (28 PR-ów) |
 | [0097](0097-prowadzenie-aut.md) | Prowadzenie aut: fizyka w stylu sim-racingu w deterministycznej symulacji | 20.11 | #837, #844, #845 … #1887 (36 PR-ów) |
+| [0098](0098-karty-pomieszczen-blender.md) | Karta pomieszczenia i detal wnętrz z Blendera | 22.11 | #891, #892, #893 … #1692 (20 PR-ów) |
 | [0100](0100-minimapa-kondygnacje-poi.md) | Minimapa z kondygnacjami, sprzedawcami i lokalami | 23.11 | #949, #951 |
 | [0103](0103-linie-nieciaglosci-terenu.md) | Linie nieciągłości w siatce terenu | 26.11 | #1048, #1050, #1051 |
 | [0105](0105-pasy-ruchu-z-osm.md) | Liczba pasów ulicy jednokierunkowej z OSM, nie z szerokości | 26.11 | #1080, #1081, #1096, #1692 |
@@ -88,6 +94,7 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0118](0118-potracenia-pieszych.md) | Potrącenia pieszych: klasa toru, rzut, ryzyko śmierci z ziarna i ragdoll po torze z symulacji | 5.12 | #1427, #1437, #1461 |
 | [0119](0119-smierc-postaci-i-ciala.md) | Śmierć postaci i ciała: zwłoki w symulacji po każdej śmierci, pula z wypieraniem najstarszych, łup na ciele, pojemniki, wyjątki i odrodzenie | 6.12 | #1458, #1460, #1461 … #1815 (19 PR-ów) |
 | [0120](0120-kontakt-nadwozia-z-gruntem.md) | Kontakt nadwozia auta z gruntem: maksimum pola w prostokącie, para źle uwarunkowana, limit korekcji i miękki kontakt | 12.12 | #1648, #1649, #1652 … #1754 (18 PR-ów) |
+| [0124](0124-dialog-kwestiami.md) | Dialog kwestiami: odpowiedź postaci podawana kwestia po kwestii, z czasem mówienia i pomijaniem z glitchem | 13.12 | #1736, #1750, #1992 |
 | [0126](0126-przewrotka-unik.md) | Przewrotka jako unik (kucnięcie w biegu) | 17.12 | #1775, #1777 |
 | [0127](0127-drabina-wyjscie-gora-zeskok.md) | Drabina, wyjście górą i zeskok z klipów Mixamo | 17.12 | #1779, #1784, #1790 |
 | [0128](0128-skrzynie-i-czynnosci-targu.md) | Noszenie skrzyń i czynności targu z klipów Mixamo | 17.12 | #1807, #1821 |

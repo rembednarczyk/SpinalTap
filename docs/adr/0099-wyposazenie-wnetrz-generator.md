@@ -75,6 +75,13 @@ Nowe kształty wchodzą rodzinami (jedna partia na rodzinę), a nie pokojami, wi
 5. Rozstawienie we wszystkich wnętrzach i przegląd zrzutami każdej karty, przed i po.
 6. Połysk i wilgoć (§15) oraz dźwięk ze źródła (§17) z tych samych kotwic. Stan 22.11: dźwięk ze źródła zrobiony z rejestru kształtów (`sound` w `ROOM_DETAIL_SHAPES`, każde postawienie to emiter; `room-sound-map.ts` i `RoomScape`, wzorzec pokoi z middleware dźwięku przestrzennego: w pełni w swoim pomieszczeniu, ciszej i przez filtr zza ściany). Połysk: próba znacznika w palecie zestawu miejskiego (gałąź feat/polysk-wilgoc) dała efekt prawie niewidoczny, bo odblask toon jest tylko blisko lampy; do zaprojektowania mokre miejsca pod lampami pomieszczeń.
 
+### Przejęte z ADR-0098 (22.12)
+
+Zostały z etapów powyżej: kafle i plakat kliniki, boksy i naklejki Koi, gabloty Trasy, wózek serwisowy P-2, fontanna atrium, bałagan w ok. 30 sklepach i połysk §15 (próba w jednym pomieszczeniu kliniki). ADR-0098 jest [w archiwum](archiwum/0098-karty-pomieszczen-blender.md), jego reszta idzie tą samą drogą:
+
+- **Modele:** szafki nad ladą płytkich sklepów, terminal i kubek przy ladzie, kuchnie i lampiony lokali food hallu, wózek yatai.
+- **Dług reguł w kartach wnętrz** (§12–§17 `docs/zasady-lokacji.md`): wiersze §15 i §17 są w kartach sklepów takie same, więc naprawia je generator sklepów, nie praca karta po karcie. Najpierw skreślić nieaktualne: dźwięk ze źródła (§17) jest w grze od #942, a ruch sprzedawcy należy do ADR-0101.
+
 ## Konsekwencje
 - Mniej PR-ów i bez stosów. Jedna reguła dla wszystkich pokoi, więc łatwiej utrzymać zasady.
 - Ryzyko jednakowego wyglądu. Zabezpieczenia:
