@@ -14,6 +14,7 @@ import { restOf } from "../src/world/vehicle/body";
 import { report } from "../src/systems/crime-report";
 import { holdsToken, takeWindowToken, windowFlag, windowTokens } from "../src/systems/ai/ganger-tokens";
 import { openLine, throughOwnBody, windowOf } from "../src/systems/ai/window-gunner";
+import { crewSight } from "../src/systems/police-sight";
 import { FLOOR, floorAt } from "./fixtures/determinism-floor";
 import { carAt, teleportPlayer } from "./helpers";
 
@@ -173,6 +174,21 @@ describe("shots from the window of Tessen's patrol car (ADR-0116 stage 6c2)", ()
     play(10 * SIM_HZ);
     expect(shots).toHaveLength(0);
     expect(windowTokens(flags(sim))).toHaveLength(0);
+  });
+
+  it("a car with one man in it has nobody to fire: he drives; nor has one with nobody in it (G-1868, G-1391)", () => {
+    for (const seats of [["in", "gone"], ["gone", "gone"], ["in", "in"]] as const) {
+      const { sim, shots, play } = scene();
+      let near = 0;
+      play(12 * SIM_HZ, () => {
+        for (const u of sim.session.police.units) u.seats = [...seats];
+        near += sim.world.with("car", "police").entities.filter((e) => crewSight(ctxOf(sim), e, sim.player()!) !== null).length;
+      });
+      // Its crew (or none) with her before its eyes for seconds, at the level and after her shot as above; the two in it fire.
+      if (seats[0] === "in") expect(near).toBeGreaterThan(2 * SIM_HZ);
+      if (seats[1] === "in") expect(shots.length).toBeGreaterThanOrEqual(3);
+      else expect([shots.length, windowTokens(flags(sim)).length], seats.join()).toEqual([0, 0]);
+    }
   });
 
   it("saved between the window's shots, the loaded game fires the same shots and hurts her the same", () => {

@@ -9,6 +9,7 @@ import { lanePath } from "../src/world/police-lanes";
 import { PATROL_RADIUS, patrolBeats, patrolId } from "../src/world/police-patrol";
 import { type RowUnit, rowPlace } from "../src/world/police-row";
 import { PARKED_INPUT } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
@@ -63,6 +64,7 @@ const unitOf = (unit: number, call: PoliceCall, stage: PoliceStage, along: numbe
   blocked: 0,
   input: PARKED_INPUT,
   crew: [],
+  seats: crewSeats(),
   acts: [],
 });
 

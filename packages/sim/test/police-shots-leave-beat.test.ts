@@ -10,6 +10,7 @@ import { poseOn } from "../src/world/police-driver";
 import { lanePath } from "../src/world/police-lanes";
 import { patrolAt, patrolBeats, patrolId, patrolPlan } from "../src/world/police-patrol";
 import type { PoliceUnit } from "../src/world/police-unit";
+import { crewSeats } from "../src/world/police-seats";
 import { lanePose } from "../src/world/traffic";
 import { arm, collect, teleportPlayer } from "./helpers";
 
@@ -93,7 +94,7 @@ describe("a patrol car she shot taken off its beat to a call (`leaveBeat`) is th
     };
     // Shot through with `MAX_UNITS` out (none of them near): it keeps on its beat, not pulled up.
     const far = lanePath([[1e5, 1e5], [1e5 + 10, 1e5]], [10, 10]);
-    const out = Array.from({ length: MAX_UNITS }, (_, i) => ({ unit: -1 - i, id: -1 - i, call: { at: { x: 1e5, y: 0, z: 1e5 }, kind: "secure", seconds: 60 }, stage: "arrive", path: far, along: 0, left: 60, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: EMPTY_INPUT, crew: [], acts: [] }) as unknown as PoliceUnit);
+    const out = Array.from({ length: MAX_UNITS }, (_, i) => ({ unit: -1 - i, id: -1 - i, call: { at: { x: 1e5, y: 0, z: 1e5 }, kind: "secure", seconds: 60 }, stage: "arrive", path: far, along: 0, left: 60, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: EMPTY_INPUT, crew: [], seats: crewSeats(), acts: [] }) as unknown as PoliceUnit);
     sim.session.police.units = out;
     shoot(p);
     sim.session.police.units = [];

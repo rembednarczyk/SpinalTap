@@ -66,7 +66,15 @@ describe("W-3's hunt by car in ADR-0082's numbers (ADR-0116 stage 6h)", () => {
     const sim = hunted(3, TESSEN_HUNT.squadMax);
     run(sim, 3 * SIM_HZ);
     expect(cars(sim).map((u) => u.stage)).toEqual(["respond", "respond"]);
+    // Who sits in them on their way too: the car of one has its driver alone (G-1868).
+    const seats = [["in", "in"], ["in", "gone"]];
+    expect(cars(sim).map((u) => u.seats)).toEqual(seats);
     const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot, undefined, "off", "off");
+    expect(cars(loaded).map((u) => u.seats)).toEqual(seats);
+    // A save from before v70 has no seats: the car's flag tells them.
+    const save = sim.snapshot(null, "t", "");
+    const old = { ...save, police: { ...save.police!, units: save.police!.units.map(({ seats: _, ...u }) => u) } };
+    expect(cars(Simulation.fromSnapshot(JSON.parse(JSON.stringify(old)) as SaveSnapshot, undefined, "off", "off")).map((u) => u.seats)).toEqual(seats);
     expect(watch(loaded, 30)).toEqual({ most: 3, crews: [2, 1] });
   });
 });
