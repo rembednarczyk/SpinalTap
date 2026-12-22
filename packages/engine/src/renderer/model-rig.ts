@@ -70,6 +70,42 @@ const localRotation = (node: TransformNode, out: Matrix): Matrix => {
   return out;
 };
 
+/**
+ * Shortest upper arm, forearm to elbow, thigh or neck-to-hip distance of a skeleton the rig can drive, in
+ * metres. The shortest in the game's files is over 10 cm; a file of loose parts has every bone at zero.
+ */
+export const MIN_LIMB = 0.03;
+
+/** What each limb is measured between: its length turns the limb down and solves the hold, so none may be zero. */
+const LIMBS: readonly (readonly [Driven, Driven])[] = [
+  ["upperLegL", "lowerLegL"],
+  ["upperLegR", "lowerLegR"],
+  ["upperArmL", "lowerArmL"],
+  ["upperArmR", "lowerArmR"],
+  ["upperLegL", "head"],
+];
+
+const worldPosition = (node: TransformNode): Vector3 => {
+  if (node.parent) worldPosition(node.parent as TransformNode);
+  node.computeWorldMatrix(true);
+  return node.getAbsolutePosition().clone();
+};
+
+/**
+ * Why the rig cannot drive a model, in words for the log, or null when it can: bones it does not find, or a
+ * skeleton whose bones sit in one point (the generator's `parts.glb`, ADR-0132). Such a file used to pass and
+ * collapse the character to a knot at the feet.
+ */
+export const skeletonProblem = (root: TransformNode, prefix = ""): string | null => {
+  const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
+  const missing = DRIVEN.filter((k) => !found[k]);
+  if (missing.length > 0) return `no humanoid bones found (missing: ${missing.join(", ")})`;
+  const at = new Map(DRIVEN.map((k) => [k, worldPosition(found[k]!)]));
+  const flat = LIMBS.filter(([a, b]) => !(Vector3.Distance(at.get(a)!, at.get(b)!) > MIN_LIMB));
+  if (flat.length === 0) return null;
+  return `the skeleton's bones sit in one point (${flat.map(([a, b]) => `${a} to ${b}`).join(", ")}: under ${MIN_LIMB * 100} cm); it is a file of parts, not a character`;
+};
+
 interface DrivenBone {
   readonly node: TransformNode;
   readonly joints: TransformNode[];
@@ -105,10 +141,10 @@ export class HumanoidRetarget {
     private readonly rig: CharacterRig,
   ) {}
 
-  /** Returns null when the model has no recognisable legs and arms. */
+  /** Returns null when the model has no recognisable legs and arms, or they have no length (`skeletonProblem`). */
   static create(rig: CharacterRig, root: TransformNode, prefix = ""): HumanoidRetarget | null {
+    if (skeletonProblem(root, prefix) !== null) return null;
     const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
-    if (!DRIVEN.every((k) => found[k])) return null;
     const self = new HumanoidRetarget(root, rig);
     const handOf = (side: "L" | "R") =>
       found[`lowerArm${side}`]!.getChildren((n): n is TransformNode => (HAND[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0] ?? null;
