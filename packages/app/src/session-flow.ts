@@ -109,8 +109,10 @@ export class SessionFlow implements FlowIntents {
 
   private restoreNow(snapshot: SaveSnapshot, prepare: boolean, play: () => void): void {
     const { session, narrative } = this.deps;
+    // Before anything of the running game is let go of: a save that will not build throws here and leaves it whole (G-1992).
+    const next = Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off");
     this.deps.screen.closePanels();
-    this.replaceSimulation(Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off"));
+    this.replaceSimulation(next);
     if (snapshot.narrative) narrative.loadState(snapshot.narrative);
     else narrative.resetState();
     if (prepare) this.startPlaying(play);
