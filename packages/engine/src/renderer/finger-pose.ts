@@ -65,8 +65,8 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
   return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];
 };
 
-/** Fastest a finger bends, in degrees a second (its joints summed): 24 a frame at 60 a second, a hand closes in some 0.15 s. */
-export const FINGER_SPEED = 1440;
+/** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
+export const FINGER_SPEED = 1320;
 
 /** The fingers as shown, following the rig's no faster than `FINGER_SPEED`: a weapon drawn or a clip cut to another snaps nothing. */
 export class FingersShown {
