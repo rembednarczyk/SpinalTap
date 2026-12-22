@@ -5976,6 +5976,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
+### G-1979 Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
+- Ważność: S3 · Zasięg: sim, sceny uliczne i drobne zdarzenia
+- Opis: threaten (combat-system.ts) zamyka rozmowę, ale nie kończy sceny ulicznej: street2.encounter zostaje (sonda: 10 s po przerwaniu). To blokuje następne sceny i drobne zdarzenia do najbliższego end-dialogue, którego aplikacja po przerwaniu nie wysyła. Znalezione przy podziale H9.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-1980 Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
+- Ważność: S4 · Zasięg: sim, rozmowy i sceny uliczne
+- Opis: threaten nie czyści talkingTo, a scena uliczna i mail z terminala otwierają się bez wskazania rozmówcy. Zostaje więc poprzedni i to on gra animację rozmowy. Potwierdzone sondą na sim przy podziale H9.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
