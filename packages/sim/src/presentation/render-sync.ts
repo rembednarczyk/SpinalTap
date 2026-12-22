@@ -71,11 +71,12 @@ const hurtOf = (e: Entity): { hurt?: number } => {
   return { hurt: Math.min(1, (HURT_FROM - share) / (HURT_FROM - HURT_FULL)) };
 };
 
-/** The move `e` is in the middle of: the dodge roll (ADR-0126), the sidestep dodge and the side of her facing it goes to (ADR-0125 4b2a). */
+/** The move `e` is in the middle of: the dodge roll (ADR-0126), the sidestep dodge and the side of her facing it goes to, a fighter's blow (ADR-0125 4b2a). */
 const movesOf = (e: Entity): Pick<Transform, "moves"> => {
   const roll = rolling(e) ? { roll: e.roll.t } : null;
   const dodge = dodging(e) ? { dodge: { t: e.dodge.t, side: dodgeSide(e.dodge, e.yaw) } } : null;
-  return roll || dodge ? { moves: { ...roll, ...dodge } } : {};
+  const blow = e.melee ? { blow: e.melee.phase !== "idle" } : null;
+  return roll || dodge || blow ? { moves: { ...roll, ...dodge, ...blow } } : {};
 };
 
 export class RenderSync {

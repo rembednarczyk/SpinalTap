@@ -24,6 +24,11 @@ export interface BodyMoves {
    * plays the dodge's clip from it; the simulation moves her.
    */
   readonly dodge?: { readonly t: number; readonly side: 1 | -1 };
+  /**
+   * Whether a fighter has a blow under way (ADR-0125 4b2a): false ends the picture of the one `melee`
+   * began, whatever ended it in the simulation. Absent: nobody says, the picture plays to its end.
+   */
+  readonly blow?: boolean;
 }
 
 export interface Transform {
@@ -46,7 +51,7 @@ export interface Transform {
    * and the eye height. Absent means standing.
    */
   readonly crouch?: number;
-  /** The dodge roll or the sidestep dodge under way; absent outside them. */
+  /** The dodge roll, the sidestep dodge and the blow under way. */
   readonly moves?: BodyMoves;
   /**
    * 0 from the hip .. 1 aimed (ADR-0019): the player's eased aim down sights, an NPC's 1 while

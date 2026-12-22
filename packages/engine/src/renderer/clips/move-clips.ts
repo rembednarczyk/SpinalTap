@@ -72,12 +72,15 @@ export const moveTime = (id: MoveClipId, elapsed: number, windup: number, recove
   return hit + (clip.cycle - hit) * Math.min(1, (elapsed - windup) / Math.max(1e-3, after));
 };
 
-/**
- * What ends a swing in the simulation without a word of it (`melee-system`): a takedown's grab, a
- * ladder, a car, a knockout, death, a throw by a car. (A stagger says so itself, `startStagger`.)
- */
-export const endsSwing = (t: Transform): boolean =>
+/** What the body is in that leaves it no move of its own: a takedown's grab, a ladder, a car, a knockout, death, a throw by a car. */
+const taken = (t: Transform): boolean =>
   t.grab !== undefined || t.climb !== undefined || t.car !== undefined || t.seat !== undefined || !!t.unconscious || !!t.dead || t.struck !== undefined;
+
+/**
+ * What ends a swing on screen: the simulation has none under way (a conversation, the weapon put away, a shop: whatever
+ * `melee-system` ends it for), or the body is `taken`. A stagger says so itself, `startStagger`.
+ */
+export const endsSwing = (t: Transform): boolean => t.moves?.blow === false || taken(t);
 
 /** The dodge under way per figure (`Transform.moves.dodge`): the seconds into it and its side; none outside one. */
 const dodges = new WeakMap<CharacterRig, { readonly t: number; readonly side: 1 | -1 }>();
@@ -85,7 +88,7 @@ const dodges = new WeakMap<CharacterRig, { readonly t: number; readonly side: 1 
 /** The figure's dodge from its transform (the side it began to kept, however she turns in it), and the swing the state it is in ends. */
 export const takeMoves = (rig: CharacterRig, t: Transform): void => {
   const dodge = t.moves?.dodge;
-  if (dodge && !endsSwing(t)) dodges.set(rig, { t: dodge.t, side: dodges.get(rig)?.side ?? dodge.side });
+  if (dodge && !taken(t)) dodges.set(rig, { t: dodge.t, side: dodges.get(rig)?.side ?? dodge.side });
   else dodges.delete(rig);
   if (endsSwing(t)) rig.swing = null;
 };

@@ -1,21 +1,14 @@
-import type { AudioPort, EntityId, RenderPort } from "@seki/core";
-import { type Entity, RenderSync, SIM_DT, gangerEntity } from "@seki/sim";
-import { createUiStore } from "@seki/ui";
+import { type Entity, SIM_DT, gangerEntity } from "@seki/sim";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Vector3 } from "../../engine/src/babylon";
-import type { CameraRig } from "../../engine/src/camera/camera-rig";
 import { fistsInView } from "../../engine/src/camera/view-fists";
 import { kickInView } from "../../engine/src/camera/view-kick";
-import type { BabylonRenderer } from "../../engine/src/renderer/babylon-renderer";
 import type { CharacterRig } from "../../engine/src/renderer/character-rig";
 import type { BodyFrame } from "../../engine/src/renderer/clips/body-sample";
 import { BODY_CLIPS } from "../../engine/src/renderer/clips/body-clips.generated";
 import { fightFrame, impactOf } from "../../engine/src/renderer/clips/fist-clips";
 import { MOVE_IMPACT, dodgeFrame } from "../../engine/src/renderer/clips/move-clips";
-import { nullRenderer } from "../../engine/test/fixtures/null-renderer";
-import { input, streetSim, teleportPlayer } from "../../sim/test/helpers";
-import { presentCombat } from "../src/presenters/combat";
-import { presenterContext } from "../src/presenters/context";
+import { type Held, type MeleeGame, closeRenderer, game, openRenderer, ticks, viewSwing } from "./melee-stage";
 
 /*
  * Each move plays its own clip on the way the game takes (ADR-0125 4b2a): the simulation's own blow, its event over the
@@ -23,46 +16,8 @@ import { presenterContext } from "../src/presenters/context";
  * told by the pose itself, the nearest of all the blows' at their impact, so a kick posed as the hook fails.
  */
 
-interface Parts {
-  readonly characters: { rigOf(id: EntityId): CharacterRig | null };
-  readonly rig: CameraRig;
-}
-let renderer: BabylonRenderer;
-const parts = (): Parts => renderer as unknown as Parts;
-beforeAll(() => {
-  renderer = nullRenderer();
-});
-afterAll(() => (renderer as unknown as { stage: { dispose(): void } }).stage.dispose());
-
-type Held = Parameters<typeof input>[0];
-const ticks = (seconds: number) => Math.round(seconds / SIM_DT);
-
-/** Her on the street with bare fists, nobody armed about, played through the presenter into the renderer. */
-const game = () => {
-  const sim = streetSim({ seed: 5 });
-  for (const g of [...sim.world.with("ai")]) sim.world.remove(g);
-  const sync = new RenderSync(renderer as unknown as RenderPort);
-  const hooks = { playerId: () => sim.player()?.id ?? null } as unknown as Parameters<typeof presenterContext>[4];
-  const offs = presentCombat(presenterContext(sim.bus, renderer, { play: () => {} } as unknown as AudioPort, createUiStore(), hooks));
-  const step = (n: number, held: Held = {}): void => {
-    for (let i = 0; i < n; i++) {
-      sim.step(input(held));
-      sync.sync(sim.world, 1, undefined, sim.domain);
-      renderer.frame(SIM_DT);
-    }
-  };
-  step(1, { weaponSlot: 3 });
-  step(50);
-  const p = sim.player()!;
-  teleportPlayer(sim, p.position, 0);
-  p.health = { current: 10_000, max: 10_000 };
-  step(1);
-  const end = (): void => {
-    for (const off of offs) off();
-    for (const e of [...sim.world.with("view")]) renderer.despawn(e.id, "unloaded");
-  };
-  return { sim, p, step, end, rig: (id = p.id) => parts().characters.rigOf(id)! };
-};
+beforeAll(openRenderer);
+afterAll(closeRenderer);
 
 /** The left leg's and both arms' ways in the figure's frame, as posed. */
 const waysOf = (r: CharacterRig): Vector3[] => {
@@ -92,7 +47,7 @@ const clipOf = (r: CharacterRig, count = 6): string => {
   return Object.keys(BLOWS).reduce((a, b) => (off(b) < off(a) ? b : a));
 };
 /** Steps till the blow of `e` lands (its windup over). */
-const toBlow = (g: ReturnType<typeof game>, e: Entity, held: Held): void => {
+const toBlow = (g: MeleeGame, e: Entity, held: Held): void => {
   for (let i = 0; i < 120 && e.melee!.phase !== "windup"; i++) g.step(1, held);
   for (let i = 0; i < 60 && e.melee!.phase === "windup"; i++) g.step(1, held);
   expect(e.melee!.phase).toBe("recovery");
@@ -101,17 +56,16 @@ const toBlow = (g: ReturnType<typeof game>, e: Entity, held: Held): void => {
 describe("each move plays its own clip, from the simulation to the figure (ADR-0125 4b2a)", () => {
   it("her kick at a sprint, off the ground and her heavy blow, in the figure and in first person", () => {
     const g = game();
-    const view = () => (parts().rig.meleeView as unknown as { swing: Parameters<typeof kickInView>[0] }).swing;
     const sprint = { sprint: true, moveZ: 1 };
     g.step(20, sprint);
     g.step(1, { ...sprint, fire: true });
     toBlow(g, g.p, sprint);
     expect(g.p.melee!.move).toBe("kick");
     expect(clipOf(g.rig())).toBe("kickKnee");
-    const knee = kickInView(view())!;
+    const knee = kickInView(viewSwing())!;
     g.step(70);
-    expect(view()).toBeNull();
-    expect(kickInView(view())).toBeNull();
+    expect(viewSwing()).toBeNull();
+    expect(kickInView(viewSwing())).toBeNull();
 
     g.step(1, { jump: true });
     g.step(5);
@@ -119,7 +73,7 @@ describe("each move plays its own clip, from the simulation to the figure (ADR-0
     toBlow(g, g.p, {});
     expect(clipOf(g.rig())).toBe("kickFlying");
     // The straight leg of the flying kick in her view, not the bent knee.
-    const flying = kickInView(view())!;
+    const flying = kickInView(viewSwing())!;
     expect(Vector3.Dot(flying.thigh.along, flying.shin.along)).toBeGreaterThan(0.93);
     expect(Vector3.Dot(knee.thigh.along, knee.shin.along)).toBeLessThan(0.3);
     g.step(70);
@@ -129,7 +83,7 @@ describe("each move plays its own clip, from the simulation to the figure (ADR-0
     expect(clipOf(g.rig())).toBe("uppercut");
     // Up under the chin in her view, not the hook across.
     const at = Vector3.Zero();
-    expect(fistsInView(at, 0, view()).right.fore.y).toBeGreaterThan(0.6);
+    expect(fistsInView(at, 0, viewSwing()).right.fore.y).toBeGreaterThan(0.6);
     g.end();
   });
 
