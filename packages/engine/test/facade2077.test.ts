@@ -393,6 +393,10 @@ describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
       // Not so light that the day washes the plaster's own colour out of it.
       expect(over, c.d.id).toBeLessThanOrEqual(1.5);
     }
+    // The pachinko's green neon is the one that burns its wall white; its shop's board stands on a dark plate.
+    const overlit = planned().filter((c) => c.d.overlit);
+    expect(overlit.map((c) => c.d.id)).toEqual(["w67499274"]);
+    expect([...overlit[0]!.built.values()].flat().some((b) => b.part === "backing")).toBe(true);
   });
 });
 
