@@ -171,7 +171,7 @@ Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej histor
 
 ## Dane do budowy (22.12)
 ### Stan na main
-E1 i E2 działają. Brakuje podglądu w stylu gry, głowy, mechaniki, szkieletu z wagami, koloru i samej postaci w grze. Skrypty głowy, mechaniki i podglądu są na gałęzi `proby/generator-22-12`; E2b i E3b zaczynają się od przeniesienia ich do `tools/blender/characters/` z testem bajtów.
+E1, E2 i E2b działają (podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm ocena:slepa` od #2026, 22.12). Brakuje głowy, mechaniki, szkieletu z wagami, koloru i samej postaci w grze. Skrypty głowy, mechaniki i podglądu są na gałęzi `proby/generator-22-12`; E2b i E3b zaczynają się od przeniesienia ich do `tools/blender/characters/` z testem bajtów.
 
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
