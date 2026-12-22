@@ -2,6 +2,7 @@ import type { EntityId } from "@seki/core";
 import type { Mesh } from "../../babylon";
 import type { Span } from "./canyon-plan";
 import type { FacadeFrame } from "./facade-frame";
+import type { Fronts2077 } from "./facade2077/plan-near";
 import type { BuildingEntry, MapEntries } from "./map-entries";
 import { cellBounds, cellKey, cellsOf, grow } from "./map-index";
 import { type Box2, type P2, centroid } from "./polygon";
@@ -19,6 +20,8 @@ export interface Cell {
   frames: FacadeFrame[];
   /** What hangs over the streets from this cell's buildings (ADR-0051). */
   spans: Span[];
+  /** The fronts of 2077 of its buildings (ADR-0143), planned with them for the near mesh; null without the part. */
+  fronts: Fronts2077 | null;
   near: Mesh | null;
   nearDirty: boolean;
   far: Mesh | null;
@@ -45,6 +48,7 @@ export const releaseCell = (cell: Cell): void => {
   cell.nearDirty = true;
   cell.frames = [];
   cell.spans = [];
+  cell.fronts = null;
 };
 
 /**
@@ -59,7 +63,7 @@ export class MapCells {
   cellOf(key: string): Cell {
     let c = this.all.get(key);
     if (!c) {
-      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, waterBox: null, lod: "off", names: [], asked: [] };
+      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], fronts: null, near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, waterBox: null, lod: "off", names: [], asked: [] };
       this.all.set(key, c);
     }
     return c;

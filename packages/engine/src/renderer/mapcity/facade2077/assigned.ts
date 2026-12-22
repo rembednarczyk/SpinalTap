@@ -13,8 +13,8 @@ const DESIGNS: readonly FacadeDesign[] = [
   { id: "w67499295", family: "capsule", layout: 1, accent: "#ff8a3c", doors: [{ front: 0, u: 5.88, width: 1.2, height: 2.72, foot: -0.42 }] },
   { id: "w67499280", family: "lace", layout: 3, accent: "#ffd9a0", doors: [{ front: 0, u: 9.52, width: 1.15, height: 3.6, foot: -0.38 }] },
   { id: "w67499283", family: "comb", layout: 1, accent: "#ff7a2f", doors: [], fixtures: [{ front: 0, u0: 5.99, u1: 6.39, y0: 1.88, y1: 2.18 }] },
-  { id: "w67499274", family: "order", layout: 2, accent: "#39ff8a", doors: [] },
-  { id: "w67499276", family: "capsule", layout: 5, accent: "#ffb000", metal: "#6b5a4c", doors: [{ front: 0, u: 3.81, width: 2.35, height: 2.58, foot: -0.29 }] },
+  { id: "w67499274", family: "order", layout: 2, accent: "#39ff8a", overlit: true, doors: [] },
+  { id: "w67499276", family: "capsule", layout: 5, accent: "#ffb000", doors: [{ front: 0, u: 3.81, width: 2.35, height: 2.58, foot: -0.29 }] },
   // The clinic: its third bay on the second and third floors waits for the patron saint's hologram (P4).
   { id: "w67499277", family: "comb", layout: 6, accent: "#57f0c0", metal: "#3f5b58", doors: [], clear: { bay: 2, rows: [2, 3] } },
   { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }] },
@@ -25,7 +25,7 @@ const DESIGNS: readonly FacadeDesign[] = [
   { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [] },
   { id: "w66330638", family: "order", layout: 7, accent: "#ffd9a0", doors: [] },
   { id: "w67498760", family: "comb", layout: 8, accent: "#ff7a2f", metal: "#4d4a4c", doors: [{ front: 1, u: 4.5, width: 2.75, height: 3.48, foot: -0.19 }, { front: 1, u: 13.5, width: 2.75, height: 3.52, foot: -0.23 }] },
-  { id: "r1156579", family: "capsule", layout: 9, accent: "#ff8a3c", doors: [] },
+  { id: "r1156579", family: "capsule", layout: 10, accent: "#ff8a3c", doors: [] },
 ];
 
 /** The table, for the tests and the reports. */

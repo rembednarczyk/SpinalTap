@@ -7,13 +7,14 @@ import { groundGlass, shopBoardsOn } from "../door-slots";
 import { doorwaysOn } from "../facade-plan";
 import type { P2 } from "../polygon";
 import { shopBlades } from "../sign-plan";
+import { drainpipes } from "../wall-clutter";
 import { venueBoards } from "../venue-plan";
 import type { FacadeDesign, FrontDoor } from "./family";
 import { wallGrid } from "./window-grid";
 
 /**
  * What already holds a wall of a front of 2077 (ADR-0143, P3a) before anything is built onto it: the game's doors and
- * neons, the shops' boards and blades, the banners, the plaque, the cables' ends, the billboards' and footbridges'. A stretch of the
+ * neons, the shops' boards and blades, the banners, the plaque, the drainpipes, the cables' ends, the billboards' and footbridges'. A stretch of the
  * wall in its own metres; the first to ask has it, so the order of the asking is the order of the rights.
  */
 
@@ -39,6 +40,9 @@ const THREADS: ReadonlySet<string> = new Set(["cable", "billboard"]);
 const CABLE_ROOM = 0.12;
 /** How far out a sign flat on a wall is read as hanging on it, and what a neon's plate takes before and behind its plane (m). */
 const PLATE = { reach: 0.9, thick: 0.06 } as const;
+
+/** A drainpipe down the wall (`streetWall` in `wall-clutter.ts`): its radius and how far out it stands (m). */
+const PIPE = { radius: 0.06, out: 0.12 } as const;
 
 /** The hologram of a clear stretch hangs from here out (m): over the frames, under it. */
 const CLEAR_FROM = 0.2;
@@ -164,10 +168,12 @@ export class Taken {
   /** Everything held on a building's walls before anything was built, wall by wall: its signs are read once for all of them. */
   static of(f: FacadeFrame, d: FacadeDesign | null, over: Overhead): (w: Wall, front: number) => Taken {
     const signs = signsHeld(f);
+    const pipes = drainpipes(f);
+    const down = (w: Wall): Held[] => pipes.flatMap((p) => (p.wall === w ? [{ what: "pipe", u0: p.u - PIPE.radius, u1: p.u + PIPE.radius, y0: f.b.foot - f.b.base, y1: f.eave - f.b.base, from: PIPE.out - PIPE.radius, to: PIPE.out + PIPE.radius }] : []));
     return (w, front) => {
       const doors = d?.doors.filter((x) => x.front === front) ?? [];
       const fixtures = (d?.fixtures ?? []).flatMap(({ front: on, ...at }): Held[] => (on === front ? [{ what: "fixture", ...at, from: 0, to: 0.2 }] : []));
-      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signs(w), ...clearHeld(f, w, d, front), ...overheadHeld(f, w, over)]);
+      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signs(w), ...down(w), ...clearHeld(f, w, d, front), ...overheadHeld(f, w, over)]);
     };
   }
 

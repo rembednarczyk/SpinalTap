@@ -7,8 +7,7 @@ import { isLandmarkFrame, planFarLandmark, planLandmarkCables, planLandmarkSigns
 import { type SignGround, planBuildingSigns } from "./sign-plan";
 import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
-import { behind, planFacade2077 } from "./facade2077/plan-near";
-import type { Overhead } from "./facade2077/taken";
+import { type Fronts2077, behind } from "./facade2077/plan-near";
 import { planFarVertical, planNearVertical } from "./vertical-plan";
 import { planWallClutter } from "./wall-clutter";
 
@@ -47,22 +46,22 @@ export const planFrameSigns = (signs: MeshSink, frames: readonly FacadeFrame[], 
 };
 
 /**
- * The detailed buildings of a cell; `place` takes the facade props (none on the low quality's `lite`). `over`, what
- * hangs over the cell's streets, builds the fronts of 2077 on the buildings of their table (ADR-0143); null: none.
+ * The detailed buildings of a cell; `place` takes the facade props (none on the low quality's `lite`). `fronts`: what the
+ * fronts of 2077 built on the buildings of their table (ADR-0143), in the sink from its start (`Fronts2077`); null: none.
  */
-export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, over: Overhead | null = null): void => {
+export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, fronts: Fronts2077["built"] | null = null): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
       planNearLandmark(sink, f);
       planLandmarkCables(sink, f);
       continue;
     }
-    planNearBuilding(sink, f, over !== null && designOf(f) !== null);
+    const front = fronts?.get(f);
+    planNearBuilding(sink, f, front !== undefined);
     doorwayFrames(sink, f);
     planNearVertical(sink, f, place);
-    const built = over && planFacade2077(sink, f, lite, over);
     // The clutter on the walls keeps off what is built there; its draws are the same either way.
-    const onWalls = built ? behind(f, built, place) : place;
+    const onWalls = front ? behind(f, front, place) : place;
     if (!lite) planWallClutter(sink, f, onWalls);
     if (!lite && onWalls && place) planFacadeExtras(f, onWalls, obstacles);
     if (place) planBladeHousings(f, place);

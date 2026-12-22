@@ -59,7 +59,9 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
   fr.box("balcony", u0, u1, y - SLAB, y, out, colors.stucco);
   fr.keep("balcony", u0, u1, b.y0, b.y1, 0, out);
   if (lite) {
-    fr.box("balcony", u0, u1, y + 0.08, y + RAIL, out - 0.02, colors.metal, { from: out - 0.05, faces: "", metal: true });
+    // A low dark panel and the rail over it: a full one hid the window and read as an empty board.
+    fr.box("balcony", u0, u1, y + 0.06, y + 0.6, out - 0.02, colors.dark, { from: out - 0.05, faces: "" });
+    fr.box("balcony", u0, u1, y + RAIL - 0.06, y + RAIL + 0.04, out - 0.02, colors.light, { from: out - 0.05, faces: "t" });
     return;
   }
   const wide = u1 - u0;
@@ -67,13 +69,13 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
   for (let k = 0; k < n; k++) {
     const u = u0 + 0.12 + ((wide - 0.24) * k) / (n - 1);
     // A bracket: deep under the slab, thin at the wall's foot of it.
-    fr.face([[u - 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB, out * 0.8], [u - 0.06, y - SLAB, out * 0.8]], [0, -out, BRACKET], colors.metal, true);
-    for (const s of [-1, 1]) fr.face([[u + s * 0.06, y - SLAB - BRACKET, 0], [u + s * 0.06, y - SLAB, out * 0.8], [u + s * 0.06, y - SLAB, 0], [u + s * 0.06, y - SLAB, 0]], [s, 0, 0], colors.metal, true);
+    fr.face([[u - 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB - BRACKET, 0.02], [u + 0.06, y - SLAB, out * 0.8], [u - 0.06, y - SLAB, out * 0.8]], [0, -out, BRACKET], colors.metal);
+    for (const s of [-1, 1]) fr.face([[u + s * 0.06, y - SLAB - BRACKET, 0], [u + s * 0.06, y - SLAB, out * 0.8], [u + s * 0.06, y - SLAB, 0], [u + s * 0.06, y - SLAB, 0]], [s, 0, 0], colors.metal);
   }
   // The rails, round the three sides.
   for (const [v0, v1] of [[y + 0.06, y + 0.11], [y + RAIL, y + RAIL + 0.06]] as const) {
-    fr.box("balcony", u0, u1, v0, v1, out, colors.metal, { from: out - 0.05, faces: "tb", metal: true });
-    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, colors.metal, { faces: "lrt", metal: true });
+    fr.box("balcony", u0, u1, v0, v1, out, colors.metal, { from: out - 0.05, faces: "tb" });
+    for (const [u, s] of [[u0, 1], [u1, -1]] as const) fr.box("balcony", Math.min(u, u + s * 0.04), Math.max(u, u + s * 0.04), v0, v1, out - 0.05, colors.metal, { faces: "lrt" });
   }
   const bars = Math.round(wide / look.bars);
   for (let k = 0; k <= bars; k++) {
@@ -81,15 +83,38 @@ export const balcony = (fr: Front, u0: number, u1: number, y: number, look: Balc
     const o = out - 0.015;
     // Every fourth bar is a post, wider than the others.
     const half = k % 4 === 0 ? 0.045 : 0.03;
-    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], colors.metal, true);
+    fr.face([[u - half, y, o], [u + half, y, o], [u + half, y + RAIL, o], [u - half, y + RAIL, o]], [0, 0, 1], colors.metal);
   }
   const deep = Math.max(2, Math.round(out / look.bars));
   for (const [u, s] of [[u0 + 0.01, -1], [u1 - 0.01, 1]] as const) {
     for (let k = 0; k < deep; k++) {
       const o = 0.05 + ((out - 0.1) * k) / deep;
-      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal, true);
+      fr.face([[u, y, o], [u, y, o + 0.06], [u, y + RAIL, o + 0.06], [u, y + RAIL, o]], [s, 0, 0], colors.metal);
     }
   }
   if (look.lamp) fr.box("glow", u0 + 0.2, u1 - 0.2, y + 0.02, y + 0.07, 0.05, colors.glow, { faces: "t" });
   if (look.leaves) leaves(fr, u0, u1, y, out, look.leaves, seed);
+};
+
+/** A guard over a window's lower part, where a cable leaves no room for a balcony: flat enough to hang under the cable's end (`UNDER_CABLES`). */
+export const GUARD = { from: 0.18, out: 0.28, high: 0.62, side: 0.16 } as const;
+
+/** The bounds of a guard before a pane, its floor under the window's sill. */
+export const guardBounds = (g: { readonly u0: number; readonly u1: number; readonly y0: number }) => ({ u0: g.u0 - GUARD.side, u1: g.u1 + GUARD.side, y0: g.y0 - 0.2, y1: g.y0 + GUARD.high });
+
+/** A window's guard: a shelf under the sill, a rail and bars before the pane, and what grows in it. */
+export const guard = (fr: Front, g: { readonly u0: number; readonly u1: number; readonly y0: number }, look: BalconyLook, colors: FrontColors, seed: number, lite: boolean): void => {
+  const { u0, u1, y0, y1 } = guardBounds(g);
+  const { from, out } = GUARD;
+  fr.keep("guard", u0, u1, y0, y1, from, out);
+  fr.box("guard", u0, u1, y0, y0 + 0.07, out, colors.metal);
+  fr.box("guard", u0, u1, y1 - 0.06, y1, out, colors.metal, { from: out - 0.05, faces: "tb" });
+  if (lite) return;
+  for (const u of [u0, u1 - 0.05]) fr.box("guard", u, u + 0.05, y0 + 0.07, y1, out, colors.metal, { from, faces: "lr" });
+  const bars = Math.round((u1 - u0) / look.bars);
+  for (let k = 1; k < bars; k++) {
+    const u = u0 + ((u1 - u0) * k) / bars;
+    fr.box("guard", u - 0.03, u + 0.03, y0 + 0.07, y1 - 0.06, out - 0.01, colors.metal, { from: out - 0.05, faces: "" });
+  }
+  if (look.leaves) leaves(fr, u0, u1, y1 - RAIL, out, look.leaves, seed);
 };

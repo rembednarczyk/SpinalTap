@@ -171,7 +171,7 @@ describe("what a wall holds (ADR-0143, P3a)", () => {
       return Taken.on(c.f, fronts(c)[0]!, c.d, 0, clinicCell().over).all;
     };
     const kinds = (id: string) => new Set(on(id).map((h) => h.what));
-    expect(kinds("w67499277")).toEqual(new Set(["doorway", "neon", "banner", "cable", "clear"]));
+    expect(kinds("w67499277")).toEqual(new Set(["doorway", "neon", "banner", "cable", "clear", "pipe"]));
     // KLINIKA over the clinic's door (ADR-0038), 2.75..3.65 m up.
     const klinika = on("w67499277").find((h) => h.what === "neon")!;
     expect([klinika.y0, klinika.y1].map((y) => +y.toFixed(2))).toEqual([2.75, 3.65]);

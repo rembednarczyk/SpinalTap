@@ -1,9 +1,9 @@
-import type { Rgba } from "../../mesh-sink";
+import { type Rgba, hexColor } from "../../mesh-sink";
 import type { FrontColors } from "./family";
 import type { Front } from "./front";
 import type { UpperGlass } from "./window-grid";
 
-/** What is built round the windows and along the wall of a front of 2077 (ADR-0143, P3a): frames, hoods, sills, pilasters, waves. */
+/** What is built round the windows and along the wall of a front of 2077 (ADR-0143, P3a): frames, hoods, sills, pilasters, ribs and conduits. */
 
 /** How far off a pane's edge its frame begins (m): never in its light, and no strip of plaster between. */
 export const FRAME_GAP = 0.005;
@@ -27,13 +27,13 @@ type Pane = Pick<UpperGlass, "u0" | "u1" | "y0" | "y1">;
 export const frameBounds = (g: Pane, s: FrameSize) => ({ u0: g.u0 - FRAME_GAP - s.side, u1: g.u1 + FRAME_GAP + s.side, y0: g.y0 - (s.sill > 0 ? 0.1 : 0), y1: g.y1 + FRAME_GAP + s.head });
 
 /** A frame round a pane: two jambs, the head over them, the sill. `flat` leaves out the jambs' outer sides, for the floors high up. */
-export const windowFrame = (fr: Front, g: Pane, s: FrameSize, color: Rgba, flat = false, metal = false): void => {
+export const windowFrame = (fr: Front, g: Pane, s: FrameSize, color: Rgba, flat = false): void => {
   const b = frameBounds(g, s);
   const head = g.y1 + FRAME_GAP;
-  fr.box("frame", b.u0, g.u0 - FRAME_GAP, g.y0, head, s.out, color, { faces: flat ? "r" : "lr", metal });
-  fr.box("frame", g.u1 + FRAME_GAP, b.u1, g.y0, head, s.out, color, { faces: flat ? "l" : "lr", metal });
-  fr.box("frame", b.u0, b.u1, head, b.y1, s.out, color, { faces: flat ? "b" : "lrb", metal });
-  if (s.sill > 0) fr.box("sill", b.u0 - 0.05, b.u1 + 0.05, g.y0 - 0.1, g.y0 - FRAME_GAP, s.sill, color, { faces: flat ? "tb" : "lrtb", metal });
+  fr.box("frame", b.u0, g.u0 - FRAME_GAP, g.y0, head, s.out, color, { faces: flat ? "r" : "lr" });
+  fr.box("frame", g.u1 + FRAME_GAP, b.u1, g.y0, head, s.out, color, { faces: flat ? "l" : "lr" });
+  fr.box("frame", b.u0, b.u1, head, b.y1, s.out, color, { faces: flat ? "b" : "lrb" });
+  if (s.sill > 0) fr.box("sill", b.u0 - 0.05, b.u1 + 0.05, g.y0 - 0.1, g.y0 - FRAME_GAP, s.sill, color, { faces: flat ? "tb" : "lrtb" });
 };
 
 /** The hoods over the windows. */
@@ -77,11 +77,14 @@ export const pilaster = (fr: Front, u0: number, u1: number, y0: number, y1: numb
   fr.box("pilaster", u0 + inset - 0.02, u1 - inset + 0.02, y1 - 0.4, y1 - 0.2, 0.18, color, { faces: "lrb" });
   fr.box("pilaster", u0 - 0.04, u1 + 0.04, y1 - 0.2, y1, 0.21, color, { faces: "lrb" });
   if (u1 - u0 < 0.36) return;
-  // Two flutes: dark strips a centimetre before the shaft, so they do not fight with it.
-  const third = (u1 - u0 - 2 * inset) / 3;
+  // One flute, wide enough to hold still as the view moves: a dark strip a centimetre before the shaft, so they do not fight.
+  const mid = (u0 + u1) / 2;
   const dark: Rgba = [color[0] * 0.55, color[1] * 0.55, color[2] * 0.55, color[3]];
-  for (const k of [1, 2]) fr.box("flute", u0 + inset + third * k - 0.025, u0 + inset + third * k + 0.025, y0 + 0.5, y1 - 0.55, 0.15, dark, { from: 0.14, faces: "" });
+  fr.box("flute", mid - 0.045, mid + 0.045, y0 + 0.5, y1 - 0.55, 0.15, dark, { from: 0.14, faces: "" });
 };
+
+/** Half a rib's width (m): thinner ones flickered from across the street. */
+const RIB = 0.05;
 
 /** Radiator ribs: upright fins every `step`, over `y0..y1`, out to `out`. */
 export const ribs = (fr: Front, part: string, u0: number, u1: number, y0: number, y1: number, out: number, step: number, color: Rgba): void => {
@@ -89,46 +92,28 @@ export const ribs = (fr: Front, part: string, u0: number, u1: number, y0: number
   const first = (u0 + u1 - (n - 1) * step) / 2;
   for (let k = 0; k < n; k++) {
     const u = first + k * step;
-    if (fr.taken.free(u - 0.035, u + 0.035, y0, y1, out)) fr.box(part, u - 0.035, u + 0.035, y0, y1, out, color, { faces: "lr", metal: true });
+    if (fr.taken.free(u - RIB, u + RIB, y0, y1, out)) fr.box(part, u - RIB, u + RIB, y0, y1, out, color, { faces: "lr" });
   }
 };
 
-/** A wave runs between these heights over its storey's floor, in storeys: over the panes' heads (0.8) where they stand, down between them. */
-export const WAVE = { low: 0.62, high: 0.98 } as const;
+/** What tells a patch from a board: cold metal whatever the building's own, dark rivets at its corners, rust run down from the upper two. */
+const PATCH = { steel: hexColor("#6f7f8c"), rust: hexColor("#7a4526"), rivet: 0.05 } as const;
 
-/** The line of a wave over a row of windows: metres over the ground floor at `u`, highest over each window's middle. */
-export const waveAt = (u: number, bay: number, low: number, high: number): number => (low + high) / 2 - ((high - low) / 2) * Math.cos((2 * Math.PI * u) / bay);
-
-/** A stucco roll in waves along the wall, over each window and down between them. */
-export const wave = (fr: Front, u0: number, u1: number, bay: number, low: number, high: number, color: Rgba): void => {
-  const step = bay / 8;
-  const thick = 0.26;
-  const out = 0.2;
-  const n = Math.max(1, Math.round((u1 - u0) / step));
-  for (let k = 0; k < n; k++) {
-    const a = u0 + ((u1 - u0) * k) / n;
-    const b = u0 + ((u1 - u0) * (k + 1)) / n;
-    const [ya, yb] = [waveAt(a, bay, low, high), waveAt(b, bay, low, high)];
-    if (!fr.taken.free(a, b, Math.min(ya, yb), Math.max(ya, yb) + thick, out)) continue;
-    const s = (yb - ya) / (b - a);
-    fr.face([[a, ya, out], [b, yb, out], [b, yb + thick, out], [a, ya + thick, out]], [0, 0, 1], color);
-    fr.face([[a, ya + thick, 0], [b, yb + thick, 0], [b, yb + thick, out], [a, ya + thick, out]], [-s, 1, 0], color);
-    fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], color);
-    fr.keep("wave", a, b, Math.min(ya, yb), Math.max(ya, yb) + thick, 0, out);
-  }
-};
-
-/** A sheet of metal patched onto the plaster, with its strip of rivets' shadow at the top. */
+/** A sheet of steel riveted onto the plaster. */
 export const patch = (fr: Front, u0: number, u1: number, y0: number, y1: number, colors: FrontColors): void => {
-  fr.box("patch", u0, u1, y0, y1, 0.035, colors.metal, { faces: "lrtb", metal: true });
-  fr.box("patch", u0 + 0.04, u1 - 0.04, y1 - 0.12, y1 - 0.08, 0.045, colors.dark, { from: 0.035, faces: "", metal: true });
+  fr.box("patch", u0, u1, y0, y1, 0.035, PATCH.steel, { faces: "lrtb" });
+  const { rivet: r } = PATCH;
+  for (const u of [u0 + 0.06, u1 - 0.06 - r]) {
+    fr.box("patch", u + 0.01, u + r - 0.01, y1 - 0.45, y1 - 0.06 - r, 0.042, PATCH.rust, { from: 0.035, faces: "" });
+    for (const y of [y0 + 0.06, y1 - 0.06 - r]) fr.box("patch", u, u + r, y, y + r, 0.05, colors.dark, { from: 0.035, faces: "" });
+  }
 };
 
 /** A conduit up the wall with its junction box at the foot: `REACH.low` at most, as people pass it. */
 export const conduit = (fr: Front, u: number, y0: number, y1: number, colors: FrontColors): void => {
-  fr.box("conduit", u - 0.035, u + 0.035, y0, y1, 0.09, colors.dark, { faces: "lr", metal: true });
+  fr.box("conduit", u - 0.035, u + 0.035, y0, y1, 0.09, colors.dark, { faces: "lr" });
 };
 export const junction = (fr: Front, u0: number, u1: number, y0: number, y1: number, colors: FrontColors): void => {
-  fr.box("junction", u0, u1, y0, y1, REACH.low, colors.metal, { faces: "lrtb", metal: true });
-  fr.box("junction", u0 + 0.05, u1 - 0.05, (y0 + y1) / 2 - 0.02, (y0 + y1) / 2 + 0.02, REACH.low, colors.dark, { from: REACH.low - 0.01, faces: "", metal: true });
+  fr.box("junction", u0, u1, y0, y1, REACH.low, colors.metal, { faces: "lrtb" });
+  fr.box("junction", u0 + 0.05, u1 - 0.05, (y0 + y1) / 2 - 0.02, (y0 + y1) / 2 + 0.02, REACH.low, colors.dark, { from: REACH.low - 0.01, faces: "" });
 };

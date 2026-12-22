@@ -27,6 +27,8 @@ export interface FacadeDesign {
   /** The accent's colour, and the metal's where the family's is not the building's. */
   readonly accent: string;
   readonly metal?: string;
+  /** A neon burns its wall white at night: its stucco is darker than the plaster (`OVERLIT`), and its shop's board has a dark plate behind it. */
+  readonly overlit?: true;
   /** Dried herbs hang from its balconies, not vines. */
   readonly herbs?: true;
   /** The doors on its fronts by the front's index among them (in the outline's order). */
@@ -39,6 +41,8 @@ export interface FacadeDesign {
 
 /** How much lighter the stucco is than the plaster it lies on: darker, it was lost on the wall at night. */
 export const STUCCO = 1.4;
+/** And how much darker on a wall its own neon burns white (`FacadeDesign.overlit`). */
+export const OVERLIT = 0.55;
 
 /** The metal of a family (`FacadeDesign.metal` over it). */
 const METAL: Readonly<Record<Family, string>> = { comb: "#5a4438", order: "#4a4c50", lace: "#22262b", capsule: "#66747f", wave: "#4b3a36" };
@@ -55,9 +59,9 @@ export interface FrontColors {
 const scaled = (c: Rgba, k: number): Rgba => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1), c[3]];
 
 /** The plaster's stucco. */
-export const stuccoOf = (plaster: string): Rgba => scaled(hexColor(plaster), STUCCO);
+export const stuccoOf = (plaster: string, overlit = false): Rgba => scaled(hexColor(plaster), overlit ? OVERLIT : STUCCO);
 
 export const frontColors = (f: FacadeFrame, d: FacadeDesign): FrontColors => {
   const metal = hexColor(d.metal ?? METAL[d.family]);
-  return { stucco: stuccoOf(f.style.plaster), metal, dark: scaled(metal, 0.5), light: scaled(metal, 1.35), glow: hexColor(d.accent, DRESS_FLAG.lit) };
+  return { stucco: stuccoOf(f.style.plaster, d.overlit), metal, dark: scaled(metal, 0.5), light: scaled(metal, 1.35), glow: hexColor(d.accent, DRESS_FLAG.lit) };
 };

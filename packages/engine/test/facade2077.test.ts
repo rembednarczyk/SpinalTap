@@ -5,13 +5,15 @@ import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, seedBin, trimBa
 import { designOf, isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
+import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
+import { groundGlass } from "../src/renderer/mapcity/door-slots";
 import { stuccoOf } from "../src/renderer/mapcity/facade2077/family";
-import type { Block } from "../src/renderer/mapcity/facade2077/front";
-import { OVERHEAD, REACH, WAVE, waveAt } from "../src/renderer/mapcity/facade2077/parts";
-import { type Built, planFacade2077, slotBlocked } from "../src/renderer/mapcity/facade2077/plan-near";
+import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
+import { FRAME_GAP, OVERHEAD, REACH } from "../src/renderer/mapcity/facade2077/parts";
+import { type Built, planFacade2077, planFronts2077, slotBlocked } from "../src/renderer/mapcity/facade2077/plan-near";
 import { CLEAR, type Held, NO_FRONT, type Overhead, Taken, UNDER_CABLES } from "../src/renderer/mapcity/facade2077/taken";
-import { COVER, TUBE_CLEAR } from "../src/renderer/mapcity/facade2077/trim";
-import { upperGlass, wallGrid } from "../src/renderer/mapcity/facade2077/window-grid";
+import { COVER, LEAST_RUN, LEDGE, TUBE_CLEAR, ledgeRuns } from "../src/renderer/mapcity/facade2077/trim";
+import { upperGlass } from "../src/renderer/mapcity/facade2077/window-grid";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { shaderGlass } from "./facade-glass-mask";
 import { type FrontCase, clinicCell } from "./facade2077-fixture";
@@ -64,20 +66,37 @@ describe("the frames round the windows (ADR-0143, P3a)", () => {
       }
       // What lies on the wall lies on plaster: no flat piece covers a painted pane.
       for (const b of blocks) {
-        if (b.to > 0.3 || b.part === "capsule" || b.part === "glow" || b.part === "balcony" || b.part === "wave") continue;
+        if (b.to > 0.3 || b.part === "capsule" || b.part === "glow" || b.part === "balcony" || b.part === "guard") continue;
         for (const [k, i] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]] as const) {
           const p = { x: b.u0 + 0.002 + (b.u1 - b.u0 - 0.004) * k, y: b.y0 + 0.002 + (b.y1 - b.y0 - 0.004) * i };
-          if (p.y > f.ground) expect(shaderGlass(p, meta), say({ f, d }, b)).toBeNull();
+          // A doorway's portal alone lies on panes, on those the doorway cuts.
+          if (p.y > f.ground || !((b.part === "portal" || b.part === "transom") && doorwaysOn(w, f.b.doorways ?? []).length > 0)) expect(shaderGlass(p, meta), say({ f, d }, b)).toBeNull();
         }
       }
     });
     expect(framed / all).toBeGreaterThan(0.8);
-    // A wave's bounds are a box round a slope: its line itself runs over the panes' heads.
-    for (const c of planned()) {
-      if (c.d.family !== "wave") continue;
-      const g = wallGrid(c.f, fronts(c)[0]!)!;
-      for (const u of [0.3, 0.4, 0.5, 0.6, 0.7]) expect(waveAt(u * g.bay, g.bay, WAVE.low * g.storey, WAVE.high * g.storey)).toBeGreaterThan(0.8 * g.storey);
-    }
+  });
+
+  it("frames the ground floor's panes as near: a jamb within a centimetre of the glass, none on it", () => {
+    let jambs = 0;
+    each(({ f, d }, w, blocks, front) => {
+      if (front < 0) return;
+      for (const g of groundGlass(f, w)) {
+        if (g.u0 > w.length - 0.1) continue;
+        // Beside the pane: what ends or begins within the widest gap a jamb could leave.
+        for (const b of blocks) {
+          if (b.part !== "shop-frame" || b.y1 - b.y0 < 0.5 || b.y0 > g.y1 || b.y1 < g.y0) continue;
+          const gap = Math.abs(b.u1 - g.u0) < 0.06 ? g.u0 - b.u1 : Math.abs(b.u0 - g.u1) < 0.06 ? b.u0 - g.u1 : null;
+          if (gap === null) continue;
+          jambs++;
+          expect(gap, say({ f, d }, b)).toBeCloseTo(FRAME_GAP, 6);
+        }
+        for (const b of blocks) if (b.part === "shop-frame" && b.u1 - b.u0 > 0.5 && b.u0 < g.u1 && b.u1 > g.u0) expect(b.y0 - g.y1, say({ f, d }, b)).toBeCloseTo(FRAME_GAP, 6);
+      }
+    });
+    expect(jambs).toBeGreaterThan(40);
+    expect(FRAME_GAP).toBeGreaterThanOrEqual(0);
+    expect(FRAME_GAP).toBeLessThanOrEqual(0.01);
   });
 });
 
@@ -89,15 +108,165 @@ const crossed = (f: FacadeFrame, w: Wall, d: FrontCase["d"], front: number, b: B
     .filter((h) => !(b.to <= UNDER_CABLES && (h.what === "cable" || h.what === "billboard")));
 
 describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
-  it("cuts no door, neon, board, plaque, cable, billboard or house plate", () => {
+  it("cuts no door, neon, board, plaque, pipe, cable, billboard or house plate", () => {
     const found: string[] = [];
     const held = new Set<string>();
+    const eaves = new Set<string>();
     each((c, w, blocks, front) => {
       for (const h of Taken.on(c.f, w, c.d, front, clinicCell().over).all) held.add(h.what);
-      for (const b of blocks) if (b.part !== "cornice" && b.part !== "bracket") for (const h of crossed(c.f, w, c.d, front, b)) found.push(`${say(c, b)} in ${h.what} u ${h.u0.toFixed(2)}..${h.u1.toFixed(2)} y ${h.y0.toFixed(2)}..${h.y1.toFixed(2)}`);
+      for (const b of blocks) {
+        for (const h of crossed(c.f, w, c.d, front, b)) {
+          // A plate lies on the wall behind a neon's and a board's, which hang 6 and 10 cm off it.
+          if ((b.part === "transom" || b.part === "backing") && (h.what === "neon" || h.what === "board" || h.what === "doorway")) continue;
+          // The cornices run past a drainpipe, as the old ones do; the ledge under the clinic's hologram.
+          if ((b.part === "cornice" || b.part === "ledge") && h.what === "pipe") continue;
+          // A cable tied at the eave goes through the cornice there, as through the old one.
+          if (b.part === "cornice" && (h.what === "cable" || h.what === "billboard")) {
+            eaves.add(c.d.id);
+            continue;
+          }
+          found.push(`${say(c, b)} in ${h.what} u ${h.u0.toFixed(2)}..${h.u1.toFixed(2)} y ${h.y0.toFixed(2)}..${h.y1.toFixed(2)}`);
+        }
+      }
     });
-    expect([...held].sort()).toEqual(["banner", "billboard", "board", "cable", "clear", "door", "doorway", "fixture", "gate", "neon", "plaque"]);
+    expect([...held].sort()).toEqual(["banner", "billboard", "board", "cable", "clear", "door", "doorway", "fixture", "gate", "neon", "pipe", "plaque"]);
     expect(found).toEqual([]);
+    expect([...eaves].sort()).toEqual(["w67499276", "w67499295"]);
+  });
+
+  it("run through each other nowhere but where one stands on the other", () => {
+    /** Pairs that touch as built: a balcony's and an awning's bounds are mostly air, and the rest are one piece on another. */
+    const joined = new Set([
+      ...["frame", "sill", "glow", "ledge"].map((p) => `balcony+${p}`), "awning+shop-frame", "bracket+cornice", "bracket+ledge", "bracket+glow",
+      "canopy+glow", "capsule+glow", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame",
+    ].map((p) => p.split("+").sort().join("+")));
+    const found: string[] = [];
+    const deep = (a: Block, b: Block): boolean =>
+      Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) > 0.02 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.02 && Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.015;
+    each((c, _, blocks) => {
+      for (const [i, a] of blocks.entries()) for (const b of blocks.slice(i + 1)) if (a.part !== b.part && !joined.has([a.part, b.part].sort().join("+")) && deep(a, b)) found.push(`${say(c, a)} / ${say(c, b)}`);
+    });
+    expect(found).toEqual([]);
+  });
+
+  it("puts every post and bracket on a ledge, and no stump of a ledge beside a neon", () => {
+    let [posts, brackets] = [0, 0];
+    each((c, w, blocks) => {
+      const slabs = blocks.filter((b) => b.part === "ledge" && b.to > 0.3);
+      for (const s of slabs) if (s.u1 - s.u0 < w.length - 1e-6) expect(s.u1 - s.u0, say(c, s)).toBeGreaterThanOrEqual(1.3);
+      const by = (b: Block, y: number) => slabs.some((s) => s.u0 <= b.u0 + 1e-6 && s.u1 >= b.u1 - 1e-6 && Math.abs((y > c.f.ground + 0.1 ? s.y1 : s.y0) - y) < 0.15);
+      for (const b of blocks) {
+        if (b.part === "post") {
+          posts++;
+          expect(by(b, b.to > 0 && b.y0 < c.f.ground + 0.3 ? b.y0 : c.f.ground + 0.25), say(c, b)).toBe(true);
+        }
+        if (b.part === "bracket" && b.y1 < c.f.ground + 0.15) {
+          brackets++;
+          expect(by(b, c.f.ground), say(c, b)).toBe(true);
+        }
+      }
+    });
+    expect(posts).toBeGreaterThan(10);
+    expect(brackets).toBeGreaterThan(8);
+    expect(LEAST_RUN).toBe(1.3);
+  });
+
+  it("breaks the ledge off at a neon, and leaves out what is left of it under 1.3 m", () => {
+    const { f, d } = clinicCell().fronts.find((x) => x.d.id === "w67499277")!;
+    const w = fronts({ f, d })[0]!;
+    const runsBy = (left: number) => ledgeRuns(new Front(new MeshSink(), f, w, new Taken([{ what: "neon", u0: left, u1: 5, y0: f.ground - 0.5, y1: f.ground + 0.5, from: 0, to: 0.12 }])));
+    expect(runsBy(1.25)).toEqual([[5, w.length]]);
+    expect(runsBy(1.35)).toEqual([[0, 1.35], [5, w.length]]);
+  });
+
+  it("keeps the pilasters, plinths and frames beside a drainpipe", () => {
+    let pipes = 0;
+    each((c, w, blocks, front) => {
+      for (const h of Taken.on(c.f, w, c.d, front, clinicCell().over).all) {
+        if (h.what !== "pipe") continue;
+        pipes++;
+        const u = (h.u0 + h.u1) / 2;
+        expect(Math.min(u, w.length - u)).toBeCloseTo(0.25, 6);
+        for (const b of blocks) if (!["cornice", "ledge"].includes(b.part) && b.to > 0.06) expect(b.u1 <= u - 0.06 || b.u0 >= u + 0.06, say(c, b)).toBe(true);
+      }
+    });
+    // On the grand order of Hotel Vanilla too, whose first pilaster would stand in it.
+    expect(pipes).toBeGreaterThan(6);
+    const vanilla = planned().find((c) => c.d.id === "w66330638")!;
+    const first = vanilla.built.get(fronts(vanilla)[0]!)!.filter((b) => b.part === "pilaster").reduce((u, b) => Math.min(u, b.u0), Infinity);
+    expect(first).toBeGreaterThan(0.31);
+    expect(first).toBeLessThan(0.5);
+  });
+
+  it("gives each doorway of the game a portal of two jambs, and covers what its cut left of the panes over it", () => {
+    let doorways = 0;
+    each((c, w, blocks, front) => {
+      if (front < 0) return;
+      for (const o of doorwaysOn(w, c.f.b.doorways ?? [])) {
+        doorways++;
+        const [u0, u1, top] = [o.u0 - 0.14, o.u1 + 0.14, o.top - c.f.b.base + 0.14];
+        const jambs = blocks.filter((b) => b.part === "portal" && b.y1 - b.y0 > 1.5 && (Math.abs(b.u1 - u0) < 1e-6 || Math.abs(b.u0 - u1) < 1e-6));
+        expect(jambs, c.d.id).toHaveLength(2);
+        for (const b of jambs) {
+          expect(b.u1 - b.u0).toBeGreaterThanOrEqual(0.12);
+          expect(b.u1 - b.u0).toBeLessThanOrEqual(0.16);
+          expect(b.y0 + c.f.b.base).toBeLessThan(c.f.b.foot);
+        }
+        const plates = blocks.filter((b) => (b.part === "portal" || b.part === "transom") && b.u0 <= u0 && b.u1 >= u1);
+        const meta = frameWallMeta(c.f, w) as [number, number];
+        for (let y = top + 0.01; y < c.f.ground; y += 0.01) {
+          if (shaderGlass({ x: (u0 + u1) / 2, y }, meta) || shaderGlass({ x: u0 + 0.05, y }, meta) || shaderGlass({ x: u1 - 0.05, y }, meta)) expect(plates.some((b) => b.y0 <= y && b.y1 >= y), `${c.d.id} ${y.toFixed(2)}`).toBe(true);
+        }
+      }
+    });
+    expect(doorways).toBe(2);
+  });
+
+  it("keeps the lace's rhythm: a balcony or a window's guard on every other bay at least", () => {
+    let seen = 0;
+    each((c, w, blocks, front) => {
+      if (front < 0 || c.d.family !== "lace" || w.length < 6) return;
+      seen++;
+      const glass = upperGlass(c.f, w);
+      const bays = Math.max(...glass.map((g) => g.bay)) + 1;
+      const hung = glass.filter((g) => blocks.some((b) => (b.part === "balcony" || b.part === "guard") && b.u0 <= g.u0 && b.u1 >= g.u1 && b.y0 < g.y0 && b.y1 > g.y0 + 0.3));
+      expect(new Set(hung.map((g) => g.bay)).size, c.d.id).toBeGreaterThanOrEqual(bays / 2);
+    });
+    expect(seen).toBe(4);
+  });
+
+  it("hangs no radiator beside a balcony, where it read as the end of its rail", () => {
+    let radiators = 0;
+    each((c, _, blocks) => {
+      if (c.d.family !== "comb") return;
+      const balconies = blocks.filter((b) => b.part === "balcony");
+      for (const r of blocks.filter((b) => b.part === "fin" && b.y0 > c.f.ground + 0.5 && b.y1 < c.f.ground + 4 && b.to === 0.14)) {
+        radiators++;
+        for (const b of balconies) if (b.y0 < r.y1 && b.y1 > r.y0) expect(Math.max(b.u0 - r.u1, r.u0 - b.u1), say(c, r)).toBeGreaterThanOrEqual(0.45);
+      }
+    });
+    expect(radiators).toBeGreaterThan(1);
+  });
+
+  it("draws nothing inside a capsule", () => {
+    for (const c of planned()) {
+      if (c.d.family !== "capsule") continue;
+      for (const [, blocks] of c.built) {
+        const body = blocks.find((b) => b.part === "capsule");
+        if (body) for (const b of blocks) if (!["capsule", "glow"].includes(b.part)) expect(b.u1 <= body.u0 || b.u0 >= body.u1 || b.y1 <= body.y0 || b.y0 >= body.y1, say(c, b)).toBe(true);
+      }
+    }
+    expect(CLEAR).toBeGreaterThanOrEqual(0.04);
+    expect(CLEAR).toBeLessThanOrEqual(0.1);
+  });
+
+  it("puts the ornament of the strip over the shops over two windows at least, or over none", () => {
+    each((c, _, blocks) => {
+      const count = (part: string) => blocks.filter((b) => b.part === part).length;
+      expect(count("arch"), c.d.id).not.toBe(1);
+      expect(count("panel"), c.d.id).not.toBe(1);
+    });
+    expect(planned().flatMap((c) => [...c.built.values()].flat()).filter((b) => b.part === "arch").length).toBeGreaterThan(1);
   });
 
   it("stands out 12 cm at most where people walk, 95 cm over them, its balconies and bays from 2.9 m up", () => {
@@ -114,12 +283,14 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
       }
     });
     expect(over).toBeGreaterThan(20);
-    // The lowest of them hang as low as they may: higher, the first storeys would lose theirs.
-    expect(lowest).toBeLessThan(3.2);
+    // The lowest of them, the bay of w67499295, comes down to a centimetre over the ledge: higher, the first storeys would lose theirs.
+    const low = clinicCell().fronts.find((x) => x.d.id === "w67499295")!.f;
+    expect(lowest).toBeCloseTo(low.ground + LEDGE.top + 0.01, 6);
     expect(REACH.low).toBeLessThanOrEqual(0.12);
     expect(REACH.under).toBeGreaterThanOrEqual(2.5);
     expect(REACH.high).toBeLessThanOrEqual(0.95);
     expect(OVERHEAD).toBeGreaterThanOrEqual(2.9);
+    expect(OVERHEAD).toBeLessThanOrEqual(3.1);
   });
 
   it("hangs its balconies as people build them: a floor a hand thick, its brackets under it, the rail at a waist's height and more", () => {
@@ -187,9 +358,16 @@ describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
       }
       expect(lit / area, c.d.id).toBeLessThanOrEqual(0.02);
       const luma = (k: readonly number[]) => 0.2126 * k[0]! + 0.7152 * k[1]! + 0.0722 * k[2]!;
-      expect(luma(stuccoOf(c.f.style.plaster)) / luma(hexColor(c.f.style.plaster)), c.d.id).toBeGreaterThanOrEqual(1.2);
+      const over = luma(stuccoOf(c.f.style.plaster, c.d.overlit)) / luma(hexColor(c.f.style.plaster));
+      if (c.d.overlit) {
+        // On the wall its own neon burns white the stucco is told apart by its dark.
+        expect(over, c.d.id).toBeLessThanOrEqual(0.7);
+        expect(over, c.d.id).toBeGreaterThanOrEqual(0.4);
+        continue;
+      }
+      expect(over, c.d.id).toBeGreaterThanOrEqual(1.2);
       // Not so light that the day washes the plaster's own colour out of it.
-      expect(luma(stuccoOf(c.f.style.plaster)) / luma(hexColor(c.f.style.plaster)), c.d.id).toBeLessThanOrEqual(1.5);
+      expect(over, c.d.id).toBeLessThanOrEqual(1.5);
     }
   });
 });
@@ -199,10 +377,11 @@ const meshText = (s: MeshSink): string => JSON.stringify([s.positions, s.normals
 
 describe("the fronts in their cell (ADR-0143, P3a)", () => {
   const plan = (frames: readonly FacadeFrame[], over: Overhead | null) => {
-    const sink = new MeshSink();
     const slots: PropSlot[] = [];
-    planNearFrames(sink, frames, false, (s) => slots.push(s) > 0, () => [], over);
-    return { sink, slots };
+    const planned = over && planFronts2077(frames, false, over);
+    const near = new MeshSink(planned?.sink);
+    planNearFrames(near, frames, false, (s) => slots.push(s) > 0, () => [], planned?.built);
+    return { sink: near, slots };
   };
 
   it("are off unless asked for, and change no building off their table", () => {
@@ -216,6 +395,12 @@ describe("the fronts in their cell (ADR-0143, P3a)", () => {
       return meshText(sink);
     };
     expect(far(others, true)).toBe(far(others));
+    // A building with a doorway of the game off the table: its windows start at the doorway, near and far, as before.
+    const clinic = clinicCell().fronts.find((x) => x.d.id === "w67499277")!.f;
+    const stranger = [{ ...clinic, b: { ...clinic.b, look: clinic.b.look ^ 1 } }];
+    expect(designOf(stranger[0]!)).toBeNull();
+    expect(meshText(plan(stranger, over).sink)).toBe(meshText(plan(stranger, null).sink));
+    expect(far(stranger, true)).toBe(far(stranger));
     // The far block keeps the near one's windows: they run on past the doorways of the clinic and Neon Koi.
     expect(far(frames, true)).not.toBe(far(frames));
   });
