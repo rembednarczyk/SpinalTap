@@ -14,7 +14,6 @@ import { SpeedLines } from "../npr/speed-lines";
 import { NIGHT_RIG } from "../npr/lighting";
 import { MoonShadow } from "../npr/moon-shadow";
 import { type QualityTier, WET_PRESETS, qualityTier } from "../npr/quality";
-import { type CityLook, shownLook } from "../npr/city-look";
 import { ToonMaterials } from "../npr/toon-material";
 import { Atmosphere } from "./atmosphere";
 import { syncWake } from "./clips/wake-clip";
@@ -91,7 +90,7 @@ export interface RendererOptions {
    */
   readonly detailTextures?: string | null;
   /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
-  readonly look?: CityLook;
+  readonly look?: ToonMaterials["cityLook"];
 }
 
 /** The effects over the whole frame the game sets (ADR-0030): hits, quickhacks, heat, the scanner; the fog for the map preview. */
@@ -212,7 +211,7 @@ export class BabylonRenderer implements RenderPort {
   ) {
     const { scene } = stage;
     const tier = qualityTier(stage.options.quality);
-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, shownLook(options.look, tier.lineArt));
+    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
     const high = tier.shadowMap > 1024;
     // Before any material: the wet presets compile with the probe in them.
     const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];

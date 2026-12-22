@@ -1,5 +1,5 @@
 import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
-import { type CityLook, TODAY_LOOK } from "./city-look";
+import { type CityLook, shownLook } from "./city-look";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
@@ -47,6 +47,8 @@ export class ToonMaterials {
   private readonly materials = new Map<string, ShaderMaterial>();
   private readonly lights = new ToonPointLights();
   private readonly env = new ToonEnvironment();
+  /** The parts of the trial look of the city compiled in (ADR-0143). */
+  readonly cityLook: CityLook;
   private readonly look: ToonSceneUniforms;
   /** Wet street tint and the lamps it mirrors (ADR-0084). */
   readonly wet = new ToonWetGround(this.materials);
@@ -59,9 +61,11 @@ export class ToonMaterials {
     rig: LightingRig = NIGHT_RIG,
     /** The folder of the detail textures (ADR-0092); without it they stay grey. */
     detailFolder: string | null = null,
-    /** The parts of the trial look of the city compiled in (ADR-0143). */
-    readonly cityLook: CityLook = TODAY_LOOK,
+    look?: CityLook,
+    /** The line-art pass draws over the materials, so the look's ink has who draws it. */
+    lineArt = true,
   ) {
+    this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
     this.detail = new DetailTextures(scene);
     this.detail.setSwap((sampler, tex) => {
