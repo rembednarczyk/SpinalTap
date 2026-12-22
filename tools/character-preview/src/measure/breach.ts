@@ -36,8 +36,8 @@ const samples = ({ positions, indices }: Triangles): Float64Array => {
 const boneOf = (part: NamedTriangles, at: number): number => part.bones[at < part.positions.length ? at / 3 : part.indices[at - part.positions.length]!] ?? -1;
 
 /**
- * Every pair once, by the deeper of its two sides, deepest first. `rest` and `posed` hold the same parts with the same vertices in both poses. A point
- * nearest to an open edge (a cuff, a hem) has no side and is left out.
+ * Every pair once, by the deeper of its two sides, deepest first. `rest` and `posed` hold the same parts with the
+ * same vertices in both poses. A point nearest to an open edge (a cuff, a hem) has no side and is left out.
  */
 export const breaches = (rest: readonly NamedTriangles[], posed: readonly NamedTriangles[]): Breach[] => {
   const out: Breach[] = [];

@@ -6,7 +6,7 @@ import { feetOver } from "../src/measure/feet.ts";
 import { bodySize, tape } from "../src/measure/girths.ts";
 import { LIMITS, figureReport } from "../src/measure/report.ts";
 import { Surface } from "../src/measure/surface.ts";
-import { box, insideOut, shapeOf, shifted, tube } from "./shapes.ts";
+import { box, insideOut, joined, shapeOf, shifted, tube } from "./shapes.ts";
 
 const FACTS: FigureFacts = { headHeight: 1.5, hipHeight: 0.9, masculine: false, springs: false, face: [], meshes: 2, triangles: 24 };
 
@@ -85,7 +85,9 @@ describe("parts that go into each other", () => {
   });
 
   it("leave out points past a cuff's edge", () => {
-    const sleeve = tube("rękaw", 0, [0, 1, 0], 0.3, 0.06);
+    // Both sleeves are one part, so its box goes on past the cuff.
+    const [near, far] = [tube("rękawy", 0, [0, 1, 0], 0.3, 0.06), tube("rękawy", 0, [0.5, 1, 0], 0.3, 0.06)];
+    const sleeve = joined(near, far);
     const hand = box("dłoń", [0.31, 0.98, -0.02], [0.4, 1.02, 0.02], 2);
     expect(breaches([sleeve, hand], [sleeve, shifted(hand, [0, 0.03, 0])])).toEqual([]);
     // From over the cuff's radius to under it, 1 cm past its edge: beside the opening, not in the sleeve.
@@ -246,14 +248,7 @@ describe("the report's limits", () => {
     const plates = (turned: number) => {
       const a = box("płyty", [-0.3, 1, -0.3], [0.3, 1.02, 0.3], 2);
       const b = insideOut(box("płyty", [-0.3 * turned, 1.4, -0.3 * turned], [0.3 * turned, 1.42, 0.3 * turned], 2), true);
-      const join = {
-        ...a,
-        positions: Float32Array.of(...a.positions, ...b.positions),
-        normals: Float32Array.of(...a.normals, ...b.normals),
-        indices: Uint32Array.of(...a.indices, ...b.indices.map((i) => i + a.positions.length / 3)),
-        bones: new Int16Array(a.bones.length + b.bones.length),
-      };
-      return figureReport(FACTS, shapeOf([join], bones), []);
+      return figureReport(FACTS, shapeOf([joined(a, b)], bones), []);
     };
     const [less, more] = [plates(0.9), plates(1.15)];
     expect(less.facing[0]!.behind).toBeGreaterThan(35);

@@ -61,6 +61,15 @@ const part = (name: string, positions: number[], normals: number[], indices: num
 
 export const shifted = <P extends FigurePart>(p: P, by: Point): P => ({ ...p, positions: p.positions.map((x, i) => x + by[i % 3]!) });
 
+/** Two shapes as one part, by the name of the first. */
+export const joined = (a: FigurePart, b: FigurePart): FigurePart => ({
+  ...a,
+  positions: Float32Array.of(...a.positions, ...b.positions),
+  normals: Float32Array.of(...a.normals, ...b.normals),
+  indices: Uint32Array.of(...a.indices, ...b.indices.map((i) => i + a.positions.length / 3)),
+  bones: Int16Array.of(...a.bones, ...b.bones),
+});
+
 /** The triangles turned over; `normals` turns those too, as an author who flips a whole part does. */
 export const insideOut = (p: FigurePart, normals: boolean): FigurePart => {
   const indices = p.indices.slice();
