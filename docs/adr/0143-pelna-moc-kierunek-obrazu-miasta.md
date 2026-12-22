@@ -33,9 +33,17 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
 | P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek | M | P1 |
 | P2 | włączenie P1 i P1b dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1, P1b |
+| P1c | **mokra ulica**: bruk i jezdnia odbijają witryny, szyldy i lampiony jak w wizji, z kołami światła lamp na wierzchu. Próba co najmniej dwóch dróg (odbicie liczone z płaszczyzny fasad, drugi przebieg sceny w niskiej rozdzielczości) z kosztem | M | P1; pomiar na telefonie |
 | P3 | **elewacje 2077**: kamienice i bloki dostają nowe wersje elewacji (okna z ościeżem, balkony, gzymsy, attyki, sieć stiukowa, portale, nadbudowy). Szkice przyjęte przez użytkownika 22.12. Najpierw Krakowskie przy klinice, potem dzielnica po dzielnicy | L | projekt z pomiarem kosztu; nie czeka na P2 |
 | P4 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | P3 na tych dwóch budynkach |
 | P5 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
+| P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | P3a |
+| P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
+
+**Bramka zgodności z wizją (22.12).** Użytkownik zapytał, czy gra będzie wyglądała jak wizja. Porównanie wizji, gry i próby P1 z tych samych kamer pokazało, że P1 zmienia mało, a plan nie obejmował mokrego bruku, drzew ani widoku na dachy; stąd P1c, P3g i P3h (propozycja orkiestratora).
+- Po każdym etapie powstaje ten sam arkusz: wizja, gra przed, gra po, z kamer `zdobienia`, `prog`, `dachy` i `mega`. Dostaje go użytkownik.
+- Niezależna osoba ocenia w skali 0 do 10: detal elewacji, mokrą ulicę, światło i mrok, kreskę i fakturę farby, zieleń, plan daleki. Każda cecha poniżej 7 dostaje zadanie albo zapisany powód odstępstwa.
+- Miasto przy klinice nie jest uznane za gotowe, dopóki każda cecha nie ma co najmniej 7. Świadome odstępstwa: mroczniej niż w wizji, dzisiejsze megabudowle, prawdziwe obrysy i zabytki.
 
 **Elewacje 2077 (P3), zasady:**
 - Elewacje niosą mrok z punktu 2 decyzji: ślady zużycia i ciemne piętra należą do każdej rodziny.
