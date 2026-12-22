@@ -44,15 +44,14 @@ describe("a patrol car whose crew is dead (G-1391)", () => {
       }
     });
 
-  it("with one of the two left, or both, it has: whoever is back in it sees her (seed 9)", () => {
-    for (const dead of [[0], [1], []]) {
+  for (const [dead, who] of [[[0], "the other"], [[1], "the driver"], [[], "both"]] as const)
+    it(`with ${who} left, it has: whoever is back in it sees her (seed 9)`, () => {
       const sim = back(9, dead);
       for (const g of [sim, load(saveOf(sim))]) {
         beforeCar(g, 8);
-        expect(sees(g), `dead ${dead.join()}`).toBe(true);
+        expect(sees(g)).toBe(true);
       }
-    }
-  });
+    });
 
   it("its crew out, dead or alive, nobody in it sees her (seed 9)", () => {
     const sim = called(9);
@@ -113,15 +112,16 @@ describe("a shot into a patrol car with its crew in it on a call (G-1893)", () =
     expect(assaults.filter((r) => r.crime === "assault")).toHaveLength(1);
   });
 
-  it("is one while anybody sits in it: not with its crew out, dead or alive, nor dead at all; with one of them back in it (seed 9)", () => {
-    const crewed = (sim: Simulation): boolean => policeCarsOf(ctxOf(sim)).find((c) => c.id === unitOf(sim)!.id)!.crewed;
+  const crewed = (sim: Simulation): boolean => policeCarsOf(ctxOf(sim)).find((c) => c.id === unitOf(sim)!.id)!.crewed;
+  it("is one while anybody sits in it: not with its crew out (seed 9)", () => {
     const sim = called(9);
     until(sim, () => stage(sim) === "respond");
     expect(crewed(sim)).toBe(true);
     until(sim, () => stage(sim) === "engage" && unitOf(sim)!.acts.length === 0);
     expect(crewed(sim)).toBe(false);
-    for (const [dead, is] of [[[0, 1], false], [[0], true], [[1], true], [[], true]] as const) expect(crewed(back(9, dead)), `dead ${dead.join()}`).toBe(is);
   });
+  for (const [dead, is, who] of [[[0, 1], false, "none, its crew dead"], [[0], true, "one with the other back in it"], [[1], true, "one with the driver back in it"], [[], true, "one with both back in it"]] as const)
+    it(`is ${who} (seed 9)`, () => expect(crewed(back(9, dead))).toBe(is));
 
   it("into one whose crew is dead is none", () => {
     const { sim, assaults } = parked(true);
@@ -174,13 +174,13 @@ describe("a patrol car back on the hunt after its call (G-1896)", () => {
     expect(until(sim, () => !sim.session.police.units.some((u) => u.id === id), 5)).toBe(true);
   });
 
-  it("lets out as many as got back in: one of two with the other dead, two with neither (seed 9)", () => {
-    for (const [dead, out] of [[[0], 1], [[1], 1], [[], 2]] as const) {
+  // A ride of its own each, so a test each: one of two with the other dead, two with neither.
+  for (const [dead, out] of [[[0], 1], [[1], 1], [[], 2]] as const)
+    it(`lets out as many as got back in: ${out} with ${dead.length === 0 ? "nobody" : dead[0] === 0 ? "the driver" : "the other"} dead (seed 9)`, () => {
       const run = again(9, dead);
-      expect(run.stages.has("dismount"), `dead ${dead.join()}`).toBe(true);
-      expect(run.out, `dead ${dead.join()}`).toBe(out);
-    }
-  });
+      expect(run.stages.has("dismount")).toBe(true);
+      expect(run.out).toBe(out);
+    });
 });
 
 describe("the seats of a patrol car on a call", () => {

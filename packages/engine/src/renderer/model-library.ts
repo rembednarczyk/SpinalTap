@@ -18,6 +18,7 @@ import type { PresetName } from "../npr/presets";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
+import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
 import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
 
@@ -49,6 +50,8 @@ export interface CharacterModelSpec {
    * (`donorFiles`, ADR-0076 stage 4a): set on any of its cast entries.
    */
   readonly lends?: boolean;
+  /** Shorts under the file's skirt, in its cloth (ADR-0125 4b2a); nothing on a figure in trousers. */
+  readonly shorts?: boolean;
 }
 
 /**
@@ -301,6 +304,7 @@ export class ModelLibrary {
     const entries = container.instantiateModelsToScene((n) => `${name}-${n}`, false, { doNotInstantiate: true });
     const root = entries.rootNodes[0] as TransformNode | undefined;
     if (!root) throw new Error(`Model ${spec.url} has no root node`);
+    if (spec.shorts) wearShorts(root.getChildMeshes(false), (m) => toonSourceOf(m)?.source.part ?? null, `${name}-`);
     const meshes = root.getChildMeshes(false);
     for (const m of meshes) m.isPickable = false;
     // Off by default: the hull's second pass writes inflated depth that hides clothing layered
