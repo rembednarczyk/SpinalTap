@@ -182,7 +182,7 @@ const coveredBy = async (page: Page, card: Box): Promise<string[]> => {
 };
 
 /**
- * The scan card on a phone held sideways (G-433): the Kiroshi card at its longest (Polish, an
+ * The scan card on a phone held sideways (G-433): the Hitomi card at its longest (Polish, an
  * enemy with its two-digit level, the longest enemy name and faction, each enemy's own line)
  * stays off the weapon strip, the move hints (the first-run line and the stick's ring), the
  * minimap and the pad's buttons.

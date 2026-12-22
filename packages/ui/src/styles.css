@@ -1570,7 +1570,7 @@ kbd {
 .phone__time { font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); }
 .phone__text { margin: 2px 0 0; font-size: 15px; }
 
-/* Scanner (Kiroshi optics). No flicker: the frame is steady. */
+/* Scanner (Hitomi optics). No flicker: the frame is steady. */
 .scanner { position: absolute; inset: 0; pointer-events: none; }
 .scanner__frame { position: absolute; inset: 7% 9%; background: radial-gradient(ellipse at center, transparent 55%, rgba(95, 242, 255, 0.07)); }
 .scanner__corner { position: absolute; width: 36px; height: 36px; border: 0 solid var(--tok-hack); }

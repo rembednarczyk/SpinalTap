@@ -246,7 +246,7 @@ describe("scanner", () => {
 
   it("lists the target's quickhacks with numbers and RAM, and the RAM bar", () => {
     mount({ scanning: true, scanTarget: target, ram: { current: 3, max: 8 } });
-    expect(screen.getByTestId("scanner").textContent).toContain("KIROSHI");
+    expect(screen.getByTestId("scanner").textContent).toContain("HITOMI");
     const card = screen.getByTestId("scan-card");
     expect(card.textContent).toContain("Akira Tanaka");
     expect(card.textContent).toContain("Kurier dronów");

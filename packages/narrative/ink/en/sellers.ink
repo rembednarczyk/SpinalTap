@@ -551,7 +551,7 @@ LADA: Leave the gear, take a number, come back in a week. Or wait, it's quiet to
     }
     -> END
 
-// Implant shops: NEUROTEK, CHROMEDOC, SYNAPSE.
+// Implant shops: SPLOT, CHROMEDOC, SYNAPSE.
 === seller_implants ===
 = v1
 ~ seller_voice = 1
