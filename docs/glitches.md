@@ -1679,6 +1679,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (14.11, pomiar ładowania wstępnego)
 - Pakiet właściciela: packages/engine (renderer)
 - Test przyjęcia: zmiana dzielnicy bez klatki > 100 ms w raporcie hitch-report
+- Audyt kodu 22.12 (M7, M8, docs/plany/audyt-kodu-22-12-miasto-npr.md): poza plasterkami budują się w jednej klatce też meble uliczne z poświatami wszystkich bloków (street-props.ts:180) i wystrój galerii Alchemii (gallery-detail-view.ts:48); koszt niezmierzony.
 
 ### G-794 Linie pasa wchodzą w skrzyżowanie i przecinają linię zatrzymania
 - Ważność: S4 · Zasięg: Krakowskie (-109,8; 115) lane-dash 3 Maja ok. 4,5 m w pas Radziwiłłowskiej; Podzamcze (741–745; 356–361) lane-dash za linią zatrzymania do zebry
@@ -5745,6 +5746,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: joinHunt i watchRoad (police-patrol-system.ts:91) wołają nearestPatrol 60 razy na sekundę bez odstępu ponowienia. Źródło: audyt kodu 22.12 (A9, docs/plany/audyt-kodu-22-12-ai-policja.md).
 - Status: zgłoszone
 - Pakiet właściciela: sim
+
+### G-1898 Wygląd dopalacza zostaje po wczytaniu, nowej grze i śmierci
+- Ważność: S3 · Zasięg: wczytanie albo śmierć w trakcie dopalacza (4 s); wyprane kolory, linie prędkości i zwolniony deszcz do następnego użycia
+- Opis: ScreenFx.clear() (screen-fx.ts:502) nie wyłącza gradacji, linii prędkości ani tempa deszczu, a AbilityEnded nie przychodzi z nowej symulacji; sonda: 20 s po clear() efekt na 100%. Poprawka: clear() wyłącza, app włącza po wczytaniu przy activeTime > 0. Klasa G-1875. Źródło: audyt kodu 22.12 (M1, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine, app
+
+### G-1899 Cały atlas nazw 1024×2048 idzie do karty graficznej przy każdej nowej nazwie
+- Ważność: S4 · Zasięg: wejście w nową okolicę, do 19 nazw na jedno przejście w Starym Mieście; czas klatki niezmierzony, na telefonie możliwe S3
+- Opis: map-signs.ts slotFor woła names.update() po każdym wierszu. Poprawka: jedna wysyłka na klatkę. Źródło: audyt kodu 22.12 (M2, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1900 Deszcz wznowiony w ok. 0,8 s po zatrzymaniu nie rusza
+- Ważność: S4 · Zasięg: skok pogody albo bardzo krótkie wejście do wagonu
+- Opis: rain-weather.ts:35: isStarted() jest prawdą po stop(), dopóki żyją krople; atrapa w teście działa inaczej niż Babylon. Źródło: audyt kodu 22.12 (M3, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1901 Lista passów kamery rośnie o pusty wpis przy każdym włączeniu efektu
+- Ważność: S4 · Zasięg: trafienia, skan, zryw, hakowanie; 1 → 101 po 100 włączeniach
+- Opis: gameplay-post.ts:140: attachPostProcess dopisuje na koniec, detach tylko zeruje wpis. Źródło: audyt kodu 22.12 (M4, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1902 Po zniknięciu budynku zostają przęsła prowadzące do niego
+- Ważność: S4 · Zasięg: krawędź wczytanego obszaru
+- Opis: map-city.ts:216: despawn odświeża komórki w 1 m, spawn w 34 m (SPAN_MAX). Źródło: audyt kodu 22.12 (M5, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-1903 Shadery szyldów i poświat liczą pow z możliwej ujemnej podstawy i odwrócony smoothstep
+- Ważność: S4 · Zasięg: ryzyko na części kart graficznych, nie widziane na urządzeniu
+- Opis: pow bez max(x, 0.0) i smoothstep z pierwszym progiem większym od drugiego są w GLSL ES niezdefiniowane; możliwy NaN rozlewany przez poświatę. Źródło: audyt kodu 22.12 (M6, docs/plany/audyt-kodu-22-12-miasto-npr.md).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
