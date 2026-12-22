@@ -9,7 +9,6 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonWetGround } from "./toon-wet-ground";
 
-export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
 
 export interface ImportedMaterialOptions {
