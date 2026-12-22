@@ -5976,6 +5976,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (22.12, weryfikator H1 P1)
 - Pakiet właściciela: packages/narrative
 
+### G-2011 W biegu dłoń Seki przechodzi przez udo i pośladek
+- Ważność: S3 · Zasięg: Seki w biegu, kamera zza pleców
+- Opis: Zamach ręki w animacji biegu wchodzi w ciało, a palce wychodzą po drugiej stronie. Dzisiejszy model też to ma; przy spodniach z nowego stroju widać to jak dziurę ze skórą. Źródło: ocena strojów z 22.12 (proby/generator-22-12, gen22/stroj); który klip i która kość, nie ustalono. Naprawić przed etapem E8s ADR-0132.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
+- Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
+- Opis: Na części klatek po zmianie ubrania tors, kurtka Hebi albo skarpety są prawie białe. Widziane na stronie podglądu z dzisiejszą Seki i trzema nowymi strojami (arkusz_ekwipunek_po.png), przyczyna nieustalona. W pełnej grze niesprawdzone.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
