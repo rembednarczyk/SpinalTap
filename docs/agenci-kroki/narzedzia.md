@@ -48,7 +48,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm handoff`: Oddanie pracy agenta do PR-a (ADR-0122 P5), dla orkiestratora po raporcie agenta.
 - `pnpm merge-pr`: Scalenie zweryfikowanego PR-a squashem i sprzątanie worktree agentów (ADR-0122 P5), dla orkiestratora.
 - `pnpm ci:wait`: pnpm ci:wait: czeka, aż wszystkie check-runy head PR-a albo commita się zakończą (ADR-0122 P9).
-- `pnpm status`: pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+- `pnpm status`: pnpm status: otwarte PR-y z CI, odświeżenie mapy, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 - `pnpm registry-commit`: Commit i push gałęzi rejestru po poleceniach rej.py (ADR-0122 P23), dla orkiestratora.
 - `pnpm after-merge`: Po weryfikacji: scalenie PR-a, archiwum glitchy, mapy, noc, dziennik, odświeżenie main, tablica, main-check (P24).
 - `pnpm main-check`: Testy powiązane na main zaraz po scaleniu PR-a, w osobnym worktree (polecenie użytkownika 20.12).
@@ -524,13 +524,14 @@ Kody:     0 zielone (success, skipped, neutral), 2 zły argument, 3 czerwone, 4 
 ## pnpm status
 
 ```text
-pnpm status: otwarte PR-y z CI, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
+pnpm status: otwarte PR-y z CI, odświeżenie mapy, worktree repo i najnowsze raporty agentów w jednym bloku (ADR-0122 P10).
 Składnia: pnpm status [--zapisz <plik>] [--scratchpad <katalog>]
 Wejście:  repo bieżącego katalogu (git fetch origin main przed liczeniem ahead/behind) i jego repo GitHuba
           (origin albo ORKIESTRACJA_REPO=właściciel/repo); --scratchpad (albo ORKIESTRACJA_SCRATCHPAD): katalog
           z plikami *-raport.md.
 Wyjście:  stdout, blok Markdown: tabela PR-ów (numer, gałąź, head 8 znaków, CI zielone/CZERWONE/w toku z liczbami,
-          mergeable), tabela worktree (ścieżka, gałąź, +przed/-za origin/main, lock), 5 najnowszych raportów
+          mergeable), ostatni przebieg workflow map-refresh (wynik, data, adres; „w toku” z wynikiem poprzedniego)
+          i gałęzie map-refresh/* bez PR-a (otwartego ani zamkniętego; G-1904), tabela worktree (ścieżka, gałąź, +przed/-za origin/main, lock), 5 najnowszych raportów
           (czas, nazwa). --zapisz <plik> podmienia w pliku tylko treść między liniami `<!-- auto -->`
           i `<!-- /auto -->` (bez bloku: dopisuje go na końcu; brak pliku: tworzy); reszta pliku bez zmian.
 Kody:     0 gotowe, 2 zły argument albo blok bez linii zamykającej, 6 API GitHuba.

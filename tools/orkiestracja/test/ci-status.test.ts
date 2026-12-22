@@ -257,6 +257,39 @@ describe("status.sh", () => {
     expect(reports).toEqual(["z6-raport.md", "z5-raport.md", "z4-raport.md", "z3-raport.md", "z2-raport.md"]);
   });
 
+  it("shows the last run of map-refresh and its branches without a pull request (G-1904)", () => {
+    const fx = world();
+    const at = (n: number): string => `https://github.com/wlasciciel/repo/actions/runs/${n}`;
+    const wf = (...r: [number, string, string | null, string][]): void =>
+      writeFileSync(join(fx.stub, "runs.json"), JSON.stringify({ workflow_runs: r.map(([n, status, conclusion, created_at]) => ({ status, conclusion, created_at, html_url: at(n) })) }));
+    const lines = (): string[] => {
+      const r = runStatus(fx, []);
+      expect(r.status, r.stderr).toBe(0);
+      const all = r.stdout.split("\n");
+      return all.slice(all.indexOf("### Odświeżenie mapy (map-refresh)") + 1).slice(0, 2);
+    };
+    // No run and no branch yet.
+    wf();
+    expect(lines()).toEqual(["- Przebieg: brak przebiegów", "- Gałęzie bez PR-a (0): brak"]);
+
+    wf([3, "completed", "failure", "2026-12-21T10:49:02Z"], [2, "completed", "success", "2026-12-14T19:33:57Z"]);
+    writeFileSync(join(fx.stub, "refs.json"), JSON.stringify(["map-refresh/2026-12-07", "map-refresh/2026-12-14", "map-refresh-inna", "map-refresh/2026-12-21"].map((b) => ({ ref: `refs/heads/${b}` }))));
+    // A closed pull request is one too: the branch was looked at.
+    writeFileSync(join(fx.stub, "list-map-refresh_2026-12-14.json"), JSON.stringify([{ number: 9, state: "closed" }]));
+    expect(lines()).toEqual([`- Przebieg: ostatni CZERWONY (failure) 2026-12-21, ${at(3)}`, "- Gałęzie bez PR-a (2): map-refresh/2026-12-07, map-refresh/2026-12-21"]);
+    expect(calls(fx).filter((c) => c.ep.includes("pulls?head=")).at(-1)?.ep).toBe("repos/wlasciciel/repo/pulls?head=wlasciciel:map-refresh/2026-12-21&state=all&per_page=1");
+    expect(calls(fx).every((c) => c.m === "GET")).toBe(true);
+
+    wf([4, "in_progress", null, "2026-12-28T03:17:00Z"], [3, "completed", "success", "2026-12-21T10:49:02Z"]);
+    expect(lines()[0]).toBe(`- Przebieg: w toku od 2026-12-28 (${at(4)}); ostatni zielony 2026-12-21, ${at(3)}`);
+    wf([4, "queued", null, "2026-12-28T03:17:00Z"]);
+    expect(lines()[0]).toBe(`- Przebieg: w toku od 2026-12-28 (${at(4)}); bez zakończonego przebiegu`);
+
+    // GitHub not answering these is said in place; the rest of the block stands.
+    for (const k of ["runs", "refs"]) writeFileSync(join(fx.stub, `${k}.fail`), "");
+    expect(lines()).toEqual(["- Przebieg: błąd API", "- Gałęzie bez PR-a (?): błąd API"]);
+  });
+
   it("replaces only the auto block, leaving every other byte of the file", () => {
     const fx = world();
     const file = join(fx.root, "stan.md");
