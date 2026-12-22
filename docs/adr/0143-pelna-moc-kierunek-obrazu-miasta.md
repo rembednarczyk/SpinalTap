@@ -90,5 +90,13 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - `skyline.ts` ma 490 linii przy limicie 500, więc shader trzeba wydzielić.
 - W samej wizji noc wyszła jaśniejsza niż w grze i zniknęły koła światła na bruku. Tego nie przenosimy.
 
+## Plan zapasowy na przeciążenie: Advanced impostors
+Pomysł użytkownika (22.12): „W razie mocnego dociążenia maszyny w pełnej mocy mam jeszcze pomysł na podejście Advanced impostors - ale narazie zostawiam to jako podpowiedź w razie przeciążenia jak będzie trzeba redukować - rzucam pomysł”. Nie rusza żadnej pracy sam z siebie. Reszta sekcji to ocena orkiestratora, bez pomiaru w grze.
+- **Co to jest:** daleki obiekt zastępuje płaski obraz z wielu kierunków, z zapisaną głębią i normalnymi, więc nadal reaguje na światło i kreskę.
+- **Kiedy sięgnąć:** etap przekracza budżet klatki albo trójkątów w `tools/perf-budgets.json`, a pomiar wskazuje geometrię w dali. Gdy wąskim gardłem są wypełnianie ekranu albo post-process, impostory nie pomogą.
+- **Kolejność zastosowania:** rzeczy nieruchome i drobne z daleka (nadbudowy i ich osprzęt, drzewa z P3g, warstwa 2077 na zabytkach), potem dalekie rzędy kamienic. Megawieże na horyzoncie są już impostorami (ADR-0051, ADR-0067).
+- **Tłum na końcu:** wyliczenie z projektu tłumu (ADR-0132 E9) mówi, że przy ok. 30 osobach zysk jest mały, a obrazy zajmują ok. 15 MiB i drugie tyle z normalnymi.
+- **Do sprawdzenia przy próbie:** pamięć tekstur (limity 300 MiB i 100 MiB na telefonie), ciągłość kreski i koloru na granicy podmiany, brak skoku przy marszu i obrocie, czas wypiekania.
+
 ## Konsekwencje
 - Kierunek dotyczy miasta. Postacie idą swoim torem (ADR-0132, ADR-0142), a P2 sprawdza je razem na jednym zrzucie.
