@@ -107,7 +107,7 @@ const poses: Sheet = {
     body("telefon", 20, { activity: "phone" }, 40),
     body("rozmowa", 0, TALK, 50),
     body("ranny chód", 40, { speed: 1.2, hurt: 1 }, 40),
-    body("rozmowa z tyłu", 180, TALK, 50),
+    body("chód od przodu", 0, { speed: 1.4 }, 25),
   ],
 };
 

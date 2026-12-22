@@ -10,5 +10,8 @@
   "dependencies": {
     "@seki/engine": "workspace:*",
     "@seki/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "@babylonjs/core": "9.32.0"
   }
 }

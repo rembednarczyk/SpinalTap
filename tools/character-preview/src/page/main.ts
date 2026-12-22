@@ -120,11 +120,13 @@ const draw = async (cell: Cell): Promise<void> => {
   walk(cell.steps);
   aim(cell.camera);
   holdFaces(cell);
-  stage.scene.render();
   if (!stage.scene.isReady()) {
+    stage.scene.render(); // asks for the shaders this picture needs
     await patiently("shadery", () => stage.scene.isReady());
-    stage.scene.render();
   }
+  // The film grain draws a number a render, and how many renders the shaders took is the machine's.
+  random = SEED;
+  stage.scene.render();
 };
 
 const caption = (g: CanvasRenderingContext2D, text: string, x: number, y: number): void => {

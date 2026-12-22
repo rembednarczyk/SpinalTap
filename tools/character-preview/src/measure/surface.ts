@@ -43,30 +43,6 @@ export const weld = (positions: Float32Array): Uint32Array => {
   return out;
 };
 
-/** The separate pieces of a surface: a number for each triangle, pieces in the order of their first triangle. */
-export const shellsOf = (surface: Triangles): Uint32Array => {
-  const same = weld(surface.positions);
-  const parent = Uint32Array.from(same, (_, i) => i);
-  const top = (v: number): number => {
-    let r = v;
-    while (parent[r] !== r) r = parent[r]!;
-    while (parent[v] !== r) [parent[v], v] = [r, parent[v]!];
-    return r;
-  };
-  const { indices } = surface;
-  for (let i = 0; i < indices.length; i += 3) {
-    const a = top(same[indices[i]!]!);
-    parent[top(same[indices[i + 1]!]!)] = a;
-    parent[top(same[indices[i + 2]!]!)] = a;
-  }
-  const number = new Map<number, number>();
-  return Uint32Array.from({ length: indices.length / 3 }, (_, t) => {
-    const root = top(same[indices[t * 3]!]!);
-    if (!number.has(root)) number.set(root, number.size);
-    return number.get(root)!;
-  });
-};
-
 export class Surface {
   readonly count: number;
   /** Corners of the triangles, nine numbers each. */

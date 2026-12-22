@@ -214,6 +214,10 @@ importers:
       '@seki/sim':
         specifier: workspace:*
         version: link:../../packages/sim
+    devDependencies:
+      '@babylonjs/core':
+        specifier: 9.32.0
+        version: 9.32.0
 
   tools/ci-scope:
     devDependencies:

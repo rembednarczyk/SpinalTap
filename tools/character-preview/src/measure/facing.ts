@@ -67,14 +67,18 @@ export const facing = (parts: readonly ShadedTriangles[], step = STEP): Facing[]
   if (surface.count > 0) {
     const b = surface.bounds;
     const middle = [0, 1, 2].map((k) => (b[k]! + b[k + 3]!) / 2);
-    const reach = Math.hypot(b[3]! - b[0]!, b[4]! - b[1]!, b[5]! - b[2]!) / 2 + step;
+    const half = [0, 1, 2].map((k) => (b[k + 3]! - b[k]!) / 2);
+    const back = 2 * Math.hypot(...half) + step;
+    /** How far the box of the figure goes from its middle along a direction. */
+    const reach = (d: readonly number[]): number => half.reduce((n, h, k) => n + h * Math.abs(d[k]!), 0);
     for (const way of DIRECTIONS) {
       const d = unit(way);
       const right = unit(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
       const up = cross(right, d);
-      for (let x = -reach; x <= reach; x += step)
-        for (let y = -reach; y <= reach; y += step) {
-          const from = [0, 1, 2].map((k) => middle[k]! - d[k]! * reach * 2 + right[k]! * x + up[k]! * y) as [number, number, number];
+      const [wide, high] = [reach(right), reach(up)];
+      for (let x = -wide + step / 2; x < wide; x += step)
+        for (let y = -high + step / 2; y < high; y += step) {
+          const from = [0, 1, 2].map((k) => middle[k]! - d[k]! * back + right[k]! * x + up[k]! * y) as [number, number, number];
           const hit = surface.cast(from, d);
           if (hit) met[owner[hit.triangle]!]![hit.front ? "front" : "behind"]++;
         }

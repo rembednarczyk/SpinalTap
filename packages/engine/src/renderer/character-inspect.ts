@@ -44,7 +44,7 @@ export interface FigureFacts {
   readonly triangles: number;
 }
 
-const drawn = (worn: Dressed): AbstractMesh[] => worn.model.meshes.filter((m) => m.getTotalVertices() > 0 && m.isEnabled());
+const drawn = (worn: Pick<Dressed, "model">): AbstractMesh[] => worn.model.meshes.filter((m) => m.getTotalVertices() > 0 && m.isEnabled());
 
 export const figureFacts = (worn: Dressed): FigureFacts => ({
   headHeight: worn.retarget.headHeight,
@@ -116,7 +116,7 @@ const ownFrame = (root: TransformNode): Matrix =>
  * The model as it stands in the scene (`posed`: skinned, with its expression) or as the file binds it (`bind`:
  * the T-pose, whose girths do not depend on a clip), in metres; the floor is y = 0 and x is mirrored as in the scene.
  */
-export const figureShape = (worn: Dressed, pose: "posed" | "bind"): FigureShape => {
+export const figureShape = (worn: Pick<Dressed, "model">, pose: "posed" | "bind"): FigureShape => {
   const names: string[] = [];
   const at: Point[] = [];
   const known = new Map<string, number>();

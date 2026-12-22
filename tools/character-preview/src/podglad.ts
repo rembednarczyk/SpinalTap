@@ -41,12 +41,14 @@ const jobOf = (args: Args, page: string, shading: string) => {
   };
 };
 
-/** The same job in a second fresh browser: the pixels that came out different, picture by picture. */
-const repeat = async (job: ReturnType<typeof jobOf>, first: Outcome): Promise<number> => {
+/** The same job in a second fresh browser: the pixels that came out different, picture by picture; such a picture is kept too. */
+const repeat = async (job: ReturnType<typeof jobOf>, first: Outcome, out: string): Promise<number> => {
   const second = await runPreview({ ...job, reports: [] });
   let all = 0;
   for (const [file, png] of first.pictures) {
-    const n = differentPixels(decodeRgb(png), decodeRgb(second.pictures.get(file)!));
+    const again = second.pictures.get(file)!;
+    const n = differentPixels(decodeRgb(png), decodeRgb(again));
+    if (n > 0) writeFileSync(join(out, file.replace(/\.png$/, "-powtorka.png")), again);
     console.log(`powtórka ${file}: ${n} różnych pikseli`);
     all += n;
   }
@@ -91,7 +93,7 @@ const main = async (argv: readonly string[]): Promise<number> => {
     }
     for (const w of out.warnings) console.log(`ostrzeżenie: ${w}`);
     console.log(`${[...out.pictures.keys()].join(", ")} w ${args.out}; ${((performance.now() - start) / 1000).toFixed(1)} s (budowa strony ${built.toFixed(1)} s)`);
-    if (args.twice && (await repeat(job, out)) > 0) bad = true;
+    if (args.twice && (await repeat(job, out, args.out)) > 0) bad = true;
   }
   return bad ? 1 : 0;
 };
