@@ -1,6 +1,6 @@
 # ADR-0104: Grunt ulic z grafu sieci: jezdnie, skrzyżowania i chodniki z jednej geometrii
 
-Status: Przyjęty (26.11, decyzja użytkownika: „tak, przygotuj ADR nowego modelu i ulic oraz od razu zabieramy się za implementację”). Kontynuuje ADR-0080 (przekrój ulicy, niezrealizowany PR 7 „przekrój zamiast łatek”) i korzysta z ADR-0078 (Clipper2, podział płaszczyzny); oba połączone z tym ADR-em 22.12. Dotyczy ADR-0042 (import OSM i NMT), ADR-0077 (pokrycie z danych) i ADR-0054 (glitche). Stan kodu: `origin/main` 1ddfb97.
+Status: Przyjęty; E1–E4 są w main dla siedmiu dzielnic, zostały E4 dla Starego Miasta, E5 i E6. Decyzja użytkownika z 26.11 („tak, przygotuj ADR nowego modelu i ulic oraz od razu zabieramy się za implementację”). Kontynuuje ADR-0080 (przekrój ulicy, niezrealizowany PR 7 „przekrój zamiast łatek”) i korzysta z ADR-0078 (Clipper2, podział płaszczyzny); oba połączone z tym ADR-em 22.12. Dotyczy ADR-0042 (import OSM i NMT), ADR-0077 (pokrycie z danych) i ADR-0054 (glitche). Kontekst opisuje kod z 26.11.
 
 ## Kontekst
 
@@ -87,15 +87,15 @@ Kroki budowy:
 
 ### 2. Dzielnice i przełączanie
 
-- Lista `STREET_GRAPH_DISTRICTS` w `config.ts` mówi, które dzielnice dostają ulice z grafu. Pozostałe idą starą drogą bez zmian.
+- Lista `STREET_GRAPH_DISTRICTS` w `streets/graph-bands.ts` mówi, które dzielnice dostają ulice z grafu. Pozostałe idą starą drogą bez zmian.
 - Pierwsza dzielnica to Krakowskie Przedmieście: najwięcej łat i zębów, sieć z placami i deptakiem.
-- Stare Miasto ma bruk i granit zamiast płyt (`SETT_DISTRICTS`), więc idzie na końcu, z nawierzchnią chodnika z reguł dzielnicy (`sidewalk-rules.ts`).
+- Stare Miasto ma bruk i granit zamiast płyt (`SETT_DISTRICTS`), więc idzie na końcu, z nawierzchnią chodnika z jezdni (etap E4c).
 
 ### 3. Miary przyjęcia (skan jako wyrocznia)
 
 Dla dzielnicy przełączanej na graf, wobec main w tej samej dzielnicy:
 
-- **Spadek o co najmniej 80%:**
+- **Spadek o co najmniej 80%** (dla Starego Miasta zamiast tego: żaden rodzaj nie rośnie, reguła przyjęta 22.12 z przeglądu):
   - `kerb-jag`;
   - `kerb-gap-bare`;
   - `ground-strip-gap` przy jezdniach;
@@ -135,26 +135,65 @@ Geometria ulicy wynika z tego, jak ulicę opisują źródła, a nie z oceny wzro
 
   Gdy któreś z nich wejdzie, staje przed BDOT10k dla położenia krawężnika.
 
-## Plan (osobne PR-y)
+## Dane do budowy (22.12)
 
-| Etap | Zakres | Wynik mierzalny |
+### Stan na main
+- **Graf działa** w siedmiu dzielnicach: `STREET_GRAPH_DISTRICTS` w `tools/osm-import/src/streets/graph-bands.ts:35` (Krakowskie, Podzamcze, Nabrzeże, Dolina Czechówki, Podwale, Niecała, Chopina). Stare Miasto idzie jeszcze starą drogą.
+- **Próba Starego Miasta** (28.11, gałąź `feat/grunt-z-grafu-ulic-e4-sm`, włącznik `SEKI_STREET_GRAPH=stare-miasto`): 4445 → 4326 wpisów skanu, `kerb-fill-wide-estimated` 22 → 0, ale osiem rodzajów urosło i 30 testów padło w 8 plikach. Raport `docs/plany/grunt-z-grafu-e4-sm.md` jest tylko na tej gałęzi; pierwszy PR przenosi go do main.
+- **Przejęte prace:** ADR-0078 (Clipper2) i ADR-0080 (przekrój ulicy) są [w archiwum](archiwum/README.md), ich resztę robią etapy niżej.
+- **Skan dziś:** 9367 kluczy w mieście, w tym Stare Miasto 653.
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| E4a | Raport próby do main; 24 testy syntetyczne liczone poza grafem (`OFF_GRAPH`), bez zmiany tablic | S | nic | `tools/osm-import/test` (generate, kerb-fill, zebra-fit, lane-fit) |
+| E4b | Cztery prawdziwe skutki próby: woda na zebrze (632,6; 149,3), balustrada Królewskiej (G-977), barierka 0,04 m od placu (677,2; 35,5; G-613), łańcuch po zachodniej stronie Wyszyńskiego | M | E4a | `streets/`, `props-*`, `breaklines` |
+| E4c | Chodnik bez danych o nawierzchni bierze bruk od brukowanej jezdni; przełączenie Starego Miasta, tablice, baza skanu, przegląd kuratora | M | E4b | `streets/graph-bands.ts`, tablice, baza |
+| E5a | Wnętrze kwartału jako oczko grafu bez pasów ulic i budynków; wypełnienie z ortofoto tylko tam. Najpierw Krakowskie | M | E4c | `streets/`, `ground.ts` |
+| E5b | Pozostałe dzielnice, po jednym PR-ze na dwie | M | E5a | tablice, baza |
+| E6a | `rectClip` zamiast `clipRingToRect`, jeden próg okruchów (G-665) | S | nic | `ground.ts:73` i `:477`, `kerb-widen.ts:112`, dwa testy w `tools/glitch-scan/test` |
+| E6b | Drogi `highway=service` na grafie albo własny prosty pas | M | E4c | `streets/along-footways.ts:8`, `streets/` |
+| E6c | Usunięcie `kerb-fill.ts`, `kerb-widen.ts`, `kerb-lawn.ts` i kontroli bez przedmiotu | M | E5b, E6b | ok. −670 linii, skan `kerb-fill-*` |
+| E6d | Uproszczenie obrysów gruntu do 10 cm | S | E6c | `ground.ts`, tablice |
+| S1 | Tylko skan: `walk-blocked` przejmuje sześć kontroli schodków (dawne ADR-0080 PR 9) | S | nic | `tools/glitch-scan/src/walk-coverage.ts` |
+
+**Co zostaje poza usuwaniem.** `bridge-fill.ts` obsługuje mosty, a `lane-fit.ts` układa pasy na osi nowego modelu. Wcześniejszy plan „ok. −1000 linii” liczył je razem, realnie znika ok. 670. `kerbFills` działa dziś we wszystkich dzielnicach dla dróg `service` (`generate.ts:457`), bo graf ich nie zna, dlatego E6b stoi przed E6c.
+
+### Wartości
+| Co | Wartość | Źródło |
 |---|---|---|
-| E1 | Moduł `streets/`: graf, wstęgi, narożniki, chodnik, zebry; testy syntetyczne | testy z punktu 3 zielone; brak zmian w tablicach |
-| E2 | Prototyp na Krakowskim Przedmieściu bez zapisu tablic: raport porównawczy skanu stare/nowe i rzuty z góry miejsc z bazy `kerb-jag`, `kerb-gap-bare`, `sidewalk-*` | raport w `docs/plany/`; decyzja o E3 na liczbach |
-| E3 | Podłączenie za `STREET_GRAPH_DISTRICTS` = Krakowskie; stare etapy wyłączone dla ulic tej dzielnicy; ruch i pasy z C; baza skanu; kurator | miary z punktu 3; T-wiersz w `docs/topografia.md` |
-| E4 | Podzamcze i Nabrzeże, potem Stare Miasto z brukiem | te same miary w każdej dzielnicy |
-| E5 | Wypełnienia ortofoto tylko we wnętrzach kwartałów (kwartał = reszta po C i S); ortofoto wybiera nawierzchnię, nie kształt | `landuse-bare`, `bare-on-cover`, `fill-*` w dół bez nowych miejsc |
-| E6 | Usunięcie starych etapów i kontroli bez przedmiotu (`kerb-fill-wide-estimated`, `kerb-fill-flicker`), zapadka `code-health` | ok. −1000 linii w `tools/osm-import` |
+| Stare Miasto po przełączeniu | żaden rodzaj wpisu nie rośnie | przyjęte 22.12 z przeglądu, zamiast dawnego „spadek o 80%” |
+| Trójkąty gruntu | najwyżej +5% | przyjęte 22.12 z przeglądu, bez pomiaru |
+| Nawierzchnia chodnika bez danych | bruk, gdy jezdnia jest brukowana | przyjęte 22.12 z przeglądu |
+| Wypełnienie kwartału | od 4 m², co najmniej 0,3 m od pasa ulicy | propozycja bez pomiaru: mniejsze plamy to szum ortofoto |
+| Uproszczenie obrysów | 10 cm, ok. −37% trójkątów | pomiar próbny z notatki przeglądu, do powtórzenia |
+| Czas `osm:build` | najwyżej +20% (dziś 62–84 s na maszynie agentów) | ADR, pomiary ADR-0114 |
+| Punkt odniesienia Starego Miasta | `kerb-fill-wide-estimated` 21, `kerb-gap-bare` 55, `ground-strip-gap` 121, `sidewalk-gap` 32, `sidewalk-step` 39, `landuse-bare` 50, `footway-on-carriageway` 20 | baza skanu main 22.12 |
 
-### Przejęte z ADR-0078 i ADR-0080 (22.12)
+### Test przyjęcia
+- **E4a:** testy syntetyczne zielone z włączonym i wyłączonym Starym Miastem; `reach:equal` bez różnic.
+- **E4b:** cztery testy punktowe w miejscach z tabeli: woda na zebrze poniżej 0,1, co najmniej 8 aut przy balustradzie Królewskiej, barierka 0,6 m od placu, łańcuch bez zmiany względem main. Na gałęzi próby każdy z nich pada.
+- **E4c:** w Starym Mieście żaden rodzaj nie rośnie, `kerb-fill-wide-estimated` 0; każda jezdnia z kostki ma chodnik z kostki albo z danych OSM.
+- **E5:** `landuse-bare` (1673 w mieście), `bare-on-cover` (561) i `fill-*` spadają w przełączanej dzielnicy, a krawędź jezdni nie przesuwa się o więcej niż 1 cm.
+- **E6a:** pole każdego kawałka gruntu zmienia się o mniej niż 0,01 m², wierzchołków nie przybywa, skan bez zmian.
+- **E6c:** wynik generatora bajt w bajt taki sam jak przed usunięciem.
+- **E6b:** `kerbFills` nie jest wołany dla żadnej drogi (licznik 0).
+- **E6d:** trójkąty co najmniej −25%, żaden rodzaj skanu nie rośnie, krawężnik przesunięty najwyżej o 10 cm.
+- **S1:** porównanie w `walk-coverage.ts` pokazuje, że każde z 6 miejsc `deck-abutment-step` jest w `walk-blocked` albo ma opis, dlaczego nie jest przeszkodą.
 
-Zostały E4 dla Starego Miasta, E5 i E6. Oba ADR-y są [w archiwum](archiwum/README.md), ich resztę robią etapy tego planu:
+### Przypadki brzegowe
+- **Rynek i place:** bruk w pasach bez granicy na krawędzi pasa (G-406) sprawdza kurator na E4c.
+- **Szwy dzielnic:** Stare Miasto styka się z trzema dzielnicami na grafie; skan szwów na x 760, z 160 i na krawędzi z Krakowskim.
+- **Meble i patrole** stoją względem krawężnika: przesunięcia powyżej 0,5 m ogląda kurator.
+- **Zapis gracza:** bohaterka zapisana na chodniku, który zniżył się albo podniósł, staje na gruncie po wczytaniu (test wczytania na Rynku i przy Królewskiej).
 
-- **ADR-0078 etap 5 → E5:** domknięcie szczelin zamiast `kerbFills` i `kerb-widen`, sprawdzone nakładką ortofoto.
-- **ADR-0080 PR 8 → E6:** szczelina na styku przekroju ulicy i powierzchni z mapy.
-- **ADR-0078 etap 4 → E6:** `rectClip` zamiast `clipRingToRect` (dziś `ground.ts:73`, `ground.ts:477`, `kerb-widen.ts:112`) i jeden próg okruchów po podziale (G-665). Ma też ograniczyć przyrost wierzchołków.
-- **ADR-0078 etap 6 → E6:** usunięcie martwych funkcji i spadek bazy `tools/code-health`.
-- **ADR-0080 PR 9 → osobny mały PR, tylko skan:** `walk-blocked` przejmuje `deck-abutment-step`, `deck-step-face`, `deck-slot`, `steps-riser-tall`, `flight-underpass` i `deck-drawn-over-flight`. W bazie jest z nich tylko `deck-abutment-step` (6 miejsc). Porównanie robi `tools/glitch-scan/src/walk-coverage.ts`. `ledgesOf` w sim zostaje osobno, chyba że w grze wyjdzie różnica.
+### Zapis i złoty hash
+Zapis bez zmian. Złoty hash podłogi testowej liczy mały świat poza miastem, więc nie rusza się. `map-ground-golden` zmienia się świadomie w E4c, E5 i E6d.
+
+### Czego nie wiadomo
+- Ile kluczy i trójkątów daje próba powtórzona na dzisiejszym main: pierwsza czynność E4a.
+- Czy drogi `service` lepiej wchodzą na graf, czy na prosty pas: pomiar na Podzamczu w E6b.
+- BDOT500 i otwarte dane Lublina: czy użytkownik chce o nie wystąpić; bez nich etapy idą dalej.
 
 ## Konsekwencje
 
