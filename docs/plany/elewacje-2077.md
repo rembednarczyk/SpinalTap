@@ -44,7 +44,7 @@ Pula Starego Miasta obejmuje też **Wielki porządek** i **Falę** w skromnej we
 **9. Dom**: wysoki okap, daszek nad drzwiami, łaty blachy na połaci, dostawiona skrzynia na dachu, jedno zapalone okno. **10. Hala**: lizeny, brama świecąca od środka, żaluzje, cegła, świetliki pilaste i komin.
 
 ### Poza rodzinami
-- **Zachowana** (147 budynków: `historic`, kościół, gmach publiczny, rejestr zabytków): bez nowych brył, tylko zużycie, okna i światło z P1 i P1b. Tak każe ADR-0143. Skutek: z 84 zabytków bez przepisu 51 stoi na Starym Mieście, więc rynek zmieni się mniej niż Krakowskie.
+- **Zachowana** (147 budynków: `historic`, kościół, gmach publiczny, rejestr zabytków): bez nowych brył, tylko zużycie, okna i światło z P1 i P1b. Tak każe ADR-0143. Skutek: z 84 zabytków bez przepisu 51 stoi na Starym Mieście, więc rynek zmieni się mniej niż Krakowskie. Zmiana 22.12 (użytkownik): zabytki dostają zdejmowalną warstwę 2077 bez zmiany bryły, zasady w ADR-0143.
 - **Oficyna** (231 kamienic bez ściany od ulicy): tylko malowana opaska i brud, 0 trójkątów.
 - **Przepis** (18, `MC/landmarks`): bez zmian w P3.
 

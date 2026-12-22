@@ -44,20 +44,27 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Po każdym etapie powstaje ten sam arkusz: wizja, gra przed, gra po, z kamer `zdobienia`, `prog`, `dachy` i `mega`. Dostaje go użytkownik.
 - Niezależna osoba ocenia w skali 0 do 10: detal elewacji, mokrą ulicę, światło i mrok, kreskę i fakturę farby, zieleń, plan daleki. Każda cecha poniżej 7 dostaje zadanie albo zapisany powód odstępstwa.
 - **Płaskość (pytanie użytkownika, 22.12):** „czy wtedy to zachowa klimat tego co było na wizji czy może go spłaszczyć?”. Wizja stoi na tych samych obrysach i wysokościach z mapy gry (`proby/wizja/extract.mjs`), więc same obrysy jej nie spłaszczają. Spłaszczyć mogą: mały relief elewacji, gładkie nadbudowy do czasu P3b, zabytki bez nowych brył (147 budynków, głównie Stare Miasto) i uproszczenia na telefonie. Arkusz dostaje siódmą cechę, głębię i sylwetkę, z progiem 7; nadbudowy 9 domów przy klinice wchodzą zaraz po P3a-2, a nie po całym P3a.
-- **Propozycja dla zabytków, czeka na użytkownika:** prawdziwa bryła i detal zostają, a klimat dokłada zdejmowalna warstwa 2077 (rusztowania i siatki, kable, lampiony, hologramy, światło na murze, mokry bruk).
+- **Zabytki (użytkownik, 22.12):** „Tak, zgadzam się na warstwę 2077 na zabytkach”. Zasady w „Warstwa 2077 na zabytkach”.
 - Miasto przy klinice nie jest uznane za gotowe, dopóki każda cecha nie ma co najmniej 7. Świadome odstępstwa: mroczniej niż w wizji, dzisiejsze megabudowle, prawdziwe obrysy i zabytki.
 
 **Elewacje 2077 (P3), zasady:**
 - Elewacje niosą mrok z punktu 2 decyzji: ślady zużycia i ciemne piętra należą do każdej rodziny.
 - Budynek zostaje na swoim miejscu, z prawdziwym obrysem i wysokością. Zmienia się to, co widać na ścianach i dachu.
 - Wersję wybiera ziarno budynku i cechy z danych mapy (epoka, wysokość, funkcja, dzielnica), więc jest stała między uruchomieniami. Najważniejsze budynki fabuły dostają projekt własny.
-- Zabytki i budowle z przepisów (`mapcity/landmarks`) zachowują prawdziwy wygląd; dostają tylko kreskę, okna i światło.
+- Zabytki i budowle z przepisów (`mapcity/landmarks`) zachowują prawdziwy wygląd; dostają kreskę, okna, światło i zdejmowalną warstwę 2077 (niżej).
 - Kolizje, drzwi, szyldy, osłony i dojścia zostają bez zmian; elementy wystające wiszą nad głową gracza.
 
 - Projekt z rodzinami, regułami i kosztem: [plany/elewacje-2077.md](../plany/elewacje-2077.md). Dziesięć rodzin: Grzebień, Wielki porządek, Koronka, Kapsuła, Fala (Krakowskie), Sieć, Ganek (Stare Miasto), Płyta (bloki), Dom, Hala; własne projekty kliniki, Neon Koi, Ramen, Kusuri, Pachinko i Hotelu Vanilla.
 - Etap P3a (14 budynków przy klinice) dzieli się na trzy PR-y: P3a-1 ściana i parter (zrobione 22.12, #2031, za `?look=elewacje`), P3a-2 dach i budynki fabuły, P3a-3 malunek i ślady zużycia (po P1). Dalej: P3b reszta Krakowskiego i nadbudowy, P3c Stare Miasto, P3d targ i Podzamcze, P3e zachód Krakowskiego i Plac Litewski, P3f Czechówka, Podwale, doki.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
+
+**Warstwa 2077 na zabytkach (użytkownik, 22.12):** prawdziwa bryła, wysokość i historyczny detal zostają nietknięte. Klimat dokłada osobna warstwa, którą w świecie gry dałoby się zdjąć: rusztowania i siatki, kable, lampiony, hologramy, światło neonów na murze, mokry bruk pod nim. Szczegóły niżej to propozycja orkiestratora:
+- Warstwa stoi na gruncie, na własnych podporach albo na sąsiednich domach; na zabytku najwyżej lekkie zaciski, bez wiercenia i bez zasłaniania herbów, portali i napisów.
+- Sylwetka zabytku i jego znak rozpoznawczy (hełm, attyka, wieża) mają być czytelne z ulicy, za dnia i nocą. Kurator topografii potwierdza, że bryła się nie zmieniła.
+- Każdy ważny zabytek (Brama Krakowska, Brama Grodzka, Trybunał, zamek, katedra) dostaje własny pomysł z powodem w świecie gry. Pozostałe z 147 zachowanych budynków biorą warstwę z rodziny.
+- Miejsca kultu i pamięci: bez reklam i hologramów handlowych; tylko światło, kable i ślady czasu.
+- Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika.
 
 **Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
 
