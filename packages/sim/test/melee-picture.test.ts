@@ -1,6 +1,6 @@
 import type { DomainEvents, EntityId, RenderPort, Transform } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { RenderSync, SIM_DT, Simulation } from "../src";
+import { RenderSync, SIM_DT, type Simulation } from "../src";
 import { dodgeSide } from "../src/world/sidestep";
 import { collect, input, run, streetSim, teleportPlayer } from "./helpers";
 
