@@ -58,8 +58,10 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0052](0052-oznakowanie-poziome.md) | Oznakowanie poziome Lublina 2077: z danych mapy, w neonowej farbie, jezdnia na wierzchu | do 15.11 | przed importem repozytorium (#583), bez PR-ów z numerem ADR-u |
 | [0053](0053-pomosty-mostow.md) | Pomosty mostów: jezdnia i ścieżki na moście od przyczółka do przyczółka | do 15.11 | przed importem repozytorium (#583), bez PR-ów z numerem ADR-u |
 | [0055](0055-skrety-pasow.md) | Skręty pasów na skrzyżowaniach: pas łączy się z pasem innej ulicy | do 15.11 | #1245 |
+| [0058](0058-zywe-miasto-assety-cc0.md) | Żywe miasto: rekwizyty, pojazdy i szyldy z paczek CC0 | 31.10 | #822, #827, #830 … #1891 (20 PR-ów) |
 | [0059](0059-rozwoj-postaci-i-skalowanie.md) | Rozwój postaci (poziomy, atrybuty, drzewka) i skalowanie łupów, wrogów i kontraktów | do 15.11 | #624, #626, #632 … #696 (5 PR-ów) |
 | [0061](0061-wejscie-do-lokalu.md) | Wnętrza jako obszary i zdarzenie wejścia do lokalu | do 15.11 | #614, #619, #628 … #785 (6 PR-ów) |
+| [0064](0064-wiecej-danych-z-osm.md) | Więcej danych z OSM i bryły LOD2 z geoportalu | 31.10 | przed importem repozytorium (#583), bez PR-ów z numerem ADR-u |
 | [0065](0065-obezwladnienie.md) | Obezwładnienie bez zabijania, ogłuszenie i ukrywanie ciał | 7.11 | #757, #957, #1458, #1823 |
 | [0066](0066-poziom-trudnosci.md) | Poziom trudności z presetami i wspomaganiem | 1.11 | #1772, #1780, #1792 |
 | [0067](0067-megabloki-wokol-miasta.md) | Megabloki osaczające Lublin (panorama, wariant B) | 1.11 | #592, #1692, #1795 |
@@ -72,17 +74,21 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0077](0077-pokrycie-mapy-z-danych.md) | Pokrycie mapy z danych, nie z ręcznych poprawek | 11.11 | #573, #736, #981 … #1809 (6 PR-ów) |
 | [0078](0078-operacje-na-wielokatach-clipper2.md) | Operacje na wielokątach w imporcie mapy na Clipper2 | 12.11 | #652, #1094, #1826 |
 | [0080](0080-przekroj-ulicy.md) | Jeden przekrój ulicy, pasy ruchu z przekroju i jedna kontrola przejścia | 13.11 | #588, #595, #623 … #1090 (9 PR-ów) |
+| [0081](0081-mieszkancy-plan-dnia-wiedza-okno.md) | Mieszkańcy: tożsamość, plan dnia, wiedza i scena jako okno | 13.11 | bez budowy |
 | [0082](0082-tessen-w3-wycinek-dwie-drogi.md) | Sektor W-3, hale montowni dronów Tessen: pionowy wycinek „Dwie drogi” | 15.11 | #592, #602, #610 … #1742 (33 PR-ów) |
 | [0083](0083-testy-miasta-bez-wyscigu-z-limitem.md) | Testy całego miasta bez wyścigu z limitem czasu | 15.11 | #583, #585, #590 … #1830 (41 PR-ów) |
 | [0085](0085-jedna-skala-interfejsu.md) | Jedna skala interfejsu i strefy ekranu | 15.11 | #587, #607, #611 |
 | [0088](0088-zloty-grunt-na-podlodze-testowej.md) | Złoty hash gruntu na stałej podłodze testowej | 16.11 | #640 |
 | [0090](0090-nogi-z-klipow-mixamo.md) | Nogi z klipów Mixamo (chód, bieg i kucanie we wszystkie strony) | 17.11 | #706, #707, #709 … #1777 (21 PR-ów) |
+| [0091](0091-zycie-miasta-miedzy-zleceniami.md) | Życie miasta między zleceniami: terytoria gangów i przestępstwa w toku | 18.11 | #741, #742, #743 … #1801 (18 PR-ów) |
 | [0092](0092-warstwy-detalu-tekstur.md) | Warstwy detalu z tekstur Poly Haven na powierzchniach miasta | 19.11 | #759, #760, #762 … #830 (6 PR-ów) |
+| [0093](0093-alchemia-galeria-wokol-atrium.md) | Alchemia jako galeria wokół atrium (plansza 1:1) | 19.11 | #784, #785, #786 … #1692 (14 PR-ów) |
 | [0095](0095-watek-glowny-akt-3.md) | Wątek główny, akt III „Źródło”: Zamek, Kaplica Trójcy, trzy zakończenia, epilog | 20.11 | #831, #832 |
 | [0096](0096-modele-ccby-generator.md) | Nieużyte modele CC-BY w mieście z deterministycznym generatorem | 20.11 | #835, #836, #839 … #1692 (28 PR-ów) |
 | [0097](0097-prowadzenie-aut.md) | Prowadzenie aut: fizyka w stylu sim-racingu w deterministycznej symulacji | 20.11 | #837, #844, #845 … #1887 (36 PR-ów) |
 | [0098](0098-karty-pomieszczen-blender.md) | Karta pomieszczenia i detal wnętrz z Blendera | 22.11 | #891, #892, #893 … #1692 (20 PR-ów) |
 | [0100](0100-minimapa-kondygnacje-poi.md) | Minimapa z kondygnacjami, sprzedawcami i lokalami | 23.11 | #949, #951 |
+| [0102](0102-karty-lokacji-scenariusze.md) | Karty wszystkich lokacji i scenariusze lokacji fabularnych | 23.11 | #948, #950, #952 … #1692 (22 PR-ów) |
 | [0103](0103-linie-nieciaglosci-terenu.md) | Linie nieciągłości w siatce terenu | 26.11 | #1048, #1050, #1051 |
 | [0105](0105-pasy-ruchu-z-osm.md) | Liczba pasów ulicy jednokierunkowej z OSM, nie z szerokości | 26.11 | #1080, #1081, #1096, #1692 |
 | [0108](0108-zadania-poboczne.md) | Zadania poboczne (etap 0: wspólna technika) | 28.11 | #1106, #1113, #1118 … #1692 (10 PR-ów) |
@@ -94,9 +100,12 @@ Data: pierwsza data w treści ADR-u (bez niej: najpóźniej 15.11, import repozy
 | [0118](0118-potracenia-pieszych.md) | Potrącenia pieszych: klasa toru, rzut, ryzyko śmierci z ziarna i ragdoll po torze z symulacji | 5.12 | #1427, #1437, #1461 |
 | [0119](0119-smierc-postaci-i-ciala.md) | Śmierć postaci i ciała: zwłoki w symulacji po każdej śmierci, pula z wypieraniem najstarszych, łup na ciele, pojemniki, wyjątki i odrodzenie | 6.12 | #1458, #1460, #1461 … #1815 (19 PR-ów) |
 | [0120](0120-kontakt-nadwozia-z-gruntem.md) | Kontakt nadwozia auta z gruntem: maksimum pola w prostokącie, para źle uwarunkowana, limit korekcji i miękki kontakt | 12.12 | #1648, #1649, #1652 … #1754 (18 PR-ów) |
+| [0122](0122-procedury-zamiast-tokenow.md) | Procedury zamiast tokenów: pomiary, mutacje, dowód i obsługa PR-ów jako narzędzia | 12.12 | #1670, #1671, #1672 … #1819 (24 PR-ów) |
+| [0123](0123-grafika-pbr.md) | Grafika realistyczna (PBR) jako drugi styl obok NPR | 12.12 | bez budowy, sam szkic (#1683) |
 | [0124](0124-dialog-kwestiami.md) | Dialog kwestiami: odpowiedź postaci podawana kwestia po kwestii, z czasem mówienia i pomijaniem z glitchem | 13.12 | #1736, #1750, #1992 |
 | [0126](0126-przewrotka-unik.md) | Przewrotka jako unik (kucnięcie w biegu) | 17.12 | #1775, #1777 |
 | [0127](0127-drabina-wyjscie-gora-zeskok.md) | Drabina, wyjście górą i zeskok z klipów Mixamo | 17.12 | #1779, #1784, #1790 |
 | [0128](0128-skrzynie-i-czynnosci-targu.md) | Noszenie skrzyń i czynności targu z klipów Mixamo | 17.12 | #1807, #1821 |
 | [0129](0129-oslona-w-obrazie.md) | Osłona (wejście, krok wzdłuż, wyjście) z klipów Mixamo | 17.12 | #1806, #1817, #1823 … #1840 (7 PR-ów) |
 | [0130](0130-zderzenie-uszkadza-oba-auta.md) | Zderzenie uszkadza oba auta: tabela mas, podział energii, wraki ruchu i zaparkowanych, czyny | 18.12 | #1861, #1887, #1909 … #1944 (11 PR-ów) |
+| [0134](0134-swiatla-aut.md) | Światła aut: reflektory z czujnikiem zmierzchu, stop, cofanie i kierunkowskazy | 19.12 | #1890, #1894, #1923 … #1983 (11 PR-ów) |

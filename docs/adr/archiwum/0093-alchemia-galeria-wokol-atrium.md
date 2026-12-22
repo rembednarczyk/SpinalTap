@@ -1,6 +1,6 @@
 # ADR-0093: Alchemia jako galeria wokół atrium (plansza 1:1)
 
-Status: Przyjęty (19.11). Decyzja użytkownika z 19.11:
+Status: Zamknięty (22.12); wcześniej: przyjęty (19.11). Decyzja użytkownika z 19.11:
 > „przeprowadzisz overhaul alchemii - poprawisz obecne wnętrza o plan referencyjny (tam na screenie masz nowy rozkład sklepów). Dodasz taki margines brył jaki Ci będzie potrzebny, możesz dowolnie go zwiększać, przerobić obecną Alchemię i dowolnie ją powiększyć żeby to wszystko zmieścić. Jeśli coś stoi Ci na drodze przesuwasz to a nie obudowujesz. Prawdopodobnie przód zostawisz jak jest, a reszta to gruntowne zmiany. Ma być jak na projekcie referencji.”
 
 Rekomendowane opcje wybiera agent. Wcześniej w tym samym dniu użytkownik zdecydował o dziedzińcu w dachu z pergolami, lampionami i ławkami. Budżety trójkątów można podnosić, a zieleń bierzemy z modeli gry. Zasady miejsc: `docs/zasady-lokacji.md`. Dotyczy ADR-0074 (Alchemia według planu inwestora, etapy 1–8, B1–B4, C1–C7).
@@ -289,3 +289,7 @@ Rekomendowane opcje wybiera agent. Wcześniej w tym samym dniu użytkownik zdecy
 - Graf, punkty tłumu, zadania i dialogi związane z halą zmieniają się w O1 i O3. Testy tras i zadań idą za nimi.
 - Złote hashe podłogi testowej się nie zmieniają (to inny świat). Identyfikatory brył Alchemii zmieniają się w O1, świadomie, z opisem w commicie.
 - Topografia: wpis T dla korpusu (wysokość do 10,7, otwór atrium) i przegląd kuratora w O1.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12: przebudowa parkingu (O6) skreślona, ADR do archiwum. O1–O5 i świetlik nad atrium są w main. Pomiar wnętrz galerii na telefonie robi ADR-0079 etap 3.
