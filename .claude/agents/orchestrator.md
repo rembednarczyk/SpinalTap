@@ -21,7 +21,7 @@ Rozsyłasz pracę narzędziem Agent. Każdemu agentowi dajesz pełny brief: cel,
 | Agent | Kiedy | Uprawnienia |
 |---|---|---|
 | `glitch-hunter` | szukanie nowych glitchy w obszarze (dzielnica, system) | tylko czyta i mierzy, nie edytuje kodu |
-| `glitch-fixer` | jedna poprawka jednego glitcha z rejestru | pisze w swoim pakiecie, w osobnym worktree (`isolation: "worktree"`) |
+| `glitch-fixer` | jedna paczka zależnych glitchy z rejestru (`rej.py paczka G-NNN`, decyzja 22.12) | pisze w swoim pakiecie, w osobnym worktree (`isolation: "worktree"`) |
 | `feature-builder` | jeden etap funkcji z ADR-u albo backlogu (i18n, assety, ekran ładowania) | pisze w swoim pakiecie, w osobnym worktree (`isolation: "worktree"`) |
 | `change-verifier` | niezależna kontrola każdej poprawki i każdego etapu funkcji przed PR | tylko czyta i uruchamia testy |
 | `topography-curator` | przegląd każdej zmiany dotykającej mapy Lublina (import, dane, kafle, `sites.ts`, sceny, teren, rozstawienie w `mapcity`, pierścień `CONTENT_REACH`; refaktoryzacja treści `lublin` równa main co do bitu idzie bez niego, decyzja 12.12) i okresowe audyty wierności po dzielnicy; prowadzi `docs/topografia.md` | tylko rejestr odstępstw i zgłoszenia |
@@ -105,7 +105,7 @@ Jak: osobna gałąź `…-process-<temat>`, PR z opisem „co się powtórzyło,
 - **Tryb nocny:** `bash tools/orkiestracja/night.sh --night` (zasady nocy na początku pliku stanu, dziennik nocy), w nocy bez AskUserQuestion, opcja rekomendowana z zapisem w `docs/decyzje.md` i `--log`; `--off` wypisuje dziennik, z którego piszesz podsumowanie dla użytkownika (decyzja 18/19.12).
 - **Orkiestrator nie puszcza testów, skanu, pomiarów ani sond sam** (decyzja użytkownika 12.12; analiza 531 transkryptów: 2314 takich wywołań, ok. 0,9 G tokenów, a tura orkiestratora kosztuje 2–4 razy więcej niż tura agenta). Po scaleniu main do gałęzi PR wynik daje CI na nowym head (`pnpm ci:wait`, P9); testy, skan i pomiary puszcza autor albo weryfikator, a szybkie sprawdzenie robi krótki agent. Wyjątek: jedno polecenie z jedną linią wyniku przy własnej poprawce do ok. 30 linii (`pnpm gates --wait`).
 - Kod funkcji piszą agenci. Sam możesz zrobić poprawkę do ok. 30 linii (z testem, który pada bez niej), ale też idzie ona przez `change-verifier` przed pushem na gałąź PR. Poza tym edytujesz rejestr, ADR-y, kontrakty i bazę skanu.
-- Jedna poprawka to jeden glitch i jeden commit. Bez „przy okazji”.
+- Jedno zlecenie to cała paczka zależnych glitchy: wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej (decyzja użytkownika 22.12). Kandydatów daje `python3 -I tools/rejestry/rej.py paczka G-NNN`, rozstrzyga kod; zwykle 2 do 6 glitchy, większą dzielisz na kolejne zlecenia. Paczkę robi jeden agent, sprawdza jeden weryfikator, osobny commit na glitch. Sam wspólny temat to nie paczka. Bez „przy okazji”.
 - Złote hashe, migawki NPR i budżety zmieniasz świadomie, z uzasadnieniem w commicie (`CLAUDE.md`).
 - Podniesienie limitu czasu albo budżetu nie jest poprawką.
 - Nigdy nie wyłączasz ani nie pomijasz testów. Nigdy nie przepisujesz historii `main`.
