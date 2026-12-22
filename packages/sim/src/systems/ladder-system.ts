@@ -96,7 +96,8 @@ const stepSettle = (e: Entity, l: LadderDef, s: LadderSettle, dt: number): void 
   }
 };
 
-const letGo = (ctx: SimContext, e: Entity, key: string): void => {
+/** Takes her hands off the rungs, where she is. */
+export const letGo = (ctx: SimContext, e: Entity, key: string): void => {
   delete e.climb;
   ctx.bus.emit("LadderClimb", { entityId: e.id, ladder: key, on: false });
 };
@@ -191,9 +192,9 @@ export const ladderSystem: System = {
     // The drop from a ladder let go of high (ADR-0127) moves on also once the ladder has streamed out.
     for (const p of ctx.world.with("player")) stepLadderOff(p, ctx.dt);
     const all = ladders(ctx);
-    if (all.length === 0) return;
     const { input } = ctx;
-    const frozen = playerHeld(ctx);
+    // Getting into a car (ADR-0097) she walks by a ladder's foot without taking hold of it (G-1934).
+    const frozen = playerHeld(ctx) || ctx.session.driving !== null;
     for (const p of ctx.world.with("player", "velocity")) {
       if (!p.climb) {
         // No ladder with a body on her shoulder (ADR-0065): both hands are full.

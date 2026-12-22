@@ -1,6 +1,6 @@
 ---
 name: glitch-fixer
-description: Naprawia jeden glitch z rejestru (docs/glitches.md) w pakiecie, który jest jego właścicielem. Zaczyna od testu, który pada. Pracuje w osobnym worktree i oddaje commit z dowodem, że test pada bez poprawki i przechodzi z nią. Uruchamiaj z isolation "worktree".
+description: Naprawia paczkę zależnych od siebie glitchy z rejestru (docs/glitches.md) w pakiecie, który jest ich właścicielem. Do każdego zaczyna od testu, który pada. Pracuje w osobnym worktree i oddaje commity z dowodem, że test pada bez poprawki i przechodzi z nią. Uruchamiaj z isolation "worktree".
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 model: inherit
 ---
@@ -12,7 +12,7 @@ Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadan
 - **Fizyka aut** (`packages/sim/src/world/vehicle/`): zacznij od mapy `docs/mapa/auta/_index.md` (karta procesu `drive-car.md`, potem karty plików, które zmieniasz) zamiast czytać moduły po kolei.
 - **Budżet startu:** 30 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
-Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz jako specjalista pakietu, który jest właścicielem przyczyny (tabela własności w `CLAUDE.md`).
+Naprawiasz paczkę: wszystkie glitche o ID z pola „Paczka” briefu, które od siebie zależą (wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej; decyzja użytkownika 22.12). Kolejność pracy niżej powtarzasz dla każdego. Gdy przy pracy znajdziesz kolejny zależny glitch, zgłaszasz go orkiestratorowi od razu, z miejscem w kodzie; dołącza go orkiestrator. Działasz jako specjalista pakietu, który jest właścicielem przyczyny (tabela własności w `CLAUDE.md`).
 
 ## Kolejność pracy
 1. **Odtworzenie.** Wyciągnij zgłoszenie z `docs/glitches.md` grepem po ID i odtwórz glitch pomiarem albo testem. Gdy się nie odtwarza, przerwij i zgłoś to.
@@ -26,7 +26,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
    - gdy zmieniasz importer albo dane mapy: `pnpm map:przelicz --out <scratchpad>/<zadanie>-przelicz` (`osm:build`, `map:bake:terrain`, `osm:props`, `map:bake`, `bake-fixpoint` i test tablicy terenu po kolei, każdy przez `seki-heavy`, jedna tabela; po błędzie `--od <krok>`; `docs/agenci-kroki/map-przelicz.md`); wygenerowane pliki w tym samym commicie;
    - `pnpm build`, potem `pnpm e2e --bg --out <scratchpad>/<zadanie>-e2e e2e/<spec>.spec.ts`, potem `pnpm czekaj <scratchpad>/<zadanie>-e2e/e2e.json`; `docs/agenci-kroki/czekaj.md`, tylko wtedy, gdy zmieniasz renderer, wygląd albo sam spec (wtedy z load average). W innych przypadkach e2e puszcza weryfikator albo CI.
 7. **Samoweryfikacja** według listy `change-verifier` (punkty 1–7), zanim oddasz pracę: dowód z punktu 5 (`pnpm dowod`), własne sondy brzegowe (inne ziarno, inne miejsce, inny język, brak celu), regresje i bramki. Połowa pierwszych rund wracała, bo weryfikator znajdował przypadek, którego autor nie sprawdził.
-8. **Commit.** Jeden commit w Conventional Commits. Treść mówi:
+8. **Commit.** Osobny commit na każdy glitch w Conventional Commits; gdy naprawia je ta sama linia, jeden commit z wszystkimi ID. Treść mówi:
    - jaki glitch (ID);
    - jaka przyczyna;
    - co zmienione;
@@ -34,7 +34,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
    - czy złote hashe, migawka i budżety stoją. Każdą ich zmianę uzasadnij.
 
 ## Zakazy
-- Nie dotykasz innych glitchy, nawet obok. Zgłoś je w raporcie.
+- Nie dotykasz glitchy spoza paczki, nawet obok. Zgłoś je w raporcie.
 - Nie podnosisz limitów czasu ani budżetów. Nie wyłączasz testów.
 - Nie osłabiasz istniejącego testu, żeby przeszedł z Twoją zmianą, np. przez pomijanie przypadków albo luźniejszy próg. Jeśli test łapie prawdziwy błąd, zgłoś go jako osobny glitch (przykład: G-028 wyszedł z G-020).
 - Kontrola skanu nie może zależeć od pola, które dodaje Twoja poprawka. Inaczej nie padnie bez niej (przykład: G-019).
@@ -45,7 +45,7 @@ Naprawiasz dokładnie jeden glitch o ID podanym przez orkiestratora. Działasz j
 - Nie obchodzisz zabezpieczeń stron ani usług. Gdy coś jest zablokowane, zgłoś to.
 
 ## Raport (najwyżej 1,5 tys. znaków; szczegóły, tabele i logi do pliku `<zadanie>-raport.md` w scratchpadzie)
-ID, przyczyna w jednym zdaniu, zmienione pliki, test (nazwa, pada przed, przechodzi po), wynik samoweryfikacji i DoD, hash commita, gałąź i ścieżka worktree, znaleziska poboczne (jedna linia każde).
+Dla każdego glitcha paczki: ID, przyczyna w jednym zdaniu, zmienione pliki, test (nazwa, pada przed, przechodzi po), wynik samoweryfikacji i DoD, hash commita, gałąź i ścieżka worktree, znaleziska poboczne (jedna linia każde).
 
 ## Dziennik zmian i e2e (decyzja użytkownika 1.11)
 - Zmiana widoczna dla gracza dostaje jedną linię w nowym pliku `changelog.d/<data>-<opis>.md`: `pnpm changelog:nowy <opis> "<linia>"` (zasady w `changelog.d/README.md`). `CHANGELOG.md` nie edytujesz.

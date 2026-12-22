@@ -179,9 +179,9 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
   });
 
   it("checks every look the game loads, the civilian hovercar and its close-up with them (G-1612)", () => {
-    // The looks with files of their own the game loads with the props (`main.tsx`), the close-ups aside.
-    const game = readFileSync(new URL("../../../packages/app/src/main.tsx", import.meta.url), "utf8");
-    const loaded = [...game.matchAll(/city\/vehicles\/(veh-[a-z-]+)\.glb/g)].map((m) => m[1]!).filter((k) => !k.endsWith("-hi"));
+    // The looks with files of their own the game loads with the props (`city-prop-files.ts`), the close-ups aside.
+    const game = readFileSync(new URL("../../../packages/app/src/city-prop-files.ts", import.meta.url), "utf8");
+    const loaded = [...game.matchAll(/"vehicles\/(veh-[a-z-]+)\.glb"/g)].map((m) => m[1]!).filter((k) => !k.endsWith("-hi"));
     expect(loaded).toContain("veh-cyber");
     expect(lookFiles().sort()).toEqual(loaded.sort());
     // Every look of every body is in the props the checks fit, so none falls back to the kit's car or none at all.
