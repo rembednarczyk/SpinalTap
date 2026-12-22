@@ -43,6 +43,20 @@ describe("the GPS route on the minimap (ADR-0106)", () => {
     expect(screen.getByTestId("minimap-waypoint").classList.contains("minimap__marker--edge")).toBe(true);
     act(() => patchUi(store, { mapRoute: { points: [0, 0, 1200, 0], length: 1240, to: "quest" } }));
     expect(screen.getByTestId("minimap-route-length").textContent).toBe("1.2 km");
+    expect(screen.queryByTestId("minimap-route-metro")).toBeNull();
+  });
+
+  it("draws a metro ride (stage 2): M rings at both stations, the walk after it, the station to ride to under the metres", () => {
+    const { store } = mount({ screen: "playing" });
+    const metro = { from: "Brama Krakowska", to: "Nabrzeże Bystrzycy", then: [2527, 380, 2560, 380] };
+    act(() => patchUi(store, { mapRoute: { points: [0, 0, 10, 0], length: 1240, to: "waypoint", metro } }));
+    expect(screen.getByTestId("minimap-route").getAttribute("points")).toBe("0.0,0.0 10.0,0.0");
+    expect(screen.getByTestId("minimap-route-then").getAttribute("points")).toBe("2527.0,-380.0 2560.0,-380.0");
+    const rings = screen.getByTestId("minimap-route-metro").querySelectorAll(".gps-transfer");
+    expect([...rings].map((g) => g.getAttribute("transform")?.split(" scale")[0])).toEqual(["translate(10.0 0.0)", "translate(2527.0 -380.0)"]);
+    expect(screen.getByTestId("minimap-route-metro").querySelector("title")?.textContent).toBe("Change to the metro: Brama Krakowska → Nabrzeże Bystrzycy");
+    expect(screen.getByTestId("minimap-route-length").textContent).toBe("1.2 kmmetro → Nabrzeże Bystrzycy");
+    expect(screen.getByTestId("minimap-route-metro-to").textContent).toBe("metro → Nabrzeże Bystrzycy");
   });
 });
 
@@ -72,5 +86,14 @@ describe("the waypoint on the map tab (ADR-0106)", () => {
     expect(intents.setWaypoint).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId("citymap-clear-waypoint"));
     expect(intents.clearWaypoint).toHaveBeenCalledTimes(2);
+  });
+
+  it("draws the route's metro ride on the map tab too (stage 2), and none without one", () => {
+    const { store } = mount({ screen: "playing", characterTab: "map", mapRoute: { points: [0, 0, 50, 100], length: 110, to: "waypoint" } });
+    expect(screen.queryByTestId("citymap-route-metro")).toBeNull();
+    act(() => patchUi(store, { mapRoute: { points: [0, 0, 50, 100], length: 400, to: "quest", metro: { from: "Plac Litewski", to: "Nabrzeże Bystrzycy", then: [300, 0, 350, 20] } } }));
+    expect(screen.getByTestId("citymap-route-then").getAttribute("points")).toBe("300.0,0.0 350.0,-20.0");
+    expect(screen.getByTestId("citymap-route-then").classList.contains("citymap__route--quest")).toBe(true);
+    expect(screen.getByTestId("citymap-route-metro").querySelectorAll(".gps-transfer")).toHaveLength(2);
   });
 });
