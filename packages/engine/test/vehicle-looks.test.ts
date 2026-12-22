@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene } from "../src/babylon";
+import { type Material, MultiMaterial, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit } from "../src/renderer/city-kit-data";
@@ -13,6 +13,9 @@ import { CLOSE_UP_IDLE } from "../src/renderer/vehicle-closeup-pools";
 import { VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
 import { LOOK_MARGIN, chooseLook } from "../src/renderer/vehicle-fleet-looks";
 import { VehicleViews } from "../src/renderer/vehicle-views";
+
+/** A close-up pool's body's material: the first of its two since its panes have their own (ADR-0131 stage 3b). */
+const bodyOf = (m: Material | null): Material | null => (m instanceof MultiMaterial ? (m.subMaterials[0] ?? null) : m);
 
 /**
  * The looks with files of their own (ADR-0058, user's decision of 4.12 "option 3"): `city/vehicles/<look>.glb`
@@ -128,8 +131,8 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     // Each pool on its look's skin.
     const [mp, mc] = [views.closeUpMaterial("veh-porsche", false)!, views.closeUpMaterial("veh-koziol", false)!];
     expect(mp).not.toBe(mc);
-    expect(s.getMeshByName("parked-hi-veh-porsche")!.material).toBe(mp);
-    expect(s.getMeshByName("parked-hi-veh-koziol")!.material).toBe(city.skinMaterial("veh-koziol"));
+    expect(bodyOf(s.getMeshByName("parked-hi-veh-porsche")!.material)).toBe(mp);
+    expect(bodyOf(s.getMeshByName("parked-hi-veh-koziol")!.material)).toBe(city.skinMaterial("veh-koziol"));
     expect(views.stats.closeUpBytes).toBeGreaterThan(0);
   });
 
@@ -149,7 +152,7 @@ describe("the looks' close-ups in files of their own (4.12)", () => {
     views.update(1 / 60);
     expect(views.stats.high).toBe(1);
     expect(views.closeUpMaterial("veh-porsche", true)).toBe(skin);
-    expect(s.getMeshByName("vehicles-hi-veh-porsche")!.material).toBe(skin);
+    expect(bodyOf(s.getMeshByName("vehicles-hi-veh-porsche")!.material)).toBe(skin);
     views.move(2, at(3, 20));
     views.update(1 / 60);
     expect(views.closeUpMaterial("veh-porsche", true)).toBe(skin);

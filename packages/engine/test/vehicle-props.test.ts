@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { VEHICLE_MODELS, VEHICLE_SIZE, type VehicleModel } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { Scene } from "../src/babylon";
+import { type Material, MultiMaterial, Scene } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CityKit } from "../src/renderer/city-kit";
 import { parseCityKit, swatchUv } from "../src/renderer/city-kit-data";
@@ -11,6 +11,9 @@ import { kitUvs, mergeCityProps, parseCityProps, triangleCount } from "../src/re
 import { PAINTS, type VehicleTemplate, vehicleTemplates } from "../src/renderer/vehicle-models";
 import { TROLLEY_LIVERY, VEHICLE_VARIANTS, pickVariant } from "../src/renderer/vehicle-variants";
 import { VEHICLE_LOD, VehicleViews } from "../src/renderer/vehicle-views";
+
+/** A close-up pool's body's material: the first of its two since its panes have their own (ADR-0131 stage 3b). */
+const bodyOf = (m: Material | null): Material | null => (m instanceof MultiMaterial ? (m.subMaterials[0] ?? null) : m);
 
 /**
  * The street's vehicles of ADR-0058 stage 4: `vehicle-props.glb` (CC-BY cars of the user's second
@@ -237,8 +240,8 @@ describe("vehicle views with the vehicles' file (ADR-0058 stage 4)", () => {
     expect(views.stats.high).toBeGreaterThan(0);
     const closeUps = scene.getMeshByName("parked-hi-veh-koziol")!;
     expect(closeUps.isEnabled()).toBe(true);
-    expect(closeUps.material).toBe(city.skinMaterial("veh-koziol"));
-    expect(closeUps.material).not.toBe(city.material);
+    expect(bodyOf(closeUps.material)).toBe(city.skinMaterial("veh-koziol"));
+    expect(bodyOf(closeUps.material)).not.toBe(city.material);
   });
 
   it("puts the close-up on the nearest few of the nearest's look only, as many as the pool's places, none on phones; a car leaving gives its place to the next", async () => {
