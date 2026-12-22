@@ -119,7 +119,7 @@ Baza god objectów jest pusta: każda klasa mieści się w limicie 20.
 | H2 | flagi domeny jako baza w napisach: 31 plików pisze, 55 czyta | A: rejestr rodzin z kodekiem, bez zmiany formatu; B: typowane rekordy z migracją, policja pierwsza | A: M, B: L | osobny ADR | bez decyzji |
 | H3 | obrażenia zadawane osobno w każdym systemie | `sim/src/world/deal-damage.ts` | M | nic | zrobione #2010; zostały G-1172, G-1964 i cztery rozstrzygnięcia z 22.12, po małym PR-ze |
 | H4 | `police-call-system.ts`, 22 tematy | `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` | L | gałęzie policji | kolejność przyjęta; przed startem osobna rozmowa z użytkownikiem |
-| H5 | `traffic-system.ts`, 499 z 500 linii | `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts`, `Ahead` jako wynik | M | #2016 | jak H4; przed pierwszeństwem z ADR-0133 |
+| H5 | `traffic-system.ts`, 499 z 500 linii | `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts`, `Ahead` jako wynik | M | ADR-0136 etap 1 | jak H4; przed pierwszeństwem z ADR-0133 |
 | H6 | `babylon-renderer.ts`, 37 pól | lista `ScenePart`, `InteriorView` | M | H1 K4 i P2 | decyzja: po H1 |
 | H7 | `world-map.ts`, `content/index.ts`, `room-detail.ts` | scena opisuje się sama (`PlaceScene`) | M | zgoda na hash | bez decyzji |
 | H8 | `main.tsx` | pliki miasta, efekty, klawisze, parametry adresu | M | nic | zrobione #2005, #2011, #2014 |
