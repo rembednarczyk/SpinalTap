@@ -191,7 +191,7 @@ Do tego id scenerii są pozycyjne (`SCENERY_ID_BASE + i`), a liczba pozycji zale
 To zmiana granicy sim i engine oraz sposobu użycia `RenderPort`, więc potrzebuje decyzji przed budową. Teren per chunk (szwy parami) i `WORLD_STREET_PROPS` per chunk dają zysk dopiero razem z nią.
 
 ### E1c i E2 razem: sceneria i id per kafel (decyzja orkiestratora 4.12)
-Sceneria per chunk i stałe sloty id łączą się w jeden etap, opisany w [ADR-0115](0115-sceneria-i-id-per-kafel.md): pierścienie scenerii wokół gracza, kontrakt `RenderSync`, sloty id z kafla, teren i ulica per chunk, plan commitów. Po sprawdzeniu zapis nie trzyma id bytów ani widoków, więc E2 nie zmienia `SAVE_SCHEMA_VERSION` i nie potrzebuje migracji (wbrew założeniu w punktach „Identyfikatory” i E2 wyżej).
+Sceneria per chunk i stałe sloty id łączą się w jeden etap, opisany w [ADR-0115](archiwum/0115-sceneria-i-id-per-kafel.md): pierścienie scenerii wokół gracza, kontrakt `RenderSync`, sloty id z kafla, teren i ulica per chunk, plan commitów. Po sprawdzeniu zapis nie trzyma id bytów ani widoków, więc E2 nie zmienia `SAVE_SCHEMA_VERSION` i nie potrzebuje migracji (wbrew założeniu w punktach „Identyfikatory” i E2 wyżej).
 
 ### E3: pomiar i propozycja (13.12): do decyzji
 Po E2 (ADR-0115, łańcuch B3c do B3c8d3b) gra ładuje kafle wokół gracza i zwalnia dalekie, więc paczka JS i pamięć gry nie rosną z mapą. Z mapą rosną dane w repozytorium i czas narzędzi, które liczą całe miasto. Przed kodem E3 zmierzyłem, co z tego leży w gicie i jak urośnie.
