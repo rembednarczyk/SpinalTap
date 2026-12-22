@@ -6008,6 +6008,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: ui, app
 
+### G-2005 Dzieci mają sprężyny ciała z plików dorosłych
+- Ważność: S2 · Zasięg: pula child i postacie Hina, Nao; widoczne na main
+- Opis: Pliki mori.vrm i civilian.vrm mają grupy sprężyn J_Sec_*_Bust*, a spring-bones.ts liczy je dla każdej postaci, także dla dzieci ze skalą 0,74–0,76. Dzieciom i dzisiejszemu modelowi Seki sprężyny trzeba wyłączyć w kodzie, z testem na całą obsadę. Znalezione w kodzie, nieoglądane w grze.
+- Status: zgłoszone (22.12, orkiestrator)
+- Pakiet właściciela: packages/engine (renderer: spring-bones)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl

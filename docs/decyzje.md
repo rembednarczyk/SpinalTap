@@ -677,3 +677,8 @@ Cieniowanie arkuszowe w całej grze to nadal osobne pytanie.
 ## Generator robi też stroje, ubrania i modyfikacje (22.12)
 Użytkownik: „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”.
 - Zakres dopisany do ADR-0132: „Stroje, ubrania z ekwipunku i modyfikacje”, etapy E10–E12. Hełm, kamizelka i drugi krój kurtki z ADR-0086 (U1, U2, U6) powstają w tym generatorze.
+
+## Etapy strojów i ruch ciała (22.12)
+Użytkownik: „Zgadzam się na te etapy, do tego chyba od razu powinniśmy zadbać o fizykę ciał? Mam na myśli ruchomość atrybutów płciowych? Co przy okazji przetestuje ubrania”.
+- Przyjęte etapy E10–E12 z ADR-0132. Ruch ciała dopisany jako E3d, przed kreatorem ubrań.
+- Zasada orkiestratora: tylko dorośli. Dzieciom sprężyny z plików VRoid wyłącza E0, dzisiejszej Seki do czasu nowego modelu też.
