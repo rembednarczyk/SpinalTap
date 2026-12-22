@@ -5,7 +5,7 @@ import { freshDowned } from "../src/world/bodies";
 import { chestOf } from "../src/world/hitscan";
 import { input, run, teleportPlayer } from "./helpers";
 import { besideHer, gangerAt, plac, withBaton, withSmg } from "./corpse-scenes";
-import { type Entry, type Marks, type Recorder, loadDice, recordHits } from "./deal-damage-log";
+import { type Entry, type Marks, type Recorder, type Who, loadDice, recordHits } from "./deal-damage-log";
 import { type Car, atTheWheel, press, roll, walker } from "./strike-helpers";
 import { CROUCH, quietStreet, stallholder, takeDown, ticks, victim } from "./takedown-scenes";
 
@@ -25,7 +25,7 @@ const TOUGH = 500;
 const marks = (over: Partial<Marks>): Marks => ({ left: "some", killer: "her", style: null, cause: "shot", alerted: false, searching: false, wronged: false, ...over });
 const dealt = (over: Partial<Extract<Entry, { on: "DamageDealt" }>>, m: Partial<Marks>): Entry => ({ on: "DamageDealt", by: "her", critical: false, zone: "torso", at: "chest", dir: "none", exact: true, worn: false, ...over, marks: marks(m) });
 const crime = (name: string, at: Extract<Entry, { on: "crime" }>["at"], body: "it" | "nobody" = "nobody"): Entry => ({ on: "crime", crime: name, victim: "it", body, at });
-const killed = (m: Partial<Marks>): Entry => ({ on: "EntityKilled", by: "her", marks: marks({ left: 0, ...m }) });
+const killed = (m: Partial<Marks>, by: Who = "her"): Entry => ({ on: "EntityKilled", by, marks: marks({ left: 0, ...m }) });
 const told = (on: "AttackBlocked" | "ProjectileReflected" | "Staggered" | "Landed" | "BodyHidden" | "TakedownDone" | "step"): Entry => ({ on });
 
 const hit = (r: Recorder) => () => r.count("DamageDealt") > 0;
@@ -317,7 +317,7 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
       }),
     [dealt({}, { killer: "earlier", style: "pistol", cause: "blast" })],
   ],
-  ["her car, survived: a hit-and-run, the last style left", () => drive(5, 9, 25 / 3.6, () => ({}), hit), [crime("hitAndRun", "feet"), dealt({ at: "feet", dir: "along" }, { style: "pistol", cause: "struck", wronged: true })]],
+  ["her car, survived: a hit-and-run, no style of hers", () => drive(5, 9, 25 / 3.6, () => ({}), hit), [crime("hitAndRun", "feet"), dealt({ at: "feet", dir: "along" }, { cause: "struck", wronged: true })]],
   [
     "her car, fatal: the death is hers where the throw ends, whoever hit the thrown body meanwhile",
     () => fatalStrike(false),
@@ -327,21 +327,21 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
       told("step"),
       told("Landed"),
       told("step"),
-      dealt({ critical: true, at: "feet", dir: "along" }, { left: 0, style: "pistol", cause: "struck", wronged: true }),
+      dealt({ critical: true, at: "feet", dir: "along" }, { left: 0, cause: "struck", wronged: true }),
       crime("murder", "feet", "it"),
-      killed({ style: "pistol", cause: "struck", wronged: true }),
+      killed({ cause: "struck", wronged: true }),
     ],
   ],
   [
-    "a car with nobody at its wheel, fatal, on one she hit before: told as the car's, held as hers (G-1964)",
+    "a car with nobody at its wheel, fatal, on one she hit before: the car's, nothing of hers left (G-1964)",
     () => fatalStrike(true),
     [
-      dealt({ by: "car", at: "feet", dir: "along" }, { killer: "nobody", cause: "struck" }),
+      dealt({ by: "car", at: "feet", dir: "along" }, { killer: "car", cause: "struck" }),
       told("step"),
       told("Landed"),
       told("step"),
-      dealt({ by: "car", critical: true, at: "feet", dir: "along" }, { left: 0, style: "pistol", cause: "struck" }),
-      killed({ style: "pistol", cause: "struck" }),
+      dealt({ by: "car", critical: true, at: "feet", dir: "along" }, { left: 0, killer: "car", cause: "struck" }),
+      killed({ killer: "car", cause: "struck" }, "car"),
     ],
   ],
   [
@@ -353,9 +353,9 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
     },
     [
       crime("hitAndRun", "feet", "it"),
-      dealt({ critical: true, at: "feet", dir: "down" }, { left: 0, style: "pistol", cause: "struck", wronged: true }),
+      dealt({ critical: true, at: "feet", dir: "down" }, { left: 0, cause: "struck", wronged: true }),
       crime("murder", "feet", "it"),
-      killed({ style: "pistol", cause: "struck", wronged: true }),
+      killed({ cause: "struck", wronged: true }),
     ],
   ],
   ["one knocked out and stowed: dead by her hand with no harm told", stow, [told("BodyHidden"), crime("murder", "feet"), killed({ cause: "stowed", wronged: true })]],

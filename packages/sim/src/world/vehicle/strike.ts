@@ -176,11 +176,11 @@ const promote = (ctx: SimContext, b: Entity): void => {
  */
 export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: EntityId, driver: Entity | undefined, dir: Vec3): boolean => {
   if (b.health && b.health.current <= 0) return false;
-  if (driver) {
-    // As a blow of hers (ADR-0029): a hit-and-run (ADR-0116 stage 8c) on anyone not fighting her (one without health too, as before), its death a murder.
-    noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined, true);
-    b.lastHitBy = driver.id;
-  }
+  // As a blow of hers (ADR-0029): a hit-and-run (ADR-0116 stage 8c) on anyone not fighting her (one without health too, as before), its death a murder.
+  if (driver) noteViolence(ctx, b, isEngaged(b), b.position, b.unconscious ? b.id : undefined, true);
+  // The last blow counts (G-1964): a car she does not drive takes over from her earlier hit, its style too.
+  b.lastHitBy = by;
+  b.lastHitStyle = undefined;
   if (b.ai && !b.unconscious) b.ai.alerted = true;
   if (!b.health) return false;
   b.lastHitCause = "struck";
@@ -195,22 +195,20 @@ export const blow = (ctx: SimContext, b: Entity, p: number, u: number, by: Entit
 };
 
 /** The death of a blow, dealt now: the rest of the health, so the death system takes it (a murder if it was one). */
-export const kill = (ctx: SimContext, b: Entity, by: EntityId, driver: Entity | undefined, dir: Vec3): void => {
+export const kill = (ctx: SimContext, b: Entity, by: EntityId, dir: Vec3): void => {
   if (!b.health || b.health.current <= 0) return;
   dealDamage(ctx, b, {
     amount: b.health.current,
     critical: true,
     by,
     cause: "struck",
-    style: "keep",
+    style: null,
     zone: "torso",
     at: { ...b.position },
     dir,
     // The blow reported it, if it was hers (`blow`).
     noteAssault: false,
     alert: false,
-    // With nobody of hers at the wheel the last one to hit stays (G-1964).
-    keepKiller: !driver,
   });
 };
 
@@ -246,17 +244,10 @@ export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: En
   const away = Math.hypot(plan.rest.at.x - at.x, plan.rest.at.z - at.z) > 0.1 ? { x: plan.rest.at.x - at.x, z: plan.rest.at.z - at.z } : c.push;
   // The old clip's figure (the renderer's fallback) faces a quarter turn left of the way it flies.
   const yaw = Math.atan2(away.x, away.z) - Math.PI / 2;
-  const run = { plan, t: 0, fatal, dealt: false, up: fatal ? null : plan.rest.t + down, hits: [...plan.hits], by, speed: c.speed, ...(driver ? { driver: driver.id } : {}) };
+  const run = { plan, t: 0, fatal, dealt: false, up: fatal ? null : plan.rest.t + down, hits: [...plan.hits], by, speed: c.speed };
   if (b.struck) ctx.world.removeComponent(b, "struck");
   ctx.world.addComponent(b, "struck", { phase: "thrown", t: 0, yaw, spot: { ...at }, run });
   b.velocity = { x: 0, y: 0, z: 0 };
-};
-
-/** The driver of a run when it is still the player (her kill), from the run's record. */
-export const runDriver = (ctx: SimContext, driver: EntityId | undefined): Entity | undefined => {
-  if (driver === undefined) return undefined;
-  const p = ctx.world.with("player").first;
-  return p?.id === driver ? p : undefined;
 };
 
 /** The draws of a later blow on `b` (a wheel's), from its own stream. */
