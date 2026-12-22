@@ -144,6 +144,7 @@ export const plWorld = {
   "save.saved": "Zapisano grę",
   "save.autosaved": "Zapisano automatycznie",
   "save.failed": "Zapis nieudany",
+  "save.refused": "Nie udało się poprawnie zapisać stanu gry. Poprzedni zapis został bez zmian, spróbuj za chwilę.",
   "save.exported": "Zapis wyeksportowany",
   "save.exportFailed": "Nie udało się wyeksportować zapisu",
   "save.imported": "Zapis zaimportowany",

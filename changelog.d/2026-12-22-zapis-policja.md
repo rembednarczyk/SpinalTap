@@ -1,0 +1,1 @@
+Zapis zrobiony, gdy radiowóz Tessen kończy wezwanie, wczytuje się poprawnie, także ten sprzed poprawki; zapis, którego nie dałoby się wczytać, nie nadpisuje poprzedniego, a gra o tym mówi (G-1873, G-1874).

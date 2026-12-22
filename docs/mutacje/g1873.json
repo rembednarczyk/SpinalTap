@@ -1,0 +1,27 @@
+{
+  "opis": "G-1873 i G-1874: droga jednostki bez długości (źródło i naprawa starych zapisów), sprawdzian zapisu przed zapisaniem slotu, komunikat o odrzuconym zapisie na każdej ścieżce.",
+  "testy": [
+    "packages/sim/test/police-zero-way.test.ts",
+    "packages/persistence/test/police-save.test.ts",
+    "packages/persistence/test/persistence.test.ts",
+    "packages/app/test/save-refused-session.test.ts",
+    "packages/app/test/police-save-steps.test.ts"
+  ],
+  "mutacje": [
+    { "nazwa": "droga donikąd bez długości (strażnik w każdym kroku)", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "[[p.x - p.tx * STAND, p.z - p.tz * STAND], [p.x, p.z]], [r.speed, r.speed]", "zamiana": "[[p.x, p.z]], [r.speed]", "testy": ["packages/app/test/police-save-steps.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "droga donikąd: STAND w dół (×0.5)", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "const STAND = 0.01;", "zamiana": "const STAND = 0.005;", "oczekiwanie": "pada" },
+    { "nazwa": "droga donikąd: STAND w górę (×3)", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "const STAND = 0.01;", "zamiana": "const STAND = 0.03;", "oczekiwanie": "pada" },
+    { "nazwa": "stary zapis: STAND w dół (×0.5)", "plik": "packages/persistence/src/validate-police.ts", "tekst": "const STAND = 0.01;", "zamiana": "const STAND = 0.005;", "oczekiwanie": "pada" },
+    { "nazwa": "stary zapis: STAND w górę (×3)", "plik": "packages/persistence/src/validate-police.ts", "tekst": "const STAND = 0.01;", "zamiana": "const STAND = 0.03;", "oczekiwanie": "pada" },
+    { "nazwa": "stary zapis bez naprawy drogi", "plik": "packages/persistence/src/save-codec.ts", "tekst": "sanitizeItems(mendPoliceWays(migrated))", "zamiana": "sanitizeItems(migrated)", "oczekiwanie": "pada" },
+    { "nazwa": "naprawa rusza też całe drogi", "plik": "packages/persistence/src/validate-police.ts", "tekst": "path.points.length !== 1 || path.speeds.length !== 1", "zamiana": "path.points.length === 0", "oczekiwanie": "pada" },
+    { "nazwa": "zapis bez sprawdzianu", "plik": "packages/persistence/src/storage.ts", "tekst": "    decodeSave(slot, raw);\n    await", "zamiana": "    await", "oczekiwanie": "pada" },
+    { "nazwa": "sprawdzian po zapisie slotu", "plik": "packages/persistence/src/storage.ts", "tekst": "    decodeSave(slot, raw);\n    await this.store.put(slot, raw);", "zamiana": "    await this.store.put(slot, raw);\n    decodeSave(slot, raw);", "oczekiwanie": "pada" },
+    { "nazwa": "odrzucony zapis przy ukryciu karty przemilczany", "plik": "packages/app/src/controllers/autosave-controller.ts", "tekst": "      else this.request(\"hidden\");\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "autozapis: surowy błąd zamiast zdania", "plik": "packages/app/src/presenters/autosave.ts", "tekst": "saveErrorText(ui.getState().settings.locale, error)", "zamiana": "String(error)", "oczekiwanie": "pada" },
+    { "nazwa": "zapis ręczny: surowy błąd zamiast zdania", "plik": "packages/app/src/controllers/save-controller.ts", "tekst": "saveErrorText(this.locale, e)", "zamiana": "String(e)", "oczekiwanie": "pada" },
+    { "nazwa": "każdy błąd jako odrzucony zapis", "plik": "packages/app/src/presenters/save-error.ts", "tekst": "  if (!(error instanceof CorruptSaveError)) return String(error);\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "JOIN_GAP w dół (×0.5)", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "export const JOIN_GAP = 1e-3;", "zamiana": "export const JOIN_GAP = 5e-4;", "testy": ["packages/sim/test/police-zero-way.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "JOIN_GAP w górę (×3)", "plik": "packages/sim/src/world/police-lanes.ts", "tekst": "export const JOIN_GAP = 1e-3;", "zamiana": "export const JOIN_GAP = 3e-3;", "testy": ["packages/sim/test/police-zero-way.test.ts"], "oczekiwanie": "pada" }
+  ]
+}

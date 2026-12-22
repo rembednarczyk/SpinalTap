@@ -108,10 +108,10 @@ export const mainSearches = (R: readonly TrafficRoute[], g: MainGraph) => {
       if (e.arc) join(points, speeds, e.arc, LINK_SPEED);
       else if (a.route === b.route && b.s >= a.s) join(points, speeds, denser(slice(R[a.route]!.points, a.s, b.s)), R[a.route]!.speed);
     }
-    if (points.length === 0) {
-      const p = pointAt(R[from.route]!.points, from.s);
-      points.push([p.x, p.z]);
-      speeds.push(R[from.route]!.speed);
+    // Since G-1873 a way to where it sets off from is the last centimetre of its lane, not one point.
+    if (points.length < 2) {
+      const [p, { speed }] = [pointAt(R[from.route]!.points, from.s), R[from.route]!];
+      return lanePath([[p.x - p.tx * 0.01, p.z - p.tz * 0.01], [p.x, p.z]], [speed, speed], cost);
     }
     return lanePath(points, speeds, cost);
   };
