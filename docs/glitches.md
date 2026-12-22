@@ -5331,12 +5331,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (20.12)
 - Pakiet właściciela: sim
 
-### G-1857 Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
-- Ważność: S3 · Zasięg: ruch uliczny, auta graczki zaparkowane na pasie
-- Opis: traffic-system.ts:742–747: objazd auta graczki poza rampami nie sprawdza onRoad ani ruchu z przeciwka (objazd wraku sprawdza oba). Od ADR-0133 P2b1 (PASS_ROOM 1 m) bok auta wychodzi poza jezdnię częściej: z lewej 7,9% punktów pasów zamiast 5,8%, z prawej 44% zamiast 37% (sonda statyczna weryfikatora, 4086 punktów). Do P2b2.
-- Status: zgłoszone (20.12)
-- Pakiet właściciela: sim
-
 ### G-1859 Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sygnału
 - Ważność: S4 · Zasięg: auto graczki, kierunkowskazy (ADR-0134)
 - Opis: Weryfikacja G-1841..43 (20.12): przy długim łuku w stronę sygnału z kołami poniżej 0,04 rad sygnał gaśnie po 34° łuku, jeszcze w trakcie. Tak samo przed zmianą (nie regres).
