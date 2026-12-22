@@ -94,7 +94,6 @@ export class SessionFlow implements FlowIntents {
   quitToTitle(): void {
     this.deps.loading.cancel();
     leaveGame(this.deps.controllers());
-    this.deps.screen.closePanels();
     this.deps.screen.set("title");
     void this.deps.controllers().saves.refreshSlots();
   }
@@ -115,7 +114,6 @@ export class SessionFlow implements FlowIntents {
     const next = Simulation.fromSnapshot(snapshot, this.deps.bus, session.crowd ?? "off", session.traffic ?? session.crowd ?? "off");
     if (snapshot.narrative) narrative.loadState(snapshot.narrative);
     else narrative.resetState();
-    this.deps.screen.closePanels();
     this.replaceSimulation(next);
     if (prepare) this.startPlaying(play);
     else {

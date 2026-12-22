@@ -138,6 +138,7 @@ describe("the order in which a game takes another's place (H1)", () => {
     expect(heard).toEqual([
       "old: ink reset",
       "old: activity null",
+      "old: hud phoneOpen",
       "old: clear",
       "new: hud phone",
       "new: hud buffs",
@@ -162,8 +163,8 @@ describe("the order in which a game takes another's place (H1)", () => {
     session.restore(snapshot);
     expect(heard).toEqual([
       "old: ink load",
-      "old: hud phoneOpen",
       "old: activity null",
+      "old: hud phoneOpen",
       "old: clear",
       "new: hud phone",
       "new: hud buffs",

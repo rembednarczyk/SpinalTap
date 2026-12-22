@@ -81,7 +81,7 @@ export class HackController implements HackIntents {
     patchUi(this.deps.ui, { breach: null });
   }
 
-  /** A new game or a load: the touch scanner is off. */
+  /** A new game or a load: the touch scanner is off. The breach on screen went with the old game's panels (`Panels.leave`). */
   reset(): void {
     this.touchScan = false;
     this.touchHack = 0;
