@@ -93,10 +93,11 @@ describe("vehicle checks of the glitch scan (ADR-0058 stage 4)", () => {
     expect(sedanWindowHits(quads(at(0.7)), seat, { ...plates, plate: () => false })).toHaveLength(3);
     // Over a pane, or at it to a tenth of a millimetre along each ray (0.05 mm across, her rays up to 1.72 times
     // that), it hides her window; 0.2 mm behind it (at least 0.24 mm along) or before a pane past the probe's reach (2.2 m
-    // across, 2.6 m along her lowest ray) not.
+    // across, 2.6 m along her lowest ray) not; one 1.4 m across (1.65 to 2.41 m along) within it.
     expect(sedanWindowHits(quads(at(0.5), at(0.7)), seat, plates)).toHaveLength(3);
     expect(sedanWindowHits(quads(at(0.70005), at(0.7)), seat, plates)).toHaveLength(3);
     expect(sedanWindowHits(quads(at(0.7002), at(0.7)), seat, plates)).toEqual([]);
+    expect(sedanWindowHits(quads(at(0.5), at(1.4)), seat, plates)).toHaveLength(3);
     expect(sedanWindowHits(quads(at(0.5), at(2.2)), seat, plates)).toEqual([]);
   });
 
