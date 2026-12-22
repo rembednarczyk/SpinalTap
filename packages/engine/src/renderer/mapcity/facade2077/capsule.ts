@@ -32,13 +32,23 @@ export const capsuleFits = (fr: Front, s: CapsuleSpot): boolean => {
 
 const fract = (v: number): number => v - Math.floor(v);
 const single = Math.fround;
-/** The shader's `hash` (`npr/toon-shader.ts`) in single precision. */
-const hash = (x: number, y: number): number => single(fract(single(single(Math.sin(single(single(x * 127.1) + single(y * 311.7)))) * 43758.5453)));
+const [KX, KY, KS] = [single(127.1), single(311.7), single(43758.5453)];
 
-/** Does the facade shader light the window in bay `c` of storey `row` at night with this seed (`facadeGlass`)? As single precision gives it: a card's own sine may differ. */
+/**
+ * The shader's `hash` (`npr/toon-shader.ts`) in single precision, once for each way a card may round its dot product:
+ * two products and a sum, or either product fused into it. The sine is multiplied by 43 758, so the last bit of its
+ * argument gives another number.
+ */
+const hashes = (x: number, y: number): readonly number[] =>
+  [single(x * KX) + single(y * KY), x * KX + single(y * KY), single(x * KX) + y * KY].map((d) => fract(single(single(Math.sin(single(d))) * KS)));
+
+/** How far over a threshold a hash stands to count, for the error of a card's own sine. */
+const SURE = 0.02;
+
+/** Does the facade shader light the window in bay `c` of storey `row` at night with this seed (`facadeGlass`), whichever way the card rounds? */
 export const litAtNight = (seed: number, c: number, row: number): boolean => {
   const share = 0.34 + 0.28 * fract(seed * 7.7);
-  return hash(row, single(seed * 91)) >= 0.22 && hash(single(c + single(seed * 137)), single(row + single(seed * 137))) >= 1 - share;
+  return hashes(row, single(seed * 91)).every((h) => h >= 0.22 + SURE) && hashes(single(c + single(seed * 137)), single(row + single(seed * 137))).every((h) => h >= 1 - share + SURE && h < 1 - SURE);
 };
 
 /** A seed that lights the lower window of a capsule (both panes of a wide one) and, of those, leaves the upper one dark where it can. */
