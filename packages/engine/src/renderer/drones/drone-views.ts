@@ -177,6 +177,11 @@ export class DroneViews {
     return true;
   }
 
+  /** A new game or a load: Tessen's scouts go, their searchlights with them in the next `update`; the city's drones fly on (G-1875). */
+  clear(): void {
+    this.scouts.clear();
+  }
+
   /** Call once per frame before rendering; `frozen` holds the time (the reference still); `slice` ms for planning (endless: at once). */
   update(dt: number, frozen: boolean, slice = Infinity): void {
     const city = DRONE_LOD[this.deps.quality].nearSlots > 0;

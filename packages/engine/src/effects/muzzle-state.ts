@@ -164,6 +164,11 @@ export class MuzzleState {
     }
   }
 
+  /** Forgets every flame and puff (a new game, a load). */
+  clear(): void {
+    for (const p of [...this.flashes, ...this.puffs]) p.live = false;
+  }
+
   get liveFlashes(): number {
     return this.flashes.reduce((n, f) => n + (f.live ? 1 : 0), 0);
   }

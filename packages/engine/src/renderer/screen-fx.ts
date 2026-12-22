@@ -491,13 +491,27 @@ export class ScreenFx {
     this.blasts.update(dt, this.view);
   }
 
-  /** A new game or a load lands anywhere: lasers off, the next district's colours at once, no heat. */
+  /**
+   * A new game or a load lands anywhere: the next district's colours at once, and no effect of the game before, none
+   * fading out either (G-1898). What the loaded game still runs, the app plays again (the overdrive, `HudSync.reset`)
+   * or tells every frame (the scanner).
+   */
   clear(): void {
     this.lasers.clear();
     this.trails.clear();
     this.blasts.clear();
+    this.effects.clear();
+    this.muzzle.state.clear();
+    this.flash = null;
+    this.blastLit = false;
+    this.deps.materials.setFlash(0, 0, 0, 0);
     this.snapPalette = true;
-    this.scanHighlight.release();
-    this.fx.setHeat(0, false);
+    this.setScanning(false);
+    this.scanFocus = null;
+    this.fx.clear();
+    // The rain's pace too; the grade and the lines then drop their fades.
+    this.play({ kind: "overdrive", active: false });
+    this.grading.clear();
+    this.deps.speedLines.clear();
   }
 }

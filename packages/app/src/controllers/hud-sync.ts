@@ -132,6 +132,8 @@ export class HudSync implements ContractIntents {
     this.deps.wave2.reset();
     this.deps.gps.reset();
     this.district = next.district;
+    // A save made in the overdrive: `AbilityActivated` does not come again, the cleared screen's look does (G-1898).
+    if (next.domain.ability.activeTime > 0) this.deps.render.playEffect({ kind: "overdrive", active: true });
   }
 
   /** The render-time part: time of day, the district name, then the store push. */
