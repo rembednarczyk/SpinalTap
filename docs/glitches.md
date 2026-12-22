@@ -5811,12 +5811,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
-### G-1915 Ponowione merge:main po padniętym kroku pomija przeliczenie, hashe i skan
-- Ważność: S3 · Zasięg: drugie uruchomienie po czerwonym skanie albo hashes:check; łapie dopiero CI
-- Opis: merge-main.sh:54 kończy „ma już origin/main”, kod 0. Poprawka: commit dopiero po kontrolach albo znacznik nieukończonego scalenia. Źródło: audyt kodu 22.12 (N8, docs/plany/audyt-kodu-22-12-narzedzia.md).
-- Status: zgłoszone
-- Pakiet właściciela: tools
-
 ### G-1916 osm:fetch nie ponawia zerwanego połączenia
 - Ważność: S4 · Zasięg: pobieranie map; 21.12 przepadło 1605 s
 - Opis: fetch.ts:44 get() ponawia tylko odpowiedzi HTTP. Źródło: audyt kodu 22.12 (N9, docs/plany/audyt-kodu-22-12-narzedzia.md).
