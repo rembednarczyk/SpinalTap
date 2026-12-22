@@ -6142,6 +6142,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: sim
 
+### G-1970 Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
+- Ważność: S3 · Zasięg: średni
+- Opis: Weryfikator G-1873 (22.12): jednostka na końcu trasy patrolu, widziana, obraca się w miejscu o ok. 125 stopni w 5 s. Błąd starszy niż ta zmiana. Notatka: scratchpad v-g1873.md. Test przyjęcia: obrót widzianej jednostki tylko w ruchu, po łuku o promieniu skrętu auta.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1971 Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
+- Ważność: S4 · Zasięg: mały
+- Opis: packages/sim/test/fixtures/police-lanes-main.ts importuje denser z src, więc porównanie z wzorcem nie widzi zmiany WAY_PIECE (mutacja na 60 przechodzi; weryfikator G-1873, 22.12). Propozycja: wzorzec z własną kopią stałej. Test przyjęcia: mutacja WAY_PIECE pada.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
