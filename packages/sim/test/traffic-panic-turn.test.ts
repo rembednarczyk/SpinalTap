@@ -63,7 +63,7 @@ describe("a fleeing car on a turn round (ADR-0133 P2b2, audit R6)", () => {
     const r = fleeToTurn(seed, 420, left);
     expect(r.through).toBeGreaterThanOrEqual(1);
     expect(r.fled).toBeGreaterThan(14);
-    // It slows for the turn only as late as its braking lets it, not from further back (from twice as far: 0.5 of it).
+    // It slows for the turn only as late as its braking lets it, not from further back (braking half as hard: 0.80 of it on seed 3).
     expect(r.early).toBeGreaterThan(0.8 * r.fled);
     expect(r.fastest).toBeLessThanOrEqual(TURN_SPEED + 0.01);
   });
