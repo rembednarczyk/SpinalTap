@@ -86,6 +86,21 @@ describe("Tessen's units on calls in the save (v58 to v59, ADR-0116 stage 5b)", 
   });
 });
 
+describe("a unit's way back of no length in the save (G-1873)", () => {
+  const HERE = { points: [[2510.1, 280.3]] as [number, number][], speeds: [12.98], cost: 0 };
+  const back = (over: object): PoliceSnapshot => ({ calls: [], units: [{ ...UNIT, stage: "return", crew: undefined, along: 0, left: 0, path: HERE, ...over }] });
+
+  it("loads the saves made in the step a unit was back on its beat already: a point for a way, on its `return`", () => {
+    expect(decodeSave("slot", encodeSave(snapshot({ police: back({}) }))).police?.units[0]?.path).toEqual(HERE);
+  });
+
+  it("refuses it at any other stage, and a way of no point or no speed on its `return` too", () => {
+    for (const stage of ["respond", "arrive", "dismount", "engage", "remount"]) expect(errorOf(back({ stage })), stage).toBe("police unit path");
+    expect(errorOf(back({ path: { points: [], speeds: [], cost: 0 } }))).toBe("police unit path");
+    expect(errorOf(back({ path: { ...HERE, speeds: [0] } }))).toBe("police unit path");
+  });
+});
+
 describe("a patrol car's crew at its doors in the save (v59 to v60, ADR-0116 stage 5b2)", () => {
   const ACTS = [
     { key: "security:3@51210", right: false, kind: "exit" as const, t: 1.12 },

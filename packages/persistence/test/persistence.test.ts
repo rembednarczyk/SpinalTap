@@ -46,4 +46,15 @@ describe.each(stores)("PersistencePort contract (%s)", (_name, makeStore) => {
     await store.put("bad", '{"format":"seki-save"');
     await expect(port.load("bad")).rejects.toBeInstanceOf(CorruptSaveError);
   });
+
+  it("refuses to save what it could not load, the slot as it was (G-1874)", async () => {
+    const [port, store] = make();
+    await port.save("quick", snapshot({ tick: 7 }));
+    const before = await store.get("quick");
+    await expect(port.save("quick", snapshot({ tick: Number.NaN }))).rejects.toBeInstanceOf(CorruptSaveError);
+    await expect(port.save("new", snapshot({ entities: [{}] as never }))).rejects.toBeInstanceOf(CorruptSaveError);
+    expect(await store.get("quick")).toBe(before);
+    expect((await port.load("quick"))?.tick).toBe(7);
+    expect(await store.keys()).toEqual(["quick"]);
+  });
 });
