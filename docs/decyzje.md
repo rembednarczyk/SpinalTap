@@ -572,3 +572,14 @@ Polecenie: „Puść jednego agenta robiącego God Hook/God object Hunt w kodzie
 
 ## Podział god objectów: kolejność H8, H10, H3, H9 (22.12, użytkownik)
 „Tak, zacznij podział god objectów w tej kolejności”. Po jednym małym PR-ze bez zmiany zachowania, między naprawami błędów: H8 (`main.tsx`: lista modeli, efekty gry, klawisze, tryb referencyjny), H10 (rejestr paneli, potem G-1877), H3 (`dealDamage`, potem osobno G-1172 i G-1964), H9 (`focus.ts`). Strażnik `tools/code-health` dostaje pola klas, pola interfejsów, instrukcje na poziomie modułu i liczbę zależności, z bazą początkową, która może tylko spadać. H1, H4 i H5 po scaleniu otwartych gałęzi, osobna rozmowa. Lista i liczby: `docs/plany/god-object-hunt-22-12.md`.
+
+## Jedna funkcja obrażeń H3: cztery rozstrzygnięcia (22.12)
+
+Polecenie użytkownika: „H3: jedna funkcja obrażeń - jeśli widzisz jakieś braki sobie nieścisłości w obecnej logice zadaj mi pytania i osądzimy”. Odpowiedzi:
+
+1. **Sprawca śmierci:** „Ostatni cios”. Cudze auto kasuje udział Seki: bez morderstwa, doświadczenia i spadku reputacji (G-1964, G-1172).
+2. **Wybuch w W-3:** „Przestępstwo jak strzał”. Pracownik, który z nią nie walczył, to napaść albo morderstwo, jeśli ktoś to zobaczy.
+3. **Obrażenia Seki:** „Tylko wybuch”. Wybuch uwzględnia pancerz i trudność, upadek zostaje stały.
+4. **Alarm wroga:** „Rozgląda się”. Cudze trafienie każe gangerowi szukać tam, gdzie stoi; trafienia Seki alarmują jak dotąd.
+
+Kolejność: najpierw H3 bez zmiany zachowania, potem te poprawki osobnymi małymi PR-ami.
