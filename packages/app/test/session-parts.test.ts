@@ -31,7 +31,7 @@ const calls = (session: GameSession): Call[] => {
   return heard;
 };
 
-const LEAVING = ["wake"];
+const LEAVING = ["wake", "panels"];
 const TAKING = ["wave1", "wave2", "gps", "hud", "hack", "metro", "autosave", "difficulty"];
 
 beforeAll(buildCity, CITY_BUILD_MS);
@@ -68,7 +68,7 @@ describe("SESSION_PARTS: every controller's answer to a change of games (H1)", (
     session.newGame();
     const heard = calls(session);
     session.quitToTitle();
-    expect(heard.map((c) => `${c.id} ${c.phase}`)).toEqual(["wake leave"]);
+    expect(heard.map((c) => `${c.id} ${c.phase}`)).toEqual(["wake leave", "panels leave"]);
   });
 
   it("a pending autosave and the touch scanner of the old game do not reach the next one", () => {
