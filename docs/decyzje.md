@@ -587,3 +587,18 @@ Kolejność: najpierw H3 bez zmiany zachowania, potem te poprawki osobnymi mały
 ## Auta potrącają Seki, gdy idzie pieszo (22.12, użytkownik)
 
 Dziś kod pomija ją celowo (`world-car.ts`, `run-over.ts`), bez uzasadnienia w ADR-ach. Na pytanie, czy tak ma zostać, czy radiowóz i rozpędzone auto mają ją potrącać, odpowiedź: „Tak, radiowóz i rozpędzone auto mają ją potrącać”. Nowa funkcja, więc najpierw ADR (rozszerza ADR-0118), potem etapy po H3 (`dealDamage`).
+
+## Paczki zależnych glitchy (22.12, użytkownik)
+
+„Tak, przyjmijmy jako zasadę że agent glitchy dobiera całe paczki zależnych od siebie glitchy.” Jedno zlecenie naprawy obejmuje wszystkie otwarte glitche, które od siebie zależą: wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej. Paczkę robi jeden agent, sprawdza jeden weryfikator. Zgoda obejmuje też workflow z paczkami „obrażenia” (po H3) i „okna i HUD” (po H10).
+
+## Potrącenia Seki: cztery odpowiedzi (22.12, użytkownik)
+
+„Co do pytań tak na wszystko (zgodnie z rekomendacjami)”:
+
+1. **Śmierć:** jedno auto nie zabija zdrowej Seki, na żadnym poziomie trudności, także własnym; ginie tylko osłabiona. Limit pilnowany w kodzie po trudności i po uderzeniu w ścianę.
+2. **Tessen:** radiowóz nie wjeżdża w nią celowo, zawsze hamuje. Celowe taranowanie może być później osobnym etapem.
+3. **Pancerz i trudność** zmniejszają obrażenia od auta, jak przy strzale i wybuchu.
+4. **Pierwsza osoba w locie:** spokojny, wypoziomowany obraz z jej oczu, bez koziołkowania.
+
+Projekt i uwagi recenzentów: `docs/plany/projekt-auta-potracaja-seki-22-12.md`.
