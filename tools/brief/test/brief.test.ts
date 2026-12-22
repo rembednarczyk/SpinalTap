@@ -79,11 +79,17 @@ describe("brief.py (ADR-0122 P19)", () => {
   });
 
   it("leaves out optional sections the fields do not have", () => {
-    const r = run("glitch-fixer", { tytul: "G-1", zadanie: "g1", scratchpad: PAD, galaz: "fix/g1", cel: "Poprawka G-1.", kolizje: "brak" });
+    const r = run("glitch-fixer", { tytul: "G-1", zadanie: "g1", scratchpad: PAD, galaz: "fix/g1", cel: "Poprawka G-1.", kolizje: "brak", paczka: "sam: rej.py paczka bez kandydatów" });
     expect(r.code).toBe(0);
     expect(r.out).toContain("## Cel\n- Poprawka G-1.\n");
     expect(r.out).not.toContain("## Warunki z weryfikacji");
     expect(r.out).not.toContain("--pkgs");
+  });
+
+  it("puts the package of dependent glitches in a fixer's brief only (22.12)", () => {
+    const paczka = "G-010 i G-011: ta sama funkcja blow()";
+    expect(run("glitch-fixer", { ...FIELDS, paczka }).out).toContain(`## Paczka\n- ${paczka}\n`);
+    expect(run("feature-builder", FIELDS).out).not.toContain("## Paczka");
   });
 
   it("writes to --out and prints the path", () => {
@@ -101,6 +107,8 @@ describe("brief.py (ADR-0122 P19)", () => {
     ["a missing goal", "feature-builder", { ...FIELDS, cel: [] }, /brak pola cel/],
     ["a missing branch of an author", "feature-builder", { ...FIELDS, galaz: "" }, /brak pola galaz/],
     ["an author's brief without the check against open PRs (20.12)", "glitch-fixer", { ...FIELDS, kolizje: " " }, /brak pola kolizje/],
+    ["a fixer's brief without the package (22.12)", "glitch-fixer", FIELDS, /brak pola paczka/],
+    ["a package of one glitch without a reason", "glitch-fixer", { ...FIELDS, paczka: "G-010, G-010" }, /co najmniej dwa ID/],
     ["a relative scratchpad", "feature-builder", { ...FIELDS, scratchpad: "scratchpad" }, /pełna ścieżka/],
     ["bad JSON", "feature-builder", "{ cel:", /nie czytam/],
   ])("refuses %s with code 2 and the reason", (_name, role, fields, reason) => {

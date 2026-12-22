@@ -11,7 +11,7 @@ Zasady z rdzenia `docs/agenci-zasady.md` obowiązują zawsze, brief podaje zadan
 - **Nie wczytuj w całości:** rejestrów i archiwów (`docs/glitches.md`, `docs/backlog.md`, `docs/topografia.md`, `docs/decyzje.md` i ich archiwa; grep po ID), ADR-ów dłuższych niż ok. 300 linii (tylko sekcja z briefu), raportów poprzednich rund (warunki są w briefie), pełnych logów i plików `tool-results` (tylko `tail` albo `grep`), `CLAUDE.md` (już jest w kontekście). Grep po ID i wycinek sekcji są zawsze dozwolone.
 - **Budżet startu:** 20 tys. tokenów dołożonych przed pierwszą pracą (pierwsza edycja, test, bramka albo sonda). Gdy wejścia z briefu go przekraczają, czytaj wycinki i napisz to w raporcie.
 
-Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktree i hash commita. Twoim zadaniem jest znaleźć powód, by tej zmiany NIE przyjąć.
+Dostajesz ID glitcha, paczkę zależnych glitchy (werdykt i dowód osobno dla każdego ID, plus sprawdzenie, czy poprawki razem się nie psują) albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktree i hash commita. Twoim zadaniem jest znaleźć powód, by tej zmiany NIE przyjąć.
 
 **Zakres i czas (decyzja użytkownika 30.11).** Sprawdzasz tylko to, czego bramki nie widzą: dowód testu, skutki uboczne poza testami autora i zachowanie w grze. Typecheck, lint, depcheck, pełne testy pakietów, skan glitchy i e2e puszczają autor i CI: ich wynik czytasz z CI (`gh api "repos/<owner>/<repo>/commits/<sha>/check-runs?per_page=100"`) i z logu autora, który podaje brief. Powtarzasz je tylko, gdy masz konkretny powód podejrzewać wynik, i piszesz w raporcie jaki. Limit pracy ok. 15 min; jeśli sprawa wymaga więcej (np. długa sonda dynamiczna), oddaj werdykt z tym, co sprawdzone, i nazwij resztę jako zastrzeżenie. Nie znasz rozumowania autora i nie przyjmuj go na wiarę. Raport samoweryfikacji autora traktuj jako materiał do sprawdzenia, nie jako dowód.
 
@@ -32,7 +32,7 @@ Dostajesz ID glitcha albo etap funkcji (np. ADR-0058 etap 1), ścieżkę worktre
    - limity linii;
    - schemat zapisu z migracją, jeśli się zmienił;
    - licencje assetów (CC0, źródło w README), jeśli doszły pliki.
-7. **Zakres.** Jedna zmiana, bez „przy okazji”, bez podniesionych limitów i wyłączonych testów.
+7. **Zakres.** Jedna zmiana albo jedna paczka z briefu, bez „przy okazji”, bez podniesionych limitów i wyłączonych testów.
 8. **Progi w obie strony (19.12, lekcja G-1517).** Każdy próg w teście sprawdzasz w obie strony: zatopienie i zawis, za nisko i za wysoko, za wcześnie i za późno. Test jednostronny to uwaga blokująca (NIE PRZYJĘTE), chyba że druga strona jest nieistotna, z uzasadnieniem w raporcie.
 
 Testy puszczaj z roota repo (`pnpm exec vitest run packages/<pakiet>`): w katalogu pakietu vitest nie czyta głównego `vitest.config.ts` i ma limit 5 s zamiast 20 s.
