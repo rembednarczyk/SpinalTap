@@ -2,7 +2,7 @@ import { FaraHoloSync } from "../presenters/fara-holo";
 import { W3MissionSync } from "../presenters/w3-mission";
 import { ABILITY_CATALOG, type DomainState, type AudioPort, type ImplantGrades, type RenderPort, dayOf, dayPhase, daylight, formatClock, loadoutAbility, secondOfDay, stackRoom, workingCyberware } from "@seki/core";
 import { DISTRICTS, type DistrictId, type Entity, SIM_HZ, type Simulation, contractSiteSpot, ground, interiorAt } from "@seki/sim";
-import { type AbilityVm, type ContractIntents, type LootVm, type Screen, type TradeVm, type UiStore, patchUi } from "@seki/ui";
+import { type AbilityVm, type ContractIntents, type LootVm, type PanelsUiState, type Screen, type TradeVm, type UiStore, patchUi } from "@seki/ui";
 import { createStatsCache } from "../character-view";
 import { createJournalCache } from "../journal";
 import { createMinimapTracker } from "../minimap";
@@ -54,6 +54,8 @@ export const mapFocus = (domain: DomainState): "story" | "contract" => {
 /** What the HUD needs to know about the panels the controllers keep. */
 export interface HudPanels {
   screen(): Screen;
+  /** What the panels up keep shut, for the UI's keys: a load closes them without a word, and the ride comes from the simulation. */
+  blocks(): PanelsUiState;
   /** A conversation, a shop, a bag, a breach or the phone is on screen. */
   talking(): boolean;
   characterOpen(): boolean;
@@ -185,6 +187,7 @@ export class HudSync implements ContractIntents {
       weapons: this.weaponHud(sim),
       loot,
       ...this.deps.panels.trade(),
+      ...this.deps.panels.blocks(),
       cyberware: sim.domain.character.cyberware,
       implantGrades: sim.domain.character.implantGrades ?? NO_GRADES,
       reputation: sim.domain.reputation,

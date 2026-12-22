@@ -237,6 +237,8 @@ const loop = new FixedStepLoop(browserClock, {
     feedOwnCarLamps(renderer.vehicles.own, session.sim, input.stalk.take());
   },
   render: (alpha) => {
+    // The car she drives (ADR-0097): its doors, its engine's start and stop, its revs. Before the ways out below: silent on the loading screen and under the menu too (G-1876).
+    carAudio.frame(session.sim, stage.engine.getDeltaTime() / 1000, session.running);
     if (session.preparing !== loadingPainted) {
       loadingPainted = session.preparing;
       if (loadingPainted) return;
@@ -265,8 +267,6 @@ const loop = new FixedStepLoop(browserClock, {
     if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take(), ...(step ? { step } : {}) });
     // The repulsors' hum of the cars on them round her, each from where it is (ADR-0116, ADR-0111).
     if (player) audio.hover.set({ position: player.position, yaw: player.yaw, speed: player.speed }, hoversHeard(session.sim, player.position));
-    // The car she drives (ADR-0097): its doors, its engine's start and stop, its revs.
-    carAudio.frame(session.sim, stage.engine.getDeltaTime() / 1000);
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.
     if (telemetry) feedTelemetry(telemetry, session.sim);
     // A frame waits for the GPU to catch up (G-029); the reference still is drawn as it comes.

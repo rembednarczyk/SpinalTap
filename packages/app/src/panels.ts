@@ -1,3 +1,5 @@
+import type { PanelsUiState } from "@seki/ui";
+
 /**
  * What a panel does to the running game (H10). Every question is answered for every panel, here and
  * nowhere else: a new panel without an answer does not compile.
@@ -27,11 +29,10 @@ export interface PanelTraits {
 
 /** The panels in the order they close. */
 export const PANEL_TRAITS = {
-  // `closesUnderFire`: the kiosk stays up under fire (G-1952), a glitch kept as it was.
-  metro: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
+  metro: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   // The ride ends at its stop, or with its game (`MetroController.reset`); its screen carries no panel to close.
   ride: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: true, closesOnLoad: false, closesOnScreenChange: false, closesUnderFire: false },
-  wait: { blocksControl: true, stopsTime: true, blocksMenus: false, blocksPhone: false, blocksWait: false, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
+  wait: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: false, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
   dialogue: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   // `holdsBanners`: the HUD asks about the character menu by itself (`HudPanels.characterOpen`).
   character: { blocksControl: true, stopsTime: true, blocksMenus: false, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
@@ -39,8 +40,7 @@ export const PANEL_TRAITS = {
   loot: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   phone: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
   breach: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
-  // `closesOnLoad`: the end screen stays over the loaded game (G-1877), a glitch kept as it was.
-  endScreen: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: false, closesOnScreenChange: false, closesUnderFire: false },
+  endScreen: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
 } as const satisfies Record<string, PanelTraits>;
 
 export type PanelId = keyof typeof PANEL_TRAITS;
@@ -67,6 +67,11 @@ export class Panels {
   /** A panel with this trait is up. */
   anyOpen(trait: keyof PanelTraits): boolean {
     return PANEL_IDS.some((id) => PANEL_TRAITS[id][trait] && this.handles[id].isOpen());
+  }
+
+  /** What the UI asks of the panels on screen before a key opens something; it keeps no list of its own (G-1977). */
+  get blocks(): PanelsUiState {
+    return { controlBlocked: this.anyOpen("blocksControl"), menusBlocked: this.anyOpen("blocksMenus"), phoneBlocked: this.anyOpen("blocksPhone") };
   }
 
   /** Every panel with this trait closes, without telling the simulation. */

@@ -50,17 +50,29 @@ export class CarAudio {
   private gear: number | null = null;
   /** Seconds to the parking sensor's next beep while she backs towards something; null with nothing behind. */
   private beep: number | null = null;
+  /** The running game's session, a new one after a load or a new game; null before the first frame. */
+  private session: Simulation["session"] | null = null;
   /** The car she sits in (or last sat in) has no engine: a car on repulsors. */
   private engineless = false;
 
   constructor(private readonly audio: CarAudioPorts) {}
 
-  /** One rendered frame, `dt` seconds after the last. */
-  frame(sim: Pick<Simulation, "session" | "world">, dt: number): void {
+  /**
+   * One rendered frame, `dt` seconds after the last. With the clock standing (`running` false: the pause,
+   * a menu, the title, death) the car is silent, and she is still where she was as it goes on (G-1876).
+   */
+  frame(sim: Pick<Simulation, "session" | "world">, dt: number, running: boolean): void {
+    if (!running) {
+      this.audio.engine?.set(null);
+      this.beep = null;
+      return;
+    }
     const s = sim.session;
     // On her way to the door she is still out: its sound comes as it goes up (3.12).
     const seat: Seat = s.driving === null || (s.carAct?.walk?.length ?? 0) > 0 ? "out" : s.carAct?.kind === "enter" ? "entering" : s.carAct?.kind === "exit" ? "exiting" : "in";
-    // Another car (a load, a new game) starts from outside it.
+    // Another game (a load, a new game) is no change of seat: she is where it has her, without a sound (G-1883).
+    if (s !== this.session) this.take(s, seat);
+    // Another car starts from outside it.
     const from = s.driving !== null && s.driving !== this.car && this.seat !== "out" ? "out" : this.seat;
     const car = drivenCar(sim);
     if (car) this.engineless = propulsionOf(car.model) === "hover";
@@ -75,6 +87,16 @@ export class CarAudio {
     this.audio.engine?.set(engine && this.blip !== null ? blipped(engine, this.blip) : engine);
     this.gearbox(seat === "in" ? drivenCar(sim) : null);
     this.sensor(sim, seat === "in" ? drivenCar(sim) : null, dt);
+  }
+
+  /** The game that is on now, with her seat in it. */
+  private take(session: Simulation["session"], seat: Seat): void {
+    this.session = session;
+    this.seat = seat;
+    this.car = session.driving;
+    this.blip = null;
+    this.gear = null;
+    this.beep = null;
   }
 
   /** The gearbox's clunk as the gear changes (automatic or hers), none as she sits down. */

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import { useT } from "../i18n/use-t";
 import type { WaitIntents } from "../intents";
 import type { WaitVm } from "../store/wait-vm";
@@ -22,7 +22,18 @@ const useWaitKey = (open: boolean, intents: WaitIntents) => {
   }, [codes, open, intents]);
 };
 
-/** The open window's keys: arrows change the hours, Enter waits, Esc closes. */
+/**
+ * Enter in the window: the focused button is pressed (Cancel cancels, G-1956), else it waits. The press is
+ * made here: the pad's Enter has no default action, and the browser's own would come on top of it.
+ */
+const onEnter = (e: KeyboardEvent, wait: () => void): void => {
+  e.preventDefault();
+  const focused = document.querySelector<HTMLButtonElement>(".screen--wait button:focus");
+  if (focused) focused.click();
+  else wait();
+};
+
+/** The open window's keys: arrows change the hours, Enter presses the focused button or waits, Esc closes. */
 const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => void, intents: WaitIntents) => {
   useEffect(() => {
     if (!open) return;
@@ -33,9 +44,7 @@ const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => vo
         e.preventDefault();
         setHours(clampWaitHours(hours + step));
       } else if (e.code === "Enter" || e.code === "NumpadEnter") {
-        // A focused button would click on Enter too, and wait twice.
-        e.preventDefault();
-        intents.waitHours(hours);
+        onEnter(e, () => intents.waitHours(hours));
       } else if (e.code === "Escape") {
         e.preventDefault();
         intents.closeWait();
@@ -46,12 +55,20 @@ const useWindowKeys = (open: boolean, hours: number, setHours: (h: number) => vo
   }, [open, hours, setHours, intents]);
 };
 
+/**
+ * A click or a tap presses its button and leaves the focus where it was: with "+" focused by the mouse,
+ * Enter would add an hour instead of waiting (G-1956). Only the keyboard and the pad choose what Enter presses.
+ */
+const keepFocus = (e: MouseEvent<HTMLElement>): void => {
+  if ((e.target as Element).closest("button")) e.preventDefault();
+};
+
 const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: number; setHours: (h: number) => void; intents: WaitIntents }) => {
   const t = useT();
   const now = clockAt(wait.clockSeconds);
   const end = waitEnd(wait.clockSeconds, hours);
   return (
-    <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading">
+    <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading" onMouseDown={keepFocus}>
       <div className="wait">
         <h2 id="wait-heading" className="wait__heading">
           {t("wait.heading")}
