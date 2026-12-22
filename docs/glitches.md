@@ -6098,6 +6098,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
+### G-1963 Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
+- Ważność: S4 · Zasięg: wczytanie albo F9 w trakcie przeładowania, strzału lub wstrząsu
+- Opis: CameraRig nie jest zerowany przez clear() renderera: po wczytaniu ruch kamery przeładowania trwa jeszcze do 2,9 s, zostają też odrzut i drgania. Ta sama klasa co G-1875 i G-1898. Znalezione przy ich naprawie (sonda autora).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
