@@ -6125,6 +6125,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1972 Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
+- Ważność: S3 · Zasięg: mały
+- Opis: Autor G-1933 (22.12): w 4 z 8 aut w ciasnej zatoce po włamaniu gra pokazuje podpowiedź wysiadania, a Seki zostaje w środku (exitSide i roomFor w vehicle-system.ts). Paczka z G-1088, G-1085, G-1086 i ADR-0136 etapy 1 i 11. Test przyjęcia: wysiada przodem, tyłem albo obok sąsiedniego auta, gdy obie strony są zastawione.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
+### G-1973 Zryw za kierownicą daje chwilę nietykalności
+- Ważność: S3 · Zasięg: mały
+- Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
+- Status: zgłoszone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
