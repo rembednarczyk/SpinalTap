@@ -693,3 +693,8 @@ Użytkownik: „Tak, zbuduj nowe cieniowanie za przełącznikiem i pokaż film�
 ## Skaner a auta potrącające Seki (22.12)
 Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”.
 - ADR-0136, bramka 5: próg 90% rzutów dotyczy tylko stania na pasie. Przy przechodzeniu skaner jest zaletą (zmierzone 66%). Etapy od 6 odblokowane.
+
+## Kierunek obrazu miasta: „Pełna moc” (22.12)
+Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian”.
+- ADR-0143, etap P1: kreska, pokoje za oknami i wieże za parametrem `?look=`, zrzuty przed i po. Włączenie dopiero po osobnej zgodzie.
+- Karp nad Neon Koi i patronka na klinice: zapisane jako etap P3, najpierw szkice.

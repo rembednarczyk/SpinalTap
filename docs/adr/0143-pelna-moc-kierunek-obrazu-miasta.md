@@ -1,0 +1,47 @@
+# ADR-0143: „Pełna moc”, kierunek obrazu miasta
+
+Status: Kierunek przyjęty (22.12). Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian”. Etap P1 to próba za przełącznikiem; **włączenie dla gracza wymaga osobnej zgody po zrzutach przed i po.** Właściciel: Rendering / NPR (`packages/engine/src/{npr,renderer}`). Dotyczy ADR-0045 (dalekie miasto w `skyline.ts`), ADR-0142 (cieniowanie postaci), ADR-0132 (styl postaci).
+
+## Kontekst
+- Użytkownik porównał cztery wizje ulicy przed kliniką (Polichromia, Plakat, Linoskoczkowie, Pełna moc): https://claude.ai/artifact/Qab4DJbs9AveSBA3jX7AAG. Źródła i oceny: gałąź `proby/generator-22-12`, katalog `proby/wizja` (`DZIS.md`, `src/variants/pelna-moc/OCENA.md`).
+- „Pełna moc” to klimat dzisiejszej gry bez ograniczeń technicznych: śliwkowa noc, czarna kreska, neony i lampiony, prawdziwe kamienice.
+- W dzisiejszym obrazie najbardziej przeszkadzają: okna jak naklejki, kreska jednej grubości znikająca po 70 m i dalekie wieże jako szum kropek z równo uciętą podstawą.
+
+## Wzorzec
+- **Interior mapping** (van Dongen, 2008): pokój za szybą liczony w shaderze z kierunku patrzenia, bez geometrii. Różnica: ściany i sylwetki są płaskimi plamami w dwóch tonach, bez zdjęć wnętrz.
+- **Kreska o zmiennej grubości** (praktyka tuszu w komiksie): bliżej grubsza, dalej cieńsza i w barwie powietrza. Różnica: ten sam przebieg krawędzi co dziś, bez osobnych brył.
+- **Perspektywa powietrzna:** dalekie plany jaśnieją i tracą kontrast ku podstawie. Różnica: mgła jest warstwą przy ziemi, więc szczyty wież zostają ostre.
+
+## Decyzja
+1. **Trzy zmiany w etapie P1**, każda osobno i razem włączana parametrem startu `?look=kreska,okna,wieze` (`?look=full` włącza wszystkie). Bez parametru obraz jest identyczny z dzisiejszym co do piksela.
+   - **Kreska** (`npr/line-art.ts`): grubość zależy od odległości i wolnego szumu przypiętego do świata, tusz w oddali miesza się z barwą mgły zamiast znikać do 70 m, rysunek po jednej stronie krawędzi.
+   - **Pokoje za oknami** (`facadeGlass` w `npr/toon-city.ts`): ściany, sufit, lampa i czasem sylwetka albo zasłona, osobno dla mieszkań i sklepów; ościeże daje cień. W oddali dzisiejszy średni kolor, bez skoku przy przejściu.
+   - **Wieże** (`TOWER_FRAGMENT` w `renderer/mapcity/skyline.ts`): twarda połowa w świetle księżyca i połowa w cieniu, okna w skupiskach, podstawa we mgle.
+2. **Rdzeń klimatu zostaje:** ciemna noc (udział cieni nie spada o więcej niż 10 punktów procentowych względem dzisiejszego zrzutu), twarde koła światła lamp, własne kolory kamienic, czytelne szyldy.
+3. **Bez nowych przebiegów, wywołań rysowania i modeli.** Bez zmian w `core`, `sim`, zapisie i złotym haszu.
+
+## Etapy
+| Etap | Zakres | Rozmiar | Zależy od |
+|---|---|---|---|
+| P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
+| P2 | włączenie dla gracza, nowe migawki NPR, usunięcie starej ścieżki i parametru, PR-y osobno na każdą zmianę | M | zgoda po P1 |
+| P3 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | zgoda na szkic każdego z nich |
+| P4 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
+| P5 | sylwetka megabudowli Tessenu w warstwie dalekich wież | M | P2, szkic bez skojarzenia z diabelskim młynem |
+
+P4 i P5 są kierunkiem, każdy wraca z osobną propozycją.
+
+## Test przyjęcia P1
+- Bez parametru 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
+- Zrzuty przed i po z tych samych kamer, w tym z oczu gracza (1,5 m, poziome pole widzenia 80°), nocą w deszczu i w dzień.
+- Dwie sąsiednie klatki przy ruchu kamery: kreska i okna nie migoczą bardziej niż dziś (udział zmienionych pikseli podany dla obu wersji).
+- Udział cieni, liczba wywołań rysowania i czas klatki z rozrzutem, dziś i po zmianie.
+- Niezależna ocena osoby, która nie budowała zmiany.
+
+## Ryzyka i czego nie wiadomo
+- Koszt pokoi za oknami na prawdziwej karcie i telefonie: nie zmierzony. Przy słabym wyniku zostają tylko na wyższej jakości.
+- `skyline.ts` ma 490 linii przy limicie 500, więc shader trzeba wydzielić.
+- W samej wizji noc wyszła jaśniejsza niż w grze i zniknęły koła światła na bruku. Tego nie przenosimy.
+
+## Konsekwencje
+- Kierunek dotyczy miasta. Postacie idą swoim torem (ADR-0132, ADR-0142), a P2 sprawdza je razem na jednym zrzucie.

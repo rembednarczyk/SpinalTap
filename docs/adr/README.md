@@ -47,5 +47,6 @@ Kolejność wszystkich etapów, które zostały: [`docs/plany/kolejka-adr-22-12.
 | [0140](0140-smak-nie-klamie.md) | Smak nie kłamie (wyróżnik 3): cebularz i sprzedawczyni przy wózku na deptaku, wspomnienie, którego Kagami nie nagrało | Przyjęty (22.12), szkic scen zatwierdzony; jeszcze nic w kodzie |
 | [0141](0141-nocny-trybunal.md) | Nocny Trybunał (wyróżnik 4): sąd w maskach na Rynku i uraza gangu zmieniana z rozmowy | Przyjęty (22.12), szkic scen zatwierdzony; jeszcze nic w kodzie |
 | [0142](0142-cieniowanie-arkuszowe-postaci.md) | Cieniowanie arkuszowe wszystkich postaci: poprawne kolory tekstur, twarde progi i kolor cienia według materiału | Przyjęty (22.12), budowa za `?shading=sheet`; włączenie po filmie i zgodzie użytkownika |
+| [0143](0143-pelna-moc-kierunek-obrazu-miasta.md) | „Pełna moc”: kierunek obrazu miasta (kreska o zmiennej grubości, pokoje za oknami, wieże we mgle; dalej karp, patronka, światło neonów) | Kierunek przyjęty (22.12), etap P1 to próba za `?look=` |
 
 Nowy ADR: kolejny numer, krótko: kontekst, decyzja, konsekwencje.
