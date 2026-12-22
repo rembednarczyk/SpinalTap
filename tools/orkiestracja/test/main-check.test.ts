@@ -18,6 +18,13 @@ afterEach(cleanup);
 const PNPM = `#!/usr/bin/env bash
 printf '%s\\t%s\\t%s\\n' "$(pwd -P)" "\${VITEST_MAX_WORKERS:-}" "$*" >>"$PNPM_STUB_LOG"
 [ "$1" != install ] || exit 0
+if [ "$2" = exec ]; then
+  [ -z "\${PNPM_STUB_RETRY_SLEEP:-}" ] || sleep "$PNPM_STUB_RETRY_SLEEP"
+  [ -z "\${PNPM_STUB_RETRY:-}" ] || { cat "$PNPM_STUB_RETRY"; exit 1; }
+  printf ' Test Files  1 passed (1)\\n'
+  exit 0
+fi
+if [ -n "\${PNPM_STUB_OUT:-}" ]; then cat "$PNPM_STUB_OUT"; exit 1; fi
 [ -z "\${PNPM_STUB_SLEEP:-}" ] || sleep "$PNPM_STUB_SLEEP"
 if [ "\${PNPM_STUB:-green}" = red ]; then
   printf ' FAIL  packages/sim/test/x.test.ts > blok > test\\n FAIL  packages/sim/test/x.test.ts > inny\\n FAIL  packages/sim/test/y.test.ts\\n Test Files  2 failed | 1 passed (3)\\n'
@@ -101,6 +108,59 @@ describe("main-check.sh", () => {
       `main-check: ${sha.slice(0, 10)} CZERWONE: packages/sim/test/x.test.ts packages/sim/test/y.test.ts; log ${fx.env.MAIN_CHECK_LOG}\n`,
     );
     expect(readFileSync(fx.env.MAIN_CHECK_LOG, "utf8")).toContain("Test Files  2 failed | 1 passed (3)");
+  });
+
+  describe("a run that failed under load (G-1965, false alarms after #1991 and #2002)", () => {
+    const X = "packages/sim/test/x.test.ts";
+    const Y = "packages/engine/test/y.test.ts";
+    const TIMED_OUT = "Error: Test timed out in 20000ms.\nIf this is a long-running test, pass a timeout value.\n";
+    const ASSERTION = "AssertionError: expected 1 to be 2 // Object.is equality\n";
+    const failed = (file: string, error: string): string => ` FAIL  |isolated| ${file} > blok > test\n${error} ❯ ${file}:91:14\n\n`;
+    const killed = (dir: string, file: string, signal = "SIGKILL"): string =>
+      `⎯ Unhandled Error ⎯\nError: [vitest-pool]: Worker forks emitted error.\n ❯ ChildProcess.emit node:events:519:28\n\nCaused by: Error: Worker exited unexpectedly with signal ${signal} during started state while running test file ${dir}/${file}\n`;
+    const END = " Test Files  1 failed | 44 passed (45)\n";
+
+    /** The check of a merge whose related tests failed with the given log; `retry`: the second run's log when it fails too. */
+    const failing = (log: (dir: string) => string, retry?: string, env: Record<string, string> = {}): { fx: Mx; r: Run } => {
+      const fx = stubbed(fixture());
+      const sha = onMain(fx, { "packages/sim/src/c.ts": "export const c = 3;\n" });
+      const out = join(fx.root, "out.log");
+      const second = join(fx.root, "retry.log");
+      writeFileSync(out, log(join(realpathSync(fx.root), "main-check")));
+      if (retry !== undefined) writeFileSync(second, retry);
+      return { fx, r: check(fx, [sha], { PNPM_STUB_OUT: out, PNPM_STUB_RETRY: retry === undefined ? "" : second, ...env }) };
+    };
+    const retried = (fx: Mx): string[][] => pnpmCalls(fx).slice(2).map((c) => c.slice(1));
+
+    it("runs the timed-out and killed files once more in one worker, and their green is the result", () => {
+      const { fx, r } = failing((dir) => ` FAIL  |isolated| ${X} > a\n${failed(X, TIMED_OUT)}${killed(dir, Y)}${END}`);
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toContain(` zielone (44 plików testów, 1 plików pakietów); przeciążenie, po powtórce zielone: ${X} ${Y}; log `);
+      expect(retried(fx)).toEqual([["1", `-s exec vitest run ${X} ${Y}`]]);
+      expect(readFileSync(fx.env.MAIN_CHECK_LOG, "utf8")).toContain("powtórka w jednym procesie");
+    });
+
+    it("is red when the second run fails too, and without a result when it runs out of time", () => {
+      const { r } = failing(() => failed(X, TIMED_OUT) + END, failed(X, TIMED_OUT));
+      expect(r.status, r.stderr).toBe(12);
+      expect(r.stdout).toContain(`CZERWONE: ${X}; log `);
+      const late = failing(() => failed(X, TIMED_OUT) + END, undefined, { PNPM_STUB_RETRY_SLEEP: "4", MAIN_CHECK_TIMEOUT: "2" }).r;
+      expect(late.status, late.stderr).toBe(13);
+      expect(late.stdout).toContain(`PRZEKROCZONY CZAS (2 s) powtórki: ${X}; log `);
+    });
+
+    it.each([
+      ["an assertion beside a timeout", () => failed(X, TIMED_OUT) + failed(Y, ASSERTION) + END, `${X} ${Y}`],
+      ["an assertion before a killed worker", (dir: string) => failed(Y, ASSERTION) + killed(dir, X), Y],
+      ["an error of the code", () => failed(X, "TypeError: a is not a function\n"), X],
+      ["a failure that names no known error", () => failed(X, "coś innego\n"), X],
+      ["a worker lost to another signal beside a timeout", (dir: string) => failed(X, TIMED_OUT) + killed(dir, Y, "SIGSEGV"), X],
+    ])("is red at once, with no second run, on %s", (_, log, files) => {
+      const { fx, r } = failing(log);
+      expect(r.status, r.stderr).toBe(12);
+      expect(r.stdout).toContain(`CZERWONE: ${files}; log `);
+      expect(retried(fx)).toEqual([]);
+    });
   });
 
   it("ends with code 13 past MAIN_CHECK_TIMEOUT and green within it", () => {
