@@ -38,8 +38,7 @@ export const PANEL_TRAITS = {
   loot: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   phone: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksPhone: false, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
   breach: { blocksControl: true, stopsTime: false, blocksMenus: false, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
-  // `closesOnLoad`: the end screen stays over the loaded game (G-1877), a glitch kept as it was.
-  endScreen: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: false, closesOnScreenChange: false, closesUnderFire: false },
+  endScreen: { blocksControl: true, stopsTime: true, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
 } as const satisfies Record<string, PanelTraits>;
 
 export type PanelId = keyof typeof PANEL_TRAITS;

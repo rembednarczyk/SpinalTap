@@ -162,10 +162,9 @@ describe("panels of the session, one at a time (H10)", () => {
     ]);
   });
 
-  // The end screen stays through a load (G-1877): the game as it is, not as it should be.
   it("what closes a panel without the player", () => {
     const columns = Object.keys(CLOSED_BY);
-    // One session a column (a session is the test's cost); what stays up is put away before the next panel, the end screen last.
+    // One session a column (a session is the test's cost); what stays up is put away before the next panel.
     const closed = columns.map((name) => {
       const s = setup();
       return PANELS.map((panel) => {
@@ -191,7 +190,7 @@ describe("panels of the session, one at a time (H10)", () => {
       "metro     | x      | .              | x",
       "ride      | .      | .              | .",
       "wait      | x      | x              | .",
-      "endScreen | .      | .              | .",
+      "endScreen | x      | .              | .",
     ]);
   });
 });
