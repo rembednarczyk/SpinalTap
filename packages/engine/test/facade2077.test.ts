@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import { type PropSlot, wallOut, wallPoint } from "../src/renderer/mapcity/facade-props";
-import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, trimBands } from "../src/renderer/mapcity/facade-frame";
+import { type FacadeFrame, type Wall, frameWallMeta, metaStorey, seedBin, trimBands } from "../src/renderer/mapcity/facade-frame";
 import { designOf, isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
@@ -321,6 +321,22 @@ describe("the capsule (ADR-0143, P3a)", () => {
       const seed = [...metas][0]! % 1;
       expect(litAtNight(seed, 0, 1), c.d.id).toBe(true);
     }
+  });
+
+  it("counts a window lit by a fiftieth past the shader's thresholds, for the error of a card's sine", () => {
+    // `facadeGlass`: lit where the storey's hash is over 0.22 and the window's over 1 - share.
+    const f = Math.fround;
+    const fract = (v: number) => v - Math.floor(v);
+    const hash = (x: number, y: number) => fract(f(f(Math.sin(f(f(x * f(127.1)) + f(y * f(311.7))))) * f(43758.5453)));
+    const over = Array.from({ length: 256 }, (_, k) => seedBin(k / 256)).flatMap((seed) => {
+      if (!litAtNight(seed, 0, 1)) return [];
+      const [share, off] = [0.34 + 0.28 * fract(seed * 7.7), f(seed * 137)];
+      return [[hash(1, f(seed * 91)) - 0.22, hash(off, f(1 + off)) - (1 - share)] as const];
+    });
+    expect(over.length).toBeGreaterThan(40);
+    const least = Math.min(...over.flat());
+    expect(least).toBeGreaterThanOrEqual(0.02);
+    expect(least).toBeLessThan(0.04);
   });
 
   it("finds a lit seed for any building", () => {
