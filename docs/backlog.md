@@ -68,6 +68,7 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
 ## Później
 
+- **[22.12, do decyzji użytkownika] Własny słownik zamiast słów z Cyberpunka.** Po G-2022 zostają słowa widoczne dla gracza: „eddies” ze znakiem €$, „ripperdoc”, „quickhack” i „netrunner”. Rekomendacja: własne nazwy dla pieniędzy i lekarza od wszczepów, reszta bez zmian; najpierw kilka propozycji do wyboru. Klucze w kodzie zostają.
 - **Kolejka wszystkich etapów z otwartych ADR-ów (22.12):** `docs/plany/kolejka-adr-22-12.md`.
 - **[22.12, decyzja użytkownika, wyróżnik 1] Golem zna jutro:** ADR-0137, pierwszy w kolejce.
 - **[22.12, decyzja użytkownika, wyróżnik 2] Wspomnienie świadka:** ADR-0138, 1–3 nieruchome kadry w telefonie.

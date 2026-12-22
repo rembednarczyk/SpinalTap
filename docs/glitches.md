@@ -6030,7 +6030,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2022 Skaner nosi nazwę marki z cudzej gry (KIROSHI), a gabinet wszczepów nazwę istniejącej firmy (NEUROTEK)
 - Ważność: S3 · Zasięg: miejscowy
 - Opis: scan.brand w packages/ui/src/i18n/{pl,en}/world.ts to KIROSHI · SKAN, marka z Cyberpunka 2077; komentarze w scanner.tsx i styles.css oraz test wave1-hud mówią to samo. NEUROTEK (shops-plan.ts, content.ts, sellers.ink) to według katalogu wszczepów zarejestrowany znak firmy medycznej. Propozycja: HITOMI · SKAN i SPLOT, gabinet wszczepów (splot nerwowy); sprawdzić oba w wyszukiwarce przed zmianą. Test: strażnik listy zakazanych nazw w tekstach gry.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR (#2033); wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/ui, packages/sim, packages/narrative
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
