@@ -6,7 +6,7 @@ import { type SplitTimes, SPLIT_TIMES_PATH, readSplitTimes, splitByTime } from "
 /**
  * Sequencer of the unit tests (ADR-0109): `--shard=i/n` takes the files of shard i from a split by
  * the recorded times (`split.ts`, LPT) instead of Vitest's hash of the path. The order inside the
- * shard stays Vitest's (see the end of the class).
+ * shard is Vitest's but for its longest file, which starts first (`sort`).
  *
  * The times: `tools/test-time/data/file-times.json`, committed and refreshed from the green runs of
  * main by `pnpm test-time:refresh`; `TEST_TIME_SPLIT` names another file, `off` turns the split off.
@@ -53,8 +53,26 @@ export default class TimeSequencer extends BaseSequencer {
     return mine;
   }
 
-  // No `sort()` of its own: Vitest's order (projects, then failed and longest from its cache, without
-  // one the larger files first). Longest first by the recorded times started the heaviest files of a
-  // shard together on its three workers: on #1109 they ran 10-15% slower than the rest of the shard
-  // and `props-build.test.ts` 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
+  /**
+   * Vitest's order (projects, then failed and longest from its cache, without one the larger files
+   * first), with the shard's one longest file by the recorded times first of its project. Left where
+   * its size put it, `traffic-junction-drive.test.ts` (8.5 min on an EPYC 7763) started 10 min into
+   * its shard and ran on alone after the others: 19.6 min of the job's 20, and over it on 22.12.
+   *
+   * Only the one: longest first throughout started the heaviest files of a shard together on its
+   * three workers: on #1109 they ran 10-15% slower than the rest of the shard and `props-build.test.ts`
+   * 30%, over its limit of 240 s, with no shorter shard to show for it (ADR-0109).
+   */
+  override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
+    const sorted = await super.sort(files);
+    const times = this.times()?.files;
+    if (!times) return sorted;
+    const ms = (spec: TestSpecification): number => times[this.path(spec)] ?? 0;
+    const longest = sorted.reduce<TestSpecification | undefined>((a, b) => (ms(b) > (a ? ms(a) : 0) ? b : a), undefined);
+    if (!longest) return sorted;
+    const rest = sorted.filter((spec) => spec !== longest);
+    const at = rest.findIndex((spec) => spec.project.name === longest.project.name);
+    rest.splice(at < 0 ? sorted.indexOf(longest) : Math.min(at, sorted.indexOf(longest)), 0, longest);
+    return rest;
+  }
 }
