@@ -59,6 +59,12 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
+**Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
+- Przyczyna w kodzie (`vertical-plan.ts`, `planTiers`): wielkość, przesunięcie, rodzaj i kolor każdej warstwy są losowane osobno, warstwa bywa szersza od niższej bez podparcia i nie trzyma linii frontu ani osi okien.
+- Nowa zasada: widoczna konstrukcja nośna, oś i linia frontu kamienicy, jedna rodzina i paleta na budynek, dach i ślady życia. Dwa rodzaje: wpasowane (1–3 piętra) i przytłaczające (4–8 pięter, wielka konstrukcja, jeden motyw, mało świateł).
+- Wysokość bryły z symulacji (`rise`) i odstęp 5 m od zabytków zostają, więc złoty hash się nie zmienia.
+- Kolejność: projekt z rysunkiem i krytyką, potem 9 domów przy klinice po P3a-2, za `?look=elewacje`, potem reszta miasta z tego samego zestawu.
+
 **Warstwa 2077 na zabytkach (użytkownik, 22.12):** prawdziwa bryła, wysokość i historyczny detal zostają nietknięte. Klimat dokłada osobna warstwa, którą w świecie gry dałoby się zdjąć: rusztowania i siatki, kable, lampiony, hologramy, światło neonów na murze, mokry bruk pod nim. Szczegóły niżej to propozycja orkiestratora:
 - **Wariacje (użytkownik, 22.12):** „I na trochę wariacji przy zabytkach aby pasowały do nowego stylu pełna moc - myślę, że dodadzą unikatowości”. Łagodzi zdanie o nietkniętym detalu: wolno zmienić detal, materiał, kolor i światło oraz dodać stałe elementy z 2077. Zostają: miejsce, obrys, główna bryła i znak, po którym zabytek poznaje się od razu.
   - Miara (propozycja): jedna wyraźna wariacja na zabytek plus drobne; osoba znająca Lublin rozpoznaje go z ulicy bez podpisu.
