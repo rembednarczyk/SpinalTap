@@ -4,6 +4,7 @@ import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { INK, INK_MARK, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
 import { type Value, glslProgram, preprocess } from "./glsl-run";
 
 /** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-run.ts`) over drawn-up buffers. */
@@ -24,13 +25,13 @@ const f = (name: string, ...args: Value[]): number => glsl.call(name, args).valu
 const INK_COLOR = [0.02, 0.02, 0.05];
 const AIR = [0.3, 0.2, 0.5];
 const globals = (x: number, y: number, air = 0): Record<string, Value> => ({
-  texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], inkSide: [0, 1, 0], vUV: [x, y], inkEye: [0, 0, 0], inkMiddle: [0, 0, 1], inkAcross: [0, 0, 0], inkUp: [0, 0, 0],
+  texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], inkSide: [0, 1, 0], vUV: [x, y], inkEye: [0, 0, 0], inkMiddle: [0, 0, 1], inkAcross: [1e-6, 0, 0], inkUp: [0, 1e-6, 0],
   inkColor: INK_COLOR, inkStrength: 1, airColor: AIR, airDensity: air,
 });
 /** The line's strength at a pixel for a line of this weight. */
 const line = (x: number, y: number, weight: number): number => {
   const s = picture(x, y);
-  return (glsl.call("paintedLine", [[...s.n], s.d, weight, 1], globals(x, y)).value as number[])[0]!;
+  return (glsl.call("paintedLine", [[...s.n], s.d, 1, weight, 1], globals(x, y)).value as number[])[0]!;
 };
 const row = (from: number, to: number, weight: number, y = 0): number[] => Array.from({ length: to - from }, (_, i) => line(from + i, y, weight));
 
@@ -135,14 +136,17 @@ describe("the painted ink (ADR-0143)", () => {
     expect(ledge(4)).toBeCloseTo(INK.crease, 6);
   });
 
-  it("does not close over a painted stripe: a thin line at its edges, the whole one on a broad face", () => {
-    const stripe = (px: number) => {
-      picture = (x) => ({ d: 6, n: x >= 0 && x < px ? EYEWARD : UP });
-      return row(0, px, 3).reduce((a, b) => a + b, 0) / px;
+  it("leaves a road marking clean: its lift seen along the road is no silhouette, a bench's height is", () => {
+    // The eye 1.5 m over the road, looking along it: a stripe across the picture lies `lift` metres over it.
+    const road = (lift: number) => {
+      picture = (_, y) => ({ d: (1.5 - (y > 97 && y <= 103 ? lift : 0)) / (y / 800), n: UP });
+      const drawn = [98, 99, 100, 101, 102, 103].map((y) => (glsl.call("paintedLine", [[...UP], picture(0, y).d, 100 / 800, 3.6, 1], globals(0, y)).value as number[])[0]!);
+      return Math.max(...drawn);
     };
-    expect(stripe(6)).toBeLessThan(0.35);
-    expect(stripe(6)).toBeGreaterThan(0.2);
-    expect(stripe(20) * 20).toBeGreaterThan(2 * 2.2);
+    expect(road(0)).toBe(0);
+    expect(road(MARKING_LIFT)).toBe(0);
+    // A bench's seat over the ground is a silhouette still.
+    expect(road(0.45)).toBeGreaterThan(0.9);
   });
 
   it("goes round a lantern or a cable with one thin line, round a wide post with the whole one", () => {
@@ -163,6 +167,18 @@ describe("the painted ink (ADR-0143)", () => {
     expect(dark(20, true)).toBeLessThan(0.55 * dark(3, true));
     expect(dark(20, true)).toBeGreaterThan(0.3 * dark(3, true));
     expect(dark(20, false)).toBeGreaterThan(1.3 * dark(20, true));
+  });
+
+  it("takes how the surface is turned from the pixel's own ray", () => {
+    // Ground at the foot of the picture, seen along a ray going down: the marking's step is not drawn. The same step on a wall is.
+    const inked = (n: V3) => {
+      picture = (x) => (x < 0 ? { d: 12, n } : { d: 12.5, n });
+      const u = { ...globals(-1, 0), inkAcross: [0.9, 0, 0], inkUp: [0, 0.5, 0], vUV: [-1, 0] };
+      // vUV is in pixels here: the ray of the pixel comes out of the middle, set to look slightly down.
+      return 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...n], 12], { ...u, inkMiddle: [2.7, 0.35, 1] }).value as number[])[0]!;
+    };
+    expect(inked(EYEWARD)).toBeGreaterThan(0.6);
+    expect(inked(UP)).toBeLessThan(0.05);
   });
 
   it("goes out into the haze's colour far off instead of ending", () => {

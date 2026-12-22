@@ -33,6 +33,8 @@ export const INK = {
   crease: 0.85,
   /** A line is at most this share of what it goes round: a lantern, a post or a cable keeps its own colour. */
   share: 0.2,
+  /** The least a surface counts as turned to the eye: under it even the edge of a far roof would lose its line. */
+  slant: 0.15,
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -99,12 +101,15 @@ float inkAir(float d) {
 
 /** The pass's own loop over the rings, in place of today's four taps: x the line, y how crowded it is round the pixel. */
 export const PAINTED_LINE_GLSL = /* glsl */ `
-vec2 paintedLine(vec3 n, float d, float weight, float stepPx) {
+vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
   float line = 0.0;
   float crowd = 0.0;
   float k0 = dot(n, inkSide);
-  // A step in depth is a silhouette from 12 cm up, and more far off.
-  float edge = max(0.014, 0.12 / d);
+  // A step is a silhouette from 12 cm up, and more far off, counted square to the surface: along the ground a small one is
+  // a long one in depth. On what lies flat from 30 cm up, over the road markings (13 cm, counted on both sides of a stripe).
+  float flat1 = smoothstep(0.7, 0.85, k0);
+  float edge = mix(max(0.014, 0.12 / d), max(0.03, 0.3 / d), flat1) / max(facing, ${f(INK.slant)});
+  float whole = edge * mix(2.0, 1.3, flat1);
   for (int i = 0; i < 4; i++) {
     float r = float(i) + 1.0;
     float cover = inkRing(weight, r);
@@ -116,12 +121,12 @@ vec2 paintedLine(vec3 n, float d, float weight, float stepPx) {
       vec2 a = axis == 0 ? vec2(o.x, 0.0) : vec2(0.0, o.y);
       float da = depthAt(vUV + a);
       float db = depthAt(vUV - a);
-      float s = smoothstep(edge, edge * 2.0, inkDrop(d, da, db));
+      float s = smoothstep(edge, whole, inkDrop(d, da, db));
       if (s > 0.0) {
         bool over = da <= 0.0 || (db > 0.0 && da > db);
         vec2 away = over ? a : -a;
         // A crack one pixel wide between two pieces of ground is no edge.
-        s *= smoothstep(edge, edge * 2.0, inkDrop(d, depthAt(vUV + away * (r + 1.0) / r), d));
+        s *= smoothstep(edge, whole, inkDrop(d, depthAt(vUV + away * (r + 1.0) / r), d));
         if (i > 0) s *= 1.0 - inkNarrow(d, over ? db : da, depthAt(vUV - away * ${f(1 / INK.share - 1)}), edge);
       }
       line = max(line, s * cover);
@@ -138,8 +143,6 @@ vec2 paintedLine(vec3 n, float d, float weight, float stepPx) {
           float wide = 0.0;
           for (int k = 1; k < 4; k++) wide += smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV + out1 * (r + float(k)))));
           c *= wide / 3.0;
-          // A narrow stripe (a road marking, a glazing bar) has the same crease on its other side: one thin line there too.
-          if (i > 0) c *= 1.0 - smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(vUV - (side == 0 ? a : -a) * ${f(1 / INK.share - 1)})));
         }
         line = max(line, c * creased);
         hits += c;
@@ -156,7 +159,12 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
   vec2 at = vUV * 2.0 - 1.0;
   vec3 p = inkEye + (inkMiddle + inkAcross * at.x + inkUp * at.y) * d;
   float weight = inkWeight(d, inkNoise(p * ${f(INK.grain)}), figure);
-  vec2 l = paintedLine(n, d, weight, lineParams.x);
+  // The eye's ray in the picture's own axes, against the surface.
+  vec3 right = normalize(inkAcross);
+  vec3 up = normalize(inkUp);
+  vec3 ray = normalize(inkMiddle + inkAcross * at.x + inkUp * at.y);
+  float facing = abs(dot(n, vec3(dot(ray, right), dot(ray, up), dot(ray, cross(right, up)))));
+  vec2 l = paintedLine(n, d, facing, weight, lineParams.x);
   // Lines on every side of a pixel (cables, far street furniture) would run together into a blot.
   float line = l.x * mix(1.0, 0.45, smoothstep(1.5, 3.0, l.y) * smoothstep(4.0, 16.0, d) * (1.0 - figure));
   line *= mix(1.0, 0.6, smoothstep(70.0, 260.0, d));
