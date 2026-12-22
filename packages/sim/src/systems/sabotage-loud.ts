@@ -6,7 +6,6 @@ import {
   W3_ARMOURY_LOOT,
   W3_STATIONS,
   type W3StationId,
-  applyDamage,
   blastDamageAt,
   chargesLeft,
   contractChargesKey,
@@ -25,6 +24,7 @@ import { W3_ARMOURY_CHEST, W3_HALL, W3_STATION_SPOTS, inW3Zone, stationChargeAt 
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { completeContract } from "../world/contract-commands";
+import { dealDamage } from "../world/deal-damage";
 import { adjustReputation, clearContract, lowerFlag, raiseFlag } from "../world/domain-ops";
 import { chestOf, clearShot } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
@@ -155,11 +155,19 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
     const chest = chestOf(e);
     const amount = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
     if (amount <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
-    e.health = applyDamage(e.health, amount);
-    if (by && !e.player) e.lastHitBy = by.id;
-    e.lastHitCause = "blast";
-    if (e.ai && !e.unconscious) e.ai.alerted = true;
-    ctx.bus.emit("DamageDealt", { sourceId: by?.id ?? e.id, targetId: e.id, amount, critical: false, zone: "torso", at: { ...chest } });
+    dealDamage(ctx, e, {
+      amount,
+      critical: false,
+      by: by?.id ?? e.id,
+      cause: "blast",
+      style: "keep",
+      zone: "torso",
+      at: { ...chest },
+      noteAssault: false,
+      alert: true,
+      // With nobody behind it, or on herself, the last one to hit stays (G-1172).
+      keepKiller: !by || !!e.player,
+    });
   }
   disturb(ctx, "gunshot", at, BLAST_NOISE, by?.id ?? 0);
 };
