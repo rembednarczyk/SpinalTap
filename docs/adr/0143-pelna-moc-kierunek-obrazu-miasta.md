@@ -1,6 +1,6 @@
 # ADR-0143: „Pełna moc”, kierunek obrazu miasta
 
-Status: Kierunek przyjęty (22.12). Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian”. Etap P1 to próba za przełącznikiem; **włączenie dla gracza wymaga osobnej zgody po zrzutach przed i po.** Właściciel: Rendering / NPR (`packages/engine/src/{npr,renderer}`). Dotyczy ADR-0045 (dalekie miasto w `skyline.ts`), ADR-0142 (cieniowanie postaci), ADR-0132 (styl postaci).
+Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian”, a potem: „Chcę, aby od razu wdrażać ten styl jak na wypracowanej pracy - bez megabudowli tessenu - zostajemy z naszymi megabudowlami”. Każdy etap wchodzi do gry po niezależnej ocenie obrazu i kodu, bez osobnego pytania; użytkownik dostaje zrzuty przed i po. Właściciel: Rendering / NPR (`packages/engine/src/{npr,renderer}`). Dotyczy ADR-0045 (dalekie miasto w `skyline.ts`), ADR-0142 (cieniowanie postaci), ADR-0132 (styl postaci).
 
 ## Kontekst
 - Użytkownik porównał cztery wizje ulicy przed kliniką (Polichromia, Plakat, Linoskoczkowie, Pełna moc): https://claude.ai/artifact/Qab4DJbs9AveSBA3jX7AAG. Źródła i oceny: gałąź `proby/generator-22-12`, katalog `proby/wizja` (`DZIS.md`, `src/variants/pelna-moc/OCENA.md`).
@@ -24,12 +24,18 @@ Status: Kierunek przyjęty (22.12). Użytkownik: „Tak, przyjmuję Pełną moc,
 | Etap | Zakres | Rozmiar | Zależy od |
 |---|---|---|---|
 | P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
-| P2 | włączenie dla gracza, nowe migawki NPR, usunięcie starej ścieżki i parametru, PR-y osobno na każdą zmianę | M | zgoda po P1 |
-| P3 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | zgoda na szkic każdego z nich |
-| P4 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
-| P5 | sylwetka megabudowli Tessenu w warstwie dalekich wież | M | P2, szkic bez skojarzenia z diabelskim młynem |
+| P2 | włączenie trzech zmian dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1 |
+| P3 | **elewacje 2077**: kamienice i bloki dostają nowe wersje elewacji (okna z ościeżem, balkony, gzymsy, attyki, sieć stiukowa, portale, nadbudowy). Najpierw Krakowskie przy klinice, potem dzielnica po dzielnicy | L | projekt z pomiarem kosztu; nie czeka na P2 |
+| P4 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | P3 na tych dwóch budynkach |
+| P5 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
 
-P4 i P5 są kierunkiem, każdy wraca z osobną propozycją.
+**Elewacje 2077 (P3), zasady:**
+- Budynek zostaje na swoim miejscu, z prawdziwym obrysem i wysokością. Zmienia się to, co widać na ścianach i dachu.
+- Wersję wybiera ziarno budynku i cechy z danych mapy (epoka, wysokość, funkcja, dzielnica), więc jest stała między uruchomieniami. Najważniejsze budynki fabuły dostają projekt własny.
+- Zabytki i budowle z przepisów (`mapcity/landmarks`) zachowują prawdziwy wygląd; dostają tylko kreskę, okna i światło.
+- Kolizje, drzwi, szyldy, osłony i dojścia zostają bez zmian; elementy wystające wiszą nad głową gracza.
+
+**Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
 
 ## Test przyjęcia P1
 - Bez parametru 0 różnych pikseli na czterech migawkach NPR w tych samych warunkach przed i po.
