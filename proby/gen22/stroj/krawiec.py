@@ -107,8 +107,14 @@ def weights(P,it=0,skip=()):
     """Wagi z najbliższej powierzchni ciała, średnia z kilkunastu próbek."""
     c=base();t,b=c['tb'];d,k=c['kd'].query(P,k=24,workers=2);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True);W=c['W'];T=c['T'];o=np.zeros((len(P),W.shape[1]),np.float32)
     for i in range(24):
-        q=k[:,i];o+=w[:,i,None].astype(np.float32)*(W[T[t[q]]]*b[q][...,None]).sum(1).astype(np.float32)
+        q=k[:,i];o+=w[:,i,None].astype(np.float32)*(W[T[t[q]]]*b[q][...,None]).sum(1).astype(np.float32)    # łokieć: waga przedramienia zależy tylko od x, żeby cięcie rąk do widoku z oczu było równe
+    xe=lokiec()
+    for x_,n in((-1,'L'),(1,'R')):
+        i,j=c['ix'][f'J_Bip_{n}_UpperArm'],c['ix'][f'J_Bip_{n}_LowerArm']
+        k=(P[:,0]*x_>xe-.06)&(P[:,0]*x_<xe+.06);t_=o[k,i]+o[k,j];l=np.clip((P[k,0]*x_-xe+.03)/.06,0,1);l=l*l*(3-2*l);o[k,i]=t_*(1-l);o[k,j]=t_*l
     return o
+XE=.3277
+lokiec=lambda: XE
 def shell(F,cut=None,n=2000,th=.005,lo=None,hi=None,minA=2e-4):
     V_,T=iso(F,lo,hi);T=fix(V_,T,F)
     for g in cut or []: V_,T=clip(V_,T,g)

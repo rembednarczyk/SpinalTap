@@ -7,9 +7,10 @@ def zakryte(P,T,fields,marg):
     h=np.zeros(len(P),bool)
     for F,reg in fields: h|=(at(F,P)<-marg)&reg(P)
     return h[T].all(1)
+JAS=.74
 def gra_tex(im,g):
-    a=np.asarray(im.convert('RGB'))/255.;return Image.fromarray(((a**(1/g))*255+.5).astype(np.uint8))
-def zloz(name,parts,kryje,GAM=1.45,opis=None):
+    a=np.asarray(im.convert('RGB'))/255.;return Image.fromarray(((np.clip(a*JAS,0,1)**(1/g))*255+.5).astype(np.uint8)) # gra odkodowuje sRGB i nie koduje z powrotem; słońce daje ok. x2
+def zloz(name,parts,kryje,GAM=2.2,opis=None):
     b=base();v=V(PO+'v2.vrm');J=v.J;q0=J['meshes'][1]['primitives'];a=q0[0]['attributes'];P0,N0,U0,J0,W0=[v.A[a[k]] for k in('POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0')];mn=lambda q:J['materials'][q['material']]['name']
     mi={k:[q['material'] for q in q0 if k in mn(q)][0] for k in('SKIN','Tops','Bottoms','Accessory','Shoes')}
     sk=np.concatenate([v.A[q['indices']].reshape(-1,3) for q in q0 if 'SKIN' in mn(q)]);sk=sk[~zakryte(P0.astype(float),sk,kryje,.0025)]

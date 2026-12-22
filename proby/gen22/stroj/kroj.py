@@ -17,7 +17,14 @@ def nogawki(g,rx,rzf,rzb,cx=None,cz=None,top=.86,fald=None,e=2.2):
 class Plotna:
     """Płótna jednej części: kolor, cień (mnożenie) i błysk; przód, tył, rękawy, nogawki."""
     def __init__(s,box,px=2600): s.c=Canvas2(*box,px);s.s=Canvas2(*box,px//2);s.t=Canvas2(*box,px//2)
-    def fald(s,pts,w,tap=(0,0),k=1): (s.s if k==1 else s.t).line(pts,w,(0,0,0),1,tap)
+    los=None
+    def fald(s,pts,w,tap=(0,0),k=1):
+        if s.los is not None: # nierówno, żeby lewa i prawa strona nie były odbiciem
+            r=s.los
+            if r.random()<.22: return
+            pts=[((np.sign(x)*(.28-abs(x))) if min(abs(q[0]) for q in pts)>.105 else x,y) for x,y in pts] # tył: fałda wychodzi od szwu bocznego
+            d=np.array([r.uniform(-.006,.006),r.uniform(-.013,.013)]);p=np.array(pts,float);m=p[0];pts=m+(p-m)*np.array([r.uniform(.75,1.35),r.uniform(.6,1.7)])+d;w=w*r.uniform(.7,1.25)
+        (s.s if k==1 else s.t).line(pts,w,(0,0,0),1,tap)
     def plama(s,pts,k=1,sm=True): (s.s if k==1 else s.t).poly(pts,(0,0,0),1,sm)
     def na(s,col,u,w,m=None):
         col=s.c.over(col,u,w,m);z=np.zeros((len(col),3));
@@ -37,9 +44,14 @@ class Gora:
         for k in(-1,1): c=s.r[k].na(c,np.abs(x),w,sl&(np.sign(x)==k))
         if s.szew: c[(np.abs(np.abs(x)-s.ax(y))<.0009)|(~sl&(np.abs(z-s.zc(y))<.0008))]*=.42
         c[~main]*=s.kraw;return c
+def blysk(cv,L,j='#4b4b96',b='#a9b0dc'):
+    """Ostre błyski na skórze: jasny klin z cienkim białym rdzeniem."""
+    for pts,w,r in L:
+        cv.c.line(pts,w,hx(j),taper=(0,0))
+        if r: p=spline(pts,10);k=len(p);cv.c.line(p[int(k*.3):int(k*.75)],w*.34,hx(b),taper=(0,0),sm=False)
 class Dol:
     """Malowanie spodni: nogawka w (kąt*0.06, y); kąt 0 = przód, dodatni = zewnętrzna strona."""
-    def __init__(s,col,cx=None,cz=None,px=2200,kraw=.6): s.col=hx(col);s.cx=cx or LCx;s.cz=cz or LCz;s.kraw=kraw;s.n={k:Plotna((-.20,.20,.0,1.10),px) for k in(-1,1)};s.fun=[];s.szew=True
+    def __init__(s,col,cx=None,cz=None,px=2200,kraw=.6): s.col=hx(col);s.cx=cx or LCx;s.cz=cz or LCz;s.kraw=kraw;s.n={k:Plotna((-.20,.20,.0,1.10),px) for k in(-1,1)};s.n[-1].los=np.random.default_rng(11);s.n[1].los=np.random.default_rng(23);s.fun=[];s.szew=True
     def uw(s,P):
         k=np.where(P[:,0]<0,-1,1);return np.arctan2(np.abs(P[:,0])-s.cx(P[:,1]),-(P[:,2]-s.cz(P[:,1])))*.06,P[:,1],k
     def __call__(s,P,N,main):
@@ -61,12 +73,12 @@ def buty(g,H,podeszwa=.022,luz=.007,szaft=None,czub=.004,sz=.004):
     """But: stopa z luzem, cholewka do wysokości H, płaska podeszwa z obrysu."""
     F,(X,Y,Z)=base()['F'],g;h=obrys_buta();f=inpoly(h)
     sel=(Y[0,:,0]<H+.06);Xs,Ys,Zs=X[:,sel],Y[:,sel],Z[:,sel];o=np.full(X.shape,.2,np.float32);d2=f(np.abs(Xs[:,0]).ravel(),Zs[:,0].ravel()).reshape(Xs[:,0].shape)[:,None,:]
-    sole=np.maximum(d2-sz,np.maximum(Ys-podeszwa,-Ys)).astype(np.float32);cap=curve((0,.052),(.03,.050),(.05,.044),(.075,.030));ny=Ys/np.maximum(.075+czub,.01)
+    sole=np.maximum(np.maximum(d2-sz,.0065-np.abs(Xs)),np.maximum(Ys-podeszwa,-Ys)).astype(np.float32);cap=curve((0,.052),(.03,.050),(.05,.044),(.075,.030));ny=Ys/np.maximum(.075+czub,.01)
     top=curve((-.14,.046),(-.11,.056),(-.075,.070),(-.03,.105),(.0,.15),(.01,.3))
     foot=smax(smax((d2+.004)+ .010*ss(.02,.08,Ys),Ys-top(Zs)-czub,.018),-Ys,.002).astype(np.float32);foot=smax(foot,Ys-.13,.01)
-    up=closed(F,.03,1.0)[:,sel]-luz;up=smax(up,.035-Ys,.02);r=smin(foot,up,.022)
+    up=nd.gaussian_filter(F[:,sel],1.6)-luz;up=smax(up,.035-Ys,.02);r=smin(foot,up,.022)
     if szaft is not None: r=smin(r,szaft[:,sel],.02)
-    r=smax(r,Ys-H-.03,.001);o[:,sel]=np.minimum(r,sole);return o
+    r=smax(r,Ys-H-.03,.001);r=smax(r,.0050-np.abs(Xs),.004);o[:,sel]=np.minimum(r,sole);return o
 def porty(col='#b9c0c4'):
     """Dwa gniazda na karku, równo ze skórą, niesymetrycznie (jak w porty_po.py), jako część z koloru stałego."""
     v=base()['v'];A=[]
@@ -95,3 +107,13 @@ def porty(col='#b9c0c4'):
 def panel(F,off,regs,n,mat,paint,name,th=.004,px=1.,lo=None,hi=None,minA=1e-5):
     """Nakładka: powłoka pola F odsunięta o off (liczba albo pole), przycięta funkcjami regs."""
     f=F-off;return Part(name,mat,shell(f,regs,n,th,lo,hi,minA),paint,px=px)
+
+def denka(K,kolor):
+    """Zamknięcie rękawa od środka tuż za łokciem: bez niego kamera FPP patrzy w pustą rurę."""
+    ix=base()['ix'];PP=[];TT=[];NN=[];WW=[];o=0
+    for s,b in((-1,'L'),(1,'R')):
+        x=XE-.004;t=np.linspace(0,2*np.pi,16,endpoint=False);rr=np.linspace(.015,.075,121);R=[]
+        for a in t: v=at(K,np.stack([np.full(121,s*x),ACy(x)+rr*np.cos(a),ACz(x)+rr*np.sin(a)],1));R.append(rr[np.nonzero(v<-.003)[0][-1]])
+        P=np.concatenate([np.stack([np.full(16,s*x),ACy(x)+R*np.cos(t),ACz(x)+R*np.sin(t)],1),[[s*(x-.004),ACy(x),ACz(x)]]]);T=np.array([(j,(j+1)%16,16) for j in range(16)]);n=np.array([-s,0,0.]);f=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]);T=T if (f[0]*n).sum()>0 else T[:,::-1]
+        PP.append(P);NN.append(np.tile(n,(17,1)));TT.append(T+o);o+=17;w=np.zeros((17,base()['W'].shape[1]),np.float32);w[:,ix[f'J_Bip_{b}_LowerArm']]=.52;w[:,ix[f'J_Bip_{b}_UpperArm']]=.48;WW.append(w)
+    T=np.concatenate(TT);c=hx(kolor);return Part('denka rękawów','Tops',(np.concatenate(PP),np.concatenate(NN),T,np.ones(len(T),bool)),lambda P,N,main:np.tile(c,(len(P),1)),np.concatenate(WW))
