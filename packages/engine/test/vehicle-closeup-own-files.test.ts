@@ -16,7 +16,7 @@ import { VehicleViews } from "../src/renderer/vehicle-views";
  * The close-ups of vehicle-props.glb in files of their own (ADR-0131, the user's decision of 18.12: after the
  * Kozioł GT's cabin the props file stood at 98.8% of its limit, which stays): `city/vehicles/<look>-hi.glb`, as
  * the looks' of 4.12, its near model naming it (`closeUp`). The game loads the Kozioł's with the props, in
- * parallel (`main.tsx`): the close-up at hand as before; without it the engine loads it when a Kozioł comes near.
+ * parallel (`city-prop-files.ts`): the close-up at hand as before; without it the engine loads it when a Kozioł comes near.
  */
 
 const bytesOf = (name: string): ArrayBuffer => {
@@ -26,7 +26,7 @@ const bytesOf = (name: string): ArrayBuffer => {
 const kit = parseCityKit(bytesOf("city-kit.glb"));
 const vehicles = parseCityProps(bytesOf("vehicle-props.glb"));
 const LOOK_FILES = ["veh-porsche", "veh-datsun", "veh-tessen", "veh-cyber"].map((k) => parseCityProps(bytesOf(`vehicles/${k}.glb`)));
-/** The props without the Kozioł's close-up, and with it (as `main.tsx` loads them). */
+/** The props without the Kozioł's close-up, and with it (as `city-prop-files.ts` lists them). */
 const lazy = LOOK_FILES.reduce(mergeCityProps, mergeCityProps(parseCityProps(bytesOf("city-props.glb")), vehicles));
 const koziolHi = parseCityProps(bytesOf("vehicles/veh-koziol-hi.glb"));
 let merged: CityProps | null = null;
