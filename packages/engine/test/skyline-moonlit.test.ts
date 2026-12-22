@@ -48,7 +48,7 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
   it("are split hard into a moonlit side and a dark one, dark as the night all the same", () => {
     const wall = { at: [1.4, 122], lit: 0, dist: 200 } as const;
     const [bright, dark] = [pixel("now", { ...wall, side: 0.1 }), pixel("now", { ...wall, side: -0.1 })];
-    expect(luma(bright) / luma(dark)).toBeGreaterThan(1.8);
+    expect(luma(bright) / luma(dark)).toBeGreaterThan(2.4);
     expect(luma(dark)).toBeLessThan(luma(pixel("today", wall)));
     expect(luma(bright)).toBeLessThan(0.25);
     // No half-light: a step to either side of the middle is all bright or all dark.
@@ -75,7 +75,11 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
     expect(veiled(top + 1)).toBe(0);
     expect(veiled(top - 15)).toBeGreaterThan(0);
     expect(veiled(solid + 1)).toBeGreaterThan(0.9 * veiled(solid - 1));
-    expect(veiled(solid + 30)).toBeLessThan(veiled(solid + 1));
+    // In metres, on a tower of 200: whole at 11 m, thinning at 50, a last veil at 100.
+    expect(veiled(11)).toBeCloseTo(veiled(5), 9);
+    expect(veiled(50) / veiled(5)).toBeGreaterThan(0.5);
+    expect(veiled(50) / veiled(5)).toBeLessThan(0.85);
+    expect(veiled(100) / veiled(5)).toBeGreaterThan(0.03);
   });
 
   it("have their lights in clusters and bands with dark wall between, more of them on the dark side", () => {
@@ -106,7 +110,8 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
   });
 
   it("change over smoothly to coarser windows between the two far distances", () => {
-    const [near, far] = MOONLIT_LOOK.far;
+    // One grid up to 600 m, the coarser one from 1 km on.
+    const [near, far] = [600, 1000];
     const at = Array.from({ length: 80 }, (_, i) => [(i * 7.3) % 150, 100 + ((i * 11.7) % 90)] as const);
     const glows = (dist: number) => at.map((a) => pixel("now", { at: a, dist, side: -0.1 }).map((c, i) => c - pixel("now", { at: a, dist, side: -0.1, lit: 0 })[i]!));
     const apart = (a: number[][], b: number[][]) => a.reduce((s, c, i) => s + off(c, b[i]!), 0) / a.length;

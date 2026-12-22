@@ -30,12 +30,12 @@ interface Look {
   readonly glow: number;
 }
 /** What the pane shows at q (m) of a wall from `dist` metres, the eye off to `side` and `up` (metres across and up per metre away). */
-const at = (q: readonly [number, number], meta: readonly number[], dist = 6, side = 0, up = 0, night = 1): Look => {
+const at = (q: readonly [number, number], meta: readonly number[], dist = 6, side = 0, up = 0, night = 1, fogColor = FOG): Look => {
   const v = unit([-side, -up, 1]);
   const glass = glsl.call("facadeGlass", [[...q], [...meta], N, v, dist, night, 0]);
   const g = glass.value as number[];
   const todayGlow = glass.out["glow"] as number;
-  const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor: FOG });
+  const room = glsl.call("facadeRoom", [g, WALL, [...q], [...meta], N, v, [1, 0, 0], dist, night, todayGlow], { fogColor });
   return { today: g.slice(0, 3), todayGlow, mask: g[3] as number, now: room.value as number[], glow: room.out["glow"] as number };
 };
 const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
@@ -88,6 +88,14 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(off(ROOM_LOOK.far - 8)).toBeGreaterThan(0);
     expect(off(ROOM_LOOK.far - 8)).toBeLessThan(0.3 * whole);
     expect(off(ROOM_LOOK.far)).toBe(0);
+    // In metres: the frame's edge, dark in the room and lit in today's pane, says how far the change has gone.
+    const gone = (dist: number) => at([3.2 * 0.05 + 0.005, 1.5], meta, dist).glow;
+    expect(gone(27)).toBe(0);
+    expect(gone(31)).toBeGreaterThan(0);
+    expect(gone(31)).toBeLessThan(0.1);
+    expect(gone(60)).toBeGreaterThan(0.9);
+    expect(gone(60)).toBeLessThan(1);
+    expect(gone(65)).toBe(1);
   });
 
   it("keep every shop front in its own colour and nearly as bright as today", () => {
@@ -113,14 +121,14 @@ describe("rooms behind the windows (ADR-0143)", () => {
 
   it("set the pane back in the wall: a slanting look meets the jamb, a level one the room", () => {
     const meta = wallMeta(3.2, 3, 1 + SHOP, LIT);
-    // 30 cm in from the front's left edge (0.05 of its 3.2 m), looking to the left: the jamb covers the pane once the ray goes 30 cm across in the wall's depth.
+    // 30 cm in from the front's left edge (0.05 of its 3.2 m), looking to the left: the pane lies 14 cm deep, so the jamb
+    // covers it once the look goes over 2.1 m across per metre in.
     const q = [3.2 * 0.05 + 0.3, 1.5] as const;
-    const across = 0.3 / ROOM_LOOK.reveal[1];
     expect(at(q, meta).glow).toBe(1);
-    expect(at(q, meta, 6, -across * 0.7).glow).toBe(1);
-    expect(at(q, meta, 6, -across * 1.1).glow).toBe(0);
+    expect(at(q, meta, 6, -1.5).glow).toBe(1);
+    expect(at(q, meta, 6, -2.4).glow).toBe(0);
     // Another way to look and it is a pane still.
-    expect(at(q, meta, 6, across * 1.1).glow).toBe(1);
+    expect(at(q, meta, 6, 2.4).glow).toBe(1);
   });
 
   it("have depth: the same spot of a pane shows another part of the room from the side", () => {
@@ -159,5 +167,9 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(spread(dark)).toBeGreaterThan(2 * spread(today));
     expect(luma(mean(dark))).toBeGreaterThan(luma(mean(today)));
     expect(luma(mean(dark))).toBeLessThan(0.13);
+    // The sky over the street is in it: another evening's haze shows in the pane.
+    const upper = Array.from({ length: 60 }, (_, i) => [0.1 + i * 0.21, 5.6] as const);
+    const under = (fog: V3) => mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 1, fog)).filter((l) => l.mask > 0.5 && l.todayGlow === 0).map((l) => l.now));
+    expect(luma(under([0.2, 0.17, 0.3])) / luma(under(FOG))).toBeGreaterThan(1.2);
   });
 });

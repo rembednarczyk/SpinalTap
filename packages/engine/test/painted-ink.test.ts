@@ -71,7 +71,9 @@ describe("the painted ink (ADR-0143)", () => {
 
   it("keeps one thin line on the characters, whatever the distance and the hand", () => {
     for (const d of [1, 8, 40]) for (const press of [0, 1]) expect(f("inkWeight", d, press, 1)).toBeCloseTo(INK.figure, 9);
-    expect(INK.figure).toBeLessThan(1.5);
+    // About a pixel: under today's 1.5, and not a line that breaks up.
+    expect(INK.figure).toBeGreaterThan(0.7);
+    expect(INK.figure).toBeLessThan(1.2);
     // Read from the scene's alpha: at 6 m a pixel three in from the edge is inked on a wall and clean on a character.
     picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 30, n: EYEWARD });
     const inked = (alpha: number) => (glsl.call("paintedInk", [[1, 1, 1], alpha, [...EYEWARD], 6], globals(-3, 0)).value as number[])[0]!;
@@ -85,6 +87,9 @@ describe("the painted ink (ADR-0143)", () => {
     for (let i = 1; i < list.length; i++) expect(Math.abs(list[i]! - list[i - 1]!)).toBeLessThan(0.1);
     expect(Math.max(...list)).toBeGreaterThan(0.75);
     expect(Math.min(...list)).toBeLessThan(0.25);
+    // A swell of the line is one to two metres long.
+    expect(1 / INK.grain).toBeGreaterThan(1);
+    expect(1 / INK.grain).toBeLessThan(2);
   });
 
   it("draws an edge on the nearer side only, as wide as its weight, and nothing on a slanting plane", () => {
