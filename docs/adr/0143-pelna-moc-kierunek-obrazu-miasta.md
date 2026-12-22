@@ -45,7 +45,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Kolizje, drzwi, szyldy, osłony i dojścia zostają bez zmian; elementy wystające wiszą nad głową gracza.
 
 - Projekt z rodzinami, regułami i kosztem: [plany/elewacje-2077.md](../plany/elewacje-2077.md). Dziesięć rodzin: Grzebień, Wielki porządek, Koronka, Kapsuła, Fala (Krakowskie), Sieć, Ganek (Stare Miasto), Płyta (bloki), Dom, Hala; własne projekty kliniki, Neon Koi, Ramen, Kusuri, Pachinko i Hotelu Vanilla.
-- Etap P3a (14 budynków przy klinice) dzieli się na trzy PR-y: P3a-1 ściana i parter, P3a-2 dach i budynki fabuły, P3a-3 malunek i ślady zużycia (po P1). Dalej: P3b reszta Krakowskiego i nadbudowy, P3c Stare Miasto, P3d targ i Podzamcze, P3e zachód Krakowskiego i Plac Litewski, P3f Czechówka, Podwale, doki.
+- Etap P3a (14 budynków przy klinice) dzieli się na trzy PR-y: P3a-1 ściana i parter (zrobione 22.12, #2031, za `?look=elewacje`), P3a-2 dach i budynki fabuły, P3a-3 malunek i ślady zużycia (po P1). Dalej: P3b reszta Krakowskiego i nadbudowy, P3c Stare Miasto, P3d targ i Podzamcze, P3e zachód Krakowskiego i Plac Litewski, P3f Czechówka, Podwale, doki.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
