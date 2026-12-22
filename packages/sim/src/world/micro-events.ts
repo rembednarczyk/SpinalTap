@@ -4,6 +4,7 @@ import type { Entity } from "./components";
 import type { MicroEventRun, SimContext } from "./context";
 import { lowerFlag } from "./domain-ops";
 import { GANGER_MAX_HP, gangerEntity, toughen } from "./factory";
+import { clearFocus } from "./focus";
 import { enemyScalingIn } from "./enemy-scaling";
 import { passerBy, payReward, thankedByStreet } from "./street-scenes";
 import { type BoardCrime, CRIME_LEAVE, closeCrime } from "./street-crimes";
@@ -98,8 +99,7 @@ export const helpPasserBy = (ctx: SimContext, e: Entity): void => {
   const run = ctx.session.street2.micro;
   if (!run || run.victim !== e.id) return;
   ctx.world.removeComponent(e, "interactable");
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+  clearFocus(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   close(ctx, run, "helped");
 };

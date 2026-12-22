@@ -4,6 +4,7 @@
 # Klucze: list (GET pulls?head=), open (GET pulls?state=open), closed (GET pulls?state=closed; strona p > 1: pusta lista), create (POST pulls), pr (GET pulls/<n>),
 # patch (PATCH pulls/<n>; bez patch.json odpowiada {"number": <n>}),
 # checks (check-runs), merge (PUT merge), files (GET pulls/<n>/files, files-<n>.json przed files.json; strona p > 1: pusta lista), logs (GET actions/jobs/<id>/logs, plik logs-<id>.txt bez --jq),
+# refs (GET git/matching-refs/…; bez refs.json: pusta lista), dla list najpierw list-<gałąź z „/” jako „_”>.json,
 # runs (GET actions/workflows/<plik>/runs), runjobs (GET actions/runs/<id>/jobs), run (run-<id>.json), job (job-<id>.json).
 # Plik $GH_STUB/<klucz>.fail: wywołanie pada z kodem 1; <klucz>.delay: odpowiedź po tylu sekundach. Odpowiedź szczegółowa przed ogólną: pr-<n>.json,
 # dla check-runs strona 1 z checks-<sha>.json, checks.poll<k>.json (k-te odpytanie, licznik w checks.polls)
@@ -33,6 +34,7 @@ case "$method $ep" in
   "GET "*/pulls\?head=*) key=list ;;
   "GET "*/pulls\?state=open*) key=open ;;
   "GET "*/pulls\?state=closed*) key=closed ;;
+  "GET "*/git/matching-refs/*) key=refs ;;
   "GET "*/actions/jobs/*/logs) key=logs ;;
   "GET "*/actions/jobs/[0-9]*) key=job ;;
   "GET "*/actions/workflows/*/runs*) key=runs ;;
@@ -50,6 +52,9 @@ esac
 [ ! -e "$GH_STUB/$key.delay" ] || sleep "$(cat "$GH_STUB/$key.delay")"
 json="$GH_STUB/$key.json"
 case "$key" in
+  list)
+    ref=${ep#*head=*:}; ref=${ref%%&*}
+    [ ! -e "$GH_STUB/list-${ref//\//_}.json" ] || json="$GH_STUB/list-${ref//\//_}.json" ;;
   logs)
     id=${ep%/logs}; id=${id##*/}
     [ -e "$GH_STUB/logs-$id.txt" ] || { echo "atrapa gh: brak logu $id" >&2; exit 1; }
@@ -79,6 +84,7 @@ case "$key" in
     fi ;;
 esac
 [ -e "$json" ] || [ "$key" != list ] || echo '[]' >"$json"
+[ -e "$json" ] || [ "$key" != refs ] || { echo '[]' | jq -r "$expr"; exit 0; }
 [ -e "$json" ] || [ "$key" != patch ] || { echo "{\"number\": ${ep##*/}}" | jq -r "$expr"; exit 0; }
 [ -e "$json" ] || { echo "atrapa gh: brak $json" >&2; exit 1; }
 if [ -n "$expr" ]; then jq -r "$expr" <"$json"; else cat "$json"; fi
