@@ -19,7 +19,7 @@ export interface PanelTraits {
   readonly holdsBanners: boolean;
   /** No save, the autosave neither, also when paused with it up. In play the autosave wants control as well. */
   readonly blocksSave: boolean;
-  /** A load and the way to the title close it. */
+  /** Another game (a new one, a load) and the way to the title close it: it ends with its game (`Panels.leave`). */
   readonly closesOnLoad: boolean;
   /** Any screen but the game closes it (the pause, death, the loading). */
   readonly closesOnScreenChange: boolean;
@@ -80,6 +80,11 @@ export class Panels {
       const { close }: PanelHandle = this.handles[id];
       if (PANEL_TRAITS[id][trait]) close?.();
     }
+  }
+
+  /** The running game is being left (`SESSION_PARTS`): every panel that ends with it closes. */
+  leave(): void {
+    this.close("closesOnLoad");
   }
 }
 

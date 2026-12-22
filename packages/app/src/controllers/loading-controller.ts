@@ -70,13 +70,20 @@ export class LoadingController {
     const done = (): void => {
       if (run === this.run) this.finish(play);
     };
-    render.prepare(at, onProgress).then(done, done);
+    let prepared: Promise<void>;
+    try {
+      prepared = render.prepare(at, onProgress);
+    } catch (e) {
+      prepared = Promise.reject(e);
+    }
+    prepared.then(done, done);
   }
 
   /**
    * The loading screen's first stage (ADR-0115 B3c6d3): the map's tiles round `at` brought in, then `start` (the new
    * game or the load, which goes on to the renderer's stages). A tile that does not come, or a start that reads one
-   * not in, stays on the screen naming the tiles, with a retry (`retry`), instead of a blank page. The tiles round `at`
+   * not in, stays on the screen naming the tiles, with a retry (`retry`), instead of a blank page; so does a start that
+   * fails for any other reason (a save that will not load), with no tile to name (G-1988). The tiles round `at`
    * and of its chunks (a save's sleepers) are held from the first ask till `start` ran or the start is void (B3c8d):
    * the game behind the screen asks for the tiles round where it stands and lets go of those it left, which may be
    * these, before the start reads them.
@@ -93,7 +100,10 @@ export class LoadingController {
       if (run !== this.run) return;
       // Tiles of a map deployed anew will not come: the notice to reload says so in place of their names (B3c8d4).
       noticeMapUpdate(ui, this.deps.mapUpdated);
-      patchUi(ui, { loading: { progress: 0, stage: "tiles", failed: tilesNamed(e) } });
+      const named = tilesNamed(e);
+      // The screen says only that the game did not load; what stopped it is for the console.
+      if (named.length === 0) console.error(e);
+      patchUi(ui, { loading: { progress: 0, stage: "tiles", failed: named } });
       this.again = attempt;
     };
     const attempt = (): void => {

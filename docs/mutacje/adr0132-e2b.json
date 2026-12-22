@@ -1,0 +1,338 @@
+{
+  "opis": "ADR-0132 E2b: progi podglądu postaci, raportu liczbowego, ślepej oceny i odrzucenia szkieletu, z obu stron, oraz strażnicy",
+  "testy": [
+    "tools/character-preview/test/measure.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "przenikanie 5 mm w dół",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "breachMm: 5,",
+      "zamiana": "breachMm: 2.5,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przenikanie 5 mm w górę",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "breachMm: 5,",
+      "zamiana": "breachMm: 15,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopy 2 cm w dół",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "feetCm: 2,",
+      "zamiana": "feetCm: 1,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopy 2 cm w górę",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "feetCm: 2,",
+      "zamiana": "feetCm: 6,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "normalne 10% w dół",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "againstPct: 10,",
+      "zamiana": "againstPct: 5,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "normalne 10% w górę",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "againstPct: 10,",
+      "zamiana": "againstPct: 30,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "część od tyłu 50% w dół",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "behindPct: 50,",
+      "zamiana": "behindPct: 25,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "część od tyłu 50% w górę",
+      "plik": "tools/character-preview/src/measure/report.ts",
+      "tekst": "behindPct: 50,",
+      "zamiana": "behindPct: 150,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "promienie 40 w dół",
+      "plik": "tools/character-preview/src/measure/facing.ts",
+      "tekst": "MIN_RAYS = 40;",
+      "zamiana": "MIN_RAYS = 20;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "promienie 40 w górę",
+      "plik": "tools/character-preview/src/measure/facing.ts",
+      "tekst": "MIN_RAYS = 40;",
+      "zamiana": "MIN_RAYS = 120;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sektory taśmy 12 w dół",
+      "plik": "tools/character-preview/src/measure/girths.ts",
+      "tekst": "SECTORS = 12;",
+      "zamiana": "SECTORS = 6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sektory taśmy 12 w górę",
+      "plik": "tools/character-preview/src/measure/girths.ts",
+      "tekst": "SECTORS = 12;",
+      "zamiana": "SECTORS = 36;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "udo w 30% w dół",
+      "plik": "tools/character-preview/src/measure/girths.ts",
+      "tekst": "THIGH_AT = 0.3;",
+      "zamiana": "THIGH_AT = 0.15;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/figure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "udo w 30% w górę",
+      "plik": "tools/character-preview/src/measure/girths.ts",
+      "tekst": "THIGH_AT = 0.3;",
+      "zamiana": "THIGH_AT = 0.9;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/figure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klatka w 1/3 w dół",
+      "plik": "tools/character-preview/src/measure/girths.ts",
+      "tekst": "CHEST_AT = 1 / 3;",
+      "zamiana": "CHEST_AT = 1 / 6;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/figure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klatka w 1/3 w górę",
+      "plik": "tools/character-preview/src/measure/girths.ts",
+      "tekst": "CHEST_AT = 1 / 3;",
+      "zamiana": "CHEST_AT = 1;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/figure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "trafienia 27/30 w dół",
+      "plik": "tools/character-preview/src/blind/score.ts",
+      "tekst": "HITS_SHARE = 27 / 30;",
+      "zamiana": "HITS_SHARE = 13 / 30;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "trafienia 27/30 w górę",
+      "plik": "tools/character-preview/src/blind/score.ts",
+      "tekst": "HITS_SHARE = 27 / 30;",
+      "zamiana": "HITS_SHARE = 81 / 30;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "alarmy 1/12 w dół",
+      "plik": "tools/character-preview/src/blind/score.ts",
+      "tekst": "ALARMS_SHARE = 1 / 12;",
+      "zamiana": "ALARMS_SHARE = 1 / 24;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "alarmy 1/12 w górę",
+      "plik": "tools/character-preview/src/blind/score.ts",
+      "tekst": "ALARMS_SHARE = 1 / 12;",
+      "zamiana": "ALARMS_SHARE = 3 / 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ciała 8 w dół",
+      "plik": "tools/character-preview/src/args.ts",
+      "tekst": "MAX_BODIES = 8;",
+      "zamiana": "MAX_BODIES = 4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/args.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ciała 8 w górę",
+      "plik": "tools/character-preview/src/args.ts",
+      "tekst": "MAX_BODIES = 8;",
+      "zamiana": "MAX_BODIES = 24;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/args.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odstęp ciał w dół",
+      "plik": "tools/character-preview/src/sheets.ts",
+      "tekst": "APART = 0.85;",
+      "zamiana": "APART = 0.425;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/args.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odstęp ciał w górę",
+      "plik": "tools/character-preview/src/sheets.ts",
+      "tekst": "APART = 0.85;",
+      "zamiana": "APART = 2.55;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/args.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kamera rzędu ciał bliżej",
+      "plik": "tools/character-preview/src/sheets.ts",
+      "tekst": "const FAR = 24;",
+      "zamiana": "const FAR = 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/args.test.ts"
+      ]
+    },
+    {
+      "nazwa": "najkrótszy odcinek 3 cm w dół",
+      "plik": "packages/engine/src/renderer/model-rig.ts",
+      "tekst": "MIN_LIMB = 0.03;",
+      "zamiana": "MIN_LIMB = 0.015;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-rig.test.ts"
+      ]
+    },
+    {
+      "nazwa": "najkrótszy odcinek 3 cm w górę",
+      "plik": "packages/engine/src/renderer/model-rig.ts",
+      "tekst": "MIN_LIMB = 0.03;",
+      "zamiana": "MIN_LIMB = 0.09;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/model-rig.test.ts"
+      ]
+    },
+    {
+      "nazwa": "części w sobie w spoczynku liczone",
+      "plik": "tools/character-preview/src/measure/breach.ts",
+      "tekst": "        if (!old.outside) continue;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "brzeg mankietu liczony",
+      "plik": "tools/character-preview/src/measure/breach.ts",
+      "tekst": "if (here.outside || here.rim) continue;",
+      "zamiana": "if (here.outside) continue;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/measure.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klucz wolno trzymać w zestawie",
+      "plik": "tools/character-preview/src/blind/zestaw.ts",
+      "tekst": "if (!inside.startsWith(`..${sep}`)) return",
+      "zamiana": "if (false) return",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strony par nie zamienione",
+      "plik": "tools/character-preview/src/blind/plan.ts",
+      "tekst": "{ kind: \"para\", name, left: \"b\", right: \"a\" }",
+      "zamiana": "{ kind: \"para\", name, left: \"a\", right: \"b\" }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wada zawsze po prawej",
+      "plik": "tools/character-preview/src/blind/plan.ts",
+      "tekst": "draw() < 0.5 ? page",
+      "zamiana": "draw() < 2 ? page",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wygrana z jednej kolejności",
+      "plik": "tools/character-preview/src/blind/score.ts",
+      "tekst": "c.every((x) => x === v)",
+      "zamiana": "c.some((x) => x === v)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "tools/character-preview/test/blind.test.ts"
+      ]
+    }
+  ]
+}
