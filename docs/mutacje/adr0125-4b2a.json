@@ -492,6 +492,61 @@
    "testy": [
     "packages/engine/test/move-clips.test.ts"
    ]
+  },
+  {
+   "nazwa": "KNEE_L w dół: biodro jest najdalej w tej samej klatce co kolano (0,368 s), więc trafienie to samo",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const KNEE_L = 1;",
+   "zamiana": "const KNEE_L = 0;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "KNEE_L w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const KNEE_L = 1;",
+   "zamiana": "const KNEE_L = 3;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_THIGH w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_THIGH = 0.44;",
+   "zamiana": "const RIG_THIGH = 0.22;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_THIGH w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_THIGH = 0.44;",
+   "zamiana": "const RIG_THIGH = 1.32;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_SHIN w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_SHIN = 0.42;",
+   "zamiana": "const RIG_SHIN = 0.21;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RIG_SHIN w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RIG_SHIN = 0.42;",
+   "zamiana": "const RIG_SHIN = 1.26;",
+   "testy": [
+    "packages/engine/test/move-clips.test.ts"
+   ]
   }
  ]
 }

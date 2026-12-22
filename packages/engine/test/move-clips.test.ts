@@ -119,6 +119,8 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
       takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
       frame(r, { guard: 1 });
       expect(lowest(r), `dodge at ${t.toFixed(2)} s`).toBeGreaterThan(ground - 0.015);
+      // Nor over it, the hips down for the wide step.
+      if (dodgeWeight(t) > 0.99) expect(lowest(r), `dodge at ${t.toFixed(2)} s`).toBeLessThan(ground + 0.015);
     }
   });
 
