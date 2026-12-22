@@ -6032,6 +6032,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
 - Status: zgłoszone (22.12, autor H1 P1)
 - Pakiet właściciela: packages/app (controllers)
+- 22.12, weryfikator H1 P1: to samo przy uszkodzonym zapisie z dociąganymi kaflami: ekran błędu daje ponowienie i tytuł, bez powrotu do trwającej gry.
+
+### G-2009 Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
+- Ważność: S4 · Zasięg: dopiero przy dodaniu nowego panelu; dziś żaden
+- Opis: Kontroler z closeSilently pominięty w PANEL_TRAITS kompiluje się jako zwykły panel, więc nikt go nie zamknie przy podmianie gry. Naprawa: typ albo test, który wymaga wpisu. Weryfikator H1 P1 (22.12).
+- Status: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/app (session-parts, panels)
+
+### G-2010 Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
+- Ważność: S4 · Zasięg: uszkodzony zapis; w zwykłej grze nie widziane
+- Opis: NarrativeRuntime.loadState przyjmuje stan ink bez pól visitCounts albo turnIdx i zostawia uszkodzoną historię zamiast odrzucić zapis. Weryfikator H1 P1 (22.12).
+- Status: zgłoszone (22.12, weryfikator H1 P1)
+- Pakiet właściciela: packages/narrative
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
