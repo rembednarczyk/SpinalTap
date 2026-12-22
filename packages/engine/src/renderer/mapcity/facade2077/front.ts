@@ -1,7 +1,7 @@
 import { WALL_DETAIL } from "../../../npr/detail-layers";
-import type { MeshSink, Rgba, Vec } from "../../mesh-sink";
+import type { MeshSink, Rgba } from "../../mesh-sink";
 import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
-import { type Uv, quadUv } from "../sink-ops";
+import { type Uv, face } from "../sink-ops";
 import { groundGlass } from "../door-slots";
 import type { Taken } from "./taken";
 import { type UpperGlass, upperGlass } from "./window-grid";
@@ -65,13 +65,31 @@ export class Front {
 
   /** A quad from its corners in order, facing `n` (along, up, out); `meta` and `uv` for what the facade shader paints on it. */
   face(corners: readonly [Corner, Corner, Corner, Corner], n: Corner, color: Rgba, metal = false, paint?: { readonly uv: readonly [Uv, Uv, Uv, Uv]; readonly meta: Uv }): void {
-    const { w, f } = this;
-    const at = ([u, y, o]: Corner): Vec => ({ x: w.a.x + this.dx * u + w.nx * o, y: f.b.base + y, z: w.a.z + this.dz * u + w.nz * o });
-    const l = Math.hypot(n[0], n[1], n[2]) || 1;
-    const normal = { x: (this.dx * n[0] + w.nx * n[2]) / l, y: n[1] / l, z: (this.dz * n[0] + w.nz * n[2]) / l };
+    const { w, sink: s, dx, dz } = this;
+    const [ax, ay, az, nx, nz] = [w.a.x, this.f.b.base, w.a.z, w.nx, w.nz];
+    const [a, b, c, d] = corners;
+    const l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+    const [x, y, z] = [(dx * n[0] + nx * n[2]) / l, n[1] / l, (dz * n[0] + nz * n[2]) / l];
+    const [m0, m1] = paint?.meta ?? (metal ? this.metal : this.stucco);
+    // Straight into the sink's arrays, a face at a time: the fronts are half the vertices of their cell, planned in the frame it comes near.
+    const i = s.vertexCount;
+    s.positions.push(
+      ax + dx * a[0] + nx * a[2], ay + a[1], az + dz * a[0] + nz * a[2],
+      ax + dx * b[0] + nx * b[2], ay + b[1], az + dz * b[0] + nz * b[2],
+      ax + dx * c[0] + nx * c[2], ay + c[1], az + dz * c[0] + nz * c[2],
+      ax + dx * d[0] + nx * d[2], ay + d[1], az + dz * d[0] + nz * d[2],
+    );
+    s.normals.push(x, y, z, x, y, z, x, y, z, x, y, z);
+    const [red, green, blue, flag] = color;
+    s.colors.push(red, green, blue, flag, red, green, blue, flag, red, green, blue, flag, red, green, blue, flag);
     // Metres along (or out, on a side) and up: the surface's grain, and the street's grime at the foot, run on from the wall's.
-    const uv = (c: Corner): Uv => [Math.abs(n[0]) > 0.7 ? c[2] : c[0], c[1]];
-    quadUv(this.sink, [at(corners[0]), at(corners[1]), at(corners[2]), at(corners[3])], normal, color, paint?.uv ?? [uv(corners[0]), uv(corners[1]), uv(corners[2]), uv(corners[3])], paint?.meta ?? (metal ? this.metal : this.stucco));
+    const k = Math.abs(n[0]) > 0.7 ? 2 : 0;
+    if (paint) for (const uv of paint.uv) s.uvs.push(uv[0], uv[1]);
+    else s.uvs.push(a[k], a[1], b[k], b[1], c[k], c[1], d[k], d[1]);
+    s.uvs2.push(m0, m1, m0, m1, m0, m1, m0, m1);
+    const normal = { x, y, z };
+    face(s, i, i + 1, i + 2, normal);
+    face(s, i, i + 2, i + 3, normal);
   }
 
   /** A block on the wall out to `to`, its back left out; kept under `part`. */

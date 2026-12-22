@@ -91,22 +91,25 @@ export const platesHeld = (f: FacadeFrame, w: Wall): Held[] => {
 };
 
 /** The boards, the blades with their housings, the Old Town's bracket signs and the building's lit plaque. */
-const signsHeld = (f: FacadeFrame, w: Wall): Held[] => {
+const signsHeld = (f: FacadeFrame): ((w: Wall) => Held[]) => {
   const base = f.b.base;
-  const out: Held[] = venueBoards(f).flatMap((b) => (b.wall === w ? [{ what: "board", u0: b.u - b.width / 2, u1: b.u + b.width / 2, y0: b.y - b.height / 2 - base, y1: b.y + b.height / 2 - base, from: 0, to: 0.15 }] : []));
-  for (const b of shopBoardsOn(f, w)) out.push({ what: "board", u0: b.u0, u1: b.u1, y0: b.bottom, y1: 2 * (f.ground - 0.45) - b.bottom, from: 0, to: 0.12 });
+  const on = new Map<Wall, Held[]>(f.walls.map((w) => [w, []]));
+  for (const b of venueBoards(f)) on.get(b.wall)?.push({ what: "board", u0: b.u - b.width / 2, u1: b.u + b.width / 2, y0: b.y - b.height / 2 - base, y1: b.y + b.height / 2 - base, from: 0, to: 0.15 });
   for (const b of shopBlades(f)) {
     const h = bladeHousing(b.seed);
-    if (b.wall === w) out.push({ what: "blade", u0: b.u - 0.12, u1: b.u + 0.12, y0: housingBottom(h, b.y) - base, y1: housingBottom(h, b.y) - base + h.size.y, from: 0, to: h.size.z });
+    on.get(b.wall)?.push({ what: "blade", u0: b.u - 0.12, u1: b.u + 0.12, y0: housingBottom(h, b.y) - base, y1: housingBottom(h, b.y) - base + h.size.y, from: 0, to: h.size.z });
   }
-  for (const b of bannerSpots(f)) if (b.wall === w) out.push({ what: "banner", u0: b.u - 0.05, u1: b.u + 0.05, y0: b.y - b.h / 2 - base, y1: b.y + b.h / 2 - base, from: 1 - b.h / 8, to: 1 + b.h / 8 });
-  for (const b of bracketSpots(f)) if (b.wall === w) out.push({ what: "bracket", u0: b.u - 0.1, u1: b.u + 0.1, y0: b.y - 2 * SIGN_RADIUS - 0.2 - base, y1: b.y + 0.2 - base, from: 0, to: 1.4 });
+  for (const b of bannerSpots(f)) on.get(b.wall)?.push({ what: "banner", u0: b.u - 0.05, u1: b.u + 0.05, y0: b.y - b.h / 2 - base, y1: b.y + b.h / 2 - base, from: 1 - b.h / 8, to: 1 + b.h / 8 });
+  for (const b of bracketSpots(f)) on.get(b.wall)?.push({ what: "bracket", u0: b.u - 0.1, u1: b.u + 0.1, y0: b.y - 2 * SIGN_RADIUS - 0.2 - base, y1: b.y + 0.2 - base, from: 0, to: 1.4 });
   const longest = f.walls.reduce<Wall | null>((best, x) => (!x.blind && x.length >= 4 && x.length > (best?.length ?? 0) ? x : best), null);
-  if (f.b.name && longest === w) {
-    const width = Math.min(w.length * 0.8, 0.55 * f.b.name.length + 1.2);
-    out.push({ what: "plaque", u0: (w.length - width) / 2, u1: (w.length + width) / 2, y0: f.eave - 0.9 - width / 8 - base, y1: f.eave - 0.9 - base, from: 0, to: 0.15 });
+  if (f.b.name && longest) {
+    const width = Math.min(longest.length * 0.8, 0.55 * f.b.name.length + 1.2);
+    on.get(longest)?.push({ what: "plaque", u0: (longest.length - width) / 2, u1: (longest.length + width) / 2, y0: f.eave - 0.9 - width / 8 - base, y1: f.eave - 0.9 - base, from: 0, to: 0.15 });
   }
-  return out;
+  return (w) => [
+    ...(on.get(w) ?? []),
+    ...shopBoardsOn(f, w).map((b) => ({ what: "board", u0: b.u0, u1: b.u1, y0: b.bottom, y1: 2 * (f.ground - 0.45) - b.bottom, from: 0, to: 0.12 })),
+  ];
 };
 
 /** The stretches of the cables near the wall, from either of their ends, and the footbridges' ends. */
@@ -143,11 +146,19 @@ export class Taken {
     return this.held;
   }
 
-  /** Everything held before anything was built. */
+  /** Everything held on a building's walls before anything was built, wall by wall: its signs are read once for all of them. */
+  static of(f: FacadeFrame, d: FacadeDesign | null, over: Overhead): (w: Wall, front: number) => Taken {
+    const signs = signsHeld(f);
+    return (w, front) => {
+      const doors = d?.doors.filter((x) => x.front === front) ?? [];
+      const fixtures = (d?.fixtures ?? []).flatMap(({ front: on, ...at }): Held[] => (on === front ? [{ what: "fixture", ...at, from: 0, to: 0.2 }] : []));
+      return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signs(w), ...overheadHeld(f, w, over)]);
+    };
+  }
+
+  /** One wall's. */
   static on(f: FacadeFrame, w: Wall, d: FacadeDesign | null, front: number, over: Overhead): Taken {
-    const doors = d?.doors.filter((x) => x.front === front) ?? [];
-    const fixtures = (d?.fixtures ?? []).flatMap(({ front: on, ...at }): Held[] => (on === front ? [{ what: "fixture", ...at, from: 0, to: 0.2 }] : []));
-    return new Taken([...fixtures, ...doorsHeld(f, w, doors), ...platesHeld(f, w), ...signsHeld(f, w), ...overheadHeld(f, w, over)]);
+    return Taken.of(f, d, over)(w, front);
   }
 
   /** What is held there of `u0..u1` by `y0..y1`, as deep as `out` from the wall (and `CLEAR` round it). */

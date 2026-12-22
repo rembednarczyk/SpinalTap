@@ -252,12 +252,12 @@ const eaveLine = (fr: Front, colors: FrontColors): void => {
   for (const [a, b] of fr.taken.stretches(0.1, fr.w.length - 0.1, y - 0.08, y, 0.6, 1)) fr.box("glow", a, b, y - 0.07, y - 0.02, 0.26, colors.glow, { from: 0.24, faces: "b" });
 };
 
-const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, index: number, lite: boolean, over: Overhead): Block[] => {
+const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, index: number, lite: boolean, taken: Taken): Block[] => {
   const g = wallGrid(f, w);
   if (!g) return [];
   const doors = d.doors.filter((x) => x.front === index);
   const colors = frontColors(f, d);
-  const fr = new Front(sink, f, w, Taken.on(f, w, d, index, over));
+  const fr = new Front(sink, f, w, taken);
   const k: Work = { fr, d, colors, bay: g.bay, bays: g.bays, rows: g.rows, storey: g.storey, lite, floor: (row) => g.ground + (row - 1) * g.storey };
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
   BUILD[d.family](k);
@@ -277,14 +277,16 @@ export const planFacade2077 = (sink: MeshSink, f: FacadeFrame, lite: boolean, ov
   const d = designOf(f);
   if (!d) return null;
   const built = new Map<Wall, readonly Block[]>();
+  const held = Taken.of(f, d, over);
   let index = 0;
   for (const w of f.walls) {
     if (isFront(f, w)) {
-      built.set(w, planFront(sink, f, w, d, index++, lite, over));
+      built.set(w, planFront(sink, f, w, d, index, lite, held(w, index)));
+      index++;
       continue;
     }
     if (w.blind || hiddenWall(f, w)) continue;
-    const side = new Front(sink, f, w, Taken.on(f, w, d, NO_FRONT, over));
+    const side = new Front(sink, f, w, held(w, NO_FRONT));
     cornice(side, { ...CORNICES[d.family], under: null }, frontColors(f, d), lite);
     built.set(w, side.blocks);
   }
