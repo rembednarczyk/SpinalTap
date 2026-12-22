@@ -1,6 +1,6 @@
 # ADR-0133: Ruch uliczny według polskiego prawa drogowego
 
-Status: Przyjęty (19.12; użytkownik przyjął rekomendacje wszystkich dziewięciu pytań: „Wszystkie punkty zgoda z rekomendacją”; polecenie użytkownika 19.12: „Reguły odstępów samochodów oraz ruch drogowy powinien polegać na polskim prawie drogowym - zdobądź materiały prawa ruchu w Polsce, rozpisz ADR i dopisujemy do zadań”). Dotyczy ADR-0050 (ruch uliczny bez fizyki, miasto bez sygnalizacji), ADR-0055 (łuki pasów na skrzyżowaniach), ADR-0116 (radiowóz Tessenu, syrena i ustępowanie, etapy 5c i 6), ADR-0130 (wrak na pasie), ADR-0002 (kolejność systemów), ADR-0031 (limity plików), ADR-0046 (limity czasu testów). Wyciąg przepisów i tabela zgodności: `docs/prawo-drogowe.md`. Stan na 22.12: P1, P2a i P2b1 są na main, P2b2 czeka w PR #2016, P3–P7 niezaczęte („Dane do budowy (22.12)” na końcu). Numery linii w „Kontekście” są z 19.12 (`origin/main` fd796cba), w „Danych do budowy” z `origin/main` b7e719bf.
+Status: Przyjęty (19.12; użytkownik przyjął rekomendacje wszystkich dziewięciu pytań: „Wszystkie punkty zgoda z rekomendacją”; polecenie użytkownika 19.12: „Reguły odstępów samochodów oraz ruch drogowy powinien polegać na polskim prawie drogowym - zdobądź materiały prawa ruchu w Polsce, rozpisz ADR i dopisujemy do zadań”). Dotyczy ADR-0050 (ruch uliczny bez fizyki, miasto bez sygnalizacji), ADR-0055 (łuki pasów na skrzyżowaniach), ADR-0116 (radiowóz Tessenu, syrena i ustępowanie, etapy 5c i 6), ADR-0130 (wrak na pasie), ADR-0002 (kolejność systemów), ADR-0031 (limity plików), ADR-0046 (limity czasu testów). Wyciąg przepisów i tabela zgodności: `docs/prawo-drogowe.md`. Stan na 22.12: P1, P2a, P2b1 i P2b2 są na main, P2b3 i P3–P7 niezaczęte („Dane do budowy (22.12)” na końcu). Numery linii w „Kontekście” są z 19.12 (`origin/main` fd796cba), w „Danych do budowy” z `origin/main` b7e719bf.
 
 ## Wzorzec
 - **Model podążania Gippsa** (P. G. Gipps, „A behavioural car-following model for computer simulation”, Transportation Research B 15, 1981): prędkość bezpieczna z czasu reakcji τ i hamowania własnego i poprzednika. Kod już go przywołuje (`traffic-player-cars.ts:15–20`), ale bez τ i z poprzednikiem stającym w miejscu. Pokrewny **Intelligent Driver Model** (Treiber, Hennecke, Helbing 2000) z odstępem s* = s0 + v·T; bierzemy z niego tylko parametry s0 i T, bo regulator przyspieszenia ruchu zostaje (`drive`, `traffic-system.ts:639`).
@@ -54,7 +54,7 @@ Różnice od wzorców: ruch jest kinematyczny po liniach pasów (ADR-0050), bez 
 - Przebieg złotego hasha (`sim/test/determinism.test.ts`) nie ma ruchu ani aut (ADR-0130 „Złoty hash”), więc etapy według odczytu go nie ruszą. Gdyby ruszyły: zmiana ręcznie (`vitest -u`) po PRZYJĘTE weryfikatora, z przyczyną i wartościami przed i po w commicie (zgoda użytkownika 18.12, „Hasze i tryb nocny” w `docs/decyzje.md`).
 
 ## Etapy
-Zakres, wartości i testy etapów P2b2–P7 są w „Danych do budowy (22.12)” na końcu. Każdy etap to osobny PR z testem bez przeglądarki, który pada bez zmiany.
+Zakres, wartości i testy etapów P2b3–P7 są w „Danych do budowy (22.12)” na końcu. Każdy etap to osobny PR z testem bez przeglądarki, który pada bez zmiany.
 - **P1** wyciąg prawa i tabela zgodności; **P2** odstępy i prędkość; **P3** pierwszeństwo i światła; **P4** syreny i korytarz życia; **P5** piesi na przejściach; **P6** zatrzymanie i postój; **P7** trolejbus odjeżdżający z przystanku.
 - Tramwaje skreślone (decyzja użytkownika 22.12): Lublin ich nie ma, więc przepisy o pojazdach szynowych (art. 25 ust. 2, art. 16 ust. 6) nie dostają reguł.
 
@@ -89,21 +89,25 @@ Odpowiedź użytkownika 19.12: wszystkie punkty według rekomendacji.
 - Ruch zachowuje się przewidywalnie dla gracza znającego polskie przepisy: prawa ręka, rondo, przejście, korytarz życia.
 - Wzajemne czekanie (klasa G-1458) traci przyczynę „bliższy jedzie”; remis rozstrzyga jedna jawna reguła gry.
 - Każda liczba w kodzie ruchu ma źródło: przepis albo wpis w tabeli odstępstw. Nowe zgłoszenia ruchu ocenia się najpierw według `docs/prawo-drogowe.md`.
-- Koszt: zostało osiem PR-ów w `sim` (tabela niżej), w P3 także dane z `tools/osm-import`; testy ruchu dłuższe, pilnowane limitem czasu.
+- Koszt: zostały PR-y z tabeli niżej, w P3 także dane z `tools/osm-import`; testy ruchu dłuższe, pilnowane limitem czasu.
 
 ## Dane do budowy (22.12)
 ### Stan na main
 - **P1** (#1884): `docs/prawo-drogowe.md`. **P2a** (#1970): odstęp Gippsa z T = 1,0 s (`systems/traffic-headway.ts`), nadrabianie rozkładu do 50 km/h. **P2b1** (#1982): pojawienie i powrót na rozkład z odstępem, omijanie z odstępem 1 m, odsyłacz do przepisu przy każdej stałej `traffic-*.ts`.
-- **P2b2** jest gotowy i przyjęty przez weryfikatora, ale niescalony (PR #2016): profile kierowców (`world/driver-profile.ts`), 20 km/h na ulicach pieszych, objazd tylko po jezdni, hamowanie przed skrętem. Zmienia też akapit „Stan etapów” tego pliku, który tutaj zastąpiła ta sekcja. Przy konflikcie zostaje wersja stąd, a P2b2 przechodzi do „na main”.
+- **P2b2** (#2016, zamyka G-1857), `world/driver-profile.ts` i `systems/traffic-headway.ts`:
+  - Profile kierowców losowane z `deriveRandom` przy pojawieniu: `CIVIL` T 1,0 s, `TROLLEY` T 1,5 s, `BOLD` T 0,6 s i do 1,15 × limitu. Udział agresywnych `BOLD_SHARE` = 0 do P2b3.
+  - Dostawy jeżdżą najwyżej 20 km/h (`LIVING_LIMIT`, art. 20 ust. 2). Ulice `living_street` dla aut (G-1752) nie są jeszcze w main.
+  - Objazd graczki tylko po jezdni i bez ruchu na drodze objazdu: z 1 m odstępu, a gdy się nie mieści, z 0,5 m (`PASS_LEAST`, reguła gry); inaczej auto czeka. Przy odstępie poniżej 1 m jedzie najwyżej 20 km/h (`creepBy`, reguła gry przez analogię do art. 20 ust. 2).
+  - Auto pojawia się na rozkładzie tylko z całą drogą hamowania przed sobą. Spłoszony kierowca hamuje przed zawrotką z drogi hamowania, nie bliżej niż 12 m (`TURN_BRAKE`, reguła gry).
+  - Pomiary przed i po są w opisie #2016, mutacje w `docs/mutacje/adr0133-p2b2.json`.
 - **Pierwszeństwa nie ma:** `yieldAtCrossing` w `systems/traffic-system.ts` nadal puszcza bliższego, przy remisie niższe id.
 - **Danych o pierwszeństwie nie ma:** `wayNodeTags` (`tools/osm-import/src/osm.ts:154-163`) wycina `give_way` i `stop`. Trasa zna tylko prędkość, bez klasy drogi (`RouteRow`, `content/lublin/traffic-pieces.ts:17`; `TrafficRoute`, `content/traffic-lane.ts:29`).
 - `systems/traffic-signal.ts` to kierunkowskazy, nie światła. Światła dostają inną nazwę.
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików (`packages/sim/src`, chyba że podano) |
 |---|---|---|---|---|
-| P2b2 | scalenie #2016 | S | nic | `world/driver-profile.ts`, `systems/traffic-*.ts` |
-| P2b3 | 10% agresywnych cywilów: `BOLD_SHARE` 0 → 0,1 | S | #2016 i dwie poprawki niżej | `world/driver-profile.ts`, `systems/traffic-wreck*`, `systems/traffic-system.ts` |
-| H5 | podział ruchu bez zmiany zachowania: `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | #2016, ADR-0136 etap 1 (`pushOut` do `traffic-push.ts`) | `systems/traffic-system.ts` (499 z 500 liczonych linii) |
+| P2b3 | 10% agresywnych cywilów: `BOLD_SHARE` 0 → 0,1 | S | dwie poprawki niżej | `world/driver-profile.ts`, `systems/traffic-wreck*`, `systems/traffic-system.ts` |
+| H5 | podział ruchu bez zmiany zachowania: `traffic-yield.ts`, `traffic-spawn.ts`, `traffic-drive.ts` | M | ADR-0136 etap 1 (`pushOut` do `traffic-push.ts`) | `systems/traffic-system.ts` (499 z 500 liczonych linii) |
 | P3a | klasa drogi i znaki w tablicy tras, bez zmiany jazdy | M | nic | `tools/osm-import/src/osm.ts`, `content/lublin/traffic-pieces.ts`, `content/traffic-lane.ts`, wypiek `pnpm osm:props` |
 | P3b | pierwszeństwo z pkt 4, ronda, suwak, wjazd tylko z miejscem za skrzyżowaniem | L | H5, P3a | `systems/traffic-yield.ts`, `systems/traffic-bodies.ts` |
 | P3c | światła: zegar, lampy, czerwone dla ruchu | L | P3b | nowy `systems/traffic-lights.ts`, `packages/engine/src/renderer/mapcity/prop-street.ts:278`, `content/lublin/crossing-bands.ts` |

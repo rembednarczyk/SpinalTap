@@ -41,7 +41,7 @@ Różnice wobec wzorców: gry prowadzą GPS po grafie dróg, bo gracz jeździ. U
 | E5a | Wyjście z budynku na tej samej kondygnacji: odcinek grafem `worldNav` do węzła przy drzwiach, dalej siatka | M | nic | `sim/src/index.ts` (eksport trasy po grafie), `gps/route.ts`, nowy `gps/indoor-route.ts` |
 | E5b | Piętra i podziemia: strzałka góra albo dół, odcinek innej kondygnacji przygaszony | M | E5a | `gps-tracker.ts`, `gps-layer.tsx`, minimapa, mapa |
 | E5c | Węzły dla miejsc bez grafu: Trasa Podziemna, kapsuła, sklepy galerii | M | E5a, zgoda na hash, jeśli drgnie | `sim/src/content` tych scen |
-| E6a | Projekt i pomiar trasy autem: siatka jezdni, przejść i pasów z osobnym kosztem | S | #2016 i H5 (ADR-0031) | sonda, potem ten ADR |
+| E6a | Projekt i pomiar trasy autem: siatka jezdni, przejść i pasów z osobnym kosztem | S | H5 (ADR-0031) | sonda, potem ten ADR |
 | E6b | Trasa autem według wyniku E6a, ostatni odcinek pieszo | M | E6a z wynikiem co najmniej 95% par | `gps/`, `gps-controller.ts` |
 
 ### 3. Wartości

@@ -1,4 +1,5 @@
 import type { TurnSignal } from "@seki/core";
+import type { DriverProfile } from "../driver-profile";
 /** A vehicle driving its lane (ADR-0050). Transient: a load puts it back on its timetable. */
 export interface VehicleState {
   /** Index of its lane in `TRAFFIC_ROUTES` (another one's once it drives on as a guest), and its own index on its first lane. */
@@ -40,6 +41,8 @@ export interface VehicleState {
   signal?: TurnSignal;
   /** Its next bend as last found (`nextBend`), kept from step to step; null before its first step. */
   bend?: NextBend | null;
+  /** Who drives it (ADR-0133 point 5, `driverOf`), drawn as it comes; absent: a civil driver (`CIVIL`). */
+  readonly driver?: DriverProfile;
 }
 
 /** A bend of a traffic lane (ADR-0134 stage 3, `traffic-signal.ts`): its arc length range and which way it turns the car. */

@@ -98,7 +98,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (912: ID · ważność · status · pakiet · tytuł)
+## Glitche (911: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -897,7 +897,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1853 · S4 · zgłoszone · tools · Radiowóz: ciemny pas nad deską widoczny z fotela
 - G-1855 · S4 · zgłoszone · sim · Ziarna 1, 3 i 7 dają ten sam przebieg sceny blokady
 - G-1856 · S3 · zgłoszone · sim · Auto graczki potrąca załogę blokady na Solidarności i Biernackiego
-- G-1857 · S3 · zgłoszone · sim · Objazd auta graczki po PASS_AFTER nie sprawdza jezdni ani ruchu z przeciwka
 - G-1859 · S4 · zgłoszone · engine · Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sy…
 - G-1860 · S4 · zgłoszone · engine · Kierunkowskaz gaśnie przy łuku i zmianie pasa w tę samą stronę albo dwóch zmian…
 - G-1861 · S4 · zgłoszone · packages/sim (props, osm-import) · Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-…

@@ -207,7 +207,7 @@ Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność
 | 6 | 5 `Striker` | M | 4b | jak w tabeli |
 | 7 | 6 `strikePlayer` | M | 2, 3, 5 i bramki 2 oraz 5 | jak w tabeli |
 | 8 | 7 (dwa PR-y), 8 | M, M, S | 6 | jak w tabeli |
-| 9 | 10 ruch uliczny | L | 6, PR #2016 | `traffic-strike.ts` |
+| 9 | 10 ruch uliczny | L | 6 | `traffic-strike.ts` |
 | 10 | 11 wysiadanie i ostrzeżenie | M | 3, 10 | stan `carWarning` wpisany do tabeli K3 z H1 |
 | 11 | 9 radiowozy | M | 4b, 6, H4 | jeden PR zamiast dwóch |
 | 12 | 12 (dwa PR-y), 13 (dwa PR-y) | po M | 6 oraz P2 i K3 z H1 | oko w locie z metodą czyszczącą i testem K4, bez nowych pól `CameraRig` (baza 40, #2013) |
@@ -228,7 +228,7 @@ Wszystkie liczby stoją przy regułach §1–§10 razem ze źródłem („oblicz
 ### Test przyjęcia
 Test każdego etapu jest w tabeli etapów i ma padać bez zmiany. Etapy 2, 3 i 5 niczego nie zmieniają, więc pilnują ich istniejące testy. Do tego:
 - **po 4a:** punkt 5 dla radiowozów jeszcze raz, te same ziarna i progi (90 na 100 rzutów, co najmniej połowa HP);
-- **po #2016:** punkty 2, 4 i 5 dla ruchu jeszcze raz, bo zmienia się hamowanie spłoszonych aut (`turnBrakeWay`);
+- **po #2016 (w main od 22.12):** punkty 2, 4 i 5 dla ruchu jeszcze raz, bo zmienia się hamowanie spłoszonych aut (`turnBrakeWay`);
 - **etap 15:** sonda z włączoną funkcją i cele z „Bramki etapu 0”, plus cel 3 uderzeń z tabeli wyżej.
 ### Przypadki brzegowe
 Rozstrzygnięte w regułach: wczytanie i zapis (§11), pauza i menu w locie (§9.2), śmierć i Drugie Serce (§6.4–6.5), wysiadanie pod auto (§3), skaner (§1.4). Do sprawdzenia przy budowie:

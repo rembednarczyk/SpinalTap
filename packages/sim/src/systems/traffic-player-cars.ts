@@ -1,6 +1,6 @@
 import { bodySpec } from "@seki/core";
 import type { SimContext } from "../world/context";
-import { safeSpeed, stopWay } from "./traffic-headway";
+import { CIVIL_REACTION, safeSpeed, stopWay } from "./traffic-headway";
 
 type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
 type Half = { readonly l: number; readonly w: number };
@@ -19,7 +19,7 @@ const extentOn = (yaw: number, h: { readonly x: number; readonly z: number }, po
  * (the safe speed of the car-following model, Gipps 1981: its reaction's way and both braking ways), with the car's
  * footprint turned to the lane.
  */
-export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number): number => {
+export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, half: Half, reach: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION): number => {
   let allowed = Infinity;
   for (const c of ctx.world.with("car")) {
     if (Math.abs(c.position.y - y) > 2) continue;
@@ -31,7 +31,7 @@ export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, hal
     if (Math.abs(dx * pose.tz - dz * pose.tx) > half.w + side + margin) continue;
     const gap = fwd - half.l - ext;
     // Behind it as behind the vehicle ahead, at its speed along the lane (art. 19 ust. 2 pkt 3 PoRD; ADR-0133 point 3).
-    allowed = Math.min(allowed, safeSpeed(gap, Math.max(0, c.car.vel.x * pose.tx + c.car.vel.z * pose.tz), gap0, brake));
+    allowed = Math.min(allowed, safeSpeed(gap, Math.max(0, c.car.vel.x * pose.tx + c.car.vel.z * pose.tz), gap0, brake, reaction));
   }
   return allowed;
 };
@@ -43,8 +43,8 @@ export const roomBeforePlayerCars = (ctx: SimContext, y: number, pose: Pose, hal
  * (its reaction's and braking way, `stopWay`, G-1849), nor along the car's own stopping way at its speed: it would drive
  * into it.
  */
-export const clearOfCars = (ctx: SimContext, y: number, pose: Pose, half: Half, v: number, brake: number, gap0: number, margin: number): boolean => {
-  const ahead = half.l + gap0 + stopWay(v, brake);
+export const clearOfCars = (ctx: SimContext, y: number, pose: Pose, half: Half, v: number, brake: number, gap0: number, margin: number, reaction = CIVIL_REACTION): boolean => {
+  const ahead = half.l + gap0 + stopWay(v, brake, reaction);
   for (const c of ctx.world.with("car")) {
     if (Math.abs(c.position.y - y) > 2) continue;
     const h = bodySpec(c.car.model).half;

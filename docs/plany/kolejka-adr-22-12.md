@@ -1,6 +1,6 @@
 # Kolejka etapów z otwartych ADR-ów (22.12)
 
-Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejność z sekcji 6 przeglądu (`docs/plany/przeglad-adr-22-12.md`), przyjęta przez użytkownika 22.12 (`docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”). Wyróżniki są pogrubione. Zakres, liczby i test przyjęcia każdego etapu są w jego ADR-ze, w sekcji „Dane do budowy (22.12)”; gdy ta tabela mówi co innego niż ADR, obowiązuje ADR. Po scaleniu etapu wykreśl jego wiersz tutaj i w ADR-ze.
+Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz znika po scaleniu, numery zostają). Kroki 1–9 to kolejność z sekcji 6 przeglądu (`docs/plany/przeglad-adr-22-12.md`), przyjęta przez użytkownika 22.12 (`docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”). Wyróżniki są pogrubione. Zakres, liczby i test przyjęcia każdego etapu są w jego ADR-ze, w sekcji „Dane do budowy (22.12)”; gdy ta tabela mówi co innego niż ADR, obowiązuje ADR. Po scaleniu etapu wykreśl jego wiersz tutaj i w ADR-ze.
 
 ## Jak czytać
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
@@ -18,7 +18,6 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 ## Kolejność
 | Lp. | Krok | Etap | Zakres | Rozmiar | Zależy od | Obszar |
 |---|---|---|---|---|---|---|
-| 1 | 1 | 0133 P2b2 | scalenie #2016 | S | nic | sim |
 | 2 | 1 | 0136 0 | dokończenie sondy: punkty 2 i 5 dla ruchu | S | przebieg w toku | sim |
 | 3 | 2 | 0125 4b2a | obraz ciężkiego ciosu, trzech kopnięć i uniku | M | nic; przed P2 z H1 | engine/ui/tools |
 | 4 | 2 | 0125 4b2b1 | klipy ciosów NPC | S | 4b2a | engine/ui/tools |
@@ -74,8 +73,8 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 | 54 | 5 | 0101 2e | wygląd sprzedawców według branży | S | nic | engine/ui/tools |
 | 55 | 5 | **0140 E1** | **wyróżnik 3:** Bronka przy wózku, sceny 1 i 2 | S | 0101 2a | sim i `narrative` |
 | 56 | 5 | **0140 E2** | sceny 3 i 4 | S | 0140 E1 | sim i `narrative` |
-| 57 | 6 | 0133 P2b3 | 10% agresywnych cywilów | S | #2016 i dwie poprawki z ADR-u | sim |
-| 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania | M | #2016, 0136 etap 1, rozmowa z użytkownikiem przed startem | sim |
+| 57 | 6 | 0133 P2b3 | 10% agresywnych cywilów | S | dwie poprawki z ADR-u | sim |
+| 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania | M | 0136 etap 1, rozmowa z użytkownikiem przed startem | sim |
 | 59 | 6 | 0133 P3a | klasa drogi i znaki w tablicy tras | M | nic | engine/ui/tools (`tools`) i sim |
 | 60 | 6 | 0133 P3b | pierwszeństwo, ronda, suwak | L | H5, P3a | sim |
 | 61 | 6 | 0133 P3c | światła na skrzyżowaniach | L | P3b | sim i engine |
@@ -86,7 +85,7 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 | 66 | 6 | 0136 6 | `strikePlayer`: obrażenia i rzut | M | 0136 2, 3, 5 i bramki 2 oraz 5 | sim |
 | 67 | 6 | 0136 7 | czynności i komendy w locie, dwa PR-y | M i M | 0136 6 | sim |
 | 68 | 6 | 0136 8 | wrogowie czekają | S | 0136 6 | sim |
-| 69 | 6 | 0136 10 | ruch uliczny i spłoszone auta | L | 0136 6, #2016; po H5, bo te same pliki | sim |
+| 69 | 6 | 0136 10 | ruch uliczny i spłoszone auta | L | 0136 6; po H5, bo te same pliki | sim |
 | 70 | 6 | 0136 11 | wysiadanie i ostrzeżenie | M | 0136 3, 10 | sim |
 | 71 | 6 | 0133 P5 | piesi na przejściach, klakson co 6 s | M | H5, 0136 10 i 11 | sim |
 | 72 | 6 | 0136 9 | radiowozy potrącają | M | 0136 4b, 6, H4 | sim |
@@ -208,7 +207,7 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 | 188 | luźne | 0121 E8 | budowniczy czyta tylko „Dane do budowy” | S | ten porządek ADR-ów w main | dokumenty |
 | 189 | luźne | 0121 E9 | budżet dla agentów bez roli | S | E6 | dokumenty |
 | 190 | luźne | 0121 E10 | powtórka tabeli po 20 agentach na rolę | S | E6–E9 | pomiar |
-| 191 | luźne | 0106 E6a | projekt i pomiar trasy autem | S | #2016, H5 | engine/ui/tools |
+| 191 | luźne | 0106 E6a | projekt i pomiar trasy autem | S | H5 | engine/ui/tools |
 | 192 | luźne | 0106 E6b | trasa autem | M | E6a z wynikiem co najmniej 95% par | engine/ui/tools |
 | 193 | luźne | backlog, bywalcy PR 1 | flagi poznania i drugie powitanie siedmiu osób | S | nic | `narrative` |
 | 194 | luźne | backlog, bywalcy PR 2 | komentarze do dwóch czynów Seki | M | PR 1 | `narrative` |
