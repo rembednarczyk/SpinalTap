@@ -25,3 +25,8 @@ Wynik testu oka policzony przez orkiestratora (22.12): dwóch sędziów, 14 arku
 Autor ADR-u (dopisane 22.12): użytkownik zamówił próbę twarzy Seki w trzech wariantach (/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/gen22/seki). Styl całej obsady jest pytaniem otwartym do jej wyniku; nie wpisuj go jako decyzji.
 
 Modyfikacje, wersja 2 (22.12): skrypty /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/gen22/modyfikacje/v2, arkusze *-v2.png, raport z 10 regułami konstrukcji. Próba czterech poziomów: jeśli zaczęła od wersji 1, w etapie poprawek przenieś z v2 siłownik łokcia, dłoń z dwóch płyt, kolory cienia i pojedynczą szczelinę skorupy. Autor ADR-u: wersji 2 nikt niezależny nie ocenił; oceny 6, 6 i 3 na 10 dotyczą wersji 1.
+
+## Dopisek 22.12 (projekt stroju Seki)
+Użytkownik chce, żeby generator robił też stroje, ubrania z ekwipunku i modyfikacje (ADR-0132 „Stroje, ubrania z ekwipunku i modyfikacje” w worktree rejestr-1374). W raporcie stroju zapisz więc, które kroki dało się policzyć z wymiarów ciała, a które były ręczne, i jakie parametry miałaby karta ubrania.
+
+## Dopisek 22.12: Seki ma 27 lat (decyzja użytkownika). Strój i postawa mają to pokazywać.
