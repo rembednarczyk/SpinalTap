@@ -1,8 +1,8 @@
-import { type DefenderProfile, type RandomPort, type Vec3, type WeaponStats, applyDamage, deflectCostScale, directionFromAngles, hasPerk, hasProgressionPerk, resolveAttack, workingCyberware } from "@seki/core";
+import { type DefenderProfile, type RandomPort, type Vec3, type WeaponStats, deflectCostScale, directionFromAngles, hasPerk, hasProgressionPerk, resolveAttack, workingCyberware } from "@seki/core";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
+import { dealDamage } from "./deal-damage";
 import { hitscan, shotOrigin } from "./hitscan";
-import { isEngaged, noteViolence } from "./street";
 
 /**
  * Bullet deflection (ADR-0033, Bullet Deflect in Cyberpunk 2.0): with the Tsubame reflex, a shot
@@ -52,12 +52,6 @@ export const deflectShot = (ctx: SimContext, shot: DeflectedShot, defenderOf: (e
   ctx.bus.emit("ProjectileReflected", { defenderId: defender.id, attackerId: shot.shooter.id, at: shot.at, to: result.point, hitEntity: target?.id ?? null });
   if (!target?.health || !result.zone) return;
   const outcome = resolveAttack({ damage: weapon.damage, zones: weapon.zones, critChance: 0, critMultiplier: 1, damageBonus: 0 }, defenderOf(target), rng, result.zone);
-  noteViolence(ctx, target, isEngaged(target), result.point);
-  target.health = applyDamage(target.health, outcome.damage);
-  target.lastHitBy = defender.id;
-  target.lastHitCause = "shot";
-  // A bullet sent back is the shooter's gun, not one of hers: the fight is not counted (ADR-0059 stage 6).
-  target.lastHitStyle = undefined;
-  if (target.ai && !target.unconscious) target.ai.alerted = true;
-  ctx.bus.emit("DamageDealt", { sourceId: defender.id, targetId: target.id, amount: outcome.damage, critical: false, zone: outcome.zone, at: result.point });
+  // A bullet sent back is the shooter's gun, not one of hers: the fight is not counted (ADR-0059 stage 6), so no style.
+  dealDamage(ctx, target, { amount: outcome.damage, critical: false, by: defender.id, cause: "shot", style: null, zone: outcome.zone, at: result.point, noteAssault: true, alert: true });
 };

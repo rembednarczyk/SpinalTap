@@ -6,6 +6,7 @@ import { inCreationOrder } from "../world/ordering";
 import { isEngaged, noteViolence } from "../world/street";
 import { playerHeld } from "../world/takedown";
 import { bagPastBody, freshDowned } from "../world/bodies";
+import { dealDamage } from "../world/deal-damage";
 import { awarenessOf } from "./ai/ganger-perception";
 import { seenCommitting } from "./crime-system";
 import { fillMagazine } from "../world/player-weapon";
@@ -178,12 +179,18 @@ const knockOut = (ctx: SimContext, target: Target, player: Entity, fought: boole
  */
 const kill = (ctx: SimContext, target: Target, player: Entity, fought: boolean): void => {
   ctx.world.addComponent(target, "downed", freshDowned(player.position, fought, true));
-  const amount = target.health.current;
-  target.health = { current: 0, max: target.health.max };
-  target.lastHitBy = player.id;
-  target.lastHitStyle = "stealth";
-  target.lastHitCause = "takedown";
-  ctx.bus.emit("DamageDealt", { sourceId: player.id, targetId: target.id, amount, critical: false, zone: "torso", at: chestOf(target) });
+  dealDamage(ctx, target, {
+    amount: target.health.current,
+    critical: false,
+    by: player.id,
+    cause: "takedown",
+    style: "stealth",
+    zone: "torso",
+    at: chestOf(target),
+    // An assault it is, reported by `advance` after the kill, with the body's id.
+    noteAssault: false,
+    alert: false,
+  });
 };
 
 const advance = (ctx: SimContext, run: TakedownRun, player: Entity | null): void => {

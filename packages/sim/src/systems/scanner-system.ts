@@ -12,7 +12,6 @@ import {
   SCAN_RANGE,
   SHORT_CIRCUIT_DAMAGE,
   type Vec3,
-  applyDamage,
   chainRadius,
   icepickRunning,
   directionFromAngles,
@@ -33,13 +32,14 @@ import {
 } from "@seki/core";
 import type { DeviceKind, Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
+import { dealDamage } from "../world/deal-damage";
 import { chestOf, eyeOf, clearSight } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { grantQuickhackXp, ramMaxOf } from "../world/progression-ops";
 import { securityKey } from "../world/reinforcements";
 import { stepWeather } from "../world/step-weather";
 import { drivenLocatedCar, wipeLocator } from "../world/vehicle/police-car";
-import { alertedNear, disturb, hackFxOf, isEngaged, noteDetected, noteHacked, noteViolence } from "../world/street";
+import { alertedNear, disturb, hackFxOf, noteDetected, noteHacked } from "../world/street";
 import { scanning, worldTimeScale } from "./ability-system";
 import { SEARCH_SECONDS, TRACK_GRACE, effectiveAggroRange, enemySees, giveLead } from "./ai/ganger-perception";
 import { cameraSees } from "./crime-system";
@@ -277,20 +277,15 @@ const shortCircuit = (ctx: SimContext, player: Entity, target: Entity): void => 
     target.device.spot = 0;
   } else if (target.health) {
     const at = chestOf(target);
-    noteViolence(ctx, target, isEngaged(target), at);
     // Overload (ADR-0059): more damage, in whole points.
     const damage = Math.round(SHORT_CIRCUIT_DAMAGE * shortCircuitScale(ctx.state.domain.progression.perks));
-    target.health = applyDamage(target.health, damage);
-    target.lastHitBy = player.id;
-    target.lastHitStyle = "quickhack";
-    target.lastHitCause = "hack";
     const ai = target.ai;
     if (ai && !ai.alerted) {
       // Hurt by something it cannot see: it looks around where it stands (seeing the player alerts it).
       ai.lastKnown = { ...target.position };
       ai.search = SEARCH_SECONDS;
     }
-    ctx.bus.emit("DamageDealt", { sourceId: player.id, targetId: target.id, amount: damage, critical: false, zone: "torso", at });
+    dealDamage(ctx, target, { amount: damage, critical: false, by: player.id, cause: "hack", style: "quickhack", zone: "torso", at, noteAssault: true, alert: false });
   }
   disturb(ctx, "hack", target.position, HACK_NOISE, target.id);
 };
