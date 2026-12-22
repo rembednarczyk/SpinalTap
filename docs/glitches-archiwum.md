@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1870 e2e touch.spec.ts:24 czasem wisi 180 s na stuknięciu opcji dialogu (shard 3)
+- Ważność: S3 · Zasięg: CI e2e, shard 3, niedeterministyczne
+- Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
+- Status: naprawione (22.12, 1997 scalony); wcześniej: w PR #1997; wcześniej: zgłoszone
+- Pakiet właściciela: e2e
+- Przyczyna: koniec czasu testu, klatka pod SwiftShaderem trwa 1-4 s, a każde zdarzenie dotyku na nią czeka. Shard 3 e2e dochodzi do 1476-1500 s z limitu 1500 s, gdy powtórzy się jeden test, więc dzielenie touch.spec na dwa testy mu zagraża.
+
 ### G-1862 test:related nie wybiera testów wypieczonych tabel (map:bake) przy zmianie danych mapy
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
 - Opis: ADR-0094 E5 (#1984) zmienił packages/app/public/map/*.props.json; baked-terrain.test.ts (tabela cięć barier barrier-cuts.generated.ts) padł dopiero w CI, bo test:related nie łączy plików danych mapy z testami 'is the table …' z pnpm map:bake. Ta sama klasa co G-1854 (zależność przez dane, nie import). Naprawa orkiestratora w gałęzi: pnpm map:bake, cf4d15f1.

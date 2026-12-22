@@ -5580,13 +5580,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1870 e2e touch.spec.ts:24 czasem wisi 180 s na stuknięciu opcji dialogu (shard 3)
-- Ważność: S3 · Zasięg: CI e2e, shard 3, niedeterministyczne
-- Opis: 21.12 na #1987 i #1988 touch.spec.ts:24 przekroczył 180 s: tap opcji dialogu (linia 85) 'performing tap action' bez końca. Po jednym ponowieniu oba zielone; main eac698cc, f0535968 e2e zielone. Przyczyna nieznana (element poza ekranem, przewijanie albo zasłonięcie podczas animacji kwestii?). Uwaga: #1992 (ADR-0124 E3) zmienia tempo kwestii w dialogu.
-- Status: w PR #1997; wcześniej: zgłoszone
-- Pakiet właściciela: e2e
-- Przyczyna: koniec czasu testu, klatka pod SwiftShaderem trwa 1-4 s, a każde zdarzenie dotyku na nią czeka. Shard 3 e2e dochodzi do 1476-1500 s z limitu 1500 s, gdy powtórzy się jeden test, więc dzielenie touch.spec na dwa testy mu zagraża.
-
 ### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
 - Opis: Zmiana chunks.json nie wybiera skyline-landmarks.test.ts, bo import przez podścieżkę eksportu pakietu (@seki/sim/lublin) nie jest rozwiązywany. Znalazł autor G-1862 (#1994). Pokrewne: wskazówka map:bake pojawia się też przy zmianie leg-clips/body-clips.generated.ts (nadmiar bezpieczny, S4).
