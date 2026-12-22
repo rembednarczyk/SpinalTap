@@ -4,6 +4,7 @@ import { deadFlag } from "../systems/death-system";
 import type { Entity } from "./components";
 import type { SimContext, System } from "./context";
 import { raiseFlag } from "./domain-ops";
+import { openTalk } from "./focus";
 
 /**
  * Observation hooks (ADR-0034). The table (content/contract-hooks.ts) gives each kind of job one
@@ -62,9 +63,8 @@ export const readHookTerminal = (ctx: SimContext, terminal: Entity): void => {
   const h = c ? hooksOfKind(contractKind(c)).find((x) => x.knot === knot) : undefined;
   if (!c || !h || !knot) return;
   findHook(ctx, c, h);
-  ctx.session.dialogueActive = true;
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+  // A mail has nobody to talk to; `talkingTo` is not cleared, it keeps the last talk's partner.
+  openTalk(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   ctx.bus.emit("InteractionStarted", { targetId: terminal.id, dialogueId: knot, kind: "dialogue" });
 };

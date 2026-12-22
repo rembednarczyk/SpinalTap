@@ -2,6 +2,7 @@ import { debit } from "@seki/core";
 import { CINEMA_SEAT, type StageRole, STAGE_CHUNK, cinemaShowKey } from "../content/ck-stage";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
+import { clearFocus } from "./focus";
 import { atEase } from "./on-foot";
 
 /**
@@ -48,9 +49,8 @@ export const syncCinemaTicket = (ctx: SimContext, e: Entity, role: StageRole | n
 };
 
 /** Clears the prompt she had in focus (she sits down or stands up). */
-const clearFocus = (ctx: SimContext): void => {
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+const dropPrompt = (ctx: SimContext): void => {
+  clearFocus(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
 };
 
@@ -65,7 +65,7 @@ const sitDown = (ctx: SimContext, player: Entity, show: string): void => {
   // Leaving her last state (State, "Game Programming Patterns"): the player control skips the posture
   // while she sits, so a sprint, crouch or aim she bought the ticket in would hang on in the lounger.
   atEase(player);
-  clearFocus(ctx);
+  dropPrompt(ctx);
 };
 
 /** The interact key at the projectionist: pays for the show unless she has its ticket, and sits her down; nothing without the eddies. */
@@ -87,7 +87,7 @@ export const buyTicket = (ctx: SimContext, player: Entity): void => {
 export const standUp = (ctx: SimContext, player: Entity): void => {
   delete ctx.session.street2.seated;
   delete player.activity;
-  clearFocus(ctx);
+  dropPrompt(ctx);
 };
 
 /**

@@ -6,6 +6,7 @@ import { BREACH_DAEMONS } from "../world/street";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { clearContract, raiseFlag } from "../world/domain-ops";
+import { clearFocus, openTalk, setFocus } from "../world/focus";
 import { takeWholeContainer } from "../world/item-commands";
 import { raiseAlarm } from "./contract-system";
 import { sabotageGoal, useSabotage } from "./sabotage-system";
@@ -56,9 +57,7 @@ const takeContractCrate = (ctx: SimContext, crate: Entity): void => {
   if (!crate.key || !contractCrate(ctx, crate)) return;
   raiseFlag(ctx, takenFlag(crate.key));
   ctx.world.remove(crate);
-  ctx.session.focusId = null;
-  // G-1092: the stale prompt would come back after a panel closes (app reads `session.focusPrompt`).
-  ctx.session.focusPrompt = null;
+  clearFocus(ctx.session);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   clearContract(ctx);
 };
@@ -86,10 +85,7 @@ const searchable = (ctx: SimContext, id: EntityId) => {
 const searchBody = (ctx: SimContext, id: EntityId): void => {
   const loot = searchable(ctx, id);
   if (!loot) return;
-  ctx.session.dialogueActive = true;
-  ctx.session.talkingTo = id;
-  ctx.session.focusId = null;
-  ctx.session.focusPrompt = null;
+  openTalk(ctx.session, id);
   ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
   ctx.bus.emit("InteractionStarted", { targetId: id, dialogueId: loot.key, kind: "loot" });
 };
@@ -228,8 +224,7 @@ export const interactionSystem: System = {
       const prompt = canGetOut(ctx) ? EXIT_CAR_PROMPT : null;
       const focusId = prompt ? session.driving : null;
       if (focusId !== session.focusId || prompt !== session.focusPrompt) {
-        session.focusId = focusId;
-        session.focusPrompt = prompt;
+        setFocus(session, focusId, prompt);
         ctx.bus.emit("InteractionFocusChanged", { targetId: focusId, prompt });
       }
       return;
@@ -238,8 +233,7 @@ export const interactionSystem: System = {
     if (isSeated(ctx)) {
       if (ctx.input.interact) standUp(ctx, player);
       else if (session.focusPrompt !== STAND_PROMPT) {
-        session.focusId = null;
-        session.focusPrompt = STAND_PROMPT;
+        setFocus(session, null, STAND_PROMPT);
         ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: STAND_PROMPT });
       }
       return;
@@ -254,8 +248,7 @@ export const interactionSystem: System = {
     const focusId = action ? action.id : (best?.id ?? car?.id ?? police?.id ?? parked?.id ?? null);
     const prompt = action ? action.prompt : (best?.interactable.prompt ?? (car ? TAKE_CAR_PROMPT : police ? TAKE_POLICE_PROMPT : parked ? BREAK_IN_PROMPT : null));
     if (focusId !== session.focusId || prompt !== session.focusPrompt) {
-      session.focusId = focusId;
-      session.focusPrompt = prompt;
+      setFocus(session, focusId, prompt);
       ctx.bus.emit("InteractionFocusChanged", { targetId: focusId, prompt });
     }
     if (searchOrCarry(ctx, action?.prompt === SEARCH_PROMPT ? action.id : null, hold)) return;
@@ -310,10 +303,7 @@ export const interactionSystem: System = {
         buyTicket(ctx, player);
         return;
       }
-      session.dialogueActive = true;
-      session.talkingTo = best.id;
-      session.focusId = null;
-      session.focusPrompt = null;
+      openTalk(session, best.id);
       ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
       ctx.bus.emit("InteractionStarted", {
         targetId: best.id,

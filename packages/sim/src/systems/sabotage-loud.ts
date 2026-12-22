@@ -26,6 +26,7 @@ import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
 import { completeContract } from "../world/contract-commands";
 import { adjustReputation, clearContract, lowerFlag, raiseFlag } from "../world/domain-ops";
+import { clearFocus } from "../world/focus";
 import { chestOf, clearShot } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { contractChargeKey } from "../world/sabotage-templates";
@@ -69,8 +70,7 @@ const useUp = (ctx: SimContext, key: string): void => {
   for (const e of ctx.world) {
     if (e.key !== key) continue;
     if (ctx.session.focusId === e.id) {
-      ctx.session.focusId = null;
-      ctx.session.focusPrompt = null;
+      clearFocus(ctx.session);
       ctx.bus.emit("InteractionFocusChanged", { targetId: null, prompt: null });
     }
     ctx.world.remove(e);
