@@ -1061,7 +1061,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 
 ### G-493 Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
-- Status: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
+- Status: w PR #2027; wcześniej: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
 - Ważność: S2 (22.12, wcześniej S4) · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
 - Pakiet właściciela: packages/engine (renderer: toon-shader)
 - 22.12: ta sama przyczyna trafia w twarz Seki: w podglądzie na prawdziwym rendererze (gen22/seki/arkusz_magenta.png) magentowe białka obu oczu, skóra głowy przy spince i na karku. Tęczówka i włosy w seki.vrm mają tryb MASK, a toon-shader.ts:318 maluje wycięte piksele na magentę i nic ich nie wycina. Próba z discard w kopii podglądu usunęła magentę. Do potwierdzenia w pełnej grze; naprawa razem z E0 ADR-0132 jako osobny commit.
@@ -5942,13 +5942,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2005 Dzieci mają sprężyny ciała z plików dorosłych
 - Ważność: S2 · Zasięg: pula child i postacie Hina, Nao; widoczne na main
 - Opis: Pliki mori.vrm i civilian.vrm mają grupy sprężyn J_Sec_*_Bust*, a spring-bones.ts liczy je dla każdej postaci, także dla dzieci ze skalą 0,74–0,76. Dzieciom i dzisiejszemu modelowi Seki sprężyny trzeba wyłączyć w kodzie, z testem na całą obsadę. Znalezione w kodzie, nieoglądane w grze.
-- Status: zgłoszone (22.12, orkiestrator)
+- Status: w PR #2027; wcześniej: zgłoszone (22.12, orkiestrator)
 - Pakiet właściciela: packages/engine (renderer: spring-bones)
 
 ### G-2006 Kaito rysuje się bez zapisu głębi
 - Ważność: S3 · Zasięg: kaito.vrm i osiem wpisów obsady na tym pliku; widoczne na main
 - Opis: kaito.vrm jako jedyny ma kolory wierzchołków, loader ustawia mu hasVertexAlpha i materiał nie zapisuje głębi: znikają włosy z przodu i tęczówki. Poprawka z próby: hasVertexAlpha = false przy wczytaniu w packages/engine/src/renderer/model-library.ts. Potwierdzone w pełnej grze przez niezależną kontrolę próby cieniowania (22.12).
-- Status: zgłoszone (22.12, próba ADR-0132)
+- Status: w PR #2027; wcześniej: zgłoszone (22.12, próba ADR-0132)
 - Pakiet właściciela: packages/engine (renderer: model-library)
 
 ### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
@@ -5977,12 +5977,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/narrative
 
 ### G-2011 W biegu dłoń Seki przechodzi przez udo i pośladek
-- Ważność: S3 · Zasięg: Seki w biegu, kamera zza pleców
+- Ważność: S2 · Zasięg: wszystkie postacie w chodzie i biegu, najbardziej widoczne u dzieci
 - Opis: Zamach ręki w animacji biegu wchodzi w ciało, a palce wychodzą po drugiej stronie. Dzisiejszy model też to ma; przy spodniach z nowego stroju widać to jak dziurę ze skórą. Źródło: ocena strojów z 22.12 (proby/generator-22-12, gen22/stroj); który klip i która kość, nie ustalono. Naprawić przed etapem E8s ADR-0132.
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
 - Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
+- 22.12, po E0 (#2027): najwyższy priorytet wśród animacji. W nowych strojach dzieci dłoń przebija spódnicę z przodu i wygląda jak plama skóry (Hina, chód z przodu, arkusz przed-po-ruch.png). Ważność S2 dla dzieci. Naprawa zaraz po 0125 4b2a, bo dotyka tej samej animacji; próg: dłoń i przedramię poza ubraniem w całym cyklu chodu i biegu na wszystkich plikach VRM.
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
