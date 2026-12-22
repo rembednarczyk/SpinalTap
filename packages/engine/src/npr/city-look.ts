@@ -9,7 +9,9 @@ export interface CityLook {
   readonly rooms: boolean;
   /** The skyline's towers: a moonlit half and a dark one, windows in clusters and bands, their feet in the mist. */
   readonly towers: boolean;
+  /** The tenements' fronts of 2077 built onto the walls (P3): geometry in the cells' near meshes, no define. */
+  readonly facades: boolean;
 }
 
 /** The player's game. */
-export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false };
+export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false };

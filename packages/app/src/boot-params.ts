@@ -44,10 +44,11 @@ export interface BootParams {
    */
   readonly models: string | null;
   /**
-   * `?look=kreska,okna,wieze` or `?look=full`: the parts of the trial look of the city (ADR-0143) to compile in, the
-   * ink, the rooms behind the windows and the skyline's towers. Null: the player's look.
+   * `?look=kreska,okna,wieze,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
+   * the ink, the rooms behind the windows, the skyline's towers and the fronts of 2077. `full` leaves the fronts out
+   * until P3a is accepted. Null: the player's look.
    */
-  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean } | null;
+  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
   /** `?audio=off`: the pure synth, no recorded sounds. */
   readonly recordedAudio: boolean;
 }
@@ -59,8 +60,8 @@ const MODELS_MANIFEST = "./models/manifest.json";
 const lookOf = (value: string | null): BootParams["look"] => {
   const parts = value?.split(",") ?? [];
   const on = (part: string) => parts.includes(part) || parts.includes("full");
-  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze") };
-  return look.ink || look.rooms || look.towers ? look : null;
+  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), facades: parts.includes("elewacje") };
+  return look.ink || look.rooms || look.towers || look.facades ? look : null;
 };
 
 /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
