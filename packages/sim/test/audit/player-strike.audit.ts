@@ -7,13 +7,16 @@ import { KMH, type Kind, type Meeting, type Run, STEP, type Slow, type Target, t
 /**
  * ADR-0136 stage 0: how often and how hard cars would hit Seki on foot, read off the game as it is (`strike-probe.ts`; the
  * scenes: `strike-scenes.ts`). The five points of the ADR's "Bramka etapu 0", seeds 3, 5 and 9; a report to the console, no gate.
- * Run from the repository's root, one point at a time (`-t`), the self-check first (CZAS):
- *   VITEST_MAX_WORKERS=2 pnpm exec vitest run --config packages/sim/test/audit/player-strike.config.ts -t "the probe itself"
- *   ... -t "punkt 1"    ... -t "punkt (2|5).*traffic"    ... -t "punkt (2|5).*police"    ... -t "15 s po skanerze"
- *   ... -t "punkt 3"    ... -t "punkt 4"
+ * Run from the repository's root, one point at a time, the self-check first; the times are of a machine shared with
+ * other runs (load 5 to 20), all of it some two hours:
+ *   VITEST_MAX_WORKERS=2 pnpm exec vitest run --config packages/sim/test/audit/player-strike.config.ts -t "the probe itself"  (0.5 min)
+ *   ... -t "punkt 1,"                      11 min      ... -t "15 s po skanerze"               12-23 min
+ *   ... -t "punkt (2|5).*police"            1.5 min    ... -t "punkt 3"                        17 min
+ *   ... -t "punkt (2|5).*traffic.*cross"   30-45 min   ... -t "punkt 4"                        12-18 min
+ *   ... -t "punkt (2|5).*traffic.*stand"   30-45 min
  * Points 2 and 5 share their entries, so they go together. Stage 15 (the strikes on): the same with `PLAYER_STRIKES=1`;
- * the hits are then the game's events and her real loss of health. It reads the cars' driving as it finds it, so it runs
- * as it is after a change of the way round her (ADR-0133 stage P2b) and after stage 4 (then drop `paceOf`'s police 1).
+ * the hits are then the game's events and her real loss of health. It reads the cars' driving as it finds it: after
+ * stage 4 (patrol cars slowed too) only `paceOf` in `strike-scenes.ts` changes.
  */
 const SEEDS = [3, 5, 9] as const;
 /** Tries of each kind a seed (the gate's "100"). */
