@@ -32,6 +32,7 @@ import math
 
 import numpy as np
 from city_vehicle_glass_outline import area, clip, plate
+from city_vehicle_glass_rays import _hits, _meets, _plate_rays, rays
 
 # The looks with plates: each its bodies (`VEHICLE_SIZE` of core: width, length, height; the 930 on the sedan's and the
 # hatchback's, the 240K on its own, the Merc on Tessen's patrol car's, as `VEHICLE_VARIANTS` of the engine puts them)
@@ -58,76 +59,6 @@ def fit_of(size, body):
     """The stretch of the engine's `fitOf`: the model's (x, y, z) size to the body's (width, length, height)."""
     w, length, h = body
     return np.array([w / size[0], min(max(1.0, length / size[2]), h / size[1]), length / size[2]])
-
-
-def _hits(P0, E1, E2, NS, o, d, far):
-    """Each face met along the ray (`hitsAlong`): (faces, distances, facing), nearest first."""
-    p = np.cross(d, E2)
-    det = (E1 * p).sum(1)
-    ok = np.abs(det) >= 1e-12
-    det = np.where(ok, det, 1.0)
-    s = o - P0
-    u = (s * p).sum(1) / det
-    q = np.cross(s, E1)
-    w = (q * d).sum(1) / det
-    t = (E2 * q).sum(1) / det
-    hit = ok & (u >= 0) & (u <= 1) & (w >= 0) & (u + w <= 1) & (t > 0) & (t < far)
-    f = np.flatnonzero(hit)
-    f = f[np.argsort(t[f], kind='stable')]
-    return f, t[f], (NS[f] * d).sum(1) < 0
-
-
-def rays(P, N, I, kind):
-    """What the street sees through each pane (`throughGlass`'s rays): {(azimuth, eye height, pane): (eye, direction,
-    distance to the pane, what it sees: ('shown', face) a face turned to it, ('pane', face) the street through another
-    pane, ('hole', face or -1) a face culled or nothing, and its distance)}. `kind`: per triangle 0 the body, 1 a
-    plate, 2 a pane, 3 the engine's inside of a door."""
-    T = P[I].astype(np.float64)
-    P0, E1, E2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
-    NS = N[I].astype(np.float64).sum(1)
-    lo, hi = P.min(0).astype(np.float64), P.max(0).astype(np.float64)
-    c, h = (lo + hi) / 2, (hi - lo) / 2
-    glass = kind == 2
-    out = {}
-    for az in range(0, 360, 45):
-        for y in (1.2, 1.7):
-            a = az * np.pi / 180
-            eye = np.array([c[0] + np.sin(a) * (h[0] + 4), y, c[2] + np.cos(a) * (h[2] + 4)])
-            for f in np.flatnonzero(glass):
-                mid = P0[f] + (E1[f] + E2[f]) / 3
-                length = math.hypot(*(mid - eye))
-                d = (mid - eye) / length
-                if NS[f] @ d / (np.linalg.norm(NS[f]) or 1) > -0.1:
-                    continue
-                fs, ts, facing = _hits(P0, E1, E2, NS, eye, d, length + 8)
-                at = np.flatnonzero(fs == f)
-                if not len(at) or (facing[:at[0]] & ~glass[fs[:at[0]]] & (ts[:at[0]] < length - 1e-4)).any():
-                    continue
-                keep = (np.arange(len(fs)) > at[0]) & (ts > length + 1e-4)
-                fs, ts, facing = fs[keep], ts[keep], facing[keep]
-                drawn = facing & ~glass[fs]
-                shown = (int(fs[drawn][0]), ts[drawn][0]) if drawn.any() else (-1, np.inf)
-                hole = (-1, np.inf)
-                for k in np.flatnonzero((kind[fs] == 0) & ~facing):
-                    if not (drawn & (np.abs(ts - ts[k]) < 1e-3)).any():
-                        hole = (int(fs[k]), ts[k])
-                        break
-                pane = (int(fs[glass[fs]][0]), ts[glass[fs]][0]) if glass[fs].any() else (-1, np.inf)
-                if shown[0] >= 0 and shown[1] <= hole[1]:
-                    seen = ('shown',) + shown
-                elif pane[1] < min(shown[1], hole[1]):
-                    seen = ('pane',) + pane
-                else:
-                    seen = ('hole',) + hole
-                out[(az, y, int(f))] = (eye, d, length, seen)
-    return out
-
-
-def probe(P, N, I, kind):
-    """The holes behind the panes: [(eye, direction, distance to the pane, face met or -1, its distance or None, the
-    pane)]."""
-    return [(eye, d, length, seen[1], None if seen[1] < 0 else float(seen[2]), key[2])
-            for key, (eye, d, length, seen) in rays(P, N, I, kind).items() if seen[0] == 'hole']
 
 
 def _part_of(ex, verts):
@@ -434,18 +365,11 @@ def _in_her_way(m, ex, look):
             v = points - eye
             far = np.linalg.norm(v, axis=1)
             d = v / far[:, None]
-            for c in range(0, len(plates), 64):
-                f = plates[c:c + 64]
-                p = np.cross(d[:, None], E2[f][None])
-                det = (E1[f][None] * p).sum(2)
-                det = np.where(np.abs(det) < 1e-12, np.nan, det)
-                s0 = eye - P0[f]
-                u = (s0[None] * p).sum(2) / det
-                q = np.cross(s0, E1[f])
-                w = (d @ q.T) / det
-                t = (E2[f] * q).sum(1)[None] / det
-                hit = (u >= 0) & (u <= 1) & (w >= 0) & (u + w <= 1) & (t > 0) & (t < far[:, None] - 1e-3) & ((d @ NS[f].T) < 0)
-                out |= {int(x) for x in f[hit.any(0)]}
+            # Each plate against the rays that may meet it (`_View` from the eye towards it): all rays against all
+            # plates took half the self-test.
+            for f, c in _plate_rays(T, plates, pane, len(bary), eye):
+                if _meets(P0, E1, E2, NS, eye, d[c], far[c], f):
+                    out.add(int(f))
     return out
 
 
