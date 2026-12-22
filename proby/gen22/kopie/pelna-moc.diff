@@ -265,7 +265,7 @@ index 50c02e3f..34b1d3fa 100644
    /** Keeps a mesh out of the line pass (glow sprites, rain, VFX). */
 diff --git a/packages/engine/src/npr/painted-ink.ts b/packages/engine/src/npr/painted-ink.ts
 new file mode 100644
-index 00000000..a32f69bf
+index 00000000..3e8d6033
 --- /dev/null
 +++ b/packages/engine/src/npr/painted-ink.ts
 @@ -0,0 +1,338 @@
@@ -425,7 +425,7 @@ index 00000000..a32f69bf
 + * The top of a plinth or a sill seen as a sliver takes the line on itself, from both its edges, to = a step over the edge
 + * by this pixel. Far off, where the sliver is there in one column and gone in the next, it would be a row of dashes.
 + */
-+float inkSliver(vec3 n, float d, vec2 to) {
++float inkSliver(vec3 n, float d, vec2 to, float dn) {
 +  float px = 1.0;
 +  float on = d;
 +  for (int j = 1; j < ${INK.top[1]}; j++) {
@@ -433,8 +433,8 @@ index 00000000..a32f69bf
 +    if (inkTurn(n, vUV - to * float(j)) > 0.5) break;
 +    px += 1.0;
 +  }
-+  // Its other edge is a wall's too: a railing or a bench in the open has its outline by its depth.
-+  return (1.0 - inkTop(px)) * step(abs(on - d), 0.05 + 0.02 * d) * (1.0 - smoothstep(${f(INK.sliver[0])}, ${f(INK.sliver[1])}, d));
++  // Both its edges are a wall's: a railing or a bench in the open has its outline by its depth.
++  return (1.0 - inkTop(px)) * step(max(abs(on - d), abs(dn - d)), 0.05 + 0.02 * d) * (1.0 - smoothstep(${f(INK.sliver[0])}, ${f(INK.sliver[1])}, d));
 +}
 +
 +/** The characters' line: today's. */
@@ -515,7 +515,7 @@ index 00000000..a32f69bf
 +        vec3 m = normalAt(vUV + to);
 +        float km = dot(m, inkSide);
 +        float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m));
-+        if (i == 0 && c > 0.5 && k0 > 0.75 && km < k0) line = max(line, inkSliver(n, d, to));
++        if (i == 0 && c > 0.5 && k0 > 0.75 && km < k0) line = max(line, inkSliver(n, d, to, dn));
 +        c *= step(k0, km);
 +        if (c > 0.0) {
 +          // A sliver of a face has the line on itself (inkSliver), a wider one on its neighbours; nor has a wall one by a cable's end.
@@ -1429,7 +1429,7 @@ index 5802b40c..23bd515e 100644
    /** The water's ripples and the signs' hum, after the look of a new lighting rig. */
 diff --git a/packages/engine/src/renderer/mapcity/skyline-shader.ts b/packages/engine/src/renderer/mapcity/skyline-shader.ts
 new file mode 100644
-index 00000000..5e63d9b8
+index 00000000..1a618331
 --- /dev/null
 +++ b/packages/engine/src/renderer/mapcity/skyline-shader.ts
 @@ -0,0 +1,176 @@
@@ -1508,7 +1508,7 @@ index 00000000..5e63d9b8
 +  float band = step(mod(floorNo, every), 0.5) * step(0.4, hash(vec2(floor(floorNo / every), floor(id.x / 9.0) + seed * 19.0)));
 +  float bandIn = max(step(0.34, f.y) * step(f.y, 0.7) * step(0.05, f.x), step(0.5, far));
 +  // Rooms rented by the block: a patch some seven windows across and eleven floors high is lit or dark.
-+  float cluster = step(mix(0.72, 0.62, shade), softNoise(id / vec2(6.0, 10.0) + seed * 57.0));
++  float cluster = step(mix(0.75, 0.66, shade), softNoise(id / vec2(6.0, 10.0) + seed * 57.0));
 +  float r = hash(id + seed * 137.0);
 +  float block = cluster * step(0.3, r);
 +  float lone = step(mix(0.992, 0.98, shade), r);
@@ -2488,10 +2488,10 @@ index 00000000..f776aad2
 +};
 diff --git a/packages/engine/test/painted-ink.test.ts b/packages/engine/test/painted-ink.test.ts
 new file mode 100644
-index 00000000..726a5db5
+index 00000000..3d367bc0
 --- /dev/null
 +++ b/packages/engine/test/painted-ink.test.ts
-@@ -0,0 +1,354 @@
+@@ -0,0 +1,360 @@
 +import { describe, expect, it } from "vitest";
 +import { type Camera, Matrix, Vector3 } from "../src/babylon";
 +import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
@@ -2577,10 +2577,10 @@ index 00000000..726a5db5
 +    // Today's line is 1.5 px wide at any distance.
 +    expect(w(6)).toBeGreaterThan(3);
 +    expect(w(6)).toBeLessThan(4.5);
-+    expect(w(52)).toBeCloseTo(1.02, 1);
-+    expect(w(26) / w(52)).toBeCloseTo(2, 1);
-+    expect(w(150)).toBeLessThan(0.7);
-+    expect(w(150)).toBeGreaterThan(0.4);
++    expect(w(72)).toBeCloseTo(1.02, 1);
++    expect(w(36) / w(72)).toBeCloseTo(2, 1);
++    expect(w(150)).toBeLessThan(0.95);
++    expect(w(150)).toBeGreaterThan(0.6);
 +    for (let d = 0; d < 300; d += 3) expect(w(d + 3)).toBeLessThanOrEqual(w(d));
 +  });
 +
@@ -2696,19 +2696,19 @@ index 00000000..726a5db5
 +
 +  it("draws a corner on one of its two faces, broader along the ground than upright", () => {
 +    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: UP });
-+    const drawn = row(-6, 6, 3);
++    const drawn = row(-6, 6, 2);
 +    expect(drawn.slice(6)).toEqual([0, 0, 0, 0, 0, 0]);
 +    expect(drawn[5]).toBe(1);
 +    const width = drawn.reduce((a, b) => a + b, 0);
 +    // Along the ground the hand leans on it: broader than a silhouette.
-+    expect(width).toBeCloseTo(3 * INK.crease[1], 6);
++    expect(width).toBeCloseTo(2 * INK.crease[1], 6);
 +    expect(INK.crease[1]).toBeGreaterThan(1.3);
-+    expect(INK.crease[1]).toBeLessThan(1.7);
++    expect(INK.crease[1]).toBeLessThan(2);
 +    // Upright, between two walls, it is as broad as a silhouette.
 +    picture = (x) => (x < 0 ? { d: 6, n: EYEWARD } : { d: 6, n: [1, 0, 0] });
 +    expect(row(-6, 0, 3).reduce((a, b) => a + b, 0)).toBeCloseTo(3 * INK.crease[0], 6);
-+    expect(INK.crease[0]).toBeGreaterThan(0.7);
-+    expect(INK.crease[0]).toBeLessThan(1.2);
++    expect(INK.crease[0]).toBeGreaterThan(1);
++    expect(INK.crease[0]).toBeLessThan(1.6);
 +  });
 +
 +  it("draws a plinth's top up to three pixels wide as the line itself, and hands it to the walls as it widens to six", () => {
@@ -2770,15 +2770,21 @@ index 00000000..726a5db5
 +    expect(gap(8)).toBeCloseTo(3, 6);
 +  });
 +
-+  it("draws no crease between a cable and the wall behind it, and one where a wall meets the ground", () => {
-+    // A cable eight pixels thick, its normal up, `off` metres in front of a wall 14 m away.
-+    const cable = (off: number) => {
-+      picture = (_, y) => (y >= 0 && y < 8 ? { d: 14 - off, n: UP } : { d: 14, n: EYEWARD });
++  it("draws no crease between a cable's end and the wall behind it, and one where a wall meets the ground", () => {
++    // A cable three pixels thick, its normal up, 30 cm in front of a wall 14 m away; and a box's top by the wall, eight thick.
++    const end = (px: number, off: number) => {
++      picture = (_, y) => (y >= 0 && y < px ? { d: 14 - off, n: UP } : { d: 14, n: EYEWARD });
 +      return line(0, -1, 3);
 +    };
-+    expect(cable(0.5)).toBe(0);
-+    expect(cable(0.2)).toBe(0);
-+    expect(cable(0.05)).toBeGreaterThan(0.9);
++    expect(end(3, 0.3)).toBe(0);
++    expect(end(8, 0.3)).toBe(1);
++    // A metre and a sixth off is where a step in depth stops being a crease here.
++    expect(end(8, 1.1)).toBe(1);
++    expect(end(8, 1.3)).toBe(0);
++    // The pavement that stops 10 cm short of the wall lies a third of a metre nearer in depth where it hides the wall's foot.
++    picture = (_, y) => (y >= 0 ? { d: 4.97, n: EYEWARD } : { d: 4.66 + 0.02 * (y + 1), n: UP });
++    expect(line(0, 0, 3)).toBe(1);
++    expect(line(0, 1, 3)).toBe(1);
 +    // Where the pavement lies a little lower than the wall's foot, the ground at the edge is a step further off: the line stays.
 +    picture = (_, y) => (y >= 0 ? { d: 4, n: EYEWARD } : { d: 4.22 + 0.012 * y, n: UP });
 +    expect(line(0, 0, 3)).toBe(1);
@@ -2848,7 +2854,7 @@ index 00000000..726a5db5
 +});
 diff --git a/packages/engine/test/skyline-moonlit.test.ts b/packages/engine/test/skyline-moonlit.test.ts
 new file mode 100644
-index 00000000..da8114dd
+index 00000000..b5139b4a
 --- /dev/null
 +++ b/packages/engine/test/skyline-moonlit.test.ts
 @@ -0,0 +1,209 @@
@@ -2945,13 +2951,13 @@ index 00000000..da8114dd
 +    const top = clear + share * H;
 +    const veiled = (y: number, dist = 1100) => off(pixel("now", { at: [1.4, y], lit: 0, rise: 0, dist }), pixel("now", { at: [1.4, y], lit: 0, rise: 1, dist }));
 +    expect(veiled(top + 1)).toBe(0);
-+    expect(veiled(top - 12)).toBeGreaterThan(0);
++    expect(veiled(top - 6)).toBeGreaterThan(0);
 +    expect(veiled(solid + 1)).toBeGreaterThan(0.9 * veiled(solid - 1));
-+    // In metres, on a tower of 200: whole at 4 m, half gone at 27, a last veil at 45.
++    // In metres, on a tower of 200: whole at 4 m, half gone at 22, a last veil at 37.
 +    expect(veiled(4)).toBeCloseTo(veiled(1), 9);
-+    expect(veiled(27) / veiled(1)).toBeGreaterThan(0.4);
-+    expect(veiled(27) / veiled(1)).toBeLessThan(0.6);
-+    expect(veiled(45) / veiled(1)).toBeGreaterThan(0.01);
++    expect(veiled(22) / veiled(1)).toBeGreaterThan(0.4);
++    expect(veiled(22) / veiled(1)).toBeLessThan(0.6);
++    expect(veiled(37) / veiled(1)).toBeGreaterThan(0.01);
 +    // Up to 350 m off half of it, so near towers keep their black; all of it from a kilometre.
 +    expect(veiled(2, 340)).toBeCloseTo(0.5 * veiled(2), 6);
 +    expect(veiled(2, 200)).toBeCloseTo(0.5 * veiled(2), 6);

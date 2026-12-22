@@ -6,7 +6,7 @@ index 00000000..9ce4a292
 @@ -0,0 +1 @@
 +Dłonie postaci nie mają już stale wyprostowanych palców: palce idą za animacją w staniu, chodzie, biegu, walce, rozmowie, przy telefonie, na drabinie i za kierownicą, a wolna dłoń jest odprężona (G-2017).
 diff --git a/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md b/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md
-index a081bf7a..264c7dc9 100644
+index a081bf7a..ee5db52d 100644
 --- a/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md
 +++ b/docs/adr/0125-walka-wrecz-z-klipow-mixamo.md
 @@ -12,7 +12,7 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
@@ -14,13 +14,13 @@ index a081bf7a..264c7dc9 100644
  3. **Garda pięściami** na przycisku celowania jak w ADR-0019: cios wręcz ×0,4 (pałka ×0,25), kula ×1 (ręce nie zatrzymują kul), chód ×0,6, parowanie w 0,15 s, ogłuszenie sparowanego 0,9 s.
  3a. **Pięści neutralne do pierwszego ciosu (decyzja użytkownika 16.12).** Podniesione pięści nie są dobytą bronią dla przebrania (`forbiddenAct`), ostrzeżenia gangu na jego terenie, świadka z telefonem (zastraszenie celem) ani technika Tessenu. Od ciosu działają w tych systemach jak broń biała przez `FIST_COMBAT_TIME` = 15 s od ostatniego ciosu (propozycja użytkownika 17.12; `Combatant.fistFight`, ustawiane przy zamachu gracza, każdy cios odnawia), potem znów są neutralne; opuszczenie pięści albo zmiana broni kończy walkę od razu. Jedno miejsce decyzji: `weaponShown` w `player-weapon.ts`. Postawa w rendererze idzie za walką: w walce (okno po ciosie, garda, zamach) Seki stoi w „Fight Idle” z pięściami w górze, neutralna ma ręce opuszczone (`render-sync` wysyła rigowi pięści jako broń dobytą albo schowaną; cios podnosi je od razu). Stan jest przejściowy: wczytana gra startuje z pięściami neutralnymi. Garda pięściami nie spotyka kul (`guardOutcome`: `block.projectile >= 1` to brak bloku), więc nie ma efektu bloku ani odbicia kul implantem Tsubame.
 -4. **Import.** Klipy walki to wpisy sekcji `body` w `tools/animations/manifest.json` (`combat/<plik>.fbx`), importowane z `--only <nazwy>`: narzędzie przepisuje tylko je, a pozostałe klipy zostają w tablicy co do znaku (paczek z poprzednich importów nie ma w kontenerze). Tablica `body-clips.generated.ts` rośnie o ok. 63 KB (etap 1, pięć klipów).
-+4. **Import.** Klipy walki to wpisy sekcji `body` w `tools/animations/manifest.json` (`combat/<plik>.fbx`), importowane z `--only <nazwy>`: narzędzie przepisuje tylko je, a pozostałe klipy zostają w tablicy co do znaku (paczek z poprzednich importów nie ma w kontenerze). Tablica `body-clips.generated.ts` rośnie o ok. 63 KB (etap 1, pięć klipów). Palce każdego klipu (także `walk`, `run` i reszty nóg) idą do osobnej tablicy `finger-clips.generated.ts` (G-2017): zgięcie dziesięciu palców od pozy spoczynkowej w procentach pięści, klucze co tyle klatek, ile pozwala 5° błędu. Paczki z bronią palną palców nie dają (`GUN_PACK`), dłoń jest w nich odprężona; chwyt przedmiotu (`rig.hold`) ma pierwszeństwo przed klipem.
++4. **Import.** Klipy walki to wpisy sekcji `body` w `tools/animations/manifest.json` (`combat/<plik>.fbx`), importowane z `--only <nazwy>`: narzędzie przepisuje tylko je, a pozostałe klipy zostają w tablicy co do znaku (paczek z poprzednich importów nie ma w kontenerze). Tablica `body-clips.generated.ts` rośnie o ok. 63 KB (etap 1, pięć klipów). Palce każdego klipu (także `walk`, `run` i reszty nóg) idą do osobnej tablicy `finger-clips.generated.ts` (G-2017): zgięcie dziesięciu palców od pozy spoczynkowej w procentach pięści, klucze co tyle klatek, ile pozwala 5° błędu. Paczki z bronią palną palców nie dają (`GUN_PACK`), dłoń jest w nich odprężona; chwyt przedmiotu (`rig.hands.hold`) ma pierwszeństwo przed klipem.
  5. **Renderer (`clips/fist-clips.ts`).** `rig.fists` (aktywny slot 3 bez broni w wyglądzie). Postać Mixamo stoi bokiem (tułów ok. 60° od przeciwnika), więc każdy klip obracam wokół pionu tak, by głowa patrzyła średnio w +Z postaci. Z dobytymi pięściami postać stoi w „Fight Idle”; nad nią garda („Body Block” w klatce, w której obie pięści są najwyżej) z wagą `rig.guard`, nad nią cios. Cios ląduje, gdy kończy się zamach symulacji: zamach gra 0,35 s klipu przed klatką, w której pięść sięga najdalej, reszta ciosu 0,5 s po niej. Stojąc, postawa bierze też nogi; w ruchu nogi zostają z klipów chodu, a postawa trzyma górną część ciała. Proceduralny skręt tułowia przy zamachu broni białej nie działa przy pięściach.
  6. **Trafienie u celu.** Trafienie, które przyszło z ogłuszeniem (cios bez gardy), gra „Taking Punch” (1,75 s klipu od 0,25 s, wygaszane w ostatnich 0,5 s) zamiast krótkiego „hit reaction”: głowa i tułów odchylają się w tył.
  
 diff --git a/docs/mutacje/g2017.json b/docs/mutacje/g2017.json
 new file mode 100644
-index 00000000..fb96c668
+index 00000000..f5f0e979
 --- /dev/null
 +++ b/docs/mutacje/g2017.json
 @@ -0,0 +1,210 @@
@@ -54,8 +54,8 @@ index 00000000..fb96c668
 +  {
 +   "nazwa": "chwyt nie ma pierwszeństwa przed klipem",
 +   "plik": "packages/engine/src/renderer/finger-pose.ts",
-+   "tekst": "  return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];",
-+   "zamiana": "  return rig.fingers[i]!;",
++   "tekst": "  return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];",
++   "zamiana": "  return rig.hands.fingers[i]!;",
 +   "testy": [
 +    "packages/engine/test/finger-pose.test.ts",
 +    "packages/engine/test/finger-reactions.test.ts"
@@ -64,7 +64,7 @@ index 00000000..fb96c668
 +  {
 +   "nazwa": "klip w ruchu nie kładzie palców",
 +   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
-+   "tekst": "  layFingers(rig, stepFingers(mix, s.phase, rig.fingers), w, w);",
++   "tekst": "  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);",
 +   "zamiana": "",
 +   "testy": [
 +    "packages/engine/test/finger-model.test.ts"
@@ -254,7 +254,7 @@ index fe073350..e8d466d7 100644
  export const PROP_DRAW_DISTANCE = 16;
  
 diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
-index c6b9d8cb..58f2a79c 100644
+index c6b9d8cb..7e1e407f 100644
 --- a/packages/engine/src/renderer/character-activities.ts
 +++ b/packages/engine/src/renderer/character-activities.ts
 @@ -2,11 +2,12 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
@@ -286,7 +286,7 @@ index c6b9d8cb..58f2a79c 100644
 +/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
 +const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
 +  const cross = smoothstep(b.cross);
-+  const armed = rig.hold.map((h) => h > 0);
++  const armed = rig.hands.hold.map((h) => h > 0);
 +  for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
 +    const fist = activity && PROP_FIST[activity];
 +    if (!fist) continue;
@@ -362,7 +362,7 @@ index d6a25846..587a852d 100644
  };
  
 diff --git a/packages/engine/src/renderer/character-builds.ts b/packages/engine/src/renderer/character-builds.ts
-index 99a17aee..1bf982cf 100644
+index 99a17aee..367ad067 100644
 --- a/packages/engine/src/renderer/character-builds.ts
 +++ b/packages/engine/src/renderer/character-builds.ts
 @@ -3,6 +3,7 @@ import type { PresetName } from "../npr/presets";
@@ -373,12 +373,12 @@ index 99a17aee..1bf982cf 100644
  import { type Joints, humanoid } from "./humanoid";
  import { RigBuilder } from "./rig-builder";
  
-@@ -56,6 +57,8 @@ const finish = (
+@@ -55,7 +56,7 @@ const finish = (
+     gunHold,
      grip: null,
      reach: null,
-     fist: [0, 0],
-+    hold: [0, 0],
-+    fingers: [...AT_EASE],
+-    fist: [0, 0],
++    hands: { fist: [0, 0], hold: [0, 0], fingers: [...AT_EASE] },
      drawn: 1,
      drawTarget: true,
      handsBusy: false,
@@ -503,23 +503,37 @@ index 328143f2..6c4fa97c 100644
        d.model.face?.update(clock);
      }
 diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
-index 887980ff..50c27045 100644
+index 887980ff..a44cea14 100644
 --- a/packages/engine/src/renderer/character-rig.ts
 +++ b/packages/engine/src/renderer/character-rig.ts
-@@ -30,8 +30,12 @@ export interface CharacterRig {
+@@ -30,8 +30,8 @@ export interface CharacterRig {
    hips?: number;
    /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
    headY?: number;
 -  /** How far the fingers of the left and the right hand close, 0 open .. 1 a fist (imported models). */
-+  /** How far the left and the right hand close on what they hold, 0 open .. 1 a fist (imported models). */
-   readonly fist: [number, number];
-+  /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says (G-2017). */
-+  readonly hold: [number, number];
-+  /** The free hands' fingers, 0 straight .. 1 a fist: the left's thumb to little finger, then the right's (`finger-pose.ts`). */
-+  readonly fingers: number[];
+-  readonly fist: [number, number];
++  /** What the fingers do, shown by an imported model (`finger-pose.ts`). */
++  readonly hands: RigHands;
    readonly meshes: Mesh[];
    /** A man's build, the procedural one's or the dressed model's: the walk and the idle are a man's (ADR-0090). */
    masculine?: boolean;
+@@ -130,6 +130,16 @@ export interface CharacterRig {
+   ladder: LadderRungs | null;
+ }
+ 
++/** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
++export interface RigHands {
++  /** How far each hand closes on what it holds, 0 open .. 1 a fist. */
++  readonly fist: [number, number];
++  /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says. */
++  readonly hold: [number, number];
++  /** The free hands' fingers, 0 straight .. 1 a fist: the left's thumb to little finger, then the right's. */
++  readonly fingers: number[];
++}
++
+ /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */
+ export interface Swing {
+   readonly strike: number;
 diff --git a/packages/engine/src/renderer/clips/body-pose.ts b/packages/engine/src/renderer/clips/body-pose.ts
 index e048d9bb..e3ba555e 100644
 --- a/packages/engine/src/renderer/clips/body-pose.ts
@@ -872,7 +886,7 @@ index 08958a35..48f380f0 100644
    return b.position.x - x0;
  };
 diff --git a/packages/engine/src/renderer/clips/leg-pose.ts b/packages/engine/src/renderer/clips/leg-pose.ts
-index 13b010db..29b77995 100644
+index 13b010db..4da1712c 100644
 --- a/packages/engine/src/renderer/clips/leg-pose.ts
 +++ b/packages/engine/src/renderer/clips/leg-pose.ts
 @@ -1,5 +1,7 @@
@@ -902,7 +916,7 @@ index 13b010db..29b77995 100644
    const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
    poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace);
    poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace);
-+  layFingers(rig, stepFingers(mix, s.phase, rig.fingers), w, w);
++  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);
  };
 diff --git a/packages/engine/src/renderer/clips/pose-lay.ts b/packages/engine/src/renderer/clips/pose-lay.ts
 index 7049070b..03299612 100644
@@ -1093,7 +1107,7 @@ index 148b48f2..9ba6fbf9 100644
        const to = points[i];
 diff --git a/packages/engine/src/renderer/finger-pose.ts b/packages/engine/src/renderer/finger-pose.ts
 new file mode 100644
-index 00000000..a002d625
+index 00000000..ae3c3258
 --- /dev/null
 +++ b/packages/engine/src/renderer/finger-pose.ts
 @@ -0,0 +1,84 @@
@@ -1102,9 +1116,9 @@ index 00000000..a002d625
 +
 +/*
 + * What the fingers of a figure do (G-2017), as `finger-table.ts` counts them: 0 straight .. 1 a fist,
-+ * the left hand's thumb to little finger, then the right's. A free hand's fingers (`rig.fingers`) go
++ * the left hand's thumb to little finger, then the right's. A free hand's fingers (`rig.hands.fingers`) go
 + * with its arm: at ease under the walk, and where a clip lays the arm, the clip's as far as it lays it.
-+ * A hand that holds something (`rig.hold`) closes on it as far as `rig.fist` says, whatever the clip
++ * A hand that holds something (`rig.hands.hold`) closes on it as far as `rig.hands.fist` says, whatever the clip
 + * does. Laid anew each frame; the dressed model shows them (`FingersShown`).
 + */
 +
@@ -1118,14 +1132,14 @@ index 00000000..a002d625
 +const HAND = BOTH_HANDS / 2;
 +const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number): void => {
 +  if (w <= 0) return;
-+  for (let i = side * HAND; i < (side + 1) * HAND; i++) rig.fingers[i]! += (to[i]! - rig.fingers[i]!) * w;
++  for (let i = side * HAND; i < (side + 1) * HAND; i++) rig.hands.fingers[i]! += (to[i]! - rig.hands.fingers[i]!) * w;
 +};
 +
 +/** Both hands empty and at ease, `run` of the way to a run's: where each frame starts. */
 +export const easeHands = (rig: CharacterRig, run = 0): void => {
-+  rig.fist[0] = rig.fist[1] = 0;
-+  rig.hold[0] = rig.hold[1] = 0;
-+  for (let i = 0; i < BOTH_HANDS; i++) rig.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
++  rig.hands.fist[0] = rig.hands.fist[1] = 0;
++  rig.hands.hold[0] = rig.hands.hold[1] = 0;
++  for (let i = 0; i < BOTH_HANDS; i++) rig.hands.fingers[i] = AT_EASE[i]! + (RUNNING[i]! - AT_EASE[i]!) * run;
 +};
 +
 +/** The free fingers go `left` and `right` of the way to a clip's (`BodyFrame.fingers`); a clip without them is laid with its hands at ease. */
@@ -1137,17 +1151,17 @@ index 00000000..a002d625
 +/** The hand closes on something as far as `fist`, `w` of the way: over what it held before, and over the clip's fingers. */
 +export const closeHand = (rig: CharacterRig, side: 0 | 1, fist: number, w: number): void => {
 +  if (w <= 0) return;
-+  const kept = rig.hold[side] * (1 - w);
++  const kept = rig.hands.hold[side] * (1 - w);
 +  const hold = kept + w;
-+  rig.fist[side] = (rig.fist[side] * kept + fist * w) / hold;
-+  rig.hold[side] = hold;
++  rig.hands.fist[side] = (rig.hands.fist[side] * kept + fist * w) / hold;
++  rig.hands.hold[side] = hold;
 +};
 +
 +/** Both hands go slack, `w` of the way, and let go of what they held. */
 +export const slackHands = (rig: CharacterRig, w: number): void => {
 +  for (const side of [0, 1] as const) {
 +    toward(rig, side, LIMP, w);
-+    rig.hold[side] *= 1 - w;
++    rig.hands.hold[side] *= 1 - w;
 +  }
 +};
 +
@@ -1161,7 +1175,7 @@ index 00000000..a002d625
 +/** How far finger `i` is to be bent now: the free hand's, or as closed on what the hand holds. */
 +export const fingerTarget = (rig: CharacterRig, i: number): number => {
 +  const side = i < HAND ? 0 : 1;
-+  return rig.fingers[i]! + (rig.fist[side] - rig.fingers[i]!) * rig.hold[side];
++  return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];
 +};
 +
 +/** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
@@ -1470,7 +1484,7 @@ index 00000000..980c3d2b
 +});
 diff --git a/packages/engine/test/finger-pose.test.ts b/packages/engine/test/finger-pose.test.ts
 new file mode 100644
-index 00000000..f648239f
+index 00000000..99da2962
 --- /dev/null
 +++ b/packages/engine/test/finger-pose.test.ts
 @@ -0,0 +1,216 @@
@@ -1486,11 +1500,11 @@ index 00000000..f648239f
 +/* The rules of a figure's fingers, apart from the models (G-2017): 0 straight .. 1 a fist, thumb to little finger, left then right. */
 +
 +const hands = (): CharacterRig => {
-+  const rig = { fingers: new Array<number>(10).fill(0), fist: [0, 0], hold: [0, 0] } as unknown as CharacterRig;
++  const rig = { hands: { fingers: new Array<number>(10).fill(0), fist: [0, 0], hold: [0, 0] } } as unknown as CharacterRig;
 +  easeHands(rig);
 +  return rig;
 +};
-+const shown = (rig: CharacterRig): number[] => rig.fingers.map((_, i) => fingerTarget(rig, i));
++const shown = (rig: CharacterRig): number[] => rig.hands.fingers.map((_, i) => fingerTarget(rig, i));
 +const near = (a: readonly number[], b: readonly number[]): void => b.forEach((v, i) => expect(a[i]).toBeCloseTo(v, 9));
 +
 +describe("the hands at rest", () => {
@@ -1519,7 +1533,7 @@ index 00000000..f648239f
 +    });
 +    const rig = hands();
 +    easeHands(rig, 0.5);
-+    near(rig.fingers, AT_EASE.map((v, i) => (v + RUNNING[i]!) / 2));
++    near(rig.hands.fingers, AT_EASE.map((v, i) => (v + RUNNING[i]!) / 2));
 +  });
 +});
 +
@@ -1529,9 +1543,9 @@ index 00000000..f648239f
 +  it("goes with the arms' share of the clip, each hand its own, and to rest under a clip without fingers", () => {
 +    const rig = hands();
 +    layFingers(rig, CLIP, 1, 0.5);
-+    near(rig.fingers, CLIP.map((v, i) => (i < 5 ? v : (v + AT_EASE[i]!) / 2)));
++    near(rig.hands.fingers, CLIP.map((v, i) => (i < 5 ? v : (v + AT_EASE[i]!) / 2)));
 +    layFingers(rig, undefined, 1, 0);
-+    near(rig.fingers.slice(0, 5), AT_EASE.slice(0, 5));
++    near(rig.hands.fingers.slice(0, 5), AT_EASE.slice(0, 5));
 +  });
 +
 +  it("holds before the clip: the hand on something keeps to it, the other one goes with the clip", () => {
@@ -1541,7 +1555,7 @@ index 00000000..f648239f
 +    near(shown(rig), [...CLIP.slice(0, 5), 0.6, 0.6, 0.6, 0.6, 0.6]);
 +    // Half let go: halfway to the clip.
 +    slackHands(rig, 0);
-+    rig.hold[1] = 0.5;
++    rig.hands.hold[1] = 0.5;
 +    near(shown(rig).slice(5), CLIP.slice(5).map((v) => (v + 0.6) / 2));
 +  });
 +
@@ -1549,12 +1563,12 @@ index 00000000..f648239f
 +    const rig = hands();
 +    closeHand(rig, 0, 1, 1);
 +    closeHand(rig, 0, 0.6, 0.25);
-+    expect(rig.fist[0]).toBeCloseTo(0.9, 9);
-+    expect(rig.hold[0]).toBe(1);
++    expect(rig.hands.fist[0]).toBeCloseTo(0.9, 9);
++    expect(rig.hands.hold[0]).toBe(1);
 +    closeHand(rig, 1, 0.8, 0);
-+    expect([rig.fist[1], rig.hold[1]]).toEqual([0, 0]);
++    expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0, 0]);
 +    closeHand(rig, 1, 0.8, 0.5);
-+    expect([rig.fist[1], rig.hold[1]]).toEqual([0.8, 0.5]);
++    expect([rig.hands.fist[1], rig.hands.hold[1]]).toEqual([0.8, 0.5]);
 +  });
 +
 +  it("lets go of everything out cold", () => {
@@ -1692,7 +1706,7 @@ index 00000000..f648239f
 +});
 diff --git a/packages/engine/test/finger-reactions.test.ts b/packages/engine/test/finger-reactions.test.ts
 new file mode 100644
-index 00000000..72a96fe3
+index 00000000..5be022cb
 --- /dev/null
 +++ b/packages/engine/test/finger-reactions.test.ts
 @@ -0,0 +1,200 @@
@@ -1773,11 +1787,11 @@ index 00000000..72a96fe3
 +    const gun = play("the handgun raised", 1.2, { aim: 1 });
 +    expectHeld(gun, "right", 1);
 +    expectHeld(gun, "left", 0.5);
-+    expect(rig.hold).toEqual([1, 1]);
++    expect(rig.hands.hold).toEqual([1, 1]);
 +    // Walking with it down: the right hand keeps the grip, the left one swings with the walk.
 +    const walk = play("walking with the handgun", 1, { speed: 1.4 });
 +    expectHeld(walk, "right", 1);
-+    expect(rig.hold[0]).toBeLessThan(0.05);
++    expect(rig.hands.hold[0]).toBeLessThan(0.05);
 +    stage.views.setAppearance(1, RIFLE);
 +    const long = play("the rifle raised", 1.2, { aim: 1 });
 +    expectHeld(long, "right", 1);
@@ -1884,7 +1898,7 @@ index 00000000..72a96fe3
 +    stage.scene.activeCamera = null;
 +    stage.views.setAppearance(1, HANDGUN);
 +    play("the handgun out", 1);
-+    expect(rig.hold[1]).toBe(1);
++    expect(rig.hands.hold[1]).toBe(1);
 +    stage.views.despawn(1, true);
 +    const fall = (seconds: number): void => {
 +      for (let f = 0; f < seconds * FPS; f++) stage.views.update(1 / FPS);
@@ -1897,7 +1911,7 @@ index 00000000..72a96fe3
 +  });
 +});
 diff --git a/packages/engine/test/ladder-hands.test.ts b/packages/engine/test/ladder-hands.test.ts
-index 24973376..366bf2da 100644
+index 24973376..3425f3ab 100644
 --- a/packages/engine/test/ladder-hands.test.ts
 +++ b/packages/engine/test/ladder-hands.test.ts
 @@ -27,6 +27,25 @@ describe("both hands on the ladder (ADR-0021)", () => {
@@ -1914,8 +1928,8 @@ index 24973376..366bf2da 100644
 +      animateRig(rig, 1.2, dt, 0, {}, { climb: 1.2 });
 +      if (rig.climbBlend < 0.99) return;
 +      for (const h of [0, 1] as const) {
-+        if (rig.hold[h] > 0.98) held.push(rig.fist[h]);
-+        least = Math.min(least, rig.hold[h]);
++        if (rig.hands.hold[h] > 0.98) held.push(rig.hands.fist[h]);
++        least = Math.min(least, rig.hands.hold[h]);
 +      }
 +    });
 +    expect(held.length).toBeGreaterThan(20);
@@ -1926,6 +1940,23 @@ index 24973376..366bf2da 100644
    it("the FPP weapon drops out of view on the ladder and comes back off it", () => {
      const scene = new Scene(new NullEngine());
      const camera = new CameraRig(scene, new ToonMaterials(scene), () => false);
+diff --git a/packages/engine/test/move-clips.test.ts b/packages/engine/test/move-clips.test.ts
+index af406564..61d376d6 100644
+--- a/packages/engine/test/move-clips.test.ts
++++ b/packages/engine/test/move-clips.test.ts
+@@ -126,10 +126,10 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
+ 
+   it("both hands are fists in a fist fight, a baton leaves the left one open", () => {
+     const r = fighter("closed");
+-    expect([...r.fist]).toEqual([1, 1]);
++    expect([...r.hands.fist]).toEqual([1, 1]);
+     r.fists = false;
+     frame(r);
+-    expect(r.fist[0]).toBe(0);
++    expect(r.hands.fist[0]).toBe(0);
+   });
+ 
+   it("the kick on the run hardly leans her back: she runs on under it", () => {
 diff --git a/tools/animations/src/finger-math.ts b/tools/animations/src/finger-math.ts
 new file mode 100644
 index 00000000..e3d11743

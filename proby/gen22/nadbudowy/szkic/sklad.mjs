@@ -26,6 +26,6 @@ export class Sklad{
   if(denko&&r1>=.01)this.wach(Array.from({length:n},(_,i)=>K(r1,v1,i)),col,o);}
  // ściana z oknami malowanymi przez shader elewacji
  okna(a,b,v0,v1,col,{bay=2.4,st=3,s=.3,g=.3,k=2,w=true}={}){const A=[a[0],v0,a[1]],B=[b[0],v0,b[1]],len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(len/bay));const by=len/n;this.q(A,B,[B[0],v1,B[2]],[A[0],v1,A[2]],col,{k:w?k:0,s,g,bay:by,st,uv:[[0,0],[len,0],[len,v1-v0],[0,v1-v0]]});}
- warstwa(u0,u1,w0,w1,v){this.warstwy.push([u0,u1,w0,w1,v]);} podpora(u,w0,w1,v,typ){this.podpory.push([u,w0,w1,v,typ]);}
+ warstwa(u0,u1,w0,w1,v,gora=v){this.warstwy.push([u0,u1,w0,w1,v,gora]);} podpora(u,w0,w1,v,typ){this.podpory.push([u,w0,w1,v,typ]);}
  get ile(){return this.pos.length/9;}
 }

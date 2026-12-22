@@ -1,0 +1,2 @@
+import {readFileSync} from 'node:fs';import {Sklad} from './sklad.mjs';import {DOMY,zbuduj} from './typy.mjs';
+const D=JSON.parse(readFileSync('../dziewiec.json'));let s=0;for(const d of DOMY){const S=new Sklad();zbuduj(S,d,D.find(x=>x.id===d.id),2);let a=0;for(let i=0;i<S.pos.length;i+=9){if(S.aux[i/3*4]!==1)continue;const p=S.pos.slice(i,i+9),u=[0,1,2].map(k=>p[3+k]-p[k]),v=[0,1,2].map(k=>p[6+k]-p[k]);a+=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])/2;}s+=a;console.log(d.id,a.toFixed(1));}console.log(s.toFixed(1));
