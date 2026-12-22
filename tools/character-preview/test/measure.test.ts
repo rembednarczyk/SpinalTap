@@ -1,7 +1,7 @@
 import type { FigureFacts } from "@seki/engine";
 import { describe, expect, it } from "vitest";
 import { breaches } from "../src/measure/breach.ts";
-import { MIN_RAYS, facing } from "../src/measure/facing.ts";
+import { facing } from "../src/measure/facing.ts";
 import { feetOver } from "../src/measure/feet.ts";
 import { bodySize, tape } from "../src/measure/girths.ts";
 import { LIMITS, figureReport } from "../src/measure/report.ts";
@@ -109,11 +109,9 @@ describe("a part turned inside out", () => {
   });
 
   it("is not judged by a handful of rays", () => {
-    // One ray a direction: 14 of them, under the 40 that say something; a finer grid gives over 40.
-    expect(facing([insideOut(trunk, true)], 5)[0]!.behind).toBeNull();
-    const many = facing([insideOut(trunk, true)], 0.15)[0]!.behind;
-    expect(many).toBe(100);
-    expect(MIN_RAYS).toBe(40);
+    // 38 rays meet the box at this step and 44 at the finer one, either side of the 40 that say something.
+    expect(facing([insideOut(trunk, true)], 0.28)[0]!.behind).toBeNull();
+    expect(facing([insideOut(trunk, true)], 0.26)[0]!.behind).toBe(100);
   });
 });
 
@@ -137,6 +135,9 @@ describe("a tape measure", () => {
     expect(tape([...round(0.1), ...round(0.05)])).toBeCloseTo(62.8, 0);
     expect(tape(round(0.1, 0, Math.PI))).toBeNull();
     expect(tape([[0, 0]])).toBeNull();
+    // A cut open over 70 degrees is not a girth; a full one of an arm's few points is.
+    expect(tape(round(0.1, 0, (290 / 180) * Math.PI))).toBeNull();
+    expect(tape(Array.from({ length: 24 }, (_, i) => (i * Math.PI) / 12).map((a) => [Math.cos(a) * 0.1, Math.sin(a) * 0.1] as const))).toBeCloseTo(62.7, 0);
   });
 });
 

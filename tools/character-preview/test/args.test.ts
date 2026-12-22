@@ -65,6 +65,10 @@ describe("the fixed sheets", () => {
       const xs = Object.values(front!.who).map((s) => s.at![0]);
       expect(xs).toHaveLength(n);
       for (const x of xs) expect(Math.abs(x - camera.from[0]!) + 0.5).toBeLessThan(half + 0.1);
+      // Elbow room between two bodies, and a chest 20 cm nearer the camera drawn under 1% bigger.
+      expect(xs[0]! - xs[1]!).toBeGreaterThan(0.7);
+      expect(xs[0]! - xs[1]!).toBeLessThan(1.2);
+      expect(0.2 / camera.from[2]!).toBeLessThan(0.01);
       expect(sheet.cells).toHaveLength(3);
     }
   });
