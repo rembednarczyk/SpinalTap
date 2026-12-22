@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Matrix, Scene, TransformNode, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { animateRig, buildCivilian, buildHeroine, raiseWeapon } from "../src/renderer/characters";
-import { HumanoidRetarget, normaliseBoneName } from "../src/renderer/model-rig";
+import { HumanoidRetarget, normaliseBoneName, skeletonProblem } from "../src/renderer/model-rig";
 import { tPose, worldMatrixOf, worldOf } from "./t-pose";
 
 describe("HumanoidRetarget", () => {
@@ -143,5 +143,46 @@ describe("HumanoidRetarget", () => {
     const scene = new Scene(new NullEngine());
     const rig = buildCivilian(scene, new ToonMaterials(scene), "c");
     expect(HumanoidRetarget.create(rig, new TransformNode("prop", scene))).toBeNull();
+  });
+
+  it("refuses a skeleton whose bones sit in one point and says which", () => {
+    const scene = new Scene(new NullEngine());
+    const rig = buildCivilian(scene, new ToonMaterials(scene), "c");
+    const { root, bone } = tPose(scene);
+    for (const n of root.getDescendants(false) as TransformNode[]) n.position.setAll(0);
+    expect(skeletonProblem(root)).toMatch(/bones sit in one point \(upperLegL to lowerLegL, .*upperLegL to head: under 3 cm\)/);
+    expect(HumanoidRetarget.create(rig, root)).toBeNull();
+    bone("J_Bip_L_LowerArm").name = "Prosthesis";
+    expect(skeletonProblem(root)).toBe("no humanoid bones found (missing: lowerArmL)");
+  });
+
+  it.each(["J_Bip_L_LowerArm", "J_Bip_R_LowerArm", "J_Bip_L_LowerLeg", "J_Bip_R_LowerLeg"])("needs a %s more than 3 cm from its parent", (name) => {
+    const scene = new Scene(new NullEngine());
+    const rig = buildCivilian(scene, new ToonMaterials(scene), "c");
+    const { root, bone } = tPose(scene);
+    const at = bone(name).position.clone().normalize();
+    bone(name).position.copyFrom(at.scale(0.029));
+    expect(skeletonProblem(root)).toMatch(/sit in one point/);
+    bone(name).position.copyFrom(at.scale(0.031));
+    expect(skeletonProblem(root)).toBeNull();
+    expect(HumanoidRetarget.create(rig, root)).not.toBeNull();
+  });
+
+  it("measures the limbs at the model's own scale", () => {
+    const { root } = tPose(new Scene(new NullEngine()));
+    root.scaling.scaleInPlace(0.11); // the shortest limb, 0.27 m, is under 3 cm now
+    expect(skeletonProblem(root)).toMatch(/upperArmL to lowerArmL, upperArmR to lowerArmR: under/);
+  });
+
+  it("needs the head more than 3 cm from the hips", () => {
+    const { root, bone } = tPose(new Scene(new NullEngine()));
+    const hip = worldOf(bone("J_Bip_L_UpperLeg"));
+    const place = (d: number) => {
+      const local = Vector3.TransformCoordinates(hip.add(new Vector3(0, d, 0)), worldMatrixOf(bone("J_Bip_C_Chest")).clone().invert());
+      bone("J_Bip_C_Head").position.copyFrom(local);
+      return skeletonProblem(root);
+    };
+    expect(place(0.029)).toMatch(/\(upperLegL to head: under/);
+    expect(place(0.031)).toBeNull();
   });
 });
