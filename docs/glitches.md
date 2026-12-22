@@ -5538,12 +5538,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (props, osm-import)
 - ADR-0094 E5 w PR #1984
 
-### G-1862 test:related nie wybiera testów wypieczonych tabel (map:bake) przy zmianie danych mapy
-- Ważność: S3 · Zasięg: bramki autora, tools/test-related
-- Opis: ADR-0094 E5 (#1984) zmienił packages/app/public/map/*.props.json; baked-terrain.test.ts (tabela cięć barier barrier-cuts.generated.ts) padł dopiero w CI, bo test:related nie łączy plików danych mapy z testami 'is the table …' z pnpm map:bake. Ta sama klasa co G-1854 (zależność przez dane, nie import). Naprawa orkiestratora w gałęzi: pnpm map:bake, cf4d15f1.
-- Status: w PR #1994; wcześniej: zgłoszone
-- Pakiet właściciela: tools (test-related)
-
 ### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
 - Ważność: S3 · Zasięg: radiowozy z fizyką, zwolniony czas (skaner)
 - Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
