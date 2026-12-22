@@ -21,6 +21,8 @@ import { BODY } from "../world/factory";
 import { BODY_RADIUS } from "../content/walker-size";
 import { solidIndexOf } from "../world/solid-index";
 import { circleTouches } from "../world/solids";
+import { endOnFoot } from "../world/on-foot";
+import { letGo } from "./ladder-system";
 import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
@@ -277,8 +279,10 @@ const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
   ctx.bus.emit("VehicleExited", { vehicleId: car.id });
 };
 
-/** Her camera on foot kept as she gets into a car (`SessionState.onFoot`). */
+/** Every way into a car starts here: her camera on foot kept (`SessionState.onFoot`), what she was doing on her feet ended (G-1933). */
 const boarded = (ctx: SimContext, player: Entity): void => {
+  if (player.climb) letGo(ctx, player, player.climb.ladder);
+  endOnFoot(player);
   ctx.session.onFoot = { mode: ctx.state.domain.preferences.cameraMode, pitch: player.pitch };
 };
 
