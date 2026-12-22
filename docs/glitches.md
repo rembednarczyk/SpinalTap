@@ -6021,6 +6021,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (22.12, próba ADR-0132)
 - Pakiet właściciela: packages/engine (renderer: model-library)
 
+### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
+- Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
+- Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
+- Status: zgłoszone (22.12, weryfikator G-1391)
+- Pakiet właściciela: packages/sim (systems/ai: policja)
+
+### G-2008 Po braku kafli ekran ładowania ma tylko Przeładuj
+- Ważność: S4 · Zasięg: wczytanie po aktualizacji mapy, gdy kafle nie przyjdą
+- Opis: Ekran ładowania nie daje wtedy powrotu do tytułu; pilnuje tego test do decyzji B3c8d4. Druga część: uszkodzony stan ink przy gotowych kaflach pokazuje toast z surowym angielskim błędem (loadAsync w save-controller.ts). Znalezione przy H1 P1 (22.12).
+- Status: zgłoszone (22.12, autor H1 P1)
+- Pakiet właściciela: packages/app (controllers)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
