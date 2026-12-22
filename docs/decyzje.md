@@ -658,3 +658,6 @@ Użytkownik: „Zgadzam się na hash radiowozów i wszystkie cztery punkty gener
 4. **Ciało z gotowej siatki CC0 (pytanie 4):** skóra i podstawowe ubranie z siatki szablonu; głowa, mechanika, dodatki i stroje dalej z osobnych części. Zmienia ustalenie z 19.12, że każda część jest osobno.
 5. **Włosy Moriego z własnych pasm (pytanie 2)** zamiast z szablonu, wybór na arkuszu porównawczym. Zmienia ustalenie z 22.12 o włosach z szablonu; dłonie z szablonu zostają.
 Otwarte: styl całej obsady, cieniowanie postaci w grze i porty na karku Seki, do rozmowy po obejrzeniu próby jej twarzy.
+
+## Najdroższa proteza: dwa wykończenia (22.12)
+Pytanie po próbie czterech poziomów: kolor skóry domyślnie, a porcelana ze złotem tylko dla nielicznych? Użytkownik: „Tak, przyjmuję ten podział, czekam na Seki”.
