@@ -685,3 +685,7 @@ Użytkownik: „Zgadzam się na te etapy, do tego chyba od razu powinniśmy zadb
 
 ## Seki ma 27 lat (22.12)
 Użytkownik: „Tak, wpisz Seki 27 lat”. Wiek jest kanonem: trafia do karty postaci w generatorze (ADR-0132) i obowiązuje w tekstach.
+
+## Nowe cieniowanie postaci za przełącznikiem (22.12)
+Użytkownik: „Tak, zbuduj nowe cieniowanie za przełącznikiem i pokaż film”.
+- ADR-0142, etapy C0–C3: wszystkie postacie z tłumem i wrogami, parametr `?shading=sheet`, bez zmian dla gracza. Włączenie (C4) dopiero po zgodzie na film.
