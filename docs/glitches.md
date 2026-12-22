@@ -4260,6 +4260,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: app
+- Podział na paczki 22.12: naturalne miejsce naprawy to HudSync.reset (jak przy overdrive); #2001 już scalony, więc idzie razem z następnym zleceniem w tym pliku.
 
 ### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
 - Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
@@ -5652,6 +5653,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: car-audio.ts odczytuje podmianę sesji jako wysiadanie. Źródło: audyt kodu 22.12 (D3, docs/plany/audyt-kodu-22-12.md).
 - Status: zgłoszone
 - Pakiet właściciela: app
+- Paczka z G-1876 (22.12): ten sam CarAudio.frame w car-audio.ts; idzie w zleceniu „okna i HUD” po H10.
 
 ### G-1884 Portfel w HUD zawsze w formacie pl-PL, także w wersji angielskiej
 - Ważność: S4 · Zasięg: HUD, język en
