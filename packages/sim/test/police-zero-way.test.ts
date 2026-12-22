@@ -28,8 +28,8 @@ const tenOClock = (): SaveSnapshot => {
   return (morning = base.snapshot(null, "test", ""));
 };
 
-/** Grafa's unit `s` m along its beat, its crew just in (`remount`) on the way it came by, or as `over`; she 15 m behind it, facing it or away. */
-const parked = (s: number, watching: boolean, over: Partial<PoliceUnitSnapshot> = {}): Simulation => {
+/** Grafa's unit `s` m along its beat, its crew just in (`remount`) on the way it came by; she 15 m behind it, facing it or away. */
+const parked = (s: number, watching: boolean): Simulation => {
   const [a, b] = [lanePose(ROUTE, s - 40, 0), lanePose(ROUTE, s, 0)];
   const unit: PoliceUnitSnapshot = {
     unit: GRAFA.unit,
@@ -44,7 +44,6 @@ const parked = (s: number, watching: boolean, over: Partial<PoliceUnitSnapshot> 
     aside: 0,
     blocked: 0,
     input: { ...PARKED_INPUT },
-    ...over,
   };
   const sim = Simulation.fromSnapshot(JSON.parse(JSON.stringify({ ...tenOClock(), police: { calls: [], units: [unit] } })) as SaveSnapshot, undefined, "off", "off");
   look(sim, s, watching);
@@ -101,16 +100,5 @@ describe("a unit of Tessen's with nowhere to go (G-1873)", () => {
     sim.step();
     sim.step();
     expect(unitOf(sim)).toBeUndefined();
-  });
-
-  it("a save of before, its way back one point, goes on alike: off out of her sight, on along its beat in it", () => {
-    const p = lanePose(ROUTE, 200, 0);
-    const old = { stage: "return" as const, left: 0, along: 0, path: { points: [[p.x, p.z]] as [number, number][], speeds: [ROUTE.speed], cost: 0 } };
-    const unseen = parked(200, false, old);
-    unseen.step();
-    expect(unitOf(unseen)).toBeUndefined();
-    const seen = parked(200, true, old);
-    seen.step();
-    expect(unitOf(seen)!.path.length).toBeCloseTo(ROUTE.length - 200, 0);
   });
 });

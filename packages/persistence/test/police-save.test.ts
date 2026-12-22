@@ -86,18 +86,29 @@ describe("Tessen's units on calls in the save (v58 to v59, ADR-0116 stage 5b)", 
   });
 });
 
-describe("a unit's way back of no length in the save (G-1873)", () => {
+describe("a unit's way of one point in the save (G-1873)", () => {
   const HERE = { points: [[2510.1, 280.3]] as [number, number][], speeds: [12.98], cost: 0 };
-  const back = (over: object): PoliceSnapshot => ({ calls: [], units: [{ ...UNIT, stage: "return", crew: undefined, along: 0, left: 0, path: HERE, ...over }] });
+  const at = (over: object): PoliceSnapshot => ({ calls: [], units: [{ ...UNIT, along: 0, path: HERE, ...over }] });
+  const load = (police: unknown) => decodeSave("slot", encodeSave(snapshot({ police } as never))).police;
 
-  it("loads the saves made in the step a unit was back on its beat already: a point for a way, on its `return`", () => {
-    expect(decodeSave("slot", encodeSave(snapshot({ police: back({}) }))).police?.units[0]?.path).toEqual(HERE);
+  it("loads the saves made while a unit had nowhere to go, at every stage: a centimetre of line up to that point, the rest as saved", () => {
+    for (const stage of ["respond", "arrive", "dismount", "engage", "remount", "return"] as const) {
+      const [u] = load(at({ stage }))!.units;
+      expect(u!.path.points, stage).toHaveLength(2);
+      expect(u!.path.points[1]).toEqual([2510.1, 280.3]);
+      expect(u!.path.points[0]![0]).toBe(2510.1);
+      expect(280.3 - u!.path.points[0]![1]).toBeCloseTo(0.01, 6);
+      expect({ ...u, path: { ...u!.path, points: HERE.points } }).toEqual(JSON.parse(JSON.stringify({ ...at({ stage }).units[0], path: { ...HERE, speeds: [12.98, 12.98] } })));
+    }
   });
 
-  it("refuses it at any other stage, and a way of no point or no speed on its `return` too", () => {
-    for (const stage of ["respond", "arrive", "dismount", "engage", "remount"]) expect(errorOf(back({ stage })), stage).toBe("police unit path");
-    expect(errorOf(back({ path: { points: [], speeds: [], cost: 0 } }))).toBe("police unit path");
-    expect(errorOf(back({ path: { ...HERE, speeds: [0] } }))).toBe("police unit path");
+  it("leaves whole ways as they are, and refuses the ones that cannot be as before", () => {
+    const police = JSON.parse(JSON.stringify(POLICE)) as PoliceSnapshot;
+    expect(load(police)).toEqual(police);
+    for (const path of [{ ...HERE, points: [] }, { ...HERE, points: [], speeds: [] }, { ...HERE, speeds: [] }, { ...HERE, speeds: [0] }, { ...HERE, points: [[1]] }, { ...HERE, points: [["a", 1]] }, { ...HERE, points: [1] }, null])
+      expect(() => load(at({ path })), JSON.stringify(path)).toThrow("police unit path");
+    expect(() => load({ calls: [], units: [null] })).toThrow("police unit");
+    expect(() => load({ calls: [], units: 3 })).toThrow("police");
   });
 });
 

@@ -20,16 +20,12 @@ const isCall = (c: unknown): boolean => isObject(c) && isVec(c.at) && c.kind ===
 /** Its line's length (m): its points as pairs of numbers. */
 const lineLength = (points: readonly (readonly number[])[]): number => points.slice(1).reduce((l, q, i) => l + Math.hypot(q[0]! - points[i]![0]!, q[1]! - points[i]![1]!), 0);
 
-/**
- * A way: a line of some length (two points apart at least; a unit on none stands for good), a speed above 0 at each, a cost
- * at least 0. A unit on its `return` may have one of no length, a point at least: it is back on its beat already and goes
- * off or on along it. The game made such a way till G-1873, so the saves of that step load.
- */
-const isPath = (p: unknown, stage: string): boolean =>
+/** A way: a line of some length (two points apart at least; a unit on none stands for good), a speed above 0 at each, a cost at least 0. */
+const isPath = (p: unknown): boolean =>
   isObject(p) &&
   Array.isArray(p.points) &&
   p.points.every((q) => Array.isArray(q) && q.length === 2 && isNum(q[0]) && isNum(q[1])) &&
-  (stage === "return" ? p.points.length > 0 : lineLength(p.points as number[][]) > 0) &&
+  lineLength(p.points as number[][]) > 0 &&
   Array.isArray(p.speeds) &&
   p.speeds.length === p.points.length &&
   p.speeds.every((v) => isNum(v) && v > 0) &&
@@ -45,7 +41,7 @@ const findUnitError = (u: unknown): string | null => {
   if (!Number.isInteger(u.unit) || (u.unit as number) < 0 || (u.unit as number) >= MOST_POLICE_BEATS) return "police unit beat";
   if (!isCall(u.call)) return "police unit call";
   if (typeof u.stage !== "string" || !STAGES.includes(u.stage)) return "police unit stage";
-  if (!isPath(u.path, u.stage)) return "police unit path";
+  if (!isPath(u.path)) return "police unit path";
   if (![u.along, u.stuck, u.ghost, u.unseen, u.blocked].every((n) => isNum(n) && n >= 0) || !isNum(u.left) || !isNum(u.aside)) return "police unit counters";
   if (!isInput(u.input)) return "police unit input";
   if (u.car !== undefined) {
@@ -80,4 +76,25 @@ export const findPoliceError = (police: unknown): string | null => {
   }
   const beats = police.units.map((u) => (u as Json).unit);
   return new Set(beats).size === beats.length ? null : "police units beats";
+};
+
+/** The line a way of one point becomes on loading (m). */
+const STAND = 0.01;
+
+/**
+ * Till G-1873 the game gave a unit with nowhere to go (back on its beat already, or sent where it stood) a way of one
+ * point, which `isPath` refuses, and with it the whole save. Such a save loads with the way made a short line up to that
+ * point, facing where the game had the unit face on it (+z); all else is left for `findPoliceError` to judge.
+ */
+export const mendPoliceWays = (payload: Json): Json => {
+  const police = payload.police;
+  if (!isObject(police) || !Array.isArray(police.units)) return payload;
+  const units: unknown[] = police.units.map((u: unknown) => {
+    const path = isObject(u) ? u.path : null;
+    if (!isObject(u) || !isObject(path) || !Array.isArray(path.points) || !Array.isArray(path.speeds)) return u;
+    const p: unknown = path.points[0];
+    if (path.points.length !== 1 || path.speeds.length !== 1 || !Array.isArray(p) || !isNum(p[1])) return u;
+    return { ...u, path: { ...path, points: [[p[0], p[1] - STAND], p], speeds: [path.speeds[0], path.speeds[0]] } };
+  });
+  return { ...payload, police: { ...police, units } };
 };

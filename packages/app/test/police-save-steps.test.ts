@@ -43,8 +43,7 @@ const step = (sim: Simulation, run: Run): void => {
   const units = sim.session.police.units;
   if (units.length === 0) return;
   for (const u of units) run.stages.add(u.stage);
-  // Every way has a length, its reader's leave for the old saves' `return` aside.
-  const error = refused(sim) ?? (units.every((u) => u.path.length > 0) ? null : "a way of no length");
+  const error = refused(sim);
   if (error) run.bad.push(`tick ${sim.tick}: ${error} (${units.map((u) => `${u.stage} ${u.path.length} m`).join(", ")})`);
 };
 
