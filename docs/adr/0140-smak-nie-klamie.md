@@ -1,6 +1,6 @@
 # ADR-0140: Smak nie kłamie (cebularz i wspomnienie, którego Kagami nie nagrało)
 
-Status: Proponowany (22.12). Pomysł i miejsce w kolejce użytkownik przyjął razem z rekomendacjami przeglądu (`docs/decyzje.md`, „Przegląd otwartych ADR-ów”): budowa obok sprzedawców z ADR-0101. **Szkic scen niżej czeka na zatwierdzenie użytkownika; bez niego nikt nie pisze ink.** Dotyczy ADR-0101 (sprzedawcy), ADR-0095 (akt III), ADR-0056 (dwa języki).
+Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął razem z rekomendacjami przeglądu (`docs/decyzje.md`, „Przegląd otwartych ADR-ów”): budowa obok sprzedawców z ADR-0101. **Szkic scen niżej użytkownik zatwierdził 22.12** (`docs/decyzje.md`, „Pytania z danych do budowy ADR-ów”). Dotyczy ADR-0101 (sprzedawcy), ADR-0095 (akt III), ADR-0056 (dwa języki).
 
 ## Kontekst
 - Seki pyta Moriego, skąd ma wiedzieć, że to jej wspomnienia, a on odpowiada: „Nie masz skąd” (`m3-echo.ink`, `mori.module`). Gra nie daje na to pytanie żadnego zajęcia na ulicy.
@@ -13,13 +13,13 @@ Status: Proponowany (22.12). Pomysł i miejsce w kolejce użytkownik przyjął r
 - **Rekwizyt, na który reagują różne postacie** (warunki na flagach jak w ADR-0101 i ADR-0108). Różnica: jedna flaga, bez zadania, znacznika i nagrody.
 
 ## Decyzja
-1. **Jedna osoba w mieście piecze prawdziwe cebularze**: Bronka (imię do zatwierdzenia) przy wózku na deptaku. Pierwszy kęs jest darmowy, bo ink nie pobiera eddies (`docs/decyzje.md:145`).
+1. **Jedna osoba w mieście piecze prawdziwe cebularze**: Bronka przy wózku na deptaku. Pierwszy kęs jest darmowy, bo ink nie pobiera eddies (`docs/decyzje.md:145`).
 2. **Kęs daje wrażenie bez obrazu, głosu, daty i nazwiska.** Tekst nie wspomina matki ani dzieciństwa: pierwszy mówi o nich Kurosawa w akcie II.
 3. **Smak daje tylko wątpliwość.** Każda z trzech osób, którym Seki o nim mówi, podważa go inaczej: Mori (mózg dopisuje), Ren (pamięta odwrotnie), Kurosawa (klient dokłada smak sam). Dowód zostaje w Kaplicy, więc akt III się nie zmienia.
 4. **Bez wpływu na mechanikę:** żadnego wspomnienia w `MEMORY_CATALOG`, premii, reputacji ani wpływu na zakończenia. Zostaje flaga `taste_cebularz` i po jednej fladze na rozmówcę.
 5. **Handel** zostaje według ADR-0101: Bronka nie ma panelu sklepu.
 
-## Szkic scen (do zatwierdzenia przez użytkownika)
+## Szkic scen (zatwierdzony przez użytkownika 22.12)
 
 ### Scena 1. Kęs
 Miejsce: wózek przy (443,5; 9,4), Lubartowska, deptak obok Alchemii. Godzina: 20:00–10:00. Mówi: Bronka i Seki. Węzeł `bronka`.
@@ -84,7 +84,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: sprzedawca z rozmową i obrazem 
 ### Etapy
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
-| E1 | Bronka przy wózku, sceny 1 i 2, oba języki | S | zatwierdzony szkic; etap 2a ADR-0101 (sprzedawcy deptaku z `standIn`); 2b niepotrzebny, bo Bronka nie znika | `ink/{pl,en}/m4-ulica.ink`, `m3-echo.ink`; `narrative-text.ts` (kod `BRONKA`); `i18n/{pl,en}/content.ts`; `content/alchemia/` (postać), `schedules.ts`; karta `alchemia-deptak.md` |
+| E1 | Bronka przy wózku, sceny 1 i 2, oba języki | S | etap 2a ADR-0101 (sprzedawcy deptaku z `standIn`); 2b niepotrzebny, bo Bronka nie znika | `ink/{pl,en}/m4-ulica.ink`, `m3-echo.ink`; `narrative-text.ts` (kod `BRONKA`); `i18n/{pl,en}/content.ts`; `content/alchemia/` (postać), `schedules.ts`; karta `alchemia-deptak.md` |
 | E2 | Sceny 3 i 4 | S | E1 | `ink/{pl,en}/m3-lustro.ink`, `narrative/test/m3-lustro.test.ts` |
 
 ### Wartości
@@ -113,7 +113,6 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: sprzedawca z rozmową i obrazem 
 Bez nowej wersji zapisu, dochodzą same flagi. Złoty hash nie powinien się zmienić: liczy się na podłodze testowej bez treści Lublina (`determinism.test.ts`). Zgody z góry na ten ADR nie ma, więc zmiana hasha wraca do użytkownika.
 
 ### Czego nie wiadomo
-- Tekst scen, imię Bronki i to, czy smak ma zostać bez wyjaśnienia: **użytkownik**.
 - Czy gracz trafia do wózka w pierwszej godzinie: wózek stoi przy drodze do Alchemii, ale test trasy tam nie zagląda. Pomiar po E1 albo gra użytkownika.
 - Pochodzenie przepisu (żydowskie piekarnie Starego Miasta) nie jest potwierdzone źródłem, więc w tekście go nie ma. Dopisanie: **użytkownik**, po sprawdzeniu źródła.
 

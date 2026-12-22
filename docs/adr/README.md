@@ -44,7 +44,7 @@ Kolejność wszystkich etapów, które zostały: [`docs/plany/kolejka-adr-22-12.
 | [0137](0137-golem-zna-jutro.md) | Golem zna jutro (wyróżnik 1): prognoza pogody w oknie czekania z wpływem na wzrok i słuch strażników; odczyt tej samej funkcji pogody z późniejszym zegarem | Przyjęty (22.12); pierwszy w kolejce |
 | [0138](0138-wspomnienie-swiadka.md) | Wspomnienie świadka (wyróżnik 2): 1–3 nieruchome kadry czynu gracza z oczu dzwoniącego świadka, w telefonie; tylko w pamięci strony | Przyjęty (22.12); wersja ruchoma po ocenie użytkownika |
 | [0139](0139-przepisowa-ucieczka.md) | Przepisowa ucieczka (wyróżnik 5): jazda zgodna z przepisami spowalnia rozpoznanie w czasie poszukiwania, znak przy prędkościomierzu | Przyjęty (22.12); po ADR-0116 6i i 6k |
-| [0140](0140-smak-nie-klamie.md) | Smak nie kłamie (wyróżnik 3): cebularz i sprzedawczyni przy wózku na deptaku, wspomnienie, którego Kagami nie nagrało | Proponowany (22.12); szkic scen czeka na użytkownika |
-| [0141](0141-nocny-trybunal.md) | Nocny Trybunał (wyróżnik 4): sąd w maskach na Rynku i uraza gangu zmieniana z rozmowy | Proponowany (22.12); szkic scen czeka na użytkownika |
+| [0140](0140-smak-nie-klamie.md) | Smak nie kłamie (wyróżnik 3): cebularz i sprzedawczyni przy wózku na deptaku, wspomnienie, którego Kagami nie nagrało | Przyjęty (22.12), szkic scen zatwierdzony; jeszcze nic w kodzie |
+| [0141](0141-nocny-trybunal.md) | Nocny Trybunał (wyróżnik 4): sąd w maskach na Rynku i uraza gangu zmieniana z rozmowy | Przyjęty (22.12), szkic scen zatwierdzony; jeszcze nic w kodzie |
 
 Nowy ADR: kolejny numer, krótko: kontekst, decyzja, konsekwencje.

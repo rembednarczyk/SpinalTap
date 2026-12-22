@@ -219,7 +219,7 @@ Ziarna 3, 5 i 9, mediana, jeśli nie napisano inaczej. Każdy próg z obu stron.
 ### Zapis i złoty hash
 - Zapis: bez zmiany schematu w 6i–6p. Paczka „załoga w środku” podnosi wersję do 70. To zmienia hash `determinism` przez sam numer wersji, a zgody z 22.12 na to nie ma (dotyczy wersji zapisu Golema, ADR-0135).
 - `determinism` (podłoga bez aut): bez zmian w 6i–6p.
-- `determinism-cars` (Grafa, ziarno 3, 10:00): 6i może go zmienić, zgoda jest na tempo. 6n go nie zmieni, bo `wetness` wynosi tam 0. Zmiana od samej mgły albo od 6o wymaga pytania.
+- `determinism-cars` (Grafa, ziarno 3, 10:00): 6i może go zmienić, zgoda jest na tempo i na zwalnianie we mgle w tym samym PR-ze (22.12). 6n go nie zmieni, bo `wetness` wynosi tam 0. Zmiana od 6o wymaga pytania.
 ### Czego nie wiadomo
 - Czy 36 m/s nie podnosi liczby zderzeń i kosztu czytania przeszkód (rośnie z kwadratem prędkości). Rozstrzyga pomiar w 6i.
 - Czy przeczesywanie znajduje Seki za często. Rozstrzyga 6p.

@@ -631,3 +631,11 @@ Użytkownik po przeglądzie `docs/plany/przeglad-adr-22-12.md`: „Zgadzam się 
 7. **Mapa (0114):** najpierw jedna scena i jedno zlecenie w każdej z czterech nowych dzielnic; rozrost po naprawie importu i skończeniu gruntu Starego Miasta.
 8. **Telefon (0079):** cel 30 klatek na sekundę, 60 jako opcja; 15 minut z telefonem użytkownika, gdy przycisk pomiaru będzie gotowy.
 Przyjęte są też połączenia i domknięcia z sekcji 4, liczby robocze z sekcji 3 (bez pomiaru, do sprawdzenia przy budowie) i kolejność z sekcji 6. Wybory z nocy 20.12 (postój 2 m/s, kopnięcie z biegu, ciężki cios z przytrzymania, unik nie chroni przed kulami, ekipa 11–15 m od wraku) obowiązują do uwag użytkownika.
+
+## Pytania z danych do budowy ADR-ów: pięć odpowiedzi (22.12)
+Użytkownik na pytania orkiestratora po PR #2020: „1. Zgoda, 2. Tak, 3. C, 4. W porządku, 5 tak”. Znaczy to:
+1. **Złoty hash przy nowej wersji zapisu:** zgoda ogólna, gdy hash zmienia wyłącznie numer `SAVE_SCHEMA_VERSION` (najbliżej G-1391, potem 0106 E3, 0135, G-1500, G-1366). Autor dowodzi, że to jedyna przyczyna, i zmienia wartość ręcznie, z regułą w commicie i po PRZYJĘTE weryfikatora. Każda inna przyczyna wraca do użytkownika.
+2. **Radiowozy we mgle:** zgoda na hash dla tempa pościgu (G-1839, etap 0116 6i) obejmuje też zwalnianie we mgle w tym samym PR-ze. Oba skutki opisane w commicie.
+3. **Mori o Golemie (0135):** wariant C, „Masz w głowie Golema v.XIV. Na razie tylko słucha; jak zacznie wykładać o ludzkości, przyjdź, to wyłączę.”
+4. **Szkice scen** „Smak nie kłamie” (0140, z imieniem Bronka) i „Nocny Trybunał” (0141: sprawa Akane, trzy wyroki) zatwierdzone w obu językach.
+5. **Ostatnich pięcioro stałych bywalców:** Sachiko, Tetsu, barman Neon Koi, Setsuko i Nao.

@@ -10,7 +10,7 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 
 ## Zasady wspólne
 - **Wersja zapisu.** Na main jest 69. Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
-- **Złoty hash.** Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) i wersję zapisu przy Golemie (0135 etap 2). Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
+- **Złoty hash.** Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
 - **Rozmowa przed startem:** H4 i H5 (decyzja użytkownika 22.12). Bez decyzji są H2, H7, H11, H12, H13 i H15, więc nie ma ich w tabeli.
 - **Glitche obok:** G-1391 odblokowuje H4, 0116 6l i 0131 5a; G-079 odblokowuje 0062 D1 i 0111 3e; G-1982 odblokowuje 0107 E4b.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u.
@@ -72,7 +72,7 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 | 52 | 5 | 0101 2c | wnęka okna w kiosku, sprzedawcy 10–12 | M | 2a | engine/ui/tools |
 | 53 | 5 | 0101 2d | handel: kwiaciarnia i naprawa telefonów | M | 2a, 2c | sim i ui |
 | 54 | 5 | 0101 2e | wygląd sprzedawców według branży | S | nic | engine/ui/tools |
-| 55 | 5 | **0140 E1** | **wyróżnik 3:** Bronka przy wózku, sceny 1 i 2 | S | 0101 2a, szkic zatwierdzony przez użytkownika | sim i `narrative` |
+| 55 | 5 | **0140 E1** | **wyróżnik 3:** Bronka przy wózku, sceny 1 i 2 | S | 0101 2a | sim i `narrative` |
 | 56 | 5 | **0140 E2** | sceny 3 i 4 | S | 0140 E1 | sim i `narrative` |
 | 57 | 6 | 0133 P2b3 | 10% agresywnych cywilów | S | #2016 i dwie poprawki z ADR-u | sim |
 | 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania | M | #2016, 0136 etap 1, rozmowa z użytkownikiem przed startem | sim |
@@ -149,9 +149,9 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 | 129 | 8 | 0060 D1 | kroki na bruku, metalu, w kałuży, we wnętrzu | M | nic | engine/ui/tools |
 | 130 | 8 | 0060 D2 | źródła dźwięku na ulicy | M | nic; razem z długiem kart (backlog) | engine/ui/tools |
 | 131 | 8 | **0141 E1** | **wyróżnik 4:** zmiana urazy gangu z rozmowy | S | nic, może iść wcześniej | sim (`core`) i `narrative` |
-| 132 | 8 | **0141 E2** | Sędzia i Pisarz na placu, scena 0 | M | szkic zatwierdzony przez użytkownika, kurator | sim, engine i `narrative` |
+| 132 | 8 | **0141 E2** | Sędzia i Pisarz na placu, scena 0 | M | kurator | sim, engine i `narrative` |
 | 133 | 8 | **0141 E3** | sprawa Akane | M | 0141 E1, E2 | sim i `narrative` |
-| 134 | 9 | 0135 1 | Golem v.XIV w tekstach, kwestia Moriego | S | wybór kwestii przez użytkownika | `narrative` i ui |
+| 134 | 9 | 0135 1 | Golem v.XIV w tekstach, kwestia Moriego | S | nic | `narrative` i ui |
 | 135 | 9 | **0137 E2** | nagłówek „Golem v.XIV” i kwestia przy oknie | S | 0137 E1, 0135 1 | engine/ui/tools |
 | 136 | 9 | 0135 2 | nazwa w kodzie i migracja zapisu | L, mechaniczny | 0135 1, mało otwartych gałęzi; zgoda na hash wersji zapisu jest | wszystkie pakiety |
 | 137 | 9 | **0137 E3** | godziny z najdłuższą przerwą na cichej drodze | M | 0137 E1, 0110 3c, osobna zgoda użytkownika | engine/ui/tools |
@@ -212,10 +212,10 @@ Jedna lista 195 etapów, które zostały w `docs/adr`. Kroki 1–9 to kolejnoś�
 | 192 | luźne | 0106 E6b | trasa autem | M | E6a z wynikiem co najmniej 95% par | engine/ui/tools |
 | 193 | luźne | backlog, bywalcy PR 1 | flagi poznania i drugie powitanie siedmiu osób | S | nic | `narrative` |
 | 194 | luźne | backlog, bywalcy PR 2 | komentarze do dwóch czynów Seki | M | PR 1 | `narrative` |
-| 195 | luźne | backlog, bywalcy PR 3 | pięć ostatnich osób z planem dnia | M | wybór użytkownika | sim i `narrative` |
+| 195 | luźne | backlog, bywalcy PR 3 | pięć ostatnich osób z planem dnia | M | PR 1 | sim i `narrative` |
 
 ## Co blokuje użytkownik
-- **Decyzje:** kwestia Moriego (0135 etap 1), szkice scen (0140, 0141 E2), przyciski pada (0107 E4f), rozmowa o H4 i H5, pięciu ostatnich bywalców.
+- **Decyzje:** przyciski pada (0107 E4f), rozmowa o H4 i H5.
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).

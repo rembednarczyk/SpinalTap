@@ -1,6 +1,6 @@
 # ADR-0141: Nocny Trybunał (sąd w maskach i uraza gangu z rozmowy)
 
-Status: Proponowany (22.12). Pomysł i miejsce w kolejce użytkownik przyjął razem z rekomendacjami przeglądu (`docs/decyzje.md`, „Przegląd otwartych ADR-ów”): na końcu, a przed nim etap E1, zmiana urazy gangu z rozmowy. **Szkic scen niżej czeka na zatwierdzenie użytkownika; bez niego nikt nie pisze ink. E1 nie potrzebuje tekstów.** Dotyczy ADR-0091 (uraza), ADR-0108 (zadania poboczne), ADR-0101 (rozmowy), ADR-0062 etap 4 (bryła Trybunału), ADR-0076 (dodatki modeli).
+Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął razem z rekomendacjami przeglądu (`docs/decyzje.md`, „Przegląd otwartych ADR-ów”): na końcu, a przed nim etap E1, zmiana urazy gangu z rozmowy. **Szkic scen niżej użytkownik zatwierdził 22.12** (`docs/decyzje.md`, „Pytania z danych do budowy ADR-ów”). Dotyczy ADR-0091 (uraza), ADR-0108 (zadania poboczne), ADR-0101 (rozmowy), ADR-0062 etap 4 (bryła Trybunału), ADR-0076 (dodatki modeli).
 
 ## Kontekst
 - Legenda o czarciej łapie: ludzki sąd odmówił racji wdowie, w nocy diabły wydały sprawiedliwy wyrok, a na stole został wypalony ślad łapy. Karta `docs/lokacje/rynek.md` już ją zna.
@@ -21,7 +21,7 @@ Status: Proponowany (22.12). Pomysł i miejsce w kolejce użytkownik przyjął r
 5. **Jedna sprawa: Akane przeciw Hebi**, zadanie poboczne `sq_night_court`. Wyrok dotyczy urazy w dzielnicy `targ` (Podzamcze), bo tam Hebi ściągają dług.
 6. **Pieniądze Seki** nie biorą udziału: ink nie pobiera eddies (`docs/decyzje.md:145`).
 
-## Szkic scen (do zatwierdzenia przez użytkownika)
+## Szkic scen (zatwierdzony przez użytkownika 22.12)
 
 ### Scena 0. Zaczep przy SAKE
 Miejsce: Rynek, SAKE. Godzina: 23:00–2:00 (potem Hideo wraca na Bramową). Mówią: Seki, Hideo. Bez skutku.
@@ -93,7 +93,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangSta
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Pliki |
 |---|---|---|---|---|
 | E1 | `gang-verdict`, `gang_verdict()`, `gang_hostile()`; bez treści w grze | S | nic | `core/src/world/territories.ts`, `commands/game-command.ts`; `sim/src/world/{story-commands,command-table}.ts`; `narrative-runtime.ts`; `EXTERNAL` w `ink/{pl,en}/m0.ink`; lista funkcji w `phone.test.ts` |
-| E2 | Sędzia i Pisarz na placu: stół, maska z rogami jako dodatek modelu, rozkład, rozmowa bez sprawy, scena 0 | M | zatwierdzony szkic; przegląd kuratora | `content/night-court.ts` (nowy), `schedules.ts`, `ports/cast.ts`, `content/cast.ts`, `manifest.json`, `model-accessories.ts`, `rynek-detail.ts`, karta `rynek.md`, `ink/*/sq-night-court.ink` (nowy) |
+| E2 | Sędzia i Pisarz na placu: stół, maska z rogami jako dodatek modelu, rozkład, rozmowa bez sprawy, scena 0 | M | przegląd kuratora | `content/night-court.ts` (nowy), `schedules.ts`, `ports/cast.ts`, `content/cast.ts`, `manifest.json`, `model-accessories.ts`, `rynek-detail.ts`, karta `rynek.md`, `ink/*/sq-night-court.ink` (nowy) |
 | E3 | Sprawa Akane: zadanie, sceny 1–3, Akane i Poborca | M | E1, E2 | `side-quests.ts`, `night-court.ts`, `sq-night-court.ink`, `m4-oyaji.ink`, `narrative-text.ts`, `i18n/{pl,en}` |
 
 ### Wartości
@@ -126,7 +126,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: uraza w zapisie od v48 (`gangSta
 Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powinien się zmienić, bo podłoga testowa nie ma dzielnicy i nie wysyła tej komendy. Zgody z góry nie ma, więc zmiana hasha wraca do użytkownika.
 
 ### Czego nie wiadomo
-- Teksty, obsada i trzy wyroki: **użytkownik**. Także kolejność wobec „Długu Oyajiego”, „Piosenki z piwnic” i pozostałych zadań.
+- Kolejność wobec „Długu Oyajiego”, „Piosenki z piwnic” i pozostałych zadań.
 - Czy −40 coś znaczy: dobę czekania gracz ma za darmo i zdejmuje ona 20. Jeśli po grze ugoda okaże się bez wagi, wyrok powinien dać coś, czego czekanie nie da, na przykład spokój z Hebi przez trzy noce. **Pomiar po E3, decyzja użytkownika.**
 - Czy pokazywać urazę w HUD-zie: **użytkownik**; bez tego gracz pozna skutek ugody tylko po zachowaniu Hebi.
 - Wygląd miejsca (stragan (575,4; −81,8) i lampa na ścianie blisko stołu), zgodność z przebudową bryły w ADR-0062 etap 4: **kurator**.

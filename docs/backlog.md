@@ -71,8 +71,8 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 - **Kolejka wszystkich etapów z otwartych ADR-ów (22.12):** `docs/plany/kolejka-adr-22-12.md`.
 - **[22.12, decyzja użytkownika, wyróżnik 1] Golem zna jutro:** ADR-0137, pierwszy w kolejce.
 - **[22.12, decyzja użytkownika, wyróżnik 2] Wspomnienie świadka:** ADR-0138, 1–3 nieruchome kadry w telefonie.
-- **[22.12, wyróżnik 3] Smak nie kłamie:** ADR-0140, obok sprzedawców z ADR-0101; szkic scen czeka na zatwierdzenie.
-- **[22.12, wyróżnik 4] Nocny Trybunał:** ADR-0141, na końcu; szkic scen czeka na zatwierdzenie.
+- **[22.12, wyróżnik 3] Smak nie kłamie:** ADR-0140, obok sprzedawców z ADR-0101; szkic scen zatwierdzony 22.12.
+- **[22.12, wyróżnik 4] Nocny Trybunał:** ADR-0141, na końcu; szkic scen zatwierdzony 22.12.
 - **[22.12, wyróżnik 5] Przepisowa ucieczka:** ADR-0139, po przeczesywaniu z ADR-0116.
 
 - **[22.12, decyzja użytkownika] 12 stałych bywalców zamiast planu 1200 mieszkańców (ADR-0081, archiwum).** Dwunastu ludzi z ręki, z planem dnia i pamięcią o Seki we fladze. W kodzie i w dialogach mają tylko imiona, nazwisk nie ma nikt z listy. Etap 1 to siedem osób z gotowym planem (`packages/sim/src/content/schedules.ts`, godziny wyjścia, miejsca x; z):
@@ -89,7 +89,7 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
   - **PR 1 (S, zakres: `ink/{pl,en}`, testy narracji):** flaga `met_<klucz>` dla Ume, Hideo, Mei, Kenty i Goro oraz inne powitanie przy drugim spotkaniu. Flagi już się zapisują, więc schemat zapisu i złoty hash zostają. Test: dwie rozmowy z każdym z siedmiu dają dwa różne powitania, także po zapisie i wczytaniu; dziś pada dla osób bez flagi poznania.
   - **PR 2 (M, po PR 1):** każdy z siedmiu komentuje dwa czyny Seki (propozycja: koniec aktu I i wrogą ulicę), razem 14 kwestii w obu językach. Test: ta sama rozmowa z flagą i bez flagi daje inną kwestię.
-  - **PR 3 (M, po wyborze użytkownika):** pięć ostatnich osób z planem dnia. Propozycja z ludzi, którzy mają już miejsce i rozmowę, a nie mają planu dnia: Sachiko (kiosk w Alchemii, P3, 423; 36, stoi tam całą dobę), Tetsu (DENKI przy Rynku, 572; −31), barman Neon Koi (315; −102), Setsuko (Plac po Farze, 685; 42), Nao (Plac po Farze, 674; 41). Dwoje ostatnich ma już warianty planu z zadania „Wierni hologramu” (`FAITHFUL_SCHEDULES`), więc plan musi je zachować. Test jak w `schedule.test.ts`: droga każdego przystanku wolna od brył, rozmowa osiągalna o każdej godzinie pracy.
+  - **PR 3 (M, wybór użytkownika 22.12):** pięć ostatnich osób z planem dnia. Mają już miejsce i rozmowę, a nie mają planu dnia: Sachiko (kiosk w Alchemii, P3, 423; 36, stoi tam całą dobę), Tetsu (DENKI przy Rynku, 572; −31), barman Neon Koi (315; −102), Setsuko (Plac po Farze, 685; 42), Nao (Plac po Farze, 674; 41). Dwoje ostatnich ma już warianty planu z zadania „Wierni hologramu” (`FAITHFUL_SCHEDULES`), więc plan musi je zachować. Test jak w `schedule.test.ts`: droga każdego przystanku wolna od brył, rozmowa osiągalna o każdej godzinie pracy.
 
 - **[22.12, reszta ADR-0116] Kurz i bryzgi spod gondoli radiowozu.** Z pierwszego planu, nie powstały; mały PR w `packages/engine/src/effects` ze zrzutem w deszczu i na suchym.
 

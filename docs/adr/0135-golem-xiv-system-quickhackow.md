@@ -34,7 +34,7 @@ Status: Przyjęty (22.12, zgoda użytkownika na rekomendacje przeglądu ADR-ów;
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 1 | teksty pl i en oraz kwestia Moriego; klucze i kod bez zmian | S | wybór kwestii przez użytkownika | `ui/src/i18n/{pl,en}/{domain,progression,world}.ts`, `m3-echo.ink` ×2, `mori-opening.test.ts`, `changelog.d/` |
+| 1 | teksty pl i en oraz kwestia Moriego; klucze i kod bez zmian | S | nic (wybrana kwestia C) | `ui/src/i18n/{pl,en}/{domain,progression,world}.ts`, `m3-echo.ink` ×2, `mori-opening.test.ts`, `changelog.d/` |
 | 2 | nazwa w kodzie skryptem i migracja zapisu | L w liniach, mechaniczny | 1; krok 9 kolejki z przeglądu, gdy otwartych gałęzi jest mało | 105 plików, `quickhacks.ts` → `golem-14.ts`, `persistence/src/migrations.ts`, `save-snapshot.ts:149` |
 
 ADR-0137 (prognoza) nie czeka na ten ADR: używa nagłówka „Prognoza”.
@@ -53,13 +53,13 @@ ADR-0137 (prognoza) nie czeka na ten ADR: używa nagłówka „Prognoza”.
 
 Odmiana według decyzji użytkownika z 20.12, zdania to propozycja. Wersja zapisu: następna wolna, dziś 69 → 70 (kod). Nazwy w kodzie: `golem14`, `Golem14`, `GOLEM_14`, klucze i wartości `golem_14` (decyzja 20.12).
 
-### Kwestia Moriego: wybiera użytkownik
+### Kwestia Moriego: użytkownik wybrał C (22.12)
 Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz panel quickhacków”. Po wybranym wariancie zostaje dalszy ciąg: „Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.”
 - **A:** „Przy okazji masz Golema, wersja czternasta. Poprzednie trzynaście się nie przyjęło, więc doceń.” / „You've also got a Golem, version fourteen. The first thirteen didn't take, so be grateful.”
 - **B:** „Wgrałem ci Golema v.XIV. Zbudowano go dla wojska, ale wolał myśleć, więc oddali go tanio.” / „I loaded you a Golem v.XIV. They built it for the army, but it preferred to think, so it went cheap.”
-- **C (rekomendacja):** „Masz w głowie Golema v.XIV. Na razie tylko słucha; jak zacznie wykładać o ludzkości, przyjdź, to wyłączę.” / „There's a Golem v.XIV in your head. For now it just listens; if it starts lecturing you on humanity, come back and I'll switch it off.” Najbliżej książki i zostawia miejsce na późniejsze uwagi Golema.
+- **C (wybrana):** „Masz w głowie Golema v.XIV. Na razie tylko słucha; jak zacznie wykładać o ludzkości, przyjdź, to wyłączę.” / „There's a Golem v.XIV in your head. For now it just listens; if it starts lecturing you on humanity, come back and I'll switch it off.” Najbliżej książki i zostawia miejsce na późniejsze uwagi Golema.
 
-**Wybór użytkownika:** (puste, wpisuje orkiestrator przed startem etapu 1)
+**Wybór użytkownika (22.12):** C.
 
 ### Test przyjęcia
 - **Etap 1:** test w `packages/ui/test`: żadna wartość katalogów pl i en nie zawiera „quickhack” (bez względu na wielkość liter); dziś pada na 16 liniach. `mori-opening.test.ts`: w przebudzeniu jest „Golem”, nie ma „quickhack”, kolejność zdań jak dotąd, w pogawędce później nazwa nie pada. Nagłówek skanera mieści się w jednej linii przy 667 × 375 (zrzut).
@@ -76,6 +76,5 @@ Miejsce w grze: pierwsza scena, `= wake_up`, zamiast zdania „Przy okazji masz 
 - Na najbliższe podbicie wersji czekają też G-1500 (decyzja 18.12) i G-1366 pkt 2. Można je dołączyć do tej samej nowej wersji, żeby nie podbijać jej trzy razy.
 
 ### Czego nie wiadomo
-- Która kwestia Moriego: użytkownik.
-- Czy zgoda na hash obejmuje G-1500 i G-1366 w tej samej wersji: orkiestrator pyta użytkownika, jeśli chce je połączyć.
+- Zgoda na hash obejmuje też G-1500 i G-1366, gdy zmienia go wyłącznie numer wersji zapisu (`docs/decyzje.md`, „Pytania z danych do budowy ADR-ów”).
 - Uwagi Golema w skanerze to pomysł bez decyzji, poza etapami (wymagałby pola w zapisie).
