@@ -116,14 +116,14 @@ const hunt = (seed: number): Run => {
 };
 
 /**
- * Grafa's unit, its crew just back in from a call 80 m short of where it stands, goes after her last seen right by it (`recall`):
+ * Grafa's unit, its crew just back in from a call 70 m off where it stands, goes after her last seen right by it (`recall`):
  * its way is to where it stands, and it keeps it for the whole of the call. Its steps till it goes back.
  */
 const recalled = (): Run => {
   const [from, here] = [lanePose(ROUTE, 200, 0), lanePose(ROUTE, 280, 0)];
   const unit = {
     unit: GRAFA.unit,
-    call: { at: ground(from.x, from.z, 0), kind: "secure", seconds: 1 },
+    call: { at: ground(here.x - 70, here.z, 0), kind: "secure", seconds: 1 },
     stage: "remount",
     path: { points: [[from.x, from.z], [here.x, here.z]], speeds: [10, 10], cost: 8 },
     along: Math.hypot(here.x - from.x, here.z - from.z),
@@ -133,7 +133,9 @@ const recalled = (): Run => {
   const sim = Simulation.fromSnapshot(JSON.parse(JSON.stringify({ ...tenOClock(), police: { calls: [], units: [unit] } })) as SaveSnapshot, undefined, "off", "off");
   const her = lanePose(ROUTE, 280, 7);
   teleportPlayer(sim, ground(her.x, her.z, 0.05), her.yaw);
-  setHeat(sim, { level: 1, faction: "tessen", searching: true, lastKnown: ground(here.x, here.z, 0), searchLeft: 60, cooldown: 0 });
+  // Half a millimetre on along its lane: one point with where it stands (`JOIN_GAP`), as two places by one corner of a lane are.
+  const seen = lanePose(ROUTE, 280.0005, 0);
+  setHeat(sim, { level: 1, faction: "tessen", searching: true, lastKnown: ground(seen.x, seen.z, 0), searchLeft: 60, cooldown: 0 });
   const run = fresh();
   for (let i = 0; i < 6 * 60; i++) step(sim, run);
   return run;

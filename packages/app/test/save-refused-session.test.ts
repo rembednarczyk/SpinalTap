@@ -1,15 +1,18 @@
 import { CorruptSaveError } from "@seki/core";
 import { MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { AUTOSAVE_SLOT } from "@seki/ui";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AutosaveController } from "../src/controllers/autosave-controller";
 import { StartSaveController } from "../src/controllers/start-save-controller";
-import { setup, steps } from "./story-helpers";
+import { CITY_BUILD_MS, buildCity, setup, steps } from "./story-helpers";
 
 /*
  * A save the persistence refuses (G-1874: it would not load) leaves the slot as it was and tells the player, by every way
  * a game is saved: by hand (the menu, F5), the autosave, and the page hiding, which tells her once she is back.
  */
 
+/** The game's autosave, which its session keeps to itself. */
+const autosaveOf = ({ session }: Game): AutosaveController => (session as unknown as { c: { autosave: AutosaveController } }).c.autosave;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const REFUSED = "The game could not be written correctly. Your earlier save is unchanged; try again in a moment.";
 
@@ -22,6 +25,8 @@ const breakState = ({ session }: Game): (() => void) => {
   return () => void (h.domain = was);
 };
 const toasts = ({ ui }: Game, title: string): (string | object)[] => ui.getState().toasts.flatMap((t) => (t.title === title ? [t.text] : []));
+
+beforeAll(buildCity, CITY_BUILD_MS);
 
 let errors: ReturnType<typeof vi.spyOn>;
 beforeEach(() => void (errors = vi.spyOn(console, "error").mockImplementation(() => {})));
@@ -65,8 +70,8 @@ describe("a save that would not load (G-1874)", () => {
     const before = game.store.data.get(AUTOSAVE_SLOT);
     expect(before).toBeDefined();
     const mend = breakState(game);
-    game.session.autosave.request("quest");
-    game.session.autosave.step();
+    autosaveOf(game).request("quest");
+    autosaveOf(game).step();
     await flush();
     mend();
     expect(game.store.data.get(AUTOSAVE_SLOT)).toBe(before);
@@ -81,17 +86,19 @@ describe("a save that would not load (G-1874)", () => {
     await flush();
     expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(false);
     expect(toasts(game, "Save failed")).toHaveLength(0);
-    game.session.autosave.step();
+    autosaveOf(game).step();
     await flush();
     expect(toasts(game, "Save failed")).toEqual([REFUSED]);
     // Told once: not at each step.
-    game.session.autosave.step();
+    autosaveOf(game).step();
     await flush();
     expect(toasts(game, "Save failed")).toHaveLength(1);
+    // Hidden again, still refused; mended by the time she is back: saved, and told so.
+    steps(game.session, 1);
     game.session.pageHidden();
     await flush();
     mend();
-    game.session.autosave.step();
+    autosaveOf(game).step();
     await flush();
     expect(game.store.data.has(AUTOSAVE_SLOT)).toBe(true);
     expect(toasts(game, "Autosaved")).toHaveLength(1);
