@@ -1060,10 +1060,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: tak jak drony; gracz przechodzi przez jadące auto na P−1 i na ulicach; przy okazji: trzy osoby na P−1 (parkingowy, technik, ochroniarz) to mieszkańcy tłumu bez dialogów
 - Pakiet właściciela: packages/sim
 
-### G-493 Magentowa klamra paska na `kaito.vrm`
+### G-493 Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
 - Status: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
-- Ważność: S4 · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
+- Ważność: S2 (22.12, wcześniej S4) · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
 - Pakiet właściciela: packages/engine (renderer: toon-shader)
+- 22.12: ta sama przyczyna trafia w twarz Seki: w podglądzie na prawdziwym rendererze (gen22/seki/arkusz_magenta.png) magentowe białka obu oczu, skóra głowy przy spince i na karku. Tęczówka i włosy w seki.vrm mają tryb MASK, a toon-shader.ts:318 maluje wycięte piksele na magentę i nic ich nie wycina. Próba z discard w kopii podglądu usunęła magentę. Do potwierdzenia w pełnej grze; naprawa razem z E0 ADR-0132 jako osobny commit.
 
 ### G-496 Posiłki w dokach mogą stać w bryłach
 - Status: zgłoszone (7.11, naprawiacz G-485; pomiar zgrubny)
