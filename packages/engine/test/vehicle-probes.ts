@@ -138,14 +138,7 @@ const AHEAD_EL: readonly number[] = [0, 5, 10];
  */
 export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: number) => GlassKind): string[] => {
   const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
-  if (!kind) {
-    return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
-      .filter(([dy, dz]) => {
-        const l = Math.hypot(1, dy, dz);
-        return seesFace(t, eye, [Math.sign(seat.x) / l, dy / l, dz / l]);
-      })
-      .map(([dy, dz]) => `${dy}/${dz}`);
-  }
+  if (!kind) return sedanWindowHits(t, seat);
   const F = faceTable(t);
   const out: string[] = [];
   const rays = [...SIDE_AZ.flatMap((az) => SIDE_EL.map((el) => [az, el, 0] as const)), ...AHEAD_AZ.flatMap((az) => AHEAD_EL.map((el) => [az, el, 1] as const))];
@@ -157,6 +150,33 @@ export const windowHits = (t: VehicleTemplate, seat: SeatAt, kind?: (triangle: n
     else if (shell && kind(shell.face) === "glass" && hits.some((x) => x.facing && x.dist < shell.dist - 1e-4)) out.push(`${az}/${el}`);
   }
   return out;
+};
+
+/** A plate behind a close-up's panes (its file's `plates`, ADR-0131 pkt 5) and its panes (`glass`), by triangle. */
+export interface PlatesAt {
+  readonly plate: (triangle: number) => boolean;
+  readonly glass: (triangle: number) => boolean;
+}
+
+/**
+ * `windowHits` with no `kind`: a sedan's window, its three rays (`dy/dz`) meeting a face turned to her within 2.5 m. On a
+ * close-up with plates (`plates`) a plate turned to her counts before a pane alone (at it a tenth of a millimetre on): one
+ * laid on the body from inside with no pane behind it is the body's (a hovercar's pillar, culled from her seat before
+ * ADR-0131 3b, the street seen through a pane across the cabin through it), not her window.
+ */
+export const sedanWindowHits = (t: VehicleTemplate, seat: SeatAt, plates?: PlatesAt): string[] => {
+  const eye = [seat.x, rise(seat) + 0.95, seat.z] as const;
+  const F = plates && faceTable(t);
+  return ([[0.15, 0.6], [0.2, 1.0], [0.1, 1.4]] as const)
+    .filter(([dy, dz]) => {
+      const l = Math.hypot(1, dy, dz);
+      const d = [Math.sign(seat.x) / l, dy / l, dz / l];
+      if (!F || !plates) return seesFace(t, eye, d);
+      const hits = hitsAlong(F, eye, d, 2.5);
+      const pane = hits.find((x) => plates.glass(x.face));
+      return hits.some((x) => x.facing && (!plates.plate(x.face) || (pane !== undefined && x.dist < pane.dist + 1e-4)));
+    })
+    .map(([dy, dz]) => `${dy}/${dz}`);
 };
 
 /** The template's faces as rays meet them: corners and edges flat, and their corners' normals summed (`seesFace`). */
