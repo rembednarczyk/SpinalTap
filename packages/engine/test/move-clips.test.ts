@@ -92,6 +92,14 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     expect(Math.min(...out)).toBeLessThanOrEqual(FRAME + 1e-6);
   });
 
+  it("the flying kick lands with the leg straight, not folding again", () => {
+    const r = fighter("straight", { air: 1 });
+    startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
+    for (let t = 0; t < 0.3 - DT / 2; t += DT) frame(r, { air: 1 });
+    const [hip, knee, foot] = [at(r, r.legL), at(r, r.kneeL), at(r, r.kneeL, SHIN)];
+    expect(Vector3.Dot(knee.subtract(hip).normalize(), foot.subtract(knee).normalize())).toBeGreaterThan(0.93);
+  });
+
   it("standing, no foot goes under the ground in the heavy blow, the roundhouse and the dodge", () => {
     const lowest = (r: CharacterRig): number => Math.min(at(r, r.kneeL, SHIN).y, at(r, r.kneeR, SHIN).y);
     for (const { id, move, own, windup, recovery } of BLOWS.filter((b) => b.id === "uppercut" || b.id === "kickRound")) {

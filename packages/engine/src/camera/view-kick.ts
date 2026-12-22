@@ -31,12 +31,12 @@ const THIGH = 0.48;
 const SHIN = 0.46;
 /** Where the blow lands in the view (camera frame, m): the knee driven in, the foot of the flying kick. A real hip-high leg passes under the frame, so the view carries it higher. */
 const LANDS: Readonly<Partial<Record<MoveClipId, readonly [number, number, number]>>> = {
-  kickKnee: [-0.05, -0.2, 0.62],
+  kickKnee: [-0.05, -0.13, 0.6],
   kickFlying: [0, -0.2, 1.05],
 };
 /** The leg comes up from this far under its place (m) and goes back there, over this many seconds. */
 const UNDER = 0.45;
-const RISE = 0.14;
+const RISE = 0.2;
 const SINK = 0.3;
 
 export interface ViewSwing {

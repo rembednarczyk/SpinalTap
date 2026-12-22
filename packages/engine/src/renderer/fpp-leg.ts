@@ -63,7 +63,8 @@ export class FppLeg {
       foot: boneRest(foot, at(toes).subtract(at(foot)), Vector3.Up(), inv),
       chain,
     };
-    const kept = new Set<TransformNode>([thigh, ...thigh.getDescendants(false).filter((n): n is TransformNode => "rotation" in n)]);
+    // The leg alone: the skirt hangs on bones of its own under the thigh, and would stand up before the eye with it.
+    const kept = new Set<TransformNode>([thigh, shin, ...shin.getDescendants(false).filter((n): n is TransformNode => "rotation" in n)]);
     const meshes: Mesh[] = [];
     for (const m of model.meshes) {
       const part = m.skeleton && m.getTotalVertices() > 0 ? armMesh(m as Mesh, boneIndices(m.skeleton, kept), `vm-leg-${m.name}`) : null;

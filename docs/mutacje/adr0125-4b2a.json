@@ -220,14 +220,14 @@
   {
    "nazwa": "FPP RISE w dół",
    "plik": "packages/engine/src/camera/view-kick.ts",
-   "tekst": "const RISE = 0.14;",
-   "zamiana": "const RISE = 0.07;"
+   "tekst": "const RISE = 0.2;",
+   "zamiana": "const RISE = 0.1;"
   },
   {
    "nazwa": "FPP RISE w górę",
    "plik": "packages/engine/src/camera/view-kick.ts",
-   "tekst": "const RISE = 0.14;",
-   "zamiana": "const RISE = 0.42;"
+   "tekst": "const RISE = 0.2;",
+   "zamiana": "const RISE = 0.6;"
   },
   {
    "nazwa": "FPP SINK w dół",
@@ -348,6 +348,12 @@
    "plik": "packages/engine/src/renderer/character-animation.ts",
    "tekst": "    if (rig.fists) rig.fist[0] = 1;\n    else if",
    "zamiana": "    if"
+  },
+  {
+   "nazwa": "trafienie z powietrza liczone z ruchem bioder pliku",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "id === \"kickFlying\" ? { ...at, hips: Vector3.Zero() } : at;",
+   "zamiana": "at;"
   }
  ]
 }

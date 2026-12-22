@@ -90,13 +90,13 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     expect(fist(0.45, "heavy").at.y).toBeGreaterThan(fist(0.3, "heavy").at.y + 0.15);
   });
 
-  it("the leg comes up from under in the first 0.14 s and sinks back over the last 0.3 s", () => {
+  it("the leg comes up from under in the first 0.2 s and sinks back over the last 0.3 s", () => {
     const y = (elapsed: number) => kickInView({ strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed, move: "kick" })!.hip.y;
     const up = y(WINDUP);
     expect(up - y(0)).toBeCloseTo(0.45, 6);
-    expect(up - y(0.07)).toBeCloseTo(0.225, 2);
-    expect(y(0.14)).toBeCloseTo(up, 6);
-    expect(y(0.13)).toBeLessThan(up - 1e-3);
+    expect(up - y(0.1)).toBeCloseTo(0.225, 2);
+    expect(y(0.2)).toBeCloseTo(up, 6);
+    expect(y(0.18)).toBeLessThan(up - 1e-3);
     const total = WINDUP + RECOVERY;
     expect(y(total - 0.31)).toBeCloseTo(up, 6);
     expect(y(total - 0.27)).toBeLessThan(up - 1e-3);

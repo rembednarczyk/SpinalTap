@@ -120,7 +120,7 @@ describe("each move plays its own clip, from the simulation to the figure (ADR-0
     expect(clipOf(g.rig())).toBe("kickFlying");
     // The straight leg of the flying kick in her view, not the bent knee.
     const flying = kickInView(view())!;
-    expect(Vector3.Dot(flying.thigh.along, flying.shin.along)).toBeGreaterThan(0.3);
+    expect(Vector3.Dot(flying.thigh.along, flying.shin.along)).toBeGreaterThan(0.93);
     expect(Vector3.Dot(knee.thigh.along, knee.shin.along)).toBeLessThan(-0.3);
     g.step(70);
 

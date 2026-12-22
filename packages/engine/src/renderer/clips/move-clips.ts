@@ -51,7 +51,9 @@ const strikeOut = (id: MoveClipId, t: number): number => {
     const step = BODY_CLIPS.uppercut.cycle / BODY_CLIPS.uppercut.frames;
     return fist.y - rightFist(id, t - step).y > RISING * step ? fist.z : -1;
   }
-  const f = fightFrame(BODY_CLIPS[id], t, false, 0);
+  const at = fightFrame(BODY_CLIPS[id], t, false, 0);
+  // The flying kick's own way ahead is not played (`poseMove`): the leg alone tells.
+  const f = id === "kickFlying" ? { ...at, hips: Vector3.Zero() } : at;
   if (id === "kickKnee") return legAt(f, KNEE_L).z;
   const foot = legAt(f, ANKLE_L);
   return foot.y > RAISED ? foot.z : -1;
