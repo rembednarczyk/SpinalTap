@@ -7,6 +7,7 @@ import { bindHaptics } from "../haptics";
 import { bindEventPresenter } from "../event-presenter";
 import { stationOfDistrict } from "../metro";
 import { type KnotLines, type KnotPool, createKnotLines, createKnotPool, createKnotRenderer } from "../phone";
+import { type Panels, createPanels } from "../panels";
 import type { GameSessionDeps } from "../session-deps";
 import { Wave1Hud } from "../wave1-hud";
 import { Wave2Hud } from "../wave2-hud";
@@ -55,6 +56,8 @@ export interface SessionHooks {
 
 /** The controllers of one game session (ADR-0031). */
 export interface Controllers {
+  /** Every panel by what it does to the game (H10). */
+  readonly panels: Panels;
   readonly focus: Focus;
   readonly hints: HintSync;
   readonly dialogue: DialogueController;
@@ -135,6 +138,7 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
 export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Controllers => {
   const { bus, sim } = s;
   const { ui, audio, render } = deps;
+  const panels = createPanels(() => controllers);
   // The prompt as the simulation holds it, not the last event: after a load that event was the old game's.
   const focus = focusOf(deps.onFocusChange, s.inControl, () => showPrompt(ui, sim().session.focusPrompt));
   const hints = new HintSync({ bus, sim, ui, host: deps.hints, touch: deps.touch });
@@ -242,5 +246,6 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const canOpenWait = () => free() && !character.isOpen && !hack.breachOpen && !phone.isOpen;
   const wait: WaitController = new WaitController({ sim, ui, audio, focus, screen: s.screen, setScreen: s.setScreen, canOpen: canOpenWait, facts, syncHud: () => hud.frame() });
   const wake = new WakeController({ sim, bus, render });
-  return { focus, hints, dialogue, wake, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
+  const controllers: Controllers = { panels, focus, hints, dialogue, wake, shop, loot, character, settings, graphics, siteTexts, phone, hack, saves, starts, autosave, wave1, hud, gps, wave2, takedown, carry, difficulty, progression, wait, endScreen, weather, ...travel };
+  return controllers;
 };
