@@ -666,3 +666,10 @@ Pytanie po próbie czterech poziomów: kolor skóry domyślnie, a porcelana ze z
 Użytkownik: „Tak, wdrażaj próby do generatora w tej kolejności. Proponuję jeszcze dodać parametryzację oraz wielkość biustu oraz bioder (atrybuty płciowe)”.
 - Kolejność: poprawka obsady z G-493, podgląd z raportem i ślepą oceną, głowa Moriego, ciało z mechaniką i 5 materiałami, Mori w grze, Kaito, poziomy zamożności.
 - Parametry są w ADR-0132, „Parametry postaci”, etap E3c. Zasada orkiestratora: budowę płciową zmieniają tylko karty dorosłych; dzieci mają stałą, dziecięcą budowę, pilnowaną testem.
+
+## Styl całej obsady, Seki w wariancie „Pośrodku”, porty i nowy strój (22.12)
+Użytkownik: „Tak, przyjmuję wszystkie trzy punkty, Seki w wariancie Pośrodku”.
+1. Nowy styl postaci dla całej obsady, stopniowo i razem z Seki: Mori, Seki, Kaito, reszta. Zastępuje „spójny styl VRoid” z 7.11.
+2. Seki dostaje dwa niesymetryczne porty na karku i szew za ucho (fabuła: `m3-echo.ink`).
+3. Dojrzalszy strój zamiast mundurka z kokardą: osobny projekt, kilka wersji do wyboru. Mundurek zostaje do wyboru.
+Cieniowanie arkuszowe w całej grze to nadal osobne pytanie.
