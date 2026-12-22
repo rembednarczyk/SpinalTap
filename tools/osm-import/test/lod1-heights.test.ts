@@ -5,7 +5,7 @@ import { DISTRICTS } from "../src/config.ts";
 import { extractFeatures } from "../src/features.ts";
 import { generate } from "../src/generate.ts";
 import { loadInputs } from "../src/load.ts";
-import { HAND_HEIGHTS, LOD1_MAX_CHANGE, lod1Exempt, lod1Index, lod1Massing, lod1Match, worldRing } from "../src/lod1-heights.ts";
+import { HAND_HEIGHTS, LOD1_MAX_CHANGE, SITE_TAG, lod1CaughtSite, lod1Exempt, lod1Index, lod1Massing, lod1Match, worldRing } from "../src/lod1-heights.ts";
 
 /** Heights from GUGiK LoD1 2024 where the map gives none (ADR-0077 step 3). */
 
@@ -161,5 +161,33 @@ describe("the import's heights", () => {
     expect(teatr.source).toBe("height");
     expect(teatr.height).toBeCloseTo(measured(teatr)!, 0);
     expect(game("w66264082").source).toBe("height");
+  });
+});
+
+describe("a building site LoD1 caught being built (G-1587)", () => {
+  const around = (x: number, z: number) => [{ id: "test-0-0", district: DISTRICTS[0]!, rect: { minX: x - 30, minZ: z - 30, maxX: x + 30, maxZ: z + 30 } }];
+  const built = (id: string, x: number, z: number) => generate(inputs.osm, inputs.src, around(x, z), undefined, inputs.lod1).chunks[0]!.buildings.find((b) => b.id === id)!;
+
+  it("is a site, as tagged or finished, whose storeys of the map do not fit under LoD1", () => {
+    const site = { building: "construction", "building:levels": "4" };
+    expect(lod1CaughtSite(site, 7)).toBe(true);
+    expect(lod1CaughtSite({ building: "yes", "building:levels": "4", [SITE_TAG]: "construction" }, 7)).toBe(true);
+    // Four storeys of 2.6 m fit under 10.4 m: LoD1 shows the site finished.
+    expect(lod1CaughtSite(site, 10.4)).toBe(false);
+    expect(lod1CaughtSite({ building: "construction" }, 7)).toBe(false);
+    expect(lod1CaughtSite({ building: "yes", "building:levels": "4" }, 7)).toBe(false);
+  });
+
+  it("Niecała w1248893204 keeps its four storeys, its top between the surface model's two steps (T-425); Niecała 20a takes LoD1", () => {
+    expect(areas.find((a) => a.id === "w1248893204")?.tags.building).toBe("construction");
+    const b = built("w1248893204", -152, 653);
+    expect(b.source).toBe("levels");
+    expect(b.levels).toBe(4);
+    // The surface model's southern step at y -2.5, the northern one at y 5.5-6.4; LoD1 had it at y -9.0.
+    expect(b.y + b.height + (b.roof ?? 0)).toBeGreaterThanOrEqual(-2.5);
+    expect(b.y + b.height + (b.roof ?? 0)).toBeLessThanOrEqual(6.4);
+    const done = built("w1017331331", 6, 716);
+    expect(done.source).toBe("lod1");
+    expect(done.height + (done.roof ?? 0) / 2).toBeCloseTo(measured(done)!, 0);
   });
 });

@@ -124,7 +124,7 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
     expect(tessenHuntCars(sim.domain.flags)).toEqual([]);
   });
 
-  it("a squad of three comes in two cars, a crew of two each: never a man of Tessen's but their crews", () => {
+  it("a squad of three comes in two cars, crews of two and one (stage 6h): three men, never a man of Tessen's but their crews", () => {
     const sim = hunted(3, { x: 450, z: -96 }, TESSEN_HUNT.squadMax);
     run(sim, SIM_HZ);
     expect(cars(sim)).toHaveLength(2);
@@ -139,8 +139,9 @@ describe("Tessen's hunt comes by car, its crew walks her trail (ADR-0116 stage 6
       expect(men.every((g) => crews.has(`security:${g.security!.n}@${g.security!.since}`))).toBe(true);
       most = Math.max(most, men.length);
     }
-    expect(most).toBe(4);
-    expect(cars(sim)).toHaveLength(2);
+    // ADR-0082's three, as on foot (stage 6h; 6b2's crews of two each were four).
+    expect(most).toBe(3);
+    expect(cars(sim).map((u) => u.crew.length)).toEqual([2, 1]);
   });
 
   // The user's request of 16.12: no lane of cars is within the 96 m a walk to her is planned in there (Bajkowskiego's 131 m

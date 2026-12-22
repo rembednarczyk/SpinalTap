@@ -197,6 +197,8 @@ export const pl = {
   "settings.shoulder.left": "Lewe",
   "settings.hudScale": "Skala HUD",
   "settings.subtitleScale": "Rozmiar napisów",
+  "settings.linePace": "Tempo kwestii w rozmowie",
+  "settings.lineAutoAdvance": "Kwestie przechodzą same",
   "settings.subtitleBackground": "Pełne tło napisów",
   "settings.legibleFont": "Czytelna czcionka",
   "settings.reduceFlashes": "Ogranicz błyski i glitch",

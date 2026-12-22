@@ -32,11 +32,11 @@ interface Building {
 }
 
 /**
- * The 90th percentile (nearest rank) of the surface's height over the ground in the 1 m cells of
- * the extract whose centres lie in the world ring, NaN where none has data. `toPuwg` takes the
- * ring to PUWG once; the cells are then the extract's own, each counted once.
+ * The 90th percentile (nearest rank; `share` another one) of the surface's height over the ground in
+ * the 1 m cells of the extract whose centres lie in the world ring, NaN where none has data. `toPuwg`
+ * takes the ring to PUWG once; the cells are then the extract's own, each counted once.
  */
-export const surfaceP90 = (ring: readonly Pt[], toPuwg: (p: Pt) => Puwg, chm: (e: number, n: number) => number): number => {
+export const surfaceP90 = (ring: readonly Pt[], toPuwg: (p: Pt) => Puwg, chm: (e: number, n: number) => number, share = PERCENTILE): number => {
   const puwg = ring.map((p) => {
     const g = toPuwg(p);
     return { x: g.e, z: g.n };
@@ -52,7 +52,7 @@ export const surfaceP90 = (ring: readonly Pt[], toPuwg: (p: Pt) => Puwg, chm: (e
   }
   if (cells.length === 0) return Number.NaN;
   cells.sort((a, c) => a - c);
-  return cells[Math.ceil(PERCENTILE * cells.length) - 1]!;
+  return cells[Math.ceil(share * cells.length) - 1]!;
 };
 
 /** Each building (not a lifted part) from `NMPT_MIN_AREA` whose surface p90 stands over `NMPT_OVER` above its top. */
@@ -70,4 +70,27 @@ export const heightUnderNmpt = (
     const p90 = surfaceP90(ring, toPuwg, chm);
     if (!(p90 > top + NMPT_OVER)) return [];
     return [{ at: `${b.x.toFixed(0)},${b.z.toFixed(0)}`, what: `${b.id} ${b.source}: top ${top.toFixed(1)} m, NMPT p90 ${p90.toFixed(1)} m (${area.toFixed(0)} m²)` }];
+  });
+
+/**
+ * Each building site of the map (`isSite`: `building=construction`) standing at its LoD1 height whose
+ * surface median as world y (`surfaceY`: NMPT, the extract's surface over the ground plus the ground)
+ * stands over `NMPT_OVER` above its top: LoD1 2024 caught it being built (G-1587, w1248893204 on
+ * Niecała: LoD1 7 m, top y -9.0, the finished block's surface median y -1.1). The median, not p90:
+ * a site's crane or scaffold is a corner of the outline.
+ */
+export const siteUnderNmpt = (
+  buildings: readonly (Building & { readonly y: number })[],
+  isSite: (id: string) => boolean,
+  toPuwg: (p: Pt) => Puwg,
+  surfaceY: (e: number, n: number) => number,
+): { readonly at: string; readonly what: string }[] =>
+  buildings.flatMap((b) => {
+    if (b.source !== "lod1" || b.soffit !== undefined || !isSite(b.id)) return [];
+    const ring = worldRing(b);
+    if (ring.length < 3) return [];
+    const top = b.y + b.height + (b.roof ?? 0);
+    const median = surfaceP90(ring, toPuwg, surfaceY, 0.5);
+    if (!(median > top + NMPT_OVER)) return [];
+    return [{ at: `${b.x.toFixed(0)},${b.z.toFixed(0)}`, what: `${b.id}: top y ${top.toFixed(1)}, NMPT median y ${median.toFixed(1)}` }];
   });

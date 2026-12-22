@@ -412,6 +412,10 @@ export interface SettingsVm {
   readonly hudScale: number;
   /** Subtitle size on its own, on top of the HUD scale (`SUBTITLE_SCALE_RANGE`). */
   readonly subtitleScale: number;
+  /** Pace of the lines of a conversation (`LINE_PACE_RANGE`, ADR-0124 E3): a line takes its time divided by it. */
+  readonly linePace: number;
+  /** A line moves on by itself after its time; off, it waits for Next (ADR-0124 E3). */
+  readonly lineAutoAdvance: boolean;
   /** An opaque box behind subtitles instead of the translucent one. */
   readonly subtitleBackground: boolean;
   /** A legible font (Atkinson Hyperlegible) instead of the narrow display one. */
@@ -485,6 +489,8 @@ export const DEFAULT_SETTINGS: SettingsVm = {
   damageNumbers: "hit",
   hudScale: 1,
   subtitleScale: 1,
+  linePace: 1,
+  lineAutoAdvance: true,
   subtitleBackground: false,
   legibleFont: false,
   reduceFlashes: false,

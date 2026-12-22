@@ -30,15 +30,37 @@ export const tessenSquadBack = (flags: readonly string[]): { flag: string; size:
 /**
  * A patrol car of Tessen's sent by the hunt (ADR-0116 stage 6b2, the user's decision of 13.12): its squad comes by car,
  * its crew walks to her on her trail. A flag of the domain, `<id>` the unit's, so a load keeps it; down once the unit
- * goes back to its beat.
+ * goes back to its beat. Stage 6h: `<id>@<n>` for a crew of `n` short of the coupé's seats (the squad's rest, ADR-0082's
+ * numbers); `<id>` alone is a full one, as in a save from before.
  */
 export const TESSEN_HUNT_CAR_PREFIX = "tessen-hunt-car:";
 
-export const tessenHuntCarFlag = (id: number): string => `${TESSEN_HUNT_CAR_PREFIX}${id}`;
+/** The coupé's seats, a full crew (`CREW_SIZE` of `police-crew`): its car's flag keeps no number. */
+const FULL_CREW = 2;
+
+export const tessenHuntCarFlag = (id: number, crew = FULL_CREW): string => `${TESSEN_HUNT_CAR_PREFIX}${id}${crew < FULL_CREW ? `@${crew}` : ""}`;
+
+/** The id and the crew (null for a full one) of a hunt's car's flag; null for another flag. */
+const huntCarOf = (f: string): { id: number; crew: number | null } | null => {
+  if (!f.startsWith(TESSEN_HUNT_CAR_PREFIX)) return null;
+  const [id = "", crew] = f.slice(TESSEN_HUNT_CAR_PREFIX.length).split("@");
+  return { id: Number(id), crew: crew === undefined ? null : Number(crew) };
+};
 
 /** The ids of the hunt's cars out, from the flags. */
-export const tessenHuntCars = (flags: readonly string[]): number[] =>
-  flags.flatMap((f) => (f.startsWith(TESSEN_HUNT_CAR_PREFIX) ? [Number(f.slice(TESSEN_HUNT_CAR_PREFIX.length))] : []));
+export const tessenHuntCars = (flags: readonly string[]): number[] => flags.flatMap((f) => huntCarOf(f)?.id ?? []);
+
+/** The flags of the hunt's car `id` (one, or none once it is the hunt's no more). */
+export const tessenHuntCarFlags = (flags: readonly string[], id: number): string[] => flags.filter((f) => huntCarOf(f)?.id === id);
+
+/** How many get out of the hunt's car `id` when short of a full crew (stage 6h); null for a full one, or a car not the hunt's. */
+export const tessenHuntCrew = (flags: readonly string[], id: number): number | null => {
+  for (const f of flags) {
+    const car = huntCarOf(f);
+    if (car?.id === id) return car.crew;
+  }
+  return null;
+};
 
 /** A squad of the hunt still on its feet in the world, or on its way in a car? */
 export const tessenSquadOut = (world: World<Entity>, flags: readonly string[] = []): boolean =>

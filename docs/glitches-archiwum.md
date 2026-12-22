@@ -2,6 +2,151 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-1862 test:related nie wybiera testów wypieczonych tabel (map:bake) przy zmianie danych mapy
+- Ważność: S3 · Zasięg: bramki autora, tools/test-related
+- Opis: ADR-0094 E5 (#1984) zmienił packages/app/public/map/*.props.json; baked-terrain.test.ts (tabela cięć barier barrier-cuts.generated.ts) padł dopiero w CI, bo test:related nie łączy plików danych mapy z testami 'is the table …' z pnpm map:bake. Ta sama klasa co G-1854 (zależność przez dane, nie import). Naprawa orkiestratora w gałęzi: pnpm map:bake, cf4d15f1.
+- Status: naprawione (22.12, 1994 scalony); wcześniej: w PR #1994; wcześniej: zgłoszone
+- Pakiet właściciela: tools (test-related)
+
+### G-1838 Radiowóz po PIT-cie stoi w fazie wait na pasie przeciwnym, auto z naprzeciwka w niego wjeżdża
+- Ważność: S3 · Zasięg: pościg Tessen, PIT (ADR-0116 6e/6f)
+- Opis: Weryfikacja 6f r2 (20.12): Lubartowska, sedan bez hamowania D 150 m, 9 m/s uderza 6,7 s po PIT-cie w radiowóz stojący na pasie przeciwnym (faza wait z 6e). Sondy: scratchpad v-pit6f2-*.
+- Status: naprawione (21.12, 1988 scalony); wcześniej: później: nie odtwarza się jako błąd gry (20.12, fixer): uderzenie w radiowóz stojący na swoim pasie, sedan sondy zjeżdża z pasa (G-1858); do zamknięcia razem z poprawką sceny G-1858; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+- Scena poprawiona w G-1858: 84 przebiegi, 0 dotknięć; zamknąć z PR G-1858
+
+### G-1858 Sedan z naprzeciwka w scenie oncomingRun jedzie prosto i zjeżdża na pas radiowozu
+- Ważność: S4 · Zasięg: testy sim, police-pit-oncoming-scene.ts
+- Opis: Fixer G-1838/39 (20.12): kierowca sondy i oncomingRun (packages/sim/test/police-pit-oncoming-scene.ts) jedzie prosto w kierunku odcinka pasa, na którym go postawiono; na Lubartowskiej po 100 m jest 2,0–2,65 m za osią, na pasie radiowozu. Sceny pościgu z autem z naprzeciwka mierzą więc zderzenia, których w grze nie ma. Kontrola z sedanem trzymającym pas: 22 przebiegi, 0 uderzeń. Sondy: scratchpad g1838-sondy.
+- Status: naprawione (21.12, 1988 scalony); wcześniej: w PR #1988; wcześniej: w naprawie; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+- Poprawka gotowa (worktree agent-a3885e2a29ffeb940, testy), czeka na miejsce PR
+
+### G-1587 Dom w budowie w1248893204 (Niecała) z LoD1 etapu budowy: wierzch 6,5-15 m za nisko
+- Ważność: S3 · Zasięg: Niecała, niecala-0-2 (-152; 653); klasa: building=construction ze źródłem LoD1
+- Opis: LoD1 2024 (7 m) zmierzył etap budowy. NMPT pokazuje gotową bryłę w dwóch uskokach (pn. y 5,5..6,4, pd. y -2,5), OSM/BDOT building:levels=4. W grze wierzch y -9,0. Klucz height-under-nmpt niecala-0-2 -152,653 w bazie skanu (#1843) do poprawy. Naprawa: building=construction z building:levels spod LoD1 (lod1Exempt) albo wpis SURFACE_TOPS; kontrola skanu: construction ze źródłem lod1 i NMPT p50 ponad wierzch + 6 m. Kurator #1843, 18.12.
+- Status: naprawione (21.12, 1990 scalony); wcześniej: w naprawie (gotowe na gałęzi worktree-agent-aa9bf5211a48cb6ad a4e6a613, kurator PRZYJĘTE Z UWAGAMI 19.12; czeka na PR przy < 8 otwartych; przy scalaniu T-425 tylko wiersz z gałęzi G-1587); wcześniej: w naprawie (gotowe na gałęzi worktree-agent-aa9bf5211a48cb6ad 15390f6c; kurator w toku); wcześniej: w naprawie (glitch-fixer 19.12, nowy worktree; g1587-gates); wcześniej: potwierdzone
+- Pakiet właściciela: tools/osm-import
+- Klucze skanu: height-under-nmpt niecala-0-2 -152,653
+- Wiersz topografii: T-425.
+- Naprawa 19.12: built-sites.ts uznawał budowę z LoD1 za gotowy budynek; teraz budowa traci LoD1, gdy kondygnacje mapy nie mieszczą się pod LoD1 (levels × 2,6 m). w1248893204 10,1 → 19,7 m (4 kondygnacje), zmienia się 1 budynek w mieście. Nowa kontrola skanu site-under-nmpt; bazy -3 klucze. Dowód, mutacje 7/7, bramki ok (test:related po powtórce).
+- Kurator: zmienia się tylko w1248893204, skan 7908 → 7905. Bryła jednym pudłem 19,7 m; NMPT ma trzy poziomy dachu (pn. 2/3 y ok. 6, pas z 643-655 ok. -1, skrzydło pd. ok. -2,6): pn. 5,6 m pod NMPT, pd. 2-3 m nad, poniżej progu 6 m. OSM bez building:part — reszta celowa w T-425.
+- 21.12: scalenie main daje konflikty w index.json (generowany), bazie skanu height-vs-lod1 i topografia.md; trzeba przebudować mapę i przeliczyć bazę skanu (ciężki przebieg), scalenie przerwane; PR po wolnym slocie ciężkim
+- 21.12 main scalony (map:przelicz, scan:update; zmienia się tylko w1248893204), PR #1990
+
+### G-1864 e2e graphics-toggles na telefonie: HUD nie pokazuje się w 20 s pod obciążeniem CI
+- Ważność: S3 · Zasięg: CI e2e shard 3, każdy PR
+- Opis: e2e/graphics-toggles.spec.ts:107 (phone 844x390) pada na expect(getByTestId('hud')).toBeVisible() z limitem 20 s: 21.12 na #1981 (6604bdec, przed #1974) i #1985 (tools, po #1974), oba razy z retry; #1974 i #1983 przeszły ten sam shard. Lokalnie na main 5e700f03 przechodzi, ale trwa 2,2 min (jeden test). Do ustalenia: co wydłużyło start gry do HUD (profil, nie wyższy limit).
+- Status: naprawione (21.12, 1989 scalony); wcześniej: w PR #1989; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: e2e (QA)
+- Poprawka gotowa (worktree agent-a86d60a483cf1557b 350ca39a): city=off i waitForPlay jak w innych spekach (decyzje 21.12); lokalnie 1,9 → 1,1 min; czeka na PR
+- 21.12 #1987: ten sam shard 3 też touch.spec.ts:24 (phone pad) przekroczył 180 s i job anulowany; sprawdzić po scaleniu #1989, czy touch.spec ma ten sam ogon startu
+- 21.12 #1988 shard 3: touch.spec.ts:24 znów 180 s (tap opcji dialogu, linia 85, 'performing tap action' bez końca); main 0a82fd54 e2e zielone; czekam na e2e main dd5a7ed3/eac698cc
+
+### G-1829 Kolejność id aut z fizyką przesuwa zderzenie łańcuchowe o krok
+- Ważność: S4 · Zasięg: zderzenia aut z fizyką
+- Opis: collideCars (sim/world/vehicle/car-pair.ts) rozwiązuje pary po kolei; przy aucie graczki stojącym w łańcuchu P→ona→Q zderzenie z Q przychodzi krok później zależnie od kolejności id. Słyszalne raz, bez zgubionych zdarzeń (sonda weryfikatora PIT, 24 układy). Znalezisko weryfikatora ADR-0116 6e (20.12).
+- Status: naprawione (21.12, 1987 scalony); wcześniej: w PR #1987; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Poprawka gotowa (ta sama gałąź co G-1828), u weryfikatora
+- Weryfikacja 21.12: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 63 → 423 µs); r2 bez alokacji przy braku kontaktu
+- Weryfikacja r2: PRZYJĘTE z zastrzeżeniem kosztu (korek 12 aut 370–430 µs tylko w kroku zderzenia łańcuchowego)
+
+### G-1828 Fazy PIT liczone bez worldTimeScale
+- Ważność: S4 · Zasięg: PIT
+- Opis: police-pit.ts liczy fazy (0,6 s skrętu, 20 s odstępu) jako tick razy dt bez worldTimeScale; w zwolnionym czasie fazy trwają inaczej niż reszta świata. Znalezisko weryfikatora PIT (20.12).
+- Status: naprawione (21.12, 1987 scalony); wcześniej: w PR #1987; wcześniej: w naprawie; wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Poprawka gotowa (worktree agent-a426248fb11d8ffec), u weryfikatora
+- Weryfikacja 21.12: NIE PRZYJĘTE (skręt pod skanerem 1,67 raza dłuższy, twarde uderzenie); r2: tylko faza wait w czasie świata, flagsDirty bez zapisu co krok (decyzje 21.12)
+- Weryfikacja r2: PRZYJĘTE; czeka na miejsce PR (pr-g1828-29.md)
+
+### G-1778 Rząd radiowozów liczy jednostki z każdego wezwania, nie tylko z tego samego
+- Ważność: S4 · Zasięg: lokalny
+- Opis: rowPlace/lineUp (police-row.ts, police-call-system.ts): lista units to radiowozy w arrive, dismount, engage, remount z dowolnego wezwania. Radiowóz innego wezwania zaparkowany w oknie rzędu do LINE_SIDE od linii drogi przesuwa miejsce postoju; w pasie 4,5–5,5 m od linii łapie się też radiowóz z poprzecznej ulicy. Dotyczy main (okno 33 m). Znalazł weryfikator G-1776 r2.
+- Status: naprawione (21.12, 1986 scalony); wcześniej: w PR #1986; wcześniej: w naprawie (20.12, PRZYJĘTE na fix/g1778-rzad-wezwania 40912aa2; PR przy < 5); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: sim
+
+### G-1854 test:related nie wybiera tile-ids-save przy zmianie SAVE_SCHEMA_VERSION
+- Ważność: S3 · Zasięg: bramki lokalne, zapis
+- Opis: Przy podniesieniu SAVE_SCHEMA_VERSION (ADR-0125 4b1, v69) test:related nie uruchomił packages/sim/test/tile-ids-save.test.ts, który wymaga bieżącej wersji w fiksturach saves-before-tile-ids; błąd wyszedł dopiero w CI #1974. Ta sama klasa co G-1312, G-1346. Znalezisko autora 4b1 (20.12).
+- Status: naprawione (21.12, 1985 scalony); wcześniej: w PR #1985; wcześniej: w naprawie; wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: tools
+- Ta sama klasa: ADR-0110 3a (#1977) psuje packages/app/test/m1-loop.test.ts, a test:related autora i weryfikatora go nie wybrał; wyszło w CI (20.12).
+- Poprawka gotowa (krawędzie po nazwie przez wejście pakietu, reguła testów zamrożonych danych), czeka na miejsce na PR; raport g1854-raport.md
+
+### G-1843 Prawy kierunkowskaz na zjazd z ronda nie gaśnie po zjeździe, po pełnym okrążeniu gaśnie od razu
+- Ważność: S4 · Zasięg: auto graczki na rondzie
+- Opis: Weryfikacja ADR-0134 E4 (v-e4b): prawy włączony w trakcie krążenia w lewo nie gaśnie po zjeździe (bilans kursu), a po ponad 326° krążenia z prawym zawinięcie kursu uzbraja i gasi go od razu.
+- Status: naprawione (21.12, 1983 scalony); wcześniej: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
+
+### G-1842 Kierunkowskaz auta graczki gaśnie w połowie zmiany pasa przy prędkości do 20 km/h
+- Ważność: S4 · Zasięg: auto graczki, wolna jazda
+- Opis: Weryfikacja ADR-0134 E4 (v-e4b): przy ≤20 km/h zmiana pasa klawiaturą na 3,5–4,5 m obraca kurs o 37–45°, ponad CANCEL_TURN 0,6 rad, i gasi kierunkowskaz w połowie manewru (15 km/h, tap 0,8 s: 2,9 m, 39°).
+- Status: naprawione (21.12, 1983 scalony); wcześniej: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie: runda 2 po NIE PRZYJĘTE (20.12): CANCEL_RUN 3 m gasi zmianę pasa 22 km/h, tap 0,7 s, przerwa 0,7 s; 20 z 450 zmian pasa; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/engine
+
+### G-1841 Auto graczki po włamaniu stoi w biegu R i świeci cofaniem na postoju
+- Ważność: S4 · Zasięg: auto graczki po włamaniu
+- Opis: ADR-0134 E4 (e4b-raport): po seatInNearestCar ownLamps.reversing jest true, zanim graczka naciśnie klawisz, więc świeci światło cofania na postoju. Przyczyna w sim niesprawdzona (bieg R przy wsiadaniu).
+- Status: naprawione (21.12, 1983 scalony); wcześniej: w PR #1983 (21.12); wcześniej: potwierdzone: poprawka PRZYJĘTA (21.12, G-1842 po r2), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim, packages/engine
+- Weryfikacja 20.12: strona sim bez zastrzeżeń; zmiana skrzyni dotyczy też radiowozów (PARKED_INPUT: hamulec 1 i ręczny): radiowóz zaparkowany zostaje na biegu zamiast wchodzić na R (wcześniej hamulec pchał go do tyłu).
+
+### G-1837 Załoga blokady schodzi ok. 18 m z jezdni i nie wraca przy remount
+- Ważność: S3 · Zasięg: pościg Tessen, blokada (ADR-0116 6g)
+- Opis: Autor 6g (20.12): przy blokadzie poziomu 3 załoga po wysiadaniu odchodzi ok. 18 m w bok (AI strażnika); przy remount nie wraca, więc radiowóz czeka CREW_WAIT 30 s. Obszar AI/NPC.
+- Status: naprawione (21.12, 1981 scalony); wcześniej: w PR #1981 (20.12); wcześniej: potwierdzone, PRZYJĘTE; wcześniej: potwierdzone: poprawka PRZYJĘTA przez weryfikatora (20.12, HEAD 1829b198, dowód 13/13, mutacje 6/6), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim/src/systems/ai
+- Zastrzeżenie weryfikatora: po GIVE_UP przy remount w zwykłym wezwaniu 5b załoga wraca od razu do drzwi zamiast szukać jeszcze 6 s; zgodne z celem, bez pomiaru.
+
+### G-1850 lookAhead z dłuższym zasięgiem dłużej trzyma auto zjechane obok graczki
+- Ważność: S4 · Zasięg: ruch, auto przed graczką na pasie
+- Opis: Weryfikacja ADR-0133 P2a: zasięg far = reach + v·T dłużej ustawia beside przy graczce przed autem, więc auto później wraca na środek pasa. Do P2b.
+- Status: naprawione (21.12, 1982 scalony); wcześniej: w PR #1982 (20.12, ADR-0133 P2b1); wcześniej: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1849 Auto ląduje albo pojawia się obok w odstępie bez v·T i hamuje gwałtownie
+- Ważność: S4 · Zasięg: ruch, lądowanie i pojawianie się aut
+- Opis: Weryfikacja ADR-0133 P2a (v-0133-p2a): mayLand i pojawianie się obok (traffic-system.ts:622, :641) liczą odstęp bez v·T, więc nowe auto staje w odstępie krótszym niż wymaga Gipps i ostro hamuje. Najazdu nie widziano. Do P2b.
+- Status: naprawione (21.12, 1982 scalony); wcześniej: w PR #1982 (20.12, ADR-0133 P2b1); wcześniej: w PR: ADR-0133 P2b1 PRZYJĘTE z zastrzeżeniami (20.12), PR po zwolnieniu miejsca; wcześniej: w naprawie (20.12, ADR-0133 P2b1 gotowe, weryfikacja); wcześniej: w naprawie (20.12, ADR-0133 P2b1); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1401 holdLoad liczy macierze świata co klatkę także poza zasięgiem rysowania
+- Ważność: S4 · Zasięg: wydajność, wielu nosicieli
+- Opis: CharacterActivities.holdLoad robi 3x computeWorldMatrix(true) oraz clone i invert co klatkę także dla rekwizytów poza PROP_DRAW_DISTANCE (brak warunku near). Zmierzyć przy ADR-0128 e2. Weryfikator e1, 17.12.
+- Status: naprawione (21.12, 1807 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: holdLoad pomija rekwizyty poza zasięgiem rysowania
+
+### G-1400 Daleki tłum: idący nosiciel carry_* gubi ładunek
+- Ważność: S3 · Zasięg: NPC z czynnością carry_* w dalekim tłumie
+- Opis: crowd-pose.ts:36 woła stepBlend(..., speed > MOVING) bez wyjątku dla carry, więc idący nosiciel w dalekim tłumie macha rękami bez ładunku, a torba pojawia się nagle po wejściu w bliski obraz. Do zrobienia przed ADR-0128 e2. Weryfikator e1, 17.12.
+- Status: naprawione (21.12, 1807 scalony); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: Rendering / NPR (engine)
+- Test przyjęcia: idący nosiciel w dalekim tłumie ma pozę noszenia
+
+### G-1844 Pięści NPC nie przechodzą przez enemy-grade: elitarny ganger bije bazowymi statystykami
+- Ważność: S4 · Zasięg: gangerzy z pustym magazynkiem, poziomy elitarne
+- Opis: Weryfikacja ADR-0125 4a (v-0125-4a.md): NPC_FISTS nie przechodzi przez enemy-grade, więc elitarny ganger z pustym magazynkiem bije pięściami o bazowych statystykach (obrażenia, tempo), choć jego broń palna ma statystyki poziomu.
+- Status: naprawione (21.12, 1974 scalony); wcześniej: w PR #1974 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12, ADR-0125 4b); wcześniej: zgłoszone (20.12)
+- Pakiet właściciela: packages/sim
+
+### G-1826 Złoty hash nie obejmuje zderzeń aut z fizyką ani PIT
+- Ważność: S3 · Zasięg: determinizm
+- Opis: determinism.test nie ma aut na podłodze, więc collideCars (car-pair.ts) i PIT (police-pit.ts) nie wpływają na złoty hash; regresja determinizmu w tych ścieżkach przejdzie niezauważona. Znalezisko weryfikatora PIT (ADR-0116 6e, 20.12).
+- Status: naprawione (21.12, 1975 scalony); wcześniej: w PR #1975 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Dotyczy kodu z PR #1952 (ADR-0116 6e).
+
+### G-1261 Ponowienie nieudanej części testów w CI nie zmienia wyniku zadania zbiorczego: scalanie bierze raport blob z pierwszej próby
+- Ważność: S3 · Zasięg: .github/workflows/ci.yml, zadanie checks (download-artifact pattern blob-*), run 48955701828 #1646
+- Opis: Unit tests (4) padło na czasie w próbie 1 (vehicle-high-centred 20,5/21,2 s), ponowienie nieudanych zadań przeszło (10,4/9,8 s, 337 plików zielonych), a zadanie Typecheck, lint, architecture, unit tests po ponowieniu znów pokazało 2 porażki z tego samego pliku (Per blob 961 s, jak w próbie 1). Jedyne dozwolone ponowienie nie może więc zazielenić PR-u; potrzebny nowy commit.
+- Status: naprawione (20.12, 1976 scalony); wcześniej: w PR #1976 (20.12); wcześniej: w naprawie (20.12, gotowe, czeka na PR); wcześniej: w naprawie (20.12); wcześniej: zgłoszone
+- Pakiet właściciela: infra
+- Test przyjęcia: ponowienie nieudanej części w CI daje zadanie zbiorcze zgodne z wynikiem ponowionej części (np. nazwa artefaktu z run_attempt albo overwrite)
+
 ### G-1835 ModOverlay przechwytuje B, gdy nakładka nic nie rysuje
 - Ważność: S4 · Zasięg: ekran postaci, mody
 - Opis: Weryfikacja ADR-0107 E3 (20.12): useBackKey w ModOverlay działa także wtedy, gdy nakładka zwraca null, więc może zjadać B przeznaczone dla ekranu.

@@ -202,6 +202,8 @@ export const en = {
   "settings.shoulder.left": "Left",
   "settings.hudScale": "HUD scale",
   "settings.subtitleScale": "Subtitle size",
+  "settings.linePace": "Dialogue line pace",
+  "settings.lineAutoAdvance": "Dialogue lines move on by themselves",
   "settings.subtitleBackground": "Solid subtitle background",
   "settings.legibleFont": "Legible font",
   "settings.reduceFlashes": "Reduce flashes and glitch effects",

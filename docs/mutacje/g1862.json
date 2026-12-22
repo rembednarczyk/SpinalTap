@@ -1,0 +1,114 @@
+{
+  "opis": "G-1862: test:related wybiera poza limitem testy tablic pnpm map:bake (lista ze skryptu, także przez wołane skrypty), gdy zmiana dotyka ich danych: kafla, którego moduł czytający osiągają importy testu na dowolnej głębokości, tablicy .generated.ts w ich zasięgu albo pliku nazwanego przez pomocnika testu; wskazówka pnpm map:bake.",
+  "testy": [
+    "tools/test-related/test/bake.test.ts",
+    "tools/test-related/test/select.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "testy tablic pod limitem",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "golden.has(t) || frozen.has(t) || baked.has(t) || rest++",
+      "zamiana": "golden.has(t) || frozen.has(t) || rest++",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "testy tablic bez rangi (poza listą testów)",
+      "plik": "tools/test-related/src/select.ts",
+      "tekst": "...golden, ...baked]) if",
+      "zamiana": "...golden]) if",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skrypt bez wołanych skryptów",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "    for (const m of command.matchAll(/\\bpnpm\\s+(?:(?:-s|--silent)\\s+)?(?:run\\s+)?([\\w:.-]+)/g)) visit(m[1]!);\n",
+      "zamiana": "    void command;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "inny skrypt wypieku (map:bake:terrain)",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "export const BAKE_SCRIPT = \"map:bake\";",
+      "zamiana": "export const BAKE_SCRIPT = \"map:bake:terrain\";",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zasięg testu do 3 kroków zamiast dowolnej głębokości",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "for (let front = [test]; front.length > 0; )",
+      "zamiana": "for (let front = [test], n = 0; front.length > 0 && n++ < 3; )",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez kafli",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "standInsOf(f).some((s) => s !== f && reach.has(s)) ||",
+      "zamiana": "false ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kafel jak plik w zasięgu (styl importowany z rozszerzeniem)",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "standInsOf(f).some((s) => s !== f && reach.has(s)) ||",
+      "zamiana": "standInsOf(f).some((s) => reach.has(s)) ||",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez tablic .generated.ts",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "(/\\.generated\\.tsx?$/.test(f) && reach.has(f))",
+      "zamiana": "false",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "każda tablica .generated.ts, także poza zasięgiem",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "(/\\.generated\\.tsx?$/.test(f) && reach.has(f))",
+      "zamiana": "/\\.generated\\.tsx?$/.test(f)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez plików nazwanych przez pomocnika",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "(isAsset(f) && assetReaders(helpers, [f]).length > 0)",
+      "zamiana": "false",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "każdy plik inny niż kod",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "(isAsset(f) && assetReaders(helpers, [f]).length > 0)",
+      "zamiana": "isAsset(f)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pomocnicy z całego repo zamiast z zasięgu testu",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "[...reach].filter((f) => sources.has(f))",
+      "zamiana": "[...sources.keys()]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez wskazówki map:bake",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "if (baked.length > 0) console.log(",
+      "zamiana": "if (baked.length < 0) console.log(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wskazówka zawsze",
+      "plik": "tools/test-related/src/related.ts",
+      "tekst": "if (baked.length > 0) console.log(",
+      "zamiana": "if (baked.length >= 0) console.log(",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez skrótu dla zmiany bez danych (równoważna: kod nie jest danymi żadnej reguły)",
+      "plik": "tools/test-related/src/bake.ts",
+      "tekst": "const isData = (file: string): boolean => ",
+      "zamiana": "const isData = (file: string): boolean => true || ",
+      "oczekiwanie": "przechodzi"
+    }
+  ]
+}

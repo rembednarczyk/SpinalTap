@@ -168,7 +168,7 @@ const generateChunk = (
     const r = id === a.id ? made : { ...made, ok: { ...made.ok, id: a.id } };
     if (a.holes > 0) withHoles++;
     const crowned = heights.orphans.has(id) || (parts.get(id)?.length ?? 0) > 0;
-    const lod1 = withLod1Height(r.ok, heights.lod1, crowned, a.edge && a.ring, altitude);
+    const lod1 = withLod1Height(r.ok, heights.lod1, crowned, a.edge && a.ring, altitude, a.tags);
     const roofed = withLod2Roof(lod1, {
       ...(heights.lod2 ? { lod2: heights.lod2 } : {}),
       ...(heights.lod1 ? { lod1: heights.lod1 } : {}),
