@@ -216,15 +216,25 @@ describe("the painted ink (ADR-0143)", () => {
     expect(INK.crease[0]).toBeLessThan(1.2);
   });
 
-  it("leaves a sliver of a ledge alone and takes the line up as the face widens to four pixels", () => {
-    const ledge = (px: number) => {
-      picture = (_, y) => ({ d: 6, n: y >= 0 && y < px ? UP : EYEWARD });
-      return line(0, -1, 1);
+  it("draws a plinth's top one pixel wide as the line itself, and hands it to the walls as it widens to three", () => {
+    const ledge = (px: number, d = 5) => {
+      picture = (_, y) => ({ d, n: y >= 0 && y < px ? UP : EYEWARD });
+      return { beside: line(0, -1, 1), on: line(0, 0, 1), across: line(0, -1, 1) + line(0, px, 1) + Array.from({ length: px }, (_, y) => line(0, y, 1)).reduce((a, b) => a + b, 0) };
     };
-    expect(ledge(1)).toBe(0);
-    expect(ledge(2)).toBeCloseTo(1 / 3, 6);
-    expect(ledge(3)).toBeCloseTo(2 / 3, 6);
-    expect(ledge(4)).toBeCloseTo(1, 6);
+    expect(ledge(1)).toMatchObject({ beside: 0, on: 1 });
+    expect(ledge(2)).toMatchObject({ beside: 0.5, on: 0.5 });
+    expect(ledge(3)).toMatchObject({ beside: 1, on: 0 });
+    // So a wall's plinth has one line without a break, whether its top is one pixel wide or two there.
+    for (const px of [1, 2, 3]) expect(ledge(px).across).toBeGreaterThanOrEqual(1);
+    // Whole up to 6 m; past 12 m the sliver comes and goes from column to column, and no row of dashes is drawn.
+    expect(ledge(1, 5.9).on).toBe(1);
+    expect(ledge(1, 7).on).toBeLessThan(1);
+    expect(ledge(1, 9).on).toBeCloseTo(0.5, 6);
+    expect(ledge(1, 11).on).toBeGreaterThan(0);
+    expect(ledge(1, 12.1).on).toBe(0);
+    // A railing's top in front of a far wall is no plinth: its outline is drawn by its depth.
+    picture = (_, y) => (y === 0 ? { d: 5, n: UP } : { d: 5.4, n: EYEWARD });
+    expect(line(0, 0, 0.5)).toBeLessThan(1);
   });
 
   it("leaves a road marking clean: its lift seen along the road is no silhouette, a bench's height is", () => {
@@ -273,6 +283,10 @@ describe("the painted ink (ADR-0143)", () => {
     expect(cable(0.5)).toBe(0);
     expect(cable(0.2)).toBe(0);
     expect(cable(0.05)).toBeGreaterThan(0.9);
+    // Where the pavement lies a little lower than the wall's foot, the ground at the edge is a step further off: the line stays.
+    picture = (_, y) => (y >= 0 ? { d: 4, n: EYEWARD } : { d: 4.22 + 0.012 * y, n: UP });
+    expect(line(0, 0, 3)).toBe(1);
+    expect(line(0, 1, 3)).toBe(1);
     // The ground runs towards the eye by half a metre a pixel: its line at the wall's foot is whole all the same.
     picture = (_, y) => (y >= 0 ? { d: 20, n: EYEWARD } : { d: 20 + 0.45 * y, n: UP });
     expect(line(0, 0, 3)).toBeGreaterThan(0.9);
