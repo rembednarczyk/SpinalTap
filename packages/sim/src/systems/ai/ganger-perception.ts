@@ -1,6 +1,7 @@
 import { type AwarenessState, DISGUISE_FACTION, type DomainState, type FactionStance, type SightProfile, TERRITORIES, type Vec3, angleTo, factionStance, gangTolerates, sightOf, standingOf } from "@seki/core";
 import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
+import { isDead } from "../../world/factory";
 import { chestOf, clearShot, clearSight, eyeOf } from "../../world/hitscan";
 import { LEVEL_GAP } from "../../world/nav";
 import { noteDetected } from "../../world/street";
@@ -167,6 +168,21 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
     return;
   }
   if (Math.hypot(lead.x - g.position.x, lead.z - g.position.z) < LEAD_ARRIVE) ai.search = SEARCH_SECONDS;
+};
+
+/**
+ * Whoever was sent after someone now dead (a lost protection's wave, an escort's ambush) is after
+ * nobody (G-1889): it fights, gives up and goes back to its post as anyone does. Dropped here, every
+ * step, and not where the job is lost: one waking or loaded is made anew after the same victim. One
+ * whose victim is alive but away (asleep with its chunk) stays after it.
+ */
+export const forgetDeadVictims = (ctx: SimContext): void => {
+  const { flags } = ctx.state.domain;
+  for (const g of ctx.world.with("ai")) {
+    if (g.ai.victim === undefined || !isDead(flags, g.ai.victim)) continue;
+    const { victim: _victim, ...ai } = g.ai;
+    g.ai = ai;
+  }
 };
 
 /** Living NPCs some ganger was sent after, by key. Empty (and cheap) when no wave is out. */

@@ -60,7 +60,7 @@ export interface GangerAi {
   /**
    * Key of the NPC this ganger was sent to kill (a protection job's wave, an escort's ambush).
    * It goes for the victim, and turns on the player only once alerted and with the player in
-   * sight and range.
+   * sight and range. Gone once that NPC is dead (`forgetDeadVictims`, G-1889).
    */
   readonly victim?: string;
   /**

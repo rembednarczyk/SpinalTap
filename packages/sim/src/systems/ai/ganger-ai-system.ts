@@ -31,6 +31,7 @@ import {
   TRACK_GRACE,
   type VictimPerception,
   awarenessOf,
+  forgetDeadVictims,
   perceivePlayer,
   perceiveVictim,
   track,
@@ -315,6 +316,7 @@ export const createGangerAiSystem = (): System => {
       const alive = new Set<EntityId>();
       const timeScale = worldTimeScale(ctx);
       const { reputation, heat } = ctx.state.domain;
+      forgetDeadVictims(ctx);
       const victims = victimsOf(ctx);
       // Her steps this step (ADR-0069): heard before anyone looks.
       if (player) hearNoise(ctx, player.position, footstepNoise(player));
