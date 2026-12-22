@@ -11,8 +11,8 @@ export type EntityId = number;
 
 export type CameraMode = "FPP" | "TPP";
 
-/** The player's moves out of the way of an attack, the seconds into the one under way; the renderer plays their clips. */
-export interface EvasiveMoves {
+/** The move the body is in the middle of, over its walking and standing; the renderer plays its clip. */
+export interface BodyMoves {
   /**
    * Seconds into the player's dodge roll (ADR-0126); absent outside it. The renderer plays the roll
    * clip from it; the simulation moves her and keeps her crouched (`crouch` 1) through it.
@@ -26,7 +26,7 @@ export interface EvasiveMoves {
   readonly dodge?: { readonly t: number; readonly side: 1 | -1 };
 }
 
-export interface Transform extends EvasiveMoves {
+export interface Transform {
   readonly position: Vec3;
   /** Rotation around Y in radians. */
   readonly yaw: number;
@@ -46,6 +46,8 @@ export interface Transform extends EvasiveMoves {
    * and the eye height. Absent means standing.
    */
   readonly crouch?: number;
+  /** The dodge roll or the sidestep dodge under way; absent outside them. */
+  readonly moves?: BodyMoves;
   /**
    * 0 from the hip .. 1 aimed (ADR-0019): the player's eased aim down sights, an NPC's 1 while
    * it fights. Absent means 0.

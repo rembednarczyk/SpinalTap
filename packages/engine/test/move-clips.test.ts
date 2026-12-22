@@ -116,7 +116,7 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     const r = fighter("ground-dodge");
     const ground = lowest(buildHeroine(scene, materials, "plain-dodge"));
     for (let t = 0; t < DODGE_TIME; t += DT) {
-      takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
+      takeMoves(r, { ...STANDING, moves: { dodge: { t, side: 1 } } });
       frame(r, { guard: 1 });
       expect(lowest(r), `dodge at ${t.toFixed(2)} s`).toBeGreaterThan(ground - 0.015);
       // Nor over it, the hips down for the wide step.
@@ -229,7 +229,7 @@ describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
       let low = Infinity;
       let lean = 0;
       for (let t = 0; t < DODGE_TIME; t += DT) {
-        takeMoves(r, { ...STANDING, dodge: { t, side } });
+        takeMoves(r, { ...STANDING, moves: { dodge: { t, side } } });
         for (const g of [r, twin]) frame(g, { guard: 1 });
         low = Math.min(low, at(r, r.head).y - at(twin, twin.head).y);
         if (t > DODGE_TIME * 0.6 && lean === 0) lean = at(r, r.head).x - at(r, r.legL).add(at(r, r.legR)).scale(0.5).x;
@@ -246,7 +246,7 @@ describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
     const r = fighter("step");
     const apart: number[] = [];
     for (let t = 0; t < DODGE_TIME; t += DT) {
-      takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
+      takeMoves(r, { ...STANDING, moves: { dodge: { t, side: 1 } } });
       frame(r, { guard: 1 });
       apart.push(at(r, r.kneeR, SHIN).x - at(r, r.kneeL, SHIN).x);
     }
@@ -259,8 +259,8 @@ describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
   it("keeps the side it began to, however she turns in it", () => {
     const [r, turned] = [fighter("side"), fighter("side")];
     for (const [t, side] of [[0.05, 1], [0.2, -1]] as const) {
-      takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
-      takeMoves(turned, { ...STANDING, dodge: { t, side } });
+      takeMoves(r, { ...STANDING, moves: { dodge: { t, side: 1 } } });
+      takeMoves(turned, { ...STANDING, moves: { dodge: { t, side } } });
       for (const g of [r, turned]) frame(g, { guard: 1 });
     }
     expect(at(turned, turned.head).x).toBeCloseTo(at(r, r.head).x, 6);

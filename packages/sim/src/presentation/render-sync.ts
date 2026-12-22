@@ -71,6 +71,13 @@ const hurtOf = (e: Entity): { hurt?: number } => {
   return { hurt: Math.min(1, (HURT_FROM - share) / (HURT_FROM - HURT_FULL)) };
 };
 
+/** The move `e` is in the middle of: the dodge roll (ADR-0126), the sidestep dodge and the side of her facing it goes to (ADR-0125 4b2a). */
+const movesOf = (e: Entity): Pick<Transform, "moves"> => {
+  const roll = rolling(e) ? { roll: e.roll.t } : null;
+  const dodge = dodging(e) ? { dodge: { t: e.dodge.t, side: dodgeSide(e.dodge, e.yaw) } } : null;
+  return roll || dodge ? { moves: { ...roll, ...dodge } } : {};
+};
+
 export class RenderSync {
   private readonly spawned = new Set<EntityId>();
   private cameraTarget: EntityId | null = null;
@@ -137,10 +144,7 @@ export class RenderSync {
         ...aimOf(e, alpha),
         // In cover (ADR-0129): the clips of the way in and out; a gunner of W-3 keeps to its point.
         ...(e.cover ? { cover: { amount: e.cover.t, lateral: 0, low: e.cover.low } } : {}),
-        // The dodge roll's clip (ADR-0126).
-        ...(rolling(e) ? { roll: e.roll.t } : {}),
-        // The sidestep dodge's clip (ADR-0125 4b2a): the side of her facing it goes to.
-        ...(dodging(e) ? { dodge: { t: e.dodge.t, side: dodgeSide(e.dodge, e.yaw) } } : {}),
+        ...movesOf(e),
         // Jumps, falls and ladders (ADR-0021).
         ...(e.fall !== undefined ? { air: e.fall } : {}),
         ...(e.climb ? { climb: e.climb.speed } : {}),

@@ -79,12 +79,13 @@ export const moveTime = (id: MoveClipId, elapsed: number, windup: number, recove
 export const endsSwing = (t: Transform): boolean =>
   t.grab !== undefined || t.climb !== undefined || t.car !== undefined || t.seat !== undefined || !!t.unconscious || !!t.dead || t.struck !== undefined;
 
-/** The dodge under way per figure (`Transform.dodge`): the seconds into it and its side; none outside one. */
+/** The dodge under way per figure (`Transform.moves.dodge`): the seconds into it and its side; none outside one. */
 const dodges = new WeakMap<CharacterRig, { readonly t: number; readonly side: 1 | -1 }>();
 
 /** The figure's dodge from its transform (the side it began to kept, however she turns in it), and the swing the state it is in ends. */
 export const takeMoves = (rig: CharacterRig, t: Transform): void => {
-  if (t.dodge && !endsSwing(t)) dodges.set(rig, { t: t.dodge.t, side: dodges.get(rig)?.side ?? t.dodge.side });
+  const dodge = t.moves?.dodge;
+  if (dodge && !endsSwing(t)) dodges.set(rig, { t: dodge.t, side: dodges.get(rig)?.side ?? dodge.side });
   else dodges.delete(rig);
   if (endsSwing(t)) rig.swing = null;
 };

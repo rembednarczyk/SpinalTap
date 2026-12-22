@@ -195,7 +195,7 @@ describe("the dodge in first person (ADR-0125 4b2a)", () => {
   it("the camera itself goes down and rolls, and stands level again", () => {
     step();
     const [y, roll] = [camera.camera.position.y, camera.camera.rotation.z];
-    step({ ...STANDING, dodge: { t: DODGE_TIME / 2, side: 1 } }, 0.02);
+    step({ ...STANDING, moves: { dodge: { t: DODGE_TIME / 2, side: 1 } } }, 0.02);
     expect(y - camera.camera.position.y).toBeCloseTo(0.16, 2);
     expect(camera.camera.rotation.z - roll).toBeCloseTo(-0.09, 2);
     step(STANDING, 0.02);

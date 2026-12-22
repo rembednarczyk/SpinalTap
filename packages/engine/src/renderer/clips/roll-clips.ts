@@ -5,7 +5,7 @@ import { type BodyFrame, sampleBody } from "./body-sample";
 /*
  * The dodge roll (ADR-0126) from Mixamo's “falling to roll”, cut to the roll (0.1-1.17 s of the
  * file): down from the run, over the shoulder and up to a crouch. The simulation moves her along
- * the clip's path and holds her crouched through it (`Transform.roll` seconds in); the clip lays
+ * the clip's path and holds her crouched through it (`Transform.moves.roll` seconds in); the clip lays
  * the whole body over the procedural rig, its hips' height only (the way forward is the root's).
  * Its hips are measured from its first frame, as high as standing, so under it the rig stands; as
  * the clip eases out at the end the rig's crouch takes over at the same height, the clip's last

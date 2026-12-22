@@ -36,7 +36,7 @@ describe("MeleeSwing names the move", () => {
 
 describe("the dodge in her transform", () => {
   /** Her transforms sent over a dodge to `side`, facing `yaw`, one a step. */
-  const sent = (side: 1 | -1, yaw: number): (Transform["dodge"] | undefined)[] => {
+  const sent = (side: 1 | -1, yaw: number): (NonNullable<Transform["moves"]>["dodge"] | undefined)[] => {
     const sim = fistsUp();
     const p = sim.player()!;
     teleportPlayer(sim, p.position, yaw);
@@ -53,7 +53,7 @@ describe("the dodge in her transform", () => {
     step({ aim: true });
     step({ aim: true, jump: true, moveX: side });
     for (let i = 0; i < ticks(0.5); i++) step({ aim: true });
-    return out.map((t) => t.dodge);
+    return out.map((t) => t.moves?.dodge);
   };
 
   it.each([

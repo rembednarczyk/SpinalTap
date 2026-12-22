@@ -390,7 +390,7 @@ export class CameraRig {
 
     const pos = shoulder.add(back.scale(this.currentDistance));
     // A sidestep dodge ducks the eye and tips it to its side (ADR-0125 4b2a), in first person only.
-    const duck = dodgeEye(target.dodge, motion * (1 - this.blend));
+    const duck = dodgeEye(target.moves?.dodge, motion * (1 - this.blend));
     pos.y += Math.abs(Math.sin(t)) * 0.035 * bob - duck.drop;
     this.camera.position.copyFrom(pos);
     this.camera.rotation.set(

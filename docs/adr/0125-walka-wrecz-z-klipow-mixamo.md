@@ -31,7 +31,7 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
 | Body Block | garda pięściami (`guard`) | 1 |
 | Taking Punch | trafienie ciosem bez gardy (`flinch` z `stagger`) | 1 |
 | Outward Block | parowanie (`AttackBlocked`, `parried`) | 3 |
-| Dodging | unik: krok w bok przy gardzie (`Transform.dodge`) | 4b2a |
+| Dodging | unik: krok w bok przy gardzie (`Transform.moves.dodge`) | 4b2a |
 | Receive Uppercut To The Face | trafienie ciosem kończącym (strike 2) | 3 |
 | Knocked Out, Stand Up | ogłuszenie sparowanego i powalenie wręcz (`Staggered` ≥ 0,9 s), wstawanie z pleców | 3 |
 | Boxing, Fist Fight A | ciosy NPC bez broni (bijatyka, osiłek Hebi) | 4b2b |
@@ -70,7 +70,7 @@ Obie części są w main (#1964, #1974). Obowiązują, dopóki użytkownik nie z
 
 ## Etap 4b2a: obraz ruchów (22.12)
 Tylko obraz graczki i NPC: symulacja, zapis i złoty hash bez zmian.
-1. **Kontrakt.** `MeleeSwing` dostaje opcjonalne `move` (`"heavy"` albo `"kick"`, brak przy ciosie combo), tak samo efekt `melee` w `RenderPort`. `Transform` dostaje `dodge` (`t` w sekundach i `side`: 1 w prawo, -1 w lewo od jej zwrotu), wzorem `roll` z ADR-0126. Oba pola uniku i przewrotu są w nowym `EvasiveMoves`, który `Transform` rozszerza, bo sam typ jest na limicie pól (`god-measures`). `move` i `dodge` powstają ze stanu, który już jest w zapisie (`MeleeState.move`, `Entity.dodge`).
+1. **Kontrakt.** `MeleeSwing` dostaje opcjonalne `move` (`"heavy"` albo `"kick"`, brak przy ciosie combo), tak samo efekt `melee` w `RenderPort`. `Transform` ma jedno pole złożone `moves` (`BodyMoves`): `dodge` (`t` w sekundach i `side`: 1 w prawo, -1 w lewo od jej zwrotu) i `roll` z ADR-0126, przeniesiony tam z samego typu, więc pól jest 27, tyle co przed etapem. `move` i `dodge` powstają ze stanu, który już jest w zapisie (`MeleeState.move`, `Entity.dodge`).
 2. **Klipy** (wycięte do samego ciosu, `tools/animations/manifest.json`): ciężki cios to koniec „Knee Jabs To Uppercut”, kopnięcie graczki ze sprintu „Knee Kick Lead”, kopnięcie z powietrza „Flying Kick”, kopnięcie NPC z miejsca „Roundhouse Kick”, unik „Dodging” (w lewo odbity). `body-clips.generated.ts` rośnie o 31,0 KB (budżet 80 KB).
 3. **Chwila trafienia** jest zmierzona z klipu (`MOVE_IMPACT`: kolano, stopa albo pięść najdalej z przodu; w locie bez własnego ruchu bioder pliku, bo skok prowadzi symulacja), a zamach profilu rozciąga klip do niej, więc trafienie wypada w chwili ciosu symulacji (test: do jednej klatki gry, 1/60 s, także przy dłuższym zamachu NPC). Unik jest rozciągnięty na `DODGE_TIME` i ma wagę 0 w chwili jego końca.
 4. **Nogi i ręce.** W biegu klip ma tylko nogę kopiącą, druga biegnie dalej, a odchylenie tułowia zostaje w 35%. W uniku stopy rozchodzą się w kroku i wracają, bo sam klip schyla się w miejscu. W bójce zaciśnięte są obie dłonie. Na ziemi niższa stopa zostaje na podłożu (`plant`). Strzelec bez naboi kopie z bronią w rękach.
@@ -98,7 +98,7 @@ Klipy źródłowe leżą tylko w kontenerze tej sesji (`/root/mixamo/combat`). O
 | Wartość | Liczba | Źródło |
 |---|---|---|
 | kontrakt ruchu | `MeleeSwing.move?: "heavy" \| "kick"`, to samo w efekcie `melee` | przyjęte 22.12, zbudowane w 4b2a |
-| kontrakt uniku | `Transform.dodge?: { t, side }`, `t` w sekundach, `side` 1 w prawo, −1 w lewo | jak wyżej, wzór `Transform.roll` |
+| kontrakt uniku | `Transform.moves.dodge?: { t, side }`, `t` w sekundach, `side` 1 w prawo, −1 w lewo | jak wyżej, wzór `Transform.moves.roll` |
 | uppercut: pięść najdalej | 3,54 s klipu (najdalej w przód, w drodze w górę; najwyżej 3,64 s), okno 3,1–3,74 s | pomiar tabeli klipu w 4b2a |
 | kopnięcie w sprincie (Knee Kick Lead) | 0,83 s, okno 0,53–1,4 s | jak wyżej |
 | kopnięcie NPC (Roundhouse Kick) | 1,00 s, okno 0,6–1,5 s | jak wyżej |

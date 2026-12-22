@@ -109,7 +109,7 @@ export interface CharacterRig {
   deathGround: number;
   /** Vertical speed last frame while airborne, null on the ground (ADR-0021). */
   lastAir: number | null;
-  /** Seconds into a dodge roll (ADR-0126, `Transform.roll`), null outside one. */
+  /** Seconds into a dodge roll (ADR-0126, `Transform.moves.roll`), null outside one. */
   roll: number | null;
   /** Off a ladder (ADR-0127, `Transform.ladderOut`): the way out over its top or the drop, and the seconds into it; null otherwise. */
   ladderOut: { readonly kind: "top" | "off"; readonly t: number } | null;
