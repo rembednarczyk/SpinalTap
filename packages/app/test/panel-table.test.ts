@@ -162,7 +162,7 @@ describe("panels of the session, one at a time (H10)", () => {
     ]);
   });
 
-  // The end screen stays through a load (G-1877) and the metro's kiosk under fire (G-1952): the game as it is, not as it should be.
+  // The end screen stays through a load (G-1877): the game as it is, not as it should be.
   it("what closes a panel without the player", () => {
     const columns = Object.keys(CLOSED_BY);
     // One session a column (a session is the test's cost); what stays up is put away before the next panel, the end screen last.
@@ -188,7 +188,7 @@ describe("panels of the session, one at a time (H10)", () => {
       "character | x      | x              | .",
       "phone     | x      | .              | .",
       "breach    | x      | .              | .",
-      "metro     | x      | .              | .",
+      "metro     | x      | .              | x",
       "ride      | .      | .              | .",
       "wait      | x      | x              | .",
       "endScreen | .      | .              | .",

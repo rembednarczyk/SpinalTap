@@ -27,8 +27,7 @@ export interface PanelTraits {
 
 /** The panels in the order they close. */
 export const PANEL_TRAITS = {
-  // `closesUnderFire`: the kiosk stays up under fire (G-1952), a glitch kept as it was.
-  metro: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: false },
+  metro: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: true, blocksSave: true, closesOnLoad: true, closesOnScreenChange: false, closesUnderFire: true },
   // The ride ends at its stop, or with its game (`MetroController.reset`); its screen carries no panel to close.
   ride: { blocksControl: true, stopsTime: false, blocksMenus: true, blocksPhone: true, blocksWait: true, holdsBanners: false, blocksSave: true, closesOnLoad: false, closesOnScreenChange: false, closesUnderFire: false },
   wait: { blocksControl: true, stopsTime: true, blocksMenus: false, blocksPhone: false, blocksWait: false, holdsBanners: true, blocksSave: false, closesOnLoad: true, closesOnScreenChange: true, closesUnderFire: false },
