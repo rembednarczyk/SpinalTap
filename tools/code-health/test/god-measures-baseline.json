@@ -1,0 +1,35 @@
+{
+  "classFields": {
+    "packages/engine/src/camera/camera-rig.ts#CameraRig": 40,
+    "packages/engine/src/renderer/babylon-renderer.ts#BabylonRenderer": 37,
+    "packages/engine/src/renderer/screen-fx.ts#ScreenFx": 32,
+    "packages/engine/src/input/browser-input.ts#BrowserInput": 27,
+    "packages/engine/src/renderer/vehicle-fleet.ts#Fleet": 25,
+    "packages/engine/src/renderer/drones/drone-views.ts#DroneViews": 23,
+    "packages/engine/src/renderer/mapcity/map-city.ts#MapCity": 23,
+    "packages/engine/src/renderer/preview-stage.ts#PreviewStage": 23
+  },
+  "interfaceFields": {
+    "packages/sim/src/world/components/entity.ts#Entity": 78,
+    "packages/engine/src/renderer/character-rig.ts#CharacterRig": 68,
+    "packages/ui/src/store/ui-vm.ts#SettingsVm": 47,
+    "packages/app/src/debug-api.ts#DebugApi": 36,
+    "packages/engine/src/renderer/mapcity/facade-frame.ts#MapBuilding": 30,
+    "packages/app/src/controllers/compose.ts#Controllers": 29,
+    "packages/core/src/ports/types.ts#Transform": 27,
+    "packages/sim/src/world/context.ts#SessionState": 27,
+    "packages/sim/src/world/vehicle/state.ts#CarState": 26
+  },
+  "moduleLines": {
+    "packages/app/src/main.tsx": 239
+  },
+  "imports": {
+    "tools/osm-import/src/generate.ts": 57,
+    "packages/engine/src/renderer/babylon-renderer.ts": 52,
+    "packages/sim/src/systems/index.ts": 51,
+    "packages/sim/src/content/alchemia/index.ts": 46,
+    "packages/sim/src/content/world-map.ts": 46,
+    "packages/narrative/src/content.ts": 42,
+    "packages/app/src/controllers/compose.ts": 41
+  }
+}
