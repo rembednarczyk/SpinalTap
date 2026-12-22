@@ -1,0 +1,17 @@
+{
+ "opis": "G-1906, G-1907, G-1916, G-1904: strażnicy odświeżenia mapy",
+ "testy": ["tools/osm-import/test/fetch-http.test.ts"],
+ "mutacje": [
+  { "nazwa": "429 ponawiany", "plik": "tools/osm-import/src/fetch-http.ts", "tekst": "if (res.status === 429 || i >= ATTEMPTS)", "zamiana": "if (i >= ATTEMPTS)" },
+  { "nazwa": "ponawiany każdy błąd", "plik": "tools/osm-import/src/fetch-http.ts", "tekst": "if (!isDropped(e) || i >= ATTEMPTS)", "zamiana": "if (i >= ATTEMPTS)" },
+  { "nazwa": "zapis od razu na miejsce", "plik": "tools/osm-import/src/staged-files.ts", "tekst": "    const file = join(this.dir, path);", "zamiana": "    const file = join(this.root, path);", "testy": ["tools/osm-import/test/fetch-whole.test.ts"] },
+  { "nazwa": "wpisy przerwanego pobrania giną", "plik": "tools/osm-import/src/fetch.ts", "tekst": "    keepWaiting(true);", "zamiana": "    keepWaiting(false);", "testy": ["tools/osm-import/test/fetch-whole.test.ts"] },
+  { "nazwa": "dane źródła nie wracają", "plik": "tools/map-refresh/src/pipeline.ts", "tekst": "        restoreFiles(root, SOURCE_DIRS[step.source], kept.get(step.source)!);\n", "zamiana": "", "testy": ["tools/map-refresh/test/refresh.test.ts"] },
+  { "nazwa": "nowe pliki źródła zostają", "plik": "tools/map-refresh/src/files.ts", "tekst": "  for (const p of now.keys()) if (!kept.has(p)) rmSync(join(root, p));\n", "zamiana": "", "testy": ["tools/map-refresh/test/refresh.test.ts"] },
+  { "nazwa": "tablica poza listą", "plik": "tools/map-przelicz/src/tables.ts", "tekst": "  \"packages/sim/src/content/scene-blocks.generated.ts\",\n", "zamiana": "", "testy": ["tools/map-przelicz/test/tables.test.ts"] },
+  { "nazwa": "bez pieczenia terenu", "plik": "tools/map-przelicz/src/steps.ts", "tekst": "  { name: \"map:bake:terrain\", command: [\"pnpm\", \"-s\", \"map:bake:terrain\"] },\n", "zamiana": "", "testy": ["tools/map-refresh/test/steps.test.ts"] },
+  { "nazwa": "workflow bez wspólnej listy", "plik": ".github/workflows/map-refresh.yml", "tekst": "$(node tools/map-refresh/src/list-watched.ts)", "zamiana": "data", "testy": ["tools/map-refresh/test/steps.test.ts"] },
+  { "nazwa": "scalenie nie commituje tablic", "plik": "tools/merge-main.sh", "tekst": "git add -A -- \"${baked[@]}\"", "zamiana": "git add -A -- \"${baked[0]}\"", "testy": ["tools/orkiestracja/test/merge-main-tables.test.ts"] },
+  { "nazwa": "zamknięty PR się nie liczy", "plik": "tools/orkiestracja/status.sh", "tekst": "[ \"$ile\" = 0 ] || [ \"$ile\" = \"?\" ] || continue", "zamiana": ":", "testy": ["tools/orkiestracja/test/ci-status.test.ts"] }
+ ]
+}
