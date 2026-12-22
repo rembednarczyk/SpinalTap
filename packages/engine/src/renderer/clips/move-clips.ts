@@ -97,6 +97,8 @@ export const takeMoves = (rig: CharacterRig, t: Transform): void => {
 /** Seconds a move takes to come in over the pose under it, and to give way at its end. */
 const EASE_IN = 0.1;
 const EASE_OUT = 0.22;
+/** The uppercut gives way sooner: its fist up over the blow, she goes back to the stance all the rest of the recovery. */
+const UPPERCUT_OUT = 0.5;
 /** A flying kick lands: seconds after its blow from which only as much of it stays as she is off the ground. */
 const AIR_OUT = 0.1;
 
@@ -109,7 +111,7 @@ const smooth = (t: number): number => {
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
   const left = swingEnd(sw.windup, sw.recovery) - sw.elapsed;
-  const ease = smooth(Math.min(sw.elapsed / EASE_IN, left / EASE_OUT));
+  const ease = smooth(Math.min(sw.elapsed / EASE_IN, left / (id === "uppercut" ? UPPERCUT_OUT : EASE_OUT)));
   const up = id === "kickFlying" ? Math.max(rig.airBlend, 1 - smooth((sw.elapsed - sw.windup) / AIR_OUT)) : 1 - rig.airBlend;
   return ease * up * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
@@ -118,7 +120,7 @@ const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
 const RIG_THIGH = 0.44;
 const RIG_SHIN = 0.42;
 
-/** How far under the soles' ground the lower foot is in the figure's pose (m, 0 when none is). */
+/** How far under the soles' ground the lower foot is in the figure's pose (m, negative over it). */
 const footUnder = (rig: CharacterRig): number => {
   const b = rig.body;
   const turn = rotationOf(b);
@@ -129,13 +131,16 @@ const footUnder = (rig: CharacterRig): number => {
     return b.position.y + thigh.position.clone().applyRotationQuaternion(turn).y + down(q, RIG_THIGH) + down(shin, RIG_SHIN);
   };
   const ground = rig.legL.position.y - RIG_THIGH - RIG_SHIN;
-  return Math.max(0, ground - Math.min(ankle(rig.legL, rig.kneeL), ankle(rig.legR, rig.kneeR)));
+  return ground - Math.min(ankle(rig.legL, rig.kneeL), ankle(rig.legR, rig.kneeR));
 };
 
 /** Keeps the lower foot on the ground, `w` of the way: the rig's legs are not the clip's figure's, whose bent knees leave it some centimetres under. */
 const plant = (rig: CharacterRig, w: number): void => {
-  rig.body.position.y += footUnder(rig) * w;
+  rig.body.position.y += Math.max(0, footUnder(rig)) * w;
 };
+
+/** How much of the clip's lean a kick on the run keeps: driven in from a stand it leans far back, as nobody who runs on does. */
+const RUN_LEAN = 0.35;
 
 /** A move's turns are the figure's own, not laid on the stance's under it. */
 const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity() };
@@ -161,9 +166,10 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   }
   const flying = id === "kickFlying";
   const f = fightFrame(BODY_CLIPS[id], t, false, 0);
+  const chest = flying ? f.chest : Quaternion.Slerp(Quaternion.Identity(), f.chest, RUN_LEAN + (1 - RUN_LEAN) * still);
   // The simulation's jump carries the hips; a gun in the hands stays there.
   const arms = rig.melee ? 1 : 0;
-  const x = layPose(rig, flying ? { ...f, hips: Vector3.Zero() } : f, w, [arms, arms], true, { legs: false, over: UPRIGHT });
+  const x = layPose(rig, { ...f, chest, hips: flying ? Vector3.Zero() : f.hips }, w, [arms, arms], true, { legs: false, over: UPRIGHT });
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
@@ -180,11 +186,18 @@ const DODGE_OUT = 0.12;
 /** How much of the figure the dodge has, `t` seconds into it: all of it gone when the simulation's ends. */
 export const dodgeWeight = (t: number): number => smooth(Math.min(t / DODGE_IN, (DODGE_TIME - t) / DODGE_OUT));
 
-/** “Dodging”, `t` seconds into the simulation's step: ducked under a blow to the right as in the file, mirrored to the left. */
+/** How far each foot goes out to its side half way through the dodge (leg lengths): the clip ducks on the spot, the simulation takes her 1.2 m. */
+const STRIDE = 0.3;
+
+/** “Dodging”, `t` seconds into the simulation's step: ducked under a blow to the right as in the file, mirrored to the left, the feet stepping apart and together again. */
 export const dodgeFrame = (t: number, side: 1 | -1): BodyFrame => {
   const clip = BODY_CLIPS.sidestep;
-  const f = sampleBody(clip, (Math.min(DODGE_TIME, t) / DODGE_TIME) * clip.cycle, false);
-  return side > 0 ? f : mirrorFrame(f);
+  const share = Math.min(DODGE_TIME, t) / DODGE_TIME;
+  const f = sampleBody(clip, share * clip.cycle, false);
+  const out = STRIDE * Math.sin(Math.PI * share);
+  // Per leg the hip, the knee, the ankle and the toes, the left leg first: the knee goes half as far out as the foot.
+  const legs = f.legs.map((v, i) => (i % 3 === 0 ? v + (i < 12 ? -1 : 1) * out * ([0, 0.5, 1, 1][(i % 12) / 3] ?? 0) : v));
+  return side > 0 ? { ...f, legs } : mirrorFrame({ ...f, legs });
 };
 
 /** The sidestep dodge (`takeMoves`) over the whole figure; returns the hips' sideways shift. */
@@ -194,6 +207,7 @@ export const poseDodge = (rig: CharacterRig): number => {
   const w = dodgeWeight(dodge.t) * (1 - rig.airBlend) * (1 - rig.knockout);
   if (w < 1e-3) return 0;
   const x = layPose(rig, dodgeFrame(dodge.t, dodge.side), w, [1, 1], true, { over: UPRIGHT });
-  plant(rig, w);
+  // The feet apart, the hips come down for them to stay on the ground.
+  rig.body.position.y += footUnder(rig) * w;
   return x;
 };

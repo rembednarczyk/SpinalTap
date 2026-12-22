@@ -112,6 +112,48 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
     }
   });
 
+  it("both hands are fists in a fist fight, a baton leaves the left one open", () => {
+    const r = fighter("closed");
+    expect([...r.fist]).toEqual([1, 1]);
+    r.fists = false;
+    frame(r);
+    expect(r.fist[0]).toBe(0);
+  });
+
+  it("the kick on the run hardly leans her back: she runs on under it", () => {
+    const back = (motion: Motion): number => {
+      const r = fighter("lean", motion);
+      let most = 0;
+      startSwing(r, 2, 0.3, 0.65, { move: "kick", own: true });
+      for (let t = 0; t < 0.6; t += DT) {
+        frame(r, motion);
+        r.root.computeWorldMatrix(true);
+        most = Math.max(most, -Vector3.TransformNormal(Vector3.Up(), r.body.computeWorldMatrix(true)).z);
+      }
+      return Math.asin(most);
+    };
+    expect(back({ speed: 6 })).toBeLessThan(0.25);
+    expect(back({ speed: 6 })).toBeGreaterThan(0.05);
+    expect(back({})).toBeGreaterThan(0.3);
+  });
+
+  it("the uppercut leaves the fist up over the blow and goes back to the stance over the last half second", () => {
+    const [r, twin] = [fighter("up"), fighter("up")];
+    startSwing(r, 2, 0.45, 0.7, { move: "heavy", own: true });
+    const off: number[] = [];
+    for (let i = 0; i < Math.round(1.15 / DT); i++) {
+      for (const g of [r, twin]) frame(g);
+      off.push(Vector3.Distance(at(r, r.wristR), at(twin, twin.wristR)));
+      // Never round behind the head, as the end of the file has it.
+      if (i * DT > 0.45) expect(at(r, r.wristR).z, `${(i * DT).toFixed(2)} s`).toBeGreaterThan(at(r, r.head).z - 0.1);
+    }
+    const t = (s: number) => off[Math.round(s / DT) - 1]!;
+    // Still up a quarter of a second after the blow, most of the way back 0.15 s before the end.
+    expect(t(0.7)).toBeGreaterThan(0.5);
+    expect(t(1)).toBeLessThan(0.35);
+    expect(t(1.12)).toBeLessThan(0.03);
+  });
+
   it("a gunner whose magazine ran dry kicks with the gun kept in its hands, and its blow ends", () => {
     const gunner = (name: string): CharacterRig => {
       const g = buildHeroine(scene, materials, name);
@@ -154,6 +196,20 @@ describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
       for (const g of [r, twin]) frame(g, { guard: 1 });
       expect(Vector3.Distance(at(r, r.head), at(twin, twin.head))).toBeLessThan(0.03);
     }
+  });
+
+  it("steps the feet apart under her and together again, both on the ground", () => {
+    const r = fighter("step");
+    const apart: number[] = [];
+    for (let t = 0; t < DODGE_TIME; t += DT) {
+      takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
+      frame(r, { guard: 1 });
+      apart.push(at(r, r.kneeR, SHIN).x - at(r, r.kneeL, SHIN).x);
+    }
+    const mid = apart[Math.round(apart.length / 2)]!;
+    expect(mid).toBeGreaterThan(0.55);
+    expect(mid).toBeLessThan(1);
+    expect(apart.at(-1)!).toBeLessThan(0.45);
   });
 
   it("keeps the side it began to, however she turns in it", () => {

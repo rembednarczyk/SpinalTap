@@ -94,8 +94,8 @@
   {
    "nazwa": "unik zawsze w prawo",
    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "return side > 0 ? f : mirrorFrame(f);",
-   "zamiana": "return f;"
+   "tekst": "return side > 0 ? { ...f, legs } : mirrorFrame({ ...f, legs });",
+   "zamiana": "return { ...f, legs };"
   },
   {
    "nazwa": "unik dłuższy od symulacji",
@@ -196,7 +196,7 @@
   {
    "nazwa": "stopy bez podłoża",
    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "  rig.body.position.y += footUnder(rig) * w;\n",
+   "tekst": "  rig.body.position.y += Math.max(0, footUnder(rig)) * w;\n",
    "zamiana": ""
   },
   {
@@ -306,6 +306,48 @@
    "plik": "packages/engine/src/renderer/screen-fx.ts",
    "tekst": "effect.recovery, effect.move);",
    "zamiana": "effect.recovery);"
+  },
+  {
+   "nazwa": "UPPERCUT_OUT w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const UPPERCUT_OUT = 0.5;",
+   "zamiana": "const UPPERCUT_OUT = 0.25;"
+  },
+  {
+   "nazwa": "UPPERCUT_OUT w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const UPPERCUT_OUT = 0.5;",
+   "zamiana": "const UPPERCUT_OUT = 1.5;"
+  },
+  {
+   "nazwa": "RUN_LEAN w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RUN_LEAN = 0.35;",
+   "zamiana": "const RUN_LEAN = 0.17;"
+  },
+  {
+   "nazwa": "RUN_LEAN w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const RUN_LEAN = 0.35;",
+   "zamiana": "const RUN_LEAN = 1.05;"
+  },
+  {
+   "nazwa": "STRIDE w dół",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const STRIDE = 0.3;",
+   "zamiana": "const STRIDE = 0.15;"
+  },
+  {
+   "nazwa": "STRIDE w górę",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "const STRIDE = 0.3;",
+   "zamiana": "const STRIDE = 0.9;"
+  },
+  {
+   "nazwa": "lewa dłoń otwarta w bójce",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "    if (rig.fists) rig.fist[0] = 1;\n    else if",
+   "zamiana": "    if"
   }
  ]
 }

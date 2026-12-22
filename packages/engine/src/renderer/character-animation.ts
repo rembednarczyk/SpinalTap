@@ -260,7 +260,9 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   if (rig.aiming && rig.drawn >= 0.5) {
     rig.fist[1] = 1;
     // The support hand under a raised pistol half closes round the other.
-    if (!rig.melee && !rig.leftHold) rig.fist[0] = 0.5 * smooth(Math.min(1, Math.max(0, rig.aim)));
+    // Bare fists are both closed.
+    if (rig.fists) rig.fist[0] = 1;
+    else if (!rig.melee && !rig.leftHold) rig.fist[0] = 0.5 * smooth(Math.min(1, Math.max(0, rig.aim)));
   }
   const w = holdWeight(rig);
   if (w <= 0) pointPistol(rig);
