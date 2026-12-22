@@ -450,11 +450,11 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "TURN_BRAKE ×0.5",
+      "nazwa": "TURN_BRAKE ×0.5 (stara stała, w zawrotce bez skutku: od ok. 13 m/s decyduje turnBrakeWay, wolniejsze auta i tak zdążą)",
       "plik": "packages/sim/src/systems/traffic-system.ts",
       "tekst": "const TURN_BRAKE = 12;",
       "zamiana": "const TURN_BRAKE = 6;",
-      "oczekiwanie": "pada"
+      "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "TURN_BRAKE ×3",
