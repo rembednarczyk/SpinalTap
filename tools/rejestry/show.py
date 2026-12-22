@@ -19,6 +19,7 @@ HELP = """Rejestry glitchy, topografii i backlogu: indeks, odczyt wpisu, zapisy 
 Użycie: python3 -I tools/rejestry/rej.py <polecenie> … (pnpm rej:index = polecenie index)
   index [--dzis D.MM] [--stdout]   przelicza docs/rejestry-indeks.md (z --stdout drukuje)
   show ID [--pola status,klucze]   sam wpis G-NNN (rejestr i archiwum), T-NNN albo B-N, z numerami linii
+  paczka G-NNN                     otwarte glitche, które mogą zależeć od podanego, z powodem (decyzja 22.12)
   g-new, g-keys, g-status, g-note, g-archive, g-sieve, t-new, t-append, b-append, replace, normalize:
                                    zapisy rejestru, składnia w nagłówku rej.py
   g-dup [--dni 3]                  numery G i T z różnymi tytułami w gałęziach origin/* z 3 dni (G-1822)
@@ -26,7 +27,7 @@ Numer g-new i t-new: najwyższy z bieżących plików i gałęzi origin/* + 1, t
 Wejście: docs/glitches.md, docs/glitches-archiwum.md, docs/topografia.md, docs/backlog.md, docs/decyzje.md
   w bieżącym katalogu (uruchamiaj z katalogu repozytorium).
 Wyjście: jedna linia wyniku zapisu; show: „ID plik:od-do”, potem „linia: treść”.
-Kody: 0 gotowe, 1 brak wpisu (show), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument."""
+Kody: 0 gotowe, 1 brak wpisu (show, paczka), zdublowany numer (g-dup) albo błąd zapisu, 2 zły argument."""
 
 
 def fold(s):
