@@ -99,21 +99,18 @@ const comb = (k: Work): void => {
   const eave = fr.f.eave - fr.f.b.base;
   const foot = Math.max(k.floor(k.rows) + 0.8 * k.storey + 0.2, eave - 1.25);
   if (eave - TUBE_CLEAR - foot > 0.12) ribs(fr, "fin", 0.45, fr.w.length - 0.45, foot, eave - TUBE_CLEAR, 0.13, 0.6, colors.metal);
-  // And between the first storey's windows, a radiator on a pier with a line of its heat at the foot: none beside a balcony, where it read as the end of its rail.
+  // And between the first storey's windows, a radiator on a pier with a line of its heat at the foot: none beside a balcony's bay, where it read as the end of its rail.
   const balconies = fr.taken.all.filter((h) => h.what === "balcony");
   for (let c = 1; c < k.bays; c++) {
     const [u0, u1] = [c * k.bay - 0.3, c * k.bay + 0.3];
     const [y0, y1] = [k.floor(1) + 0.3 * k.storey, k.floor(1) + 0.74 * k.storey];
-    if (balconies.some((h) => h.u0 < u1 + BESIDE && h.u1 > u0 - BESIDE && h.y0 < y1 && h.y1 > y0 - 0.6)) continue;
+    if (balconies.some((h) => h.u0 < (c + 1) * k.bay && h.u1 > (c - 1) * k.bay && h.y0 < y1 && h.y1 > y0 - 0.6)) continue;
     if (!fr.open(u0 - 0.05, u1 + 0.05, y0 - 0.1, y1 + 0.05, 0.16)) continue;
     fr.box("fin", u0, u1, y1 - 0.06, y1, 0.14, colors.light);
     ribs(fr, "fin", u0, u1, y0, y1 - 0.06, 0.16, 0.2, colors.light);
     fr.box("glow", u0 + 0.04, u1 - 0.04, y0 - 0.05, y0 - 0.01, 0.06, colors.glow, { faces: "tb" });
   }
 };
-/** How near a balcony's end no radiator hangs on a comb's wall (m). */
-const BESIDE = 0.5;
-
 /** Where a corner pilaster stands beside a drainpipe a quarter of a metre from the wall's end (m). */
 const PAST_PIPE = 0.405;
 

@@ -7,6 +7,7 @@ import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
 import { groundGlass } from "../src/renderer/mapcity/door-slots";
+import { SHEET } from "../src/renderer/mapcity/facade2077/openings";
 import { stuccoOf } from "../src/renderer/mapcity/facade2077/family";
 import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
 import { FRAME_GAP, OVERHEAD, REACH } from "../src/renderer/mapcity/facade2077/parts";
@@ -242,10 +243,33 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
       const balconies = blocks.filter((b) => b.part === "balcony");
       for (const r of blocks.filter((b) => b.part === "fin" && b.y0 > c.f.ground + 0.5 && b.y1 < c.f.ground + 4 && b.to === 0.14)) {
         radiators++;
-        for (const b of balconies) if (b.y0 < r.y1 && b.y1 > r.y0) expect(Math.max(b.u0 - r.u1, r.u0 - b.u1), say(c, r)).toBeGreaterThanOrEqual(0.45);
+        for (const b of balconies) if (b.y0 < r.y1 && b.y1 > r.y0) expect(Math.max(b.u0 - r.u1, r.u0 - b.u1), say(c, r)).toBeGreaterThanOrEqual(1);
       }
     });
     expect(radiators).toBeGreaterThan(1);
+  });
+
+  it("makes the small pieces of a size that holds still from across the street and reads as what it is", () => {
+    const all = planned().flatMap((c) => [...c.built.values()].flat().map((b) => ({ c, b })));
+    for (const { c, b } of all.filter((x) => x.b.part === "fin" && x.b.y1 - x.b.y0 > 0.1)) {
+      expect(b.u1 - b.u0, say(c, b)).toBeGreaterThanOrEqual(0.08);
+      if (b.to !== 0.14) expect(b.u1 - b.u0, say(c, b)).toBeLessThanOrEqual(0.12);
+    }
+    // A post with its spike: from a knee's height to a child's.
+    const posts = all.filter((x) => x.b.part === "post").map((x) => x.b);
+    for (let i = 0; i < posts.length; i += 2) {
+      expect(posts[i + 1]!.y1 - posts[i]!.y0).toBeGreaterThanOrEqual(0.5);
+      expect(posts[i + 1]!.y1 - posts[i]!.y0).toBeLessThanOrEqual(0.8);
+    }
+    // The lace's second try is still a balcony: a forearm deep at least, and one hangs there.
+    const depths = planned().filter((c) => c.d.family === "lace").flatMap((c) => [...c.built.values()].flat()).filter((b) => b.part === "balcony" && b.y1 - b.y0 > 1).map((b) => b.to);
+    expect(Math.min(...depths)).toBeGreaterThanOrEqual(0.4);
+    expect(Math.min(...depths)).toBeLessThanOrEqual(0.6);
+    // No scrap of a plate over the shop windows, and one over the long ones.
+    const sheets = all.filter((x) => x.b.part === "sheet").map((x) => x.b.u1 - x.b.u0);
+    expect(Math.min(...sheets)).toBeGreaterThanOrEqual(1.5);
+    expect(SHEET).toBeGreaterThanOrEqual(1.3);
+    expect(SHEET).toBeLessThanOrEqual(2);
   });
 
   it("draws nothing inside a capsule", () => {

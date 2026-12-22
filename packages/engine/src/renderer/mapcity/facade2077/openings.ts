@@ -155,7 +155,7 @@ const backings = (fr: Front, colors: FrontColors): void => {
 };
 
 /** The least width of a plate over a shop window (m): a shorter one read as a piece left over. */
-const SHEET = 1.5;
+export const SHEET = 1.5;
 
 /** What fills the strip over the shop windows where no board hangs. */
 const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): void => {
