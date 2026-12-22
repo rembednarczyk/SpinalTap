@@ -80,7 +80,7 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null });
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null, look: this.cityLook });
       if (city) this.detailed.add(m);
       return m;
     });
@@ -97,7 +97,7 @@ export class ToonMaterials {
     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}`;
     return this.cached(key, () => {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key) });
+      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key), look: this.cityLook });
       if (options.doubleSided) m.backFaceCulling = false;
       if (options.layer) {
         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
@@ -116,7 +116,7 @@ export class ToonMaterials {
     return this.cached(`city:${palette.uniqueId}`, () => {
       // The swatches' detail layers (ADR-0092 stage 2), when the kit has its code texture.
       const detail = codes ? [...this.detail.binding, ["detailKit", codes] as const] : null;
-      const m = createToonMaterial(this.scene, "cityKit", PRESETS.cityKit, { texture: palette as Texture, extra: ["CITYKIT"], env: this.env.bindingFor("cityKit"), detail });
+      const m = createToonMaterial(this.scene, "cityKit", PRESETS.cityKit, { texture: palette as Texture, extra: ["CITYKIT"], env: this.env.bindingFor("cityKit"), detail, look: this.cityLook });
       if (detail) this.detailed.add(m);
       m.setFloat("selfLit", 1);
       return m;

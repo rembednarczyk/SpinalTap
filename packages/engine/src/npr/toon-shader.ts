@@ -1,6 +1,7 @@
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
+import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
 import { WET_REFLECTION_GLSL } from "./wet-reflection";
@@ -501,7 +502,7 @@ void main(void) {
   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
 #if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
-#else
+${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);
 #endif
 }

@@ -2,6 +2,8 @@ import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMateri
 import type { ToonPreset } from "./presets";
 import { ditherOf } from "./body-dither";
 import type { DetailBinding } from "./detail-textures";
+import { type CityLook, TODAY_LOOK } from "./city-look";
+import { PAINTED_INK } from "./painted-ink";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
 
 const UNIFORMS = [
@@ -61,6 +63,8 @@ export interface ToonMaterialSpec {
   readonly env?: ToonEnvBinding | null;
   /** The detail textures (ADR-0092), for the city's facades and ground. */
   readonly detail?: DetailBinding | null;
+  /** The parts of the trial look compiled in (ADR-0143). */
+  readonly look?: CityLook;
 }
 
 /**
@@ -68,7 +72,7 @@ export interface ToonMaterialSpec {
  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
  */
 export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
-  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null } = spec;
+  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null, look = TODAY_LOOK } = spec;
   const m = new ShaderMaterial(
     `toon-${name}`,
     scene,
@@ -86,6 +90,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...extra,
         ...(env ? ["ENV_REFLECT"] : []),
         ...(detail ? ["DETAIL"] : []),
+        ...(look.ink ? [PAINTED_INK] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
     },
