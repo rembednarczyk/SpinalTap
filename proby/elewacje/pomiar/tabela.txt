@@ -1,0 +1,12 @@
+| 130 klinika | 42 089 | **1 758** | opaska 216, parapet 120, naczółek 160, balkon 170, gzyms 114, naroża 380, attyka 310, portal 130, lukarna 17, skrzynia 66, oranżeria 75 |
+| 129 RAMEN | 28 066 | **1 186** | opaska 162, parapet 90, naczółek 120, balkon 144, gzyms 96, naroża 380, szczyt 112, skrzynia 82 |
+| 127 PACHINKO | 29 035 | **754** | opaska 162, naczółek 120, gzyms 93, pilaster 88, tralki paskowe 166, skrzynia 50, oranżeria 75 |
+| 131 SIEĆ PLASTER | 49 436 | **1 118** | opaska 144, naczółek 160, balkon 144, gzyms 127, pilaster 110, tralki paskowe 234, lukarna 17, skrzynia 82, oranżeria 100 |
+| 134 | 41 708 | **880** | opaska 180, parapet 100, naczółek 100, gzyms 144, pilaster 132, skrzynia 99, oranżeria 125 |
+| 95 lombard  hotel | 80 070 | **1 712** | opaska 216, parapet 120, naczółek 160, balkon 144, gzyms 216, pilaster 176, attyka 581, skrzynia 99 |
+| 97 Neon Koi | 95 977 | **2 495** | opaska 324, naczółek 360, balkon 496, gzyms 233, naroża 380, szczyt 336, lukarna 34, skrzynia 132, oranżeria 200 |
+| 96 Kusuri | 40 984 | **907** | opaska 180, naczółek 200, balkon 144, gzyms 135, pilaster 132, lukarna 17, skrzynia 99 |
+| 126 SETKA KROTEK | 88 060 | **1 686** | opaska 252, naczółek 280, balkon 144, gzyms 200, attyka 594, lukarna 51, skrzynia 165 |
+| 111 OBRĄCZKI | 42 670 | **1 089** | opaska 72, naczółek 80, gzyms 118, naroża 380, attyka 323, skrzynia 116 |
+| 161 | 46 001 | **950** | opaska 180, naczółek 200, gzyms 143, pilaster 132, szczyt 112, lukarna 51, skrzynia 132 |
+| 84 Urząd Miasta | 41 272 | **2 419** | opaska 468, parapet 260, balkon 170, gzyms 355, pilaster 176, tralki paskowe 690, portal 130, lukarna 170 |

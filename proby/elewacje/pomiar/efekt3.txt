@@ -1,0 +1,47 @@
+baza 152
+5 m, px elewacji 645293
+20 m, px elewacji 150687
+60 m, px elewacji 6393
+element | wersja | trójkąty | % pikseli elewacji zmienionych: 5 dzień/noc, 20 dzień/noc, 60 dzień/noc | siła 5 20 60 (dzień)
+ościeże wcięte 20 cm | oszczędna | 204 | 11.0/7.7  10.2/6.3  25.8/23.9 | 5.4 4.9 10.1
+opaska okna (12) | oszczędna | 216 | 6.8/6.0  11.3/9.9  26.8/26.0 | 2.7 5.4 6.1
+opaska okna (12) | kit | 808 | 8.9/8.0  12.2/11.0  25.1/22.9 | 3.3 6.1 4.7
+parapet (12) | oszczędna | 120 | 7.7/4.7  5.6/3.1  4.6/4.1 | 4.0 3.2 1.4
+parapet (12) | kit | 360 | 5.2/4.0  3.7/2.9  4.5/4.2 | 2.8 2.2 1.6
+naczółek (8) | oszczędna | 156 | 4.0/2.7  6.4/3.9  5.9/4.9 | 1.8 3.2 1.3
+naczółek (8) | kit | 5900 | 4.6/4.3  8.8/8.0  11.4/10.2 | 2.0 4.0 3.0
+zwornik (4) | oszczędna | 40 | 0.0/0.0  0.6/0.5  1.6/1.3 | 0.0 0.2 0.3
+zwornik (4) | kit | 80 | 0.0/0.0  0.6/0.5  1.6/1.4 | 0.0 0.3 0.3
+płycina podokienna (12) | oszczędna | 24 | 2.0/1.6  2.7/1.4  2.7/1.3 | 0.1 0.2 0.2
+płycina podokienna (12) | kit | 384 | 1.8/1.5  1.9/1.4  3.5/3.3 | 0.8 1.0 0.7
+balkon 3,4 m kuty (1) | oszczędna | 170 | 8.0/5.3  5.5/3.5  7.7/6.8 | 4.1 3.0 2.7
+balkon 3,4 m kuty (1) | kit | 9656 | 8.1/5.7  6.2/4.2  8.6/8.0 | 4.3 3.5 3.2
+balkoniki 1 oś (3) | oszczędna | 372 | 28.1/17.0  8.7/5.6  10.6/9.9 | 15.8 5.2 4.3
+balkoniki 1 oś (3) | kit | 14838 | 28.8/18.0  9.8/6.9  13.3/12.8 | 16.4 6.1 5.8
+kroksztyny pod gzymsem | oszczędna | 112 | 0.0/0.0  1.4/0.8  1.7/1.8 | 0.0 0.6 0.6
+kroksztyny pod gzymsem | kit | 1002 | 0.0/0.0  6.9/4.4  7.0/6.0 | 0.0 3.5 2.7
+gzyms wieńczący 3 stopnie + kroksztyny | oszczędna | 114 | 0.0/0.0  6.3/3.6  6.0/5.9 | 0.0 3.4 2.2
+gzyms wieńczący 3 stopnie + kroksztyny | kit | 1002 | 0.0/0.0  6.9/4.4  7.0/6.0 | 0.0 3.5 2.7
+opaska łukowa maskująca prostokąt (12) | oszczędna | 396 | 7.1/6.3  11.9/10.7  27.0/25.8 | 2.8 5.5 6.6
+naroża boniowane | oszczędna | 380 | 0.9/0.8  2.9/2.4  6.3/7.5 | 0.6 2.1 1.6
+naroża boniowane | kit | 720 | 0.6/0.5  2.2/1.8  4.6/4.5 | 0.4 1.5 1.3
+bonie parteru | oszczędna | 240 | 3.3/1.6  1.5/0.5  0.8/0.9 | 2.0 0.9 0.3
+bonie parteru | kit | 720 | 3.2/2.4  2.0/1.6  3.4/3.8 | 1.8 1.3 0.8
+pilastry wielkie (5) | oszczędna | 110 | 9.1/8.3  17.2/16.1  37.9/32.6 | 2.8 6.8 7.4
+pilastry wielkie (5) | kit | 1015 | 8.5/8.0  15.9/15.5  36.2/32.3 | 3.0 6.9 7.0
+attyka lubelska | oszczędna | 308 | 0.0/0.0  8.9/6.9  16.5/16.0 | 0.0 4.0 4.6
+attyka lubelska | kit | 3116 | 0.0/0.0  10.1/5.9  17.6/16.8 | 0.0 4.5 4.9
+szczyt falisty | oszczędna | 112 | 0.0/0.0  6.9/6.3  12.7/12.6 | 0.0 2.9 4.3
+szczyt falisty | kit | 954 | 0.0/0.0  7.4/6.3  14.9/14.9 | 0.0 3.3 5.0
+portal | oszczędna | 130 | 26.5/22.2  7.8/7.0  11.7/11.7 | 9.2 2.7 3.5
+sieć stiukowa (9 pól, tekstura) | oszczędna | 0 | 2.0/2.0  2.6/2.6  2.6/2.6 | 0.6 0.7 0.7
+lukarny (3) | oszczędna | 51 | 0.0/0.0  2.6/1.4  11.2/9.9 | 0.0 1.5 5.3
+lukarny (3) | kit | 636 | 0.0/0.0  2.5/1.3  10.5/9.6 | 0.0 1.4 4.5
+wykusz 2 kondygnacje (1) | oszczędna | 78 | 11.7/10.5  8.2/7.5  17.0/19.4 | 7.1 5.1 7.6
+nadbudowa: skrzynia | oszczędna | 122 | 0.0/0.0  16.3/10.4  70.2/65.5 | 0.0 9.1 29.2
+nadbudowa: skrzynia | kit | 9794 | 0.0/0.0  17.7/7.3  99.6/72.6 | 0.0 12.0 52.1
+nadbudowa: oranżeria | oszczędna | 186 | 0.0/0.0  10.6/5.9  62.4/55.6 | 0.0 6.0 29.1
+nadbudowa: oranżeria | kit | 8294 | 0.0/0.0  16.0/4.5  90.3/15.9 | 0.0 11.4 63.3
+zestaw bez dachu (oszczędny) | oszczędna | 906 | 44.9/36.9  36.7/28.8  54.8/52.6 | 18.1 18.0 15.9
+zestaw bez dachu (oszczędny) | kit | 17856 | 44.4/37.9  38.2/32.1  55.6/51.6 | 17.7 18.3 15.9
+nadbudowa: skrzynia i oranżeria | kit | 16002 | 0.0/0.0  18.1/7.2  141.7/64.3 | 0.0 12.3 87.0
