@@ -13,11 +13,15 @@ import {
   loadGltfPlugin,
 } from "../babylon";
 import type { CastKey } from "@seki/core";
+import { markSolid } from "../npr/cut-outs";
 import { applyOutline } from "../npr/outline";
+import type { Leggings } from "../npr/toon-material-factory";
+import { leggingsOn } from "./model-coverings";
 import type { PresetName } from "../npr/presets";
 import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
+import { mayHaveHoles } from "./model-holes";
 import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
 import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
@@ -50,6 +54,11 @@ export interface CharacterModelSpec {
    * (`donorFiles`, ADR-0076 stage 4a): set on any of its cast entries.
    */
   readonly lends?: boolean;
+  /**
+   * The named character is a child (a pool's children are the `child` pool): on whatever file, the
+   * body has no springs of its own (`hasStillBody`, G-2005).
+   */
+  readonly child?: boolean;
   /** Shorts under the file's skirt, in its cloth (ADR-0125 4b2a); nothing on a figure in trousers. */
   readonly shorts?: boolean;
 }
@@ -142,7 +151,14 @@ export interface SourceMaterial {
    * cloth of one cut shares its UV layout, of another not (ADR-0076 stage 3). Null for other files.
    */
   readonly cut: string | null;
+  /** The cloth that closes a one-piece's cut-out panels (`mori.vrm`'s shoulders and thighs), or null. */
+  readonly lining: string | null;
+  /** The same cloth on the legs of that file's skin, over its stockings; null for the rest. */
+  readonly leggings: Leggings | null;
 }
+
+/** The deep navy of `mori.vrm`'s own panels, for the ones the file cuts out of the dress. */
+export const ONE_PIECE_LINING = "#101a3c";
 
 export type ModelPart = "skin" | "hair" | "brow" | "torso" | "legs" | "tie";
 
@@ -192,6 +208,8 @@ export const readSourceMaterial = (material: unknown): SourceMaterial => {
     part: partOf(m?.name ?? ""),
     family: /^([FM]\d\d)_/.exec(m?.name ?? "")?.[1] ?? null,
     cut: /^([FM]\d\d_\d{3})_/.exec(m?.name ?? "")?.[1] ?? null,
+    lining: mode >= 1 && /onepi/i.test(m?.name ?? "") ? ONE_PIECE_LINING : null,
+    leggings: null,
   };
 };
 
@@ -215,10 +233,15 @@ export const convertModelMaterials = (container: AssetContainer, materials: Toon
   const dropped: AbstractMesh[] = [];
   const read = new Set<BaseTexture>();
   let nextDataId = 0;
+  const lining = container.meshes.map((m) => (m.material ? readSourceMaterial(m.material).lining : null)).find((l) => l !== null);
   for (const mesh of container.meshes) {
     if (!mesh.material || mesh.getTotalVertices() === 0) continue;
     if (!vertexColors && mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) (mesh as Mesh).removeVerticesData(VertexBuffer.ColorKind);
-    const source = readSourceMaterial(mesh.material);
+    // The loader marks a mesh with COLOR_0 as blended by it: `kaito.vrm` drew after everything solid and
+    // without its depth, so its front hair and irises lay behind the face and no ink was drawn (G-2006).
+    if (!vertexColors) mesh.hasVertexAlpha = false;
+    const own = readSourceMaterial(mesh.material);
+    const source = lining && own.part === "skin" ? { ...own, leggings: leggingsOn(mesh, lining, true) } : own;
     replaced.add(mesh.material);
     if (source.hidden) {
       dropped.push(mesh);
@@ -417,6 +440,10 @@ export class ModelLibrary {
           source = new Uint8Array(bytes);
         }
         const container = await LoadAssetContainerAsync(source, this.scene, { pluginExtension: extension ?? (typeof source === "string" ? undefined : ".glb") });
+        for (const m of container.materials) {
+          const { texture } = readSourceMaterial(m);
+          if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
+        }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
         const loaded = { container, springs, expressions };
         this.ready.set(spec.url, loaded);

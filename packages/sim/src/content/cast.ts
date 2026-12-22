@@ -17,6 +17,8 @@ export const CAST_OF_SPAWN: Readonly<Record<string, CastKey>> = {
   kurosawa: "kurosawa",
   // Act III on the Castle (ADR-0095): Kurosawa again, by the Trinity Chapel.
   "kurosawa-castle": "kurosawa",
+  // The archivist of Kagami by the Chapel's core (ADR-0095): a role, no name, but always the same woman.
+  archivist: "archivist",
   fumiko: "fumiko",
   kenta: "kenta",
   goro: "goro",
@@ -53,7 +55,7 @@ export const CAST_OF_SPAWN: Readonly<Record<string, CastKey>> = {
  * The people of the story without a name (ADR-0076 stage 2): a role and a look of their own. Every
  * other one is named, and its corpse stays (ADR-0119 E5, `ActorDef.corpse: "keep"`).
  */
-export const UNNAMED_CAST: ReadonlySet<CastKey> = new Set<CastKey>(["barman", "koi-regular-1", "koi-regular-2", "salaryman", "gull-guard"]);
+export const UNNAMED_CAST: ReadonlySet<CastKey> = new Set<CastKey>(["barman", "koi-regular-1", "koi-regular-2", "salaryman", "gull-guard", "archivist"]);
 
 /** Is the character a spawn key plays (or a street scene's `npcKey`) one with a name in the story? */
 export const isNamedCast = (key: string): boolean => {
