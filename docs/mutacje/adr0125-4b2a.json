@@ -251,42 +251,6 @@
    ]
   },
   {
-   "nazwa": "RAISED w dół",
-   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "const RAISED = -0.6;",
-   "zamiana": "const RAISED = -0.3;",
-   "testy": [
-    "packages/engine/test/move-clips.test.ts"
-   ]
-  },
-  {
-   "nazwa": "RAISED w górę",
-   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "const RAISED = -0.6;",
-   "zamiana": "const RAISED = -1.8;",
-   "testy": [
-    "packages/engine/test/move-clips.test.ts"
-   ]
-  },
-  {
-   "nazwa": "RISING w dół",
-   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "const RISING = 9;",
-   "zamiana": "const RISING = 4.5;",
-   "testy": [
-    "packages/engine/test/move-clips.test.ts"
-   ]
-  },
-  {
-   "nazwa": "RISING w górę",
-   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-   "tekst": "const RISING = 9;",
-   "zamiana": "const RISING = 27;",
-   "testy": [
-    "packages/engine/test/move-clips.test.ts"
-   ]
-  },
-  {
    "nazwa": "stopy bez podłoża",
    "plik": "packages/engine/src/renderer/clips/move-clips.ts",
    "tekst": "  rig.body.position.y += Math.max(0, footUnder(rig)) * w;\n",

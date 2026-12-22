@@ -69,6 +69,9 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     const [hip, , foot] = leg().joints;
     const p = at(leg().joints[joint]!);
     expect(inFrame(p), p.toString()).toBe(true);
+    // Where the view has the blow land, her own leg's length counted in.
+    const lands = joint === 1 ? new Vector3(-0.05, -0.13, 0.6) : new Vector3(0, -0.2, 1.05);
+    expect(Vector3.Distance(p, lands), p.toString()).toBeLessThan(0.08);
     // Under the crosshair, not over it, and the hip out of the frame, from where the leg comes.
     expect(p.y).toBeLessThan(-0.05);
     expect(inFrame(at(hip!))).toBe(false);
@@ -88,6 +91,16 @@ describe("her kick in first person (ADR-0125 4b2a)", () => {
     expect(fist(0.45, "heavy").fore.y).toBeGreaterThan(0.6);
     expect(fist(0.45).fore.y).toBeLessThan(0.4);
     expect(fist(0.45, "heavy").at.y).toBeGreaterThan(fist(0.3, "heavy").at.y + 0.15);
+  });
+
+  it("the fists come in before the chest and down a little as the leg goes out", () => {
+    const fists = (guard: number, elapsed: number | null) => fistsInView(Vector3.Zero(), guard, elapsed === null ? null : { strike: 2, windup: WINDUP, recovery: RECOVERY, elapsed, move: "kick" });
+    const [rest, kick] = [fists(0, null), fists(0, WINDUP * 0.9)];
+    for (const side of ["right", "left"] as const) {
+      expect(kick[side].at.y - rest[side].at.y).toBeCloseTo(-0.05, 2);
+      expect(kick[side].at.x / rest[side].at.x).toBeCloseTo(0.65, 1);
+      expect(fists(1, null)[side].at.x / rest[side].at.x).toBeCloseTo(0.65, 6);
+    }
   });
 
   it("the leg comes up from under in the first 0.2 s and sinks back over the last 0.3 s", () => {

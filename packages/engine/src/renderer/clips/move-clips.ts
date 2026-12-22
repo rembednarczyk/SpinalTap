@@ -31,11 +31,6 @@ export const moveClipOf = (move: MeleeMove, own: boolean, air: boolean): MoveCli
 const legAt = (f: BodyFrame, joint: number): Vector3 => new Vector3(f.legs[joint * 3]!, f.legs[joint * 3 + 1]!, f.legs[joint * 3 + 2]!).addInPlace(f.hips);
 const KNEE_L = 1;
 const ANKLE_L = 2;
-/** A foot lower than this against the standing hips (leg lengths) stands or lands, it does not strike. */
-const RAISED = -0.6;
-
-/** The uppercut's fist strikes while it goes up at least this fast (upper arms and forearms a second); after it the fist only comes back to the guard. */
-const RISING = 9;
 
 /** The right fist of a frame against its shoulder (each of the arm's bones 1 long), in the figure's frame. */
 const rightFist = (id: MoveClipId, t: number): Vector3 => {
@@ -44,19 +39,17 @@ const rightFist = (id: MoveClipId, t: number): Vector3 => {
   return dir(9).addInPlace(dir(12));
 };
 
-/** How far out ahead the striking limb is `t` seconds into its clip: the left knee, the left foot while raised, the right fist on its way up. */
+/** How far out ahead the striking limb is `t` seconds into its clip: the left knee, the left foot, the right fist on its way up (after it, it only comes back to the guard). */
 const strikeOut = (id: MoveClipId, t: number): number => {
   if (id === "uppercut") {
     const fist = rightFist(id, t);
     const step = BODY_CLIPS.uppercut.cycle / BODY_CLIPS.uppercut.frames;
-    return fist.y - rightFist(id, t - step).y > RISING * step ? fist.z : -1;
+    return fist.y > rightFist(id, t - step).y ? fist.z : -Infinity;
   }
   const at = fightFrame(BODY_CLIPS[id], t, false, 0);
   // The flying kick's own way ahead is not played (`poseMove`): the leg alone tells.
   const f = id === "kickFlying" ? { ...at, hips: Vector3.Zero() } : at;
-  if (id === "kickKnee") return legAt(f, KNEE_L).z;
-  const foot = legAt(f, ANKLE_L);
-  return foot.y > RAISED ? foot.z : -1;
+  return legAt(f, id === "kickKnee" ? KNEE_L : ANKLE_L).z;
 };
 
 /** Seconds into each clip where its blow lands: the limb furthest out. */
@@ -109,13 +102,16 @@ const smooth = (t: number): number => {
   return k * k * (3 - 2 * k);
 };
 
-/** How much of the figure the move under way has (0..1). */
+/** How much of the figure a move has `elapsed` seconds in (0..1), `air` of the way off the ground (0..1). */
+export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recovery: number, air: number): number => {
+  const left = swingEnd(windup, recovery) - elapsed;
+  const ease = smooth(Math.min(elapsed / EASE_IN, left / (id === "uppercut" ? UPPERCUT_OUT : EASE_OUT)));
+  return ease * (id === "kickFlying" ? Math.max(air, 1 - smooth((elapsed - windup) / AIR_OUT)) : 1 - air);
+};
+
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
-  const left = swingEnd(sw.windup, sw.recovery) - sw.elapsed;
-  const ease = smooth(Math.min(sw.elapsed / EASE_IN, left / (id === "uppercut" ? UPPERCUT_OUT : EASE_OUT)));
-  const up = id === "kickFlying" ? Math.max(rig.airBlend, 1 - smooth((sw.elapsed - sw.windup) / AIR_OUT)) : 1 - rig.airBlend;
-  return ease * up * (1 - rig.climbBlend) * (1 - rig.knockout);
+  return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
 
 /** The rig's thigh and shin (m, `humanoid.ts`). */

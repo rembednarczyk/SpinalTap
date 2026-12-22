@@ -8,7 +8,7 @@ import { type CharacterRig, animateRig, buildHeroine, startDeath, startStagger, 
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
-import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, moveClipOf, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
+import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, moveClipOf, moveEase, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
 import { swingEnd } from "../src/renderer/melee-timing";
 
 /*
@@ -20,8 +20,8 @@ import { swingEnd } from "../src/renderer/melee-timing";
 const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
 const DT = 1 / 60;
-/** One frame of the clips (30 a second): how near the blow has to land. */
-const FRAME = 1 / 30;
+/** One frame of the game: how near the blow has to land. */
+const FRAME = 1 / 60;
 
 interface Motion {
   readonly speed?: number;
@@ -68,6 +68,8 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
 
   it.each(BLOWS)("$id: the limb is furthest out within a frame of the simulation's blow", ({ id, move, own, windup, recovery, motion, limb }) => {
     expect(moveTime(id, windup, windup, recovery)).toBeCloseTo(MOVE_IMPACT[id], 6);
+    // Evenly up to it: no jump at the blow.
+    expect(moveTime(id, windup / 2, windup, recovery)).toBeCloseTo(MOVE_IMPACT[id] / 2, 6);
     expect(moveTime(id, 0, windup, recovery)).toBe(0);
     expect(moveTime(id, swingEnd(windup, recovery), windup, recovery)).toBeCloseTo(BODY_CLIPS[id].cycle, 6);
     // On the figure: the limb's way out, frame by frame, against its stance's.
@@ -141,7 +143,7 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
       return Math.asin(most);
     };
     expect(back({ speed: 6 })).toBeLessThan(0.25);
-    expect(back({ speed: 6 })).toBeGreaterThan(0.05);
+    expect(back({ speed: 6 })).toBeGreaterThan(0.17);
     expect(back({})).toBeGreaterThan(0.3);
   });
 
@@ -178,12 +180,44 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
   });
 });
 
+describe("how a move comes in and gives way (ADR-0125 4b2a)", () => {
+  const [windup, recovery] = [0.3, 0.65];
+  const total = swingEnd(windup, recovery);
+  it("a kick is in by 0.1 s, going from 0.22 s before its end", () => {
+    const w = (t: number) => moveEase("kickKnee", t, windup, recovery, 0);
+    expect(w(0)).toBe(0);
+    expect(w(0.05)).toBeCloseTo(0.5, 6);
+    expect(w(0.1)).toBeCloseTo(1, 6);
+    expect(w(total - 0.22)).toBeCloseTo(1, 6);
+    expect(w(total - 0.11)).toBeCloseTo(0.5, 6);
+    expect(w(total)).toBeCloseTo(0, 6);
+  });
+
+  it("the uppercut gives way from half a second before its end, and is not thrown in the air", () => {
+    const w = (t: number, air = 0) => moveEase("uppercut", t, 0.45, 0.7, air);
+    expect(w(1.15 - 0.5)).toBeCloseTo(1, 6);
+    expect(w(1.15 - 0.25)).toBeCloseTo(0.5, 6);
+    expect(w(0.45, 1)).toBe(0);
+  });
+
+  it("the flying kick lands in full, then stays as long as she is off the ground, 0.1 s on it", () => {
+    const w = (t: number, air: number) => moveEase("kickFlying", t, windup, recovery, air);
+    expect(w(windup, 0)).toBeCloseTo(1, 6);
+    expect(w(windup + 0.05, 0)).toBeCloseTo(0.5, 6);
+    expect(w(windup + 0.1, 0)).toBeCloseTo(0, 6);
+    expect(w(windup + 0.1, 1)).toBeCloseTo(1, 6);
+  });
+});
+
 describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
   it("lasts as long as the simulation's step and is gone at its end", () => {
     expect(DODGE_TIME).toBe(SIM_DODGE_TIME);
     expect(dodgeWeight(0)).toBe(0);
     expect(dodgeWeight(DODGE_TIME / 2)).toBe(1);
-    expect(dodgeWeight(DODGE_TIME - 0.02)).toBeGreaterThan(0);
+    expect(dodgeWeight(0.035)).toBeCloseTo(0.5, 6);
+    expect(dodgeWeight(0.07)).toBeCloseTo(1, 6);
+    expect(dodgeWeight(DODGE_TIME - 0.12)).toBeCloseTo(1, 6);
+    expect(dodgeWeight(DODGE_TIME - 0.06)).toBeCloseTo(0.5, 6);
     expect(dodgeWeight(DODGE_TIME)).toBe(0);
   });
 
@@ -215,8 +249,8 @@ describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
       apart.push(at(r, r.kneeR, SHIN).x - at(r, r.kneeL, SHIN).x);
     }
     const mid = apart[Math.round(apart.length / 2)]!;
-    expect(mid).toBeGreaterThan(0.55);
-    expect(mid).toBeLessThan(1);
+    expect(mid).toBeGreaterThan(0.85);
+    expect(mid).toBeLessThan(1.05);
     expect(apart.at(-1)!).toBeLessThan(0.45);
   });
 
@@ -235,6 +269,7 @@ describe("what cuts a move short (ADR-0125 4b2a)", () => {
   const cuts: readonly (readonly [string, (r: CharacterRig) => void])[] = [
     ["a blow taken", (r) => startStagger(r, 0.3)],
     ["her death", startDeath],
+    ["her death in the transform", (r) => takeMoves(r, { ...STANDING, dead: true } as Transform)],
     ["a grab", (r) => takeMoves(r, { ...STANDING, grab: { phase: "hold" } as unknown as Transform["grab"] })],
     ["a car", (r) => takeMoves(r, { ...STANDING, car: {} as Transform["car"] })],
     ["the wheel", (r) => takeMoves(r, { ...STANDING, seat: "driver" })],

@@ -181,6 +181,8 @@ describe("each move plays its own clip, from the simulation to the figure (ADR-0
       expect(off(side)).toBeLessThan(0.3);
       expect(off(side)).toBeLessThan(off(-side as 1 | -1));
       g.step(ticks(0.8), { aim: true });
+      // She is drawn where the simulation has her.
+      expect(Math.hypot(g.rig().root.position.x - g.p.position.x, g.rig().root.position.z - g.p.position.z)).toBeLessThan(0.01);
       // The step over, she stands in the guard she left (it sways as she breathes).
       for (const [i, v] of waysOf(g.rig()).entries()) expect(Vector3.Distance(v, guard[i]!)).toBeLessThan(0.3);
       g.end();
