@@ -673,3 +673,7 @@ Użytkownik: „Tak, przyjmuję wszystkie trzy punkty, Seki w wariancie Pośrodk
 2. Seki dostaje dwa niesymetryczne porty na karku i szew za ucho (fabuła: `m3-echo.ink`).
 3. Dojrzalszy strój zamiast mundurka z kokardą: osobny projekt, kilka wersji do wyboru. Mundurek zostaje do wyboru.
 Cieniowanie arkuszowe w całej grze to nadal osobne pytanie.
+
+## Generator robi też stroje, ubrania i modyfikacje (22.12)
+Użytkownik: „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”.
+- Zakres dopisany do ADR-0132: „Stroje, ubrania z ekwipunku i modyfikacje”, etapy E10–E12. Hełm, kamizelka i drugi krój kurtki z ADR-0086 (U1, U2, U6) powstają w tym generatorze.

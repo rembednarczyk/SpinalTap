@@ -125,6 +125,17 @@ Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej histor
 - **Zakresy realne:** granice z pomiarów ludzi, a nie przesada. Różnorodność obsady jest celem, więc test wskazuje, gdy kilka postaci ma prawie te same wymiary.
 - **Co musi iść za parametrem:** ubranie podstawowe odkształca się tym samym polem co skóra, kołnierze protez i kręgosłup liczą się z gotowego obrysu, wagi przy biodrach i pachach zostają gładkie, promienie ragdolla biorą się z bryły. Osobnych kości ani ruchu biustu nie dodajemy.
 
+## Stroje, ubrania z ekwipunku i modyfikacje
+**Od użytkownika (22.12):** „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”. Podział i kolejność niżej to propozycja orkiestratora, bez pomiaru.
+- **Trzy wyniki z jednej karty:** strój wbudowany w plik postaci; ubranie z ekwipunku jako osobny plik `app/public/garments/<klucz>.glb` na szkielecie `J_Bip_*`; modyfikacja jako część z `parts.json` w czterech poziomach wykonania.
+- **Co gra już ma:** 11 ubrań w katalogu w trzech miejscach (głowa, tors, nogi), wczytywanie pliku ubrania i dopasowanie go do każdej postaci (`garment-assets.ts`, `garment-fit.ts`). Własny plik ma tylko kurtka Hebi, z licencją niekomercyjną (`docs/assety-nc.md`). Osiem wszczepów w czterech gniazdach, z których widać dwa, optykę i ręce, i to jako proste bryły (`loadout.ts`).
+- **Wymiary to połowa pracy.** Dają obrys, luz nad skórą, długości i położenie szwów. Osobno trzeba zaprojektować krój, grubość brzegu, fałdy, zapięcia i warstwy, a dopasowanie sprawdzić w ruchu.
+- **Karta ubrania** `garments/<klucz>.json`: miejsce, warstwa, luz w milimetrach, długość rękawa i dołu, kołnierz, grubość, role koloru, znaki, zużycie. Granice z ADR-0086 zostają: bez płaszczy, dół najwyżej 15 cm pod kością bioder.
+- **Jedno ubranie, wiele ciał:** powstaje na ciele wzorcowym, a na innych sylwetkach odkształca się polem z „Parametry postaci”. Dopasowanie w grze zostaje jako ostatnia korekta.
+- **Modyfikacja wymienia część ciała albo na niej leży.** Proteza chowa rękę, port leży na skórze. Karta mówi, które ubranie ją zakrywa, a które ma wycięcie, więc rękaw nie przebija protezy.
+- **Ekwipunek steruje wyglądem:** zamontowany wszczep ma być widoczny na Seki w miejscu gniazda, w poziomie wykonania z jego klasy. Szkielet i układ nerwowy dostają porty i segmenty na karku. Mechanika przedmiotów się nie zmienia.
+- **Podział z ADR-0086:** etapy U1, U2 i U6 (hełm, kamizelka z płytami, drugi krój kurtki) robi ten generator; U3–U5 (kolory i lamówki) zostają tam.
+
 ## Narzędzia dla agenta
 | Narzędzie | Co daje (dowód z próby) | Rozmiar | Przyjęte, gdy | Etap |
 |---|---|---|---|---|
@@ -169,6 +180,9 @@ E1 i E2 działają. Brakuje podglądu w stylu gry, głowy, mechaniki, szkieletu 
 | E8a | Kaito z tego samego kodu: dowód różnorodności, biblioteka części, miary odróżnialności | M | E7 przyjęte | `chars/kaito/`, `parts.json` |
 | E8b | po jednej postaci na PR: Ume, Ren, Oyaji, Kurosawa (garnitur bez płaszcza, G-546), Genzō, Nao | M przy nowym szablonie, S przy znanym | E8a; od szóstego pliku ADR-0076 5a | `chars/<id>/`, manifest |
 | E9 | poziomy zamożności jako parametr każdej części mechanicznej, bywalcy z poziomem z ręki | M | P1, E8a | `parts.json`, `mech.py`, karty |
+| E10 | kreator ubrań: karta, krój z obrysu ciała, grubość, eksport; hełm i kamizelka z ADR-0086 U1 i U2 na ośmiu ciałach z E3c | L | E3c, E4 | nowe `tools/blender/garments/`, `app/public/garments/`, `garment-assets.ts`, `garment-addons.ts` |
+| E11 | kurtka Hebi własnej roboty zamiast pliku niekomercyjnego, potem spodnie i reszta z 11 ubrań katalogu | M na partię | E10 | jak E10, `docs/assety-nc.md` |
+| E12 | modyfikacje z ekwipunku: osiem wszczepów widocznych na Seki, poziom z klasy wszczepu, wycięcia w ubraniach | L | E8s, E9, E10 | `mech.py`, `parts.json`, `loadout.ts`, `AppearanceDescriptor` (zmiana kontraktu) |
 | E5 | stały krok 1/60 s sprężystych kości, masy ragdolla z pliku | M | nic, nie blokuje E7 | `spring-bones.ts`, `ragdoll/skeleton.ts` |
 
 **Dlaczego twarz jest przed ciałem:** to ona decyduje, czy postać jest sobą, próba pokazała, że da się ją zrobić, a użytkownik zobaczy ją w grze przed etapem L. Po E8b bez terminu: dalsze elementy z 19.12 (K1 fryzury, K2 dłonie z chwytami, K3 ubranie warstwami, K4 mimika, K5 akcesoria i implanty, K6 buty, K7 wersje dla tła w 512 px), styl `wampiry`. Dopisanie pliku generatora do pul tła zmienia `donorFiles`, bo pliki z pul zostają w pamięci na stałe.
@@ -194,7 +208,7 @@ Zmierzona widoczność (piksele zmienione względem postaci bez modyfikacji, 3 /
 - **E4:** test silnika na pliku z repo (działa w CI bez Blendera): kości i dłonie znalezione, najwyżej 4 wagi o sumie 1, trójkąty w limicie, w klipach stania, chodu, biegu, prostego i upadku przenikanie do 1 cm; w podglądzie bez kresek na szwach.
 - **E6:** `readVrmExpressions` oddaje `blink` i pięć samogłosek; zmiana `dress.top` zmienia kolor góry, skóra zostaje; najwyżej 5 materiałów i 1,6 MiB; żaden kolor bazowy nie jest czarny (G-474).
 - **E7:** plik generatora i `ganger.vrm` dają postać, brak pliku daje zapas `ripperdoc`; `credits.test.ts`; `models.spec` do 651 wywołań i 222 siatek bez podnoszenia. Użytkownik porównuje zrzuty „dziś” i „nowy”. Odrzucenie zostawia dzisiejszy wpis.
-- **E8s:** niezależny sędzia poznaje Seki na zrzucie z 3 m i na samej twarzy bez włosów; ubrania z ekwipunku (kurtki, spodnie, kamizelki, hełm) leżą bez przenikania w staniu, chodzie, biegu i kucaniu; ruch włosów jak dziś; zgoda użytkownika na zrzucie z gry. **E8a:** Kaito i Mori obok siebie; użytkownik mówi, że to dwie różne osoby. Bez tego nie ma trzeciej. **E8b (każda postać):** warunki E3b, E4, E6 i E7 na jej pliku, trafiony wiek i rola z tabeli celów, zgoda użytkownika na zrzucie z gry; po ósmej test rozpoznania 8 portretów i 8 sylwetek.
+- **E10–E12:** na ośmiu ciałach z E3c i na Seki żaden wierzchołek ciała nie wychodzi przed ubranie w staniu, chodzie, biegu, siadzie i celowaniu; ubranie po zdjęciu nie zostawia ukrytych części; każda para modyfikacja i ubranie z katalogu ma wynik „zakrywa” albo „wycięcie” sprawdzony testem; zrzut z gry ogląda użytkownik. **E8s:** niezależny sędzia poznaje Seki na zrzucie z 3 m i na samej twarzy bez włosów; ubrania z ekwipunku (kurtki, spodnie, kamizelki, hełm) leżą bez przenikania w staniu, chodzie, biegu i kucaniu; ruch włosów jak dziś; zgoda użytkownika na zrzucie z gry. **E8a:** Kaito i Mori obok siebie; użytkownik mówi, że to dwie różne osoby. Bez tego nie ma trzeciej. **E8b (każda postać):** warunki E3b, E4, E6 i E7 na jej pliku, trafiony wiek i rola z tabeli celów, zgoda użytkownika na zrzucie z gry; po ósmej test rozpoznania 8 portretów i 8 sylwetek.
 - **E9:** próg z P1 powtórzony na postaci w grze. **E5:** końcówki włosów po 1 s przy 30 i 60 kl./s różnią się do 1 mm; plik bez `extras` działa jak dziś.
 
 ### Przypadki brzegowe
