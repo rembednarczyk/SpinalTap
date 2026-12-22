@@ -1,6 +1,6 @@
 # ADR-0073: Ikony przedmiotów i wygląd ubrań
 
-Status: zaakceptowany (6.11), z decyzjami użytkownika z 6.11 (sekcja „Decyzje użytkownika”). Pozycja stałego slotu assetów „ubrania i ikony przedmiotów” (decyzja użytkownika 1.11, backlog „[plan, 31.10] Assety ubrań i ekwipunku”). Etap 1 jest w tym samym PR-ze co ADR.
+Status: Połączony z ADR-0086 (22.12); wcześniej: zaakceptowany (6.11), z decyzjami użytkownika z 6.11 (sekcja „Decyzje użytkownika”). Pozycja stałego slotu assetów „ubrania i ikony przedmiotów” (decyzja użytkownika 1.11, backlog „[plan, 31.10] Assety ubrań i ekwipunku”). Etap 1 jest w tym samym PR-ze co ADR.
 
 ## Kontekst
 Stan na `origin/main` aca80ad.
@@ -88,3 +88,7 @@ Stan na `origin/main` aca80ad.
 3. Lamówka rzadkości na ubraniu tylko na Seki i w podglądzie menu, nie na wrogach.
 4. Na telefonie komórka torby pokazuje samą ikonę, nazwa po dotknięciu (etap 2).
 5. Pasek broni w HUD dostaje ikony w etapie 2.
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): reszta przechodzi do [ADR-0086](../0086-ubrania-jako-assety.md), sekcja „Przejęte z ADR-0073”. W main są etapy 1 i 2 (ikony). Etap 4 (warianty siatek) skreślony, bo robi to już ADR-0086. Ikony w panelu łupu i w „Naprawie” są w `docs/backlog.md`.

@@ -1,6 +1,6 @@
 # ADR-0081: Mieszkańcy: tożsamość, plan dnia, wiedza i scena jako okno
 
-Status: Zaakceptowany (13.11, odpowiedzi użytkownika na końcu). Prośba użytkownika z 13.11 (`docs/decyzje.md`, „Mieszkańcy”; backlog, „Mieszkańcy: tożsamość, plan dnia, wiedza i scena jako okno”). Rozbudowuje ADR-0017 (zegar, harmonogramy), ADR-0040 (rutyny, przechodnie tła), ADR-0041 i ADR-0050 (mieszkańcy, tłum), ADR-0029 (świadkowie, heat), ADR-0070 (reputacja), ADR-0076 (modele, obsada, pula tła); nie zmienia ADR-0058 etap 8 (postacie w pozach tylko do rysowania). Stan kodu: `origin/main` db52080.
+Status: Zamknięty bez budowy (22.12); wcześniej: zaakceptowany (13.11, odpowiedzi użytkownika na końcu). Prośba użytkownika z 13.11 (`docs/decyzje.md`, „Mieszkańcy”; backlog, „Mieszkańcy: tożsamość, plan dnia, wiedza i scena jako okno”). Rozbudowuje ADR-0017 (zegar, harmonogramy), ADR-0040 (rutyny, przechodnie tła), ADR-0041 i ADR-0050 (mieszkańcy, tłum), ADR-0029 (świadkowie, heat), ADR-0070 (reputacja), ADR-0076 (modele, obsada, pula tła); nie zmienia ADR-0058 etap 8 (postacie w pozach tylko do rysowania). Stan kodu: `origin/main` db52080.
 
 ## Kontekst
 
@@ -222,3 +222,7 @@ Sloty tłumu z ADR-0041 i przechodniów z ADR-0040 dostają twarze z rejestru: n
 2. Imiona i ksywy mieszane: polskie i japońskie według pochodzenia rodziny i dzielnicy, w klimacie Lublina 2077 i obecnej obsady.
 3. Pogoda dnia (deterministyczna, deszcz albo sucho) wchodzi w PR 3 razem z planem dnia; parasole z pogody zamiast 35% z ziarna.
 4. Budowa po mapowaniu, jak inne funkcje (także PR 1–3).
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12: plan 1200 mieszkańców zastępuje 12 stałych bywalców, pozycja w `docs/backlog.md` („Później”). Pogoda z PR 3 jest w main osobną drogą (ADR-0112).

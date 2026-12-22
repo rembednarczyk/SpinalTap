@@ -602,3 +602,40 @@ Dziś kod pomija ją celowo (`world-car.ts`, `run-over.ts`), bez uzasadnienia w 
 4. **Pierwsza osoba w locie:** spokojny, wypoziomowany obraz z jej oczu, bez koziołkowania.
 
 Projekt i uwagi recenzentów: `docs/plany/projekt-auta-potracaja-seki-22-12.md`.
+
+## Złoty hash przy poprawce G-1890 (22.12)
+- Pytanie: poprawka strażnika bez drogi do tropu (G-1890) zmienia złoty hash `packages/sim/test/reinforcement-sidestep.test.ts`; zgoda z 18.12 dotyczyła tylko ADR-ów.
+- Użytkownik: „Zgadzam się na złoty hash dla G-1890, kontynuuj”.
+- Zakres: tylko ten hash i tylko ta poprawka, ręcznie, po PRZYJĘTE weryfikatora, z regułą w commicie.
+
+## Plan H1, klawisz radia, deszcz, policja i cel paranoid (22.12)
+Odpowiedzi użytkownika na pytania orkiestratora (AskUserQuestion), 22.12:
+- **H1 (sprzątanie po starej grze):** „Ruszaj całość”: K1–K4 i P1–P4 z `docs/plany/plan-h1-reset-22-12.md`, po scaleniu paczki okien i HUD, po jednym małym PR-ze. H6 i H14 dopiero po H1.
+- **Po wczytaniu gry:** „Bez zmian”: skrzynka telefonu jest pusta, podpowiedzi samouczka przechodzą jak dziś.
+- **Klawisz B (G-1982):** „Radio na N, klakson na B”.
+- **Deszcz (G-1939):** „Lekko śliska jezdnia”: 10–20% mniej przyczepności, tylko auto Seki, wartość z pomiaru.
+- **Obława W-3 (G-1869):** „Pościg, gdy ją widzą”: załoga, która zobaczy Seki w aucie, zostaje w radiowozie i zaczyna pościg na poziomie 1; kto jej nie widzi, szuka pieszo.
+- **Tempo pościgu (G-1839):** „Szybciej zawsze” (wariant spoza rekomendacji): radiowóz trzyma tempo Seki już od poziomu 1; ucieczka autem wymaga skrętów i zgubienia wzroku.
+- **Wzrok policji (G-1390):** „Widzą głowę nad dachem”: stojąca Seki jest widoczna ponad autami, kucnięcie ją chowa.
+- **Cel paranoid (G-1851):** „Tak, zawsze okno”: cicha droga istnieje w każdym układzie, strażnik zostaje czujniejszy.
+- Zgody na złoty hash w tych odpowiedziach nie ma; jeśli któraś poprawka go zmieni, pytanie wraca do użytkownika.
+
+## Przegląd otwartych ADR-ów: osiem odpowiedzi (22.12)
+Użytkownik po przeglądzie `docs/plany/przeglad-adr-22-12.md`: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr.” Znaczy to:
+1. **Wyróżnik:** najpierw prognoza pogody Golema w oknie czekania, potem wspomnienie świadka jako 1–3 nieruchome kadry w telefonie.
+2. **Zamykamy:** grafikę realistyczną (0123), przebudowę parkingu Alchemii (0093) i plan 1200 mieszkańców (0081). W zamian 12 stałych bywalców, zaczynając od siedmiu osób z gotowym planem dnia.
+3. **Złoty hash, zgoda z góry na cztery zmiany:** tempo radiowozu (G-1839), śliska jezdnia (G-1939), cicha droga (G-1851), wersja zapisu przy Golemie (0135). Każda ręcznie, z opisem w commicie i po PRZYJĘTE weryfikatora. Inne zmiany hasha wracają do użytkownika.
+4. **Generator postaci (0132):** Mori pierwszy skróconą drogą: jeden styl, włosy i dłonie z szablonu, ocena użytkownika na zrzutach z gry zamiast progu 90%; styl wampirów później.
+5. **Walka z grupą (0089):** bez zmian do czasu gry użytkownika w W-3; bezwładne ciała tylko przy potrąceniach (0075, 0132).
+6. **Światła na skrzyżowaniach (0133):** razem z pierwszeństwem, w drugim PR-ze tego samego etapu (zmienia ustalenie z 19.12).
+7. **Mapa (0114):** najpierw jedna scena i jedno zlecenie w każdej z czterech nowych dzielnic; rozrost po naprawie importu i skończeniu gruntu Starego Miasta.
+8. **Telefon (0079):** cel 30 klatek na sekundę, 60 jako opcja; 15 minut z telefonem użytkownika, gdy przycisk pomiaru będzie gotowy.
+Przyjęte są też połączenia i domknięcia z sekcji 4, liczby robocze z sekcji 3 (bez pomiaru, do sprawdzenia przy budowie) i kolejność z sekcji 6. Wybory z nocy 20.12 (postój 2 m/s, kopnięcie z biegu, ciężki cios z przytrzymania, unik nie chroni przed kulami, ekipa 11–15 m od wraku) obowiązują do uwag użytkownika.
+
+## Pytania z danych do budowy ADR-ów: pięć odpowiedzi (22.12)
+Użytkownik na pytania orkiestratora po PR #2020: „1. Zgoda, 2. Tak, 3. C, 4. W porządku, 5 tak”. Znaczy to:
+1. **Złoty hash przy nowej wersji zapisu:** zgoda ogólna, gdy hash zmienia wyłącznie numer `SAVE_SCHEMA_VERSION` (najbliżej G-1391, potem 0106 E3, 0135, G-1500, G-1366). Autor dowodzi, że to jedyna przyczyna, i zmienia wartość ręcznie, z regułą w commicie i po PRZYJĘTE weryfikatora. Każda inna przyczyna wraca do użytkownika.
+2. **Radiowozy we mgle:** zgoda na hash dla tempa pościgu (G-1839, etap 0116 6i) obejmuje też zwalnianie we mgle w tym samym PR-ze. Oba skutki opisane w commicie.
+3. **Mori o Golemie (0135):** wariant C, „Masz w głowie Golema v.XIV. Na razie tylko słucha; jak zacznie wykładać o ludzkości, przyjdź, to wyłączę.”
+4. **Szkice scen** „Smak nie kłamie” (0140, z imieniem Bronka) i „Nocny Trybunał” (0141: sprawa Akane, trzy wyroki) zatwierdzone w obu językach.
+5. **Ostatnich pięcioro stałych bywalców:** Sachiko, Tetsu, barman Neon Koi, Setsuko i Nao.

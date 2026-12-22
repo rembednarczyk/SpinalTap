@@ -1,5 +1,7 @@
 # ADR-0064: Więcej danych z OSM i bryły LOD2 z geoportalu
 
+Status: Zamknięty (22.12); wcześniej: zaakceptowany.
+
 ## Kontekst
 Przegląd z 31.10 (`docs/plany/osm-niewykorzystane.md`) znalazł dane OSM, które mamy w `data/osm`, a których import nie używa, oraz dane, które filtr odrzuca przy pobieraniu. Użytkownik wybrał (31.10) pozycje 1, 3, 4, 7, 8, 9, 12, 13, 15, 17 i 19.
 
@@ -64,3 +66,7 @@ Pierwsza tabela (warianty z doklejką i nazwy o literę od marki) nie przeszła 
 - Nazwy 2077 są w tabeli danych `tools/osm-import/src/venue-names.ts` (nazwa z mapy, nazwa 2077, kolor prawdziwego szyldu), nie w katalogach i18n: szyldy zostają po polsku w obu językach (ADR-0056). Lokal bez nazwy dostaje nazwę generyczną według rodzaju. Test pilnuje zasad z 1.11 (wyżej).
 - Kolor: `brand:colour`, potem `colour`, potem tabela, potem rodzaj; zawsze najbliższy odcieniem neon kitu (szarości jako zimna biel `#c9dcf2`).
 - Renderer: tablica nad witryną na ścianie od ulicy najbliższej punktu lokalu, litery z atlasu glifów (jeden quad na literę) w siatce szyldów komórki, bez nowych wywołań rysowania. Budynek z lokalami nie dostaje losowych tablic z atlasu. Zabytki (ADR-0062) zostają przy swoich szyldach; na niskiej jakości bez smugi na chodniku, a atlas liter ma 512² zamiast 1024² (jeden kanał na każdej jakości).
+
+## Zamknięcie 22.12
+
+Decyzja użytkownika 22.12 (zgoda na rekomendacje przeglądu ADR-ów): do archiwum. W main są etapy 1–5, 9, 11 i 13–15, a częściowo 8 i 10. Reszta jest w `docs/backlog.md` („Później”): tablice odjazdów (6), czytelne tablice pamiątkowe (7), skarpy (10); rejestr zabytków NID (12) przechodzi do ADR-0062 etap 7. Kolorów dachów z ortofotomapy (część 15) nie znaleziono w kodzie.

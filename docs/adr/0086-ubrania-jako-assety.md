@@ -1,6 +1,6 @@
 # ADR-0086: Ubrania jako osobne assety na postaciach VRoid
 
-Status: Zaakceptowany (15.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z G-870 (kamizelka kuloodporna wcina się w biust) i prośby użytkownika o research ubrań jako assetów. Dotyczy ADR-0076 (obsada VRoid, warianty, powłoki), ADR-0063 i ADR-0058 (licencje), ADR-0036 i ADR-0015 (przebrania, `GarmentMeshId`), ADR-0031 (podział renderera), ADR-0046 i ADR-0079 (budżety). Stan kodu: `wt-session` 512c63c.
+Status: Zaakceptowany (15.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z G-870 (kamizelka kuloodporna wcina się w biust) i prośby użytkownika o research ubrań jako assetów. Dotyczy ADR-0076 (obsada VRoid, warianty, powłoki), ADR-0063 i ADR-0058 (licencje), ADR-0036 i ADR-0015 (przebrania, `GarmentMeshId`), ADR-0031 (podział renderera), ADR-0046 i ADR-0079 (budżety). Etapy 0–3 w main (kamizelka z powłoki, kurtka Hebi jako osobny plik), reszta w sekcji „Dane do budowy (22.12)”.
 
 ## Kontekst
 
@@ -73,24 +73,63 @@ Sprawdzone przez strony źródeł i API wyszukiwarki Sketchfaba (`license=by`, `
 4. **C tylko dla postaci nazwanych** ze stałym strojem, jak w ADR-0076.
 5. Quaternius Fantasy i MakeHuman jako zapas na części, których nie ma w VRoid (płaszcze z kapturem, pasy, buty), po pomiarze, czy styl low-poly i realistyczny nie odstaje od anime w jednym kadrze.
 
-## Etapy (osobne PR-y)
-0. **G-870:** kamizelka z powłoki, przycięcie trójkątów na brzegu wycinka, test, że żaden wierzchołek ciała z wycinka nie leży przed kamizelką w pozach chodu, siadu i celowania (skinning na CPU w teście silnika, bez przeglądarki).
-1. **Rozpoznanie plików:** czy próbki VRoid mają ciało pod ubraniem, jakie prymitywy ma każdy plik obsady, ile wierzchołków mają ubrania; pomiar `models` przed zmianą.
-2. **Kontrakt (Architekt):** `GarmentMeshId` rozszerzony o skinned ubrania (`kevlar-vest`, `jacket-hebi`, `coat-tessen`, `cargo-tac`, `helmet-m1` albo pole `garment` w `GarmentLook` z kluczem assetu); nazwy przykładowe, lista z ekwipunku. Teksty dla gracza tylko kluczami (ADR-0056).
-3. **Potok i loader:** `garment_extract.py`, manifest `garments/manifest.json`, przemapowanie kości, dopasowanie przy wczytaniu, chowanie prymitywów, `zOffset`, scalanie ubrań postaci w jedną siatkę; pierwsze ubranie z próbki CC0. Test sesji z fałszywym `RenderPort` i test silnika na pliku; pomiar `models` przed i po.
-4. **Ubrania z VRoid Studio** po jednym albo dwóch na PR, ze zrzutami z ulicy i dialogu; wpis licencji użytkownika w README i „Autorach”.
-5. **Hełmy z modeli** (sztywne, chowanie włosów) i maska ciała pod ubraniem, jeśli etap 1 pokaże, że jest potrzebna.
-6. **CC-BY ze Sketchfaba i Quaternius** po dopasowaniu w Blenderze (`tools`, Blender bez okna, odtwarzalnie z `sources.json`), z wpisem w „Autorach”.
+## Dane do budowy (22.12)
 
-## Pytania do użytkownika
-1. Czy przyjmujesz A (osobne ubrania na szkielecie VRoid) jako docelową drogę dla ubrań z ekwipunku, a B tylko dla G-870 i drobnych rzeczy (fartuch, kamizelka sprzedawcy)?
-2. Kto robi ubrania w VRoid Studio (ty, osoba z zewnątrz), i pod jaką licencją zapisujemy je w README i metadanych (np. CC0 albo „własność autora gry”)?
-3. Czy zgadzasz się na Blendera w `tools` (bez okna) do dopasowania ubrań spoza VRoid, czy wolisz tylko dopasowanie przy wczytaniu w grze (mniej dokładne, bez ręcznej pracy)?
-4. Wygląd ubrań: kolory wierzchołków w stylu akcesoriów (lekko, płasko) czy małe tekstury 512 px jak w VRoid (więcej detalu, ok. 1,3 MiB GPU na ubranie)?
-5. Czy hełm może chować włosy postaci (fryzura znika pod hełmem), czy ma być większy i zostawiać grzywkę?
-6. Które ubrania najpierw: kamizelka kuloodporna, kurtka Hebi, płaszcz Tessen, hełm, spodnie taktyczne?
-7. Quaternius Fantasy: wystarczy darmowa część (Ranger, Peasant), czy kupić pełną paczkę za 20 USD (licencja ta sama, CC0)?
-8. BOOTH: czy w ogóle pytać twórców o pisemną zgodę na redystrybucję w grze, czy zamykamy to źródło?
+### Stan na main
+- **Kurtka Hebi** (`jacket-techwear`): osobny plik `app/public/garments/jacket-techwear.glb`, wczytywany przez `engine/src/renderer/garment-assets.ts`, przycięty na biodrach narzędziem `tools/garments/garment_extract.py`. Jest na liście licencji niekomercyjnych (`docs/assety-nc.md`).
+- **Kamizelka** (`vest-plate`): powłoka z ubrania modelu (`buildPlate`), G-870 zamknięte, test `vest-plate-model.test.ts`.
+- **Hełm i wizjer**: proste bryły z `garment-addons.ts`. Hełm to kopuła nałożona na włosy.
+- **Kolory rzadkości** są w dwóch tabelach o tych samych wartościach: `LOOT_STRIP` (`engine/src/renderer/props.ts:72`) i `RARITY_INK` (`ui/src/icons/rarity-ink.ts:9`).
+- **Kombinezon Tessen** (`tessen_overalls`) ma odcień `cargo`, a ten w `GARMENT_TINT` jest pusty, więc po założeniu nic nie widać.
+- Z [ADR-0073](archiwum/0073-ikony-przedmiotow-i-wyglad-ubran.md) przeszły tu lamówka, wspólne kolory i kombinezon.
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| U1 | hełm z własnego skryptu Blendera, chowa włosy | M | nic | nowe `tools/blender/garments/`, `app/public/garments/helmet.glb`, `garment-addons.ts`, `garment-dress.ts` |
+| U2 | kamizelka z płytami jako plik na szkielecie `J_Bip_*` | M | U1 (wspólny skrypt i eksport) | `tools/blender/garments/`, `garment-assets.ts`, `core/src/items/types.ts` tylko przy nowym kluczu |
+| U3 | jedna tabela kolorów rzadkości w `core/src/items/rarity.ts` | S | nic | `rarity.ts`, `props.ts`, `rarity-ink.ts` |
+| U4 | lamówka rzadkości na kurtce Seki i w podglądzie menu | M | U3; zmiana kontraktu (Architekt) | `AppearanceDescriptor` w `core/src/ports/types.ts:594`, `core/src/items/appearance.ts`, `loadout.ts`, `preview-stage.ts` |
+| U5 | własny kolor kombinezonu Tessen | S | nic | `PaletteKey` w `core/src/items/types.ts`, `catalog.ts`, `loadout.ts` |
+| U6 | drugi krój kurtki z próbki CC0 z obsady | M | U2 | `tools/garments/garments.json`, `garment-assets.ts`, `catalog.ts` |
+
+Po U6 lista się kończy. Dalsze ubrania powstają tylko razem z nowymi przedmiotami.
+
+### Wartości
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| hełm / kamizelka | do 1500 / do 2500 trójkątów | przyjęte 22.12, bez pomiaru |
+| tekstura | 512 × 512 px, 1,3 MiB w GPU, 1 materiał na ubranie | przyjęte 22.12; pamięć policzona z wymiarów |
+| dolny brzeg ubrania | najniżej 15 cm pod kością bioder | decyzja użytkownika 20.11 (bez płaszczy) |
+| odstęp kamizelki od ciała | 1 cm, płyty 2–3 cm | kod dopasowania i wariant B wyżej |
+| lamówka | od „niezwykłej” w górę, pasek 8 mm na krawędzi kurtki | próg: decyzja z 6.11; szerokość to propozycja bez pomiaru: ok. 1 piksel z kamery TPP, wyraźna w podglądzie |
+| kto nosi lamówkę | tylko Seki i podgląd menu | decyzja użytkownika 6.11 |
+| kolor kombinezonu | `#b5652b`, rdzawy pomarańcz | propozycja bez pomiaru: strój roboczy, odróżnia się od munduru `jacket-tessen` |
+| koszt rysowania | hełm 0 dodatkowych siatek, kamizelka 0 (zastępuje powłokę) | wynika z zamiany 1:1; budżet `models` 651 wywołań i 222 siatki |
+
+### Test przyjęcia
+- **U1:** na każdym z 7 plików obsady żaden rysowany wierzchołek włosów ani głowy nie leży na zewnątrz hełmu w chodzie, siadzie i celowaniu; po zdjęciu włosy wracają. Dziś pada, bo włosy zostają widoczne.
+- **U2:** żaden wierzchołek ciała z wycinka nie leży przed kamizelką w tych samych trzech pozach (jak etap 0), trójkąty ≤ 2500.
+- **U3:** test: kolor paska torby i ramki ikony pochodzą z tej samej stałej dla 6 rzadkości; test kontrastu ikon dalej przechodzi.
+- **U4:** kurtka „rzadka” na Seki ma pasek w kolorze rzadkości, „zwykła” nie ma, ganger w tej samej kurtce nie ma. Nowa migawka NPR obejrzana przed commitem.
+- **U5:** `rigTintOf` i odcień modelu dla `tessen_overalls` dają kolor różny od spodni i od munduru. Dziś pada, bo daje brak odcienia.
+- **U6:** testy z `garment-assets.test.ts` na nowym pliku.
+- Skrypty Blendera: dwa przebiegi dają te same bajty (`tools/blender/test`, pomijane w CI, bo nie ma tam Blendera). Testy gry czytają gotowe pliki.
+
+### Przypadki brzegowe
+- Plik ubrania się nie wczytał: zostaje dzisiejsza bryła albo sam odcień.
+- Zmiana stroju w ekwipunku podczas pauzy: podgląd i postać w świecie pokazują to samo.
+- Hełm i wizjer naraz nie wystąpią, bo dzielą slot `head`.
+- Celowanie z oczu (FPP): hełm Seki nie może zasłaniać kamery, tak jak dziś kopuła.
+- Postacie proceduralne (słaby telefon przed wczytaniem modelu) zostają przy odcieniach.
+
+### Zapis i złoty hash
+Bez zmian: strój i rzadkość już są w zapisie, a reszta to wygląd. Zmiana `AppearanceDescriptor` w U4 dotyczy widoku.
+
+### Czego nie wiadomo
+- Czy własny hełm trzyma styl obsady. Rozstrzyga użytkownik na zrzucie Seki i siłacza Hebi w U1.
+- Która próbka da drugi krój (kandydat: bluza z kapturem z `kurosawa.vrm`). Rozstrzyga autor U6 po sprawdzeniu, czy krój trzyma się reguły 15 cm.
+- Czy zastąpić kurtkę Kimi, jedyny plik ubrania z licencją niekomercyjną. Potrzebne dopiero przy komercjalizacji, rozstrzyga użytkownik.
 
 ## Źródła NC i NC-SA (15.11)
 
@@ -146,29 +185,19 @@ Ready Player Me, konto oficjalne, „Full-body military male character”, https
 - **Niejasny łańcuch licencji:** „Pants (Artemis)” (continuumreed, remiks modelu z CGTrader na licencji royalty free); seria SCP Rulebreaker (Pixeleur; świat SCP jest na CC BY-SA 3.0, którego NC nie spełnia); „Motorcycle Jacket” (ssorpeg, „Generated with AI”, źródło nieznane); „Gingermercenary” (zrobiony w kreatorze Ready Player Me przez użytkownika, warunki kreatora); „Anime Tuxedo Guy” (w potoku Daz3D).
 - **VRoid Hub z BOOTH:** każdy model z powiązanym przedmiotem BOOTH („Universal Camoflage Uniform”, „army_girl”, „Full GEARモデル”, „【Free】combat uniform” i podobne). „military ranger” (IspVitamin) ma pola „wszystko OK”, ale w opisie tylko link do tego samego modelu na BOOTH, styl realistyczny i jedna siatka; bez pisemnego potwierdzenia odpada. „apocalypse dude” (jin): autor w metadanych VRM („OBJ121”) inny niż konto, a to samo konto wrzuca modele NFT i „paid”; odpada.
 
-### Propozycja pierwszych trzech do importu
-1. **Kamizelka:** #1 „hanuman unit-lowpoly_armor” (piyachato). Plate carrier na ciele VRoid zamyka G-870 lepiej niż powłoka i bez Blendera. Przed importem: potwierdzenie pochodzenia siatki pancerza (wiadomość do autora albo przegląd pliku).
-2. **Hełm:** #2 „helmet” (piyachato), ten sam autor i warunki; sztywny na kości głowy, uproszczony do ok. 1,5 tys. trójkątów. Zapas: #10 (Xill, CC BY-NC).
-3. **Kurtka:** #3 „Kimi ‖ Tactical” (Toriss), najczystsze warunki („wszystko OK”, VRoid Studio 2.1, osobny prymityw). Zapas: #5 „Battle-ready” jako płaszcz (wymaga podpisu, tylko non-profit).
-
-Każdy z trzech: wpis w `sources.json` z URL strony, sha256 i zrzutem pól warunków z datą, wiersz w „Autorach” (VRoid Hub nie wymaga podpisu, ale podpisujemy), licencja w manifeście jako „VRoid Hub (warunki autora)” na liście assetów NC z ADR-0063.
-
-### Pytania do użytkownika (dodatkowe)
-1. Czy warunki VRoid Hub z polami „改変 OK” i „再配布 OK” traktujemy jak NC z ADR-0063 (lista assetów do wymiany przed komercjalizacją), także gdy model ma „komercja OK”?
-2. Kto pobiera pliki z VRoid Hub (konto pixiv) i gdzie trzymamy surowe VRM poza repo, skoro `fetch.mjs` nie pobierze ich bez logowania?
-3. Czy pisać do autorów #1 i #4 z prośbą o potwierdzenie pochodzenia siatek, czy od razu brać tylko modele czysto z VRoid Studio?
+Propozycja importu trzech ubrań z VRoid Hub (15.11) odpadła 22.12: hełm i kamizelkę budujemy własnymi skryptami Blendera, więc nikt nie musi pobierać plików z konta pixiv.
 
 ## Decyzje użytkownika (15.11)
 1. Docelowa droga to A: osobne ubrania jako skinned meshe na szkielecie VRoid `J_Bip_*`. B (powłoki) zostaje dla G-870 i drobnych rzeczy.
 2. Ubrań z VRoid Studio na razie nie robimy. Zaczynamy od ubrań wyciętych z próbek VRoid CC0. Pliki z VRoid Studio dojdą później bez zmian w kodzie.
 3. Blender w `tools`, uruchamiany bez okna, do dopasowania ubrań spoza VRoid i przeniesienia wag przy imporcie.
-4. Pytania 4–8 zostają otwarte. Do czasu decyzji obowiązuje: tekstury 512 px jak w VRoid tylko tam, gdzie ubranie pochodzi z próbki; hełm chowa włosy; kolejność kamizelka, hełm, kurtka; z Quaterniusa tylko darmowa część; BOOTH zamknięty.
+4. Szczegóły, zatwierdzone 22.12: tekstury 512 px jak w VRoid tylko tam, gdzie ubranie pochodzi z próbki; hełm chowa włosy; kolejność kamizelka, hełm, kurtka; z Quaterniusa tylko darmowa część; BOOTH zamknięty.
 5. Licencje NC i NC-SA dopuszczone (ADR-0063, zmiana 15.11): źródła ubrań poszerzają się o CC-BY-NC(-SA) ze Sketchfaba i OpenGameArt oraz modele VRoid Hub z warunkami zezwalającymi na redystrybucję niekomercyjną. Kolejny research źródeł uwzględnia te licencje.
 
 ## Decyzje pod nieobecność użytkownika (16.11 noc, opcje rekomendowane)
 - Etap 1 (kurtka Kimi jako `jacket-techwear` w przebraniu Hebi): kurtka rozpięta, więc znika tylko przykryta część góry; przód między połami zostaje.
 - Kurtka na wszystkich postaciach z `hebi_jacket` (Seki i gangerzy Hebi), koszt +3 wywołania i +1 siatka na postać, w budżecie.
-- Modele VRoid Hub z polem komercji „OK” i tak na liście NC (`VRoid-Hub-NC`), do czasu decyzji o komercjalizacji (pytanie dodatkowe 1).
+- Modele VRoid Hub z polem komercji „OK” i tak na liście NC (`VRoid-Hub-NC`), do czasu decyzji o komercjalizacji.
 - Battle-ready: autor w metadanych MageKing17, na stronie Will Howard; przed użyciem wyjaśnić. Plik bez tytułu (145305444370359863.vrm) czeka na stronę źródłową od użytkownika.
 
 ## Konsekwencje

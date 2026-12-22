@@ -1,8 +1,8 @@
 # ADR-0121: Kontekst agentów i głównej sesji: kontrakty wejść, budżet startu, indeksy generowane i mapa systemu (ICM)
 
-Status: Przyjęty (12.12, odpowiedź użytkownika „1-9 przyjęty”: wszystkie pytania według rekomendacji). Prośba użytkownika 12.12: „przygotuj ADR z pomiarem”.
+Status: Przyjęty (12.12, odpowiedź użytkownika „1-9 przyjęty”: wszystkie pytania według rekomendacji). Prośba użytkownika 12.12: „przygotuj ADR z pomiarem”. Etapy E1–E5 w main, reguła stała. Zostają poprawki sondy i wejść agentów („Dane do budowy (22.12)”).
 
-Przyjęte: 1 (a) indeks `rej.py index`, 2 (b) historia wpisów bez limitu, 3 (a) budżety startu 20/30/40 tys., 4 (a) raport agenta do 2,5 tys. znaków, 5 (a) pilot System map dla ADR-0120, 6 (a) `tools/kontekst`, 7 (a) CLAUDE.md do 4 KB z testem rozmiaru, 8 (a) nowa główna sesja po scaleniu otwartych PR-ów, wyczyszczenie listy zadań i odłączenie drugiego repozytorium (robi użytkownik), 9 (a) kolejność etapów E1 (b), E2 (e), E3 (d), E4 (c), E5 (a). Uzupełnia decyzję 12.12 o tańszych przeglądach i pracy autora (OPT-1..4 w `docs/decyzje.md`: `pnpm gates` i reguły czekania, `pnpm car:probe`, `pnpm tiles:measure` z mapą kodu toru, limit ok. 25 plików). Zmienia tylko dokumentację i zasady pracy; kod gry bez zmian. Etapy niżej idą osobnymi PR-ami.
+Przyjęte: 1 (a) indeks `rej.py index`, 2 (b) historia wpisów bez limitu, 3 (a) budżety startu 20/30/40 tys., 4 (a) raport agenta do 2,5 tys. znaków (od 20.12 do 1,5 tys.), 5 (a) pilot System map dla ADR-0120, 6 (a) `tools/kontekst`, 7 (a) CLAUDE.md do 4 KB z testem rozmiaru, 8 (a) nowa główna sesja po scaleniu otwartych PR-ów, wyczyszczenie listy zadań i odłączenie drugiego repozytorium (robi użytkownik), 9 (a) kolejność etapów E1 (b), E2 (e), E3 (d), E4 (c), E5 (a). Uzupełnia decyzję 12.12 o tańszych przeglądach i pracy autora (OPT-1..4 w `docs/decyzje.md`: `pnpm gates` i reguły czekania, `pnpm car:probe`, `pnpm tiles:measure` z mapą kodu toru, limit ok. 25 plików). Zmienia tylko dokumentację i zasady pracy; kod gry bez zmian.
 
 ## Kontekst
 
@@ -195,7 +195,7 @@ Pokrewny wzorzec już jest w użyciu: ARCHITECTURE.md (A. Kladov, 2021), czyli m
 3. **Jednego agenta zamiast wielu.** Odpowiednikiem kontroli kroku z ICM jest u nas weryfikator ze świeżym kontekstem i CI. Weryfikator kosztuje medianę 3,1 mln tokenów wobec 15,2 mln naprawiacza. Właśnie świeży kontekst chroni przed potwierdzaniem własnej zmiany. Jeden agent niósłby cały kontekst autora do przeglądu.
 4. **Budżetu 8 tys. dosłownie.** Harness daje 25–28 tys., zanim agent cokolwiek przeczyta. Budżet dotyczy więc tylko tego, co agent dokłada przed pierwszą pracą.
 5. **`CONTEXT.md` w każdym folderze.** Własność obszarów i pakietów jest w tabeli CLAUDE.md, a kontrakt kroku w definicji roli. Pliki kontraktu w `packages/*` czytałby każdy, kto robi grep po katalogu.
-6. **Biblioteki rekordów dla rejestrów (plik na wpis)** na razie nie bierzemy. To wariant w pytaniu 1: usuwa konflikty rejestru między PR-ami, ale wymaga migracji ponad 1000 wpisów przy zysku w tokenach poniżej 1%.
+6. **Biblioteki rekordów dla rejestrów (plik na wpis)** na razie nie bierzemy. To odrzucony wariant indeksu z (a): usuwa konflikty rejestru między PR-ami, ale wymaga migracji ponad 1000 wpisów przy zysku w tokenach poniżej 1%.
 
 ## Decyzja
 
@@ -277,7 +277,7 @@ Przy każdym punkcie podaję szacowany zysk z pomiaru i koszt utrzymania. Zyski 
 
 ### (f) Poza repo: środowisko sesji (decyzja użytkownika, bez PR-a)
 
-Te pozycje zmierzyłem, ale repo ich nie zmienia (pytanie 8):
+Te pozycje zmierzyłem, ale repo ich nie zmienia (przyjęte 8 (a)):
 - CLAUDE.md drugiego repozytorium w każdej turze agentów i głównej sesji: ok. 88 mln (2,9% wszystkich tokenów). Do tego jego umiejętności i agenci na listach.
 - Umiejętności wywołane kiedyś w głównej sesji (`claude-api`, `update-config`, `loop`) wracają po każdej kompakcji: 41,6 mln (5,6% głównej sesji).
 - Nieaktualna lista 31 zadań: 25,3 mln (3,4% głównej sesji).
@@ -292,81 +292,72 @@ Te pozycje zmierzyłem, ale repo ich nie zmienia (pytanie 8):
 - **Przenoszenie reguł z CLAUDE.md.** Reguła, która dziś jest w każdej turze, będzie w pliku z odsyłacza. Twarde zakazy (bezpieczeństwo, granice pakietów, złote hashe) zostają w CLAUDE.md.
 - **Granice pomiaru.** Okno to 3,4 doby jednej sesji, a kroki Lublina dają 54% tokenów agentów. Przelicznik znaków na tokeny ma niepewność ok. ±20%. Definicje narzędzi w kontekście głównej sesji wyliczam tylko jako różnicę.
 
-## Etapy (każdy osobnym PR-em)
+## Wykonanie (E1–E5, 12.12)
 
-Kolejność według zysku z pomiaru.
+- **E1 (b):** rdzeń `docs/agenci-zasady.md` 14 683 → 4 898 B, reszta reguł w `docs/agenci-kroki/`, sekcja „Wejścia” z budżetem w 7 definicjach agentów (`source-scout` 20 tys.).
+- **E2 (e):** `tools/kontekst` (`pnpm kontekst <agentId>`, `--ostatnie N`), test na wzorcowym transkrypcie; na trzech parach agentów wynik równy tabeli pomiaru.
+- **E3 (d):** 9 kart w `docs/mapa/auta/`, generator `tools/mapa/index.py`, test cytatów przy każdej zmianie kodu.
+- **E4 (c):** `CLAUDE.md` 9107 → 3635 B, pełne reguły w `docs/reguly-twarde.md`, test `entry-size.test.ts`.
+- **E5 (a):** `rej.py index` i `docs/rejestry-indeks.md` z sekcją „Teraz”, zamknięty zbiór statusów, `rej.py normalize`.
 
-- **E1 (b).** Kontrakty wejść, budżety startu, podział `docs/agenci-zasady.md`, pole „Wejścia” w szablonie briefu, limit raportu. Tylko dokumentacja. Miara po ok. 20 agentach: mediana „czytane na starcie” i udział niesienia na typ, wobec tabeli z fazy startu.
-  - *Zrobione (12.12):* rdzeń `docs/agenci-zasady.md` 14 683 → 4 898 B (bezpieczeństwo, czekanie, commit, raport); reszta reguł bez usuwania w `docs/agenci-kroki/` (bramki, pomiary, zrzuty, rejestry, kontekst). Sekcja „Wejścia” (Wczytaj, Nie wczytuj w całości, Budżet startu) w 7 definicjach; `source-scout` dostał 20 tys. (punkt (b) nie podaje liczby). Limit raportu 2,5 tys. znaków w rdzeniu, definicjach i lekcjach orkiestratora; pole „Wejścia” w szablonie briefu. Miarę po ok. 20 agentach robi orkiestrator po wejściu `tools/kontekst` (E2).
-- **E2 (e).** `tools/kontekst` z testem na pliku wzorcowym i README. CI uruchamia test.
-  - *Zrobione (12.12):* `pnpm kontekst <agentId>` i `--ostatnie N` (Python, biblioteka standardowa, `python3 -I`); reguły rozpoznania kroków i przelicznik (znaki / 2,0) z pomiaru tego ADR-u. Na 3 parach agentów (G-1230, G-1213, B3c6d3b) tury i tokeny równe tabeli zadań z pomiaru (297, 285, 361 tur; 49,5, 50,7, 63,9 mln). Odstępstwo: pełny odczyt liczy się od 500 tokenów wyniku, bo agenci odpytują w pętli pliki stanu (`*.exit`), a to jest czekanie. Test na syntetycznym transkrypcie wzorcowym (23 KB) i na transkryptach z testu: każda z czterech flag zapala się tuż nad progiem i gaśnie na progu. Instrukcja dla orkiestratora: `docs/agenci-kroki/kontekst.md`.
-- **E3 (d).** Karty `docs/mapa/auta/`, generator `_index.md` i test cytatów. Gotowe przed agentem E3 ADR-0120 (G-1225). Miara z (d).
-  - *Zrobione (12.12):* 9 kart w `docs/mapa/auta/` (8 obiektów i proces `driveCar`, 35–39 linii, 119 cytatów `plik:linia symbol`, kod z main 47b2fa41); `highestIn` opisane jako plan D1 ADR-0120, bo na main go nie ma. `tools/mapa/index.py` (`pnpm mapa:index`, wzór ICM, MIT) pisze `_index.md` z kartami według rodzaju i indeksem „Plik → karty” z cytatów. Test `tools/mapa/test` sprawdza cytaty i równość indeksu z generatorem; `tools/ci-scope` puszcza go przy każdej zmianie kodu (cytowane pliki czyta z dysku). Odsyłacze w `docs/agenci-kroki/kontekst.md` i w „Wejściach” `glitch-fixer`. Miarę liczy orkiestrator na agentach E3 i E4 ADR-0120.
-- **E4 (c).** CLAUDE.md do 4 KB, nowy „Start nowej sesji”, limit pliku stanu, test rozmiaru w `tools/code-health`.
-  - *Zrobione (12.12):* `CLAUDE.md` 9107 → 3635 B (8860 → 3543 znaki, ok. 5,5 → 2,2 tys. tokenów przy 1,6 znaku na token). Zostały start sesji, tabela własności, reguły twarde po jednym zdaniu, Definition of Done i tabela „Gdzie szukać”. Pełne brzmienie reguł twardych w `docs/reguly-twarde.md`; „Testy” do ADR-0046, „Glitche” i reguły skanu do ADR-0054, „Topografia Lublina” do nagłówka `docs/topografia.md`, „Lokacje i wnętrza” jako skrót do paragrafów `docs/zasady-lokacji.md`, „Wzorce i standardy” do `docs/agenci-kroki/wzorce.md`. Nowy „Start nowej sesji” według (c), limit pliku stanu 8 KB w `orchestrator.md`, test `tools/code-health/test/entry-size.test.ts` (do 4096 B).
-- **E5 (a).** `rej.py index`, zbiór statusów, normalizacja 486 wpisów, `docs/rejestry-indeks.md`. „Start nowej sesji” przechodzi na sekcję „Teraz”.
-  - *Zrobione (12.12):* `rej.py index` zapisuje `docs/rejestry-indeks.md` (1056 linii, ok. 107 tys. znaków: 488 glitchy, 6 pozycji „Następne”, 124 decyzje, 390 wierszy T), data odniesienia „Teraz” z najnowszej decyzji albo `--dzis`, nie z zegara. „Teraz” ma 31 linii i ok. 1,7 tys. znaków (ok. 1,1 tys. tokenów przy 1,6 znaku na token) wobec szacunku 2–4 tys. Zbiór statusów: zgłoszone, potwierdzone, w naprawie, w PR, częściowo, zablokowane, później, odłożone, duplikat; `g-new` i `g-status` odrzucają inne. `rej.py normalize` (idempotentne) znormalizował 64 z 488 wpisów (nowy, nowe, otwarte, otwarty → zgłoszone; „część N” → „częściowo; część N”); 4 wpisy poza zbiorem zostały do decyzji (G-267, G-650, G-732, G-1235). Każde polecenie zapisu przelicza indeks; test aktualności w `tools/rejestry/test`. Przejście „Startu nowej sesji” na „Teraz” wstawia orkiestrator po scaleniu z E4.
-- **(f).** Bez PR-a, po odpowiedzi użytkownika.
+## Dane do budowy (22.12)
 
-Każdy etap kończy się powtórką pomiaru (od E2 przez `tools/kontekst`) i liczbami przed i po w opisie PR.
+### 1. Stan na main (352110a1)
+- E1–E5 zrobione (#1653–#1656, #1658, #1659, #1662, #1816). ADR zostaje regułą: kontrakty wejść, budżet startu, `CLAUDE.md` do 4096 B (dziś 3717 B), indeks rejestrów, karty mapy, sonda.
+- Raport agenta: 1,5 tys. znaków od 20.12 (`docs/decyzje.md`), wcześniej 2,5 tys.
+- Pilot kart mapy (E3) nie ma wyniku, bo ADR-0120 odłożono 13.12. Karty (9 w `docs/mapa/auta/`) i test cytatów działają.
+- Punkt (f): odłączenie drugiego repozytorium przyjęte 16.12, wykonać je może tylko użytkownik. Dziś jego `CLAUDE.md` i umiejętności dalej są w kontekście każdego agenta.
+
+**Miara startu z dziennika sondy, 12–22.12** (tysiące tokenów):
+
+| Rola | Wpisy | Mediana | p90 | Budżet | W budżecie | Do 19.12 | Od 20.12 | Mln na agenta |
+|---|---|---|---|---|---|---|---|---|
+| `change-verifier` | 270 | 33,1 | 54,8 | 20 | 36 | 31,2 | 43,2 | 1,98 |
+| `glitch-fixer` | 260 | 24,8 | 50,9 | 30 | 154 | 22,2 | 36,1 | 5,82 |
+| `feature-builder` | 230 | 55,2 | 85,4 | 30 | 43 | 56,5 | 49,7 | 15,1 |
+| `lublin-rozrost` | 78 | 36,8 | 87,8 | 40 | 43 | 36,8 | 39,2 | 15,4 |
+| `topography-curator` | 41 | 18,9 | 37,2 | 20 | 23 | 18,9 | 24,4 | 2,85 |
+| `general-purpose` | 37 | 30,5 | 156 | brak | | 20,3 | 148,2 | 6,0 |
+| `workflow-subagent` | 29 | 164,2 | 252 | brak | | | 164,2 | 3,24 |
+
+Przed E1 mediany wynosiły 35 (weryfikator), 42 (naprawiacz), 82 (Lublin) i 36 (kurator). Naprawiacz, Lublin i kurator spadli, weryfikator prawie nie. Od 20.12 cztery role rosną, spada tylko budowniczy. W dzienniku jest też 698 wpisów „błąd sondy: brak transkryptu”. 697 z tych identyfikatorów nie występuje w transkrypcie głównej sesji (z agentów mających transkrypt występuje 1367 z 1418), więc to prawie na pewno pomocnicze przebiegi środowiska, a tabela obejmuje prawdziwych agentów.
+
+**Skład startu ostatnich agentów** (tysiące tokenów na agenta): budowniczy (40): kod `sim` 9,5, ADR-y 6,3, `tools` 5,3, pliki robocze 4,2, `engine` 4,0. Weryfikator (35): pliki robocze i raporty 12,9, kod `sim` 11,0. Naprawiacz (40): kod `sim` 8,8, `tools` 7,4, pliki robocze 6,6.
+
+### 2. Etapy, które zostały
+
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| E6 | Hook sondy pomija przebiegi bez transkryptu, a w dzienniku zostaje ich `agent_type` i jedna suma na dobę | S | nic | `tools/kontekst/hook.py`, jego test |
+| E7 | Weryfikator: czyta diff i sekcję „Test przyjęcia”, raport autora dopiero po własnym werdykcie | S | nic | `.claude/agents/change-verifier.md` |
+| E8 | Budowniczy i naprawiacz: z ADR-u tylko sekcja „Dane do budowy” przez `tools/adr`, z kodu symbole przez `tools/kod` | S | te sekcje w ADR-ach | dwie definicje agentów, szablon briefu |
+| E9 | Budżet i lista wejść dla `workflow-subagent` i `general-purpose` | S | E6 | `docs/agenci-kroki/kontekst.md`, `tools/kontekst` |
+| E10 | Powtórka tabeli po 20 agentach na rolę; dopiero wtedy rozmowa o budżetach | S | E6–E9 | ten ADR |
+
+### 3. Wartości
+- Budżety startu zostają: 20 / 30 / 40 tys. Podniesienie ich teraz ukryłoby przyczynę (zgoda użytkownika 22.12).
+- Budżet dla `workflow-subagent` i `general-purpose`: 60 tys. Propozycja bez pomiaru celu: dwa razy budżet budowniczego, bo zadanie obejmuje kilka dokumentów naraz.
+- Cel E7: mediana weryfikatora do 25 tys. (propozycja: dziś 41,5 tys., z tego 12,9 tys. pliki robocze).
+- Cel E8: mediana budowniczego do 40 tys. (propozycja: sekcja ADR-u ma do 70 linii, a pełny plik do 372).
+
+### 4. Test przyjęcia
+- **E6:** test hooka na wejściu bez pliku transkryptu: brak linii „błąd sondy”, licznik doby rośnie o 1. Dziś dopisuje `FileNotFoundError`. Zmiana formatu transkryptu dalej daje „błąd sondy”.
+- **E7, E8:** mediana startu z 20 kolejnych agentów roli spada do celu, a udział „NIE PRZYJĘTE” nie rośnie wobec 20 poprzednich.
+- **E9:** sonda wypisuje budżet i flagę dla obu ról.
+- **E10:** tabela wyżej z nową kolumną; bez ziaren.
+
+### 5. Przypadki brzegowe
+Agent wznowiony po kompakcji zaczyna z podsumowaniem, którego sonda nie może liczyć jako czytania na starcie. Agent przerwany razem z kontenerem nie uruchamia hooka, więc nie ma wpisu.
+
+### 6. Zapis i złoty hash
+Nie dotyczy, zmiany tylko w narzędziach i dokumentacji.
+
+### 7. Czego nie wiadomo
+- Czym są przebiegi bez transkryptu: pokaże `agent_type` zapisany w E6.
+- Skąd wzrost od 20.12: możliwe większe paczki glitchy i nocna praca równoległa; rozstrzyga E10.
+- Kiedy odłączyć drugie repozytorium: użytkownik, przy najbliższej nowej sesji.
 
 ## Poza zakresem
 
 - **Tury głównej sesji budzone przez powiadomienia.** `ReadNotifications` to 331 tur, 11,3% głównej sesji. Rzadsze subskrypcje albo zbieranie powiadomień paczkami to osobna decyzja o sposobie pracy orkiestratora.
 - **Własne wyjście asystenta niesione przez tury.** Myślenie i treść `Write` to 27% `cache_read` agentów. Zmniejsza je limit zakresu (OPT-4) i mniejsze kroki. Ten ADR tego nie zmienia.
-
-## Pytania do użytkownika
-
-1. **Indeks rejestrów (a).**
-   - (a) `rej.py index`, jeden plik `docs/rejestry-indeks.md` z sekcją „Teraz”;
-   - (b) sekcja indeksu na początku każdego rejestru;
-   - (c) biblioteka rekordów ICM: plik na wpis i generowany `_index.md`;
-   - (d) bez indeksu, tylko normalizacja statusów.
-
-   Rekomendacja: (a). Koszt jest mały, start sesji czyta jeden plik, a rejestry zmieniają format tylko w polu statusu. (c) usuwa konflikty rejestru między PR-ami, ale to migracja ponad 1000 wpisów razem z archiwum i przepisanie `rej.py` przy zysku w tokenach poniżej 1%. Przy (a) i (b) kontrola aktualności działa tylko w PR-ach z kodem; jeśli ma działać zawsze, trzeba dodać ją do zadań CI uruchamianych przy zmianach dokumentacji (osobna zmiana `.github`).
-2. **Historia wpisów w rejestrach.**
-   - (a) najwyżej 3 dopiski na wpis, dłuższa historia do opisu PR albo do archiwum przy zamknięciu;
-   - (b) bez limitu, wystarcza indeks.
-
-   Rekomendacja: (b). Wpis ma medianę 616 B, a dopisków jest 444 linie na 486 wpisów. Agenci czytają wpis grepem po ID, więc limit dałby autorom dodatkowy krok przy zysku poniżej 0,1%.
-3. **Budżety startu (b).**
-   - (a) 20 tys. (weryfikator, kurator), 30 tys. (naprawiacz, budowniczy, łowca), 40 tys. (Lublin);
-   - (b) jeden budżet 30 tys. dla wszystkich;
-   - (c) budżet ICM 8 tys. ponad harness;
-   - (d) bez liczby, same listy „Wczytaj” i „Nie wczytuj”.
-
-   Rekomendacja: (a). Budżety idą za dzisiejszymi medianami ról (35, 36, 42 i 82 tys.), a nadwyżka ponad nie to górna granica 11% tokenów agentów. (c) jest nierealne: brief, diff i rdzeń zasad przekraczają 8 tys.
-4. **Limit raportu agenta.**
-   - (a) 2,5 tys. znaków, szczegóły w pliku, przekroczenie widoczne w sondzie;
-   - (b) zostaje „ok. 250 słów” bez kontroli.
-
-   Rekomendacja: (a). Mediana to dziś 4,8 tys. znaków, a raporty kosztują 6,4% głównej sesji.
-5. **Pilot „System map” (d).**
-   - (a) kontakt nadwozia ADR-0120, miara na E3 i E4;
-   - (b) strumień kafli ADR-0115, porównanie z mapą kodu z #1646 na tych samych krokach;
-   - (c) bez pilota.
-
-   Rekomendacja: (a). Ma czystą podstawę (31 naprawiaczy fizyki aut) i nie miesza się z efektem #1646, który zmierzymy osobno na krokach Lublina. E2 ADR-0120 nie czeka na karty.
-6. **Sonda kontekstu (e).**
-   - (a) `tools/kontekst` z progami, uruchamiana przez orkiestratora po każdym hand-backu;
-   - (b) skrypty poza repo, pomiar ręczny raz na kilka dni;
-   - (c) bez sondy.
-
-   Rekomendacja: (a). Bez niej budżet z (b) i miara pilota (d) zostają niesprawdzalne.
-7. **CLAUDE.md (c).**
-   - (a) plik wejścia do 4 KB z testem rozmiaru;
-   - (b) skrócenie bez limitu;
-   - (c) bez zmian.
-
-   Rekomendacja: (a): ok. 56 mln tokenów w 3,4 doby (1,9%), a limit pilnuje, żeby plik nie urósł z powrotem. Nazwa zostaje CLAUDE.md (patrz „Czego z ICM nie bierzemy”).
-8. **Środowisko sesji (f), poza repo.**
-   - (a) nowa główna sesja po scaleniu otwartych PR-ów (stan z pliku 5 KB), wyczyszczenie listy zadań i odłączenie drugiego repozytorium od sesji tego projektu;
-   - (b) tylko wyczyszczenie listy zadań;
-   - (c) bez zmian.
-
-   Rekomendacja: (a). Daje ok. 9% tokenów głównej sesji (umiejętności i lista zadań) i ok. 3,2% tokenów agentów (drugi CLAUDE.md). Nową sesję i zmianę katalogów sesji może zrobić tylko użytkownik.
-9. **Kolejność etapów.**
-   - (a) E1 (b), E2 (e), E3 (d), E4 (c), E5 (a), czyli według zysku;
-   - (b) według liter (a)…(e).
-
-   Rekomendacja: (a). Największy zmierzony zysk daje (b), a (e) jest potrzebne do jego sprawdzenia.

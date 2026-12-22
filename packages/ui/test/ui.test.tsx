@@ -14,6 +14,7 @@ const intents = (): UiIntents => ({
   load: vi.fn(),
   exportSave: vi.fn(),
   importSave: vi.fn(),
+  refreshSlots: vi.fn(),
   choose: vi.fn(),
   closeDialogue: vi.fn(),
   skipLine: vi.fn(),
@@ -116,6 +117,34 @@ describe("title screen", () => {
     fireEvent.click(exports[0]!);
     expect(i.exportSave).toHaveBeenCalledWith("slot-2");
     expect(i.load).not.toHaveBeenCalled();
+  });
+
+  it("saves that could not be read are not shown as none: the list opens, says so and reads them again (G-1878)", () => {
+    const { i } = mount({ slotsUnread: true });
+    fireEvent.click(screen.getByText("Load Game"));
+    expect(screen.getByRole("alert").textContent).toContain("Your saves could not be read.");
+    expect(screen.getAllByText("not read")).toHaveLength(3);
+    expect(screen.queryByText("empty")).toBeNull();
+    fireEvent.click(screen.getByText("Try again"));
+    expect(i.refreshSlots).toHaveBeenCalledTimes(1);
+  });
+
+  it("no saves at all: loading is off, and the lists carry no warning", () => {
+    mount({});
+    expect(screen.getByText("Load Game").closest("button")!.disabled).toBe(true);
+    cleanup();
+    mount({ screen: "paused" });
+    fireEvent.click(screen.getByText("Save Game"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByText("empty")).toHaveLength(3);
+  });
+
+  it("dead with the saves unread: the known ones can be loaded, the rest read again, in Polish too", () => {
+    const { i, store } = mount({ screen: "dead", slotsUnread: true, slots: [{ slot: "auto", savedAtLabel: "22:10", objective: "x" }] });
+    act(() => patchUi(store, { settings: { ...store.getState().settings, locale: "pl" } }));
+    fireEvent.click(screen.getByText("Autozapis"));
+    expect(i.load).toHaveBeenCalledWith("auto");
+    expect(screen.getByRole("alert").textContent).toContain("Nie udało się odczytać zapisów.");
   });
 
   it("lists W-3's start save under its own name and loads it again from there (ADR-0082)", () => {

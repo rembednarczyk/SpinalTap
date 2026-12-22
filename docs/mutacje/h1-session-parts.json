@@ -1,0 +1,59 @@
+{
+  "opis": "H1 K1 i K2: podmiana gry w fazach (leave, clear, nowa symulacja, reset, klatka) i tabela SESSION_PARTS",
+  "testy": ["packages/app/test/session-order.test.ts", "packages/app/test/session-parts.test.ts"],
+  "mutacje": [
+    {
+      "nazwa": "clear po resetach części",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.deps.renderSync.reset();\n    this.simulation = next;\n    takeGame(c, next);\n",
+      "zamiana": "    this.simulation = next;\n    takeGame(c, next);\n    this.deps.renderSync.reset();\n",
+      "testy": ["packages/app/test/session-order.test.ts"]
+    },
+    {
+      "nazwa": "leave po podmianie symulacji",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    leaveGame(c);\n    this.deps.renderSync.reset();\n    this.simulation = next;\n",
+      "zamiana": "    this.deps.renderSync.reset();\n    this.simulation = next;\n    leaveGame(c);\n",
+      "testy": ["packages/app/test/session-order.test.ts"]
+    },
+    {
+      "nazwa": "reset przed podmianą symulacji",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.simulation = next;\n    takeGame(c, next);\n",
+      "zamiana": "    takeGame(c, next);\n    this.simulation = next;\n"
+    },
+    {
+      "nazwa": "klatka przed trybem kamery",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.deps.session.render.setCameraMode(next.domain.preferences.cameraMode);\n    patchUi(this.deps.session.ui, { prompt: null, toasts: [] });\n    this.deps.render(0);\n",
+      "zamiana": "    this.deps.render(0);\n    this.deps.session.render.setCameraMode(next.domain.preferences.cameraMode);\n    patchUi(this.deps.session.ui, { prompt: null, toasts: [] });\n",
+      "testy": ["packages/app/test/session-order.test.ts"]
+    },
+    {
+      "nazwa": "wyjście do tytułu bez leave",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    leaveGame(this.deps.controllers());\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "leave bez strażnika buduje leniwą symulację",
+      "plik": "packages/app/src/controllers/wake-controller.ts",
+      "tekst": "  leave(): void {\n    if (this.seconds === null) return;\n",
+      "zamiana": "  leave(): void {\n",
+      "testy": ["packages/app/test/session-order.test.ts"]
+    },
+    {
+      "nazwa": "hud przed wave1 w tabeli",
+      "plik": "packages/app/src/session-parts.ts",
+      "tekst": "  wave1: \"reset\",\n  wave2: \"reset\",\n  gps: \"reset\",\n  hud: \"reset\",\n",
+      "zamiana": "  hud: \"reset\",\n  wave1: \"reset\",\n  wave2: \"reset\",\n  gps: \"reset\",\n"
+    },
+    {
+      "nazwa": "difficulty.reset nic nie robi",
+      "plik": "packages/app/src/controllers/difficulty-controller.ts",
+      "tekst": "  reset(): void {\n    this.sync();\n",
+      "zamiana": "  reset(): void {\n",
+      "testy": ["packages/app/test/session-order.test.ts"]
+    }
+  ]
+}

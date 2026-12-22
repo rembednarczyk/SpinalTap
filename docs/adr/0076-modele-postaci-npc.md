@@ -1,6 +1,6 @@
 # ADR-0076: Modele postaci NPC: obsada nazwanych, pula tła i warianty
 
-Status: Zaakceptowany (7.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z prośby użytkownika z 7.11 (backlog, sekcja „Następne”: „Podmiana wszystkich NPC na modele z assetów i różnorodność”). Dotyczy ADR-0058 (assety CC0, etap 8: tłum w pozach), ADR-0063 (licencje, ekran „Autorzy”), ADR-0057 (ekran ładowania i wczytywanie modeli) i ADR-0031 (podział renderera). Stan kodu: `origin/main` b8ffc81. G-474 (czarny Kaito) ma osobny PR na gałęzi `ccr-ec2c4269-ilh8k8-g474`.
+Status: Zaakceptowany (7.11, decyzje użytkownika w sekcji „Decyzje użytkownika”). Wynika z prośby użytkownika z 7.11 (backlog, sekcja „Następne”: „Podmiana wszystkich NPC na modele z assetów i różnorodność”). Dotyczy ADR-0058 (assety CC0, etap 8: tłum w pozach), ADR-0063 (licencje, ekran „Autorzy”), ADR-0057 (ekran ładowania i wczytywanie modeli) i ADR-0031 (podział renderera). Etapy 0–4 w main (kontrakt, warianty, Kurosawa, wiek, wczytywanie w tle, zwalnianie plików). Zostały lżejsze tekstury i modele w tłumie, plan w sekcji „Dane do budowy (22.12)”. Nowe postacie robi ADR-0132.
 
 ## Kontekst
 
@@ -113,27 +113,61 @@ Nadrzędny cel: **maksymalna różnorodność** postaci przy jednym, spójnym st
   | `base-female.vrm` | Base_Female | `base_female.zip` (`bf2717cf…`) | Ume, Kiku, Sachiko |
   | `kurosawa.vrm` | HairSample_Male | `hairsample_male.zip` (`ba874402…`) | Kurosawa |
 
-## Etapy (osobne PR-y)
-0. **G-474** (osobny PR, gotowy): loader zdejmuje kolory wierzchołków z VRM, test na każdym pliku manifestu.
-1. **Kontrakt i manifest:** `cast` i `look` w `ViewDescriptor`, tabela obsady w `sim`, sekcje `cast` i `pools` w manifeście, zapas na dzisiejsze klucze; pomiar pamięci GPU i budżetów przed zmianą modeli; zwalnianie nieczytanych tekstur. Bez nowych plików.
-2. **Warianty:** odcienie skóry, włosów i ubrań z `look` na obecnych pięciu modelach i akcesoria; od razu różni sprzedawcy i przechodnie. Migawka NPR świadomie.
-3. **Postacie nazwane:** pliki według wyboru użytkownika (pytanie 1), po jednym albo dwóch na PR, ze zrzutami z dialogu i z ulicy.
-4. **Pula tła:** cywile, sprzedawcy tła, gangerzy Hebi, ochrona Tessen, wczytywanie w tle według dzielnic, limity na telefonie.
-3a. **Wiek i sylwetka (decyzja 7):** zanim przyjdą nowe pliki postaci nazwanych, warianty wieku na obecnych i nowych plikach (siwe włosy, postawa, proporcje kości, ubrania); od razu Ume, Oyaji, Goro, Genzō i starsi z drugiego planu; zaciągnięcie dodatkowych modeli VRM, jeśli warianty nie wystarczą; budżety postaci wyższe zgodnie z decyzją 8.
-5. **Porządki:** `shrink_glb.py` (COLOR_0, miniatury, tekstury 512 px tła), pomiar rozmiaru paczki i pamięci na telefonie.
-6. **Tłum z modelami w pobliżu (decyzja 9):** podmiana mieszkańców tłumu bliżej niż ok. 15–20 m na modele VRoid z wariantami (LOD), limity naraz na komputerze i telefonie, płynne przejście figura ↔ model, budżety rysowania z pomiarem.
+## Dane do budowy (22.12)
 
-## Pytania do użytkownika
-1. **Skąd modele postaci nazwanych?**
-   - A: tylko próbki VRoid (sześć nieużytych + obecne), z wariantami kolorów i fryzur; spójny styl, ale starsze postacie (Ume, Oyaji, Goro, Genzō) dalej wyglądają młodo.
-   - B: postacie zrobione w VRoid Studio na bazach Base_Male i Base_Female, według opisów z dialogów (wiek, sylwetka, ubiór); spójny styl i zgodność z opisami, wymaga pracy w programie (użytkownik albo osoba z zewnątrz) i zgody na licencję autora.
-   - C: mieszane źródła (VRoid dla głównych: Kaito, Mori, Ren, Hana, Kurosawa; Quaternius dla sprzedawców: Ume, Oyaji, Goro, Sachiko, Fumiko, Kenta, Genzō), bliżej opisów wiekiem i ubiorem, kosztem dwóch stylów w jednej scenie (anime obok low-poly).
-   - Propozycja: B dla dwunastu nazwanych, A jako zapas do czasu, aż będą gotowe.
-2. **Pula tła:** A: warianty pięciu obecnych modeli VRoid (spójnie, cięższe na telefonie); B: Quaternius Modular Men/Women z paletą (lżejsze, inny styl); C: VRoid na komputerze, Quaternius na telefonie. Propozycja: A w etapie 2, decyzja o B po pomiarze w etapie 1.
-3. **Mori jako mężczyzna:** dziś nosi model kobiety (AvatarSample_F). Zmienić od razu w etapie 2 na wariant `ganger.vrm` (Base_Male) w fartuchu i okularach, czy czekać na etap 3?
-4. **Kurosawa** dzieli dziś model z Kaito: osobny model w etapie 3 czy wariant `kaito.vrm` (inne kolory, garnitur) już w etapie 2?
-5. **Rozmiar gry:** zgoda na obsadę do 80 MiB (dziś 31,3 MiB) i wczytywanie postaci w tle, czy trzymać się dzisiejszego rozmiaru (warianty zamiast nowych plików)?
-6. **Postacie drugiego planu** (Tetsu, Mei, Shiro i inne): stały wariant z puli wystarczy, czy któraś ma dostać własny model?
+### Stan na main
+- 34 postacie nazwane i 6 pul tła w `app/public/models/manifest.json`, 7 plików VRM, razem 44,6 MB.
+- Gotowe: tożsamość w widoku, warianty, wiek i sylwetka, plik Kurosawy, wczytywanie w tle, zwalnianie pliku po 30 s (`MODEL_LINGER_S` w `model-memory.ts`).
+- Limit jest w plikach, choć chodzi o pamięć: `QualityTier.modelFiles` (`engine/src/npr/quality.ts:53-55`) to 5 w profilu `low` i 11 w `medium` oraz `high`. Sześć plików (dawcy ubrań) nigdy nie wypada, więc `low` przekracza limit zawsze (G-585), a plik Kurosawy pobiera się przy każdym powrocie (G-590).
+
+Pamięć tekstur w GPU (RGBA8 z mipmapami, z wymiarów w plikach, pomiar 22.12; suma 1024 px zgodna z pomiarem z etapu 4b):
+
+| Zestaw | dziś (do 1024 px) | po zmniejszeniu do 512 px |
+|---|---|---|
+| 6 plików dawców | 260,3 MiB | 78,3 MiB |
+| `kurosawa.vrm` | 38,7 MiB | 11,7 MiB |
+| cała obsada, 7 plików | 299,0 MiB | 90,0 MiB |
+| pobieranie, 7 plików | 44,6 MB | 25,4 MB |
+
+Wynik jest większy niż ćwiartka, bo tekstury 512 px i mniejsze się nie zmieniają.
+
+### Etapy, które zostały
+| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
+|---|---|---|---|---|
+| 5a | limit w MiB zamiast w plikach: `modelMiB` w profilu, waga pliku w manifeście | S | nic | `npr/quality.ts`, `model-memory.ts`, `character-models.ts`, `model-cast.ts`, `manifest.json` |
+| 5b | drugi komplet plików 512 px, używany w profilu `low` | M | 5a | `tools/shrink_glb.py` (trzeci argument), `app/public/models/512/`, `renderer-loading.ts`, `README.md`, `credits.ts` |
+| 6 | modele zamiast figur dla przechodniów blisko kamery | L | rozdzielenie `CharacterRig` (H11 w `docs/plany/god-object-hunt-22-12.md`) i pomiar | `crowd-views.ts`, `character-views.ts`, `tools/perf-budgets.json` |
+
+**Dlaczego cały komplet.** Pliki tła noszą też postacie nazwane (`ganger.vrm` 12 z nich, `kaito.vrm` 8). Osobne pliki tła 512 px obok oryginałów dałyby 299,0 + 78,3 = 377,3 MiB, czyli więcej niż dziś. Profil `low` bierze więc w całości komplet 512 px, a `medium` i `high` zostają przy oryginałach.
+
+### Wartości
+| Wartość | Liczba | Źródło |
+|---|---|---|
+| limit `low` | 100 MiB | przyjęte 22.12; cały komplet 512 px zajmuje 90,0 MiB (pomiar) |
+| limit `medium` i `high` | 300 MiB | przyjęte 22.12; cały komplet zajmuje 299,0 MiB (pomiar), Mori z ADR-0132 dołoży 5,3 MiB, więc przekroczenie zwalnia plik nieużywany |
+| tekstury w komplecie `low` | 512 px dłuższy bok | przyjęte 22.12 |
+| paczka gry | +25,4 MB, obsada razem 70,0 MB (66,7 MiB) | pomiar; limit 80 MiB z decyzji 7.11 |
+| odległość modeli w tłumie | wejście 15 m, powrót do figury 20 m | decyzja 7.11 (15–20 m), rozdzielenie na dwa progi to propozycja |
+| modeli w tłumie naraz | 8 komputer, 4 telefon | decyzja 7.11, do pomiaru |
+
+### Test przyjęcia
+- **5a:** `model-memory.test.ts`: przy limicie 100 MiB i plikach 90 MiB nic nie wypada przed upływem 30 s; po dołożeniu 20 MiB wypada najdłużej nieużywany; plik noszony nie wypada nigdy. `model-release.test.ts`: suma wag z manifestu zgadza się z wymiarami tekstur z dokładnością do 0,1 MiB.
+- **5b:** profil `low`, 3 odejścia od Kurosawy i powroty co 2 s: jedno pobranie pliku (dziś 4, G-590), pamięć ≤ 100 MiB. Każdy plik z `512/` ma ten sam układ siatek i materiałów co oryginał. `medium` i `high` nie pobierają niczego z `512/`.
+- **6:** przejście deptakiem w ziarnach 3 i 7: nigdy więcej niż 8 albo 4 modele tłumu, żadna postać nie zmienia się tam i z powrotem częściej niż raz na 2 s. Budżet scen z pomiarem przed i po (zgoda na wzrost z 7.11, pkt 8).
+
+### Przypadki brzegowe
+- Zmiana jakości w opcjach w trakcie gry: nowy komplet wczytuje się w tle, postacie zmieniają pliki dopiero po wczytaniu, stary komplet wypada. Do tego czasu limit jest przekroczony.
+- Brak pliku w `512/`: oryginał, z wpisem w konsoli.
+- Wczytanie zapisu w innej dzielnicy: zasada „nieużywane wypadają za ekranem wczytywania” bez zmian.
+- Domyślny profil telefonu to `high` (decyzja 1.11), więc 5b pomaga tylko temu, kto wybierze „niską” jakość.
+
+### Zapis i złoty hash
+Bez zmian w obu. Wygląd zależy od `look` i manifestu, a złoty hash go nie czyta.
+
+### Czego nie wiadomo
+- Jak twarz 512 px wygląda na zbliżeniu rozmowy w telefonie. Rozstrzyga użytkownik na zrzucie z 5b; zapas: twarze (`Face`) zostają w 1024 px.
+- Czy telefony na profilu `high` wytrzymują 299 MiB tekstur postaci. Potrzebny pomiar na prawdziwym telefonie użytkownika; jeśli nie, telefon powinien domyślnie brać komplet 512 px.
+- Pochylenie starszych (Sabu, Goro, Genzō) dalej słabo widać (G-515). To poprawka liczb w manifeście, osobno od tych etapów.
 
 ## Konsekwencje
 - Zmiana kontraktu `ViewDescriptor` (dwa pola opcjonalne) wymaga zgody Architekta; symulacja, zapis i złote hashe bez zmian.

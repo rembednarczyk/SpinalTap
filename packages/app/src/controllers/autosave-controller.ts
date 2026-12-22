@@ -17,10 +17,13 @@ export type AutosaveTrigger = "quest-step" | "quest" | "contract" | "district" |
  */
 export const AUTOSAVE_PLACE_COOLDOWN_TICKS = 60 * SIM_HZ;
 
+/** Playing time before an autosave that failed is tried again (G-1881): soon, but each try encodes the whole game. 30 s. */
+export const AUTOSAVE_RETRY_TICKS = 30 * SIM_HZ;
+
 /** Triggers that come from where the player walks, held back by `AUTOSAVE_PLACE_COOLDOWN_TICKS`. */
 const PLACE_TRIGGERS: ReadonlySet<AutosaveTrigger> = new Set(["district", "interior"]);
 
-/** Shows that an autosave went through or failed: a toast, once per save. */
+/** Shows that an autosave went through (once per save) or failed (while it keeps failing, once per interval). */
 export interface AutosaveView {
   saved(): void;
   failed(error: unknown): void;
@@ -67,6 +70,10 @@ export class AutosaveController {
   private district: DistrictId | null = null;
   /** The tick of the last autosave written in this game, null before the first. */
   private savedTick: number | null = null;
+  /** The tick of a failed autosave the next one waits `AUTOSAVE_RETRY_TICKS` from. */
+  private failedTick: number | null = null;
+  /** The tick the player was last told that the autosave fails; null once one worked. */
+  private toldTick: number | null = null;
 
   constructor(private readonly deps: AutosaveControllerDeps) {
     const ask = (trigger: AutosaveTrigger) => () => this.request(trigger);
@@ -77,6 +84,10 @@ export class AutosaveController {
     deps.bus.on("InteriorEntered", (e) => {
       if (INTERIORS.find((i) => i.id === e.interiorId)?.autosave !== false) this.request("interior");
     });
+  }
+
+  private get interval(): number {
+    return this.deps.intervalTicks ?? AUTOSAVE_INTERVAL_TICKS;
   }
 
   /** The trigger waiting for a safe moment, if any. */
@@ -97,6 +108,8 @@ export class AutosaveController {
     this.sinceTick = sim.tick;
     this.hiddenTick = null;
     this.savedTick = null;
+    this.failedTick = null;
+    this.toldTick = null;
     this.district = sim.district;
   }
 
@@ -108,7 +121,8 @@ export class AutosaveController {
       if (this.district !== null) this.request("district");
       this.district = district;
     }
-    if (sim.tick - this.sinceTick >= (this.deps.intervalTicks ?? AUTOSAVE_INTERVAL_TICKS)) this.request("interval");
+    if (sim.tick - this.sinceTick >= this.interval) this.request("interval");
+    if (this.failedTick !== null && sim.tick - this.failedTick < AUTOSAVE_RETRY_TICKS) return;
     if (this.pending === null || this.inFlight || !this.deps.enabled() || !this.deps.safe() || this.deps.airborne()) return;
     void this.flush(true);
   }
@@ -131,17 +145,28 @@ export class AutosaveController {
   }
 
   private async flush(announce: boolean): Promise<void> {
+    const sim = this.deps.sim();
+    const trigger = this.pending ?? "hidden";
     this.inFlight = true;
     this.pending = null;
-    this.sinceTick = this.deps.sim().tick;
+    this.sinceTick = sim.tick;
     this.savedTick = this.sinceTick;
     try {
       await this.deps.write(AUTOSAVE_SLOT);
+      this.failedTick = null;
+      this.toldTick = null;
       if (announce) this.deps.view.saved();
     } catch (e) {
-      if (announce) this.deps.view.failed(e);
-      // The page hidden: she sees no toast, so it is written again, and told of, once she is back and playing (G-1874).
-      else this.request("hidden");
+      const tell = announce && (this.toldTick === null || sim.tick - this.toldTick >= this.interval);
+      if (tell) this.deps.view.failed(e);
+      // Still to be written, whatever asked for it (G-1881); another game by now owes this one's save nothing.
+      if (this.deps.sim() === sim) {
+        this.pending ??= trigger;
+        // The page hidden: she sees no toast, so it is written again, and told of, once she is back and playing (G-1874).
+        this.failedTick = announce ? sim.tick : null;
+        if (!announce) this.hiddenTick = null;
+        if (tell) this.toldTick = sim.tick;
+      }
     } finally {
       this.inFlight = false;
     }

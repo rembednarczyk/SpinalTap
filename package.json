@@ -10,7 +10,7 @@
     "dev": "pnpm --filter @seki/app dev",
     "build": "pnpm --filter @seki/app build",
     "preview": "pnpm --filter @seki/app preview",
-    "typecheck": "pnpm -r --parallel typecheck",
+    "typecheck": "pnpm -r --no-sort --stream --workspace-concurrency=3 typecheck",
     "lint": "eslint .",
     "depcheck": "depcruise packages --config dependency-cruiser.config.cjs",
     "test": "vitest run",
