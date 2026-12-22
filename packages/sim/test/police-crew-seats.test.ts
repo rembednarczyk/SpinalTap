@@ -1,8 +1,10 @@
-import type { SaveSnapshot } from "@seki/core";
+import type { DomainEvents, SaveSnapshot } from "@seki/core";
 import { beforeAll, describe, expect, it } from "vitest";
+import { policeCarsOf, policeHearShot } from "../src/systems/police-shots";
 import { crewWitness, unitSees } from "../src/systems/police-sight";
 import type { Simulation } from "../src";
-import { beforeCar, called, carOf, crewOf, ctxOf, kill, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
+import { atWheel, beforeCar, called, carOf, crewOf, ctxOf, hunted, kill, load, saveOf, stage, tenOClock, unitOf, until } from "./police-crew-scene";
+import { collect } from "./helpers";
 
 /*
  * Who sits in Tessen's patrol car on a call (G-1391 and its pack): an empty list of those out of it (`crew`) says
@@ -76,3 +78,47 @@ describe("a patrol car whose crew is dead (G-1391)", () => {
   });
 });
 
+describe("a shot into a patrol car with its crew in it on a call (G-1893)", () => {
+  /** She at the wheel, Tessen hunting her: the unit at its place, `engage`, its crew in it; a line through the car from 10 m before it. */
+  const parked = (dead: boolean): { sim: Simulation; assaults: DomainEvents["CrimeReported"][] } => {
+    const sim = dead ? back(9, [0, 1]) : called(9);
+    if (!dead) {
+      until(sim, () => stage(sim) === "arrive");
+      atWheel(sim);
+      const at = { ...sim.player()!.position };
+      expect(until(sim, () => (hunted(sim, at), stage(sim) === "engage"), 10)).toBe(true);
+      expect(unitOf(sim)!.crew).toEqual([]);
+    }
+    hunted(sim, sim.player()!.position);
+    return { sim, assaults: collect<DomainEvents["CrimeReported"]>(sim, "CrimeReported") };
+  };
+  const shoot = (sim: Simulation): void => {
+    const car = carOf(sim)!;
+    const at = (d: number) => ({ x: car.position.x + Math.sin(car.yaw) * d, y: car.position.y + 0.9, z: car.position.z + Math.cos(car.yaw) * d });
+    policeHearShot(ctxOf(sim), sim.player()!, at(10), [at(-10)], 40);
+    sim.step();
+  };
+
+  it("is an assault its crew reports, once a car", () => {
+    const { sim, assaults } = parked(false);
+    shoot(sim);
+    shoot(sim);
+    expect(assaults.filter((r) => r.crime === "assault")).toHaveLength(1);
+  });
+
+  it("is one while anybody sits in it: not with its crew out, dead or alive, nor dead at all; with one of them back in it (seed 9)", () => {
+    const crewed = (sim: Simulation): boolean => policeCarsOf(ctxOf(sim)).find((c) => c.id === unitOf(sim)!.id)!.crewed;
+    const sim = called(9);
+    until(sim, () => stage(sim) === "respond");
+    expect(crewed(sim)).toBe(true);
+    until(sim, () => stage(sim) === "engage" && unitOf(sim)!.acts.length === 0);
+    expect(crewed(sim)).toBe(false);
+    for (const [dead, is] of [[[0, 1], false], [[1], true], [[], true]] as const) expect(crewed(back(9, dead)), `dead ${dead.join()}`).toBe(is);
+  });
+
+  it("into one whose crew is dead is none", () => {
+    const { sim, assaults } = parked(true);
+    shoot(sim);
+    expect(assaults.filter((r) => r.crime === "assault")).toHaveLength(0);
+  });
+});
