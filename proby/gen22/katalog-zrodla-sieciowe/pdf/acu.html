@@ -1,0 +1,912 @@
+<!DOCTYPE HTML> <html lang="ja"><head prefix="og: http://ogp.me/ns#  article: http://ogp.me/ns/article# fb: http://ogp.me/ns/fb#"><link rel="canonical" href="https://game.watch.impress.co.jp/docs/news/691715.html"><meta charset="UTF-8"><meta name="author" content="株式会社インプレス"><meta name="copyright" content="Copyright &copy; Impress Corporation. All Rights Reserved."><title>「アサシン クリード ユニティ」の大群集はマイクロ秒単位の積み重ね!! - GAME Watch</title><meta name="keywords" content="イベントレポート,GDC 2015特別レポート,PS4,XBOX ONE,WIN,プレイステーション,アクション,Xbox,Xbox One,PC,PCゲーム,イベント,GDC,2015"><meta name="creation_date" content="2015-03-07T12:10:00+09:00"><meta property="date" content="2016-05-10T10:17:00+09:00"><meta name="ipw:id" content="691715"><meta name="ipw:site" content="gmw"><meta name="ipw:year" content="2015"><meta name="ipw:month" content="3"><meta name="ipw:day" content="7"><meta name="ipw:firstpage" content="/docs/news/691715.html"><meta property="fb:app_id" content="313703452412789" /><meta property="og:type" content="article"><meta property="og:locale" content="ja_JP"><meta property="og:site_name" content="GAME Watch"><meta property="og:url" content="http://game.watch.impress.co.jp/docs/news/691715.html"><meta property="og:title" content="「アサシン クリード ユニティ」の大群集はマイクロ秒単位の積み重ね!! 新AIシステムのテクニックを解説"><meta property="og:description" content=""><meta property="og:image" content="http://game.watch.impress.co.jp/img/gmw/list/691/715/important_image.jpg"><meta property="article:published_time" content="2015-03-07T12:10:00+09:00"><meta property="article:modified_time" content="2016-05-10T10:17:00+09:00"><meta property="article:tag" content="イベントレポート,GDC 2015特別レポート,PS4,XBOX ONE,WIN,プレイステーション,アクション,Xbox,Xbox One,PC,PCゲーム,イベント,GDC,2015"><meta name="twitter:card" content="summary"><meta name="twitter:site" content="@game_watch"><meta name="distributable" content="licensee"><script type="application/ld+json">{"@context":"http://schema.org","@type":"NewsArticle","headline":"「アサシン クリード ユニティ」の大群集はマイクロ秒単位の積み重ね!!","image":["http://game.watch.impress.co.jp/img/gmw/list/691/715/important_image.jpg"],"datePublished":"2015-03-07T12:10:00+09:00"}</script><script>ipc_article_info={url_struct:{total_page:1,urls:['/docs/news/691715.html'],page_idx:0,cannonical:'/docs/news/691715.html'},corner:['news'],category:[['event-report','gdc2015'],['PS4'],['xboxone'],['WIN'],['breadcrumb','ps','ps4','action'],['breadcrumb','xbox','xbox_one','action'],['breadcrumb','pc','pc','action'],['breadcrumb','event','gdc','2015']],tag:[],marketing_category:[]};</script><meta name="referrer" content="always"><meta name="robots" content="max-image-preview:large"><script>(function(d,c,a){console.log("dataLayer start");d.dataLayer=d.dataLayer||[];d.dataLayer.push({pageId:"",pageCmsSite:"",pageType:"",pageTitle:"",pageCreationDate:"",pageCreationHour:"",pageCreationWeekday:"",pageModifiedDate:"",pageElapsedTime:"",pageElapsedHour:"",pageElapsedDate:"",pageElapsedMonth:"",pageCanonicalUrl:"",pageImage:"",pageCorner:"",pageCategories:"",pageTags:"",pageAdvertise:"",pageBodyLength:"",pageRelated:"",pageExtend1:"",pageDevice:a,ipc_uid:"",clientWidth:"",clientHeight:""});
+a=d.dataLayer[0];c.querySelector('meta[property="og:type"]')&&(a.pageType=c.querySelector('meta[property="og:type"]').getAttribute("content"));c.querySelector("title")&&(a.pageTitle=c.querySelector("title").innerText);c.querySelector('meta[name="keywords"]')&&(a.pageTags=c.querySelector('meta[name="keywords"]').getAttribute("content"));c.querySelector('meta[name="ipw:id"]')&&(a.pageId=c.querySelector('meta[name="ipw:id"]').getAttribute("content"));c.querySelector('meta[name="ipw:site"]')&&(a.pageCmsSite=
+c.querySelector('meta[name="ipw:site"]').getAttribute("content"));c.querySelector('meta[name="creation_date"]')&&(a.pageCreationDate=c.querySelector('meta[name="creation_date"]').getAttribute("content"));c.querySelector('meta[property="date"]')&&(a.pageModifiedDate=c.querySelector('meta[property="date"]').getAttribute("content"));if(c.querySelector('script[type="application/ld+json"]')){var b=JSON.parse(c.querySelector('script[type="application/ld+json"]').innerText);b.headline&&(a.pageTitle=b.headline);
+b.image&&(a.pageImage=b.image);b.datePublished&&(a.pageCreationDate=b.datePublished);b["@type"]&&(a.pageType=b["@type"])}"/"==location.pathname||location.pathname.match(/^\/(m\.|amp\.)?index\.html?/)?a.pageType="top":location.pathname.match(/\/([0-9]{4,5,6,7}|[0-9]{3,4}\/[0-9]{3}\/(m\.|amp\.)?index)\.html/)?a.pageType="article":location.pathname.match(/\/img\/.*\/docs\/.*\.html/)?a.pageType="zoom":location.pathname.match(/index/)&&(a.pageType="list");"website"==a.pageType||"WebSite"==a.pageType?a.pageType=
+"top":"NewsArticle"==a.pageType?a.pageType="article":"ImageObject"==a.pageType?a.pageType="zoom":"Periodical"==a.pageType&&(a.pageType="list");if(a.pageCreationDate){var f=new Date(a.pageCreationDate),e=((new Date).getTime()-f.getTime())/1E3;a.pageElapsedTime="1441. >=1d";if(86400>e)for(b=1;1440>=b;b++)if(e<60*b){a.pageElapsedTime=(10>b?"000":100>b?"00":1E3>b?"0":"")+b+". <"+b+"m";break}a.pageElapsedHour="169. >=7d";for(b=1;168>=b;b++)if(e<3600*b){a.pageElapsedHour=(10>b?"00":100>b?"0":"")+b+". <"+
+b+"h";break}a.pageElapsedDate="91. >=90d";for(b=1;90>=b;b++)if(e<86400*b){a.pageElapsedDate=(10>b?"0":"")+b+". <"+b+"d";break}a.pageElapsedMonth="61. >=60M";for(b=1;60>=b;b++)if(e<2592E3*b){a.pageElapsedMonth=(10>b?"0":"")+b+". <"+b+"M";break}a.pageCreationHour=(10>f.getHours()?"0":"")+f.getHours();a.pageCreationWeekday=f.getDay()}c.querySelector('meta[property="og:image"]')&&(a.pageImage=c.querySelector('meta[property="og:image"]').getAttribute("content"));c.querySelector('link[rel="canonical"]')&&
+(a.pageCanonicalUrl=c.querySelector('link[rel="canonical"]').getAttribute("href"));window.ipc_article_info&&ipc_article_info.corner&&(a.pageCorner=ipc_article_info.corner[0]);if(window.ipc_article_info&&ipc_article_info.category)for(b=0;b<ipc_article_info.category.length;b++)for(0<b&&(a.pageCategories+=","),1==ipc_article_info.category[b].length&&"native-tie-up"==ipc_article_info.category[b][0]&&(a.pageAdvertise="1"),c=0;c<ipc_article_info.category[b].length;c++)0<c&&(a.pageCategories+="-"),a.pageCategories+=
+ipc_article_info.category[b][c];if(window.ipc_article_info&&ipc_article_info.tag)for(b=0;b<ipc_article_info.tag.length;b++)a.pageTags&&(a.pageTags+=","),a.pageTags+=ipc_article_info.tag[b];document.cookie&&0<=document.cookie.indexOf("ipc_uid=")&&(0<document.cookie.indexOf(";",document.cookie.indexOf("ipc_uid="))?a.ipc_uid=document.cookie.substring(document.cookie.indexOf("ipc_uid=")+8,document.cookie.indexOf(";",document.cookie.indexOf("ipc_uid="))):a.ipc_uid=document.cookie.substring(document.cookie.indexOf("ipc_uid=")+
+8));a.clientWidth=100*Math.floor(window.innerWidth/100);a.clientHeight=100*Math.floor(window.innerHeight/100);console.log("dataLayer = "+JSON.stringify(d.dataLayer))})(window,document,"pc");</script>
+<script src="https://member.watch.impress.co.jp/assets/js/watch.auth.v2.js" defer></script><script>(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');  ga('set', 'forceSSL', true);  ga('create', 'UA-245639-16', 'auto');  var d2 = [];  var d3 = [];  if (typeof ipc_article_info !== "undefined" && ipc_article_info && ipc_article_info.category && ipc_article_info.category.length >0) {    var c = JSON.parse(JSON.stringify(ipc_article_info.category));    for (var i = 0; i< c.length; i++) { if (c[i] && c[i][0]) { if (c[i][0] == 'breadcrumb') { c[i].shift(); d2.push(c[i].join('|')); } else { d3.push(c[i].join('|')); } } }  }  ga('send', 'pageview' , {'dimension1':'art', 'dimension2':d2.join(','), 'dimension3':d3.join(',')});/*ga('create', 'UA-81004055-1', 'auto', {'name': 'EventTracking'});*/</script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TCLF9PZ');</script><script async src="https://fundingchoicesmessages.google.com/i/pub-5723665484085034?ers=1" nonce="eqwhAOG8vYkIHlHDX7VA4w"></script><script nonce="eqwhAOG8vYkIHlHDX7VA4w">(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script><script>
+if (!window.ipc) ipc = {};
+if (!ipc.loader) ipc.loader = {
+  status: 'start',
+  props: ['jquery', 'cxense', 'dfp', 'watch', 'ready', 'load'],
+  loaded: [],
+  queue: {
+    jquery: [],
+    cxense: [],
+    dfp: [],
+    watch: [],
+    ready: [],
+    load: [],
+  },
+  on: function(queue_name) {
+    var l = ipc.loader, i = 0;
+    for (i = 0; i < l.props.length; i++) {
+      if (queue_name == l.props[i]) break;
+      if (queue_name == 'load' && l.props[i] == 'ready') {
+        l.on('ready');
+      } else {
+        l.bind(l.props[i], -1);
+      }
+    }
+    l.status = queue_name;
+    if (i < l.props.length) {
+      l.props.splice(i, 1);
+      l.loaded.push(queue_name);
+    }
+    var q = l.queue[queue_name];
+    while (q.length) {
+      var exe = q.shift();
+      exe.call();
+    }
+    q.push = function(exe) {
+      exe.call();
+    }
+  },
+  bind: function(queue_name, counter) {
+    var d = document, w = window, onready = false, oncxfail = false, l = ipc.loader, p = l.props;
+    if (typeof counter == 'undefined') counter = 6000;
+    counter--;
+    if (l.props.indexOf(queue_name) < 0) {
+      if (l.loaded.indexOf(queue_name) >= 0) return true;
+      console.log('[FATAL] EVENT:cannot bind ' + queue_name);
+      return false;
+    }
+    switch (queue_name) {
+      case 'jquery': onready = (w.$); break;
+      case 'cxense': onready = true; break;
+      case 'dfp': onready = (w.googletag && googletag.apiReady); break;
+      case 'watch': onready = (w.ipc && ipc.watch && ipc.watch.article); break;
+      case 'ready': 
+        counter = -1;
+        if (d.addEventListener) {
+          d.addEventListener("DOMContentLoaded", function() {
+            l.on(queue_name);
+          }, false);
+        } else {
+          l.queue.jquery.push(function(){
+            $(d).ready(function(){
+              l.on(queue_name);
+            });
+          });
+        }
+        break;
+      case 'load': 
+        counter = -1;
+        if (w.addEventListener) {
+          w.addEventListener("load", function() {
+            l.on(queue_name);
+          }, false);
+        } else if (w.attachEvent) {
+          w.attachEvent('onload', function() {
+            l.on(queue_name);
+          });
+        } else {
+          w.onload = function(){
+            l.on(queue_name);
+          };
+        }
+        break;
+      default: 
+        count = -1;
+        break;
+    }
+    if (oncxfail) {
+      l.bind('dfp', -1);
+    }
+    if (onready) {
+      counter = -1;
+      l.on(queue_name);
+    }
+    if (counter > 0) {
+      w.setTimeout(function(){ l.bind(queue_name, counter); }, 10);
+    } else if (counter == 0) {
+      console.log('[FATAL] EVENT:failed to load ' + queue_name);
+      for (var i = 0; i < p.length; i++) {
+        l.bind(p[i], -1);
+        if (queue_name == p[i]) break;
+      }
+    }
+    return true;
+  },
+  script: function(src, callback) {
+    var d = document, s = 'script', e = d.createElement(s), t = d.getElementsByTagName(s)[0];
+    e.type = 'text/java' + s;
+    e.async = 1;
+    e.src = src;
+    if (callback) {
+      e.onload = e.onreadystatechange = function() {
+        if ((!this.readyState || this.readyState === 'loaded' || this.readyState === 'complete')) {
+          this.onload = this.onreadystatechange = null;
+          callback.call(this);
+        }
+      };
+    }
+    t.parentNode.insertBefore(e, t);
+  },
+  beacon: function(src) {
+    navigator && navigator.sendBeacon ? navigator.sendBeacon(src) : (new Image(1,1)).src=src;
+  },
+  meta: function(key, value) {
+    var d = document, head = d.getElementsByTagName('head')[0], meta = d.createElement('meta');
+    meta.setAttribute('name', key);
+    meta.setAttribute('content', value);
+    head.appendChild(meta);
+  },
+  has_101gglplcad: function() {
+    var info = window.ipc_article_info;
+    if(!info || !info.category || info.category.length == 0) return null;
+    info = info.category;
+    for (var i = 0; i < info.length; i++) {
+      if (info[i].length <= 0) continue;
+      if(info[i][0] == '101gglplcad') {
+        return true;
+      }
+    }
+    return false;
+  },
+  get_breadcrumb: function(sep, leaf_only, breadcrumb_only, max_depth) {
+    if (typeof sep == 'undefined') sep = '-';
+    if (typeof leaf_only == 'undefined') leaf_only = false;
+    if (typeof breadcrumb_only == 'undefined') breadcrumb_only = false;
+    if (typeof max_depth == 'undefined') max_depth = 3;
+    var info = window.ipc_article_info, rv = [];
+    if(!info || !info.category || info.category.length == 0) return rv;
+    info = info.category;
+    if (sep == 'level') rv = [null, [], [], []];
+    for (var i = 0; i < info.length; i++) {
+      if (info[i].length <= 0) continue;
+      var j = (info[i][0] == 'breadcrumb' ? 1 : 0), v = [];
+      if (sep == 'imp_cat') v = {};
+      if (!breadcrumb_only || j) {
+        for (var k = j; k < info[i].length; k++) {
+          if (k > max_depth) break;
+          if (sep == 'level') {
+            v = info[i][k];
+            if (!rv.some(function(comp) {
+              return v === comp;
+            })) {
+              rv[k].push(v);
+            }
+            v = [];
+          } else if (sep == 'imp_cat') {
+            v[sep + k] = info[i][k];
+          } else {
+            v.push(info[i][k]);
+          }
+        }
+      }
+      if (sep == 'imp_cat') {
+        rv.push(v);
+      } else if (v.length > 0) {
+        v = (sep ? v.join(sep) : v);
+        if (!rv.some(function(comp) {
+          return v === comp;
+        })) {
+          rv.push(v);
+        }
+      }
+    }
+    return rv;
+  },
+  ad: {
+    dfp: {
+      set_breadcrumb: function(page, site_key, type, device) {
+        var g = googletag;
+        g.setConfig({targeting: {'100device': device, '101page': page}});
+/*
+        g.pubads().setTargeting("100device", device);
+        g.pubads().setTargeting("101page", page);
+*/
+        if (typeof(type) == 'undefined') type = 'cat';
+        if (ipc.loader.has_101gglplcad()) {
+          g.setConfig({targeting: {'101gglplcad': 'no'}});
+/*          g.pubads().setTargeting('101gglplcad', 'no');*/
+        }
+        var breadcrumbs = ipc.loader.get_breadcrumb('level', false, true, 3);
+        if (breadcrumbs.length > 0 && (type == 'cat' || type == 'genre')) {
+          for (var k = 1; k <= 3; k++) {
+            const key = 'i' + site_key + type + k;
+            g.setConfig({targeting: {[key]: breadcrumbs[k]}});
+/*            g.pubads().setTargeting('i' + site_key + type + k, breadcrumbs[k]);*/
+          }
+        }
+        if (page == 'art' && site_key == '106' && device == 'sp') g.setConfig({targeting: {'i101member': ''}}); /*g.pubads().setTargeting('i101member', '');*/
+      },
+      _init: function(fnc_dfp_head, page, site_key, device, enable_hb, enable_sra) {
+        var g = googletag;
+        if (typeof enable_hb != 'undefined' && enable_hb) {
+          g.setConfig({ disableInitialLoad: true });
+/*
+          g.pubads().disableInitialLoad();
+*/
+        }
+        fnc_dfp_head();
+        ipc.loader.ad.dfp.set_breadcrumb(page, site_key, 'cat', device);
+        if (enable_sra) {
+          g.setConfig({ singleRequest: true });
+/*
+          g.pubads().enableSingleRequest();
+*/
+        }
+        g.setConfig({collapseDiv: 'ON_NO_FILL'});
+        /*g.pubads().collapseEmptyDivs(true);*/
+        ipc.loader.ad.dfp.centering('haikei', 'haikei', 1600);
+        /* -------20211125 */
+        var ipc_uid = 'nouid' + Math.random();
+        if (window.td && td.client && td.client.globals && td.client.globals.$global && td.client.globals.$global.td_ssc_id) {
+          ipc_uid = td.client.globals.$global.td_ssc_id;
+        } else if (document.cookie && document.cookie.indexOf('_td_ssc_id=') >= 0) {
+          if (document.cookie.indexOf(';', document.cookie.indexOf('_td_ssc_id=')) > 0) {
+            ipc_uid = document.cookie.substring(document.cookie.indexOf('_td_ssc_id=') + '_td_ssc_id='.length, document.cookie.indexOf(';', document.cookie.indexOf('_td_ssc_id=')));
+          } else {
+            ipc_uid = document.cookie.substring(document.cookie.indexOf('_td_ssc_id=') + '_td_ssc_id='.length);
+          }
+        } else if (document.cookie && document.cookie.indexOf('ipc_uid=') >= 0) {
+          if (document.cookie.indexOf(';', document.cookie.indexOf('ipc_uid=')) > 0) {
+            ipc_uid = 'impress' + document.cookie.substring(document.cookie.indexOf('ipc_uid='), document.cookie.indexOf(';', document.cookie.indexOf('ipc_uid=')));
+          } else {
+            ipc_uid = 'impress' + document.cookie.substring(document.cookie.indexOf('ipc_uid='));
+          }
+        } else if (document.cookie && document.cookie.indexOf('_gid=') >= 0) {
+          if (document.cookie.indexOf(';', document.cookie.indexOf('_gid=')) > 0) {
+            ipc_uid = 'impress' + document.cookie.substring(document.cookie.indexOf('_gid='), document.cookie.indexOf(';', document.cookie.indexOf('_gid=')));
+          } else {
+            ipc_uid = 'impress' + document.cookie.substring(document.cookie.indexOf('_gid='));
+          }
+        }
+        ipc_uid = ipc_uid.replace(/[^0-9a-zA-Z]/g, '');
+        /*console.log('ipc_uid = ' + ipc_uid);*/
+        if (ipc_uid.indexOf('nouid') !== 0) {
+          g.pubads().setPublisherProvidedId(ipc_uid);
+        }
+        /* --------20211125 */
+        g.enableServices();
+      },
+      init: function(fnc_dfp_head, page, site_key, device, enable_hb, enable_sra) {
+        window.googletag = window.googletag || {}; googletag.cmd = googletag.cmd || [];
+        window.initialLoadAdSlots = [], window.gateAdSlots = [];
+        ipc.loader.script('https://securepubads.g.doubleclick.net/tag/js/gpt.js', function(){
+          ipc.loader.bind('dfp', -1);
+        });
+        googletag.cmd.push(function(){ ipc.loader.ad.dfp._init(fnc_dfp_head, page, site_key, device, enable_hb, enable_sra); });
+      },
+      display_onready: function(prefix, adslots) {
+        ipc.loader.queue.ready.push(function(){
+          googletag.cmd.push(function(){
+            for (var i = 0; i < adslots.length; i++) {
+              googletag.display(prefix + adslots[i]);
+            }
+          });
+        });
+      },
+      display_btf: function(prefix, adslots) {
+        ipc.loader.queue.ready.push(function(){
+          googletag.cmd.push(function(){
+            if (!window.initialLoadAdSlots || initialLoadAdSlots.length <= 0) return false;
+            for (var i = 0; i < initialLoadAdSlots.length; i++) {
+              var divid = initialLoadAdSlots[i].getSlotElementId();
+              if (divid && (prefix == '' || divid.indexOf(prefix) == 0)) {
+                var comp = divid.substring(prefix.length);
+                if (adslots.indexOf(comp) >= 0 && document.getElementById(divid)) {
+                  googletag.display(divid);
+                }
+              }
+            }
+          });
+        });
+      },
+      centering: function(slotid_part, divclass, default_width) {
+        googletag.pubads().addEventListener('slotRenderEnded', function(e) {
+          if (e && e.slot && e.slot.getSlotElementId() && e.slot.getSlotElementId().indexOf(slotid_part) >= 0 && e.size && e.size[0] && e.size[0] != default_width) {
+            var div = document.getElementById(e.slot.getSlotElementId());
+            if (div && div.parentNode && div.parentNode.parentNode && (!divclass || div.parentNode.parentNode.className.indexOf(divclass) >= 0)) {
+              div.parentNode.parentNode.style.width = e.size[0] + 'px';
+              div.parentNode.parentNode.style.marginLeft = (-parseInt(e.size[0], 10)/2) + 'px';
+            }
+          }
+        });
+      }
+    },
+    cxense: {
+      set_breadcrumb: function() {},
+      set_segment: function() {},
+      get_segment: function() {
+        return [];
+      },
+      init: function(site_id, device, page, site_symbol) {
+        ipc.loader.bind('cxense', -1);
+      },
+      init_cc: function() {},
+      init_ct: function() {},
+      init_sc: function() {},
+      init_ex: function(site_symbol) {
+        if(!site_symbol) site_symbol = 'watch';
+      }
+    },
+    blade: {
+      set_breadcrumb: function() {
+        var breadcrumbs = ipc.loader.get_breadcrumb('imp_cat', false, true, 3);
+        if (breadcrumbs.length > 0) {
+          if (window.microadBlade && microadBlade.EHN) {
+            microadBlade.EHN.start({'imp_cat':breadcrumbs});
+          }
+        }
+      },
+      init: function() {
+        ipc.loader.script('//d-cache.microad.jp/js/td_iw_access.js', function(){
+          ipc.loader.ad.blade.set_breadcrumb();
+        });
+        var i = new Image(1,1);
+        i.src = '//aid.send.microad.jp/asr?v=1&code=dY-5ZLLSddc&format=pixel';
+      }
+    },
+    prebid: {
+      init: function(adUnits) {
+      },
+      bids_back: function() {
+      }
+    },
+    tam: {
+      /* APS Header Bidding */
+      /*
+        function calling order without flux
+        1. tam.init
+         1.2. tam._init
+         1.3. cxense.init
+         1.5. tam.bids
+         1.7. dfp.init
+        2. cxense.init_cc ...etc.
+        3. dfp.display_btf
+        4. blade.init
+        5. VWO
+      */
+      _init: function() {
+        /* ----- Begin Step 1 ----- */
+        /* Load the APS JavaScript Library */
+        !function(a9,a,p,s,t,A,g){if(a[a9])return;function q(c,r){a[a9]._Q.push([c,r])}a[a9]={init:function(){q("i",arguments)},fetchBids:function(){q("f",arguments)},setDisplayBids:function(){},targetingKeys:function(){return[]},_Q:[]};A=p.createElement(s);A.async=!0;A.src=t;g=p.getElementsByTagName(s)[0];g.parentNode.insertBefore(A,g)}("apstag",window,document,"script","//c.amazon-adsystem.com/aax2/apstag.js");
+        /* Initialize the Library */
+        apstag.init({
+         pubID: '3583',
+         adServer: 'googletag'
+        });
+      },
+      init: function(cxense_site_id, device, page, site_symbol, fnc_dfp_head, dfp_site_key, enable_sra) {
+        var ad = ipc.loader.ad, cxense_site_symbol = site_symbol;
+        switch (cxense_site_symbol) {
+          case 'caw': cxense_site_symbol = 'car'; break;
+          case 'pw': cxense_site_symbol = 'pcw'; break;
+        }
+        ad.tam._init();
+        ad.cxense.init(cxense_site_id, device, page, cxense_site_symbol);
+        ad.tam.bids(site_symbol, device);
+        ad.dfp.init(fnc_dfp_head, page, dfp_site_key, device, true, enable_sra);
+      },
+      bids: function(s, d, p) {
+        var slots = [];
+        if (d == 'pc') {
+          if (p == 'top') {
+            /* pc top */
+            if (',grw,ipw,trw,wf,wvd,hbw,'.indexOf(s) > 0) {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-billboard001',
+                slotName: '/49282802/ipc-'+s+'/pc/billboard001',
+                sizes:    [[728,90],[970,90],[970,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-flw-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/flw-rect001',
+                sizes:    [[300,250],[300,600]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-mdl-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/mdl-rect001',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/rect001',
+                sizes:    [[300,250]]
+              });
+            }
+            if (s == 'hbw') {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect002',
+                slotName: '/49282802/ipc-'+s+'/pc/rect002',
+                sizes:    [[300,250]]
+              });
+            }
+            if (',grw,trw,wf,wvd,hbw,'.indexOf(s) > 0) {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-sky001',
+                slotName: '/49282802/ipc-'+s+'/pc/sky001',
+                sizes:    [[300,250]]
+              });
+            }
+            if (',grw,ipw,trw,wf,wvd,'.indexOf(s) > 0) {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-2nd-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/2nd-rect001',
+                sizes:    [[300,250]]
+              });
+            }
+          } else {
+            /* pc art */
+            if (',clw,'.indexOf(s) < 0) {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect-kiji001',
+                slotName: '/49282802/ipc-'+s+'/pc/rect-kiji001',
+                sizes:    [[300,250],[336,280]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-r-pre001',
+                slotName: '/49282802/ipc-'+s+'/pc/r-pre001',
+                sizes:    [[300,250],[336,280]]
+              });
+            }
+            if (',gmw,hbw,'.indexOf(s) > 0) {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-billboard001',
+                slotName: '/49282802/ipc-'+s+'/pc/billboard001',
+                sizes:    [[728,90],[970,90],[970,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-flw-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/flw-rect001',
+                sizes:    [[300,250],[300,600]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-mdl-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/mdl-rect001',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/rect001',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect002',
+                slotName: '/49282802/ipc-'+s+'/pc/rect002',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-sky001',
+                slotName: '/49282802/ipc-'+s+'/pc/sky001',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect-kiji002',
+                slotName: '/49282802/ipc-'+s+'/pc/rect-kiji002',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-rect-kiji003',
+                slotName: '/49282802/ipc-'+s+'/pc/rect-kiji003',
+                sizes:    [[300,250]]
+              });
+            } else {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-billboard-kiji001',
+                slotName: '/49282802/ipc-'+s+'/pc/billboard-kiji001',
+                sizes:    [[728,90],[970,90],[970,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-flw-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/flw-rect001',
+                sizes:    [[300,250],[300,600]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-mdl-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/mdl-rect001',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-2nd-r-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/2nd-r-rect001',
+                sizes:    [[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-r-rect001',
+                slotName: '/49282802/ipc-'+s+'/pc/r-rect001',
+                sizes:    [[300,250],[300,600]]
+              });
+            }
+            if (',gmw,hbw,ipw,'.indexOf(s) < 0 || s == 'pw') {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-pc-r-sky001',
+                slotName: '/49282802/ipc-'+s+'/pc/r-sky001',
+                sizes:    [[300,250]]
+              });
+            }
+          }
+        } else {
+          if (p == 'top') {
+            /* sp top */
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect001',
+              slotName: '/49282802/ipc-'+s+'/sp/rect001',
+              sizes:    [[336,280],[320,50],[300,250]]
+            });
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect002',
+              slotName: '/49282802/ipc-'+s+'/sp/rect002',
+              sizes:    [[336,280],[320,50],[300,600],[300,250]]
+            });
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect003',
+              slotName: '/49282802/ipc-'+s+'/sp/rect003',
+              sizes:    [[336,280],[320,50],[300,250]]
+            });
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect004',
+              slotName: '/49282802/ipc-'+s+'/sp/rect004',
+              sizes:    [[336,280],[320,50],[300,250]]
+            });
+          } else {
+            /* sp art */
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect001',
+              slotName: '/49282802/ipc-'+s+'/sp/rect001',
+              sizes:    [[336,280],[320,50],[300,250]]
+            });
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect002',
+              slotName: '/49282802/ipc-'+s+'/sp/rect002',
+              sizes:    [[336,280],[320,50],[300,600],[300,250]]
+            });
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-rect-kiji001',
+              slotName: '/49282802/ipc-'+s+'/sp/rect-kiji001',
+              sizes:    [[336,280],[320,50],[300,250]]
+            });
+            slots.push({
+              slotID:   'gpt-div-ipc-'+s+'-sp-overlay001',
+              slotName: '/49282802/ipc-'+s+'/sp/overlay001',
+              sizes:    [[320,50],[320,100]]
+            });
+            if (',gmw,hbw,'.indexOf(s) > 0) {
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-sp-rect-kiji002',
+                slotName: '/49282802/ipc-'+s+'/sp/rect-kiji002',
+                sizes:    [[336,280],[320,50],[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-sp-rect-kiji003',
+                slotName: '/49282802/ipc-'+s+'/sp/rect-kiji003',
+                sizes:    [[336,280],[320,50],[300,250]]
+              });
+              slots.push({
+                slotID:   'gpt-div-ipc-'+s+'-sp-video001',
+                slotName: '/49282802/ipc-'+s+'/sp/video001',
+                sizes:    [[320,50]]
+              });
+            }
+          }
+        }
+        /* ----- Begin Step 2 ----- */
+        apstag.fetchBids({
+          slots: slots,
+          timeout: 1e3
+        }, function(bids) {
+          /* ----- Begin Step 3 ----- */
+          /* set apstag targeting on googletag, then trigger the first DFP request in googletag's disableInitialLoad integration */
+          if (window.fluxtag) {
+            googletag.cmd.push(function () {
+              /* TAM(UAM)を呼び出す */
+              fluxtag.readyBids.amazon = true;
+              fluxtag.launchAdServer();
+            });
+          } else {
+            googletag.cmd.push(function(){
+              apstag.setDisplayBids();
+              /*googletag.pubads().refresh();*/
+	      googletag.pubads().refresh(googletag.pubads().getSlots().filter(s => s.getTargetingKeys().indexOf('browsiId') === -1));
+            });
+          }
+          /* ----- End Step 3 ----- */
+        });
+        /* ----- End Step 2 ----- */
+      }
+    },
+    flux: {
+      /* FLUX Prebid */
+      /*
+        function calling order
+        0. async script loading https://flux-cdn.com/client/impress/media.min.js
+        1. flux.init
+         1.1 flux._init
+         1.2. tam._init
+         1.3. cxense.init
+         1.4. flux.define_callback
+         1.5. tam.bids
+         1.6. flux.set_fail_safe
+         1.7. dfp.init
+        2. cxense.init_cc ...etc.
+        3. dfp.display_btf
+        4. blade.init
+        5. VWO
+      */
+      _init: function() {
+        window.pbjs = window.pbjs || {};
+        pbjs.que = pbjs.que || [];
+        window.pbFlux = window.pbFlux || {};
+        pbFlux.bidderTimeout = 2e3;
+      },
+      init: function(with_tam, cxense_site_id, device, page, site_symbol, fnc_dfp_head, dfp_site_key, enable_sra) {
+        var ad = ipc.loader.ad, cxense_site_symbol = site_symbol;
+        switch (cxense_site_symbol) {
+          case 'caw': cxense_site_symbol = 'car'; break;
+          case 'pw': cxense_site_symbol = 'pcw'; break;
+        }
+        ad.flux._init();
+        if (with_tam) ad.tam._init();
+        ad.cxense.init(cxense_site_id, device, page, cxense_site_symbol);
+        ad.flux.define_callback();
+        if (with_tam) ad.tam.bids(site_symbol, device, page);
+        ad.flux.set_fail_safe();
+        ad.dfp.init(fnc_dfp_head, page, dfp_site_key, device, true, enable_sra);
+        pbjs.que.push(function () {
+          window.pbFlux.prebidBidder();
+        });
+      },
+      define_callback: function() {
+        /* Define callback function */
+        window.fluxtag = {
+          readyBids: {
+            prebid: false,
+            amazon: !(window.apstag),
+            google: false
+          },
+          failSafeTimeout: (!!window.pbFlux && !!window.pbFlux.bidderTimeout) ? window.pbFlux.bidderTimeout + 1e3 : 3e3,
+          isFn: function isFn(object) {
+            var _t = 'Function';
+            var toString = Object.prototype.toString;
+            return toString.call(object) === '[object ' + _t + ']';
+          },
+          launchAdServer: function() {
+            if (!fluxtag.readyBids.prebid || !fluxtag.readyBids.amazon) {
+              return;
+            }
+            fluxtag.requestAdServer();
+          },
+          requestAdServer: function() {
+            if (!fluxtag.readyBids.google) {
+              fluxtag.readyBids.google = true;
+              var pbjsLoaded = !!(window.pbjs && pbjs.que &&
+                fluxtag.isFn(pbjs.que.push) &&
+                (pbjs.libLoaded || (pbjs.setTargetingForGPTAsync &&
+                fluxtag.isFn(pbjs.setTargetingForGPTAsync))));
+              if (pbjsLoaded) {
+                pbjs.que.push(function () {
+                  if (pbjs.setTargetingForGPTAsync && fluxtag.isFn(pbjs.setTargetingForGPTAsync)) {
+                    try {
+                      Promise.resolve(pbjs.setTargetingForGPTAsync())
+                        .catch(function () {})
+                        .then(function () {
+                          if (window.apstag) { /* TAM未実装ページ対応 */
+                            apstag.setDisplayBids();
+                          }
+                          googletag.pubads().refresh();
+                        });
+                    } catch (e) {
+                      if (window.apstag) { /* TAM未実装ページ対応 */
+                        apstag.setDisplayBids();
+                      }
+                      googletag.pubads().refresh();
+                    }
+                  } else {
+                    if (window.apstag) { /* TAM未実装ページ対応 */
+                      apstag.setDisplayBids();
+                    }
+                    googletag.pubads().refresh();
+                  }
+                });
+              } else {
+                if (window.apstag) { /* TAM未実装ページ対応 */
+                  apstag.setDisplayBids();
+                }
+                googletag.pubads().refresh();
+              }
+            }
+          }
+        };
+        /* /Define callback function */
+      },
+      set_fail_safe: function() {
+        setTimeout(function () {
+          fluxtag.requestAdServer();
+        }, fluxtag.failSafeTimeout);
+      }
+    },
+    anchor: {
+      show: function(require_refresh) {
+        console.log('show anchorSlot');
+        googletag.cmd.push(function(){
+          googletag.display(window.anchorSlot);
+          if (require_refresh) googletag.pubads().refresh([window.anchorSlot]);
+        });
+      },
+      init: function() {
+        let exist_haikei = false, is_pr = false;
+        if (window.initialLoadAdSlots && window.initialLoadAdSlots.length) {
+          for (var i = 0; i < initialLoadAdSlots.length; i++) {
+            if (initialLoadAdSlots[i].getSlotElementId().indexOf('haikeijack') >= 0) {
+              exist_haikei = true;
+              break;
+            }
+          }
+        }
+        if (window.ipc_article_info && ipc_article_info.category) {
+          for (var i = 0; i < ipc_article_info.category.length; i++) {
+            if (ipc_article_info.category[i] && ipc_article_info.category[i].length && ipc_article_info.category[i][0] == 'native-tie-up') {
+              is_pr = true;
+            }
+          }
+        }
+        if (!is_pr && exist_haikei) {
+          googletag.pubads().addEventListener('slotRenderEnded', function(e) {
+            if (e.slot.getSlotElementId().indexOf('-haikeijack') >= 0) {
+              if(e.isEmpty) {
+                console.log('choose anchor');
+                ipc.loader.ad.anchor.show(1);
+              } else {
+                console.log('choose haikei');
+              }
+            }
+          });
+        } else if (!is_pr && !exist_haikei) {
+          console.log('choose anchor(2)');
+          ipc.loader.ad.anchor.show(0);
+        }
+      }
+    }
+  }
+};
+(function(p){
+  for (var i = 0; i < p.length; i++) {
+    ipc.loader.bind(p[i]);
+  }
+})(ipc.loader.props);
+</script>
+<script>
+(function(w){
+ w.ipc = w.ipc || {};
+ ipc.hold_image = function() {
+  var _hold = function(img, colsize) {
+   var w = img.style.width, h = img.style.height, aspect_ratio = 1, imgs = null;
+   if (!colsize) colsize = 1;
+   if (!w || !h || !w.indexOf('px') || !h.indexOf('px')) {
+    w = img.parentNode.parentNode.style.width;
+    h = img.parentNode.parentNode.style.height;
+   }
+   if (!w || !h || !w.indexOf('px') || !h.indexOf('px')) {
+    w = img.parentNode.parentNode.parentNode.style.width;
+    h = img.parentNode.parentNode.parentNode.style.height;
+   }
+   if (w && h && w.indexOf('px') && h.indexOf('px')) {
+    w = parseInt(w.substring(0, w.indexOf('px')), 10);
+    h = parseInt(h.substring(0, h.indexOf('px')), 10);
+    aspect_ratio = (w ? h / w : 1);
+    w = img.parentNode.parentNode.clientWidth / colsize;
+    console.log('width = ' + w);
+    h = w * aspect_ratio;
+    img.style.minWidth = w + 'px';
+    img.style.minHeight = h + 'px';
+    img.setAttribute('data-fixed-height', h);
+   }
+  };
+  imgs = document.querySelectorAll('div.image-wrap .row > .column:only-child img:not([data-fixed-height])');
+  if (imgs && imgs.length) _hold(imgs[0]);
+ };
+})(window);
+
+function cx_getOptOutStatus(key){
+   return true;
+}
+</script>
+<script>ipc.loader.queue.jquery.push(function(){  ipc.loader.script('https://beacon.watch.impress.co.jp/count.js?v=2026061903');});</script><script>ipc.loader.queue.jquery.push(function(){  ipc.loader.script('/js/gmw/p02/ipc.watch.js?v=2026061903');});ipc.loader.queue.watch.push(function(){  ipc.watch.totop.init();  ipc.watch.scroll();  ipc.watch.anker();});ipc.loader.queue.ready.push(function(){  ipc.loader.queue.jquery.push(function(){    $('.main-contents img[ajax]').each(function(){      $(this).attr('src', $(this).attr('ajax'));      $(this).removeAttr('ajax');    });  });});</script><script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js" async></script><link rel='stylesheet' href='/css/gmw/p02/article.css?v=2026120401' type='text/css'><script>window.grumi = {  			cfg: {		     		advs: {				'73612282': true,				'4723006721': true,				'4693239831': true,				'4696899522': true,				'4719544775': true,				'4719232311': true,				'4693770225': true,				'4704798158': true,				'4487036810': true,				'4757304394': true,				'73661362': true,				'4945929806': true,				'91406122': true,				'109470322': true,				'5290088345': true,				'5316270393': true,				'5359049171': true,				'82308802': true,				'5830696213': true				},			},key: '8de4cde0-9232-4267-9d6d-246d2ed45e91'};</script><script src="//rumcdn.geoedge.be/8de4cde0-9232-4267-9d6d-246d2ed45e91/grumi-ip.js" async></script><script type="text/javascript" language="javascript">var vc_pid = "887968620";</script><script type="text/javascript" src="//aml.valuecommerce.com/vcdal.js" async></script><!-- FLUX / TAM / Cxense / DFP init --> <script async="async" src="https://flux-cdn.com/client/impress/game-watch.min.js"></script> <script> ipc.loader.ad.flux.init(true, '1142973279629786113', 'pc', 'art', 'gmw', function(){ initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/haikeijack001',[[1280,600],[1600,800],[1800,1000]],'gpt-div-ipc-gmw-pc-haikeijack001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/billboard001',[[1,1],[728,90],[728,180],[970,90],[970,250],[980,250]],'gpt-div-ipc-gmw-pc-billboard001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/r-pre001',[[300,250],[300,300],[336,280],[468,150],[468,300],[600,300]],'gpt-div-ipc-gmw-pc-r-pre001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/rect001',[[300,100],[300,150],[300,250],[300,300],[300,600],[300,800],[300,900]],'gpt-div-ipc-gmw-pc-rect001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/rect002',[[300,100],[300,150],[300,250],[300,300],[300,600]],'gpt-div-ipc-gmw-pc-rect002').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/sky001',[[300,250],[300,300],[300,600],[300,800]],'gpt-div-ipc-gmw-pc-sky001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/mdl-rect001',[[300,250],[300,300]],'gpt-div-ipc-gmw-pc-mdl-rect001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/flw-rect001',[[300,250],[300,300],[300,600]],'gpt-div-ipc-gmw-pc-flw-rect001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/rect-kiji001',[[300,250],[336,280]],'gpt-div-ipc-gmw-pc-rect-kiji001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/rect-kiji002',[[300,250]],'gpt-div-ipc-gmw-pc-rect-kiji002').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/rect-kiji003',[[300,250]],'gpt-div-ipc-gmw-pc-rect-kiji003').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/inread001',[[1,1],[640,360]],'gpt-div-ipc-gmw-pc-inread001').addService(googletag.pubads()));initialLoadAdSlots.push(googletag.defineSlot('/49282802/ipc-gmw/pc/u-kiji001',[[300,250],[300,300],[336,280],[468,150],[600,300]],'gpt-div-ipc-gmw-pc-u-kiji001').addService(googletag.pubads())); console.log('define anchor'); window.anchorSlot = googletag.defineOutOfPageSlot('/49282802/ipc-gmw/pc/overlay001', googletag.enums.OutOfPageFormat.BOTTOM_ANCHOR).addService(googletag.pubads()); }, '105', false); </script> <!-- /FLUX / TAM / Cxense / DFP init --> <!-- DFP anchor --> <script>googletag.cmd.push(function(){ ipc.loader.ad.anchor.init(); });</script> <!-- /DFP anchor --> <!-- DFP2 --> <script> ipc.loader.ad.dfp.display_btf('gpt-div-ipc-gmw-pc-', ['native001','hyb003','hyb004','hyb005','hyb006','r-pre001','hyb-kiji001','u-kiji001','over-ft001','over-ft002','2nd-r-rect001','2nd-rect001','mdl-rect001','flw-rect001']); </script> <!-- /DFP2 --> <!-- BLADE --> <script> ipc.loader.ad.blade.init(); </script> <!-- /BLADE --> <script type="text/javascript"> window._taboola = window._taboola || []; _taboola.push({article:'auto'}); !function (e, f, u, i) { if (!document.getElementById(i)){ e.async = 1; e.src = u; e.id = i; f.parentNode.insertBefore(e, f); } }(document.createElement('script'), document.getElementsByTagName('script')[0], '//cdn.taboola.com/libtrc/impress-gamewatch/loader.js', 'tb_loader_script'); if(window.performance && typeof window.performance.mark == 'function') {window.performance.mark('tbl_ic');} </script></head><body id="article" class="news event-report gdc2015 PS4 xboxone WIN breadcrumb ps ps4 action xbox xbox_one pc event gdc 2015"><script>var _load_facebook_sdk = function() {(function(d,s,id){  if ($('body#article').length<= 0) return;  var js, fjs = d.getElementsByTagName(s)[0];  if (d.getElementById(id)) return;  js = d.createElement(s); js.id = id;  js.src = "https://connect.facebook.net/ja_JP/sdk.js#xfbml=1&version=v2.9";  fjs.parentNode.insertBefore(js, fjs);}(document, 'script', 'facebook-jssdk'));};if (window.ipc && ipc.loader) {  ipc.loader.queue.load.push(_load_facebook_sdk);} else if (window.jQuery) {  _load_facebook_sdk();}</script><aside class="ad top"></aside><header><section><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TCLF9PZ"height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><script>(function(w,d,j){var t='microAdUniverseTracker';w[t]=w[t]||{};w[t].track=w[t].track||function(){    (w[t].queue=w[t].queue||[]).push(arguments)};var s=d.createElement('script');s.async=true;s.src=j;    var fs=d.getElementsByTagName('script')[0];fs.parentNode.insertBefore(s,fs)})    (window,document,'https://cdn.microad.jp/js/track.js');    microAdUniverseTracker.track({    "service_id": 14197});</script><style>header, #site-logo { background-color: #0c6; } #global-list ul.inline li.gmw .icon-wrapper img {  position: absolute;  top: -30px;  left: 0; }</style><style>header { height: 71px; padding-bottom: 28px; } body #global-nav {  background-color: #e8e8e8;  position: relative;  left: 0;  width: 970px;  margin: 0 auto;  z-index: 100;  height: 71px; } body #global-nav >div { position: fixed; height: 74px; } #global-nav>div>h1 { display: inline-block; } #global-list { line-height: 0; } #global-nav .inline { display: inline-block; } #global-nav ul.row1 { width: 630px; } #global-nav div.row1 { background-color: #e8e8e8; vertical-align: top; width: 251px; } #global-nav .gnav-search { height: 36px; width: 240px; padding: 6px 10px 0 0; margin: 0 0 0 auto; } #global-nav .gnav-search input.query {  line-height: 20px;  padding: 0 2px;  margin: 0;  width: 165px;  height: 26px;  background: #fff url(https://www.google.com/cse/intl/ja/images/google_custom_search_watermark.gif) no-repeat center left;  font-size: 12px;  border: 1px solid #ccc; } #global-nav .gnav-search input.btn {  background: url(/img/watch/parts/icon/search.svg) top 3px left -7px no-repeat;  text-indent: 15px;  color: #33498e;  border: 1px solid #bbb;  height: 26px;  float: right;  cursor: pointer; } #global-nav ul.row2 { max-width: 757px; display: inline-block; } #global-nav diev.row2 { background-color: #e8e8e8; } #global-nav #impress-site-button { height: 33px; padding: 6px 2px 4px; text-align: right; cursor: pointer; } #global-nav #impress-site-button div.image { height: 23px; margin: 0; } #global-nav #impress-site-button div.text { color: #33498e; height: 23px; line-height: 23px; text-align: left; vertical-align: top; margin-left: 5px; font-size: 11px; }  body #category-nav { position: relative; top: 0; height: 30px; } body.gnav-hide #category-nav { position: relative; }  #impress-site-bg {  background: rgba(0,0,0,0.8);  height: 100%;  width: 100%;  position: fixed;  top: 0;  left: 0; } #impress-site-list {  margin: 0 0 0 -89px;  height: 690px;  max-height: calc(100vh - 72px);  overflow-y: auto;  background-color: #e8e8e8; } #btn-watch { width: 960px; } #impress-site-section {  margin: 0 25px; }  .query.hastext { background: #fff !important; } #page-wrap { padding-top: 30px; } aside.ad.billboard { padding-top: 0; } aside.ad.billboard>div>div { padding-top: 4px; } .ad.haikei { top: 0; } header:before { display: block; content: ' '; width: 100vw; position: fixed; top: 0; left: 0; right: 0; height: 71px; } body #global-nav { background-color: transparent; }/* impress site */#global-nav #impress-site-list ul>li>a { display: block; width: 62px; height: auto; margin: 0 auto; padding: 0; line-height: 16px; background-color: inherit; vertical-align: top; text-align: center;}/* *//* --- LOGO TILE --- */ul.site-icons {  padding: 20px 0;  display:inline-block;  width:100%;}ul.site-icons.watch {  border-bottom: #fff 3px solid;}ul.site-icons >li {  float: left;  height: 100px;  font-size: 12px;  line-height: 16px;  margin:10px;  overflow: hidden;}ul.site-icons a  {  display: block;  width: 62px;  margin: 0 auto;  color:#333;}ul.site-icons a >span {  display: block;  width: 62px;  height: 62px;  margin: 0 auto 5px;  border-radius: 4px;}ul.site-icons >li.headline >a >span {  background: url('/img/watch/parts/logo/headline.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.clw >a >span {  background: url('/img/watch/parts/logo/clw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.pcw >a >span {  background: url('/img/watch/parts/logo/pcw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.dcw >a >span {  background: url('/img/watch/parts/logo/dcw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.ah >a >span {  background: url('/img/watch/parts/logo/ah.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.avw >a >span {  background: url('/img/watch/parts/logo/avw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.gmw >a >span {  background: url('/img/watch/parts/logo/gmw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.ktw >a >span {  background: url('/img/watch/parts/logo/ktw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.iw >a >span {  background: url('/img/watch/parts/logo/iw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.wf >a >span {  background: url('/img/watch/parts/logo/wf.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.kdw >a >span {  background: url('/img/watch/parts/logo/kdw.svg') 0 0 no-repeat;  background-size: 62px 62px;  border: 1px solid rgba(100,100,100, 0.3);}ul.site-icons >li.car >a >span {  background: url('/img/watch/parts/logo/car.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.trw >a >span {  background: url('/img/watch/parts/logo/trw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.ctw >a >span {  background: url('/img/watch/parts/logo/ctw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.video >a >span {  background: url('/img/watch/parts/logo/video.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.ntp >a >span {  background: url('/img/watch/parts/logo/ntp.svg') 0 0 no-repeat;  background-size: 62px 62px;  background-color: #fff;  border: 1px solid rgba(100,100,100, 0.3);}ul.site-icons >li.sng >a >span {  background: url('/img/watch/parts/logo/sng.svg') 0 0 no-repeat;  background-size: 62px 62px;  background-color: #fff;  border: 1px solid rgba(100,100,100, 0.3);}ul.site-icons >li.dkr >a >span {  background: url('/img/watch/parts/logo/dkr.svg') 0 0 no-repeat;  background-size: 62px 62px;  background-color: #f7f7ef;  border: 1px solid rgba(100,100,100, 0.3);}ul.site-icons >li.grf >a >span {  background: url('/img/watch/parts/logo/grf.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.qfr >a >span {  background: url('/img/watch/parts/logo/qfr.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.pth >a >span {  background: url('/img/watch/parts/logo/pth.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.ipw >a >span {  background: url('/img/watch/parts/logo/ipw.new.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.hbw >a >span {  background: url('/img/watch/parts/logo/hbw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.grw >a >span {  background: url('/img/watch/parts/logo/grw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.kit >a >span {  background: url('/img/watch/parts/logo/kit.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.mgw >a >span {  background: url('/img/watch/parts/logo/mgw.svg') 0 0 no-repeat;  background-size: 62px 62px;}ul.site-icons >li.aiw >a >span {  background: url('/img/watch/parts/logo/aiw.svg') 0 0 no-repeat;  background-size: 62px 62px;}</style><style type="text/css" media="print">body #global-nav >div { position: absolute; }</style><div id="impress-site-bg" style="display:none;"></div><nav id="global-nav"><div><div id="site-logo" class="logo" onclick="location.href=('/');"></div><div id="global-list" class="list"><ul class="inline row1"><li class="headline"><a href="//www.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/ipw.svg" alt="Impress Watch"></div></a></li><li class="iw"><a href="//internet.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/iw.20161117.svg" alt="INTERNET Watch"></div></a></li><li class="pcw"><a href="//pc.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/pcw.20161117.svg" alt="PC Watch"></div></a></li><li class="dcw"><a href="//dc.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/dcw.20161117.svg" alt="デジカメ Watch"></div></a></li><li class="ah"><a href="//akiba-pc.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/ah.20161117.svg" alt="AKIBA PC Hotline!"></div></a></li><li class="avw"><a href="//av.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/avw.20161117.svg" alt="AV Watch"></div></a></li><li class="kdw"><a href="//kaden.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/kdw.20161117.svg" alt="家電 Watch"></div></a></li><li class="ktw"><a href="//k-tai.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/ktw.20161117.svg" alt="ケータイ Watch"></div></a></li><li class="kit"><a href="//edu.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/kodomo_it.20170419.svg" alt="こどもとIT"></div></a></li><li class="clw"><a href="//cloud.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/clw.20161117.svg" alt="クラウド Watch"></div></a></li></ul><div class="inline row1 float right"><div class="gnav-search"><form method="get" action="/extra/gmw/search/" accept-charset="utf-8" target="_parent"><input class="query" name="q" type="text" onkeyup="this.className = (this.value == '' ? 'query' : 'query hastext');"><input class="btn float right" type="submit" value="検索"><div class="clear"></div></form></div></div><ul class="inline row2"><li class="wf"><a href="//forest.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/wf.20161117.svg" alt="窓の杜"></div></a></li><li class="aiw"><a href="//ai.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/aiw.20210309.svg" alt="AI Watch"></div></a></li><li class="car"><a href="//car.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/car.20161117.svg" alt="Car Watch"></div></a></li><li class="trw"><a href="//travel.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/trw.20161117.svg" alt="トラベル Watch"></div></a></li><li class="grw"><a href="//gourmet.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/grw.20210309.svg" alt="グルメ Watch"></div></a></li><li class="gmw"><a href="//game.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/gmw.20161117.svg" alt="GAME Watch"></div></a></li><li class="hbw"><a href="//hobby.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/hbw.svg" alt="HOBBY Watch"></div></a></li><li class="mgw"><a href="//manga.watch.impress.co.jp/" data-ipc-count="gnav"><div class="icon-wrapper"><img src="/img/watch/parts/g-nav/mgw.svg" alt="MANGA Watch"></div></a></li></ul><style>/* 1. ボタンを包んでいる親要素を横並びにする */.inline.row2.float.right {    display: flex !important;    flex-direction: row !important; /* 横に並べる */    align-items: flex-start;        /* 上揃え（必要に応じて center に） */    justify-content: flex-end;      /* 右寄せ */    gap: 2px;                      /* ボタン同士の隙間（適宜調整） */}/* ボタン全体のコンテナ設定 */#impress-site-button, #watch_plus-mypage-button {display: flex !important;    flex-direction: column !important; /* アイコンと文字を縦に */    align-items: center !important;    width: auto !important;            /* 幅を自動（または固定）に */    min-width: 50px;                   /* 最小幅を確保 */    padding: 2px!important;}/* アイコン画像部分の調整 */#impress-site-button .inline.image, #watch_plus-mypage-button .inline.image, {    margin-bottom: 2px;        /* 文字との隙間を調整 */    transform: scale(0.9);     /* アイコン自体も少し小さくする場合 */}/* テキスト部分の調整 */#impress-site-button .inline.text, #watch_plus-mypage-button .inline.text {    font-size: 9px !important;   /* フォントサイズを小さく */    line-height: 1.4 !important; /* 行間を詰め、2行になってもコンパクトに */    height:auto!important;    width: 100% !important;    text-align: center;          /* 文字を中央揃え */    padding: 0 !important;    margin: 0 !important;}</style><div class="inline row2 float right"><div id="watch_plus-mypage-button"><div class="inline image"><a href ="https://member.watch.impress.co.jp/"><svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 24 24" fill="none" stroke="#0d3b91" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.5" /><circle cx="12" cy="8" r="3" /><path d="M6.5 18.5c1-3 3-4.5 5.5-4.5s4.5 1.5 5.5 4.5" /></svg></a></div><div class="inline text" style="color: #33498e;"></div></div><div id="impress-site-button"><div class="inline image"><svg class="open" width="20px" height="20px" viewBox="0 0 19 19" version="1.1" xmlns="http://www.w3.org/2000/svg"><g fill="#33498e" transform="translate(-255.000000, -13.000000),translate(-47.000000, 0.000000),translate(257.000000, 0.000000)"><path d="M45,18 L50,18 L50,13 L45,13 L45,18 Z M52,32 L57,32 L57,27 L52,27 L52,32 Z M45,32 L50,32 L50,27 L45,27 L45,32 Z M45,25 L50,25 L50,20 L45,20 L45,25 Z M52,25 L57,25 L57,20 L52,20 L52,25 Z M59,18 L64,18 L64,13 L59,13 L59,18 Z M52,18 L57,18 L57,13 L52,13 L52,18 Z M59,25 L64,25 L64,20 L59,20 L59,25 Z M59,32 L64,32 L64,27 L59,27 L59,32 Z"></path></g></svg><svg class="close" width="20px" height="20px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" style="display: none;"><g><path fill="#33498e" d="M8 9.414l4.95 4.95 1.414-1.414L9.414 8l4.95-4.95-1.414-1.414L8 6.586l-4.95-4.95L1.636 3.05 6.586 8l-4.95 4.95 1.414 1.414L8 9.414z"></path></g></svg></div><div class="inline text">Impress サイト</div></div></div><div class="clear"></div><div id="impress-site-list" style="display: none;"><section><ul><li id="btn-watch" class="nav__item impress-sites open"><section id="impress-site-section"><ul class="site-icons watch gmw"><li class="ipw"><a href="//www.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>Impress Watch</a></li><li class="iw"><a href="//internet.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>INTERNET Watch</a></li><li class="pcw"><a href="//pc.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>PC Watch</a></li><li class="dcw"><a href="//dc.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>デジカメ Watch</a></li><li class="ah"><a href="//akiba-pc.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>AKIBA PC Hotline!</a></li><li class="avw"><a href="//av.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>AV Watch</a></li><li class="kdw"><a href="//kaden.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>家電 Watch</a></li><li class="ktw"><a href="//k-tai.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>ケータイ Watch</a></li><li class="clw"><a href="//cloud.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>クラウド Watch</a></li><li class="wf"><a href="//forest.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>窓の杜</a></li><li class="aiw"><a href="//ai.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>AI Watch</a></li><li class="kit"><a href="//edu.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>こどもとIT</a></li><li class="car"><a href="//car.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>Car Watch</a></li><li class="trw"><a href="//travel.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>トラベル Watch</a></li><li class="grw"><a href="//gourmet.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>グルメ Watch</a></li><li class="gmw"><a href="//game.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>GAME Watch</a></li><li class="hbw"><a href="//hobby.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>HOBBY Watch</a></li><li class="mgw"><a href="//manga.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>MANGA Watch</a></li><li class="video"><a href="//video.watch.impress.co.jp" data-ipc-count="ipcsite"><span></span>Watch Video</a></li><li><a href="//www.watch.impress.co.jp/drone/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-sp-avw/drone.svg');background-size: 58px 58px;background-position:center;"></span>ドローン<br>ジャーナル</a></li><li><a href="//akiba-pc.watch.impress.co.jp/topics/usedpc_hotline/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-pd/usedpc191101.svg');background-size: 58px 58px;background-color:rgba(255,255,255,1);background-repeat:no-repeat;background-position:center;border: 1px solid rgba(100,100,100, 0.3);"></span>中古PC Hotline!</a></li><li><a href="//kaden.watch.impress.co.jp/summary/e-bike/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-pd/e-bike191225.png');background-size: 58px 58px;background-position:center;"></span>e-bike<br>Watch</a></li><li><a href="//www.watch.impress.co.jp/summary/lifeathome/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-pd/lifeathome200427.svg');background-size: 62px 62px;background-position:center;"></span>在宅ライフ<br>特集</a></li><li><a href="//www.watch.impress.co.jp/pckoubou/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-sp-headline/pckoubou.svg');background-size: 62px 62px;"></span>パソコン<br>工房</a></li><li><a href="//www.watch.impress.co.jp/asus/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-pcsp-ipw/sp-asus.svg');background-size: 58px 58px;background-position:center;"></span>ASUS<br>Watch</a></li><li><a href="//dc.watch.impress.co.jp/summary/alpha/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-sp-headline/alpha_icon.svg');background-size: 58px 58px;background-position:center;"></span>注目の一眼<br>「α」</a></li><li><a href="//akiba-pc.watch.impress.co.jp/topics/samsung2009/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-ah/samsung200930.svg');background-size: 58px 58px;background-color:rgba(255,255,255,1);background-repeat:no-repeat;background-position:center;border: 1px solid rgba(100,100,100, 0.3);"></span>Samsung<br>SSD</a></li><li><a href="//akiba-pc.watch.impress.co.jp/summary/corsair_family/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-ah/corsair250508.svg');background-size: 62px 62px;"></span>CORSAIR<br>family</a></li><li><a href="//pc.watch.impress.co.jp/summary/vaio/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-pcw/vaio210513.svg');background-size: 58px 58px;background-position:center;"></span>VAIO<br>Watch</a></li><li><a href="//k-tai.watch.impress.co.jp/summary/iijmio/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-ktw/iijmio210524.svg');background-size: 58px 58px;background-position:center;"></span>IIJmio<br>Watch</a></li><li><a href="//k-tai.watch.impress.co.jp/summary/rakuten_mobile/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-ktw/rakuten2408i.svg');background-size: 58px 58px;background-position:center;"></span>楽天<br>モバイル</a></li><li><a href="//kaden.watch.impress.co.jp/summary/jackery/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-kdw/jackery221024.svg');background-size: 62px 62px;"></span>Jackery<br>Watch</a></li><li><a href="//kaden.watch.impress.co.jp/summary/switchbot/" data-ipc-count="ipcsite"><span style="background-image:url('/img/watch/page_components/gnav-ipcsite-kdw/switchbot2508i.svg');background-size: 62px 62px;"></span>SwitchBot<br>Watch</a></li></ul><ul class="site-icons cm"><li class="dkr"><a href="https://dekiru.net/" data-ipc-count="ipcsite"><span></span>できる<br>ネット</a></li><li class="grf"><a href="//ganref.jp" data-ipc-count="ipcsite"><span></span>GANREF</a></li></ul></section></li></ul></section></div></div></div></nav><script>(function(e,w,c,u){var g=document.getElementById(e);if (g&&u&&u.indexOf(w)>=0&&u.indexOf(c)>=0){ var f=function(e){e.preventDefault();location.href=this.href;e.stopPropagation();return false;},as=g.getElementsByTagName('A'); if(as&&as.length)for(var i=0;i<as.length;i++){as[i].addEventListener('touchstart',f,true);as[i].addEventListener('touchend',f,true);}}})('global-list','Windows','Chrome',navigator.userAgent);</script><script>ipc.loader.queue.jquery.push(function(){ $('#impress-site-button, #impress-site-bg').on('click', function(){  $('#impress-site-button .open, #impress-site-button .close, #category-nav, #impress-site-bg, #impress-site-list').toggle();  $('#global-nav').css({'height': ($('#impress-site-button .open').css('display') == 'none') ? '700px' : '71px' /*, 'position': ($('#impress-site-button .open').css('display') == 'none') ? 'absolute' : 'fixed'*/}); });});</script><style>#global-nav #global-list .inline.row2 {  max-width: 820px;}#global-nav #global-list .inline.row2 #impress-site-button .inline.text {  font-size: 6px;  width: 28px;  line-height: 12px;}</style><script>(function(){  const lis = document.querySelectorAll('#global-nav #global-list .inline.row2 >li');  if (lis.length< 13) {    document.querySelector('#global-nav #global-list .inline.row2').style.maxWidth = '757px';    document.querySelector('#global-nav #global-list #impress-site-button .inline.text').style.fontSize = '11px';    document.querySelector('#global-nav #global-list #impress-site-button .inline.text').style.width = 'auto';    document.querySelector('#global-nav #global-list #impress-site-button .inline.text').style.lineHeight = '23px';  }  console.log(lis.length);})();</script><div id="category-nav"><div class="list" style="width: 100%; padding-right: 0;"><div id="category-logo" class="logo" onclick="location.href=('/');"></div><nav id="category-list" class="list"><div id="category-jump" style="float: right; position: relative; top: auto; right: auto; width: auto; height: auto; padding: 0 10px 0 0;"><a href="/category/list.html" style="line-height: 28px; background: none; color: #333; width: auto; height: auto;"><span>全カテゴリ</span></a></div><ul style="max-width: 890px; width: auto;"><li><a href="/backno/top/"><span class="strong">バックナンバー</a></span></li><li><a href="/docs/common/contact.html"><span class="strong">リリース送付先</a></span></li><li><a href="/category/ps/ps5/"><span class="strong color blue">PS5</a></span></li><li><a href="/category/nintendo/switch2/"><span class="strong color red">Switch2</a></span></li><li><a href="/category/xbox/xbox_seriesx/"><span class="strong color forestgreen">Xbox SX</a></span></li><li><a href="/category/pc/">PC</a></li><li><a href="/category/anime/"><span class="strong color blue">アニメ</a></span></li><li><a href="/category/entertainment/themepark/"><span class="strong color purple">テーマパーク</a></span></li><li><a href="/category/gourmet/"><span class="strong color gray">グルメ</a></span></li><li><a href="/category/entertainment/"><span class="strong color black">エンタメ</a></span></li><li><a href="/category/goods/"><span class="strong color pink">グッズ</a></span></li><li><a href="/category/smartphone/">モバイル</a></li><li><a href="/category/e-sports/"><span class="strong color purple">eスポーツ</a></span></li><li><a href="/category/cloud/">クラウド</a></li><li><a href="/category/ps/vita/">PS Vita</a></li><li><a href="/category/nintendo/3ds/">3DS</a></li><li><a href="/category/arcade/">アーケード</a></li><li><a href="/category/vr/">VR</a></li></ul></nav></div><div id="search-area" style="display: none;"><p class="open" onclick="ipc.watch.search.open();">検索</p><form method="get" action="/extra/gmw/search/" accept-charset="utf-8" target="_parent"><label>記事を探す</label><input class="query" name="q" type="text" onkeyup="this.className = (this.value == '' ? 'query' : 'query hastext');"><input class="btn" type="submit" value="検索"></form><p class="close" onclick="ipc.watch.search.close();">閉じる</p></div></div><script>ipc.loader.queue.jquery.push(function() {        $('#impress-site-button').addClass('readytoshow');    });</script></section></header><div id="page-wrap"><aside class="ad haikei"><div id="ad-bg"><div id="gpt-div-ipc-gmw-pc-haikeijack001"><script> if (googletag.apiReady) { googletag.display('gpt-div-ipc-gmw-pc-haikeijack001'); } else { googletag.cmd.push(function(){ googletag.display('gpt-div-ipc-gmw-pc-haikeijack001'); }); } /* 2020070301 */ </script></div></div></aside><aside class="ad billboard"><div id="gpt-div-ipc-gmw-pc-billboard001"><script> if (googletag.apiReady) { googletag.display('gpt-div-ipc-gmw-pc-billboard001'); } else { googletag.cmd.push(function(){ googletag.display('gpt-div-ipc-gmw-pc-billboard001'); }); } </script></div></aside><div id="page"><aside id="extra" class="nocontent"><aside class="recursive right upper"></aside><aside class="ad right"><aside class="ranking topics list"><p class="ranking-title"><label>アクセスランキング</label></p><div class="tabs"><input id="ranking-1-select" type="radio" name="ranking" checked><label class="ranking" for="ranking-1-select">1時間</label><input id="ranking-24-select" type="radio" name="ranking"><label class="ranking" for="ranking-24-select">24時間</label><input id="ranking-168-select" type="radio" name="ranking"><label class="ranking" for="ranking-168-select">1週間</label><input id="ranking-720-select" type="radio" name="ranking"><label class="ranking" for="ranking-720-select">1カ月</label><div class="ranking-content" id="ranking-1-list" data-cx-select="1h"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="site-access-ranking-ul-latest"></ul><a href="/docs/static/ranking/" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="ranking-content" id="ranking-24-list" data-cx-select="1d"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="site-access-ranking-ul-daily"></ul><a href="/docs/static/ranking/index-24.html" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="ranking-content" id="ranking-168-list" data-cx-select="1w"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="site-access-ranking-ul-weekly"></ul><a href="/docs/static/ranking/index-168.html" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="ranking-content" id="ranking-720-list" data-cx-select="1m"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="site-access-ranking-ul-monthly"></ul><a href="/docs/static/ranking/index-720.html" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div></div></aside><script>ipc.loader.queue.load.push(function(){  var e = new Date();  var query_string = '?' + e.getFullYear() + ('0' + (e.getMonth() + 1)).slice(-2) + e.getDate() + ('0' + e.getHours()).slice(-2);  ipc.watch.ajax.insertRanking('site-access-ranking-ul-latest', '/include/auto/gmw/ranking/access_1_5.json'+query_string, 5, 'site-access-ranking');  ipc.watch.ajax.insertRanking('site-access-ranking-ul-daily', '/include/auto/gmw/ranking/access_24_5.json'+query_string, 5, 'site-access-ranking');  ipc.watch.ajax.insertRanking('site-access-ranking-ul-weekly', '/include/auto/gmw/ranking/access_168_5.json'+query_string, 5, 'site-access-ranking');  ipc.watch.ajax.insertRanking('site-access-ranking-ul-monthly', '/include/auto/gmw/ranking/access_720_5.json'+query_string, 5, 'site-access-ranking');});</script> <style>
+.ad.billboard {
+ position: sticky;top: 71px; z-index: 3;
+}
+aside.ad > aside.ranking.topics.list {
+  min-height:306px;
+}
+</style>
+<!-- add billboard script -->
+<script>
+(function(w,d){
+  // Get the target aside element
+  const target = d.querySelector('#page-wrap>aside.billboard>div');
+  const target_bb = d.querySelector('#page-wrap>aside.billboard');
+
+  // Set the scroll threshold in pixels
+  const scrollThreshold = 346;
+
+  // Add a scroll event listener to the window
+  w.addEventListener('scroll', () => {
+      // Get the current scroll position
+      const scrollPosition = w.scrollY || d.documentElement.scrollTop;
+      // Check if the scroll position has reached the threshold
+      const currentStyle = target.style.position;
+      if ((target.style.opacity > 0 || target.style.opacity === null || target.style.opacity ==="") && scrollPosition >= scrollThreshold) {
+//      if (target.style.opacity > 0 && scrollPosition >= scrollThreshold) {
+          target.style.transition = 'opacity 0.5s, transform 0.5s';
+          target.style.opacity = '0';
+          target.style.transform = 'translateY(-100%)';
+          target_bb.style.zIndex = 0;
+      } else if (target.style.opacity == 0 && scrollPosition < scrollThreshold) {
+          target.style.transition = 'opacity 0.5s, transform 0.5s';
+          target.style.opacity = '1';
+          target.style.transform = 'translateY(0)';
+          target_bb.style.zIndex = 3;
+      } else if (scrollPosition < scrollThreshold) {
+          target.style.opacity = '1';
+      }
+  });
+})(window,document);
+</script>
+<!-- /add billboard script -->
+ <div id="gpt-div-ipc-gmw-pc-rect001"><script> if (googletag.apiReady) { googletag.display('gpt-div-ipc-gmw-pc-rect001'); } else { googletag.cmd.push(function(){ googletag.display('gpt-div-ipc-gmw-pc-rect001'); }); } </script></div><div id="gpt-div-ipc-gmw-pc-rect002"><script> if (googletag.apiReady) { googletag.display('gpt-div-ipc-gmw-pc-rect002'); } else { googletag.cmd.push(function(){ googletag.display('gpt-div-ipc-gmw-pc-rect002'); }); } </script></div><div id="gpt-div-ipc-gmw-pc-sky001"><script> if (googletag.apiReady) { googletag.display('gpt-div-ipc-gmw-pc-sky001'); } else { googletag.cmd.push(function(){ googletag.display('gpt-div-ipc-gmw-pc-sky001'); }); } </script></div><aside class="topics list special"><p><label>Special Site</label><span></span></p><ul class="list-02"  id="special-site-ul"></ul></aside><script>ipc.loader.queue.load.push(function(){  ipc.watch.ajax.insertUlList02('special-site-ul', '/include/auto/watch/page_components/special-sites.utf', 5, function() { $('#gnav').length >0 && ipc.watch.button_link('#special-site-ul li'); });});</script> <aside class="social gmw"><p>GAME Watch をフォローする</p><ul><li class="twitter"><a href="https://twitter.com/game_watch" data-ipc-count="right"></a></li><li class="facebook"><a href="https://www.facebook.com/impress.gamewatch" data-ipc-count="right"></a></li><li class="rss"><a href="/data/rss/1.0/gmw/feed.rdf" data-ipc-count="right"></a></li></ul></aside> <aside class="twitter-ranking topics list"><p class="twitter-ranking-title"><label>Xランキング</label></p><div class="tabs"><input id="twitter-ranking-retweet" type="radio" name="twitter-ranking" checked><label class="twitter-ranking" for="twitter-ranking-retweet">RPランキング</label><input id="twitter-ranking-favorite" type="radio" name="twitter-ranking"><label class="twitter-ranking" for="twitter-ranking-favorite">いいねランキング</label><div class="twitter-ranking-content" id="ranking-favorite-list"><div class="twitter-ranking-list"><aside class="twitter-ranking topics list"><ul class="list" id="twitter-ranking-ul-favorite"></ul><a href="/docs/static/ranking/index-favorite.html" class="twitter-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="twitter-ranking-content" id="ranking-retweet-list"><div class="twitter-ranking-list"><aside class="twitter-ranking topics list"><ul class="list" id="twitter-ranking-ul-retweet"></ul><a href="/docs/static/ranking/index-retweet.html" class="twitter-ranking-more"><span>もっと見る</span></a></aside></div></div></div></aside><script>ipc.loader.queue.load.push(function(){  var e = new Date();  ipc.watch.ajax.insertRetweetRanking('twitter-ranking-ul-favorite', '/include/auto/gmw/ranking/twitter_favorite_rank.json', 5, 'twitter-ranking');  ipc.watch.ajax.insertRetweetRanking('twitter-ranking-ul-retweet', '/include/auto/gmw/ranking/twitter_retweet_rank.json', 5,  'twitter-ranking');});</script> <aside class="list latest"> <p>最新記事</p> <ul class="list-02"> <li class="item news gourmet gamegoods release food goods release amazon-game index-1"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166260.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/260/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="gourmet index-1"><span class="label colorset fg-242 bg-217">グルメ</span></li><li class="gamegoods index-1"><span class="label colorset fg-234 bg-211">ゲームグッズ</span></li><li class="release index-1"><span class="label colorset fg-218 bg-217">本日発売</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166260.html">「ポケモン meets メリーチョコレート」が本日12月23日より公式オンラインショップで予約開始</a></p><p class="outline">今年はジョウト地方を象徴するポケモンたちが登場</p><p class="date"></p></div></div></li><li class="item news Entertainment gamegoods release other goods release amazon-game ent index-2"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166265.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/265/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Entertainment index-2"><span class="label colorset fg-214 bg-241">エンタメ</span></li><li class="gamegoods index-2"><span class="label colorset fg-234 bg-211">ゲームグッズ</span></li><li class="release index-2"><span class="label colorset fg-218 bg-217">本日発売</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166265.html">大阪市梅田のルクア大阪に「ドラクエ」＆「FF」グッズを販売するSQUARE ENIX NEXUSがオープン</a></p><p class="date"></p></div></div></li><li class="item news Entertainment movie amazon-game ent index-3"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2167119.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2167/119/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Entertainment index-3"><span class="label colorset fg-214 bg-241">エンタメ</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2167119.html">実写映画「ゼルダの伝説」ポスタービジュアルにも「知恵・力・勇気」</a></p><p class="outline">公式ページにはイントロダクション掲載</p><p class="date"></p></div></div></li><li class="item news Entertainment movie amazon-game ent index-4"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2167115.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2167/115/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Entertainment index-4"><span class="label colorset fg-214 bg-241">エンタメ</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2167115.html">【ニンダイ】映画「ゼルダの伝説」トレーラー第1弾がお披露目！ ガノンドロフなどキャスト情報も新公開</a></p><p class="outline">コログもいた。物語は「ブレス オブ ザ ワイルド」がベースになるか</p><p class="date"></p></div></div></li><li class="item news Android iOS WIN simulator simulator simulator amazon-game index-5"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2167066.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2167/066/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Android index-5"><span class="label colorset fg-238 bg-217">Android</span></li><li class="iOS index-5"><span class="label colorset fg-212 bg-213">iOS</span></li><li class="WIN index-5"><span class="label colorset fg-232 bg-217">WIN</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2167066.html">「ウマ娘」12月23日11時頃にサービス再開へ。各種補填やイベントの情報も公開</a></p><p class="date"></p></div></div></li><li class="item news Entertainment other index-6"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2167019.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2167/019/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Entertainment index-6"><span class="label colorset fg-214 bg-241">エンタメ</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2167019.html">777万のシアターセットが登場！ビックカメラ「2027年新春福箱」を1月1日10時から販売</a></p><p class="date"></p></div></div></li><li class="item news Entertainment gamegoods themepark goods amazon-game index-7"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166938.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/938/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Entertainment index-7"><span class="label colorset fg-214 bg-241">エンタメ</span></li><li class="gamegoods index-7"><span class="label colorset fg-234 bg-211">ゲームグッズ</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166938.html">「ゼルダの伝説」ステンドグラスをモチーフにした新グッズが登場。ニンテンドーミュージアムにて12月23日より販売</a></p><p class="date"></p></div></div></li><li class="item news AC other index-8"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166870.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/870/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="AC index-8"><span class="label colorset fg-218 bg-213">AC</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166870.html">1プレイ100円！スーパーマーケット型クレーンゲーム専門店「クレーンマート千葉四街道店」が12月26日オープン</a></p><p class="outline">景品には野菜や卵など生鮮食品や生活雑貨が登場</p><p class="date"></p></div></div></li><li class="item news Entertainment movie index-9"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166823.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/823/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Entertainment index-9"><span class="label colorset fg-214 bg-241">エンタメ</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166823.html">「映画『ゼルダの伝説』Direct 2026.12.22」本日23時より配信。初公開映像が公開</a></p><p class="date"></p></div></div></li><li class="item news PS5 XboxSX switch2 WIN action action action action index-10"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166797.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/797/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="PS5 index-10"><span class="label colorset fg-220 bg-217">PS5</span></li><li class="XboxSX index-10"><span class="label colorset fg-226 bg-223">Xbox SX</span></li><li class="switch2 index-10"><span class="label colorset fg-212 bg-213">Switch2</span></li><li class="WIN index-10"><span class="label colorset fg-232 bg-217">WIN</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166797.html">「プラグマタ」ディアナのカップヌードル衣装発表。テカテカ謎肉を被って登場</a></p><p class="outline">Steam、PS5版は34％オフでセール実施中</p><p class="date"></p></div></div></li><li class="item news iOS other amazon-game index-11"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166776.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/776/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="iOS index-11"><span class="label colorset fg-212 bg-213">iOS</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166776.html">Apple、iPhoneの本体アプデ「iOS 27.3.1」配信開始。セキュリティ修正を実施</a></p><p class="date"></p></div></div></li><li class="item news switch2 hardware amazon-game index-12"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166763.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/763/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="switch2 index-12"><span class="label colorset fg-212 bg-213">Switch2</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166763.html">Switch2 Proコントローラーを守るポリカーボネート製保護カバーが12月25日に発売</a></p><p class="date"></p></div></div></li><li class="item news gourmet food ent index-13"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166761.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/761/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="gourmet index-13"><span class="label colorset fg-242 bg-217">グルメ</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166761.html">マクドナルド「マックポーク」を2027年1月下旬に販売終了。新商品が登場へ</a></p><p class="outline">“5年ぶりの再販売”として復活したばかり。「サイドサラダ」も販売終了</p><p class="date"></p></div></div></li><li class="item news Android iOS WIN rpg rpg rpg index-14"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166710.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/710/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="Android index-14"><span class="label colorset fg-238 bg-217">Android</span></li><li class="iOS index-14"><span class="label colorset fg-212 bg-213">iOS</span></li><li class="WIN index-14"><span class="label colorset fg-232 bg-217">WIN</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166710.html">「グラブル」、橋本環奈さん主演のTVCMを12月22日から放送。女性主人公を演じる</a></p><p class="date"></p></div></div></li><li class="item news sale Hardwear otoku-sale sale audio amazon-game index-15"><div class="body"><div class="image"><p><a href="https://game.watch.impress.co.jp/docs/news/2166553.html"><img src="https://asset.watch.impress.co.jp/img/gmw/list/2166/553/list.jpg"></a></p></div><div class="text"><ul class="list-label"><li class="sale index-15"><span class="label colorset fg-218 bg-217">セール</span></li><li class="Hardwear index-15"><span class="label colorset fg-216 bg-213">ハード</span></li></ul><p class="title"><a href="https://game.watch.impress.co.jp/docs/news/2166553.html">【Amazonセール】Boseのイヤホン・ヘッドホン・スピーカーがお買い得。「Bose QuietComfort Ultra Earbuds (第2世代)」などがセール価格に</a></p><p class="date"></p></div></div></li> </ul> </aside><!-- /.list.latest --> <div id="gpt-div-ipc-gmw-pc-mdl-rect001"></div><aside class="ranking topics list"><p class="hdg"><label>Impress Watchシリーズ 人気記事</label></p><div class="tabs"><input id="all-ranking-1-select" type="radio" name="all-ranking" checked><label class="ranking" for="all-ranking-1-select">1時間</label><input id="all-ranking-24-select" type="radio" name="all-ranking"><label class="ranking" for="all-ranking-24-select">24時間</label><input id="all-ranking-168-select" type="radio" name="all-ranking"><label class="ranking" for="all-ranking-168-select">1週間</label><input id="all-ranking-720-select" type="radio" name="all-ranking"><label class="ranking" for="all-ranking-720-select">1カ月</label><div class="ranking-content" id="all-ranking-1-list" data-cx-select="1h"><div class="ranking-list"><aside class="ranking topics list"><ul class="list-02" id="allsite-access-ranking-ul-latest" ></ul><a href="https://www.watch.impress.co.jp/docs/static/ranking/" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="ranking-content" id="all-ranking-24-list" data-cx-select="1d"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="allsite-access-ranking-ul-daily"></ul><a href="https://www.watch.impress.co.jp/docs/static/ranking/index-24.html" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="ranking-content" id="all-ranking-168-list" data-cx-select="1w"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="allsite-access-ranking-ul-weekly"></ul><a href="https://www.watch.impress.co.jp/docs/static/ranking/index-168.html" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div><div class="ranking-content" id="all-ranking-720-list" data-cx-select="1m"><div class="ranking-list"><aside class="ranking topics list"><ul class="list" id="allsite-access-ranking-ul-monthly"></ul><a href="https://www.watch.impress.co.jp/docs/static/ranking/index-720.html" class="access-ranking-more"><span>もっと見る</span></a></aside></div></div></div><script>ipc.loader.queue.load.push(function(){  var e = new Date();  var query_string = '?' + e.getFullYear() + ('0' + (e.getMonth() + 1)).slice(-2) + e.getDate() + ('0' + e.getHours()).slice(-2);  ipc.watch.ajax.insertRanking('allsite-access-ranking-ul-latest', '/include/auto/watch/ranking/access_1_10.json'+query_string, 5, 'allsite-access-ranking');  ipc.watch.ajax.insertRanking('allsite-access-ranking-ul-daily', '/include/auto/watch/ranking/access_24_10.json'+query_string, 5, 'allsite-access-ranking');  ipc.watch.ajax.insertRanking('allsite-access-ranking-ul-weekly', '/include/auto/watch/ranking/access_168_10.json'+query_string, 5, 'allsite-access-ranking');  ipc.watch.ajax.insertRanking('allsite-access-ranking-ul-monthly', '/include/auto/watch/ranking/access_720_10.json'+query_string, 5, 'allsite-access-ranking');});</script></aside><style>#all-ranking-1-select:checked   ~ #all-ranking-1-list , #all-ranking-24-select:checked  ~ #all-ranking-24-list , #all-ranking-168-select:checked ~ #all-ranking-168-list , #all-ranking-720-select:checked ~ #all-ranking-720-list {   display: block; } input[name="all-ranking"] {   display: none; } #extra .topics >p.hdg {   margin: 0; }#extra .ranking >ul#allsite-access-ranking-ul-latest {  padding:0;} #extra .list ul[id^="allsite-access-ranking-ul-"] >li >span {   font-size: 12px;   line-height: 1.4; }</style> <aside class="recommend topics list"><p><label style="font-size:0.85em;"> 13年振りの新作「GTA6」ついに発売！</label></p><ul class="list-02" id="recommend-1"><li class="item"><div class="body"><div class="image"><p><a href="/docs/preview/2157148.html"><img src="" ajax="https://asset.watch.impress.co.jp/img/gmw/list/2157/148/list.jpg"></a></p></div><div class="text"><p class="title"><a href="/docs/preview/2157148.html">「グランド・セフト・オートVI」先行プレイレビュー</a></p></div></div></li><li class="item"><div class="body"><div class="image"><p><a href="/docs/news/2158685.html"><img src="" ajax="https://asset.watch.impress.co.jp/img/gmw/list/2158/685/list.jpg"></a></p></div><div class="text"><p class="title"><a href="/docs/news/2158685.html">「GTA6」、ゲームのクラッシュ、指名手配が下がらなくなる問題など複数の不具合修正パッチを配信</a></p></div></div></li><li class="item"><div class="body"><div class="image"><p><a href="/docs/news/2157814.html"><img src="" ajax="https://asset.watch.impress.co.jp/img/gmw/list/2157/814/list.jpg"></a></p></div><div class="text"><p class="title"><a href="/docs/news/2157814.html">「GTA6」が日本の主要都市をジャック中！ さっそく渋谷の様子を見てきた</a></p></div></div></li><li class="item"><div class="body"><div class="image"><p><a href="/docs/news/2157361.html"><img src="" ajax="https://asset.watch.impress.co.jp/img/gmw/list/2157/361/list.jpg"></a></p></div><div class="text"><p class="title"><a href="/docs/news/2157361.html">PS5版「GTA6」プレイするには“最新の本体アプデ”が必要。発売前に更新するよう異例のアナウンス</a></p></div></div></li><li class="item"><div class="body"><div class="image"><p><a href="/docs/kikaku/2158068.html"><img src="" ajax="https://asset.watch.impress.co.jp/img/gmw/list/2158/068/list.jpg"></a></p></div><div class="text"><p class="title"><a href="/docs/kikaku/2158068.html">「GTA6」の舞台・レオナイダ州の全体マップが公開</a></p></div></div></li></ul></aside>  <div id="ad-trace"><div id="gpt-div-ipc-gmw-pc-flw-rect001"></div></div></aside><aside class="recursive right under"></aside></aside><div id="main"><nav id="breadcrumb"><ol class="breadcrumb" itemscope="" itemtype="http://schema.org/BreadcrumbList"><li class="breadcrumb-item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem"><a href="/" itemprop="item"><span itemprop="name">GAME Watch</span></a><meta itemprop="position" content="1"></li><li class="breadcrumb-item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem"><a href="/category/ps/" itemprop="item"><span itemprop="name">プレイステーション</span></a><meta itemprop="position" content="2"></li><li class="breadcrumb-item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem"><a href="/category/ps/ps4/" itemprop="item"><span itemprop="name">PS4</span></a><meta itemprop="position" content="3"></li><li class="breadcrumb-item" itemprop="itemListElement" itemscope="" itemtype="http://schema.org/ListItem"><a href="/category/ps/ps4/action/" itemprop="item"><span itemprop="name">アクション</span></a><meta itemprop="position" content="4"></li></ol></nav><aside class="recursive upper"><!-- google_ad_section_start -->
+</aside><article role="main"><div class="contents news ipw-tc3"><div class="title-header"><div class="hdg-article"><p class="corner-title">ニュース</p><p class="subcorner-title"></p><h1>「アサシン クリード ユニティ」の大群集はマイクロ秒単位の積み重ね!!</h1><h2>新AIシステムのテクニックを解説</h2></div></div><div class="article-info"><p class="pgh-articleinfo-01">（2015/3/7 12:10）</p></div><div class="contents-lead"><div class="image-wrap float left"><div class="inner"><div class="row"><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_02.jpg.html" class="resource" target="_blank"><img src="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_02_s.png" class="resource" id="acu_02_s.png"></a></div></div></div></div></div></div><div class="text-wrap strong"><dl class="list-03"><dt>3月2日～6日開催</dt><dd><br></dd><dt><br></dt><dd><br></dd><dt>会場：San Francisco Moscone Convention Center</dt><dd><br></dd></dl></div><div class="clear"></div></div><div class="social-bookmark"><span class="tmpl_social_bookmark"></span></div><div class="main-contents mainContents"><div class="contents-section contents-section-layer-1" id="contents-section-1"><div class="clear"></div><p>　Ubisoftは「Massive Crowd on Assassin's Creed Unity: AI Recycle」（「アサシン クリード ユニティ」における大群集-AIの再利用）と題して「アサシン クリード ユニティ」（以下「AC:Unity」）において、圧倒的多数の群衆を表現するべく施された「AnvilNext」エンジンに対する拡張のポイントを解説した。</p><p>　「AC:Unity」は、昨年11月に発売された3Dスニークアクションアドベンチャー「アサシン クリード」シリース最新作。登壇したのはUbisoftのモントリオールスタジオでAIプログラムを担当するFrancois Cournoyer氏で、最新作にもかかわらず、群集を表現するために導入した工夫の数々を惜しげもなく公開した。本稿では、その中でもメインである「バルクシステム」にフォーカスしてお伝えする。</p><p>　「AC:Unity」は、次の3点をゴールに置いて開発を進められた。1つ目は、第1作以来の最終到達点となることだ。2点目は、ゲーム世界の人々の生活感の中に溶け込む要素を取り入れること、最後の1点は街が生命で満ち溢れた世界を創り出すことだ。ところが、従来の「AnvilNext」エンジンには大きな制約があった。CPU処理の関係で各種NPCが最大100体までに制限されており、セリフを喋る市民レベルのものを取り扱えるのも20体までだ。プレイヤーの周囲には、そうした市民レベルのNPCを約4体までしか存在させることができず、群集を扱うシステムも存在しない。これでは本作のゴールに到達することはできない。そこでCournoyer氏は大胆な拡張、つまり「バルクシステム」の導入を進めることにした。</p><p></p><div class="image-wrap"><div class="inner"><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_03.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_03_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_03_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_04.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_04_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_04_s.png"></a></div></div><span class="caption">従来エンジンの制限事項がそのままだと本作を形にすることはできないため大幅な改良を断行</span></div></div></div></div><div class="clear"></div><p>　バルクシステムの特徴は、群集を「bulk」単位で管理し、1体あたりはローポリにして数を稼ぐ新たな群衆システム。ひとまとまりで管理されたNPCは、プレーヤーからの距離によって、どの程度のディティールを持たせるか切り分けられ、3つの段階で構成されている。</p><p>　3つの段階のうち、もっとも荒い粒度を持つ「Low res bulk」は40M以上の距離で利用され、自律して行動するNPCではない。約2,000ポリゴンと少ないポリゴン数でモーションアニメーションのためのボーンも11しかなく、ごく基礎的な反応をするAIシステムが付随する。</p><p>　中間の「Puppet bulk」は12～40Mの距離で利用され、リアルに見えるだけの十分なポリゴン数を持つ。その振る舞いは簡素ではあるが、自律するNPCとして取り扱われる。ただし、NPCが提供する機能は非常に少ない。最上位の「Autonomous bulk」のレベルは、12M以内の距離で利用され、もちろんNPCとして自律行動する。すべての機能が有効だが非常に計算コストがかかる。</p><p>　そのため、最大数は40に制限されている。各「bulk」のCPU計算コストは順に、25マイクロ秒未満、150マイクロ秒未満、500マイクロ秒～5ミリ秒で、平均すると従来比で100分の1に削減されている。「Low res bulk」と「Autonomous bulk」の対比でいうと、29の差し替えパターンに対し無限の組み合わせ、最大ポリゴン数1,700に対して2万、アニメーションボーン11に対して300、トータルのポリゴン数30万に対して無制限と、極端に差を設けている。</p><p></p><div class="image-wrap"><div class="inner"><div class="row"><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_05.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_05_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_05_s.png"></a></div></div></div><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_06.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_06_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_06_s.png"></a></div></div></div></div><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_07.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_07_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_07_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_08.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_08_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_08_s.png"></a></div></div><span class="caption">バルクNPCの粒度は3段階。画面の奥にいくほど劣化する代わりに大量に出せる</span></div></div></div></div><div class="clear"></div><p></p><div class="image-wrap"><div class="inner"><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_09.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_09_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_09_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_10.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_10_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_10_s.png"></a></div></div><span class="caption">パフォーマンスのまとめと、「Low res bulk」と「Autonomous bulk」との両極端な対比</span></div></div></div></div><div class="clear"></div><p>　「Low res bulk」のモーションアニメーションシステムは、高速なカスタムのものが採用され、アニメーションブレンドも同様にカスタムのものが用意された。通常のアニメーションをスケーリングして簡素化する機能を持ち、手は動かない。物理演算にHavokは利用されず、動作要求には2Dの空間分割マップが活用されている。衝突が生じたときは、位置がずれるだけで、衝突に対する反応は示さない。移動はナビゲーションメッシュの上を沿うだけで、あらかじめ決められたものから逸脱することはない。これらはすべて大群衆を表示表現するために、計算パワーの選択と集中を行っていることを端的に示しているといえるだろう。</p><p>　前作までのAIは非常に複雑で、あらゆるNPCを単一のシステムでまかなっていた。NPCの反応動作はイベントベースで、非常に遅かった。それを本作のバルクAIでは、コンパクトなモジュールAIを採用しており、複雑な反応は示さないシンプルなものとしながらも、努めて従来通りの振る舞いにならう形にしている。AIにはまた、「Shepherds」と呼ばれる概念を設けている。シェパード、つまり羊飼いという言葉から連想されるように、バルクNPCでありながらあらゆるAIデータを持ち、バルクの群集を率いるように振る舞う。これらの要素をレベルデザインツールで、バルク群集の数や密度、自動的に発生するポイントの設置、特定の場所への配置、シェパードの行動を司るスクリプトの設定ができるようにしている。</p><div class="clear"></div><p></p><div class="image-wrap"><div class="inner"><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_11.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_11_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_11_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_12.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_12_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_12_s.png"></a></div></div><span class="caption">アニメーションシステムの改良点。ちなみにこのローレゾな娘さんNPCの手は椅子に添えたまま動かない</span></div></div><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_13.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_13_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_13_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_14.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_14_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_14_s.png"></a></div></div><span class="caption">コリジョン（衝突判定）の改良点。静止画ではわかりにくいのだが、接触するローレゾNPCはおしのけるだけで反応を示さない</span></div></div><div class="row"><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_15.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_15_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_15_s.png"></a></div></div></div><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_16.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_16_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_16_s.png"></a></div></div></div></div><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_17.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_17_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_17_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_18.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_18_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_18_s.png"></a></div></div><span class="caption">AIシステムの新旧対比。ローレゾNPCに特化したAIによって振る舞う</span></div></div><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_19.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_19_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_19_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_20.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_20_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_20_s.png"></a></div></div><span class="caption">赤丸の位置がレベルデザインツールで設定された群集の発生地点</span></div></div></div></div><div class="clear"></div><p>　「AC:Unity」ではこの「バルクシステム」で、このようにAIを距離ベースで切り替えることにより大群集を実現している。距離ベースでの表現密度の切り替え、つまりLODというと描画に関するLODを連想しがちだ。たしかにグラフィックス描画処理はいつの時代になってもGPUの計算コストが高く、描画関係はどのゲームでも1番に最適化を行なうポイントだ。また、モーションアニメーションについても、こちらはCPU側の計算コストが高く、パフォーマンス向上のためにアニメーションLODを行うのも価値がある。</p><p>　ただ「AC:Unity」の場合は、これらの負荷軽減のみにとどまらない。むしろ描画を引き起こすトリガーになっているNPCの自律行動やプレーヤーキャラクターに対する反応、すなわちAIを場合分けし、AIに対してLODを行ない最適化することで、AIロジックそのものの処理負荷を軽減するのみならず、NPCの動作を簡潔にしアニメーションを行なわなければならない事態を減らし、ひいては描画負荷を軽減しているのだ。ひとつひとつは、それほど技術的に難しくないテクニックのように思えるが、それらをきっちり積み重ね、高い完成度のゲームを裏側で支えている。</p><p>　一見、何から何まで高密度に描ききられたように見える、あの表現力豊かで圧倒的な物量の群集の中を、時にはダイナミック駆け抜け、時にはひっそりと息をひそめるといったプレーヤーアクションは、こうした工夫の積み重ねの上に成立しているのだ。今後もさらなるAIの改良に取り組むCournoyer氏。改良により、いったいどんな体験が加わるのだろうか。今後もさらなるAIの改良に取り組むCournoyer氏。改良により、いったいどんな体験が加わるのだろうか。次作以降のリアルなプレイ体験は彼の努力にかかっている。</p><p></p><div class="image-wrap"><div class="inner"><div class="row"><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_21.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_21_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_21_s.png"></a></div></div></div><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_22.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_22_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_22_s.png"></a></div></div></div></div><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_23.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_23_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_23_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_24.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_24_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_24_s.png"></a></div></div><span class="caption">切り替えポイントを通過するNPC。ちょっとわかりにくいかもしれないが、たしかにディティールが変化している</span></div></div></div></div><p></p><div class="image-wrap"><div class="inner"><div class="row"><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_25.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_25_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_25_s.png"></a></div></div></div><div class="column" style="width:240px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_26.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_26_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_26_s.png"></a></div></div></div></div><div class="row"><div class="column" style="width:486px;"><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_27.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_27_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_27_s.png"></a></div></div><div class="img-wrap-h" style="width:240px;height:180px;"><div class="img-wrap-w"><a href="/img/gmw/docs/691/715/html/acu_28.jpg.html" class="resource" target="_blank"><img src="/img/watch/parts/icon/loading.png" class="resource" style="width:240px;height:180px;" id="acu_28_s.png" ajax="https://asset.watch.impress.co.jp/img/gmw/docs/691/715/acu_28_s.png"></a></div></div><span class="caption">完成したゲーム画面を見ると、どれがローレゾなのかわからないほど</span></div></div></div></div><div class="clear"></div></div></div><div class="author-info"><p class="pgh-author-01">（谷川ハジメ）</p></div></div></article><aside class="ad r-premium"><div id="gpt-div-ipc-gmw-pc-r-pre001"></div></aside><nav class="links outer old"><h3 class="hdg-04"><span>関連リンク</span></h3><dl class="list-url">        <dt>「GDC 2015」のページ（英語）</dt><dd><a href="http://www.gdconf.com/" target="_blank">http://www.gdconf.com/</a></dd>        <dt>GDC 2015特別レポートリンク集</dt><dd><a href="http://game.watch.impress.co.jp/backno/event/index_c409s3242.html" target="_blank">http://game.watch.impress.co.jp/backno/event/index_c409s3242.html</a></dd>      </dl></nav><nav class="links related"><h3 class="hdg-04"><span>関連記事</span></h3><ul class="list-02"><li class="item news PS4 xboxone WIN action action action"><div class="body"><div class="image"><p><a href="http://game.watch.impress.co.jp/docs/news/695754.html"><img src="/img/watch/parts/icon/loading.png" ajax="https://asset.watch.impress.co.jp/img/gmw/list/695/754/list.png"></a></p></div><div class="text"><ul class="list-label"><li><span class="label colorset fg-220 bg-217">PS4</span></li><li><span class="label colorset fg-222 bg-217">X ONE</span></li><li><span class="label colorset fg-232 bg-217">WIN</span></li></ul><p class="title"><a href="http://game.watch.impress.co.jp/docs/news/695754.html">スピンオフ3部作「アサシン クリード　クロニクル」日本配信決定</a></p><p class="date">2015年4月1日</div></div></li></ul></nav><aside class="recursive under"><!-- google_ad_section_end -->
+<p class="acenter"><a href="/" class="link-button" style="display:inline-block;border: 1px solid #333;color: #333;font-weight: bold;padding: 4px 16px;border-radius: 0px;transition: .2s;min-width: 250px;margin: 10px; background-color: #fff;">トップページに戻る</a></p><script>var main = document.getElementById('main');var related = document.querySelector('nav.related');var contents = document.querySelector('div.contents');if(typeof(related) != 'undefined' && related){  var add_related = document.createElement('nav');  add_related.className = 'links erecommend';  var add_related_title = document.createElement('div');  add_related_title.className = 'hdg-04';  add_related_title.innerHTML = '編集部のおすすめ記事';  var add_related_list = document.createElement('ul');  add_related_list.className = 'list-02';  var target = related.querySelector('ul.list-02 >li.item');  target.removeAttribute('style');  add_related_list.appendChild(target);  add_related.appendChild(add_related_title);  add_related.appendChild(add_related_list);  if(contents != null){    var fb_parts = contents.querySelector('.fb-parts');    if(fb_parts != null){      contents.insertBefore(add_related, fb_parts);    }else{      contents.appendChild(add_related);    }  }else{    var article = document.querySelector('article');    article.appendChild(add_related);  }  var left_li = related.querySelectorAll('ul.list-02 >li.item');  if(left_li == null || left_li.length == 0){    main.removeChild(related);  }}</script><aside id="game-amazon-ranking"><p class="header-title"><span style="font-weight:bold;">Amazon ゲーム/アニメ ランキング</span></p><div id="api-rank-list" class="tab-contents"><input id="api-rank-amazon-switch2" type="radio" name="ranking-tab" class="tab-switch" checked="checked"><label class="tab-label" for="api-rank-amazon-switch2">Nintendo Switch 2</label><div class="in-page-ranking"><div class="research-date"><span>Amazon Nintendo Switch 2 販売ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 06:12</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0H362VDQG/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41jIvR4CjIL._SL160_.jpg" title="Nintendo Switch 2（日本語・国内専用） 【Amazon.co.jp限定】特典 Nintendo Switch 2 ロゴデザインステッカー 同梱" alt="製品画像：1位" class="product-img"></div><div class="info"><p class="title">Nintendo Switch 2（日本語・国内専用） 【Amazon.co.jp限定】特典 Nintendo Switch 2 ロゴデザインステッカー 同梱</p><p class="price">￥59,980</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HM3FKH8L/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41eWDMZfaSL._SL160_.jpg" title="Nintendo Switch 2（日本語・国内専用） 選べるソフト セット(マリオカート ワールド/Nintendo Switch Sports Resort/トモダチコレクション わくわく生活)" alt="製品画像：2位" class="product-img"></div><div class="info"><p class="title">Nintendo Switch 2（日本語・国内専用） 選べるソフト セット(マリオカート ワールド/Nintendo Switch Sports Resort/トモダチコレクション わくわく生活)</p><p class="price">￥63,980</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0H4Q2CNG5/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51wOE8DVBnL._SL160_.jpg" title="Nintendo Switch Sports Resort(ニンテンドースイッチスポーツリゾート) -Switch2" alt="製品画像：3位" class="product-img"></div><div class="info"><p class="title">Nintendo Switch Sports Resort(ニンテンドースイッチスポーツリゾート) -Switch2</p><p class="price">￥6,027</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HJ888PK1/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51sG-qJTdxL._SL160_.jpg" title="ゼルダの伝説 時のオカリナ -Switch2" alt="製品画像：4位" class="product-img"></div><div class="info"><p class="title">ゼルダの伝説 時のオカリナ -Switch2</p><p class="price">￥7,755</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HJBBSCS2/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51+RxIgH-YL._SL160_.jpg" title="レイトン教授と蒸気の新世界 -Switch2" alt="製品画像：5位" class="product-img"></div><div class="info"><p class="title">レイトン教授と蒸気の新世界 -Switch2</p><p class="price">￥6,880</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0H3BRSNM4/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51HHpU+K56L._SL160_.jpg" title="ドラゴンクエストモンスターズ４　枯れ木の国のビアンカ・フローラ -Switch2" alt="製品画像：6位" class="product-img"></div><div class="info"><p class="title">ドラゴンクエストモンスターズ４　枯れ木の国のビアンカ・フローラ -Switch2</p><p class="price">￥7,281</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0DX1HQX9J/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank7"><span>7</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31QbVC0IjeL._SL160_.jpg" title="【任天堂純正品】Nintendo Switch 2 Proコントローラー" alt="製品画像：7位" class="product-img"></div><div class="info"><p class="title">【任天堂純正品】Nintendo Switch 2 Proコントローラー</p><p class="price">￥9,580</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HJ8CF1QZ/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank8"><span>8</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41UA0kI9wpL._SL160_.jpg" title="Nintendo Switch 2 （日本語・国内専用） ゼルダの伝説 40周年 アニバーサリーエディション" alt="製品画像：8位" class="product-img"></div><div class="info"><p class="title">Nintendo Switch 2 （日本語・国内専用） ゼルダの伝説 40周年 アニバーサリーエディション</p><p class="price">￥62,979</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0GY346F61/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank9"><span>9</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/511r5o6FM2L._SL160_.jpg" title="スプラトゥーン レイダース -Switch2 | 2026Amazon トイオブザイヤー ゲームソフト部門 4位" alt="製品画像：9位" class="product-img"></div><div class="info"><p class="title">スプラトゥーン レイダース -Switch2 | 2026Amazon トイオブザイヤー ゲームソフト部門 4位</p><p class="price">￥5,455</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0FZPRPVKC/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank10"><span>10</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51zjZZWvAfL._SL160_.jpg" title="ぽこ あ ポケモン -Switch2 | 2026Amazon トイオブザイヤー ゲームソフト部門 2位" alt="製品画像：10位" class="product-img"></div><div class="info"><p class="title">ぽこ あ ポケモン -Switch2 | 2026Amazon トイオブザイヤー ゲームソフト部門 2位</p><p class="price">￥7,755</p></div></a></li></ul></div></div><a href="/docs/ship/amazonranking-switch2.html" class="more"><span>Amazonランキングをもっと見る</span></a></div><input id="api-rank-amazon-ps5" type="radio" name="ranking-tab" class="tab-switch"><label class="tab-label" for="api-rank-amazon-ps5">PlayStation 5</label><div class="in-page-ranking"><div class="research-date"><span>Amazon PlayStation 5 販売ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 06:12</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0FX2GKFP8/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/21NeUslUloL._SL160_.jpg" title="PlayStation 5 デジタル・エディション 日本語専用 Console Language: Japanese only (CFI-2200B01)" alt="製品画像：1位" class="product-img"></div><div class="info"><p class="title">PlayStation 5 デジタル・エディション 日本語専用 Console Language: Japanese only (CFI-2200B01)</p><p class="price">￥55,000</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0GJ32NKND/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41NkLKnjUDL._SL160_.jpg" title="PlayStation 5 デジタル・エディション 日本語専用 (CFI-2200B01) + ディスクドライブ(CFI-ZDD1J) セット" alt="製品画像：2位" class="product-img"></div><div class="info"><p class="title">PlayStation 5 デジタル・エディション 日本語専用 (CFI-2200B01) + ディスクドライブ(CFI-ZDD1J) セット</p><p class="price">￥66,680</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0FX53RQ1B/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31IZNqf42RS._SL160_.jpg" title="【純正品】DualSense ワイヤレスコントローラー ミッドナイト ブラック(CFI-ZCT2J01)" alt="製品画像：3位" class="product-img"></div><div class="info"><p class="title">【純正品】DualSense ワイヤレスコントローラー ミッドナイト ブラック(CFI-ZCT2J01)</p><p class="price">￥9,097</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0FX587TKD/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31YjmL2vOdL._SL160_.jpg" title="【純正品】DualSense ワイヤレスコントローラー(CFI-ZCT2J)" alt="製品画像：4位" class="product-img"></div><div class="info"><p class="title">【純正品】DualSense ワイヤレスコントローラー(CFI-ZCT2J)</p><p class="price">￥9,097</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0CKYKPKD3/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/21mpMg4VSYL._SL160_.jpg" title="【純正品】ディスクドライブ(CFI-ZDD1J) PlayStation 5" alt="製品画像：5位" class="product-img"></div><div class="info"><p class="title">【純正品】ディスクドライブ(CFI-ZDD1J) PlayStation 5</p><p class="price">￥11,680</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0H3P1Y11T/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/518SF6YQCOL._SL160_.jpg" title="STRANGER THAN HEAVEN（ストレンジャーザンヘブン）【予約特典】DLC　武器「ドス・影切」 - PS5" alt="製品画像：6位" class="product-img"></div><div class="info"><p class="title">STRANGER THAN HEAVEN（ストレンジャーザンヘブン）【予約特典】DLC　武器「ドス・影切」 - PS5</p><p class="price">￥8,106</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0FX58FXGT/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank7"><span>7</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31-gybw3pyL._SL160_.jpg" title="【純正品】DualSense ワイヤレスコントローラー グレー カモフラージュ(CFI-ZCT2J06)" alt="製品画像：7位" class="product-img"></div><div class="info"><p class="title">【純正品】DualSense ワイヤレスコントローラー グレー カモフラージュ(CFI-ZCT2J06)</p><p class="price">￥9,097</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0H3C23ZDL/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank8"><span>8</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/510w-8uUJ8L._SL160_.jpg" title="ドラゴンクエストモンスターズ４　枯れ木の国のビアンカ・フローラ -PS5" alt="製品画像：8位" class="product-img"></div><div class="info"><p class="title">ドラゴンクエストモンスターズ４　枯れ木の国のビアンカ・フローラ -PS5</p><p class="price">￥6,527</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0BXT296BG/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank9"><span>9</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31MsjZ03BZL._SL160_.jpg" title="PlayStation VR2（CFIJ-17000） 【Amazon.co.jp限定】 オリジナルマフラータオル 付" alt="製品画像：9位" class="product-img"></div><div class="info"><p class="title">PlayStation VR2（CFIJ-17000） 【Amazon.co.jp限定】 オリジナルマフラータオル 付</p><p class="price">￥61,900</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0H9XJ3V8K/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank10"><span>10</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51wD1B9uYUL._SL160_.jpg" title="【PS5】グランド・セフト・オートVI(コードインボックス版、配送日：2026年11月12日、プレイ開始日：2026年11月19日)" alt="製品画像：10位" class="product-img"></div><div class="info"><p class="title">【PS5】グランド・セフト・オートVI(コードインボックス版、配送日：2026年11月12日、プレイ開始日：2026年11月19日)</p><p class="price">現在在庫切れです。</p></div></a></li></ul></div></div><a href="/docs/ship/amazonranking-ps5.html" class="more"><span>Amazonランキングをもっと見る</span></a></div><input id="api-rank-amazon-xbox" type="radio" name="ranking-tab" class="tab-switch"><label class="tab-label" for="api-rank-amazon-xbox">Xbox</label><div class="in-page-ranking"><div class="research-date"><span>Amazon Xbox 販売ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 06:12</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0F6MVW1HV/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31W2iAcvFuL._SL160_.jpg" title="【純正品】Xbox ワイヤレス コントローラー + USB-C® ケーブル" alt="製品画像：1位" class="product-img"></div><div class="info"><p class="title">【純正品】Xbox ワイヤレス コントローラー + USB-C® ケーブル</p><p class="price">￥7,418</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0F6MW26QH/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31PQwzDNqoL._SL160_.jpg" title="【純正品】Xbox ワイヤレス コントローラー (カーボンブラック)" alt="製品画像：2位" class="product-img"></div><div class="info"><p class="title">【純正品】Xbox ワイヤレス コントローラー (カーボンブラック)</p><p class="price">￥8,000</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0F6MXXMHR/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31-SNK4a1vL._SL160_.jpg" title="【純正品】Xbox ワイヤレス コントローラー (ロボット ホワイト)" alt="製品画像：3位" class="product-img"></div><div class="info"><p class="title">【純正品】Xbox ワイヤレス コントローラー (ロボット ホワイト)</p><p class="price">￥8,461</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0F4JVG4LD/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41AVa33+yqL._SL160_.jpg" title="Xbox プリペイドカード 5,000円 デジタルコード 【旧 Xbox ギフトカード】 [オンラインコード]" alt="製品画像：4位" class="product-img"></div><div class="info"><p class="title">Xbox プリペイドカード 5,000円 デジタルコード 【旧 Xbox ギフトカード】 [オンラインコード]</p><p class="price">￥5,000</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B08F4444HM/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41uoc9xDYJL._SL160_.jpg" title="【Xbox公式ライセンス商品】PowerA 有線コントローラー Xbox Series X|S PC Windows 1519265-03 ブラック" alt="製品画像：5位" class="product-img"></div><div class="info"><p class="title">【Xbox公式ライセンス商品】PowerA 有線コントローラー Xbox Series X|S PC Windows 1519265-03 ブラック</p><p class="price">￥3,980</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B00JTSVB4S/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41iDGFZ3+8L._SL160_.jpg" title="Xbox プリペイドカード 10,000円 デジタルコード 【旧 Xbox ギフトカード】 [オンラインコード]" alt="製品画像：6位" class="product-img"></div><div class="info"><p class="title">Xbox プリペイドカード 10,000円 デジタルコード 【旧 Xbox ギフトカード】 [オンラインコード]</p><p class="price">￥10,000</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B08JYWKQXW/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank7"><span>7</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/3146XFCXd6L._SL160_.jpg" title="【純正品】Xbox 充電式バッテリー + USB-C ケーブル" alt="製品画像：7位" class="product-img"></div><div class="info"><p class="title">【純正品】Xbox 充電式バッテリー + USB-C ケーブル</p><p class="price">￥2,610</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0DCJN79MV/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank8"><span>8</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31nYGNoPPqL._SL160_.jpg" title="Xbox Series X 1TB デジタル版" alt="製品画像：8位" class="product-img"></div><div class="info"><p class="title">Xbox Series X 1TB デジタル版</p><p class="price">￥139,980</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0DCJJGTF5/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank9"><span>9</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31VmYbfZGBL._SL160_.jpg" title="Xbox Series S 1TB ホワイトエディション" alt="製品画像：9位" class="product-img"></div><div class="info"><p class="title">Xbox Series S 1TB ホワイトエディション</p><p class="price">￥101,931</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0GKMP2SSW/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank10"><span>10</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/3181zPFuhiL._SL160_.jpg" title="Xbox Series X 1TB ディスクモデル（ブラック）" alt="製品画像：10位" class="product-img"></div><div class="info"><p class="title">Xbox Series X 1TB ディスクモデル（ブラック）</p><p class="price">現在在庫切れです。</p></div></a></li></ul></div></div><a href="/docs/ship/amazonranking-xbox.html" class="more"><span>Amazonランキングをもっと見る</span></a></div><input id="api-rank-amazon-anime" type="radio" name="ranking-tab" class="tab-switch"><label class="tab-label" for="api-rank-amazon-anime">アニメ</label><div class="in-page-ranking"><div class="research-date"><span>Amazon アニメ 販売ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 06:12</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0GWM8JCV5/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/61Fru+YyPiL._SL160_.jpg" title="劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来 通常版 [DVD]" alt="製品画像：1位" class="product-img"></div><div class="info"><p class="title">劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来 通常版 [DVD]</p><p class="price">￥3,539</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0GWMD1WCD/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/61Fru+YyPiL._SL160_.jpg" title="劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来 通常版 [Blu-ray]" alt="製品画像：2位" class="product-img"></div><div class="info"><p class="title">劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来 通常版 [Blu-ray]</p><p class="price">￥3,982</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HM777PDB/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41m69g-EHiL._SL160_.jpg" title="【Amazon.co.jp限定】機動戦士ガンダム 閃光のハサウェイ キルケーの魔女（数量限定版） [Blu-ray] (描き下ろしイラスト使用収納BOX＆メーカー特典ミニ色紙付)" alt="製品画像：3位" class="product-img"></div><div class="info"><p class="title">【Amazon.co.jp限定】機動戦士ガンダム 閃光のハサウェイ キルケーの魔女（数量限定版） [Blu-ray] (描き下ろしイラスト使用収納BOX＆メーカー特典ミニ色紙付)</p><p class="price">￥13,000</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0G2BZTQZD/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41XK2tOmZAL._SL160_.jpg" title="Ensemble Starsl!Cast Live Starry Symphony - Superbloom - BOX盤 [Blu-ray]" alt="製品画像：4位" class="product-img"></div><div class="info"><p class="title">Ensemble Starsl!Cast Live Starry Symphony - Superbloom - BOX盤 [Blu-ray]</p><p class="price">￥23,188</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HM7HS68R/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41m69g-EHiL._SL160_.jpg" title="機動戦士ガンダム 閃光のハサウェイ キルケーの魔女 （通常版） [Blu-ray]" alt="製品画像：5位" class="product-img"></div><div class="info"><p class="title">機動戦士ガンダム 閃光のハサウェイ キルケーの魔女 （通常版） [Blu-ray]</p><p class="price">￥4,684</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://www.amazon.co.jp/dp/B0HCZG7NHS/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51KR70pHtuL._SL160_.jpg" title="ザ・スーパーマリオギャラクシー・ムービー　ブルーレイ ＋ ＤＶＤ セット [Blu-ray]" alt="製品画像：6位" class="product-img"></div><div class="info"><p class="title">ザ・スーパーマリオギャラクシー・ムービー　ブルーレイ ＋ ＤＶＤ セット [Blu-ray]</p><p class="price">￥4,164</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HC5LKLG4/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank7"><span>7</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/51FVw-Gij8L._SL160_.jpg" title="ヤマトよ永遠に REBEL3199 7 [Blu-ray]" alt="製品画像：7位" class="product-img"></div><div class="info"><p class="title">ヤマトよ永遠に REBEL3199 7 [Blu-ray]</p><p class="price">￥8,760</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0D2RV4R1N/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank8"><span>8</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41I1doo9UpL._SL160_.jpg" title="宮﨑駿監督作品集 [Blu-ray]" alt="製品画像：8位" class="product-img"></div><div class="info"><p class="title">宮﨑駿監督作品集 [Blu-ray]</p><p class="price">￥50,868</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HM7FPS3C/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank9"><span>9</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/41J5eWRvjDL._SL160_.jpg" title="機動戦士ガンダム 閃光のハサウェイ キルケーの魔女（4K ULTRA HD） [Blu-ray]" alt="製品画像：9位" class="product-img"></div><div class="info"><p class="title">機動戦士ガンダム 閃光のハサウェイ キルケーの魔女（4K ULTRA HD） [Blu-ray]</p><p class="price">￥6,182</p></div></a></li><li class="item"><a href="https://www.amazon.co.jp/dp/B0HK84WH6S/ref=nosim?tag=impresswatch-38-22"><div class="body"><span class="rank rank10"><span>10</span></span></div><div class="img"><img src="https://m.media-amazon.com/images/I/31L4JuzJ+YL._SL160_.jpg" title="坂本真綾30周年記念LIVE “M30～Your Best～” at 有明アリーナ ＜限定盤BD＞ [限定盤Blu-ray] - 坂本真綾" alt="製品画像：10位" class="product-img"></div><div class="info"><p class="title">坂本真綾30周年記念LIVE “M30～Your Best～” at 有明アリーナ ＜限定盤BD＞ [限定盤Blu-ray] - 坂本真綾</p><p class="price">￥11,308</p></div></a></li></ul></div></div><a href="/docs/ship/amazonranking-anime.html" class="more"><span>Amazonランキングをもっと見る</span></a></div></div></aside><aside id="game-rakuten-ranking"><p class="header-title"><span style="font-weight:bold;">楽天市場 ゲーム/アニメ ランキング</span></p><div id="api-rank-list-rakuten" class="tab-contents rakuten"><input id="api-rank-rakuten-switch2" type="radio" name="ranking-tab" class="tab-switch rakuten" checked="checked"><label class="tab-label rakuten" for="api-rank-rakuten-switch2">Nintendo Switch 2</label><div class="in-page-ranking rakuten"><div class="research-date"><span>楽天 Nintendo Switch 2 売れ筋ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 07:00</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00ujhn8.mdytf319.g00ujhn8.mdytgeab/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fpumpkinpie%2Fswitchcase%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/pumpkinpie/cabinet/10531612/13224894/imgrc0134915429.jpg?_ex=128x128" title="★大感謝祭限定P5倍★【楽天1位】【累計22,000個突破】【365日完全保証】Switch2 カバー Switch2/Switch通常モデル/Switch 有機EL対応ドック対応 超薄型 保護ケース 透明 クリア ニンテンドースイッチ 任天堂 ハードケース 分離式 着脱簡単 スイッチ セパレート" alt="製品画像：26位" class="product-img"></div><div class="info"><p class="title">★大感謝祭限定P5倍★【楽天1位】【累計22,000個突破】【365日完全保証】Switch2 カバー Switch2/Switch通常モデル/Switch 有機EL対応ドック対応 超薄型 保護ケース 透明 クリア ニンテンドースイッチ 任天堂 ハードケース 分離式 着脱簡単 スイッチ セパレート</p><p class="price">￥1,200</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00tdmx8.mdytf336.g00tdmx8.mdytgfaa/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbridge-store%2F451-blue%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/bridge-store/cabinet/glass2-t2/451-blue-rn.jpg?_ex=128x128" title="【10%OFFクーポン配布中】【365日完全保証】 Nintendo Switch2 保護フィルム 任天堂 Switch2 フィルム スイッチ2 保護フィルム ブルーライトカット 7.9インチ 10H ガラスザムライ 液晶保護フィルム OVER`s オーバーズ TP01" alt="製品画像：25位" class="product-img"></div><div class="info"><p class="title">【10%OFFクーポン配布中】【365日完全保証】 Nintendo Switch2 保護フィルム 任天堂 Switch2 フィルム スイッチ2 保護フィルム ブルーライトカット 7.9インチ 10H ガラスザムライ 液晶保護フィルム OVER`s オーバーズ TP01</p><p class="price">￥1,580</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00urv18.mdytfdfa.g00urv18.mdytgc54/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fluneetbrise%2Fcompass1760138751%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/luneetbrise/cabinet/nfix1203_c01.jpg?_ex=128x128" title="【Switch2専用 充電スタンド】Nintendo Switch2 本体＋Joy-Con2 4台同時充電 急速充電 ゲームカード2枚収納 充電表示LED USB拡張ポート 有線コントローラー対応 省スペース 安全保護設計 1年保証 スイッチ2 充電器" alt="製品画像：24位" class="product-img"></div><div class="info"><p class="title">【Switch2専用 充電スタンド】Nintendo Switch2 本体＋Joy-Con2 4台同時充電 急速充電 ゲームカード2枚収納 充電表示LED USB拡張ポート 有線コントローラー対応 省スペース 安全保護設計 1年保証 スイッチ2 充電器</p><p class="price">￥2,600</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00rgnw8.mdytfbbf.g00rgnw8.mdytg5ce/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fcase-by-case%2F2010%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/case-by-case/cabinet/08655288/10626770/imgrc0079979444.jpg?_ex=128x128" title="【7週連続1位】inklink公式 Switch / Switch2 コントローラー 最新モデル 最新ファームウェア プロコン プロコン2 プロコントローラー スイッチ2 スイッチ Switch コントローラー ワイヤレスコントローラー 連射機能 ワイヤレス switch2コントローラ Switch2コントローラー" alt="製品画像：23位" class="product-img"></div><div class="info"><p class="title">【7週連続1位】inklink公式 Switch / Switch2 コントローラー 最新モデル 最新ファームウェア プロコン プロコン2 プロコントローラー スイッチ2 スイッチ Switch コントローラー ワイヤレスコントローラー 連射機能 ワイヤレス switch2コントローラ Switch2コントローラー</p><p class="price">￥2,960</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pr6b8.mdytffe1.g00pr6b8.mdytgf18/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Famiami%2Fgame-0035591%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/amiami/cabinet/images/2026/513/game-0035591.jpg?_ex=128x128" title="Nintendo Switch 2 イントゥ・ザ・デッド：ダーケスト・デイズ[スパイク・チュンソフト]《03月予約》" alt="製品画像：22位" class="product-img"></div><div class="info"><p class="title">Nintendo Switch 2 イントゥ・ザ・デッド：ダーケスト・デイズ[スパイク・チュンソフト]《03月予約》</p><p class="price">￥3,870</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pul28.mdytf316.g00pul28.mdytge47/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frdownload%2F803135145%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/rdownload/cabinet/thumbs/800000079/4/802252664_p.jpg?_ex=128x128" title="[Switch 2] ぽこ あ ポケモン エキスパンションパス（ダウンロード版）※3,200ポイントまでご利用可 ● ■▼" alt="製品画像：21位" class="product-img"></div><div class="info"><p class="title">[Switch 2] ぽこ あ ポケモン エキスパンションパス（ダウンロード版）※3,200ポイントまでご利用可 ● ■▼</p><p class="price">￥4,400</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00skv08.mdytf0fa.g00skv08.mdytga9e/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmediaworldkaitoriworld%2F10490017001%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank7"><span>7</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/mediaworldkaitoriworld/cabinet/1049/0/cg10490017.jpg?_ex=128x128" title="【中古】[Switch2] 牧場物語 Let&#039;s!風のグランドバザール Nintendo Switch 2 Edition(ニンテンドースイッチ2エディション) マーベラス(20250828)" alt="製品画像：20位" class="product-img"></div><div class="info"><p class="title">【中古】[Switch2] 牧場物語 Let&#039;s!風のグランドバザール Nintendo Switch 2 Edition(ニンテンドースイッチ2エディション) マーベラス(20250828)</p><p class="price">￥4,480</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00r8gx8.mdytfc76.g00r8gx8.mdytg7ed/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fpremoa%2F4549576308470%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank8"><span>8</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/premoa/cabinet/pics/1185/4549576308470.jpg?_ex=128x128" title="Minecraft POT-P-ABZV SW2 マイクロソフト [Nintendo Switch2 ソフト]" alt="製品画像：19位" class="product-img"></div><div class="info"><p class="title">Minecraft POT-P-ABZV SW2 マイクロソフト [Nintendo Switch2 ソフト]</p><p class="price">￥4,600</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00sca38.mdytf72c.g00sca38.mdytg22b/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmywaysmart%2Fntdsw-glfi-bl%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank9"><span>9</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/mywaysmart/cabinet/contents/05755520/imgrc0134588086.jpg?_ex=128x128" title="Switch2 保護フィルム スイッチ2 保護フィルム switch2 フィルム Switch2 ガラスフィルム スイッチ2 フィルム ガイド 貼り付け キット カバー Switch 2 本体 アクセサリー Nintendo Switch2 ケース 可 ブルーライト FIRME" alt="製品画像：18位" class="product-img"></div><div class="info"><p class="title">Switch2 保護フィルム スイッチ2 保護フィルム switch2 フィルム Switch2 ガラスフィルム スイッチ2 フィルム ガイド 貼り付け キット カバー Switch 2 本体 アクセサリー Nintendo Switch2 ケース 可 ブルーライト FIRME</p><p class="price">￥1,000</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pm328.mdytf9ec.g00pm328.mdytg199/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Foutletplaza%2F40001115967%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank10"><span>10</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/outletplaza/cabinet/093/4976219141895.jpg?_ex=128x128" title="[ニンテンドースイッチ2ソフト] モンスターハンターストーリーズ3 運命の双竜 ベストプライス [POT-P-AAWXAR1]" alt="製品画像：17位" class="product-img"></div><div class="info"><p class="title">[ニンテンドースイッチ2ソフト] モンスターハンターストーリーズ3 運命の双竜 ベストプライス [POT-P-AAWXAR1]</p><p class="price">￥5,300</p></div></a></li></ul></div></div><a href="/docs/ship/rakutenranking-568771.html" class="more"><span> 楽天ランキングをもっと見る</span></a></div><input id="api-rank-rakuten-ps5" type="radio" name="ranking-tab" class="tab-switch rakuten"><label class="tab-label rakuten" for="api-rank-rakuten-ps5">PlayStation 5</label><div class="in-page-ranking rakuten"><div class="research-date"><span>楽天 PlayStation 5 売れ筋ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 07:00</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00u15y8.mdytfcf5.g00u15y8.mdytg34b/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fonostore%2Fono00283%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/onostore/cabinet/13703648/1-2.jpg?_ex=128x128" title="＼大感謝祭は特別価格！／【重さ調整機能付き &amp; 2個入り】 GuliKit スティックモジュール PS5 DualSense Edge 用 TMR 電磁式 ドリフト完全対策 Adjustable Tension搭載 高さ3段階 スティックキャップ6個付属 超耐久 デュアルセンスエッジ 交換モジュール 送料無料" alt="製品画像：14位" class="product-img"></div><div class="info"><p class="title">＼大感謝祭は特別価格！／【重さ調整機能付き &amp; 2個入り】 GuliKit スティックモジュール PS5 DualSense Edge 用 TMR 電磁式 ドリフト完全対策 Adjustable Tension搭載 高さ3段階 スティックキャップ6個付属 超耐久 デュアルセンスエッジ 交換モジュール 送料無料</p><p class="price">￥1,539</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00r6zy8.mdytf24e.g00r6zy8.mdytg30e/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkumatan%2Fzakka-060061%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/kumatan/cabinet/07123795/10567669/zakka-06006-01.jpg?_ex=128x128" title="PRO FREAK Aoi CLEAR EDITION V3 しまリス堂 プロフリーク PS5 PS4 NS pro Aoi 凸型 FPS 無段階高さ調節profreak バージョン3 PS4 PS5 nintendo switch プロコン対応【定形外郵便のみ送料無料】Playstation 5 特許取得済み 日本製　しまりす堂" alt="製品画像：13位" class="product-img"></div><div class="info"><p class="title">PRO FREAK Aoi CLEAR EDITION V3 しまリス堂 プロフリーク PS5 PS4 NS pro Aoi 凸型 FPS 無段階高さ調節profreak バージョン3 PS4 PS5 nintendo switch プロコン対応【定形外郵便のみ送料無料】Playstation 5 特許取得済み 日本製　しまりす堂</p><p class="price">￥1,999</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pukw8.mdytfcb2.g00pukw8.mdytgece/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4948872415088-54-62526-n%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/1456/4948872415088.jpg?_ex=128x128" title="ソニー・インタラクティブエンタテインメント 【PS5】メディアリモコン [CFI-ZMR1J PS5 リモコン]" alt="製品画像：12位" class="product-img"></div><div class="info"><p class="title">ソニー・インタラクティブエンタテインメント 【PS5】メディアリモコン [CFI-ZMR1J PS5 リモコン]</p><p class="price">￥3,980</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00tgox8.mdytf3b0.g00tgox8.mdytg386/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffeimiao%2Fq207-ra-jp%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/feimiao/cabinet/11650117/imgrc0109671563.jpg?_ex=128x128" title="【進化版＆300クーポン配布中】PS5/PS5 slim/PS5 pro対応 縦置きスタンド BEBONCOOL 3つ充電端子付き 冷却パッド 冷却台 冷却ファン搭載 イヤホンサポート付き 2つコントローラー充電 +リモコン収納 充電LEDランプ 静音 日本語説明書 1年保証" alt="製品画像：11位" class="product-img"></div><div class="info"><p class="title">【進化版＆300クーポン配布中】PS5/PS5 slim/PS5 pro対応 縦置きスタンド BEBONCOOL 3つ充電端子付き 冷却パッド 冷却台 冷却ファン搭載 イヤホンサポート付き 2つコントローラー充電 +リモコン収納 充電LEDランプ 静音 日本語説明書 1年保証</p><p class="price">￥4,980</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18661122%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/7166/2100015017166.jpg?_ex=128x128" title="【楽天ブックス限定特典+特典】ドラゴンクエストモンスターズ4　枯れ木の国のビアンカ・フローラ　PS5版(B2タペストリー+【早期購入封入特典】冒険スタートダッシュセット)" alt="製品画像：10位" class="product-img"></div><div class="info"><p class="title">【楽天ブックス限定特典+特典】ドラゴンクエストモンスターズ4　枯れ木の国のビアンカ・フローラ　PS5版(B2タペストリー+【早期購入封入特典】冒険スタートダッシュセット)</p><p class="price">￥5,844</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18668506%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/9707/4984995909707.jpg?_ex=128x128" title="【特典】ペルソナ4 リバイバル(【先着購入封入特典】DLC)" alt="製品画像：9位" class="product-img"></div><div class="info"><p class="title">【特典】ペルソナ4 リバイバル(【先着購入封入特典】DLC)</p><p class="price">￥8,098</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18752131%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank7"><span>7</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/7692/4988615217692.jpg?_ex=128x128" title="【特典】進撃の巨人3　PS5版(【早期購入封入特典】DLC)" alt="製品画像：8位" class="product-img"></div><div class="info"><p class="title">【特典】進撃の巨人3　PS5版(【早期購入封入特典】DLC)</p><p class="price">￥8,228</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pukw8.mdytfcb2.g00pukw8.mdytgece/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4580891516072-54-71485-n%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank8"><span>8</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/0094/4580891516072.jpg?_ex=128x128" title="バンダイナムコエンターテインメント 【PS5】ACE COMBAT 8: WINGS OF THEVE　通常版 [ELJM-30901 PS5 エ-スコンバット8 ツウジョウ]" alt="製品画像：7位" class="product-img"></div><div class="info"><p class="title">バンダイナムコエンターテインメント 【PS5】ACE COMBAT 8: WINGS OF THEVE　通常版 [ELJM-30901 PS5 エ-スコンバット8 ツウジョウ]</p><p class="price">￥8,280</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18225910%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank9"><span>9</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/7299/4948872017299_1_2.jpg?_ex=128x128" title="【特典】Ghost of Yotei コレクターズエディション(【早期購入封入特典】ゲーム内アイテム 面頬、篤と羊蹄六人衆のアバターセット（全7種）)" alt="製品画像：6位" class="product-img"></div><div class="info"><p class="title">【特典】Ghost of Yotei コレクターズエディション(【早期購入封入特典】ゲーム内アイテム 面頬、篤と羊蹄六人衆のアバターセット（全7種）)</p><p class="price">￥8,963</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pukw8.mdytfcb2.g00pukw8.mdytgece/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4948872417228-54-62526-n%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank10"><span>10</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/0032/4948872417228.jpg?_ex=128x128" title="ソニー・インタラクティブエンタテインメント 【PS5】DualSense(R) ワイヤレスコントローラー　コズミック レッド [CFI-ZCT2J02 PS5 デュアルセンス ワイヤレスコントロ-ラ- コズミックレッド]" alt="製品画像：5位" class="product-img"></div><div class="info"><p class="title">ソニー・インタラクティブエンタテインメント 【PS5】DualSense(R) ワイヤレスコントローラー　コズミック レッド [CFI-ZCT2J02 PS5 デュアルセンス ワイヤレスコントロ-ラ- コズミックレッド]</p><p class="price">￥9,380</p></div></a></li></ul></div></div><a href="/docs/ship/rakutenranking-568375.html" class="more"><span> 楽天ランキングをもっと見る</span></a></div><input id="api-rank-rakuten-goods" type="radio" name="ranking-tab" class="tab-switch rakuten"><label class="tab-label rakuten" for="api-rank-rakuten-goods">ゲームグッズ</label><div class="in-page-ranking rakuten"><div class="research-date"><span>楽天 ゲームグッズ 売れ筋ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 07:00</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00pxei8.mdytf48a.g00pxei8.mdytg698/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmachida%2F4902370552065%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/machida/cabinet/img10790000/10797142.jpg?_ex=128x128" title="【即納可能】【新品】【amiibo】amiibo シオカラーズセット［アオリ【オルタナ】／ホタル【オルタナ】］（スプラトゥーンシリーズ）" alt="製品画像：3位" class="product-img"></div><div class="info"><p class="title">【即納可能】【新品】【amiibo】amiibo シオカラーズセット［アオリ【オルタナ】／ホタル【オルタナ】］（スプラトゥーンシリーズ）</p><p class="price">￥4,300</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00tni68.mdytfeaa.g00tni68.mdytg34e/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fgamearc%2F4582637831319n%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/gamearc/cabinet/shohin06/4582637831319.jpg?_ex=128x128" title="【新品】Govee G1-Pro ゲーミングライトセット(映像連動機能付 24-32インチ推奨)【宅配便】" alt="製品画像：2位" class="product-img"></div><div class="info"><p class="title">【新品】Govee G1-Pro ゲーミングライトセット(映像連動機能付 24-32インチ推奨)【宅配便】</p><p class="price">￥29,150</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00uhic8.mdytfa39.g00uhic8.mdytg32b/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhiranaoblog1128%2F4544859111112%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/hiranaoblog1128/cabinet/compass1761186556.jpg?_ex=128x128" title="【新品・訳あり】レトロフリーク (コントローラーアダプターセット)　レトロゲーム互換機　ホワイト" alt="製品画像：1位" class="product-img"></div><div class="info"><p class="title">【新品・訳あり】レトロフリーク (コントローラーアダプターセット)　レトロゲーム互換機　ホワイト</p><p class="price">￥29,800</p></div></a></li></ul></div></div><a href="/docs/ship/rakutenranking-101915.html" class="more"><span> 楽天ランキングをもっと見る</span></a></div><input id="api-rank-rakuten-anime" type="radio" name="ranking-tab" class="tab-switch rakuten"><label class="tab-label rakuten" for="api-rank-rakuten-anime">アニメ</label><div class="in-page-ranking rakuten"><div class="research-date"><span>楽天 アニメ 売れ筋ランキング</span>&nbsp;<span class="date">更新日時：2026/12/23 07:00</span></div><div class="bx-viewport"><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18158383%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank1"><span>1</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/1264/4988021721264.jpg?_ex=128x128" title="ポンコツクエスト ～魔王と派遣の魔物たち～（8）【Blu-ray】 [ 松本慶祐 ]" alt="製品画像：6位" class="product-img"></div><div class="info"><p class="title">ポンコツクエスト ～魔王と派遣の魔物たち～（8）【Blu-ray】 [ 松本慶祐 ]</p><p class="price">￥4,431</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18788877%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank2"><span>2</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/9068/4580740639068.jpg?_ex=128x128" title="劇場版「名探偵コナン ハイウェイの堕天使」 (豪華盤)【Blu-ray】 [ 青山剛昌 ]" alt="製品画像：5位" class="product-img"></div><div class="info"><p class="title">劇場版「名探偵コナン ハイウェイの堕天使」 (豪華盤)【Blu-ray】 [ 青山剛昌 ]</p><p class="price">￥6,865</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18750188%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank3"><span>3</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/2183/4571603152183.gif?_ex=128x128" title="ミュージカル『刀剣乱舞』 ～静かなる夜半の寝ざめ～【Blu-ray】 [ ミュージカル『刀剣乱舞』 ]" alt="製品画像：4位" class="product-img"></div><div class="info"><p class="title">ミュージカル『刀剣乱舞』 ～静かなる夜半の寝ざめ～【Blu-ray】 [ ミュージカル『刀剣乱舞』 ]</p><p class="price">￥7,821</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18746339%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank4"><span>4</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/9406/4934569369406_1_2.jpg?_ex=128x128" title="ヤマトよ永遠に REBEL3199 7＜最終巻＞【Blu-ray】 [ 西崎義展 ]" alt="製品画像：3位" class="product-img"></div><div class="info"><p class="title">ヤマトよ永遠に REBEL3199 7＜最終巻＞【Blu-ray】 [ 西崎義展 ]</p><p class="price">￥8,751</p></div></a></li><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q63a8.mdytffa9.g00q63a8.mdytgc28/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fneowing-r%2Fanzx-18284%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank5"><span>5</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/neowing-r/cabinet/item_img_2260/anzx-18284.jpg?_ex=128x128" title="マジカル★エクスプローラー[Blu-ray] 第1巻 [完全生産限定版] / アニメ" alt="製品画像：2位" class="product-img"></div><div class="info"><p class="title">マジカル★エクスプローラー[Blu-ray] 第1巻 [完全生産限定版] / アニメ</p><p class="price">￥10,890</p></div></a></li></ul></div><div><ul class="tile list-ranking"><li class="item"><a href="https://hb.afl.rakuten.co.jp/hgc/g00q0728.mdytf55e.g00q0728.mdytgd65/_RTgmwz00000001/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18942432%2F&amp;rafcid=wsc_i_ra_bfabe294-56c5-42cb-b8e9-b0a124451385"><div class="body"><span class="rank rank6"><span>6</span></span></div><div class="img"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/2271/2100015382271.jpg?_ex=128x128" title="【楽天ブックス限定先着特典+他】らんま1/2 Blu-ray Disc BOX Vol.3(完全生産限定版)【Blu-ray】(巾着+アンブレラマーカー2種セット+コンパクトミラー+他) [ 高橋留美子 ]" alt="製品画像：1位" class="product-img"></div><div class="info"><p class="title">【楽天ブックス限定先着特典+他】らんま1/2 Blu-ray Disc BOX Vol.3(完全生産限定版)【Blu-ray】(巾着+アンブレラマーカー2種セット+コンパクトミラー+他) [ 高橋留美子 ]</p><p class="price">￥30,800</p></div></a></li></ul></div></div><a href="/docs/ship/rakutenranking-553550.html" class="more"><span> 楽天ランキングをもっと見る</span></a></div></div></aside><script>window.ipc && ipc.loader && ipc.loader.queue.jquery.push(function(){  ipc.loader.script('/js/gmw/p02/jquery.bxslider.min.js');});</script><script>ipc.loader.queue.jquery.push(function () {  if (typeof ipc_article_info !== "undefined" && ipc_article_info && ipc_article_info.category && ipc_article_info.category.length >0) {    var t = ipc_article_info.category.flat();  } else {    var t = [];  }  amazon_cat = t.find(c =>c.indexOf('amazon-') === 0);  rakuten_genre = t.find(c =>c.indexOf('rakuten-') === 0);  let r = Math.floor( Math.random() * 2 );  console.log(r);  if(r == 1) {  if (amazon_cat) {    $("#api-rank-list #api-rank-" + amazon_cat).prop('checked', true);  } else {    var focus = $("#api-rank-list .tab-switch").length;    var rand = 1 + Math.floor(Math.random() * focus);    if (rand >0) {      $("#api-rank-list .tab-switch:nth-of-type(" + rand + ")").prop('checked', true);    }  }} else {  if (rakuten_genre) {    $("#api-rank-list-rakuten #api-rank-" + rakuten_genre).prop('checked', true);  } else {    var focus = $("#api-rank-list-rakuten .tab-switch").length;    var rand = 1 + Math.floor(Math.random() * focus);    if (rand >0) {      $("#api-rank-list-rakuten .tab-switch:nth-of-type(" + rand + ")").prop('checked', true);    }  }}  $('aside#game-amazon-ranking').insertAfter('#main .main-contents');  $('aside#game-rakuten-ranking').insertAfter('#main .main-contents');  $('input[name="ranking-tab"]:radio').change(function () {    var selectedLabel = $('label[for="' + $(this).attr('id') + '"]').text();    ga('EventTracking.send', 'event', {      eventCategory: 'article',      eventAction: 'amazonranking-tab',      eventLabel: selectedLabel,      transport: 'beacon'    });  });  $('#game-amazon-ranking #api-rank-list a').on('click tap', function () {    ga('EventTracking.send', 'event', {      eventCategory: 'article',      eventAction: 'amazonranking-link',      eventLabel: this.href,      transport: 'beacon'    });  });  $('aside#game-rakuten-ranking').insertAfter('#main .main-contents');  $('input[name="ranking-tab"]:radio').change(function () {    var selectedLabel = $('label[for="' + $(this).attr('id') + '"]').text();    ga('EventTracking.send', 'event', {      eventCategory: 'article',      eventAction: 'rakutenranking-tab',      eventLabel: selectedLabel,      transport: 'beacon'    });  });   $('#game-rakuten-ranking #api-rank-list-rakuten a').on('click tap', function () {    ga('EventTracking.send', 'event', {      eventCategory: 'article',      eventAction: 'rakutenranking-link',      eventLabel: this.href,      transport: 'beacon'    });  });  var main = $('#main>article').html();  if (main.indexOf('affiliate_tag') >0) {    $('#game-amazon-ranking').hide();    $('#game-rakuten-ranking').hide(); } });ipc.loader.queue.load.push(function () {  $('.bx-viewport').bxSlider({    auto: false,    autoControls: false,    stopAutoOnClick: false,    pager: false,    touchEnabled: false,    slideWidth: 660  });}); ipc.loader.queue.load.push(function(){  var paragraph = document.querySelectorAll('article.contents div.contents-section >p');  var aff_wrap = null;  var aff_wraps = document.querySelectorAll('div.affiliate_tag_multi,div.affiliate_tag_amazon_1,div.affiliate_tag_rakuten_1,div.affiliate_tag_amazon_2,div.affiliate_tag_rakuten_2,div.affiliate_tag_valuec_1,div.affiliate_tag_valuec_2');  if(aff_wraps.length >0){    for(var i=0;i<aff_wraps.length;i++){      aff_links = aff_wraps[i].querySelector('a.amazon-aff-button,a.rakuten-aff-button,div.amazon-aff-item-link,div.rakuten-aff-item-link');      if(aff_links != null){        aff_wrap = aff_wraps[i];        break;      }    }  }  if(paragraph.length >= 4 && aff_wrap != null){    var clone_aff_wrap = aff_wrap.cloneNode(true);    var items = clone_aff_wrap.querySelectorAll('li.aff_item');    var is_clone_picked = false;    if(items.length >0){      for(var i=0;i<items.length;i++){        if(is_clone_picked){          items[i].parentNode.removeChild(items[i]);        }else{          var aff_link = items[i].querySelector('a.amazon-aff-button,a.rakuten-aff-button,div.amazon-aff-item-link a');          if(aff_link == null){            items[i].parentNode.removeChild(items[i]);          }else{            is_clone_picked = true;          }        }      }    }    var aff_header = clone_aff_wrap.querySelector('div.aff_header');    if(aff_header != null) {      aff_header.parentNode.removeChild(aff_header);    }    paragraph[0].parentNode.insertBefore(clone_aff_wrap,paragraph[0].nextSibling);  }});</script></aside><aside class="ad middle under"><style> div.ad-inline>div:before { content: '▼ADVERTISEMENT'; color: #c5c5c5; margin: 0 auto 10px; display: block; font-size: 9px; } div.ad-inline > div[id^="apsVideoDiv"] { height: auto !important; } </style> <script> let tieup = false; if (window.ipc_article_info && ipc_article_info.category && ipc_article_info.category.length) { for (let i = 0; i < ipc_article_info.category.length; i++) { if (ipc_article_info.category[i][0] == 'native-tie-up') { tieup = true; break; } } } if (!tieup) { _pcArticleRectKiji = function(site_symbol, number, position) { var html = '<div style="min-height: 250px;"><div id="gpt-div-ipc-' + site_symbol + '-pc-rect-kiji' + number + '" class="ad-inline" style="text-align:center;clear:both;padding:40px 0 20px;"></div></div>'; var valid = true; var paragraphs = document.querySelectorAll('.main-contents .contents-section > p'); if (paragraphs.length > position) { var targetParagraph = paragraphs[position]; targetParagraph.insertAdjacentHTML('afterend', html); } else { valid = false; } if (valid) { googletag.cmd.push(function() { googletag.display('gpt-div-ipc-' + site_symbol + '-pc-rect-kiji' + number); }); } }; _pcArticleRectKiji('gmw', '001', 1); ipc.loader.queue.watch.push(function(){ ipc.ad.dfp.pcArticleRectKiji = _pcArticleRectKiji; }); } else { ipc.loader.queue.watch.push(function(){ ipc.ad.dfp.pcArticleRectKiji = function(){}; }); } </script> <script> ipc.loader.queue.watch.push(function(){ ipc.ad.dfp.pcArticleRectKiji('gmw', '002', 6); }); </script> <script> ipc.loader.queue.watch.push(function(){ ipc.ad.dfp.pcArticleRectKiji('gmw', '003', 13); }); </script> <div id="gpt-div-ipc-gmw-pc-inread001"><script>googletag.cmd.push(function(){googletag.display('gpt-div-ipc-gmw-pc-inread001');});</script></div><div class="ad under"><div id="gpt-div-ipc-gmw-pc-u-kiji001"></div></div><div id="taboola-below-article-thumbnails-top-desktop"></div> <script type="text/javascript"> window._taboola = window._taboola || []; _taboola.push({ mode: 'alternating-thumbnails-a', container: 'taboola-below-article-thumbnails-top-desktop', placement: 'Below Article Thumbnails top Desktop', target_type: 'mix' }); </script> <div id="taboola-below-article-thumbnails-bottom-desktop"></div> <script type="text/javascript"> window._taboola = window._taboola || []; _taboola.push({ mode: 'alternating-thumbnails-a', container: 'taboola-below-article-thumbnails-bottom-desktop', placement: 'Below Article Thumbnails bottom Desktop', target_type: 'mix' }); </script></aside><aside class="recursive extension"><script>ipc.loader.queue.load.push(function(){  ipc.watch.line.ul2col('nav.links.related >ul');  ipc.watch.rlink.init('nav.links.related');  ipc.watch.ajaximg();  ipc.watch.article.social.upper = function(jQuery_selector_str, use_page_url) {};  ipc.watch.article.social.under = function(jQuery_selector_str, use_page_url) {};  ipc.watch.article.init();});</script><script>(function(n,d,j,l,t,g){  var a=n.language,b=n.browserLanguage,c=n.userLanguage;  if ((a && a.indexOf(j) >= 0) || (b && b.indexOf(j) >= 0) || (c && c.indexOf(j) >= 0)) return;  googleTranslateElementInit=function(){    new google.translate.TranslateElement({pageLanguage:j,includedLanguages:l,layout:google.translate.TranslateElement.InlineLayout.SIMPLE,gaTrack:true,gaId:g},'google_translate_element');  };  var o=d.createElement(t),m=d.getElementsByTagName(t)[0];  o.async=1;o.src='//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';m.parentNode.insertBefore(o,m);  if ($("body").attr("id") == 'article') {    $('<div id="translate_wrapper" style="height: 39px; padding: 6px;"><span id="google_translate_element"></span></div>').insertBefore('body .subcorner-title');  }})(window.navigator, document, 'ja', 'en,zh-CN,zh-TW,de,fr,ko', 'script', 'UA-245639-16');</script><script>ipc.loader.queue.jquery.push(function () {  let t=[];  if (typeof ipc_article_info !== "undefined" && ipc_article_info && ipc_article_info.category && ipc_article_info.category.length >0) {    t = ipc_article_info.category.flat();  }  is_tieup = t.find(c =>c.indexOf('native-tie-up') === 0);  if(typeof is_tieup != 'undefined'){    $('aside.r-premium').hide();  } else {    let contents = document.querySelector('div.contents');    let r_pre = document.querySelector('aside.ad.r-premium');    if(contents != null){      var fb_parts = contents.querySelector('.fb-parts');      if(fb_parts != null){        contents.insertBefore(r_pre, fb_parts);      }else{        contents.appendChild(r_pre);      }    }else{      var article = document.querySelector('article');      article.appendChild(r_pre);    }  }});</script><script>var links = document.getElementsByTagName("link");    for (var i = 0; i< links.length; i++) {        if (links[i].rel) {            if (links[i].rel.toLowerCase() == "canonical") {                canonicalUrl = encodeURI(links[i].href);            }        }    }    var elements = document.getElementsByClassName('tmpl_social_bookmark');    var socialHtml = '<aside id="social-upper2" class="social upper2 social_button"><ul>';        socialHtml += '<li class="twitter" onclick="ipc.watch.article.social.share.twitter(false)"><label>ポスト</label></li>';        socialHtml += '<li class="twitter_list"><label class="twitter_list"><a href="https://x.com/search?ref_src=twsrc%5Etfw&q=%22'+encodeURIComponent(canonicalUrl)+'%22" target="_blank">リスト</a></label></li>';        socialHtml += '<li class="facebook" onclick="ipc.watch.article.social.share.facebook(false)"><label>シェア</label></li>';        socialHtml += '<li class="bookmark" onclick="ipc.watch.article.social.share.hatena(false)"><label>はてブ</label></li>';        socialHtml += '<li class="note" onclick="ipc.watch.article.social.share.note(false)"><label>note</label></li>';        socialHtml += '</ul></aside>';    elements[0].outerHTML = elements[0].outerHTML + socialHtml;    var socialHtml = '<div class="social-bookmark"><aside id="social-under2" class="social under2 social_button"><ul>';        socialHtml += '<li class="twitter" onclick="ipc.watch.article.social.share.twitter(false)"><label>ポスト</label></li>';        socialHtml += '<li class="twitter_list"><label class="twitter_list"><a href="https://twitter.com/search?ref_src=twsrc%5Etfw&q='+encodeURIComponent(canonicalUrl)+'" target="_blank">リスト</a></label></li>';        socialHtml += '<li class="facebook" onclick="ipc.watch.article.social.share.facebook(false)"><label>シェア</label></li>';        socialHtml += '<li class="bookmark" onclick="ipc.watch.article.social.share.hatena(false)"><label>はてブ</label></li>';        socialHtml += '<li class="note" onclick="ipc.watch.article.social.share.note(false)"><label>note</label></li>';        socialHtml += '</ul></aside></div>';    var under = document.getElementsByTagName('article'), _element = document.createElement('DIV');    under[0].appendChild(_element);    _element.outerHTML = socialHtml;</script><script>ipc.loader.queue.watch.push(function(){  ipc.watch.article.social.upper = function(jQuery_selector_str, use_page_url) {  };  ipc.watch.article.social.under = function(jQuery_selector_str, use_page_url) {  };});</script><style>.social_button li.watchplus {    background: #0966c2;    background: #0966c2 url(/img/watch/parts/icon/shiori_icon.svg) 7px 3px no-repeat;    background-size: auto 16px;}.social_button li.watchplus label {    font-size:8px;}</style><script>
+document.addEventListener('DOMContentLoaded', () => {
+  const containerClass = 'google-preferred-source-container';
+  const targetElement = document.querySelector('article[role="main"] div.contents') ||
+                          document.querySelector('article div.contents') ||
+                          document.querySelector('div.contents.news');
+  if (targetElement && !document.querySelector(`.${containerClass}`)) {
+
+    // ホスト名 → 媒体名（見出しに入れる名前）
+    const mediaNames = {
+      'www.watch.impress.co.jp':      'Impress Watch',
+      'internet.watch.impress.co.jp': 'INTERNET Watch',
+      'pc.watch.impress.co.jp':       'PC Watch',
+      'dc.watch.impress.co.jp':       'デジカメ Watch',
+      'akiba-pc.watch.impress.co.jp': 'AKIBA PC Hotline!',
+      'av.watch.impress.co.jp':       'AV Watch',
+      'kaden.watch.impress.co.jp':    '家電 Watch',
+      'k-tai.watch.impress.co.jp':    'ケータイ Watch',
+      'edu.watch.impress.co.jp':      'こどもとIT',
+      'cloud.watch.impress.co.jp':    'クラウド Watch',
+      'forest.watch.impress.co.jp':   '窓の杜',
+      'ai.watch.impress.co.jp':       'AI Watch',
+      'car.watch.impress.co.jp':      'Car Watch',
+      'travel.watch.impress.co.jp':   'トラベル Watch',
+      'gourmet.watch.impress.co.jp':  'グルメ Watch',
+      'game.watch.impress.co.jp':     'GAME Watch',
+      'hobby.watch.impress.co.jp':    'HOBBY Watch',
+      'manga.watch.impress.co.jp':    'MANGA Watch',
+      'video.watch.impress.co.jp':    'Watch Video'
+    };
+    // 対応表にないホストでは og:site_name、それもなければ「当サイト」
+    const ogSiteName = document.querySelector('meta[property="og:site_name"]')?.content?.trim();
+    const mediaName = mediaNames[window.location.hostname] || ogSiteName || '当サイト';
+
+    const buttonHtml = `
+       <div class="${containerClass}" style="margin: 25px 25px; padding: 18px; background-color: #f7f7f7; border: 1px solid #e5e5e5; border-radius: 6px; text-align: center;">
+        <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: bold; color: #555; font-family: sans-serif;">
+          Google 検索で<span class="${containerClass}-media"></span>の記事を見つけやすく
+        </p>
+        <div google-add-preferred-source-btn data-theme="dark" data-lang="ja"></div>
+       </div>
+    `;
+
+    targetElement.insertAdjacentHTML('afterend', buttonHtml);
+
+    // 媒体名は textContent で入れる（og:site_name 由来の文字列をHTMLとして解釈させないため）
+    const mediaSpan = document.querySelector(`.${containerClass}-media`);
+    if (mediaSpan) mediaSpan.textContent = mediaName;
+
+    // ボタン用の div を挿入したあとで Google のライブラリを読み込む
+    if (!document.querySelector('script[src*="news.google.com/swg/js/v1/publisher.js"]')) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://news.google.com/swg/js/v1/publisher.js';
+      document.head.appendChild(s);
+    }
+  }
+});
+</script><link rel="stylesheet" href="https://member.watch.impress.co.jp/assets/css/watch/watch.bookmark.css"><script src="https://member.watch.impress.co.jp/assets/js/watch.bookmark.v2.js" defer></script><link rel="stylesheet" href="https://member.watch.impress.co.jp/assets/css/watch/watch.paywall.css"><script src="https://member.watch.impress.co.jp/assets/js/watch.paywall.v2.js" defer></script><script src="https://member.watch.impress.co.jp/assets/js/watch.mypageicon.js" defer></script></aside></div><!--/#main--><div class="clear"></div></div><!--/#page--></div><!--/#page-wrap--><footer><nav id="group-sites"><div>Group site links</div><ul class="group-sites"><li class="column c1"><label>インプレスのビジネスWeb</label><ul class="sites"><li><a href="https://thinkit.co.jp/">Think IT</a></li><li><a href="https://webtan.impress.co.jp/">Web担当者Forum</a></li><li><a href="https://research.impress.co.jp/">インプレス総合研究所</a></li><li><a href="https://it.impress.co.jp/">IT Leaders</a></li><li><a href="https://drone-journal.impress.co.jp/">ドローンジャーナル</a></li><li><a href="https://b-soudan.impress.co.jp/">ネッ担お悩み相談室</a></li></ul><label>インプレスの本と雑誌</label><ul class="sites"><li><a href="https://ganref.jp/dcm/">デジタルカメラマガジン</a></li><li><a href="https://dekiru.net/">できるネット</a></li><li><a href="https://iwparchives.jp/">インターネット白書ARCHIVES</a></li></ul></li><li class="column c2"><label></label><ul class="sites"><li><a href="https://sgforum.impress.co.jp/">SmartGridフォーラム</a></li><li><a href="https://netshop.impress.co.jp/">ネットショップ担当者フォーラム</a></li><li><a href="https://b-library.impress.co.jp/">Impress Business Library</a></li><li><a href="https://coeteco.impress.co.jp/">インプレス・アカデミー</a></li><li><a href="https://dcross.impress.co.jp/">DIGITAL X（デジタルクロス）</a></li><li><a href="https://event.impress.co.jp/">イベント＆セミナー</a></li></ul><label></label><ul class="sites"><li><a href="https://book.impress.co.jp/">インプレスブックス</a></li><li><a href="https://nextpublishing.jp/">NextPublishing</a></li></ul></li><li class="column c3"><label>Rittor Music</label><ul class="sites"><li><a href="https://www.rittor-music.co.jp/">リットーミュージック</a></li><li><a href="https://www.digimart.net/">楽器探そう!デジマート</a></li><li><a href="https://t-od.jp/">TシャツPOD　T-OD</a></li><li><a href="https://rittorsha.jp/">立東舎</a></li></ul><label>山と溪谷社</label><ul class="sites"><li><a href="https://www.yamakei-online.com/">山と溪谷オンライン</a></li><li><a href="https://www.climbing-net.com/">CLIMBING-NET</a></li></ul><label>近代科学社</label><ul class="sites"><li><a href="https://www.kindaikagaku.co.jp/kdd/">近代科学社Digital</a></li></ul></li><li class="column c4"><label>イカロス出版</label><ul class="sites"><li><a href="https://airline.ikaros.jp/">AIRLINEweb</a></li><li><a href="https://j-defense.ikaros.jp/">Jディフェンスニュース</a></li><li><a href="https://tsuhon.jp/">通訳翻訳ジャーナル</a></li><li><a href="https://jrescue.net/">JレスキューWeb</a></li><li><a href="https://www.ikaros-academy.jp/">イカロスアカデミー</a></li></ul><label>MdN</label><ul class="sites"><li><a href="https://books.mdn.co.jp/">MdN Books</a></li><li><a href="https://www.mdn.co.jp/">MdN Design Interactive</a></li></ul><label>テックリブ</label><ul class="sites"><li><a href="https://techlib.co.jp/">TechLib</a></li></ul></li><li class="column c5"><label>ICE</label><ul class="sites"><li><a href="https://tenkaisha.com/">天海社</a></li><li><a href="https://comic-curea.jp/">Comic curea</a></li><li><a href="https://quickbooks.impress.jp/">impress QuickBooks</a></li></ul><label>PUBFUN</label><ul class="sites"><li><a href="https://pubfun.jp/self/">パブファンセルフ</a></li></ul><label>IPGネットワーク</label><ul class="sites"><li><a href="https://p-t-a.shop/">TシャツPOD　pTa.shop</a></li><li><a href="https://fabli.shop/">カスタム写真集POD　fabli</a></li><li><a href="https://www.hanken.impress.jp/">Impress Group Publication Information</a></li></ul></li></ul></nav><ul id="footer" class="nav"><li><a href="https://www.watch.impress.co.jp/guide/index.htm">本サイトのご利用について</a></li><li><a href="https://www.impress.co.jp/contact.html#02_media">お問い合わせ</a></li><li><a href="https://ad.impress.co.jp/">広告掲載のご案内</a></li><li><a href="https://game.watch.impress.co.jp/docs/common/contact.html">編集部へのご連絡</a></li><li><a href="https://www.impress.co.jp/privacy.html">プライバシーポリシー</a></li><li><a href="https://www.impress.co.jp/corporate.html">会社概要</a></li><li><a href="https://www.impressholdings.com/">インプレスグループ</a></li><li><a href="https://www.impress.co.jp/specific-trade-law/">特定商取引法に基づく表示</a></li></ul><script type="text/javascript">ipc.loader.queue.load.push(function(){ ipc.watch.device.footer2(); });</script><div class="rights"><p>Copyright ©<span id="ft-year">2018</span><span class="rights">Impress Corporation. All rights reserved.</span></p><script>if (window.ipc && ipc.loader) {  ipc.loader.queue.load.push(function(){    var d= new Date();$('#ft-year').html(d.getFullYear());  });} else {    var d= new Date();$('#ft-year').html(d.getFullYear());}</script></div><script>if ((navigator.userAgent.indexOf('iPhone') >0) || (navigator.userAgent.indexOf('CriOS') >0) || (navigator.userAgent.indexOf('Macintosh') >0)) {  googletag.cmd.push(function() {    if (window.initialLoadAdSlots && initialLoadAdSlots.some(e =>e.getAdUnitPath().indexOf('haikeijack001') >= 0)) {      var meta = document.createElement('meta');      meta.setAttribute('name', 'viewport');      meta.setAttribute('content', 'width=1600');      document.getElementsByTagName('head')[0].appendChild(meta);    }  });}</script></footer><aside class="ad bottom"><script type="text/javascript"> window._taboola = window._taboola || []; _taboola.push({flush: true}); </script></aside></body></html>

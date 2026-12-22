@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang='en' class='h-100' data-color-scheme='light'>
+  <head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="ENIAUUGVYf0cczU7HCjBiwYsb1M44LfIH9EYjlSq4VIUR-y3lDaiNu5t1Qzb3kpjfi6K87dIc765HS2cu1KeMA" />
+    <meta name="csp-nonce" content="yElm53AJKOfHYNvAqqj+6Q==" />
+    <title>Chapter 2. Animated Crowd Rendering | NVIDIA Developer</title>
+<meta property="og:site_name" content="NVIDIA Developer">
+<meta property="og:title" content="Chapter 2. Animated Crowd Rendering">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://developer.download.nvidia.com/images/og-default.jpg">
+<meta property="og:url" content="https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-2-animated-crowd-rendering">
+<meta name="twitter:title" content="Chapter 2. Animated Crowd Rendering">
+<meta name="twitter:image" content="https://developer.download.nvidia.com/images/og-default.jpg">
+<meta name="twitter:site" content="@NVIDIA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@NVIDIA">
+    
+
+    <link rel="stylesheet" href="https://developer.nvidia.com/assets/application-78361b67d22cfafb7ac171df80014c16731c16a02fbf9a2752cc8fe1db3784f0.css" media="all" />
+      <link rel="stylesheet" href="https://developer.nvidia.com/assets/highlight-7c6157fe69da4cc401cddeb387737d6991b2012dc14e90f3d52764a3a58fd3da.css" />
+
+    <script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+
+  const NvAssets = {
+    CSS: {
+      highlightJs: "https://developer.nvidia.com/assets/highlight-7c6157fe69da4cc401cddeb387737d6991b2012dc14e90f3d52764a3a58fd3da.css",
+    }
+  }
+
+//]]>
+</script>
+
+    
+  <link rel="stylesheet" href="https://developer.nvidia.com/assets/one-trust-bea625cf16a072ce5fdb0707a19f2645daf63c05eb1a016db72773eba008fc07.css" />
+  <script src="https://cdn.cookielaw.org/scripttemplates/otSDKStub.js" charset="UTF-8" data-document-language="true" data-domain-script="3e2b62ff-7ae7-4ac5-87c8-d5949ecafff5"></script>
+
+<script src="https://images.nvidia.com/aem-dam/Solutions/ot-js/ot-custom.js"></script>
+
+<script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+
+  function OptanonWrapper() {
+    let event = new Event('bannerLoaded');
+    window.dispatchEvent(event);
+
+      if (window.OnetrustActiveGroups && window.OnetrustActiveGroups.includes("C0002")) {
+        window.DD_RUM && window.DD_RUM.init({
+          clientToken: 'pub0430c74fae5d2b467bcb8d48b13e5b32',
+          applicationId: '9fc963c7-14e6-403d-bdec-ee671550bb7f',
+          site: 'datadoghq.com',
+          service: 'devzone',
+          env: 'prod',
+          version: 'v2.60.0',
+          sessionSampleRate: 10,
+          sessionReplaySampleRate: 5,
+          trackUserInteractions: true,
+          trackResources: true,
+          trackLongTasks: true,
+          defaultPrivacyLevel: 'mask-user-input',
+        });
+      }
+  }
+
+//]]>
+</script>
+
+    <script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+
+  (function() {
+    var didInit = false;
+    function initMunchkin() {
+      if(didInit === false) {
+        didInit = true;
+        Munchkin.init('156-OFN-742');
+      }
+    }
+    function loadMunchkin() {
+      // Munchkin falls under the OneTrust "Advertising" category (C0004); only
+      // load it once the user has consented to that category.
+      if (!window.OnetrustActiveGroups || !window.OnetrustActiveGroups.includes("C0004")) {
+        return;
+      }
+      // bannerLoaded re-fires on every consent change; once we have consent we
+      // only need to inject the script tag once.
+      window.removeEventListener('bannerLoaded', loadMunchkin);
+      var s = document.createElement('script');
+      s.type = 'text/javascript';
+      s.async = true;
+      s.src = '//munchkin.marketo.net/munchkin.js';
+      s.onreadystatechange = function() {
+        if (this.readyState == 'complete' || this.readyState == 'loaded') {
+          initMunchkin();
+        }
+      };
+      s.onload = initMunchkin;
+      document.getElementsByTagName('head')[0].appendChild(s);
+    }
+    // OnetrustActiveGroups is populated asynchronously after the OneTrust SDK
+    // loads, which dispatches "bannerLoaded" (see layouts/_one_trust). Wait for
+    // that signal so consenting users still get Munchkin, then re-check on each
+    // consent change (the didInit guard keeps init idempotent).
+    window.addEventListener('bannerLoaded', loadMunchkin);
+})();
+
+//]]>
+</script>
+    <meta name="amplitude-config" data-api-key="62e77336fe0b9fc4d3e2b679e0a6c742">
+    <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "NVIDIA Developer",
+    "url": "https://developer.nvidia.com",
+    "logo": "https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/_jcr_content/root/responsivegrid/nv_container_392921705/nv_container_412055486/nv_image.coreimg.100.630.png/1703060329095/nvidia-logo-horz.png",
+    "sameAs": [
+      "https://github.com/nvidia",
+      "https://www.linkedin.com/company/nvidia/",
+      "https://x.com/nvidiadeveloper"
+    ]
+  }
+</script>
+
+      <link rel="stylesheet" href="https://developer.nvidia.com/assets/gpu_gems-a881bfce95294488891610c871683bdc3a6792c1c85df1bbe502a32d4a9e4d2c.css" media="all" />
+
+    <script src="https://assets.adobedtm.com/5d4962a43b79/c1061d2c5e7b/launch-191c2462b890.min.js" data-ot-ignore="true"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.3/jquery.min.js" integrity="sha512-STof4xm1wgkfm7heWqFJVn58Hm3EtS31XFaagaa8VMReCXAkQnJZ+jEy8PCC/iT18dFy95WcExNHFTqLyp72eQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script src="https://developer.nvidia.com/assets/bootstrap/5.1.3/bootstrap.bundle.min-51ad1d8cab4ebd9873a0429f5e67ca717a71fd96daf8025bc04a88848e5b375c.js"></script>
+
+
+    <link rel="icon" type="image/x-icon" href="https://developer.nvidia.com/assets/favicon-81bff16cada05fcff11e5711f7e6212bdc2e0a32ee57cd640a8cf66c87a6cbe6.ico" />
+  </head>
+
+  <body class='d-flex flex-column h-100' data-amp-mask-attributes='data-starfleet-token,user-name'>
+    
+    
+
+        <div id='header'></div>
+    
+
+
+
+
+    <div class='container page gpugems_page'>
+  <div class='row'>
+    <div class='col-md-8'>
+      <div id="book_switch">
+  <a href="/gpugems/gpugems" class="btn-cta">GPUGems</a>
+  <a href="/gpugems/gpugems2" class="btn-cta">GPUGems2</a>
+  <a href="/gpugems/gpugems3" class="btn-cta">GPUGems3</a>
+</div>
+
+
+<div id="book_header">
+  <a href="https://developer.nvidia.com/gpugems3">
+    <img alt="GPU Gems 3" src="https://developer.nvidia.com/assets/gpu_gems/gpugems/GPU_Gems_3-1132ba3f12933db490097519b92b556e2a69ee58422c2fb9cf06a2d9fe00924c.jpg" />
+  </a>
+
+  <h2 class="h--huge">
+    <a href="https://developer.nvidia.com/gpugems3">GPU Gems 3</a>
+  </h2>
+
+  <p>
+    <b>GPU Gems 3</b> is now available for free online!<br><br>The CD content, including demos and content, is available on the <a target="_blank" href="https://http.download.nvidia.com/developer/GPU_Gems_3/CD/">web</a> and for <a href="https://http.download.nvidia.com/developer/GPU_Gems_3/CD/GPU_Gems_3_code.zip">download</a>.
+  </p>
+
+  <p>You can also subscribe to our <a href="http://news.developer.nvidia.com/rss.xml">Developer News Feed</a> to get notifications of new material on the site.</p>
+</div>
+
+      <h1 class="docChapterTitle" data-parent="Part I: Geometry">Chapter 2. Animated Crowd Rendering</h1>
+
+      <p><em>Bryan Dudash<br>
+        NVIDIA Corporation</em></p>
+
+      <p>With game rendering becoming more complex, both visually and computationally, it is important to make efficient
+        use of GPU hardware. Using instancing, you can reduce CPU overhead by reducing the number of draw calls, state
+        changes, and buffer updates. This chapter shows how to use DirectX 10 instancing with vertex texture fetches to
+        implement instanced hardware palette-skinned characters. The sample also makes use of constant buffers, and the
+        <tt>SV_InstanceID</tt> system variable to efficiently implement the technique. With this technique, we are able
+        to realize almost 10,000 characters, independently animating with different animations and differing meshes at
+        30 frames/sec on an Intel Core 2 Duo GeForce 8800 GTX system, as shown in
+        <a href="javascript:popUp('elementLinks/02fig01.jpg')">Figures 2-1</a> and
+        <a href="javascript:popUp('elementLinks/02fig02.jpg')">2-2</a>.</p>
+
+      <div class="figure">
+        <a href="javascript:popUp('elementLinks/02fig01.jpg')"><img src="https://developer.download.nvidia.com/books/gpugems3/02fig01.jpg" alt="02fig01.jpg"></a>
+        <p><a href="javascript:popUp('elementLinks/02fig01.jpg')">Figure 2-1</a> A Crowd of Characters Animated Using
+          Skinned Instancing</p>
+      </div>
+
+      <div class="figure">
+        <a href="javascript:popUp('elementLinks/02fig02.jpg')"><img src="https://developer.download.nvidia.com/books/gpugems3/02fig02.jpg" alt="02fig02.jpg"></a>
+        <p><a href="javascript:popUp('elementLinks/02fig02.jpg')">Figure 2-2</a> A Close-up Shot of the Animated Crowd
+        </p>
+      </div>
+
+      <h2>2.1 Motivation</h2>
+
+      <p>Our goal with this technique is to use DirectX 10 efficiently to enable large-scale rendering of animated
+        characters. We can apply this method to crowds, to audiences, and generally to any situation that calls for
+        drawing a large number of actors, each with a different animation, and distinct mesh variations. In such
+        scenarios, some characters will be closer than others, and thus a level-of-detail (LOD) system is important.
+        With instancing, game designers can realize large, dynamic situations previously not possible without
+        pre-rendering or severely limiting the uniqueness of the characters in the scene.</p>
+
+      <h2>2.2 A Brief Review of Instancing</h2>
+
+      <p>In this chapter, we assume a basic understanding of instancing; however, let's review the fundamentals. The
+        term "instancing" refers to rendering a mesh multiple times in different locations, with different parameters.
+        Traditionally, instancing has been used for static mesh objects such as leaves, grass, or other small pieces of
+        mesh geometry that occur in great numbers throughout the scene. This is accomplished by binding a secondary
+        vertex buffer that contains the custom per-instance parameterizations. At render time, the primary vertex buffer
+        is looped over once for each instance, and the secondary buffer is incremented to parameterize each loop over
+        the mesh. See <a href="javascript:popUp('elementLinks/02fig03.jpg')">Figure 2-3</a> for an illustration. In
+        effect, this results in a much larger combined vertex buffer without having to manually create or transfer this
+        buffer.</p>
+
+      <div class="figure">
+        <a href="javascript:popUp('elementLinks/02fig03.jpg')"><img src="https://developer.download.nvidia.com/books/gpugems3/02fig03.jpg" alt="02fig03.jpg"></a>
+        <p><a href="javascript:popUp('elementLinks/02fig03.jpg')">Figure 2-3</a> Instancing Basics</p>
+      </div>
+
+      <p>Under the DirectX9 API, using instancing is a little tricky, because the API requires an overloaded
+        <tt>SetStreamSourceFrequency()</tt> function call. In addition, under DirectX 9, we are unable to index into
+        constant memory based on the current instance; therefore, we must encode all the per-instance data into the
+        vertex stream. This proves to be cache-inefficient as well as more difficult to integrate into an existing
+        rendering engine.</p>
+
+      <p>In the DirectX 10 API, instancing has been moved to the core of the API. There are new draw functions,
+        <tt>DrawInstanced()</tt> and <tt>DrawIndexedInstanced()</tt>, which support drawing multiple copies of a mesh,
+        and vertex declarations now contain a special type to identify attributes that are per instance data
+        (<tt>D3D10_INPUT_PER_INSTANCE_DATA</tt>).</p>
+
+      <h2>2.3 Details of the Technique</h2>
+
+      <p>Traditionally using instancing, we have not been able to render animated objects efficiently. With the advent
+        of DirectX 10, efficient skinned animated instancing became possible.</p>
+
+      <p><em>Skinned instancing</em> is an extension of regular instancing. It renders each character using hardware
+        palette skinning. Instead of using the standard method of storing the animation frame in shader constants, we
+        encode all frames of all animations into a texture and look up the bone matrices from that texture in the vertex
+        shader. Thus we can have more than one animation, and each character can be in a different frame of its
+        animation.</p>
+
+      <p>We encode the per-instance parameters into a constant buffer and index into that array using the
+        <tt>SV_InstanceID</tt>.</p>
+
+      <p>To achieve mesh variation per instance, we break the character into submeshes that are individually instanced.
+        Such meshes would be different heads, for example.</p>
+
+      <p>Finally, to avoid work animating characters in the far distance, we implement an LOD system with
+        lower-resolution polygonal mesh subsections. The decision of which LOD to use is made per frame on a
+        per-instance basis.</p>
+
+      <p>What follows is a simple rendering flow. For details on each step, see the corresponding subsections of this
+        chapter.</p>
+
+      <h4>CPU</h4>
+
+      <ol type="1">
+        <li>Perform game logic (animation time, AI, etc.).</li>
+
+        <li>Determine an LOD group for each instance and populate LOD lists.</li>
+
+        <li>For each LOD:
+          <ol type="a">
+            <li>For each submesh:
+              <ol type="i">
+                <li>Populate instance data buffers for each instanced draw call.</li>
+
+                <li>For each buffer:
+                  <dl>
+                    <dd>- Call <tt>DrawInstanced()</tt> on the submesh.</dd>
+                  </dl>
+                </li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+      </ol>
+
+      <h4>GPU</h4>
+
+      <p><strong>Vertex Shader</strong></p>
+
+      <ol type="1">
+        <li>Load per-instance data from constants using <tt>SV_InstanceID</tt>.</li>
+
+        <li>Load bone matrix of appropriate animation and frame.</li>
+
+        <li>Perform palette skinning.</li>
+      </ol>
+
+      <p><strong>Pixel Shader</strong></p>
+
+      <ol type="1">
+        <li>Apply per-instance coloration as passed down from vertex shader.</li>
+
+        <li>(<em>Optional</em>) Read a custom texture per instance from a texture array.</li>
+      </ol>
+
+      <h4>2.3.1 Constants-Based Instancing</h4>
+
+      <p>The technique does not use the traditional method of encoding the per-instance data into a separate vertex
+        stream. In testing, we found that reading per-instance data from a constant buffer using an index per instance
+        was faster due to better cache utilization of the vertices. With the traditional method, vertex attributes
+        increase by the number of per-instance data attributes. We chose instead to put the low-frequency data into
+        constant memory.</p>
+
+      <h4><tt>SV_InstanceID</tt></h4>
+
+      <p>Under DirectX 10, there are a number of useful variables that can be generated automatically by the GPU and
+        passed into shader code. These variables are called <em>system variables</em>. All system variables have a
+        semantic that begins with "<tt>SV_</tt>". <tt>SV_InstanceID</tt> is a GPU-generated value available to all
+        vertex shaders. By binding a shader input to this semantic, the variable will get an integral value
+        corresponding to the current instance. The first index will get 0, and subsequent instances will monotonically
+        increase this value. Thus every instance through the render pipeline gets a unique value, and every vertex for a
+        particular instance shares a common <tt>SV_InstanceID</tt> value.</p>
+
+      <p>This automatic system value allows us to store an array of instance information in a constant buffer and use
+        the ID to index into that array. Because we are injecting per-instance data into constant buffers, we are
+        limited in the number of instances we can render per draw call by the size of the constant memory. In DirectX 10
+        there is a limit of 4,096 <tt>float4</tt> vectors per constant buffer. The number of instances you can draw with
+        this size depends on the size of the per-instance data structure. In this sample, we have the per-instance data
+        shown in Listing 2-1.</p>
+
+      <p>As you can see, in this sample each instance takes up five <tt>float4</tt> vectors of constant memory, which
+        means we can store a maximum of 819 instances. So we split each group of instanced meshes into <em>N</em>
+        buffers, where <em>N</em> = <em>Total Instances</em>/819. This is a very acceptable number, and it means that if
+        we were to draw 10,000 meshes, it would take 13 draw calls. There is a difference in CPU overhead between 1 and
+        13 draw calls per frame, but the difference between 13 and 819 is much larger. Each draw call removed allows a
+        reduction in CPU overhead and a possible increase of performance. Thus, there is often little effective
+        difference in final frame rate between 1 and 13 draw calls.</p>
+
+      <h4>Example 2-1. Instance Data Structure and Constant Buffer</h4>
+
+      <pre><code class="language-cpp">struct PerInstanceData
+{
+  float4 world1;
+  float4 world2;
+  float4 world3;
+  float4 color;
+  uint4 animationData;
+};
+cbuffer cInstanceData { PerInstanceData g_Instances[MAX_INSTANCE_CONSTANTS]; }</code></pre>
+
+      <p>On the CPU side, the data looks like Listing 2-2.</p>
+
+      <h4>Example 2-2. C++ Instance Data Structure</h4>
+
+      <pre><code class="language-cpp">struct InstanceDataElement
+{
+  D3DXVECTOR4 world1;
+  D3DXVECTOR4 world2;
+  D3DXVECTOR4 world3;
+  D3DXCOLOR color;
+  // Offset in vectors (texels) into the whole data stream
+  // for the start of the animation playing
+  UINT animationIndex;
+  // Offset in vectors (texels) into the animation stream
+  //
+for
+  the start of the frame playing UINT frameOffset;
+UINT unused1;
+// pad
+UINT unused2;
+// pad
+};</code></pre>
+
+      <h4>2.3.2 Palette Skinning Using an Animation Texture</h4>
+
+      <p>In traditional matrix palette skinning, you encode the transform matrices into vertex shader constants. In our
+        case, each character has a different pose, and possibly a different animation. We use a texture to store the
+        animation data because the amount of data required for all animation frames is too large to fit into constant
+        memory. All DirectX 10-class hardware should have sufficient vertex-texture fetch capability to make this a fast
+        operation.</p>
+
+      <p>As shown in <a href="javascript:popUp('elementLinks/02fig04.jpg')">Figure 2-4</a>, we save each bone matrix for
+        each frame for each animation linearly into a texture, and thus we can read it out in the vertex shader.</p>
+
+      <div class="figure">
+        <a href="javascript:popUp('elementLinks/02fig04.jpg')"><img src="https://developer.download.nvidia.com/books/gpugems3/02fig04.jpg" alt="02fig04.jpg"></a>
+        <p><a href="javascript:popUp('elementLinks/02fig04.jpg')">Figure 2-4</a> The Animations Texture Breakdown</p>
+      </div>
+
+      <h4>Decode Matrices from a Texture</h4>
+
+      <p>Listing 2-3 shows the function in HLSL that loads the matrix from the animations texture based on the animation
+        offset and bone offset in texels. You can see that we divide and modulus to determine a UV from a linear offset
+        into the animation. Then we point-sample three rows of the matrix and construct a <tt>float4x4</tt> (the
+        translation is encoded in <em>w</em> components for each row). The sampling from the animation texture uses the
+        HLSL <tt>Load()</tt> method, which returns the texel unfiltered, and takes an exact pixel position as input,
+        thus simplifying the lookup process.</p>
+
+      <h4>Conditional Branching for Weights</h4>
+
+      <p>As with regular palette skinning, vertices can have up to four bone weights, but not all vertices have four
+        bones active. Thus we make use of conditional branching in the vertex shader to avoid unnecessary texture loads
+        of matrices we won't use. Listing 2-4 shows this technique.</p>
+
+      <h4>Example 2-3. The <tt>loadBoneMatrix()</tt> HLSL Function</h4>
+
+      <p>By restricting <tt>g_InstanceMatricesWidth</tt> to a power of two, the computational overhead of the addressing
+        logic can be significantly reduced. The power of two restriction allows the shader to use bitwise operations in
+        place of integer divide and modulus operations. With GPUs just as with CPUs, integer divides are more costly
+        than other operations.</p>
+
+      <pre><code class="language-cpp">
+// Read a matrix (3 texture reads) from a texture containing
+// animation data.
+float4x4 loadBoneMatrix(uint3 animationData, float bone)
+{
+  float4x4 rval = g_Identity;
+  // If this texture were 1D, what would be the offset?
+  uint baseIndex = animationData.x + animationData.y;
+  // We use 4 * bone because each bone is 4 texels to form a float4x4.
+  baseIndex += (4 * bone);
+  // Now turn that into 2D coords
+  uint baseU = baseIndex % g_InstanceMatricesWidth;
+  uint baseV = baseIndex / g_InstanceMatricesWidth;
+  // Note that we assume the width of the texture
+  // is an even multiple of the number of texels per bone;
+  // otherwise we&#x27;d have to recalculate the V component per lookup.
+  float4 mat1 = g_txAnimations.Load(uint3(baseU, baseV, 0));
+  float4 mat2 = g_txAnimations.Load(uint3(baseU + 1, baseV, 0));
+  float4 mat3 = g_txAnimations.Load(uint3(baseU + 2, baseV, 0));
+  // Only load 3 of the 4 values, and decode the matrix from them.
+  rval = decodeMatrix(float3x4(mat1, mat2, mat3));
+  return rval;
+}</code></pre>
+
+      <h4>Example 2-4. Conditional Branching in the Vertex Shader</h4>
+
+      <pre><code class="language-cpp">
+VS_to_PS CharacterAnimatedInstancedVS(A_to_VS input)
+{
+  VS_to_PS output;
+  uint4 animationData = g_Instances[input.InstanceId].animationData;
+  // Our per instance data is stored in constants
+  float4 worldMatrix1 = g_Instances[input.InstanceId].world1;
+  float4 worldMatrix2 = g_Instances[input.InstanceId].world2;
+  float4 worldMatrix3 = g_Instances[input.InstanceId].world3;
+  float4 instanceColor = g_Instances[input.InstanceId].color;
+  float4 finalMatrix;
+  // Load the first and most influential bone weight.
+  finalMatrix =
+      input.vWeights.x * loadBoneMatrix(animationData, input.vBones.x);
+  // Conditionally apply subsequent bone matrices if the weight is &gt; 0.
+  if (input.vWeights.y &gt; 0)
+  {
+    finalMatrix +=
+        input.vWeights.y * loadBoneMatrix(animationData, input.vBones.y);
+    if (input.vWeights.z &gt; 0)
+    {
+      finalMatrix +=
+          input.vWeights.z * loadBoneMatrix(animationData, input.vBones.z);
+      if (input.vWeights.w &gt; 0)
+        finalMatrix +=
+            input.vWeights.w * loadBoneMatrix(animationData, input.vBones.w);
+    }
+  }
+}</code></pre>
+
+      <h4>A Few Important Points</h4>
+
+      <ul>
+        <li>The animation texture must be a multiple of four. This allows us to calculate the row only once in the
+          vertex shader and then simply offset along U to get the four lines for each matrix.
+        </li>
+
+        <li>We actually encode the matrix into three lines to save a texture fetch, but to avoid issues with
+          non-power-of-two textures, we add in a pad texel.
+        </li>
+
+        <li>The linear offset in texels to the active animation, and the linear offset within the animation for the
+          active frame, are specified per instance.
+        </li>
+
+        <li>The bone index and bone weight information are stored (as normal) per vertex for matrix palette skinning.
+        </li>
+      </ul>
+
+      <h4>2.3.3 Geometry Variations</h4>
+
+      <p>If all characters rendered had the exact same mesh geometry, the user would immediately notice the
+        homogeneousness of the scene and her disbelief would not be suspended. To achieve more variation in character
+        meshes, we break a character into multiple pieces and provide alternate meshes. In the case of this sample, we
+        have warriors with differing armor pieces and weapons. The character mesh is broken up into these distinct
+        pieces, and each piece is instanced separately.</p>
+
+      <p>The basic method involves understanding which pieces each character instance contains. Then, we create a list
+        of characters that use a given piece. At draw time, we simply iterate over the pieces, inject proper position
+        information into the per-instance constant buffer, and draw the appropriate amount of instances.</p>
+
+      <p><a href="javascript:popUp('elementLinks/02fig05.jpg')">Figure 2-5</a> is from Autodesk's 3ds Max 9, where we
+        can see that the source mesh contains all the mesh permutations for each character. Notice that all the weapons
+        are included in the same file. They are exported as separate mesh objects but all are bound to an identical
+        skeleton. Thus we can reuse the animations from the character for all the subsections. At load time, the system
+        will generate random permutations of the sub sections to give each character a different appearance. The
+        technique supports as many mesh variations as your artists can come up with. For a real game, you might want to
+        have finer artist control over this (as opposed to random generation), which would require some work on tools or
+        on the export path.</p>
+
+      <div class="figure">
+        <a href="javascript:popUp('elementLinks/02fig05.jpg')"><img src="https://developer.download.nvidia.com/books/gpugems3/02fig05.jpg" alt="02fig05.jpg"></a>
+        <p><a href="javascript:popUp('elementLinks/02fig05.jpg')">Figure 2-5</a> The Character Mesh in 3ds Max 9 Showing
+          All Mesh Variations</p>
+      </div>
+
+      <h4>2.3.4 The Level-of-Detail System</h4>
+
+      <p>Because characters in the distance take up fewer pixels on the screen, there is no need for them to be as
+        highly tessellated as characters closer to the camera. In addition, distant characters do not need to sample
+        from the normal map, or calculate complex lighting. Thus we implement an LOD system to improve performance. The
+        technique for instancing breaks each character into a collection of mesh pieces that are instanced. We can
+        easily create an LOD system by simply adding more pieces to the instancing system. Every frame, each character
+        instance determines the LOD group that it is in by its distance from the camera. This operation happens on the
+        CPU. Then at render time, collections of each mesh piece in each LOD group are drawn. As we iterate through each
+        LOD mesh piece, we consult which instances are in that LOD group and use that piece. Thus we can update the
+        instance data buffers appropriately to render each character at the correct LOD level. See
+        <a href="javascript:popUp('elementLinks/02fig06.jpg')">Figure 2-6</a>. We also perform a simple view frustum
+        culling on the CPU to avoid sending thousands of characters behind the camera to the GPU.</p>
+
+      <div class="figure">
+        <a href="javascript:popUp('elementLinks/02fig06.jpg')"><img src="https://developer.download.nvidia.com/books/gpugems3/02fig06.jpg" alt="02fig06.jpg"></a>
+        <p><a href="javascript:popUp('elementLinks/02fig06.jpg')">Figure 2-6</a> The Layout of the LOD Data</p>
+      </div>
+
+      <p>An additional benefit of an LOD system is to reduce geometric aliasing, which would result if you were to draw
+        a highly tessellated object in the far distance such that vertices overlapped on a pixel.</p>
+
+      <h2>2.4 Other Considerations</h2>
+
+      <h4>2.4.1 Color Variations</h4>
+
+      <p>Each instance has a different "base" color, which is selectively applied to the mesh based on the alpha channel
+        of the color map. The artists have painted an alpha channel that represents the amount of custom color to blend
+        in. In the pixel shader, we lerp between the custom instance color and white based on this blend factor. This
+        allows greater variation, and it is possible to define multiple instance colors to be used across the different
+        mesh pieces.</p>
+
+      <h4>2.4.2 Performance</h4>
+
+      <p>As with any type of instancing, performance gains are seen on the CPU side. By using instancing, you free up
+        CPU processing time for other operations, such as AI or physics. Thus, the importance of this technique depends
+        on the CPU load of your game.</p>
+
+      <p>In general, any instancing technique will shift the load from the CPU to the GPU, which is a good thing,
+        because the CPU can always do more processing of your game data.</p>
+
+      <p>Performance also depends on where you set the LOD levels. If all the characters are rendered at the highest
+        LOD, then you can render many fewer characters. But as you bring the lines for far LODs closer to the camera,
+        you may see artifacts. This is a judgment call for the graphics programmer.</p>
+
+      <p>Our sample in the instanced case runs at about 34 frames/sec for 9,547 characters on an Intel Core 2 Duo 2.93
+        GHz, 2GB RAM system with an NVIDIA 8800 GTX at 1280x1024 resolution. This is with the LOD level lines set to 20,
+        60, and 100 character radiuses, respectively. This setting results in 160 instanced draw calls, compared to
+        59,726 single draw calls if you were to draw the same character meshes in a more traditional way (albeit
+        inefficiently).</p>
+
+      <p>Performance will also depend on the mesh data and the level of variety. You can increase performance with more
+        aggressive use of LOD, and you can improve quality with less aggressive use of LOD. This sample is actually
+        pixel/fill limited with so many characters; however, the balance is close and the GPU is fully loaded. As the
+        resolution lowers, the bottleneck shifts to vertex processing due to the vast numbers of GPU skinned
+        characters.</p>
+
+      <h4>2.4.3 Integration</h4>
+
+      <p>Integrating this technique is similar to the integration of a new rendering type. Most likely you would define
+        a crowd class, or a background group of animated characters. The placement of the characters in the group can be
+        specified by artists and used to populate the instance data buffer. Placement could also be defined by
+        more-complex AI.</p>
+
+      <p>The mesh data and animation data are exactly the same as for a normal hardware palette skinning implementation.
+        The only difference is that you need to preprocess the animation curves into a collection of bone matrices per
+        frame. This should most likely be a preprocessing step.</p>
+
+      <h2>2.5 Conclusion</h2>
+
+      <p>Skinned instancing is an appropriate technique for rendering massive numbers of independently animating
+        characters in real time. It makes use of many key features of the DirectX 10 API. It uses vertex texture fetch
+        to read animation data that is stored in a single texture. It also uses <tt>SV_InstanceID</tt> to index into a
+        constant buffer containing instance information (position, animation time). Finally, the system supports an
+        easy-to-implement LOD system to allow polygonal/lighting detail to be higher when appropriate and lower in the
+        distance.</p>
+
+      <h2>2.6 References</h2>
+
+      <p>Carucci, Francesco. 2005. "Inside Geometry Instancing." In <em>GPU Gems 2</em>, edited by Matt Pharr, pp 47–67.
+        Addison-Wesley.</p>
+
+      <p>Dudash, Bryan. 2005 "Technical Report: Instancing." In NVIDIA SDK 9.5. Available online at
+        <a onclick="newwindow(this)" href="http://developer.nvidia.com">http://developer.nvidia.com</a>.</p>
+
+      <p>Dudash, Bryan. 2007. "Skinned Instancing." In NVIDIA SDK 10. Available online at
+        <a onclick="newwindow(this)" href="http://developer.nvidia.com">http://developer.nvidia.com</a>.</p>
+
+      <p>Microsoft. 2007. "DirectX Documentation for C++." In Microsoft DirectX SDK (February 2007). Available online at
+        <a onclick="newwindow(this)" href="http://msdn.microsoft.com/directx">http://msdn.microsoft.com/directx</a>.</p>
+      <!-- generated html end -->       <!-- <div align="right" style=" color:#999999;">Last Update: 12:39 07/17/2009</div> -->
+    </div>
+    <div class='col-md-4'>
+      
+<ul class='nv-list'>
+    <li class="">
+      <a href="/gpugems/gpugems3/contributors">Contributors</a>
+    </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/foreword">Foreword</a>
+    </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/part-i-geometry">Part I: Geometry</a>
+    </li>
+      <li>
+        <ul>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-1-generating-complex-procedural-terrains-using-gpu">Chapter 1. Generating Complex Procedural Terrains Using the GPU</a>
+          </li>
+          <li class="active">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-2-animated-crowd-rendering">Chapter 2. Animated Crowd Rendering</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-3-directx-10-blend-shapes-breaking-limits">Chapter 3. DirectX 10 Blend Shapes: Breaking the Limits</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering">Chapter 4. Next-Generation SpeedTree Rendering</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-5-generic-adaptive-mesh-refinement">Chapter 5. Generic Adaptive Mesh Refinement</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees">Chapter 6. GPU-Generated Procedural Wind Animations for Trees</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-i-geometry/chapter-7-point-based-visualization-metaballs-gpu">Chapter 7. Point-Based Visualization of Metaballs on a GPU</a>
+          </li>
+        </ul>
+      </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/part-ii-light-and-shadows">Part II: Light and Shadows</a>
+    </li>
+      <li>
+        <ul>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-ii-light-and-shadows/chapter-8-summed-area-variance-shadow-maps">Chapter 8. Summed-Area Variance Shadow Maps</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-ii-light-and-shadows/chapter-9-interactive-cinematic-relighting-global">Chapter 9. Interactive Cinematic Relighting with Global Illumination</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-ii-light-and-shadows/chapter-10-parallel-split-shadow-maps-programmable-gpus">Chapter 10. Parallel-Split Shadow Maps on Programmable GPUs</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-ii-light-and-shadows/chapter-11-efficient-and-robust-shadow-volumes-using">Chapter 11. Efficient and Robust Shadow Volumes Using Hierarchical Occlusion Culling and Geometry Shaders</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-ii-light-and-shadows/chapter-12-high-quality-ambient-occlusion">Chapter 12. High-Quality Ambient Occlusion</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-ii-light-and-shadows/chapter-13-volumetric-light-scattering-post-process">Chapter 13. Volumetric Light Scattering as a Post-Process</a>
+          </li>
+        </ul>
+      </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/part-iii-rendering">Part III: Rendering</a>
+    </li>
+      <li>
+        <ul>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-14-advanced-techniques-realistic-real-time-skin">Chapter 14. Advanced Techniques for Realistic Real-Time Skin Rendering</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-15-playable-universal-capture">Chapter 15. Playable Universal Capture</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis">Chapter 16. Vegetation Procedural Animation and Shading in Crysis</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-17-robust-multiple-specular-reflections-and-refractions">Chapter 17. Robust Multiple Specular Reflections and Refractions</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-18-relaxed-cone-stepping-relief-mapping">Chapter 18. Relaxed Cone Stepping for Relief Mapping</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-19-deferred-shading-tabula-rasa">Chapter 19. Deferred Shading in Tabula Rasa</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iii-rendering/chapter-20-gpu-based-importance-sampling">Chapter 20. GPU-Based Importance Sampling</a>
+          </li>
+        </ul>
+      </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/part-iv-image-effects">Part IV: Image Effects</a>
+    </li>
+      <li>
+        <ul>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-21-true-impostors">Chapter 21. True Impostors</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-22-baking-normal-maps-gpu">Chapter 22. Baking Normal Maps on the GPU</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-23-high-speed-screen-particles">Chapter 23. High-Speed, Off-Screen Particles</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-24-importance-being-linear">Chapter 24. The Importance of Being Linear</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-25-rendering-vector-art-gpu">Chapter 25. Rendering Vector Art on the GPU</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-26-object-detection-color-using-gpu-real-time-video">Chapter 26. Object Detection by Color: Using the GPU for Real-Time Video Image Processing</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-27-motion-blur-post-processing-effect">Chapter 27. Motion Blur as a Post-Processing Effect</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-iv-image-effects/chapter-28-practical-post-process-depth-field">Chapter 28. Practical Post-Process Depth of Field</a>
+          </li>
+        </ul>
+      </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/part-v-physics-simulation">Part V: Physics Simulation</a>
+    </li>
+      <li>
+        <ul>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-29-real-time-rigid-body-simulation-gpus">Chapter 29. Real-Time Rigid Body Simulation on GPUs</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-30-real-time-simulation-and-rendering-3d-fluids">Chapter 30. Real-Time Simulation and Rendering of 3D Fluids</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-31-fast-n-body-simulation-cuda">Chapter 31. Fast N-Body Simulation with CUDA</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-32-broad-phase-collision-detection-cuda">Chapter 32. Broad-Phase Collision Detection with CUDA</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-33-lcp-algorithms-collision-detection-using-cuda">Chapter 33. LCP Algorithms for Collision Detection Using CUDA</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-34-signed-distance-fields-using-single-pass-gpu">Chapter 34. Signed Distance Fields Using Single-Pass GPU Scan Conversion of Tetrahedra</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-v-physics-simulation/chapter-35-fast-virus-signature-matching-gpu">Chapter 35. Fast Virus Signature Matching on the GPU</a>
+          </li>
+        </ul>
+      </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/part-vi-gpu-computing">Part VI: GPU Computing</a>
+    </li>
+      <li>
+        <ul>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-vi-gpu-computing/chapter-36-aes-encryption-and-decryption-gpu">Chapter 36. AES Encryption and Decryption on the GPU</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-vi-gpu-computing/chapter-37-efficient-random-number-generation-and-application">Chapter 37. Efficient Random Number Generation and Application Using CUDA</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-vi-gpu-computing/chapter-38-imaging-earths-subsurface-using-cuda">Chapter 38. Imaging Earth&#39;s Subsurface Using CUDA</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda">Chapter 39. Parallel Prefix Sum (Scan) with CUDA</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-vi-gpu-computing/chapter-40-incremental-computation-gaussian">Chapter 40. Incremental Computation of the Gaussian</a>
+          </li>
+          <li class="">
+            <a href="/gpugems/gpugems3/part-vi-gpu-computing/chapter-41-using-geometry-shader-compact-and-variable-length">Chapter 41. Using the Geometry Shader for Compact and Variable-Length GPU Feedback</a>
+          </li>
+        </ul>
+      </li>
+    <li class="">
+      <a href="/gpugems/gpugems3/preface">Preface</a>
+    </li>
+</ul>
+
+    </div>
+  </div>
+</div>
+
+
+
+    
+      <script src="https://developer.nvidia.com/assets/nv-developer-menu-ffcf3a9fbbcfa44378cd142c94c3fde35df0913b9c406758e34ccbdb59004471.js"></script>
+  <div id='footer' class='mt-auto'></div>
+  <div id="librarian-overlay"></div>
+<script src="https://www.nvidia.com/content/dam/en-zz/Solutions/librarian/bundle-search-prod-pub-v3.1.js"></script>
+<script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+
+  setTimeout(function () {
+    if (typeof LIBRARIAN === 'undefined') return; // Bundle blocked or failed; the nav adapter falls back to /search.
+    try {
+      LIBRARIAN.Home.mount({
+        elementId: 'librarian-overlay',
+        searchPage: false,
+        placeholder: '',
+        site: 'https://developer.nvidia.com',
+        retainFilters: true,
+        overlay: true,
+        pillsOpen: true,
+        suggestedSearchPills: ["CUDA Toolkit","cuDNN Installation Guide","Computer Vision for Self-Driving Cars","DGX SuperPOD","NVIDIA Container Toolkit","Documentation for Triton Inference Server","NeMo Framework Fundamentals","TensorRT","Download SDK Manager","NVIDIA API Guides","Omniverse Renderer Microservice","CUDA Programming Guide","vGPU","Networking Solutions","Building a RAG Powered AI Chatbot"]
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }, 1000);
+
+//]]>
+</script>
+<script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+
+  // Locales the menu library has a header and footer for (NVIDIA::Locales::MENU).
+  // Any other available locale falls back to en-US rather than lose the nav.
+  const MENU_LOCALES = ["en-US","zh-CN","ja-JP"];
+
+  const pageLocale = 'en';
+  let menuLocale = pageLocale;
+
+  if (menuLocale == 'en') {
+    menuLocale = 'en-US';
+  }
+
+  if (!MENU_LOCALES.includes(menuLocale)) {
+    menuLocale = 'en-US';
+    keepPageLang(pageLocale);
+  }
+
+  // The menu library writes its own locale into <html lang> each time the
+  // header or footer mounts. Serving the en-US fallback, that would relabel a
+  // Korean page as English for screen readers, crawlers and CSS :lang(), so
+  // the page's own locale is put back whenever it changes — and once up front,
+  // in case the library already wrote it while loading.
+  function keepPageLang(lang) {
+    const html = document.documentElement;
+    const restore = () => {
+      if (html.getAttribute('lang') !== lang) {
+        html.setAttribute('lang', lang);
+      }
+    };
+
+    restore();
+    new MutationObserver(restore).observe(html, { attributes: true, attributeFilter: ['lang'] });
+  }
+
+  function mountHeader(data = false) {
+    const headerTarget = document.getElementById('header');
+    if (!headerTarget) {
+      return;
+    }
+    let options = {
+      baseURL: window.location.origin,
+      signedIn: false,
+      locale: menuLocale
+    };
+
+    if (data) {
+      options.secondaryMenu = data;
+    }
+
+
+    options.showMembershipCardLink = true;
+
+    new NVDeveloperHeader({
+      target: headerTarget,
+      props: options
+    });
+  }
+
+  function mountFooter(data = false) {
+    const footerTarget = document.getElementById('footer');
+    if (!footerTarget) {
+      return;
+    }
+    let options = {
+      locale: menuLocale
+    };
+
+    if (data) {
+      options.menu = data;
+    }
+
+    new NVDeveloperFooter({
+      target: document.getElementById('footer'),
+      props: options
+    });
+  }
+
+  let url = 'd29g4g2dyqv443.cloudfront.net';
+  let headerMenuURL = "https://d29g4g2dyqv443.cloudfront.net/menu/en-US/header-secondary.json";
+
+  if (headerMenuURL) {
+    fetch(headerMenuURL)
+      .then(response => response.json())
+      .then(data => {
+        mountHeader(data);
+      })
+      .catch((error) => {
+        mountHeader();
+        window.nv.tracing.addError('menu', error);
+      });
+  } else {
+    mountHeader();
+  }
+
+  // The CDN's ja-JP footer is the JP TechBlog's; DevZone's ja-JP footer is the
+  // one built into the menu library.
+  if (menuLocale == 'ja-JP') {
+    mountFooter();
+  } else {
+    fetch(`https://${url}/menu/${menuLocale}/footer.json`)
+      .then(response => response.json())
+      .then(data => {
+        mountFooter(data);
+      })
+      .catch((error) => {
+        mountFooter();
+        window.nv.tracing.addError('menu', error);
+      });
+  }
+
+//]]>
+</script>
+      <script src="https://www.datadoghq-browser-agent.com/us1/v5/datadog-rum.js"></script>
+
+    
+    
+      <script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+
+  let silentAuthHost = 'www.nvidia.com';
+  let crossOriginPageUrl = `https://${silentAuthHost}/auth/hints/`;
+
+  function readHint() {
+    return new Promise((resolve) => {
+      const { origin: targetOrigin } = new URL(crossOriginPageUrl);
+
+      const iframe = document.createElement('iframe');
+      iframe.hidden = true;
+      iframe.src = crossOriginPageUrl;
+
+      function responseHandler(event) {
+        if (event.origin === targetOrigin) {
+          iframe.parentNode.removeChild(iframe);
+          return resolve(event.data);
+        }
+      }
+
+      window.addEventListener('message', responseHandler, { once: true });
+
+      iframe.onload = () => {
+        iframe.contentWindow.postMessage({ type: 'read' }, targetOrigin);
+      }
+
+      document.body.appendChild(iframe);
+    });
+  }
+
+  function writeHint(login_hint, idp_id, timestamp, sub) {
+    const { origin: targetOrigin } = new URL(crossOriginPageUrl);
+
+    const iframe = document.createElement('iframe');
+    iframe.hidden = true;
+    iframe.src = crossOriginPageUrl;
+
+    iframe.onload = () => {
+      const message = { type: 'write', login_hint, idp_id, timestamp, sub };
+      iframe.contentWindow.postMessage(message, targetOrigin);
+    }
+
+    document.body.appendChild(iframe);
+  }
+
+  function deleteHint() {
+    const { origin: targetOrigin } = new URL(crossOriginPageUrl);
+
+    const iframe = document.createElement('iframe');
+    iframe.hidden = true;
+    iframe.src = crossOriginPageUrl;
+
+    iframe.onload = () => {
+      iframe.contentWindow.postMessage({ type: 'delete' }, targetOrigin);
+    }
+
+    document.body.appendChild(iframe);
+  }
+
+
+
+//]]>
+</script>
+      <script nonce="yElm53AJKOfHYNvAqqj+6Q==">
+//<![CDATA[
+_satellite.pageBottom();
+//]]>
+</script>
+    <script src="https://api-prod.nvidia.com/search/nvidia-search-library.js"></script>
+
+    <script src="https://developer.nvidia.com/assets/nv-gallery-widget-6a00c19d1c4505340dc00a786f5084d30a5b775b2c9fd3c091439e8d79a8721a.js"></script>
+    <script src="https://developer.nvidia.com/packs/js/runtime-d9ecceac85f10c558f46.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/4692-e2ed051c68e93113bb58.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/2681-6ac336ff34441936c0fb.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/2778-e8f3c5f27fbb1956fdb2.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/9878-baa65d618824b708a55b.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/8465-f321c9c28242e4383fa8.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/4622-1cd0dbd2a0f0b5243900.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/9100-6809b4c708f35fe7358a.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/486-2975fec32bf8f25fd78c.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/8311-71b2da0387dad11f356f.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/1252-6d8bb3f37b33aca41843.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/8823-1e19fd7f5fb8f55e64fe.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/775-44c1dd3aa7ff768120bd.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/6900-50c21e37dfbc8c59195c.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/application-8488eaeee282bb1a5637.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/ls_track-d4505a41101e752062c8.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/highlight-94c491bbd748f7a71f70.js" defer="defer"></script>
+<script src="https://developer.nvidia.com/packs/js/amplitude-f72bf972d3c61983534d.js" defer="defer"></script>
+  </body>
+</html>
