@@ -566,3 +566,6 @@ Sześciu równoległych audytorów tylko do odczytu: AI i policja, ruch i świat
 
 ## GitHub Actions może otwierać PR-y (22.12, użytkownik)
 Użytkownik włączył w ustawieniach repozytorium „Allow GitHub Actions to create and approve pull requests” (G-1904). Cotygodniowe odświeżenie mapy otworzy PR dopiero po naprawie kroków wypieku (G-1906); wtedy jeden przebieg z ręki to sprawdza.
+
+## God object i god hook hunt per obszar gry (22.12, użytkownik)
+Polecenie: „Puść jednego agenta robiącego God Hook/God object Hunt w kodzie per obszar gry”. Jeden agent, tylko odczyt, 14 obszarów gry przez wszystkie pakiety. Szuka tego, czego nie łapie zapadka `tools/code-health` (ADR-0031): skupienia odpowiedzialności mimo rozmiaru w limicie. Kandydat wymaga konkretnego kosztu i próby obalenia. Raport trafi do `docs/plany/`, podział kodu dopiero po decyzji użytkownika o kolejności.
