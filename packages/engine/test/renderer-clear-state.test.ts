@@ -1,4 +1,4 @@
-import type { ActivityId, EffectDescriptor, EntityId, Transform, ViewDescriptor } from "@seki/core";
+import type { EffectDescriptor, EntityId, Transform, ViewDescriptor } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { ParticleSystem } from "../src/babylon";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
@@ -172,10 +172,8 @@ describe("the screen's effects after a clear of the renderer (G-1898)", () => {
     ["scanner", (r) => r.effects.setScanning(true)],
   ];
 
-  it.each(starts)("leaves nothing of %s in the first frame on, without a fade", (_, start) => {
+  it.each(starts)("leaves nothing of %s in the first frame on, without a fade, and plays it again in the next game", (_, start) => {
     const r = nullRenderer();
-    play(r);
-    r.clear();
     r.frame(1 / 60);
     const rest = picture(r);
     play(r);
@@ -187,5 +185,10 @@ describe("the screen's effects after a clear of the renderer (G-1898)", () => {
     r.clear();
     r.frame(1 / 60);
     expect(picture(r)).toEqual(rest);
+    // In the next game it plays as in the first one: no part of it believes it is still on.
+    play(r);
+    start(r);
+    for (let i = 0; i < 2; i++) r.frame(1 / 60);
+    expect(picture(r)).not.toEqual(calm);
   });
 });
