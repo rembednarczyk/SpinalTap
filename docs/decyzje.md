@@ -689,3 +689,7 @@ Użytkownik: „Tak, wpisz Seki 27 lat”. Wiek jest kanonem: trafia do karty po
 ## Nowe cieniowanie postaci za przełącznikiem (22.12)
 Użytkownik: „Tak, zbuduj nowe cieniowanie za przełącznikiem i pokaż film”.
 - ADR-0142, etapy C0–C3: wszystkie postacie z tłumem i wrogami, parametr `?shading=sheet`, bez zmian dla gracza. Włączenie (C4) dopiero po zgodzie na film.
+
+## Skaner a auta potrącające Seki (22.12)
+Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”.
+- ADR-0136, bramka 5: próg 90% rzutów dotyczy tylko stania na pasie. Przy przechodzeniu skaner jest zaletą (zmierzone 66%). Etapy od 6 odblokowane.

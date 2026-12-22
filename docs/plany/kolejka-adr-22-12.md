@@ -18,7 +18,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 ## Kolejność
 | Lp. | Krok | Etap | Zakres | Rozmiar | Zależy od | Obszar |
 |---|---|---|---|---|---|---|
-| 2 | 1 | 0136 0 | dokończenie sondy: punkty 2 i 5 dla ruchu | S | przebieg w toku | sim |
+| 2 | 1 | 0136 0 | sonda gotowa (PR #2024), bramki 1, 2 i 5 spełnione | S | nic | sim |
 | 3 | 2 | 0125 4b2a | obraz ciężkiego ciosu, trzech kopnięć i uniku | M | nic; przed P2 z H1 | engine/ui/tools |
 | 4 | 2 | 0125 4b2b1 | klipy ciosów NPC | S | 4b2a | engine/ui/tools |
 | 5 | 2 | 0125 4b2b2 | osiłek w trzech miejscach i zaczepka | M | 4b2b1 | sim i engine |
@@ -82,7 +82,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 63 | 6 | 0133 P6 | zatrzymanie i postój, art. 49 | S | nic | sim |
 | 64 | 6 | 0133 P7 | trolejbus odjeżdża z przystanku | S | P3b | sim |
 | 65 | 6 | 0136 5 | wspólny opis uderzającego | M | 0136 4b | sim |
-| 66 | 6 | 0136 6 | `strikePlayer`: obrażenia i rzut | M | 0136 2, 3, 5 i bramki 2 oraz 5 | sim |
+| 66 | 6 | 0136 6 | `strikePlayer`: obrażenia i rzut | M | 0136 2, 3, 5 (bramki spełnione 22.12) | sim |
 | 67 | 6 | 0136 7 | czynności i komendy w locie, dwa PR-y | M i M | 0136 6 | sim |
 | 68 | 6 | 0136 8 | wrogowie czekają | S | 0136 6 | sim |
 | 69 | 6 | 0136 10 | ruch uliczny i spłoszone auta | L | 0136 6; po H5, bo te same pliki | sim |

@@ -147,7 +147,7 @@ Sonda niczego nie zmienia w grze: odczytuje prędkość w chwili zachodzenia obr
 2. **Wejście pod auto:** 100 przejść przez Grafa i al. Tysiąclecia przy odstępach 2–25 m, osobno dla ruchu i radiowozu. Bramka: przy odstępie do 6 m od auta jadącego co najmniej 45 km/h co najmniej 80 na 100 wejść daje 5 m/s lub więcej.
 3. **Jak często radiowozy naprawdę ją trafiają:** 10 minut pościgu pieszo ulicą, liczba uderzeń i ich prędkości. Zmierzone 22.12, mediana 0. Użytkownik przyjął, że radiowóz mimo to zawsze hamuje.
 4. **Strzelanina na ulicy:** 10 minut, uderzenia aut spłoszonych i pozostałych. To punkt odniesienia dla §4.
-5. **Skaner i przyspieszenie:** punkt 2 powtórzony w zwolnionym czasie, z tym samym odstępem w chwili wejścia na pas. Bramka dla skanera (przyjęte): co najmniej 90 na 100 wejść, które bez niego kończą się rzutem, dalej kończy się rzutem, a mediana HP to co najmniej połowa mediany bez skanera (obliczone 62% przy 50 km/h). Do tego punkt 1 w 15 s po skanerze: 0 uderzeń. Dla przyspieszenia raport podaje samą liczbę.
+5. **Skaner i przyspieszenie:** punkt 2 powtórzony w zwolnionym czasie, z tym samym odstępem w chwili wejścia na pas. Bramka dla skanera (użytkownik, 22.12): gdy Seki staje na pasie, co najmniej 90 na 100 wejść, które bez niego kończą się rzutem, dalej kończy się rzutem, a mediana HP to co najmniej połowa mediany bez skanera. Gdy przechodzi, raport podaje samą liczbę, bo skaner ma jej pozwalać częściej zejść. Do tego punkt 1 w 15 s po skanerze: 0 uderzeń. Dla przyspieszenia raport podaje samą liczbę.
 
 Wynik poza bramką 1, 2 albo 5 zatrzymuje etapy od 6. Etapy 1, 3 i 4 mogą iść wcześniej, bo naprawiają dzisiejsze błędy i niczego nie włączają.
 
@@ -163,7 +163,7 @@ Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów wedł
 - Auto, które się na niej zatrzymuje w karencji, staje w miejscu bez drogi hamowania. Wygląda to twardo, ale jest czytelne.
 - W strzelaninie więcej aut stoi, więc ulica się korkuje, dopóki trwa ogień.
 - Radiowozy potrącają bardzo rzadko (mediana 0 na 10 minut pościgu). Groźny jest ruch uliczny.
-- Skaner zmniejsza obrażenia od auta, ale nie chroni przed rzutem ani śmiercią.
+- Skaner zmniejsza obrażenia od auta i daje więcej czasu na zejście z pasa. Kto na pasie zostaje, tego auto rzuca tak samo, także na śmierć.
 - Koszt: około 20 PR-ów, większość małych i niewidocznych do etapu 14.
 
 ## Ryzyka i sprawy otwarte
@@ -195,20 +195,20 @@ Sonda: `sim/test/audit/player-strike.audit.ts` (komendy i czasy w nagłówku), z
 | 3. Te same przebiegi, auta ruchu | 1 (1–1) / 6 (4–9) / 1 (1–4); 18–45 km/h, 2–22 HP | nie powtarzano | jak wyżej | bez progu |
 | **4. Strzelanina, 10 min**, auta spłoszone, w tej samej kolejności | 0 (0–1) / 2 (0–2) / 2 (2–3); 21–43 km/h | 0 (0–2) / 2 (1–3) / 3 (2–4); 22–46 km/h | 1 przebieg na sposób ruchu | bez progu, punkt odniesienia dla §4 |
 | 4. Auta pozostałe | 0 (0–1) / 1 (0–2) / 1 (1–1); 19–41 km/h | 0 (0–0) / 0 (0–1) / 1 (0–2); 20–33 km/h | jak wyżej | bez progu |
-| **5. Skaner, ruch, przechodzi** | rzutem zostaje 66% (65–68), HP 16 wobec 17 | 66% (63–67), HP 16 wobec 17 | 67–74 rzutów bez skanera | **Niespełniona:** wymagane 90%. Warunek HP spełniony |
-| 5. Skaner, ruch, staje na pasie | 100% (100–100), HP 16 wobec 17 | 100% (100–100), HP 16 wobec 17 | 67–74 | spełniona, ale tylko dla tej, która się zatrzymuje |
+| **5. Skaner, ruch, przechodzi** | rzutem zostaje 66% (65–68), HP 16 wobec 17 | 66% (63–67), HP 16 wobec 17 | 67–74 rzutów bez skanera | bez progu od 22.12 (decyzja użytkownika) |
+| 5. Skaner, ruch, staje na pasie | 100% (100–100), HP 16 wobec 17 | 100% (100–100), HP 16 wobec 17 | 67–74 | **Spełniona** |
 | 5. Skaner, radiowóz | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | **Niczego nie dowodzi:** radiowozy nie zwalniają (G-1863), do powtórzenia po etapie 4 |
 | 5. Do 15 s po skanerze, punkt 1, ruch | 0 uderzeń (0–0) | 0 (0–0) | 100 | **Spełniona** |
 | 5. Przyspieszenie, ruch, przechodzi | rzutem zostaje 0% (0–0) | 0% (0–0) | 67–74 | sama liczba |
 
 Uwagi do pomiaru:
-- **Bramka 5 dla skanera nie jest spełniona, gdy Seki przechodzi przez jezdnię**, więc według tej sekcji etapy od 6 stoją do rozstrzygnięcia. Seki idzie w skanerze zwykłym tempem, a auto jedzie wolniej, więc zdąży zejść. Po #2016 z rzutów bez skanera 13% (6–16) mija ją bez styku, a reszta utraconych to styk bez szkody (unik z §5.1, bok albo poniżej 5 m/s), ani razu potknięcie. Gdy staje na pasie, prędkość własna auta wystarcza do rzutu zawsze.
+- **Skaner, gdy Seki przechodzi:** Seki idzie w skanerze zwykłym tempem, a auto jedzie wolniej, więc zdąży zejść. Po #2016 z rzutów bez skanera 13% (6–16) mija ją bez styku, a reszta utraconych to styk bez szkody (unik z §5.1, bok albo poniżej 5 m/s), ani razu potknięcie. Gdy staje na pasie, prędkość własna auta wystarcza do rzutu zawsze.
 - **Pościg:** Tessen przez cały czas zna jej miejsce, zdrowie jest uzupełniane, poziom poszukiwania to po 1/3 czasu 1, 2 i 3. Radiowóz jadący od 5 m/s był do 30 m od niej przez 45, 47 i 16 s z 600 (mediany trzech sposobów biegu). W śladzie przebiegu radiowozy jadą tam, gdzie była, stają kilkadziesiąt metrów od niej i wysadzają załogę.
 - **Prędkość aut:** ruch na tych ulicach jedzie zwykle 39–44 km/h, a 45 i więcej tylko przy nadrabianiu rozkładu, dlatego punkt 2 mierzono tam, gdzie to robi. Radiowozy jechały 45–63 km/h (mediana 52). Ich 100 prób pochodzi z ok. 28 przejazdów tymi samymi trasami, więc ziarna mało się różnią.
 - **Droga zatrzymania w punkcie 1** to droga, na jaką planuje kierowca: ruch z reakcją 1 s i 6 m/s², radiowóz z 4 m/s² i miejscem, które zostawia przed człowiekiem.
 - **Uderzenie jest słabsze niż w §5.3** (z 2 m przy 50 km/h 41 zamiast 45 km/h), bo kierowca hamuje już, gdy Seki jest 0,35 m obok jego toru.
 
-**Bramka 5 wraca do użytkownika (22.12).** Propozycja: uznać różnicę za zamierzoną. Skaner daje jej więcej czasu na zejście, a gdy zostaje na pasie, auto rzuca nią zawsze i z prawie tą samą szkodą. Nowe brzmienie bramki: stojąc na pasie co najmniej 90 na 100 rzutów (zmierzone 100) i co najmniej połowa HP (zmierzone 16 z 17), przechodząc sama liczba. Do odpowiedzi etapy od 6 stoją.
+**Bramka 5 rozstrzygnięta (22.12).** Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”. Próg 90% dotyczy tylko stania na pasie (zmierzone 100%, 16 HP wobec 17), a przechodzenie podaje się jako liczbę (66%). Bramki 1, 2 i 5 są spełnione, więc etapy od 6 mogą iść w kolejności niżej. Radiowozy powtarza się po etapie 4a.
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
 
@@ -253,6 +253,5 @@ Rozstrzygnięte w regułach: wczytanie i zapis (§11), pauza i menu w locie (§9
 ### Zapis i złoty hash
 Schemat bez zmian. Oba hashe (`determinism`, `determinism-cars`) bez zmian: w pierwszym nie ma aut, w drugim Seki siedzi za kierownicą i nie używa skanera. Zgody na zmianę nie ma. Gdy któryś się ruszy, autor najpierw szuka błędu.
 ### Czego nie wiadomo
-- Czy użytkownik przyjmuje nowe brzmienie bramki 5 dla skanera (wyżej).
 - Czy 3,5–4,5 s bez kontroli przy 50 km/h nie jest za długo. Ocenia użytkownik po etapie 14.
 - Jak wygląda Seki pod ragdollem (spódnica, włosy, broń). Rozstrzygają zrzuty etapu 12.
