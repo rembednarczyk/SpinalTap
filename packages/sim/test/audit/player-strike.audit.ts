@@ -12,8 +12,8 @@ import { KMH, type Kind, type Meeting, type Run, STEP, type Slow, type Target, t
  *   VITEST_MAX_WORKERS=2 pnpm exec vitest run --config packages/sim/test/audit/player-strike.config.ts -t "the probe itself"  (0.5 min)
  *   ... -t "punkt 1,"                      11 min      ... -t "15 s po skanerze"               12-23 min
  *   ... -t "punkt (2|5).*police"            1.5 min    ... -t "punkt 3"                        17 min
- *   ... -t "punkt (2|5).*traffic.*cross"   30-45 min   ... -t "punkt 4"                        12-18 min
- *   ... -t "punkt (2|5).*traffic.*stand"   30-45 min
+ *   ... -t "punkt (2|5).*traffic.*cross"   30-48 min   ... -t "punkt 4"                        12-18 min
+ *   ... -t "punkt (2|5).*traffic.*stand"   30-48 min
  * Points 2 and 5 share their entries, so they go together. Stage 15 (the strikes on): the same with `PLAYER_STRIKES=1`;
  * the hits are then the game's events and her real loss of health. It reads the cars' driving as it finds it: after
  * stage 4 (patrol cars slowed too) only `paceOf` in `strike-scenes.ts` changes.

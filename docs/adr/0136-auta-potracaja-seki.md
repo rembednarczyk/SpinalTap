@@ -155,6 +155,35 @@ Sonda niczego nie zmienia w grze: odczytuje prędkość w chwili zachodzenia obr
 
 Wynik poza bramką 1, 2 albo 5 zatrzymuje etapy od 6. Etapy 1, 3 i 4 mogą iść wcześniej, bo naprawiają dzisiejsze błędy i niczego nie włączają.
 
+#### Wyniki etapu 0 (22.12)
+Sonda: `sim/test/audit/player-strike.audit.ts` (komendy i czasy w nagłówku), ziarna 3, 5 i 9, od 10:00, bez tłumu, Grafa i al. Tysiąclecia. „Przed” to gra z `origin/main` 0e241c0f, „po” z 12bc0e99, czyli z #2016 (ADR-0133 P2b2), który zmienia jazdę ruchu ulicznego. Po nim powtórzono punkty 2, 4 i 5 dla ruchu, reszta jest z „przed”. Wszystkie liczby zmierzone: mediana, w nawiasie zakres po ziarnach. HP przy poziomie normalnym i pancerzu 3. Sprawdzian sondy: auto dokładnie 50 km/h daje jeden rzut przy 50 km/h i 26 HP, przejazd 0,1 m obok niej nic.
+
+| Punkt | Przed #2016 | Po #2016 | Prób na ziarno | Bramka |
+|---|---|---|---|---|
+| **1. Widoczna z daleka** | ruch 0 uderzeń (0–0), radiowóz 0 (0–0) | nie powtarzano | 100 i 100 | **Spełniona** |
+| **2. Ruch**, wejście 2–6 m przed auto jadące od 45 km/h, przechodzi | 92% (92–95), 33 km/h | 92% (91–92), 33 km/h | 92–100 | **Spełniona** |
+| 2. Ruch, to samo, ale staje na pasie | 100% (99–100), 33 km/h | 98% (98–99), 33 km/h | 92–100 | spełniona |
+| **2. Radiowóz** na sygnale, przechodzi | 95% (93–96), 38 km/h | nie powtarzano | 100 | **Spełniona** |
+| 2. Radiowóz, staje na pasie | 97% (95–98), 37 km/h | nie powtarzano | 100 | spełniona |
+| 2. Przechodzi z dalszego odstępu, ruch | 6,5 m i dalej: 0% (0–0) | 0% (0–0) | 91–97 | bez progu |
+| 2. Przechodzi z dalszego odstępu, radiowóz | 6,5–10 m: 25% (11–33), dalej 0% (0–0) | nie powtarzano | 96–97 | bez progu |
+| **3. Pościg pieszo, 10 min**, uderzenia radiowozów: środkiem pasa / zygzakiem przez całą ulicę / zygzakiem na 80 m | 0 (0–0) / 0 (0–1) / 0 (0–0) | nie powtarzano | 1 przebieg na sposób biegu | **Mediana 0, więc etap 9 czeka na decyzję użytkownika.** W 90 minutach jedno uderzenie: 19 km/h, 3 HP |
+| 3. Te same przebiegi, auta ruchu | 1 (1–1) / 6 (4–9) / 1 (1–4); 18–45 km/h, 2–22 HP | nie powtarzano | jak wyżej | bez progu |
+| **4. Strzelanina, 10 min**, auta spłoszone, w tej samej kolejności | 0 (0–1) / 2 (0–2) / 2 (2–3); 21–43 km/h | 0 (0–2) / 2 (1–3) / 3 (2–4); 22–46 km/h | 1 przebieg na sposób ruchu | bez progu, punkt odniesienia dla §4 |
+| 4. Auta pozostałe | 0 (0–1) / 1 (0–2) / 1 (1–1); 19–41 km/h | 0 (0–0) / 0 (0–1) / 1 (0–2); 20–33 km/h | jak wyżej | bez progu |
+| **5. Skaner, ruch, przechodzi** | rzutem zostaje 66% (65–68), HP 16 wobec 17 | 66% (63–67), HP 16 wobec 17 | 67–74 rzutów bez skanera | **Niespełniona:** wymagane 90%. Warunek HP spełniony |
+| 5. Skaner, ruch, staje na pasie | 100% (100–100), HP 16 wobec 17 | 100% (100–100), HP 16 wobec 17 | 67–74 | spełniona, ale tylko dla tej, która się zatrzymuje |
+| 5. Skaner, radiowóz | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | **Niczego nie dowodzi:** radiowozy nie zwalniają (G-1863), do powtórzenia po etapie 4 |
+| 5. Do 15 s po skanerze, punkt 1, ruch | 0 uderzeń (0–0) | 0 (0–0) | 100 | **Spełniona** |
+| 5. Przyspieszenie, ruch, przechodzi | rzutem zostaje 0% (0–0) | 0% (0–0) | 67–74 | sama liczba |
+
+Uwagi do pomiaru:
+- **Bramka 5 dla skanera nie jest spełniona, gdy Seki przechodzi przez jezdnię**, więc według tej sekcji etapy od 6 stoją do rozstrzygnięcia. Seki idzie w skanerze zwykłym tempem, a auto jedzie wolniej, więc zdąży zejść. Po #2016 z rzutów bez skanera 13% (6–16) mija ją bez styku, a reszta utraconych to styk bez szkody (unik z §5.1, bok albo poniżej 5 m/s), ani razu potknięcie. Gdy staje na pasie, prędkość własna auta wystarcza do rzutu zawsze.
+- **Pościg:** Tessen przez cały czas zna jej miejsce, zdrowie jest uzupełniane, poziom poszukiwania to po 1/3 czasu 1, 2 i 3. Radiowóz jadący od 5 m/s był do 30 m od niej przez 45, 47 i 16 s z 600 (mediany trzech sposobów biegu). W śladzie przebiegu radiowozy jadą tam, gdzie była, stają kilkadziesiąt metrów od niej i wysadzają załogę.
+- **Prędkość aut:** ruch na tych ulicach jedzie zwykle 39–44 km/h, a 45 i więcej tylko przy nadrabianiu rozkładu, dlatego punkt 2 mierzono tam, gdzie to robi. Radiowozy jechały 45–63 km/h (mediana 52). Ich 100 prób pochodzi z ok. 28 przejazdów tymi samymi trasami, więc ziarna mało się różnią.
+- **Droga zatrzymania w punkcie 1** to droga, na jaką planuje kierowca: ruch z reakcją 1 s i 6 m/s², radiowóz z 4 m/s² i miejscem, które zostawia przed człowiekiem.
+- **Uderzenie jest słabsze niż w §5.3** (z 2 m przy 50 km/h 41 zamiast 45 km/h), bo kierowca hamuje już, gdy Seki jest 0,35 m obok jego toru.
+
 **Cele etapu 15** (mediana trzech ziaren): 0 potrąceń w 10 minut spaceru chodnikami, 0 przy czekaniu na odstęp 25 m, 0 od spłoszonych aut w strzelaninie, bramka 5 dalej spełniona, 0 bez klaksonu, syreny albo widocznego auta w ostatniej sekundzie, chyba że weszła w drogę zatrzymania.
 
 ## Gdzie rozstrzygnięto uwagi recenzentów
