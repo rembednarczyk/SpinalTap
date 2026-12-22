@@ -2,7 +2,7 @@ import { WakeController } from "./wake-controller";
 import { type DomainEvents, type EventBus, type SaveSnapshot, formatClock, typicalWeather, weatherAt } from "@seki/core";
 import type { NarrativeRuntime } from "@seki/narrative";
 import { SIM_HZ } from "@seki/sim";
-import type { RadioStationId, Screen } from "@seki/ui";
+import { type RadioStationId, type Screen, patchUi } from "@seki/ui";
 import { bindHaptics } from "../haptics";
 import { bindEventPresenter } from "../event-presenter";
 import { stationOfDistrict } from "../metro";
@@ -140,7 +140,12 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const { ui, audio, render } = deps;
   const panels = createPanels(() => controllers);
   // The prompt as the simulation holds it, not the last event: after a load that event was the old game's.
-  const focus = focusOf(deps.onFocusChange, s.inControl, () => showPrompt(ui, sim().session.focusPrompt));
+  // It settles as a panel opens or closes, so the UI hears there what the panels keep shut.
+  const focusChanged = (wantsPointer: boolean): void => {
+    patchUi(ui, panels.blocks);
+    deps.onFocusChange?.(wantsPointer);
+  };
+  const focus = focusOf(focusChanged, s.inControl, () => showPrompt(ui, sim().session.focusPrompt));
   const hints = new HintSync({ bus, sim, ui, host: deps.hints, touch: deps.touch });
   // A shopkeeper's talk ends in the counter when its shop line is picked (ADR-0101, 13.12).
   const dialogue = new DialogueController({ bus, narrative: s.narrative, sim, ui, render, audio, focus, openShop: (shopId, id) => shop.open(shopId, id) });
@@ -208,6 +213,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
     wave2,
     panels: {
       screen: s.screen,
+      blocks: () => panels.blocks,
       talking: () => panels.anyOpen("holdsBanners"),
       riding: () => travel.metro.riding,
       characterOpen: () => character.isOpen,

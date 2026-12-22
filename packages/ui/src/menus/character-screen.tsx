@@ -93,7 +93,7 @@ export const CharacterScreen = () => {
   const toggle = useUi((s) => s.toggleCharacter);
   const show = useUi((s) => s.showCharacterTab);
   const close = useUi((s) => s.closeCharacter);
-  const modal = useUi((s) => s.dialogue !== null || s.shopOpen || s.loot !== null);
+  const blocked = useUi((s) => s.menusBlocked);
   const eddies = useUi((s) => s.eddies);
   const intents = useCharacterIntents();
   const ammo = useUi((s) => s.ammo);
@@ -104,7 +104,7 @@ export const CharacterScreen = () => {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (modal) return;
+      if (blocked) return;
       const target = KEYS[e.code];
       if (target) {
         e.preventDefault();
@@ -120,7 +120,7 @@ export const CharacterScreen = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [modal, toggle, show, close, tab]);
+  }, [blocked, toggle, show, close, tab]);
 
   // The app hears about every open, tab change and close, whoever made it.
   const told = useRef<CharacterTab | null>(null);

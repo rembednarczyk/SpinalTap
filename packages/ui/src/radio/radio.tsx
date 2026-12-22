@@ -9,7 +9,7 @@ export const RADIO_KEY = "KeyB";
 /** B switches to the next station while playing with no panel on screen. */
 export const RadioKey = () => {
   const intents = useRadioIntents();
-  const free = useUi((s) => s.screen === "playing" && s.dialogue === null && !s.shopOpen && s.loot === null && s.characterTab === null && s.breach === null && s.metroMap === null);
+  const free = useUi((s) => s.screen === "playing" && !s.controlBlocked);
   useEffect(() => {
     if (!free) return;
     const onKey = (e: KeyboardEvent) => {
