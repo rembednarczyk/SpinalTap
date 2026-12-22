@@ -6111,6 +6111,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
+### G-1965 main-check zgłasza czerwony main, gdy test padł z braku pamięci albo czasu na przeciążonej maszynie
+- Ważność: S3 · Zasięg: średni
+- Opis: Po scaleniu #1991 (22.12 09:16) main-check dał kod 12: dwa testy vehicle-glass-plates po 33 i 22 s przy limicie 20 s i dwa procesy zabite SIGKILL (dmesg: brak pamięci w cgroup) przy obciążeniu 65 na 4 rdzeniach. Ten sam plik osobno 10/10, w CI najwolniejszy test 3,7 s. Fałszywy alarm wstrzymuje scalanie. Propozycja: przekroczony czas albo SIGKILL to wynik nierozstrzygnięty (kod 13), powtórka samych takich plików w jednym procesie, a dopiero jej porażka to czerwony main; prawdziwa asercja zostaje kodem 12 od razu. Strażnik: test main-check na atrapie z asercją, przekroczonym czasem i SIGKILL.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
