@@ -131,8 +131,8 @@ describe("a shot into a patrol car with its crew in it on a call (G-1893)", () =
 });
 
 describe("a patrol car back on the hunt after its call (G-1896)", () => {
-  /** Its crew all at its doors or dead, Tessen hunts her, seen 120 m on along the lane: its stages then, and the most of its own men out on its next stop. */
-  const again = (seed: number, dead: readonly number[]): { stages: Set<string>; out: number } => {
+  /** Its crew all at its doors or dead, Tessen hunts her, seen 120 m on along the lane: its stages then, and the most of its own men out on its next stop, `seconds` at most. */
+  const again = (seed: number, dead: readonly number[], seconds = 60): { stages: Set<string>; out: number } => {
     const sim = secured(seed, dead);
     const getting = (): boolean => unitOf(sim)!.crew.every((k) => unitOf(sim)!.acts.some((a) => a.key === k));
     expect(until(sim, () => stage(sim) === "remount" && getting())).toBe(true);
@@ -140,7 +140,7 @@ describe("a patrol car back on the hunt after its call (G-1896)", () => {
     const run = { stages: new Set<string>(), out: 0 };
     const far = pastCall(sim, 120);
     beforeCar(sim, 40);
-    for (let i = 0; i < 60 * 60; i++) {
+    for (let i = 0; i < seconds * 60; i++) {
       hunted(sim, far);
       sim.step();
       const u = sim.session.police.units.find((o) => o.id === id);
@@ -152,13 +152,13 @@ describe("a patrol car back on the hunt after its call (G-1896)", () => {
     return run;
   };
 
-  it("with its crew dead goes after nobody and lets out no new one (seeds 9, 17)", () => {
-    for (const seed of [9, 17]) {
-      const run = again(seed, [0, 1]);
+  for (const seed of [9, 17])
+    it(`with its crew dead goes after nobody and lets out no new one (seed ${seed})`, () => {
+      // It set off at the end of its 2 s of `remount` before the change.
+      const run = again(seed, [0, 1], 8);
       expect(run.out).toBe(0);
-      expect(run.stages.has("respond")).toBe(false);
-    }
-  });
+      expect([...run.stages]).toEqual(["remount", "return"]);
+    });
 
   it("drives nowhere: it stands while she looks at it, off the street once she does not, nobody at its wheel (seed 9)", () => {
     const sim = back(9, [0, 1]);
