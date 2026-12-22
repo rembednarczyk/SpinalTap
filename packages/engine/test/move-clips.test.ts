@@ -1,0 +1,198 @@
+import type { MeleeMove, Transform } from "@seki/core";
+import { DODGE_TIME as SIM_DODGE_TIME } from "@seki/sim";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { describe, expect, it } from "vitest";
+import { Scene, Vector3 } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { type CharacterRig, animateRig, buildHeroine, startDeath, startStagger, startSwing } from "../src/renderer/characters";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { DODGE_TIME, MOVE_IMPACT, type MoveClipId, dodgeWeight, moveClipOf, moveTime, takeMoves } from "../src/renderer/clips/move-clips";
+import { swingEnd } from "../src/renderer/melee-timing";
+
+/*
+ * The heavy blow, the kicks and the sidestep dodge from their own clips (ADR-0125 4b2a): each lands
+ * when the simulation's blow does, on the figure itself; the feet stay on the ground; the dodge is
+ * over with the simulation's; and what ends a blow in the simulation ends its clip.
+ */
+
+const scene = new Scene(new NullEngine());
+const materials = new ToonMaterials(scene);
+const DT = 1 / 60;
+/** One frame of the clips (30 a second): how near the blow has to land. */
+const FRAME = 1 / 30;
+
+interface Motion {
+  readonly speed?: number;
+  readonly air?: number;
+  readonly guard?: number;
+}
+const frame = (r: CharacterRig, { speed = 0, air, guard = 0 }: Motion = {}): void => {
+  animateRig(r, speed, DT, 0, { guard }, air === undefined ? {} : { air });
+  poseLegsFromClips(r, { x: 0, z: 0 }, speed, DT, 0);
+  poseBodyFromClips(r, speed, DT, 0);
+};
+const fighter = (name: string, motion?: Motion): CharacterRig => {
+  const r = buildHeroine(scene, materials, name);
+  r.melee = true;
+  r.fists = true;
+  for (let i = 0; i < 60; i++) frame(r, motion);
+  return r;
+};
+const at = (r: CharacterRig, n: CharacterRig["wristR"], along = 0): Vector3 => {
+  r.root.computeWorldMatrix(true);
+  return Vector3.TransformCoordinates(new Vector3(0, -along, 0), n.computeWorldMatrix(true));
+};
+/** The shin's length (m): a foot is this far down the knee. */
+const SHIN = 0.42;
+const STANDING: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
+
+/** The blows with a clip, whose they are, the simulation's times for them and how she moves. */
+const BLOWS: readonly { readonly id: MoveClipId; readonly move: MeleeMove; readonly own: boolean; readonly windup: number; readonly recovery: number; readonly motion: Motion; readonly limb: (r: CharacterRig) => Vector3 }[] = [
+  { id: "uppercut", move: "heavy", own: true, windup: 0.45, recovery: 0.7, motion: {}, limb: (r) => at(r, r.wristR) },
+  { id: "kickKnee", move: "kick", own: true, windup: 0.3, recovery: 0.65, motion: { speed: 6 }, limb: (r) => at(r, r.kneeL) },
+  { id: "kickFlying", move: "kick", own: true, windup: 0.3, recovery: 0.65, motion: { air: 1 }, limb: (r) => at(r, r.kneeL, SHIN) },
+  { id: "kickRound", move: "kick", own: false, windup: 0.45, recovery: 0.65, motion: {}, limb: (r) => at(r, r.kneeL, SHIN) },
+];
+
+describe("the clip of each move (ADR-0125 4b2a)", () => {
+  it("a heavy blow, a kick at a sprint, off the ground and an NPC's each have their own", () => {
+    expect(moveClipOf("heavy", true, false)).toBe("uppercut");
+    expect(moveClipOf("heavy", true, true)).toBe("uppercut");
+    expect(moveClipOf("kick", true, false)).toBe("kickKnee");
+    expect(moveClipOf("kick", false, false)).toBe("kickRound");
+    expect(moveClipOf("kick", true, true)).toBe("kickFlying");
+    expect(new Set(BLOWS.map((b) => b.id)).size).toBe(4);
+  });
+
+  it.each(BLOWS)("$id: the limb is furthest out within a frame of the simulation's blow", ({ id, move, own, windup, recovery, motion, limb }) => {
+    expect(moveTime(id, windup, windup, recovery)).toBeCloseTo(MOVE_IMPACT[id], 6);
+    expect(moveTime(id, 0, windup, recovery)).toBe(0);
+    expect(moveTime(id, swingEnd(windup, recovery), windup, recovery)).toBeCloseTo(BODY_CLIPS[id].cycle, 6);
+    // On the figure: the limb's way out, frame by frame, against its stance's.
+    const r = fighter(id, motion);
+    const rest = limb(r).z;
+    startSwing(r, 2, windup, recovery, { move, own });
+    const way: { readonly t: number; readonly z: number; readonly y: number }[] = [];
+    for (let t = DT; t < windup + 0.2; t += DT) {
+      frame(r, motion);
+      const p = limb(r);
+      way.push({ t, z: p.z, y: p.y });
+    }
+    // The uppercut is thrown from its lowest point up to the top.
+    const low = way.reduce((a, b) => (b.y < a.y ? b : a));
+    const reach = id === "uppercut" ? way.filter((p) => p.t > low.t) : way;
+    const most = Math.max(...reach.map((p) => p.z));
+    // Far past the stance; the uppercut's fist goes up more than out, from the hip to over her head.
+    if (id === "uppercut") expect(Math.max(...reach.map((p) => p.y))).toBeGreaterThan(low.y + 0.9);
+    else expect(most).toBeGreaterThan(rest + 0.15);
+    // Out to the millimetre-flat top of its way within a frame of the windup's end.
+    const out = reach.filter((p) => p.z > most - 0.02).map((p) => Math.abs(p.t - windup));
+    expect(Math.min(...out)).toBeLessThanOrEqual(FRAME + 1e-6);
+  });
+
+  it("standing, no foot goes under the ground in the heavy blow, the roundhouse and the dodge", () => {
+    const lowest = (r: CharacterRig): number => Math.min(at(r, r.kneeL, SHIN).y, at(r, r.kneeR, SHIN).y);
+    for (const { id, move, own, windup, recovery } of BLOWS.filter((b) => b.id === "uppercut" || b.id === "kickRound")) {
+      const r = fighter(`ground-${id}`);
+      const ground = lowest(buildHeroine(scene, materials, `plain-${id}`));
+      startSwing(r, 2, windup, recovery, { move, own });
+      for (let t = 0; t < windup + recovery; t += DT) {
+        frame(r);
+        expect(lowest(r), `${id} at ${t.toFixed(2)} s`).toBeGreaterThan(ground - 0.015);
+      }
+    }
+    const r = fighter("ground-dodge");
+    const ground = lowest(buildHeroine(scene, materials, "plain-dodge"));
+    for (let t = 0; t < DODGE_TIME; t += DT) {
+      takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
+      frame(r, { guard: 1 });
+      expect(lowest(r), `dodge at ${t.toFixed(2)} s`).toBeGreaterThan(ground - 0.015);
+    }
+  });
+
+  it("a gunner whose magazine ran dry kicks with the gun kept in its hands, and its blow ends", () => {
+    const gunner = (name: string): CharacterRig => {
+      const g = buildHeroine(scene, materials, name);
+      for (let i = 0; i < 60; i++) frame(g);
+      return g;
+    };
+    const [r, twin] = [gunner("dry"), gunner("dry")];
+    startSwing(r, 2, 0.45, 0.65, { move: "kick", own: false });
+    for (let t = 0; t < 0.45; t += DT) for (const g of [r, twin]) frame(g);
+    expect(at(r, r.kneeL, SHIN).z).toBeGreaterThan(at(twin, twin.kneeL, SHIN).z + 0.5);
+    expect(r.elbowR.rotation.x).toBeCloseTo(twin.elbowR.rotation.x, 3);
+    for (let t = 0; t < 0.75; t += DT) frame(r);
+    expect(r.swing).toBeNull();
+  });
+});
+
+describe("the sidestep dodge's clip (ADR-0125 4b2a)", () => {
+  it("lasts as long as the simulation's step and is gone at its end", () => {
+    expect(DODGE_TIME).toBe(SIM_DODGE_TIME);
+    expect(dodgeWeight(0)).toBe(0);
+    expect(dodgeWeight(DODGE_TIME / 2)).toBe(1);
+    expect(dodgeWeight(DODGE_TIME - 0.02)).toBeGreaterThan(0);
+    expect(dodgeWeight(DODGE_TIME)).toBe(0);
+  });
+
+  it("ducks the head under a blow, towards the side she steps to, and she stands in the guard again after it", () => {
+    for (const side of [1, -1] as const) {
+      const [r, twin] = [fighter(`dodge${side}`), fighter(`dodge${side}`)];
+      let low = Infinity;
+      let lean = 0;
+      for (let t = 0; t < DODGE_TIME; t += DT) {
+        takeMoves(r, { ...STANDING, dodge: { t, side } });
+        for (const g of [r, twin]) frame(g, { guard: 1 });
+        low = Math.min(low, at(r, r.head).y - at(twin, twin.head).y);
+        if (t > DODGE_TIME * 0.6 && lean === 0) lean = at(r, r.head).x - at(r, r.legL).add(at(r, r.legR)).scale(0.5).x;
+      }
+      expect(low).toBeLessThan(-0.2);
+      expect(Math.sign(lean)).toBe(side);
+      takeMoves(r, STANDING);
+      for (const g of [r, twin]) frame(g, { guard: 1 });
+      expect(Vector3.Distance(at(r, r.head), at(twin, twin.head))).toBeLessThan(0.03);
+    }
+  });
+
+  it("keeps the side it began to, however she turns in it", () => {
+    const [r, turned] = [fighter("side"), fighter("side")];
+    for (const [t, side] of [[0.05, 1], [0.2, -1]] as const) {
+      takeMoves(r, { ...STANDING, dodge: { t, side: 1 } });
+      takeMoves(turned, { ...STANDING, dodge: { t, side } });
+      for (const g of [r, turned]) frame(g, { guard: 1 });
+    }
+    expect(at(turned, turned.head).x).toBeCloseTo(at(r, r.head).x, 6);
+  });
+});
+
+describe("what cuts a move short (ADR-0125 4b2a)", () => {
+  const cuts: readonly (readonly [string, (r: CharacterRig) => void])[] = [
+    ["a blow taken", (r) => startStagger(r, 0.3)],
+    ["her death", startDeath],
+    ["a grab", (r) => takeMoves(r, { ...STANDING, grab: { phase: "hold" } as unknown as Transform["grab"] })],
+    ["a car", (r) => takeMoves(r, { ...STANDING, car: {} as Transform["car"] })],
+    ["the wheel", (r) => takeMoves(r, { ...STANDING, seat: "driver" })],
+    ["a ladder", (r) => takeMoves(r, { ...STANDING, climb: 1 })],
+    ["a knockout", (r) => takeMoves(r, { ...STANDING, unconscious: true })],
+    ["a throw by a car", (r) => takeMoves(r, { ...STANDING, struck: {} as Transform["struck"] })],
+  ];
+  it.each(cuts)("%s", (name, cut) => {
+    for (const { id, move, own, windup, recovery } of BLOWS) {
+      const r = fighter(`cut-${name}-${id}`);
+      startSwing(r, 2, windup, recovery, { move, own });
+      for (let t = 0; t < windup * 0.8; t += DT) frame(r);
+      expect(r.swing).not.toBeNull();
+      cut(r);
+      expect(r.swing, id).toBeNull();
+    }
+  });
+
+  it("standing free, a move goes on", () => {
+    const r = fighter("goes-on");
+    startSwing(r, 2, 0.45, 0.7, { move: "heavy", own: true });
+    takeMoves(r, STANDING);
+    expect(r.swing).not.toBeNull();
+  });
+});

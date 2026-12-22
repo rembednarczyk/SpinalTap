@@ -34,15 +34,24 @@ const ANKLE_L = 2;
 /** A foot lower than this against the standing hips (leg lengths) stands or lands, it does not strike. */
 const RAISED = -0.6;
 
-/** How far out ahead the striking limb is `t` seconds into its clip: the left knee, the left foot while raised, the right fist. */
-const strikeOut = (id: MoveClipId, t: number): number => {
+/** The uppercut's fist strikes while it goes up at least this fast (upper arms and forearms a second); after it the fist only comes back to the guard. */
+const RISING = 9;
+
+/** The right fist of a frame against its shoulder (each of the arm's bones 1 long), in the figure's frame. */
+const rightFist = (id: MoveClipId, t: number): Vector3 => {
   const f = fightFrame(BODY_CLIPS[id], t, false, 0);
+  const dir = (i: number): Vector3 => new Vector3(f.arms[i]!, f.arms[i + 1]!, f.arms[i + 2]!).applyRotationQuaternion(f.chest);
+  return dir(9).addInPlace(dir(12));
+};
+
+/** How far out ahead the striking limb is `t` seconds into its clip: the left knee, the left foot while raised, the right fist on its way up. */
+const strikeOut = (id: MoveClipId, t: number): number => {
   if (id === "uppercut") {
-    const dir = (i: number): Vector3 => new Vector3(f.arms[i]!, f.arms[i + 1]!, f.arms[i + 2]!).applyRotationQuaternion(f.chest);
-    // Coming up from under: the fist counts from the shoulder's height.
-    const fist = dir(9).addInPlace(dir(12));
-    return fist.y > 0 ? fist.z : -1;
+    const fist = rightFist(id, t);
+    const step = BODY_CLIPS.uppercut.cycle / BODY_CLIPS.uppercut.frames;
+    return fist.y - rightFist(id, t - step).y > RISING * step ? fist.z : -1;
   }
+  const f = fightFrame(BODY_CLIPS[id], t, false, 0);
   if (id === "kickKnee") return legAt(f, KNEE_L).z;
   const foot = legAt(f, ANKLE_L);
   return foot.y > RAISED ? foot.z : -1;
@@ -105,6 +114,29 @@ const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   return ease * up * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
 
+/** The rig's thigh and shin (m, `humanoid.ts`). */
+const RIG_THIGH = 0.44;
+const RIG_SHIN = 0.42;
+
+/** How far under the soles' ground the lower foot is in the figure's pose (m, 0 when none is). */
+const footUnder = (rig: CharacterRig): number => {
+  const b = rig.body;
+  const turn = rotationOf(b);
+  const ankle = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]): number => {
+    const q = turn.multiply(rotationOf(thigh));
+    const shin = q.multiply(rotationOf(knee));
+    const down = (r: Quaternion, l: number): number => new Vector3(0, -l, 0).applyRotationQuaternion(r).y;
+    return b.position.y + thigh.position.clone().applyRotationQuaternion(turn).y + down(q, RIG_THIGH) + down(shin, RIG_SHIN);
+  };
+  const ground = rig.legL.position.y - RIG_THIGH - RIG_SHIN;
+  return Math.max(0, ground - Math.min(ankle(rig.legL, rig.kneeL), ankle(rig.legR, rig.kneeR)));
+};
+
+/** Keeps the lower foot on the ground, `w` of the way: the rig's legs are not the clip's figure's, whose bent knees leave it some centimetres under. */
+const plant = (rig: CharacterRig, w: number): void => {
+  rig.body.position.y += footUnder(rig) * w;
+};
+
 /** A move's turns are the figure's own, not laid on the stance's under it. */
 const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity() };
 
@@ -122,7 +154,11 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const w = moveWeight(rig, sw, id);
   if (w < 1e-3) return 0;
   const t = moveTime(id, sw.elapsed, sw.windup, sw.recovery);
-  if (id === "uppercut") return layFight(rig, BODY_CLIPS.uppercut, t, w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, 0, { over: UPRIGHT });
+  if (id === "uppercut") {
+    const shift = layFight(rig, BODY_CLIPS.uppercut, t, w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, 0, { over: UPRIGHT });
+    plant(rig, w * still);
+    return shift;
+  }
   const flying = id === "kickFlying";
   const f = fightFrame(BODY_CLIPS[id], t, false, 0);
   // The simulation's jump carries the hips; a gun in the hands stays there.
@@ -131,6 +167,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+  if (!flying) plant(rig, w * still);
   return x;
 };
 
@@ -155,5 +192,8 @@ export const poseDodge = (rig: CharacterRig): number => {
   const dodge = dodges.get(rig);
   if (!dodge || rig.dying !== null) return 0;
   const w = dodgeWeight(dodge.t) * (1 - rig.airBlend) * (1 - rig.knockout);
-  return w < 1e-3 ? 0 : layPose(rig, dodgeFrame(dodge.t, dodge.side), w, [1, 1], true, { over: UPRIGHT });
+  if (w < 1e-3) return 0;
+  const x = layPose(rig, dodgeFrame(dodge.t, dodge.side), w, [1, 1], true, { over: UPRIGHT });
+  plant(rig, w);
+  return x;
 };
