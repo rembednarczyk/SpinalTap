@@ -61,6 +61,20 @@
       "tekst": "if (ledTo(finder, b) && (finder.ai?.search ?? 0) > 0) lookedAt(ctx, b, finder);",
       "zamiana": "",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg wysokości dojścia ×0,5",
+      "plik": "packages/sim/src/systems/ai/ganger-perception.ts",
+      "tekst": "< LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;",
+      "zamiana": "< LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP * 0.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "próg wysokości dojścia ×3",
+      "plik": "packages/sim/src/systems/ai/ganger-perception.ts",
+      "tekst": "< LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP;",
+      "zamiana": "< LEAD_ARRIVE && Math.abs(lead.y - g.position.y) < LEVEL_GAP * 3;",
+      "oczekiwanie": "pada"
     }
   ]
 }

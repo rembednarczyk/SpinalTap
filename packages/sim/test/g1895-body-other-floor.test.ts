@@ -85,6 +85,21 @@ describe("G-1895: a body on another floor, or with no way to it", () => {
     expect(body.unconscious).toBe(true);
   }, 10_000);
 
+  it("a lead is come to from its own floor, a step up included, not from under it", () => {
+    const comesTo = (up: number): boolean => {
+      const sim = quietStreet();
+      const g = patrol(sim, 4100, { ...sim.player()!.position }, 0);
+      teleportPlayer(sim, { ...g.position, z: g.position.z - 90 });
+      run(sim, 5);
+      giveLead(g, { ...g.position, y: g.position.y + up });
+      run(sim, 5);
+      return (g.ai!.search ?? 0) > 0;
+    };
+    expect(comesTo(1.4)).toBe(true);
+    expect(comesTo(1.6)).toBe(false);
+    expect(comesTo(3)).toBe(false);
+  }, 10_000);
+
   it("under a lead two floors up (Alchemia, Oyaji's on P3) a guard goes up to it, not taking the spot below for it", () => {
     const lead = STALL_KEEPERS.oyaji;
     const sim = Simulation.create({ seed: 5 });
