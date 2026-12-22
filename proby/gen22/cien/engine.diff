@@ -1,0 +1,310 @@
+diff -ruN cien/engine/src.orig/npr/toon-material-factory.ts cien/engine/src/npr/toon-material-factory.ts
+--- cien/engine/src.orig/npr/toon-material-factory.ts	2026-12-22 14:29:57.707506913 +0000
++++ cien/engine/src/npr/toon-material-factory.ts	2026-12-22 14:33:57.769636496 +0000
+@@ -39,10 +39,22 @@
+   "streakLamp",
+   "streakColor",
+   "streakCount",
++  "sheetShade",
++  "sheetDeep",
++  "sheetParams",
+ ];
+ 
+ const SAMPLERS = ["shadowSampler", "shadowMovingSampler", "baseSampler"];
+ 
++/** Shade and deepest shade by what a character's material paints (sheet shading). */
++export const SHEET_TONES = {
++  skin: ["#a27272", "#704858"],
++  cloth: ["#7480a0", "#444c6c"],
++  hair: ["#6d7390", "#4c5270"],
++  eye: ["#d8d4e2", "#c0bccc"],
++} as const;
++export type SheetTone = keyof typeof SHEET_TONES;
++
+ export const hex = (h: string): Color3 => Color3.FromHexString(h);
+ 
+ /** The wet-asphalt probe (ADR-0036) a material compiles in: texture and brightness. */
+@@ -56,6 +68,8 @@
+   readonly texture?: Texture | null;
+   readonly alpha?: "ALPHATEST" | "ALPHABLEND" | null;
+   readonly tint?: boolean;
++  readonly tone?: SheetTone;
++  readonly shade?: BaseTexture | null;
+   readonly extra?: readonly string[];
+   /** The probe, when this preset samples it. */
+   readonly env?: ToonEnvBinding | null;
+@@ -68,7 +82,7 @@
+  * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
+  */
+ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
+-  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null } = spec;
++  const { texture = null, alpha = null, tint = false, tone = "cloth", shade = null, extra = [], env = null, detail = null } = spec;
+   const m = new ShaderMaterial(
+     `toon-${name}`,
+     scene,
+@@ -76,7 +90,7 @@
+     {
+       attributes: texture ? ["position", "normal", "uv"] : p.city ? ["position", "normal", "uv", "uv2", ...(p.water ? ["uv3"] : [])] : ["position", "normal"],
+       uniforms: [...UNIFORMS],
+-      samplers: [...SAMPLERS, ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : [])],
++      samplers: [...SAMPLERS, ...(shade ? ["shadeSampler"] : []), ...(env ? ["envSampler"] : []), ...(detail ? detail.map(([name]) => name) : [])],
+       defines: [
+         ...(texture ? ["UV1", "TEXTURE", ...(alpha ? [alpha] : []), ...(tint ? ["TINT"] : [])] : []),
+         ...(p.surface === "concrete" ? ["CONCRETE_PANELS"] : p.surface === "metal" ? ["METAL_PANELS"] : []),
+@@ -84,6 +98,7 @@
+         ...(p.city === "facade" ? ["UV1", "UV2", "FACADE"] : p.city === "ground" ? ["UV1", "UV2", "MAP_GROUND"] : []),
+         ...(p.water ? ["WATER_MASK"] : []),
+         ...extra,
++        ...(shade ? ["SHEET_MAP"] : []),
+         ...(env ? ["ENV_REFLECT"] : []),
+         ...(detail ? ["DETAIL"] : []),
+       ],
+@@ -103,6 +118,9 @@
+     if (mesh.skeleton && mesh.useBones && mesh.computeBonesUsingShaders) BindBonesParameters(mesh, effect);
+   });
+   if (texture) m.setTexture("baseSampler", texture);
++  if (shade) m.setTexture("shadeSampler", shade);
++  m.setColor3("sheetShade", hex(SHEET_TONES[tone][0]));
++  m.setColor3("sheetDeep", hex(SHEET_TONES[tone][1]));
+   m.setColor3("baseColor", hex(p.base));
+   m.setColor3("emissiveColor", hex(p.emissive ?? "#000000"));
+   m.setColor3("rimColor", hex(p.rim ?? "#ffffff"));
+@@ -116,5 +134,21 @@
+     m.setTexture("envSampler", env.texture);
+     m.setFloat("envStrength", env.strength);
+   }
++  if (p.fill !== undefined) cien.add(m, p); // PROBA: przelacznik wygladow w stronie
+   return m;
+ };
++
++const cien = {
++  look: "dzis", mats: new Map<ShaderMaterial, ToonPreset>(), params: [1.15, 0.35, 0.75, 0.5], preset: { fill: 0.18, rimStrength: 0.2 },
++  add(m: ShaderMaterial, p: ToonPreset) { this.mats.set(m, p); this.apply(m, p); m.onDisposeObservable.addOnce(() => this.mats.delete(m)); },
++  apply(m: ShaderMaterial, p: ToonPreset) {
++    const pr = this.look === "preset";
++    m.setFloat("fill", pr ? Math.min(this.preset.fill, p.fill ?? 0) : (p.fill ?? 0));
++    m.setFloat("rimStrength", pr ? Math.min(this.preset.rimStrength, p.rimStrength ?? 0.2) : (p.rimStrength ?? 0.2));
++    const [x, y, z, w] = this.params as [number, number, number, number];
++    m.setVector4("sheetParams", { x, y, z, w } as never);
++    m.setDefine("SHEET", this.look === "shader");
++  },
++  set(look: string) { this.look = look; for (const [m, p] of this.mats) this.apply(m, p); },
++};
++(globalThis as unknown as { __cien: unknown }).__cien = cien;
+diff -ruN cien/engine/src.orig/npr/toon-material.ts cien/engine/src/npr/toon-material.ts
+--- cien/engine/src.orig/npr/toon-material.ts	2026-12-22 14:29:57.707799867 +0000
++++ cien/engine/src/npr/toon-material.ts	2026-12-22 14:33:57.772807008 +0000
+@@ -3,7 +3,7 @@
+ import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
+ import { PRESETS, type PresetName, type ToonPreset } from "./presets";
+ import { ToonEnvironment } from "./toon-environment";
+-import { createToonMaterial } from "./toon-material-factory";
++import { type SheetTone, createToonMaterial } from "./toon-material-factory";
+ import { ToonPointLights } from "./toon-point-lights";
+ import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
+ import { ToonWetGround } from "./toon-wet-ground";
+@@ -23,6 +23,9 @@
+    * so a dark or patterned cloth reads as the tint too. Needs a texture.
+    */
+   readonly tint?: boolean;
++  /** What it paints (sheet shading) and the shade painted for it (the file's occlusion map). */
++  readonly tone?: SheetTone;
++  readonly shade?: BaseTexture | null;
+ }
+ 
+ /** Picks the cached materials `ToonMaterials.release` disposes, by cache key and material. */
+@@ -90,10 +93,10 @@
+     const blend = options.alphaBlend === true && texture !== null;
+     const cut = !blend && options.alphaTest === true && texture !== null;
+     const tint = options.tint === true && texture !== null;
+-    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}`;
++    const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}:${options.tone ?? "cloth"}`;
+     return this.cached(key, () => {
+       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
+-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key) });
++      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, tone: options.tone, shade: options.shade, env: this.env.bindingFor(key) });
+       if (options.doubleSided) m.backFaceCulling = false;
+       if (options.layer) {
+         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
+diff -ruN cien/engine/src.orig/npr/toon-shader.ts cien/engine/src/npr/toon-shader.ts
+--- cien/engine/src.orig/npr/toon-shader.ts	2026-12-22 14:29:57.707530980 +0000
++++ cien/engine/src/npr/toon-shader.ts	2026-12-22 14:33:57.767398415 +0000
+@@ -147,6 +147,17 @@
+ uniform sampler2D shadowMovingSampler;
+ /** x: depth bias, y: texel size, z: shadow strength (0 disables). */
+ uniform vec3 shadowParams;
++#ifdef SHEET
++/** Painted shade of a character: colour of the shade and of the deepest shade by what the material paints. */
++uniform vec3 sheetShade;
++uniform vec3 sheetDeep;
++/** x: exposure, y: share of the character fill, z: light behind, w: lamps' share. */
++uniform vec4 sheetParams;
++#ifdef SHEET_MAP
++/** Shade painted into the face (occlusion map of the file): 128 neutral, darker falls into shade sooner. */
++uniform sampler2D shadeSampler;
++#endif
++#endif
+ /** Muzzle flash: xyz position, w intensity (0 = off). Warm, short range, no shadow. */
+ uniform vec4 flashLight;
+ /** City kit: brightness of self-lit swatches (1 at night, dimmer by day). */
+@@ -262,9 +273,20 @@
+ #endif
+ 
+ /** The nearer caster of the two maps: what one map drawn with every caster holds. */
++#ifdef SHEET
++#define LIT vec2
++/** Characters read the two maps apart: x the city's shadow, y the characters' own. */
++vec2 shadowTap(vec2 uv, float d) {
++  return vec2(step(d, texture2D(shadowSampler, uv).r), step(d, texture2D(shadowMovingSampler, uv).r));
++}
++bool shadowEdge(vec2 x) { return (x.x > 0.0 && x.x < 4.0) || (x.y > 0.0 && x.y < 4.0); }
++#else
++#define LIT float
+ float shadowTap(vec2 uv, float d) {
+   return step(d, min(texture2D(shadowSampler, uv).r, texture2D(shadowMovingSampler, uv).r));
+ }
++bool shadowEdge(float x) { return x > 0.0 && x < 4.0; }
++#endif
+ 
+ /**
+  * 1 = lit by the moon, 0 = in shadow. PCF over a 3-texel box (4x4 taps, bilinear weights at the
+@@ -273,8 +295,8 @@
+  * rest of the screen pays the 4 taps it always did. The result is cut back to a hard cel edge
+  * about one screen pixel wide (fwidth), not a fixed share of a texel that grew into a smear up close.
+  */
+-float moonShadow() {
+-  if (shadowParams.z <= 0.0) return 1.0;
++LIT moonShadow() {
++  if (shadowParams.z <= 0.0) return LIT(1.0);
+   vec3 p = vShadowPos.xyz / vShadowPos.w;
+   vec2 uv = p.xy * 0.5 + 0.5;
+   // Outside the square: lit. No early return, fwidth below needs every pixel of the quad.
+@@ -285,16 +307,16 @@
+   vec2 f = fract(tc);
+   vec2 g = 1.0 - f;
+   vec2 base = (floor(tc) + 0.5) * t;
+-  float inner = shadowTap(base, d) + shadowTap(base + vec2(t, 0.0), d) + shadowTap(base + vec2(0.0, t), d) + shadowTap(base + vec2(t, t), d);
+-  float lit = inner * 0.25;
+-  if (inner > 0.0 && inner < 4.0) {
+-    float rim = g.y * (g.x * shadowTap(base + vec2(-t, -t), d) + shadowTap(base + vec2(0.0, -t), d) + shadowTap(base + vec2(t, -t), d) + f.x * shadowTap(base + vec2(2.0 * t, -t), d));
++  LIT inner = shadowTap(base, d) + shadowTap(base + vec2(t, 0.0), d) + shadowTap(base + vec2(0.0, t), d) + shadowTap(base + vec2(t, t), d);
++  LIT lit = inner * 0.25;
++  if (shadowEdge(inner)) {
++    LIT rim = g.y * (g.x * shadowTap(base + vec2(-t, -t), d) + shadowTap(base + vec2(0.0, -t), d) + shadowTap(base + vec2(t, -t), d) + f.x * shadowTap(base + vec2(2.0 * t, -t), d));
+     rim += f.y * (g.x * shadowTap(base + vec2(-t, 2.0 * t), d) + shadowTap(base + vec2(0.0, 2.0 * t), d) + shadowTap(base + vec2(t, 2.0 * t), d) + f.x * shadowTap(base + vec2(2.0 * t, 2.0 * t), d));
+     rim += g.x * (shadowTap(base + vec2(-t, 0.0), d) + shadowTap(base + vec2(-t, t), d)) + f.x * (shadowTap(base + vec2(2.0 * t, 0.0), d) + shadowTap(base + vec2(2.0 * t, t), d));
+     lit = (inner + rim) / 9.0;
+   }
+-  float w = clamp(fwidth(lit) * 0.6, 0.01, 0.15);
+-  return mix(1.0, smoothstep(0.5 - w, 0.5 + w, lit), shadowParams.z);
++  LIT w = clamp(fwidth(lit) * 0.6, 0.01, 0.15);
++  return mix(LIT(1.0), smoothstep(0.5 - w, 0.5 + w, lit), shadowParams.z);
+ }
+ 
+ void main(void) {
+@@ -375,6 +397,24 @@
+   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
+ #endif
+ 
++#ifdef SHEET
++  // The key stands on the sun's side of the view, two thirds towards the camera, so the shade falls in
++  // large shapes and on the side the city's does; the city's shadow only dims it.
++  vec3 sun = normalize(sunDir);
++  vec3 eye = normalize(vec3(v.x, 0.0, v.z) + 1e-4);
++  vec3 side = vec3(eye.z, 0.0, -eye.x);
++  float s = dot(sun, side);
++  side *= s / (abs(s) + 0.08);
++  float turn = dot(n, normalize(eye * 0.76 + side * 0.42 + vec3(0.0, 0.52, 0.0)));
++#ifdef SHEET_MAP
++  turn += (texture2D(shadeSampler, vUV).r * 255.0 - 128.0) / 80.0;
++#endif
++  float soft = max(0.012, fwidth(turn) * 0.7);
++  vec2 thrown = moonShadow();
++  float moon = smoothstep(0.12 - soft, 0.12 + soft, turn) * mix(1.0, thrown.y, smoothstep(0.0, 0.2, dot(n, sun)));
++  float deep = smoothstep(0.62 - soft, 0.62 + soft, -turn) * (1.0 - moon);
++  vec3 lit = ambientColor + sunColor * mix(0.3, 1.0, thrown.x) + fillColor * fill * sheetParams.y;
++#else
+   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
+   if (fill > 0.0) {
+@@ -384,6 +424,7 @@
+     lit += fillColor * k * fill;
+     moon = max(moon, k * fill * 0.8);
+   }
++#endif
+   vec3 spec = vec3(0.0);
+ 
+   for (int i = 0; i < ${MAX_POINT_LIGHTS}; i++) {
+@@ -397,7 +438,11 @@
+     att *= step(clip.x, vWorldPos.x) * step(vWorldPos.x, clip.z) * step(clip.y, vWorldPos.z) * step(vWorldPos.z, clip.w);
+     att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
+     float ndl = max(dot(n, l), 0.0);
++#ifdef SHEET
++    lit += pointColor[i].rgb * pointColor[i].a * att * (0.45 + 0.55 * smoothstep(0.2, 0.24, ndl)) * sheetParams.w;
++#else
+     lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8);
++#endif
+     // A face turned from the light gets no highlight of it: else a lamp over a ceiling glows
+     // on its underside along the eye's line to it (G-490).
+     if (g > 0.0 && ndl > 0.0) {
+@@ -448,11 +493,23 @@
+   }
+ 
+   // Shadow side takes a cool tint instead of just getting darker (cel paint convention).
++#ifdef SHEET
++  // The sum of the lights is brought under white with its hue kept; the shade is a share of it.
++  lit *= (1.0 - exp(-sheetParams.x * max(lit.r, max(lit.g, lit.b)))) / max(max(lit.r, max(lit.g, lit.b)), 1e-3);
++  vec3 paint = albedo * mix(mix(sheetShade, sheetDeep, deep), vec3(1.05, 1.0, 0.94), moon);
++#else
+   vec3 paint = mix(albedo * shadeColor, albedo, clamp(moon, 0.0, 1.0));
++#endif
+   vec3 color = paint * lit + spec + emissiveColor;
+ 
+   float fres = 1.0 - max(dot(n, v), 0.0);
++#ifdef SHEET
++  // A light behind the figure, across from the key: a hard sliver on one side only.
++  float back = smoothstep(0.6, 0.63, fres) * smoothstep(0.42, 0.46, dot(n, normalize(vec3(0.0, 0.25, 0.0) - eye * 0.62 - side * 0.7)));
++  color = mix(color, (albedo * 0.3 + mix(rimColor, rimTint.rgb, rimTint.a) * 0.7) * max(lit.r, max(lit.g, lit.b)), back * sheetParams.z * step(0.01, rimStrength));
++#else
+   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
++#endif
+ 
+   if (windows > 0.5 && abs(n.y) < 0.5) {
+     float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
+diff -ruN cien/engine/src.orig/renderer/model-library.ts cien/engine/src/renderer/model-library.ts
+--- cien/engine/src.orig/renderer/model-library.ts	2026-12-22 14:29:57.708264027 +0000
++++ cien/engine/src/renderer/model-library.ts	2026-12-22 14:33:57.773869541 +0000
+@@ -132,6 +132,8 @@
+    * top (a one-piece dress too), trousers or skirt, and the tie or bow over the top. Null for the eyes, mouth, shoes and the rest.
+    */
+   readonly part: ModelPart | null;
++  readonly tone: "skin" | "cloth" | "hair" | "eye";
++  readonly shade: Texture | null;
+   /** The VRoid base the material belongs to ("F00", "M00"), from its name; null for other files. */
+   readonly family: string | null;
+   /**
+@@ -171,6 +173,7 @@
+     diffuseTexture?: BaseTexture | null;
+     transparencyMode?: number | null;
+     backFaceCulling?: boolean;
++    ambientTexture?: BaseTexture | null;
+   } | null;
+   const color = m?.albedoColor ?? m?.diffuseColor ?? Color3.White();
+   const texture = (m?.albedoTexture ?? m?.diffuseTexture ?? null) as Texture | null;
+@@ -187,6 +190,8 @@
+     outline: mode < 2 && m?.backFaceCulling !== false && !/face|eye|mouth|lash|brow|highlight/i.test(m?.name ?? ""),
+     garment: /tops/i.test(m?.name ?? "") ? "torso" : /bottoms/i.test(m?.name ?? "") ? "legs" : null,
+     part: partOf(m?.name ?? ""),
++    tone: /_SKIN\b/.test(m?.name ?? "") ? "skin" : /_HAIR(\b|_)|facebrow|eyelash/i.test(m?.name ?? "") ? "hair" : /_EYE\b|_FACE\b|Szklo/.test(m?.name ?? "") ? "eye" : "cloth",
++    shade: (m?.ambientTexture ?? null) as Texture | null,
+     family: /^([FM]\d\d)_/.exec(m?.name ?? "")?.[1] ?? null,
+     cut: /^([FM]\d\d_\d{3})_/.exec(m?.name ?? "")?.[1] ?? null,
+   };
+@@ -222,6 +227,7 @@
+       continue;
+     }
+     if (source.texture) read.add(source.texture);
++    if (source.shade) read.add(source.shade);
+     mesh.material = materials.forImported(source.base, source.texture, preset, source);
+     mesh.isPickable = false;
+     const toonSource: ToonSource = { preset, source };
