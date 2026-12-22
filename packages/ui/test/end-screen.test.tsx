@@ -67,7 +67,7 @@ describe("the end screen", () => {
 
   it("hides the touch controls while it is up", () => {
     const pad = { press: vi.fn(), release: vi.fn(), move: vi.fn(), look: vi.fn() };
-    const store = createUiStore({ screen: "playing", endScreen: VM });
+    const store = createUiStore({ screen: "playing", endScreen: VM, controlBlocked: true });
     render(<GameUi store={store} intents={intents()} touch={pad as never} />);
     expect(screen.queryByTestId("touch-stick")).toBeNull();
   });

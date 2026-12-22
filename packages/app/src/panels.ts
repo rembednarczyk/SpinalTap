@@ -71,7 +71,7 @@ export class Panels {
 
   /** What the UI asks of the panels on screen before a key opens something; it keeps no list of its own (G-1977). */
   get blocks(): PanelsUiState {
-    return { menusBlocked: this.anyOpen("blocksMenus"), phoneBlocked: this.anyOpen("blocksPhone") };
+    return { controlBlocked: this.anyOpen("blocksControl"), menusBlocked: this.anyOpen("blocksMenus"), phoneBlocked: this.anyOpen("blocksPhone") };
   }
 
   /** Every panel with this trait closes, without telling the simulation. */

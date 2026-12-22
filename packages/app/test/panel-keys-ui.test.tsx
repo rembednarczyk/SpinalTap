@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { PANEL_TRAITS, type PanelId } from "../src/panels";
 import { type Game, mountGame, run, unmountGame } from "./game-ui";
@@ -15,8 +15,8 @@ const PANELS = Object.keys(PANEL_TRAITS) as PanelId[];
 
 const key = (code: string) => fireEvent.keyDown(document.activeElement ?? window, { code });
 
-const start = (): Game => {
-  const game = mountGame({ seed: 7 });
+const start = (touch = false): Game => {
+  const game = mountGame({ seed: 7, touch });
   run(() => game.session.newGame());
   game.step(1);
   // The bag `openPanel` searches has something in it: an emptied one closes with the next frame.
@@ -95,5 +95,32 @@ describe("the keys that open something, under every panel (G-1977)", () => {
     expect(ui.getState().phoneOpen).toBe(true);
     key("Enter");
     expect(clock() - before).toBe(3600);
+  });
+});
+
+describe("B under every panel (G-1978)", () => {
+  it("leaves the station alone while a panel is up, and tunes the radio with none", () => {
+    const game = start();
+    const station = () => game.ui.getState().settings.radioStation;
+    const was = station();
+    const tuned = overEach(game, () => {
+      key("KeyB");
+      const changed = station() !== was;
+      if (changed) run(() => game.session.intents.setRadioStation(was));
+      return changed;
+    });
+    expect(Object.entries(tuned).filter(([, changed]) => changed).map(([panel]) => panel)).toEqual([]);
+    key("KeyB");
+    expect(station()).not.toBe(was);
+  });
+});
+
+describe("the touch pad under every panel (G-1978)", () => {
+  it("is off the screen while a panel is up, and back after it", () => {
+    const game = start(true);
+    const pad = () => screen.queryByTestId("touch-controls") !== null;
+    expect(pad()).toBe(true);
+    expect(overEach(game, pad)).toEqual(answers(() => false));
+    expect(pad()).toBe(true);
   });
 });
