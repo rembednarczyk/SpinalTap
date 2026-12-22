@@ -38,6 +38,7 @@ Status: Przyjęty (19.12), przepisany 22.12 po próbach zleconych przez użytkow
 - **22.12, po pierwszych arkuszach:** „Super, modele idą w dobrą stronę i zgadzam się z uwagami, pracujemy dalej”. Uwagi: nowa głowa w stylu z grafik; zaokrąglona, podzielona dłoń; siłownik poza pachą; kable na łańcuchu `J_Sec_*`; łączenie materiałów do 5 jest warunkiem odbioru.
 - **22.12, cieniowanie:** „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek, czekam na Seki”. Wskazuje kierunek; przyjęcie postaci i zmiana renderu całej gry czekają na osobną zgodę (pytanie 3).
 - **22.12, Seki:** użytkownik zamówił próbę jej twarzy w trzech wariantach (w toku). Styl całej obsady jest otwarty do jej wyniku (pytanie 1).
+- **22.12, pytania 2, 4, 5 i 6:** „Zgadzam się na hash radiowozów i wszystkie cztery punkty generatora”. Własne pasma włosów Moriego, ciało z siatki CC0, tabela modyfikacji ósemki i E0 przed generatorem.
 - **22.12, ta wersja ADR-u:** „W ADR z generatorem postaci uwzględnij swoje obecne większe możliwości modelu, oraz dodaj dodatkowe rzeczy które pomogą Ci pracować. Daj mi znać co mogłem pominąć, czy coś dodać, czy coś zrobiłbyś lepiej. Napisz mi też jaki wg Ciebie jest cel tego generatora”.
 
 ## Co obecny model robi sam, a co musi zmierzyć narzędzie
@@ -77,7 +78,7 @@ Numery punktów są te same co 19.12, bo odwołują się do nich pliki narzędzi
 3. **Poza T**, jak cała obsada: retarget obraca kończyny z pozy spoczynkowej, a ubrania z ADR-0086 leżą na szkielecie w T.
 4. **Rysunek i styl.** Obrazy z sieci i od użytkownika są tylko inspiracją: nie trafiają do repo, nie są teksturą ani wejściem narzędzia i nie odtwarzamy z nich żadnej postaci. Sześć widoków rysujemy sami w `views.svg`. Preset jest danymi (`styles/<styl>.json`), gra stylu nie przełącza (użytkownik). **Preset `cyberpunk` dostaje kierunek z 22.12:** dorosłe proporcje, mniejsze oczy, twardy cień nosa, zarysowane usta i szyja, dwa lub trzy tony z ostrą krawędzią, cienki kontur, proste użytkowe ubranie, morska zieleń i granat z akcentem miedzianym lub bursztynowym, kość słoniowa na obudowach.
 5. **Dopasowanie w procentach** zostaje w raporcie dla każdego widoku razem z konturem w milimetrach i przypisaniem błędu do części. Próg 90% jest informacją (użytkownik, 22.12), tak samo próg konturu 10 mm.
-6. **Lista części** `parts.json`: każda część osobno, bez koloru, nazwana kością (użytkownik). Geometria tylko z jawnych list wierzchołków, wymiary liczone z położenia kości. Części mechaniczne są na tej samej liście.
+6. **Lista części** `parts.json`: każda część osobno, bez koloru, nazwana kością (użytkownik). Wyjątek od 22.12: skóra i ubranie podstawowe z siatki szablonu CC0 (pytanie 4). Geometria tylko z jawnych list wierzchołków, wymiary liczone z położenia kości. Części mechaniczne są na tej samej liście.
 7. **Składanie i rig:** szkielet `J_Bip_*`, jeden prymityw na materiał. Mechanika ma wagę 1 na jednej kości, a segmenty kręgosłupa jeden wspólny zestaw wag. Skóra i ubranie mają płynne przejście w stawie: wagi ze wzoru (smoothstep w strefie 0,5 promienia części od stawu, bez wag automatycznych Blendera), najwyżej 4 kości na wierzchołek, kwantowane do 1/255 i normalizowane. Bark stroi się pod rękę opuszczoną, bo tak gra pokazuje postać prawie zawsze. Proteza nie usuwa kości `LowerLeg` ani `LowerArm`: plik bez nich silnik odrzuca.
 8. **Fizyka:** ragdoll w rendererze jak dziś (ADR-0075), masy z objętości części w `extras.ragdoll` (E5). Masy liczy się z gęstości 1000 kg/m³ dla 14 cząstek ragdolla, zamiast stałych `MASS` i `RADIUS`. Kable dostają łańcuch `J_Sec_*` (parametry w `VRMC_springBone`), bo przy pochyleniu o 60° na samych wagach najgorszy odcinek rozciąga się do 2,6 raza (wersja 2: do 2,9).
 9. **Determinizm:** dwa przebiegi, te same bajty; warianty tylko z `hashf(ziarno, część)`.
@@ -87,7 +88,7 @@ Numery punktów są te same co 19.12, bo odwołują się do nich pliki narzędzi
 13. **Licencje:** siatki szablonów tylko z `ganger.vrm`, `base-female.vrm` i `kurosawa.vrm` (CC0 w metadanych). Nowy eksport z VRoid Studio nie wchodzi, bo jego zawartość nie jest CC0 (wytyczne pixiv, 21.12.2023).
 
 ## Modyfikacje pierwszych ośmiu postaci
-Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej historii. „Dziś” to tekst gry, reszta to propozycje do zatwierdzenia razem z kartą postaci.
+Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej historii. „Dziś” to tekst gry, reszta to propozycje przyjęte przez użytkownika 22.12.
 
 | Postać | Co mówi dziś gra | Modyfikacja | Poziom |
 |---|---|---|---|
@@ -145,8 +146,8 @@ E1 i E2 działają. Brakuje podglądu w stylu gry, głowy, mechaniki, szkieletu 
 | E0 | obsada bez generatora: krawaty w kolorze stroju, stałe włosy Tetsu, Hideo i Takumiego, fartuch Akane, kamizelka Tomo, Hina i Nao na `civilian.vrm`, `mori.vrm` poza pulą dzieci, wpis Archiwistki, test „każda nazwana postać z rozmową ma wpis” | S | pytanie 6; zrzut Kaito i Kojiego dla użytkownika przed zmianą ich włosów | `models/manifest.json`, `sim/src/content/cast.ts` |
 | E2b | podgląd w stylu gry, stałe arkusze, raport liczbowy, ślepa ocena; silnik odrzuca szkielet o zerowych kościach | M | nic | `tools/character-preview`, `renderer/model-rig.ts`, mały jawny dostęp do twarzy i kości głowy |
 | E3 | karta Moriego z cytatami i modyfikacją, `views.svg`, preset `cyberpunk` w nowym kierunku, dziennik | M | nic | `chars/mori/`, `styles/cyberpunk.json` |
-| E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy szablonu dopasowane do nowej czaszki, obok wariant z własnymi pasmami; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
-| E4 | ciało z części zszyte i przerzedzone, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika | `{template,build,body,dress}.py`, test w `packages/engine/test` |
+| E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy z własnych pasm (użytkownik, 22.12), dwa lub trzy warianty na arkuszu; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
+| E4 | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika | `{template,build,body,dress}.py`, test w `packages/engine/test` |
 | E6 | jeden atlas, rzut rysunku na ubranie, połączenie materiałów, pozostałe samogłoski | M | E4 | `tools/blender/characters`, `gen-mori-cyberpunk.glb` |
 | E7 | Mori w grze, ocena użytkownika | S | E6, użytkownik | `models/{manifest.json,README.md}`, `credits.ts` |
 | E8a | Kaito z tego samego kodu: dowód różnorodności, biblioteka części, miary odróżnialności | M | E7 przyjęte | `chars/kaito/`, `parts.json` |
@@ -192,7 +193,7 @@ Bez zmian: wygląd jest polem widoku. E0 dotyka `sim/src/content/cast.ts`, więc
 ### Czego nie wiadomo
 - Czy głowa B wygląda w grze tak jak na arkuszu: „jak w grze” to przybliżenie bez świateł sceny. Rozstrzyga E3b. Czy zmiana liczb w karcie daje drugą, wyraźnie inną osobę: rozstrzyga E8a.
 - Czy jedna tekstura 1024 px wystarczy na twarz w rozmowie. Zapas: osobne 1024 px na głowę, czyli 10,7 MiB na postać i mniej postaci naraz w limicie z ADR-0076.
-- Czy włosy szablonu pasują do czaszki B. Zapas: pytanie 2. Trójkątów postaci nie liczy żadna bramka CI. Limit w `perf-budgets.json` dopiero po pomiarze Moriego.
+- Czy własne pasma włosów zmieszczą się w 3000 trójkątów i nie wyjdą jak czepiec. Zapas: włosy szablonu na nowej czaszce. Trójkątów postaci nie liczy żadna bramka CI. Limit w `perf-budgets.json` dopiero po pomiarze Moriego.
 - **Poza tym ADR-em (osobne pozycje):** prędkość chodu i wysokość oczu z danych postaci, klipy chodu osoby starszej, wózek, dziecięca bryła kolizji (G-518), miny i patrzenie na rozmówczynię, wszczepy na figurach tłumu.
 
 ## Reguła stopu
@@ -205,13 +206,13 @@ Obieg to budowa, liczby, arkusz i poprawka. Liczby obiegów są propozycją: w p
 - **Stop dla całego generatora:** gdy Mori i Kaito skończą na zamienniku, nie zaczynamy trzeciej postaci. Zostają E0, części mechaniczne jako dodatki do plików VRoid i podgląd, a ADR idzie do archiwum z tym wnioskiem.
 
 ## Pytania do użytkownika
-Do odpowiedzi obowiązują dotychczasowe decyzje.
+Bez odpowiedzi są 1, 3 i 7; do tego czasu obowiązują dotychczasowe decyzje.
 1. **Styl obok obsady VRoid** (decyzja 7.11: „spójny styl VRoid”). Nowy Mori ma oko 2,9 × 0,8 cm, a dzisiejszy 3,7 × 2,1 cm; obok Seki wyglądają jak dorosły i nastolatka z dwóch filmów. **Rekomendacja:** nowe postacie od razu w nowym stylu, Seki bez zmiany modelu, wspólne cieniowanie z pytania 3, a po ósemce ocena, czy odświeżyć Seki. Część o Seki czeka na wynik próby jej twarzy w trzech wariantach. Skutek: przez czas budowy ósemki dwa style w jednym kadrze.
-2. **Włosy z szablonu** (decyzja 22.12). Szablon to 408 trójkątów z namalowaną fryzurą, zrobionych pod inną czaszkę. **Rekomendacja:** własne pasma, do 3000 trójkątów, wybór na arkuszu z E3b. Skutek: E3b trochę dłuższe, a włosy trzeba jeszcze poprawić, bo dziś z przodu wyglądają jak czepiec.
+2. **Włosy z szablonu** (decyzja 22.12). Szablon to 408 trójkątów z namalowaną fryzurą, zrobionych pod inną czaszkę. **Rekomendacja:** własne pasma, do 3000 trójkątów, wybór na arkuszu z E3b. Skutek: E3b trochę dłuższe, a włosy trzeba jeszcze poprawić, bo dziś z przodu wyglądają jak czepiec. **Odpowiedź (22.12): tak.** Własne pasma, wybór na arkuszu; dłonie z szablonu zostają.
 3. **Cieniowanie postaci w całej grze.** Dzisiejszy shader rozjaśnia twarz od kamery i gubi płaty cienia. Mapa cienia twarzy, słabsze dopełnienie i chłodne światło z tyłu zbliżają do grafik nawet Seki bez zmiany modelu (ocena okiem na arkuszach). Kierunek użytkownik już wskazał 22.12; otwarta jest zgoda na zmianę w całej grze. **Rekomendacja:** tak, osobnym ADR-em, po próbie w prawdziwym renderze i zrzucie z E3b. Skutek: zmienia się wygląd wszystkich postaci i migawka NPR.
-4. **Ciało z siatki szablonu zamiast z listy części** (polecenie z 19.12: każda część osobno). **Rekomendacja:** skóra i ubranie podstawowe z siatki CC0, a głowa, mechanika, dodatki i stroje dalej z listy części. Skutek: bez szwów manekina i gotowe wagi; w próbie taka postać z protezą i gniazdami miała 18 088 trójkątów. Cena: tułów zależy od pliku dawcy.
-5. **Modyfikacje ośmiu postaci** z tabeli wyżej. **Rekomendacja:** przyjąć, razem z Ume i Nao bez wszczepów. Skutek: krótkie wzmianki w dialogach, osobnym PR-em narracji.
-6. **E0 przed generatorem.** **Rekomendacja:** tak; dzieci dziś noszą odkryty strój dorosłej, a 20 mężczyzn pomarańczowy krawat szkolny. Skutek: zmiana wyglądu kilkunastu osób małym PR-em.
+4. **Ciało z siatki szablonu zamiast z listy części** (polecenie z 19.12: każda część osobno). **Rekomendacja:** skóra i ubranie podstawowe z siatki CC0, a głowa, mechanika, dodatki i stroje dalej z listy części. Skutek: bez szwów manekina i gotowe wagi; w próbie taka postać z protezą i gniazdami miała 18 088 trójkątów. Cena: tułów zależy od pliku dawcy. **Odpowiedź (22.12): tak.** Zmienia ustalenie z 19.12.
+5. **Modyfikacje ośmiu postaci** z tabeli wyżej. **Rekomendacja:** przyjąć, razem z Ume i Nao bez wszczepów. Skutek: krótkie wzmianki w dialogach, osobnym PR-em narracji. **Odpowiedź (22.12): tak.** Tabela przyjęta w całości.
+6. **E0 przed generatorem.** **Rekomendacja:** tak; dzieci dziś noszą odkryty strój dorosłej, a 20 mężczyzn pomarańczowy krawat szkolny. Skutek: zmiana wyglądu kilkunastu osób małym PR-em. **Odpowiedź (22.12): tak.** E0 idzie od razu.
 7. **Seki.** Mori dał jej „dwa porty na karku, trochę chromu tam, gdzie było mięso” (`m3-echo.ink:100`), a na modelu portów nie ma, choć gracz ogląda ją od tyłu. **Rekomendacja:** po E3b dodać porty z tych samych części, a o reszcie jej wyglądu zdecydować po próbie twarzy. Skutek: migawka NPR do obejrzenia i sprawdzenie włosów oraz kołnierzy.
 
 ## Czego brakowało w pierwotnym pomyśle

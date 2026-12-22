@@ -649,3 +649,12 @@ Użytkownik na pytania orkiestratora po PR #2020: „1. Zgoda, 2. Tak, 3. C, 4. 
 - Pierwsze arkusze modyfikacji (użytkownik, 22.12): „Super, modele idą w dobrą stronę i zgadzam się z uwagami, pracujemy dalej”. Uwagi: nowa głowa w stylu z karty, mniej kanciasta dłoń, siłownik w pasze przy opuszczonej ręce, kable z własnymi kośćmi, najwyżej 5 materiałów, obraz z rendera gry przed przyjęciem.
 - Próba twarzy Seki (użytkownik, 22.12): „Tak, przygotuj próbę z twarzą Seki”. Trzy warianty obok dzisiejszej, ta sama fryzura, spinka i kolor oczu, dojrzalsza twarz. W grze nic się nie zmienia. Wybór stylu całej obsady (wszyscy stopniowo, bez Seki albo dzisiejsze proporcje) czeka na te obrazy.
 - Nowy Mori i cieniowanie (użytkownik, 22.12): „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek, czekam na Seki”. Kierunek na teraz, bez ostatecznego przyjęcia. Cieniowanie arkuszowe w grze wymaga zmiany renderu postaci, więc idzie osobną próbą w prawdziwym renderze i osobną zgodą.
+
+## Złoty hash radiowozów i cztery punkty generatora (22.12)
+Użytkownik: „Zgadzam się na hash radiowozów i wszystkie cztery punkty generatora”. Znaczy to:
+1. **Złoty hash `determinism-cars` (G-1391):** z `6aed1fa6` na `82bcf976`, bo stan radiowozu ma nowe pole `seats` z miejscami załogi. Warunek z pytania: weryfikator potwierdza, że to jedyna przyczyna, a przebieg jazdy i zderzeń zostaje ten sam. Zmiana ręczna, z regułą w commicie, po PRZYJĘTE.
+2. **Modyfikacje pierwszej ósemki (ADR-0132, pytanie 5):** przyjęte według tabeli: Mori moduł zamiast ucha, Kaito łącze od skroni po żuchwę, Ren wyświetlacz w dłoni, Oyaji ręka ze złomu, Kurosawa zbyt równa skóra i perłowe końce palców, Genzō oko do widzenia w nocy; Ume i Nao bez wszczepów.
+3. **Mała poprawka obsady przed generatorem (pytanie 6, etap E0):** tak, od razu.
+4. **Ciało z gotowej siatki CC0 (pytanie 4):** skóra i podstawowe ubranie z siatki szablonu; głowa, mechanika, dodatki i stroje dalej z osobnych części. Zmienia ustalenie z 19.12, że każda część jest osobno.
+5. **Włosy Moriego z własnych pasm (pytanie 2)** zamiast z szablonu, wybór na arkuszu porównawczym. Zmienia ustalenie z 22.12 o włosach z szablonu; dłonie z szablonu zostają.
+Otwarte: styl całej obsady, cieniowanie postaci w grze i porty na karku Seki, do rozmowy po obejrzeniu próby jej twarzy.
