@@ -88,12 +88,12 @@ const crowdOf = ({ params, quality, stage, renderer }: CrowdTrialHost, library: 
   );
 };
 
-const showPanel = ({ params, quality, stage, probe, ui }: CrowdTrialHost, trial: CrowdTrial | null, times: FrameTimes): void => {
+const showPanel = ({ params, quality, stage, renderer, probe, ui }: CrowdTrialHost, trial: CrowdTrial | null, times: FrameTimes): void => {
   const engine = stage.engine;
   const variant = new URLSearchParams(location.search).toString();
   const panel = new CrowdTrialPanel(document.body, () => {
     const sample = probe.sample();
-    const memory = textureMemory(engine);
+    const memory = textureMemory(engine, renderer.loading.castTextures());
     // Today's crowd: the colour, the outline and the line art's geometry buffer.
     const passes = 1 + OUTLINE_PASSES + (stage.scene.geometryBufferRenderer ? 1 : 0);
     const mesh = stage.scene.getMeshByName("crowd");

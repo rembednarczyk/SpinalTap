@@ -1,16 +1,16 @@
-import type { Engine } from "../babylon";
+import type { BaseTexture, Engine } from "../babylon";
 
-/** Textures of the character model files, by the name glTF's loader gives them: the file and the image in it. */
-const CAST_FILE = /\.vrm/i;
+type OnCard = NonNullable<ReturnType<BaseTexture["getInternalTexture"]>>;
 
-/** Bytes of the textures on the card, four a texel and a third more with mipmaps: of the character models, and all of them. */
-export const textureMemory = (engine: Pick<Engine, "getLoadedTexturesCache">): { readonly cast: number; readonly all: number } => {
-  let cast = 0;
-  let all = 0;
-  for (const t of engine.getLoadedTexturesCache()) {
-    const bytes = t.width * t.height * 4 * (t.isCube ? 6 : 1) * (t.generateMipMaps ? 4 / 3 : 1);
-    all += bytes;
-    if (CAST_FILE.test(t.url) || CAST_FILE.test(t.label ?? "")) cast += bytes;
-  }
-  return { cast, all };
+/** Bytes of a texture on the card: four a texel, a third more with mipmaps. */
+const bytesOf = (t: OnCard): number => t.width * t.height * 4 * (t.isCube ? 6 : 1) * (t.generateMipMaps ? 4 / 3 : 1);
+
+/**
+ * Bytes of the textures on the card: `cast` of the model files of characters and weapons (`RendererLoading.castTextures`; an image two
+ * textures share counts once), `all` of every one. The variants' dyed copies are only in `all`.
+ */
+export const textureMemory = (engine: Pick<Engine, "getLoadedTexturesCache">, castTextures: readonly Pick<BaseTexture, "getInternalTexture">[]): { readonly cast: number; readonly all: number } => {
+  const cast = new Set(castTextures.map((t) => t.getInternalTexture()).filter((t): t is OnCard => t !== null));
+  const sum = (textures: Iterable<OnCard>): number => [...textures].reduce((n, t) => n + bytesOf(t), 0);
+  return { cast: sum(cast), all: sum(engine.getLoadedTexturesCache()) };
 };
