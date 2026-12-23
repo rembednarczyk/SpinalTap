@@ -1,0 +1,201 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > a load, and her jumps of 39, 41 and 330 m (seed 1) 1`] = `
+{
+  "cars": "33 at most, 56 came, 56 went",
+  "events": "CyberwareCapacityChanged 1",
+  "hashes": "3d70531a9d87",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 300,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > a patrol on its beat (seed 1) 1`] = `
+{
+  "cars": "50 at most, 52 came, 52 went",
+  "events": "DamageDealt 1, Disturbance 1, Landed 1, PlayerDied 1",
+  "hashes": "978a5309b7e6",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 300,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > a siren coming through (seed 1) 1`] = `
+{
+  "cars": "49 at most, 56 came, 7 went",
+  "events": "PoliceSiren 2",
+  "hashes": "3712c42b759e 70174c84570e",
+  "seen": "stood 2, held 0, stopped by a shot 0, fleeing 0, guests 330, aside 0.00 left 2.80 right",
+  "steps": 360,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > a wreck, a lane beside to go round by (seed 1) 1`] = `
+{
+  "cars": "74 at most, 93 came, 22 went",
+  "events": "VehicleHorned 1",
+  "hashes": "7f61da927ea8 0ffaf9d32abc 79d13289c736",
+  "seen": "stood 896, held 440, stopped by a shot 0, fleeing 0, guests 660, aside 2.84 left 0.00 right",
+  "steps": 660,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > a wreck, no room to go round (seed 1) 1`] = `
+{
+  "cars": "64 at most, 70 came, 9 went",
+  "events": "VehicleHorned 1",
+  "hashes": "273f127529e3 ccbf8d7f2027",
+  "seen": "stood 492, held 127, stopped by a shot 0, fleeing 0, guests 360, aside 0.00 left 0.49 right",
+  "steps": 360,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > coming and going as she moves, the hour jumps and the density falls (seed 1) 1`] = `
+{
+  "cars": "81 at most, 149 came, 146 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1, TimeSkipped 2",
+  "hashes": "12c913d6e153 736ced16dd12",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 480,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > her car left in its lane (seed 1) 1`] = `
+{
+  "cars": "66 at most, 69 came, 6 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "abe7e2b964eb 8face6d952ab",
+  "seen": "stood 118, held 0, stopped by a shot 0, fleeing 0, guests 300, aside 0.00 left 0.00 right",
+  "steps": 301,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > lanes side by side at a bend, a pair on them (seed 1) 1`] = `
+{
+  "cars": "21 at most, 1454 came, 1452 went",
+  "events": "",
+  "hashes": "a7cda553d651 06ff7c85ef25 f14e4b2de72e f6277802fbf4",
+  "seen": "stood 471, held 0, stopped by a shot 0, fleeing 0, guests 2160, aside 0.00 left 0.00 right",
+  "steps": 1080,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before its nose (seed 1) 1`] = `
+{
+  "cars": "87 at most, 93 came, 6 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1, Landed 1",
+  "hashes": "bb10680be088",
+  "seen": "stood 101, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 240,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > she in its lane, then beside it (seed 1) 1`] = `
+{
+  "cars": "8 at most, 561 came, 558 went",
+  "events": "InteractionFocusChanged 6, VehicleHit 4, VehicleHorned 3",
+  "hashes": "7ffc965556f3 292d8bca90a1 b8113f710f52 68eaee778aa2 394b6a4a7b4d",
+  "seen": "stood 956, held 622, stopped by a shot 0, fleeing 0, guests 4320, aside 2.59 left 0.00 right",
+  "steps": 1440,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > she on Alchemia's ramp, then the end of the deptak's ring (seed 1) 1`] = `
+{
+  "cars": "10 at most, 509 came, 509 went",
+  "events": "VehicleHorned 1",
+  "hashes": "61b97b9bf2a1 6b6037e2babb a3d8989f4f90",
+  "seen": "stood 277, held 284, stopped by a shot 0, fleeing 0, guests 607, aside 1.66 left 0.00 right",
+  "steps": 660,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > shots in the rush (seed 1) 1`] = `
+{
+  "cars": "70 at most, 83 came, 17 went",
+  "events": "CyberwareCapacityChanged 1, Disturbance 3, InteractionFocusChanged 1, InteriorLeft 1, VehicleHorned 1",
+  "hashes": "d475606fc546 b7c1dad59d9c",
+  "seen": "stood 870, held 180, stopped by a shot 600, fleeing 1080, guests 0, aside 1.78 left 0.00 right",
+  "steps": 450,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the rush by the market (seed 1) 1`] = `
+{
+  "cars": "70 at most, 78 came, 11 went",
+  "events": "CyberwareCapacityChanged 1, InteractionFocusChanged 1, InteriorLeft 1, VehicleHorned 1",
+  "hashes": "4bbfe6e522f3",
+  "seen": "stood 144, held 30, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 300,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the rush in a queue on the avenue (seed 1) 1`] = `
+{
+  "cars": "85 at most, 90 came, 5 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "8e83e9570835",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 180,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the rush in a sharp bend, bodies side by side (seed 1) 1`] = `
+{
+  "cars": "30 at most, 33 came, 4 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "494e0043d89d",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 240,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where a lane shifts across (seed 1) 1`] = `
+{
+  "cars": "28 at most, 30 came, 2 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "338a15748553",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 240,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where the trolleybuses come in (seed 1) 1`] = `
+{
+  "cars": "67 at most, 74 came, 9 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "2c73d6620c82 02842b096a6c",
+  "seen": "stood 122, held 0, stopped by a shot 0, fleeing 0, guests 385, aside 0.00 left 0.00 right",
+  "steps": 420,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where two lanes merge (seed 1) 1`] = `
+{
+  "cars": "39 at most, 42 came, 3 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "bc83719dfda5 445f504bda61",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 360,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the world slowed and the catching up (seed 1) 1`] = `
+{
+  "cars": "40 at most, 56 came, 19 went",
+  "events": "AbilityActivated 1, AbilityEnded 1, InteractionFocusChanged 2, VehicleHorned 1",
+  "hashes": "f66bfe96ab86 2850a1dd4e1b 9fea48a5bbe5",
+  "seen": "stood 174, held 265, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.93 right",
+  "steps": 900,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > two lanes crossing, a pair on them (seed 1) 1`] = `
+{
+  "cars": "12 at most, 708 came, 698 went",
+  "events": "",
+  "hashes": "7443e70df0a8 7d0306fb16df f0f5b291dea6",
+  "seen": "stood 9, held 0, stopped by a shot 0, fleeing 0, guests 1680, aside 0.00 left 0.00 right",
+  "steps": 840,
+}
+`;
