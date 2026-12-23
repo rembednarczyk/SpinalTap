@@ -32,10 +32,8 @@ export interface StrikeRun {
   up: number | null;
   /** The plan's blows and the wheels' since. */
   readonly hits: StrikeHit[];
-  /** Whom the blows count to (the driver, or the car with nobody at the wheel). */
-  readonly by: EntityId;
-  /** The driver when it is the player (her assault and her kill), else undefined. */
-  readonly driver?: EntityId;
+  /** Whose the death is: the last fatal blow's, the impact's or a wheel's since (the player at the wheel, else the car; G-1964). */
+  by: EntityId;
   /** The contact's speed (m/s). */
   readonly speed: number;
 }

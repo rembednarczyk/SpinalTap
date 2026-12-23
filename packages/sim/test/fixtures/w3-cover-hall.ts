@@ -36,7 +36,8 @@ export const hall = (seed: number): { sim: Simulation; wave: Entity[]; g: Entity
   step(sim);
   const c = sim.domain.contracts.active!;
   const crew = () => [...sim.world].filter((e) => e.tag === contractTag(c.id) && (e.health?.current ?? 0) > 0);
-  for (const e of crew()) e.health = { current: 0, max: e.health!.max };
+  // By her hand (G-1969): a death of nobody's doing costs her nothing.
+  for (const e of crew()) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
   step(sim);
   teleportPlayer(sim, w3(2555, 0, 402), Math.PI);
   step(sim);

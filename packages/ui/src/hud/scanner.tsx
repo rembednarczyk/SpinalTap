@@ -130,7 +130,7 @@ const ScanTarget = ({ touch }: { touch: boolean }) => {
 };
 
 /**
- * Scanner mode (ADR-0028), in the frame of the Kiroshi optics: corner brackets, the target
+ * Scanner mode (ADR-0028), in the frame of the Hitomi optics: corner brackets, the target
  * card with its quickhacks and the RAM bar. The upload bar and the result notes stay after the
  * scanner is let go.
  */
