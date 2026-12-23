@@ -6,8 +6,8 @@ import { type CharacterRig, animateRig, buildHeroine, startReload, startSwing } 
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { npcImpactOf, npcBlowClip, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
-import { npcBlowEase } from "../src/renderer/clips/move-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { npcBlowEase } from "../src/renderer/melee-timing";
 
 /*
  * The blows of NPCs (ADR-0125 4b2b1): two jabs of “Boxing” and the hook of “Fist Fight A” in turn,
@@ -22,10 +22,11 @@ const DT = 1 / 60;
 const WINDUP = 0.45;
 const RECOVERY = 0.22;
 
-const frame = (r: CharacterRig, speed = 0): void => {
-  animateRig(r, speed, DT, 0, {});
-  poseLegsFromClips(r, { x: 0, z: 0 }, speed, DT, 0);
-  poseBodyFromClips(r, speed, DT, 0);
+/** One frame as the game draws it: an NPC gunner in a fight aims all along, `engaged` (`render-sync.ts`). */
+const frame = (r: CharacterRig, speed = 0, aim = r.melee ? 0 : 1, crouch = 0): void => {
+  animateRig(r, speed, DT, crouch, { aim });
+  poseLegsFromClips(r, { x: 0, z: 0 }, speed, DT, crouch);
+  poseBodyFromClips(r, speed, DT, crouch);
 };
 const figure = (name: string, fists: boolean): CharacterRig => {
   const r = buildHeroine(scene, materials, name);
@@ -102,21 +103,49 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
     expect(strikeTime(npcBlowClip(n), WINDUP, WINDUP, RECOVERY)).toBeCloseTo(npcImpactOf(npcBlowClip(n)), 6);
   });
 
-  it.each([
-    ["a brawler", true],
-    ["a dry gunner", false],
-  ] as const)("%s's feet stay on the ground in the blow", (name, fists) => {
+  interface Foot {
+    readonly t: number;
+    /** How far over the ground the lower foot is (m, negative under it), and in the same pose without the blow. */
+    readonly over: number;
+    readonly bare: number;
+  }
+  /** The feet frame by frame of blow `n` of one who came at `came` m/s and goes on at `on`, crouched as far as `crouch`. */
+  const feet = (fists: boolean, n: number, came: number, on: number, crouch: number): Foot[] => {
     const lowest = (r: CharacterRig): number => Math.min(at(r, r.kneeL, SHIN).y, at(r, r.kneeR, SHIN).y);
     const ground = lowest(buildHeroine(scene, materials, "plain"));
+    const [r, twin] = [figure("feet", fists), figure("feet", fists)];
+    const both = (speed: number): void => {
+      for (const g of [r, twin]) frame(g, speed, undefined, crouch);
+    };
+    for (let i = 0; i < n; i++) blow(r, i);
+    for (let i = 0; i < 90; i++) both(came);
+    blow(r, n);
+    const out: Foot[] = [];
+    while (r.swing) {
+      both(on);
+      out.push({ t: r.swing?.elapsed ?? WINDUP + RECOVERY, over: lowest(r) - ground, bare: lowest(twin) - ground });
+    }
+    return out;
+  };
+  const FEET = [true, false].flatMap((fists) => [0, 1.5, 2.5, 4].flatMap((came) => [0, 1].map((crouch) => [fists ? "a brawler" : "a dry gunner", came, crouch, fists] as const)));
+
+  it.each(FEET)("%s who came at %s m/s (crouched %s) and stops for the blow has a foot on the ground, neither under it nor off it", (_, came, crouch, fists) => {
     for (const n of [0, 2]) {
-      const r = figure(`feet ${name} ${n}`, fists);
-      for (let i = 0; i < n; i++) blow(r, i);
-      blow(r, n);
-      while (r.swing) {
-        frame(r);
-        expect(lowest(r)).toBeGreaterThan(ground - 0.015);
+      for (const { t, over, bare } of feet(fists, n, came, 0, crouch)) {
+        const when = `blow ${n}, ${t.toFixed(2)} s`;
+        // The stance itself steps a little under the ground as he stops: the blow adds nothing to it.
+        expect(over, when).toBeGreaterThan(Math.min(0, bare) - 0.005);
+        // Nor is that taken out at a stroke: the figure would jump up in the blow's first frame.
+        if (t < 0.02 && bare < 0) expect(over - bare, when).toBeLessThan(0.01);
+        if (!fists && crouch === 0) expect(over, when).toBeGreaterThan(-0.015);
+        // The fists' stance stands off the ground (G-2049), so a brawler's foot is down only while the blow has all of him.
+        if (!fists || (t > 0.11 && t <= WINDUP)) expect(over, when).toBeLessThan(0.015);
       }
     }
+  });
+
+  it.each(FEET.filter(([, came, crouch]) => came > 0 && crouch === 0))("%s who goes on at %s m/s through the blow puts no foot under the ground", (_, came, _crouch, fists) => {
+    for (const n of [0, 2]) expect(Math.min(...feet(fists, n, came, came, 0).map((f) => f.over))).toBeGreaterThan(-0.015);
   });
 
   it("a blow is all in 0.1 s after its start and gives way from the moment it lands", () => {
@@ -130,17 +159,60 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
 });
 
 describe("a gunner's punch with an empty gun (ADR-0125 4b2b1)", () => {
-  it("the right hand keeps the gun as it was, the left one closes to a fist and lets go after", () => {
+  /** The right arm from the shoulder to the gun's grip: how far down, and how far out along the ground (m). */
+  const gunArm = (r: CharacterRig): { readonly down: number; readonly out: number } => {
+    const d = at(r, r.wristR).subtract(at(r, r.armR));
+    return { down: -d.y, out: Math.hypot(d.x, d.z) };
+  };
+
+  it.each([0, 2])("aiming at her as in the game, it takes the gun down for blow %s and up again after it", (n) => {
+    const r = figure(`aimed ${n}`, false);
+    expect(gunArm(r).out).toBeGreaterThan(0.45);
+    for (let i = 0; i <= n; i++) blow(r, i);
+    while (r.swing) {
+      frame(r);
+      const { elapsed = WINDUP + RECOVERY } = r.swing ?? {};
+      if (elapsed < 0.11 || elapsed > WINDUP) continue;
+      // Held up it would point out to the side, the chest turned under it.
+      expect(gunArm(r).down, `${elapsed.toFixed(2)} s`).toBeGreaterThan(0.3);
+      expect(gunArm(r).out, `${elapsed.toFixed(2)} s`).toBeLessThan(0.42);
+    }
+    expect(r.aim).toBeGreaterThan(0.95);
+    frame(r);
+    expect(gunArm(r).out).toBeGreaterThan(0.45);
+    expect(gunArm(r).down).toBeLessThan(0.15);
+  });
+
+  it("goes down and up with the blow, without a jump; her own blow and a kick leave the aim be", () => {
+    const r = figure("eased", false);
+    blow(r, 0);
+    let last = r.aim;
+    while (r.swing) {
+      frame(r);
+      expect(Math.abs(r.aim - last)).toBeLessThan(0.3);
+      last = r.aim;
+    }
+    startSwing(r, 0, WINDUP, RECOVERY, { own: true });
+    for (let i = 0; i < 12; i++) frame(r);
+    expect(r.aim).toBe(1);
+    startSwing(r, 0, WINDUP, 0.65, { move: "kick", own: false });
+    for (let i = 0; i < 12; i++) frame(r);
+    expect(r.aim).toBe(1);
+  });
+
+  it("the gun at low ready, the right hand keeps it as it was, the left one closes to a fist and lets go after", () => {
     const [r, twin] = [figure("dry", false), figure("dry", false)];
+    const low = (g: CharacterRig): void => frame(g, 0, 0);
+    for (let i = 0; i < 180; i++) for (const g of [r, twin]) low(g);
     const open = r.hands.fist[0] * r.hands.hold[0];
     blow(r, 0);
-    while (r.swing!.elapsed < WINDUP) for (const g of [r, twin]) frame(g);
+    while (r.swing!.elapsed < WINDUP) for (const g of [r, twin]) low(g);
     expect(r.hands.fist[0]).toBeGreaterThan(0.95);
     expect(r.hands.hold[0]).toBeGreaterThan(0.95);
     expect(r.armR.rotation.x).toBeCloseTo(twin.armR.rotation.x, 3);
     expect(r.elbowR.rotation.x).toBeCloseTo(twin.elbowR.rotation.x, 3);
-    while (r.swing) frame(r);
-    frame(r);
+    while (r.swing) low(r);
+    low(r);
     expect(r.hands.fist[0] * r.hands.hold[0]).toBeCloseTo(open, 6);
   });
 

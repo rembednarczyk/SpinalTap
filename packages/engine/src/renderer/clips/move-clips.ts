@@ -2,7 +2,7 @@ import type { MeleeMove, Transform } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig, Swing } from "../character-rig";
 import { closeHand } from "../finger-pose";
-import { swingEnd } from "../melee-timing";
+import { npcBlowEase, swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
@@ -180,13 +180,11 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   return x;
 };
 
-/** How much of the figure an NPC's blow has `elapsed` seconds in: he lunges into it, so it gives way over the whole recovery, not at its end. */
-export const npcBlowEase = (elapsed: number, windup: number, recovery: number): number =>
-  smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));
-
 /**
  * An NPC's blow of the fists (ADR-0125 4b2b1, `npcBlowClip`) over its stance or its gunner's pose: a
- * gunner whose magazine ran dry throws it with the left fist off the gun, which the right hand keeps.
+ * gunner whose magazine ran dry throws it with the left fist off the gun, which the right hand keeps,
+ * lowered (`poseWeaponArms`). His legs come in only as he stops (`still`), the hips' drop at once, so
+ * the lower foot is kept on the ground however fast he came.
  * Returns the hips' sideways shift.
  */
 export const poseNpcBlow = (rig: CharacterRig, still: number, down: number): number => {
@@ -197,9 +195,12 @@ export const poseNpcBlow = (rig: CharacterRig, still: number, down: number): num
   const w = npcBlowEase(sw.elapsed, sw.windup, sw.recovery) * (rig.melee ? fightWeight(rig) : rig.aiming ? free : 0);
   if (w < 1e-3) return 0;
   const clip = npcBlowClip(sw.nth);
+  const under = Math.max(0, footUnder(rig));
   const x = layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, undefined, { over: UPRIGHT, right: rig.melee ? 1 : 0 });
   closeHand(rig, 0, 1, w);
-  plant(rig, w * still);
+  // Under the ground the lower foot comes up by all the blow put it there; over it (the clip's hop) it comes down as he stands in the blow.
+  const now = footUnder(rig);
+  rig.body.position.y += now < 0 ? now * w * still : Math.max(0, now - under);
   return x;
 };
 
