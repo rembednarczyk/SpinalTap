@@ -47,6 +47,8 @@ export interface CostRunHooks {
   readonly open: () => void;
   /** Its window is over; after the last one the run is done. */
   readonly close: (variant: CostVariant) => void;
+  /** The game stopped: what comes next belongs to no window. */
+  readonly stop: () => void;
 }
 
 export type CostPhase = "waiting" | "settle" | "measure" | "done";
@@ -90,6 +92,7 @@ export class CostRun {
     if (this.phase === "done") return;
     if (!playing) {
       this.phase = "waiting";
+      this.hooks.stop();
     } else if (this.phase === "waiting") {
       this.settle(now);
     } else if (now >= this.until && this.phase === "settle") {

@@ -3,7 +3,7 @@ import { CITY_PARTS, CityCost, FrameCost } from "@seki/engine";
 import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
-import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, partName } from "./city-cost-report";
+import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName } from "./city-cost-report";
 import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
 import type { GameSession } from "./game-session";
@@ -106,6 +106,9 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
       tag.now = null;
       windows.push(windowOf(host, meter, variant));
     },
+    stop: () => {
+      tag.now = null;
+    },
   }, page, look ? page + 1 : CITY_RUN.length);
   const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long].slice(-LONG_KEPT) });
   showRun(host, { run, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
@@ -130,6 +133,12 @@ const meterOf = ({ stage, params }: CityCostHost, start: number) => {
     onFrame: (frame) => meter.add(frame, tag.now),
     onGpu: (ms) => meter.addGpu(clock(), ms),
   });
+  const turn = (at: number) => {
+    meter.addTurn(at);
+    requestAnimationFrame(turn);
+  };
+  requestAnimationFrame(turn);
+  document.addEventListener("visibilitychange", () => gl.skip());
   return { gl, meter, tag };
 };
 
@@ -153,8 +162,9 @@ const showManual = (host: CityCostHost, meter: CostMeter, gpuTime: boolean, tag:
   const name = off.length > 0 ? off.map((p) => partName(p, t)).join(" + ") : partName("base", t);
   tag.now = name;
   const panel = new MeasurePanel(document.body, "city-cost", () => {
-    const line = costLine(machineOf(host, gpuTime), [{ ...windowOf(host, meter, off[0] ?? "base"), name }], { count: meter.longCount, long: meter.long }, t);
-    return { text: line.split(" | ").join("\n"), line };
+    const window = { ...windowOf(host, meter, off[0] ?? "base"), name };
+    const hitches = { count: meter.longCount, long: meter.long };
+    return { text: manualText(window, hitches, t), line: costLine(machineOf(host, gpuTime), [window], hitches, t) };
   }, t);
   panel.follow();
 };
@@ -178,7 +188,7 @@ const showRun = (host: CityCostHost, { run, windows, hitches, gpuTime, between }
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };
-  const panel = new MeasurePanel(document.body, "city-cost", () => ({ text: text(), line: costLine(machineOf(host, gpuTime), windows, hitches(), t) }), t);
+  const panel = new MeasurePanel(document.body, "city-cost", () => ({ text: text(), line: costLine(machineOf(host, gpuTime), windows, hitches(), t) }), t, true);
   const { session, debug } = host;
   const from = performance.now();
   let loaded = false;

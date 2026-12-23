@@ -114,7 +114,7 @@ describe("a frame's cost", () => {
       }
       end.run();
     };
-    return { frames, turn };
+    return { frames, turn, cost };
   };
 
   it("splits the processor's time into the steps, the drawing and the rest", () => {
@@ -130,7 +130,28 @@ describe("a frame's cost", () => {
     turn(0);
     turn(16, false);
     turn(32);
-    expect(frames).toMatchObject([{ ms: 32, cpu: 10, step: 4, draw: 4 }]);
+    expect(frames).toMatchObject([{ ms: 32, cpu: 10, turn: 7, step: 4, draw: 4 }]);
+  });
+
+  it("tells the longest turn of each frame anew", () => {
+    const { frames, turn } = loop();
+    turn(0);
+    turn(16, false);
+    turn(32, false);
+    expect(frames).toEqual([]);
+    turn(48);
+    turn(64);
+    expect(frames.map((f) => [f.cpu, f.turn])).toEqual([[13, 7], [7, 7]]);
+  });
+
+  it("counts no frame for the time the page was out of sight", () => {
+    const { frames, turn, cost } = loop();
+    turn(0);
+    turn(30);
+    cost.skip();
+    turn(60_000);
+    turn(60_030);
+    expect(frames.map((f) => f.ms)).toEqual([30, 30]);
   });
 
   it("carries the graphics card's work of that time", () => {

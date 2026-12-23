@@ -11,11 +11,11 @@ import { MeasurePanel } from "../src/measure-panel";
 
 /** The cost trial (ADR-0079 E3b, `?koszt=`): the order of the run, its windows and the line to copy. */
 
-const frame = (at: number, ms: number, more: Partial<FrameRecord> = {}): FrameRecord => ({ at, ms, cpu: 10, step: 2, draw: 5, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0, ...more });
+const frame = (at: number, ms: number, more: Partial<FrameRecord> = {}): FrameRecord => ({ at, ms, cpu: 10, turn: 10, step: 2, draw: 5, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0, ...more });
 
 const runOf = (variants: readonly CostVariant[], from?: number, to?: number) => {
   const log: string[] = [];
-  const run = new CostRun(variants, { apply: (v) => log.push(`apply ${v}`), open: () => log.push("open"), close: (v) => log.push(`close ${v}`) }, from, to);
+  const run = new CostRun(variants, { apply: (v) => log.push(`apply ${v}`), open: () => log.push("open"), close: (v) => log.push(`close ${v}`), stop: () => log.push("stop") }, from, to);
   return { run, log };
 };
 
@@ -48,7 +48,7 @@ describe("the run", () => {
     run.tick(20_000, false);
     expect(run.phase).toBe("waiting");
     run.tick(60_000, true);
-    expect([run.phase, run.left(60_000), log]).toEqual(["settle", SETTLE_MS, ["apply base", "open", "apply base"]]);
+    expect([run.phase, run.left(60_000), log]).toEqual(["settle", SETTLE_MS, ["stop", "apply base", "open", "stop", "apply base"]]);
   });
 
   it("tells what is left of the whole run, with the pages still to load", () => {
@@ -120,7 +120,7 @@ describe("the window", () => {
     m.addGpu(2, 14);
     expect(m.sample().gpu).toBe(13);
     m.reset();
-    expect(m.sample()).toEqual({ mean: 0, cpu: 0, step: 0, draw: 0, p95: 0, count: 0, gpu: null });
+    expect(m.sample()).toEqual({ mean: 0, cpu: 0, step: 0, draw: 0, p95: 0, count: 0, gpu: null, period: null, limit: null });
     expect([m.longCount, m.long.length, m.long[0]!.second]).toEqual([10, 8, 3]);
   });
 
@@ -145,8 +145,8 @@ describe("the window", () => {
 
 describe("the line to copy", () => {
   const t = translator("pl");
-  const window = (variant: CostVariant, mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 9, step: 2, draw: 5, p95: 40, count: 500, gpu: null, calls: 479, triangles: 5_343_000, image: "1833x616", ...more });
-  const windows = [window("base", 30), window("resolution", 25, { image: "1296x436", gpu: 11.25 }), window("base", 32)];
+  const window = (variant: CostVariant, mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 9, step: 2, draw: 5, p95: 40, count: 500, gpu: null, period: 8.33, limit: null, calls: 479, triangles: 5_343_000, image: "1833x616", ...more });
+  const windows = [window("base", 30), window("resolution", 25, { image: "1296x436", gpu: 11.25, period: 16.67, limit: 25.01 }), window("base", 32)];
   const machine = { run: "city", quality: "high", screen: "806x327 @3.25", card: "Adreno", gpuTime: true } as const;
 
   it("has the machine, every window against the base, the bases' spread and the hitches", () => {
@@ -154,9 +154,9 @@ describe("the line to copy", () => {
     m.add(frame(45_000, 468, { cpu: 21, programs: 2, names: ["facade", "rain"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 }), "baza");
     const line = costLine(machine, windows, { count: 3, long: m.long }, t);
     expect(line.split(" | ")).toEqual([
-      "koszt miasta części: high 1833x616, ekran 806x327 @3.25, karta Adreno, czas GPU jest",
+      "koszt miasta części: high 1833x616, ekran 806x327 @3.25, odświeżanie 8.3 ms (120 Hz), karta Adreno, czas GPU jest, średnie bez klatek ponad 100 ms (p95 i liczba klatek z nimi)",
       "baza 30.0, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU brak, wywołania 479, trójkąty 5343k, klatek 500",
-      "połowa pikseli 25.0 (-6.0), p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU 11.3, wywołania 479, trójkąty 5343k, klatek 500, obraz 1296x436",
+      "połowa pikseli 25.0 (-6.0), przy granicy 25.0, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU 11.3, wywołania 479, trójkąty 5343k, klatek 500, obraz 1296x436",
       "baza 32.0, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU brak, wywołania 479, trójkąty 5343k, klatek 500",
       "rozrzut baz 2.0",
       "klatki ponad 100 ms: 3",
@@ -165,10 +165,10 @@ describe("the line to copy", () => {
   });
 
   it("is short on the screen, and names several parts out at once", () => {
-    expect(costRows(windows, t)).toEqual(["baza: 30.0", "połowa pikseli: 25.0 (-6.0)", "baza: 32.0"]);
+    expect(costRows(windows, t)).toEqual(["baza: 30.0", "połowa pikseli: 25.0 (-6.0), przy granicy 25.0", "baza: 32.0"]);
     expect(hitchRows({ count: 0, long: [] }, t)).toEqual(["klatki ponad 100 ms: 0"]);
-    const one = costLine({ ...machine, run: "panel", gpuTime: false }, [window("shadow", 20, { name: "bez cienia + bez kreski" })], { count: 0, long: [] }, t);
-    expect(one).toMatch(/^koszt miasta panel: .*czas GPU brak \| bez cienia \+ bez kreski 20\.0, p95/);
+    const one = costLine({ ...machine, run: "panel", gpuTime: false }, [window("shadow", 20, { name: "bez cienia + bez kreski", period: null })], { count: 0, long: [] }, t);
+    expect(one).toMatch(/^koszt miasta panel: .*odświeżanie brak.*czas GPU brak, .*? \| bez cienia \+ bez kreski 20\.0, p95/);
     expect(one).not.toContain("rozrzut");
   });
 });

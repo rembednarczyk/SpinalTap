@@ -3,17 +3,19 @@ import type { Message } from "../message";
 
 /** Polish texts of the city's cost trial: the English keys. */
 export const plCityCost = {
-  "cityCost.header": "koszt miasta {run}: {quality} {image}, ekran {screen}, karta {card}, czas GPU {gpu}",
+  "cityCost.header": "koszt miasta {run}: {quality} {image}, ekran {screen}, odświeżanie {period}, karta {card}, czas GPU {gpu}, średnie bez klatek ponad 100 ms (p95 i liczba klatek z nimi)",
   "cityCost.run.city": "części",
   "cityCost.run.look": "wygląd",
   "cityCost.run.panel": "panel",
   "cityCost.yes": "jest",
   "cityCost.no": "brak",
-  "cityCost.entry": "{name} {mean}{diff}, p95 {p95}, procesor {cpu} (krok {step}, rysowanie {draw}), GPU {card}, wywołania {calls}, trójkąty {triangles}, klatek {count}{image}",
+  "cityCost.entry": "{name} {mean}{diff}{limit}, p95 {p95}, procesor {cpu} (krok {step}, rysowanie {draw}), GPU {card}, wywołania {calls}, trójkąty {triangles}, klatek {count}{image}",
+  "cityCost.limit": ", przy granicy {limit}",
   "cityCost.otherImage": ", obraz {image}",
   "cityCost.spread": "rozrzut baz {spread}",
   "cityCost.long": "klatki ponad 100 ms: {count}",
   "cityCost.longOne": "{at} s {name}: {ms} ms, procesor {cpu} (krok {step}, rysowanie {draw}), programy {programs}{names}, bufory {buffers} ({mib} MiB), tekstury {textures}",
+  "cityCost.longShort": "{at} s: {ms} ms, procesor {cpu}, programy {programs}, bufory {mib} MiB, tekstury {textures}",
   "cityCost.part.base": "baza",
   "cityCost.part.shadow": "bez cienia",
   "cityCost.part.ink": "bez kreski i bufora geometrii",

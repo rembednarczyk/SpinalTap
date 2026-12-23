@@ -6,6 +6,10 @@ export const LONG_MS = 100;
 export const PANEL_SPAN = 30_000;
 /** Hitches kept for the result: the last ones. */
 export const LONG_KEPT = 8;
+/** The screen's period is the shortest of the gaps between the page's turns but for this share: a stray one is no period. */
+const STRAY = 0.05;
+/** So near its limit (a share of the screen's period) a frame no longer tells its cost. */
+export const NEAR = 0.1;
 
 /** A hitch and where in the trial it fell. */
 export interface LongFrame {
@@ -27,13 +31,27 @@ export interface CostSample {
   readonly count: number;
   /** The graphics card's time; null where the browser does not give it. */
   readonly gpu: number | null;
+  /** The screen's period; null until it is known. */
+  readonly period: number | null;
+  /** The shortest mean the screen and the processor allow, when `mean` is at it: the card may do with less, and it does not show. */
+  readonly limit: number | null;
 }
 
 const meanOf = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.reduce((a, b) => a + b, 0) / ms.length);
 
+/** The screen's period (ms) from the times of the page's turns, which the browser starts with the screen's beat. */
+const periodOf = (turns: readonly number[]): number | null => {
+  const gaps = turns.slice(1).map((at, i) => at - turns[i]!).sort((a, b) => a - b);
+  return gaps[Math.floor(gaps.length * STRAY)] ?? null;
+};
+
+/** The mean of `frames` if the card took no time: each waits for the screen's first beat after its longest turn. */
+const floorOf = (frames: readonly FrameRecord[], period: number): number => meanOf(frames.map((f) => Math.ceil(f.turn / period + NEAR) * period));
+
 /** The frames of the measured window and the hitches of the whole trial. */
 export class CostMeter {
   private frames: FrameRecord[] = [];
+  private turns: number[] = [];
   private gpu: { readonly at: number; readonly ms: number }[] = [];
   readonly long: LongFrame[] = [];
   /** Every hitch, also those `long` no longer keeps. */
@@ -58,12 +76,19 @@ export class CostMeter {
     if (this.long.length > LONG_KEPT) this.long.shift();
   }
 
+  /** A turn of the page began at `at` (the time `requestAnimationFrame` gives, on the screen's beat). */
+  addTurn(at: number): void {
+    this.turns.push(at);
+    while (this.turns[0]! < at - this.span) this.turns.shift();
+  }
+
   addGpu(at: number, ms: number): void {
     this.gpu.push({ at, ms });
   }
 
   /** A new window; the hitches stay. */
   reset(): void {
+    this.turns = [];
     this.frames = [];
     this.gpu = [];
   }
@@ -72,14 +97,19 @@ export class CostMeter {
     const calm = this.frames.filter((f) => f.ms <= LONG_MS);
     const of = calm.length > 0 ? calm : this.frames;
     const sorted = this.frames.map((f) => f.ms).sort((a, b) => a - b);
+    const mean = meanOf(of.map((f) => f.ms));
+    const period = periodOf(this.turns);
+    const floor = period === null || of.length === 0 ? null : floorOf(of, period);
     return {
-      mean: meanOf(of.map((f) => f.ms)),
+      mean,
       cpu: meanOf(of.map((f) => f.cpu)),
       step: meanOf(of.map((f) => f.step)),
       draw: meanOf(of.map((f) => f.draw)),
       p95: sorted[Math.ceil(sorted.length * 0.95) - 1] ?? 0,
       count: this.frames.length,
       gpu: this.gpu.length > 0 ? meanOf(this.gpu.map((g) => g.ms)) : null,
+      period,
+      limit: floor !== null && mean <= floor + NEAR * period! ? floor : null,
     };
   }
 }

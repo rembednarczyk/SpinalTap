@@ -2,17 +2,19 @@ import type { Message } from "../message";
 
 /** English texts of the city's cost trial (ADR-0079 E3b, `?koszt=`). */
 export const enCityCost = {
-  "cityCost.header": "city cost {run}: {quality} {image}, screen {screen}, card {card}, GPU time {gpu}",
+  "cityCost.header": "city cost {run}: {quality} {image}, screen {screen}, refresh {period}, card {card}, GPU time {gpu}, means without frames over 100 ms (p95 and the count with them)",
   "cityCost.run.city": "parts",
   "cityCost.run.look": "look",
   "cityCost.run.panel": "panel",
   "cityCost.yes": "yes",
   "cityCost.no": "none",
-  "cityCost.entry": "{name} {mean}{diff}, p95 {p95}, CPU {cpu} (step {step}, drawing {draw}), GPU {card}, calls {calls}, triangles {triangles}, frames {count}{image}",
+  "cityCost.entry": "{name} {mean}{diff}{limit}, p95 {p95}, CPU {cpu} (step {step}, drawing {draw}), GPU {card}, calls {calls}, triangles {triangles}, frames {count}{image}",
+  "cityCost.limit": ", at the limit {limit}",
   "cityCost.otherImage": ", image {image}",
   "cityCost.spread": "bases apart {spread}",
   "cityCost.long": "frames over 100 ms: {count}",
   "cityCost.longOne": "{at} s {name}: {ms} ms, CPU {cpu} (step {step}, drawing {draw}), programs {programs}{names}, buffers {buffers} ({mib} MiB), textures {textures}",
+  "cityCost.longShort": "{at} s: {ms} ms, CPU {cpu}, programs {programs}, buffers {mib} MiB, textures {textures}",
   "cityCost.part.base": "base",
   "cityCost.part.shadow": "no shadow",
   "cityCost.part.ink": "no ink and geometry buffer",
