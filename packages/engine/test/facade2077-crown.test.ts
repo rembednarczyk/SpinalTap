@@ -187,7 +187,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
         if (kind !== "iron" && c.d.id !== "w67499274") expect(lines.length, `${c.d.id} ${lite}`).toBeGreaterThan(0);
         for (const b of [...lines, ...blocks.filter((x) => ["rim", "ember", "arch-light"].includes(x.part))]) {
           expect(b.to - b.from, b.part).toBeGreaterThanOrEqual(0.01);
-          expect(b.to - b.from, b.part).toBeLessThan(0.05);
+          expect(b.to - b.from, b.part).toBeLessThan(0.04);
         }
         for (const b of lines) {
           expect(b.y1 - b.y0).toBeGreaterThanOrEqual(0.04);
@@ -201,7 +201,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
           .map((i) => (sink.positions[i * 3]! - a.x) * nx + (sink.positions[i * 3 + 2]! - a.z) * nz);
         const rim = Math.max(...blocks.filter((b) => b.part === "gable").map((b) => b.to));
         expect(Math.max(...outs) - rim, c.d.id).toBeGreaterThanOrEqual(0.01);
-        expect(Math.max(...outs) - rim, c.d.id).toBeLessThan(0.05);
+        expect(Math.max(...outs) - rim, c.d.id).toBeLessThan(0.04);
       }
     }
   });
@@ -402,6 +402,8 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
       within(sizes(id, "turbine").map(([w]) => w).filter((w) => w > 0.6), 0.8, 1.1, `the turbines of ${id}`);
       within(sizes(id, "roof-sheet").map(([w]) => w).filter((w) => w > 0.2), 1.1, 1.6, `the sheets of ${id}`);
     }
+    const mast = near(find("w67499295")).blocks.filter((b) => b.part === "mast");
+    within([highest(mast) - topOf(find("w67499295"))], 3.3, 4.2, "the mast over its tank");
     // A patchwork, no plate a storey high and no wall of one height.
     const sheets = near(find("w67499276")).blocks.filter((b) => b.part === "roof-sheet" && b.u1 - b.u0 > 0.2);
     expect(new Set(sheets.map((b) => b.y1.toFixed(2))).size).toBeGreaterThanOrEqual(5);
