@@ -33,6 +33,14 @@ const lead = (windup: number): number => Math.min(SWING_STRIKE / 2, Math.max(0, 
 /** Seconds from the start of the swing to its end: back at the ready when the simulation's recovery ends. */
 export const swingEnd = (windup: number, recovery: number): number => Math.max(0, windup) + Math.max(SWING_STRIKE - lead(windup), recovery);
 
+/** Seconds an NPC's blow of the fists takes to come in over the pose under it, and to give way after it lands. */
+const BLOW_IN = 0.1;
+const BLOW_OUT = 0.22;
+
+/** How much of the figure an NPC's blow (ADR-0125 4b2b1) has `elapsed` seconds in, 0..1: he lunges into it, so it gives way over the whole recovery, not at its end. */
+export const npcBlowEase = (elapsed: number, windup: number, recovery: number): number =>
+  smooth(Math.min(1, Math.max(0, Math.min(elapsed / BLOW_IN, (swingEnd(windup, recovery) - elapsed) / BLOW_OUT))));
+
 /**
  * Where a swing is `elapsed` seconds after it started: `cock` takes the weapon from the ready
  * to the wound-up pose, `through` carries it on to the follow-through in SWING_STRIKE, half

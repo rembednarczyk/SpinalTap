@@ -1,9 +1,10 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import type { CharacterRig, Swing } from "./character-rig";
+import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
-import { beginReload, reloadReach } from "./reload-motion";
+import { beginReload, hurryReload, reloadReach } from "./reload-motion";
 import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
 import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
 
@@ -247,6 +248,7 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   else if (rig.aiming) {
     // A gunner whose magazine ran dry punches and kicks too (ADR-0125 4a).
     stepSwing(rig, dt);
+    if (rig.swing) hurryReload(rig, dt);
     poseWeaponArms(rig, swing, amount, dt, run, combat.aim ?? 0);
   } else {
     rig.armR.rotation.x = swing * (0.6 + 0.5 * run);
@@ -351,13 +353,15 @@ export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch 
  * the player's) over the simulation's windup and recovery.
  */
 export const startSwing = (rig: CharacterRig, strike: number, windup: number, recovery: number, move: Pick<Swing, "move" | "own"> = {}): void => {
-  rig.swing = { strike, windup: Math.max(0, windup), recovery: Math.max(0, recovery), elapsed: 0, ...move };
+  const nth = move.own === false && !move.move ? { nth: nextBlow(rig) } : {};
+  rig.swing = { strike, windup: Math.max(0, windup), recovery: Math.max(0, recovery), elapsed: 0, ...move, ...nth };
   rig.guard = 0;
 };
 
 /** Plays a stagger for `seconds`; it also cuts a swing short. */
 export const startStagger = (rig: CharacterRig, seconds: number): void => {
   rig.stagger = rig.staggerTotal = Math.max(0.1, seconds);
+  noteStagger(rig);
   rig.swing = null;
   // As long as a knockdown (ADR-0125 etap 3b): he goes down (`poseKnockdown`).
   if (seconds >= MELEE_KNOCKDOWN - 1e-6) rig.knockedAt = rig.time;

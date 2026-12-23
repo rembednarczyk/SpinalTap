@@ -38,6 +38,17 @@ export const tickReload = (m: ReloadMotion, dt: number): void => {
   m.reloadHold += Math.max(-step, Math.min(step, target - m.reloadHold));
 };
 
+/** Seconds a whole reload step takes to run out under a blow. */
+const HURRIED = 0.25;
+
+/**
+ * A blow cuts the reload short (the simulation starts it again after it, ADR-0125 4a): what is left
+ * of the step runs out in the first of the windup, so the hands come back to the gun without a jump.
+ */
+export const hurryReload = (m: ReloadMotion, dt: number): void => {
+  m.reload = Math.max(0, m.reload - (m.reloadTotal * dt) / HURRIED);
+};
+
 /** 0..1..0 over one reload step. */
 const cycle = (m: ReloadMotion): number => (m.reloadTotal > 0 && m.reload > 0 ? Math.sin(Math.PI * (1 - m.reload / m.reloadTotal)) : 0);
 
