@@ -109,7 +109,8 @@ const wave = (e: Edge, c: Crown & { kind: "gable" }): void => {
   const { fr, colors, foot, top } = e;
   const long = fr.w.length;
   const low = Math.max(top + 0.02, foot + 0.3);
-  fr.box("coping", 0, long, top > foot + 0.1 ? low : foot, low + 0.16, 0.24, colors.stucco, { from: BACK, faces: "k" });
+  // Close to the parapet: a sheet farther out threw a frayed line of shade on it.
+  fr.box("coping", 0, long, top > foot + 0.1 ? low : foot, low + 0.16, 0.06, colors.stucco, { from: BACK, faces: "k" });
   for (const g of c.gables) {
     const [u0, u1] = gableSpan(g, long);
     const u = (u0 + u1) / 2;
