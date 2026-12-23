@@ -5,15 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (8):
+Glitche w naprawie i w PR (2):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2017 · S2 · w PR · engine · Palce dłoni wszystkich postaci są zawsze wyprostowane, choć klipy mają ich ruch
-- G-2027 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
-- G-2028 · S4 · w naprawie · packages/engine · Chusta Kiku: włosy i czoło przebijają przez materiał
-- G-2029 · S4 · w naprawie · packages/engine · Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
-- G-2030 · S4 · w naprawie · packages/engine · Skaner nie podświetla włosów pod hełmem
-- G-2031 · S4 · w naprawie · packages/engine · Hełm założony przy bliskiej kamerze nie zanika razem z postacią
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
@@ -105,7 +99,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (910: ID · ważność · status · pakiet · tytuł)
+## Glitche (906: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1002,7 +996,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
 - G-2016 · S3 · potwierdzone · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
-- G-2017 · S2 · w PR · engine · Palce dłoni wszystkich postaci są zawsze wyprostowane, choć klipy mają ich ruch
 - G-2018 · S3 · zgłoszone · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
 - G-2019 · S3 · zgłoszone · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
@@ -1010,12 +1003,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2024 · S3 · zgłoszone · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
 - G-2025 · S4 · zgłoszone · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
 - G-2026 · S3 · zgłoszone · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
-- G-2027 · S4 · w naprawie · packages/engine · Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
-- G-2028 · S4 · w naprawie · packages/engine · Chusta Kiku: włosy i czoło przebijają przez materiał
-- G-2029 · S4 · w naprawie · packages/engine · Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
-- G-2030 · S4 · w naprawie · packages/engine · Skaner nie podświetla włosów pod hełmem
-- G-2031 · S4 · w naprawie · packages/engine · Hełm założony przy bliskiej kamerze nie zanika razem z postacią
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
+- G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
