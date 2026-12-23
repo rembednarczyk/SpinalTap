@@ -784,7 +784,7 @@ index 5e801f4e..9e1c18d0 100644
        return m;
 diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
 new file mode 100644
-index 00000000..e3032bbf
+index 00000000..ab7e44b7
 --- /dev/null
 +++ b/packages/engine/src/npr/toon-rooms.ts
 @@ -0,0 +1,253 @@
@@ -846,7 +846,7 @@ index 00000000..e3032bbf
 +
 +/** The light's colour k times as bright, deeper rather than greyer: the shade in a room of one light. */
 +vec3 dusk(vec3 light, float k) {
-+  return light * mix(vec3(1.0), light, 0.55) * k;
++  return light * mix(vec3(1.0), light, 0.4) * k;
 +}
 +
 +/** Somebody seen against the room: head, neck, sloping shoulders and arms; p from the middle between their feet (m). */
@@ -891,7 +891,7 @@ index 00000000..e3032bbf
 +  float tone = hash(vec2(id, 5.0));
 +  vec3 paint = light * (tone > 0.72 ? vec3(0.9, 0.97, 1.0) : tone > 0.45 ? vec3(1.0, 0.9, 0.84) : vec3(1.0, 0.97, 0.92));
 +  vec3 col = paint;
-+  if (hit.y > 2.5) col = dusk(paint, 0.42);
++  if (hit.y > 2.5) col = dusk(paint, 0.55);
 +  else if (hit.y > 1.5) col = paint * 1.02;
 +  else if (hit.y > 0.5) {
 +    col = dusk(paint, 0.92);
@@ -908,11 +908,11 @@ index 00000000..e3032bbf
 +    // The back wall: a door or a wardrobe, a picture, the skirting's darker band.
 +    float where = 0.2 + 0.6 * hash(vec2(id, 11.0));
 +    float door = span(at.x, size.x * where - 0.45, size.x * where + 0.45, fine) * cut(-2.05, -at.y, fine);
-+    col = mix(col, dusk(paint, 0.55), door);
++    col = mix(col, dusk(paint, 0.68), door);
 +    float off = size.x * fract(where + 0.45);
 +    float picture = span(at.x, off - 0.32, off + 0.32, fine) * span(at.y, 1.35, 1.85, fine);
 +    col = mix(col, paint * vec3(0.5, 0.52, 0.66), picture * (1.0 - door));
-+    col *= 1.0 - 0.2 * cut(-0.85, -at.y, fine);
++    col *= 1.0 - 0.12 * cut(-0.85, -at.y, fine);
 +  }
 +  // The lamp hangs in the middle of the room: a flex, a shade and the light on the ceiling round it.
 +  float lz = depth * 0.45;
@@ -944,9 +944,9 @@ index 00000000..e3032bbf
 +    float open = 0.26 + 0.1 * hash(vec2(id, 29.0)) - 0.09 * smoothstep(pane.w, pane.y, c.y);
 +    float inside = min(c.x - pane.x, pane.z - c.x);
 +    float drape = cut(-w * open, -inside, px);
-+    vec3 cloth = tone > 0.6 ? vec3(0.95, 0.74, 0.7) : tone > 0.3 ? vec3(1.0, 0.92, 0.8) : vec3(0.8, 0.84, 0.95);
++    vec3 cloth = tone > 0.6 ? vec3(1.0, 0.82, 0.78) : tone > 0.3 ? vec3(1.05, 0.98, 0.86) : vec3(0.88, 0.92, 1.0);
 +    float folds = calm(step(0.45, fract(inside / 0.13)), 0.55, 0.13 / px);
-+    col = mix(col, light * cloth * mix(0.8, 1.06, folds), drape);
++    col = mix(col, light * cloth * mix(0.86, 1.1, folds), drape);
 +  }
 +  return col;
 +}
@@ -1115,7 +1115,7 @@ index a5e5aa38..fc2e1021 100644
 -`;
 diff --git a/packages/engine/src/npr/toon-shops.ts b/packages/engine/src/npr/toon-shops.ts
 new file mode 100644
-index 00000000..f683ffdf
+index 00000000..7e73fa24
 --- /dev/null
 +++ b/packages/engine/src/npr/toon-shops.ts
 @@ -0,0 +1,241 @@
@@ -1190,7 +1190,7 @@ index 00000000..f683ffdf
 +    // The clinic: white cabinets over a counter's height of boxes, a cross between them.
 +    float cabinet = span(q.y, 1.95, 2.75, px.y);
 +    float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.6 / px.x);
-+    col = mix(col, mix(pale, dusk(light, 0.7), door), cabinet);
++    col = mix(col, mix(dusk(light, 0.62), pale, door), cabinet);
 +    goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
 +    goods.a *= span(q.y, 1.12, 1.9, px.y);
 +    board = span(q.y, 1.06, 1.12, px.y) + span(q.y, 1.48, 1.52, px.y);
@@ -1298,7 +1298,7 @@ index 00000000..f683ffdf
 +  vec2 deep = fine / max(abs(s), vec2(0.12));
 +  vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
 +  vec3 col = light;
-+  if (hit.y > 2.5) col = dusk(light, 0.62 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
++  if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
 +  else if (hit.y > 1.5) {
 +    // Rows of tubes going back; the office has square panels.
 +    float across = kind > 3.5 && kind < 4.5 ? 0.3 : 0.09;
@@ -1308,7 +1308,7 @@ index 00000000..f683ffdf
 +  } else {
 +    bool side = hit.y > 0.5;
 +    col = shopWall(light * 1.04, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
-+    if (side) col = col * mix(vec3(1.0), light, 0.3) * 0.9;
++    if (side) col = col * mix(vec3(1.0), light, 0.2) * 0.94;
 +  }
 +  float lz = 1.5;
 +  if (kind > 0.5 && kind < 1.5 && lz < hit.x) {
@@ -1334,7 +1334,7 @@ index 00000000..f683ffdf
 +    }
 +    if (kind < 1.5 || kind > 3.5) {
 +      float counter = span(c.x, size.x * 0.12, size.x * 0.75, cp) * cut(-1.02, -c.y, cp);
-+      col = mix(col, mix(dusk(light, 0.45), light * 0.8, cut(0.94, c.y, cp)), counter);
++      col = mix(col, mix(dusk(light, 0.62), light * 0.95, cut(0.94, c.y, cp)), counter);
 +      // The office's screens on the desk.
 +      float screen = cut(-0.27, -abs(fract(c.x / 1.1) - 0.5) * 1.1, cp) * span(c.y, 1.08, 1.42, cp) * span(c.x, size.x * 0.12, size.x * 0.75, cp) * step(3.5, kind) * step(kind, 4.5);
 +      col = mix(col, dusk(light, 0.3), screen);
@@ -1822,10 +1822,10 @@ index 00000000..9f40f9ee
 +});
 diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
 new file mode 100644
-index 00000000..238d3814
+index 00000000..1770a8a9
 --- /dev/null
 +++ b/packages/engine/test/city-rooms.test.ts
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,285 @@
 +import { mulberry32 } from "@seki/core";
 +import { describe, expect, it } from "vitest";
 +import { FACADE_GLSL } from "../src/npr/toon-city";
@@ -1963,8 +1963,8 @@ index 00000000..238d3814
 +      return luma(mean(now!)) / luma(mean(today!));
 +    };
 +    expect(bright(true, 0)).toBeGreaterThan(0.85);
-+    expect(bright(true, 0.7)).toBeGreaterThan(0.8);
-+    expect(bright(false, 0)).toBeGreaterThan(0.75);
++    expect(bright(true, 0.7)).toBeGreaterThan(0.85);
++    expect(bright(false, 0)).toBeGreaterThan(0.85);
 +  });
 +
 +  it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
@@ -2036,6 +2036,10 @@ index 00000000..238d3814
 +    expect(luma(jamb.now)).toBeGreaterThan(1.05 * luma(jamb.today));
 +    // Looked at from the other side that jamb is out of sight: the passage is there, dark.
 +    expect(luma(at([3 + 0.16 * 3 + 0.12, 1.5], gate, 6, 0.9).now)).toBeLessThan(0.9 * luma(jamb.now));
++    // The jamb is as wide as the wall is deep there: at this look 23 cm of it, then the passage.
++    expect(luma(at([3 + 0.16 * 3 + 0.4, 1.5], gate, 6, -0.9).now)).toBeLessThan(0.9 * luma(jamb.now));
++    // Its outer edge has a line of ink, darker than the jamb it runs along.
++    expect(luma(at([3 + 0.16 * 3 + 0.008, 1.5], gate, 6, -0.9).now)).toBeLessThan(0.8 * luma(jamb.now));
 +    const [low, high] = [at([4.2, 1.5], gate), at([4.2, 0.8 * 1.25 * 3.2 - 0.1], gate)];
 +    expect(luma(high.now)).toBeLessThan(0.9 * luma(low.now));
 +  });
@@ -2488,10 +2492,10 @@ index 00000000..f776aad2
 +};
 diff --git a/packages/engine/test/painted-ink.test.ts b/packages/engine/test/painted-ink.test.ts
 new file mode 100644
-index 00000000..3d367bc0
+index 00000000..601c17fa
 --- /dev/null
 +++ b/packages/engine/test/painted-ink.test.ts
-@@ -0,0 +1,360 @@
+@@ -0,0 +1,363 @@
 +import { describe, expect, it } from "vitest";
 +import { type Camera, Matrix, Vector3 } from "../src/babylon";
 +import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
@@ -2658,6 +2662,9 @@ index 00000000..3d367bc0
 +      for (let y = 0; y < px; y++) expect(inked(0, y), `${px} px, row ${y}`).toBe(0);
 +      expect(inked(0, -1)).toBeGreaterThan(0.9);
 +    }
++    // Four pixels under the edge and two over it: the narrow side alone is reason enough.
++    picture = (_, y) => (y >= 0 && y < 6 ? { d: 6, n: y < 4 ? [0, -1, 0] : EYEWARD, mark: INK_MARK.glow } : { d: 6.05, n: EYEWARD });
++    expect(inked(0, 3)).toBe(0);
 +  });
 +
 +  it("breathes slowly: the hand hardly changes over a few centimetres and does over a few metres", () => {
@@ -2854,10 +2861,10 @@ index 00000000..3d367bc0
 +});
 diff --git a/packages/engine/test/skyline-moonlit.test.ts b/packages/engine/test/skyline-moonlit.test.ts
 new file mode 100644
-index 00000000..b5139b4a
+index 00000000..9183a4a7
 --- /dev/null
 +++ b/packages/engine/test/skyline-moonlit.test.ts
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,210 @@
 +import { describe, expect, it } from "vitest";
 +import { NIGHT_RIG } from "../src/npr/lighting";
 +import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
@@ -2914,6 +2921,7 @@ index 00000000..b5139b4a
 +    const wall = { at: [1.4, 122], lit: 0, dist: 200 } as const;
 +    const [bright, dark] = [pixel("now", { ...wall, n: SOUTH }), pixel("now", { ...wall, n: NORTH })];
 +    expect(luma(bright) / luma(dark)).toBeGreaterThan(3);
++    expect(luma(bright) / luma(dark)).toBeLessThan(5);
 +    expect(luma(dark)).toBeLessThan(luma(pixel("today", wall)));
 +    expect(luma(bright)).toBeLessThan(0.25);
 +    // Each wall is whole, one side of the moon or the other; of a side the two walls differ by a little.

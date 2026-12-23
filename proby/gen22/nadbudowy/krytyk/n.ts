@@ -1,0 +1,5 @@
+import { src, frame, cellOf, E, M, isLm } from "../swiat.ts"; import { readFileSync } from "node:fs";
+const { planNearVertical, planFarVertical, stackTiers } = await import(M+"vertical-plan.ts") as any; const { MeshSink } = await import(E+"mesh-sink.ts") as any;
+const K=JSON.parse(readFileSync("../przydzial.json","utf8")) as any[];let v=0,vf=0,n=0,sr=0,plan=0;const FULL:any={golebnik:398,kapsuly:810,warsztat:293,arkada:949,jarzmo:550,nawis:652,akwedukt:1304,wodociag:1316,taras:60,osprzet:60};
+for(const k of K){const f=frame(k.i);const s=new MeshSink();if(!isLm(f)){planNearVertical(s,f);const s2=new MeshSink();planFarVertical(s2,f);vf+=s2.vertexCount;}const [cx,cz]=cellOf.get(k.i)!.split(':').map(Number);const d=Math.hypot(Math.max(cx*128,-cx*128-128,0),Math.max(cz*128,-cz*128-128,0));if(d<170){n++;v+=s.vertexCount;sr+=['taras','osprzet'].includes(k.t)?60:140;plan+=FULL[k.t];}}
+console.log({bliskieKomorkiTestu:n,wierzcholkiDzisBlisko:v,wierzcholkiDzisDalekoCaleMiasto:vf,trSrednie:sr,trPelne:plan});

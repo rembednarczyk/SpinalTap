@@ -222,7 +222,7 @@ index b5d8a899..9a874077 100644
        if (byPlayer && e.enemy && e.lastHitStyle) noteFight(ctx, e, e.lastHitStyle);
        // Its loot in its body, searched there (ADR-0119 E3); with no body left, a bag where it died.
 diff --git a/packages/sim/src/systems/melee-system.ts b/packages/sim/src/systems/melee-system.ts
-index 6f079bf0..304cb79c 100644
+index e59dbd4e..d72c468f 100644
 --- a/packages/sim/src/systems/melee-system.ts
 +++ b/packages/sim/src/systems/melee-system.ts
 @@ -164,7 +164,8 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
