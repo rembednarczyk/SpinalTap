@@ -7,6 +7,9 @@ export type NarrativeText = (key: string, params?: Readonly<Record<string, strin
 
 export const keyText: NarrativeText = (key) => key;
 
+/** Writes an amount as the player's language does ("1,240"), handed in by the app like `NarrativeText` (G-2023). */
+export type NarrativeNumber = (n: number) => string;
+
 /** A speaker of the ink by name: shown as it is in every language (ADR-0056: names stay). */
 type Named = { readonly name: string };
 /** A speaker who is a role or a thing: the catalog key of what they are called. */

@@ -1,6 +1,6 @@
 import type { DomainState, Locale, PhonePriority } from "@seki/core";
 import { NarrativeRuntime, type StorySources } from "@seki/narrative";
-import { narrativeText } from "./content-text";
+import { narrativeNumber, narrativeText } from "./content-text";
 import { type PhoneLineVm, type PhoneMessageVm, type PhoneNoticeVm, type PhoneThreadVm, type PhoneVm, isMessageKey, translate } from "@seki/ui";
 
 /** Display names of the phone contacts, or catalog keys for the ones with a role (ADR-0056); an unknown id is shown capitalised. */
@@ -164,7 +164,7 @@ export const createKnotLines = (source: string | StorySources, locale: () => Loc
   let runtime: NarrativeRuntime | null = null;
   return (knot, domain) => {
     try {
-      runtime ??= new NarrativeRuntime(source, () => {}, { locale: locale(), text: narrativeText(locale) });
+      runtime ??= new NarrativeRuntime(source, () => {}, { locale: locale(), text: narrativeText(locale), number: narrativeNumber(locale) });
       runtime.setLanguage(locale());
       const view = runtime.start(knot, domain);
       runtime.interrupt();

@@ -233,7 +233,7 @@ export const plTrade = {
   "shop.sellAll": "Wszystkie · {price}",
   "shop.condition": "stan {pct}%",
   "shop.repair.none": "Ubrania całe. Wróć, jak cię ktoś podziurawi.",
-  "shop.repair.parts": "Użyj części broni (masz {count}, każda −25 €$)",
+  "shop.repair.parts": "Użyj części broni (masz {count}, każda −25\u00a0zł)",
   "shop.repair.partsUsed": "części: {count}",
   "shop.repair": "Napraw · {price}",
   // Implants.
@@ -253,7 +253,7 @@ export const plTrade = {
   "shop.refused.clinic": "Mori kręci głową",
   "shop.refused.oyaji": "Oyaji kręci głową",
   "shop.refused.yatai": "Fumiko kręci głową",
-  "shop.failure.insufficient-funds": "Za mało eddies.",
+  "shop.failure.insufficient-funds": "Za mało złotych.",
   "shop.failure.already-installed": "To już masz.",
   "shop.failure.inventory-full": "Nie uniesiesz więcej.",
   "shop.failure.refused": "Nie dla ciebie. Amunicja i podstawy, nic więcej.",
@@ -277,7 +277,7 @@ export const plTrade = {
   "shop.toast.bought": "Kupiono: {name}",
   "shop.toast.sold": "Sprzedano: {name}",
   "shop.toast.repaired": "Naprawiono: {name}",
-  "shop.toast.repairParts": "-{price} €$, części: {parts}",
+  "shop.toast.repairParts": "{price}, części: {parts}",
   "shop.toast.slots": "Miejsc: {count}",
   // Bags.
   "loot.label": "Zawartość torby",

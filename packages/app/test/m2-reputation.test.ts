@@ -61,7 +61,7 @@ describe("M2: NPCs react to reputation", () => {
     const eddies = ui.getState().eddies;
     session.intents.buyItem("medkit");
     steps(session, 1);
-    // A medkit lists at 90 €$; a hostile clinic charges 135.
+    // A medkit lists at 90 zł; a hostile clinic charges 135.
     expect(ui.getState().eddies).toBe(eddies - 135);
     session.intents.buyCyberware("steady_grip");
     steps(session, 1);

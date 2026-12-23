@@ -34,7 +34,7 @@ Drobiazg:
 - ramki monitorów „PULS 48”, plakat anatomiczny, kable z taśmą (do zrobienia).
 
 ## Frakcja i zasady
-Frakcja: technika (ripperdoc); druga: ulica (kafle, wiadro).
+Frakcja: technika (klinika doktora Mori); druga: ulica (kafle, wiadro).
 - §12 dług: 0 z 2 wymiarów na siatce (obrys z kamienicy, §1). Instalacje na wierzchu do dodania pod stropem.
 - §13 zgodne: tryb wnętrza z lampami przy oprawach (`room-lights.ts`, od 22.11): oprawa świetlówkowa poczekalni (`rd-tessen-lights` pod stropem), lampa zabiegowa nad fotelem, turkus znaków NUMER 7 i PULS 48. Dług: fotel i terminal Moriego jako cel rozmowy mocniej wyróżnione. 60-30-10 na zrzucie z 22.11 (noc, ujęcie z `tools/shots/room-spots.json`): baza 53,8%, światło 41,1%, akcenty 5,1% (wcześniej 87,8 / 10,8 / 1,4).
 - §14 zgodne: 14 rzeczy drobiazgu w trzech skupiskach (wózek z narzędziami, szafka z lekami, lada recepcji), nic luzem.

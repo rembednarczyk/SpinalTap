@@ -35,7 +35,7 @@ import {
 import { describeVariation, variationOf } from "./contract-variation";
 import { type DialogueLine, type DialogueView, toneOf } from "./dialogue-view";
 import type { StorySources } from "./language";
-import { type NarrativeText, YOU, keyText, speakerName } from "./narrative-text";
+import { type NarrativeNumber, type NarrativeText, YOU, keyText, speakerName } from "./narrative-text";
 
 const SPEAKER_RE = /^([A-Z]+):\s*(.*)$/;
 
@@ -45,6 +45,8 @@ export interface NarrativeOptions {
   readonly locale?: Locale;
   /** Writes the narrative's own keys (speakers' roles, the variation lines) in the player's language. */
   readonly text?: NarrativeText;
+  /** Writes the amounts the lines speak (a contract's reward); plain digits by default. */
+  readonly number?: NarrativeNumber;
 }
 
 export class InkCompileError extends Error {}
@@ -102,6 +104,7 @@ const mainStepId = (domain: DomainState): string => activeMainStep(domain.quests
 export class NarrativeRuntime {
   private readonly sources: StorySources;
   private readonly text: NarrativeText;
+  private readonly number: NarrativeNumber;
   /** Compiled stories by the language of their source, each with the externals bound. */
   private readonly stories = new Map<Locale, Story>();
   private story: Story;
@@ -120,9 +123,10 @@ export class NarrativeRuntime {
   constructor(
     source: string | StorySources,
     private readonly sink: (command: GameCommand) => void,
-    { locale = DEFAULT_LOCALE, text = keyText }: NarrativeOptions = {},
+    { locale = DEFAULT_LOCALE, text = keyText, number = String }: NarrativeOptions = {},
   ) {
     this.text = text;
+    this.number = number;
     this.sources = typeof source === "string" ? { pl: source } : source;
     this.storyLanguage = this.sourceLanguage(locale);
     this.story = this.storyIn(this.storyLanguage);
@@ -188,7 +192,7 @@ export class NarrativeRuntime {
     const kind = contract ? contractKind(contract) : null;
     this.story.variablesState.$("contract_kind", kind ?? "");
     this.story.variablesState.$("contract_giver", kind ? CONTRACT_KINDS[kind].giver : "");
-    this.story.variablesState.$("contract_reward", contract?.reward ?? 0);
+    this.story.variablesState.$("contract_reward", contract ? this.number(contract.reward) : "");
     const left = contract && clock ? contractSecondsLeft(contract, clock.tick, clock.ticksPerSecond) : null;
     this.story.variablesState.$("contract_time_left", left ?? 0);
     this.story.variablesState.$("contract_variation", contract ? describeVariation(variation ?? variationOf(contract), this.text) : "");

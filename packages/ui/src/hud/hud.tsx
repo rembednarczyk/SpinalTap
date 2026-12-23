@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { keyLabel } from "../menus/key-label";
 import { type ControlBindingVm, DEFAULT_HORIZONTAL_FOV, hipVerticalFov } from "../store/ui-store";
+import { MoneyText } from "../i18n/money-text";
 import { type Translate } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import { useUi, useWaitIntents } from "../use-ui";
@@ -191,7 +192,7 @@ export const Hud = ({ touch }: { touch?: TouchPadSink | undefined } = {}) => {
       </div>
       <BuffIcons />
       <div className="hud__wallet" data-testid="eddies">
-        <span className="hud__currency">€$</span> {eddies.toLocaleString("pl-PL")}
+        <MoneyText amount={eddies} />
       </div>
       <Clock />
       <ObjectiveCard touch={!!touch} />
