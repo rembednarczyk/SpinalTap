@@ -1,6 +1,10 @@
 import { SHEET_NAMES, type SheetName } from "./sheets.ts";
 import { shadingProblem } from "./shading.ts";
 
+/** What the card keeps the textures as: ASTC on a phone, BC7 on a computer. */
+const KTX2_FORMATS = ["astc", "bc7"] as const;
+export type Ktx2Format = (typeof KTX2_FORMATS)[number];
+
 export interface Args {
   /** The examined file, or the key of a named character of the game. */
   readonly model: string;
@@ -15,13 +19,16 @@ export interface Args {
   readonly quality: "high" | "medium" | "low";
   readonly captions: boolean;
   readonly twice: boolean;
+  /** The compressed files of `models/ktx2` in place of the game's, in this format of the card (ADR-0076); null: today's. */
+  readonly ktx2: Ktx2Format | null;
 }
 
 export const HELP = `Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 Użycie: pnpm podglad:postac <plik.vrm|.glb | klucz obsady, np. mori> --out <katalog> [--arkusze szybki,obrot,…] [--dzis <plik|klucz>]
-  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra] [--bez-raportu] [--bez-podpisow] [--powtorka]
+  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra] [--ktx2 astc|bc7] [--bez-raportu] [--bez-podpisow] [--powtorka]
 Wejście: arkusze ${SHEET_NAMES.join(", ")} (domyślnie szybki); porownanie wymaga --dzis, ciala wymaga --ciala (2–8 plików).
 Wyjście: <katalog>/<arkusz>.png, raport.json (wzrost i obwody w cm, przenikanie w pozach, normalne, stopy) i skrót na ekranie;
+  --ktx2 bierze pliki z packages/app/public/models/ktx2 (pnpm wypiek:ktx2), jak gra z ?tekstury=ktx2;
   --powtorka rysuje drugi raz w świeżej przeglądarce i liczy różne piksele.
 Kody: 0 w porządku, 1 raport ma wady albo powtórka różni się, 2 zły argument albo bieg przerwany, 3 silnik odrzucił plik.`;
 
@@ -34,7 +41,7 @@ export const parseArgs = (argv: readonly string[]): Args | string => {
   const values = new Map<string, string>();
   const flags = new Set<string>();
   const free: string[] = [];
-  const TAKES = ["out", "arkusze", "dzis", "ciala", "skala", "jakosc", "cieniowanie"];
+  const TAKES = ["out", "arkusze", "dzis", "ciala", "skala", "jakosc", "cieniowanie", "ktx2"];
   const FLAGS = ["bez-raportu", "bez-podpisow", "powtorka"];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -66,10 +73,12 @@ export const parseArgs = (argv: readonly string[]): Args | string => {
   if (scale !== null && !(scale > 0 && Number.isFinite(scale))) return `zła skala ${values.get("skala")}`;
   const quality = (values.get("jakosc") ?? "high") as Args["quality"];
   if (!QUALITIES.includes(quality)) return `nieznana jakość ${quality}; są: ${QUALITIES.join(", ")}`;
+  const ktx2 = (values.get("ktx2") ?? null) as Ktx2Format | null;
+  if (ktx2 !== null && !KTX2_FORMATS.includes(ktx2)) return `nieznany format ${ktx2}; są: ${KTX2_FORMATS.join(", ")}`;
   const shadings = values.has("cieniowanie") ? list("cieniowanie") : ["gra"];
   for (const s of shadings) {
     const problem = shadingProblem(s);
     if (problem) return problem;
   }
-  return { model: free[0]!, out, sheets, today, bodies, report: !flags.has("bez-raportu"), scale, shadings, quality, captions: !flags.has("bez-podpisow"), twice: flags.has("powtorka") };
+  return { model: free[0]!, out, sheets, today, bodies, report: !flags.has("bez-raportu"), scale, shadings, quality, captions: !flags.has("bez-podpisow"), twice: flags.has("powtorka"), ktx2 };
 };

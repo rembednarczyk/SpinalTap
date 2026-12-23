@@ -24,9 +24,16 @@ describe("the preview's arguments", () => {
     [`a.vrm --out k --ciala ${"x,".repeat(MAX_BODIES + 1)}`, /2–8 plikami/],
     ["a.vrm --out k --skala 0", /zła skala/],
     ["a.vrm --out k --jakosc ultra", /nieznana jakość/],
+    ["a.vrm --out k --ktx2 png", /nieznany format png; są: astc, bc7/],
     ["a.vrm --out k --nic", /nieznana opcja/],
   ])("refuse %s", (line, why) => {
     expect(args(line)).toMatch(why);
+  });
+
+  it("take the compressed files only when asked, in one of the two formats (ADR-0076)", () => {
+    expect(args("a.vrm --out k")).toMatchObject({ ktx2: null });
+    expect(args("a.vrm --out k --ktx2 bc7")).toMatchObject({ ktx2: "bc7" });
+    expect(args("a.vrm --out k --ktx2 astc")).toMatchObject({ ktx2: "astc" });
   });
 
   it("take as many bodies as fit", () => {

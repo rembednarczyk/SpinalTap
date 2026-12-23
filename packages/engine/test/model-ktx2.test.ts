@@ -1,0 +1,137 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { keptImages, readGlb, withKtx2, writeGlb } from "../../../tools/mesh-tools/src/ktx2/glb";
+import { type BaseTexture, Scene, loadKtx2Container } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { modelBytesOf } from "../src/renderer/model-bytes";
+import { compressedModelBytes, ktx2UrlOf, readOrToday, textureFacts, transcoderFor } from "../src/renderer/model-ktx2";
+import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { readModelFile } from "./game-models";
+
+/** The characters' files with textures compressed in the card (ADR-0076, the trial before 5b), and today's whenever that fails. */
+
+const DECODER = "https://gra/ktx2/";
+const buffer = (b: Uint8Array): ArrayBuffer => b.slice().buffer;
+
+/** Seki's file as the bake leaves it; the null engine draws nothing, so the textures' bytes may be anything. */
+const compressedSeki = (): ArrayBuffer => {
+  const glb = readGlb(readModelFile("seki.vrm"));
+  return buffer(writeGlb(withKtx2(glb, new Map(keptImages(glb.gltf).map((i) => [i, new Uint8Array(64)])))));
+};
+
+/** A network of these files; everything else answers 404, or the game's page with `page`. */
+const serve = (files: Record<string, ArrayBuffer>, page = false) => {
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", (url: string) => {
+    asked.push(url);
+    const body = files[url] ?? (page ? buffer(new TextEncoder().encode("<!doctype html><html></html>")) : null);
+    return Promise.resolve(body ? { ok: true, arrayBuffer: () => Promise.resolve(body.slice(0)) } : { ok: false, status: 404, statusText: "Not Found" });
+  });
+  return asked;
+};
+const decoder = { [`${DECODER}decoder.js`]: new ArrayBuffer(4), [`${DECODER}uastc_astc.wasm`]: new ArrayBuffer(4), [`${DECODER}uastc_bc7.wasm`]: new ArrayBuffer(4), [`${DECODER}zstddec.wasm`]: new ArrayBuffer(4) };
+const today = { "models/seki.vrm": buffer(readModelFile("seki.vrm")) };
+
+const card = (caps: object) => {
+  const engine = new NullEngine();
+  Object.assign(engine.getCaps(), { astc: null, bptc: null }, caps);
+  return engine;
+};
+
+let warned: string[];
+beforeEach(() => {
+  warned = [];
+  vi.spyOn(console, "warn").mockImplementation((m: string) => void warned.push(m));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("which file the characters get", () => {
+  it("looks for the twin of a .vrm in the ktx2 folder beside it, and for no other file's", () => {
+    expect(ktx2UrlOf("https://gra/models/seki.vrm")).toBe("https://gra/models/ktx2/seki.vrm");
+    expect(ktx2UrlOf("seki.vrm?v=2")).toBe("ktx2/seki.vrm?v=2");
+    for (const none of ["weapons/pistol.glb", "models/ktx2/seki.vrm", "data:model/gltf-binary;base64,AA.vrm"]) expect(ktx2UrlOf(none)).toBeNull();
+  });
+
+  it("takes the transcoder of the format Babylon picks: ASTC first, then BC7, none for a card without both", () => {
+    expect([transcoderFor({ astc: {}, bptc: {} }), transcoderFor({ bptc: {} }), transcoderFor({})]).toEqual(["wasmUASTCToASTC", "wasmUASTCToBC7", null]);
+  });
+
+  it("takes the compressed file and only the decoder's files this card needs, once", async () => {
+    const twin = compressedSeki();
+    const asked = serve({ ...decoder, ...today, "models/ktx2/seki.vrm": twin });
+    const bytes = compressedModelBytes(card({ bptc: {} }), { decoder: DECODER });
+    expect((await bytes("models/seki.vrm")).byteLength).toBe(twin.byteLength);
+    await bytes("models/seki.vrm");
+    expect(asked.filter((u) => u.startsWith(DECODER)).sort()).toEqual([`${DECODER}decoder.js`, `${DECODER}uastc_bc7.wasm`, `${DECODER}zstddec.wasm`]);
+    expect(asked).not.toContain("models/seki.vrm");
+    const { URLConfig } = await loadKtx2Container();
+    for (const [name, url] of Object.entries(URLConfig)) expect(url, name).toMatch(/^(blob:|https:\/\/gra\/ktx2\/)/);
+    expect(warned).toEqual([]);
+  });
+
+  it.each([
+    ["the card has neither format", {}, decoder, false, /neither ASTC nor BC7/],
+    ["the decoder is not there", { astc: {} }, {}, false, /HTTP 404/],
+    ["the compressed file is not there", { astc: {} }, decoder, false, /models\/ktx2\/seki\.vrm: .*HTTP 404/],
+    ["the server answers with the game's page", { astc: {} }, decoder, true, /not a model with KTX2 textures/],
+  ])("takes today's file and says why when %s", async (_, caps, files, page, why) => {
+    serve({ ...files, ...today }, page);
+    const got = await compressedModelBytes(card(caps), { decoder: DECODER })("models/seki.vrm");
+    expect(got.byteLength).toBe(today["models/seki.vrm"].byteLength);
+    expect(warned.join("\n")).toMatch(why);
+  });
+
+  it("reads today's file when the decoder refuses a texture, and passes on a failure of today's own", async () => {
+    serve(today);
+    const twin = compressedSeki();
+    const read = vi.fn((b: ArrayBuffer) => (b.byteLength === twin.byteLength ? Promise.reject(new Error("bad texture")) : Promise.resolve(b.byteLength)));
+    await expect(readOrToday("models/seki.vrm", twin, read)).resolves.toBe(today["models/seki.vrm"].byteLength);
+    expect(warned.join()).toMatch(/models\/seki\.vrm: bad texture; today's file/);
+    const fails = vi.fn(() => Promise.reject(new Error("broken")));
+    await expect(readOrToday("models/seki.vrm", today["models/seki.vrm"], fails)).rejects.toThrow("broken");
+    expect(fails).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a model from the compressed file", () => {
+  const look = async (compressed: boolean) => {
+    const engine = card({ astc: {} });
+    serve({ ...decoder, ...today, "models/ktx2/seki.vrm": compressedSeki() });
+    if (compressed) modelBytesOf(engine).source = compressedModelBytes(engine, { decoder: DECODER });
+    const scene = new Scene(engine);
+    const library = new ModelLibrary(scene, new ToonMaterials(scene), modelBytesOf(engine));
+    const spec = { url: "models/seki.vrm" };
+    const model = await library.instantiate(spec, "m");
+    const cloth = await library.clothOf(spec);
+    const facts = {
+      meshes: model.meshes.map((m) => {
+        const source = toonSourceOf(m)?.source;
+        return { name: m.name, vertices: m.getTotalVertices(), morphs: (m as { morphTargetManager?: { numTargets: number } | null }).morphTargetManager?.numTargets ?? 0, ...source, texture: source?.texture?.name };
+      }),
+      textures: (await library.texturesOf(spec)).map((t) => t.name),
+      cloth: { ...cloth, torso: cloth.torso?.name, legs: cloth.legs?.name },
+      springs: model.springs,
+      face: model.face !== null,
+    };
+    model.dispose();
+    return facts;
+  };
+
+  it("has the same meshes, morphs, materials, springs and lent cloth (G-560), without EyeExtra", async () => {
+    const [before, after] = [await look(false), await look(true)];
+    expect(after).toEqual(before);
+    expect(after.meshes.some((m) => m.morphs > 0)).toBe(true);
+    expect(after.textures.some((t) => /eyeextra/i.test(t))).toBe(false);
+  });
+});
+
+describe("what the textures take in the card", () => {
+  const texture = (format: number, width: number, height: number) => ({ getInternalTexture: () => ({ format, width, height }) }) as unknown as BaseTexture;
+  it("counts a block of 16 bytes for ASTC 4x4 and BC7, 4 bytes a texel for the rest", () => {
+    expect(textureFacts([texture(37808, 1024, 1024), texture(37808, 5, 4)])).toEqual({ format: "ASTC 4x4", mib: 1 + 32 / 2 ** 20 });
+    expect(textureFacts([texture(36492, 1024, 512), texture(5, 512, 512)])).toEqual({ format: "BC7 + RGBA8", mib: 1.5 });
+  });
+});

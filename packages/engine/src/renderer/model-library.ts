@@ -22,6 +22,7 @@ import { importedWith, type ToonMaterials } from "../npr/toon-material";
 import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
+import { readOrToday, reportTextures } from "./model-ktx2";
 import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
 import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
@@ -430,21 +431,22 @@ export class ModelLibrary {
         let springs: VrmSprings | null = null;
         let expressions: VrmExpressions | null = null;
         let vrm = false;
-        let source: string | Uint8Array = spec.url;
+        const read = (source: string | Uint8Array) => LoadAssetContainerAsync(source, this.scene, { pluginExtension: extension ?? (typeof source === "string" ? undefined : ".glb") });
+        let container: AssetContainer;
         if (extension === ".glb" || /\.glb(\?|#|$)/i.test(spec.url)) {
           const bytes = await this.bytes.get(spec.url);
           const json = readGlbJson(bytes);
           springs = json ? readVrmSprings(json) : null;
           expressions = json ? readVrmExpressions(json) : null;
           vrm = json ? isVrm(json) : false;
-          source = new Uint8Array(bytes);
-        }
-        const container = await LoadAssetContainerAsync(source, this.scene, { pluginExtension: extension ?? (typeof source === "string" ? undefined : ".glb") });
+          container = await readOrToday(spec.url, bytes, (b) => read(new Uint8Array(b)));
+        } else container = await read(spec.url);
         for (const m of container.materials) {
           const { texture } = readSourceMaterial(m);
           if (texture && !mayHaveHoles(spec.url, m.name)) markSolid(texture);
         }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
+        reportTextures(spec.url, container.textures);
         const loaded = { container, springs, expressions };
         this.ready.set(spec.url, loaded);
         return loaded;

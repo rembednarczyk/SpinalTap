@@ -22,6 +22,9 @@ export class ModelBytes {
   /** Files ever shared: once per session, so a file both have read and one released later is not held for nobody. */
   private readonly declared = new Set<string>();
 
+  /** Where the bytes come from; the trial of compressed textures puts its own here before the first ask (`model-ktx2.ts`). */
+  source: (url: string) => Promise<ArrayBuffer> = fetchModelBytes;
+
   /** The file's bytes; a reader that joins a download gets its own copy, as if it had fetched them. */
   get(url: string): Promise<ArrayBuffer> {
     const known = this.downloads.get(url);
@@ -30,7 +33,7 @@ export class ModelBytes {
       this.forgetIfDone(url, known);
       return known.bytes.then((b) => b.slice(0));
     }
-    const download: Download = { bytes: fetchModelBytes(url), readers: 1, shared: this.owed.delete(url), settled: false };
+    const download: Download = { bytes: this.source(url), readers: 1, shared: this.owed.delete(url), settled: false };
     this.downloads.set(url, download);
     download.bytes.then(
       () => {

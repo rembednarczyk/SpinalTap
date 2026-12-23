@@ -38,6 +38,7 @@ const jobOf = (args: Args, page: string, shading: string) => {
     shading,
     quality: args.quality,
     captions: args.captions,
+    ktx2: args.ktx2,
   };
 };
 

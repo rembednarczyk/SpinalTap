@@ -49,6 +49,8 @@ export interface BootParams {
    * until P3a is accepted. Null: the player's look.
    */
   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
+  /** `?tekstury=ktx2`: the characters' textures compressed in the graphics card (ADR-0076, the trial before stage 5b). */
+  readonly ktx2: boolean;
   /** `?audio=off`: the pure synth, no recorded sounds. */
   readonly recordedAudio: boolean;
 }
@@ -84,6 +86,7 @@ export const bootParams = (search: string): BootParams => {
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),
+    ktx2: params.get("tekstury") === "ktx2",
     recordedAudio: params.get("audio") !== "off",
   };
 };

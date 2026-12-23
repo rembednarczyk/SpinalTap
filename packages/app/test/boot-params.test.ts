@@ -17,6 +17,7 @@ const PLAYER: BootParams = {
   telemetry: false,
   models: "./models/manifest.json",
   look: null,
+  ktx2: false,
   recordedAudio: true,
 };
 
@@ -59,6 +60,11 @@ describe("bootParams", () => {
     });
     expect(bootParams("?cover=high").cover).toBe("high");
     expect(bootParams("?models=").models).toBe("");
+  });
+
+  it("compresses the characters' textures for ktx2 alone (ADR-0076)", () => {
+    expect(bootParams("?tekstury=ktx2")).toEqual({ ...PLAYER, ktx2: true });
+    for (const none of ["?tekstury=", "?tekstury=png", "?ktx2"]) expect(bootParams(none).ktx2).toBe(false);
   });
 
   it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
