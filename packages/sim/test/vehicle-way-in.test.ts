@@ -118,10 +118,10 @@ describe("her way to the door (G-1086)", () => {
     expect(apart(e.feet.at(-1)!, doorSpot(s.car.car, true))).toBeLessThan(0.05);
   });
 
-  it("standing closer to the next car than her body is wide, she still gets away from it to the door", () => {
+  it("standing closer to a wall than her body is wide (put there by a load), she still gets away from it to the door", () => {
     const s = besideCar();
     const wide = doorOff(s) + R + 0.3;
-    s.add(-(2 * s.half.x + wide), 0);
+    s.wall([-(s.half.x + wide) - 0.3, -(s.half.x + wide)], [-3, 3]);
     s.stand(-(s.half.x + wide - R + 0.01), 0.5);
     const e = getIn(s.sim);
     expect(e.clip).toBe(true);
