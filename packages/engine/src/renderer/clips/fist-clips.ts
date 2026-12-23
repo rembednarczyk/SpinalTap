@@ -4,7 +4,7 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
-import { poseLeg, turnTowards } from "./leg-pose";
+import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
 import { type LayOptions, layPose, rotationOf } from "./pose-lay";
 
@@ -13,7 +13,8 @@ import { type LayOptions, layPose, rotationOf } from "./pose-lay";
  * stance (“Fight Idle”); walking or running its legs stay the walk's and the stance keeps the upper
  * body. A light jab is “Punching”, the heavy cross that ends the combo “Cross Punch”, each played so
  * that its blow lands when the simulation's does (the end of the windup). The aim button's guard
- * holds “Body Block” at its fists' highest (both up before the face). A blow taken unguarded jolts the figure as in
+ * holds “Body Block” at its fists' highest (both up before the face). An NPC throws the jab of “Boxing”
+ * twice, then the hook of “Fist Fight A” (`npcBlowClip`), both with the left fist. A blow taken unguarded jolts the figure as in
  * “Taking Punch”, the combo's finisher snaps the head back as in “Receive Uppercut To The Face” (`punchTaken`).
  */
 
@@ -80,7 +81,23 @@ export const mostAt = (clip: BodyClip, by: (t: number) => number): number => {
 
 /** Seconds into the clip where the blow lands: the fist furthest ahead. */
 export const impactOf = (clip: BodyClip): number => mostAt(clip, (t) => reachOf(clip, t).ahead);
-const IMPACT = new Map<BodyClip, number>([BODY_CLIPS.punch, BODY_CLIPS.punchCross].map((c) => [c, impactOf(c)]));
+/** The rig's shoulder out from the spine and up from the hips, and its arm's bones (m, `humanoid.ts`). */
+const ARM = { out: 0.19, up: 0.52, upper: 0.27, fore: 0.25 };
+/**
+ * The same for an NPC's blow, whose hips and shoulders drive in with it (their own height is laid,
+ * `hipsFrom` “stand”): the left fist furthest ahead of where the figure stands (m, the rig's bones).
+ */
+export const npcImpactOf = (clip: BodyClip): number =>
+  mostAt(clip, (t) => {
+    const f = fightFrame(clip, t, false);
+    const from = new Vector3(-ARM.out, ARM.up, 0);
+    for (const [at, long] of [[0, ARM.upper], [3, ARM.fore]] as const) from.addInPlace(new Vector3(f.arms[at]!, f.arms[at + 1]!, f.arms[at + 2]!).scale(long));
+    return from.applyRotationQuaternion(f.chest).z + f.hips.z * RIG_LEG;
+  });
+const IMPACT = new Map<BodyClip, number>([
+  ...[BODY_CLIPS.punch, BODY_CLIPS.punchCross].map((c) => [c, impactOf(c)] as const),
+  ...[BODY_CLIPS.npcJab, BODY_CLIPS.npcHook].map((c) => [c, npcImpactOf(c)] as const),
+]);
 /** The guard's frame: both fists highest. */
 export const GUARD_AT = mostAt(BODY_CLIPS.guardBody, (t) => reachOf(BODY_CLIPS.guardBody, t).high);
 
@@ -92,6 +109,12 @@ const EASE = 0.08;
 
 /** The clip of strike `strike` of the combo: the jabs, then the cross. */
 export const strikeClipOf = (strike: number): BodyClip => (strike >= 2 ? BODY_CLIPS.punchCross : BODY_CLIPS.punch);
+
+/** Blows of an NPC's turn: jabs, the last of them the hook. */
+const NPC_TURN = 3;
+
+/** The clip of an NPC's blow after `nth` others (ADR-0125 4b2b1): the simulation throws its first two strikes in turn, so the third blow is told by the count. */
+export const npcBlowClip = (nth: number): BodyClip => (nth % NPC_TURN === NPC_TURN - 1 ? BODY_CLIPS.npcHook : BODY_CLIPS.npcJab);
 
 /**
  * Where in its clip a swing is `elapsed` seconds in: the windup plays the LEAD before the blow
@@ -140,6 +163,8 @@ const blowOnTheMove = (chest: Quaternion, from: Quaternion, base: Quaternion, no
 interface FightLay {
   readonly over?: LayOptions["over"];
   readonly blow?: Quaternion;
+  /** How much of the right arm goes with the clip (all of it): none keeps the gun it holds. */
+  readonly right?: number;
 }
 
 /**
@@ -150,13 +175,13 @@ interface FightLay {
  */
 export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number, still: number, upright: number, loop: boolean, left = 1, yaw?: number, lay: FightLay = {}): number => {
   if (w < 1e-3) return 0;
-  const { over, blow } = lay;
+  const { over, blow, right = 1 } = lay;
   const fight = fightFrame(clip, t, loop, yaw);
   const body = rotationOf(rig.body).clone();
   const base = over?.body ?? body;
   const chest = blow ? blowOnTheMove(fight.chest, blow, base, body, still) : chestOnTheMove(fight.chest, base, still);
   const f = { ...fight, chest, hips: new Vector3(fight.hips.x, fight.hips.y * upright, fight.hips.z) };
-  const x = layPose(rig, f, w, [w * left, w], true, over ? { legs: false, over } : { legs: false });
+  const x = layPose(rig, f, w, [w * left, w * right], true, over ? { legs: false, over } : { legs: false });
   // Crouched or on the move, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
   const keep = 1 - still * upright;
   if (keep > 1e-3) {
@@ -193,8 +218,8 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   // A parry and a blow go on over the stance as it stands: laid on the body as it is, their turn over it is theirs.
   if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, upright, false, 1, undefined, OVER_STANCE);
   const sw = rig.swing;
-  // A heavy blow and a kick have clips of their own (`poseMove`).
-  if (sw && !sw.move) {
+  // A heavy blow and a kick have clips of their own (`poseMove`), and so has an NPC's blow (`poseNpcBlow`).
+  if (sw && !sw.move && sw.nth === undefined) {
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);

@@ -71,6 +71,8 @@ const laidX = new WeakMap<CharacterRig, number>();
 const SETTLE = 0.8;
 /** On its back at the fall's end: where a figure killed or knocked out while down settles. */
 const LYING = carried(KO_END, KO_SHARE);
+/** How far into the knockdown of `rig.knockedAt` (`from`) the figure was last shown alive. */
+const shown = new WeakMap<CharacterRig, { readonly from: number; readonly e: number }>();
 /** Killed or knocked out while down: how far into the knockdown, when, and the knockout's share last frame. */
 const held = new WeakMap<CharacterRig, { readonly e: number; readonly at: number; k: number }>();
 
@@ -82,8 +84,9 @@ const held = new WeakMap<CharacterRig, { readonly e: number; readonly at: number
 const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; readonly w: number } | null => {
   let h = held.get(rig);
   if (!h) {
-    // Killed by the very blow (still fading in): the death clip plays as from standing.
-    if (e < FADE_IN || e >= MELEE_KNOCKDOWN) return null;
+    // Killed by the very blow (still fading in when last seen alive, however long the frame since, G-1366): the death clip plays as from standing.
+    const last = shown.get(rig);
+    if (!last || last.from !== rig.knockedAt || last.e < FADE_IN || e >= MELEE_KNOCKDOWN) return null;
     held.set(rig, (h = { e, at: rig.time, k: rig.knockout }));
   }
   const frame = mixFrames(knockdownFrame(h.e)!.frame, LYING, smooth((rig.time - h.at) / SETTLE));
@@ -92,6 +95,12 @@ const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; r
   const rising = rig.knockout >= h.k;
   h.k = rig.knockout;
   return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried) };
+};
+
+/** The knockdown is over, whatever it was at: a ragdoll has the body (killed on a car's throw, G-1366). */
+export const endKnockdown = (rig: CharacterRig): void => {
+  rig.knockedAt = undefined;
+  held.delete(rig);
 };
 
 /** Down from a knockdown, on its back (killed or knocked out while down): it gets up the knockdown's way, not off its chest. */
@@ -113,10 +122,10 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   const down = rig.dying !== null || rig.knockout > 0 || held.has(rig);
   const k = down ? heldFrame(rig, e) : knockdownFrame(e);
   if (!k || (held.has(rig) && rig.dying === null && rig.knockout <= 0)) {
-    rig.knockedAt = undefined;
-    held.delete(rig);
+    endKnockdown(rig);
     return;
   }
+  if (!down) shown.set(rig, { from: rig.knockedAt, e });
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
   const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "add");
   if (rig.dying === null) laidX.set(rig, dx);

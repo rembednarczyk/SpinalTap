@@ -149,6 +149,8 @@ export interface Swing {
   /** A blow outside the combo (ADR-0125 4b2a), with its own clip (`move-clips.ts`); `own`: the player's. */
   readonly move?: MeleeMove;
   readonly own?: boolean;
+  /** An NPC's blow of the combo: how many it threw before this one (`npcBlowClip`, ADR-0125 4b2b1). */
+  readonly nth?: number;
   /** Begun off the ground, set by the first frame of the move. */
   air?: boolean;
 }

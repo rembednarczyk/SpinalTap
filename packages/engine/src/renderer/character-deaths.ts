@@ -2,7 +2,7 @@ import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
 import { slackHands } from "./finger-pose";
 import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
-import { poseKnockdown } from "./clips/knockdown-clips";
+import { endKnockdown, poseKnockdown } from "./clips/knockdown-clips";
 
 /**
  * Seconds at most a kept body lies on its ragdoll before it holds the pose though the ragdoll has
@@ -61,15 +61,21 @@ export class CharacterDeaths {
 
   /** Dead on a throw: it lies on its ragdoll, which `hold` runs. */
   lie(rig: CharacterRig): void {
-    this.lying.add(rig);
+    this.onRagdoll(rig);
     this.fall(rig);
   }
 
   /** Dead and kept in its view (ADR-0119 E0): it falls, or lies on its ragdoll when `ragdoll`, then holds the pose. */
   keep(rig: CharacterRig, ragdoll: boolean): void {
-    if (ragdoll) this.lying.add(rig);
+    if (ragdoll) this.onRagdoll(rig);
     startDeath(rig);
     this.kept.set(rig, false);
+  }
+
+  /** The ragdoll has the body from now on: a knockdown it was in does not come back when she picks it up (G-1366). */
+  private onRagdoll(rig: CharacterRig): void {
+    endKnockdown(rig);
+    this.lying.add(rig);
   }
 
   /** A corpse the simulation cleared away (ADR-0119 E2): it sinks in the pose it lies in, then goes. */
