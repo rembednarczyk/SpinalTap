@@ -179,7 +179,6 @@ def neck_radius(sculpt):
 
 
 def bare(m):
-    """The donor's skin without the neck and what the shirt covers; the forearms and hands stay whole."""
+    """The donor's skin without its neck and shoulders, which the lowered yoke uncovers; the rest stays closed."""
     c = m.p[m.t].mean(1)
-    x = np.abs(c[:, 0])
-    return m.keep(~(((c[:, 1] > -52) & (x < 15.5)) | ((c[:, 1] > -24) & (x < 24.5))))
+    return m.keep(~((c[:, 1] > -11) & (np.abs(c[:, 0]) < 15.5)))

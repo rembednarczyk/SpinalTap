@@ -39,6 +39,8 @@ class Face:
         self.uv = self._points()
         self.t = self._triangles()
         self.p = sculpt.at(self.uv)
+        # under the collar the neck narrows, so nothing comes through the shirt's back
+        self.p[:, [0, 2]] += (np.array([0, -2.0]) - self.p[:, [0, 2]]) * .5 * ss(-7.8, -10.5, self.p[:, 1])[:, None]
         self.n = unit(sculpt.at(self.uv, sculpt.n))
 
     # --- points
@@ -70,7 +72,7 @@ class Face:
     def _mouth(self):
         c = np.linspace(-1, 1, LIP)
         x, y = self.mw * c, self.my + lip_line(c, .34)
-        w = .012 + .012 * np.sqrt(np.clip(1 - c ** 2, 0, 1))
+        w = .002 + .004 * np.sqrt(np.clip(1 - c ** 2, 0, 1))
         ring = self._ring(self.s.front(np.concatenate([np.stack([x, y + w], 1), np.stack([x, y - w], 1)[1:-1]])))
         round_ = np.sqrt(np.clip(1.12 - c ** 2, 0, 1))
         for g in (.33, .72, 1.15):

@@ -14,6 +14,7 @@ COLS, ROWS = 720, 900
 SMOOTH = 3.0  # cells of the net the normals are smoothed over
 # The card's `wiek_60` gives these two in words: the hollow of the cheek and the jowl at the jaw's edge, cm.
 HOLLOW, JOWL = .50, .34
+APART = .45  # cm of height between two sections
 
 
 def bump(x, y, cx, cy, rx, ry):
@@ -79,7 +80,7 @@ def neck(a, y, z, g):
     line = np.array(f['miesien_szyi']['yx'])
     xs, k = np.interp(y, line[:, 0], line[:, 1]), ss(-1.6, -3.5, y)
     muscle = f['miesien_szyi']['wysokosc'] * np.exp(-((a - xs) / .75) ** 2) - .35 * np.exp(-((a - xs + 1.35) / .7) ** 2)
-    z = z + k * muscle * ss(-3, -.5, z) + f['jablko_adama']['wysokosc'] * bump(a, y, 0, f['jablko_adama']['y'], .75, 1.0)
+    z = z + k * muscle * ss(-3, -.5, z) + f['jablko_adama']['wysokosc'] * bump(a, y, 0, f['jablko_adama']['y'], .75, 1.0) * ss(-3, 0, z)
     # the two folds of an old throat, from the chin to the Adam's apple
     return z + .16 * bump(a, y, .9, -2.6, .28, 1.7) * ss(0, 2, z)
 
@@ -99,11 +100,18 @@ class View:
         return out
 
 
+def blurred(x, cells):
+    # the first and the last column are one line, so the last is left out and put back
+    soft = [nd.gaussian_filter(x[:, :-1, k], cells, mode=('nearest', 'wrap')) for k in range(3)]
+    return np.stack([np.concatenate([s, s[:, :1]], 1) for s in soft], -1)
+
+
 class Sculpt:
     def __init__(self, g):
         self.g = g
         self.x, self.us, self.vs = self._net(np.array(g['przekroje']['punkty'], float))
-        soft = np.stack([nd.gaussian_filter(self.x[..., k], SMOOTH, mode=('nearest', 'wrap')) for k in range(3)], -1)
+        self.x = self._ease_jaw(self.x)
+        soft = blurred(self.x, SMOOTH)
         turn = np.roll(soft[:, :-1], -1, 1) - np.roll(soft[:, :-1], 1, 1)  # the first and the last column are one line
         n = unit(np.cross(np.concatenate([turn, turn[:, :1]], 1), np.gradient(soft, axis=0)))
         self.n = n if n[ROWS // 2, COLS // 2, 2] > 0 else -n
@@ -119,6 +127,9 @@ class Sculpt:
             self.side[sg] = View(x[m][:, [2, 1]], uv[m])
 
     def _net(self, half):
+        # behind the jaw's corner two of the card's sections pass each other, which folds the net: the lower gives way
+        for i in range(len(half) - 2, 3, -1):
+            half[i, :, 1] = np.minimum(half[i, :, 1], half[i + 1, :, 1] - APART)
         left = half[:, :0:-1] * [-1, 1, 1]
         left[:, 0, 0] = 0
         rows = np.concatenate([left, half], 1)
@@ -136,6 +147,13 @@ class Sculpt:
             shaped = op(a, y, shaped, self.g)
         x[..., 2] = neck(a, y, z + (shaped - z) * ahead, self.g)
         return x, us, vs
+
+    @staticmethod
+    def _ease_jaw(x):
+        """Behind the jaw's corner the sections lie almost on one another and the net folds: a black tick of ink there."""
+        a, y, z = np.abs(x[..., 0]), x[..., 1], x[..., 2]
+        k = ss(3.6, 4.8, a) * ss(-1.5, .8, y) * ss(6.0, 4.4, y) * ss(3.4, 1.2, z)
+        return x + (blurred(x, (22, 14)) - x) * nd.gaussian_filter(k, 6)[..., None]
 
     def at(self, uv, field=None):
         """The point (or the normal, with `field=self.n`) at (u, v)."""

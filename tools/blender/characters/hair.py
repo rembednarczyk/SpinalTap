@@ -128,8 +128,8 @@ CUTS = {
     # rows of (degrees behind the hairline, degrees between, length cm, width, lift cm)
     'A': {'comb': comb_back, 'thick': (.85, .40), 'psi': 'cel', 'ridge': .20, 'bare': 0, 'steps': 7,
           'rows': ((0, 1.0, 10.5, 1.0, .30), (22, 1.0, 10.0, 1.15, .24), (52, 1.05, 9.5, 1.15, .18), (88, 1.05, 9.0, 1.1, .13), (122, 1.1, 7.5, 1.05, .09))},
-    'B': {'comb': comb_short, 'thick': (.20, .24), 'psi': 'cel', 'ridge': .08, 'bare': 1, 'steps': 5,
-          'rows': ((0, .85, 4.6, 1.35, .05), (17, .85, 4.8, 1.4, .05), (38, .9, 5.0, 1.4, .04), (62, .9, 5.0, 1.4, .04), (90, .95, 4.8, 1.4, .03), (118, 1.0, 4.6, 1.4, .03))},
+    'B': {'comb': comb_short, 'thick': (.22, .24), 'psi': 'cel', 'ridge': .08, 'bare': 1, 'steps': 5,
+          'rows': ((0, .62, 5.6, 1.5, .20), (18, .62, 6.0, 1.6, .18), (42, .62, 6.4, 1.6, .16), (68, .62, 6.4, 1.6, .14), (92, .62, 6.0, 1.6, .12), (116, .62, 5.4, 1.6, .10))},
     'C': {'comb': comb_parted, 'thick': (1.25, .42), 'psi': 'proba', 'ridge': .24, 'bare': 0, 'steps': 7,
           'rows': ((0, 1.05, 11.0, 1.1, .34), (26, 1.05, 11.0, 1.2, .26), (58, 1.05, 10.0, 1.2, .18), (92, 1.05, 9.0, 1.1, .13), (124, 1.1, 7.0, 1.05, .09))},
 }
@@ -212,6 +212,8 @@ class Hair:
         """Silver at the temples (60 %), less on the crown (35 %)."""
         grey = .35 + .25 * ss(.45, .8, abs(unit(p - CENTRE)[0]))
         h = pick(self.seed, *key)
+        if self.cut['bare']:  # cropped hair lies as one mass: tones next to the shell's own, a silver one now and then
+            return 3 if h < grey * .22 else 2 if h < grey * 1.3 else 1
         return 3 if h < grey * .5 else 2 if h < grey else 1 if h < .82 else 0
 
     def locks(self):
@@ -232,10 +234,10 @@ class Hair:
                 if self.scalp.blocked(root):
                     root = self.scalp.push(root[None])[0]
                 d = unit(root - CENTRE)
-                if root[1] < 13.6 and root[2] > -3:
+                if root[1] < (15.2 if self.cut['bare'] else 13.6) and root[2] > -3:
                     continue  # the sideburn is drawn on the skin
-                if self.cut['bare'] and self.crown(root) > .4 and pick(self.seed, r, i, 9) < .5:
-                    continue  # thin on top
+                if self.cut['bare'] and self.crown(root) > .3 and d[2] > -.15:
+                    continue  # thin on top: only the pen strokes on the skin
                 side = ss(.45, .85, abs(d[0]))
                 path = self.path(root, length * (1 - .30 * side) * (1 + .22 * h(2)), .20 * h(3), .50 * h(4), pick(self.seed, r, i, 7))
                 if len(path) < 6:
@@ -260,11 +262,11 @@ class Hair:
         """The dark shell under the locks: what shows between them."""
         s = np.linspace(-1, 1, cols)
         lam = EDGE * np.sign(s) * np.abs(s) ** .9
-        first, last = self.scalp.front(lam) + 8, self.scalp.back(lam) - 13
+        first, last = self.scalp.front(lam) + 8, self.scalp.back(lam) - 12 - 9 * np.array([pick(self.seed, i, 77) for i in range(cols)])
         t = np.linspace(0, 1, rows)[:, None]
         lams = np.broadcast_to(lam, (rows, cols)).ravel()
         p = self.scalp.push(self.scalp.at(lams, (first + (last - first) * t).ravel()))
-        low = (.12 + self.thick(p) * .72) * np.minimum(1, ss(-.5, 1.4, self.scalp.depth(p)[0]))
+        low = (.12 + self.thick(p) * (.3 if self.cut['bare'] else .72)) * np.minimum(1, ss(-.5, 1.4, self.scalp.depth(p)[0]))
         q = p + unit(p - CENTRE) * (low - .04)[:, None]
         uv = np.stack([(.5 + .44 * lams / EDGE) / TONES, np.repeat(t, cols) * .9 + .05], 1)
         tri = grid(rows, cols)
@@ -305,9 +307,12 @@ class Hair:
             tone = np.where(grey[:, None] & (depth < 1.6)[:, None], mid, dark)
             if self.cut['bare']:  # thin on top: single hairs over the skin
                 top = self.crown(x)
-                lane = np.floor(x[:, 0] / .15 + .22 * np.sin(x[:, 2] * .7)).astype(int)
-                hair = table[lane % 997, 1] < .50
-                share = share * (1 - top * np.where(hair, .15, .72))
+                # lanes from the brow back, even by the angle round the skull: by x alone they would be rings at the sides
+                turn = np.arctan2(x[:, 0], x[:, 1] - CENTRE[1]) * 9.6
+                lane = turn / .24 + .5 * np.sin(x[:, 2] * .55 + turn)
+                own = table[np.floor(lane).astype(int) % 997, 1]
+                hair = ss(.0, .25, .22 + .75 * own - np.abs(2 * (lane % 1) - 1) * .6 - .25 * top)
+                share = share * (1 - top * (1 - hair) * .8)
             return share, tone
         return hairline
 

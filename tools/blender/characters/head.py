@@ -23,7 +23,7 @@ import paint  # noqa: E402
 from face import SHAPES, Face, ear  # noqa: E402
 from glb import Glb, Writer  # noqa: E402
 from hair import Hair  # noqa: E402
-from headmesh import normals, rgb, unit  # noqa: E402
+from headmesh import rgb, unit  # noqa: E402
 from headmesh import smoothstep as ss  # noqa: E402
 from sculpt import Sculpt  # noqa: E402
 
@@ -34,7 +34,6 @@ HEAD, NECK, CHEST = 'J_Bip_C_Head', 'J_Bip_C_Neck', 'J_Bip_C_UpperChest'
 # with `Face` gets no inverted hull, which would show through the eyes.
 SLOTS = {'skora': ('M00_B_Face_00_SKIN', 'OPAQUE', False), 'detal': ('M00_B_Eye_Mech', 'OPAQUE', True),
          'wlosy': ('M00_B_Lock_HAIR', 'OPAQUE', False), 'szklo': ('M00_B_Glass', 'BLEND', True)}
-PLAIN = ('twarz', 'pasmo', 'czepiec')
 
 
 class Placing:
@@ -94,8 +93,11 @@ def png(a):
     return out.getvalue()
 
 
-def add_mesh(writer, place, p, n, uv, w, t, targets=None):
-    """One primitive's accessors; its triangles turned out by the normals (the way to the file mirrors the head)."""
+def add_mesh(writer, place, p, n, uv, w, t, targets=None, parts=None):
+    """One primitive's accessors; its triangles turned out by the normals (the way to the file mirrors the head).
+
+    With `parts` [(triangles from, to)] the primitives, one a part, share the points.
+    """
     p, n = place.world(p).astype(np.float32), (n * [1, 1, -1]).astype(np.float32)
     f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
     flip = (f * n[t].mean(1)).sum(1) < 0
@@ -104,28 +106,39 @@ def add_mesh(writer, place, p, n, uv, w, t, targets=None):
     prim = {'attributes': {'POSITION': writer.array(p, 'VEC3'), 'NORMAL': writer.array(unit(n).astype(np.float32), 'VEC3'),
                            'TEXCOORD_0': writer.array(uv.astype(np.float32), 'VEC2'),
                            'JOINTS_0': writer.array(joints, 'VEC4'), 'WEIGHTS_0': writer.array(share, 'VEC4')},
-            'indices': writer.array(t.astype(np.uint16 if len(p) < 65536 else np.uint32).reshape(-1, 1), 'SCALAR')}
+            'indices': None}
+    lists = lambda a, b: writer.array(t[a:b].astype(np.uint16 if len(p) < 65536 else np.uint32).reshape(-1, 1), 'SCALAR')
+    if parts:
+        return [{'attributes': prim['attributes'], 'indices': lists(a, b)} for a, b in parts]
+    prim['indices'] = lists(0, len(t))
     if targets is not None:
         prim['targets'] = [{'POSITION': writer.array((place.world(q) - place.world(q0)).astype(np.float32), 'VEC3')} for q0, q in targets]
     return prim
 
 
+def whole(pieces, joints):
+    """The pieces of a slot as one skinned mesh."""
+    at = np.concatenate([[0], np.cumsum([len(q.p) for q in pieces])])
+    return body.Skinned(*(np.concatenate([getattr(q, k) for q in pieces]) for k in ('p', 'n', 'uv')),
+                        np.concatenate([weights(q, joints) for q in pieces]), np.concatenate([q.t + o for q, o in zip(pieces, at)]))
+
+
 def head_meshes(writer, place, pieces, pictures, joints):
-    """Two meshes of the head: what the expressions move, and the hair with the glass."""
+    """The primitives the expressions move, the glass, and the hair as (material, mesh) for the body's own buffer."""
     textures = {k: writer.texture(k, png(v)) for k, v in pictures.items()}
-    moving, still = [], []
+    moving, still, hair = [], [], None
     for slot, (name, alpha, two) in SLOTS.items():
         own = [q for q in pieces if q.slot == slot]
-        at = np.concatenate([[0], np.cumsum([len(q.p) for q in own])])
-        p, n, uv = (np.concatenate([getattr(q, k) for q in own]) for k in ('p', 'n', 'uv'))
-        t = np.concatenate([q.t + o for q, o in zip(own, at)])
-        w = np.concatenate([weights(q, joints) for q in own])
+        m, material = whole(own, joints), writer.material(name, textures[slot], textures['cien'] if slot == 'skora' else None, alpha, two)
+        if slot == 'wlosy':
+            hair = material, m
+            continue
         morphs = slot in ('skora', 'detal')
-        targets = [(p, np.concatenate([q.morphs.get(s, q.p) for q in own])) for s in SHAPES] if morphs else None
-        prim = add_mesh(writer, place, p, n, uv, w, t, targets)
-        prim['material'] = writer.material(name, textures[slot], textures['cien'] if slot == 'skora' else None, alpha, two)
+        targets = [(m.p, np.concatenate([q.morphs.get(s, q.p) for q in own])) for s in SHAPES] if morphs else None
+        prim = add_mesh(writer, place, m.p, m.n, m.uv, m.w, m.t, targets)
+        prim['material'] = material
         (moving if morphs else still).append(prim)
-    return moving, still
+    return moving, still, hair
 
 
 def skin_png(data, colour):
@@ -138,8 +151,12 @@ def skin_png(data, colour):
     return png(out)
 
 
-def body_mesh(writer, place, src, card, sculpt, joints):
-    """The donor's body: primitives of one material together, the shirt cut to the new neck."""
+def body_mesh(writer, place, src, card, sculpt, joints, hair):
+    """The donor's body, a primitive a material, the shirt cut to the new neck.
+
+    All of them and the hair share one buffer, as in the donor: the engine measures the figure by the shirt's buffer
+    (`frameOf` in `model-apron.ts`), and one with the shirt alone gave an apron the size of a badge.
+    """
     parts = {}
     for q in src.json['meshes'][1]['primitives']:
         name = src.json['materials'][q['material']]['name']
@@ -152,7 +169,7 @@ def body_mesh(writer, place, src, card, sculpt, joints):
         m = m.keep(np.ones(len(m.t), bool))
         old = parts.get(name)
         parts[name] = (q['material'], body.join(old[1], m) if old else m)
-    out = []
+    made = [hair]
     for name, (material, m) in parts.items():
         data = src.image(material)
         if 'SKIN' in name:
@@ -164,10 +181,13 @@ def body_mesh(writer, place, src, card, sculpt, joints):
             chest[joints[CHEST]] = 1
             m = body.join(m, body.collar(loop, body.neck_radius(sculpt), card, chest))
         source = src.json['materials'][material]
-        prim = add_mesh(writer, place, m.p, m.n, m.uv, m.w, m.t)
-        prim['material'] = writer.material(name, writer.texture(name, data), None, source['alphaMode'], source.get('doubleSided', False))
-        out.append(prim)
-    return out
+        made.append((writer.material(name, writer.texture(name, data), None, source['alphaMode'], source.get('doubleSided', False)), m))
+    one = made[0][1]
+    for _, m in made[1:]:
+        one = body.join(one, m)
+    ends = np.cumsum([0] + [len(m.t) for _, m in made])
+    prims = add_mesh(writer, place, one.p, one.n, one.uv, one.w, one.t, parts=list(zip(ends, ends[1:])))
+    return [{**prim, 'material': material} for prim, (material, _) in zip(prims, made)]
 
 
 def vrm_block(src, writer, card, cut):
@@ -210,9 +230,9 @@ def character(card, cut):
     writer.json['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}]
     writer.json['skins'] = [{**s, 'inverseBindMatrices': writer.array(src.array(s['inverseBindMatrices']), 'MAT4')} for s in src.json['skins']]
     writer.json['nodes'][0]['skin'] = 1  # the donor's face skin knows the head alone; the new neck needs the body's
-    moving, still = head_meshes(writer, place, pieces, pictures, joints)
-    whole = body_mesh(writer, place, src, card, sculpt, joints)
-    writer.json['meshes'] = [{'name': 'Face', 'primitives': moving, 'extras': {'targetNames': list(SHAPES)}}, {'name': 'Body', 'primitives': still + whole}]
+    moving, still, hair = head_meshes(writer, place, pieces, pictures, joints)
+    figure = body_mesh(writer, place, src, card, sculpt, joints, hair)
+    writer.json['meshes'] = [{'name': 'Face', 'primitives': moving, 'extras': {'targetNames': list(SHAPES)}}, {'name': 'Body', 'primitives': figure + still}]
     writer.json['extensions'] = vrm_block(src, writer, card, cut)
     data = writer.bytes()
     return data, report(card, pieces, writer, data)
