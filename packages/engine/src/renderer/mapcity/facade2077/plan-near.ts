@@ -5,6 +5,7 @@ import { designOf, isFront } from "./assigned";
 import { type BalconyLook, GUARD, balcony, balconyBounds, balconyFits, guard, guardBounds } from "./balcony";
 import { CAPSULE, type CapsuleSpot, capsule, capsuleBounds, capsuleFits } from "./capsule";
 import { crown } from "./crown";
+import { crownOutline } from "./crown-outline";
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
 import { groundFloor } from "./openings";
@@ -281,7 +282,7 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);
   if (story?.flue) flue(fr, story.flue, colors, lite);
   if (story?.open) openPane(fr, story.open.u);
-  if (!lite) crown(fr, f, d, colors, g.bay);
+  (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);
   return fr.blocks;
 };
 
