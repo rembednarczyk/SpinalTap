@@ -137,10 +137,11 @@
    "zamiana": ""
   },
   {
-   "nazwa": "objazd wraku od razu, bez czekania",
+   "nazwa": "objazd wraku od razu, bez czekania (przechodzi: drive sam pyta o PASS_AFTER, w lookAhead warunek oszczędza pytania)",
    "plik": "packages/sim/src/systems/traffic-yield.ts",
    "tekst": "if (passing) out.round",
-   "zamiana": "if (true) out.round"
+   "zamiana": "if (true) out.round",
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "auto gracza na pasie niewidoczne",
