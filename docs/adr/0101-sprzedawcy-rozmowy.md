@@ -114,7 +114,7 @@ Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
 | zniknięcie po godzinach | gracz dalej niż 20 m albo stanowisko poza kadrem | propozycja bez pomiaru: figury i tak nie widać z bliska, a reguła „poza wzrokiem” działa już w planach dnia (ADR-0108) |
 | głębokość wnęki w kiosku | 0,6 m przy oknie 2,3 × 0,8 m | propozycja bez pomiaru: tyle potrzebuje tułów figury, kiosk ma 2,0 m głębokości |
 | bukiet: reputacja u mieszkańców | +2, raz na dobę gry na osobę | +2 to najczęstsza wartość `change_rep("civilians", …)` w ink; limit to propozycja bez pomiaru |
-| bukiet: cena | 40 eddies | propozycja bez pomiaru: drobny gest, przy limicie raz na dobę nie opłaca się kupować nim reputacji |
+| bukiet: cena | 40 zł | propozycja bez pomiaru: drobny gest, przy limicie raz na dobę nie opłaca się kupować nim reputacji |
 | towar serwisu telefonów | istniejące przedmioty jednorazowe z `SHOPS`, bez nowych | przyjęte 22.12: handel z istniejących przedmiotów |
 
 ### Test przyjęcia

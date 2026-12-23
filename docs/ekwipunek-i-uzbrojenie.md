@@ -93,7 +93,7 @@ Przedmiot ma **definicję** w katalogu `core` (stała, w kodzie) i w ekwipunku w
 | `junk` | stos | Złom elektroniczny, Części broni, Chip z danymi | Tylko sprzedaż; części obniżają koszt naprawy. |
 | `key` | osobna zakładka, bez limitu | Przedmioty fabularne z ink | Nie da się ich wyrzucić ani sprzedać. |
 
-Eddies nie są przedmiotem: łup wpłaca je do portfela przez `credit`.
+Złote nie są przedmiotem: łup wpłaca je do portfela przez `credit`.
 
 ### Rzadkość
 
@@ -512,7 +512,7 @@ Wartość łupu z jednego gangera (`hebi_common`, wartości oczekiwane):
 
 | Składnik | Gotówka po sprzedaży | Wartość użytkowa |
 |---|---|---|
-| Eddies (10 do 34 od E10, wcześniej 8 do 30) | 22 | 22 |
+| Złote (10 do 34 od E10, wcześniej 8 do 30) | 22 | 22 |
 | 9 mm (0,36 × 10 szt.) | 0 | 3,6 (oszczędzony zakup) |
 | Złom (0,24 × 1,5 × 12) | 4,3 | 4,3 |
 | Apteczka (0,10) | 2,2 | 9,0 |
