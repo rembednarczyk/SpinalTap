@@ -153,6 +153,15 @@ class Built(unittest.TestCase):
         self.assertLess(opening['a'], 1.9)  # a word, not a yawn
         self.assertEqual(max(opening, key=opening.get), 'a')
 
+    def test_the_file_keeps_the_way_every_triangle_is_turned(self):
+        """Mirrored only: turned by its normals, which look ahead, a wall of the mouth would show its back."""
+        for slot in ('skora', 'detal'):
+            own = [q for q in self.pieces if q.slot == slot]
+            at = np.cumsum([0] + [len(q.p) for q in own])
+            prim = next(p for m in self.glb.json['meshes'] for p in m['primitives'] if self.glb.json['materials'][p['material']]['name'] == head.SLOTS[slot][0])
+            t = self.glb.array(prim['indices']).reshape(-1, 3)
+            self.assertTrue((t == np.concatenate([q.t + o for q, o in zip(own, at)])[:, ::-1]).all(), slot)
+
     def at(self, piece, shape, k):
         """The piece's points at `k` of a shape, as the engine blends them."""
         return piece.p + k * (piece.morphs.get(shape, piece.p) - piece.p)
