@@ -88,6 +88,21 @@ export const farScene = (seed: number): Scene => {
   return { played: t.end(), loaded };
 };
 
+/** A call's unit with nobody left to drive it two seconds on its way (G-1896), and so loaded: it stands there through its stages till she looks away. By hand: in the game its crew dies only out of it, and it never drives off with none. */
+export const desertedScene = (seed: number): Scene => {
+  const sim = called(seed);
+  const t = traceOf(sim);
+  let loaded: Golden | null = null;
+  for (let i = 0; i < 80 * 60 && (i === 0 || unitOf(sim)); i++) {
+    if (i === 120) unitOf(sim)!.seats = ["gone", "gone"];
+    if (carOf(sim)) beside(sim, stage(sim) !== "return");
+    if (i === 130) loaded = loadedTrace(sim, 60);
+    sim.step();
+    t.take();
+  }
+  return { played: t.end(), loaded: loaded ? { deserted: loaded } : {} };
+};
+
 /** The call's unit stopped by sedans side by side across its lane, she behind its back or (`facing`) watching it for 9 s first: stuck, it gives up its body unseen, drives on with none and gets one again. */
 export const stuckScene = (seed: number, facing: boolean): Scene => {
   const sim = called(seed);
