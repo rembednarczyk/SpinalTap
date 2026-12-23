@@ -6048,6 +6048,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie (fix/postawy-walki)
 - Pakiet właściciela: engine (character-animation.ts)
 
+### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
+- Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
+- Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
+- Status: zgłoszone
+- Pakiet właściciela: tools/test-time, packages/sim (testy)
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
