@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { weatherAt } from "@seki/core";
+import { hearingShareIn, weatherAt } from "@seki/core";
 import type { Simulation } from "../src";
 import { NOISE_LANDING, NOISE_SPRINT, NOISE_WALK } from "../src/systems/ai/ganger-hearing";
-import { hearingShareIn } from "../src/systems/ai/weather-hearing";
 import { collect, input, run } from "./helpers";
 import { DRY_DUSK, emptySquare, enemyAt } from "./stealth-scenes";
 

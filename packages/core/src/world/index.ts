@@ -22,6 +22,8 @@ export * from "./vehicle-bodies";
 export * from "./crash-spec";
 export * from "./crash-shares";
 export * from "./weather";
+export * from "./weather-senses";
+export * from "./forecast";
 export * from "./lightning";
 export * from "./tile-ids";
 export * from "./metro-scene";

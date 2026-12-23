@@ -3,6 +3,7 @@ import { useT } from "../i18n/use-t";
 import type { WaitIntents } from "../intents";
 import type { WaitVm } from "../store/wait-vm";
 import { useUi, useWaitIntents } from "../use-ui";
+import { Forecast } from "./forecast";
 import { WAIT_DEFAULT_HOURS, WAIT_MAX_HOURS, WAIT_MIN_HOURS, clampWaitHours, clockAt, waitEnd } from "./wait-end";
 import "./wait.css";
 
@@ -99,6 +100,7 @@ const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: n
         <p className="wait__until" data-testid="wait-until" aria-live="polite">
           {t("wait.until", { time: end.time, day: end.day })}
         </p>
+        <Forecast wait={wait} hours={hours} />
         <div className="wait__actions">
           <button type="button" className="menu__item" onClick={() => intents.waitHours(hours)}>
             {t("wait.confirm")}
