@@ -141,8 +141,9 @@ export interface WayIn {
 
 /**
  * Her way into `car` from where she stands: to the driver's door with the clip when there is room for her at
- * its start (G-1085) and a way there clear of the cars and walls round it (G-1086), else to the other door and at the wheel at once, as she gets out on that side (`wayOut`; the
- * clip is the left door's only); with both shut, in a tight bay, in from where she stands.
+ * its start (G-1085) and a way there clear of the cars and walls round it (G-1086), else to the other door and
+ * at the wheel at once, as she gets out on that side (`wayOut`; the clip is the left door's only); with both
+ * shut, in a tight bay, in from where she stands.
  */
 export const wayIn = (ctx: SimContext, car: Entity & { car: CarState }, from: Vec3): WayIn => {
   const half = bodySpec(car.car.model).half;

@@ -34,6 +34,24 @@ describe("getting out of a car beside her others (G-1088)", () => {
   });
 });
 
+describe("a car or a street vehicle on another floor", () => {
+  it("does not shut the driver's side: her body's height (1.8 m) between them", () => {
+    for (const street of [false, true]) {
+      for (const [up, left] of [[1.7, false], [1.9, true], [-1.7, false], [-1.9, true]] as const) {
+        const s = besideCar();
+        const other = beside(s, -1, 0.7);
+        other.car.pos = { ...other.car.pos, y: other.car.pos.y + up };
+        other.position = { ...other.position, y: other.position.y + up };
+        if (street) {
+          s.sim.world.remove(other);
+          s.sim.world.add({ ...other, car: undefined, vehicle: { half: { w: s.half.x, l: s.half.z }, v: 0 } } as unknown as Entity);
+        }
+        expect(wayOut(ctxOf(s.sim), s.car)!.left, `${street ? "a street vehicle" : "a car"} ${up} m over`).toBe(left);
+      }
+    }
+  });
+});
+
 /** Both sides shut: a post by each, 0.4 m off the car. */
 const shutSides = (s: CarScene): void => {
   for (const k of [-1, 1]) s.wall(k < 0 ? [-s.half.x - 0.9, -s.half.x - 0.4] : [s.half.x + 0.4, s.half.x + 0.9], [0.2, 0.7]);
@@ -65,12 +83,12 @@ describe("getting out with both sides shut (G-1972)", () => {
       shutEnd(s, 1);
       shutEnd(s, -1);
       s.wall([s.half.x + 0.3, s.half.x + 0.5], [-3, 3]);
-      const lat: [number, number] = [-3 * s.half.x - 0.6, -s.half.x - 0.6];
+      const lat: [number, number] = [-3 * s.half.x - 0.35, -s.half.x - 0.35];
       if (parked) s.wall(lat, [-s.half.z, s.half.z], { parkedCar: { place: "test", model: "sedan", tint: 0, yaw: s.car.yaw } as unknown as NonNullable<Entity["parkedCar"]> }, 1.4);
-      else beside(s, -1, 0.6);
+      else beside(s, -1, 0.35);
       const out = getOut(s)!;
-      // The car's far side is 0.6 m and a car's width off hers; every 0.25 m from 0.7 m on.
-      const past = 0.6 + 2 * s.half.x + R;
+      // The car's far side is 0.35 m and a car's width off hers; every 0.25 m from 0.7 m on.
+      const past = 0.35 + 2 * s.half.x + R;
       const at = 0.7 + Math.ceil((past - 0.7) / 0.25) * 0.25;
       expect(out.lat, parked ? "parked" : "hers").toBeCloseTo(-(s.half.x + at), 2);
       expect(out.fwd).toBeCloseTo(0.4, 1);

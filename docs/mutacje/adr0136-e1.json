@@ -1,0 +1,200 @@
+{
+ "opis": "ADR-0136 etap 1: wypychanie z aut, wysiadanie i wsiadanie w ciasnej zatoce (G-1088, G-1972, G-1085, G-1086)",
+ "testy": [
+  "packages/sim/test/vehicle-push-player.test.ts",
+  "packages/sim/test/vehicle-exit-room.test.ts",
+  "packages/sim/test/vehicle-way-in.test.ts",
+  "packages/sim/test/vehicle-carjack.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "G-1088: bez rozdzielania jej i aut",
+   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "tekst": "      partPlayer(ctx, player, cars, stood);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: auto nie cofa się od niej",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "  if (edge.along) holdBack(",
+   "zamiana": "  if (!edge) holdBack(",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: przy ścianie auto nie staje",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "  if (inside(e.car, half, start)) holdStill(e.car, before);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: odsunięcie bez pytania o miejsce",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "  if (fits(gaps, aside, player.position)) return",
+   "zamiana": "  if (aside) return",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: wyjście najbliższą krawędzią bez pytania o miejsce",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": ".find((p) => fits(gaps, p));",
+   "zamiana": "[0];",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: bok, promień ×0,5",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "return depth < BODY.radius ?",
+   "zamiana": "return depth < BODY.radius * 0.5 ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: bok, promień ×3",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "return depth < BODY.radius ?",
+   "zamiana": "return depth < BODY.radius * 3 ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: piętro ×0,5",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "< BODY.height && inside",
+   "zamiana": "< BODY.height * 0.5 && inside",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: piętro ×3",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "< BODY.height && inside",
+   "zamiana": "< BODY.height * 3 && inside",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: przejeżdża też auto bez załogi",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": " && crewInside(e.police).length > 0",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: ruch, piętro ×0,5",
+   "plik": "packages/sim/src/systems/traffic-push.ts",
+   "tekst": ">= (who.body?.height ?? 0)",
+   "zamiana": ">= (who.body?.height ?? 0) * 0.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: ruch, piętro ×3",
+   "plik": "packages/sim/src/systems/traffic-push.ts",
+   "tekst": ">= (who.body?.height ?? 0)",
+   "zamiana": ">= (who.body?.height ?? 0) * 3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: ruch wciska w ścianę",
+   "plik": "packages/sim/src/systems/traffic-push.ts",
+   "tekst": "if (!fits([...walls, ...parked], to, from))",
+   "zamiana": "if (!to)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: miejsce bez aut z fizyką",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "if (e.id !== self && Math.abs(floorOf(e) - y) < BODY.height)",
+   "zamiana": "if (e.id !== self && y > 1e9)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: miejsce, piętro auta ×0,5",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.abs(floorOf(e) - y) < BODY.height",
+   "zamiana": "Math.abs(floorOf(e) - y) < BODY.height * 0.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: miejsce, piętro auta ×3",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.abs(floorOf(e) - y) < BODY.height",
+   "zamiana": "Math.abs(floorOf(e) - y) < BODY.height * 3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: miejsce, piętro ruchu ×0,5",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.abs(v.position.y - y) < BODY.height",
+   "zamiana": "Math.abs(v.position.y - y) < BODY.height * 0.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1088: miejsce, piętro ruchu ×3",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.abs(v.position.y - y) < BODY.height",
+   "zamiana": "Math.abs(v.position.y - y) < BODY.height * 3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1972: przez ścianę",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "walls.some((g) => leastAlong(g, mid, p) === 0) || ",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1972: krawędź ×0,5",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "- y) > STEP_HEIGHT)) continue;",
+   "zamiana": "- y) > STEP_HEIGHT * 0.5)) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1972: krawędź ×3",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "- y) > STEP_HEIGHT)) continue;",
+   "zamiana": "- y) > STEP_HEIGHT * 3)) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1085: drzwi bez pytania o miejsce",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "fits(gaps, doorSpot(car.car, right)) ? approachPath(car.car, from, right, free) : null",
+   "zamiana": "approachPath(car.car, from, right, () => true)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1085: z miejsca podnosi ją do auta",
+   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "tekst": "act.stays ? player.position.y : floorOf(car)",
+   "zamiana": "floorOf(car)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1086: droga bez pytania o sąsiadów",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "approachPath(car.car, from, right, free)",
+   "zamiana": "approachPath(car.car, from, right, () => true)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1086: stojąca bliżej niż promień nie rusza",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.min(BODY_RADIUS, g(from)) - TOUCH",
+   "zamiana": "BODY_RADIUS - TOUCH",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "TOUCH ×0,5 (zaokrąglenie)",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const TOUCH = 1e-6;",
+   "zamiana": "const TOUCH = 5e-7;",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "TOUCH ×3 (zaokrąglenie)",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const TOUCH = 1e-6;",
+   "zamiana": "const TOUCH = 3e-6;",
+   "oczekiwanie": "przechodzi"
+  }
+ ]
+}
