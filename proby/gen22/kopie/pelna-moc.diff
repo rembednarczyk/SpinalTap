@@ -2550,10 +2550,10 @@ index 00000000..8073b140
 +});
 diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
 new file mode 100644
-index 00000000..a9dab2d4
+index 00000000..b1890b71
 --- /dev/null
 +++ b/packages/engine/test/city-rooms.test.ts
-@@ -0,0 +1,318 @@
+@@ -0,0 +1,319 @@
 +import { mulberry32 } from "@seki/core";
 +import { describe, expect, it } from "vitest";
 +import { FACADE_GLSL } from "../src/npr/toon-city";
@@ -2693,8 +2693,9 @@ index 00000000..a9dab2d4
 +    expect(bright(true, 0)).toBeGreaterThan(0.95);
 +    expect(bright(true, 0.7)).toBeGreaterThan(0.95);
 +    // Homes go over today's, for the frame and the reveal take a fifth of a small window.
-+    expect(bright(false, 0)).toBeGreaterThan(1.03);
-+    expect(bright(false, 0)).toBeLessThan(1.25);
++    const homes = bright(false, 0);
++    expect(homes).toBeGreaterThan(1.03);
++    expect(homes).toBeLessThan(1.25);
 +  });
 +
 +  it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
