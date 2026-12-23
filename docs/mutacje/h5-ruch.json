@@ -244,6 +244,27 @@
    "plik": "packages/sim/src/systems/traffic-drive.ts",
    "tekst": "if (pull) want = Math.min(want, pull.cap);",
    "zamiana": "if (pull) return;"
+  },
+  {
+   "nazwa": "patrol płoszy się strzałem",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "!st.panic && !st.patrol && shots",
+   "zamiana": "!st.panic && shots"
+  },
+  {
+   "nazwa": "patrol jedzie szybciej, niż pozwala mu obserwacja",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "  if (st.patrol) want = Math.min(want, st.patrol.cap);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "wrak obok drogi nadpisuje gracza",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "out.beside ??= lat;",
+   "zamiana": "out.beside = lat;",
+   "testy": [
+    "packages/sim/test/traffic-near.test.ts"
+   ]
   }
  ]
 }
