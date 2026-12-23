@@ -332,6 +332,16 @@ const locatorContact = (ctx: SimContext, heat: HeatState): HeatState => {
 };
 
 /**
+ * The deeds done after this system in the step (a blast's, G-1966) find their witnesses now: a save
+ * keeps no offence, and in the game played on the next step's run would find them (`calmForSave`).
+ */
+export const settleOffences = (ctx: SimContext): void => {
+  const offences = ctx.session.street.offences.splice(0);
+  const player = ctx.session.gameOver ? null : (ctx.world.with("player").first ?? null);
+  if (player) for (const o of offences) witness(ctx, o, player);
+};
+
+/**
  * The street at the end of the step (ADR-0028, ADR-0029): the crowd takes the step's noise,
  * the player's crimes find their witnesses (camera and patrol at once, civilians after a call),
  * cameras watch their no-go zones, and the heat follows contact: search, drop, reinforcements.

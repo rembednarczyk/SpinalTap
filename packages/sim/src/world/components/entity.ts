@@ -109,7 +109,7 @@ export interface Entity {
   lastHitBy?: EntityId;
   /**
    * What the player's last blow on it was (ADR-0059 stage 6: her style), set with `lastHitBy` by
-   * her hits and cleared by anyone else's. Transient, like it.
+   * her hits and cleared by anyone else's and by her car. Transient, like it.
    */
   lastHitStyle?: StyleKind;
   /**

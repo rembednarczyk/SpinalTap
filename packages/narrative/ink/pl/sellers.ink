@@ -551,7 +551,7 @@ LADA: Zostaw sprzęt, weź numerek, wróć za tydzień. Albo poczekaj, dziś ma�
     }
     -> END
 
-// Implant shops: NEUROTEK, CHROMEDOC, SYNAPSE.
+// Implant shops: SPLOT, CHROMEDOC, SYNAPSE.
 === seller_implants ===
 = v1
 ~ seller_voice = 1

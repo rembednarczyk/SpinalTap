@@ -31,6 +31,10 @@ export interface ModelVariant {
   readonly bottom: string | null;
   /** Hue of the tie or bow over the top (null: its own colour). */
   readonly tie: string | null;
+  /** A man's tie in the colour of his outfit while `tie` names none: the files' own is a school's orange. A woman's bow keeps its own. */
+  readonly necktie: string | null;
+  /** Opaque leggings from the hips to the shoes, on every child (null: bare legs, or the file's socks). */
+  readonly leggings: string | null;
   /** The top or trousers of another file of the same base, a fraction in [0, 1) picking which (null: the file's own). */
   readonly topFrom: number | null;
   readonly bottomFrom: number | null;
@@ -55,7 +59,7 @@ export interface VariantDress {
 }
 
 /** Variant 0: the file as it is. */
-export const OWN_LOOK: ModelVariant = { skin: null, hair: null, top: null, bottom: null, tie: null, topFrom: null, bottomFrom: null, accessories: [], figure: UPRIGHT };
+export const OWN_LOOK: ModelVariant = { skin: null, hair: null, top: null, bottom: null, tie: null, necktie: null, leggings: null, topFrom: null, bottomFrom: null, accessories: [], figure: UPRIGHT };
 
 /**
  * Variants the background draws from, 1..BACKGROUND_VARIANTS per file; the named characters
@@ -69,6 +73,8 @@ export const VARIANTS_PER_FILE = 4;
 const GLASSES = ["#14161a", "#2a2522", "#5a5f68"] as const;
 const MASKS = ["#14161a", "#1d2027", "#d9e3ea", ...ACCENTS] as const;
 const APRONS = ["#e8e4da", "#2a2f3a", "#6b2238", "#46392c"] as const;
+/** The tie over the files' own navy vest. */
+const NAVY_TIE = "#4a4e6a";
 /** Muted wool and cotton of older people's shawls, scarves and vests. */
 const WOOL = ["#6a5a44", "#4b2a2a", "#3b3328", "#5a4a5e", "#2c3a4a", "#7a6a52", "#46392c"] as const;
 const CANES = ["#3b2f25", "#2a2522", "#14161a", "#5a5f68"] as const;
@@ -142,7 +148,7 @@ const seeded = (id: number, elders: boolean): ModelVariant => {
   const bottom = bottomRoll < 0.6 ? pick(rand, BOTTOMS) : null;
   const topFrom = rand() < 0.35 ? rand() : null;
   const bottomFrom = rand() < 0.35 ? rand() : null;
-  return { skin, hair, top, bottom, tie: null, topFrom, bottomFrom, accessories: seededAccessories(rand), figure: age?.figure ?? UPRIGHT };
+  return { skin, hair, top, bottom, tie: null, necktie: top ?? NAVY_TIE, leggings: null, topFrom, bottomFrom, accessories: seededAccessories(rand), figure: age?.figure ?? UPRIGHT };
 };
 
 const has = <K extends keyof VariantDress>(dress: VariantDress, key: K): boolean => Object.prototype.hasOwnProperty.call(dress, key);
@@ -166,6 +172,8 @@ export const variantOf = (id: number, dress?: VariantDress, elders = true): Mode
     top: field("top"),
     bottom: field("bottom"),
     tie: field("tie"),
+    necktie: has(dress, "tie") ? null : base.necktie,
+    leggings: null,
     topFrom: field("topFrom"),
     bottomFrom: field("bottomFrom"),
     accessories,
@@ -184,6 +192,17 @@ export const backgroundLookOf = (id: number, pool: string | undefined, armed: bo
   return armed ? { ...look, accessories: look.accessories.filter((a) => a.id !== "bag") } : look;
 };
 
+/** The brightest channel of a child's leggings, and their colour where the outfit names none. */
+const LEGGINGS_MAX = 0x34;
+const LEGGINGS = "#23262d";
+
+/** A child's look: the outfit with plain dark leggings, in the hue of its skirt or trousers. */
+export const childLookOf = (look: ModelVariant): ModelVariant => {
+  const rgb = [1, 3, 5].map((i) => parseInt((look.bottom ?? LEGGINGS).slice(i, i + 2), 16));
+  const k = Math.min(1, LEGGINGS_MAX / Math.max(...rgb, 1));
+  return { ...look, leggings: `#${rgb.map((c) => Math.round(c * k).toString(16).padStart(2, "0")).join("")}` };
+};
+
 /** The background variant is one of the older ones (grey hair, a bent back): a role may ask for one or refuse it (ADR-0117 §6). */
 export const isAgedVariant = (id: number): boolean => seededAge(id) !== null;
 
@@ -192,7 +211,7 @@ export const backgroundVariantOf = (look: number): number => 1 + (mix(look ^ 0x1
 
 /** A variant as text: two variants with the same text look the same. */
 export const variantText = (v: ModelVariant): string =>
-  [v.skin, v.hair, v.top, v.bottom, v.tie, v.topFrom === null ? null : "t", v.bottomFrom === null ? null : "b", ...v.accessories.map((a) => `${a.id}:${a.color}`), figureText(v.figure)].join("|");
+  [v.skin, v.hair, v.top, v.bottom, v.tie, v.necktie, v.leggings, v.topFrom === null ? null : "t", v.bottomFrom === null ? null : "b", ...v.accessories.map((a) => `${a.id}:${a.color}`), figureText(v.figure)].join("|");
 
 /**
  * Which background variants of each file are dressed now (ADR-0076 §3): up to

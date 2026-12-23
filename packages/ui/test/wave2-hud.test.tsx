@@ -54,7 +54,7 @@ describe("metro", () => {
 });
 
 describe("radio", () => {
-  it("switches stations with B and in the phone", () => {
+  it("switches stations with N and in the phone, and leaves B to the horn (G-1982)", () => {
     const { i } = mount({ phoneOpen: true, settings: { ...DEFAULT_SETTINGS, radioStation: "yoru" } });
     expect(screen.getByTestId("radio-yoru").getAttribute("aria-checked")).toBe("true");
     fireEvent.click(screen.getByTestId("radio-off"));
@@ -62,14 +62,32 @@ describe("radio", () => {
     cleanup();
     const free = mount();
     fireEvent.keyDown(window, { code: "KeyB" });
+    expect(free.i.nextRadioStation).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { code: "KeyN" });
     expect(free.i.nextRadioStation).toHaveBeenCalledTimes(1);
-    expect(RESERVED_KEYS.has("KeyB")).toBe(true);
+    // N is the game's, B the horn's and the player's to move.
+    expect([RESERVED_KEYS.has("KeyN"), RESERVED_KEYS.has("KeyB")]).toEqual([true, false]);
   });
 
-  it("does not react to B under a panel", () => {
+  it("does not react to N under a panel", () => {
     const { i } = mount({ shopOpen: true, controlBlocked: true });
-    fireEvent.keyDown(window, { code: "KeyB" });
+    fireEvent.keyDown(window, { code: "KeyN" });
     expect(i.nextRadioStation).not.toHaveBeenCalled();
+  });
+
+  it("names its key in the phone on a keyboard and none on a touch screen, and in the list of controls (G-1982)", () => {
+    const key = () => screen.getByTestId("radio-tuner").querySelector("kbd")?.textContent ?? null;
+    mount({ phoneOpen: true });
+    expect(key()).toBe("N");
+    cleanup();
+    mount({ phoneOpen: true }, true);
+    expect(key()).toBeNull();
+    cleanup();
+    for (const [locale, words] of [["en", "radio: next station"], ["pl", "radio: następna stacja"]] as const) {
+      mount({ screen: "paused", settings: { ...DEFAULT_SETTINGS, locale } });
+      expect(screen.getByText(words).parentElement?.textContent).toBe(`N${words}`);
+      cleanup();
+    }
   });
 });
 

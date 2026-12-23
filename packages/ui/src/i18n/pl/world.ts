@@ -265,7 +265,7 @@ export const plWorld = {
   "scan.ram": "RAM {current} z {max}",
   "scan.quickhacks": "Quickhacki",
   "scan.storm": "Burza: +{ram} RAM za quickhack",
-  "scan.brand": "KIROSHI · SKAN",
+  "scan.brand": "HITOMI · SKAN",
   "map.minimap": "Minimapa",
   "buffs.label": "Efekty",
   "dash.ready": "Zryw gotowy",

@@ -164,7 +164,8 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
       zone: outcome.zone,
       at: chest,
       noteAssault: !!f.player,
-      alert: true,
+      // Only her blow meets anyone with an AI (gangers never hit each other).
+      alert: "fight",
     });
     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {

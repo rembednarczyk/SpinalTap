@@ -3,6 +3,7 @@ import type { Translate } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import type { ControlBindingVm } from "../store/ui-store";
 import { useUi } from "../use-ui";
+import { RADIO_KEY } from "../radio/radio";
 import { keyLabel } from "./key-label";
 
 type Row = readonly [keys: string, what: MessageKey];
@@ -46,6 +47,7 @@ const fromBindings = (controls: readonly ControlBindingVm[], t: Translate): Row[
 const fixed = (t: Translate): Row[] => [
   [t("key.mouse"), "help.look"],
   ["I / Tab / J / M", "help.panels"],
+  [keyLabel(RADIO_KEY, t), "help.radio"],
   ["F5 / F9", "help.quickSave"],
   ["Esc / P", "help.pause"],
 ];
