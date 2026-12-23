@@ -18,3 +18,18 @@ export const clockAt = (seconds: number): { readonly time: string; readonly day:
 /** The game time `hours` (whole, 1 to 24) after `clockSeconds`, past midnight onto the next day. */
 export const waitEnd = (clockSeconds: number, hours: number): { readonly time: string; readonly day: number } =>
   clockAt(clockSeconds + clampWaitHours(hours) * SECONDS_PER_HOUR);
+
+/** The strip's marks stand at these hours of the clock: midnight, six, noon and eighteen. */
+const TICK_HOURS = 6;
+
+/** The game times of the marks along the hours ahead of `clockSeconds`, both ends of the strip counted. */
+export const ticksFrom = (clockSeconds: number): readonly number[] => {
+  const step = TICK_HOURS * SECONDS_PER_HOUR;
+  const end = clockSeconds + WAIT_MAX_HOURS * SECONDS_PER_HOUR;
+  const ticks: number[] = [];
+  for (let at = Math.ceil(clockSeconds / step) * step; at <= end; at += step) ticks.push(at);
+  return ticks;
+};
+
+/** The whole hours nearest to `x` on a strip that starts at `left` and is `width` wide, a whole wait long. */
+export const hoursAlong = (x: number, left: number, width: number): number => clampWaitHours(((x - left) / width) * WAIT_MAX_HOURS);

@@ -1,5 +1,5 @@
 {
-  "opis": "ADR-0137 E1: prognoza z jednego źródła, próg 70% i krok 5 minut z obu stron",
+  "opis": "ADR-0137 E1: prognoza z jednego źródła, próg 70%, krok 5 minut, podziałka i dotyk paska z obu stron",
   "testy": ["packages/core/test/forecast.test.ts", "packages/ui/test/wait-window.test.tsx", "packages/app/test/wait-forecast.test.ts", "packages/sim/test/weather-sight.test.ts", "packages/sim/test/weather-hearing.test.ts"],
   "mutacje": [
     { "nazwa": "krok 5 min -> 2 min", "plik": "packages/core/src/world/forecast.ts", "tekst": "= 5 * SECONDS_PER_MINUTE", "zamiana": "= 2 * SECONDS_PER_MINUTE" },
@@ -13,6 +13,15 @@
     { "nazwa": "symulacja ze stałym słuchem", "plik": "packages/sim/src/systems/ai/weather-hearing.ts", "tekst": "stepSky(ctx).hearing", "zamiana": "1" },
     { "nazwa": "osłona bez słuchu", "plik": "packages/app/src/presenters/forecast.ts", "tekst": " || isDull(percent(p.hearing))", "zamiana": "" },
     { "nazwa": "osłona bez wzroku", "plik": "packages/app/src/presenters/forecast.ts", "tekst": "isDull(percent(p.sight)) || ", "zamiana": "" },
-    { "nazwa": "koniec otwarty podany jako pewny", "plik": "packages/ui/src/wait/forecast.tsx", "tekst": "chosen.open ? \"wait.skyOpen\"", "zamiana": "chosen.open ? \"wait.skyUntil\"" }
+    { "nazwa": "koniec otwarty podany jako pewny", "plik": "packages/ui/src/wait/forecast.tsx", "tekst": "chosen.open ? \"wait.skyOpen\"", "zamiana": "chosen.open ? \"wait.skyUntil\"" },
+    { "nazwa": "prognoza zawsze od 21:00 dnia 1", "plik": "packages/app/src/controllers/wait-controller.ts", "tekst": "forecastVm(seed, clock)", "zamiana": "forecastVm(seed, { seconds: 75600 })" },
+    { "nazwa": "prognoza policzona raz na sesję", "plik": "packages/app/src/controllers/wait-controller.ts", "tekst": "forecastVm(seed, clock)", "zamiana": "((this as unknown as { kept?: ReturnType<typeof forecastVm> }).kept ??= forecastVm(seed, clock))" },
+    { "nazwa": "podziałka co 6 h -> co 3 h", "plik": "packages/ui/src/wait/wait-end.ts", "tekst": "TICK_HOURS = 6", "zamiana": "TICK_HOURS = 3" },
+    { "nazwa": "podziałka co 6 h -> co 12 h", "plik": "packages/ui/src/wait/wait-end.ts", "tekst": "TICK_HOURS = 6", "zamiana": "TICK_HOURS = 12" },
+    { "nazwa": "podziałka bez kreski na końcu paska", "plik": "packages/ui/src/wait/wait-end.ts", "tekst": "at <= end", "zamiana": "at < end" },
+    { "nazwa": "dotyk paska o pół godziny za daleko", "plik": "packages/ui/src/wait/wait-end.ts", "tekst": "((x - left) / width) * WAIT_MAX_HOURS", "zamiana": "((x - left) / width) * WAIT_MAX_HOURS + 0.5" },
+    { "nazwa": "dotyk paska o pół godziny za blisko", "plik": "packages/ui/src/wait/wait-end.ts", "tekst": "((x - left) / width) * WAIT_MAX_HOURS", "zamiana": "((x - left) / width) * WAIT_MAX_HOURS - 0.5" },
+    { "nazwa": "drugi palec przejmuje pasek", "plik": "packages/ui/src/wait/forecast.tsx", "tekst": " || held.current !== null", "zamiana": "" },
+    { "nazwa": "pasek idzie za palcem po puszczeniu", "plik": "packages/ui/src/wait/forecast.tsx", "tekst": "    onPointerUp: release,\n", "zamiana": "" }
   ]
 }

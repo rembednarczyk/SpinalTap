@@ -3,8 +3,9 @@ import { freeze, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * The wait window on screen: opened from the pause menu, on a computer by the keys and on a phone
- * held sideways by taps. Its card, with the forecast (ADR-0137), stays on screen at
- * every hour in both languages, and its touch targets are 44 px or more. The logic (the end time,
+ * held sideways by taps, the forecast's strip among them (ADR-0137). Its card stays on screen at
+ * every hour in both languages, also under a browser's address bar (806 x 271), and its touch
+ * targets are 44 px or more. The logic (the end time,
  * the refusals, what the forecast says) is tested headless; this checks the drawing and the touch.
  */
 
@@ -26,7 +27,7 @@ const openFromPause = async (page: Page, how: "click" | "tap") => {
 
 /**
  * The card and the forecast in it at each of the 24 hours, walked by the arrow keys: what sticks
- * out of the screen or the card, a spell whose icon does not go with its width, and the card's
+ * out of the screen or the card, a card to be scrolled, a spell whose icon does not go with its width, and the card's
  * heights, one if nothing jumps under the finger. All in one task of the page, as `sayAll`: React
  * commits each key in a microtask, while a frame of Lublin under SwiftShader takes 1-2 s.
  */
@@ -56,24 +57,26 @@ const walkHours = (page: Page, locale: "en" | "pl") =>
       hours.add(hour);
       heights.add(Math.round(c.height));
       if (leaves(card, 0, 0, innerWidth, innerHeight)) wrong.push(`${hour}: card ${c.width}x${c.height}`);
-      for (const e of document.querySelectorAll(".forecast, .forecast__strip > *, .forecast__row > *")) if (leaves(e, c.left, c.top, c.right, c.bottom)) wrong.push(`${hour}: ${e.className || e.textContent}`);
+      const { scrollHeight, clientHeight } = document.querySelector(".screen--wait")!;
+      if (scrollHeight > clientHeight) wrong.push(`${hour}: scrolls ${scrollHeight - clientHeight} px`);
+      for (const e of document.querySelectorAll(".forecast, .wait button, .forecast__strip > *, .forecast__time, .forecast__row > *")) if (leaves(e, c.left, c.top, c.right, c.bottom)) wrong.push(`${hour}: ${e.className || e.textContent}`);
       for (const e of document.querySelectorAll(".forecast__spell")) {
         // The icon goes by the width inside the spell's border.
         const shown = getComputedStyle(e.firstElementChild!).display !== "none";
-        if (shown !== e.clientWidth >= 28) wrong.push(`${e.className} ${e.clientWidth} px, icon ${shown}`);
+        if (shown !== e.clientWidth >= 20) wrong.push(`${e.className} ${e.clientWidth} px, icon ${shown}`);
       }
       await press("ArrowRight");
     }
     // Back to eight hours, the fog of seed 7 (ADR-0137).
     for (let n = 0; n < 16; n++) await press("ArrowLeft");
-    return { wrong, heights: heights.size, hours: hours.size, text: document.querySelector("[data-testid=wait-forecast]")!.textContent };
+    return { wrong, heights: heights.size, hours: hours.size, text: document.querySelector("[data-testid=wait-weather]")!.textContent };
   }, locale);
 
 /** The forecast in both languages, English last, with a shot of each at eight hours. */
 const forecastFits = async (page: Page, name: string) => {
   for (const [locale, text] of [
-    ["pl", /^Prognoza05:00: mgła do 09:/],
-    ["en", /^Forecast05:00: fog until 09:/],
+    ["pl", /^05:00: mgła do 09:/],
+    ["en", /^05:00: fog until 09:/],
   ] as const) {
     expect(await walkHours(page, locale)).toEqual({ wrong: [], heights: 1, hours: 24, text: expect.stringMatching(text) });
     await page.screenshot({ path: test.info().outputPath(`wait-${name}-${locale}.png`) });
@@ -110,9 +113,19 @@ test("desktop: the wait window from the pause menu, three hours by the keys", as
   expect((await page.evaluate(() => window.__seki!.state())).clock).toBe(after);
 });
 
-for (const [w, h] of [
-  [800, 370],
-  [667, 375],
+/** A tap on the strip, a third of an hour past the tenth: that hour, with the handle on it. */
+const tapStrip = async (page: Page) => {
+  const pick = (await page.getByTestId("wait-strip").boundingBox())!;
+  expect(pick.height, "the strip takes 44 px of a finger").toBeGreaterThanOrEqual(43.5);
+  await page.touchscreen.tap(pick.x + (pick.width * 10.33) / 24, pick.y + 4);
+  await expect(page.getByTestId("wait-hours")).toHaveText("10 hours");
+  const mark = (await page.getByTestId("wait-mark").boundingBox())!;
+  expect(Math.abs(mark.x + mark.width / 2 - (pick.x + (pick.width * 10) / 24))).toBeLessThanOrEqual(1);
+};
+
+for (const [[w, h], low] of [
+  [[800, 370], [806, 271]],
+  [[667, 375], null],
 ] as const) {
   test.describe(`phone ${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
@@ -127,6 +140,13 @@ for (const [w, h] of [
       const before = (await page.evaluate(() => window.__seki!.state())).clock;
       await openFromPause(page, "tap");
       await forecastFits(page, `${w}x${h}`);
+      await tapStrip(page);
+      if (low) {
+        // The browser's address bar comes up while the window is open.
+        await page.setViewportSize({ width: low[0], height: low[1] });
+        await forecastFits(page, low.join("x"));
+        await tapStrip(page);
+      }
       await page.getByRole("slider").fill("1");
       const buttons = page.getByTestId("wait-window").getByRole("button");
       for (let i = 0; i < (await buttons.count()); i++) {

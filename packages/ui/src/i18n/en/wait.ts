@@ -16,6 +16,7 @@ export const enWait = {
   "wait.cancel": "Cancel",
   "wait.keys": "← → hours · Enter waits · Esc closes",
   "wait.forecast": "Forecast",
+  "wait.cover": "guards see or hear less",
   "wait.strip": "Weather for the next 24 hours: {list}",
   "wait.stripItem": "{time} {weather}",
   "wait.sky": "{time}: {weather}",

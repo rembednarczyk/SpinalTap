@@ -13,10 +13,11 @@
   border: 1px solid var(--panel-edge);
   border-left: 3px solid var(--cyan);
 }
+.wait__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 .wait__heading { margin: 0; font-size: 26px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--cyan); }
 .wait__now { margin: 0; font-family: var(--font-mono); font-size: 14px; color: var(--ink-dim); }
 .wait__pick { display: flex; align-items: center; gap: 10px; }
-.wait__slider { flex: 1; min-width: 0; min-height: 32px; accent-color: var(--cyan); }
+.wait__chosen { flex: 1; min-width: 0; }
 .wait__step {
   flex: 0 0 44px;
   height: 44px;
@@ -28,7 +29,7 @@
 }
 .wait__step:disabled { opacity: 0.4; cursor: default; }
 .wait__hours { margin: 0; font-size: 18px; text-align: center; }
-.wait__until { margin: 0; font-family: var(--font-mono); font-size: 16px; text-align: center; color: var(--magenta); }
+.wait__until { margin: 0; font-family: var(--font-mono); font-size: 15px; text-align: center; color: var(--magenta); }
 .wait__actions { display: flex; gap: 10px; }
 .wait__actions .menu__item { flex: 1; min-height: 44px; }
 .wait__keys { margin: 0; font-size: 12px; text-align: center; color: var(--ink-dim); }
@@ -39,4 +40,8 @@
   .wait { gap: 6px; padding: 12px 16px; }
   .wait__heading { font-size: 20px; }
   .wait__actions .menu__item { padding: 8px 12px; font-size: 17px; }
+}
+@media (max-height: 330px) {
+  .screen--wait { padding-block: 8px; }
+  .wait__keys { display: none; }
 }

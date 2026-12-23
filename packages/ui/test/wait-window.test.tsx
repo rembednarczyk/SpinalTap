@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS, type ForecastHourVm, type ForecastVm, GameUi, type UiIntents, type UiState, type WaitVm, createUiStore } from "../src";
-import { clampWaitHours, waitEnd } from "../src/wait/wait-end";
+import { clampWaitHours, ticksFrom, waitEnd } from "../src/wait/wait-end";
 
 /** Waiting: the window's slider, the time it ends (past midnight), its keys, and the pause menu's entry. */
 
@@ -248,6 +248,86 @@ describe("the forecast in the wait window (ADR-0137)", () => {
     pick(24);
     expect(row()).toBe("22:30: overcastguards' sight 100% · hearing 100%");
     expect(mark()).toBeCloseTo(100);
+  });
+
+  describe("the strip under a finger or the mouse", () => {
+    /** The strip 480 px wide from x = 100: 20 px an hour. */
+    const strip = () => {
+      const e = screen.getByTestId("wait-strip");
+      e.getBoundingClientRect = () => ({ left: 100, width: 480 }) as DOMRect;
+      return e;
+    };
+    const at = (clientX: number, pointerId = 1) => ({ clientX, pointerId, button: 0 });
+
+    it("a press picks the nearest whole hour, 1 and 24 at the ends", () => {
+      const { i } = mount({ wait: night });
+      const s = strip();
+      const picked = [100, 129, 131, 289, 291, 309, 311, 569, 580, 700, 0].map((x) => {
+        fireEvent.pointerDown(s, at(x));
+        fireEvent.pointerUp(s, at(x));
+        return Number(slider().value);
+      });
+      expect(picked).toEqual([1, 1, 2, 9, 10, 10, 11, 23, 24, 24, 1]);
+      fireEvent.pointerDown(s, at(300));
+      expect(row()).toBe("08:30: fog until 09:00guards' sight 52% · hearing 100%");
+      expect(mark()).toBeCloseTo(1000 / 24);
+      key("Enter");
+      expect(i.waitHours).toHaveBeenCalledWith(10);
+    });
+
+    it("follows the finger until it is up or lost, and no other finger", () => {
+      mount({ wait: night });
+      const s = strip();
+      const value = () => Number(slider().value);
+      fireEvent.pointerMove(s, at(300));
+      expect(value()).toBe(1);
+      fireEvent.pointerDown(s, at(200));
+      fireEvent.pointerMove(s, at(300));
+      expect(value()).toBe(10);
+      fireEvent.pointerDown(s, at(500, 2));
+      fireEvent.pointerMove(s, at(500, 2));
+      fireEvent.pointerUp(s, at(500, 2));
+      expect(value()).toBe(10);
+      fireEvent.pointerMove(s, at(340));
+      expect(value()).toBe(12);
+      fireEvent.pointerUp(s, at(340));
+      fireEvent.pointerMove(s, at(200));
+      expect(value()).toBe(12);
+      fireEvent.pointerDown(s, at(200));
+      fireEvent.pointerCancel(s, at(200));
+      fireEvent.pointerMove(s, at(300));
+      expect(value()).toBe(5);
+    });
+
+    it("leaves the right button alone", () => {
+      mount({ wait: night });
+      fireEvent.pointerDown(strip(), { ...at(300), button: 2 });
+      expect(slider().value).toBe("1");
+    });
+  });
+
+  it("marks midnight, six, noon and eighteen on the strip, wherever the clock stands", () => {
+    const ticks = (clock: number) => ticksFrom(clock).map((t) => (t - clock) / H);
+    expect(ticks(LATE)).toEqual([1.5, 7.5, 13.5, 19.5]);
+    // On the hour itself both ends of the strip carry a mark.
+    expect(ticks(86_400 + 6 * H)).toEqual([0, 6, 12, 18, 24]);
+    expect(ticks(6 * H + 1)[0]).toBeCloseTo(6);
+    expect(ticks(6 * H + 1)).toHaveLength(4);
+    mount({ wait: night });
+    expect([...document.querySelectorAll<HTMLElement>(".forecast__time")].map((e) => [e.textContent, Number.parseFloat(e.style.left)])).toEqual([
+      ["00:00", 6.25],
+      ["06:00", 31.25],
+      ["12:00", 56.25],
+      ["18:00", 81.25],
+    ]);
+    expect(document.querySelectorAll(".forecast__tick")).toHaveLength(4);
+  });
+
+  it("says what the line under the strip means", () => {
+    const { store } = mount({ wait: night });
+    expect(screen.getByText("guards see or hear less")).toBeTruthy();
+    act(() => store.setState({ settings: { ...DEFAULT_SETTINGS, locale: "pl" } }));
+    expect(screen.getByText("strażnicy słabiej widzą lub słyszą")).toBeTruthy();
   });
 
   it("draws the weathers and the cover to the hours, and names them for a screen reader", () => {

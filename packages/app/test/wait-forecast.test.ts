@@ -60,6 +60,20 @@ describe("the wait window's forecast (ADR-0137)", () => {
     }
   });
 
+  it.each(SEEDS)("opened again after a wait, it starts from the new hour and comes true (seed %i)", (seed) => {
+    const { session, ui } = setup(seed);
+    for (const hours of [8, 3, 13]) {
+      const { seconds } = session.sim.clock;
+      const promised = waitFor(session, ui, hours);
+      holds(session, promised);
+      expect(session.sim.clock.seconds).toBeGreaterThanOrEqual(seconds + hours * SECONDS_PER_HOUR);
+      session.intents.openWait();
+      const { clockSeconds, forecast } = ui.getState().wait!;
+      expect([clockSeconds, forecast]).toEqual([session.sim.clock.seconds, forecastVm(seed, session.sim.clock)]);
+      session.intents.closeWait();
+    }
+  });
+
   it("a load closes the window: its forecast was of another clock", () => {
     const { session, ui } = setup(7);
     const save = session.saves.snapshot();

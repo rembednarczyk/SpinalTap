@@ -14,7 +14,7 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi r
 - **Czysta funkcja widoku** (presenter): `app` zamienia odczyt na dane dla UI, a UI nie zna `sim` (ADR-0001).
 
 ## Decyzja
-1. Okno czekania pokazuje pasek następnych 24 godzin z pogodą. Wybrana godzina ma znacznik i jeden wiersz: pogoda, do kiedy potrwa, wzrok i słuch strażników w procentach zwykłego zasięgu.
+1. Okno czekania pokazuje pasek następnych 24 godzin z pogodą. Pasek jest suwakiem: godzinę wybiera się na nim palcem lub myszą, a podziałka pokazuje 00:00, 06:00, 12:00 i 18:00. Wybrana godzina ma znacznik i jeden wiersz: pogoda, do kiedy potrwa, wzrok i słuch strażników w procentach zwykłego zasięgu.
 2. Pogoda i jej skutek mają **jedno źródło w `core`**. Wzory `sightShareIn` i `hearingShareIn` przechodzą z `sim` do `core`, a `sim` je stamtąd bierze. Kopii wzorów nie ma.
 3. Obiecujemy **tylko pogodę i jej skutek**. O patrolach okno milczy, bo strażnik wciągnięty w akcję schodzi z rozkładu.
 4. Nagłówek to „Prognoza” / „Forecast”. Nazwę „Golem” wprowadza dopiero ADR-0135.

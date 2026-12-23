@@ -17,6 +17,7 @@ export const plWait = {
   "wait.cancel": "Anuluj",
   "wait.keys": "← → godziny · Enter czeka · Esc zamyka",
   "wait.forecast": "Prognoza",
+  "wait.cover": "strażnicy słabiej widzą lub słyszą",
   "wait.strip": "Pogoda na następne 24 godziny: {list}",
   "wait.stripItem": "{time} {weather}",
   "wait.sky": "{time}: {weather}",
