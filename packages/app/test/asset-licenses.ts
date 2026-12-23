@@ -13,7 +13,7 @@ export const ASSET_FILE = /\.(glb|gltf|vrm|png|jpe?g|ktx2|ogg|mp3|wav|svg)$/i;
 export const noticePath = (file: string): string => `${file}.license`;
 
 /** A character file baked with compressed textures (`pnpm wypiek:ktx2`, outside the repository) is the work of its original. */
-const originalOf = (file: string): string => file.replace(/^models\/ktx2\/(?=[^/]+\.vrm$)/, "models/");
+export const originalOf = (file: string): string => file.replace(/^models\/ktx2\/(?=[^/]+\.vrm$)/, "models/");
 
 /** Asset files under `public` with no credit naming them, or naming the file they were baked from. */
 export const unlicensed = (files: readonly string[], credits: readonly Credit[]): string[] => {
