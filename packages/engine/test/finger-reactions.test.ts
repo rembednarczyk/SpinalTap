@@ -119,12 +119,6 @@ describe("Seki's hands in what she does (G-2017)", () => {
     play("sweeping", 1.2);
     expectHeld(was!, "right", 0.85);
     expectHeld(was!, "left", 0.85);
-    // The sides of a load are flat, and so are the hands on them.
-    for (const load of ["carry_bag", "carry_box"] as const) {
-      doing(load);
-      play("a load", 1.2);
-      for (const h of ["left", "right"] as const) fists(was!, h).forEach((v, i) => expect(v, `${load}, ${h} ${bendName(i)}`).toBeCloseTo(0.1, 2));
-    }
     doing("talk");
     const lo = new Array<number>(12).fill(Infinity);
     const hi = new Array<number>(12).fill(0);

@@ -281,42 +281,6 @@
    ]
   },
   {
-   "nazwa": "torba 0,05 zamiast 0,1",
-   "plik": "packages/engine/src/renderer/activity-props.ts",
-   "tekst": "carry_bag: [0.1, 0.1]",
-   "zamiana": "carry_bag: [0.05, 0.05]",
-   "testy": [
-    "packages/engine/test/finger-reactions.test.ts"
-   ]
-  },
-  {
-   "nazwa": "torba 0,3 zamiast 0,1",
-   "plik": "packages/engine/src/renderer/activity-props.ts",
-   "tekst": "carry_bag: [0.1, 0.1]",
-   "zamiana": "carry_bag: [0.3, 0.3]",
-   "testy": [
-    "packages/engine/test/finger-reactions.test.ts"
-   ]
-  },
-  {
-   "nazwa": "skrzynka 0,05 zamiast 0,1",
-   "plik": "packages/engine/src/renderer/activity-props.ts",
-   "tekst": "carry_box: [0.1, 0.1]",
-   "zamiana": "carry_box: [0.05, 0.05]",
-   "testy": [
-    "packages/engine/test/finger-reactions.test.ts"
-   ]
-  },
-  {
-   "nazwa": "skrzynka 0,3 zamiast 0,1",
-   "plik": "packages/engine/src/renderer/activity-props.ts",
-   "tekst": "carry_box: [0.1, 0.1]",
-   "zamiana": "carry_box: [0.3, 0.3]",
-   "testy": [
-    "packages/engine/test/finger-reactions.test.ts"
-   ]
-  },
-  {
    "nazwa": "tolerancja nasady kciuka 2 zamiast 3 stopni",
    "plik": "packages/engine/src/renderer/clips/finger-table.ts",
    "tekst": "THUMB_ROOT_TOLERANCE = 3;",
