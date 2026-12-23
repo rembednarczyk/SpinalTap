@@ -56,10 +56,11 @@ describe("names from other games and companies (G-2022)", () => {
 /**
  * The borrowed genre words the player reads (G-2023): the money is złote and the implant doctor a
  * felczer. Code keeps `eddies` and `ripperdoc` as names, so only texts are read: values of the
- * catalogs without their `{parameters}`, and ink without its comments, logic and `{variables}`.
+ * catalogs without their `{parameters}`, ink without its comments, logic and `{variables}`, and in
+ * the other sources the texts that are no bare name: what JSX shows, and anything with a space.
  */
 const CURRENCY = "€$";
-const WORDS = /(?<![\p{L}_])(?:edd(?:ies?|y)|ripper\s?do[ck]\p{L}*|eurodol\p{L}*)(?![\p{L}_])/giu;
+const WORDS = /(?<![\p{L}_])(?:edd(?:ies\p{L}*|ie|y)|ripper[\s-]?do[ck]\p{L}*|eurodol\p{L}*)(?![\p{L}_])/giu;
 const wordsIn = (text: string): string[] => text.replace(/\{\w+\}/g, "").match(WORDS) ?? [];
 
 const inkTexts = (src: string): string[] =>
@@ -67,6 +68,15 @@ const inkTexts = (src: string): string[] =>
     .split("\n")
     .map((line) => line.replace(/\/\/.*$/, "").trim())
     .filter((line) => !/^(?:~|VAR\b|=|->|\{ [^"]*:$)/.test(line));
+
+/** The texts of a source the parser reads with the escapes undone, so `\\u20ac$` is found too; `hint` spares it the other files. */
+const parsed = (path: string, src: string, hint: RegExp) => (hint.test(src) ? textsOf(path, src) : []);
+const signsIn = (path: string, src: string): string[] =>
+  (/\.tsx?$/.test(path) ? parsed(path, src, /€|20ac|&euro;/i).map((t) => t.text.replace(/&euro;/gi, "€")) : [src]).filter((t) => t.includes(CURRENCY));
+const shownWords = (path: string, src: string): string[] =>
+  parsed(path, src, /eddie|eddy|ripper/i)
+    .filter((t) => t.shown || /\s/.test(t.text))
+    .flatMap((t) => wordsIn(t.text));
 
 /** The values of a catalog: every text of the file that is no property name. */
 const catalogTexts = (path: string, src: string): string[] =>
@@ -83,18 +93,22 @@ describe("borrowed words of the genre (G-2023)", () => {
     const ink = 'VAR eddies = 0\n~ eddies = 3\n// ripperdoc\nA: {eddies} złotych.\nB: Spytaj ripperdoków.\nC: Co do eddie. // eddies';
     expect(inkTexts(ink).flatMap(wordsIn)).toEqual(["ripperdoków", "eddie"]);
     expect(wordsIn("Ripperdok Neon Express! The ripperdoc took five eddies.")).toEqual(["Ripperdok", "ripperdoc", "eddies"]);
+    expect(wordsIn("tysiąc eddiesów, ripper-doc, ripper-doków")).toEqual(["eddiesów", "ripper-doc", "ripper-doków"]);
     expect(wordsIn("złote, felczer, sawbones, teddies, eddies_paid")).toEqual([]);
   });
 
-  it("no text in packages/*/src shows the borrowed currency sign", () => {
+  it("finds the sign written as an escape, and a word in a toast but not in a name", () => {
+    const toast = 'const a = "\\u20ac$"; const b = `+${n} eddies`; const c = "eddies"; // €$ eddies\nexport const X = () => <b>&euro;$ Eddies</b>;';
+    expect(signsIn("x.tsx", toast)).toEqual(["€$", "€$ Eddies"]);
+    expect(shownWords("x.tsx", toast)).toEqual(["eddies", "Eddies"]);
+    expect(signsIn("x.tsx", '// €$\nconst a = "zł";')).toEqual([]);
+  });
+
+  it("no text in packages/*/src shows the borrowed currency sign or word", () => {
     const paths = packages.flatMap((dir) => files(join(ROOT, dir)));
     expect(paths.length).toBeGreaterThan(500);
-    const signs = (path: string, src: string) => {
-      if (!src.includes(CURRENCY)) return [];
-      const texts = /\.tsx?$/.test(path) ? textsOf(path, src).map((t) => t.text) : [src];
-      return texts.filter((t) => t.includes(CURRENCY));
-    };
-    expect(found(paths, signs)).toEqual([]);
+    expect(found(paths, signsIn)).toEqual([]);
+    expect(found(paths.filter((p) => /\.tsx?$/.test(p)), shownWords)).toEqual([]);
   });
 
   it("no catalog value says eddies or ripperdoc", () => {
