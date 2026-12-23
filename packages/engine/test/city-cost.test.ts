@@ -21,6 +21,9 @@ const world = () => {
   // A null engine has one scaling: the switch's is kept here.
   let scaling = 1;
   Object.assign(stage.engine, { getHardwareScalingLevel: () => scaling, setHardwareScalingLevel: (to: number) => void (scaling = to), resize: () => {} });
+  // Nor has it multisampling: the pass the scene renders into has two samples here, as on a phone.
+  stage.engine.getCaps().maxMSAASamples = 4;
+  renderer.rig.camera._postProcesses.find((p) => p !== null)!.samples = 2;
   const mesh = (name: string) => new MeshClass(name, stage.scene);
   const meshes = ["props-3:4", "props-far-3:4", "props-halo", "map-far-1:2", "map-skyline", "map-skyline-lights", "map-near-1:2", "map-ground-1:2", "propsy"].map(mesh);
   const hiddenAlready = mesh("props-9:9");
@@ -86,8 +89,8 @@ describe("the cost trial's switches", () => {
     expect([s.buffer, changed(s)]).toEqual([[false, false, false], ["buffer", "chain"]]);
     expect(drawn(s).some((p) => p!.startsWith("line-art") || p!.startsWith("contact"))).toBe(false);
     expect(drawn(s).length).toBeGreaterThan(2);
-    const samples = (p: string | null | undefined) => p?.split("×")[1];
-    expect(samples(drawn(s)[0])).toBe(samples(drawn(whole)[0]));
+    const samples = (of: Seen) => drawn(of).map((p) => p!.split("×")[1]);
+    expect([samples(whole).indexOf("2"), samples(s).indexOf("2")]).toEqual([0, 0]);
   });
 
   it("leaves of the full-screen passes only the line art's", () => {
