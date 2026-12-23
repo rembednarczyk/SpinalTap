@@ -282,6 +282,31 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot
 }
 `;
 
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the hunt on foot, sent on and called off (seed 2) 1`] = `
+{
+  "loaded": {
+    "leaving": {
+      "events": "",
+      "hash": "2aec3cc26d53ff35",
+      "stages": "0:remount@1 1:remount@1",
+      "steps": 61,
+    },
+    "sentOn": {
+      "events": "",
+      "hash": "bd96dec6cecc668a",
+      "stages": "0:respond@1 1:remount@1",
+      "steps": 61,
+    },
+  },
+  "played": {
+    "events": "PoliceSiren 16",
+    "hash": "9694abd14fe5ad42",
+    "stages": "0:respond@59 1:respond@59 1:arrive@819 1:dismount@879 0:arrive@916 0:dismount@976 1:engage@1000 0:engage@1097 0:remount@1158 1:remount@1158 0:respond@1389 0:arrive!@2096 1:remount!@2096 0:dismount!@2156 0:engage!@2277 0:remount!@2877 0:off@2998 1:off@3079",
+    "steps": 3079,
+  },
+}
+`;
+
 exports[`the traces of Tessen's units on calls (ADR-0116, H4) > the road block (seed 1) 1`] = `
 {
   "loaded": {

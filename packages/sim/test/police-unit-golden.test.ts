@@ -7,7 +7,7 @@ import { type Scene, TAKES, callScene, farScene, huntScene, noWayBackScene, pitS
  * behaviour). Each scene of `police-unit-scenes.ts`, traced step by step (`police-unit-trace.ts`): the
  * hash holds every field of every unit, its car, its crew and the events in their order; the stages with their steps
  * beside it say where two runs part. Recorded on main at c4d59e4e, before the split, where seeds 2 and 3 agreed with it too;
- * one seed stays, three took three minutes of a CI shard. A change of a rule of the police, of
+ * seed 1 stays, three took three minutes of a CI shard, and the hunt on seed 2, the one run where a recalled unit is not at its way's start. A change of a rule of the police, of
  * the driving or of the lanes the scenes are on moves them: update by hand (`vitest -u`) and say in the commit which one did.
  */
 
@@ -28,7 +28,8 @@ beforeAll(() => void tenOClock());
 
 describe("the traces of Tessen's units on calls (ADR-0116, H4)", () => {
   for (const [name, scene] of Object.entries(SCENES))
-    it(`${name} (seed 1)`, () => {
-      expect(scene(1)).toMatchSnapshot();
-    });
+    for (const seed of scene === huntScene ? [1, 2] : [1])
+      it(`${name} (seed ${seed})`, () => {
+        expect(scene(seed)).toMatchSnapshot();
+      });
 });
