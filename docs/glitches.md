@@ -5983,31 +5983,31 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2027 Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
 - Ważność: S4 · Zasięg: mały
 - Opis: packages/engine/src/renderer/model-variant.ts:192 zdejmuje pod ubraniem tylko plecak. Strażnik W-3 z czapką i hełmem ma obie rzeczy naraz. Autor G-2015, 23.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2028 Chusta Kiku: włosy i czoło przebijają przez materiał
 - Ważność: S4 · Zasięg: mały
 - Opis: Ta sama klasa co G-2015 (hełm), do sprawdzenia, czy cięcie włosów z hair-under.ts załatwia też chustę. Autor G-2015, 23.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2029 Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
 - Ważność: S4 · Zasięg: mały
 - Opis: Jeden rozmiar skorupy (1,3) dla wszystkich głów. Do zrobienia: rozmiar z obwodu głowy modelu. Autor G-2015, 23.12.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2030 Skaner nie podświetla włosów pod hełmem
 - Ważność: S4 · Zasięg: mały
 - Opis: Skutek uboczny G-2015: scanTargets w packages/engine/src/renderer/character-views.ts:431 oddaje model.meshes, a siatek włosów przyciętych do hełmu (-under, hair-under.ts) tam nie ma. Weryfikator #2035, z kodu.
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2031 Hełm założony przy bliskiej kamerze nie zanika razem z postacią
 - Ważność: S4 · Zasięg: mały
 - Opis: bodyFade.onChange (packages/engine/src/renderer/babylon-renderer.ts:234) działa tylko przy zmianie wartości, więc siatki dodane w trakcie zanikania zostają pełne do następnej zmiany. Dotyczy każdego ubrania z dodatkami. Weryfikator #2035, z kodu.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
