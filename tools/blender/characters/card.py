@@ -5,7 +5,7 @@
 Reports, one line each: a quote that is not word for word on its line of the `ink` file (with the line it moved to), a
 missing field, a modification without a reason or a level 1-4, sections that are not 17 x 11, locks of hair that make
 the scalloped cap of the trial, a cable too short for the head's turns in the clips the character plays or not as long
-as its own path, a port under the collar, glasses off the nose or in it, a housing not 12-15 L darker than lit skin, numbers without `zrodlo`, triangle shares over
+as its own path, a port under the collar, glasses off the nose or in it, an eyeball ahead of its lids, a housing not 12-15 L darker than lit skin, numbers without `zrodlo`, triangle shares over
 their limit. Exit 0 when all is well, 1 with findings.
 """
 import glob
@@ -30,6 +30,8 @@ PATH_CM = 0.3  # the drawn cable against its declared length
 CLIPS = 'packages/engine/src/renderer/clips/body-clips.generated.ts'  # one clip a line, its head as quaternions
 TOUCH_CM = 0.1  # the bridge rests on the nose: at most this far off its skin
 RIM_CM = 0.1  # the rims keep this far off the nose's flanks
+LID_CM = (0.1, 0.2)  # the eyeball's front behind the open lid's: closer it flickers, further it leaves a slit
+CLOSED_CM = 0.5  # and at least this far behind the closed lid, whose sparse mesh cuts inside its sphere
 DARKER_L = (12.0, 15.0)  # how much darker than lit skin an implant's housing is, in L of CIELAB
 
 
@@ -186,6 +188,27 @@ def glasses(g):
     return out
 
 
+def lid_gap(eye, off):
+    """How far (cm, along z) the eyeball lies behind the sphere of the lids, `off` cm from the eye's centre."""
+    lid, ball = (eye[k]['srodek_z'] + math.sqrt(max(0.0, eye[k]['promien'] ** 2 - off * off)) for k in ('kula_powiek', 'galka'))
+    return lid - ball
+
+
+def eyes(g):
+    """The eyeball stays behind the lids: in front, along the opening's edge and when it draws back in a blink."""
+    eye, out, (low, high) = g['oko'], [], LID_CM
+    (_, y0), hw, front = eye['srodek'], eye['pol_szerokosci'], round(lid_gap(eye, 0), 6)
+    if not low <= front <= high:
+        out.append(f'oko: przód gałki {front:.2f} cm za powieką, a ma być {low:g} do {high:g}')
+    edge = min(lid_gap(eye, math.hypot(hw * c, y - y0)) for sg in (1, -1) for c in (i / 8 - 1 for i in range(17)) for y in sketchhead.lids(sg, eye['srodek'], c))
+    if edge < 0:
+        out.append(f'oko: gałka wystaje {-edge:.3f} cm przed brzeg powiek')
+    closed = round(front + eye['galka']['cofniecie_przy_mrugnieciu_cm'], 6)
+    if closed < CLOSED_CM:
+        out.append(f'oko: przy mrugnięciu gałka {closed:.2f} cm za powieką, a ma być co najmniej {CLOSED_CM:g}')
+    return out
+
+
 def lightness(colour):
     """L of CIELAB (D65), 0 to 100, of a colour `#rrggbb`."""
     r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)))
@@ -222,7 +245,7 @@ def check(card, root=ROOT):
         return out
     g, pal = card['glowa'], card['paleta']
     turns, out = cable_clips(g, root)
-    return quotes(card, root) + sources(card) + sections(g) + hair(g) + glasses(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2']) + (out or cable(card, turns)) + triangles(g)
+    return quotes(card, root) + sources(card) + sections(g) + hair(g) + eyes(g) + glasses(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2']) + (out or cable(card, turns)) + triangles(g)
 
 
 def main(argv):

@@ -167,6 +167,32 @@ class Card(unittest.TestCase):
             o['nos_yz'] = [[y, [inner - off] * 6] for y in (9, 12)]
             self.assertEqual(sum('skrzydła' in f for f in cards.glasses(self.head)), n, off)
 
+    def test_the_eyeball_stays_behind_the_lids(self):
+        eye = self.head['oko']
+        ball, z = eye['galka'], eye['galka']['srodek_z']
+        front = lambda k: eye[k]['srodek_z'] + eye[k]['promien']
+        self.assertEqual([round(front(k), 2) for k in ('kula_powiek', 'galka')], [8.24, 8.09])
+        self.assertEqual(cards.eyes(self.head), [])
+        eye['pol_szerokosci'] = 0.5  # a narrow opening: the front alone
+        for gap, n in ((0.09, 1), (0.1, 0), (0.2, 0), (0.21, 1)):
+            ball['srodek_z'] = front('kula_powiek') - gap - ball['promien']
+            self.assertEqual(sum('przód gałki' in f for f in cards.eyes(self.head)), n, gap)
+        ball['srodek_z'] = z
+        for back, n in ((0.34, 1), (0.36, 0)):  # 0.15 cm of the front make it 0.49 and 0.51
+            ball['cofniecie_przy_mrugnieciu_cm'] = back
+            self.assertEqual(sum('przy mrugnięciu' in f for f in cards.eyes(self.head)), n, back)
+
+    def test_the_eyeball_stays_behind_the_corners_of_the_eye(self):
+        eye = self.head['oko']
+        spare = min(cards.lid_gap(eye, math.hypot(1.42, 0.05)), cards.lid_gap(eye, 1.42))
+        self.assertAlmostEqual(spare, 0.02, 2)
+        z = eye['galka']['srodek_z']
+        for off, n in ((spare - 0.001, 0), (spare + 0.001, 1)):
+            eye['galka']['srodek_z'] = z + off
+            self.assertEqual(sum('przed brzeg' in f for f in cards.eyes(self.head)), n, off)
+        eye['galka'].update(promien=eye['kula_powiek']['promien'], srodek_z=eye['kula_powiek']['srodek_z'])  # the first card: one sphere for both
+        self.assertEqual(len(cards.eyes(self.head)), 2)
+
     def test_lightness(self):
         for colour, want in (('#000000', 0), ('#0a0a0a', 2.74), ('#777777', 50.03), ('#ff0000', 53.24), ('#00ff00', 87.73), ('#0000ff', 32.30), ('#ffffff', 100)):
             self.assertAlmostEqual(cards.lightness(colour), want, 1, colour)

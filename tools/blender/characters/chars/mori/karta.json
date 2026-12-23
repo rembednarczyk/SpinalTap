@@ -113,7 +113,9 @@
    "pol_szerokosci_yx": [[-13.0, 8.7], [-12.11, 7.68], [-11.41, 7.09], [-10.82, 6.7], [-9.82, 6.23], [-8.93, 5.95], [-7.74, 5.72], [-4.66, 5.48], [-0.69, 5.45], [1.4, 5.61], [2.09, 5.75], [3.09, 6.23], [4.38, 6.58], [4.68, 6.87], [7.06, 6.97], [9.24, 7.28], [11.23, 7.34], [14.81, 7.71], [16.2, 7.72], [17.29, 7.56], [18.28, 7.25], [19.37, 6.67], [20.07, 6.13], [20.86, 5.32], [21.36, 4.63], [21.86, 3.72], [22.35, 2.42], [22.65, 1.13]]
   },
   "oko": {
-   "srodek": [3.15, 11.85], "pol_szerokosci": 1.42, "promien_galki": 1.62, "srodek_galki_z": 6.62, "promien_teczowki": 0.6,
+   "srodek": [3.15, 11.85], "pol_szerokosci": 1.42, "promien_teczowki": 0.6,
+   "kula_powiek": {"promien": 1.62, "srodek_z": 6.62, "opis": "Kula, na której leży skóra powiek, także zamkniętych: przód na z = 8,24. Nie jest gałką i nie ma własnej siatki (`ER`, `EZ` w sculpt.py)."},
+   "galka": {"promien": 1.78, "srodek_z": 6.31, "cofniecie_przy_mrugnieciu_cm": 0.45, "opis": "Widoczna gałka, siatka oka: przód na z = 8,09, czyli 0,15 cm za powieką. Jest bardziej płaska niż kula powiek, więc przy kącikach oka zostaje 0,02 cm: gałki nie wolno przesunąć do przodu ani powiększyć. Przy `blink` = 1 cała gałka cofa się o 0,45 cm, liniowo z mrugnięciem, inaczej przebija zamkniętą powiekę z rzadkiej siatki (`acc.eyes` wołane w B.py)."},
    "powieka_gorna": "0,40·(1−c²)^0,55·(1−0,10c) − 0,05c; lewe oko 0,33 zamiast 0,40", "powieka_dolna": "−0,34·(1−c²)^0,7·(1+0,18c) − 0,05c; c od −1 przy nosie do 1 przy skroni",
    "patrzy": [-0.1, -0.04], "zrodlo": "próba"
   },
