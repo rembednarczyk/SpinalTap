@@ -1,10 +1,11 @@
 import type { EntityId, ViewDescriptor } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, type Scene, Vector3 } from "../src/babylon";
+import { type AbstractMesh, type Engine, type Scene, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { textureMemory } from "../src/perf";
 import { CharacterViews } from "../src/renderer/character-views";
 import { donorFiles } from "../src/renderer/model-cast";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
@@ -119,6 +120,9 @@ describe("letting go of character model files (ADR-0076 stage 4b)", () => {
     const materials = new Set(his.map((m) => m.material!));
     const textures = new Set([...materials].flatMap((m) => m.getActiveTextures()));
     expect(textures.size).toBeGreaterThan(0);
+    // The crowd trial's panel counts the files' textures from here (T0).
+    const cast = textureMemory(scene.getEngine() as Engine, views.modelLoading.textures()).cast;
+    expect(cast).toBeGreaterThan(0);
     // Seki walks on into another district: the simulation streams Kurosawa out.
     views.despawn(2, false);
     seconds(views, MODEL_LINGER_S - 2);
@@ -131,6 +135,7 @@ describe("letting go of character model files (ADR-0076 stage 4b)", () => {
     // His toon materials and textures are freed; the donors' stay (`donorFiles`).
     for (const m of materials) expect(scene.materials.includes(m), m.name).toBe(false);
     for (const t of textures) expect(t.getInternalTexture() === null, t.name).toBe(true);
+    expect(textureMemory(scene.getEngine() as Engine, views.modelLoading.textures()).cast, "his textures count no more").toBeLessThan(cast);
     const after = memoryOf(views.modelLoading.loaded());
     console.info(`[memory] after Kurosawa's scene: ${peak.toFixed(1)} MiB of model textures kept before stage 4b, ${after.toFixed(1)} MiB now`);
     expect(peak - after).toBeGreaterThan(30);

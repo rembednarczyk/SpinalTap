@@ -376,6 +376,11 @@ export class ModelLibrary {
     return [...this.ready.values()].flatMap((l) => l.container.meshes);
   }
 
+  /** The textures the loaded files keep for their instances (their memory in the crowd trial's panel, T0). */
+  loadedTextures(): BaseTexture[] {
+    return [...this.ready.values()].flatMap((l) => l.container.textures);
+  }
+
   /** The files loaded now, in the order they finished. */
   loadedFiles(): string[] {
     return [...this.ready.keys()];
