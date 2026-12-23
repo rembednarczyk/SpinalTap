@@ -110,6 +110,35 @@ describe("a blow cut short by a stagger (G-2052)", () => {
     expect(Math.max(...apart(pair, 5))).toBeLessThan(0.005);
   });
 
+  it("a swing that ends early but for a stagger (a grab, a ladder, a car) leaves nothing of it", () => {
+    const [f, twin] = inBlow("man", "fists", "kick", 0.4);
+    expect(furthest(joints(f.rig), joints(twin.rig))).toBeGreaterThan(0.3);
+    f.rig.swing = null;
+    for (let k = 0; k < 5; k++) {
+      for (const g of [f, twin]) g.frame();
+      expect(furthest(joints(f.rig), joints(twin.rig)), `frame ${k}`).toBeLessThan(0.005);
+    }
+  });
+
+  it.each(["pistol", "rifle", "fists"] as const)("%s, badly hurt: no joint jumps either", (held) => {
+    for (const blow of ["jab", "kick"] as const)
+      for (const [t, stagger] of [[0.15, 0.3], [0.45, 0.8]] as const) {
+        const f = figure("man", 2, held, 0.1);
+        f.rig.hurt = 1;
+        play(f, 1.5);
+        BLOWS[blow](f.rig);
+        play(f, t);
+        let last = joints(f.rig);
+        hit(f.rig, stagger);
+        for (let k = 0; k < 30; k++) {
+          f.frame();
+          const now = joints(f.rig);
+          expect(furthest(now, last), `${blow} cut at ${t} s, frame ${k}`).toBeLessThan(JUMP);
+          last = now;
+        }
+      }
+  });
+
   it("killed in it, the figure falls as one that threw no blow", () => {
     const [f, twin] = inBlow("man", "fists", "jab", 0.4);
     for (const g of [f, twin]) {
