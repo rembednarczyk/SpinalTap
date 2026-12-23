@@ -1,1 +1,0 @@
-pelna-moc baza 6ab27d5853dc7aa398216d1f2c1339aa69746b0c głowa c79578cd56713ec1e9b051bc85ad57efeda7ad01 206701 B
