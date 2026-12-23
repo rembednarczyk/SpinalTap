@@ -222,7 +222,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 195 | luźne | backlog, bywalcy PR 3 | pięć ostatnich osób z planem dnia | M | PR 1 | sim i `narrative` |
 
 ## Co blokuje użytkownik
-- **Decyzje:** wybór wariantu Bramy Krakowskiej po próbie (0143); czy kapsuła na Jezuickiej staje się mieszkaniem Seki (rekomendacja: tak, po klinice i Koi, `pomysly-23-12/pokoje.md`).
+- **Decyzje:** wybór wariantu Bramy Krakowskiej po próbie (0143).
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).
@@ -232,5 +232,6 @@ Projekty po krytyce (23.12) leżą w `docs/plany/pomysly-23-12/`. Żaden nie zmi
 - **„Poprzednio”** (0057, `poprzednio.md`): 2 PR-y (ui, app). Drugi po H1 P4 i nie obok 0057 E2a, te same pliki wczytywania.
 - **Uraza gangu** (0141, `uraza.md`): 3 PR-y, pierwszy razem z 0141 E1 i dopiskiem w ADR-ze (`GangVerdictGiven`, znaczenie `gang_hostile`).
 - **Cicha trasa** (0106, `cicha-trasa.md`): 3 PR-y, po 0106 E5a i E5b, przed E6b. Po PR 1 pomiar; poniżej 20% par z lepszą drogą reszta nie powstaje.
-- **Pokoje, które pamiętają** (0099, `pokoje.md`): klinika i Koi, po W8, H1 K4 i H6; kapsuła czeka na odpowiedź użytkownika.
+- **Pokoje, które pamiętają** (0099, `pokoje.md`): klinika i Koi, po W8, H1 K4 i H6; kapsuła osobno, niżej.
+- **Kapsuła, mieszkanie Seki** (0063, 0099, `kapsula.md`): przyjęta przez użytkownika 23.12, po klinice i Koi.
 - **Kolizje:** cicha trasa i uraza zmieniają ten sam panel mapy (także 0107 E4e), „Poprzednio” i uraza ten sam typ komunikatu; robić po kolei.

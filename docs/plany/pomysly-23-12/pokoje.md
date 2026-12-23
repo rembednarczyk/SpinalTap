@@ -24,7 +24,7 @@ Każdy pokój ma pole na jedną rzecz. Wiersze sprawdzamy od góry, wygrywa pier
 
 Przy `job = taken` Kaito wypłaca premię, a rzeczy ink nie podaje, więc po epilogu lada zostaje pusta. Wiersz ma pole `presence` i nieobowiązkowe `choice`; nowych flag nie ma. Dopiski zatwierdza kurator.
 
-**Kapsuła** odchodzi do osobnego projektu. Dziś to pokój na wynajem z rzeczami obcego lokatora (karta `capsule.md`), więc jedna podmieniona rzecz wyglądałaby jak błąd. Zmieni się cała, gdy zapadnie decyzja, że Seki tam mieszka.
+**Kapsuła** odchodzi do osobnego projektu. Dziś to pokój na wynajem z rzeczami obcego lokatora (karta `capsule.md`), więc jedna podmieniona rzecz wyglądałaby jak błąd. Użytkownik zdecydował 23.12, że Seki tam zamieszka, więc pokój zmieni się cały (`kapsula.md`).
 
 **Miejsca** (stare współrzędne pokoi, model do 0,30 × 0,40 m):
 - Klinika: lada recepcji, wierzch 1,05 m, środek x −10,36, z 1,70. Czytnik i drobiazgi stoją obok.
