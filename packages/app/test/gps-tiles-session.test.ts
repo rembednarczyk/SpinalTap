@@ -31,6 +31,19 @@ const TRAFFIC = trafficSource();
 const SEED = 41;
 const deps = () => ({ render: new FakeRender(), audio: { play() {}, stopAll() {} }, persistence: new SavePersistence(new MemorySaveStore()), ui: createUiStore(), story: STORY_SOURCE, seed: () => SEED, now: () => new Date(2026, 9, 27, 21, 0), crowd: "high" as const, traffic: "high" as const });
 
+/**
+ * Frames until one shows `route` with no tile on its way: the search goes on once its tiles came. Each frame waits for
+ * the tiles it asked for, not for the clock, which a busy machine outruns (G-2046).
+ */
+const led = async (brought: ReturnType<typeof noteBrings>, frame: () => MapRouteVm | null, route: MapRouteVm | null): Promise<void> => {
+  let shown = frame();
+  for (let i = 0; i < 100 && (brought.pending() > 0 || shown === null); i++) {
+    await brought.settled();
+    shown = frame();
+  }
+  expect([brought.pending(), shown]).toEqual([0, route]);
+};
+
 afterEach(() => {
   setLublinTables(CITY);
   setTrafficSource(TRAFFIC);
@@ -93,11 +106,7 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
     const s = new Over({ ...d, tiles: brought.tiles });
     s.restore(snapshot);
     await vi.waitFor(() => expect(s.screen).toBe("playing"));
-    // A frame a try: the search goes on once its tiles came, and is over when a frame asks for none.
-    await vi.waitFor(() => {
-      s.render(0);
-      expect([brought.pending(), d.ui.getState().mapRoute]).toEqual([0, route]);
-    });
+    await led(brought, () => (s.render(0), d.ui.getState().mapRoute), route);
     expect(reads).toEqual([]);
   });
 
@@ -117,7 +126,7 @@ describe("the GPS route over the map's tiles round the player (ADR-0115 B3c7, G-
     const { GpsController: Over } = await import("../src/controllers/gps-controller");
     const gps = new Over(createUiStore(), null, brought.tiles);
     gps.setWaypoint(goal.x, goal.z);
-    await vi.waitFor(() => expect([brought.pending(), gps.frame(START, [], false).mapRoute]).toEqual([0, route]));
+    await led(brought, () => gps.frame(START, [], false).mapRoute, route);
     expect(brought.chunks.length).toBeGreaterThan(0);
     expect(reads).toEqual([]);
   });
