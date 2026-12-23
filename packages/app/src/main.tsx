@@ -118,11 +118,11 @@ const ui = createUiStore();
 const probe = new PerfProbe(stage.engine, stage.scene);
 
 const carAudio = new CarAudio(audio);
-// The crowd trial (`?tlum=`) starts a game by itself: its saves stay in memory, not over the player's.
+// The trials (`?tlum=`, `?koszt=`) start a game by themselves: their saves stay in memory, not over the player's.
 const session = new GameSession({
   render: renderer,
   audio,
-  persistence: new SavePersistence(boot.crowdTrial ? new MemorySaveStore() : new IndexedDbSaveStore()),
+  persistence: new SavePersistence(boot.crowdTrial || boot.cost ? new MemorySaveStore() : new IndexedDbSaveStore()),
   download: (fileName, text) => {
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
@@ -287,7 +287,7 @@ createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={to
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
-if (boot.crowdTrial) void import("./crowd-trial").then(({ startCrowdTrial }) => startCrowdTrial({ params: boot.crowdTrial!, quality, stage, renderer, debug, session, probe, ui }));
+if (boot.crowdTrial || boot.cost) void import("./trials").then(({ startTrial }) => startTrial(boot, { quality, stage, renderer, debug, session, probe, ui }));
 
 bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 
