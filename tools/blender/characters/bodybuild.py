@@ -78,10 +78,12 @@ def move_bones(blob, glb, pole, skin):
         place[i] = at
         for c in nodes[i].get('children', ()):
             walk(c, at)
-    for root in glb.json['scenes'][glb.json.get('scene', 0)]['nodes']:
+    roots = glb.json['scenes'][glb.json.get('scene', 0)]['nodes']
+    for root in roots:
         walk(root, np.zeros(3))
     order = sorted(place)
     go = dict(zip(order, pole(np.array([place[i] for i in order]), skin) - [place[i] for i in order]))
+    go.update({i: np.zeros(3) for i in roots})  # the figure stands where it stood
     for i in order:
         for c in nodes[i].get('children', ()):
             step = go[c] - go[i]

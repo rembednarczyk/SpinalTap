@@ -85,7 +85,8 @@ class Pole:
                 q['Foot'][1] * .75: self.leg, q['Foot'][1] + .07: self.leg * part(ANKLE), calf: part(CALF) + .12 * muscle, q['LowerLeg'][1]: part(KNEE), y['udo']: thighs[i],
                 self.fork: top[i], y['biodra']: side['biodra'][i], y['brzuch']: side['brzuch'][i], y['talia']: side['talia'][i], y['klatka']: side['klatka'][i], y['biust']: side['biust'][i],
                 arm_y: 1 + .5 * (side['biust'][i] - 1), neck_y: 1.0}))
-        self.mid_z = stations({q[k][1]: q[k][2] for k in ('Foot', 'LowerLeg', 'UpperLeg', 'Hips', 'Chest', 'Neck')})
+        middle = {q[k][1]: q[k][2] for k in ('Foot', 'LowerLeg', 'UpperLeg', 'Hips', 'Neck')}  # girths grow round this line: the bones', at the chest the ribs' own
+        self.mid_z = stations({**middle, y['biust']: (skin['biust'][1] + skin['biust'][2]) / 2})
         self.axis_x = stations({q[k][1]: abs(q[k][0]) for k in ('Foot', 'LowerLeg', 'UpperLeg')})
         self.apart = (float(self.side[0](self.fork)) - 1) * float(self.axis_x(self.fork))
         names = ('UpperArm', 'LowerArm', 'Hand')
@@ -106,7 +107,7 @@ class Pole:
         """(how far, level, sideways place and width, height up and down, front or back)"""
         chest, belly, hips = skin['biust'][0] * self.chest_x, skin['brzuch'][0] * u['talia'] ** FLAT['talia'], skin['biodra'][0] * u['biodra'] ** FLAT['biodra']
         up = {k: max(u[k], 0) for k in ('biust', 'brzuch', 'posladki')}
-        return [(up['biust'], 'biust', .52 * chest, .42 * chest, .070, .050, -1), (.012 * muscle, 'biust', .45 * chest, .45 * chest, .05, .06, -1),
+        return [(up['biust'], 'biust', .52 * chest, .42 * chest, .070, .050, -1), (.006 * muscle, 'biust', .45 * chest, .45 * chest, .05, .06, -1),
                 (up['brzuch'], 'brzuch', 0.0, .75 * belly, .075, .065, -1), (up['posladki'], 'posladki', .45 * hips, .42 * hips, .060, .065, 1)]
 
     # --- steps: each returns how far the points move

@@ -49,18 +49,19 @@ SZABLONY = {
 # Starting values of a preset; each may be changed, and none is asked for by name anywhere else.
 STARTY = {
     'kobieca': {'barki': 33.5, 'klatka': 68, 'biust': 84, 'talia': 66, 'biodra': 91, 'posladki': 20.5, 'brzuch': 21, 'szyja': 28, 'ramie': 24, 'udo': 52, 'masa': 56},
-    'meska': {'barki': 39.5, 'klatka': 82, 'biust': 90, 'talia': 76, 'biodra': 88, 'posladki': 20, 'brzuch': 22.5, 'szyja': 34, 'ramie': 28, 'udo': 51, 'masa': 68},
+    'meska': {'barki': 39.5, 'klatka': 82, 'biust': 87, 'talia': 76, 'biodra': 88, 'posladki': 20, 'brzuch': 22.5, 'szyja': 34, 'ramie': 28, 'udo': 51, 'masa': 68},
     'neutralna': {'barki': 36.5, 'klatka': 75, 'biust': 84, 'talia': 71, 'biodra': 89, 'posladki': 20, 'brzuch': 21.5, 'szyja': 31, 'ramie': 26, 'udo': 51, 'masa': 62},
 }
 # cm a kg at one height and sex: least squares over ANSUR II's 6068 people (weight, stature, sex).
 NA_KG = {'klatka': .60, 'biust': .645, 'talia': .82, 'biodra': .565, 'posladki': .195, 'brzuch': .25, 'szyja': .16, 'ramie': .235, 'udo': .435, 'barki': .055}
 # cm from no muscle to all of it (proposal: a trained man against an untrained one of the same mass)
-NA_MIESNIE = {'klatka': 9, 'biust': 11, 'talia': -4, 'brzuch': -1, 'posladki': 1.5, 'szyja': 5, 'ramie': 9, 'udo': 6, 'barki': 3}
+NA_MIESNIE = {'klatka': 9, 'biust': 9.5, 'talia': -4, 'brzuch': -1, 'posladki': 1.5, 'szyja': 5, 'ramie': 9, 'udo': 6, 'barki': 3}
 MIESNIE = .3
 # What cannot be built together: (what, least, most over the second, why).
 ROZNICE = (('biust', 'klatka', 3, 30, 'miseczki od braku biustu do rozmiaru H'),)
 STOSUNKI = (('talia', 'biodra', .60, 1.12, 'talia do bioder: od klepsydry do brzucha większego od bioder'), ('brzuch', 'talia', .24, .37, 'głębokość pasa do obwodu: od płaskiego do okrągłego'), ('posladki', 'biodra', .19, .32, 'głębokość bioder do obwodu'),
             ('udo', 'biodra', .45, .72, 'udo do bioder'), ('brzuch', 'posladki', .85, 1.45, 'głębokość brzucha do głębokości bioder'))
+BMI = 12, 38.5  # kg a square metre of height: from the templates to ANSUR II's 99th centile of men (38.2)
 PODOBNE_CM = 2.0  # two cards closer than this on average look like one body
 
 
@@ -94,18 +95,21 @@ def wymiary(cialo):
         x = start[k] * (taller if k in ('nogi', 'barki') else 1.0)
         change = kg * NA_KG.get(k, 0) + muscle * NA_MIESNIE.get(k, 0)
         out[k] = w_zakresie(k, x + change) if change or x != plain[k] else x
-    # numbers nobody gave give way to those the card gave, within what can be built
-    for _ in range(3):
-        for a, b, lo, hi, _why in ROZNICE:
-            if a not in own:
-                out[a] = min(max(out[a], out[b] + lo), out[b] + hi)
-            elif b not in own:
-                out[b] = min(max(out[b], out[a] - hi), out[a] - lo)
-        for a, b, lo, hi, _why in STOSUNKI:
-            if a not in own:
-                out[a] = min(max(out[a], out[b] * lo), out[b] * hi)
-            elif b not in own:
-                out[b] = min(max(out[b], out[a] / hi), out[a] / lo)
+    # numbers nobody gave give way to those the card gave, one after another, within what can be built
+    kept = set(own)
+    for _ in range(len(ROZNICE + STOSUNKI)):
+        for a, b, lo, hi, _why in ROZNICE + STOSUNKI:
+            sums = (a, b, lo, hi, _why) in ROZNICE
+            least, most = (out[b] + lo, out[b] + hi) if sums else (out[b] * lo, out[b] * hi)
+            if least - 1e-9 <= out[a] <= most + 1e-9 or {a, b} <= set(own):
+                continue
+            if a in own or (a in kept and b not in own):
+                least, most = (out[a] - hi, out[a] - lo) if sums else (out[a] / hi, out[a] / lo)
+                out[b] = min(max(out[b], least), most)
+                kept.add(b)
+            else:
+                out[a] = min(max(out[a], least), most)
+                kept.add(a)
     return out
 
 
@@ -114,6 +118,7 @@ def sprawdz(card):
     cialo, age, out = card.get('cialo'), card.get('wiek'), []
     if cialo is None:
         return out
+    age = age.get('lata') if isinstance(age, dict) else age
     own = cialo.get('wymiary', {})
     if not isinstance(age, (int, float)):
         out.append('cialo: karta bez wieku nie dostaje ciała')
@@ -136,20 +141,22 @@ def sprawdz(card):
     x = wymiary(cialo)
     out += [f'cialo: {a} {x[a]:.1f} przy {b} {x[b]:.1f}, różnica poza {lo}-{hi} cm ({why})' for a, b, lo, hi, why in ROZNICE if not lo - 1e-9 <= x[a] - x[b] <= hi + 1e-9]
     out += [f'cialo: {a} {x[a]:.1f} przy {b} {x[b]:.1f}, stosunek poza {lo}-{hi} ({why})' for a, b, lo, hi, why in STOSUNKI if not lo - 1e-9 <= x[a] / x[b] <= hi + 1e-9]
-    return out
+    bmi = x['masa'] / (x['wzrost'] / 100) ** 2
+    return out + ([] if BMI[0] <= bmi <= BMI[1] else [f"cialo: masa {x['masa']} przy wzroście {x['wzrost']}, BMI {bmi:.1f} poza {BMI[0]}-{BMI[1]}"])
 
 
 def odleglosc(a, b):
-    """How far two bodies are from each other: the mean difference in cm over the lengths, girths and depths."""
+    """How far the bodies of two cards are from each other in the game (a card's `postac.skala` counted): the mean
+    difference in cm over the lengths, girths and depths."""
     names = [k for k, v in WYMIARY.items() if v[0] == 'cm']
-    x, y = wymiary(a), wymiary(b)
-    return sum(abs(x[k] - y[k]) for k in names) / len(names)
+    (x, big), (y, small) = ((wymiary(c['cialo']), c.get('postac', {}).get('skala', 1)) for c in (a, b))
+    return sum(abs(x[k] * big - y[k] * small) for k in names) / len(names)
 
 
 def podobne(cards):
     """Pairs of cards {id: card} with nearly the same body: [(id, id, cm)]."""
     ids = sorted(k for k, c in cards.items() if c.get('cialo'))
-    found = [(a, b, odleglosc(cards[a]['cialo'], cards[b]['cialo'])) for i, a in enumerate(ids) for b in ids[i + 1:]]
+    found = [(a, b, odleglosc(cards[a], cards[b])) for i, a in enumerate(ids) for b in ids[i + 1:]]
     return [f for f in found if f[2] < PODOBNE_CM]
 
 

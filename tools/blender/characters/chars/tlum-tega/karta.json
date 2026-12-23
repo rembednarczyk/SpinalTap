@@ -1,0 +1,24 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "tlum-tega",
+ "imie": "Przechodnia, tęga",
+ "rola": "Osoba z tłumu, bez imienia.",
+ "wiek": {
+  "lata": 45,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "base-female.vrm",
+  "preset": "kobieca",
+  "ubranie": "podstawowe",
+  "opis": "Niska i tęga, pełna sylwetka bez wyraźnej talii.",
+  "wymiary": {
+   "wzrost": 158,
+   "masa": 80,
+   "pochylenie": 5,
+   "barki": 37
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

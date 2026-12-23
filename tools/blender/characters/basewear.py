@@ -13,6 +13,7 @@ from pngio import png_bytes
 EASE = .006  # metres from the skin to the shorts
 FORK = .014  # and this much lower between the legs, where a step pinches them
 HEM = .02  # metres inside the shirt's edge over which the skin passes from its own weights to the shirt's
+PIT, SPREAD = .08, .02  # metres round the armpit in which the shirt's weights are spread, and how wide
 UNDER = .05  # a garment further off than this does not lead the skin
 SHIRT, SHORTS = (112, 124, 138), (52, 57, 70)
 
@@ -72,6 +73,15 @@ def shorts(blob, glb, prim, skin, uklad):
     index['count'] = t.size
 
 
+def spread(p, full, uklad):
+    """The shirt's weights smoothed round the armpits, and by how much each point's were: spread wider, a swing folds the cloth less."""
+    pits = np.array([[side * (abs(uklad.at['UpperArm'][0]) + .01), uklad.at['UpperArm'][1] - .06, uklad.at['UpperArm'][2]] for side in (-1, 1)])
+    soft = 1 - (np.linalg.norm(p[:, None] - pits, axis=-1).min(1) / PIT).clip(0, 1) ** 2
+    blur = np.exp(-(np.linalg.norm(p[:, None] - p[None], axis=-1) / SPREAD) ** 2 / 2)
+    blur /= blur.sum(1, keepdims=True)
+    return full * (1 - soft[:, None]) + blur @ full * soft[:, None], soft
+
+
 def follow(blob, glb, garment, skin, uklad):
     """The skin under the shirt on the shirt's weights, passing to its own towards the cuffs, the collar and the trousers."""
     at = garment['attributes']
@@ -91,13 +101,15 @@ def follow(blob, glb, garment, skin, uklad):
     joints = int(j.max()) + 1
     full = np.zeros((len(p), joints))
     np.add.at(full, (np.arange(len(p))[:, None], j.astype(int)), w)
+    full[cloth], soft = spread(p[cloth], full[cloth], uklad)
     theirs = np.einsum('nk,nkc->nc', share, full[cloth][near]) / np.maximum(share.sum(1, keepdims=True), 1e-12)
-    mix = full[own] * (1 - lead[:, None]) + theirs * lead[:, None]
+    full[own] = full[own] * (1 - lead[:, None]) + theirs * lead[:, None]
+    moved = np.concatenate([own[lead > 0], cloth[soft > 0]])
+    mix = full[moved]
     order = np.argsort(-mix, axis=1, kind='stable')[:, :4]
     best = np.take_along_axis(mix, order, 1)
     best /= best.sum(1, keepdims=True)
-    moved = lead > 0
-    j[own[moved]], w[own[moved]] = np.where(best > 0, order, 0)[moved].astype(j.dtype), best[moved].astype(w.dtype)
+    j[moved], w[moved] = np.where(best > 0, order, 0).astype(j.dtype), best.astype(w.dtype)
     blob[start_j:start_j + j.nbytes], blob[start_w:start_w + w.nbytes] = j.tobytes(), w.tobytes()
 
 

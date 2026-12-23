@@ -1,0 +1,26 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "ume",
+ "imie": "Ume",
+ "rola": "Babcia Ume, chodzi od drzwi do drzwi z chipami.",
+ "wiek": {
+  "lata": 78,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "base-female.vrm",
+  "preset": "kobieca",
+  "ubranie": "podstawowe",
+  "opis": "Drobna i najniższa z obsady, mocno pochylona.",
+  "wymiary": {
+   "wzrost": 150,
+   "masa": 50,
+   "biust": 75,
+   "talia": 74,
+   "pochylenie": 27,
+   "umiesnienie": 0.15
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

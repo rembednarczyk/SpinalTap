@@ -1,0 +1,23 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "tetsu",
+ "imie": "Tetsu",
+ "rola": "Naprawia sprzęt w DENKI.",
+ "wiek": {
+  "lata": 33,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "ganger.vrm",
+  "preset": "meska",
+  "ubranie": "podstawowe",
+  "opis": "Najwyższy i umięśniony, szerokie barki, wąski pas.",
+  "wymiary": {
+   "wzrost": 187,
+   "masa": 84,
+   "umiesnienie": 0.95
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

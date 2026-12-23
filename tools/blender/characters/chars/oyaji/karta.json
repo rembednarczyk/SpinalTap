@@ -1,0 +1,26 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "oyaji",
+ "imie": "Oyaji",
+ "rola": "Handlarz złomem i nabojami, łata kurtki.",
+ "wiek": {
+  "lata": 67,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "ganger.vrm",
+  "preset": "meska",
+  "ubranie": "podstawowe",
+  "opis": "Niski, krępy, z dużym brzuchem i grubym karkiem.",
+  "wymiary": {
+   "wzrost": 166,
+   "masa": 86,
+   "brzuch": 32,
+   "pochylenie": 12,
+   "umiesnienie": 0.45,
+   "talia": 101
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

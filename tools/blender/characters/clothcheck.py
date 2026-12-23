@@ -24,7 +24,7 @@ UNDER = .06  # metres: a garment further off the skin than this does not cover i
 SHOWS = .001  # metres: skin less than this over the cloth is under the picture's outline
 SQUARE = .8  # the least share of the way to the cloth that is straight up from it
 WAYS = 64
-NEAR = 32  # triangles of a garment kept for a point
+NEAR, PATCH = 32, 14  # triangles of a garment looked at for a point at rest, and kept over it for the poses
 
 
 class Ciuch:
@@ -55,16 +55,18 @@ class Ciuch:
         for kind, t in self.tris.items():
             if kind == 'SKIN':
                 continue
-            near = cKDTree(self.p[t].mean(1)).query(self.p[skin], k=min(NEAR, len(t)))[1]
             x = self.p[t]
-            looks = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])[near]
-            same = np.einsum('nkc,nc->nk', looks, self.n[skin]) > 0  # not the other leg's trousers, nor the sleeve across the armpit
-            first = near[np.arange(len(near)), np.argmax(same, 1)]
-            near = np.where(same, near, first[:, None])
+            tree = cKDTree(x.mean(1))
+            near, away = tree.query(self.p[skin], k=min(NEAR, len(t)))[1], np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
+            near, same = facing(near, away, self.n[skin])  # not the other leg's trousers, nor the sleeve across the armpit
             off, square = signed(self.p[skin], x[near])
+            # the patch of cloth straight over the point, and not another panel beside it (the vest by the sleeve)
+            over = self.p[skin] + self.n[skin] * np.abs(off)[:, None]
+            near, _ = facing(tree.query(over, k=min(PATCH, len(t)))[1], away, self.n[skin])
             neck = [i for i, n in enumerate(self.names) if n in ('J_Bip_C_Neck', 'J_Bip_C_Head')]
             throat = (np.isin(self.j[skin], neck) * self.w[skin]).sum(1) > .5  # it leans over the collar's open front, in the template too
-            inside = ~throat & (off <= .0005) & (off > -UNDER) & square & same.any(1)
+            again, _ = signed(self.p[skin], x[near])
+            inside = ~throat & (off <= .0005) & (again <= .0005) & (off > -UNDER) & square & same.any(1)
             self.under[kind] = skin[inside], near[inside]
 
     def posed(self, bones):
@@ -81,6 +83,13 @@ class Ciuch:
             best[own] = np.minimum(best[own], np.where(square, off, 0))  # past the hem is not through the cloth
         own = np.flatnonzero(np.isfinite(best))
         return own, best[own]
+
+
+def facing(near, away, n):
+    """The triangles `near` that look the way the skin does (`n`), the rest replaced by the first of those; and which they were."""
+    same = np.einsum('nkc,nc->nk', away[near], n) > 0
+    first = near[np.arange(len(near)), np.argmax(same, 1)]
+    return np.where(same, near, first[:, None]), same
 
 
 def signed(q, tri, flip=1):
