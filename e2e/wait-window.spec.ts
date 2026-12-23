@@ -89,6 +89,8 @@ const forecastFits = async (page: Page, name: string) => {
 
 test("desktop: the wait window from the pause menu, three hours by the keys", async ({ page }) => {
   test.setTimeout(180_000);
+  // The desktop's layout starts above 500 px of height; the city behind it costs by the pixel.
+  await page.setViewportSize({ width: 800, height: 600 });
   await page.goto(LIGHT);
   await waitForGame(page);
   await newGame(page);
