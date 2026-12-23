@@ -44,7 +44,7 @@ Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest ty
 ## Głowa z karty (E3b)
 1. `python3 -I tools/blender/characters/head.py --out <scratchpad>/<zadanie>/mori.vrm [--hair A|B|C]` (ok. 20 s, bez Blendera): głowa z `karta.json` na ciele `postac.cialo`, obok raport `.json` z trójkątami, materiałami, MiB pliku i pamięcią tekstur. Kształt i barwy zmieniaj w karcie, a nie w pliku wynikowym.
 2. Oglądaj w ubraniu z obsady: `pnpm podglad:postac` z arkuszami `glowa,miny,szybki,rozmowa`, a raport porównaj z dzisiejszą postacią (`--dzis <klucz>`).
-3. **Warunek wyjścia:** `python3 -I tools/blender/characters/test/test_head.py` kończy się kodem 0 (ok. 100 s, CI go nie uruchamia), raport nie ma wady przenikania, której nie ma dzisiejszy plik, a linia włosów, szew szyi, okulary i kabel są obejrzane z ośmiu stron.
+3. **Warunek wyjścia:** `test_head.py` (ok. 3,5 min) i `test_collar.py` (ok. 35 s) z `tools/blender/characters/test/`, uruchomione przez `python3 -I`, kończą się kodem 0 (CI ich nie uruchamia), raport nie ma wady przenikania, której nie ma dzisiejszy plik, a linia włosów, szew szyi, okulary i kabel są obejrzane z ośmiu stron.
 4. Włączenie w grze to osobna decyzja użytkownika. Pola `skin`, `hair` i `tie` w `dress` muszą mieć wtedy wartość `null`, bo puste biorą kolor z wariantu.
 
 ## Podgląd w stylu gry i raport liczbowy (E2b)
