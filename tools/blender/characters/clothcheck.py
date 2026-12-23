@@ -1,0 +1,226 @@
+"""Skin against cloth and against itself in a finished file (ADR-0132 E3c), at rest and in the game's own poses.
+
+    python3 -I tools/blender/characters/clothcheck.py --pozy poses.json FILE.vrm ...
+
+`poses.json` comes from `tools/character-preview/src/poses/poses.run.ts`: the matrices the engine gives the file's bones in standing,
+walking and running. A point of the skin under cloth at rest is out when, in a pose, it is ahead of every garment over it;
+the garment is looked for among the triangles next to the point at rest, so an arm swung into the shirt is not the shirt's fault.
+Only a point a ray leaves the body from counts: the skin folded away in the armpit of a hanging arm shows to nobody.
+"""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from bodymeasure import BODY  # noqa: E402
+from glb import Glb  # noqa: E402
+
+UNDER = .06  # metres: a garment further off the skin than this does not cover it
+SHOWS = .001  # metres: skin less than this over the cloth is under the picture's outline
+SQUARE = .8  # the least share of the way to the cloth that is straight up from it
+WAYS = 64
+NEAR = 32  # triangles of a garment kept for a point
+
+
+class Ciuch:
+    """A file's body: points, normals, weights, and the triangles of the skin and of each garment."""
+
+    def __init__(self, path):
+        glb = Glb(path)
+        skin = glb.json['skins'][BODY]
+        self.names = [glb.json['nodes'][j]['name'] for j in skin['joints']]
+        self.binds = glb.array(skin['inverseBindMatrices']).reshape(-1, 4, 4).astype(float)
+        self.tris, at = {}, None
+        for q in glb.json['meshes'][BODY]['primitives']:
+            name = glb.json['materials'][q['material']]['name']
+            kind = next((k for k in ('SKIN', 'Tops', 'Bottoms', 'Shoes') if k in name), None)
+            if kind:
+                at = at or q['attributes']
+                assert q['attributes'] == at
+                t = glb.array(q['indices']).reshape(-1, 3).astype(int)
+                self.tris[kind] = np.concatenate([self.tris[kind], t]) if kind in self.tris else t
+        self.p, self.n = (glb.array(at[k]).astype(float) for k in ('POSITION', 'NORMAL'))
+        self.j, self.w = glb.array(at['JOINTS_0']).astype(int), glb.array(at['WEIGHTS_0']).astype(float)
+        self.cover()
+
+    def cover(self):
+        """{garment: (points of the skin under it, their nearest triangles)}."""
+        skin = np.unique(self.tris['SKIN'])
+        self.under = {}
+        for kind, t in self.tris.items():
+            if kind == 'SKIN':
+                continue
+            near = cKDTree(self.p[t].mean(1)).query(self.p[skin], k=min(NEAR, len(t)))[1]
+            x = self.p[t]
+            looks = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])[near]
+            same = np.einsum('nkc,nc->nk', looks, self.n[skin]) > 0  # not the other leg's trousers, nor the sleeve across the armpit
+            first = near[np.arange(len(near)), np.argmax(same, 1)]
+            near = np.where(same, near, first[:, None])
+            off, square = signed(self.p[skin], x[near])
+            neck = [i for i, n in enumerate(self.names) if n in ('J_Bip_C_Neck', 'J_Bip_C_Head')]
+            throat = (np.isin(self.j[skin], neck) * self.w[skin]).sum(1) > .5  # it leans over the collar's open front, in the template too
+            inside = ~throat & (off <= .0005) & (off > -UNDER) & square & same.any(1)
+            self.under[kind] = skin[inside], near[inside]
+
+    def posed(self, bones):
+        """The points under the engine's matrices (row vectors, metres, y up)."""
+        m = np.stack([b @ np.array(bones[n]).reshape(4, 4) if n in bones else np.zeros((4, 4)) for n, b in zip(self.names, self.binds)])
+        h = np.column_stack([self.p, np.ones(len(self.p))])
+        return np.einsum('ij,ijk->ik', self.w, np.einsum('ik,ijkl->ijl', h, m[self.j]))[:, :3]
+
+    def out(self, p, flip=1):
+        """How far (m) each covered point of the skin stands ahead of all the cloth over it: (points, metres)."""
+        best = np.full(len(p), np.inf)
+        for kind, (own, near) in self.under.items():
+            off, square = signed(p[own], p[self.tris[kind]][near], flip)
+            best[own] = np.minimum(best[own], np.where(square, off, 0))  # past the hem is not through the cloth
+        own = np.flatnonzero(np.isfinite(best))
+        return own, best[own]
+
+
+def signed(q, tri, flip=1):
+    """Distance of points q (N,3) to the nearest of their triangles (N,K,3,3), above nought on the side the
+    triangle looks to; and whether the point is over or under its cloth, not beside a hem."""
+    a, b, c = tri[:, :, 0], tri[:, :, 1], tri[:, :, 2]
+    n = np.cross(b - a, c - a) * flip
+    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
+    e0, e1, v = b - a, c - a, q[:, None] - a
+    d00, d01, d11 = (e0 * e0).sum(-1), (e0 * e1).sum(-1), (e1 * e1).sum(-1)
+    d20, d21 = (v * e0).sum(-1), (v * e1).sum(-1)
+    den = d00 * d11 - d01 * d01 + 1e-18
+    s, t = (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den
+    inside = (s >= 0) & (t >= 0) & (s + t <= 1)
+    spots = [a + s[..., None] * e0 + t[..., None] * e1]
+    for o, w in ((a, b), (b, c), (c, a)):
+        k = (((q[:, None] - o) * (w - o)).sum(-1) / (((w - o) ** 2).sum(-1) + 1e-18)).clip(0, 1)
+        spots.append(o + k[..., None] * (w - o))
+    far = np.stack([np.linalg.norm(q[:, None] - x, axis=-1) for x in spots], -1)
+    far[..., 0] = np.where(inside, far[..., 0], np.inf)
+    flat = far.min(-1)
+    # of triangles met at one edge the one that looks at the point most squarely decides the side
+    side = (v * n).sum(-1)
+    tie = flat <= flat.min(1, keepdims=True) + 1e-7
+    k = np.argmax(np.where(tie, np.abs(side), -1), 1)
+    i = np.arange(len(q))
+    side, flat = side[i, k], flat[i, k]
+    return np.sign(side) * flat, np.abs(side) >= SQUARE * flat - 1e-6
+
+
+def crossings(p, t):
+    """Pairs (edge of one triangle, another triangle) of a mesh that cut each other and share no point's place."""
+    place = np.unique(p.round(6), axis=0, return_inverse=True)[1].ravel()
+    x = p[t]
+    mid, size = x.mean(1), np.linalg.norm(x - x.mean(1, keepdims=True), axis=-1).max(1)
+    tree, found = cKDTree(mid), set()
+    pairs = tree.query_pairs(2 * np.percentile(size, 99.5), output_type='ndarray')
+    pairs = pairs[np.linalg.norm(mid[pairs[:, 0]] - mid[pairs[:, 1]], axis=1) < size[pairs].sum(1)]
+    for i, j in (pairs.T, pairs[:, ::-1].T):
+        apart = ~(place[t[i]][:, :, None] == place[t[j]][:, None]).any((1, 2))
+        i, j = i[apart], j[apart]
+        a, e1, e2 = x[j, 0], x[j, 1] - x[j, 0], x[j, 2] - x[j, 0]
+        for k in range(3):
+            o, d = x[i, k], x[i, (k + 1) % 3] - x[i, k]
+            h = np.cross(d, e2)
+            det = (e1 * h).sum(1)
+            with np.errstate(all='ignore'):
+                f = 1 / det
+                u = f * ((o - a) * h).sum(1)
+                q = np.cross(o - a, e1)
+                v, far = f * (d * q).sum(1), f * (e2 * q).sum(1)
+            hit = (np.abs(det) > 1e-14) & (u > 1e-4) & (v > 1e-4) & (u + v < 1 - 1e-4) & (far > 1e-4) & (far < 1 - 1e-4)
+            found |= {(min(a, b), max(a, b)) for a, b in zip(i[hit].tolist(), j[hit].tolist())}
+    return found
+
+
+def _ways(count):
+    """Directions spread over a ball (a golden spiral)."""
+    k = np.arange(count) + .5
+    up, turn = 1 - 2 * k / count, np.pi * (1 + 5 ** .5) * k
+    flat = np.sqrt(1 - up ** 2)
+    return np.column_stack([flat * np.cos(turn), up, flat * np.sin(turn)])
+
+
+WAY = _ways(WAYS)
+
+
+def seen(q, n, tri, mid):
+    """Whether any ray from the point `q` over its skin (normal `n`) leaves without meeting a triangle; the near ones asked first."""
+    ways = WAY[WAY @ n > .15]
+    q = q + n * 5e-4
+    near = ((mid - q) ** 2).sum(1) < .2 ** 2
+    for own in (near, ~near):
+        x = tri[own]
+        s, e1, e2 = q - x[:, 0], x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]
+        c, side = np.cross(s, e1), np.cross(e2, e1)
+        with np.errstate(divide='ignore', invalid='ignore'):  # d . (e2 x e1) is -e1 . (d x e2) turned about
+            f = 1 / (ways @ side.T)
+            u, v, far = f * (ways @ np.cross(e2, s).T), f * (ways @ c.T), f * (e2 * c).sum(1)
+        ways = ways[~((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0)).any(1)]
+        if not len(ways):
+            return False
+    return True
+
+
+def showing(body, p, flip, least):
+    """(metres, point) of the furthest skin over cloth that shows, or None; points under `least` metres are not asked."""
+    own, off = body.out(p, flip)
+    order = [k for k in np.argsort(-off) if off[k] > max(least, SHOWS)]
+    if not order:
+        return None
+    every = np.concatenate(list(body.tris.values()))
+    skin, tri = body.tris['SKIN'], p[every]
+    face = np.cross(p[skin[:, 1]] - p[skin[:, 0]], p[skin[:, 2]] - p[skin[:, 0]]) * flip
+    n = np.zeros_like(p)
+    for i in range(3):
+        np.add.at(n, skin[:, i], face)
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    mid = tri.mean(1)
+    for k in order:
+        if seen(p[own[k]], n[own[k]], tri, mid):
+            return float(off[k]), int(own[k])
+    return None
+
+
+def worst(body, frames):
+    """(cm out, frame, its point at rest) of the skin that shows over cloth in the frames of a clip; (0, None, None) with none over `SHOWS`."""
+    best = 0.0, None, None
+    for i, bones in enumerate(frames):
+        p = body.posed(bones)
+        flip = np.sign(np.linalg.det(np.array(bones[body.names[1]]).reshape(4, 4)[:3, :3]))
+        got = showing(body, p, flip, best[0] / 100)
+        if got:
+            best = got[0] * 100, i, body.p[got[1]].round(3).tolist()
+    return best
+
+
+def floor(body, frames):
+    """The lowest point of the shoes over a clip's frames, cm: [frame's]."""
+    shoes = np.unique(body.tris['Shoes'])
+    return [float(body.posed(b)[shoes, 1].min() * 100) for b in frames]
+
+
+def main(argv):
+    args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    args.add_argument('--pozy', required=True)
+    args.add_argument('files', nargs='+')
+    a = args.parse_args(argv)
+    with open(a.pozy, encoding='utf-8') as fh:
+        poses = json.load(fh)
+    for path in a.files:
+        body = Ciuch(path)
+        rest = body.out(body.p)[1].max() * 100
+        print(f"{os.path.basename(path)}: spoczynek {rest:+.2f} cm, skóra w skórze {len(crossings(body.p, body.tris['SKIN']))}")
+        for clip, frames in poses[path].items():
+            cm, i, at = worst(body, frames)
+            low = floor(body, frames)
+            print(f'  {clip:7} skóra nad ubraniem {cm:.2f} cm (klatka {i}, punkt {at}), stopy {min(low):+.2f} do {max(low):+.2f} cm')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

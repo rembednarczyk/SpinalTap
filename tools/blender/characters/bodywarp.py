@@ -17,7 +17,7 @@ LEVELS = {  # where the tape goes: a share of the way between two joints
     'biodra': ('Root', 'UpperLeg', .965), 'brzuch': ('UpperLeg', 'talia', .45), 'talia': ('Hips', 'Chest', .80), 'klatka': ('Chest', 'Neck', .12),
     'biust': ('Chest', 'Neck', .41), 'szyja': ('Neck', 'Head', .35), 'udo': ('UpperLeg', 'LowerLeg', .30), 'ramie': ('UpperArm', 'LowerArm', .50)}
 LEVELS['posladki'] = LEVELS['biodra']
-FLAT = {'klatka': .62, 'talia': .90, 'biodra': .75}  # how a girth grows: this power across, the rest of 2 in depth (ANSUR II: depth grows more)
+FLAT = {'klatka': .72, 'talia': .92, 'biodra': .85, 'udo': .90}  # how a girth grows: this power across, the rest of 2 in depth (ANSUR II: depth grows more)
 UNKNOWNS = {'szyja': 1.0, 'klatka': 1.0, 'talia': 1.0, 'biodra': 1.0, 'ramie': 1.0, 'udo': 1.0, 'biust': 0.0, 'brzuch': 0.0, 'posladki': 0.0}  # girths: factors; bumps: metres
 ANKLE, KNEE, CALF, ELBOW, FOREARM, WRIST = .25, .60, .62, .75, .72, .35  # how much of the thigh's and the upper arm's growth
 NECK = .04  # beyond this far from its axis the neck's cloth moves as far as the skin, not further
@@ -75,13 +75,14 @@ class Pole:
         for level, k in (('biust', 'biust'), ('brzuch', 'brzuch'), ('biodra', 'posladki')):
             side[level] = side[level][0], side[level][1] * flat[k]
         thigh, part = u['udo'], lambda share: 1 + share * (u['udo'] - 1)
-        top = [max(thigh, (thigh + side['biodra'][i]) / 2) for i in (0, 1)]
+        thighs = thigh ** FLAT['udo'], thigh ** (2 - FLAT['udo'])
+        top = [max(thighs[i], (thighs[i] + side['biodra'][i]) / 2) for i in (0, 1)]
         arm_y, neck_y = q['UpperArm'][1], q['Neck'][1]
         calf = q['LowerLeg'][1] - .25 * (q['LowerLeg'][1] - q['Foot'][1])
         self.side = []
         for i in (0, 1):
             self.side.append(stations({
-                q['Foot'][1] * .75: self.leg, q['Foot'][1] + .07: self.leg * part(ANKLE), calf: part(CALF) + .12 * muscle, q['LowerLeg'][1]: part(KNEE), y['udo']: thigh,
+                q['Foot'][1] * .75: self.leg, q['Foot'][1] + .07: self.leg * part(ANKLE), calf: part(CALF) + .12 * muscle, q['LowerLeg'][1]: part(KNEE), y['udo']: thighs[i],
                 self.fork: top[i], y['biodra']: side['biodra'][i], y['brzuch']: side['brzuch'][i], y['talia']: side['talia'][i], y['klatka']: side['klatka'][i], y['biust']: side['biust'][i],
                 arm_y: 1 + .5 * (side['biust'][i] - 1), neck_y: 1.0}))
         self.mid_z = stations({q[k][1]: q[k][2] for k in ('Foot', 'LowerLeg', 'UpperLeg', 'Hips', 'Chest', 'Neck')})
@@ -105,7 +106,7 @@ class Pole:
         """(how far, level, sideways place and width, height up and down, front or back)"""
         chest, belly, hips = skin['biust'][0] * self.chest_x, skin['brzuch'][0] * u['talia'] ** FLAT['talia'], skin['biodra'][0] * u['biodra'] ** FLAT['biodra']
         up = {k: max(u[k], 0) for k in ('biust', 'brzuch', 'posladki')}
-        return [(up['biust'], 'biust', .52 * chest, .40 * chest, .055, .042, -1), (.012 * muscle, 'biust', .45 * chest, .45 * chest, .05, .06, -1),
+        return [(up['biust'], 'biust', .52 * chest, .42 * chest, .070, .050, -1), (.012 * muscle, 'biust', .45 * chest, .45 * chest, .05, .06, -1),
                 (up['brzuch'], 'brzuch', 0.0, .75 * belly, .075, .065, -1), (up['posladki'], 'posladki', .45 * hips, .42 * hips, .060, .065, 1)]
 
     # --- steps: each returns how far the points move

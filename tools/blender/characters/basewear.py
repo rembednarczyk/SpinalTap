@@ -2,13 +2,18 @@
 
 Where the template's lower garment ends over the knee (the skirt of `base-female.vrm`), its points and triangles give way to
 shorts: the skin's own triangles from the waist to mid-thigh, `EASE` further out, on the skin's own weights. They never take
-more points or triangles than the garment they replace. A card without `ubranie` keeps the template's clothes.
+more points or triangles than the garment they replace. The skin under the shirt takes the shirt's weights, so the two bend
+as one where the template weights them apart (the armpit). A card without `ubranie` keeps the template as it is.
 """
 import numpy as np
+from scipy.spatial import cKDTree
 
 from pngio import png_bytes
 
-EASE = .010  # metres from the skin to the shorts
+EASE = .006  # metres from the skin to the shorts
+FORK = .014  # and this much lower between the legs, where a step pinches them
+HEM = .02  # metres inside the shirt's edge over which the skin passes from its own weights to the shirt's
+UNDER = .05  # a garment further off than this does not lead the skin
 SHIRT, SHORTS = (112, 124, 138), (52, 57, 70)
 
 
@@ -52,7 +57,11 @@ def shorts(blob, glb, prim, skin, uklad):
     if len(used) > len(old) or t.size > index['count']:
         raise ValueError(f'spodenki: {len(used)} punktów i {len(t)} trójkątów, miejsca na {len(old)} i {index["count"] // 3}')
     new = {k: v[2][used] for k, v in at.items()}
-    new['POSITION'] = (p[used] + n[used] * EASE).astype(np.float32)
+    low = p[used] + n[used] * EASE
+    fork = .945 * hip
+    middle = (1 - np.abs(low[:, 0]) / .06).clip(0, 1) * (1 - np.abs(low[:, 1] - fork) / .06).clip(0, 1)
+    low[:, 1] -= FORK * middle
+    new['POSITION'] = low.astype(np.float32)
     for k, (a, start, rows) in at.items():
         size = rows.dtype.itemsize * rows.shape[1]
         for row, value in zip(old[:len(used)], new[k].astype(rows.dtype)):
@@ -63,6 +72,35 @@ def shorts(blob, glb, prim, skin, uklad):
     index['count'] = t.size
 
 
+def follow(blob, glb, garment, skin, uklad):
+    """The skin under the shirt on the shirt's weights, passing to its own towards the cuffs, the collar and the trousers."""
+    at = garment['attributes']
+    p, n = (glb.array(at[k]).astype(float) for k in ('POSITION', 'NORMAL'))
+    (_, start_j, j), (_, start_w, w) = _place(glb, at['JOINTS_0']), _place(glb, at['WEIGHTS_0'])
+    j, w = (np.frombuffer(blob, a.dtype, a.size, start).reshape(a.shape).copy() for start, a in ((start_j, j), (start_w, w)))
+    t = glb.array(garment['indices']).reshape(-1, 3).astype(int)
+    cloth, own = np.unique(t), np.unique(np.concatenate([glb.array(s['indices']) for s in skin]))
+    tree = cKDTree(p[cloth])
+    spot = p[own] + n[own] * tree.query(p[own])[0][:, None]  # where the skin's normal meets the cloth, not the cloth's nearest point
+    far, near = tree.query(spot, k=8)
+    same = np.einsum('nkc,nc->nk', n[cloth][near], n[own]) > .2  # over it: not the sleeve's far side, nor the shirt across the armpit
+    share = same / (far + 1e-3) ** 2
+    over = same.any(1) & (np.where(same, far, np.inf).min(1) < UNDER)
+    cuff, hips, neck = np.abs(p[cloth][:, 0]).max(), uklad.at['Hips'][1], uklad.at['Neck'][1]
+    lead = over * ((cuff - np.abs(p[own][:, 0])) / HEM).clip(0, 1) * ((p[own][:, 1] - hips - .05) / .05).clip(0, 1) * ((neck - p[own][:, 1]) / HEM).clip(0, 1)
+    joints = int(j.max()) + 1
+    full = np.zeros((len(p), joints))
+    np.add.at(full, (np.arange(len(p))[:, None], j.astype(int)), w)
+    theirs = np.einsum('nk,nkc->nc', share, full[cloth][near]) / np.maximum(share.sum(1, keepdims=True), 1e-12)
+    mix = full[own] * (1 - lead[:, None]) + theirs * lead[:, None]
+    order = np.argsort(-mix, axis=1, kind='stable')[:, :4]
+    best = np.take_along_axis(mix, order, 1)
+    best /= best.sum(1, keepdims=True)
+    moved = lead > 0
+    j[own[moved]], w[own[moved]] = np.where(best > 0, order, 0)[moved].astype(j.dtype), best[moved].astype(w.dtype)
+    blob[start_j:start_j + j.nbytes], blob[start_w:start_w + w.nbytes] = j.tobytes(), w.tobytes()
+
+
 def wear(glb, uklad):
     """The buffer of the file in plain clothes; the JSON is changed in place."""
     blob, tree = bytearray(glb.bin), glb.json
@@ -70,10 +108,15 @@ def wear(glb, uklad):
     for number, mesh in enumerate(tree['meshes']):
         mesh['primitives'] = [q for q in mesh['primitives'] if 'Tie' not in name(q)]
         for q in mesh['primitives']:
+            skin = [s for s in mesh['primitives'] if 'SKIN' in name(s) and s['attributes'] == q['attributes']]
             if 'Tops' in name(q):
                 plain(blob, glb, q['material'], SHIRT)
-            if 'Bottoms' in name(q) and glb.array(q['attributes']['POSITION'])[np.unique(glb.array(q['indices'])), 1].min() > uklad.at['LowerLeg'][1]:
-                shorts(blob, glb, q, [s for s in mesh['primitives'] if 'SKIN' in name(s) and s['attributes'] == q['attributes']], uklad)
-                plain(blob, glb, q['material'], SHORTS)
+                follow(blob, glb, q, skin, uklad)
+                glb.bin = bytes(blob)
+            if 'Bottoms' in name(q):
+                if glb.array(q['attributes']['POSITION'])[np.unique(glb.array(q['indices'])), 1].min() > uklad.at['LowerLeg'][1]:
+                    shorts(blob, glb, q, skin, uklad)
+                    plain(blob, glb, q['material'], SHORTS)
+                glb.bin = bytes(blob)
     tree['buffers'] = [{'byteLength': len(blob) + -len(blob) % 4}]
     return bytes(blob) + b'\0' * (-len(blob) % 4)
