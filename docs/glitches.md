@@ -6042,6 +6042,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
+### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
+- Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
+- Status: potwierdzone
+- Pakiet właściciela: packages/ui
+
+### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
+- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
+- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
+- Status: potwierdzone
+- Pakiet właściciela: packages/ui
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
