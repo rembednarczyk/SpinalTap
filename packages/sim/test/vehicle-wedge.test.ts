@@ -124,6 +124,47 @@ describe.each(["a street vehicle", "a car with physics"] as const)("wedged betwe
   });
 });
 
+describe("a street vehicle driving into her beside a wall askew of it (G-1088)", () => {
+  /** It comes on at 6 m/s behind her, she with a wall `askew` rad off its way touching her left; how far she was pushed on and how deep she got in it. */
+  const runInto = (askew: number, ahead = false): { on: number; deepest: number; wall: number } => {
+    const s = besideCar();
+    s.sim.world.remove(s.car);
+    const lat = -(s.half.x + R - 0.34);
+    const from = s.half.z + R + 0.05;
+    const [sn, cs] = [Math.sin(askew), Math.cos(askew)];
+    // The wall's face through the point at her left, its way ahead nearing the vehicle's.
+    const on = (along: number, off: number) => s.at(lat - R * cs + along * sn - off * cs, from + R * sn + along * cs + off * sn);
+    const box = ahead ? [s.at(-3, from + R), s.at(3, from + R), s.at(3, from + R + 0.3), s.at(-3, from + R + 0.3)] : [on(-3, 0), on(3, 0), on(3, 0.3), on(-3, 0.3)];
+    const y = s.at(0, 0).y;
+    const prism = makePrism(box.map((p) => ({ x: p.x, z: p.z })), y - 0.5, y + 3);
+    s.sim.world.add({ id: 4_990_700, position: box[0]!, prevPosition: { ...box[0]! }, yaw: 0, prevYaw: 0, pitch: 0, view: { kind: "block", size: { x: 1, y: 3, z: 1 }, material: "metal" }, solid: prism.box, prisms: [prism] });
+    s.stand(lat, from);
+    const out = { on: 0, deepest: -1, wall: 1 };
+    for (let i = 1; i <= 15; i++) {
+      s.sim.step();
+      const v = { id: 4_990_900, position: s.at(0, i * 0.1), yaw: s.car.yaw, vehicle: { half: { w: s.half.x, l: s.half.z } } };
+      pushPlayerOut(ctxOf(s.sim), s.sim.player()!, v as never);
+      const p = s.local(s.sim.player()!.position);
+      out.deepest = Math.max(out.deepest, Math.min(s.half.x + R - Math.abs(p.lat), s.half.z + R - Math.abs(p.fwd - i * 0.1)));
+      const [dl, df] = [p.lat - lat, p.fwd - from];
+      out.wall = Math.min(out.wall, dl * cs - df * sn);
+      out.on = p.fwd - from;
+    }
+    return out;
+  };
+  it("pushes her on ahead along the wall, not over her", () => {
+    for (const askew of [0, 0.03, 0.1]) {
+      const r = runInto(askew);
+      expect(r.on, `${askew} rad`).toBeGreaterThan(1.4);
+      expect(r.deepest, `${askew} rad`).toBeLessThan(0.02);
+      expect(r.wall, `${askew} rad`).toBeGreaterThan(-1e-3);
+    }
+  });
+  it("not into a wall across its way: she stays before it", () => {
+    expect(Math.abs(runInto(0, true).on)).toBeLessThan(1e-3);
+  });
+});
+
 describe("wedged between two cars with physics (G-1088)", () => {
   it("she walks out between them either way, straight or leaning on one", () => {
     for (const turn of [0, Math.PI, 0.4, -0.4]) {

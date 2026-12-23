@@ -82,6 +82,22 @@ export const gapsNear = (ctx: SimContext, at: P2, reach: number, y: number, self
 export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
   gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
 
+/** The step a gap's slope is read over (m). */
+const SLOPE = 1e-4;
+
+/** `p` moved off each of `gaps` nearer than its `near`, straight away from it; null where that leaves her too near another. */
+const offThem = (gaps: readonly Gap[], near: readonly number[], p: P2): P2 | null => {
+  let q = p;
+  for (const [k, g] of gaps.entries()) {
+    const short = near[k]! - g(q);
+    if (short <= 0) continue;
+    const [nx, nz] = [g({ x: q.x + SLOPE, z: q.z }) - g({ x: q.x - SLOPE, z: q.z }), g({ x: q.x, z: q.z + SLOPE }) - g({ x: q.x, z: q.z - SLOPE })];
+    const n = Math.hypot(nx, nz) || 1;
+    q = { x: q.x + (nx / n) * short, z: q.z + (nz / n) * short };
+  }
+  return gaps.every((g, k) => g(q) >= near[k]! - TOUCH) ? q : null;
+};
+
 /** Halvings of a push cut short by what stands behind her: to well under `TOUCH`. */
 const HALVINGS = 24;
 
@@ -91,8 +107,9 @@ const HALVINGS = 24;
  * is wide or than she already was, there or at `start`, where the step found her. So her own way along the
  * car's side stands and she walks out of the wedge, also where it narrows a little (a car stands askew of the
  * wall), till her middle would be in the car (`deep`, how far she is in it). From out of the car she gets into no wedge.
+ * A push that `slides` (a vehicle driving into her) goes on along what stands in its way askew.
  */
-export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readonly out: P2; readonly depth: number }, deep: (p: P2) => number): P2 => {
+export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readonly out: P2; readonly depth: number; readonly slides?: boolean }, deep: (p: P2) => number): P2 => {
   const near = gaps.map((g) => Math.min(BODY_RADIUS, g(from), g(start)));
   const at = (d: number): P2 => ({ x: from.x + push.out.x * d, z: from.z + push.out.z * d });
   let [free, shut] = [0, Math.max(0, push.depth)];
@@ -101,7 +118,8 @@ export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readon
     if (gaps.every((g, k) => g(at(mid)) >= near[k]!)) free = mid;
     else shut = mid;
   }
-  const p = at(free);
+  const slid = push.slides ? offThem(gaps, near, at(push.depth)) : null;
+  const p = slid && deep(slid) < deep(at(free)) ? slid : at(free);
   const [was, is] = [deep(start), deep(p)];
   if (was <= TOUCH) return is <= TOUCH ? p : start;
   return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;

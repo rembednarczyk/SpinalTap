@@ -41,10 +41,9 @@ export const pushPlayerOut = (ctx: SimContext, player: Entity, v: Vehicle): void
   const { walls, parked } = solidGaps(ctx, to, BODY + depth, to.y);
   const gaps = [...walls, ...parked];
   if (fits(gaps, to, from)) return;
-  const deep = (p: P2): number => {
-    const { inFwd, inLat } = depthIn(v, p, player.body?.radius ?? BODY);
-    return Math.min(inFwd, inLat);
-  };
-  const p = wedged(gaps, from, player.prevPosition, { out: { x: (to.x - from.x) / depth, z: (to.z - from.z) / depth }, depth }, deep);
+  const at = (p: P2) => depthIn(v, p, player.body?.radius ?? BODY);
+  const deep = (p: P2): number => Math.min(at(p).inFwd, at(p).inLat);
+  const slides = at(from).inFwd <= at(from).inLat;
+  const p = wedged(gaps, from, player.prevPosition, { out: { x: (to.x - from.x) / depth, z: (to.z - from.z) / depth }, depth, slides }, deep);
   player.position = { x: p.x, y: from.y, z: p.z };
 };

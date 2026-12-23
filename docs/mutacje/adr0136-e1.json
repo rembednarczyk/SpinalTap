@@ -202,126 +202,230 @@
    "plik": "packages/sim/src/systems/traffic-push.ts",
    "tekst": "player.position = { x: p.x, y: from.y, z: p.z };",
    "zamiana": "player.position = p && player.prevPosition;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: auto z fizyką cofa cały krok",
    "plik": "packages/sim/src/world/vehicle/push-player.ts",
    "tekst": "  stand(wedged(gaps,",
    "zamiana": "  stand(start || wedged(gaps,",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: nie głębiej niż na starcie",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;",
    "zamiana": "return is > was + TOUCH ? start : p;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: środek w aucie ×0,5",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "is >= BODY_RADIUS ? start",
    "zamiana": "is >= BODY_RADIUS * 0.5 ? start",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: środek w aucie ×3",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "is >= BODY_RADIUS ? start",
    "zamiana": "is >= BODY_RADIUS * 3 ? start",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: z zewnątrz w za ciasny luz",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "  if (was <= TOUCH) return is <= TOUCH ? p : start;\n",
    "zamiana": "",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: bez dosunięcia do ściany",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "const p = at(free);",
    "zamiana": "const p = at(0 * free);",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: dosunięcie bez pytania o miejsce",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "if (gaps.every((g, k) => g(at(mid)) >= near[k]!)) free = mid;",
    "zamiana": "if (near) free = mid;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: miejsce tylko od promienia ciała",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "Math.min(BODY_RADIUS, g(from), g(start))",
    "zamiana": "BODY_RADIUS",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: miejsce bez startu kroku",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "Math.min(BODY_RADIUS, g(from), g(start))",
    "zamiana": "Math.min(BODY_RADIUS, g(from))",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "HALVINGS ×0,5 (dokładność)",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "const HALVINGS = 24;",
    "zamiana": "const HALVINGS = 12;",
-   "oczekiwanie": "przechodzi"
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "HALVINGS ×3 (dokładność)",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "const HALVINGS = 24;",
    "zamiana": "const HALVINGS = 72;",
-   "oczekiwanie": "przechodzi"
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "klin: ściany w zasięgu samego ciała",
    "plik": "packages/sim/src/systems/traffic-push.ts",
    "tekst": "BODY + depth, to.y",
    "zamiana": "BODY, to.y",
-   "oczekiwanie": "przechodzi"
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "raz po autach zamiast dwa razy",
    "plik": "packages/sim/src/world/vehicle/push-player.ts",
    "tekst": "[...cars, ...cars]",
    "zamiana": "cars",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "na drabinie",
    "plik": "packages/sim/src/world/vehicle/push-player.ts",
    "tekst": "player.climb || player.mantle",
    "zamiana": "player.mantle",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "na krawędzi",
    "plik": "packages/sim/src/world/vehicle/push-player.ts",
    "tekst": "player.climb || player.mantle",
    "zamiana": "player.climb",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   },
   {
    "nazwa": "G-1085: prawe drzwi, zwrot jak przy lewych",
    "plik": "packages/sim/src/systems/vehicle-system.ts",
    "tekst": "player.yaw = doorFacing(car.car, act.right);",
    "zamiana": "player.yaw = doorFacing(car.car);",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-way-in.test.ts"
+   ]
   },
   {
    "nazwa": "koniec klipu bez pytania o miejsce",
    "plik": "packages/sim/src/systems/vehicle-system.ts",
    "tekst": "roomAt(ctx, car, at) ? at : side.at",
    "zamiana": "at",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-exit-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ześlizg: bez niego",
+   "plik": "packages/sim/src/systems/traffic-push.ts",
+   "tekst": "depth, slides }",
+   "zamiana": "depth }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ześlizg: bez pytania o inne ściany",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "return gaps.every((g, k) => g(q) >= near[k]! - TOUCH) ? q : null;",
+   "zamiana": "return q;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ześlizg: także głębiej w auto",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "slid && deep(slid) < deep(at(free))",
+   "zamiana": "slid",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ześlizg: SLOPE ×0,5 (dokładność)",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const SLOPE = 1e-4;",
+   "zamiana": "const SLOPE = 5e-5;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ześlizg: SLOPE ×3 (dokładność)",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const SLOPE = 1e-4;",
+   "zamiana": "const SLOPE = 3e-4;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/sim/test/vehicle-wedge.test.ts"
+   ]
   }
  ]
 }
