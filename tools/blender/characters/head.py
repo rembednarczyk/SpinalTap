@@ -220,6 +220,11 @@ def report(card, pieces, writer, data):
             'materialy': len(writer.json['materials']), 'plik_MiB': round(len(data) / 2 ** 20, 2), 'tekstury_GPU_MiB': round(gpu / 2 ** 20, 2)}
 
 
+def over(said):
+    """The parts with more triangles than the card allows."""
+    return [k for k, v in said['trojkaty'].items() if v['limit'] and v['jest'] > v['limit']]
+
+
 def character(card, cut):
     """(the file's bytes, the report) of the card's character with one of the hair's cuts."""
     src = Glb(os.path.join(MODELS, card['postac']['cialo']))
@@ -252,10 +257,9 @@ def main(argv):
         fh.write(data)
     with open(os.path.splitext(a.out)[0] + '.json', 'w', encoding='utf-8') as fh:
         json.dump(said, fh, ensure_ascii=False, indent=1)
-    over = [k for k, v in said['trojkaty'].items() if v['limit'] and v['jest'] > v['limit']]
     print(f"GLOWA {a.out}: {said['trojkaty_razem']} trójkątów, {said['materialy']} materiałów, {said['plik_MiB']} MiB; "
           + ', '.join(f"{k} {v['jest']}/{v['limit']}" for k, v in said['trojkaty'].items()))
-    return 1 if over else 0
+    return 1 if over(said) else 0
 
 
 if __name__ == '__main__':
