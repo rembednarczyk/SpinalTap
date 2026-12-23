@@ -5947,7 +5947,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2035 Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni względem przodu postaci
 - Ważność: S2 · Zasięg: mężczyźni w postoju, m.in. Mori
 - Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
-- Status: w naprawie (fix/postawy-walki); wcześniej: zgłoszone
+- Status: w PR (#2057); wcześniej: w naprawie (fix/postawy-walki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 - Widać na ekranie (23.12, arkusze ciosów 4b2b1): bez celowania tułów obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM), z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią. Ważność podniesiona do S2, naprawa razem z G-2051 i G-2052.
 
@@ -6040,13 +6040,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2051 Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
 - Ważność: S2 · Zasięg: graczka w TPP z pięściami; od ADR-0125 4b2b1 także NPC bez broni przed ciosem i po nim
 - Opis: Klip fightIdle jest wypieczony bez hipsFrom stand, a poseFists nie stawia stóp na ziemi: kostki ok. 18 cm nad podłożem. U mężczyzn obrót postawy mnoży się z pochyleniem klipu stania i tułów leci w bok. W kucki stopy schodzą 4,6-5,6 cm pod ziemię. Arkusze ciosów z 23.12 (ganger, kaito, civilian).
-- Status: w naprawie (fix/postawy-walki)
+- Status: w PR (#2057); wcześniej: w naprawie (fix/postawy-walki)
 - Pakiet właściciela: engine (clips/fist-clips.ts, tools/animations)
 
 ### G-2052 Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
 - Ważność: S3 · Zasięg: NPC trafiony w czasie własnego ciosu
 - Opis: startStagger w character-animation.ts zeruje rig.swing: dłoń strzelca przeskakuje 63-84 cm, głowa 17-52 cm. ADR-0125 „Przypadki brzegowe” chce wygaszenia jak przy zwykłym ciosie. Pomiar z weryfikacji 4b2b1, kopnięcie tak samo na main.
-- Status: w naprawie (fix/postawy-walki)
+- Status: w PR (#2057); wcześniej: w naprawie (fix/postawy-walki)
 - Pakiet właściciela: engine (character-animation.ts)
 
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
@@ -6070,6 +6070,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
 - Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
 - Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2057 Ciężko ranny bez broni zapada się w kucki pod ziemię
+- Ważność: S3 · Zasięg: postacie z małym zdrowiem, które kucają albo wstają
+- Opis: Stopa do 87 cm pod ziemią (przed naprawą postaw 89). Zmierzone przez weryfikatora #2057, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2058 Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- Ważność: S3 · Zasięg: ogłuszenie podczas kucania i wstawania
+- Opis: Kucając do 17 cm, wstając do 11 cm (przed #2057 19 i 21 cm). Pomiar weryfikatora, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2059 Początek klękania ciężko rannego szarpie nogą i ręką
+- Ważność: S3 · Zasięg: ciężko ranni przeciwnicy
+- Opis: Pierwsza klatka klękania przestawia kostkę strzelca o 24 cm, a nadgarstek postaci bez broni o 86 cm (baza 38 i 86). Pomiar weryfikatora #2057, 23.12.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
