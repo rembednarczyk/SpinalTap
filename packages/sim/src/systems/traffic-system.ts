@@ -1,55 +1,15 @@
 import { type EntityId, type EventBus, type DomainEvents, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
-import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED } from "../content/traffic";
-import { ownWayRoom } from "../content/traffic-ramp";
-import { HURRY, type TrafficTime, trafficStep } from "./traffic-clock";
-import { pushOut } from "./traffic-push";
-import { giveWayToSirens } from "./traffic-siren";
-import { hurryCap, turnBrakeWay } from "./traffic-headway";
-import { comeAndGo, mayLand, radiusOf, remove, roadY, watched } from "./traffic-spawn";
+import { TRAFFIC_RANGE } from "../content/traffic";
+import { type TrafficTime, trafficStep } from "./traffic-clock";
+import { drive } from "./traffic-drive";
+import { comeAndGo } from "./traffic-spawn";
 import { flat } from "./traffic-ways";
-import { CIVIL } from "../world/driver-profile";
-import { nextBend, trafficSignal } from "./traffic-signal";
-import { roundPlayer } from "./traffic-wrecks";
-import { BODY, BRAKE, PASS_AFTER, type Vehicle, WRECK_RULES, lookAhead } from "./traffic-yield";
-import type { Entity } from "../world/components";
-import type { SimContext, System } from "../world/context";
-import { lanePose, timetable } from "../world/traffic";
-import { ON_TIME, following, planOf } from "../world/police-patrol";
+import type { Vehicle } from "./traffic-yield";
+import type { System } from "../world/context";
 import { worldTimeScale } from "./ability-system";
-import { enginePower } from "../world/vehicle/damage";
 
 /** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle): reckoning, no driver's rule. */
 const LOOK_STEPS = 10;
-/**
- * Accelerating (m/s²); how hard a vehicle closes on its timetable (1/s). Rules of the game: an easy start, the timetable the
- * game's.
- */
-const ACCEL = 2.5;
-const GAIN = 0.5;
-/** A vehicle slows to `TURN_SPEED` at least this far before a turn round (m), from over 15 m/s further, at its braking (`turnBrakeWay`, art. 19 ust. 1 PoRD). */
-const TURN_BRAKE = 12;
-/** A shot this close frightens a vehicle (m): it stops dead or speeds off for a few seconds (ADR-0133 point 6, panic: rule of the game). */
-const PANIC_RADIUS = 45;
-const PANIC_SECONDS = { stop: 5, flee: 6 } as const;
-const FLEE = 1.7;
-/**
- * The player keeping a vehicle stopped: the horn after this long and again every so often (s), then a way round
- * (`PASS_AFTER`). Rules of the game (ADR-0133 point 6: the horn against art. 29 ust. 2 pkt 2 PoRD).
- */
-const HORN_AFTER = 1;
-const HORN_EVERY = 3.5;
-/** Furthest a vehicle steps aside to pass the player, and how fast (m, m/s): rule of the game, about a lane's width. */
-const MAX_ASIDE = 2.8;
-const ASIDE_RATE = 1.2;
-const BACK_RATE = 0.6;
-/** A vehicle this far off its timetable jumps back onto it, out of sight (m): reckoning of the timetable, no driver's rule. */
-const RESYNC = 40;
-
-/** Integer hash of an id and a tick, for a reaction the shot does not draw from the shared randomness. */
-const coin = (id: EntityId, tick: number): boolean => ((Math.imul(id, 2654435761) ^ Math.imul(tick + 1, 40503)) >>> 7) % 2 === 0;
-
-/** The traffic's numbers going round the player on the street, no further aside than `MAX_ASIDE` (G-1857, `roundPlayer`). */
-const PLAYER_RULES = { ...WRECK_RULES, body: BODY, most: MAX_ASIDE };
 
 /**
  * The street's traffic (ADR-0050): keeps the vehicles of the lanes round the player at the
@@ -94,117 +54,4 @@ export const createTrafficSystem = (): System => {
       for (const v of [...live.values()].sort((a, b) => a.id - b.id)) drive(ctx, live, v, player, near, time);
     },
   };
-};
-
-/** One step of one vehicle: its timetable, what is in its way, a shot, the player; then on along the lane. */
-const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle, player: Entity | null, shots: readonly Vec3[], time: TrafficTime): void => {
-  const st = v.vehicle;
-  const lane = TRAFFIC_ROUTES[st.route]!;
-  const plan = planOf(ctx.seed, st);
-  const dt = time.dt;
-  const tt = timetable(plan, time.clock);
-  // A wreck stands where it stopped (ADR-0130 §3): no timetable, no fright, no horn, no step aside.
-  const wreck = st.damage >= 1;
-  // A guest has no timetable on the lane it drives on as one (G-1008): it keeps the lane's pace; nor a patrol keeping behind the player.
-  let lag = st.guest || following(st) ? 0 : tt.s - st.s;
-  if (lag > lane.length / 2) lag -= lane.length;
-  if (lag < -lane.length / 2) lag += lane.length;
-  // Held up past half its lane it read as that far ahead of its timetable, and stood on where it was, on a crossing too
-  // (G-1597): no car gets far ahead of it (it lands on it, or only hurries after it), so it is that far behind.
-  if (lag < -RESYNC) lag += lane.length;
-  if (!wreck && !st.guest && !following(st) && Math.abs(tt.s - st.s) < ON_TIME) [st.s, lag] = [tt.s, 0];
-  // Far off its timetable (the clock skipped ahead, a long hold-up): back on it where nobody sees.
-  const before = turnBrakeWay(st.v, TURN_SPEED, BRAKE * 1.5, TURN_BRAKE);
-  const turning = () => lane.turns?.some(([a, b]) => st.s > a - before && st.s < b) === true;
-  const back = !st.guest && Math.abs(lag) > RESYNC ? lanePose(lane, tt.s) : null;
-  if (back && !wreck && mayLand(ctx, live, v, player, back, Math.min(st.v, tt.v))) {
-    st.s = tt.s;
-    lag = 0;
-    // It lands at the speed of where it lands: braking from its old speed would take it through a turn round fast.
-    st.v = Math.min(st.v, tt.v, turning() ? TURN_SPEED : Infinity);
-  }
-  // Slowed, a car drives its timetable's pace and never hurries after it (G-1018): a scanner held past
-  // BEHIND_MAX runs the timetable on at the day's pace, and hurrying after it drove the car at 0.78, not 0.6.
-  const chase = time.slowed ? Math.min(0, lag) : lag;
-  // Never over its lane's limit, a bold driver's share over it (art. 20 PoRD, ADR-0133 question 2: `hurryCap`).
-  let want = st.guest ? plan.speed : Math.max(0, Math.min(hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL), tt.v + GAIN * chase));
-  // A patrol's crew does not take fright at a shot (its call comes in stage 5 of ADR-0116).
-  if (!wreck && !st.panic && !st.patrol && shots.some((p) => flat(p, v.position) < PANIC_RADIUS)) {
-    const kind = coin(v.id, ctx.tick) ? "stop" : "flee";
-    st.panic = { kind, left: PANIC_SECONDS[kind] };
-  }
-  if (st.panic) {
-    want = st.panic.kind === "stop" ? 0 : plan.speed * FLEE;
-    st.panic.left -= dt;
-    if (st.panic.left <= 0) st.panic = null;
-  }
-  // A turn round is driven at `TURN_SPEED`, fleeing too: its way is laid out for that speed.
-  if (turning()) want = Math.min(want, TURN_SPEED);
-  // A patrol keeping behind the player drives no faster than its watch lets it (`patrolWatchSystem`).
-  if (st.patrol) want = Math.min(want, st.patrol.cap);
-  // Hit past `WEAK_FROM` its engine leaves it the less of its pace, a wreck's none (ADR-0130 §3).
-  want *= enginePower(st.damage);
-  const pose = lanePose(lane, st.s, st.aside);
-  // Tessen's cars with their sirens on (ADR-0116 stage 5c): one coming up behind, over to the right; one crossing its way, a stop short of it.
-  const pull = giveWayToSirens(ctx, lane, st.s, lanePose(lane, st.s), v.position.y, st.half, MAX_ASIDE);
-  if (pull) want = Math.min(want, pull.cap);
-  const ahead = lookAhead(ctx, v, live, pose);
-  st.horn = Math.max(0, st.horn - dt);
-  if (ahead.player !== null && ahead.allowed < 0.5) st.blocked += dt;
-  // Going round the player, it keeps going round until past them: a step aside that just clears
-  // them would otherwise end the pass, and back in the lane it is held up again (a van stood so).
-  else if (!(st.blocked > PASS_AFTER && ahead.beside !== null)) st.blocked = Math.max(0, st.blocked - dt);
-  if (!wreck && st.blocked > HORN_AFTER && st.horn <= 0 && ahead.player !== null) {
-    st.horn = HORN_EVERY;
-    ctx.bus.emit("VehicleHorned", { vehicleId: v.id, at: { ...v.position } });
-  }
-  let target = 0;
-  const by = ahead.player ?? ahead.beside;
-  // Down Alchemia's ramp and on P-1 only as far aside as its walls leave room (null on the street).
-  const room = ownWayRoom(lane, st.s, st.half.w);
-  // Round a wreck as far as its way round has room, else waiting in its lane (ADR-0130 §3, `traffic-wrecks.ts`).
-  if (st.blocked > PASS_AFTER && ahead.round !== null) target = ahead.round;
-  // Round the player on the side away from them, as far as it takes, where it has room (G-1857, `roundPlayer`).
-  else if (st.blocked > PASS_AFTER && by !== null && player) target = roundPlayer(v, player, by, pose, live, PLAYER_RULES, room);
-  else if (pull) target = pull.aside;
-  const rate = (target !== 0 ? ASIDE_RATE : BACK_RATE) * dt;
-  if (!wreck && (st.blocked > PASS_AFTER || by === null)) st.aside += Math.max(-rate, Math.min(rate, target - st.aside));
-  // Never through a wall, even when the room narrows under it.
-  const here = room && ownWayRoom(lane, st.s, st.half.w, 0);
-  if (here) st.aside = Math.max(here[0], Math.min(here[1], st.aside));
-  const goal = Math.min(want, ahead.allowed);
-  st.v += Math.max(-BRAKE * 1.5 * dt, Math.min(ACCEL * dt, goal - st.v));
-  if (wreck || (goal <= 0 && st.v < 0.05)) st.v = 0;
-  st.s += st.v * dt;
-  // A ring's end is its start: on round it (the pocket south of the deptak, T-324); a guest leaves it there unseen (G-1008).
-  if (lane.ring && st.s >= lane.length) {
-    st.s -= lane.length;
-    if (st.guest && !watched(ctx, player, v.position, radiusOf(ctx, st))) return remove(ctx, live, v);
-  }
-  if (st.s >= lane.length) {
-    // The end of the lane: gone out of sight, round to its start again (held while the player watches).
-    const end = lanePose(lane, lane.length);
-    if (!watched(ctx, player, { x: end.x, y: v.position.y, z: end.z }, radiusOf(ctx, st))) {
-      remove(ctx, live, v);
-      return;
-    }
-    // Where its lane runs on into another's, on along it as a guest: held on its end it would stand in that lane's way (G-1008).
-    // In her sight always on into it, as over the whole city (k1583 D6): the traffic's ring holds that route whole
-    // `LOAD_AHEAD` before its lane comes within range (ADR-0115 B3c6d2); one not whole is a ghost's error naming it.
-    if (lane.then) [st.route, st.s, st.guest] = [lane.then.route, lane.then.s + (st.s - lane.length), true];
-    else [st.s, st.v] = [lane.length - 0.01, 0];
-  }
-  const on = TRAFFIC_ROUTES[st.route]!;
-  const next = lanePose(on, st.s, st.aside);
-  const y = roadY(ctx, on, next.x, next.z);
-  // Over the step's real time: the way it is seen to go, slowed or not.
-  v.velocity = { x: (next.x - v.position.x) / ctx.dt, y: 0, z: (next.z - v.position.z) / ctx.dt };
-  v.position = { x: next.x, y, z: next.z };
-  v.yaw = next.yaw;
-  // Its indicators for the picture (ADR-0134 stage 3): read off where it is now, the drive does not read them. Its next
-  // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
-  st.bend = nextBend(on, st.s, st.bend ?? null);
-  st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: !st.guest && !st.patrol, next: st.bend });
-  if (player) pushOut(player, v, ctx.session.driving !== null);
-  for (const b of ahead.near) pushOut(b, v);
 };
