@@ -128,6 +128,21 @@ const faces: Sheet = {
   ],
 };
 
+/** The head alone from every side (ADR-0132 E3b): the hairline, the ear, what hangs from it and the collar's edge. */
+const head: Sheet = {
+  width: 460,
+  height: 520,
+  columns: 4,
+  daylight: 1,
+  cells: [0, 35, 90, 140, 180, 220, 270, 325].map((a) => ({
+    label: `głowa ${a}°`,
+    camera: { headOf: "badany", distance: 1, angle: a, fov: 0.46 },
+    who: { badany: TALK },
+    steps: a === 0 ? 20 : 0,
+    keep: a > 0,
+  })),
+};
+
 const talk: Sheet = {
   width: 960,
   height: 540,
@@ -231,6 +246,7 @@ export const SHEETS = {
   obrot: [turn],
   pozy: [poses],
   miny: [faces],
+  glowa: [head],
   rozmowa: [talk],
   odleglosci: [afar(3), afar(10), afar(25)],
   szereg: [lineUp],

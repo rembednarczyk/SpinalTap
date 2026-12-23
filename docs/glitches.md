@@ -2378,18 +2378,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
 - Test przyjęcia: drive(14, 1081, 448, gracz (1067; 423)): żadne auto nie stoi dłużej niż 20 s
 
-### G-1085 Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
-- Ważność: S3 · Zasięg: parkingi z miejscami obok siebie (249 aut)
-- Opis: Punkt przy drzwiach, w którym klip wsiadania stawia Seki (1,24 m od bioder kierowcy w lewo), leży w obrysie auta na sąsiednim miejscu w 580 z 996 prób (sonda weryfikatora PR #1312, 3.12). Seki dochodzi do drzwi przez blachę sąsiada. Było tak przed #1312.
-- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: zgłoszone
-- Pakiet właściciela: sim (world/vehicle)
-
-### G-1086 Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
-- Ważność: S4 · Zasięg: 7 z 1192 prób (auta 134, 145, 287)
-- Opis: Dojście do drzwi (door-approach.ts, PR #1312) omija tylko obrys własnego auta; przy wolnym miejscu przy drzwiach droga wokół auta czasem przecina sąsiednie auto (sonda weryfikatora, 3.12). Bryły miasta też jej nie zatrzymują (różnica opisana w ADR-0097).
-- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: zgłoszone
-- Pakiet właściciela: sim (world/vehicle)
-
 ### G-1087 Zapis w trakcie dojścia do auta gubi drogę i czekanie
 - Ważność: S4 · Zasięg: zapis i wczytanie w czasie wsiadania
 - Opis: saved-cars.ts:51 zapisuje z aktu wsiadania tylko rodzaj i czas klipu. Po wczytaniu Seki od razu siedzi w aucie, bez dojścia i bez czekania przy drzwiach (weryfikator PR #1312, 3.12). Czas czekania ginął już wcześniej.
@@ -2397,13 +2385,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (world/vehicle)
 - 6.12 weryfikator #1440: dotyczy też radiowozu Tessenu; zapis w 1. kroku aktu wsiadania, po wczytaniu przebieg inny od kroku 0 (auto z ulicy tak samo, dx 7,7 m po 300 krokach).
 - 17.12 (ADR-0116 8a): dotyczy też zapisu tuż po kradzieży przy świadku: w kroku po wczytaniu Seki stoi 1,7 m dalej, heat.lastKnown się różni.
-
-### G-1088 Seki przechodzi przez własne auto z fizyką
-- Ważność: S3 · Zasięg: auta gracza zostawione w mieście
-- Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
-- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Audyt kodu 22.12 (ruch-swiat): ten sam brak sprawia, że roomFor nie widzi drugiego własnego auta i Seki wysiada w jego środku (sonda: 0,69 m od osi).
 
 ### G-1089 Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
 - Ważność: S4 · Zasięg: przechodnie wyglądu 3 i 4 (1,84 i 1,92 m)
@@ -3456,6 +3437,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine, packages/sim, packages/persistence
 - Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
+- 23.12 (ADR-0125 4b2c, #2053): pkt 1, 3 i 4 naprawione z testami (fist-clips, knockdown-death); w pkt 3 powalenie wracało po podniesieniu ciała z ragdolla (stawy do 2,3 m od miejsca). Zostaje pkt 2: wczytanie w powaleniu, przy najbliższym podbiciu wersji zapisu.
 
 ### G-1367 ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
 - Ważność: S3 · Zasięg: lokalny · Koszt: mały
@@ -4095,13 +4077,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (18.12)
 - Pakiet właściciela: tools/osm-import
 - T-409 (przegląd kuratora 18.12): lewa krawędź do 2,4 m na trawniku pasa dzielącego przy z −23…+3, także rampa na w1411192100; chodnik 0,4–1,5 m na pasie dzielącym przy z +4…+40.
-
-### G-1520 Efekt heat w rendererze nie włącza się po wczytaniu pościgu
-- Ważność: S4 · Zasięg: gra wczytana z heat > 0
-- Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
-- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone (18.12)
-- Pakiet właściciela: app
-- Podział na paczki 22.12: naturalne miejsce naprawy to HudSync.reset (jak przy overdrive); #2001 już scalony, więc idzie razem z następnym zleceniem w tym pliku.
 
 ### G-1523 Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
 - Ważność: S4 · Zasięg: Podwale, w1411192100 przy szwie (z ok. −32…−20)
@@ -5734,14 +5709,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1972 Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
-- Ważność: S3 · Zasięg: mały
-- Opis: Autor G-1933 (22.12): w 4 z 8 aut w ciasnej zatoce po włamaniu gra pokazuje podpowiedź wysiadania, a Seki zostaje w środku (exitSide i roomFor w vehicle-system.ts). Paczka z G-1088, G-1085, G-1086 i ADR-0136 etapy 1 i 11. Test przyjęcia: wysiada przodem, tyłem albo obok sąsiedniego auta, gdy obie strony są zastawione.
-- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: potwierdzone (22.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Weryfikator #2006 (22.12): potwierdzone w kodzie, canGetOut nie woła exitSide, więc podpowiedź nie zna zastawionych stron.
-- Etap 1 ADR-0136 (23.12): wysiada przodem, tyłem albo za sąsiednim autem do 4 m od boku; podpowiedź (canGetOut) dalej nie pyta o miejsce, więc widać ją także w aucie otoczonym ścianami.
-
 ### G-1973 Zryw za kierownicą daje chwilę nietykalności
 - Ważność: S3 · Zasięg: mały
 - Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
@@ -5796,24 +5763,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Toasty rysuje tylko HUD (packages/ui/src/hud/hud.tsx:236), a HUD nie jest montowany na ekranach title i loading (packages/ui/src/game-ui.tsx:62). loadAsync i importAsync zgłaszają wynik wyłącznie toastem (packages/app/src/controllers/save-controller.ts:90-95, 181-184). Dotyczy też komunikatu o udanym imporcie. Nieodtworzone. Osobne zlecenie obok H1 (plan, tabela C).
 - Status: zgłoszone
 - Pakiet właściciela: ui, app
-
-### G-1990 Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej gry
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: loadAsync po await bezwarunkowo woła restore (packages/app/src/controllers/save-controller.ts:170-178); quitToTitle unieważnia tylko ekran ładowania (session-flow.ts:92-98). Przyciski w death-screen.tsx:17, 20 i pause-menu.tsx:44 nie patrzą na busy. To samo start-save-controller.ts:37-48, które podczas zapisu nie ustawia busy. Okno to czas odczytu z IndexedDB. Nieodtworzone. Plan H1: etap P4.
-- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone
-- Pakiet właściciela: app
-
-### G-1993 Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzyczasie
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: tiles.bring(stop).then(ride) czyta sim() dopiero po dojściu kafli (packages/app/src/controllers/metro-controller.ts:114, 124); reset zwalnia kafle, ale nie unieważnia obietnicy (156-168). Poza kioskiem symulacja odrzuca bilet z toastem i dźwiękiem odmowy, przy kiosku pobiera opłatę i rusza (packages/sim/src/world/metro-ride.ts). Wąskie okno, nieodtworzone. Plan H1: etap P4.
-- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone
-- Pakiet właściciela: app
-
-### G-1994 Komunikat „Autozapis” ze starej gry pojawia się w nowej
-- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
-- Opis: flush woła view.saved() po await bez sprawdzenia gry (packages/app/src/controllers/autosave-controller.ts:140), a reset (94-101) nie unieważnia trwającego zapisu. Nieodtworzone. Plan H1: etap P4.
-- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone
-- Pakiet właściciela: app
 
 ### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
@@ -5996,10 +5945,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 
 ### G-2035 Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni względem przodu postaci
-- Ważność: S3 · Zasięg: mężczyźni w postoju, m.in. Mori
+- Ważność: S2 · Zasięg: mężczyźni w postoju, m.in. Mori
 - Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
-- Status: zgłoszone
+- Status: w naprawie (fix/postawy-walki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
+- Widać na ekranie (23.12, arkusze ciosów 4b2b1): bez celowania tułów obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM), z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią. Ważność podniesiona do S2, naprawa razem z G-2051 i G-2052.
 
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
@@ -6063,11 +6013,47 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
-### G-2046 Test gps-tiles-session wrażliwy na obciążenie maszyny
-- Ważność: S4 · Zasięg: testy packages/app, waitFor 1 s
-- Opis: Padł w pierwszym biegu test:related przy obciążonej maszynie (H1 P3+P4), potem 3 z 3 zielone sam i w całym biegu. waitFor czeka 1 s zegara ściennego.
+### G-2047 Komunikat o przeładowaniu w ustawieniach leży pod ekranem telefonu
+- Ważność: S3 · Zasięg: ustawienia ogólne na 667 × 375, po zmianie jakości grafiki albo tekstur postaci
+- Opis: Komunikat i przycisk „Przeładuj teraz” są na samym dole długiej listy, więc po wyborze gracz ich nie widzi, dopóki nie przewinie. Zachowanie sprzed #2051, znalazł weryfikator tej zmiany. Propozycja: komunikat pod zmienionym wierszem albo przyklejony do dołu panelu.
+- Status: potwierdzone
+- Pakiet właściciela: packages/ui
+
+### G-2048 Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
+- Ważność: S4 · Zasięg: panel ustawień, pad, 667 × 375
+- Opis: Stożek 45° w packages/ui/src/menus/use-screen-nav.ts pomija wiersze języka i jakości i staje na „Tekstury postaci”. Do jakości da się wrócić w górę. Znalazł weryfikator #2051.
+- Status: potwierdzone
+- Pakiet właściciela: packages/ui
+
+### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
+- Ważność: S4 · Zasięg: auto zastawione z obu stron
+- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
 - Status: zgłoszone
-- Pakiet właściciela: packages/app
+- Pakiet właściciela: packages/sim
+
+### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
+- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
+- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
+### G-2051 Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
+- Ważność: S2 · Zasięg: graczka w TPP z pięściami; od ADR-0125 4b2b1 także NPC bez broni przed ciosem i po nim
+- Opis: Klip fightIdle jest wypieczony bez hipsFrom stand, a poseFists nie stawia stóp na ziemi: kostki ok. 18 cm nad podłożem. U mężczyzn obrót postawy mnoży się z pochyleniem klipu stania i tułów leci w bok. W kucki stopy schodzą 4,6-5,6 cm pod ziemię. Arkusze ciosów z 23.12 (ganger, kaito, civilian).
+- Status: w naprawie (fix/postawy-walki)
+- Pakiet właściciela: engine (clips/fist-clips.ts, tools/animations)
+
+### G-2052 Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
+- Ważność: S3 · Zasięg: NPC trafiony w czasie własnego ciosu
+- Opis: startStagger w character-animation.ts zeruje rig.swing: dłoń strzelca przeskakuje 63-84 cm, głowa 17-52 cm. ADR-0125 „Przypadki brzegowe” chce wygaszenia jak przy zwykłym ciosie. Pomiar z weryfikacji 4b2b1, kopnięcie tak samo na main.
+- Status: w naprawie (fix/postawy-walki)
+- Pakiet właściciela: engine (character-animation.ts)
+
+### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
+- Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
+- Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
+- Status: zgłoszone
+- Pakiet właściciela: tools/test-time, packages/sim (testy)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
