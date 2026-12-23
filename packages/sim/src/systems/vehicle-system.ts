@@ -1,7 +1,7 @@
-import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable, wallEnergy, wreckEnergy } from "@seki/core";
+import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, isDrivable, wallEnergy, wreckEnergy } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
+import { type V3, attitude } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed } from "../world/vehicle/state";
 import { carOn } from "../world/vehicle/spawn";
 import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, startEnter, stepAct, stepDoor } from "../world/vehicle/car-act";
