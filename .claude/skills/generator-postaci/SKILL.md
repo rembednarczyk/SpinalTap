@@ -1,16 +1,22 @@
 ---
 name: generator-postaci
-description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2 i E2b, kroki 2–5, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
+description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2, E2b i E3, kroki 1–5, karta postaci z cytatami i dziennikiem prób, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
 ---
 
-# Generator postaci (etapy E1, E2 i E2b)
+# Generator postaci (etapy E1, E2, E2b i E3)
 
-Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2), a na końcu podgląd i raport (E2b). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
+Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: krok 1 (etap E3), kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2), a na końcu podgląd i raport (E2b). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
+
+## Krok 1: karta postaci (E3)
+1. `tools/blender/characters/chars/<id>/karta.json` (wzór: `mori`): rola, zawód, wiek, cytaty z `ink` z plikiem i linią, jedna modyfikacja z powodem i poziomem, przeciwwskazania, ubranie, paleta, liczby głowy. Przy każdej liczbie `zrodlo`: próba, pomiar albo propozycja.
+2. `chars/<id>/dziennik.md`: każdy obieg to wiersz ze zmianą, wynikiem i przyczyną cofnięcia.
+3. **Warunek wyjścia:** `python3 -I tools/blender/characters/card.py <karta>` kończy się kodem 0. Gdy zmiana dialogu przesunie cytat, narzędzie podaje nową linię; popraw `linia` w karcie.
 
 ## Krok 2: sześć widoków referencji w SVG
-1. Plik `tools/blender/characters/chars/<id>/<styl>/views.svg`: sześć grup `<g id="front|back|left|right|top|bottom">`, każda w kwadracie 2000 × 2000 jednostek (1 jednostka = 1 mm ściany sześcianu 2,0 m). Grupę wolno przesunąć tylko `translate`, żeby ułożyć arkusz.
+0. Dla postaci z kartą: `python3 -I tools/blender/characters/sketch.py --card <karta>` rysuje cały plik z liczb karty i szablonu ciała (`--check` porównuje). Nie poprawiaj go ręcznie: zmień kartę. Punkty niżej to format pliku, także dla rysunku z innego źródła.
+1. Plik `tools/blender/characters/chars/<id>/views.svg`: sześć grup `<g id="front|back|left|right|top|bottom">`, każda w kwadracie 2000 × 2000 jednostek (1 jednostka = 1 mm ściany sześcianu 2,0 m). Grupę wolno przesunąć tylko `translate`, żeby ułożyć arkusz.
 2. Ramka: podłoga w wierszu 1950 (stopy), oś postaci w kolumnie 1000 w widokach przód i tył (piksel 1024 px to 1,953 mm). Góra obrazu: głowa w widokach bocznych, tył postaci w `top`, przód w `bottom`. Widok `left` patrzy z lewej strony postaci. Poza T: ramiona poziomo, łokcie i kolana proste.
-3. Kształty wypełnione kolorem, z `id` roli (`skin`, `hair`, `top`, `bottom`, `shoes`, `accessory`, `eye`, `brow`); kontury (stroke) nie liczą się. Późniejszy kształt leży nad wcześniejszym.
+3. Kształty wypełnione kolorem, z `id` zaczynającym się od roli (`skin`, `hair`, `top`, `bottom`, `shoes`, `accessory`, `eye`, `brow`); kontury (stroke) nie liczą się. Późniejszy kształt leży nad wcześniejszym.
 4. **Warunek wyjścia:** `views.py --ref views.svg --model <dowolny model> --out <katalog> --no-blend` kończy się kodem 0 albo 1 (nie 2), a `ref/<widok>.png` w katalogu wyjścia pokazują sześć widoków w ramce: `ref_box_mm` w `report.json` ma dół sylwetki przy 1950 mm w widokach bocznych (1949,2 mm przy 1024 px: maska bierze piksele po środkach, a podłoga wypada w wierszu 998,4).
 
 ## Krok 3: budowa części
