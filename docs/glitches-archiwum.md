@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2023 Pieniądze i lekarz od wszczepów noszą słowa z Cyberpunka (eddies, €$, ripperdoc)
+- Ważność: S3 · Zasięg: globalny
+- Opis: Teksty w i18n, dialogi, HUD, sklepy, metro i skaner mówią eddies i €$, a polskie raz eddies, raz kredyty. Decyzja użytkownika 22.12: złote (zł) i felczer (ang. sawbones). Klucze w kodzie i zapisy zostają.
+- Status: naprawione (23.12, 2037 scalony); wcześniej: w PR (#2037); wcześniej: w naprawie
+- Pakiet właściciela: packages/ui, packages/narrative, packages/app
+
 ### G-2015 Włosy przechodzą przez hełm
 - Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
 - Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
