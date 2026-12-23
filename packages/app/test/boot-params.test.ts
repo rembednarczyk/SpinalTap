@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BootParams, bootParams } from "../src/boot-params";
+import { type BootParams, bootParams, tryOuts } from "../src/boot-params";
 
 /** What the address asks of the start, out of `main.tsx` (god object hunt 22.12, H8). */
 
@@ -82,6 +82,12 @@ describe("bootParams", () => {
     expect(bootParams("?reference&look=full").look).toEqual(full);
     // Nothing it knows is the player's look, with no trial program at all.
     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
+  });
+
+  it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
+    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false }, coverPreview: "low" });
+    expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
+    expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
   });
 
   it("reads the crowd trial's variants (T0, `?tlum=`), each on its own seed and in control from the start", () => {

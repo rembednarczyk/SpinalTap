@@ -1,0 +1,332 @@
+{
+ "opis": "ADR-0143 P1: kontur postaci i brył przy ścianie, neony bez tuszu, podpięcie próby",
+ "testy": [
+  "packages/engine/test/painted-ink.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "odczyt świata w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "world: 0.985,",
+   "zamiana": "world: 0.94,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odczyt świata w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "world: 0.985,",
+   "zamiana": "world: 0.9985,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odczyt postaci w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "  figure: 0.8,",
+   "zamiana": "  figure: 0.72,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odczyt postaci w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "  figure: 0.8,",
+   "zamiana": "  figure: 0.88,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odczyt barwionego światłem w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "tinge: 0.7,",
+   "zamiana": "tinge: 0.64,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odczyt barwionego światłem w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "tinge: 0.7,",
+   "zamiana": "tinge: 0.76,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "czysty znacznik w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "pure: 0.1,",
+   "zamiana": "pure: 0.003,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "czysty znacznik w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "pure: 0.1,",
+   "zamiana": "pure: 0.3,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "styk brył w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "corner: 0.35,",
+   "zamiana": "corner: 0.175,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "styk brył w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "corner: 0.35,",
+   "zamiana": "corner: 1.05,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "styk ścian w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "flush: 0.04,",
+   "zamiana": "flush: 0.02,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "styk ścian w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "flush: 0.04,",
+   "zamiana": "flush: 0.12,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bieg powierzchni w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "run: 1.5,",
+   "zamiana": "run: 0.75,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bieg powierzchni w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "run: 1.5,",
+   "zamiana": "run: 4.5,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mieszanka 0.75 wąsko",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "[INK_MARK.figure * 0.75, 0.04]",
+   "zamiana": "[INK_MARK.figure * 0.75, 0.001]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mieszanka 0.75 x3",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "[INK_MARK.figure * 0.75, 0.04]",
+   "zamiana": "[INK_MARK.figure * 0.75, 0.120]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mieszanka 0.5 wąsko",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "[INK_MARK.figure * 0.5, 0.03]",
+   "zamiana": "[INK_MARK.figure * 0.5, 0.001]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mieszanka 0.5 x3",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "[INK_MARK.figure * 0.5, 0.03]",
+   "zamiana": "[INK_MARK.figure * 0.5, 0.090]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mieszanka 0.25 wąsko",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "[INK_MARK.figure * 0.25, 0.015]",
+   "zamiana": "[INK_MARK.figure * 0.25, 0.001]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mieszanka 0.25 x3",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "[INK_MARK.figure * 0.25, 0.015]",
+   "zamiana": "[INK_MARK.figure * 0.25, 0.045]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "własna głębia daleko x0.5",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "face: [0.005, 0.04],",
+   "zamiana": "face: [0.0025, 0.04],",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "własna głębia daleko x3",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "face: [0.005, 0.04],",
+   "zamiana": "face: [0.015, 0.04],",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "własna głębia blisko x0.5",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "face: [0.005, 0.04],",
+   "zamiana": "face: [0.005, 0.02],",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "własna głębia blisko x3",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "face: [0.005, 0.04],",
+   "zamiana": "face: [0.005, 0.12],",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znacznik postaci dzisiejszy 0.75",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "figure: 0.875, glow: 0",
+   "zamiana": "figure: 0.75, glow: 0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "postać jak ściana",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "if (c <= 0.0 || abs(inkKind(markAt(vUV + to)) - 1.0) < 0.5) continue;",
+   "zamiana": "if (c <= 0.0) continue;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kreska zawsze po stronie kierunku",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "&& level2 < 0.5) carries = step(d, dn);",
+   "zamiana": "&& level2 < 0.5) carries = step(k0, km);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ramka bez własnej głębi",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "room += (1.0 - inkTurn(n, at)) * (1.0 - step2);",
+   "zamiana": "room += 1.0 - inkTurn(n, at);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znacznik między pikselami",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "float markAt(vec2 uv) { return texture2D(textureSampler, (floor(uv / texel) + 0.5) * texel).a; }",
+   "zamiana": "float markAt(vec2 uv) { return texture2D(textureSampler, uv).a; }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przebieg bez tuszu",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": "painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null",
+   "zamiana": "painted: null",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tusz bez uniformów",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "      painted?.apply(effect);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tusz ginie po przełączeniu cienia",
+   "plik": "packages/engine/src/npr/line-art.ts",
+   "tekst": "lineDefines(on, this.encodedNormals, this.painted !== null)",
+   "zamiana": "lineDefines(on, this.encodedNormals, false)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zestaw miasta bez próby",
+   "plik": "packages/engine/src/npr/toon-material.ts",
+   "tekst": "env: this.env.bindingFor(\"cityKit\"), detail, look: this.cityLook }",
+   "zamiana": "env: this.env.bindingFor(\"cityKit\"), detail }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wieże bez moonlit w wierzchołku",
+   "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
+   "tekst": "  moonlit(position, uv2.y);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyldy mapy bez znacznika",
+   "plik": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "tekst": "deps.quality === \"low\" ? 512 : 1024, deps.materials.cityLook.ink)",
+   "zamiana": "deps.quality === \"low\" ? 512 : 1024)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyld bez znacznika",
+   "plik": "packages/engine/src/renderer/props.ts",
+   "tekst": "  if (inked) new LightMark(mat);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka bez mieszania",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "    if (inked) markThroughAdditive(m);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "nazwa": "alfa z całego szyldu",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "  gl_FragColor.a = tube;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka od rodzaju 1",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "step(2.5, kind) * step(kind, 3.5)",
+   "zamiana": "step(1.25, kind) * step(kind, 3.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rurka do rodzaju 10",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "step(2.5, kind) * step(kind, 3.5)",
+   "zamiana": "step(2.5, kind) * step(kind, 10.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon w prop-views bez próby",
+   "plik": "packages/engine/src/renderer/prop-views.ts",
+   "tekst": "buildNeon(scene, name, view, at, materials.cityLook.ink)",
+   "zamiana": "buildNeon(scene, name, view, at)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  }
+ ]
+}

@@ -212,8 +212,8 @@ export class BabylonRenderer implements RenderPort {
     options: RendererOptions = {},
   ) {
     const { scene } = stage;
-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look);
     const tier = qualityTier(stage.options.quality);
+    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
     const high = tier.shadowMap > 1024;
     // Before any material: the wet presets compile with the probe in them.
     const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];
@@ -254,7 +254,7 @@ export class BabylonRenderer implements RenderPort {
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
     // Line art must be attached before the grading pipeline so the ink gets graded too.
-    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null }) : null;
+    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null }) : null;
     if (this.lineArt) this.lineArt.geometryBuffer.renderTransparentMeshes = false;
     this.speedLines = new SpeedLines(scene, this.rig.camera);
     this.atmosphere = new Atmosphere(scene, NIGHT_RIG);
