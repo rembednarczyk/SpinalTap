@@ -1,5 +1,5 @@
 import type { GarmentMeshId } from "@seki/core";
-import { type AbstractMesh, type Mesh, MeshBuilder, MeshClass, type Scene, type TransformNode } from "../babylon";
+import { type AbstractMesh, type Mesh, MeshBuilder, MeshClass, type Scene, type TransformNode, type Vector3 } from "../babylon";
 import type { PresetName } from "../npr/presets";
 import type { CharacterRig } from "./character-rig";
 import type { SkinnedGarmentId } from "./garment-assets";
@@ -20,14 +20,25 @@ export interface AddOn {
   readonly rig: (rig: CharacterRig) => { parent: TransformNode; at: [number, number, number]; size: number };
   readonly model: { bone: AnchorBone; at: [number, number, number]; size: number };
   readonly shell?: (scene: Scene, name: string, meshes: readonly AbstractMesh[], body: TransformNode) => Mesh | null;
+  /** A hat: the height of a point over its rim, in the shape's own space (`hair-under.ts` cuts the model's hair there). */
+  readonly overRim?: (p: Vector3) => number;
 }
+
+/** The dome's place and cut: sunk by a share of its height, tilted back (radians), a share of the sphere from its top. */
+const DOME = { sink: 0.12, tilt: -0.28, slice: 0.56 } as const;
+
+/** Height over the plane of a dome's rim; a millimetre inside it, so nothing shows under the rim. */
+const overDome =
+  (h: number) =>
+  (p: Vector3): number =>
+    (p.y + h * DOME.sink) * Math.cos(DOME.tilt) + p.z * Math.sin(DOME.tilt) - h * Math.cos(Math.PI * DOME.slice) - 0.001;
 
 /** A dome: the top of a sphere, open below and seen from inside too, its front edge tilted up off the eyes. */
 const dome = (scene: Scene, name: string, w: number, h: number, d: number): Mesh => {
-  const m = MeshBuilder.CreateSphere(name, { diameterX: w, diameterY: h * 2, diameterZ: d, segments: 12, slice: 0.56, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+  const m = MeshBuilder.CreateSphere(name, { diameterX: w, diameterY: h * 2, diameterZ: d, segments: 12, slice: DOME.slice, sideOrientation: MeshClass.DOUBLESIDE }, scene);
   // Baked, so the mesh has no own transform and the rim sits near y = 0.
-  m.position.y = -h * 0.12;
-  m.rotation.x = -0.28;
+  m.position.y = -h * DOME.sink;
+  m.rotation.x = DOME.tilt;
   m.bakeCurrentTransformIntoVertices();
   return m;
 };
@@ -67,7 +78,9 @@ export const ADD_ONS: Readonly<Record<Exclude<GarmentMeshId, SkinnedGarmentId>, 
     preset: "gangerHood",
     build: (scene, name) => dome(scene, name, 0.2, 0.13, 0.23),
     rig: (r) => ({ parent: r.head, at: [0, 0.07, -0.015], size: 1.3 }),
-    model: { bone: "head", at: [0, 0.115, -0.015], size: 1.25 },
+    // Over the skull of the smallest model for its head (Seki's), which stood out through the shell at the forehead (G-2015).
+    model: { bone: "head", at: [0, 0.115, -0.01], size: 1.3 },
+    overRim: overDome(0.13),
   },
   "vest-plate": {
     preset: "cyberDark",

@@ -1,0 +1,113 @@
+{
+  "opis": "G-2015: włosy pod hełmem, zwolnienie siatek, wysokość cięcia, rozmiar i kreska hełmu",
+  "testy": [
+    "packages/engine/test/hair-under.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "włosy nie wracają po zdjęciu",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "for (const m of c.hidden) if (!m.isDisposed()) m.setEnabled(true);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "siatka cięcia niezwolniona",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "for (const m of c.rest) m.dispose();",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcie 2 cm za wysoko",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "Math.cos(Math.PI * DOME.slice) - 0.001;",
+      "zamiana": "Math.cos(Math.PI * DOME.slice) - 0.021;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcie 2 cm za nisko",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "Math.cos(Math.PI * DOME.slice) - 0.001;",
+      "zamiana": "Math.cos(Math.PI * DOME.slice) + 0.019;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapas milimetra ×0 (równo z brzegiem)",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "Math.cos(Math.PI * DOME.slice) - 0.001;",
+      "zamiana": "Math.cos(Math.PI * DOME.slice);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapas milimetra ×3",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "Math.cos(Math.PI * DOME.slice) - 0.001;",
+      "zamiana": "Math.cos(Math.PI * DOME.slice) - 0.003;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brak cięcia przy odejściu modelu",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "  dropModel(rig: CharacterRig): void {\n    this.hair.drop(rig);",
+      "zamiana": "  dropModel(rig: CharacterRig): void {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brak cięcia przy odejściu postaci",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "    this.attached.delete(rig);\n    this.hair.drop(rig);",
+      "zamiana": "    this.attached.delete(rig);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcie od nowa przy każdym wyglądzie",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "if (had && hat && had.meshes === meshes && had.overRim === hat.overRim) return had.rest;",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozmiar hełmu 1,25 jak przed zmianą",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "at: [0, 0.115, -0.01], size: 1.3 }",
+      "zamiana": "at: [0, 0.115, -0.01], size: 1.25 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozmiar hełmu 1,35",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "at: [0, 0.115, -0.01], size: 1.3 }",
+      "zamiana": "at: [0, 0.115, -0.01], size: 1.36 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "hełm 5 mm w tył",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "at: [0, 0.115, -0.01], size: 1.3 }",
+      "zamiana": "at: [0, 0.115, -0.015], size: 1.3 }",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "gruba kreska hełmu na modelu",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);",
+      "zamiana": "applyOutline(mesh);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kreska skalowana z hełmem",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "IMPORTED_OUTLINE_WIDTH / mesh.scaling.x",
+      "zamiana": "IMPORTED_OUTLINE_WIDTH",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "brzegowe trójkąty wyrzucone w całości",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "if (under !== next) poly.push(under ? put(a, b) : put(b, a));",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
