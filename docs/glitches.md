@@ -6011,6 +6011,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
+- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
+- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
