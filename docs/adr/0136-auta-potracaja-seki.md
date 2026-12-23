@@ -209,13 +209,15 @@ Uwagi do pomiaru:
 - **Uderzenie jest słabsze niż w §5.3** (z 2 m przy 50 km/h 41 zamiast 45 km/h), bo kierowca hamuje już, gdy Seki jest 0,35 m obok jego toru.
 
 **Bramka 5 rozstrzygnięta (22.12).** Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”. Próg 90% dotyczy tylko stania na pasie (zmierzone 100%, 16 HP wobec 17), a przechodzenie podaje się jako liczbę (66%). Bramki 1, 2 i 5 są spełnione, więc etapy od 6 mogą iść w kolejności niżej. Radiowozy powtarza się po etapie 4a.
+**Etap 1 zrobiony (23.12).** Styk z §2 dla aut z fizyką: `sim/src/world/vehicle/push-player.ts`. Wysiadanie z §3.3 (lewa, prawa, przód, tył, za sąsiednim autem do 4 m) i wsiadanie z miejsca z wolną drogą: `beside-car.ts`. `pushOut` ruchu sprawdza dla niej wysokość i ścianę. Wsiadanie w ciasnej zatoce: drzwi kierowcy z klipem, potem prawe od razu za kierownicę, a przy obu zastawionych z miejsca, w którym stoi (z miejsca 453 z 2039 prób na 712 autach z parkingów, zmierzone). Podpowiedź wysiadania dalej nie pyta o miejsce.
+
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
 
 | Kolejno | Etap | Rozmiar | Zależy od | Uwagi do plików |
 |---|---|---|---|---|
 | 1 | 0 dokończenie sondy (zrobione 22.12) | S | nic | `sim/test/audit/player-strike.audit.ts` |
-| 2 | 1 wypychanie z aut | M | nic | razem z G-1085, G-1086 i G-1088 |
+| 2 | 1 wypychanie z aut (zrobione 23.12) | M | nic | razem z G-1085, G-1086 i G-1088 |
 | 3 | 2 kontrakty | S | nic | `core/src/events/domain-events.ts` |
 | 4 | 3 przeniesienia | M | nic | dodatkowo `car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 108 ze 120 linii) |
 | 5 | 4a, potem 4b zwolniony czas | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |

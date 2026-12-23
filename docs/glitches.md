@@ -2005,6 +2005,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko przy G-953 (20.11): lookAhead nie sprawdza wysokości, więc auto staje przed ciałem stojącym 4 m nad pasem w obrysie (sonda); na rampie P−1 może hamować przed ludźmi z parkingu nad nią. pushOut gracza też nie patrzy na wysokość (gracza nad lub pod autem może zepchnąć).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Etap 1 ADR-0136 (23.12): pushOut gracza sprawdza już wysokość; zostaje lookAhead.
 
 ### G-955 Chodnik Lubartowskiej zapada się w przejście rampy E Alchemii
 - Ważność: S4 · Zasięg: Krakowskie, chodnik Lubartowskiej x 442,5–445, z 29–36
@@ -2380,13 +2381,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1085 Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
 - Ważność: S3 · Zasięg: parkingi z miejscami obok siebie (249 aut)
 - Opis: Punkt przy drzwiach, w którym klip wsiadania stawia Seki (1,24 m od bioder kierowcy w lewo), leży w obrysie auta na sąsiednim miejscu w 580 z 996 prób (sonda weryfikatora PR #1312, 3.12). Seki dochodzi do drzwi przez blachę sąsiada. Było tak przed #1312.
-- Status: zgłoszone
+- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 
 ### G-1086 Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
 - Ważność: S4 · Zasięg: 7 z 1192 prób (auta 134, 145, 287)
 - Opis: Dojście do drzwi (door-approach.ts, PR #1312) omija tylko obrys własnego auta; przy wolnym miejscu przy drzwiach droga wokół auta czasem przecina sąsiednie auto (sonda weryfikatora, 3.12). Bryły miasta też jej nie zatrzymują (różnica opisana w ADR-0097).
-- Status: zgłoszone
+- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: zgłoszone
 - Pakiet właściciela: sim (world/vehicle)
 
 ### G-1087 Zapis w trakcie dojścia do auta gubi drogę i czekanie
@@ -2400,7 +2401,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1088 Seki przechodzi przez własne auto z fizyką
 - Ważność: S3 · Zasięg: auta gracza zostawione w mieście
 - Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
-- Status: zgłoszone
+- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Audyt kodu 22.12 (ruch-swiat): ten sam brak sprawia, że roomFor nie widzi drugiego własnego auta i Seki wysiada w jego środku (sonda: 0,69 m od osi).
 
@@ -5736,9 +5737,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1972 Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
 - Ważność: S3 · Zasięg: mały
 - Opis: Autor G-1933 (22.12): w 4 z 8 aut w ciasnej zatoce po włamaniu gra pokazuje podpowiedź wysiadania, a Seki zostaje w środku (exitSide i roomFor w vehicle-system.ts). Paczka z G-1088, G-1085, G-1086 i ADR-0136 etapy 1 i 11. Test przyjęcia: wysiada przodem, tyłem albo obok sąsiedniego auta, gdy obie strony są zastawione.
-- Status: potwierdzone (22.12); wcześniej: zgłoszone
+- Status: w PR (23.12, ADR-0136 etap 1, gałąź fix/adr0136-e1-wypychanie); wcześniej: potwierdzone (22.12); wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Weryfikator #2006 (22.12): potwierdzone w kodzie, canGetOut nie woła exitSide, więc podpowiedź nie zna zastawionych stron.
+- Etap 1 ADR-0136 (23.12): wysiada przodem, tyłem albo za sąsiednim autem do 4 m od boku; podpowiedź (canGetOut) dalej nie pyta o miejsce, więc widać ją także w aucie otoczonym ścianami.
 
 ### G-1973 Zryw za kierownicą daje chwilę nietykalności
 - Ważność: S3 · Zasięg: mały
