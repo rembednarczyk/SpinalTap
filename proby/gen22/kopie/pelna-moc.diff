@@ -1,3 +1,341 @@
+diff --git a/docs/mutacje/adr0143-p1-kreska.json b/docs/mutacje/adr0143-p1-kreska.json
+new file mode 100644
+index 00000000..dafaf1c6
+--- /dev/null
++++ b/docs/mutacje/adr0143-p1-kreska.json
+@@ -0,0 +1,332 @@
++{
++ "opis": "ADR-0143 P1: kontur postaci i brył przy ścianie, neony bez tuszu, podpięcie próby",
++ "testy": [
++  "packages/engine/test/painted-ink.test.ts"
++ ],
++ "mutacje": [
++  {
++   "nazwa": "odczyt świata w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "world: 0.985,",
++   "zamiana": "world: 0.94,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "odczyt świata w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "world: 0.985,",
++   "zamiana": "world: 0.9985,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "odczyt postaci w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "  figure: 0.8,",
++   "zamiana": "  figure: 0.72,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "odczyt postaci w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "  figure: 0.8,",
++   "zamiana": "  figure: 0.88,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "odczyt barwionego światłem w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "tinge: 0.7,",
++   "zamiana": "tinge: 0.64,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "odczyt barwionego światłem w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "tinge: 0.7,",
++   "zamiana": "tinge: 0.76,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "czysty znacznik w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "pure: 0.1,",
++   "zamiana": "pure: 0.003,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "czysty znacznik w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "pure: 0.1,",
++   "zamiana": "pure: 0.3,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "styk brył w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "corner: 0.35,",
++   "zamiana": "corner: 0.175,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "styk brył w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "corner: 0.35,",
++   "zamiana": "corner: 1.05,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "styk ścian w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "flush: 0.04,",
++   "zamiana": "flush: 0.02,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "styk ścian w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "flush: 0.04,",
++   "zamiana": "flush: 0.12,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "bieg powierzchni w dół",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "run: 1.5,",
++   "zamiana": "run: 0.75,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "bieg powierzchni w górę",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "run: 1.5,",
++   "zamiana": "run: 4.5,",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "mieszanka 0.75 wąsko",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "[INK_MARK.figure * 0.75, 0.04]",
++   "zamiana": "[INK_MARK.figure * 0.75, 0.001]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "mieszanka 0.75 x3",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "[INK_MARK.figure * 0.75, 0.04]",
++   "zamiana": "[INK_MARK.figure * 0.75, 0.120]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "mieszanka 0.5 wąsko",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "[INK_MARK.figure * 0.5, 0.03]",
++   "zamiana": "[INK_MARK.figure * 0.5, 0.001]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "mieszanka 0.5 x3",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "[INK_MARK.figure * 0.5, 0.03]",
++   "zamiana": "[INK_MARK.figure * 0.5, 0.090]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "mieszanka 0.25 wąsko",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "[INK_MARK.figure * 0.25, 0.015]",
++   "zamiana": "[INK_MARK.figure * 0.25, 0.001]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "mieszanka 0.25 x3",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "[INK_MARK.figure * 0.25, 0.015]",
++   "zamiana": "[INK_MARK.figure * 0.25, 0.045]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "własna głębia daleko x0.5",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "face: [0.005, 0.04],",
++   "zamiana": "face: [0.0025, 0.04],",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "własna głębia daleko x3",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "face: [0.005, 0.04],",
++   "zamiana": "face: [0.015, 0.04],",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "własna głębia blisko x0.5",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "face: [0.005, 0.04],",
++   "zamiana": "face: [0.005, 0.02],",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "własna głębia blisko x3",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "face: [0.005, 0.04],",
++   "zamiana": "face: [0.005, 0.12],",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "znacznik postaci dzisiejszy 0.75",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "figure: 0.875, glow: 0",
++   "zamiana": "figure: 0.75, glow: 0",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "postać jak ściana",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "if (c <= 0.0 || abs(inkKind(markAt(vUV + to)) - 1.0) < 0.5) continue;",
++   "zamiana": "if (c <= 0.0) continue;",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "kreska zawsze po stronie kierunku",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "&& level2 < 0.5) carries = step(d, dn);",
++   "zamiana": "&& level2 < 0.5) carries = step(k0, km);",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "ramka bez własnej głębi",
++   "plik": "packages/engine/src/npr/painted-ink.ts",
++   "tekst": "room += (1.0 - inkTurn(n, at)) * (1.0 - step2);",
++   "zamiana": "room += 1.0 - inkTurn(n, at);",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "znacznik między pikselami",
++   "plik": "packages/engine/src/npr/line-art.ts",
++   "tekst": "float markAt(vec2 uv) { return texture2D(textureSampler, (floor(uv / texel) + 0.5) * texel).a; }",
++   "zamiana": "float markAt(vec2 uv) { return texture2D(textureSampler, uv).a; }",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "przebieg bez tuszu",
++   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
++   "tekst": "painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null",
++   "zamiana": "painted: null",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts"
++   ]
++  },
++  {
++   "nazwa": "tusz bez uniformów",
++   "plik": "packages/engine/src/npr/line-art.ts",
++   "tekst": "      painted?.apply(effect);\n",
++   "zamiana": "",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts"
++   ]
++  },
++  {
++   "nazwa": "tusz ginie po przełączeniu cienia",
++   "plik": "packages/engine/src/npr/line-art.ts",
++   "tekst": "lineDefines(on, this.encodedNormals, this.painted !== null)",
++   "zamiana": "lineDefines(on, this.encodedNormals, false)",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts"
++   ]
++  },
++  {
++   "nazwa": "zestaw miasta bez próby",
++   "plik": "packages/engine/src/npr/toon-material.ts",
++   "tekst": "env: this.env.bindingFor(\"cityKit\"), detail, look: this.cityLook }",
++   "zamiana": "env: this.env.bindingFor(\"cityKit\"), detail }",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts"
++   ]
++  },
++  {
++   "nazwa": "wieże bez moonlit w wierzchołku",
++   "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
++   "tekst": "  moonlit(position, uv2.y);\n",
++   "zamiana": "",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts"
++   ]
++  },
++  {
++   "nazwa": "szyldy mapy bez znacznika",
++   "plik": "packages/engine/src/renderer/mapcity/map-look.ts",
++   "tekst": "deps.quality === \"low\" ? 512 : 1024, deps.materials.cityLook.ink)",
++   "zamiana": "deps.quality === \"low\" ? 512 : 1024)",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts"
++   ]
++  },
++  {
++   "nazwa": "szyld bez znacznika",
++   "plik": "packages/engine/src/renderer/props.ts",
++   "tekst": "  if (inked) new LightMark(mat);\n",
++   "zamiana": "",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/light-mark.test.ts"
++   ]
++  },
++  {
++   "nazwa": "rurka bez mieszania",
++   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
++   "tekst": "    if (inked) markThroughAdditive(m);\n",
++   "zamiana": "",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/light-mark.test.ts"
++   ]
++  },
++  {
++   "nazwa": "alfa z całego szyldu",
++   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
++   "tekst": "  gl_FragColor.a = tube;\n",
++   "zamiana": "",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/light-mark.test.ts"
++   ]
++  },
++  {
++   "nazwa": "rurka od rodzaju 1",
++   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
++   "tekst": "step(2.5, kind) * step(kind, 3.5)",
++   "zamiana": "step(1.25, kind) * step(kind, 3.5)",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/light-mark.test.ts"
++   ]
++  },
++  {
++   "nazwa": "rurka do rodzaju 10",
++   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
++   "tekst": "step(2.5, kind) * step(kind, 3.5)",
++   "zamiana": "step(2.5, kind) * step(kind, 10.5)",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/light-mark.test.ts"
++   ]
++  },
++  {
++   "nazwa": "neon w prop-views bez próby",
++   "plik": "packages/engine/src/renderer/prop-views.ts",
++   "tekst": "buildNeon(scene, name, view, at, materials.cityLook.ink)",
++   "zamiana": "buildNeon(scene, name, view, at)",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/city-look-wiring.test.ts",
++    "packages/engine/test/light-mark.test.ts"
++   ]
++  }
++ ]
++}
 diff --git a/docs/mutacje/adr0143-p1-wzory.json b/docs/mutacje/adr0143-p1-wzory.json
 new file mode 100644
 index 00000000..2229724c
@@ -317,6 +655,46 @@ index 73959a83..37d819e7 100644
 +
 +/** The parts a renderer can show: the ink is the line-art pass's, so without the pass (Low) the materials must not mark their alpha for it. */
 +export const shownLook = (look: CityLook | undefined, lineArt: boolean): CityLook => (look ? { ...look, ink: look.ink && lineArt } : TODAY_LOOK);
+diff --git a/packages/engine/src/npr/light-mark.ts b/packages/engine/src/npr/light-mark.ts
+new file mode 100644
+index 00000000..82ba06e8
+--- /dev/null
++++ b/packages/engine/src/npr/light-mark.ts
+@@ -0,0 +1,34 @@
++import { Constants, type Material, MaterialPluginBase } from "../babylon";
++import { INK_MARK } from "./painted-ink";
++
++/**
++ * Marks a sign's Babylon material as a light for the painted ink (ADR-0143, `INK_MARK`), as the toon shader marks its own
++ * lights: the pass then draws the sign's outline on the wall round it and not over its frame. Only the alpha written into
++ * the scene's target changes; the material's own stays 1, since the glow layer dims a sign by it.
++ */
++export class LightMark extends MaterialPluginBase {
++  constructor(material: Material) {
++    super(material, "LightMark", 200, undefined, true, true);
++  }
++
++  override getClassName(): string {
++    return "LightMark";
++  }
++
++  override getCustomCode(shaderType: string): Record<string, string> | null {
++    return shaderType === "fragment" ? { CUSTOM_FRAGMENT_MAIN_END: `gl_FragColor.a = ${INK_MARK.glow.toFixed(1)};` } : null;
++  }
++}
++
++/** The blend factors of `markThroughAdditive` (GL: ONE, ONE, ZERO, ONE_MINUS_SRC_ALPHA): the colours add up, the target's alpha is what the source's leaves of it. */
++export const MARK_BLEND = [1, 1, 0, Constants.GL_ALPHA_FUNCTION_ONE_MINUS_SRC_ALPHA] as const;
++
++/**
++ * The same for a material that adds its light over what stands behind it (the tubes of `map-signs`): alpha 1 out of its
++ * shader takes the mark down to a light's, 0 leaves it. Babylon has no blend mode with these factors, so they go in at each
++ * bind over a mode no other material has: the mode's own would come back only with a change of it.
++ */
++export const markThroughAdditive = (m: Material): void => {
++  m.alphaMode = Constants.ALPHA_ONEONE_ONEZERO;
++  m.onBindObservable.add(() => m.getScene().getEngine().alphaState.setAlphaBlendFunctionParameters(...MARK_BLEND));
++};
 diff --git a/packages/engine/src/npr/line-art.ts b/packages/engine/src/npr/line-art.ts
 index 7ada6b55..c3880cdc 100644
 --- a/packages/engine/src/npr/line-art.ts
@@ -981,10 +1359,10 @@ index 1c93c95e..5ac5287f 100644
        return m;
 diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
 new file mode 100644
-index 00000000..0d867501
+index 00000000..4f1c1fb1
 --- /dev/null
 +++ b/packages/engine/src/npr/toon-rooms.ts
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,270 @@
 +import { SHOPS_GLSL } from "./toon-shops";
 +
 +/**
@@ -1010,8 +1388,6 @@ index 00000000..0d867501
 +  far: 64,
 +  /** How deep the pane lies in the wall (m): homes, shops, and the courtyard's gate and a pulled shutter. */
 +  reveal: [0.2, 0.14, 0.26],
-+  /** How much of the wall's light the reveal of an unlit opening loses at night. */
-+  unlit: 0.6,
 +  /** How deep a home's room is (m), give or take a quarter. */
 +  depth: 3.4,
 +  /** Shares of the lit homes with curtains, with a drawn blind, with somebody standing in them and with a bookcase. */
@@ -1209,8 +1585,6 @@ index 00000000..0d867501
 +  float tx = s.x > 0.0 ? (pane.z - at.x) / max(s.x, 1e-4) : (pane.x - at.x) / min(s.x, -1e-4);
 +  float ty = s.y > 0.0 ? (pane.w - at.y) / max(s.y, 1e-4) : (pane.y - at.y) / min(s.y, -1e-4);
 +  float tone = ty < tx ? (s.y > 0.0 ? 0.18 : 0.75) : (s.x > 0.0 ? 0.4 : 0.22);
-+  // By night an unlit opening is a dark hole in the wall, its reveal too.
-+  tone *= 1.0 - ${f(L.unlit)} * night * (1.0 - lit);
 +  vec3 col = wall * tone + light * lit * night * (ty < tx ? 0.5 : 0.38) * smoothstep(-0.5 * deep, deep, min(tx, ty));
 +  float self = 0.0;
 +  if (open > -px) {
@@ -1937,13 +2311,14 @@ index 88011765..83b40fa8 100644
    plane.material = mat;
 diff --git a/packages/engine/test/city-look-wiring.test.ts b/packages/engine/test/city-look-wiring.test.ts
 new file mode 100644
-index 00000000..d28d5672
+index 00000000..b9d7f5a6
 --- /dev/null
 +++ b/packages/engine/test/city-look-wiring.test.ts
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,140 @@
 +import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 +import type { Effect } from "@babylonjs/core/Materials/effect";
 +import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
++import type { EntityId } from "@seki/core";
 +import { describe, expect, it } from "vitest";
 +import { RawTexture } from "../src/babylon";
 +import { TODAY_LOOK, shownLook } from "../src/npr/city-look";
@@ -2023,25 +2398,30 @@ index 00000000..d28d5672
 +    // Medium builds no contact shade; with one, the pass is compiled anew each time it goes off and on.
 +    const [inked, todays] = [made(FULL, quality).lineArt!, made(undefined, quality).lineArt!];
 +    expect(inked.hasContactShade).toBe(quality === "high");
-+    const compiled = (art: LineArt, change = (): void => {}) => {
-+      const seen: string[] = [];
-+      const real = art.postProcess.updateEffect.bind(art.postProcess);
-+      art.postProcess.updateEffect = (defines, ...rest) => (seen.push(defines ?? ""), real(defines, ...rest));
-+      change();
-+      art.postProcess.updateEffect = real;
-+      return seen;
++    // What the pass was made with, and after a change of the setting what it was compiled with last.
++    const compiled = (art: LineArt): string => {
++      const p = art.postProcess as unknown as { _postProcessDefines?: string | null; _effectWrapper: { options: { defines: string } } };
++      return p._postProcessDefines ?? p._effectWrapper.options.defines;
 +    };
-+    const first = (art: LineArt) => (art.postProcess as unknown as { _postProcessDefines: string | null })._postProcessDefines ?? "";
 +    const word = new RegExp(`^#define ${PAINTED_INK}$`, "m");
-+    expect(first(inked)).toMatch(word);
-+    expect(first(todays)).not.toMatch(word);
-+    for (const on of quality === "high" ? [false, true] : []) {
-+      const [now, today] = [inked, todays].map((art) => compiled(art, () => art.setContactShade(on)));
-+      expect(now).toHaveLength(1);
-+      expect(now![0]).toMatch(word);
-+      expect(today![0]).not.toMatch(word);
-+      expect(/^#define SHADED$/m.test(now![0]!)).toBe(on);
++    for (const on of quality === "high" ? [true, false, true] : [false]) {
++      for (const art of [inked, todays]) art.setContactShade(on);
++      expect(compiled(inked)).toMatch(word);
++      expect(compiled(todays)).not.toMatch(word);
++      for (const art of [inked, todays]) expect(/^#define SHADED$/m.test(compiled(art))).toBe(on);
 +    }
++  });
++
++  it("tells a neon sign that comes into the game that it is a light, with the ink on", () => {
++    const sign = (look: RendererOptions["look"]) => {
++      const r = nullRenderer(look ? { look } : {});
++      r.spawn(7 as EntityId, { kind: "neon", size: { x: 2, y: 1, z: 0.1 }, color: "#ffb000", facing: "z-" }, { position: { x: 0, y: 3, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
++      const { stage } = r as unknown as { stage: Stage };
++      return stage.scene.getMaterialByName("e7-mat")!.pluginManager?.getPlugin("LightMark") ?? null;
++    };
++    expect(sign(FULL)).not.toBeNull();
++    expect(sign(undefined)).toBeNull();
++    expect(sign({ ...FULL, ink: false })).toBeNull();
 +  });
 +
 +  it("sets the ink's uniforms each time the pass is drawn, and none of them in the player's game", () => {
@@ -2170,10 +2550,10 @@ index 00000000..8073b140
 +});
 diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
 new file mode 100644
-index 00000000..848961f4
+index 00000000..a9dab2d4
 --- /dev/null
 +++ b/packages/engine/test/city-rooms.test.ts
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,318 @@
 +import { mulberry32 } from "@seki/core";
 +import { describe, expect, it } from "vitest";
 +import { FACADE_GLSL } from "../src/npr/toon-city";
@@ -2418,27 +2798,6 @@ index 00000000..848961f4
 +    expect(jambs(true)).toBeGreaterThan(0.8);
 +    expect(jambs(true)).toBeLessThan(1.6);
 +    expect(jambs(false)).toBeLessThan(0.5);
-+  });
-+
-+  it("leave the reveal of an unlit window dark at night, lit by the day as the wall is, and that of a lit one as it was", () => {
-+    // The same spots of the jamb by night and by day: what an unlit one loses of the wall's light is the night's.
-+    let [unlit, dark] = [0, 0];
-+    for (let s = 1; s < 256; s += 5) for (let c = 0; c < 6; c++) {
-+      const spot = (night: number) => at([(c + 0.7) * 3 - 0.05, 5.6], wallMeta(3.2, 3, 1, s / 256), 6, 0.7, 0, night);
-+      const [night, day] = [spot(1), spot(0)];
-+      if (night.mask < 0.5 || night.glow > 0) continue;
-+      if (night.todayGlow > 0.5) expect(luma(night.now)).toBeGreaterThan(luma(day.now));
-+      else {
-+        unlit++;
-+        expect(luma(night.now) / luma(day.now)).toBeCloseTo(1 - ROOM_LOOK.unlit, 6);
-+        // Under the 0.12 the ADR counts as shadow, on a wall of 0.45: brighter than any by the clinic at 22:00.
-+        if (0.45 * (luma(night.now) / luma(WALL)) < 0.12) dark++;
-+      }
-+    }
-+    expect(unlit).toBeGreaterThan(20);
-+    expect(dark).toBe(unlit);
-+    // No black hole either: the jamb still tells from the pane.
-+    expect(ROOM_LOOK.unlit).toBeLessThan(0.75);
 +  });
 +
 +  it("take the way along the wall from the picture, whichever end the wall starts at", () => {
@@ -2892,12 +3251,81 @@ index 00000000..f776aad2
 +  }
 +  return fail(`${signature} not closed`);
 +};
+diff --git a/packages/engine/test/light-mark.test.ts b/packages/engine/test/light-mark.test.ts
+new file mode 100644
+index 00000000..c4afc76d
+--- /dev/null
++++ b/packages/engine/test/light-mark.test.ts
+@@ -0,0 +1,63 @@
++import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
++import { describe, expect, it } from "vitest";
++import { Constants, type Mesh, RawTexture, Scene, type StandardMaterial, Vector3 } from "../src/babylon";
++import { LightMark, MARK_BLEND } from "../src/npr/light-mark";
++import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
++import { MAP_SIGNS_FRAGMENT, MapSignMaterial } from "../src/renderer/mapcity/map-signs";
++import { buildNeon } from "../src/renderer/props";
++import { glslProgram, preprocess } from "./glsl-functions";
++import "./fixtures/null-renderer";
++
++/** How the signs whose materials are not the toon shader's tell the painted ink that they are lights (ADR-0143). */
++
++const scene = new Scene(new NullEngine());
++const neon = (inked?: boolean) => {
++  const view = buildNeon(scene, `neon-${inked}`, { kind: "neon", size: { x: 2, y: 1, z: 0.1 }, color: "#ffb000", facing: "z-" }, new Vector3(0, 3, 0), inked);
++  return (view.glowing[0] as Mesh).material as StandardMaterial;
++};
++const markOf = (m: StandardMaterial) => m.pluginManager?.getPlugin("LightMark") as LightMark | null | undefined;
++
++describe("the lights' mark on the signs", () => {
++  it("is on a neon sign of the painted look and on none of the player's game", () => {
++    expect(markOf(neon())).toBeFalsy();
++    expect(markOf(neon(false))).toBeFalsy();
++    const m = neon(true);
++    expect(markOf(m)).toBeInstanceOf(LightMark);
++    expect(markOf(m)!.getCustomCode("fragment")).toEqual({ CUSTOM_FRAGMENT_MAIN_END: `gl_FragColor.a = ${INK_MARK.glow.toFixed(1)};` });
++    expect(markOf(m)!.getCustomCode("vertex")).toBeNull();
++    // The glow layer dims a sign by its material's alpha, and one under 1 would be drawn among the glass.
++    expect(m.alpha).toBe(1);
++    expect(m.needAlphaBlending()).toBeFalsy();
++  });
++
++  it("goes through the additive signs by their blend: a tube's alpha takes the wall's mark away, the rest leaves it", () => {
++    const texture = () => RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, scene);
++    const today = new MapSignMaterial(scene, texture()).material;
++    expect(today.alphaMode).toBe(Constants.ALPHA_ONEONE);
++    expect(today.options.defines).not.toContain(PAINTED_INK);
++    const { material } = new MapSignMaterial(scene, texture(), 1024, true);
++    expect(material.options.defines).toContain(PAINTED_INK);
++    // A mode of its own, so that the next additive material sets its own factors again.
++    expect(material.alphaMode).not.toBe(Constants.ALPHA_ONEONE);
++    const set: number[][] = [];
++    (scene.getEngine().alphaState as { setAlphaBlendFunctionParameters: (...args: number[]) => void }).setAlphaBlendFunctionParameters = (...args) => set.push(args);
++    material.onBindObservable.notifyObservers(null!);
++    today.onBindObservable.notifyObservers(null!);
++    expect(set).toEqual([[...MARK_BLEND]]);
++    // GL: ONE 1, ZERO 0, ONE_MINUS_SRC_ALPHA 771.
++    expect(MARK_BLEND).toEqual([1, 1, 0, 771]);
++  });
++
++  it("is written by the tubes under the cornices alone, near and far kinds of them alike", () => {
++    expect(preprocess(MAP_SIGNS_FRAGMENT, [])).not.toMatch(/tube/);
++    const inked = preprocess(MAP_SIGNS_FRAGMENT, [PAINTED_INK]);
++    const written = inked.split("\n").filter((l) => /gl_FragColor/.test(l)).map((l) => l.trim());
++    expect(written).toEqual(["gl_FragColor = vec4(col * a, a);", "gl_FragColor.a = tube;"]);
++    const tube = /float tube = (.*);/.exec(inked)![1]!;
++    const of = glslProgram(`float tubeOf(float kind) { return ${tube}; }`, [], {});
++    // The kinds as the shader tells them apart: 3 is a tube.
++    expect([0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15].map((k) => of.call("tubeOf", [k]).value)).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
++    // It is taken after the near-only kinds have lost their offset.
++    expect(inked.indexOf("float tube")).toBeGreaterThan(inked.indexOf("kind -="));
++  });
++});
 diff --git a/packages/engine/test/painted-ink.test.ts b/packages/engine/test/painted-ink.test.ts
 new file mode 100644
-index 00000000..2cfc628c
+index 00000000..c10c4a03
 --- /dev/null
 +++ b/packages/engine/test/painted-ink.test.ts
-@@ -0,0 +1,451 @@
+@@ -0,0 +1,469 @@
 +import { describe, expect, it } from "vitest";
 +import { type Camera, Matrix, Vector3 } from "../src/babylon";
 +import { LINE_ART_FRAGMENT } from "../src/npr/line-art";
@@ -2905,7 +3333,7 @@ index 00000000..2cfc628c
 +import { INK, INK_MARK, INK_READ, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
 +import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 +import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
-+import { type Value, glslProgram, preprocess } from "./glsl-functions";
++import { type Value, functionText, glslProgram, preprocess } from "./glsl-functions";
 +
 +/** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-functions.ts`) over drawn-up buffers. */
 +
@@ -2990,6 +3418,23 @@ index 00000000..2cfc628c
 +    for (const [at, by] of INK_READ.mixes) for (const side of [-1, 1]) expect([kind(at + side * (by - 0.002)), kind(at + side * (by + 0.002))], `${at}`).toEqual([1, 2]);
 +  });
 +
++  it("reads the mark of one pixel, also where a line's step ends between two", () => {
++    // At 1080 lines a ring is a pixel and a half: the filter would mix the light at 7 with the wall at 8 into another mark.
++    const marks = Array.from({ length: 16 }, (_, x) => (x < 8 ? INK_MARK.glow : 1));
++    const filtered = (uv: Value): number => {
++      const x = (uv as number[])[0]! * 16 - 0.5;
++      const [low, part] = [Math.floor(x), x - Math.floor(x)];
++      return marks[low]! * (1 - part) + marks[Math.min(low + 1, 15)]! * part;
++    };
++    for (const defines of [[PAINTED_INK], [PAINTED_INK, "SHADED"]]) {
++      const program = glslProgram(functionText(preprocess(LINE_ART_FRAGMENT, defines), "float markAt("), [], { texture2D: (_, uv) => [0, 0, 0, filtered(uv!)] });
++      for (const x of [2, 6.6, 7.4, 7.9, 8.1, 8.6, 12]) {
++        const mark = program.call("markAt", [[x / 16, 0.5]], { texel: [1 / 16, 1 / 16], textureSampler: 0, colorSampler: 0 }).value;
++        expect(mark, `${x}`).toBe(marks[Math.floor(x)]);
++      }
++    }
++  });
++
 +  it("leaves the wall clean behind a passer-by who stands by it, seen from 10 and from 15 m", () => {
 +    // Somebody 11 pixels wide whose normals turn from edge to edge, before a wall, a lit pane from y = 5 up. The outermost
 +    // pixel of each side is a mix by the samples it holds, on the depth of the wall or of the body.
@@ -3007,6 +3452,10 @@ index 00000000..2cfc628c
 +        for (let x = -5; x <= 5; x++) expect(inked(x, y), `${name}, on ${x}`).toBeCloseTo(todays(x, y) * (1 - INK_COLOR[0]! * 1.15), 6);
 +      }
 +    }
++    // Shoulders and a hat's brim, which face up: over them the wall is clean too, where a shelf as deep has its line along it.
++    const shoulders = (mark: number) => ((picture = (_, y) => (y < 0 ? { d: 9.8, n: [0, 0.95, -0.312], mark } : { d: 10, n: EYEWARD })), inked(0, 0));
++    expect(shoulders(INK_MARK.figure)).toBe(0);
++    expect(shoulders(1)).toBeGreaterThan(0.9);
 +    // The same shape of the world's own, a crate by the wall, has its line.
 +    picture = (x) => (Math.abs(x) <= 5 ? { d: 9.6, n: EYEWARD } : { d: 10, n: EYEWARD });
 +    expect(inked(5, 0)).toBeGreaterThan(0.5);
@@ -3285,11 +3734,8 @@ index 00000000..2cfc628c
 +    // Two pixels in, where the frame has no room for the line: gone from four centimetres back near, from half a hundredth of
 +    // the distance far off.
 +    const inner = (d: number, back: number) => (frame(back, d), line(1, 0, 2));
-+    const [least, near] = INK.face;
-+    expect(inner(5, near * 0.95)).toBe(1);
-+    expect(inner(5, near * 2.1)).toBe(0);
-+    expect(inner(16, 16 * least * 0.95)).toBe(1);
-+    expect(inner(16, 16 * least * 2.1)).toBe(0);
++    expect([0.035, 0.085].map((back) => inner(5, back))).toEqual([1, 0]);
++    expect([0.075, 0.17].map((back) => inner(16, back))).toEqual([1, 0]);
 +  });
 +
 +  it("thins out where lines stand on every side of a pixel, far off only, so nets of cables do not run into a blot", () => {
