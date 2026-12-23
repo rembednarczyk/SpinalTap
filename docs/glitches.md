@@ -2377,18 +2377,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
 - Test przyjęcia: drive(14, 1081, 448, gracz (1067; 423)): żadne auto nie stoi dłużej niż 20 s
 
-### G-1085 Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
-- Ważność: S3 · Zasięg: parkingi z miejscami obok siebie (249 aut)
-- Opis: Punkt przy drzwiach, w którym klip wsiadania stawia Seki (1,24 m od bioder kierowcy w lewo), leży w obrysie auta na sąsiednim miejscu w 580 z 996 prób (sonda weryfikatora PR #1312, 3.12). Seki dochodzi do drzwi przez blachę sąsiada. Było tak przed #1312.
-- Status: zgłoszone
-- Pakiet właściciela: sim (world/vehicle)
-
-### G-1086 Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
-- Ważność: S4 · Zasięg: 7 z 1192 prób (auta 134, 145, 287)
-- Opis: Dojście do drzwi (door-approach.ts, PR #1312) omija tylko obrys własnego auta; przy wolnym miejscu przy drzwiach droga wokół auta czasem przecina sąsiednie auto (sonda weryfikatora, 3.12). Bryły miasta też jej nie zatrzymują (różnica opisana w ADR-0097).
-- Status: zgłoszone
-- Pakiet właściciela: sim (world/vehicle)
-
 ### G-1087 Zapis w trakcie dojścia do auta gubi drogę i czekanie
 - Ważność: S4 · Zasięg: zapis i wczytanie w czasie wsiadania
 - Opis: saved-cars.ts:51 zapisuje z aktu wsiadania tylko rodzaj i czas klipu. Po wczytaniu Seki od razu siedzi w aucie, bez dojścia i bez czekania przy drzwiach (weryfikator PR #1312, 3.12). Czas czekania ginął już wcześniej.
@@ -2396,13 +2384,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim (world/vehicle)
 - 6.12 weryfikator #1440: dotyczy też radiowozu Tessenu; zapis w 1. kroku aktu wsiadania, po wczytaniu przebieg inny od kroku 0 (auto z ulicy tak samo, dx 7,7 m po 300 krokach).
 - 17.12 (ADR-0116 8a): dotyczy też zapisu tuż po kradzieży przy świadku: w kroku po wczytaniu Seki stoi 1,7 m dalej, heat.lastKnown się różni.
-
-### G-1088 Seki przechodzi przez własne auto z fizyką
-- Ważność: S3 · Zasięg: auta gracza zostawione w mieście
-- Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Audyt kodu 22.12 (ruch-swiat): ten sam brak sprawia, że roomFor nie widzi drugiego własnego auta i Seki wysiada w jego środku (sonda: 0,69 m od osi).
 
 ### G-1089 Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
 - Ważność: S4 · Zasięg: przechodnie wyglądu 3 i 4 (1,84 i 1,92 m)
@@ -5726,13 +5707,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 
-### G-1972 Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
-- Ważność: S3 · Zasięg: mały
-- Opis: Autor G-1933 (22.12): w 4 z 8 aut w ciasnej zatoce po włamaniu gra pokazuje podpowiedź wysiadania, a Seki zostaje w środku (exitSide i roomFor w vehicle-system.ts). Paczka z G-1088, G-1085, G-1086 i ADR-0136 etapy 1 i 11. Test przyjęcia: wysiada przodem, tyłem albo obok sąsiedniego auta, gdy obie strony są zastawione.
-- Status: potwierdzone (22.12); wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Weryfikator #2006 (22.12): potwierdzone w kodzie, canGetOut nie woła exitSide, więc podpowiedź nie zna zastawionych stron.
-
 ### G-1973 Zryw za kierownicą daje chwilę nietykalności
 - Ważność: S3 · Zasięg: mały
 - Opis: Z kodu, bez sondy (autor G-1933, 22.12): canDash nie sprawdza jazdy, więc zryw w aucie włącza perks.iframes. Potwierdzić w weryfikacji G-1933. Test przyjęcia: komenda zrywu za kierownicą nic nie robi i nie zużywa zasobu.
@@ -6033,12 +6007,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2045 Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
 - Ważność: S4 · Zasięg: dwa szybkie zakupy biletu przy kiosku metra
 - Opis: Gracz płaci i jedzie raz, ale drugi bilet pokazuje odmowę i przez letGoOfStop puszcza kafle trzymane dla trwającej jazdy (packages/app/src/controllers/metro-controller.ts). Z kodu, weryfikator H1 P3+P4.
-- Status: zgłoszone
-- Pakiet właściciela: packages/app
-
-### G-2046 Test gps-tiles-session wrażliwy na obciążenie maszyny
-- Ważność: S4 · Zasięg: testy packages/app, waitFor 1 s
-- Opis: Padł w pierwszym biegu test:related przy obciążonej maszynie (H1 P3+P4), potem 3 z 3 zielone sam i w całym biegu. waitFor czeka 1 s zegara ściennego.
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
 
