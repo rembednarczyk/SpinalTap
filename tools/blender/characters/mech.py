@@ -15,19 +15,23 @@ def tubes(name, path, r, sides, uv, bone='head'):
     return Piece(name, 'detal', p, t, uv, n, bone)
 
 
+def chain(rings):
+    """The card's rings from the rim to the axis as one profile: a ring starts inside the one before, so its first point goes."""
+    out = [tuple(p) for p in rings[0]['profil']]
+    for ring in rings[1:]:
+        out += [tuple(p) for p in ring['profil'][1:]]
+    return out
+
+
 def module(g, atlas):
     m = g['modul']
-    c, d, r = m['srodek'], m['os'], m['promien']
-    out = m['wystaje']
-    # the collar goes under the skin; then the shell, the groove, the drum and the copper ring; the diode is drawn
-    profile = [(r, -.6), (r, .35), (r - .30, .85), (2.26, .95), (2.20, .62), (1.80, .62), (1.78, 1.15), (1.45, 1.40),
-               (.98, 1.40), (.96, out), (.66, out), (.60, 1.36), (0, 1.36)]
-    p, n, t, ab = turned(c, d, profile, 16, m['splaszczenie_z'], .5)
-    return [Piece('modul', 'detal', p, t, atlas.module(ab, r), n)]
+    rings = [r for r in m['pierscienie'] if r['kolor'] != 'dioda']  # the diode is drawn (`paint.draw_module`)
+    p, n, t, ab = turned(m['srodek'], m['os'], chain(rings), 16, m['splaszczenie_z'], .5)
+    return [Piece('modul', 'detal', p, t, atlas.module(ab, m['promien']), n)]
 
 
 def plate(corners, height, scalp_x, atlas, k):
-    """A plate over the skin: a quadrilateral in (z, y), laid on a smooth surface fitted to the skin under it."""
+    """(a plate over the skin: a quadrilateral in (z, y) on a smooth surface fitted to the skin; x of its top at (z, y))."""
     a, b, c, d = np.array(corners, float)
     s, t = np.meshgrid(np.linspace(0, 1, 4), np.linspace(0, 1, 3))
     s, t = s.ravel()[:, None], t.ravel()[:, None]
@@ -37,27 +41,32 @@ def plate(corners, height, scalp_x, atlas, k):
     basis = lambda w: np.stack([1 + 0 * w[:, 0], w[:, 0], w[:, 1], w[:, 0] ** 2, w[:, 0] * w[:, 1], w[:, 1] ** 2], 1)
     fit = np.linalg.lstsq(basis(zy), scalp_x(zy), rcond=None)[0]
     lift = (scalp_x(zy) - basis(zy) @ fit).max()  # no skin through the plate
-    top = np.column_stack([basis(q) @ fit + height + lift, q[:, 1], q[:, 0]])
+    height_over = height + lift
+    top = np.column_stack([basis(q) @ fit + height_over, q[:, 1], q[:, 0]])
     ring = [0, 1, 2, 3, 7, 11, 10, 9, 8, 4]
-    rim, low = top[ring], top[ring] - [height + lift + .35, 0, 0]
+    rim, low = top[ring], top[ring] - [height_over + .35, 0, 0]
     middle = top.mean(0)
     n = np.concatenate([normals(top, grid(3, 4)), *[unit((rim - middle) * [0, 1, 1])] * 2])
     n[:12] *= np.sign(n[:12, :1].mean())
     m = len(ring)
     tri = np.concatenate([grid(3, 4), grid(2, m, True) + 12])
     uv = np.concatenate([atlas.plate(k, np.hstack([s, t]))] + [np.tile(atlas.flat('oprawka'), (m, 1))] * 2)
-    return Piece('plytka', 'detal', np.concatenate([top, rim, low]), tri, uv, n), middle
+    height = lambda z, y: float(basis(np.array([[z, y]], float))[0] @ fit + height_over)
+    return Piece('plytka', 'detal', np.concatenate([top, rim, low]), tri, uv, n), height
 
 
 def plates(g, scalp_x, atlas):
     m, out = g['modul'], []
-    thick = m['plytka_grubosc']
-    for k, (name, metal) in enumerate((('skron', 'ciemny'), ('policzek', 'miedz'))):
-        piece, middle = plate(m[f'plytka_{name}_zy'], thick[k], scalp_x, atlas, k)
+    shape = m['gniazdo']
+    tops = {}
+    for k, name in enumerate(('skron', 'policzek')):
+        piece, tops[name] = plate(m[f'plytka_{name}_zy'], m['plytka_grubosc'][k], scalp_x, atlas, k)
         out.append(piece)
-        socket = middle + [-.02, .25 if k == 0 else -.05, .45]
-        p, n, t, _ = turned(socket, (1, 0, .12), [(.34, -.2), (.34, .16), (.22, .16), (0, .02)], 8)
-        out.append(Piece('gniazdo', 'detal', p, t, atlas.flat(metal), n))
+    for socket in m['gniazda']:
+        z, y = socket['zy']
+        at = np.array([tops[socket['plytka']](z, y), y, z]) - unit(shape['os']) * shape['zaglebienie_cm']
+        p, n, t, _ = turned(at, shape['os'], shape['profil'], 6)
+        out.append(Piece('gniazdo', 'detal', p, t, atlas.flat(socket['kolor']), n))
     return out
 
 
@@ -78,14 +87,15 @@ def cable(g, atlas, share_of_head):
     ports = [np.array(g['porty'][p]) for p in k['do']]
     trunk, main, branches = cable_share(g, [share_of_head(p[None])[0] for p in ports])
     dark = atlas.flat('ciemny')
-    p, n, t, _ = turned(k['od'], (0, -1, .1), [(.52, -.75), (.52, .30), (.36, .50), (.34, 1.0)], 8)
-    out = [Piece('dlawik', 'detal', p, t, atlas.flat('obudowa_2'), n)]
+    gland = k['dlawik']
+    p, n, t, _ = turned(gland['srodek'], gland['os'], gland['profil'], 7)
+    out = [Piece('dlawik', 'detal', p, t, atlas.flat(gland['kolor']), n)]
 
     def run(name, path, share, r, rings, sides):
         s = np.linspace(0, len(path) - 1, rings)
         pick = lambda v: np.stack([np.interp(s, np.arange(len(path)), v[:, j]) for j in range(v.shape[1])], 1)
         return tubes(name, pick(np.asarray(path, float)), r, sides, dark, np.repeat(np.interp(s, np.arange(len(path)), share), sides))
-    out.append(run('kabel', trunk, main, k['promien'], 11, 5))
+    out.append(run('kabel', trunk, main, k['promien'], 11, 4))
     out += [run('kabel', path, share, k['promien_za_rozgalezieniem'], 7, 4) for path, share in branches]
     return out
 

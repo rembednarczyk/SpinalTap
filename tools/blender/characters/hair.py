@@ -126,11 +126,11 @@ def comb_parted(d):
 CUTS = {
     # thickness (top, side), rings of a lock,
     # rows of (degrees behind the hairline, degrees between, length cm, width, lift cm)
-    'A': {'comb': comb_back, 'thick': (.85, .40), 'psi': 'cel', 'ridge': .20, 'bare': 0, 'steps': 7,
+    'A': {'comb': comb_back, 'thick': (.45, .36), 'psi': 'cel', 'ridge': .20, 'bare': 0, 'steps': 7,
           'rows': ((0, 1.0, 10.5, 1.0, .30), (22, 1.0, 10.0, 1.15, .24), (52, 1.05, 9.5, 1.15, .18), (88, 1.05, 9.0, 1.1, .13), (122, 1.1, 7.5, 1.05, .09))},
     'B': {'comb': comb_short, 'thick': (.22, .24), 'psi': 'cel', 'ridge': .08, 'bare': 1, 'steps': 5,
           'rows': ((0, .62, 5.6, 1.5, .20), (18, .62, 6.0, 1.6, .18), (42, .62, 6.4, 1.6, .16), (68, .62, 6.4, 1.6, .14), (92, .62, 6.0, 1.6, .12), (116, .62, 5.4, 1.6, .10))},
-    'C': {'comb': comb_parted, 'thick': (1.25, .42), 'psi': 'proba', 'ridge': .24, 'bare': 0, 'steps': 7,
+    'C': {'comb': comb_parted, 'thick': (.95, .40), 'psi': 'proba', 'ridge': .24, 'bare': 0, 'steps': 7,
           'rows': ((0, 1.05, 11.0, 1.1, .34), (26, 1.05, 11.0, 1.2, .26), (58, 1.05, 10.0, 1.2, .18), (92, 1.05, 9.0, 1.1, .13), (124, 1.1, 7.0, 1.05, .09))},
 }
 # Loose tips over the brow: points [x, y, cm off the skin], width; at most four (the card's `zasady`).

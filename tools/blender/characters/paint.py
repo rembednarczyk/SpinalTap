@@ -258,7 +258,7 @@ def draw_eye(d, g, pal, n):
 
 
 def draw_module(d, g, pal, n):
-    """The module's face: lines of its panels, six screws, wear, the diode (the rings themselves are geometry)."""
+    """The module's face: lines of its panels, the screws, wear, the diode (the rings themselves are geometry)."""
     m = g['modul']
     k = n / 2 / (m['promien'] * 1.05)
     c = n + n / 2
@@ -267,7 +267,7 @@ def draw_module(d, g, pal, n):
     d.rectangle([n, 0, 2 * n, n], fill=rgb(pal['obudowa']))
     ring(m['promien'], fill=rgb(pal['obudowa']), outline=edge, width=int(.10 * k))
     ring(2.78, outline=rgb('#a39c8b'), width=int(.10 * k))
-    radii = dict((name, r) for name, r in m['pierscienie'][:4])
+    radii = {r['kolor']: r['profil'][0][0] for r in m['pierscienie'][:4]}
     ring(radii['ciemny'], fill=rgb(pal['ciemny']))
     ring(radii['obudowa_2'], fill=rgb(pal['obudowa_2']), outline=edge, width=int(.07 * k))
     ring(1.42, outline=rgb('#979080'), width=int(.08 * k))
@@ -275,10 +275,11 @@ def draw_module(d, g, pal, n):
     ring(.64, fill=rgb('#241f28'))
     ring(.40, outline=rgb('#3f7f7c'), width=int(.10 * k))
     ring(.27, fill=rgb(pal['dioda']))
-    for i in range(6):
-        t = np.radians(30 + 60 * i)
-        for r, fill in ((.20, '#1f1d27'), (.15, '#a49c8a')):
-            x, y = c + 2.02 * k * np.cos(t), n / 2 - 2.02 * k * np.sin(t)
+    screws = m['sruby']
+    for i in range(screws['ile']):
+        t = np.radians(screws['pierwsza_deg'] + screws['co_deg'] * i)
+        for r, fill in ((screws['promien'] + .04, '#1f1d27'), (screws['promien'], '#a49c8a')):
+            x, y = c + screws['odleglosc_od_osi'] * k * np.cos(t), n / 2 - screws['odleglosc_od_osi'] * k * np.sin(t)
             d.ellipse([x - r * k, y - r * k, x + r * k, y + r * k], fill=rgb(fill))
     for a in (62, 188, 304):  # seams of the shell's three segments
         t = np.radians(a)

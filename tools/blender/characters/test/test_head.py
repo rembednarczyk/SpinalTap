@@ -68,6 +68,16 @@ class Built(unittest.TestCase):
                     self.assertLessEqual(v['jest'], v['limit'], f'{name}: {part}')
             self.assertLessEqual(said['trojkaty_razem'], 20000)
 
+    def test_the_crown_stands_as_high_as_the_card_says(self):
+        top = {}
+        for name in ('one', 'B', 'C'):
+            glb = Glb(os.path.join(self.dir.name, name + '.vrm'))
+            prim = next(p for p in glb.json['meshes'][1]['primitives'] if 'HAIR' in glb.json['materials'][p['material']]['name'])
+            top[name] = head.Placing(G).local(glb.array(prim['attributes']['POSITION'])[np.unique(glb.array(prim['indices']))].astype(float))[:, 1].max()
+        self.assertAlmostEqual(top['one'], G['proporcje']['wysokosc_z_wlosami_cm'], delta=.15)
+        self.assertLess(top['B'], top['one'] - .8)
+        self.assertGreater(top['C'], top['one'] + .3)
+
     def test_the_file_names_what_the_engine_reads(self):
         names = [m['name'] for m in self.glb.json['materials']]
         for part in ('Face_00_SKIN', 'Lock_HAIR', 'Tops', 'Bottoms', 'Shoes'):
@@ -122,7 +132,7 @@ class Built(unittest.TestCase):
 
     def test_the_cable_keeps_out_of_the_skin_and_the_collar_in_the_clips(self):
         place = head.Placing(G)
-        runs = [(q, 5 if i == 0 else 4) for i, q in enumerate(q for q in self.pieces if q.name == 'kabel')]
+        runs = [(q, 4) for q in self.pieces if q.name == 'kabel']
         tops = next(p for p in self.glb.json['meshes'][1]['primitives'] if 'Tops' in self.glb.json['materials'][p['material']]['name'])
         p, n = place.local(self.glb.array(tops['attributes']['POSITION']).astype(float)), self.glb.array(tops['attributes']['NORMAL']) * [1, 1, -1]
         t = self.glb.array(tops['indices']).reshape(-1, 3).astype(int)
