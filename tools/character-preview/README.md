@@ -16,6 +16,7 @@ Strona narzędzia (`src/page`) uruchamia prawdziwy `BabylonRenderer` (cieniowani
 | `obrot` | jedna poza co 45° |
 | `pozy` | stanie, chód, bieg, kucanie, siedzenie, telefon, rozmowa, ranny chód; noc |
 | `miny` | `blink` i pięć samogłosek z bliska |
+| `glowa` | sama głowa z ośmiu stron z 1 m: linia włosów, ucho, wszczep, brzeg kołnierza |
 | `rozmowa` | oczami Seki z 1,6 m i zza jej ramienia |
 | `odleglosci` | 3, 10 i 25 m w rozdzielczości gry, środek powiększony |
 | `szereg` | obok Seki, Kaito, Genzō, Ume i Kurosawy |
