@@ -5978,31 +5978,31 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2027 Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
 - Ważność: S4 · Zasięg: mały
 - Opis: packages/engine/src/renderer/model-variant.ts:192 zdejmuje pod ubraniem tylko plecak. Strażnik W-3 z czapką i hełmem ma obie rzeczy naraz. Autor G-2015, 23.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2028 Chusta Kiku: włosy i czoło przebijają przez materiał
 - Ważność: S4 · Zasięg: mały
 - Opis: Ta sama klasa co G-2015 (hełm), do sprawdzenia, czy cięcie włosów z hair-under.ts załatwia też chustę. Autor G-2015, 23.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2029 Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
 - Ważność: S4 · Zasięg: mały
 - Opis: Jeden rozmiar skorupy (1,3) dla wszystkich głów. Do zrobienia: rozmiar z obwodu głowy modelu. Autor G-2015, 23.12.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2030 Skaner nie podświetla włosów pod hełmem
 - Ważność: S4 · Zasięg: mały
 - Opis: Skutek uboczny G-2015: scanTargets w packages/engine/src/renderer/character-views.ts:431 oddaje model.meshes, a siatek włosów przyciętych do hełmu (-under, hair-under.ts) tam nie ma. Weryfikator #2035, z kodu.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR (#2041); wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: packages/engine
 
 ### G-2031 Hełm założony przy bliskiej kamerze nie zanika razem z postacią
 - Ważność: S4 · Zasięg: mały
 - Opis: bodyFade.onChange (packages/engine/src/renderer/babylon-renderer.ts:234) działa tylko przy zmianie wartości, więc siatki dodane w trakcie zanikania zostają pełne do następnej zmiany. Dotyczy każdego ubrania z dodatkami. Weryfikator #2035, z kodu.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
 
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
@@ -6010,6 +6010,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
+- Ważność: S4 · Zasięg: mały
+- Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
+- Ważność: S4 · Zasięg: mały
+- Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
