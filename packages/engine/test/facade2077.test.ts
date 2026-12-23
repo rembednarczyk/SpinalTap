@@ -7,10 +7,10 @@ import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
 import { groundGlass } from "../src/renderer/mapcity/door-slots";
-import { SHEET } from "../src/renderer/mapcity/facade2077/openings";
-import { stuccoOf } from "../src/renderer/mapcity/facade2077/family";
+import { SHEET, groundFloor } from "../src/renderer/mapcity/facade2077/openings";
+import { frontColors, stuccoOf } from "../src/renderer/mapcity/facade2077/family";
 import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
-import { FRAME_GAP, OVERHEAD, REACH } from "../src/renderer/mapcity/facade2077/parts";
+import { FRAME_GAP, OVERHEAD, REACH, cornerPilaster } from "../src/renderer/mapcity/facade2077/parts";
 import { type Built, planFacade2077, planFronts2077, slotBlocked } from "../src/renderer/mapcity/facade2077/plan-near";
 import { CLEAR, type Held, NO_FRONT, type Overhead, Taken, UNDER_CABLES } from "../src/renderer/mapcity/facade2077/taken";
 import { COVER, LEAST_RUN, LEDGE, TUBE_CLEAR, ledgeRuns } from "../src/renderer/mapcity/facade2077/trim";
@@ -197,6 +197,40 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     const first = vanilla.built.get(fronts(vanilla)[0]!)!.filter((b) => b.part === "pilaster").reduce((u, b) => Math.min(u, b.u0), Infinity);
     expect(first).toBeGreaterThan(0.31);
     expect(first).toBeLessThan(0.5);
+  });
+
+  it("stands a corner pilaster beside a drainpipe at either end of the wall", () => {
+    const at = (end: "a" | "b", pipes: readonly number[]) => cornerPilaster(end, 10, 0.25, pipes).map((u) => +u.toFixed(3));
+    // Flush with the corner, both ends the same way round.
+    expect(at("a", [])).toEqual([0.06, 0.56]);
+    expect(at("b", [])).toEqual([9.44, 9.94]);
+    // The pipe is 12 cm thick round a quarter of a metre from the end: the pilaster clears it, at its own end alone.
+    expect(at("a", [0.25])[0]).toBeGreaterThan(0.31 + CLEAR);
+    expect(at("b", [9.75])[1]).toBeLessThan(9.69 - CLEAR);
+    expect(at("a", [0.25])[0]).toBeLessThan(0.5);
+    expect(at("b", [9.75])[1]).toBeGreaterThan(9.5);
+    expect(at("a", [9.75])).toEqual(at("a", []));
+    expect(at("b", [0.25])).toEqual(at("b", []));
+    // A pipe counts for the corner up to a metre from it.
+    expect(at("b", [9.05])).toEqual(at("b", [9.75]));
+    expect(at("b", [8.95])).toEqual(at("b", []));
+  });
+
+  it("hangs a door's canopy over people's heads, however low the door", () => {
+    const { f, d } = clinicCell().fronts.find((x) => x.d.id === "w67499276")!;
+    const w = fronts({ f, d })[0]!;
+    const canopies = (height: number): Block[] => {
+      const fr = new Front(new MeshSink(), f, w, new Taken([]));
+      groundFloor(fr, d, w.bay, frontColors(f, d), hexColor("#8e2f3c"), [{ u: 4, width: 1.2, height, foot: 0 }]);
+      return fr.blocks.filter((b) => b.part === "canopy");
+    };
+    // Over a door of 2 m, whose top alone would bring it down to 2.3 m, and over a high one a hand over its top.
+    for (const height of [2, 2.5]) {
+      const own = canopies(height);
+      expect(own.length, `${height}`).toBeGreaterThan(0);
+      expect(Math.min(...own.map((b) => b.y0)), `${height}`).toBeGreaterThanOrEqual(Math.max(REACH.under, height));
+      expect(Math.min(...own.map((b) => b.y0)), `${height}`).toBeLessThan(Math.max(REACH.under, height) + 0.25);
+    }
   });
 
   it("gives each doorway of the game a portal of two jambs, and covers what its cut left of the panes over it", () => {

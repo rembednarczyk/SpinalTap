@@ -7,7 +7,7 @@ import { CAPSULE, type CapsuleSpot, capsule, capsuleBounds, capsuleFits } from "
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
 import { groundFloor } from "./openings";
-import { type FrameSize, type Hood, conduit, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, windowFrame } from "./parts";
+import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, windowFrame } from "./parts";
 import { NO_FRONT, type Overhead, Taken } from "./taken";
 import { type CorniceLook, LEDGE, TUBE_CLEAR, cornice, ledge, posts } from "./trim";
 import { type UpperGlass, wallGrid } from "./window-grid";
@@ -111,9 +111,6 @@ const comb = (k: Work): void => {
     fr.box("glow", u0 + 0.04, u1 - 0.04, y0 - 0.05, y0 - 0.01, 0.06, colors.glow, { faces: "tb" });
   }
 };
-/** Where a corner pilaster stands beside a drainpipe a quarter of a metre from the wall's end (m). */
-const PAST_PIPE = 0.405;
-
 /** The grand order: pilasters from the ledge to the eave between the bays, their feet on the ground floor. */
 const order = (k: Work): void => {
   const { fr, d, colors } = k;
@@ -123,10 +120,7 @@ const order = (k: Work): void => {
   const [y0, y1] = [fr.f.ground + LEDGE.top, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
   const size = Math.min(0.27, 0.105 * k.bay);
   for (let c = 0; c <= k.bays; c++) {
-    let [a, b] = [c * k.bay - size, c * k.bay + size];
-    // At the wall's end: flush with the corner, or beside the drainpipe a quarter of a metre from it.
-    if (c === 0) [a, b] = pipes.some((u) => u < 1) ? [PAST_PIPE, PAST_PIPE + 0.9 * size] : [0.06, 0.06 + 2 * size];
-    if (c === k.bays) [a, b] = pipes.some((u) => u > fr.w.length - 1) ? [fr.w.length - PAST_PIPE - 0.9 * size, fr.w.length - PAST_PIPE] : [fr.w.length - 0.06 - 2 * size, fr.w.length - 0.06];
+    const [a, b] = c > 0 && c < k.bays ? [c * k.bay - size, c * k.bay + size] : cornerPilaster(c === 0 ? "a" : "b", fr.w.length, size, pipes);
     // From over whatever sign or neon hangs in its way.
     const foot = fr.taken.hits(a, b, y0, y1, 0.21).reduce((y, h) => (h.y1 < (y0 + y1) / 2 ? Math.max(y, h.y1 + 0.06) : y), y0);
     if (fr.open(a - 0.04, b + 0.04, foot, y1, 0.21)) pilaster(fr, a, b, foot, y1, colors.stucco);

@@ -33,7 +33,7 @@ export interface FacadeDesign {
   readonly herbs?: true;
   /** The doors on its fronts by the front's index among them (in the outline's order). */
   readonly doors: readonly (FrontDoor & { readonly front: number })[];
-  /** The street furniture hung on its fronts (house plates): their stretch of the wall, metres along it and over the ground floor. */
+  /** The street furniture on its fronts (house plates, a room's detail stood against them): their stretch of the wall, metres along it and over the ground floor. */
   readonly fixtures?: readonly { readonly front: number; readonly u0: number; readonly u1: number; readonly y0: number; readonly y1: number }[];
   /** Bays (from 0) and storeys (from 1) kept clear of all but the windows' frames: the hologram of P4 hangs there. */
   readonly clear?: { readonly bay: number; readonly rows: readonly [number, number] };

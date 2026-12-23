@@ -83,6 +83,16 @@ export const pilaster = (fr: Front, u0: number, u1: number, y0: number, y1: numb
   fr.box("flute", mid - 0.045, mid + 0.045, y0 + 0.5, y1 - 0.55, 0.15, dark, { from: 0.14, faces: "" });
 };
 
+/** Where a corner pilaster stands beside a drainpipe a quarter of a metre from the wall's end (m). */
+const PAST_PIPE = 0.405;
+
+/** The stretch of a pilaster `2 * size` wide at an end of a wall: flush with the corner, or narrower beside the drainpipe that runs down there (`pipes`: metres along the wall). */
+export const cornerPilaster = (end: "a" | "b", length: number, size: number, pipes: readonly number[]): readonly [number, number] => {
+  const from = (u: number) => (end === "a" ? u : length - u);
+  const [near, wide] = pipes.some((u) => from(u) < 1) ? [PAST_PIPE, 0.9 * size] : [0.06, 2 * size];
+  return end === "a" ? [near, near + wide] : [length - near - wide, length - near];
+};
+
 /** Half a rib's width (m): thinner ones flickered from across the street. */
 const RIB = 0.05;
 
