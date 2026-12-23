@@ -5926,7 +5926,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2015 Włosy przechodzą przez hełm
 - Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
 - Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
-- Status: potwierdzone
+- Status: w PR (#2035); wcześniej: potwierdzone
 - Pakiet właściciela: engine
 - Łatka gotowa: proby/gen22/stroj/talia-3/helm_po.diff (włosy cięte na brzegu hełmu, obwódka hełmu i kamizelki 6 mm). Czarne skupiska na skorupie 0 z 8 kątów, 24 testy loadout i garment-assets zielone. Brakuje własnego testu i sprawdzenia w ruchu i na innych postaciach. Niezależna od nowego modelu Seki.
 
@@ -5990,6 +5990,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
+
+### G-2027 Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
+- Ważność: S4 · Zasięg: mały
+- Opis: packages/engine/src/renderer/model-variant.ts:192 zdejmuje pod ubraniem tylko plecak. Strażnik W-3 z czapką i hełmem ma obie rzeczy naraz. Autor G-2015, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2028 Chusta Kiku: włosy i czoło przebijają przez materiał
+- Ważność: S4 · Zasięg: mały
+- Opis: Ta sama klasa co G-2015 (hełm), do sprawdzenia, czy cięcie włosów z hair-under.ts załatwia też chustę. Autor G-2015, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2029 Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
+- Ważność: S4 · Zasięg: mały
+- Opis: Jeden rozmiar skorupy (1,3) dla wszystkich głów. Do zrobienia: rozmiar z obwodu głowy modelu. Autor G-2015, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
