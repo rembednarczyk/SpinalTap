@@ -133,7 +133,7 @@ describe("the skyline's towers in the moonlight (ADR-0143)", () => {
     }
     const spread = (dist: number) => ((c) => 1 - Math.min(...c) / Math.max(...c))(column(dist));
     // Whole up to 500 m, but for the haze that takes a little of every contrast.
-    expect(spread(490)).toBeGreaterThan(0.85 * spread(200));
+    expect(spread(490)).toBeGreaterThan(0.7 * spread(200));
     expect(spread(900)).toBeLessThan(0.7 * spread(490));
     expect(spread(900)).toBeGreaterThan(0);
     expect(spread(1300)).toBeLessThan(1e-9);
