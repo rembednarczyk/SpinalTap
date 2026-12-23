@@ -22,6 +22,7 @@ const NO_SELF_TEST: Readonly<Record<string, string>> = {
   "audio_levels.py": "measures recordings with ffmpeg and prints a table, nothing to check",
   "city_blender.py": "builds the room detail in Blender (`blender` on the path)",
   "city_kit.py": "builds city-kit.glb from CC0 kits downloaded out of the repo",
+  "crowd_trial.py": "needs scipy, which CI has not; the file it bakes is checked in packages/engine/test/crowd-trial.test.ts",
   "melee_obj.py": "cuts OBJs out of a downloaded Quaternius pack",
 };
 

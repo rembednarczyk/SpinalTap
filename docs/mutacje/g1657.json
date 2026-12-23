@@ -6,42 +6,42 @@
   "mutacje": [
     {
       "nazwa": "bez yieldAtCrossing",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "  const st = self.vehicle;\n  const det = ox * pose.tz",
-      "zamiana": "  const st = self.vehicle;\n  if (st) return;\n  const det = ox * pose.tz",
+      "zamiana": "  const st = self.vehicle;\n  if (st) return Infinity;\n  const det = ox * pose.tz",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez giveWayToBody",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "  const met = bodiesMeet(self, reach, o, theirs);\n",
       "zamiana": "  const met = reach < -1 ? bodiesMeet(self, reach, o, theirs) : null;\n",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "CROSS_LOOK x0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const CROSS_LOOK = 25;",
       "zamiana": "const CROSS_LOOK = 12.5;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "CROSS_LOOK x3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const CROSS_LOOK = 25;",
       "zamiana": "const CROSS_LOOK = 75;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "CROSS_MARGIN x0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const CROSS_MARGIN = 0.5;",
       "zamiana": "const CROSS_MARGIN = 0.25;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "CROSS_MARGIN x3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const CROSS_MARGIN = 0.5;",
       "zamiana": "const CROSS_MARGIN = 1.5;",
       "oczekiwanie": "pada"

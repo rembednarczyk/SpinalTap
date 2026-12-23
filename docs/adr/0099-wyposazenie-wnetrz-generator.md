@@ -123,7 +123,7 @@ Zapis bez zmian. W1–W7 nie dodają brył, więc hash nie powinien drgnąć (po
 ### 7. Czego nie wiadomo
 - Czy połysk widać na telefonie: rozstrzyga W3, a potem oko użytkownika.
 - Ile trójkątów ma najcięższy pokój: pomiar na początku W5.
-- „Pokoje, które pamiętają” (ślady po graczu we wnętrzach): kierunek do decyzji użytkownika, poza tym ADR-em.
+- „Pokoje, które pamiętają” (ślady po graczu we wnętrzach): przyjęte 23.12, budowa po W8. Projekt: `docs/plany/pomysly-23-12/pokoje.md`.
 
 ## Konsekwencje
 - Mniej PR-ów i bez stosów. Jedna reguła dla wszystkich pokoi, więc łatwiej utrzymać zasady.

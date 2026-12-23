@@ -89,6 +89,8 @@ export interface RendererOptions {
    * plaster, brick, asphalt and roofs. Without it the surfaces keep their palette and patterns alone.
    */
   readonly detailTextures?: string | null;
+  /** How far the crowd is drawn (m), else by the quality; 0 while the crowd trial draws its own (T0, `?tlum=proba`). */
+  readonly crowdDistance?: number;
   /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
   readonly look?: CityLook;
 }
@@ -188,7 +190,7 @@ export class BabylonRenderer implements RenderPort {
   /** Static reflection probe of the wet asphalt on medium and high quality (ADR-0036). */
   private readonly wet: WetAsphalt | null;
   /** Buildings, terrain and ground from map data (ADR-0044), created with the first of them. */
-  private readonly map: MapCitySlot;
+  readonly map: MapCitySlot;
   private cameraTarget: EntityId | null = null;
   private resetting = false;
   /** The model manifests and the loading screen's work that waits for them (ADR-0057). */
@@ -250,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
       ...charactersOf(tier, this.map, options.coverPreview),
     });
     const eye = this.rig.camera.position;
-    this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
+    this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
     // Line art must be attached before the grading pipeline so the ink gets graded too.
     this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null }) : null;
     if (this.lineArt) this.lineArt.geometryBuffer.renderTransparentMeshes = false;

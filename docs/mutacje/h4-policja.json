@@ -83,6 +83,12 @@
    "zamiana": "step: stand"
   },
   {
+   "nazwa": "tabela: respond bez załogi jedzie dalej",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "step: (ctx, s) => (deserted(s.u) ? stand(ctx, s) : driving(ctx, s))",
+   "zamiana": "step: driving"
+  },
+  {
    "nazwa": "recall: along nie wraca do zera",
    "plik": "packages/sim/src/systems/police-stages.ts",
    "tekst": "[u.path, u.along, u.stuck, u.aside, u.blocked] = [again.path, 0, 0, 0, 0];",

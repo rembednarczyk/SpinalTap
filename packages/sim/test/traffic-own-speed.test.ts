@@ -9,7 +9,7 @@ import { input, run, streetSim } from "./helpers";
  * (ADR-0134 point 3). `ownSpeed` is the speed it drives at in its own time: through both it stays what it was.
  */
 
-/** traffic-system's HURRY: the pace of the traffic's clock catching up with the day's. */
+/** traffic-clock's HURRY: the pace of the traffic's clock catching up with the day's. */
 const HURRY = 1.3;
 const steps = (seconds: number): number => Math.round(seconds / SIM_DT);
 

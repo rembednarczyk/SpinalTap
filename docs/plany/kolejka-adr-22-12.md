@@ -3,15 +3,18 @@
 Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz znika po scaleniu, numery zostają). Kroki 1–9 to kolejność z sekcji 6 przeglądu (`docs/plany/przeglad-adr-22-12.md`), przyjęta przez użytkownika 22.12 (`docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”). Wyróżniki są pogrubione. Zakres, liczby i test przyjęcia każdego etapu są w jego ADR-ze, w sekcji „Dane do budowy (22.12)”; gdy ta tabela mówi co innego niż ADR, obowiązuje ADR. Po scaleniu etapu wykreśl jego wiersz tutaj i w ADR-ze.
 
 ## Jak czytać
+- **Od 23.12 generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (`docs/decyzje.md`, zgody z 23.12, pkt 10); reszta kolejki korzysta z dwóch pozostałych.
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
 - **Wolny** znaczy: wszystko z kolumny „Zależy od” jest w main. Zablokowany wiersz się omija, a nie czeka na niego.
 - **Krok „luźne”** nie ma miejsca w sekcji 6. Takie etapy wypełniają obszar, w którym nic innego nie jest wolne. Kolejność między ADR-ami w tej grupie jest umowna.
 - Rozmiary: S mały, M średni, L duży PR; ocena z kodu, nie w dniach.
 
 ## Zasady wspólne
-- **Wersja zapisu.** Na main jest 69. Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
+- **Wersja zapisu.** Na main jest 70 (23.12). Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
 - **Złoty hash (od 23.12 zgoda ogólna na przyjęte zmiany i naprawy z rejestru, `docs/decyzje.md`).** Wcześniej: Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
 - **H4 zrobione 23.12 (#2038):** cztery moduły, siatka 15 zapisów krok po kroku. Dług na później: to samo zerowanie „nowej drogi” jednostki jest napisane trzy razy (`police-stages.ts`, `police-pursuit.ts`, `police-block.ts`); siatka nie widzi jazdy bez załogi (dokłada ją H5) ani ustawienia blokady z drugiej strony (`lineUp(..., false)`).
+- **H5 zrobione 23.12 (#2044):** `traffic-system.ts` 785 → 57 linii, pięć modułów, siatka 23 scen; `pushOut` czeka w `traffic-push.ts` na 0136 E1. Otwarte: G-2036, G-2037.
+- **0132 E3 zrobione 23.12 (#2045):** karta Moriego z liczbami głowy; E3b (głowa) w toku.
 - **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. H2, H7, H11, H12, H13 i H15 dzielimy, gdy blokują zaplanowaną pracę (zgoda 23.12).
 - **Glitche obok:** G-1391 odblokowuje H4, 0116 6l i 0131 5a; G-079 odblokowuje 0062 D1 i 0111 3e; G-1982 odblokowuje 0107 E4b.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u.
@@ -222,13 +225,16 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 195 | luźne | backlog, bywalcy PR 3 | pięć ostatnich osób z planem dnia | M | PR 1 | sim i `narrative` |
 
 ## Co blokuje użytkownik
-- **Decyzje:** przyciski pada (0107 E4f), rozmowa o H4 i H5.
+- **Decyzje:** wybór wariantu Bramy Krakowskiej po próbie (0143).
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).
 
 ## Dopisane 23.12 (decyzja użytkownika, za rzeczami umówionymi)
-- „Poprzednio” na ekranie wczytania (0057), zawsze z dziennika, bez nowych pól zapisu.
-- Uraza gangu w dzielnicy na ekranie (0141, razem z E1).
-- Cicha trasa w GPS, omija kamery i patrole (0106).
-- Pokoje pamiętające ślady działań (0099, po W8).
+Projekty po krytyce (23.12) leżą w `docs/plany/pomysly-23-12/`. Żaden nie zmienia zapisu ani złotego hasha.
+- **„Poprzednio”** (0057, `poprzednio.md`): 2 PR-y (ui, app). Drugi po H1 P4 i nie obok 0057 E2a, te same pliki wczytywania.
+- **Uraza gangu** (0141, `uraza.md`): 3 PR-y, pierwszy razem z 0141 E1 i dopiskiem w ADR-ze (`GangVerdictGiven`, znaczenie `gang_hostile`).
+- **Cicha trasa** (0106, `cicha-trasa.md`): 3 PR-y, po 0106 E5a i E5b, przed E6b. Po PR 1 pomiar; poniżej 20% par z lepszą drogą reszta nie powstaje.
+- **Pokoje, które pamiętają** (0099, `pokoje.md`): klinika i Koi, po W8, H1 K4 i H6; kapsuła osobno, niżej.
+- **Kapsuła, mieszkanie Seki** (0063, 0099, `kapsula.md`): przyjęta przez użytkownika 23.12, po klinice i Koi. 4 PR-y po PR 3 z `pokoje.md`; zachowanie przyjęte w całości, gotowe do budowy.
+- **Kolizje:** cicha trasa i uraza zmieniają ten sam panel mapy (także 0107 E4e), „Poprzednio” i uraza ten sam typ komunikatu; robić po kolei.

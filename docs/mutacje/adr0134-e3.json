@@ -123,7 +123,7 @@
     },
     {
       "nazwa": "ruch nie liczy sygnału",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "  st.signal = trafficSignal({",
       "zamiana": "  st.signal = 0 && trafficSignal({",
       "testy": [

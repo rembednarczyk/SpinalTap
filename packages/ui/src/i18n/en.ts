@@ -9,6 +9,7 @@ import { enWait } from "./en/wait";
 import { enEnding } from "./en/ending";
 import { enSite } from "./en/site";
 import { enBoot } from "./en/boot";
+import { enCrowdTrial } from "./en/crowd-trial";
 
 /**
  * English, the default language and the source of every key (ADR-0056). The Polish catalog must
@@ -246,6 +247,7 @@ export const en = {
   ...enEnding,
   ...enSite,
   ...enBoot,
+  ...enCrowdTrial,
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type MessageKey = keyof typeof en;

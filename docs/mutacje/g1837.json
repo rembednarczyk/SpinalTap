@@ -31,7 +31,7 @@
   },
   {
    "nazwa": "police-call: crewWalk bez kept",
-   "plik": "packages/sim/src/systems/police-call-system.ts",
+   "plik": "packages/sim/src/systems/police-stages.ts",
    "tekst": "crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));",
    "zamiana": "crewWalk(ctx, u, body, parked);"
   },

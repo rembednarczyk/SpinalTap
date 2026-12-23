@@ -17,6 +17,8 @@ const PLAYER: BootParams = {
   telemetry: false,
   models: "./models/manifest.json",
   look: null,
+  ktx2: false,
+  crowdTrial: null,
   recordedAudio: true,
 };
 
@@ -61,6 +63,11 @@ describe("bootParams", () => {
     expect(bootParams("?models=").models).toBe("");
   });
 
+  it("compresses the characters' textures for ktx2 alone (ADR-0076)", () => {
+    expect(bootParams("?tekstury=ktx2")).toEqual({ ...PLAYER, ktx2: true });
+    for (const none of ["?tekstury=", "?tekstury=png", "?ktx2"]) expect(bootParams(none).ktx2).toBe(false);
+  });
+
   it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
     const today = { ink: false, rooms: false, towers: false, facades: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
@@ -81,5 +88,23 @@ describe("bootParams", () => {
     expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false }, coverPreview: "low" });
     expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
     expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
+  });
+
+  it("reads the crowd trial's variants (T0, `?tlum=`), each on its own seed and in control from the start", () => {
+    const trial = (value: string) => bootParams(`?tlum=${value}`).crowdTrial;
+    const plain = { people: "quality", shadow: true, outline: true, panel: false };
+    expect(bootParams("?tlum=proba")).toEqual({ ...PLAYER, seed: 3, wake: false, crowdTrial: plain });
+    expect(bootParams("?tlum=proba&seed=8").seed).toBe(8);
+    expect(trial("proba,46")).toEqual({ ...plain, people: 46 });
+    expect(trial("proba,128")).toEqual({ ...plain, people: 128 });
+    expect(trial("proba,46,bez-cienia")).toEqual({ ...plain, people: 46, shadow: false });
+    expect(trial("proba,bez-obrysu")).toEqual({ ...plain, outline: false });
+    expect(trial("proba,46,bez-cienia,bez-obrysu,panel")).toEqual({ people: 46, shadow: false, outline: false, panel: true });
+    expect(trial("panel")).toEqual({ people: null, shadow: true, outline: true, panel: true });
+  });
+
+  it("takes any other crowd trial as none, so a mistyped variant is the player's game and measures nothing", () => {
+    for (const value of ["", "46", "probka", "proba,47", "proba,46,128", "proba,46,46", "proba,bezcienia", "panel,proba", "panel,46", "bez-cienia", "proba,"]) expect(bootParams(`?tlum=${value}`), value).toEqual(PLAYER);
+    expect(bootParams("?reference&tlum=proba").crowdTrial).toBeNull();
   });
 });

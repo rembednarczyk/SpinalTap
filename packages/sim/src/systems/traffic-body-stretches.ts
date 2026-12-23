@@ -85,7 +85,7 @@ const routesCheck = routesLeftCheck((kept) => {
   pointsBoxes.forEach((_, route) => kept(route) || (pointsBoxes[route] = undefined));
 });
 
-/** A route's points' own box, made on first use (the traffic's look round the player, `traffic-system.ts`), again once it left and came back. */
+/** A route's points' own box, made on first use (the traffic's look round the player, `traffic-spawn.ts`), again once it left and came back. */
 const pointsBoxes: (readonly [number, number, number, number] | undefined)[] = [];
 export const pointsBox = (route: number): readonly [number, number, number, number] => {
   routesCheck();

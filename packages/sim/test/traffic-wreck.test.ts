@@ -4,7 +4,7 @@ import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
 import { onRoad } from "../src/content/lublin/roads";
 import { SIM_DT } from "../src/step-rate";
-import { type Ahead, wreckBefore, wreckInWay } from "../src/systems/traffic-wrecks";
+import { roundWreck, wreckAllowed, wreckBefore, wreckInWay } from "../src/systems/traffic-wrecks";
 import { halfSize, lanePose } from "../src/world/traffic";
 import { teleportPlayer } from "./helpers";
 
@@ -171,7 +171,7 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
       return { id: Math.round(s * 10), position: { x: p.x, y: 0, z: p.z }, yaw: p.yaw, vehicle: { route, index: 0, guest: false, half, s, v, aside, blocked: 0, horn: 0, panic: null, patrol: null, damage } } as unknown as V;
     };
     const live = new Map([[1, at(300, 0, 0, 1)]]);
-    const rules = { brake: 6, follow: 2.2, margin: 0.35, room: 0.5, passAfter: 2.5 };
+    const rules = { brake: 6, follow: 2.2, margin: 0.35, room: 0.5 };
     // At 13.9 m/s it stops in 16.1 m (v²/2a), its half length 2.25 and the gap 2.2 on: in reach of the wreck's tail
     // (2.25 m behind its middle) up to 22.75 m behind it.
     const v = 13.9;
@@ -203,25 +203,24 @@ describe("the traffic behind a wreck (ADR-0130 stage 4)", () => {
     const self = car(1, 0, 0);
     // The wreck 2.2 m (the gap it stops at) ahead of its nose.
     const wreck = car(2, 2 * half.l + 2.2, 0, 0, 1);
-    const rules = { brake: 6, follow: 2.2, margin: 0.35, room: 0.5, passAfter: 2.5 };
+    const rules = { brake: 6, follow: 2.2, margin: 0.35, room: 0.5 };
     // Turned off its way past `SAME_WAY` (the cosine 0.7), it is no wreck in its way to go round: read as any other vehicle.
     const turned = (cos: number) =>
-      wreckInWay(self, car(5, 2 * half.l + 2.2, 0, 0, 1, pose.yaw + Math.acos(cos)), pose, 20, new Map(), rules, { allowed: Infinity, player: null, beside: null, near: [], round: null });
+      wreckInWay(self, car(5, 2 * half.l + 2.2, 0, 0, 1, pose.yaw + Math.acos(cos)), pose, 20, rules);
     expect(turned(0.75)).toBe(true);
     expect(turned(0.65)).toBe(false);
     expect(turned(-1)).toBe(false);
     // Its right kept by one standing beside it there (Aleja Solidarności has room on its right as well).
     const right = car(4, 0, 3.2);
-    const round = (...others: V[]): number | null => {
-      const out: Ahead = { allowed: Infinity, player: null, beside: null, near: [], round: null };
+    const round = (...others: V[]): number => {
       const live = new Map([self, wreck, ...others].map((v) => [v.id, v]));
       // Read from where it drives, `aside` off its lane's line (as `lanePose`).
       const a = self.vehicle.aside;
       const at = { ...pose, x: pose.x + pose.tz * a, z: pose.z - pose.tx * a };
-      expect(wreckInWay(self, wreck, at, 20, live, rules, out)).toBe(true);
+      expect(wreckInWay(self, wreck, at, 20, rules)).toBe(true);
       // Held where it stands (under the 0.5 m/s that holds it up, `blocked`).
-      expect(out.allowed).toBeLessThan(0.01);
-      return out.round;
+      expect(wreckAllowed(self, wreck, at, rules)).toBeLessThan(0.01);
+      return roundWreck(self, wreck, at, live, rules);
     };
     // Free: to its left by both bodies' halves and 0.5 m, the left first though its right is free too.
     const left = -(2 * half.w + 0.5);

@@ -42,7 +42,7 @@ export type { Material } from "@babylonjs/core/Materials/material";
 export { MaterialPluginBase } from "@babylonjs/core/Materials/materialPluginBase";
 export { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 export { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
-export { VertexBuffer } from "@babylonjs/core/Buffers/buffer";
+export { Buffer, VertexBuffer } from "@babylonjs/core/Buffers/buffer";
 export { Bone } from "@babylonjs/core/Bones/bone";
 export { Skeleton } from "@babylonjs/core/Bones/skeleton";
 export { BindBonesParameters } from "@babylonjs/core/Materials/materialHelper.functions";
@@ -55,6 +55,9 @@ export type { AnimationGroup } from "@babylonjs/core/Animations/animationGroup";
 export const loadGltfPlugin = async (): Promise<void> => {
   await import("@babylonjs/loaders/glTF/2.0");
 };
+
+/** The KTX2 container, whose decoder's addresses the trial of compressed textures sets (ADR-0076); without it nobody loads this. */
+export const loadKtx2Container = async () => (await import("@babylonjs/core/Misc/khronosTextureContainer2")).KhronosTextureContainer2;
 
 import "@babylonjs/core/Rendering/outlineRenderer";
 import "@babylonjs/core/Rendering/geometryBufferRendererSceneComponent";

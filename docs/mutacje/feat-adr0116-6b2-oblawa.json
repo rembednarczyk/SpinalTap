@@ -67,7 +67,7 @@
     },
     {
       "nazwa": "cel na ulicy dostawczej jedzie grafem pasów (bez wjazdu dostawczego)",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
       "tekst": "  if (isDeliveryRoute(goal.route)) {",
       "zamiana": "  if (false && isDeliveryRoute(goal.route)) {",
       "oczekiwanie": "pada"
@@ -95,7 +95,7 @@
     },
     {
       "nazwa": "wjazd dostawczy w jej polu widzenia",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
       "tekst": "deliveryWayIn(goal, (p) => !watched(ctx, player, p) && ",
       "zamiana": "deliveryWayIn(goal, (p) => ",
       "oczekiwanie": "pada"

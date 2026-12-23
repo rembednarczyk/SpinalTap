@@ -40,19 +40,19 @@
     },
     {
       "nazwa": "beside do far (G-1850 przed)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "    if (b.player && fwd <= reach && ",
       "zamiana": "    if (b.player && fwd <= far && "
     },
     {
       "nazwa": "beside do reach ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "    if (b.player && fwd <= reach && ",
       "zamiana": "    if (b.player && fwd <= reach * 0.5 && "
     },
     {
       "nazwa": "beside do reach ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "    if (b.player && fwd <= reach && ",
       "zamiana": "    if (b.player && fwd <= reach * 3 && "
     }
