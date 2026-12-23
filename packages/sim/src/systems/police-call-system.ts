@@ -1,33 +1,26 @@
-import { type EntityId, PATROL_SIGHT, type Vec3, bodySpec } from "@seki/core";
-import { TRAFFIC_ROUTES, projectOn } from "../content/traffic";
-import { slice } from "../content/traffic-lane";
+import { type EntityId, PATROL_SIGHT, bodySpec } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { type LanePath, type LanePoint, lanePath, nearestLanePoint } from "../world/police-lanes";
 import { CHASE_CHORD, type Obstacle, STOP_GAP, gapAhead, goRound, poseOn, progressOn, pursue, speedOn } from "../world/police-driver";
-import { pullOver } from "../world/police-kerb";
-import { deliveryWayIn, isDeliveryRoute } from "../world/police-deliveries";
 import { oneCall, rowPlace } from "../world/police-row";
 import { CREW_WAIT, crewIn, crewOut, crewWalk, stepCrewActs } from "../world/police-crew";
-import { crewSeats, deserted } from "../world/police-seats";
+import { deserted } from "../world/police-seats";
 import { SIREN_HEARD, paceOf, sirenOn, wailsAt } from "../world/police-siren";
-import { PATROL_RADIUS, patrolBeats, patrolId } from "../world/police-patrol";
-import { MAX_UNITS, PARKED_INPUT, type PoliceCall, type PoliceStage, type PoliceUnit, onCall } from "../world/police-unit";
-import { CHASE_SECONDS, chaseGoal, chaseLacks, joinedFlag, joinedUnits, keptOnHunt, seenAway, type StopReason, stopFlag, stopsOf, tessenHunts } from "../world/police-chase";
+import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
+import { CHASE_SECONDS, chaseGoal, chaseLacks, joinedUnits, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
 import { settleStops } from "./police-stop";
-import { lowerFlag, raiseFlag } from "../world/domain-ops";
 import { forwardSpeed } from "../world/vehicle/state";
 import { worldTimeScale } from "./ability-system";
-export { type Answer, NEAR_SLACK, answerCall } from "./police-answer";
-import { type UnitCar, carOf, disembody, embody, giveUpBody, parkedOf, spotOf, standsParked, stepBody } from "./police-unit-body";
-import { type Answer, type Flat, START_GAP, answerCall, flat, leaveBeat, nearestPatrol, watched } from "./police-answer";
+import { type UnitCar, carOf, giveUpBody, parkedOf, spotOf, standsParked, stepBody } from "./police-unit-body";
+import { type Flat, flat, watched } from "./police-answer";
+import { beatOn, dispatch, recall, release, wayBack } from "./police-dispatch";
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { securityKey } from "../world/reinforcements";
 import { tessenHuntCars } from "../world/tessen-squad";
-import { SEPARATION, SIDE_SEPARATION, afterHerCar, backReach, crewToHer, wayFrom } from "../world/police-pursuit";
-import { forgetPit, stepPit } from "../world/police-pit";
+import { SEPARATION, SIDE_SEPARATION, afterHerCar, crewToHer } from "../world/police-pursuit";
+import { stepPit } from "../world/police-pit";
 import { stepApproach } from "../world/police-pit-approach";
-import { blocking, forgetBlock, keepsCrew, stepBlock, turnAcross } from "../world/police-block";
+import { blocking, keepsCrew, stepBlock, turnAcross } from "../world/police-block";
 
 /*
  * Tessen's patrol cars on calls (ADR-0116 §4, stage 5a): the dispatch and the units' stages (State,
@@ -70,34 +63,6 @@ const lineUp = (ctx: SimContext, u: PoliceUnit, driving = true): number => {
   return rowPlace(u.path, u.along, units, cars);
 };
 
-/** Answers a call at `to` (the hunt's, `chaseGoal`), else at the lane's point nearest it: the nearest free patrol, or one coming in; none at all with `MAX_UNITS` out or no lane near the call. */
-const dispatch = (ctx: SimContext, player: Entity | null, call: PoliceCall, to: LanePoint | null = null): PoliceUnit | null => {
-  const d = ctx.session.police;
-  const near = to ?? nearestLanePoint(call.at.x, call.at.z);
-  if (d.units.length >= MAX_UNITS || !near) return null;
-  const goal = { route: near.route, s: near.s };
-  const free = patrolBeats()
-    .map((b) => b.unit)
-    .filter((unit) => !onCall(d, unit));
-  const taken = d.units.map((u) => spotOf(ctx, u));
-  // On a delivery street (stage 6b2) it comes in on it as a van does, out of her sight, off the other units.
-  if (isDeliveryRoute(goal.route)) {
-    const way = deliveryWayIn(goal, (p) => !watched(ctx, player, p) && taken.every((q) => flat(p, q) > START_GAP), player?.position ?? null);
-    return takeAnswer(ctx, way && leaveBeat(ctx, player, call, free, way), call);
-  }
-  const answer = answerCall(ctx, player, call, goal, free, taken);
-  return takeAnswer(ctx, answer, call);
-};
-
-const takeAnswer = (ctx: SimContext, answer: Answer | null, call: PoliceCall): PoliceUnit | null => (answer ? takeCall(ctx, answer, call) : null);
-
-/**
- * A car of Tessen's hunt after W-3 (ADR-0116 stage 6b2, the user's decision of 13.12): it drives to `goal`, a lane's point
- * near her at `at`, and its crew walks to her on her trail (`onHerTrail`); null with none free (`MAX_UNITS` out, no way).
- */
-export const huntCar = (ctx: SimContext, player: Entity, goal: LanePoint): PoliceUnit | null =>
-  dispatch(ctx, player, { at: { ...player.position }, kind: "secure", seconds: CHASE_SECONDS }, goal);
-
 /** The crew of the hunt's car `u` out of it: on her trail, as its squad came in on foot (ADR-0082): alerted, where she is, past the tracking's grace. */
 const onHerTrail = (ctx: SimContext, player: Entity | null, u: PoliceUnit): void => {
   if (!player || !tessenHuntCars(ctx.state.domain.flags).includes(u.id)) return;
@@ -110,83 +75,6 @@ const crewOnTrail = (ctx: SimContext, u: PoliceUnit): boolean =>
   u.crew.length > 0 &&
   tessenHuntCars(ctx.state.domain.flags).includes(u.id) &&
   ctx.world.with("security").entities.some((g) => !!g.ai?.alerted && !g.downed && u.crew.includes(securityKey(g.security)));
-
-/** The patrol of `answer` out on `call` along its way (by the kerb at its end); one on the street becomes the car on the call where it drives, as it drives. */
-const takeCall = (ctx: SimContext, answer: Answer, call: PoliceCall): PoliceUnit => {
-  const path = pullOver(answer.path, bodySpec("tessen-hover").half.x);
-  const u: PoliceUnit = { unit: answer.unit, id: patrolId(answer.unit), call, stage: "respond", path, along: 0, left: 0, stuck: 0, ghost: 0, unseen: 0, aside: 0, blocked: 0, input: PARKED_INPUT, crew: [], seats: crewSeats(), acts: [] };
-  ctx.session.police.units.push(u);
-  // Off its way at its timetable's speed if it answers from where that puts it: a loaded game has not got the patrol on
-  // the street (the traffic is not saved, ADR-0050), so the unit is the same with it or without (G-1656); without it,
-  // where `stepUnit` would give it a body (near her, out of her sight). Off its timetable, at the patrol's speed.
-  const live = answer.live?.vehicle ? answer.live : null;
-  const player = ctx.world.with("player").first ?? null;
-  const here = poseOn(u.path, u.along);
-  if (live) ctx.world.remove(live);
-  if (live) embody(ctx, u, answer.due ?? live.vehicle!.v);
-  else if (answer.due !== undefined && player && flat(here, player.position) <= PATROL_RADIUS && !watched(ctx, player, here)) embody(ctx, u, answer.due);
-  return u;
-};
-
-/** How far on along its lane a patrol that heard a shot pulls up (m): its stop at 4 m/s² from its speed, and this much more. */
-const PULL_UP = 8;
-/** It stops this far short of her (m) if she stands on its lane ahead, within as much of it. */
-const SHORT_OF_HER = 8;
-
-/**
- * A patrol on its beat heard her shot or took it (ADR-0116 §5, the user's decision of 13.12): it pulls up by the kerb on
- * its own lane and its crew gets out and goes for her, a unit of the hunt on a call to where she shot, as any; Tessen's
- * support comes by car meanwhile (`CHASE_UNITS`). None with `MAX_UNITS` out or its lane ending before it stops.
- */
-export const pullUp = (ctx: SimContext, patrol: Entity, at: Vec3): void => {
-  const st = patrol.vehicle;
-  const d = ctx.session.police;
-  if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return;
-  const r = TRAFFIC_ROUTES[st.route]!;
-  // Short of her if she stands on its lane ahead (`SHORT_OF_HER`), braking harder than at 4 m/s² if it must: never on her (v1742c).
-  const her = projectOn(r.points, at.x, at.z);
-  const stop = st.s + (st.v * st.v) / (2 * 4);
-  const ahead = her.s > st.s && her.d < SHORT_OF_HER;
-  const to = ahead ? Math.max(st.s + 1, Math.min(stop + PULL_UP, her.s - SHORT_OF_HER)) : stop + PULL_UP;
-  if (to > r.length) return;
-  const points = slice(r.points, st.s, to);
-  takeCall(ctx, { unit: st.patrol.unit, path: lanePath(points, points.map(() => r.speed)), live: patrol }, { at: { ...at }, kind: "secure", seconds: CHASE_SECONDS });
-};
-
-/**
- * A patrol on its beat sees her while Tessen hunts her (ADR-0116 stage 8b): it reports in (`PoliceJoined`, the radio) and goes
- * after her on its way to the lane by her (`chaseGoal`), a unit of the hunt past the level's cars (`joinedFlag`). None with
- * `MAX_UNITS` out, or with no way to her (she off the lanes: its crew's eyes keep the contact as before).
- */
-export const joinHunt = (ctx: SimContext, patrol: Entity, player: Entity): void => {
-  const u = afterHer(ctx, patrol, player);
-  if (!u) return;
-  raiseFlag(ctx, joinedFlag(u.id));
-  ctx.bus.emit("PoliceJoined", { vehicleId: u.id, at: { ...patrol.position } });
-};
-
-/** The patrol on its beat off it and after her, on its way to the lane by her (`chaseGoal`); null with `MAX_UNITS` out or no way. */
-const afterHer = (ctx: SimContext, patrol: Entity, player: Entity): PoliceUnit | null => {
-  const st = patrol.vehicle;
-  const d = ctx.session.police;
-  if (!st?.patrol || d.units.length >= MAX_UNITS || onCall(d, st.patrol.unit)) return null;
-  const goal = chaseGoal(player.position, player.position);
-  const answer = goal && nearestPatrol(ctx, goal, [st.patrol.unit]);
-  return answer ? takeCall(ctx, answer, { at: { ...player.position }, kind: "secure", seconds: CHASE_SECONDS }) : null;
-};
-
-/**
- * A patrol on its beat whose crew saw her drive recklessly (ADR-0116 stage 8c2), or warned her of her weapon (`check`, 8d1),
- * goes after her to stop her, its siren on (the way to a call's, `sirenOn`), with no hunt: `stopFlag` marks it, its start and
- * why (`police-stop.ts` settles it), and its crew tells her to stop (`PoliceWarning`). False with none.
- */
-export const stopHer = (ctx: SimContext, patrol: Entity, player: Entity, reason: StopReason = "reckless"): boolean => {
-  const u = afterHer(ctx, patrol, player);
-  if (!u) return false;
-  raiseFlag(ctx, stopFlag(u.id, ctx.tick, reason));
-  ctx.bus.emit("PoliceWarning", { by: u.id, warning: "stop", at: { ...patrol.position } });
-  return true;
-};
 
 /** What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. */
 const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
@@ -213,55 +101,6 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   return out;
 };
 
-/** Done with the call: off the street out of her sight, back to the traffic on its beat's timetable (`RESYNC`). */
-const release = (ctx: SimContext, u: PoliceUnit): void => {
-  const e = carOf(ctx, u.id);
-  if (e) disembody(ctx, e);
-  const d = ctx.session.police;
-  d.units = d.units.filter((o) => o !== u);
-  lowerFlag(ctx, joinedFlag(u.id));
-  forgetPit(ctx, u.id);
-  forgetBlock(ctx, u.id);
-  for (const s of stopsOf(ctx.state.domain.flags)) if (s.id === u.id) lowerFlag(ctx, s.flag);
-};
-
-/**
- * The way back to the nearest point of its beat, from where it stands: from the nearest lane beside it
- * that runs its way and has one (the lane nearest the kerb may be another route's, with no way to its
- * beat, PR #1477); null with none. Its beat, the lanes beside it and the search's reach are in the call's ring
- * (`TrafficRing.calls`, ADR-0115 B3c6d2, k1581 D4): over part of the tiles it reads the city's or names what is not loaded.
- * The search is cut by cost (`backCost`, k1608 W2) and held within `backReach` of where it stands, in the call's ring
- * (G-1662): a lane with no way to the beat reads no further, and every way back from a call lies within both, so it
- * answers as uncut.
- */
-export const wayBack = (u: Pick<PoliceUnit, "unit" | "path">, here: Flat): LanePath | null => {
-  const route = patrolBeats()[u.unit]!.route;
-  return wayFrom(u, here, { route, s: projectOn(TRAFFIC_ROUTES[route]!.points, here.x, here.z).s }, u.path.length, backReach());
-};
-
-/**
- * Tessen hunts her and she was last seen far from where the unit stands (stage 6b): it goes after her, a call to
- * where she was last seen, the way from where it parked as its way back's; false with none (it goes back to its beat).
- */
-const recall = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): boolean => {
-  const heat = ctx.state.domain.heat;
-  if (!tessenHunts(heat) || !seenAway(u, heat) || !keptOnHunt(ctx.session.police, u, heat, joinedUnits(ctx.state.domain.flags))) return false;
-  const near = chaseGoal(player?.position ?? null, heat.lastKnown);
-  const way = near ? wayFrom(u, here, { route: near.route, s: near.s }) : null;
-  if (!way) return false;
-  u.call = { at: { ...heat.lastKnown }, kind: "secure", seconds: CHASE_SECONDS };
-  [u.stage, u.path, u.along, u.left, u.stuck, u.aside, u.blocked] = ["respond", pullOver(way, bodySpec("tessen-hover").half.x), 0, 0, 0, 0, 0];
-  return true;
-};
-
-/** On along its beat to its end from where its way back ended. */
-export const beatOn = (u: Pick<PoliceUnit, "unit">, here: Flat): LanePath => {
-  const r = TRAFFIC_ROUTES[patrolBeats()[u.unit]!.route]!;
-  const s = projectOn(r.points, here.x, here.z).s;
-  const points = slice(r.points, s, r.length);
-  return lanePath(points, points.map(() => r.speed));
-};
-
 /** The next stage after the one done. */
 const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat): void => {
   const order: readonly PoliceStage[] = ["respond", "arrive", "dismount", "engage", "remount", "return"];
@@ -277,7 +116,12 @@ const next = (ctx: SimContext, player: Entity | null, u: PoliceUnit, here: Flat)
   if (u.stage === "remount") {
     // Its crew dead or left behind (G-1896), nobody drives it: off the hunt, it stands there till she looks away (`stepUnit`).
     if (deserted(u)) return void ([u.stage, u.left] = ["return", -1]);
-    if (recall(ctx, player, u, here)) return;
+    const again = recall(ctx, player, u, here);
+    if (again) {
+      u.call = again.call;
+      [u.stage, u.path, u.along, u.left, u.stuck, u.aside, u.blocked] = ["respond", again.path, 0, 0, 0, 0, 0];
+      return;
+    }
     const back = wayBack(u, here);
     if (back) [u.stage, u.path, u.along, u.left] = ["return", back, 0, 0];
     else if (watched(ctx, player, here)) u.left = WAIT_UNSEEN;

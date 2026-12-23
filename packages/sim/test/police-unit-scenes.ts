@@ -1,7 +1,7 @@
 import { type HeatState, NO_HEAT, type Vec3 } from "@seki/core";
 import { type Entity, type Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { huntCar, joinHunt, pullUp, stopHer } from "../src/systems/police-call-system";
+import { huntCar, joinHunt, pullUp, stopHer } from "../src/systems/police-dispatch";
 import { poseOn } from "../src/world/police-driver";
 import { nearestLanePoint } from "../src/world/police-lanes";
 import { patrolAt, patrolBeats, patrolId } from "../src/world/police-patrol";

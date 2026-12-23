@@ -43,7 +43,7 @@ import {
   tessenSquadOut,
 } from "../world/tessen-squad";
 import { worldTimeScale } from "./ability-system";
-import { huntCar } from "./police-call-system";
+import { huntCar } from "./police-dispatch";
 import { TRACK_GRACE } from "./ai/ganger-perception";
 import { GANGER_SPEED } from "./ai/ganger-walk";
 import { WIDE_WINDOW, outsideWindow } from "./ai/nav-field";
@@ -56,7 +56,7 @@ import { heightApart } from "../world/ground";
  * her trail; one squad at a time. Since ADR-0116 stage 6b2 (the user's decision of 13.12) it comes by
  * car: a patrol car of Tessen's for each two of it drives to the nearest lane's point within 140 m of
  * her, never within 60 m of the clinic, that a walk leads to her from, and its crew walks to her on
- * her trail (`police-call-system`); no man of Tessen's comes in on foot out of nowhere. The crew is
+ * her trail (`police-dispatch`); no man of Tessen's comes in on foot out of nowhere. The crew is
  * the security's reinforcements (ADR-0029) and the car's: saved with them, and back in the car once
  * they lost her. The roll is a flag of the district and the stretch of the day, so a load rolls the
  * same; its draw comes from the seed and the flag. The roll only puts the squad on its way, as a
