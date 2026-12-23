@@ -1,0 +1,211 @@
+{
+  "opis": "ADR-0125 4b2b1 i 4b2c: ciosy NPC z klipów, strzelec bez amunicji, G-1366 pkt 1, 3 i 4",
+  "testy": [
+    "packages/engine/test/npc-blows.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "sierp co drugi cios",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "const NPC_TURN = 3;",
+      "zamiana": "const NPC_TURN = 2;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sierp co dziewiąty cios",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "const NPC_TURN = 3;",
+      "zamiana": "const NPC_TURN = 9;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kopnięcie liczy się do kolejki",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "move.own === false && !move.move ?",
+      "zamiana": "move.own === false ?",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "graczka bije klipem NPC",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "move.own === false && !move.move ?",
+      "zamiana": "!move.move ?",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios trafia za wcześnie: chwila bez bioder i barku",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "[BODY_CLIPS.npcJab, BODY_CLIPS.npcHook].map((c) => [c, npcImpactOf(c)] as const)",
+      "zamiana": "[BODY_CLIPS.npcJab, BODY_CLIPS.npcHook].map((c) => [c, impactOf(c)] as const)",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prawa ręka puszcza broń",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "right: rig.melee ? 1 : 0",
+      "zamiana": "right: 1",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lewa dłoń otwarta w ciosie",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  closeHand(rig, 0, 1, w);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopy bez podłoża",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  closeHand(rig, 0, 1, w);\n  plant(rig, w * still);",
+      "zamiana": "  closeHand(rig, 0, 1, w);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strzelec bez ruchu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": ": rig.aiming ? free : 0)",
+      "zamiana": ": 0)",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przeładowanie dokończone w pół czasu",
+      "plik": "packages/engine/src/renderer/reload-motion.ts",
+      "tekst": "const HURRIED = 0.25;",
+      "zamiana": "const HURRIED = 0.125;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przeładowanie dokończone za późno",
+      "plik": "packages/engine/src/renderer/reload-motion.ts",
+      "tekst": "const HURRIED = 0.25;",
+      "zamiana": "const HURRIED = 0.75;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przeładowanie trwa pod ciosem",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "    if (rig.swing) hurryReload(rig, dt);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wejście w cios od razu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));",
+      "zamiana": "smooth(Math.min(1, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios oddany dopiero na końcu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));",
+      "zamiana": "smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / (EASE_OUT / 3)));",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "postrzał ogłuszonego gra podbródek",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "s.punched && fresh && ",
+      "zamiana": "s.punched && ",
+      "testy": [
+        "packages/engine/test/fist-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "świeże ogłuszenie nigdy nie znika",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "  rig.staggerNew = false;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/fist-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podbródek nigdy",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "  rig.staggerNew = true;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/fist-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ragdoll nie kończy powalenia",
+      "plik": "packages/engine/src/renderer/character-deaths.ts",
+      "tekst": "    endKnockdown(rig);\n    this.lying.add(rig);",
+      "zamiana": "    this.lying.add(rig);",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts",
+        "packages/engine/test/knockdown.test.ts"
+      ]
+    },
+    {
+      "nazwa": "próg liczony od śmierci",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "last.e < FADE_IN ||",
+      "zamiana": "e < FADE_IN ||",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts",
+        "packages/engine/test/knockdown.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zabity od razu osiada",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "!last || last.from !== rig.knockedAt || last.e < FADE_IN ||",
+      "zamiana": "(last && last.e < 0) ||",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts",
+        "packages/engine/test/knockdown.test.ts"
+      ]
+    },
+    {
+      "nazwa": "FADE_IN w dół",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "const FADE_IN = 0.12;",
+      "zamiana": "const FADE_IN = 0.06;",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts",
+        "packages/engine/test/knockdown.test.ts"
+      ]
+    },
+    {
+      "nazwa": "FADE_IN w górę",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "const FADE_IN = 0.12;",
+      "zamiana": "const FADE_IN = 0.36;",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts",
+        "packages/engine/test/knockdown.test.ts"
+      ]
+    }
+  ]
+}
