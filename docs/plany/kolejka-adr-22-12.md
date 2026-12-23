@@ -11,7 +11,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 ## Zasady wspólne
 - **Wersja zapisu.** Na main jest 69. Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
 - **Złoty hash (od 23.12 zgoda ogólna na przyjęte zmiany i naprawy z rejestru, `docs/decyzje.md`).** Wcześniej: Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
-- **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. Bez decyzji są H2, H7, H11, H12, H13 i H15, więc nie ma ich w tabeli.
+- **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. H2, H7, H11, H12, H13 i H15 dzielimy, gdy blokują zaplanowaną pracę (zgoda 23.12).
 - **Glitche obok:** G-1391 odblokowuje H4, 0116 6l i 0131 5a; G-079 odblokowuje 0062 D1 i 0111 3e; G-1982 odblokowuje 0107 E4b.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u.
 
@@ -225,3 +225,9 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).
+
+## Dopisane 23.12 (decyzja użytkownika, za rzeczami umówionymi)
+- „Poprzednio” na ekranie wczytania (0057), zawsze z dziennika, bez nowych pól zapisu.
+- Uraza gangu w dzielnicy na ekranie (0141, razem z E1).
+- Cicha trasa w GPS, omija kamery i patrole (0106).
+- Pokoje pamiętające ślady działań (0099, po W8).

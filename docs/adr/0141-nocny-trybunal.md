@@ -136,3 +136,5 @@ Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powin
 - Rozmowa może zmienić stosunek gangu, z czego skorzysta też „Dług Oyajiego”.
 - Ink nie zna liczb urazy: strojenie zostaje w jednym miejscu w `core`.
 - Rynek dostaje powód, żeby wracać nocą, ale na razie tylko na jedną sprawę. Stały sąd z kolejnymi sprawami wymaga nowej decyzji.
+
+**Uraza na ekranie, decyzja użytkownika 23.12:** gracz widzi urazę gangu w dzielnicy; projekt razem z E1.
