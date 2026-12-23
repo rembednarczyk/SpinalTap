@@ -13,7 +13,7 @@ import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
 import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { FLUE_TOP, STORY } from "../src/renderer/mapcity/facade2077/story";
 import { openBay } from "../src/renderer/mapcity/facade2077/story-parts";
-import { streetVents } from "../src/renderer/screen-fx";
+import { streetVents } from "../src/renderer/steam-vents";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { shaderGlass } from "./facade-glass-mask";
 import { type FrontCase, clinicCell } from "./facade2077-fixture";

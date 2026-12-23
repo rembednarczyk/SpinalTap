@@ -6,7 +6,7 @@
   "packages/engine/test/facade2077-table.test.ts",
   "packages/engine/test/facade2077-cell.test.ts",
   "tools/glitch-scan/test/facade2077.test.ts",
-  "packages/engine/test/screen-fx-steam.test.ts"
+  "packages/engine/test/steam-vents.test.ts"
  ],
  "mutacje": [
   {
@@ -613,7 +613,7 @@
   },
   {
    "nazwa": "para bez parametru",
-   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "plik": "packages/engine/src/renderer/steam-vents.ts",
    "tekst": "...(facades ? [{ at: FLUE_TOP, ...STEAM_LOOK }] : [])",
    "zamiana": "{ at: FLUE_TOP, ...STEAM_LOOK }",
    "oczekiwanie": "pada"
@@ -634,15 +634,15 @@
   },
   {
    "nazwa": "para zawsze w grze (wywołanie)",
-   "plik": "packages/engine/src/renderer/screen-fx.ts",
-   "tekst": "streetVents(deps.materials.cityLook.facades)",
+   "plik": "packages/engine/src/renderer/steam-vents.ts",
+   "tekst": "streetVents(cityLook.facades)",
    "zamiana": "streetVents(true)",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "para nigdy w grze (wywołanie)",
-   "plik": "packages/engine/src/renderer/screen-fx.ts",
-   "tekst": "streetVents(deps.materials.cityLook.facades)",
+   "plik": "packages/engine/src/renderer/steam-vents.ts",
+   "tekst": "streetVents(cityLook.facades)",
    "zamiana": "streetVents(false)",
    "oczekiwanie": "pada"
   },
