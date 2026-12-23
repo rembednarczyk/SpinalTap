@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2022 Skaner nosi nazwę marki z cudzej gry (KIROSHI), a gabinet wszczepów nazwę istniejącej firmy (NEUROTEK)
+- Ważność: S3 · Zasięg: miejscowy
+- Opis: scan.brand w packages/ui/src/i18n/{pl,en}/world.ts to KIROSHI · SKAN, marka z Cyberpunka 2077; komentarze w scanner.tsx i styles.css oraz test wave1-hud mówią to samo. NEUROTEK (shops-plan.ts, content.ts, sellers.ink) to według katalogu wszczepów zarejestrowany znak firmy medycznej. Propozycja: HITOMI · SKAN i SPLOT, gabinet wszczepów (splot nerwowy); sprawdzić oba w wyszukiwarce przed zmianą. Test: strażnik listy zakazanych nazw w tekstach gry.
+- Status: naprawione (23.12, 2033 scalony); wcześniej: w PR (#2033); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui, packages/sim, packages/narrative
+
 ### G-1985 Szum repulsorów aut gra dalej, gdy zegar gry stoi
 - Ważność: S4 · Zasięg: pauza, dialog i czekanie przy autach na repulsorach
 - Opis: Z kodu: audio.hover.set w pętli klatki packages/app/src/main.tsx:285 dostaje auta także przy stojącym zegarze. Klasa G-1876, której poprawka ucisza silnik i czujnik, ale nie repulsory.
