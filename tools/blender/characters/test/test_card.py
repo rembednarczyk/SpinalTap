@@ -265,7 +265,7 @@ class Card(unittest.TestCase):
         self.one(cards.gland(self.head), 'przebija')  # the second card's path turned ahead inside the gland
 
     def test_lightness(self):
-        for colour, want in (('#000000', 0), ('#0a0a0a', 2.74), ('#777777', 50.03), ('#ff0000', 53.24), ('#00ff00', 87.73), ('#0000ff', 32.30), ('#ffffff', 100)):
+        for colour, want in (('#000000', 0), ('#0a0a0a', 2.74), ('#333333', 21.25), ('#777777', 50.03), ('#ff0000', 53.24), ('#00ff00', 87.73), ('#0000ff', 32.30), ('#ffffff', 100)):
             self.assertAlmostEqual(cards.lightness(colour), want, 1, colour)
 
     def test_the_housing_is_darker_than_lit_skin_by_12_to_15(self):
