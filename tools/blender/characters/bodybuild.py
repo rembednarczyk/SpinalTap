@@ -23,6 +23,7 @@ from glb import Glb, pack  # noqa: E402
 
 CLOSE_CM = .05
 ROUNDS = 25
+OF_THE_HEAD = ('wzrost', 'szyja')  # numbers a file with a head of its own (`--baza`) reads from that head
 LEAST = {k: .35 if v else -.30 for k, v in UNKNOWNS.items()}
 MOST = {k: 4.0 if v else .30 for k, v in UNKNOWNS.items()}
 
@@ -148,7 +149,7 @@ def main(argv):
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'wb') as fh:
         fh.write(data)
-    rows = bodymeasure.table(a.out, card['cialo'])
+    rows = [r for r in bodymeasure.table(a.out, card['cialo']) if not a.baza or r[0] not in OF_THE_HEAD]
     worst = max(rows, key=lambda r: abs(r[2] - r[1]))
     print(f'CIALO {a.out}: największa różnica {worst[0]} {worst[2] - worst[1]:+.2f} cm (karta {worst[1]:.1f})')
     return 1 if abs(worst[2] - worst[1]) > bodymeasure.OFF_CM else 0
