@@ -95,7 +95,7 @@ export const enContent = {
   "interior.alchemia-shop-p1-n3": "PLASTIFLORA, florist",
   "interior.alchemia-shop-p1-e1": "FIXPOINT, repair shop",
   "interior.alchemia-shop-p1-e2": "MEGABOX, synth-food shop, shut",
-  "interior.alchemia-shop-p1-e3": "NEUROTEK, implant clinic",
+  "interior.alchemia-shop-p1-e3": "SPLOT, implant clinic",
   "interior.alchemia-shop-p1-s1": "BITKANTOR, crypto exchange",
   "interior.alchemia-shop-p1-s2": "VOLTAGE, electronics",
   "interior.alchemia-shop-p1-s3": "SAKURA, clothes shop, shut",
