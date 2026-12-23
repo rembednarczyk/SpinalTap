@@ -4,8 +4,8 @@
 the joints stay in the limbs. It is a row of steps, each moving a point along a line (or round an arm) without letting
 two points of the line change places, so what was apart stays apart: the girth of the arms (y, z), of the trunk and
 the legs (x, z, with the width of the shoulders and the arms' length), the bust, belly and buttocks (z), the heights
-(y), the head's size, the stoop with the shoulders and the knees that go with it. A number the card leaves at the template's moves nothing, exactly. `u` holds what `bodybuild.py` solves
-for: how much each girth and depth has to give for the tape to read the card's number.
+(y), the head's size, the stoop with the shoulders that go with it. A number the card leaves at the template's moves nothing, exactly. `u` holds
+what `bodybuild.py` solves for: how much each girth and depth has to give for the tape to read the card's number.
 
 Metres in the file's axes: y up, the front at -z, the left hand at -x, the arms out along x.
 """
@@ -24,7 +24,6 @@ NECK = .04  # beyond this far from its axis the neck's cloth moves as far as the
 DEEP = .15  # metres: how the depth's unknown below nought turns into a factor
 MUSCLE = .3  # the template's `umiesnienie`
 LOW_CALF, LOW_FOREARM, HIGH_FOREARM = .24, .26, .08  # what little muscle takes from the calf and the forearm, and much gives
-KNEES, KNEES_FROM = .035, 10  # metres the knees stand ahead at the greatest stoop, and the degrees it starts from
 DROP, AHEAD = .0006, .0009  # metres the shoulders hang lower and further ahead a degree of the stoop
 HEAD = .5  # a head grows this power of the height: a short body's is a little smaller, a tall one's a little larger
 
@@ -70,7 +69,6 @@ class Pole:
         self.stoop = np.radians(x['pochylenie'] - plain['pochylenie'])
         muscle = (x['umiesnienie'] - MUSCLE) / (1 - MUSCLE)
         strong, weak = max(muscle, 0), min(muscle, 0)
-        self.knees = KNEES * float(ss(KNEES_FROM, 30, np.degrees(self.stoop)))
         self.fork = .925 * q['UpperLeg'][1]
         chest = FLAT['klatka'] + .20 * strong  # a trained chest is broad, not deep
         self.chest_x, self.chest_z = u['klatka'] ** chest, u['klatka'] ** (2 - chest)
@@ -139,12 +137,11 @@ class Pole:
         return ((self.head - 1) * ss(neck[1], head[1], p[:, 1]))[:, None] * (p - [0, head[1], head[2]])
 
     def slump(self, p):
-        """With a stoop the shoulders hang lower and ahead, and the knees stand a little bent."""
+        """With a stoop the shoulders hang lower and ahead. (Bent knees belong to the clips: the engine lays its own legs over the file's.)"""
         x, y, z = p.T
         ax, deg = np.abs(x), float(np.degrees(self.stoop))
         k = ss(.35 * self.joint, self.joint, ax) * (1 - ss(.05, .22, np.abs(y - self.arm_mid[0](ax)))) * deg
-        foot, knee, hip = (self.at[b][1] for b in ('Foot', 'LowerLeg', 'UpperLeg'))
-        return np.column_stack([0 * x, -DROP * k, -AHEAD * k - self.knees * ss(foot, knee, y) * (1 - ss(knee, hip, y))])
+        return np.column_stack([0 * x, -DROP * k, -AHEAD * k])
 
     def on_arm(self, p):
         """1 on the arm out of the shoulder, 0 on the trunk; high and low of the arm it fades."""

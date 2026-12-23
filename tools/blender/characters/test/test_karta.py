@@ -3,9 +3,12 @@
     python3 -I tools/blender/characters/test/test_karta.py
 """
 import glob
+import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,7 +17,7 @@ import card  # noqa: E402
 import karta  # noqa: E402
 
 CARDS = {os.path.basename(os.path.dirname(p)): karta.wczytaj(p) for p in sorted(glob.glob(os.path.join(HERE, 'chars', '*', 'karta.json')))}
-CODE = ('basewear', 'bodybuild', 'bodymeasure', 'bodysheet', 'bodywarp', 'clothcheck', 'karta')
+CODE = ('basewear', 'bodybuild', 'bodymeasure', 'bodysheet', 'bodywarp', 'clothcheck', 'karta', 'wearcut')
 MAN, WOMAN = 'ganger.vrm', 'base-female.vrm'
 
 
@@ -25,7 +28,7 @@ def body(age=40, template=MAN, **own):
 # the ranges as ANSUR II and the templates gave them, a second time: a change of one is a change of what a card may ask for
 RANGES = {'wzrost': (148, 193), 'nogi': (74.5, 102), 'barki': (29.5, 46.5), 'klatka': (54, 118), 'biust': (66, 128), 'talia':
           (49, 121), 'biodra': (77, 122), 'posladki': (15.5, 31.5), 'brzuch': (15.5, 33), 'szyja': (21, 42), 'ramie': (20, 45),
-          'udo': (44, 77.5), 'masa': (32, 124), 'umiesnienie': (0, 1), 'pochylenie': (0, 30)}
+          'udo': (44, 77.5), 'masa': (32, 124), 'umiesnienie': (0, 1), 'rece': (0, 25), 'pochylenie': (0, 30)}
 PAIRS = [('biust', 'klatka', 3, 30), ('talia', 'biodra', 0.6, 1.12), ('brzuch', 'talia', 0.24, 0.37), ('posladki', 'biodra',
          0.19, 0.32), ('udo', 'biodra', 0.45, 0.72), ('brzuch', 'posladki', 0.85, 1.45)]
 
@@ -64,6 +67,44 @@ class Card(unittest.TestCase):
         for name, c in CARDS.items():
             if c['wiek']['lata'] < karta.DOROSLY:
                 self.assertNotIn('cialo', c, name)
+
+    def test_an_age_that_is_no_number_of_years_gets_no_body(self):
+        for age, well in ((float('nan'), False), (17.99, False), ('40', False), (None, False), (18, True)):
+            self.assertEqual(karta.sprawdz(body(age)) == [], well, age)
+
+    def test_the_builder_refuses_a_childs_card_and_leaves_no_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, out = (os.path.join(tmp, n) for n in ('karta.json', 'cialo.vrm'))
+            for what, faults in ((body(12), 1), (body(12, biust=80, talia=60), 3), (body(float('nan')), 1), (body(40, talia=500), 1), ({'wiek': 40}, 1)):
+                with open(path, 'w', encoding='utf-8') as fh:
+                    json.dump(what, fh)
+                # -S: without numpy, as in CI, so the card is looked at before anything is loaded or built
+                run = subprocess.run([sys.executable, '-I', '-S', os.path.join(HERE, 'bodybuild.py'), '--card', path, '--out', out], capture_output=True, text=True)
+                self.assertEqual((run.returncode, run.stderr), (1, ''), what)
+                self.assertEqual(len(run.stdout.strip().split('\n')), faults, run.stdout)
+                self.assertEqual(os.listdir(tmp), ['karta.json'], what)
+
+    def test_the_arms_hang_out_by_the_hips_the_arms_and_the_shoulders(self):
+        man, woman = (karta.SZABLONY[t] for t in (MAN, WOMAN))
+        self.assertEqual((karta.rece(man), karta.rece(woman)), (12.0, 16.4))  # `RECE_KLIPU` and the rest of it, by hand
+        for k, way in (('biodra', 1), ('ramie', 1), ('barki', -1)):
+            for x in (man, woman):
+                self.assertGreater(way * (karta.rece({**x, k: x[k] + 5}) - karta.rece(x)), .3, k)
+        for template, plain in karta.SZABLONY.items():
+            self.assertEqual(karta.wymiary({'szablon': template})['rece'], 0)  # the template's bytes stay
+            self.assertEqual(karta.wymiary(body(template=template, talia=plain['talia'])['cialo'])['rece'], karta.rece(plain))
+            self.assertEqual(karta.wymiary(body(template=template, rece=3)['cialo'])['rece'], 3)
+            self.assertEqual(karta.wymiary(body(template=template, biodra=122, ramie=45, barki=29.5)['cialo'])['rece'], 25)
+
+    def test_one_number_anywhere_in_its_range_makes_a_body(self):
+        for template in karta.SZABLONY:
+            for k in karta.WYMIARY:
+                lo, hi = karta.widelki(k)
+                for i in range(21):
+                    x = lo + (hi - lo) * i / 20
+                    own = {k: x, **({'wzrost': 182 if x > 60 else 152} if k == 'masa' else {})}
+                    self.assertEqual(karta.sprawdz(body(template=template, **own)), [], (template, own))
+                    self.assertEqual(karta.wymiary(body(template=template, **own)['cialo'])[k], x)
 
     def test_every_number_has_a_unit_a_range_a_source_and_a_start(self):
         for k, (unit, lo, hi, what, source) in karta.WYMIARY.items():

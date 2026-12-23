@@ -107,20 +107,20 @@ def wymiary(cialo):
         change = kg * NA_KG.get(k, 0) + muscle * NA_MIESNIE.get(k, 0)
         out[k] = w_zakresie(k, x + change) if change or x != plain[k] else x
     # numbers nobody gave give way to those the card gave, one after another, within what can be built
-    kept = set(own)
-    for _ in range(len(ROZNICE + STOSUNKI)):
+    steps, far = dict.fromkeys(own, 0), len(WYMIARY)  # how many numbers from the card's each one was moved: the further gives way
+    for _ in range(2 * len(ROZNICE + STOSUNKI)):
         for a, b, lo, hi, _why in ROZNICE + STOSUNKI:
             sums = (a, b, lo, hi, _why) in ROZNICE
             least, most = (out[b] + lo, out[b] + hi) if sums else (out[b] * lo, out[b] * hi)
             if least - 1e-9 <= out[a] <= most + 1e-9 or {a, b} <= set(own):
                 continue
-            if a in own or (a in kept and b not in own):
+            if a in own or (b not in own and steps.get(a, far) < steps.get(b, far)):
                 least, most = (out[a] - hi, out[a] - lo) if sums else (out[a] / hi, out[a] / lo)
                 out[b] = min(max(out[b], least), most)
-                kept.add(b)
+                steps[b] = steps.get(a, far) + 1
             else:
                 out[a] = min(max(out[a], least), most)
-                kept.add(a)
+                steps[a] = steps.get(b, far) + 1
     if 'rece' not in own and (own or cialo.get('preset') in STARTY):  # the template's own numbers leave its arms where they are
         out['rece'] = w_zakresie('rece', rece(out))
     return out

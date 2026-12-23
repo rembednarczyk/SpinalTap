@@ -10,8 +10,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
+import basewear  # noqa: E402
 import bodymeasure  # noqa: E402
 import karta  # noqa: E402
+from bodywarp import Uklad  # noqa: E402
+from glb import Glb  # noqa: E402
 
 CARDS = {os.path.basename(os.path.dirname(p)): p for p in sorted(glob.glob(os.path.join(HERE, 'chars', '*', 'karta.json')))}
 CAST = {k: p for k, p in CARDS.items() if karta.wczytaj(p).get('cialo', {}).get('ubranie')}  # the bodies of the chart
@@ -62,3 +65,27 @@ def places(glb):
     for r in glb.json['scenes'][glb.json.get('scene', 0)]['nodes']:
         walk(r, np.zeros(3))
     return out
+
+
+def corners(glb):
+    """[(attributes, triangles, material's name)] of the file."""
+    return [(q['attributes'], glb.array(q['indices']).reshape(-1, 3).astype(int), glb.json['materials'][q['material']]['name'])
+            for m in glb.json['meshes'] for q in m['primitives']]
+
+
+def worn(template):
+    """The template in the plain clothes, without a field."""
+    body = bodymeasure.Cialo(Glb(TEMPLATE[template]))
+    uklad = Uklad(body.joints)
+    body.glb.bin = basewear.wear(body, uklad, basewear.Kroj(basewear.Skora(body, uklad)), lambda p: p)
+    return body.glb
+
+
+def in_clips(paths, folder):
+    """{file: {clip: [{bone: matrix}]}}: the files in the game's own standing, walking and running (`tools/character-preview/src/poses`)."""
+    out = os.path.join(folder, 'poses.json')
+    run = subprocess.run(['pnpm', 'exec', 'vitest', 'run', '--config', 'tools/character-preview/src/poses/vitest.config.ts'], cwd=ROOT, capture_output=True, text=True,
+                         env={**os.environ, 'SEKI_POZY': ','.join(paths), 'SEKI_POZY_OUT': out})
+    assert run.returncode == 0, run.stdout + run.stderr
+    with open(out, encoding='utf-8') as fh:
+        return json.load(fh)

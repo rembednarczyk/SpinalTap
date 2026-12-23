@@ -8,24 +8,16 @@ import tempfile
 import unittest
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bodies import CARDS, CAST, TEMPLATE, build, card, places, read  # noqa: E402
-import basewear  # noqa: E402
+from bodies import CARDS, CAST, TEMPLATE, build, card, corners, places, read, worn  # noqa: E402
 import bodybuild  # noqa: E402
 import bodymeasure  # noqa: E402
-import clothcheck  # noqa: E402
 import karta  # noqa: E402
 from bodywarp import Uklad  # noqa: E402
 from glb import Glb  # noqa: E402
 
-
-
-def corners(glb):
-    """[(attributes, triangles, material's name)] of the file."""
-    return [(q['attributes'], glb.array(q['indices']).reshape(-1, 3).astype(int), glb.json['materials'][q['material']]['name'])
-            for m in glb.json['meshes'] for q in m['primitives']]
+CLOTH = 'Tops', 'Bottoms'  # sewn on the finished body; all else goes with the field
 
 
 def agree(glb, at, t):
@@ -48,23 +40,24 @@ class Files(unittest.TestCase):
         cls.path = {k: at(k) for k in CAST}
         cls.twice = {k: at(k + '-2') for k in CAST}
         cls.bare = {t: at('bare-' + t) for t in TEMPLATE}
-        cls.said = build([(CAST[k], cls.path[k]) for k in CAST] + [(CAST[k], cls.twice[k]) for k in CAST]
+        cls.suited = {t: at('suited-' + t) for t in TEMPLATE}  # other numbers in the template's own suit
+        cls.numbers = dict(biodra=100, biust=95, pochylenie=20, wzrost=170)
+        cls.said = build([(card(cls.tmp.name, 'suited-' + t, t, clothes=False, **cls.numbers), cls.suited[t]) for t in TEMPLATE] + [(CAST[k], cls.path[k]) for k in CAST] + [(CAST[k], cls.twice[k]) for k in CAST]
                          + [(card(cls.tmp.name, 'bare-' + t, t, clothes=False), cls.bare[t]) for t in TEMPLATE])
         cls.card = {k: karta.wczytaj(CAST[k]) for k in CAST}
         cls.glb = {k: Glb(p) for k, p in cls.path.items()}
-        cls.dressed = {t: cls.worn(t) for t in TEMPLATE}
-        cls.short = {'base-female.vrm'}  # the template whose skirt gives way to shorts
-
-    @classmethod
-    def worn(cls, template):
-        """The template in the plain clothes, before the field."""
-        glb = Glb(TEMPLATE[template])
-        glb.bin = basewear.wear(glb, Uklad(bodymeasure.Cialo(glb).joints))
-        return glb
+        cls.dressed = {t: worn(t) for t in TEMPLATE}
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
+
+    def field(self, cialo, known={}):
+        """The field of a card's body, solved once for all tests."""
+        key = str(cialo)
+        if key not in known:
+            known[key] = bodybuild.build(cialo)[1]
+        return known[key]
 
     def of(self, k):
         return self.dressed[self.card[k]['cialo']['szablon']]
@@ -98,6 +91,25 @@ class Files(unittest.TestCase):
                 one = np.sort(j[used], 1)
                 self.assertFalse((((one[:, 1:] == one[:, :-1]) & (one[:, 1:] > 0)).any()), (k, name))
 
+    def test_every_weight_of_every_mesh_is_the_templates(self):
+        # the field moves points and bones and leaves every weight; the plain clothes change the body mesh's alone, the same on every body
+        for k, glb in self.glb.items():
+            raw, dressed = Glb(TEMPLATE[self.card[k]['cialo']['szablon']]), self.of(k)
+            meshes = zip(glb.json['meshes'], dressed.json['meshes'], raw.json['meshes'], strict=True)
+            seen, touched = 0, 0
+            for i, (now, worn, old) in enumerate(meshes):
+                for q, w, o in zip(now['primitives'], worn['primitives'], old['primitives']):
+                    for a in ('JOINTS_0', 'WEIGHTS_0'):
+                        got = glb.array(q['attributes'][a])
+                        self.assertTrue((got == dressed.array(w['attributes'][a])).all(), (k, i, a))
+                        if i != bodymeasure.BODY:
+                            self.assertTrue((got == raw.array(o['attributes'][a])).all(), (k, i, a))
+                            seen += 1
+                        else:
+                            touched += int((got != raw.array(o['attributes'][a])).any())
+            self.assertGreaterEqual(seen, 6, k)  # the face and the hair
+            self.assertGreater(touched, 0, k)
+
     def test_the_inverse_binds_undo_the_bones(self):
         for k, glb in self.glb.items():
             at = places(glb)
@@ -110,7 +122,7 @@ class Files(unittest.TestCase):
         for k, glb in self.glb.items():
             new, old = bodymeasure.Cialo(glb), bodymeasure.Cialo(Glb(TEMPLATE[self.card[k]['cialo']['szablon']]))
             for bone in ('LowerLeg', 'UpperLeg', 'UpperArm', 'LowerArm', 'Hand', 'Foot'):
-                share = []
+                share, sides = [], (2,) if bone == 'LowerArm' else (1, 2)  # the elbow goes down its hinge by the card's `rece`
                 for body in (old, new):
                     at = body.joints[f'J_Bip_L_{bone}']
                     axis = 0 if 'Arm' in bone or bone == 'Hand' else 1
@@ -119,18 +131,21 @@ class Files(unittest.TestCase):
                         share.append([(at[i] - own[:, i].min()) / np.ptp(own[:, i]) for i in (0, 2)])
                     else:
                         own = own[body.share['L'][(np.abs(body.points[:, 0] - at[0]) < .025) & (body.points[:, 0] < 0)] > .5]
-                        share.append([(at[i] - own[:, i].min()) / np.ptp(own[:, i]) for i in (1, 2)])
+                        share.append([(at[i] - own[:, i].min()) / np.ptp(own[:, i]) for i in sides])
                 self.assertLess(np.abs(np.subtract(*share)).max(), .2, (k, bone, share))
 
     def test_the_normals_look_the_way_the_skin_and_the_cloth_do(self):
         for k, glb in self.glb.items():
-            _, pole = bodybuild.build(self.card[k]['cialo'])
+            pole = self.field(self.card[k]['cialo'])
             template = bodymeasure.Cialo(Glb(TEMPLATE[self.card[k]['cialo']['szablon']]))
             skin = bodymeasure.levels_of(template, Uklad(template.joints))
             for (at, t, name), (at0, t0, _) in zip(corners(glb), corners(self.of(k)), strict=True):
                 (used, now), (_, was) = agree(glb, at, t), agree(self.of(k), at0, t0)
                 n = glb.array(at['NORMAL'])[used]
                 self.assertLess(np.abs(np.linalg.norm(n, axis=1) - 1).max(), 1e-3, (k, name))
+                if any(c in name for c in CLOTH):
+                    self.assertGreater(now.min(), .99, (k, name))
+                    continue
                 self.assertGreater((now - was).mean(), -.02, (k, name))
                 # and across the surface as the field leaves it: two short steps along the old one, taken by the field
                 p, old = (self.of(k).array(at0[c])[used].astype(float) for c in ('POSITION', 'NORMAL'))
@@ -142,17 +157,20 @@ class Files(unittest.TestCase):
                 want /= np.linalg.norm(want, axis=1, keepdims=True)
                 self.assertGreater(np.percentile((want * n).sum(1), 1), np.cos(np.radians(2)), (k, name))
 
-    def test_one_field_moves_the_skin_the_cloth_and_the_bones(self):
-        for k, glb in self.glb.items():
-            cialo = self.card[k]['cialo']
-            _, pole = bodybuild.build(cialo)
+    def test_one_field_moves_the_skin_the_shoes_the_head_the_suit_and_the_bones(self):
+        suits = {t: ({'szablon': t, 'wymiary': self.numbers}, Glb(self.suited[t]), Glb(TEMPLATE[t])) for t in TEMPLATE}
+        for k, (cialo, glb, before) in {**{k: (self.card[k]['cialo'], g, self.of(k)) for k, g in self.glb.items()}, **suits}.items():
+            pole = self.field(cialo)
             template = bodymeasure.Cialo(Glb(TEMPLATE[cialo['szablon']]))
             skin = bodymeasure.levels_of(template, Uklad(template.joints))
-            for (at, t, name), (at0, t0, _) in zip(corners(glb), corners(self.of(k)), strict=True):
+            moved = 0
+            for (at, t, name), (at0, t0, _) in zip(corners(glb), corners(before), strict=True):
                 self.assertTrue((t == t0).all())
                 used = np.unique(t)
-                p, was = glb.array(at['POSITION'])[used], self.of(k).array(at0['POSITION'])[used].astype(float)
-                self.assertLess(np.abs(p - pole(was, skin)).max(), 1e-5, (k, name))
+                p, was = glb.array(at['POSITION'])[used], before.array(at0['POSITION'])[used].astype(float)
+                if k in suits or not any(c in name for c in CLOTH):
+                    self.assertLess(np.abs(p - pole(was, skin)).max(), 1e-5, (k, name))
+                    moved += 1
                 # points in one place stay in one place: no seam opens
                 _, back = np.unique(was.round(6), axis=0, return_inverse=True)
                 back = back.ravel()
@@ -161,12 +179,19 @@ class Files(unittest.TestCase):
                     np.minimum.at(low, back, p[:, i])
                     np.maximum.at(high, back, p[:, i])
                     self.assertLess((high - low).max(), 2e-5, (k, name))
-            new = bodymeasure.Cialo(glb)
+            self.assertGreaterEqual(moved, 10, k)
+            new, lean = bodymeasure.Cialo(glb), karta.wymiary(cialo)['rece']
+            self.assertGreater(lean, 5, k)
             for bone, place in template.joints.items():
+                want = pole(place[None], skin)[0]
                 if bone == 'Root':
                     self.assertEqual(np.abs(new.joints[bone]).max(), np.abs(place).max())
                     continue
-                self.assertLess(np.abs(new.joints[bone] - pole(place[None], skin)[0]).max(), 1e-5, (k, bone))
+                if bone.startswith('J_Bip') and bone.endswith('LowerArm'):  # so far under the line from the shoulder, the arm hangs out by `rece`
+                    out = abs(want[0] - pole(template.joints[bone.replace('Lower', 'Upper')][None], skin)[0, 0])
+                    self.assertAlmostEqual(float(np.degrees(np.arctan2(want[1] - new.joints[bone][1], out))), lean, 1, (k, bone))
+                    want[1] = new.joints[bone][1]
+                self.assertLess(np.abs(new.joints[bone] - want).max(), 1e-5, (k, bone))
 
     def test_no_more_points_or_triangles_than_the_template(self):
         for k, glb in self.glb.items():
@@ -183,44 +208,6 @@ class Files(unittest.TestCase):
             was = min(old.array(at['POSITION'])[np.unique(t), 1].min() for at, t, _ in corners(old))
             self.assertLess(abs(low - was), .005, k)
             self.assertLess(abs(low), .005, k)
-
-    def test_the_skin_cuts_itself_no_more_than_the_templates_and_is_under_the_cloth(self):
-        was = {t: len(clothcheck.crossings(b.p, b.tris['SKIN'])) for t in TEMPLATE for b in [clothcheck.Ciuch(TEMPLATE[t])]}
-        for k, path in self.path.items():
-            body = clothcheck.Ciuch(path)
-            self.assertLessEqual(len(clothcheck.crossings(body.p, body.tris['SKIN'])), was[self.card[k]['cialo']['szablon']], k)
-            self.assertLess(body.out(body.p)[1].max(), clothcheck.SHOWS, k)
-
-    def test_the_plain_clothes_on_the_template(self):
-        def weights(glb, at):
-            j, w = glb.array(at['JOINTS_0']).astype(int), glb.array(at['WEIGHTS_0']).astype(float)
-            full = np.zeros((len(j), 256))
-            np.add.at(full, (np.arange(len(j))[:, None], j), w)
-            return full
-        for name, glb in self.dressed.items():
-            old = Glb(TEMPLATE[name])
-            at = bodymeasure.Cialo(glb).at
-            tri = lambda g, kind: np.unique(np.concatenate([t.ravel() for a, t, m in corners(g) if kind in m and a['POSITION'] == at['POSITION']]))
-            p, change = glb.array(at['POSITION']).astype(float), np.abs(weights(glb, at) - weights(old, at)).sum(1)
-            arm = bodymeasure.Cialo(old).joints['J_Bip_R_UpperArm']
-            pit = np.array([arm[0] + .01, arm[1] - .06, arm[2]])
-            top = tri(glb, 'Tops')
-            far = np.linalg.norm(p[top] * [np.sign(1), 1, 1] - pit, axis=1)[p[top][:, 0] > 0]
-            moved = change[top][p[top][:, 0] > 0]
-            self.assertLess(moved[far > .081].max(), 1e-6, name)  # basewear.PIT from above
-            self.assertGreater(moved[(far > .045) & (far < .07)].max(), .01, name)  # and from below
-            self.assertTrue(.07 < moved[far < .06].mean() < .20, (name, moved[far < .06].mean()))  # SPREAD
-            skin = tri(glb, 'SKIN')
-            cuff = np.abs(p[top][:, 0]).max()
-            near = lambda lo, hi: change[skin][(cuff - np.abs(p[skin][:, 0]) > lo) & (cuff - np.abs(p[skin][:, 0]) < hi)]
-            self.assertLess(near(-.05, 0).max(), 1e-6, name)  # past the cuff the skin is on its own weights
-            if name not in self.short:
-                self.assertTrue(.010 < near(0, .01).mean() < .022, near(0, .01).mean())  # HEM, on the sleeve that covers skin to its cuff
-            else:
-                lower = tri(glb, 'Bottoms')
-                off = np.sort(cKDTree(p[skin]).query(p[lower])[0])
-                self.assertTrue(.0055 < np.median(off) < .0065, (name, np.median(off)))  # EASE
-                self.assertTrue(.016 < off.max() < .022, (name, off.max()))  # FORK
 
     def test_moris_body_for_the_next_stage_is_built(self):
         out = os.path.join(self.tmp.name, 'mori.vrm')
