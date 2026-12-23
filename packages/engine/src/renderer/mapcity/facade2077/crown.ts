@@ -55,6 +55,9 @@ export const combLayout = (e: Edge, c: Crown & { kind: "comb" }) => {
   };
 };
 
+/** The middle of a comb's field, from its posts. */
+export const crossAt = (posts: readonly number[], field: number): number => (posts[field]! + posts[field + 1]!) / 2;
+
 const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   const { fr, colors, foot } = e;
   const { posts, rails, curb, cap, tip } = combLayout(e, c);
@@ -74,7 +77,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
     for (let i = 1; i < n; i++) fin(e, u0 + ((u1 - u0) * i) / n, curb, rail + 0.1, rail + 0.1 + COMB.tooth, EMBER.out + 0.01);
     fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
   }
-  if (c.cross) cross(e, fr.w.length / 2, tip - 2 * CROSS.half, curb);
+  if (c.cross !== undefined) cross(e, crossAt(posts, c.cross), tip - 2 * CROSS.half, curb);
 };
 
 /** Half the clinic's cross and half its arm (m). */

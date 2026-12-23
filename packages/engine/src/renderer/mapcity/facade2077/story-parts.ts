@@ -1,7 +1,7 @@
 import { frameWallMeta } from "../facade-frame";
 import { wallDecoded } from "../door-slots";
 import { hexColor } from "../../mesh-sink";
-import { SURE, hashes } from "./capsule";
+import { hashes } from "./capsule";
 import { tube } from "./crown-parts";
 import type { FrontColors } from "./family";
 import type { Front } from "./front";
@@ -29,12 +29,12 @@ export const flue = (fr: Front, { u, over }: NonNullable<StoryDesign["flue"]>, c
   }
 };
 
-/** Does the shader leave the shop window of bay `c` open and lit at night (`facadeGlass`: its shutter over 0.8), and in pink? */
-const openPink = (seed: number, c: number): boolean =>
-  hashes(c, Math.fround(seed * 7)).every((h) => h < 0.8 - SURE) && hashes(c, Math.fround(seed * 53)).every((h) => h > 0.66 + SURE && h < 0.82 - SURE);
-
-/** A bay of the shader's own row whose window is open and pink at night: what is drawn on the pane kept lit. */
-export const openBay = (seed: number): number => Array.from({ length: 400 }, (_, k) => k + 8).find((c) => openPink(seed, c)) ?? 0;
+/**
+ * A bay of the shader's own row whose shutter is up at night (`facadeGlass` pulls it over 0.8): the first out from the
+ * wall's corner whose hash is far under that. Near the corner, for the hash's sine errs the more the larger its argument.
+ */
+export const openBay = (seed: number): number =>
+  Array.from({ length: 41 }, (_, k) => (k % 2 ? -(k + 1) / 2 : k / 2)).find((c) => hashes(c, Math.fround(seed * 7)).every((h) => h < 0.5)) ?? 0;
 
 /** How far before the wall the pane kept lit stands (m): past what a depth buffer confuses from across the street, behind the frames round it. */
 export const PANE_OUT = 0.02;

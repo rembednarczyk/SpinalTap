@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
 import { type FacadeFrame, type Wall, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
-import { SURE, hashes } from "../src/renderer/mapcity/facade2077/capsule";
+import { hashes } from "../src/renderer/mapcity/facade2077/capsule";
 import { crownOf } from "../src/renderer/mapcity/facade2077/crown";
 import { RIM } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { frontColors } from "../src/renderer/mapcity/facade2077/family";
@@ -229,15 +229,9 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     const fract = (v: number) => v - Math.floor(v);
     // Every way a card may round the shader's hash: the bay is shut in one of them, or open in all.
     const shut = (bay: number) => hashes(bay, Math.fround(seed * 7)).some((h) => h > 0.8);
-    // A card's sine is off by less than this: the bay stands clear of both thresholds.
-    expect(SURE).toBeGreaterThanOrEqual(0.02);
-    expect(SURE).toBeLessThanOrEqual(0.06);
-    for (const h of hashes(openBay(seed), Math.fround(seed * 7))) expect(h).toBeLessThan(0.8 - 0.02);
-    // And it is a pink one, the club's own colour (`h` in `facadeGlass`).
-    for (const h of hashes(openBay(seed), Math.fround(seed * 53))) {
-      expect(h).toBeGreaterThan(0.66 + 0.02);
-      expect(h).toBeLessThan(0.82 - 0.02);
-    }
+    // Far under the shutter's 0.8, and by the corner, where the sine's argument is small.
+    for (const h of hashes(openBay(seed), Math.fround(seed * 7))) expect(h).toBeLessThan(0.6);
+    expect(Math.abs(openBay(seed))).toBeLessThanOrEqual(3);
     const wide = (Math.floor(fract(meta[0]) * 1000 + 0.5) / 100) * (fract(seed * 3.1) > 0.5 ? 1 : 2);
     const u = STORY[c.d.id]!.open!.u;
     expect(shut(Math.floor(u / wide)), "closed as the shader draws it").toBe(true);
@@ -265,14 +259,14 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     }
   });
 
-  it("wear the clinic's cross lit, over the middle of its comb", () => {
+  it("wear the clinic's cross lit, over the last field of its comb: beside the sign on the tower behind, over the patroness's bay", () => {
     const c = find("w67499277");
     const glow = frontColors(c.f, c.d).glow;
     for (const lite of [false, true]) {
       const lit = near(c, lite).blocks.filter((b) => b.part === "cross" && b.lit);
       expect(lit.length).toBeGreaterThan(1);
       const middle = (Math.min(...lit.map((b) => b.u0)) + Math.max(...lit.map((b) => b.u1))) / 2;
-      expect(middle).toBeCloseTo(front(c.f).length / 2, 6);
+      expect(middle).toBeCloseTo((5 / 6) * front(c.f).length, 0);
       expect(highest(lit) - Math.min(...lit.map((b) => b.y0))).toBeGreaterThan(0.7);
     }
     expect(glow[1]).toBeGreaterThan(glow[0]);

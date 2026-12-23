@@ -114,7 +114,7 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "turbina x0,5",
+   "nazwa": "turbina o połowę niższa",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
    "tekst": "TURBINE = { high: 0.92,",
    "zamiana": "TURBINE = { high: 0.46,",
@@ -165,8 +165,8 @@
   {
    "nazwa": "witryna Koi z zasuniętą żaluzją",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
-   "tekst": "h < 0.8 - SURE)",
-   "zamiana": "h > 0.8 + SURE)",
+   "tekst": "every((h) => h < 0.5)",
+   "zamiana": "every((h) => h < 1.5)",
    "oczekiwanie": "pada"
   },
   {

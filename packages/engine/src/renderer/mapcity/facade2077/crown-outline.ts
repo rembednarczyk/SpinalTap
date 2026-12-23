@@ -1,6 +1,6 @@
 import type { Rgba } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
-import { BALLS, COMB, CROSS, EMBER, FAN, RAMP, TANK, TURBINE, arcades, combLayout, copingOf, crownOf, edgeOf, gableSpan, patina, plantLayout, raisedOn } from "./crown";
+import { BALLS, COMB, CROSS, EMBER, FAN, RAMP, TANK, TURBINE, arcades, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, patina, plantLayout, raisedOn } from "./crown";
 import { BACK, type Edge, FACE, dim, ring, tube } from "./crown-parts";
 import type { FacadeDesign, FrontColors } from "./family";
 import type { Front } from "./front";
@@ -36,8 +36,8 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   for (const [k, rail] of rails.entries()) block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, rail + 0.1, 0, EMBER.out, colors.metal);
   const [u0, u1] = [posts[0]!, posts[posts.length - 1]!];
   fr.box("ember", u0, u1, curb, curb + EMBER.core, EMBER.out + 0.02, dim(colors.glow, 0.8), { from: EMBER.out, faces: "" });
-  if (!c.cross) return;
-  const [u, y] = [fr.w.length / 2, tip - CROSS.half];
+  if (c.cross === undefined) return;
+  const [u, y] = [crossAt(posts, c.cross), tip - CROSS.half];
   block(fr, "cross", u - CROSS.arm, u + CROSS.arm, curb, tip, FACE, FACE + 0.06, colors.dark);
   for (const [w, h] of [[0.11, 0.4], [0.4, 0.11]] as const) fr.box("cross", u - w, u + w, y - h, y + h, FACE + 0.08, colors.glow, { from: FACE + 0.06, faces: "" });
 };

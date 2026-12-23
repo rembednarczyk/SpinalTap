@@ -5,8 +5,8 @@
 
 /** What stands on a roof's edge (`crown.ts`); its heights in metres over the cornice (a comb, a gable, iron) or the roof (an attic). */
 export type Crown =
-  /** Fins between posts with spikes; `cross`: a lit one over the middle. */
-  | { readonly kind: "comb"; readonly high: number; readonly cross?: true }
+  /** Fins between posts with spikes; `cross`: a lit one over this field between two posts, from 0. */
+  | { readonly kind: "comb"; readonly high: number; readonly cross?: number }
   /** A heavy coping with its middle or its ends raised, or three balls on it. */
   | { readonly kind: "attic"; readonly raised: "middle" | "ends" | "balls"; readonly high: number }
   /** Iron arches over a share of the bays, in the middle or at both `ends`; `herbs` dry in them where vines grow on others. */
@@ -32,8 +32,8 @@ export interface StoryDesign {
  * edge for its carp (P4).
  */
 export const STORY: Readonly<Record<string, StoryDesign>> = {
-  // The clinic: the comb in turquoise under its cross.
-  w67499277: { crown: { kind: "comb", high: 1.98, cross: true } },
+  // The clinic: the comb in turquoise under its cross, beside the city's sign on the tower behind.
+  w67499277: { crown: { kind: "comb", high: 1.98, cross: 2 } },
   // Neon Koi: two gables of a wave, unequal, the carp's room between them; the last window by its corner lit again.
   w66330644: { crown: { kind: "gable", gables: [{ at: 0.128, wide: 4.9, high: 3.4 }, { at: 0.892, wide: 3.9, high: 2.7 }] }, open: { u: 20 } },
   // Ramen: the kitchen's flue up the front.
