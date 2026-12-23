@@ -16,7 +16,7 @@ import clothcheck  # noqa: E402
 import karta  # noqa: E402
 from bodywarp import Uklad  # noqa: E402
 from glb import Glb  # noqa: E402
-from wearcut import nearest  # noqa: E402
+from wearcut import nearest, rims  # noqa: E402
 
 
 class Wear(unittest.TestCase):
@@ -74,6 +74,23 @@ class Wear(unittest.TestCase):
                 far = [(way * q[(np.abs(q[:, 0]) < .06) & (np.abs(q[:, 1] - y) < .03)][:, 2]).max() for y in np.linspace(hem + .03, at['Chest'][1], 7)]
                 chord = np.linspace(far[0], far[-1], 7)
                 self.assertGreater((np.array(far) - chord).min(), -.012, (k, way, np.round(np.array(far) - chord, 3).tolist()))
+
+    def test_the_collar_runs_round_the_neck_without_teeth(self):
+        # a tooth: a point over the line between its neighbours next to one under it; basewear.IRON
+        for k, path in self.path.items():
+            body = clothcheck.Ciuch(path)
+            p, after = body.p, {i: j for i, _, j in rims(body.tris['Tops']).tolist()}
+            ring = [max(after, key=lambda i: p[i, 1])]
+            while after[ring[-1]] != ring[0]:
+                ring.append(after[ring[-1]])
+            q = p[ring]
+            a, b = np.roll(q, 1, 0), np.roll(q, -1, 0)
+            to = np.linalg.norm(q - a, axis=1)
+            share = to / (to + np.linalg.norm(b - q, axis=1))
+            over = q[:, 1] - a[:, 1] * (1 - share) - b[:, 1] * share
+            teeth = np.where(over * np.roll(over, 1) < 0, np.minimum(np.abs(over), np.abs(np.roll(over, 1))), 0)
+            self.assertGreater(len(ring), 12, k)
+            self.assertLess(teeth.max(), .0014, k)  # measured .0010, and .0024 on the men before
 
     def test_the_skins_weights_change_under_the_clothes_alone(self):
         for name, glb in self.dressed.items():

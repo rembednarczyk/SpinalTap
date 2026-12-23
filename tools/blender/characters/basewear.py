@@ -91,7 +91,7 @@ def pattern(s):
     y, ax = s.p[:, 1][s.t], np.abs(s.p[:, 0][s.t])
     near = s.t[(y.min(1) > hem - .10) & (ax.max(1) < cuff + .10) & (y.max(1) < neck[1] + .08)]
     p, t, rows = trimmed(s.p, near, np.column_stack([s.w, s.arm]), inside)
-    return p, t, rows[:, :-1], rows[:, -1], np.clip((np.abs(p[:, 0]) - joint) / (cuff - joint), 0, 1), np.flatnonzero(np.abs(inside(p)) < 1e-6)
+    return p, t, rows[:, :-1], rows[:, -1], np.clip((np.abs(p[:, 0]) - joint) / (cuff - joint), 0, 1)
 
 
 def shirt(s, cut, field, legs):
@@ -193,8 +193,9 @@ class Kroj:
         self.skin_w[under] += lead[under, None] * (carried(s.p[under], legs, self.trousers_t, self.trousers_w) - s.w[under])
         self.under = (lead > 0) | (soft > 0)
         s.w, self.skin = self.skin_w, s
-        self.p, self.shirt_t, self.shirt_w, self.arm, self.along, self.edge = pattern(s)
+        self.p, self.shirt_t, self.shirt_w, self.arm, self.along = pattern(s)
         self.rims = rims(self.shirt_t)
+        self.edge = self.rims[:, 0]
         low = np.clip((s.at['Hips'][1] + .06 - self.p[:, 1]) / .08, 0, 1)[:, None]
         self.shirt_w = self.shirt_w + low * (evened(self.p, self.shirt_t, self.shirt_w, FLAP) - self.shirt_w)
 
