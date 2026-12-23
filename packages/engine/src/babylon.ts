@@ -41,7 +41,7 @@ export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";
 export type { Material } from "@babylonjs/core/Materials/material";
 export { SubMesh } from "@babylonjs/core/Meshes/subMesh";
 export { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
-export { VertexBuffer } from "@babylonjs/core/Buffers/buffer";
+export { Buffer, VertexBuffer } from "@babylonjs/core/Buffers/buffer";
 export { Bone } from "@babylonjs/core/Bones/bone";
 export { Skeleton } from "@babylonjs/core/Bones/skeleton";
 export { BindBonesParameters } from "@babylonjs/core/Materials/materialHelper.functions";

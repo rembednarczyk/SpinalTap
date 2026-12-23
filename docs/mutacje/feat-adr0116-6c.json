@@ -13,14 +13,14 @@
     },
     {
       "nazwa": "załoga nie wysiada przy graczce (crewToHer)",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "  crewToHer(ctx, player, u, body);\n",
       "zamiana": "\n",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez separacji 6 m",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "room: c.police ? SEPARATION - STOP_GAP : 0",
       "zamiana": "room: 0",
       "oczekiwanie": "pada",

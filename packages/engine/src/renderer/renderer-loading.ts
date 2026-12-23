@@ -1,5 +1,5 @@
 import { type PrepareStage, SCENERY_NEAR_RADIUS, type Vec3 } from "@seki/core";
-import type { GeometryBufferRenderer } from "../babylon";
+import type { BaseTexture, GeometryBufferRenderer } from "../babylon";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterViews } from "./character-views";
@@ -118,6 +118,11 @@ export class RendererLoading {
   cancel(): void {
     this.runs++;
     this.prep.cancel();
+  }
+
+  /** The textures of the model files in memory now, characters' and weapons'. */
+  castTextures(): readonly BaseTexture[] {
+    return this.deps.characters.modelLoading.textures();
   }
 
   /** Drives the stages that wait on frames; called at the end of every frame. */

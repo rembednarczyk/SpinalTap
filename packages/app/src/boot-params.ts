@@ -51,8 +51,19 @@ export interface BootParams {
   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
   /** `?tekstury=ktx2`: the characters' textures compressed in the graphics card (ADR-0076, the trial before stage 5b). */
   readonly ktx2: boolean;
+  /** `?tlum=`: the crowd's feasibility trial (T0), a developer's: a fixed place on the Rynek at 20:00. Null: the player's game. */
+  readonly crowdTrial: CrowdTrialParams | null;
   /** `?audio=off`: the pure synth, no recorded sounds. */
   readonly recordedAudio: boolean;
+}
+
+export interface CrowdTrialParams {
+  /** People of the new crowd; `quality`: as many as the quality draws today (46, on low 5). Null: today's crowd, for comparison. */
+  readonly people: 46 | 128 | "quality" | null;
+  readonly shadow: boolean;
+  readonly outline: boolean;
+  /** The measurement on the screen. */
+  readonly panel: boolean;
 }
 
 const REFERENCE_SEED = 42;
@@ -66,17 +77,35 @@ const lookOf = (value: string | null): BootParams["look"] => {
   return look.ink || look.rooms || look.towers || look.facades ? look : null;
 };
 
+/**
+ * `?tlum=proba[,46|,128][,bez-cienia][,bez-obrysu][,panel]`, or `?tlum=panel` for the measurement of today's crowd.
+ * Null for anything else, one unknown part included: a mistyped variant must not measure another one.
+ */
+const crowdTrialOf = (value: string | null): CrowdTrialParams | null => {
+  const [first, ...rest] = value?.split(",") ?? [];
+  if (first === "panel" && rest.length === 0) return { people: null, shadow: true, outline: true, panel: true };
+  if (first !== "proba" || new Set(rest).size !== rest.length) return null;
+  const counts = rest.filter((part) => part === "46" || part === "128");
+  const switches = rest.filter((part) => part === "bez-cienia" || part === "bez-obrysu" || part === "panel");
+  if (counts.length > 1 || counts.length + switches.length < rest.length) return null;
+  const people = counts[0] === "46" ? 46 : counts[0] === "128" ? 128 : "quality";
+  return { people, shadow: !rest.includes("bez-cienia"), outline: !rest.includes("bez-obrysu"), panel: rest.includes("panel") };
+};
+
+const TRIAL_SEED = 3;
+
 /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
 export const bootParams = (search: string): BootParams => {
   const params = new URLSearchParams(search);
   const reference = params.has("reference");
   const seed = params.get("seed");
   const models = params.get("models");
+  const crowdTrial = reference ? null : crowdTrialOf(params.get("tlum"));
   return {
     reference,
     touch: params.has("touch"),
-    seed: seed ? Number(seed) : reference ? REFERENCE_SEED : null,
-    wake: !reference && (seed === null || params.get("wake") === "on"),
+    seed: seed ? Number(seed) : reference ? REFERENCE_SEED : crowdTrial ? TRIAL_SEED : null,
+    wake: !reference && !crowdTrial && (seed === null || params.get("wake") === "on"),
     quality: oneOf(TIERS, params.get("quality")),
     crowd: oneOf(DENSITIES, params.get("crowd")),
     traffic: oneOf(DENSITIES, params.get("traffic")),
@@ -87,6 +116,7 @@ export const bootParams = (search: string): BootParams => {
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),
     ktx2: params.get("tekstury") === "ktx2",
+    crowdTrial,
     recordedAudio: params.get("audio") !== "off",
   };
 };

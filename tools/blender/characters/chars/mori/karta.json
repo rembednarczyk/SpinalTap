@@ -1,0 +1,257 @@
+{
+ "adr": "ADR-0132 pkt 1, 4, 10 i 11, etap E3",
+ "o_pliku": "Karta postaci dla ludzi i dla kodu głowy (E3b), ciała (E3c dopisze tu parametry ciała) i mechaniki. `character.json` obok zostaje kartą części z E2. Sprawdza ją card.py, a sketch.py rysuje z niej views.svg. Pola `zrodlo`: próba = zmierzone w proby/gen22 na gałęzi proby/generator-22-12, propozycja = liczba do sprawdzenia na arkuszu E3b.",
+ "id": "mori",
+ "imie": "Mori",
+ "rola": "Lekarz z kliniki przy deptaku. Składa Seki po wypadku, wszczepia i wyjmuje chrom, sprzedaje sprzęt; po akcie z Echem decyduje z nią o module.",
+ "zawod": {"pl": "felczer", "en": "sawbones", "uwaga": "Felczerem nazywa go ulica i Kaito. W oknie rozmowy dalej jest doktorem („Doktor Mori”), a klucz `ripperdoc` zostaje tylko w kodzie (użytkownik, 22.12, docs/decyzje.md, „słownik gry”)."},
+ "wiek": {"lata": 60, "zrodlo": "zlecenie E3b; żaden tekst gry nie podaje jego wieku"},
+ "charakter": "Sucha kpina, spokój, oszczędne ruchy, zawsze o krok od ceny. Uniesiona prawa brew i półuśmiech po prawej stronie ust są miną spoczynkową.",
+ "cytaty": [
+  {"plik": "packages/narrative/ink/pl/m0.ink", "linia": 49, "tekst": "KAITO: Felczer mówił, że nie przeżyjesz nocy. Pomylił się. Zdarza mu się.", "wynika": "zawód w ustach ulicy; nie jest cudotwórcą"},
+  {"plik": "packages/narrative/ink/en/m0.ink", "linia": 49, "tekst": "KAITO: The sawbones said you wouldn't last the night. He was wrong. It happens.", "wynika": "ten sam zawód po angielsku: sawbones"},
+  {"plik": "packages/narrative/ink/pl/m0.ink", "linia": 165, "tekst": "KAITO: Jeśli chcesz lepszego sprzętu, idź do doktora Mori. Klinika naprzeciwko baru. Bierze gotówkę i nie zadaje pytań.", "wynika": "doktor z własną kliniką, pracuje za gotówkę: porządny, ale używany strój roboczy"},
+  {"plik": "packages/narrative/ink/pl/m4-ulica.ink", "linia": 58, "tekst": "TETSU: Tetsu, DENKI. Naprawiam wszystko, co ma baterię. Ludzi nie, to do Mori.", "wynika": "ulica zna go jako lekarza"},
+  {"plik": "packages/narrative/ink/pl/sellers.ink", "linia": 580, "tekst": "LADA: Oczy z zoomem, palce z czujnikiem, porty pod czaszką. Montaż robi Mori na deptaku, tutaj tylko sprzedaż.", "wynika": "wszczepy montuje sam, więc własny też mógł przerobić sam"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 57, "tekst": "- Lampa gaśnie. Siedzisz w fotelu u Mori, a on wyciąga ci igłę zza ucha.", "wynika": "pracuje z bliska przy głowie pacjenta: okulary do czytania nisko na nosie"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 98, "tekst": "MORI: Powoli, szwy na karku jeszcze się nie zdecydowały.", "wynika": "sucha kpina i spokojna mina"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 99, "tekst": "MORI: Wyciągnąłem z ciebie trzy odłamki szyby, kawałek pasa bezpieczeństwa i pół metra cudzego kabla. Szkło było twoje. Kabel nie.", "wynika": "czynny lekarz zabiegowy: podwinięte rękawy, fartuch"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 100, "tekst": "MORI: Żeby cię z tego wyciągnąć, musiałem porobić ci kilka modyfikacji. Nowe łącze neuronowe, dwa porty na karku, trochę chromu tam, gdzie było mięso.", "wynika": "dwa porty dał Seki na karku; jego własne są z boku szyi, żeby nikt ich nie mylił"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 101, "tekst": "MORI: Przy okazji masz panel quickhacków. Spojrzysz na kogoś z wszczepami albo na kamerę i zobaczysz, co da się z nimi zrobić. Nie dziękuj, Kaito płaci.", "wynika": "mówi o cudzych wszczepach, o swoim nigdy"},
+  {"plik": "packages/narrative/ink/pl/m3-echo.ink", "linia": 107, "tekst": "MORI: Coś boli? To dobrze, znaczy, że działa.", "wynika": "ton każdej rozmowy z nim"}
+ ],
+ "modyfikacje": [
+  {
+   "id": "modul-sluchowy", "strona": "R", "poziom": 2, "ziarno": "mori",
+   "opis": "Moduł w miejscu prawej małżowiny, dwie płytki na skroni i przed uchem, kabel do dwóch portów na prawym boku szyi.",
+   "powod": "Stracił słuch w prawym uchu. Zamiast protezy z katalogu wstawił sprzęt, który po podpięciu do pacjenta służy mu za stetoskop, stąd dwa porty: jeden do słuchu, drugi do diagnostyki.",
+   "poziom_powod": "seryjna obudowa z widocznymi szwami i własnymi przeróbkami: bursztynowy pierścień i kabel są z innego kompletu",
+   "zrodlo": "propozycja przyjęta przez użytkownika 22.12 (ADR-0132, „Modyfikacje pierwszych ośmiu postaci”); strona z przyjętego arkusza glowa2/arkusz_rozmowa.png",
+   "w_tekscie_gry": false,
+   "uwaga": "Głuchota nie pada w żadnym dialogu. Dopóki narracja jej nie doda, model może ją pokazać, a tekst nie może się na nią powoływać."
+  }
+ ],
+ "przeciwwskazania": [
+  "Bez `dress.skin` i `dress.hair`: twarz i włosy mają własny rysunek, a barwienie zmywa siwiznę i zarost (ADR-0132 pkt 10).",
+  "Bez `dress.accessories` `glasses` z manifestu: okulary są w pliku głowy, dodatek postawi drugą parę przed oczami.",
+  "Bez wizjera i torby z presetu cyberpunk: okulary do czytania i odsłonięte oczy są częścią roli. Preset trzyma je jako bryły zastępcze z E2.",
+  "Bez nakrycia głowy, szalika i wysokiego kołnierza po prawej stronie: zakrywają moduł, kabel i porty, czyli jego znak rozpoznawczy.",
+  "Bez włosów na module i na płytkach. Puszka z kablem do szyi jest tylko jego: mieszkańcy z tłumu mają puszkę owalną i bez kabla.",
+  "Bez drugiej dużej modyfikacji: jedna na osobę. O dłoniach nie mówi nic, więc zostają zwykłe.",
+  "Bez portów na karku: ma je Seki (m3-echo.ink:100).",
+  "Bez świecących oczu i bez neonów na ubraniu: jedyne światło to mała dioda modułu.",
+  "Bez słowa „ripperdoc” w tekstach dla gracza: felczer, po angielsku sawbones."
+ ],
+ "postac": {
+  "szablon": "vroid-m", "cialo": "ganger.vrm", "skala": 1.06, "zrodlo": "skala: wpis `mori` w models/manifest.json", "styl": "cyberpunk",
+  "sylwetka": "Szczupły, barki lekko opuszczone. Z 10 m poznaje się go po jasnym fartuchu, siwej głowie i ciemnej plamie modułu po prawej.",
+  "ubranie": {
+   "opis": "Morska koszula robocza z leżącym kołnierzem i rękawami podwiniętymi za łokieć, granatowe spodnie, ciemne buty, fartuch w kolorze kości słoniowej.",
+   "dekolt_y_cm": -6.6, "rozciecie_y_cm": -11.0, "rozciecie_pol_szerokosci_cm": 2.6, "rekaw_za_lokiec_mm": 55, "dekolt_bark_cm": [6.0, 13.5],
+   "fartuch_mm": [[1300, 105], [1190, 118], [1085, 158], [900, 178], [640, 186]], "fartuch_luz_mm": 9, "fartuch_bok_mm": 48, "zrodlo": "propozycja; `dekolt_bark_cm`: odległość od osi, w której brzeg koszuli zaczyna się wznosić od kołnierza i w której dochodzi do barku ciała; wymiary fartucha przed skalą, [wysokość nad podłogą, pół szerokości]; budowa w E4"
+  }
+ },
+ "paleta": {
+  "skin": "#d79e7a", "hair": "#77747d", "top": "#3f5558", "bottom": "#23262d", "shoes": "#1b1d24", "accessory": "#ddd3bd", "eye": "#684e38", "brow": "#4c464e",
+  "skora_cien": "#a4705c", "skora_gleboki_cien": "#70404a", "usta": "#b9695c", "tusz": "#3a1a1c", "bialko": "#e2dbce", "wlosy_ciemne": "#42404c", "wlosy_siwe": "#cecbc6", "wlosy_srednie": "#96949a",
+  "kolnierz": "#354a4d", "fartuch": "#ddd3bd", "fartuch_pasek": "#c9bda4", "obudowa": "#8f8878", "obudowa_2": "#7d7668", "ciemny": "#3b3a46", "miedz": "#c9743a", "dioda": "#7ff2df", "oprawka": "#6b5848", "szklo": "#a8e2e2"
+ },
+ "glowa": {
+  "droga": "B: rzeźba z siatki sterującej, normalne z wygładzonej gęstej rzeźby wpisane w wierzchołki rzadkiej siatki (ADR-0132 pkt 11)",
+  "kod_zrodlowy": {"galaz": "proby/generator-22-12", "katalog": "proby/gen22/glowa2", "przekroje_i_rzezba": "sculpt.py", "siatka_i_miny": "headB.py", "rysunek": "B.py i canvas.py", "wlosy_okulary_ucho_modul": "acc.py", "osadzenie_na_ciele": "../cien/glowaB/eksport.py"},
+  "uklad": {
+   "zrodlo": "skala i broda: próba (sculpt.py i eksport.py); kości: pomiar `ganger.vrm`; skala postaci: wpis `mori` w models/manifest.json",
+   "opis": "Centymetry rzeźby: y od brody w górę, z w przód, x w prawo postaci. Na ciało: x i z razy `skala`, broda na wysokości `broda_mm`, całość `przod_mm` do przodu, potem skala postaci 1,06 z manifestu.",
+   "skala": 1.03, "broda_mm": 1488, "przod_mm": 2, "mm_w_grze_na_cm": 10.918,
+   "kosc_glowy": [0, 5.57, 0.42], "kosc_szyi": [0, -3.08, -0.99]
+  },
+  "proporcje": {
+   "szerokosc_cm": 15.4, "glebokosc_z_nosem_cm": 22.3, "wysokosc_broda_ciemie_cm": 22.7, "wysokosc_z_wlosami_cm": 23.6,
+   "linia_oczu_y": 11.85, "podstawa_nosa_y": 7.2, "linia_ust_y": 4.68, "linia_wlosow_srodek_y": 19.5,
+   "otwarcie_oka_cm": [2.84, 0.74], "odstep_srodkow_oczu_cm": 6.3, "szerokosc_ust_cm": 4.7, "szyja_pol_szerokosci_cm": 5.45,
+   "zasada": "Oczy w połowie głowy, oko to mniej niż 1/5 szerokości głowy (VRoid: 3,7 × 2,1 cm). Szerokość żuchwy na linii ust to 0,89 szerokości czaszki.",
+   "proba": {"wysokosc_z_wlosami_cm": 23.9, "uwaga": "wartość próby, tylko do porównania: jej włosy miały na czubku 1,2 cm, cel to 0,9 (`wlosy.grubosc_cm`)"},
+   "zrodlo": "próba; `wysokosc_z_wlosami_cm`: cel, 22,7 cm głowy i 0,9 cm włosów"
+  },
+  "przekroje": {
+   "zrodlo": "próba, tablica R w sculpt.py",
+   "opis": "17 przekrojów po 11 punktów połowy głowy, od środka przodu (x = 0) po bok do środka tyłu; punkt = [x, y, z]. Krzywa sklejana w obu kierunkach, druga połowa to lustro. Nos, oczodoły, usta i bruzdy dochodzą jako pola wysokości (niżej).",
+   "punkty": [
+    [[0.0, -13.0, 1.6], [1.9, -13.0, 1.4], [3.7, -13.0, 0.8], [5.6, -13.0, -0.4], [7.2, -13.0, -1.6], [8.3, -13.0, -2.9], [8.7, -13.0, -4.2], [8.0, -13.0, -5.6], [6.0, -13.0, -7.2], [3.2, -13.0, -8.1], [0.0, -13.0, -8.5]],
+    [[0.0, -9.5, 2.7], [1.4, -9.5, 2.6], [2.8, -9.5, 2.1], [4.1, -9.5, 1.2], [5.1, -9.5, 0.1], [5.8, -9.5, -1.2], [6.1, -9.5, -2.6], [5.9, -9.5, -4.2], [4.8, -9.5, -6.0], [2.7, -9.5, -7.1], [0.0, -9.5, -7.5]],
+    [[0.0, -5.5, 3.4], [1.3, -5.5, 3.2], [2.5, -5.5, 2.6], [3.7, -5.5, 1.7], [4.6, -5.5, 0.6], [5.2, -5.5, -0.6], [5.5, -5.5, -1.9], [5.3, -5.5, -3.5], [4.4, -5.5, -5.3], [2.6, -5.5, -6.4], [0.0, -5.5, -6.8]],
+    [[0.0, -2.0, 4.2], [1.3, -1.9, 4.0], [2.4, -1.8, 3.4], [3.4, -1.6, 2.5], [4.3, -1.4, 1.4], [5.0, -1.3, 0.2], [5.4, -1.3, -1.1], [5.3, -1.6, -2.7], [4.5, -2.2, -4.6], [2.7, -2.2, -5.8], [0.0, -2.2, -6.2]],
+    [[0.0, -0.45, 6.8], [1.5, -0.4, 6.7], [2.6, -0.15, 6.0], [3.6, 0.35, 4.7], [4.6, 1.0, 3.2], [5.4, 1.7, 1.5], [5.8, 2.3, -0.3], [5.4, 1.6, -2.4], [4.7, 0.0, -4.4], [2.8, 0.0, -5.7], [0.0, 0.0, -6.1]],
+    [[0.0, 0.15, 8.7], [1.5, 0.2, 8.6], [2.6, 0.45, 7.7], [3.8, 1.0, 6.0], [4.95, 1.75, 4.1], [5.95, 2.6, 2.1], [6.35, 3.6, 0.1], [6.0, 3.4, -2.3], [4.9, 1.8, -4.5], [2.9, 1.8, -5.8], [0.0, 1.8, -6.2]],
+    [[0.0, 1.9, 9.35], [1.5, 1.9, 9.15], [2.8, 2.0, 8.1], [4.05, 2.4, 6.4], [5.25, 3.1, 4.45], [6.25, 3.9, 2.3], [6.7, 4.9, 0.3], [6.2, 5.0, -2.2], [5.1, 3.6, -4.6], [3.0, 3.6, -6.0], [0.0, 3.6, -6.5]],
+    [[0.0, 4.7, 9.35], [1.45, 4.7, 9.15], [2.85, 4.7, 8.15], [4.15, 4.7, 6.6], [5.4, 4.7, 4.8], [6.4, 4.7, 2.6], [6.85, 4.7, 0.6], [6.5, 4.7, -2.2], [5.3, 4.7, -4.8], [3.1, 4.7, -6.3], [0.0, 4.7, -6.9]],
+    [[0.0, 7.2, 9.3], [1.35, 7.2, 9.15], [2.85, 7.2, 8.45], [4.3, 7.2, 7.1], [5.6, 7.2, 5.2], [6.55, 7.2, 3.1], [6.95, 7.2, 1.0], [6.8, 7.2, -2.1], [5.7, 7.2, -5.3], [3.3, 7.2, -7.4], [0.0, 7.2, -8.0]],
+    [[0.0, 9.8, 9.0], [1.3, 9.8, 8.9], [2.85, 9.8, 8.6], [4.4, 9.8, 7.8], [5.95, 9.8, 6.3], [6.95, 9.8, 4.0], [7.3, 9.8, 1.5], [7.2, 9.8, -2.0], [6.3, 9.8, -6.0], [3.7, 9.8, -8.5], [0.0, 9.8, -9.3]],
+    [[0.0, 12.0, 8.9], [1.3, 12.0, 8.55], [2.85, 12.0, 8.0], [4.35, 12.0, 7.35], [5.7, 12.0, 6.0], [6.65, 12.0, 4.0], [7.1, 12.0, 1.6], [7.4, 12.0, -2.0], [6.8, 12.0, -6.3], [4.0, 12.0, -9.1], [0.0, 12.0, -10.0]],
+    [[0.0, 14.0, 9.6], [1.3, 14.0, 9.6], [2.85, 14.0, 9.35], [4.4, 14.0, 8.45], [5.65, 14.0, 6.8], [6.55, 14.0, 4.5], [7.1, 14.0, 1.9], [7.6, 14.0, -2.0], [7.0, 14.0, -6.4], [4.1, 14.0, -9.4], [0.0, 14.0, -10.3]],
+    [[0.0, 16.5, 9.45], [1.3, 16.5, 9.35], [2.8, 16.5, 8.9], [4.25, 16.5, 7.85], [5.45, 16.5, 6.2], [6.3, 16.5, 4.0], [6.9, 16.5, 1.6], [7.6, 16.5, -2.2], [7.1, 16.5, -6.4], [4.2, 16.5, -9.4], [0.0, 16.5, -10.4]],
+    [[0.0, 18.9, 8.2], [1.3, 18.9, 8.1], [2.7, 18.9, 7.6], [4.1, 18.9, 6.6], [5.25, 18.9, 5.1], [6.1, 18.9, 3.2], [6.6, 18.9, 1.0], [6.9, 18.9, -2.4], [6.4, 18.9, -6.1], [3.8, 18.9, -8.7], [0.0, 18.9, -9.6]],
+    [[0.0, 20.95, 5.4], [1.1, 20.95, 5.3], [2.2, 20.95, 4.9], [3.3, 20.95, 4.1], [4.2, 20.95, 3.0], [4.8, 20.95, 1.6], [5.1, 20.95, 0.1], [5.1, 20.95, -2.3], [4.6, 20.95, -4.9], [2.7, 20.95, -6.8], [0.0, 20.95, -7.5]],
+    [[0.0, 22.25, 2.0], [0.55, 22.25, 1.95], [1.1, 22.25, 1.75], [1.65, 22.25, 1.35], [2.1, 22.25, 0.8], [2.4, 22.25, 0.1], [2.55, 22.25, -0.6], [2.5, 22.25, -1.8], [2.2, 22.25, -2.9], [1.3, 22.25, -3.8], [0.0, 22.25, -4.1]],
+    [[0.0, 22.7, -0.6], [0.09, 22.7, -0.62], [0.17, 22.7, -0.66], [0.24, 22.7, -0.72], [0.3, 22.7, -0.8], [0.33, 22.7, -0.9], [0.35, 22.7, -1.0], [0.33, 22.7, -1.15], [0.27, 22.7, -1.3], [0.15, 22.7, -1.38], [0.0, 22.7, -1.4]]
+   ]
+  },
+  "pola_wysokosci": {
+   "zrodlo": "próba, `face_ops` w sculpt.py",
+   "opis": "Zmiany z przodu na przekrojach, w cm; kształt pól i kolejność w `face_ops` (sculpt.py).",
+   "grzbiet_nosa_yz": [[13.4, 9.25], [12.5, 9.3], [11.4, 9.95], [10.3, 10.65], [9.2, 11.4], [8.6, 11.75], [8.15, 11.85], [7.75, 11.7], [7.45, 11.15], [7.2, 10.2], [6.95, 9.4]],
+   "nos_pol_szerokosci_yx": [[6.8, 1.45], [7.3, 1.6], [8.0, 1.62], [8.8, 1.42], [10, 1.2], [11.5, 1.05], [13, 1.25]],
+   "luk_brwiowy": {"wysokosc": 0.34, "y": 14.05}, "oczodol": {"glebokosc": 0.55, "srodek": [2.55, 12.65]},
+   "kosc_policzkowa": {"wysokosc": 0.3, "srodek": [4.9, 9.7]}, "zapadniety_policzek": {"glebokosc": 0.42, "srodek": [4.7, 6.7]},
+   "obwisly_kat_ust": {"wysokosc": 0.22, "srodek": [4.2, 3.4]}, "bruzda_nosowo_wargowa_yx": [[3.4, 3.05], [4.6, 3.0], [5.6, 2.75], [6.8, 2.3], [7.9, 1.95], [8.4, 1.7]],
+   "jablko_adama": {"wysokosc": 0.75, "y": -4.6}, "miesien_szyi": {"wysokosc": 0.55, "yx": [[-13, 0.9], [-9, 2.0], [-5, 3.4], [-1, 4.8]]}
+  },
+  "obrysy": {
+   "zrodlo": "pomiar na rzeźbie próby",
+   "opis": "Zmierzone na gotowej rzeźbie próby: cel, z którym head.py może się porównać (różnica do 0,1 cm).",
+   "profil_przod_yz": [[-13.0, 1.54], [-11.31, 1.87], [-8.26, 2.9], [-6.18, 3.38], [-5.78, 3.55], [-4.99, 4.09], [-4.7, 4.22], [-4.31, 4.2], [-3.61, 3.89], [-3.25, 3.8], [-2.83, 3.83], [-2.34, 4.0], [-1.64, 4.49], [-1.05, 5.26], [-0.59, 6.31], [-0.2, 7.91], [-0.01, 8.44], [0.37, 9.04], [0.91, 9.54], [1.25, 9.72], [1.64, 9.73], [2.3, 9.47], [2.79, 9.11], [2.96, 9.05], [3.21, 9.17], [3.96, 9.82], [4.12, 9.84], [4.28, 9.77], [4.65, 9.42], [4.99, 9.86], [5.18, 9.96], [5.92, 9.61], [6.91, 9.4], [7.53, 11.29], [7.75, 11.68], [8.16, 11.84], [8.74, 11.67], [11.34, 9.99], [12.51, 9.31], [13.08, 9.27], [13.88, 9.57], [14.52, 9.69], [15.14, 9.69], [15.77, 9.62], [16.68, 9.4], [17.52, 9.08], [18.23, 8.69], [18.89, 8.21], [19.57, 7.52], [20.23, 6.64], [20.86, 5.57], [21.44, 4.37], [21.91, 3.15], [22.27, 1.93], [22.54, 0.66], [22.7, -0.6]],
+   "profil_tyl_yz": [[-13.0, -8.5], [-12.01, -8.12], [-10.73, -7.76], [-6.31, -6.9], [-5.82, -6.69], [-4.97, -6.05], [-4.6, -5.88], [-4.29, -5.89], [-3.51, -6.19], [-3.07, -6.27], [-1.02, -6.1], [1.07, -6.14], [2.74, -6.33], [4.08, -6.64], [6.88, -7.85], [9.72, -9.27], [11.51, -9.88], [12.86, -10.16], [14.95, -10.4], [16.06, -10.43], [17.01, -10.32], [18.14, -9.98], [19.2, -9.41], [20.07, -8.66], [20.84, -7.69], [21.48, -6.45], [22.02, -4.94], [22.44, -3.21], [22.7, -1.4]],
+   "pol_szerokosci_yx": [[-13.0, 8.7], [-12.11, 7.68], [-11.41, 7.09], [-10.82, 6.7], [-9.82, 6.23], [-8.93, 5.95], [-7.74, 5.72], [-4.66, 5.48], [-0.69, 5.45], [1.4, 5.61], [2.09, 5.75], [3.09, 6.23], [4.38, 6.58], [4.68, 6.87], [7.06, 6.97], [9.24, 7.28], [11.23, 7.34], [14.81, 7.71], [16.2, 7.72], [17.29, 7.56], [18.28, 7.25], [19.37, 6.67], [20.07, 6.13], [20.86, 5.32], [21.36, 4.63], [21.86, 3.72], [22.35, 2.42], [22.65, 1.13]]
+  },
+  "oko": {
+   "srodek": [3.15, 11.85], "pol_szerokosci": 1.42, "promien_teczowki": 0.6,
+   "kula_powiek": {"promien": 1.62, "srodek_z": 6.62, "opis": "Kula, na której leży skóra powiek, także zamkniętych: przód na z = 8,24. Nie jest gałką i nie ma własnej siatki (`ER`, `EZ` w sculpt.py)."},
+   "galka": {"promien": 1.78, "srodek_z": 6.31, "cofniecie_przy_mrugnieciu_cm": 0.45, "opis": "Widoczna gałka, siatka oka: przód na z = 8,09, czyli 0,15 cm za powieką. Jest bardziej płaska niż kula powiek, więc przy kącikach oka zostaje 0,02 cm: gałki nie wolno przesunąć do przodu ani powiększyć. Przy `blink` = 1 cała gałka cofa się o 0,45 cm, liniowo z mrugnięciem, inaczej przebija zamkniętą powiekę z rzadkiej siatki (`acc.eyes` wołane w B.py)."},
+   "powieka_gorna": "0,40·(1−c²)^0,55·(1−0,10c) − 0,05c; lewe oko 0,33 zamiast 0,40", "powieka_dolna": "−0,34·(1−c²)^0,7·(1+0,18c) − 0,05c; c od −1 przy nosie do 1 przy skroni",
+   "patrzy": [-0.1, -0.04], "zrodlo": "próba"
+  },
+  "usta": {"y": 4.68, "pol_szerokosci": 2.35, "polusmiech": "kącik po stronie x > 0 wyżej o 0,34 cm", "zrodlo": "próba"},
+  "brwi": {
+   "opis": "Jedna bryła z postrzępionym brzegiem, bez osobnych włosków; prawa wyżej o ok. 0,7 cm.",
+   "prawa": [[0.95, 13.45], [1.7, 14.29], [3.0, 15.11], [4.3, 14.77], [5.45, 13.51], [4.3, 14.28], [3.0, 14.4], [1.75, 13.61], [1.0, 12.98]],
+   "lewa": [[0.95, 13.45], [1.7, 13.88], [3.0, 14.15], [4.3, 13.93], [5.45, 13.17], [4.3, 13.48], [3.0, 13.56], [1.75, 13.27], [1.0, 12.98]], "zrodlo": "próba, x lewej brwi podany jako odległość od osi"
+  },
+  "wiek_60": {
+   "opis": "Próba wygląda na 50–55 lat. Te zmiany mają ją postarzyć; najwyżej trzy linie na czole, każda wynika z kości albo miny.",
+   "powieka": "opada na zewnętrznej połowie oka: 0,40 → 0,32 dla c > 0, a fałd powieki dochodzi do rzęs przy skroni; oko zostaje otwarte co najmniej 0,6 cm",
+   "zuchwa": "linia przerwana przez opadły policzek w x = ±4,2, y = 2–3,4: wysokość 0,22 → 0,34, pod nią krótki cień; kąt żuchwy zostaje ostry",
+   "policzek": "zapadnięcie 0,42 → 0,50", "szyja": "dwie pionowe fałdy od brody do jabłka Adama w x = ±0,9 i jedna pozioma linia na y = −3",
+   "ucho": "płatek dłuższy o 0,4 cm", "wlosy": "zakola głębsze o ok. 0,9 cm, udział siwych pasm 60 % na skroniach i 35 % na czubku",
+   "zostaje_z_proby": ["trzy linie czoła: dwie nad uniesioną brwią, jedna przez środek", "dwie kreski między brwiami", "bruzdy nosowo-wargowe", "kurze łapki po trzy", "worki pod oczami", "zarost: 520 kresek, 60 % siwych"], "zrodlo": "propozycja z uwag orkiestratora 22.12"
+  },
+  "rysunek": {
+   "zrodlo": "liczby próby: B.py; cele: propozycja z uwag orkiestratora 22.12",
+   "cien": "Kształty narysowane w mapie cienia (kanał R, 1024 px): pod nosem, wargą, żuchwą i w oczodole. Brzeg cienia pod żuchwą to jedna krzywa liczona z położenia teksela, a nie z trójkątów.",
+   "kreskowanie": "Próba miała po pięć takich samych kresek na obu policzkach i wyglądały jak stempel. Zostają tylko po stronie cienia (x > 0, strona modułu), najwyżej pięć, różnej długości 0,5–1,1 cm i różnego odstępu, albo wcale.",
+   "mrugniecie": "Kreska zamkniętej powieki 0,27 → najwyżej 0,16 cm; brwi i fałd czoła stoją w miejscu (ruch 0).",
+   "miny": ["blink", "a"], "dalsze_samogloski": "e, i, o, u w E6; w E3b w miarę możliwości, brak podany wprost", "zeby": "przy „a” widoczny tylko górny rząd, wnętrze ust ciemne, bez szpar w kącikach"
+  },
+  "linia_wlosow": {
+   "zrodlo": "`proba` i `kark`: próba (acc.Hair); `cel`: propozycja z uwag orkiestratora 22.12",
+   "opis": "Punkty połowy linii na skórze od środka czoła do baczka [x, y, z]; druga połowa to lustro, po prawej kończy się przy górnym brzegu modułu. Kąty `lam` (od środka do ucha) i `psi` (od przodu przez czubek) liczone od punktu (0, 11,2, −1,2), jak w acc.Hair.",
+   "lam": [0, 8, 18, 28, 38, 46, 54, 62, 70],
+   "psi_proba": [43, 44, 51, 54, 46, 34, 15, 1, -7],
+   "proba": [[0, 19.5, 7.7], [1.69, 19.55, 7.44], [3.65, 19.93, 5.87], [5.31, 19.29, 4.68], [6.2, 16.91, 4.31], [6.63, 14.78, 4.11], [6.8, 12.48, 3.57], [7.11, 11.27, 2.58], [7.29, 10.88, 1.43]],
+   "psi_cel": [43, 45, 55, 60, 50, 36, 15, 1, -7],
+   "cel": [[0, 19.5, 7.7], [1.69, 19.68, 7.28], [3.63, 20.35, 5.2], [5.31, 19.85, 3.8], [6.25, 17.33, 3.95], [6.63, 14.97, 3.98], [6.8, 12.48, 3.57], [7.11, 11.27, 2.58], [7.29, 10.88, 1.43]],
+   "kark": [[0, 4.13, -6.72], [1.25, 4.22, -6.66], [2.75, 4.52, -6.42], [4.07, 5.37, -6.16], [5.14, 6.42, -5.72], [5.81, 7.45, -5.37], [6.38, 8.43, -4.92], [6.91, 9.92, -4.64], [7.35, 11.39, -3.87]]
+  },
+  "wlosy": {
+   "wada_proby": "Z przodu karbowany czepiec: równe ząbki na linii włosów i równe wałki, z boku równe pasy, luźne kosmyki doklejone.",
+   "kosmyki_deg": [14, 5, 9, 18, 4, 11, 6, 16, 8, 20, 5, 10, 6],
+   "cofniecie_cm": [0.3, 0.7, 0.2, 0.5, 0.9, 0.35, 0.6, 0.25, 0.8, 0.4, 0.65, 0.3, 0.5],
+   "kosmyki_opis": "Szerokości kolejnych pasm od prawego ucha do lewego w stopniach `lam`, razem 132 (od −66 do 66). Trzy klasy: szeroki od 14, średni 8–13, wąski do 7; sąsiedzi są z różnych klas, najszerszy ma co najmniej 3 razy więcej niż najwęższy. `cofniecie_cm`: o ile linia włosów cofa się przy tym paśmie.",
+   "zasady": [
+    "Brzeg czoła rysują zwężające się końce pasm i kreski w teksturze skóry pod nimi, bez ząbków z siatki; przejście ma co najmniej 0,6 cm.",
+    "Jeden kierunek czesania: od czoła w tył i na jego lewą stronę o 15–25 stopni, na bokach w tył i w dół za ucho; żadne pasmo nie idzie równolegle do sąsiada na całej długości.",
+    "Wysokość pasma nad sąsiadem do 0,25 cm (próba ok. 0,4), więc zarys głowy z przodu nie ma fal większych niż 0,2 cm.",
+    "Grubość nad skórą: 0,9 cm na czubku, 0,5 cm na skroniach, 0,1 cm na brzegu.",
+    "Dookoła modułu wygolone pole 0,6 cm. Kosmyki luźne wyrastają z pasma, najwyżej cztery, różnej długości."
+   ],
+   "grubosc_cm": {"czubek": 0.9, "bok": 0.5, "brzeg": 0.1},
+   "warianty_na_arkusz": [
+    {"id": "A", "opis": "zaczesane do tyłu z zakolami, jak w tej karcie"},
+    {"id": "B", "opis": "krótsze, rzadsze na czubku, boki 0,3 cm, czoło odsłonięte do y = 20,5"},
+    {"id": "C", "opis": "przedziałek po lewej, dłuższa góra zaczesana na prawo, koniec 1 cm nad modułem"}
+   ], "zrodlo": "propozycja z uwag orkiestratora 22.12"
+  },
+  "malzowina": {
+   "strona": "L", "srodek": [-6.95, 10.55, -1.15], "skala": 0.92, "odchylenie_deg": 30, "odchylenie_proba_deg": 24,
+   "obrys_zy": [[1.15, 2.55], [0.55, 3.05], [-0.45, 3.15], [-1.45, 2.6], [-1.95, 1.45], [-1.85, 0.1], [-1.45, -1.1], [-0.95, -2.1], [-0.45, -2.95], [0.25, -3.2], [0.75, -2.75], [0.95, -1.9], [1.0, -0.9], [1.05, 0.2], [1.15, 1.4]],
+   "cien_muszla_zy": [[0.55, 1.0], [-0.1, 1.35], [-0.95, 0.95], [-1.15, 0.0], [-0.85, -1.0], [-0.2, -1.5], [0.45, -1.25], [0.55, -0.5], [0.15, -0.1], [0.5, 0.3]],
+   "cien_rowek_zy": [[0.6, 2.0], [-0.3, 2.35], [-1.1, 1.75], [-0.9, 1.5], [-0.2, 1.9], [0.5, 1.55]],
+   "wada_proby": "płaski owal: z przodu i z trzech czwartych nie widać wnętrza",
+   "zasady": [
+    "Dwa płaty cienia, muszla i rowek pod obrąbkiem, muszą być widoczne z przodu i z trzech czwartych, a nie tylko z boku.",
+    "Geometria: obrąbek wyższy o 0,55 cm od grobelki, dno muszli 0,4 cm poniżej płaszczyzny głowy, skrawek zasłania jej przedni brzeg.",
+    "Płatek przyrośnięty, dłuższy o 0,4 cm (wiek). Wysokość ucha 6,2 cm, czyli od brwi do podstawy nosa."
+   ], "zrodlo": "obrys: próba; odchylenie i zasady: propozycja z uwag orkiestratora 22.12"
+  },
+  "okulary": {
+   "opis": "Do czytania, nisko na nosie: oczy patrzą nad nimi.", "srodek_y": 10.35, "srodek_x": 3.2, "pol_szerokosci": 2.0, "pol_wysokosci": 1.02, "przod_z": 10.15, "pochylenie": 0.1, "promien_oprawki": 0.055, "promien_zausznika": 0.06,
+   "proba": {"przod_z": 11.35, "uwaga": "wartość próby, tylko do porównania: mostek wisiał 1,2 cm przed nosem"},
+   "mostek": [0.5, 11.01, 10.25],
+   "zausznik_L": [[7.0, 11.1, 6.55], [7.5, 11.65, 2.5], [7.7, 11.7, -1.2], [7.6, 11.1, -2.4]],
+   "zausznik_R": [[7.0, 11.1, 6.55], [7.5, 11.65, 2.5], [7.45, 11.9, 1.6]],
+   "nos_x": [0, 0.3, 0.6, 0.9, 1.2, 1.5],
+   "nos_yz": [[9.2, [11.4, 11.4, 11.0, 10.02, 9.17, 9.0]], [9.6, [11.13, 11.13, 10.72, 9.74, 9.0, 8.92]], [10.0, [10.85, 10.85, 10.45, 9.46, 8.85, 8.8]], [10.4, [10.59, 10.59, 10.21, 9.25, 8.76, 8.7]], [10.8, [10.33, 10.33, 9.98, 9.05, 8.62, 8.53]], [11.2, [10.08, 10.08, 9.77, 8.88, 8.49, 8.36]], [11.6, [9.83, 9.83, 9.58, 8.78, 8.39, 8.21]]],
+   "opis_punktow": "Punkty [odległość od osi, y, z]; zausznik zaczyna się w zewnętrznym brzegu szkła. `nos_yz`: z skóry nosa na wysokości y w odległościach `nos_x`.",
+   "zasada": "Górny brzeg szkieł co najmniej 0,2 cm pod dolną powieką. Lewy zausznik idzie za ucho, prawy kończy się w płytce skroniowej. Mostek dotyka grzbietu nosa: jego środek jest na y = 11,06, gdzie skóra ma z = 10,17. `przod_z` jest wartością docelową i niczego już się od niej nie odejmuje. Skrzydło nosa (pół szerokości 1,32 cm przy y = 9,3) tylko przy policzku jest szersze niż odstęp szkieł: w płaszczyźnie szkieł nos ma tam 0,9 cm, a oprawka zaczyna się w 1,14 cm.", "zrodlo": "kształt szkieł: próba; `przod_z`, `mostek` i początek zauszników: wyliczone 23.12 z grzbietu nosa; `nos_yz`: pomiar 23.12 na rzeźbie próby (sculpt.py)"
+  },
+  "modul": {
+   "strona": "R", "srodek": [6.95, 11.0, -1.35], "os": [1.0, 0.02, 0.16], "promien": 3.05, "splaszczenie_z": 0.92, "wystaje": 1.62,
+   "pierscienie": [
+    {"kolor": "obudowa", "profil": [[3.05, -0.6], [3.05, 0.35], [2.75, 0.85], [2.25, 0.95]]},
+    {"kolor": "ciemny", "profil": [[2.28, 0.95], [2.2, 0.62], [1.75, 0.62]]},
+    {"kolor": "obudowa_2", "profil": [[1.78, 0.5], [1.78, 1.15], [1.45, 1.4], [0.95, 1.4]]},
+    {"kolor": "miedz", "profil": [[0.98, 1.4], [0.92, 1.62], [0.66, 1.62], [0.62, 1.3]]},
+    {"kolor": "ciemny", "profil": [[0.64, 1.32], [0, 1.34]]},
+    {"kolor": "dioda", "profil": [[0.26, 1.32], [0.26, 1.4], [0, 1.44]]}
+   ],
+   "opis_profili": "Każda część obrotowa (pierścień, gniazdo, dławik) to punkty [promień, wysokość wzdłuż osi] od `srodek`; `promien` i `wystaje` to największe z nich. Pierścienie idą od brzegu do środka i zachodzą na siebie, więc nie ma szpar. Dioda stoi na dnie: w próbie wisiała 0,06 cm nad nim.",
+   "sruby": {"ile": 6, "promien": 0.17, "odleglosc_od_osi": 2.0, "wysokosc": 0.62, "pierwsza_deg": 30, "co_deg": 60, "uwaga": "w rowku drugiego pierścienia, tylko w teksturze (próba: 288 trójkątów)"},
+   "plytka_skron_zy": [[1.1, 12.9], [3.7, 13.4], [3.9, 11.9], [1.1, 10.9]], "plytka_policzek_zy": [[1.2, 10.3], [3.5, 9.6], [3.0, 8.3], [0.8, 8.6]], "plytka_grubosc": [0.32, 0.26],
+   "gniazda": [{"plytka": "skron", "zy": [3.0, 12.7], "kolor": "ciemny"}, {"plytka": "policzek", "zy": [2.55, 9.2], "kolor": "miedz"}],
+   "gniazdo": {"os": [1.0, 0.0, 0.35], "profil": [[0.34, 0], [0.34, 0.14], [0.2, 0.14], [0.16, 0.02], [0, 0.02]], "zaglebienie_cm": 0.05, "opis": "Po jednym na płytce, oba tej samej wielkości: `zy` to środek na płytce, wysokość 0 leży `zaglebienie_cm` pod jej wierzchem. Próba stawiała oba 0,3 cm od skóry, więc gniazdo na płytce policzkowej wisiało 0,04 cm nad nią."},
+   "zasady": [
+    "Kształt zostaje z próby: to jego znak rozpoznawczy (użytkownik i orkiestrator, 22.12). Upraszcza się siatkę, a nie wygląd.",
+    "Skóra pod modułem i płytkami znika, a brzeg cięcia zakrywa kołnierz obudowy. Każda część zaczyna się i kończy płytą.",
+    "Moduł z płytkami ma 8,1 cm długości (88 mm w grze), czyli więcej niż 70 mm z reguł konstrukcji. Jedna szczelina z geometrii na skorupę, śruby i linie paneli w teksturze.",
+    "Obudowa ma być ciemniejsza od oświetlonej skóry o 12–15 jednostek L i `paleta` podaje taką barwę bazową: `skin` L = 69,7, `obudowa` 56,9 (różnica 12,8), `obudowa_2` 49,9, jeszcze ciemniejsza. Pilnuje tego card.py. Kość słoniowa z próby (#ddd3bd, L = 84,8) zostaje tylko na fartuchu: na arkuszu moduł wyglądał ciemno, bo leżał po stronie cienia. Wszystko sztywne ma wagę 1 na `J_Bip_C_Head`."
+   ], "zrodlo": "próba, `implant` w acc.py; pierwszy punkt diody i `zaglebienie_cm` gniazd: propozycja"
+  },
+  "kabel": {
+   "od": [7.15, 7.85, -1.52], "rozgalezienie": [8.5, -1.8, 1.7], "do": ["port_1", "port_2"], "promien": 0.23, "promien_za_rozgalezieniem": 0.16,
+   "przez": [[7.25, 6.7, -1.5], [8.2, 4.3, 0.3], [8.75, 1.2, 1.5]], "galezie": {"port_1": [[7.3, -3.4, 0.1]], "port_2": [[8.7, -4.3, 1.8], [7.4, -5.6, -0.3]]},
+   "dlawik": {"kolor": "ciemny", "srodek": [7.15, 8.6, -1.52], "os": [0.0, -1.0, -0.1], "profil": [[0.52, -0.2], [0.52, 0.55], [0.36, 0.75], [0.36, 1.0], [0, 1.0]], "opis": "Wychodzi w dół z dolnego brzegu obudowy. Kabel zaczyna się w środku (`od`, 0,75 cm wzdłuż osi) i wychodzi przez wylot, a pierwszy punkt `przez` prowadzi go prosto w dół, zanim skręci do przodu. Ostatni punkt profilu domyka wylot płytą wokół kabla."},
+   "dlugosc_cm": [16.3, 19.1], "owiniecie_cm": [0, 1.3],
+   "klipy": [
+    {"kiedy": "stoi bezczynnie; pula mężczyzn, klip wybiera nazwa postaci `e<id>`", "plik": "packages/engine/src/renderer/clips/body-pose.ts", "lista": "IDLES_M"},
+    {"kiedy": "stoi w klinice, pracuje przy terminalu", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "terminal", "bo": {"plik": "packages/sim/src/content/actor-activities.ts", "tekst": "mori: \"terminal\""}},
+    {"kiedy": "rozmawia z graczem", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "GESTURES"},
+    {"kiedy": "stojąc, obraca się w miejscu, np. do gracza; zdrowy, więc bez klipów `…Hurt`", "plik": "packages/engine/src/renderer/clips/turn-clips.ts", "nazwy": ["turnLeft", "turnRight"]}
+   ],
+   "zasady": [
+    "Próba miała kabel 12,3 cm wpięty tylko w pierwszy port. card.py liczy z każdej klatki klipów, które Mori może zagrać (`klipy`), jak daleko odchodzi początek kabla; w grze cały obrót głowy jest w stawie `J_Bip_C_Head`. Najdalej w postoju idleM4, klatka 18, głowa skręcona o 78 stopni: port 1 na 15,72 cm, port 2 na 17,29 cm w linii prostej. Dalej idleM5 (15,63 i 17,23), terminal (14,24 i 15,95), obrót w miejscu (turnLeft 14,02 i 15,73) i rozmowa (13,38 i 15,05).",
+    "Przy takim skręcie linia prosta do portu 2 przechodzi do 2,8 cm w głąb szyi i żuchwy, a najkrótsza droga po skórze jest o 1,3 cm dłuższa (`owiniecie_cm`). Port 1 ma ok. 22 % wagi głowy i idzie za nią, więc droga po skórze (15,65 cm) mieści się w linii prostej do nieruchomego portu. Długości mają 2 % zapasu ponad to, a w spoczynku kabel zwisa łukiem przed barkiem.",
+    "Poza listą: rażenie, potrącenie, śmierć (carHit 17,9 i deathHead 18,8 cm do portu 2 w linii prostej) i telefon (16,5). Mori ich nie gra, bo nie ma zdrowia (`district-m0.ts`, brak `maxHp`), a jego zajęciem jest tylko terminal. Gdyby to się zmieniło, dopisz klip do `klipy`; do tego czasu kabel może się tam rozciągnąć.",
+    "Końce leżą na dwóch kościach (głowa i szyja), więc kabel ma własny łańcuch `J_Sec_*`, co najmniej trzy kości (ADR-0132 pkt 8). Bez łańcucha wagi przechodzą płynnie na całej długości, a rozciągnięcie w klatkach wyżej podaje raport.",
+    "W żadnej klatce klipów z `klipy` kabel nie wchodzi w żuchwę ani w kołnierz głębiej niż 0,3 cm."
+   ], "zrodlo": "przebieg do portu 1 i dławik: próba; płyta wylotu, łuk, rozgałęzienie i długości: propozycja policzona z obrotów głowy w body-clips.generated.ts; owinięcie: pomiar 23.12 na rzeźbie próby z wagami z `szew_szyi`"
+  },
+  "porty": {
+   "strona": "R", "port_1": [5.44, -3.6, -2.2], "port_2": [5.49, -5.3, -2.5], "os": [1.0, 0.0, -0.35], "promien": 0.72, "otwor": 0.48, "wystaje": 0.18,
+   "zasady": [
+    "Oba na boku szyi, na skórze, z miedzianym pierścieniem i ciemnym otworem 0,96 cm. Waga jak skóra pod nimi, jeden zestaw na cały port.",
+    "Kołnierz koszuli kończy się po prawej na y = −6,6 albo niżej, inaczej zakryje port 2.",
+    "Dzisiejsza koszula `ganger.vrm` sięga po bokach i z tyłu do y = 3,5 (pomiar), a jej otwór ma pół szerokości 4,5 cm przy szyi 5,45. E3b musi uciąć kołnierz i krawat (próba ucięła koszulę powyżej 1,33 m i dała własny kołnierz), inaczej portów nie widać, a szyja go przebija."
+   ], "zrodlo": "położenie: próba; kołnierz: pomiar 23.12"
+  },
+  "szew_szyi": {
+   "ciecie_y": -13.0, "wagi": "głowa 1 od y = 0,8, płynnie do 0 przy −5,5; górna klatka od −6 płynnie do 1 przy −9,5; reszta szyja", "kolor": "tekstura skóry ciała przemnożona do #d79e7a, różnica na szwie najwyżej 2 jednostki L",
+   "zasada": "Szew leży pod kołnierzem (y poniżej −6,6). Szyja w próbie wygląda na długą, dlatego kołnierz sięga do −6,6 z boków, a mięśnie karku od y = −9,5 są widoczne nad nim.", "zrodlo": "próba, barwa: propozycja"
+  },
+  "trojkaty": {
+   "zrodlo": "`proba` i `poza_limitami`: policzone w próbie; `limit`: zlecenie E3b; podział i `ucho_cel`: propozycja",
+   "twarz_z_szyja": {"proba": 3172, "limit": 3200}, "wlosy": {"proba": 1888, "limit": 3000}, "okulary_i_wszczep": {"proba": 4548, "limit": 1200},
+   "podzial_1200": {"okulary": 300, "modul": 380, "plytki_i_gniazda": 120, "kabel_i_dlawik": 240, "porty": 160},
+   "poza_limitami": {"ucho": 720, "oczy": 240}, "ucho_cel": 260,
+   "uwaga": "Okulary, moduł, kabel i porty z próby mają 4548 trójkątów, prawie cztery razy za dużo: walce z 28–30 boków na 14–16, śruby (288) i odblaski do tekstury, zauszniki i kabel na 5–6 boków. ADR nie daje limitu na ucho i oczy; liczą się do 20 000 całej postaci."
+  }
+ }
+}

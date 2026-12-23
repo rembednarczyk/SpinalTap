@@ -94,19 +94,19 @@
     },
     {
       "nazwa": "lookAhead T cywila (bez profilu)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "  const t = reactionOf(st);\n  const far = reach + st.v * t;",
       "zamiana": "  const t = 1;\n  const far = reach + st.v * t;"
     },
     {
       "nazwa": "want bez hurryCap (CITY 50)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "hurryCap(plan.speed, HURRY, lane.use, st.driver ?? CIVIL)",
       "zamiana": "Math.min(plan.speed * HURRY, 50 / 3.6)"
     },
     {
       "nazwa": "vehicleEntity bez kierowcy",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-spawn.ts",
       "tekst": "signal: 0, bend: null, driver },",
       "zamiana": "signal: 0, bend: null },"
     },
@@ -176,7 +176,7 @@
     },
     {
       "nazwa": "admit bez freeFor (przed)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-spawn.ts",
       "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
       "zamiana": "",
       "testy": [
@@ -185,7 +185,7 @@
     },
     {
       "nazwa": "freeFor stopWay ×0,5 przy pojawieniu",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-spawn.ts",
       "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
       "zamiana": "!freeFor(live, v, pose, v.vehicle.v * 0.5, false) || ",
       "testy": [
@@ -194,7 +194,7 @@
     },
     {
       "nazwa": "freeFor stopWay ×3 przy pojawieniu",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-spawn.ts",
       "tekst": "!freeFor(live, v, pose, v.vehicle.v, false) || ",
       "zamiana": "!freeFor(live, v, pose, v.vehicle.v * 3, false) || ",
       "testy": [
@@ -203,7 +203,7 @@
     },
     {
       "nazwa": "GAIN ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const GAIN = 0.5;",
       "zamiana": "const GAIN = 0.25;",
       "testy": [
@@ -213,7 +213,7 @@
     },
     {
       "nazwa": "GAIN ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const GAIN = 0.5;",
       "zamiana": "const GAIN = 1.5;",
       "testy": [
@@ -223,7 +223,7 @@
     },
     {
       "nazwa": "HURRY ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-clock.ts",
       "tekst": "const HURRY = 1.3;",
       "zamiana": "const HURRY = 0.65;",
       "testy": [
@@ -233,7 +233,7 @@
     },
     {
       "nazwa": "HURRY ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-clock.ts",
       "tekst": "const HURRY = 1.3;",
       "zamiana": "const HURRY = 3.9;",
       "testy": [
@@ -243,7 +243,7 @@
     },
     {
       "nazwa": "STOP_GAP ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const STOP_GAP = 1.2;",
       "zamiana": "const STOP_GAP = 0.6;",
       "testy": [
@@ -257,7 +257,7 @@
     },
     {
       "nazwa": "STOP_GAP ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const STOP_GAP = 1.2;",
       "zamiana": "const STOP_GAP = 3.6;",
       "testy": [
@@ -271,7 +271,7 @@
     },
     {
       "nazwa": "PASS_AFTER ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const PASS_AFTER = 2.5;",
       "zamiana": "const PASS_AFTER = 1.25;",
       "testy": [
@@ -284,7 +284,7 @@
     },
     {
       "nazwa": "PASS_AFTER ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const PASS_AFTER = 2.5;",
       "zamiana": "const PASS_AFTER = 7.5;",
       "testy": [
@@ -297,7 +297,7 @@
     },
     {
       "nazwa": "MAX_ASIDE ×0,5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const MAX_ASIDE = 2.8;",
       "zamiana": "const MAX_ASIDE = 1.4;",
       "testy": [
@@ -309,7 +309,7 @@
     },
     {
       "nazwa": "MAX_ASIDE ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const MAX_ASIDE = 2.8;",
       "zamiana": "const MAX_ASIDE = 8.4;",
       "testy": [
@@ -378,25 +378,25 @@
     },
     {
       "nazwa": "próg pełzania ×0,5 (0,5 m)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
-      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) out.allowed",
-      "zamiana": "st.half.w + BODY + 0.5 * PASS_ROOM - 0.01) out.allowed",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) hold(",
+      "zamiana": "st.half.w + BODY + 0.5 * PASS_ROOM - 0.01) hold(",
       "testy": [
         "packages/sim/test/traffic-pass-kerb.test.ts"
       ]
     },
     {
       "nazwa": "próg pełzania ×3 (3 m)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
-      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) out.allowed",
-      "zamiana": "st.half.w + BODY + 3 * PASS_ROOM - 0.01) out.allowed",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "st.half.w + BODY + PASS_ROOM - 0.01) hold(",
+      "zamiana": "st.half.w + BODY + 3 * PASS_ROOM - 0.01) hold(",
       "testy": [
         "packages/sim/test/traffic-pass-kerb.test.ts"
       ]
     },
     {
       "nazwa": "pełzanie wyłączone",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "    if (passing && b.player && Math.abs(lat) < st.half.w",
       "zamiana": "    if (false && passing && b.player && Math.abs(lat) < st.half.w",
       "testy": [
@@ -423,21 +423,21 @@
     },
     {
       "nazwa": "zawrotka bez ograniczenia przy ucieczce (R6)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "  // A turn round is driven at `TURN_SPEED`, fleeing too: its way is laid out for that speed.\n  if (turning()) want = Math.min(want, TURN_SPEED);\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "droga przed zawrotką: hamowanie ×0.5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "BRAKE * 1.5, TURN_BRAKE)",
       "zamiana": "BRAKE * 0.75, TURN_BRAKE)",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "droga przed zawrotką: hamowanie ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "BRAKE * 1.5, TURN_BRAKE)",
       "zamiana": "BRAKE * 4.5, TURN_BRAKE)",
       "oczekiwanie": "pada"
@@ -451,14 +451,14 @@
     },
     {
       "nazwa": "TURN_BRAKE ×0.5 (stara stała, w zawrotce bez skutku: od ok. 11 m/s decyduje turnBrakeWay, wolniejsze auta i tak zdążą)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const TURN_BRAKE = 12;",
       "zamiana": "const TURN_BRAKE = 6;",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "TURN_BRAKE ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const TURN_BRAKE = 12;",
       "zamiana": "const TURN_BRAKE = 36;",
       "oczekiwanie": "pada"

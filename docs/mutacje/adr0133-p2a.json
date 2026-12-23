@@ -52,14 +52,14 @@
     },
     {
       "nazwa": "poprzednik stoi (bez v_l w leaderAt)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "Math.max(0, o.vehicle.v * along)",
       "zamiana": "0",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "poprzednik stoi (bez v_l w onItsWay)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "Math.max(0, o.vehicle.v * (ox * tx + oz * tz))",
       "zamiana": "0",
       "oczekiwanie": "pada"
@@ -73,42 +73,42 @@
     },
     {
       "nazwa": "GAIN ×0,5 (przechodzi: próg sprzed zmiany, jego linia dotknięta tylko zamianą zasięgu (reach na far) albo dopisaniem CITY_LIMIT; wejście bez zmiany, test poza zakresem P2a)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const GAIN = 0.5;",
       "zamiana": "const GAIN = 0.25;",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "GAIN ×3 (przechodzi: próg sprzed zmiany, jego linia dotknięta tylko zamianą zasięgu (reach na far) albo dopisaniem CITY_LIMIT; wejście bez zmiany, test poza zakresem P2a)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-drive.ts",
       "tekst": "const GAIN = 0.5;",
       "zamiana": "const GAIN = 1.5;",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "SIDE_MARGIN ×0,5 (przechodzi: próg sprzed zmiany, jego linia dotknięta tylko zamianą zasięgu (reach na far) albo dopisaniem CITY_LIMIT; wejście bez zmiany, test poza zakresem P2a)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const SIDE_MARGIN = 0.35;",
       "zamiana": "const SIDE_MARGIN = 0.175;",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "SIDE_MARGIN ×3 (przechodzi: próg sprzed zmiany, jego linia dotknięta tylko zamianą zasięgu (reach na far) albo dopisaniem CITY_LIMIT; wejście bez zmiany, test poza zakresem P2a)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const SIDE_MARGIN = 0.35;",
       "zamiana": "const SIDE_MARGIN = 1.05;",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "CROSS_LOOK ×0,5 (przechodzi: próg sprzed zmiany, jego linia dotknięta tylko zamianą zasięgu (reach na far) albo dopisaniem CITY_LIMIT; wejście bez zmiany, test poza zakresem P2a)",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const CROSS_LOOK = 25;",
       "zamiana": "const CROSS_LOOK = 13;",
       "oczekiwanie": "przechodzi"
     },
     {
       "nazwa": "CROSS_LOOK ×3",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "const CROSS_LOOK = 25;",
       "zamiana": "const CROSS_LOOK = 75;",
       "oczekiwanie": "pada"

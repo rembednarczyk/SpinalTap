@@ -28,3 +28,4 @@ export type { OwnCar } from "./own-car-lamps";
 // The street vehicles' looks as data (4.12): which look a body and a seed wear, and the files that carry them.
 export { VEHICLE_VARIANTS, pickVariant as pickVehicleVariant, type VehicleVariant } from "./vehicle-variants";
 export { mergeCityProps, parseCityProps, type CityProps } from "./city-props";
+export * from "./trial";
