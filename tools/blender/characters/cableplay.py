@@ -29,12 +29,15 @@ def surface(p, t):
 def depths(points, p, t, sign, near=1.5):
     """How deep each point is under the surface (cm, negative outside), by the nearest place of it.
 
-    Beyond `near` a point counts as outside: past the open edge of a shirt the sides of its surface mean nothing.
+    Beyond `near` a point counts as outside: past the open edge of a shirt the sides of its surface mean nothing. On an
+    edge the triangles that meet there decide together: over a turned-in hem its hidden side alone would say "inside".
     """
     s, of = surface(p, t)
-    n = unit(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])) * sign[:, None]
+    n = (unit(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])) * sign[:, None])[of]
+    _, place = np.unique(s.round(4), axis=0, return_inverse=True)
+    n = np.column_stack([np.bincount(place.ravel(), n[:, k]) for k in range(3)])[place.ravel()]
     far, i = cKDTree(s).query(points)
-    side = ((points - s[i]) * n[of[i]]).sum(1)
+    side = ((points - s[i]) * n[i]).sum(1)
     return np.where((side < 0) & (far < near), far, -far)
 
 
