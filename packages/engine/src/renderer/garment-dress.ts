@@ -6,7 +6,8 @@ import type { CharacterRig } from "./characters";
 import { ADD_ONS } from "./garment-addons";
 import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
 import { GarmentWear } from "./garment-wear";
-import { type Hat, HairUnderHats } from "./hair-under";
+import { HairUnderHats } from "./hair-under";
+import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
 import type { AnchorBone } from "./model-rig";
 
@@ -102,10 +103,14 @@ export class GarmentDresser {
         const anchor = shell ? undefined : model?.anchors[spec.model.bone];
         const mesh = shell ?? spec.build(this.scene, meshName);
         if (anchor) {
-          const size = spec.model.size * model!.fit;
+          if (spec.hat) {
+            hat = fitHat(anchor, spec.hat, model!.meshes, model!.fit);
+            drawInBack(mesh, hat, spec.model.at, spec.model.size);
+          }
+          const fit = spec.hat ? hat!.size : model!.fit;
           mesh.parent = anchor;
-          mesh.position.set(...spec.model.at).scaleInPlace(model!.fit);
-          mesh.scaling.setAll(size);
+          mesh.position.set(...spec.model.at).scaleInPlace(fit);
+          mesh.scaling.setAll(spec.model.size * fit);
         } else if (!shell) {
           const at = spec.rig(rig);
           mesh.parent = at.parent;
@@ -114,8 +119,7 @@ export class GarmentDresser {
         }
         mesh.material = this.materials.get(spec.preset);
         mesh.isPickable = false;
-        if (anchor && spec.overRim) {
-          hat = { mesh, overRim: spec.overRim };
+        if (anchor && spec.hat) {
           // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.
           applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);
         } else applyOutline(mesh);
