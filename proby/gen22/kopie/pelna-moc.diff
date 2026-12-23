@@ -1,39 +1,246 @@
+diff --git a/docs/mutacje/adr0143-p1-wzory.json b/docs/mutacje/adr0143-p1-wzory.json
+new file mode 100644
+index 00000000..2229724c
+--- /dev/null
++++ b/docs/mutacje/adr0143-p1-wzory.json
+@@ -0,0 +1,232 @@
++{
++ "opis": "ADR-0143 P1: drobne wzory pokoi gasną do średniej poniżej 2 pikseli",
++ "testy": [
++  "packages/engine/test/city-rooms-fine.test.ts"
++ ],
++ "mutacje": [
++  {
++   "nazwa": "wzór od połowy progu dolnego",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "fine: [2, 4]",
++   "zamiana": "fine: [1, 4]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "próg dolny x3",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "fine: [2, 4]",
++   "zamiana": "fine: [6, 4]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "próg górny x0.5",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "fine: [2, 4]",
++   "zamiana": "fine: [2, 2.01]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "próg górny x3",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "fine: [2, 4]",
++   "zamiana": "fine: [2, 12]",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "listwy rolety x0.5",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "0.5, 0.07 / px)",
++   "zamiana": "0.5, 0.035 / px)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "listwy rolety x3",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "0.5, 0.07 / px)",
++   "zamiana": "0.5, 0.21 / px)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "fałdy x0.5",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "0.55, 0.45 / fold)",
++   "zamiana": "0.55, 0.225 / fold)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "fałdy x3",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "0.55, 0.45 / fold)",
++   "zamiana": "0.55, 1.35 / fold)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "książki x0.5",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "clear(0.075 / deep)",
++   "zamiana": "clear(0.0375 / deep)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "książki x3",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "clear(0.075 / deep)",
++   "zamiana": "clear(0.225 / deep)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "cennik x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.42, 0.042 / px)",
++   "zamiana": "0.42, 0.021 / px)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "cennik x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.42, 0.042 / px)",
++   "zamiana": "0.42, 0.126 / px)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "towar x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.8 * wide / px.x)",
++   "zamiana": "clear(0.4 * wide / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "towar x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.8 * wide / px.x)",
++   "zamiana": "clear(2.4 * wide / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "szafki x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.1, 0.1 / px.x)",
++   "zamiana": "0.1, 0.05 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "szafki x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.1, 0.1 / px.x)",
++   "zamiana": "0.1, 0.3 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "butelki x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.1 / px.x)",
++   "zamiana": "clear(0.05 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "butelki x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.1 / px.x)",
++   "zamiana": "clear(0.3 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "ubrania x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.2 / px.x)",
++   "zamiana": "clear(0.1 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "ubrania x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.2 / px.x)",
++   "zamiana": "clear(0.6 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "automaty x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.46 / px.x)",
++   "zamiana": "clear(0.23 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "automaty x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "clear(0.46 / px.x)",
++   "zamiana": "clear(1.38 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "kartki x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.3, 0.1 / px.x)",
++   "zamiana": "0.3, 0.05 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "kartki x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.3, 0.1 / px.x)",
++   "zamiana": "0.3, 0.3 / px.x)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "podłoga x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.5, 0.3 / deep.y)",
++   "zamiana": "0.5, 0.15 / deep.y)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "podłoga x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "0.5, 0.3 / deep.y)",
++   "zamiana": "0.5, 0.9 / deep.y)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "świetlówki x0.5",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "1.2 * along / deep.y)",
++   "zamiana": "0.6 * along / deep.y)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "świetlówki x3",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "1.2 * along / deep.y)",
++   "zamiana": "3.6 * along / deep.y)",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "fałdy bez ukosu",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "px * leaning(s) / 0.13",
++   "zamiana": "px / 0.13",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "książki bez ukosu",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": "fine * leaning(s) / max",
++   "zamiana": "fine / max",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "towar bez ukosu",
++   "plik": "packages/engine/src/npr/toon-shops.ts",
++   "tekst": "fine * leaning(s)",
++   "zamiana": "fine",
++   "oczekiwanie": "pada"
++  },
++  {
++   "nazwa": "ukos zawsze 1",
++   "plik": "packages/engine/src/npr/toon-rooms.ts",
++   "tekst": ", ${f(L.slant)}) / facing;",
++   "zamiana": ", ${f(L.slant)}) / 1.0;",
++   "oczekiwanie": "pada"
++  }
++ ]
++}
 diff --git a/packages/app/src/boot-params.ts b/packages/app/src/boot-params.ts
-index 29f54779..3392f07f 100644
+index d4b36b6b..c0cabcaf 100644
 --- a/packages/app/src/boot-params.ts
 +++ b/packages/app/src/boot-params.ts
-@@ -43,6 +43,11 @@ export interface BootParams {
-    * reference frame has it too, so the NPR snapshot does not depend on downloads.
-    */
-   readonly models: string | null;
-+  /**
-+   * `?look=kreska,okna,wieze` or `?look=full`: the parts of the trial look of the city (ADR-0143) to compile in, the
-+   * ink, the rooms behind the windows and the skyline's towers. Null: the player's look.
-+   */
-+  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean } | null;
-   /** `?audio=off`: the pure synth, no recorded sounds. */
-   readonly recordedAudio: boolean;
- }
-@@ -50,6 +55,14 @@ export interface BootParams {
- const REFERENCE_SEED = 42;
- const MODELS_MANIFEST = "./models/manifest.json";
- 
-+/** The trial look's parts in `?look=`, or null when it names none. */
-+const lookOf = (value: string | null): BootParams["look"] => {
-+  const parts = value?.split(",") ?? [];
-+  const on = (part: string) => parts.includes(part) || parts.includes("full");
-+  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze") };
-+  return look.ink || look.rooms || look.towers ? look : null;
-+};
-+
- /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
- export const bootParams = (search: string): BootParams => {
-   const params = new URLSearchParams(search);
-@@ -69,6 +82,13 @@ export const bootParams = (search: string): BootParams => {
-     cover: oneOf(["low", "high"], params.get("cover")),
-     telemetry: params.get("telemetry") === "1",
-     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
-+    look: lookOf(params.get("look")),
+@@ -87,3 +87,9 @@ export const bootParams = (search: string): BootParams => {
      recordedAudio: params.get("audio") !== "off",
    };
  };
@@ -44,7 +251,7 @@ index 29f54779..3392f07f 100644
 +  ...(look ? { look } : {}),
 +});
 diff --git a/packages/app/src/main.tsx b/packages/app/src/main.tsx
-index c0767ae9..54eef0cb 100644
+index d9777730..cdfb68c2 100644
 --- a/packages/app/src/main.tsx
 +++ b/packages/app/src/main.tsx
 @@ -35,7 +35,7 @@ import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defau
@@ -60,13 +267,13 @@ index c0767ae9..54eef0cb 100644
    farCity: false,
    // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
    detailTextures: new URL("textures/", document.baseURI).href,
--  ...(boot.cover ? { coverPreview: boot.cover } : {}),
+-  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
 +  ...tryOuts(boot),
  });
  // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
  const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
 diff --git a/packages/app/test/boot-params.test.ts b/packages/app/test/boot-params.test.ts
-index cbfbdbe8..853d45f4 100644
+index afabc1d7..1a165d20 100644
 --- a/packages/app/test/boot-params.test.ts
 +++ b/packages/app/test/boot-params.test.ts
 @@ -1,5 +1,5 @@
@@ -76,75 +283,42 @@ index cbfbdbe8..853d45f4 100644
  
  /** What the address asks of the start, out of `main.tsx` (god object hunt 22.12, H8). */
  
-@@ -16,6 +16,7 @@ const PLAYER: BootParams = {
-   cover: null,
-   telemetry: false,
-   models: "./models/manifest.json",
-+  look: null,
-   recordedAudio: true,
- };
- 
-@@ -59,4 +60,22 @@ describe("bootParams", () => {
-     expect(bootParams("?cover=high").cover).toBe("high");
-     expect(bootParams("?models=").models).toBe("");
+@@ -76,4 +76,10 @@ describe("bootParams", () => {
+     // Nothing it knows is the player's look, with no trial program at all.
+     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
    });
 +
-+  it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
-+    const today = { ink: false, rooms: false, towers: false };
-+    expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
-+    expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
-+    expect(bootParams("?look=wieze").look).toEqual({ ...today, towers: true });
-+    expect(bootParams("?look=wieze,kreska").look).toEqual({ ink: true, rooms: false, towers: true });
-+    expect(bootParams("?look=full").look).toEqual({ ink: true, rooms: true, towers: true });
-+    expect(bootParams("?reference&look=full").look).toEqual({ ink: true, rooms: true, towers: true });
-+    // Nothing it knows is the player's look, with no trial program at all.
-+    for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
-+  });
-+
 +  it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
-+    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false }, coverPreview: "low" });
++    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false }, coverPreview: "low" });
 +    expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
 +    expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
 +  });
  });
 diff --git a/packages/engine/src/npr/city-look.ts b/packages/engine/src/npr/city-look.ts
-new file mode 100644
-index 00000000..0f0de898
---- /dev/null
+index 73959a83..37d819e7 100644
+--- a/packages/engine/src/npr/city-look.ts
 +++ b/packages/engine/src/npr/city-look.ts
-@@ -0,0 +1,18 @@
-+/**
-+ * The parts of the "full power" look of the city (ADR-0143) that are on: a trial behind `?look=`, off in the player's
-+ * game. Each part is compiled in by a define of its own, so with none the programs are today's.
-+ */
-+export interface CityLook {
-+  /** The ink's weight falls with distance and breathes slowly along the wall; far ink takes the haze's colour. */
-+  readonly ink: boolean;
-+  /** Rooms behind the facades' windows and shop fronts, set in the depth of the wall. */
-+  readonly rooms: boolean;
-+  /** The skyline's towers: a moonlit half and a dark one, windows in clusters and bands, their feet in the mist. */
-+  readonly towers: boolean;
-+}
-+
-+/** The player's game. */
-+export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false };
+@@ -15,3 +15,6 @@ export interface CityLook {
+ 
+ /** The player's game. */
+ export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false };
 +
 +/** The parts a renderer can show: the ink is the line-art pass's, so without the pass (Low) the materials must not mark their alpha for it. */
 +export const shownLook = (look: CityLook | undefined, lineArt: boolean): CityLook => (look ? { ...look, ink: look.ink && lineArt } : TODAY_LOOK);
 diff --git a/packages/engine/src/npr/line-art.ts b/packages/engine/src/npr/line-art.ts
-index 50c02e3f..34b1d3fa 100644
+index 7ada6b55..4527cda6 100644
 --- a/packages/engine/src/npr/line-art.ts
 +++ b/packages/engine/src/npr/line-art.ts
-@@ -2,6 +2,8 @@ import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, S
- import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
+@@ -3,6 +3,8 @@ import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
  import { ContactShadePass } from "./contact-shade-pass";
+ import { keepCutOutDepth } from "./gbuffer-cut-outs";
  import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
 +import type { LightingRig } from "./lighting";
 +import { PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
  
  /**
   * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
-@@ -49,6 +51,14 @@ uniform vec4 shadeParams;
+@@ -50,6 +52,14 @@ uniform vec4 shadeParams;
  #ifdef SHADED
  ${UPSAMPLE_GLSL}
  #endif
@@ -159,7 +333,7 @@ index 50c02e3f..34b1d3fa 100644
  
  void main(void) {
  #ifdef SHADED
-@@ -57,7 +67,12 @@ void main(void) {
+@@ -58,7 +68,12 @@ void main(void) {
    vec4 base = texture2D(textureSampler, vUV);
  #endif
    float d = depthAt(vUV);
@@ -172,7 +346,7 @@ index 50c02e3f..34b1d3fa 100644
    vec2 o = texel * lineParams.x;
    vec2 offs[4];
    offs[0] = vec2(o.x, 0.0);
-@@ -76,6 +91,7 @@ void main(void) {
+@@ -77,6 +92,7 @@ void main(void) {
    }
    float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
    line *= 1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d);
@@ -180,7 +354,7 @@ index 50c02e3f..34b1d3fa 100644
  #ifdef SHADED
    float occ = upsampledShade(d);
  #else
-@@ -84,7 +100,11 @@ void main(void) {
+@@ -85,7 +101,11 @@ void main(void) {
    // One hard step, as a painted shadow shape; the blur before this keeps its edge clean.
    float shade = shadeParams.y * smoothstep(shadeParams.z - 0.03, shadeParams.z + 0.03, occ);
    vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
@@ -192,7 +366,7 @@ index 50c02e3f..34b1d3fa 100644
  }
  `;
  
-@@ -92,7 +112,8 @@ void main(void) {
+@@ -93,7 +113,8 @@ void main(void) {
  export const shadeDefines = (on: boolean): string => (on ? "#define SHADED" : "");
  
  /** All of the line art's defines: the contact shade and the normals' encoding. */
@@ -202,7 +376,7 @@ index 50c02e3f..34b1d3fa 100644
  
  export interface LineArtOptions {
    /** Line weight at 720p; scaled with the render height. */
-@@ -104,6 +125,8 @@ export interface LineArtOptions {
+@@ -105,6 +126,8 @@ export interface LineArtOptions {
    readonly strength?: number;
    /** Contact shade in the same pass (graphics backlog 13.11, step 2); off when absent. */
    readonly contactShade?: ContactShade | null;
@@ -211,7 +385,7 @@ index 50c02e3f..34b1d3fa 100644
  }
  
  /**
-@@ -123,6 +146,8 @@ export class LineArt {
+@@ -124,6 +147,8 @@ export class LineArt {
    /** Bytes per pixel of the depth and normal targets (frame profile 14.11). */
    readonly gbufferBytesPerPixel: number;
    enabled = true;
@@ -220,7 +394,7 @@ index 50c02e3f..34b1d3fa 100644
  
    constructor(
      scene: Scene,
-@@ -148,6 +173,8 @@ export class LineArt {
+@@ -150,6 +175,8 @@ export class LineArt {
      const params = [thickness, options.depthThreshold ?? 0.035, options.normalThreshold ?? 0.35, options.fadeDistance ?? 70] as const;
      const strength = options.strength ?? 0.92;
      const engine = scene.getEngine();
@@ -229,7 +403,7 @@ index 50c02e3f..34b1d3fa 100644
      // In front of the line art on the camera, so it is built first.
      const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded) : null;
      this.shadePass = shadePass;
-@@ -155,14 +182,14 @@ export class LineArt {
+@@ -157,14 +184,14 @@ export class LineArt {
      this.postProcess = new PostProcess(
        "line-art",
        "seekiLineArt",
@@ -246,7 +420,7 @@ index 50c02e3f..34b1d3fa 100644
      );
      this.postProcess.onApply = (effect) => {
        const w = engine.getRenderWidth();
-@@ -177,6 +204,7 @@ export class LineArt {
+@@ -179,6 +206,7 @@ export class LineArt {
        if (shadePass && this.shadeOn) effect.setTextureFromPostProcess("colorSampler", shadePass.colourSource);
        effect.setFloat4("shadeParams", 0, this.enabled && shade && this.shadeOn ? shade.strength : 0, shade?.threshold ?? 1, 0);
        effect.setFloat3("shadeTint", ...CONTACT_SHADE_TINT);
@@ -254,7 +428,7 @@ index 50c02e3f..34b1d3fa 100644
      };
    }
  
-@@ -207,7 +235,7 @@ export class LineArt {
+@@ -209,7 +237,7 @@ export class LineArt {
        pass.colourSource.samples = 1;
        pass.detach(this.camera);
      }
@@ -607,53 +781,6 @@ index 00000000..3e8d6033
 +    effect.setFloat("airDensity", rig.fogDensity);
 +  }
 +}
-diff --git a/packages/engine/src/npr/shadow-depth-shader.ts b/packages/engine/src/npr/shadow-depth-shader.ts
-new file mode 100644
-index 00000000..a2714396
---- /dev/null
-+++ b/packages/engine/src/npr/shadow-depth-shader.ts
-@@ -0,0 +1,30 @@
-+/** Depth-only pass from the moon's orthographic camera. Same skinning path as the toon shader. */
-+export const SHADOW_DEPTH_VERTEX = /* glsl */ `
-+precision highp float;
-+attribute vec3 position;
-+#include<instancesDeclaration>
-+#include<bonesDeclaration>
-+#include<morphTargetsVertexGlobalDeclaration>
-+#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
-+uniform mat4 viewProjection;
-+varying float vDepth;
-+
-+void main(void) {
-+  vec3 positionUpdated = position;
-+#include<morphTargetsVertexGlobal>
-+#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
-+#include<instancesVertex>
-+#include<bonesVertex>
-+  gl_Position = viewProjection * finalWorld * vec4(positionUpdated, 1.0);
-+  vDepth = gl_Position.z / gl_Position.w * 0.5 + 0.5;
-+}
-+`;
-+
-+export const SHADOW_DEPTH_FRAGMENT = /* glsl */ `
-+precision highp float;
-+varying float vDepth;
-+
-+void main(void) {
-+  gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
-+}
-+`;
-diff --git a/packages/engine/src/npr/shadow-maps.ts b/packages/engine/src/npr/shadow-maps.ts
-index e4c30eea..b558ae5b 100644
---- a/packages/engine/src/npr/shadow-maps.ts
-+++ b/packages/engine/src/npr/shadow-maps.ts
-@@ -1,5 +1,5 @@
- import { type AbstractMesh, type Camera, Color4, Constants, RenderTargetTexture, type Scene, ShaderMaterial } from "../babylon";
--import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./toon-shader";
-+import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./shadow-depth-shader";
- 
- /**
-  * Frames the square must stay put before the statics are kept. Walking moves it nearly every
 diff --git a/packages/engine/src/npr/toon-city.ts b/packages/engine/src/npr/toon-city.ts
 index 4a8ae015..51650c9d 100644
 --- a/packages/engine/src/npr/toon-city.ts
@@ -684,12 +811,12 @@ index 4a8ae015..51650c9d 100644
    litCol *= 1.0 - 0.45 * step(0.6, hash(vec2(c * 3.0, row))) * step(0.5, u);
    float mx = abs(u - 0.5) * bay;
 diff --git a/packages/engine/src/npr/toon-material-factory.ts b/packages/engine/src/npr/toon-material-factory.ts
-index 5c7ba0b5..563cdaa9 100644
+index 1166c37b..4ed5bd8d 100644
 --- a/packages/engine/src/npr/toon-material-factory.ts
 +++ b/packages/engine/src/npr/toon-material-factory.ts
-@@ -2,6 +2,9 @@ import { type BaseTexture, BindBonesParameters, Color3, type Scene, ShaderMateri
- import type { ToonPreset } from "./presets";
+@@ -3,6 +3,9 @@ import type { ToonPreset } from "./presets";
  import { ditherOf } from "./body-dither";
+ import { CUT_EDGE } from "./cut-outs";
  import type { DetailBinding } from "./detail-textures";
 +import { type CityLook, TODAY_LOOK } from "./city-look";
 +import { PAINTED_INK } from "./painted-ink";
@@ -697,7 +824,7 @@ index 5c7ba0b5..563cdaa9 100644
  import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
  
  const UNIFORMS = [
-@@ -61,6 +64,8 @@ export interface ToonMaterialSpec {
+@@ -77,6 +80,8 @@ export interface ToonMaterialSpec {
    readonly env?: ToonEnvBinding | null;
    /** The detail textures (ADR-0092), for the city's facades and ground. */
    readonly detail?: DetailBinding | null;
@@ -706,16 +833,16 @@ index 5c7ba0b5..563cdaa9 100644
  }
  
  /**
-@@ -68,7 +73,7 @@ export interface ToonMaterialSpec {
+@@ -84,7 +89,7 @@ export interface ToonMaterialSpec {
   * probe, and the preset's own colours. The shared light rig, lights and shadow come later.
   */
  export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, spec: ToonMaterialSpec = {}): ShaderMaterial => {
--  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null } = spec;
-+  const { texture = null, alpha = null, tint = false, extra = [], env = null, detail = null, look = TODAY_LOOK } = spec;
+-  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null } = spec;
++  const { texture = null, alpha = null, tint = false, lining = null, leggings = null, extra = [], env = null, detail = null, look = TODAY_LOOK } = spec;
    const m = new ShaderMaterial(
      `toon-${name}`,
      scene,
-@@ -86,6 +91,8 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
+@@ -102,6 +107,8 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
          ...extra,
          ...(env ? ["ENV_REFLECT"] : []),
          ...(detail ? ["DETAIL"] : []),
@@ -723,18 +850,19 @@ index 5c7ba0b5..563cdaa9 100644
 +        ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
        ],
        needAlphaBlending: alpha === "ALPHABLEND",
-     },
+       // Babylon's own passes over the figure cut the same holes (G-493): the ink hull, and the depth
 diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
-index 5e801f4e..9e1c18d0 100644
+index 1c93c95e..5ac5287f 100644
 --- a/packages/engine/src/npr/toon-material.ts
 +++ b/packages/engine/src/npr/toon-material.ts
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,5 @@
  import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
+-import { type CityLook, TODAY_LOOK } from "./city-look";
 +import { type CityLook, shownLook } from "./city-look";
+ import { mayCut } from "./cut-outs";
  import { DetailTextures } from "./detail-textures";
  import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
- import { PRESETS, type PresetName, type ToonPreset } from "./presets";
-@@ -46,6 +47,8 @@ export class ToonMaterials {
+@@ -53,6 +53,8 @@ export class ToonMaterials {
    private readonly materials = new Map<string, ShaderMaterial>();
    private readonly lights = new ToonPointLights();
    private readonly env = new ToonEnvironment();
@@ -743,10 +871,13 @@ index 5e801f4e..9e1c18d0 100644
    private readonly look: ToonSceneUniforms;
    /** Wet street tint and the lamps it mirrors (ADR-0084). */
    readonly wet = new ToonWetGround(this.materials);
-@@ -58,7 +61,11 @@ export class ToonMaterials {
+@@ -65,9 +67,12 @@ export class ToonMaterials {
      rig: LightingRig = NIGHT_RIG,
      /** The folder of the detail textures (ADR-0092); without it they stay grey. */
      detailFolder: string | null = null,
+-    /** The parts of the trial look of the city compiled in (ADR-0143). */
+-    readonly cityLook: CityLook = TODAY_LOOK,
++    /** The parts of the trial look of the city compiled in (ADR-0143); without it today's. */
 +    look?: CityLook,
 +    /** The line-art pass draws over the materials, so the look's ink has who draws it. */
 +    lineArt = true,
@@ -755,7 +886,7 @@ index 5e801f4e..9e1c18d0 100644
      this.look = new ToonSceneUniforms(rig);
      this.detail = new DetailTextures(scene);
      this.detail.setSwap((sampler, tex) => {
-@@ -76,7 +83,7 @@ export class ToonMaterials {
+@@ -85,7 +90,7 @@ export class ToonMaterials {
      return this.cached(preset, () => {
        const p: ToonPreset = PRESETS[preset];
        const city = p.city !== undefined;
@@ -764,16 +895,16 @@ index 5e801f4e..9e1c18d0 100644
        if (city) this.detailed.add(m);
        return m;
      });
-@@ -93,7 +100,7 @@ export class ToonMaterials {
-     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}`;
+@@ -104,7 +109,7 @@ export class ToonMaterials {
+     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}`;
      return this.cached(key, () => {
        const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
--      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key) });
-+      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, env: this.env.bindingFor(key), look: this.cityLook });
+-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key) });
++      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook });
        if (options.doubleSided) m.backFaceCulling = false;
        if (options.layer) {
          // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
-@@ -112,7 +119,7 @@ export class ToonMaterials {
+@@ -123,7 +128,7 @@ export class ToonMaterials {
      return this.cached(`city:${palette.uniqueId}`, () => {
        // The swatches' detail layers (ADR-0092 stage 2), when the kit has its code texture.
        const detail = codes ? [...this.detail.binding, ["detailKit", codes] as const] : null;
@@ -784,10 +915,10 @@ index 5e801f4e..9e1c18d0 100644
        return m;
 diff --git a/packages/engine/src/npr/toon-rooms.ts b/packages/engine/src/npr/toon-rooms.ts
 new file mode 100644
-index 00000000..a9f69946
+index 00000000..4f1c1fb1
 --- /dev/null
 +++ b/packages/engine/src/npr/toon-rooms.ts
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,270 @@
 +import { SHOPS_GLSL } from "./toon-shops";
 +
 +/**
@@ -822,6 +953,10 @@ index 00000000..a9f69946
 +  books: 0.25,
 +  /** The wall's edge round an opening: a line of ink this wide (m), and never under this many pixels. */
 +  edge: [0.022, 1.1],
++  /** A repeating pattern is its mean where its narrowest part is under this many pixels, and all there from the second on. */
++  fine: [2, 4],
++  /** How far a pixel's width on the wall follows the slant: 0 as wide as from in front, 1 its true width across, the height then far too much. */
++  slant: 0.7,
 +} as const;
 +
 +const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -839,9 +974,20 @@ index 00000000..a9f69946
 +  return cut(lo, x, px) * cut(-hi, -x, px);
 +}
 +
-+/** A repeating pattern's value x where one repeat is wide pixels, its mean where it is finer than the picture. */
-+float calm(float x, float mean, float wide) {
-+  return mix(mean, x, smoothstep(1.5, 4.0, wide));
++/** How much of a repeating pattern the picture can hold, its narrowest part so many pixels wide: thinner ones crawl as the eye moves. */
++float clear(float narrow) {
++  return smoothstep(${f(L.fine[0])}, ${f(L.fine[1])}, narrow);
++}
++
++/** A repeating pattern's value x, its mean where its narrowest part is finer than the picture. */
++float calm(float x, float mean, float narrow) {
++  return mix(mean, x, clear(narrow));
++}
++
++/** How much wider across than px a pixel is on a wall seen at the slant s: \`facadeRoom\`'s px is only partly so. */
++float leaning(vec2 s) {
++  float facing = 1.0 / length(vec3(s, 1.0));
++  return mix(1.0, facing, ${f(L.slant)}) / facing;
 +}
 +
 +/** The light's colour k times as bright, deeper rather than greyer: the shade in a room of one light. */
@@ -897,13 +1043,13 @@ index 00000000..a9f69946
 +    col = dusk(paint, 0.94);
 +    // In one room of four a bookcase along the side wall: pale boards, and backs of three colours, thin and of all heights.
 +    float shelf = step(${f(1 - L.books)}, hash(vec2(id, 7.0))) * step(0.9, hit.x) * step(hit.x, 2.5);
-+    float deep = fine / max(abs(s.x), 0.15);
++    float deep = fine * leaning(s) / max(abs(s.x), 0.15);
 +    vec2 cell = vec2(hit.x / 0.075, at.y / 0.36);
 +    float h = hash(floor(cell) + id);
 +    float book = span(fract(cell.y) * 0.36, 0.03, 0.03 + 0.2 + 0.1 * h, fine) * step(0.12, h);
 +    vec3 back = h > 0.72 ? mix(light, vec3(1.0), 0.35) : h > 0.4 ? dusk(light, 0.6) * vec3(1.0, 0.72, 0.7) : dusk(light, 0.5) * vec3(0.72, 0.85, 1.0);
 +    vec3 mean = dusk(light, 0.68);
-+    col = mix(col, mix(mean, mix(dusk(paint, 0.72), back, book), smoothstep(1.5, 4.0, 0.075 / deep)), shelf * cut(-2.1, -at.y, fine));
++    col = mix(col, mix(mean, mix(dusk(paint, 0.72), back, book), clear(0.075 / deep)), shelf * cut(-2.1, -at.y, fine));
 +  } else {
 +    // The back wall: a door or a wardrobe, a picture, the skirting's darker band.
 +    float where = 0.2 + 0.6 * hash(vec2(id, 11.0));
@@ -933,7 +1079,7 @@ index 00000000..a9f69946
 +  float hang = hash(vec2(id, 23.0));
 +  if (hang < ${f(L.blind)}) {
 +    // A drawn blind, lit from behind, and the shadow of who stands at it.
-+    float slats = 0.92 + 0.08 * calm(step(0.5, fract(from.y / 0.14)), 0.5, 0.14 / px);
++    float slats = 0.92 + 0.08 * calm(step(0.5, fract(from.y / 0.14)), 0.5, 0.07 / px);
 +    vec3 blind = light * slats;
 +    blind = mix(blind, dusk(light, 0.55), who * standing(from - vec2(mix(pane.x, pane.z, 0.45), 0.1), px * 3.0));
 +    col = mix(col, blind, cut(pane.y + (pane.w - pane.y) * 0.22, from.y, px));
@@ -945,7 +1091,8 @@ index 00000000..a9f69946
 +    float inside = min(c.x - pane.x, pane.z - c.x);
 +    float drape = cut(-w * open, -inside, px);
 +    vec3 cloth = tone > 0.6 ? vec3(1.0, 0.82, 0.78) : tone > 0.3 ? vec3(1.05, 0.98, 0.86) : vec3(0.88, 0.92, 1.0);
-+    float folds = calm(step(0.45, fract(inside / 0.13)), 0.55, 0.13 / px);
++    float fold = px * leaning(s) / 0.13;
++    float folds = calm(1.0 - span(fract(inside / 0.13 + 0.275), 0.275, 0.725, fold), 0.55, 0.45 / fold);
 +    col = mix(col, light * cloth * mix(0.96, 1.16, folds), drape);
 +  }
 +  return col;
@@ -978,7 +1125,7 @@ index 00000000..a9f69946
 +  float facing = max(dot(v, n), 0.05);
 +  vec2 s = vec2(-dot(v, along), -v.y) / facing;
 +  // A pixel on the wall in metres, wider at a slant.
-+  float px = max(dist * 0.0014 / mix(1.0, facing, 0.7), 0.0015);
++  float px = max(dist * 0.0014 / mix(1.0, facing, ${f(L.slant)}), 0.0015);
 +  float deep = closed ? ${f(L.reveal[2])} : front ? ${f(L.reveal[1])} : ${f(L.reveal[0])};
 +  float r = hash(vec2(c, row) + seed * 137.0);
 +  float lit = closed ? 0.0 : front ? 0.5 + 0.5 * night : glow > 0.5 ? 1.0 : 0.0;
@@ -1043,10 +1190,10 @@ index 00000000..a9f69946
 +#endif
 +`;
 diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
-index a5e5aa38..fc2e1021 100644
+index dc764c9c..b00ea37b 100644
 --- a/packages/engine/src/npr/toon-shader.ts
 +++ b/packages/engine/src/npr/toon-shader.ts
-@@ -1,6 +1,8 @@
+@@ -2,6 +2,8 @@ import { CUT_EDGE } from "./cut-outs";
  import { KIT_DETAIL_GLSL } from "./detail-kit";
  import { DETAIL_GLSL } from "./detail-layers";
  import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
@@ -1055,7 +1202,7 @@ index a5e5aa38..fc2e1021 100644
  import { LAMP_STREAK_GLSL } from "./lamp-streaks";
  import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
  import { WET_REFLECTION_GLSL } from "./wet-reflection";
-@@ -186,7 +188,7 @@ float gridLine(float x, float period, float w) {
+@@ -202,7 +204,7 @@ float gridLine(float x, float period, float w) {
    float d = abs(fract(x / period + 0.5) - 0.5) * period;
    return 1.0 - step(w, d);
  }
@@ -1064,7 +1211,7 @@ index a5e5aa38..fc2e1021 100644
  ${WATER_GLSL}${WET_REFLECTION_GLSL}
  #ifdef WATER_MASK
  ${SETT_JOINT_GLSL}
-@@ -484,7 +486,7 @@ void main(void) {
+@@ -507,7 +509,7 @@ void main(void) {
    float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
    float facadeGlow;
    vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
@@ -1073,7 +1220,7 @@ index a5e5aa38..fc2e1021 100644
    if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
  #endif
    float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
-@@ -501,39 +503,8 @@ void main(void) {
+@@ -524,7 +526,7 @@ void main(void) {
    color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
  #if defined(ALPHABLEND) && defined(TEXTURE)
    gl_FragColor = vec4(color, texel.a);
@@ -1082,44 +1229,12 @@ index a5e5aa38..fc2e1021 100644
    gl_FragColor = vec4(color, 1.0);
  #endif
  }
- `;
--
--/** Depth-only pass from the moon's orthographic camera. Same skinning path as the toon shader. */
--export const SHADOW_DEPTH_VERTEX = /* glsl */ `
--precision highp float;
--attribute vec3 position;
--#include<instancesDeclaration>
--#include<bonesDeclaration>
--#include<morphTargetsVertexGlobalDeclaration>
--#include<morphTargetsVertexDeclaration>[0..maxSimultaneousMorphTargets]
--uniform mat4 viewProjection;
--varying float vDepth;
--
--void main(void) {
--  vec3 positionUpdated = position;
--#include<morphTargetsVertexGlobal>
--#include<morphTargetsVertex>[0..maxSimultaneousMorphTargets]
--#include<instancesVertex>
--#include<bonesVertex>
--  gl_Position = viewProjection * finalWorld * vec4(positionUpdated, 1.0);
--  vDepth = gl_Position.z / gl_Position.w * 0.5 + 0.5;
--}
--`;
--
--export const SHADOW_DEPTH_FRAGMENT = /* glsl */ `
--precision highp float;
--varying float vDepth;
--
--void main(void) {
--  gl_FragColor = vec4(vDepth, 0.0, 0.0, 1.0);
--}
--`;
 diff --git a/packages/engine/src/npr/toon-shops.ts b/packages/engine/src/npr/toon-shops.ts
 new file mode 100644
-index 00000000..96e5ab9e
+index 00000000..51f54b2f
 --- /dev/null
 +++ b/packages/engine/src/npr/toon-shops.ts
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,242 @@
 +/**
 + * The rooms behind the shop fronts (ADR-0143, `?look=okna`), a part of `ROOMS_GLSL`: six kinds of place, one to a
 + * building by its seed, each of flat cels in the front's one light. A clinic's cabinets, a bar's bottles, clothes on
@@ -1153,7 +1268,7 @@ index 00000000..96e5ab9e
 +  if (which < 1.0) {
 +    // A price list: its heading and lines of writing.
 +    float line = floor((p.y + 0.36) / 0.1);
-+    return max(span(p.y, 0.16, 0.3, px) * cut(-0.26, -abs(p.x), px), calm(span(fract((p.y + 0.36) / 0.1), 0.2, 0.62, px / 0.1), 0.42, 0.1 / px) * step(p.y, 0.06) * span(p.x, -0.26, 0.26 - 0.24 * hash(vec2(line, which)), px));
++    return max(span(p.y, 0.16, 0.3, px) * cut(-0.26, -abs(p.x), px), calm(span(fract((p.y + 0.36) / 0.1), 0.2, 0.62, px / 0.1), 0.42, 0.042 / px) * step(p.y, 0.06) * span(p.x, -0.26, 0.26 - 0.24 * hash(vec2(line, which)), px));
 +  }
 +  if (which < 2.0) {
 +    // A carp: a long body bent a little, and its tail.
@@ -1178,7 +1293,7 @@ index 00000000..96e5ab9e
 +  float body = span(fract(cell.x), 0.1, 0.9, px.x / wide) * span(fract(cell.y) * row, 0.0, row * (0.4 + 0.45 * h), px.y) * step(0.14, h);
 +  vec3 tone = h > 0.76 ? mix(light, vec3(1.0), 0.5) : h > 0.45 ? dusk(light, 0.66) : dusk(light, 0.42);
 +  // Finer than the picture the goods run together into their mean.
-+  float seen = smoothstep(1.5, 4.0, wide / px.x);
++  float seen = clear(0.8 * wide / px.x);
 +  return vec4(mix(dusk(light, 0.72), tone, seen), mix(0.55, body, seen));
 +}
 +
@@ -1190,7 +1305,7 @@ index 00000000..96e5ab9e
 +  if (kind < 0.5) {
 +    // The clinic: white cabinets over a counter's height of boxes, a cross between them.
 +    float cabinet = span(q.y, 1.95, 2.75, px.y);
-+    float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.6 / px.x);
++    float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.1 / px.x);
 +    col = mix(col, mix(dusk(light, 0.62), pale, door), cabinet);
 +    goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
 +    goods.a *= span(q.y, 1.12, 1.9, px.y);
@@ -1210,7 +1325,7 @@ index 00000000..96e5ab9e
 +    float y = fract(cell.y) * 0.46;
 +    float bottle = max(cut(-0.05, -x, px.x) * cut(-0.2 - 0.05 * h, -y, px.y), cut(-0.018, -x, px.x) * cut(-0.3 - 0.06 * h, -y, px.y)) * step(0.1, h);
 +    vec3 glassy = h > 0.7 ? dusk(light, 0.32) : h > 0.4 ? dusk(light, 0.62) * vec3(1.0, 0.7, 0.62) : pale;
-+    float seen = smoothstep(1.5, 4.0, 0.15 / px.x);
++    float seen = clear(0.1 / px.x);
 +    goods = vec4(mix(dusk(light, 0.78), glassy, seen), mix(0.5, bottle, seen) * shelves);
 +    col = mix(col, light * 1.06, shelves);
 +    board = span(y, 0.0, 0.035, px.y) * shelves;
@@ -1222,7 +1337,7 @@ index 00000000..96e5ab9e
 +    float drop = 1.72 - q.y;
 +    float garment = cut(-0.07 - 0.07 * min(drop * 3.0, 1.0), -x, px.x) * cut(0.0, drop, px.y) * cut(-0.7 - 0.45 * h, -drop, px.y) * step(0.12, h);
 +    vec3 cloth = h > 0.75 ? pale : h > 0.5 ? dusk(light, 0.7) * vec3(1.0, 0.66, 0.78) : h > 0.3 ? dusk(light, 0.6) * vec3(0.7, 0.82, 1.0) : dusk(light, 0.36);
-+    float seen = smoothstep(1.5, 4.0, 0.3 / px.x);
++    float seen = clear(0.2 / px.x);
 +    goods = vec4(mix(dusk(light, 0.7), cloth, seen), mix(0.6 * span(q.y, 0.75, 1.72, px.y), garment, seen));
 +    vec4 folded = stacked(q - vec2(0.0, 2.05), px, 0.42, 0.2, id + 5.0, light);
 +    folded.a *= span(q.y, 2.05, 2.62, px.y);
@@ -1239,7 +1354,7 @@ index 00000000..96e5ab9e
 +    vec3 face = mix(glow * 1.05, dusk(light, 0.4), printed(vec2(x, q.y - 1.33) * 1.25, 1.0 + floor(h * 5.0), px.x * 1.25));
 +    vec3 machine = mix(dusk(light, 0.42), face, screen);
 +    machine = mix(machine, pale, max(cut(-0.25, -abs(x), px.x) * span(q.y, 1.76, 1.88, px.y), cut(-0.2, -abs(x), px.x) * span(q.y, 0.8, 0.88, px.y)));
-+    float seen = smoothstep(1.5, 4.0, 0.64 / px.x);
++    float seen = clear(0.46 / px.x);
 +    col = mix(col, mix(dusk(light, 0.75), machine, seen), max(body, (1.0 - seen) * cut(-1.95, -q.y, px.y)));
 +  } else if (kind < 4.5) {
 +    // The office: binders on a low cupboard, a board with papers, a clock.
@@ -1251,7 +1366,7 @@ index 00000000..96e5ab9e
 +    float wide = cut(-0.75, -abs(c.x), px.x) * cut(-0.42, -abs(c.y), px.y);
 +    vec2 note = vec2(c.x / 0.36, c.y / 0.3);
 +    float paper = span(fract(note.x), 0.14, 0.86, px.x / 0.36) * span(fract(note.y), 0.16, 0.86, px.y / 0.3) * step(0.42, hash(floor(note) + id));
-+    col = mix(col, mix(dusk(light, 0.72), pale, calm(paper, 0.3, 0.36 / px.x)), wide);
++    col = mix(col, mix(dusk(light, 0.72), pale, calm(paper, 0.3, 0.1 / px.x)), wide);
 +    col = mix(col, pale, cut(-0.17, -length(c - vec2(1.0, 0.45)), px.x));
 +  } else {
 +    // The shop: goods up to the ceiling.
@@ -1296,19 +1411,20 @@ index 00000000..96e5ab9e
 +  vec2 at = from + s * hit.x;
 +  float fine = px * (1.0 + hit.x / dist);
 +  // Along a side wall and on the ceiling a pixel is as much deeper as the look is steeper.
-+  vec2 deep = fine / max(abs(s), vec2(0.12));
++  float across = fine * leaning(s);
++  vec2 deep = vec2(across, fine) / max(abs(s), vec2(0.12));
 +  vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
 +  vec3 col = light;
-+  if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
++  if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.3 / deep.y));
 +  else if (hit.y > 1.5) {
 +    // Rows of tubes going back; the office has square panels.
 +    float across = kind > 3.5 && kind < 4.5 ? 0.3 : 0.09;
 +    float along = kind > 3.5 && kind < 4.5 ? 0.45 : 0.12;
-+    float tube = cut(-across, -abs(fract(at.x / 1.5) - 0.5) * 1.5, fine) * calm(step(along, fract(hit.x / 1.2)), 1.0 - along, 1.2 / deep.y);
++    float tube = cut(-across, -abs(fract(at.x / 1.5) - 0.5) * 1.5, fine) * calm(step(along, fract(hit.x / 1.2)), 1.0 - along, 1.2 * along / deep.y);
 +    col = mix(light * 0.92, pale, tube);
 +  } else {
 +    bool side = hit.y > 0.5;
-+    col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
++    col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : across, fine), id, kind, side);
 +    if (side) col = col * mix(vec3(1.0), light, 0.15) * 0.96;
 +  }
 +  float lz = 1.5;
@@ -1384,29 +1500,20 @@ index 48a74cd8..5a5e390c 100644
      m.setFloat("flash", 0);
      const [lo, hi] = cloudBanks(this.cloud);
 diff --git a/packages/engine/src/renderer/babylon-renderer.ts b/packages/engine/src/renderer/babylon-renderer.ts
-index be4302db..0dec9e54 100644
+index 5966d9a3..220d0701 100644
 --- a/packages/engine/src/renderer/babylon-renderer.ts
 +++ b/packages/engine/src/renderer/babylon-renderer.ts
-@@ -89,6 +89,8 @@ export interface RendererOptions {
-    * plaster, brick, asphalt and roofs. Without it the surfaces keep their palette and patterns alone.
-    */
-   readonly detailTextures?: string | null;
-+  /** The trial look of the city (ADR-0143, `?look=`); without it today's. */
-+  readonly look?: ToonMaterials["cityLook"];
- }
- 
- /** The effects over the whole frame the game sets (ADR-0030): hits, quickhacks, heat, the scanner; the fog for the map preview. */
-@@ -208,8 +210,8 @@ export class BabylonRenderer implements RenderPort {
+@@ -210,8 +210,8 @@ export class BabylonRenderer implements RenderPort {
      options: RendererOptions = {},
    ) {
      const { scene } = stage;
--    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null);
+-    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look);
      const tier = qualityTier(stage.options.quality);
 +    this.materials = new ToonMaterials(scene, NIGHT_RIG, options.detailTextures ?? null, options.look, tier.lineArt);
      const high = tier.shadowMap > 1024;
      // Before any material: the wet presets compile with the probe in them.
      const fixed = () => [this.atmosphere.skyMesh, this.signage.mesh, ...this.farCity.meshes];
-@@ -250,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
+@@ -252,7 +252,7 @@ export class BabylonRenderer implements RenderPort {
      const eye = this.rig.camera.position;
      this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
      // Line art must be attached before the grading pipeline so the ink gets graded too.
@@ -1429,14 +1536,13 @@ index 5802b40c..23bd515e 100644
  
    /** The water's ripples and the signs' hum, after the look of a new lighting rig. */
 diff --git a/packages/engine/src/renderer/mapcity/skyline-shader.ts b/packages/engine/src/renderer/mapcity/skyline-shader.ts
-new file mode 100644
-index 00000000..1a618331
---- /dev/null
+index 8a51c652..1a618331 100644
+--- a/packages/engine/src/renderer/mapcity/skyline-shader.ts
 +++ b/packages/engine/src/renderer/mapcity/skyline-shader.ts
-@@ -0,0 +1,176 @@
-+import { BODY_GLOW } from "./skyline-bodies";
-+import { TRAFFIC, TRAFFIC_GLSL } from "./skyline-life";
-+
+@@ -1,6 +1,93 @@
+ import { BODY_GLOW } from "./skyline-bodies";
+ import { TRAFFIC, TRAFFIC_GLSL } from "./skyline-life";
+ 
 +/** The define of the towers of the trial look (ADR-0143, `?look=wieze`); without it the program is today's. */
 +export const MOONLIT = "MOONLIT";
 +
@@ -1524,32 +1630,21 @@ index 00000000..1a618331
 +#endif
 +`;
 +
-+/** Cel silhouettes: darker up high, a lighter side, lit windows in whole floors, haze from the true distance. */
-+export const TOWER_FRAGMENT = /* glsl */ `
-+precision highp float;
-+varying vec3 vLocal;
-+varying vec3 vNormal;
-+varying vec4 vColor;
-+varying float vSeed;
-+varying float vDist;
-+uniform vec3 silhouette;
-+uniform vec3 fogColor;
-+uniform float fogDensity;
-+uniform float lit;
-+// Night 0 .. day 1: by day the towers take the aerial perspective (their colours paled towards the haze's grey-blue),
-+// their windows dark glass with the sky in it instead of warm lit dots.
-+uniform float day;
-+#define BODY_GLOW ${BODY_GLOW.toFixed(1)}
-+${TRAFFIC_GLSL}
-+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+ /** Cel silhouettes: darker up high, a lighter side, lit windows in whole floors, haze from the true distance. */
+ export const TOWER_FRAGMENT = /* glsl */ `
+ precision highp float;
+@@ -19,6 +106,7 @@ uniform float day;
+ #define BODY_GLOW ${BODY_GLOW.toFixed(1)}
+ ${TRAFFIC_GLSL}
+ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 +${MOONLIT_GLSL}
-+void main(void) {
-+  vec3 n = normalize(vNormal);
-+  float seed = fract(vSeed);
-+  float grey = dot(vColor.rgb, vec3(0.299, 0.587, 0.114));
-+  vec3 body = mix(vColor.rgb, vec3(grey) * vec3(0.92, 0.97, 1.06), 0.8 * day);
-+  vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
-+  if (n.y > 0.5) col *= 0.7;
+ void main(void) {
+   vec3 n = normalize(vNormal);
+   float seed = fract(vSeed);
+@@ -26,6 +114,13 @@ void main(void) {
+   vec3 body = mix(vColor.rgb, vec3(grey) * vec3(0.92, 0.97, 1.06), 0.8 * day);
+   vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
+   if (n.y > 0.5) col *= 0.7;
 +#ifdef MOONLIT
 +  float moon = moonSide(n);
 +  // The two walls of a side are not quite alike: the one turned further to the moon, or from it, by a little.
@@ -1557,16 +1652,13 @@ index 00000000..1a618331
 +  vec3 cold = moonColor * 0.05 * (1.0 - day);
 +  col = mix(paint * mix(${f(MOONLIT_LOOK.side.night[1])}, ${f(MOONLIT_LOOK.side.day[1])}, day), paint * mix(${f(MOONLIT_LOOK.side.night[0])}, ${f(MOONLIT_LOOK.side.day[0])}, day) + cold, moon);
 +#endif
-+  vec3 glow = vec3(0.0);
-+  if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
-+    // A skybridge's underside: its glow with pods running along it (ADR-0067 stage 2).
-+    col = vColor.rgb * 0.3;
-+    glow = lit * mix(vColor.rgb * 0.85, vec3(1.0, 0.95, 0.85) * 1.6, traffic(vColor.a, vSeed - ${TRAFFIC.toFixed(2)}));
-+  } else if (vSeed > BODY_GLOW - 0.5) {
-+    // A megatower's band of light (ADR-0063): its own colour, dim by day.
-+    col = vColor.rgb * 0.3;
-+    glow = lit * vColor.rgb * 0.85;
-+  } else if (vSeed > -0.5 && vSeed < 1.5 && abs(n.y) < 0.5) {
+   vec3 glow = vec3(0.0);
+   if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
+     // A skybridge's underside: its glow with pods running along it (ADR-0067 stage 2).
+@@ -36,6 +131,18 @@ void main(void) {
+     col = vColor.rgb * 0.3;
+     glow = lit * vColor.rgb * 0.85;
+   } else if (vSeed > -0.5 && vSeed < 1.5 && abs(n.y) < 0.5) {
 +#ifdef MOONLIT
 +    vec2 at = vec2(abs(n.x) > 0.5 ? vLocal.z : vLocal.x, vLocal.y);
 +    vec2 cell = vec2(${MOONLIT_LOOK.cell.map(f).join(", ")});
@@ -1579,25 +1671,16 @@ index 00000000..1a618331
 +    float glass = step(fract(at.y / (cell.y * ${f(MOONLIT_LOOK.glass.floors)})), 0.5) * (1.0 - smoothstep(${MOONLIT_LOOK.glass.gone.map(f).join(", ")}, vDist));
 +    col *= 1.0 - ${f(MOONLIT_LOOK.glass.dark)} * glass * day;
 +#else
-+    float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
-+    vec2 g = vec2(u / 4.0, vLocal.y / 4.2);
-+    vec2 cell = floor(g);
-+    vec2 f = fract(g);
-+    float inWin = step(0.2, f.x) * step(f.x, 0.8) * step(0.3, f.y) * step(f.y, 0.75);
-+    float band = step(0.35, hash(vec2(floor(cell.y / 6.0), seed * 91.0)));
-+    float r = hash(cell + seed * 137.0 + n.xz * 17.0);
-+    float on = step(0.55, r) * band;
-+    vec3 wc = r > 0.95 ? vec3(0.45, 0.9, 1.0) : r > 0.9 ? vec3(1.0, 0.5, 0.82) : vec3(1.0, 0.72, 0.42);
-+    // Far off the grid would shimmer: its average glow instead.
-+    float detail = 1.0 - smoothstep(900.0, 1800.0, vDist);
-+    // Far off: the floors' average glow in one warm colour (single windows would alias into blotches).
-+    vec3 avg = vec3(1.0, 0.7, 0.45) * 0.09 * band * (0.6 + 0.4 * step(0.5, fract(vLocal.y / 25.0)));
-+    glow = lit * (1.0 - day) * mix(avg, wc * inWin * on, detail);
-+    // By day the panes are dark glass with the haze in them, in whole floors as the lit ones at night.
-+    col = mix(col, fogColor * 0.7, inWin * band * detail * day * 0.55);
+     float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
+     vec2 g = vec2(u / 4.0, vLocal.y / 4.2);
+     vec2 cell = floor(g);
+@@ -52,9 +159,18 @@ void main(void) {
+     glow = lit * (1.0 - day) * mix(avg, wc * inWin * on, detail);
+     // By day the panes are dark glass with the haze in them, in whole floors as the lit ones at night.
+     col = mix(col, fogColor * 0.7, inWin * band * detail * day * 0.55);
 +#endif
-+  }
-+  float fog = clamp(1.0 - exp(-pow(vDist * fogDensity * 0.045, 2.0)), 0.0, 0.82);
+   }
+   float fog = clamp(1.0 - exp(-pow(vDist * fogDensity * 0.045, 2.0)), 0.0, 0.82);
 +#ifdef MOONLIT
 +  // The feet stand in the mist of the sky behind them, so no tower is cut off at the horizon.
 +  vec3 haze = fogColor + cityGlow * pow(1.0 - clamp(vRise, 0.0, 1.0), 6.0);
@@ -1605,34 +1688,33 @@ index 00000000..1a618331
 +  float veil = max(fog * mix(0.7, 1.0, day), ${f(MOONLIT_LOOK.veil.share)} * smoothstep(${f(MOONLIT_LOOK.veil.from)}, ${f(MOONLIT_LOOK.veil.to)}, vDist));
 +  col = mix(mix(col, fogColor * mix(1.0, 1.15, day), veil), haze, mist) + glow * (1.0 - 0.6 * max(fog, veil)) * (1.0 - mist);
 +#else
-+  col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
+   col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
 +#endif
-+  gl_FragColor = vec4(col, 1.0);
-+}
-+`;
+   gl_FragColor = vec4(col, 1.0);
+ }
+ `;
 diff --git a/packages/engine/src/renderer/mapcity/skyline.ts b/packages/engine/src/renderer/mapcity/skyline.ts
-index dd443a12..aa767cf6 100644
+index 0c8fd0f8..aa767cf6 100644
 --- a/packages/engine/src/renderer/mapcity/skyline.ts
 +++ b/packages/engine/src/renderer/mapcity/skyline.ts
-@@ -5,13 +5,15 @@ import type { LightingRig } from "../../npr/lighting";
+@@ -5,6 +5,7 @@ import type { LightingRig } from "../../npr/lighting";
  import { mixHex } from "../../npr/lighting";
  import { prng } from "../city-kit-data";
  import { sinkToMesh } from "../dressing";
 +import { CITY_GLOW } from "../atmosphere";
  import { LIGHTS_FRAGMENT } from "../far-city";
  import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
--import { BODY_GLOW, type MegaBody, addBody, bodyScale } from "./skyline-bodies";
--import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, TRAFFIC_GLSL, bridgeSeed, stampAlong } from "./skyline-life";
-+import { type MegaBody, addBody, bodyScale } from "./skyline-bodies";
-+import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, bridgeSeed, stampAlong } from "./skyline-life";
+ import { type MegaBody, addBody, bodyScale } from "./skyline-bodies";
+@@ -12,7 +13,7 @@ import { AD_CYCLE_GLSL, CYCLING_AD, TRAFFIC, bridgeSeed, stampAlong } from "./sk
  import { type BridgeSpec, NO_LAYOUT, type SkylineLayout, type TowerSpec, layoutOf } from "./skyline-layout";
  import { LAYOUT_TABLES } from "./skyline-layout-data";
  import { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
+-import { TOWER_FRAGMENT } from "./skyline-shader";
 +import { MOONLIT, MOONLIT_VERTEX, TOWER_FRAGMENT } from "./skyline-shader";
  
  export { SKYLINE_LANDMARKS, type SkylineLandmark } from "./skyline-landmarks";
  
-@@ -285,76 +287,21 @@ varying vec3 vNormal;
+@@ -286,13 +287,16 @@ varying vec3 vNormal;
  varying vec4 vColor;
  varying float vSeed;
  varying float vDist;
@@ -1650,70 +1732,7 @@ index dd443a12..aa767cf6 100644
    // A landmark's silhouette near its real building: behind the near plane, gone (ADR-0082).
    if (uv2.x < ${(LANDMARK + 0.5).toFixed(1)} && vDist < ${LANDMARK_NEAR.toFixed(1)}) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
  }
- `;
- 
--/** Cel silhouettes: darker up high, a lighter side, lit windows in whole floors, haze from the true distance. */
--const TOWER_FRAGMENT = /* glsl */ `
--precision highp float;
--varying vec3 vLocal;
--varying vec3 vNormal;
--varying vec4 vColor;
--varying float vSeed;
--varying float vDist;
--uniform vec3 silhouette;
--uniform vec3 fogColor;
--uniform float fogDensity;
--uniform float lit;
--// Night 0 .. day 1: by day the towers take the aerial perspective (their colours paled towards the haze's grey-blue),
--// their windows dark glass with the sky in it instead of warm lit dots.
--uniform float day;
--#define BODY_GLOW ${BODY_GLOW.toFixed(1)}
--${TRAFFIC_GLSL}
--float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
--void main(void) {
--  vec3 n = normalize(vNormal);
--  float seed = fract(vSeed);
--  float grey = dot(vColor.rgb, vec3(0.299, 0.587, 0.114));
--  vec3 body = mix(vColor.rgb, vec3(grey) * vec3(0.92, 0.97, 1.06), 0.8 * day);
--  vec3 col = silhouette * body * (abs(n.x) > 0.5 ? 1.5 : 1.15);
--  if (n.y > 0.5) col *= 0.7;
--  vec3 glow = vec3(0.0);
--  if (vSeed > ${(TRAFFIC - 0.05).toFixed(2)}) {
--    // A skybridge's underside: its glow with pods running along it (ADR-0067 stage 2).
--    col = vColor.rgb * 0.3;
--    glow = lit * mix(vColor.rgb * 0.85, vec3(1.0, 0.95, 0.85) * 1.6, traffic(vColor.a, vSeed - ${TRAFFIC.toFixed(2)}));
--  } else if (vSeed > BODY_GLOW - 0.5) {
--    // A megatower's band of light (ADR-0063): its own colour, dim by day.
--    col = vColor.rgb * 0.3;
--    glow = lit * vColor.rgb * 0.85;
--  } else if (vSeed > -0.5 && vSeed < 1.5 && abs(n.y) < 0.5) {
--    float u = abs(n.x) > 0.5 ? vLocal.z : vLocal.x;
--    vec2 g = vec2(u / 4.0, vLocal.y / 4.2);
--    vec2 cell = floor(g);
--    vec2 f = fract(g);
--    float inWin = step(0.2, f.x) * step(f.x, 0.8) * step(0.3, f.y) * step(f.y, 0.75);
--    float band = step(0.35, hash(vec2(floor(cell.y / 6.0), seed * 91.0)));
--    float r = hash(cell + seed * 137.0 + n.xz * 17.0);
--    float on = step(0.55, r) * band;
--    vec3 wc = r > 0.95 ? vec3(0.45, 0.9, 1.0) : r > 0.9 ? vec3(1.0, 0.5, 0.82) : vec3(1.0, 0.72, 0.42);
--    // Far off the grid would shimmer: its average glow instead.
--    float detail = 1.0 - smoothstep(900.0, 1800.0, vDist);
--    // Far off: the floors' average glow in one warm colour (single windows would alias into blotches).
--    vec3 avg = vec3(1.0, 0.7, 0.45) * 0.09 * band * (0.6 + 0.4 * step(0.5, fract(vLocal.y / 25.0)));
--    glow = lit * (1.0 - day) * mix(avg, wc * inWin * on, detail);
--    // By day the panes are dark glass with the haze in them, in whole floors as the lit ones at night.
--    col = mix(col, fogColor * 0.7, inWin * band * detail * day * 0.55);
--  }
--  float fog = clamp(1.0 - exp(-pow(vDist * fogDensity * 0.045, 2.0)), 0.0, 0.82);
--  col = mix(col, fogColor * 1.15, fog) + glow * (1.0 - 0.6 * fog);
--  gl_FragColor = vec4(col, 1.0);
--}
--`;
--
- const LIGHT_VERTEX = /* glsl */ `
- precision highp float;
- attribute vec3 position;
-@@ -403,12 +350,16 @@ export class MapSkyline {
+@@ -346,12 +350,16 @@ export class MapSkyline {
      scene: Scene,
      withLights: boolean,
      private readonly layout: SkylineLayout = NO_LAYOUT,
@@ -1731,7 +1750,7 @@ index dd443a12..aa767cf6 100644
      towers.setFloat("time", 0);
      this.add(scene, "map-skyline", plan.towers, towers);
      this.lights = withLights
-@@ -463,6 +414,7 @@ export class MapSkyline {
+@@ -406,6 +414,7 @@ export class MapSkyline {
      const t = Math.max(0, Math.min(1, daylight));
      for (const m of this.materials) {
        m.setFloat("fogDensity", rig.fogDensity);
@@ -1741,10 +1760,10 @@ index dd443a12..aa767cf6 100644
        m.setFloat("lit", 1 - 0.7 * t);
 diff --git a/packages/engine/test/city-look-wiring.test.ts b/packages/engine/test/city-look-wiring.test.ts
 new file mode 100644
-index 00000000..9f40f9ee
+index 00000000..6ef3917a
 --- /dev/null
 +++ b/packages/engine/test/city-look-wiring.test.ts
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,82 @@
 +import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 +import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
 +import { describe, expect, it } from "vitest";
@@ -1760,7 +1779,7 @@ index 00000000..9f40f9ee
 +
 +/** How the trial look of the city (ADR-0143, `?look=`) gets from the renderer's options to its programs, without a browser. */
 +
-+const FULL = { ink: true, rooms: true, towers: true };
++const FULL = { ink: true, rooms: true, towers: true, facades: true };
 +type Quality = NonNullable<Stage["options"]["quality"]>;
 +const definesOf = (m: ShaderMaterial): readonly string[] => m.options.defines;
 +/** What the renderer made of the look: the defines of each program it draws the city with. */
@@ -1800,6 +1819,12 @@ index 00000000..9f40f9ee
 +    for (const other of [PAINTED_INK, ROOMS, MOONLIT].filter((w) => w !== word)) expect(all).not.toContain(other);
 +  });
 +
++  it("hands the fronts of 2077 on to the cells and compiles nothing for them: they are geometry (P3a-1)", () => {
++    const m = made({ ...TODAY_LOOK, facades: true });
++    expect(m.materials.cityLook.facades).toBe(true);
++    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
++  });
++
 +  it("marks no alpha for an ink pass that is not there: Low has the rooms and the towers, without the ink", () => {
 +    const low = made(FULL, "low");
 +    expect(low.lineArt).toBeNull();
@@ -1821,12 +1846,105 @@ index 00000000..9f40f9ee
 +    expect(_colors3["cityGlow"]).toBeDefined();
 +  });
 +});
+diff --git a/packages/engine/test/city-rooms-fine.test.ts b/packages/engine/test/city-rooms-fine.test.ts
+new file mode 100644
+index 00000000..8073b140
+--- /dev/null
++++ b/packages/engine/test/city-rooms-fine.test.ts
+@@ -0,0 +1,87 @@
++import { describe, expect, it } from "vitest";
++import { ROOMS, ROOMS_GLSL, ROOM_LOOK } from "../src/npr/toon-rooms";
++import { TOON_FRAGMENT } from "../src/npr/toon-shader";
++import { SHOP_KINDS, type ShopKind } from "../src/npr/toon-shops";
++import { functionText, glslProgram } from "./glsl-functions";
++
++/**
++ * The fine patterns in the rooms behind the glass (ADR-0143, `?look=okna`): goods, books, folds, slats. Thinner than two
++ * pixels they crawled as the eye moved, so there each is its mean, and from four pixels on it is all there.
++ */
++
++type V3 = [number, number, number];
++const LIGHT: V3 = [1, 0.72, 0.42];
++const glsl = glslProgram(functionText(TOON_FRAGMENT, "float hash(") + ROOMS_GLSL, [ROOMS]);
++const luma = (v: unknown): number => {
++  const c = v as number[];
++  return 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
++};
++const hash = (x: number, y: number) => glsl.call("hash", [[x, y]]).value as number;
++/** How much wider than `facadeRoom`'s px a pixel is across the wall, the eye `side` metres off per metre away. */
++const leaning = (side: number): number => {
++  const facing = 1 / Math.hypot(side, 1);
++  return (1 - ROOM_LOOK.slant + ROOM_LOOK.slant * facing) / facing;
++};
++/** Between the lightest and the darkest of `n` samples over from..to. */
++const contrast = (from: number, to: number, sample: (x: number) => number, n = 60): number => {
++  const row = Array.from({ length: n }, (_, i) => sample(from + ((to - from) * i) / (n - 1)));
++  return Math.max(...row) - Math.min(...row);
++};
++/** A shop's wall along x at y metres up. */
++const wall = (kind: ShopKind, y: number, side = false) => (x: number, px: number) => luma(glsl.call("shopWall", [LIGHT, LIGHT, [x, y], [px, 0.002], 5, SHOP_KINDS.indexOf(kind), side]).value);
++/** The eye far off, so a pixel is as wide in the room as on the pane. */
++const FAR = 1e6;
++const shop = (from: [number, number], s: [number, number], size: [number, number], px: number) =>
++  luma(glsl.call("shopRoom", [from, s, size, [0.1, 0.45, size[0] - 0.1, 2.6], LIGHT, 5, SHOP_KINDS.indexOf("goods"), px, FAR]).value);
++const home = (id: number, from: [number, number], s: [number, number], px: number) => luma(glsl.call("homeRoom", [from, s, [3, 3.2], [0.9, 0.77, 2.1, 2.56], LIGHT, id, px, FAR]).value);
++/** A home with nobody in it, by what hangs in its window and whether it has a bookcase. */
++const homeWith = (hangs: (roll: number) => boolean, books: boolean): number =>
++  Array.from({ length: 400 }, (_, id) => id).find((id) => hash(id, 13) < 1 - ROOM_LOOK.somebody && hangs(hash(id, 23)) && hash(id, 7) > 1 - ROOM_LOOK.books === books)!;
++
++const BLIND = homeWith((h) => h < ROOM_LOOK.blind, false);
++const CURTAIN = homeWith((h) => h > ROOM_LOOK.blind && h < ROOM_LOOK.blind + ROOM_LOOK.curtains, false);
++const BOOKS = homeWith((h) => h > ROOM_LOOK.blind + ROOM_LOOK.curtains, true);
++
++/** Each pattern: its narrowest part (m), the stretch it is read over, and its picture at x with pixels px metres wide. */
++const PATTERNS: readonly (readonly [name: string, narrow: number, from: number, to: number, at: (x: number, px: number) => number])[] = [
++  ["the shop's goods", 0.8 * 0.24, 0.05, 4, wall("goods", 0.4)],
++  ["the clinic's boxes", 0.8 * 0.17, 1.2, 2.9, wall("clinic", 1.2)],
++  ["the cabinets' doors", 0.1, 0.05, 2, wall("clinic", 2.3)],
++  ["the bar's bottles", 0.1, 0.05, 3, wall("bar", 1.25)],
++  ["the garments", 0.2, 0.05, 4, wall("clothes", 1.3)],
++  ["the machines", 0.46, 0.05, 4, wall("machines", 0.9)],
++  ["the office's papers", 0.1, 0.55, 1.75, wall("office", 2.1)],
++  ["a price list's lines", 0.042, -0.34, 0, (y, px) => glsl.call("printed", [[-0.2, y], 0, px]).value as number],
++  ["the floor's squares", 0.3, 1.4, 2.2, (y, px) => shop([2, y], [0, -1], [6, 4.2], px)],
++  ["the tubes on the ceiling", 0.12 * 1.2, 1.4, 2.6, (y, px) => shop([0.75, y], [0, 1], [6, 4.2], px)],
++  ["a blind's slats", 0.07, 1.6, 2.3, (y, px) => home(BLIND, [1.5, y], [0, 0], px)],
++  ["a curtain's folds", 0.45 * 0.13, 0.91, 1.15, (x, px) => home(CURTAIN, [x, 1.6], [0, 0], px)],
++  ["the books on a side wall", 0.075 / leaning(1), 0.6, 2, (x, px) => home(BOOKS, [x, 1.15], [1, 0], px)],
++];
++
++describe("the fine patterns in the rooms", () => {
++  it.each(PATTERNS)("draws %s from four pixels on and their mean under two", (_, narrow, from, to, at) => {
++    const whole = contrast(from, to, (x) => at(x, 0.002));
++    expect(whole).toBeGreaterThan(0.05);
++    expect(contrast(from, to, (x) => at(x, narrow / 4.05))).toBeGreaterThan(0.7 * whole);
++    expect(contrast(from, to, (x) => at(x, narrow / 1.99))).toBeLessThan(0.01 * whole);
++  });
++
++  it("goes over from the mean to the pattern between two pixels and four", () => {
++    const calm = (narrow: number) => glsl.call("calm", [1, 0.4, narrow]).value as number;
++    expect(calm(2)).toBeCloseTo(0.4, 9);
++    expect(calm(2.3)).toBeGreaterThan(0.41);
++    expect(calm(3)).toBeCloseTo(0.7, 9);
++    expect(calm(3.7)).toBeLessThan(0.99);
++    expect(calm(4)).toBeCloseTo(1, 9);
++  });
++
++  it("goes by how wide a pixel is across the wall at a slant, in the goods and in the folds", () => {
++    for (const side of [0, 0.5, 1.5, 3]) expect(glsl.call("leaning", [[side, 0]]).value).toBeCloseTo(leaning(side), 9);
++    const goods = (px: number) => contrast(1, 4, (x) => shop([x, 2.16], [2, 0], [40, 4.2], px));
++    expect(goods(0.192 / 4.05 / leaning(2))).toBeGreaterThan(0.8 * goods(0.002));
++    expect(goods(0.192 / 1.99 / leaning(2))).toBeLessThan(0.05 * goods(0.002));
++    const folds = (px: number) => contrast(0.91 - 0.27, 1.15 - 0.27, (x) => home(CURTAIN, [x, 1.6], [3, 0], px));
++    expect(folds(0.0585 / 1.99 / leaning(3))).toBeLessThan(0.4 * folds(0.002));
++  });
++});
 diff --git a/packages/engine/test/city-rooms.test.ts b/packages/engine/test/city-rooms.test.ts
 new file mode 100644
-index 00000000..7f1de736
+index 00000000..a9dab2d4
 --- /dev/null
 +++ b/packages/engine/test/city-rooms.test.ts
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,318 @@
 +import { mulberry32 } from "@seki/core";
 +import { describe, expect, it } from "vitest";
 +import { FACADE_GLSL } from "../src/npr/toon-city";
@@ -1834,10 +1952,10 @@ index 00000000..7f1de736
 +import { SHOP_KINDS, SHOP_LOOK, type ShopKind } from "../src/npr/toon-shops";
 +import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 +import { wallMeta } from "../src/renderer/mapcity/facade-frame";
-+import { functionText, glslProgram, preprocess } from "./glsl-run";
++import { functionText, glslProgram, preprocess } from "./glsl-functions";
 +
 +/**
-+ * The rooms behind the facades' glass (ADR-0143, `?look=okna`), run on the CPU (`glsl-run.ts`) beside today's
++ * The rooms behind the facades' glass (ADR-0143, `?look=okna`), run on the CPU (`glsl-functions.ts`) beside today's
 + * `facadeGlass` they paint over.
 + */
 +
@@ -1996,9 +2114,6 @@ index 00000000..7f1de736
 +  });
 +
 +  it("draw what repeats finer than the picture as its mean, along a side wall by how deep a pixel is there", () => {
-+    const calm = (wide: number) => glsl.call("calm", [1, 0.4, wide]).value as number;
-+    expect(calm(1.4)).toBeCloseTo(0.4, 9);
-+    expect(calm(4.1)).toBeCloseTo(1, 9);
 +    // Goods on the shop's side wall, a step of a centimetre along it at a steep look and at a shallow one.
 +    const jump = (deep: number) => {
 +      const row = Array.from({ length: 200 }, (_, i) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.01, 1.5], [deep, 0.01], 5, SHOP_KINDS.indexOf("goods"), true]).value as number[]));
@@ -2148,11 +2263,11 @@ index 00000000..7f1de736
 +    expect(byDay / luma(haze)).toBeLessThan(0.9);
 +  });
 +});
-diff --git a/packages/engine/test/glsl-run.ts b/packages/engine/test/glsl-run.ts
+diff --git a/packages/engine/test/glsl-functions.ts b/packages/engine/test/glsl-functions.ts
 new file mode 100644
 index 00000000..f776aad2
 --- /dev/null
-+++ b/packages/engine/test/glsl-run.ts
++++ b/packages/engine/test/glsl-functions.ts
 @@ -0,0 +1,373 @@
 +/**
 + * Runs the functions of a GLSL text on the CPU, for the tests of what a shader paints: enough of the language for our
@@ -2529,7 +2644,7 @@ index 00000000..f776aad2
 +};
 diff --git a/packages/engine/test/painted-ink.test.ts b/packages/engine/test/painted-ink.test.ts
 new file mode 100644
-index 00000000..601c17fa
+index 00000000..e89fb842
 --- /dev/null
 +++ b/packages/engine/test/painted-ink.test.ts
 @@ -0,0 +1,363 @@
@@ -2540,9 +2655,9 @@ index 00000000..601c17fa
 +import { INK, INK_MARK, INK_READ, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
 +import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 +import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
-+import { type Value, glslProgram, preprocess } from "./glsl-run";
++import { type Value, glslProgram, preprocess } from "./glsl-functions";
 +
-+/** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-run.ts`) over drawn-up buffers. */
++/** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-functions.ts`) over drawn-up buffers. */
 +
 +type V3 = readonly [number, number, number];
 +interface Spot {
@@ -2898,7 +3013,7 @@ index 00000000..601c17fa
 +});
 diff --git a/packages/engine/test/skyline-moonlit.test.ts b/packages/engine/test/skyline-moonlit.test.ts
 new file mode 100644
-index 00000000..20f8dc1a
+index 00000000..11c21f50
 --- /dev/null
 +++ b/packages/engine/test/skyline-moonlit.test.ts
 @@ -0,0 +1,212 @@
@@ -2907,9 +3022,9 @@ index 00000000..20f8dc1a
 +import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
 +import { TRAFFIC } from "../src/renderer/mapcity/skyline-life";
 +import { MOONLIT, MOONLIT_LOOK, MOONLIT_VERTEX, TOWER_FRAGMENT } from "../src/renderer/mapcity/skyline-shader";
-+import { glslProgram, preprocess } from "./glsl-run";
++import { glslProgram, preprocess } from "./glsl-functions";
 +
-+/** The skyline's towers of the trial look (ADR-0143, `?look=wieze`), run on the CPU (`glsl-run.ts`) beside today's. */
++/** The skyline's towers of the trial look (ADR-0143, `?look=wieze`), run on the CPU (`glsl-functions.ts`) beside today's. */
 +
 +const FOG = [0.1, 0.085, 0.15];
 +const GLOW = [0.17, 0.16, 0.2];
