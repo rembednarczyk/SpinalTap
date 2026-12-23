@@ -58,13 +58,21 @@ def head_share(p):
     return ss(-5.5, .8, np.asarray(p, float)[:, 1])
 
 
+def on_neck(p, joints, head=None):
+    """The skin's weights at points: the head, the neck's bone, and under the ports the chest."""
+    w = np.zeros((len(p), len(joints)))
+    w[:, joints[HEAD]] = head = head_share(p) if head is None else head
+    w[:, joints[CHEST]] = (1 - head) * (1 - ss(-9.5, -6.0, np.asarray(p)[:, 1]))
+    w[:, joints[NECK]] = 1 - w.sum(1)
+    return w
+
+
 def weights(piece, joints):
     """A row over the skin's joints for every point of a piece."""
+    if isinstance(piece.bone, str):
+        return on_neck(piece.p, joints, np.ones(len(piece.p)) if piece.bone == 'head' else None)
     w = np.zeros((len(piece.p), len(joints)))
-    head = np.ones(len(piece.p)) if isinstance(piece.bone, str) and piece.bone == 'head' else head_share(piece.p) if isinstance(piece.bone, str) else piece.bone
-    chest = (1 - ss(-9.5, -6.0, piece.p[:, 1])) if isinstance(piece.bone, str) else 0
-    w[:, joints[HEAD]], w[:, joints[CHEST]] = head, (1 - head) * chest
-    w[:, joints[NECK]] = 1 - w.sum(1)
+    w[:, joints[HEAD]], w[:, joints[NECK]] = piece.bone, 1 - piece.bone
     return w
 
 
@@ -183,7 +191,7 @@ def body_mesh(writer, place, src, card, sculpt, joints, hair):
             m, data = body.bare(m), skin_png(data, card['paleta']['skin'])
             m.p = collar.drop_shoulders(m.p)
         if 'Tops' in name:
-            arrays, _ = collar.dress(m, body.neck_radius(sculpt), np.eye(len(joints))[joints[CHEST]])
+            arrays, _ = collar.dress(m, body.neck_radius(sculpt), np.eye(len(joints))[joints[CHEST]], lambda p: on_neck(p, joints))
             m, data = body.Skinned(*arrays), png(np.asarray(collar.paint_cloth(Image.open(io.BytesIO(data)).convert('RGBA'))))
         source = src.json['materials'][material]
         made.append((writer.material(name, writer.texture(name, data), None, source['alphaMode'], source.get('doubleSided', False)), m))
@@ -239,7 +247,7 @@ def character(card, cut):
     writer = Writer({k: src.json[k] for k in ('asset', 'scene', 'scenes', 'nodes', 'extensionsUsed') if k in src.json})
     writer.json['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}]
     writer.json['skins'] = [{**s, 'inverseBindMatrices': writer.array(src.array(s['inverseBindMatrices']), 'MAT4')} for s in src.json['skins']]
-    writer.json['nodes'][0]['skin'] = 1  # the donor's face skin knows the head alone; the new neck needs the body's
+    writer.json['nodes'][0]['skin'] = 1  # the donor's face hangs on a skin rooted lower down the tree; the new neck shares the body's
     moving, still, hair = head_meshes(writer, place, pieces, pictures, joints)
     figure = body_mesh(writer, place, src, card, sculpt, joints, hair)
     writer.json['meshes'] = [{'name': 'Face', 'primitives': moving, 'extras': {'targetNames': list(SHAPES)}}, {'name': 'Body', 'primitives': figure + still}]

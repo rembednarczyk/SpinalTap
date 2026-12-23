@@ -61,7 +61,10 @@ class Collar(unittest.TestCase):
             prim = next(p for m in glb.json['meshes'] for p in m['primitives'] if name in glb.json['materials'][p['material']]['name'])
             t = glb.array(prim['indices']).reshape(-1, 3).astype(int)
             at = {k: glb.array(i) for k, i in prim['attributes'].items()}
+            names = [glb.json['nodes'][j]['name'] for j in glb.json['skins'][1]['joints']]
+            cls.turns[name] = np.where(at['JOINTS_0'] == names.index(head.HEAD), at['WEIGHTS_0'], 0).sum(1)
             return place.local(at['POSITION'].astype(float)), t[:, ::-1], at['NORMAL'] * [1, 1, -1]  # mirrored back
+        cls.turns = {}  # the head's share of every point's weights
         cls.cloth, cls.skin = mesh('Tops'), mesh('Face_00_SKIN')
         cls.neck = staticmethod(donor.neck_radius(Sculpt(G)))
         # the numbers of the cloth's triangles where the yoke and the collar start
@@ -70,7 +73,7 @@ class Collar(unittest.TestCase):
         p, t = place.local(src.array(shirt['attributes']['POSITION']).astype(float)), src.array(shirt['indices']).reshape(-1, 3)[:, ::-1].astype(int)
         m = donor.Skinned(p, src.array(shirt['attributes']['NORMAL']) * [1, 1, -1], p[:, :2], np.ones((len(p), 1)), t).keep(np.ones(len(t), bool))
         cls.whole = m
-        _, (cls.yoke, cls.leaf) = collar.dress(m, cls.neck, np.ones(1))
+        _, (cls.yoke, cls.leaf) = collar.dress(m, cls.neck, np.ones(1), lambda p: np.ones((len(p), 1)))
         cls.ends = len(cls.cloth[1])
 
     def looked_at(self, cloth_t):
@@ -93,9 +96,9 @@ class Collar(unittest.TestCase):
                 ok = hit >= 0
                 hit, q = hit[ok], (start + way * far[:, None].clip(0, 99))[ok]
                 b, _ = collar.polar(q)
-                # the yoke ends .3 cm under its seam, a chord of 7.5 degrees at a time
+                # the yoke ends .1 cm under its seam, a chord of 7.5 degrees at a time
                 of_skin, behind = hit >= len(t), (side[hit] @ way) > 1e-6  # the skin's back: the ray starts in the head
-                bad += [(of_skin & ~behind & (q[:, 1] < np.min([collar.seam_y(b + k) for k in (-.13, 0, .13)], 0) - .32)).sum(), (~of_skin & behind).sum()]
+                bad += [(of_skin & ~behind & (q[:, 1] < np.min([collar.seam_y(b + k) for k in (-.13, 0, .13)], 0) - .12)).sum(), (~of_skin & behind).sum()]
                 seen += (~(of_skin & behind)).sum()
         return bad.tolist(), seen
 
@@ -118,7 +121,14 @@ class Collar(unittest.TestCase):
         key, n = np.unique(e, axis=0, return_counts=True)
         at = np.zeros((place.max() + 1, 3))
         at[place.ravel()] = p
-        rim = at[np.unique(key[n == 1])]
+        rim = np.unique(key[n == 1])
+        share = np.zeros(len(at))
+        share[place.ravel()] = self.turns['Tops']
+        self.assertLess(np.abs(share[rim] - head.head_share(at[rim])).max(), 1e-3)  # it goes with the skin round it, or the neck slides through
+        self.assertGreater(share[rim].max(), .15)
+        yoke = t[self.yoke:self.leaf]
+        self.assertLess(np.ptp(self.turns['Tops'][yoke], axis=1).max(), .24)  # and lets go of it row by row, without a crease
+        rim = at[rim]
         self.assertGreater(len(rim), 40)  # the neck's hole, and nothing else
         a, r = collar.polar(rim)
         self.assertGreater((self.neck(a, rim[:, 1]) - r).min(), .3)

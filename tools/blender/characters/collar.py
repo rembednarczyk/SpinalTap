@@ -143,8 +143,8 @@ def inner_at(neck, a, y):
     return neck(a, y) + room(a, y)
 
 
-def yoke(p, w, loop, neck, chest):
-    """The cloth from the cut to the neck: (the loop in order, points, weights, triangles), the loop's own points first."""
+def yoke(p, w, loop, neck, chest, skin):
+    """The cloth from the cut to the neck, which its inner edge goes with: (the loop in order, points, weights, triangles), the loop's own points first."""
     a, _ = polar(p[loop])
     first = int(np.argmin(a))
     loop = np.roll(loop, -first)
@@ -161,9 +161,10 @@ def yoke(p, w, loop, neck, chest):
     p, w = [p[loop]], [w[loop]]
     for k in (.86, .62, .36, .14, 0):
         p.append(point(b, hole + (edge_r - hole) * k, seam + (edge_y - seam) * k))
-        w.append(chest + (edge_w - chest) * ss(0, 1, k))
-    p.append(point(b, neck(b, seam - .3) - .35, seam - .3))
-    w.append(np.tile(chest, (n, 1)))
+        own = ss(.36, -.12, k)
+        w.append((chest + (edge_w - chest) * ss(0, 1, k)) * (1 - own) + skin(p[-1]) * own)
+    p.append(point(b, neck(b, seam - .1) - .35, seam - .1))
+    w.append(skin(p[-1]))
     p, w = np.concatenate(p), np.concatenate(w)
     row = lambda k: list(range(len(loop) + k * n, len(loop) + (k + 1) * n))
     at = np.concatenate([a, np.tile(b, 6)])
@@ -258,9 +259,9 @@ def leaf(p, t, w, neck, chest):
     y = fold_y(a)
     under_ports = ss(.75, 1.0, a) * ss(2.35, 2.0, a)
     long = 2.8 - .3 * under_ports + .9 * ss(1.9, 2.9, c) + 4.0 * ((1.2 - c) / (1.2 - OPEN)).clip(0) ** 2.2  # to a sharp point in front
-    stand = 1.9 + 1.4 * ss(1.4, 2.8, c) * ss(-6, -2, y)
+    foot = seam_y(a) - .05  # on the yoke: deeper it would hang under it, against the skin
     inner = lambda h: inner_at(neck, a, h)
-    rows = [(point(a, inner(y - stand) - .02, y - stand), 0), (point(a, inner(y - .7), y - .7), .17), (point(a, inner(y) + .03, y - .10), .26),
+    rows = [(point(a, inner(foot) + .12, foot), 0), (point(a, inner((y + foot) / 2), (y + foot) / 2), .17), (point(a, inner(y) + .03, y - .10), .26),
             (point(a, inner(y) + .20, y), FOLD_AT)]
     fold = np.stack([inner(y) + .42, y - .10], 1)
     rows.append((point(a, *fold.T), FOLD_AT + .03))
@@ -282,7 +283,7 @@ def leaf(p, t, w, neck, chest):
     pts[5:] = point(b, np.maximum(r, least), pts[5:, :, 1])
     edge = pts[-1]
     beyond = unit(edge - pts[-2])
-    hem = np.stack([edge + beyond * .05 - out[-1] * .12, edge - beyond * .1 - out[-1] * (LIFT + .25)])  # turned in, down into the cloth
+    hem = np.stack([edge + beyond * .05 - out[-1] * .12, edge - beyond * .1 - out[-1] * (LIFT - .02)])  # turned in, down to the cloth
     pts, down = np.concatenate([pts, hem]), np.array([d for _, d in rows] + [.98, 1.0])
     # the front ends: the same rows once more, sunk, so the sheet has no open side
     drop = np.stack([np.concatenate([np.tile([0., -.25, 0], (4, 1)), [[0, -.3, 0]], -out[:, k] * (LIFT + .25), np.zeros((2, 3))]) for k in (0, -1)], 1)
@@ -339,14 +340,17 @@ def turned_out(p, t, middle):
     return t if (f * (p[t].mean(1) - middle)).sum() > 0 else t[:, ::-1]
 
 
-def dress(m, neck, chest):
-    """The shirt cut, with its new yoke and collar: ((p, n, uv, w, t), the numbers of the triangles where the yoke and the collar start)."""
+def dress(m, neck, chest, skin):
+    """The shirt cut, with its new yoke and collar: ((p, n, uv, w, t), the numbers of the triangles where the yoke and the collar start).
+
+    `neck(angle, y)`: the skin's radius; `chest`: a point's weights on the chest alone; `skin(points)`: those of the neck.
+    """
     (p, n, uv, w), t, loop = cut(m.p, m.t, [m.p, m.n, m.uv, m.w])
     p = drop_shoulders(p)
     fresh = normals(p, t)
     near = (ss(24, 20, np.abs(p[:, 0])) * ss(BASE - 1, -9, p[:, 1]))[:, None]
     n = unit(n * (1 - near) + np.where((fresh * n).sum(1, keepdims=True) < 0, -fresh, fresh) * near)
-    loop, yp, yw, yt = yoke(p, w, np.array(loop), neck, chest)
+    loop, yp, yw, yt = yoke(p, w, np.array(loop), neck, chest, skin)
     yt = turned_out(yp, yt, AXIS + [0, -20, 0])
     yn = normals(yp, yt)
     yn[:len(loop)] = n[loop]
