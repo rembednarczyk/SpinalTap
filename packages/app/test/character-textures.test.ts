@@ -34,7 +34,17 @@ vi.mock("@seki/engine", () => {
     PerfProbe: class {},
   };
 });
-// The start reaches neither the story nor the map: without them the page opens sooner.
+// The start reaches neither the simulation, the story nor the map, and loading them took 20 s on a busy machine: whatever
+// a module asks of the simulation while it loads is a stand-in that takes any call and holds nothing.
+vi.mock("@seki/sim", () => {
+  const standIn: object = new Proxy(() => undefined, {
+    has: () => true,
+    get: (_, key) => (key === "then" ? undefined : key === Symbol.iterator ? () => [][Symbol.iterator]() : key === Symbol.toPrimitive ? () => 0 : standIn),
+    apply: () => standIn,
+    construct: () => standIn,
+  });
+  return new Proxy({}, { has: (_, key) => key !== "then", get: (_, key) => (key === "then" ? undefined : standIn) });
+});
 vi.mock("@seki/narrative", () => ({ STORY_SOURCES: [] }));
 vi.mock("../src/boot-tiles", () => ({ bootTiles: () => null, bootMapUpdated: false }));
 vi.mock("../src/presenters/car-audio", () => ({ CarAudio: class {} }));
