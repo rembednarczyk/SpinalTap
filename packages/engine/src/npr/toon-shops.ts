@@ -186,8 +186,8 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     col = mix(light * 0.92, pale, tube);
   } else {
     bool side = hit.y > 0.5;
-    col = shopWall(light * 1.04, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
-    if (side) col = col * mix(vec3(1.0), light, 0.2) * 0.94;
+    col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
+    if (side) col = col * mix(vec3(1.0), light, 0.15) * 0.96;
   }
   float lz = 1.5;
   if (kind > 0.5 && kind < 1.5 && lz < hit.x) {
@@ -213,7 +213,7 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     }
     if (kind < 1.5 || kind > 3.5) {
       float counter = span(c.x, size.x * 0.12, size.x * 0.75, cp) * cut(-1.02, -c.y, cp);
-      col = mix(col, mix(dusk(light, 0.62), light * 0.95, cut(0.94, c.y, cp)), counter);
+      col = mix(col, mix(dusk(light, 0.8), light * 1.05, cut(0.94, c.y, cp)), counter);
       // The office's screens on the desk.
       float screen = cut(-0.27, -abs(fract(c.x / 1.1) - 0.5) * 1.1, cp) * span(c.y, 1.08, 1.42, cp) * span(c.x, size.x * 0.12, size.x * 0.75, cp) * step(3.5, kind) * step(kind, 4.5);
       col = mix(col, dusk(light, 0.3), screen);

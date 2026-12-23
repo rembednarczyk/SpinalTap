@@ -120,7 +120,7 @@ describe("rooms behind the windows (ADR-0143)", () => {
     }
   });
 
-  it("give off at least 85 hundredths of today's light on the whole, shops and homes, from in front and at a slant", () => {
+  it("give off at least 95 hundredths of today's light on the whole, shops and homes, from in front and at a slant", () => {
     const bright = (shop: boolean, side: number) => {
       const [now, today]: number[][][] = [[], []];
       for (let s = 3; s < 256; s += 37) {
@@ -134,9 +134,11 @@ describe("rooms behind the windows (ADR-0143)", () => {
       expect(now!.length).toBeGreaterThan(90);
       return luma(mean(now!)) / luma(mean(today!));
     };
-    expect(bright(true, 0)).toBeGreaterThan(0.85);
-    expect(bright(true, 0.7)).toBeGreaterThan(0.85);
-    expect(bright(false, 0)).toBeGreaterThan(0.85);
+    expect(bright(true, 0)).toBeGreaterThan(0.95);
+    expect(bright(true, 0.7)).toBeGreaterThan(0.95);
+    // Homes go over today's, for the frame and the reveal take a fifth of a small window.
+    expect(bright(false, 0)).toBeGreaterThan(1.03);
+    expect(bright(false, 0)).toBeLessThan(1.25);
   });
 
   it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
@@ -216,6 +218,22 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(luma(high.now)).toBeLessThan(0.9 * luma(low.now));
   });
 
+  it("shine out onto the reveal of a lit window, and not onto that of a dark one", () => {
+    // The jamb on the right of a home's window seen from the left; the pane lies 20 cm deep, so 14 cm of it show at this look.
+    const jambs = (lit: boolean) => {
+      const out: number[] = [];
+      for (let s = 1; s < 256; s += 5) for (let c = 0; c < 6; c++) {
+        const l = at([(c + 0.7) * 3 - 0.05, 5.6], wallMeta(3.2, 3, 1, s / 256), 6, 0.7);
+        if (l.mask > 0.5 && l.glow === 0 && l.todayGlow > 0.5 === lit) out.push(luma(l.now) / luma(WALL));
+      }
+      expect(out.length).toBeGreaterThan(20);
+      return out.reduce((a, b) => a + b, 0) / out.length;
+    };
+    expect(jambs(true)).toBeGreaterThan(0.8);
+    expect(jambs(true)).toBeLessThan(1.6);
+    expect(jambs(false)).toBeLessThan(0.5);
+  });
+
   it("take the way along the wall from the picture, whichever end the wall starts at", () => {
     const text = `void wallAlong(vec3 n, out vec3 got) { ${/vec3 wallward[\s\S]*?1e-12\);/.exec(ROOMS_MAIN_GLSL)![0]} got = wallward; }`;
     // The picture's x runs along the world's x, its y up the wall; uv.x grows with the world's x or against it.
@@ -281,5 +299,10 @@ describe("rooms behind the windows (ADR-0143)", () => {
     const upper = Array.from({ length: 60 }, (_, i) => [0.1 + i * 0.21, 5.6] as const);
     const under = (fog: V3) => mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 1, fog)).filter((l) => l.mask > 0.5 && l.todayGlow === 0).map((l) => l.now));
     expect(luma(under([0.2, 0.17, 0.3])) / luma(under(FOG))).toBeGreaterThan(1.2);
+    // By day it is a grey one, a good deal darker than the haze in the street and no hole.
+    const haze: V3 = [0.4, 0.44, 0.5];
+    const byDay = luma(mean(upper.map((q) => at(q, wallMeta(3.2, 3, 1, 0.1), 9, 0.2, 0.4, 0, haze)).filter((l) => l.mask > 0.5 && l.glow === 0 && l.todayGlow === 0).map((l) => l.now)));
+    expect(byDay / luma(haze)).toBeGreaterThan(0.45);
+    expect(byDay / luma(haze)).toBeLessThan(0.9);
   });
 });

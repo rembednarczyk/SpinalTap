@@ -79,7 +79,7 @@ vec3 paneSky(vec2 at, vec3 out3, float pane, float px, float day) {
   vec3 street = mix(vec3(0.028, 0.03, 0.05) + fogColor * 0.25, fogColor * 0.42, day);
   vec3 col = mix(street, sky, step(roofs, out3.y));
   float slant = fract((at.x + at.y * 0.55) / 1.9 + pane * 3.7);
-  return col * mix(0.5, 1.0, day) * (1.0 + 0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9));
+  return col * mix(0.5, 0.8, day) * (1.0 + 0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9));
 }
 
 /** The first of a box's walls the ray from the pane meets: x its distance behind the pane, y 0 back, 1 side, 2 ceiling, 3 floor. */
@@ -97,14 +97,14 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   vec2 hit = roomHit(from, s, vec4(0.0, 0.0, size), depth);
   vec2 at = from + s * hit.x;
   float fine = px * (1.0 + hit.x / dist);
-  // The paint of the walls: the light's own colour, warmer or cooler room by room.
+  // The paint of the walls: the light's own colour, a little towards white, warmer or cooler room by room.
   float tone = hash(vec2(id, 5.0));
-  vec3 paint = light * (tone > 0.72 ? vec3(0.9, 0.97, 1.0) : tone > 0.45 ? vec3(1.0, 0.9, 0.84) : vec3(1.0, 0.97, 0.92));
+  vec3 paint = mix(light, vec3(1.0), 0.1) * (tone > 0.72 ? vec3(1.0, 1.06, 1.1) : tone > 0.45 ? vec3(1.1, 1.02, 0.98) : vec3(1.1, 1.07, 1.03));
   vec3 col = paint;
-  if (hit.y > 2.5) col = dusk(paint, 0.55);
-  else if (hit.y > 1.5) col = paint * 1.02;
+  if (hit.y > 2.5) col = dusk(paint, 0.7);
+  else if (hit.y > 1.5) col = paint * 0.98;
   else if (hit.y > 0.5) {
-    col = dusk(paint, 0.92);
+    col = dusk(paint, 0.94);
     // In one room of four a bookcase along the side wall: pale boards, and backs of three colours, thin and of all heights.
     float shelf = step(${f(1 - L.books)}, hash(vec2(id, 7.0))) * step(0.9, hit.x) * step(hit.x, 2.5);
     float deep = fine / max(abs(s.x), 0.15);
@@ -118,11 +118,11 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     // The back wall: a door or a wardrobe, a picture, the skirting's darker band.
     float where = 0.2 + 0.6 * hash(vec2(id, 11.0));
     float door = span(at.x, size.x * where - 0.45, size.x * where + 0.45, fine) * cut(-2.05, -at.y, fine);
-    col = mix(col, dusk(paint, 0.68), door);
+    col = mix(col, dusk(paint, 0.82), door);
     float off = size.x * fract(where + 0.45);
     float picture = span(at.x, off - 0.32, off + 0.32, fine) * span(at.y, 1.35, 1.85, fine);
     col = mix(col, paint * vec3(0.5, 0.52, 0.66), picture * (1.0 - door));
-    col *= 1.0 - 0.12 * cut(-0.85, -at.y, fine);
+    col *= 1.0 - 0.07 * cut(-0.85, -at.y, fine);
   }
   // The lamp hangs in the middle of the room: a flex, a shade and the light on the ceiling round it.
   float lz = depth * 0.45;
@@ -156,7 +156,7 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     float drape = cut(-w * open, -inside, px);
     vec3 cloth = tone > 0.6 ? vec3(1.0, 0.82, 0.78) : tone > 0.3 ? vec3(1.05, 0.98, 0.86) : vec3(0.88, 0.92, 1.0);
     float folds = calm(step(0.45, fract(inside / 0.13)), 0.55, 0.13 / px);
-    col = mix(col, light * cloth * mix(0.86, 1.1, folds), drape);
+    col = mix(col, light * cloth * mix(0.96, 1.16, folds), drape);
   }
   return col;
 }
@@ -199,11 +199,12 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   }
   vec2 in2 = at + s * deep;
   float open = min(min(in2.x - pane.x, pane.z - in2.x), min(in2.y - pane.y, pane.w - in2.y));
-  // The reveal: the lintel's underside in shadow, one jamb darker than the other, the sill catching the light.
+  // The reveal: the lintel's underside in shadow, one jamb darker than the other, the sill catching the light;
+  // a lit room shines out onto all of it, most by the pane.
   float tx = s.x > 0.0 ? (pane.z - at.x) / max(s.x, 1e-4) : (pane.x - at.x) / min(s.x, -1e-4);
   float ty = s.y > 0.0 ? (pane.w - at.y) / max(s.y, 1e-4) : (pane.y - at.y) / min(s.y, -1e-4);
   float tone = ty < tx ? (s.y > 0.0 ? 0.18 : 0.75) : (s.x > 0.0 ? 0.4 : 0.22);
-  vec3 col = wall * tone + light * lit * night * (ty < tx && s.y > 0.0 ? 0.2 : 0.12) * smoothstep(0.0, deep, min(tx, ty));
+  vec3 col = wall * tone + light * lit * night * (ty < tx ? 0.5 : 0.38) * smoothstep(-0.5 * deep, deep, min(tx, ty));
   float self = 0.0;
   if (open > -px) {
     float day = 1.0 - night;
@@ -214,7 +215,7 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
       // The pane's frame: the border, the mullion and the transom, lit along their upper edges.
       float mid = front ? 0.5 * wide : (pane.x + pane.z) * 0.5;
       float bar = front ? pane.w - 0.55 : 0.66 * high;
-      frame = cut(-0.055, -open, px);
+      frame = cut(-0.04, -open, px);
       if (style < 3.5 || front) frame = max(frame, span(in2.x, mid - 0.03, mid + 0.03, px));
       if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
       vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day);
