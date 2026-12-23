@@ -156,13 +156,6 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "komin nie zajmuje miejsca",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
-   "tekst": "  if (story?.flue) holdFlue(fr, story.flue);\n",
-   "zamiana": "",
-   "oczekiwanie": "pada"
-  },
-  {
    "nazwa": "witryna Koi bez przesunięcia",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
    "tekst": "const shift = (openBay(seed) - Math.floor(u / wide)) * wide;",

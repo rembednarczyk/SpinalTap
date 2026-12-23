@@ -11,7 +11,7 @@ import { type Block, Front } from "./front";
 import { groundFloor } from "./openings";
 import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, windowFrame } from "./parts";
 import { STORY } from "./story";
-import { flue, holdFlue, openPane } from "./story-parts";
+import { flue, openPane } from "./story-parts";
 import { NO_FRONT, type Overhead, Taken } from "./taken";
 import { type CorniceLook, LEDGE, TUBE_CLEAR, cornice, ledge, posts } from "./trim";
 import { type UpperGlass, wallGrid } from "./window-grid";
@@ -272,7 +272,6 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   const fr = new Front(sink, f, w, taken);
   const k: Work = { fr, d, colors, bay: g.bay, bays: g.bays, rows: g.rows, storey: g.storey, lite, floor: (row) => g.ground + (row - 1) * g.storey };
   const story = index === 0 ? STORY[d.id] : undefined;
-  if (story?.flue) holdFlue(fr, story.flue);
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
   BUILD[d.family](k);
   ledge(fr, colors, lite);

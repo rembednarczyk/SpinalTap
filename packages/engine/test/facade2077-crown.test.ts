@@ -84,6 +84,11 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       expect(high, id).toBeLessThanOrEqual(room);
       expect(high, id).toBeGreaterThan(room - 0.5);
     }
+    // The turbines are a man's half height still: over the sheets round them.
+    const plant = find("r1156579");
+    const turbines = near(plant).blocks.filter((b) => b.part === "turbine");
+    expect(new Set(turbines.map((b) => ((b.u0 + b.u1) / 2).toFixed(2))).size).toBe(3);
+    expect(highest(turbines) - topOf(plant)).toBeGreaterThan(0.75);
     const koi = find("w66330644");
     const long = front(koi.f).length;
     const tall = over(koi, near(koi).blocks).filter((b) => b.y1 > topOf(koi) + 0.7);
@@ -228,6 +233,11 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     expect(SURE).toBeGreaterThanOrEqual(0.02);
     expect(SURE).toBeLessThanOrEqual(0.06);
     for (const h of hashes(openBay(seed), Math.fround(seed * 7))) expect(h).toBeLessThan(0.8 - 0.02);
+    // And it is a pink one, the club's own colour (`h` in `facadeGlass`).
+    for (const h of hashes(openBay(seed), Math.fround(seed * 53))) {
+      expect(h).toBeGreaterThan(0.66 + 0.02);
+      expect(h).toBeLessThan(0.82 - 0.02);
+    }
     const wide = (Math.floor(fract(meta[0]) * 1000 + 0.5) / 100) * (fract(seed * 3.1) > 0.5 ? 1 : 2);
     const u = STORY[c.d.id]!.open!.u;
     expect(shut(Math.floor(u / wide)), "closed as the shader draws it").toBe(true);

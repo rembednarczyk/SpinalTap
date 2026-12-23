@@ -12,15 +12,9 @@ import type { StoryDesign } from "./story";
 /** The kitchen's flue: its radius, how far out its middle stands (past the cornice) and its foot over the ledge (m). */
 export const FLUE = { radius: 0.16, out: 0.7, over: 0.75 } as const;
 
-const flueSpan = (fr: Front, over: number) => ({ y0: fr.f.ground + FLUE.over, y1: fr.f.top - fr.f.b.base + over });
-
-/** What the flue holds of the wall: the street's cables and the balconies keep off it, the windows' frames go on behind. */
-export const holdFlue = (fr: Front, { u, over }: NonNullable<StoryDesign["flue"]>): void =>
-  fr.taken.hold({ what: "flue", u0: u - FLUE.radius, u1: u + FLUE.radius, ...flueSpan(fr, over), from: FLUE.out - FLUE.radius, to: FLUE.out + FLUE.radius });
-
 /** A flue out of the kitchen's wall, up before the cornice and over the roof, on a bracket at every storey; a ring of light under its cowl. */
 export const flue = (fr: Front, { u, over }: NonNullable<StoryDesign["flue"]>, colors: FrontColors, lite: boolean): void => {
-  const { y0, y1 } = flueSpan(fr, over);
+  const [y0, y1] = [fr.f.ground + FLUE.over, fr.f.top - fr.f.b.base + over];
   const { radius: r, out } = FLUE;
   const n = lite ? 4 : 8;
   tube(fr, "flue", u, out, r, y0, y1 - 0.4, colors.light, n);
