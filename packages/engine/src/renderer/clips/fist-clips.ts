@@ -4,6 +4,7 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { footUnder, standOn } from "./ground";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
 import { type LayOptions, keepLegs, layPose, rotationOf } from "./pose-lay";
@@ -208,6 +209,7 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   const pivot = pivotFrame(rig, dt, w > 0.5 ? still : 0);
   if (w < 1e-3) return 0;
   const upright = 1 - Math.min(1, Math.max(0, down));
+  const under = footUnder(rig);
   let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, upright, true);
   if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, upright, false);
   x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, false);
@@ -222,6 +224,9 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
     const clip = strikeClipOf(sw.strike);
     x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false, 1, undefined, OVER_STANCE);
   }
+  // The clips' hips are told from their mean, the knees bent as in a boxer's crouch: standing, the feet
+  // go down to the ground (G-2051); on the move the lower one stays as high as the walk had it.
+  standOn(rig, under, w * still);
   return x;
 };
 

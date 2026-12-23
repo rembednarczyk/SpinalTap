@@ -30,7 +30,7 @@ const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
  * Only the lean forward or back is scaled; the dip aside with the bad leg's step stays the clip's.
  * Aiming, none of it (`straightOf`).
  */
-const HURT_MOVE_LEAN = 0.5;
+export const HURT_MOVE_LEAN = 0.5;
 
 /**
  * How far a gun is raised to aim (0..1, eased): aiming, the hurt torso leans no more than the

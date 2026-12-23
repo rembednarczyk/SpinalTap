@@ -7,7 +7,7 @@ import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
 import { crouchShown, layCrouch } from "./crouch-clips";
-import { poseFists, punchTaken } from "./fist-clips";
+import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
@@ -17,7 +17,7 @@ import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { easeStraighten, layHurtMove, straightOf } from "./hurt-move";
+import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
@@ -148,12 +148,16 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
   const [aimed, looked, under] = [rotationOf(rig.body).clone(), rotationOf(rig.head).clone(), footUnder(rig)];
   const clip = idleClipOf(rig);
   const t = rig.time + s.offset * clip.cycle;
-  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w, freeArms(rig), true);
+  // A fight stance is laid over what stands under it: the idle leaves it, or its turn and lean go on top (G-2051).
+  const stance = Math.max(fightWeight(rig), fightWeight(rig, false));
+  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w * (1 - stance), freeArms(rig), true);
   // Hurt, the injured stance over it as far as it is hurt; the hips' shift is the two mixed.
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
     const hurt = hurtIdleOf(rig);
-    const f = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    const hurtAt = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    // In a fight stance only as much of the lean as on the move: the wound's turn and stoop took the chest and the eyes off the opponent.
+    const f = { ...hurtAt, chest: Quaternion.Slerp(hurtAt.chest, bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance), head: Quaternion.Slerp(hurtAt.head, Quaternion.Identity(), stance) };
     x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true);
   }
   if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true);
@@ -261,8 +265,13 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
  * Crouched still, down on one knee (`crouch-clips.ts`), no lower than the crouch: its height and
  * its shift ahead take the place of the procedural crouch's.
  */
-const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number): number =>
-  layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
+const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
+  const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
+  // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
+  const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+  return x;
+};
 
 /** A move from its first frame (a shot's kick, a reload): the torso and the head turn about the hips, `k` of the way. */
 const layMove = (rig: CharacterRig, f: BodyFrame, k: number): number => {
@@ -314,7 +323,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const whole: WholeClips = { air: alive ? airFrame(rig, dt, speed) : null, roll: rollFrame(rig), cover: coverFrames(rig), out: ladderOutFrame(rig, dt) };
   easeStraighten(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));

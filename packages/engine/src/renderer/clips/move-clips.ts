@@ -7,7 +7,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
-import { footUnder } from "./ground";
+import { footUnder, standOn } from "./ground";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
 
@@ -120,9 +120,13 @@ const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
 };
 
-/** Keeps the lower foot on the ground, `w` of the way: the rig's legs are not the clip's figure's, whose bent knees leave it some centimetres under. */
-const plant = (rig: CharacterRig, w: number): void => {
-  rig.body.position.y += Math.max(0, footUnder(rig)) * w;
+/**
+ * Brings the lower foot up to the ground from under it, as far as he stands (`still`): the rig's legs are not the clip's
+ * figure's, whose bent knees leave it some centimetres under. All of what the move put it there by, from its first frame:
+ * the stance under it has the hips down already (`before`, the `footUnder` of the pose it is laid on).
+ */
+const plant = (rig: CharacterRig, before: number, w: number, still: number): void => {
+  rig.body.position.y += Math.max(0, footUnder(rig) - Math.max(0, before) * (1 - w)) * still;
 };
 
 /** How much of the clip's lean a kick on the run keeps: driven in from a stand it leans far back, as nobody who runs on does. */
@@ -145,9 +149,10 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const w = moveWeight(rig, sw, id);
   if (w < 1e-3) return 0;
   const t = moveTime(id, sw.elapsed, sw.windup, sw.recovery);
+  const under = footUnder(rig);
   if (id === "uppercut") {
     const shift = layFight(rig, BODY_CLIPS.uppercut, t, w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, 0, { over: UPRIGHT });
-    plant(rig, w * still);
+    plant(rig, under, w, still);
     return shift;
   }
   const flying = id === "kickFlying";
@@ -159,7 +164,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
-  if (!flying) plant(rig, w * still);
+  if (!flying) plant(rig, under, w, still);
   return x;
 };
 
@@ -216,8 +221,9 @@ export const poseDodge = (rig: CharacterRig): number => {
   if (!dodge || rig.dying !== null) return 0;
   const w = dodgeWeight(dodge.t) * (1 - rig.airBlend) * (1 - rig.knockout);
   if (w < 1e-3) return 0;
+  const under = footUnder(rig);
   const x = layPose(rig, dodgeFrame(dodge.t, dodge.side), w, [1, 1], true, { over: UPRIGHT });
   // The feet apart, the hips come down for them to stay on the ground.
-  rig.body.position.y += footUnder(rig) * w;
+  standOn(rig, under, w);
   return x;
 };
