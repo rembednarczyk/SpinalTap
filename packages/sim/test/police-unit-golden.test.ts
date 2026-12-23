@@ -1,0 +1,31 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { tenOClock } from "./police-crew-scene";
+import { type Scene, TAKES, callScene, farScene, huntScene, pitScene, roadBlockScene, takeScene } from "./police-unit-scenes";
+
+/*
+ * The golden traces of Tessen's units on calls (ADR-0116, H4: the split of `police-call-system.ts` with no change of
+ * behaviour). Each scene of `police-unit-scenes.ts`, on seeds 1, 2 and 3, traced step by step (`police-unit-trace.ts`): the
+ * hash holds every field of every unit, its car, its crew and the events in their order; the stages with their steps
+ * beside it say where two runs part. Recorded on main at c4d59e4e, before the split. A change of a rule of the police, of
+ * the driving or of the lanes the scenes are on moves them: update by hand (`vitest -u`) and say in the commit which one did.
+ */
+
+const SCENES: Readonly<Record<string, (seed: number) => Scene>> = {
+  "a call near her, watched on its way back": callScene,
+  "a call far from her, in and out of her reach": farScene,
+  "the hunt on foot, sent on and called off": huntScene,
+  "the road block": roadBlockScene,
+  "the PIT": pitScene,
+  ...Object.fromEntries(TAKES.map((take) => [`a patrol taken off its beat: ${take}`, (seed: number) => takeScene(seed, take)])),
+};
+
+// A new game costs a second or two, a load a fraction: made once, before the tests' clocks start.
+beforeAll(() => void tenOClock());
+
+describe("the traces of Tessen's units on calls (ADR-0116, H4)", () => {
+  for (const [name, scene] of Object.entries(SCENES))
+    for (const seed of [1, 2, 3])
+      it(`${name} (seed ${seed})`, () => {
+        expect(scene(seed)).toMatchSnapshot();
+      });
+});
