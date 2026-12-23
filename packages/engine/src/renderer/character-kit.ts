@@ -1,6 +1,7 @@
 import type { AppearanceDescriptor, EntityId, WeaponLook } from "@seki/core";
 import { type AbstractMesh, type Scene, TransformNode } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
+import { fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
@@ -43,6 +44,7 @@ export class CharacterKit {
     this.view = new ViewWeapon(this.weapons, deps.camera);
     this.hands = new FppHands(deps.scene, deps.library, deps.camera);
     this.loadouts = new Loadouts(deps.scene, deps.materials, this.weapons, (meshes) => {
+      fadeWithFigure(meshes);
       for (const m of meshes) deps.shadow.addCaster(m);
     });
   }

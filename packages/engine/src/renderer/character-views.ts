@@ -5,7 +5,7 @@ import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
-import { fadeFigure } from "../npr/body-dither";
+import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import { aimLook, updateAimTurn } from "./aim-point";
@@ -201,7 +201,11 @@ export class CharacterViews implements FxActors {
       build: (look, name) => this.kit.looseWeapon(look, name),
       ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}),
     });
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster: (m) => deps.shadow.addCaster(m), scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
+    const addCaster = (m: AbstractMesh): void => {
+      fadeWithFigure([m]);
+      deps.shadow.addCaster(m);
+    };
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
 
   has(id: EntityId): boolean {

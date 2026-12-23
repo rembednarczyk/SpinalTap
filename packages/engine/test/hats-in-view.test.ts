@@ -2,6 +2,7 @@ import type { AppearanceDescriptor, EntityId, GarmentMeshId } from "@seki/core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { type AbstractMesh, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
+import { ditherOf, fadeFigure } from "../src/npr/body-dither";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
@@ -27,7 +28,7 @@ const stage = () => {
     scene,
     materials: new ToonMaterials(scene),
     shadow: { addCaster: () => undefined } as unknown as MoonShadow,
-    camera: { camera: { position: new Vector3(2, 1.6, 2) } } as unknown as CameraRig,
+    camera: { camera: { position: new Vector3(2, 1.6, 2) }, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
     cameraTarget: () => PLAYER,
     lift: () => 0,
   });
@@ -89,5 +90,53 @@ describe("the scanner on an enemy in a helmet (G-2030)", () => {
     lit.release();
     expect(lit.marked).toBe(0);
     expect(drawnLit()).toEqual([]);
+  });
+});
+
+describe("what is put on while the player's figure is faded (G-2031)", () => {
+  const drawn = (views: CharacterViews): AbstractMesh[] => views.rigOf(PLAYER)!.root.getChildMeshes(false).filter((m) => m.getTotalVertices() > 0);
+  /** Every garment add-on, the visible implants and a weapon change: each of them makes new meshes. */
+  const DRESSED: AppearanceDescriptor = {
+    weapons: { primary: null, secondary: null, melee: "baton", active: "melee" },
+    garments: {
+      head: { attachments: [{ point: "head", mesh: "helmet" }, { point: "eyes", mesh: "visor" }] },
+      torso: { attachments: [{ point: "chest", mesh: "vest-plate" }, { point: "chest", mesh: "jacket-techwear" }] },
+    },
+    implants: ["optics", "arms"],
+  };
+  /** The skinned jacket (ADR-0086) comes once its file has loaded. */
+  const settledJacket = async (views: CharacterViews) => {
+    for (let i = 0; i < 4000 && !drawn(views).some((m) => /techwear/.test(m.name)); i++) await new Promise((ok) => setTimeout(ok, 0));
+  };
+
+  it("takes the fade of now at once, and is solid again with the rest", async () => {
+    const { views } = stage();
+    await spawn(views, PLAYER, { kind: "heroine" });
+    views.setAppearance(PLAYER, wearing());
+    const root = views.rigOf(PLAYER)!.root;
+    const had = new Set(drawn(views));
+    fadeFigure(root, 0.6);
+    views.setAppearance(PLAYER, DRESSED);
+    await settledJacket(views);
+    const added = drawn(views).filter((m) => !had.has(m));
+    for (const part of ["helmet", "visor", "vest-plate", "techwear", "-under", "optics", "baton"]) expect(added.map((m) => m.name).join()).toContain(part);
+    for (const m of drawn(views)) expect([m.name, ditherOf(m), m.renderOutline ?? false]).toEqual([m.name, 0.6, false]);
+    fadeFigure(root, 0);
+    for (const m of drawn(views)) expect(ditherOf(m)).toBe(0);
+    const inked = added.filter((m) => m.renderOutline).map((m) => m.name).join();
+    for (const part of ["helmet", "visor", "vest-plate"]) expect(inked).toContain(part);
+    // Not faded any more: nor is what comes next.
+    views.setAppearance(PLAYER, wearing("helmet"));
+    for (const m of drawn(views)) expect(ditherOf(m)).toBe(0);
+  });
+
+  it("fades her model too when it arrives over the rig", async () => {
+    const { views } = stage();
+    views.spawn(PLAYER, { kind: "heroine" }, STAND);
+    fadeFigure(views.rigOf(PLAYER)!.root, 0.6);
+    for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+    const model = drawn(views).filter((m) => toonSourceOf(m) !== null);
+    expect(model.length).toBeGreaterThan(0);
+    for (const m of model) expect(ditherOf(m)).toBe(0.6);
   });
 });
