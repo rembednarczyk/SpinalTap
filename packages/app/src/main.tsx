@@ -4,7 +4,7 @@ import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAud
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
-import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
+import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { FixedStepLoop, SIM_DT, playerFootstep } from "@seki/sim";
 import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
@@ -94,6 +94,7 @@ const renderer = new BabylonRenderer(stage, {
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
   ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
+  ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -134,7 +135,8 @@ const carAudio = new CarAudio(audio);
 const session = new GameSession({
   render: renderer,
   audio,
-  persistence: new SavePersistence(new IndexedDbSaveStore()),
+  // The crowd trial (`?tlum=`) starts a game by itself: it must not save over the player's.
+  persistence: new SavePersistence(boot.crowdTrial ? new MemorySaveStore() : new IndexedDbSaveStore()),
   download: (fileName, text) => {
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
@@ -300,6 +302,7 @@ createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={to
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
+if (boot.crowdTrial) void import("./crowd-trial").then(({ startCrowdTrial }) => startCrowdTrial({ params: boot.crowdTrial!, quality, stage, renderer, debug, session, probe }));
 
 bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 
