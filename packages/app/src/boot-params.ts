@@ -30,7 +30,8 @@ export interface BootParams {
   /**
    * `?weather=clear|overcast|drizzle|rain|storm|fog|smog` holds the sky, which else follows the run's seed and clock
    * (ADR-0112). The reference frame holds its own (§5): the rain, wet streets with no fog or smog, as the NPR snapshot
-   * was taken.
+   * was taken. The cost trial (`?koszt=`) holds the rain: the wet street costs only in it, and its six minutes are
+   * six hours of weather.
    */
   readonly weather: WeatherId | null;
   /** `?city=off`: the plain blocks in place of the city kit and its props. */
@@ -57,6 +58,8 @@ export interface BootParams {
   readonly textures: CharacterTextures | null;
   /** `?tlum=`: the crowd's feasibility trial (T0), a developer's: a fixed place on the Rynek at 20:00. Null: the player's game. */
   readonly crowdTrial: CrowdTrialParams | null;
+  /** `?koszt=`: what the city costs on the machine (ADR-0079 E3b), a developer's, on the crowd trial's place. Null: the player's game. */
+  readonly cost: CityCostParams | null;
   /** `?audio=off`: the pure synth, no recorded sounds. */
   readonly recordedAudio: boolean;
 }
@@ -68,6 +71,29 @@ export interface CrowdTrialParams {
   readonly outline: boolean;
   /** The measurement on the screen. */
   readonly panel: boolean;
+}
+
+/** What `?koszt=` leaves out of the frame, by its word in the address. */
+const COST_WORDS = {
+  "bez-cienia": "shadow",
+  "bez-kreski": "ink",
+  "bez-obrysu": "outline",
+  "bez-efektow": "post",
+  "bez-odbic": "wet",
+  "bez-mebli": "furniture",
+  "bez-dali": "far",
+  "polowa-pikseli": "resolution",
+  "bez-symulacji": "simulation",
+} as const;
+export type CostSwitch = (typeof COST_WORDS)[keyof typeof COST_WORDS];
+
+export interface CityCostParams {
+  /** `miasto`: the parts one after another; `wyglad`: the looks of `?look=`, a page each; `panel`: by hand, for as long as one likes. */
+  readonly run: "city" | "look" | "panel";
+  /** What is out for the whole of a `panel`. */
+  readonly off: readonly CostSwitch[];
+  /** `&krok=<n>`: the page of the run of looks, which it writes itself. */
+  readonly step: number;
 }
 
 const REFERENCE_SEED = 42;
@@ -98,6 +124,20 @@ const crowdTrialOf = (value: string | null): CrowdTrialParams | null => {
   return { people, shadow: !rest.includes("bez-cienia"), outline: !rest.includes("bez-obrysu"), panel: rest.includes("panel") };
 };
 
+/** `?koszt=miasto`, `?koszt=wyglad` or `?koszt=panel[,bez-cienia,…]`; null for anything else, one unknown word included. */
+const costOf = (value: string | null, step: string | null): CityCostParams | null => {
+  const [first, ...rest] = value?.split(",") ?? [];
+  const off = rest.flatMap((word) => {
+    const known = oneOf(Object.keys(COST_WORDS) as (keyof typeof COST_WORDS)[], word);
+    return known ? [COST_WORDS[known]] : [];
+  });
+  if (off.length < rest.length || new Set(off).size !== off.length) return null;
+  if (first === "panel") return { run: "panel", off, step: 0 };
+  if (rest.length > 0) return null;
+  if (first === "miasto") return { run: "city", off, step: 0 };
+  return first === "wyglad" ? { run: "look", off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 } : null;
+};
+
 const TRIAL_SEED = 3;
 
 /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
@@ -106,16 +146,18 @@ export const bootParams = (search: string): BootParams => {
   const reference = params.has("reference");
   const seed = params.get("seed");
   const models = params.get("models");
-  const crowdTrial = reference ? null : crowdTrialOf(params.get("tlum"));
+  const cost = reference ? null : costOf(params.get("koszt"), params.get("krok"));
+  const crowdTrial = reference || cost ? null : crowdTrialOf(params.get("tlum"));
+  const trial = crowdTrial !== null || cost !== null;
   return {
     reference,
     touch: params.has("touch"),
-    seed: seed ? Number(seed) : reference ? REFERENCE_SEED : crowdTrial ? TRIAL_SEED : null,
-    wake: !reference && !crowdTrial && (seed === null || params.get("wake") === "on"),
+    seed: seed ? Number(seed) : reference ? REFERENCE_SEED : trial ? TRIAL_SEED : null,
+    wake: !reference && !trial && (seed === null || params.get("wake") === "on"),
     quality: oneOf(TIERS, params.get("quality")),
     crowd: oneOf(DENSITIES, params.get("crowd")),
     traffic: oneOf(DENSITIES, params.get("traffic")),
-    weather: weatherIdOf(params.get("weather")) ?? (reference ? "rain" : null),
+    weather: weatherIdOf(params.get("weather")) ?? (reference || cost ? "rain" : null),
     city: params.get("city") !== "off",
     cover: oneOf(["low", "high"], params.get("cover")),
     telemetry: params.get("telemetry") === "1",
@@ -123,6 +165,7 @@ export const bootParams = (search: string): BootParams => {
     look: lookOf(params.get("look")),
     textures: texturesOf(params.get("tekstury")) ?? (crowdTrial ? "standard" : null),
     crowdTrial,
+    cost,
     recordedAudio: params.get("audio") !== "off",
   };
 };

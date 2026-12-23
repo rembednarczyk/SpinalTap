@@ -1,0 +1,163 @@
+import type { CostSwitch } from "./boot-params";
+import { sameRefresh } from "./screen-period";
+
+/** A look of `?look=` in its run. */
+export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
+export type CostVariant = "base" | CostSwitch | CostLook;
+
+/** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
+export const SETTLE_MS = 12_000;
+export const MEASURE_MS = 15_000;
+/** This far into the settling the screen's period is measured with nothing drawn, about a second: past the switch's first frames. */
+export const REST_AT_MS = 5_000;
+/** What the picture has at least to settle again after it; only a very slow page waits longer than `SETTLE_MS` for that. */
+export const AFTER_REST_MS = 5_000;
+
+/**
+ * `?koszt=miasto`: the parts likely to weigh most first, the whole frame at the start, in the middle and at the end, so a
+ * phone that warms up meanwhile does not count as a part's cost. 12 windows, 5 min 24 s.
+ */
+export const CITY_RUN: readonly CostVariant[] = ["base", "ink", "post", "shadow", "resolution", "base", "furniture", "far", "wet", "outline", "simulation", "base"];
+
+/** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
+export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];
+
+const LOOK_WORD: Readonly<Record<CostLook, string>> = { "full-look": "full", "ink-look": "kreska", "rooms-look": "okna", "towers-look": "wieze" };
+
+/** The address of page `step` of the run of looks. */
+export const lookPage = (href: string, step: number): string => {
+  const url = new URL(href);
+  const look = LOOK_WORD[LOOK_RUN[step] as CostLook];
+  url.searchParams.set("krok", String(step));
+  if (look) url.searchParams.set("look", look);
+  else url.searchParams.delete("look");
+  return url.href;
+};
+
+/** The page at `href` draws the look of page `step`: a mistyped one must not be measured under another's name. */
+export const drawsPage = (href: string, step: number): boolean =>
+  new URL(href).searchParams.get("look") === new URL(lookPage(href, step)).searchParams.get("look");
+
+/** A download that never ends must not hold the run for ever. */
+export const LOAD_MS = 60_000;
+
+/** The first window may open: the city round the player and the cast are in, or `waited` (ms) long enough. */
+export const loadedBy = (waited: number, citySettled: boolean, modelsLoading: number): boolean => waited >= LOAD_MS || (citySettled && modelsLoading === 0);
+
+/** What the run does to the game around its windows. */
+export interface CostRunHooks {
+  /** The variant goes on the screen. */
+  readonly apply: (variant: CostVariant) => void;
+  /** The screen's period is to be measured for its window; `CostRun.rested` when it is. */
+  readonly rest: () => void;
+  /** Its window opens. */
+  readonly open: () => void;
+  /** Its window is over; after the last one the run is done. */
+  readonly close: (variant: CostVariant) => void;
+  /** The game stopped: what comes next belongs to no window. */
+  readonly stop: () => void;
+}
+
+export type CostPhase = "waiting" | "settle" | "measure" | "done";
+
+/** The variants `from`..`to` of `variants` one after another; a game that stops (a call, a locked screen) starts its variant again. */
+export class CostRun {
+  phase: CostPhase = "waiting";
+  private until = 0;
+  /** This settling's measurement of the screen's period is still to begin. */
+  private restDue = false;
+  /** One is on, maybe since before the game stopped. */
+  private resting = false;
+
+  constructor(
+    private readonly variants: readonly CostVariant[],
+    private readonly hooks: CostRunHooks,
+    private index = 0,
+    private readonly to = variants.length,
+  ) {}
+
+  /** The variant on the screen, and its place in the run from 1. */
+  get variant(): CostVariant {
+    return this.variants[Math.min(this.index, this.to - 1)]!;
+  }
+
+  get at(): number {
+    return Math.min(this.index, this.to - 1) + 1;
+  }
+
+  /** What is left of the phase (ms). */
+  left(now: number): number {
+    return this.phase === "settle" || this.phase === "measure" ? Math.max(0, this.until - now) : 0;
+  }
+
+  /** What is left of the whole run (ms), with `between` for each page to load. */
+  leftOfAll(now: number, between = 0): number {
+    const whole = SETTLE_MS + MEASURE_MS;
+    const after = (this.variants.length - this.index - 1) * (whole + between);
+    if (this.phase === "done") return (this.variants.length - this.to) * (whole + between);
+    return after + (this.phase === "waiting" ? whole : this.left(now) + (this.phase === "settle" ? MEASURE_MS : 0));
+  }
+
+  /** Moves the run on; `playing`: the game runs and its page is on the screen. */
+  tick(now: number, playing: boolean): void {
+    if (this.phase === "done") return;
+    if (!playing) {
+      this.phase = "waiting";
+      this.hooks.stop();
+    } else if (this.phase === "waiting") {
+      this.settle(now);
+    } else if (this.restDue && now >= this.until - SETTLE_MS + REST_AT_MS) {
+      this.restDue = false;
+      if (this.resting) return;
+      this.resting = true;
+      this.hooks.rest();
+    } else if (this.phase === "settle" && this.resting) {
+      return;
+    } else if (now >= this.until && this.phase === "settle") {
+      this.phase = "measure";
+      this.until = now + MEASURE_MS;
+      this.hooks.open();
+    } else if (now >= this.until) {
+      this.hooks.close(this.variant);
+      this.index++;
+      if (this.index < this.to) this.settle(now);
+      else this.phase = "done";
+    }
+  }
+
+  /** The screen's period is measured and the picture drawn again. */
+  rested(now: number): void {
+    this.resting = false;
+    if (this.phase === "settle") this.until = Math.max(this.until, now + AFTER_REST_MS);
+  }
+
+  private settle(now: number): void {
+    this.phase = "settle";
+    this.restDue = true;
+    this.until = now + SETTLE_MS;
+    this.hooks.apply(this.variant);
+  }
+}
+
+/**
+ * Each measured window's mean against the whole frame's at its place in the run, drawn straight between the bases round it; null
+ * of a base, "refresh" where one of them was measured on another refresh rate: the difference would be the screen's.
+ */
+export const againstBase = (windows: readonly { readonly variant: CostVariant; readonly mean: number; readonly period: number | null }[]): readonly (number | "refresh" | null)[] =>
+  windows.map(({ variant, mean, period }, i) => {
+    if (variant === "base") return null;
+    const order = windows.map((w) => w.variant);
+    const before = order.lastIndexOf("base", i);
+    const after = order.indexOf("base", i);
+    if (before < 0) return null;
+    if (![before, after].every((b) => sameRefresh(windows[b]?.period ?? null, period))) return "refresh";
+    const from = windows[before]!.mean;
+    const base = after < 0 ? from : from + ((windows[after]!.mean - from) * (i - before)) / (after - before);
+    return mean - base;
+  });
+
+/** How far apart the bases are (ms): a difference smaller than that says nothing. */
+export const baseSpread = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {
+  const bases = windows.flatMap((w) => (w.variant === "base" ? [w.mean] : []));
+  return bases.length === 0 ? 0 : Math.max(...bases) - Math.min(...bases);
+};
