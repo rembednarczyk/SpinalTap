@@ -123,28 +123,40 @@ describe("the fingers of the models as in their clips (G-2017)", () => {
     scene.dispose();
   });
   /* The first version bent the thumb's root as far as its two outer joints: a man's left thumb stood straight out of a closed hand (1.18 against 0.51), a talking one lay across the palm (0.05 against 0.57). */
-  it.each([
+  describe.each([
     { name: "seki.vrm", who: { kind: "heroine" } as CharacterDescriptor, man: false },
     { name: "a passer-by, civilian.vrm", who: { kind: "npc", preset: "civilian", cast: "mei" } as CharacterDescriptor, man: false },
     { name: "kaito.vrm", who: { kind: "npc", preset: "civilian", cast: "kaito" } as CharacterDescriptor, man: true },
     { name: "a ganger, ganger.vrm", who: { kind: "npc", preset: "civilian", cast: "daigo" } as CharacterDescriptor, man: true },
-  ])("$name: the thumb's tip is as far aside as in the source, standing, walking, running and in a talk", async ({ who, man }) => {
-    const { scene, acts, views, ready } = fingerStage(1);
-    views.spawn(1, who, STAND);
-    const rig = views.rigOf(1)!;
-    rig.emptyHand = true;
-    await ready();
-    expect(views.modelCounts.dressed).toBe(1);
-    expect(rig.masculine ?? false).toBe(man);
-    const idle = (Object.keys(ASIDE) as (keyof typeof ASIDE)[]).find((k) => k in BODY_CLIPS && BODY_CLIPS[k as keyof typeof BODY_CLIPS] === idleClipOf(rig));
-    expect(idle, "the idle's thumbs are measured").toBeDefined();
-    const see = (clip: keyof typeof ASIDE, what: string) => (f: number) => expectAside(thumbsAside(scene, 1), clip, `${what} at frame ${f}`);
-    let z = watch(views, 0, 0, 5, see(idle!, "standing"));
-    z = watch(views, z, 1.4, 3, see(man ? "walkM" : "walk", "walking"));
-    z = watch(views, z, 4.4, 3, see(man ? "runM" : "run", "running"));
-    z = watch(views, z, 0, 1.5, () => undefined);
-    acts.set(1, "talk");
-    watch(views, z, 0, 14, see("talk", "talking"));
-    scene.dispose();
+  ])("$name: the thumb's tip is as far aside as in the source", ({ who, man }) => {
+    const stage = async () => {
+      const { scene, acts, views, ready } = fingerStage(1);
+      views.spawn(1, who, STAND);
+      const rig = views.rigOf(1)!;
+      rig.emptyHand = true;
+      await ready();
+      expect(views.modelCounts.dressed).toBe(1);
+      const see = (clip: keyof typeof ASIDE, what: string) => (f: number) => expectAside(thumbsAside(scene, 1), clip, `${what} at frame ${f}`);
+      return { scene, acts, views, rig, see };
+    };
+
+    it("standing, walking and running", async () => {
+      const { scene, views, rig, see } = await stage();
+      expect(rig.masculine ?? false).toBe(man);
+      const idle = (Object.keys(ASIDE) as (keyof typeof ASIDE)[]).find((k) => k in BODY_CLIPS && BODY_CLIPS[k as keyof typeof BODY_CLIPS] === idleClipOf(rig));
+      expect(idle, "the idle's thumbs are measured").toBeDefined();
+      let z = watch(views, 0, 0, 5, see(idle!, "standing"));
+      z = watch(views, z, 1.4, 3, see(man ? "walkM" : "walk", "walking"));
+      watch(views, z, 4.4, 3, see(man ? "runM" : "run", "running"));
+      scene.dispose();
+    });
+
+    it("in a talk", async () => {
+      const { scene, acts, views, see } = await stage();
+      const z = watch(views, 0, 0, 1.5, () => undefined);
+      acts.set(1, "talk");
+      watch(views, z, 0, 14, see("talk", "talking"));
+      scene.dispose();
+    });
   });
 });
