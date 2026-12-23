@@ -1,0 +1,232 @@
+{
+ "opis": "ADR-0143 P1: drobne wzory pokoi gasną do średniej poniżej 2 pikseli",
+ "testy": [
+  "packages/engine/test/city-rooms-fine.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "wzór od połowy progu dolnego",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "fine: [2, 4]",
+   "zamiana": "fine: [1, 4]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg dolny x3",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "fine: [2, 4]",
+   "zamiana": "fine: [6, 4]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg górny x0.5",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "fine: [2, 4]",
+   "zamiana": "fine: [2, 2.01]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próg górny x3",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "fine: [2, 4]",
+   "zamiana": "fine: [2, 12]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "listwy rolety x0.5",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "0.5, 0.07 / px)",
+   "zamiana": "0.5, 0.035 / px)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "listwy rolety x3",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "0.5, 0.07 / px)",
+   "zamiana": "0.5, 0.21 / px)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fałdy x0.5",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "0.55, 0.45 / fold)",
+   "zamiana": "0.55, 0.225 / fold)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fałdy x3",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "0.55, 0.45 / fold)",
+   "zamiana": "0.55, 1.35 / fold)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "książki x0.5",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "clear(0.075 / deep)",
+   "zamiana": "clear(0.0375 / deep)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "książki x3",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "clear(0.075 / deep)",
+   "zamiana": "clear(0.225 / deep)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cennik x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.42, 0.042 / px)",
+   "zamiana": "0.42, 0.021 / px)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cennik x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.42, 0.042 / px)",
+   "zamiana": "0.42, 0.126 / px)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "towar x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.8 * wide / px.x)",
+   "zamiana": "clear(0.4 * wide / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "towar x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.8 * wide / px.x)",
+   "zamiana": "clear(2.4 * wide / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szafki x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.1, 0.1 / px.x)",
+   "zamiana": "0.1, 0.05 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szafki x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.1, 0.1 / px.x)",
+   "zamiana": "0.1, 0.3 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "butelki x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.1 / px.x)",
+   "zamiana": "clear(0.05 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "butelki x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.1 / px.x)",
+   "zamiana": "clear(0.3 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ubrania x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.2 / px.x)",
+   "zamiana": "clear(0.1 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ubrania x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.2 / px.x)",
+   "zamiana": "clear(0.6 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "automaty x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.46 / px.x)",
+   "zamiana": "clear(0.23 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "automaty x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "clear(0.46 / px.x)",
+   "zamiana": "clear(1.38 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kartki x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.3, 0.1 / px.x)",
+   "zamiana": "0.3, 0.05 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kartki x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.3, 0.1 / px.x)",
+   "zamiana": "0.3, 0.3 / px.x)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podłoga x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.5, 0.3 / deep.y)",
+   "zamiana": "0.5, 0.15 / deep.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podłoga x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "0.5, 0.3 / deep.y)",
+   "zamiana": "0.5, 0.9 / deep.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "świetlówki x0.5",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "1.2 * along / deep.y)",
+   "zamiana": "0.6 * along / deep.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "świetlówki x3",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "1.2 * along / deep.y)",
+   "zamiana": "3.6 * along / deep.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fałdy bez ukosu",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "px * leaning(s) / 0.13",
+   "zamiana": "px / 0.13",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "książki bez ukosu",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "fine * leaning(s) / max",
+   "zamiana": "fine / max",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "towar bez ukosu",
+   "plik": "packages/engine/src/npr/toon-shops.ts",
+   "tekst": "fine * leaning(s)",
+   "zamiana": "fine",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ukos zawsze 1",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": ", ${f(L.slant)}) / facing;",
+   "zamiana": ", ${f(L.slant)}) / 1.0;",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

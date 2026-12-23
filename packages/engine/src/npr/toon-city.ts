@@ -1,5 +1,6 @@
 import { STEP_NORM, normTread } from "@seki/core";
 import { layerGlsl } from "./detail-layers";
+import { HOME_LIGHT, SHOP_LIGHT } from "./toon-rooms";
 
 /**
  * Toon shader parts of the city from map data (ADR-0044), compiled in only with the FACADE or
@@ -123,7 +124,7 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     float top = ground - 0.85;
     float vit = step(0.05, u) * step(u, 0.95) * step(0.45, q.y) * step(q.y, top);
     float h = hash(vec2(c, seed * 53.0));
-    vec3 shopCol = h > 0.82 ? vec3(0.35, 0.92, 1.0) : h > 0.66 ? vec3(1.0, 0.42, 0.78) : h > 0.5 ? vec3(0.75, 1.0, 0.6) : vec3(1.0, 0.8, 0.52);
+    vec3 shopCol = ${SHOP_LIGHT};
     float shutter = step(0.8, hash(vec2(c, seed * 7.0))) * night;
     float lit = (1.0 - shutter) * (0.5 + 0.5 * night);
     float fall = clamp((q.y - 0.45) / max(top - 0.45, 0.5), 0.0, 1.0);
@@ -151,7 +152,7 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
   float floorOn = step(0.22, hash(vec2(row, seed * 91.0)));
   float r = hash(vec2(c, row) + seed * 137.0);
   float lit = step(1.0 - share, r) * floorOn * step(0.5, row + church);
-  vec3 litCol = r > 0.96 ? vec3(1.0, 0.45, 0.8) : r > 0.9 ? vec3(0.55, 0.85, 1.0) : vec3(1.0, 0.72, 0.42);
+  vec3 litCol = ${HOME_LIGHT};
   // Curtains and a half-drawn blind in some lit windows.
   litCol *= 1.0 - 0.45 * step(0.6, hash(vec2(c * 3.0, row))) * step(0.5, u);
   float mx = abs(u - 0.5) * bay;

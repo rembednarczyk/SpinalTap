@@ -4,6 +4,8 @@ import { prng } from "../city-kit-data";
 import { drawGlyph } from "../signage";
 import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
+import { markThroughAdditive } from "../../npr/light-mark";
+import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
@@ -84,6 +86,9 @@ void main(void) {
   float kind = floor(vMeta.y + 0.5);
   float near = step(${NEAR_ONLY.kind - 0.5}, kind);
   kind -= ${NEAR_ONLY.kind}.0 * near;
+#ifdef PAINTED_INK
+  float tube = step(2.5, kind) * step(kind, 3.5);
+#endif
   float seed = vMeta.x;
   vec2 uv = vUV;
   vec3 col = vColor.rgb;
@@ -220,6 +225,10 @@ void main(void) {
   a *= vColor.a * intensity * (1.0 - 0.85 * fog);
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
   gl_FragColor = vec4(col * a, a);
+#ifdef PAINTED_INK
+  // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive), the rest nothing.
+  gl_FragColor.a = tube;
+#endif
 }
 `;
 
@@ -392,14 +401,16 @@ export class MapSignMaterial {
 
   /**
    * `atlas` replaces the drawn atlases (tests without a canvas); names then go undrawn.
-   * `glyphSize` is the glyph atlas's side: 512 on the phone (ADR-0064), 1024 otherwise.
+   * `glyphSize` is the glyph atlas's side: 512 on the phone (ADR-0064), 1024 otherwise. `inked`: the look's painted ink
+   * is on (ADR-0143), so the tubes mark themselves as lights for it.
    */
-  constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024) {
+  constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024, inked = false) {
     const m = new ShaderMaterial("map-signs", scene, { vertexSource: VERTEX, fragmentSource: MAP_SIGNS_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2", "uv3"],
       uniforms: ["viewProjection", "cameraPosition", "time", "intensity", "fogDensity", "reduce"],
       samplers: ["atlas", "names", "ads", "glyphs"],
       needAlphaBlending: true,
+      ...(inked ? { defines: [PAINTED_INK] } : {}),
     });
     if (atlas) {
       m.setTexture("atlas", atlas);
@@ -427,6 +438,7 @@ export class MapSignMaterial {
       m.setTexture("names", this.names);
     }
     m.alphaMode = Constants.ALPHA_ONEONE;
+    if (inked) markThroughAdditive(m);
     m.disableDepthWrite = true;
     m.setFloat("time", 0);
     m.setFloat("intensity", 1);
