@@ -105,7 +105,7 @@ class Wear(unittest.TestCase):
             skin, cuff = tri('SKIN'), np.abs(p[tri('Tops')][:, 0]).max()
             pits = np.array([[side * (abs(q['UpperArm'][0]) + .01), q['UpperArm'][1] - .05, q['UpperArm'][2]] for side in (-1, 1)])
             far = np.linalg.norm(p[skin][:, None] - pits, axis=-1).min(1)
-            high = p[skin][:, 1] > q['UpperLeg'][1] + .06
+            high = p[skin][:, 1] > q['UpperLeg'][1] + .09  # over the belt
             self.assertLess(change[skin][high & (far > .162)].max(), 1e-6, name)  # basewear.PIT from above
             self.assertGreater(change[skin][high & (far > .10) & (far < .14)].max(), .01, name)  # and from below
             self.assertLess(change[skin][np.abs(p[skin][:, 0]) > cuff + .06].max(), 1e-6, name)  # the bare arm bends as it did
