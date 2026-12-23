@@ -18,7 +18,8 @@
    "masa": 58,
    "biust": 82,
    "biodra": 90,
-   "umiesnienie": 0.4
+   "umiesnienie": 0.4,
+   "barki": 34
   },
   "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
  }

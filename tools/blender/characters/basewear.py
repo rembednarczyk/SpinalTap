@@ -14,7 +14,6 @@ EASE = .006  # metres from the skin to the shorts
 FORK = .014  # and this much lower between the legs, where a step pinches them
 HEM = .02  # metres inside the shirt's edge over which the skin passes from its own weights to the shirt's
 PIT, SPREAD = .08, .02  # metres round the armpit in which the shirt's weights are spread, and how wide
-UNDER = .05  # a garment further off than this does not lead the skin
 SHIRT, SHORTS = (112, 124, 138), (52, 57, 70)
 
 
@@ -95,9 +94,8 @@ def follow(blob, glb, garment, skin, uklad):
     far, near = tree.query(spot, k=8)
     same = np.einsum('nkc,nc->nk', n[cloth][near], n[own]) > .2  # over it: not the sleeve's far side, nor the shirt across the armpit
     share = same / (far + 1e-3) ** 2
-    over = same.any(1) & (np.where(same, far, np.inf).min(1) < UNDER)
     cuff, hips, neck = np.abs(p[cloth][:, 0]).max(), uklad.at['Hips'][1], uklad.at['Neck'][1]
-    lead = over * ((cuff - np.abs(p[own][:, 0])) / HEM).clip(0, 1) * ((p[own][:, 1] - hips - .05) / .05).clip(0, 1) * ((neck - p[own][:, 1]) / HEM).clip(0, 1)
+    lead = same.any(1) * ((cuff - np.abs(p[own][:, 0])) / HEM).clip(0, 1) * ((p[own][:, 1] - hips - .05) / .05).clip(0, 1) * ((neck - p[own][:, 1]) / HEM).clip(0, 1)
     joints = int(j.max()) + 1
     full = np.zeros((len(p), joints))
     np.add.at(full, (np.arange(len(p))[:, None], j.astype(int)), w)

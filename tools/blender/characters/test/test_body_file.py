@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bodies import CARDS, CAST, TEMPLATE, build, card, places, read  # noqa: E402
@@ -52,6 +53,7 @@ class Files(unittest.TestCase):
         cls.card = {k: karta.wczytaj(CAST[k]) for k in CAST}
         cls.glb = {k: Glb(p) for k, p in cls.path.items()}
         cls.dressed = {t: cls.worn(t) for t in TEMPLATE}
+        cls.short = {'base-female.vrm'}  # the template whose skirt gives way to shorts
 
     @classmethod
     def worn(cls, template):
@@ -188,6 +190,37 @@ class Files(unittest.TestCase):
             body = clothcheck.Ciuch(path)
             self.assertLessEqual(len(clothcheck.crossings(body.p, body.tris['SKIN'])), was[self.card[k]['cialo']['szablon']], k)
             self.assertLess(body.out(body.p)[1].max(), clothcheck.SHOWS, k)
+
+    def test_the_plain_clothes_on_the_template(self):
+        def weights(glb, at):
+            j, w = glb.array(at['JOINTS_0']).astype(int), glb.array(at['WEIGHTS_0']).astype(float)
+            full = np.zeros((len(j), 256))
+            np.add.at(full, (np.arange(len(j))[:, None], j), w)
+            return full
+        for name, glb in self.dressed.items():
+            old = Glb(TEMPLATE[name])
+            at = bodymeasure.Cialo(glb).at
+            tri = lambda g, kind: np.unique(np.concatenate([t.ravel() for a, t, m in corners(g) if kind in m and a['POSITION'] == at['POSITION']]))
+            p, change = glb.array(at['POSITION']).astype(float), np.abs(weights(glb, at) - weights(old, at)).sum(1)
+            arm = bodymeasure.Cialo(old).joints['J_Bip_R_UpperArm']
+            pit = np.array([arm[0] + .01, arm[1] - .06, arm[2]])
+            top = tri(glb, 'Tops')
+            far = np.linalg.norm(p[top] * [np.sign(1), 1, 1] - pit, axis=1)[p[top][:, 0] > 0]
+            moved = change[top][p[top][:, 0] > 0]
+            self.assertLess(moved[far > .081].max(), 1e-6, name)  # basewear.PIT from above
+            self.assertGreater(moved[(far > .045) & (far < .07)].max(), .01, name)  # and from below
+            self.assertTrue(.07 < moved[far < .06].mean() < .20, (name, moved[far < .06].mean()))  # SPREAD
+            skin = tri(glb, 'SKIN')
+            cuff = np.abs(p[top][:, 0]).max()
+            near = lambda lo, hi: change[skin][(cuff - np.abs(p[skin][:, 0]) > lo) & (cuff - np.abs(p[skin][:, 0]) < hi)]
+            self.assertLess(near(-.05, 0).max(), 1e-6, name)  # past the cuff the skin is on its own weights
+            if name not in self.short:
+                self.assertTrue(.010 < near(0, .01).mean() < .022, near(0, .01).mean())  # HEM, on the sleeve that covers skin to its cuff
+            else:
+                lower = tri(glb, 'Bottoms')
+                off = np.sort(cKDTree(p[skin]).query(p[lower])[0])
+                self.assertTrue(.0055 < np.median(off) < .0065, (name, np.median(off)))  # EASE
+                self.assertTrue(.016 < off.max() < .022, (name, off.max()))  # FORK
 
     def test_moris_body_for_the_next_stage_is_built(self):
         out = os.path.join(self.tmp.name, 'mori.vrm')

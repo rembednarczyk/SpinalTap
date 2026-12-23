@@ -19,7 +19,8 @@
    "brzuch": 32,
    "pochylenie": 12,
    "umiesnienie": 0.45,
-   "talia": 101
+   "talia": 101,
+   "barki": 40.5
   },
   "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
  }

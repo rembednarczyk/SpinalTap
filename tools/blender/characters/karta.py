@@ -142,7 +142,7 @@ def sprawdz(card):
     out += [f'cialo: {a} {x[a]:.1f} przy {b} {x[b]:.1f}, różnica poza {lo}-{hi} cm ({why})' for a, b, lo, hi, why in ROZNICE if not lo - 1e-9 <= x[a] - x[b] <= hi + 1e-9]
     out += [f'cialo: {a} {x[a]:.1f} przy {b} {x[b]:.1f}, stosunek poza {lo}-{hi} ({why})' for a, b, lo, hi, why in STOSUNKI if not lo - 1e-9 <= x[a] / x[b] <= hi + 1e-9]
     bmi = x['masa'] / (x['wzrost'] / 100) ** 2
-    return out + ([] if BMI[0] <= bmi <= BMI[1] else [f"cialo: masa {x['masa']} przy wzroście {x['wzrost']}, BMI {bmi:.1f} poza {BMI[0]}-{BMI[1]}"])
+    return out + ([] if 'masa' not in own or BMI[0] <= bmi <= BMI[1] else [f"cialo: masa {x['masa']} przy wzroście {x['wzrost']}, BMI {bmi:.1f} poza {BMI[0]}-{BMI[1]}"])
 
 
 def odleglosc(a, b):

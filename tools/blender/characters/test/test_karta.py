@@ -22,7 +22,25 @@ def body(age=40, template=MAN, **own):
     return {'wiek': age, 'cialo': {'szablon': template, 'wymiary': own, 'zrodlo': 'test'}}
 
 
+# the ranges as ANSUR II and the templates gave them, a second time: a change of one is a change of what a card may ask for
+RANGES = {'wzrost': (148, 193), 'nogi': (74.5, 102), 'barki': (29.5, 46.5), 'klatka': (54, 118), 'biust': (66, 128), 'talia':
+          (49, 121), 'biodra': (77, 122), 'posladki': (15.5, 31.5), 'brzuch': (15.5, 33), 'szyja': (21, 42), 'ramie': (20, 45),
+          'udo': (44, 77.5), 'masa': (32, 124), 'umiesnienie': (0, 1), 'pochylenie': (0, 30)}
+PAIRS = [('biust', 'klatka', 3, 30), ('talia', 'biodra', 0.6, 1.12), ('brzuch', 'talia', 0.24, 0.37), ('posladki', 'biodra',
+         0.19, 0.32), ('udo', 'biodra', 0.45, 0.72), ('brzuch', 'posladki', 0.85, 1.45)]
+
+
 class Card(unittest.TestCase):
+    def test_the_ranges_stand_as_the_sources_gave_them(self):
+        self.assertEqual({k: v[1:3] for k, v in karta.WYMIARY.items()}, RANGES)
+        self.assertEqual([p[:4] for p in karta.ROZNICE + karta.STOSUNKI], PAIRS)
+
+    def test_a_mass_goes_with_a_height(self):
+        for height, mass, well in ((160, 31.9, None), (170, 34.8, True), (170, 34.5, False), (170, 111.2, True), (170, 111.4, False)):
+            found = [f for f in karta.sprawdz(body(masa=mass, wzrost=height)) if 'BMI' in f]
+            self.assertEqual(not found, well if well is not None else True, (height, mass, found))
+        self.assertEqual(karta.sprawdz(body(wzrost=193)), [])  # a height alone keeps the template's build
+
     def test_every_card_of_the_repository_is_well_and_no_two_are_alike(self):
         self.assertLessEqual({'mori', 'kaito', 'oyaji', 'ume', 'nobu'}, set(CARDS))
         self.assertGreaterEqual(sum(bool(c.get('cialo', {}).get('ubranie')) for c in CARDS.values()), 8)
