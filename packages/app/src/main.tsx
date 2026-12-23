@@ -109,8 +109,7 @@ if (boot.models !== null) {
   const weaponModels = Object.fromEntries(["pistol", "revolver", "smg", "shotgun", "rifle", "baton", "blade"].map((k) => [k, new URL(`${k}.glb`, weapons).href]));
   // The loading screen waits for the manifest and loads its files (ADR-0057).
   const manifest = loadModelManifest(boot.models);
-  if (boot.ktx2) renderer.loading.compressTextures({ decoder: new URL("ktx2/", document.baseURI).href });
-  renderer.loading.loadCharacterModels(manifest);
+  renderer.loading.loadCharacterModels(manifest, boot.ktx2 ? { decoder: new URL("ktx2/", document.baseURI).href } : null);
   // The menu's preview dresses Seki now, not when the menu first opens (decision 13.11).
   void manifest.then((m) => {
     preview.setModels(m, weaponModels);

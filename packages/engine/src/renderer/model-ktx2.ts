@@ -48,9 +48,28 @@ const isCompressed = (bytes: ArrayBuffer): boolean => {
 const reason = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 /**
- * Fetches what the decoder needs for this card and gives Babylon its addresses. Fetched before any texture asks: a
- * decoder missing later would leave Babylon's worker, and the character, waiting for ever.
+ * Starts the decoder's script in a worker of its own and lets it go. Babylon waits for ever for a worker whose script
+ * does not start (a page in place of the script, a policy against workers), so the first one is tried here.
  */
+const tryScript = async (address: string): Promise<void> => {
+  if (typeof Worker === "undefined") return;
+  const trial = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(address)}); postMessage(typeof KTX2DECODER);`], { type: "text/javascript" }));
+  const worker = new Worker(trial);
+  try {
+    await new Promise<void>((done, fail) => {
+      worker.onmessage = (m: MessageEvent<string>) => (m.data === "object" ? done() : fail(new Error("the decoder's script defines no KTX2DECODER")));
+      worker.onerror = (e) => {
+        e.preventDefault();
+        fail(new Error(`the decoder's script does not start: ${e.message}`));
+      };
+    });
+  } finally {
+    worker.terminate();
+    URL.revokeObjectURL(trial);
+  }
+};
+
+/** Fetches what the decoder needs for this card, checks it and gives Babylon its addresses, all before any texture asks. */
 const prepareDecoder = async (engine: Engine, source: Ktx2Source): Promise<void> => {
   const transcoder = transcoderFor(engine.getCaps());
   if (!transcoder) throw new Error("the graphics card has neither ASTC nor BC7");
@@ -61,8 +80,12 @@ const prepareDecoder = async (engine: Engine, source: Ktx2Source): Promise<void>
   const needed: DecoderFile[] = ["jsDecoderModule", transcoder, "wasmZSTDDecoder"];
   await Promise.all(
     needed.map(async (file) => {
-      const type = file === "jsDecoderModule" ? "text/javascript" : "application/wasm";
-      container.URLConfig[file] = URL.createObjectURL(new Blob([await fetchModelBytes(address(file))], { type }));
+      const script = file === "jsDecoderModule";
+      const bytes = await fetchModelBytes(address(file));
+      if (!script && !WebAssembly.validate(bytes)) throw new Error(`${address(file)} is not a WebAssembly module`);
+      const local = URL.createObjectURL(new Blob([bytes], { type: script ? "text/javascript" : "application/wasm" }));
+      if (script) await tryScript(local);
+      container.URLConfig[file] = local;
     }),
   );
 };

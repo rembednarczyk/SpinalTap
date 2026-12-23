@@ -29,7 +29,9 @@ const serve = (files: Record<string, ArrayBuffer>, page = false) => {
   });
   return asked;
 };
-const decoder = { [`${DECODER}decoder.js`]: new ArrayBuffer(4), [`${DECODER}uastc_astc.wasm`]: new ArrayBuffer(4), [`${DECODER}uastc_bc7.wasm`]: new ArrayBuffer(4), [`${DECODER}zstddec.wasm`]: new ArrayBuffer(4) };
+/** The smallest WebAssembly module: the magic word and the version. */
+const WASM = buffer(Uint8Array.of(0, 0x61, 0x73, 0x6d, 1, 0, 0, 0));
+const decoder = { [`${DECODER}decoder.js`]: new ArrayBuffer(4), [`${DECODER}uastc_astc.wasm`]: WASM, [`${DECODER}uastc_bc7.wasm`]: WASM, [`${DECODER}zstddec.wasm`]: WASM };
 const today = { "models/seki.vrm": buffer(readModelFile("seki.vrm")) };
 
 const card = (caps: object) => {
@@ -37,6 +39,11 @@ const card = (caps: object) => {
   Object.assign(engine.getCaps(), { astc: null, bptc: null }, caps);
   return engine;
 };
+
+interface FakeWorker {
+  onmessage: ((m: { data: string }) => void) | null;
+  onerror: ((e: { message: string; preventDefault: () => void }) => void) | null;
+}
 
 let warned: string[];
 beforeEach(() => {
@@ -75,6 +82,7 @@ describe("which file the characters get", () => {
   it.each([
     ["the card has neither format", {}, decoder, false, /neither ASTC nor BC7/],
     ["the decoder is not there", { astc: {} }, {}, false, /HTTP 404/],
+    ["a page stands in for a transcoder", { astc: {} }, { ...decoder, [`${DECODER}uastc_astc.wasm`]: new ArrayBuffer(8) }, false, /uastc_astc\.wasm is not a WebAssembly module/],
     ["the compressed file is not there", { astc: {} }, decoder, false, /models\/ktx2\/seki\.vrm: .*HTTP 404/],
     ["the server answers with the game's page", { astc: {} }, decoder, true, /not a model with KTX2 textures/],
   ])("takes today's file and says why when %s", async (_, caps, files, page, why) => {
@@ -82,6 +90,29 @@ describe("which file the characters get", () => {
     const got = await compressedModelBytes(card(caps), { decoder: DECODER })("models/seki.vrm");
     expect(got.byteLength).toBe(today["models/seki.vrm"].byteLength);
     expect(warned.join("\n")).toMatch(why);
+  });
+
+  it.each([
+    ["does not start", (w: FakeWorker) => w.onerror?.({ message: "Unexpected token '<'", preventDefault: () => undefined }), /does not start: Unexpected token/],
+    ["defines no decoder", (w: FakeWorker) => w.onmessage?.({ data: "undefined" }), /defines no KTX2DECODER/],
+    ["starts", (w: FakeWorker) => w.onmessage?.({ data: "object" }), null],
+  ])("tries the decoder's script in a worker first: one that %s", async (_, answer, why) => {
+    const twin = compressedSeki();
+    serve({ ...decoder, ...today, "models/ktx2/seki.vrm": twin });
+    const ended = vi.fn();
+    vi.stubGlobal("Worker", class implements FakeWorker {
+      onmessage: FakeWorker["onmessage"] = null;
+      onerror: FakeWorker["onerror"] = null;
+      terminate = ended;
+      constructor() {
+        setTimeout(() => answer(this));
+      }
+    });
+    const got = await compressedModelBytes(card({ astc: {} }), { decoder: DECODER })("models/seki.vrm");
+    expect(got.byteLength).toBe(why ? today["models/seki.vrm"].byteLength : twin.byteLength);
+    if (why) expect(warned.join()).toMatch(why);
+    else expect(warned).toEqual([]);
+    expect(ended).toHaveBeenCalledTimes(1);
   });
 
   it("reads today's file when the decoder refuses a texture, and passes on a failure of today's own", async () => {

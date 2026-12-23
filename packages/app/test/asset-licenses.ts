@@ -12,10 +12,13 @@ export const ASSET_FILE = /\.(glb|gltf|vrm|png|jpe?g|ktx2|ogg|mp3|wav|svg)$/i;
 /** The licence notice next to a changed share-alike file (as the REUSE spec: `city/x.glb.license`). */
 export const noticePath = (file: string): string => `${file}.license`;
 
-/** Asset files under `public` with no credit naming them. */
+/** A character file baked with compressed textures (`pnpm wypiek:ktx2`, outside the repository) is the work of its original. */
+const originalOf = (file: string): string => file.replace(/^models\/ktx2\/(?=[^/]+\.vrm$)/, "models/");
+
+/** Asset files under `public` with no credit naming them, or naming the file they were baked from. */
 export const unlicensed = (files: readonly string[], credits: readonly Credit[]): string[] => {
   const credited = new Set(credits.flatMap((c) => c.files));
-  return files.filter((f) => ASSET_FILE.test(f) && !credited.has(f));
+  return files.filter((f) => ASSET_FILE.test(f) && !credited.has(originalOf(f)));
 };
 
 /** What is wrong with each credit's licence record: a licence off the list, terms or a source missing. */

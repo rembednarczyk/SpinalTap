@@ -144,8 +144,9 @@ export class RendererLoading {
     this.deps.characters.setCharacterModels(manifest);
   }
 
-  /** The manifest once it arrives (ADR-0057): the loading screen waits for it, then for its files. */
-  loadCharacterModels(manifest: Promise<CharacterModelManifest>): void {
+  /** The manifest once it arrives (ADR-0057): the loading screen waits for it, then for its files (`ktx2`: with compressed textures). */
+  loadCharacterModels(manifest: Promise<CharacterModelManifest>, ktx2: Ktx2Source | null = null): void {
+    if (ktx2) this.compressTextures(ktx2);
     this.modelManifest = manifest.then((m) => Object.keys(m).length > 0 && this.setCharacterModels(m), () => {});
   }
 }
