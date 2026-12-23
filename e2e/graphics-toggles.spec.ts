@@ -19,6 +19,19 @@ const openSettings = async (page: Page, how: "click" | "tap") => {
 
 const effect = (page: Page, name: "Contact shade" | "Bloom", value: "On" | "Off") => page.getByRole("radiogroup", { name }).getByRole("radio", { name: value });
 
+/** Where the options' parts end up once each is scrolled to, in one call: under SwiftShader every call of its own took 4-7 s. */
+const boxesOf = (page: Page, parts: readonly string[]) =>
+  page.evaluate(
+    (selectors) =>
+      selectors.map((selector) => {
+        const part = document.querySelector(selector);
+        part?.scrollIntoView({ block: "center" });
+        const box = part?.getBoundingClientRect();
+        return box && box.width > 0 ? { x: box.x, y: box.y, right: box.right, bottom: box.bottom } : null;
+      }),
+    parts,
+  );
+
 /** A frame after the game resumed with the switches as they are: its draw calls and its active meshes by name. */
 const resumedSample = async (page: Page) => {
   await page.evaluate(() => window.__seki!.session.resume());
@@ -118,14 +131,19 @@ test.describe("phone 844x390 graphics switches", () => {
     const off = effect(page, "Bloom", "Off");
     await off.scrollIntoViewIfNeeded();
     await shot(page, "phone-settings-on.png");
-    for (const name of ["Contact shade", "Bloom"] as const) {
-      const box = await page.getByRole("radiogroup", { name }).boundingBox();
-      expect(box && box.x >= 0 && box.x + box.width <= 844 + 1).toBe(true);
+    for (const box of await boxesOf(page, ['[aria-label="Contact shade"]', '[aria-label="Bloom"]', "#setting-renderResolution"])) {
+      expect(box && box.x >= 0 && box.right <= 844 + 1).toBe(true);
     }
-    const slider = await page.getByRole("slider", { name: /^Render resolution/ }).boundingBox();
-    expect(slider && slider.x >= 0 && slider.x + slider.width <= 844 + 1).toBe(true);
     await off.tap();
     await expect(off).toHaveAttribute("aria-checked", "true");
     await shot(page, "phone-settings-off.png");
+    // The characters' textures (ADR-0076) on the smallest phone: the row and the note of the reload inside the screen.
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.getByRole("radiogroup", { name: "Character textures" }).getByRole("radio", { name: "Lighter" }).tap();
+    await expect(page.getByTestId("settings-reload")).toContainText("character textures");
+    for (const box of await boxesOf(page, ['[data-testid="settings-reload"]', '[aria-label="Character textures"]'])) {
+      expect(box && box.x >= -1 && box.right <= 667 + 1 && box.y >= -1 && box.bottom <= 375 + 1).toBe(true);
+    }
+    await shot(page, "phone-settings-textures.png");
   });
 });

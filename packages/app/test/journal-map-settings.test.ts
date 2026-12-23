@@ -253,7 +253,7 @@ describe("settings", () => {
     expect(scaleLook(f, 1, true)).toMatchObject({ lookYaw: 0.1, lookPitch: 0.2 });
   });
 
-  it("saves every change and asks for a reload only for quality", () => {
+  it("saves every change and asks for a reload only for the quality and the characters' textures", () => {
     const host = { applied: { ...DEFAULT_SETTINGS, quality: "low" as const }, save: vi.fn(), reload: vi.fn() };
     const { s, ui } = session(host);
     expect(ui.getState().settings.quality).toBe("low");
@@ -263,6 +263,11 @@ describe("settings", () => {
     s.intents.changeSettings({ quality: "high" });
     expect(ui.getState().reloadNeeded).toBe(true);
     s.intents.changeSettings({ quality: "low" });
+    expect(ui.getState().reloadNeeded).toBe(false);
+    s.intents.changeSettings({ characterTextures: "light" });
+    expect(ui.getState().reloadNeeded).toBe(true);
+    expect(host.save).toHaveBeenLastCalledWith(expect.objectContaining({ characterTextures: "light", quality: "low" }));
+    s.intents.changeSettings({ characterTextures: "standard" });
     expect(ui.getState().reloadNeeded).toBe(false);
     s.intents.changeSettings({ volume: 0.1 });
     expect(ui.getState().reloadNeeded).toBe(false);
