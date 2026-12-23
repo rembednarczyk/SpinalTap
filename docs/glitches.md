@@ -3643,6 +3643,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
 - ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
 - Weryfikator G-2017 (23.12): na modelach VRM dłonie wchodzą w torbę (cywilka 44 mm, Seki 88 mm) i skrzynię (67–96 mm); z palcami z klipów torba 76 i 100 mm. Płaskie dłonie wyglądały na wyprostowane i zostały cofnięte, poprawić trzeba położenie ładunku (holdLoad). Naprawiać razem z G-2032.
+- Ponowna weryfikacja G-2017 (23.12): przy skrzynce lewa dłoń jest otwarta obok niej, prawa zagięta pod spodem; przyczyną jest ułożenie rąk i bryły, nie palce.
 
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
@@ -5934,7 +5935,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2017 Palce dłoni wszystkich postaci są zawsze wyprostowane, choć klipy mają ich ruch
 - Ważność: S2 · Zasięg: wszystkie postacie z modelami VRM, stanie, chód, bieg, rozmowa, siad
 - Opis: Zgłoszenie użytkownika 22.12. Import klipów (tools/animations/src/import.ts, POINTS) bierze z dłoni tylko nasadę środkowego palca, resztę wyrzuca; character-animation.ts:135 relaxHands ustawia rig.fist na 0, a FingerCurl.apply(0) daje pozę bazową modelu, czyli proste palce. Pięść i chwyt broni działają, bo ustawia je silnik (0 do 1). Pomiar źródeł (suma zgięć palca wskazującego do małego): idle 52 do 99 stopni, chód 39 do 136, bieg 163 do 206, pełna pięść w silniku ok. 210. Modele mają po 30 kości palców z wagami.
-- Status: w naprawie
+- Status: w PR (#2039); wcześniej: w naprawie
 - Pakiet właściciela: engine
 
 ### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
