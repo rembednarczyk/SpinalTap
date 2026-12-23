@@ -106,7 +106,7 @@ describe("a save that would not load (G-1874)", () => {
 
   it("a start save: refused with the same toast, not loaded", async () => {
     const game = playing();
-    const starts = new StartSaveController({ write: () => Promise.reject(new CorruptSaveError("w3", "x")), ui: game.ui, seed: () => 1, now: () => new Date(2026, 9, 27), load: () => Promise.reject(new Error("loaded")) });
+    const starts = new StartSaveController({ write: () => Promise.reject(new CorruptSaveError("w3", "x")), ui: game.ui, seed: () => 1, now: () => new Date(2026, 9, 27), askStart: () => () => true, load: () => Promise.reject(new Error("loaded")) });
     expect(await starts.startW3SliceAsync()).toBe(false);
     expect(toasts(game, "Save failed")).toEqual([REFUSED]);
   });

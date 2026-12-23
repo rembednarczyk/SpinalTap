@@ -40,6 +40,8 @@ const startOf = (snapshot: SaveSnapshot): TilesAt => {
  */
 export class SessionFlow implements FlowIntents {
   private simulation: Simulation | (() => Simulation);
+  /** The number of the start asked for last (`askStart`). */
+  private asked = 0;
 
   constructor(private readonly deps: SessionFlowDeps) {
     this.simulation = deps.initial;
@@ -55,8 +57,18 @@ export class SessionFlow implements FlowIntents {
     return this.deps.loading.loading;
   }
 
+  /**
+   * A start is asked for: a new game, a load, a start save, or the way to the title, which voids the ones before it.
+   * The answer tells whether it is still the last one, for a start that first waits for the storage (G-1990).
+   */
+  askStart(): () => boolean {
+    const mine = ++this.asked;
+    return () => mine === this.asked;
+  }
+
   /** A new game on `difficulty` (ADR-0066), chosen before the loading screen; "normal" without. */
   newGame(difficulty?: DifficultyProfile): void {
+    this.askStart();
     this.withTilesAt(PLAYER_SPAWN.position, () => this.startNewGame(difficulty));
   }
 
@@ -92,6 +104,7 @@ export class SessionFlow implements FlowIntents {
   }
 
   quitToTitle(): void {
+    this.askStart();
     this.deps.loading.cancel();
     leaveGame(this.deps.controllers());
     this.deps.screen.set("title");
