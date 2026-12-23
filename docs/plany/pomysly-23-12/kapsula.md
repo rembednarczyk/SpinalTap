@@ -1,7 +1,7 @@
 # Kapsuła, mieszkanie Seki (ADR-0063, po „pokojach, które pamiętają”)
 
 ## Cel dla gracza
-Po pierwszej robocie masz w mieście swoje miejsce. Możesz się tam przespać do wybranej godziny, a przy włączonym autozapisie sen zapisuje grę. Budzisz się już u siebie: rzeczy poprzedniego lokatora zniknęły. Potem w pokoju zostaje ślad po każdym akcie.
+Po pierwszej robocie masz w mieście swoje miejsce. Możesz się tam przespać do wybranej godziny, sen od 6 godzin leczy, a przy włączonym autozapisie sen zapisuje grę. Budzisz się już u siebie: rzeczy poprzedniego lokatora zniknęły. Potem w pokoju zostaje ślad po każdym akcie.
 
 ## Co już jest w kodzie
 Ścieżki od `packages/`, a ink to `narrative/ink/pl/`.
@@ -14,7 +14,7 @@ Po pierwszej robocie masz w mieście swoje miejsce. Możesz się tam przespać d
 - **Od kiedy.** Od wypłaty za kuriera (`reported_back`, `m0.ink:105`), kiedy Kaito podaje jej adres. Na początku gry Seki budzi się w klinice bez imienia, z „zero perspektyw” (`m0.ink:53,68`), więc własnego domu znać nie może. Ink później zakłada, że go ma: „Chip z białego etui grzeje się w nocy” (`m3-zrodlo.ink:37`), „Kurosawa przysyła ci kwiaty, bez bileciku” (`:216`), „Fiolka z modułem stoi u ciebie na półce” (`:241`). „Brzmi znajomo, jak adres, pod którym kiedyś mieszkałaś” (`m3-echo.ink:50`) mówi o Ayi sprzed dwóch lat i nic w kapsule tego adresu nie udaje. O wieku pokój nie mówi nic, więc 27 lat się zgadza.
 - **Flagi.** Dom włącza istniejąca `reported_back`, więc zapisy po M0 mają go od razu. Nowe są dwie: `capsule_slept` (symulacja, po pierwszym śnie) i `kaito_capsule` (ink: Kaito już o kapsule powiedział). Druga niczego nie blokuje, pilnuje tylko, żeby nie mówił dwa razy.
 - **Łóżko.** Od `reported_back` przy łóżku jest „Połóż się”: 1,8 m od środka bryły, tylko z wnętrza (`Interactable.from`, ADR-0101). Podpowiedź dostaje istniejąca bryła łóżka (nowy `mechanism` `bed`), więc encji i id nie przybywa. Klawisz idzie własną gałęzią z `return`, bez `openTalk`, i wysyła nowe zdarzenie `BedUsed`; `InteractionStarted` zostaje bez zmian. Aplikacja odpowiada na `BedUsed` oknem czekania w trybie snu, z 8 godzinami na start.
-- **Sen.** Komenda `wait` dostaje nieobowiązkowe `rest`. Symulacja podnosi wtedy `capsule_slept`, przesuwa zegar jak dziś i dopisuje `rest` do `TimeSkipped`. Autozapis bierze z tego nowy powód `rest`, bez limitu 60 s, i zapisuje w pierwszym kroku po zamknięciu okna. Przy wyłączonym autozapisie sen nie zapisuje i okno mówi o tym wprost.
+- **Sen.** Komenda `wait` dostaje nieobowiązkowe `rest`. Symulacja podnosi wtedy `capsule_slept`, przesuwa zegar jak dziś i dopisuje `rest` do `TimeSkipped`. Sen od 6 godzin leczy do pełna, krótszy nie leczy. Autozapis bierze z tego nowy powód `rest`, bez limitu 60 s, i zapisuje w pierwszym kroku po zamknięciu okna. Przy wyłączonym autozapisie sen nie zapisuje i okno mówi o tym wprost.
 
 **Rzeczy.** Każde pole ma najwyżej jedną rzecz, wygrywa pierwszy pasujący wiersz. „U siebie” znaczy: `capsule_slept` albo `seen:act3_epilogue` (`any` w `Presence`). Wyjątek po epilogu wynika z ink: fiolka już „stoi u ciebie na półce”, więc cały pokój jest wtedy jej, także bez snu.
 
@@ -61,13 +61,13 @@ Po pierwszej robocie masz w mieście swoje miejsce. Możesz się tam przespać d
 Całość po PR 3 z `pokoje.md`. Kaito i nazwy wchodzą na końcu, żeby main nie obiecywał domu, w którym nic nie działa.
 1. **Modele, M** (Rendering): ok. 14 kształtów w pliku `glb` z `pokoje.md` PR 2, do 3000 trójkątów na stan.
 2. **Rzeczy, S** (Simulation: wiersze, sześć zestawów z `CAPSULE_DETAIL` do reguł; Rendering, Infra: kilka pól w siatce pokoju, wymiana na żądanie; karta i inwentarz `tools/rooms` dla każdego stanu). Po PR 1. Bez `capsule_slept` pokój wygląda jak dziś, poza zapisami po epilogu.
-3. **Łóżko i sen, M** (Architekt: `BedUsed`, `rest` w `wait` i `TimeSkipped`, nota w ADR-0063; Simulation: `mechanism`, warunek flagi w `Interactable`, gałąź klawisza; UI: tryb snu i czerń; Infra: `WaitController`, powód `rest`). Po PR 2. **Leczenie** wchodzi tu osobnym commitem, jeśli użytkownik się zgodzi.
+3. **Łóżko i sen, M** (Architekt: `BedUsed`, `rest` w `wait` i `TimeSkipped`, nota w ADR-0063; Simulation: `mechanism`, warunek flagi w `Interactable`, gałąź klawisza; UI: tryb snu i czerń; Infra: `WaitController`, powód `rest`). Po PR 2. **Leczenie** wchodzi tu osobnym commitem.
 4. **Kaito i nazwy, S** (Narrative: ink PL i EN; Infra: mapa, minimapa, metro). Po PR 3.
 
 ## Przyjęcie
 - **Ink:** wypłata ustawia `reported_back` i `kaito_capsule`; zapis po M0 słyszy kwestię raz, a pierwszą linijką zostaje „Hebi znowu wystawili ludzi…” (`narrative-runtime.test.ts:164`); po epilogu bez zdania o śmieciach; PL i EN tak samo.
 - **Łóżko, cała sesja:** klawisz otwiera okno, 8 h przesuwa zegar o 8 h, po zamknięciu `dialogueActive` jest `false` i podpowiedź wraca. 1,79 i 1,81 m; bez `reported_back` i zza ściany brak podpowiedzi; liczba i id encji kafla jak przed zmianą; bryła łóżka zostaje na minimapie i w wypieku mapy.
-- **Sen i zapis:** anulowanie i każda z sześciu odmów nie ustawiają nic; poszukiwanie 0 i 1; drugi Enter pod czernią nie śpi drugi raz. Sen 10 s po wejściu daje drugi zapis, z nową godziną; przy wyłączonym autozapisie żadnego i jest zdanie w oknie; zwykłe czekanie w tym pokoju nie ustawia flagi i nie zapisuje. Pod czernią stan jest nowy, zanim zacznie schodzić; po śnie i po wczytaniu zapisu `rest` te same rzeczy. Leczenie, jeśli będzie: 5 i 6 h.
+- **Sen i zapis:** anulowanie i każda z sześciu odmów nie ustawiają nic; poszukiwanie 0 i 1; drugi Enter pod czernią nie śpi drugi raz. Sen 10 s po wejściu daje drugi zapis, z nową godziną; przy wyłączonym autozapisie żadnego i jest zdanie w oknie; zwykłe czekanie w tym pokoju nie ustawia flagi i nie zapisuje. Pod czernią stan jest nowy, zanim zacznie schodzić; po śnie i po wczytaniu zapisu `rest` te same rzeczy. Leczenie: 5 h nie leczy, 6 h leczy do pełna; anulowanie i odmowa nie leczą.
 - **Teksty i nazwy:** w trybie snu żaden widoczny ani czytany napis okna nie pochodzi z czekania; trzy miejsca z nazwą przed `reported_back`, po nim i po powrocie do nowej gry.
 - **Rzeczy:** każdy układ użytych flag daje najwyżej jedną rzecz na pole; każdy wiersz z warunkiem i bez; akt II bez snu to nadal cudzy pokój, epilog bez snu to pokój jej, bez rzeczy lokatora; podparcie do 5 mm, zero przecięć, przejście drzwi wolne.
 - **Widoczność:** co najmniej 70% punktów każdej nowej rzeczy widać od drzwi i sprzed łóżka (promienie do trójkątów `room-props.glb`). **Zagęszczenie (§14):** co najmniej dwa skupiska i 75% drobiazgu w skupiskach, osobno dla pokoju cudzego, po nocy i dla każdego zakończenia.
@@ -77,14 +77,15 @@ Całość po PR 3 z `pokoje.md`. Kaito i nazwy wchodzą na końcu, żeby main ni
 - **Skrytki w skrzyni:** pojemniki gubią stan przedmiotu (`core/src/items/loot.ts:301`), więc wymaga nowego schematu zapisu, okna w dwie strony i zmiany numeru w złotym hashu (L), a torba ma 24–36 pól i skupy w mieście. Zostaje długiem w `docs/pomieszczenia/capsule.md`, wracamy, gdy graczowi zacznie brakować miejsca. Nie robimy też szafy (ubranie zmienia się w menu postaci; wraca ze strojami z generatora, ADR-0132 E10–E12), czynszu i długu za kapsułę, meblowania, gości, okna, szybkiej podróży, zamykania drzwi przed pościgiem, śladu po wyborze z aktu III.
 
 ## Ryzyka
-- **Bez leczenia** łóżko daje klimat, zmianę pokoju i pewny zapis. Poza tym robi to samo co „Czekaj”. **Minimapa:** `app/src/minimap.ts:51` pomija bryły z `mechanism`, więc `bed` trzeba tam przepuścić. Rysunek półeczki sprawdzono tylko promieniami, bez zrzutu. Zapis w fazie szukania zostawia ją w ślepym zaułku, jak dziś.
+- **Minimapa:** `app/src/minimap.ts:51` pomija bryły z `mechanism`, więc `bed` trzeba tam przepuścić. Rysunek półeczki sprawdzono tylko promieniami, bez zrzutu. Zapis w fazie szukania zostawia ją w ślepym zaułku, jak dziś.
 
 ## Krytyka
 - Dwóch krytyków, 20 uwag, każda sprawdzona w kodzie. **Wdrożone:** własna gałąź klawisza bez `openTalk`; `reported_back` zamiast `capsule_key`; leczenie w PR z łóżkiem i jawny skutek jego braku; ślad po `mori_module` i po `ending:seki`, herbata po epilogu dla street i hebi; imię na kartce w głębi, regulamin bez zmian; koniec z długiem; rzeczy fabularne dopiero u siebie, z wyjątkiem po epilogu; czerń i ten sam stan po śnie i po wczytaniu; neutralna kwestia dla starszych zapisów; pełne teksty okna; warunek autozapisu w celu i w oknie; „Twoja kapsuła” także na mapie miasta; kawałek pasa; skrytka przeniesiona; kolejność PR-ów; próg 75% z §14.
 - **Półka regału odpada**, wchodzi półeczka na wschodniej ścianie (pomysł krytyka). Własny pomiar na `room-props.glb`, oko na 1,6 m: od drzwi widać 2 z 18 punktów, sprzed łóżka 2–6, prześwit 0,26 m. Półeczka nad skrzynią, wieko skrzyni i blat mają 18 z 18 z pięciu miejsc. Dno zlewu ma 9 z 18, stąd kwiaty ponad blatem. **Zmienione:** zamiast ustawiać flagę snu osobną komendą robi to `rest` w `wait`, więc flaga, zapis i wymiana mają jeden znacznik. **Odrzucone:** potrącenie za kapsułę (nowy koszt bez powodu w decyzji); kwestia Kaito jako pierwsza linijka `after` (psuje test); ślad po wyborze z aktu III (trzy modele więcej, a każde zakończenie ma już ślad po epilogu).
 
-## Do użytkownika
-1. **Dom od Kaito po pierwszej wypłacie, za darmo?** To nowy fakt w fabule: Kaito daje adres i płaci z góry, bo żywa Seki jest mu więcej warta. Rekomendacja: tak, bez potrącenia i bez czynszu.
-2. **Czy sen leczy?** Rekomendacja: tak, od 6 godzin do pełna. Dziś zdrowie wraca z apteczek i jedzenia. Bez leczenia łóżko daje klimat, zmianę pokoju i zapis, a czas przesuwa też zwykłe „Czekaj”.
-3. **Sen przesuwa zegar o 1–24 godziny i od razu robi autozapis?** Zapis idzie do slotu autozapisu, także tuż po zapisie z wejścia. Przy wyłączonym autozapisie sen nie zapisuje, a okno o tym mówi. Rekomendacja: tak.
-4. **Rzeczy poprzedniego lokatora znikają dopiero po pierwszej nocy?** Ekran na chwilę gaśnie i Seki budzi się u siebie. Rekomendacja: tak, bo gracz widzi wtedy, że zmienił to sam.
+## Decyzje użytkownika (23.12)
+„Tak, zgadzam się na wszystkie cztery”:
+1. Dom daje Kaito po pierwszej wypłacie, za darmo: bez potrącenia, czynszu i długu.
+2. Sen od 6 godzin leczy do pełna, krótszy nie leczy.
+3. Sen przesuwa zegar o 1–24 godziny i od razu robi autozapis, bez limitu 60 s. Przy wyłączonym autozapisie nie zapisuje, a okno o tym mówi.
+4. Rzeczy poprzedniego lokatora znikają po pierwszej nocy, pod czernią ekranu.

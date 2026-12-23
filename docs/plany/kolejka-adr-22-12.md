@@ -234,5 +234,5 @@ Projekty po krytyce (23.12) leżą w `docs/plany/pomysly-23-12/`. Żaden nie zmi
 - **Uraza gangu** (0141, `uraza.md`): 3 PR-y, pierwszy razem z 0141 E1 i dopiskiem w ADR-ze (`GangVerdictGiven`, znaczenie `gang_hostile`).
 - **Cicha trasa** (0106, `cicha-trasa.md`): 3 PR-y, po 0106 E5a i E5b, przed E6b. Po PR 1 pomiar; poniżej 20% par z lepszą drogą reszta nie powstaje.
 - **Pokoje, które pamiętają** (0099, `pokoje.md`): klinika i Koi, po W8, H1 K4 i H6; kapsuła osobno, niżej.
-- **Kapsuła, mieszkanie Seki** (0063, 0099, `kapsula.md`): przyjęta przez użytkownika 23.12, po klinice i Koi. 4 PR-y po PR 3 z `pokoje.md`; cztery pytania o zachowanie (kto daje dom, czy sen leczy, zapis po śnie, znikanie cudzych rzeczy) u użytkownika.
+- **Kapsuła, mieszkanie Seki** (0063, 0099, `kapsula.md`): przyjęta przez użytkownika 23.12, po klinice i Koi. 4 PR-y po PR 3 z `pokoje.md`; zachowanie przyjęte w całości, gotowe do budowy.
 - **Kolizje:** cicha trasa i uraza zmieniają ten sam panel mapy (także 0107 E4e), „Poprzednio” i uraza ten sam typ komunikatu; robić po kolei.
