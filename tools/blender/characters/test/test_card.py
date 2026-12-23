@@ -66,6 +66,11 @@ class Card(unittest.TestCase):
         rows[3] = rows[3][:10]
         self.one(cards.sections(self.head), '17 wierszy')
 
+    def test_sections_rise(self):
+        rows = self.head['przekroje']['punkty']
+        rows[5][0][1] = rows[4][0][1]
+        self.one(cards.sections(self.head), 'rosną')
+
     def test_locks_of_hair(self):
         def found(widths):
             self.head['wlosy'].update(kosmyki_deg=widths, cofniecie_cm=[0] * len(widths))
@@ -89,9 +94,9 @@ class Card(unittest.TestCase):
 
     def test_the_cable_reaches_in_every_pose_and_is_as_long_as_drawn(self):
         k = self.head['kabel']
-        need = cards.reach(self.head, 'port_2') * cards.SPARE
+        self.assertAlmostEqual(cards.reach(self.head, 'port_2') * 1.02, 16.50, 2)  # a spare of 2 per cent
         self.assertAlmostEqual(cards.reach(self.head, 'port_1'), 14.46, 2)
-        for d, n in ((need - 0.01, 1), (need + 0.01, 0)):
+        for d, n in ((16.48, 1), (16.52, 0)):
             k['dlugosc_cm'][1] = d
             self.assertEqual(sum('obrót' in f for f in cards.cable(self.card)), n)
         trunk, branches = cards.sketchhead.cable_paths(self.head)
@@ -143,7 +148,8 @@ class Outlines(unittest.TestCase):
     def test_one_notched_section_does_not_notch_the_outline(self):
         rings = [[(x, -10 if x != 40 else -2), (x, 10)] for x in range(0, 100, 10)]
         self.assertEqual({p[1] for p in outline.silhouette(rings)}, {-10, 10})
-        self.assertEqual(outline._median([1, 9, 1, 1, 1, 1, 1]), [1, 9, 1, 1, 1, 1, 1])  # seven: as measured
+        for n, kept in ((7, 9), (8, 1)):  # seven sections or fewer stay as measured
+            self.assertEqual(outline._median([1] * 3 + [9] + [1] * (n - 4))[3], kept)
 
     def test_smooth_passes_through_its_points(self):
         pts = [(0.0, 0.0), (1.0, 2.0), (3.0, 1.0)]
