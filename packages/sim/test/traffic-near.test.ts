@@ -33,3 +33,28 @@ describe("passers-by near a vehicle's footprint", () => {
     }
   });
 });
+
+/** Whom `lookAhead` names beside a vehicle's way: it goes round that one (`traffic-drive.ts`). */
+describe("the player and a wreck beside a vehicle's way", () => {
+  const half = halfSize("sedan");
+  const pose = lanePose(TRAFFIC_ROUTES[0]!, 20);
+  const at = (fwd: number, lat: number) => ({ x: pose.x + pose.tx * fwd + pose.tz * lat, y: 0, z: pose.z + pose.tz * fwd - pose.tx * lat });
+  const car = (id: number, fwd: number, lat: number, damage: number): V =>
+    ({ id, position: at(fwd, lat), yaw: pose.yaw, vehicle: { route: 0, index: 0, guest: false, half, s: 20 + fwd, v: 0, aside: 0, blocked: 0, horn: 0, panic: null, patrol: null, damage } }) as unknown as V;
+  /** How far to its right the one named stands, the player `her` m to its right and a wreck `wreck` m (null: not there). */
+  const beside = (her: number | null, wreck: number | null): number | null => {
+    const world = new World<Entity>();
+    if (her !== null) world.add({ position: at(3, her), player: true, body: { radius: 0.38, height: 1.8 } } as unknown as Entity);
+    const self = car(3_000_000, 0, 0, 0);
+    const live = [self, ...(wreck === null ? [] : [car(3_000_001, 3, wreck, 1)])];
+    return lookAhead({ world } as unknown as SimContext, self, new Map(live.map((v) => [v.id, v])), pose).beside;
+  };
+
+  it("the player is named before a wreck on its other side, a wreck alone by itself, nobody when neither is there", () => {
+    expect(beside(1.5, -2.2)).toBeCloseTo(1.5, 9);
+    expect(beside(-1.5, 2.2)).toBeCloseTo(-1.5, 9);
+    expect(beside(null, -2.2)).toBeCloseTo(-2.2, 9);
+    expect(beside(1.5, null)).toBeCloseTo(1.5, 9);
+    expect(beside(null, null)).toBeNull();
+  });
+});
