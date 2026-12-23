@@ -6,6 +6,8 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { modelBytesOf } from "../src/renderer/model-bytes";
 import { compressedModelBytes, ktx2UrlOf, readOrToday, textureFacts, transcoderFor } from "../src/renderer/model-ktx2";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { fetchModelBytes } from "../src/renderer/model-fetch";
+import { RendererLoading } from "../src/renderer/renderer-loading";
 import { readModelFile } from "./game-models";
 
 /** The characters' files with textures compressed in the card (ADR-0076, the trial before 5b), and today's whenever that fails. */
@@ -128,9 +130,9 @@ describe("which file the characters get", () => {
 });
 
 describe("a model from the compressed file", () => {
-  const look = async (compressed: boolean) => {
+  const look = async (compressed: ArrayBuffer | null) => {
     const engine = card({ astc: {} });
-    serve({ ...decoder, ...today, "models/ktx2/seki.vrm": compressedSeki() });
+    serve({ ...decoder, ...today, ...(compressed && { "models/ktx2/seki.vrm": compressed }) });
     if (compressed) modelBytesOf(engine).source = compressedModelBytes(engine, { decoder: DECODER });
     const scene = new Scene(engine);
     const library = new ModelLibrary(scene, new ToonMaterials(scene), modelBytesOf(engine));
@@ -152,10 +154,44 @@ describe("a model from the compressed file", () => {
   };
 
   it("has the same meshes, morphs, materials, springs and lent cloth (G-560), without EyeExtra", async () => {
-    const [before, after] = [await look(false), await look(true)];
+    const [before, after] = [await look(null), await look(compressedSeki())];
     expect(after).toEqual(before);
     expect(after.meshes.some((m) => m.morphs > 0)).toBe(true);
     expect(after.textures.some((t) => /eyeextra/i.test(t))).toBe(false);
+  });
+
+  it("ends as today's file when the loader refuses the compressed one", async () => {
+    // A texture with no image behind it: the file looks compressed and the loader rejects it.
+    const glb = readGlb(new Uint8Array(compressedSeki()));
+    const broken = { ...glb, gltf: { ...glb.gltf, textures: glb.gltf.textures!.map((t) => (t.extensions ? { ...t, extensions: { KHR_texture_basisu: { source: 999 } } } : t)) } };
+    const before = await look(null);
+    const after = await look(buffer(writeGlb(broken)));
+    expect(after).toEqual(before);
+    expect(warned.join("\n")).toMatch(/\[ktx2\] models\/seki\.vrm: .*; today's file instead/);
+  });
+});
+
+describe("where the renderer takes the files from", () => {
+  const heroine = "models/seki.vrm";
+  const loadingOn = (engine: NullEngine) => new RendererLoading({ stage: { engine, scene: new Scene(engine) }, characters: { setCharacterModels: () => undefined } } as unknown as ConstructorParameters<typeof RendererLoading>[0]);
+
+  it("stays with today's download without the address's parameter", async () => {
+    const asked = serve(today);
+    const engine = card({ astc: {} });
+    loadingOn(engine).loadCharacterModels(Promise.resolve({}), null);
+    expect(modelBytesOf(engine).source).toBe(fetchModelBytes);
+    await modelBytesOf(engine).get(heroine);
+    expect(asked).toEqual([heroine]);
+  });
+
+  it("asks for the compressed twins once a decoder is given", async () => {
+    const twin = compressedSeki();
+    serve({ ...decoder, ...today, "models/ktx2/seki.vrm": twin });
+    const engine = card({ astc: {} });
+    loadingOn(engine).loadCharacterModels(Promise.resolve({}), { decoder: DECODER });
+    expect((await modelBytesOf(engine).get(heroine)).byteLength).toBe(twin.byteLength);
+    // Another engine's downloads stay as they are.
+    expect(modelBytesOf(card({ astc: {} })).source).toBe(fetchModelBytes);
   });
 });
 

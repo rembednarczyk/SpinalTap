@@ -64,6 +64,8 @@ describe("the character files with KTX2 textures (ADR-0076)", () => {
     const view = new DataView(ktx2.buffer, ktx2.byteOffset);
     // KTX 2.0 header: levelCount at 40, supercompressionScheme (2 = Zstandard) at 44.
     expect([view.getUint32(40, true), view.getUint32(44, true)]).toEqual([1, 2]);
+    // The data format descriptor at 48, its transfer function 14 bytes in: 2 is sRGB, as the PNGs are.
+    expect(view.getUint8(view.getUint32(48, true) + 14)).toBe(2);
     expect(psnr).toBeGreaterThan(38);
     expect((await decodeRgba(ktx2)).data.length).toBe(64 * 64 * 4);
   });
