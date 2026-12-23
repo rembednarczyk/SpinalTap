@@ -125,7 +125,7 @@ const off = (from: number, to: number): number => Math.atan2(Math.sin(to - from)
 /**
  * Walks her on along `path` by `dt`: her place, her velocity for the walk's clip and her heading,
  * turned at `TURN` (no snap of the view at a corner); her height goes evenly to the car's `floor`
- * by the door (getting in from where she stands, she keeps her own). The points she passed are dropped; the door's stays while she turns there to face
+ * by the door. The points she passed are dropped; the door's stays while she turns there to face
  * the car, and goes once she does. True once she is there facing it (the path empty). `right`: at
  * the other seat's door (a patrol car's crew, ADR-0116 stage 5b2).
  */
@@ -147,7 +147,7 @@ export const stepApproach = (player: Entity, path: P2[], car: CarState, dt: numb
   }
   const moved = { x: player.position.x - before.x, z: player.position.z - before.z };
   const walked = Math.hypot(moved.x, moved.z);
-  const y = togo > 1e-9 ? before.y + (floor - before.y) * Math.min(1, walked / togo) : before.y;
+  const y = togo > 1e-9 ? before.y + (floor - before.y) * Math.min(1, walked / togo) : floor;
   player.position = { ...player.position, y };
   const last = path[0];
   const atDoor = path.length === 1 && last !== undefined && Math.hypot(last.x - player.position.x, last.z - player.position.z) < 1e-9;

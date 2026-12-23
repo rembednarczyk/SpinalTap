@@ -146,11 +146,12 @@ export const roomAt = (ctx: SimContext, car: Entity & { car: CarState }, at: V3)
   return fits(gapsNear(ctx, p, BODY_RADIUS, floorOf(car), car.id), p);
 };
 
-/** Her way into a car: the way she walks to its door, whether the clip of getting in plays there, and the side she gets in from. */
+/** Her way into a car: the way she walks to its door, whether the clip of getting in plays there, the side she gets in from, and whether she gets in from where she stands. */
 export interface WayIn {
   readonly walk: P2[];
   readonly clip: boolean;
   readonly right: boolean;
+  readonly stays: boolean;
 }
 
 /**
@@ -161,9 +162,9 @@ export interface WayIn {
 export const wayIn = (ctx: SimContext, car: Entity & { car: CarState }, from: Vec3): WayIn => {
   for (const right of [false, true]) {
     const door = doorSpot(car.car, right);
-    if (fits(gapsNear(ctx, door, BODY_RADIUS, floorOf(car), car.id), door)) return { walk: approachPath(car.car, from, right), clip: !right, right };
+    if (fits(gapsNear(ctx, door, BODY_RADIUS, floorOf(car), car.id), door)) return { walk: approachPath(car.car, from, right), clip: !right, right, stays: false };
   }
   const yaw = attitude(car.car.q).yaw;
   const lat = (from.x - car.position.x) * Math.cos(yaw) - (from.z - car.position.z) * Math.sin(yaw);
-  return { walk: [{ x: from.x, z: from.z }], clip: false, right: lat > 0 };
+  return { walk: [{ x: from.x, z: from.z }], clip: false, right: lat > 0, stays: true };
 };
