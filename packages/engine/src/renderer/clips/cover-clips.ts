@@ -1,8 +1,11 @@
-import { fullCrouchDrop } from "../character-animation";
+import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { fightFrame } from "./fist-clips";
+import { fullDrop } from "./ground";
+import { yawFor } from "./lay-frame";
 import { RIG_LEG } from "./leg-pose";
 
 /*
@@ -13,8 +16,12 @@ import { RIG_LEG } from "./leg-pose";
  * Behind a low cover the way in ends down on the crouch's height (its hips laid as deep as the rig's
  * full crouch) and holds its last frame while in, the rig standing under it (the rig's own crouch
  * would come down later, by its kneel's time); the way out starts from the same height and ends
- * standing. Behind a high one the figure stands with its back to the wall as in the sneak clips:
- * still, the frame it stopped on; moving along it, the clip the way it goes, as fast as the root moves.
+ * standing. The clip's figure sits with its back to the cover and looks round over the shoulder, its
+ * chest 36° to one side and its head 42° to the other; the game's faces the cover and whoever is over
+ * it (the simulation's yaw), so the clips are turned to face ahead (`lowFrame`) and their feet put on
+ * the ground.
+ * Behind a high one the figure stands with its back to the wall as in the sneak clips: still, the
+ * frame it stopped on; moving along it, the clip the way it goes, as fast as the root moves.
  */
 
 /** A figure's cover in the picture: the way in or out and the seconds into it, how low, the sneak's clip and time. */
@@ -47,9 +54,8 @@ const dropOf = (clip: BodyClip, end: boolean): number => {
   return end ? y1 - y0 : y0 - y1;
 };
 
-/** How deep a low cover's clip is laid so its crouched end is as low as this rig's full crouch, no lower. */
-export const coverDepth = (rig: CharacterRig, clip: BodyClip, end: boolean): number =>
-  clamp01(fullCrouchDrop(rig) / (dropOf(clip, end) * RIG_LEG));
+/** How many times as deep as in the file a low cover's clip has the hips so that its crouched end is as low as this rig's full crouch. */
+const coverDepth = (rig: CharacterRig, clip: BodyClip, end: boolean): number => -fullDrop(rig) / (dropOf(clip, end) * RIG_LEG);
 
 /** Metres a sneak clip moves along the wall in a loop, over its time: its own speed (m/s). */
 const sneakSpeed = (clip: BodyClip): number => {
@@ -107,12 +113,27 @@ export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down = 
   return s.low ? crouch * (1 - rampOf(s)) : crouch;
 };
 
-/** One clip frame laid over the rig: the frame, its weight and how deep. */
+/** One clip frame laid over the rig: the frame, its weight and whether it is a low cover's. */
 export interface CoverFrame {
   readonly frame: BodyFrame;
   readonly w: number;
-  readonly depth: number;
+  readonly low: boolean;
 }
+
+/** How far each of the low cover's clips is turned: its chest faces ahead crouched, the way in's at its end, the way out's at its start. */
+const ENTER_YAW = yawFor(BODY_CLIPS.coverEnter, BODY_CLIPS.coverEnter.cycle, Vector3.Forward(), 0);
+const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0);
+
+/**
+ * The low cover's way in (`end`: it ends crouched) or out at `t`, `w` of the way: turned to face ahead,
+ * looking level. The hips go down to the full crouch, the legs bend or straighten for it as the feet
+ * are put on the ground (`poseCover`).
+ */
+const lowFrame = (rig: CharacterRig, end: boolean, t: number, w: number): CoverFrame => {
+  const clip = end ? BODY_CLIPS.coverEnter : BODY_CLIPS.coverExit;
+  const f = fightFrame(clip, t, false, end ? ENTER_YAW : EXIT_YAW);
+  return { frame: { ...f, head: Quaternion.Inverse(f.chest), hips: f.hips.scale(coverDepth(rig, clip, end)) }, w, low: true };
+};
 
 /**
  * The cover's frames for the figure this frame (after `stepCover`), laid in turn; none outside cover.
@@ -121,14 +142,11 @@ export interface CoverFrame {
 export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
   const s = states.get(rig);
   if (!s || rig.dying !== null) return [];
-  if (!s.low) return s.amount > 0 ? [{ frame: sampleBody(s.clip, s.sneak, true), w: smooth(clamp01(s.amount)), depth: 1 }] : [];
+  if (!s.low) return s.amount > 0 ? [{ frame: sampleBody(s.clip, s.sneak, true), w: smooth(clamp01(s.amount)), low: false }] : [];
   const w = smooth(rampOf(s));
   if (w < 1e-3) return [];
-  const enter = BODY_CLIPS.coverEnter;
-  if (!s.out) return [{ frame: sampleBody(enter, s.t, false), w, depth: coverDepth(rig, enter, true) }];
-  const exit = BODY_CLIPS.coverExit;
+  if (!s.out) return [lowFrame(rig, true, s.t, w)];
   // The hips are laid on by both (`layPose` adds them), so the two weights share the whole.
   const k = smooth(clamp01(s.t / SWAP));
-  const held = { frame: sampleBody(enter, enter.cycle, false), w: w * (1 - k), depth: coverDepth(rig, enter, true) };
-  return [held, { frame: sampleBody(exit, s.t, false), w: w * k, depth: coverDepth(rig, exit, false) }];
+  return [lowFrame(rig, true, BODY_CLIPS.coverEnter.cycle, w * (1 - k)), lowFrame(rig, false, s.t, w * k)];
 };

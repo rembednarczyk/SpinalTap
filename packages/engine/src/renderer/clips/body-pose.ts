@@ -11,7 +11,7 @@ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
-import { footUnder, standOn } from "./ground";
+import { footUnder, plantFeet, standOn } from "./ground";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -253,9 +253,12 @@ const poseAir = (rig: CharacterRig, a: WholeClips["air"]): number => {
 /** A dodge roll (`roll-clips.ts`, ADR-0126): the whole body, its hips' height only; the arms that hold something keep it. */
 const poseRoll = (rig: CharacterRig, r: WholeClips["roll"]): number => (r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0);
 
-/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only, laid as deep as the crouch. */
+/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only. Behind a low one the hips are the crouch's, not the clip's, and its legs hung the feet 9-14 cm over the ground. */
 const poseCover = (rig: CharacterRig, cover: WholeClips["cover"]): number => {
-  for (const c of cover) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height", depth: c.depth });
+  const under = footUnder(rig);
+  for (const c of cover) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height" });
+  const low = cover.reduce((sum, c) => sum + (c.low ? c.w : 0), 0);
+  if (low > 0) plantFeet(rig, under, Math.min(1, low));
   return 0;
 };
 

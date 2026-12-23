@@ -4,7 +4,8 @@
     "packages/engine/test/idle-stance.test.ts",
     "packages/engine/test/fists-stance.test.ts",
     "packages/engine/test/blow-cut.test.ts",
-    "packages/engine/test/npc-blows.test.ts"
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/held-stance.test.ts"
   ],
   "mutacje": [
     {
@@ -340,6 +341,141 @@
       "zamiana": ": rig.aiming ? 1 + 0 * free : 0)",
       "testy": [
         "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nogi w skali 1 zamiast nóg figury",
+      "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
+      "tekst": "const thigh = -rig.kneeL.position.y;",
+      "zamiana": "const thigh = 0.44;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: klip wejścia nieobrócony",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "end ? ENTER_YAW : EXIT_YAW",
+      "zamiana": "end ? 0 : EXIT_YAW",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: wejście obrócone o połowę",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "end ? ENTER_YAW : EXIT_YAW",
+      "zamiana": "end ? ENTER_YAW * 0.5 : EXIT_YAW",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: wejście obrócone trzy razy",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "end ? ENTER_YAW : EXIT_YAW",
+      "zamiana": "end ? ENTER_YAW * 3 : EXIT_YAW",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: głowa z klipu",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "head: Quaternion.Inverse(f.chest), ",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra głębokie jak w pliku",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "hips: f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "hips: f.hips",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra o połowę płycej",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "f.hips.scale(coverDepth(rig, clip, end) * 0.5)",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra trzy razy głębiej",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "f.hips.scale(coverDepth(rig, clip, end) * 3)",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: stopy zostają w powietrzu",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "if (low > 0) plantFeet(rig, under, Math.min(1, low));",
+      "zamiana": "void plantFeet, low, under;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra nie schodzą za szerokim krokiem",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "rig.body.position.y += Math.min(0, footUnder(rig) - under);",
+      "zamiana": "void under;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "karabin: obrót postoju bez granicy",
+      "plik": "packages/engine/src/renderer/clips/weapon-clips.ts",
+      "tekst": "chest: heldTurn(idle.chest), ",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "karabin: granica obrotu o połowę mniejsza",
+      "plik": "packages/engine/src/renderer/clips/weapon-clips.ts",
+      "tekst": "const HELD_TURN = 0.5;",
+      "zamiana": "const HELD_TURN = 0.25;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "karabin: granica obrotu trzy razy większa",
+      "plik": "packages/engine/src/renderer/clips/weapon-clips.ts",
+      "tekst": "const HELD_TURN = 0.5;",
+      "zamiana": "const HELD_TURN = 1.5;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: kolana nie prostują się do ziemi",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, lift);",
+      "zamiana": "void lift, thigh, knee;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: kolana prostują się do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, lift);",
+      "zamiana": "liftAnkle(rig, thigh, knee, lift * 0.5);",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
       ]
     }
   ]

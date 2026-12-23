@@ -12,7 +12,8 @@ import { LONG_GUN } from "../src/renderer/weapon-mount";
 const scene = new Scene(new NullEngine());
 const materials = new ToonMaterials(scene);
 export const DT = 1 / 60;
-const SHIN = new Vector3(0, -0.42, 0);
+/** The rig's own shin (`legLengths`). */
+const shin = (knee: CharacterRig["kneeL"]): Vector3 => new Vector3(0, (knee.position.y * 0.42) / 0.44, 0);
 
 export type Held = "nothing" | "pistol" | "rifle" | "fists" | "baton";
 
@@ -20,7 +21,7 @@ export const at = (r: CharacterRig, n: CharacterRig["wristR"], along: Vector3 = 
   r.root.computeWorldMatrix(true);
   return Vector3.TransformCoordinates(along, n.computeWorldMatrix(true));
 };
-export const ankles = (r: CharacterRig): [Vector3, Vector3] => [at(r, r.kneeL, SHIN), at(r, r.kneeR, SHIN)];
+export const ankles = (r: CharacterRig): [Vector3, Vector3] => [at(r, r.kneeL, shin(r.kneeL)), at(r, r.kneeR, shin(r.kneeR))];
 const lowest = (r: CharacterRig): number => Math.min(...ankles(r).map((a) => a.y));
 /** Where a node faces against the figure's front, degrees. */
 export const facing = (r: CharacterRig, n: CharacterRig["body"]): number => {
@@ -45,8 +46,8 @@ const nameFor = (prefix: string, i: number, of: number): string => {
 
 export interface Figure {
   readonly rig: CharacterRig;
-  /** One frame as the game draws it; an armed NPC in a fight aims all along. */
-  readonly frame: (speed?: number, crouch?: number, motion?: Parameters<typeof animateRig>[5]) => void;
+  /** One frame as the game draws it; an armed NPC in a fight aims all along, one hiding in cover or on its round does not (`aimed` 0). */
+  readonly frame: (speed?: number, crouch?: number, motion?: Parameters<typeof animateRig>[5], aimed?: number) => void;
   /** How far over the ground the lower foot is (m, negative under it), against the figure as built. */
   readonly foot: () => number;
 }
@@ -62,8 +63,8 @@ export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 
   rig.drawTarget = held !== "nothing";
   rig.snapDraw = true;
   const aim = held === "pistol" || held === "rifle" ? 1 : 0;
-  const frame: Figure["frame"] = (speed = 0, low = crouch, motion = {}) => {
-    animateRig(rig, speed, DT, low, { aim }, motion);
+  const frame: Figure["frame"] = (speed = 0, low = crouch, motion = {}, aimed = aim) => {
+    animateRig(rig, speed, DT, low, { aim: aimed }, motion);
     poseLegsFromClips(rig, { x: 0, z: 0 }, speed, DT, low);
     poseBodyFromClips(rig, speed, DT, low);
   };
