@@ -1,6 +1,6 @@
 """Tests of the built head (ADR-0132 E3b): numpy, scipy and Pillow, no Blender.
 
-    python3 -I tools/blender/characters/test/test_head.py     (all of it, about 100 s)
+    python3 -I tools/blender/characters/test/test_head.py     (all of it, about 3.5 min)
 
 Vitest (`tools/blender/test/characters.test.ts`) runs only `Parts`, a few seconds; CI has none of these libraries.
 """
@@ -31,7 +31,7 @@ CARD = os.path.join(HERE, 'chars', 'mori', 'karta.json')
 with open(CARD, encoding='utf-8') as fh:
     MORI = json.load(fh)
 G = MORI['glowa']
-OWN = ('canvas', 'cableplay', 'donor', 'face', 'glb', 'hair', 'hairpaint', 'head', 'headmesh', 'mech', 'openings', 'paint', 'sculpt')
+OWN = ('canvas', 'cableplay', 'collar', 'donor', 'face', 'glb', 'hair', 'hairpaint', 'head', 'headmesh', 'mech', 'openings', 'paint', 'sculpt')
 STRETCH = .36  # the cable's longest pull in the clips, measured .33
 
 
@@ -161,6 +161,70 @@ class Built(unittest.TestCase):
             prim = next(p for m in self.glb.json['meshes'] for p in m['primitives'] if self.glb.json['materials'][p['material']]['name'] == head.SLOTS[slot][0])
             t = self.glb.array(prim['indices']).reshape(-1, 3)
             self.assertTrue((t == np.concatenate([q.t + o for q, o in zip(own, at)])[:, ::-1]).all(), slot)
+
+    def in_file(self, slot):
+        """(the file's primitive, its mesh, the skin's joints by name, the slot's pieces as they stand one after another)."""
+        for number, mesh in enumerate(self.glb.json['meshes']):
+            for prim in mesh['primitives']:
+                if self.glb.json['materials'][prim['material']]['name'] == head.SLOTS[slot][0]:
+                    node = next(n for n in self.glb.json['nodes'] if n.get('mesh') == number)
+                    joints = [self.glb.json['nodes'][j]['name'] for j in self.glb.json['skins'][node['skin']]['joints']]
+                    return prim, number, joints, [q for q in self.pieces if q.slot == slot]
+
+    def test_every_expression_of_the_file_moves_its_own_shape(self):
+        """By way of VRM: the preset's bind, its target in the mesh, the points it moves."""
+        place = head.Placing(G)
+        groups = {g['presetName']: g['binds'] for g in self.glb.json['extensions']['VRM']['blendShapeMaster']['blendShapeGroups']}
+        for slot in ('skora', 'detal'):
+            prim, mesh, _, own = self.in_file(slot)
+            rest = place.local(self.glb.array(prim['attributes']['POSITION']).astype(float))
+            self.assertLess(np.abs(rest - np.concatenate([q.p for q in own])).max(), 1e-4)
+            for name in SHAPES:
+                bind, = groups[name]
+                self.assertEqual((bind['mesh'], bind['weight']), (mesh, 100), name)
+                moved = place.local((self.glb.array(prim['attributes']['POSITION']) + self.glb.array(prim['targets'][bind['index']]['POSITION'])).astype(float))
+                want = np.concatenate([q.morphs.get(name, q.p) for q in own])
+                self.assertLess(np.abs(moved - want).max(), 1e-4, (slot, name))
+                self.assertGreater(np.abs(want - rest).max(), .02, (slot, name))
+
+    def test_every_point_of_the_file_hangs_on_the_bones_the_card_names(self):
+        """The card's `szew_szyi` written out again: head 1 from y = .8, 0 at -5.5; the chest from -6, whole at -9.5; the neck the rest."""
+        skins = {n['mesh']: n['skin'] for n in self.glb.json['nodes'] if 'mesh' in n}
+        self.assertEqual(skins[0], skins[1])  # the neck and the shirt round it on one
+        smooth = lambda a, b, y: (lambda k: k * k * (3 - 2 * k))(((y - a) / (b - a)).clip(0, 1))
+        for slot in head.SLOTS:
+            prim, _, joints, own = self.in_file(slot)
+            at, share = (self.glb.array(prim['attributes'][k]) for k in ('JOINTS_0', 'WEIGHTS_0'))
+            got = {n: np.where(np.take(np.array(joints), at.astype(int)) == n, share, 0).sum(1) for n in (head.HEAD, head.NECK, head.CHEST)}
+            if slot == 'wlosy':  # the body's buffer: the hair stands first in it
+                got = {n: v[:sum(len(q.p) for q in own)] for n, v in got.items()}
+            top, y = [], np.concatenate([q.p[:, 1] for q in own])
+            for q in own:
+                top.append(np.asarray(q.bone, float) if not isinstance(q.bone, str) else np.ones(len(q.p)) if q.bone == 'head' else smooth(-5.5, .8, q.p[:, 1]))
+            top = np.concatenate(top)
+            low = np.concatenate([np.full(len(q.p), q.bone == 'skin' if isinstance(q.bone, str) else False) for q in own]) * smooth(-6., -9.5, y) * (1 - top)
+            for name, want in ((head.HEAD, top), (head.CHEST, low), (head.NECK, 1 - top - low)):
+                self.assertLess(np.abs(got[name] - want).max(), 1e-3, (slot, name))
+        cables = [q for q in self.pieces if q.name == 'kabel']  # and the cable's own numbers run from the housing to the skin
+        self.assertGreater(cables[0].bone[:4].min(), .99)
+        for cable, port in zip(cables[1:], G['kabel']['do']):
+            self.assertAlmostEqual(cable.bone[-1], float(smooth(-5.5, .8, np.array(G['porty'][port][1]))), places=6)
+            self.assertLess(cable.bone[-1], .3)
+
+    def test_the_teeth_stand_just_behind_the_upper_lip(self):
+        place = head.Placing(G)
+        lip = self.face.lips[0][1:-1]
+        prim, _, _, own = self.in_file('detal')
+        first = sum(len(q.p) for q in own[:next(i for i, q in enumerate(own) if q.name == 'zeby')])
+        teeth, skin = prim, self.in_file('skora')[0]
+        for name in (None, *VOWELS):
+            q = []
+            for p in (teeth, skin):
+                v = self.glb.array(p['attributes']['POSITION']).astype(float)
+                q.append(place.local(v if name is None else v + self.glb.array(p['targets'][SHAPES.index(name)]['POSITION'])))
+            back = q[1][lip][:, 2] - q[0][first:first + 2 * len(lip)][:, 2].reshape(2, -1)
+            self.assertGreater(back.min(), .2, name)
+            self.assertLess(back[:, len(lip) // 2].max(), .4, name)
 
     def at(self, piece, shape, k):
         """The piece's points at `k` of a shape, as the engine blends them."""
