@@ -57,7 +57,6 @@ const categoryLabel = (t: Translate, c: ItemCategory): string => (hasLabel(c) ? 
 
 const IMPLANTS = (Object.keys(CYBERWARE_CATALOG) as CyberwareId[]).filter((id) => CYBERWARE_CATALOG[id].price > 0);
 
-
 /** The level of a piece for the price functions, when it has one (ADR-0059). */
 const levelOf = (item: TradeItemVm): { level?: number } => (item.level === undefined ? {} : { level: item.level });
 

@@ -14,7 +14,7 @@ export const Toasts = () => {
     <div className={`toasts${talking ? " toasts--talk" : ""}${briefing ? " toasts--brief" : ""}`} aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast toast--${t.kind}`}>
-          <span className="toast__icon">{ICON[t.kind]}</span>
+          <span className="toast__icon" aria-hidden="true">{ICON[t.kind]}</span>
           <div>
             <div className="toast__title">
               {text(t.title)}

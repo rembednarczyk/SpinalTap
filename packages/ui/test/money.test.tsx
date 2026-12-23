@@ -44,9 +44,10 @@ describe("money (G-2023)", () => {
     expect(screen.getByTestId("eddies").textContent).toBe("1\u00a0240\u00a0zł");
   });
 
-  it("marks a money toast with zł", () => {
+  it("marks a money toast with zł, for the eye only: the text already says it aloud", () => {
     mount(<Toasts />, { toasts: [{ id: 1, kind: "money", title: "Transfer", text: "+24\u00a0zł" }] });
     expect(document.querySelector(".toast__icon")?.textContent).toBe("zł");
+    expect(document.querySelector(".toast__icon")?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("lists money in a bag as an amount, not as a thing times a number", () => {
