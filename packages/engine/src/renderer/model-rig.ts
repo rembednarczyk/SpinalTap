@@ -1,7 +1,7 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./characters";
 import { FingerCurl } from "./finger-curl";
-import { FINGERS_OF_HAND } from "./clips/finger-table";
+import { BENDS_OF_HAND } from "./clips/finger-table";
 import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
@@ -283,7 +283,7 @@ export class HumanoidRetarget {
   private poseFingers(dt: number): void {
     if (this.fingers.length === 0) return;
     this.shown.follow(this.rig, dt);
-    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * FINGERS_OF_HAND.length);
+    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * BENDS_OF_HAND.length);
   }
 
   /**

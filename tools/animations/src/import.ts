@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
 import { LEG_JOINTS, type LegClip, type LegJoint, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
-import { type FingerRows, type HandPoints, amounts, fingerClipsModule, fingerRow, flexion, keptFingers, mirroredFingers } from "./finger-math.ts";
+import { type FingerRows, type HandPoints, bendsOf, fingerClipsModule, fingerRow, keptFingers, mirroredFingers } from "./finger-math.ts";
 
 /*
  * `node tools/animations/src/import.ts <dir>`: reads the clips of `manifest.json` from `<dir>` (the
@@ -53,7 +53,7 @@ interface Sampled {
   readonly hipsEnd: readonly [number, number, number];
   /** Each point in the bind pose. */
   readonly bind: ReadonlyMap<string, readonly number[]>;
-  /** Per frame, how far the ten fingers are bent (`amounts`). */
+  /** Per frame, how far both hands' fingers are bent (`bendsOf`). */
   readonly fingers: readonly (readonly number[])[];
 }
 
@@ -84,8 +84,8 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
   // Bends are the same whichever way the figure faces: read as they stand in the file.
   const at = (k: string): [number, number, number] => node(k).getWorldPosition(new THREE.Vector3()).toArray();
   const hand = (side: "Left" | "Right"): HandPoints => ({ wrist: at(side === "Left" ? "wristL" : "wristR"), fingers: FINGERS.map((f) => [1, 2, 3, 4].map((i) => at(`${side}Hand${f}${i}`))) });
-  const bent = (): number[] => [...flexion(hand("Left"), 1), ...flexion(hand("Right"), -1)];
-  const straight = bent();
+  const straight = { Left: hand("Left"), Right: hand("Right") };
+  const bent = (): number[] => [...bendsOf(hand("Left"), straight.Left, 1), ...bendsOf(hand("Right"), straight.Right, -1)];
   const fingers: number[][] = [];
   const mixer = new THREE.AnimationMixer(group);
   mixer.clipAction(clip).play();
@@ -119,14 +119,13 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
     pose(from + (f * cycle) / frames);
     for (const k of Object.keys(points)) paths.get(k)!.push(...where(k));
     for (const k of Object.keys(TURNS) as (keyof typeof TURNS)[]) turns[k].push(...turn(k));
-    fingers.push(amounts(bent(), straight));
+    fingers.push(bent());
   }
   pose(from + cycle - 1e-4);
   return { cycle, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt, fingers };
 };
 
 const pick = <K extends string>(s: Sampled, keys: readonly K[]): Record<K, readonly number[]> => Object.fromEntries(keys.map((k) => [k, s.paths.get(k)!])) as Record<K, readonly number[]>;
-
 
 const dir = process.argv[2];
 if (!dir) throw new Error("usage: node tools/animations/src/import.ts <dir with the unzipped packs> [--only name,name]");

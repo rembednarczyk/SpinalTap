@@ -11,7 +11,7 @@ const ROWS = new Map<readonly number[], readonly number[]>();
 for (const [name, row] of Object.entries(FINGER_CLIPS.body)) ROWS.set(BODY_CLIPS[name as keyof typeof BODY_CLIPS].arms, row);
 for (const [name, row] of Object.entries(FINGER_CLIPS.legs)) ROWS.set(LEG_CLIPS[name as keyof typeof LEG_CLIPS].legs, row);
 
-/** The ten fingers at `x` frames of the clip whose arms (or, a leg clip's, legs) are `of`; undefined for one without. */
+/** Both hands' fingers at `x` frames of the clip whose arms (or, a leg clip's, legs) are `of`; undefined for one without. */
 export const sampleFingers = (of: readonly number[], frames: number, x: number): readonly number[] | undefined => {
   const row = ROWS.get(of);
   return row && fingersAt(row, frames, x);

@@ -3,18 +3,18 @@ import { BOTH_HANDS, FIST_DEGREES } from "./clips/finger-table";
 
 /*
  * What the fingers of a figure do (G-2017), as `finger-table.ts` counts them: 0 straight .. 1 a fist,
- * the left hand's thumb to little finger, then the right's. A free hand's fingers (`rig.hands.fingers`) go
+ * the left hand's `BENDS_OF_HAND` (the thumb's root, then thumb to little finger), then the right's. A free hand's fingers (`rig.hands.fingers`) go
  * with its arm: at ease under the walk, and where a clip lays the arm, the clip's as far as it lays it.
  * A hand that holds something (`rig.hands.hold`) closes on it as far as `rig.hands.fist` says, whatever the clip
  * does. Laid anew each frame; the dressed model shows them (`FingersShown`).
  */
 
-/** A hand hanging at ease: the index bent least, the little finger most, the left not quite as the right. */
-export const AT_EASE: readonly number[] = [0.45, 0.2, 0.29, 0.36, 0.42, 0.5, 0.24, 0.32, 0.38, 0.45];
+/** A hand hanging at ease: the index bent least, the little finger most, the thumb beside the palm, the left not quite as the right. */
+export const AT_EASE: readonly number[] = [0.7, 0.5, 0.2, 0.29, 0.36, 0.42, 0.66, 0.55, 0.24, 0.32, 0.38, 0.45];
 /** Running without a clip for it: loosely closed. */
-export const RUNNING: readonly number[] = [0.5, 0.7, 0.78, 0.82, 0.86, 0.55, 0.74, 0.8, 0.84, 0.89];
+export const RUNNING: readonly number[] = [0.6, 0.5, 0.7, 0.78, 0.82, 0.86, 0.56, 0.55, 0.74, 0.8, 0.84, 0.89];
 /** Out cold or dead: slack, half open. */
-export const LIMP: readonly number[] = [0.28, 0.26, 0.34, 0.41, 0.46, 0.32, 0.22, 0.31, 0.38, 0.44];
+export const LIMP: readonly number[] = [0.65, 0.4, 0.26, 0.34, 0.41, 0.46, 0.6, 0.44, 0.22, 0.31, 0.38, 0.44];
 
 const HAND = BOTH_HANDS / 2;
 const toward = (rig: CharacterRig, side: 0 | 1, to: readonly number[], w: number): void => {
@@ -67,6 +67,8 @@ export const fingerTarget = (rig: CharacterRig, i: number): number => {
 
 /** Fastest a finger bends, in degrees a second (its joints summed): 22 a frame at 60 a second (25 is the most, and `FingerCurl` rounds by 2), a hand closes in some 0.17 s. */
 export const FINGER_SPEED = 1320;
+/** Degrees each value's whole finger bends at a full fist: the thumb's root and its outer joints share its speed. */
+const WHOLE_DEGREES = FIST_DEGREES.map((d, i) => (i < 2 ? FIST_DEGREES[0]! + FIST_DEGREES[1]! : d));
 
 /** The fingers as shown, following the rig's no faster than `FINGER_SPEED`: a weapon drawn or a clip cut to another snaps nothing. */
 export class FingersShown {
@@ -77,7 +79,7 @@ export class FingersShown {
     for (let i = 0; i < BOTH_HANDS; i++) {
       const to = fingerTarget(rig, i);
       const at = this.values[i];
-      const most = (FINGER_SPEED / FIST_DEGREES[i % HAND]!) * dt;
+      const most = (FINGER_SPEED / WHOLE_DEGREES[i % HAND]!) * dt;
       this.values[i] = at === undefined || Math.abs(to - at) <= most ? to : at + Math.sign(to - at) * most;
     }
   }

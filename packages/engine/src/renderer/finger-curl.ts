@@ -1,6 +1,6 @@
 import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
 
-import { type Finger, FINGERS_OF_HAND, FINGER_BEND } from "./clips/finger-table";
+import { BENDS_OF_HAND, type Finger, FINGERS_OF_HAND, FINGER_BEND, bendOf } from "./clips/finger-table";
 
 /** The finest a finger's bend goes by, of a full fist: some 2 degrees over its three joints. */
 const BEND_STEP = 0.01;
@@ -35,8 +35,8 @@ export class FingerCurl {
   private readonly parentBack = new Matrix();
   private readonly bending = new Quaternion();
   private last = "";
-  /** Each finger's bend as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
-  private readonly bent = FINGERS_OF_HAND.map(() => -1);
+  /** Each of `BENDS_OF_HAND` as last set by `bend`, in `BEND_STEP`s; -1 after anything else set it. */
+  private readonly bent = BENDS_OF_HAND.map(() => -1);
 
   private constructor(private readonly joints: readonly Joint[]) {}
 
@@ -89,13 +89,13 @@ export class FingerCurl {
   }
 
   /**
-   * Each finger its own bend (`finger-pose.ts`): `values` from `at` on, thumb to little finger,
+   * Each finger its own bend (`finger-pose.ts`): `values` from `at` on, a hand's `BENDS_OF_HAND`,
    * 0 the bind pose .. 1 a fist. A finger moved by less than a `BEND_STEP` keeps its joints.
    */
   bend(values: readonly number[], at = 0): void {
     this.last = "";
     let changed = 0;
-    for (let i = 0; i < FINGERS_OF_HAND.length; i++) {
+    for (let i = 0; i < BENDS_OF_HAND.length; i++) {
       const step = Math.round(values[at + i]! / BEND_STEP);
       if (step === this.bent[i]) continue;
       this.bent[i] = step;
@@ -103,7 +103,7 @@ export class FingerCurl {
     }
     if (changed === 0) return;
     for (const j of this.joints) {
-      const i = FINGERS_OF_HAND.indexOf(j.finger);
+      const i = bendOf(j.finger, j.at);
       if (changed & (1 << i)) this.turnJoint(j, this.bent[i]! * BEND_STEP);
     }
   }

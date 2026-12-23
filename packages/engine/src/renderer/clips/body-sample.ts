@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import { mixFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import { sampleFingers } from "./finger-sample";
+import { BOTH_HANDS } from "./finger-table";
 
 /** A body clip at one moment (ADR-0090 stage 2), mixed between its two nearest frames. */
 export interface BodyFrame {
@@ -14,7 +15,7 @@ export interface BodyFrame {
   readonly gun: number;
   /** The handle in the right fist, a unit direction in the chest's frame (clips with a weapon, `BodyClip.grip`). */
   readonly grip?: readonly number[];
-  /** The ten fingers, 0 straight .. 1 a fist (`finger-table.ts`); absent for a clip without them: at ease. */
+  /** Both hands' fingers, 0 straight .. 1 a fist (`finger-table.ts`); absent for a clip without them: at ease. */
   readonly fingers?: readonly number[] | undefined;
 }
 
@@ -75,6 +76,6 @@ export const mirrorFrame = (f: BodyFrame): BodyFrame => {
     arms: half(f.arms, 9),
     legs: half(f.legs, 12),
     gun: f.gun,
-    fingers: f.fingers && [...f.fingers.slice(5), ...f.fingers.slice(0, 5)],
+    fingers: f.fingers && [...f.fingers.slice(BOTH_HANDS / 2), ...f.fingers.slice(0, BOTH_HANDS / 2)],
   };
 };

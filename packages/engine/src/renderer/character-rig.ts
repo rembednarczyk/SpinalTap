@@ -136,7 +136,7 @@ export interface RigHands {
   readonly fist: [number, number];
   /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says. */
   readonly hold: [number, number];
-  /** The free hands' fingers, 0 straight .. 1 a fist: the left's thumb to little finger, then the right's. */
+  /** The free hands' fingers, 0 straight .. 1 a fist: the left's `BENDS_OF_HAND`, then the right's. */
   readonly fingers: number[];
 }
 

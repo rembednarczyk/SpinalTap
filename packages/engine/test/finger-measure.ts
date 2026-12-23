@@ -1,6 +1,6 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { EntityId, Transform } from "@seki/core";
-import { Quaternion, Scene, Vector3 } from "../src/babylon";
+import { Quaternion, Scene, type TransformNode, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
@@ -12,7 +12,11 @@ import { readModelFile, serveModels } from "./game-models";
 /** Measuring the fingers of the game's models (G-2017): how far each is bent from the file's own bind pose. */
 
 export const GAME = JSON.parse(new TextDecoder().decode(readModelFile("manifest.json"))) as CharacterModelManifest;
-export const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Little"] as const;
+const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Little"] as const;
+/** What bends on a hand, as `BENDS_OF_HAND`: its bone and the joints of it. */
+const BENDS = [["Thumb", [1]], ["Thumb", [2, 3]], ["Index", [1, 2, 3]], ["Middle", [1, 2, 3]], ["Ring", [1, 2, 3]], ["Little", [1, 2, 3]]] as const;
+/** The name of value `i` of both hands' (`bentOf`, `rig.hands.fingers`). */
+export const bendName = (i: number): string => `${i < BENDS.length ? "left" : "right"} ${["thumb's root", ...FINGERS][i % BENDS.length]}`;
 export const STAND: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
 export const fingerStage = (followed: EntityId = 999) => {
@@ -50,11 +54,11 @@ const bindOf = (url: string): Map<string, Quaternion> => {
   return out;
 };
 
-/** Degrees each finger is bent from the bind pose, its joints summed (the thumb's two outer ones): the left hand's thumb to little finger, then the right's. */
+/** Degrees each of `BENDS_OF_HAND` is bent from the bind pose, its joints summed: the left hand's, then the right's. */
 export const bentOf = (scene: Scene, id: EntityId, url: string): number[] =>
   (["L", "R"] as const).flatMap((s) =>
-    FINGERS.map((f) =>
-      (f === "Thumb" ? [2, 3] : [1, 2, 3]).reduce((sum, i) => {
+    BENDS.map(([f, joints]) =>
+      joints.reduce((sum, i) => {
         const bone = `J_Bip_${s}_${f}${i}`;
         const q = scene.getTransformNodeByName(`e${id}-m-${bone}`)!.rotationQuaternion!;
         const turned = Quaternion.Inverse(bindOf(url).get(bone)!).multiply(q);
@@ -62,3 +66,19 @@ export const bentOf = (scene: Scene, id: EntityId, url: string): number[] =>
       }, 0),
     ),
   );
+
+/** How far to the thumb's side of the hand's middle line its tip is, over the wrist to the middle knuckle: the left hand's, the right's. */
+export const thumbsAside = (scene: Scene, id: EntityId): [number, number] => {
+  const side = (s: "L" | "R"): number => {
+    const bone = (name: string): TransformNode => scene.getTransformNodeByName(`e${id}-m-J_Bip_${s}_${name}`)!;
+    const at = (n: TransformNode): Vector3 => n.computeWorldMatrix(true).getTranslation();
+    const wrist = at(bone("Hand"));
+    const hand = at(bone("Middle1")).subtract(wrist);
+    const along = hand.normalizeToNew();
+    const across = at(bone("Index1")).subtract(at(bone("Little1")));
+    across.subtractInPlace(along.scale(Vector3.Dot(across, along))).normalize();
+    const tip = bone("Thumb3").getChildren((n): n is TransformNode => "position" in n, true)[0]!;
+    return Vector3.Dot(at(tip).subtract(wrist), across) / hand.length();
+  };
+  return [side("L"), side("R")];
+};
