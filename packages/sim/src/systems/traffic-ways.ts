@@ -1,8 +1,11 @@
 /**
- * Points of vehicles' ways ahead read against each other (`traffic-system`'s `onItsWay`, the
- * crossing rule and `crowded`): plain loops, no arrays nor closures made on the hot path (ADR-0133 P2b2).
+ * Points of vehicles' ways ahead read against each other (`traffic-yield`'s `onItsWay` and
+ * crossing rule, `traffic-spawn`'s `crowded`): plain loops, no arrays nor closures made on the hot path (ADR-0133 P2b2).
  */
 type Pt = { x: number; z: number };
+
+/** How far apart two places are on the map (m). */
+export const flat = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.z - b.z);
 
 /**
  * `Math.hypot` of the two legs `>= d`, read from one axis first: `Math.hypot` is never under the larger of its two
