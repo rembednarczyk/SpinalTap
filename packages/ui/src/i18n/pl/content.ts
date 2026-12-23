@@ -40,7 +40,7 @@ export const plContent = {
   "prompt.pickup.data": "Zgraj dane Tessen",
   "prompt.metro": "Bilet",
   "prompt.help": "Pomóż",
-  "prompt.tip": "Wrzuć kredyty",
+  "prompt.tip": "Wrzuć parę złotych",
   "prompt.ticket": "Kup bilet",
   "prompt.ticket.seat": "Zajmij miejsce",
   "prompt.seat.stand": "Wstań",

@@ -113,7 +113,7 @@ describe("loot loop: kill, bag, take, save, load (plan E6)", () => {
     const panel = ui.getState().loot!;
     expect(panel.key).toBe("loot:guard");
     expect(panel.owner).toBe("body");
-    expect(panel.lines[0]).toMatchObject({ kind: "eddies", label: "€$", qty: eddies });
+    expect(panel.lines[0]).toMatchObject({ kind: "eddies", label: "zł", qty: eddies });
     expect(session.inControl).toBe(false);
     expect(await session.saves.saveAsync("slot-1")).toBe(false);
 

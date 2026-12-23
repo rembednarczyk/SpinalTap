@@ -96,7 +96,7 @@ HANA: Paczkę już mam. Po pieniądze idź do Kaito, to jego kurs.
     HANA: Oyaji żyje. Już narzeka, że nikt mu nie pomoże zbierać towaru z ziemi.
 }
 ~ complete_contract()
-HANA: {contract_reward} eddies, tak jak się umawiałyśmy.
+HANA: {contract_reward} zł, tak jak się umawiałyśmy.
 { civilians_stance == "friendly":
     HANA: Ludzie z targu zaczynają o tobie mówić. Na razie dobrze.
 }

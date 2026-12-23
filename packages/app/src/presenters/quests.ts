@@ -1,10 +1,10 @@
-import { CONTRACT_KINDS, type Contract, FACTIONS, QUEST_DEFINITIONS, type QuestDefinition, contractClearedNote, contractFailureNote, contractKind } from "@seki/core";
-import { type Translate, type TranslateText, translate, translateText } from "@seki/ui";
+import { CONTRACT_KINDS, type Contract, FACTIONS, type Locale, QUEST_DEFINITIONS, type QuestDefinition, contractClearedNote, contractFailureNote, contractKind } from "@seki/core";
+import { type Translate, type TranslateText, money, translate, translateText } from "@seki/ui";
 import { returnForPay } from "../journal";
 import type { Presenter } from "./context";
 
 /** Body of the "new contract" toast: what is at stake and what it pays. */
-const acceptedText = (t: Translate, c: Contract): string => t(`quest.accepted.${contractKind(c)}`, { targets: c.targets, pay: t("quest.pay", { reward: c.reward }) });
+const acceptedText = (t: Translate, locale: Locale, c: Contract): string => t(`quest.accepted.${contractKind(c)}`, { targets: c.targets, pay: t("quest.pay", { reward: money(locale, c.reward) }) });
 
 /**
  * The side quest a step reached has just started (ADR-0108, stage 1): its first step, of a quest
@@ -34,7 +34,7 @@ export const presentQuests: Presenter = ({ bus, render, audio, ui, toast }) => {
       audio.play("quest-update");
     }),
     bus.on("ContractAccepted", (e) => {
-      toast("quest", t("quest.contractNew", { kind: t(CONTRACT_KINDS[contractKind(e.contract)].title) }), acceptedText(t, e.contract));
+      toast("quest", t("quest.contractNew", { kind: t(CONTRACT_KINDS[contractKind(e.contract)].title) }), acceptedText(t, locale(), e.contract));
       audio.play("quest-update");
     }),
     bus.on("ContractCleared", (e) => {

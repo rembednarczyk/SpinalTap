@@ -96,7 +96,7 @@ HANA: I've got the package already. Go to Kaito for the money, it's his run.
     HANA: Oyaji's alive. Already moaning that nobody will help him pick his stock up off the ground.
 }
 ~ complete_contract()
-HANA: {contract_reward} eddies, like we agreed.
+HANA: {contract_reward} zlotys, like we agreed.
 { civilians_stance == "friendly":
     HANA: The market people are starting to talk about you. So far, the good kind.
 }

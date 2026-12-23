@@ -144,7 +144,7 @@ describe("Hana (M4, market)", () => {
     expect(commands).toEqual([]);
     const paid = runtime.start("hana", domain({ active: retrieve("cleared"), ...rep({ civilians: 20 }) }));
     expect(commands).toEqual([{ type: "complete-contract" }]);
-    expect(text(paid)).toContain("470 eddies");
+    expect(text(paid)).toContain("470\u00a0zł");
     expect(text(paid)).toContain("Ludzie z targu zaczynają o tobie mówić");
     expect(paid.choices.map((c) => c.text)).toContain("Co trzeba odzyskać?");
     expect(text(runtime.start("hana", domain({ active: protect("cleared") })))).toContain("Oyaji żyje");

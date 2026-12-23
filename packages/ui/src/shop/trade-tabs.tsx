@@ -36,7 +36,7 @@ import {
   stockName,
   stockPrice,
 } from "@seki/core";
-import { formatNumber, useLocale } from "../i18n/number";
+import { money, useLocale } from "../i18n/number";
 import type { Translate } from "../i18n/t";
 import { useT, useText } from "../i18n/use-t";
 import { ItemDefIcon, ItemIcon } from "../icons/item-icon";
@@ -58,7 +58,6 @@ const categoryLabel = (t: Translate, c: ItemCategory): string => (hasLabel(c) ? 
 
 const IMPLANTS = (Object.keys(CYBERWARE_CATALOG) as CyberwareId[]).filter((id) => CYBERWARE_CATALOG[id].price > 0);
 
-const eur = (locale: Locale, n: number) => `${formatNumber(locale, n)} €$`;
 
 /** The level of a piece for the price functions, when it has one (ADR-0059). */
 const levelOf = (item: TradeItemVm): { level?: number } => (item.level === undefined ? {} : { level: item.level });
@@ -152,7 +151,7 @@ const ImplantOffer = ({ id, terms }: { readonly id: CyberwareId; readonly terms:
               ? t("shop.overLimit")
               : keepsDeck
                 ? t("shop.noRoom")
-                : t("shop.implant", { price: eur(locale, price) })}
+                : t("shop.implant", { price: money(locale, price) })}
       </button>
     </article>
   );
@@ -214,7 +213,7 @@ const StockOffer = ({ entry, terms }: { readonly entry: StockEntry; readonly ter
           for (let n = 0; n < qty; n++) intents.buyItem(entry.item);
         }}
       >
-        {locked ? t("shop.locked") : qty > 1 ? t("shop.buyQty", { qty, price: eur(locale, price * qty) }) : t("shop.buy", { price: eur(locale, price) })}
+        {locked ? t("shop.locked") : qty > 1 ? t("shop.buyQty", { qty, price: money(locale, price * qty) }) : t("shop.buy", { price: money(locale, price) })}
       </button>
     </article>
   );
@@ -235,7 +234,7 @@ const BackpackOffer = ({ terms }: { readonly terms: ShopTerms }) => {
       <p className="shop__desc">{t("shop.backpack.desc")}</p>
       {locked && <LockedWhy />}
       <button type="button" className="shop__buy" disabled={price === null || locked || eddies < price} onClick={() => intents.upgradeBackpack()}>
-        {price === null ? t("shop.backpack.max") : locked ? t("shop.locked") : t("shop.buy", { price: eur(locale, price) })}
+        {price === null ? t("shop.backpack.max") : locked ? t("shop.locked") : t("shop.buy", { price: money(locale, price) })}
       </button>
     </article>
   );
@@ -267,11 +266,11 @@ const SellLine = ({ item, terms }: { readonly item: TradeItemVm; readonly terms:
       </span>
       {blocked === null && <QuantityField value={qty} max={item.qty} onChange={setQty} />}
       <button type="button" className="shop__buy" disabled={blocked !== null} onClick={() => intents.sellItem(item.ref, qty)}>
-        {blocked ?? (qty > 1 ? t("shop.sellQty", { qty, price: eur(locale, unit * qty) }) : t("shop.sell", { price: eur(locale, unit) }))}
+        {blocked ?? (qty > 1 ? t("shop.sellQty", { qty, price: money(locale, unit * qty) }) : t("shop.sell", { price: money(locale, unit) }))}
       </button>
       {blocked === null && item.qty > 1 && (
         <button type="button" className="shop__buy" onClick={() => intents.sellItem(item.ref, item.qty)}>
-          {t("shop.sellAll", { price: eur(locale, unit * item.qty) })}
+          {t("shop.sellAll", { price: money(locale, unit * item.qty) })}
         </button>
       )}
     </li>
@@ -323,7 +322,7 @@ export const RepairTab = ({ terms }: { readonly terms: ShopTerms }) => {
                 {quote.parts > 0 && ` · ${t("shop.repair.partsUsed", { count: quote.parts })}`}
               </span>
               <button type="button" className="shop__buy" disabled={locked || eddies < quote.price} onClick={() => intents.repairItem(item.key, parts)}>
-                {locked ? t("shop.locked") : t("shop.repair", { price: eur(locale, quote.price) })}
+                {locked ? t("shop.locked") : t("shop.repair", { price: money(locale, quote.price) })}
               </button>
             </li>
           );
@@ -360,7 +359,7 @@ const BagImplant = ({ item, terms }: { readonly item: TradeItemVm & { defId: Cyb
       </span>
       <CapacityCost fit={fit} />
       <button type="button" className="shop__buy" disabled={installed || locked || eddies < fee || fit.over} onClick={() => intents.installCyberwareItem(item.key)}>
-        {installed ? t("shop.alreadyInstalled") : locked ? t("shop.locked") : fit.over ? t("shop.overLimit") : t("shop.mount", { price: eur(locale, fee) })}
+        {installed ? t("shop.alreadyInstalled") : locked ? t("shop.locked") : fit.over ? t("shop.overLimit") : t("shop.mount", { price: money(locale, fee) })}
       </button>
     </li>
   );

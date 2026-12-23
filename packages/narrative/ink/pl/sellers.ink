@@ -278,7 +278,7 @@ LADA: Syntetyki tanio. Prawdziwe jedzenie jest na górze, w food hallu, i kosztu
 = v3
 ~ seller_voice = 3
 -> seller_open("met_seller_synth_food_3") ->
-LADA: Gorąca woda za darmo, reszta za kredyty.
+LADA: Gorąca woda za darmo, reszta za złotówki.
 -> talk
 
 = v4
@@ -593,7 +593,7 @@ LADA: Chrom z gwarancją, chrom bez gwarancji. Różnica w cenie i w spaniu.
     - seller_voice == 2:
         LADA: Kliniki Kagami otwierają filie w każdej dzielnicy. U nich za darmo, jeśli podpiszesz zgodę. Nikt nie czyta zgody.
     - else:
-        LADA: W Neon Koi barman zbiera plotki lepiej niż ja wszczepy. Spytaj go o ripperdoków ze Starego Miasta.
+        LADA: W Neon Koi barman zbiera plotki lepiej niż ja wszczepy. Spytaj go o felczerów ze Starego Miasta.
     }
     -> talk
 + { not seller_self } [A ty? Długo za tą ladą? #tone:optional]
@@ -625,7 +625,7 @@ LADA: Chrom z gwarancją, chrom bez gwarancji. Różnica w cenie i w spaniu.
 = v1
 ~ seller_voice = 1
 -> seller_open("met_seller_crypto_1") ->
-LADA: Kantor. Kredyty, złoto, tokeny korporacji. Złotówki tylko na pamiątkę.
+LADA: Kantor. Kredyty korporacji, tokeny, złoto. Wchodzi, co kto ma, wychodzą złote.
 -> talk
 
 = v2
@@ -643,7 +643,7 @@ LADA: Kurs dnia na ekranie, kurs dla ciebie w mojej głowie.
 = v4
 ~ seller_voice = 4
 -> seller_open("met_seller_crypto_4") ->
-LADA: Kredyty za gotówkę, gotówka za kredyty. Uczciwie, jak na galerię.
+LADA: Kredyty na złote, złote na kredyty. Uczciwie, jak na galerię.
 -> talk
 
 = talk
@@ -652,13 +652,13 @@ LADA: Kredyty za gotówkę, gotówka za kredyty. Uczciwie, jak na galerię.
     SEKI: Po ile dziś kredyty?
     {
     - seller_voice == 1:
-        LADA: Kredyty Tessen idą w górę, odkąd na Nabrzeżu znowu pracują na trzy zmiany. Tokeny Kagami lepiej trzymać, niż sprzedawać.
+        LADA: Kredyty Tessen idą w górę, odkąd na Nabrzeżu znowu pracują na trzy zmiany. Tokeny Kagami wymień na złote dziś. Jutro mogą zostać na pamiątkę.
     - seller_voice == 2:
         LADA: Portfele na chipie, sejfy w chmurze, które nie są w żadnej chmurze, tylko w piwnicy.
     - seller_voice == 3:
-        LADA: Kredyty, punkty lojalnościowe galerii, bony na obiad w food hallu. Wymieniam wszystko na wszystko.
+        LADA: Kredyty, punkty lojalnościowe galerii, bony na obiad w food hallu. Wszystko na złote, bo nic innego nie przyjmą ci w piekarni.
     - else:
-        LADA: Złoto w sztabkach po gramie. Lubelska klasyka: każdy ma trochę i nikt się nie chwali.
+        LADA: Złoto kupuję po gramie, płacę w złotych. Lubelska klasyka: każdy ma trochę i nikt się nie chwali.
     }
     -> talk
 + { not seller_gossip } [Co słychać w okolicy? #tone:optional]
@@ -672,7 +672,7 @@ LADA: Kredyty za gotówkę, gotówka za kredyty. Uczciwie, jak na galerię.
     - seller_voice == 3:
         LADA: Bankomat przy wejściu od Świętoduskiej czasem wypłaca dwa razy. Kolejka ustawia się od piątej rano.
     - else:
-        LADA: Fixer z Neon Koi płaci swoim w kredytach, nie w gotówce. Ślad zostaje, ale tylko u niego.
+        LADA: Fixer z Neon Koi płaci swoim w złotych, nigdy w kredytach. Ślad zostaje, ale tylko u niego.
     }
     -> talk
 + { not seller_self } [A ty? Długo za tą ladą? #tone:optional]

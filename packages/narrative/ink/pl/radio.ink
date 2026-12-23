@@ -13,7 +13,7 @@ KASS: Dzwoni słuchacz ze Starego Miasta. Mówi, że automat z napojami zaczął
 -> END
 
 === radio_drift_3 ===
-REKLAMA: Ripperdok Neon Express! Implanty w czterdzieści minut albo zwrot pieniędzy! Zwrot pieniędzy nie obejmuje kończyn.
+REKLAMA: Felczer Neon Express! Implanty w czterdzieści minut albo zwrot pieniędzy! Zwrot pieniędzy nie obejmuje kończyn.
 -> END
 
 === radio_drift_4 ===

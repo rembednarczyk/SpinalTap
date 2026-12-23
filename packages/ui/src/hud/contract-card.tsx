@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { ContractBadge, Locale } from "@seki/core";
-import { formatNumber, useLocale } from "../i18n/number";
+import type { ContractBadge } from "@seki/core";
+import { money, moneyDelta, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
 import type { ContractIntents } from "../intents";
 import type { ContractDebriefVm } from "../store/ui-store";
@@ -21,8 +21,6 @@ export const BadgeIcon = ({ badge }: { badge: ContractBadge }) => (
     <path d={BADGE_ICON[badge]} />
   </svg>
 );
-
-const money = (locale: Locale, n: number) => `${formatNumber(locale, n)} €$`;
 
 /** "m:ss". */
 export const formatSeconds = (s: number): string => {
@@ -60,21 +58,21 @@ const DebriefPay = ({ debrief }: { debrief: ContractDebriefVm }) => {
         <>
           <div>
             <dt>{t("debrief.bonus")}</dt>
-            <dd>{debrief.bonus > 0 ? `+${money(locale, debrief.bonus)}` : "—"}</dd>
+            <dd>{debrief.bonus > 0 ? moneyDelta(locale, debrief.bonus) : "—"}</dd>
           </div>
           <div>
             <dt>
               {t("debrief.styleBonus")}
               {debrief.fixer ? ` (${debrief.fixer})` : ""}
             </dt>
-            <dd>{debrief.styleBonus > 0 ? `+${money(locale, debrief.styleBonus)}` : "—"}</dd>
+            <dd>{debrief.styleBonus > 0 ? moneyDelta(locale, debrief.styleBonus) : "—"}</dd>
           </div>
         </>
       )}
       {(debrief.deductions ?? []).map((d) => (
         <div key={d.label} className="debrief__deduction" data-testid="debrief-deduction">
           <dt>{t("debrief.deduction", { item: tx(d.label) })}</dt>
-          <dd>−{money(locale, d.amount)}</dd>
+          <dd>{moneyDelta(locale, -d.amount)}</dd>
         </div>
       ))}
       {debrief.seconds !== null && (

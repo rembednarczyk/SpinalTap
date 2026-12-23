@@ -73,7 +73,7 @@ describe("inventory and character screen in both languages", () => {
     expect(DEFAULT_SETTINGS.locale).toBe("en");
     const store = mount({ characterTab: "inventory" });
     expect(screen.getAllByRole("tab").slice(0, 5).map((t) => t.textContent)).toEqual(["InventoryI", "SheetTab", "ProgressK", "JournalJ", "MapM"]);
-    expect(screen.getByTestId("menu-eddies").textContent).toBe("€$ 12,345");
+    expect(screen.getByTestId("menu-eddies").textContent).toBe("12,345\u00a0zł");
     expect(screen.getByRole("button", { name: /Sort: category/ })).toBeTruthy();
     fireEvent.click(cell("oni44"), { timeStamp: 1000 });
     expect(screen.getByTestId("delta-damage").textContent).toBe("▲ +33.7");
@@ -82,7 +82,7 @@ describe("inventory and character screen in both languages", () => {
 
     polish(store);
     expect(screen.getAllByRole("tab").slice(0, 5).map((t) => t.textContent)).toEqual(["EkwipunekI", "KartaTab", "RozwójK", "DziennikJ", "MapaM"]);
-    expect(screen.getByTestId("menu-eddies").textContent).toBe("€$ 12 345");
+    expect(screen.getByTestId("menu-eddies").textContent).toBe("12 345\u00a0zł");
     expect(screen.getByRole("button", { name: /Sortuj: kategoria/ })).toBeTruthy();
     expect(screen.getAllByRole("tab", { name: "Broń" })).toHaveLength(1);
     const detail = screen.getByTestId("item-detail");
@@ -129,28 +129,28 @@ describe("shops and bags in both languages", () => {
     expect(shop.getAttribute("aria-label")).toBe("Stragan Oyajiego");
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Kup", "Sprzedaj", "Naprawa"]);
     expect(screen.getByTestId("shop-terms").textContent).toBe("Oyaji ci nie ufa · dopłata 25%");
-    expect(shop.querySelector(".shop__wallet")?.textContent).toBe("€$ 12 345");
-    expect(within(shop).getByTestId("shop-backpack").textContent).toBe("Plecak · 24 miejscWiększy plecakSześć miejsc więcej. Oyaji ma dwa rozmiary, potem już tylko walizki.Kup · 600 €$");
-    expect(within(shop).getAllByRole("button", { name: /^Kup · \d+ €\$$/ }).length).toBeGreaterThan(0);
+    expect(shop.querySelector(".shop__wallet")?.textContent).toBe("12 345\u00a0zł");
+    expect(within(shop).getByTestId("shop-backpack").textContent).toBe("Plecak · 24 miejscWiększy plecakSześć miejsc więcej. Oyaji ma dwa rozmiary, potem już tylko walizki.Kup · 600\u00a0zł");
+    expect(within(shop).getAllByRole("button", { name: /^Kup · \d+\u00a0zł$/ }).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Porozmawiaj z Oyajim" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "E Odejdź od straganu" })).toBeTruthy();
     fireEvent.click(screen.getByTestId("shop-tab-sell"));
     const lines = screen.getAllByTestId("shop-sell-line").map((l) => l.textContent);
     expect(lines[0]).toBe("Unity-9zwykłyW użyciu");
     expect(lines[1]).toBe("Kurtka Sekizwykły · stan 40%W użyciu");
-    expect(lines[2]).toMatch(/^Hebi SMGniezwykłySprzedaj · \d+ €\$$/);
+    expect(lines[2]).toMatch(/^Hebi SMGniezwykłySprzedaj · \d+\u00a0zł$/);
     fireEvent.click(screen.getByTestId("shop-tab-repair"));
-    expect(screen.getByText("Użyj części broni (masz 1, każda −25 €$)", { exact: false })).toBeTruthy();
-    expect(screen.getByTestId("shop-repair-line").textContent).toMatch(/^Kurtka Sekistan 40% · części: 1Napraw · \d+ €\$$/);
+    expect(screen.getByText("Użyj części broni (masz 1, każda −25 zł)", { exact: false })).toBeTruthy();
+    expect(screen.getByTestId("shop-repair-line").textContent).toMatch(/^Kurtka Sekistan 40% · części: 1Napraw · \d+\u00a0zł$/);
   });
 
   it("the clinic in Polish, with Polish thousands", () => {
     const store = mount({ shopOpen: true, shopId: "clinic", eddies: 700, cyberware: { nervous: "synapse_booster" }, capacity: { used: 5, max: 9 } });
-    expect(screen.getByRole("button", { name: /Implant · 1,100 €\$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Implant · 1,100\u00a0zł/ })).toBeTruthy();
     polish(store);
     const shop = screen.getByTestId("shop");
     expect(shop.textContent).toContain("Klinika · Krakowskie PrzedmieścieDoktor Mori„Płacisz z góry. Znieczulenie wliczone, gwarancja nie.”");
-    expect(screen.getByRole("button", { name: /Wszczep · 1100 €\$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Wszczep · 1\u00a0100\u00a0zł/ })).toBeTruthy();
     expect(screen.getAllByText("Zastąpi: Wzmacniacz synaps").length).toBeGreaterThan(0);
     expect(screen.getByTestId("capacity").textContent).toBe("Pojemność cyberware5 / 9");
     expect(screen.getAllByTestId("capacity-over")[0]!.textContent).toMatch(/^Za mało pojemności: \d+ \/ 9$/);

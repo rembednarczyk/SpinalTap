@@ -100,7 +100,7 @@ describe("the Progress tab", () => {
   it("says where the respec is and for how much; on basic terms and with nothing spent it says why not", () => {
     mount({ level: 6, attributes: { ...START_ATTRIBUTES, tech: 5 } });
     fireEvent.keyDown(window, { code: "KeyK" });
-    expect(screen.getByTestId("progress-respec").textContent).toContain(`Rewire at Mori's clinic: ${respecPrice(6, STANDARD_TERMS).toLocaleString("en")} €$`);
+    expect(screen.getByTestId("progress-respec").textContent).toContain(`Rewire at Mori's clinic: ${respecPrice(6, STANDARD_TERMS).toLocaleString("en")}\u00a0zł`);
     cleanup();
     mount({ level: 6, attributes: { ...START_ATTRIBUTES, tech: 5 }, reputation: { ...createReputation(), clinic: -80 } });
     fireEvent.keyDown(window, { code: "KeyK" });
