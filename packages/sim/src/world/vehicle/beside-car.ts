@@ -1,4 +1,4 @@
-import { type EntityId, bodySpec } from "@seki/core";
+import { type EntityId, type Vec3, bodySpec } from "@seki/core";
 import { BODY_RADIUS } from "../../content/walker-size";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
@@ -7,7 +7,8 @@ import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
-import { type V3, toWorld, v3 } from "./frame";
+import { approachPath, doorSpot } from "./door-approach";
+import { type V3, attitude, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { worldGround } from "./world-car";
 
@@ -143,4 +144,26 @@ export const wayOut = (ctx: SimContext, car: Entity & { car: CarState }): WayOut
 export const roomAt = (ctx: SimContext, car: Entity & { car: CarState }, at: V3): boolean => {
   const p = { x: car.position.x + at.x, z: car.position.z + at.z };
   return fits(gapsNear(ctx, p, BODY_RADIUS, floorOf(car), car.id), p);
+};
+
+/** Her way into a car: the way she walks to its door, whether the clip of getting in plays there, and the side she gets in from. */
+export interface WayIn {
+  readonly walk: P2[];
+  readonly clip: boolean;
+  readonly right: boolean;
+}
+
+/**
+ * Her way into `car` from where she stands (G-1085): to the driver's door with the clip when there is room for
+ * her at its start, else to the other door and at the wheel at once, as she gets out on that side (`wayOut`; the
+ * clip is the left door's only); with both shut, in a tight bay, in from where she stands.
+ */
+export const wayIn = (ctx: SimContext, car: Entity & { car: CarState }, from: Vec3): WayIn => {
+  for (const right of [false, true]) {
+    const door = doorSpot(car.car, right);
+    if (fits(gapsNear(ctx, door, BODY_RADIUS, floorOf(car), car.id), door)) return { walk: approachPath(car.car, from, right), clip: !right, right };
+  }
+  const yaw = attitude(car.car.q).yaw;
+  const lat = (from.x - car.position.x) * Math.cos(yaw) - (from.z - car.position.z) * Math.sin(yaw);
+  return { walk: [{ x: from.x, z: from.z }], clip: false, right: lat > 0 };
 };

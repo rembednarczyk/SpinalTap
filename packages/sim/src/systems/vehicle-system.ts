@@ -4,9 +4,9 @@ import type { SimContext, System } from "../world/context";
 import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed } from "../world/vehicle/state";
 import { carOn } from "../world/vehicle/spawn";
-import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
-import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
-import { floorOf, roomAt, wayOut } from "../world/vehicle/beside-car";
+import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, startEnter, stepAct, stepDoor } from "../world/vehicle/car-act";
+import { doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
+import { floorOf, roomAt, wayIn, wayOut } from "../world/vehicle/beside-car";
 import { partPlayer } from "../world/vehicle/push-player";
 import { crewDoors } from "../world/police-crew";
 import { DRIVER_ID_BASE, ejectDriver, pullDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
@@ -107,7 +107,7 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
   // (ADR-0097, clips of 21.11), then she gets in.
   const driver = DRIVER_ID_BASE + (e.id - PLAYER_CAR_ID_BASE);
   ejectDriver(ctx, driver, seatInWorld(e.car), v.yaw, v.position.y, true);
-  ctx.session.carAct = startAct("enter", JACK_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "traffic", driver });
+  ctx.session.carAct = startEnter(wayIn(ctx, e, player.position), JACK_WAIT, { vehicleId: e.id, from: "traffic", driver });
   return e;
 };
 
@@ -140,7 +140,7 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
   e.car.damage = takeParkedDamage(ctx, place);
   // The window smashed is a break-in; driven off, a theft (ADR-0116 stage 8d2, `droveOff`).
   brokenInto(ctx, p, e.id);
-  ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
+  ctx.session.carAct = startEnter(wayIn(ctx, e, player.position), BREAK_IN_WAIT, { vehicleId: e.id, from: "parked" });
   return e;
 };
 
@@ -161,7 +161,7 @@ const takePolice = (ctx: SimContext, player: Entity, police: Car): Car => {
   e.prevPosition = { ...e.position };
   e.car.locator = POLICE_LOCATOR_SECONDS;
   wake(e.car);
-  ctx.session.carAct = startAct("enter", 0, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
+  ctx.session.carAct = startEnter(wayIn(ctx, e, player.position), 0, { vehicleId: e.id, from: "parked" });
   return e;
 };
 
@@ -180,7 +180,7 @@ export const ownCarToEnter = (ctx: SimContext, player: Entity): Car | null => {
 const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
   wake(car.car);
   ctx.session.driving = car.id;
-  ctx.session.carAct = startAct("enter", 0, approachPath(car.car, player.position), { vehicleId: car.id, from: "own" });
+  ctx.session.carAct = startEnter(wayIn(ctx, car, player.position), 0, { vehicleId: car.id, from: "own" });
 };
 
 /**
@@ -190,10 +190,10 @@ const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
  */
 const toTheDoor = (ctx: SimContext, player: Entity, car: Car, act: CarActState): boolean => {
   if (!beforeClip(act)) return false;
-  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, floorOf(car));
+  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, floorOf(car), act.right);
   else {
     player.velocity = { x: 0, y: 0, z: 0 };
-    player.yaw = doorFacing(car.car);
+    player.yaw = doorFacing(car.car, act.right);
   }
   if (!onTheWay(act) && act.arrive) atTheDoor(ctx, act.arrive, act);
   stepAct(act, ctx.dt);

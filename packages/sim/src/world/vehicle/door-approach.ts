@@ -77,8 +77,9 @@ const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) =
  * line-of-sight check, as a navigation path is smoothed), else round the nearer end by the box's
  * corners (kept `CLEAR` off it): the left corner, or the right one and the left one when she is at
  * the car's right. She keeps at least her body's radius off the box, or as near as she stands now.
+ * `right`: to the other seat's door.
  */
-export const approachPath = (car: CarState, from: Vec3): P2[] => wayRound(car, from, doorLocal(car));
+export const approachPath = (car: CarState, from: Vec3, right = false): P2[] => wayRound(car, from, doorLocal(car, right));
 
 /** A point in the world in the car's frame (x to its right, z ahead of its middle). */
 const inFrame = (car: CarState, p: P2): P2 => {
@@ -124,7 +125,7 @@ const off = (from: number, to: number): number => Math.atan2(Math.sin(to - from)
 /**
  * Walks her on along `path` by `dt`: her place, her velocity for the walk's clip and her heading,
  * turned at `TURN` (no snap of the view at a corner); her height goes evenly to the car's `floor`
- * by the door. The points she passed are dropped; the door's stays while she turns there to face
+ * by the door (getting in from where she stands, she keeps her own). The points she passed are dropped; the door's stays while she turns there to face
  * the car, and goes once she does. True once she is there facing it (the path empty). `right`: at
  * the other seat's door (a patrol car's crew, ADR-0116 stage 5b2).
  */
@@ -146,7 +147,7 @@ export const stepApproach = (player: Entity, path: P2[], car: CarState, dt: numb
   }
   const moved = { x: player.position.x - before.x, z: player.position.z - before.z };
   const walked = Math.hypot(moved.x, moved.z);
-  const y = togo > 1e-9 ? before.y + (floor - before.y) * Math.min(1, walked / togo) : floor;
+  const y = togo > 1e-9 ? before.y + (floor - before.y) * Math.min(1, walked / togo) : before.y;
   player.position = { ...player.position, y };
   const last = path[0];
   const atDoor = path.length === 1 && last !== undefined && Math.hypot(last.x - player.position.x, last.z - player.position.z) < 1e-9;
