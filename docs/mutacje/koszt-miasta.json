@@ -180,6 +180,42 @@
       "plik": "packages/app/src/city-cost-run.ts",
       "tekst": "LOAD_MS = 60_000;",
       "zamiana": "LOAD_MS = 180_000;"
+    },
+    {
+      "nazwa": "odświeżanie panelu ×0,5",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "PANEL_MS = 500;",
+      "zamiana": "PANEL_MS = 250;"
+    },
+    {
+      "nazwa": "odświeżanie panelu ×3",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "PANEL_MS = 500;",
+      "zamiana": "PANEL_MS = 1500;"
+    },
+    {
+      "nazwa": "okno panelu ×0,5",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "PANEL_SPAN = 30_000;",
+      "zamiana": "PANEL_SPAN = 15_000;"
+    },
+    {
+      "nazwa": "okno panelu ×3",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "PANEL_SPAN = 30_000;",
+      "zamiana": "PANEL_SPAN = 90_000;"
+    },
+    {
+      "nazwa": "siła sondy ×0,5",
+      "plik": "packages/engine/src/npr/toon-environment.ts",
+      "tekst": "WET_PROBE_STRENGTH = 1.6;",
+      "zamiana": "WET_PROBE_STRENGTH = 0.8;"
+    },
+    {
+      "nazwa": "siła sondy ×3",
+      "plik": "packages/engine/src/npr/toon-environment.ts",
+      "tekst": "WET_PROBE_STRENGTH = 1.6;",
+      "zamiana": "WET_PROBE_STRENGTH = 4.8;"
     }
   ]
 }
