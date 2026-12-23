@@ -6,7 +6,6 @@ import {
   type CyberwareSlot,
   type ItemCategory,
   type ItemIconKey,
-  type Locale,
   MIN_ITEM_LEVEL,
   type Rarity,
   SHOPS,
