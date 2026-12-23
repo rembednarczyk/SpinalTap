@@ -104,7 +104,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (918: ID · ważność · status · pakiet · tytuł)
+## Glitche (919: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1023,6 +1023,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2044 · S4 · potwierdzone · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
 - G-2045 · S4 · zgłoszone · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
 - G-2046 · S4 · zgłoszone · packages/app · Test gps-tiles-session wrażliwy na obciążenie maszyny
+- G-2049 · S3 · potwierdzone · engine (clips/fist-clips.ts, tools/anim… · Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
