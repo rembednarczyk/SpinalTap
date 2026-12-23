@@ -38,15 +38,14 @@ import { type GunKind, MUZZLE, SEEN_FLASH } from "./weapon-mount";
 
 /**
  * Gameplay moments the renderer shows over the whole frame (ADR-0030). The app translates domain
- * events into these; proposed as EffectDescriptor kinds in core.
+ * events into these; proposed as EffectDescriptor kinds in core. Each fades on its own: what holds till told otherwise
+ * goes through `RenderPort.playEffect` (the heat), where a load hands it back (G-1520).
  */
 export type GameplayFxEvent =
   /** The player took damage. */
   | { readonly kind: "player-hurt"; readonly amount: number }
   /** A quickhack upload started or landed. */
   | { readonly kind: "quickhack"; readonly phase: "started" | "applied" }
-  /** Heat level 0..3; `searching` while the hunters have lost the player. */
-  | { readonly kind: "heat"; readonly level: number; readonly searching: boolean }
   /** Someone dashed from `at` (Dashed, ADR-0036): streaks behind them; blur and speed lines for the player. */
   | { readonly kind: "dash"; readonly entityId: EntityId; readonly at: Vec3; readonly air: boolean }
   /** A blade sent a bullet back (ProjectileReflected): a spark at `at` and a light trail to `to`. */
@@ -225,6 +224,9 @@ export class ScreenFx {
       case "heal":
         this.grading.pulse();
         return;
+      case "heat":
+        this.fx.setHeat(effect.level, effect.searching);
+        return;
       case "laser":
         if (effect.duration <= 0) this.lasers.stop(effect.shooterId);
         else this.lasers.start(effect.shooterId, effect.targetId, effect.duration);
@@ -378,7 +380,7 @@ export class ScreenFx {
     if (this.grading.setBloom(on)) this.fxPost.moveToEnd();
   }
 
-  /** A gameplay moment over the whole frame (ADR-0030): a hit, a quickhack, heat. */
+  /** A gameplay moment over the whole frame (ADR-0030): a hit, a quickhack, a dash. */
   gameplayFx(e: GameplayFxEvent): void {
     switch (e.kind) {
       case "player-hurt":
@@ -386,9 +388,6 @@ export class ScreenFx {
         return;
       case "quickhack":
         this.fx.hack(e.phase);
-        return;
-      case "heat":
-        this.fx.setHeat(e.level, e.searching);
         return;
       case "dash":
         this.trails.dash(e.entityId, e.at);
@@ -494,7 +493,7 @@ export class ScreenFx {
 
   /**
    * A new game or a load lands anywhere: the next district's colours at once, and no effect of the game before, none
-   * fading out either (G-1898). What the loaded game still runs, the app plays again (the overdrive, `HudSync.reset`)
+   * fading out either (G-1898). What the loaded game still runs, the app plays again (the overdrive, the heat, `HudSync.reset`)
    * or tells every frame (the scanner).
    */
   clear(): void {

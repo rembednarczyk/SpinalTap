@@ -15,6 +15,8 @@ export interface StartSaveControllerDeps {
   readonly now: () => Date;
   /** Loads a slot as the player's Load does (`SaveController.loadAsync`); `play` runs once the game is on screen. */
   readonly load: (slot: string, play: () => void) => Promise<boolean>;
+  /** A start is asked for: the answer tells whether nothing was since (`SessionFlow.askStart`). */
+  readonly askStart: () => () => boolean;
 }
 
 /**
@@ -36,6 +38,7 @@ export class StartSaveController implements StartSaveIntents {
 
   async startW3SliceAsync(difficulty?: DifficultyProfile): Promise<boolean> {
     const { ui } = this.deps;
+    const wanted = this.deps.askStart();
     try {
       const sim = Simulation.create({ seed: this.deps.seed(), ...(difficulty ? { difficulty } : {}) });
       const meta = { label: slotDateLabel(this.deps.now(), this.locale), objective: translate(this.locale, "newGame.w3Place") };
@@ -44,6 +47,8 @@ export class StartSaveController implements StartSaveIntents {
       pushToastTimed(ui, "system", translate(this.locale, "save.failed"), saveErrorText(this.locale, e), true);
       return false;
     }
+    // Another game or the title chosen while it was written: the save stays in its slot (G-1990).
+    if (!wanted()) return false;
     // Keys, not sentences: the card follows a language switch while it is up (G-466).
     return this.deps.load(W3_SLICE_SLOT, () => pushToastTimed(ui, "system", textRef("newGame.w3Place"), textRef("newGame.w3Intro")));
   }
