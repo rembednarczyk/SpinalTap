@@ -1,0 +1,130 @@
+{
+ "opis": "Tekstury postaci w ustawieniach (ADR-0076): domyślna wartość, zła wartość, pierwszeństwo adresu, próba tłumu, przeładowanie, zapis wyboru, podpięcie w main.tsx, panel",
+ "testy": [
+  "packages/app/test/character-textures.test.ts",
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/journal-map-settings.test.ts",
+  "packages/ui/test/character-textures.test.tsx"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "lżejsze domyślnie",
+   "plik": "packages/ui/src/store/ui-vm.ts",
+   "tekst": "characterTextures: \"standard\",",
+   "zamiana": "characterTextures: \"light\",",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zła wartość przechodzi",
+   "plik": "packages/app/src/settings.ts",
+   "tekst": "isTextures(r.characterTextures) ? r.characterTextures : defaults.characterTextures",
+   "zamiana": "(r.characterTextures as CharacterTextures) ?? defaults.characterTextures",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapisane lżejsze przepadają",
+   "plik": "packages/app/src/settings.ts",
+   "tekst": "v === \"standard\" || v === \"light\"",
+   "zamiana": "v === \"standard\"",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez przeładowania po zmianie tekstur",
+   "plik": "packages/app/src/settings.ts",
+   "tekst": " || applied.characterTextures !== current.characterTextures",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zwykle w adresie nieznane",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "value === \"zwykle\" ? \"standard\" : null",
+   "zamiana": "null",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próba tłumu z ustawień",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "(crowdTrial ? \"standard\" : null)",
+   "zamiana": "null",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "próba tłumu ponad ?tekstury=",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "texturesOf(params.get(\"tekstury\")) ?? (crowdTrial ? \"standard\" : null)",
+   "zamiana": "(crowdTrial ? \"standard\" : texturesOf(params.get(\"tekstury\")))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ustawienie ponad adresem",
+   "plik": "packages/app/src/settings.ts",
+   "tekst": "boot.textures ?? saved.characterTextures",
+   "zamiana": "saved.characterTextures",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tekstury z adresu nadpisują zapis",
+   "plik": "packages/app/src/settings.ts",
+   "tekst": "{ ...next, characterTextures: saved.characterTextures }",
+   "zamiana": "next",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wybór gracza niezapisany",
+   "plik": "packages/app/src/settings.ts",
+   "tekst": "saved.characterTextures } : next;",
+   "zamiana": "saved.characterTextures } : { ...next, characterTextures: saved.characterTextures };",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dekoder zawsze",
+   "plik": "packages/app/src/boot-cast.ts",
+   "tekst": "textures === \"light\" ? { decoder: new URL(\"ktx2/\", base).href } : null",
+   "zamiana": "{ decoder: new URL(\"ktx2/\", base).href }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dekoder nigdy",
+   "plik": "packages/app/src/boot-cast.ts",
+   "tekst": "textures === \"light\" ? { decoder: new URL(\"ktx2/\", base).href } : null",
+   "zamiana": "null",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "main.tsx: obsada zawsze zwykła",
+   "plik": "packages/app/src/main.tsx",
+   "tekst": "boot.models, settings.characterTextures,",
+   "zamiana": "boot.models, \"standard\",",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "main.tsx: obsada z zapisu, nie z adresu",
+   "plik": "packages/app/src/main.tsx",
+   "tekst": "boot.models, settings.characterTextures,",
+   "zamiana": "boot.models, saved.characterTextures,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "main.tsx: panel pokazuje zapis, nie stan",
+   "plik": "packages/app/src/main.tsx",
+   "tekst": "applied: settings,",
+   "zamiana": "applied: saved,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "main.tsx: zapis z adresu",
+   "plik": "packages/app/src/main.tsx",
+   "tekst": "settingsToSave(next, settings, saved)",
+   "zamiana": "next",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "panel oddaje zawsze lżejsze",
+   "plik": "packages/ui/src/menus/settings-panel.tsx",
+   "tekst": "set({ characterTextures })",
+   "zamiana": "set({ characterTextures: \"light\" })",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

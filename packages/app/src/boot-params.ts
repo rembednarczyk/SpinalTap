@@ -1,4 +1,5 @@
 import { type WeatherId, weatherIdOf } from "@seki/core";
+import type { CharacterTextures } from "@seki/ui";
 
 const TIERS = ["low", "medium", "high"] as const;
 type Tier = (typeof TIERS)[number];
@@ -50,8 +51,11 @@ export interface BootParams {
    * until P3a is accepted. Null: the player's look.
    */
   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
-  /** `?tekstury=ktx2`: the characters' textures compressed in the graphics card (ADR-0076, the trial before stage 5b). */
-  readonly ktx2: boolean;
+  /**
+   * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
+   * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
+   */
+  readonly textures: CharacterTextures | null;
   /** `?tlum=`: the crowd's feasibility trial (T0), a developer's: a fixed place on the Rynek at 20:00. Null: the player's game. */
   readonly crowdTrial: CrowdTrialParams | null;
   /** `?koszt=`: what the city costs on the machine (ADR-0079 E3b), a developer's, on the crowd trial's place. Null: the player's game. */
@@ -94,6 +98,8 @@ export interface CityCostParams {
 
 const REFERENCE_SEED = 42;
 const MODELS_MANIFEST = "./models/manifest.json";
+
+const texturesOf = (value: string | null): CharacterTextures | null => (value === "ktx2" ? "light" : value === "zwykle" ? "standard" : null);
 
 /** The trial look's parts in `?look=`, or null when it names none. */
 const lookOf = (value: string | null): BootParams["look"] => {
@@ -157,7 +163,7 @@ export const bootParams = (search: string): BootParams => {
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),
-    ktx2: params.get("tekstury") === "ktx2",
+    textures: texturesOf(params.get("tekstury")) ?? (crowdTrial ? "standard" : null),
     crowdTrial,
     cost,
     recordedAudio: params.get("audio") !== "off",

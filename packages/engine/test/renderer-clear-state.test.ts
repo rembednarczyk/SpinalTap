@@ -117,6 +117,7 @@ const EFFECTS: { readonly [K in EffectDescriptor["kind"]]: Extract<EffectDescrip
   "memory-glitch": { kind: "memory-glitch" },
   overdrive: { kind: "overdrive", active: true },
   heal: { kind: "heal" },
+  heat: { kind: "heat", level: 3, searching: false },
   laser: { kind: "laser", shooterId: GANGER, targetId: SEKI, duration: 5 },
   block: { kind: "block", entityId: SEKI, parried: true, at: chest },
   explosion: { kind: "explosion", at: chest, radius: 5 },
@@ -133,11 +134,10 @@ const EFFECTS: { readonly [K in EffectDescriptor["kind"]]: Extract<EffectDescrip
   "fara-holo": "world",
 };
 
-/** Every gameplay moment over the frame (ADR-0030). */
+/** Every gameplay moment over the frame (ADR-0030); none lasts, or a load would lose it (G-1520, the test at the end). */
 const MOMENTS: { readonly [K in GameplayFxEvent["kind"]]: Extract<GameplayFxEvent, { kind: K }> } = {
   "player-hurt": { kind: "player-hurt", amount: 40 },
   quickhack: { kind: "quickhack", phase: "applied" },
-  heat: { kind: "heat", level: 3, searching: false },
   dash: { kind: "dash", entityId: SEKI, at: chest, air: true },
   reflect: { kind: "reflect", defenderId: SEKI, at: chest, to: { x: 0, y: 1, z: 9 } },
 };
@@ -190,5 +190,20 @@ describe("the screen's effects after a clear of the renderer (G-1898)", () => {
     start(r);
     for (let i = 0; i < 2; i++) r.frame(1 / 60);
     expect(picture(r)).not.toEqual(calm);
+  });
+
+  /**
+   * The app hands the port's effects back after a load (`HudSync.reset`), not the moments, which go to the renderer past
+   * the port: one that held till told otherwise would be lost with every load, as the heat's glow was (G-1520).
+   */
+  it.each(Object.values(MOMENTS))("lets $kind fade on its own within three seconds, with no clear", (moment) => {
+    const r = nullRenderer();
+    play(r);
+    const calm = picture(r);
+    r.effects.gameplayFx(moment);
+    r.frame(1 / 60);
+    expect(picture(r)).not.toEqual(calm);
+    for (let i = 0; i < 3 * 60; i++) r.frame(1 / 60);
+    expect(picture(r)).toEqual(calm);
   });
 });

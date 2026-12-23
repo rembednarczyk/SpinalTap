@@ -97,6 +97,7 @@ export const presentCombat: Presenter = ({ bus, render, audio, ui, isPlayer }) =
     audio.play("overdrive");
   }),
   bus.on("AbilityEnded", () => render.playEffect({ kind: "overdrive", active: false })),
+  bus.on("HeatChanged", (e) => render.playEffect({ kind: "heat", level: e.level, searching: e.searching })),
   // The sniper's telegraph (ADR-0024): the laser is the warning.
   bus.on("SniperAimed", (e) => render.playEffect({ kind: "laser", shooterId: e.entityId, targetId: e.targetId, duration: e.duration })),
 ];

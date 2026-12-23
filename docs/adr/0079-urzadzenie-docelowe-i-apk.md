@@ -65,6 +65,18 @@ Budżet wydajności dla urządzenia docelowego (target hardware / minimum spec),
 Scenariusz E3a: klinika (`reference`), Krakowskie, Rynek i Alchemia z trzeciej osoby, jazda autem; po 60 s każda scena, potem ta sama pętla 10 minut. Ziarno 42, pogoda deszcz, tłum i ruch według jakości High.
 
 ### 4. Test przyjęcia
+**Pierwsze pomiary z telefonu użytkownika (23.12, zastępują część E3b).** Rynek o 20:00, `high`, obraz 1833 × 616, okno 30 s, po jednym przebiegu, telefon nieruchomo, model telefonu nieznany:
+
+| Wariant | Średnia klatka | p95 | Najdłuższa w oknie | Wywołania | Trójkąty | Wszystkie tekstury |
+|---|---|---|---|---|---|---|
+| bez tłumu | 28,6 ms | 40,6 | 52 | 479 | 5,34 mln | 371,3 MiB |
+| dzisiejszy tłum | 31,1 ms | 40,4 | 141 | 466 | 5,41 mln | 371,5 MiB |
+| dzisiejszy tłum i KTX2 | 31,1 ms | 37,6 | 54 | 484 | 5,44 mln | 199,9 MiB |
+| 46 nowych osób | 32,2 ms | 40,0 | 65 | 492 | 5,83 mln | 382,2 MiB |
+| 128 nowych osób | 37,7 ms | 46,7 | 468 | 545 | 6,85 mln | 382,3 MiB |
+
+Wnioski: cel 30 kl./s jest spełniony z zapasem 2,2 ms; samo miasto bierze 28,6 ms, więc od niego zaczyna się odchudzanie, po pomiarze, co kosztuje. Różnice rzędu 1 ms mogą być przypadkowe. Nie zmierzono nagrzewania (10 minut), profilu `low` ani pozostałych czterech scen E3a. Zacięcia: G-2042.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (części obrazu i symulacja, 12 okien, 5 min 24 s), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/frame-cost.ts`.
