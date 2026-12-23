@@ -129,7 +129,7 @@ def samples(P, U, step):
     e = np.linalg.norm(P - np.roll(P, 1, 1), axis=2).max(1)
     pts, uvs = [], []
     for k in range(len(P)):
-        n = int(np.clip(np.ceil(e[k] / step), 1, 120))
+        n = int(np.clip(np.ceil(e[k] / step), 1, 200))
         i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1))
         keep = i + j <= n
         b = np.stack([i[keep], j[keep], n - i[keep] - j[keep]], 1) / n
@@ -154,8 +154,10 @@ def paint_decals(vrm, parts, images):
             src = np.asarray(vrm.image(material), np.float64) / 255
             src = src * np.append(np.power(tint[:3], 1 / 2.2), tint[3])
             pts, uv = samples(soup[0], soup[2], 0.00012)
-            at, on = samples(parts[base][1][0], parts[base][1][2], 0.0004)
-            near = on[cKDTree(at).query(pts)[1]]
+            at, on = samples(parts[base][1][0], parts[base][1][2], 0.0002 if 'Eye' in under else 0.0004)
+            # The iris floats a centimetre before the hollow of the eye: straight back onto it, not to its rim, the nearest.
+            flat = [1, 1, 0.02 if 'Eye' in under else 1]
+            near = on[cKDTree(at * flat).query(pts * flat)[1]]
             col = src[texel(uv, src)]
             col = col[order := np.argsort(col[:, 3])]
             row, column = texel(near[order], images[base])

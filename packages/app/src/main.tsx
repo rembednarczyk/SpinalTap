@@ -78,8 +78,7 @@ const deviceDefaults = { ...DEFAULT_SETTINGS, hints: !reference, reduceFlashes: 
 // The reference frame ignores saved settings so the NPR snapshot never depends on the profile.
 const settings = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
 const quality = boot.quality ?? settings.quality;
-const renderQuality = quality;
-const stage = new Stage(canvas, { reference, quality: renderQuality });
+const stage = new Stage(canvas, { reference, quality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
 // Lublin is drawn to the horizon from the map (ADR-0045): no far city of the old streets.
@@ -93,14 +92,13 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
-  ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
+  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
 
 // The character menu's 3D preview: a second scene on the same engine and canvas (ADR-0015).
-const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality });
+const preview = new PreviewStage(stage.engine, canvas, { quality });
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.

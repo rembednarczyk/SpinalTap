@@ -19,8 +19,19 @@ interface Scene {
   readonly hour?: number;
   /** A fixed camera: from, at. */
   readonly view?: readonly [readonly [number, number, number], readonly [number, number, number]];
-  /** Steps of the simulation before the sample. */
-  readonly steps?: number;
+  /** The camera on one of the trial's people, so many metres off (`side` radians round it), its pose held. */
+  readonly person?: { readonly index: number; readonly distance: number; readonly side: number; readonly height?: number };
+  /** The control picture: the ink's geometry buffer keeps the pose of half a second ago (`MatrixSkeleton.stopPose`). */
+  readonly stopInk?: boolean;
+}
+
+/** What the page's trial hands to the pictures (`crowd-trial.ts` of the app). */
+interface Trial {
+  still: boolean;
+  update(dt: number): void;
+  readonly people: readonly { readonly x: number; readonly y: number; readonly z: number; readonly level: number }[];
+  readonly skeletons: readonly { stopPose(pass: { enter: (run: () => void) => void; leave: (run: () => void) => void } | null): void }[];
+  readonly deps: { readonly scene: { readonly geometryBufferRenderer: { getGBuffer(): Record<"onBeforeRenderObservable" | "onAfterRenderObservable", { add(run: () => void): void }> } } };
 }
 
 const out = process.env.CROWD_OUT;
@@ -40,10 +51,17 @@ test("the crowd trial's counts and shots", async ({ browser }, info) => {
       page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width, height } });
       page.on("pageerror", (e) => console.log(`${s.name}: ${e.message}`));
       await page.goto(s.query);
-      await startNewGame(page);
-      await waitForPlay(page);
-      await freeze(page);
-      await step(page, 1, { toggleCamera: true });
+      if (s.query.includes("tlum=")) {
+        // The trial starts its own game and puts the player on its spot at 20:00.
+        await waitForPlay(page);
+        await page.waitForFunction(() => "__crowdTrial" in window, null, { timeout: 90_000 });
+        await freeze(page);
+      } else {
+        await startNewGame(page);
+        await waitForPlay(page);
+        await freeze(page);
+        await step(page, 1, { toggleCamera: true });
+      }
       open = key;
     }
     if (s.hour !== undefined) {
@@ -58,14 +76,30 @@ test("the crowd trial's counts and shots", async ({ browser }, info) => {
       await teleport(page, s.at.x, s.at.z, s.at.yaw);
       await step(page, s.at.walk ?? 5, s.at.walk ? { moveZ: 1 } : {});
     }
-    if (s.steps) await step(page, s.steps);
-    await page.evaluate((v) => (v ? window.__seki!.view({ x: v[0][0], y: v[0][1], z: v[0][2] }, { x: v[1][0], y: v[1][1], z: v[1][2] }) : window.__seki!.view(null)), s.view ?? null);
+    const near = await page.evaluate(({ person, stopInk }) => {
+      const trial = (window as unknown as { __crowdTrial?: Trial | null }).__crowdTrial;
+      if (!trial) return null;
+      trial.still = true;
+      const buffer = trial.deps.scene.geometryBufferRenderer?.getGBuffer();
+      for (const k of trial.skeletons) k.stopPose(stopInk ? { enter: (run) => buffer.onBeforeRenderObservable.add(run), leave: (run) => buffer.onAfterRenderObservable.add(run) } : null);
+      if (stopInk) {
+        trial.still = false;
+        trial.update(0.35);
+        trial.still = true;
+      }
+      const at = person && trial.people[person.index];
+      if (!at) return null;
+      const h = person.height ?? 1.1;
+      const from = [at.x + Math.sin(person.side) * person.distance, at.y + h, at.z + Math.cos(person.side) * person.distance] as const;
+      return [from, [at.x, at.y + h * 0.85, at.z]] as const;
+    }, { person: s.person, stopInk: s.stopInk });
+    await page.evaluate((v) => (v ? window.__seki!.view({ x: v[0][0], y: v[0][1], z: v[0][2] }, { x: v[1][0], y: v[1][1], z: v[1][2] }) : window.__seki!.view(null)), s.view ?? near);
     const sample = await sampleNow(page);
     const shot = await page.evaluate(() => {
       const g = window.__seki!;
       const eye = g.camera!();
       const crowd = [...g.session.sim.world].filter((e) => e.view?.kind === "crowd").map((e) => Math.round(Math.hypot(e.position.x - eye.x, e.position.z - eye.z)));
-      return { png: g.capture!(), camera: eye, clock: g.state().clock, player: g.state().player, residents: crowd.sort((a, b) => a - b), panel: document.querySelector<HTMLElement>('[data-testid="crowd-trial"]')?.dataset.line ?? null };
+      return { png: g.capture!(), camera: eye, clock: g.state().clock, player: g.state().player, residents: crowd.sort((a, b) => a - b), people: (window as unknown as { __crowdTrial?: Trial | null }).__crowdTrial?.people.map((p) => p.level).join("") ?? null, panel: document.querySelector<HTMLElement>('[data-testid="crowd-trial"]')?.dataset.line ?? null };
     });
     const { png, ...rest } = shot;
     const { drawCalls, activeMeshes, activeTriangles, textures, skeletons, byName } = sample;
