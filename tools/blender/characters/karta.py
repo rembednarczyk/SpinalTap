@@ -9,6 +9,7 @@ finished mesh has to measure (`bodymeasure.py`). Exit 0 when every card is well,
 """
 import glob
 import json
+import math
 import os
 import sys
 
@@ -34,6 +35,7 @@ WYMIARY = {
     'udo': ('cm', 44, 77.5, 'obwód uda w 30% drogi od biodra do kolana', ANSUR + ' (thighcircumference), w dół do szablonu'),
     'masa': ('kg', 32, 124, 'przesuwa wymiary, których karta nie podaje', ANSUR + ' (weightkg), w dół do szablonu'),
     'umiesnienie': ('0-1', 0, 1, 'przesuwa wymiary, których karta nie podaje, i rzeźbę mięśni', 'udział, 0,3 to szablon'),
+    'rece': ('stopnie', 0, 25, 'odwiedzenie rąk od tułowia ponad to, co daje klip gry', 'propozycja: od szablonu do rąk na szerokich biodrach'),
     'pochylenie': ('stopnie', 0, 30, 'pochylenie górnych pleców do przodu', 'propozycja: kifoza starszych osób do ok. 30° ponad młodą'),
 }
 OBWODY = ('klatka', 'biust', 'talia', 'biodra', 'szyja', 'ramie', 'udo')
@@ -42,9 +44,9 @@ GLEBOKOSCI = ('posladki', 'brzuch')
 # What the two templates measure (`python3 -I bodymeasure.py --szablony`); masses: the closed skin's volume in water's weight.
 SZABLONY = {
     'ganger.vrm': {'wzrost': 174.96, 'nogi': 96.43, 'barki': 37.56, 'klatka': 66.02, 'biust': 72.07, 'talia': 60.9, 'biodra': 79.22, 'posladki': 16.39,
-                   'brzuch': 18.3, 'szyja': 26.82, 'ramie': 24.54, 'udo': 45.69, 'masa': 43, 'umiesnienie': .3, 'pochylenie': 0},
+                   'brzuch': 16.91, 'szyja': 26.82, 'ramie': 24.54, 'udo': 45.69, 'masa': 43, 'umiesnienie': .3, 'rece': 0, 'pochylenie': 0},
     'base-female.vrm': {'wzrost': 159.5, 'nogi': 86.98, 'barki': 29.74, 'klatka': 54.14, 'biust': 69.39, 'talia': 50.43, 'biodra': 77.18, 'posladki': 15.71,
-                        'brzuch': 17.97, 'szyja': 21.26, 'ramie': 20.21, 'udo': 44.35, 'masa': 32, 'umiesnienie': .3, 'pochylenie': 0},
+                        'brzuch': 15.96, 'szyja': 21.26, 'ramie': 20.21, 'udo': 44.35, 'masa': 32, 'umiesnienie': .3, 'rece': 0, 'pochylenie': 0},
 }
 # Starting values of a preset; each may be changed, and none is asked for by name anywhere else.
 STARTY = {
@@ -57,6 +59,7 @@ NA_KG = {'klatka': .60, 'biust': .645, 'talia': .82, 'biodra': .565, 'posladki':
 # cm from no muscle to all of it (proposal: a trained man against an untrained one of the same mass)
 NA_MIESNIE = {'klatka': 9, 'biust': 9.5, 'talia': -4, 'brzuch': -1, 'posladki': 1.5, 'szyja': 5, 'ramie': 9, 'udo': 6, 'barki': 3}
 MIESNIE = .3
+RECE_KLIPU = 9.5  # degrees
 # What cannot be built together: (what, least, most over the second, why).
 ROZNICE = (('biust', 'klatka', 3, 30, 'miseczki od braku biustu do rozmiaru H'),)
 STOSUNKI = (('talia', 'biodra', .60, 1.12, 'talia do bioder: od klepsydry do brzucha większego od bioder'), ('brzuch', 'talia', .24, .37, 'głębokość pasa do obwodu: od płaskiego do okrągłego'), ('posladki', 'biodra', .19, .32, 'głębokość bioder do obwodu'),
@@ -79,11 +82,19 @@ def szablon(cialo):
     return SZABLONY[cialo['szablon']]
 
 
+def rece(x):
+    """Degrees the arms have to hang further out than the game's clips put them, so that they swing beside these hips and not
+    through them: the clips' own lean of the arm inwards, and the hips' half width and the arm's against the shoulder's joint
+    over the arm's length. Read off both templates in walking and running (`clothcheck.arm_inside`)."""
+    side = 1.17 * x['biodra'] + .75 * x['ramie']
+    return round(RECE_KLIPU + math.degrees((side / (2 * math.pi) - (x['barki'] / 2 - 4)) / (.27 * x['wzrost'])), 1)
+
+
 def wymiary(cialo):
     """Every number of the body: the card's own, else its start moved by the mass and the muscles (kept in range)."""
     own, plain = cialo.get('wymiary', {}), szablon(cialo)
     start = {**plain, **STARTY.get(cialo.get('preset'), {})}
-    out = {k: own.get(k, start[k]) for k in ('wzrost', 'masa', 'umiesnienie', 'pochylenie')}
+    out = {k: own.get(k, start[k]) for k in ('wzrost', 'masa', 'umiesnienie', 'rece', 'pochylenie')}
     taller = out['wzrost'] / plain['wzrost']
     kg, muscle = out['masa'] - start['masa'], out['umiesnienie'] - start['umiesnienie']
     for k in WYMIARY:
@@ -110,6 +121,8 @@ def wymiary(cialo):
             else:
                 out[a] = min(max(out[a], least), most)
                 kept.add(a)
+    if 'rece' not in own and (own or cialo.get('preset') in STARTY):  # the template's own numbers leave its arms where they are
+        out['rece'] = w_zakresie('rece', rece(out))
     return out
 
 

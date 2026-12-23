@@ -23,6 +23,7 @@ from glb import Glb, pack  # noqa: E402
 
 CLOSE_CM = .05
 ROUNDS = 25
+HALVED = 6  # from this round on half steps: a depth at nought has two slopes, and whole steps would hop between them
 OF_THE_HEAD = ('wzrost', 'szyja')  # numbers a file with a head of its own (`--baza`) reads from that head
 LEAST = {k: .35 if v else -.30 for k, v in UNKNOWNS.items()}
 MOST = {k: 4.0 if v else .30 for k, v in UNKNOWNS.items()}
@@ -37,7 +38,7 @@ def solve(body, uklad, skin, plain, x):
     u = dict(UNKNOWNS)
     make = lambda u: Pole(uklad, plain, x, u, skin)
     pole, got = make(u), None
-    for _ in range(ROUNDS):
+    for turn in range(ROUNDS):
         got = read(pole)
         off = want - [got[k] for k in names]
         if np.abs(off).max() <= CLOSE_CM and (np.abs(off).max() < 1e-9 or u != UNKNOWNS):
@@ -47,7 +48,7 @@ def solve(body, uklad, skin, plain, x):
             more = read(make({**u, k: u[k] + .004}))
             slope[:, j] = [(more[q] - got[q]) / .004 for q in names]
         step = np.linalg.lstsq(slope, off, rcond=1e-6)[0]
-        step *= min(1.0, .25 / max(np.abs(step).max(), 1e-9))
+        step *= min(1.0, .25 / max(np.abs(step).max(), 1e-9)) * (1.0 if turn < HALVED else .5)
         u = {k: float(np.clip(u[k] + step[names.index(k)], LEAST[k], MOST[k])) for k in u}
         pole = make(u)
     worst = max(names, key=lambda k: abs(want[names.index(k)] - got[k]))
@@ -83,7 +84,8 @@ def move_bones(blob, glb, pole, skin):
     for root in roots:
         walk(root, np.zeros(3))
     order = sorted(place)
-    go = dict(zip(order, pole(np.array([place[i] for i in order]), skin) - [place[i] for i in order]))
+    at = np.array([place[i] for i in order])
+    go = dict(zip(order, pole.joints([nodes[i].get('name', '') for i in order], at, skin) - at))
     go.update({i: np.zeros(3) for i in roots})  # the figure stands where it stood
     for i in order:
         for c in nodes[i].get('children', ()):
@@ -119,19 +121,20 @@ def moved(glb, pole, skin):
 
 def build(cialo, base=None):
     """(the file's bytes, the field) of a card's body; `base`: the file moved, by default the template."""
-    path = os.path.join(bodymeasure.MODELS, cialo['szablon'])
-    template = bodymeasure.Cialo(Glb(path))
+    template = bodymeasure.Cialo(Glb(os.path.join(bodymeasure.MODELS, cialo['szablon'])))
     uklad = Uklad(template.joints)
     skin, plain, x = bodymeasure.levels_of(template, uklad), karta.szablon(cialo), karta.wymiary(cialo)
     pole = solve(template, uklad, skin, plain, x)
-    glb = Glb(base or path)
-    blob = basewear.wear(glb, uklad) if cialo.get('ubranie') == 'podstawowe' else None
-    if blob is not None:
-        glb.bin = blob
+    glb = Glb(base) if base else template.glb
+    cut = basewear.Kroj(basewear.Skora(template, uklad)) if cialo.get('ubranie') == 'podstawowe' else None
     blob, least = moved(glb, pole, skin)
     if least <= 0:
         raise ValueError(f'ciało: pole składa skórę albo ubranie w sobie (objętość {least:.2f})')
-    return pack(glb.json, blob.tobytes(), glb.raw), pole
+    glb.bin = blob.tobytes()
+    if cut:
+        body = bodymeasure.Cialo(glb)
+        glb.bin = basewear.wear(body, Uklad(body.joints), cut, lambda p: pole(p, skin))
+    return pack(glb.json, glb.bin, glb.raw), pole
 
 
 def main(argv):

@@ -24,6 +24,7 @@ UNDER = .06  # metres: a garment further off the skin than this does not cover i
 SHOWS = .001  # metres: skin less than this over the cloth is under the picture's outline
 SQUARE = .8  # the least share of the way to the cloth that is straight up from it
 WAYS = 64
+FOREARM = ('LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little')
 NEAR, PATCH = 32, 14  # triangles of a garment looked at for a point at rest, and kept over it for the poses
 
 
@@ -83,6 +84,29 @@ class Ciuch:
             best[own] = np.minimum(best[own], np.where(square, off, 0))  # past the hem is not through the cloth
         own = np.flatnonzero(np.isfinite(best))
         return own, best[own]
+
+
+def arm_inside(body, frames):
+    """(cm deep, frame) of the forearm's and the hand's skin inside the cloth of the trunk and the legs, its worst over the frames:
+    the way back to the nearest cloth. `worst` leaves this out: there the cloth is not at fault, the arm swings through the body."""
+    arms, whole = (np.isin(body.j, [i for i, n in enumerate(body.names) if any(k in n for k in own)]) for own in (FOREARM, FOREARM + ('UpperArm', 'Shoulder')))
+    skin = np.unique(body.tris['SKIN'])
+    skin = skin[(arms * body.w).sum(1)[skin] > .9]
+    cloth = np.concatenate([body.tris[k] for k in ('Tops', 'Bottoms')])
+    cloth = cloth[((whole * body.w).sum(1)[cloth] < .1).all(1)]
+    best = 0.0, None
+    for i, bones in enumerate(frames):
+        p = body.posed(bones)
+        x = p[cloth]
+        near = cKDTree(x.mean(1)).query(p[skin], k=min(NEAR, len(x)))[1]
+        off, square = signed(p[skin], x[near], mirrored(body, bones))
+        best = max(best, (float(np.where(square, -off, 0).max() * 100), i), key=lambda b: b[0])
+    return best
+
+
+def mirrored(body, bones):
+    """-1 when the engine's matrices turn the file into its mirror image, 1 when not."""
+    return np.sign(np.linalg.det(np.array(bones[body.names[1]]).reshape(4, 4)[:3, :3]))
 
 
 def facing(near, away, n):
@@ -200,8 +224,7 @@ def worst(body, frames):
     best = 0.0, None, None
     for i, bones in enumerate(frames):
         p = body.posed(bones)
-        flip = np.sign(np.linalg.det(np.array(bones[body.names[1]]).reshape(4, 4)[:3, :3]))
-        got = showing(body, p, flip, best[0] / 100)
+        got = showing(body, p, mirrored(body, bones), best[0] / 100)
         if got:
             best = got[0] * 100, i, body.p[got[1]].round(3).tolist()
     return best
@@ -227,7 +250,7 @@ def main(argv):
         for clip, frames in poses[path].items():
             cm, i, at = worst(body, frames)
             low = floor(body, frames)
-            print(f'  {clip:7} skóra nad ubraniem {cm:.2f} cm (klatka {i}, punkt {at}), stopy {min(low):+.2f} do {max(low):+.2f} cm')
+            print(f'  {clip:7} skóra nad ubraniem {cm:.2f} cm (klatka {i}, punkt {at}), ręka w tułowiu {arm_inside(body, frames)[0]:.1f} cm, stopy {min(low):+.2f} do {max(low):+.2f} cm')
     return 0
 
 

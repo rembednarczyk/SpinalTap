@@ -26,7 +26,12 @@
    "masa": 56,
    "pochylenie": 19,
    "umiesnienie": 0.1,
-   "brzuch": 20
+   "brzuch": 20,
+   "barki": 35.8,
+   "klatka": 68,
+   "biust": 71.5,
+   "ramie": 21.5,
+   "udo": 44
   },
   "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
  }

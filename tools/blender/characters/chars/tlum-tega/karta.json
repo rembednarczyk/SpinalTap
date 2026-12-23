@@ -17,7 +17,10 @@
    "wzrost": 158,
    "masa": 80,
    "pochylenie": 5,
-   "barki": 37
+   "barki": 37,
+   "talia": 95,
+   "brzuch": 30.5,
+   "ramie": 33
   },
   "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
  }

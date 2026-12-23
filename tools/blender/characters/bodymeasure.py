@@ -132,7 +132,7 @@ def still(uklad, plain):
     return Pole(uklad, plain, plain, dict(UNKNOWNS), {k: (.1, -.1, .1) for k in ('biust', 'brzuch', 'biodra', 'posladki')})
 
 
-NOTHING = {'wzrost': 170, 'nogi': 85, 'barki': 40, 'pochylenie': 0, 'umiesnienie': karta.MIESNIE}
+NOTHING = {'wzrost': 170, 'nogi': 85, 'barki': 40, 'klatka': 70, 'biust': 75, 'rece': 0, 'pochylenie': 0, 'umiesnienie': karta.MIESNIE}
 
 
 def measure(path, cialo):
