@@ -2354,6 +2354,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
 - Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
+- Decyzja użytkownika 23.12: datek raz na występ, pamiętany w zapisie (migracja przy najbliższym podbiciu wersji).
 
 ### G-1068 Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
 - Ważność: S4 · Zasięg: 6 łańcuchów: w444114992 (−102,1; −173,5), (−101,3; −175,1); w814972373 (273,2; −155,2), (278,3; −157,7), (270,4; −166,1); w1261814239 (221,1; 154,2)
@@ -3612,6 +3613,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
 - Decyzja użytkownika 22.12: Widzą głowę nad dachem auta, kucnięcie ją chowa. Złoty hash tylko za osobną zgodą.
+- Zgoda użytkownika 23.12 na złoty hash dla przyjętych zmian i napraw (docs/decyzje.md).
 
 ### G-1392 Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
 - Ważność: S4 · Zasięg: przestępstwa, obezwładnienie (ADR-0065)
@@ -5356,6 +5358,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Decyzja użytkownika 22.12: Pościg, gdy ją widzą: załoga widząca Seki w aucie zostaje w radiowozie i zaczyna pościg na poziomie 1, reszta szuka pieszo. Złoty hash tylko za osobną zgodą.
+- Zgoda użytkownika 23.12 na złoty hash dla przyjętych zmian i napraw (docs/decyzje.md).
 
 ### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
@@ -6013,10 +6016,17 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
+- Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
 
 ### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
 - Ważność: S4 · Zasięg: miejscowy
 - Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
+- Ważność: S3 · Zasięg: mały
+- Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim
 
