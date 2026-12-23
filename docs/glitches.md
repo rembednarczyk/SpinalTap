@@ -5923,13 +5923,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 
-### G-2015 Włosy przechodzą przez hełm
-- Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
-- Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
-- Status: w PR (#2035); wcześniej: potwierdzone
-- Pakiet właściciela: engine
-- Łatka gotowa: proby/gen22/stroj/talia-3/helm_po.diff (włosy cięte na brzegu hełmu, obwódka hełmu i kamizelki 6 mm). Czarne skupiska na skorupie 0 z 8 kątów, 24 testy loadout i garment-assets zielone. Brakuje własnego testu i sprawdzenia w ruchu i na innych postaciach. Niezależna od nowego modelu Seki.
-
 ### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
 - Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
 - Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.

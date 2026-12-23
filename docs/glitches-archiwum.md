@@ -2,6 +2,13 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2015 Włosy przechodzą przez hełm
+- Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
+- Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
+- Status: naprawione (23.12, 2035 scalony); wcześniej: w PR (#2035); wcześniej: potwierdzone
+- Pakiet właściciela: engine
+- Łatka gotowa: proby/gen22/stroj/talia-3/helm_po.diff (włosy cięte na brzegu hełmu, obwódka hełmu i kamizelki 6 mm). Czarne skupiska na skorupie 0 z 8 kątów, 24 testy loadout i garment-assets zielone. Brakuje własnego testu i sprawdzenia w ruchu i na innych postaciach. Niezależna od nowego modelu Seki.
+
 ### G-1968 Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
 - Ważność: S3 · Zasięg: średni
 - Opis: strike.ts blow() i combat-system.ts ustawiają ai.alerted niezależnie od sprawcy, a ganger-perception.ts track() daje zaalarmowanemu bez kontaktu bieżące położenie Seki (lastKnown). Potrącony radiowozem ganger rusza na nią, choć jej nie widział, a jej późniejszy cios nie jest już napaścią. Decyzja użytkownika 22.12: cudze trafienie każe szukać tam, gdzie stoi (jak Short Circuit), jej własne alarmuje jak dziś. Test przyjęcia: ganger potrącony cudzym autem nie dostaje położenia Seki za ścianą. Robić po H3.
