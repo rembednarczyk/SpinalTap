@@ -8,6 +8,9 @@ import { freeze, newGame, waitForGame, waitForPlay } from "./helpers";
  * the refusals, what the forecast says) is tested headless; this checks the drawing and the touch.
  */
 
+/** The window is what is checked, so the city behind it is at its lightest: frames cost most of the spec's time. */
+const LIGHT = "/?seed=7&models=off&audio=off&quality=low&crowd=off&traffic=off";
+
 const minutes = (clock: string) => {
   const [h, m] = clock.split(":").map(Number);
   return h! * 60 + m!;
@@ -27,8 +30,8 @@ const openFromPause = async (page: Page, how: "click" | "tap") => {
  * heights, one if nothing jumps under the finger. All in one task of the page, as `sayAll`: React
  * commits each key in a microtask, while a frame of Lublin under SwiftShader takes 1-2 s.
  */
-const walkHours = (page: Page) =>
-  page.evaluate(async () => {
+const walkHours = (page: Page, locale: "en" | "pl") =>
+  page.evaluate(async (l) => {
     const wrong: string[] = [];
     const heights = new Set<number>();
     const hours = new Set<string>();
@@ -36,10 +39,15 @@ const walkHours = (page: Page) =>
       const q = e.getBoundingClientRect();
       return q.left < l - 0.5 || q.top < t - 0.5 || q.right > r + 0.5 || q.bottom > b + 0.5;
     };
-    const press = async (code: string) => {
-      window.dispatchEvent(new KeyboardEvent("keydown", { code, cancelable: true }));
+    const committed = async () => {
       for (let i = 0; i < 5; i++) await Promise.resolve();
     };
+    const press = async (code: string) => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { code, cancelable: true }));
+      await committed();
+    };
+    window.__seki!.session.intents.changeSettings({ locale: l });
+    await committed();
     for (let n = 0; n < 24; n++) await press("ArrowLeft");
     for (let n = 0; n < 24; n++) {
       const card = document.querySelector(".wait")!;
@@ -58,26 +66,23 @@ const walkHours = (page: Page) =>
     }
     // Back to eight hours, the fog of seed 7 (ADR-0137).
     for (let n = 0; n < 16; n++) await press("ArrowLeft");
-    return { wrong, heights: heights.size, hours: hours.size };
-  });
+    return { wrong, heights: heights.size, hours: hours.size, text: document.querySelector("[data-testid=wait-forecast]")!.textContent };
+  }, locale);
 
 /** The forecast in both languages, English last, with a shot of each at eight hours. */
 const forecastFits = async (page: Page, name: string) => {
-  for (const [locale, heading, fog] of [
-    ["pl", "Prognoza", "mgła do"],
-    ["en", "Forecast", "fog until"],
+  for (const [locale, text] of [
+    ["pl", /^Prognoza05:00: mgła do 09:/],
+    ["en", /^Forecast05:00: fog until 09:/],
   ] as const) {
-    await page.evaluate((l) => window.__seki!.session.intents.changeSettings({ locale: l }), locale);
-    await expect(page.locator(".forecast__heading")).toHaveText(heading);
-    expect(await walkHours(page)).toEqual({ wrong: [], heights: 1, hours: 24 });
-    await expect(page.getByTestId("wait-weather")).toContainText(fog);
+    expect(await walkHours(page, locale)).toEqual({ wrong: [], heights: 1, hours: 24, text: expect.stringMatching(text) });
     await page.screenshot({ path: test.info().outputPath(`wait-${name}-${locale}.png`) });
   }
 };
 
 test("desktop: the wait window from the pause menu, three hours by the keys", async ({ page }) => {
   test.setTimeout(180_000);
-  await page.goto("/?seed=7&models=off&audio=off");
+  await page.goto(LIGHT);
   await waitForGame(page);
   await newGame(page);
   await waitForPlay(page);
@@ -114,7 +119,7 @@ for (const [w, h] of [
 
     test(`phone: the wait window fits and takes taps at ${w}x${h}`, async ({ page }) => {
       test.setTimeout(180_000);
-      await page.goto("/?seed=7&models=off&audio=off&touch");
+      await page.goto(`${LIGHT}&touch`);
       await waitForGame(page);
       await newGame(page, "tap");
       await waitForPlay(page);
