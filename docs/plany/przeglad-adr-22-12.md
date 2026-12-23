@@ -60,7 +60,7 @@ Gotowość: **gotowy**; **uzupełnić** (agenci mają propozycję wartości); **
 | 0111 Plac Centrum Kultury | dźwięk, obraz filmu, detal, animacje | uzupełnić | podzielić na trzy PR-y |
 | 0094 Meble miejskie | figura Sztukmistrza na linie nad Grodzką | uzupełnić | jeden mały PR zamyka ADR |
 | 0087 Place budowy | drukarka 3D i koparka | uzupełnić | dom rosnący z dniami gry |
-| 0084 Mokre ulice | wierniejsze odbicia, kręgi i rozbryzg pod stopą | uzupełnić | najpierw test z kałużą, skreślić drogie odbicia ekranowe (SSR) |
+| 0084 Mokre ulice | wierniejsze odbicia, kręgi i rozbryzg pod stopą | uzupełnić | najpierw test z kałużą, skreślić drogie odbicia ekranowe (SSR) (cofnięte 22.12: wracają do próby P1c) |
 | 0062 Zabytki | Trybunał Koronny, Dominikanie, Bernardyni | uzupełnić | Trybunał pierwszy, Donżon i Kaplica przechodzą do 0068 |
 | 0064 Więcej danych z OSM | tablice pamięci, odjazdy, skarpy, rejestr zabytków | porządek | wybrane przez Ciebie pozycje do backlogu, potem zamknąć |
 | 0114 Cały Lublin | rozrost wstrzymany przez Ciebie 20.12 | decyzja | teraz tylko narzędzia importu (pytanie 7) |

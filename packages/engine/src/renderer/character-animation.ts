@@ -1,5 +1,6 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import type { CharacterRig, Swing } from "./character-rig";
+import { closeHand, easeHands } from "./finger-pose";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
 import { beginReload, reloadReach } from "./reload-motion";
@@ -126,16 +127,14 @@ const climbLegs = (rig: CharacterRig, w: number): void => {
   rig.kneeR.rotation.x = mix(rig.kneeR.rotation.x, 0.9 + 0.7 * Math.max(0, -s));
 };
 
-/** Turns only the long-gun hold gives back to rest: the arms' twist, the wrists, the fingers. */
-const relaxHands = (rig: CharacterRig): void => {
+/** Turns only the long-gun hold gives back to rest: the arms' twist, the wrists; the fingers at ease, a run's loosely closed. */
+const relaxHands = (rig: CharacterRig, run = 0): void => {
   rig.armL.rotation.y = 0;
   rig.armR.rotation.y = 0;
   rig.wristL.rotationQuaternion?.set(0, 0, 0, 1);
   rig.wristR.rotationQuaternion?.set(0, 0, 0, 1);
-  rig.fist[0] = 0;
-  rig.fist[1] = 0;
+  easeHands(rig, run);
 };
-
 
 /** Knees give, then the body drops backwards onto the street; after lying still it sinks out of view. */
 const animateDeath = (rig: CharacterRig, dying: number): void => {
@@ -234,7 +233,7 @@ const poseLegs = (rig: CharacterRig, gait: Gait): void => {
 };
 
 const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
-  relaxHands(rig);
+  relaxHands(rig, run);
   if (rig.leftHold) {
     rig.armL.rotation.x = rig.leftHold[0];
     rig.elbowL.rotation.x = rig.leftHold[1];
@@ -258,18 +257,18 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   rig.armL.rotation.x -= lean;
   rig.armR.rotation.x -= lean;
   if (rig.aiming && rig.drawn >= 0.5) {
-    rig.fist[1] = 1;
+    closeHand(rig, 1, 1, 1);
     // The support hand under a raised pistol half closes round the other.
     // Bare fists are both closed.
-    if (rig.fists) rig.fist[0] = 1;
-    else if (!rig.melee && !rig.leftHold) rig.fist[0] = 0.5 * smooth(Math.min(1, Math.max(0, rig.aim)));
+    if (rig.fists) closeHand(rig, 0, 1, 1);
+    else if (!rig.melee && !rig.leftHold) closeHand(rig, 0, 0.5, smooth(Math.min(1, Math.max(0, rig.aim))));
   }
   const w = holdWeight(rig);
   if (w <= 0) pointPistol(rig);
   if (w > 0) {
     const left = rig.leftHold ? 0 : w;
     holdLongGun(rig, rig.grip!, rig.stoop + lean, w, left, reloadReach(rig));
-    rig.fist[0] = 0.6 * left;
+    closeHand(rig, 0, 0.6, left);
   }
 };
 

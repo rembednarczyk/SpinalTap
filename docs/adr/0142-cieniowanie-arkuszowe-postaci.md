@@ -56,3 +56,5 @@ Status: Przyjęty (22.12), budowa za przełącznikiem. Użytkownik: „Na daną 
 ## Konsekwencje
 - Dzisiejsze modele VRoid też wyglądają inaczej: jaśniejsze ubrania, ciemniejsza skóra Kaito i Seki. Nowe modele z ADR-0132 projektuje się od razu pod to cieniowanie.
 - Podgląd postaci (ADR-0132 E2b) pokazuje oba cieniowania z tego samego kodu silnika.
+
+**Włączenie (C4), decyzja użytkownika 23.12:** bez czekania na osobną zgodę, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie. Film powstaje i trafia do użytkownika, stary wygląd zostaje pod przełącznikiem.

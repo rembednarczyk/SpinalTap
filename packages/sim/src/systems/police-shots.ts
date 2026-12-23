@@ -7,7 +7,7 @@ import { crewInside } from "../world/police-seats";
 import type { PoliceUnit } from "../world/police-unit";
 import { report, setHeat } from "./crime-system";
 import { patrolsOf } from "./police-patrol-system";
-import { pullUp } from "./police-call-system";
+import { pullUp } from "./police-dispatch";
 
 /*
  * A shot of hers at a patrol car of Tessen's or near one starts Tessen's hunt (ADR-0116 §5 point 5, stage 6;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { MAX_UNITS } from "../src/content/police-reach";
-import { huntCar } from "../src/systems/police-call-system";
+import { huntCar } from "../src/systems/police-dispatch";
 import { keepShotCars, policeCarsOf, policeHearShot, shotAtPolice } from "../src/systems/police-shots";
 import type { SimContext } from "../src/world/context";
 import { poseOn } from "../src/world/police-driver";

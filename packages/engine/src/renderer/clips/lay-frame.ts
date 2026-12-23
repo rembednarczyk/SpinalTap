@@ -1,10 +1,11 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { mixFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import type { BodyFrame } from "./body-sample";
 import { fightFrame } from "./fist-clips";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { poseArm, rotationOf } from "./pose-lay";
+import { poseArms, rotationOf } from "./pose-lay";
 
 /*
  * Laying a whole-body clip over a rig (ADR-0125 etap 3b and 3c: the knockdown, the takedown and the
@@ -35,7 +36,7 @@ export const yawFor = (clip: BodyClip, t: number, axis: Vector3, want: number, h
 /** Two frames mixed: `k` of the way from `a` to `b` (the torso and the head slerped). */
 export const mixFrames = (a: BodyFrame, b: BodyFrame, k: number): BodyFrame => {
   const lerp = (x: readonly number[], y: readonly number[]): number[] => x.map((v, i) => v + ((y[i] ?? v) - v) * k);
-  return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs) };
+  return { ...b, chest: Quaternion.Slerp(a.chest, b.chest, k), head: Quaternion.Slerp(a.head, b.head, k), hips: Vector3.Lerp(a.hips, b.hips, k), arms: lerp(a.arms, b.arms), legs: lerp(a.legs, b.legs), fingers: mixFingers(a.fingers, b.fingers, k) };
 };
 
 /** Where a frame puts the body node: the torso turned about the hips, the hips where the clip has them. */
@@ -63,7 +64,6 @@ export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMo
   const unlean = Quaternion.Inverse(rotationOf(b));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w, unlean, 1);
-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, w);
-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, w);
+  poseArms(rig, f, w, w);
   return b.position.x - x0;
 };

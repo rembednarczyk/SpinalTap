@@ -2,6 +2,144 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2031 Hełm założony przy bliskiej kamerze nie zanika razem z postacią
+- Ważność: S4 · Zasięg: mały
+- Opis: bodyFade.onChange (packages/engine/src/renderer/babylon-renderer.ts:234) działa tylko przy zmianie wartości, więc siatki dodane w trakcie zanikania zostają pełne do następnej zmiany. Dotyczy każdego ubrania z dodatkami. Weryfikator #2035, z kodu.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2030 Skaner nie podświetla włosów pod hełmem
+- Ważność: S4 · Zasięg: mały
+- Opis: Skutek uboczny G-2015: scanTargets w packages/engine/src/renderer/character-views.ts:431 oddaje model.meshes, a siatek włosów przyciętych do hełmu (-under, hair-under.ts) tam nie ma. Weryfikator #2035, z kodu.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2029 Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
+- Ważność: S4 · Zasięg: mały
+- Opis: Jeden rozmiar skorupy (1,3) dla wszystkich głów. Do zrobienia: rozmiar z obwodu głowy modelu. Autor G-2015, 23.12.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2028 Chusta Kiku: włosy i czoło przebijają przez materiał
+- Ważność: S4 · Zasięg: mały
+- Opis: Ta sama klasa co G-2015 (hełm), do sprawdzenia, czy cięcie włosów z hair-under.ts załatwia też chustę. Autor G-2015, 23.12.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2027 Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
+- Ważność: S4 · Zasięg: mały
+- Opis: packages/engine/src/renderer/model-variant.ts:192 zdejmuje pod ubraniem tylko plecak. Strażnik W-3 z czapką i hełmem ma obie rzeczy naraz. Autor G-2015, 23.12.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2017 Palce dłoni wszystkich postaci są zawsze wyprostowane, choć klipy mają ich ruch
+- Ważność: S2 · Zasięg: wszystkie postacie z modelami VRM, stanie, chód, bieg, rozmowa, siad
+- Opis: Zgłoszenie użytkownika 22.12. Import klipów (tools/animations/src/import.ts, POINTS) bierze z dłoni tylko nasadę środkowego palca, resztę wyrzuca; character-animation.ts:135 relaxHands ustawia rig.fist na 0, a FingerCurl.apply(0) daje pozę bazową modelu, czyli proste palce. Pięść i chwyt broni działają, bo ustawia je silnik (0 do 1). Pomiar źródeł (suma zgięć palca wskazującego do małego): idle 52 do 99 stopni, chód 39 do 136, bieg 163 do 206, pełna pięść w silniku ok. 210. Modele mają po 30 kości palców z wagami.
+- Status: naprawione (23.12, 2039 scalony); wcześniej: w PR (#2039); wcześniej: w naprawie
+- Pakiet właściciela: engine
+
+### G-2023 Pieniądze i lekarz od wszczepów noszą słowa z Cyberpunka (eddies, €$, ripperdoc)
+- Ważność: S3 · Zasięg: globalny
+- Opis: Teksty w i18n, dialogi, HUD, sklepy, metro i skaner mówią eddies i €$, a polskie raz eddies, raz kredyty. Decyzja użytkownika 22.12: złote (zł) i felczer (ang. sawbones). Klucze w kodzie i zapisy zostają.
+- Status: naprawione (23.12, 2037 scalony); wcześniej: w PR (#2037); wcześniej: w naprawie
+- Pakiet właściciela: packages/ui, packages/narrative, packages/app
+
+### G-2015 Włosy przechodzą przez hełm
+- Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
+- Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
+- Status: naprawione (23.12, 2035 scalony); wcześniej: w PR (#2035); wcześniej: potwierdzone
+- Pakiet właściciela: engine
+- Łatka gotowa: proby/gen22/stroj/talia-3/helm_po.diff (włosy cięte na brzegu hełmu, obwódka hełmu i kamizelki 6 mm). Czarne skupiska na skorupie 0 z 8 kątów, 24 testy loadout i garment-assets zielone. Brakuje własnego testu i sprawdzenia w ruchu i na innych postaciach. Niezależna od nowego modelu Seki.
+
+### G-1968 Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
+- Ważność: S3 · Zasięg: średni
+- Opis: strike.ts blow() i combat-system.ts ustawiają ai.alerted niezależnie od sprawcy, a ganger-perception.ts track() daje zaalarmowanemu bez kontaktu bieżące położenie Seki (lastKnown). Potrącony radiowozem ganger rusza na nią, choć jej nie widział, a jej późniejszy cios nie jest już napaścią. Decyzja użytkownika 22.12: cudze trafienie każe szukać tam, gdzie stoi (jak Short Circuit), jej własne alarmuje jak dziś. Test przyjęcia: ganger potrącony cudzym autem nie dostaje położenia Seki za ścianą. Robić po H3.
+- Status: naprawione (23.12, 2034 scalony); wcześniej: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1967 Wybuch pomija pancerz i poziom trudności, gdy rani Seki
+- Ważność: S3 · Zasięg: średni
+- Opis: sabotage-loud.ts blast() odejmuje pełne obrażenia (do 60 HP); strzał i cios liczą pancerz oraz damageTaken (0,5 / 1 / 1,4, ADR-0066). Decyzja użytkownika 22.12: wybuch uwzględnia jedno i drugie, upadek zostaje stały na każdym poziomie. Test przyjęcia: ten sam ładunek na trzech poziomach i w ubraniu z pancerzem; upadek bez zmian. Robić po H3.
+- Status: naprawione (23.12, 2034 scalony); wcześniej: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1966 Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
+- Ważność: S3 · Zasięg: średni
+- Opis: sabotage-loud.ts blast() nie woła noteViolence, więc ofiara, która z nią nie walczyła, nie jest skrzywdzona (wronged) i death-system.ts nie zapisuje morderstwa; strzał do tej samej osoby zapisuje. Decyzja użytkownika 22.12: przestępstwo jak strzał, przy świadku. Test przyjęcia: pracownik hali zabity ładunkiem to napaść i morderstwo, strażnik w walce nie. Robić po H3 (dealDamage).
+- Status: naprawione (23.12, 2034 scalony); wcześniej: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1969 Śmierć bez sprawcy obniża reputację Seki
+- Ważność: S3 · Zasięg: średni
+- Opis: death-system.ts:177 daje member-killed także przy lastHitBy === undefined, czyli gdy członka frakcji zabije auto, którego ona nie prowadzi. Komentarz obok mówi, że cudza śmierć nie idzie na jej konto. Decyzja użytkownika 22.12 (ostatni cios): bez spadku reputacji. reputation.test.ts:38-48 opiera się na pustym sprawcy, więc musi go podać. Robić razem z G-1964.
+- Status: naprawione (23.12, 2034 scalony); wcześniej: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: sim
+
+### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
+- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
+- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
+- Status: naprawione (23.12, 2034 scalony); wcześniej: w PR (#2034); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
+- 22.12: ta sama luka w potrąceniu przez cudze auto, G-1964; wspólna naprawa przy dealDamage (H3, docs/plany/god-object-hunt-22-12.md).
+
+### G-1964 Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
+- Ważność: S3 · Zasięg: ranny przechodzień albo wróg potrącony śmiertelnie przez ruch lub radiowóz
+- Opis: kill() i blow() w packages/sim/src/world/vehicle/strike.ts:176-204 ustawiają lastHitBy tylko, gdy prowadzi Seki, a nikt go nie czyści. Po cudzym potrąceniu zostaje sprawca wcześniejszego trafienia, więc death-system.ts:165 zapisuje jej morderstwo, XP, reputację i styl walki. Ta sama klasa co G-1172 (wybuch). Ślad w kodzie potwierdzony przez orkiestratora, bez sondy. Naprawa razem z G-1172. Źródło: docs/plany/god-object-hunt-22-12.md (H3).
+- Status: naprawione (23.12, 2034 scalony); wcześniej: w PR (#2034); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Decyzja użytkownika 22.12: liczy się ostatni cios. Cudze auto kasuje jej udział (sprawca i styl), bez morderstwa, doświadczenia i reputacji. Trafienie już martwego w tym samym kroku nie zmienia sprawcy. Robić po H3, razem z G-1172.
+
+### G-2022 Skaner nosi nazwę marki z cudzej gry (KIROSHI), a gabinet wszczepów nazwę istniejącej firmy (NEUROTEK)
+- Ważność: S3 · Zasięg: miejscowy
+- Opis: scan.brand w packages/ui/src/i18n/{pl,en}/world.ts to KIROSHI · SKAN, marka z Cyberpunka 2077; komentarze w scanner.tsx i styles.css oraz test wave1-hud mówią to samo. NEUROTEK (shops-plan.ts, content.ts, sellers.ink) to według katalogu wszczepów zarejestrowany znak firmy medycznej. Propozycja: HITOMI · SKAN i SPLOT, gabinet wszczepów (splot nerwowy); sprawdzić oba w wyszukiwarce przed zmianą. Test: strażnik listy zakazanych nazw w tekstach gry.
+- Status: naprawione (23.12, 2033 scalony); wcześniej: w PR (#2033); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/ui, packages/sim, packages/narrative
+
+### G-1985 Szum repulsorów aut gra dalej, gdy zegar gry stoi
+- Ważność: S4 · Zasięg: pauza, dialog i czekanie przy autach na repulsorach
+- Opis: Z kodu: audio.hover.set w pętli klatki packages/app/src/main.tsx:285 dostaje auta także przy stojącym zegarze. Klasa G-1876, której poprawka ucisza silnik i czujnik, ale nie repulsory.
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: app, engine (audio)
+
+### G-1984 Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
+- Ważność: S4 · Zasięg: karta rozliczenia na ekranie i otwarte czekanie
+- Opis: Odtworzone przez autora paczki G-1951: nasłuch Entera w contract-card.tsx:104 nie sprawdza, czy nad kartą jest okno. Klasa G-1956.
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: ui
+
+### G-1983 Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
+- Ważność: S3 · Zasięg: telefon albo breach otwarty, klawiatura
+- Opis: Odtworzone przez autora paczki G-1951: dwa okna naraz, klasa G-1977 (cechy paneli w packages/app/src/panels.ts nie blokują menu).
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: app, ui
+
+### G-1982 Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
+- Ważność: S3 · Zasięg: jazda, klawiatura; każde użycie klaksonu
+- Opis: Z kodu: horn: ["KeyB"] (packages/engine/src/input/keymap.ts:77) i RADIO_KEY = "KeyB" (packages/ui/src/radio/radio.tsx:7), oba działają za kierownicą. Klawisz jest w RESERVED_KEYS (menus/key-label.ts:63), więc gracz go nie przestawi. Potrzebny inny klawisz dla jednej z czynności. Znalezisko paczki G-1951.
+- Status: naprawione (22.12, 2032 scalony); wcześniej: w PR; wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: engine (input), ui
+- Decyzja użytkownika 22.12: Radio na N, klakson zostaje na B. Złoty hash tylko za osobną zgodą.
+
+### G-2006 Kaito rysuje się bez zapisu głębi
+- Ważność: S3 · Zasięg: kaito.vrm i osiem wpisów obsady na tym pliku; widoczne na main
+- Opis: kaito.vrm jako jedyny ma kolory wierzchołków, loader ustawia mu hasVertexAlpha i materiał nie zapisuje głębi: znikają włosy z przodu i tęczówki. Poprawka z próby: hasVertexAlpha = false przy wczytaniu w packages/engine/src/renderer/model-library.ts. Potwierdzone w pełnej grze przez niezależną kontrolę próby cieniowania (22.12).
+- Status: naprawione (22.12, 2027 scalony); wcześniej: w PR #2027; wcześniej: zgłoszone (22.12, próba ADR-0132)
+- Pakiet właściciela: packages/engine (renderer: model-library)
+
+### G-2005 Dzieci mają sprężyny ciała z plików dorosłych
+- Ważność: S2 · Zasięg: pula child i postacie Hina, Nao; widoczne na main
+- Opis: Pliki mori.vrm i civilian.vrm mają grupy sprężyn J_Sec_*_Bust*, a spring-bones.ts liczy je dla każdej postaci, także dla dzieci ze skalą 0,74–0,76. Dzieciom i dzisiejszemu modelowi Seki sprężyny trzeba wyłączyć w kodzie, z testem na całą obsadę. Znalezione w kodzie, nieoglądane w grze.
+- Status: naprawione (22.12, 2027 scalony); wcześniej: w PR #2027; wcześniej: zgłoszone (22.12, orkiestrator)
+- Pakiet właściciela: packages/engine (renderer: spring-bones)
+
+### G-493 Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
+- Status: naprawione (22.12, 2027 scalony); wcześniej: w PR #2027; wcześniej: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
+- Ważność: S2 (22.12, wcześniej S4) · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
+- Pakiet właściciela: packages/engine (renderer: toon-shader)
+- 22.12: ta sama przyczyna trafia w twarz Seki: w podglądzie na prawdziwym rendererze (gen22/seki/arkusz_magenta.png) magentowe białka obu oczu, skóra głowy przy spince i na karku. Tęczówka i włosy w seki.vrm mają tryb MASK, a toon-shader.ts:318 maluje wycięte piksele na magentę i nic ich nie wycina. Próba z discard w kopii podglądu usunęła magentę. Do potwierdzenia w pełnej grze; naprawa razem z E0 ADR-0132 jako osobny commit.
+- 22.12: magentowe oczy Seki potwierdzone w pełnej grze (gen22/cien/arkusz_rozmowa_gra.png, klinika i ulica). Naprawia to jedna linia discard.
+
 ### G-1295 police: restoreUnit po wczytaniu zapisu ustawia drzwi radiowozu inaczej niż w grze ciągłej, drzwi skaczą
 - Ważność: S3 · Zasięg: wczytanie zapisu w trakcie akcji policji z załogą (v60, 5b2)
 - Opis: Znalezisko 5b2 (13.12): packages/sim/src/world/police-save.ts:60 restoreUnit; drzwi (car.door, car.doorR, linia 89 z crewDoors) nie są zapisywane i po wczytaniu skaczą względem klipu załogi. Do potwierdzenia sondą zapis/wczytanie w środku wsiadania.

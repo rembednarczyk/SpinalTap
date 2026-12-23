@@ -94,4 +94,5 @@ Bez zmian. Kolejność w aplikacji się zmienia, symulacja dostaje to samo ziarn
 ### 7. Czego nie wiadomo
 - Czas startu na telefonie: ADR-0079 E3b.
 - Czy podgląd rozgrzewać przy jakości `low`: pomiar pamięci w E2b. Rekomendacja: tak, jeśli koszt startu nie przekroczy 0,5 s.
-- „Poprzednio” (dwa, trzy zdania z dziennika na ekranie wczytania): pomysł do decyzji użytkownika, poza tym planem.
+
+**„Poprzednio”, decyzja użytkownika 23.12:** przyjęte, w kolejce za rzeczami umówionymi. Projekt: `docs/plany/pomysly-23-12/poprzednio.md`.

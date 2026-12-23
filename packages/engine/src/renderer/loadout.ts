@@ -1,5 +1,6 @@
 import type { AppearanceDescriptor, GarmentMeshId, GarmentSlot, PaletteKey, WeaponLook, WeaponSlot } from "@seki/core";
 import { type AbstractMesh, type Mesh, MeshBuilder, Quaternion, type Scene, TransformNode, Vector3 } from "../babylon";
+import { fadeFigure } from "../npr/body-dither";
 import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
@@ -7,6 +8,7 @@ import { FACTION_COLORS } from "./faction-colors";
 import { GarmentAssets, isSkinnedGarment } from "./garment-assets";
 import { GarmentDresser } from "./garment-dress";
 import { recolorSkin } from "./character-skin";
+import type { VariantHat } from "./model-dress";
 import { toonSourceOf } from "./model-library";
 import type { AnchorBone, HumanoidRetarget } from "./model-rig";
 import { meleeWrist } from "./melee-poses";
@@ -54,6 +56,8 @@ export interface DressedModel {
   readonly retarget: HumanoidRetarget;
   /** The model's meshes; VRoid "Tops" and "Bottoms" cloth takes the garment tints. */
   readonly meshes: readonly AbstractMesh[];
+  /** Its variant's own hat (ADR-0076), off under a helmet. */
+  readonly hat?: VariantHat | null;
 }
 
 /** Nodes made on a dressed model's bones; they go with the model. */
@@ -185,7 +189,7 @@ export class Loadouts {
     this.tint(s);
     this.tintRig(rig, s);
     this.implant(rig, s);
-    this.dress.dress(rig, name, look, s.model ? { ...s.model, meshes: s.model.model.meshes } : null);
+    this.dress.dress(rig, name, look, s.model ? { ...s.model, ...s.model.model } : null);
   }
 
   /** The imported model over the rig (or null when it is taken off). Nothing of it is kept. */
@@ -203,7 +207,7 @@ export class Loadouts {
     this.arm(rig, s);
     this.tint(s);
     this.implant(rig, s);
-    this.dress.dress(rig, s.name, s.look, s.model ? { ...s.model, meshes: s.model.model.meshes } : null);
+    this.dress.dress(rig, s.name, s.look, s.model ? { ...s.model, ...s.model.model } : null);
   }
 
   has(rig: CharacterRig): boolean {
@@ -286,6 +290,8 @@ export class Loadouts {
     if (!place || !held) return null;
     delete s.mounted[place];
     s.dropped = w.active;
+    // Off the figure, no fade of it comes to make the weapon solid again (G-2031).
+    fadeFigure(held.node, 0);
     this.arm(rig, s);
     return held;
   }

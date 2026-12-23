@@ -1,4 +1,5 @@
 import type { CharacterRig } from "./character-rig";
+import { closeHand, slackHands } from "./finger-pose";
 
 /**
  * A whole-body pose as joint targets of the rig (ADR-0075): the knockout poses (G-449) and the
@@ -42,8 +43,8 @@ export const mixPose = (a: JointPose, b: JointPose, t: number, out: MutablePose)
   return out;
 };
 
-/** Lays `p` over the rig's current joints with weight `w`; the fingers go towards `fist` (0 open .. 1 a fist). */
-export const applyPose = (rig: CharacterRig, p: JointPose, w: number, fist = 0): void => {
+/** Lays `p` over the rig's current joints with weight `w`; the hands close on what they hold to `fist` (0 open .. 1 a fist), or go slack without it. */
+export const applyPose = (rig: CharacterRig, p: JointPose, w: number, fist?: number): void => {
   const mix = (from: number, to: number) => from + (to - from) * w;
   rig.body.position.set(mix(rig.body.position.x, p.x), mix(rig.body.position.y, p.y), mix(rig.body.position.z, p.z));
   rig.body.rotation.set(mix(rig.body.rotation.x, p.pitch), mix(rig.body.rotation.y, p.yaw), mix(rig.body.rotation.z, p.roll));
@@ -66,6 +67,7 @@ export const applyPose = (rig: CharacterRig, p: JointPose, w: number, fist = 0):
   rig.elbowR.rotation.x = mix(rig.elbowR.rotation.x, p.elbowR);
   rig.head.rotation.x = mix(rig.head.rotation.x, p.headX);
   rig.head.rotation.y = mix(rig.head.rotation.y, p.headY);
-  rig.fist[0] = mix(rig.fist[0], fist);
-  rig.fist[1] = mix(rig.fist[1], fist);
+  if (fist === undefined) return slackHands(rig, w);
+  closeHand(rig, 0, fist, w);
+  closeHand(rig, 1, fist, w);
 };

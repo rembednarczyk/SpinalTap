@@ -5,7 +5,7 @@ import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, BaseTexture, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
-import { fadeFigure } from "../npr/body-dither";
+import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import { aimLook, updateAimTurn } from "./aim-point";
@@ -16,6 +16,7 @@ import { CharacterModels } from "./character-models";
 import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
+import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary } from "./model-library";
@@ -202,7 +203,11 @@ export class CharacterViews implements FxActors {
       build: (look, name) => this.kit.looseWeapon(look, name),
       ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}),
     });
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster: (m) => deps.shadow.addCaster(m), scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
+    const addCaster = (m: AbstractMesh): void => {
+      fadeWithFigure([m]);
+      deps.shadow.addCaster(m);
+    };
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
 
   has(id: EntityId): boolean {
@@ -428,9 +433,12 @@ export class CharacterViews implements FxActors {
     if (v.rig.root.isEnabled() !== visible) v.rig.root.setEnabled(visible);
   }
 
-  /** Every character with its scan class; the meshes of the dressed model when there is one. */
+  /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => this.models.of(v.rig)?.model.meshes ?? v.rig.meshes);
+    for (const [id, v] of this.views) visit(id, v.scan, () => {
+        const model = this.models.of(v.rig)?.model;
+        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
+      });
   }
 
   /**

@@ -7,7 +7,7 @@ import { detectionPaceOf } from "../world/progression-ops";
 import { worldTimeScale } from "./ability-system";
 import { setHeat } from "./crime-system";
 import { crewSight } from "./police-sight";
-import { joinHunt, stopHer } from "./police-call-system";
+import { joinHunt, stopHer } from "./police-dispatch";
 import { watchRoad } from "./police-stop";
 import { tessenHunts } from "../world/police-chase";
 

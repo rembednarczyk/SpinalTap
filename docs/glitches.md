@@ -1060,13 +1060,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ważność: S4 · Zasięg: tak jak drony; gracz przechodzi przez jadące auto na P−1 i na ulicach; przy okazji: trzy osoby na P−1 (parkingowy, technik, ochroniarz) to mieszkańcy tłumu bez dialogów
 - Pakiet właściciela: packages/sim
 
-### G-493 Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
-- Status: w PR #2027; wcześniej: zgłoszone (7.11, budowniczy ADR-0076 etap 2)
-- Ważność: S2 (22.12, wcześniej S4) · Zasięg: widoczna też na main; klucz ALPHATEST razy jasny teksel w ścieżce bez odcienia (etap 2 naprawił tylko ścieżkę TINT)
-- Pakiet właściciela: packages/engine (renderer: toon-shader)
-- 22.12: ta sama przyczyna trafia w twarz Seki: w podglądzie na prawdziwym rendererze (gen22/seki/arkusz_magenta.png) magentowe białka obu oczu, skóra głowy przy spince i na karku. Tęczówka i włosy w seki.vrm mają tryb MASK, a toon-shader.ts:318 maluje wycięte piksele na magentę i nic ich nie wycina. Próba z discard w kopii podglądu usunęła magentę. Do potwierdzenia w pełnej grze; naprawa razem z E0 ADR-0132 jako osobny commit.
-- 22.12: magentowe oczy Seki potwierdzone w pełnej grze (gen22/cien/arkusz_rozmowa_gra.png, klinika i ulica). Naprawia to jedna linia discard.
-
 ### G-496 Posiłki w dokach mogą stać w bryłach
 - Status: zgłoszone (7.11, naprawiacz G-485; pomiar zgrubny)
 - Ważność: S4 · Zasięg: test `reinforcement-sidestep.test.ts` (G-208) notuje kroki z wnikaniem w bryły do 0,38 m, przed i po G-485 (900 kroków: ziarno 21 ok. 1355, ziarno 5 ok. 1746); licznik filtruje wysokość brył prosto, więc część to może być fałsz; do sprawdzenia sondą; weryfikator #377: po G-485 wnikanie posiłków w bryły ponad 1 mm 116/106 → 0/0 kroków (liczby autora 1355/1746 liczyły bryły podłogi), do zamknięcia po sondzie
@@ -2361,6 +2354,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (world/stage-tips.ts), ewentualnie persistence
 - Test przyjęcia: zapis i wczytanie w trakcie tego samego występu nie przywraca datku
+- Decyzja użytkownika 23.12: datek raz na występ, pamiętany w zapisie (migracja przy najbliższym podbiciu wersji).
 
 ### G-1068 Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
 - Ważność: S4 · Zasięg: 6 łańcuchów: w444114992 (−102,1; −173,5), (−101,3; −175,1); w814972373 (273,2; −155,2), (278,3; −157,7), (270,4; −166,1); w1261814239 (221,1; 154,2)
@@ -2730,14 +2724,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: sortowanie kluczy z literami spoza ASCII daje ten sam porządek przy różnych locale (porównanie kodów znaków)
-
-### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
-- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
-- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
-- 22.12: ta sama luka w potrąceniu przez cudze auto, G-1964; wspólna naprawa przy dealDamage (H3, docs/plany/god-object-hunt-22-12.md).
 
 ### G-1173 Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
 - Ważność: S4 · Zasięg: packages/engine/test/vehicle-door-probes.ts (doorFaults), test vehicle-look-models
@@ -3619,6 +3605,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: AI / NPC (sim/src/systems)
 - Test przyjęcia: radiowóz 20 m od graczki włamującej się w środku szeregu aut widzi kradzież albo decyzja w ADR
 - Decyzja użytkownika 22.12: Widzą głowę nad dachem auta, kucnięcie ją chowa. Złoty hash tylko za osobną zgodą.
+- Zgoda użytkownika 23.12 na złoty hash dla przyjętych zmian i napraw (docs/decyzje.md).
 
 ### G-1392 Dwie reguły świadka: seenCommitting pomija załogi radiowozów, witness je liczy
 - Ważność: S4 · Zasięg: przestępstwa, obezwładnienie (ADR-0065)
@@ -3655,6 +3642,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR (engine)
 - Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
 - ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
+- Weryfikator G-2017 (23.12): na modelach VRM dłonie wchodzą w torbę (cywilka 44 mm, Seki 88 mm) i skrzynię (67–96 mm); z palcami z klipów torba 76 i 100 mm. Płaskie dłonie wyglądały na wyprostowane i zostały cofnięte, poprawić trzeba położenie ładunku (holdLoad). Naprawiać razem z G-2032.
+- Ponowna weryfikacja G-2017 (23.12): przy skrzynce lewa dłoń jest otwarta obok niej, prawa zagięta pod spodem; przyczyną jest ułożenie rąk i bryły, nie palce.
 
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
@@ -5363,6 +5352,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: sim
 - Decyzja użytkownika 22.12: Pościg, gdy ją widzą: załoga widząca Seki w aucie zostaje w radiowozie i zaczyna pościg na poziomie 1, reszta szuka pieszo. Złoty hash tylko za osobną zgodą.
+- Zgoda użytkownika 23.12 na złoty hash dla przyjętych zmian i napraw (docs/decyzje.md).
 
 ### G-1871 test:related: resolveImport nie rozwiązuje podścieżek eksportów pakietu (@seki/sim/lublin)
 - Ważność: S3 · Zasięg: bramki autora, tools/test-related
@@ -5731,37 +5721,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: engine
 
-### G-1964 Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
-- Ważność: S3 · Zasięg: ranny przechodzień albo wróg potrącony śmiertelnie przez ruch lub radiowóz
-- Opis: kill() i blow() w packages/sim/src/world/vehicle/strike.ts:176-204 ustawiają lastHitBy tylko, gdy prowadzi Seki, a nikt go nie czyści. Po cudzym potrąceniu zostaje sprawca wcześniejszego trafienia, więc death-system.ts:165 zapisuje jej morderstwo, XP, reputację i styl walki. Ta sama klasa co G-1172 (wybuch). Ślad w kodzie potwierdzony przez orkiestratora, bez sondy. Naprawa razem z G-1172. Źródło: docs/plany/god-object-hunt-22-12.md (H3).
-- Status: zgłoszone
-- Pakiet właściciela: sim
-- Decyzja użytkownika 22.12: liczy się ostatni cios. Cudze auto kasuje jej udział (sprawca i styl), bez morderstwa, doświadczenia i reputacji. Trafienie już martwego w tym samym kroku nie zmienia sprawcy. Robić po H3, razem z G-1172.
-
-### G-1966 Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
-- Ważność: S3 · Zasięg: średni
-- Opis: sabotage-loud.ts blast() nie woła noteViolence, więc ofiara, która z nią nie walczyła, nie jest skrzywdzona (wronged) i death-system.ts nie zapisuje morderstwa; strzał do tej samej osoby zapisuje. Decyzja użytkownika 22.12: przestępstwo jak strzał, przy świadku. Test przyjęcia: pracownik hali zabity ładunkiem to napaść i morderstwo, strażnik w walce nie. Robić po H3 (dealDamage).
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1967 Wybuch pomija pancerz i poziom trudności, gdy rani Seki
-- Ważność: S3 · Zasięg: średni
-- Opis: sabotage-loud.ts blast() odejmuje pełne obrażenia (do 60 HP); strzał i cios liczą pancerz oraz damageTaken (0,5 / 1 / 1,4, ADR-0066). Decyzja użytkownika 22.12: wybuch uwzględnia jedno i drugie, upadek zostaje stały na każdym poziomie. Test przyjęcia: ten sam ładunek na trzech poziomach i w ubraniu z pancerzem; upadek bez zmian. Robić po H3.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1968 Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
-- Ważność: S3 · Zasięg: średni
-- Opis: strike.ts blow() i combat-system.ts ustawiają ai.alerted niezależnie od sprawcy, a ganger-perception.ts track() daje zaalarmowanemu bez kontaktu bieżące położenie Seki (lastKnown). Potrącony radiowozem ganger rusza na nią, choć jej nie widział, a jej późniejszy cios nie jest już napaścią. Decyzja użytkownika 22.12: cudze trafienie każe szukać tam, gdzie stoi (jak Short Circuit), jej własne alarmuje jak dziś. Test przyjęcia: ganger potrącony cudzym autem nie dostaje położenia Seki za ścianą. Robić po H3.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1969 Śmierć bez sprawcy obniża reputację Seki
-- Ważność: S3 · Zasięg: średni
-- Opis: death-system.ts:177 daje member-killed także przy lastHitBy === undefined, czyli gdy członka frakcji zabije auto, którego ona nie prowadzi. Komentarz obok mówi, że cudza śmierć nie idzie na jej konto. Decyzja użytkownika 22.12 (ostatni cios): bez spadku reputacji. reputation.test.ts:38-48 opiera się na pustym sprawcy, więc musi go podać. Robić razem z G-1964.
-- Status: potwierdzone
-- Pakiet właściciela: sim
-
 ### G-1970 Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - Ważność: S3 · Zasięg: średni
 - Opis: Weryfikator G-1873 (22.12): jednostka na końcu trasy patrolu, widziana, obraca się w miejscu o ok. 125 stopni w 5 s. Błąd starszy niż ta zmiana. Notatka: scratchpad v-g1873.md. Test przyjęcia: obrót widzianej jednostki tylko w ruchu, po łuku o promieniu skrętu auta.
@@ -5823,31 +5782,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: PR #2010 (H3, bez zmian w ruchu): ziarna 2 i 3 wąskiej ulicy 18,6 i 18,2 s (79% i 77% limitu w tempie maina) na AMD EPYC 7763. Ten sam procesor w #2006: 17,4 i 15,2 s; na EPYC 9V74 12,3–14,3 s, na 9V45 8,8–9,2 s. Pomiar lokalny: 1500–2100 kroków na ziarno, prawie cały czas w sim.step przy ok. 80 autach; usunięcie 1100 encji bez aut zmienia czas o -17% do +6%, a wynik zostaje ten sam. Kierunek: krótsza scena albo mniej aut w teście, bez podnoszenia limitu i bez wyjątku.
 - Status: potwierdzone
 - Pakiet właściciela: testy
-
-### G-1982 Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
-- Ważność: S3 · Zasięg: jazda, klawiatura; każde użycie klaksonu
-- Opis: Z kodu: horn: ["KeyB"] (packages/engine/src/input/keymap.ts:77) i RADIO_KEY = "KeyB" (packages/ui/src/radio/radio.tsx:7), oba działają za kierownicą. Klawisz jest w RESERVED_KEYS (menus/key-label.ts:63), więc gracz go nie przestawi. Potrzebny inny klawisz dla jednej z czynności. Znalezisko paczki G-1951.
-- Status: potwierdzone
-- Pakiet właściciela: engine (input), ui
-- Decyzja użytkownika 22.12: Radio na N, klakson zostaje na B. Złoty hash tylko za osobną zgodą.
-
-### G-1983 Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
-- Ważność: S3 · Zasięg: telefon albo breach otwarty, klawiatura
-- Opis: Odtworzone przez autora paczki G-1951: dwa okna naraz, klasa G-1977 (cechy paneli w packages/app/src/panels.ts nie blokują menu).
-- Status: potwierdzone
-- Pakiet właściciela: app, ui
-
-### G-1984 Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
-- Ważność: S4 · Zasięg: karta rozliczenia na ekranie i otwarte czekanie
-- Opis: Odtworzone przez autora paczki G-1951: nasłuch Entera w contract-card.tsx:104 nie sprawdza, czy nad kartą jest okno. Klasa G-1956.
-- Status: potwierdzone
-- Pakiet właściciela: ui
-
-### G-1985 Szum repulsorów aut gra dalej, gdy zegar gry stoi
-- Ważność: S4 · Zasięg: pauza, dialog i czekanie przy autach na repulsorach
-- Opis: Z kodu: audio.hover.set w pętli klatki packages/app/src/main.tsx:285 dostaje auta także przy stojącym zegarze. Klasa G-1876, której poprawka ucisza silnik i czujnik, ale nie repulsory.
-- Status: potwierdzone
-- Pakiet właściciela: app, engine (audio)
 
 ### G-1986 Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych danych
 - Ważność: S3 · Zasięg: .github/workflows/map-refresh.yml, tools/osm-import/src/fetch.ts (cotygodniowy przebieg)
@@ -5939,18 +5873,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: ui, app
 
-### G-2005 Dzieci mają sprężyny ciała z plików dorosłych
-- Ważność: S2 · Zasięg: pula child i postacie Hina, Nao; widoczne na main
-- Opis: Pliki mori.vrm i civilian.vrm mają grupy sprężyn J_Sec_*_Bust*, a spring-bones.ts liczy je dla każdej postaci, także dla dzieci ze skalą 0,74–0,76. Dzieciom i dzisiejszemu modelowi Seki sprężyny trzeba wyłączyć w kodzie, z testem na całą obsadę. Znalezione w kodzie, nieoglądane w grze.
-- Status: w PR #2027; wcześniej: zgłoszone (22.12, orkiestrator)
-- Pakiet właściciela: packages/engine (renderer: spring-bones)
-
-### G-2006 Kaito rysuje się bez zapisu głębi
-- Ważność: S3 · Zasięg: kaito.vrm i osiem wpisów obsady na tym pliku; widoczne na main
-- Opis: kaito.vrm jako jedyny ma kolory wierzchołków, loader ustawia mu hasVertexAlpha i materiał nie zapisuje głębi: znikają włosy z przodu i tęczówki. Poprawka z próby: hasVertexAlpha = false przy wczytaniu w packages/engine/src/renderer/model-library.ts. Potwierdzone w pełnej grze przez niezależną kontrolę próby cieniowania (22.12).
-- Status: w PR #2027; wcześniej: zgłoszone (22.12, próba ADR-0132)
-- Pakiet właściciela: packages/engine (renderer: model-library)
-
 ### G-2007 Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - Ważność: S4 · Zasięg: pościg z wymuszonym heat, do 192 s w sondzie; widoczne na main
 - Opis: Auto, którego cała załoga nie żyje, stoi w etapie engage i liczy się do puli jednostek, dopóki trwa kontakt z graczką, więc nowe wsparcie przyjeżdża później. Znalezione sondą weryfikatora paczki G-1391 (22.12), zachowanie sprzed paczki.
@@ -5984,6 +5906,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
 - Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
 - 22.12, po E0 (#2027): najwyższy priorytet wśród animacji. W nowych strojach dzieci dłoń przebija spódnicę z przodu i wygląda jak plama skóry (Hina, chód z przodu, arkusz przed-po-ruch.png). Ważność S2 dla dzieci. Naprawa zaraz po 0125 4b2a, bo dotyka tej samej animacji; próg: dłoń i przedramię poza ubraniem w całym cyklu chodu i biegu na wszystkich plikach VRM.
+- Ocena G-2017 (23.12): u nieprzytomnego Kaito czubki palców i kciuka wchodzą pod podłogę, tak samo jak przed zmianą palców.
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
@@ -6003,11 +5926,72 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 
-### G-2015 Włosy przechodzą przez hełm
-- Ważność: S3 · Zasięg: Seki w hełmie, każda kamera z zewnątrz
-- Opis: Grzywka i czubek włosów zakrywają prawie całą skorupę hełmu, z przodu zostaje wąski pasek. Dotyczy dzisiejszego i nowego modelu. Naprawa: chować włosy powyżej brzegu hełmu, gdy jest założony. Naprawić przed E8s ADR-0132.
+### G-2016 Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrzymuje część E2E
+- Ważność: S3 · Zasięg: CI, każdy PR z kodem gry
+- Opis: 2,4 min na main przy limicie 4 min; na runnerze 1,6 raza wolniejszym przekroczył limit, powtórka trwała 3,6 min i część E2E (3) padła na limicie 25 min (#2028, 9e1b9f4a). Test sprawdza dwie rzeczy: przełączniki efektów i rozdzielczość renderu. Propozycja: rozdzielić na dwa testy albo skrócić dojście do kadru, cel do 50 % limitu; bez podnoszenia limitów. Naprawiać razem z G-1981, G-2000, G-2002.
 - Status: potwierdzone
+- Pakiet właściciela: e2e
+
+### G-2018 Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- Ważność: S3 · Zasięg: spotkania uliczne w czasie, gdy gracz ma otwarty telefon
+- Opis: Znalezisko autora paczki G-1982 (22.12, packages/app/src, compose.ts, onEncounter): spotkanie nie sprawdza otwartych okien, więc rozmowa pojawia się nad telefonem. Z odczytu kodu, nieodtworzone w grze.
+- Status: zgłoszone
+- Pakiet właściciela: app
+
+### G-2019 Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- Ważność: S3 · Zasięg: oferta kontraktu przyjęta w czasie czekania
+- Opis: Znalezisko autora paczki G-1982 (22.12): karta oferty odlicza 15 s także wtedy, gdy zasłania ją okno czekania, więc oferta może przepaść niezauważona. Z odczytu kodu, nieodtworzone w grze.
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2020 Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
+- Ważność: S3 · Zasięg: postacie na kaito.vrm przy kopnięciu, dziś głównie napastnicy
+- Opis: Zauważone przez autora E0 (#2027) 22.12 po scaleniu klipów 4b2a, na zrzutach kopnięcia. Przyczyny nie badano; podobny szary krok w nowych spodniach Seki brał się z wnętrza siatki widocznego przy szerokim rozstawie nóg. Do sprawdzenia przed E8a.
+- Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-2021 Drobiazgi po zmianie klawisza radia i Entera w oknach
+- Ważność: S4 · Zasięg: radio, lista sterowania, okno czekania z klawiatury
+- Opis: Uwagi weryfikatora paczki G-1982 (22.12): przytrzymany Enter zamyka okno czekania, a powtórzenie klawisza kartę pod nim (contract-card.tsx:109, brak e.repeat); lista sterowania nie ma klaksonu; telefon pokazuje N, choć pod otwartym telefonem N nie działa; stare B w komentarzach radio-controller.ts:27, ui/src/intents.ts:216, wave2.test.ts:226; akcja, której klawisz domyślny jest zajęty, zostaje pusta bez komunikatu; brak testu karty pojawiającej się już pod oknem.
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
+- Ważność: S3 · Zasięg: średni
+- Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+- Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
+
+### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
+- Ważność: S4 · Zasięg: miejscowy
+- Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
+- Ważność: S3 · Zasięg: mały
+- Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
+- Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2033 Skaner nie podświetla hełmu, czapki ani chusty
+- Ważność: S4 · Zasięg: mały
+- Opis: scanTargets w packages/engine/src/renderer/character-views.ts oddaje tylko siatki modelu; u wroga w hełmie świecą włosy, a hełm nie. Potwierdzone sondą przy paczce nakryć głowy (23.12), tak samo na main.
+- Status: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2034 Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
+- Ważność: S4 · Zasięg: mały
+- Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

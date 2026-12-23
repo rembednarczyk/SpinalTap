@@ -126,10 +126,10 @@ describe("the clip of each move (ADR-0125 4b2a)", () => {
 
   it("both hands are fists in a fist fight, a baton leaves the left one open", () => {
     const r = fighter("closed");
-    expect([...r.fist]).toEqual([1, 1]);
+    expect([...r.hands.fist]).toEqual([1, 1]);
     r.fists = false;
     frame(r);
-    expect(r.fist[0]).toBe(0);
+    expect(r.hands.fist[0]).toBe(0);
   });
 
   it("the kick on the run hardly leans her back: she runs on under it", () => {

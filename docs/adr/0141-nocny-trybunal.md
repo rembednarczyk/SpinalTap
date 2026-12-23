@@ -128,7 +128,6 @@ Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powin
 ### Czego nie wiadomo
 - Kolejność wobec „Długu Oyajiego”, „Piosenki z piwnic” i pozostałych zadań.
 - Czy −40 coś znaczy: dobę czekania gracz ma za darmo i zdejmuje ona 20. Jeśli po grze ugoda okaże się bez wagi, wyrok powinien dać coś, czego czekanie nie da, na przykład spokój z Hebi przez trzy noce. **Pomiar po E3, decyzja użytkownika.**
-- Czy pokazywać urazę w HUD-zie: **użytkownik**; bez tego gracz pozna skutek ugody tylko po zachowaniu Hebi.
 - Wygląd miejsca (stragan (575,4; −81,8) i lampa na ścianie blisko stołu), zgodność z przebudową bryły w ADR-0062 etap 4: **kurator**.
 - Rok i szczegóły legendy (przegląd podaje 1637 za lublin.eu): źródła nie otwarto ponownie, więc w tekście nie ma daty.
 
@@ -136,3 +135,5 @@ Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powin
 - Rozmowa może zmienić stosunek gangu, z czego skorzysta też „Dług Oyajiego”.
 - Ink nie zna liczb urazy: strojenie zostaje w jednym miejscu w `core`.
 - Rynek dostaje powód, żeby wracać nocą, ale na razie tylko na jedną sprawę. Stały sąd z kolejnymi sprawami wymaga nowej decyzji.
+
+**Uraza na ekranie, decyzja użytkownika 23.12:** gracz widzi urazę gangu w dzielnicy; projekt: `docs/plany/pomysly-23-12/uraza.md`. Z niego dwa dopiski do E1: `gang_hostile` to `!gangTolerates` z pustym kontekstem (uraza i prowokacja, bez reputacji i przebrania), a wyrok wysyła zdarzenie `GangVerdictGiven`, które pokazuje komunikat.

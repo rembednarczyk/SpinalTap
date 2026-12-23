@@ -5,12 +5,9 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
-- G-493 · S2 · w PR #2027 · packages/engine (renderer: toon-shader) · Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
+Glitche w naprawie i w PR (2):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2005 · S2 · w PR #2027 · packages/engine (renderer: spring-bones) · Dzieci mają sprężyny ciała z plików dorosłych
-- G-2006 · S3 · w PR #2027 · packages/engine (renderer: model-librar… · Kaito rysuje się bez zapisu głębi
 
 Glitche S1–S2 zgłoszone i potwierdzone (1):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
@@ -102,7 +99,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (909: ID · ważność · status · pakiet · tytuł)
+## Glitche (906: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -264,7 +261,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-487 · S4 · zgłoszone · packages/sim, packages/persistence · Ciało bez klucza zmienia wygląd po wczytaniu gry
 - G-491 · S4 · częściowo · packages/engine (renderer) · Auto na rampie P−1 pojawia się i znika na szczycie rampy
 - G-492 · S4 · zgłoszone · packages/sim · Auta w ruchu nie mają bryły w symulacji
-- G-493 · S2 · w PR #2027 · packages/engine (renderer: toon-shader) · Magentowe piksele na twarzy Seki i klamrze paska `kaito.vrm`
 - G-496 · S4 · zgłoszone · packages/sim (AI, ruch) · Posiłki w dokach mogą stać w bryłach
 - G-498 · S4 · częściowo · tools/glitch-scan, packages/engine (ren… · Kontrola `underground-level-exit` liczy krawędzie grafu zamiast wyjść
 - G-499 · S4 · zgłoszone · packages/persistence · Migracja do v36 wskrzesza Sachiko z zapisu, w którym była martwa albo ranna
@@ -513,7 +509,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1169 · S3 · zgłoszone · engine · Zwłoki wczytane albo wracające z chunkiem leżą w pozie ogłuszenia, nie śmierci
 - G-1170 · S4 · odłożone · sim · Torba zabitego za ciałem może wpaść w ścianę albo za krawędź
 - G-1171 · S4 · zgłoszone · sim · Sortowanie w sim przez localeCompare zależy od ustawień regionalnych
-- G-1172 · S3 · zgłoszone · sim · Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
 - G-1173 · S4 · zgłoszone · engine · Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
 - G-1174 · S3 · zgłoszone · tools (city_vehicles, city_vehicle_door… · Drzwi Kozła GT (veh-koziol-hi): pasek nadwozia i szczeliny w otworze
 - G-1175 · S4 · zgłoszone · tools (city_vehicle_hover), packages/ap… · Drzwi nożycowe hovera Tessenu: paski i promienie przy dachu
@@ -967,11 +962,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1961 · S4 · zgłoszone · app · Pusta strona, gdy nie dojdzie główny moduł gry
 - G-1962 · S4 · zgłoszone · ui · Liczby po polsku z kropką zamiast przecinka
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
-- G-1964 · S3 · zgłoszone · sim · Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
-- G-1966 · S3 · potwierdzone · sim · Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
-- G-1967 · S3 · potwierdzone · sim · Wybuch pomija pancerz i poziom trudności, gdy rani Seki
-- G-1968 · S3 · potwierdzone · sim · Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
-- G-1969 · S3 · potwierdzone · sim · Śmierć bez sprawcy obniża reputację Seki
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
 - G-1972 · S3 · potwierdzone · sim · Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
@@ -982,10 +972,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1979 · S3 · potwierdzone · packages/sim · Przerwana ostrzałem scena uliczna zostaje otwarta i blokuje następne
 - G-1980 · S4 · potwierdzone · packages/sim · Po przerwanej rozmowie następną scenę uliczną gra poprzedni rozmówca
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
-- G-1982 · S3 · potwierdzone · engine (input), ui · Klawisz B w aucie trąbi i jednocześnie przełącza stację radia
-- G-1983 · S3 · potwierdzone · app, ui · Klawisz I otwiera menu postaci nad telefonem i nad oknem włamania
-- G-1984 · S4 · potwierdzone · ui · Enter w oknie czekania zamyka też kartę rozliczenia kontraktu pod nim
-- G-1985 · S4 · potwierdzone · app, engine (audio) · Szum repulsorów aut gra dalej, gdy zegar gry stoi
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
 - G-1990 · S4 · zgłoszone · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
@@ -1001,8 +987,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2002 · S3 · potwierdzone · tools, .github · CI: Unit tests (2) dobija do 20 minut limitu zadania
 - G-2003 · S3 · zgłoszone · persistence, app · Zapis gry: otwarcie bazy bez odpowiedzi blokuje autozapis do przeładowania stro…
 - G-2004 · S4 · potwierdzone · ui, app · „Spróbuj ponownie” przy liście zapisów: za niski przycisk na telefonie i brak ś…
-- G-2005 · S2 · w PR #2027 · packages/engine (renderer: spring-bones) · Dzieci mają sprężyny ciała z plików dorosłych
-- G-2006 · S3 · w PR #2027 · packages/engine (renderer: model-librar… · Kaito rysuje się bez zapisu głębi
 - G-2007 · S4 · zgłoszone · packages/sim (systems/ai: policja) · Radiowóz z martwą załogą zajmuje miejsce w pościgu
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
@@ -1011,7 +995,17 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
-- G-2015 · S3 · potwierdzone · engine · Włosy przechodzą przez hełm
+- G-2016 · S3 · potwierdzone · e2e · Test graphics-toggles.spec.ts:29 zajmuje 60 % limitu i na wolnym runnerze zatrz…
+- G-2018 · S3 · zgłoszone · app · Spotkanie uliczne otwiera rozmowę nad otwartym telefonem
+- G-2019 · S3 · zgłoszone · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
+- G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
+- G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
+- G-2024 · S3 · zgłoszone · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
+- G-2025 · S4 · zgłoszone · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
+- G-2026 · S3 · zgłoszone · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
+- G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
+- G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

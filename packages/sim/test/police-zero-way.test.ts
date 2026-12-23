@@ -2,7 +2,7 @@ import { type PoliceUnitSnapshot, type SaveSnapshot, hm } from "@seki/core";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Simulation, ground } from "../src";
 import { TRAFFIC_ROUTES, pointAt } from "../src/content/traffic";
-import { wayBack } from "../src/systems/police-call-system";
+import { wayBack } from "../src/systems/police-dispatch";
 import { poseOn } from "../src/world/police-driver";
 import { lanePath, laneRoute } from "../src/world/police-lanes";
 import { patrolBeats } from "../src/world/police-patrol";
