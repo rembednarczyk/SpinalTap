@@ -8,6 +8,7 @@ import { ARCH } from "../src/renderer/mapcity/facade2077/crown-iron";
 import { RIM } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
+import { ARCH_SHARE } from "../src/renderer/mapcity/facade2077/openings";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
 import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { FLUE_TOP, STORY } from "../src/renderer/mapcity/facade2077/story";
@@ -426,6 +427,9 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     const c = find("w66330644");
     const arches = near(c).blocks.filter((b) => b.part === "arch");
     expect(arches).toHaveLength(3);
+    // Two thirds of a window at least: a shorter arch would stand off its axis.
+    expect(ARCH_SHARE).toBeGreaterThanOrEqual(0.6);
+    expect(ARCH_SHARE).toBeLessThanOrEqual(0.8);
     const last = arches.reduce((a, b) => (b.u0 > a.u0 ? b : a));
     expect(last.u1).toBeGreaterThan(20.5);
     expect(last.u1 - last.u0).toBeGreaterThan(3.5);

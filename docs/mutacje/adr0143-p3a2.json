@@ -623,6 +623,13 @@
    "tekst": "FLUE_TOP = { x: 310.7",
    "zamiana": "FLUE_TOP = { x: 311.7",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk Koi nad trzecią częścią witryny",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+   "tekst": "ARCH_SHARE = 0.7",
+   "zamiana": "ARCH_SHARE = 0.35",
+   "oczekiwanie": "pada"
   }
  ]
 }

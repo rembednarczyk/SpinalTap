@@ -114,7 +114,7 @@ const risers = (fr: Front, family: Family, colors: FrontColors): void => {
 };
 
 /** The least share of a window an arch over it spans. */
-const ARCH_SHARE = 0.7;
+export const ARCH_SHARE = 0.7;
 
 /** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. */
 const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: Rgba): void => {
