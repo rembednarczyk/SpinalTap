@@ -1,9 +1,9 @@
 ---
 name: generator-postaci
-description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2, E2b i E3, kroki 1–5, karta postaci z cytatami i dziennikiem prób, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
+description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2, E2b, E3 i E3b, kroki 1–5, karta postaci z cytatami i dziennikiem prób, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
 ---
 
-# Generator postaci (etapy E1, E2, E2b i E3)
+# Generator postaci (etapy E1, E2, E2b, E3 i E3b)
 
 Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: krok 1 (etap E3), kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2), a na końcu podgląd i raport (E2b). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
 
@@ -40,6 +40,12 @@ Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest ty
 1. Ręcznie: z `hints` i `parts` raportu popraw kartę (`parts.<część>.grow_mm` dodaje milimetry do promieni części, `shift_mm` przesuwa część, `[x, y, z]` w osiach sześcianu) i wróć do kroku 4. „Za szeroka” to nadmiar (zmniejsz `grow_mm`), „za wąska” to brak.
 2. Samoczynnie: `python3 -I tools/blender/characters/fit.py --card <karta> --ref <referencja> [--ref-scale S] [--style S] --out <scratchpad>/<zadanie>-fit` (spadek po `grow_mm` części `loft`, stały krok 0,5 mm i kolejność `parts.json`, wynik: suma IoU widoków przód, lewy i góra; 512 px, ok. 4 s na próbę). Poprawiona karta w `DIR/character.json`, każda próba w `DIR/fit.json`.
 3. **Warunek wyjścia:** jak w kroku 4, z tabelą IoU i konturu na widok i część. Kiedy przerwać poprawki i czym zastąpić element: ADR-0132, „Reguła stopu”.
+
+## Głowa z karty (E3b)
+1. `python3 -I tools/blender/characters/head.py --out <scratchpad>/<zadanie>/mori.vrm [--hair A|B|C]` (ok. 20 s, bez Blendera): głowa z `karta.json` na ciele `postac.cialo`, obok raport `.json` z trójkątami, materiałami, MiB pliku i pamięcią tekstur. Kształt i barwy zmieniaj w karcie, a nie w pliku wynikowym.
+2. Oglądaj w ubraniu z obsady: `pnpm podglad:postac` z arkuszami `glowa,miny,szybki,rozmowa`, a raport porównaj z dzisiejszą postacią (`--dzis <klucz>`).
+3. **Warunek wyjścia:** `test_head.py` (ok. 3,5 min) i `test_collar.py` (ok. 35 s) z `tools/blender/characters/test/`, uruchomione przez `python3 -I`, kończą się kodem 0 (CI ich nie uruchamia), raport nie ma wady przenikania, której nie ma dzisiejszy plik, a linia włosów, szew szyi, okulary i kabel są obejrzane z ośmiu stron.
+4. Włączenie w grze to osobna decyzja użytkownika. Pola `skin`, `hair` i `tie` w `dress` muszą mieć wtedy wartość `null`, bo puste biorą kolor z wariantu.
 
 ## Podgląd w stylu gry i raport liczbowy (E2b)
 1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.

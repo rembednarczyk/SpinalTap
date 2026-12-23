@@ -2,6 +2,63 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2046 Test gps-tiles-session wrażliwy na obciążenie maszyny
+- Ważność: S4 · Zasięg: testy packages/app, waitFor 1 s
+- Opis: Padł w pierwszym biegu test:related przy obciążonej maszynie (H1 P3+P4), potem 3 z 3 zielone sam i w całym biegu. waitFor czeka 1 s zegara ściennego.
+- Status: naprawione (23.12, 2052 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: packages/app
+
+### G-1972 Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
+- Ważność: S3 · Zasięg: mały
+- Opis: Autor G-1933 (22.12): w 4 z 8 aut w ciasnej zatoce po włamaniu gra pokazuje podpowiedź wysiadania, a Seki zostaje w środku (exitSide i roomFor w vehicle-system.ts). Paczka z G-1088, G-1085, G-1086 i ADR-0136 etapy 1 i 11. Test przyjęcia: wysiada przodem, tyłem albo obok sąsiedniego auta, gdy obie strony są zastawione.
+- Status: naprawione (23.12, 2052 scalony); wcześniej: potwierdzone (22.12); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Weryfikator #2006 (22.12): potwierdzone w kodzie, canGetOut nie woła exitSide, więc podpowiedź nie zna zastawionych stron.
+
+### G-1086 Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
+- Ważność: S4 · Zasięg: 7 z 1192 prób (auta 134, 145, 287)
+- Opis: Dojście do drzwi (door-approach.ts, PR #1312) omija tylko obrys własnego auta; przy wolnym miejscu przy drzwiach droga wokół auta czasem przecina sąsiednie auto (sonda weryfikatora, 3.12). Bryły miasta też jej nie zatrzymują (różnica opisana w ADR-0097).
+- Status: naprawione (23.12, 2052 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim (world/vehicle)
+
+### G-1085 Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
+- Ważność: S3 · Zasięg: parkingi z miejscami obok siebie (249 aut)
+- Opis: Punkt przy drzwiach, w którym klip wsiadania stawia Seki (1,24 m od bioder kierowcy w lewo), leży w obrysie auta na sąsiednim miejscu w 580 z 996 prób (sonda weryfikatora PR #1312, 3.12). Seki dochodzi do drzwi przez blachę sąsiada. Było tak przed #1312.
+- Status: naprawione (23.12, 2052 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim (world/vehicle)
+
+### G-1088 Seki przechodzi przez własne auto z fizyką
+- Ważność: S3 · Zasięg: auta gracza zostawione w mieście
+- Opis: Ciało Seki nie zderza się z bryłą auta z fizyką, które zostawiła (zauważone przy pracy nad G-1084, 3.12).
+- Status: naprawione (23.12, 2052 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: sim
+- Audyt kodu 22.12 (ruch-swiat): ten sam brak sprawia, że roomFor nie widzi drugiego własnego auta i Seki wysiada w jego środku (sonda: 0,69 m od osi).
+
+### G-1994 Komunikat „Autozapis” ze starej gry pojawia się w nowej
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: flush woła view.saved() po await bez sprawdzenia gry (packages/app/src/controllers/autosave-controller.ts:140), a reset (94-101) nie unieważnia trwającego zapisu. Nieodtworzone. Plan H1: etap P4.
+- Status: naprawione (23.12, 2049 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1993 Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzyczasie
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: tiles.bring(stop).then(ride) czyta sim() dopiero po dojściu kafli (packages/app/src/controllers/metro-controller.ts:114, 124); reset zwalnia kafle, ale nie unieważnia obietnicy (156-168). Poza kioskiem symulacja odrzuca bilet z toastem i dźwiękiem odmowy, przy kiosku pobiera opłatę i rusza (packages/sim/src/world/metro-ride.ts). Wąskie okno, nieodtworzone. Plan H1: etap P4.
+- Status: naprawione (23.12, 2049 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1990 Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej gry
+- Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
+- Opis: loadAsync po await bezwarunkowo woła restore (packages/app/src/controllers/save-controller.ts:170-178); quitToTitle unieważnia tylko ekran ładowania (session-flow.ts:92-98). Przyciski w death-screen.tsx:17, 20 i pause-menu.tsx:44 nie patrzą na busy. To samo start-save-controller.ts:37-48, które podczas zapisu nie ustawia busy. Okno to czas odczytu z IndexedDB. Nieodtworzone. Plan H1: etap P4.
+- Status: naprawione (23.12, 2049 scalony); wcześniej: zgłoszone
+- Pakiet właściciela: app
+
+### G-1520 Efekt heat w rendererze nie włącza się po wczytaniu pościgu
+- Ważność: S4 · Zasięg: gra wczytana z heat > 0
+- Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
+- Status: naprawione (23.12, 2049 scalony); wcześniej: zgłoszone (18.12)
+- Pakiet właściciela: app
+- Podział na paczki 22.12: naturalne miejsce naprawy to HudSync.reset (jak przy overdrive); #2001 już scalony, więc idzie razem z następnym zleceniem w tym pliku.
+
 ### G-2031 Hełm założony przy bliskiej kamerze nie zanika razem z postacią
 - Ważność: S4 · Zasięg: mały
 - Opis: bodyFade.onChange (packages/engine/src/renderer/babylon-renderer.ts:234) działa tylko przy zmianie wartości, więc siatki dodane w trakcie zanikania zostają pełne do następnej zmiany. Dotyczy każdego ubrania z dodatkami. Weryfikator #2035, z kodu.

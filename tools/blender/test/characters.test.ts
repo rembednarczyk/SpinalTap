@@ -15,6 +15,7 @@ import { afterAll, describe, expect, it } from "vitest";
 const DIR = fileURLToPath(new URL("../characters/", import.meta.url));
 const has = (cmd: string, args: string[]): boolean => spawnSync(cmd, args, { encoding: "utf8" }).status === 0;
 const numpy = has("python3", ["-I", "-c", "import numpy"]);
+const pictures = numpy && has("python3", ["-I", "-c", "import scipy, PIL"]);
 const blender = numpy && has("blender", ["-b", "--factory-startup", "--version"]);
 const VIEWS = ["front", "back", "left", "right", "top", "bottom"] as const;
 const work = mkdtempSync(join(tmpdir(), "views-test-"));
@@ -50,6 +51,15 @@ describe.skipIf(!numpy)("the view cube's measures (Python, no Blender)", () => {
 
   it("builds every part of parts.json closed, with its bone and role, in both styles (E2)", () => {
     const run = spawnSync("python3", ["-I", join(DIR, "test", "test_parts.py")], { encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+  });
+});
+
+describe.skipIf(!pictures)("the head built from the card (ADR-0132 E3b, Python with scipy and Pillow)", () => {
+  // Only the quick cases: the whole file (two fresh builds to the same bytes, limits, expressions, the cable in the
+  // clips) takes about 100 s, over the test limit. Run it by hand: python3 -I tools/blender/characters/test/test_head.py
+  it("limits, the cable's measures, the shared hash, nothing drawn at random", () => {
+    const run = spawnSync("python3", ["-I", join(DIR, "test", "test_head.py"), "Parts"], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
   });
 });
