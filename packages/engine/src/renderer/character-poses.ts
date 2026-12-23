@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from "../babylon";
 import { bodyAimTurn } from "./aim-point";
 import { recoilBack } from "./clips/recoil";
 import type { CharacterRig } from "./character-rig";
+import { npcBlowEase } from "./melee-timing";
 import { reloadDown, tickReload } from "./reload-motion";
 
 /** Seconds to draw or holster the pistol (matches the simulation's DRAW_TIME). */
@@ -52,6 +53,9 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
   rig.aim += (aimTarget - rig.aim) * Math.min(1, dt * (aimTarget > rig.aim ? AIM_RISE : 3));
   // Aiming down sights (or an NPC in a fight) holds the weapon up as long as it lasts.
   if (rig.drawTarget) rig.aim = Math.max(rig.aim, Math.min(1, Math.max(0, aiming)));
+  // An NPC's blow of the fists turns the chest up to 70° with the arm on it: the empty gun goes down for it, or it would point out to the side.
+  const sw = rig.swing;
+  if (sw?.nth !== undefined) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);
 
   const sway = Math.cos(rig.phase) * amount;
   const free: ArmPose = { armX: swing * (0.6 + 0.5 * run), armZ: -rig.armSpread, elbowX: -0.18 - Math.max(0, -swing) * 0.4 * (1 - run) - 1.25 * run };

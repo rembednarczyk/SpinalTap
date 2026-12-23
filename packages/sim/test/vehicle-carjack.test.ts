@@ -309,7 +309,7 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     expect(Math.hypot(mine().position.x - from.x, mine().position.z - from.z)).toBeGreaterThan(5);
   });
 
-  it("gets out on the right when a post stands at the driver's side, and stays in with both sides shut", () => {
+  it("gets out on the right when a post stands at the driver's side, and by its front with both sides shut (G-1972)", () => {
     const { sim, mine } = takenAndStopped();
     const car = mine();
     // A post where the driver's door opens: she gets out on the other side.
@@ -323,7 +323,9 @@ describe("taking a car from the traffic (ADR-0097)", () => {
     postBeside(second.sim, car2, -1, 4_990_001);
     postBeside(second.sim, car2, 1, 4_990_002);
     second.sim.step(press({ interact: true }));
-    expect(second.sim.session.driving).toBe(car2.id);
+    expect(second.sim.session.driving).toBeNull();
+    expect(Math.abs(sideOf(car2, playerOf(second.sim).position))).toBeLessThan(0.1);
+    expect(Math.hypot(playerOf(second.sim).position.x - car2.position.x, playerOf(second.sim).position.z - car2.position.z)).toBeGreaterThan(2.5);
   });
 
   it("honks once a press, with the clip of the hand on the horn while it is held", () => {

@@ -1,6 +1,7 @@
 import { HEAVY_STAGGER } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { takeStagger } from "../fight-notes";
 import { layFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
@@ -9,7 +10,7 @@ import { crouchShown, layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
-import { poseDodge, poseMove } from "./move-clips";
+import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -150,11 +151,13 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
 const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
   const jump = rig.flinch - s.flinch;
   s.flinch = rig.flinch;
+  const fresh = takeStagger(rig);
   if (jump > 0.2) {
     s.hit = 0;
     s.hitAmount = Math.min(1, jump);
     s.punched = rig.stagger > 0;
-    s.heavy = s.punched && rig.staggerTotal >= HEAVY_STAGGER;
+    // Shot in the stagger of an earlier blow or of a parry (as long as a finisher's), it was not hit by a finisher (G-1366).
+    s.heavy = s.punched && fresh && rig.staggerTotal >= HEAVY_STAGGER;
   } else if (s.hit !== null) s.hit += dt;
   if (s.hit === null) return 0;
   const punch = s.punched ? punchTaken(s.hit, s.heavy) : null;
@@ -291,7 +294,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const out = ladderOutFrame(rig, dt);
   easeStraighten(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (out?.w ?? 0));

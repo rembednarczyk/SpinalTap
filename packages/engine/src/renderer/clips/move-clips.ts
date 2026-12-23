@@ -1,11 +1,12 @@
 import type { MeleeMove, Transform } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig, Swing } from "../character-rig";
-import { swingEnd } from "../melee-timing";
+import { closeHand } from "../finger-pose";
+import { npcBlowEase, swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
-import { fightFrame, layFight, mostAt } from "./fist-clips";
+import { fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
 
@@ -176,6 +177,30 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
   if (!flying) plant(rig, w * still);
+  return x;
+};
+
+/**
+ * An NPC's blow of the fists (ADR-0125 4b2b1, `npcBlowClip`) over its stance or its gunner's pose: a
+ * gunner whose magazine ran dry throws it with the left fist off the gun, which the right hand keeps,
+ * lowered (`poseWeaponArms`). His legs come in only as he stops (`still`), the hips' drop at once, so
+ * the lower foot is kept on the ground however fast he came.
+ * Returns the hips' sideways shift.
+ */
+export const poseNpcBlow = (rig: CharacterRig, still: number, down: number): number => {
+  const sw = rig.swing;
+  if (!sw || sw.nth === undefined || rig.dying !== null) return 0;
+  const free = (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  // A baton or a blade has clips of its own (`poseMelee`): `fightWeight` gives it none.
+  const w = npcBlowEase(sw.elapsed, sw.windup, sw.recovery) * (rig.melee ? fightWeight(rig) : rig.aiming ? free : 0);
+  if (w < 1e-3) return 0;
+  const clip = npcBlowClip(sw.nth);
+  const under = Math.max(0, footUnder(rig));
+  const x = layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, undefined, { over: UPRIGHT, right: rig.melee ? 1 : 0 });
+  closeHand(rig, 0, 1, w);
+  // Under the ground the lower foot comes up by all the blow put it there; over it (the clip's hop) it comes down as he stands in the blow.
+  const now = footUnder(rig);
+  rig.body.position.y += now < 0 ? now * w * still : Math.max(0, now - under);
   return x;
 };
 
