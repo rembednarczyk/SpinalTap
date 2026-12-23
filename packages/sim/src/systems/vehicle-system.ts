@@ -6,7 +6,7 @@ import { type CarState, forwardSpeed } from "../world/vehicle/state";
 import { carOn } from "../world/vehicle/spawn";
 import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
 import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
-import { fits, floorOf, gapsNear } from "../world/vehicle/beside-car";
+import { floorOf, roomAt, wayOut } from "../world/vehicle/beside-car";
 import { partPlayer } from "../world/vehicle/push-player";
 import { crewDoors } from "../world/police-crew";
 import { DRIVER_ID_BASE, ejectDriver, pullDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
@@ -18,7 +18,6 @@ import { HIT_SPEED, addDamage, takeHit } from "../world/vehicle/damage";
 import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
 import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, keepPoliceCar, policeCarToTake, runLocator } from "../world/vehicle/police-car";
 import { offend } from "../world/street";
-import { BODY_RADIUS } from "../content/walker-size";
 import { endOnFoot } from "../world/on-foot";
 import { letGo } from "./ladder-system";
 import { PITCH_LIMIT } from "./player-control-system";
@@ -226,26 +225,6 @@ const placeSeat = (player: Entity, car: Car, snap = true): void => {
   player.fall = undefined;
 };
 
-/** How far out of the car's side she steps (m) and where along it, ahead of the middle. */
-const STEP_OUT = 0.7;
-const STEP_ALONG = 0.4;
-
-/** True when her body fits at `at` (from the car's middle) on its floor: no solid of her height there, no street vehicle, no other car (G-1088). */
-const roomFor = (ctx: SimContext, car: Car, at: V3): boolean => {
-  const p = { x: car.position.x + at.x, z: car.position.z + at.z };
-  return fits(gapsNear(ctx, p, BODY_RADIUS, floorOf(car), car.id), p);
-};
-
-/** The side she can get out on: the driver's (left) when there is room for her, else the right; null with both shut. */
-const exitSide = (ctx: SimContext, car: Car): { readonly left: boolean; readonly at: V3 } | null => {
-  const half = bodySpec(car.car.model).half;
-  for (const s of [-1, 1]) {
-    const at = toWorld(car.car.q, v3(s * (half.x + STEP_OUT), 0, STEP_ALONG));
-    if (roomFor(ctx, car, at)) return { left: s < 0, at };
-  }
-  return null;
-};
-
 /** She stands beside the car at `at` (from its middle), out of it. */
 const stepOut = (ctx: SimContext, player: Entity, car: Car, at: V3): void => {
   player.position = { x: car.position.x + at.x, y: floorOf(car), z: car.position.z + at.z };
@@ -280,11 +259,11 @@ const footCamera = (ctx: SimContext, player: Entity): void => {
 };
 
 /**
- * Gets out on the driver's side (left) with the clip of getting out, or at once on the right when
- * a wall or a car stands at the left; with both sides shut she stays in.
+ * Gets out on the driver's side (left) with the clip of getting out, or at once elsewhere when a wall
+ * or a car stands at the left (`wayOut`); hemmed in all round she stays in.
  */
 const getOut = (ctx: SimContext, player: Entity, car: Car): void => {
-  const side = exitSide(ctx, car);
+  const side = wayOut(ctx, car);
   if (!side) return;
   if (side.left) ctx.session.carAct = startAct("exit");
   else stepOut(ctx, player, car, side.at);
@@ -301,12 +280,12 @@ const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): vo
     satDown(ctx, car);
     return;
   }
-  const side = exitSide(ctx, car);
+  const side = wayOut(ctx, car);
   if (!side) ctx.session.carAct = null;
   // Out by the door where the clip left her standing (it carries her hips 1.23 m out), else beside the car.
   else if (side.left) {
     const at = exitSpot(car.car);
-    stepOut(ctx, player, car, roomFor(ctx, car, at) ? at : side.at);
+    stepOut(ctx, player, car, roomAt(ctx, car, at) ? at : side.at);
   } else stepOut(ctx, player, car, side.at);
 };
 

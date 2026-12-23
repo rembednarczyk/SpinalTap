@@ -7,7 +7,9 @@ import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
+import { type V3, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
+import { worldGround } from "./world-car";
 
 /*
  * What stands round a car where she gets out of it, in or by it (ADR-0136 stage 1): the city's solids
@@ -75,6 +77,70 @@ export const gapsNear = (ctx: SimContext, at: P2, reach: number, y: number, self
   return [...walls, ...parked, ...carGaps(ctx, y, self)];
 };
 
+/**
+ * The least of `g` along the straight way a -> b: the distance from a convex footprint is convex along
+ * it, so a ternary search finds it, deterministic.
+ */
+const leastAlong = (g: Gap, a: P2, b: P2): number => {
+  const at = (k: number): number => g({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 40; i++) {
+    const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
+    if (at(m1) < at(m2)) hi = m2;
+    else lo = m1;
+  }
+  return Math.min(at(0), at(1), at((lo + hi) / 2));
+};
+
 /** Her body fits at `p` among `gaps`; where she is already closer to one of them at `now`, no closer than that. */
 export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
   gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
+
+/** How far off the car she steps out (m), and how far along its side ahead of its middle. */
+const STEP_OUT = 0.7;
+const STEP_ALONG = 0.4;
+/** Past a car beside hers she is looked a place for every `PAST_STEP` metres, up to `PAST` off her car's side. */
+const PAST_STEP = 0.25;
+const PAST = 4;
+
+/** Where she gets out of her car: by the driver's door (left) with the clip, or elsewhere at once; `at` from the car's middle. */
+export interface WayOut {
+  readonly left: boolean;
+  readonly at: V3;
+}
+
+/** The ways out in a car's frame, in the order they are tried: the driver's side, the other, its front, its rear, past the car beside it on either side. */
+const waysOut = (half: { x: number; z: number }): { x: number; z: number }[] => {
+  const out = [-1, 1].map((s) => ({ x: s * (half.x + STEP_OUT), z: STEP_ALONG }));
+  out.push({ x: 0, z: half.z + STEP_OUT }, { x: 0, z: -half.z - STEP_OUT });
+  for (let d = STEP_OUT + PAST_STEP; d <= PAST; d += PAST_STEP) for (const s of [-1, 1]) out.push({ x: s * (half.x + d), z: STEP_ALONG });
+  return out;
+};
+
+/**
+ * Where she can get out of `car` (ADR-0136 §3.3): the driver's side when there is room for her, else the
+ * other, else its front, its rear or past the car beside it (G-1972), those with no wall between and on
+ * the car's own floor, not off a deck's edge; null when all are shut.
+ */
+export const wayOut = (ctx: SimContext, car: Entity & { car: CarState }): WayOut | null => {
+  const half = bodySpec(car.car.model).half;
+  const y = floorOf(car);
+  const mid = car.position;
+  const { walls, parked } = solidGaps(ctx, mid, half.z + PAST + BODY_RADIUS, y);
+  const gaps = [...walls, ...parked, ...carGaps(ctx, y, car.id)];
+  const ground = worldGround(ctx);
+  for (const [i, w] of waysOut(half).entries()) {
+    const at = toWorld(car.car.q, v3(w.x, 0, w.z));
+    const p = { x: mid.x + at.x, z: mid.z + at.z };
+    if (!fits(gaps, p)) continue;
+    if (i > 1 && (walls.some((g) => leastAlong(g, mid, p) === 0) || Math.abs(ground.heightAt(p.x, p.z, y) - y) > STEP_HEIGHT)) continue;
+    return { left: i === 0, at };
+  }
+  return null;
+};
+
+/** True when her body fits at `at` (from the car's middle) on its floor. */
+export const roomAt = (ctx: SimContext, car: Entity & { car: CarState }, at: V3): boolean => {
+  const p = { x: car.position.x + at.x, z: car.position.z + at.z };
+  return fits(gapsNear(ctx, p, BODY_RADIUS, floorOf(car), car.id), p);
+};
