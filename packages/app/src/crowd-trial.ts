@@ -57,17 +57,30 @@ export const startCrowdTrial = async (host: CrowdTrialHost): Promise<void> => {
   debug.teleport(x, z, yaw);
   if (session.sim.domain.preferences.cameraMode !== "TPP") debug.step(1, { toggleCamera: true });
   const trial = crowdOf(host, library);
-  const times = new FrameTimes();
-  let last = performance.now();
-  stage.scene.onBeforeRenderObservable.add(() => {
-    const now = performance.now();
-    trial?.update(Math.min(0.1, (now - last) / 1000));
+  const measured = measure(stage.scene, trial, () => performance.now());
+  Object.assign(window, { __crowdTrial: trial });
+  setTimeout(() => measured.reset(), SETTLE_MS);
+  if (params.panel) showPanel(host, trial, measured);
+};
+
+/** The times of the measurement, in one window: the whole frames' and the processor's on the crowd in each of them. */
+export interface Measured {
+  readonly times: FrameTimes;
+  readonly cpu: FrameTimes;
+  readonly reset: () => void;
+}
+
+/** Moves `trial` before each frame of `scene` and keeps every frame's times. */
+export const measure = (scene: { readonly [K in "onBeforeRenderObservable" | "onAfterRenderObservable"]: { add(run: () => void): unknown } }, trial: Pick<CrowdTrial, "update"> | null, clock: () => number): Measured => {
+  const [times, cpu] = [new FrameTimes(), new FrameTimes()];
+  let last = clock();
+  scene.onBeforeRenderObservable.add(() => {
+    const now = clock();
+    if (trial) cpu.add(now, trial.update(Math.min(0.1, (now - last) / 1000)));
     last = now;
   });
-  stage.scene.onAfterRenderObservable.add(() => times.drawn(performance.now()));
-  Object.assign(window, { __crowdTrial: trial });
-  setTimeout(() => times.reset(), SETTLE_MS);
-  if (params.panel) showPanel(host, trial, times);
+  scene.onAfterRenderObservable.add(() => times.drawn(clock()));
+  return { times, cpu, reset: () => [times, cpu].forEach((t) => t.reset()) };
 };
 
 const crowdOf = ({ params, quality, stage, renderer }: CrowdTrialHost, library: TrialLibrary): CrowdTrial | null => {
@@ -88,7 +101,7 @@ const crowdOf = ({ params, quality, stage, renderer }: CrowdTrialHost, library: 
   );
 };
 
-const showPanel = ({ params, quality, stage, renderer, probe, ui }: CrowdTrialHost, trial: CrowdTrial | null, times: FrameTimes): void => {
+const showPanel = ({ params, quality, stage, renderer, probe, ui }: CrowdTrialHost, trial: CrowdTrial | null, { times, cpu }: Measured): void => {
   const engine = stage.engine;
   const variant = new URLSearchParams(location.search).toString();
   const panel = new CrowdTrialPanel(document.body, () => {
@@ -104,6 +117,7 @@ const showPanel = ({ params, quality, stage, renderer, probe, ui }: CrowdTrialHo
       render: `${engine.getRenderWidth()}x${engine.getRenderHeight()}`,
       screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`,
       times,
+      cpu,
       cost: trial?.cost ?? null,
       today: { drawCalls: drawn ? passes : 0, triangles: drawn ? (drawn.getTotalIndices() / 3) * passes : 0 },
       scene: { drawCalls: sample.drawCalls, triangles: sample.activeTriangles },

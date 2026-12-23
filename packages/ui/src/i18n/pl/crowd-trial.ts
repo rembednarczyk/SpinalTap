@@ -7,8 +7,9 @@ export const plCrowdTrial = {
   "crowdTrial.image": "obraz",
   "crowdTrial.screen": "{render} (ekran {screen})",
   "crowdTrial.frame": "klatka ms",
-  "crowdTrial.frameValue": "mediana {median}, p95 {p95}, max {max}, klatek {count}, najdłuższa od startu {longest}",
+  "crowdTrial.frameValue": "średnia {mean}, mediana {median}, p95 {p95}, max {max}, klatek {count}, najdłuższa od startu {longest}",
   "crowdTrial.cpu": "procesor tłumu ms",
+  "crowdTrial.cpuValue": "średnia {mean}, mediana {median}, p95 {p95}, max {max}",
   "crowdTrial.notMeasured": "bez pomiaru",
   "crowdTrial.calls": "wywołania",
   "crowdTrial.triangles": "trójkąty",
@@ -22,5 +23,5 @@ export const plCrowdTrial = {
   "crowdTrial.castValue": "{cast} z limitu {limit}, wszystkie tekstury {all}",
   "crowdTrial.copy": "kopiuj wynik",
   "crowdTrial.copied": "skopiowano",
-  "crowdTrial.selected": "zaznaczone, skopiuj ręcznie",
+  "crowdTrial.selected": "zaznaczone, skopiuj ręcznie (stuknij, by wrócić do pomiaru)",
 } as const satisfies Readonly<Record<CrowdTrialKey, Message>>;

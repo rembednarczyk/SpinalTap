@@ -1,7 +1,7 @@
 import { BindBonesParameters, type Camera, CameraClass, type RenderTargetTexture, type Scene, ShaderMaterial, Texture } from "../../babylon";
 import { applyOutline } from "../../npr/outline";
 import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "../../npr/shadow-depth-shader";
-import type { ToonMaterials } from "../../npr/toon-material";
+import { type ToonMaterials, theMaterial } from "../../npr/toon-material";
 import { FAR_BONES, NEAR_BONES, type TrialLibrary, type TrialPlace, VERTEX_BYTES } from "./library";
 import { LEVELS, type Level, NEAR_SLOTS, chooseLevels, pixelHeight } from "./lod";
 import { MatrixSkeleton } from "./matrix-skeleton";
@@ -10,7 +10,7 @@ import { TrialMesh } from "./trial-mesh";
 
 export interface CrowdTrialDeps {
   readonly scene: Scene;
-  readonly materials: Pick<ToonMaterials, "forImported">;
+  readonly materials: Pick<ToonMaterials, "forImported" | "release">;
   /** The moon shadow's two maps and its list of moving casters; null draws the people without a shadow. */
   readonly shadow: { addCaster(mesh: TrialMesh["mesh"]): void; readonly texture: RenderTargetTexture; readonly movingTexture: RenderTargetTexture } | null;
   readonly outline: boolean;
@@ -33,8 +33,6 @@ export interface CrowdTrialCost {
   readonly passTriangles: number;
   readonly bufferBytes: number;
   readonly textureBytes: number;
-  /** The processor's time on the last frame's crowd (ms). */
-  readonly cpuMs: number;
 }
 
 /** A person: its own vertices in the shared buffers, and what it draws now. */
@@ -70,7 +68,9 @@ export class CrowdTrial {
   private readonly slotSize: number;
   private readonly slots: (Member | null)[] = Array.from({ length: NEAR_SLOTS }, () => null);
   private readonly atlas: Texture | null;
-  private cpuMs = 0;
+  private readonly material: ShaderMaterial;
+  /** The shadow's own material, null without a shadow. */
+  private readonly depth: ShaderMaterial | null;
   /** The people hold still, for a picture; the levels still follow the camera. */
   still = false;
 
@@ -93,19 +93,22 @@ export class CrowdTrial {
     this.slotSize = Math.max(...library.bodies.map((b) => b.levels[0]?.vertexCount ?? 0));
     this.nearVertices = new Uint8Array(NEAR_SLOTS * this.slotSize * VERTEX_BYTES);
     this.atlas = atlasOf(scene, library);
-    const material = deps.materials.forImported("#ffffff", this.atlas);
+    this.material = deps.materials.forImported("#ffffff", this.atlas);
     const most = (level: number) => Math.max(...library.bodies.map((b) => b.levels[level]?.indices.length ?? 0));
-    const shared = { scene, material };
+    const shared = { scene, material: this.material };
     this.near = new TrialMesh({ ...shared, name: "crowd-trial-near", skeleton: this.nearBones, vertices: this.nearVertices, maxIndices: NEAR_SLOTS * most(0), influences: 4 });
     this.middle = new TrialMesh({ ...shared, name: "crowd-trial-middle", skeleton: this.farBones, vertices: middleVertices, maxIndices: people.length * most(1), influences: 4 });
     this.far = new TrialMesh({ ...shared, name: "crowd-trial-far", skeleton: this.farBones, vertices: farVertices, maxIndices: people.length * most(3), influences: 2 });
     // L3 has no outline and no shadow: 18 mm is under half a pixel there (design of the crowd, §5).
     for (const m of [this.near.mesh, this.middle.mesh]) if (deps.outline) applyOutline(m);
-    if (deps.shadow) castShadows(scene, deps.shadow, [this.near.mesh, this.middle.mesh]);
+    this.depth = deps.shadow && castShadows(scene, deps.shadow, [this.near.mesh, this.middle.mesh]);
   }
 
-  /** The people's next moment: their walk, their versions for the camera, their bones. Once a frame, before it is drawn. */
-  update(dt: number): void {
+  /**
+   * The people's next moment: their walk, their versions for the camera, their bones. Once a frame, before it is drawn.
+   * Returns the processor's time on it (ms).
+   */
+  update(dt: number): number {
     const from = this.deps.now();
     const eye = this.deps.camera.position;
     const fov = verticalFov(this.deps.camera);
@@ -123,7 +126,7 @@ export class CrowdTrial {
     }
     this.nearBones.upload();
     this.farBones.upload();
-    this.cpuMs = this.deps.now() - from;
+    return this.deps.now() - from;
   }
 
   /** The skeletons, for the control picture of the ink (`MatrixSkeleton.stopPose`). */
@@ -150,7 +153,6 @@ export class CrowdTrial {
       passTriangles: sum((m) => m.triangles),
       bufferBytes: this.near.bytes + this.middle.bytes + this.far.bytes,
       textureBytes: this.nearBones.bytes + this.farBones.bytes + (this.atlas ? width * height * 4 * ATLAS_MIPS : 0),
-      cpuMs: this.cpuMs,
     };
   }
 
@@ -158,6 +160,9 @@ export class CrowdTrial {
     for (const m of [this.near, this.middle, this.far]) m.dispose();
     this.nearBones.dispose();
     this.farBones.dispose();
+    this.depth?.dispose();
+    this.deps.materials.release(theMaterial(this.material));
+    this.atlas?.dispose();
   }
 
   /** Somebody's version changed: the bodies of L0 come and go, and each mesh lists its triangles again. */
@@ -219,7 +224,7 @@ const atlasOf = (scene: Scene, { atlas }: TrialLibrary): Texture | null => {
  * The meshes among the moving casters, with a depth material of their own: the shadow's shared one binds the bones only
  * when the material changes, so the middle mesh drawn right after the near one would take the near one's (as G-974).
  */
-const castShadows = (scene: Scene, shadow: NonNullable<CrowdTrialDeps["shadow"]>, meshes: readonly TrialMesh["mesh"][]): void => {
+const castShadows = (scene: Scene, shadow: NonNullable<CrowdTrialDeps["shadow"]>, meshes: readonly TrialMesh["mesh"][]): ShaderMaterial => {
   const depth = new ShaderMaterial("crowd-trial-depth", scene, { vertexSource: SHADOW_DEPTH_VERTEX, fragmentSource: SHADOW_DEPTH_FRAGMENT }, { attributes: ["position"], uniforms: ["world", "viewProjection"] });
   depth.onBindObservable.add((mesh) => {
     const effect = depth.getEffect();
@@ -229,4 +234,5 @@ const castShadows = (scene: Scene, shadow: NonNullable<CrowdTrialDeps["shadow"]>
     shadow.addCaster(mesh);
     for (const map of [shadow.texture, shadow.movingTexture]) map.setMaterialForRendering(mesh, depth);
   }
+  return depth;
 };

@@ -1,6 +1,6 @@
 {
-  "opis": "T0: próba tłumu za ?tlum=proba; progi wersji odległości, miejsca L0, numery kości osoby, tekstura macierzy, odczyt parametru, okno pomiaru klatek",
-  "testy": ["packages/engine/test/crowd-trial.test.ts", "packages/app/test/boot-params.test.ts", "packages/app/test/frame-times.test.ts"],
+  "opis": "T0: próba tłumu za ?tlum=proba; progi wersji odległości, miejsca L0, numery kości osoby, tekstura macierzy, odczyt parametru, okno pomiaru klatek i procesora, osobne kopie i kości osób, licznik cienia, zaznaczony wiersz panelu",
+  "testy": ["packages/engine/test/crowd-trial.test.ts", "packages/app/test/boot-params.test.ts", "packages/app/test/frame-times.test.ts", "packages/app/test/crowd-trial-panel.test.ts"],
   "mutacje": [
     {"nazwa": "progi wersji ×0,5", "plik": "packages/engine/src/renderer/trial/lod.ts", "tekst": "[243, 97, 43]", "zamiana": "[122, 48, 22]"},
     {"nazwa": "progi wersji ×3", "plik": "packages/engine/src/renderer/trial/lod.ts", "tekst": "[243, 97, 43]", "zamiana": "[729, 291, 129]"},
@@ -18,6 +18,14 @@
     {"nazwa": "dwie liczby osób przechodzą", "plik": "packages/app/src/boot-params.ts", "tekst": "counts.length > 1 || counts.length + switches.length < rest.length", "zamiana": "counts.length + switches.length < rest.length"},
     {"nazwa": "okno klatek ×0,5", "plik": "packages/app/src/frame-times.ts", "tekst": "span = 30_000", "zamiana": "span = 15_000"},
     {"nazwa": "okno klatek ×3", "plik": "packages/app/src/frame-times.ts", "tekst": "span = 30_000", "zamiana": "span = 90_000"},
+    {"nazwa": "wszyscy na jednej kopii wierzchołków (zaniżony koszt)", "plik": "packages/engine/src/renderer/trial/crowd-trial.ts", "tekst": "const at = this.count;\n    this.count += level?.vertexCount ?? 0;", "zamiana": "const at = 0;\n    this.count = Math.max(this.count, level?.vertexCount ?? 0);"},
+    {"nazwa": "osoby L0 na kościach miejsca 0", "plik": "packages/engine/src/renderer/trial/crowd-trial.ts", "tekst": "level, slot * NEAR_BONES);", "zamiana": "level, 0);"},
+    {"nazwa": "osoby L0 na wierzchołkach miejsca 0", "plik": "packages/engine/src/renderer/trial/crowd-trial.ts", "tekst": "m.person.write(this.nearVertices, slot * this.slotSize,", "zamiana": "m.person.write(this.nearVertices, 0,"},
+    {"nazwa": "panel nie liczy przebiegu cienia", "plik": "packages/engine/src/renderer/trial/crowd-trial.ts", "tekst": "(this.deps.shadow ? 1 : 0)", "zamiana": "0"},
+    {"nazwa": "materiał próby zostaje po zwolnieniu", "plik": "packages/engine/src/renderer/trial/crowd-trial.ts", "tekst": "    this.deps.materials.release(theMaterial(this.material));\n", "zamiana": ""},
+    {"nazwa": "czas procesora z jednej klatki", "plik": "packages/app/src/crowd-trial.ts", "tekst": "if (trial) cpu.add(", "zamiana": "if (trial) cpu.reset(), cpu.add("},
+    {"nazwa": "napis odświeża się mimo zaznaczonego wiersza", "plik": "packages/app/src/crowd-trial-panel.ts", "tekst": "    if (this.held) return;\n", "zamiana": ""},
+    {"nazwa": "średnia klatek z mediany", "plik": "packages/app/src/frame-times.ts", "tekst": "this.frames.reduce((sum, f) => sum + f.ms, 0) / this.count", "zamiana": "this.percentile(0.5)"},
     {"nazwa": "co ile odświeża się napis (nie próg) ×0,5", "plik": "packages/app/src/crowd-trial.ts", "tekst": "PANEL_MS = 500", "zamiana": "PANEL_MS = 250", "oczekiwanie": "przechodzi"},
     {"nazwa": "co ile odświeża się napis (nie próg) ×3", "plik": "packages/app/src/crowd-trial.ts", "tekst": "PANEL_MS = 500", "zamiana": "PANEL_MS = 1500", "oczekiwanie": "przechodzi"},
     {"nazwa": "godzina pomiaru (nie próg; sprawdza ją zrzut z zegarem 20:00) ×0,5", "plik": "packages/app/src/crowd-trial.ts", "tekst": "HOUR = 20", "zamiana": "HOUR = 10", "oczekiwanie": "przechodzi"},

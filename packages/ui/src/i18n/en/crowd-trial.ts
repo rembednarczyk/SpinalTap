@@ -6,8 +6,9 @@ export const enCrowdTrial = {
   "crowdTrial.image": "image",
   "crowdTrial.screen": "{render} (screen {screen})",
   "crowdTrial.frame": "frame ms",
-  "crowdTrial.frameValue": "median {median}, p95 {p95}, max {max}, frames {count}, longest since the start {longest}",
+  "crowdTrial.frameValue": "mean {mean}, median {median}, p95 {p95}, max {max}, frames {count}, longest since the start {longest}",
   "crowdTrial.cpu": "crowd CPU ms",
+  "crowdTrial.cpuValue": "mean {mean}, median {median}, p95 {p95}, max {max}",
   "crowdTrial.notMeasured": "not measured",
   "crowdTrial.calls": "draw calls",
   "crowdTrial.triangles": "triangles",
@@ -21,7 +22,7 @@ export const enCrowdTrial = {
   "crowdTrial.castValue": "{cast} of the limit of {limit}, all textures {all}",
   "crowdTrial.copy": "copy the result",
   "crowdTrial.copied": "copied",
-  "crowdTrial.selected": "selected, copy it by hand",
+  "crowdTrial.selected": "selected, copy it by hand (tap to go on measuring)",
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type CrowdTrialKey = keyof typeof enCrowdTrial;

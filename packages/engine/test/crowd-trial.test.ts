@@ -2,7 +2,9 @@
 import { readFileSync } from "node:fs";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { BindBonesParameters, Bone, type AbstractMesh, FreeCamera, Matrix, Scene, Skeleton, Vector3 } from "../src/babylon";
+import { BindBonesParameters, Bone, type AbstractMesh, FreeCamera, Matrix, type MeshClass, Scene, Skeleton, Vector3 } from "../src/babylon";
+import { NIGHT_RIG } from "../src/npr/lighting";
+import { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { crowdLook } from "../src/renderer/crowd-look";
 import { CrowdViews } from "../src/renderer/crowd-views";
@@ -11,6 +13,7 @@ import { AT, FAR_BONES, NEAR_BONES, type TrialLibrary, type TrialPlace, VERTEX_B
 import { LEVEL_MARGIN, LEVEL_PIXELS, type Level, NEAR_SLOTS, chooseLevels, levelFor, pixelHeight } from "../src/renderer/trial/lod";
 import { MATRICES_PER_ROW, MatrixSkeleton, matrixTextureSize } from "../src/renderer/trial/matrix-skeleton";
 import { TrialPerson } from "../src/renderer/trial/people";
+import type { TrialMeshOptions } from "../src/renderer/trial/trial-mesh";
 
 /** The feasibility trial of the crowd (T0): people who are all different, in three meshes with one array of bones each. */
 
@@ -25,14 +28,24 @@ beforeAll(() => {
 const EYE = new Vector3(528.8, 1.78, -53.55);
 const FOV = 2 * Math.atan((Math.tan((40 * Math.PI) / 180) * 9) / 16);
 
-const crowd = (places: readonly TrialPlace[], outline = true) => {
+const crowd = (places: readonly TrialPlace[], outline = true, withShadow = false) => {
   const scene = new Scene(new NullEngine());
+  const materials = new ToonMaterials(scene);
+  const shadow = withShadow ? new MoonShadow(scene, NIGHT_RIG, 28, 256) : null;
   const camera = new FreeCamera("eye", EYE, scene);
   camera.fov = FOV;
   camera.setTarget(EYE.add(new Vector3(1, 0, 0)));
   let clock = 0;
-  const trial = new CrowdTrial({ scene, materials: new ToonMaterials(scene), shadow: null, outline, camera, lift: () => 0, now: () => (clock += 2) }, library, places);
-  return { scene, trial };
+  const trial = new CrowdTrial({ scene, materials, shadow, outline, camera, lift: () => 0, now: () => (clock += 2) }, library, places);
+  scene.activeCamera = camera;
+  return { scene, trial, shadow };
+};
+
+/** What one of the crowd's meshes draws now: its vertices, those of them its triangles name, the bones. */
+const drawnOf = (trial: CrowdTrial, which: "near" | "middle" | "far") => {
+  const { mesh, options } = (trial as unknown as Record<typeof which, { mesh: MeshClass; options: TrialMeshOptions }>)[which];
+  const indices = (mesh.getIndices() as Uint32Array).slice(0, mesh.subMeshes[0]!.indexCount);
+  return { vertices: options.vertices, used: [...new Set(indices)], matrices: options.skeleton.matrices };
 };
 
 /** A vertex of `bytes` through its bones in `matrices`, as the shaders take it. */
@@ -252,14 +265,58 @@ describe("the trial's crowd", () => {
     expect(levels(5)).toEqual([2, 3, 0, 0]);
   });
 
+  it("draws every person's own copy of the vertices, in its own place: nobody shares them, near or far", () => {
+    const { trial } = crowd(library.places.people);
+    trial.update(0.016);
+    const copies = (levels: readonly Level[]) => {
+      const all = trial.people.flatMap((p, i) => (levels.includes(p.level!) ? [{ p, count: new TrialPerson(library.bodies, library.places.people[i]!, i).body.levels[p.level!]!.vertexCount }] : []));
+      return { people: all.map(({ p }) => p), vertices: all.reduce((n, { count }) => n + count, 0) };
+    };
+    for (const [name, levels] of [["near", [0]], ["middle", [1, 2]], ["far", [3]]] as const) {
+      const { vertices, used, matrices } = drawnOf(trial, name);
+      const { people, vertices: count } = copies(levels);
+      // As many vertices drawn as all these people have together: a shared copy would be cheaper than the crowd is.
+      expect(used.length, name).toBe(count);
+      // And each person's place has somebody's body on it, nobody's lies far from every place.
+      const seen = new Set<number>();
+      let farthest = 0;
+      for (const v of used) {
+        const [x, , z] = skinned(vertices, v, matrices);
+        let best = Infinity;
+        let who = -1;
+        people.forEach((p, i) => {
+          const d = Math.hypot(p.x - x, p.z - z);
+          if (d < best) [best, who] = [d, i];
+        });
+        seen.add(who);
+        farthest = Math.max(farthest, best);
+      }
+      expect(seen.size, name).toBe(people.length);
+      expect(farthest, name).toBeLessThan(1.1);
+    }
+  });
+
+  it("counts everyone's vertices of the three far versions and the eight near bodies in the buffers", () => {
+    const { trial } = crowd(library.places.people);
+    trial.update(0.016);
+    const people = library.places.people.map((p, i) => new TrialPerson(library.bodies, p, i));
+    const own = people.reduce((n, { body }) => n + [1, 2, 3].reduce((m, l) => m + body.levels[l]!.vertexCount, 0), 0);
+    const near = NEAR_SLOTS * Math.max(...library.bodies.map((b) => b.levels[0]!.vertexCount));
+    const { bufferBytes } = trial.cost;
+    expect(bufferBytes).toBeGreaterThan((own + near) * VERTEX_BYTES);
+    expect(bufferBytes).toBeLessThan((own + near) * VERTEX_BYTES * 1.35);
+    expect(bufferBytes).toBeLessThan(60 * 1024 * 1024);
+  });
+
   it("costs the same draw calls for 6, 46 and 128 people, and one more a mesh for each pass", async () => {
     const all = library.places.people;
-    const calls = async (places: readonly TrialPlace[], outline = true) => {
-      const { scene, trial } = crowd(places, outline);
+    const calls = async (places: readonly TrialPlace[], outline = true, withShadow = false) => {
+      const { scene, trial, shadow } = crowd(places, outline, withShadow);
       const drawn = vi.spyOn(scene.getEngine(), "drawElementsType");
       trial.update(0.016);
       // The outline's shader comes in on its own import, some frames after the first.
       return vi.waitFor(() => {
+        shadow?.update(EYE);
         drawn.mockClear();
         scene.render();
         expect(drawn.mock.calls.length).toBe(trial.cost.drawCalls);
@@ -271,17 +328,35 @@ describe("the trial's crowd", () => {
     // Colour of the three meshes, the outline of two, each drawn twice by Babylon.
     expect([await calls(six), await calls(all.slice(0, 46)), await calls(all)]).toEqual([7, 7, 7]);
     expect(await calls(all, false)).toBe(3);
+    // The shadow of the near and the middle mesh; the far one casts none.
+    expect([await calls(six, true, true), await calls(all, true, true), await calls(all, false, true)]).toEqual([9, 9, 5]);
   });
 
   it("lists the triangles of the versions drawn and the time of the crowd's clock", () => {
     const { trial } = crowd(library.places.people);
-    trial.update(0.016);
-    const { passTriangles, triangles, cpuMs, bufferBytes } = trial.cost;
+    expect(trial.update(0.016)).toBe(2);
+    const { passTriangles, triangles } = trial.cost;
     expect(passTriangles).toBeGreaterThan(270_000);
     expect(passTriangles).toBeLessThan(285_000 * 1.05);
     expect(triangles).toBeGreaterThan(passTriangles * 2.8);
-    expect(cpuMs).toBe(2);
-    expect(bufferBytes).toBeLessThan(60 * 1024 * 1024);
+  });
+
+  it("counts the shadow's triangles once more for the near and the middle people, not for the far ones", () => {
+    const [plain, cast] = [crowd(library.places.people), crowd(library.places.people, true, true)].map(({ trial }) => {
+      trial.update(0.016);
+      return trial;
+    });
+    const far = plain!.people.reduce((n, p, i) => n + (p.level === 3 ? new TrialPerson(library.bodies, library.places.people[i]!, i).body.levels[3]!.indices.length / 3 : 0), 0);
+    expect(cast!.cost.triangles - plain!.cost.triangles).toBe(plain!.cost.passTriangles - far);
+  });
+
+  it("leaves no mesh, bones or material behind when it goes", () => {
+    const { scene, trial } = crowd(library.places.people.slice(0, 46), true, true);
+    trial.update(0.016);
+    const names = () => scene.materials.map((m) => m.name).filter((name) => !name.startsWith("moon-shadow"));
+    expect([scene.meshes.length, scene.skeletons.length, names().length]).toEqual([3, 2, 2]);
+    trial.dispose();
+    expect([scene.meshes.length, scene.skeletons.length, names()]).toEqual([0, 0, []]);
   });
 
   it("holds the people still for a picture", () => {
