@@ -10,6 +10,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import clothcheck  # noqa: E402
+import wearcut  # noqa: E402
 
 
 def sheet(z, half, step=.01):
@@ -97,6 +98,52 @@ class Sheets(unittest.TestCase):
             self.assertAlmostEqual(got[0], cm, places=6)
             mirror = {name: np.diag([-1.0, 1, 1, 1]).ravel().tolist() for name in b.names}  # the engine shows the file mirrored
             self.assertAlmostEqual(clothcheck.arm_inside(b, [mirror])[0], cm, places=6)
+
+    def shirt_and_leg(self, leg, lift=0.0):
+        """What `trousers_out` finds of the trousers `leg` (points of a sheet) lifted by its bone under an upright shirt whose hem is at -.1."""
+        (p, t), (_, s) = sheet(0, .1), sheet(0, .08)
+        b = object.__new__(clothcheck.Ciuch)
+        b.names = ['J_Bip_C_Chest', 'J_Bip_L_UpperLeg']
+        b.p = np.concatenate([p, leg])
+        b.j = np.zeros((len(b.p), 4), int)
+        b.j[len(p):, 0] = 1
+        b.w = np.tile([1.0, 0, 0, 0], (len(b.p), 1))
+        b.binds = np.tile(np.eye(4), (2, 1, 1))
+        b.tris = {'Tops': t, 'Bottoms': s + len(p)}
+        up = np.eye(4)
+        up[3, 1] = lift
+        still = np.eye(4).ravel().tolist()
+        return clothcheck.trousers_out(b, [{n: still for n in b.names}, {'J_Bip_C_Chest': still, 'J_Bip_L_UpperLeg': up.ravel().tolist()}])
+
+    def test_trousers_through_the_shirt_are_measured_up_from_its_hem(self):
+        q, _ = sheet(0, .08)
+        x, y = q[:, 0], q[:, 1] - .05
+        for high in (.0123, .0345):  # leaning out through the shirt at that height
+            cm, frame, at = self.shirt_and_leg(np.column_stack([x, y, -(y - (high - .1)) * .5]))
+            self.assertAlmostEqual(cm, high * 100, places=6)
+            self.assertEqual((frame, round(at[1], 3)), (0, round(high - .1, 3)))
+        self.assertEqual(self.shirt_and_leg(np.column_stack([x, y, -.001 + 0 * y])), (0.0, None, None))  # behind it
+
+    def test_a_thigh_lifted_from_under_the_hem_is_asked_too(self):
+        q, _ = sheet(0, .08)
+        for low, seen in ((clothcheck.REACH - .005, True), (clothcheck.REACH + .005, False)):  # its top so far under the hem at rest
+            y = q[:, 1] - .08 - .1 - low
+            leg = np.column_stack([q[:, 0], y, -(y - y.max() + .0053) * .5])
+            cm, frame, _ = self.shirt_and_leg(leg, low + .0253)
+            self.assertEqual(frame == 1, seen, low)
+            if seen:
+                self.assertAlmostEqual(cm, 2.0, places=6)
+
+    def test_an_edge_is_ironed_even_and_keeps_its_length(self):
+        p, t = sheet(0, .1)
+        rim = wearcut.rims(t)
+        self.assertEqual(sorted(rim[:, 0]), np.flatnonzero((np.abs(p[:, :2]) > .0999).any(1)).tolist())
+        turn = np.arange(60) * 2 * np.pi / 60
+        ring = np.column_stack([np.arange(60), np.roll(np.arange(60), 1), np.roll(np.arange(60), -1)])
+        x = np.column_stack([np.cos(turn), .02 * (-1.0) ** np.arange(60), np.sin(turn)])
+        got = wearcut.ironed(x, ring, 12)
+        self.assertLess(np.abs(got[:, 1]).max(), 1e-6)
+        self.assertLess(np.abs(np.hypot(got[:, 0], got[:, 2]) - 1).max(), .01)
 
     def test_crossed_sheets_are_counted_and_parallel_ones_are_not(self):
         (p, t), (q, s) = sheet(0, .05), sheet(.004, .05)

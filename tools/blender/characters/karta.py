@@ -57,7 +57,7 @@ STARTY = {
 # cm a kg at one height and sex: least squares over ANSUR II's 6068 people (weight, stature, sex).
 NA_KG = {'klatka': .60, 'biust': .645, 'talia': .82, 'biodra': .565, 'posladki': .195, 'brzuch': .25, 'szyja': .16, 'ramie': .235, 'udo': .435, 'barki': .055}
 # cm from no muscle to all of it (proposal: a trained man against an untrained one of the same mass)
-NA_MIESNIE = {'klatka': 9, 'biust': 9.5, 'talia': -4, 'brzuch': -1, 'posladki': 1.5, 'szyja': 5, 'ramie': 9, 'udo': 6, 'barki': 3}
+NA_MIESNIE = {'klatka': 9, 'biust': 9.5, 'talia': -4, 'brzuch': -3, 'posladki': 1.5, 'szyja': 5, 'ramie': 9, 'udo': 6, 'barki': 3}
 MIESNIE = .3
 RECE_KLIPU = 8.5  # degrees
 # What cannot be built together: (what, least, most over the second, why).
@@ -105,6 +105,8 @@ def wymiary(cialo):
             continue
         x = start[k] * (taller if k in ('nogi', 'barki') else 1.0)
         change = kg * NA_KG.get(k, 0) + muscle * NA_MIESNIE.get(k, 0)
+        if k == 'brzuch' and 'talia' in own:  # the belly goes with the waist the card gives, not with the one its mass would have
+            change += (own['talia'] - start['talia'] - kg * NA_KG['talia'] - muscle * NA_MIESNIE['talia']) * NA_KG['brzuch'] / NA_KG['talia']
         out[k] = w_zakresie(k, x + change) if change or x != plain[k] else x
     # numbers nobody gave give way to those the card gave, one after another, within what can be built
     steps, far = dict.fromkeys(own, 0), len(WYMIARY)  # how many numbers from the card's each one was moved: the further gives way

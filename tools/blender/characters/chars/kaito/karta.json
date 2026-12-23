@@ -18,7 +18,7 @@
    "masa": 67,
    "pochylenie": 6,
    "barki": 41,
-   "nogi": 101
+   "nogi": 101, "brzuch": 19.5
   },
   "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
  }

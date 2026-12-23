@@ -19,12 +19,12 @@ LEVELS = {  # where the tape goes: a share of the way between two joints
 LEVELS['posladki'] = LEVELS['biodra']
 FLAT = {'klatka': .72, 'talia': .92, 'biodra': .85, 'udo': .90}  # how a girth grows: this power across, the rest of 2 in depth (ANSUR II: depth grows more)
 UNKNOWNS = {'szyja': 1.0, 'klatka': 1.0, 'talia': 1.0, 'biodra': 1.0, 'ramie': 1.0, 'udo': 1.0, 'biust': 0.0, 'brzuch': 0.0, 'posladki': 0.0}  # girths: factors; bumps: metres
-ANKLE, KNEE, CALF, ELBOW, FOREARM, WRIST = .25, .60, .62, .75, .72, .35  # how much of the thigh's and the upper arm's growth
+ANKLE, KNEE, CALF, ELBOW, FOREARM, WRIST = .25, .60, .62, .62, .50, .30  # how much of the thigh's and the upper arm's growth
 NECK = .04  # beyond this far from its axis the neck's cloth moves as far as the skin, not further
 DEEP = .15  # metres: how the depth's unknown below nought turns into a factor
 MUSCLE = .3  # the template's `umiesnienie`
-LOW_CALF, LOW_FOREARM, HIGH_FOREARM = .24, .26, .08  # what little muscle takes from the calf and the forearm, and much gives
-DROP, AHEAD = .0006, .0009  # metres the shoulders hang lower and further ahead a degree of the stoop
+LOW_CALF, LOW_FOREARM, HIGH_FOREARM = .24, .26, .05  # what little muscle takes from the calf and the forearm, and much gives
+DROP, AHEAD = .0012, .0009  # metres the shoulders hang lower and further ahead a degree of the stoop
 HEAD = .5  # a head grows this power of the height: a short body's is a little smaller, a tall one's a little larger
 
 
@@ -70,7 +70,7 @@ class Pole:
         muscle = (x['umiesnienie'] - MUSCLE) / (1 - MUSCLE)
         strong, weak = max(muscle, 0), min(muscle, 0)
         self.fork = .925 * q['UpperLeg'][1]
-        chest = FLAT['klatka'] + .20 * strong  # a trained chest is broad, not deep
+        chest = FLAT['klatka'] + .06 * strong  # a trained chest is a little broader than deep
         self.chest_x, self.chest_z = u['klatka'] ** chest, u['klatka'] ** (2 - chest)
         bust = 1 + (u['klatka'] - 1) * plain['klatka'] / plain['biust']  # the ribs grow; the bust on them keeps its own size
         side = {'klatka': (self.chest_x, self.chest_z), 'biust': (bust ** chest, bust ** (2 - chest))}
@@ -114,7 +114,7 @@ class Pole:
         """(how far, level, sideways place and width, height up and down, front or back)"""
         chest, belly, hips = skin['biust'][0] * self.chest_x, skin['brzuch'][0] * u['talia'] ** FLAT['talia'], skin['biodra'][0] * u['biodra'] ** FLAT['biodra']
         up = {k: max(u[k], 0) for k in ('biust', 'brzuch', 'posladki')}
-        return [(up['biust'], 'biust', .52 * chest, .42 * chest, .070, .050, -1), (.003 * max(muscle, 0) + .03 * min(muscle, 0), 'biust', .45 * chest, .45 * chest, .05, .06, -1),
+        return [(up['biust'], 'biust', .52 * chest, .42 * chest, .070, .050, -1), (.008 * max(muscle, 0) + .03 * min(muscle, 0), 'biust', .45 * chest, .45 * chest, .05, .06, -1),
                 (.012 * max(muscle, 0), 'biust', .55 * chest, .35 * chest, .06, .07, 1), (up['brzuch'], 'brzuch', 0.0, .75 * belly, .085, .085, -1), (up['posladki'], 'posladki', .45 * hips, .42 * hips, .060, .065, 1)]
 
     def joints(self, names, at, skin):

@@ -32,14 +32,14 @@ def spanned(rows):
 
 class Obrys:
     def __init__(self, p, t, low, high, axis, ease, slack, over=None):
-        """Levels `low` to `high` round `axis(y)` = (x, z), by default the levels' own middles; `ease(y)` metres of room;
+        """Levels `low` to `high` round `axis(y)` = (x, z), by default the levels' own middles; `ease(y, way)` metres of room;
         `slack(way)`: how fast cloth hung from above may come in; `over(way)`: how much of a hollow
         between two levels it spans, 1 as a taut line would. A level is kept as how far it reaches in each direction."""
         self.low = low
         self.ys = np.arange(low, high + STEP / 2, STEP)
         ways = 2 * np.pi * np.arange(TURNS) / TURNS
         d = np.column_stack([np.sin(ways), np.cos(ways)])
-        far = np.array([(crossing(p, t, y) @ d.T).max(0) + ease(y) for y in self.ys])
+        far = np.array([(crossing(p, t, y) @ d.T).max(0) + ease(y, ways) for y in self.ys])
         for i in range(len(far) - 2, -1, -1):
             far[i] = np.maximum(far[i], far[i + 1] - slack(ways) * STEP)
         if over:
@@ -129,6 +129,23 @@ def evened(p, t, x, rounds, held=()):
         step = (total / count - x) * .5
         step[list(held)] = 0
         x += step
+    return x
+
+
+def rims(t):
+    """The edges only one triangle has: each point's two neighbours along the cloth's open edge, (point, before, after)."""
+    a = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    alone = {tuple(e) for e in a.tolist()} - {(j, i) for i, j in a.tolist()}
+    after = dict(alone)
+    return np.array([(j, i, after[j]) for i, j in sorted(alone) if j in after])
+
+
+def ironed(x, rim, rounds):
+    """The points of the open edges in an even line: the ripple goes and the edge keeps its length (each round a step in and a step out)."""
+    x = x.copy()
+    for _ in range(rounds):
+        for step in (.5, -.52):
+            x[rim[:, 0]] += step * ((x[rim[:, 1]] + x[rim[:, 2]]) / 2 - x[rim[:, 0]])
     return x
 
 

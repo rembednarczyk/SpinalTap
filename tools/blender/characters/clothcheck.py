@@ -25,6 +25,7 @@ SHOWS = .001  # metres: skin less than this over the cloth is under the picture'
 SQUARE = .8  # the least share of the way to the cloth that is straight up from it
 WAYS = 64
 FOREARM = ('LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little')
+REACH = .30  # metres over the shirt's hem and under it in which the trousers may come through
 NEAR, PATCH = 32, 14  # triangles of a garment looked at for a point at rest, and kept over it for the poses
 
 
@@ -107,6 +108,45 @@ def arm_inside(body, frames):
         near = cKDTree(x.mean(1)).query(p[skin], k=min(NEAR, len(x)))[1]
         off, square = signed(p[skin], x[near], mirrored(body, bones))
         best = max(best, (float(np.where(square, -off, 0).max() * 100), i), key=lambda b: b[0])
+    return best
+
+
+def pierced(p, edges, t):
+    """Where the edges (pairs of points) go through the triangles t: (edge, how far along it, triangle, the shares of its corners)."""
+    a, e1, e2 = p[t[:, 0]], p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]
+    o, d = p[edges[:, 0]], p[edges[:, 1]] - p[edges[:, 0]]
+    n = np.cross(e1, e2)
+    s = o[:, None] - a
+    side = np.cross(s, d[:, None])
+    with np.errstate(divide='ignore', invalid='ignore'):
+        f = -1 / (d @ n.T)
+        along = (s * n).sum(-1) * f
+        u, v = (side * e2).sum(-1) * f, -(side * e1).sum(-1) * f
+        i, k = np.nonzero((along >= 0) & (along <= 1) & (u >= 0) & (v >= 0) & (u + v <= 1))
+    u, v = u[i, k], v[i, k]
+    return i, along[i, k], k, np.column_stack([1 - u - v, u, v])
+
+
+def trousers_out(body, frames):
+    """(cm over the hem, frame, the place at rest) where the trousers come through the shirt, highest in the frames: from there down to the
+    hem they show ahead of it. A lifted thigh brings them up from under the hem, so all of their upper part is asked, not only what the shirt covers at rest."""
+    arms = np.isin(body.j, [i for i, n in enumerate(body.names) if any(k in n for k in FOREARM + ('UpperArm', 'Shoulder'))])
+    shirt, legs = body.tris['Tops'], body.tris['Bottoms']
+    shirt = shirt[((arms * body.w).sum(1)[shirt] < .1).all(1)]
+    y = body.p[:, 1]
+    hem = y[shirt].min()
+    shirt, legs = shirt[y[shirt].min(1) < hem + REACH], legs[y[legs].max(1) > hem - REACH]
+    rims = [np.unique(np.sort(t[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1), axis=0) for t in (shirt, legs)]
+    best = 0.0, None, None
+    for i, bones in enumerate(frames):
+        p = body.posed(bones)
+        e, along, _, _ = pierced(p, rims[0], legs)
+        _, _, k, share = pierced(p, rims[1], shirt)
+        a, b = body.p[rims[0][e]].transpose(1, 0, 2)
+        at = np.concatenate([a + along[:, None] * (b - a), np.einsum('nk,nkc->nc', share, body.p[shirt[k]])])
+        if len(at) and (at[:, 1].max() - hem) * 100 > best[0]:
+            k = at[:, 1].argmax()
+            best = float((at[k, 1] - hem) * 100), i, at[k].round(3).tolist()
     return best
 
 
@@ -255,8 +295,8 @@ def main(argv):
         print(f"{os.path.basename(path)}: spoczynek {rest:+.2f} cm, skóra w skórze {len(crossings(body.p, body.tris['SKIN']))}")
         for clip, frames in poses[path].items():
             cm, i, at = worst(body, frames)
-            low = floor(body, frames)
-            print(f'  {clip:7} skóra nad ubraniem {cm:.2f} cm (klatka {i}, punkt {at}), ręka w tułowiu {arm_inside(body, frames)[0]:.1f} cm, stopy {min(low):+.2f} do {max(low):+.2f} cm')
+            low, legs = floor(body, frames), trousers_out(body, frames)
+            print(f'  {clip:7} skóra nad ubraniem {cm:.2f} cm (klatka {i}, punkt {at}), spodnie przez koszulkę {legs[0]:.1f} cm nad rąbkiem (klatka {legs[1]}, punkt {legs[2]}), ręka w tułowiu {arm_inside(body, frames)[0]:.1f} cm, stopy {min(low):+.2f} do {max(low):+.2f} cm')
     return 0
 
 
