@@ -61,6 +61,9 @@ const WAVE: readonly (readonly [number, number])[] = [[0.5, 0], [0.5, 0.2], [0.4
 /** The stucco along a gable's edge (m). */
 export const RIM = 0.2;
 
+/** The neon tube along a gable's rim: from and to which share of the rim, and how far off it: the gable reads on a black sky by it. */
+const NEON = { from: 0.35, to: 0.65, off: 0.012 } as const;
+
 /** A wavy gable from `u0` to `u1`, `high` over `y`: the wall's plaster set back in a rim of stucco, and a back for the roofs. */
 export const gable = (e: Edge, u0: number, u1: number, y: number, high: number): void => {
   const { fr, colors } = e;
@@ -83,6 +86,9 @@ export const gable = (e: Edge, u0: number, u1: number, y: number, high: number):
     }
     const [[c, yc], [d, yd]] = [inner[i]!, inner[i + 1]!];
     fr.face([[a, ya, FACE], [b, yb, FACE], [d, yd, FACE], [c, yc, FACE]], [0, 0, 1], colors.stucco);
+    if (i === 0 || i === pts.length - 2) continue;
+    const on = ([p, q]: readonly [number, number], [r, t]: readonly [number, number], k: number): Corner => [p + (r - p) * k, q + (t - q) * k, FACE + NEON.off];
+    fr.face([on(pts[i]!, inner[i]!, NEON.from), on(pts[i + 1]!, inner[i + 1]!, NEON.from), on(pts[i + 1]!, inner[i + 1]!, NEON.to), on(pts[i]!, inner[i]!, NEON.to)], [0, 0, 1], colors.glow);
   }
 };
 

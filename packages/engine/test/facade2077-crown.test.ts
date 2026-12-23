@@ -150,6 +150,29 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
     expect(slits).toBeGreaterThan(40);
   });
 
+  it("light a fiftieth of the front at most, by the mesh's own lit faces, and edge every gable in neon", () => {
+    for (const c of clinicCell().fronts) {
+      const { sink: s } = near(c);
+      const p = (i: number) => [s.positions[i * 3]!, s.positions[i * 3 + 1]!, s.positions[i * 3 + 2]!] as const;
+      let [lit, high] = [0, 0];
+      for (let t = 0; t < s.indices.length; t += 3) {
+        const [i, j, k] = [s.indices[t]!, s.indices[t + 1]!, s.indices[t + 2]!];
+        if (s.colors[i * 4 + 3] !== 0) continue;
+        const [a, b, d] = [p(i), p(j), p(k)];
+        const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+        lit += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+        high = Math.max(high, a[1], b[1], d[1]);
+      }
+      const area = c.f.walls.filter((w) => isFront(c.f, w)).reduce((sum, w) => sum + w.length * (c.f.eave - c.f.b.base), 0);
+      expect(lit / area, c.d.id).toBeLessThanOrEqual(0.02);
+      const crown = crownOf(c.d);
+      // The tube runs along the rim to the tip: within a quarter of a metre of it.
+      if (crown.kind === "gable") expect(c.f.eave + Math.max(...crown.gables.map((g) => g.high)) - high, c.d.id).toBeLessThan(0.25);
+      // And the light over the eave draws every crown's own line but the plain attic's.
+      if (crown.kind !== "attic") expect(high - c.f.eave, c.d.id).toBeGreaterThan(0.2);
+    }
+  });
+
   it("tell the families apart by their outline alone, on neighbours above all", () => {
     const line = new Map(clinicCell().fronts.map((c) => [c.d.id, outline(c, far(c.f).sink)] as const));
     const rows = [

@@ -217,7 +217,7 @@ const iron = (e: Edge, c: Crown & { kind: "iron" }, bay: number, seed: number): 
   cresting(done, long - 0.06);
 };
 
-/** Iron arches from `u0` to `u1`, one to a bay, a beam over them and what grows or dries on it. */
+/** Iron arches from `u0` to `u1`, one to a bay, a beam over them with a line of light along it, and what grows or dries on it. */
 const arcade = (e: Edge, u0: number, u1: number, bays: number, high: number, back: number, out: number, seed: number, herbs: boolean): void => {
   const { fr, colors, foot } = e;
   const metal = patina(colors);
@@ -229,6 +229,7 @@ const arcade = (e: Edge, u0: number, u1: number, bays: number, high: number, bac
     spike(fr, "arcade", u, 0.09, beam + 0.12, foot + high, back, out, metal);
   }
   fr.box("arcade", u0 - 0.08, u1 + 0.08, beam, beam + 0.12, out + 0.04, metal, { from: back - 0.04, faces: "lrtbk" });
+  fr.box("glow", u0, u1, beam + 0.03, beam + 0.08, out + 0.05, colors.glow, { from: out + 0.04, faces: "" });
   for (let k = 0; k < bays; k++) {
     const [a, b] = [u0 + k * step + 0.08, u0 + (k + 1) * step - 0.08];
     const [mid, half] = [(a + b) / 2, (b - a) / 2];
@@ -285,7 +286,7 @@ export const plantLayout = (e: Edge, c: Crown & { kind: "plant" }) => {
   };
 };
 
-/** A capsule's roof: a parapet of steel sheets of odd heights, low where its machines stand: three turbines, or a tank on its legs and a mast where no tower stands behind. */
+/** A capsule's roof: a parapet of steel sheets of odd heights with a line of light along each, low where its machines stand: three turbines, or a tank on its legs and a mast where no tower stands behind. */
 const plant = (e: Edge, c: Crown & { kind: "plant" }): void => {
   const { fr, colors, foot, top } = e;
   const { u, sheets, turbines, tank } = plantLayout(e, c);
@@ -293,7 +294,7 @@ const plant = (e: Edge, c: Crown & { kind: "plant" }): void => {
   for (const [k, { a, b, y }] of sheets.entries()) {
     const out = k % 2 ? 0.26 : 0.22;
     fr.box("roof-sheet", a, b, foot, y, out, colors.metal, { from: 0.02, faces: "lrtk" });
-    fr.box("roof-sheet", a + 0.05, b - 0.05, y - 0.13, y - 0.06, out + 0.02, colors.dark, { from: out, faces: "" });
+    fr.box("roof-sheet", a + 0.05, b - 0.05, y - 0.13, y - 0.08, out + 0.02, colors.glow, { from: out, faces: "" });
     if (k + 1 < n) fr.box("roof-sheet", b - 0.05, b + 0.05, foot, Math.min(y, top + 0.34) - 0.02, 0.3, colors.dark, { from: 0.2, faces: "lrt" });
   }
   for (const at of turbines) turbine(e, at, top + 0.1, top + TURBINE.high);

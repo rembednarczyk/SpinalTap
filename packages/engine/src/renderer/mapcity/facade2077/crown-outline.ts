@@ -76,6 +76,7 @@ const iron = (e: Edge, c: Crown & { kind: "iron" }, bay: number): void => {
     const step = (u1 - u0) / bays;
     for (let k = 0; k <= bays; k++) block(fr, "arcade", u0 + k * step - (k ? 0.08 : 0), u0 + k * step + (k < bays ? 0.08 : 0), foot, beam, back, out, metal);
     block(fr, "arcade", u0, u1, beam, beam + 0.14, back, out, metal);
+    fr.box("glow", u0, u1, beam + 0.04, beam + 0.1, out + 0.01, e.colors.glow, { from: out, faces: "" });
     // The arch between two posts: what it leaves of the corners under the beam.
     const reach = 0.32 * step;
     for (let k = 0; k < bays; k++) for (const [post, s] of [[u0 + k * step, 1], [u0 + (k + 1) * step, -1]] as const) fr.face([[post, beam, out], [post, beam - 0.5, out], [post + s * reach, beam, out], [post + s * reach, beam, out]], [0, 0, 1], metal);
