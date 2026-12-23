@@ -2,11 +2,12 @@ import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
-import { ActivityProps, PROP_DRAW_DISTANCE, isLoad } from "./activity-props";
+import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
 import { poseWake } from "./clips/wake-clip";
 import type { CharacterRig } from "./character-rig";
+import { closeHand } from "./finger-pose";
 import type { HumanoidRetarget } from "./model-rig";
 
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
@@ -146,6 +147,7 @@ export class CharacterActivities {
     applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
     if (showing) layClips(rig, b, w, d.stride);
+    if (showing) holdThings(rig, b, w);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing) {
       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
@@ -193,6 +195,17 @@ const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, stride: number
   if (isCarry(b.current)) layCarryClip(rig, b.current, b.time, w * cross, stride);
   else layActivityClip(rig, b.current, b.time, w * cross);
   if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
+};
+
+/** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
+const holdThings = (rig: CharacterRig, b: ActivityBlend, w: number): void => {
+  const cross = smoothstep(b.cross);
+  const armed = rig.hands.hold.map((h) => h > 0);
+  for (const [activity, share] of [[b.from, 1 - cross], [b.current, cross]] as const) {
+    const fist = activity && PROP_FIST[activity];
+    if (!fist) continue;
+    for (const side of [0, 1] as const) if (fist[side] > 0 && !armed[side]) closeHand(rig, side, fist[side], w * share);
+  }
 };
 
 /** The activities of a blend that shape the pose now: the one blending out, the current one and the one asked for. */
