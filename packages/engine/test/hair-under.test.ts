@@ -211,25 +211,22 @@ describe("hair under a helmet (G-2015)", () => {
     });
   });
 
-  it("holds the skull of every model of the game, and Seki's closely", async () => {
-    // One of each file: the helmet grows with the model.
-    const specs = [GAME.heroine!, GAME.cast.kaito!, ...Object.values(GAME.pools).flat()].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i);
-    const closest: number[] = [];
-    for (const spec of specs) {
-      const { loadouts, rig, model, helmet } = await figure(spec);
-      loadouts.set(rig, wearing("helmet"), "hero");
-      const over = overRim(helmet());
-      const toShell = Matrix.Invert(helmet().computeWorldMatrix(true));
-      const size = helmet().scaling.x;
-      const shell = triangles(helmet()).map((tri) => ({ tri, towards: tri[0].add(tri[1]).add(tri[2]).normalize() }));
-      const skin = model.meshes.filter((m) => ["skin", "brow"].includes(toonSourceOf(m)?.source.part ?? "") && m.getTotalVertices() > 0).flatMap(drawn);
-      const under = skin.filter((p) => over(p) > 0).flatMap((p) => depth(shell, Vector3.TransformCoordinates(p, toShell)) ?? []);
-      expect(under.length).toBeGreaterThan(100);
-      closest.push(Math.min(...under) * size * 1000);
-    }
+  // One of each file, a case each: the scene of one model goes before the next is loaded.
+  const files = [GAME.heroine!, GAME.cast.kaito!, ...Object.values(GAME.pools).flat()].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i);
+
+  it.each(files.map((spec) => [spec.url, spec] as const))("holds the skull of %s", async (url, spec) => {
+    const { loadouts, rig, model, helmet } = await figure(spec);
+    loadouts.set(rig, wearing("helmet"), "hero");
+    const over = overRim(helmet());
+    const toShell = Matrix.Invert(helmet().computeWorldMatrix(true));
+    const shell = triangles(helmet()).map((tri) => ({ tri, towards: tri[0].add(tri[1]).add(tri[2]).normalize() }));
+    const skin = model.meshes.filter((m) => ["skin", "brow"].includes(toonSourceOf(m)?.source.part ?? "") && m.getTotalVertices() > 0).flatMap(drawn);
+    const under = skin.filter((p) => over(p) > 0).flatMap((p) => depth(shell, Vector3.TransformCoordinates(p, toShell)) ?? []);
+    expect(under.length).toBeGreaterThan(100);
     // Millimetres. What stands out of the shell by less than its ink line is drawn black.
-    for (const mm of closest) expect(mm).toBeGreaterThan(1);
-    expect(closest[0]).toBeLessThan(4);
+    const closest = Math.min(...under) * helmet().scaling.x * 1000;
+    expect(closest).toBeGreaterThan(1);
+    if (url === GAME.heroine!.url) expect(closest).toBeLessThan(4);
   });
 
   it("inks the helmet as thin as the model, and changes neither the rig's helmet nor the visor", async () => {
