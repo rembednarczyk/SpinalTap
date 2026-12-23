@@ -1,5 +1,15 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`the traces of the street's traffic (ADR-0133, H5) > a car alone fleeing a shot (seed 1) 1`] = `
+{
+  "cars": "6 at most, 150 came, 146 went",
+  "events": "",
+  "hashes": "df56192bb329 4bacee53e592",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 300, guests 420, aside 0.00 left 0.00 right",
+  "steps": 420,
+}
+`;
+
 exports[`the traces of the street's traffic (ADR-0133, H5) > a load, and her jumps of 39, 41 and 330 m (seed 1) 1`] = `
 {
   "cars": "33 at most, 56 came, 56 went",
@@ -187,6 +197,16 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > the rush where two 
   "hashes": "bc83719dfda5 445f504bda61",
   "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
   "steps": 360,
+}
+`;
+
+exports[`the traces of the street's traffic (ADR-0133, H5) > the street filling where two ways close in (seed 1) 1`] = `
+{
+  "cars": "58 at most, 59 came, 1 went",
+  "events": "CyberwareCapacityChanged 1, InteriorLeft 1",
+  "hashes": "bd2068913fc9",
+  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
+  "steps": 30,
 }
 `;
 

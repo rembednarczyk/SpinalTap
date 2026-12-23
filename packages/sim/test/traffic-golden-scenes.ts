@@ -308,6 +308,21 @@ export const shots = (seed: number): Golden => {
   });
 };
 
+/** A car alone on a street with nobody ahead, frightened by a shot: it gets to the fastest it flees at, then slows to its pace. */
+export const fleeing = (seed: number): Golden => {
+  const p = lanePose(TRAFFIC_ROUTES[RADZIWILLOWSKA]!, 150, 9);
+  const sim = street(seed, p.x, p.z, p.yaw);
+  const [car] = some(sim, 1) as [Car];
+  sim.setTraffic("low");
+  return play(sim, 7, (i) => {
+    if (i === 0) put(car, RADZIWILLOWSKA, 120, 8, { panic: { kind: "flee", left: 5 } });
+    alone(sim, [car]);
+  });
+};
+
+/** The street filling at once by Rondo Cybulskiego, one vehicle's way closing in on another's some 10 m ahead (`APPEAR_AHEAD`): it does not come. */
+export const filling = (seed: number): Golden => play(street(seed + 6, 2401, 257), 0.5);
+
 /** She moves on along the avenue, the street filling before her and emptying behind; turns round; a minute goes by, then fifteen hours; the density falls; she jumps a kilometre. */
 export const comings = (seed: number): Golden => {
   const lane = TRAFFIC_ROUTES[SOLIDARNOSCI]!;

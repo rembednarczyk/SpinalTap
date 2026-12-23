@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTrafficSystem } from "../src/systems/traffic-system";
 import { tenOClock } from "./police-crew-scene";
-import { RUSH, bendPairs, between, comings, crossingPairs, eight, herCar, inHerWay, loaded, passersBy, patrol, rampAndRing, shots, siren, slowed, wreckNarrow, wreckTwoLanes } from "./traffic-golden-scenes";
+import { RUSH, bendPairs, between, comings, crossingPairs, eight, filling, fleeing, herCar, inHerWay, loaded, passersBy, patrol, rampAndRing, shots, siren, slowed, wreckNarrow, wreckTwoLanes } from "./traffic-golden-scenes";
 import type { Golden } from "./traffic-trace";
 
 /*
@@ -30,6 +30,8 @@ const SCENES: Readonly<Record<string, (seed: number) => Golden>> = {
   "a wreck, no room to go round": wreckNarrow,
   "her car left in its lane": herCar,
   "shots in the rush": shots,
+  "a car alone fleeing a shot": fleeing,
+  "the street filling where two ways close in": filling,
   "coming and going as she moves, the hour jumps and the density falls": comings,
   "a load, and her jumps of 39, 41 and 330 m": loaded,
   "the world slowed and the catching up": slowed,
