@@ -537,15 +537,15 @@
   {
    "nazwa": "wazy, promień w dół",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "radius: 0.56 }",
-   "zamiana": "radius: 0.3 }",
+   "tekst": "radius: 0.56, ivory",
+   "zamiana": "radius: 0.3, ivory",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "wazy, promień w górę",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "radius: 0.56 }",
-   "zamiana": "radius: 0.9 }",
+   "tekst": "radius: 0.56, ivory",
+   "zamiana": "radius: 0.9, ivory",
    "oczekiwanie": "pada"
   },
   {
