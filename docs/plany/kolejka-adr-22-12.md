@@ -74,7 +74,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 55 | 5 | **0140 E1** | **wyróżnik 3:** Bronka przy wózku, sceny 1 i 2 | S | 0101 2a | sim i `narrative` |
 | 56 | 5 | **0140 E2** | sceny 3 i 4 | S | 0140 E1 | sim i `narrative` |
 | 57 | 6 | 0133 P2b3 | 10% agresywnych cywilów | S | dwie poprawki z ADR-u | sim |
-| 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania | M | 0136 etap 1 | sim |
+| 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania; przejmuje przeniesienie `pushOut` z 0136 etapu 1 | M | H4 (PR #2038) | sim |
 | 59 | 6 | 0133 P3a | klasa drogi i znaki w tablicy tras | M | nic | engine/ui/tools (`tools`) i sim |
 | 60 | 6 | 0133 P3b | pierwszeństwo, ronda, suwak | L | H5, P3a | sim |
 | 61 | 6 | 0133 P3c | światła na skrzyżowaniach | L | P3b | sim i engine |
