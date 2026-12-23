@@ -68,6 +68,7 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
 ## Później
 
+- **[23.12, propozycja] Tekstury postaci skompresowane w karcie graficznej (KTX2/BasisU), ADR-0076 przed etapem 5b.** Dziś są to surowe RGBA8: 299,0 MiB całej obsady. Bloki 4 × 4 (BC7 na komputerze, ASTC na telefonie) zajmują ćwierć tego, w rachunku ok. 75 MiB, bez zmniejszania obrazu. Narzędzie dozwolone (decyzja 20.11). Do zmierzenia: jakość na twarzach i konturach, rozmiar plików, czas wczytania, dekoder w paczce. Limit 300 MiB to nasza wartość dobrana do dzisiejszej obsady, a nie granica sprzętu.
 - **Kolejka wszystkich etapów z otwartych ADR-ów (22.12):** `docs/plany/kolejka-adr-22-12.md`.
 - **[22.12, decyzja użytkownika, wyróżnik 1] Golem zna jutro:** ADR-0137, pierwszy w kolejce.
 - **[22.12, decyzja użytkownika, wyróżnik 2] Wspomnienie świadka:** ADR-0138, 1–3 nieruchome kadry w telefonie.
