@@ -18,6 +18,3 @@ __pycache__/
 
 # Hook nowej siatki (tools/grid-verify): stan sesji, nie repozytorium.
 .claude/grid-active
-
-# Wypiek tekstur KTX2 (pnpm wypiek:ktx2, ADR-0076): odtwarza skrypt, nie repozytorium.
-/packages/app/public/models/ktx2/

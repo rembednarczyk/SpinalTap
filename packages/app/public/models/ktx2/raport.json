@@ -1,0 +1,1008 @@
+[
+ {
+  "file": "base-female.vrm",
+  "sha256": "493025c2e084f8cb9ae812618fb32011049f12c121209ba6bb2d3e62672f6b2c",
+  "before": 5439000,
+  "after": 5299460,
+  "rgbaMiB": 29.25,
+  "blockMiB": 7.31,
+  "textures": [
+   {
+    "name": "F00_000_00_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 79026,
+    "ktx2": 81916,
+    "psnr": 61.7
+   },
+   {
+    "name": "F00_000_00_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 152935,
+    "ktx2": 183103,
+    "psnr": 60.5
+   },
+   {
+    "name": "F00_000_00_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 43085,
+    "ktx2": 33381,
+    "psnr": 43.5
+   },
+   {
+    "name": "F00_000_00_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 65522,
+    "ktx2": 39679,
+    "psnr": 38.8
+   },
+   {
+    "name": "F00_000_00_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 21231,
+    "ktx2": 14061,
+    "psnr": 41.7
+   },
+   {
+    "name": "F00_000_00_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 141319,
+    "ktx2": 81918,
+    "psnr": 42.4
+   },
+   {
+    "name": "F00_000_00_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 8418,
+    "ktx2": 4159,
+    "psnr": 42.3
+   },
+   {
+    "name": "F00_000_00_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 459637,
+    "ktx2": 484510,
+    "psnr": 59.2
+   },
+   {
+    "name": "F00_001_01_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 618367,
+    "ktx2": 611613,
+    "psnr": 52.5
+   },
+   {
+    "name": "F00_001_01_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 629122,
+    "ktx2": 533947,
+    "psnr": 53.4
+   },
+   {
+    "name": "F00_001_01_Accessory_Tie_01",
+    "format": "uastc",
+    "width": 256,
+    "height": 256,
+    "png": 51154,
+    "ktx2": 40304,
+    "psnr": 49.4
+   },
+   {
+    "name": "F00_001_01_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 204276,
+    "ktx2": 240419,
+    "psnr": 55
+   },
+   {
+    "name": "F00_001_01_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 107834,
+    "ktx2": 90795,
+    "psnr": 56.6
+   },
+   {
+    "name": "F00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 213522,
+    "ktx2": 215518,
+    "psnr": 48.7
+   }
+  ]
+ },
+ {
+  "file": "civilian.vrm",
+  "sha256": "50118f9327d3a70a8565692d49c3d7f1a55d71c8455683a193792889ef96e589",
+  "before": 6292348,
+  "after": 6069456,
+  "rgbaMiB": 33.25,
+  "blockMiB": 8.31,
+  "textures": [
+   {
+    "name": "F00_000_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 37255,
+    "ktx2": 32414,
+    "psnr": 64.6
+   },
+   {
+    "name": "F00_000_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 50554,
+    "ktx2": 44209,
+    "psnr": 69.4
+   },
+   {
+    "name": "F00_000_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 45154,
+    "ktx2": 27088,
+    "psnr": 45.8
+   },
+   {
+    "name": "F00_000_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 75154,
+    "ktx2": 36502,
+    "psnr": 41.9
+   },
+   {
+    "name": "F00_000_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 22112,
+    "ktx2": 11750,
+    "psnr": 43.1
+   },
+   {
+    "name": "F00_000_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 115909,
+    "ktx2": 72184,
+    "psnr": 49.1
+   },
+   {
+    "name": "F00_000_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 9180,
+    "ktx2": 4030,
+    "psnr": 43
+   },
+   {
+    "name": "F00_000_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 186504,
+    "ktx2": 156187,
+    "psnr": 69
+   },
+   {
+    "name": "F00_000_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 502699,
+    "ktx2": 502713,
+    "psnr": 49.6
+   },
+   {
+    "name": "F00_001_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 584802,
+    "ktx2": 471090,
+    "psnr": 52.9
+   },
+   {
+    "name": "F00_001_Accessory_01",
+    "format": "uastc",
+    "width": 256,
+    "height": 256,
+    "png": 40415,
+    "ktx2": 37208,
+    "psnr": 53.1
+   },
+   {
+    "name": "F00_001_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 105601,
+    "ktx2": 96327,
+    "psnr": 64.6
+   },
+   {
+    "name": "F00_001_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 61700,
+    "ktx2": 48747,
+    "psnr": 66.5
+   },
+   {
+    "name": "F00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 213522,
+    "ktx2": 215518,
+    "psnr": 48.7
+   },
+   {
+    "name": "F00_000_Hair_00_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 130390,
+    "ktx2": 139564,
+    "psnr": 64.1
+   },
+   {
+    "name": "F00_000_Hair_00_02",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 112091,
+    "ktx2": 173968,
+    "psnr": 60
+   }
+  ]
+ },
+ {
+  "file": "ganger.vrm",
+  "sha256": "e989fe007f997d567ff3fd8150e4f526610a11f44385201e4555b2290c0d9fda",
+  "before": 5655628,
+  "after": 5613360,
+  "rgbaMiB": 31.25,
+  "blockMiB": 7.81,
+  "textures": [
+   {
+    "name": "M00_000_00_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 21231,
+    "ktx2": 14061,
+    "psnr": 41.7
+   },
+   {
+    "name": "M00_000_00_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 78595,
+    "ktx2": 82723,
+    "psnr": 61.9
+   },
+   {
+    "name": "M00_000_00_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 150581,
+    "ktx2": 89515,
+    "psnr": 42.5
+   },
+   {
+    "name": "M00_000_00_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 16290,
+    "ktx2": 16582,
+    "psnr": 46.9
+   },
+   {
+    "name": "M00_000_00_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 94189,
+    "ktx2": 138516,
+    "psnr": 62.5
+   },
+   {
+    "name": "M00_000_00_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 411778,
+    "ktx2": 456131,
+    "psnr": 59.5
+   },
+   {
+    "name": "M00_000_00_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 26018,
+    "ktx2": 13768,
+    "psnr": 40.6
+   },
+   {
+    "name": "M00_000_00_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 43085,
+    "ktx2": 33381,
+    "psnr": 43.5
+   },
+   {
+    "name": "M00_001_00_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 563669,
+    "ktx2": 587220,
+    "psnr": 54
+   },
+   {
+    "name": "M00_001_01_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 638257,
+    "ktx2": 552729,
+    "psnr": 53.4
+   },
+   {
+    "name": "M00_001_01_Accessory_Tie_01",
+    "format": "uastc",
+    "width": 256,
+    "height": 256,
+    "png": 32759,
+    "ktx2": 33903,
+    "psnr": 53.8
+   },
+   {
+    "name": "M00_001_01_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 489489,
+    "ktx2": 514500,
+    "psnr": 54.9
+   },
+   {
+    "name": "M00_001_01_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 83598,
+    "ktx2": 77360,
+    "psnr": 59.8
+   },
+   {
+    "name": "M00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 288236,
+    "ktx2": 284544,
+    "psnr": 45.6
+   }
+  ]
+ },
+ {
+  "file": "kaito.vrm",
+  "sha256": "41f7999cd40851c0769dbb3a75b0b4e49a8d43ac35b0398a9dc24024eca0a9b9",
+  "before": 8081332,
+  "after": 8194536,
+  "rgbaMiB": 35.25,
+  "blockMiB": 8.81,
+  "textures": [
+   {
+    "name": "M00_000_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 21231,
+    "ktx2": 14061,
+    "psnr": 41.7
+   },
+   {
+    "name": "M00_000_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 78595,
+    "ktx2": 82723,
+    "psnr": 61.9
+   },
+   {
+    "name": "M00_000_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 150581,
+    "ktx2": 89515,
+    "psnr": 42.5
+   },
+   {
+    "name": "M00_000_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 16290,
+    "ktx2": 16582,
+    "psnr": 46.9
+   },
+   {
+    "name": "M00_000_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 94189,
+    "ktx2": 138516,
+    "psnr": 62.5
+   },
+   {
+    "name": "M00_000_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 404464,
+    "ktx2": 443415,
+    "psnr": 59.5
+   },
+   {
+    "name": "M00_000_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 26018,
+    "ktx2": 13768,
+    "psnr": 40.6
+   },
+   {
+    "name": "M00_000_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 43085,
+    "ktx2": 33381,
+    "psnr": 43.5
+   },
+   {
+    "name": "M00_001_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 487050,
+    "ktx2": 497571,
+    "psnr": 49.9
+   },
+   {
+    "name": "M00_001_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 638257,
+    "ktx2": 552729,
+    "psnr": 53.4
+   },
+   {
+    "name": "M00_001_Accessory_01",
+    "format": "uastc",
+    "width": 256,
+    "height": 256,
+    "png": 32759,
+    "ktx2": 33903,
+    "psnr": 53.8
+   },
+   {
+    "name": "M00_001_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 489489,
+    "ktx2": 514500,
+    "psnr": 54.9
+   },
+   {
+    "name": "M00_001_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 83598,
+    "ktx2": 77360,
+    "psnr": 59.8
+   },
+   {
+    "name": "M00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 288236,
+    "ktx2": 284544,
+    "psnr": 45.6
+   },
+   {
+    "name": "F00_000_Hair_00_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 87716,
+    "ktx2": 174629,
+    "psnr": 63.2
+   },
+   {
+    "name": "F00_000_Hair_00_02",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 87716,
+    "ktx2": 174629,
+    "psnr": 63.2
+   }
+  ]
+ },
+ {
+  "file": "kurosawa.vrm",
+  "sha256": "f0d44a1313a6b34ce05d7d8f93e4b1bf819d8535a41ef4356f8f171064e9a5c2",
+  "before": 6315032,
+  "after": 6279452,
+  "rgbaMiB": 29,
+  "blockMiB": 7.25,
+  "textures": [
+   {
+    "name": "M00_000_00_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 22014,
+    "ktx2": 14892,
+    "psnr": 44.2
+   },
+   {
+    "name": "M00_000_00_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 78595,
+    "ktx2": 82723,
+    "psnr": 61.9
+   },
+   {
+    "name": "M00_000_00_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 150292,
+    "ktx2": 89469,
+    "psnr": 43
+   },
+   {
+    "name": "M00_000_00_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 16290,
+    "ktx2": 16582,
+    "psnr": 46.9
+   },
+   {
+    "name": "M00_000_00_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 174138,
+    "ktx2": 190127,
+    "psnr": 59.4
+   },
+   {
+    "name": "M00_000_00_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 404343,
+    "ktx2": 445225,
+    "psnr": 59.5
+   },
+   {
+    "name": "M00_000_00_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 1096,
+    "ktx2": 219,
+    "psnr": null
+   },
+   {
+    "name": "M00_000_00_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 43085,
+    "ktx2": 33381,
+    "psnr": 43.5
+   },
+   {
+    "name": "M00_001_00_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 563669,
+    "ktx2": 587220,
+    "psnr": 54
+   },
+   {
+    "name": "M00_006_01_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 634360,
+    "ktx2": 501393,
+    "psnr": 53
+   },
+   {
+    "name": "M00_001_01_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 489489,
+    "ktx2": 514500,
+    "psnr": 54.9
+   },
+   {
+    "name": "M00_001_01_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 83598,
+    "ktx2": 77360,
+    "psnr": 59.8
+   },
+   {
+    "name": "F00_000_Hair_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 162038,
+    "ktx2": 233800,
+    "psnr": 59.5
+   }
+  ]
+ },
+ {
+  "file": "mori.vrm",
+  "sha256": "4cd442c5e516ffedaf672004dc7c5741f9f665f1666236853e376b7ea076925f",
+  "before": 5751616,
+  "after": 5592428,
+  "rgbaMiB": 33,
+  "blockMiB": 8.25,
+  "textures": [
+   {
+    "name": "F00_000_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 46494,
+    "ktx2": 54425,
+    "psnr": 61.4
+   },
+   {
+    "name": "F00_000_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 95189,
+    "ktx2": 113382,
+    "psnr": 63.9
+   },
+   {
+    "name": "F00_000_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 28791,
+    "ktx2": 23309,
+    "psnr": 57.9
+   },
+   {
+    "name": "F00_000_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 17383,
+    "ktx2": 9957,
+    "psnr": 54.2
+   },
+   {
+    "name": "F00_000_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 14922,
+    "ktx2": 14362,
+    "psnr": 52.8
+   },
+   {
+    "name": "F00_000_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 68271,
+    "ktx2": 44247,
+    "psnr": 45.6
+   },
+   {
+    "name": "F00_000_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 18669,
+    "ktx2": 4538,
+    "psnr": 41.1
+   },
+   {
+    "name": "F00_000_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 401790,
+    "ktx2": 377565,
+    "psnr": 51.7
+   },
+   {
+    "name": "F00_002_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 572735,
+    "ktx2": 507514,
+    "psnr": 49.5
+   },
+   {
+    "name": "F00_002_Onepiece_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 341211,
+    "ktx2": 199700,
+    "psnr": 39.9
+   },
+   {
+    "name": "F00_002_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 114244,
+    "ktx2": 84493,
+    "psnr": 45.4
+   },
+   {
+    "name": "F00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 213522,
+    "ktx2": 215518,
+    "psnr": 48.7
+   },
+   {
+    "name": "F00_000_Hair_00_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 59993,
+    "ktx2": 96215,
+    "psnr": 68.9
+   },
+   {
+    "name": "F00_000_Hair_00_02",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 59993,
+    "ktx2": 96215,
+    "psnr": 68.9
+   },
+   {
+    "name": "F00_000_Hair_00_03",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 83751,
+    "ktx2": 135712,
+    "psnr": 54.3
+   }
+  ]
+ },
+ {
+  "file": "seki.vrm",
+  "sha256": "a08f503ccf1c62bbb28d687a5b39fe1b99e0c8c0076f315897f0f68e11207257",
+  "before": 7047876,
+  "after": 7006956,
+  "rgbaMiB": 33.25,
+  "blockMiB": 8.31,
+  "textures": [
+   {
+    "name": "F00_000_FaceMouth_00",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 79584,
+    "ktx2": 84095,
+    "psnr": 61.5
+   },
+   {
+    "name": "F00_000_EyeWhite_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 94189,
+    "ktx2": 138516,
+    "psnr": 62.5
+   },
+   {
+    "name": "F00_000_FaceEyeline_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 43085,
+    "ktx2": 33381,
+    "psnr": 43.5
+   },
+   {
+    "name": "F00_000_FaceEyelash_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 65522,
+    "ktx2": 39679,
+    "psnr": 38.8
+   },
+   {
+    "name": "F00_000_FaceBrow_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 256,
+    "png": 21231,
+    "ktx2": 14061,
+    "psnr": 41.7
+   },
+   {
+    "name": "F00_000_EyeIris_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 141319,
+    "ktx2": 81918,
+    "psnr": 42.4
+   },
+   {
+    "name": "F00_000_EyeHighlight_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 8418,
+    "ktx2": 4159,
+    "psnr": 42.3
+   },
+   {
+    "name": "F00_000_Face_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 459637,
+    "ktx2": 484510,
+    "psnr": 59.2
+   },
+   {
+    "name": "F00_001_Body_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 502699,
+    "ktx2": 502713,
+    "psnr": 49.6
+   },
+   {
+    "name": "F00_001_Tops_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 629122,
+    "ktx2": 533947,
+    "psnr": 53.4
+   },
+   {
+    "name": "F00_001_Accessory_01",
+    "format": "uastc",
+    "width": 256,
+    "height": 256,
+    "png": 51154,
+    "ktx2": 40304,
+    "psnr": 49.4
+   },
+   {
+    "name": "F00_001_Bottoms_01",
+    "format": "uastc",
+    "width": 1024,
+    "height": 512,
+    "png": 204276,
+    "ktx2": 240419,
+    "psnr": 55
+   },
+   {
+    "name": "F00_001_Shoes_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 512,
+    "png": 107834,
+    "ktx2": 90795,
+    "psnr": 56.6
+   },
+   {
+    "name": "F00_000_HairBack_00",
+    "format": "uastc",
+    "width": 1024,
+    "height": 1024,
+    "png": 213522,
+    "ktx2": 215518,
+    "psnr": 48.7
+   },
+   {
+    "name": "F00_000_Hair_00_01",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 130390,
+    "ktx2": 139564,
+    "psnr": 64.1
+   },
+   {
+    "name": "F00_000_Hair_00_02",
+    "format": "uastc",
+    "width": 512,
+    "height": 1024,
+    "png": 135284,
+    "ktx2": 202119,
+    "psnr": 58.6
+   }
+  ]
+ }
+]

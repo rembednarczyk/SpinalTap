@@ -1,4 +1,5 @@
 /** `pnpm wypiek:ktx2`: the character files with their textures compressed for the graphics card (ADR-0076, before 5b). */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { Worker } from "node:worker_threads";
@@ -11,7 +12,8 @@ Użycie: pnpm wypiek:ktx2 [plik.vrm…] [--out <katalog>] [--etc1s-ubrania] [--w
         pnpm wypiek:ktx2 --dekoder
 Wejście: bez plików wszystkie packages/app/public/models/*.vrm; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
   gra nie ma jego transkodera).
-Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, poza gitem) i raport.json: bajty, MiB w karcie, PSNR;
+Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, w repozytorium) i raport.json: skrót pliku źródłowego
+  (test w CI pada, gdy plik zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
   --dekoder odtwarza dekoder gry w packages/app/public/ktx2 z przypiętego @babylonjs/ktx2decoder.
 Kody: 0 w porządku, 2 zły argument albo plik.`;
 
@@ -19,6 +21,9 @@ const MODELS = resolve(import.meta.dirname, "../../../../packages/app/public/mod
 const CLOTH = /_CLOTH\b/;
 /** A block of 4 × 4 texels is 16 bytes in ASTC 4 × 4 and in BC7 alike. */
 export const blockBytes = (width: number, height: number): number => Math.ceil(width / 4) * Math.ceil(height / 4) * 16;
+
+/** The fingerprint of a source file in the report: a test compares it with the file, so none changes without a new bake. */
+export const sha256 = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
 interface Task {
   readonly file: string;
@@ -71,8 +76,9 @@ export const bakeModels = async (files: readonly string[], out: string, clothFor
       const { ktx2, width, height, psnr } = encoded.get(t)!;
       return { name: glb.gltf.images![t.image]!.name, format: t.job.format, width, height, png: t.job.png.length, ktx2: ktx2.length, psnr: psnr === null ? null : Number(psnr.toFixed(1)) };
     });
-    const mib = (bytes: (t: (typeof textures)[number]) => number): number => Number((textures.reduce((s, t) => s + bytes(t), 0) / 2 ** 20).toFixed(1));
-    const row = { file: basename(file), before: readFileSync(file).length, after: baked.length, rgbaMiB: mib((t) => t.width * t.height * 4), blockMiB: mib((t) => blockBytes(t.width, t.height)), textures };
+    const mib = (bytes: (t: (typeof textures)[number]) => number): number => Number((textures.reduce((s, t) => s + bytes(t), 0) / 2 ** 20).toFixed(2));
+    const source = readFileSync(file);
+    const row = { file: basename(file), sha256: sha256(source), before: source.length, after: baked.length, rgbaMiB: mib((t) => t.width * t.height * 4), blockMiB: mib((t) => blockBytes(t.width, t.height)), textures };
     report.push(row);
     const worst = textures.filter((t) => t.psnr !== null).sort((a, b) => a.psnr! - b.psnr!)[0];
     console.log(`${row.file}: ${(row.before / 1e6).toFixed(2)} -> ${(row.after / 1e6).toFixed(2)} MB, w karcie ${row.rgbaMiB} -> ${row.blockMiB} MiB, najniższy PSNR ${worst?.psnr ?? "-"} dB (${worst?.name ?? "-"})`);

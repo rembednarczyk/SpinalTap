@@ -142,7 +142,7 @@ Wynik jest większy niż ćwiartka, bo tekstury 512 px i mniejsze się nie zmien
 **Przed 5b: próba kompresji (użytkownik, 23.12: „dobry plan”).** Te same pliki z teksturami KTX2 (BC7 na komputerze, ASTC albo ETC2 na telefonie), bez zmniejszania. Przyjęcie: pamięć obsady najwyżej 100 MiB, twarze i kontury bez widocznych bloków na zbliżeniu rozmowy, czas wczytania nie dłuższy niż dziś, brak wsparcia w przeglądarce daje dzisiejsze pliki. Zdany wynik odkłada 5b.
 
 Wynik próby (23.12, `?tekstury=ktx2`, `pnpm wypiek:ktx2`):
-- **Pamięć:** obsada 224,5 → 56,1 MiB (ASTC 4 × 4 i BC7 po 1 B na teksel). Dzisiejsze 299,0 MiB z `model-textures.test.ts` liczy mipmapy, których gra nie tworzy: próbniki VRoid mają filtr LINEAR. Menu trzyma drugą kopię tekstur Seki (33,3 → 8,3 MiB).
+- **Pamięć:** obsada 224,25 → 56,06 MiB (ASTC 4 × 4 i BC7 po 1 B na teksel). Dzisiejsze 299,0 MiB z `model-textures.test.ts` liczy mipmapy, których gra nie tworzy: próbniki VRoid mają filtr LINEAR. Menu trzyma drugą kopię tekstur Seki (33,3 → 8,3 MiB).
 - **Pliki:** 44,6 → 44,1 MB, UASTC z Zstandardem waży tyle co PNG.
 - **Czas:** wczytanie siedmiu plików jeden po drugim 4,3 → 4,0 s (ASTC) i 3,5 → 2,9 s (BC7) pod SwiftShaderem, z tego transkodowanie 0,3–0,4 s w wątku roboczym. Na telefonie nie zmierzone.
 - **Obraz:** osiem twarzy w zbliżeniu, 99% pikseli różni się najwyżej o 5/255, bez bloków, pasów i poszarpanych rzęs. Zmieniają się pojedyncze piksele na krawędziach włosów.

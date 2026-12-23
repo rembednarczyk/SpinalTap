@@ -179,7 +179,8 @@ Użycie: pnpm wypiek:ktx2 [plik.vrm…] [--out <katalog>] [--etc1s-ubrania] [--w
         pnpm wypiek:ktx2 --dekoder
 Wejście: bez plików wszystkie packages/app/public/models/*.vrm; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
   gra nie ma jego transkodera).
-Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, poza gitem) i raport.json: bajty, MiB w karcie, PSNR;
+Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, w repozytorium) i raport.json: skrót pliku źródłowego
+  (test w CI pada, gdy plik zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
   --dekoder odtwarza dekoder gry w packages/app/public/ktx2 z przypiętego @babylonjs/ktx2decoder.
 Kody: 0 w porządku, 2 zły argument albo plik.
 ```
