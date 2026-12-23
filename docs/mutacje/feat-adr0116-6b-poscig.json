@@ -117,7 +117,7 @@
     },
     {
       "nazwa": "załoga wysiada zawsze",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "!(tessenHunts(ctx.state.domain.heat) && ctx.session.driving !== null)",
       "zamiana": "true",
       "oczekiwanie": "pada",
@@ -149,7 +149,7 @@
     },
     {
       "nazwa": "v1742 START_GAP 0",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-answer.ts",
       "tekst": "const START_GAP = 30;",
       "zamiana": "const START_GAP = 0;",
       "oczekiwanie": "pada",
@@ -200,7 +200,7 @@
     },
     {
       "nazwa": "v1742b LINE_SIDE 3.5",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/world/police-row.ts",
       "tekst": "const LINE_SIDE = 5.5;",
       "zamiana": "const LINE_SIDE = 3.5;",
       "oczekiwanie": "pada",
@@ -211,7 +211,7 @@
     },
     {
       "nazwa": "v1742b bez kolejki",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "  const line = lineUp(ctx, u);",
       "zamiana": "  const line = Infinity * lineUp(ctx, u);",
       "oczekiwanie": "pada",
@@ -253,7 +253,7 @@
     },
     {
       "nazwa": "13.12 PULL_UP 20",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
       "tekst": "const PULL_UP = 8;",
       "zamiana": "const PULL_UP = 20;",
       "testy": [
@@ -263,7 +263,7 @@
     },
     {
       "nazwa": "13.12 SHORT_OF_HER 0",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
       "tekst": "const SHORT_OF_HER = 8;",
       "zamiana": "const SHORT_OF_HER = 0;",
       "testy": [
@@ -315,7 +315,7 @@
     },
     {
       "nazwa": "v1742c pullUp za nią",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-dispatch.ts",
       "tekst": "const to = ahead ? Math.max(st.s + 1, Math.min(stop + PULL_UP, her.s - SHORT_OF_HER)) : stop + PULL_UP;",
       "zamiana": "const to = Math.max(stop + 1, Math.min(stop + PULL_UP, ahead ? her.s - SHORT_OF_HER : Infinity));",
       "oczekiwanie": "pada",

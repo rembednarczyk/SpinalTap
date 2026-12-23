@@ -130,6 +130,25 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call's unit st
 }
 `;
 
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a call's unit with its crew gone on its way (seed 1) 1`] = `
+{
+  "loaded": {
+    "deserted": {
+      "events": "",
+      "hash": "1ce488fc417c68eb",
+      "stages": "0:arrive@1 0:dismount@52",
+      "steps": 61,
+    },
+  },
+  "played": {
+    "events": "",
+    "hash": "41c22348a1026121",
+    "stages": "0:respond@1 0:arrive@121 0:dismount@181 0:engage@302 0:remount@783 0:return-@904 0:off@905",
+    "steps": 905,
+  },
+}
+`;
+
 exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken off its beat: call (seed 1) 1`] = `
 {
   "loaded": {

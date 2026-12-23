@@ -3,7 +3,7 @@ import { World } from "miniplex";
 import type { VehicleModel } from "@seki/core";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { type RouteUse, projectOn } from "../src/content/traffic-lane";
-import { lookAhead } from "../src/systems/traffic-system";
+import { lookAhead } from "../src/systems/traffic-yield";
 import { halfSize, lanePose } from "../src/world/traffic";
 import type { Entity } from "../src/world/components";
 import type { SimContext } from "../src/world/context";

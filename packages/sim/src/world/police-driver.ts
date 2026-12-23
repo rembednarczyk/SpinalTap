@@ -14,7 +14,7 @@ import { type CarState, forwardSpeed } from "./vehicle/state";
  * (the lateral grip's share) and stops at the way's end; no rays round obstacles yet (the lanes are clear
  * of the street's blocks by their making): it brakes for what stands on its way. Held up by a body (hers,
  * or one lying on the lane), it goes round it as the traffic goes round her (`PASS_AFTER` of
- * `traffic-system.ts`): its way `aside` metres to the side away from it, until past it, then back.
+ * `traffic-yield.ts`): its way `aside` metres to the side away from it, until past it, then back.
  * Differences: any body, not hers only (a crew sees what lies on the road), and its car keeps to the
  * way off to the side by its controls, so it leaves a wider room (`PASS_ROOM`) and goes by slowly.
  * Held up by a car parked on its way (another unit on its call, G-1799), it goes round it as the traffic goes round
@@ -45,7 +45,7 @@ const BRAKE_GAIN = 0.35;
 /** The car's turn rate at full stick with the assist (rad/s) and the share of it it has at a standstill, full from `FULL_AT` (m/s): `TESSEN_HOVER`'s yaw. */
 const TURN = { rate: 1.5, grip: 0.85 * 8.5, still: 0.35, fullAt: 12 } as const;
 
-/** The traffic's going round her (`traffic-system.ts`): held up this long (s), as far aside as this (m), at these rates (m/s). */
+/** The traffic's going round her (`traffic-yield.ts`, `traffic-drive.ts`): held up this long (s), as far aside as this (m), at these rates (m/s). */
 const PASS_AFTER = 2.5;
 const MAX_ASIDE = 2.8;
 const ASIDE_RATE = 1.2;

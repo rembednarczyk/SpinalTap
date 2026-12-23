@@ -4,7 +4,7 @@ import { type VehicleModel, hm } from "@seki/core";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
 import { projectOn } from "../src/content/traffic-lane";
-import { lookAhead } from "../src/systems/traffic-system";
+import { lookAhead } from "../src/systems/traffic-yield";
 import { halfSize, lanePose } from "../src/world/traffic";
 import type { SimContext } from "../src/world/context";
 import { teleportPlayer } from "./helpers";

@@ -151,13 +151,22 @@ describe("the tests of a domain event (test:related, G-1721)", () => {
     expect(chosen).toEqual(expect.arrayContaining(["packages/sim/test/police-ram.test.ts", "packages/sim/test/police-siren.test.ts", "packages/sim/test/vehicle-wall-crash.test.ts"]));
   });
 
-  // G-1744: traffic-wrecks.ts (ADR-0130 E4) emits nothing, its system traffic-system.ts emits VehicleHorned;
+  // G-1744: traffic-siren.ts emits nothing, traffic-drive.ts (H5: split off traffic-system.ts), which alone imports it, emits VehicleHorned;
   // vehicle-traffic-struck drives both through the index and listens for the horn of a wreck.
   it("runs the tests of the events a changed helper's importer emits, the helper of a system", () => {
-    for (const file of ["packages/sim/src/systems/traffic-system.ts", "packages/sim/src/systems/traffic-siren.ts", "packages/sim/src/systems/traffic-aside.ts"]) {
+    for (const file of ["packages/sim/src/systems/traffic-drive.ts", "packages/sim/src/systems/traffic-siren.ts", "packages/sim/src/systems/traffic-push.ts"]) {
       const { chosen } = selectRelated(root, [file]);
       expect(chosen, file).toEqual(expect.arrayContaining(["packages/sim/test/traffic.test.ts", "packages/sim/test/vehicle-traffic-struck.test.ts"]));
       expect(chosen.length, file).toBeLessThanOrEqual(SELECT_DEFAULTS.max);
+    }
+  });
+
+  // H5: traffic-system.ts emits nothing since it was split, and most of its modules are read by more than one of the others:
+  // the traces of the whole traffic (traffic-golden) stand for the events of the horn there, its test importing the system by name.
+  it("runs the traffic's traces for a change to any of its modules", () => {
+    for (const part of ["system", "yield", "spawn", "clock", "drive", "push", "wrecks", "siren"]) {
+      const file = `packages/sim/src/systems/traffic-${part}.ts`;
+      expect(selectRelated(root, [file]).chosen, file).toContain("packages/sim/test/traffic-golden.test.ts");
     }
   });
 

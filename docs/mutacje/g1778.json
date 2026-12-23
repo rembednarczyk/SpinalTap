@@ -4,7 +4,7 @@
   "mutacje": [
     { "nazwa": "bez kierunku jednostki innego wezwania (stan main)", "plik": "packages/sim/src/world/police-row.ts",
       "tekst": "const a = inRow(p.x, p.z, reach, p.yaw);", "zamiana": "const a = inRow(p.x, p.z, reach);", "oczekiwanie": "pada" },
-    { "nazwa": "kierunek także dla jednostek tego samego wezwania", "plik": "packages/sim/src/systems/police-call-system.ts",
+    { "nazwa": "kierunek także dla jednostek tego samego wezwania", "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "yaw: oneCall(o.call, u.call) ? undefined : parkedOf(ctx, o).yaw", "zamiana": "yaw: parkedOf(ctx, o).yaw", "oczekiwanie": "pada" },
     { "nazwa": "jednostka innego wezwania nie liczy się wcale", "plik": "packages/sim/src/world/police-row.ts",
       "tekst": "const a = inRow(p.x, p.z, reach, p.yaw);", "zamiana": "const a = p.yaw === undefined ? inRow(p.x, p.z, reach) : null;", "oczekiwanie": "pada" },
