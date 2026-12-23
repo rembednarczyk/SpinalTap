@@ -27,6 +27,25 @@ describe("both hands on the ladder (ADR-0021)", () => {
     expect(rig.gunHand!.scaling.x).toBe(1);
   });
 
+  it("a hand on a rung closes on it firmly, one on its way to the next is as free as its clip has it (G-2017)", () => {
+    const scene = new Scene(new NullEngine());
+    const rig = buildHeroine(scene, new ToonMaterials(scene), "h");
+    const held: number[] = [];
+    let least = 1;
+    frames(3, (dt) => {
+      rig.root.position.y += 1.2 * dt;
+      animateRig(rig, 1.2, dt, 0, {}, { climb: 1.2 });
+      if (rig.climbBlend < 0.99) return;
+      for (const h of [0, 1] as const) {
+        if (rig.hands.hold[h] > 0.98) held.push(rig.hands.fist[h]);
+        least = Math.min(least, rig.hands.hold[h]);
+      }
+    });
+    expect(held.length).toBeGreaterThan(20);
+    for (const v of held) expect(v).toBeCloseTo(0.8, 1);
+    expect(least).toBeLessThan(0.3);
+  });
+
   it("the FPP weapon drops out of view on the ladder and comes back off it", () => {
     const scene = new Scene(new NullEngine());
     const camera = new CameraRig(scene, new ToonMaterials(scene), () => false);

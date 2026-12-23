@@ -1,5 +1,6 @@
 import { deathSink } from "./character-animation";
 import { type CharacterRig, animateRig, deathFinished, startDeath } from "./characters";
+import { slackHands } from "./finger-pose";
 import { deathPosed, poseDeathFromClip } from "./clips/death-clips";
 import { poseKnockdown } from "./clips/knockdown-clips";
 
@@ -15,6 +16,10 @@ const RAGDOLL_HOLD = 8;
  */
 export const CORPSE_SINK_SECONDS = 1.2;
 const SINK_SPEED = 0.5;
+
+/** Seconds after the death over which the hands go slack: they let go of what the death clip's figure holds. */
+const SLACK_SECONDS = 0.6;
+const slackOf = (dying: number): number => Math.min(1, dying / SLACK_SECONDS);
 
 /**
  * Characters playing their death fall, a part behind `CharacterViews`. After the simulation
@@ -124,12 +129,14 @@ export class CharacterDeaths {
     if (this.lying.has(rig) && this.hold(rig, dt)) {
       rig.dying = (rig.dying ?? 0) + dt;
       if (sink) rig.root.position.y -= deathSink(rig.dying);
+      slackHands(rig, slackOf(rig.dying));
       return true;
     }
     animateRig(rig, 0, dt);
     // Killed while knocked down (ADR-0125 etap 3b): it lies on from the knockdown's pose, the death clip only straightens the root.
     poseKnockdown(rig);
     poseDeathFromClip(rig);
+    slackHands(rig, slackOf(rig.dying ?? 0));
     return false;
   }
 }

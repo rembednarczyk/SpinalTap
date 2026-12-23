@@ -7,7 +7,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { sampleBody } from "./body-sample";
 import { diedDown } from "./knockdown-clips";
 import { RIG_LEG, poseLeg } from "./leg-pose";
-import { poseArm } from "./pose-lay";
+import { poseArms } from "./pose-lay";
 
 /*
  * Deaths from Mixamo clips (ADR-0090, the user's clips of 18.11) in place of the procedural fall
@@ -101,6 +101,5 @@ export const poseDeathFromClip = (rig: CharacterRig): void => {
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, 1);
-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, 1);
+  poseArms(rig, f, 1, 1);
 };

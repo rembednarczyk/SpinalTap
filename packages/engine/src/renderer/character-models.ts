@@ -1,5 +1,6 @@
 import type { AbstractMesh, Scene } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
+import { handsInSight, handsViewOf } from "./character-lod";
 import type { CharacterRig } from "./characters";
 import { drawnMeshes } from "./hair-under";
 import type { Loadouts } from "./loadout";
@@ -94,6 +95,8 @@ export class CharacterModels {
   private readonly loading = new Map<CharacterRig, string>();
   /** Rigs whose model failed to load, until they are dressed or gone (G-807). */
   private readonly retries = new Map<CharacterRig, Retry>();
+  /** Rigs whose hands were out of sight last frame (`handsInSight`). */
+  private readonly handsHidden = new WeakSet<CharacterRig>();
   private readonly pool = new Map<string, ModelInstance[]>();
   /** Background variants dressed per file (at most four different ones, ADR-0076 §3). */
   private readonly budget = new VariantBudget();
@@ -227,9 +230,16 @@ export class CharacterModels {
     this.unswept += dt;
     if (this.unswept >= 1) this.sweep(this.unswept);
     this.retry(dt);
-    for (const d of this.dressed.values()) {
+    const { scene } = this.deps;
+    const camera = scene.activeCamera;
+    const sight = handsViewOf(camera, camera ? scene.getEngine().getAspectRatio(camera) : 1);
+    for (const [rig, d] of this.dressed) {
       if (!d.model.root.isEnabled()) continue;
-      d.retarget.update();
+      // Fingers move only where they are seen; come into sight, they are at once where they should be.
+      const seen = handsInSight(rig.root.position, sight);
+      d.retarget.update(!seen ? 0 : this.handsHidden.has(rig) ? Infinity : dt);
+      if (seen) this.handsHidden.delete(rig);
+      else this.handsHidden.add(rig);
       d.springs?.update(dt);
       d.model.face?.update(clock);
     }

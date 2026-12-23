@@ -1,5 +1,6 @@
 import { Matrix, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
+import { closeHand } from "./finger-pose";
 import type { DressBlock } from "./dressing-plan";
 import type { LadderRungs } from "./ladder-rungs";
 import type { HandFrame } from "./two-hand-hold";
@@ -109,6 +110,7 @@ export const reachForRungs = (rig: CharacterRig, w: number, ladder: LadderRungs 
     const local = Vector3.TransformCoordinates(centre, inverse);
     const wrist = local.subtract(frame.x.scale(h.s < 0 ? -palm.x : palm.x)).subtract(frame.y.scale(palm.y)).subtract(frame.z.scale(palm.z));
     applyArm(h.arm, h.elbow, h.wrist, solveArm(h.shoulder, reach.upper, reach.fore, wrist, h.pole, frame), w);
-    rig.fist[h.f] = 0.8 * w * (1 - on.reach);
+    // Closed on the rung it holds; reaching for the next, the hand is free (the ladder clip's fingers).
+    closeHand(rig, h.f, 0.8, w * (1 - on.reach));
   }
 };

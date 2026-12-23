@@ -1,5 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { layFingers } from "../finger-pose";
+import { sampleFingers } from "./finger-sample";
 import type { LegClip } from "./leg-clip";
 import { LEG_CLIPS } from "./leg-clips.generated";
 
@@ -113,6 +115,14 @@ export const sampleLegs = (mix: readonly [LegClip, number][], phase: number): nu
   return out;
 };
 
+/** The hands' fingers of the mix at `phase` (G-2017); a clip without its own leaves them as `free` has them. */
+const stepFingers = (mix: readonly [LegClip, number][], phase: number, free: readonly number[]): number[] => {
+  const out = free.map(() => 0);
+  const p = ((phase % 1) + 1) % 1;
+  for (const [clip, w] of mix) (sampleFingers(clip.legs, clip.frames, p * clip.frames) ?? free).forEach((v, i) => (out[i]! += w * v));
+  return out;
+};
+
 const DOWN = new Vector3(0, -1, 0);
 
 /** The swing turning a limb that hangs down to point along `dir`. */
@@ -205,4 +215,5 @@ export const poseLegsFromClips = (rig: CharacterRig, at: { x: number; z: number 
   const unlean = Quaternion.Inverse(b.rotationQuaternion ?? Quaternion.FromEulerAngles(b.rotation.x, b.rotation.y, b.rotation.z));
   poseLeg(rig.legL, rig.kneeL, j, 0, w, unlean, pace);
   poseLeg(rig.legR, rig.kneeR, j, 12, w, unlean, pace);
+  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);
 };
