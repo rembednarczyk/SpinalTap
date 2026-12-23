@@ -47,14 +47,14 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "brak cięcia przy odejściu modelu",
+      "nazwa": "włosy nie wracają po odejściu modelu",
       "plik": "packages/engine/src/renderer/garment-dress.ts",
       "tekst": "  dropModel(rig: CharacterRig): void {\n    this.hair.drop(rig);",
       "zamiana": "  dropModel(rig: CharacterRig): void {",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "brak cięcia przy odejściu postaci",
+      "nazwa": "włosy nie wracają po odejściu postaci",
       "plik": "packages/engine/src/renderer/garment-dress.ts",
       "tekst": "    this.attached.delete(rig);\n    this.hair.drop(rig);",
       "zamiana": "    this.attached.delete(rig);",
@@ -75,7 +75,7 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "rozmiar hełmu 1,35",
+      "nazwa": "rozmiar hełmu 1,36",
       "plik": "packages/engine/src/renderer/garment-addons.ts",
       "tekst": "at: [0, 0.115, -0.01], size: 1.3 }",
       "zamiana": "at: [0, 0.115, -0.01], size: 1.36 }",

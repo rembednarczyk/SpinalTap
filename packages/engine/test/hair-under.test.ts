@@ -4,6 +4,8 @@ import { type AbstractMesh, Matrix, Quaternion, type Scene, type TransformNode, 
 import { OUTLINE_WIDTH } from "../src/npr/outline";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { buildHeroine } from "../src/renderer/characters";
+import { GarmentAssets } from "../src/renderer/garment-assets";
+import { GarmentDresser } from "../src/renderer/garment-dress";
 import { Loadouts } from "../src/renderer/loadout";
 import { type CharacterModelManifest, type CharacterModelSpec, IMPORTED_OUTLINE_WIDTH, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
@@ -158,6 +160,22 @@ describe("hair under a helmet (G-2015)", () => {
     expect(count(scene).skeletons).toBe(after.skeletons);
     expect(whole.every((m) => m.material !== null && scene.materials.includes(m.material))).toBe(true);
     model.dispose();
+  });
+
+  it("gives the hair back when the dresser alone drops the model or the character", async () => {
+    const { scene, rig, model, hair } = await figure(HAIR.seki);
+    const whole = hair();
+    const materials = new ToonMaterials(scene);
+    const dresser = new GarmentDresser(scene, materials, () => undefined, new GarmentAssets(scene, materials), () => null);
+    const head = HumanoidRetarget.create(rig, model.root, model.prefix)!.anchor("head", "hero-head")!;
+    for (const off of [() => dresser.dropModel(rig), () => dresser.dispose(rig)]) {
+      dresser.dress(rig, "hero", wearing("helmet"), { meshes: model.meshes, anchors: { head }, fit: 1 });
+      const cut = hair();
+      expect(cut.some((m) => whole.includes(m))).toBe(false);
+      off();
+      expect(cut.every((m) => m.isDisposed())).toBe(true);
+      expect(hair()).toEqual(whole);
+    }
   });
 
   it("keeps the cut while the look changes around the same helmet", async () => {
