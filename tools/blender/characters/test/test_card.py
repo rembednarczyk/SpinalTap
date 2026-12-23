@@ -82,6 +82,13 @@ class Card(unittest.TestCase):
         self.head['wlosy']['cofniecie_cm'] = [0]
         self.assertTrue(any('cofniecie' in f for f in cards.hair(self.head)))
 
+    def test_the_height_is_the_heads_and_the_hairs(self):
+        p = self.head['proporcje']
+        self.assertEqual((p['wysokosc_z_wlosami_cm'], p['proba']['wysokosc_z_wlosami_cm']), (23.6, 23.9))
+        for tall, n in ((23.54, 1), (23.56, 0), (23.64, 0), (23.66, 1), (23.9, 1)):
+            p['wysokosc_z_wlosami_cm'] = tall
+            self.assertEqual(len(cards.height(self.head)), n, tall)
+
     def test_lock_classes_on_both_sides_of_their_bounds(self):
         self.assertEqual([cards.lock_class(w) for w in (6.9, 7.0, 7.1, 13.9, 14.0)], ['wąski', 'wąski', 'średni', 'średni', 'szeroki'])
 
@@ -96,7 +103,8 @@ class Card(unittest.TestCase):
         turns, found = cards.cable_clips(self.head)
         self.assertEqual(found, [])
         self.assertEqual(len(turns['idleM4']), 26)
-        self.assertEqual(len(turns), 20)  # five idles, the terminal, fourteen gestures of a talk
+        self.assertEqual(len(turns), 22)  # five idles, the terminal, fourteen gestures of a talk, two turns on the spot
+        self.assertAlmostEqual(cards.reach(self.head, 'port_2', {'turnLeft': turns['turnLeft']})[0], 15.73, 2)
         for port, cm in (('port_1', 15.7), ('port_2', 17.3)):
             far, clip, _ = cards.reach(self.head, port, turns)
             self.assertAlmostEqual(far, cm, 1)
@@ -145,6 +153,10 @@ class Card(unittest.TestCase):
             self.assertEqual(found('two', bo={'plik': 'a.ts', 'tekst': 'two:'})[1], [])
             self.one(found('two', bo={'plik': 'a.ts', 'tekst': 'mori: "phone"'})[1], 'mori: "phone"')
             self.one(cards.cable_clips(self.head, root)[1][1:], 'c nie ma obrotów')
+            self.head['kabel']['klipy'] = [{'plik': 'a.ts', 'nazwy': ['d']}, {'plik': 'a.ts', 'nazwy': ['a', 'BODY', 'd']}]
+            names, missing = cards.clips_of(self.head, root)
+            self.assertEqual(names, ['d', 'a'])
+            self.one(missing, 'nie gra klipu BODY')
 
     def test_the_glasses_sit_on_the_nose(self):
         o = self.head['okulary']
@@ -193,8 +205,67 @@ class Card(unittest.TestCase):
         eye['galka'].update(promien=eye['kula_powiek']['promien'], srodek_z=eye['kula_powiek']['srodek_z'])  # the first card: one sphere for both
         self.assertEqual(len(cards.eyes(self.head)), 2)
 
+    def test_the_modules_rings_close(self):
+        m = self.head['modul']
+        self.assertEqual(cards.module(self.head), [])
+        second = m['pierscienie'][1]['profil'][0]
+        for r, n in ((2.24, 1), (2.25, 0)):  # the first ring ends at 2.25
+            second[0] = r
+            self.assertEqual(sum('szpara' in f for f in cards.module(self.head)), n, r)
+        for h, n in ((0.97, 0), (0.98, 1)):  # and at the height 0.95
+            second[1] = h
+            self.assertEqual(sum('wisi' in f for f in cards.module(self.head)), n, h)
+        second[1] = 0.95
+        m['pierscienie'][5]['profil'][0][1] = 1.4  # the trial's light hung over the bottom
+        self.one(cards.module(self.head), 'pierścień 6 wisi 0.06')
+        m['pierscienie'].pop()
+        m['pierscienie'].pop()
+        self.one(cards.module(self.head), 'nie zamyka')
+
+    def test_the_modules_size_is_its_rings(self):
+        m = self.head['modul']
+        for name, off in (('promien', -0.01), ('promien', 0.01), ('wystaje', -0.01), ('wystaje', 0.01)):
+            kept = m[name]
+            m[name] += off
+            self.one(cards.module(self.head), name)
+            m[name] = kept
+
+    def test_the_sockets_sit_in_their_plates(self):
+        m = self.head['modul']
+        self.assertEqual([cards.inside(p, q) for q in ([[0, 0], [4, 0], [4, 4], [0, 4]], [[0, 4], [4, 4], [4, 0], [0, 0]]) for p in ((1, 2), (5, 2))], [1, -1, 1, -1])
+        m.update(plytka_skron_zy=[[0, 0], [4, 0], [4, 4], [0, 4]])
+        for z, n in ((0.43, 1), (0.45, 0), (3.55, 0), (3.57, 1)):  # its radius 0.34 and 0.1 to spare
+            m['gniazda'][0]['zy'] = [z, 2]
+            self.assertEqual(sum('skron' in f for f in cards.module(self.head)), n, z)
+        m['gniazda'][0]['zy'] = [2, 2]
+        for deep, n in ((-0.01, 1), (0, 0), (0.13, 0), (0.14, 1)):
+            m['gniazdo']['zaglebienie_cm'] = deep
+            self.assertEqual(sum('zagłębienie' in f for f in cards.module(self.head)), n, deep)
+
+    def test_the_gland_comes_out_of_the_housing(self):
+        d, m = self.head['kabel']['dlawik'], self.head['modul']
+        self.assertEqual(cards.gland(self.head), [])
+        d['os'], m['os'] = [0, -1, 0], [1, 0, 0]
+        d['srodek'][2] = m['srodek'][2]
+        for y, n in ((7.74, 1), (7.76, 0), (8.94, 0), (8.96, 1)):  # the rim is at 11 - 3.05 = 7.95, the gland from y + 0.2 to y - 1
+            d['srodek'][1] = y
+            self.assertEqual(sum('brzeg obudowy' in f for f in cards.gland(self.head)), n, y)
+
+    def test_the_cable_leaves_through_the_glands_mouth(self):
+        k = self.head['kabel']
+        k['dlawik'].update(srodek=[0, 10, 0], os=[0, -2, 0])  # an axis need not be a unit; a room of 0.36 - 0.23
+        k.update(przez=[[0, 5, 0]], rozgalezienie=[0, 0, 0])
+        for y, n in ((10.01, 1), (9.99, 0), (9.01, 0), (8.99, 1)):
+            k['od'] = [0, y, 0]
+            self.assertEqual(sum('zaczyna się' in f for f in cards.gland(self.head)), n, y)
+        for x, n in ((0.12, 0), (0.14, 1), (-0.14, 1)):
+            k.update(od=[x, 9.5, 0], przez=[[x, 5, 0]], rozgalezienie=[x, 0, 0])
+            self.assertEqual(sum('przebija' in f for f in cards.gland(self.head)), n, x)
+        self.head['kabel'] = {**copy.deepcopy(MORI['glowa']['kabel']), 'przez': [[8.3, 4.8, 0.5], [8.9, 1.2, 1.7]]}
+        self.one(cards.gland(self.head), 'przebija')  # the second card's path turned ahead inside the gland
+
     def test_lightness(self):
-        for colour, want in (('#000000', 0), ('#0a0a0a', 2.74), ('#777777', 50.03), ('#ff0000', 53.24), ('#00ff00', 87.73), ('#0000ff', 32.30), ('#ffffff', 100)):
+        for colour, want in (('#000000', 0), ('#0a0a0a', 2.74), ('#333333', 21.25), ('#777777', 50.03), ('#ff0000', 53.24), ('#00ff00', 87.73), ('#0000ff', 32.30), ('#ffffff', 100)):
             self.assertAlmostEqual(cards.lightness(colour), want, 1, colour)
 
     def test_the_housing_is_darker_than_lit_skin_by_12_to_15(self):
@@ -283,7 +354,7 @@ class Drawing(unittest.TestCase):
         return [tuple(float(v) for v in p.split(',')) for r, n, _, pts in self.views[view] if name in (None, n) for p in pts.split()]
 
     def test_the_feet_stand_on_the_floor_and_the_head_ends_where_the_card_says(self):
-        top = sketch.head_map(MORI)((0, 22.7 + MORI['glowa']['wlosy']['grubosc_cm']['czubek'], 0))[2]
+        top = sketch.head_map(MORI)((0, MORI['glowa']['proporcje']['wysokosc_z_wlosami_cm'], 0))[2]
         for v in ('front', 'back', 'left', 'right'):
             ys = [p[1] for p in self.points(v)]
             self.assertLess(abs(max(ys) - 1950), 2.0, v)
@@ -339,8 +410,7 @@ class Drawing(unittest.TestCase):
 
     def test_the_card_moves_the_drawing(self):
         other = copy.deepcopy(MORI)
-        other['glowa']['modul']['promien'] = 4
-        other['glowa']['modul']['pierscienie'][0][1] = 4
+        other['glowa']['modul']['pierscienie'][0]['profil'][0][0] = 4
         self.assertNotEqual(sketch.svg(other), self.svg)
         self.assertTrue(all(math.isfinite(v) for v in map(sum, self.points('top'))))
 

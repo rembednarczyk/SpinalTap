@@ -8,7 +8,7 @@ description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze
 Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: krok 1 (etap E3), kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2), a na końcu podgląd i raport (E2b). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
 
 ## Krok 1: karta postaci (E3)
-1. `tools/blender/characters/chars/<id>/karta.json` (wzór: `mori`): rola, zawód, wiek, cytaty z `ink` z plikiem i linią, jedna modyfikacja z powodem i poziomem, przeciwwskazania, ubranie, paleta, liczby głowy. Przy każdej liczbie `zrodlo`: próba, pomiar albo propozycja.
+1. `tools/blender/characters/chars/<id>/karta.json` (wzór: `mori`): rola, zawód, wiek, cytaty z `ink` z plikiem i linią, jedna modyfikacja z powodem i poziomem, przeciwwskazania, ubranie, paleta, liczby głowy. Przy każdej liczbie `zrodlo`: próba, pomiar albo propozycja. Liczba próby inna niż cel stoi osobno pod `proba`. Barwa bazowa sama spełnia regułę tonu, bez liczenia na cień, a wymiary osprzętu (profile, gniazda, dławik) są w karcie, nie w kodzie rysunku.
 2. `chars/<id>/dziennik.md`: każdy obieg to wiersz ze zmianą, wynikiem i przyczyną cofnięcia.
 3. **Warunek wyjścia:** `python3 -I tools/blender/characters/card.py <karta>` kończy się kodem 0. Gdy zmiana dialogu przesunie cytat, narzędzie podaje nową linię; popraw `linia` w karcie. Gdy zmiana klipów gry obróci głowę dalej, niż sięga kabel, narzędzie podaje klip i klatkę: wydłuż przebieg i `dlugosc_cm`.
 

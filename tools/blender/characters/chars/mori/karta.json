@@ -66,11 +66,12 @@
    "kosc_glowy": [0, 5.57, 0.42], "kosc_szyi": [0, -3.08, -0.99]
   },
   "proporcje": {
-   "szerokosc_cm": 15.4, "glebokosc_z_nosem_cm": 22.3, "wysokosc_broda_ciemie_cm": 22.7, "wysokosc_z_wlosami_cm": 23.9,
+   "szerokosc_cm": 15.4, "glebokosc_z_nosem_cm": 22.3, "wysokosc_broda_ciemie_cm": 22.7, "wysokosc_z_wlosami_cm": 23.6,
    "linia_oczu_y": 11.85, "podstawa_nosa_y": 7.2, "linia_ust_y": 4.68, "linia_wlosow_srodek_y": 19.5,
    "otwarcie_oka_cm": [2.84, 0.74], "odstep_srodkow_oczu_cm": 6.3, "szerokosc_ust_cm": 4.7, "szyja_pol_szerokosci_cm": 5.45,
    "zasada": "Oczy w połowie głowy, oko to mniej niż 1/5 szerokości głowy (VRoid: 3,7 × 2,1 cm). Szerokość żuchwy na linii ust to 0,89 szerokości czaszki.",
-   "zrodlo": "próba"
+   "proba": {"wysokosc_z_wlosami_cm": 23.9, "uwaga": "wartość próby, tylko do porównania: jej włosy miały na czubku 1,2 cm, cel to 0,9 (`wlosy.grubosc_cm`)"},
+   "zrodlo": "próba; `wysokosc_z_wlosami_cm`: cel, 22,7 cm głowy i 0,9 cm włosów"
   },
   "przekroje": {
    "zrodlo": "próba, tablica R w sculpt.py",
@@ -194,31 +195,44 @@
   },
   "modul": {
    "strona": "R", "srodek": [6.95, 11.0, -1.35], "os": [1.0, 0.02, 0.16], "promien": 3.05, "splaszczenie_z": 0.92, "wystaje": 1.62,
-   "pierscienie": [["obudowa", 3.05], ["ciemny", 2.28], ["obudowa_2", 1.78], ["miedz", 0.98], ["ciemny", 0.64], ["dioda", 0.26]],
+   "pierscienie": [
+    {"kolor": "obudowa", "profil": [[3.05, -0.6], [3.05, 0.35], [2.75, 0.85], [2.25, 0.95]]},
+    {"kolor": "ciemny", "profil": [[2.28, 0.95], [2.2, 0.62], [1.75, 0.62]]},
+    {"kolor": "obudowa_2", "profil": [[1.78, 0.5], [1.78, 1.15], [1.45, 1.4], [0.95, 1.4]]},
+    {"kolor": "miedz", "profil": [[0.98, 1.4], [0.92, 1.62], [0.66, 1.62], [0.62, 1.3]]},
+    {"kolor": "ciemny", "profil": [[0.64, 1.32], [0, 1.34]]},
+    {"kolor": "dioda", "profil": [[0.26, 1.32], [0.26, 1.4], [0, 1.44]]}
+   ],
+   "opis_profili": "Każda część obrotowa (pierścień, gniazdo, dławik) to punkty [promień, wysokość wzdłuż osi] od `srodek`; `promien` i `wystaje` to największe z nich. Pierścienie idą od brzegu do środka i zachodzą na siebie, więc nie ma szpar. Dioda stoi na dnie: w próbie wisiała 0,06 cm nad nim.",
+   "sruby": {"ile": 6, "promien": 0.17, "odleglosc_od_osi": 2.0, "wysokosc": 0.62, "pierwsza_deg": 30, "co_deg": 60, "uwaga": "w rowku drugiego pierścienia, tylko w teksturze (próba: 288 trójkątów)"},
    "plytka_skron_zy": [[1.1, 12.9], [3.7, 13.4], [3.9, 11.9], [1.1, 10.9]], "plytka_policzek_zy": [[1.2, 10.3], [3.5, 9.6], [3.0, 8.3], [0.8, 8.6]], "plytka_grubosc": [0.32, 0.26],
+   "gniazda": [{"plytka": "skron", "zy": [3.0, 12.7], "kolor": "ciemny"}, {"plytka": "policzek", "zy": [2.55, 9.2], "kolor": "miedz"}],
+   "gniazdo": {"os": [1.0, 0.0, 0.35], "profil": [[0.34, 0], [0.34, 0.14], [0.2, 0.14], [0.16, 0.02], [0, 0.02]], "zaglebienie_cm": 0.05, "opis": "Po jednym na płytce, oba tej samej wielkości: `zy` to środek na płytce, wysokość 0 leży `zaglebienie_cm` pod jej wierzchem. Próba stawiała oba 0,3 cm od skóry, więc gniazdo na płytce policzkowej wisiało 0,04 cm nad nią."},
    "zasady": [
     "Kształt zostaje z próby: to jego znak rozpoznawczy (użytkownik i orkiestrator, 22.12). Upraszcza się siatkę, a nie wygląd.",
     "Skóra pod modułem i płytkami znika, a brzeg cięcia zakrywa kołnierz obudowy. Każda część zaczyna się i kończy płytą.",
     "Moduł z płytkami ma 8,1 cm długości (88 mm w grze), czyli więcej niż 70 mm z reguł konstrukcji. Jedna szczelina z geometrii na skorupę, śruby i linie paneli w teksturze.",
     "Obudowa ma być ciemniejsza od oświetlonej skóry o 12–15 jednostek L i `paleta` podaje taką barwę bazową: `skin` L = 69,7, `obudowa` 56,9 (różnica 12,8), `obudowa_2` 49,9, jeszcze ciemniejsza. Pilnuje tego card.py. Kość słoniowa z próby (#ddd3bd, L = 84,8) zostaje tylko na fartuchu: na arkuszu moduł wyglądał ciemno, bo leżał po stronie cienia. Wszystko sztywne ma wagę 1 na `J_Bip_C_Head`."
-   ], "zrodlo": "próba"
+   ], "zrodlo": "próba, `implant` w acc.py; pierwszy punkt diody i `zaglebienie_cm` gniazd: propozycja"
   },
   "kabel": {
    "od": [7.15, 7.85, -1.52], "rozgalezienie": [8.5, -1.8, 1.7], "do": ["port_1", "port_2"], "promien": 0.23, "promien_za_rozgalezieniem": 0.16,
-   "przez": [[8.3, 4.8, 0.5], [8.9, 1.2, 1.7]], "galezie": {"port_1": [[7.3, -3.4, 0.1]], "port_2": [[8.7, -4.3, 1.8], [7.4, -5.6, -0.3]]},
+   "przez": [[7.25, 6.7, -1.5], [8.2, 4.3, 0.3], [8.75, 1.2, 1.5]], "galezie": {"port_1": [[7.3, -3.4, 0.1]], "port_2": [[8.7, -4.3, 1.8], [7.4, -5.6, -0.3]]},
+   "dlawik": {"kolor": "ciemny", "srodek": [7.15, 8.6, -1.52], "os": [0.0, -1.0, -0.1], "profil": [[0.52, -0.2], [0.52, 0.55], [0.36, 0.75], [0.36, 1.0], [0, 1.0]], "opis": "Wychodzi w dół z dolnego brzegu obudowy. Kabel zaczyna się w środku (`od`, 0,75 cm wzdłuż osi) i wychodzi przez wylot, a pierwszy punkt `przez` prowadzi go prosto w dół, zanim skręci do przodu. Ostatni punkt profilu domyka wylot płytą wokół kabla."},
    "dlugosc_cm": [16.3, 19.1], "owiniecie_cm": [0, 1.3],
    "klipy": [
     {"kiedy": "stoi bezczynnie; pula mężczyzn, klip wybiera nazwa postaci `e<id>`", "plik": "packages/engine/src/renderer/clips/body-pose.ts", "lista": "IDLES_M"},
     {"kiedy": "stoi w klinice, pracuje przy terminalu", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "terminal", "bo": {"plik": "packages/sim/src/content/actor-activities.ts", "tekst": "mori: \"terminal\""}},
-    {"kiedy": "rozmawia z graczem", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "GESTURES"}
+    {"kiedy": "rozmawia z graczem", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "GESTURES"},
+    {"kiedy": "stojąc, obraca się w miejscu, np. do gracza; zdrowy, więc bez klipów `…Hurt`", "plik": "packages/engine/src/renderer/clips/turn-clips.ts", "nazwy": ["turnLeft", "turnRight"]}
    ],
    "zasady": [
-    "Próba miała kabel 12,3 cm wpięty tylko w pierwszy port. card.py liczy z każdej klatki klipów, które Mori może zagrać (`klipy`), jak daleko odchodzi początek kabla; w grze cały obrót głowy jest w stawie `J_Bip_C_Head`. Najdalej w postoju idleM4, klatka 18, głowa skręcona o 78 stopni: port 1 na 15,72 cm, port 2 na 17,29 cm w linii prostej. Dalej idleM5 (15,63 i 17,23), terminal (14,24 i 15,95) i rozmowa (13,38 i 15,05).",
+    "Próba miała kabel 12,3 cm wpięty tylko w pierwszy port. card.py liczy z każdej klatki klipów, które Mori może zagrać (`klipy`), jak daleko odchodzi początek kabla; w grze cały obrót głowy jest w stawie `J_Bip_C_Head`. Najdalej w postoju idleM4, klatka 18, głowa skręcona o 78 stopni: port 1 na 15,72 cm, port 2 na 17,29 cm w linii prostej. Dalej idleM5 (15,63 i 17,23), terminal (14,24 i 15,95), obrót w miejscu (turnLeft 14,02 i 15,73) i rozmowa (13,38 i 15,05).",
     "Przy takim skręcie linia prosta do portu 2 przechodzi do 2,8 cm w głąb szyi i żuchwy, a najkrótsza droga po skórze jest o 1,3 cm dłuższa (`owiniecie_cm`). Port 1 ma ok. 22 % wagi głowy i idzie za nią, więc droga po skórze (15,65 cm) mieści się w linii prostej do nieruchomego portu. Długości mają 2 % zapasu ponad to, a w spoczynku kabel zwisa łukiem przed barkiem.",
     "Poza listą: rażenie, potrącenie, śmierć (carHit 17,9 i deathHead 18,8 cm do portu 2 w linii prostej) i telefon (16,5). Mori ich nie gra, bo nie ma zdrowia (`district-m0.ts`, brak `maxHp`), a jego zajęciem jest tylko terminal. Gdyby to się zmieniło, dopisz klip do `klipy`; do tego czasu kabel może się tam rozciągnąć.",
     "Końce leżą na dwóch kościach (głowa i szyja), więc kabel ma własny łańcuch `J_Sec_*`, co najmniej trzy kości (ADR-0132 pkt 8). Bez łańcucha wagi przechodzą płynnie na całej długości, a rozciągnięcie w klatkach wyżej podaje raport.",
     "W żadnej klatce klipów z `klipy` kabel nie wchodzi w żuchwę ani w kołnierz głębiej niż 0,3 cm."
-   ], "zrodlo": "przebieg do portu 1: próba; łuk, rozgałęzienie i długości: propozycja policzona z obrotów głowy w body-clips.generated.ts; owinięcie: pomiar 23.12 na rzeźbie próby z wagami z `szew_szyi`"
+   ], "zrodlo": "przebieg do portu 1 i dławik: próba; płyta wylotu, łuk, rozgałęzienie i długości: propozycja policzona z obrotów głowy w body-clips.generated.ts; owinięcie: pomiar 23.12 na rzeźbie próby z wagami z `szew_szyi`"
   },
   "porty": {
    "strona": "R", "port_1": [5.44, -3.6, -2.2], "port_2": [5.49, -5.3, -2.5], "os": [1.0, 0.0, -0.35], "promien": 0.72, "otwor": 0.48, "wystaje": 0.18,
