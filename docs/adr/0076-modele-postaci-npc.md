@@ -72,6 +72,7 @@ Nadrzędny cel: **maksymalna różnorodność** postaci przy jednym, spójnym st
 7. **Wiek i sylwetka (7.11, druga tura):** obecna obsada wciąż jest za mało różnorodna, np. babcia Ume to młoda dziewczyna. Postacie starsze (Ume, Oyaji, Goro, Genzō i inne starsze według dialogów) mają wyglądać na swój wiek: siwe albo przerzedzone włosy, przygarbiona postawa, inne proporcje (niższe, cięższe albo szczuplejsze sylwetki przez skalę kości), ubrania stosowne do wieku. Jeśli warianty nie wystarczą, wolno zaciągnąć więcej modeli (najpierw nieużyte próbki VRoid CC0 i inne pliki VRM z licencją pozwalającą na użycie w grze, w spójnym stylu), z wpisem licencji w README i „Autorach”.
 8. **Wyższe limity wywołań dla postaci (7.11):** użytkownik zgadza się na wyższe budżety wywołań rysowania i siatek dla scen z postaciami (`models.spec`, sceny z obsadą), jeśli różnorodność tego wymaga. Każde podniesienie z pomiarem przed i po w commicie i wpisem w ADR-0046 (decyzja użytkownika jako uzasadnienie).
 9. **Tłum z modelami w pobliżu kamery (7.11):** mieszkańcy tłumu (ADR-0041, figury z 11 brył w jednej siatce) bliżej kamery niż ok. 15–20 m zamieniają się na modele VRoid z wariantami (LOD), dalsi zostają figurami; limit modeli tłumu naraz (np. 8 na komputerze, 4 na telefonie) i budżety rysowania; osobny etap po etapie 4.
+   - **Zmiana (użytkownik, 22.12):** wszyscy mieszkańcy z generatora ADR-0132, bez uproszczonych figur. Etap 6 czeka na projekt wydajności tłumu z ADR-0132 E9.
 
 ## Decyzja
 
@@ -137,6 +138,8 @@ Wynik jest większy niż ćwiartka, bo tekstury 512 px i mniejsze się nie zmien
 | 5a | limit w MiB zamiast w plikach: `modelMiB` w profilu, waga pliku w manifeście | S | nic | `npr/quality.ts`, `model-memory.ts`, `character-models.ts`, `model-cast.ts`, `manifest.json` |
 | 5b | drugi komplet plików 512 px, używany w profilu `low` | M | 5a | `tools/shrink_glb.py` (trzeci argument), `app/public/models/512/`, `renderer-loading.ts`, `README.md`, `credits.ts` |
 | 6 | modele zamiast figur dla przechodniów blisko kamery | L | rozdzielenie `CharacterRig` (H11 w `docs/plany/god-object-hunt-22-12.md`) i pomiar | `crowd-views.ts`, `character-views.ts`, `tools/perf-budgets.json` |
+
+**Przed 5b: próba kompresji (użytkownik, 23.12: „dobry plan”).** Te same pliki z teksturami KTX2 (BC7 na komputerze, ASTC albo ETC2 na telefonie), bez zmniejszania. Przyjęcie: pamięć obsady najwyżej 100 MiB, twarze i kontury bez widocznych bloków na zbliżeniu rozmowy, czas wczytania nie dłuższy niż dziś, brak wsparcia w przeglądarce daje dzisiejsze pliki. Zdany wynik odkłada 5b.
 
 **Dlaczego cały komplet.** Pliki tła noszą też postacie nazwane (`ganger.vrm` 12 z nich, `kaito.vrm` 8). Osobne pliki tła 512 px obok oryginałów dałyby 299,0 + 78,3 = 377,3 MiB, czyli więcej niż dziś. Profil `low` bierze więc w całości komplet 512 px, a `medium` i `high` zostają przy oryginałach.
 

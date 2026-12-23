@@ -186,8 +186,8 @@ Skróty: `A` = `packages/app/test`, `U` = `packages/ui/test`, `E` = `packages/en
 | Pasek broni „Unity-9”, „12 / 48”, strzały zmniejszają licznik | `A/inventory-ui.test.tsx` › the weapon strip counts rounds down…; `A/inventory-loop.test.ts` › shows the starter pistol… |
 | R: „przeładowanie”, potem „12 / 4x” | `A/inventory-ui.test.tsx` › the weapon strip…; `U/weapon-loot.test.tsx` › tells reloading, empty… |
 | Zabity strażnik zostawia `loot:guard`, podpowiedź „Przeszukaj” | `A/inventory-ui.test.tsx` › a killed ganger leaves a bag…; `A/inventory-loop.test.ts` › a killed ganger leaves a bag… |
-| Panel „Torba gangera”, pierwsza linia „€$”, „Weź wszystko” zamyka panel | `A/inventory-ui.test.tsx` › a killed ganger…; `U/weapon-loot.test.tsx` › takes one line, all of it… |
-| Więcej €$, torby nie ma, brak dialogu | `A/inventory-ui.test.tsx` › a killed ganger… |
+| Panel „Torba gangera”, pierwsza linia „zł”, „Weź wszystko” zamyka panel | `A/inventory-ui.test.tsx` › a killed ganger…; `U/weapon-loot.test.tsx` › takes one line, all of it… |
+| Więcej zł, torby nie ma, brak dialogu | `A/inventory-ui.test.tsx` › a killed ganger… |
 
 ### day-cycle
 | Asercja | Teraz |
@@ -201,7 +201,7 @@ Skróty: `A` = `packages/app/test`, `U` = `packages/ui/test`, `E` = `packages/en
 | Asercja | Teraz |
 |---|---|
 | Południe następnego dnia, podpowiedź „Stragan Oyajiego”, sklep „Oyaji” | `A/day-trade-ui.test.tsx` › by day Oyaji's stall buys a medkit…; `A/trade-loop.test.ts` › sells the loot at the stall… |
-| Zakładka „Sprzedaj”, apteczka za 22 €$, portfel +22 | `A/day-trade-ui.test.tsx` › by day…; `U/shop-trade.test.tsx` › the Sprzedaj tab quotes… |
+| Zakładka „Sprzedaj”, apteczka za 22 zł, portfel +22 | `A/day-trade-ui.test.tsx` › by day…; `U/shop-trade.test.tsx` › the Sprzedaj tab quotes… |
 | Znika „Apteczki × 1” i linia apteczki | `A/day-trade-ui.test.tsx` › by day… |
 | „Odejdź od straganu” zamyka sklep, bez dialogu | `A/day-trade-ui.test.tsx` › by day… |
 
