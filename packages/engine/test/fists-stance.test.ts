@@ -92,6 +92,56 @@ describe("the fists' stance (G-2051)", () => {
     }
   });
 
+  // Her blows go on over the stance, so they go down with it; hurt she sways as she stoops, so only her hips tell.
+  it.each([
+    ["", (): void => undefined, true, 0.03],
+    [", the guard up", (f: Figure): void => void (f.rig.guard = 1), true, 0.03],
+    [" in a blow", (f: Figure): void => startSwing(f.rig, 2, 0.3, 0.4, { own: true }), true, 0.045],
+    [", badly hurt", (f: Figure): void => void (f.rig.hurt = 1), false, 0.06],
+  ] as const)("crouching%s the head and the hips only go down from the stance, getting up they stop at it, and no frame jumps", (what, act, unhurt, jump) => {
+    for (const [who, i] of WHO.filter(([, idle]) => idle < 2 || !unhurt))
+      for (const [spans, low] of [
+        [[[1.5, 0, 1], [2, 0, 0]], 0.17],
+        [[[0.12, 0, 1], [1, 0, 0]], 0.02],
+        [[[1, 0, 1], [0.4, 0, 0], [1, 0, 1], [1.5, 0, 0]], 0.17],
+      ] as const) {
+        // Its twin stands on in the same stance: the clips' own sway is in both.
+        const [f, twin] = [figure(who, i, "fists"), figure(who, i, "fists")];
+        for (const g of [f, twin]) {
+          act(g);
+          if (what !== " in a blow") for (let k = 0; k < 150; k++) g.frame();
+        }
+        const high = (g: Figure): [number, number] => [at(g.rig, g.rig.legL).y, at(g.rig, g.rig.head).y];
+        let [last, gap, deepest] = [high(f)[0] - high(twin)[0], 0, 0];
+        play(f, [[0.02, 0, 0], ...spans], (t) => {
+          twin.frame();
+          const [[hips, head], [standing, up]] = [high(f), high(twin)];
+          gap = hips - standing;
+          expect(gap, `${who} ${i} hips at ${t.toFixed(2)} s`).toBeLessThan(0.005);
+          if (unhurt) expect(head - up, `${who} ${i} head at ${t.toFixed(2)} s`).toBeLessThan(0.005);
+          // The crouch alone takes them down 2 cm in a frame at its fastest; a blow's own rise gives way with it, and so does a wound's stoop as the kneel begins.
+          expect(Math.abs(gap - last), `${who} ${i} hips at ${t.toFixed(2)} s`).toBeLessThan(jump);
+          [last, deepest] = [gap, Math.min(deepest, gap)];
+        });
+        expect(deepest).toBeLessThan(-low);
+        expect(gap).toBeGreaterThan(-0.05);
+      }
+  });
+
+  it("goes down with the crouch at once and as low as it goes without the fists", () => {
+    for (const who of ["man", "seki"] as const) {
+      const [f, plain] = [figure(who, 0, "fists"), figure(who, 0, "nothing")];
+      const hips = (g: Figure): number => at(g.rig, g.rig.legL).y;
+      const from = hips(f);
+      play(f, [[0.02, 0, 0], [0.15, 0, 1]], () => undefined);
+      expect(hips(f) - from).toBeLessThan(-0.03);
+      for (const g of [f, plain]) play(g, [[2, 0, 1]], () => undefined);
+      expect(Math.abs(hips(f) - hips(plain))).toBeLessThan(0.015);
+      // Down on the knee as without them too: the stance's legs are all gone.
+      for (const n of ["kneeL", "kneeR"] as const) expect(at(f.rig, f.rig[n]).subtract(at(plain.rig, plain.rig[n])).length(), n).toBeLessThan(0.2);
+    }
+  });
+
   it("walking and running, the fists leave the feet as high as they go without them", () => {
     for (const speed of [1.4, 4]) {
       const [up, down] = [figure("seki", 0, "fists"), figure("seki", 0, "nothing")];
