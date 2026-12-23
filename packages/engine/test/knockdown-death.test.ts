@@ -88,3 +88,27 @@ describe("killed by a car while knocked down (G-1366 point 3)", () => {
     }
   });
 });
+
+describe("killed by the blow that knocks down (G-1366 point 4)", () => {
+  /** Knocked down (or only standing), seen alive for `seen` s after the blow, killed; then one frame of `long` s and its joints a moment on. */
+  const died = (knocked: boolean, seen: number, long: number): Vector3[] => {
+    const v = views();
+    const rig = v.rigOf(NPC)!;
+    if (knocked) startStagger(rig, MELEE_KNOCKDOWN);
+    for (let i = 0; i < Math.round(seen * 60); i++) v.update(1 / 60);
+    v.move(NPC, { ...STANDING, dead: true });
+    v.update(long);
+    for (let i = 0; i < 6; i++) v.update(DT);
+    return placesOf(rig);
+  };
+
+  it.each([1 / 60, 0.13, 0.25])("falls by the death clip from its first frame, one of %s s", (long) => {
+    expect(apart(died(true, 0, long), died(false, 0, long))).toBeLessThan(0.02);
+  });
+
+  it("seen in the knockdown under 0.12 s it dies by the clip, past it it settles from where it was", () => {
+    // Down only just: the clip begins from the stance, whose hands the stagger moved a little.
+    expect(apart(died(true, 0.1, 0.1), died(false, 0.1, 0.1))).toBeLessThan(0.1);
+    expect(apart(died(true, 0.15, 1 / 60), died(false, 0.15, 1 / 60))).toBeGreaterThan(0.3);
+  });
+});
