@@ -10,6 +10,8 @@ const HOUR = 20;
 /** Textures of the character models a profile may hold (MiB, ADR-0076). */
 const CAST_LIMIT: Readonly<Record<string, number>> = { low: 100, medium: 300, high: 300 };
 const PANEL_MS = 500;
+/** The frames of the start (the teleport, the tiles, the shaders) are not the crowd's: the measurement begins this much later. */
+const SETTLE_MS = 10_000;
 
 /** How many people `quality` stands for: today's cap of what is drawn (ADR-0050), 5 on low as counted for the trial. */
 export const peopleOf = (people: CrowdTrialParams["people"], quality: string): number | null => (people === "quality" ? (quality === "low" ? 5 : 46) : people);
@@ -41,7 +43,7 @@ const until = (ready: () => boolean): Promise<void> =>
  * of the Rynek at 20:00 in every variant, draws the new crowd at its fixed points (or leaves today's) and measures.
  */
 export const startCrowdTrial = async (host: CrowdTrialHost): Promise<void> => {
-  const { params, quality, stage, renderer, debug, session } = host;
+  const { params, stage, debug, session } = host;
   const library = readLibrary(await (await fetch(new URL("crowd-trial/crowd-trial.bin", document.baseURI))).arrayBuffer());
   await until(() => debug.state().screen === "title" || debug.state().screen === "playing");
   if (debug.state().screen === "title") session.intents.newGame();
@@ -62,6 +64,7 @@ export const startCrowdTrial = async (host: CrowdTrialHost): Promise<void> => {
   });
   stage.scene.onAfterRenderObservable.add(() => times.drawn(performance.now()));
   Object.assign(window, { __crowdTrial: trial });
+  setTimeout(() => times.reset(), SETTLE_MS);
   if (params.panel) showPanel(host, trial, times);
 };
 

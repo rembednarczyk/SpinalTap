@@ -54,7 +54,7 @@ describe("the panel", () => {
 
   it("sets the crowd's cost apart from the rest of the frame's", () => {
     const rows = Object.fromEntries(panelRows(state));
-    expect(rows["klatka ms"]).toBe("mediana 20.0, p95 38.0, max 61, klatek 900");
+    expect(rows["klatka ms"]).toBe("mediana 20.0, p95 38.0, max 40, klatek 900, najdłuższa od startu 61");
     expect(rows["wywołania"]).toBe("tłum 10, reszta 229");
     expect(rows["trójkąty"]).toBe("tłum 361k, reszta 4639k");
     expect(rows["osoby L0/L1/L2/L3"]).toBe("4/8/14/20 z 46");

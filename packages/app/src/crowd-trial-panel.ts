@@ -27,7 +27,7 @@ export const panelRows = (s: PanelState): readonly (readonly [string, string])[]
   return [
     ["wariant", s.variant],
     ["obraz", `${s.quality} ${s.screen}`],
-    ["klatka ms", `mediana ${s.times.percentile(0.5).toFixed(1)}, p95 ${s.times.percentile(0.95).toFixed(1)}, max ${s.times.longest.toFixed(0)}, klatek ${s.times.count}`],
+    ["klatka ms", `mediana ${s.times.percentile(0.5).toFixed(1)}, p95 ${s.times.percentile(0.95).toFixed(1)}, max ${s.times.percentile(1).toFixed(0)}, klatek ${s.times.count}, najdłuższa od startu ${s.times.longest.toFixed(0)}`],
     ["procesor tłumu ms", s.cost ? s.cost.cpuMs.toFixed(2) : "bez pomiaru"],
     ["wywołania", `tłum ${crowd.drawCalls}, reszta ${s.scene.drawCalls - crowd.drawCalls}`],
     ["trójkąty", `tłum ${thousands(crowd.triangles)}, reszta ${thousands(s.scene.triangles - crowd.triangles)}`],

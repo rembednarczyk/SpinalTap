@@ -25,6 +25,8 @@
     {"nazwa": "ugięcie palców (wygląd osoby zastępczej, nie próg) ×0,5", "plik": "packages/engine/src/renderer/trial/rig.ts", "tekst": "const CURL = 0.38", "zamiana": "const CURL = 0.19", "oczekiwanie": "przechodzi"},
     {"nazwa": "ugięcie palców (wygląd osoby zastępczej, nie próg) ×3", "plik": "packages/engine/src/renderer/trial/rig.ts", "tekst": "const CURL = 0.38", "zamiana": "const CURL = 1.14", "oczekiwanie": "przechodzi"},
     {"nazwa": "ugięcie kciuka (wygląd osoby zastępczej, nie próg) ×0,5", "plik": "packages/engine/src/renderer/trial/rig.ts", "tekst": "const THUMB_CURL = 0.18", "zamiana": "const THUMB_CURL = 0.09", "oczekiwanie": "przechodzi"},
-    {"nazwa": "ugięcie kciuka (wygląd osoby zastępczej, nie próg) ×3", "plik": "packages/engine/src/renderer/trial/rig.ts", "tekst": "const THUMB_CURL = 0.18", "zamiana": "const THUMB_CURL = 0.54", "oczekiwanie": "przechodzi"}
+    {"nazwa": "ugięcie kciuka (wygląd osoby zastępczej, nie próg) ×3", "plik": "packages/engine/src/renderer/trial/rig.ts", "tekst": "const THUMB_CURL = 0.18", "zamiana": "const THUMB_CURL = 0.54", "oczekiwanie": "przechodzi"},
+    {"nazwa": "zwłoka pomiaru po starcie (nie próg) ×0,5", "plik": "packages/app/src/crowd-trial.ts", "tekst": "SETTLE_MS = 10_000", "zamiana": "SETTLE_MS = 5_000", "oczekiwanie": "przechodzi"},
+    {"nazwa": "zwłoka pomiaru po starcie (nie próg) ×3", "plik": "packages/app/src/crowd-trial.ts", "tekst": "SETTLE_MS = 10_000", "zamiana": "SETTLE_MS = 30_000", "oczekiwanie": "przechodzi"}
   ]
 }
