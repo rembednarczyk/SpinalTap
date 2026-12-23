@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { tenOClock } from "./police-crew-scene";
-import { type Scene, TAKES, callScene, farScene, huntScene, pitScene, roadBlockScene, takeScene } from "./police-unit-scenes";
+import { type Scene, TAKES, callScene, farScene, huntScene, noWayBackScene, pitScene, roadBlockScene, stuckScene, takeScene } from "./police-unit-scenes";
 
 /*
  * The golden traces of Tessen's units on calls (ADR-0116, H4: the split of `police-call-system.ts` with no change of
@@ -13,6 +13,9 @@ import { type Scene, TAKES, callScene, farScene, huntScene, pitScene, roadBlockS
 const SCENES: Readonly<Record<string, (seed: number) => Scene>> = {
   "a call near her, watched on its way back": callScene,
   "a call far from her, in and out of her reach": farScene,
+  "a call's unit stuck behind her back": (seed) => stuckScene(seed, false),
+  "a call's unit stuck before her eyes": (seed) => stuckScene(seed, true),
+  "a call with no way back from it": noWayBackScene,
   "the hunt on foot, sent on and called off": huntScene,
   "the road block": roadBlockScene,
   "the PIT": pitScene,

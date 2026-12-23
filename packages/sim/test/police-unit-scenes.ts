@@ -8,7 +8,8 @@ import { patrolAt, patrolBeats, patrolId } from "../src/world/police-patrol";
 import type { PoliceStage } from "../src/world/police-unit";
 import { tessenHuntCarFlag } from "../src/world/tessen-squad";
 import { lanePose } from "../src/world/traffic";
-import { teleportPlayer } from "./helpers";
+import { placeEntity } from "../src/world/vehicle/world-car";
+import { carAt, teleportPlayer } from "./helpers";
 import { BLOCK_STRAIGHTS, blockScene } from "./police-block-scene";
 import { ROUTE, called, carOf, ctxOf, hunted, load, raise, stage, tenOClock, unitOf } from "./police-crew-scene";
 import { approachScene } from "./police-pit-approach-scene";
@@ -85,6 +86,48 @@ export const farScene = (seed: number): Scene => {
     if (i === 40 || back === 60 || back === 200) loaded[`${stage(sim)}@${i + 1}`] = loadedTrace(sim, 60);
   }
   return { played: t.end(), loaded };
+};
+
+/** The call's unit stopped by sedans side by side across its lane, she behind its back or (`facing`) watching it for 9 s first: stuck, it gives up its body unseen, drives on with none and gets one again. */
+export const stuckScene = (seed: number, facing: boolean): Scene => {
+  const sim = called(seed);
+  sim.step();
+  const u = unitOf(sim)!;
+  const q = poseOn(u.path, u.along + 25);
+  const yaw = Math.atan2(q.tx, q.tz) + Math.PI / 2;
+  for (const k of [-2, -1, 0, 1, 2]) {
+    const [x, z] = [q.x + q.tz * k * 5, q.z - q.tx * k * 5];
+    const car = carAt(sim, "sedan", x, z, yaw);
+    placeEntity(sim.world.add({ id: 9_990_010 + k, position: { ...car.pos }, prevPosition: { ...car.pos }, yaw, prevYaw: yaw, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, view: { kind: "vehicle", model: "sedan", tint: 0 }, car }) as Parameters<typeof placeEntity>[0], car);
+  }
+  const t = traceOf(sim);
+  let loaded: Golden | null = null;
+  let still = 0;
+  for (let i = 0; i < 25 * 60; i++) {
+    if (carOf(sim) && u.stage === "respond") beside(sim, facing && still < 9 * 60);
+    sim.step();
+    t.take();
+    if (u.stuck > 0) still++;
+    if (!loaded && u.ghost > 0) loaded = loadedTrace(sim, 30);
+  }
+  return { played: t.end(), loaded: loaded ? { ghost: loaded } : {} };
+};
+
+/** A call 120 m off the beat, from where there is no way back to it: done, the unit waits where it stands while she watches it, and goes as she looks away. */
+export const noWayBackScene = (seed: number): Scene => {
+  const sim = called(seed);
+  const side = lanePose(ROUTE, patrolAt(seed, GRAFA.unit, sim.clock).s + 60, 120);
+  sim.session.police.calls = [{ at: ground(side.x, side.z, 0), kind: "secure", seconds: 1 }];
+  const t = traceOf(sim);
+  let waited = 0;
+  for (let i = 0; i < 70 * 60 && (i === 0 || unitOf(sim)); i++) {
+    if (carOf(sim)) beside(sim, waited < 90);
+    else if (unitOf(sim)) stand(sim, ROUTE, 0, 0);
+    sim.step();
+    t.take();
+    if (stage(sim) === "remount" && unitOf(sim)!.crew.length === 0 && unitOf(sim)!.acts.length === 0) waited++;
+  }
+  return { played: t.end(), loaded: {} };
 };
 
 /** Tessen hunting her on foot at level 2: its cars come, their crews get out; she is seen 120 m on and they go after her; then the hunt is over and they go back. */
