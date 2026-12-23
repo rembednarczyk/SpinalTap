@@ -58,21 +58,21 @@
   },
   {
    "nazwa": "ustawienie ponad adresem",
-   "plik": "packages/app/src/boot-settings.ts",
+   "plik": "packages/app/src/settings.ts",
    "tekst": "boot.textures ?? saved.characterTextures",
    "zamiana": "saved.characterTextures",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "tekstury z adresu nadpisują zapis",
-   "plik": "packages/app/src/boot-settings.ts",
+   "plik": "packages/app/src/settings.ts",
    "tekst": "{ ...next, characterTextures: saved.characterTextures }",
    "zamiana": "next",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "wybór gracza niezapisany",
-   "plik": "packages/app/src/boot-settings.ts",
+   "plik": "packages/app/src/settings.ts",
    "tekst": "saved.characterTextures } : next;",
    "zamiana": "saved.characterTextures } : { ...next, characterTextures: saved.characterTextures };",
    "oczekiwanie": "pada"
@@ -94,15 +94,15 @@
   {
    "nazwa": "main.tsx: obsada zawsze zwykła",
    "plik": "packages/app/src/main.tsx",
-   "tekst": "loadModelManifest(boot.models), settings.characterTextures,",
-   "zamiana": "loadModelManifest(boot.models), \"standard\",",
+   "tekst": "boot.models, settings.characterTextures,",
+   "zamiana": "boot.models, \"standard\",",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "main.tsx: obsada z zapisu, nie z adresu",
    "plik": "packages/app/src/main.tsx",
-   "tekst": "loadModelManifest(boot.models), settings.characterTextures,",
-   "zamiana": "loadModelManifest(boot.models), saved.characterTextures,",
+   "tekst": "boot.models, settings.characterTextures,",
+   "zamiana": "boot.models, saved.characterTextures,",
    "oczekiwanie": "pada"
   },
   {

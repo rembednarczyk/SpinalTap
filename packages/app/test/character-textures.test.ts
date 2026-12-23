@@ -2,8 +2,7 @@
 import { DEFAULT_SETTINGS, type SettingsVm } from "@seki/ui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCast } from "../src/boot-cast";
-import { settingsInForce, settingsToSave } from "../src/boot-settings";
-import { SETTINGS_KEY, SETTINGS_REV, loadSettings, needsReload, sanitizeSettings, saveSettings } from "../src/settings";
+import { SETTINGS_KEY, SETTINGS_REV, loadSettings, needsReload, sanitizeSettings, saveSettings, settingsInForce, settingsToSave } from "../src/settings";
 
 /** The characters' textures, as they are or lighter (ADR-0076): the setting, the address over it, and the files both scenes take. */
 
@@ -135,12 +134,15 @@ describe("loadCast", () => {
     const calls: unknown[][] = [];
     const listens = (name: string) => (...args: unknown[]) => void calls.push([name, ...args]);
     const scenes = { renderer: { loading: { loadCharacterModels: listens("cast"), setWeaponModels: listens("weapons") } }, preview: { setModels: listens("preview"), warm: listens("warm") } };
+    const asked = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ heroine: { url: "seki.vrm" } }) }));
+    vi.stubGlobal("fetch", asked);
+    loadCast(scenes, "https://x.pl/gra/models/manifest.json", "light", "https://x.pl/gra/index.html");
     const cast = { heroine: { url: "https://x.pl/gra/models/seki.vrm" } };
-    const manifest = Promise.resolve(cast);
-    loadCast(scenes, manifest, "light", "https://x.pl/gra/index.html");
-    await manifest;
+    await expect(calls[0]?.[1]).resolves.toEqual(cast);
+    vi.unstubAllGlobals();
+    expect(asked).toHaveBeenCalledTimes(1);
     expect(calls.map(([name]) => name)).toEqual(["cast", "weapons", "preview", "preview", "warm"]);
-    expect(calls[0]).toEqual(["cast", manifest, { decoder: "https://x.pl/gra/ktx2/" }]);
+    expect(calls[0]).toEqual(["cast", expect.any(Promise), { decoder: "https://x.pl/gra/ktx2/" }]);
     const weapons = calls[1]![1] as Record<string, string>;
     expect(weapons.pistol).toBe("https://x.pl/gra/weapons/pistol.glb");
     expect(Object.keys(weapons)).toHaveLength(7);

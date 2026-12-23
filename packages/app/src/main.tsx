@@ -3,8 +3,6 @@ import { degToRad } from "@seki/core";
 import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
 import { loadCast } from "./boot-cast";
-import { settingsInForce, settingsToSave } from "./boot-settings";
-import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { FixedStepLoop, SIM_DT, playerFootstep } from "@seki/sim";
@@ -33,7 +31,7 @@ import { feedDrivingAssist } from "./driving-assist-feed";
 import { feedCkStage } from "./presenters/ck-stage-feed";
 import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
-import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
+import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
@@ -106,7 +104,7 @@ const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality 
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.
-if (boot.models !== null) loadCast({ renderer, preview }, loadModelManifest(boot.models), settings.characterTextures, document.baseURI);
+if (boot.models !== null) loadCast({ renderer, preview }, boot.models, settings.characterTextures, document.baseURI);
 const input = new BrowserInput(canvas);
 // Recorded CC0 sounds from public/audio, loaded after the first gesture; ?audio=off keeps the
 // pure synth. Anything missing or undecodable (e.g. Vorbis on old Safari) is synthesized.

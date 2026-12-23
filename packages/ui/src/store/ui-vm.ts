@@ -364,7 +364,8 @@ export type AimAssistMode = "off" | "light" | "standard";
 /** The car's driving assists (ADR-0097 §4), the simulation's `DrivingAssist`. */
 export type DrivingAssistMode = "full" | "abs" | "off";
 
-export interface SettingsVm {
+/** What the characters and the picture take of the graphics card. */
+export interface GraphicsSettingsVm {
   readonly quality: GraphicsQuality;
   /** Read when the models load, so a change waits for a reload, as the quality's does. */
   readonly characterTextures: CharacterTextures;
@@ -374,6 +375,9 @@ export interface SettingsVm {
   readonly bloom: boolean;
   /** Share of the full render resolution on every quality, `RENDER_RESOLUTION_SETTING_RANGE`; applies at once. */
   readonly renderResolution: number;
+}
+
+export interface SettingsVm extends GraphicsSettingsVm {
   readonly aimMode: AimMode;
   /** Crouch key: held, or pressed once to crouch and again to stand (PC default). */
   readonly crouchMode: AimMode;
