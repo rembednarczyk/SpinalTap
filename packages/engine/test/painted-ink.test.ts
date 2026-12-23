@@ -124,6 +124,10 @@ describe("the painted ink (ADR-0143)", () => {
         for (let x = -5; x <= 5; x++) expect(inked(x, y), `${name}, on ${x}`).toBeCloseTo(todays(x, y) * (1 - INK_COLOR[0]! * 1.15), 6);
       }
     }
+    // Shoulders and a hat's brim, which face up: over them the wall is clean too, where a shelf as deep has its line along it.
+    const shoulders = (mark: number) => ((picture = (_, y) => (y < 0 ? { d: 9.8, n: [0, 0.95, -0.312], mark } : { d: 10, n: EYEWARD })), inked(0, 0));
+    expect(shoulders(INK_MARK.figure)).toBe(0);
+    expect(shoulders(1)).toBeGreaterThan(0.9);
     // The same shape of the world's own, a crate by the wall, has its line.
     picture = (x) => (Math.abs(x) <= 5 ? { d: 9.6, n: EYEWARD } : { d: 10, n: EYEWARD });
     expect(inked(5, 0)).toBeGreaterThan(0.5);
