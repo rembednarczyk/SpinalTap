@@ -13,8 +13,9 @@ Glitche w naprawie i w PR (6):
 - G-1993 · S4 · w PR · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
 - G-1994 · S4 · w PR · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
 
-Glitche S1–S2 zgłoszone i potwierdzone (1):
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -103,7 +104,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (913: ID · ważność · status · pakiet · tytuł)
+## Glitche (918: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1017,6 +1018,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
+- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+- G-2043 · S4 · zgłoszone · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
+- G-2044 · S4 · potwierdzone · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
+- G-2045 · S4 · zgłoszone · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
+- G-2046 · S4 · zgłoszone · packages/app · Test gps-tiles-session wrażliwy na obciążenie maszyny
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
