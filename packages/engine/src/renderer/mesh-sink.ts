@@ -36,14 +36,25 @@ export const hexColor = (hex: string, alpha: number = DRESS_FLAG.solid): Rgba =>
 };
 
 export class MeshSink {
-  readonly positions: number[] = [];
-  readonly normals: number[] = [];
-  readonly colors: number[] = [];
-  readonly uvs: number[] = [];
-  readonly uvs2: number[] = [];
+  readonly positions: number[];
+  readonly normals: number[];
+  readonly colors: number[];
+  readonly uvs: number[];
+  readonly uvs2: number[];
   /** The water field of the map city's ground (ADR-0084), baked after the plan; empty elsewhere. */
-  readonly uvs3: number[] = [];
-  readonly indices: number[] = [];
+  readonly uvs3: number[];
+  readonly indices: number[];
+
+  /** Empty, or a copy of what `start` holds, to go on from: whole arrays at once, a fraction of an `append`'s time. */
+  constructor(start?: MeshSink) {
+    this.positions = start?.positions.slice() ?? [];
+    this.normals = start?.normals.slice() ?? [];
+    this.colors = start?.colors.slice() ?? [];
+    this.uvs = start?.uvs.slice() ?? [];
+    this.uvs2 = start?.uvs2.slice() ?? [];
+    this.uvs3 = start?.uvs3.slice() ?? [];
+    this.indices = start?.indices.slice() ?? [];
+  }
 
   get vertexCount(): number {
     return this.positions.length / 3;

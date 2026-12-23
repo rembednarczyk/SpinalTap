@@ -1,5 +1,5 @@
 import { prng } from "../city-kit-data";
-import { type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
+import { MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
 import { type FacadeFrame, type Wall, hiddenWall } from "./facade-frame";
 import { type PropKind, type PropPlacer, wallOut, wallPoint } from "./facade-props";
 
@@ -73,7 +73,7 @@ const firewall = (sink: MeshSink, f: FacadeFrame, w: Wall, c: number, rand: () =
 };
 
 /** Air conditioners under the upper windows and a drainpipe down one end of a street wall. */
-const streetWall = (sink: MeshSink, f: FacadeFrame, w: Wall, c: number, rand: () => number, place?: PropPlacer): void => {
+const streetWall = (sink: MeshSink, f: FacadeFrame, w: Wall, c: number, rand: () => number, place?: PropPlacer, pipe?: (u: number) => void): void => {
   if (w.bay <= 0 || w.length < 3) return;
   const rows = Math.max(0, Math.floor((f.eave - f.b.base - f.ground) / f.storey));
   const units = Math.round(c * (w.length / 4) * rows * 0.3 * rand() * 2);
@@ -85,18 +85,26 @@ const streetWall = (sink: MeshSink, f: FacadeFrame, w: Wall, c: number, rand: ()
   }
   if (rand() < c * 0.6) {
     const u = rand() < 0.5 ? 0.25 : w.length - 0.25;
+    pipe?.(u);
     sink.prism(on(w, u, f.b.base, 0.12), 0.06, f.eave - f.b.base, 6, hexColor("#4a4e55"), false);
   }
 };
 
-/** The wall clutter of one building; `place` takes the props' slots (ADR-0058). */
-export const planWallClutter = (sink: MeshSink, f: FacadeFrame, place?: PropPlacer): void => {
+/** The wall clutter of one building; `place` takes the props' slots (ADR-0058), `pipe` hears of each drainpipe. */
+export const planWallClutter = (sink: MeshSink, f: FacadeFrame, place?: PropPlacer, pipe?: (w: Wall, u: number) => void): void => {
   const c = f.b.clutter ?? 0;
   if (c <= 0) return;
   const rand = prng((f.b.look ^ 0xa1c) >>> 0);
   for (const w of f.walls) {
     if (hiddenWall(f, w)) continue;
     if (w.blind) firewall(sink, f, w, c, rand, place);
-    else streetWall(sink, f, w, c, rand, place);
+    else streetWall(sink, f, w, c, rand, place, pipe && ((u) => pipe(w, u)));
   }
+};
+
+/** Where the drainpipes run down the street walls (metres along each), from the same draws: what is built on the walls keeps beside them (ADR-0143). */
+export const drainpipes = (f: FacadeFrame): readonly { readonly wall: Wall; readonly u: number }[] => {
+  const out: { wall: Wall; u: number }[] = [];
+  planWallClutter(new MeshSink(), f, () => true, (wall, u) => out.push({ wall, u }));
+  return out;
 };

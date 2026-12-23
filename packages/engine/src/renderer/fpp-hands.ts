@@ -3,7 +3,9 @@ import type { CameraRig } from "../camera/camera-rig";
 import type { ViewArms, ViewArmsFrame } from "../camera/view-arms";
 import { armMesh } from "./arm-mesh";
 import { FingerCurl } from "./finger-curl";
+import { type BoneRest, BoneSetter, boneRest } from "./fpp-bones";
 import { type ArmsTarget, type HandTarget, chokeHands, fistHands, weaponHands } from "./fpp-hand-poses";
+import { FppLeg } from "./fpp-leg";
 import type { CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { findHumanoidBones, normaliseBoneName } from "./model-rig";
 
@@ -20,14 +22,6 @@ const MIDDLE_KNUCKLE: Readonly<Record<Side, readonly string[]>> = { l: ["lmiddle
 const SHOULDER: Readonly<Record<Side, Vector3>> = { l: new Vector3(-0.2, -0.34, -0.02), r: new Vector3(0.2, -0.34, -0.02) };
 const DOWN = new Vector3(0, -1, 0);
 
-/** A bone's frame at bind in the camera's: its linear part, and the rows along it, palm side and across. */
-interface BoneRest {
-  readonly node: TransformNode;
-  readonly rest: Matrix;
-  /** Transposed basis at bind: camera frame -> (along, palm normal, across). */
-  readonly basisT: Matrix;
-}
-
 interface Arm {
   readonly side: Side;
   readonly upper: BoneRest;
@@ -39,23 +33,6 @@ interface Arm {
   readonly chain: readonly TransformNode[];
   readonly curl: FingerCurl | null;
 }
-
-/** Rows `along`, the part of `hint` across it (the palm's side), and their cross product. */
-const basis = (along: Vector3, hint: Vector3, out: Matrix): Matrix => {
-  const a = along.normalizeToNew();
-  const pick = (h: Vector3) => h.subtract(a.scale(Vector3.Dot(h, a)));
-  let n = pick(hint);
-  if (n.lengthSquared() < 1e-6) n = pick(DOWN);
-  if (n.lengthSquared() < 1e-6) n = pick(Vector3.Forward());
-  n.normalize();
-  return Matrix.FromXYZAxesToRef(a, n, Vector3.Cross(a, n), out);
-};
-
-const linear = (m: Matrix): Matrix => {
-  const out = m.clone();
-  out.setTranslationFromFloats(0, 0, 0);
-  return out;
-};
 
 /** Rotation of a node relative to the model root (`FingerCurl`'s model space). */
 const modelRotation = (node: TransformNode, root: TransformNode): Matrix => {
@@ -114,15 +91,9 @@ export class FppHands implements ViewArms {
   /** Her instance is on its way from the library. */
   private pending = false;
   private generation = 0;
-  private readonly b1 = new Matrix();
-  private readonly q = new Matrix();
-  private readonly m = new Matrix();
-  private readonly w = new Matrix();
-  private readonly inv = new Matrix();
-  private readonly local = new Matrix();
-  private readonly rotation = new Quaternion();
-  private readonly translation = new Vector3();
-  private readonly scale = new Vector3();
+  private readonly bones: BoneSetter;
+  /** Her kicking leg (ADR-0125 4b2a), of the same instance; null when the model has none. */
+  private kicking: FppLeg | null = null;
 
   constructor(
     scene: Scene,
@@ -131,12 +102,18 @@ export class FppHands implements ViewArms {
   ) {
     this.holder = new TransformNode("vm-arms", scene);
     this.holder.setEnabled(false);
+    this.bones = new BoneSetter(camera.viewSpace);
     camera.arms = this;
   }
 
   /** The arm meshes drawn now (none until the model is in). */
   get drawn(): readonly AbstractMesh[] {
     return this.holder.isEnabled(false) ? this.meshes : [];
+  }
+
+  /** Her kicking leg, once the model is in. */
+  get leg(): FppLeg | null {
+    return this.kicking;
   }
 
   /** The bone of the right (`r`) or left hand, once the model is in. */
@@ -184,6 +161,8 @@ export class FppHands implements ViewArms {
     // The viewmodel's space has its scale for this frame's field of view (`CameraRig.viewSpace`).
     this.camera.viewSpace.computeWorldMatrix(true);
     this.holder.computeWorldMatrix(true);
+    // The leg moves the hips, which the arms hang from: before them.
+    this.kicking?.pose(frame?.kick ?? null);
     for (const arm of this.arms) this.place(arm, arm.side === "r" ? target.right : target.left);
     return true;
   }
@@ -202,27 +181,11 @@ export class FppHands implements ViewArms {
     const elbow = t.wrist.subtract(t.fore.scale(arm.foreLen));
     const up = elbow.subtract(SHOULDER[arm.side]).normalize();
     for (const n of arm.chain) n.computeWorldMatrix(true);
-    this.setBone(arm.upper, up, t.palm, elbow.subtract(up.scale(arm.upperLen)));
-    this.setBone(arm.lower, t.fore, t.palm, null);
-    this.setBone(arm.hand, t.fingers, t.palm, null);
+    this.bones.set(arm.upper, up, t.palm, elbow.subtract(up.scale(arm.upperLen)));
+    this.bones.set(arm.lower, t.fore, t.palm, null);
+    this.bones.set(arm.hand, t.fingers, t.palm, null);
     arm.curl?.apply(t.curl, t.index ?? t.curl, t.thumb ?? t.curl, t.thumbRoot ?? t.thumb ?? t.curl);
     if (t.thumbAt) arm.curl?.aimThumb(t.thumbAt.map((p) => Vector3.TransformCoordinates(p, this.camera.viewSpace.getWorldMatrix())));
-  }
-
-  /** Turns a bone so that it runs along `along` with its palm side to `hint` (camera frame), at `at` if given. */
-  private setBone(b: BoneRest, along: Vector3, hint: Vector3, at: Vector3 | null): void {
-    basis(along, hint, this.b1);
-    b.basisT.multiplyToRef(this.b1, this.q);
-    b.rest.multiplyToRef(this.q, this.m);
-    if (at) this.m.setTranslation(at);
-    this.m.multiplyToRef(this.camera.viewSpace.getWorldMatrix(), this.w);
-    (b.node.parent as TransformNode).computeWorldMatrix(true).invertToRef(this.inv);
-    this.w.multiplyToRef(this.inv, this.local);
-    this.local.decompose(this.scale, this.rotation, this.translation);
-    if (b.node.rotationQuaternion) b.node.rotationQuaternion.copyFrom(this.rotation);
-    else b.node.rotationQuaternion = this.rotation.clone();
-    if (at) b.node.position.copyFrom(this.translation);
-    b.node.computeWorldMatrix(true);
   }
 
   private build(model: ModelInstance): boolean {
@@ -239,7 +202,7 @@ export class FppHands implements ViewArms {
       for (const n of nodes) n.computeWorldMatrix(true);
     };
     const at = (n: TransformNode) => Vector3.TransformCoordinates(n.getAbsolutePosition(), camInv());
-    const { upperArmL, upperArmR, lowerArmL, lowerArmR } = found;
+    const { upperArmL, upperArmR, lowerArmL, lowerArmR, upperLegL, lowerLegL } = found;
     if (!upperArmL || !upperArmR || !lowerArmL || !lowerArmR) return false;
     refresh();
     // The rig's convention: she faces +Z with her left at -X (VRM 0.x files face the other way).
@@ -248,10 +211,7 @@ export class FppHands implements ViewArms {
       refresh();
     }
     const inv = camInv();
-    const rest = (node: TransformNode, child: TransformNode): BoneRest => {
-      const m = node.getWorldMatrix().multiply(inv);
-      return { node, rest: linear(m), basisT: basis(at(child).subtract(at(node)), DOWN, new Matrix()).transpose() };
-    };
+    const rest = (node: TransformNode, child: TransformNode): BoneRest => boneRest(node, at(child).subtract(at(node)), DOWN, inv);
     const arms: Arm[] = [];
     for (const [side, upper, lower] of [["l", upperArmL, lowerArmL], ["r", upperArmR, lowerArmR]] as const) {
       const names = (list: readonly string[]) => (n: TransformNode) => list.includes(normaliseBoneName(n.name, prefix));
@@ -284,6 +244,7 @@ export class FppHands implements ViewArms {
     }
     if (meshes.length === 0) return false;
     this.model = model;
+    if (upperLegL && lowerLegL) this.kicking = FppLeg.create(model, upperLegL, lowerLegL, this.holder, inv, this.bones, boneIndices);
     this.meshes = meshes;
     this.arms = arms;
     return true;
@@ -292,6 +253,8 @@ export class FppHands implements ViewArms {
   private clear(): void {
     for (const m of this.meshes) m.dispose(false, false);
     this.meshes = [];
+    this.kicking?.dispose();
+    this.kicking = null;
     this.arms = [];
     this.model?.dispose();
     this.model = null;

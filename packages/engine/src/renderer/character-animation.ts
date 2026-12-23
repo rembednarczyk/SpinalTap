@@ -1,9 +1,9 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
-import type { CharacterRig } from "./character-rig";
+import type { CharacterRig, Swing } from "./character-rig";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
 import { beginReload, reloadReach } from "./reload-motion";
-import { applySwingBody, poseMeleeArms } from "./melee-poses";
+import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
 import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
 
 const DEATH_FALL = 0.65;
@@ -245,8 +245,11 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   }
   rig.armL.rotation.z = rig.armSpread;
   if (rig.aiming && rig.melee) poseMeleeArms(rig, swing, dt, run, combat.guard ?? 0);
-  else if (rig.aiming) poseWeaponArms(rig, swing, amount, dt, run, combat.aim ?? 0);
-  else {
+  else if (rig.aiming) {
+    // A gunner whose magazine ran dry punches and kicks too (ADR-0125 4a).
+    stepSwing(rig, dt);
+    poseWeaponArms(rig, swing, amount, dt, run, combat.aim ?? 0);
+  } else {
     rig.armR.rotation.x = swing * (0.6 + 0.5 * run);
     rig.armR.rotation.z = -rig.armSpread;
     rig.elbowR.rotation.x = -0.18 - Math.max(0, -swing) * 0.4 * (1 - run) - 1.25 * run;
@@ -257,7 +260,9 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   if (rig.aiming && rig.drawn >= 0.5) {
     rig.fist[1] = 1;
     // The support hand under a raised pistol half closes round the other.
-    if (!rig.melee && !rig.leftHold) rig.fist[0] = 0.5 * smooth(Math.min(1, Math.max(0, rig.aim)));
+    // Bare fists are both closed.
+    if (rig.fists) rig.fist[0] = 1;
+    else if (!rig.melee && !rig.leftHold) rig.fist[0] = 0.5 * smooth(Math.min(1, Math.max(0, rig.aim)));
   }
   const w = holdWeight(rig);
   if (w <= 0) pointPistol(rig);
@@ -342,9 +347,12 @@ export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch 
   applyStagger(rig, dt);
 };
 
-/** Plays a melee swing (strike `strike` of the combo) over the simulation's windup and recovery. */
-export const startSwing = (rig: CharacterRig, strike: number, windup: number, recovery: number): void => {
-  rig.swing = { strike, windup: Math.max(0, windup), recovery: Math.max(0, recovery), elapsed: 0 };
+/**
+ * Plays a melee swing (strike `strike` of the combo, or `move.move` outside it, ADR-0125 4b2a; `move.own`
+ * the player's) over the simulation's windup and recovery.
+ */
+export const startSwing = (rig: CharacterRig, strike: number, windup: number, recovery: number, move: Pick<Swing, "move" | "own"> = {}): void => {
+  rig.swing = { strike, windup: Math.max(0, windup), recovery: Math.max(0, recovery), elapsed: 0, ...move };
   rig.guard = 0;
 };
 
@@ -379,6 +387,8 @@ export const raiseWeapon = (rig: CharacterRig): void => {
 export const startDeath = (rig: CharacterRig): void => {
   if (rig.dying !== null) return;
   rig.dying = 0;
+  // The blow under way dies with it (ADR-0125 4b2a).
+  rig.swing = null;
   // The root stands where the views put the living figure (terrain height plus lift); the fall is relative to it.
   rig.deathGround = rig.root.position.y;
 };

@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w budowie, zostaje 4b2b. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
+Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) zbudowany 22.12, zostaje 4b2b. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -31,7 +31,7 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
 | Body Block | garda pięściami (`guard`) | 1 |
 | Taking Punch | trafienie ciosem bez gardy (`flinch` z `stagger`) | 1 |
 | Outward Block | parowanie (`AttackBlocked`, `parried`) | 3 |
-| Dodging | unik: krok w bok przy gardzie (`Transform.dodge`) | 4b2a |
+| Dodging | unik: krok w bok przy gardzie (`Transform.moves.dodge`) | 4b2a |
 | Receive Uppercut To The Face | trafienie ciosem kończącym (strike 2) | 3 |
 | Knocked Out, Stand Up | ogłuszenie sparowanego i powalenie wręcz (`Staggered` ≥ 0,9 s), wstawanie z pleców | 3 |
 | Boxing, Fist Fight A | ciosy NPC bez broni (bijatyka, osiłek Hebi) | 4b2b |
@@ -68,18 +68,27 @@ Obie części są w main (#1964, #1974). Obowiązują, dopóki użytkownik nie z
 - Do etapu 3 (p. 9) pięści nie były widoczne w kadrze FPP: w domyślnym FPP cios było słychać, ale nie widać. Zgłoszenie 17.12 („nie działa w grze”): w TPP rig gracza brał pięści za pustą rękę (`emptyHand`), więc klipy walki miały wagę 0; poprawione w `CharacterKit.holdInView`.
 - Etap 2: każda postać z pałką albo ostrzem (także NPC gangów) stoi i uderza z klipów; proceduralne pozy `melee-poses.ts` zostają pod klipami (w powietrzu, na drabinie, w FPP) i dają nachylenie broni, gdy klip nie trzyma jej w pełni.
 
+## Etap 4b2a: obraz ruchów (22.12)
+Tylko obraz graczki i NPC: symulacja, zapis i złoty hash bez zmian.
+1. **Kontrakt.** `MeleeSwing` dostaje opcjonalne `move` (`"heavy"` albo `"kick"`, brak przy ciosie combo), tak samo efekt `melee` w `RenderPort`. `Transform` ma jedno pole złożone `moves` (`BodyMoves`): `dodge` (`t` w sekundach i `side`: 1 w prawo, -1 w lewo od jej zwrotu) i `roll` z ADR-0126, przeniesiony tam z samego typu, więc pól jest 27, tyle co przed etapem. `move` i `dodge` powstają ze stanu, który już jest w zapisie (`MeleeState.move`, `Entity.dodge`).
+2. **Klipy** (wycięte do samego ciosu, `tools/animations/manifest.json`): ciężki cios to koniec „Knee Jabs To Uppercut”, kopnięcie graczki ze sprintu „Knee Kick Lead”, kopnięcie z powietrza „Flying Kick”, kopnięcie NPC z miejsca „Roundhouse Kick”, unik „Dodging” (w lewo odbity). `body-clips.generated.ts` rośnie o 31,0 KB (budżet 80 KB).
+3. **Chwila trafienia** jest zmierzona z klipu (`MOVE_IMPACT`: kolano, stopa albo pięść najdalej z przodu; w locie bez własnego ruchu bioder pliku, bo skok prowadzi symulacja), a zamach profilu rozciąga klip do niej, więc trafienie wypada w chwili ciosu symulacji (test: do jednej klatki gry, 1/60 s, także przy dłuższym zamachu NPC). Unik jest rozciągnięty na `DODGE_TIME` i ma wagę 0 w chwili jego końca.
+4. **Nogi i ręce.** W biegu klip ma tylko nogę kopiącą, druga biegnie dalej, a odchylenie tułowia zostaje w 35%. W uniku stopy rozchodzą się w kroku i wracają, bo sam klip schyla się w miejscu. W bójce zaciśnięte są obie dłonie. Na ziemi niższa stopa zostaje na podłożu (`plant`). Strzelec bez naboi kopie z bronią w rękach.
+5. **FPP.** Jej lewa noga (z tego samego modelu co ręce, `fpp-leg.ts`) wchodzi w kadr od dołu tylko na czas kopnięcia, podbródkowy idzie od dołu w górę, unik obniża oko o 16 cm i przechyla je w stronę kroku (przy wyłączonym ruchu kamery nie). Kolano wchodzi z lewego dolnego rogu, najwyżej do ćwierci wysokości kadru: noga jest odwrócona od klipu do środka (43°) i uniesiona (20°), więc udo wychodzi dolną krawędzią, a pod kolanem widać goleń ze skarpetą; zgięcie w kadrze kończy się na 80°, bo dalej skóra stawu składa się w szpic; lewa ręka schodzi kolanu z drogi. Noga kopnięcia z powietrza jest uniesiona o 9° wokół stopy, więc koniec, w którym jest odcięta od figury, zostaje pod kadrem od pionowego telefonu przez 4:3 do 32:9. Nic z tego nie zależy od materiału, noga w spodniach działa tak samo.
+6. **Przerwanie.** `Transform.moves.blow` mówi, czy w symulacji trwa cios; `false` kończy jego obraz w figurze i w FPP, cokolwiek go skasowało (rozmowa, sklep, schowanie broni, drabina, chwyt, ogłuszenie, śmierć, potrącenie). Nowa przyczyna w `melee-system` nie wymaga nic po stronie obrazu, tylko wiersza w `melee-blow-ends.test.ts`.
+7. **Spódnica.** Spódnica wisi na udach, więc wysokie kopnięcie otwiera ją z przodu i od dołu, niezależnie od sprężyn. Seki ma pod nią szorty (`model-shorts.ts`, pole `shorts` w `models/manifest.json`): trójkąty jej własnych bioder i górnej części ud, 3 mm nad skórą, w materiale spódnicy, zakończone nad jej rąbkiem. Bez nowego pliku, jedno wywołanie rysowania więcej; model bez spódnicy ich nie dostaje.
+8. **Odległość przy trafieniu** (pomiar w symulacji, sprint, do powierzchni ciała celu o promieniu 0,38 m; przez zamach przebiega 1,88 m). Kolano sięga 0,59 m przed jej środek, stopa kopnięcia z powietrza 0,95 m. Na granicy zasięgu 1,9 m kolanu brakuje 1,31 m, stopie 0,95 m. Kopnięcie zaczęte 2,5 m od środka celu albo bliżej dochodzi (kolano 0,21 m za powierzchnią), z 3 m brakuje 0,15 m, z 3,5 m 0,65 m. Zasięg bez zmian, decyzja w 4b2b.
+
 ## Dane do budowy (22.12)
 
 ### Stan na main
-- Symulacja wszystkich ruchów działa, a obraz ich nie rozróżnia. `MeleeSwing` niesie tylko indeks ciosu (`core/src/events/domain-events.ts:122`), więc ciężki cios i kopnięcie grają sierpowy, a unik nie ma klipu.
 - `hebi_thug` jest w `core/src/items/enemies.ts:66` i ma nazwę w skanerze, ale nie stoi nigdzie na mapie. `NpcReaction` to `warn`, `flee`, `reload`, `flank` (`domain-events.ts:328`), bez zaczepki.
-- Etap 4b2a jest w budowie (gałąź `feat/adr0125-4b2a-obraz`), z kontraktem opisanym niżej.
+- Ruchy graczki i kopnięcie NPC mają własny obraz (etap 4b2a wyżej). Zwykły cios pięścią NPC z bronią palną w rękach nie ma jeszcze klipu.
 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 4b2a | obraz ciężkiego ciosu, trzech kopnięć i uniku: graczka w FPP i TPP, kopnięcie NPC | M | nic; przed częścią P2 planu H1 | `core/src/{events,ports}`, `sim/src/presentation/render-sync.ts`, `engine/src/camera/view-*.ts`, `engine/src/renderer/clips`, `tools/animations/manifest.json` |
-| 4b2b1 | klipy ciosów NPC z „Boxing” i „Fist Fight A” | S | 4b2a | `clips/fist-clips.ts`, `manifest.json`, `body-clips.generated.ts` |
+| 4b2b1 | klipy ciosów NPC z „Boxing” i „Fist Fight A” | S | nic | `clips/fist-clips.ts`, `manifest.json`, `body-clips.generated.ts` |
 | 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | 4b2b1 | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
 | 4b2c | G-1366 pkt 1, 3 i 4: klip po postrzale ogłuszonego, śmierć w powaleniu, pierwsza klatka zabitego | S | 4b2a | `clips/knockdown-clips.ts:109`, `renderer/character-deaths.ts` |
 
@@ -88,21 +97,20 @@ Klipy źródłowe leżą tylko w kontenerze tej sesji (`/root/mixamo/combat`). O
 ### Wartości
 | Wartość | Liczba | Źródło |
 |---|---|---|
-| kontrakt ruchu | `MeleeSwing.move?: "heavy" \| "kick"`, to samo w efekcie `melee` | przyjęte 22.12, tak budowane w 4b2a |
-| kontrakt uniku | `Transform.dodge?: { t, side }`, `t` w sekundach, `side` 1 w prawo, −1 w lewo | jak wyżej, wzór `Transform.roll` |
-| uppercut: pięść najdalej | 3,57–3,63 s klipu, okno 3,1–4,27 s | pomiar FBX 22.12, 30 kl./s |
+| kontrakt ruchu | `MeleeSwing.move?: "heavy" \| "kick"`, to samo w efekcie `melee` | przyjęte 22.12, zbudowane w 4b2a |
+| kontrakt uniku | `Transform.moves.dodge?: { t, side }`, `t` w sekundach, `side` 1 w prawo, −1 w lewo | jak wyżej, wzór `Transform.moves.roll` |
+| uppercut: pięść najdalej | 3,54 s klipu (najdalej w przód, w drodze w górę; najwyżej 3,64 s), okno 3,1–3,74 s | pomiar tabeli klipu w 4b2a |
 | kopnięcie w sprincie (Knee Kick Lead) | 0,83 s, okno 0,53–1,4 s | jak wyżej |
 | kopnięcie NPC (Roundhouse Kick) | 1,00 s, okno 0,6–1,5 s | jak wyżej |
 | kopnięcie w powietrzu (Flying Kick) | 0,43 s, okno 0,13–0,9 s; biodra w pliku lecą 2,1 długości nogi w przód, więc ruch korzenia zdjąć | jak wyżej |
 | unik (Dodging) | głowa schodzi o 0,53 długości nogi do 0,87 s; w tabeli klip jednej strony, druga z `mirrorFrame` | jak wyżej |
 | Boxing / Fist Fight A | lewa pięść 0,43 s / pięści 1,57 i 2,73 s | jak wyżej |
-| przyrost tabeli klipów | 4b2a do 80 KB (na gałęzi dziś 36 KB), 4b2b razem do 45 KB | 298 B na klatkę; 45 KB to ok. 150 klatek, propozycja bez pomiaru |
+| przyrost tabeli klipów | 4b2a do 80 KB (wyszło 31 KB), 4b2b razem do 45 KB | 298 B na klatkę; 45 KB to ok. 150 klatek, propozycja bez pomiaru |
 | miejsca osiłka | podwórze za myjnią (405; −25), Rynek, stoiska przy Dworcu (801,4; 386,4), po jednym | przyjęte 22.12 |
 | zaczepka | raz na walkę, z 2–6 m, 1,5 s, przerywa ją cios; `NpcReaction` dostaje `"taunt"` | przyjęte 22.12, bez pomiaru |
 | tekst zaczepki | „No chodź. Bez zabawek.” / „Come on then. No toys.” | propozycja: krótka i mówi, że to walka na pięści |
 
 ### Test przyjęcia
-- **4b2a:** test od zdarzenia do renderera: `heavy`, `kick` w sprincie, `kick` w powietrzu, `kick` NPC i unik grają pięć różnych klipów; klatka trafienia ±1 klatka (1/60 s) od `windup`; po uniku korzeń riga stoi tam, gdzie symulacja (do 1 cm). Dziś pada, bo wszystko gra sierpowy. Zrzuty z obu kamer.
 - **4b2b1:** cios 1 i 2 osiłka gra „Boxing”, cios 3 „Fist Fight A”, moment trafienia ±1 klatka przy `npcWindup` 0,45 s.
 - **4b2b2:** na ziarnach 1–5 w każdym z trzech miejsc stoi dokładnie jeden `hebi_thug` i liczba członków grupy się nie zmienia; w walce pada jedna zaczepka, cios w jej trakcie ją kończy, a poza 2–6 m zaczepki nie ma. Dziś pada: 0 osiłków.
 - **4b2c:** cztery testy z karty G-1366 bez punktu o wczytaniu.

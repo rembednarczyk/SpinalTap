@@ -1,4 +1,4 @@
-import { type Vec3, hoverSpec } from "@seki/core";
+import { type AudioListenerPose, type Vec3, hoverSpec } from "@seki/core";
 import type { CarState, Simulation } from "@seki/sim";
 
 /** A car on repulsors as heard (`HoverHumSource` of the engine's `HoverHum`). */
@@ -44,3 +44,17 @@ export const hoversHeard = (sim: Pick<Simulation, "world">, at: Vec3): HoverHear
   }
   return out;
 };
+
+/** The hum's voice, as the engine's `HoverHum` has it (`SynthAudio.hover`); no cars silence it. */
+export interface HoverHumPort {
+  set(pose: AudioListenerPose, heard: readonly HoverHeard[]): void;
+}
+
+const NOWHERE: AudioListenerPose = { position: { x: 0, y: 0, z: 0 }, yaw: 0, speed: 0 };
+
+/**
+ * The hum of the cars on repulsors round `her`, one rendered frame. With the clock standing (`running` false: the
+ * pause, a menu, the wait, the title, death) or with nobody to hear it is silent, and back as the game goes on (G-1985).
+ */
+export const hearHovers = (hum: HoverHumPort, sim: Pick<Simulation, "world">, her: AudioListenerPose | null, running: boolean): void =>
+  her && running ? hum.set({ position: her.position, yaw: her.yaw, speed: her.speed }, hoversHeard(sim, her.position)) : hum.set(NOWHERE, []);

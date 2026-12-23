@@ -71,6 +71,13 @@ export const meleePose = (rig: CharacterRig): SwingPose => {
   return mixSwing(cocked, poses.through, through);
 };
 
+/** Carries the swing under way on by `dt`; past its recovery it is over. */
+export const stepSwing = (rig: CharacterRig, dt: number): void => {
+  if (!rig.swing) return;
+  rig.swing.elapsed += dt;
+  if (rig.swing.elapsed >= swingEnd(rig.swing.windup, rig.swing.recovery)) rig.swing = null;
+};
+
 /**
  * Right arm of a character with a melee weapon: drawn it holds the weapon at the ready, swings
  * through the combo's poses and raises the guard; holstered it swings free like the pistol arm.
@@ -80,10 +87,7 @@ export const poseMeleeArms = (rig: CharacterRig, swing: number, dt: number, run:
   rig.aim = 0;
   const wantGuard = guard > 0.5 && rig.drawTarget && !rig.swing ? 1 : 0;
   rig.guard += (wantGuard - rig.guard) * Math.min(1, dt * (wantGuard > rig.guard ? 16 : 8));
-  if (rig.swing) {
-    rig.swing.elapsed += dt;
-    if (rig.swing.elapsed >= swingEnd(rig.swing.windup, rig.swing.recovery)) rig.swing = null;
-  }
+  stepSwing(rig, dt);
   const free: ArmPose = { armX: swing * (0.6 + 0.5 * run), armZ: -rig.armSpread, elbowX: -0.18 - Math.max(0, -swing) * 0.4 * (1 - run) - 1.25 * run };
   const pose = meleePose(rig);
   // The weapon still moves a little with the stride.

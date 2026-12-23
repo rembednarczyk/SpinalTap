@@ -1,5 +1,5 @@
 import { type Action, type ButtonModes, DEFAULT_KEYMAP, type KeyMap } from "@seki/engine";
-import type { ControlBindingVm, SettingsVm } from "@seki/ui";
+import { type ControlBindingVm, RESERVED_KEYS, type SettingsVm } from "@seki/ui";
 
 /**
  * The remappable controls in the order the settings list them. The UI names them in the chosen
@@ -37,10 +37,23 @@ export const CONTROL_LABELS: readonly (readonly [Action, string])[] = [
 
 const isAction = (a: string): a is Action => a in DEFAULT_KEYMAP;
 
-/** The engine's key map with the player's bindings over the defaults. */
+/**
+ * The engine's key map with the player's bindings over the defaults. A key the game took for itself after it
+ * was bound (N, the radio's since G-1982) goes off the binding; a control left with none has its default back,
+ * unless the player gave that key to another control.
+ */
 export const keymapFor = (bindings: Readonly<Record<string, readonly string[]>>): KeyMap => {
   const map: Record<Action, readonly string[]> = { ...DEFAULT_KEYMAP };
-  for (const [action, codes] of Object.entries(bindings)) if (isAction(action)) map[action] = codes;
+  const lost: Action[] = [];
+  for (const [action, codes] of Object.entries(bindings)) {
+    if (!isAction(action)) continue;
+    map[action] = codes.filter((c) => !RESERVED_KEYS.has(c));
+    if (codes.length > 0 && map[action].length === 0) lost.push(action);
+  }
+  for (const action of lost) {
+    const taken = new Set(Object.values(map).flat());
+    map[action] = DEFAULT_KEYMAP[action].filter((c) => !taken.has(c));
+  }
   return map;
 };
 

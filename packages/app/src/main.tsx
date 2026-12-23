@@ -15,7 +15,7 @@ import { GameSession } from "./game-session";
 import { CarAudio } from "./presenters/car-audio";
 import { feedOwnCarLamps } from "./presenters/car-lamps";
 import { bindGameplayFx } from "./presenters/gameplay-fx";
-import { hoversHeard } from "./presenters/hover-audio";
+import { hearHovers } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
@@ -93,7 +93,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}),
+  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -239,6 +239,8 @@ const loop = new FixedStepLoop(browserClock, {
   render: (alpha) => {
     // The car she drives (ADR-0097): its doors, its engine's start and stop, its revs. Before the ways out below: silent on the loading screen and under the menu too (G-1876).
     carAudio.frame(session.sim, stage.engine.getDeltaTime() / 1000, session.running);
+    // The repulsors' hum of the cars on them round her, each from where it is (ADR-0116, ADR-0111); silent there too (G-1985).
+    hearHovers(audio.hover, session.sim, renderer.cameraTargetTransform, session.running);
     if (session.preparing !== loadingPainted) {
       loadingPainted = session.preparing;
       if (loadingPainted) return;
@@ -265,8 +267,6 @@ const loop = new FixedStepLoop(browserClock, {
     const body = player ? session.sim.player() : undefined;
     const step = body ? playerFootstep(session.sim.domain, body) : undefined;
     if (player) audio.setListener({ position: player.position, yaw: player.yaw, speed: player.speed, footfalls: renderer.footfalls.take(), ...(step ? { step } : {}) });
-    // The repulsors' hum of the cars on them round her, each from where it is (ADR-0116, ADR-0111).
-    if (player) audio.hover.set({ position: player.position, yaw: player.yaw, speed: player.speed }, hoversHeard(session.sim, player.position));
     // The driven car's telemetry, a developer's mode (ADR-0097 §3), with the frame drawn.
     if (telemetry) feedTelemetry(telemetry, session.sim);
     // A frame waits for the GPU to catch up (G-029); the reference still is drawn as it comes.

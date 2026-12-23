@@ -43,12 +43,26 @@ export interface BootParams {
    * reference frame has it too, so the NPR snapshot does not depend on downloads.
    */
   readonly models: string | null;
+  /**
+   * `?look=kreska,okna,wieze,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
+   * the ink, the rooms behind the windows, the skyline's towers and the fronts of 2077. `full` leaves the fronts out
+   * until P3a is accepted. Null: the player's look.
+   */
+  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
   /** `?audio=off`: the pure synth, no recorded sounds. */
   readonly recordedAudio: boolean;
 }
 
 const REFERENCE_SEED = 42;
 const MODELS_MANIFEST = "./models/manifest.json";
+
+/** The trial look's parts in `?look=`, or null when it names none. */
+const lookOf = (value: string | null): BootParams["look"] => {
+  const parts = value?.split(",") ?? [];
+  const on = (part: string) => parts.includes(part) || parts.includes("full");
+  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), facades: parts.includes("elewacje") };
+  return look.ink || look.rooms || look.towers || look.facades ? look : null;
+};
 
 /** Reads the address's query (`location.search`); a value it does not know is as if it were not there. */
 export const bootParams = (search: string): BootParams => {
@@ -69,6 +83,7 @@ export const bootParams = (search: string): BootParams => {
     cover: oneOf(["low", "high"], params.get("cover")),
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
+    look: lookOf(params.get("look")),
     recordedAudio: params.get("audio") !== "off",
   };
 };

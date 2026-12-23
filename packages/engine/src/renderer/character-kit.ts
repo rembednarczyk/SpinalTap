@@ -111,9 +111,12 @@ export class CharacterKit {
     const w = appearance.weapons;
     // A baton or blade in hand swings and guards instead of aiming (ADR-0019); so do bare fists, the
     // melee slot with nothing in it (ADR-0125).
+    const was = `${rig.melee}${rig.fists}`;
     rig.fists = w.active === "melee" && (w.melee === null || w.melee === "fists");
     rig.melee = w.active === "melee";
     rig.blade = rig.melee && w.melee === "blade";
+    // The fists or the weapon the blow under way was thrown with went: it is over (ADR-0125 4b2a).
+    if (was !== `${rig.melee}${rig.fists}`) rig.swing = null;
     this.held.set(id, w[w.active]);
     this.rigs.set(id, rig);
     // Only the character the camera follows has an empty hand (`holdInView`, also when the camera

@@ -1,12 +1,13 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Scene, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, MeshClass, Scene, Skeleton, TransformNode, Vector3, VertexBuffer, VertexData } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { type CharacterDescriptor, CharacterViews } from "../src/renderer/character-views";
+import { buildPlate } from "../src/renderer/model-apron";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
 import { readModelFile, serveModels } from "./game-models";
 
@@ -163,5 +164,25 @@ describe("the ballistic vest on a model (G-870)", () => {
     }
     // Skinned with the model, not hung on a bone.
     for (const [id] of who) expect(scene.getMeshByName(`e${id}-vest-plate`)!.skeleton, `e${id}`).not.toBeNull();
+  });
+
+  it("takes over the shoulders the cloth that faces in at the neck only while it faces up 0.4 or more", () => {
+    // A strip of cloth on the shoulder of a 1.7 m figure, its normals to the centre line, `up` of them upwards.
+    const straps = (up: number): number => {
+      const scene = new Scene(new NullEngine());
+      const cloth = new MeshClass("cloth", scene);
+      const strip = [0.055, 1.36, -0.02, 0.065, 1.36, -0.02, 0.06, 1.36, 0.02];
+      const data = new VertexData();
+      // The figure's height and centre line come from every vertex: feet, crown, and the strip's mirror image.
+      data.positions = [...strip, ...strip.map((v, i) => (i % 3 === 0 ? -v : v)), 0, 0, 0, 0, 1.7, 0];
+      data.normals = Array.from({ length: 8 }, () => [-Math.sqrt(1 - up * up), up, 0]).flat();
+      data.indices = [0, 1, 2];
+      data.applyToMesh(cloth);
+      cloth.skeleton = new Skeleton("bones", "bones", scene);
+      cloth.metadata = { toonSource: { source: { part: "torso" } } };
+      return buildPlate(scene, "plate", [cloth], new TransformNode("body", scene))?.getTotalIndices() ?? 0;
+    };
+    expect([straps(0.3), straps(0.39)]).toEqual([0, 0]);
+    expect([straps(0.41), straps(0.9)].every((n) => n > 0)).toBe(true);
   });
 });
