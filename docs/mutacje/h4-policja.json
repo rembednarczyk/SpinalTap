@@ -1,0 +1,104 @@
+{
+ "opis": "H4 (ADR-0116): podział police-call-system.ts bez zmiany zachowania; każda zmiana kolejności, zejścia z planszy, powrotu na trasę i strażnika left zapala siatkę śladów",
+ "testy": [
+  "packages/sim/test/police-unit-golden.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "kolejność: PIT przed krokiem jednostki",
+   "plik": "packages/sim/src/systems/police-call-system.ts",
+   "tekst": "      stepUnit(ctx, player, u, dt);\n      // Level 3 after her car: its bumper into her rear corner (stage 6e), drawn up to it first (stage 6f).\n      if (stepPit(ctx, u) === \"free\") stepApproach(ctx, u);\n",
+   "zamiana": "      if (stepPit(ctx, u) === \"free\") stepApproach(ctx, u);\n      stepUnit(ctx, player, u, dt);\n"
+  },
+  {
+   "nazwa": "kolejność: załoga idzie przed klipami przy drzwiach",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "    stepCrewActs(ctx, u, body, dt);\n    crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));\n",
+   "zamiana": "    crewWalk(ctx, u, body, parked, keepsCrew(ctx.state.domain.flags, u));\n    stepCrewActs(ctx, u, body, dt);\n"
+  },
+  {
+   "nazwa": "kolejność: jednostki od najwyższego id",
+   "plik": "packages/sim/src/systems/police-call-system.ts",
+   "tekst": "a.id - b.id",
+   "zamiana": "b.id - a.id"
+  },
+  {
+   "nazwa": "goOff bez release",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "if (!watched(ctx, player, here)) return release(ctx, u);\n  // On",
+   "zamiana": "if (!watched(ctx, player, here)) return;\n  // On"
+  },
+  {
+   "nazwa": "stepUnit bez release",
+   "plik": "packages/sim/src/systems/police-call-system.ts",
+   "tekst": "return release(ctx, u);",
+   "zamiana": "return;"
+  },
+  {
+   "nazwa": "release zostawia flagę pościgu",
+   "plik": "packages/sim/src/systems/police-dispatch.ts",
+   "tekst": "  lowerFlag(ctx, joinedFlag(u.id));\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "release bez disembody",
+   "plik": "packages/sim/src/systems/police-dispatch.ts",
+   "tekst": "  if (e) disembody(ctx, e);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "stepBody bez disembody",
+   "plik": "packages/sim/src/systems/police-unit-body.ts",
+   "tekst": "if (was && !near && !watched(ctx, player, here)) disembody(ctx, was);\n  else if",
+   "zamiana": "if"
+  },
+  {
+   "nazwa": "left bez strażnika: goesUnseen bez left",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "u.stage === \"return\" && u.left < 0;",
+   "zamiana": "u.stage === \"return\";"
+  },
+  {
+   "nazwa": "left bez strażnika: goesUnseen bez etapu",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "u.stage === \"return\" && u.left < 0;",
+   "zamiana": "u.left < 0;"
+  },
+  {
+   "nazwa": "left bez strażnika: goOff nie zostawia znaku",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "  u.left = TILL_UNSEEN;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "tabela: engage bez warunków obławy",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "step: standing(secure)",
+   "zamiana": "step: stand"
+  },
+  {
+   "nazwa": "tabela: remount bez czekania na załogę",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "step: standing(runDown, (ctx, { u, body }, parked) => crewIn(ctx, u, body, parked, u.left <= -CREW_WAIT))",
+   "zamiana": "step: stand"
+  },
+  {
+   "nazwa": "recall: along nie wraca do zera",
+   "plik": "packages/sim/src/systems/police-stages.ts",
+   "tekst": "[u.path, u.along, u.stuck, u.aside, u.blocked] = [again.path, 0, 0, 0, 0];",
+   "zamiana": "[u.path, u.stuck, u.aside, u.blocked] = [again.path, 0, 0, 0];"
+  },
+  {
+   "nazwa": "SHORT_OF_HER 8 → 4",
+   "plik": "packages/sim/src/systems/police-dispatch.ts",
+   "tekst": "const SHORT_OF_HER = 8;",
+   "zamiana": "const SHORT_OF_HER = 4;"
+  },
+  {
+   "nazwa": "SHORT_OF_HER 8 → 24",
+   "plik": "packages/sim/src/systems/police-dispatch.ts",
+   "tekst": "const SHORT_OF_HER = 8;",
+   "zamiana": "const SHORT_OF_HER = 24;"
+  }
+ ]
+}
