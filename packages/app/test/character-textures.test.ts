@@ -137,6 +137,15 @@ describe("the setting", () => {
       expect(settingsToSave(next, DEFAULT_SETTINGS, DEFAULT_SETTINGS)).toEqual(next);
     }
   });
+
+  it("is written down with whatever else the player changed under the address's own textures", () => {
+    const saved: SettingsVm = { ...DEFAULT_SETTINGS, characterTextures: "standard" };
+    const inForce: SettingsVm = { ...saved, characterTextures: "light" };
+    const next: SettingsVm = { ...inForce, musicVolume: 0.35 };
+    expect(settingsToSave(next, inForce, saved)).toEqual({ ...saved, musicVolume: 0.35 });
+    expect(settingsToSave({ ...next, characterTextures: "standard" }, inForce, saved)).toEqual({ ...saved, musicVolume: 0.35 });
+    expect(settingsToSave({ ...saved, characterTextures: "light", musicVolume: 0.35 }, saved, saved)).toEqual({ ...saved, characterTextures: "light", musicVolume: 0.35 });
+  });
 });
 
 describe("loadCast", () => {
