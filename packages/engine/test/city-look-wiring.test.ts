@@ -1,6 +1,7 @@
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import type { Effect } from "@babylonjs/core/Materials/effect";
 import type { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { EntityId } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { RawTexture } from "../src/babylon";
 import { TODAY_LOOK, shownLook } from "../src/npr/city-look";
@@ -92,6 +93,18 @@ describe("the trial look on its way to the programs", () => {
       expect(compiled(todays)).not.toMatch(word);
       for (const art of [inked, todays]) expect(/^#define SHADED$/m.test(compiled(art))).toBe(on);
     }
+  });
+
+  it("tells a neon sign that comes into the game that it is a light, with the ink on", () => {
+    const sign = (look: RendererOptions["look"]) => {
+      const r = nullRenderer(look ? { look } : {});
+      r.spawn(7 as EntityId, { kind: "neon", size: { x: 2, y: 1, z: 0.1 }, color: "#ffb000", facing: "z-" }, { position: { x: 0, y: 3, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
+      const { stage } = r as unknown as { stage: Stage };
+      return stage.scene.getMaterialByName("e7-mat")!.pluginManager?.getPlugin("LightMark") ?? null;
+    };
+    expect(sign(FULL)).not.toBeNull();
+    expect(sign(undefined)).toBeNull();
+    expect(sign({ ...FULL, ink: false })).toBeNull();
   });
 
   it("sets the ink's uniforms each time the pass is drawn, and none of them in the player's game", () => {

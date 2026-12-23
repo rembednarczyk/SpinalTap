@@ -5,7 +5,7 @@ import { NIGHT_RIG } from "../src/npr/lighting";
 import { INK, INK_MARK, INK_READ, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
-import { type Value, glslProgram, preprocess } from "./glsl-functions";
+import { type Value, functionText, glslProgram, preprocess } from "./glsl-functions";
 
 /** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-functions.ts`) over drawn-up buffers. */
 
@@ -88,6 +88,23 @@ describe("the painted ink (ADR-0143)", () => {
     // Half a step inside each limit and half a step outside.
     expect([INK_READ.world + 0.002, INK_READ.world - 0.002, INK_READ.figure + 0.002, INK_READ.figure - 0.002, INK_READ.tinge + 0.002].map(kind)).toEqual([0, 1, 1, 0, 0]);
     for (const [at, by] of INK_READ.mixes) for (const side of [-1, 1]) expect([kind(at + side * (by - 0.002)), kind(at + side * (by + 0.002))], `${at}`).toEqual([1, 2]);
+  });
+
+  it("reads the mark of one pixel, also where a line's step ends between two", () => {
+    // At 1080 lines a ring is a pixel and a half: the filter would mix the light at 7 with the wall at 8 into another mark.
+    const marks = Array.from({ length: 16 }, (_, x) => (x < 8 ? INK_MARK.glow : 1));
+    const filtered = (uv: Value): number => {
+      const x = (uv as number[])[0]! * 16 - 0.5;
+      const [low, part] = [Math.floor(x), x - Math.floor(x)];
+      return marks[low]! * (1 - part) + marks[Math.min(low + 1, 15)]! * part;
+    };
+    for (const defines of [[PAINTED_INK], [PAINTED_INK, "SHADED"]]) {
+      const program = glslProgram(functionText(preprocess(LINE_ART_FRAGMENT, defines), "float markAt("), [], { texture2D: (_, uv) => [0, 0, 0, filtered(uv!)] });
+      for (const x of [2, 6.6, 7.4, 7.9, 8.1, 8.6, 12]) {
+        const mark = program.call("markAt", [[x / 16, 0.5]], { texel: [1 / 16, 1 / 16], textureSampler: 0, colorSampler: 0 }).value;
+        expect(mark, `${x}`).toBe(marks[Math.floor(x)]);
+      }
+    }
   });
 
   it("leaves the wall clean behind a passer-by who stands by it, seen from 10 and from 15 m", () => {
@@ -385,11 +402,8 @@ describe("the painted ink (ADR-0143)", () => {
     // Two pixels in, where the frame has no room for the line: gone from four centimetres back near, from half a hundredth of
     // the distance far off.
     const inner = (d: number, back: number) => (frame(back, d), line(1, 0, 2));
-    const [least, near] = INK.face;
-    expect(inner(5, near * 0.95)).toBe(1);
-    expect(inner(5, near * 2.1)).toBe(0);
-    expect(inner(16, 16 * least * 0.95)).toBe(1);
-    expect(inner(16, 16 * least * 2.1)).toBe(0);
+    expect([0.035, 0.085].map((back) => inner(5, back))).toEqual([1, 0]);
+    expect([0.075, 0.17].map((back) => inner(16, back))).toEqual([1, 0]);
   });
 
   it("thins out where lines stand on every side of a pixel, far off only, so nets of cables do not run into a blot", () => {
