@@ -1,11 +1,14 @@
 import type { AppearanceDescriptor, GarmentMeshId } from "@seki/core";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { type AbstractMesh, Matrix, Quaternion, type Scene, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { type AbstractMesh, Matrix, type Mesh, MeshClass, Quaternion, type Scene, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import { OUTLINE_WIDTH } from "../src/npr/outline";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { buildHeroine } from "../src/renderer/characters";
+import { ADD_ONS } from "../src/renderer/garment-addons";
 import { GarmentAssets } from "../src/renderer/garment-assets";
 import { GarmentDresser } from "../src/renderer/garment-dress";
+import { drawnMeshes } from "../src/renderer/hair-under";
+import { fitHat } from "../src/renderer/hat-shell";
 import { Loadouts } from "../src/renderer/loadout";
 import { type CharacterModelManifest, type CharacterModelSpec, IMPORTED_OUTLINE_WIDTH, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
 import { HumanoidRetarget } from "../src/renderer/model-rig";
@@ -60,8 +63,8 @@ const triangles = (m: AbstractMesh): Tri[] => {
   return Array.from({ length: idx.length / 3 }, (_, t): Tri => [p(idx[t * 3]!), p(idx[t * 3 + 1]!), p(idx[t * 3 + 2]!)]);
 };
 
-/** Height in metres over the helmet's rim, read off the drawn shell itself: the plane of its open edge. */
-const overRim = (helmet: AbstractMesh): ((world: Vector3) => number) => {
+/** The points of the helmet's rim in its own space, read off the drawn shell itself: its open edge. */
+const rimOf = (helmet: AbstractMesh): Vector3[] => {
   const key = (p: Vector3) => p.asArray().map((x) => Math.round(x * 1e5)).join();
   const edges = new Map<string, { n: number; at: Vector3 }>();
   for (const tri of triangles(helmet))
@@ -72,9 +75,15 @@ const overRim = (helmet: AbstractMesh): ((world: Vector3) => number) => {
       edges.set(e, { n: (edges.get(e)?.n ?? 0) + 1, at: a });
     });
   // The shell has two faces, so an edge inside it is drawn four times and its open edge twice.
-  const world = helmet.computeWorldMatrix(true);
-  const rim = [...edges.values()].filter((e) => e.n === 2).map((e) => Vector3.TransformCoordinates(e.at, world));
+  const rim = [...edges.values()].filter((e) => e.n === 2).map((e) => e.at);
   expect(rim.length).toBeGreaterThan(20);
+  return rim;
+};
+
+/** Height in metres over the plane of the helmet's rim. */
+const overRim = (helmet: AbstractMesh): ((world: Vector3) => number) => {
+  const world = helmet.computeWorldMatrix(true);
+  const rim = rimOf(helmet).map((p) => Vector3.TransformCoordinates(p, world));
   const [a, b, c] = [0, 1, 2].map((k) => rim[Math.floor((k * rim.length) / 3)]!) as [Vector3, Vector3, Vector3];
   const up = Vector3.Cross(b.subtract(a), c.subtract(a)).normalize();
   if (up.y < 0) up.scaleInPlace(-1);
@@ -118,7 +127,7 @@ describe("hair under a helmet (G-2015)", () => {
     const top = Math.max(...cut.map(over));
     // Cut a millimetre up inside the shell: no strip over the rim, and no gap of bare skin under it.
     expect(top).toBeLessThan(0.002);
-    expect(top).toBeGreaterThan(0);
+    expect(top).toBeGreaterThan(0.0008);
     const key = (p: Vector3) => p.asArray().map((x) => Math.round(x * 1e4)).join();
     const left = new Set(cut.map(key));
     expect(whole.filter((p) => over(p) < 0 && !left.has(key(p)))).toEqual([]);
@@ -211,11 +220,32 @@ describe("hair under a helmet (G-2015)", () => {
     });
   });
 
+  it("cuts a file's hair once for every figure of it and every time the helmet goes on", async () => {
+    const scene = modelScene();
+    const materials = new ToonMaterials(scene);
+    const library = new ModelLibrary(scene, materials);
+    const cuts: unknown[][][] = [];
+    for (const scale of [1.03, 0.93, 0.93]) {
+      const rig = buildHeroine(scene, materials, "hero");
+      const model = await library.instantiate({ preset: "importedCharacter", ...HAIR.kaito, scale }, `m${cuts.length}`);
+      const dresser = new GarmentDresser(scene, materials, () => undefined, new GarmentAssets(scene, materials), () => null);
+      const reads = vi.spyOn(MeshClass.prototype, "getVerticesData");
+      dresser.dress(rig, "hero", wearing("helmet"), { meshes: model.meshes, anchors: { head: HumanoidRetarget.create(rig, model.root, model.prefix)!.anchor("head", "h")! }, fit: 1 });
+      const hairReads = reads.mock.contexts.filter((m) => toonSourceOf(m as Mesh)?.source.part === "hair").length;
+      reads.mockRestore();
+      expect(hairReads > 0).toBe(cuts.length === 0);
+      const cut = drawnMeshes(model.meshes).filter((m) => !model.meshes.includes(m));
+      expect(cut.length).toBeGreaterThan(0);
+      cuts.push(cut.map((m) => [m.getIndices(), m.getVertexBuffer(VertexBuffer.PositionKind)!.getData()]));
+    }
+    for (const cut of cuts) cut.forEach((of, i) => of.forEach((data, k) => expect(data).toBe(cuts[0]![i]![k])));
+  });
+
   // One of each file, a case each: the scene of one model goes before the next is loaded.
-  const files = [GAME.heroine!, GAME.cast.kaito!, ...Object.values(GAME.pools).flat()].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i);
+  const files = [GAME.heroine!, ...Object.values(GAME.cast), ...Object.values(GAME.pools).flat()].filter((s, i, all) => all.findIndex((o) => o.url === s.url) === i);
 
   it.each(files.map((spec) => [spec.url, spec] as const))("holds the skull of %s", async (url, spec) => {
-    const { loadouts, rig, model, helmet } = await figure(spec);
+    const { loadouts, rig, model, hair, helmet } = await figure(spec);
     loadouts.set(rig, wearing("helmet"), "hero");
     const over = overRim(helmet());
     const toShell = Matrix.Invert(helmet().computeWorldMatrix(true));
@@ -227,6 +257,42 @@ describe("hair under a helmet (G-2015)", () => {
     const closest = Math.min(...under) * helmet().scaling.x * 1000;
     expect(closest).toBeGreaterThan(1);
     if (url === GAME.heroine!.url) expect(closest).toBeLessThan(4);
+    // No gap behind the head either (G-2029): 49 mm of it on Kaito with the helmet sized by the figure's height.
+    const drawnHair = hair().flatMap(drawn);
+    const behind = [...skin, ...drawnHair].filter((p) => Math.abs(over(p)) < 0.012).map((p) => Vector3.TransformCoordinates(p, toShell)).filter((p) => Math.abs(p.x) < 0.025);
+    const gap = (Math.min(...behind.map((p) => p.z)) - Math.min(...rimOf(helmet()).map((p) => p.z))) * helmet().scaling.x * 1000;
+    expect(gap).toBeLessThan(18);
+  });
+
+  it("sizes the helmet by the head and measures a file's head once (G-2029)", async () => {
+    const shell = ADD_ONS.helmet.hat!;
+    const dressed = async (spec: CharacterModelSpec) => {
+      const { scene, rig, model } = await figure(spec);
+      return { scene, model, anchor: HumanoidRetarget.create(rig, model.root, model.prefix)!.anchor("head", "hero-head")! };
+    };
+    const [seki, kaito, long] = [await dressed(HAIR.seki), await dressed(HAIR.kaito), await dressed(HAIR.civilian)];
+    const fit = (f: typeof seki) => fitHat(f.anchor, shell, f.model.meshes, 9);
+    // Seki's helmet stays: the size it had by her height and the back within 4 mm, held by the hair beside its middle.
+    expect(fit(seki).size).toBeCloseTo(0.902, 2);
+    expect(fit(seki).back).toBeGreaterThan(0.97);
+    expect(fit(seki).back).toBeLessThan(1);
+    // A head taller, with a skull of the same size and short hair at the nape.
+    expect(fit(kaito).size).toBeCloseTo(0.904, 2);
+    expect(fit(kaito).back).toBeLessThan(0.8);
+    // Hair down the back fills the helmet's own depth, and draws it no deeper.
+    expect(fit(long).back).toBe(1);
+    expect(fitHat(seki.anchor, shell, [], 9)).toMatchObject({ size: 9, back: 1 });
+
+    // Another figure of the same file, a child's scale: no vertex is read again.
+    const library = new ModelLibrary(seki.scene, new ToonMaterials(seki.scene));
+    const both = await Promise.all([1, 0.74].map((scale) => library.instantiate({ preset: "importedCharacter", ...HAIR.kaito, scale }, `k${scale}`)));
+    const [grown, child] = both.map((model, i) => ({ scene: seki.scene, model, anchor: HumanoidRetarget.create(buildHeroine(seki.scene, new ToonMaterials(seki.scene), `r${i}`), model.root, model.prefix)!.anchor("head", `h${i}`)! })) as [typeof seki, typeof seki];
+    const first = fit(grown);
+    const reads = child.model.meshes.map((m) => vi.spyOn(m as Mesh, "getVerticesData"));
+    const second = fit(child);
+    expect(second.size / first.size).toBeCloseTo(0.74, 5);
+    expect(second.back).toBe(first.back);
+    for (const r of reads) expect(r).not.toHaveBeenCalled();
   });
 
   it("inks the helmet as thin as the model, and changes neither the rig's helmet nor the visor", async () => {

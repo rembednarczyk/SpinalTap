@@ -2,6 +2,7 @@ import type { AbstractMesh, Scene } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import { handsInSight, handsViewOf } from "./character-lod";
 import type { CharacterRig } from "./characters";
+import { drawnMeshes } from "./hair-under";
 import type { Loadouts } from "./loadout";
 import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
@@ -321,7 +322,7 @@ export class CharacterModels {
     const ratio = retarget.headHeight / (rig.head.position.y || 1);
     const fit = Number.isFinite(ratio) && ratio > 0 ? Math.min(1.25, Math.max(0.8, ratio)) : 1;
     const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model }, at.wearing.look, at.donors);
-    for (const m of model.meshes) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
+    for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     this.dressed.set(rig, { model, url: at.url, retarget, springs, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
@@ -337,7 +338,7 @@ export class CharacterModels {
     if (!this.builtLeftHold.has(rig)) this.builtLeftHold.set(rig, rig.leftHold);
     rig.leftHold = null;
     // The gun in the model's hand and the garment add-ons on its bones.
-    this.deps.loadouts.setModel(rig, { retarget, meshes: model.meshes });
+    this.deps.loadouts.setModel(rig, { retarget, meshes: model.meshes, hat: worn.hat });
   }
 
   /** Detaches a model, resets its pose and keeps it for the next character of the same look. */

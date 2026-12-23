@@ -37,10 +37,10 @@ export const disposeModelScenes = (): void => {
   for (const engine of engines.splice(0)) engine.dispose();
 };
 
-/** The game's own model files, served from disk to `fetch`. */
+/** The game's own model files, and the garments' beside them (ADR-0086), served from disk to `fetch`. */
 export const serveModels = (): void => {
   vi.stubGlobal("fetch", (url: string) => {
-    const b = readModelFile(url);
+    const b = readModelFile(url.replace(/^\.\/garments\//, "../garments/"));
     return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
   });
 };
