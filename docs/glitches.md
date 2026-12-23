@@ -4098,7 +4098,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1520 Efekt heat w rendererze nie włącza się po wczytaniu pościgu
 - Ważność: S4 · Zasięg: gra wczytana z heat > 0
 - Opis: packages/app/src/main.tsx:388 gameplayFx({kind:'heat'}) bierze heat tylko z HeatChanged, jak HeatHud przed G-1515; po wczytaniu pościgu efekt pewnie się nie włącza (niepomierzone). Podpowiedzi hints.ts/hint-sync.ts po wczytaniu raczej celowo bez zmian. Znalezisko G-1515.
-- Status: zgłoszone (18.12)
+- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone (18.12)
 - Pakiet właściciela: app
 - Podział na paczki 22.12: naturalne miejsce naprawy to HudSync.reset (jak przy overdrive); #2001 już scalony, więc idzie razem z następnym zleceniem w tym pliku.
 
@@ -5798,19 +5798,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1990 Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej gry
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: loadAsync po await bezwarunkowo woła restore (packages/app/src/controllers/save-controller.ts:170-178); quitToTitle unieważnia tylko ekran ładowania (session-flow.ts:92-98). Przyciski w death-screen.tsx:17, 20 i pause-menu.tsx:44 nie patrzą na busy. To samo start-save-controller.ts:37-48, które podczas zapisu nie ustawia busy. Okno to czas odczytu z IndexedDB. Nieodtworzone. Plan H1: etap P4.
-- Status: zgłoszone
+- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-1993 Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzyczasie
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: tiles.bring(stop).then(ride) czyta sim() dopiero po dojściu kafli (packages/app/src/controllers/metro-controller.ts:114, 124); reset zwalnia kafle, ale nie unieważnia obietnicy (156-168). Poza kioskiem symulacja odrzuca bilet z toastem i dźwiękiem odmowy, przy kiosku pobiera opłatę i rusza (packages/sim/src/world/metro-ride.ts). Wąskie okno, nieodtworzone. Plan H1: etap P4.
-- Status: zgłoszone
+- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-1994 Komunikat „Autozapis” ze starej gry pojawia się w nowej
 - Ważność: S4 · Zasięg: wczytanie, nowa gra, wyjście do tytułu
 - Opis: flush woła view.saved() po await bez sprawdzenia gry (packages/app/src/controllers/autosave-controller.ts:140), a reset (94-101) nie unieważnia trwającego zapisu. Nieodtworzone. Plan H1: etap P4.
-- Status: zgłoszone
+- Status: w PR (23.12, H1 P3 i P4); wcześniej: zgłoszone
 - Pakiet właściciela: app
 
 ### G-1995 Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skanerem
