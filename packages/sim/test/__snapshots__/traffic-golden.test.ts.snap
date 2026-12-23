@@ -22,11 +22,11 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > a load, and her jum
 
 exports[`the traces of the street's traffic (ADR-0133, H5) > a patrol on its beat (seed 1) 1`] = `
 {
-  "cars": "50 at most, 52 came, 52 went",
-  "events": "DamageDealt 1, Disturbance 1, Landed 1, PlayerDied 1",
-  "hashes": "978a5309b7e6",
-  "seen": "stood 0, held 0, stopped by a shot 0, fleeing 0, guests 0, aside 0.00 left 0.00 right",
-  "steps": 300,
+  "cars": "67 at most, 77 came, 12 went",
+  "events": "Disturbance 1",
+  "hashes": "36a663c1c3bf cd480d99e665",
+  "seen": "stood 171, held 0, stopped by a shot 180, fleeing 180, guests 177, aside 0.00 left 0.00 right",
+  "steps": 330,
 }
 `;
 

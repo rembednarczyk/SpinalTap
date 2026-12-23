@@ -378,27 +378,37 @@ export const siren = (seed: number): Golden => {
   });
 };
 
-/** A patrol on its beat among the street's traffic, she walking on before it. */
+/**
+ * Grafa's patrol on its beat among the street's traffic, Tessen wary of her: it comes up behind her, sees her and keeps
+ * behind her, no faster than its watch lets it (`cap`); then a shot by it, which frightens the street's cars and not its crew.
+ */
 export const patrol = (seed: number): Golden => {
   const { unit } = patrolBeats().find((b) => TRAFFIC_ROUTES[b.route] === ROUTE)!;
-  const at = lanePose(ROUTE, 0, 7);
-  const sim = street(seed, at.x, at.z, at.yaw);
-  const find = (): Car | undefined => carsOf(sim).find((v) => v.vehicle.patrol !== null);
-  const stand = (s: number): void => {
-    const p = lanePose(ROUTE, s, 7);
+  const save = eight();
+  const sim = loadOf({ ...save, seed, domain: { ...save.domain, reputation: { ...save.domain.reputation, tessen: -30 } } });
+  // The first minute its timetable has it with the lane before it.
+  const due = (k: number): number => patrolAt(seed, unit, { seconds: sim.clock.seconds + k * 60 }).s;
+  const k = Array.from({ length: 60 }, (_, i) => i).find((i) => due(i) > 60 && due(i) < ROUTE.length - 240)!;
+  if (k > 0) sim.enqueue({ type: "wait", minutes: k });
+  sim.step();
+  const find = (): Car | undefined => carsOf(sim).find((v) => v.vehicle.patrol?.unit === unit && TRAFFIC_ROUTES[v.vehicle.route] === ROUTE);
+  const stand = (s: number, right: number): void => {
+    const p = lanePose(ROUTE, s, right);
     teleportPlayer(sim, ground(p.x, p.z, 0.05), p.yaw);
   };
-  for (let i = 0; i < seconds(20) && !find(); i++) {
-    const { s } = patrolAt(seed, unit, sim.clock);
-    if (i % 30 === 0) stand(Math.min(ROUTE.length, s + 25));
-    sim.step();
-  }
+  stand(due(0) + 60, 7);
+  for (let i = 0; i < seconds(10) && !find(); i++) sim.step();
   const p = find();
   if (!p) throw new Error("no patrol on its beat");
-  return play(sim, 5, (i) => {
-    if (i === 0) stand(p.vehicle.s + 25);
-    if (i !== seconds(3)) return;
+  return play(sim, 5.5, (i) => {
+    if (i === 0) stand(p.vehicle.s + 30, 0);
+    if (i !== seconds(4)) return;
+    // What the scene is for: she lives, the patrol is on the street by her and keeping behind her, a car of the street by it.
     const { position, id } = sim.player()!;
+    const by = (v: Car): boolean => Math.hypot(v.position.x - position.x, v.position.z - position.z) < 40;
+    if (sim.session.gameOver || find() !== p || !by(p)) throw new Error("no patrol by her at the shot");
+    if (p.vehicle.patrol!.cap === Infinity) throw new Error("the patrol does not keep behind her");
+    if (!carsOf(sim).some((v) => !v.vehicle.patrol && by(v))) throw new Error("no car by her at the shot");
     sim.bus.emit("Disturbance", { kind: "gunshot", at: { ...position }, radius: 60, sourceId: id });
   });
 };
