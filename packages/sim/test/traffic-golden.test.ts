@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { createTrafficSystem } from "../src/systems/traffic-system";
 import { tenOClock } from "./police-crew-scene";
-import { RUSH, bendPairs, comings, crossingPairs, eight, herCar, inHerWay, loaded, passersBy, patrol, rampAndRing, shots, siren, slowed, wreckNarrow, wreckTwoLanes } from "./traffic-golden-scenes";
+import { RUSH, bendPairs, between, comings, crossingPairs, eight, herCar, inHerWay, loaded, passersBy, patrol, rampAndRing, shots, siren, slowed, wreckNarrow, wreckTwoLanes } from "./traffic-golden-scenes";
 import type { Golden } from "./traffic-trace";
 
 /*
@@ -23,6 +23,7 @@ const SCENES: Readonly<Record<string, (seed: number) => Golden>> = {
   "the rush where the trolleybuses come in": RUSH.trolley,
   "the rush in a queue on the avenue": RUSH.avenue,
   "she in its lane, then beside it": inHerWay,
+  "she between two cars stood nose to tail": between,
   "she on Alchemia's ramp, then the end of the deptak's ring": rampAndRing,
   "passers-by before its nose": passersBy,
   "a wreck, a lane beside to go round by": wreckTwoLanes,

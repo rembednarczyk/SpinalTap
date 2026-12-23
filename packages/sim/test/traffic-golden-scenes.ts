@@ -173,6 +173,28 @@ export const inHerWay = (seed: number): Golden => {
   });
 };
 
+/** She between two cars stood nose to tail, both holding the one behind to a standstill at once: it is she who is named, and it sounds its horn. Then she stands in its footprint, and it pushes her out. */
+export const between = (seed: number): Golden => {
+  const lane = TRAFFIC_ROUTES[RADZIWILLOWSKA]!;
+  const near = lanePose(lane, 200, 9);
+  const sim = street(seed, near.x, near.z, near.yaw + Math.PI);
+  const cars = some(sim, 2) as [Car, Car];
+  sim.setTraffic("low");
+  const [front, back] = cars;
+  const nose = 200 + back.vehicle.half.l;
+  return play(sim, 4, (i) => {
+    if (i === 0) {
+      put(back, RADZIWILLOWSKA, 200, 0);
+      put(front, RADZIWILLOWSKA, nose + 2 + front.vehicle.half.l, 0, { panic: { kind: "stop", left: 1e6 } });
+    }
+    if (i === 0 || i === seconds(3)) {
+      const her = lanePose(lane, i === 0 ? nose + 1 : nose - 0.2, 0.3);
+      teleportPlayer(sim, ground(her.x, her.z), her.yaw + Math.PI);
+    }
+    alone(sim, cars);
+  });
+};
+
 /** She stands on Alchemia's ramp, walls either side of the car coming down (ADR-0074); then a car comes to the end of the deptak's ring, in her sight on round it, out of it gone (G-1008). */
 export const rampAndRing = (seed: number): Golden => {
   const ramp = laneOf("alchemia-p1:in");

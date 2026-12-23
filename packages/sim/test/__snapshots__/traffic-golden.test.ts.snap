@@ -90,6 +90,16 @@ exports[`the traces of the street's traffic (ADR-0133, H5) > passers-by before i
 }
 `;
 
+exports[`the traces of the street's traffic (ADR-0133, H5) > she between two cars stood nose to tail (seed 1) 1`] = `
+{
+  "cars": "8 at most, 137 came, 129 went",
+  "events": "InteractionFocusChanged 2, VehicleHorned 1",
+  "hashes": "a7ff125ceb46",
+  "seen": "stood 480, held 181, stopped by a shot 240, fleeing 0, guests 480, aside 0.00 left 0.00 right",
+  "steps": 240,
+}
+`;
+
 exports[`the traces of the street's traffic (ADR-0133, H5) > she in its lane, then beside it (seed 1) 1`] = `
 {
   "cars": "8 at most, 561 came, 558 went",
