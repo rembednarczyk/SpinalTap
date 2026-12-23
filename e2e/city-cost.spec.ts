@@ -39,3 +39,32 @@ test("the city's cost, a part out at a time", async ({ browser }, info) => {
   writeFileSync(join(out!, "liczby.json"), `${JSON.stringify({ counts, line, errors }, null, 2)}\n`);
   await page.close();
 });
+
+test("the run from its address to the line to copy", async ({ browser }, info) => {
+  const run = process.env.CITY_COST_RUN;
+  test.skip(!out || !run, "CITY_COST_OUT and CITY_COST_RUN (miasto, wyglad) not set");
+  test.setTimeout(1_500_000);
+  mkdirSync(out!, { recursive: true });
+  const page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width: 806, height: 327 } });
+  const errors: string[] = [];
+  const pages: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("framenavigated", (f) => pages.push(f.url()));
+  await page.goto(`/?quality=high&models=off&crowd=off&traffic=off&koszt=${run}`);
+  const panel = page.locator('[data-testid="city-cost"]');
+  await panel.waitFor({ timeout: 180_000 });
+  writeFileSync(join(out!, `${run}-start.txt`), await panel.innerText());
+  await page.waitForFunction(
+    (last) => {
+      const root = document.querySelector<HTMLElement>('[data-testid="city-cost"]');
+      return root !== null && /Gotowe|Done/.test(root.innerText) && (!last || location.search.includes(last));
+    },
+    run === "wyglad" ? "krok=6" : "",
+    { timeout: 1_400_000, polling: 1000 },
+  );
+  await page.screenshot({ path: join(out!, `${run}-koniec.png`) });
+  const line = await panel.getAttribute("data-line");
+  const state = await page.evaluate(() => window.__seki!.state());
+  writeFileSync(join(out!, `${run}.json`), `${JSON.stringify({ line, text: await panel.innerText(), clock: state.clock, hp: state.hp, screen: state.screen, errors, pages }, null, 2)}\n`);
+  await page.close();
+});

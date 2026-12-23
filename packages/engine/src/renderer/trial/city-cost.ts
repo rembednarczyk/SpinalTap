@@ -1,4 +1,4 @@
-import { type AbstractMesh, RenderTargetTexture } from "../../babylon";
+import type { AbstractMesh } from "../../babylon";
 import { WET_PROBE_STRENGTH } from "../../npr/toon-environment";
 import type { BabylonRenderer } from "../babylon-renderer";
 import type { Stage } from "../stage";
@@ -71,7 +71,9 @@ export class CityCost {
     const { camera } = rig;
     const buffer = lineArt.geometryBuffer.getGBuffer();
     const every = buffer.refreshRate;
-    buffer.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+    // Never again, not `REFRESHRATE_RENDER_ONCE`: that one draws the buffer every frame for as long as any mesh in view is
+    // not ready for it, and in the city one never is.
+    buffer.refreshRate = Infinity;
     const shade = lineArt.contactShade;
     lineArt.setContactShade(false);
     const pass = lineArt.postProcess;

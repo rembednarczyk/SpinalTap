@@ -1,6 +1,6 @@
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import { describe, expect, it, vi } from "vitest";
-import { MeshClass } from "../src/babylon";
+import { MeshClass, RenderTargetTexture } from "../src/babylon";
 import { WET_PROBE_STRENGTH } from "../src/npr/toon-environment";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
 import type { Stage } from "../src/renderer/stage";
@@ -13,7 +13,10 @@ const world = () => {
   const renderer = nullRenderer({}, { quality: "high" });
   const { stage } = renderer as unknown as { stage: Stage };
   // One buffer, as in the browser: the fixture makes a new one at every call.
-  const buffer = { refreshRate: 1, textures: [] };
+  const buffer = new RenderTargetTexture("gbuffer", 16, stage.scene);
+  // As Babylon's own buffer: a rate of 0 asks every mesh whether it is ready, and one of the city's never is.
+  buffer.customIsReadyFunction = (_mesh, rate) => rate !== 0;
+  buffer.renderList = [new MeshClass("unready", stage.scene)];
   (renderer.lineArt!.geometryBuffer as unknown as { getGBuffer: () => unknown }).getGBuffer = () => buffer;
   // A null engine has one scaling: the switch's is kept here.
   let scaling = 1;
@@ -29,7 +32,11 @@ const world = () => {
   const seen = () => ({
     targets: [renderer.shadow.texture, renderer.shadow.movingTexture].map((t) => stage.scene.customRenderTargets.indexOf(t)),
     shadow: (uniform(ground, "_vectors3", "shadowParams") as { z: number }).z,
-    buffer: buffer.refreshRate,
+    buffer: [1, 2, 3, 4].map(() => {
+      if (!buffer._shouldRender()) return false;
+      buffer.render();
+      return true;
+    }).slice(1),
     outline: stage.scene.getOutlineRenderer().enabled,
     chain: renderer.rig.camera._postProcesses.map((p) => p && `${p.name}×${p.samples}`),
     glow: stage.glow.isEnabled,
@@ -54,7 +61,7 @@ describe("the cost trial's switches", () => {
   const changed = (s: Seen) => (Object.keys(whole) as (keyof Seen)[]).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(whole[k]));
 
   it("starts from a frame with every part in it", () => {
-    expect(whole).toMatchObject({ shadow: 0.9, buffer: 1, outline: true, glow: true, wet: [WET_PROBE_STRENGTH, 1] });
+    expect(whole).toMatchObject({ shadow: 0.9, buffer: [true, true, true], outline: true, glow: true, wet: [WET_PROBE_STRENGTH, 1] });
     expect(Math.min(...whole.targets)).toBeGreaterThanOrEqual(0);
     expect(drawn(whole).length).toBeGreaterThan(4);
   });
@@ -76,7 +83,7 @@ describe("the cost trial's switches", () => {
 
   it("stops the geometry buffer and takes the line art with its shade off the camera; the next pass takes the multisampling", () => {
     const s = without("ink");
-    expect([s.buffer, changed(s)]).toEqual([0, ["buffer", "chain"]]);
+    expect([s.buffer, changed(s)]).toEqual([[false, false, false], ["buffer", "chain"]]);
     expect(drawn(s).some((p) => p!.startsWith("line-art") || p!.startsWith("contact"))).toBe(false);
     expect(drawn(s).length).toBeGreaterThan(2);
     const samples = (p: string | null | undefined) => p?.split("×")[1];
