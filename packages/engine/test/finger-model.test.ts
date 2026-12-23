@@ -44,12 +44,13 @@ const SOURCE = {
 const OFF = 15;
 
 const FIGURES = [
-  { url: "seki.vrm", who: { kind: "heroine" } as CharacterDescriptor },
-  { url: "civilian.vrm", who: { kind: "npc", preset: "civilian", cast: "mei" } as CharacterDescriptor },
+  { name: "seki.vrm", url: "seki.vrm", who: { kind: "heroine" } as CharacterDescriptor },
+  { name: "a passer-by, civilian.vrm", url: "civilian.vrm", who: { kind: "npc", preset: "civilian", cast: "mei" } as CharacterDescriptor },
+  { name: "a child, civilian.vrm", url: "civilian.vrm", who: { kind: "npc", preset: "civilian", cast: "nao" } as CharacterDescriptor },
 ] as const;
 
 describe("the fingers of the models as in their clips (G-2017)", () => {
-  it.each(FIGURES)("$url: standing, walking and running each finger is bent as in the source, within 15 degrees", async ({ url, who }) => {
+  it.each(FIGURES)("$name: standing, walking and running each finger is bent as in the source, within 15 degrees", async ({ url, who }) => {
     const { scene, views, ready } = fingerStage(1);
     views.spawn(1, who, STAND);
     // The heroine with nothing in her hands (the prologue).
