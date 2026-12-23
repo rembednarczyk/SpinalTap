@@ -100,3 +100,10 @@ Pomysł użytkownika (22.12): „W razie mocnego dociążenia maszyny w pełnej 
 
 ## Konsekwencje
 - Kierunek dotyczy miasta. Postacie idą swoim torem (ADR-0132, ADR-0142), a P2 sprawdza je razem na jednym zrzucie.
+
+### Projekt nadbudów (23.12, szkic poza grą)
+Pliki: `proby/gen22/nadbudowy/` na gałęzi `proby/generator-22-12` (`projekt.md`, `brief-budowa.md`, arkusze).
+- Pomiar dzisiejszych: w 187 z 392 domów z nadbudową (48%) warstwa jest szersza od niższej albo wystaje bez podpory; 108 domów ma `rise` i bryłę zderzeń, a na obrazie nic.
+- Osiem typów z powodem istnienia: Arkada, Gołębnik, Warsztat, Kapsuły (wpasowane), Nawis, Jarzmo, Akwedukt, Wodociąg (przytłaczające); mniejsze domy dostają taras albo osprzęt. Każda część nośna ma nazwę i kontrolę podparcia, wysięg nad ulicę do 0,95 m.
+- Najpierw dziewięć domów za `?look=elewacje` po P3a-2, potem reszta miasta w wersji do 145 trójkątów (szacunek +12 tys. wierzchołków przy zapasie 32 830).
+- **Do poprawy przed budową:** nocą nadbudowy giną w czerni, a we wzorze użytkownika żyją światłem oranżerii i łuków. Nowa zasada: ciemne ściany i jedno skupione „serce” światła na dom, co najmniej dwa domy z dziewięciu ciche.
