@@ -32,7 +32,7 @@ Woda zachowuje się jak prawdziwa (miejsce, ciemnienie, odbicie, deszcz), a jest
 ### 3. Odbicia według jakości (ADR-0036)
 - **low (telefon):** bez sondy; strefa „mokro” i pasy odbić neonów przycięte do maski. Zero nowych wywołań rysowania i siatek.
 - **medium:** sonda z korekcją paralaksy (rzut na prostopadłościan ulicy), więc neon odbija się pod szyldem; Fresnel w stojącej wodzie.
-- **high:** sonda jak w medium. Własne odbicie w przestrzeni ekranu (SSR) skreślone (decyzja użytkownika 22.12).
+- **high:** sonda jak w medium. Własne odbicie w przestrzeni ekranu (SSR) znów dopuszczone, w próbie P1c ADR-0143 (niżej).
 
 ### 4. Deszcz i czas
 - Kręgi od kropli (animowana mapa normalnych z atlasu klatek) tylko w stojącej wodzie i tylko w deszczu; bez deszczu lekka zmarszczka.
@@ -46,7 +46,8 @@ Woda zachowuje się jak prawdziwa (miejsce, ciemnienie, odbicie, deszcz), a jest
 - **Wysychanie:** mokrość liczy pogoda (`wetnessAt`, `packages/core/src/world/weather.ts:106`, 1,5 h gry schnięcia; #1204, ADR-0112). Ta część etapu 3 jest zrobiona.
 - **Część etapu 2 już działa:** sonda odbija się tylko w stojącej wodzie i mocniej pod małym kątem (`graze = 0,25 + 0,75 × (1 − n·v)³`). Lampy mają osobne pasy odbić (`lampStreaks`).
 - **Brak:** korekcji paralaksy, więc neon odbija się w złym miejscu; kręgów od kropli; rozbryzgu pod stopą. Krople deszczu na ziemi są tylko na `high` (`atmosphere.ts:453`, 900 cząstek, zasięg 9 m).
-- Własne SSR wody jest skreślone (decyzja użytkownika 22.12).
+- **SSR znów dopuszczone (użytkownik, 22.12, późniejsza decyzja):** „Możemy odkreślić decyzję jeśli ułatwi wdrożenie wizji”. Wcześniej tego dnia było skreślone, bo nie miało budżetu i jest drogie na telefonie. SSR Babylona nadal odpada (nie czyta materiałów toon), ale kreska na `medium` i `high` liczy już głębię i normalne (`packages/engine/src/npr/line-art.ts`), z których może korzystać własny przebieg. Na `low` tych danych nie ma, więc telefon zostaje przy smugach.
+- Etapy 2a, 2b i 2c realizuje P1c ADR-0143.
 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |

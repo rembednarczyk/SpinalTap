@@ -10,8 +10,9 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 
 ## Zasady wspólne
 - **Wersja zapisu.** Na main jest 69. Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
-- **Złoty hash.** Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
-- **Rozmowa przed startem:** H4 i H5 (decyzja użytkownika 22.12). Bez decyzji są H2, H7, H11, H12, H13 i H15, więc nie ma ich w tabeli.
+- **Złoty hash (od 23.12 zgoda ogólna na przyjęte zmiany i naprawy z rejestru, `docs/decyzje.md`).** Wcześniej: Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
+- **H4 zrobione 23.12 (#2038):** cztery moduły, siatka 15 zapisów krok po kroku. Dług na później: to samo zerowanie „nowej drogi” jednostki jest napisane trzy razy (`police-stages.ts`, `police-pursuit.ts`, `police-block.ts`); siatka nie widzi jazdy bez załogi (dokłada ją H5) ani ustawienia blokady z drugiej strony (`lineUp(..., false)`).
+- **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. H2, H7, H11, H12, H13 i H15 dzielimy, gdy blokują zaplanowaną pracę (zgoda 23.12).
 - **Glitche obok:** G-1391 odblokowuje H4, 0116 6l i 0131 5a; G-079 odblokowuje 0062 D1 i 0111 3e; G-1982 odblokowuje 0107 E4b.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u.
 
@@ -59,7 +60,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 40 | 4 | 0057 E2c | raport czasu startu w CI | S | E2a | engine/ui/tools |
 | 41 | 5 | 0116 6m | wzrok nad dachem auta (G-1390) | S | nic, może iść od razu | sim |
 | 42 | 5 | 0116 6n | śliska jezdnia (G-1939) | S | nic, może iść od razu; zgoda na hash jest | sim |
-| 43 | 5 | 0116 H4 | podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” (G-1391), rozmowa z użytkownikiem przed startem | sim |
+| 43 | 5 | 0116 H4 | **zrobione 23.12 (#2038)**: podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” (G-1391) | sim |
 | 44 | 5 | 0116 6i | tempo pościgu (G-1839) i zwalnianie we mgle | M | H4, 0136 4a; zgoda na hash tempa jest | sim |
 | 45 | 5 | 0116 6j | we mgle bez strzałów z okna | S | 6i | sim |
 | 46 | 5 | 0116 6k | przeczesywanie ulic | M | H4 | sim |
@@ -74,7 +75,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 55 | 5 | **0140 E1** | **wyróżnik 3:** Bronka przy wózku, sceny 1 i 2 | S | 0101 2a | sim i `narrative` |
 | 56 | 5 | **0140 E2** | sceny 3 i 4 | S | 0140 E1 | sim i `narrative` |
 | 57 | 6 | 0133 P2b3 | 10% agresywnych cywilów | S | dwie poprawki z ADR-u | sim |
-| 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania | M | 0136 etap 1, rozmowa z użytkownikiem przed startem | sim |
+| 58 | 6 | 0133 H5 | podział ruchu bez zmiany zachowania; przejmuje przeniesienie `pushOut` z 0136 etapu 1 | M | H4 (PR #2038) | sim |
 | 59 | 6 | 0133 P3a | klasa drogi i znaki w tablicy tras | M | nic | engine/ui/tools (`tools`) i sim |
 | 60 | 6 | 0133 P3b | pierwszeństwo, ronda, suwak | L | H5, P3a | sim |
 | 61 | 6 | 0133 P3c | światła na skrzyżowaniach | L | P3b | sim i engine |
@@ -225,3 +226,9 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).
+
+## Dopisane 23.12 (decyzja użytkownika, za rzeczami umówionymi)
+- „Poprzednio” na ekranie wczytania (0057), zawsze z dziennika, bez nowych pól zapisu.
+- Uraza gangu w dzielnicy na ekranie (0141, razem z E1).
+- Cicha trasa w GPS, omija kamery i patrole (0106).
+- Pokoje pamiętające ślady działań (0099, po W8).

@@ -33,21 +33,48 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
 | P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek | M | P1 |
 | P2 | włączenie P1 i P1b dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1, P1b |
+| P1c | **mokra ulica**: bruk i jezdnia odbijają witryny, szyldy i lampiony jak w wizji, z kołami światła lamp na wierzchu. Próba kilku dróg (odbicie liczone z płaszczyzny fasad, drugi przebieg sceny w niskiej rozdzielczości; własne odbicia w przestrzeni ekranu z głębi liczonej dla kreski, dopuszczone przez użytkownika 22.12, tylko `high` i `medium`; na telefon smugi witryn i szyldów) z kosztem | M | P1; pomiar na telefonie |
 | P3 | **elewacje 2077**: kamienice i bloki dostają nowe wersje elewacji (okna z ościeżem, balkony, gzymsy, attyki, sieć stiukowa, portale, nadbudowy). Szkice przyjęte przez użytkownika 22.12. Najpierw Krakowskie przy klinice, potem dzielnica po dzielnicy | L | projekt z pomiarem kosztu; nie czeka na P2 |
 | P4 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | P3 na tych dwóch budynkach |
 | P5 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
+| P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | P3a |
+| P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
+
+**Bramka zgodności z wizją (22.12).** Użytkownik zapytał, czy gra będzie wyglądała jak wizja. Porównanie wizji, gry i próby P1 z tych samych kamer pokazało, że P1 zmienia mało, a plan nie obejmował mokrego bruku, drzew ani widoku na dachy; stąd P1c, P3g i P3h (propozycja orkiestratora).
+- Po każdym etapie powstaje ten sam arkusz: wizja, gra przed, gra po, z kamer `zdobienia`, `prog`, `dachy` i `mega`. Dostaje go użytkownik.
+- Niezależna osoba ocenia w skali 0 do 10: detal elewacji, mokrą ulicę, światło i mrok, kreskę i fakturę farby, zieleń, plan daleki. Każda cecha poniżej 7 dostaje zadanie albo zapisany powód odstępstwa.
+- **Płaskość (pytanie użytkownika, 22.12):** „czy wtedy to zachowa klimat tego co było na wizji czy może go spłaszczyć?”. Wizja stoi na tych samych obrysach i wysokościach z mapy gry (`proby/wizja/extract.mjs`), więc same obrysy jej nie spłaszczają. Spłaszczyć mogą: mały relief elewacji, gładkie nadbudowy do czasu P3b, zabytki bez nowych brył (147 budynków, głównie Stare Miasto) i uproszczenia na telefonie. Arkusz dostaje siódmą cechę, głębię i sylwetkę, z progiem 7; nadbudowy 9 domów przy klinice wchodzą zaraz po P3a-2, a nie po całym P3a.
+- **Zabytki (użytkownik, 22.12):** „Tak, zgadzam się na warstwę 2077 na zabytkach”. Zasady w „Warstwa 2077 na zabytkach”.
+- Miasto przy klinice nie jest uznane za gotowe, dopóki każda cecha nie ma co najmniej 7. Świadome odstępstwa: mroczniej niż w wizji, dzisiejsze megabudowle, prawdziwe obrysy i zabytki.
 
 **Elewacje 2077 (P3), zasady:**
 - Elewacje niosą mrok z punktu 2 decyzji: ślady zużycia i ciemne piętra należą do każdej rodziny.
 - Budynek zostaje na swoim miejscu, z prawdziwym obrysem i wysokością. Zmienia się to, co widać na ścianach i dachu.
 - Wersję wybiera ziarno budynku i cechy z danych mapy (epoka, wysokość, funkcja, dzielnica), więc jest stała między uruchomieniami. Najważniejsze budynki fabuły dostają projekt własny.
-- Zabytki i budowle z przepisów (`mapcity/landmarks`) zachowują prawdziwy wygląd; dostają tylko kreskę, okna i światło.
+- Zabytki i budowle z przepisów (`mapcity/landmarks`) zachowują prawdziwy wygląd; dostają kreskę, okna, światło i zdejmowalną warstwę 2077 (niżej).
 - Kolizje, drzwi, szyldy, osłony i dojścia zostają bez zmian; elementy wystające wiszą nad głową gracza.
 
 - Projekt z rodzinami, regułami i kosztem: [plany/elewacje-2077.md](../plany/elewacje-2077.md). Dziesięć rodzin: Grzebień, Wielki porządek, Koronka, Kapsuła, Fala (Krakowskie), Sieć, Ganek (Stare Miasto), Płyta (bloki), Dom, Hala; własne projekty kliniki, Neon Koi, Ramen, Kusuri, Pachinko i Hotelu Vanilla.
-- Etap P3a (14 budynków przy klinice) dzieli się na trzy PR-y: P3a-1 ściana i parter, P3a-2 dach i budynki fabuły, P3a-3 malunek i ślady zużycia (po P1). Dalej: P3b reszta Krakowskiego i nadbudowy, P3c Stare Miasto, P3d targ i Podzamcze, P3e zachód Krakowskiego i Plac Litewski, P3f Czechówka, Podwale, doki.
+- Etap P3a (14 budynków przy klinice) dzieli się na trzy PR-y: P3a-1 ściana i parter (zrobione 22.12, #2031, za `?look=elewacje`), P3a-2 dach i budynki fabuły, P3a-3 malunek i ślady zużycia (po P1). Dalej: P3b reszta Krakowskiego i nadbudowy, P3c Stare Miasto, P3d targ i Podzamcze, P3e zachód Krakowskiego i Plac Litewski, P3f Czechówka, Podwale, doki.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
+
+**Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
+- Przyczyna w kodzie (`vertical-plan.ts`, `planTiers`): wielkość, przesunięcie, rodzaj i kolor każdej warstwy są losowane osobno, warstwa bywa szersza od niższej bez podparcia i nie trzyma linii frontu ani osi okien.
+- Nowa zasada: widoczna konstrukcja nośna, oś i linia frontu kamienicy, jedna rodzina i paleta na budynek, dach i ślady życia. Dwa rodzaje: wpasowane (1–3 piętra) i przytłaczające (4–8 pięter, wielka konstrukcja, jeden motyw, mało świateł).
+- Wysokość bryły z symulacji (`rise`) i odstęp 5 m od zabytków zostają, więc złoty hash się nie zmienia.
+- **Wzór układu (użytkownik, 22.12):** „Ten układ ze screena powyżej jest świetny, ma dużą warstwowość i angażuje”, o dachach i ulicy z wizji (`proby/gen22/nadbudowy/wzor-uzytkownika.png`). Sześć warstw od gracza w głąb: kable i lampiony; gzyms, szczyty i szyldy; ciemny dach ze świecącą oranżerią lub tarasem; wyższe, węższe piętro stalowe; maszty, zbiorniki i reklamy; dalekie wieżowce i niebo. W kadrze ulicy i dachów ma być czytelnych co najmniej 5 z 6 (próg orkiestratora), a niezależny oceniający liczy je na arkuszu zgodności z wizją.
+- Kolejność: projekt z rysunkiem i krytyką, potem 9 domów przy klinice po P3a-2, za `?look=elewacje`, potem reszta miasta z tego samego zestawu.
+
+**Warstwa 2077 na zabytkach (użytkownik, 22.12):** prawdziwa bryła, wysokość i historyczny detal zostają nietknięte. Klimat dokłada osobna warstwa, którą w świecie gry dałoby się zdjąć: rusztowania i siatki, kable, lampiony, hologramy, światło neonów na murze, mokry bruk pod nim. Szczegóły niżej to propozycja orkiestratora:
+- **Wariacje (użytkownik, 22.12):** „I na trochę wariacji przy zabytkach aby pasowały do nowego stylu pełna moc - myślę, że dodadzą unikatowości”. Łagodzi zdanie o nietkniętym detalu: wolno zmienić detal, materiał, kolor i światło oraz dodać stałe elementy z 2077. Zostają: miejsce, obrys, główna bryła i znak, po którym zabytek poznaje się od razu.
+  - Miara (propozycja): jedna wyraźna wariacja na zabytek plus drobne; osoba znająca Lublin rozpoznaje go z ulicy bez podpisu.
+  - Kurator wpisuje każdą wariację do `docs/topografia.md` jako odstępstwo zamierzone.
+- Warstwa stoi na gruncie, na własnych podporach albo na sąsiednich domach; stałe elementy tylko jako wariacja; herby, portale i napisy pozostają odsłonięte.
+- Sylwetka zabytku i jego znak rozpoznawczy (hełm, attyka, wieża) mają być czytelne z ulicy, za dnia i nocą. Kurator topografii potwierdza, że obrys i główna bryła się nie zmieniły.
+- Każdy ważny zabytek (Brama Krakowska, Brama Grodzka, Trybunał, zamek, katedra) dostaje własny pomysł z powodem w świecie gry. Pozostałe z 147 zachowanych budynków biorą warstwę z rodziny.
+- Miejsca kultu i pamięci: bez reklam i hologramów handlowych; tylko światło, kable i ślady czasu.
+- Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika.
 
 **Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
 
@@ -63,5 +90,20 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - `skyline.ts` ma 490 linii przy limicie 500, więc shader trzeba wydzielić.
 - W samej wizji noc wyszła jaśniejsza niż w grze i zniknęły koła światła na bruku. Tego nie przenosimy.
 
+## Plan zapasowy na przeciążenie: Advanced impostors
+Pomysł użytkownika (22.12): „W razie mocnego dociążenia maszyny w pełnej mocy mam jeszcze pomysł na podejście Advanced impostors - ale narazie zostawiam to jako podpowiedź w razie przeciążenia jak będzie trzeba redukować - rzucam pomysł”. Nie rusza żadnej pracy sam z siebie. Reszta sekcji to ocena orkiestratora, bez pomiaru w grze.
+- **Co to jest:** daleki obiekt zastępuje płaski obraz z wielu kierunków, z zapisaną głębią i normalnymi, więc nadal reaguje na światło i kreskę.
+- **Kiedy sięgnąć:** etap przekracza budżet klatki albo trójkątów w `tools/perf-budgets.json`, a pomiar wskazuje geometrię w dali. Gdy wąskim gardłem są wypełnianie ekranu albo post-process, impostory nie pomogą.
+- **Kolejność zastosowania:** rzeczy nieruchome i drobne z daleka (nadbudowy i ich osprzęt, drzewa z P3g, warstwa 2077 na zabytkach), potem dalekie rzędy kamienic. Megawieże na horyzoncie są już impostorami (ADR-0051, ADR-0067).
+- **Tłum na końcu:** wyliczenie z projektu tłumu (ADR-0132 E9) mówi, że przy ok. 30 osobach zysk jest mały, a obrazy zajmują ok. 15 MiB i drugie tyle z normalnymi.
+- **Do sprawdzenia przy próbie:** pamięć tekstur (limity 300 MiB i 100 MiB na telefonie), ciągłość kreski i koloru na granicy podmiany, brak skoku przy marszu i obrocie, czas wypiekania.
+
 ## Konsekwencje
 - Kierunek dotyczy miasta. Postacie idą swoim torem (ADR-0132, ADR-0142), a P2 sprawdza je razem na jednym zrzucie.
+
+### Projekt nadbudów (23.12, szkic poza grą)
+Pliki: `proby/gen22/nadbudowy/` na gałęzi `proby/generator-22-12` (`projekt.md`, `brief-budowa.md`, arkusze).
+- Pomiar dzisiejszych: w 187 z 392 domów z nadbudową (48%) warstwa jest szersza od niższej albo wystaje bez podpory; 108 domów ma `rise` i bryłę zderzeń, a na obrazie nic.
+- Osiem typów z powodem istnienia: Arkada, Gołębnik, Warsztat, Kapsuły (wpasowane), Nawis, Jarzmo, Akwedukt, Wodociąg (przytłaczające); mniejsze domy dostają taras albo osprzęt. Każda część nośna ma nazwę i kontrolę podparcia, wysięg nad ulicę do 0,95 m.
+- Najpierw dziewięć domów za `?look=elewacje` po P3a-2, potem reszta miasta w wersji do 145 trójkątów (szacunek +12 tys. wierzchołków przy zapasie 32 830).
+- **Do poprawy przed budową:** nocą nadbudowy giną w czerni, a we wzorze użytkownika żyją światłem oranżerii i łuków. Nowa zasada: ciemne ściany i jedno skupione „serce” światła na dom, co najmniej dwa domy z dziewięciu ciche.

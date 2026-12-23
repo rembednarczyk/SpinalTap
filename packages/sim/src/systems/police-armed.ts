@@ -9,7 +9,7 @@ import { weaponShown } from "../world/player-weapon";
 import { type Ganger, lenientTo } from "./ai/ganger-perception";
 import { patrolSees } from "./crime-system";
 import { report } from "./crime-report";
-import { stopHer } from "./police-call-system";
+import { stopHer } from "./police-dispatch";
 import { crewWitness } from "./police-sight";
 
 /*
