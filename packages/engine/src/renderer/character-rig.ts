@@ -75,6 +75,8 @@ export interface CharacterRig {
   meleeGrip: { readonly turn: Quaternion; readonly weight: number } | null;
   /** The melee swing being played, or null. */
   swing: Swing | null;
+  /** Blows of the combo it threw as an NPC (`Swing.nth`). */
+  blows: number;
   /** 0..1 guard pose, eased towards the transform's guard. */
   guard: number;
   /** `time` when bare fists last parried a blow (ADR-0125 etap 3, “Outward Block”); absent before. */
@@ -149,6 +151,8 @@ export interface Swing {
   /** A blow outside the combo (ADR-0125 4b2a), with its own clip (`move-clips.ts`); `own`: the player's. */
   readonly move?: MeleeMove;
   readonly own?: boolean;
+  /** An NPC's blow of the combo: how many it threw before this one (`npcBlowClip`, ADR-0125 4b2b1). */
+  readonly nth?: number;
   /** Begun off the ground, set by the first frame of the move. */
   air?: boolean;
 }

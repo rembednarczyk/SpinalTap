@@ -71,6 +71,7 @@ const finish = (
     blade: false,
     meleeGrip: null,
     swing: null,
+    blows: 0,
     guard: 0,
     stagger: 0,
     staggerTotal: 0,
