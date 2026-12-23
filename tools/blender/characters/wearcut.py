@@ -5,7 +5,7 @@ cloth runs over a hollow of the body and does not repeat it. `bodybuild.py`'s fi
 """
 import numpy as np
 from scipy.ndimage import gaussian_filter1d, map_coordinates
-from scipy.spatial import ConvexHull, cKDTree
+from scipy.spatial import cKDTree
 
 STEP = .01  # metres between the levels of a table
 TURNS = 72
@@ -20,26 +20,35 @@ def crossing(p, t, y):
     return (p[ends[:, 0]] * (1 - k) + p[ends[:, 1]] * k)[:, [0, 2]]
 
 
+def spanned(rows):
+    """Each column over the rows as a taut line runs over it: the least hollow-free curve from the first row to the last."""
+    out, n = rows.copy(), len(rows)
+    for i in range(n):
+        for k in range(i + 2, n):
+            part = np.arange(1, k - i)[:, None] / (k - i)
+            out[i + 1:k] = np.maximum(out[i + 1:k], rows[i] * (1 - part) + rows[k] * part)
+    return out
+
+
 class Obrys:
-    def __init__(self, p, t, low, high, axis, ease, slack):
-        """Levels `low` to `high` round `axis(y)` = (x, z), by default the levels' own middles; `ease(y)` metres of room; `slack(way)`: how fast cloth hung from above may come in."""
+    def __init__(self, p, t, low, high, axis, ease, slack, over=None):
+        """Levels `low` to `high` round `axis(y)` = (x, z), by default the levels' own middles; `ease(y)` metres of room;
+        `slack(way)`: how fast cloth hung from above may come in; `over(way)`: how much of a hollow
+        between two levels it spans, 1 as a taut line would. A level is kept as how far it reaches in each direction."""
         self.low = low
         self.ys = np.arange(low, high + STEP / 2, STEP)
-        if axis is None:
-            mid = gaussian_filter1d([crossing(p, t, y)[:, 1].min() / 2 + crossing(p, t, y)[:, 1].max() / 2 for y in self.ys], 4, mode='nearest')
-            axis = lambda y: (0 * y, np.interp(y, self.ys, mid))
-        self.axis = axis
         ways = 2 * np.pi * np.arange(TURNS) / TURNS
         d = np.column_stack([np.sin(ways), np.cos(ways)])
-        rows = []
-        for y in self.ys:
-            hull = ConvexHull(crossing(p, t, y) - axis(y)).equations
-            across = d @ hull[:, :2].T
-            rows.append(np.where(across > 1e-6, -hull[:, 2] / np.maximum(across, 1e-6), np.inf).min(1) + ease(y))
-        r = np.array(rows)
-        for i in range(len(r) - 2, -1, -1):
-            r[i] = np.maximum(r[i], r[i + 1] - slack(ways) * STEP)
-        self.r = np.maximum(gaussian_filter1d(gaussian_filter1d(r, 2, axis=1, mode='wrap'), 2, axis=0, mode='nearest'), r - .004)
+        far = np.array([(crossing(p, t, y) @ d.T).max(0) + ease(y) for y in self.ys])
+        for i in range(len(far) - 2, -1, -1):
+            far[i] = np.maximum(far[i], far[i + 1] - slack(ways) * STEP)
+        if over:
+            far += over(ways) * (spanned(far) - far)
+        far = np.maximum(gaussian_filter1d(gaussian_filter1d(far, 1.5, axis=1, mode='wrap'), 2, axis=0, mode='nearest'), far - .003)
+        mid = gaussian_filter1d((far[:, 0] - far[:, TURNS // 2]) / 2, 4, mode='nearest')
+        self.axis = axis or (lambda y: (0 * y, np.interp(y, self.ys, mid)))
+        near = np.cos(ways[:, None] - ways)
+        self.r = np.array([np.where(near > .05, (reach - d @ np.array(self.axis(y))) / np.maximum(near, .05), np.inf).min(1) for y, reach in zip(self.ys, far)])
 
     def radius(self, way, y):
         at = [(np.asarray(y) - self.low) / STEP, np.asarray(way) % (2 * np.pi) / (2 * np.pi) * TURNS]
@@ -94,7 +103,7 @@ def trimmed(p, t, w, f):
                 ring.append(i)
             if v[i] * v[j] < 0:
                 ring.append(between(i, j))
-        if max(v[i] for i in tri) > 0 and len(ring) > 2:
+        if len(ring) > 2 and (max(v[i] for i in tri) > 0 or f(p[tri].mean(0)[None])[0] > 1e-5):
             rows += [[ring[0], ring[k], ring[k + 1]] for k in range(1, len(ring) - 1)]
     p, w, t = np.concatenate([p, extra_p]) if extra_p else p, np.concatenate([w, extra_w]) if extra_w else w, np.array(rows)
     used, t = np.unique(t, return_inverse=True)
@@ -130,8 +139,8 @@ def lent(p, skin, w, near=6):
     return np.einsum('nk,nkc->nc', share / share.sum(1, keepdims=True), w[k])
 
 
-def carried(q, p, t, w, near=24):
-    """The weights of the mesh (p, t, w) at the places of it nearest to the points q."""
+def nearest(q, p, t, near=24):
+    """(triangle, the shares of its corners) of the mesh's place nearest to each of the points q."""
     x = p[t]
     tri = cKDTree(x.mean(1)).query(q, k=near)[1]
     a, e0, e1 = x[tri, 0], x[tri, 1] - x[tri, 0], x[tri, 2] - x[tri, 0]
@@ -144,8 +153,32 @@ def carried(q, p, t, w, near=24):
     s, r = s / over, r / over
     k = np.linalg.norm(v - s[..., None] * e0 - r[..., None] * e1, axis=-1).argmin(1)
     i = np.arange(len(q))
-    share = np.column_stack([1 - s[i, k] - r[i, k], s[i, k], r[i, k]])
-    return np.einsum('nk,nkc->nc', share, w[t[tri[i, k]]])
+    return tri[i, k], np.column_stack([1 - s[i, k] - r[i, k], s[i, k], r[i, k]])
+
+
+def carried(q, p, t, w):
+    """The weights of the mesh (p, t, w) at the places of it nearest to the points q."""
+    k, share = nearest(q, p, t)
+    return np.einsum('nk,nkc->nc', share, w[t[k]])
+
+
+def cleared(p, t, skin, st, least, halves=False, rounds=6):
+    """The cloth (p, t) pushed out where the skin's points or the middles of its triangles `st` come nearer to its inner side than `least`;
+    with `halves` a leg is held against its own side's cloth alone, not against the other leg's beside it."""
+    q = np.concatenate([skin[np.unique(st)], skin[st].mean(1)])
+    p, mid = p.copy(), p[t].mean(1)[:, 0]
+    sides = [(q[side * q[:, 0] >= 0], t[side * mid >= -1e-9]) for side in (-1, 1)] if halves else [(q, t)]
+    for _ in range(rounds):
+        n, push = normals(p, t), np.zeros(len(p))
+        for own, over in sides:
+            k, share = nearest(own, p, over)
+            at, out = (np.einsum('nk,nkc->nc', share, x[over[k]]) for x in (p, n))
+            out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-12
+            short = least - ((at - own) * out).sum(1)
+            short[np.linalg.norm(at - own, axis=1) > .05] = 0
+            np.maximum.at(push, over[k].ravel(), (np.maximum(short, 0)[:, None] * (share > .1)).ravel())
+        p += n * push[:, None]
+    return p
 
 
 def bands(rings):

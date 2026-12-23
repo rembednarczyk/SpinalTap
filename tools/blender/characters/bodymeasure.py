@@ -118,6 +118,11 @@ def lengths(joints, crown):
             'barki': (joints['J_Bip_R_UpperArm'][0] - joints['J_Bip_L_UpperArm'][0] + 2 * ACROMION) * 100}
 
 
+def gait(joints):
+    """The span of the shoulders' joints to the hips', by which the engine picks a walk."""
+    return float(np.linalg.norm(joints['J_Bip_R_UpperArm'] - joints['J_Bip_L_UpperArm']) / np.linalg.norm(joints['J_Bip_R_UpperLeg'] - joints['J_Bip_L_UpperLeg']))
+
+
 def levels_of(body, uklad):
     """{level: (half width, front, back)} of the template's trunk."""
     out = {}

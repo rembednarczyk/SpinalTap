@@ -12,17 +12,21 @@ import copy
 import numpy as np
 
 from pngio import png_bytes
-from wearcut import Obrys, bands, carried, evened, lent, merged, normals, trimmed
+from wearcut import Obrys, bands, carried, cleared, evened, lent, merged, normals, trimmed
 
 SHIRT, TROUSERS, SHOES = (112, 124, 138), (62, 66, 78), (44, 42, 44)
-ROOM, LOOSE, SLEEVE = .012, .012, .012  # metres from the skin to the shirt at the shoulders, how much more at the hem, and at the cuff
-HANG, HANG_SIDE = .06, .25  # how fast the shirt comes in below the chest, in front and behind and at the sides: metres a metre of height
-SEAT, THIGH, LEG_HANG = .006, .024, .05  # the trousers' room at the belt and at the thigh, and how fast a leg comes in
+ROOM, LOOSE, SLEEVE = .012, .020, .012  # metres from the skin to the shirt at the shoulders, how much more at the hem, and at the cuff
+LEAST = .007  # metres the clothes are kept off the skin where they were evened or their net is coarse
+OVER = .75  # how much of a hollow in front and behind it spans
+HANG, HANG_SIDE = .10, .30  # how fast the shirt comes in below the chest, in front and behind and at the sides: metres a metre of height
+SEAT, THIGH, LEG_HANG = .012, .023, .08  # the trousers' room at the belt and at the thigh, and how fast a leg comes in
 CUFF, HEM = .62, .03  # the sleeve's end on the way to the elbow; the shirt's, metres under the hip's joint
-BELT, FORK, ANKLE = .075, .030, .075  # metres: the belt over the hip's joint, the fork under the skin's, the trousers' end over the floor
-OUTER, INNER = 11, 4  # points of a leg's ring from the front seam round to the back one, and between the legs
-RINGS = 10
-PIT, SPREAD = .10, 10  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
+BELT, FORK, ANKLE = .045, .030, .075  # metres: the belt over the hip's joint, the fork under the skin's, the trousers' end over the floor
+OUTER, INNER = 10, 3  # points of a leg's ring from the front seam round to the back one, and between the legs
+RINGS = 9
+PIT, SPREAD = .16, 60  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
+PINCH = .004  # metres the sleeve lies closer in the armpit, where a fold turns the room inside out
+FLAP = 80  # rounds that even the shirt's weights under the hips, so its hem does not split with the legs
 FADE = .03  # metres at the belt and at the ankle over which the skin passes to the trousers' weights
 GAP = .004  # metres from the middle to a leg's inner side
 
@@ -65,6 +69,13 @@ class Skora:
         return out
 
 
+def near_pits(p, at):
+    """1 in the armpits, 0 from `PIT` metres on."""
+    q = at['UpperArm']
+    pits = np.array([[side * (abs(q[0]) + .01), q[1] - .05, q[2]] for side in (-1, 1)])
+    return 1 - (np.linalg.norm(p[:, None] - pits, axis=-1).min(1) / PIT).clip(0, 1) ** 2
+
+
 def pattern(s):
     """(points, triangles, weights, the arms' share, how far along the sleeve) of the shirt on the template's own skin, its edges cut clean."""
     q = s.at
@@ -73,7 +84,7 @@ def pattern(s):
 
     def inside(p):
         ax = np.abs(p[:, 0])
-        collar = neck[1] + .004 + .75 * (p[:, 2] - neck[2]) - p[:, 1] + 3 * np.maximum(ax - .065, 0)
+        collar = neck[1] + .012 + .45 * (p[:, 2] - neck[2]) - p[:, 1] + 2 * np.maximum(ax - .055, 0)
         return np.minimum(np.minimum(p[:, 1] - hem, cuff - ax), collar)
     y, ax = s.p[:, 1][s.t], np.abs(s.p[:, 0][s.t])
     near = s.t[(y.min(1) > hem - .10) & (ax.max(1) < cuff + .10) & (y.max(1) < neck[1] + .08)]
@@ -81,21 +92,27 @@ def pattern(s):
     return p, t, rows[:, :-1], rows[:, -1], np.clip((np.abs(p[:, 0]) - joint) / (cuff - joint), 0, 1), np.flatnonzero(np.abs(inside(p)) < 1e-6)
 
 
-def shirt(s, cut, field):
-    """The points of the T-shirt on the body `s`: the pattern taken there by the `field` and let out."""
+def shirt(s, cut, field, legs):
+    """The points of the T-shirt on the body `s`: the pattern taken there by the `field` and let out, over the trousers `legs` too."""
     t, arm = cut.shirt_t, cut.arm
     p, q = field(cut.p), s.at
     arm_y, joint, hem = q['UpperArm'][1], abs(q['UpperArm'][0]), p[:, 1].min()
     pit = arm_y - .075
     trunk = s.t[s.arm[s.t].mean(1) < .5]
-    cloth = Obrys(s.p, trunk, hem - .01, arm_y, None, lambda y: ROOM + LOOSE * float(np.clip((pit - y) / (pit - hem), 0, 1)), lambda way: HANG + (HANG_SIDE - HANG) * np.sin(way) ** 2)
-    close = p + evened(p, t, normals(p, t), 3) * (ROOM + SLEEVE * cut.along)[:, None]
+    cloth = Obrys(s.p, trunk, hem - .01, arm_y, None, lambda y: ROOM + LOOSE * float(np.clip((pit - y) / (pit - hem), 0, 1)), lambda way: HANG + (HANG_SIDE - HANG) * np.sin(way) ** 2,
+                  lambda way: OVER * np.cos(way) ** 2)
+    n = evened(p, t, normals(p, t), 3)
+    close = p + n * (ROOM + SLEEVE * cut.along - PINCH * near_pits(p, q) * arm)[:, None]
     hung = cloth.on(cloth.way(p), np.clip(p[:, 1], hem, arm_y))
     side = np.clip(np.abs(p[:, 0]) / joint * 4 - 2, 0, 1)  # at the armpit the shirt keeps to the skin further down than between
     k = np.clip((arm_y - (arm_y - pit - .02) * side - p[:, 1]) / .05, 0, 1) * (1 - arm)
     k = (k * k * (3 - 2 * k))[:, None]
     out = close * (1 - k) + np.column_stack([hung[:, 0], p[:, 1], hung[:, 2]]) * k
-    return evened(p, t, out, 2, cut.edge)
+    out = evened(p, t, out, 2, cut.edge)
+    out += n * np.maximum(LEAST - ((out - p) * n).sum(1), 0)[:, None]
+    belt = cut.trousers_t[(legs[cut.trousers_t][:, :, 1] > hem + .005).all(1)]
+    out += evened(p, t, cleared(out, t, legs, belt, 2 * LEAST) - out, 4)  # first with a soft edge, then what is still short
+    return cleared(out, t, legs, belt, LEAST)
 
 
 def trousers(s):
@@ -104,7 +121,7 @@ def trousers(s):
     hip, top = q['UpperLeg'][1], q['UpperLeg'][1] + BELT
     trunk = s.t[s.arm[s.t].mean(1) < .5]
     skin_fork = .925 * hip
-    seat = Obrys(s.p, trunk, skin_fork + .012, top, None, lambda y: SEAT + (THIGH - SEAT) * float(np.clip((top - y) / BELT, 0, 1)) * .6, lambda way: 0 * way)
+    seat = Obrys(s.p, trunk, skin_fork + .012, top, None, lambda y: SEAT + (THIGH - SEAT) * float(np.clip((top - y) / (top - skin_fork), 0, 1)), lambda way: 0 * way)
     legs = {}
     for side in (-1, 1):
         axis = lambda y, side=side: tuple(np.interp(y, *zip(*sorted((q[k][1], side * abs(q[k][0]) if i == 0 else q[k][2]) for k in ('Foot', 'LowerLeg', 'UpperLeg')))) for i in (0, 2))
@@ -118,13 +135,13 @@ def trousers(s):
         return list(range(len(points) - len(rows), len(points)))
     half = np.linspace(np.pi, 0, OUTER)  # from the front seam round the left side to the back one
     seats = []
-    for y in np.linspace(top, skin_fork + .012, 4):
+    for y in np.linspace(top, skin_fork + .012, 5):
         left, right = (seat.on(side * half, np.full(OUTER, y)) for side in (-1, 1))
         seats.append((ring(left), ring(right[1:-1])))
     whole = [a + b[::-1] for a, b in seats]
     t, tubes = [], []
     front, back = points[seats[-1][0][0]], points[seats[-1][0][-1]]
-    crotch = ring([[0, fork + .022 * (2 * k - 1) ** 2, front[2] + (back[2] - front[2]) * k] for k in (np.arange(INNER) + 1) / (INNER + 1)])
+    crotch = ring([[0, fork + .022 * (2 * k - 1) ** 2, front[2] + (back[2] - front[2]) * k] for k in np.linspace(.08, .92, INNER)])
     t += bands(whole)
     turns = np.concatenate([half, -(np.arange(INNER) + 1) / (INNER + 1) * np.pi])
     for side, outer in ((-1, seats[-1][0]), (1, [seats[-1][0][0], *seats[-1][1], seats[-1][0][-1]])):
@@ -141,7 +158,10 @@ def trousers(s):
     out = (normals(p, t) * (p - [0, 0, q['UpperLeg'][2]]))[whole[1]][:, [0, 2]].sum()
     if out < 0:
         t = t[:, [0, 2, 1]]
-    return p, t
+    under = trunk[(s.p[trunk][:, :, 1] < top).all(1) & (s.p[trunk][:, :, 1] > ANKLE).all(1)]
+    out = cleared(p, t, s.p, under, LEAST, halves=True)
+    out[:, 0] = np.where(np.abs(p[:, 0]) < 1e-6, 0, np.sign(p[:, 0]) * np.maximum(np.sign(p[:, 0]) * out[:, 0], GAP))  # a leg stays on its side
+    return out, t
 
 
 class Kroj:
@@ -159,14 +179,14 @@ class Kroj:
         top, low, y = legs[:, 1].max(), legs[:, 1].min(), s.p[:, 1]
         lead = (np.clip((top - y) / FADE, 0, 1) * np.clip((y - low) / FADE, 0, 1) * skin)
         under = np.flatnonzero(lead)
-        q = s.at['UpperArm']
-        pits = np.array([[side * (abs(q[0]) + .01), q[1] - .05, q[2]] for side in (-1, 1)])
-        soft = 1 - (np.linalg.norm(s.p[:, None] - pits, axis=-1).min(1) / PIT).clip(0, 1) ** 2
+        soft = near_pits(s.p, s.at)
         self.skin_w = s.w + soft[:, None] * (evened(s.p, s.t, s.w, SPREAD) - s.w)
         self.skin_w[under] += lead[under, None] * (carried(s.p[under], legs, self.trousers_t, self.trousers_w) - s.w[under])
         self.under = (lead > 0) | (soft > 0)
         s.w, self.skin = self.skin_w, s
         self.p, self.shirt_t, self.shirt_w, self.arm, self.along, self.edge = pattern(s)
+        low = np.clip((s.at['Hips'][1] + .06 - self.p[:, 1]) / .08, 0, 1)[:, None]
+        self.shirt_w = self.shirt_w + low * (evened(self.p, self.shirt_t, self.shirt_w, FLAP) - self.shirt_w)
 
 
 def four(w):
@@ -217,7 +237,8 @@ def wear(body, uklad, cut, field):
     own = own[cut.under[s.back[own]]]
     for k, rows in (('JOINTS_0', bones), ('WEIGHTS_0', weights)):
         put(blob, glb, body.at[k], own, rows[s.back[own]])
-    made = [(old['Tops'][0], (shirt(s, cut, field), cut.shirt_t, cut.shirt_w), SHIRT), (old['Bottoms'][0], (trousers(s)[0], cut.trousers_t, cut.trousers_w), TROUSERS)]
+    legs, _ = trousers(s)
+    made = [(old['Tops'][0], (shirt(s, cut, field, legs), cut.shirt_t, cut.shirt_w), SHIRT), (old['Bottoms'][0], (legs, cut.trousers_t, cut.trousers_w), TROUSERS)]
     if sum(g[1].size for _, g, _ in made) > room:
         raise ValueError(f'ubranie: {sum(len(g[1]) for _, g, _ in made)} trójkątów, miejsca na {room // 3}')
     for q, garment, colour in made:

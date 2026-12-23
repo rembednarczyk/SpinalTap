@@ -3,7 +3,7 @@
     python3 -I tools/blender/characters/clothcheck.py --pozy poses.json FILE.vrm ...
 
 `poses.json` comes from `tools/character-preview/src/poses/poses.run.ts`: the matrices the engine gives the file's bones in standing,
-walking and running. A point of the skin under cloth at rest is out when, in a pose, it is ahead of every garment over it;
+walking and running. A point of the skin (or the middle of a triangle) under cloth at rest is out when, in a pose, it is ahead of every garment over it;
 the garment is looked for among the triangles next to the point at rest, so an arm swung into the shirt is not the shirt's fault.
 Only a point a ray leaves the body from counts: the skin folded away in the armpit of a hanging arm shows to nobody.
 """
@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 from bodymeasure import BODY  # noqa: E402
 from glb import Glb  # noqa: E402
 
-UNDER = .06  # metres: a garment further off the skin than this does not cover it
+UNDER = .10  # metres: a garment further off the skin than this does not cover it
 SHOWS = .001  # metres: skin less than this over the cloth is under the picture's outline
 SQUARE = .8  # the least share of the way to the cloth that is straight up from it
 WAYS = 64
@@ -49,26 +49,31 @@ class Ciuch:
         self.j, self.w = glb.array(at['JOINTS_0']).astype(int), glb.array(at['WEIGHTS_0']).astype(float)
         self.cover()
 
+    def spots(self, x):
+        """The values x of the points at the places looked at: every point of the skin and the middle of each of its triangles."""
+        t = self.tris['SKIN']
+        return np.concatenate([x[np.unique(t)], x[t].mean(1)])
+
     def cover(self):
-        """{garment: (points of the skin under it, their nearest triangles)}."""
-        skin = np.unique(self.tris['SKIN'])
+        """{garment: (numbers of the skin's places under it, their nearest triangles)}."""
+        skin, n = self.spots(self.p), self.spots(self.n)
         self.under = {}
         for kind, t in self.tris.items():
             if kind == 'SKIN':
                 continue
             x = self.p[t]
             tree = cKDTree(x.mean(1))
-            near, away = tree.query(self.p[skin], k=min(NEAR, len(t)))[1], np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
-            near, same = facing(near, away, self.n[skin])  # not the other leg's trousers, nor the sleeve across the armpit
-            off, square = signed(self.p[skin], x[near])
+            near, away = tree.query(skin, k=min(NEAR, len(t)))[1], np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
+            near, same = facing(near, away, n)  # not the other leg's trousers, nor the sleeve across the armpit
+            off, square = signed(skin, x[near])
             # the patch of cloth straight over the point, and not another panel beside it (the vest by the sleeve)
-            over = self.p[skin] + self.n[skin] * np.abs(off)[:, None]
-            near, _ = facing(tree.query(over, k=min(PATCH, len(t)))[1], away, self.n[skin])
+            over = skin + n * np.abs(off)[:, None]
+            near, _ = facing(tree.query(over, k=min(PATCH, len(t)))[1], away, n)
             neck = [i for i, n in enumerate(self.names) if n in ('J_Bip_C_Neck', 'J_Bip_C_Head')]
-            throat = (np.isin(self.j[skin], neck) * self.w[skin]).sum(1) > .5  # it leans over the collar's open front, in the template too
-            again, _ = signed(self.p[skin], x[near])
+            throat = self.spots((np.isin(self.j, neck) * self.w).sum(1)) > .5  # it leans over the collar's open front, in the template too
+            again, _ = signed(skin, x[near])
             inside = ~throat & (off <= .0005) & (again <= .0005) & (off > -UNDER) & square & same.any(1)
-            self.under[kind] = skin[inside], near[inside]
+            self.under[kind] = np.flatnonzero(inside), near[inside]
 
     def posed(self, bones):
         """The points under the engine's matrices (row vectors, metres, y up)."""
@@ -77,10 +82,11 @@ class Ciuch:
         return np.einsum('ij,ijk->ik', self.w, np.einsum('ik,ijkl->ijl', h, m[self.j]))[:, :3]
 
     def out(self, p, flip=1):
-        """How far (m) each covered point of the skin stands ahead of all the cloth over it: (points, metres)."""
-        best = np.full(len(p), np.inf)
+        """How far (m) each covered place of the skin (`spots`) stands ahead of all the cloth over it: (places, metres)."""
+        q = self.spots(p)
+        best = np.full(len(q), np.inf)
         for kind, (own, near) in self.under.items():
-            off, square = signed(p[own], p[self.tris[kind]][near], flip)
+            off, square = signed(q[own], p[self.tris[kind]][near], flip)
             best[own] = np.minimum(best[own], np.where(square, off, 0))  # past the hem is not through the cloth
         own = np.flatnonzero(np.isfinite(best))
         return own, best[own]
@@ -200,7 +206,7 @@ def seen(q, n, tri, mid):
 
 
 def showing(body, p, flip, least):
-    """(metres, point) of the furthest skin over cloth that shows, or None; points under `least` metres are not asked."""
+    """(metres, place) of the furthest skin over cloth that shows, or None; points under `least` metres are not asked."""
     own, off = body.out(p, flip)
     order = [k for k in np.argsort(-off) if off[k] > max(least, SHOWS)]
     if not order:
@@ -212,9 +218,9 @@ def showing(body, p, flip, least):
     for i in range(3):
         np.add.at(n, skin[:, i], face)
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    mid = tri.mean(1)
+    mid, at, n = tri.mean(1), body.spots(p), body.spots(n)
     for k in order:
-        if seen(p[own[k]], n[own[k]], tri, mid):
+        if seen(at[own[k]], n[own[k]] / np.linalg.norm(n[own[k]]), tri, mid):
             return float(off[k]), int(own[k])
     return None
 
@@ -226,7 +232,7 @@ def worst(body, frames):
         p = body.posed(bones)
         got = showing(body, p, mirrored(body, bones), best[0] / 100)
         if got:
-            best = got[0] * 100, i, body.p[got[1]].round(3).tolist()
+            best = got[0] * 100, i, body.spots(body.p)[got[1]].round(3).tolist()
     return best
 
 

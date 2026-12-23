@@ -8,21 +8,40 @@ bytes. `--baza`: another file on the same skeleton (the generator's head on the 
 """
 import argparse
 import os
-import struct
 import sys
-
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import karta  # noqa: E402
+
+
+def asked(argv):
+    """(the arguments, the card, what is wrong with it): plain Python, so that a refusal needs no numpy (CI has none)."""
+    args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    args.add_argument('--card', required=True)
+    args.add_argument('--out', required=True)
+    args.add_argument('--baza')
+    a = args.parse_args(argv)
+    card = karta.wczytaj(a.card)
+    return a, card, karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`']
+
+
+if __name__ == '__main__':
+    ASKED = asked(sys.argv[1:])
+    if ASKED[2]:
+        print('\n'.join(ASKED[2]))
+        sys.exit(1)  # nothing is built for a child's card, nor for one with a fault
+
+import numpy as np  # noqa: E402
+
 import basewear  # noqa: E402
 import bodymeasure  # noqa: E402
-import karta  # noqa: E402
 from bodywarp import UNKNOWNS, Pole, Uklad  # noqa: E402
 from glb import Glb, pack  # noqa: E402
 
 CLOSE_CM = .05
 ROUNDS = 25
+GAIT = 1.58  # `MASCULINE_RATIO` of the engine's model-rig.ts: the shoulders' joints to the hips' over which a body walks as a man does
 HALVED = 6  # from this round on half steps: a depth at nought has two slopes, and whole steps would hop between them
 OF_THE_HEAD = ('wzrost', 'szyja')  # numbers a file with a head of its own (`--baza`) reads from that head
 LEAST = {k: .35 if v else -.30 for k, v in UNKNOWNS.items()}
@@ -70,6 +89,20 @@ def overwrite(blob, glb, accessor, rows):
         a['min'], a['max'] = ([float(c) for c in f(0)] for f in (rows.min, rows.max))
 
 
+def resize_faces(blob, glb, k):
+    """The steps of the expressions (morph targets) made `k` times longer, with the head they are of."""
+    if k == 1:
+        return
+    for accessor in sorted({t['POSITION'] for m in glb.json['meshes'] for q in m['primitives'] for t in q.get('targets', ())}):
+        a = glb.json['accessors'][accessor]
+        own = {**a, **a['sparse']['values'], 'count': a['sparse']['count']} if 'sparse' in a else a
+        start = glb.json['bufferViews'][own['bufferView']].get('byteOffset', 0) + own.get('byteOffset', 0)
+        part = slice(start, start + own['count'] * 12)
+        assert a['componentType'] == 5126 and 'byteStride' not in glb.json['bufferViews'][own['bufferView']]
+        blob[part] = np.frombuffer((np.frombuffer(blob[part].tobytes(), '<f4') * np.float32(k)).tobytes(), np.uint8)
+        a['min'], a['max'] = ([c * k for c in a[e]] for e in ('min', 'max'))
+
+
 def move_bones(blob, glb, pole, skin):
     """The bones' places and the inverse binds: each joint goes where the field takes its point."""
     nodes = glb.json['nodes']
@@ -115,6 +148,7 @@ def moved(glb, pole, skin):
             least = min(least, float(det[used].min()))
             overwrite(blob, glb, at['POSITION'], q)
             overwrite(blob, glb, at['NORMAL'], m)
+    resize_faces(blob, glb, pole.head)
     move_bones(blob, glb, pole, skin)
     return blob, least
 
@@ -137,21 +171,18 @@ def build(cialo, base=None):
     return pack(glb.json, glb.bin, glb.raw), pole
 
 
-def main(argv):
-    args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    args.add_argument('--card', required=True)
-    args.add_argument('--out', required=True)
-    args.add_argument('--baza')
-    a = args.parse_args(argv)
-    card = karta.wczytaj(a.card)
-    wrong = karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`']
-    if wrong:
-        print('\n'.join(wrong))
+def main(a, card):
+    try:
+        data, _ = build(card['cialo'], a.baza)
+    except ValueError as fault:  # numbers that cannot be built together
+        print(f'{a.card}: {fault}')
         return 1
-    data, _ = build(card['cialo'], a.baza)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'wb') as fh:
         fh.write(data)
+    walks = [bodymeasure.gait(bodymeasure.Cialo(Glb(p)).joints) > GAIT for p in (a.out, os.path.join(bodymeasure.MODELS, card['cialo']['szablon']))]
+    if walks[0] != walks[1]:
+        print(f"uwaga: {a.card}: barki do bioder {'ponad' if walks[0] else 'poniżej'} {GAIT}, silnik da chód {'męski' if walks[0] else 'kobiecy'}, inny niż szablonowi")
     rows = [r for r in bodymeasure.table(a.out, card['cialo']) if not a.baza or r[0] not in OF_THE_HEAD]
     worst = max(rows, key=lambda r: abs(r[2] - r[1]))
     print(f'CIALO {a.out}: największa różnica {worst[0]} {worst[2] - worst[1]:+.2f} cm (karta {worst[1]:.1f})')
@@ -159,4 +190,4 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main(*ASKED[:2]))

@@ -59,7 +59,7 @@ NA_KG = {'klatka': .60, 'biust': .645, 'talia': .82, 'biodra': .565, 'posladki':
 # cm from no muscle to all of it (proposal: a trained man against an untrained one of the same mass)
 NA_MIESNIE = {'klatka': 9, 'biust': 9.5, 'talia': -4, 'brzuch': -1, 'posladki': 1.5, 'szyja': 5, 'ramie': 9, 'udo': 6, 'barki': 3}
 MIESNIE = .3
-RECE_KLIPU = 9.5  # degrees
+RECE_KLIPU = 8.5  # degrees
 # What cannot be built together: (what, least, most over the second, why).
 ROZNICE = (('biust', 'klatka', 3, 30, 'miseczki od braku biustu do rozmiaru H'),)
 STOSUNKI = (('talia', 'biodra', .60, 1.12, 'talia do bioder: od klepsydry do brzucha większego od bioder'), ('brzuch', 'talia', .24, .37, 'głębokość pasa do obwodu: od płaskiego do okrągłego'), ('posladki', 'biodra', .19, .32, 'głębokość bioder do obwodu'),
@@ -135,7 +135,7 @@ def sprawdz(card):
     own = cialo.get('wymiary', {})
     if not isinstance(age, (int, float)):
         out.append('cialo: karta bez wieku nie dostaje ciała')
-    elif age < DOROSLY:
+    elif not age >= DOROSLY:  # NaN is no adult's age either
         out += [f'cialo.{k}: {own[k]}, ale postać ma {age} lat: dziecko ma stałe proporcje dziecka' for k in TYLKO_DOROSLI if k in own]
         out.append(f'cialo: {age} lat; ciała z karty powstają tylko dla dorosłych')
     if cialo.get('szablon') not in SZABLONY:
