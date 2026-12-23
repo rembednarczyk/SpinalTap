@@ -1,8 +1,8 @@
-import { SECONDS_PER_HOUR, dayOf, formatClock } from "@seki/core";
+import { FORECAST_HOURS, SECONDS_PER_HOUR, dayOf, formatClock } from "@seki/core";
 
-/** The hours the window offers: one to a whole day, an hour by default. */
+/** The hours the window offers: one to a whole day, as far as its forecast goes, an hour by default. */
 export const WAIT_MIN_HOURS = 1;
-export const WAIT_MAX_HOURS = 24;
+export const WAIT_MAX_HOURS = FORECAST_HOURS;
 export const WAIT_DEFAULT_HOURS = 1;
 
 /** Whole hours in the window's range; anything else (NaN, a fraction) is rounded and clamped. */
