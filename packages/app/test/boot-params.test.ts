@@ -19,6 +19,7 @@ const PLAYER: BootParams = {
   look: null,
   ktx2: false,
   crowdTrial: null,
+  cost: null,
   recordedAudio: true,
 };
 
@@ -106,5 +107,27 @@ describe("bootParams", () => {
   it("takes any other crowd trial as none, so a mistyped variant is the player's game and measures nothing", () => {
     for (const value of ["", "46", "probka", "proba,47", "proba,46,128", "proba,46,46", "proba,bezcienia", "panel,proba", "panel,46", "bez-cienia", "proba,"]) expect(bootParams(`?tlum=${value}`), value).toEqual(PLAYER);
     expect(bootParams("?reference&tlum=proba").crowdTrial).toBeNull();
+  });
+
+  it("reads the cost trial's runs (ADR-0079 E3b, `?koszt=`): its own game, in the rain, which the address may change", () => {
+    const run = { run: "city", off: [], step: 0 } as const;
+    expect(bootParams("?koszt=miasto")).toEqual({ ...PLAYER, seed: 3, wake: false, weather: "rain", cost: run });
+    expect(bootParams("?koszt=miasto&weather=clear&tlum=panel")).toMatchObject({ weather: "clear", crowdTrial: null });
+    expect(bootParams("?koszt=wyglad").cost).toEqual({ ...run, run: "look" });
+    expect(bootParams("?koszt=wyglad&krok=3&look=kreska").cost).toEqual({ ...run, run: "look", step: 3 });
+    for (const step of ["-1", "x", "1.5", ""]) expect(bootParams(`?koszt=wyglad&krok=${step}`).cost?.step, step).toBe(0);
+  });
+
+  it("reads what the cost trial's panel leaves out, by hand", () => {
+    const off = (value: string) => bootParams(`?koszt=${value}`).cost;
+    expect(off("panel")).toEqual({ run: "panel", off: [], step: 0 });
+    expect(off("panel,bez-cienia,bez-kreski,bez-obrysu,bez-efektow,bez-odbic,bez-mebli,bez-dali,polowa-pikseli,bez-symulacji")?.off).toEqual([
+      "shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "simulation",
+    ]);
+  });
+
+  it("takes any other cost trial as none", () => {
+    for (const value of ["", "miasta", "miasto,bez-cienia", "wyglad,bez-cienia", "panel,cien", "panel,", "panel,toString", "panel,bez-cienia,bez-cienia", "bez-cienia"]) expect(bootParams(`?koszt=${value}`), value).toEqual(PLAYER);
+    expect(bootParams("?reference&koszt=miasto").cost).toBeNull();
   });
 });

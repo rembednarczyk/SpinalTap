@@ -1,0 +1,37 @@
+import type { CityCostKey } from "../en/city-cost";
+import type { Message } from "../message";
+
+/** Polish texts of the city's cost trial: the English keys. */
+export const plCityCost = {
+  "cityCost.header": "koszt miasta {run}: {quality} {image}, ekran {screen}, karta {card}, czas GPU {gpu}",
+  "cityCost.run.city": "części",
+  "cityCost.run.look": "wygląd",
+  "cityCost.run.panel": "panel",
+  "cityCost.yes": "jest",
+  "cityCost.no": "brak",
+  "cityCost.entry": "{name} {mean}{diff}, p95 {p95}, procesor {cpu} (krok {step}, rysowanie {draw}), GPU {card}, wywołania {calls}, trójkąty {triangles}, klatek {count}{image}",
+  "cityCost.otherImage": ", obraz {image}",
+  "cityCost.spread": "rozrzut baz {spread}",
+  "cityCost.long": "klatki ponad 100 ms: {count}",
+  "cityCost.longOne": "{at} s {name}: {ms} ms, procesor {cpu} (krok {step}, rysowanie {draw}), programy {programs}{names}, bufory {buffers} ({mib} MiB), tekstury {textures}",
+  "cityCost.part.base": "baza",
+  "cityCost.part.shadow": "bez cienia",
+  "cityCost.part.ink": "bez kreski i bufora geometrii",
+  "cityCost.part.outline": "bez obrysu",
+  "cityCost.part.post": "bez efektów na cały obraz",
+  "cityCost.part.wet": "bez odbić mokrego bruku",
+  "cityCost.part.furniture": "bez mebli ulicznych",
+  "cityCost.part.far": "bez dalekiego miasta",
+  "cityCost.part.resolution": "połowa pikseli",
+  "cityCost.part.simulation": "bez symulacji",
+  "cityCost.part.ink-look": "wygląd kreska",
+  "cityCost.part.rooms-look": "wygląd okna",
+  "cityCost.part.towers-look": "wygląd wieże",
+  "cityCost.part.full-look": "wygląd full",
+  "cityCost.hold": "Nie ruszaj postaci ani kamery, nie blokuj ekranu",
+  "cityCost.settle": "{at} z {of}: {name}, ustalanie, {left} s",
+  "cityCost.measure": "{at} z {of}: {name}, pomiar, {left} s",
+  "cityCost.waiting": "{at} z {of}: {name}, czeka na grę",
+  "cityCost.left": "zostało {time}",
+  "cityCost.done": "Gotowe: skopiuj wynik",
+} as const satisfies Readonly<Record<CityCostKey, Message>>;

@@ -1,0 +1,198 @@
+import { EMPTY_INPUT, type InputFrame } from "@seki/core";
+import { CITY_PARTS, CityCost, FrameCost } from "@seki/engine";
+import { translator } from "@seki/ui";
+import type { CityCostParams } from "./boot-params";
+import { CostMeter, type LongFrame } from "./city-cost-meter";
+import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, partName } from "./city-cost-report";
+import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, lookPage } from "./city-cost-run";
+import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
+import type { GameSession } from "./game-session";
+import { MeasurePanel } from "./measure-panel";
+
+export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
+
+const PANEL_MS = 500;
+/** How far back the numbers of `?koszt=panel` reach. */
+const PANEL_SPAN = 30_000;
+/** What the pages of the run of looks hand on. */
+const KEPT = "seki-koszt";
+
+interface Kept {
+  readonly windows: readonly CostWindow[];
+  readonly long: readonly LongFrame[];
+  readonly count: number;
+}
+const NOTHING: Kept = { windows: [], long: [], count: 0 };
+
+/** The game in the measurement's hands. */
+export interface HeldGame {
+  /** Off, the simulation stands still. */
+  running: boolean;
+}
+
+/**
+ * Every step of `session` goes through `timed`, at one hour (a minute is an hour of the game: six of them would bring other
+ * cars and lights), and without the player's hands when `still`: a touch must not turn the camera in the middle of a window.
+ */
+export const holdGame = (session: Pick<GameSession, "step" | "sim">, timed: (run: () => void) => void, still: boolean): HeldGame => {
+  const held: HeldGame = { running: true };
+  const step = session.step.bind(session);
+  const { clock } = session.sim;
+  session.step = (input: InputFrame) =>
+    timed(() => {
+      if (!held.running) return;
+      step(still ? EMPTY_INPUT : input);
+      Object.assign(session.sim.domain, { clock });
+    });
+  return held;
+};
+
+/** The screen stays on while the page is looked at, where the browser can hold it. */
+const holdScreen = (): void => {
+  const ask = () => {
+    if (document.visibilityState === "visible") void navigator.wakeLock?.request("screen").catch(() => {});
+  };
+  document.addEventListener("visibilitychange", ask);
+  ask();
+};
+
+const readKept = (): Kept => {
+  try {
+    return (JSON.parse(sessionStorage.getItem(KEPT) ?? "null") as Kept | null) ?? NOTHING;
+  } catch {
+    return NOTHING;
+  }
+};
+
+const minutes = (ms: number): string => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+
+/** What the city costs on this machine (ADR-0079 E3b, `?koszt=`): the crowd trial's place, one part or look out at a time. */
+export const startCityCost = async (host: CityCostHost): Promise<void> => {
+  const { params, stage, renderer, session } = host;
+  const look = params.run === "look";
+  const kept = look ? readKept() : NOTHING;
+  // A page past the run's end, or one whose pages before it are not measured, starts the run again.
+  const page = look && params.step < LOOK_RUN.length && params.step <= kept.windows.length ? params.step : 0;
+  if (look && !(page === params.step && drawsPage(location.href, page))) return location.replace(lookPage(location.href, page));
+  await playOnSpot(host);
+  // The wait for the hour is a command: done in this step, before the clock is held.
+  host.debug.step(1);
+  const loaded = performance.now();
+  const { gl, meter, tag } = meterOf(host, loaded);
+  const held = holdGame(session, (run) => gl.step(run), params.run !== "panel");
+  const parts = new CityCost({ stage, renderer });
+  Object.assign(window, { __cityCost: { parts, held } });
+  const apply = (off: readonly CostVariant[]) => {
+    parts.only(CITY_PARTS.filter((p) => off.includes(p)));
+    held.running = !off.includes("simulation");
+  };
+  if (params.run === "panel") {
+    apply(params.off);
+    return showManual(host, meter, gl.gpuAvailable, tag);
+  }
+  holdScreen();
+  const before = page > 0 ? kept : NOTHING;
+  const windows = before.windows.slice(0, page);
+  const run = new CostRun(look ? LOOK_RUN : CITY_RUN, {
+    apply: (variant) => {
+      tag.now = null;
+      apply([variant]);
+    },
+    open: () => {
+      tag.now = partName(run.variant, translatorOf(host));
+      meter.reset();
+    },
+    close: (variant) => {
+      tag.now = null;
+      windows.push(windowOf(host, meter, variant));
+    },
+  }, page, look ? page + 1 : CITY_RUN.length);
+  const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long] });
+  showRun(host, { run, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
+    apply([]);
+    if (!look || page + 1 === LOOK_RUN.length) return;
+    sessionStorage.setItem(KEPT, JSON.stringify({ windows, ...hitches() } satisfies Kept));
+    location.replace(lookPage(location.href, page + 1));
+  });
+};
+
+const translatorOf = ({ ui }: CityCostHost) => translator(ui.getState().settings.locale);
+
+/** The frames' times into a meter; `tag.now` names the hitches of the moment. */
+const meterOf = ({ stage, params }: CityCostHost, start: number) => {
+  const { engine, scene } = stage;
+  const meter = new CostMeter(start, params.run === "panel" ? PANEL_SPAN : Infinity);
+  const tag: { now: string | null } = { now: null };
+  const clock = () => performance.now();
+  const gl = new FrameCost({
+    engine, scene, clock,
+    gl: engine.webGLVersion >= 2 ? (engine._gl as WebGL2RenderingContext) : null,
+    onFrame: (frame) => meter.add(frame, tag.now),
+    onGpu: (ms) => meter.addGpu(clock(), ms),
+  });
+  return { gl, meter, tag };
+};
+
+const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant): CostWindow => {
+  const { drawCalls, activeTriangles } = probe.sample();
+  return { ...meter.sample(), variant, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
+};
+
+const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): CostMachine => ({
+  run: params.run,
+  quality,
+  screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`,
+  card: stage.engine.getGlInfo().renderer,
+  gpuTime,
+});
+
+/** `?koszt=panel`: the last 30 s and every hitch since the start, while the player walks and looks round as she likes. */
+const showManual = (host: CityCostHost, meter: CostMeter, gpuTime: boolean, tag: { now: string | null }): void => {
+  const t = translatorOf(host);
+  const { off } = host.params;
+  const name = off.length > 0 ? off.map((p) => partName(p, t)).join(" + ") : partName("base", t);
+  tag.now = name;
+  const panel = new MeasurePanel(document.body, "city-cost", () => {
+    const line = costLine(machineOf(host, gpuTime), [{ ...windowOf(host, meter, off[0] ?? "base"), name }], { count: meter.longCount, long: meter.long }, t);
+    return { text: line.split(" | ").join("\n"), line };
+  }, t);
+  setInterval(() => panel.show(), PANEL_MS);
+};
+
+interface RunView {
+  readonly run: CostRun;
+  readonly windows: readonly CostWindow[];
+  readonly hitches: () => CostHitches;
+  readonly gpuTime: boolean;
+  /** How long a page of the run takes to load. */
+  readonly between: number;
+}
+
+/** Drives the run and tells how far it is; `done` once, when this page's part is over. */
+const showRun = (host: CityCostHost, { run, windows, hitches, gpuTime, between }: RunView, done: () => void): void => {
+  const t = translatorOf(host);
+  const of = host.params.run === "look" ? LOOK_RUN.length : CITY_RUN.length;
+  const text = (): string => {
+    const now = performance.now();
+    if (run.phase === "done") return [t("cityCost.done"), ...costRows(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+    const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
+    return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
+  };
+  const panel = new MeasurePanel(document.body, "city-cost", () => ({ text: text(), line: costLine(machineOf(host, gpuTime), windows, hitches(), t) }), t);
+  const { session } = host;
+  // At once: a locked phone may stop the timers too, and the window would end on the first frame back.
+  document.addEventListener("visibilitychange", () => run.tick(performance.now(), false));
+  const timer = setInterval(() => {
+    const seen = document.visibilityState === "visible";
+    // The game pauses itself when its page is left; the run goes on by itself when the player is back.
+    if (seen && session.screen === "paused") session.resume();
+    run.tick(performance.now(), seen && session.running);
+    panel.show();
+    if (run.phase !== "done") return;
+    clearInterval(timer);
+    done();
+  }, PANEL_MS);
+};

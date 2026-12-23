@@ -10,6 +10,7 @@ import { plWait } from "./pl/wait";
 import { plEnding } from "./pl/ending";
 import { plSite } from "./pl/site";
 import { plBoot } from "./pl/boot";
+import { plCityCost } from "./pl/city-cost";
 import { plCrowdTrial } from "./pl/crowd-trial";
 
 /** Polish: exactly the English keys (ADR-0056); a missing or extra key does not compile. */
@@ -243,4 +244,5 @@ export const pl = {
   ...plSite,
   ...plBoot,
   ...plCrowdTrial,
+  ...plCityCost,
 } as const satisfies Readonly<Record<MessageKey, Message>>;

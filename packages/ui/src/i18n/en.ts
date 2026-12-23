@@ -9,6 +9,7 @@ import { enWait } from "./en/wait";
 import { enEnding } from "./en/ending";
 import { enSite } from "./en/site";
 import { enBoot } from "./en/boot";
+import { enCityCost } from "./en/city-cost";
 import { enCrowdTrial } from "./en/crowd-trial";
 
 /**
@@ -248,6 +249,7 @@ export const en = {
   ...enSite,
   ...enBoot,
   ...enCrowdTrial,
+  ...enCityCost,
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type MessageKey = keyof typeof en;
