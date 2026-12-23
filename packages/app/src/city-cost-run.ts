@@ -33,6 +33,12 @@ export const lookPage = (href: string, step: number): string => {
 export const drawsPage = (href: string, step: number): boolean =>
   new URL(href).searchParams.get("look") === new URL(lookPage(href, step)).searchParams.get("look");
 
+/** A download that never ends must not hold the run for ever. */
+export const LOAD_MS = 60_000;
+
+/** The first window may open: the city round the player and the cast are in, or `waited` (ms) long enough. */
+export const loadedBy = (waited: number, citySettled: boolean, modelsLoading: number): boolean => waited >= LOAD_MS || (citySettled && modelsLoading === 0);
+
 /** What the run does to the game around its windows. */
 export interface CostRunHooks {
   /** The variant goes on the screen. */

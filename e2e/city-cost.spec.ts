@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "@playwright/test";
-import { freeze, sampleNow, waitForPlay } from "./helpers";
+import { freeze, sampleNow } from "./helpers";
 
 /**
  * Pictures and counts of the cost trial's switches (ADR-0079 E3b, `?koszt=`) into the directory `CITY_COST_OUT`: the frame
@@ -24,8 +24,7 @@ test("the city's cost, a part out at a time", async ({ browser }, info) => {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => (m.type() === "error" ? errors.push(m.text()) : undefined));
   await page.goto("/?quality=high&models=off&crowd=off&traffic=off&koszt=panel");
-  await waitForPlay(page);
-  await page.waitForFunction(() => "__cityCost" in window, null, { timeout: 90_000 });
+  await page.waitForFunction(() => "__cityCost" in window, null, { timeout: 300_000 });
   await freeze(page);
   const counts: Record<string, unknown> = {};
   for (const [name, off] of [["cala", []], ...PARTS.map((p) => [p, [p]] as const), ["znowu", []]] as const) {

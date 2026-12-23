@@ -168,6 +168,18 @@
       "plik": "packages/app/src/boot-params.ts",
       "tekst": "if (off.length < rest.length || new Set",
       "zamiana": "if (new Set"
+    },
+    {
+      "nazwa": "czekanie na wczytanie ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "LOAD_MS = 60_000;",
+      "zamiana": "LOAD_MS = 30_000;"
+    },
+    {
+      "nazwa": "czekanie na wczytanie ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "LOAD_MS = 60_000;",
+      "zamiana": "LOAD_MS = 180_000;"
     }
   ]
 }

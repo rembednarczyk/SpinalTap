@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { holdGame } from "../src/city-cost";
 import { CostMeter, LONG_KEPT, LONG_MS } from "../src/city-cost-meter";
 import { type CostWindow, costLine, costRows, hitchRows } from "../src/city-cost-report";
-import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, MEASURE_MS, SETTLE_MS, againstBase, baseSpread, drawsPage, lookPage } from "../src/city-cost-run";
+import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, MEASURE_MS, SETTLE_MS, againstBase, baseSpread, drawsPage, loadedBy, lookPage } from "../src/city-cost-run";
 
 /** The cost trial (ADR-0079 E3b, `?koszt=`): the order of the run, its windows and the line to copy. */
 
@@ -59,6 +59,11 @@ describe("the run", () => {
     expect(run.leftOfAll(13_000)).toBe(41_000);
     run.tick(27_000, true);
     expect([run.phase, run.leftOfAll(27_000)]).toEqual(["done", 27_000]);
+  });
+
+  it("waits for the city and the cast to load, a minute at most", () => {
+    expect([loadedBy(0, true, 0), loadedBy(0, false, 0), loadedBy(0, true, 1)]).toEqual([true, false, false]);
+    expect([loadedBy(59_999, false, 1), loadedBy(60_000, false, 1)]).toEqual([false, true]);
   });
 
   it("takes every part once within six minutes, between bases at the start, in the middle and at the end", () => {

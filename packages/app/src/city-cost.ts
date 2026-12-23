@@ -4,7 +4,7 @@ import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { CostMeter, type LongFrame } from "./city-cost-meter";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, partName } from "./city-cost-report";
-import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, lookPage } from "./city-cost-run";
+import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
 import type { GameSession } from "./game-session";
 import { MeasurePanel } from "./measure-panel";
@@ -182,14 +182,18 @@ const showRun = (host: CityCostHost, { run, windows, hitches, gpuTime, between }
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };
   const panel = new MeasurePanel(document.body, "city-cost", () => ({ text: text(), line: costLine(machineOf(host, gpuTime), windows, hitches(), t) }), t);
-  const { session } = host;
+  const { session, debug } = host;
+  const from = performance.now();
+  let loaded = false;
   // At once: a locked phone may stop the timers too, and the window would end on the first frame back.
   document.addEventListener("visibilitychange", () => run.tick(performance.now(), false));
   const timer = setInterval(() => {
     const seen = document.visibilityState === "visible";
     // The game pauses itself when its page is left; the run goes on by itself when the player is back.
     if (seen && session.screen === "paused") session.resume();
-    run.tick(performance.now(), seen && session.running);
+    const now = performance.now();
+    loaded ||= loadedBy(now - from, debug.citySettled(), debug.modelsLoading());
+    run.tick(now, loaded && seen && session.running);
     panel.show();
     if (run.phase !== "done") return;
     clearInterval(timer);
