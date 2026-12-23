@@ -1,6 +1,6 @@
 # ADR-0137: Golem zna jutro, czyli prognoza pogody w oknie czekania
 
-Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1). Wyróżnik 1, pierwszy w kolejce, można zaczynać: PR #2017 (okna i HUD) jest scalony (22.12). Niczego jeszcze nie ma w kodzie. Właściciele: Core Domain (`packages/core/src/world`), UI / HUD, Infra (`packages/app`). Dotyczy ADR-0112 (pogoda), ADR-0017 (czekanie), ADR-0135 (nazwa Golem), ADR-0110 (cicha droga). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`.
+Status: Przyjęty (22.12, decyzja użytkownika: „Zgadzam się że wszystkimi rekomendacjami z przeglądów adr”, `docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”, pkt 1). Wyróżnik 1. E1 zrobiony 23.12 (gałąź `feat/golem-prognoza`: `core/src/world/{forecast,weather-senses}.ts`, `app/src/presenters/forecast.ts`, `ui/src/wait/forecast.tsx`); E2 czeka na ADR-0135 E1, E3 na osobną zgodę użytkownika. Właściciele: Core Domain (`packages/core/src/world`), UI / HUD, Infra (`packages/app`). Dotyczy ADR-0112 (pogoda), ADR-0017 (czekanie), ADR-0135 (nazwa Golem), ADR-0110 (cicha droga). Stan kodu: `origin/main` b7e719bf, ścieżki od `packages/`.
 
 ## Kontekst
 - Pogoda jest czystą funkcją ziarna i zegara (`core/src/world/weather.ts:122`), więc jutro da się policzyć dokładnie, bez zapisu i bez losowania.
