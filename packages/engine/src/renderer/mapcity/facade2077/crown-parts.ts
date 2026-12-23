@@ -59,7 +59,7 @@ export const tube = (fr: Front, part: string, u: number, out: number, r: number,
 /** Half of a wavy gable from its foot to its tip: shares of its width off the middle, and of its height. */
 const WAVE: readonly (readonly [number, number])[] = [[0.5, 0], [0.5, 0.2], [0.42, 0.23], [0.36, 0.33], [0.335, 0.5], [0.25, 0.56], [0.2, 0.68], [0.16, 0.86], [0.08, 0.97], [0, 1]];
 /** The stucco along a gable's edge (m). */
-const RIM = 0.2;
+export const RIM = 0.2;
 
 /** A wavy gable from `u0` to `u1`, `high` over `y`: the wall's plaster set back in a rim of stucco, and a back for the roofs. */
 export const gable = (e: Edge, u0: number, u1: number, y: number, high: number): void => {

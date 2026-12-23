@@ -1,0 +1,215 @@
+{
+ "opis": "ADR-0143 P3a-2: korony, własne projekty, sylwetka na telefonie i z daleka",
+ "testy": [
+  "packages/engine/test/facade2077.test.ts",
+  "packages/engine/test/facade2077-crown.test.ts",
+  "packages/engine/test/facade2077-table.test.ts",
+  "packages/engine/test/facade2077-cell.test.ts",
+  "tools/glitch-scan/test/facade2077.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "telefon dostaje wersję pełną",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "planFronts2077(cell.frames, this.deps.lite,",
+   "zamiana": "planFronts2077(cell.frames, false,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "daszek na 2,3 m",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+   "tekst": "const y = Math.max(d.top + 0.28, REACH.under + 0.14);",
+   "zamiana": "const y = Math.max(d.top + 0.28, 2.3);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pilaster na rurze przy prawym rogu",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+   "tekst": "pipes.some((u) => from(u) < 1) ?",
+   "zamiana": "end === \"a\" && pipes.some((u) => from(u) < 1) ?",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wielki porządek bez rur",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "cornerPilaster(c === 0 ? \"a\" : \"b\", fr.w.length, size, pipes)",
+   "zamiana": "cornerPilaster(c === 0 ? \"a\" : \"b\", fr.w.length, size, [])",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "korony wyłączone",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "  (lite ? crownOutline : crown)(fr, f, d, colors, g.bay);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon bez koron",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "(lite ? crownOutline : crown)(fr",
+   "zamiana": "if (!lite) crown(fr",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "daleki plan bez koron",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "    if (facades) planFarFacade2077(far, f);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "daleki plan bez parametru",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "if (facades) planFarFacade2077(far, f);",
+   "zamiana": "planFarFacade2077(far, f);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "żar x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "EMBER = { high: 0.25,",
+   "zamiana": "EMBER = { high: 0.125,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "żar x3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "EMBER = { high: 0.25,",
+   "zamiana": "EMBER = { high: 0.75,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "grzebień kliniki wyżej o 0,5 m",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "kind: \"comb\", high: 1.98,",
+   "zamiana": "kind: \"comb\", high: 2.48,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "grzebień kliniki x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "kind: \"comb\", high: 1.98,",
+   "zamiana": "kind: \"comb\", high: 0.99,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "grzebień rodziny x3",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "kind: \"comb\", high: 2.5 }",
+   "zamiana": "kind: \"comb\", high: 7.5 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "grzebień rodziny x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "kind: \"comb\", high: 2.5 }",
+   "zamiana": "kind: \"comb\", high: 1.25 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turbina wyżej niż pomost",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "TURBINE = { high: 0.92,",
+   "zamiana": "TURBINE = { high: 1.4,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turbina x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "TURBINE = { high: 0.92,",
+   "zamiana": "TURBINE = { high: 0.46,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szczyt Koi w miejscu karpia",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "{ at: 0.128, wide: 4.9,",
+   "zamiana": "{ at: 0.3, wide: 4.9,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin x0,5 grubości",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "FLUE = { radius: 0.16,",
+   "zamiana": "FLUE = { radius: 0.08,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin x3 grubości",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "FLUE = { radius: 0.16,",
+   "zamiana": "FLUE = { radius: 0.48,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin w gzymsie",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "out: 0.7, over: 0.75",
+   "zamiana": "out: 0.4, over: 0.75",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin nisko nad ulicą",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "out: 0.7, over: 0.75",
+   "zamiana": "out: 0.7, over: -0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin nie zajmuje miejsca",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "tekst": "  if (story?.flue) holdFlue(fr, story.flue);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "witryna Koi bez przesunięcia",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "const shift = (openBay(seed) - Math.floor(u / wide)) * wide;",
+   "zamiana": "const shift = 0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "witryna Koi z zasuniętą żaluzją",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story-parts.ts",
+   "tekst": "h < 0.8 - SURE)",
+   "zamiana": "h > 0.8 + SURE)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pilastry Pachinko od gzymsu parteru",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": ", pilasters: 5.02 }",
+   "zamiana": " }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pilastry Pachinko od 6 m",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "pilasters: 5.02",
+   "zamiana": "pilasters: 6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "trójkąt bez drugiego trójkąta czworokąta",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/front.ts",
+   "tekst": "    if (!quad) return;\n",
+   "zamiana": "    return;\n",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "żebra grzebienia w połowie szerokości",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "fin: 0.05,",
+   "zamiana": "fin: 0.025,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "krzyż kliniki zgaszony",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "bars(0.07, 0.44, colors.glow, \"\");",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

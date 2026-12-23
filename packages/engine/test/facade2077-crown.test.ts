@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
 import { type FacadeFrame, type Wall, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
-import { hashes } from "../src/renderer/mapcity/facade2077/capsule";
+import { SURE, hashes } from "../src/renderer/mapcity/facade2077/capsule";
 import { crownOf } from "../src/renderer/mapcity/facade2077/crown";
+import { RIM } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
@@ -91,6 +92,37 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
     expect(west).toBeLessThan(long / 2 - 0.9 - 3.2 - 0.5);
     expect(east).toBeGreaterThan(long / 2 - 0.9 + 3.2 + 0.5);
     expect(east - west).toBeGreaterThan(10);
+  });
+
+  it("are of a size that reads from the street: before the roof, over the cornice, a gable with its fan, an attic with its ramps", () => {
+    const of = (id: string, part: string) => near(find(id)).blocks.filter((b) => b.part === part);
+    // Set back on the wall's edge by a forearm, and out before the wall no farther than the cornice under them.
+    for (const [id, part] of [["w67504364", "crown-block"], ["w67499278", "gable"], ["w66330644", "gable"]] as const) {
+      const own = of(id, part);
+      expect(Math.min(...own.map((b) => b.from)), id).toBeLessThanOrEqual(-0.25);
+      expect(Math.min(...own.map((b) => b.from)), id).toBeGreaterThanOrEqual(-0.5);
+      expect(Math.max(...own.map((b) => b.to)), id).toBeGreaterThanOrEqual(0.2);
+      expect(Math.max(...own.map((b) => b.to)), id).toBeLessThanOrEqual(0.5);
+    }
+    // The ramps run down from the raised middle as steep as a stair's rail.
+    const middle = of("w67504364", "crown-block");
+    const slab = middle.reduce((a, b) => (b.u1 - b.u0 > a.u1 - a.u0 ? b : a));
+    const ramps = middle.filter((b) => b.u1 <= slab.u0 + 0.2 || b.u0 >= slab.u1 - 0.2);
+    expect(ramps).toHaveLength(2);
+    for (const r of ramps) {
+      expect(r.u1 - r.u0).toBeGreaterThanOrEqual(1);
+      expect(r.u1 - r.u0).toBeLessThanOrEqual(2);
+    }
+    // A fan as wide as a door in each gable, and stucco a hand wide round the gable's plaster.
+    for (const id of ["w67499278", "w66330644"]) {
+      const fans = of(id, "fan");
+      expect(fans.length).toBeGreaterThan(0);
+      const wide = Math.max(...fans.map((b) => b.u1 - b.u0));
+      expect(wide, id).toBeGreaterThanOrEqual(0.7);
+      expect(wide, id).toBeLessThanOrEqual(1.3);
+    }
+    expect(RIM).toBeGreaterThanOrEqual(0.15);
+    expect(RIM).toBeLessThanOrEqual(0.35);
   });
 
   it("burn in the foot of a comb alone, 25 to 30 cm up its slits", () => {
@@ -192,6 +224,10 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     const fract = (v: number) => v - Math.floor(v);
     // Every way a card may round the shader's hash: the bay is shut in one of them, or open in all.
     const shut = (bay: number) => hashes(bay, Math.fround(seed * 7)).some((h) => h > 0.8);
+    // A card's sine is off by less than this: the bay stands clear of both thresholds.
+    expect(SURE).toBeGreaterThanOrEqual(0.02);
+    expect(SURE).toBeLessThanOrEqual(0.06);
+    for (const h of hashes(openBay(seed), Math.fround(seed * 7))) expect(h).toBeLessThan(0.8 - 0.02);
     const wide = (Math.floor(fract(meta[0]) * 1000 + 0.5) / 100) * (fract(seed * 3.1) > 0.5 ? 1 : 2);
     const u = STORY[c.d.id]!.open!.u;
     expect(shut(Math.floor(u / wide)), "closed as the shader draws it").toBe(true);
@@ -199,6 +235,8 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
       const pane = plan.blocks.find((b) => b.part === "pane")!;
       expect(pane.u0).toBeLessThan(u);
       expect(pane.u1).toBeGreaterThan(u);
+      // Before the wall by more than a depth buffer mixes up across the street, less than the frames round it.
+      expect(pane.to).toBeGreaterThanOrEqual(0.015);
       expect(pane.to).toBeLessThan(0.05);
       // Its corners in the mesh, and the paint at them.
       const { sink } = plan;
