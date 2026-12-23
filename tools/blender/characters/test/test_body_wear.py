@@ -51,7 +51,7 @@ class Wear(unittest.TestCase):
             hip, neck, arm, elbow = at['UpperLeg'][1], at['Neck'], abs(at['UpperArm'][0]), abs(at['LowerArm'][0])
             hem, belt, ankle = p[top, 1].min(), p[legs, 1].max(), p[legs, 1].min()
             self.assertTrue(.02 < hip - hem < .06, (k, hip - hem))  # HEM
-            self.assertTrue(.035 < belt - hip < .055, (k, belt - hip))  # BELT: under the shirt
+            self.assertTrue(.07 < belt - hip < .09, (k, belt - hip))  # BELT: so far under the shirt, or a lifted hem bares the belly
             self.assertTrue(.06 < ankle < .09, (k, ankle))  # ANKLE: long trousers
             cuff = np.abs(p[top, 0]).max()
             self.assertTrue(.59 < (cuff - arm) / (elbow - arm) < .80, (k, (cuff - arm) / (elbow - arm)))  # CUFF: half-long sleeves

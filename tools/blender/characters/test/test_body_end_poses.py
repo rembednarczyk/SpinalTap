@@ -18,12 +18,13 @@ import karta  # noqa: E402
 
 FULL = ('biust', 'biodra', 'brzuch', 'masa')
 POKE_CM = 1.3  # measured 1.15 (belly 33 cm deep on ganger.vrm, between the legs), .59 (124 kg), .50 (bust 128), the rest under .25
+TROUSERS_CM = .3  # how far over the shirt's hem the trousers may come through it; measured 0
 
 
 def look(job):
     path, frames = job
     body = clothcheck.Ciuch(path)
-    return {clip: clothcheck.worst(body, f) for clip, f in frames.items()}
+    return {clip: (clothcheck.worst(body, f), clothcheck.trousers_out(body, f)) for clip, f in frames.items()}
 
 
 class EndPoses(unittest.TestCase):
@@ -38,11 +39,12 @@ class EndPoses(unittest.TestCase):
             poses = in_clips([p for _, p in files.values()], tmp)
             with ProcessPoolExecutor(4) as pool:
                 for name, seen in zip(files, pool.map(look, [(p, poses[p]) for _, p in files.values()])):
-                    for clip, (cm, frame, at) in seen.items():
-                        if cm:
-                            print(f'{name:18} {clip:7} skóra nad ubraniem {cm:.2f} cm, klatka {frame}, {at}')
+                    for clip, ((cm, frame, at), legs) in seen.items():
+                        if cm or legs[0]:
+                            print(f'{name:18} {clip:7} skóra nad ubraniem {cm:.2f} cm, klatka {frame}, {at}; spodnie przez koszulkę do {legs[0]:.2f} cm nad rąbkiem, klatka {legs[1]}')
                         with self.subTest(name=name, clip=clip, frame=frame, at=at):
                             self.assertLess(cm, POKE_CM)
+                            self.assertLess(legs[0], TROUSERS_CM)
 
 
 if __name__ == '__main__':

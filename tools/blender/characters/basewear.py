@@ -21,13 +21,13 @@ OVER = .75  # how much of a hollow in front and behind it spans
 HANG, HANG_SIDE = .10, .30  # how fast the shirt comes in below the chest, in front and behind and at the sides: metres a metre of height
 SEAT, THIGH, LEG_HANG = .012, .023, .08  # the trousers' room at the belt and at the thigh, and how fast a leg comes in
 CUFF, HEM = .62, .03  # the sleeve's end on the way to the elbow; the shirt's, metres under the hip's joint
-BELT, FORK, ANKLE = .045, .030, .075  # metres: the belt over the hip's joint, the fork under the skin's, the trousers' end over the floor
+BELT, HIPS, FORK, ANKLE = .080, .045, .045, .075  # metres: the belt over the hip's joint, the level under it from which the net is close, the fork under the skin's, the trousers' end over the floor
 OUTER, INNER = 10, 3  # points of a leg's ring from the front seam round to the back one, and between the legs
-RINGS = 9
+SEATS, RINGS = 5, 8  # levels of the trousers from the hips to the fork, and of each leg
 PIT, SPREAD = .16, 60  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
 PINCH = .004  # metres the sleeve lies closer in the armpit, where a fold turns the room inside out
 FLAP = 5  # rounds that even the shirt's weights under the hips: with more its hem does not follow a lifted thigh, which comes through it
-IRON = 12  # rounds that take the ripple out of the shirt's edges
+IRON = 24  # rounds that take the ripple out of the shirt's edges
 FOLD, DRAPE = .15, 20  # metres over and under the bust in which the shirt's net is spread evenly, and the rounds
 FADE = .03  # metres at the belt and at the ankle over which the skin passes to the trousers' weights
 GAP = .004  # metres from the middle to a leg's inner side
@@ -126,10 +126,11 @@ def shirt(s, cut, field, legs):
 def trousers(s):
     """(points, triangles) of the trousers on the body `s`; the triangles are the same on every body."""
     q = s.at
-    hip, top = q['UpperLeg'][1], q['UpperLeg'][1] + BELT
+    hip, top, hips = q['UpperLeg'][1], q['UpperLeg'][1] + BELT, q['UpperLeg'][1] + HIPS
     trunk = s.t[s.arm[s.t].mean(1) < .5]
     skin_fork = .925 * hip
-    seat = Obrys(s.p, trunk, skin_fork + .012, top, None, lambda y, _: SEAT + (THIGH - SEAT) * float(np.clip((top - y) / (top - skin_fork), 0, 1)), lambda way: 0 * way)
+    seat = Obrys(s.p, trunk, skin_fork + .012, hips, None, lambda y, _: SEAT + (THIGH - SEAT) * float(np.clip((hips - y) / (hips - skin_fork), 0, 1)), lambda way: 0 * way)
+    waist = Obrys(s.p, trunk, hips, top, None, lambda y, _: SEAT, lambda way: 1 + 0 * way)  # over the seat's own, or a belly would hold the whole seat out
     legs = {}
     for side in (-1, 1):
         axis = lambda y, side=side: tuple(np.interp(y, *zip(*sorted((q[k][1], side * abs(q[k][0]) if i == 0 else q[k][2]) for k in ('Foot', 'LowerLeg', 'UpperLeg')))) for i in (0, 2))
@@ -143,8 +144,8 @@ def trousers(s):
         return list(range(len(points) - len(rows), len(points)))
     half = np.linspace(np.pi, 0, OUTER)  # from the front seam round the left side to the back one
     seats = []
-    for y in np.linspace(top, skin_fork + .012, 5):
-        left, right = (seat.on(side * half, np.full(OUTER, y)) for side in (-1, 1))
+    for y in (top, *np.linspace(hips, skin_fork + .012, SEATS)):
+        left, right = ((waist if y > hips else seat).on(side * half, np.full(OUTER, y)) for side in (-1, 1))
         seats.append((ring(left), ring(right[1:-1])))
     whole = [a + b[::-1] for a, b in seats]
     t, tubes = [], []

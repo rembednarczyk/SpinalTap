@@ -24,13 +24,14 @@ CLIPS = {'stanie', 'chod', 'bieg'}
 SOLES_CM = {'chod': .5, 'stanie': 1.1}  # how far the soles may go from where the template's stand in the same frame, its miss grown with the leg;
 # measured .17 walking; standing 1.00 (tetsu) and .56 (oyaji), whose broader hips spread the clips' stance, the others under .5
 POKE_CM = .9  # skin over cloth deep in the fold of the armpit, where a narrow gap still lets a ray out; measured .79 (oyaji, tetsu standing), .78 (nobu running)
+TROUSERS_CM = .3  # how far over the shirt's hem the trousers may come through it; measured 0, and 1.8 to 3.5 on all eight with a hem that did not follow the thigh
 ARM_CM = 3.5  # the forearm and the hand inside the shirt or the trousers; measured 3.1 (nobu walking), and 8 to 9 on the templates in the same clothes
 
 
 def look(job):
     path, frames, cloth = job
     body = clothcheck.Ciuch(path)
-    return {clip: (clothcheck.worst(body, f) if cloth else None, clothcheck.floor(body, f), clothcheck.arm_inside(body, f)) for clip, f in frames.items()}
+    return {clip: (clothcheck.worst(body, f) if cloth else None, clothcheck.floor(body, f), clothcheck.arm_inside(body, f), clothcheck.trousers_out(body, f) if cloth else None) for clip, f in frames.items()}
 
 
 class Poses(unittest.TestCase):
@@ -54,11 +55,19 @@ class Poses(unittest.TestCase):
     def test_no_skin_comes_through_the_clothes(self):
         for k in CAST:
             self.assertEqual(set(self.seen[k]), CLIPS)
-            for clip, ((cm, frame, at), _, _) in self.seen[k].items():
+            for clip, ((cm, frame, at), *_) in self.seen[k].items():
                 if cm:
                     print(f'{k:12} {clip:7} skóra nad ubraniem {cm:.2f} cm, klatka {frame}, {at}')
                 with self.subTest(k=k, clip=clip, frame=frame, at=at):
                     self.assertLess(cm, POKE_CM)
+
+    def test_the_trousers_stay_under_the_shirt(self):
+        for k in CAST:
+            for clip, (*_, (cm, frame, at)) in self.seen[k].items():
+                if cm:
+                    print(f'{k:12} {clip:7} spodnie przez koszulkę do {cm:.2f} cm nad rąbkiem, klatka {frame}, {at}')
+                with self.subTest(k=k, clip=clip, frame=frame, at=at):
+                    self.assertLess(cm, TROUSERS_CM)
 
     def test_the_arms_swing_beside_the_body_and_not_through_it(self):
         for k in CAST:

@@ -144,6 +144,16 @@ class Card(unittest.TestCase):
         self.assertLess(strong['talia'], plain['talia'])
         self.assertEqual(karta.wymiary(body(masa=karta.widelki('masa')[1])['cialo'])['talia'], karta.widelki('talia')[1])  # and no further
 
+    def test_the_belly_goes_with_the_waist_the_card_gives(self):
+        for preset in (None, *karta.STARTY):
+            of = lambda **own: karta.wymiary({'szablon': MAN, 'wymiary': {'masa': 80, 'umiesnienie': .8, **own}, **({'preset': preset} if preset else {})})
+            start = of()
+            for cm in (-4, 4):
+                got = of(talia=start['talia'] + cm)
+                self.assertAlmostEqual(got['brzuch'] - start['brzuch'], cm * .25 / .82, places=6)  # ANSUR II: the same kilogram
+            self.assertEqual(of(talia=start['talia'] + 4, brzuch=24)['brzuch'], 24)
+            self.assertLess(of()['brzuch'], of(umiesnienie=.3)['brzuch'] - 1)  # a trained belly is flat
+
     def test_numbers_that_cannot_be_built_together_are_refused(self):
         for a, b, lo, hi, _ in karta.ROZNICE:
             base = 80
