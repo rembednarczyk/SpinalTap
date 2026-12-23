@@ -40,20 +40,6 @@ const until = (ready: () => boolean): Promise<void> =>
     look();
   });
 
-/**
- * The crowd's feasibility trial (T0, `?tlum=`): starts a game of the trial's own seed, puts the player on the same spot
- * of the Rynek at 20:00 in every variant, draws the new crowd at its fixed points (or leaves today's) and measures.
- */
-export const startCrowdTrial = async (host: CrowdTrialHost): Promise<void> => {
-  const { params, stage } = host;
-  const library = await playOnSpot(host);
-  const trial = crowdOf(host, library);
-  const measured = measure(stage.scene, trial, () => performance.now());
-  Object.assign(window, { __crowdTrial: trial });
-  setTimeout(() => measured.reset(), SETTLE_MS);
-  if (params.panel) showPanel(host, trial, measured);
-};
-
 /** A new game with the player on the measurements' spot of the Rynek at 20:00, seen from behind; the file the spot is from. */
 export const playOnSpot = async ({ debug, session }: Pick<CrowdTrialHost, "debug" | "session">): Promise<TrialLibrary> => {
   const library = readLibrary(await (await fetch(new URL("crowd-trial/crowd-trial.bin", document.baseURI))).arrayBuffer());
@@ -67,6 +53,20 @@ export const playOnSpot = async ({ debug, session }: Pick<CrowdTrialHost, "debug
   debug.teleport(x, z, yaw);
   if (session.sim.domain.preferences.cameraMode !== "TPP") debug.step(1, { toggleCamera: true });
   return library;
+};
+
+/**
+ * The crowd's feasibility trial (T0, `?tlum=`): starts a game of the trial's own seed, puts the player on the same spot
+ * of the Rynek at 20:00 in every variant, draws the new crowd at its fixed points (or leaves today's) and measures.
+ */
+export const startCrowdTrial = async (host: CrowdTrialHost): Promise<void> => {
+  const { params, stage } = host;
+  const library = await playOnSpot(host);
+  const trial = crowdOf(host, library);
+  const measured = measure(stage.scene, trial, () => performance.now());
+  Object.assign(window, { __crowdTrial: trial });
+  setTimeout(() => measured.reset(), SETTLE_MS);
+  if (params.panel) showPanel(host, trial, measured);
 };
 
 /** The times of the measurement, in one window: the whole frames' and the processor's on the crowd in each of them. */

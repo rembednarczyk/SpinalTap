@@ -1,5 +1,8 @@
 import type { Translate } from "@seki/ui";
 
+/** Between two readings of a measurement (ms). */
+export const PANEL_MS = 500;
+
 /** A developer's measurement over the game (`?tlum=…,panel`, `?koszt=`): what stands on the screen and the one line its button copies. */
 export class MeasurePanel {
   private readonly root = document.createElement("div");
@@ -23,6 +26,14 @@ export class MeasurePanel {
     this.button.addEventListener("click", () => (this.held ? this.release() : void this.copy()));
     this.root.append(this.text, this.button);
     parent.append(this.root);
+  }
+
+  /** Writes the measurement anew twice a second, after `run`, until that says it is over. */
+  follow(run: () => boolean = () => false): void {
+    const timer = setInterval(() => {
+      if (run()) clearInterval(timer);
+      this.show();
+    }, PANEL_MS);
   }
 
   show(): void {

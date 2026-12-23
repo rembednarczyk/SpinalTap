@@ -2,11 +2,12 @@
 import { EMPTY_INPUT, type InputFrame } from "@seki/core";
 import type { FrameRecord } from "@seki/engine";
 import { translator } from "@seki/ui";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { holdGame } from "../src/city-cost";
 import { CostMeter, LONG_KEPT, LONG_MS } from "../src/city-cost-meter";
 import { type CostWindow, costLine, costRows, hitchRows } from "../src/city-cost-report";
 import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, MEASURE_MS, SETTLE_MS, againstBase, baseSpread, drawsPage, loadedBy, lookPage } from "../src/city-cost-run";
+import { MeasurePanel } from "../src/measure-panel";
 
 /** The cost trial (ADR-0079 E3b, `?koszt=`): the order of the run, its windows and the line to copy. */
 
@@ -97,7 +98,7 @@ describe("a variant's difference", () => {
 
 describe("the window", () => {
   it("keeps a frame over 100 ms out of the means and lists it with what happened in it", () => {
-    const m = new CostMeter(1000);
+    const m = new CostMeter(1000, Infinity);
     m.add(frame(2000, 20), "baza");
     m.add(frame(2100, LONG_MS), "baza");
     m.add(frame(5000, 101, { cpu: 90, programs: 2 }), "baza");
@@ -106,14 +107,14 @@ describe("the window", () => {
   });
 
   it("means all the frames where every one is long", () => {
-    const m = new CostMeter(0);
+    const m = new CostMeter(0, Infinity);
     m.add(frame(400, 400), null);
     m.add(frame(1000, 600), null);
     expect([m.sample().mean, m.longCount]).toEqual([500, 0]);
   });
 
   it("starts over with the hitches kept, the last of them only", () => {
-    const m = new CostMeter(0);
+    const m = new CostMeter(0, Infinity);
     for (let i = 1; i <= LONG_KEPT + 2; i++) m.add(frame(i * 1000, 200), "x");
     m.addGpu(1, 12);
     m.addGpu(2, 14);
@@ -123,8 +124,8 @@ describe("the window", () => {
     expect([m.longCount, m.long.length, m.long[0]!.second]).toEqual([10, 8, 3]);
   });
 
-  it("forgets what is older than its span", () => {
-    const m = new CostMeter(0, 30_000);
+  it("forgets in the panel what is older than 30 s", () => {
+    const m = new CostMeter(0);
     m.addGpu(1000, 50);
     m.add(frame(1000, 90), null);
     m.add(frame(2000, 20), null);
@@ -136,7 +137,7 @@ describe("the window", () => {
   });
 
   it("gives the 95th percentile of all the frames", () => {
-    const m = new CostMeter(0);
+    const m = new CostMeter(0, Infinity);
     for (let i = 1; i <= 100; i++) m.add(frame(i, i), null);
     expect(m.sample().p95).toBe(95);
   });
@@ -149,7 +150,7 @@ describe("the line to copy", () => {
   const machine = { run: "city", quality: "high", screen: "806x327 @3.25", card: "Adreno", gpuTime: true } as const;
 
   it("has the machine, every window against the base, the bases' spread and the hitches", () => {
-    const m = new CostMeter(0);
+    const m = new CostMeter(0, Infinity);
     m.add(frame(45_000, 468, { cpu: 21, programs: 2, names: ["facade", "rain"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 }), "baza");
     const line = costLine(machine, windows, { count: 3, long: m.long }, t);
     expect(line.split(" | ")).toEqual([
@@ -203,5 +204,22 @@ describe("the game in the measurement's hands", () => {
     held(false);
     session.step(touch);
     expect(steps).toEqual([touch]);
+  });
+});
+
+describe("the panel", () => {
+  it("writes the measurement anew twice a second, until the run is over", () => {
+    vi.useFakeTimers();
+    let count = 0;
+    new MeasurePanel(document.body, "city-cost", () => ({ text: `${count}`, line: `line ${count}` }), translator("pl")).follow(() => ++count === 3);
+    const root = document.querySelector<HTMLElement>('[data-testid="city-cost"]')!;
+    vi.advanceTimersByTime(499);
+    expect(count).toBe(0);
+    vi.advanceTimersByTime(501);
+    expect([count, root.querySelector("pre")!.textContent, root.dataset.line]).toEqual([2, "2", "line 2"]);
+    vi.advanceTimersByTime(5000);
+    expect([count, root.dataset.line]).toEqual([3, "line 3"]);
+    vi.useRealTimers();
+    document.body.replaceChildren();
   });
 });

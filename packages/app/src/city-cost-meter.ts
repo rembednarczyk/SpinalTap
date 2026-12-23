@@ -2,6 +2,8 @@ import type { FrameRecord } from "@seki/engine";
 
 /** A frame longer than this is a hitch (G-2042): listed with what happened in it, and kept out of the means. */
 export const LONG_MS = 100;
+/** How far back the numbers of `?koszt=panel` reach (ms); a run's window lasts from one `reset` to the next. */
+export const PANEL_SPAN = 30_000;
 /** Hitches kept for the result: the last ones. */
 export const LONG_KEPT = 8;
 
@@ -37,10 +39,10 @@ export class CostMeter {
   /** Every hitch, also those `long` no longer keeps. */
   longCount = 0;
 
-  /** `span`: how far back the window reaches (ms); infinite between two `reset`s. */
+  /** `span`: how far back the window reaches (ms). */
   constructor(
     private readonly start: number,
-    private readonly span = Infinity,
+    private readonly span: number = PANEL_SPAN,
   ) {}
 
   /** `tag` names a hitch's place; null leaves it off the list (a switch's own frames). */

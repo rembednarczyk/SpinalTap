@@ -2,7 +2,7 @@ import { EMPTY_INPUT, type InputFrame } from "@seki/core";
 import { CITY_PARTS, CityCost, FrameCost } from "@seki/engine";
 import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
-import { CostMeter, type LongFrame } from "./city-cost-meter";
+import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, partName } from "./city-cost-report";
 import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
@@ -11,9 +11,6 @@ import { MeasurePanel } from "./measure-panel";
 
 export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
 
-const PANEL_MS = 500;
-/** How far back the numbers of `?koszt=panel` reach. */
-const PANEL_SPAN = 30_000;
 /** What the pages of the run of looks hand on. */
 const KEPT = "seki-koszt";
 
@@ -110,7 +107,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
       windows.push(windowOf(host, meter, variant));
     },
   }, page, look ? page + 1 : CITY_RUN.length);
-  const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long] });
+  const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long].slice(-LONG_KEPT) });
   showRun(host, { run, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
     apply([]);
     if (!look || page + 1 === LOOK_RUN.length) return;
@@ -124,7 +121,7 @@ const translatorOf = ({ ui }: CityCostHost) => translator(ui.getState().settings
 /** The frames' times into a meter; `tag.now` names the hitches of the moment. */
 const meterOf = ({ stage, params }: CityCostHost, start: number) => {
   const { engine, scene } = stage;
-  const meter = new CostMeter(start, params.run === "panel" ? PANEL_SPAN : Infinity);
+  const meter = new CostMeter(start, params.run === "panel" ? undefined : Infinity);
   const tag: { now: string | null } = { now: null };
   const clock = () => performance.now();
   const gl = new FrameCost({
@@ -159,7 +156,7 @@ const showManual = (host: CityCostHost, meter: CostMeter, gpuTime: boolean, tag:
     const line = costLine(machineOf(host, gpuTime), [{ ...windowOf(host, meter, off[0] ?? "base"), name }], { count: meter.longCount, long: meter.long }, t);
     return { text: line.split(" | ").join("\n"), line };
   }, t);
-  setInterval(() => panel.show(), PANEL_MS);
+  panel.follow();
 };
 
 interface RunView {
@@ -187,16 +184,15 @@ const showRun = (host: CityCostHost, { run, windows, hitches, gpuTime, between }
   let loaded = false;
   // At once: a locked phone may stop the timers too, and the window would end on the first frame back.
   document.addEventListener("visibilitychange", () => run.tick(performance.now(), false));
-  const timer = setInterval(() => {
+  panel.follow(() => {
     const seen = document.visibilityState === "visible";
     // The game pauses itself when its page is left; the run goes on by itself when the player is back.
     if (seen && session.screen === "paused") session.resume();
     const now = performance.now();
     loaded ||= loadedBy(now - from, debug.citySettled(), debug.modelsLoading());
     run.tick(now, loaded && seen && session.running);
-    panel.show();
-    if (run.phase !== "done") return;
-    clearInterval(timer);
+    if (run.phase !== "done") return false;
     done();
-  }, PANEL_MS);
+    return true;
+  });
 };

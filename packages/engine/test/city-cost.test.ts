@@ -1,7 +1,6 @@
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import { describe, expect, it, vi } from "vitest";
 import { MeshClass, RenderTargetTexture } from "../src/babylon";
-import { WET_PROBE_STRENGTH } from "../src/npr/toon-environment";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
 import type { Stage } from "../src/renderer/stage";
 import { CITY_PARTS, CityCost, type CityPart } from "../src/renderer/trial";
@@ -64,7 +63,7 @@ describe("the cost trial's switches", () => {
   const changed = (s: Seen) => (Object.keys(whole) as (keyof Seen)[]).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(whole[k]));
 
   it("starts from a frame with every part in it", () => {
-    expect(whole).toMatchObject({ shadow: 0.9, buffer: [true, true, true], outline: true, glow: true, wet: [WET_PROBE_STRENGTH, 1] });
+    expect(whole).toMatchObject({ shadow: 0.9, buffer: [true, true, true], outline: true, glow: true, wet: [1.6, 1] });
     expect(Math.min(...whole.targets)).toBeGreaterThanOrEqual(0);
     expect(drawn(whole).length).toBeGreaterThan(4);
   });
