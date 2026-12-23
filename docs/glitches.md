@@ -6091,6 +6091,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
+### G-2060 Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- Ważność: S3 · Zasięg: podgląd klipów wysokiej osłony; w grze jeszcze nie widziany
+- Opis: Stopy 12-13 cm nad ziemią, głowa skręcona o 67 stopni, tak samo na main. Pomiar autora #2057, 23.12, tylko w podglądzie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2061 Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- Ważność: S4 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
+- Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
