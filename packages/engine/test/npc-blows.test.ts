@@ -89,7 +89,8 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
     const out = thrown(figure(name, fists), n);
     // Drawn back first, so the blow can be read: the way out is from there.
     const start = out.indexOf(Math.min(...out.slice(0, Math.round(0.3 / DT))));
-    const way = out.slice(start);
+    // Before the blow gives way to the pose under it.
+    const way = out.slice(start, Math.round((WINDUP + RECOVERY - 0.08) / DT));
     const most = Math.max(...way);
     expect(most).toBeGreaterThan(way[0]! + 0.25);
     // Within a frame of the windup's end at the 2 cm flat top of its way.
