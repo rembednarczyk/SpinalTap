@@ -5,10 +5,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (10):
+- G-1085 · S3 · w PR · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
+- G-1086 · S4 · w PR · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
+- G-1088 · S3 · w PR · sim · Seki przechodzi przez własne auto z fizyką
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1520 · S4 · w PR · app · Efekt heat w rendererze nie włącza się po wczytaniu pościgu
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1972 · S3 · w PR · sim · Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
 - G-1990 · S4 · w PR · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
 - G-1993 · S4 · w PR · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
 - G-1994 · S4 · w PR · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
@@ -459,10 +463,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1068 · S4 · zgłoszone · tools/osm-import · Łańcuchy słupków w wylotach zebr szerszych w Lublinie niż w grze
 - G-1078 · S4 · zgłoszone · packages/sim (movement-system) · Rozpychanie przepycha przez cienką ścianę postać zaczynającą krok w klinie brył
 - G-1082 · S3 · zgłoszone · packages/sim (systems/traffic-system.ts) · Na wjeździe z Ruskiej na rondo Mohyły auto ronda i auto Ruskiej z pasa obok cze…
-- G-1085 · S3 · zgłoszone · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
-- G-1086 · S4 · zgłoszone · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
+- G-1085 · S3 · w PR · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
+- G-1086 · S4 · w PR · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
 - G-1087 · S4 · zgłoszone · sim (world/vehicle) · Zapis w trakcie dojścia do auta gubi drogę i czekanie
-- G-1088 · S3 · zgłoszone · sim · Seki przechodzi przez własne auto z fizyką
+- G-1088 · S3 · w PR · sim · Seki przechodzi przez własne auto z fizyką
 - G-1089 · S4 · zgłoszone · engine (renderer/clips) · Wysoki kierowca wyciągany z auta przebija dach o ok. 3 cm
 - G-1090 · S4 · zgłoszone · engine (renderer) · Obrzeże drzwi na poziomym kołnierzu leży w płaszczyźnie ściany
 - G-1091 · S4 · zgłoszone · sim (systems) · Napaść przy porwaniu auta liczy się przy naciśnięciu, a nie przy wyciąganiu kie…
@@ -969,7 +973,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1963 · S4 · zgłoszone · engine · Kamera po wczytaniu trzyma przeładowanie, odrzut i drgania z poprzedniej gry
 - G-1970 · S3 · zgłoszone · sim · Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - G-1971 · S4 · zgłoszone · sim · Wzorzec police-lanes-main bierze denser z kodu, który sprawdza
-- G-1972 · S3 · potwierdzone · sim · Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
+- G-1972 · S3 · w PR · sim · Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
 - G-1973 · S3 · potwierdzone · sim · Zryw za kierownicą daje chwilę nietykalności
 - G-1974 · S3 · potwierdzone · sim · Wsiadanie do auta w locie kasuje obrażenia od upadku
 - G-1975 · S3 · potwierdzone · sim · Seki z ostrzem zamachuje się w drodze do drzwi auta i za kierownicą
