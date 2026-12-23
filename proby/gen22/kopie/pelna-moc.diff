@@ -2861,10 +2861,10 @@ index 00000000..601c17fa
 +});
 diff --git a/packages/engine/test/skyline-moonlit.test.ts b/packages/engine/test/skyline-moonlit.test.ts
 new file mode 100644
-index 00000000..9183a4a7
+index 00000000..20f8dc1a
 --- /dev/null
 +++ b/packages/engine/test/skyline-moonlit.test.ts
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,212 @@
 +import { describe, expect, it } from "vitest";
 +import { NIGHT_RIG } from "../src/npr/lighting";
 +import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
@@ -2999,6 +2999,8 @@ index 00000000..9183a4a7
 +      expect(near.slice(1).filter((v, i) => Math.abs(v - near[i]!) > 0.02 * hi).length).toBeLessThan(10);
 +    }
 +    const spread = (dist: number) => ((c) => 1 - Math.min(...c) / Math.max(...c))(column(dist));
++    // Whole up to 500 m, but for the haze that takes a little of every contrast.
++    expect(spread(490)).toBeGreaterThan(0.7 * spread(200));
 +    expect(spread(900)).toBeLessThan(0.7 * spread(490));
 +    expect(spread(900)).toBeGreaterThan(0);
 +    expect(spread(1300)).toBeLessThan(1e-9);
