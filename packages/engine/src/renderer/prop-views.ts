@@ -176,7 +176,7 @@ export class PropViews {
       view.kind === "block"
         ? buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"
-          ? buildNeon(scene, name, view, at)
+          ? buildNeon(scene, name, view, at, materials.cityLook.ink)
           : buildLamp(scene, materials, name, view.color, at, view.facing);
     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
     const buried = underStreet(at.y, ground);

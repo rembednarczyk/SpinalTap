@@ -15,3 +15,6 @@ export interface CityLook {
 
 /** The player's game. */
 export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false };
+
+/** The parts a renderer can show: the ink is the line-art pass's, so without the pass (Low) the materials must not mark their alpha for it. */
+export const shownLook = (look: CityLook | undefined, lineArt: boolean): CityLook => (look ? { ...look, ink: look.ink && lineArt } : TODAY_LOOK);

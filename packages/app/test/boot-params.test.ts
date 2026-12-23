@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BootParams, bootParams } from "../src/boot-params";
+import { type BootParams, bootParams, tryOuts } from "../src/boot-params";
 
 /** What the address asks of the start, out of `main.tsx` (god object hunt 22.12, H8). */
 
@@ -17,6 +17,7 @@ const PLAYER: BootParams = {
   telemetry: false,
   models: "./models/manifest.json",
   look: null,
+  ktx2: false,
   crowdTrial: null,
   recordedAudio: true,
 };
@@ -62,6 +63,11 @@ describe("bootParams", () => {
     expect(bootParams("?models=").models).toBe("");
   });
 
+  it("compresses the characters' textures for ktx2 alone (ADR-0076)", () => {
+    expect(bootParams("?tekstury=ktx2")).toEqual({ ...PLAYER, ktx2: true });
+    for (const none of ["?tekstury=", "?tekstury=png", "?ktx2"]) expect(bootParams(none).ktx2).toBe(false);
+  });
+
   it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
     const today = { ink: false, rooms: false, towers: false, facades: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
@@ -76,6 +82,12 @@ describe("bootParams", () => {
     expect(bootParams("?reference&look=full").look).toEqual(full);
     // Nothing it knows is the player's look, with no trial program at all.
     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
+  });
+
+  it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
+    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false }, coverPreview: "low" });
+    expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
+    expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
   });
 
   it("reads the crowd trial's variants (T0, `?tlum=`), each on its own seed and in control from the start", () => {

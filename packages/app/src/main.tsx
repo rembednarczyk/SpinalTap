@@ -35,7 +35,7 @@ import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defau
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
-import { bootParams } from "./boot-params";
+import { bootParams, tryOuts } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
 declare global {
@@ -93,7 +93,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
+  ...tryOuts(boot), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -109,7 +109,7 @@ if (boot.models !== null) {
   const weaponModels = Object.fromEntries(["pistol", "revolver", "smg", "shotgun", "rifle", "baton", "blade"].map((k) => [k, new URL(`${k}.glb`, weapons).href]));
   // The loading screen waits for the manifest and loads its files (ADR-0057).
   const manifest = loadModelManifest(boot.models);
-  renderer.loading.loadCharacterModels(manifest);
+  renderer.loading.loadCharacterModels(manifest, boot.ktx2 ? { decoder: new URL("ktx2/", document.baseURI).href } : null);
   // The menu's preview dresses Seki now, not when the menu first opens (decision 13.11).
   void manifest.then((m) => {
     preview.setModels(m, weaponModels);

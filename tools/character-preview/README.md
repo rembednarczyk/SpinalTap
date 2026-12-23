@@ -33,6 +33,10 @@ Kamery, pozy, faza klipu i ziarno losowania są stałe, więc dwa świeże proce
 
 Dzisiejsze pliki gry mają wady przenikania w chodzie i biegu. Nowy plik porównuje się więc z dzisiejszym (`--dzis` mierzy oba).
 
+## Tekstury KTX2
+
+`--ktx2 astc|bc7` bierze pliki z `models/ktx2` obok podanych (`pnpm wypiek:ktx2`), jak gra z `?tekstury=ktx2` (ADR-0076): ASTC jak na telefonie, BC7 jak na komputerze. Skrót wypisuje, ile MiB zajęły w karcie.
+
 ## Cieniowanie
 
 `--cieniowanie` wybiera cieniowanie silnika (`src/shading.ts`), po kilku naraz (`a,b`) pliki dostają przedrostek. Dziś jest jedno, `gra`; `sheet` dojdzie z ADR-0142 C1: wiersz w `SHADINGS` i opcja przekazana rendererowi w `src/page/main.ts`.
