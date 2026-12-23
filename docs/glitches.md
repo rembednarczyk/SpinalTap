@@ -6054,6 +6054,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/ui
 
+### G-2049 Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
+- Ważność: S4 · Zasięg: auto zastawione z obu stron
+- Opis: canGetOut nie pyta o wolne miejsce, więc podpowiedź obiecuje wysiadanie, którego sim odmawia. Znalezisko autora i weryfikatora ADR-0136 E1 (#2052).
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2050 Trzy mutacje dosuwania Seki do ściany przechodzą testy
+- Ważność: S4 · Zasięg: testy packages/sim, vehicle-push-player i vehicle-wedge
+- Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
+- Status: potwierdzone
+- Pakiet właściciela: packages/sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
