@@ -2725,14 +2725,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: sim
 - Test przyjęcia: test sim: sortowanie kluczy z literami spoza ASCII daje ten sam porządek przy różnych locale (porównanie kodów znaków)
 
-### G-1172 Wybuch bez sprawcy w sabotage-loud zostawia stare lastHitBy
-- Ważność: S3 · Zasięg: packages/sim sabotage-loud; zwłoki od cudzego ładunku
-- Opis: Weryfikacja #1490 (k1490): ładunek bez sprawcy nie czyści lastHitBy celu, więc gdy Seki trafiła wcześniej ten cel, zwłoki po wybuchu dostają byPlayer=true. Zachowanie sprzed E1, ale od E1 byPlayer decyduje też o zgłoszeniu zwłok (body-watch) i heat
-- Status: w PR (#2034); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Test przyjęcia: test sim: cel trafiony przez Seki, potem zabity cudzym ładunkiem bez sprawcy, ma zwłoki z byPlayer=false
-- 22.12: ta sama luka w potrąceniu przez cudze auto, G-1964; wspólna naprawa przy dealDamage (H3, docs/plany/god-object-hunt-22-12.md).
-
 ### G-1173 Sonda doorFaults nie sprawdza, czy drzwi niosą panel burty
 - Ważność: S4 · Zasięg: packages/engine/test/vehicle-door-probes.ts (doorFaults), test vehicle-look-models
 - Opis: Weryfikacja #1491 (k1491): doorFaults buduje siatkę panelu tylko z miejsc, gdzie promień trafia lakier drzwi, więc drzwi bez panelu (panel zostaje na nadwoziu, jak Datsun przed #1491) dają puste sprawdzenia opening i card; stary plik Datsuna padał tylko przez drobne paski. Pole lakieru drzwi z boku: stary Datsun 0,053 m², nowy 0,939 m². Brakuje warunku: lakier drzwi pokrywa część pola obrysu drzwi
@@ -5726,37 +5718,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: CameraRig nie jest zerowany przez clear() renderera: po wczytaniu ruch kamery przeładowania trwa jeszcze do 2,9 s, zostają też odrzut i drgania. Ta sama klasa co G-1875 i G-1898. Znalezione przy ich naprawie (sonda autora).
 - Status: zgłoszone
 - Pakiet właściciela: engine
-
-### G-1964 Cel trafiony przez Seki, a dobity przez cudze auto, liczy się jako jej zabójstwo
-- Ważność: S3 · Zasięg: ranny przechodzień albo wróg potrącony śmiertelnie przez ruch lub radiowóz
-- Opis: kill() i blow() w packages/sim/src/world/vehicle/strike.ts:176-204 ustawiają lastHitBy tylko, gdy prowadzi Seki, a nikt go nie czyści. Po cudzym potrąceniu zostaje sprawca wcześniejszego trafienia, więc death-system.ts:165 zapisuje jej morderstwo, XP, reputację i styl walki. Ta sama klasa co G-1172 (wybuch). Ślad w kodzie potwierdzony przez orkiestratora, bez sondy. Naprawa razem z G-1172. Źródło: docs/plany/god-object-hunt-22-12.md (H3).
-- Status: w PR (#2034); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Decyzja użytkownika 22.12: liczy się ostatni cios. Cudze auto kasuje jej udział (sprawca i styl), bez morderstwa, doświadczenia i reputacji. Trafienie już martwego w tym samym kroku nie zmienia sprawcy. Robić po H3, razem z G-1172.
-
-### G-1966 Wybuch ładunku Seki rani i zabija pracowników W-3 bez napaści i morderstwa
-- Ważność: S3 · Zasięg: średni
-- Opis: sabotage-loud.ts blast() nie woła noteViolence, więc ofiara, która z nią nie walczyła, nie jest skrzywdzona (wronged) i death-system.ts nie zapisuje morderstwa; strzał do tej samej osoby zapisuje. Decyzja użytkownika 22.12: przestępstwo jak strzał, przy świadku. Test przyjęcia: pracownik hali zabity ładunkiem to napaść i morderstwo, strażnik w walce nie. Robić po H3 (dealDamage).
-- Status: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1967 Wybuch pomija pancerz i poziom trudności, gdy rani Seki
-- Ważność: S3 · Zasięg: średni
-- Opis: sabotage-loud.ts blast() odejmuje pełne obrażenia (do 60 HP); strzał i cios liczą pancerz oraz damageTaken (0,5 / 1 / 1,4, ADR-0066). Decyzja użytkownika 22.12: wybuch uwzględnia jedno i drugie, upadek zostaje stały na każdym poziomie. Test przyjęcia: ten sam ładunek na trzech poziomach i w ubraniu z pancerzem; upadek bez zmian. Robić po H3.
-- Status: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1968 Cudze trafienie alarmuje gangera przeciw Seki i zdradza jej położenie
-- Ważność: S3 · Zasięg: średni
-- Opis: strike.ts blow() i combat-system.ts ustawiają ai.alerted niezależnie od sprawcy, a ganger-perception.ts track() daje zaalarmowanemu bez kontaktu bieżące położenie Seki (lastKnown). Potrącony radiowozem ganger rusza na nią, choć jej nie widział, a jej późniejszy cios nie jest już napaścią. Decyzja użytkownika 22.12: cudze trafienie każe szukać tam, gdzie stoi (jak Short Circuit), jej własne alarmuje jak dziś. Test przyjęcia: ganger potrącony cudzym autem nie dostaje położenia Seki za ścianą. Robić po H3.
-- Status: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: sim
-
-### G-1969 Śmierć bez sprawcy obniża reputację Seki
-- Ważność: S3 · Zasięg: średni
-- Opis: death-system.ts:177 daje member-killed także przy lastHitBy === undefined, czyli gdy członka frakcji zabije auto, którego ona nie prowadzi. Komentarz obok mówi, że cudza śmierć nie idzie na jej konto. Decyzja użytkownika 22.12 (ostatni cios): bez spadku reputacji. reputation.test.ts:38-48 opiera się na pustym sprawcy, więc musi go podać. Robić razem z G-1964.
-- Status: w PR (#2034); wcześniej: w naprawie; wcześniej: potwierdzone
-- Pakiet właściciela: sim
 
 ### G-1970 Radiowóz na końcu trasy patrolu obraca się w miejscu, gdy Seki patrzy
 - Ważność: S3 · Zasięg: średni
