@@ -139,6 +139,8 @@ Wynik jest większy niż ćwiartka, bo tekstury 512 px i mniejsze się nie zmien
 | 5b | drugi komplet plików 512 px, używany w profilu `low` | M | 5a | `tools/shrink_glb.py` (trzeci argument), `app/public/models/512/`, `renderer-loading.ts`, `README.md`, `credits.ts` |
 | 6 | modele zamiast figur dla przechodniów blisko kamery | L | rozdzielenie `CharacterRig` (H11 w `docs/plany/god-object-hunt-22-12.md`) i pomiar | `crowd-views.ts`, `character-views.ts`, `tools/perf-budgets.json` |
 
+**Przed 5b: próba kompresji (użytkownik, 23.12: „dobry plan”).** Te same pliki z teksturami KTX2 (BC7 na komputerze, ASTC albo ETC2 na telefonie), bez zmniejszania. Przyjęcie: pamięć obsady najwyżej 100 MiB, twarze i kontury bez widocznych bloków na zbliżeniu rozmowy, czas wczytania nie dłuższy niż dziś, brak wsparcia w przeglądarce daje dzisiejsze pliki. Zdany wynik odkłada 5b.
+
 **Dlaczego cały komplet.** Pliki tła noszą też postacie nazwane (`ganger.vrm` 12 z nich, `kaito.vrm` 8). Osobne pliki tła 512 px obok oryginałów dałyby 299,0 + 78,3 = 377,3 MiB, czyli więcej niż dziś. Profil `low` bierze więc w całości komplet 512 px, a `medium` i `high` zostają przy oryginałach.
 
 ### Wartości
