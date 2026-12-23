@@ -44,12 +44,17 @@ export const STUCCO = 1.4;
 /** And how much darker on a wall its own neon burns white (`FacadeDesign.overlit`). */
 export const OVERLIT = 0.55;
 
+/** How much of the stucco's light its big plain pieces keep, the cornices' slabs and a comb's posts: by day all of it burned to one white, and nothing on it told apart. */
+export const STONE = 0.78;
+
 /** The metal of a family (`FacadeDesign.metal` over it). */
 const METAL: Readonly<Record<Family, string>> = { comb: "#5a4438", order: "#4a4c50", lace: "#22262b", capsule: "#66747f", wave: "#4b3a36" };
 
 /** The colours of one front. */
 export interface FrontColors {
   readonly stucco: Rgba;
+  /** The stucco of the big plain pieces (`STONE`). */
+  readonly stone: Rgba;
   readonly metal: Rgba;
   readonly dark: Rgba;
   readonly light: Rgba;
@@ -63,5 +68,6 @@ export const stuccoOf = (plaster: string, overlit = false): Rgba => scaled(hexCo
 
 export const frontColors = (f: FacadeFrame, d: FacadeDesign): FrontColors => {
   const metal = hexColor(d.metal ?? METAL[d.family]);
-  return { stucco: stuccoOf(f.style.plaster, d.overlit), metal, dark: scaled(metal, 0.5), light: scaled(metal, 1.35), glow: hexColor(d.accent, DRESS_FLAG.lit) };
+  const stucco = stuccoOf(f.style.plaster, d.overlit);
+  return { stucco, stone: scaled(stucco, STONE), metal, dark: scaled(metal, 0.5), light: scaled(metal, 1.35), glow: hexColor(d.accent, DRESS_FLAG.lit) };
 };

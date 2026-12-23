@@ -33,9 +33,6 @@ export const COMB = { tooth: 0.26, spike: 0.78, low: 0.6, post: 0.2, field: 3.1,
  */
 export const EMBER = { low: 0.07, core: 0.17, high: 0.27, out: 0.24 } as const;
 
-/** How much of the stucco's light a comb's posts keep, under their caps in full: by day they burned white, and the cap was lost on them. */
-export const POST_SHADE = 0.76;
-
 /** A fin of a comb with its pointed tooth. Open at the back: the plate and the rail stand there, and no one sees these roofs from behind. */
 const fin = (e: Edge, u: number, y0: number, y1: number, tip: number, from: number): void => {
   const { fr, colors } = e;
@@ -71,7 +68,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   const { posts, rails, curb, cap, tip } = combLayout(e, c);
   const sign = c.cross === undefined ? null : crossAt(posts, c.cross);
   for (const u of posts) {
-    fr.box("crown-post", u - COMB.post, u + COMB.post, foot, cap, COMB.out + 0.06, dim(colors.stucco, POST_SHADE), { from: BACK, faces: "lr" });
+    fr.box("crown-post", u - COMB.post, u + COMB.post, foot, cap, COMB.out + 0.06, colors.stone, { from: BACK, faces: "lr" });
     fr.box("crown-post", u - COMB.post - 0.06, u + COMB.post + 0.06, cap, cap + 0.12, COMB.out + 0.12, colors.stucco, { from: BACK - 0.06, faces: "lrt" });
     fr.box("rim", u - COMB.post - 0.06, u + COMB.post + 0.06, cap + 0.07, cap + 0.12, COMB.out + 0.12 + LIFT, RIM_LIGHT, { from: COMB.out + 0.12, faces: "" });
     spike(fr, "crown-post", u, COMB.post, cap + 0.12, tip, BACK + 0.12, 0.28, colors.stucco);

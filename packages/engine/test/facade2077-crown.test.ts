@@ -3,10 +3,10 @@ import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
 import { type FacadeFrame, type Wall, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { hashes } from "../src/renderer/mapcity/facade2077/capsule";
-import { POST_SHADE, crownOf } from "../src/renderer/mapcity/facade2077/crown";
+import { crownOf } from "../src/renderer/mapcity/facade2077/crown";
 import { ARCH, patina } from "../src/renderer/mapcity/facade2077/crown-iron";
 import { RIM, RIM_LIGHT, washed } from "../src/renderer/mapcity/facade2077/crown-parts";
-import { frontColors } from "../src/renderer/mapcity/facade2077/family";
+import { STONE, frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
 import { ARCH_SHARE } from "../src/renderer/mapcity/facade2077/openings";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
@@ -296,7 +296,7 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
     expect(line.length).toBeGreaterThan(fans * 16 + 15);
   });
 
-  it("keep an underside and a comb's posts darker than the stucco by them, for the day burns it white", () => {
+  it("keep an underside, a comb's posts and the cornice's slab darker than the stucco by them, for the day burns it white", () => {
     for (const c of clinicCell().fronts) {
       const { stucco } = frontColors(c.f, c.d);
       const under = faces(c, near(c).sink).filter((f) => f.up < -0.99 && f.color[3] !== 0);
@@ -305,14 +305,19 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       const own = under.map((f) => luma(f.color) / luma(stucco));
       expect(own.some((k) => k > 0.4 && k < 0.7), c.d.id).toBe(true);
     }
-    expect(POST_SHADE).toBeGreaterThanOrEqual(0.65);
-    expect(POST_SHADE).toBeLessThanOrEqual(0.85);
+    expect(STONE).toBeGreaterThanOrEqual(0.7);
+    expect(STONE).toBeLessThanOrEqual(0.85);
     const c = find("w67499277");
     const { stucco } = frontColors(c.f, c.d);
     const [post] = near(c).blocks.filter((b) => b.part === "crown-post");
     const shaft = faces(c, near(c).sink).filter((f) => f.toward > 0.9 && f.color[3] === 1 && f.corners.every((p) => p.u > post!.u0 - 0.01 && p.u < post!.u1 + 0.01 && p.y > 0 && p.y < post!.y1 - c.f.eave + c.f.b.base + 0.01 && p.out > post!.to - 0.01));
     expect(shaft).toHaveLength(2);
-    expect(luma(shaft[0]!.color) / luma(stucco)).toBeCloseTo(POST_SHADE, 2);
+    expect(luma(shaft[0]!.color) / luma(stucco)).toBeCloseTo(STONE, 2);
+    // The cornice's slab, the largest white of the front, as well.
+    const slab = near(c).blocks.filter((b) => b.part === "cornice").reduce((a, b) => (b.y1 > a.y1 ? b : a));
+    const edge = faces(c, near(c).sink).filter((f) => f.toward > 0.9 && f.color[3] === 1 && f.corners.every((p) => Math.abs(p.out - slab.to) < 0.002 && p.y > -0.4 && p.y < 0.1));
+    expect(edge.length).toBeGreaterThan(0);
+    for (const f of edge) expect(luma(f.color) / luma(stucco)).toBeCloseTo(STONE, 2);
   });
 
   it("stand spikes on a comb's posts that read as spikes: as tall as the deck over the clinic lets them, taller on the others", () => {

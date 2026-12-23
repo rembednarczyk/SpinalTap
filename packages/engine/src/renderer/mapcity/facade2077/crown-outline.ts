@@ -1,6 +1,6 @@
 import type { Rgba } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
-import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, POST_SHADE, RAMP, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
+import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, RAMP, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
 import { arcades, patina } from "./crown-iron";
 import { BACK, BOLD_LINE, type Edge, FACE, LIFT, LINE, dim, edgeLine, ring, tube, washed } from "./crown-parts";
 import { TANK, TURBINE, plantLayout, tints } from "./crown-plant";
@@ -36,7 +36,7 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
   const { fr, colors, foot } = e;
   const { posts, rails, curb, cap, tip } = combLayout(e, c);
   for (const u of posts) {
-    block(fr, "crown-post", u - COMB.post, u + COMB.post, foot, cap, BACK, COMB.out, dim(colors.stucco, POST_SHADE));
+    block(fr, "crown-post", u - COMB.post, u + COMB.post, foot, cap, BACK, COMB.out, colors.stone);
     fr.face([[u - COMB.post, cap, FACE], [u + COMB.post, cap, FACE], [u, tip, FACE], [u, tip, FACE]], [0, 0, 1], colors.stucco);
     fr.keep("crown-post", u - COMB.post, u + COMB.post, cap, tip, FACE, FACE);
   }

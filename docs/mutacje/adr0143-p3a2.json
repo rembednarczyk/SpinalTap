@@ -717,17 +717,17 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "słupki grzebienia białe jak stiuk",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "POST_SHADE = 0.76",
-   "zamiana": "POST_SHADE = 1",
+   "nazwa": "słupki i gzymsy białe jak stiuk",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/family.ts",
+   "tekst": "STONE = 0.78",
+   "zamiana": "STONE = 1",
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "słupki grzebienia ciemne",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "POST_SHADE = 0.76",
-   "zamiana": "POST_SHADE = 0.4",
+   "nazwa": "słupki i gzymsy ciemne",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/family.ts",
+   "tekst": "STONE = 0.78",
+   "zamiana": "STONE = 0.4",
    "oczekiwanie": "pada"
   },
   {
