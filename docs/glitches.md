@@ -3642,6 +3642,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR (engine)
 - Test przyjęcia: zrzut nosiciela z SHOT_MODELS=on: dłonie na rekwizycie, skrzynia poziomo
 - ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
+- Weryfikator G-2017 (23.12): na modelach VRM dłonie wchodzą w torbę (cywilka 44 mm, Seki 88 mm) i skrzynię (67–96 mm); z palcami z klipów torba 76 i 100 mm. Płaskie dłonie wyglądały na wyprostowane i zostały cofnięte, poprawić trzeba położenie ładunku (holdLoad). Naprawiać razem z G-2032.
 
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
@@ -5904,6 +5905,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
 - Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
 - 22.12, po E0 (#2027): najwyższy priorytet wśród animacji. W nowych strojach dzieci dłoń przebija spódnicę z przodu i wygląda jak plama skóry (Hina, chód z przodu, arkusz przed-po-ruch.png). Ważność S2 dla dzieci. Naprawa zaraz po 0125 4b2a, bo dotyka tej samej animacji; próg: dłoń i przedramię poza ubraniem w całym cyklu chodu i biegu na wszystkich plikach VRM.
+- Ocena G-2017 (23.12): u nieprzytomnego Kaito czubki palców i kciuka wchodzą pod podłogę, tak samo jak przed zmianą palców.
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
@@ -6007,6 +6009,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: bodyFade.onChange (packages/engine/src/renderer/babylon-renderer.ts:234) działa tylko przy zmianie wartości, więc siatki dodane w trakcie zanikania zostają pełne do następnej zmiany. Dotyczy każdego ubrania z dodatkami. Weryfikator #2035, z kodu.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
+
+### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
+- Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
+- Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
