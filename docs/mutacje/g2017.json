@@ -306,6 +306,24 @@
    "testy": [
     "tools/animations/test/finger-math.test.ts"
    ]
+  },
+  {
+   "nazwa": "krok klucza 1 zamiast 2 procent",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "const KEY_STEP = 2;",
+   "zamiana": "const KEY_STEP = 1;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok klucza 6 zamiast 2 procent",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "const KEY_STEP = 2;",
+   "zamiana": "const KEY_STEP = 6;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
   }
  ]
 }

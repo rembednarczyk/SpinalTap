@@ -102,6 +102,8 @@ describe("the fingers of a clip for the engine (G-2017)", () => {
     }
     // A straight ramp needs its two ends alone.
     expect(fingerRow(Array.from({ length: 41 }, (_, f) => both(f / 40)))).toHaveLength(2 * FINGER_KEY);
+    // Keys go by even percents where the tolerance allows (45 is written as 46), which keeps the file small.
+    expect(fingerRow(Array.from({ length: 41 }, (_, f) => both((0.45 * f) / 40)))!.slice(-BOTH_HANDS)).toEqual(new Array(BOTH_HANDS).fill(46));
   });
 
   it("gives no fingers for a file whose hands never leave the bind pose, whatever its thumb does", () => {
