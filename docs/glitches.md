@@ -6035,6 +6035,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2042 Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+- Ważność: S2 · Zasięg: telefon użytkownika, jakość high, Rynek 20:00: obrót postaci od Trybunału w stronę Bramy Krakowskiej
+- Opis: Pomiar użytkownika 23.12 (?quality=high&tlum=panel&tekstury=ktx2): najdłuższa klatka 850 ms w oknie 952 klatek o średniej 31,5 ms. Kawałki miasta wczytują się według odległości od kamery (cell-stream.ts), a kierunek patrzenia nie ma na nie wpływu, więc podejrzenie pada na pierwsze rysowanie siatek i materiałów, których kamera na starcie nie widziała: ładowanie do karty graficznej albo kompilacja. Rozgrzewka startu (start-prep.ts) rysuje klatki tylko z jednego kierunku. Przyczyna niepotwierdzona. Pokrewne: G-793 (zmiana dzielnicy). Test przyjęcia: pełny obrót na Rynku zaraz po starcie bez klatki ponad 100 ms na telefonie, a w teście silnika brak nowych kompilacji i buforów przy obrocie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine (renderer)
+- Próba ?tlum= przenosi postać na Rynek dopiero po starcie gry (crowd-trial.ts), więc rozgrzewka startu odbyła się w innym miejscu; w zwykłej grze zacięcie może być mniejsze albo wypaść gdzie indziej. Do sprawdzenia także dojście na Rynek pieszo i szybka podróż.
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
