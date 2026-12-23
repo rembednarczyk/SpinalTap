@@ -2005,6 +2005,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Znalezisko przy G-953 (20.11): lookAhead nie sprawdza wysokości, więc auto staje przed ciałem stojącym 4 m nad pasem w obrysie (sonda); na rampie P−1 może hamować przed ludźmi z parkingu nad nią. pushOut gracza też nie patrzy na wysokość (gracza nad lub pod autem może zepchnąć).
 - Status: zgłoszone
 - Pakiet właściciela: packages/sim (systems/traffic-system.ts)
+- Etap 1 ADR-0136 (23.12): pushOut gracza sprawdza już wysokość; zostaje lookAhead.
 
 ### G-955 Chodnik Lubartowskiej zapada się w przejście rampy E Alchemii
 - Ważność: S4 · Zasięg: Krakowskie, chodnik Lubartowskiej x 442,5–445, z 29–36

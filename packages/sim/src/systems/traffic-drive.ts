@@ -2,7 +2,7 @@ import type { EntityId, Vec3 } from "@seki/core";
 import { TRAFFIC_ROUTES, TURN_SPEED } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { HURRY, type TrafficTime } from "./traffic-clock";
-import { pushOut } from "./traffic-push";
+import { pushOut, pushPlayerOut } from "./traffic-push";
 import { giveWayToSirens } from "./traffic-siren";
 import { hurryCap, turnBrakeWay } from "./traffic-headway";
 import { mayLand, radiusOf, remove, roadY, watched } from "./traffic-spawn";
@@ -162,6 +162,6 @@ export const drive = (ctx: SimContext, live: Map<EntityId, Vehicle>, v: Vehicle,
   // bend is found once as it comes onto the stretch before it, then only read (a search every step cost the traffic).
   st.bend = nextBend(on, st.s, st.bend ?? null);
   st.signal = trafficSignal({ lane: on, plan, s: st.s, v: st.v, pullOver: pull?.aside ?? null, clock: time.clock, wreck, timetabled: !st.guest && !st.patrol, next: st.bend });
-  if (player) pushOut(player, v, ctx.session.driving !== null);
+  if (player) pushPlayerOut(ctx, player, v);
   for (const b of ahead.near) pushOut(b, v);
 };

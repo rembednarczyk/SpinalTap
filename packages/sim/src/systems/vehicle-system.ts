@@ -1,11 +1,13 @@
-import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, bodySpec, isDrivable, wallEnergy, wreckEnergy } from "@seki/core";
+import { type EntityId, POLICE_CREW_HEAT, POLICE_LOCATOR_SECONDS, type Vec3, type VehicleModel, isDrivable, wallEnergy, wreckEnergy } from "@seki/core";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
-import { type V3, attitude, toWorld, v3 } from "../world/vehicle/frame";
+import { type V3, attitude } from "../world/vehicle/frame";
 import { type CarState, forwardSpeed } from "../world/vehicle/state";
 import { carOn } from "../world/vehicle/spawn";
-import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, stepAct, stepDoor } from "../world/vehicle/car-act";
-import { approachPath, doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
+import { type CarActState, type CarArrival, HELD, JACK_WAIT, beforeClip, doorTarget, onTheWay, seatInWorld, startAct, startEnter, stepAct, stepDoor } from "../world/vehicle/car-act";
+import { doorFacing, exitSpot, stepApproach } from "../world/vehicle/door-approach";
+import { floorOf, roomAt, wayIn, wayOut } from "../world/vehicle/beside-car";
+import { partPlayer } from "../world/vehicle/push-player";
 import { crewDoors } from "../world/police-crew";
 import { DRIVER_ID_BASE, ejectDriver, pullDriver, stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
@@ -14,16 +16,10 @@ import { driveCar, wake } from "../world/vehicle/step";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
 import { HIT_SPEED, addDamage, takeHit } from "../world/vehicle/damage";
 import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, sideGap, worldGround } from "../world/vehicle/world-car";
-import { driveModeOf } from "../world/vehicle/drive-mode";
 import { POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT, isPoliceCar, keepPoliceCar, policeCarToTake, runLocator } from "../world/vehicle/police-car";
 import { offend } from "../world/street";
-import { BODY } from "../world/factory";
-import { BODY_RADIUS } from "../content/walker-size";
-import { solidIndexOf } from "../world/solid-index";
-import { circleTouches } from "../world/solids";
 import { endOnFoot } from "../world/on-foot";
 import { letGo } from "./ladder-system";
-import { STEP_HEIGHT } from "./step";
 import { PITCH_LIMIT } from "./player-control-system";
 import { PLAYER_CAR_ID_BASE, nextCarId } from "../world/vehicle/saved-cars";
 import { crashIntoParked, takeParkedDamage } from "../world/vehicle/parked-crash";
@@ -60,9 +56,6 @@ const TAP_SPEED = 0.8;
 const LOOK_BACK = 1.5;
 
 type Car = Entity & { car: CarState };
-
-/** The ground under a car now (where she walks to its door and steps out): on repulsors not its model's origin, which sinks with an idle hover. */
-const floorOf = (car: Car): number => driveModeOf(car.car).groundUnder(car.car);
 
 /**
  * The traffic's vehicle's side of a car's crash into it (ADR-0130 §3, §5): its share of the energy as its damage past
@@ -114,7 +107,7 @@ export const takeCar = (ctx: SimContext, player: Entity, v: Entity & { vehicle: 
   // (ADR-0097, clips of 21.11), then she gets in.
   const driver = DRIVER_ID_BASE + (e.id - PLAYER_CAR_ID_BASE);
   ejectDriver(ctx, driver, seatInWorld(e.car), v.yaw, v.position.y, true);
-  ctx.session.carAct = startAct("enter", JACK_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "traffic", driver });
+  ctx.session.carAct = startEnter(wayIn(ctx, e, player.position), JACK_WAIT, { vehicleId: e.id, from: "traffic", driver });
   return e;
 };
 
@@ -147,7 +140,7 @@ export const breakIn = (ctx: SimContext, player: Entity, p: ParkedEntity): Car =
   e.car.damage = takeParkedDamage(ctx, place);
   // The window smashed is a break-in; driven off, a theft (ADR-0116 stage 8d2, `droveOff`).
   brokenInto(ctx, p, e.id);
-  ctx.session.carAct = startAct("enter", BREAK_IN_WAIT, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
+  ctx.session.carAct = startEnter(wayIn(ctx, e, player.position), BREAK_IN_WAIT, { vehicleId: e.id, from: "parked" });
   return e;
 };
 
@@ -168,7 +161,7 @@ const takePolice = (ctx: SimContext, player: Entity, police: Car): Car => {
   e.prevPosition = { ...e.position };
   e.car.locator = POLICE_LOCATOR_SECONDS;
   wake(e.car);
-  ctx.session.carAct = startAct("enter", 0, approachPath(e.car, player.position), { vehicleId: e.id, from: "parked" });
+  ctx.session.carAct = startEnter(wayIn(ctx, e, player.position), 0, { vehicleId: e.id, from: "parked" });
   return e;
 };
 
@@ -187,7 +180,7 @@ export const ownCarToEnter = (ctx: SimContext, player: Entity): Car | null => {
 const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
   wake(car.car);
   ctx.session.driving = car.id;
-  ctx.session.carAct = startAct("enter", 0, approachPath(car.car, player.position), { vehicleId: car.id, from: "own" });
+  ctx.session.carAct = startEnter(wayIn(ctx, car, player.position), 0, { vehicleId: car.id, from: "own" });
 };
 
 /**
@@ -197,10 +190,10 @@ const getIn = (ctx: SimContext, player: Entity, car: Car): void => {
  */
 const toTheDoor = (ctx: SimContext, player: Entity, car: Car, act: CarActState): boolean => {
   if (!beforeClip(act)) return false;
-  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, floorOf(car));
+  if (act.walk && act.walk.length > 0) stepApproach(player, act.walk, car.car, ctx.dt, act.stays ? player.position.y : floorOf(car), act.right);
   else {
     player.velocity = { x: 0, y: 0, z: 0 };
-    player.yaw = doorFacing(car.car);
+    player.yaw = doorFacing(car.car, act.right);
   }
   if (!onTheWay(act) && act.arrive) atTheDoor(ctx, act.arrive, act);
   stepAct(act, ctx.dt);
@@ -230,38 +223,6 @@ const placeSeat = (player: Entity, car: Car, snap = true): void => {
   if (snap) player.prevPosition = { ...player.position };
   player.velocity = { x: 0, y: 0, z: 0 };
   player.fall = undefined;
-};
-
-/** How far out of the car's side she steps (m) and where along it, ahead of the middle. */
-const STEP_OUT = 0.7;
-const STEP_ALONG = 0.4;
-
-/** True when her body fits at (x, z) on the car's floor: no solid of her height there, no street vehicle. */
-const roomFor = (ctx: SimContext, x: number, y: number, z: number, self: EntityId): boolean => {
-  const r = BODY_RADIUS;
-  const near = { x: 0, z: 0 };
-  for (const c of solidIndexOf(ctx.world).collidersNear(x - r, z - r, x + r, z + r)) {
-    if (c.box.max.y <= y + STEP_HEIGHT || c.box.min.y >= y + BODY.height) continue;
-    if (circleTouches(c, x, z, r, near)) return false;
-  }
-  for (const v of ctx.world.with("vehicle")) {
-    if (v.id === self || Math.abs(v.position.y - y) > 2) continue;
-    const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
-    const dx = x - v.position.x;
-    const dz = z - v.position.z;
-    if (Math.abs(dx * tx + dz * tz) < v.vehicle.half.l + r && Math.abs(dx * tz - dz * tx) < v.vehicle.half.w + r) return false;
-  }
-  return true;
-};
-
-/** The side she can get out on: the driver's (left) when there is room for her, else the right; null with both shut. */
-const exitSide = (ctx: SimContext, car: Car): { readonly left: boolean; readonly at: V3 } | null => {
-  const half = bodySpec(car.car.model).half;
-  for (const s of [-1, 1]) {
-    const at = toWorld(car.car.q, v3(s * (half.x + STEP_OUT), 0, STEP_ALONG));
-    if (roomFor(ctx, car.position.x + at.x, floorOf(car), car.position.z + at.z, car.id)) return { left: s < 0, at };
-  }
-  return null;
 };
 
 /** She stands beside the car at `at` (from its middle), out of it. */
@@ -298,11 +259,11 @@ const footCamera = (ctx: SimContext, player: Entity): void => {
 };
 
 /**
- * Gets out on the driver's side (left) with the clip of getting out, or at once on the right when
- * a wall or a car stands at the left; with both sides shut she stays in.
+ * Gets out on the driver's side (left) with the clip of getting out, or at once elsewhere when a wall
+ * or a car stands at the left (`wayOut`); hemmed in all round she stays in.
  */
 const getOut = (ctx: SimContext, player: Entity, car: Car): void => {
-  const side = exitSide(ctx, car);
+  const side = wayOut(ctx, car);
   if (!side) return;
   if (side.left) ctx.session.carAct = startAct("exit");
   else stepOut(ctx, player, car, side.at);
@@ -319,12 +280,12 @@ const endAct = (ctx: SimContext, player: Entity, car: Car, act: CarActState): vo
     satDown(ctx, car);
     return;
   }
-  const side = exitSide(ctx, car);
+  const side = wayOut(ctx, car);
   if (!side) ctx.session.carAct = null;
   // Out by the door where the clip left her standing (it carries her hips 1.23 m out), else beside the car.
   else if (side.left) {
     const at = exitSpot(car.car);
-    stepOut(ctx, player, car, roomFor(ctx, car.position.x + at.x, floorOf(car), car.position.z + at.z, car.id) ? at : side.at);
+    stepOut(ctx, player, car, roomAt(ctx, car, at) ? at : side.at);
   } else stepOut(ctx, player, car, side.at);
 };
 
@@ -394,6 +355,7 @@ export const createVehicleSystem = (): System => {
       if (!driving) feet.reset();
       const ground = worldGround(ctx);
       const cars = [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[];
+      const stood = new Map(cars.map((e) => [e.id, { pos: e.car.pos, q: e.car.q }]));
       // Car into car, from where they stood (ADR-0116 §3 pkt 11, stage 6e): before they drive, the walls the last word.
       const pairs = collideCars(cars);
       // Her car as the step began: she may get out of it in its turn (`endAct`), its crash still hers.
@@ -471,6 +433,8 @@ export const createVehicleSystem = (): System => {
         stepDoor(e.car, crew ? crew[0] : doorTarget(e.id === ctx.session.driving ? ctx.session.carAct : null), ctx.dt);
         if (crew) stepDoor(e.car, crew[1], ctx.dt, true);
       }
+      // Her on foot and the cars apart (G-1088), once each has driven.
+      partPlayer(ctx, player, cars, stood);
     },
   };
 };

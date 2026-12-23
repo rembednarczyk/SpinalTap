@@ -4,6 +4,7 @@ import {
   type DrivingAssistMode,
   type AimMode,
   type CameraShoulder,
+  type CharacterTextures,
   type ColorblindMode,
   DEFAULT_SETTINGS,
   type DamageNumbersMode,
@@ -20,6 +21,7 @@ import {
   type TouchFireMode,
   isRadioStationId,
 } from "@seki/ui";
+import type { BootParams } from "./boot-params";
 import { SETTINGS_KEY } from "./settings-key";
 
 export { SETTINGS_KEY };
@@ -55,6 +57,7 @@ const clamp = (v: unknown, min: number, max: number, fallback: number): number =
   typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 
 const isQuality = (v: unknown): v is GraphicsQuality => v === "high" || v === "medium" || v === "low";
+const isTextures = (v: unknown): v is CharacterTextures => v === "standard" || v === "light";
 const isAimMode = (v: unknown): v is AimMode => v === "hold" || v === "toggle";
 const isShoulder = (v: unknown): v is CameraShoulder => v === "right" || v === "left";
 const isDamageMode = (v: unknown): v is DamageNumbersMode => v === "off" || v === "hit" || v === "total";
@@ -115,6 +118,8 @@ export const sanitizeSettings = (raw: unknown, defaults: SettingsVm = DEFAULT_SE
   const r = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   return {
     quality: isQuality(r.quality) ? r.quality : defaults.quality,
+    // ADR-0076: a new field, so SETTINGS_REV stays; old entries keep the textures as they are.
+    characterTextures: isTextures(r.characterTextures) ? r.characterTextures : defaults.characterTextures,
     // Graphics toggles 14.11: new fields, so SETTINGS_REV stays; old entries keep both High effects on.
     contactShade: bool(r.contactShade, defaults.contactShade),
     bloom: bool(r.bloom, defaults.bloom),
@@ -244,9 +249,22 @@ export const applyVolumes = (audio: Pick<AudioScenePort, "setVolume">, s: Volume
 /** True when any bus volume differs between the two settings. */
 export const volumesDiffer = (a: VolumeSettings, b: VolumeSettings): boolean => Object.values(VOLUME_SETTINGS).some((k) => a[k] !== b[k]);
 
-/** Settings that the running game cannot change on the fly. */
-/** Only the graphics quality needs a reload; volume and sensitivity apply at once. */
-export const needsReload = (applied: SettingsVm, current: SettingsVm): boolean => applied.quality !== current.quality;
+/** What the page starts with: the saved settings, where the address does not say otherwise. */
+export const settingsInForce = (boot: Pick<BootParams, "quality" | "textures">, saved: SettingsVm): SettingsVm => ({
+  ...saved,
+  quality: boot.quality ?? saved.quality,
+  characterTextures: boot.textures ?? saved.characterTextures,
+});
+
+/**
+ * What a change of the settings writes down. The textures the address chose (a measurement, `?tlum=`) are the page's
+ * own: until the player picks others, the saved ones stay.
+ */
+export const settingsToSave = (next: SettingsVm, inForce: SettingsVm, saved: SettingsVm): SettingsVm =>
+  next.characterTextures === inForce.characterTextures ? { ...next, characterTextures: saved.characterTextures } : next;
+
+/** The graphics quality and the characters' textures need a reload; the rest applies at once. */
+export const needsReload = (applied: SettingsVm, current: SettingsVm): boolean => applied.quality !== current.quality || applied.characterTextures !== current.characterTextures;
 
 export const HINTS_KEY = "seki.hints.v1";
 

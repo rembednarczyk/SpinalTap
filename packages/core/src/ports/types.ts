@@ -550,6 +550,11 @@ export type EffectDescriptor =
   | { readonly kind: "overdrive"; readonly active: boolean }
   | { readonly kind: "heal" }
   /**
+   * The red-blue glow at the frame's edges for a heat of `level` 0..3; `searching` while the hunters have lost the
+   * player. Not short-lived: the latest one holds until the next or a `clear`, after which the app sends it again.
+   */
+  | { readonly kind: "heat"; readonly level: number; readonly searching: boolean }
+  /**
    * The entity was hit: short recoil of the body. `at` is where the hit landed and `head` whether
    * it was the head: a fall that follows goes the way the hit came (ADR-0090).
    */

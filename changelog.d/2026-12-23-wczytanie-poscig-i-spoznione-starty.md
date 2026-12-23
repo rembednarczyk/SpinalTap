@@ -1,0 +1,1 @@
+Po wczytaniu gry zapisanej w pościgu wraca czerwono-niebieska poświata na brzegach ekranu (G-1520). Wyjście do menu i nowa gra są ostateczne: spóźnione wczytanie, bilet metra i komunikat o autozapisie z poprzedniej gry nic już nie robią (G-1990, G-1993, G-1994).
