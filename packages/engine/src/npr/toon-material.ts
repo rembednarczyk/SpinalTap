@@ -4,7 +4,7 @@ import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
-import { ToonEnvironment } from "./toon-environment";
+import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
 import { type Leggings, createToonMaterial } from "./toon-material-factory";
 import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
@@ -140,7 +140,7 @@ export class ToonMaterials {
    * The static reflection probe the wet surfaces sample (ADR-0036). Call before the first
    * material of those presets is created: the reflection is compiled in, not toggled.
    */
-  setEnvironment(texture: BaseTexture, presets: ReadonlySet<string>, strength = 1.6): void {
+  setEnvironment(texture: BaseTexture, presets: ReadonlySet<string>, strength = WET_PROBE_STRENGTH): void {
     this.env.set(texture, presets, strength);
     for (const [name, m] of this.materials) if (presets.has(name)) m.setTexture("envSampler", texture);
   }
@@ -156,9 +156,11 @@ export class ToonMaterials {
     return [...this.materials.keys()].filter((k) => this.env.samples(k)).length;
   }
 
-  setShadow(shadow: ShadowBinding | null): void {
-    this.look.setShadow(shadow);
+  /** Returns the shadow it replaces (the cost trial puts it back, `?koszt=`). */
+  setShadow(shadow: ShadowBinding | null): ShadowBinding | null {
+    const was = this.look.setShadow(shadow);
     for (const m of this.materials.values()) this.look.applyShadow(m);
+    return was;
   }
 
   /** Muzzle flash light, pushed to every material while it is lit. */
