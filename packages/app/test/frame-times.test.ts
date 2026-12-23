@@ -1,3 +1,4 @@
+import { translator } from "@seki/ui";
 import { describe, expect, it } from "vitest";
 import { minutesTo, peopleOf } from "../src/crowd-trial";
 import { type PanelState, panelLine, panelRows } from "../src/crowd-trial-panel";
@@ -42,7 +43,8 @@ describe("the panel", () => {
   const state: PanelState = {
     variant: "tlum=proba",
     quality: "high",
-    screen: "1280x720",
+    render: "1280x720",
+    screen: "1280x720 @1",
     times: { percentile: (share) => share * 40, longest: 61.2, count: 900 },
     cost: { people: 46, levels: [4, 8, 14, 20], drawCalls: 10, triangles: 361_000, passTriangles: 97_000, bufferBytes: 12 * 1024 * 1024, textureBytes: 11 * 1024 * 1024, cpuMs: 1.234 },
     today: { drawCalls: 0, triangles: 0 },
@@ -53,7 +55,7 @@ describe("the panel", () => {
   };
 
   it("sets the crowd's cost apart from the rest of the frame's", () => {
-    const rows = Object.fromEntries(panelRows(state));
+    const rows = Object.fromEntries(panelRows(state, translator("pl")));
     expect(rows["klatka ms"]).toBe("mediana 20.0, p95 38.0, max 40, klatek 900, najdłuższa od startu 61");
     expect(rows["wywołania"]).toBe("tłum 10, reszta 229");
     expect(rows["trójkąty"]).toBe("tłum 361k, reszta 4639k");
@@ -62,7 +64,7 @@ describe("the panel", () => {
   });
 
   it("copies everything as one line, with today's crowd in place of the new one's cost", () => {
-    const line = panelLine({ ...state, cost: null, today: { drawCalls: 3, triangles: 30_000 } });
+    const line = panelLine({ ...state, cost: null, today: { drawCalls: 3, triangles: 30_000 } }, translator("pl"));
     expect(line).not.toContain("\n");
     expect(line).toContain("wywołania: tłum 3, reszta 236");
     expect(line).toContain("procesor tłumu ms: bez pomiaru");

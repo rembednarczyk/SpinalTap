@@ -1,4 +1,5 @@
 import { type BabylonRenderer, CrowdTrial, OUTLINE_PASSES, type PerfProbe, type Stage, type TrialLibrary, readLibrary, textureMemory } from "@seki/engine";
+import { type createUiStore, translator } from "@seki/ui";
 import type { CrowdTrialParams } from "./boot-params";
 import { CrowdTrialPanel } from "./crowd-trial-panel";
 import type { DebugApi } from "./debug-api";
@@ -24,6 +25,7 @@ export interface CrowdTrialHost {
   readonly debug: DebugApi;
   readonly session: GameSession;
   readonly probe: PerfProbe;
+  readonly ui: ReturnType<typeof createUiStore>;
 }
 
 /** Minutes from the clock "HH:MM" to the next full `hour`. */
@@ -86,7 +88,7 @@ const crowdOf = ({ params, quality, stage, renderer }: CrowdTrialHost, library: 
   );
 };
 
-const showPanel = ({ params, quality, stage, probe }: CrowdTrialHost, trial: CrowdTrial | null, times: FrameTimes): void => {
+const showPanel = ({ params, quality, stage, probe, ui }: CrowdTrialHost, trial: CrowdTrial | null, times: FrameTimes): void => {
   const engine = stage.engine;
   const variant = new URLSearchParams(location.search).toString();
   const panel = new CrowdTrialPanel(document.body, () => {
@@ -99,7 +101,8 @@ const showPanel = ({ params, quality, stage, probe }: CrowdTrialHost, trial: Cro
     return {
       variant,
       quality,
-      screen: `${engine.getRenderWidth()}x${engine.getRenderHeight()} (ekran ${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio})`,
+      render: `${engine.getRenderWidth()}x${engine.getRenderHeight()}`,
+      screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`,
       times,
       cost: trial?.cost ?? null,
       today: { drawCalls: drawn ? passes : 0, triangles: drawn ? (drawn.getTotalIndices() / 3) * passes : 0 },
@@ -108,6 +111,6 @@ const showPanel = ({ params, quality, stage, probe }: CrowdTrialHost, trial: Cro
       allTextureBytes: memory.all,
       limitMiB: CAST_LIMIT[quality] ?? 300,
     };
-  });
+  }, translator(ui.getState().settings.locale));
   setInterval(() => panel.show(), PANEL_MS);
 };
