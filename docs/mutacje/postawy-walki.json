@@ -1,0 +1,256 @@
+{
+  "opis": "Postawy walki: G-2035, G-2051, G-2052 i luki testów 4b2b1",
+  "testy": [
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "stopa postoju nie wraca na ziemię",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "rig.body.position.y += footUnder(rig) - before * (1 - w);",
+      "zamiana": "void before, w;",
+      "testy": [
+        "packages/engine/test/idle-stance.test.ts",
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa postoju wraca do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "footUnder(rig) - before * (1 - w);",
+      "zamiana": "(footUnder(rig) - before * (1 - w)) * 0.5;",
+      "testy": [
+        "packages/engine/test/idle-stance.test.ts",
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "idle zostaje pod klipem całego ciała",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "s.idle * left",
+      "zamiana": "s.idle",
+      "testy": [
+        "packages/engine/test/idle-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "idle zostaje pod postawą pięści",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "w * (1 - stance)",
+      "zamiana": "w",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "postawa pięści nie stoi na ziemi",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  standOn(rig, under, w * still);\n",
+      "zamiana": "  void under;\n",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucając, stopa schodzi pod ziemię",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "Math.max(0, footUnder(rig)) * low;",
+      "zamiana": "0 * low;",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie domyka stopę dopiero na dole",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "Math.min(1, 2 * crouchShown(rig)) * left",
+      "zamiana": "crouchShown(rig) ** 3 * left",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ranny w postawie skręca się jak w postoju",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance)",
+      "zamiana": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), 0)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ranny w postawie stoi prosto",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance)",
+      "zamiana": "Quaternion.Identity(), stance)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "unik niżej o ugięcie postawy",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  standOn(rig, under, w);\n",
+      "zamiana": "  rig.body.position.y += footUnder(rig) * w;\n  void under, standOn;\n",
+      "testy": [
+        "packages/engine/test/move-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios znika w jednej klatce",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "  if (s.cut) {\n",
+      "zamiana": "  s.cut = null;\n  if (s.cut) {\n",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez limitu prędkości stawu",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "  if (tooFar(wish)) {",
+      "zamiana": "  if (tooFar(wish) && cut.w < 0) {",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa w gaśnięciu nie trzyma ziemi",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "footUnder(rig) - own.under * (1 - w) - pose.under * w;",
+      "zamiana": "0 * (own.under + pose.under);",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przesunięcie w bok zostaje po ciosie",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "s.shift = shift + easeCutBlow(rig, dt);",
+      "zamiana": "s.shift = shift;\n  easeCutBlow(rig, dt);",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zabity dalej gaśnie z ciosu",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "  if (rig.dying !== null) s.swung = s.cut = null;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok liczony w świecie, nie w postaci",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": ".map((p) => Vector3.TransformCoordinates(p, home))",
+      "zamiana": ".map((p) => (home ? p : p))",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut lekkiego ciosu za szybki",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "0.14 / seconds",
+      "zamiana": "0.07 / seconds",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut lekkiego ciosu za wolny",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "0.14 / seconds",
+      "zamiana": "0.42 / seconds",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut długiego ogłuszenia w dół",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.max(0.15, 0.14",
+      "zamiana": "Math.max(0.075, 0.14",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut długiego ogłuszenia w górę",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.max(0.15, 0.14",
+      "zamiana": "Math.max(0.45, 0.14",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut krótkiego ogłuszenia: granica w dół",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.min(0.5, Math.max",
+      "zamiana": "Math.min(0.25, Math.max",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut krótkiego ogłuszenia: granica w górę",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.min(0.5, Math.max",
+      "zamiana": "Math.min(1.5, Math.max",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: broń opuszczona w 80%",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "rig.aim *= 1 - 0.8 * npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: broń wraca 10% później",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "rig.aim *= 1 - npcBlowEase(sw.elapsed > sw.windup ? sw.elapsed - 0.1 * sw.recovery : sw.elapsed, sw.windup, sw.recovery);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: prawa ręka NPC bez klipu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "right: rig.melee ? 1 : 0",
+      "zamiana": "right: 0",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: biodra bez przesunięcia w bok",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  rig.body.position.y += now < 0 ? now * w * still : Math.max(0, now - under);\n  return x;",
+      "zamiana": "  rig.body.position.y += now < 0 ? now * w * still : Math.max(0, now - under);\n  return 0 * x;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: cios strzelca w powietrzu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": ": rig.aiming ? free : 0)",
+      "zamiana": ": rig.aiming ? 1 + 0 * free : 0)",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    }
+  ]
+}
