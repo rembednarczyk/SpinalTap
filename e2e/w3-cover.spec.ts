@@ -189,7 +189,8 @@ test("a W-3 gunner hides crouched behind belt L1 facing it, and stands to peek a
     s.step(1);
     const tag = `contract:${sim.domain.contracts.active!.id}`;
     const crew = () => [...sim.world].filter((e) => e.tag === tag && (e.health?.current ?? 0) > 0);
-    for (const e of crew()) e.health = { current: 0, max: e.health!.max };
+    // By her hand, as the fixture's (G-1969): a death of nobody's doing costs her nothing with Tessen.
+    for (const e of crew()) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
     s.step(1);
     await go(at.armoury, Math.PI);
     s.step(1);

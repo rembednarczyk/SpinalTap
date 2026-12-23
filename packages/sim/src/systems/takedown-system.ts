@@ -189,7 +189,7 @@ const kill = (ctx: SimContext, target: Target, player: Entity, fought: boolean):
     at: chestOf(target),
     // An assault it is, reported by `advance` after the kill, with the body's id.
     noteAssault: false,
-    alert: false,
+    alert: "none",
   });
 };
 

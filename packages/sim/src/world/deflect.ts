@@ -53,5 +53,5 @@ export const deflectShot = (ctx: SimContext, shot: DeflectedShot, defenderOf: (e
   if (!target?.health || !result.zone) return;
   const outcome = resolveAttack({ damage: weapon.damage, zones: weapon.zones, critChance: 0, critMultiplier: 1, damageBonus: 0 }, defenderOf(target), rng, result.zone);
   // A bullet sent back is the shooter's gun, not one of hers: the fight is not counted (ADR-0059 stage 6), so no style.
-  dealDamage(ctx, target, { amount: outcome.damage, critical: false, by: defender.id, cause: "shot", style: null, zone: outcome.zone, at: result.point, noteAssault: true, alert: true });
+  dealDamage(ctx, target, { amount: outcome.damage, critical: false, by: defender.id, cause: "shot", style: null, zone: outcome.zone, at: result.point, noteAssault: true, alert: "fight" });
 };

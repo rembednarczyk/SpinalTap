@@ -1,0 +1,13 @@
+{
+  "opis": "Cudze trafienie (G-1968): szukanie na miejscu bez położenia Seki",
+  "testy": ["packages/sim/test/foreign-hit.test.ts", "packages/sim/test/last-blow.test.ts", "packages/sim/test/deal-damage-sites.test.ts"],
+  "mutacje": [
+    { "nazwa": "cudze auto alarmuje", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "stir(b, driver ? \"fight\" : \"search\");", "zamiana": "stir(b, \"fight\");", "oczekiwanie": "pada" },
+    { "nazwa": "jej auto nie alarmuje", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "stir(b, driver ? \"fight\" : \"search\");", "zamiana": "stir(b, \"search\");", "oczekiwanie": "pada" },
+    { "nazwa": "cudzy strzał alarmuje", "plik": "packages/sim/src/systems/combat-system.ts", "tekst": "    alert: shot.shooter.player ? \"fight\" : \"search\",", "zamiana": "    alert: \"fight\",", "oczekiwanie": "pada" },
+    { "nazwa": "szukanie gubi ogłuszonego", "plik": "packages/sim/src/world/look-around.ts", "tekst": " || e.unconscious) return;", "zamiana": ") return;", "oczekiwanie": "pada" },
+    { "nazwa": "szukanie przerywa walkę", "plik": "packages/sim/src/world/look-around.ts", "tekst": "!e.ai || e.ai.alerted || ", "zamiana": "!e.ai || ", "oczekiwanie": "pada" },
+    { "nazwa": "szukanie ×0,5", "plik": "packages/sim/src/world/look-around.ts", "tekst": "export const SEARCH_SECONDS = 6;", "zamiana": "export const SEARCH_SECONDS = 3;", "oczekiwanie": "pada", "testy": ["packages/sim/test/foreign-hit.test.ts", "packages/sim/test/wave1-street.test.ts"] },
+    { "nazwa": "szukanie ×3", "plik": "packages/sim/src/world/look-around.ts", "tekst": "export const SEARCH_SECONDS = 6;", "zamiana": "export const SEARCH_SECONDS = 18;", "oczekiwanie": "pada", "testy": ["packages/sim/test/foreign-hit.test.ts", "packages/sim/test/wave1-street.test.ts"] }
+  ]
+}

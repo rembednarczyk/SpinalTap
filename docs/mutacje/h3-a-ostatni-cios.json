@@ -1,0 +1,13 @@
+{
+  "opis": "Ostatni cios (G-1964, G-1172, G-1969): każde miejsce, które przypisuje śmierć, cofnięte osobno",
+  "testy": ["packages/sim/test/last-blow.test.ts", "packages/sim/test/deal-damage-sites.test.ts", "packages/sim/test/reputation.test.ts"],
+  "mutacje": [
+    { "nazwa": "martwy zmienia sprawcę", "plik": "packages/sim/src/world/deal-damage.ts", "tekst": "  const alive = target.health.current > 0;", "zamiana": "  const alive = target.health.current >= 0;", "oczekiwanie": "pada" },
+    { "nazwa": "żywy z 1 HP nie zmienia sprawcy", "plik": "packages/sim/src/world/deal-damage.ts", "tekst": "  const alive = target.health.current > 0;", "zamiana": "  const alive = target.health.current > 1;", "oczekiwanie": "pada" },
+    { "nazwa": "śmiertelne koło w ślizgu bez sprawcy", "plik": "packages/sim/src/world/vehicle/run-over.ts", "tekst": "    run.by = by;\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "auto bez niej nie zapisuje sprawcy", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "  b.lastHitBy = by;", "zamiana": "  if (driver) b.lastHitBy = by;", "oczekiwanie": "pada" },
+    { "nazwa": "auto zostawia styl", "plik": "packages/sim/src/world/vehicle/strike.ts", "tekst": "  b.lastHitStyle = undefined;\n", "zamiana": "", "oczekiwanie": "pada" },
+    { "nazwa": "wybuch bez sprawcy na konto gracza", "plik": "packages/sim/src/systems/sabotage-loud.ts", "tekst": "      by: by?.id ?? e.id,", "zamiana": "      by: by?.id ?? e.lastHitBy ?? e.id,", "oczekiwanie": "pada" },
+    { "nazwa": "pusty sprawca na jej konto", "plik": "packages/sim/src/systems/death-system.ts", "tekst": "      if (byPlayer && e.faction) apply", "zamiana": "      if ((byPlayer || e.lastHitBy === undefined) && e.faction) apply", "oczekiwanie": "pada" }
+  ]
+}

@@ -211,10 +211,11 @@ const wheelOver = (ctx: SimContext, self: EntityId, e: Entity, wheel: number, sp
   if (!fatal) return;
   if (run) {
     run.fatal = true;
+    run.by = by;
     run.up = null;
     // Still sliding, it dies where it stops (`strike-run.ts`); at rest already, now.
     if (run.t < run.plan.rest.t || run.dealt) return;
     run.dealt = true;
   }
-  kill(ctx, e, by, driver, DOWN);
+  kill(ctx, e, by, DOWN);
 };
