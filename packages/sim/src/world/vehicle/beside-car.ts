@@ -82,6 +82,31 @@ export const gapsNear = (ctx: SimContext, at: P2, reach: number, y: number, self
 export const fits = (gaps: readonly Gap[], p: P2, now?: P2): boolean =>
   gaps.every((g) => g(p) >= (now ? Math.min(BODY_RADIUS, g(now)) : BODY_RADIUS) - TOUCH);
 
+/** Halvings of a push cut short by what stands behind her: to well under `TOUCH`. */
+const HALVINGS = 24;
+
+/**
+ * Where she ends up at `from`, pushed `depth` m along `out` with no room for all of it (a car on one side, a
+ * wall or another car on the other): as far that way as there is, no nearer to anything there than her body
+ * is wide or than she already was, there or at `start`, where the step found her. So her own way along the
+ * car's side stands and she walks out of the wedge, also where it narrows a little (a car stands askew of the
+ * wall), till her middle would be in the car (`deep`, how far she is in it). From out of the car she gets into no wedge.
+ */
+export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readonly out: P2; readonly depth: number }, deep: (p: P2) => number): P2 => {
+  const near = gaps.map((g) => Math.min(BODY_RADIUS, g(from), g(start)));
+  const at = (d: number): P2 => ({ x: from.x + push.out.x * d, z: from.z + push.out.z * d });
+  let [free, shut] = [0, Math.max(0, push.depth)];
+  for (let i = 0; i < HALVINGS; i++) {
+    const mid = (free + shut) / 2;
+    if (gaps.every((g, k) => g(at(mid)) >= near[k]!)) free = mid;
+    else shut = mid;
+  }
+  const p = at(free);
+  const [was, is] = [deep(start), deep(p)];
+  if (was <= TOUCH) return is <= TOUCH ? p : start;
+  return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;
+};
+
 /** How far off the car she steps out (m), and how far along its side ahead of its middle. */
 const STEP_OUT = 0.7;
 const STEP_ALONG = 0.4;

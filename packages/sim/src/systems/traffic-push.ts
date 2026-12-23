@@ -1,7 +1,15 @@
 import type { Entity } from "../world/components";
 import type { SimContext } from "../world/context";
-import { fits, solidGaps } from "../world/vehicle/beside-car";
+import { type P2, fits, solidGaps, wedged } from "../world/vehicle/beside-car";
 import { BODY, type Vehicle } from "./traffic-yield";
+
+/** How far a body of radius `r` at `p` is in a vehicle's footprint, lengthways and across (m, 0 or below out of it), and where it is in its frame. */
+const depthIn = (v: Vehicle, p: P2, r: number): { fwd: number; lat: number; inFwd: number; inLat: number; tx: number; tz: number } => {
+  const [tx, tz] = [Math.sin(v.yaw), Math.cos(v.yaw)];
+  const [dx, dz] = [p.x - v.position.x, p.z - v.position.z];
+  const [fwd, lat] = [dx * tx + dz * tz, dx * tz - dz * tx];
+  return { fwd, lat, inFwd: v.vehicle.half.l + r - Math.abs(fwd), inLat: v.vehicle.half.w + r - Math.abs(lat), tx, tz };
+};
 
 /**
  * Pushes a body out of a vehicle's footprint (no knock-down yet: the vehicle has stopped before it,
@@ -10,16 +18,7 @@ import { BODY, type Vehicle } from "./traffic-yield";
  */
 export const pushOut = (who: Entity, v: Vehicle): void => {
   if (Math.abs(who.position.y - v.position.y) >= (who.body?.height ?? 0)) return;
-  const st = v.vehicle;
-  const tx = Math.sin(v.yaw);
-  const tz = Math.cos(v.yaw);
-  const dx = who.position.x - v.position.x;
-  const dz = who.position.z - v.position.z;
-  const fwd = dx * tx + dz * tz;
-  const lat = dx * tz - dz * tx;
-  const r = who.body?.radius ?? BODY;
-  const inFwd = st.half.l + r - Math.abs(fwd);
-  const inLat = st.half.w + r - Math.abs(lat);
+  const { fwd, lat, inFwd, inLat, tx, tz } = depthIn(v, who.position, who.body?.radius ?? BODY);
   if (inFwd <= 0 || inLat <= 0) return;
   const p = who.position;
   who.position =
@@ -29,8 +28,8 @@ export const pushOut = (who: Entity, v: Vehicle): void => {
 };
 
 /**
- * The player's push (`pushOut`), never into a wall (ADR-0136 stage 1): with one behind her she stays where she
- * stood as the step began. Not at the wheel (ADR-0097): her body is in her car, whose own collision keeps them apart.
+ * The player's push (`pushOut`), never into a wall (ADR-0136 stage 1): with one behind her she is pushed up to
+ * it and walks on between them (`wedged`). Not at the wheel (ADR-0097): her body is in her car, whose own collision keeps them apart.
  */
 export const pushPlayerOut = (ctx: SimContext, player: Entity, v: Vehicle): void => {
   if (ctx.session.driving !== null) return;
@@ -38,6 +37,14 @@ export const pushPlayerOut = (ctx: SimContext, player: Entity, v: Vehicle): void
   pushOut(player, v);
   const to = player.position;
   if (to === from) return;
-  const { walls, parked } = solidGaps(ctx, to, BODY, to.y);
-  if (!fits([...walls, ...parked], to, from)) player.position = { x: player.prevPosition.x, y: from.y, z: player.prevPosition.z };
+  const depth = Math.hypot(to.x - from.x, to.z - from.z);
+  const { walls, parked } = solidGaps(ctx, to, BODY + depth, to.y);
+  const gaps = [...walls, ...parked];
+  if (fits(gaps, to, from)) return;
+  const deep = (p: P2): number => {
+    const { inFwd, inLat } = depthIn(v, p, player.body?.radius ?? BODY);
+    return Math.min(inFwd, inLat);
+  };
+  const p = wedged(gaps, from, player.prevPosition, { out: { x: (to.x - from.x) / depth, z: (to.z - from.z) / depth }, depth }, deep);
+  player.position = { x: p.x, y: from.y, z: p.z };
 };

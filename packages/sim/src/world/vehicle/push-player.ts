@@ -3,7 +3,7 @@ import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { BODY } from "../factory";
 import { crewInside } from "../police-seats";
-import { type P2, carGaps, fits, floorOf, solidGaps } from "./beside-car";
+import { type P2, carGaps, fits, floorOf, solidGaps, wedged } from "./beside-car";
 import { type Quat, attitude } from "./frame";
 import type { CarState } from "./state";
 import { placeEntity } from "./world-car";
@@ -12,7 +12,7 @@ import { placeEntity } from "./world-car";
  * Her on foot against the cars with physics (G-1088, ADR-0136 §2): a car is a wall to her and she one
  * to it. Unlike the pedestrians' push (`collideBodies`) nothing carries, crushes or throws her: her
  * side of the car is where she stood as the step began, a car driving into her stops at her, one
- * sliding into her side moves her aside while there is room, else stops too.
+ * sliding into her side moves her aside while there is room, else stops too, and she walks out along it.
  */
 
 /** From this speed (m/s) a car with its driver in goes through her as before, till it knocks her down (ADR-0136 §1.5, stage 6). */
@@ -54,8 +54,11 @@ const EDGES: readonly Edge[] = [
   { along: true, sign: -1 },
 ];
 
+/** How deep her body at `p` is in the car's footprint (m, 0 or below out of it). */
+const deepIn = (at: Stance, half: { x: number; z: number }, p: P2): number => Math.min(...EDGES.map((e) => depthAt(at, half, p, e).depth));
+
 /** Her body at `p` is in the car's footprint. */
-const inside = (at: Stance, half: { x: number; z: number }, p: P2): boolean => EDGES.every((e) => depthAt(at, half, p, e).depth > 1e-6);
+const inside = (at: Stance, half: { x: number; z: number }, p: P2): boolean => deepIn(at, half, p) > 1e-6;
 
 /** The edge she stood by as the step began, her middle out of the car (past a corner, the one she was farther out by); null when she was in it. */
 const sideOf = (before: Stance, half: { x: number; z: number }, start: P2): Edge | null => {
@@ -112,8 +115,8 @@ const partFrom = (ctx: SimContext, player: Entity, e: Car, before: Stance, start
   if (!inside(e.car, half, player.position)) return;
   const aside = over(edge);
   if (fits(gaps, aside, player.position)) return stand(aside);
-  stand(start);
   if (inside(e.car, half, start)) holdStill(e.car, before);
+  stand(wedged(gaps, player.position, start, depthAt(e.car, half, player.position, edge), (p) => deepIn(e.car, half, p)));
 };
 
 /**

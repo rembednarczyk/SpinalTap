@@ -89,7 +89,7 @@ describe("her on foot against a car standing (G-1088)", () => {
 });
 
 describe("her side of a car she is found in (G-1088)", () => {
-  it("is where her middle is out of it: pressed there to a wall she stays there; with her middle in it she is out over another edge", () => {
+  it("is where her middle is out of it: pressed there to a wall she stays there, up to it; with her middle in it she is out over another edge", () => {
     // Her middle 0.08 m out of the car's side (0.3 m deep in its footprint), or 0.05 m in it, a wall at her back.
     for (const [out, stays] of [[0.08, true], [0.25, true], [-0.05, false]] as const) {
       const s = besideCar();
@@ -98,7 +98,8 @@ describe("her side of a car she is found in (G-1088)", () => {
       s.stand(lat, 0);
       s.sim.step();
       const p = her(s);
-      if (stays) expect(p.lat, `${out} m out`).toBeCloseTo(lat, 2);
+      // The wall is 1 cm behind her.
+      if (stays) expect(p.lat, `${out} m out`).toBeCloseTo(lat - 0.01, 3);
       else expect(p.lat, `${out} m out`).toBeCloseTo(s.half.x + R, 2);
     }
   });
