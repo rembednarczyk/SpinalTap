@@ -73,6 +73,96 @@
       ]
     },
     {
+      "nazwa": "kucanie z postawy bez zejścia bioder",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  crouchStance(rig, crouch, w * still);\n",
+      "zamiana": "  void [crouchStance, crouch];\n",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: kolana nie wyrównują nóg",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, up);",
+      "zamiana": "liftAnkle(rig, thigh, knee, up * 0);",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: kolana wyrównują do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, up);",
+      "zamiana": "liftAnkle(rig, thigh, knee, up * 0.5);",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: nogi zostają w postawie",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": ".multiply(c.legs[i]![0]), c.down)",
+      "zamiana": ".multiply(c.legs[i]![0]), 0)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: głębokość w dół",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "shown, Math.max(0, drop / fullDrop(rig))",
+      "zamiana": "shown, 0.5 * Math.max(0, drop / fullDrop(rig))",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: głębokość w górę",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "shown, Math.max(0, drop / fullDrop(rig))",
+      "zamiana": "shown, 3 * Math.max(0, drop / fullDrop(rig))",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: ranny kuca już stojąc",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "Math.min(1, shown, ",
+      "zamiana": "Math.min(1, ",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: pełny kucak za płytki",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "w * fullDrop(rig)",
+      "zamiana": "w * 0.8 * fullDrop(rig)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: pełny kucak za głęboki",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "w * fullDrop(rig)",
+      "zamiana": "w * 1.2 * fullDrop(rig)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios zakończony bez ogłuszenia też gaśnie",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "!rig.swing && rig.stagger > 0",
+      "zamiana": "!rig.swing",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
       "nazwa": "ranny w postawie skręca się jak w postoju",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
       "tekst": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance)",
