@@ -35,7 +35,7 @@ import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defau
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
-import { bootParams } from "./boot-params";
+import { bootParams, tryOuts } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
 declare global {
@@ -94,7 +94,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
+  ...tryOuts(boot), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;

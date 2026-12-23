@@ -126,3 +126,9 @@ export const bootParams = (search: string): BootParams => {
     recordedAudio: params.get("audio") !== "off",
   };
 };
+
+/** What of the renderer's options the address tries out, each left out where the address does not name it. */
+export const tryOuts = ({ cover, look }: Pick<BootParams, "cover" | "look">): { coverPreview?: NonNullable<BootParams["cover"]>; look?: NonNullable<BootParams["look"]> } => ({
+  ...(cover ? { coverPreview: cover } : {}),
+  ...(look ? { look } : {}),
+});

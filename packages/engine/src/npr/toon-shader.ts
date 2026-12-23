@@ -2,6 +2,8 @@ import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
+import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
+import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
 import { WET_REFLECTION_GLSL } from "./wet-reflection";
@@ -202,7 +204,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -507,7 +509,7 @@ void main(void) {
   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
   float facadeGlow;
   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
-  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+${ROOMS_MAIN_GLSL}  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
@@ -524,7 +526,7 @@ void main(void) {
   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
 #if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
-#else
+${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);
 #endif
 }
