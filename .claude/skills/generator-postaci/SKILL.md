@@ -10,7 +10,7 @@ Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest ty
 ## Krok 1: karta postaci (E3)
 1. `tools/blender/characters/chars/<id>/karta.json` (wzór: `mori`): rola, zawód, wiek, cytaty z `ink` z plikiem i linią, jedna modyfikacja z powodem i poziomem, przeciwwskazania, ubranie, paleta, liczby głowy. Przy każdej liczbie `zrodlo`: próba, pomiar albo propozycja.
 2. `chars/<id>/dziennik.md`: każdy obieg to wiersz ze zmianą, wynikiem i przyczyną cofnięcia.
-3. **Warunek wyjścia:** `python3 -I tools/blender/characters/card.py <karta>` kończy się kodem 0. Gdy zmiana dialogu przesunie cytat, narzędzie podaje nową linię; popraw `linia` w karcie.
+3. **Warunek wyjścia:** `python3 -I tools/blender/characters/card.py <karta>` kończy się kodem 0. Gdy zmiana dialogu przesunie cytat, narzędzie podaje nową linię; popraw `linia` w karcie. Gdy zmiana klipów gry obróci głowę dalej, niż sięga kabel, narzędzie podaje klip i klatkę: wydłuż przebieg i `dlugosc_cm`.
 
 ## Krok 2: sześć widoków referencji w SVG
 0. Dla postaci z kartą: `python3 -I tools/blender/characters/sketch.py --card <karta>` rysuje cały plik z liczb karty i szablonu ciała (`--check` porównuje). Nie poprawiaj go ręcznie: zmień kartę. Punkty niżej to format pliku, także dla rysunku z innego źródła.
