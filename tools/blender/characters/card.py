@@ -5,7 +5,8 @@
 Reports, one line each: a quote that is not word for word on its line of the `ink` file (with the line it moved to), a
 missing field, a modification without a reason or a level 1-4, sections that are not 17 x 11, locks of hair that make
 the scalloped cap of the trial, a height that is not the head's and the hair's, a cable too short for the head's turns in the clips the character plays or not as long
-as its own path, a port under the collar, glasses off the nose or in it, an eyeball ahead of its lids, a housing not 12-15 L darker than lit skin, numbers without `zrodlo`, triangle shares over
+as its own path, a port under the collar, glasses off the nose or in it, an eyeball ahead of its lids, a housing not 12-15 L darker than lit skin, a gap
+between the module's rings, a socket off its plate, a cable through the gland's side, numbers without `zrodlo`, triangle shares over
 their limit. Exit 0 when all is well, 1 with findings.
 """
 import glob
@@ -26,6 +27,8 @@ LOCKS_DEG = 132.0  # the hair spans 66 degrees to each side of the parting plane
 LOCK_RATIO = 3.0  # the widest lock against the narrowest: equal ones read as a scalloped cap
 WIDE, NARROW = 14.0, 7.0  # degrees: classes of locks, neighbours differ
 SPARE = 1.02  # the cable's length over the furthest its ends come apart
+SEAM_CM = 0.02  # a ring of the module starts at most this far above the end of the one before it
+EDGE_CM = 0.1  # a socket keeps this far from the edge of its plate
 TALL_CM = 0.05  # the declared height with the hair against the head's and the hair's own
 PATH_CM = 0.3  # the drawn cable against its declared length
 CLIPS = 'packages/engine/src/renderer/clips/body-clips.generated.ts'  # one clip a line, its head as quaternions
@@ -242,6 +245,62 @@ def housing(skin, first, second):
     return out
 
 
+def module(g):
+    """The module's rings from the rim to the axis without a gap, the sockets sunk in their plates."""
+    m, s, out = g['modul'], g['modul']['gniazdo'], []
+    rings = [r['profil'] for r in m['pierscienie']]
+    for i, (a, b) in enumerate(zip(rings, rings[1:]), 2):
+        if b[0][0] < a[-1][0]:
+            out.append(f'moduł: szpara przed pierścieniem {i}, promień {b[0][0]:g} w otworze {a[-1][0]:g}')
+        if round(b[0][1] - a[-1][1], 6) > SEAM_CM:
+            out.append(f'moduł: pierścień {i} wisi {b[0][1] - a[-1][1]:.2f} cm nad poprzednim')
+    if rings[-1][-1][0]:
+        out.append('moduł: ostatni pierścień nie zamyka środka')
+    for name, i in (('promien', 0), ('wystaje', 1)):
+        if m[name] != max(p[i] for r in rings for p in r):
+            out.append(f'moduł: {name} {m[name]:g} nie zgadza się z pierścieniami')
+    radius, top = (max(p[i] for p in s['profil']) for i in (0, 1))
+    for socket in m['gniazda']:
+        gap = inside(socket['zy'], m[f"plytka_{socket['plytka']}_zy"]) - radius
+        if gap < EDGE_CM:
+            out.append(f"gniazdo {socket['plytka']}: {gap:.2f} cm od brzegu płytki, a ma być co najmniej {EDGE_CM:g}")
+    if not 0 <= s['zaglebienie_cm'] < top:
+        out.append(f"gniazda: zagłębienie {s['zaglebienie_cm']:g}, a ma być od 0 do wysokości gniazda ({top:g})")
+    return out
+
+
+def inside(p, poly):
+    """How far a point lies inside a convex outline, below 0 outside."""
+    sides = [((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / math.dist(a, b) for a, b in zip(poly, poly[1:] + poly[:1])]
+    return max(min(sides), -max(sides))
+
+
+def beside(p, c, axis):
+    """(how far along `axis` from `c` a point lies, how far from the axis)."""
+    k = math.sqrt(sum(a * a for a in axis))
+    along = sum((x - y) * a / k for x, y, a in zip(p, c, axis))
+    return along, math.dist(p, [y + along * a / k for y, a in zip(c, axis)])
+
+
+def gland(g):
+    """The gland comes out of the housing's rim, and the cable out of the gland's mouth and not of its side."""
+    k, m, out = g['kabel'], g['modul'], []
+    c, axis, profile = k['dlawik']['srodek'], k['dlawik']['os'], k['dlawik']['profil']
+    end = max(h for _, h in profile)
+    room = max(r for r, h in profile if h == end) - k['promien']
+    n = math.sqrt(sum(a * a for a in axis))
+    first, last = (beside([x + h * a / n for x, a in zip(c, axis)], m['srodek'], m['os'])[1] for h in (profile[0][1], end))
+    if not first < m['promien'] < last:
+        out.append(f"dławik: od {first:.2f} do {last:.2f} cm od osi modułu, a ma wychodzić przez brzeg obudowy ({m['promien']:g})")
+    path = [beside(p, c, axis) for p in sketchhead.cable_paths(g)[0]]
+    if not 0 <= path[0][0] <= end:
+        out.append(f'dławik: kabel zaczyna się {path[0][0]:.2f} cm wzdłuż jego osi, a ma w środku (0 do {end:g})')
+    off = max([path[0][1], outline.at(path, end)])
+    if off > room:
+        out.append(f'dławik: kabel {off:.2f} cm od osi, przebija ściankę (luz {room:.2f})')
+    return out
+
+
 def sources(card):
     """Every part of the card that holds numbers says where they come from."""
     parts = {**card['glowa'], 'ubranie': card['postac']['ubranie'], 'postac': card['postac'], 'wiek': card['wiek']}
@@ -261,7 +320,8 @@ def check(card, root=ROOT):
         return out
     g, pal = card['glowa'], card['paleta']
     turns, out = cable_clips(g, root)
-    return quotes(card, root) + sources(card) + sections(g) + hair(g) + height(g) + eyes(g) + glasses(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2']) + (out or cable(card, turns)) + triangles(g)
+    found = quotes(card, root) + sources(card) + sections(g) + hair(g) + height(g) + eyes(g) + glasses(g) + module(g) + gland(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2'])
+    return found + (out or cable(card, turns)) + triangles(g)
 
 
 def main(argv):

@@ -220,21 +220,35 @@ def ear(g, pal):
     return out
 
 
+def turned(c, axis, profile, n, squash=1.0):
+    """A turned part of the card: its [radius, height along `axis`] as circles, the points on the axis left out."""
+    k = math.sqrt(sum(x * x for x in axis))
+    return [circle([p + h * a / k for p, a in zip(c, axis)], axis, r, n, squash) for r, h in profile if r > 0]
+
+
+def lifted(by):
+    """The implant's layers with a part `by` above or below the others."""
+    return {v: (n + by if n > 0 else n) for v, n in RIGHT_ONLY.items()}
+
+
 def implant(g, pal):
     m, out = g['modul'], []
     c, d = m['srodek'], m['os']
-    along = {'obudowa': (-0.6, 0.35, 0.85), 'obudowa_2': (0.5, 1.4), 'miedz': (1.3, m['wystaje'])}
-    for i, (fill, r) in enumerate(m['pierscienie']):
-        hs = along.get(fill, (0.62,) if i == 1 else (1.34 + 0.02 * i,))
-        rings = [circle([c[j] + h * d[j] for j in range(3)], d, r - (0.3 if h == 0.85 else 0), 24, m['splaszczenie_z']) for h in hs]
-        seen = {v: (n + i * 0.01 if n > 0 else n) for v, n in RIGHT_ONLY.items()}
-        out.append((f'module{i}', 'accessory', pal[fill], rings, seen, None if len(rings) > 1 else ('right',)))
+    top = -math.inf
+    for i, ring in enumerate(m['pierscienie']):
+        high = max(h for _, h in ring['profil'])  # a ring sunk in the ones before it shows from his right alone
+        rings = turned(c, d, [(r, max(h, top)) for r, h in ring['profil']], 24, m['splaszczenie_z'])
+        out.append((f'module{i}', 'accessory', pal[ring['kolor']], rings, lifted(i * 0.01), None if high > top else ('right',)))
+        top = max(top, high)
     half = g['obrysy']['pol_szerokosci_yx']
     for name, fill, h in (('skron', 'obudowa', m['plytka_grubosc'][0]), ('policzek', 'obudowa_2', m['plytka_grubosc'][1])):
         poly = [(at(half, y) - max(0.0, z - 1.0) * 0.25, y, z) for z, y in m[f'plytka_{name}_zy']]
         rings = [[(x + dx, y, z) for x, y, z in poly] for dx in (-0.2, h)]
-        seen = {v: (n - 0.05 if n > 0 else n) for v, n in RIGHT_ONLY.items()}
-        out.append((f'plate-{name}', 'accessory', pal[fill], rings, seen, None))
+        out.append((f'plate-{name}', 'accessory', pal[fill], rings, lifted(-0.05), None))
+        for s in (s for s in m['gniazda'] if s['plytka'] == name):
+            z, y = s['zy']
+            base = (at(half, y) - max(0.0, z - 1.0) * 0.25 + h - m['gniazdo']['zaglebienie_cm'], y, z)
+            out.append((f'socket-{name}', 'accessory', pal[s['kolor']], turned(base, m['gniazdo']['os'], m['gniazdo']['profil'], 14), lifted(-0.04), None))
     return out + cable(g, pal)
 
 
@@ -248,8 +262,10 @@ def cable_paths(g):
 def cable(g, pal):
     k, p, out = g['kabel'], g['porty'], []
     trunk, branches = cable_paths(g)
+    gland = k['dlawik']
+    out.append(('gland', 'accessory', pal[gland['kolor']], turned(gland['srodek'], gland['os'], gland['profil'], 14), lifted(-0.02), None))
     low = {'front': 4.5, 'back': 0.4, 'right': 0.95, 'left': -1, 'top': 0.5, 'bottom': -1}
-    out.append(('cable', 'accessory', pal['ciemny'], tube(trunk, k['promien']), {**RIGHT_ONLY, 'back': 0.4, 'right': 5.6}, None))
+    out.append(('cable', 'accessory', pal['ciemny'], tube(trunk, k['promien']), {**lifted(-0.03), 'back': 0.4}, None))
     for name, path in zip(k['do'], branches):
         out.append((f'cable-{name}', 'accessory', pal['ciemny'], tube(path, k['promien_za_rozgalezieniem']), low, None))
         for part, fill, r, h in (('ring', 'miedz', p['promien'], p['wystaje']), ('hole', 'ciemny', p['otwor'], p['wystaje'] + 0.01)):
