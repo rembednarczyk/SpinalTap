@@ -141,6 +141,27 @@ describe("what is put on while the player's figure is faded (G-2031)", () => {
     expect(model.length).toBeGreaterThan(0);
     for (const m of model) expect(ditherOf(m)).toBe(0.6);
   });
+
+  it.each([
+    ["held before the fade", false],
+    ["drawn during it", true],
+  ])("leaves the weapon she lets fall solid, %s", async (_, during) => {
+    const { views } = stage();
+    await spawn(views, PLAYER, { kind: "heroine" });
+    const rig = views.rigOf(PLAYER)!;
+    const armed = () => views.setAppearance(PLAYER, { ...wearing(), weapons: { primary: null, secondary: null, melee: "baton", active: "melee" } });
+    if (!during) armed();
+    fadeFigure(rig.root, 0.6);
+    if (during) armed();
+    rig.drawn = 1;
+    const held = drawn(views).filter((m) => /baton/.test(m.name));
+    views.move(PLAYER, { ...STAND, dead: true });
+    const fallen = held.filter((m) => !m.isDisposed() && !m.isDescendantOf(rig.root));
+    expect(fallen.length).toBeGreaterThan(0);
+    // No fade of the figure reaches it any more; her body keeps its own.
+    for (const m of fallen) expect([ditherOf(m), m.renderOutline]).toEqual([0, true]);
+    for (const m of drawn(views)) expect(ditherOf(m)).toBe(0.6);
+  });
 });
 
 describe("a cap of the model's variant under a helmet (G-2027)", () => {

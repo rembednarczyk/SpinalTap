@@ -1,5 +1,6 @@
 import type { AppearanceDescriptor, GarmentMeshId, GarmentSlot, PaletteKey, WeaponLook, WeaponSlot } from "@seki/core";
 import { type AbstractMesh, type Mesh, MeshBuilder, Quaternion, type Scene, TransformNode, Vector3 } from "../babylon";
+import { fadeFigure } from "../npr/body-dither";
 import type { PresetName } from "../npr/presets";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
@@ -289,6 +290,8 @@ export class Loadouts {
     if (!place || !held) return null;
     delete s.mounted[place];
     s.dropped = w.active;
+    // Off the figure, no fade of it comes to make the weapon solid again (G-2031).
+    fadeFigure(held.node, 0);
     this.arm(rig, s);
     return held;
   }

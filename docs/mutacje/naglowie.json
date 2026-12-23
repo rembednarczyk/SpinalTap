@@ -228,6 +228,13 @@
       "tekst": "Math.abs(x) > a / 2",
       "zamiana": "Math.abs(x) > a",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń upuszczona zostaje w kropkach",
+      "plik": "packages/engine/src/renderer/loadout.ts",
+      "tekst": "    fadeFigure(held.node, 0);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
     }
   ]
 }
