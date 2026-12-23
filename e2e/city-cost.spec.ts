@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { freeze, sampleNow } from "./helpers";
 
 /**
@@ -15,16 +15,35 @@ interface Trial {
   readonly parts: { only(off: readonly string[]): void };
 }
 
+/** The user's phone on its side with the address bar on the screen. */
+const PHONE = { width: 806, height: 271 };
+
+/** Where the panel's button ends, and the text on it with what does not fit. */
+const layoutOf = (page: Page) =>
+  page.evaluate(() => {
+    const root = document.querySelector<HTMLElement>('[data-testid="city-cost"]')!;
+    const text = root.querySelector("pre")!;
+    text.scrollTop = 1e6;
+    const layout = { button: root.querySelector("button")!.getBoundingClientRect().bottom, height: innerHeight, hidden: text.scrollHeight - text.clientHeight, scrolled: text.scrollTop, touch: getComputedStyle(text).pointerEvents };
+    text.scrollTop = 0;
+    return layout;
+  });
+
 test("the city's cost, a part out at a time", async ({ browser }, info) => {
   test.skip(!out, "CITY_COST_OUT not set");
   test.setTimeout(600_000);
   mkdirSync(out!, { recursive: true });
-  const page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: PHONE });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => (m.type() === "error" ? errors.push(m.text()) : undefined));
   await page.goto("/?quality=high&models=off&crowd=off&traffic=off&koszt=panel");
   await page.waitForFunction(() => "__cityCost" in window, null, { timeout: 300_000 });
+  // Every frame is a hitch under SwiftShader: the list on the screen fills up by itself.
+  await expect.poll(() => page.locator('[data-testid="city-cost"] pre').innerText(), { timeout: 120_000 }).toMatch(/(\n\d+ s: .*){3}/);
+  const layout = await layoutOf(page);
+  expect(layout).toMatchObject({ hidden: 0, touch: "none" });
+  expect(layout.button).toBeLessThanOrEqual(layout.height);
   await freeze(page);
   const counts: Record<string, unknown> = {};
   for (const [name, off] of [["cala", []], ...PARTS.map((p) => [p, [p]] as const), ["znowu", []]] as const) {
@@ -44,7 +63,7 @@ test("the run from its address to the line to copy", async ({ browser }, info) =
   test.skip(!out || !run, "CITY_COST_OUT and CITY_COST_RUN (miasto, wyglad) not set");
   test.setTimeout(1_500_000);
   mkdirSync(out!, { recursive: true });
-  const page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: { width: 806, height: 327 } });
+  const page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: PHONE });
   const errors: string[] = [];
   const pages: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -62,8 +81,11 @@ test("the run from its address to the line to copy", async ({ browser }, info) =
     { timeout: 1_400_000, polling: 1000 },
   );
   await page.screenshot({ path: join(out!, `${run}-koniec.png`) });
+  const layout = await layoutOf(page);
+  expect(layout.button).toBeLessThanOrEqual(layout.height);
+  expect([layout.scrolled, layout.touch]).toEqual([layout.hidden, "auto"]);
   const line = await panel.getAttribute("data-line");
   const state = await page.evaluate(() => window.__seki!.state());
-  writeFileSync(join(out!, `${run}.json`), `${JSON.stringify({ line, text: await panel.innerText(), clock: state.clock, hp: state.hp, screen: state.screen, errors, pages }, null, 2)}\n`);
+  writeFileSync(join(out!, `${run}.json`), `${JSON.stringify({ line, layout, text: await panel.innerText(), clock: state.clock, hp: state.hp, screen: state.screen, errors, pages }, null, 2)}\n`);
   await page.close();
 });
