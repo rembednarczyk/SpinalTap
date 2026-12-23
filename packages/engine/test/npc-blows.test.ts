@@ -138,7 +138,7 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
         // Nor is that taken out at a stroke: the figure would jump up in the blow's first frame.
         if (t < 0.02 && bare < 0) expect(over - bare, when).toBeLessThan(0.01);
         if (!fists && crouch === 0) expect(over, when).toBeGreaterThan(-0.015);
-        // The fists' stance stands off the ground (G-2049), so a brawler's foot is down only while the blow has all of him.
+        // The fists' stance stands off the ground (G-2051), so a brawler's foot is down only while the blow has all of him.
         if (!fists || (t > 0.11 && t <= WINDUP)) expect(over, when).toBeLessThan(0.015);
       }
     }

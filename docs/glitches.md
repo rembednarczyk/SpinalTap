@@ -3455,7 +3455,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine, packages/sim, packages/persistence
 - Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
-- 23.12 (ADR-0125 4b2c, gałąź feat/adr0125-4b2b1-klipy): pkt 1, 3 i 4 naprawione z testami (fist-clips, knockdown-death); w pkt 3 był błąd, powalenie wracało po podniesieniu ciała z ragdolla (stawy do 2,3 m od miejsca). Zostaje pkt 2: wczytanie w powaleniu, przy najbliższym podbiciu wersji zapisu.
 
 ### G-1367 ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
 - Ważność: S3 · Zasięg: lokalny · Koszt: mały
@@ -5999,7 +5998,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
-- Widać na ekranie (23.12, arkusze ciosów NPC 4b2b1): bez celowania tułów stoi obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM). Z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią z podkurczonymi nogami, także celując. Duża część przechyłu mężczyzn z G-2049 pochodzi stąd. Poprawić przed ADR-0125 4b2b2.
 
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
@@ -6068,13 +6066,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Padł w pierwszym biegu test:related przy obciążonej maszynie (H1 P3+P4), potem 3 z 3 zielone sam i w całym biegu. waitFor czeka 1 s zegara ściennego.
 - Status: zgłoszone
 - Pakiet właściciela: packages/app
-
-### G-2049 Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
-- Ważność: S3 · Zasięg: graczka w TPP z pięściami; od ADR-0125 4b2b2 także NPC bez broni
-- Opis: Klip fightIdle jest wypieczony bez hipsFrom stand, a poseFists nie stawia stóp na ziemi: kostki są ok. 18 cm nad podłożem. U mężczyzn obrót postawy mnoży się z pochyleniem klipu stania i tułów leci w bok. Cios NPC z 4b2b1 stoi na ziemi, więc osiłek schodziłby na nią i wracał co cios. Widać na arkuszu klatek (ganger, kaito, civilian; klatki 0,00 i 0,90). Poprawić przed 4b2b2.
-- Status: potwierdzone (23.12)
-- Pakiet właściciela: engine (clips/fist-clips.ts, tools/animations)
-- Test przyjęcia: brak
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

@@ -87,7 +87,7 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 4. **Strzelec bez amunicji** bije lewą pięścią, prawa trzyma broń. NPC w walce celuje cały czas (`aim` = 1), a cios skręca tułów o 52-72 stopnie, więc na czas ciosu broń schodzi do niskiej gotowości i wraca do celu z jego końcem. Przerwane przeładowanie kończy się na ekranie w 0,25 s.
 5. **Tłum z daleka** (`crowd-pose`) bez zmian: mieszkańcy tłumu nie biją, a walczący NPC jest zawsze pełną postacią.
 6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu.
-7. **Przed 4b2b2 (G-2049).** Postawa „Fight Idle” wisi: kostki 18 cm nad ziemią, a u mężczyzn klip stania pod nią dokłada przechył w bok. Cios stoi na ziemi, więc osiłek skakałby między nimi.
+7. **Przed 4b2b2 (G-2051).** Postawa „Fight Idle” wisi: kostki 18 cm nad ziemią, a u mężczyzn klip stania pod nią dokłada przechył w bok. Cios stoi na ziemi, więc osiłek skakałby między nimi.
 
 ## Dane do budowy (22.12)
 
