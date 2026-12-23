@@ -1,6 +1,7 @@
 import { HEAVY_STAGGER } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { takeStagger } from "../fight-notes";
 import { layFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
@@ -150,8 +151,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
 const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
   const jump = rig.flinch - s.flinch;
   s.flinch = rig.flinch;
-  const fresh = rig.staggerNew;
-  rig.staggerNew = false;
+  const fresh = takeStagger(rig);
   if (jump > 0.2) {
     s.hit = 0;
     s.hitAmount = Math.min(1, jump);

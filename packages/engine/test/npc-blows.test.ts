@@ -78,7 +78,9 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
       return clipOf(r);
     });
     expect(clips).toEqual([BODY_CLIPS.punch, BODY_CLIPS.punch, BODY_CLIPS.punchCross]);
-    expect(r.blows).toBe(0);
+    // Nor do they count for an NPC's turn.
+    blow(r, 0);
+    expect(r.swing!.nth).toBe(0);
   });
 
   it.each([

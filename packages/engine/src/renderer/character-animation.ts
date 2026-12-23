@@ -1,5 +1,6 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import type { CharacterRig, Swing } from "./character-rig";
+import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
@@ -352,7 +353,7 @@ export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch 
  * the player's) over the simulation's windup and recovery.
  */
 export const startSwing = (rig: CharacterRig, strike: number, windup: number, recovery: number, move: Pick<Swing, "move" | "own"> = {}): void => {
-  const nth = move.own === false && !move.move ? { nth: rig.blows++ } : {};
+  const nth = move.own === false && !move.move ? { nth: nextBlow(rig) } : {};
   rig.swing = { strike, windup: Math.max(0, windup), recovery: Math.max(0, recovery), elapsed: 0, ...move, ...nth };
   rig.guard = 0;
 };
@@ -360,7 +361,7 @@ export const startSwing = (rig: CharacterRig, strike: number, windup: number, re
 /** Plays a stagger for `seconds`; it also cuts a swing short. */
 export const startStagger = (rig: CharacterRig, seconds: number): void => {
   rig.stagger = rig.staggerTotal = Math.max(0.1, seconds);
-  rig.staggerNew = true;
+  noteStagger(rig);
   rig.swing = null;
   // As long as a knockdown (ADR-0125 etap 3b): he goes down (`poseKnockdown`).
   if (seconds >= MELEE_KNOCKDOWN - 1e-6) rig.knockedAt = rig.time;

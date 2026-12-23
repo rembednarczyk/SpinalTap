@@ -75,8 +75,6 @@ export interface CharacterRig {
   meleeGrip: { readonly turn: Quaternion; readonly weight: number } | null;
   /** The melee swing being played, or null. */
   swing: Swing | null;
-  /** Blows of the combo it threw as an NPC (`Swing.nth`). */
-  blows: number;
   /** 0..1 guard pose, eased towards the transform's guard. */
   guard: number;
   /** `time` when bare fists last parried a blow (ADR-0125 etap 3, “Outward Block”); absent before. */
@@ -86,8 +84,6 @@ export interface CharacterRig {
   /** Seconds left of a stagger, and its full length; 0 when steady. */
   stagger: number;
   staggerTotal: number;
-  /** The stagger began since the last pose: a blow in the same frame brought it (`poseHit`). */
-  staggerNew: boolean;
   /** Arms hang slightly away from the body (radians around Z). */
   readonly armSpread: number;
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */

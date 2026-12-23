@@ -141,9 +141,9 @@
     },
     {
       "nazwa": "świeże ogłuszenie nigdy nie znika",
-      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "  rig.staggerNew = false;\n",
-      "zamiana": "",
+      "plik": "packages/engine/src/renderer/fight-notes.ts",
+      "tekst": "staggered.delete(rig)",
+      "zamiana": "staggered.has(rig)",
       "testy": [
         "packages/engine/test/fist-clips.test.ts"
       ]
@@ -151,7 +151,7 @@
     {
       "nazwa": "podbródek nigdy",
       "plik": "packages/engine/src/renderer/character-animation.ts",
-      "tekst": "  rig.staggerNew = true;\n",
+      "tekst": "  noteStagger(rig);\n",
       "zamiana": "",
       "testy": [
         "packages/engine/test/fist-clips.test.ts"
