@@ -5962,7 +5962,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2023 Pieniądze i lekarz od wszczepów noszą słowa z Cyberpunka (eddies, €$, ripperdoc)
 - Ważność: S3 · Zasięg: globalny
 - Opis: Teksty w i18n, dialogi, HUD, sklepy, metro i skaner mówią eddies i €$, a polskie raz eddies, raz kredyty. Decyzja użytkownika 22.12: złote (zł) i felczer (ang. sawbones). Klucze w kodzie i zapisy zostają.
-- Status: w naprawie
+- Status: w PR (#2037); wcześniej: w naprawie
 - Pakiet właściciela: packages/ui, packages/narrative, packages/app
 
 ### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
