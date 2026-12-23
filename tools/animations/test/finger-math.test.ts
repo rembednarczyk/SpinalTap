@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { BOTH_HANDS, FINGER_KEY, FINGER_TOLERANCE, FIST_DEGREES, fingersAt } from "../../../packages/engine/src/renderer/clips/finger-table.ts";
+import { BOTH_HANDS, FINGER_KEY, FIST_DEGREES, fingersAt } from "../../../packages/engine/src/renderer/clips/finger-table.ts";
 import { type HandPoints, type Point, amounts, fingerClipsModule, fingerRow, flexion, keptFingers, mirroredFingers, rowError } from "../src/finger-math.ts";
 
 const RAD = Math.PI / 180;
@@ -48,17 +48,17 @@ describe("the fingers of a clip for the engine (G-2017)", () => {
     expect(amounts(five(-0.2), [0, 0, 0, 0, 0])).toEqual([0, 0, 0, 0, 0]);
   });
 
-  it("keeps one key for a hand that hardly moves, and as few as follow every frame within the tolerance", () => {
+  it("keeps one key for a hand that hardly moves, and as few as follow every frame within 5 degrees", () => {
     // A little finger swinging by `deg` in all, over 31 frames.
     const swing = (deg: number): number[][] => Array.from({ length: 31 }, (_, f) => ten(0.4).map((v, i) => (i % 5 === 4 ? v + ((deg / FIST_DEGREES[4]!) * (1 - Math.cos((2 * Math.PI * f) / 30))) / 2 : v)));
-    expect(fingerRow(swing(2 * FINGER_TOLERANCE - 1.5))).toHaveLength(FINGER_KEY);
-    const over = fingerRow(swing(2 * FINGER_TOLERANCE + 1.5))!;
+    expect(fingerRow(swing(8.5))).toHaveLength(FINGER_KEY);
+    const over = fingerRow(swing(11.5))!;
     expect(over.length).toBeGreaterThan(FINGER_KEY);
     for (const deg of [12, 40, 120]) {
       const frames = swing(deg);
       const row = fingerRow(frames)!;
       const keys = row.length / FINGER_KEY;
-      expect(rowError(row, frames)).toBeLessThanOrEqual(FINGER_TOLERANCE);
+      expect(rowError(row, frames)).toBeLessThanOrEqual(5);
       expect(keys, `${deg} degrees: ${keys} keys of ${frames.length} frames`).toBeLessThan(9);
       expect(row[row.length - FINGER_KEY]).toBe(30);
     }
