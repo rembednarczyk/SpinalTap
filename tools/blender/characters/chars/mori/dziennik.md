@@ -37,3 +37,6 @@ Każdy obieg to jeden wiersz: co zmieniono, co wyszło, dlaczego coś cofnięto 
 | K2 | pasma z boku od wspólnego punktu | strzępy nad czołem w widoku z boku | pasma zaczynają się 0,3 cm za linią włosów |
 | K3 | kabel do obu portów z zapasem na ruch głowy | próba miała 12,3 cm przy potrzebnych 14,5 i 16,2 cm (głowa na lewy bok o 27 stopni) | 15,6 i 16,6 cm w karcie, sprawdza `card.py` |
 | K4 | pomiar kołnierza dzisiejszego `ganger.vrm` | koszula sięga z boków do y = 3,5 cm, porty leżą na −3,6 i −5,3 cm | zapisane w karcie: E3b musi uciąć kołnierz, inaczej portów nie widać |
+| K5 | długość kabla liczona z klatek klipów gry (postój, terminal, rozmowa), a nie z obrotów wokół jednej osi | K3 zaniżyło ruch: przyjęło skręt 43 stopnie, a postój idleM4 skręca głowę o 78 i oddala porty na 15,72 i 17,29 cm; po skórze szyi do portu 2 jest 18,6 cm | długości z K3 cofnięte, w karcie 16,3 i 19,1 cm; w spoczynku pętla jest większa i nie dochodzi do kołnierza |
+| K6 | okulary cofnięte z z = 11,35 na 10,15, wartość próby osobno | mostek leży na grzbiecie nosa, oprawka ma ok. 0,3 cm luzu od skrzydła | zostaje, pilnuje `card.py` |
+| K7 | brzeg koszuli wznosi się łukiem od kołnierza do barku | uskok 17 mm przy x = ±100 mm zniknął | zostaje: sylwetka z E4 będzie z nią porównywana |

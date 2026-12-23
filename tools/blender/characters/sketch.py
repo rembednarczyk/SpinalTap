@@ -86,16 +86,29 @@ def mirror(rings):
     return [[(-x, y, z) for x, y, z in ring] for ring in rings]
 
 
+def neckline(card, shoulder, arm, head):
+    """The highest z of the shirt at a distance from the axis: the collar's edge, then a slope up to the arm's top where the shoulder ends."""
+    wear = card['postac']['ubranie']
+    (x0, _, low), (x1, _, _) = (head((-x, wear['dekolt_y_cm'], 0)) for x in wear['dekolt_bark_cm'])
+    end = max(p[0] for ring in shoulder for p in ring)
+    high = max(p[2] for ring in arm for p in ring if p[0] <= end)
+
+    def edge(x):
+        t = min(max((abs(x) - x0) / (x1 - x0), 0.0), 1.0)
+        return low + (high - low) * t * t * (3 - 2 * t)
+    return edge
+
+
 def body(card, template, head):
     """Torso, arms and legs of the template in the card's clothes; the neck above the neckline is the head's."""
     k, wear, pal = card['postac']['skala'], card['postac']['ubranie'], card['paleta']
     parts = template['parts']
-    top = head((0, wear['dekolt_y_cm'], 0))[2]
+    edge = neckline(card, rings_of(parts['shoulder'], k), rings_of(parts['upper_arm'], k), head)
     out = []
     for pid in TORSO:
-        rings = [[(x, y, min(z, top)) for x, y, z in ring] for ring in rings_of(parts[pid], k, ('start', 'end'))]
+        rings = [[(x, y, min(z, edge(0))) for x, y, z in ring] for ring in rings_of(parts[pid], k, ('start', 'end'))]
         role = 'bottom' if pid == 'hips' else 'top'
-        out.append(Shape(pid, role, pal[role], [r for r in rings if min(p[2] for p in r) < top], 1))
+        out.append(Shape(pid, role, pal[role], [r for r in rings if min(p[2] for p in r) < edge(0)], 1))
     for pid, spec in parts.items():
         if pid in TORSO or pid in ('neck', 'head', 'hair'):
             continue
@@ -103,7 +116,7 @@ def body(card, template, head):
         joins = ('end',) if pid == 'foot' else ('start',) if pid == 'toe' or pid.endswith('3') else ('start', 'end')
         rings = rings_of(spec, k, joins, OVERLAP_MM.get(pid, 4))
         if pid == 'shoulder':
-            rings = [[(x, y, min(z, top)) for x, y, z in ring] for ring in rings]
+            rings = [[(x, y, min(z, edge(x))) for x, y, z in ring] for ring in rings]
         bare = [r for r in rings if min(p[0] for p in r) > spec['o'][0] * k] if pid == 'lower_arm' else rings
         for side, rr in (('L', bare), ('R', mirror(bare))):
             out.append(Shape(f'{pid}_{side}', role, pal[role], rr, 1))

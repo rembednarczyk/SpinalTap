@@ -92,31 +92,93 @@ class Card(unittest.TestCase):
             self.head['wlosy'].update(kosmyki_deg=w + [rest / 3, 5.0, rest * 2 / 3 - 5], cofniecie_cm=[0] * 14)
             self.assertEqual(sum('3 szerokości' in f for f in cards.hair(self.head)), n, widest)
 
-    def test_the_cable_reaches_in_every_pose_and_is_as_long_as_drawn(self):
-        k = self.head['kabel']
-        self.assertAlmostEqual(cards.reach(self.head, 'port_2') * 1.02, 16.50, 2)  # a spare of 2 per cent
-        self.assertAlmostEqual(cards.reach(self.head, 'port_1'), 14.46, 2)
-        for d, n in ((16.48, 1), (16.52, 0)):
+    def test_the_cable_reaches_in_every_clip_he_plays(self):
+        turns, found = cards.cable_clips(self.head)
+        self.assertEqual(found, [])
+        self.assertEqual(len(turns['idleM4']), 26)
+        self.assertEqual(len(turns), 20)  # five idles, the terminal, fourteen gestures of a talk
+        for port, cm in (('port_1', 15.7), ('port_2', 17.3)):
+            far, clip, _ = cards.reach(self.head, port, turns)
+            self.assertAlmostEqual(far, cm, 1)
+            self.assertEqual(clip, 'idleM4')
+        self.head['kabel'].update(dlugosc_cm=[15.6, 16.6])  # the lengths of the first card
+        self.assertEqual(sum('idleM4' in f for f in cards.cable(self.card, turns)), 2)
+
+    def test_the_cable_is_long_enough_and_as_long_as_drawn(self):
+        k, still = self.head['kabel'], {'stoi': [[0, 0, 0, 1]]}
+        k['owiniecie_cm'][1] = 6
+        need = (math.dist(k['od'], self.head['porty']['port_2']) + 6) * 1.02  # a spare of 2 per cent
+        for d, n in ((need - 0.02, 1), (need + 0.02, 0)):
             k['dlugosc_cm'][1] = d
-            self.assertEqual(sum('obrót' in f for f in cards.cable(self.card)), n)
+            self.assertEqual(sum('obrót' in f for f in cards.cable(self.card, still)), n)
         trunk, branches = cards.sketchhead.cable_paths(self.head)
         drawn = outline.length(trunk) + outline.length(branches[1])
         for d, n in ((0.29, 0), (0.31, 1), (-0.29, 0), (-0.31, 1)):
             k['dlugosc_cm'][1] = drawn + d
-            self.assertEqual(sum('przebieg' in f for f in cards.cable(self.card)), n, d)
-        k['do'] = ['port_1']
-        self.one(cards.cable(self.card), 'jedna długość')
+            self.assertEqual(sum('przebieg' in f for f in cards.cable(self.card, still)), n, d)
+        k['owiniecie_cm'] = [0]
+        self.one(cards.cable(self.card, still), 'jedno owinięcie')
+        k.update(do=['port_1'], owiniecie_cm=[0])
+        self.one(cards.cable(self.card, still), 'jedna długość')
 
-    def test_the_turn_away_is_the_furthest_pose(self):
-        a = self.head['kabel']['obrot_glowy_deg']
-        a['na_bok'] = 0
-        self.assertAlmostEqual(cards.reach(self.head, 'port_1'), 13.01, 2)  # then the turn of the head
+    def test_a_turn_of_the_head_about_each_axis(self):
+        for q, want in (([1, 0, 0, 1], (1, -3, 2)), ([0, 1, 0, 1], (3, 2, -1)), ([0, 0, 1, 1], (-2, 1, 3)), ([0, 0, 0, 5], (1, 2, 3))):
+            got = cards.turned([1, 2, 3], [0, 0, 0], q)  # a quarter turn; a quaternion need not be a unit
+            for a, b in zip(got, want):
+                self.assertAlmostEqual(a, b)
+        self.assertEqual([round(v, 6) for v in cards.turned([1, 5, 0], [0, 5, 0], [0, 1, 0, 1])], [0, 5, -1])  # about the bone
+
+    def test_the_furthest_frame_counts_whichever_it_is(self):
+        away, still = [0, 1, 0, 1], [0, 0, 0, 1]
+        for frames, at in (([away, still, still], 0), ([still, away, still], 1), ([still, still, away], 2)):
+            self.assertEqual(cards.reach(self.head, 'port_2', {'a': [still], 'b': frames})[1:], ('b', at))
+
+    def test_the_clips_come_from_the_games_lists(self):
+        with tempfile.TemporaryDirectory() as root:
+            with open(os.path.join(root, 'a.ts'), 'w', encoding='utf-8') as f:
+                f.write('const ONE: readonly BodyClip[] = [\n BODY_CLIPS.a, // first\n BODY_CLIPS.b,\n];\nconst T = { two: [BODY_CLIPS.c], };\nconst THREE = [BODY_CLIPS.a, BODY_CLIPS.d] as const;\n')
+            def found(name, **more):
+                self.head['kabel']['klipy'] = [{'plik': 'a.ts', 'lista': n, **more} for n in name.split()]
+                return cards.clips_of(self.head, root)
+            self.assertEqual(found('ONE two THREE'), (['a', 'b', 'c', 'd'], []))
+            self.one(found('NONE')[1], 'nie ma listy NONE')
+            self.assertEqual(found('two', bo={'plik': 'a.ts', 'tekst': 'two:'})[1], [])
+            self.one(found('two', bo={'plik': 'a.ts', 'tekst': 'mori: "phone"'})[1], 'mori: "phone"')
+            self.one(cards.cable_clips(self.head, root)[1][1:], 'c nie ma obrotów')
+
+    def test_the_glasses_sit_on_the_nose(self):
+        o = self.head['okulary']
+        self.assertEqual(cards.glasses(self.head), [])
+        path = cards.sketchhead.bridge(o)
+        self.assertEqual(path[len(path) // 2][0], 0)
+        gap = path[len(path) // 2][2] - o['promien_zausznika'] - outline.at(sorted(self.head['pola_wysokosci']['grzbiet_nosa_yz']), path[len(path) // 2][1])
+        z = o['mostek'][2]
+        for want, n in ((-0.01, 1), (0.01, 0), (0.09, 0), (0.11, 1)):
+            o['mostek'][2] = z + (want - gap) * 16 / 18  # the curve overshoots its two middle points by an eighth
+            self.assertEqual(sum('mostek' in f for f in cards.glasses(self.head)), n, want)
+        o['mostek'][2] = z
+        o.update(przod_z=o['proba']['przod_z'], mostek=[0.5, 11.01, 11.45])  # the trial's hung ahead of the nose
+        self.one(cards.glasses(self.head), 'mostek 1.2')
+
+    def test_the_rims_clear_the_nose(self):
+        o = self.head['okulary']
+        inner = min(z for x, _, z in cards.sketchhead.rim(o, 1, o['promien_oprawki']) if x <= 1.5) - o['promien_oprawki']
+        for off, n in ((0.09, 1), (0.11, 0)):
+            o['nos_yz'] = [[y, [inner - off] * 6] for y in (9, 12)]
+            self.assertEqual(sum('skrzydła' in f for f in cards.glasses(self.head)), n, off)
+
+    def test_every_number_has_a_source(self):
+        for part, holder in (('przekroje', self.head), ('kabel', self.head), ('ubranie', self.card['postac'])):
+            kept = holder[part].pop('zrodlo')
+            self.one(cards.sources(self.card), part)
+            holder[part]['zrodlo'] = kept
+        self.assertEqual(cards.sources(self.card), [])
 
     def test_a_port_stays_above_the_collar(self):
         wear, low = self.card['postac']['ubranie'], self.head['porty']['port_2'][1] - self.head['porty']['promien']
         for y, n in ((low - 0.01, 0), (low + 0.01, 1)):
             wear['dekolt_y_cm'] = y
-            self.assertEqual(sum('kołnierzem' in f for f in cards.cable(self.card)), n)
+            self.assertEqual(sum('kołnierzem' in f for f in cards.cable(self.card, {'stoi': [[0, 0, 0, 1]]})), n)
 
     def test_the_triangles_of_glasses_and_implant(self):
         t = self.head['trojkaty']
@@ -191,6 +253,41 @@ class Drawing(unittest.TestCase):
         self.assertEqual(self.points('left', 'module0'), [])
         self.assertEqual(self.points('right', 'ear'), [])
         self.assertLess(min(p[0] for p in self.points('left', 'head')), min(p[0] for p in self.points('left', 'neck')))  # faces the image's left
+
+    # an image's column and row as the figure's millimetres (`cube.py`): x to his left, y to his back, z up
+    AXES = {'front': ('x', 1, 'z'), 'back': ('x', -1, 'z'), 'left': ('y', 1, 'z'), 'right': ('y', -1, 'z'), 'top': ('x', 1, 'back'), 'bottom': ('x', 1, 'front')}
+
+    def ranges(self, view, name=None):
+        across, sign, up = self.AXES[view]
+        pts = self.points(view, name)
+        col = [sign * (p[0] - 1000) for p in pts]
+        row = [{'z': 1950 - p[1], 'back': 1000 - p[1], 'front': p[1] - 1000}[up] for p in pts]
+        return {across: (min(col), max(col)), 'z' if up == 'z' else 'y': (min(row), max(row))}
+
+    def test_the_six_views_show_one_figure(self):
+        """The same x, y and z whichever view they are read from: no view mirrored, turned or in another scale."""
+        for name in (None, 'apron', 'port_2-ring'):  # the whole figure, its front, its right side
+            seen = {}
+            for v in sketch.PROJECT:
+                for axis, ends in self.ranges(v, name).items():
+                    seen.setdefault(axis, []).append((v, ends))
+            self.assertEqual(sorted(seen), ['x', 'y', 'z'])
+            for axis, rows in seen.items():
+                self.assertEqual(len(rows), 4)
+                for v, ends in rows:
+                    for a, b in zip(ends, rows[0][1]):
+                        self.assertLess(abs(a - b), 1.0, (name, axis, v, rows[0][0]))
+        self.assertLess(self.ranges('front', 'port_2-ring')['x'][1], 0)
+        self.assertLess(self.ranges('left', 'apron')['y'][1], 0)
+
+    def test_the_shirt_rises_from_the_collar_to_the_shoulder_without_a_step(self):
+        polygons = [[tuple(float(v) for v in p.split(',')) for p in pts.split()] for role, _, _, pts in self.views['front'] if role == 'top']
+
+        def top(x):
+            return min(y0 + (y1 - y0) * (x - x0) / (x1 - x0) for poly in polygons for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]) if min(x0, x1) <= x < max(x0, x1))
+        for side in (-1, 1):
+            rows = [top(1000.5 + side * x) for x in range(68, 280)]  # from the collar to past the shoulder
+            self.assertLess(max(abs(a - b) for a, b in zip(rows, rows[5:])), 4.5)  # over 5 mm
 
     def test_the_glasses_leave_the_eyes_free(self):
         for s in 'LR':

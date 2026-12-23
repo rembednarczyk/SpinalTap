@@ -43,12 +43,12 @@
   "Bez słowa „ripperdoc” w tekstach dla gracza: felczer, po angielsku sawbones."
  ],
  "postac": {
-  "szablon": "vroid-m", "cialo": "ganger.vrm", "skala": 1.06, "styl": "cyberpunk",
+  "szablon": "vroid-m", "cialo": "ganger.vrm", "skala": 1.06, "zrodlo": "skala: wpis `mori` w models/manifest.json", "styl": "cyberpunk",
   "sylwetka": "Szczupły, barki lekko opuszczone. Z 10 m poznaje się go po jasnym fartuchu, siwej głowie i ciemnej plamie modułu po prawej.",
   "ubranie": {
    "opis": "Morska koszula robocza z leżącym kołnierzem i rękawami podwiniętymi za łokieć, granatowe spodnie, ciemne buty, fartuch w kolorze kości słoniowej.",
-   "dekolt_y_cm": -6.6, "rozciecie_y_cm": -11.0, "rozciecie_pol_szerokosci_cm": 2.6, "rekaw_za_lokiec_mm": 55,
-   "fartuch_mm": [[1300, 105], [1190, 118], [1085, 158], [900, 178], [640, 186]], "fartuch_luz_mm": 9, "fartuch_bok_mm": 48, "zrodlo": "propozycja; wymiary fartucha przed skalą, [wysokość nad podłogą, pół szerokości]; budowa w E4"
+   "dekolt_y_cm": -6.6, "rozciecie_y_cm": -11.0, "rozciecie_pol_szerokosci_cm": 2.6, "rekaw_za_lokiec_mm": 55, "dekolt_bark_cm": [6.0, 13.5],
+   "fartuch_mm": [[1300, 105], [1190, 118], [1085, 158], [900, 178], [640, 186]], "fartuch_luz_mm": 9, "fartuch_bok_mm": 48, "zrodlo": "propozycja; `dekolt_bark_cm`: odległość od osi, w której brzeg koszuli zaczyna się wznosić od kołnierza i w której dochodzi do barku ciała; wymiary fartucha przed skalą, [wysokość nad podłogą, pół szerokości]; budowa w E4"
   }
  },
  "paleta": {
@@ -60,6 +60,7 @@
   "droga": "B: rzeźba z siatki sterującej, normalne z wygładzonej gęstej rzeźby wpisane w wierzchołki rzadkiej siatki (ADR-0132 pkt 11)",
   "kod_zrodlowy": {"galaz": "proby/generator-22-12", "katalog": "proby/gen22/glowa2", "przekroje_i_rzezba": "sculpt.py", "siatka_i_miny": "headB.py", "rysunek": "B.py i canvas.py", "wlosy_okulary_ucho_modul": "acc.py", "osadzenie_na_ciele": "../cien/glowaB/eksport.py"},
   "uklad": {
+   "zrodlo": "skala i broda: próba (sculpt.py i eksport.py); kości: pomiar `ganger.vrm`; skala postaci: wpis `mori` w models/manifest.json",
    "opis": "Centymetry rzeźby: y od brody w górę, z w przód, x w prawo postaci. Na ciało: x i z razy `skala`, broda na wysokości `broda_mm`, całość `przod_mm` do przodu, potem skala postaci 1,06 z manifestu.",
    "skala": 1.03, "broda_mm": 1488, "przod_mm": 2, "mm_w_grze_na_cm": 10.918,
    "kosc_glowy": [0, 5.57, 0.42], "kosc_szyi": [0, -3.08, -0.99]
@@ -72,6 +73,7 @@
    "zrodlo": "próba"
   },
   "przekroje": {
+   "zrodlo": "próba, tablica R w sculpt.py",
    "opis": "17 przekrojów po 11 punktów połowy głowy, od środka przodu (x = 0) po bok do środka tyłu; punkt = [x, y, z]. Krzywa sklejana w obu kierunkach, druga połowa to lustro. Nos, oczodoły, usta i bruzdy dochodzą jako pola wysokości (niżej).",
    "punkty": [
     [[0.0, -13.0, 1.6], [1.9, -13.0, 1.4], [3.7, -13.0, 0.8], [5.6, -13.0, -0.4], [7.2, -13.0, -1.6], [8.3, -13.0, -2.9], [8.7, -13.0, -4.2], [8.0, -13.0, -5.6], [6.0, -13.0, -7.2], [3.2, -13.0, -8.1], [0.0, -13.0, -8.5]],
@@ -94,6 +96,7 @@
    ]
   },
   "pola_wysokosci": {
+   "zrodlo": "próba, `face_ops` w sculpt.py",
    "opis": "Zmiany z przodu na przekrojach, w cm; kształt pól i kolejność w `face_ops` (sculpt.py).",
    "grzbiet_nosa_yz": [[13.4, 9.25], [12.5, 9.3], [11.4, 9.95], [10.3, 10.65], [9.2, 11.4], [8.6, 11.75], [8.15, 11.85], [7.75, 11.7], [7.45, 11.15], [7.2, 10.2], [6.95, 9.4]],
    "nos_pol_szerokosci_yx": [[6.8, 1.45], [7.3, 1.6], [8.0, 1.62], [8.8, 1.42], [10, 1.2], [11.5, 1.05], [13, 1.25]],
@@ -103,6 +106,7 @@
    "jablko_adama": {"wysokosc": 0.75, "y": -4.6}, "miesien_szyi": {"wysokosc": 0.55, "yx": [[-13, 0.9], [-9, 2.0], [-5, 3.4], [-1, 4.8]]}
   },
   "obrysy": {
+   "zrodlo": "pomiar na rzeźbie próby",
    "opis": "Zmierzone na gotowej rzeźbie próby: cel, z którym head.py może się porównać (różnica do 0,1 cm).",
    "profil_przod_yz": [[-13.0, 1.54], [-11.31, 1.87], [-8.26, 2.9], [-6.18, 3.38], [-5.78, 3.55], [-4.99, 4.09], [-4.7, 4.22], [-4.31, 4.2], [-3.61, 3.89], [-3.25, 3.8], [-2.83, 3.83], [-2.34, 4.0], [-1.64, 4.49], [-1.05, 5.26], [-0.59, 6.31], [-0.2, 7.91], [-0.01, 8.44], [0.37, 9.04], [0.91, 9.54], [1.25, 9.72], [1.64, 9.73], [2.3, 9.47], [2.79, 9.11], [2.96, 9.05], [3.21, 9.17], [3.96, 9.82], [4.12, 9.84], [4.28, 9.77], [4.65, 9.42], [4.99, 9.86], [5.18, 9.96], [5.92, 9.61], [6.91, 9.4], [7.53, 11.29], [7.75, 11.68], [8.16, 11.84], [8.74, 11.67], [11.34, 9.99], [12.51, 9.31], [13.08, 9.27], [13.88, 9.57], [14.52, 9.69], [15.14, 9.69], [15.77, 9.62], [16.68, 9.4], [17.52, 9.08], [18.23, 8.69], [18.89, 8.21], [19.57, 7.52], [20.23, 6.64], [20.86, 5.57], [21.44, 4.37], [21.91, 3.15], [22.27, 1.93], [22.54, 0.66], [22.7, -0.6]],
    "profil_tyl_yz": [[-13.0, -8.5], [-12.01, -8.12], [-10.73, -7.76], [-6.31, -6.9], [-5.82, -6.69], [-4.97, -6.05], [-4.6, -5.88], [-4.29, -5.89], [-3.51, -6.19], [-3.07, -6.27], [-1.02, -6.1], [1.07, -6.14], [2.74, -6.33], [4.08, -6.64], [6.88, -7.85], [9.72, -9.27], [11.51, -9.88], [12.86, -10.16], [14.95, -10.4], [16.06, -10.43], [17.01, -10.32], [18.14, -9.98], [19.2, -9.41], [20.07, -8.66], [20.84, -7.69], [21.48, -6.45], [22.02, -4.94], [22.44, -3.21], [22.7, -1.4]],
@@ -128,12 +132,14 @@
    "zostaje_z_proby": ["trzy linie czoła: dwie nad uniesioną brwią, jedna przez środek", "dwie kreski między brwiami", "bruzdy nosowo-wargowe", "kurze łapki po trzy", "worki pod oczami", "zarost: 520 kresek, 60 % siwych"], "zrodlo": "propozycja z uwag orkiestratora 22.12"
   },
   "rysunek": {
+   "zrodlo": "liczby próby: B.py; cele: propozycja z uwag orkiestratora 22.12",
    "cien": "Kształty narysowane w mapie cienia (kanał R, 1024 px): pod nosem, wargą, żuchwą i w oczodole. Brzeg cienia pod żuchwą to jedna krzywa liczona z położenia teksela, a nie z trójkątów.",
    "kreskowanie": "Próba miała po pięć takich samych kresek na obu policzkach i wyglądały jak stempel. Zostają tylko po stronie cienia (x > 0, strona modułu), najwyżej pięć, różnej długości 0,5–1,1 cm i różnego odstępu, albo wcale.",
    "mrugniecie": "Kreska zamkniętej powieki 0,27 → najwyżej 0,16 cm; brwi i fałd czoła stoją w miejscu (ruch 0).",
    "miny": ["blink", "a"], "dalsze_samogloski": "e, i, o, u w E6; w E3b w miarę możliwości, brak podany wprost", "zeby": "przy „a” widoczny tylko górny rząd, wnętrze ust ciemne, bez szpar w kącikach"
   },
   "linia_wlosow": {
+   "zrodlo": "`proba` i `kark`: próba (acc.Hair); `cel`: propozycja z uwag orkiestratora 22.12",
    "opis": "Punkty połowy linii na skórze od środka czoła do baczka [x, y, z]; druga połowa to lustro, po prawej kończy się przy górnym brzegu modułu. Kąty `lam` (od środka do ucha) i `psi` (od przodu przez czubek) liczone od punktu (0, 11,2, −1,2), jak w acc.Hair.",
    "lam": [0, 8, 18, 28, 38, 46, 54, 62, 70],
    "psi_proba": [43, 44, 51, 54, 46, 34, 15, 1, -7],
@@ -174,8 +180,15 @@
    ], "zrodlo": "obrys: próba; odchylenie i zasady: propozycja z uwag orkiestratora 22.12"
   },
   "okulary": {
-   "opis": "Do czytania, nisko na nosie: oczy patrzą nad nimi.", "srodek_y": 10.35, "srodek_x": 3.2, "pol_szerokosci": 2.0, "pol_wysokosci": 1.02, "przod_z": 11.35, "pochylenie": 0.1, "promien_oprawki": 0.055, "promien_zausznika": 0.06,
-   "zasada": "Górny brzeg szkieł co najmniej 0,2 cm pod dolną powieką. Lewy zausznik idzie za ucho, prawy kończy się w płytce skroniowej. Mostek dotyka grzbietu nosa (z = 10,2 przy y = 11,0); w próbie wisiał 1,2 cm przed nim, więc szkła trzeba cofnąć o ok. 1 cm.", "zrodlo": "próba"
+   "opis": "Do czytania, nisko na nosie: oczy patrzą nad nimi.", "srodek_y": 10.35, "srodek_x": 3.2, "pol_szerokosci": 2.0, "pol_wysokosci": 1.02, "przod_z": 10.15, "pochylenie": 0.1, "promien_oprawki": 0.055, "promien_zausznika": 0.06,
+   "proba": {"przod_z": 11.35, "uwaga": "wartość próby, tylko do porównania: mostek wisiał 1,2 cm przed nosem"},
+   "mostek": [0.5, 11.01, 10.25],
+   "zausznik_L": [[7.0, 11.1, 6.55], [7.5, 11.65, 2.5], [7.7, 11.7, -1.2], [7.6, 11.1, -2.4]],
+   "zausznik_R": [[7.0, 11.1, 6.55], [7.5, 11.65, 2.5], [7.45, 11.9, 1.6]],
+   "nos_x": [0, 0.3, 0.6, 0.9, 1.2, 1.5],
+   "nos_yz": [[9.2, [11.4, 11.4, 11.0, 10.02, 9.17, 9.0]], [9.6, [11.13, 11.13, 10.72, 9.74, 9.0, 8.92]], [10.0, [10.85, 10.85, 10.45, 9.46, 8.85, 8.8]], [10.4, [10.59, 10.59, 10.21, 9.25, 8.76, 8.7]], [10.8, [10.33, 10.33, 9.98, 9.05, 8.62, 8.53]], [11.2, [10.08, 10.08, 9.77, 8.88, 8.49, 8.36]], [11.6, [9.83, 9.83, 9.58, 8.78, 8.39, 8.21]]],
+   "opis_punktow": "Punkty [odległość od osi, y, z]; zausznik zaczyna się w zewnętrznym brzegu szkła. `nos_yz`: z skóry nosa na wysokości y w odległościach `nos_x`.",
+   "zasada": "Górny brzeg szkieł co najmniej 0,2 cm pod dolną powieką. Lewy zausznik idzie za ucho, prawy kończy się w płytce skroniowej. Mostek dotyka grzbietu nosa: jego środek jest na y = 11,06, gdzie skóra ma z = 10,17. `przod_z` jest wartością docelową i niczego już się od niej nie odejmuje. Skrzydło nosa (pół szerokości 1,32 cm przy y = 9,3) tylko przy policzku jest szersze niż odstęp szkieł: w płaszczyźnie szkieł nos ma tam 0,9 cm, a oprawka zaczyna się w 1,14 cm.", "zrodlo": "kształt szkieł: próba; `przod_z`, `mostek` i początek zauszników: wyliczone 23.12 z grzbietu nosa; `nos_yz`: pomiar 23.12 na rzeźbie próby (sculpt.py)"
   },
   "modul": {
    "strona": "R", "srodek": [6.95, 11.0, -1.35], "os": [1.0, 0.02, 0.16], "promien": 3.05, "splaszczenie_z": 0.92, "wystaje": 1.62,
@@ -189,14 +202,21 @@
    ], "zrodlo": "próba"
   },
   "kabel": {
-   "od": [7.15, 7.85, -1.52], "rozgalezienie": [8.2, -2.4, 0.6], "do": ["port_1", "port_2"], "promien": 0.23, "promien_za_rozgalezieniem": 0.16,
-   "dlugosc_cm": [15.6, 16.6], "obrot_glowy_deg": {"do_przodu": 45, "do_tylu": 24, "na_bok": 27, "skret": 43},
-   "przez": [[8.0, 5.2, 0.2], [8.6, 1.9, 1.5]],
+   "od": [7.15, 7.85, -1.52], "rozgalezienie": [8.5, -1.8, 1.7], "do": ["port_1", "port_2"], "promien": 0.23, "promien_za_rozgalezieniem": 0.16,
+   "przez": [[8.3, 4.8, 0.5], [8.9, 1.2, 1.7]], "galezie": {"port_1": [[7.3, -3.4, 0.1]], "port_2": [[8.7, -4.3, 1.8], [7.4, -5.6, -0.3]]},
+   "dlugosc_cm": [16.3, 19.1], "owiniecie_cm": [0, 1.3],
+   "klipy": [
+    {"kiedy": "stoi bezczynnie; pula mężczyzn, klip wybiera nazwa postaci `e<id>`", "plik": "packages/engine/src/renderer/clips/body-pose.ts", "lista": "IDLES_M"},
+    {"kiedy": "stoi w klinice, pracuje przy terminalu", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "terminal", "bo": {"plik": "packages/sim/src/content/actor-activities.ts", "tekst": "mori: \"terminal\""}},
+    {"kiedy": "rozmawia z graczem", "plik": "packages/engine/src/renderer/clips/activity-clips.ts", "lista": "GESTURES"}
+   ],
    "zasady": [
-    "Próba miała kabel 12,3 cm wpięty tylko w pierwszy port. Cały ruch głowy w stawie `J_Bip_C_Head` oddala port 1 najwyżej do 14,5 cm, a port 2 do 16,2 cm (głowa na lewy bok o 27 stopni), więc długości wyżej są z zapasem, a w spoczynku kabel zwisa łukiem przed barkiem.",
-    "Końce leżą na dwóch kościach (głowa i szyja), więc kabel ma własny łańcuch `J_Sec_*`, co najmniej trzy kości (ADR-0132 pkt 8). Bez łańcucha wagi przechodzą płynnie na całej długości, a rozciągnięcie w pozach wyżej podaje raport.",
-    "W żadnej z czterech póz kabel nie wchodzi w żuchwę ani w kołnierz głębiej niż 0,3 cm."
-   ], "zrodlo": "przebieg do portu 1: próba; rozgałęzienie i długości: propozycja, kąty: katy_glowy.txt z klipów gry"
+    "Próba miała kabel 12,3 cm wpięty tylko w pierwszy port. card.py liczy z każdej klatki klipów, które Mori może zagrać (`klipy`), jak daleko odchodzi początek kabla; w grze cały obrót głowy jest w stawie `J_Bip_C_Head`. Najdalej w postoju idleM4, klatka 18, głowa skręcona o 78 stopni: port 1 na 15,72 cm, port 2 na 17,29 cm w linii prostej. Dalej idleM5 (15,63 i 17,23), terminal (14,24 i 15,95) i rozmowa (13,38 i 15,05).",
+    "Przy takim skręcie linia prosta do portu 2 przechodzi do 2,8 cm w głąb szyi i żuchwy, a najkrótsza droga po skórze jest o 1,3 cm dłuższa (`owiniecie_cm`). Port 1 ma ok. 22 % wagi głowy i idzie za nią, więc droga po skórze (15,65 cm) mieści się w linii prostej do nieruchomego portu. Długości mają 2 % zapasu ponad to, a w spoczynku kabel zwisa łukiem przed barkiem.",
+    "Poza listą: rażenie, potrącenie, śmierć (carHit 17,9 i deathHead 18,8 cm do portu 2 w linii prostej) i telefon (16,5). Mori ich nie gra, bo nie ma zdrowia (`district-m0.ts`, brak `maxHp`), a jego zajęciem jest tylko terminal. Gdyby to się zmieniło, dopisz klip do `klipy`; do tego czasu kabel może się tam rozciągnąć.",
+    "Końce leżą na dwóch kościach (głowa i szyja), więc kabel ma własny łańcuch `J_Sec_*`, co najmniej trzy kości (ADR-0132 pkt 8). Bez łańcucha wagi przechodzą płynnie na całej długości, a rozciągnięcie w klatkach wyżej podaje raport.",
+    "W żadnej klatce klipów z `klipy` kabel nie wchodzi w żuchwę ani w kołnierz głębiej niż 0,3 cm."
+   ], "zrodlo": "przebieg do portu 1: próba; łuk, rozgałęzienie i długości: propozycja policzona z obrotów głowy w body-clips.generated.ts; owinięcie: pomiar 23.12 na rzeźbie próby z wagami z `szew_szyi`"
   },
   "porty": {
    "strona": "R", "port_1": [5.44, -3.6, -2.2], "port_2": [5.49, -5.3, -2.5], "os": [1.0, 0.0, -0.35], "promien": 0.72, "otwor": 0.48, "wystaje": 0.18,
@@ -211,6 +231,7 @@
    "zasada": "Szew leży pod kołnierzem (y poniżej −6,6). Szyja w próbie wygląda na długą, dlatego kołnierz sięga do −6,6 z boków, a mięśnie karku od y = −9,5 są widoczne nad nim.", "zrodlo": "próba, barwa: propozycja"
   },
   "trojkaty": {
+   "zrodlo": "`proba` i `poza_limitami`: policzone w próbie; `limit`: zlecenie E3b; podział i `ucho_cel`: propozycja",
    "twarz_z_szyja": {"proba": 3172, "limit": 3200}, "wlosy": {"proba": 1888, "limit": 3000}, "okulary_i_wszczep": {"proba": 4548, "limit": 1200},
    "podzial_1200": {"okulary": 300, "modul": 380, "plytki_i_gniazda": 120, "kabel_i_dlawik": 240, "porty": 160},
    "poza_limitami": {"ucho": 720, "oczy": 240}, "ucho_cel": 260,

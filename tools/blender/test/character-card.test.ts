@@ -37,6 +37,12 @@ describe.skipIf(!ready)("a character's card (ADR-0132 E3)", () => {
     expect(run.status, run.stdout + run.stderr).toBe(0);
   });
 
+  it.each(ids)("%s: views.svg is well-formed XML", (id) => {
+    // The format below is read with regular expressions, which pass a file cut short.
+    const run = python(["-c", "import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])", join(DIR, "chars", id, "views.svg")]);
+    expect(run.status, run.stderr).toBe(0);
+  });
+
   it.each(ids)("%s: two runs of sketch.py give the bytes of views.svg in the repository", (id) => {
     const kept = readFileSync(join(DIR, "chars", id, "views.svg"));
     for (const out of ["a.svg", "b.svg"]) {

@@ -241,8 +241,8 @@ def implant(g, pal):
 def cable_paths(g):
     """The cable's lines: the trunk to the fork, then one branch to each port."""
     k = g['kabel']
-    trunk = smooth([tuple(k['od'])] + [tuple(p) for p in k['przez']] + [tuple(k['rozgalezienie'])], 6)
-    return trunk, [smooth([trunk[-1], tuple((a + b) / 2 + s for a, b, s in zip(trunk[-1], g['porty'][p], (0.5, -0.5, 0.2))), tuple(g['porty'][p])], 5) for p in k['do']]
+    trunk = smooth([tuple(p) for p in (k['od'], *k['przez'], k['rozgalezienie'])], 6)
+    return trunk, [smooth([tuple(p) for p in (k['rozgalezienie'], *k['galezie'][port], g['porty'][port])], 5) for port in k['do']]
 
 
 def cable(g, pal):
@@ -260,25 +260,40 @@ def cable(g, pal):
     return out
 
 
+def lens_z(o, x, y):
+    """How far ahead the glasses' bent and tilted plane is at (x, y)."""
+    return o['przod_z'] - 0.028 * max(abs(x) - 1, 0) ** 2 + (y - o['srodek_y']) * o['pochylenie']
+
+
+def rim(o, sg, grow):
+    """The outline of the lens on the side `sg` (1 his right), `grow` cm outside the glass."""
+    ring = []
+    for t in (2 * math.pi * i / 32 for i in range(32)):
+        c, s = math.cos(t), math.sin(t)
+        x = sg * o['srodek_x'] + (o['pol_szerokosci'] + grow) * math.copysign(abs(c) ** 0.72, c)
+        y = o['srodek_y'] + (o['pol_wysokosci'] + grow) * math.copysign(abs(s) ** 0.78, s) * (0.86 if s > 0 else 1)
+        ring.append((x, y, lens_z(o, x, y)))
+    return ring
+
+
+def bridge(o):
+    """The bridge's line from the right lens over the nose to the left one; its middle point lies on the axis."""
+    x, y = o['srodek_x'] - o['pol_szerokosci'], o['srodek_y'] + 0.3
+    bx, by, bz = o['mostek']
+    return smooth([(-x, y, lens_z(o, x, o['srodek_y'])), (-bx, by, bz), (bx, by, bz), (x, y, lens_z(o, x, o['srodek_y']))], 4)
+
+
 def glasses(g, pal):
     o, out = g['okulary'], []
-    cx, cy, hw, hh, zf = o['srodek_x'], o['srodek_y'], o['pol_szerokosci'], o['pol_wysokosci'], o['przod_z']
+    x0, cy = o['srodek_x'] + o['pol_szerokosci'], o['srodek_y']
     seen = {'front': 7, 'back': -1, 'left': 7, 'right': 7, 'top': 7, 'bottom': -1}
-    z = lambda x, y: zf - 0.028 * max(abs(x) - 1, 0) ** 2 + (y - cy) * o['pochylenie']
-    power = lambda v, p: math.copysign(abs(v) ** p, v)
     for sg, side in ((1, 'R'), (-1, 'L')):
         for name, fill, grow in (('rim', 'oprawka', 0.11), ('lens', 'szklo', 0.0)):
-            ring = []
-            for t in (2 * math.pi * i / 32 for i in range(32)):
-                x, y = sg * cx + (hw + grow) * power(math.cos(t), 0.72), cy + (hh + grow) * power(math.sin(t), 0.78) * (0.86 if math.sin(t) > 0 else 1)
-                ring.append((x, y, z(x, y)))
-            out.append((f'{name}_{side}', 'accessory', pal[fill], [ring], {**seen, 'front': 7.0 if name == 'rim' else 7.1}, None))
-        end = [(7.45, 11.9, 1.6)] if sg > 0 else [(7.7, 11.7, -1.2), (7.6, 11.1, -2.4)]
-        arm = [(cx + hw, cy + 0.28, z(cx + hw, cy)), (7.0, cy + 0.75, zf - 3.6), (7.5, cy + 1.3, 2.5)] + end
+            out.append((f'{name}_{side}', 'accessory', pal[fill], [rim(o, sg, grow)], {**seen, 'front': 7.0 if name == 'rim' else 7.1}, None))
+        arm = [(x0, cy + 0.28, lens_z(o, x0, cy))] + [tuple(p) for p in o[f'zausznik_{side}']]
         hidden = {**seen, ('left' if sg > 0 else 'right'): -1, 'front': 6.9}
         out.append((f'arm_{side}', 'accessory', pal['oprawka'], tube([(sg * x, y, w) for x, y, w in smooth(arm, 4)], o['promien_zausznika'] + 0.03), hidden, None))
-    bridge = [(-(cx - hw), cy + 0.3, z(1.2, cy)), (-0.5, cy + 0.66, zf + 0.1), (0.5, cy + 0.66, zf + 0.1), (cx - hw, cy + 0.3, z(1.2, cy))]
-    out.append(('bridge', 'accessory', pal['oprawka'], tube(smooth(bridge, 4), o['promien_zausznika'] + 0.03), seen, None))
+    out.append(('bridge', 'accessory', pal['oprawka'], tube(bridge(o), o['promien_zausznika'] + 0.03), seen, None))
     return out
 
 

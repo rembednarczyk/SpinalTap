@@ -4,13 +4,15 @@
 
 Reports, one line each: a quote that is not word for word on its line of the `ink` file (with the line it moved to), a
 missing field, a modification without a reason or a level 1-4, sections that are not 17 x 11, locks of hair that make
-the scalloped cap of the trial, a cable too short for the head's turns or not as long as its own path, a port under
-the collar, triangle shares over their limit. Exit 0 when all is well, 1 with findings.
+the scalloped cap of the trial, a cable too short for the head's turns in the clips the character plays or not as long
+as its own path, a port under the collar, glasses off the nose or in it, numbers without `zrodlo`, triangle shares over
+their limit. Exit 0 when all is well, 1 with findings.
 """
 import glob
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +27,9 @@ LOCK_RATIO = 3.0  # the widest lock against the narrowest: equal ones read as a 
 WIDE, NARROW = 14.0, 7.0  # degrees: classes of locks, neighbours differ
 SPARE = 1.02  # the cable's length over the furthest its ends come apart
 PATH_CM = 0.3  # the drawn cable against its declared length
+CLIPS = 'packages/engine/src/renderer/clips/body-clips.generated.ts'  # one clip a line, its head as quaternions
+TOUCH_CM = 0.1  # the bridge rests on the nose: at most this far off its skin
+RIM_CM = 0.1  # the rims keep this far off the nose's flanks
 
 
 def quotes(card, root=ROOT):
@@ -88,38 +93,103 @@ def hair(g):
     return out
 
 
-def turned(p, pivot, axis, deg):
-    """A point of the head after a turn by `deg` around the axis 0, 1 or 2 through the head's bone."""
-    i, j = (axis + 1) % 3, (axis + 2) % 3
-    a, b, t = p[i] - pivot[i], p[j] - pivot[j], math.radians(deg)
-    q = list(p)
-    q[i], q[j] = pivot[i] + a * math.cos(t) - b * math.sin(t), pivot[j] + a * math.sin(t) + b * math.cos(t)
-    return q
+def clips_of(g, root=ROOT):
+    """(names of the clips the character plays, findings): the lists the card names, read from the game's code."""
+    names, out = [], []
+    for entry in g['kabel']['klipy']:
+        why = entry.get('bo')
+        if why and why['tekst'] not in source(why['plik'], root):
+            out.append(f"klipy: w {why['plik']} nie ma „{why['tekst']}”")
+        # `const NAME: type = [...]` or a row `name: [...]` of a table
+        found = re.search(r'\b%s(?:\s*:[^=;[]*(?:\[\])?\s*=|\s*=|\s*:)\s*\[([^\]]*)\]' % re.escape(entry['lista']), source(entry['plik'], root))
+        clips = re.findall(r'BODY_CLIPS\.(\w+)', found[1]) if found else []
+        if not clips:
+            out.append(f"klipy: w {entry['plik']} nie ma listy {entry['lista']}")
+        names += [c for c in clips if c not in names]
+    return names, out
 
 
-def reach(g, port):
-    """The furthest the cable's start gets from a port over the poses of the card (the whole turn in the head's bone)."""
+def source(path, root):
+    path = os.path.join(root, path)
+    if not os.path.isfile(path):
+        return ''
+    with open(path, encoding='utf-8') as fh:
+        return fh.read()
+
+
+def head_turns(names, root=ROOT):
+    """{clip: [x, y, z, w a frame]} of the head in the chest's frame, whose axes are the card's (x to the right, z ahead)."""
+    out = {}
+    for line in source(CLIPS, root).split('\n'):
+        name, _, body = line.strip().partition(': ')
+        if name in names and body.startswith('{'):
+            q = json.loads(body.rstrip(','))['head']
+            out[name] = [q[i:i + 4] for i in range(0, len(q), 4)]
+    return out
+
+
+def turned(p, pivot, q):
+    """A point of the head after the turn `q` (x, y, z, w) about the head's bone."""
+    k = math.sqrt(sum(c * c for c in q))
+    x, y, z, w = (c / k for c in q)
+    a, b, c = (u - v for u, v in zip(p, pivot))
+    s, t, r = 2 * (y * c - z * b), 2 * (z * a - x * c), 2 * (x * b - y * a)
+    return [pivot[0] + a + w * s + y * r - z * t, pivot[1] + b + w * t + z * s - x * r, pivot[2] + c + w * r + x * t - y * s]
+
+
+def reach(g, port, turns):
+    """(cm, clip, frame): the furthest the cable's start gets from a port over the clips' frames (the whole turn in the
+    head's bone, as the game lays it; the port still)."""
     k, pivot = g['kabel'], g['uklad']['kosc_glowy']
-    a = k['obrot_glowy_deg']
-    poses = [(0, a['do_przodu']), (0, -a['do_tylu']), (1, a['skret']), (1, -a['skret']), (2, a['na_bok']), (2, -a['na_bok']), (0, 0)]
-    return max(math.dist(turned(k['od'], pivot, ax, d), g['porty'][port]) for ax, d in poses)
+    return max((math.dist(turned(k['od'], pivot, q), g['porty'][port]), clip, i) for clip, qs in turns.items() for i, q in enumerate(qs))
 
 
-def cable(card):
+def cable_clips(g, root=ROOT):
+    """(the turns of the head in every clip the character plays, findings)."""
+    names, out = clips_of(g, root)
+    turns = head_turns(names, root)
+    return turns, out + [f'klipy: {n} nie ma obrotów głowy w {CLIPS}' for n in names if not turns.get(n)]
+
+
+def cable(card, turns):
     g, out = card['glowa'], []
     k, wear = g['kabel'], card['postac']['ubranie']
-    if len(k['do']) != len(k['dlugosc_cm']):
-        return ['kabel: jedna długość na port']
+    if not len(k['do']) == len(k['dlugosc_cm']) == len(k['owiniecie_cm']):
+        return ['kabel: jedna długość i jedno owinięcie na port']
     trunk, branches = sketchhead.cable_paths(g)
-    for port, declared, branch in zip(k['do'], k['dlugosc_cm'], branches):
-        need, drawn = reach(g, port) * SPARE, outline.length(trunk) + outline.length(branch)
+    for port, declared, wrap, branch in zip(k['do'], k['dlugosc_cm'], k['owiniecie_cm'], branches):
+        far, clip, frame = reach(g, port, turns)
+        need, drawn = (far + wrap) * SPARE, outline.length(trunk) + outline.length(branch)
         if declared < need:
-            out.append(f'kabel do {port}: {declared:g} cm, a obrót głowy potrzebuje {need:.2f} cm')
+            out.append(f'kabel do {port}: {declared:g} cm, a obrót głowy w {clip} (klatka {frame}) potrzebuje {need:.2f} cm')
         if abs(drawn - declared) > PATH_CM:
             out.append(f'kabel do {port}: przebieg ma {drawn:.2f} cm, a karta podaje {declared:g} cm')
         if g['porty'][port][1] - g['porty']['promien'] < wear['dekolt_y_cm']:
             out.append(f"{port}: dolny brzeg pod kołnierzem (y = {wear['dekolt_y_cm']:g})")
     return out
+
+
+def glasses(g):
+    """The bridge on the ridge of the nose, the rims clear of its flanks."""
+    o, out = g['okulary'], []
+    path = sketchhead.bridge(o)
+    _, y, z = path[len(path) // 2]
+    gap = z - o['promien_zausznika'] - outline.at(sorted(g['pola_wysokosci']['grzbiet_nosa_yz']), y)
+    if not 0 <= gap <= TOUCH_CM:
+        out.append(f'okulary: mostek {gap:.2f} cm przed nosem, a ma go dotykać (0 do {TOUCH_CM:g})')
+    nose = lambda x, y: outline.at([(row, outline.at(list(zip(o['nos_x'], zs)), x)) for row, zs in o['nos_yz']], y)
+    edge = [(x, y, z) for x, y, z in sketchhead.rim(o, 1, o['promien_oprawki']) if x <= o['nos_x'][-1]]
+    clear = min((z - o['promien_oprawki'] - nose(x, y) for x, y, z in edge), default=RIM_CM)
+    if clear < RIM_CM:
+        out.append(f'okulary: oprawka {clear:.2f} cm od skrzydła nosa, a ma być co najmniej {RIM_CM:g}')
+    return out
+
+
+def sources(card):
+    """Every part of the card that holds numbers says where they come from."""
+    parts = {**card['glowa'], 'ubranie': card['postac']['ubranie'], 'postac': card['postac'], 'wiek': card['wiek']}
+    number = lambda v: any(map(number, v.values())) if isinstance(v, dict) else any(map(number, v)) if isinstance(v, list) else isinstance(v, (int, float))
+    return [f'{name}: liczby bez `zrodlo`' for name, part in parts.items() if isinstance(part, dict) and number(part) and not part.get('zrodlo')]
 
 
 def triangles(g):
@@ -133,7 +203,8 @@ def check(card, root=ROOT):
     if out:
         return out
     g = card['glowa']
-    return quotes(card, root) + sections(g) + hair(g) + cable(card) + triangles(g)
+    turns, out = cable_clips(g, root)
+    return quotes(card, root) + sources(card) + sections(g) + hair(g) + glasses(g) + (out or cable(card, turns)) + triangles(g)
 
 
 def main(argv):
