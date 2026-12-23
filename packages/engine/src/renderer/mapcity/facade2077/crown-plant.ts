@@ -75,7 +75,7 @@ export const plant = (e: Edge, c: Crown & { kind: "plant" }): void => {
   tube(fr, "glow", tank, o, r + 0.03, y0 + 0.9, y0 + 0.97, colors.glow, 10);
   const m = u(0.42);
   fr.box("mast", m - 0.05, m + 0.05, top, top + MAST, 0.05, colors.dark, { from: -0.05, faces: "lrtk" });
-  for (const [y, half] of [[2.6, 0.55], [3, 0.42], [3.4, 0.28]] as const) fr.box("mast", m - half, m + half, top + y, top + y + 0.06, 0.03, colors.dark, { from: -0.03, faces: "tbk" });
+  for (const [y, half] of [[1.1, 0.55], [0.7, 0.42], [0.3, 0.28]] as const) fr.box("mast", m - half, m + half, top + MAST - y, top + MAST - y + 0.06, 0.03, colors.dark, { from: -0.03, faces: "tbk" });
 };
 
 /** A turbine ventilator: a neck and a head of vanes wider than it. */
