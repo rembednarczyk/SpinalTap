@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { layFingers } from "../finger-pose";
 import type { BodyFrame } from "./body-sample";
 import { RIG_LEG, poseLeg, swing, turnTowards } from "./leg-pose";
 
@@ -13,7 +14,7 @@ export const rotationOf = (node: CharacterRig["body"]): Quaternion => node.rotat
 const dir = (a: readonly number[], i: number): Vector3 => new Vector3(a[i]!, a[i + 1]!, a[i + 2]!);
 
 /** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way. */
-export const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number): void => {
+const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number): void => {
   if (w <= 0) return;
   const upper = swing(dir(a, at));
   const toUpper = Quaternion.Inverse(upper);
@@ -22,6 +23,13 @@ export const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"]
   turnTowards(arm, upper, w);
   turnTowards(elbow, lower, w);
   turnTowards(wrist, hand, w);
+};
+
+/** Both arms along the frame's, `left` and `right` of the way, and the hands' fingers with them (G-2017). */
+export const poseArms = (rig: CharacterRig, f: Pick<BodyFrame, "arms" | "fingers">, left: number, right: number): void => {
+  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, left);
+  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, right);
+  layFingers(rig, f.fingers, left, right);
 };
 
 /**
@@ -79,8 +87,7 @@ export const layPose = (rig: CharacterRig, f: BodyFrame, w: number, arms: readon
     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w * depth, unlean, 1);
     poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * depth, unlean, 1);
   }
-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, w * arms[0]);
-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, w * arms[1]);
+  poseArms(rig, f, w * arms[0], w * arms[1]);
   return x;
 };
 

@@ -4,10 +4,11 @@ import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { ARM_POINTS, type ArmPoint, type BodyClip, type BodyMode, type HipsFrom, type Quat, bodyClipsModule, toBodyClip, withoutTurn } from "./body-math.ts";
 import { LEG_JOINTS, type LegClip, type LegJoint, legClipsModule, mirrored, toLegClip } from "./clip-math.ts";
+import { type FingerRows, type HandPoints, bendsOf, fingerClipsModule, fingerRow, keptFingers, mirroredFingers } from "./finger-math.ts";
 
 /*
  * `node tools/animations/src/import.ts <dir>`: reads the clips of `manifest.json` from `<dir>` (the
- * packs unzipped under their names) and writes the engine's leg and body tables. Mixamo's frame is
+ * packs unzipped under their names) and writes the engine's leg, body and finger tables. Mixamo's frame is
  * right handed with the character facing +Z and its left at +X; the rig's left is -X, so x turns
  * over, and a rotation's y and z with it.
  */
@@ -35,6 +36,14 @@ const POINTS: Readonly<Record<LegJoint | ArmPoint | "hips" | "neck", string>> = 
 const TURNS = { head: "Head" } as const;
 /** The right hand's knuckles, read only for a clip with `"grip": true` (a weapon in that hand). */
 const GRIP = { indexR: "RightHandIndex1", pinkyR: "RightHandPinky1" } as const;
+/** Mixamo's fingers, thumb to little finger (`flexion`), each with its joints 1 to 4. */
+const FINGERS = ["Thumb", "Index", "Middle", "Ring", "Pinky"] as const;
+/**
+ * Packs whose figure holds a gun (G-2017): its fingers close round it, the index along the trigger.
+ * The game plays these clips with empty hands (a gun's grip is the engine's own): without fingers,
+ * the hands are at ease in them.
+ */
+const GUN_PACK = /^(rifle|pistol|Pistol_Handgun Locomotion Pack|Basic Shooter Pack)\//;
 
 interface Sampled {
   readonly cycle: number;
@@ -44,6 +53,8 @@ interface Sampled {
   readonly hipsEnd: readonly [number, number, number];
   /** Each point in the bind pose. */
   readonly bind: ReadonlyMap<string, readonly number[]>;
+  /** Per frame, how far both hands' fingers are bent (`bendsOf`). */
+  readonly fingers: readonly (readonly number[])[];
 }
 
 /** Seconds of a clip to take, from and to (the whole clip without). */
@@ -56,7 +67,8 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
   if (!clip) throw new Error(`no animation in ${file}`);
   const nodes = new Map<string, THREE.Object3D>();
   const points: Readonly<Record<string, string>> = grip ? { ...POINTS, ...GRIP } : POINTS;
-  const names = { ...points, ...TURNS };
+  const hands = Object.fromEntries((["Left", "Right"] as const).flatMap((side) => FINGERS.flatMap((f) => [1, 2, 3, 4].map((i) => [`${side}Hand${f}${i}`, `${side}Hand${f}${i}`]))));
+  const names = { ...points, ...TURNS, ...hands };
   group.traverse((o) => {
     for (const [k, n] of Object.entries(names)) if (o.name === `mixamorig${n}`) nodes.set(k, o);
   });
@@ -69,6 +81,12 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
   group.updateMatrixWorld(true);
   const q = new THREE.Quaternion();
   const bind = Object.fromEntries(Object.keys(TURNS).map((k) => [k, node(k).getWorldQuaternion(new THREE.Quaternion()).invert()])) as Record<keyof typeof TURNS, THREE.Quaternion>;
+  // Bends are the same whichever way the figure faces: read as they stand in the file.
+  const at = (k: string): [number, number, number] => node(k).getWorldPosition(new THREE.Vector3()).toArray();
+  const hand = (side: "Left" | "Right"): HandPoints => ({ wrist: at(side === "Left" ? "wristL" : "wristR"), fingers: FINGERS.map((f) => [1, 2, 3, 4].map((i) => at(`${side}Hand${f}${i}`))) });
+  const straight = { Left: hand("Left"), Right: hand("Right") };
+  const bent = (): number[] => [...bendsOf(hand("Left"), straight.Left, 1), ...bendsOf(hand("Right"), straight.Right, -1)];
+  const fingers: number[][] = [];
   const mixer = new THREE.AnimationMixer(group);
   mixer.clipAction(clip).play();
   const [from, to] = window ?? [0, clip.duration];
@@ -101,9 +119,10 @@ const sample = (file: string, fps: number, turned = false, window?: Window, grip
     pose(from + (f * cycle) / frames);
     for (const k of Object.keys(points)) paths.get(k)!.push(...where(k));
     for (const k of Object.keys(TURNS) as (keyof typeof TURNS)[]) turns[k].push(...turn(k));
+    fingers.push(bent());
   }
   pose(from + cycle - 1e-4);
-  return { cycle, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt };
+  return { cycle, frames, paths, turns, hipsEnd: where("hips"), bind: bindAt, fingers };
 };
 
 const pick = <K extends string>(s: Sampled, keys: readonly K[]): Record<K, readonly number[]> => Object.fromEntries(keys.map((k) => [k, s.paths.get(k)!])) as Record<K, readonly number[]>;
@@ -134,6 +153,13 @@ const kept = <T>(file: string): { clips: Record<string, T>; sources: Record<stri
   }
   return { clips, sources };
 };
+const fingers: FingerRows = only ? keptFingers(readFileSync(out("finger-clips.generated.ts"), "utf8")) : { legs: {}, body: {} };
+/** Puts a clip's fingers in their table, or none where the file has none to give (`GUN_PACK`, `fingerRow`). */
+const takeFingers = (table: keyof FingerRows, name: string, file: string, frames: readonly (readonly number[])[]): void => {
+  const row = GUN_PACK.test(file) ? null : fingerRow(frames);
+  if (row) fingers[table][name] = row;
+  else delete fingers[table][name];
+};
 const legsKept = only ? kept<LegClip>("leg-clips.generated.ts") : null;
 const bodyKept = only ? kept<BodyClip>("body-clips.generated.ts") : null;
 
@@ -148,6 +174,7 @@ for (const [name, src] of Object.entries(manifest.clips)) {
   const raw = { cycle: s.cycle, frames: s.frames, hips: s.paths.get("hips")!, joints: pick(s, LEG_JOINTS), hipsEnd: s.hipsEnd };
   const mirror = typeof src !== "string" && (src.mirror ?? false);
   legs[name] = toLegClip(mirror ? mirrored(raw) : raw);
+  takeFingers("legs", name, file, mirror ? mirroredFingers(s.fingers) : s.fingers);
   legSources[name] = mirror ? `${file} (mirrored)` : turn ? `${file} (turned)` : file;
 }
 const body: Record<string, BodyClip> = {};
@@ -164,9 +191,13 @@ for (const [name, src] of Object.entries(manifest.body)) {
     const { raw: still, turn } = withoutTurn(raw);
     body[name] = { ...toBodyClip(still, src.mode, src.hipsFrom), turn: Math.round(turn * 1000) / 1000 };
   } else body[name] = toBodyClip(raw, src.mode, src.hipsFrom);
+  // A clip laid as a movement (a hit, a shot's kick) has no arms, and no hands with them; the torso of a
+  // walk or a run (the injured ones') goes with that walk's legs, which have its hands.
+  if (src.mode === "pose" && !Object.values(legSources).includes(src.file)) takeFingers("body", name, src.file, s.fingers);
   bodySources[name] = src.file;
 }
 writeFileSync(out("leg-clips.generated.ts"), legClipsModule(legs, legSources));
 writeFileSync(out("body-clips.generated.ts"), bodyClipsModule(body, bodySources));
+writeFileSync(out("finger-clips.generated.ts"), fingerClipsModule(fingers));
 console.log(Object.entries(legs).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s, stride ${c.stride.x},${c.stride.z}`).join("\n"));
 console.log(Object.entries(body).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));

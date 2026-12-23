@@ -7,7 +7,7 @@ import { restBodyShift } from "./body-pose";
 import { headLevel, laidBack, legsToPedals, underRoof } from "./car-seat-pose";
 import { type BodyFrame, mirrorFrame, mixFrames, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg } from "./leg-pose";
-import { poseArm } from "./pose-lay";
+import { poseArms } from "./pose-lay";
 
 /*
  * The figure at a car from the user's Mixamo clips (ADR-0097, 21.11): seated at the wheel
@@ -127,8 +127,7 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
   legsToPedals(rig, chest, low);
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, 1);
-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, 1);
+  poseArms(rig, f, 1, 1);
 };
 
 /**

@@ -1,3 +1,4 @@
+import type { ActivityId } from "@seki/core";
 import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityProp } from "./activity-poses";
@@ -6,6 +7,9 @@ import type { HumanoidRetarget } from "./model-rig";
 
 /** Forearm plus hand over upper arm, from the humanoid build (0.305 s over 0.28 s). */
 const HAND_REACH = 0.305 / 0.28;
+
+/** How far each hand closes on the thing of an activity whose clip does not show it (the procedural poses'; G-2017), left then right. */
+export const PROP_FIST: Partial<Readonly<Record<ActivityId, readonly [number, number]>>> = { drink: [0, 0.5], eat: [0.35, 0], sweep: [0.85, 0.85] };
 
 /** Beyond this distance from the camera the held things are not drawn (a few pixels each). */
 export const PROP_DRAW_DISTANCE = 16;

@@ -1,0 +1,329 @@
+{
+ "opis": "Palce modeli z klipów (G-2017): palce z klipu, pierwszeństwo chwytu, rozluźnienie, praca tylko w kadrze, siła chwytów i progi po obu stronach",
+ "testy": [
+  "packages/engine/test/finger-pose.test.ts",
+  "packages/engine/test/finger-reactions.test.ts",
+  "packages/engine/test/finger-model.test.ts",
+  "tools/animations/test/finger-math.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "silnik nie bierze palców z klipów",
+   "plik": "packages/engine/src/renderer/clips/finger-sample.ts",
+   "tekst": "  return row && fingersAt(row, frames, x);",
+   "zamiana": "  return row && undefined;",
+   "testy": [
+    "packages/engine/test/finger-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "model nie dostaje palców",
+   "plik": "packages/engine/src/renderer/model-rig.ts",
+   "tekst": "    if (dt > 0) this.poseFingers(dt);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "chwyt nie ma pierwszeństwa przed klipem",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "  return rig.hands.fingers[i]! + (rig.hands.fist[side] - rig.hands.fingers[i]!) * rig.hands.hold[side];",
+   "zamiana": "  return rig.hands.fingers[i]!;",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "klip w ruchu nie kładzie palców",
+   "plik": "packages/engine/src/renderer/clips/leg-pose.ts",
+   "tekst": "  layFingers(rig, stepFingers(mix, s.phase, rig.hands.fingers), w, w);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/finger-model.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa dłoń dostaje palce prawej",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "for (let i = 1; i <= BOTH_HANDS; i++) out.push(",
+   "zamiana": "for (let j = 1, i = 7; j <= BOTH_HANDS; j++, i = ((j + 5) % 12) + 1) out.push(",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nieprzytomna nie rozluźnia dłoni",
+   "plik": "packages/engine/src/renderer/joint-pose.ts",
+   "tekst": "  if (fist === undefined) return slackHands(rig, w);",
+   "zamiana": "  if (fist === undefined) return;",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poza kadrem palce dalej liczone",
+   "plik": "packages/engine/src/renderer/character-models.ts",
+   "tekst": "!seen ? 0 :",
+   "zamiana": "!seen ? dt :",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wejście w kadr bez dołożenia palców od razu",
+   "plik": "packages/engine/src/renderer/character-models.ts",
+   "tekst": "this.handsHidden.has(rig) ? Infinity : dt",
+   "zamiana": "dt",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podporowa dłoń pistoletu 0,25 zamiast 0,5",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "closeHand(rig, 0, 0.5, smooth",
+   "zamiana": "closeHand(rig, 0, 0.25, smooth",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podporowa dłoń pistoletu 1 zamiast 0,5",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "closeHand(rig, 0, 0.5, smooth",
+   "zamiana": "closeHand(rig, 0, 1, smooth",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń pod lufą 0,3 zamiast 0,6",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "closeHand(rig, 0, 0.6, left)",
+   "zamiana": "closeHand(rig, 0, 0.3, left)",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń pod lufą 1 zamiast 0,6",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "closeHand(rig, 0, 0.6, left)",
+   "zamiana": "closeHand(rig, 0, 1, left)",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "puszka 0,25 zamiast 0,5",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "drink: [0, 0.5]",
+   "zamiana": "drink: [0, 0.25]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "puszka 1 zamiast 0,5",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "drink: [0, 0.5]",
+   "zamiana": "drink: [0, 1]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miotła 0,42 zamiast 0,85",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "sweep: [0.85, 0.85]",
+   "zamiana": "sweep: [0.42, 0.42]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miotła 1 zamiast 0,85",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "sweep: [0.85, 0.85]",
+   "zamiana": "sweep: [1, 1]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miska 0,17 zamiast 0,35",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "eat: [0.35, 0]",
+   "zamiana": "eat: [0.17, 0]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "miska 1 zamiast 0,35",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "eat: [0.35, 0]",
+   "zamiana": "eat: [1, 0]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na szczeblu 0,4 zamiast 0,8",
+   "plik": "packages/engine/src/renderer/ladder-hands.ts",
+   "tekst": "closeHand(rig, h.f, 0.8,",
+   "zamiana": "closeHand(rig, h.f, 0.4,",
+   "testy": [
+    "packages/engine/test/ladder-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na szczeblu 1 zamiast 0,8",
+   "plik": "packages/engine/src/renderer/ladder-hands.ts",
+   "tekst": "closeHand(rig, h.f, 0.8,",
+   "zamiana": "closeHand(rig, h.f, 1,",
+   "testy": [
+    "packages/engine/test/ladder-hands.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plik bez ruchu palców: próg 0,05 zamiast 0,01",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "|| v < 0.01)",
+   "zamiana": "|| v < 0.05)",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plik bez ruchu palców: próg 0",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "|| v < 0.01)",
+   "zamiana": "|| v < 0)",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nasada kciuka zgięta jak jego dalsze stawy",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "(f === \"thumb\" && at === 1 ? 0 :",
+   "zamiana": "(f === \"thumb\" && at === 9 ? 0 :",
+   "testy": [
+    "packages/engine/test/finger-model.test.ts",
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszanie klipów daje od razu palce drugiego",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "return from.map((v, i) => v + (to[i]! - v) * k);",
+   "zamiana": "return from.map((_, i) => to[i]!);",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszanie klipów zostaje przy palcach pierwszego",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "return from.map((v, i) => v + (to[i]! - v) * k);",
+   "zamiana": "return from.map((v) => v);",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "klip lustrzany nie zamienia dłoni",
+   "plik": "packages/engine/src/renderer/clips/body-sample.ts",
+   "tekst": "[...f.fingers.slice(BOTH_HANDS / 2), ...f.fingers.slice(0, BOTH_HANDS / 2)]",
+   "zamiana": "[...f.fingers]",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na ranie bez swoich palców",
+   "plik": "packages/engine/src/renderer/clips/hurt-move.ts",
+   "tekst": ", fingers: hold.fingers",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rekwizyt rozluźnia dłoń z bronią",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "fist[side] > 0 && !armed[side]",
+   "zamiana": "fist[side] > 0",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "luneta nie przybliża dłoni",
+   "plik": "packages/engine/src/renderer/character-lod.ts",
+   "tekst": "far: FINGER_DRAW_DISTANCE / lookScaleFor(camera.fov)",
+   "zamiana": "far: FINGER_DRAW_DISTANCE",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nasada kciuka poza limitem szybkości palca",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "(i < 2 ? FIST_DEGREES[0]! + FIST_DEGREES[1]! : d)",
+   "zamiana": "d",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tolerancja nasady kciuka 2 zamiast 3 stopni",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "THUMB_ROOT_TOLERANCE = 3;",
+   "zamiana": "THUMB_ROOT_TOLERANCE = 2;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tolerancja nasady kciuka 9 zamiast 3 stopni",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "THUMB_ROOT_TOLERANCE = 3;",
+   "zamiana": "THUMB_ROOT_TOLERANCE = 9;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czubek kciuka modelu bez kości nasady",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "return GAME_THUMB[0]![1] + tip[1];",
+   "zamiana": "return tip[1];",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok klucza 1 zamiast 2 procent",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "const KEY_STEP = 2;",
+   "zamiana": "const KEY_STEP = 1;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "krok klucza 6 zamiast 2 procent",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "const KEY_STEP = 2;",
+   "zamiana": "const KEY_STEP = 6;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  }
+ ]
+}
