@@ -3431,14 +3431,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (auta, audio)
 - Test przyjęcia: hovercar ma model -hi, kołysanie i dźwięk
 
-### G-1366 Walka (ADR-0125 3b): cztery rozjazdy po parowaniu, wczytaniu w powaleniu i śmierci w powaleniu
-- Ważność: S3 · Zasięg: lokalny · Koszt: średni
-- Opis: (1) postrzał NPC ogłuszonego po parowaniu gra uppercut zamiast „Taking Punch” (renderer poznaje cios kończący po długości ogłuszenia); (2) wczytanie zapisu w trakcie powalenia pokazuje stojącego NPC (knockedAt poza zapisem, grozi migracją schematu); (3) śmierć w powaleniu z ragdollem niesprawdzona; (4) pierwsza klatka zabitego po progu 0,12 s osiada z pozy powalenia zamiast grać klip śmierci (knockdown-clips.ts:109).
-- Status: zgłoszone
-- Pakiet właściciela: packages/engine, packages/sim, packages/persistence
-- Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
-- 23.12 (ADR-0125 4b2c, #2053): pkt 1, 3 i 4 naprawione z testami (fist-clips, knockdown-death); w pkt 3 powalenie wracało po podniesieniu ciała z ragdolla (stawy do 2,3 m od miejsca). Zostaje pkt 2: wczytanie w powaleniu, przy najbliższym podbiciu wersji zapisu.
-
 ### G-1367 ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
 - Ważność: S3 · Zasięg: lokalny · Koszt: mały
 - Opis: Migracja ADR-0119 E4 usuwa powalone ciało bez łupu, gdy nie ma torby (możliwa utrata ciała przy wczytaniu starego zapisu).
