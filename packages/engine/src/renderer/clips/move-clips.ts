@@ -7,6 +7,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
+import { footUnder } from "./ground";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
 
@@ -117,24 +118,6 @@ export const moveEase = (id: MoveClipId, elapsed: number, windup: number, recove
 const moveWeight = (rig: CharacterRig, sw: Swing, id: MoveClipId): number => {
   if (rig.dying !== null) return 0;
   return moveEase(id, sw.elapsed, sw.windup, sw.recovery, rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
-};
-
-/** The rig's thigh and shin (m, `humanoid.ts`). */
-const RIG_THIGH = 0.44;
-const RIG_SHIN = 0.42;
-
-/** How far under the soles' ground the lower foot is in the figure's pose (m, negative over it). */
-const footUnder = (rig: CharacterRig): number => {
-  const b = rig.body;
-  const turn = rotationOf(b);
-  const ankle = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]): number => {
-    const q = turn.multiply(rotationOf(thigh));
-    const shin = q.multiply(rotationOf(knee));
-    const down = (r: Quaternion, l: number): number => new Vector3(0, -l, 0).applyRotationQuaternion(r).y;
-    return b.position.y + thigh.position.clone().applyRotationQuaternion(turn).y + down(q, RIG_THIGH) + down(shin, RIG_SHIN);
-  };
-  const ground = rig.legL.position.y - RIG_THIGH - RIG_SHIN;
-  return ground - Math.min(ankle(rig.legL, rig.kneeL), ankle(rig.legR, rig.kneeR));
 };
 
 /** Keeps the lower foot on the ground, `w` of the way: the rig's legs are not the clip's figure's, whose bent knees leave it some centimetres under. */

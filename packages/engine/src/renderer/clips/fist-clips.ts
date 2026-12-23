@@ -4,9 +4,9 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
-import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
+import { RIG_LEG, poseLeg } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
-import { type LayOptions, layPose, rotationOf } from "./pose-lay";
+import { type LayOptions, keepLegs, layPose, rotationOf } from "./pose-lay";
 
 /*
  * Bare fists from Mixamo clips (ADR-0125 stage 1). With the fists up a figure stands in the fight
@@ -184,10 +184,7 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
   const x = layPose(rig, f, w, [w * left, w * right], true, over ? { legs: false, over } : { legs: false });
   // Crouched or on the move, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
   const keep = 1 - still * upright;
-  if (keep > 1e-3) {
-    const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(body);
-    for (const thigh of [rig.legL, rig.legR]) turnTowards(thigh, back.multiply(rotationOf(thigh)), keep);
-  }
+  if (keep > 1e-3) keepLegs(rig, body, keep);
   const legs = w * still * upright ** 3;
   if (legs > 1e-3) {
     const unlean = Quaternion.Inverse(rotationOf(rig.body));

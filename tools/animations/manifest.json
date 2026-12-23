@@ -208,9 +208,10 @@
       "hipsFrom": "last"
     },
     "idleM": {
-      "file": "Action Adventure Pack/idle.fbx",
+      "file": "Pro Melee Axe Pack/unarmed idle.fbx",
       "mode": "pose",
-      "fps": 10
+      "fps": 10,
+      "hipsFrom": "stand"
     },
     "idleHurt": {
       "file": "Male Injured Pack/injured idle.fbx",
@@ -321,19 +322,23 @@
       ]
     },
     "idleM3": {
-      "file": "Action Adventure Pack/idle (3).fbx",
+      "file": "Action Adventure Pack (1)/idle (3).fbx",
       "mode": "pose",
-      "fps": 10
+      "fps": 10,
+      "hipsFrom": "stand"
     },
     "idleM4": {
-      "file": "Action Adventure Pack/idle (4).fbx",
+      "file": "Pro Longbow Pack/unarmed idle 01.fbx",
       "mode": "pose",
-      "fps": 10
+      "fps": 5,
+      "hipsFrom": "stand"
     },
     "idleM5": {
-      "file": "Action Adventure Pack/idle (5).fbx",
+      "file": "Action Adventure Pack (1)/idle (2).fbx",
       "mode": "pose",
-      "fps": 10
+      "fps": 8,
+      "hipsFrom": "stand",
+      "window": [0, 4.1]
     },
     "standUp": {
       "file": "wybudzenie/Stand Up.fbx",
@@ -488,7 +493,8 @@
     "rifleAim": {
       "file": "Basic Shooter Pack/rifle aiming idle.fbx",
       "mode": "pose",
-      "fps": 10
+      "fps": 10,
+      "hipsFrom": "stand"
     },
     "pistolKneelIdle": {
       "file": "pistol/Pistol Kneeling Idle.fbx",

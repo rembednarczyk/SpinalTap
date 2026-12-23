@@ -1,0 +1,72 @@
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { Scene, Vector3 } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { type CharacterRig, animateRig, buildGanger, buildHeroine } from "../src/renderer/characters";
+import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { figureSeed } from "../src/renderer/clips/pose-lay";
+import { LONG_GUN } from "../src/renderer/weapon-mount";
+
+/* Figures standing as in the game with what they hold, and what the stance tests measure of them. */
+
+const scene = new Scene(new NullEngine());
+const materials = new ToonMaterials(scene);
+export const DT = 1 / 60;
+const SHIN = new Vector3(0, -0.42, 0);
+
+export type Held = "nothing" | "pistol" | "rifle" | "fists" | "baton";
+
+export const at = (r: CharacterRig, n: CharacterRig["wristR"], along: Vector3 = Vector3.Zero()): Vector3 => {
+  r.root.computeWorldMatrix(true);
+  return Vector3.TransformCoordinates(along, n.computeWorldMatrix(true));
+};
+export const ankles = (r: CharacterRig): [Vector3, Vector3] => [at(r, r.kneeL, SHIN), at(r, r.kneeR, SHIN)];
+const lowest = (r: CharacterRig): number => Math.min(...ankles(r).map((a) => a.y));
+/** Where a node faces against the figure's front, degrees. */
+export const facing = (r: CharacterRig, n: CharacterRig["body"]): number => {
+  at(r, n);
+  const d = Vector3.TransformNormal(Vector3.Forward(), n.getWorldMatrix());
+  return (Math.atan2(d.x, d.z) * 180) / Math.PI;
+};
+/** How far the chest leans off upright, degrees. */
+export const tilt = (r: CharacterRig): number => {
+  at(r, r.body);
+  return (Math.acos(Math.min(1, Vector3.TransformNormal(Vector3.Up(), r.body.getWorldMatrix()).normalize().y)) * 180) / Math.PI;
+};
+/** Every joint and both ankles. */
+export const joints = (r: CharacterRig): Vector3[] => [r.head, r.legL, r.legR, r.kneeL, r.kneeR, r.armL, r.armR, r.elbowL, r.elbowR, r.wristL, r.wristR].map((n) => at(r, n)).concat(ankles(r));
+/** The furthest any joint went between two of `joints`, m. */
+export const furthest = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
+
+/** A name whose figure stands in idle `i` of `of` (`figureSeed`). */
+const nameFor = (prefix: string, i: number, of: number): string => {
+  for (let k = 0; ; k++) if (Math.floor(figureSeed({ root: { name: `${prefix}${k}` } } as unknown as CharacterRig) * of) === i) return `${prefix}${k}`;
+};
+
+export interface Figure {
+  readonly rig: CharacterRig;
+  /** One frame as the game draws it; an armed NPC in a fight aims all along. */
+  readonly frame: (speed?: number, crouch?: number, motion?: Parameters<typeof animateRig>[5]) => void;
+  /** How far over the ground the lower foot is (m, negative under it), against the figure as built. */
+  readonly foot: () => number;
+}
+
+/** A man in the men's idle `idle`, or Seki in one of hers, standing for `seconds` already. */
+export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 2, crouch = 0): Figure => {
+  const man = who === "man";
+  const rig = (man ? buildGanger : buildHeroine)(scene, materials, nameFor(`${who}-`, idle, man ? 5 : 2));
+  const ground = lowest(rig);
+  rig.melee = held === "fists" || held === "baton";
+  rig.fists = held === "fists";
+  if (held === "rifle") rig.grip = LONG_GUN.rifle!;
+  rig.drawTarget = held !== "nothing";
+  rig.snapDraw = true;
+  const aim = held === "pistol" || held === "rifle" ? 1 : 0;
+  const frame: Figure["frame"] = (speed = 0, low = crouch, motion = {}) => {
+    animateRig(rig, speed, DT, low, { aim }, motion);
+    poseLegsFromClips(rig, { x: 0, z: 0 }, speed, DT, low);
+    poseBodyFromClips(rig, speed, DT, low);
+  };
+  for (let t = 0; t < seconds; t += DT) frame();
+  return { rig, frame, foot: () => lowest(rig) - ground };
+};
