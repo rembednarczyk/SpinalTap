@@ -4,7 +4,7 @@
 
 Reports, one line each: a quote that is not word for word on its line of the `ink` file (with the line it moved to), a
 missing field, a modification without a reason or a level 1-4, sections that are not 17 x 11, locks of hair that make
-the scalloped cap of the trial, a cable too short for the head's turns in the clips the character plays or not as long
+the scalloped cap of the trial, a height that is not the head's and the hair's, a cable too short for the head's turns in the clips the character plays or not as long
 as its own path, a port under the collar, glasses off the nose or in it, an eyeball ahead of its lids, a housing not 12-15 L darker than lit skin, numbers without `zrodlo`, triangle shares over
 their limit. Exit 0 when all is well, 1 with findings.
 """
@@ -26,6 +26,7 @@ LOCKS_DEG = 132.0  # the hair spans 66 degrees to each side of the parting plane
 LOCK_RATIO = 3.0  # the widest lock against the narrowest: equal ones read as a scalloped cap
 WIDE, NARROW = 14.0, 7.0  # degrees: classes of locks, neighbours differ
 SPARE = 1.02  # the cable's length over the furthest its ends come apart
+TALL_CM = 0.05  # the declared height with the hair against the head's and the hair's own
 PATH_CM = 0.3  # the drawn cable against its declared length
 CLIPS = 'packages/engine/src/renderer/clips/body-clips.generated.ts'  # one clip a line, its head as quaternions
 TOUCH_CM = 0.1  # the bridge rests on the nose: at most this far off its skin
@@ -96,13 +97,28 @@ def hair(g):
     return out
 
 
+def height(g):
+    """The height with the hair is the head and the hair on its crown; a trial's own height stands under `proba`."""
+    p, crown = g['proporcje'], g['wlosy']['grubosc_cm']['czubek']
+    want = p['wysokosc_broda_ciemie_cm'] + crown
+    if abs(p['wysokosc_z_wlosami_cm'] - want) > TALL_CM:
+        return [f"proporcje: wysokosc_z_wlosami_cm {p['wysokosc_z_wlosami_cm']:g}, a głowa z włosami na czubku ma {want:g}"]
+    return []
+
+
 def clips_of(g, root=ROOT):
-    """(names of the clips the character plays, findings): the lists the card names, read from the game's code."""
+    """(names of the clips the character plays, findings): the lists (`lista`) or clips by name (`nazwy`) the card
+    gives, looked up in the game's code."""
     names, out = [], []
     for entry in g['kabel']['klipy']:
         why = entry.get('bo')
         if why and why['tekst'] not in source(why['plik'], root):
             out.append(f"klipy: w {why['plik']} nie ma „{why['tekst']}”")
+        if 'nazwy' in entry:  # the code picks between them without a list
+            used = re.findall(r'BODY_CLIPS\.(\w+)', source(entry['plik'], root))
+            out += [f"klipy: {entry['plik']} nie gra klipu {n}" for n in entry['nazwy'] if n not in used]
+            names += [n for n in entry['nazwy'] if n in used and n not in names]
+            continue
         # `const NAME: type = [...]` or a row `name: [...]` of a table
         found = re.search(r'\b%s(?:\s*:[^=;[]*(?:\[\])?\s*=|\s*=|\s*:)\s*\[([^\]]*)\]' % re.escape(entry['lista']), source(entry['plik'], root))
         clips = re.findall(r'BODY_CLIPS\.(\w+)', found[1]) if found else []
@@ -245,7 +261,7 @@ def check(card, root=ROOT):
         return out
     g, pal = card['glowa'], card['paleta']
     turns, out = cable_clips(g, root)
-    return quotes(card, root) + sources(card) + sections(g) + hair(g) + eyes(g) + glasses(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2']) + (out or cable(card, turns)) + triangles(g)
+    return quotes(card, root) + sources(card) + sections(g) + hair(g) + height(g) + eyes(g) + glasses(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2']) + (out or cable(card, turns)) + triangles(g)
 
 
 def main(argv):

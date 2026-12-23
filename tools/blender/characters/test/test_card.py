@@ -82,6 +82,13 @@ class Card(unittest.TestCase):
         self.head['wlosy']['cofniecie_cm'] = [0]
         self.assertTrue(any('cofniecie' in f for f in cards.hair(self.head)))
 
+    def test_the_height_is_the_heads_and_the_hairs(self):
+        p = self.head['proporcje']
+        self.assertEqual((p['wysokosc_z_wlosami_cm'], p['proba']['wysokosc_z_wlosami_cm']), (23.6, 23.9))
+        for tall, n in ((23.54, 1), (23.56, 0), (23.64, 0), (23.66, 1), (23.9, 1)):
+            p['wysokosc_z_wlosami_cm'] = tall
+            self.assertEqual(len(cards.height(self.head)), n, tall)
+
     def test_lock_classes_on_both_sides_of_their_bounds(self):
         self.assertEqual([cards.lock_class(w) for w in (6.9, 7.0, 7.1, 13.9, 14.0)], ['wąski', 'wąski', 'średni', 'średni', 'szeroki'])
 
@@ -96,7 +103,8 @@ class Card(unittest.TestCase):
         turns, found = cards.cable_clips(self.head)
         self.assertEqual(found, [])
         self.assertEqual(len(turns['idleM4']), 26)
-        self.assertEqual(len(turns), 20)  # five idles, the terminal, fourteen gestures of a talk
+        self.assertEqual(len(turns), 22)  # five idles, the terminal, fourteen gestures of a talk, two turns on the spot
+        self.assertAlmostEqual(cards.reach(self.head, 'port_2', {'turnLeft': turns['turnLeft']})[0], 15.73, 2)
         for port, cm in (('port_1', 15.7), ('port_2', 17.3)):
             far, clip, _ = cards.reach(self.head, port, turns)
             self.assertAlmostEqual(far, cm, 1)
@@ -145,6 +153,10 @@ class Card(unittest.TestCase):
             self.assertEqual(found('two', bo={'plik': 'a.ts', 'tekst': 'two:'})[1], [])
             self.one(found('two', bo={'plik': 'a.ts', 'tekst': 'mori: "phone"'})[1], 'mori: "phone"')
             self.one(cards.cable_clips(self.head, root)[1][1:], 'c nie ma obrotów')
+            self.head['kabel']['klipy'] = [{'plik': 'a.ts', 'nazwy': ['d']}, {'plik': 'a.ts', 'nazwy': ['a', 'BODY', 'd']}]
+            names, missing = cards.clips_of(self.head, root)
+            self.assertEqual(names, ['d', 'a'])
+            self.one(missing, 'nie gra klipu BODY')
 
     def test_the_glasses_sit_on_the_nose(self):
         o = self.head['okulary']
@@ -283,7 +295,7 @@ class Drawing(unittest.TestCase):
         return [tuple(float(v) for v in p.split(',')) for r, n, _, pts in self.views[view] if name in (None, n) for p in pts.split()]
 
     def test_the_feet_stand_on_the_floor_and_the_head_ends_where_the_card_says(self):
-        top = sketch.head_map(MORI)((0, 22.7 + MORI['glowa']['wlosy']['grubosc_cm']['czubek'], 0))[2]
+        top = sketch.head_map(MORI)((0, MORI['glowa']['proporcje']['wysokosc_z_wlosami_cm'], 0))[2]
         for v in ('front', 'back', 'left', 'right'):
             ys = [p[1] for p in self.points(v)]
             self.assertLess(abs(max(ys) - 1950), 2.0, v)

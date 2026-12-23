@@ -147,7 +147,7 @@ def hair(g, pal):
     half, front, back = g['obrysy']['pol_szerokosci_yx'], g['obrysy']['profil_przod_yz'], g['obrysy']['profil_tyl_yz']
     thick, fill, out = g['wlosy']['grubosc_cm'], pal['hair'], []
     dome = outer([(x, y) for y, x in half if y > 10.9], thick, CENTRE[:2])
-    dome = dome + [(0.0, 22.7 + thick['czubek'])] + [(-x, y) for x, y in dome[::-1]]
+    dome = dome + [(0.0, g['proporcje']['wysokosc_broda_ciemie_cm'] + thick['czubek'])] + [(-x, y) for x, y in dome[::-1]]
     line = hairline(g)
     out.append(('hair', 'hair', fill, [[(x, y, 0) for x, y, _ in line] + [(x, y, 0) for x, y in dome[::-1]]], 5, FRONT))
     nape = g['linia_wlosow']['kark']
