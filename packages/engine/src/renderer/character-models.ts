@@ -327,7 +327,7 @@ export class CharacterModels {
     if (!this.builtLeftHold.has(rig)) this.builtLeftHold.set(rig, rig.leftHold);
     rig.leftHold = null;
     // The gun in the model's hand and the garment add-ons on its bones.
-    this.deps.loadouts.setModel(rig, { retarget, meshes: model.meshes });
+    this.deps.loadouts.setModel(rig, { retarget, meshes: model.meshes, hat: worn.hat });
   }
 
   /** Detaches a model, resets its pose and keeps it for the next character of the same look. */

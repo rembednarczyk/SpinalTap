@@ -7,6 +7,7 @@ import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+import { backgroundLookOf, backgroundVariantOf } from "../src/renderer/model-variant";
 import { ScanHighlight } from "../src/renderer/scan-highlight";
 import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
 
@@ -22,7 +23,7 @@ const wearing = (mesh?: GarmentMeshId): AppearanceDescriptor => ({
   implants: [],
 });
 
-const stage = () => {
+const stage = (manifest: CharacterModelManifest = GAME) => {
   const scene = modelScene();
   const views = new CharacterViews({
     scene,
@@ -32,7 +33,7 @@ const stage = () => {
     cameraTarget: () => PLAYER,
     lift: () => 0,
   });
-  views.setCharacterModels(GAME);
+  views.setCharacterModels(manifest);
   return { scene, views };
 };
 
@@ -138,5 +139,37 @@ describe("what is put on while the player's figure is faded (G-2031)", () => {
     const model = drawn(views).filter((m) => toonSourceOf(m) !== null);
     expect(model.length).toBeGreaterThan(0);
     for (const m of model) expect(ditherOf(m)).toBe(0.6);
+  });
+});
+
+describe("a cap of the model's variant under a helmet (G-2027)", () => {
+  const GUARD = 9;
+  /** The variant's accessories on the head that show now: the hat, and what else it wears there. */
+  const worn = (views: CharacterViews) => {
+    const all = views.rigOf(GUARD)!.root.getChildMeshes(false).filter((m) => /-v(-hat)?-head$/.test(m.name));
+    return { hat: all.some((m) => /-hat-/.test(m.name) && m.isEnabled()), rest: all.some((m) => !/-hat-/.test(m.name) && m.isEnabled()), meshes: all.length };
+  };
+
+  it("goes under the helmet of a street's guard and comes back without it", async () => {
+    const { views } = stage();
+    // A guard of the game's own, whose look drew a cap.
+    let look = 0;
+    while (!backgroundLookOf(backgroundVariantOf(look), "corpo", true).accessories.some((a) => a.id === "cap")) look++;
+    await spawn(views, GUARD, { kind: "enemy", preset: "corpo", look });
+    expect(worn(views)).toEqual({ hat: true, rest: false, meshes: 1 });
+    for (const garments of ["helmet", "helmet", undefined, "visor", "helmet", undefined] as const) {
+      views.setAppearance(GUARD, wearing(garments));
+      expect(worn(views).hat).toBe(garments !== "helmet");
+    }
+  });
+
+  it("keeps the glasses beside it, and is off from the start when the helmet was there before the model", async () => {
+    const { views } = stage({ ...GAME, pools: {}, ganger: { ...GAME.ganger!, dress: { accessories: ["glasses", "cap"] } } } as CharacterModelManifest);
+    views.spawn(GUARD, { kind: "enemy", preset: "ganger" }, STAND);
+    views.setAppearance(GUARD, wearing("helmet"));
+    for (let i = 0; i < 4000 && views.modelCounts.loading > 0; i++) await new Promise((ok) => setTimeout(ok, 0));
+    expect(worn(views)).toEqual({ hat: false, rest: true, meshes: 2 });
+    views.setAppearance(GUARD, wearing());
+    expect(worn(views)).toEqual({ hat: true, rest: true, meshes: 2 });
   });
 });

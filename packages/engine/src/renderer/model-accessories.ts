@@ -21,6 +21,9 @@ export const BONE_OF: Readonly<Record<Accessory, AnchorBone | "hand" | "waist">>
   skirt: "waist",
 };
 
+/** Worn over the crown: off under a helmet (G-2027), so never one mesh with the glasses or the mask. */
+export const isHat = ({ id }: Worn): boolean => id === "cap" || id === "headscarf";
+
 type Part = (scene: Scene, name: string) => Mesh;
 
 const at = (m: Mesh, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): Mesh => {

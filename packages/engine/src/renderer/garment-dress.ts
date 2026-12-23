@@ -9,6 +9,7 @@ import { GarmentWear } from "./garment-wear";
 import { HairUnderHats } from "./hair-under";
 import { type Hat, drawInBack, fitHat } from "./hat-shell";
 import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
+import type { VariantHat } from "./model-dress";
 import type { AnchorBone } from "./model-rig";
 
 /** What of a dressed model the garments need: its meshes, its bone anchors and its size against the rig's. */
@@ -16,6 +17,8 @@ export interface GarmentModel {
   readonly meshes: readonly AbstractMesh[];
   readonly anchors: Partial<Record<AnchorBone, TransformNode>>;
   readonly fit: number;
+  /** The model variant's own hat (ADR-0076). */
+  readonly hat?: VariantHat | null | undefined;
 }
 
 interface Attached {
@@ -126,6 +129,7 @@ export class GarmentDresser {
         list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
       }
     }
+    model?.hat?.show(hat === null);
     this.onMeshes([...list.map((a) => a.mesh), ...this.hair.sync(rig, hat, model?.meshes ?? null)]);
   }
 }
