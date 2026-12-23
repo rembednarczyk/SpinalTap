@@ -7,7 +7,7 @@ import { BODY } from "../factory";
 import { solidIndexOf } from "../solid-index";
 import { closestXZ, collidersOf } from "../solids";
 import { driveModeOf } from "./drive-mode";
-import { approachPath, doorSpot } from "./door-approach";
+import { approachPath, doorSpot, leastAlong } from "./door-approach";
 import { type V3, attitude, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
 import { worldGround } from "./world-car";
@@ -16,7 +16,7 @@ import { worldGround } from "./world-car";
  * What stands round a car where she gets out of it, in or by it (ADR-0136 stage 1): the city's solids
  * (the parked cars among them), the street's vehicles and the cars with physics, each as how far a
  * point on the ground is from its footprint. That distance is convex along a straight way, so the
- * nearest a way comes to it is found by a search (`leastAlong`).
+ * nearest a way comes to it is found by a search (`leastAlong`, `door-approach.ts`).
  */
 
 export type P2 = { x: number; z: number };
@@ -76,21 +76,6 @@ export const carGaps = (ctx: SimContext, y: number, self: EntityId | null): Gap[
 export const gapsNear = (ctx: SimContext, at: P2, reach: number, y: number, self: EntityId | null): Gap[] => {
   const { walls, parked } = solidGaps(ctx, at, reach, y);
   return [...walls, ...parked, ...carGaps(ctx, y, self)];
-};
-
-/**
- * The least of `g` along the straight way a -> b: the distance from a convex footprint is convex along
- * it, so a ternary search finds it, deterministic.
- */
-const leastAlong = (g: Gap, a: P2, b: P2): number => {
-  const at = (k: number): number => g({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
-  let [lo, hi] = [0, 1];
-  for (let i = 0; i < 40; i++) {
-    const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
-    if (at(m1) < at(m2)) hi = m2;
-    else lo = m1;
-  }
-  return Math.min(at(0), at(1), at((lo + hi) / 2));
 };
 
 /** Her body fits at `p` among `gaps`; where she is already closer to one of them at `now`, no closer than that. */
@@ -155,14 +140,18 @@ export interface WayIn {
 }
 
 /**
- * Her way into `car` from where she stands (G-1085): to the driver's door with the clip when there is room for
- * her at its start, else to the other door and at the wheel at once, as she gets out on that side (`wayOut`; the
+ * Her way into `car` from where she stands: to the driver's door with the clip when there is room for her at
+ * its start (G-1085) and a way there clear of the cars and walls round it (G-1086), else to the other door and at the wheel at once, as she gets out on that side (`wayOut`; the
  * clip is the left door's only); with both shut, in a tight bay, in from where she stands.
  */
 export const wayIn = (ctx: SimContext, car: Entity & { car: CarState }, from: Vec3): WayIn => {
+  const half = bodySpec(car.car.model).half;
+  const reach = Math.hypot(from.x - car.position.x, from.z - car.position.z) + half.x + half.z;
+  const gaps = gapsNear(ctx, car.position, reach, floorOf(car), car.id);
+  const free = (a: P2, b: P2): boolean => gaps.every((g) => leastAlong(g, a, b) >= Math.min(BODY_RADIUS, g(from)) - TOUCH);
   for (const right of [false, true]) {
-    const door = doorSpot(car.car, right);
-    if (fits(gapsNear(ctx, door, BODY_RADIUS, floorOf(car), car.id), door)) return { walk: approachPath(car.car, from, right), clip: !right, right, stays: false };
+    const walk = fits(gaps, doorSpot(car.car, right)) ? approachPath(car.car, from, right, free) : null;
+    if (walk) return { walk, clip: !right, right, stays: false };
   }
   const yaw = attitude(car.car.q).yaw;
   const lat = (from.x - car.position.x) * Math.cos(yaw) - (from.z - car.position.z) * Math.sin(yaw);
