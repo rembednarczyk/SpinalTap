@@ -5999,6 +5999,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
+- Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
+- Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2037 test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie modułów ruchu
+- Ważność: S4 · Zasięg: narzędzia, lokalne bramki
+- Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
