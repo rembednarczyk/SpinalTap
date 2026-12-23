@@ -2,6 +2,12 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2017 Palce dłoni wszystkich postaci są zawsze wyprostowane, choć klipy mają ich ruch
+- Ważność: S2 · Zasięg: wszystkie postacie z modelami VRM, stanie, chód, bieg, rozmowa, siad
+- Opis: Zgłoszenie użytkownika 22.12. Import klipów (tools/animations/src/import.ts, POINTS) bierze z dłoni tylko nasadę środkowego palca, resztę wyrzuca; character-animation.ts:135 relaxHands ustawia rig.fist na 0, a FingerCurl.apply(0) daje pozę bazową modelu, czyli proste palce. Pięść i chwyt broni działają, bo ustawia je silnik (0 do 1). Pomiar źródeł (suma zgięć palca wskazującego do małego): idle 52 do 99 stopni, chód 39 do 136, bieg 163 do 206, pełna pięść w silniku ok. 210. Modele mają po 30 kości palców z wagami.
+- Status: naprawione (23.12, 2039 scalony); wcześniej: w PR (#2039); wcześniej: w naprawie
+- Pakiet właściciela: engine
+
 ### G-2023 Pieniądze i lekarz od wszczepów noszą słowa z Cyberpunka (eddies, €$, ripperdoc)
 - Ważność: S3 · Zasięg: globalny
 - Opis: Teksty w i18n, dialogi, HUD, sklepy, metro i skaner mówią eddies i €$, a polskie raz eddies, raz kredyty. Decyzja użytkownika 22.12: złote (zł) i felczer (ang. sawbones). Klucze w kodzie i zapisy zostają.
