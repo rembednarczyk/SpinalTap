@@ -32,6 +32,8 @@ export interface AutosaveView {
 export interface AutosaveControllerDeps {
   readonly bus: EventBus<DomainEvents>;
   readonly sim: SimRef;
+  /** The answer tells whether the game running at the call still runs (`SessionFlow.thisGame`). */
+  readonly thisGame: () => () => boolean;
   /** The player turned autosave on in the settings. */
   readonly enabled: () => boolean;
   /**
@@ -146,6 +148,7 @@ export class AutosaveController {
 
   private async flush(announce: boolean): Promise<void> {
     const sim = this.deps.sim();
+    const mine = this.deps.thisGame();
     const trigger = this.pending ?? "hidden";
     this.inFlight = true;
     this.pending = null;
@@ -155,12 +158,13 @@ export class AutosaveController {
       await this.deps.write(AUTOSAVE_SLOT);
       this.failedTick = null;
       this.toldTick = null;
-      if (announce) this.deps.view.saved();
+      // Another game by now, or the title: not its save to announce (G-1994). A failure is told all the same.
+      if (announce && mine()) this.deps.view.saved();
     } catch (e) {
       const tell = announce && (this.toldTick === null || sim.tick - this.toldTick >= this.interval);
       if (tell) this.deps.view.failed(e);
       // Still to be written, whatever asked for it (G-1881); another game by now owes this one's save nothing.
-      if (this.deps.sim() === sim) {
+      if (mine()) {
         this.pending ??= trigger;
         // The page hidden: she sees no toast, so it is written again, and told of, once she is back and playing (G-1874).
         this.failedTick = announce ? sim.tick : null;

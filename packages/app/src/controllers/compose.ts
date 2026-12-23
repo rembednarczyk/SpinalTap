@@ -239,6 +239,7 @@ export const createControllers = (deps: GameSessionDeps, s: SessionHooks): Contr
   const autosave = new AutosaveController({
     bus,
     sim,
+    thisGame: s.thisGame,
     enabled: () => ui.getState().settings.autosave,
     // In control (no panel, menu, breach or kiosk) or paused from there, out of combat, alive,
     // the story not over. A phone player often pauses before switching apps.
