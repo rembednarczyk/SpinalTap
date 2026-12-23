@@ -1,6 +1,9 @@
 import type { BaseTexture } from "../babylon";
 import type { ToonEnvBinding } from "./toon-material-factory";
 
+/** Brightness of the probe on the wet surfaces. */
+export const WET_PROBE_STRENGTH = 1.6;
+
 interface EnvState extends ToonEnvBinding {
   readonly presets: ReadonlySet<string>;
 }
