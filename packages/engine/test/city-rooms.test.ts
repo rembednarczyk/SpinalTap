@@ -137,8 +137,9 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(bright(true, 0)).toBeGreaterThan(0.95);
     expect(bright(true, 0.7)).toBeGreaterThan(0.95);
     // Homes go over today's, for the frame and the reveal take a fifth of a small window.
-    expect(bright(false, 0)).toBeGreaterThan(1.03);
-    expect(bright(false, 0)).toBeLessThan(1.25);
+    const homes = bright(false, 0);
+    expect(homes).toBeGreaterThan(1.03);
+    expect(homes).toBeLessThan(1.25);
   });
 
   it("are six kinds of place, each its own, and the story's fronts by the clinic what their boards say", () => {
