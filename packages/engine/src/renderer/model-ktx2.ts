@@ -1,4 +1,5 @@
 import { type BaseTexture, type Engine, loadKtx2Container } from "../babylon";
+import { BLOCK_FORMATS, bytesOnCard } from "../perf/texture-memory";
 import { fetchModelBytes } from "./model-fetch";
 import { readGlbJson } from "./vrm-meta";
 
@@ -12,13 +13,6 @@ export interface Ktx2Source {
   /** Folder of the decoder the game serves itself (`public/ktx2`): Babylon's own default is its CDN. */
   readonly decoder: string;
 }
-
-const ASTC_4X4 = 37808;
-const BC7 = 36492;
-const FORMATS: ReadonlyMap<number, string> = new Map([
-  [ASTC_4X4, "ASTC 4x4"],
-  [BC7, "BC7"],
-]);
 
 /** The files Babylon's decoder takes, by their name in its configuration; the ones the game's folder has are `SERVED`. */
 const DECODER_FILES = {
@@ -129,16 +123,15 @@ export const readOrToday = async <T>(url: string, bytes: ArrayBuffer, read: (byt
   }
 };
 
-/** What a file's textures take in the card, for the console: the format the card got, and MiB without mipmaps (the VRoid samplers ask for none). */
+/** What a file's textures take in the card, for the console: the format the card got, and MiB (without mipmaps: the VRoid samplers ask for none). */
 export const textureFacts = (textures: readonly BaseTexture[]): { readonly format: string; readonly mib: number } => {
   let bytes = 0;
   const formats = new Set<string>();
   for (const t of textures) {
     const inner = t.getInternalTexture();
     if (!inner) continue;
-    const block = FORMATS.get(inner.format);
-    formats.add(block ?? "RGBA8");
-    bytes += block ? Math.ceil(inner.width / 4) * Math.ceil(inner.height / 4) * 16 : inner.width * inner.height * 4;
+    formats.add(BLOCK_FORMATS.get(inner.format) ?? "RGBA8");
+    bytes += bytesOnCard(inner);
   }
   return { format: [...formats].sort().join(" + "), mib: bytes / 2 ** 20 };
 };
@@ -146,5 +139,5 @@ export const textureFacts = (textures: readonly BaseTexture[]): { readonly forma
 /** A line in the console for a file with compressed textures: whoever tries `?tekstury=ktx2` sees what the card took. */
 export const reportTextures = (url: string, textures: readonly BaseTexture[]): void => {
   const { format, mib } = textureFacts(textures);
-  if ([...FORMATS.values()].some((f) => format.includes(f))) console.info(`[ktx2] ${url}: ${textures.length} textures, ${mib.toFixed(1)} MiB, ${format}`);
+  if ([...BLOCK_FORMATS.values()].some((f) => format.includes(f))) console.info(`[ktx2] ${url}: ${textures.length} textures, ${mib.toFixed(1)} MiB, ${format}`);
 };
