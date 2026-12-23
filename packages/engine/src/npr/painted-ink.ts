@@ -13,12 +13,22 @@ import type { LightingRig } from "./lighting";
 /** The define of the pass and of the materials, which mark the characters and the lights. */
 export const PAINTED_INK = "PAINTED_INK";
 /** The alpha the scene's target holds: 1 the world, `figure` a character, `glow` a light. */
-export const INK_MARK = { figure: 0.75, glow: 0 } as const;
+export const INK_MARK = { figure: 0.875, glow: 0 } as const;
 /**
- * Alpha up to `glow` reads as a light, up to `figure` as a character. Two samples to a pixel (`QualityTier.msaa`) mix the
- * marks along an edge: a light with the wall behind it (0.5) or with a character (0.375) is still the light's.
+ * Reading the marks back. A pixel on an edge holds a mix of two, in halves or in quarters: `QualityTier.msaa` asks for two
+ * samples and the driver may give four. The depth and the normals have one sample, so half of every edge lies on such pixels,
+ * and read as something else they would fringe it with shreds of ink. The figure's mark is chosen for all mixes to differ:
+ * over `world` the bare world; down to `figure` a character's edge before the world; down to `tinge` the world with a
+ * quarter of a light in it; below, a light, but for the character's own edge before a light (`mixes`, each give or take its
+ * second number). Under `pure` nothing else has a part in the pixel.
  */
-export const INK_READ = { glow: 0.6, figure: 0.82 } as const;
+export const INK_READ = {
+  world: 0.985,
+  figure: 0.8,
+  tinge: 0.7,
+  mixes: [[INK_MARK.figure * 0.75, 0.04], [INK_MARK.figure * 0.5, 0.03], [INK_MARK.figure * 0.25, 0.015]],
+  pure: 0.1,
+} as const;
 
 /** The mark in the toon shader: the characters are what has a fill light of its own. */
 export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
@@ -51,6 +61,16 @@ export const INK = {
   top: [3, 6],
   /** Metres up to which such a sliver is a line of its own, and from which it is none. */
   sliver: [6, 12],
+  /**
+   * Metres in depth from pixel to pixel up to which two faces make a corner; more only by as much as one of them itself runs
+   * away from the eye (`run`). Past it one stands in front of the other, and the outline is the nearer one's. Between upright
+   * faces `flush` is the most: a gutter or a door frame before its wall takes the line on itself, not in shreds on the wall.
+   */
+  corner: 0.35,
+  flush: 0.04,
+  run: 1.5,
+  /** A face's depth is off its plane, so another one's, from this share of the distance, and from this many metres near. */
+  face: [0.005, 0.04],
   /** Metres up to which a character's ink stays dark, and from which it is all the haze's. */
   figure: [40, 75],
   /** What the haze takes of a line's strength where it is thickest. */
@@ -107,7 +127,9 @@ float inkDrop(float d, float a, float b) {
 
 /** What a pixel of the scene is, from its alpha: 0 the world, 1 a character, 2 a light. */
 float inkKind(float alpha) {
-  return alpha < ${f(INK_READ.glow)} ? 2.0 : alpha < ${f(INK_READ.figure)} ? 1.0 : 0.0;
+  if (alpha > ${f(INK_READ.figure)}) return alpha > ${f(INK_READ.world)} ? 0.0 : 1.0;
+  if (alpha > ${f(INK_READ.tinge)}) return 0.0;
+  return ${INK_READ.mixes.map(([at, by]) => `abs(alpha - ${f(at)}) < ${f(by)}`).join(" || ")} ? 1.0 : 2.0;
 }
 
 /** The haze between the eye and d metres, as the toon shader's. */
@@ -138,10 +160,20 @@ float inkTurn(vec3 n, vec2 at) {
   return smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, normalAt(at)));
 }
 
-/** The same for a crease: how far its face goes on, by the normal. */
-float inkFace(vec2 step1, vec3 n) {
+/**
+ * The same for a crease: how far its face goes on, by the normal and by the depth too: the wall behind a door
+ * frame faces as the frame does, and a line as broad as the wall has room for would cover the frame.
+ */
+float inkFace(vec2 step1, vec3 n, float d) {
   float room = 0.0;
-  for (int j = 2; j < ${ROOM}; j++) room += 1.0 - inkTurn(n, vUV + step1 * float(j));
+  float on = depthAt(vUV + step1);
+  float off = max(${f(INK.face[0])}, ${f(INK.face[1])} / d);
+  for (int j = 2; j < ${ROOM}; j++) {
+    vec2 at = vUV + step1 * float(j);
+    float across = depthAt(at);
+    float step2 = on > 0.0 && across > 0.0 ? smoothstep(off, off * 2.0, abs(1.0 + float(j) * (d / on - 1.0) - d / across)) : 1.0;
+    room += (1.0 - inkTurn(n, at)) * (1.0 - step2);
+  }
   return room / ${f(ROOM - 2)};
 }
 
@@ -164,6 +196,17 @@ float inkSliver(vec3 n, float d, vec2 to, float dn) {
   }
   // Both its edges are a wall's: a railing or a bench in the open has its outline by its depth.
   return (1.0 - inkTop(px)) * step(max(abs(on - d), abs(dn - d)), 0.05 + 0.02 * d) * (1.0 - smoothstep(${f(INK.sliver[0])}, ${f(INK.sliver[1])}, d));
+}
+
+/** How far in depth a face runs on from uv to the pixel one step further, 0 where another face is there. */
+float inkRun(vec3 n, float d, vec2 uv, vec2 step1) {
+  float on = depthAt(uv + step1);
+  return on > 0.0 ? abs(on - d) * (1.0 - inkTurn(n, uv + step1)) : 0.0;
+}
+
+/** Whether a pixel is a light through and through: no edge of a wall or of a character in it. */
+float inkLit(vec2 at) {
+  return 1.0 - step(${f(INK_READ.pure)}, markAt(at));
 }
 
 /** The characters' line: today's. */
@@ -198,7 +241,7 @@ float lightLine(vec3 n, float d, float light) {
       vec3 m = normalAt(at);
       float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m)) * step(k0, dot(m, inkSide));
       // A lantern's faces have an edge between them, a neon tube a few pixels thick keeps all of its light.
-      if (c > 0.0) c *= step(1.5, inkKind(markAt(vUV + (at - vUV) * 4.0))) * step(1.5, inkKind(markAt(vUV - (at - vUV) * 3.0)));
+      if (c > 0.0) c *= inkLit(vUV) * inkLit(at) * inkLit(vUV + (at - vUV) * 4.0) * inkLit(vUV - (at - vUV) * 3.0);
       line = max(line, c);
     }
   }
@@ -239,22 +282,32 @@ vec2 paintedLine(vec3 n, float d, float facing, float weight, float stepPx) {
       for (int side = 0; side < 2; side++) {
         float dn = side == 0 ? da : db;
         // Across a step in depth the crease is the nearer surface's silhouette, drawn above.
-        if (abs(dn - d) > 0.08 * d + 0.05) continue;
+        float gap = abs(dn - d);
+        if (gap > 0.08 * d + 0.05) continue;
         vec2 to = side == 0 ? a : -a;
         vec3 m = normalAt(vUV + to);
-        float km = dot(m, inkSide);
         float c = smoothstep(lineParams.z, lineParams.z * 1.6, 1.0 - dot(n, m));
+        // A character before the wall draws its own outline, however near the wall it stands.
+        if (c <= 0.0 || abs(inkKind(markAt(vUV + to)) - 1.0) < 0.5) continue;
+        float km = dot(m, inkSide);
+        float level2 = smoothstep(0.75, 0.86, max(abs(k0), abs(km)));
+        float carries = step(k0, km);
+        if (gap > ${f(INK.flush)}) {
+          float run = ${f(INK.run)} * max(inkRun(n, d, vUV, -to), inkRun(m, dn, vUV + to, to));
+          if (gap > ${f(INK.corner)} + run) continue;
+          if (gap > ${f(INK.flush)} + run && level2 < 0.5) carries = step(d, dn);
+        }
         if (i == 0 && c > 0.5 && k0 > 0.75 && km < k0) line = max(line, inkSliver(n, d, to, dn));
-        c *= step(k0, km);
+        c *= carries;
         if (c > 0.0) {
           // A sliver of a face has the line on itself (inkSliver), a wider one on its neighbours; nor has a wall one by a cable's end.
           float px = 1.0;
           for (int k = 1; k < ${INK.top[1]}; k++) px += inkTurn(n, vUV + to * (r + float(k)) / r);
           c *= inkTop(px);
-          if (i > 0) c *= inkFace(-to, n);
+          if (i > 0) c *= inkFace(-to, n, d);
         }
         // Along a floor, a cornice or a sill the hand leans on the line; upright it does not.
-        line = max(line, c * mix(inkRing(weight * ${f(INK.crease[0])}, r), level, smoothstep(0.75, 0.86, max(abs(k0), abs(km)))));
+        line = max(line, c * mix(inkRing(weight * ${f(INK.crease[0])}, r), level, level2));
         hits += c;
       }
     }

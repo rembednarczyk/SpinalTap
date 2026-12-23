@@ -53,10 +53,11 @@ uniform vec4 shadeParams;
 ${UPSAMPLE_GLSL}
 #endif
 #ifdef PAINTED_INK
+/** The mark of the pixel uv lies in: between two pixels the filter would mix a light with the wall into a character. */
 #ifdef SHADED
-float markAt(vec2 uv) { return texture2D(colorSampler, uv).a; }
+float markAt(vec2 uv) { return texture2D(colorSampler, (floor(uv / texel) + 0.5) * texel).a; }
 #else
-float markAt(vec2 uv) { return texture2D(textureSampler, uv).a; }
+float markAt(vec2 uv) { return texture2D(textureSampler, (floor(uv / texel) + 0.5) * texel).a; }
 #endif
 ${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
 #endif

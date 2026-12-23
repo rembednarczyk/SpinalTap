@@ -66,16 +66,50 @@ describe("the painted ink (ADR-0143)", () => {
     expect(preprocess(TOON_FRAGMENT, [PAINTED_INK, "CITYKIT"])).toMatch(/inkGlow = max\(inkGlow, step\(0\.5, selfLitMask/);
   });
 
-  it("reads the marks back from the alpha, and an edge's mix of two samples with a light as the light", () => {
+  it("reads the marks back from the alpha: each alone and in every mix an edge can hold, of two samples or of four", () => {
     const kind = (alpha: number) => f("inkKind", alpha);
-    expect([1, INK_MARK.figure, INK_MARK.glow].map(kind)).toEqual([0, 1, 2]);
-    expect(kind((1 + INK_MARK.glow) / 2)).toBe(2);
-    expect(kind((INK_MARK.figure + INK_MARK.glow) / 2)).toBe(2);
+    const [world, figure, light] = [1, INK_MARK.figure, INK_MARK.glow];
+    const mix = (a: number, b: number, quarters: number) => (a * quarters + b * (4 - quarters)) / 4;
     // A target of eight bits moves the marks by half a step.
-    for (const off of [-1 / 510, 1 / 510]) expect(kind(INK_MARK.figure + off)).toBe(1);
-    expect(kind(1 - 1 / 255)).toBe(0);
-    expect(INK_READ.glow).toBeGreaterThan(0.5);
-    expect(INK_READ.figure).toBeLessThan((1 + INK_MARK.figure) / 2);
+    for (const off of [-1 / 510, 0, 1 / 510]) {
+      expect([world - Math.abs(off), figure + off, light + Math.abs(off)].map(kind)).toEqual([0, 1, 2]);
+      for (const quarters of [1, 2, 3]) {
+        // A character's edge is its own, before the wall and before a light: today's line goes round it, no wall's or light's.
+        expect(kind(mix(figure, world, quarters) + off), `${quarters}/4 of a character before the wall`).toBe(1);
+        expect(kind(mix(figure, light, quarters) + off), `${quarters}/4 of a character before a light`).toBe(1);
+        // A light has the pixels it fills by half; the wall one it only tinges.
+        expect(kind(mix(light, world, quarters) + off), `${quarters}/4 of a light before the wall`).toBe(quarters > 1 ? 2 : 0);
+      }
+    }
+    const pure = (alpha: number) => ((picture = () => ({ d: 5, n: EYEWARD, mark: alpha })), f("inkLit", [0, 0]));
+    expect([light, INK_READ.pure - 0.01, INK_READ.pure + 0.01, mix(figure, light, 1), world].map(pure)).toEqual([1, 1, 0, 0, 0]);
+    expect(INK_READ.pure).toBeGreaterThan(1 / 255);
+    expect(INK_READ.pure).toBeLessThan(mix(figure, light, 1));
+    // Half a step inside each limit and half a step outside.
+    expect([INK_READ.world + 0.002, INK_READ.world - 0.002, INK_READ.figure + 0.002, INK_READ.figure - 0.002, INK_READ.tinge + 0.002].map(kind)).toEqual([0, 1, 1, 0, 0]);
+    for (const [at, by] of INK_READ.mixes) for (const side of [-1, 1]) expect([kind(at + side * (by - 0.002)), kind(at + side * (by + 0.002))], `${at}`).toEqual([1, 2]);
+  });
+
+  it("leaves the wall clean behind a passer-by who stands by it, seen from 10 and from 15 m", () => {
+    // Somebody 11 pixels wide whose normals turn from edge to edge, before a wall, a lit pane from y = 5 up. The outermost
+    // pixel of each side is a mix by the samples it holds, on the depth of the wall or of the body.
+    for (const d of [10, 15]) for (const before of [0.1, 0.25, 0.4, 0.8]) for (const quarters of [1, 2, 3]) {
+      const pane = (y: number) => (y >= 5 ? INK_MARK.glow : 1);
+      const body = (x: number): V3 => [x / 6, 0.3, -Math.sqrt(1 - (x / 6) ** 2 - 0.09)];
+      picture = (x, y) =>
+        Math.abs(x) <= 4 ? { d: d - before, n: body(x), mark: INK_MARK.figure }
+        : Math.abs(x) === 5 ? { ...(quarters > 2 ? { d: d - before, n: body(x) } : { d, n: EYEWARD }), mark: (INK_MARK.figure * quarters + pane(y) * (4 - quarters)) / 4 }
+        : { d, n: EYEWARD, mark: pane(y) };
+      const name = `${before} m before the wall from ${d} m, ${quarters}/4`;
+      for (const y of [0, 9]) {
+        for (let x = 6; x < 14; x++) expect([inked(x, y), inked(-x, y)], `${name}, ${x} px off`).toEqual([0, 0]);
+        // On the body and its edge it is today's line, as strong.
+        for (let x = -5; x <= 5; x++) expect(inked(x, y), `${name}, on ${x}`).toBeCloseTo(todays(x, y) * (1 - INK_COLOR[0]! * 1.15), 6);
+      }
+    }
+    // The same shape of the world's own, a crate by the wall, has its line.
+    picture = (x) => (Math.abs(x) <= 5 ? { d: 9.6, n: EYEWARD } : { d: 10, n: EYEWARD });
+    expect(inked(5, 0)).toBeGreaterThan(0.5);
   });
 
   it("is broad on what is near and a hair far off, never thicker with distance", () => {
@@ -120,8 +154,9 @@ describe("the painted ink (ADR-0143)", () => {
     expect(share(90, 1 / 20)).toBeCloseTo(share(76, 1 / 20), 1);
     // The mark says who is one: the same shape of the world's is drawn otherwise.
     body(5);
-    const [there, asWorld] = [inked(0, 0), 1 - (glsl.call("paintedInk", [[1, 1, 1], 1, [...EYEWARD], 5], globals(0, 0)).value as number[])[0]!];
-    expect(there).not.toBeCloseTo(asWorld, 2);
+    const wide = (mark: number) => ((picture = (x) => (Math.abs(x) <= 10 ? { d: 5, n: EYEWARD, mark } : { d: 8, n: EYEWARD })), inked(9, 0));
+    expect(wide(INK_MARK.figure)).toBe(0);
+    expect(wide(1)).toBeGreaterThan(0.9);
   });
 
   it("leaves a lantern its light: no less of it than today at 5, 8 and 12 m, a line between its faces and one round it", () => {
@@ -287,9 +322,11 @@ describe("the painted ink (ADR-0143)", () => {
     };
     expect(end(3, 0.3)).toBe(0);
     expect(end(8, 0.3)).toBe(1);
-    // A metre and a sixth off is where a step in depth stops being a crease here.
-    expect(end(8, 1.1)).toBe(1);
-    expect(end(8, 1.3)).toBe(0);
+    // Past a third of a metre the top stands before the wall and does not meet it: the wall has no line of it.
+    expect(end(8, INK.corner - 0.01)).toBe(1);
+    expect(end(8, INK.corner + 0.01)).toBe(0);
+    expect(INK.corner).toBeGreaterThan(0.31);
+    expect(INK.corner).toBeLessThan(0.45);
     // The pavement that stops 10 cm short of the wall lies a third of a metre nearer in depth where it hides the wall's foot.
     picture = (_, y) => (y >= 0 ? { d: 4.97, n: EYEWARD } : { d: 4.66 + 0.02 * (y + 1), n: UP });
     expect(line(0, 0, 3)).toBe(1);
@@ -298,10 +335,61 @@ describe("the painted ink (ADR-0143)", () => {
     picture = (_, y) => (y >= 0 ? { d: 4, n: EYEWARD } : { d: 4.22 + 0.012 * y, n: UP });
     expect(line(0, 0, 3)).toBe(1);
     expect(line(0, 1, 3)).toBe(1);
+    // A ground in steps of half a metre meets the wall by its run and a third of a metre more, not by twice that.
+    const meets = (gap: number) => {
+      picture = (_, y) => (y >= 0 ? { d: 20, n: EYEWARD } : { d: 20 - gap + 0.5 * (y + 1), n: UP });
+      return line(0, 0, 0.5);
+    };
+    expect(meets(INK.corner + 0.5 * INK.run - 0.02)).toBeCloseTo(0.5 * INK.crease[1], 6);
+    expect(meets(INK.corner + 0.5 * INK.run + 0.02)).toBe(0);
+    expect(INK.run).toBeGreaterThan(1);
+    expect(INK.run).toBeLessThan(2);
     // The ground runs towards the eye by half a metre a pixel: its line at the wall's foot is whole all the same.
     picture = (_, y) => (y >= 0 ? { d: 20, n: EYEWARD } : { d: 20 + 0.45 * y, n: UP });
     expect(line(0, 0, 3)).toBeGreaterThan(0.9);
     expect(line(0, 1, 3)).toBeGreaterThan(0.9);
+  });
+
+  it("draws a gutter's or a door frame's edge on it, not in shreds on the wall behind, and a true corner on one face as ever", () => {
+    // A box nine pixels wide by the wall, its narrow sides turned: one looks to the side the corner's line falls on the wall by.
+    const box = (before: number, side: V3) => {
+      picture = (x) => (x >= 0 && x < 9 ? { d: 10 - before, n: side } : { d: 10, n: EYEWARD });
+      return { wall: row(-6, 0, 3).concat(row(9, 15, 3)).reduce((a, b) => a + b, 0), box: row(0, 9, 3).reduce((a, b) => a + b, 0) };
+    };
+    // Which way the line leans: with `inkSide` up, a side a little downward leaves the line to itself, one a little upward to the wall.
+    for (const lean of [0.3, -0.3]) {
+      const side: V3 = [Math.sqrt(1 - lean * lean), lean, 0];
+      const off = box(INK.flush + 0.02, side);
+      expect(off.wall, `lean ${lean}`).toBe(0);
+      expect(off.box).toBeGreaterThan(1.9);
+      const on = box(INK.flush - 0.02, side);
+      expect(on.wall > 0, `lean ${lean}`).toBe(lean > 0);
+      expect(on.box > 0).toBe(lean < 0);
+    }
+    expect(INK.flush).toBeGreaterThan(0.02);
+    expect(INK.flush).toBeLessThan(0.08);
+    // Two walls that meet at a corner and run off from the eye have it on one face, whole.
+    picture = (x) => (x < 0 ? { d: 10 + 0.1 * x, n: [-0.7, 0.05, -0.7] } : { d: 10 - 0.1 * x, n: [0.7, 0, -0.7] });
+    expect(row(-6, 0, 2).reduce((a, b) => a + b, 0)).toBe(0);
+    expect(row(0, 6, 2).reduce((a, b) => a + b, 0)).toBeGreaterThan(2);
+  });
+
+  it("keeps a narrow frame its colour: its corner's line stops at the frame's own width, whatever faces as it does behind", () => {
+    // A white frame five pixels wide between its side face and the door set back behind it, which looks the same way.
+    const frame = (back: number, d = 12) => {
+      picture = (x) => (x < 0 ? { d: d - 0.01, n: [-0.995, 0.1, 0] } : { d: x < 5 ? d : d + back, n: EYEWARD });
+      return row(0, 5, 3.6).reduce((a, b) => a + b, 0);
+    };
+    expect(frame(0)).toBeGreaterThan(4);
+    expect(frame(0.15)).toBeLessThan(2);
+    // Two pixels in, where the frame has no room for the line: gone from four centimetres back near, from half a hundredth of
+    // the distance far off.
+    const inner = (d: number, back: number) => (frame(back, d), line(1, 0, 2));
+    const [least, near] = INK.face;
+    expect(inner(5, near * 0.95)).toBe(1);
+    expect(inner(5, near * 2.1)).toBe(0);
+    expect(inner(16, 16 * least * 0.95)).toBe(1);
+    expect(inner(16, 16 * least * 2.1)).toBe(0);
   });
 
   it("thins out where lines stand on every side of a pixel, far off only, so nets of cables do not run into a blot", () => {
