@@ -652,13 +652,13 @@ LADA: Kredyty na złote, złote na kredyty. Uczciwie, jak na galerię.
     SEKI: Po ile dziś kredyty?
     {
     - seller_voice == 1:
-        LADA: Kredyty Tessen idą w górę, odkąd na Nabrzeżu znowu pracują na trzy zmiany. Tokeny Kagami wymień na złote dziś. Jutro mogą zostać na pamiątkę.
+        LADA: Kredyty Tessen idą w górę, odkąd na Nabrzeżu znowu pracują na trzy zmiany. Tokeny Kagami wymień na złote jeszcze dziś. Jutro mogą już być tylko pamiątką.
     - seller_voice == 2:
         LADA: Portfele na chipie, sejfy w chmurze, które nie są w żadnej chmurze, tylko w piwnicy.
     - seller_voice == 3:
-        LADA: Kredyty, punkty lojalnościowe galerii, bony na obiad w food hallu. Wszystko na złote, bo nic innego nie przyjmą ci w piekarni.
+        LADA: Kredyty, punkty lojalnościowe galerii, bony na obiad w food hallu. Wymieniam wszystko na złote. Piekarnia niczego innego nie bierze.
     - else:
-        LADA: Złoto kupuję po gramie, płacę w złotych. Lubelska klasyka: każdy ma trochę i nikt się nie chwali.
+        LADA: Płacę w złotych za złoto, choćby za gram. Lubelska klasyka: każdy ma trochę i nikt się nie chwali.
     }
     -> talk
 + { not seller_gossip } [Co słychać w okolicy? #tone:optional]
@@ -672,7 +672,7 @@ LADA: Kredyty na złote, złote na kredyty. Uczciwie, jak na galerię.
     - seller_voice == 3:
         LADA: Bankomat przy wejściu od Świętoduskiej czasem wypłaca dwa razy. Kolejka ustawia się od piątej rano.
     - else:
-        LADA: Fixer z Neon Koi płaci swoim w złotych, nigdy w kredytach. Ślad zostaje, ale tylko u niego.
+        LADA: Fixer z Neon Koi płaci swoim w złotych. Każdy kredyt widzi korporacja, a złote widzi tylko on.
     }
     -> talk
 + { not seller_self } [A ty? Długo za tą ladą? #tone:optional]

@@ -593,7 +593,7 @@ LADA: Chrome with a warranty, chrome without. The difference is the price and th
     - seller_voice == 2:
         LADA: Kagami clinics are opening branches in every district. Free, if you sign the consent form. Nobody reads the form.
     - else:
-        LADA: The barman in Neon Koi collects rumours better than I collect implants. Ask him about the Old Town sawbones.
+        LADA: The barman in Neon Koi collects rumours better than I collect implants. Ask him which Old Town sawbones still have steady hands.
     }
     -> talk
 + { not seller_self } [And you? Been behind this counter long? #tone:optional]
@@ -658,7 +658,7 @@ LADA: Credits for zlotys, zlotys for credits. Honest, for a mall.
     - seller_voice == 3:
         LADA: Credits, gallery loyalty points, food hall lunch vouchers. I change it all for zlotys. The bakery takes nothing else.
     - else:
-        LADA: I buy gold by the gram and pay in zlotys. A Lublin classic: everyone has a little, nobody brags.
+        LADA: I pay zlotys for gold, even a single gram. A Lublin classic: everyone has a little, nobody brags.
     }
     -> talk
 + { not seller_gossip } [What's the word around here? #tone:optional]
@@ -672,7 +672,7 @@ LADA: Credits for zlotys, zlotys for credits. Honest, for a mall.
     - seller_voice == 3:
         LADA: The cash machine by the Świętoduska entrance sometimes pays out twice. The queue starts at five in the morning.
     - else:
-        LADA: The fixer at Neon Koi pays his people in zlotys, never in credits. It leaves a trail, but only on his side.
+        LADA: The fixer at Neon Koi pays his people in zlotys. A corporation sees every credit. Only he sees the zlotys.
     }
     -> talk
 + { not seller_self } [And you? Been behind this counter long? #tone:optional]
