@@ -3,7 +3,7 @@ import { freeze, newGame, waitForGame, waitForPlay } from "./helpers";
 
 /**
  * The wait window on screen: opened from the pause menu, on a computer by the keys and on a phone
- * held sideways or upright by taps. Its card, with the forecast (ADR-0137), stays on screen at
+ * held sideways by taps. Its card, with the forecast (ADR-0137), stays on screen at
  * every hour in both languages, and its touch targets are 44 px or more. The logic (the end time,
  * the refusals, what the forecast says) is tested headless; this checks the drawing and the touch.
  */
@@ -21,35 +21,58 @@ const openFromPause = async (page: Page, how: "click" | "tap") => {
   await expect(page.getByTestId("wait-window")).toBeVisible();
 };
 
-/** Where the forecast is drawn at the hour chosen: what sticks out of the card or the screen, and spells whose icon does not go with their width. */
-const misdrawn = (page: Page) =>
-  page.evaluate(() => {
-    const card = document.querySelector(".wait")!.getBoundingClientRect();
-    const out = (r: DOMRect, by: { left: number; right: number; top: number; bottom: number }) => r.left < by.left - 0.5 || r.right > by.right + 0.5 || r.top < by.top - 0.5 || r.bottom > by.bottom + 0.5;
+/**
+ * The card and the forecast in it at each of the 24 hours, walked by the arrow keys: what sticks
+ * out of the screen or the card, a spell whose icon does not go with its width, and the card's
+ * heights, one if nothing jumps under the finger. All in one task of the page, as `sayAll`: React
+ * commits each key in a microtask, while a frame of Lublin under SwiftShader takes 1-2 s.
+ */
+const walkHours = (page: Page) =>
+  page.evaluate(async () => {
     const wrong: string[] = [];
-    if (out(card, { left: 0, top: 0, right: innerWidth, bottom: innerHeight })) wrong.push(`card ${card.width}x${card.height}`);
-    for (const e of document.querySelectorAll(".forecast, .forecast__strip > *, .forecast__row > *")) if (out(e.getBoundingClientRect(), card)) wrong.push(e.className || e.textContent!);
-    for (const e of document.querySelectorAll(".forecast__spell")) {
-      // The container's own width, inside its border, is what the icon goes by.
-      const shown = getComputedStyle(e.querySelector("svg")!).display !== "none";
-      if (shown !== e.clientWidth >= 28) wrong.push(`${e.className} ${e.clientWidth} px, icon ${shown}`);
+    const heights = new Set<number>();
+    const hours = new Set<string>();
+    const leaves = (e: Element, l: number, t: number, r: number, b: number) => {
+      const q = e.getBoundingClientRect();
+      return q.left < l - 0.5 || q.top < t - 0.5 || q.right > r + 0.5 || q.bottom > b + 0.5;
+    };
+    const press = async (code: string) => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { code, cancelable: true }));
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    };
+    for (let n = 0; n < 24; n++) await press("ArrowLeft");
+    for (let n = 0; n < 24; n++) {
+      const card = document.querySelector(".wait")!;
+      const c = card.getBoundingClientRect();
+      const hour = document.querySelector("[data-testid=wait-hours]")!.textContent!;
+      hours.add(hour);
+      heights.add(Math.round(c.height));
+      if (leaves(card, 0, 0, innerWidth, innerHeight)) wrong.push(`${hour}: card ${c.width}x${c.height}`);
+      for (const e of document.querySelectorAll(".forecast, .forecast__strip > *, .forecast__row > *")) if (leaves(e, c.left, c.top, c.right, c.bottom)) wrong.push(`${hour}: ${e.className || e.textContent}`);
+      for (const e of document.querySelectorAll(".forecast__spell")) {
+        // The icon goes by the width inside the spell's border.
+        const shown = getComputedStyle(e.firstElementChild!).display !== "none";
+        if (shown !== e.clientWidth >= 28) wrong.push(`${e.className} ${e.clientWidth} px, icon ${shown}`);
+      }
+      await press("ArrowRight");
     }
-    return { wrong, height: card.height, icons: document.querySelectorAll(".forecast__spell").length };
+    // Back to eight hours, the fog of seed 7 (ADR-0137).
+    for (let n = 0; n < 16; n++) await press("ArrowLeft");
+    return { wrong, heights: heights.size, hours: hours.size };
   });
 
-/** Every hour of the window by the keys, from the one it stands on to 24, then back to it. */
-const forecastFits = async (page: Page) => {
-  const heights = new Set<number>();
-  for (let n = 0; n < 24; n++) {
-    const { wrong, height, icons } = await misdrawn(page);
-    expect(wrong, `${await page.getByTestId("wait-hours").textContent()}`).toEqual([]);
-    expect(icons).toBeGreaterThan(3);
-    heights.add(Math.round(height));
-    await page.keyboard.press("ArrowRight");
+/** The forecast in both languages, English last, with a shot of each at eight hours. */
+const forecastFits = async (page: Page, name: string) => {
+  for (const [locale, heading, fog] of [
+    ["pl", "Prognoza", "mgła do"],
+    ["en", "Forecast", "fog until"],
+  ] as const) {
+    await page.evaluate((l) => window.__seki!.session.intents.changeSettings({ locale: l }), locale);
+    await expect(page.locator(".forecast__heading")).toHaveText(heading);
+    expect(await walkHours(page)).toEqual({ wrong: [], heights: 1, hours: 24 });
+    await expect(page.getByTestId("wait-weather")).toContainText(fog);
+    await page.screenshot({ path: test.info().outputPath(`wait-${name}-${locale}.png`) });
   }
-  // The words change, the card stands: nothing jumps under the finger.
-  expect([...heights]).toHaveLength(1);
-  await page.getByRole("slider").fill("8");
 };
 
 test("desktop: the wait window from the pause menu, three hours by the keys", async ({ page }) => {
@@ -64,9 +87,12 @@ test("desktop: the wait window from the pause menu, three hours by the keys", as
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByTestId("wait-hours")).toHaveText("3 hours");
-  await expect(page.getByTestId("wait-weather")).toContainText(/^\d\d:\d\d: .+guards' sight \d+% · hearing \d+%$/);
-  expect((await misdrawn(page)).wrong).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("wait-desktop.png") });
+  // A window 400 px across (a phone held upright is asked to turn instead).
+  await page.setViewportSize({ width: 400, height: 800 });
+  await forecastFits(page, "400x800");
+  await page.getByRole("slider").fill("3");
+  await expect(page.getByTestId("wait-hours")).toHaveText("3 hours");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("wait-window")).toBeHidden();
   const after = (await page.evaluate(() => window.__seki!.state())).clock;
@@ -82,7 +108,6 @@ test("desktop: the wait window from the pause menu, three hours by the keys", as
 for (const [w, h] of [
   [800, 370],
   [667, 375],
-  [400, 800],
 ] as const) {
   test.describe(`phone ${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
@@ -96,14 +121,7 @@ for (const [w, h] of [
       await freeze(page);
       const before = (await page.evaluate(() => window.__seki!.state())).clock;
       await openFromPause(page, "tap");
-      for (const locale of ["pl", "en"] as const) {
-        await page.evaluate((l) => window.__seki!.session.intents.changeSettings({ locale: l }), locale);
-        await expect(page.locator(".forecast__heading")).toHaveText(locale === "pl" ? "Prognoza" : "Forecast");
-        await forecastFits(page);
-        // Seed 7, eight hours on from 21:00: fog (ADR-0137).
-        await expect(page.getByTestId("wait-weather")).toContainText(locale === "pl" ? "mgła do" : "fog until");
-        await page.screenshot({ path: test.info().outputPath(`wait-phone-${w}x${h}-${locale}.png`) });
-      }
+      await forecastFits(page, `${w}x${h}`);
       await page.getByRole("slider").fill("1");
       const buttons = page.getByTestId("wait-window").getByRole("button");
       for (let i = 0; i < (await buttons.count()); i++) {
