@@ -3436,6 +3436,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine, packages/sim, packages/persistence
 - Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
+- 23.12 (ADR-0125 4b2c, #2053): pkt 1, 3 i 4 naprawione z testami (fist-clips, knockdown-death); w pkt 3 powalenie wracało po podniesieniu ciała z ragdolla (stawy do 2,3 m od miejsca). Zostaje pkt 2: wczytanie w powaleniu, przy najbliższym podbiciu wersji zapisu.
 
 ### G-1367 ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
 - Ważność: S3 · Zasięg: lokalny · Koszt: mały
@@ -5943,10 +5944,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine
 
 ### G-2035 Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni względem przodu postaci
-- Ważność: S3 · Zasięg: mężczyźni w postoju, m.in. Mori
+- Ważność: S2 · Zasięg: mężczyźni w postoju, m.in. Mori
 - Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
-- Status: zgłoszone
+- Status: w naprawie (fix/postawy-walki); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine
+- Widać na ekranie (23.12, arkusze ciosów 4b2b1): bez celowania tułów obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM), z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią. Ważność podniesiona do S2, naprawa razem z G-2051 i G-2052.
 
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
@@ -6033,6 +6035,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Weryfikacja #2052: ześlizg zawsze włączony (slides = true w traffic-push.ts), zasięg szukania ścian bez głębokości odsunięcia (BODY zamiast BODY + depth) i powrót na start, gdy środek ciała był w aucie już na początku kroku (koniec wedged w beside-car.ts). Dopisać testy przy następnej zmianie w tym miejscu.
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
+
+### G-2051 Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
+- Ważność: S2 · Zasięg: graczka w TPP z pięściami; od ADR-0125 4b2b1 także NPC bez broni przed ciosem i po nim
+- Opis: Klip fightIdle jest wypieczony bez hipsFrom stand, a poseFists nie stawia stóp na ziemi: kostki ok. 18 cm nad podłożem. U mężczyzn obrót postawy mnoży się z pochyleniem klipu stania i tułów leci w bok. W kucki stopy schodzą 4,6-5,6 cm pod ziemię. Arkusze ciosów z 23.12 (ganger, kaito, civilian).
+- Status: w naprawie (fix/postawy-walki)
+- Pakiet właściciela: engine (clips/fist-clips.ts, tools/animations)
+
+### G-2052 Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
+- Ważność: S3 · Zasięg: NPC trafiony w czasie własnego ciosu
+- Opis: startStagger w character-animation.ts zeruje rig.swing: dłoń strzelca przeskakuje 63-84 cm, głowa 17-52 cm. ADR-0125 „Przypadki brzegowe” chce wygaszenia jak przy zwykłym ciosie. Pomiar z weryfikacji 4b2b1, kopnięcie tak samo na main.
+- Status: w naprawie (fix/postawy-walki)
+- Pakiet właściciela: engine (character-animation.ts)
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
