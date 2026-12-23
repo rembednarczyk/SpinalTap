@@ -78,7 +78,8 @@ const deviceDefaults = { ...DEFAULT_SETTINGS, hints: !reference, reduceFlashes: 
 // The reference frame ignores saved settings so the NPR snapshot never depends on the profile.
 const settings = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
 const quality = boot.quality ?? settings.quality;
-const stage = new Stage(canvas, { reference, quality });
+const renderQuality = quality;
+const stage = new Stage(canvas, { reference, quality: renderQuality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
 // the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
 // Lublin is drawn to the horizon from the map (ADR-0045): no far city of the old streets.
@@ -98,7 +99,7 @@ const renderer = new BabylonRenderer(stage, {
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
 
 // The character menu's 3D preview: a second scene on the same engine and canvas (ADR-0015).
-const preview = new PreviewStage(stage.engine, canvas, { quality });
+const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality });
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.
@@ -152,8 +153,7 @@ const session = new GameSession({
   // The crowd follows the graphics quality (ADR-0041), the traffic the crowd (ADR-0050), the sky the run's seed and
   // clock (ADR-0112), unless the address says otherwise.
   crowd: boot.crowd ?? quality,
-  ...(boot.traffic ? { traffic: boot.traffic } : {}),
-  ...(boot.weather ? { weather: boot.weather } : {}),
+  ...(boot.traffic ? { traffic: boot.traffic } : {}), ...(boot.weather ? { weather: boot.weather } : {}),
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
   // The GPS route's search in a slice of each frame (ADR-0115 B3); the reference frame finds it at once, the same in every run.
   ...(reference ? {} : { workClock: browserClock }),
