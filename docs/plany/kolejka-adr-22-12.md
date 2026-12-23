@@ -15,6 +15,8 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 - **H4 zrobione 23.12 (#2038):** cztery moduły, siatka 15 zapisów krok po kroku. Dług na później: to samo zerowanie „nowej drogi” jednostki jest napisane trzy razy (`police-stages.ts`, `police-pursuit.ts`, `police-block.ts`); siatka nie widzi jazdy bez załogi (dokłada ją H5) ani ustawienia blokady z drugiej strony (`lineUp(..., false)`).
 - **H5 zrobione 23.12 (#2044):** `traffic-system.ts` 785 → 57 linii, pięć modułów, siatka 23 scen; `pushOut` czeka w `traffic-push.ts` na 0136 E1. Otwarte: G-2036, G-2037.
 - **0132 E3 zrobione 23.12 (#2045):** karta Moriego z liczbami głowy; E3b (głowa) w toku.
+- **0143 P1 w main za `?look=` 23.12 (#2048), etap nie zamknięty:** przed P2 zostają migotanie w ruchu (10,8 → 12,6% pikseli), udział cieni (nocą do −0,9 pkt, w dzień 8,2 → 3,4% na oczach gracza) i przerywana kreska na ramie drzwi Ramen. Cienie poprawia P1b.
+- **Koszt miasta na telefonie (23.12):** pierwsze wolne miejsce poza generatorem bierze próba, która jednym adresem mierzy na telefonie koszt cienia, kreski, efektów, mebli i symulacji (ADR-0079 §3, G-2042). Od wyniku zależy, co odchudzamy.
 - **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. H2, H7, H11, H12, H13 i H15 dzielimy, gdy blokują zaplanowaną pracę (zgoda 23.12).
 - **Glitche obok:** G-1391 odblokowuje H4, 0116 6l i 0131 5a; G-079 odblokowuje 0062 D1 i 0111 3e; G-1982 odblokowuje 0107 E4b.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u.
