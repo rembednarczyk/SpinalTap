@@ -48,6 +48,12 @@ class Glb:
             out[rows] = self._plain(a['componentType'], width, s['count'], what['bufferView'], what.get('byteOffset', 0))
         return out
 
+    def limit(self, i):
+        """The accessor's least and most, where it states them, read again from the data as it stands (glTF 2.0 asks for the exact ones)."""
+        a = self.json['accessors'][i]
+        if 'min' in a:
+            a['min'], a['max'] = (f(0).tolist() for x in [self.array(i)] for f in (x.min, x.max))
+
     def image(self, material):
         """The bytes of a material's picture."""
         t = self.json['materials'][material]['pbrMetallicRoughness']['baseColorTexture']['index']

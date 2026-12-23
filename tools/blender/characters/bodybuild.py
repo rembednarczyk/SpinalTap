@@ -75,7 +75,7 @@ def solve(body, uklad, skin, plain, x):
 
 
 def overwrite(blob, glb, accessor, rows):
-    """The accessor's rows written over the old ones, and its limits in the JSON."""
+    """The accessor's rows written over the old ones."""
     a = glb.json['accessors'][accessor]
     v = glb.json['bufferViews'][a['bufferView']]
     assert 'sparse' not in a and a['componentType'] == 5126 and rows.shape == (a['count'], 3)
@@ -85,8 +85,11 @@ def overwrite(blob, glb, accessor, rows):
     start, stride = v.get('byteOffset', 0) + a.get('byteOffset', 0), v.get('byteStride', 12)
     where = start + np.arange(len(rows))[:, None] * stride + np.arange(12)
     blob[where] = rows.view(np.uint8).reshape(len(rows), 12)
-    if 'min' in a:
-        a['min'], a['max'] = ([float(c) for c in f(0)] for f in (rows.min, rows.max))
+
+
+def places_of(glb):
+    """The accessors of points and of the expressions' steps: the ones that state their limits."""
+    return {at['POSITION'] for m in glb.json['meshes'] for q in m['primitives'] for at in (q['attributes'], *q.get('targets', ()))}
 
 
 def resize_faces(blob, glb, k):
@@ -100,7 +103,6 @@ def resize_faces(blob, glb, k):
         part = slice(start, start + own['count'] * 12)
         assert a['componentType'] == 5126 and 'byteStride' not in glb.json['bufferViews'][own['bufferView']]
         blob[part] = np.frombuffer((np.frombuffer(blob[part].tobytes(), '<f4') * np.float32(k)).tobytes(), np.uint8)
-        a['min'], a['max'] = ([c * k for c in a[e]] for e in ('min', 'max'))
 
 
 def move_bones(blob, glb, pole, skin):
@@ -161,6 +163,7 @@ def build(cialo, base=None):
     pole = solve(template, uklad, skin, plain, x)
     glb = Glb(base) if base else template.glb
     cut = basewear.Kroj(basewear.Skora(template, uklad)) if cialo.get('ubranie') == 'podstawowe' else None
+    was = glb.bin
     blob, least = moved(glb, pole, skin)
     if least <= 0:
         raise ValueError(f'ciało: pole składa skórę albo ubranie w sobie (objętość {least:.2f})')
@@ -168,6 +171,9 @@ def build(cialo, base=None):
     if cut:
         body = bodymeasure.Cialo(glb)
         glb.bin = basewear.wear(body, Uklad(body.joints), cut, lambda p: pole(p, skin))
+    if glb.bin != was:
+        for accessor in sorted(places_of(glb)):
+            glb.limit(accessor)
     return pack(glb.json, glb.bin, glb.raw), pole
 
 

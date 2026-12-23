@@ -110,6 +110,29 @@ class Files(unittest.TestCase):
             self.assertGreaterEqual(seen, 6, k)  # the face and the hair
             self.assertGreater(touched, 0, k)
 
+    def test_every_stated_limit_is_the_datas_own(self):
+        for k, glb in {**self.glb, **{t: Glb(p) for t, p in self.suited.items()}}.items():
+            points = {at['POSITION'] for m in glb.json['meshes'] for q in m['primitives'] for at in (q['attributes'], *q.get('targets', ()))}
+            stated = {i for i, a in enumerate(glb.json['accessors']) if 'min' in a}
+            self.assertEqual(points - stated, set(), k)  # glTF 2.0 asks for them on every POSITION
+            for i in stated:
+                rows = glb.array(i)
+                self.assertEqual([glb.json['accessors'][i][e] for e in ('min', 'max')], [rows.min(0).tolist(), rows.max(0).tolist()], (k, i))
+
+    def test_the_faces_expressions_grow_with_the_head(self):
+        for k, glb in self.glb.items():
+            old, x = Glb(TEMPLATE[self.card[k]['cialo']['szablon']]), karta.wymiary(self.card[k]['cialo'])
+            head = (x['wzrost'] / karta.szablon(self.card[k]['cialo'])['wzrost']) ** .5  # bodywarp.HEAD
+            seen = 0
+            for m, was in zip(glb.json['meshes'], old.json['meshes'], strict=True):
+                for q, o in zip(m['primitives'], was['primitives']):
+                    for now, before in zip(q.get('targets', ()), o.get('targets', ()), strict=True):
+                        a, b = glb.array(now['POSITION']), old.array(before['POSITION']).astype(float)
+                        self.assertGreater(np.abs(b).max(), 1e-3)
+                        self.assertLess(np.abs(a - b * head).max(), 1e-7, (k, now))
+                        seen += 1
+            self.assertGreaterEqual(seen, 6, k)
+
     def test_the_inverse_binds_undo_the_bones(self):
         for k, glb in self.glb.items():
             at = places(glb)
