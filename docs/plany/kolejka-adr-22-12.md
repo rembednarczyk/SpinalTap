@@ -9,7 +9,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 - Rozmiary: S mały, M średni, L duży PR; ocena z kodu, nie w dniach.
 
 ## Zasady wspólne
-- **Wersja zapisu.** Na main jest 69. Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
+- **Wersja zapisu.** Na main jest 70 (23.12). Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
 - **Złoty hash (od 23.12 zgoda ogólna na przyjęte zmiany i naprawy z rejestru, `docs/decyzje.md`).** Wcześniej: Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
 - **H4 zrobione 23.12 (#2038):** cztery moduły, siatka 15 zapisów krok po kroku. Dług na później: to samo zerowanie „nowej drogi” jednostki jest napisane trzy razy (`police-stages.ts`, `police-pursuit.ts`, `police-block.ts`); siatka nie widzi jazdy bez załogi (dokłada ją H5) ani ustawienia blokady z drugiej strony (`lineUp(..., false)`).
 - **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. H2, H7, H11, H12, H13 i H15 dzielimy, gdy blokują zaplanowaną pracę (zgoda 23.12).
@@ -222,13 +222,15 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 195 | luźne | backlog, bywalcy PR 3 | pięć ostatnich osób z planem dnia | M | PR 1 | sim i `narrative` |
 
 ## Co blokuje użytkownik
-- **Decyzje:** przyciski pada (0107 E4f), rozmowa o H4 i H5.
+- **Decyzje:** wybór wariantu Bramy Krakowskiej po próbie (0143); czy kapsuła na Jezuickiej staje się mieszkaniem Seki (rekomendacja: tak, po klinice i Koi, `pomysly-23-12/pokoje.md`).
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).
 
 ## Dopisane 23.12 (decyzja użytkownika, za rzeczami umówionymi)
-- „Poprzednio” na ekranie wczytania (0057), zawsze z dziennika, bez nowych pól zapisu.
-- Uraza gangu w dzielnicy na ekranie (0141, razem z E1).
-- Cicha trasa w GPS, omija kamery i patrole (0106).
-- Pokoje pamiętające ślady działań (0099, po W8).
+Projekty po krytyce (23.12) leżą w `docs/plany/pomysly-23-12/`. Żaden nie zmienia zapisu ani złotego hasha.
+- **„Poprzednio”** (0057, `poprzednio.md`): 2 PR-y (ui, app). Drugi po H1 P4 i nie obok 0057 E2a, te same pliki wczytywania.
+- **Uraza gangu** (0141, `uraza.md`): 3 PR-y, pierwszy razem z 0141 E1 i dopiskiem w ADR-ze (`GangVerdictGiven`, znaczenie `gang_hostile`).
+- **Cicha trasa** (0106, `cicha-trasa.md`): 3 PR-y, po 0106 E5a i E5b, przed E6b. Po PR 1 pomiar; poniżej 20% par z lepszą drogą reszta nie powstaje.
+- **Pokoje, które pamiętają** (0099, `pokoje.md`): klinika i Koi, po W8, H1 K4 i H6; kapsuła czeka na odpowiedź użytkownika.
+- **Kolizje:** cicha trasa i uraza zmieniają ten sam panel mapy (także 0107 E4e), „Poprzednio” i uraza ten sam typ komunikatu; robić po kolei.

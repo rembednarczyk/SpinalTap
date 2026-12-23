@@ -1,0 +1,240 @@
+{
+  "opis": "Nakrycia głowy (G-2027, G-2028, G-2029, G-2030, G-2031)",
+  "testy": [
+    "packages/engine/test/hats-in-view.test.ts",
+    "packages/engine/test/hair-under.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "skaner: całe włosy zamiast cięcia",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "meshes.map((m) => standIns.get(m) ?? m)",
+      "zamiana": "[...meshes]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skaner: cięcie zostaje po zdjęciu",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "      standIns.delete(m);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcie bierze obrys skanera",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "  mesh.isPickable = false;\n",
+      "zamiana": "  mesh.isPickable = false;\n  mesh.renderOutline = hair.renderOutline;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "włosy nie wracają",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "if (!m.isDisposed()) m.setEnabled(true);",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcie niezwolnione",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "for (const m of c.rest) m.dispose();",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "cięcie liczone za każdym razem",
+      "plik": "packages/engine/src/renderer/hair-under.ts",
+      "tekst": "    known.set(shell, left);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zanikanie: ekwipunek pełny",
+      "plik": "packages/engine/src/renderer/character-kit.ts",
+      "tekst": "      fadeWithFigure(meshes);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zanikanie: model pełny",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "      fadeWithFigure([m]);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zanikanie pamiętane po końcu",
+      "plik": "packages/engine/src/npr/body-dither.ts",
+      "tekst": "  else faded.delete(root);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czapka zostaje pod hełmem",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "    if (hat) model?.hat?.show(false);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "czapka nie wraca",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "((hat ? null : model?.hat?.show(true)) ?? [])",
+      "zamiana": "[]",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "okulary znikają z czapką",
+      "plik": "packages/engine/src/renderer/model-accessories.ts",
+      "tekst": "id === \"cap\" || id === \"headscarf\"",
+      "zamiana": "id === \"cap\" || id === \"headscarf\" || id === \"glasses\"",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "chusta w rozmiarze wzrostu",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "      if (scarf) mesh.scaling.setAll(scarf.size);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "chusta bez cięcia włosów",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "on ? scarf : null",
+      "zamiana": "null",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "włosy chusty po odejściu modelu",
+      "plik": "packages/engine/src/renderer/model-dress.ts",
+      "tekst": "      for (const m of worn) hair.drop(m);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "hełm w rozmiarze wzrostu",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "size: fit.size * scale || otherwise",
+      "zamiana": "size: otherwise",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skala figury pominięta",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "size: fit.size * scale || otherwise",
+      "zamiana": "size: fit.size || otherwise",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "rozmiar zapasowy pominięty",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "if (!key) return { anchor, shell, size: otherwise, back: 1 };",
+      "zamiana": "if (!key) return { anchor, shell, size: 1, back: 1 };",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "głowa mierzona za każdym razem",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "    known.set(shell, fit);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tył skorupy bez dosunięcia",
+      "plik": "packages/engine/src/renderer/garment-addons.ts",
+      "tekst": "  snug: true,\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tył bez ograniczenia do 1",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "return Math.min(1, need);",
+      "zamiana": "return need;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tył dosunięty bez nowego rozmiaru",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "      size = sizeFor(shell, back, skin);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "siatka hełmu bez dosunięcia",
+      "plik": "packages/engine/src/renderer/garment-dress.ts",
+      "tekst": "            drawInBack(mesh, hat, spec.model.at, spec.model.size);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "dosunięcie o połowę mniejsze",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "(ahead * (back - 1)) / size",
+      "zamiana": "(ahead * (back - 1)) / (2 * size)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SPARE ×0,5",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "const SPARE = 0.003;",
+      "zamiana": "const SPARE = 0.0015;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SPARE ×3",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "const SPARE = 0.003;",
+      "zamiana": "const SPARE = 0.009;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RIM_INSIDE ×0,5",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "const RIM_INSIDE = 0.0013;",
+      "zamiana": "const RIM_INSIDE = 0.00065;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "RIM_INSIDE ×3",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "const RIM_INSIDE = 0.0013;",
+      "zamiana": "const RIM_INSIDE = 0.0039;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "HAIR_ROOM ×0,5",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "const HAIR_ROOM = 0.008;",
+      "zamiana": "const HAIR_ROOM = 0.004;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "HAIR_ROOM ×3",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "const HAIR_ROOM = 0.008;",
+      "zamiana": "const HAIR_ROOM = 0.024;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek tyłu: a/2 → a/4",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "Math.abs(x) > a / 2",
+      "zamiana": "Math.abs(x) > a / 4",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek tyłu: a/2 → a",
+      "plik": "packages/engine/src/renderer/hat-shell.ts",
+      "tekst": "Math.abs(x) > a / 2",
+      "zamiana": "Math.abs(x) > a",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "broń upuszczona zostaje w kropkach",
+      "plik": "packages/engine/src/renderer/loadout.ts",
+      "tekst": "    fadeFigure(held.node, 0);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    }
+  ]
+}

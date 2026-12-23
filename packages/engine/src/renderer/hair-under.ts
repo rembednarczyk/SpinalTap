@@ -1,4 +1,5 @@
-import { type AbstractMesh, type Bone, Matrix, type Mesh, MeshClass, type Scene, type TransformNode, Vector3, VertexBuffer } from "../babylon";
+import { type AbstractMesh, Matrix, type Mesh, MeshClass, type Scene, Vector3, VertexBuffer } from "../babylon";
+import { type Hat, overRim, toHead } from "./hat-shell";
 import { toonSourceOf } from "./model-library";
 import { blendSkin } from "./model-shell-clip";
 
@@ -7,35 +8,19 @@ import { blendSkin } from "./model-shell-clip";
  * helmet, front and top. While one is worn the hair is drawn by meshes of its own, cut along the rim:
  * the instances of a file share the hair's buffers, so the hair itself is only switched off.
  */
-export interface Hat {
-  readonly mesh: Mesh;
-  /** The height over the rim of a point in the hat's own space: the hair over it is not drawn. */
-  readonly overRim: (p: Vector3) => number;
-}
+
+/** The mesh drawing the cut part of a hair mesh, by the hair it stands in for. */
+const standIns = new WeakMap<AbstractMesh, Mesh>();
+
+/** A model's meshes as they are drawn: the hair cut to a hat in place of the whole hair (the scanner, G-2030). */
+export const drawnMeshes = (meshes: readonly AbstractMesh[]): AbstractMesh[] => meshes.map((m) => standIns.get(m) ?? m);
 
 interface CutHair {
   readonly meshes: readonly AbstractMesh[];
-  readonly overRim: Hat["overRim"];
+  readonly shell: Hat["shell"];
   readonly hidden: readonly Mesh[];
   readonly rest: readonly Mesh[];
 }
-
-/**
- * From a skinned mesh's vertices to the hat, as both hang on the head bone. By the bind pose and not by
- * the pose of the moment: the strands swing on bones of their own and a hat goes on in the middle of a run too.
- */
-const toHat = (hat: Mesh, bones: readonly Bone[]): Matrix | null => {
-  const chain: TransformNode[] = [hat];
-  let head: Bone | undefined;
-  for (let n = hat.parent as TransformNode | null; n && !head; n = n.parent as TransformNode | null) {
-    chain.unshift(n);
-    head = bones.find((b) => b.getTransformNode() === n);
-  }
-  if (!head) return null;
-  // Top down, so all of them are of one moment.
-  for (const n of chain) n.computeWorldMatrix(true);
-  return head.getAbsoluteInverseBindMatrix().multiply(chain[0]!.getWorldMatrix()).multiply(Matrix.Invert(hat.getWorldMatrix()));
-};
 
 const PLAIN = [
   [VertexBuffer.PositionKind, 3],
@@ -96,12 +81,21 @@ const skinOf = (hair: Mesh, { a, b, share }: Points): [Float32Array, Float32Arra
   return [bones, shares];
 };
 
-/** The part of one hair mesh below the rim, on its skeleton, place and material; null when none is left. */
-const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike<number>): Mesh | null => {
+/** What is left of one hair mesh below the rim; no indices when nothing is. */
+interface Below {
+  readonly vertices: readonly (readonly [kind: string, data: Float32Array, size: number])[];
+  readonly indices: number[];
+}
+
+/** The part of one hair mesh below the rim, by its vertices' heights over it. */
+const below = (hair: Mesh, idx: ArrayLike<number>, over: ArrayLike<number>): Below => {
   const points = cutAlong(idx, over);
   const skin = skinOf(hair, points);
-  if (!skin || points.indices.length === 0) return null;
-  const mesh = new MeshClass(`${hair.name}-under`, scene);
+  if (!skin) return { vertices: [], indices: [] };
+  const vertices: [string, Float32Array, number][] = [
+    [VertexBuffer.MatricesIndicesKind, skin[0], 4],
+    [VertexBuffer.MatricesWeightsKind, skin[1], 4],
+  ];
   for (const [kind, size] of PLAIN) {
     const from = hair.getVerticesData(kind);
     if (!from) continue;
@@ -110,11 +104,16 @@ const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike
       const [w, share] = [points.b[i]!, points.share[i]!];
       for (let k = 0; k < size; k++) to[i * size + k] = from[v * size + k]! * (1 - share) + from[w * size + k]! * share;
     });
-    mesh.setVerticesData(kind, to, false, size);
+    vertices.push([kind, to, size]);
   }
-  mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, skin[0], false, 4);
-  mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, skin[1], false, 4);
-  mesh.setIndices(points.indices);
+  return { vertices, indices: points.indices };
+};
+
+/** Draws the cut hair on the skeleton, place and material of the whole. */
+const draw = (scene: Scene, hair: Mesh, { vertices, indices }: Below): Mesh => {
+  const mesh = new MeshClass(`${hair.name}-under`, scene);
+  for (const [kind, data, size] of vertices) mesh.setVerticesData(kind, data, false, size);
+  mesh.setIndices(indices);
   mesh.numBoneInfluencers = 4;
   mesh.skeleton = hair.skeleton;
   // The figure's own meshes face the other way about from a new one, in the same mirrored root.
@@ -126,30 +125,50 @@ const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike
   mesh.scaling.copyFrom(hair.scaling);
   mesh.material = hair.material;
   mesh.metadata = hair.metadata as unknown;
-  mesh.renderOutline = hair.renderOutline;
-  mesh.outlineColor = hair.outlineColor;
-  mesh.outlineWidth = hair.outlineWidth;
+  // No outline taken over: the game's models draw none, so what the hair has now is the scanner's and goes with it (G-2030).
   mesh.isPickable = false;
   return mesh;
 };
 
-const cut = (scene: Scene, { mesh: hat, overRim }: Hat, meshes: readonly AbstractMesh[]): CutHair => {
+/**
+ * The cuts made, by the indices of the hair, which every figure of its file shares, as it does the cut's
+ * vertices: a hat sits the same on all of them (`fitHat`). Null for hair wholly below the rim.
+ */
+const cuts = new WeakMap<object, Map<Hat["shell"], Below | null>>();
+
+const cutOf = (hair: Mesh, { anchor, shell, size }: Hat): Below | null => {
+  const idx = hair.getIndices();
+  if (!idx) return null;
+  const known = cuts.get(idx) ?? new Map<Hat["shell"], Below | null>();
+  cuts.set(idx, known);
+  let left = known.get(shell);
+  if (left === undefined) {
+    const at = hair.getVerticesData(VertexBuffer.PositionKind);
+    const place = hair.skeleton && toHead(anchor, hair.skeleton.bones)?.multiply(Matrix.Scaling(1 / size, 1 / size, 1 / size));
+    if (!place || !at) return null;
+    const [heightOver, p] = [overRim(shell), Vector3.Zero()];
+    const over = Float32Array.from({ length: at.length / 3 }, (_, v) => heightOver(Vector3.TransformCoordinatesFromFloatsToRef(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!, place, p)));
+    // A file's parts share one vertex buffer: only this part's own vertices count.
+    left = idx.some((v) => over[v]! > 0) ? below(hair, idx, over) : null;
+    known.set(shell, left);
+  }
+  return left;
+};
+
+const cut = (scene: Scene, hat: Hat, meshes: readonly AbstractMesh[]): CutHair => {
   const [hidden, rest]: [Mesh[], Mesh[]] = [[], []];
-  const p = Vector3.Zero();
   for (const m of meshes) {
     if (!(m instanceof MeshClass) || toonSourceOf(m)?.source.part !== "hair" || !m.isEnabled(false)) continue;
-    const place = m.skeleton && toHat(hat, m.skeleton.bones);
-    const [at, idx] = [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()];
-    if (!place || !at || !idx) continue;
-    const over = Float32Array.from({ length: at.length / 3 }, (_, v) => overRim(Vector3.TransformCoordinatesFromFloatsToRef(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!, place, p)));
-    // A file's parts share one vertex buffer: only this part's own vertices count.
-    if (!idx.some((v) => over[v]! > 0)) continue;
-    const left = below(scene, m, idx, over);
+    const left = cutOf(m, hat);
+    if (!left) continue;
     m.setEnabled(false);
     hidden.push(m);
-    if (left) rest.push(left);
+    if (left.indices.length === 0) continue;
+    const mesh = draw(scene, m, left);
+    standIns.set(m, mesh);
+    rest.push(mesh);
   }
-  return { meshes, overRim, hidden, rest };
+  return { meshes, shell: hat.shell, hidden, rest };
 };
 
 /** Every character whose hair is cut to a hat now, a part of `GarmentDresser`. */
@@ -164,7 +183,7 @@ export class HairUnderHats {
    */
   sync(who: object, hat: Hat | null, meshes: readonly AbstractMesh[] | null): readonly Mesh[] {
     const had = this.worn.get(who);
-    if (had && hat && had.meshes === meshes && had.overRim === hat.overRim) return had.rest;
+    if (had && hat && had.meshes === meshes && had.shell === hat.shell) return had.rest;
     this.drop(who);
     if (!hat || !meshes) return [];
     const now = cut(this.scene, hat, meshes);
@@ -177,7 +196,10 @@ export class HairUnderHats {
     const c = this.worn.get(who);
     if (!c) return;
     this.worn.delete(who);
-    for (const m of c.hidden) if (!m.isDisposed()) m.setEnabled(true);
+    for (const m of c.hidden) {
+      standIns.delete(m);
+      if (!m.isDisposed()) m.setEnabled(true);
+    }
     // The material and the skeleton stay: they are the hair's own.
     for (const m of c.rest) m.dispose();
   }
