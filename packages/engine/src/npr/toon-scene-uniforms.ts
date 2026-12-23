@@ -47,8 +47,11 @@ export class ToonSceneUniforms {
     m.setFloat("fogDensity", r.fogDensity);
   }
 
-  setShadow(shadow: ShadowBinding | null): void {
+  /** The shadow in place of the last one, which it returns. */
+  setShadow(shadow: ShadowBinding | null): ShadowBinding | null {
+    const was = this.shadow;
     this.shadow = shadow;
+    return was;
   }
 
   /** False without a shadow: there is no matrix to move. */
