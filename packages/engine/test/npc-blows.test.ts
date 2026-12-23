@@ -5,7 +5,8 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine, startReload, startSwing } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
-import { blowEase, npcImpactOf, npcBlowClip, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
+import { npcImpactOf, npcBlowClip, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
+import { npcBlowEase } from "../src/renderer/clips/move-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 
 /*
@@ -89,8 +90,8 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
     const out = thrown(figure(name, fists), n);
     // Drawn back first, so the blow can be read: the way out is from there.
     const start = out.indexOf(Math.min(...out.slice(0, Math.round(0.3 / DT))));
-    // Before the blow gives way to the pose under it.
-    const way = out.slice(start, Math.round((WINDUP + RECOVERY - 0.08) / DT));
+    // Till half way through the recovery: then the pose under it takes over.
+    const way = out.slice(start, Math.round((WINDUP + RECOVERY / 2) / DT));
     const most = Math.max(...way);
     expect(most).toBeGreaterThan(way[0]! + 0.25);
     // Within a frame of the windup's end at the 2 cm flat top of its way.
@@ -116,14 +117,13 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
     }
   });
 
-  it("a blow is all in 0.08 s after its start and until 0.08 s before its end", () => {
-    const end = WINDUP + RECOVERY;
-    expect(blowEase(0, WINDUP, RECOVERY)).toBe(0);
-    expect(blowEase(0.07, WINDUP, RECOVERY)).toBeLessThan(1);
-    expect(blowEase(0.09, WINDUP, RECOVERY)).toBe(1);
-    expect(blowEase(end - 0.09, WINDUP, RECOVERY)).toBe(1);
-    expect(blowEase(end - 0.07, WINDUP, RECOVERY)).toBeLessThan(1);
-    expect(blowEase(end + 0.01, WINDUP, RECOVERY)).toBe(0);
+  it("a blow is all in 0.1 s after its start and gives way from the moment it lands", () => {
+    const ease = (t: number): number => npcBlowEase(t, WINDUP, RECOVERY);
+    expect([ease(0), ease(0.11), ease(WINDUP - 0.01), ease(WINDUP + RECOVERY)]).toEqual([0, 1, 1, expect.closeTo(0, 9)]);
+    expect(ease(0.09)).toBeLessThan(1);
+    expect(ease(WINDUP + 0.03)).toBeLessThan(1);
+    // Half way through the recovery he is half way up from the lunge.
+    expect(ease(WINDUP + RECOVERY / 2)).toBeCloseTo(0.5, 6);
   });
 });
 
@@ -133,8 +133,8 @@ describe("a gunner's punch with an empty gun (ADR-0125 4b2b1)", () => {
     const open = r.hands.fist[0] * r.hands.hold[0];
     blow(r, 0);
     while (r.swing!.elapsed < WINDUP) for (const g of [r, twin]) frame(g);
-    expect(r.hands.fist[0]).toBeCloseTo(1, 6);
-    expect(r.hands.hold[0]).toBeCloseTo(1, 6);
+    expect(r.hands.fist[0]).toBeGreaterThan(0.95);
+    expect(r.hands.hold[0]).toBeGreaterThan(0.95);
     expect(r.armR.rotation.x).toBeCloseTo(twin.armR.rotation.x, 3);
     expect(r.elbowR.rotation.x).toBeCloseTo(twin.elbowR.rotation.x, 3);
     while (r.swing) frame(r);

@@ -82,10 +82,7 @@ export const mostAt = (clip: BodyClip, by: (t: number) => number): number => {
 /** Seconds into the clip where the blow lands: the fist furthest ahead. */
 export const impactOf = (clip: BodyClip): number => mostAt(clip, (t) => reachOf(clip, t).ahead);
 /** The rig's shoulder out from the spine and up from the hips, and its arm's bones (m, `humanoid.ts`). */
-const SHOULDER = 0.19;
-const SHOULDER_UP = 0.52;
-const UPPER_ARM = 0.27;
-const FOREARM = 0.25;
+const ARM = { out: 0.19, up: 0.52, upper: 0.27, fore: 0.25 };
 /**
  * The same for an NPC's blow, whose hips and shoulders drive in with it (their own height is laid,
  * `hipsFrom` “stand”): the left fist furthest ahead of where the figure stands (m, the rig's bones).
@@ -93,8 +90,8 @@ const FOREARM = 0.25;
 export const npcImpactOf = (clip: BodyClip): number =>
   mostAt(clip, (t) => {
     const f = fightFrame(clip, t, false);
-    const from = new Vector3(-SHOULDER, SHOULDER_UP, 0);
-    for (const [at, long] of [[0, UPPER_ARM], [3, FOREARM]] as const) from.addInPlace(new Vector3(f.arms[at]!, f.arms[at + 1]!, f.arms[at + 2]!).scale(long));
+    const from = new Vector3(-ARM.out, ARM.up, 0);
+    for (const [at, long] of [[0, ARM.upper], [3, ARM.fore]] as const) from.addInPlace(new Vector3(f.arms[at]!, f.arms[at + 1]!, f.arms[at + 2]!).scale(long));
     return from.applyRotationQuaternion(f.chest).z + f.hips.z * RIG_LEG;
   });
 const IMPACT = new Map<BodyClip, number>([
@@ -118,10 +115,6 @@ const NPC_TURN = 3;
 
 /** The clip of an NPC's blow after `nth` others (ADR-0125 4b2b1): the simulation throws its first two strikes in turn, so the third blow is told by the count. */
 export const npcBlowClip = (nth: number): BodyClip => (nth % NPC_TURN === NPC_TURN - 1 ? BODY_CLIPS.npcHook : BODY_CLIPS.npcJab);
-
-/** How much of the figure a blow of the combo has `elapsed` seconds in: it eases in and out over the pose under it. */
-export const blowEase = (elapsed: number, windup: number, recovery: number): number =>
-  smooth(Math.max(0, Math.min(1, elapsed / EASE, (swingEnd(windup, recovery) - elapsed) / EASE)));
 
 /**
  * Where in its clip a swing is `elapsed` seconds in: the windup plays the LEAD before the blow
@@ -227,8 +220,10 @@ export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0
   const sw = rig.swing;
   // A heavy blow and a kick have clips of their own (`poseMove`), and so has an NPC's blow (`poseNpcBlow`).
   if (sw && !sw.move && sw.nth === undefined) {
+    const end = swingEnd(sw.windup, sw.recovery);
+    const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);
-    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * blowEase(sw.elapsed, sw.windup, sw.recovery), still, upright, false, 1, undefined, OVER_STANCE);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false, 1, undefined, OVER_STANCE);
   }
   return x;
 };

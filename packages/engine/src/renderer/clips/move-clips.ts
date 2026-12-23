@@ -6,7 +6,7 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
-import { blowEase, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
+import { fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
 
@@ -180,6 +180,10 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   return x;
 };
 
+/** How much of the figure an NPC's blow has `elapsed` seconds in: he lunges into it, so it gives way over the whole recovery, not at its end. */
+export const npcBlowEase = (elapsed: number, windup: number, recovery: number): number =>
+  smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));
+
 /**
  * An NPC's blow of the fists (ADR-0125 4b2b1, `npcBlowClip`) over its stance or its gunner's pose: a
  * gunner whose magazine ran dry throws it with the left fist off the gun, which the right hand keeps.
@@ -190,7 +194,7 @@ export const poseNpcBlow = (rig: CharacterRig, still: number, down: number): num
   if (!sw || sw.nth === undefined || rig.dying !== null) return 0;
   const free = (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   // A baton or a blade has clips of its own (`poseMelee`): `fightWeight` gives it none.
-  const w = blowEase(sw.elapsed, sw.windup, sw.recovery) * (rig.melee ? fightWeight(rig) : rig.aiming ? free : 0);
+  const w = npcBlowEase(sw.elapsed, sw.windup, sw.recovery) * (rig.melee ? fightWeight(rig) : rig.aiming ? free : 0);
   if (w < 1e-3) return 0;
   const clip = npcBlowClip(sw.nth);
   const x = layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w, still, 1 - Math.min(1, Math.max(0, down)), false, 1, undefined, { over: UPRIGHT, right: rig.melee ? 1 : 0 });
