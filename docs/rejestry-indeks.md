@@ -99,7 +99,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (906: ID · ważność · status · pakiet · tytuł)
+## Glitche (913: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1006,6 +1006,13 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
 - G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
+- G-2035 · S3 · zgłoszone · packages/engine · Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni w…
+- G-2036 · S4 · zgłoszone · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
+- G-2037 · S4 · zgłoszone · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
+- G-2038 · S4 · zgłoszone · e2e · Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustala…
+- G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
+- G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
+- G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
