@@ -53,12 +53,15 @@ describe("the fists' stance (G-2051)", () => {
     const f = figure(who, i, "fists", 0.1);
     f.rig.hurt = 1;
     play(f, [[2, 0, 0]], () => undefined);
+    const bent: number[] = [];
     play(f, [[4, 0, 0]], (t) => {
       onGround(f)(t);
       expect(Math.abs(facing(f.rig, f.rig.body))).toBeLessThan(60);
       expect(tilt(f.rig)).toBeLessThan(65);
-      expect(tilt(f.rig)).toBeGreaterThan(17);
+      bent.push(tilt(f.rig));
     });
+    // Unhurt the stance leans 19° on average, 21° at most.
+    expect(bent.reduce((a, b) => a + b) / bent.length).toBeGreaterThan(26);
   });
 
   it.each([
