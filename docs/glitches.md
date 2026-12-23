@@ -5999,6 +5999,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
+- Widać na ekranie (23.12, arkusze ciosów NPC 4b2b1): bez celowania tułów stoi obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM). Z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią z podkurczonymi nogami, także celując. Duża część przechyłu mężczyzn z G-2049 pochodzi stąd. Poprawić przed ADR-0125 4b2b2.
 
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny

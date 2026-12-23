@@ -81,10 +81,10 @@ Tylko obraz graczki i NPC: symulacja, zapis i złoty hash bez zmian.
 
 ## Etap 4b2b1 i 4b2c: ciosy NPC i G-1366 (23.12)
 Tylko obraz: symulacja, zapis i złoty hash bez zmian.
-1. **Klipy.** `npcJab` („Boxing” 0,1-0,7 s, lewy prosty), `npcHook` („Fist Fight A” 1,233-1,8 s, lewy sierp), `taunt` („Taunt” 0,35-2,45 s, 15 kl./s, dla 4b2b2). `body-clips.generated.ts` rośnie o 20,3 KB (budżet 45 KB), palce do 14 933 B po gzip (limit 15 000 B).
+1. **Klipy.** `npcJab` („Boxing” 0,1-0,7 s, lewy prosty), `npcHook` („Fist Fight A” 1,233-1,8 s, lewy sierp; na ekranie pięść idzie od prawej na zewnątrz, więc w dzienniku zmian to „zamach”), `taunt` („Taunt” 0,35-2,45 s, 15 kl./s, dla 4b2b2). `body-clips.generated.ts` rośnie o 20,3 KB (budżet 45 KB), palce do 14 933 B po gzip (limit 15 000 B).
 2. **Trzeci cios.** Symulacja rzuca NPC tylko ciosy 0 i 1 combo na zmianę, więc renderer liczy ciosy NPC (`Swing.nth`): dwa proste, potem sierp. Kopnięcie się nie liczy. Obrażenia każdego są równe, bo tak liczy je symulacja.
-3. **Chwila trafienia** jest mierzona z biodrami i barkiem (`npcImpactOf`), bo NPC robi wypad. Wchodzi w cios w 0,1 s, oddaje go od trafienia do końca powrotu, niższa stopa zostaje na ziemi.
-4. **Strzelec bez amunicji** bije lewą pięścią, prawa trzyma broń. Przerwane przeładowanie kończy się na ekranie w 0,25 s.
+3. **Chwila trafienia** jest mierzona z biodrami i barkiem (`npcImpactOf`), bo NPC robi wypad. Wchodzi w cios w 0,1 s, oddaje go od trafienia do końca powrotu. Niższa stopa stoi na ziemi także po dojściu i w ruchu: biodra klipu schodzą od razu, a nogi dopiero z zatrzymaniem, więc wysokość jest liczona ze stóp, a podskok klipu prostego (7 cm) schodzi na ziemię.
+4. **Strzelec bez amunicji** bije lewą pięścią, prawa trzyma broń. NPC w walce celuje cały czas (`aim` = 1), a cios skręca tułów o 52-72 stopnie, więc na czas ciosu broń schodzi do niskiej gotowości i wraca do celu z jego końcem. Przerwane przeładowanie kończy się na ekranie w 0,25 s.
 5. **Tłum z daleka** (`crowd-pose`) bez zmian: mieszkańcy tłumu nie biją, a walczący NPC jest zawsze pełną postacią.
 6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu.
 7. **Przed 4b2b2 (G-2049).** Postawa „Fight Idle” wisi: kostki 18 cm nad ziemią, a u mężczyzn klip stania pod nią dokłada przechył w bok. Cios stoi na ziemi, więc osiłek skakałby między nimi.
