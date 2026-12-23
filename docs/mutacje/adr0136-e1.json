@@ -260,8 +260,8 @@
   {
    "nazwa": "klin: bez dosunięcia do ściany",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
-   "tekst": "const p = at(free);",
-   "zamiana": "const p = at(0 * free);",
+   "tekst": "? slid : at(free);",
+   "zamiana": "? slid : from;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/sim/test/vehicle-wedge.test.ts"
