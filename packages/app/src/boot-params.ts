@@ -49,6 +49,8 @@ export interface BootParams {
    * until P3a is accepted. Null: the player's look.
    */
   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
+  /** `?tekstury=ktx2`: the characters' textures compressed in the graphics card (ADR-0076, the trial before stage 5b). */
+  readonly ktx2: boolean;
   /** `?tlum=`: the crowd's feasibility trial (T0), a developer's: a fixed place on the Rynek at 20:00. Null: the player's game. */
   readonly crowdTrial: CrowdTrialParams | null;
   /** `?audio=off`: the pure synth, no recorded sounds. */
@@ -113,6 +115,7 @@ export const bootParams = (search: string): BootParams => {
     telemetry: params.get("telemetry") === "1",
     models: models !== "off" && (models || !reference) ? (models ?? MODELS_MANIFEST) : null,
     look: lookOf(params.get("look")),
+    ktx2: params.get("tekstury") === "ktx2",
     crowdTrial,
     recordedAudio: params.get("audio") !== "off",
   };

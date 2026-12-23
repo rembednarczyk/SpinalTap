@@ -4,6 +4,7 @@ import { basename } from "node:path";
 import { chromium } from "@playwright/test";
 import type { CharacterModelSpec } from "@seki/engine";
 import { glbJson, partLabels } from "./glb.ts";
+import type { Ktx2Format } from "./args.ts";
 import type { FigureReport } from "./measure/report.ts";
 import type {} from "./page/main.ts";
 import type { Actor, Sheet } from "./sheets.ts";
@@ -24,6 +25,7 @@ export interface Job {
   readonly shading: string;
   readonly quality: string;
   readonly captions: boolean;
+  readonly ktx2: Ktx2Format | null;
 }
 
 export interface Outcome {
@@ -54,11 +56,20 @@ export const runPreview = async (job: Job): Promise<Outcome> => {
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     page.on("console", (m) => {
-      if ((m.type() === "warning" || m.type() === "error") && !USUAL.test(m.text())) said.push(m.text().slice(0, 400));
+      if ((m.type() === "warning" || m.type() === "error" || m.text().startsWith("[ktx2]")) && !USUAL.test(m.text())) said.push(m.text().slice(0, 400));
     });
     page.on("pageerror", (e) => said.push(`błąd strony: ${e.message}`));
+    // The engine takes ASTC when the card has both, and SwiftShader has both.
+    if (job.ktx2 === "bc7") {
+      await page.addInitScript(() => {
+        const own = WebGL2RenderingContext.prototype.getExtension as (this: WebGL2RenderingContext, name: string) => unknown;
+        WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+          return name.includes("astc") ? null : own.call(this, name);
+        } as typeof WebGL2RenderingContext.prototype.getExtension;
+      });
+    }
     await timed("strona", async () => {
-      await page.goto(`${server.url}/?quality=${job.quality}&shading=${job.shading}`);
+      await page.goto(`${server.url}/?quality=${job.quality}&shading=${job.shading}${job.ktx2 ? "&tekstury=ktx2" : ""}`);
       await page.waitForFunction(() => window.preview !== undefined, null, { timeout: 60_000 });
     });
     const files = Object.fromEntries(actors.map((a, i) => [a, { ...job.figures[a]!.spec, url: `${server.url}/plik/${i}/${basename(job.figures[a]!.path)}` }]));

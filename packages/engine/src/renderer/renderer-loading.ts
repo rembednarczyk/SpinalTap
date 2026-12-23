@@ -3,6 +3,8 @@ import type { BaseTexture, GeometryBufferRenderer } from "../babylon";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterViews } from "./character-views";
+import { modelBytesOf } from "./model-bytes";
+import { type Ktx2Source, compressedModelBytes } from "./model-ktx2";
 import type { CharacterModelManifest } from "./model-library";
 import { prepareMapContent } from "./mapcity/content-prep";
 import { frameSlice } from "./mapcity/frame-slice";
@@ -136,13 +138,20 @@ export class RendererLoading {
     this.deps.characters.setWeaponModels(manifest);
   }
 
+  /** Compressed textures of the character files (`?tekstury=ktx2`, ADR-0076); called before the first model is asked for. */
+  compressTextures(source: Ktx2Source): void {
+    const { engine } = this.deps.stage;
+    modelBytesOf(engine).source = compressedModelBytes(engine, source);
+  }
+
   /** Imported character models (models/manifest.json); characters on screen are dressed too. */
   setCharacterModels(manifest: CharacterModelManifest): void {
     this.deps.characters.setCharacterModels(manifest);
   }
 
-  /** The manifest once it arrives (ADR-0057): the loading screen waits for it, then for its files. */
-  loadCharacterModels(manifest: Promise<CharacterModelManifest>): void {
+  /** The manifest once it arrives (ADR-0057): the loading screen waits for it, then for its files (`ktx2`: with compressed textures). */
+  loadCharacterModels(manifest: Promise<CharacterModelManifest>, ktx2: Ktx2Source | null = null): void {
+    if (ktx2) this.compressTextures(ktx2);
     this.modelManifest = manifest.then((m) => Object.keys(m).length > 0 && this.setCharacterModels(m), () => {});
   }
 }

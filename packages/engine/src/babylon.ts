@@ -55,6 +55,9 @@ export const loadGltfPlugin = async (): Promise<void> => {
   await import("@babylonjs/loaders/glTF/2.0");
 };
 
+/** The KTX2 container, whose decoder's addresses the trial of compressed textures sets (ADR-0076); without it nobody loads this. */
+export const loadKtx2Container = async () => (await import("@babylonjs/core/Misc/khronosTextureContainer2")).KhronosTextureContainer2;
+
 import "@babylonjs/core/Rendering/outlineRenderer";
 import "@babylonjs/core/Rendering/geometryBufferRendererSceneComponent";
 import "@babylonjs/core/Shaders/ShadersInclude/instancesDeclaration";
