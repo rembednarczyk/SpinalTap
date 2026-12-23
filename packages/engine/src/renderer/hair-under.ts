@@ -13,6 +13,12 @@ export interface Hat {
   readonly overRim: (p: Vector3) => number;
 }
 
+/** The mesh drawing the cut part of a hair mesh, by the hair it stands in for. */
+const standIns = new WeakMap<AbstractMesh, Mesh>();
+
+/** A model's meshes as they are drawn: the hair cut to a hat in place of the whole hair (the scanner, G-2030). */
+export const drawnMeshes = (meshes: readonly AbstractMesh[]): AbstractMesh[] => meshes.map((m) => standIns.get(m) ?? m);
+
 interface CutHair {
   readonly meshes: readonly AbstractMesh[];
   readonly overRim: Hat["overRim"];
@@ -126,9 +132,7 @@ const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike
   mesh.scaling.copyFrom(hair.scaling);
   mesh.material = hair.material;
   mesh.metadata = hair.metadata as unknown;
-  mesh.renderOutline = hair.renderOutline;
-  mesh.outlineColor = hair.outlineColor;
-  mesh.outlineWidth = hair.outlineWidth;
+  // No outline taken over: the game's models draw none, so what the hair has now is the scanner's and goes with it (G-2030).
   mesh.isPickable = false;
   return mesh;
 };
@@ -147,7 +151,9 @@ const cut = (scene: Scene, { mesh: hat, overRim }: Hat, meshes: readonly Abstrac
     const left = below(scene, m, idx, over);
     m.setEnabled(false);
     hidden.push(m);
-    if (left) rest.push(left);
+    if (!left) continue;
+    standIns.set(m, left);
+    rest.push(left);
   }
   return { meshes, overRim, hidden, rest };
 };
@@ -177,7 +183,10 @@ export class HairUnderHats {
     const c = this.worn.get(who);
     if (!c) return;
     this.worn.delete(who);
-    for (const m of c.hidden) if (!m.isDisposed()) m.setEnabled(true);
+    for (const m of c.hidden) {
+      standIns.delete(m);
+      if (!m.isDisposed()) m.setEnabled(true);
+    }
     // The material and the skeleton stay: they are the hair's own.
     for (const m of c.rest) m.dispose();
   }

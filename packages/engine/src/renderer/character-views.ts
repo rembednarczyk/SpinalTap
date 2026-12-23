@@ -16,6 +16,7 @@ import { CharacterModels } from "./character-models";
 import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
+import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary } from "./model-library";
@@ -426,9 +427,12 @@ export class CharacterViews implements FxActors {
     if (v.rig.root.isEnabled() !== visible) v.rig.root.setEnabled(visible);
   }
 
-  /** Every character with its scan class; the meshes of the dressed model when there is one. */
+  /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => this.models.of(v.rig)?.model.meshes ?? v.rig.meshes);
+    for (const [id, v] of this.views) visit(id, v.scan, () => {
+        const model = this.models.of(v.rig)?.model;
+        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
+      });
   }
 
   /**
