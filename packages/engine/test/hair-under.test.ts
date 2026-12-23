@@ -272,9 +272,9 @@ describe("hair under a helmet (G-2015)", () => {
     };
     const [seki, kaito, long] = [await dressed(HAIR.seki), await dressed(HAIR.kaito), await dressed(HAIR.civilian)];
     const fit = (f: typeof seki) => fitHat(f.anchor, shell, f.model.meshes, 9);
-    // Seki's helmet stays: the size it had by her height and the back within 4 mm.
+    // Seki's helmet stays: the size it had by her height and the back within 4 mm, held by the hair beside its middle.
     expect(fit(seki).size).toBeCloseTo(0.902, 2);
-    expect(fit(seki).back).toBeGreaterThan(0.96);
+    expect(fit(seki).back).toBeGreaterThan(0.97);
     expect(fit(seki).back).toBeLessThan(1);
     // A head taller, with a skull of the same size and short hair at the nape.
     expect(fit(kaito).size).toBeCloseTo(0.904, 2);
