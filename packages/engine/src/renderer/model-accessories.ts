@@ -1,4 +1,5 @@
 import { Color3, type Mesh, MeshBuilder, MeshClass, type Scene, VertexBuffer } from "../babylon";
+import type { HatShell } from "./hat-shell";
 import type { AnchorBone } from "./model-rig";
 import type { Accessory, Worn } from "./model-variant";
 
@@ -96,13 +97,16 @@ const shawl: Part = (scene, name) => {
   return MeshClass.MergeMeshes([cone, ...ends], true, true)!;
 };
 
+/** The headscarf's shell (metres from the head bone): it is sized to the head and the hair is cut at its rim (G-2028). */
+export const SCARF: HatShell = { at: [0, 0.1, -0.025], half: [0.135, 0.125, 0.145], tilt: -0.55, slice: 0.66 };
+
 /**
- * A headscarf: a shell over the crown and the back of the hair, the forehead left free, two
+ * A headscarf: a shell over the crown and the back of the hair, down to the brows, two
  * flaps down the cheeks framing the face and a tail over the nape.
  */
 const headscarf: Part = (scene, name) => {
-  const shell = MeshBuilder.CreateSphere(`${name}-s`, { diameterX: 0.27, diameterY: 0.25, diameterZ: 0.29, segments: 12, slice: 0.66, sideOrientation: MeshClass.DOUBLESIDE }, scene);
-  at(shell, 0, 0.1, -0.025, -0.55);
+  const shell = MeshBuilder.CreateSphere(`${name}-s`, { diameterX: 2 * SCARF.half[0], diameterY: 2 * SCARF.half[1], diameterZ: 2 * SCARF.half[2], segments: 12, slice: SCARF.slice, sideOrientation: MeshClass.DOUBLESIDE }, scene);
+  at(shell, ...SCARF.at, SCARF.tilt);
   const tail = at(box(scene, `${name}-t`, 0.16, 0.2, 0.02), 0, -0.03, -0.13, 0.2);
   const flaps = [-0.11, 0.11].map((x, i) => at(box(scene, `${name}-f${i}`, 0.025, 0.14, 0.09), x, 0.01, 0.0, 0, 0, -x * 1.2));
   return MeshClass.MergeMeshes([shell, tail, ...flaps], true, true)!;

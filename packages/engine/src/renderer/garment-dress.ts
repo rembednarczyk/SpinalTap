@@ -129,7 +129,9 @@ export class GarmentDresser {
         list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
       }
     }
-    model?.hat?.show(hat === null);
-    this.onMeshes([...list.map((a) => a.mesh), ...this.hair.sync(rig, hat, model?.meshes ?? null)]);
+    // One hat at a time cuts the hair: the variant's own gives it back whole first, and takes it again after.
+    if (hat) model?.hat?.show(false);
+    const hair = this.hair.sync(rig, hat, model?.meshes ?? null);
+    this.onMeshes([...list.map((a) => a.mesh), ...hair, ...((hat ? null : model?.hat?.show(true)) ?? [])]);
   }
 }

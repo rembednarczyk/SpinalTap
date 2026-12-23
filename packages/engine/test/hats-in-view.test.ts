@@ -1,12 +1,13 @@
 import type { AppearanceDescriptor, EntityId, GarmentMeshId } from "@seki/core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { type AbstractMesh, Vector3 } from "../src/babylon";
+import { type AbstractMesh, Matrix, type TransformNode, Vector3 } from "../src/babylon";
 import type { CameraRig } from "../src/camera/camera-rig";
 import { ditherOf, fadeFigure } from "../src/npr/body-dither";
 import type { MoonShadow } from "../src/npr/moon-shadow";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
+import { SCARF } from "../src/renderer/model-accessories";
 import { backgroundLookOf, backgroundVariantOf } from "../src/renderer/model-variant";
 import { ScanHighlight } from "../src/renderer/scan-highlight";
 import { disposeModelScenes, modelScene, readModelFile, serveModels } from "./game-models";
@@ -171,5 +172,72 @@ describe("a cap of the model's variant under a helmet (G-2027)", () => {
     expect(worn(views)).toEqual({ hat: false, rest: true, meshes: 2 });
     views.setAppearance(GUARD, wearing());
     expect(worn(views)).toEqual({ hat: true, rest: true, meshes: 2 });
+  });
+});
+
+describe("a headscarf over the hair (G-2028)", () => {
+  const ID = 11;
+  const shown = (views: CharacterViews) => views.rigOf(ID)!.root.getChildMeshes(false).filter((m) => m.isEnabled() && m.getTotalVertices() > 0);
+  const scarfOf = (views: CharacterViews) => shown(views).find((m) => /-hat-head$/.test(m.name))!;
+
+  /** Of the skin and the hair a character draws over the scarf's rim: how far out each point is, 1 on the shell, and how high the hair goes. */
+  const under = (views: CharacterViews) => {
+    const scarf = scarfOf(views);
+    const fresh = (n: TransformNode): Matrix => {
+      if (n.parent) fresh(n.parent as TransformNode);
+      return n.computeWorldMatrix(true);
+    };
+    const toScarf = Matrix.Invert(fresh(scarf));
+    const { at, half, tilt, slice } = SCARF;
+    const rim = half[1] * Math.cos(Math.PI * slice);
+    const read = (part: string) =>
+      shown(views)
+        .filter((m) => toonSourceOf(m)?.source.part === part)
+        .flatMap((m) => {
+          const place = fresh(m).multiply(toScarf);
+          m.skeleton?.prepare(true);
+          const v = m.getPositionData(true, false)!;
+          return [...new Set(m.getIndices()!)].map((i) => {
+            const p = Vector3.TransformCoordinates(new Vector3(v[i * 3]!, v[i * 3 + 1]!, v[i * 3 + 2]!), place).subtractFromFloats(...at);
+            const [y, z] = [p.y * Math.cos(tilt) + p.z * Math.sin(tilt), p.z * Math.cos(tilt) - p.y * Math.sin(tilt)];
+            return { over: y - rim, out: Math.hypot(p.x / half[0], y / half[1], z / half[2]) };
+          });
+        });
+    const [skin, hair] = [read("skin").filter((p) => p.over > 0), read("hair")];
+    expect(skin.length).toBeGreaterThan(100);
+    return { skin: Math.max(...skin.map((p) => p.out)), hair: Math.max(...hair.map((p) => p.over)) };
+  };
+
+  it.each(["kiku", "setsuko"])("holds the head of %s, with no hair drawn over its rim", async (cast) => {
+    const { scene, views } = stage();
+    await spawn(views, ID, { kind: "npc", preset: "civilian", umbrella: false, cast } as Parameters<CharacterViews["spawn"]>[1]);
+    const { skin, hair } = under(views);
+    // The shell is drawn flat between its vertices, up to a hundredth inside its curve.
+    expect(skin).toBeLessThan(0.985);
+    expect(skin).toBeGreaterThan(0.96);
+    expect(hair).toBeLessThan(0.002);
+    expect(hair).toBeGreaterThan(0.0008);
+    // The model goes back to its pool with its own hair.
+    views.despawn(ID, false);
+    expect(scene.meshes.filter((m) => /-under$/.test(m.name))).toEqual([]);
+    await spawn(views, ID, { kind: "npc", preset: "civilian", umbrella: false, cast } as Parameters<CharacterViews["spawn"]>[1]);
+    expect(under(views)).toEqual({ skin, hair });
+  });
+
+  it("gives the hair to a helmet put over it and takes it back", async () => {
+    const { views } = stage({ ...GAME, pools: {}, ganger: { ...GAME.ganger!, dress: { accessories: ["headscarf"] } } } as CharacterModelManifest);
+    await spawn(views, ID, { kind: "enemy", preset: "ganger" });
+    const drawn = () => hairOf(views, ID).map((m) => m.getTotalIndices());
+    const scarf = drawn();
+    for (let i = 0; i < 2; i++) {
+      views.setAppearance(ID, wearing("helmet"));
+      expect(scarfOf(views)).toBeUndefined();
+      const helmet = drawn();
+      expect(helmet).toHaveLength(scarf.length);
+      expect(helmet).not.toEqual(scarf);
+      views.setAppearance(ID, wearing());
+      expect(scarfOf(views)).toBeDefined();
+      expect(drawn()).toEqual(scarf);
+    }
   });
 });
