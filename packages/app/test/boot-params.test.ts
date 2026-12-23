@@ -16,6 +16,7 @@ const PLAYER: BootParams = {
   cover: null,
   telemetry: false,
   models: "./models/manifest.json",
+  look: null,
   recordedAudio: true,
 };
 
@@ -58,5 +59,21 @@ describe("bootParams", () => {
     });
     expect(bootParams("?cover=high").cover).toBe("high");
     expect(bootParams("?models=").models).toBe("");
+  });
+
+  it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
+    const today = { ink: false, rooms: false, towers: false, facades: false };
+    expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
+    expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
+    expect(bootParams("?look=wieze").look).toEqual({ ...today, towers: true });
+    expect(bootParams("?look=wieze,kreska").look).toEqual({ ...today, ink: true, towers: true });
+    expect(bootParams("?look=elewacje").look).toEqual({ ...today, facades: true });
+    // The fronts of 2077 join `full` once P3a is accepted.
+    const full = { ink: true, rooms: true, towers: true, facades: false };
+    expect(bootParams("?look=full").look).toEqual(full);
+    expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
+    expect(bootParams("?reference&look=full").look).toEqual(full);
+    // Nothing it knows is the player's look, with no trial program at all.
+    for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
   });
 });

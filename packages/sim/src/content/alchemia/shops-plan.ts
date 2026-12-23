@@ -46,7 +46,7 @@ const P1_SHOPS: readonly ShopDef[] = [
   { id: "p1-n3", floor: "p1", rect: r(419.33, 425, 53, G.z1), front: "s", trade: "florist", state: "open", sign: "PLASTIFLORA", door: "r" },
   { id: "p1-e1", floor: "p1", rect: r(428, G.x1, 35.6, 40.2), front: "w", trade: "repair", state: "open", sign: "FIXPOINT" },
   { id: "p1-e2", floor: "p1", rect: r(428, G.x1, 40.2, 44.8), front: "w", trade: "synth-food", state: "shut", sign: "MEGABOX" },
-  { id: "p1-e3", floor: "p1", rect: r(428, G.x1, 44.8, 49.4), front: "w", trade: "implants", state: "open", sign: "NEUROTEK", door: "r" },
+  { id: "p1-e3", floor: "p1", rect: r(428, G.x1, 44.8, 49.4), front: "w", trade: "implants", state: "open", sign: "SPLOT", door: "r" },
   { id: "p1-s1", floor: "p1", rect: r(408, 412.2, G.z0, 37), front: "n", trade: "crypto", state: "open", sign: "BITKANTOR", door: "r" },
   { id: "p1-s2", floor: "p1", rect: r(414.8, MAIN_HALL.x0, G.z0, 37), front: "n", trade: "electronics", state: "open", sign: "VOLTAGE" },
   { id: "p1-s3", floor: "p1", rect: r(MAIN_HALL.x1, EAST_LOBBY_X, G.z0, 37), front: "n", trade: "clothing", state: "shut", sign: "SAKURA" },

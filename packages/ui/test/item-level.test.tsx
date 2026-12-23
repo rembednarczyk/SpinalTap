@@ -97,7 +97,7 @@ describe("the counter", () => {
     expect(offer().className).toContain("rarity--uncommon");
     expect(offer().querySelector(".shop__slot")?.textContent).toBe("Weapon · uncommon · Level 10");
     const price = stockPrice(stockEntry("oyaji", "oni44")!, shopTerms(30), 10);
-    expect(within(offer()).getByRole("button").textContent).toBe(`Buy · ${price.toLocaleString("en")} €$`);
+    expect(within(offer()).getByRole("button").textContent).toBe(`Buy · ${price.toLocaleString("en")}\u00a0zł`);
     // A mod has no level.
     expect(screen.getByTestId("stock-suppressor").querySelector(".shop__slot")?.textContent).toBe("Mod · common");
     polish(store);
@@ -108,6 +108,6 @@ describe("the counter", () => {
     const piece = { key: "i9", ref: { uid: "i9" }, defId: "oni44" as const, name: "item.oni44.name", category: "weapon" as const, rarity: "rare" as const, level: 7, qty: 1, condition: null, inUse: false };
     mount({ shopOpen: true, shopId: "oyaji", reputation: createReputation(), trade: { items: [piece], capacity: 24, freeCells: 20, weaponParts: 0 } });
     fireEvent.click(screen.getByTestId("shop-tab-sell"));
-    expect(screen.getByTestId("shop-sell-line").textContent).toMatch(/^Oni \.44rare · Level 7Sell · [\d,]+ €\$$/);
+    expect(screen.getByTestId("shop-sell-line").textContent).toMatch(/^Oni \.44rare · Level 7Sell · [\d,]+\u00a0zł$/);
   });
 });

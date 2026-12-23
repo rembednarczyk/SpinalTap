@@ -89,6 +89,7 @@ export const pl = {
   "help.medkit": "apteczka",
   "help.look": "rozglądanie",
   "help.panels": "ekwipunek / karta / dziennik / mapa",
+  "help.radio": "radio: następna stacja",
   "help.quickSave": "szybki zapis / odczyt",
   "help.pause": "pauza",
   // Key names.

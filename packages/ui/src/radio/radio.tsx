@@ -2,11 +2,15 @@ import { useEffect } from "react";
 import { RADIO_STATIONS } from "../store/ui-store";
 import { useRadioIntents, useUi } from "../use-ui";
 import { useT } from "../i18n/use-t";
+import { keyLabel } from "../menus/key-label";
 
-/** The radio key (ADR-0035): next station, then off; kept out of the key bindings (menus.RESERVED_KEYS). */
-export const RADIO_KEY = "KeyB";
+/**
+ * The radio key (ADR-0035): next station, then off; kept out of the key bindings (menus.RESERVED_KEYS).
+ * N since G-1982 (the user, 22.12): B is the car's horn, and one press did both.
+ */
+export const RADIO_KEY = "KeyN";
 
-/** B switches to the next station while playing with no panel on screen. */
+/** N switches to the next station while playing with no panel on screen. */
 export const RadioKey = () => {
   const intents = useRadioIntents();
   const free = useUi((s) => s.screen === "playing" && !s.controlBlocked);
@@ -21,8 +25,8 @@ export const RadioKey = () => {
   return null;
 };
 
-/** The radio in the phone: three stations and off, the one playing marked. */
-export const RadioTuner = () => {
+/** The radio in the phone: three stations and off, the one playing marked. A touch screen has no key to name. */
+export const RadioTuner = ({ touch = false }: { touch?: boolean }) => {
   const station = useUi((s) => s.settings.radioStation);
   const intents = useRadioIntents();
   const t = useT();
@@ -31,7 +35,13 @@ export const RadioTuner = () => {
   return (
     <section className="radio" aria-label={t("radio.title")} data-testid="radio-tuner">
       <h3 className="radio__title">
-        {t("radio.title")} <kbd>B</kbd>
+        {t("radio.title")}
+        {!touch && (
+          <>
+            {" "}
+            <kbd>{keyLabel(RADIO_KEY, t)}</kbd>
+          </>
+        )}
       </h3>
       <div className="radio__stations" role="radiogroup" aria-label={t("radio.station")}>
         {options.map((o) => (

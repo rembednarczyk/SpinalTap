@@ -54,7 +54,7 @@ Frakcja: ulica, korporacja (reklama i ekran nowego miasta na gotyckiej bramie).
 Gracz idzie deptakiem na wschód i wychodzi na Plac Łokietka. Przed nim, ok. 70 m dalej, wieża bramy z różowymi liniami, holo-zegarem i czerwonym światłem na iglicy, ekran „STARE MIASTO 旧市街” nad przedbramiem, pod nim ciemny łuk przejazdu z pasami skanera. Po lewej, 20 m na północ od łuku, budka z zapiekankami (455,8; −76,1). Wzrok ma iść na łuk: to jedyne przejście na Stare Miasto z deptaka.
 
 ### Postacie i miejsca
-- Skrytka za kontenerem (459,5; −99), przy reflektorze (461; −97): 60 €$, opatrunek, 2 yakitori, 2 złomu. Kładzie się z treścią Starego Miasta.
+- Skrytka za kontenerem (459,5; −99), przy reflektorze (461; −97): 60 zł, opatrunek, 2 yakitori, 2 złomu. Kładzie się z treścią Starego Miasta.
 - Posterunek `hebi-bramowa` przy ścianie na Bramowej (506; −71), ok. 30 m za wschodnim wylotem, za dnia pilnuje i pali; od 21:00 do 5:00 chodzi Bramową do Rynku (541; −52) i z powrotem do wylotu bramy (490; −84).
 - Hideo śpi w bramie przy (492; −80) od 2:00 do 7:30, 6 m od wylotu przejazdu.
 - Hina szuka kota na Placu Łokietka (428; −99), 9:00–18:00, raz (`enc_s7_neko`).

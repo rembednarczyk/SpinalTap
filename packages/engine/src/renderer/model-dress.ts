@@ -5,6 +5,7 @@ import type { CharacterRig } from "./character-rig";
 import { buildAccessories, buildCane, buildSkirt } from "./model-accessories";
 import { buildApron, buildVest } from "./model-apron";
 import { UPRIGHT, freshWorld, wearFigure } from "./model-figure";
+import { leggingsOn } from "./model-coverings";
 import { type ModelCloth, type ModelPart, toonSourceOf } from "./model-library";
 import { type AnchorBone, type HumanoidRetarget, normaliseBoneName } from "./model-rig";
 import type { ModelVariant } from "./model-variant";
@@ -55,14 +56,19 @@ const materialOf = (ctx: DressContext, mesh: AbstractMesh, v: ModelVariant, swap
   if (!src || !part || !src.source.texture) return null;
   const { preset, source } = src;
   switch (part) {
-    case "skin":
-      return v.skin ? ctx.materials.forImported(skinMultiplier(v.skin), source.texture, preset, source) : null;
+    case "skin": {
+      const leggings = v.leggings ? leggingsOn(mesh, v.leggings) : source.leggings;
+      if (!v.skin && leggings === source.leggings) return null;
+      return ctx.materials.forImported(v.skin ? skinMultiplier(v.skin) : source.base, source.texture, preset, { ...source, leggings });
+    }
     case "hair":
       return v.hair ? ctx.materials.forImported(v.hair, source.texture, preset, { ...source, tint: true }) : null;
     case "brow":
       return v.hair ? ctx.materials.forImported(v.hair, source.texture, preset, source) : null;
-    case "tie":
-      return v.tie ? ctx.materials.forImported(v.tie, source.texture, preset, { ...source, tint: true }) : null;
+    case "tie": {
+      const tie = v.tie ?? (source.family?.startsWith("M") ? v.necktie : null);
+      return tie ? ctx.materials.forImported(tie, source.texture, preset, { ...source, tint: true }) : null;
+    }
     case "torso":
     case "legs": {
       const colour = part === "torso" ? v.top : v.bottom;

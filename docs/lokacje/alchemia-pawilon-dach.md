@@ -18,7 +18,7 @@ Przed chwilą (cel sceny, §5): Ren rozpiął nową plandekę, bo w nocy przecie
 
 ## Przeznaczenie
 - Krok `meet_ren` zadania `m3_lustro`: rozmowa `ren_odagiri.first_meeting`, chip od Rena i wspomnienie `rooftop`. Potem powroty: `waiting`, `under_fire` w czasie zasadzki, `finale` po pokonaniu czyścicieli, a w akcie III po zakończeniu „hebi” trop do Zamku (`zrodlo_ren`).
-- Łup: torba Hebi `stash:targ-roof` (180 €$, 30 naboi 5,56, apteczka, kolimator holo), stawiana, gdy gracz podejdzie na 40 m (`loot-system.ts`), także przed aktem II.
+- Łup: torba Hebi `stash:targ-roof` (180 zł, 30 naboi 5,56, apteczka, kolimator holo), stawiana, gdy gracz podejdzie na 40 m (`loot-system.ts`), także przed aktem II.
 - **Wejście:** drabina na zachodniej ścianie zaplecza, stopa (424,1; −1,25) na T0 przy osi wejścia głównego, wyjście na dach (425,2; 3,85; −1,25). Attyka ma przerwę 1,3 m tylko przy głowicy drabiny.
 - **Ucieczka:** drabina z powrotem albo zeskok przez attykę (1,0 m) na chodnik Bajkowskiego lub deptak. Od szczytu skoku to ok. 5,5 m, czyli ok. 15 obrażeń przy `FALL_SAFE_HEIGHT` 4 m (`movement-system.ts`).
 - **Osłony:** attyka 1,0 m (osłona w kucaniu), słupki tablicy neonu.

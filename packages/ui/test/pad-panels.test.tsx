@@ -65,7 +65,7 @@ describe("the pad at a shop counter", () => {
     press("ArrowLeft");
     expect(focusedValue()).toBe(2);
     press("ArrowDown");
-    expect(document.activeElement?.textContent).toBe("Sell 2 · 24 €$");
+    expect(document.activeElement?.textContent).toBe("Sell 2 · 24\u00a0zł");
     press("Enter");
     expect(i.sellItem).toHaveBeenCalledWith({ stack: "scrap" }, 2);
     press("Escape");
@@ -117,7 +117,7 @@ const LOOT = {
   key: "loot:guard",
   owner: "ganger" as const,
   lines: [
-    { index: 0, kind: "eddies" as const, label: "€$", qty: 17, rarity: null },
+    { index: 0, kind: "eddies" as const, label: "zł", qty: 17, rarity: null },
     { index: 1, kind: "ammo" as const, label: "9 mm", qty: 9, rarity: null },
   ],
 };

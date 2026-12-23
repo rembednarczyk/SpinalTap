@@ -1,4 +1,4 @@
-# Gabinet wszczepów NEUROTEK (`alchemia-shop-p1-e3`)
+# Gabinet wszczepów SPLOT (`alchemia-shop-p1-e3`)
 
 Alchemia, P1, lokal p1-e3 (7,8 × 4,6 m), witryną na zachodnią stronę. Wnętrze w galerii (`within: alchemia-gallery`), osobne od 22.11 (`docs/zasady-lokacji.md` §12).
 

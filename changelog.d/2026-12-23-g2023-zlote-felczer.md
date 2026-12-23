@@ -1,0 +1,1 @@
+Waluta miasta to złote: kwoty stoją przed znakiem (1 240 zł) w portfelu, sklepach, metrze, zleceniach i torbach, po angielsku też. Kantory w Alchemii wymieniają na złote kredyty korporacji, a uliczny majster od wszczepów to felczer (po angielsku sawbones) (G-2023).

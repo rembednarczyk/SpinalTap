@@ -127,7 +127,7 @@ Liczby żyją w kodzie, szczegóły budowy w opisach PR-ów.
 
 ## Konsekwencje
 - Wróg w walce przestaje stać. Testy sesji i e2e, które zakładają wroga w stałym miejscu (np. strzał w nieruchomy cel po alarmie), mogą wymagać krokowania do stanu („wróg w paśmie”, „wróg w przerwie”) zamiast pozycji.
-- Walka trwa dłużej, więc zmienia się dochód na minutę zleceń bojowych (ADR-0018, ADR-0024, ADR-0082: pasmo ok. 215-230 €$/min). Test ekonomii (`packages/core/test/m4-balance.test.ts`, z W-3 według ADR-0082) trzeba przeliczyć w etapie 5.
+- Walka trwa dłużej, więc zmienia się dochód na minutę zleceń bojowych (ADR-0018, ADR-0024, ADR-0082: pasmo ok. 215-230 zł/min). Test ekonomii (`packages/core/test/m4-balance.test.ts`, z W-3 według ADR-0082) trzeba przeliczyć w etapie 5.
 - Wspomaganie celowania na dotyku (ADR-0072, spowolnienie nad celem) zaczyna mieć znaczenie, bo cel się rusza. Siła domyślna może wymagać strojenia po etapie 3.
 - Każdy nowy system z liczbami walki musi wskazać pole profilu trudności, które go dotyczy (zasada ADR-0066), więc `npcPressure` staje się jedynym miejscem na „agresję” wroga.
 - Liczby w tabelach są startowe. Ich strojenie po etapie 5 nie wymaga nowego ADR-u, zmiana celów tempa walki wymaga decyzji użytkownika.

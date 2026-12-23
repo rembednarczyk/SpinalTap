@@ -2,12 +2,12 @@ import type { AbstractMesh, Scene } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
 import type { Loadouts } from "./loadout";
-import { type ModelChoice, donorFiles, isBackgroundLook, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
+import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
 import { type Donors, type WornVariant, dressVariant, lends } from "./model-dress";
 import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLibrary } from "./model-library";
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
-import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, variantOf } from "./model-variant";
+import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
@@ -41,6 +41,8 @@ interface Attach {
   readonly name: string;
   readonly wearing: Wearing;
   readonly donors: Donors;
+  /** A child's or Seki's body, whose springs are left out (`hasStillBody`). */
+  readonly stillBody: boolean;
 }
 
 const NO_DONORS: Donors = { torso: [], legs: [] };
@@ -172,13 +174,14 @@ export class CharacterModels {
     if (!spec || !choice || this.loading.has(rig)) return;
     const poolKey = modelPoolKey(spec);
     const who = choice.cast ?? choice.fallback;
+    const stillBody = hasStillBody(spec, choice);
     const wearing = this.wearing(spec, choice, rig.aiming);
     const needs = wearing.look.topFrom !== null || wearing.look.bottomFrom !== null;
     // A model released by a cleared scene (new game, load, streaming) is reused at once.
     const pooled = this.pool.get(poolKey)?.pop();
     const ready = needs ? this.donorsReady.get(spec.url) : NO_DONORS;
     if (pooled && ready) {
-      this.attach(rig, pooled, { url: spec.url, poolKey, who, name, wearing, donors: ready });
+      this.attach(rig, pooled, { url: spec.url, poolKey, who, name, wearing, donors: ready, stillBody });
       return;
     }
     this.loading.set(rig, spec.url);
@@ -189,7 +192,7 @@ export class CharacterModels {
           this.giveBack(wearing);
           return this.pooled(model, poolKey);
         }
-        this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors });
+        this.attach(rig, model, { url: spec.url, poolKey, who, name, wearing, donors, stillBody });
       })
       .catch((err: unknown) => {
         this.loading.delete(rig);
@@ -251,12 +254,13 @@ export class CharacterModels {
    * a background one's from its look within the file's budget, the file's own for the rest.
    */
   private wearing(spec: CharacterModelSpec, choice: ModelChoice, armed: boolean): Wearing {
+    const worn = (look: ModelVariant): ModelVariant => (isChild(spec, choice) ? childLookOf(look) : look);
     if (choice.look === undefined || !isBackgroundLook(spec, choice)) {
       const id = spec.variant ?? 0;
-      return { id, look: variantOf(id, spec.dress), budget: null };
+      return { id, look: worn(variantOf(id, spec.dress)), budget: null };
     }
     const id = this.budget.take(spec.url, backgroundVariantOf(choice.look));
-    return { id, look: backgroundLookOf(id, choice.pool, armed), budget: spec.url };
+    return { id, look: worn(backgroundLookOf(id, choice.pool, armed)), budget: spec.url };
   }
 
   private giveBack(w: { readonly id: number; readonly budget: string | null }): void {
@@ -308,7 +312,7 @@ export class CharacterModels {
     const fit = Number.isFinite(ratio) && ratio > 0 ? Math.min(1.25, Math.max(0.8, ratio)) : 1;
     const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model }, at.wearing.look, at.donors);
     for (const m of model.meshes) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
-    const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, colliders: humanoidColliders(model.root, model.prefix) });
+    const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     this.dressed.set(rig, { model, url: at.url, retarget, springs, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;

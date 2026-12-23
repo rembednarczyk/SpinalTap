@@ -118,13 +118,13 @@ describe("the kiosk", () => {
     const card = screen.getByTestId("metro-preview");
     expect(within(card).getByRole("heading", { name: "Plac Zamkowy" })).toBeTruthy();
     expect(card.textContent).toContain("Podzamcze");
-    expect(screen.getByTestId("metro-route").textContent).toBe("Stops: 2 · 9 s · 25 €$");
+    expect(screen.getByTestId("metro-route").textContent).toBe("Stops: 2 · 9 s · 25\u00a0zł");
     expect(screen.getByTestId("metro-via").textContent).toBe("On the way: Brama Krakowska");
     expect(card.textContent).toContain("Entrance A · Plac Zamkowy");
     expect(screen.getByTestId("metro-preview-map")).toBeTruthy();
     const near = within(screen.getByTestId("metro-near")).getAllByRole("listitem").map((li) => li.textContent);
     expect(near).toEqual(["1. Oyaji's stall60 m", "2. Contracts · Hana70 m"]);
-    fireEvent.click(screen.getByRole("button", { name: "Ticket to: Plac Zamkowy, 25 €$" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ticket to: Plac Zamkowy, 25\u00a0zł" }));
     expect(i.buyMetroTicket).toHaveBeenCalledTimes(1);
   });
 
@@ -155,16 +155,16 @@ describe("the kiosk", () => {
   it("refuses a ticket the wallet can't pay", () => {
     mount(<MetroMap />, { metroMap: kioskVm("kanal", "doki"), eddies: 10 });
     expect((screen.getByTestId("metro-buy") as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByTestId("metro-buy").textContent).toBe("Not enough money · 25 €$");
+    expect(screen.getByTestId("metro-buy").textContent).toBe("Not enough money · 25\u00a0zł");
   });
 
   it("speaks Polish on the card, the names of Lublin stay", () => {
     const { store } = mount(<MetroMap />, { metroMap: kioskVm("shinsekai", "targ"), eddies: 100 });
     speak(store, "pl");
-    expect(screen.getByTestId("metro-route").textContent).toBe("Przystanki: 2 · 9 s · 25 €$");
+    expect(screen.getByTestId("metro-route").textContent).toBe("Przystanki: 2 · 9 s · 25\u00a0zł");
     expect(screen.getByTestId("metro-via").textContent).toBe("Po drodze: Brama Krakowska");
     expect(within(screen.getByTestId("metro-near")).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1. Stragan Oyajiego60 m", "2. Zlecenia · Hana70 m"]);
-    expect(screen.getByRole("button", { name: "Bilet do: Plac Zamkowy, 25 €$" }).textContent).toBe("Kup bilet · 25 €$");
+    expect(screen.getByRole("button", { name: "Bilet do: Plac Zamkowy, 25\u00a0zł" }).textContent).toBe("Kup bilet · 25\u00a0zł");
   });
 
   it("works without the city map: the list, the card and the ticket stay", () => {

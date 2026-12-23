@@ -206,7 +206,7 @@ Każdy wpis to jedna odpowiedzialność i jej właściciel (agent).
 | Character state | core | HP, staty, stan cyberware, pamięć/umiejętności odblokowane. |
 | Combat rules | core | Obliczenia obrażeń, trafienia, efekty statusowe, zasady broni. |
 | Cyberware | core | Implanty, sloty, pasywy i aktywne zdolności, koszty. |
-| Economy | core | Waluta (eddies), ceny, transakcje, zlecenia fixera. |
+| Economy | core | Waluta (złote), ceny, transakcje, zlecenia fixera. |
 | Reputation / faction | core | Stan relacji z frakcjami, progi, konsekwencje wyborów. |
 | Quest graph | core | Automat stanów questów, flagi, warunki, nagrody. |
 | Movement system | sim | Integracja wejścia i fizyki w prędkość/transform. |
@@ -384,7 +384,7 @@ Jeden mały dystrykt. Gracz chodzi w FPP i TPP, jedno starcie bojowe, jeden NPC 
 
 ### M1 — pętla rdzenia
 Głębia walki, cyberware i aktywne zdolności, ekwipunek, ekonomia, pętla zleceń fixera.
-**Kryterium:** gracz wykonuje zlecenie, zdobywa eddies, kupuje i instaluje cyberware, zmiana wpływa na walkę.
+**Kryterium:** gracz wykonuje zlecenie, zdobywa złote, kupuje i instaluje cyberware, zmiana wpływa na walkę.
 **Stan (20.11):** zrobione (ADR-0010, rozwój postaci ADR-0059).
 
 ### M2 — systemy sandboxa

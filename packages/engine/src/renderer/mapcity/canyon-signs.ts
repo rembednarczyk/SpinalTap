@@ -1,5 +1,5 @@
 import { prng } from "../city-kit-data";
-import type { MeshSink, Rgba, Vec } from "../mesh-sink";
+import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
 import { BILLBOARD_DEPTH, type Span, spanBillboard } from "./canyon-plan";
 import { type FacadeFrame, type Wall } from "./facade-frame";
 import { hushed, hushedOnWall } from "./remembrance-clear";
@@ -142,8 +142,25 @@ const mist = (sink: MeshSink, s: Span): void => {
 
 const streetWalls = (f: FacadeFrame): Wall[] => f.walls.filter((w) => !w.blind && w.length >= 6);
 
-/** Banners sticking out of the upper floors of the street walls. */
-const banners = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
+/** A banner's place on its wall: metres along it, its middle's height, its own height; a quarter of that wide, about a metre off the wall. */
+export interface BannerSpot {
+  readonly wall: Wall;
+  readonly u: number;
+  readonly y: number;
+  readonly h: number;
+}
+
+const bannerStream = (f: FacadeFrame): (() => number) => prng((f.b.look ^ 0xad5) >>> 0);
+
+/** Where a building's banners hang, from the same draws: what is built on the walls keeps off them (ADR-0143). */
+export const bannerSpots = (f: FacadeFrame): readonly BannerSpot[] => {
+  const out: BannerSpot[] = [];
+  if ((f.b.clutter ?? 0) > 0) banners(new MeshSink(), f, bannerStream(f), (b) => out.push(b));
+  return out;
+};
+
+/** Banners sticking out of the upper floors of the street walls; `hung` hears of each. */
+const banners = (sink: MeshSink, f: FacadeFrame, rand: () => number, hung?: (b: BannerSpot) => void): void => {
   const c = f.b.clutter ?? 0;
   const zone = f.eave - f.b.base;
   if (zone < 9) return;
@@ -161,6 +178,7 @@ const banners = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
     const u = clearSpotFrom(f, w, end, w.length - end, 1.0 - h / 8, 1.0 + h / 8, y - h / 2);
     if (u === null || hushedOnWall(f.b.remembrance, w, u, u, 1.0 - h / 8, 1.0 + h / 8)) continue;
     const centre = { x: w.a.x + dx * u + w.nx * 1.0, y, z: w.a.z + dz * u + w.nz * 1.0 };
+    hung?.({ wall: w, u, y, h });
     twoFaced(sink, centre, { x: w.nx, z: w.nz }, h / 4, h, color, [cell, MAP_SIGN_KIND.ad]);
   }
 };
@@ -193,7 +211,7 @@ const stackAd = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
 export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean): void => {
   for (const f of frames) {
     if ((f.b.clutter ?? 0) <= 0) continue;
-    const rand = prng((f.b.look ^ 0xad5) >>> 0);
+    const rand = bannerStream(f);
     banners(sink, f, rand);
     stackAd(sink, f, rand);
   }

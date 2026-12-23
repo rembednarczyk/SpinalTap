@@ -17,7 +17,7 @@ import { LoadingController } from "./controllers/loading-controller";
 import type { SaveController } from "./controllers/save-controller";
 import type { StartSaveController } from "./controllers/start-save-controller";
 import { buildCityMap } from "./city-map";
-import { narrativeText } from "./content-text";
+import { narrativeNumber, narrativeText } from "./content-text";
 import { composeIntents, controllerIntents } from "./intents";
 import type { GameSessionDeps, SessionTiles } from "./session-deps";
 import { SessionFlow } from "./session-flow";
@@ -74,6 +74,7 @@ export class GameSession {
     this.narrative = new NarrativeRuntime(deps.story, (cmd) => this.flow.sim.enqueue(cmd), {
       locale: deps.ui.getState().settings.locale,
       text: narrativeText(() => deps.ui.getState().settings.locale),
+      number: narrativeNumber(() => deps.ui.getState().settings.locale),
     });
     // Lublin's terrain, surfaces, buildings and furniture are drawn by chunk in two rings round the player (ADR-0045, ADR-0115).
     const renderSync = new RenderSync(deps.render, deps.scenery === false ? [] : WORLD_SCENERY_CATALOG);

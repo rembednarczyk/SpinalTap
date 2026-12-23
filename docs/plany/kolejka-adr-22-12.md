@@ -11,6 +11,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 ## Zasady wspólne
 - **Wersja zapisu.** Na main jest 69. Bierze następną wolną ten PR, który wejdzie pierwszy, a reszta przesuwa numer przy aktualizacji gałęzi. Czekają: paczka „załoga w środku” (G-1391, pierwsza w kolejce), 0106 E3, 0089 8b, 0135 etap 2 oraz G-1500 i G-1366 pkt 2, które można dołączyć do najbliższego podbicia.
 - **Złoty hash (od 23.12 zgoda ogólna na przyjęte zmiany i naprawy z rejestru, `docs/decyzje.md`).** Wcześniej: Zgoda z 22.12 obejmuje tylko tempo radiowozu (0116 6i), śliską jezdnię (0116 6n), cichą drogę (0110 3c) oraz zwalnianie we mgle w tym samym PR-ze co tempo. Gdy hash zmienia wyłącznie numer wersji zapisu, zgoda jest ogólna. Każda inna zmiana hasha zatrzymuje PR i wraca do użytkownika.
+- **H4 zrobione 23.12 (#2038):** cztery moduły, siatka 15 zapisów krok po kroku. Dług na później: to samo zerowanie „nowej drogi” jednostki jest napisane trzy razy (`police-stages.ts`, `police-pursuit.ts`, `police-block.ts`); siatka nie widzi jazdy bez załogi (dokłada ją H5) ani ustawienia blokady z drugiej strony (`lineUp(..., false)`).
 - **H4 i H5:** zgoda użytkownika 23.12, najpierw policja, bez rozmowy przed startem. H2, H7, H11, H12, H13 i H15 dzielimy, gdy blokują zaplanowaną pracę (zgoda 23.12).
 - **Glitche obok:** G-1391 odblokowuje H4, 0116 6l i 0131 5a; G-079 odblokowuje 0062 D1 i 0111 3e; G-1982 odblokowuje 0107 E4b.
 - **Poza kolejką:** głosy (0060 G) czekają na decyzję użytkownika, rozrost mapy (0114) na warunki wznowienia z ADR-u.
@@ -59,7 +60,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 40 | 4 | 0057 E2c | raport czasu startu w CI | S | E2a | engine/ui/tools |
 | 41 | 5 | 0116 6m | wzrok nad dachem auta (G-1390) | S | nic, może iść od razu | sim |
 | 42 | 5 | 0116 6n | śliska jezdnia (G-1939) | S | nic, może iść od razu; zgoda na hash jest | sim |
-| 43 | 5 | 0116 H4 | podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” (G-1391) | sim |
+| 43 | 5 | 0116 H4 | **zrobione 23.12 (#2038)**: podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” (G-1391) | sim |
 | 44 | 5 | 0116 6i | tempo pościgu (G-1839) i zwalnianie we mgle | M | H4, 0136 4a; zgoda na hash tempa jest | sim |
 | 45 | 5 | 0116 6j | we mgle bez strzałów z okna | S | 6i | sim |
 | 46 | 5 | 0116 6k | przeczesywanie ulic | M | H4 | sim |

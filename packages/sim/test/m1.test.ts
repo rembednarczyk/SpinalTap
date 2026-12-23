@@ -27,7 +27,8 @@ const acceptContract = (sim: Simulation): Contract => {
 };
 
 const killAll = (sim: Simulation, c: Contract) => {
-  for (const e of contractTargets(sim, c)) e.health = { current: 0, max: e.health!.max };
+  // By her hand (G-1969): a death of nobody's doing costs her nothing.
+  for (const e of contractTargets(sim, c)) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
   sim.step();
 };
 

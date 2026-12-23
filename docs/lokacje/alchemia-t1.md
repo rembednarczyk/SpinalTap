@@ -14,7 +14,7 @@ Przed chwilą (cel sceny, §5): Hana zdjęła plandekę z połowy wózka, bo prz
 - **Dźwięk:** rozmowy przy wózku, okap kuchni Fumiko, kroki na schodach do T2, deptak Lubartowskiej zza krawędzi placu. W grze plac nie ma własnych źródeł (dług).
 - **Zapach:** bulion tonkotsu z okienka, olej z części na wózku, mokra kostka.
 - **Pogoda:** deszcz pada tu na otwarty plac. Przechodnie mają parasole (ADR-0041), Goro sprzedaje je w środku.
-- **Kontrast (§3):** moduły za tysiące eddies w skrzynce chłodzącej na drewnianym wózku z plandeką.
+- **Kontrast (§3):** moduły za tysiące złotych w skrzynce chłodzącej na drewnianym wózku z plandeką.
 - **Ruch i życie:** dwie osoby rozmawiają przy wózku (441; 71,5), ludzie palą pod frontem (`activity-spots.ts`: 410, 422,5 i 428,5 na z 58,55), stołki przed okienkiem Fumiko, przechodnie schodzą na T2.
 
 ## Przeznaczenie

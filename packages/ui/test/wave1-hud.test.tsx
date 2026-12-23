@@ -117,6 +117,22 @@ const debrief: ContractDebriefVm = {
 };
 
 describe("contract debrief", () => {
+  it("leaves Enter to a window over it, which does not start its 15 s again (G-1984)", () => {
+    vi.useFakeTimers();
+    const { store, i } = mount({ debrief });
+    act(() => vi.advanceTimersByTime(10_000));
+    act(() => patchUi(store, { controlBlocked: true }));
+    fireEvent.keyDown(window, { code: "Enter" });
+    act(() => vi.advanceTimersByTime(4000));
+    expect(i.dismissDebrief).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(i.dismissDebrief).toHaveBeenCalledTimes(1);
+    act(() => patchUi(store, { controlBlocked: false }));
+    fireEvent.keyDown(window, { code: "Enter" });
+    expect(i.dismissDebrief).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+
   it("shows rank, badges with icons and labels, the pay split and the time", () => {
     const { i, store } = mount({ debrief });
     const card = screen.getByTestId("debrief");
@@ -128,10 +144,10 @@ describe("contract debrief", () => {
     expect(screen.getByTestId("badge-clean").className).not.toContain("earned");
     expect(screen.getByTestId("badge-netrunner").textContent).toContain("Netrunner");
     expect(card.textContent).toContain("Style bonus (Genzō)");
-    expect(screen.getByTestId("debrief-total").textContent).toBe("1,650 €$");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("1,650\u00a0zł");
     act(() => store.setState({ settings: { ...store.getState().settings, locale: "pl" } }));
     expect(screen.getByTestId("badge-ghost").textContent).toContain("Duch");
-    expect(screen.getByTestId("debrief-total").textContent).toBe("1650 €$");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("1\u00a0650\u00a0zł");
     act(() => store.setState({ settings: { ...store.getState().settings, locale: "en" } }));
     expect(card.textContent).toContain("4:14");
     fireEvent.keyDown(window, { code: "Enter" });
@@ -159,25 +175,25 @@ describe("contract debrief", () => {
     expect(card.querySelector(".debrief__badges")).toBeNull();
     expect(card.textContent).not.toContain("Condition bonus");
     expect(card.textContent).not.toContain("Time");
-    expect(card.textContent).toContain("525 €$");
+    expect(card.textContent).toContain("525\u00a0zł");
     const line = screen.getByTestId("debrief-deduction");
-    expect(line.textContent).toBe("Deducted: Unity-9−300 €$");
-    expect(screen.getByTestId("debrief-total").textContent).toBe("225 €$");
+    expect(line.textContent).toBe("Deducted: Unity-9−300\u00a0zł");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("225\u00a0zł");
     act(() => store.setState({ settings: { ...store.getState().settings, locale: "pl" } }));
-    expect(screen.getByTestId("debrief-deduction").textContent).toBe("Potrącenie: Unity-9−300 €$");
+    expect(screen.getByTestId("debrief-deduction").textContent).toBe("Potrącenie: Unity-9−300\u00a0zł");
     // A contract's card lists what was kept back too.
     act(() => patchUi(store, { debrief: { ...debrief, deductions: [{ label: "item.unity9.name", amount: 300 }] } }));
-    expect(screen.getByTestId("debrief-total").textContent).toBe("1350 €$");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("1\u00a0350\u00a0zł");
   });
 
   it("totals what was paid, never below zero, when the lines kept back outgrow the rate", () => {
     // Fixers' standing at -100 before the report: a rate of 263 less the pistol's 300 pays nothing.
     const poor: ContractDebriefVm = { contractId: "m0_first_contract", title: "First Contract", fixer: null, badges: [], rank: null, reward: 263, bonus: 0, styleBonus: 0, seconds: null, deductions: [{ label: "item.unity9.name", amount: 300 }] };
     const { store } = mount({ debrief: { ...poor, paid: 0 } });
-    expect(screen.getByTestId("debrief-total").textContent).toBe("0 €$");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("0\u00a0zł");
     // A card without the giver's figure counts it itself, with the same floor.
     act(() => patchUi(store, { debrief: poor }));
-    expect(screen.getByTestId("debrief-total").textContent).toBe("0 €$");
+    expect(screen.getByTestId("debrief-total").textContent).toBe("0\u00a0zł");
   });
 
   it("formats seconds as minutes", () => {
@@ -242,11 +258,11 @@ describe("heat and detection", () => {
 });
 
 describe("scanner", () => {
-  const target = { id: 12, kind: "person" as const, name: "Akira Tanaka", faction: "Mieszkańcy Lublina", profile: ["Kurier dronów", "Dochód: 900 €$/mies."], hostile: false };
+  const target = { id: 12, kind: "person" as const, name: "Akira Tanaka", faction: "Mieszkańcy Lublina", profile: ["Kurier dronów", "Dochód: 900\u00a0zł/mies."], hostile: false };
 
   it("lists the target's quickhacks with numbers and RAM, and the RAM bar", () => {
     mount({ scanning: true, scanTarget: target, ram: { current: 3, max: 8 } });
-    expect(screen.getByTestId("scanner").textContent).toContain("KIROSHI");
+    expect(screen.getByTestId("scanner").textContent).toContain("HITOMI");
     const card = screen.getByTestId("scan-card");
     expect(card.textContent).toContain("Akira Tanaka");
     expect(card.textContent).toContain("Kurier dronów");

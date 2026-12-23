@@ -66,7 +66,8 @@ const crew = (sim: Simulation, c: Contract) => [...sim.world].filter((e) => e.ta
 /** The guard of target index `i` (world order is not index order). */
 const guard = (sim: Simulation, c: Contract, i: number) => byKey(sim, `${c.id}-g${i}`)!;
 const killCrew = (sim: Simulation, c: Contract) => {
-  for (const e of crew(sim, c)) e.health = { current: 0, max: e.health!.max };
+  // By her hand (G-1969): a death of nobody's doing costs her nothing.
+  for (const e of crew(sim, c)) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
   sim.step();
 };
 const complete = (sim: Simulation) => {

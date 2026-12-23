@@ -288,11 +288,12 @@ export class ScreenFx {
         if (own) camera.startReload(effect.duration, effect.perRound);
         return;
       case "melee":
-        if (rig) startSwing(rig, effect.strike, effect.windup, effect.recovery);
-        if (own) camera.startSwing(effect.strike, effect.windup, effect.recovery);
+        if (rig) startSwing(rig, effect.strike, effect.windup, effect.recovery, { ...(effect.move ? { move: effect.move } : {}), own });
+        if (own) camera.startSwing(effect.strike, effect.windup, effect.recovery, effect.move);
         return;
       case "stagger":
         if (rig) startStagger(rig, effect.duration);
+        if (own) camera.meleeView.stop();
         if (own) camera.shake(0.8);
         return;
       case "block":

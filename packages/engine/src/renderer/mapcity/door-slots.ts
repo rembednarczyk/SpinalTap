@@ -37,7 +37,7 @@ export interface DoorSlot {
 }
 
 /** Window rectangles of the styles in their cell (u across the bay, fy up the storey), `facadeWindow`. */
-const WINDOW_RECT: Readonly<Record<number, readonly [number, number, number, number]>> = {
+export const WINDOW_RECT: Readonly<Record<number, readonly [number, number, number, number]>> = {
   [WINDOW_STYLE.tenement]: [0.3, 0.7, 0.24, 0.8],
   [WINDOW_STYLE.modern]: [0.1, 0.9, 0.25, 0.84],
   [WINDOW_STYLE.civic]: [0.28, 0.72, 0.2, 0.86],
@@ -46,7 +46,7 @@ const WINDOW_RECT: Readonly<Record<number, readonly [number, number, number, num
 };
 
 /** The shader's storey, bay and seed of a wall, as its UVs quantise them (`wallMeta`, `facadeDecode`). */
-const decoded = (f: FacadeFrame, w: Wall): { storey: number; bay: number; seed: number } => {
+export const wallDecoded = (f: FacadeFrame, w: Wall): { storey: number; bay: number; seed: number } => {
   const [mx, my] = frameWallMeta(f, w);
   return { storey: metaStorey(mx), bay: Math.floor((mx % 1) * 1000 + 0.5) / 100, seed: (Math.floor((my % 1) * 256) + 0.5) / 256 };
 };
@@ -56,7 +56,7 @@ const decoded = (f: FacadeFrame, w: Wall): { storey: number; bay: number; seed: 
  * one or a church's (its lancets run the whole wall: no doors there).
  */
 export const groundGlass = (f: FacadeFrame, w: Wall): GlassRect[] => {
-  const { storey, bay, seed } = decoded(f, w);
+  const { storey, bay, seed } = wallDecoded(f, w);
   if (storey < 0.05 || bay <= 0 || hiddenWall(f, w) || f.style.window === WINDOW_STYLE.church) return [];
   const ground = storey * 1.25;
   const out: GlassRect[] = [];

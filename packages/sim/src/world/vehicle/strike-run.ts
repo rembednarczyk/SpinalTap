@@ -2,7 +2,7 @@ import type { CarPose, StrikePhase, StrikeTrackPoint, StruckPose, Vec3 } from "@
 import type { World } from "miniplex";
 import type { Entity } from "../components";
 import type { SimContext } from "../context";
-import { kill, runDriver } from "./strike";
+import { kill } from "./strike";
 import { LYING } from "./strike-track";
 import type { StrikeRun, Struck } from "./thrown-types";
 
@@ -96,7 +96,7 @@ export const stepStrikeRun = (ctx: SimContext, world: World<Entity>, e: Entity, 
   run.t += dt;
   if (run.t >= run.plan.rest.t && run.fatal && !run.dealt) {
     run.dealt = true;
-    kill(ctx, e, run.by, runDriver(ctx, run.driver), lastWay(run));
+    kill(ctx, e, run.by, lastWay(run));
   }
   if (run.up !== null && run.t >= run.up + (GETUP.to - GETUP.from)) {
     const rest = run.plan.rest.at;

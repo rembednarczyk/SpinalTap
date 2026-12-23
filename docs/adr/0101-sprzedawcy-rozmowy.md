@@ -42,7 +42,7 @@ Czym się różnimy:
 | elektronika (`seller_electronics`) | 3 | VOLTAGE p1-s2 (1), CYBERDECK l2-s1 (2), OMNIBYTE p2-e0 (3) |
 | kwiaciarnia (`seller_florist`) | 2 | PLASTIFLORA p1-n3 (1), BONSAI l2-n3 (2) |
 | serwis (`seller_repair`) | 4 | REBOOT p2-n3 (1), CHIPFIX p0-w1 (2), DATAFIX l2-n6 (3), FIXPOINT p1-e1 (4) |
-| wszczepy (`seller_implants`) | 3 | CHROMEDOC p2-n1 (1), NEUROTEK p1-e3 (2), SYNAPSE l2-s3 (3) |
+| wszczepy (`seller_implants`) | 3 | CHROMEDOC p2-n1 (1), SPLOT p1-e3 (2), SYNAPSE l2-s3 (3) |
 | kantor (`seller_crypto`) | 4 | BITBANK l2-s4 (1), BITKANTOR p1-s1 (2), KOINEX p2-e2 (3), KANTOR p0-e3 (4) |
 | odzież (`seller_clothing`) | 4 | NEONSKIN p0-w2 (1), NIGHT SILK l1-1 (2), KAWAII WEAR p2-w2 (3), SHIBUYA l2-n1 (4) |
 | VR i automaty (`seller_vr`) | 3 | HOLODROM p0-e1 (1), DREAMDECK p2-w1 (2), ARCADIA l3-w2 (3) |
@@ -114,7 +114,7 @@ Kwestie przy podejściu przeszły do ADR-0060 (etap Z1).
 | zniknięcie po godzinach | gracz dalej niż 20 m albo stanowisko poza kadrem | propozycja bez pomiaru: figury i tak nie widać z bliska, a reguła „poza wzrokiem” działa już w planach dnia (ADR-0108) |
 | głębokość wnęki w kiosku | 0,6 m przy oknie 2,3 × 0,8 m | propozycja bez pomiaru: tyle potrzebuje tułów figury, kiosk ma 2,0 m głębokości |
 | bukiet: reputacja u mieszkańców | +2, raz na dobę gry na osobę | +2 to najczęstsza wartość `change_rep("civilians", …)` w ink; limit to propozycja bez pomiaru |
-| bukiet: cena | 40 eddies | propozycja bez pomiaru: drobny gest, przy limicie raz na dobę nie opłaca się kupować nim reputacji |
+| bukiet: cena | 40 zł | propozycja bez pomiaru: drobny gest, przy limicie raz na dobę nie opłaca się kupować nim reputacji |
 | towar serwisu telefonów | istniejące przedmioty jednorazowe z `SHOPS`, bez nowych | przyjęte 22.12: handel z istniejących przedmiotów |
 
 ### Test przyjęcia
