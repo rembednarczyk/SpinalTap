@@ -69,10 +69,12 @@ class Scalp:
         psi = np.degrees(np.arctan2(d[..., 1], d[..., 2]))
         return np.degrees(np.arcsin(d[..., 0].clip(-1, 1))), np.where(psi < -90, psi + 360, psi)
 
-    @staticmethod
-    def behind(p):
-        """1 behind the temples, where the edge is trimmed: the skin's picture is too coarse there for single hairs."""
-        return ss(1.8, -.4, np.asarray(p)[..., 2])
+    def behind(self, p):
+        """1 behind the temples and round the ear, where the edge is trimmed: the skin's picture is too coarse there for single hairs."""
+        p = np.asarray(p)
+        ((z, y), r), = self.round[-1]
+        ear = ss(r + .75, r + .25, np.hypot(p[..., 2] - z, p[..., 1] - y)) * (p[..., 0] < -4)
+        return np.maximum(ss(1.8, -.4, p[..., 2]), ear)
 
     def blocked(self, p):
         out = np.zeros(p.shape[:-1], bool)

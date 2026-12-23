@@ -153,7 +153,9 @@ class Drawing:
         u, v = share_of(*self.scalp.angles(x))
         at = [v * SIZE * 2 - .5, u * SIZE * 2 - .5]
         read = lambda f: map_coordinates(f, at, order=1, mode='constant')
-        share = read(self.alpha)
+        # by the ear a texel of the skin's picture is wider than a hair: only whole tufts there, or they break into squares
+        coarse = ss(5, 3, np.asarray(x)[..., 2])
+        share = read(self.alpha) * (1 - coarse) + ss(.42, .72, read(gaussian_filter(self.alpha, 6))) * coarse
         return share, np.stack([map_coordinates(self.colour[..., k], at, order=1, mode='nearest') for k in range(3)], 1)
 
     def picture(self):

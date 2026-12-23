@@ -177,7 +177,7 @@ class Face:
 
 
 def ear(g, atlas):
-    """The left ear: a rim over a hollow, so its two plates of shadow show from the front too; 13 points round.
+    """The left ear: a rim over a hollow, so its two plates of shadow show from the front too; 19 points round.
 
     Rings go from the skull behind the ear over the rim into the bowl; the front third of the rim sinks in the cheek,
     where the tragus covers the bowl's edge.
@@ -185,7 +185,7 @@ def ear(g, atlas):
     e = g['malzowina']
     k, turn, (x0, y0, z0) = e['skala'], np.radians(e['odchylenie_deg']), e['srodek']
     o = curve(e['obrys_zy'], 3, True)
-    o = o[np.linspace(0, len(o), 16, endpoint=False).astype(int)]
+    o = o[np.linspace(0, len(o), 19, endpoint=False).round().astype(int) % len(o)]
     lobe = o[:, 1] < -2.0
     o[lobe] = np.column_stack([.1 + (o[lobe, 0] - .1) * 1.25, o[lobe, 1] - .2 * (-2.0 - o[lobe, 1]) / 1.2])  # long and round
     mid = np.array([-.25, .1])

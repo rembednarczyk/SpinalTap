@@ -17,6 +17,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import collar  # noqa: E402
 import donor as body  # noqa: E402
 import hairpaint  # noqa: E402
 import mech  # noqa: E402
@@ -99,7 +100,8 @@ def png(a):
 
 def add_mesh(writer, place, p, n, uv, w, t, targets=None, parts=None, turned=False):
     """One primitive's accessors; its triangles turned out by the normals (the way to the file mirrors the head), or when
-    they are `turned` already only mirrored: the walls of the mouth look ahead with their normals, not with their sides.
+    they are `turned` already only mirrored: the walls of the mouth look ahead with their normals, not with their sides,
+    and at a sharp fold of cloth the smooth normals would turn single triangles over.
 
     With `parts` [(triangles from, to)] the primitives, one a part, share the points.
     """
@@ -170,7 +172,7 @@ def body_mesh(writer, place, src, card, sculpt, joints, hair):
         a = {k: src.array(i).astype(float) for k, i in q['attributes'].items()}
         w = np.zeros((len(a['POSITION']), len(joints)))
         np.add.at(w, (np.arange(len(w))[:, None], a['JOINTS_0'].astype(int)), a['WEIGHTS_0'])
-        m = body.Skinned(place.local(a['POSITION']), a['NORMAL'] * [1, 1, -1], a['TEXCOORD_0'], w, src.array(q['indices']).reshape(-1, 3).astype(int))
+        m = body.Skinned(place.local(a['POSITION']), a['NORMAL'] * [1, 1, -1], a['TEXCOORD_0'], w, src.array(q['indices']).reshape(-1, 3)[:, ::-1].astype(int))
         m = m.keep(np.ones(len(m.t), bool))
         old = parts.get(name)
         parts[name] = (q['material'], body.join(old[1], m) if old else m)
@@ -179,19 +181,17 @@ def body_mesh(writer, place, src, card, sculpt, joints, hair):
         data = src.image(material)
         if 'SKIN' in name:
             m, data = body.bare(m), skin_png(data, card['paleta']['skin'])
+            m.p = collar.drop_shoulders(m.p)
         if 'Tops' in name:
-            body.lower_yoke(m)
-            loop = body.cut_cone(m)
-            chest = np.zeros(len(joints))
-            chest[joints[CHEST]] = 1
-            m = body.join(m, body.collar(m, loop, body.neck_radius(sculpt), card, chest))
+            arrays, _ = collar.dress(m, body.neck_radius(sculpt), np.eye(len(joints))[joints[CHEST]])
+            m, data = body.Skinned(*arrays), png(np.asarray(collar.paint_cloth(Image.open(io.BytesIO(data)).convert('RGBA'))))
         source = src.json['materials'][material]
         made.append((writer.material(name, writer.texture(name, data), None, source['alphaMode'], source.get('doubleSided', False)), m))
     one = made[0][1]
     for _, m in made[1:]:
         one = body.join(one, m)
     ends = np.cumsum([0] + [len(m.t) for _, m in made])
-    prims = add_mesh(writer, place, one.p, one.n, one.uv, one.w, one.t, parts=list(zip(ends, ends[1:])))
+    prims = add_mesh(writer, place, one.p, one.n, one.uv, one.w, one.t, parts=list(zip(ends, ends[1:])), turned=True)
     return [{**prim, 'material': material} for prim, (material, _) in zip(prims, made)]
 
 

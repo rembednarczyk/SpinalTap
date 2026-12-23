@@ -40,7 +40,8 @@ def eyes(face, skin):
     for sg in (-1, 1):
         middle = np.array([sg * face.ex, face.ey, 0])
         p = np.stack([x, y, ball_z(o, x, y)], 1) + middle
-        ball = Piece('oko', 'detal', p, grid(6, 9), face.atlas.eye(x, y), unit(p - middle - [0, 0, o['srodek_z']]))
+        # normals flatter than the ball's: its far side glowed in the rim light
+        ball = Piece('oko', 'detal', p, grid(6, 9), face.atlas.eye(x, y), unit((p - middle - [0, 0, o['srodek_z']]) * [.35, .35, 1]))
         ball.morphs['blink'] = p - back
         ring = face.eyes[sg][0]
         loop = np.concatenate([ring[:LID], ring[LID:][::-1]])
@@ -110,7 +111,7 @@ def teeth(face, skin):
     def arch(q):
         c = q[:, 0] / face.mw
         at = np.stack([q[:, 0] * .74, q[:, 1], q[:, 2] - TEETH - .6 * c ** 2], 1)
-        return np.concatenate([at + np.stack([0 * c, .14 - .14 * c ** 2, 0 * c], 1), at - np.stack([0 * c, .36 - .18 * c ** 2, 0 * c], 1)])
+        return np.concatenate([at + np.stack([0 * c, .14 - .14 * c ** 2, 0 * c], 1), at - np.stack([0 * c, .36 - .30 * c ** 2, 0 * c], 1)])
     n = len(upper)
     piece = Piece('zeby', 'detal', arch(skin.p[upper]), grid(2, n), face.atlas.flat('zeby'), np.tile([0., 0., 1.], (2 * n, 1)))
     piece.morphs = {k: arch(skin.morphs[k][upper]) for k in SHAPES[1:]}
