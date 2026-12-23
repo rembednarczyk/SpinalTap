@@ -47,11 +47,11 @@ const sines = (x: number): readonly number[] => {
  * (two products and a sum, or either product fused into it) and reduce its sine. The sine is multiplied by 43 758, so
  * the last bit of its argument gives another number.
  */
-const hashes = (x: number, y: number): readonly number[] =>
+export const hashes = (x: number, y: number): readonly number[] =>
   [single(x * KX) + single(y * KY), x * KX + single(y * KY), single(x * KX) + y * KY].flatMap((d) => sines(single(d))).map((s) => fract(single(single(s) * KS)));
 
 /** How far over a threshold a hash stands to count, for the error of a card's own sine. */
-const SURE = 0.03;
+export const SURE = 0.03;
 
 /** Does the facade shader light the window in bay `c` of storey `row` at night with this seed (`facadeGlass`), whichever way the card rounds? */
 export const litAtNight = (seed: number, c: number, row: number): boolean => {

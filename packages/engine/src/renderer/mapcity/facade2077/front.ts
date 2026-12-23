@@ -31,7 +31,7 @@ export type Corner = readonly [number, number, number];
 export interface BoxOptions {
   /** How far from the wall it starts (0: on it, with no back). */
   readonly from?: number;
-  /** Its faces but the front: l and r at its ends, t and b on top and under it; all by default. */
+  /** Its faces but the front: l and r at its ends, t and b on top and under it (all four by default), k its back, for what stands over the roof. */
   readonly faces?: string;
   /** How far the front's ends reach past the wall's, round a corner to the next wall's (`mitre` in `trim.ts`). */
   readonly ends?: readonly [number, number];
@@ -63,7 +63,7 @@ export class Front {
     this.ground = groundGlass(f, w).flatMap((g) => (g.u0 < w.length - 0.1 ? [{ u0: g.u0, u1: Math.min(g.u1, w.length), y0: g.y0, y1: g.y1, gate: g.gate === true, cut: g.u1 > w.length }] : []));
   }
 
-  /** A quad from its corners in order, facing `n` (along, up, out); `paint` for what the facade shader paints on it (its `uv` in metres, as below, without one). */
+  /** A quad from its corners in order (a triangle where the last two are one), facing `n` (along, up, out); `paint` for what the facade shader paints on it (its `uv` in metres, as below, without one). */
   face(corners: readonly [Corner, Corner, Corner, Corner], n: Corner, color: Rgba, paint?: { readonly uv?: readonly [Uv, Uv, Uv, Uv]; readonly meta: Uv }): void {
     const { w, sink: s, dx, dz } = this;
     const [ax, ay, az, nx, nz] = [w.a.x, this.f.b.base, w.a.z, w.nx, w.nz];
@@ -73,22 +73,28 @@ export class Front {
     const [m0, m1] = paint?.meta ?? this.smooth;
     // Straight into the sink's arrays, a face at a time: the fronts are half the vertices of their cell, planned in the frame it comes near.
     const i = s.vertexCount;
+    const quad = c[0] !== d[0] || c[1] !== d[1] || c[2] !== d[2];
     s.positions.push(
       ax + dx * a[0] + nx * a[2], ay + a[1], az + dz * a[0] + nz * a[2],
       ax + dx * b[0] + nx * b[2], ay + b[1], az + dz * b[0] + nz * b[2],
       ax + dx * c[0] + nx * c[2], ay + c[1], az + dz * c[0] + nz * c[2],
-      ax + dx * d[0] + nx * d[2], ay + d[1], az + dz * d[0] + nz * d[2],
     );
-    s.normals.push(x, y, z, x, y, z, x, y, z, x, y, z);
+    s.normals.push(x, y, z, x, y, z, x, y, z);
     const [red, green, blue, flag] = color;
-    s.colors.push(red, green, blue, flag, red, green, blue, flag, red, green, blue, flag, red, green, blue, flag);
+    s.colors.push(red, green, blue, flag, red, green, blue, flag, red, green, blue, flag);
     // Metres along (or out, on a side) and up: the surface's grain, and the street's grime at the foot, run on from the wall's.
     const k = Math.abs(n[0]) > 0.7 ? 2 : 0;
-    if (paint?.uv) for (const uv of paint.uv) s.uvs.push(uv[0], uv[1]);
-    else s.uvs.push(a[k], a[1], b[k], b[1], c[k], c[1], d[k], d[1]);
-    s.uvs2.push(m0, m1, m0, m1, m0, m1, m0, m1);
+    const [p, q, r, t] = paint?.uv ?? [[a[k], a[1]], [b[k], b[1]], [c[k], c[1]], [d[k], d[1]]];
+    s.uvs.push(p[0], p[1], q[0], q[1], r[0], r[1]);
+    s.uvs2.push(m0, m1, m0, m1, m0, m1);
     const normal = { x, y, z };
     face(s, i, i + 1, i + 2, normal);
+    if (!quad) return;
+    s.positions.push(ax + dx * d[0] + nx * d[2], ay + d[1], az + dz * d[0] + nz * d[2]);
+    s.normals.push(x, y, z);
+    s.colors.push(red, green, blue, flag);
+    s.uvs.push(t[0], t[1]);
+    s.uvs2.push(m0, m1);
     face(s, i, i + 2, i + 3, normal);
   }
 
@@ -100,6 +106,7 @@ export class Front {
     if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color);
     if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color);
     if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color);
+    if (faces.includes("k")) this.face([[u0, y0, from], [u1, y0, from], [u1, y1, from], [u0, y1, from]], [0, 0, -1], color);
     this.keep(part, u0, u1, y0, y1, from, to, color[3] === 0);
   }
 

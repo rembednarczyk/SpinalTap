@@ -4,10 +4,13 @@ import type { PropPlacer, PropSlot } from "../facade-props";
 import { designOf, isFront } from "./assigned";
 import { type BalconyLook, GUARD, balcony, balconyBounds, balconyFits, guard, guardBounds } from "./balcony";
 import { CAPSULE, type CapsuleSpot, capsule, capsuleBounds, capsuleFits } from "./capsule";
+import { crown } from "./crown";
 import { type FacadeDesign, type FrontColors, frontColors } from "./family";
 import { type Block, Front } from "./front";
 import { groundFloor } from "./openings";
 import { type FrameSize, type Hood, conduit, cornerPilaster, frameBounds, hood, hoodTop, junction, patch, pilaster, ribs, windowFrame } from "./parts";
+import { STORY } from "./story";
+import { flue, holdFlue, openPane } from "./story-parts";
 import { NO_FRONT, type Overhead, Taken } from "./taken";
 import { type CorniceLook, LEDGE, TUBE_CLEAR, cornice, ledge, posts } from "./trim";
 import { type UpperGlass, wallGrid } from "./window-grid";
@@ -15,8 +18,9 @@ import { type UpperGlass, wallGrid } from "./window-grid";
 /**
  * The fronts of 2077 (ADR-0143, P3a) built onto a tenement near the camera, in its cell's own mesh: no new meshes or
  * draw calls. Its walls, roof, doors and signs stay; what comes after on the walls (the air conditioners, dishes and
- * awnings) keeps off what is built here (`PropPlacer` below). Part one: the walls and the ground floor; the crowns,
- * the story buildings' own pieces and the painted wear come next, and have their room kept (`FacadeDesign.clear`).
+ * awnings) keeps off what is built here (`PropPlacer` below): the walls and the ground floor, the crowns over the eave
+ * (`crown.ts`) and the story buildings' own pieces (`story.ts`). The painted wear comes next; the holograms of P4 have
+ * their room kept (`FacadeDesign.clear`).
  */
 
 /** One front in the making: what the families' plans share. */
@@ -117,7 +121,7 @@ const order = (k: Work): void => {
   frames(k, { side: 0.12, head: 0.15, out: 0.07, sill: 0.15 }, firstFloor(d));
   if (k.lite) return;
   const pipes = fr.taken.all.filter((h) => h.what === "pipe").map((h) => (h.u0 + h.u1) / 2);
-  const [y0, y1] = [fr.f.ground + LEDGE.top, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
+  const [y0, y1] = [STORY[d.id]?.pilasters ?? fr.f.ground + LEDGE.top, fr.f.eave - fr.f.b.base - TUBE_CLEAR];
   const size = Math.min(0.27, 0.105 * k.bay);
   for (let c = 0; c <= k.bays; c++) {
     const [a, b] = c > 0 && c < k.bays ? [c * k.bay - size, c * k.bay + size] : cornerPilaster(c === 0 ? "a" : "b", fr.w.length, size, pipes);
@@ -266,6 +270,8 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   const colors = frontColors(f, d);
   const fr = new Front(sink, f, w, taken);
   const k: Work = { fr, d, colors, bay: g.bay, bays: g.bays, rows: g.rows, storey: g.storey, lite, floor: (row) => g.ground + (row - 1) * g.storey };
+  const story = index === 0 ? STORY[d.id] : undefined;
+  if (story?.flue) holdFlue(fr, story.flue);
   // The balconies and the bay first, then the windows' frames round them: the big pieces choose their place.
   BUILD[d.family](k);
   ledge(fr, colors, lite);
@@ -273,6 +279,9 @@ const planFront = (sink: MeshSink, f: FacadeFrame, w: Wall, d: FacadeDesign, ind
   if (d.family === "order" && !lite) eaveLine(fr, colors);
   const cloth: Rgba = hexColor(CLOTHS[d.layout % CLOTHS.length]!);
   if (!lite) groundFloor(fr, d, g.bay, colors, cloth, doors);
+  if (story?.flue) flue(fr, story.flue, colors, lite);
+  if (story?.open) openPane(fr, story.open.u);
+  if (!lite) crown(fr, f, d, colors, g.bay);
   return fr.blocks;
 };
 
