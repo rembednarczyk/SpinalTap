@@ -2,7 +2,7 @@ import { VEHICLE_MODELS, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../src";
 import { BODY_RADIUS } from "../src/content/walker-size";
-import { approachPath, doorFacing, stepApproach } from "../src/world/vehicle/door-approach";
+import { approachPath as approach, doorFacing, stepApproach } from "../src/world/vehicle/door-approach";
 import { attitude, toWorld, v3 } from "../src/world/vehicle/frame";
 import { type CarState, newCar } from "../src/world/vehicle/state";
 
@@ -14,6 +14,8 @@ import { type CarState, newCar } from "../src/world/vehicle/state";
  */
 
 const DT = 1 / 60;
+/** Her way to the driver's door with nothing round the car. */
+const approachPath = (car: CarState, from: { x: number; y: number; z: number }) => approach(car, from, false, () => true)!;
 /** A point of the car's frame (x to its right, z ahead of its middle) in the world, and back. */
 const world = (car: CarState, x: number, z: number) => {
   const p = toWorld(car.q, v3(x, 0, z));

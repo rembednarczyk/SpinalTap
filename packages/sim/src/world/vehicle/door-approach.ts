@@ -12,8 +12,8 @@ import type { CarState } from "./state";
  * slot of The Sims): she walks round the car's box to the spot where the clip starts, then stands
  * there facing the car while the driver is still pulled out or the window smashed, then the clip.
  * Unlike the games' navigation she walks straight to the door when her body passes clear of the
- * car, else round its nearer end by the box's corners only (she takes a car within 2.4 m of it),
- * and the city's solids do not stop her on the way. The door goes up and sounds once she is there.
+ * car, else round its nearer end by the box's corners only (she takes a car within 2.4 m of it);
+ * what stands round the car shuts a way, not bends it (`wayIn`, `beside-car.ts`). The door goes up and sounds once she is there.
  */
 
 /** Where the clip of getting in stands her at its start (`CAR_ACT.enter.from`), from the clip table: 1.24 m out of the driver's hips to the car's left, 0.15 m back. */
@@ -56,11 +56,11 @@ export const exitSpot = (car: CarState, right = false): { x: number; y: number; 
 const offBox = (p: P2, hx: number, hz: number): number => Math.hypot(Math.max(0, Math.abs(p.x) - hx), Math.max(0, Math.abs(p.z) - hz));
 
 /**
- * How near the segment a -> b comes to the box (its least distance, a convex function along it:
- * found by ternary search, deterministic).
+ * The least of `g` along the segment a -> b: how far a point is from a convex footprint is convex along
+ * a straight way, so a ternary search finds it, deterministic.
  */
-const nearest = (a: P2, b: P2, hx: number, hz: number): number => {
-  const at = (k: number): number => offBox({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }, hx, hz);
+export const leastAlong = (g: (p: P2) => number, a: P2, b: P2): number => {
+  const at = (k: number): number => g({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
   let [lo, hi] = [0, 1];
   for (let i = 0; i < 40; i++) {
     const [m1, m2] = [lo + (hi - lo) / 3, hi - (hi - lo) / 3];
@@ -73,12 +73,15 @@ const nearest = (a: P2, b: P2, hx: number, hz: number): number => {
 const length = (pts: readonly P2[]): number => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z), 0);
 
 /**
- * The way to the door from `from`: straight there when her body passes clear of the car's box (a
- * line-of-sight check, as a navigation path is smoothed), else round the nearer end by the box's
- * corners (kept `CLEAR` off it): the left corner, or the right one and the left one when she is at
- * the car's right. She keeps at least her body's radius off the box, or as near as she stands now.
+ * The way to the door (`right`, the other seat's) from `from`: straight there when her body passes clear
+ * of the car's box (a line-of-sight check, as a navigation path is smoothed), else round the nearer end by
+ * the box's corners (kept `CLEAR` off it): the left corner, or the right one and the left one when she is
+ * at the car's right. She keeps at least her body's radius off the box, or as near as she stands now. The
+ * shortest of them every straight piece of which `free` lets by: what stands round the car shuts it
+ * (G-1086). Null when there is none.
  */
-export const approachPath = (car: CarState, from: Vec3): P2[] => wayRound(car, from, doorLocal(car));
+export const approachPath = (car: CarState, from: Vec3, right: boolean, free: (a: P2, b: P2) => boolean): P2[] | null =>
+  waysRound(car, from, doorLocal(car, right)).find((way) => way.every((p, i) => free(i === 0 ? from : way[i - 1]!, p))) ?? null;
 
 /** A point in the world in the car's frame (x to its right, z ahead of its middle). */
 const inFrame = (car: CarState, p: P2): P2 => {
@@ -88,20 +91,23 @@ const inFrame = (car: CarState, p: P2): P2 => {
 };
 
 /**
- * The way from `from` to `to` (in the car's frame) round the car's box, as `approachPath`: straight
- * when clear, else by the corners of one end, one of them or both (to the other side). In the world, `from` left out.
+ * The ways from `from` to `to` (in the car's frame) round the car's box, as `approachPath`, the shortest first:
+ * straight when clear, else by the corners of one end, one of them or both (to the other side). In the world, `from` left out.
  */
-const wayRound = (car: CarState, from: P2, to: P2): P2[] => {
+const waysRound = (car: CarState, from: P2, to: P2): P2[][] => {
   const half = bodySpec(car.model).half;
   const me = inFrame(car, from);
   const keep = Math.min(BODY_RADIUS, offBox(me, half.x, half.z)) - 1e-6;
-  const clear = (pts: readonly P2[]): boolean => pts.slice(1).every((p, i) => nearest(pts[i]!, p, half.x, half.z) >= keep);
+  const clear = (pts: readonly P2[]): boolean => pts.slice(1).every((p, i) => leastAlong((q) => offBox(q, half.x, half.z), pts[i]!, p) >= keep);
   const [w, l] = [half.x + CLEAR, half.z + CLEAR];
   const ways: P2[][] = [[me, to]];
   for (const end of [l, -l]) for (const sx of [-1, 1]) ways.push([me, { x: sx * w, z: end }, to], [me, { x: -sx * w, z: end }, { x: sx * w, z: end }, to]);
-  const way = ways.filter(clear).sort((a, b) => length(a) - length(b))[0] ?? [me, to];
-  return way.slice(1).map((p) => inWorld(car, p.x, p.z));
+  const byLength = ways.filter(clear).sort((a, b) => length(a) - length(b));
+  return byLength.map((way) => way.slice(1).map((p) => inWorld(car, p.x, p.z)));
 };
+
+/** The shortest of `waysRound`, or straight there when the box shuts them all. */
+const wayRound = (car: CarState, from: P2, to: P2): P2[] => waysRound(car, from, to)[0] ?? [inWorld(car, to.x, to.z)];
 
 /**
  * Where a patrol car's crew member at `from` heads for now on its way to `to` (ADR-0116 stage 5b2):
