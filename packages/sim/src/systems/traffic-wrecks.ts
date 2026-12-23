@@ -11,27 +11,13 @@ import { safeSpeed } from "./traffic-headway";
  * and, past the time it waits before going round, steps aside round it where the carriageway has room and nobody comes
  * along the way it takes (passing a standing vehicle, art. 23 ust. 1 pkt 2 PoRD, on its left first: `docs/prawo-drogowe.md`);
  * else it waits. The player standing in its lane it goes round by the same check (G-1857, `roundPlayer`). Out of
- * `traffic-system.ts` for its 500 lines (ADR-0031), with what a vehicle reads ahead of it.
+ * `traffic-system.ts` for its 500 lines (ADR-0031).
  */
 
 type Vehicle = Entity & { vehicle: VehicleState };
 type Pose = { readonly x: number; readonly z: number; readonly tx: number; readonly tz: number };
 
-/** What is in a vehicle's way ahead of it this step (`lookAhead`). */
-export interface Ahead {
-  /** Fastest it may drive to stop in time (m/s). */
-  allowed: number;
-  /** The player, or a wreck, is what holds it up, this far to its right (m). */
-  player: number | null;
-  /** The player, or a wreck, is beside its way, within the room it passes them by, this far to its right (m). */
-  beside: number | null;
-  /** Bodies other than the player's this step's drive could take it into (G-953), found in the same pass. */
-  near: Entity[];
-  /** Going round a wreck ahead of it or beside it: how far aside it drives (m, to its right); 0 where there is no room, and it waits. */
-  round: number | null;
-}
-
-/** The traffic's own numbers a wreck is read by (`traffic-system.ts`). */
+/** The traffic's own numbers a wreck is read by (`traffic-yield.ts`). */
 export interface WreckRules {
   /** Braking it stops at, and the gap it keeps behind the vehicle ahead (m/s², m). */
   readonly brake: number;
@@ -39,8 +25,6 @@ export interface WreckRules {
   /** Margin beside another vehicle's body, and the room it leaves passing one standing (m). */
   readonly margin: number;
   readonly room: number;
-  /** How long it stands held up before going round (s). */
-  readonly passAfter: number;
 }
 
 /** The traffic's numbers going round the player (`roundPlayer`): a wreck's, her body's half width and the furthest aside (m). */
@@ -114,11 +98,12 @@ const othersClear = (self: Vehicle, skip: Vehicle | null, pose: Pose, end: numbe
 };
 
 /**
- * How far aside `self` drives going round a wreck `fwd` ahead of it and `lat` to its right: on the side it has already
+ * How far aside `self` drives going round the wreck in its way (`wreckInWay`): on the side it has already
  * stepped to; else on its left if the way round there is free, then on its right; else 0, and it waits in its lane.
  */
-const roundTarget = (self: Vehicle, wreck: Vehicle, pose: Pose, at: { fwd: number; lat: number }, live: ReadonlyMap<EntityId, Vehicle>, rules: WreckRules): number => {
+export const roundWreck = (self: Vehicle, wreck: Vehicle, pose: Pose, live: ReadonlyMap<EntityId, Vehicle>, rules: WreckRules): number => {
   const st = self.vehicle;
+  const at = placeOf(wreck, pose);
   const clear = st.half.w + wreck.vehicle.half.w + rules.room;
   const [left, right] = [st.aside + at.lat - clear, st.aside + at.lat + clear];
   if (st.aside < -COMMITTED) return left;
@@ -160,28 +145,33 @@ export const roundPlayer = (self: Vehicle, her: Entity, by: number, pose: Pose, 
   return 0;
 };
 
+/** `o`'s place ahead of `pose` along it (m), and across it, to its right (`wreckSide`): the two of `placeOf`, asked on the hot path. */
+const aheadOf = (o: Entity, pose: Pose): number => (o.position.x - pose.x) * pose.tx + (o.position.z - pose.z) * pose.tz;
+export const wreckSide = (o: Entity, pose: Pose): number => (o.position.x - pose.x) * pose.tz - (o.position.z - pose.z) * pose.tx;
+
 /**
- * A wreck `o` going `self`'s way, standing in its way or beside it while it goes round (ADR-0130 §3): as the vehicle ahead
- * it holds `self` (as `leaderAt`), named in `out.player` and `out.beside` as the player standing in its lane would be, so
- * `self` sounds its horn and, held past `passAfter`, goes round it by `out.round`. True when it read `o`; false for a
- * wreck off its way, read as any other vehicle.
+ * Is a wreck `o` going `self`'s way in its way or beside it while it goes round (ADR-0130 §3)? It then holds `self` as the
+ * vehicle ahead does (`wreckAllowed`) and is named as the player standing in its lane would be (`wreckSide`), so `self`
+ * sounds its horn and, held past the time it waits, goes round it (`roundWreck`). A wreck off its way is read as any other
+ * vehicle.
  */
-export const wreckInWay = (self: Vehicle, o: Vehicle, pose: Pose, reach: number, live: ReadonlyMap<EntityId, Vehicle>, rules: WreckRules, out: Ahead): boolean => {
+export const wreckInWay = (self: Vehicle, o: Vehicle, pose: Pose, reach: number, rules: WreckRules): boolean => {
   const st = self.vehicle;
   const w = o.vehicle.half;
   if (Math.sin(o.yaw) * pose.tx + Math.cos(o.yaw) * pose.tz < SAME_WAY) return false;
-  const at = placeOf(o, pose);
+  const fwd = aheadOf(o, pose);
   const clear = st.half.w + w.w + rules.room;
-  if (at.fwd <= -(st.half.l + w.l + rules.follow) || at.fwd > reach + w.l || Math.abs(at.lat) > clear + rules.margin) return false;
-  if (at.fwd > 0 && Math.abs(at.lat) <= st.half.w + w.w + rules.margin) {
-    const gap = at.fwd - st.half.l - w.l;
-    // A wreck stands: kept behind as anything standing, its stopping way and its reaction's way (ADR-0133 point 3).
-    const allowed = safeSpeed(gap, 0, rules.follow, rules.brake, reactionOf(st));
-    if (allowed < out.allowed) [out.allowed, out.player] = [allowed, at.lat];
-  }
-  out.beside ??= at.lat;
-  if (st.blocked > rules.passAfter) out.round = roundTarget(self, o, pose, at, live, rules);
-  return true;
+  return !(fwd <= -(st.half.l + w.l + rules.follow) || fwd > reach + w.l || Math.abs(wreckSide(o, pose)) > clear + rules.margin);
+};
+
+/** The most `self` may drive behind the wreck `o` in its way (m/s), Infinity beside it or past it. */
+export const wreckAllowed = (self: Vehicle, o: Vehicle, pose: Pose, rules: WreckRules): number => {
+  const st = self.vehicle;
+  const w = o.vehicle.half;
+  const fwd = aheadOf(o, pose);
+  if (!(fwd > 0 && Math.abs(wreckSide(o, pose)) <= st.half.w + w.w + rules.margin)) return Infinity;
+  // A wreck stands: kept behind as anything standing, its stopping way and its reaction's way (ADR-0133 point 3).
+  return safeSpeed(fwd - st.half.l - w.l, 0, rules.follow, rules.brake, reactionOf(st));
 };
 
 /**
