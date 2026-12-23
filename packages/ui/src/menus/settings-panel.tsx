@@ -3,7 +3,7 @@ import { LOCALES, type Locale } from "@seki/core";
 import { type Translate, isMessageKey } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import { type ColorblindMode, type DamageNumbersMode, HUD_SCALE_RANGE, LINE_PACE_RANGE, SUBTITLE_SCALE_RANGE } from "../store/hud-vm";
-import { type AimAssistMode, type DrivingAssistMode, type CameraShoulder, type ControlBindingVm, type GraphicsQuality, PAD_DEADZONE_SETTING_RANGE, PAD_SENSITIVITY_RANGE, type PadCurveMode, type SettingsVm, type TouchFireMode } from "../store/ui-store";
+import { type AimAssistMode, type DrivingAssistMode, type CameraShoulder, type CharacterTextures, type ControlBindingVm, type GraphicsQuality, PAD_DEADZONE_SETTING_RANGE, PAD_SENSITIVITY_RANGE, type PadCurveMode, type SettingsVm, type TouchFireMode } from "../store/ui-store";
 import { TOKENS } from "../hud/tokens";
 import { useSettingsIntents, useUi } from "../use-ui";
 import { RESERVED_KEYS, keyLabel } from "./key-label";
@@ -16,6 +16,11 @@ const QUALITY: Options<GraphicsQuality> = [
   ["high", "settings.quality.high"],
   ["medium", "settings.quality.medium"],
   ["low", "settings.quality.low"],
+];
+
+const CHARACTER_TEXTURES: Options<CharacterTextures> = [
+  ["standard", "settings.characterTextures.standard"],
+  ["light", "settings.characterTextures.light"],
 ];
 
 const TOUCH_FIRE: Options<TouchFireMode> = [
@@ -130,6 +135,8 @@ const General = ({ settings, set }: SectionProps) => {
     <>
       <Choice label="settings.language" value={settings.locale} options={LANGUAGES} onChange={(locale) => set({ locale })} />
       <Choice label="settings.quality" value={settings.quality} options={QUALITY} onChange={(quality) => set({ quality })} />
+      <Choice label="settings.characterTextures" value={settings.characterTextures} options={CHARACTER_TEXTURES} onChange={(characterTextures) => set({ characterTextures })} />
+      <p className="settings__hint">{t("settings.characterTextures.note")}</p>
       <GraphicsEffectSwitches />
       <Slider id="volume" label={t("settings.volume")} value={settings.volume} min={0} max={1} step={0.05} format={percent} onChange={(v) => set({ volume: v })} />
       <Slider id="musicVolume" label={t("settings.musicVolume")} value={settings.musicVolume} min={0} max={1} step={0.05} format={percent} onChange={(v) => set({ musicVolume: v })} />
