@@ -3455,6 +3455,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine, packages/sim, packages/persistence
 - Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
+- 23.12 (ADR-0125 4b2c, gałąź feat/adr0125-4b2b1-klipy): pkt 1, 3 i 4 naprawione z testami (fist-clips, knockdown-death); w pkt 3 był błąd, powalenie wracało po podniesieniu ciała z ragdolla (stawy do 2,3 m od miejsca). Zostaje pkt 2: wczytanie w powaleniu, przy najbliższym podbiciu wersji zapisu.
 
 ### G-1367 ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
 - Ważność: S3 · Zasięg: lokalny · Koszt: mały

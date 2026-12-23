@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w main (#2028), zostają 4b2b i 4b2c. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
+Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w main (#2028), 4b2b1 i 4b2c zbudowane (23.12), zostaje 4b2b2. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -34,11 +34,11 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
 | Dodging | unik: krok w bok przy gardzie (`Transform.moves.dodge`) | 4b2a |
 | Receive Uppercut To The Face | trafienie ciosem kończącym (strike 2) | 3 |
 | Knocked Out, Stand Up | ogłuszenie sparowanego i powalenie wręcz (`Staggered` ≥ 0,9 s), wstawanie z pleców | 3 |
-| Boxing, Fist Fight A | ciosy NPC bez broni (bijatyka, osiłek Hebi) | 4b2b |
+| Boxing, Fist Fight A | ciosy NPC bez broni (bijatyka, osiłek Hebi) i strzelca bez amunicji | 4b2b1 |
 | Knee Jabs To Uppercut | ciężki cios z przytrzymania (`MeleeSwing.move` = `heavy`) | 4b2a |
 | Knee Kick Lead, Roundhouse Kick, Flying Kick | kopnięcie w sprincie, kopnięcie NPC, kopnięcie w powietrzu (`move` = `kick`) | 4b2a |
 | Stealth Assassination, Getting Up | obezwładnienie od tyłu (`takedown`, rola `held` chwytu), wstawanie z brzucha po przebudzeniu (`rising`) | 3c |
-| Taunt | prowokacja NPC przed bijatyką | 4b2b |
+| Taunt | prowokacja NPC przed bijatyką (w tabeli od 4b2b1, bez użycia) | 4b2b2 |
 | Pivot | obrót w gardzie (pięści, obrót w miejscu) | 3 |
 | standing idle (Pro Melee Axe) | postawa z dobytą pałką albo ostrzem | 2 |
 | standing block idle (Pro Melee Axe) | garda bronią białą (`guard`) | 2 |
@@ -79,21 +79,29 @@ Tylko obraz graczki i NPC: symulacja, zapis i złoty hash bez zmian.
 7. **Spódnica.** Spódnica wisi na udach, więc wysokie kopnięcie otwiera ją z przodu i od dołu, niezależnie od sprężyn. Seki ma pod nią szorty (`model-shorts.ts`, pole `shorts` w `models/manifest.json`): trójkąty jej własnych bioder i górnej części ud, 3 mm nad skórą, w materiale spódnicy, zakończone nad jej rąbkiem. Bez nowego pliku, jedno wywołanie rysowania więcej; model bez spódnicy ich nie dostaje.
 8. **Odległość przy trafieniu** (pomiar w symulacji, sprint, do powierzchni ciała celu o promieniu 0,38 m; przez zamach przebiega 1,88 m). Kolano sięga 0,59 m przed jej środek, stopa kopnięcia z powietrza 0,95 m. Na granicy zasięgu 1,9 m kolanu brakuje 1,31 m, stopie 0,95 m. Kopnięcie zaczęte 2,5 m od środka celu albo bliżej dochodzi (kolano 0,21 m za powierzchnią), z 3 m brakuje 0,15 m, z 3,5 m 0,65 m. Zasięg bez zmian, decyzja w 4b2b.
 
+## Etap 4b2b1 i 4b2c: ciosy NPC i G-1366 (23.12)
+Tylko obraz: symulacja, zapis i złoty hash bez zmian.
+1. **Klipy.** `npcJab` („Boxing” 0,1-0,7 s, lewy prosty), `npcHook` („Fist Fight A” 1,233-1,8 s, lewy sierp), `taunt` („Taunt” 0,35-2,45 s, 15 kl./s, dla 4b2b2). `body-clips.generated.ts` rośnie o 20,3 KB (budżet 45 KB), palce do 14 933 B po gzip (limit 15 000 B).
+2. **Trzeci cios.** Symulacja rzuca NPC tylko ciosy 0 i 1 combo na zmianę, więc renderer liczy ciosy NPC (`Swing.nth`): dwa proste, potem sierp. Kopnięcie się nie liczy. Obrażenia każdego są równe, bo tak liczy je symulacja.
+3. **Chwila trafienia** jest mierzona z biodrami i barkiem (`npcImpactOf`), bo NPC robi wypad. Wchodzi w cios w 0,1 s, oddaje go od trafienia do końca powrotu, niższa stopa zostaje na ziemi.
+4. **Strzelec bez amunicji** bije lewą pięścią, prawa trzyma broń. Przerwane przeładowanie kończy się na ekranie w 0,25 s.
+5. **Tłum z daleka** (`crowd-pose`) bez zmian: mieszkańcy tłumu nie biją, a walczący NPC jest zawsze pełną postacią.
+6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu.
+7. **Przed 4b2b2.** Postawa „Fight Idle” wisi: kostki 18 cm nad ziemią, a u mężczyzn klip stania pod nią dokłada przechył w bok. Cios stoi na ziemi, więc osiłek skakałby między nimi.
+
 ## Dane do budowy (22.12)
 
 ### Stan na main
 - `hebi_thug` jest w `core/src/items/enemies.ts:66` i ma nazwę w skanerze, ale nie stoi nigdzie na mapie. `NpcReaction` to `warn`, `flee`, `reload`, `flank` (`domain-events.ts:328`), bez zaczepki.
 - Etap 4b2a jest w main (#2028, 22.12), z kontraktem opisanym niżej.
-- Ruchy graczki i kopnięcie NPC mają własny obraz (etap 4b2a wyżej). Zwykły cios pięścią NPC z bronią palną w rękach nie ma jeszcze klipu.
+- Ruchy graczki i kopnięcie NPC mają własny obraz (etap 4b2a wyżej).
 
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 4b2b1 | klipy ciosów NPC z „Boxing” i „Fist Fight A” | S | nic | `clips/fist-clips.ts`, `manifest.json`, `body-clips.generated.ts` |
-| 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | 4b2b1 | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
-| 4b2c | G-1366 pkt 1, 3 i 4: klip po postrzale ogłuszonego, śmierć w powaleniu, pierwsza klatka zabitego | S | 4b2a | `clips/knockdown-clips.ts:109`, `renderer/character-deaths.ts` |
+| 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | postawa na ziemi (wyżej, p. 7) | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
 
-Klipy źródłowe leżą tylko w kontenerze tej sesji (`/root/mixamo/combat`). Okna do 4b2b1 i „Taunt” trzeba wypiec do tabeli w tej sesji, choćby w osobnym PR-ze bez użycia.
+Klip „Taunt” jest już w tabeli, więc 4b2b2 nie potrzebuje plików źródłowych.
 
 ### Wartości
 | Wartość | Liczba | Źródło |
