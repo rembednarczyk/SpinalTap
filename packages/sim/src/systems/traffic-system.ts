@@ -1,6 +1,7 @@
-import { type EntityId, type EventBus, type DomainEvents, type GameClock, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
+import { type EntityId, type EventBus, type DomainEvents, type Vec3, GAME_SECONDS_PER_REAL_SECOND } from "@seki/core";
 import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
+import { HURRY, type TrafficTime, trafficStep } from "./traffic-clock";
 import { giveWayToSirens } from "./traffic-siren";
 import { hurryCap, turnBrakeWay } from "./traffic-headway";
 import { comeAndGo, mayLand, radiusOf, remove, roadY, watched } from "./traffic-spawn";
@@ -16,9 +17,6 @@ import { ON_TIME, following, planOf } from "../world/police-patrol";
 import { worldTimeScale } from "./ability-system";
 import { enginePower } from "../world/vehicle/damage";
 
-/** The traffic's own clock, the one of its timetables, this step's time on it (s), and is the world slowed. */
-type TrafficTime = { readonly clock: GameClock; readonly dt: number; readonly slowed: boolean };
-
 /** Steps between looks at which vehicles come and go (a look may cast a ray per vehicle): reckoning, no driver's rule. */
 const LOOK_STEPS = 10;
 /**
@@ -29,10 +27,6 @@ const ACCEL = 2.5;
 const GAIN = 0.5;
 /** A vehicle slows to `TURN_SPEED` at least this far before a turn round (m), from over 15 m/s further, at its braking (`turnBrakeWay`, art. 19 ust. 1 PoRD). */
 const TURN_BRAKE = 12;
-/** Most a vehicle drives over its lane's speed to catch up with its timetable, and never over its lane's limit (art. 20 PoRD, `hurryCap`). */
-const HURRY = 1.3;
-/** Furthest the traffic's clock falls behind the day's (real s): the longest overdrive (4 s, Capacitor 1.4) at 0.3; reckoning. */
-const BEHIND_MAX = 4;
 /** A shot this close frightens a vehicle (m): it stops dead or speeds off for a few seconds (ADR-0133 point 6, panic: rule of the game). */
 const PANIC_RADIUS = 45;
 const PANIC_SECONDS = { stop: 5, flee: 6 } as const;
@@ -126,21 +120,6 @@ export const createTrafficSystem = (): System => {
       for (const v of [...live.values()].sort((a, b) => a.id - b.id)) drive(ctx, live, v, player, near, time);
     },
   };
-};
-
-/**
- * One step on the traffic's clock (G-1015): how far it is behind the day's after the step and the
- * step's time on it (s). Slowed with the world (the overdrive, the scanner, ADR-0010), it falls
- * behind by the time it lost, so a car keeps to its timetable without a jump, but never further than
- * `BEHIND_MAX`: past that a car falls behind its timetable as in a hold-up (and while slowed does not
- * hurry after it, G-1018), back on it out of sight or by its hurry once the world is unslowed.
- * Unslowed, it runs at a car's hurry till it is the day's again, and the street is as if unslowed.
- * Never saved, as the vehicles: a load in the window or the catching up puts them on the day's.
- */
-const trafficStep = (behind: number, dt: number, scale: number): { behind: number; dt: number; slowed: boolean } => {
-  if (scale < 1) return { behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale)), dt: dt * scale, slowed: true };
-  const gain = Math.min(behind, dt * (HURRY - 1));
-  return { behind: behind - gain, dt: dt + gain, slowed: false };
 };
 
 /** One step of one vehicle: its timetable, what is in its way, a shot, the player; then on along the lane. */
