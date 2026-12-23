@@ -20,6 +20,8 @@ export interface SaveControllerDeps {
   readonly airborne: () => boolean;
   /** Replaces the running game with a loaded snapshot. */
   readonly restore: (snapshot: SaveSnapshot, play?: () => void) => void;
+  /** A load is asked for: the answer tells whether nothing was since, a new game or the way to the title (`SessionFlow.askStart`). */
+  readonly askStart: () => () => boolean;
   /** Hands a file to the player (a download in the browser); without it a slot cannot be exported. */
   readonly download?: (fileName: string, text: string) => void;
 }
@@ -168,12 +170,17 @@ export class SaveController {
     }
   }
 
-  /** Loads `slot` into the running game; `play` runs once it is on screen (a start save's card). */
+  /**
+   * Loads `slot` into the running game; `play` runs once it is on screen (a start save's card). Another start or the way
+   * to the title while the slot is read voids the load, whatever the slot turns out to hold, without a word (G-1990).
+   */
   async loadAsync(slot: string, play?: () => void): Promise<boolean> {
     const { ui } = this.deps;
+    const wanted = this.deps.askStart();
     patchUi(ui, { busy: true });
     try {
       const snapshot = await this.deps.persistence.load(slot);
+      if (!wanted()) return false;
       if (!snapshot) {
         pushToastTimed(ui, "system", this.t("save.emptySlot"), slot);
         return false;
@@ -182,6 +189,7 @@ export class SaveController {
       pushToastTimed(ui, "system", this.t("save.loaded"), snapshot.meta.label);
       return true;
     } catch (e) {
+      if (!wanted()) return false;
       const text = e instanceof CorruptSaveError ? this.t("save.corruptFile") : String(e);
       pushToastTimed(ui, "system", this.t("save.loadFailed"), text, true);
       return false;

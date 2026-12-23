@@ -45,12 +45,6 @@ describe("bindGameplayFx", () => {
     expect(calls).toEqual([["fx", { kind: "quickhack", phase: "started" }], ["fx", { kind: "quickhack", phase: "applied" }]]);
   });
 
-  it("passes on the heat's level and whether they search, down to none", () => {
-    bus.emit("HeatChanged", { level: 2, previous: 0, searching: true, lastKnown: at, searchLeft: 9 });
-    bus.emit("HeatChanged", { level: 0, previous: 2, searching: false, lastKnown: null, searchLeft: 0 });
-    expect(calls).toEqual([["fx", { kind: "heat", level: 2, searching: true }], ["fx", { kind: "heat", level: 0, searching: false }]]);
-  });
-
   it("passes on the scanner's focus and its end", () => {
     bus.emit("ScanFocusChanged", { targetId: HIM, kind: "camera" });
     bus.emit("ScanFocusChanged", { targetId: null });

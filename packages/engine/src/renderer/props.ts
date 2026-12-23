@@ -1,6 +1,7 @@
 import { Color3, DynamicTexture, type Mesh, MeshBuilder, MeshClass, type Scene, StandardMaterial, TransformNode, Vector3, Vector4, VertexBuffer, VertexData } from "../babylon";
 import type { BlockFront, ViewDescriptor } from "@seki/core";
 import type { ToonMaterials } from "../npr/toon-material";
+import { LightMark } from "../npr/light-mark";
 import type { PresetName } from "../npr/presets";
 import type { CityProps } from "./city-props";
 import { TAKEAWAY_STRIP, takeawayBody } from "./loot-takeaway";
@@ -290,7 +291,8 @@ export const NEON_BACK_UVS = new Vector4(0, 0, 0.004, 0.02);
 const FACING_YAW: Readonly<Record<BlockFront, number>> = { "z-": 0, "z+": Math.PI, "x-": Math.PI / 2, "x+": -Math.PI / 2 };
 const FACING_DIR: Readonly<Record<BlockFront, { readonly x: number; readonly z: number }>> = { "z-": { x: 0, z: -1 }, "z+": { x: 0, z: 1 }, "x-": { x: -1, z: 0 }, "x+": { x: 1, z: 0 } };
 
-export const buildNeon = (scene: Scene, name: string, v: Neon, at: Vector3): PropView => {
+/** A neon sign; `inked` = the look's painted ink is on, so the sign says that it is a light. */
+export const buildNeon = (scene: Scene, name: string, v: Neon, at: Vector3, inked = false): PropView => {
   const root = new TransformNode(name, scene);
   root.position.copyFrom(at);
   const thinX = v.size.x <= v.size.z && v.size.x <= v.size.y;
@@ -318,6 +320,7 @@ export const buildNeon = (scene: Scene, name: string, v: Neon, at: Vector3): Pro
     mat.diffuseTexture = tex;
   }
   mat.emissiveColor = v.label ? Color3.White() : color;
+  if (inked) new LightMark(mat);
   // The labelled sign carries both its sides in its mesh; a plain glow shows the same from either.
   mat.backFaceCulling = !!v.label;
   plane.material = mat;

@@ -5,16 +5,21 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (10):
 - G-1085 · S3 · w PR · sim (world/vehicle) · Na parkingu miejsce startu klipu wsiadania wypada w sąsiednim aucie
 - G-1086 · S4 · w PR · sim (world/vehicle) · Droga do drzwi auta przechodzi przez sąsiednie zaparkowane auto
 - G-1088 · S3 · w PR · sim · Seki przechodzi przez własne auto z fizyką
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
+- G-1520 · S4 · w PR · app · Efekt heat w rendererze nie włącza się po wczytaniu pościgu
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
 - G-1972 · S3 · w PR · sim · Z ciasnej zatoki po włamaniu nie da się wysiąść mimo podpowiedzi
+- G-1990 · S4 · w PR · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
+- G-1993 · S4 · w PR · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
+- G-1994 · S4 · w PR · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
 
-Glitche S1–S2 zgłoszone i potwierdzone (1):
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -103,7 +108,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (913: ID · ważność · status · pakiet · tytuł)
+## Glitche (918: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -710,7 +715,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1511 · S4 · zgłoszone · tools · Stopień rysowanego bruku 7-9 cm w środku Placu Zamkowego
 - G-1513 · S4 · zgłoszone · tools · Szew na rampie przesunięcia jezdni w216204918 po poszerzeniu z ortofoto
 - G-1519 · S4 · zgłoszone · tools/osm-import · Chodnik na pasie dzielącym Al. Unii Lubelskiej zwęża się z 3,4 do 0,25 m po G-1…
-- G-1520 · S4 · zgłoszone · app · Efekt heat w rendererze nie włącza się po wczytaniu pościgu
+- G-1520 · S4 · w PR · app · Efekt heat w rendererze nie włącza się po wczytaniu pościgu
 - G-1523 · S4 · zgłoszone · tools/osm-import · Al. Unii Lubelskiej w1411192100 przy szwie z w227651579 węższa niż na ortofoto
 - G-1524 · S4 · zgłoszone · tools/osm-import · Radziwiłłowska w914787972: BDOT10k zaniża jezdnię o ok. 3 m
 - G-1536 · S4 · zgłoszone · engine · Pole reference w camera-rig publiczne i zapisywalne z zewnątrz
@@ -978,9 +983,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1981 · S3 · potwierdzone · testy · traffic-wreck: przypadki wąskiej ulicy blisko 75% limitu czasu, na wolnym runne…
 - G-1986 · S3 · potwierdzone · tools, .github · Odświeżenie mapy kończy się na zielono, choć żadne źródło nie dało świeżych dan…
 - G-1989 · S3 · zgłoszone · ui, app · Błąd wczytania i importu zapisu z ekranu tytułowego bez komunikatu
-- G-1990 · S4 · zgłoszone · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
-- G-1993 · S4 · zgłoszone · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
-- G-1994 · S4 · zgłoszone · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
+- G-1990 · S4 · w PR · app · Spóźniony odczyt slotu podmienia grę po wyjściu do tytułu albo po starcie nowej…
+- G-1993 · S4 · w PR · app · Bilet metra kupiony przy braku kafli stacji trafia do gry wczytanej w międzycza…
+- G-1994 · S4 · w PR · app · Komunikat „Autozapis” ze starej gry pojawia się w nowej
 - G-1995 · S4 · zgłoszone · app · Kolory skanera zostają na ekranie tytułowym po wyjściu z gry z włączonym skaner…
 - G-1996 · S4 · zgłoszone · ui · Czerwona winieta i znacznik trafienia migają po każdym zamontowaniu HUD-u, takż…
 - G-1997 · S4 · zgłoszone · app · Toasty z pierwszej klatki po wczytaniu gasną pod ekranem ładowania
@@ -1017,6 +1022,11 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2039 · S3 · zgłoszone · packages/engine · Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
 - G-2040 · S4 · zgłoszone · packages/engine · Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
 - G-2041 · S4 · zgłoszone · packages/engine · Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
+- G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+- G-2043 · S4 · zgłoszone · packages/app · Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
+- G-2044 · S4 · potwierdzone · packages/app · Ręczny zapis starej gry melduje „zapisano” w nowej grze
+- G-2045 · S4 · zgłoszone · packages/app · Drugi bilet kupiony przed dojściem kafli pokazuje odmowę kiosku w trakcie jazdy
+- G-2046 · S4 · zgłoszone · packages/app · Test gps-tiles-session wrażliwy na obciążenie maszyny
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
