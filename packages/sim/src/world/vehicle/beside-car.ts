@@ -118,8 +118,7 @@ export const wedged = (gaps: readonly Gap[], from: P2, start: P2, push: { readon
     if (gaps.every((g, k) => g(at(mid)) >= near[k]!)) free = mid;
     else shut = mid;
   }
-  const slid = push.slides ? offThem(gaps, near, at(push.depth)) : null;
-  const p = slid && deep(slid) < deep(at(free)) ? slid : at(free);
+  const p = (push.slides ? offThem(gaps, near, at(push.depth)) : null) ?? at(free);
   const [was, is] = [deep(start), deep(p)];
   if (was <= TOUCH) return is <= TOUCH ? p : start;
   return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;

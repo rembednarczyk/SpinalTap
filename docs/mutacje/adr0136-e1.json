@@ -260,8 +260,8 @@
   {
    "nazwa": "klin: bez dosunięcia do ściany",
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
-   "tekst": "? slid : at(free);",
-   "zamiana": "? slid : from;",
+   "tekst": " : null) ?? at(free);",
+   "zamiana": " : null) ?? from;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/sim/test/vehicle-wedge.test.ts"
@@ -392,16 +392,6 @@
    "plik": "packages/sim/src/world/vehicle/beside-car.ts",
    "tekst": "return gaps.every((g, k) => g(q) >= near[k]! - TOUCH) ? q : null;",
    "zamiana": "return q;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/sim/test/vehicle-wedge.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ześlizg: także głębiej w auto",
-   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
-   "tekst": "slid && deep(slid) < deep(at(free))",
-   "zamiana": "slid",
    "oczekiwanie": "pada",
    "testy": [
     "packages/sim/test/vehicle-wedge.test.ts"

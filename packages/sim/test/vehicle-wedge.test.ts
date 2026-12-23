@@ -7,6 +7,7 @@ import { projectOn } from "../src/content/traffic-lane";
 import { pushPlayerOut } from "../src/systems/traffic-push";
 import { makePrism } from "../src/world/prism";
 import { lanePose } from "../src/world/traffic";
+import { wedged } from "../src/world/vehicle/beside-car";
 import { partPlayer } from "../src/world/vehicle/push-player";
 import { teleportPlayer } from "./helpers";
 import { ctxOf } from "./police-crew-scene";
@@ -158,6 +159,17 @@ describe("a street vehicle driving into her beside a wall askew of it (G-1088)",
       expect(r.on, `${askew} rad`).toBeGreaterThan(1.4);
       expect(r.deepest, `${askew} rad`).toBeLessThan(0.02);
       expect(r.wall, `${askew} rad`).toBeGreaterThan(-1e-3);
+    }
+  });
+  it("not off that wall into another on her other side", () => {
+    // Pushed 0.1 m on along z, a wall 0.1 rad askew touching her left; another on her right, touching her or 2 cm off.
+    const askew = (p: { x: number; z: number }) => R + p.x * Math.cos(0.1) - p.z * Math.sin(0.1);
+    for (const [off, on] of [[0, 0], [0.02, 0.099]] as const) {
+      const right = (p: { x: number; z: number }) => R + off - p.x;
+      const from = { x: 0, z: 0 };
+      const p = wedged([askew, right], from, from, { out: { x: 0, z: 1 }, depth: 0.1, slides: true }, (q) => 0.1 - q.z);
+      expect(p.z, `${off} m off`).toBeCloseTo(on, 3);
+      expect(Math.min(askew(p), right(p)), `${off} m off`).toBeGreaterThan(R - 1e-5);
     }
   });
   it("not into a wall across its way: she stays before it", () => {
