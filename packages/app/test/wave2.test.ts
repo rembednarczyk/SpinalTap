@@ -98,7 +98,7 @@ describe("MetroController without a session", () => {
     const cues: AudioCue[] = [];
     const { focus, calls } = fakeFocus();
     const rides: boolean[] = [];
-    const metro = new MetroController({ bus, sim, ui, audio: fakeAudio(cues, rides), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, scenes: new MetroScenes({ lines, sim, weather: () => "clear" }) });
+    const metro = new MetroController({ bus, sim, thisGame: () => () => true, ui, audio: fakeAudio(cues, rides), focus, canOpen: () => true, guarded: () => opts.guarded ?? false, scenes: new MetroScenes({ lines, sim, weather: () => "clear" }) });
     return { bus, ui, metro, commands, cues, calls, rides };
   };
 
@@ -158,7 +158,7 @@ describe("MetroController without a session", () => {
     const toasts: string[] = [];
     const bus = new EventBus<DomainEvents>();
     const cues: AudioCue[] = [];
-    new MetroController({ bus, sim: fakeSim().sim, ui: createUiStore(), audio: fakeAudio(cues), focus: fakeFocus().focus, canOpen: () => true, guarded: () => false, scenes: { script: () => ({ knot: null, lines: [], cast: [] }), forget() {} }, toast: (_t, text) => toasts.push(text) });
+    new MetroController({ bus, sim: fakeSim().sim, thisGame: () => () => true, ui: createUiStore(), audio: fakeAudio(cues), focus: fakeFocus().focus, canOpen: () => true, guarded: () => false, scenes: { script: () => ({ knot: null, lines: [], cast: [] }), forget() {} }, toast: (_t, text) => toasts.push(text) });
     bus.emit("MetroRefused", { reason: "watched", to: "doki" });
     expect(toasts).toEqual([GUARDED]);
     expect(cues).toEqual(["denied"]);

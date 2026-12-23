@@ -54,6 +54,8 @@ export interface SessionHooks {
   restore(snapshot: SaveSnapshot, play?: () => void): void;
   /** A start that waits for the storage is asked for; the answer tells whether it is still the last one (`SessionFlow.askStart`). */
   askStart(): () => boolean;
+  /** For work of the running game that ends later: the answer tells whether that game still runs (`SessionFlow.thisGame`). */
+  thisGame(): () => boolean;
 }
 
 /** The controllers of one game session (ADR-0031). */
@@ -107,6 +109,7 @@ const createTravel = (deps: GameSessionDeps, s: SessionHooks, lines: KnotLines, 
   const metro = new MetroController({
     bus: s.bus,
     sim: s.sim,
+    thisGame: s.thisGame,
     ui,
     audio,
     render,

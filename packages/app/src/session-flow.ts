@@ -42,6 +42,8 @@ export class SessionFlow implements FlowIntents {
   private simulation: Simulation | (() => Simulation);
   /** The number of the start asked for last (`askStart`). */
   private asked = 0;
+  /** The number of the running game (`thisGame`). */
+  private game = 0;
 
   constructor(private readonly deps: SessionFlowDeps) {
     this.simulation = deps.initial;
@@ -64,6 +66,16 @@ export class SessionFlow implements FlowIntents {
   askStart(): () => boolean {
     const mine = ++this.asked;
     return () => mine === this.asked;
+  }
+
+  /**
+   * For work of the running game that ends later (a ticket waiting for its tiles): the answer tells whether that game
+   * still runs, neither replaced nor left for the title (G-1993). Apart from `askStart`: a load that comes to nothing,
+   * from an empty slot, is asked for too and takes nothing away from the game that goes on.
+   */
+  thisGame(): () => boolean {
+    const mine = this.game;
+    return () => mine === this.game;
   }
 
   /** A new game on `difficulty` (ADR-0066), chosen before the loading screen; "normal" without. */
@@ -105,6 +117,7 @@ export class SessionFlow implements FlowIntents {
 
   quitToTitle(): void {
     this.askStart();
+    this.game++;
     this.deps.loading.cancel();
     leaveGame(this.deps.controllers());
     this.deps.screen.set("title");
@@ -160,6 +173,7 @@ export class SessionFlow implements FlowIntents {
    */
   private replaceSimulation(next: Simulation): void {
     const c = this.deps.controllers();
+    this.game++;
     leaveGame(c);
     this.deps.renderSync.reset();
     this.simulation = next;

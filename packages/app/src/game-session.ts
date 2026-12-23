@@ -102,6 +102,7 @@ export class GameSession {
       interrupt: () => view.interruptDialogue(),
       restore: (snapshot, play) => this.flow.restore(snapshot, true, play),
       askStart: () => this.flow.askStart(),
+      thisGame: () => this.flow.thisGame(),
     });
     const c = this.c;
     this.saves = c.saves;
