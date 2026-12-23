@@ -75,6 +75,7 @@ const finish = (
     guard: 0,
     stagger: 0,
     staggerTotal: 0,
+    staggerNew: false,
     aiming: opts.aiming,
     masculine: !female,
     armSpread: opts.armSpread,

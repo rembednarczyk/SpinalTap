@@ -360,6 +360,7 @@ export const startSwing = (rig: CharacterRig, strike: number, windup: number, re
 /** Plays a stagger for `seconds`; it also cuts a swing short. */
 export const startStagger = (rig: CharacterRig, seconds: number): void => {
   rig.stagger = rig.staggerTotal = Math.max(0.1, seconds);
+  rig.staggerNew = true;
   rig.swing = null;
   // As long as a knockdown (ADR-0125 etap 3b): he goes down (`poseKnockdown`).
   if (seconds >= MELEE_KNOCKDOWN - 1e-6) rig.knockedAt = rig.time;

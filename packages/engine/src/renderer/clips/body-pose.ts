@@ -150,11 +150,14 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): 
 const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
   const jump = rig.flinch - s.flinch;
   s.flinch = rig.flinch;
+  const fresh = rig.staggerNew;
+  rig.staggerNew = false;
   if (jump > 0.2) {
     s.hit = 0;
     s.hitAmount = Math.min(1, jump);
     s.punched = rig.stagger > 0;
-    s.heavy = s.punched && rig.staggerTotal >= HEAVY_STAGGER;
+    // Shot in the stagger of an earlier blow or of a parry (as long as a finisher's), it was not hit by a finisher (G-1366).
+    s.heavy = s.punched && fresh && rig.staggerTotal >= HEAVY_STAGGER;
   } else if (s.hit !== null) s.hit += dt;
   if (s.hit === null) return 0;
   const punch = s.punched ? punchTaken(s.hit, s.heavy) : null;

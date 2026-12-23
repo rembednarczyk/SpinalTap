@@ -192,7 +192,7 @@ describe("bare fists from the clips (ADR-0125)", () => {
 
   it("the combo's finisher snaps the head up as in “Receive Uppercut To The Face” (ADR-0125 etap 3b)", () => {
     /** How far the head turns at most from where it was (radians, world) over 1.5 s after a blow staggering `stagger` s, and when. */
-    const tipBack = (name: string, stagger: number): [number, number] => {
+    const tipBack = (name: string, stagger: number, shotAfter = 0): [number, number] => {
       const r = buildHeroine(scene, materials, name);
       for (let i = 0; i < 30; i++) frame(r);
       const turn = (): Quaternion => {
@@ -203,6 +203,7 @@ describe("bare fists from the clips (ADR-0125)", () => {
       };
       const q0 = turn();
       startStagger(r, stagger);
+      for (let i = 0; i < shotAfter; i++) frame(r);
       r.flinch = 1;
       let most: [number, number] = [0, 0];
       for (let i = 0; i < 45; i++) {
@@ -217,6 +218,10 @@ describe("bare fists from the clips (ADR-0125)", () => {
     // The uppercut snaps the head further (2.03 against 1.17 rad) and sooner (0.17 s against 0.3 s).
     expect(heavy[0]).toBeGreaterThan(light[0] + 0.6);
     expect(heavy[1]).toBeLessThan(0.2);
+    // Shot in a parry's stun (0.9 s, as long as a finisher's), it is jolted as in “Taking Punch” (G-1366).
+    const shot = tipBack("shot in the stun", 0.9, 5);
+    expect(shot[0]).toBeLessThan(heavy[0] - 0.4);
+    expect(shot[1]).toBeGreaterThan(0.2);
   });
 });
 
