@@ -101,12 +101,12 @@ describe("a frame's cost", () => {
       scene: { onBeforeRenderObservable: before, onAfterRenderObservable: after } as unknown as FrameCostDeps["scene"],
       gl, clock: () => now, onFrame: (f) => frames.push(f), onGpu: () => {},
     });
-    /** One turn of the page `at`: a step of 2 ms, 1 ms of the rest and, when it draws, 4 ms of drawing. */
-    const turn = (at: number, draws = true) => {
+    /** One turn of the page `at`: a step of 2 ms, 1 ms (and `more`) of the rest and, when it draws, 4 ms of drawing. */
+    const turn = (at: number, draws = true, more = 0) => {
       now = at;
       begin.run();
       cost.step(() => (now += 2));
-      now += 1;
+      now += 1 + more;
       if (draws) {
         before.run();
         now += 4;
@@ -136,12 +136,12 @@ describe("a frame's cost", () => {
   it("tells the longest turn of each frame anew", () => {
     const { frames, turn } = loop();
     turn(0);
-    turn(16, false);
+    turn(16, false, 9);
     turn(32, false);
     expect(frames).toEqual([]);
     turn(48);
     turn(64);
-    expect(frames.map((f) => [f.cpu, f.turn])).toEqual([[13, 7], [7, 7]]);
+    expect(frames.map((f) => [f.cpu, f.turn])).toEqual([[22, 12], [7, 7]]);
   });
 
   it("counts no frame for the time the page was out of sight", () => {
