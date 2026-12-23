@@ -17,7 +17,7 @@ import collar  # noqa: E402
 import donor  # noqa: E402
 import head  # noqa: E402
 from glb import Glb  # noqa: E402
-from headmesh import unit  # noqa: E402
+from headmesh import normals, unit  # noqa: E402
 from sculpt import Sculpt  # noqa: E402
 
 with open(os.path.join(HERE, 'chars', 'mori', 'karta.json'), encoding='utf-8') as fh:
@@ -75,6 +75,11 @@ class Collar(unittest.TestCase):
         cls.whole = m
         _, (cls.yoke, cls.leaf) = collar.dress(m, cls.neck, np.ones(1), lambda p: np.ones((len(p), 1)))
         cls.ends = len(cls.cloth[1])
+
+    def leaf_rows(self):
+        """The numbers of the collar's points, a row a line round the neck; the turned-in hem below lost its double ends."""
+        n = collar.COLUMNS + 2
+        return np.unique(self.cloth[1][self.leaf:])[:10 * n].reshape(10, n)
 
     def looked_at(self, cloth_t):
         """Rays at the neck's foot from all round and above, from ahead and behind also nearly level: how many meet the
@@ -135,8 +140,7 @@ class Collar(unittest.TestCase):
 
     def test_the_collar_lies_on_the_shirt(self):
         p, t, _ = self.cloth
-        q = np.unique(t[self.leaf:])
-        rows = p[q].reshape(12, -1, 3)[5:10, 1:-1]
+        rows = p[self.leaf_rows()][5:, 1:-1]
         far = np.linalg.norm(rows - collar.CORE, axis=-1)
         near = t[:self.leaf]
         gap = far - collar.reach(((rows - collar.CORE) / far[..., None]).reshape(-1, 3), p, near[(np.abs(p[near][..., 0]) < 22).all(1)]).reshape(far.shape)
@@ -160,27 +164,44 @@ class Collar(unittest.TestCase):
         self.assertEqual(falls, sorted(falls, reverse=True))
         self.assertLess(shoulder(1, 13), -4.5)  # with the donor's -2.6 the shoulder stood like a pad beside the low collar
 
+    def test_the_cloths_normals_look_out_of_its_triangles(self):
+        p, t, n = self.cloth
+        used = np.unique(t)
+        self.assertLess(np.abs(np.linalg.norm(n, axis=1) - 1).max(), 1e-5)
+        self.assertGreater(np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1).min(), 1e-3)
+        self.assertEqual(len(t) - self.leaf, 11 * (collar.COLUMNS + 1) * 2 - 6)  # only the six empty ones at the front ends are gone
+        agree = (normals(p, t) * n).sum(1)
+        self.assertGreater(agree[np.unique(t[self.leaf:])].min(), .99)
+        # at the throat, where the yoke turns in at the cut, one point keeps the shirt's normal against its own two slivers
+        against = used[agree[used] < 0]
+        self.assertLessEqual(len(against), 1)
+        self.assertTrue((np.abs(collar.polar(p[against])[0]) < np.radians(45)).all())
+
     def test_the_neck_never_comes_through_the_collar_in_the_clips(self):
-        """The skin against the leaf's own points: it may lean on the inside of the stand, never come out over the fold."""
+        """The skin against the leaf's own points, both by their weights: it may lean on the inside of the stand, never come out
+        over the fold, and the leaf's lower edge stays on the shoulders."""
         p, t, _ = self.skin
         turns, _ = cards.cable_clips(G)
         q = p[np.unique(t)]
         q = q[(q[:, 1] < 1.5) & (q[:, 1] > -8)]
-        rows = self.cloth[0][np.unique(self.cloth[1][self.leaf:])].reshape(12, -1, 3)
-        fold = rows[4, 1:-1]
-        a0, r0 = collar.polar(fold)
-        o = np.argsort(a0)
-        share, pivot, worst = head.head_share(q), np.array(G['uklad']['kosc_glowy']), {}
+        rows = self.leaf_rows()
+        (fold, of_fold), (edge, of_edge) = ((self.cloth[0][r], self.turns['Tops'][r]) for r in (rows[4, 1:-1], rows[9]))
+        share, pivot, worst, slip = head.head_share(q), np.array(G['uklad']['kosc_glowy']), {}, (0,)
         for clip, qs in turns.items():
             for frame, turn in enumerate(qs):
                 now = cableplay.pose(q, share, pivot, turn)
                 a, r = collar.polar(now)
-                y, out = (np.interp(a, a0[o], v[o], period=2 * np.pi) for v in (fold[:, 1], r0))
+                bent = cableplay.pose(fold, of_fold, pivot, turn)
+                a0, r0 = collar.polar(bent)
+                o = np.argsort(a0)
+                y, out = (np.interp(a, a0[o], v[o], period=2 * np.pi) for v in (bent[:, 1], r0))
+                slip = max(slip, (round(float(np.linalg.norm(cableplay.pose(edge, of_edge, pivot, turn) - edge, axis=1).max()), 3), clip, frame))
                 for side, here in (('kark', np.abs(a) > 2.6), ('prawa', (a > .8) & (a <= 2.6)), ('lewa', (a < -.8) & (a >= -2.6)), ('przód', np.abs(a) <= .8)):
                     low = here & (np.abs(now[:, 1] - y) < .35)
                     if low.any():
                         worst[side] = min(worst.get(side, (9,)), (round(float((out - r)[low].min()), 3), clip, frame))
-        print('szyja od fałdy kołnierza w klipach:', worst, file=sys.stderr)
+        print('szyja od fałdy kołnierza w klipach:', worst, 'dolny brzeg odchodzi o', slip, file=sys.stderr)
+        self.assertLess(slip[0], 1.0)
         self.assertEqual(len(worst), 4)
         self.assertGreater(min(v[0] for v in worst.values()), .05)
         self.assertLess(max(worst[k][0] for k in ('kark', 'lewa')), .8)  # no wider than the clips need

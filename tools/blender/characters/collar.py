@@ -340,6 +340,15 @@ def turned_out(p, t, middle):
     return t if (f * (p[t].mean(1) - middle)).sum() > 0 else t[:, ::-1]
 
 
+def filled(fields, t, starts):
+    """The mesh without its empty triangles and the points nothing uses, which have no normal: the inside the cut dropped, and
+    the front ends of the hem, whose last columns lie on one another. `starts`: numbers of triangles, brought up to date."""
+    p = fields[0]
+    full = np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1) > 1e-9
+    used, back = np.unique(t[full], return_inverse=True)
+    return (*(f[used] for f in fields), back.reshape(-1, 3)), tuple(int(full[:k].sum()) for k in starts)
+
+
 def dress(m, neck, chest, skin):
     """The shirt cut, with its new yoke and collar: ((p, n, uv, w, t), the numbers of the triangles where the yoke and the collar start).
 
@@ -359,5 +368,5 @@ def dress(m, neck, chest, skin):
     outline = t[(p[t][..., 1].max(1) > -20) & (np.abs(p[t][..., 0]).max(1) < 22)]
     lp, lw, luv, lt = leaf(p, outline, w, neck, chest)
     lt = turned_out(lp, lt, AXIS + [0, -9, 0])
-    return (np.concatenate([p, lp]), np.concatenate([n, yn, normals(lp, lt)]), np.concatenate([uv, yuv, luv]), np.concatenate([w, lw]),
-            np.concatenate([t, lt + len(p)])), (len(t) - len(yt), len(t))
+    fields = [np.concatenate(v) for v in ((p, lp), (n, yn, normals(lp, lt)), (uv, yuv, luv), (w, lw))]
+    return filled(fields, np.concatenate([t, lt + len(p)]), (len(t) - len(yt), len(t)))
