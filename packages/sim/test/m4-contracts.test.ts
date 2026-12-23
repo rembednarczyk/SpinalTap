@@ -43,7 +43,8 @@ const accept = (sim: Simulation, kind: ContractKind): Contract => {
 const gangers = (sim: Simulation, c: Contract) => [...sim.world].filter((e) => e.tag === contractTag(c.id));
 
 const killAll = (sim: Simulation, c: Contract) => {
-  for (const e of gangers(sim, c)) e.health = { current: 0, max: e.health!.max };
+  // By her hand (G-1969): a death of nobody's doing costs her nothing.
+  for (const e of gangers(sim, c)) Object.assign(e, { health: { current: 0, max: e.health!.max }, lastHitBy: sim.player()!.id });
   sim.step();
 };
 

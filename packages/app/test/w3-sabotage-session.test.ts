@@ -82,7 +82,8 @@ describe("W-3's sabotage in a session (ADR-0082 stage 3)", () => {
     // The four posts, the shift manager on the mezzanine (G-929) and the observer in the tower's cabin (G-908).
     const crew = [...session.sim.world].filter((e) => e.tag === contractTag(job.id));
     expect(crew).toHaveLength(6);
-    for (const g of crew) g.health = { current: 0, max: g.health!.max };
+    // By her hand (G-1969): a death of nobody's doing costs her nothing.
+    for (const g of crew) Object.assign(g, { health: { current: 0, max: g.health!.max }, lastHitBy: session.sim.player()!.id });
     atCore(session);
     expect(ui(u).prompt ?? "").toMatch(/Upload the virus|Wgraj wirusa/);
     steps(session, 1, frame({ interact: true }));
