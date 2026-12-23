@@ -464,7 +464,7 @@ index 0099634a..e067240c 100644
 +  return Math.abs(x) - z * v.tanX <= HANDS_REACH * Math.hypot(1, v.tanX) && Math.abs(y) - z * v.tanY <= HANDS_REACH * Math.hypot(1, v.tanY);
 +};
 diff --git a/packages/engine/src/renderer/character-models.ts b/packages/engine/src/renderer/character-models.ts
-index 328143f2..6c4fa97c 100644
+index cb99c895..54eae6f6 100644
 --- a/packages/engine/src/renderer/character-models.ts
 +++ b/packages/engine/src/renderer/character-models.ts
 @@ -1,5 +1,6 @@
@@ -473,8 +473,8 @@ index 328143f2..6c4fa97c 100644
 +import { handsInSight, handsViewOf } from "./character-lod";
  import type { CharacterRig } from "./characters";
  import type { Loadouts } from "./loadout";
- import { type ModelChoice, donorFiles, isBackgroundLook, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
-@@ -91,6 +92,8 @@ export class CharacterModels {
+ import { type ModelChoice, donorFiles, hasStillBody, isBackgroundLook, isChild, manifestFiles, modelPoolKey, resolveModel, startFiles } from "./model-cast";
+@@ -93,6 +94,8 @@ export class CharacterModels {
    private readonly loading = new Map<CharacterRig, string>();
    /** Rigs whose model failed to load, until they are dressed or gone (G-807). */
    private readonly retries = new Map<CharacterRig, Retry>();
@@ -483,7 +483,7 @@ index 328143f2..6c4fa97c 100644
    private readonly pool = new Map<string, ModelInstance[]>();
    /** Background variants dressed per file (at most four different ones, ADR-0076 §3). */
    private readonly budget = new VariantBudget();
-@@ -223,9 +226,16 @@ export class CharacterModels {
+@@ -226,9 +229,16 @@ export class CharacterModels {
      this.unswept += dt;
      if (this.unswept >= 1) this.sweep(this.unswept);
      this.retry(dt);
@@ -2229,14 +2229,14 @@ index 47e9c417..34286992 100644
  console.log(Object.entries(body).filter(([k]) => !only || only.has(k)).map(([k, c]) => `${k}: ${c.frames} frames, ${c.cycle} s`).join("\n"));
 diff --git a/tools/animations/test/finger-math.test.ts b/tools/animations/test/finger-math.test.ts
 new file mode 100644
-index 00000000..820ad673
+index 00000000..3d94c9da
 --- /dev/null
 +++ b/tools/animations/test/finger-math.test.ts
 @@ -0,0 +1,104 @@
 +import { readFileSync } from "node:fs";
 +import { gzipSync } from "node:zlib";
 +import { describe, expect, it } from "vitest";
-+import { BOTH_HANDS, FINGER_KEY, FINGER_TOLERANCE, FIST_DEGREES, fingersAt } from "../../../packages/engine/src/renderer/clips/finger-table.ts";
++import { BOTH_HANDS, FINGER_KEY, FIST_DEGREES, fingersAt } from "../../../packages/engine/src/renderer/clips/finger-table.ts";
 +import { type HandPoints, type Point, amounts, fingerClipsModule, fingerRow, flexion, keptFingers, mirroredFingers, rowError } from "../src/finger-math.ts";
 +
 +const RAD = Math.PI / 180;
@@ -2283,17 +2283,17 @@ index 00000000..820ad673
 +    expect(amounts(five(-0.2), [0, 0, 0, 0, 0])).toEqual([0, 0, 0, 0, 0]);
 +  });
 +
-+  it("keeps one key for a hand that hardly moves, and as few as follow every frame within the tolerance", () => {
++  it("keeps one key for a hand that hardly moves, and as few as follow every frame within 5 degrees", () => {
 +    // A little finger swinging by `deg` in all, over 31 frames.
 +    const swing = (deg: number): number[][] => Array.from({ length: 31 }, (_, f) => ten(0.4).map((v, i) => (i % 5 === 4 ? v + ((deg / FIST_DEGREES[4]!) * (1 - Math.cos((2 * Math.PI * f) / 30))) / 2 : v)));
-+    expect(fingerRow(swing(2 * FINGER_TOLERANCE - 1.5))).toHaveLength(FINGER_KEY);
-+    const over = fingerRow(swing(2 * FINGER_TOLERANCE + 1.5))!;
++    expect(fingerRow(swing(8.5))).toHaveLength(FINGER_KEY);
++    const over = fingerRow(swing(11.5))!;
 +    expect(over.length).toBeGreaterThan(FINGER_KEY);
 +    for (const deg of [12, 40, 120]) {
 +      const frames = swing(deg);
 +      const row = fingerRow(frames)!;
 +      const keys = row.length / FINGER_KEY;
-+      expect(rowError(row, frames)).toBeLessThanOrEqual(FINGER_TOLERANCE);
++      expect(rowError(row, frames)).toBeLessThanOrEqual(5);
 +      expect(keys, `${deg} degrees: ${keys} keys of ${frames.length} frames`).toBeLessThan(9);
 +      expect(row[row.length - FINGER_KEY]).toBe(30);
 +    }
