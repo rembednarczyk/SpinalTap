@@ -44,7 +44,7 @@ export const STUCCO = 1.4;
 /** And how much darker on a wall its own neon burns white (`FacadeDesign.overlit`). */
 export const OVERLIT = 0.55;
 
-/** How much of the stucco's light its big plain pieces keep, the cornices' slabs and a comb's posts: by day all of it burned to one white, and nothing on it told apart. */
+/** How much of the stucco's light its big plain pieces keep, the cornices' slabs, the shop fronts' frames, a hood's field and a comb's posts: by day all of it burned to one white, and nothing on it told apart. */
 export const STONE = 0.78;
 
 /** The metal of a family (`FacadeDesign.metal` over it). */
@@ -61,7 +61,7 @@ export interface FrontColors {
   readonly glow: Rgba;
 }
 
-const scaled = (c: Rgba, k: number): Rgba => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1), c[3]];
+export const scaled = (c: Rgba, k: number): Rgba => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1), c[3]];
 
 /** The plaster's stucco. */
 export const stuccoOf = (plaster: string, overlit = false): Rgba => scaled(hexColor(plaster), overlit ? OVERLIT : STUCCO);

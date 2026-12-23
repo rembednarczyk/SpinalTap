@@ -883,6 +883,20 @@
    "tekst": "if (c.bold && !far) contour",
    "zamiana": "if (c.bold && far) contour",
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pole daszka w tonie obrzeża",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
+   "tekst": "scaled(color, STONE)",
+   "zamiana": "color",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "płyta gzymsu biała",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/trim.ts",
+   "tekst": "soffit, top, look.out, colors.stone",
+   "zamiana": "soffit, top, look.out, colors.stucco",
+   "oczekiwanie": "pada"
   }
  ]
 }

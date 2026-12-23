@@ -200,7 +200,7 @@ const ironBrackets = (fr: Front, bay: number, colors: FrontColors): void => {
 /** Everything on the ground floor but the cornice over it. */
 export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {
   const { family } = d;
-  const color = family === "capsule" ? colors.light : colors.stucco;
+  const color = family === "capsule" ? colors.light : colors.stone;
   const base = fr.f.b.base;
   const openings: Opening[] = [
     // The game's doorway wears its own frame, 14 cm round the opening (`DOORWAY_FRAME`): the portal stands outside it.

@@ -1,5 +1,5 @@
 import { type Rgba, hexColor } from "../../mesh-sink";
-import type { FrontColors } from "./family";
+import { type FrontColors, STONE, scaled } from "./family";
 import { type Front, shaded } from "./front";
 import type { UpperGlass } from "./window-grid";
 
@@ -58,7 +58,7 @@ export const hood = (fr: Front, kind: Hood, u0: number, u1: number, y: number, c
   for (let k = 0; k + 1 < pts.length; k++) {
     const [[a, ya], [b, yb]] = [pts[k]!, pts[k + 1]!];
     // The field set back, the moulding along its edge out to the slab's.
-    fr.face([[a, foot, back], [b, foot, back], [b, foot + yb, back], [a, foot + ya, back]], [0, 0, 1], color);
+    fr.face([[a, foot, back], [b, foot, back], [b, foot + yb, back], [a, foot + ya, back]], [0, 0, 1], scaled(color, STONE));
     fr.face([[a, foot + ya, HOOD.out], [b, foot + yb, HOOD.out], [b, foot + yb + 0.09, HOOD.out], [a, foot + ya + 0.09, HOOD.out]], [0, 0, 1], color);
     fr.face([[a, foot + ya, back], [b, foot + yb, back], [b, foot + yb, HOOD.out], [a, foot + ya, HOOD.out]], [(yb - ya) / (b - a), -1, 0], shaded(color));
     fr.face([[a, foot + ya + 0.09, 0], [b, foot + yb + 0.09, 0], [b, foot + yb + 0.09, HOOD.out], [a, foot + ya + 0.09, HOOD.out]], [-(yb - ya) / (b - a), 1, 0], color);

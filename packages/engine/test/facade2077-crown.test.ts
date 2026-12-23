@@ -318,6 +318,17 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
     const edge = faces(c, near(c).sink).filter((f) => f.toward > 0.9 && f.color[3] === 1 && f.corners.every((p) => Math.abs(p.out - slab.to) < 0.002 && p.y > -0.4 && p.y < 0.1));
     expect(edge.length).toBeGreaterThan(0);
     for (const f of edge) expect(luma(f.color) / luma(stucco)).toBeCloseTo(STONE, 2);
+    // And the field of a hood, ten centimetres back in its moulding, which keeps the stucco's own light.
+    const hoods = near(c).blocks.filter((b) => b.part === "hood" && b.from === 0 && b.y1 - b.y0 > 0.2);
+    expect(hoods.length).toBeGreaterThan(1);
+    for (const h of hoods) {
+      const eave = c.f.eave - c.f.b.base;
+      const own = faces(c, near(c).sink).filter((f) => f.toward > 0.9 && f.color[3] === 1 && f.corners.every((p) => p.u > h.u0 - 0.01 && p.u < h.u1 + 0.01 && p.y > h.y0 - eave - 0.01 && p.y < h.y1 - eave + 0.01));
+      const tone = (out: number) => own.filter((f) => f.corners.every((p) => Math.abs(p.out - out) < 0.002)).map((f) => luma(f.color) / luma(stucco));
+      expect(tone(h.to - 0.1).length).toBeGreaterThan(1);
+      for (const k of tone(h.to - 0.1)) expect(k).toBeCloseTo(STONE, 2);
+      for (const k of tone(h.to)) expect(k).toBeCloseTo(1, 2);
+    }
   });
 
   it("stand spikes on a comb's posts that read as spikes: as tall as the deck over the clinic lets them, taller on the others", () => {
