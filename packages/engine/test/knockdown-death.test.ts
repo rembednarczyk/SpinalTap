@@ -106,6 +106,22 @@ describe("killed by the blow that knocks down (G-1366 point 4)", () => {
     expect(apart(died(true, 0, long), died(false, 0, long))).toBeLessThan(0.02);
   });
 
+  it("got up from one knockdown and killed by the blow of the next, it falls by the death clip too", () => {
+    const again = (knocked: boolean): Vector3[] => {
+      const v = views();
+      const rig = v.rigOf(NPC)!;
+      if (knocked) startStagger(rig, MELEE_KNOCKDOWN);
+      // Up again and settled in its stance before the next blow.
+      for (let i = 0; i < Math.round((MELEE_KNOCKDOWN + 3) * 30); i++) v.update(DT);
+      if (knocked) startStagger(rig, MELEE_KNOCKDOWN);
+      v.move(NPC, { ...STANDING, dead: true });
+      v.update(0.13);
+      for (let i = 0; i < 6; i++) v.update(DT);
+      return placesOf(rig);
+    };
+    expect(apart(again(true), again(false))).toBeLessThan(0.02);
+  });
+
   it("seen in the knockdown under 0.12 s it dies by the clip, past it it settles from where it was", () => {
     // Down only just: the clip begins from the stance, whose hands the stagger moved a little.
     expect(apart(died(true, 0.1, 0.1), died(false, 0.1, 0.1))).toBeLessThan(0.1);

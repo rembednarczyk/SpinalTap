@@ -70,8 +70,8 @@
     {
       "nazwa": "stopy bez podłoża",
       "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-      "tekst": "  closeHand(rig, 0, 1, w);\n  plant(rig, w * still);",
-      "zamiana": "  closeHand(rig, 0, 1, w);",
+      "tekst": "now < 0 ? now * w * still : Math.max(0, now - under)",
+      "zamiana": "now < 0 ? now * w * still : 0",
       "testy": [
         "packages/engine/test/npc-blows.test.ts"
       ]
@@ -114,18 +114,18 @@
     },
     {
       "nazwa": "wejście w cios od razu",
-      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-      "tekst": "smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));",
-      "zamiana": "smooth(Math.min(1, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));",
+      "plik": "packages/engine/src/renderer/melee-timing.ts",
+      "tekst": "smooth(Math.min(1, Math.max(0, Math.min(elapsed / BLOW_IN, (swingEnd(windup, recovery) - elapsed) / BLOW_OUT))));",
+      "zamiana": "smooth(Math.min(1, Math.max(0, Math.min(1, (swingEnd(windup, recovery) - elapsed) / BLOW_OUT))));",
       "testy": [
         "packages/engine/test/npc-blows.test.ts"
       ]
     },
     {
       "nazwa": "cios oddany dopiero na końcu",
-      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
-      "tekst": "smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / EASE_OUT));",
-      "zamiana": "smooth(Math.min(elapsed / EASE_IN, (swingEnd(windup, recovery) - elapsed) / (EASE_OUT / 3)));",
+      "plik": "packages/engine/src/renderer/melee-timing.ts",
+      "tekst": "smooth(Math.min(1, Math.max(0, Math.min(elapsed / BLOW_IN, (swingEnd(windup, recovery) - elapsed) / BLOW_OUT))));",
+      "zamiana": "smooth(Math.min(1, Math.max(0, Math.min(elapsed / BLOW_IN, (swingEnd(windup, recovery) - elapsed) / (BLOW_OUT / 3)))));",
       "testy": [
         "packages/engine/test/npc-blows.test.ts"
       ]
@@ -205,6 +205,96 @@
       "testy": [
         "packages/engine/test/knockdown-death.test.ts",
         "packages/engine/test/knockdown.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopy podnoszone tylko o tyle, o ile postać już stoi",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "now < 0 ? now * w * still : Math.max(0, now - under)",
+      "zamiana": "now < 0 ? now * w * still : Math.max(0, now - under) * w * still",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "postać wisi w ciosie",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "now < 0 ? now * w * still : Math.max(0, now - under)",
+      "zamiana": "Math.max(0, now - under)",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "postać opuszczona do połowy",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "now < 0 ? now * w * still : Math.max(0, now - under)",
+      "zamiana": "now < 0 ? now * w * still * 0.5 : Math.max(0, now - under)",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zawis 15 cm przez cały cios",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "now < 0 ? now * w * still : Math.max(0, now - under)",
+      "zamiana": "0.15 + (now < 0 ? now * w * still : Math.max(0, now - under))",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopy postawy wyrównane skokiem",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "now < 0 ? now * w * still : Math.max(0, now - under)",
+      "zamiana": "now < 0 ? now * w * still : now",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "broń zostaje w celowaniu",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "  if (sw?.nth !== undefined) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "broń opuszczona do połowy",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "if (sw?.nth !== undefined) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "if (sw?.nth !== undefined) rig.aim *= 1 - 0.5 * npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "broń opuszczona od razu",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "if (sw?.nth !== undefined) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "if (sw?.nth !== undefined) rig.aim = 0;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios graczki i kopnięcie też opuszczają broń",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "if (sw?.nth !== undefined) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "if (sw) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pamięć poprzedniego powalenia",
+      "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+      "tekst": "last.from !== rig.knockedAt || ",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/knockdown-death.test.ts"
       ]
     }
   ]
