@@ -183,7 +183,7 @@ describe("loot panel", () => {
     key: "loot:guard",
     owner: "ganger" as const,
     lines: [
-      { index: 0, kind: "eddies" as const, label: "€$", qty: 17, rarity: null },
+      { index: 0, kind: "eddies" as const, label: "zł", qty: 17, rarity: null },
       { index: 1, kind: "ammo" as const, label: "9 mm", qty: 9, rarity: null },
       { index: 2, kind: "item" as const, label: "Hebi SMG", qty: 1, rarity: "rare" as const },
     ],
@@ -195,7 +195,7 @@ describe("loot panel", () => {
     expect(panel.textContent).toContain("Ganger's bag");
     const lines = screen.getAllByTestId("loot-line");
     expect(lines).toHaveLength(3);
-    expect(lines[0]!.textContent).toContain("× 17");
+    expect(lines[0]!.textContent).toContain("17\u00a0zł");
     expect(lines[1]!.textContent).toContain("9 mm ammo");
     expect(lines[2]!.textContent).toContain("rare");
     expect(lines[2]!.className).toContain("rarity--rare");

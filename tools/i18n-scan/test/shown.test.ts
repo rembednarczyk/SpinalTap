@@ -111,7 +111,7 @@ describe("text the player reads through props, constants and toasts (G-247)", ()
   it("counts the text given to toast and notify, not its kind or its keys", () => {
     const src = [
       'toast("Saved");',
-      'ctx.toast("system", "Contract taken", `+${n} €$`);',
+      'ctx.toast("system", "Contract taken", `+${n}\u00a0zł`);',
       'this.deps.notify("Level up");',
       'notify(on ? "Locked" : t("x"));',
       'const MSG = "Saved";',
@@ -120,7 +120,7 @@ describe("text the player reads through props, constants and toasts (G-247)", ()
     ];
     expect(lines(src, "x.ts")).toEqual([1, 2, 3, 4, 5, 7]);
     const code = [
-      'toast("system", t("world.interrupted"), `-${p} €$`);',
+      'toast("system", t("world.interrupted"), `-${p}\u00a0zł`);',
       'ctx.toast("money", t("shop.toast.transfer"));',
       'notify("hud.saved");',
       'log("Saved");',

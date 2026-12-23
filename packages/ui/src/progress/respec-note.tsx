@@ -1,5 +1,5 @@
 import { INITIAL_PROGRESSION, SHOPS, canRespec, fullService, respecPrice, shopTerms } from "@seki/core";
-import { formatNumber, useLocale } from "../i18n/number";
+import { money, useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import { useUi } from "../use-ui";
 
@@ -19,7 +19,7 @@ export const RespecNote = () => {
   const text = !fullService(terms)
     ? t("progress.respecTerms")
     : something
-      ? t("progress.respec", { price: `${formatNumber(locale, respecPrice(level, terms))} €$` })
+      ? t("progress.respec", { price: money(locale, respecPrice(level, terms)) })
       : t("respec.nothing");
   return (
     <section className="progress__respec" data-testid="progress-respec">

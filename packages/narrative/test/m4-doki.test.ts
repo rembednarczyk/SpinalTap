@@ -86,7 +86,7 @@ describe("Genzō (M4, docks)", () => {
     const { runtime, commands } = setup();
     expect(text(runtime.start("genzo", domain({ active: hack("active", 15 * 60) }), { tick: 0, ticksPerSecond: 60 }))).toContain("zostało 25 sekund");
     const pay = runtime.start("genzo", domain({ flags: ["met_genzo"], active: hack("cleared") }));
-    expect(text(pay)).toContain("700 eddies");
+    expect(text(pay)).toContain("700\u00a0zł");
     expect(commands).toContainEqual({ type: "complete-contract" });
   });
 });

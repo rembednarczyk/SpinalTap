@@ -120,7 +120,7 @@ describe("Oyaji's stall", () => {
     expect(shop.getAttribute("aria-label")).toBe("Oyaji's stall");
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Buy", "Sell", "Repairs"]);
     expect(shop.textContent).toContain("9 mm × 24");
-    fireEvent.click(within(shop).getAllByRole("button", { name: /Buy · 24 €\$/ })[0]!);
+    fireEvent.click(within(shop).getAllByRole("button", { name: /Buy · 24\u00a0zł/ })[0]!);
     expect(i.buyItem).toHaveBeenCalledWith("9mm");
     fireEvent.click(within(screen.getByTestId("shop-backpack")).getByRole("button", { name: /Buy · 600/ }));
     expect(i.upgradeBackpack).toHaveBeenCalled();
@@ -138,22 +138,22 @@ describe("Oyaji's stall", () => {
     expect(text.find((t) => t?.includes("Hitomi Mk1 optics"))).toContain("Worthless");
     const smg = lines.find((l) => l.textContent?.includes("Hebi SMG"))!;
     expect(smg.textContent).toContain("uncommon");
-    fireEvent.click(within(smg).getByRole("button", { name: /Sell · 280 €\$/ }));
+    fireEvent.click(within(smg).getByRole("button", { name: /Sell · 280\u00a0zł/ }));
     expect(i.sellItem).toHaveBeenCalledWith({ uid: "i4" }, 1);
     const scrap = lines.find((l) => l.textContent?.includes("Złom"))!;
-    fireEvent.click(within(scrap).getByRole("button", { name: /All · 36 €\$/ }));
+    fireEvent.click(within(scrap).getByRole("button", { name: /All · 36\u00a0zł/ }));
     expect(i.sellItem).toHaveBeenCalledWith({ stack: "scrap" }, 3);
   });
 
   it("pays a trusted regular more and a wary customer less", () => {
     mount({ shopId: "oyaji", reputation: { ...createReputation(), civilians: 80 } });
     fireEvent.click(screen.getByTestId("shop-tab-sell"));
-    expect(screen.getByTestId("shop-sell").textContent).toContain("Sell · 336 €$");
+    expect(screen.getByTestId("shop-sell").textContent).toContain("Sell · 336\u00a0zł");
     cleanup();
     mount({ shopId: "oyaji", reputation: { ...createReputation(), civilians: -30 } });
     expect(screen.getByTestId("shop-terms").textContent).toBe("Oyaji doesn't trust you · 25% surcharge");
     fireEvent.click(screen.getByTestId("shop-tab-sell"));
-    expect(screen.getByTestId("shop-sell").textContent).toContain("Sell · 210 €$");
+    expect(screen.getByTestId("shop-sell").textContent).toContain("Sell · 210\u00a0zł");
   });
 
   it("quotes repairs with and without weapon parts", () => {
@@ -162,10 +162,10 @@ describe("Oyaji's stall", () => {
     // Kurtka Seki at 40%: 150 × 0.3 × 0.6 = 27, one part takes 25 off.
     const line = screen.getByTestId("shop-repair-line");
     expect(line.textContent).toContain("condition 40% · parts: 1");
-    fireEvent.click(within(line).getByRole("button", { name: /Repair · 2 €\$/ }));
+    fireEvent.click(within(line).getByRole("button", { name: /Repair · 2\u00a0zł/ }));
     expect(i.repairItem).toHaveBeenCalledWith("i2", 1);
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(within(screen.getByTestId("shop-repair-line")).getByRole("button", { name: /Repair · 27 €\$/ }));
+    fireEvent.click(within(screen.getByTestId("shop-repair-line")).getByRole("button", { name: /Repair · 27\u00a0zł/ }));
     expect(i.repairItem).toHaveBeenLastCalledWith("i2", 0);
   });
 
@@ -185,7 +185,7 @@ describe("clinic with implants from the bag (E11)", () => {
     fireEvent.click(screen.getByTestId("shop-tab-implants"));
     const bag = screen.getAllByTestId("shop-bag-implant");
     expect(bag.map((b) => b.textContent)).toEqual([expect.stringContaining("Grip stabiliser"), expect.stringContaining("Hitomi Mk1 optics")]);
-    fireEvent.click(within(bag[0]!).getByRole("button", { name: /Fit · 125 €\$/ }));
+    fireEvent.click(within(bag[0]!).getByRole("button", { name: /Fit · 125\u00a0zł/ }));
     expect(i.installCyberwareItem).toHaveBeenCalledWith("i5");
     expect(within(bag[1]!).getByRole("button", { name: "Already implanted" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(within(screen.getByTestId("shop-installed")).getByRole("button", { name: /Remove · free/ }));
@@ -215,7 +215,7 @@ describe("clinic with implants from the bag (E11)", () => {
     fireEvent.click(screen.getByTestId("shop-tab-sell"));
     const lines = screen.getAllByTestId("shop-sell-line");
     expect(lines.map((l) => l.textContent)).toEqual([expect.stringContaining("Grip stabiliser"), expect.stringContaining("Hitomi Mk1 optics")]);
-    fireEvent.click(within(lines[0]!).getByRole("button", { name: /Sell · 125 €\$/ }));
+    fireEvent.click(within(lines[0]!).getByRole("button", { name: /Sell · 125\u00a0zł/ }));
     expect(i.sellItem).toHaveBeenCalledWith({ uid: "i5" }, 1);
   });
 });
@@ -227,7 +227,7 @@ describe("a hostile reputation narrows the counter instead of closing it (ADR-00
     const { i } = mount({ shopId: "oyaji", reputation: standing({ civilians: -60 }) });
     expect(screen.getByTestId("shop-terms").textContent).toBe("The street fears you · 50% surcharge");
     expect(screen.getByTestId("shop-basic").textContent).toContain("ammo only");
-    fireEvent.click(within(screen.getByTestId("stock-9mm")).getByRole("button", { name: /Buy · 36 €\$/ }));
+    fireEvent.click(within(screen.getByTestId("stock-9mm")).getByRole("button", { name: /Buy · 36\u00a0zł/ }));
     expect(i.buyItem).toHaveBeenCalledWith("9mm");
     const smg = screen.getByTestId("stock-hebi_smg");
     expect(smg.className).toContain("shop__item--locked");
@@ -237,7 +237,7 @@ describe("a hostile reputation narrows the counter instead of closing it (ADR-00
     expect(within(screen.getByTestId("shop-backpack")).getByRole("button", { name: "Not for you" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(screen.getByTestId("shop-tab-sell"));
     // The uncommon SMG: 280 at list terms, half from a hostile trader.
-    expect(screen.getByTestId("shop-sell").textContent).toContain("Sell · 140 €$");
+    expect(screen.getByTestId("shop-sell").textContent).toContain("Sell · 140\u00a0zł");
     fireEvent.click(screen.getByTestId("shop-tab-repair"));
     expect(within(screen.getByTestId("shop-repair-line")).getByRole("button", { name: "Not for you" }).hasAttribute("disabled")).toBe(true);
   });
@@ -262,7 +262,7 @@ describe("a hostile reputation narrows the counter instead of closing it (ADR-00
     mount({ shopId: "clinic", eddies: 5000, cyberware: { optics: "hitomi_optics_mk1" }, reputation: standing({ clinic: -60 }) });
     expect(screen.getByTestId("shop-terms").textContent).toBe("The clinic sees you as a threat · 50% surcharge");
     expect(screen.getByTestId("shop-basic").textContent).toContain("Mori won't put you on the table");
-    expect(within(screen.getByTestId("stock-medkit")).getByRole("button", { name: /Buy · 135 €\$/ }).hasAttribute("disabled")).toBe(false);
+    expect(within(screen.getByTestId("stock-medkit")).getByRole("button", { name: /Buy · 135\u00a0zł/ }).hasAttribute("disabled")).toBe(false);
     expect(within(screen.getByTestId("implant-steady_grip")).getByRole("button", { name: "Not for you" }).hasAttribute("disabled")).toBe(true);
     fireEvent.click(screen.getByTestId("shop-tab-implants"));
     const bag = screen.getAllByTestId("shop-bag-implant");
@@ -279,12 +279,12 @@ describe("a hostile reputation narrows the counter instead of closing it (ADR-00
     expect(shard.className).toContain("shop__item--locked");
     expect(within(shard).getByRole("button", { name: "Not for you" }).hasAttribute("disabled")).toBe(true);
     expect(within(screen.getByTestId("stock-steady_stim")).getByRole("button", { name: "Not for you" }).hasAttribute("disabled")).toBe(true);
-    expect(within(screen.getByTestId("stock-medkit")).getByRole("button", { name: /Buy · 135 €\$/ }).hasAttribute("disabled")).toBe(false);
+    expect(within(screen.getByTestId("stock-medkit")).getByRole("button", { name: /Buy · 135\u00a0zł/ }).hasAttribute("disabled")).toBe(false);
   });
 
   it("a wary clinic still sells the shard, dearer", () => {
     mount({ shopId: "clinic", eddies: 5000, reputation: standing({ clinic: -49 }) });
-    expect(within(screen.getByTestId("stock-capacity_shard")).getByRole("button", { name: /Buy · 563 €\$/ }).hasAttribute("disabled")).toBe(false);
+    expect(within(screen.getByTestId("stock-capacity_shard")).getByRole("button", { name: /Buy · 563\u00a0zł/ }).hasAttribute("disabled")).toBe(false);
   });
 
   it("Fumiko's food is all basics: a surcharge, nothing greyed out", () => {

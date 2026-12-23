@@ -107,8 +107,8 @@ describe("the respec at Mori's (stage 3b)", () => {
     poor.session.intents.respec();
     steps(poor.session, 1);
     expect(poor.session.sim.domain.progression.perks).not.toEqual({});
-    expect(lastToast(poor.ui)?.text).toBe(`Rewiring costs ${respecPrice(7, STANDARD_TERMS).toLocaleString("en")} €$. Come back with the money.`);
-    expect(poor.ui.getState().toasts.some((t) => t.text === "Not enough eddies.")).toBe(false);
+    expect(lastToast(poor.ui)?.text).toBe(`Rewiring costs ${respecPrice(7, STANDARD_TERMS).toLocaleString("en")}\u00a0zł. Come back with the money.`);
+    expect(poor.ui.getState().toasts.some((t) => t.text === "Not enough zlotys.")).toBe(false);
     const fresh = game(progressionFromXp(xpForLevel(3)), 5000);
     openClinic(fresh.session, fresh.ui);
     fresh.session.intents.respec();

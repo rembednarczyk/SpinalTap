@@ -130,7 +130,7 @@ REN: Słyszę strzały aż tutaj. Kurosawa przyprowadził ludzi. Wróć, jak bę
 }
 { choice_voice == "listened":
     SEKI: Sprzedałeś im swój głos, Ren. Słyszałam to w słuchawce.
-    REN: Rok przed tamtym kursem, za tysiąc eddies. Mówili, że to do reklamy. Nie wiedziałem, do czego go użyją.
+    REN: Rok przed tamtym kursem, za tysiąc złotych. Mówili, że to do reklamy. Nie wiedziałem, do czego go użyją.
 }
 { choice_rooftop == "together":
     REN: Obiecałem ci morze. Wciąż tam jest, jakby co.

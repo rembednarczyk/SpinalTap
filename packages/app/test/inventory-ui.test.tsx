@@ -52,7 +52,7 @@ describe("weapon strip and loot in the game", () => {
 
     const panel = screen.getByTestId("loot");
     expect(panel.textContent).toContain("Ganger's bag");
-    expect(within(panel).getAllByTestId("loot-line")[0]!.textContent).toContain("€$");
+    expect(within(panel).getAllByTestId("loot-line")[0]!.textContent).toContain("zł");
     fireEvent.click(within(panel).getByTestId("loot-take-all"));
     step(2);
     expect(screen.queryByTestId("loot")).toBeNull();

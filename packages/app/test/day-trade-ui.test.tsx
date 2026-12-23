@@ -92,7 +92,7 @@ describe("Oyaji's stall in the game", () => {
     fireEvent.click(within(shop).getByRole("tab", { name: "Sell" }));
     const medkit = () => within(shop).queryAllByTestId("shop-sell-line").filter((l) => l.textContent?.includes("Medkit"));
     expect(medkit()).toHaveLength(1);
-    fireEvent.click(within(medkit()[0]!).getByRole("button", { name: /Sell · 22 €\$/ }));
+    fireEvent.click(within(medkit()[0]!).getByRole("button", { name: /Sell · 22\u00a0zł/ }));
     g.step(1);
     expect(g.seki.state().eddies).toBe(before + 22);
     expect(screen.getByTestId("gear").textContent).not.toContain("Medkits × 1");

@@ -153,7 +153,8 @@ describe("M4 acceptance: the docks", () => {
     const extra = extraPay(session);
     talkToGenzo(session);
     expect(text(ui)).toContain("Terminal złamany");
-    expect(text(ui)).toContain(`${hack.reward} eddies`);
+    // The Polish ink in an English session: the amount is written the session's way (G-2023).
+    expect(text(ui)).toContain(`${hack.reward.toLocaleString("en-US")}\u00a0zł`);
     steps(session, 1);
     expect(eddies()).toBe(before + hack.reward + extra());
     // The card comes up at the pay, over the talk, which waits till it is closed (G-1116).

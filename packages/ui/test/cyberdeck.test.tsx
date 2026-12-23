@@ -74,7 +74,7 @@ describe("the cyberdeck at the clinic", () => {
     expect(offer().querySelector(".shop__slot")?.textContent).toBe("Nervous system · uncommon · Level 6");
     expect(within(offer()).getByTestId("deck-stats").textContent).toMatch(/^RAM \+2 · upload −/);
     const price = priceWithTerms(implantOffer(DECK, "friendly", 6).listPrice, shopTerms(30));
-    expect(within(offer()).getByRole("button").textContent).toBe(`Implant · ${price.toLocaleString("en")} €$`);
+    expect(within(offer()).getByRole("button").textContent).toBe(`Implant · ${price.toLocaleString("en")}\u00a0zł`);
     fireEvent.click(within(offer()).getByRole("button"));
     expect(spies.buyCyberware).toHaveBeenCalledWith(DECK);
     polish(store);
@@ -118,7 +118,7 @@ describe("a cyberdeck from the bag at the clinic", () => {
     const fitted = installCyberwareItem({ eddies: 99999 }, createCharacter(), looted.inventory, kit.equipment, looted.item.uid, shopTerms(0));
     if (!fitted.ok) throw new Error(fitted.reason);
     const button = open({ eddies: fitted.fee });
-    expect(button.textContent).toBe(`Fit · ${fitted.fee.toLocaleString("en")} €$`);
+    expect(button.textContent).toBe(`Fit · ${fitted.fee.toLocaleString("en")}\u00a0zł`);
     expect(button.hasAttribute("disabled")).toBe(false);
     cleanup();
     expect(open({ eddies: fitted.fee - 1 }).hasAttribute("disabled")).toBe(true);

@@ -1,3 +1,4 @@
+import { money, useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import type { CrimeMarkerVm } from "../store/ui-store";
 import { useJournalIntents } from "../use-ui";
@@ -41,11 +42,12 @@ export const CityCrimes = ({ crimes, k, onPick }: { crimes: readonly CrimeMarker
 /** The picked crime's card under the map: what and how much near, a hint far; following it. */
 export const CrimeCard = ({ crime, onClose }: { crime: CrimeMarkerVm; onClose: () => void }) => {
   const t = useT();
+  const locale = useLocale();
   const { trackCrime } = useJournalIntents();
   return (
     <div className="crime-card" data-testid="crime-card">
       <div className="crime-card__title">{crime.near ? t(`crime.kind.${crime.kind}`) : t("map.marker.crime")}</div>
-      <div className="crime-card__text">{crime.near && crime.reward !== null ? t("crime.reward", { eddies: crime.reward }) : t("crime.far")}</div>
+      <div className="crime-card__text">{crime.near && crime.reward !== null ? t("crime.reward", { eddies: money(locale, crime.reward) }) : t("crime.far")}</div>
       <div className="crime-card__actions">
         <button type="button" className="citymap__btn citymap__btn--wide" onClick={() => trackCrime(crime.tracked ? null : crime.id)} data-testid="crime-track">
           {crime.tracked ? t("crime.untrack") : t("crime.track")}

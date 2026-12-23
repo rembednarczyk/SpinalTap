@@ -170,7 +170,7 @@ describe("HUD", () => {
     const { store } = mount({ screen: "playing", hp: 42, alias: "Seki Senshi", eddies: 1620, objective: "Wróć do Kaito", questTitle: "Pierwsze zlecenie" });
     expect(screen.getByText("Seki Senshi")).toBeTruthy();
     expect(screen.getByText("42 / 100")).toBeTruthy();
-    expect(screen.getByTestId("eddies").textContent).toMatch(/1\s?620/);
+    expect(screen.getByTestId("eddies").textContent).toBe("1,620\u00a0zł");
     expect(screen.getByTestId("objective").textContent).toContain("Wróć do Kaito");
     expect(screen.queryByTestId("prompt")).toBeNull();
     act(() => patchUi(store, { prompt: "Rozmawiaj z Kaito" }));
@@ -461,20 +461,20 @@ describe("ripperdoc clinic", () => {
   it("shows list prices and no note at neutral standing", () => {
     mount({ screen: "playing", shopOpen: true, eddies: 5000 });
     expect(screen.queryByTestId("shop-terms")).toBeNull();
-    expect(screen.getByRole("button", { name: /Buy · 90 €\$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Buy · 90\u00a0zł/ })).toBeTruthy();
   });
 
   it("gives a regular the discount, and charges a distrusted customer extra", () => {
     const rep = (clinic: number) => ({ fixers: 0, hebi: 0, civilians: 0, clinic, kagami: 0, tessen: 0 });
     mount({ screen: "playing", shopOpen: true, eddies: 5000, reputation: rep(60) });
     expect(screen.getByTestId("shop-terms").textContent).toBe("Regular customer · 20% off");
-    expect(screen.getByRole("button", { name: /Buy · 72 €\$/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Implant · 400 €\$/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Buy · 72\u00a0zł/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Implant · 400\u00a0zł/ })).toBeTruthy();
     cleanup();
     mount({ screen: "playing", shopOpen: true, eddies: 600, reputation: rep(-20) });
     expect(screen.getByTestId("shop-terms").textContent).toBe("The clinic doesn't trust you · 25% surcharge");
     // 500 list, 625 with the surcharge: no longer affordable with 600.
-    expect(screen.getByRole("button", { name: /Implant · 625 €\$/ }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: /Implant · 625\u00a0zł/ }).hasAttribute("disabled")).toBe(true);
   });
 
   it("warns which implant a purchase replaces", () => {

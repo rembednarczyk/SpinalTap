@@ -1,5 +1,5 @@
 import { CYBERWARE_CATALOG, itemSummary, shopItemName } from "@seki/core";
-import { type Translate, type TranslateText, type UiStore, formatNumber, textTranslator, translator } from "@seki/ui";
+import { type Translate, type TranslateText, type UiStore, moneyDelta, textTranslator, translator } from "@seki/ui";
 import type { Presenter } from "./context";
 
 /** The toasts' texts in the language of the settings at the moment of the event (ADR-0056). */
@@ -8,10 +8,13 @@ export const uiText = (ui: UiStore): Translate => translator(ui.getState().setti
 /** Domain texts from core (item and implant names) in the language of the settings. */
 export const uiDomainText = (ui: UiStore): TranslateText => textTranslator(ui.getState().settings.locale);
 
+/** A change of the money in a toast, "+24 zł" or "−300 zł", in the language of the settings. */
+const uiMoney = (ui: UiStore, delta: number): string => moneyDelta(ui.getState().settings.locale, delta);
+
 /** Trade and money: purchases, sales, repairs, implants, transfers and refusals at the counter. */
 export const presentTrade: Presenter = ({ bus, audio, toast, ui }) => [
   bus.on("EddiesChanged", (e) => {
-    if (e.delta > 0 && e.source === undefined) toast("money", `+${formatNumber(ui.getState().settings.locale, e.delta)} €$`, uiText(ui)("shop.toast.transfer"));
+    if (e.delta > 0 && e.source === undefined) toast("money", uiMoney(ui, e.delta), uiText(ui)("shop.toast.transfer"));
   }),
   bus.on("CyberwareInstalled", (e) => {
     const t = uiText(ui);
@@ -29,16 +32,16 @@ export const presentTrade: Presenter = ({ bus, audio, toast, ui }) => [
   }),
   bus.on("ItemBought", (e) => {
     const qty = (e.qty ?? 1) > 1 ? ` × ${e.qty}` : "";
-    toast("system", `${uiText(ui)("shop.toast.bought", { name: uiDomainText(ui)(shopItemName(e.itemId)) })}${qty}`, `-${e.price} €$`);
+    toast("system", `${uiText(ui)("shop.toast.bought", { name: uiDomainText(ui)(shopItemName(e.itemId)) })}${qty}`, uiMoney(ui, -e.price));
     audio.play("purchase");
   }),
   bus.on("ItemSold", (e) => {
-    toast("money", `${uiText(ui)("shop.toast.sold", { name: uiDomainText(ui)(itemSummary(e.defId).name) })}${e.qty > 1 ? ` × ${e.qty}` : ""}`, `+${e.price} €$`);
+    toast("money", `${uiText(ui)("shop.toast.sold", { name: uiDomainText(ui)(itemSummary(e.defId).name) })}${e.qty > 1 ? ` × ${e.qty}` : ""}`, uiMoney(ui, e.price));
     audio.play("sell");
   }),
   bus.on("ItemRepaired", (e) => {
     const t = uiText(ui);
-    toast("system", t("shop.toast.repaired", { name: uiDomainText(ui)(itemSummary(e.defId).name) }), e.parts > 0 ? t("shop.toast.repairParts", { price: e.price, parts: e.parts }) : `-${e.price} €$`);
+    toast("system", t("shop.toast.repaired", { name: uiDomainText(ui)(itemSummary(e.defId).name) }), e.parts > 0 ? t("shop.toast.repairParts", { price: uiMoney(ui, -e.price), parts: e.parts }) : uiMoney(ui, -e.price));
     audio.play("repair");
   }),
   bus.on("CapacityUpgraded", (e) => {

@@ -4,7 +4,7 @@ import { CityMapPanel } from "../citymap/city-map-panel";
 import { InventoryTab } from "../inventory/inventory-tab";
 import { AmmoIcon } from "../icons/item-icon";
 import { JournalPanel } from "../journal/journal-panel";
-import { formatNumber, useLocale } from "../i18n/number";
+import { MoneyText } from "../i18n/money-text";
 import { useT, useText } from "../i18n/use-t";
 import type { CharacterTab } from "../store/ui-store";
 import { useCharacterIntents, useUi } from "../use-ui";
@@ -88,7 +88,6 @@ const ScreenTabs = ({ tab, show }: { readonly tab: CharacterTab; readonly show: 
  */
 export const CharacterScreen = () => {
   const t = useT();
-  const locale = useLocale();
   const tab = useUi((s) => s.characterTab);
   const toggle = useUi((s) => s.toggleCharacter);
   const show = useUi((s) => s.showCharacterTab);
@@ -138,7 +137,7 @@ export const CharacterScreen = () => {
         <header className="cscreen__bar" ref={bar}>
           <ScreenTabs tab={tab} show={show} />
           <div className="cscreen__wallet" data-testid="menu-eddies">
-            <span className="hud__currency">€$</span> {formatNumber(locale, eddies)}
+            <MoneyText amount={eddies} />
           </div>
           <AmmoSummary />
           <button type="button" className="cscreen__close" aria-label={t("character.close")} onClick={close}>

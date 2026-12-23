@@ -13,7 +13,7 @@ KASS: Got a caller from Stare Miasto. Says a drinks machine started talking to h
 -> END
 
 === radio_drift_3 ===
-REKLAMA: Ripperdoc Neon Express! Implants in forty minutes or your money back! Money-back guarantee does not cover limbs.
+REKLAMA: Neon Express Sawbones! Implants in forty minutes or your money back! Money-back guarantee does not cover limbs.
 -> END
 
 === radio_drift_4 ===

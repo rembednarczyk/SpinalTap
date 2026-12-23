@@ -31,16 +31,16 @@ w systemach.
 
 ### Stan obecny (punkt wyjścia)
 
-- `core/inventory`: jeden przedmiot (`medkit`, 90 €$, +40 HP), licznik do `MAX_STACK = 9`.
+- `core/inventory`: jeden przedmiot (`medkit`, 90 zł, +40 HP), licznik do `MAX_STACK = 9`.
 - `core/combat`: dwie bronie w `WEAPONS` (`pistol` Unity-9: 22 obr., 0,28 s, 60 m, celność 0,92;
   `gangerSmg`: 7 obr., 0,9 s, 18 m, 0,55). Brak amunicji, magazynka i przeładowania.
   Trafienie w głowę ×1,6 (`HEADSHOT_MULTIPLIER`), kabura i dobycie 0,4 s (`DRAW_TIME`).
 - Pancerz to jedna liczba: gracz `BASE_STATS.armor = 2` plus wszczepy i wspomnienia, ganger stałe 3,
   redukcja płaska z minimum 20% (`mitigate`).
 - Wszczepy kupuje się i instaluje od razu u Mori; zastąpiony implant przepada.
-- Ekonomia: start 120 €$, pierwszy kontrakt 500 €$, kontrakt proceduralny `250 + 125 × cele`
-  (2 do 4 celów, czyli 500 do 750 €$), skalowany reputacją u fixerów od ×0,5 do ×1,5.
-  Klinika: implanty 500 do 1100 €$, apteczka 90 €$, ceny ×0,8 do ×1,25 według `shopTerms`.
+- Ekonomia: start 120 zł, pierwszy kontrakt 500 zł, kontrakt proceduralny `250 + 125 × cele`
+  (2 do 4 celów, czyli 500 do 750 zł), skalowany reputacją u fixerów od ×0,5 do ×1,5.
+  Klinika: implanty 500 do 1100 zł, apteczka 90 zł, ceny ×0,8 do ×1,25 według `shopTerms`.
 - Ganger ma 80 HP; gracz 100 HP. Ciało pokonanego znika ze świata w `deathSystem`.
 - Renderer: pistolet w prawej dłoni i w kaburze na prawym biodrze (rig proceduralny), modele
   importowane dostają pudełko w kości dłoni (`holdInRightHand`), FPP ma viewmodel w `camera-rig`.
@@ -93,7 +93,7 @@ Przedmiot ma **definicję** w katalogu `core` (stała, w kodzie) i w ekwipunku w
 | `junk` | stos | Złom elektroniczny, Części broni, Chip z danymi | Tylko sprzedaż; części obniżają koszt naprawy. |
 | `key` | osobna zakładka, bez limitu | Przedmioty fabularne z ink | Nie da się ich wyrzucić ani sprzedać. |
 
-Eddies nie są przedmiotem: łup wpłaca je do portfela przez `credit`.
+Złote nie są przedmiotem: łup wpłaca je do portfela przez `credit`.
 
 ### Rzadkość
 
@@ -115,7 +115,7 @@ Kolor ramki zawsze idzie w parze z etykietą tekstową (dostępność, ekran w s
 
 | Definicja | Pola wspólne | Pola własne |
 |---|---|---|
-| wszystkie | `id`, `name`, `description`, `category`, `value` (€$, cena katalogowa) | |
+| wszystkie | `id`, `name`, `description`, `category`, `value` (zł, cena katalogowa) | |
 | stos | | `stack` (limit na komórkę) |
 | `weapon` | | §3.2 |
 | `garment` | | `slot`, `armor: Partial<Record<BodyZone, number>>`, `modifiers?: StatModifiers`, `look` |
@@ -136,8 +136,8 @@ Rozważone warianty:
 | **Sloty (komórka = przedmiot lub stos)** | Duże cele dotyku, odpowiedź na pytanie „czy się zmieszczę” widać od razu, stan to lista. | Mniej głębi decyzji. |
 
 **Decyzja: sloty.** Pojemność startowa 24 komórki (siatka 6 × 4 w UI). Ulepszenie plecaka na targu:
-+6 komórek dwa razy (600 €$ i 1200 €$), maksymalnie 36. Nie zajmują komórek: założona broń i odzież,
-amunicja (ładownica), eddies, przedmioty fabularne.
++6 komórek dwa razy (600 zł i 1200 zł), maksymalnie 36. Nie zajmują komórek: założona broń i odzież,
+amunicja (ładownica), złote, przedmioty fabularne.
 
 Układ siatki nie jest zapisywany: UI sortuje według kategorii, rzadkości albo wartości (wybór
 zapamiętany lokalnie w UI). Dzięki temu nie ma przeciągania jako jedynej metody zarządzania, a stan
@@ -147,7 +147,7 @@ domeny jest prostą listą w kolejności podniesienia.
 
 - Wszczep z łupu trafia do ekwipunku jako instancja `cyberware` (zajmuje komórkę).
 - Instalacja wymaga kliniki: komenda `install-cyberware-item`, opłata za montaż 25% wartości
-  katalogowej po `shopTerms` kliniki (Stabilizator chwytu: 125 €$ zamiast 500 €$).
+  katalogowej po `shopTerms` kliniki (Stabilizator chwytu: 125 zł zamiast 500 zł).
 - Zakup w klinice dalej instaluje od razu (`buyCyberware`), ale **zastąpiony implant wraca do
   ekwipunku**, jeśli jest wolna komórka. Gdy jej nie ma, panel kliniki pokazuje ostrzeżenie
   „Brak miejsca: stary implant przepadnie” przed zakupem.
@@ -243,10 +243,10 @@ strzał jest stała: `pellets × (2 na rozrzut [walka] + 2 na trafienie i krytyk
 
 | Typ | Broń | Limit w ładownicy | Paczka w sklepie | Cena za sztukę |
 |---|---|---|---|---|
-| `9mm` | Unity-9, Hebi SMG | 180 | 30 szt. za 30 €$ | 1,0 |
-| `44` | Oni .44 | 48 | 12 szt. za 48 €$ | 4,0 |
-| `12g` | Raijin 12 | 40 | 10 szt. za 30 €$ | 3,0 |
-| `556` | Tessen AR-5 | 150 | 30 szt. za 60 €$ | 2,0 |
+| `9mm` | Unity-9, Hebi SMG | 180 | 30 szt. za 30 zł | 1,0 |
+| `44` | Oni .44 | 48 | 12 szt. za 48 zł | 4,0 |
+| `12g` | Raijin 12 | 40 | 10 szt. za 30 zł | 3,0 |
+| `556` | Tessen AR-5 | 150 | 30 szt. za 60 zł | 2,0 |
 
 - Ładownica (`ammo`) jest w domenie, poza komórkami.
 - Naboje w magazynku należą do instancji broni (`loaded`), więc zmiana broni nie gubi stanu
@@ -416,27 +416,27 @@ interface LootEntry {
 }
 ```
 
-`hebi_common`: eddies 8 do 30, 1 losowanie:
+`hebi_common`: 8 do 30 zł, 1 losowanie:
 
 | Wpis | Waga | Ilość | Rzadkość |
 |---|---|---|---|
 | Amunicja 9 mm | 36 | 6 do 14 | |
 | Złom elektroniczny | 24 | 1 do 2 | |
 | Apteczka | 10 | 1 | |
-| Opatrunek (+15 HP, 30 €$) | 10 | 1 | |
+| Opatrunek (+15 HP, 30 zł) | 10 | 1 | |
 | Części broni | 8 | 1 | |
 | Hebi SMG | 5 | 1 | losowana |
 | Kurtka Hebi | 3 | 1 | losowana |
 | Mod (tłumik, celownik, magazynek po równo) | 3 | 1 | |
 | Stabilizator chwytu (wszczep) | 1 | 1 | zwykły |
 
-`hebi_enforcer`: eddies 30 do 80, gwarantowany Raijin 12 (rzadkość losowana) i 6 do 12 naboi śrutu,
+`hebi_enforcer`: 30 do 80 zł, gwarantowany Raijin 12 (rzadkość losowana) i 6 do 12 naboi śrutu,
 3 losowania z `hebi_common`.
 
 ### 5.3 Losowanie a determinizm
 
 - Funkcja `rollLoot(table, rng: RandomPort): LootLine[]` w `core`, czysta.
-- **Stała liczba liczb losowych:** eddies 1, każde losowanie 3 (wpis, ilość, rzadkość) niezależnie
+- **Stała liczba liczb losowych:** złote 1, każde losowanie 3 (wpis, ilość, rzadkość) niezależnie
   od wyniku, każdy wpis gwarantowany 2 (ilość, rzadkość). Zmiana wag nie przesuwa strumienia.
 - **Osobny strumień na pojemnik:** sim tworzy `RandomPort` z ziarna gry i klucza bytu
   (`deriveRandom(seed, "loot:" + key)`, mulberry32 z FNV-1a klucza). Łup nie zużywa głównego
@@ -457,7 +457,7 @@ leżącej (draw calle, kontur, cienie, modele VRM) i kolizji z interakcją przy 
 | Widok | `ViewDescriptor { kind: "loot", style: "bag" }`, mała bryła z neonowym paskiem w kolorze rzadkości najlepszego przedmiotu. |
 | Interakcja | `Interactable { kind: "loot" }`, promień 1,6 m, podpowiedź „Przeszukaj”. |
 | Panel | Lista linii z ikoną i ilością, przycisk „Weź wszystko” w miejscu przycisku E na dotyku (podwójne stuknięcie E bierze wszystko). Świat się nie zatrzymuje, jak w klinice; trafienie gracza zamyka panel **[walka: przerywanie dialogu]**. |
-| Częściowe zabranie | Brane są linie, które się mieszczą; eddies i amunicja zawsze (amunicja do limitu ładownicy, nadmiar zostaje). |
+| Częściowe zabranie | Brane są linie, które się mieszczą; złote i amunicja zawsze (amunicja do limitu ładownicy, nadmiar zostaje). |
 | Czas życia | 300 s czasu symulacji od śmierci (`expiresAtTick`). Torba w wyładowanym chunku śpi, ale czas płynie dalej; po powrocie przeterminowana torba nie powstaje. Pusta torba znika od razu. |
 | Limit | 12 toreb w domenie; nowa wypiera najstarszą (zdarzenie `LootExpired`). |
 | Wyrzucenie przedmiotu | Akcja „Wyrzuć” tworzy torbę `drop:<n>` u stóp gracza z tym samym czasem życia, więc pomyłkę da się cofnąć. |
@@ -493,9 +493,9 @@ wylosować łupu drugi raz. Cele kontraktów są nowymi bytami z nowymi kluczami
 | Kupno | `priceWithTerms(value × rarityValue, shopTerms(rep właściciela))` | Bez zmian względem kliniki. |
 | Sprzedaż | `floor(value × rarityValue × 0,25 × sellFactor(tier) × conditionFactor)` | `sellFactor`: nieufnie 0,75, neutralnie 1, sympatia 1,1, zaufanie 1,2. `conditionFactor` jak w §4 (broń 1). |
 | Sprzedaż `junk` | `floor(value × sellFactor(tier))` | Złom i chipy są po to, żeby je sprzedać. |
-| Naprawa odzieży | `ceil(value × rarityValue × 0,3 × (100 − condition) / 100)` | Jedna sztuka „Części broni” zmniejsza koszt o 25 €$ (do zera). |
+| Naprawa odzieży | `ceil(value × rarityValue × 0,3 × (100 − condition) / 100)` | Jedna sztuka „Części broni” zmniejsza koszt o 25 zł (do zera). |
 | Montaż wszczepu z ekwipunku | `priceWithTerms(0,25 × value, terms kliniki)` | §2, „Wszczepy jako przedmiot”. |
-| Ulepszenie plecaka | 600 €$, potem 1200 €$ | Stragan na targu. |
+| Ulepszenie plecaka | 600 zł, potem 1200 zł | Stragan na targu. |
 
 Kto handluje:
 
@@ -506,13 +506,13 @@ Kto handluje:
 
 ### Balans względem dzisiejszych liczb
 
-Przychód z kontraktu: 500 do 750 €$ (2 do 4 celów), przy dobrej reputacji u fixerów do +50%.
+Przychód z kontraktu: 500 do 750 zł (2 do 4 celów), przy dobrej reputacji u fixerów do +50%.
 
 Wartość łupu z jednego gangera (`hebi_common`, wartości oczekiwane):
 
 | Składnik | Gotówka po sprzedaży | Wartość użytkowa |
 |---|---|---|
-| Eddies (10 do 34 od E10, wcześniej 8 do 30) | 22 | 22 |
+| Złote (10 do 34 od E10, wcześniej 8 do 30) | 22 | 22 |
 | 9 mm (0,36 × 10 szt.) | 0 | 3,6 (oszczędzony zakup) |
 | Złom (0,24 × 1,5 × 12) | 4,3 | 4,3 |
 | Apteczka (0,10) | 2,2 | 9,0 |
@@ -522,27 +522,27 @@ Wartość łupu z jednego gangera (`hebi_common`, wartości oczekiwane):
 | Kurtka Hebi (0,03) | 5,4 | 5,4 |
 | Mod (0,03) | 2,3 | 2,3 |
 | Wszczep (0,01) | 1,3 | 5,0 |
-| **Razem** | **~51 €$** | **~67 €$** |
+| **Razem** | **~51 zł** | **~67 zł** |
 
-Kontrakt z 3 celami (625 €$) daje więc łup za około 152 €$ gotówki, czyli 24% wypłaty (przy dawnych 8 do 30 eddies: 145 €$ i 23%, ale ochrona z dwoma gangerami spadała do 17%, stąd korekta w E10). Cel: łup
+Kontrakt z 3 celami (625 zł) daje więc łup za około 152 zł gotówki, czyli 24% wypłaty (przy dawnych 8 do 30 zł: 145 zł i 23%, ale ochrona z dwoma gangerami spadała do 17%, stąd korekta w E10). Cel: łup
 w przedziale 20 do 30% wypłaty, żeby przeszukiwanie się opłacało, ale nie zastępowało zleceń.
 
 Koszty jednego kontraktu z 3 celami:
 
 | Koszt | Pistolet | Hebi SMG |
 |---|---|---|
-| Amunicja (5 trafień na gangera, celność ~65%) | ~24 szt. = 24 €$ | ~70 szt. = 70 €$ |
+| Amunicja (5 trafień na gangera, celność ~65%) | ~24 szt. = 24 zł | ~70 szt. = 70 zł |
 | Amunicja z łupu | ~11 szt. | ~11 szt. |
-| Naprawa odzieży (10 trafień w gracza, kurtka Hebi) | ~36 €$ | ~36 €$ |
-| Apteczki (1 na kontrakt, łup daje ~0,3) | ~63 €$ | ~63 €$ |
-| **Saldo kontraktu (625 €$ + łup 145 €$ − koszty)** | **~ +660 €$** | **~ +610 €$** |
+| Naprawa odzieży (10 trafień w gracza, kurtka Hebi) | ~36 zł | ~36 zł |
+| Apteczki (1 na kontrakt, łup daje ~0,3) | ~63 zł | ~63 zł |
+| **Saldo kontraktu (625 zł + łup 145 zł − koszty)** | **~ +660 zł** | **~ +610 zł** |
 
 Co to oznacza dla zakupów (wpis porównawczy z kliniką):
 
-- najtańszy implant (Stabilizator chwytu, 500 €$) to jeden kontrakt;
-- Akcelerator Kairos (1100 €$) i Raijin 12 (1200 €$) to dwa kontrakty;
-- Tessen AR-5 (1800 €$) to trzy kontrakty i ma być celem średnioterminowym;
-- mody (250 do 350 €$) i odzież (300 do 900 €$) wypełniają przerwy między dużymi zakupami.
+- najtańszy implant (Stabilizator chwytu, 500 zł) to jeden kontrakt;
+- Akcelerator Kairos (1100 zł) i Raijin 12 (1200 zł) to dwa kontrakty;
+- Tessen AR-5 (1800 zł) to trzy kontrakty i ma być celem średnioterminowym;
+- mody (250 do 350 zł) i odzież (300 do 900 zł) wypełniają przerwy między dużymi zakupami.
 
 Test balansu w `core` (etap E10) liczy wartości oczekiwane tabel analitycznie (bez symulacji
 losowej) i pilnuje przedziału 20 do 30%.
@@ -569,7 +569,7 @@ losowej) i pilnuje przedziału 20 do 30%.
 
 ```text
 +----------------------------------------------------------------------------------------------+
-| [Ekwipunek] [ Karta ] [Dziennik]                     €$ 1 240    9mm 72  .44 0  12g 6   [ X ] |
+| [Ekwipunek] [ Karta ] [Dziennik]                     1 240 zł    9mm 72  .44 0  12g 6   [ X ] |
 +-------------------------+------------------------------------------+-------------------------+
 | [Glowa: Wizjer    ]     | Wszystko | Bron | Odziez | Zuzyw. | Inne | HEBI SMG      niezwykla |
 |                         | +----++----++----++----++----++----+     | --------------------------|
@@ -860,7 +860,7 @@ Każdy etap to jeden PR z zielonym `pnpm ci`. Kolejność uwzględnia zależnoś
 | E8 | Podgląd: `PreviewStage` (Rendering), intencje i okablowanie w `app` (Infra/Build), `applyPendingCommands` (Simulation). | Rendering / NPR, Infra / Build, Simulation / ECS | Obrót palcem działa na 844 × 390; założenie broni zmienia podgląd w tej samej klatce. | Test kontraktowy atrapy podglądu w `app`, test sim dla `applyPendingCommands`. |
 | E9 | UI: `CharacterScreen` z zakładkami, `InventoryTab`, porównanie, akcje, `ModOverlay`, `LootPanel`. | UI / HUD | Wszystkie akcje z §7 działają dotykiem i myszą; karta i dziennik bez regresji. | Testy komponentów, istniejące testy karty i dziennika. |
 | E10 | Ekonomia: `sellPrice`, `repair`, stragan Oyaji (`shopId`), zakładka Sprzedaj, plecak; dialog Oyaji. | Core Domain, UI / HUD, Narrative | Sprzedaż i naprawa liczone tą samą funkcją w UI i sim; łup to 20 do 30% wypłaty kontraktu. | Jednostkowe, analityczny test balansu, test panelu sklepu. |
-| E11 | Wszczep jako przedmiot: montaż i demontaż w klinice, zwrot zastąpionego implantu. | Core Domain, UI / HUD | Znaleziony Stabilizator chwytu kosztuje 125 €$ montażu; zastąpiony implant wraca do ekwipunku. | Jednostkowe `shop`, test panelu kliniki. |
+| E11 | Wszczep jako przedmiot: montaż i demontaż w klinice, zwrot zastąpionego implantu. | Core Domain, UI / HUD | Znaleziony Stabilizator chwytu kosztuje 125 zł montażu; zastąpiony implant wraca do ekwipunku. | Jednostkowe `shop`, test panelu kliniki. |
 | E12 | Audio: dźwięki przeładowania, zmiany broni, podniesienia łupu. | Audio | Cue grają na nowe zdarzenia. | Test mapowania zdarzeń na cue. |
 | E13 | E2E: zabicie gangera, przeszukanie torby, założenie SMG, widoczne w podglądzie, zapis i odczyt; wariant viewportu telefonu. | QA | Scenariusz zielony na desktopie i w emulacji telefonu (poziomo). | Playwright. |
 

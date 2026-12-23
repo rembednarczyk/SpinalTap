@@ -2,10 +2,11 @@
 // Hana sells parts from a handcart in the market. She hands out her own jobs (retrieve, protect)
 // and takes Kaito's deliveries. The domain decides what a job is and pays for it; ink only talks.
 
-// Synced from the running contract before each conversation (empty / 0 without one).
+// Synced from the running contract before each conversation (empty / 0 without one). The reward
+// comes written out for the line ("1,240"), so it is never compared as a number (G-2023).
 VAR contract_kind = ""
 VAR contract_giver = ""
-VAR contract_reward = 0
+VAR contract_reward = ""
 // Whole seconds until a delivery deadline, 0 for other jobs.
 VAR contract_time_left = 0
 
@@ -96,7 +97,7 @@ HANA: I've got the package already. Go to Kaito for the money, it's his run.
     HANA: Oyaji's alive. Already moaning that nobody will help him pick his stock up off the ground.
 }
 ~ complete_contract()
-HANA: {contract_reward} eddies, like we agreed.
+HANA: {contract_reward} zlotys, like we agreed.
 { civilians_stance == "friendly":
     HANA: The market people are starting to talk about you. So far, the good kind.
 }
