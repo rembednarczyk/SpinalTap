@@ -1,4 +1,4 @@
-"""Tests of the files of the eight bodies (ADR-0132 E3c), read back from the disk: numpy, scipy, no Blender; about 50 s.
+"""Tests of the files of the eight bodies (ADR-0132 E3c), read back from the disk: numpy, scipy, no Blender; about a minute.
 
     python3 -I tools/blender/characters/test/test_body_file.py
 """

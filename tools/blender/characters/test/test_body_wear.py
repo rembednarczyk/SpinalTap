@@ -1,4 +1,4 @@
-"""Tests of the plain clothes on the eight bodies (ADR-0132 E3c), read back from the disk: numpy, scipy, no Blender; about 40 s.
+"""Tests of the plain clothes on the eight bodies (ADR-0132 E3c), read back from the disk: numpy, scipy, no Blender; about a minute.
 
     python3 -I tools/blender/characters/test/test_body_wear.py
 """
@@ -38,6 +38,9 @@ class Wear(unittest.TestCase):
             self.assertLessEqual(len(clothcheck.crossings(body.p, body.tris['SKIN'])), was[karta.wczytaj(CAST[k])['cialo']['szablon']], k)
             self.assertLess(body.out(body.p)[1].max(), clothcheck.SHOWS, k)
             self.assertTrue(all(len(own) > 150 for own, _ in body.under.values()), {g: len(own) for g, (own, _) in body.under.items()})  # there is skin under each garment
+            under, near = body.under['Bottoms']  # LEAST: the trousers' coarse net leaves the skin room too
+            off, over = clothcheck.signed(body.spots(body.p)[under], body.p[body.tris['Bottoms']][near])
+            self.assertGreater(-np.percentile(off[over], 99), .0065, k)
 
     def test_the_plain_clothes_hang_loose_and_alike_on_every_body(self):
         for k, path in self.path.items():

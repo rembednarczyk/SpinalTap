@@ -1,4 +1,4 @@
-"""Tests of the eight bodies in the game's own standing, walking and running (ADR-0132 E3c); numpy, scipy, Node; about 90 s.
+"""Tests of the eight bodies in the game's own standing, walking and running (ADR-0132 E3c); numpy, scipy, Node; about 2 min on a busy machine.
 
     python3 -I tools/blender/characters/test/test_body_poses.py
 
