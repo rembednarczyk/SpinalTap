@@ -87,6 +87,18 @@
    "plik": "packages/sim/src/systems/police-stages.ts",
    "tekst": "[u.path, u.along, u.stuck, u.aside, u.blocked] = [again.path, 0, 0, 0, 0];",
    "zamiana": "[u.path, u.stuck, u.aside, u.blocked] = [again.path, 0, 0, 0];"
+  },
+  {
+   "nazwa": "SHORT_OF_HER 8 → 4",
+   "plik": "packages/sim/src/systems/police-dispatch.ts",
+   "tekst": "const SHORT_OF_HER = 8;",
+   "zamiana": "const SHORT_OF_HER = 4;"
+  },
+  {
+   "nazwa": "SHORT_OF_HER 8 → 24",
+   "plik": "packages/sim/src/systems/police-dispatch.ts",
+   "tekst": "const SHORT_OF_HER = 8;",
+   "zamiana": "const SHORT_OF_HER = 24;"
   }
  ]
 }
