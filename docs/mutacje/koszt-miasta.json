@@ -233,13 +233,13 @@
     },
     {
       "nazwa": "przypadkowe odstępy ×0,5",
-      "plik": "packages/app/src/city-cost-meter.ts",
+      "plik": "packages/app/src/screen-period.ts",
       "tekst": "STRAY = 0.05;",
       "zamiana": "STRAY = 0.025;"
     },
     {
       "nazwa": "przypadkowe odstępy ×3",
-      "plik": "packages/app/src/city-cost-meter.ts",
+      "plik": "packages/app/src/screen-period.ts",
       "tekst": "STRAY = 0.05;",
       "zamiana": "STRAY = 0.15;"
     },
@@ -326,6 +326,30 @@
       "plik": "packages/app/src/city-cost-report.ts",
       "tekst": ".slice(-LONG_SHOWN).reverse()",
       "zamiana": ".slice(-LONG_SHOWN)"
+    },
+    {
+      "nazwa": "odstępy w spoczynku ×0,5",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "REST_GAPS = 60;",
+      "zamiana": "REST_GAPS = 30;"
+    },
+    {
+      "nazwa": "odstępy w spoczynku ×3",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "REST_GAPS = 60;",
+      "zamiana": "REST_GAPS = 180;"
+    },
+    {
+      "nazwa": "okres mierzony przy rysowaniu",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "  engine.stopRenderLoop();\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "okres tylko z obrotów okna",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "this.rest ?? Infinity",
+      "zamiana": "Infinity"
     }
   ]
 }

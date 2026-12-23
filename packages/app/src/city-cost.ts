@@ -8,6 +8,7 @@ import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, loo
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
 import type { GameSession } from "./game-session";
 import { MeasurePanel } from "./measure-panel";
+import { restPeriod } from "./screen-period";
 
 export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
 
@@ -78,7 +79,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   // The wait for the hour is a command: done in this step, before the clock is held.
   host.debug.step(1);
   const loaded = performance.now();
-  const { gl, meter, tag } = meterOf(host, loaded);
+  const { gl, meter, tag } = meterOf(host, loaded, await restPeriod(stage.engine));
   const held = holdGame(session, (run) => gl.step(run), params.run !== "panel");
   const parts = new CityCost({ stage, renderer });
   Object.assign(window, { __cityCost: { parts, held } });
@@ -122,9 +123,9 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
 const translatorOf = ({ ui }: CityCostHost) => translator(ui.getState().settings.locale);
 
 /** The frames' times into a meter; `tag.now` names the hitches of the moment. */
-const meterOf = ({ stage, params }: CityCostHost, start: number) => {
+const meterOf = ({ stage, params }: CityCostHost, start: number, rest: number) => {
   const { engine, scene } = stage;
-  const meter = new CostMeter(start, params.run === "panel" ? undefined : Infinity);
+  const meter = new CostMeter(start, params.run === "panel" ? undefined : Infinity, rest);
   const tag: { now: string | null } = { now: null };
   const clock = () => performance.now();
   const gl = new FrameCost({
