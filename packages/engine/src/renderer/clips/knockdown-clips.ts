@@ -94,6 +94,12 @@ const heldFrame = (rig: CharacterRig, e: number): { readonly frame: BodyFrame; r
   return { frame, w: (rising ? 1 : rig.knockout) * (1 - rig.carried) };
 };
 
+/** The knockdown is over, whatever it was at: a ragdoll has the body (killed on a car's throw, G-1366). */
+export const endKnockdown = (rig: CharacterRig): void => {
+  rig.knockedAt = undefined;
+  held.delete(rig);
+};
+
 /** Down from a knockdown, on its back (killed or knocked out while down): it gets up the knockdown's way, not off its chest. */
 export const lyingFromKnockdown = (rig: CharacterRig): boolean => held.has(rig);
 
@@ -113,8 +119,7 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   const down = rig.dying !== null || rig.knockout > 0 || held.has(rig);
   const k = down ? heldFrame(rig, e) : knockdownFrame(e);
   if (!k || (held.has(rig) && rig.dying === null && rig.knockout <= 0)) {
-    rig.knockedAt = undefined;
-    held.delete(rig);
+    endKnockdown(rig);
     return;
   }
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
