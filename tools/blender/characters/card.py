@@ -5,7 +5,7 @@
 Reports, one line each: a quote that is not word for word on its line of the `ink` file (with the line it moved to), a
 missing field, a modification without a reason or a level 1-4, sections that are not 17 x 11, locks of hair that make
 the scalloped cap of the trial, a cable too short for the head's turns in the clips the character plays or not as long
-as its own path, a port under the collar, glasses off the nose or in it, numbers without `zrodlo`, triangle shares over
+as its own path, a port under the collar, glasses off the nose or in it, a housing not 12-15 L darker than lit skin, numbers without `zrodlo`, triangle shares over
 their limit. Exit 0 when all is well, 1 with findings.
 """
 import glob
@@ -30,6 +30,7 @@ PATH_CM = 0.3  # the drawn cable against its declared length
 CLIPS = 'packages/engine/src/renderer/clips/body-clips.generated.ts'  # one clip a line, its head as quaternions
 TOUCH_CM = 0.1  # the bridge rests on the nose: at most this far off its skin
 RIM_CM = 0.1  # the rims keep this far off the nose's flanks
+DARKER_L = (12.0, 15.0)  # how much darker than lit skin an implant's housing is, in L of CIELAB
 
 
 def quotes(card, root=ROOT):
@@ -185,6 +186,23 @@ def glasses(g):
     return out
 
 
+def lightness(colour):
+    """L of CIELAB (D65), 0 to 100, of a colour `#rrggbb`."""
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)))
+    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return 116 * y ** (1 / 3) - 16 if y > 216 / 24389 else y * 24389 / 27
+
+
+def housing(skin, first, second):
+    """The implant's base colours against lit skin: the shader's shadow comes on top and does not make up for them."""
+    out, (low, high), darker = [], DARKER_L, lightness(skin) - lightness(first)
+    if not low <= darker <= high:
+        out.append(f'paleta: obudowa {first} ciemniejsza od skóry o {darker:.1f} L, a ma być o {low:g} do {high:g}')
+    if lightness(second) >= lightness(first):
+        out.append(f'paleta: obudowa_2 {second} ma być ciemniejsza od obudowy {first}')
+    return out
+
+
 def sources(card):
     """Every part of the card that holds numbers says where they come from."""
     parts = {**card['glowa'], 'ubranie': card['postac']['ubranie'], 'postac': card['postac'], 'wiek': card['wiek']}
@@ -202,9 +220,9 @@ def check(card, root=ROOT):
     out = person(card)
     if out:
         return out
-    g = card['glowa']
+    g, pal = card['glowa'], card['paleta']
     turns, out = cable_clips(g, root)
-    return quotes(card, root) + sources(card) + sections(g) + hair(g) + glasses(g) + (out or cable(card, turns)) + triangles(g)
+    return quotes(card, root) + sources(card) + sections(g) + hair(g) + glasses(g) + housing(pal['skin'], pal['obudowa'], pal['obudowa_2']) + (out or cable(card, turns)) + triangles(g)
 
 
 def main(argv):

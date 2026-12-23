@@ -1,6 +1,6 @@
 {
  "id": "cyberpunk",
- "about": "Seki's world in the direction of 22.12 (ADR-0132 pkt 4): grown-up proportions with a smaller head and a strong neck, plain work clothes in sea green and navy, bone-white housings with a copper accent. `kierunek` is data for the head, the paint and the sheets (E3b on); build.py reads proportions, parts, variants and palette. The parts are E2's placeholder solids: a named character's card says which of them it does without.",
+ "about": "Seki's world in the direction of 22.12 (ADR-0132 pkt 4): grown-up proportions with a smaller head and a strong neck, plain work clothes in sea green and navy, bone-white cloth, housings a shade darker than lit skin with a copper accent. `kierunek` is data for the head, the paint and the sheets (E3b on); build.py reads proportions, parts, variants and palette. The parts are E2's placeholder solids: a named character's card says which of them it does without.",
  "proportions": {
   "head": {"length": 0.95, "girth": 0.95},
   "neck": {"length": 1.0, "girth": 1.08},
@@ -27,7 +27,7 @@
    "uwaga": "Mnożniki barwy w cieniu i w głębokim cieniu, progi na iloczynie normalnej i światła. Tony daje shader (ADR-0142), plik postaci niesie tylko mapę cienia twarzy i gładkie normalne."
   },
   "kontur": {"kolor": "#17131c", "zasady": ["cienki, o zmiennej grubości, grubszy po stronie cienia", "oszczędny na skórze, gęstszy na mechanice", "bez karbów na linii włosów"]},
-  "akcenty": {"obudowa": "#ddd3bd", "obudowa_2": "#c9bda4", "miedz": "#c9743a", "bursztyn": "#d98a3a", "dioda": "#7ff2df", "ciemny": "#3b3a46", "tlo": ["#1f4a52", "#0f2233"]},
+  "akcenty": {"kosc_sloniowa": "#ddd3bd", "obudowa": "#8f8878", "obudowa_2": "#7d7668", "miedz": "#c9743a", "bursztyn": "#d98a3a", "dioda": "#7ff2df", "ciemny": "#3b3a46", "tlo": ["#1f4a52", "#0f2233"]},
   "ubranie": "Proste i użytkowe: koszula robocza, podkoszulek, spodnie, pasek, kurtka. Bez wzorów i neonów na tkaninie, żeby modyfikacja była czytelna.",
   "modyfikacja": "Jedna duża na osobę, z powodem w jej historii, czytelna z 10 m (na głowie od ok. 70 mm). Obudowa o 12–15 jednostek L ciemniejsza od oświetlonej skóry."
  }

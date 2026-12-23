@@ -145,7 +145,7 @@ def apron(card, solids):
     neck = head_map(card)((4.6, -7.6, 1.0))
     for sg, side in ((1, 'L'), (-1, 'R')):
         strap = [(sg * w0 * 0.8, y0, z0), (sg * (w0 * 0.8 - 16), y0, z0), (sg * (abs(neck[0]) - 8), neck[1], neck[2] - 4), (sg * (abs(neck[0]) + 10), neck[1], neck[2] - 12)]
-        out.append(Shape(f'strap_{side}', 'accessory', pal['obudowa_2'], [strap], 3, ('front',)))
+        out.append(Shape(f'strap_{side}', 'accessory', pal['fartuch_pasek'], [strap], 3, ('front',)))
     z2, w2 = rows[2]
     tie = [(-w2, 0, z2 + 12), (w2, 0, z2 + 12), (w2, 0, z2 - 12), (-w2, 0, z2 - 12)]
     out.append(Shape('tie', 'accessory', fill, [tie], 3, ('back',)))

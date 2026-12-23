@@ -167,6 +167,24 @@ class Card(unittest.TestCase):
             o['nos_yz'] = [[y, [inner - off] * 6] for y in (9, 12)]
             self.assertEqual(sum('skrzydła' in f for f in cards.glasses(self.head)), n, off)
 
+    def test_lightness(self):
+        for colour, want in (('#000000', 0), ('#0a0a0a', 2.74), ('#777777', 50.03), ('#ff0000', 53.24), ('#00ff00', 87.73), ('#0000ff', 32.30), ('#ffffff', 100)):
+            self.assertAlmostEqual(cards.lightness(colour), want, 1, colour)
+
+    def test_the_housing_is_darker_than_lit_skin_by_12_to_15(self):
+        for first, darker, n in (('#8a8a8a', 12.18, 0), ('#8b8b8b', 11.80, 1), ('#838383', 14.91, 0), ('#828282', 15.30, 1), ('#ddd3bd', -15.12, 1)):
+            self.assertAlmostEqual(cards.lightness('#d79e7a') - cards.lightness(first), darker, 1)
+            self.assertEqual(sum('12 do 15' in f for f in cards.housing('#d79e7a', first, '#000000')), n, first)
+        for second, n in (('#8f8878', 1), ('#8f8879', 1), ('#8f8877', 0)):
+            self.assertEqual(sum('obudowa_2' in f for f in cards.housing('#d79e7a', '#8f8878', second)), n, second)
+        self.card['paleta']['obudowa'] = '#ffffff'
+        self.one(cards.check(self.card), 'obudowa #ffffff')
+
+    def test_the_styles_accents_keep_the_same_shade(self):
+        style = sketch.read('styles', 'cyberpunk.json')
+        accents = style['kierunek']['akcenty']
+        self.assertEqual(cards.housing(style['palette']['skin'], accents['obudowa'], accents['obudowa_2']), [])
+
     def test_every_number_has_a_source(self):
         for part, holder in (('przekroje', self.head), ('kabel', self.head), ('ubranie', self.card['postac'])):
             kept = holder[part].pop('zrodlo')
