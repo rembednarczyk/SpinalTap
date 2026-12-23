@@ -1,7 +1,9 @@
 {
  "id": "cyberpunk",
- "about": "Seki's world (ADR-0132 pkt 4): a broader build, visor, arm implant, jacket with a standing collar, heavy boots, a sling bag; dark bases with neon accents.",
+ "about": "Seki's world in the direction of 22.12 (ADR-0132 pkt 4): grown-up proportions with a smaller head and a strong neck, plain work clothes in sea green and navy, bone-white housings with a copper accent. `kierunek` is data for the head, the paint and the sheets (E3b on); build.py reads proportions, parts, variants and palette. The parts are E2's placeholder solids: a named character's card says which of them it does without.",
  "proportions": {
+  "head": {"length": 0.95, "girth": 0.95},
+  "neck": {"length": 1.0, "girth": 1.08},
   "torso": {"length": 1.0, "girth": 1.04},
   "arm": {"length": 1.0, "girth": 1.04},
   "leg": {"length": 1.0, "girth": 1.03},
@@ -12,5 +14,21 @@
   "visor": [{"sources": [["head", 0.44, 0.58]], "sector": [-70, 70]}, {"sources": [["head", 0.40, 0.64]], "sector": [-95, 95]}],
   "jacket": [{"thickness_mm": 12}, {"thickness_mm": 16}]
  },
- "palette": {"skin": "#d9ad8a", "hair": "#2a2233", "top": "#1d1f2b", "bottom": "#23262d", "shoes": "#15161c", "accessory": "#19e6d4", "eye": "#ff2f92", "brow": "#2a2233"}
+ "palette": {"skin": "#d79e7a", "hair": "#3a3743", "top": "#3f5558", "bottom": "#23262d", "shoes": "#1b1d24", "accessory": "#c9743a", "eye": "#684e38", "brow": "#4c464e"},
+ "kierunek": {
+  "zrodlo": "użytkownik 22.12 („Styl ghost in The Shell, widoczne modyfikacje ciała”; cieniowanie arkuszowe to dobry kierunek), liczby z prób proby/gen22 na gałęzi proby/generator-22-12",
+  "twarz": {
+   "oko_do_szerokosci_glowy_max": 0.2, "otwarcie_oka_cm": [2.84, 0.74],
+   "zasady": ["dorosłe proporcje, oczy w połowie wysokości głowy, mniejsze niż w VRoid", "wyraźny grzbiet nosa z twardym cieniem", "zarysowane usta, mocna szczęka, szyja z mięśniami", "zmarszczki oszczędnie: tylko z kości albo z miny", "asymetria: brwi, kącik ust"]
+  },
+  "cien": {
+   "tony": 3, "prog": 0.12, "prog_glebokiego": 0.62, "miekkosc": 0.012,
+   "kolory": {"skora": ["#a27272", "#704858"], "ubranie": ["#7480a0", "#444c6c"], "wlosy": ["#6d7390", "#4c5270"], "obudowa": ["#9aa6be", "#66749a"], "ciemne": ["#6a7290", "#3a4060"]},
+   "uwaga": "Mnożniki barwy w cieniu i w głębokim cieniu, progi na iloczynie normalnej i światła. Tony daje shader (ADR-0142), plik postaci niesie tylko mapę cienia twarzy i gładkie normalne."
+  },
+  "kontur": {"kolor": "#17131c", "zasady": ["cienki, o zmiennej grubości, grubszy po stronie cienia", "oszczędny na skórze, gęstszy na mechanice", "bez karbów na linii włosów"]},
+  "akcenty": {"obudowa": "#ddd3bd", "obudowa_2": "#c9bda4", "miedz": "#c9743a", "bursztyn": "#d98a3a", "dioda": "#7ff2df", "ciemny": "#3b3a46", "tlo": ["#1f4a52", "#0f2233"]},
+  "ubranie": "Proste i użytkowe: koszula robocza, podkoszulek, spodnie, pasek, kurtka. Bez wzorów i neonów na tkaninie, żeby modyfikacja była czytelna.",
+  "modyfikacja": "Jedna duża na osobę, z powodem w jej historii, czytelna z 10 m (na głowie od ok. 70 mm). Obudowa o 12–15 jednostek L ciemniejsza od oświetlonej skóry."
+ }
 }
