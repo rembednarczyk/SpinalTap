@@ -1,0 +1,89 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { encodeRgb } from "../../character-preview/src/image.ts";
+import { blockBytes } from "../src/ktx2/bake.ts";
+import { decodeRgba } from "../src/ktx2/decode.ts";
+import { DECODER_DIR, DECODER_WASM, buildDecoder } from "../src/ktx2/decoder.ts";
+import { encodeTexture, psnrOf } from "../src/ktx2/encode.ts";
+import { type Gltf, keptImages, readGlb, viewOf, withKtx2, writeGlb } from "../src/ktx2/glb.ts";
+
+const MODELS = new URL("../../../packages/app/public/models/", import.meta.url);
+const files = readdirSync(MODELS).filter((f) => f.endsWith(".vrm"));
+const made = mkdtempSync(join(tmpdir(), "ktx2-"));
+afterAll(() => rmSync(made, { recursive: true, force: true }));
+
+/** A gradient of skin tones with one hard edge, as on a face. */
+const face = (size: number): Uint8Array => {
+  const rgb = new Uint8Array(size * size * 3);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) rgb.set(x === y ? [40, 20, 20] : [236 - x / 2, 201 - y / 2, 173], (y * size + x) * 3);
+  return encodeRgb({ width: size, height: size, rgb });
+};
+
+describe("the character files with KTX2 textures (ADR-0076)", () => {
+  it.each(files)("%s: only the kept images change, the rest is the same JSON and the same bytes", (file) => {
+    const before = readGlb(readFileSync(new URL(file, MODELS)));
+    const kept = keptImages(before.gltf);
+    expect(kept.length).toBeGreaterThan(8);
+    // Lengths off the multiple of 4, so a view after them must move and stay aligned.
+    const after = readGlb(writeGlb(withKtx2(before, new Map(kept.map((image, i) => [image, new Uint8Array(101 + i).fill(i + 1)])))));
+    const plain = ({ images: _i, textures: _t, bufferViews: _v, buffers: _b, extensionsUsed: _u, extensionsRequired: _r, ...rest }: Gltf) => rest;
+    expect(plain(after.gltf)).toEqual(plain(before.gltf));
+    expect(after.gltf.extensionsUsed).toEqual([...before.gltf.extensionsUsed!, "KHR_texture_basisu"]);
+    expect(after.gltf.extensionsRequired).toEqual(["KHR_texture_basisu"]);
+    const views = new Map(kept.map((image, i) => [before.gltf.images![image]!.bufferView!, i]));
+    before.gltf.bufferViews!.forEach((view, i) => {
+      const { byteOffset, byteLength, ...own } = after.gltf.bufferViews![i]!;
+      expect(byteOffset! % 4).toBe(0);
+      expect(own).toEqual((({ byteOffset: _o, byteLength: _l, ...v }) => v)(view));
+      const n = views.get(i);
+      if (n === undefined) expect(Buffer.compare(viewOf(after, i), viewOf(before, i)), `view ${i}`).toBe(0);
+      else expect([byteLength, viewOf(after, i)[0]]).toEqual([101 + n, n + 1]);
+    });
+    before.gltf.textures!.forEach(({ source, ...t }, i) =>
+      expect(after.gltf.textures![i]).toEqual(kept.includes(source!) ? { ...t, extensions: { KHR_texture_basisu: { source } } } : { ...t, source }),
+    );
+    before.gltf.images!.forEach((image, i) => expect(after.gltf.images![i]).toEqual({ ...image, mimeType: kept.includes(i) ? "image/ktx2" : "image/png" }));
+  });
+
+  it("keeps the hidden EyeExtra layer, the normal maps and the thumbnail as they are", () => {
+    const { gltf } = readGlb(readFileSync(new URL("seki.vrm", MODELS)));
+    const names = keptImages(gltf).map((i) => gltf.images![i]!.name);
+    expect(names.some((n) => /Face_00$/.test(n!))).toBe(true);
+    expect(names.filter((n) => /eyeextra|nml|matcap|thumbnail|shader_none/i.test(n!))).toEqual([]);
+  });
+
+  it("refuses a file that is no glTF in one piece", () => {
+    expect(() => readGlb(new TextEncoder().encode("<!doctype html><html><body></body></html>"))).toThrow(/nie jest glTF/);
+  });
+
+  it("encodes a texture the game's decoder reads back close to the PNG, without mipmaps", async () => {
+    const { ktx2, width, height, psnr } = await encodeTexture({ png: face(64), format: "uastc" });
+    expect([width, height]).toEqual([64, 64]);
+    const view = new DataView(ktx2.buffer, ktx2.byteOffset);
+    // KTX 2.0 header: levelCount at 40, supercompressionScheme (2 = Zstandard) at 44.
+    expect([view.getUint32(40, true), view.getUint32(44, true)]).toEqual([1, 2]);
+    // The data format descriptor at 48, its transfer function 14 bytes in: 2 is sRGB, as the PNGs are.
+    expect(view.getUint8(view.getUint32(48, true) + 14)).toBe(2);
+    expect(psnr).toBeGreaterThan(38);
+    expect((await decodeRgba(ktx2)).data.length).toBe(64 * 64 * 4);
+  });
+
+  it("counts the noise only where the texture shows", () => {
+    const image = { width: 2, height: 1, data: Uint8Array.of(100, 100, 100, 9, 100, 100, 100, 8) };
+    expect(psnrOf(image, Uint8Array.of(100, 100, 100, 9, 0, 0, 0, 8))).toBe(Infinity);
+    expect(psnrOf(image, Uint8Array.of(110, 100, 100, 9, 100, 100, 100, 8))).toBeCloseTo(10 * Math.log10((255 ** 2 * 3) / 100));
+  });
+
+  it("takes 16 bytes a block of 4 × 4, a started block whole", () => {
+    expect([blockBytes(1024, 1024), blockBytes(4, 4), blockBytes(5, 4)]).toEqual([2 ** 20, 16, 32]);
+  });
+});
+
+describe("the decoder the game serves", () => {
+  it("is the one the pinned package builds", async () => {
+    await buildDecoder(made);
+    for (const f of ["decoder.js", ...DECODER_WASM]) expect(Buffer.compare(readFileSync(join(made, f)), readFileSync(join(DECODER_DIR, f))), `${f}: pnpm wypiek:ktx2 --dekoder`).toBe(0);
+  });
+});

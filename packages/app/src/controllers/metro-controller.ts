@@ -13,6 +13,8 @@ const PROGRESS_STEP = 0.02;
 export interface MetroControllerDeps {
   readonly bus: EventBus<DomainEvents>;
   readonly sim: SimRef;
+  /** The answer tells whether the game running at the call still runs (`SessionFlow.thisGame`). */
+  readonly thisGame: () => () => boolean;
   readonly ui: UiStore;
   readonly audio: AudioPort;
   /** The car on screen from the departure, or a load in the car, to the arrival (ADR-0036). */
@@ -120,11 +122,20 @@ export class MetroController implements MetroIntents {
       this.stopHeld = () => both.forEach((release) => release());
     }
     if (!tiles || tiles.ready(stop)) ride();
-    else
-      tiles.bring(stop).then(ride, () => {
-        this.letGoOfStop();
-        this.deps.audio.play("denied");
-      });
+    else {
+      // The ticket is the game's it was bought in: another one, which holds tiles of its own, or the title hears nothing of it (G-1993).
+      const mine = this.deps.thisGame();
+      tiles.bring(stop).then(
+        () => {
+          if (mine()) ride();
+        },
+        () => {
+          if (!mine()) return;
+          this.letGoOfStop();
+          this.deps.audio.play("denied");
+        },
+      );
+    }
     this.leave();
     this.deps.audio.play("ui-select");
   }

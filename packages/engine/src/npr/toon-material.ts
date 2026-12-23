@@ -1,5 +1,5 @@
 import type { BaseTexture, Matrix, Scene, ShaderMaterial, Texture } from "../babylon";
-import { type CityLook, TODAY_LOOK } from "./city-look";
+import { type CityLook, shownLook } from "./city-look";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
@@ -53,6 +53,8 @@ export class ToonMaterials {
   private readonly materials = new Map<string, ShaderMaterial>();
   private readonly lights = new ToonPointLights();
   private readonly env = new ToonEnvironment();
+  /** The parts of the trial look of the city compiled in (ADR-0143). */
+  readonly cityLook: CityLook;
   private readonly look: ToonSceneUniforms;
   /** Wet street tint and the lamps it mirrors (ADR-0084). */
   readonly wet = new ToonWetGround(this.materials);
@@ -65,9 +67,12 @@ export class ToonMaterials {
     rig: LightingRig = NIGHT_RIG,
     /** The folder of the detail textures (ADR-0092); without it they stay grey. */
     detailFolder: string | null = null,
-    /** The parts of the trial look of the city compiled in (ADR-0143). */
-    readonly cityLook: CityLook = TODAY_LOOK,
+    /** The parts of the trial look of the city compiled in (ADR-0143); without it today's. */
+    look?: CityLook,
+    /** The line-art pass draws over the materials, so the look's ink has who draws it. */
+    lineArt = true,
   ) {
+    this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
     this.detail = new DetailTextures(scene);
     this.detail.setSwap((sampler, tex) => {
@@ -85,7 +90,7 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null });
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null, look: this.cityLook });
       if (city) this.detailed.add(m);
       return m;
     });
@@ -104,7 +109,7 @@ export class ToonMaterials {
     const key = `imp:${preset}:${base}:${texture?.uniqueId ?? "-"}${cut ? ":cut" : ""}${blend ? ":blend" : ""}${options.doubleSided ? ":2s" : ""}${options.layer ? `:L${options.layer}` : ""}${tint ? ":tint" : ""}${lining ? `:lined${lining}` : ""}${leggings ? `:legs${leggings.color}@${leggings.top}${leggings.bareOnly ? "b" : ""}` : ""}`;
     return this.cached(key, () => {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
-      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key) });
+      const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook });
       if (options.doubleSided) m.backFaceCulling = false;
       if (options.layer) {
         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
@@ -123,7 +128,7 @@ export class ToonMaterials {
     return this.cached(`city:${palette.uniqueId}`, () => {
       // The swatches' detail layers (ADR-0092 stage 2), when the kit has its code texture.
       const detail = codes ? [...this.detail.binding, ["detailKit", codes] as const] : null;
-      const m = createToonMaterial(this.scene, "cityKit", PRESETS.cityKit, { texture: palette as Texture, extra: ["CITYKIT"], env: this.env.bindingFor("cityKit"), detail });
+      const m = createToonMaterial(this.scene, "cityKit", PRESETS.cityKit, { texture: palette as Texture, extra: ["CITYKIT"], env: this.env.bindingFor("cityKit"), detail, look: this.cityLook });
       if (detail) this.detailed.add(m);
       m.setFloat("selfLit", 1);
       return m;

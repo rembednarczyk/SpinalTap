@@ -19,6 +19,7 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm scan:diff`: Klucze skanu glitchy, które doszły i odeszły od strony A do B, rodzaj po rodzaju.
 - `pnpm scan:tiles`: Skan glitchy wybranych kafli (ADR-0114 E4): wczytuje kafle celu, ich zasięg treści
 - `pnpm scan:walk-coverage`: Pokrycie sześciu starszych kontroli kroków przez walk-blocked (walk-coverage.ts).
+- `pnpm wypiek:ktx2`: Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
 - `pnpm podglad:postac`: Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 - `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
@@ -170,14 +171,29 @@ Wyjście: linie pokrycia na kontrolę (stdout).
 Kody: 0 gotowe, 1 brak raportu skanu.
 ```
 
+## pnpm wypiek:ktx2
+
+```text
+Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
+Użycie: pnpm wypiek:ktx2 [plik.vrm…] [--out <katalog>] [--etc1s-ubrania] [--watki N]
+        pnpm wypiek:ktx2 --dekoder
+Wejście: bez plików wszystkie packages/app/public/models/*.vrm; --etc1s-ubrania koduje ubrania w ETC1S (tylko do porównania:
+  gra nie ma jego transkodera).
+Wyjście: <katalog>/<plik>.vrm (domyślnie packages/app/public/models/ktx2, w repozytorium) i raport.json: skrót pliku źródłowego
+  (test w CI pada, gdy plik zmieni się bez wypieku), bajty, MiB w karcie, PSNR;
+  --dekoder odtwarza dekoder gry w packages/app/public/ktx2 z przypiętego @babylonjs/ktx2decoder.
+Kody: 0 w porządku, 2 zły argument albo plik.
+```
+
 ## pnpm podglad:postac
 
 ```text
 Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 Użycie: pnpm podglad:postac <plik.vrm|.glb | klucz obsady, np. mori> --out <katalog> [--arkusze szybki,obrot,…] [--dzis <plik|klucz>]
-  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra] [--bez-raportu] [--bez-podpisow] [--powtorka]
+  [--ciala a.vrm,b.vrm,…] [--skala S] [--jakosc high|medium|low] [--cieniowanie gra] [--ktx2 astc|bc7] [--bez-raportu] [--bez-podpisow] [--powtorka]
 Wejście: arkusze szybki, obrot, pozy, miny, glowa, rozmowa, odleglosci, szereg, porownanie, ciala (domyślnie szybki); porownanie wymaga --dzis, ciala wymaga --ciala (2–8 plików).
 Wyjście: <katalog>/<arkusz>.png, raport.json (wzrost i obwody w cm, przenikanie w pozach, normalne, stopy) i skrót na ekranie;
+  --ktx2 bierze pliki z packages/app/public/models/ktx2 (pnpm wypiek:ktx2), jak gra z ?tekstury=ktx2;
   --powtorka rysuje drugi raz w świeżej przeglądarce i liczy różne piksele.
 Kody: 0 w porządku, 1 raport ma wady albo powtórka różni się, 2 zły argument albo bieg przerwany, 3 silnik odrzucił plik.
 ```

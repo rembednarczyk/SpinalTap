@@ -44,6 +44,7 @@
     "map:bake:terrain": "CITY_MAP_BAKE=write vitest run packages/sim/test/baked-terrain.test.ts -t \"the whole map's terrain gives\"",
     "map:bake": "pnpm -s map:bake:terrain && CITY_MAP_BAKE=write vitest run packages/app/test/city-map-game.test.ts packages/app/test/metro-near.test.ts packages/app/test/walk-areas.test.ts packages/engine/test/skyline-landmarks.test.ts packages/sim/test/baked-terrain.test.ts -t \"is the table\"",
     "scan:update": "GLITCH_BASELINE=update vitest run tools/glitch-scan/test/glitch-scan.test.ts",
+    "wypiek:ktx2": "node tools/mesh-tools/src/ktx2/bake.ts",
     "podglad:postac": "node tools/character-preview/src/podglad.ts",
     "ocena:slepa": "node tools/character-preview/src/blind/ocena.ts",
     "shots:compare": "node tools/shots/src/compare.ts",

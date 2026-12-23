@@ -3,6 +3,8 @@ import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
+import type { LightingRig } from "./lighting";
+import { PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 
 /**
  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
@@ -50,6 +52,15 @@ uniform vec4 shadeParams;
 #ifdef SHADED
 ${UPSAMPLE_GLSL}
 #endif
+#ifdef PAINTED_INK
+/** The mark of the pixel uv lies in: between two pixels the filter would mix a light with the wall into a character. */
+#ifdef SHADED
+float markAt(vec2 uv) { return texture2D(colorSampler, (floor(uv / texel) + 0.5) * texel).a; }
+#else
+float markAt(vec2 uv) { return texture2D(textureSampler, (floor(uv / texel) + 0.5) * texel).a; }
+#endif
+${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
+#endif
 
 void main(void) {
 #ifdef SHADED
@@ -58,7 +69,12 @@ void main(void) {
   vec4 base = texture2D(textureSampler, vUV);
 #endif
   float d = depthAt(vUV);
+#ifdef PAINTED_INK
+  // The marks in the scene's alpha end here: the picture is solid.
+  base.a = d <= 0.0 ? 1.0 : base.a;
+#endif
   if (d <= 0.0) { gl_FragColor = base; return; }
+#ifndef PAINTED_INK
   vec2 o = texel * lineParams.x;
   vec2 offs[4];
   offs[0] = vec2(o.x, 0.0);
@@ -77,6 +93,7 @@ void main(void) {
   }
   float line = max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
   line *= 1.0 - smoothstep(lineParams.w * 0.55, lineParams.w, d);
+#endif
 #ifdef SHADED
   float occ = upsampledShade(d);
 #else
@@ -85,7 +102,11 @@ void main(void) {
   // One hard step, as a painted shadow shape; the blur before this keeps its edge clean.
   float shade = shadeParams.y * smoothstep(shadeParams.z - 0.03, shadeParams.z + 0.03, occ);
   vec3 shaded = mix(base.rgb, base.rgb * shadeTint, shade);
+#ifdef PAINTED_INK
+  gl_FragColor = vec4(paintedInk(shaded, base.a, normalAt(vUV), d), 1.0);
+#else
   gl_FragColor = vec4(mix(shaded, inkColor * shaded + inkColor * 0.15, line * inkStrength), base.a);
+#endif
 }
 `;
 
@@ -93,7 +114,8 @@ void main(void) {
 export const shadeDefines = (on: boolean): string => (on ? "#define SHADED" : "");
 
 /** All of the line art's defines: the contact shade and the normals' encoding. */
-const lineDefines = (shade: boolean, encoded: boolean): string => [shadeDefines(shade), normalDefines(encoded)].filter((d) => d).join("\n");
+const lineDefines = (shade: boolean, encoded: boolean, painted: boolean): string =>
+  [shadeDefines(shade), normalDefines(encoded), painted ? `#define ${PAINTED_INK}` : ""].filter((d) => d).join("\n");
 
 export interface LineArtOptions {
   /** Line weight at 720p; scaled with the render height. */
@@ -105,6 +127,8 @@ export interface LineArtOptions {
   readonly strength?: number;
   /** Contact shade in the same pass (graphics backlog 13.11, step 2); off when absent. */
   readonly contactShade?: ContactShade | null;
+  /** The painted ink of the trial look (ADR-0143) and the light rig whose haze colours it; today's line when absent. */
+  readonly painted?: (() => LightingRig) | null;
 }
 
 /**
@@ -124,6 +148,8 @@ export class LineArt {
   /** Bytes per pixel of the depth and normal targets (frame profile 14.11). */
   readonly gbufferBytesPerPixel: number;
   enabled = true;
+  /** The painted ink of the trial look, null with today's line. */
+  private readonly painted: PaintedInk | null;
 
   constructor(
     scene: Scene,
@@ -150,6 +176,8 @@ export class LineArt {
     const params = [thickness, options.depthThreshold ?? 0.035, options.normalThreshold ?? 0.35, options.fadeDistance ?? 70] as const;
     const strength = options.strength ?? 0.92;
     const engine = scene.getEngine();
+    const painted = options.painted ? new PaintedInk(camera, options.painted) : null;
+    this.painted = painted;
     // In front of the line art on the camera, so it is built first.
     const shadePass = shade ? new ContactShadePass(scene, camera, gbuffer, shade, params[3], () => this.enabled, encoded) : null;
     this.shadePass = shadePass;
@@ -157,14 +185,14 @@ export class LineArt {
     this.postProcess = new PostProcess(
       "line-art",
       "seekiLineArt",
-      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint"],
+      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint", ...(painted ? PAINTED_INK_UNIFORMS : [])],
       shade ? ["depthSampler", "normalSampler", "colorSampler"] : ["depthSampler", "normalSampler"],
       1,
       camera,
       undefined,
       undefined,
       undefined,
-      lineDefines(this.shadeOn, encoded),
+      lineDefines(this.shadeOn, encoded, painted !== null),
     );
     this.postProcess.onApply = (effect) => {
       const w = engine.getRenderWidth();
@@ -179,6 +207,7 @@ export class LineArt {
       if (shadePass && this.shadeOn) effect.setTextureFromPostProcess("colorSampler", shadePass.colourSource);
       effect.setFloat4("shadeParams", 0, this.enabled && shade && this.shadeOn ? shade.strength : 0, shade?.threshold ?? 1, 0);
       effect.setFloat3("shadeTint", ...CONTACT_SHADE_TINT);
+      painted?.apply(effect);
     };
   }
 
@@ -209,7 +238,7 @@ export class LineArt {
       pass.colourSource.samples = 1;
       pass.detach(this.camera);
     }
-    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals));
+    this.postProcess.updateEffect(lineDefines(on, this.encodedNormals, this.painted !== null));
   }
 
   /** Keeps a mesh out of the line pass (glow sprites, rain, VFX). */

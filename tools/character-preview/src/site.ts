@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, resolve, sep } from "node:path";
 import { build } from "vite";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
@@ -58,16 +58,17 @@ export interface Server {
   close(): void;
 }
 
-/** The page at `/`, the game's public files at `/gra/` and `/map/`, and the given files at `/plik/<n>/`. */
+/** The page at `/`, the game's public files at `/gra/` and `/map/`, the given files at `/plik/<n>/` and their compressed twins at `/plik/<n>/ktx2/`. */
 export const serve = async (page: string, files: readonly string[]): Promise<Server> => {
   const under = (dir: string, path: string): string | null => {
     const f = resolve(dir, `.${sep}${path}`);
     return f.startsWith(dir + sep) ? f : null;
   };
+  const givenFile = (file: string | undefined, compressed: boolean): string | null => (file && compressed ? join(dirname(file), "ktx2", basename(file)) : (file ?? null));
   const server = createServer((ask, answer) => {
     const path = decodeURIComponent(new URL(ask.url ?? "/", "http://x").pathname);
-    const given = /^\/plik\/(\d+)\//.exec(path);
-    const file = given ? (files[Number(given[1])] ?? null) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
+    const given = /^\/plik\/(\d+)\/(ktx2\/)?/.exec(path);
+    const file = given ? givenFile(files[Number(given[1])], given[2] !== undefined) : path.startsWith("/gra/") ? under(PUBLIC, path.slice(5)) : path.startsWith("/map/") ? under(PUBLIC, path) : under(page, path === "/" ? "index.html" : path);
     if (!file || !existsSync(file) || !statSync(file).isFile()) {
       answer.writeHead(404).end();
       return;

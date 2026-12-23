@@ -16,7 +16,7 @@ import { input, run, streetSim } from "./helpers";
 type Car = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
 const OVERDRIVE = ABILITY_CATALOG.reflex_overdrive;
-/** The pace at which the traffic's clock catches up with the day's (traffic-system's HURRY). */
+/** The pace at which the traffic's clock catches up with the day's (traffic-clock's HURRY). */
 const HURRY = 1.3;
 /** Seconds after the overdrive's window till the traffic's clock is the day's again. */
 const CATCH_UP = (OVERDRIVE.duration * (1 - OVERDRIVE.enemyTimeScale)) / (HURRY - 1);

@@ -133,6 +133,9 @@ export class HudSync implements ContractIntents {
     this.district = next.district;
     // A save made in the overdrive: `AbilityActivated` does not come again, the cleared screen's look does (G-1898).
     if (next.domain.ability.activeTime > 0) this.deps.render.playEffect({ kind: "overdrive", active: true });
+    // Nor does `HeatChanged` for one made in a pursuit (G-1520).
+    const { level, searching } = next.domain.heat;
+    if (level > 0) this.deps.render.playEffect({ kind: "heat", level, searching });
   }
 
   /** The render-time part: time of day, the district name, then the store push. */

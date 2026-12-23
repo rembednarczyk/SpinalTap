@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { CREDITS, type CreditLicense, LICENSES } from "@seki/ui";
 import { describe, expect, it } from "vitest";
-import { ASSET_FILE } from "./asset-licenses";
+import { ASSET_FILE, originalOf } from "./asset-licenses";
 
 /**
  * Credits (ADR-0063): the list of the "Credits" screen (`packages/ui/src/credits/credits.ts`), the
@@ -40,7 +40,7 @@ const BY_LINK: Readonly<Record<string, string>> = {
 describe("credits (ADR-0063)", () => {
   it("credits every model, sound and image that ships, and names only files that do", () => {
     const credited = new Set(CREDITS.flatMap((c) => c.files));
-    for (const f of ASSETS) expect(credited.has(f), `${f} has no entry in credits.ts`).toBe(true);
+    for (const f of ASSETS) expect(credited.has(originalOf(f)), `${f} has no entry in credits.ts`).toBe(true);
     for (const f of credited) expect(ASSETS.includes(f), `${f} of credits.ts is not in public`).toBe(true);
     expect(new Set(CREDITS.map((c) => c.id)).size).toBe(CREDITS.length);
   });

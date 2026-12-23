@@ -45,6 +45,7 @@ const renderer = new BabylonRenderer(stage, { world: [], farCity: false, fogScal
 for (const m of renderer.farCity.meshes) m.setEnabled(false);
 renderer.setWeather({ id: "clear", rain: 0, wetness: 0, cloud: 0.4, fog: 0, smog: 0 });
 renderer.loading.stepped = true;
+if (params.get("tekstury") === "ktx2") renderer.loading.compressTextures({ decoder: new URL("gra/ktx2/", document.baseURI).href });
 renderer.spawn(FLOOR, { kind: "block", size: { x: 80, y: 0.2, z: 80 }, material: "asphalt" }, { position: { x: 0, y: -0.1, z: 0 }, yaw: 0, pitch: 0, speed: 0 });
 
 /**

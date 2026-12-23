@@ -10,6 +10,7 @@ import { plWait } from "./pl/wait";
 import { plEnding } from "./pl/ending";
 import { plSite } from "./pl/site";
 import { plBoot } from "./pl/boot";
+import { plCrowdTrial } from "./pl/crowd-trial";
 
 /** Polish: exactly the English keys (ADR-0056); a missing or extra key does not compile. */
 export const pl = {
@@ -165,6 +166,10 @@ export const pl = {
   "settings.quality.high": "Wysoka",
   "settings.quality.medium": "Średnia",
   "settings.quality.low": "Niska",
+  "settings.characterTextures": "Tekstury postaci",
+  "settings.characterTextures.standard": "Zwykłe",
+  "settings.characterTextures.light": "Lżejsze",
+  "settings.characterTextures.note": "Lżejsze tekstury wyglądają tak samo, a zajmują mniej pamięci.",
   "settings.renderResolution": "Rozdzielczość renderu",
   "settings.contactShade": "Cień kontaktowy",
   "settings.bloom": "Poświata (bloom)",
@@ -229,7 +234,7 @@ export const pl = {
   "settings.keys.changeLabel": "Zmień klawisz: {control}",
   "settings.keys.reserved": "Klawisz {key} jest zajęty przez menu gry.",
   "settings.keys.reset": "Przywróć domyślne klawisze",
-  "settings.reload.note": "Jakość grafiki zmieni się po przeładowaniu. Najpierw zapisz grę, bo niezapisany postęp przepadnie.",
+  "settings.reload.note": "Jakość grafiki i tekstury postaci zmieniają się po przeładowaniu. Najpierw zapisz grę, bo niezapisany postęp przepadnie.",
   "settings.reload.now": "Przeładuj teraz",
   ...plTrade,
   ...plWorld,
@@ -241,4 +246,5 @@ export const pl = {
   ...plEnding,
   ...plSite,
   ...plBoot,
+  ...plCrowdTrial,
 } as const satisfies Readonly<Record<MessageKey, Message>>;

@@ -46,7 +46,7 @@ const SIREN_LOOK = 40;
 const LOOK_STEP = 2;
 const CROSS_LOOK = 25;
 const CROSS_NEAR = 70;
-/** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-system.ts`). */
+/** Margin a vehicle stopping for the car keeps beside its body (m), the gap it stops short with, and its braking (m/s²): the traffic's (rules of the game, `traffic-yield.ts`). */
 const CROSS_MARGIN = 0.5;
 const STOP_GAP = 1.2;
 const BRAKE = 6;

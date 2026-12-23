@@ -9,6 +9,7 @@ import { enWait } from "./en/wait";
 import { enEnding } from "./en/ending";
 import { enSite } from "./en/site";
 import { enBoot } from "./en/boot";
+import { enCrowdTrial } from "./en/crowd-trial";
 
 /**
  * English, the default language and the source of every key (ADR-0056). The Polish catalog must
@@ -170,6 +171,10 @@ export const en = {
   "settings.quality.high": "High",
   "settings.quality.medium": "Medium",
   "settings.quality.low": "Low",
+  "settings.characterTextures": "Character textures",
+  "settings.characterTextures.standard": "Standard",
+  "settings.characterTextures.light": "Lighter",
+  "settings.characterTextures.note": "Lighter textures look the same and take less memory.",
   "settings.renderResolution": "Render resolution",
   "settings.contactShade": "Contact shade",
   "settings.bloom": "Bloom",
@@ -234,7 +239,7 @@ export const en = {
   "settings.keys.changeLabel": "Change key: {control}",
   "settings.keys.reserved": "{key} is reserved for the game menus.",
   "settings.keys.reset": "Restore default controls",
-  "settings.reload.note": "Graphics quality changes after a reload. Save your game first: unsaved progress will be lost.",
+  "settings.reload.note": "Graphics quality and character textures change after a reload. Save your game first: unsaved progress will be lost.",
   "settings.reload.now": "Reload now",
   ...enTrade,
   ...enWorld,
@@ -246,6 +251,7 @@ export const en = {
   ...enEnding,
   ...enSite,
   ...enBoot,
+  ...enCrowdTrial,
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type MessageKey = keyof typeof en;

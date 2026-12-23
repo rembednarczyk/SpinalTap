@@ -2,9 +2,9 @@ import "./fonts";
 import { degToRad } from "@seki/core";
 import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
-import { loadModelManifest } from "./model-manifest";
+import { loadCast } from "./boot-cast";
 import { STORY_SOURCES } from "@seki/narrative";
-import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
+import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { FixedStepLoop, SIM_DT, playerFootstep } from "@seki/sim";
 import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
@@ -31,11 +31,11 @@ import { feedDrivingAssist } from "./driving-assist-feed";
 import { feedCkStage } from "./presenters/ck-stage-feed";
 import { feedTelemetry } from "./telemetry-feed";
 import { feedLookTuning, viewLook } from "./look-tuning";
-import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings } from "./settings";
+import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defaultRenderResolution, loadHintsSeen, loadSettings, saveHintsSeen, saveSettings, settingsInForce, settingsToSave } from "./settings";
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
-import { bootParams } from "./boot-params";
+import { bootParams, tryOuts } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
 declare global {
@@ -76,8 +76,9 @@ const renderResolution = reference ? 1 : defaultRenderResolution(touchDevice, wi
 const aimMode = defaultAimMode(touchDevice);
 const deviceDefaults = { ...DEFAULT_SETTINGS, hints: !reference, reduceFlashes: reducedMotion, cameraMotion: !reducedMotion, renderResolution, aimMode } as const;
 // The reference frame ignores saved settings so the NPR snapshot never depends on the profile.
-const settings = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
-const quality = boot.quality ?? settings.quality;
+const saved = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
+const settings = settingsInForce(boot, saved);
+const quality = settings.quality;
 const renderQuality = quality;
 const stage = new Stage(canvas, { reference, quality: renderQuality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
@@ -93,7 +94,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
+  ...tryOuts(boot), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -103,21 +104,7 @@ const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality 
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.
-if (boot.models !== null) {
-  // CC0 weapon models replace the box pistols (see public/weapons/README.md).
-  const weapons = new URL("weapons/", document.baseURI);
-  const weaponModels = Object.fromEntries(["pistol", "revolver", "smg", "shotgun", "rifle", "baton", "blade"].map((k) => [k, new URL(`${k}.glb`, weapons).href]));
-  // The loading screen waits for the manifest and loads its files (ADR-0057).
-  const manifest = loadModelManifest(boot.models);
-  renderer.loading.loadCharacterModels(manifest);
-  // The menu's preview dresses Seki now, not when the menu first opens (decision 13.11).
-  void manifest.then((m) => {
-    preview.setModels(m, weaponModels);
-    preview.warm();
-  });
-  renderer.loading.setWeaponModels(weaponModels);
-  preview.setModels({}, weaponModels);
-}
+if (boot.models !== null) loadCast({ renderer, preview }, boot.models, settings.characterTextures, document.baseURI);
 const input = new BrowserInput(canvas);
 // Recorded CC0 sounds from public/audio, loaded after the first gesture; ?audio=off keeps the
 // pure synth. Anything missing or undecodable (e.g. Vorbis on old Safari) is synthesized.
@@ -131,10 +118,11 @@ const ui = createUiStore();
 const probe = new PerfProbe(stage.engine, stage.scene);
 
 const carAudio = new CarAudio(audio);
+// The crowd trial (`?tlum=`) starts a game by itself: its saves stay in memory, not over the player's.
 const session = new GameSession({
   render: renderer,
   audio,
-  persistence: new SavePersistence(new IndexedDbSaveStore()),
+  persistence: new SavePersistence(boot.crowdTrial ? new MemorySaveStore() : new IndexedDbSaveStore()),
   download: (fileName, text) => {
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
@@ -152,8 +140,7 @@ const session = new GameSession({
   // The crowd follows the graphics quality (ADR-0041), the traffic the crowd (ADR-0050), the sky the run's seed and
   // clock (ADR-0112), unless the address says otherwise.
   crowd: boot.crowd ?? quality,
-  ...(boot.traffic ? { traffic: boot.traffic } : {}),
-  ...(boot.weather ? { weather: boot.weather } : {}),
+  ...(boot.traffic ? { traffic: boot.traffic } : {}), ...(boot.weather ? { weather: boot.weather } : {}),
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
   // The GPS route's search in a slice of each frame (ADR-0115 B3); the reference frame finds it at once, the same in every run.
   ...(reference ? {} : { workClock: browserClock }),
@@ -163,8 +150,8 @@ const session = new GameSession({
   mapUpdated: bootMapUpdated,
   wake: boot.wake,
   settings: {
-    applied: { ...settings, quality },
-    save: (next) => saveSettings(storage, next),
+    applied: settings,
+    save: (next) => saveSettings(storage, settingsToSave(next, settings, saved)),
     reload: () => location.reload(),
   },
   onFocusChange: pointerFocus({
@@ -300,6 +287,7 @@ createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={to
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
+if (boot.crowdTrial) void import("./crowd-trial").then(({ startCrowdTrial }) => startCrowdTrial({ params: boot.crowdTrial!, quality, stage, renderer, debug, session, probe, ui }));
 
 bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 

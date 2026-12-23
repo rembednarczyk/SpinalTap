@@ -16,7 +16,7 @@ import { teleportPlayer } from "./helpers";
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
-/** Rules of `traffic-system.ts` and `traffic-headway.ts` the gaps are read against. */
+/** Rules of `traffic-yield.ts` and `traffic-headway.ts` the gaps are read against. */
 const S0 = 2.2;
 const STOP_GAP = 1.2;
 const BODY = 0.38;

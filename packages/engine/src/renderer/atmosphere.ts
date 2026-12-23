@@ -199,6 +199,8 @@ interface Flicker {
 export const SKY_DIAMETER = 600;
 
 const NIGHT_ZENITH = "#03060b";
+/** The city's glow over the horizon. */
+export const CITY_GLOW = "#2c2a33";
 export const DAY_ZENITH = "#5d6b7c";
 const NIGHT_CLOUDS = "#3a3442";
 const DAY_CLOUDS = "#a3a9b4";
@@ -378,7 +380,7 @@ export class Atmosphere {
     });
     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
     m.setColor3("horizon", Color3.FromHexString(rig.fogColor));
-    m.setColor3("cityGlow", Color3.FromHexString("#2c2a33"));
+    m.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
     m.setColor3("cloudLit", Color3.FromHexString(NIGHT_CLOUDS));
     m.setFloat("flash", 0);
     const [lo, hi] = cloudBanks(this.cloud);
