@@ -51,6 +51,7 @@ describe("the fixed sheets", () => {
           if ("headOf" in cell.camera) expect(Object.keys(cell.who)).toContain(cell.camera.headOf);
         }
     expect(SHEETS.szybki[0].cells).toHaveLength(6);
+    expect(SHEETS.glowa[0].cells).toHaveLength(8); // the head all round
     expect(actorsOf(SHEETS.szereg)).toEqual(["badany", "genzo", "kaito", "kurosawa", "seki", "ume"]);
   });
 

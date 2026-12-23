@@ -44,3 +44,15 @@ Każdy obieg to jeden wiersz: co zmieniono, co wyszło, dlaczego coś cofnięto 
 | K9 | kula powiek (1,62, z 6,62) i gałka (1,78, z 6,31) jako osobne pola, cofnięcie gałki o 0,45 cm przy mrugnięciu | przód gałki z 8,24 na 8,09 cm, czyli 0,15 cm za powieką; przy kącikach zostaje 0,02 cm | zostaje: z jedną kulą gałka leżałaby na powierzchni powieki i migotała |
 | K10 | wysokość z włosami 23,9 → 23,6 cm, wartość próby osobno; na liście klipów kabla obrót w miejscu | turnLeft oddala porty na 14,02 i 15,73 cm, mniej niż idleM4 | długości kabla bez zmian |
 | K11 | profile pierścieni, gniazda, śruby i dławik z kodu próby do karty | kabel z K5 skręcał do przodu wewnątrz dławika i przebijał jego ściankę (0,31 cm od osi przy luzie 0,13); dioda i gniazdo policzkowe próby wisiały 0,06 i 0,04 cm nad podłożem | przebieg z K5 zmieniony: najpierw prosto w dół (16,31 i 19,10 cm), dioda i gniazda osadzone; pilnuje `card.py` |
+
+## Głowa w generatorze, 23.12 (E3b)
+| Obieg | Zmiana | Wynik | Cofnięte albo zostaje, dlaczego |
+|---|---|---|---|
+| G1 | głowa z karty na ciele `ganger.vrm`, trzy fryzury z pasm o różnej szerokości nad ciemną czapką | czoło rysują końce pasm i kreski w teksturze, czepiec zniknął | zostaje |
+| G2 | koszula ścięta stożkiem wokół szyi, nowy kołnierz z podszewką | porty odsłonięte, brzeg zamknięty | zostaje; na karku skóra przebijała, więc szyja zwęża się pod kołnierzem |
+| G3 | przekroje karty za kątem żuchwy rozsunięte o co najmniej 0,45 cm | zniknął czarny ślad za żuchwą: przekroje mijały się i siatka się zawijała | zostaje |
+| G4 | ciało i włosy w jednym buforze wierzchołków | fartuch miał rozmiar plakietki, teraz sięga ud jak dziś | zostaje: silnik mierzy postać buforem koszuli |
+| G5 | skóra tułowia wraca pod koszulę, znika tylko szyja i barki | bez niej koszula „wchodziła” w skórę na 38–51 mm w siadzie i kucaniu; teraz raport jak dziś | zostaje |
+| G6 | wariant B: tony bliskie czapce, pasma na przodzie czubka tylko w teksturze, smugi po kącie czaszki | zniknęły jasne łaty i brązowe łuki | zostaje |
+| G7 | fryzura A niższa o 0,4 cm | czubek 23,7 cm wobec 23,6 cm z karty (było 24,1) | zostaje |
+| G8 | kabel policzony w klatkach klipów z karty, bez łańcucha `J_Sec_*` | rozciąga się najwyżej o 33 % (idleM5, klatka 18), w skórę wchodzi do 0,10 cm, w kołnierz wcale | zostaje do E5; limit karty to 0,3 cm |

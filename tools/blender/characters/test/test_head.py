@@ -1,6 +1,8 @@
 """Tests of the built head (ADR-0132 E3b): numpy, scipy and Pillow, no Blender.
 
-    python3 -I tools/blender/characters/test/test_head.py     (vitest: tools/blender/test/characters.test.ts)
+    python3 -I tools/blender/characters/test/test_head.py     (all of it, about 100 s)
+
+Vitest (`tools/blender/test/characters.test.ts`) runs only `Parts`, a few seconds; CI has none of these libraries.
 """
 import json
 import os
