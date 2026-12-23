@@ -138,7 +138,7 @@ export class RendererLoading {
     this.deps.characters.setWeaponModels(manifest);
   }
 
-  /** Compressed textures of the character files (`?tekstury=ktx2`, ADR-0076); called before the first model is asked for. */
+  /** Compressed textures of the character files (the setting or `?tekstury=ktx2`, ADR-0076); called before the first model is asked for. */
   compressTextures(source: Ktx2Source): void {
     const { engine } = this.deps.stage;
     modelBytesOf(engine).source = compressedModelBytes(engine, source);

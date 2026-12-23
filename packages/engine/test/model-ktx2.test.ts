@@ -6,6 +6,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { modelBytesOf } from "../src/renderer/model-bytes";
 import { compressedModelBytes, ktx2UrlOf, readOrToday, textureFacts, transcoderFor } from "../src/renderer/model-ktx2";
 import { ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
+import { PreviewStage } from "../src/renderer/preview-stage";
 import { fetchModelBytes } from "../src/renderer/model-fetch";
 import { RendererLoading } from "../src/renderer/renderer-loading";
 import { readModelFile } from "./game-models";
@@ -192,6 +193,21 @@ describe("where the renderer takes the files from", () => {
     expect((await modelBytesOf(engine).get(heroine)).byteLength).toBe(twin.byteLength);
     // Another engine's downloads stay as they are.
     expect(modelBytesOf(card({ astc: {} })).source).toBe(fetchModelBytes);
+  });
+
+  it("dresses the menu's preview from the file the game took, downloaded once (G-808, G-2041)", async () => {
+    const asked = serve({ ...decoder, ...today, "models/ktx2/seki.vrm": compressedSeki() });
+    const engine = card({ astc: {} });
+    loadingOn(engine).loadCharacterModels(Promise.resolve({}), { decoder: DECODER });
+    const scene = new Scene(engine);
+    const game = new ModelLibrary(scene, new ToonMaterials(scene), modelBytesOf(engine));
+    const preview = new PreviewStage(engine, {} as HTMLCanvasElement);
+    preview.setModels({ heroine: { url: heroine } });
+    preview.warm();
+    await game.preload({ url: heroine });
+    await vi.waitFor(() => expect(preview.state.dressed).toBe(true), { timeout: 10_000 });
+    expect(asked.filter((url) => url.endsWith("seki.vrm"))).toEqual(["models/ktx2/seki.vrm"]);
+    preview.dispose();
   });
 });
 

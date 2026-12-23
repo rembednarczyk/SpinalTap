@@ -127,5 +127,20 @@ test.describe("phone 844x390 graphics switches", () => {
     await off.tap();
     await expect(off).toHaveAttribute("aria-checked", "true");
     await shot(page, "phone-settings-off.png");
+    // The characters' textures (ADR-0076) on the smallest phone: the row and the note of the reload inside the screen.
+    await page.setViewportSize({ width: 667, height: 375 });
+    const textures = page.getByRole("radiogroup", { name: "Character textures" });
+    const lighter = textures.getByRole("radio", { name: "Lighter" });
+    await lighter.tap();
+    await expect(lighter).toHaveAttribute("aria-checked", "true");
+    const reload = page.getByTestId("settings-reload");
+    await reload.scrollIntoViewIfNeeded();
+    await expect(reload).toContainText("character textures");
+    for (const part of [reload, textures]) {
+      await part.scrollIntoViewIfNeeded();
+      const box = (await part.boundingBox())!;
+      expect(box.x >= -1 && box.x + box.width <= 667 + 1 && box.y >= -1 && box.y + box.height <= 375 + 1).toBe(true);
+    }
+    await shot(page, "phone-settings-textures.png");
   });
 });

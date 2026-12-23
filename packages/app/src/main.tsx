@@ -2,6 +2,8 @@ import "./fonts";
 import { degToRad } from "@seki/core";
 import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAudio, VehicleTelemetry, whenSceneReady } from "@seki/engine";
 import { audioSampleManifest } from "./audio-manifest";
+import { loadCast } from "./boot-cast";
+import { settingsInForce, settingsToSave } from "./boot-settings";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
 import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
@@ -76,8 +78,9 @@ const renderResolution = reference ? 1 : defaultRenderResolution(touchDevice, wi
 const aimMode = defaultAimMode(touchDevice);
 const deviceDefaults = { ...DEFAULT_SETTINGS, hints: !reference, reduceFlashes: reducedMotion, cameraMotion: !reducedMotion, renderResolution, aimMode } as const;
 // The reference frame ignores saved settings so the NPR snapshot never depends on the profile.
-const settings = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
-const quality = boot.quality ?? settings.quality;
+const saved = reference ? deviceDefaults : loadSettings(storage, deviceDefaults);
+const settings = settingsInForce(boot, saved);
+const quality = settings.quality;
 const renderQuality = quality;
 const stage = new Stage(canvas, { reference, quality: renderQuality });
 // Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
@@ -103,21 +106,7 @@ const preview = new PreviewStage(stage.engine, canvas, { quality: renderQuality 
 // Imported character models: models/manifest.json next to the game, ?models=<url> for another
 // cast, ?models=off for the procedural one. The reference frame stays procedural so the NPR
 // snapshot does not depend on downloads; perf tests pass `off` for the same reason.
-if (boot.models !== null) {
-  // CC0 weapon models replace the box pistols (see public/weapons/README.md).
-  const weapons = new URL("weapons/", document.baseURI);
-  const weaponModels = Object.fromEntries(["pistol", "revolver", "smg", "shotgun", "rifle", "baton", "blade"].map((k) => [k, new URL(`${k}.glb`, weapons).href]));
-  // The loading screen waits for the manifest and loads its files (ADR-0057).
-  const manifest = loadModelManifest(boot.models);
-  renderer.loading.loadCharacterModels(manifest, boot.ktx2 ? { decoder: new URL("ktx2/", document.baseURI).href } : null);
-  // The menu's preview dresses Seki now, not when the menu first opens (decision 13.11).
-  void manifest.then((m) => {
-    preview.setModels(m, weaponModels);
-    preview.warm();
-  });
-  renderer.loading.setWeaponModels(weaponModels);
-  preview.setModels({}, weaponModels);
-}
+if (boot.models !== null) loadCast({ renderer, preview }, loadModelManifest(boot.models), settings.characterTextures, document.baseURI);
 const input = new BrowserInput(canvas);
 // Recorded CC0 sounds from public/audio, loaded after the first gesture; ?audio=off keeps the
 // pure synth. Anything missing or undecodable (e.g. Vorbis on old Safari) is synthesized.
@@ -163,8 +152,8 @@ const session = new GameSession({
   mapUpdated: bootMapUpdated,
   wake: boot.wake,
   settings: {
-    applied: { ...settings, quality },
-    save: (next) => saveSettings(storage, next),
+    applied: settings,
+    save: (next) => saveSettings(storage, settingsToSave(next, settings, saved)),
     reload: () => location.reload(),
   },
   onFocusChange: pointerFocus({

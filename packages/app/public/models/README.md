@@ -22,7 +22,7 @@ mają puste powiązania. Bez tego pliki ważą 14–21 MB. Polecenie:
 `base-female.vrm`: 15,9 MB → 5,2 MB, bez COLOR_0 już w oryginale. `kurosawa.vrm`: 18,9 MB → 6,3 MB,
 bez COLOR_0 już w oryginale.
 
-`ktx2/`: te same pliki z teksturami bazowymi w KTX2 (UASTC) do `?tekstury=ktx2` (ADR-0076), na tej samej licencji co
+`ktx2/`: te same pliki z teksturami bazowymi w KTX2 (UASTC) do ustawienia „Tekstury postaci: lżejsze” i `?tekstury=ktx2` (ADR-0076), na tej samej licencji co
 oryginał. Po każdej zmianie `.vrm` trzeba powtórzyć `pnpm wypiek:ktx2`: `ktx2/raport.json` ma skrót pliku źródłowego,
 a test `packages/app/test/ktx2-models.test.ts` porównuje go z plikiem.
 

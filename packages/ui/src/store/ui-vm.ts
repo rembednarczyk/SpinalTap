@@ -341,6 +341,9 @@ export interface CharacterStatsVm {
 
 export type GraphicsQuality = "high" | "medium" | "low";
 
+/** The characters' textures: as they are, or compressed in the graphics card, the same look in a quarter of the memory (ADR-0076). */
+export type CharacterTextures = "standard" | "light";
+
 /** The aim button held down, or pressed once to aim and again to stop (ADR-0019). */
 export type AimMode = "hold" | "toggle";
 
@@ -363,6 +366,8 @@ export type DrivingAssistMode = "full" | "abs" | "off";
 
 export interface SettingsVm {
   readonly quality: GraphicsQuality;
+  /** Read when the models load, so a change waits for a reload, as the quality's does. */
+  readonly characterTextures: CharacterTextures;
   /** Contact shade under objects where the quality has it (High); false switches it off at once. */
   readonly contactShade: boolean;
   /** Bloom of signs and lamps where the quality has it (High); false switches it off at once. */
@@ -473,6 +478,7 @@ export const hipVerticalFov = (horizontalDegrees: number, aspect: number): numbe
 
 export const DEFAULT_SETTINGS: SettingsVm = {
   quality: "high",
+  characterTextures: "standard",
   contactShade: true,
   bloom: true,
   renderResolution: 1,

@@ -152,6 +152,12 @@ Wynik próby (23.12, `?tekstury=ktx2`, `pnpm wypiek:ktx2`):
 - **ETC1S dla ubrań odrzucone:** pliki 6–9 razy mniejsze, ale w karcie tyle samo, 39 dB zamiast 54 dB i dodatkowy transkoder 0,5 MB.
 - **Karta bez ASTC i BC7** (sam ETC2 albo S3TC) dostaje dzisiejsze pliki.
 
+**Wybór w ustawieniach (życzenie użytkownika, 23.12).** „Tekstury postaci” obok jakości grafiki: zwykłe (domyślne) albo lżejsze, czyli pliki KTX2.
+- Zmiana działa po przeładowaniu, tak jak jakość. Stary zapis ustawień bez pola i nieznana wartość dają zwykłe.
+- Adres ma pierwszeństwo: `?tekstury=ktx2` włącza lżejsze, `?tekstury=zwykle` je wyłącza. Próba tłumu (`?tlum=`) bez `tekstury` bierze zwykłe, żeby pomiary dało się porównać. Tekstury z adresu nie nadpisują zapisanego wyboru, dopóki gracz sam ich nie zmieni.
+- Podgląd postaci w menu bierze te same pliki co gra (wspólne pobieranie na silnik). Druga kopia w karcie zostaje (G-2041): podgląd ma własną scenę, a tekstury Babylona należą do sceny.
+- Brak wsparcia albo pliku daje zwykłe tekstury i wpis w konsoli, bez komunikatu dla gracza.
+
 **Dlaczego cały komplet.** Pliki tła noszą też postacie nazwane (`ganger.vrm` 12 z nich, `kaito.vrm` 8). Osobne pliki tła 512 px obok oryginałów dałyby 299,0 + 78,3 = 377,3 MiB, czyli więcej niż dziś. Profil `low` bierze więc w całości komplet 512 px, a `medium` i `high` zostają przy oryginałach.
 
 ### Wartości
