@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { ContractBadge, Locale } from "@seki/core";
-import { formatNumber, useLocale } from "../i18n/number";
+import type { ContractBadge } from "@seki/core";
+import { money, moneyDelta, useLocale } from "../i18n/number";
 import { useT, useText } from "../i18n/use-t";
 import type { ContractIntents } from "../intents";
 import type { ContractDebriefVm } from "../store/ui-store";
@@ -21,8 +21,6 @@ export const BadgeIcon = ({ badge }: { badge: ContractBadge }) => (
     <path d={BADGE_ICON[badge]} />
   </svg>
 );
-
-const money = (locale: Locale, n: number) => `${formatNumber(locale, n)} €$`;
 
 /** "m:ss". */
 export const formatSeconds = (s: number): string => {
@@ -60,21 +58,21 @@ const DebriefPay = ({ debrief }: { debrief: ContractDebriefVm }) => {
         <>
           <div>
             <dt>{t("debrief.bonus")}</dt>
-            <dd>{debrief.bonus > 0 ? `+${money(locale, debrief.bonus)}` : "—"}</dd>
+            <dd>{debrief.bonus > 0 ? moneyDelta(locale, debrief.bonus) : "—"}</dd>
           </div>
           <div>
             <dt>
               {t("debrief.styleBonus")}
               {debrief.fixer ? ` (${debrief.fixer})` : ""}
             </dt>
-            <dd>{debrief.styleBonus > 0 ? `+${money(locale, debrief.styleBonus)}` : "—"}</dd>
+            <dd>{debrief.styleBonus > 0 ? moneyDelta(locale, debrief.styleBonus) : "—"}</dd>
           </div>
         </>
       )}
       {(debrief.deductions ?? []).map((d) => (
         <div key={d.label} className="debrief__deduction" data-testid="debrief-deduction">
           <dt>{t("debrief.deduction", { item: tx(d.label) })}</dt>
-          <dd>−{money(locale, d.amount)}</dd>
+          <dd>{moneyDelta(locale, -d.amount)}</dd>
         </div>
       ))}
       {debrief.seconds !== null && (
@@ -93,12 +91,17 @@ const MODAL_CLOSE_KEYS = new Set(["Enter", "NumpadEnter", "Space", "Escape"]);
 /**
  * The card's keys and its timer. Over a conversation it is the top layer of a modal stack
  * (G-1116): it hears its keys first (capture) and stops them there, so neither the wheel nor the
- * pause takes the same press, and it waits for the player. Out of one, Enter or 15 s close it.
+ * pause takes the same press, and it waits for the player. Out of one, Enter or 15 s close it;
+ * under a window (`covered`) Enter is the window's, not the card's below it (G-1984).
  */
-const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntents) => {
+const useDebriefClose = (shown: boolean, modal: boolean, covered: boolean, intents: ContractIntents) => {
   useEffect(() => {
-    if (!shown) return;
-    const timer = modal ? undefined : setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
+    if (!shown || modal) return;
+    const timer = setTimeout(() => intents.dismissDebrief(), CARD_SECONDS * 1000);
+    return () => clearTimeout(timer);
+  }, [shown, modal, intents]);
+  useEffect(() => {
+    if (!shown || (covered && !modal)) return;
     const onKey = (e: KeyboardEvent) => {
       if (!modal) {
         if (e.code === "Enter" || e.code === "NumpadEnter") intents.dismissDebrief();
@@ -111,11 +114,8 @@ const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntent
       if (!e.repeat) intents.dismissDebrief();
     };
     window.addEventListener("keydown", onKey, modal);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", onKey, modal);
-    };
-  }, [shown, modal, intents]);
+    return () => window.removeEventListener("keydown", onKey, modal);
+  }, [shown, modal, covered, intents]);
 };
 
 /**
@@ -127,11 +127,13 @@ const useDebriefClose = (shown: boolean, modal: boolean, intents: ContractIntent
 export const DebriefCard = () => {
   const debrief = useUi((s) => s.debrief);
   const modal = useUi((s) => s.dialogue !== null);
+  // The metro ride takes the controls but is no window: a strip with no keys, beside the card.
+  const covered = useUi((s) => s.controlBlocked && s.metroRide === null);
   const intents = useContractIntents();
   const shown = debrief !== null;
   const t = useT();
   const locale = useLocale();
-  useDebriefClose(shown, modal, intents);
+  useDebriefClose(shown, modal, covered, intents);
 
   if (!shown) return null;
   const total = debriefTotal(debrief);

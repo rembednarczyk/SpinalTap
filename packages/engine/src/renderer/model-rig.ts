@@ -1,6 +1,8 @@
 import { Matrix, Quaternion, TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./characters";
 import { FingerCurl } from "./finger-curl";
+import { BENDS_OF_HAND } from "./clips/finger-table";
+import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
@@ -70,6 +72,42 @@ const localRotation = (node: TransformNode, out: Matrix): Matrix => {
   return out;
 };
 
+/**
+ * Shortest upper arm, forearm to elbow, thigh or neck-to-hip distance of a skeleton the rig can drive, in
+ * metres. The shortest in the game's files is over 10 cm; a file of loose parts has every bone at zero.
+ */
+export const MIN_LIMB = 0.03;
+
+/** What each limb is measured between: its length turns the limb down and solves the hold, so none may be zero. */
+const LIMBS: readonly (readonly [Driven, Driven])[] = [
+  ["upperLegL", "lowerLegL"],
+  ["upperLegR", "lowerLegR"],
+  ["upperArmL", "lowerArmL"],
+  ["upperArmR", "lowerArmR"],
+  ["upperLegL", "head"],
+];
+
+const worldPosition = (node: TransformNode): Vector3 => {
+  if (node.parent) worldPosition(node.parent as TransformNode);
+  node.computeWorldMatrix(true);
+  return node.getAbsolutePosition().clone();
+};
+
+/**
+ * Why the rig cannot drive a model, in words for the log, or null when it can: bones it does not find, or a
+ * skeleton whose bones sit in one point (the generator's `parts.glb`, ADR-0132). Such a file used to pass and
+ * collapse the character to a knot at the feet.
+ */
+export const skeletonProblem = (root: TransformNode, prefix = ""): string | null => {
+  const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
+  const missing = DRIVEN.filter((k) => !found[k]);
+  if (missing.length > 0) return `no humanoid bones found (missing: ${missing.join(", ")})`;
+  const at = new Map(DRIVEN.map((k) => [k, worldPosition(found[k]!)]));
+  const flat = LIMBS.filter(([a, b]) => !(Vector3.Distance(at.get(a)!, at.get(b)!) > MIN_LIMB));
+  if (flat.length === 0) return null;
+  return `the skeleton's bones sit in one point (${flat.map(([a, b]) => `${a} to ${b}`).join(", ")}: under ${MIN_LIMB * 100} cm); it is a file of parts, not a character`;
+};
+
 interface DrivenBone {
   readonly node: TransformNode;
   readonly joints: TransformNode[];
@@ -92,6 +130,7 @@ export class HumanoidRetarget {
   private rightHand: TransformNode | null = null;
   private rightForearm: TransformNode[] = [];
   private readonly fingers: { side: 0 | 1; curl: FingerCurl }[] = [];
+  private readonly shown = new FingersShown();
   private armReach: ArmReach | null = null;
   /** Head and chest bones with their model-space rotation at rest (rig joint at identity). */
   private readonly anchors = new Map<AnchorBone, { bone: TransformNode; rest: Matrix }>();
@@ -105,10 +144,10 @@ export class HumanoidRetarget {
     private readonly rig: CharacterRig,
   ) {}
 
-  /** Returns null when the model has no recognisable legs and arms. */
+  /** Returns null when the model has no recognisable legs and arms, or they have no length (`skeletonProblem`). */
   static create(rig: CharacterRig, root: TransformNode, prefix = ""): HumanoidRetarget | null {
+    if (skeletonProblem(root, prefix) !== null) return null;
     const found = findHumanoidBones(root.getDescendants(false).filter((n): n is TransformNode => "rotation" in n), prefix);
-    if (!DRIVEN.every((k) => found[k])) return null;
     const self = new HumanoidRetarget(root, rig);
     const handOf = (side: "L" | "R") =>
       found[`lowerArm${side}`]!.getChildren((n): n is TransformNode => (HAND[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0] ?? null;
@@ -191,8 +230,11 @@ export class HumanoidRetarget {
     return self;
   }
 
-  /** Applies the rig's current joint rotations. Call after `animateRig`. */
-  update(): void {
+  /**
+   * Applies the rig's current joint rotations. Call after `animateRig`. The fingers follow the
+   * rig's as fast as fingers do over `dt` seconds (0: they stay as shown), at once without it.
+   */
+  update(dt = Infinity): void {
     this.updateFrame();
     this.memo.clear();
     const joint = new Matrix();
@@ -215,7 +257,7 @@ export class HumanoidRetarget {
       else b.node.rotationQuaternion = q.clone();
       this.memo.delete(b.node);
     }
-    for (const f of this.fingers) f.curl.apply(this.rig.fist[f.side]);
+    if (dt > 0) this.poseFingers(dt);
     for (const h of this.held) {
       // The prop follows the rig's forearm (gun along the aim) and sits at the model's hand:
       // world = D (forearm turn in body space) = S * R * handRot * toBody, where S undoes the
@@ -237,6 +279,13 @@ export class HumanoidRetarget {
     }
   }
 
+  /** The fingers alone, as `update` lays them. */
+  private poseFingers(dt: number): void {
+    if (this.fingers.length === 0) return;
+    this.shown.follow(this.rig, dt);
+    for (const f of this.fingers) f.curl.bend(this.shown.values, f.side * BENDS_OF_HAND.length);
+  }
+
   /**
    * Puts a prop (the heroine's gun) in the model's right hand. The prop's axes are the rig
    * forearm's: -Y runs from the elbow to the fingers, so along the aim. `offset` is in them. Returns false if the model has no hand bone.
@@ -245,7 +294,7 @@ export class HumanoidRetarget {
     if (!this.rightHand) return false;
     node.parent = this.rightHand;
     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm, offset });
-    this.update();
+    this.update(0);
     return true;
   }
 
@@ -258,7 +307,7 @@ export class HumanoidRetarget {
     if (!this.rightHand) return false;
     node.parent = this.rightHand;
     this.held.push({ node, hand: this.rightHand, joints: this.rightForearm.slice(0, 2), offset: Vector3.Zero() });
-    this.update();
+    this.update(0);
     return true;
   }
 
@@ -270,6 +319,11 @@ export class HumanoidRetarget {
   /** A man's build (shoulders broad against the hips): the walk and the idle are a man's (ADR-0090). */
   get masculine(): boolean {
     return this.broad;
+  }
+
+  /** The model's head or chest bone itself, to look at (`character-inspect.ts`). */
+  anchorBone(name: AnchorBone): TransformNode | null {
+    return this.anchors.get(name)?.bone ?? null;
   }
 
   /** Height of the model's head bone over its feet, in metres (to fit add-ons to the model's size). */

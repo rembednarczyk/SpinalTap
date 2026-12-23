@@ -9,6 +9,7 @@ import { StandIns } from "./stand-in";
 import { type SceneryCatalog, sceneryCatalog } from "./scenery-catalog";
 import { ScenerySync } from "./scenery-sync";
 import { rolling } from "../world/roll";
+import { dodgeSide, dodging } from "../world/sidestep";
 import { inFistFight } from "../world/player-weapon";
 
 export { SCENERY_ID_BASE, isSceneryViewId } from "./scenery-catalog";
@@ -68,6 +69,14 @@ const hurtOf = (e: Entity): { hurt?: number } => {
   const share = h.current / h.max;
   if (share >= HURT_FROM) return {};
   return { hurt: Math.min(1, (HURT_FROM - share) / (HURT_FROM - HURT_FULL)) };
+};
+
+/** The move `e` is in the middle of: the dodge roll (ADR-0126), the sidestep dodge and the side of her facing it goes to, a fighter's blow (ADR-0125 4b2a). */
+const movesOf = (e: Entity): Pick<Transform, "moves"> => {
+  const roll = rolling(e) ? { roll: e.roll.t } : null;
+  const dodge = dodging(e) ? { dodge: { t: e.dodge.t, side: dodgeSide(e.dodge, e.yaw) } } : null;
+  const blow = e.melee ? { blow: e.melee.phase !== "idle" } : null;
+  return roll || dodge || blow ? { moves: { ...roll, ...dodge, ...blow } } : {};
 };
 
 export class RenderSync {
@@ -136,8 +145,7 @@ export class RenderSync {
         ...aimOf(e, alpha),
         // In cover (ADR-0129): the clips of the way in and out; a gunner of W-3 keeps to its point.
         ...(e.cover ? { cover: { amount: e.cover.t, lateral: 0, low: e.cover.low } } : {}),
-        // The dodge roll's clip (ADR-0126).
-        ...(rolling(e) ? { roll: e.roll.t } : {}),
+        ...movesOf(e),
         // Jumps, falls and ladders (ADR-0021).
         ...(e.fall !== undefined ? { air: e.fall } : {}),
         ...(e.climb ? { climb: e.climb.speed } : {}),

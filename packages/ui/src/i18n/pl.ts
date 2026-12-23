@@ -54,6 +54,7 @@ export const pl = {
   "loading.heading": "Wczytywanie",
   "loading.stage.tiles": "Mapa",
   "loading.failed": "Nie wczytała się mapa wokół ciebie (kafle {tiles}).",
+  "loading.failedStart": "Nie udało się wczytać gry.",
   "loading.retry": "Spróbuj ponownie",
   // A new city map deployed in the session (ADR-0115 B3c8d4).
   "mapUpdated.note": "Mapa miasta została zaktualizowana. Zapisz grę i przeładuj stronę.",
@@ -88,6 +89,7 @@ export const pl = {
   "help.medkit": "apteczka",
   "help.look": "rozglądanie",
   "help.panels": "ekwipunek / karta / dziennik / mapa",
+  "help.radio": "radio: następna stacja",
   "help.quickSave": "szybki zapis / odczyt",
   "help.pause": "pauza",
   // Key names.

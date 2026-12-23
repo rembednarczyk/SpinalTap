@@ -95,3 +95,5 @@ Bez zmian w całym etapie. `inputDevice` żyje w sesji.
 - Klawiatura też zyskuje: strzałki przenoszą fokus po menu, a Enter na przycisku działa jak dotąd (zdarzenie z klawiatury ma domyślną akcję, więc hook go nie klika drugi raz).
 - Symulacja, zapis i złote hashe bez zmian.
 - Nie sprawdzone na prawdziwym padzie (kontener bez urządzenia); testy podają stany przycisków i klawisze wprost.
+
+**E4f, decyzja użytkownika 23.12:** krzyżak: w skanerze wybór quickhacka, w aucie lewo i prawo to kierunkowskazy. Zajęty kierunek: przesuwamy drugą czynność.

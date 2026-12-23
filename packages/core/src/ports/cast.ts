@@ -45,6 +45,8 @@ export const CAST_KEYS = [
   // the kid who keeps its hologram running with her, each in a dress of the game's own files.
   "setsuko",
   "nao",
+  // Act III on the Castle (ADR-0095): the archivist of Kagami at the Chapel's core (ADR-0132 E0).
+  "archivist",
 ] as const;
 
 export type CastKey = (typeof CAST_KEYS)[number];

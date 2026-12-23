@@ -3,10 +3,11 @@ import type { Entity, VehicleState } from "../world/components";
 import type { SimContext } from "../world/context";
 import { rayAabb } from "../world/collision";
 import { poseOn } from "../world/police-driver";
+import { crewInside } from "../world/police-seats";
 import type { PoliceUnit } from "../world/police-unit";
 import { report, setHeat } from "./crime-system";
 import { patrolsOf } from "./police-patrol-system";
-import { pullUp } from "./police-call-system";
+import { pullUp } from "./police-dispatch";
 
 /*
  * A shot of hers at a patrol car of Tessen's or near one starts Tessen's hunt (ADR-0116 §5 point 5, stage 6;
@@ -39,8 +40,8 @@ export const policeCarsOf = (ctx: SimContext): PoliceCarPose[] => {
   const bodies = new Map(ctx.world.with("car", "police").entities.map((e) => [e.id, e] as const));
   for (const u of [...ctx.session.police.units].sort((a, b) => a.id - b.id)) {
     const e: Entity | undefined = bodies.get(u.id);
-    // Its crew is in it unless out (`crew` the keys of those out; in `engage` an empty list is a crew down).
-    const crewed = u.crew.length === 0 && u.stage !== "engage";
+    // Somebody of its crew in it, at whatever stage: in `engage` too, with her in a car (G-1893); none with them dead (G-1391).
+    const crewed = crewInside(u).length > 0;
     if (e) cars.push({ id: u.id, at: e.position, yaw: e.yaw, crewed, body: true });
     else {
       const p = poseOn(u.path, u.along);

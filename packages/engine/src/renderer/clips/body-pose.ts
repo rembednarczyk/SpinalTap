@@ -1,6 +1,7 @@
 import { HEAVY_STAGGER } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { layFingers } from "../finger-pose";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
@@ -8,6 +9,7 @@ import { crouchShown, layCrouch } from "./crouch-clips";
 import { poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
+import { poseDodge, poseMove } from "./move-clips";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -206,6 +208,8 @@ const poseLadder = (rig: CharacterRig, share: number): void => {
   poseLeg(rig.legL, rig.kneeL, legs, 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, legs, 12, w, unlean, 1);
   turnTowards(rig.head, f.head.multiply(rotationOf(rig.head)), w);
+  // Between the rungs a hand opens and closes as the clip's (on one, `reachForRungs` closes it).
+  layFingers(rig, f.fingers, w, w);
 };
 
 /** Off the ground and after a hard landing (`air-clips.ts`, a roll as the dodge roll is laid); the arms that hold something keep it. */
@@ -287,7 +291,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const out = ladderOutFrame(rig, dt);
   easeStraighten(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (out?.w ?? 0));

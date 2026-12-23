@@ -236,7 +236,7 @@ export const enTrade = {
   "shop.sellAll": "All · {price}",
   "shop.condition": "condition {pct}%",
   "shop.repair.none": "Your clothes are whole. Come back when someone puts holes in you.",
-  "shop.repair.parts": "Use weapon parts (you have {count}, each −25 €$)",
+  "shop.repair.parts": "Use weapon parts (you have {count}, each −25\u00a0zł)",
   "shop.repair.partsUsed": "parts: {count}",
   "shop.repair": "Repair · {price}",
   // Implants.
@@ -256,7 +256,7 @@ export const enTrade = {
   "shop.refused.clinic": "Mori shakes his head",
   "shop.refused.oyaji": "Oyaji shakes his head",
   "shop.refused.yatai": "Fumiko shakes her head",
-  "shop.failure.insufficient-funds": "Not enough eddies.",
+  "shop.failure.insufficient-funds": "Not enough zlotys.",
   "shop.failure.already-installed": "You already have that.",
   "shop.failure.inventory-full": "You can't carry any more.",
   "shop.failure.refused": "Not for you. Ammo and basics, nothing more.",
@@ -280,7 +280,7 @@ export const enTrade = {
   "shop.toast.bought": "Bought: {name}",
   "shop.toast.sold": "Sold: {name}",
   "shop.toast.repaired": "Repaired: {name}",
-  "shop.toast.repairParts": "-{price} €$, parts: {parts}",
+  "shop.toast.repairParts": "{price}, parts: {parts}",
   "shop.toast.slots": "Slots: {count}",
   // Bags.
   "loot.label": "Bag contents",

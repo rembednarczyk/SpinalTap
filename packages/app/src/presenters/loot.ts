@@ -17,7 +17,7 @@ export const presentLoot: Presenter = ({ bus, render, audio, toast, ui }) => [
   bus.on("LootTaken", (e) => {
     if (e.lines.length === 0) return;
     const t = uiText(ui);
-    toast("money", t("loot.toast"), lootSummary(t, uiDomainText(ui), e.lines));
+    toast("money", t("loot.toast"), lootSummary(ui.getState().settings.locale, t, uiDomainText(ui), e.lines));
     audio.play("loot-pickup");
   }),
   bus.on("ItemUsed", (e) => {

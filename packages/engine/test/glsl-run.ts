@@ -1,373 +1,163 @@
 /**
- * Runs the functions of a GLSL text on the CPU, for the tests of what a shader paints: enough of the language for our
- * own fragment parts (floats, vectors, swizzles, `if`, `for`, `break`, `continue`, `return`, `out` and `inout`), doubles in
- * place of the GPU's floats, no textures and no derivatives (`fwidth` is 0) unless the caller passes them in as `extern`.
+ * Runs straight-line pieces of the engine's own GLSL in a test, so a rule of a shader is checked in
+ * the source the card compiles and not in a copy of it (ADR-0132 E0). Knows what those pieces use:
+ * declarations, `=` and `*=`, `if (…) statement`, `discard`, arithmetic, comparisons, swizzles,
+ * `vec3`, `vec4`, `dot` and `texture2D`. Anything else, or a name nobody gave, throws.
  */
 
-export type Value = number | boolean | number[];
-type Env = Record<string, Value>;
-type Expr = (env: Env) => Value;
-type Signal = "next" | "break" | "continue" | { readonly value: Value };
-type Stmt = (env: Env) => Signal;
-interface Param {
-  readonly name: string;
-  readonly out: boolean;
-}
-interface Func {
-  readonly params: readonly Param[];
-  body: Stmt;
-}
-/** A call's result, and the values its `out` parameters ended with. */
-export interface Called {
-  readonly value: Value;
-  readonly out: Readonly<Record<string, Value>>;
-}
+export type Value = number | boolean | readonly number[];
+export type Env = Record<string, Value>;
 
-/** The text a compiler sees with these defines on: `#ifdef`, `#ifndef`, `#if defined(…)`, `#elif`, `#else`, `#endif`. */
-export const preprocess = (glsl: string, defines: readonly string[] = []): string => {
+/** The source with its `#if` branches taken for `defines` and its comments out, as the compiler sees it. */
+export const compiled = (source: string, defines: readonly string[]): string => {
   const on = new Set(defines);
-  const holds = (cond: string): boolean =>
-    cond.split("||").some((any) => any.split("&&").every((one) => {
-      const m = /(!?)\s*defined\s*\(\s*(\w+)\s*\)/.exec(one);
-      if (!m) throw new Error(`condition not read: ${cond}`);
-      return on.has(m[2] as string) !== (m[1] === "!");
-    }));
-  // Per open #if: the text is in now, and a branch of it was already taken.
-  const open: { now: boolean; taken: boolean }[] = [];
-  const out: string[] = [];
-  for (const line of glsl.split("\n")) {
-    const m = /^\s*#(ifdef|ifndef|if|elif|else|endif)\b\s*(.*)$/.exec(line);
-    if (!m) {
-      if (open.every((o) => o.now)) out.push(line);
-      continue;
+  const holds = (cond: string): boolean => cond.split("&&").every((c) => c.split("||").some((d) => on.has(/defined\((\w+)\)/.exec(d)![1]!)));
+  const stack: boolean[] = [];
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").split("\n")
+    .filter((line) => {
+      const l = line.trim();
+      if (l.startsWith("#ifdef ")) stack.push(on.has(l.slice(7).trim()));
+      else if (l.startsWith("#ifndef ")) stack.push(!on.has(l.slice(8).trim()));
+      else if (l.startsWith("#if ")) stack.push(holds(l));
+      else if (l === "#else") stack.push(!stack.pop()!);
+      else if (l === "#endif") stack.pop();
+      else return stack.every(Boolean) && !l.startsWith("//");
+      return false;
+    })
+    .join("\n");
+};
+
+/** The body of `main`. */
+export const mainOf = (source: string): string => {
+  const at = source.indexOf("{", source.indexOf("void main(void)")) + 1;
+  return source.slice(at, source.lastIndexOf("}"));
+};
+
+type Eval = (env: Env) => Value;
+/** True once a `discard` ran. */
+type Step = (env: Env) => boolean;
+
+const zip = (a: Value, b: Value, f: (x: number, y: number) => number): Value => {
+  if (typeof a === "number" && typeof b === "number") return f(a, b);
+  if (typeof a === "number") return (b as readonly number[]).map((y) => f(a, y));
+  if (typeof b === "number") return (a as readonly number[]).map((x) => f(x, b));
+  return (a as readonly number[]).map((x, i) => f(x, (b as readonly number[])[i]!));
+};
+const BINARY: readonly Readonly<Record<string, (a: Value, b: Value) => Value>>[] = [
+  { "||": (a, b) => (a as boolean) || (b as boolean) },
+  { "&&": (a, b) => (a as boolean) && (b as boolean) },
+  { "<": (a, b) => a < b, ">": (a, b) => a > b, "<=": (a, b) => a <= b, ">=": (a, b) => a >= b },
+  { "+": (a, b) => zip(a, b, (x, y) => x + y), "-": (a, b) => zip(a, b, (x, y) => x - y) },
+  { "*": (a, b) => zip(a, b, (x, y) => x * y), "/": (a, b) => zip(a, b, (x, y) => x / y) },
+];
+const CALLS: Readonly<Record<string, (...args: Value[]) => Value>> = {
+  dot: (a, b) => (a as readonly number[]).reduce((s, x, i) => s + x * (b as readonly number[])[i]!, 0),
+  vec3: (...v) => (v.length === 1 && typeof v[0] === "number" ? [v[0], v[0], v[0]] : (v.flat() as number[])),
+  vec4: (...v) => v.flat() as number[],
+};
+
+/** The statements of `source`, ready to run on an environment, which they change. */
+export const program = (source: string): Step => {
+  const tokens = source.match(/\d+\.?\d*|\w+|\*=|<=|>=|&&|\|\||[-+*/<>=().,;{}]/g) ?? [];
+  if (tokens.join("") !== source.replace(/\s+/g, "")) throw new Error(`GLSL: more than the tests read in ${source}`);
+  let at = 0;
+  const peek = (): string => tokens[at] ?? "";
+  const take = (want?: string): string => {
+    const t = tokens[at++] ?? "";
+    if (want !== undefined && t !== want) throw new Error(`GLSL: "${want}" expected, got "${t}" in ${source}`);
+    return t;
+  };
+  const args = (): Eval[] => {
+    const list: Eval[] = [];
+    take("(");
+    while (peek() !== ")") {
+      list.push(expression(0));
+      if (peek() === ",") take();
     }
-    const [, word, rest = ""] = m;
-    const top = open[open.length - 1];
-    if (word === "endif") open.pop();
-    else if (word === "elif" || word === "else") {
-      if (!top) throw new Error(`#${word} without #if`);
-      top.now = !top.taken && (word === "else" || holds(rest));
-      top.taken ||= top.now;
+    take(")");
+    return list;
+  };
+  const primary = (): Eval => {
+    let value: Eval;
+    if (peek() === "(") {
+      take();
+      value = expression(0);
+      take(")");
     } else {
-      const now = word === "ifdef" ? on.has(rest.trim()) : word === "ifndef" ? !on.has(rest.trim()) : holds(rest);
-      open.push({ now, taken: now });
+      const t = take();
+      if (/^\d/.test(t)) value = () => Number(t);
+      else if (t === "texture2D") {
+        // The texel the test put under the sampler's name; where it is read is no matter.
+        take("(");
+        const sampler = take();
+        take(",");
+        expression(0);
+        take(")");
+        value = (env) => read(env, sampler);
+      } else if (peek() === "(") {
+        const f = CALLS[t];
+        if (!f) throw new Error(`GLSL: no "${t}" in the tests`);
+        const list = args();
+        value = (env) => f(...list.map((a) => a(env)));
+      } else value = (env) => read(env, t);
     }
-  }
-  return out.join("\n");
-};
-
-const vec = (v: Value): number[] => (Array.isArray(v) ? v : [Number(v)]);
-const num = (v: Value): number => (Array.isArray(v) ? (v[0] as number) : Number(v));
-const each = (f: (...x: number[]) => number) => (...args: Value[]): Value => {
-  const size = Math.max(...args.map((a) => (Array.isArray(a) ? a.length : 0)));
-  if (size === 0) return f(...args.map(Number));
-  return Array.from({ length: size }, (_, i) => f(...args.map((a) => (Array.isArray(a) ? (a[i] as number) : Number(a)))));
-};
-const clamp = (x: number, lo: number, hi: number): number => Math.min(Math.max(x, lo), hi);
-const dot = (a: Value, b: Value): number => vec(a).reduce((s, x, i) => s + x * (vec(b)[i] as number), 0);
-const length = (a: Value): number => Math.sqrt(dot(a, a));
-const make = (n: number) => (...args: Value[]): Value => {
-  const all = args.flatMap(vec);
-  return all.length === 1 ? Array.from({ length: n }, () => all[0] as number) : all.slice(0, n);
-};
-const BUILT_IN: Record<string, (...args: Value[]) => Value> = {
-  float: (v) => num(v as Value), int: (v) => Math.trunc(num(v as Value)), vec2: make(2), vec3: make(3), vec4: make(4),
-  abs: each(Math.abs), sign: each(Math.sign), floor: each(Math.floor), fract: each((x) => x - Math.floor(x)), sqrt: each(Math.sqrt), exp: each(Math.exp),
-  sin: each(Math.sin), cos: each(Math.cos), pow: each(Math.pow), min: each(Math.min), max: each(Math.max), clamp: each(clamp),
-  mod: each((x, y) => x - y * Math.floor(x / y)), mix: each((a, b, t) => a + (b - a) * t), step: each((e, x) => (x < e ? 0 : 1)),
-  smoothstep: each((lo, hi, x) => {
-    const t = clamp((x - lo) / (hi - lo), 0, 1);
-    return t * t * (3 - 2 * t);
-  }),
-  dot, length,
-  normalize: (a) => vec(a as Value).map((x) => x / length(a as Value)),
-  cross: (a, b) => {
-    const [x, y, z] = vec(a as Value) as [number, number, number];
-    const [u, v, w] = vec(b as Value) as [number, number, number];
-    return [y * w - z * v, z * u - x * w, x * v - y * u];
-  },
-  reflect: (i, n) => vec(i as Value).map((x, k) => x - 2 * dot(n as Value, i as Value) * (vec(n as Value)[k] as number)),
-  fwidth: each(() => 0),
-};
-const BINARY: Record<string, readonly [number, (a: Value, b: Value) => Value]> = {
-  "||": [1, (a, b) => Boolean(a) || Boolean(b)], "&&": [2, (a, b) => Boolean(a) && Boolean(b)], "==": [3, (a, b) => num(a) === num(b)], "!=": [3, (a, b) => num(a) !== num(b)],
-  "<": [4, (a, b) => num(a) < num(b)], ">": [4, (a, b) => num(a) > num(b)], "<=": [4, (a, b) => num(a) <= num(b)], ">=": [4, (a, b) => num(a) >= num(b)],
-  "+": [5, each((a, b) => a + b)], "-": [5, each((a, b) => a - b)], "*": [6, each((a, b) => a * b)], "/": [6, each((a, b) => a / b)],
-};
-const TYPES = /^(void|float|int|bool|vec[234]|mat[34]|sampler2D|samplerCube)$/;
-const swizzle = (letters: string): number[] => [...letters].map((c) => ("xyzw".includes(c) ? "xyzw" : "rgba").indexOf(c));
-
-/** One text's parser: a cursor over its tokens, functions read as closures over an environment. */
-class Reader {
-  readonly functions = new Map<string, Func>();
-  private readonly tokens: string[];
-  private at = 0;
-
-  constructor(glsl: string, private readonly extern: Readonly<Record<string, (...args: Value[]) => Value>>) {
-    const bare = glsl.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "").replace(/^\s*(precision|uniform|varying|attribute)\b[^;]*;/gm, "");
-    // `#define NAME value`: a constant by name, nothing more.
-    const names = new Map(Array.from(bare.matchAll(/^\s*#define\s+(\w+)\s+(\S+)\s*$/gm), (m) => [m[1] as string, m[2] as string]));
-    const text = bare.replace(/^\s*#define.*$/gm, "").replace(/\b[A-Z]\w*\b/g, (word) => names.get(word) ?? word);
-    this.tokens = text.match(/\d*\.?\d+(?:[eE][-+]?\d+)?|\w+|[-+*/]=|\+\+|--|&&|\|\||[=!<>]=|\S/g) ?? [];
-    while (this.at < this.tokens.length) this.topLevel();
-  }
-
-  private peek(ahead = 0): string {
-    return this.tokens[this.at + ahead] ?? "";
-  }
-  private take(): string {
-    return this.tokens[this.at++] ?? "";
-  }
-  private want(token: string): void {
-    const got = this.take();
-    if (got !== token) throw new Error(`"${token}" expected, "${got}" read near: ${this.tokens.slice(this.at - 12, this.at + 4).join(" ")}`);
-  }
-  private has(token: string): boolean {
-    if (this.peek() !== token) return false;
-    this.at++;
-    return true;
-  }
-
-  private topLevel(): void {
-    if (!TYPES.test(this.take())) throw new Error(`a type expected near: ${this.tokens.slice(this.at - 2, this.at + 6).join(" ")}`);
-    const name = this.take();
-    this.want("(");
-    const params: Param[] = [];
-    while (!this.has(")")) {
-      if (this.peek() === "void" && this.peek(1) === ")") {
-        this.at++;
-        continue;
-      }
-      const way = this.has("out") || this.has("inout");
-      this.has("in");
-      this.take();
-      params.push({ name: this.take(), out: way });
-      this.has(",");
-    }
-    const func: Func = { params, body: () => "next" };
-    this.functions.set(name, func);
-    func.body = this.statement();
-  }
-
-  private statement(): Stmt {
-    if (this.has("{")) {
-      const list: Stmt[] = [];
-      while (!this.has("}")) list.push(this.statement());
-      return (env) => {
-        const scope = Object.create(env) as Env;
-        for (const s of list) {
-          const done = s(scope);
-          if (done !== "next") return done;
-        }
-        return "next";
+    while (peek() === ".") {
+      take();
+      const ks = [...take()].map((c) => "xyzwrgba".indexOf(c) % 4);
+      const from = value;
+      value = (env) => {
+        const v = from(env) as readonly number[];
+        return ks.length === 1 ? v[ks[0]!]! : ks.map((k) => v[k]!);
       };
     }
-    if (this.has("if")) {
-      this.want("(");
-      const cond = this.expression();
-      this.want(")");
-      const yes = this.statement();
-      const no = this.has("else") ? this.statement() : null;
-      return (env) => (cond(env) ? yes(env) : no ? no(env) : "next");
-    }
-    if (this.has("for")) return this.loop();
-    if (this.has("return")) {
-      const value = this.peek() === ";" ? () => 0 : this.expression();
-      this.want(";");
-      return (env) => ({ value: value(env) });
-    }
-    for (const word of ["break", "continue"] as const) {
-      if (this.has(word)) {
-        this.want(";");
-        return () => word;
-      }
-    }
-    const s = this.simple();
-    this.want(";");
-    return s;
-  }
-
-  private loop(): Stmt {
-    this.want("(");
-    const start = this.simple();
-    this.want(";");
-    const cond = this.expression();
-    this.want(";");
-    const next = this.simple();
-    this.want(")");
-    const body = this.statement();
-    return (env) => {
-      const scope = Object.create(env) as Env;
-      for (start(scope); cond(scope); next(scope)) {
-        const done = body(scope);
-        if (done === "break") break;
-        if (typeof done === "object") return done;
-      }
-      return "next";
-    };
-  }
-
-  /** A declaration, an assignment or a bare call, without its semicolon. */
-  private simple(): Stmt {
-    this.has("const");
-    if (TYPES.test(this.peek()) && /^\w+$/.test(this.peek(1)) && this.peek(1) !== "") {
-      const size = Number(/^vec(\d)$/.exec(this.take())?.[1] ?? 0);
-      const list: [string, Expr][] = [];
-      do {
-        const name = this.take();
-        list.push([name, this.has("=") ? this.expression() : () => (size ? new Array<number>(size).fill(0) : 0)]);
-      } while (this.has(","));
-      return (env) => {
-        for (const [name, value] of list) Object.defineProperty(env, name, { value: value(env), writable: true, enumerable: true, configurable: true });
-        return "next";
-      };
-    }
-    const target = this.peek();
-    const part = this.peek(1) === "." && /^[+\-*/]?=$/.test(this.peek(3)) ? swizzle(this.peek(2)) : null;
-    const op = this.peek(part ? 3 : 1);
-    if (/^([+\-*/]?=|\+\+|--)$/.test(op)) {
-      this.at += part ? 4 : 2;
-      const value: Expr = op === "++" || op === "--" ? () => 1 : this.expression();
-      const join = op === "=" ? null : (BINARY[op[0] as string]?.[1] ?? null);
-      return (env) => {
-        const old = env[target] as Value;
-        const was = part ? part.map((i) => (old as number[])[i] as number) : old;
-        let now = join ? join(was, value(env)) : value(env);
-        if (part) {
-          const whole = [...(old as number[])];
-          part.forEach((i, k) => (whole[i] = Array.isArray(now) ? (now[k] as number) : Number(now)));
-          now = whole;
-        }
-        assign(env, target, now);
-        return "next";
-      };
-    }
-    const call = this.expression();
-    return (env) => {
-      call(env);
-      return "next";
-    };
-  }
-
-  private expression(): Expr {
-    const cond = this.binary(0);
-    if (!this.has("?")) return cond;
-    const yes = this.expression();
-    this.want(":");
-    const no = this.expression();
-    return (env) => (cond(env) ? yes(env) : no(env));
-  }
-
-  private binary(level: number): Expr {
-    let left = this.unary();
-    for (let op = BINARY[this.peek()]; op && op[0] > level; op = BINARY[this.peek()]) {
-      this.at++;
-      const [bind, run] = op;
-      const a = left;
-      const b = this.binary(bind);
-      left = (env) => run(a(env), b(env));
+    return value;
+  };
+  const expression = (level: number): Eval => {
+    if (level === BINARY.length) return primary();
+    let left = expression(level + 1);
+    for (let f = BINARY[level]![peek()]; f; f = BINARY[level]![peek()]) {
+      take();
+      const [a, b, op] = [left, expression(level + 1), f];
+      left = (env) => op(a(env), b(env));
     }
     return left;
-  }
-
-  private unary(): Expr {
-    if (this.has("-")) {
-      const e = this.unary();
-      return (env) => each((x) => -x)(e(env));
-    }
-    if (this.has("!")) {
-      const e = this.unary();
-      return (env) => !e(env);
-    }
-    let e = this.primary();
-    while (this.has(".")) {
-      const part = swizzle(this.take());
-      const of = e;
-      e = (env) => {
-        const v = of(env) as number[];
-        return part.length === 1 ? (v[part[0] as number] as number) : part.map((i) => v[i] as number);
-      };
-    }
-    return e;
-  }
-
-  private primary(): Expr {
-    const t = this.take();
-    if (t === "(") {
-      const e = this.expression();
-      this.want(")");
-      return e;
-    }
-    if (/^[\d.]/.test(t)) return () => Number(t);
-    if (t === "true" || t === "false") return () => t === "true";
-    if (!this.has("(")) return (env) => env[t] ?? fail(`${t} has no value`);
-    const args: Expr[] = [];
-    const names: string[] = [];
-    while (!this.has(")")) {
-      names.push(this.peek());
-      args.push(this.expression());
-      this.has(",");
-    }
-    return (env) => {
-      const values = args.map((a) => a(env));
-      const own = this.functions.get(t);
-      if (!own) return (this.extern[t] ?? BUILT_IN[t] ?? fail(`${t}() is not known`))(...values);
-      const { value, out } = invoke(own, values, root(env));
-      own.params.forEach((p, i) => p.out && assign(env, names[i] as string, out[p.name] as Value));
-      return value;
-    };
-  }
-}
-
-const fail = (why: string): never => {
-  throw new Error(why);
-};
-
-const GLOBAL = "#global";
-/** The uniforms' environment, whatever the scope. */
-const root = (env: Env): Env => (env as unknown as Record<string, Env>)[GLOBAL] as Env;
-
-const assign = (env: Env, name: string, value: Value): void => {
-  for (let e: Env | null = env; e; e = Object.getPrototypeOf(e) as Env | null) {
-    if (!Object.hasOwn(e, name)) continue;
-    e[name] = value;
-    return;
-  }
-  fail(`${name} is not declared`);
-};
-
-const invoke = (func: Func, args: readonly Value[], global: Env): Called => {
-  const env = Object.create(global) as Env;
-  func.params.forEach((p, i) => (env[p.name] = args[i] ?? 0));
-  const done = func.body(env);
-  return { value: typeof done === "object" ? done.value : 0, out: env };
-};
-
-export interface GlslProgram {
-  /** Calls a function of the text; uniforms and varyings go in `globals`. */
-  call(name: string, args: readonly Value[], globals?: Readonly<Record<string, Value>>): Called;
-}
-
-/** The functions of `glsl` as compiled with `defines`. */
-export const glslProgram = (glsl: string, defines: readonly string[] = [], extern: Readonly<Record<string, (...args: Value[]) => Value>> = {}): GlslProgram => {
-  const { functions } = new Reader(preprocess(glsl, defines), extern);
-  return {
-    call(name, args, globals = {}) {
-      const env = { ...globals } as Env;
-      Object.defineProperty(env, GLOBAL, { value: env });
-      return invoke(functions.get(name) ?? fail(`no function ${name}`), args, env);
-    },
   };
+  const statement = (): Step => {
+    if (peek() === "if") {
+      take();
+      take("(");
+      const when = expression(0);
+      take(")");
+      const then = statement();
+      return (env) => (when(env) ? then(env) : false);
+    }
+    if (peek() === "discard") {
+      take();
+      take(";");
+      return () => true;
+    }
+    if (/^(float|vec[234])$/.test(peek())) take();
+    const name = take();
+    const op = take();
+    if (op !== "=" && op !== "*=") throw new Error(`GLSL: "${op}" after "${name}" in ${source}`);
+    const value = expression(0);
+    take(";");
+    return (env) => {
+      env[name] = op === "=" ? value(env) : zip(read(env, name), value(env), (x, y) => x * y);
+      return false;
+    };
+  };
+  const steps: Step[] = [];
+  while (at < tokens.length) steps.push(statement());
+  return (env) => steps.some((s) => s(env));
 };
 
-/** A GLSL function's text from its signature to its closing brace. */
-export const functionText = (glsl: string, signature: string): string => {
-  const start = glsl.indexOf(signature);
-  if (start < 0) return fail(`no ${signature} in the text`);
-  let depth = 0;
-  for (let i = glsl.indexOf("{", start); i < glsl.length; i++) {
-    if (glsl[i] === "{") depth++;
-    else if (glsl[i] === "}" && --depth === 0) return glsl.slice(start, i + 1);
-  }
-  return fail(`${signature} not closed`);
+const read = (env: Env, name: string): Value => {
+  const v = env[name];
+  if (v === undefined) throw new Error(`GLSL: nobody gave "${name}"`);
+  return v;
 };
+
+/** The assignments to `name` in a vertex shader's `main`: what each vertex sends on as that varying. */
+export const varying = (vertex: string, defines: readonly string[], name: string): Step =>
+  program((mainOf(compiled(vertex, defines)).replace(/^\s*#.*$/gm, "").match(/[^;{}]+;/g) ?? []).filter((s) => new RegExp(`^\\s*${name}\\s*\\*?=`).test(s)).join("\n"));

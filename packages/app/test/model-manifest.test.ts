@@ -42,6 +42,12 @@ describe("parseModelManifest", () => {
     expect(parseModelManifest({ civilian: { url: "c.vrm" }, cast: [1], pools: "x" }, BASE)).toEqual({ civilian: { url: "https://example.test/game/models/c.vrm" } });
   });
 
+  it("keeps a cast entry's `child` and drops an entry whose `child` is no boolean (G-2005)", () => {
+    const manifest = parseModelManifest({ cast: { nao: { url: "n.vrm", child: true }, hina: { url: "h.vrm", child: "true" } } }, BASE);
+    expect(manifest).toEqual({ cast: { nao: { url: "https://example.test/game/models/n.vrm", child: true } } });
+    expect([GAME.cast?.hina?.child, GAME.cast?.nao?.child]).toEqual([true, true]);
+  });
+
   it("keeps a cast entry's `lends` and drops an entry whose `lends` is no boolean (G-580)", () => {
     const manifest = parseModelManifest({ cast: { ume: { url: "ume.vrm", lends: true }, hana: { url: "h.vrm", lends: false }, kiku: { url: "k.vrm", lends: "yes" }, mei: { url: "m.vrm", lends: 1 } } }, BASE);
     expect(manifest).toEqual({ cast: { ume: { url: "https://example.test/game/models/ume.vrm", lends: true }, hana: { url: "https://example.test/game/models/h.vrm", lends: false } } });
@@ -53,6 +59,14 @@ describe("parseModelManifest", () => {
 const read = readFileSync as (u: URL) => Uint8Array;
 const RAW = JSON.parse(new TextDecoder().decode(read(new URL("../public/models/manifest.json", import.meta.url)))) as { pools: Record<string, unknown> };
 const GAME = parseModelManifest(RAW, BASE);
+
+/** The cloth materials of a character file, by its glTF header. */
+const clothOf = (url: string): string[] => {
+  const b = read(new URL(`../public/models/${url.slice(url.lastIndexOf("/") + 1)}`, import.meta.url));
+  const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + length))) as { materials: { name: string }[] };
+  return gltf.materials.map((m) => m.name).filter((n) => /_CLOTH/.test(n));
+};
 
 /**
  * Named characters who share a look with another (ADR-0076): empty since stage 2, when every
@@ -106,6 +120,51 @@ describe("the game's cast (ADR-0076)", () => {
     const kaito = variantOf(GAME.cast!.kaito!.variant ?? 0, GAME.cast!.kaito!.dress);
     const look = variantOf(kurosawa.variant ?? 0, kurosawa.dress);
     expect((["hair", "top", "bottom"] as const).filter((k) => kaito[k] !== look[k])).toEqual(["hair", "top", "bottom"]);
+  });
+
+  it("ties no man's school tie in the file's orange: his outfit's colour, or his own where the role wears one (ADR-0132 E0)", () => {
+    // Office, uniform, bar: the tie belongs to the role and shows on the shirt.
+    const ROLE_TIES: readonly CastKey[] = ["hideo", "salaryman", "gull-guard", "barman"];
+    const men = CAST_KEYS.filter((k) => /(ganger|kaito)\.vrm$/.test(GAME.cast![k]!.url));
+    expect(men).toHaveLength(20);
+    for (const key of men) {
+      const look = variantOf(GAME.cast![key]!.variant ?? 0, GAME.cast![key]!.dress);
+      expect(look.tie, key).not.toBeNull();
+      if (look.top !== null) expect(look.tie === look.top, `${key}: tie ${look.tie}, top ${look.top}`).toBe(!ROLE_TIES.includes(key));
+    }
+    // The role models stand in for Kaito and Mori: dressed as them.
+    expect(GAME.fixer).toEqual(GAME.cast!.kaito);
+    expect(GAME.ripperdoc).toEqual(GAME.cast!.mori);
+  });
+
+  it("gives Kaito grey hair and Koji dark brown, on every entry that shows them (ADR-0132 E0)", () => {
+    expect([GAME.cast!.kaito!.dress?.hair, GAME.fixer!.dress?.hair, GAME.cast!.koji!.dress?.hair]).toEqual(["#6e6a66", "#6e6a66", "#2b211c"]);
+    // Nobody else on his file took Kaito's grey.
+    expect(Object.entries(GAME.cast!).filter(([, e]) => e.dress?.hair === "#6e6a66").map(([k]) => k)).toEqual(["kaito"]);
+  });
+
+  it("names the hair of the street's men by hand, not by the seed, and gives Akane her apron and Tomo his vest (ADR-0132 E0)", () => {
+    for (const key of ["tetsu", "hideo", "takumi"] as const) expect(GAME.cast![key]!.dress?.hair, key).toMatch(/^#[0-9a-f]{6}$/);
+    const worn = (key: CastKey) => variantOf(GAME.cast![key]!.variant ?? 0, GAME.cast![key]!.dress).accessories.map((a) => a.id);
+    expect(worn("akane")).toContain("apron");
+    expect(worn("tomo")).toContain("vest");
+  });
+
+  it("dresses every child, named or of the pool, in a shirt and a skirt or trousers, never in a grown woman's one-piece (ADR-0132 E0)", () => {
+    const CHILDREN: readonly CastKey[] = ["hina", "nao"];
+    const small = (Object.entries(GAME.cast!) as [CastKey, { url: string; scale?: number }][]).filter(([, s]) => (s.scale ?? 1) < 0.8);
+    expect(small.map(([k]) => k).sort()).toEqual([...CHILDREN].sort());
+    const drawn = Array.from({ length: 200 }, (_, look) => resolveModel(GAME, modelChoiceOf({ kind: "npc", preset: "civilian", umbrella: false, look, body: "child" }))!);
+    // Whatever pool a small figure stands in, it is a child's.
+    const pooled = Object.values(GAME.pools ?? {}).flat().filter((s) => (s.scale ?? 1) < 0.8);
+    for (const { url } of new Set([...small.map(([, s]) => s), ...GAME.pools!.child!, ...drawn, ...pooled])) {
+      const cloth = clothOf(url);
+      expect(cloth.filter((m) => /onepi/i.test(m)), url).toEqual([]);
+      expect(cloth.some((m) => /_Tops_/.test(m)), url).toBe(true);
+      expect(cloth.some((m) => /_Bottoms_/.test(m)), url).toBe(true);
+    }
+    // The file the children wore until now fails on it: a dress cut down to bare shoulders and thighs.
+    expect(clothOf("mori.vrm").some((m) => /onepi/i.test(m))).toBe(true);
   });
 
   it("keeps the cast's files within 80 MiB (decision 5)", () => {

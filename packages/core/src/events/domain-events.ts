@@ -2,6 +2,7 @@ import type { Vec3 } from "../math/vec3";
 import type { CameraMode, EntityId } from "../ports/types";
 import type { StrikeKind } from "../ports/struck";
 import type { HitZone } from "../combat/combat-rules";
+import type { MeleeMove } from "../combat/melee";
 import type { FactionId } from "../reputation/reputation";
 import type { CyberwareId, CyberwareSlot } from "../cyberware/cyberware";
 import type { PurchaseFailure } from "../shop/ripperdoc";
@@ -118,8 +119,8 @@ export interface DomainEvents {
   /** `ready`: the reload is over (a magazine in, or the last round of a run); `perRound` for a shotgun's run of rounds. */
   ReloadFinished: { entityId: EntityId; loaded: number; ready: boolean; perRound: boolean };
   // Melee (ADR-0019).
-  /** A swing started; it lands after `windup` seconds and is followed by `recovery`. */
-  MeleeSwing: { entityId: EntityId; strike: number; windup: number; recovery: number };
+  /** A swing started; it lands after `windup` seconds and is followed by `recovery`. `move`: a blow outside the combo (ADR-0125 4b2a), absent for one of it. */
+  MeleeSwing: { entityId: EntityId; strike: number; windup: number; recovery: number; move?: MeleeMove };
   /** A swing landed: `hits` bodies taken (0 for a miss). */
   MeleeStrike: { entityId: EntityId; strike: number; hits: number };
   /** A guard met an attack; a parried melee blow did no damage and stunned the attacker. */

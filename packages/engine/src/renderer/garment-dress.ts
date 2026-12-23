@@ -6,6 +6,10 @@ import type { CharacterRig } from "./characters";
 import { ADD_ONS } from "./garment-addons";
 import { type GarmentAssets, type SkinnedGarmentId, isSkinnedGarment } from "./garment-assets";
 import { GarmentWear } from "./garment-wear";
+import { HairUnderHats } from "./hair-under";
+import { type Hat, drawInBack, fitHat } from "./hat-shell";
+import { IMPORTED_OUTLINE_WIDTH } from "./model-library";
+import type { VariantHat } from "./model-dress";
 import type { AnchorBone } from "./model-rig";
 
 /** What of a dressed model the garments need: its meshes, its bone anchors and its size against the rig's. */
@@ -13,6 +17,8 @@ export interface GarmentModel {
   readonly meshes: readonly AbstractMesh[];
   readonly anchors: Partial<Record<AnchorBone, TransformNode>>;
   readonly fit: number;
+  /** The model variant's own hat (ADR-0076). */
+  readonly hat?: VariantHat | null | undefined;
 }
 
 interface Attached {
@@ -30,6 +36,8 @@ export class GarmentDresser {
   private readonly attached = new Map<CharacterRig, Attached[]>();
   /** Skinned garments on the imported models (ADR-0086). */
   private readonly wear: GarmentWear;
+  /** The models' hair under a helmet (G-2015). */
+  private readonly hair: HairUnderHats;
 
   constructor(
     private readonly scene: Scene,
@@ -38,6 +46,7 @@ export class GarmentDresser {
     assets: GarmentAssets,
     tintOf: (key: PaletteKey) => string | null,
   ) {
+    this.hair = new HairUnderHats(scene);
     this.wear = new GarmentWear(assets, tintOf, onMeshes);
   }
 
@@ -49,6 +58,7 @@ export class GarmentDresser {
 
   /** Takes off what hangs on the model (it is about to go); the rest stays on the rig. */
   dropModel(rig: CharacterRig): void {
+    this.hair.drop(rig);
     const list = this.attached.get(rig) ?? [];
     for (const a of list.filter((x) => x.onModel)) a.mesh.dispose();
     this.attached.set(
@@ -61,6 +71,7 @@ export class GarmentDresser {
   dispose(rig: CharacterRig): void {
     for (const a of this.attached.get(rig) ?? []) a.mesh.dispose();
     this.attached.delete(rig);
+    this.hair.drop(rig);
     this.wear.drop(rig);
   }
 
@@ -84,6 +95,7 @@ export class GarmentDresser {
     for (const a of this.attached.get(rig) ?? []) a.mesh.dispose();
     const list: Attached[] = [];
     this.attached.set(rig, list);
+    let hat: Hat | null = null;
     for (const garment of Object.values(look.garments)) {
       for (const a of garment?.attachments ?? []) {
         if (isSkinnedGarment(a.mesh)) continue;
@@ -94,10 +106,14 @@ export class GarmentDresser {
         const anchor = shell ? undefined : model?.anchors[spec.model.bone];
         const mesh = shell ?? spec.build(this.scene, meshName);
         if (anchor) {
-          const size = spec.model.size * model!.fit;
+          if (spec.hat) {
+            hat = fitHat(anchor, spec.hat, model!.meshes, model!.fit);
+            drawInBack(mesh, hat, spec.model.at, spec.model.size);
+          }
+          const fit = spec.hat ? hat!.size : model!.fit;
           mesh.parent = anchor;
-          mesh.position.set(...spec.model.at).scaleInPlace(model!.fit);
-          mesh.scaling.setAll(size);
+          mesh.position.set(...spec.model.at).scaleInPlace(fit);
+          mesh.scaling.setAll(spec.model.size * fit);
         } else if (!shell) {
           const at = spec.rig(rig);
           mesh.parent = at.parent;
@@ -106,10 +122,16 @@ export class GarmentDresser {
         }
         mesh.material = this.materials.get(spec.preset);
         mesh.isPickable = false;
-        applyOutline(mesh);
+        if (anchor && spec.hat) {
+          // As thin a line as the model's own, whatever the add-on's scale: the rig's thick one ran over the shell and the brow.
+          applyOutline(mesh, IMPORTED_OUTLINE_WIDTH / mesh.scaling.x);
+        } else applyOutline(mesh);
         list.push({ id: a.mesh, mesh, onModel: shell !== null || anchor !== undefined });
       }
     }
-    this.onMeshes(list.map((a) => a.mesh));
+    // One hat at a time cuts the hair: the variant's own gives it back whole first, and takes it again after.
+    if (hat) model?.hat?.show(false);
+    const hair = this.hair.sync(rig, hat, model?.meshes ?? null);
+    this.onMeshes([...list.map((a) => a.mesh), ...hair, ...((hat ? null : model?.hat?.show(true)) ?? [])]);
   }
 }

@@ -37,12 +37,18 @@ const WORDS = new RegExp(`(?:^|[^\\p{L}])(?:${POLISH_WORDS.join("|")})(?![\\p{L}
 /** An id such as "hebi-rynek-noc" or "ui.save": one token joined by - _ . : or /, never shown. */
 const ID = /^[\w-]*[-_.:/][\w./:-]*$/;
 
-export const isPolish = (text: string): boolean => DIACRITICS.test(text) || (!ID.test(text.trim()) && WORDS.test(text));
+/** The sign of the money, not a Polish word: "+24 zł" reads the same in English (G-2023). */
+const CURRENCY = /(?<!\p{L})zł(?!\p{L})/gu;
+
+export const isPolish = (text: string): boolean => {
+  const words = text.replace(CURRENCY, "");
+  return DIACRITICS.test(words) || (!ID.test(words.trim()) && WORDS.test(words));
+};
 
 /**
  * Words JSX may show as they are, the same in every language (ADR-0056), each with its reason.
  * Keys, units and the game's own names: a shown text made only of these, of single capital
- * letters (key caps such as "E") and of signs (digits, "€$", "·", "✕") needs no catalog. A
+ * letters (key caps such as "E") and of signs (digits, "·", "✕") needs no catalog. A
  * sentence never belongs here: it goes to the catalogs.
  */
 export const SHOWN_WORDS: readonly (readonly [word: string, why: string])[] = [
@@ -53,6 +59,7 @@ export const SHOWN_WORDS: readonly (readonly [word: string, why: string])[] = [
   ["m", "The metres unit after a distance number on the minimap."],
   ["HP", "Hit points, the genre's abbreviation, the same in the Polish catalog."],
   ["RAM", "The cyberdeck's memory, kept as RAM in the Polish catalog too (scan.ram)."],
+  ["zł", "The sign of the city's money after an amount, the same in both languages (G-2023); `money` writes it."],
   ["SEKI", "The game's title, SEKI SENSHI, on the title screen."],
   ["SENSHI", "The game's title, SEKI SENSHI, on the title screen."],
   ["関", "The game's title in Japanese, 関 戦士, on the title screen."],

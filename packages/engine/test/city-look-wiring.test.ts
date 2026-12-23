@@ -13,7 +13,7 @@ import { nullRenderer } from "./fixtures/null-renderer";
 
 /** How the trial look of the city (ADR-0143, `?look=`) gets from the renderer's options to its programs, without a browser. */
 
-const FULL = { ink: true, rooms: true, towers: true };
+const FULL = { ink: true, rooms: true, towers: true, facades: true };
 type Quality = NonNullable<Stage["options"]["quality"]>;
 const definesOf = (m: ShaderMaterial): readonly string[] => m.options.defines;
 /** What the renderer made of the look: the defines of each program it draws the city with. */
@@ -51,6 +51,12 @@ describe("the trial look on its way to the programs", () => {
     const all = [m.facade, m.towers].flat();
     expect(all).toContain(word);
     for (const other of [PAINTED_INK, ROOMS, MOONLIT].filter((w) => w !== word)) expect(all).not.toContain(other);
+  });
+
+  it("hands the fronts of 2077 on to the cells and compiles nothing for them: they are geometry (P3a-1)", () => {
+    const m = made({ ...TODAY_LOOK, facades: true });
+    expect(m.materials.cityLook.facades).toBe(true);
+    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
   });
 
   it("marks no alpha for an ink pass that is not there: Low has the rooms and the towers, without the ink", () => {

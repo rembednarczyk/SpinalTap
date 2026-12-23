@@ -5,10 +5,10 @@ import { ROOMS, ROOMS_GLSL, ROOMS_MAIN_GLSL, ROOM_LOOK } from "../src/npr/toon-r
 import { SHOP_KINDS, SHOP_LOOK, type ShopKind } from "../src/npr/toon-shops";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
-import { functionText, glslProgram, preprocess } from "./glsl-run";
+import { functionText, glslProgram, preprocess } from "./glsl-functions";
 
 /**
- * The rooms behind the facades' glass (ADR-0143, `?look=okna`), run on the CPU (`glsl-run.ts`) beside today's
+ * The rooms behind the facades' glass (ADR-0143, `?look=okna`), run on the CPU (`glsl-functions.ts`) beside today's
  * `facadeGlass` they paint over.
  */
 

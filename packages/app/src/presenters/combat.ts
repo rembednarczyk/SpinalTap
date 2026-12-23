@@ -61,7 +61,7 @@ export const presentCombat: Presenter = ({ bus, render, audio, ui, isPlayer }) =
     if (isPlayer(e.entityId)) audio.play(DRAW[WEAPON_CATALOG[e.weapon].look]);
   }),
   // Melee (ADR-0019): the swing plays over the simulation's timing; the whoosh comes as it lands.
-  bus.on("MeleeSwing", (e) => render.playEffect({ kind: "melee", entityId: e.entityId, strike: e.strike, windup: e.windup, recovery: e.recovery })),
+  bus.on("MeleeSwing", (e) => render.playEffect({ kind: "melee", entityId: e.entityId, strike: e.strike, windup: e.windup, recovery: e.recovery, ...(e.move ? { move: e.move } : {}) })),
   bus.on("MeleeStrike", (e) => {
     audio.play("swing");
     // A blow that lands knocks (user notes of 18.11); a miss is the whoosh alone.

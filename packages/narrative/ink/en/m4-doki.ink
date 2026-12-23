@@ -93,7 +93,7 @@ VAR tessen_stance = "neutral"
     GENZO: Terminal cracked. For a week my boats are invisible to Tessen.
 }
 ~ complete_contract()
-GENZO: {contract_reward} eddies. Counted under the lamp, it all adds up.
+GENZO: {contract_reward} zlotys. Counted under the lamp, it all adds up.
 -> offer
 
 = busy

@@ -1,4 +1,4 @@
-import type { ActivityId } from "@seki/core";
+import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
@@ -30,8 +30,8 @@ export interface CharacterRig {
   hips?: number;
   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
   headY?: number;
-  /** How far the fingers of the left and the right hand close, 0 open .. 1 a fist (imported models). */
-  readonly fist: [number, number];
+  /** What the fingers do, shown by an imported model (`finger-pose.ts`). */
+  readonly hands: RigHands;
   readonly meshes: Mesh[];
   /** A man's build, the procedural one's or the dressed model's: the walk and the idle are a man's (ADR-0090). */
   masculine?: boolean;
@@ -109,7 +109,7 @@ export interface CharacterRig {
   deathGround: number;
   /** Vertical speed last frame while airborne, null on the ground (ADR-0021). */
   lastAir: number | null;
-  /** Seconds into a dodge roll (ADR-0126, `Transform.roll`), null outside one. */
+  /** Seconds into a dodge roll (ADR-0126, `Transform.moves.roll`), null outside one. */
   roll: number | null;
   /** Off a ladder (ADR-0127, `Transform.ladderOut`): the way out over its top or the drop, and the seconds into it; null otherwise. */
   ladderOut: { readonly kind: "top" | "off"; readonly t: number } | null;
@@ -130,10 +130,25 @@ export interface CharacterRig {
   ladder: LadderRungs | null;
 }
 
+/** What the two hands do (G-2017), the left first; the rules are `finger-pose.ts`'s. */
+export interface RigHands {
+  /** How far each hand closes on what it holds, 0 open .. 1 a fist. */
+  readonly fist: [number, number];
+  /** How far each hand holds something: 0 free, as `fingers` has it .. 1 closed as `fist` says. */
+  readonly hold: [number, number];
+  /** The free hands' fingers, 0 straight .. 1 a fist: the left's `BENDS_OF_HAND`, then the right's. */
+  readonly fingers: number[];
+}
+
 /** A melee swing in progress: strike `strike` of the combo, timed like the simulation's. */
 export interface Swing {
   readonly strike: number;
   readonly windup: number;
   readonly recovery: number;
   elapsed: number;
+  /** A blow outside the combo (ADR-0125 4b2a), with its own clip (`move-clips.ts`); `own`: the player's. */
+  readonly move?: MeleeMove;
+  readonly own?: boolean;
+  /** Begun off the ground, set by the first frame of the move. */
+  air?: boolean;
 }

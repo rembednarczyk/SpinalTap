@@ -53,7 +53,7 @@ export class SessionScreen {
     c.focus.settle();
   }
 
-  /** Every panel that ends with its game closes without telling the simulation (a load, the title screen, fire). */
+  /** Every panel that ends with its game closes without telling the simulation: under fire, with the game going on. */
   closePanels(): void {
     this.deps.controllers().panels.close("closesOnLoad");
   }

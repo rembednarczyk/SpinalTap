@@ -14,6 +14,7 @@ export * from "./breach/breach-logic";
 export type { TouchButton, TouchPadSink } from "./touch/touch-pad-sink";
 export { capacityCost, capacityFit, overCapacityText, type CapacityFit } from "./shop/capacity";
 export { RADIO_KEY } from "./radio/radio";
+export { RESERVED_KEYS } from "./menus/key-label";
 export { PAD_AIM_EVENT } from "./dialogue/use-dialogue-wheel";
 export { MINIMAP_RANGE, LOOK_AHEAD } from "./hud/minimap";
 export {
@@ -29,5 +30,5 @@ export {
 } from "./i18n/t";
 export type { Message, MessageParams, PluralMessage } from "./i18n/message";
 export { useT, useText } from "./i18n/use-t";
-export { formatNumber } from "./i18n/number";
+export { CURRENCY, amount, formatNumber, money, moneyDelta } from "./i18n/number";
 export { CREDITS, CREDIT_LICENSES, CREDIT_SECTIONS, LICENSES, NON_COMMERCIAL, SHARE_ALIKE, type Credit, type CreditLicense, type CreditSection, type LicenseInfo } from "./credits/credits";

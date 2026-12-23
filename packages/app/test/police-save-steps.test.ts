@@ -52,8 +52,8 @@ const onGrafa = (s: number, aside: number): Vec3 => {
   return ground(p.x, p.z, 0.05);
 };
 
-/** A call 60 m on from Grafa's patrol, secured 1 s; she 20 m past it with her back to it, or two kilometres off. Till the unit is back on its beat. */
-const call = (seed: number, near: boolean): Run & { back: boolean } => {
+/** A call 60 m on from Grafa's patrol, secured 1 s; she 20 m past it with her back to it, or two kilometres off; `dead` of its crew (0 the driver) killed once out. Till the unit is back on its beat. */
+const call = (seed: number, near: boolean, dead: readonly number[] = []): Run & { back: boolean } => {
   const sim = load(seed);
   const s = (k: number) => patrolAt(seed, GRAFA.unit, { seconds: sim.clock.seconds + k * 60 }).s;
   const k = Array.from({ length: 60 }, (_, i) => i).find((i) => s(i) > 60 && s(i) < ROUTE.length - 240)!;
@@ -65,7 +65,13 @@ const call = (seed: number, near: boolean): Run & { back: boolean } => {
   sim.step();
   callPolice(sim.session.police, onGrafa(at + 60, 5), 1);
   const run = fresh();
-  for (let i = 0; i < 60 * 60 && (i < 5 || sim.session.police.units.length > 0); i++) step(sim, run);
+  for (let i = 0; i < 60 * 60 && (i < 5 || sim.session.police.units.length > 0); i++) {
+    step(sim, run);
+    const u = sim.session.police.units[0];
+    if (u?.stage !== "engage" || u.acts.length > 0) continue;
+    for (const e of sim.world.with("security").entities)
+      if (dead.includes(u.crew.indexOf(`security:${e.security.n}@${e.security.since}`))) e.health = { ...e.health!, current: 0 };
+  }
   return { ...run, back: sim.session.police.units.length === 0 };
 };
 
@@ -150,6 +156,15 @@ describe("every step of Tessen's cars out makes a save that loads (G-1873)", () 
       expect([...run.stages]).toEqual(["respond", "arrive", "dismount", "engage", "remount", "return"]);
       expect(run.bad).toEqual([]);
     });
+
+  it("a call whose crew is dead, or one of the two, till its car is off the street (G-1391, seed 3)", () => {
+    for (const dead of [[0, 1], [0], [1]]) {
+      const run = call(3, true, dead);
+      expect(run.back, dead.join()).toBe(true);
+      expect([...run.stages]).toEqual(["respond", "arrive", "dismount", "engage", "remount", "return"]);
+      expect(run.bad, dead.join()).toEqual([]);
+    }
+  });
 
   it("a unit sent after her where it stands already, its crew back in its car", () => {
     const run = recalled();

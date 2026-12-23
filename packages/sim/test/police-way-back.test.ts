@@ -6,7 +6,7 @@ import { type LaneEdge, LaneGraph } from "../src/content/lane-graph";
 import { makeLaneGraph } from "../src/content/lane-graph-make";
 import type { Pt } from "../src/content/lublin/road-chains";
 import * as cityLanes from "../src/world/police-lanes";
-import type * as Calls from "../src/systems/police-call-system";
+import type * as Calls from "../src/systems/police-dispatch";
 import { patrolBeats } from "../src/world/police-patrol";
 
 /*
@@ -52,7 +52,7 @@ describe("the way back to a unit's beat (G-1429)", () => {
     });
     setTrafficSource({ net: { routes, rows, whole: () => true, districts: ["kanal", null, null, null], loops: [false, false, false, false], graph: g, tilesNear: () => [] } });
     vi.resetModules();
-    const calls = (await import("../src/systems/police-call-system")) as typeof Calls;
+    const calls = (await import("../src/systems/police-dispatch")) as typeof Calls;
     const path = cityLanes.lanePath([[0, -10], [0, 0]], [10, 10]);
     read.clear();
     const back = calls.wayBack({ unit: 0, path }, { x: 0, z: 0 });

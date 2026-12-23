@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { SHOPS, type ShopId, type ShopTerms, fullService, offersEntry, shopTerms } from "@seki/core";
-import { formatNumber, useLocale } from "../i18n/number";
+import { money, useLocale } from "../i18n/number";
 import type { Translate } from "../i18n/t";
 import { useT } from "../i18n/use-t";
 import { useShopIntents, useUi } from "../use-ui";
@@ -71,7 +71,7 @@ const ShopCounter = ({ shopId }: { readonly shopId: ShopId }) => {
           <h2 className="shop__title">{t(`shop.${shopId}.title`)}</h2>
           <p className="shop__quote">{t(`shop.${shopId}.quote`)}</p>
         </div>
-        <div className="shop__wallet">€$ {formatNumber(locale, eddies)}</div>
+        <div className="shop__wallet">{money(locale, eddies)}</div>
       </header>
       {note && (
         <div className={`shop__terms${terms.multiplier < 1 ? " shop__terms--good" : ""}`} data-testid="shop-terms">

@@ -62,7 +62,7 @@ const toIdle = (f: Fighter): void => {
 /**
  * Starts swing `strike` of the fighter's combo, or the profile's `move` (ADR-0125 4b1), landing
  * after `windup` seconds (the strike's own for the player, the telegraphed `npcWindup` for NPCs).
- * Drops the guard. A move counts as the combo's last strike (the event's index until stage 4b2).
+ * Drops the guard. A move counts as the combo's last strike; the event names it (stage 4b2a).
  */
 export const startSwing = (ctx: SimContext, entityId: EntityId, m: MeleeState, profile: MeleeProfile, strike: number, windup: number, move?: MeleeMove): void => {
   const index = move ? profile.combo.length - 1 : strike;
@@ -74,7 +74,7 @@ export const startSwing = (ctx: SimContext, entityId: EntityId, m: MeleeState, p
   m.queued = false;
   m.guard = false;
   m.parry = 0;
-  ctx.bus.emit("MeleeSwing", { entityId, strike: index, windup, recovery: strikeOf(profile, index, move).recovery });
+  ctx.bus.emit("MeleeSwing", { entityId, strike: index, windup, recovery: strikeOf(profile, index, move).recovery, ...(move ? { move } : {}) });
 };
 
 /** Knocks an entity off balance: a swing on its way, a guard or a reload is cut short. */
@@ -164,7 +164,8 @@ const land = (ctx: SimContext, f: Fighter, weapon: WeaponStats, profile: MeleePr
       zone: outcome.zone,
       at: chest,
       noteAssault: !!f.player,
-      alert: true,
+      // Only her blow meets anyone with an AI (gangers never hit each other).
+      alert: "fight",
     });
     if (guard.blocked) ctx.bus.emit("AttackBlocked", { attackerId: f.id, defenderId: t.id, parried: false, kind: "melee", at: chest });
     else {

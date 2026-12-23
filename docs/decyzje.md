@@ -639,3 +639,103 @@ Użytkownik na pytania orkiestratora po PR #2020: „1. Zgoda, 2. Tak, 3. C, 4. 
 3. **Mori o Golemie (0135):** wariant C, „Masz w głowie Golema v.XIV. Na razie tylko słucha; jak zacznie wykładać o ludzkości, przyjdź, to wyłączę.”
 4. **Szkice scen** „Smak nie kłamie” (0140, z imieniem Bronka) i „Nocny Trybunał” (0141: sprawa Akane, trzy wyroki) zatwierdzone w obu językach.
 5. **Ostatnich pięcioro stałych bywalców:** Sachiko, Tetsu, barman Neon Koi, Setsuko i Nao.
+
+## Generator postaci: kierunek stylu (22.12)
+- Użytkownik prosi o odświeżenie ADR-0132: „uwzględnij swoje obecne większe możliwości modelu, oraz dodaj dodatkowe rzeczy które pomogą Ci pracować”, z listą braków i celem generatora.
+- Kierunek stylu, z pięcioma grafikami: „Dla generatora: Styl ghost in The Shell, widoczne modyfikacje ciała, dorzucam kilka grafik”.
+- Odczyt orkiestratora: cechy kinowej anime z lat 90. (dojrzałe proporcje twarzy, mniejsze oczy, dwa lub trzy tony z ostrą krawędzią, cienki kontur, gęste linie na mechanice) i jedna duża, widoczna modyfikacja jako znak rozpoznawczy postaci. Grafiki są cudze i służą tylko za inspirację: nie trafiają do repo ani do narzędzia, a żadnej istniejącej postaci nie odtwarzamy. Zgodność z dzisiejszą obsadą VRoid (decyzja 7.11) wraca do użytkownika jako pytanie z obrazem.
+- Zamożność a wszczepy (użytkownik, 22.12): „Generator: zależnie od stopnia zamożności będą też mieszkańcy którzy mają lepiej wkomponowane wszczepy i modyfikacje - to pewnie połączymy z żywą grą i planem na ich cykl dnia etc”. Wymaganie trafia do ADR-0132 jako poziom wykonania części. Udziały poziomów w tłumie według miejsca i pory oraz skaner i hakowanie to propozycje orkiestratora, do osobnej pozycji. Plan 1200 mieszkańców (ADR-0081) pozostaje zamknięty.
+- Próba poziomów (użytkownik, 22.12): „Zgoda” na zaczęcie od jednej protezy ręki w czterech poziomach (z odzysku, seryjny, służbowy, na miarę), pokazanej obok siebie na jednym obrazie, zanim powstanie więcej części.
+- Pierwsze arkusze modyfikacji (użytkownik, 22.12): „Super, modele idą w dobrą stronę i zgadzam się z uwagami, pracujemy dalej”. Uwagi: nowa głowa w stylu z karty, mniej kanciasta dłoń, siłownik w pasze przy opuszczonej ręce, kable z własnymi kośćmi, najwyżej 5 materiałów, obraz z rendera gry przed przyjęciem.
+- Próba twarzy Seki (użytkownik, 22.12): „Tak, przygotuj próbę z twarzą Seki”. Trzy warianty obok dzisiejszej, ta sama fryzura, spinka i kolor oczu, dojrzalsza twarz. W grze nic się nie zmienia. Wybór stylu całej obsady (wszyscy stopniowo, bez Seki albo dzisiejsze proporcje) czeka na te obrazy.
+- Nowy Mori i cieniowanie (użytkownik, 22.12): „Na daną chwilę nowy Mori w cieniowaniu arkuszowym to dobry kierunek, czekam na Seki”. Kierunek na teraz, bez ostatecznego przyjęcia. Cieniowanie arkuszowe w grze wymaga zmiany renderu postaci, więc idzie osobną próbą w prawdziwym renderze i osobną zgodą.
+
+## Złoty hash radiowozów i cztery punkty generatora (22.12)
+Użytkownik: „Zgadzam się na hash radiowozów i wszystkie cztery punkty generatora”. Znaczy to:
+1. **Złoty hash `determinism-cars` (G-1391):** z `6aed1fa6` na `82bcf976`, bo stan radiowozu ma nowe pole `seats` z miejscami załogi. Warunek z pytania: weryfikator potwierdza, że to jedyna przyczyna, a przebieg jazdy i zderzeń zostaje ten sam. Zmiana ręczna, z regułą w commicie, po PRZYJĘTE.
+2. **Modyfikacje pierwszej ósemki (ADR-0132, pytanie 5):** przyjęte według tabeli: Mori moduł zamiast ucha, Kaito łącze od skroni po żuchwę, Ren wyświetlacz w dłoni, Oyaji ręka ze złomu, Kurosawa zbyt równa skóra i perłowe końce palców, Genzō oko do widzenia w nocy; Ume i Nao bez wszczepów.
+3. **Mała poprawka obsady przed generatorem (pytanie 6, etap E0):** tak, od razu.
+4. **Ciało z gotowej siatki CC0 (pytanie 4):** skóra i podstawowe ubranie z siatki szablonu; głowa, mechanika, dodatki i stroje dalej z osobnych części. Zmienia ustalenie z 19.12, że każda część jest osobno.
+5. **Włosy Moriego z własnych pasm (pytanie 2)** zamiast z szablonu, wybór na arkuszu porównawczym. Zmienia ustalenie z 22.12 o włosach z szablonu; dłonie z szablonu zostają.
+Otwarte: styl całej obsady, cieniowanie postaci w grze i porty na karku Seki, do rozmowy po obejrzeniu próby jej twarzy.
+
+## Najdroższa proteza: dwa wykończenia (22.12)
+Pytanie po próbie czterech poziomów: kolor skóry domyślnie, a porcelana ze złotem tylko dla nielicznych? Użytkownik: „Tak, przyjmuję ten podział, czekam na Seki”.
+
+## Wdrożenie prób do generatora i parametry ciała (22.12)
+Użytkownik: „Tak, wdrażaj próby do generatora w tej kolejności. Proponuję jeszcze dodać parametryzację oraz wielkość biustu oraz bioder (atrybuty płciowe)”.
+- Kolejność: poprawka obsady z G-493, podgląd z raportem i ślepą oceną, głowa Moriego, ciało z mechaniką i 5 materiałami, Mori w grze, Kaito, poziomy zamożności.
+- Parametry są w ADR-0132, „Parametry postaci”, etap E3c. Zasada orkiestratora: budowę płciową zmieniają tylko karty dorosłych; dzieci mają stałą, dziecięcą budowę, pilnowaną testem.
+
+## Styl całej obsady, Seki w wariancie „Pośrodku”, porty i nowy strój (22.12)
+Użytkownik: „Tak, przyjmuję wszystkie trzy punkty, Seki w wariancie Pośrodku”.
+1. Nowy styl postaci dla całej obsady, stopniowo i razem z Seki: Mori, Seki, Kaito, reszta. Zastępuje „spójny styl VRoid” z 7.11.
+2. Seki dostaje dwa niesymetryczne porty na karku i szew za ucho (fabuła: `m3-echo.ink`).
+3. Dojrzalszy strój zamiast mundurka z kokardą: osobny projekt, kilka wersji do wyboru. Mundurek zostaje do wyboru.
+Cieniowanie arkuszowe w całej grze to nadal osobne pytanie.
+
+## Generator robi też stroje, ubrania i modyfikacje (22.12)
+Użytkownik: „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”.
+- Zakres dopisany do ADR-0132: „Stroje, ubrania z ekwipunku i modyfikacje”, etapy E10–E12. Hełm, kamizelka i drugi krój kurtki z ADR-0086 (U1, U2, U6) powstają w tym generatorze.
+
+## Etapy strojów i ruch ciała (22.12)
+Użytkownik: „Zgadzam się na te etapy, do tego chyba od razu powinniśmy zadbać o fizykę ciał? Mam na myśli ruchomość atrybutów płciowych? Co przy okazji przetestuje ubrania”.
+- Przyjęte etapy E10–E12 z ADR-0132. Ruch ciała dopisany jako E3d, przed kreatorem ubrań.
+- Zasada orkiestratora: tylko dorośli. Dzieciom sprężyny z plików VRoid wyłącza E0, dzisiejszej Seki do czasu nowego modelu też.
+
+## Seki ma 27 lat (22.12)
+Użytkownik: „Tak, wpisz Seki 27 lat”. Wiek jest kanonem: trafia do karty postaci w generatorze (ADR-0132) i obowiązuje w tekstach.
+
+## Nowe cieniowanie postaci za przełącznikiem (22.12)
+Użytkownik: „Tak, zbuduj nowe cieniowanie za przełącznikiem i pokaż film”.
+- ADR-0142, etapy C0–C3: wszystkie postacie z tłumem i wrogami, parametr `?shading=sheet`, bez zmian dla gracza. Włączenie (C4) dopiero po zgodzie na film.
+
+## Skaner a auta potrącające Seki (22.12)
+Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”.
+- ADR-0136, bramka 5: próg 90% rzutów dotyczy tylko stania na pasie. Przy przechodzeniu skaner jest zaletą (zmierzone 66%). Etapy od 6 odblokowane.
+
+## Kierunek obrazu miasta: „Pełna moc” (22.12)
+Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian”.
+- ADR-0143, etap P1: kreska, pokoje za oknami i wieże za parametrem `?look=`, zrzuty przed i po. Włączenie dopiero po osobnej zgodzie.
+- Karp nad Neon Koi i patronka na klinice: zapisane jako etap P3, najpierw szkice.
+- Użytkownik (22.12, później): „Chcę, aby od razu wdrażać ten styl jak na wypracowanej pracy - bez megabudowli tessenu - zostajemy z naszymi megabudowlami. […] Ta kreatywność z wycinka mi się podoba”. Etapy wchodzą do gry po niezależnej ocenie, bez osobnego pytania o włączenie. Wachlarz Tessenu odpada, megabudowle bez zmian. Nowy etap P3: nowe wersje elewacji budynków przy zachowanym obrysie, wysokości i zabytkach.
+- Użytkownik (22.12): „Świetnie - wydaje mi się, że przydałoby się umrocznić styl”. ADR-0143: zasady mroku w decyzji i etap P1b. Punkt wyjścia: ulica „mrok 1”, piętra, dachy i niebo „mrok 2” z arkusza trzech stopni.
+- Użytkownik (22.12): „Mrok 1 i 2 jak napisałeś. Tak, zmień włosy i buduj elewacje według szkiców”. Mrok: ulica i partery „mrok 1”, piętra, dachy i niebo „mrok 2”. Elewacje: dziesięć rodzin i pięć własnych projektów ze szkicu przyjęte, budowa od P3a-1. Włosy: Kaito szare, Koji ciemnobrązowe (w PR-ze E0, ADR-0132).
+- Użytkownik (22.12): „Dopracuj jeszcze strój ostatni kurs i pokaż którą twarz wybraliśmy”. Strój Seki: wersja A „Ostatni kurs”, do dopracowania i ponownego pokazania przed wejściem do gry (E8s, ADR-0132). Wersje B i C odpadają. Twarz: bez zmian wariant „Pośrodku”, pokazana ponownie obok dzisiejszej.
+- Użytkownik (22.12, po ponownym obejrzeniu twarzy): „Widzę, wybieramy twarz blisko dziś”. Twarz Seki: wariant 1 „Blisko dziś” z próby `proby/gen22/seki`, zastępuje „Pośrodku”. Zostają: 27 lat, dwa porty i szew, strój A. Do usunięcia usterki rysunku i cieni bez zmiany rysów. Styl reszty obsady (Mori, Kaito i dalej) bez zmian.
+- Orkiestrator (22.12, tryb nocny): Seki dostaje ciemne szorty pod spódnicą (0125 4b2a, PR #2028), bo wysokie kopnięcie odsłaniało bieliznę. Nowy strój A ma spodnie, więc szorty dotyczą tylko mundurka.
+- Stan 22.12 wieczór: strój A na twarzy „Blisko dziś” dopracowany po niezależnej ocenie (7/10 i 6,5/10 przed poprawkami), pokazany użytkownikowi, czeka na akceptację. Otwarte: głowa 95 % (rekomendacja: tak) i wejście do gry razem z nowym cieniowaniem ADR-0142 (rekomendacja), bo w dzisiejszym kurtka w słońcu jest jasnofioletowa.
+- 22.12 (użytkownik): „Spodnie powinny bardziej eksponować kobiece kształty, prawdopodobnie Seki potrzebuje wydatniejszych pośladków a spodnie je podkreślać; krok wyżej (przy okazji pozbądź się problemu szarego) ochraniacze na kolanach mają paski mocujące z tyłu które mną materiał. Reszta wydaje się ok - działaj dalej”. Reszta stroju A przyjęta. „Reszta ok” odczytane jako zgoda na rekomendacje: głowa 95 % i wejście do gry razem z cieniowaniem ADR-0142.
+- Wykonanie: figura dorosłej kobiety (27 lat) w dobrze skrojonych spodniach roboczych, bez obcisłości jak druga skóra i bez kadrów nastawionych na ciało. Warunek przyjęcia: postać czyta się jako dorosła także z kilku metrów. Dzieci bez zmian budowy (stały zakaz).
+- 22.12 (tryb nocny, orkiestrator), ADR-0143 P3a-1: przyjęte odstępstwa: większy ruch pikseli przy kamerze (1,3 do 1,6 raza, po dopasowaniu ruchu poniżej 0,5 %; do obejrzenia na prawdziwej karcie przed włączeniem) i ciemny stiuk Pachinko. Zgaszona witryna Koi wraca w P3a-2. Część zostaje za `?look=elewacje` do końca P3a-3, bo bez dachów i malunku ulica z daleka prawie się nie zmienia.
+- Stan 22.12, 22:10: figura i spodnie Seki gotowe po dwóch niezależnych ocenach (7/10 i 8/10 przed poprawkami), pokazane użytkownikowi. Biodra spodni 82 → 92 cm, krok 7,4 cm wyżej, paski ściskają nogawkę, głowa 95 %. Szare plamy to światło obrysu z shadera, znikają dopiero z łatką obrysu, więc model, łatka i odchylenie rąk (`armsOut` 12°) wchodzą razem (ADR-0132 E8s, ADR-0142). Do decyzji użytkownika: kurtka węższa w talii o 1 cm na stronę i włosy węższe o 5 mm na stronę (rekomendacja: tak, bo twarz z bliska czyta się na 21 do 25 lat).
+- 22.12 (użytkownik): „Tak, zwęź kurtkę w talii i włosy”: kurtka Seki węższa w talii o 1 cm na stronę, włosy o 5 mm na stronę, rysy twarzy bez zmian. Figura i spodnie bez dalszych uwag.
+- 22.12 (użytkownik), palce: „model ma stałe wyprostowane palce dłoni [...] powinny być raczej odprężone i reagować na akcje bohaterki - wydaje mi się, że w animacjach mamy wszystkie te ruchy odtworzone, pytanie czy model je bierze”. Potwierdzone (G-2017): klipy mają palce, import je gubił. Naprawa dla wszystkich postaci: palce z klipów, w spoczynku odprężone, przy czynnościach zależne od czynności.
+- 22.12 (użytkownik), więcej modyfikacji: „Jeśli wystarczy mocy w naszej maszynie - chciałbym też, abyśmy w generatorze postaci stworzyli znacznie więcej modyfikacji - pojedyncze elementy jak i całe/częściowe protezy kończyn - to pewnie zadanie na kilka godzin ale urozmaici generowanie mieszkańców zgodnie ze stopniem zamożności - stopniowanie już prezentowałeś to pewnie jest w kodzie”.
+  - Stan: cztery poziomy są w ADR-0132 i w skrypcie próby jednej ręki (gałąź proby/generator-22-12, gen22/poziomy), na main ich nie ma. Etap E9 rozszerzony: katalog pojedynczych elementów, protez częściowych i całych, każdy w czterech poziomach.
+  - Kolejność (orkiestrator, tryb nocny): najpierw projekt katalogu i wspólnego zestawu części, potem budowa partiami, po jednym Blenderze naraz, gdy zwolnią się miejsca.
+- 22.12 (użytkownik), mieszkańcy z generatora: „Zakładamy, że wszystkie modele mieszkańców nie będą uproszczone, tylko będą wychodziły z tego generatora”.
+  - Skutek: figury tłumu z 11 brył (ADR-0041, `crowd-views.ts`) mają zniknąć, a dotychczasowy plan z ADR-0076 etap 6 (modele do 15–20 m, dalej figury; najwyżej 8 na komputerze i 4 na telefonie) przestaje obowiązywać jako cel.
+  - Odczyt orkiestratora: każdy mieszkaniec to osoba z generatora z własną twarzą, ubraniem i modyfikacjami. Z daleka ta sama osoba ma mniej trójkątów i kości, wypieczonych przez generator, o ile różnicy nie widać w pikselach. Punkt wyjścia: do 12 mieszkańców na kafel, ok. 40 naraz na `high`, 4 na kafel na telefonie.
+- 22.12 (użytkownik), sposób na tłum: „Posłużmy się trikami, które stosują takie gry jak cyberpunk 2077 aby to dowieźć - daje Ci wolność twórczą”. Odczyt: dobór technik należy do orkiestratora (składanie osób z modułów, wersje na odległość z tej samej osoby, rzadsza animacja daleko, wypieczone obrazy najdalej), pod warunkiem że wzrok gracza tego nie wychwytuje. Bez cudzych plików i projektów.
+- 22.12 (użytkownik, pytanie): „Czy mogę być spokojny, że gra będzie wyglądała jak na wizji referencyjnej Pełna moc?”. Odpowiedź orkiestratora: jeszcze nie; ADR-0143 dostał bramkę zgodności z wizją i etapy P1c (mokra ulica), P3g (drzewa, mała architektura), P3h (widok z góry).
+- 22.12 (użytkownik), zabytki: „Tak, zgadzam się na warstwę 2077 na zabytkach”. Bryła i detal prawdziwe, klimat w osobnej, zdejmowalnej warstwie (rusztowania, siatki, kable, lampiony, hologramy, światło, mokry bruk). Próba na Bramie Krakowskiej przed Starym Miastem (ADR-0143, P3c).
+  - Uzupełnienie (użytkownik, 22.12): „I na trochę wariacji przy zabytkach aby pasowały do nowego stylu pełna moc - myślę, że dodadzą unikatowości”. Detal, materiał, kolor i światło mogą się zmienić; miejsce, obrys, główna bryła i rozpoznawalność zostają (ADR-0143).
+- 22.12 (użytkownik), nadbudowy: „masz tam swobodę twórczą aby dopasować to klimatem […] klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”. Losowe stosy brył zastępuje zestaw nadbudów z konstrukcją nośną, zgodnych z frontem i rodziną elewacji (ADR-0143, „Nadbudowy 2077”).
+  - Uzupełnienie (użytkownik, 22.12): układ dachów i ulicy z wizji „jest świetny, ma dużą warstwowość i angażuje”, dotychczasowe nadbudowy „były niedoskonałe”. To wzór kompozycji dla nadbudów i całej ulicy (ADR-0143).
+- 22.12 (tryb nocny), Seki, wykonanie zgody „zwęź kurtkę w talii i włosy”: kurtka 26,2 → 24,2 cm z przodu, włosy 5 mm węższe na stronę, modele `proby/gen22/stroj/talia-3/seki_po.vrm` i `seki-docelowe_po.vrm`. Po ocenie doszło 8 mm mniej głębokości talii z boku, pokazane użytkownikowi i przyjęte: „Zostaw płytszą talię z boku i działaj dalej”.
+- 22.12 (użytkownik), odbicia w przestrzeni ekranu (SSR): „Możemy odkreślić decyzję jeśli ułatwi wdrożenie wizji”. Skreślenie z przeglądu ADR-ów cofnięte: własny przebieg wchodzi do próby P1c (ADR-0143, ADR-0084) na `high` i `medium`. O wyborze drogi decyduje wygląd wobec wizji i koszt klatki.
+- 22.12 (tryb nocny), katalog modyfikacji: przyjęty projekt 61 pozycji w czterech poziomach i kolejność T0 (próba tłumu na telefonie) oraz K1 (trzy pierwsze pozycje). Dzieci w tłumie ulicznym poza zadaniem; liczba ludzi schodzi jako ostatnia i tylko po pytaniu do użytkownika (ADR-0132).
+- 22.12, nazwy: KIROSHI i NEUROTEK znikają z gry, w ich miejsce HITOMI i SPLOT (użytkownik: „Zgadzam się na HITOMI i SPLOT, działaj dalej”; G-2022).
+- 22.12, słownik gry: „Waluta to złote, lekarz to felczer”. Zamiast „eddies” i €$ są złote (zł), zamiast „ripperdoc” felczer (ang. sawbones). Ceny, klucze w kodzie i zapisy bez zmian; „kredyty” zostają tylko jako pieniądz korporacji w kantorach; doktor Mori dalej jest doktorem. „Quickhack” i „netrunner” bez zmian (G-2023).
+- 23.12, pamięć i rozmiar gry: „Dobrze, dobry plan - rozmiarem gry narazie się nie przejmujemy”. Najpierw próba tekstur postaci skompresowanych w karcie graficznej (KTX2), dopiero potem zmniejszanie twarzy na telefon (ADR-0076). Limit paczki obsady 80 MiB z decyzji 7.11 na razie nie wstrzymuje generatora, katalogu ani tłumu; podniesienie progu w teście wymaga pomiaru i odwołania do tej decyzji w commicie. Rozmiar dalej mierzymy i zapisujemy.
+
+## Zgody na zmiany zachowania gry (użytkownik, 23.12, odpowiedzi na pytania)
+1. **Złoty hash:** „Przyjęte zmiany i naprawy”. Hash wolno zmienić bez pytania, gdy wynika z zachowania przyjętego przez użytkownika albo z naprawy błędu z rejestru: ręcznie, po PRZYJĘTE niezależnego weryfikatora, z opisem przyczyny w commicie. Nowe pomysły na rozgrywkę nadal wracają do użytkownika. Zastępuje dopiski „Złoty hash tylko za osobną zgodą” (m.in. G-1390, G-1869, 0099 W8, 0106 E5c).
+2. **Podział kodu H4 i H5:** „Tak, najpierw policja”. Małe PR-y bez zmiany zachowania (hash ten sam), policja, potem ruch uliczny, każdy z weryfikatorem. Rozmowa przed startem nie jest już potrzebna.
+3. **Cudzy strzał (G-2024):** „Rozglądają się”: gangerzy, którzy tylko słyszą strzał policji albo innej frakcji, szukają źródła, a walczą dopiero, gdy zobaczą wroga.
+4. **Drobne zmiany, przyjęte wszystkie cztery:** meble zatrzymują Seki (0099 W8, jeden pokój na PR); Ume i Nao bez hakowania przez wszczepy; stali bywalcy tylko z imienia; datek raz na występ, zapamiętany w zapisie (G-1067).
+5. **Cieniowanie arkuszowe (ADR-0142, C4):** „Włącz po dobrej ocenie”: wchodzi do gry bez czekania na użytkownika, gdy niezależna ocena da co najmniej 7/10 w każdym punkcie. Film powstaje i tak, a stary wygląd zostaje pod przełącznikiem. Zastępuje warunek osobnej zgody po filmie.
+6. **Pozostałe duże klasy (H2, H7, H11, H12, H13, H15):** „Tak, gdy przeszkadzają”: podział bez zmiany zachowania, gdy klasa blokuje zaplanowaną pracę (np. H7 przed 0099 W8, H11 przed modelami z generatora). Małe PR-y z weryfikacją.
+7. **Pad (0107 E4f):** krzyżak: w skanerze wybór quickhacka, w aucie lewo i prawo to kierunkowskazy. Gdy kierunek jest zajęty w tym trybie, przesuwamy drugą czynność i mówimy o tym użytkownikowi.
+8. **Nowe pomysły, przyjęte wszystkie cztery, w kolejce za rzeczami umówionymi:** „Poprzednio” na ekranie wczytania (0057), cicha trasa w GPS omijająca kamery i patrole, pokoje pamiętające ślady działań, uraza gangu w dzielnicy widoczna na ekranie (razem z 0141 E1). Przed budową każdy dostaje krótki projekt z warunkami przyjęcia.

@@ -1,5 +1,5 @@
 import { type DomainState, type Locale, type RespecFailure, SHOPS, respecPrice, respecRefusal, shopTerms } from "@seki/core";
-import { type MessageKey, formatNumber, translate } from "@seki/ui";
+import { type MessageKey, money, translate } from "@seki/ui";
 
 /** The catalog key of what to do about each refusal (G-366: the toast tells her the way out). */
 const HINT: Readonly<Record<RespecFailure, MessageKey>> = {
@@ -17,5 +17,5 @@ export const respecRefusalText = (domain: DomainState, locale: Locale): string |
   const terms = shopTerms(domain.reputation[SHOPS.clinic.owner]);
   const reason = respecRefusal(domain.wallet, domain.progression, terms);
   if (!reason) return null;
-  return translate(locale, HINT[reason], { price: `${formatNumber(locale, respecPrice(domain.progression.level, terms))} €$` });
+  return translate(locale, HINT[reason], { price: money(locale, respecPrice(domain.progression.level, terms)) });
 };

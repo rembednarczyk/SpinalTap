@@ -1,4 +1,4 @@
-import type { DriveInput, DrivingAssist, EntityId, PoliceStageName, Vec3 } from "@seki/core";
+import type { CrewSeat, DriveInput, DrivingAssist, EntityId, PoliceStageName, Vec3 } from "@seki/core";
 import type { CarActState } from "../vehicle/car-act";
 
 /*
@@ -54,6 +54,8 @@ export interface PoliceUnit {
   assist?: DrivingAssist;
   /** The keys of its crew out of the car (`security:<n>@<since>`, G-202), the heat's reinforcements while out. */
   crew: string[];
+  /** Its seats, the driver's first: whose man is in the car, out of it or gone (`police-seats.ts`, v70). */
+  seats: CrewSeat[];
   /** Its crew at the car's doors, getting out or in (stage 5b2, v60). */
   acts: CrewAct[];
 }

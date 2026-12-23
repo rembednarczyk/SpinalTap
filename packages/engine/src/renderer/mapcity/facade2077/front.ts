@@ -1,0 +1,120 @@
+import { WALL_DETAIL } from "../../../npr/detail-layers";
+import type { MeshSink, Rgba } from "../../mesh-sink";
+import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
+import { type Uv, face } from "../sink-ops";
+import { groundGlass } from "../door-slots";
+import type { Taken } from "./taken";
+import { type UpperGlass, upperGlass } from "./window-grid";
+
+/**
+ * A front of 2077 being built (ADR-0143, P3a): writes blocks and faces in the wall's own metres, along it from its
+ * start (left to right as seen from the street), over the ground floor and out from its face, and keeps what it wrote
+ * for what comes after (the clutter that keeps off it) and for the glitch scan (`boxes.ts`).
+ */
+
+/** What was built: its bounds on the wall. */
+export interface Block {
+  readonly part: string;
+  readonly u0: number;
+  readonly u1: number;
+  readonly y0: number;
+  readonly y1: number;
+  readonly from: number;
+  readonly to: number;
+  /** Self-lit. */
+  readonly lit?: true;
+}
+
+/** A corner: metres along the wall, over the ground floor, out from the wall. */
+export type Corner = readonly [number, number, number];
+
+export interface BoxOptions {
+  /** How far from the wall it starts (0: on it, with no back). */
+  readonly from?: number;
+  /** Its faces but the front: l and r at its ends, t and b on top and under it; all by default. */
+  readonly faces?: string;
+  /** How far the front's ends reach past the wall's, round a corner to the next wall's (`mitre` in `trim.ts`). */
+  readonly ends?: readonly [number, number];
+}
+
+export class Front {
+  readonly blocks: Block[] = [];
+  /** The windows of the storeys, and the ground floor's panes that begin on the wall, cut where it ends. */
+  readonly upper: readonly UpperGlass[];
+  readonly ground: readonly { readonly u0: number; readonly u1: number; readonly y0: number; readonly y1: number; readonly gate: boolean; readonly cut: boolean }[];
+  private readonly dx: number;
+  private readonly dz: number;
+  /** The surface of all that is built: smooth, stucco and metal told apart by their colour. Corrugated iron on a narrow piece read as old boards. */
+  private readonly smooth: Uv;
+  /** The grooves of sheet metal, for the big plates (`face`'s `paint`). */
+  readonly grooved: Uv;
+
+  constructor(
+    private readonly sink: MeshSink,
+    readonly f: FacadeFrame,
+    readonly w: Wall,
+    readonly taken: Taken,
+  ) {
+    this.dx = (w.b.x - w.a.x) / w.length;
+    this.dz = (w.b.z - w.a.z) / w.length;
+    this.smooth = trimMeta(f.style.seed);
+    this.grooved = wallMeta(0, 0, 0, f.style.seed, WALL_DETAIL.metal);
+    this.upper = upperGlass(f, w);
+    this.ground = groundGlass(f, w).flatMap((g) => (g.u0 < w.length - 0.1 ? [{ u0: g.u0, u1: Math.min(g.u1, w.length), y0: g.y0, y1: g.y1, gate: g.gate === true, cut: g.u1 > w.length }] : []));
+  }
+
+  /** A quad from its corners in order, facing `n` (along, up, out); `paint` for what the facade shader paints on it (its `uv` in metres, as below, without one). */
+  face(corners: readonly [Corner, Corner, Corner, Corner], n: Corner, color: Rgba, paint?: { readonly uv?: readonly [Uv, Uv, Uv, Uv]; readonly meta: Uv }): void {
+    const { w, sink: s, dx, dz } = this;
+    const [ax, ay, az, nx, nz] = [w.a.x, this.f.b.base, w.a.z, w.nx, w.nz];
+    const [a, b, c, d] = corners;
+    const l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
+    const [x, y, z] = [(dx * n[0] + nx * n[2]) / l, n[1] / l, (dz * n[0] + nz * n[2]) / l];
+    const [m0, m1] = paint?.meta ?? this.smooth;
+    // Straight into the sink's arrays, a face at a time: the fronts are half the vertices of their cell, planned in the frame it comes near.
+    const i = s.vertexCount;
+    s.positions.push(
+      ax + dx * a[0] + nx * a[2], ay + a[1], az + dz * a[0] + nz * a[2],
+      ax + dx * b[0] + nx * b[2], ay + b[1], az + dz * b[0] + nz * b[2],
+      ax + dx * c[0] + nx * c[2], ay + c[1], az + dz * c[0] + nz * c[2],
+      ax + dx * d[0] + nx * d[2], ay + d[1], az + dz * d[0] + nz * d[2],
+    );
+    s.normals.push(x, y, z, x, y, z, x, y, z, x, y, z);
+    const [red, green, blue, flag] = color;
+    s.colors.push(red, green, blue, flag, red, green, blue, flag, red, green, blue, flag, red, green, blue, flag);
+    // Metres along (or out, on a side) and up: the surface's grain, and the street's grime at the foot, run on from the wall's.
+    const k = Math.abs(n[0]) > 0.7 ? 2 : 0;
+    if (paint?.uv) for (const uv of paint.uv) s.uvs.push(uv[0], uv[1]);
+    else s.uvs.push(a[k], a[1], b[k], b[1], c[k], c[1], d[k], d[1]);
+    s.uvs2.push(m0, m1, m0, m1, m0, m1, m0, m1);
+    const normal = { x, y, z };
+    face(s, i, i + 1, i + 2, normal);
+    face(s, i, i + 2, i + 3, normal);
+  }
+
+  /** A block on the wall out to `to`, its back left out; kept under `part`. */
+  box(part: string, u0: number, u1: number, y0: number, y1: number, to: number, color: Rgba, { from = 0, faces = "lrtb", ends = [0, 0] }: BoxOptions = {}): void {
+    const [v0, v1] = [u0 - ends[0], u1 + ends[1]];
+    this.face([[v0, y0, to], [v1, y0, to], [v1, y1, to], [v0, y1, to]], [0, 0, 1], color);
+    if (faces.includes("l")) this.face([[u0, y0, from], [v0, y0, to], [v0, y1, to], [u0, y1, from]], [-1, 0, 0], color);
+    if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color);
+    if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color);
+    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color);
+    this.keep(part, u0, u1, y0, y1, from, to, color[3] === 0);
+  }
+
+  /** Keeps the bounds of what was drawn with `face`. */
+  keep(part: string, u0: number, u1: number, y0: number, y1: number, from: number, to: number, lit = false): void {
+    this.blocks.push({ part, u0, u1, y0, y1, from, to, ...(lit ? { lit: true as const } : {}) });
+  }
+
+  /** Is the stretch clear of every pane, and of what is held there out to `out`? */
+  open(u0: number, u1: number, y0: number, y1: number, out: number): boolean {
+    return this.offGlass(u0, u1, y0, y1) && this.taken.free(u0, u1, y0, y1, out);
+  }
+
+  offGlass(u0: number, u1: number, y0: number, y1: number): boolean {
+    const over = (g: { u0: number; u1: number; y0: number; y1: number }) => g.u0 < u1 && g.u1 > u0 && g.y0 < y1 && g.y1 > y0;
+    return !this.upper.some(over) && !this.ground.some(over);
+  }
+}

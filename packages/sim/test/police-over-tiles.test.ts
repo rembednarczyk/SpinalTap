@@ -12,7 +12,8 @@ import { routeDistrict, routeLoops } from "../src/content/traffic-rows";
 import { type LaneEdge, LaneGraph, type LanePoint, drivable, offBox } from "../src/content/lane-graph";
 import type { Pt } from "../src/content/lublin/road-chains";
 import * as cityLanes from "../src/world/police-lanes";
-import * as cityCalls from "../src/systems/police-call-system";
+import * as cityAnswer from "../src/systems/police-answer";
+import * as cityDispatch from "../src/systems/police-dispatch";
 import type { SimContext } from "../src/world/context";
 import type { LanePath } from "../src/world/police-lanes";
 import { pullOver } from "../src/world/police-kerb";
@@ -89,7 +90,10 @@ beforeAll(() => {
 });
 
 type Lanes = typeof cityLanes;
+const cityCalls = { ...cityAnswer, ...cityDispatch };
 type Calls = typeof cityCalls;
+/** Who answers and the ways back, of the modules loaded now (`vi.resetModules`). */
+const loadCalls = async (): Promise<Calls> => ({ ...(await import("../src/systems/police-answer")), ...(await import("../src/systems/police-dispatch")) });
 const point = (p: LanePoint) => pointAt(TRAFFIC_ROUTES[p.route]!.points, p.s);
 const off = (p: LanePoint, at: { x: number; z: number }) => Math.hypot(point(p).x - at.x, point(p).z - at.z);
 
@@ -253,7 +257,7 @@ describe("the patrol cars' graph and searches over the map tiles (ADR-0115 B3c6b
     setTrafficSource({ net });
     vi.resetModules();
     const lanes = (await import("../src/world/police-lanes")) as Lanes;
-    const calls = (await import("../src/systems/police-call-system")) as Calls;
+    const calls = await loadCalls();
     const g: LaneGraph = lanes.laneGraph();
     expect(g).toBe(net.graph);
     const read = readGraph(g);
@@ -378,7 +382,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     setTrafficSource({ net: spiedNet(new TrafficLayers(INDEX, TABLE, LAYERS), read) });
     vi.resetModules();
     const lanes = (await import("../src/world/police-lanes")) as Lanes;
-    const calls = (await import("../src/systems/police-call-system")) as Calls;
+    const calls = await loadCalls();
     const patrol = (await import("../src/world/police-patrol")) as typeof Patrol;
     const beats = patrol.patrolBeats();
     expect(RING.beats).toEqual(beats);
@@ -550,7 +554,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     });
     setTrafficSource({ net: { routes: spied, rows, whole: () => true, districts: ["kanal", null, null, null], loops: [false, false, false, false], graph: g, tilesNear: () => [] } });
     vi.resetModules();
-    const calls = (await import("../src/systems/police-call-system")) as Calls;
+    const calls = await loadCalls();
     expect((await import("../src/world/police-patrol")).patrolBeats().map((b) => b.route)).toEqual([0]);
     const path = cityLanes.lanePath([[0, -10], [0, 0]], [10, 10]);
     read.clear();
@@ -565,7 +569,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     const read = new Set<number>();
     setTrafficSource({ net: spiedNet(new TrafficLayers(INDEX, TABLE, LAYERS), read) });
     vi.resetModules();
-    const spied = (await import("../src/systems/police-call-system")) as Calls;
+    const spied = await loadCalls();
     const near = cityLanes.nearestLanePoint(START.x, START.z)!;
     const goal = { route: near.route, s: near.s };
     const free = patrolBeats().map((b) => b.unit);
@@ -578,7 +582,7 @@ describe("the call's ring (ADR-0115 B3c6d2)", () => {
     for (const t of tiles) {
       setTrafficSource({ net: new TrafficLayers(INDEX, TABLE, new Map([...LAYERS].filter(([id]) => id !== t))) });
       vi.resetModules();
-      const calls = (await import("../src/systems/police-call-system")) as Calls;
+      const calls = await loadCalls();
       expect(() => calls.answerCall(ctxOf(1, CALL_CLOCKS[0]!), null, CALL_AT(START.x, START.z), goal, free), t).toThrow(NOT_LOADED);
     }
   });

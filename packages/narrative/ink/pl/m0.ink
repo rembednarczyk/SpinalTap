@@ -46,7 +46,7 @@ EXTERNAL open_shop(shop)
 = first_meeting
 KAITO: No proszę. Chodzący trup z wraku na Krakowskim.
 Różowy neon nad ladą brzęczy jak mucha. Pachnie piwem ryżowym i przypalonym chromem. Kaito nogą odsuwa dla ciebie stołek.
-KAITO: Ripperdoc mówił, że nie przeżyjesz nocy. Pomylił się. Zdarza mu się.
+KAITO: Felczer mówił, że nie przeżyjesz nocy. Pomylił się. Zdarza mu się.
 KAITO: Wyciągnął z ciebie pół metra cudzego kabla. Ciekawe, czyjego.
 * [Kim jesteś? #tone:main]
     SEKI: Kim ty jesteś?
@@ -136,7 +136,7 @@ KAITO: I jeszcze jedno, Seki. Ktoś już pytał o kobietę z wraku. Nie tylko ja
 }
 {
 - act2_ending == "kagami" && not has_flag("kaito_after_act2"):
-    KAITO: Kagami zapłaciło za Rena co do eddie. Nie pytam, jak się z tym czujesz.
+    KAITO: Kagami zapłaciło za Rena co do złotówki. Nie pytam, jak się z tym czujesz.
     ~ set_flag("kaito_after_act2")
 - (act2_ending == "street" || act2_ending == "hebi") && not has_flag("kaito_after_act2"):
     KAITO: Kagami zerwało ze mną umowę przez twój numer pod Alchemią. Dobrze, że Hebi i ulica płacą w gotówce.

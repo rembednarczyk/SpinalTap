@@ -7,6 +7,7 @@ export * from "./babylon-renderer";
 export * from "./frame-capture";
 export * from "./atmosphere";
 export * from "./dressing";
+export * from "./character-inspect";
 export * from "./model-loader";
 export * from "./model-cast";
 export * from "./model-library";

@@ -1,6 +1,7 @@
 import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore } from "../babylon";
 import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
+import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
 import type { LightingRig } from "./lighting";
 import { PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
@@ -164,6 +165,7 @@ export class LineArt {
     if (!gbuffer) throw new Error("Geometry buffer unavailable");
     gbuffer.enableNormal = true;
     gbuffer.enableDepth = true;
+    keepCutOutDepth(gbuffer.getGBuffer());
     this.gbuffer = gbuffer;
     this.gbufferBytesPerPixel = gbufferBytes(lite ? formats : {}, caps);
     const encoded = gbuffer.normalsAreUnsigned;

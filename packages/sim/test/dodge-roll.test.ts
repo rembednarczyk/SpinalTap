@@ -136,6 +136,6 @@ describe("the dodge roll (ADR-0126)", () => {
     const seen: Transform[] = [];
     const port = new Proxy({}, { get: (_, k) => (k === "spawn" ? (id: number, _v: unknown, t: Transform) => (id === p.id ? seen.push(t) : 0) : () => undefined) }) as RenderPort;
     new RenderSync(port).sync(loaded.world, 1);
-    expect(seen.at(-1)?.roll).toBeCloseTo(p.roll!.t);
+    expect(seen.at(-1)?.moves?.roll).toBeCloseTo(p.roll!.t);
   });
 });

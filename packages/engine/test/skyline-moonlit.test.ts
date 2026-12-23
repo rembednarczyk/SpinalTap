@@ -3,9 +3,9 @@ import { NIGHT_RIG } from "../src/npr/lighting";
 import { BODY_GLOW } from "../src/renderer/mapcity/skyline-bodies";
 import { TRAFFIC } from "../src/renderer/mapcity/skyline-life";
 import { MOONLIT, MOONLIT_LOOK, MOONLIT_VERTEX, TOWER_FRAGMENT } from "../src/renderer/mapcity/skyline-shader";
-import { glslProgram, preprocess } from "./glsl-run";
+import { glslProgram, preprocess } from "./glsl-functions";
 
-/** The skyline's towers of the trial look (ADR-0143, `?look=wieze`), run on the CPU (`glsl-run.ts`) beside today's. */
+/** The skyline's towers of the trial look (ADR-0143, `?look=wieze`), run on the CPU (`glsl-functions.ts`) beside today's. */
 
 const FOG = [0.1, 0.085, 0.15];
 const GLOW = [0.17, 0.16, 0.2];

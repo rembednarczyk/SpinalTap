@@ -5,7 +5,7 @@ import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
-import { fadeFigure } from "../npr/body-dither";
+import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import { aimLook, updateAimTurn } from "./aim-point";
@@ -16,6 +16,7 @@ import { CharacterModels } from "./character-models";
 import { type CharacterRig, animateRig, buildCivilian, buildCorpo, buildFixer, buildGanger, buildHeroine, buildRipperdoc } from "./characters";
 import { markEnforcer } from "./enforcer-mark";
 import { easeLift, groundLift } from "./ground-lift";
+import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
 import { type CharacterModelManifest, ModelLibrary } from "./model-library";
@@ -32,6 +33,7 @@ import { Ragdolls, type RagdollsDeps } from "./ragdoll/ragdolls";
 import { type ScanClass, scanClassOfView } from "./scan-highlight";
 import type { FxActors, ScanVisitor } from "./screen-fx";
 import type { GunKind, WeaponManifest } from "./weapon-mount";
+import { takeMoves } from "./clips/move-clips";
 import { rollCrouch } from "./clips/roll-clips";
 import { stepCover } from "./clips/cover-clips";
 import { type CoverPreview, coverPreviewOf } from "./clips/cover-preview";
@@ -161,7 +163,7 @@ export class CharacterViews implements FxActors {
   /** Weapons, loadouts and the weapon in hand per character. */
   private readonly kit: CharacterKit;
   /** Imported models dressed over the rigs, and their pool. */
-  private readonly models: CharacterModels;
+  readonly models: CharacterModels;
   /** The struck on a car's throw, alive and dead (ADR-0118 stage 2). */
   private readonly ragdolls: Ragdolls;
   /** Characters playing their death fall after the simulation removed them; the dead on a throw lie on their ragdolls. */
@@ -199,7 +201,11 @@ export class CharacterViews implements FxActors {
       build: (look, name) => this.kit.looseWeapon(look, name),
       ...(deps.ragdolls?.ground ? { ground: deps.ragdolls.ground } : {}),
     });
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster: (m) => deps.shadow.addCaster(m), scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
+    const addCaster = (m: AbstractMesh): void => {
+      fadeWithFigure([m]);
+      deps.shadow.addCaster(m);
+    };
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
 
   has(id: EntityId): boolean {
@@ -377,7 +383,9 @@ export class CharacterViews implements FxActors {
       // Hurt (ADR-0090 point 14): it eases into the limp over half a second, out of it as slowly.
       v.rig.hurt = easeHurt(v.rig.hurt ?? 0, t.hurt ?? 0, dt);
       // A dodge roll (ADR-0126): the clip has the body, the rig stands under it until the crouch takes over.
-      v.rig.roll = t.roll ?? null;
+      v.rig.roll = t.moves?.roll ?? null;
+      // The sidestep dodge, and a blow cut short by a grab, a ladder or a car (ADR-0125 4b2a).
+      takeMoves(v.rig, t);
       // The way out over a ladder's top or the drop from it (ADR-0127): its clip over the ladder pose.
       v.rig.ladderOut = t.ladderOut ?? null;
       // In cover (ADR-0129): its clips over the rig, crouched under them behind a low one.
@@ -423,9 +431,12 @@ export class CharacterViews implements FxActors {
     if (v.rig.root.isEnabled() !== visible) v.rig.root.setEnabled(visible);
   }
 
-  /** Every character with its scan class; the meshes of the dressed model when there is one. */
+  /** Every character with its scan class; the meshes of the dressed model, as drawn, when there is one. */
   scanTargets(visit: ScanVisitor): void {
-    for (const [id, v] of this.views) visit(id, v.scan, () => this.models.of(v.rig)?.model.meshes ?? v.rig.meshes);
+    for (const [id, v] of this.views) visit(id, v.scan, () => {
+        const model = this.models.of(v.rig)?.model;
+        return model ? drawnMeshes(model.meshes) : v.rig.meshes;
+      });
   }
 
   /**

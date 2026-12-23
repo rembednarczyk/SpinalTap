@@ -199,10 +199,10 @@ export const fireShot = (ctx: SimContext, shot: ShotRequest, rng: RandomPort): H
 
 /**
  * One pellet hits `target` in `zone`: a raised melee guard takes some of a shot from the front
- * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI
- * hit is alerted. Returns whether the player was hurt. A rolling (ADR-0126) or dashing player is not there for the
- * bullet (with Bullet Dance it flies back, ADR-0059), and a guard with the Tsubame reflex sends
- * it back instead (ADR-0033).
+ * (ADR-0019), `resolveAttack` draws the crit (one random number), the damage lands and any AI hit
+ * is alerted by hers, set looking around by another's (G-1968). Returns whether the player was
+ * hurt. A rolling (ADR-0126) or dashing player is not there for the bullet (with Bullet Dance it
+ * flies back, ADR-0059), and a guard with the Tsubame reflex sends it back instead (ADR-0033).
  */
 const hitWithPellet = (
   ctx: SimContext,
@@ -241,8 +241,8 @@ const hitWithPellet = (
     zone: outcome.zone,
     at: point,
     noteAssault: !!shot.shooter.player,
-    // Getting shot provokes any AI, whatever it thought of the shooter before.
-    alert: true,
+    // Her shot provokes any AI, whatever it thought of her before; another's has it look around (G-1968).
+    alert: shot.shooter.player ? "fight" : "search",
   });
   return !!target.player;
 };

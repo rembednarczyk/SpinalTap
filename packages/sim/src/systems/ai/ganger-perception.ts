@@ -3,6 +3,7 @@ import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
 import { isDead } from "../../world/factory";
 import { chestOf, clearShot, clearSight, eyeOf } from "../../world/hitscan";
+import { SEARCH_SECONDS } from "../../world/look-around";
 import { LEVEL_GAP } from "../../world/nav";
 import { noteDetected } from "../../world/street";
 import { coveredFrom } from "../../world/disguise";
@@ -76,7 +77,7 @@ const suspect = (ctx: SimContext, g: Ganger, sees: boolean, distance: number, si
 export const TRACK_GRACE = 1.5;
 export const LEAD_ARRIVE = 1.5;
 export const GIVE_UP = 20;
-export const SEARCH_SECONDS = 6;
+export { SEARCH_SECONDS };
 /**
  * The suspicion an AI searches with once it gives up a chase (G-295): half full, as the HUD shows
  * a search. Left full from the alarm, the first glimpse of the player alerted it again in one step.

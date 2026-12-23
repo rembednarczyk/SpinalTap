@@ -344,7 +344,7 @@ const land = (ctx: SimContext, e: Entity, ground: number): void => {
   const at = { x: e.position.x, y: ground, z: e.position.z };
   if (hard) e.landing = damage > 0 ? HURT_LANDING_SLOW : HARD_LANDING_SLOW;
   // Nobody pushed, so it is the faller's own doing: a fatal fall is not held against the player (death system).
-  if (damage > 0) dealDamage(ctx, e, { amount: damage, critical: false, by: e.id, cause: "fall", style: null, zone: "leg", at, noteAssault: false, alert: false });
+  if (damage > 0) dealDamage(ctx, e, { amount: damage, critical: false, by: e.id, cause: "fall", style: null, zone: "leg", at, noteAssault: false, alert: "none" });
   ctx.bus.emit("Landed", { entityId: e.id, drop, hard, damage, at });
   // The player's landing is heard around (ADR-0069), from a jump or a drop past a step down.
   if (e.player && drop > SNAP_DOWN) hearNoise(ctx, at, NOISE_LANDING);

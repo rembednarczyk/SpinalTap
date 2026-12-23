@@ -1,4 +1,4 @@
-import { type AbstractMesh, type Camera, Color4, Constants, RenderTargetTexture, type Scene, ShaderMaterial } from "../babylon";
+import { type AbstractMesh, BindBonesParameters, type Camera, Color4, Constants, RenderTargetTexture, type Scene, ShaderMaterial } from "../babylon";
 import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./shadow-depth-shader";
 
 /**
@@ -20,6 +20,8 @@ export class ShadowMaps {
   readonly statics: RenderTargetTexture;
   readonly moving: RenderTargetTexture;
   private readonly depthMaterial: ShaderMaterial;
+  /** The same for a character's cut-out cloth and hair, whose holes cast no shadow (G-493). */
+  private readonly cutMaterial: ShaderMaterial;
   private readonly casters: AbstractMesh[] = [];
   private readonly fixed: AbstractMesh[] = [];
   private proxy: AbstractMesh | null = null;
@@ -33,12 +35,22 @@ export class ShadowMaps {
     this.moving = depthMap("moon-shadow-moving", scene, size, camera);
     // One depth buffer for both: each pass clears it, and they never draw at once.
     if (this.statics.renderTarget && this.moving.renderTarget) this.statics.renderTarget.shareDepth(this.moving.renderTarget);
-    this.depthMaterial = new ShaderMaterial(
-      "moon-shadow-depth",
-      scene,
-      { vertexSource: SHADOW_DEPTH_VERTEX, fragmentSource: SHADOW_DEPTH_FRAGMENT },
-      { attributes: ["position"], uniforms: ["world", "viewProjection"] },
-    );
+    const depth = { vertexSource: SHADOW_DEPTH_VERTEX, fragmentSource: SHADOW_DEPTH_FRAGMENT };
+    this.depthMaterial = new ShaderMaterial("moon-shadow-depth", scene, depth, { attributes: ["position"], uniforms: ["world", "viewProjection"] });
+    this.cutMaterial = new ShaderMaterial("moon-shadow-depth-cut", scene, depth, {
+      attributes: ["position", "uv"],
+      uniforms: ["world", "viewProjection"],
+      samplers: ["baseSampler"],
+      defines: ["ALPHATEST"],
+    });
+    // Per mesh, as the toon material does (G-974): one material draws many meshes, each with the
+    // texture it wears now and its own bones.
+    this.cutMaterial.onBindObservable.add((mesh) => {
+      const effect = this.cutMaterial.getEffect();
+      if (!effect) return;
+      effect.setTexture("baseSampler", mesh.material?.getAlphaTestTexture() ?? null);
+      if (mesh.skeleton && mesh.useBones && mesh.computeBonesUsingShaders) BindBonesParameters(mesh, effect);
+    });
     // The moving map starts clear: drawn once with nothing in it.
     this.moving.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
     this.statics.onAfterRenderObservable.add(() => (this.pending = false));
@@ -47,8 +59,9 @@ export class ShadowMaps {
 
   addMoving(mesh: AbstractMesh): void {
     this.casters.push(mesh);
-    this.statics.setMaterialForRendering(mesh, this.depthMaterial);
-    this.moving.setMaterialForRendering(mesh, this.depthMaterial);
+    const material = mesh.material?.getAlphaTestTexture() ? this.cutMaterial : this.depthMaterial;
+    this.statics.setMaterialForRendering(mesh, material);
+    this.moving.setMaterialForRendering(mesh, material);
     this.fill();
   }
 

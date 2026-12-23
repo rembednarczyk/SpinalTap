@@ -9,10 +9,12 @@ export interface CityLook {
   readonly rooms: boolean;
   /** The skyline's towers: a moonlit half and a dark one, windows in clusters and bands, their feet in the mist. */
   readonly towers: boolean;
+  /** The tenements' fronts of 2077 built onto the walls (P3): geometry in the cells' near meshes, no define. */
+  readonly facades: boolean;
 }
 
 /** The player's game. */
-export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false };
+export const TODAY_LOOK: CityLook = { ink: false, rooms: false, towers: false, facades: false };
 
 /** The parts a renderer can show: the ink is the line-art pass's, so without the pass (Low) the materials must not mark their alpha for it. */
 export const shownLook = (look: CityLook | undefined, lineArt: boolean): CityLook => (look ? { ...look, ink: look.ink && lineArt } : TODAY_LOOK);

@@ -91,21 +91,21 @@ describe("metro", () => {
   // A ticket in two steps (ADR-0071): Nabrzeże chosen, more than the wallet holds.
   const metroMap: UiState["metroMap"] = kioskVm("kanal", "doki", null, (n) => (n === 2 ? 1250 : 25));
 
-  it("sells tickets in English with en-GB amounts, in Polish as before; the station names stay", () => {
+  it("sells tickets with the amounts of the chosen language; the station names stay", () => {
     const store = mount(<MetroMap />, { metroMap, eddies: 30 });
     expect(screen.getByRole("dialog", { name: "Metro map" })).toBeTruthy();
     expect(screen.getByText("Ticket kiosk")).toBeTruthy();
     expect(screen.getByTestId("metro-stop-kanal").textContent).toBe("Brama KrakowskaYou are here");
-    expect(screen.getByRole("button", { name: "Destination: Plac Zamkowy, 25 €$, 7 s" }).textContent).toBe("Plac ZamkowyTicket · 25 €$ · 7 s");
-    expect(screen.getByRole("button", { name: "Ticket to: Nabrzeże Bystrzycy, 1,250 €$" }).textContent).toBe("Not enough money · 1,250 €$");
+    expect(screen.getByRole("button", { name: "Destination: Plac Zamkowy, 25\u00a0zł, 7 s" }).textContent).toBe("Plac ZamkowyTicket · 25\u00a0zł · 7 s");
+    expect(screen.getByRole("button", { name: "Ticket to: Nabrzeże Bystrzycy, 1,250\u00a0zł" }).textContent).toBe("Not enough money · 1,250\u00a0zł");
     expect(screen.getByTestId("metro-via").textContent).toBe("On the way: Plac Zamkowy");
     expect(screen.getByText("Leave the kiosk")).toBeTruthy();
     speak(store, "pl");
     expect(screen.getByRole("dialog", { name: "Mapa metra" })).toBeTruthy();
     expect(screen.getByTestId("metro-stop-kanal").textContent).toBe("Brama KrakowskaJesteś tutaj");
-    const fare = (1250).toLocaleString("pl-PL");
-    expect(screen.getByRole("button", { name: `Bilet do: Nabrzeże Bystrzycy, ${fare} €$` }).textContent).toBe(`Brak środków · ${fare} €$`);
-    expect(screen.getByRole("button", { name: "Cel: Plac Zamkowy, 25 €$, 7 s" }).textContent).toBe("Plac ZamkowyBilet · 25 €$ · 7 s");
+    const fare = "1\u00a0250";
+    expect(screen.getByRole("button", { name: `Bilet do: Nabrzeże Bystrzycy, ${fare}\u00a0zł` }).textContent).toBe(`Brak środków · ${fare}\u00a0zł`);
+    expect(screen.getByRole("button", { name: "Cel: Plac Zamkowy, 25\u00a0zł, 7 s" }).textContent).toBe("Plac ZamkowyBilet · 25\u00a0zł · 7 s");
     expect(screen.getByTestId("metro-via").textContent).toBe("Po drodze: Plac Zamkowy");
     expect(screen.getByText("Odejdź od kiosku")).toBeTruthy();
   });
@@ -154,7 +154,7 @@ describe("breach", () => {
     const store = mount(<BreachPanel rng={() => 0.3} />, { breach: { terminalKey: "t", daemons: ["icepick", "datamine", "mass_vulnerability"] } });
     expect(screen.getByRole("dialog", { name: "Terminal breach" })).toBeTruthy();
     expect(screen.getByTestId("breach-timer").textContent).toBe("30 s · starts on the first pick");
-    expect(screen.getByTestId("breach-daemon-datamine").textContent).toContain("DatamineEddies from the network's accounts");
+    expect(screen.getByTestId("breach-daemon-datamine").textContent).toContain("DatamineZlotys from the network's accounts");
     expect(screen.getByTestId("breach-cell-0-0").getAttribute("aria-label")).toMatch(/^\w\w, row 1, column 1$/);
     expect(screen.getByText("Auto-solve (1 daemon)").getAttribute("title")).toBe("Uploads one daemon at most");
     speak(store, "pl");

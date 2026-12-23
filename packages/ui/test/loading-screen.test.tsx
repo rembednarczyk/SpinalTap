@@ -51,6 +51,22 @@ describe("loading screen", () => {
     expect(own.quitToTitle).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ["en", false, "The game did not load.", "Try again", "Main menu"],
+    ["pl", false, "Nie udało się wczytać gry.", "Spróbuj ponownie", "Menu główne"],
+    // The notice of a new map stands in for the tiles' names only: a save that will not load is another matter.
+    ["en", true, "The game did not load.", "Try again", "Main menu"],
+  ] as const)("has a retry and the way to the title for a failure that names no tile (G-1988): %s, map updated %s", (locale, mapUpdated, text, retry, title) => {
+    const own = { retryLoading: vi.fn(), quitToTitle: vi.fn() };
+    const ui = new Proxy(own, { get: (t, k) => (k in t ? t[k as keyof typeof t] : vi.fn()) }) as unknown as UiIntents;
+    render(<GameUi store={createUiStore({ screen: "loading", mapUpdated, loading: { progress: 0, stage: "tiles", failed: [] }, settings: { ...DEFAULT_SETTINGS, locale } })} intents={ui} />);
+    expect(screen.getByTestId("loading-failed").querySelector("p")!.textContent).toBe(text);
+    fireEvent.click(screen.getByRole("button", { name: retry }));
+    expect(own.retryLoading).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: title }));
+    expect(own.quitToTitle).toHaveBeenCalledTimes(1);
+  });
+
   it("puts up the notice of a map deployed anew over the game, and in place of the tiles that would not come (ADR-0115 B3c8d4)", () => {
     const own = { reload: vi.fn(), retryLoading: vi.fn() };
     const ui = new Proxy(own, { get: (t, k) => (k in t ? t[k as keyof typeof t] : vi.fn()) }) as unknown as UiIntents;

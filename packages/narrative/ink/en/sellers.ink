@@ -278,7 +278,7 @@ LADA: Cheap synthetics. Real food's upstairs in the food hall, and it costs like
 = v3
 ~ seller_voice = 3
 -> seller_open("met_seller_synth_food_3") ->
-LADA: Hot water's free, the rest costs credits.
+LADA: Hot water's free, the rest costs zlotys.
 -> talk
 
 = v4
@@ -551,7 +551,7 @@ LADA: Leave the gear, take a number, come back in a week. Or wait, it's quiet to
     }
     -> END
 
-// Implant shops: NEUROTEK, CHROMEDOC, SYNAPSE.
+// Implant shops: SPLOT, CHROMEDOC, SYNAPSE.
 === seller_implants ===
 = v1
 ~ seller_voice = 1
@@ -593,7 +593,7 @@ LADA: Chrome with a warranty, chrome without. The difference is the price and th
     - seller_voice == 2:
         LADA: Kagami clinics are opening branches in every district. Free, if you sign the consent form. Nobody reads the form.
     - else:
-        LADA: The barman in Neon Koi collects rumours better than I collect implants. Ask him about the Old Town ripperdocs.
+        LADA: The barman in Neon Koi collects rumours better than I collect implants. Ask him which Old Town sawbones still have steady hands.
     }
     -> talk
 + { not seller_self } [And you? Been behind this counter long? #tone:optional]
@@ -625,7 +625,7 @@ LADA: Chrome with a warranty, chrome without. The difference is the price and th
 = v1
 ~ seller_voice = 1
 -> seller_open("met_seller_crypto_1") ->
-LADA: Exchange. Credits, gold, corporate tokens. Zloty only as souvenirs.
+LADA: Exchange. Corporate credits, tokens, gold. Whatever you have goes in, zlotys come out.
 -> talk
 
 = v2
@@ -643,7 +643,7 @@ LADA: The day's rate is on the screen. Your rate is in my head.
 = v4
 ~ seller_voice = 4
 -> seller_open("met_seller_crypto_4") ->
-LADA: Credits for cash, cash for credits. Honest, for a mall.
+LADA: Credits for zlotys, zlotys for credits. Honest, for a mall.
 -> talk
 
 = talk
@@ -652,13 +652,13 @@ LADA: Credits for cash, cash for credits. Honest, for a mall.
     SEKI: What's the rate on credits today?
     {
     - seller_voice == 1:
-        LADA: Tessen credits are climbing since the Nabrzeże went back to three shifts. Kagami tokens, better hold than sell.
+        LADA: Tessen credits are climbing since the Nabrzeże went back to three shifts. Change your Kagami tokens for zlotys today. Tomorrow they may be souvenirs.
     - seller_voice == 2:
         LADA: Wallets on a chip, cloud safes that aren't in any cloud, just in a cellar.
     - seller_voice == 3:
-        LADA: Credits, gallery loyalty points, food hall lunch vouchers. I change anything for anything.
+        LADA: Credits, gallery loyalty points, food hall lunch vouchers. I change it all for zlotys. The bakery takes nothing else.
     - else:
-        LADA: Gold in one-gram bars. A Lublin classic: everyone has a little, nobody brags.
+        LADA: I pay zlotys for gold, even a single gram. A Lublin classic: everyone has a little, nobody brags.
     }
     -> talk
 + { not seller_gossip } [What's the word around here? #tone:optional]
@@ -672,7 +672,7 @@ LADA: Credits for cash, cash for credits. Honest, for a mall.
     - seller_voice == 3:
         LADA: The cash machine by the Świętoduska entrance sometimes pays out twice. The queue starts at five in the morning.
     - else:
-        LADA: The fixer at Neon Koi pays his people in credits, not cash. It leaves a trail, but only on his side.
+        LADA: The fixer at Neon Koi pays his people in zlotys. A corporation sees every credit. Only he sees the zlotys.
     }
     -> talk
 + { not seller_self } [And you? Been behind this counter long? #tone:optional]

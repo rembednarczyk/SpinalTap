@@ -19,7 +19,7 @@ Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął raz
 3. **Sąd stoi na zewnątrz**, przy południowo-zachodniej ścianie Trybunału, od strony SAKE. Bez wnętrza i bez wycinania bryły. Zastępuje to pomysł arbitra AI w sali Trybunału z `docs/plany/wnetrza-zabytkow.md` §4.3.
 4. **Obsada:** Sędzia i Pisarz w maskach, Akane, Poborca Hebi. Kim są ludzie w maskach, gra nie mówi.
 5. **Jedna sprawa: Akane przeciw Hebi**, zadanie poboczne `sq_night_court`. Wyrok dotyczy urazy w dzielnicy `targ` (Podzamcze), bo tam Hebi ściągają dług.
-6. **Pieniądze Seki** nie biorą udziału: ink nie pobiera eddies (`docs/decyzje.md:145`).
+6. **Pieniądze Seki** nie biorą udziału: ink nie pobiera złotych (`docs/decyzje.md:145`).
 
 ## Szkic scen (zatwierdzony przez użytkownika 22.12)
 
@@ -136,3 +136,5 @@ Uraza, flagi i zadania są już w zapisie, wersja zostaje. Złoty hash nie powin
 - Rozmowa może zmienić stosunek gangu, z czego skorzysta też „Dług Oyajiego”.
 - Ink nie zna liczb urazy: strojenie zostaje w jednym miejscu w `core`.
 - Rynek dostaje powód, żeby wracać nocą, ale na razie tylko na jedną sprawę. Stały sąd z kolejnymi sprawami wymaga nowej decyzji.
+
+**Uraza na ekranie, decyzja użytkownika 23.12:** gracz widzi urazę gangu w dzielnicy; projekt razem z E1.

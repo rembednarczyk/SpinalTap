@@ -5,9 +5,9 @@ import { NIGHT_RIG } from "../src/npr/lighting";
 import { INK, INK_MARK, INK_READ, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_LINE_GLSL, PaintedInk } from "../src/npr/painted-ink";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { MARKING_LIFT } from "../src/renderer/mapcity/marking-plan";
-import { type Value, glslProgram, preprocess } from "./glsl-run";
+import { type Value, glslProgram, preprocess } from "./glsl-functions";
 
-/** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-run.ts`) over drawn-up buffers. */
+/** The painted ink of the trial look (ADR-0143, `?look=kreska`), run on the CPU (`glsl-functions.ts`) over drawn-up buffers. */
 
 type V3 = readonly [number, number, number];
 interface Spot {

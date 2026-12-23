@@ -1,6 +1,7 @@
 import type { AppearanceDescriptor, EntityId, WeaponLook } from "@seki/core";
 import { type AbstractMesh, type Scene, TransformNode } from "../babylon";
 import type { CameraRig } from "../camera/camera-rig";
+import { fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { CharacterRig } from "./characters";
@@ -43,6 +44,7 @@ export class CharacterKit {
     this.view = new ViewWeapon(this.weapons, deps.camera);
     this.hands = new FppHands(deps.scene, deps.library, deps.camera);
     this.loadouts = new Loadouts(deps.scene, deps.materials, this.weapons, (meshes) => {
+      fadeWithFigure(meshes);
       for (const m of meshes) deps.shadow.addCaster(m);
     });
   }
@@ -111,9 +113,12 @@ export class CharacterKit {
     const w = appearance.weapons;
     // A baton or blade in hand swings and guards instead of aiming (ADR-0019); so do bare fists, the
     // melee slot with nothing in it (ADR-0125).
+    const was = `${rig.melee}${rig.fists}`;
     rig.fists = w.active === "melee" && (w.melee === null || w.melee === "fists");
     rig.melee = w.active === "melee";
     rig.blade = rig.melee && w.melee === "blade";
+    // The fists or the weapon the blow under way was thrown with went: it is over (ADR-0125 4b2a).
+    if (was !== `${rig.melee}${rig.fists}`) rig.swing = null;
     this.held.set(id, w[w.active]);
     this.rigs.set(id, rig);
     // Only the character the camera follows has an empty hand (`holdInView`, also when the camera

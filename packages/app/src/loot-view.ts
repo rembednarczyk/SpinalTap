@@ -1,11 +1,11 @@
-import { AMMO_CATALOG, type DomainState, type LootContainer, type LootLine, STACKABLE_CATALOG, itemSummary } from "@seki/core";
-import type { LootLineVm, LootVm, Translate, TranslateText } from "@seki/ui";
+import { AMMO_CATALOG, type DomainState, type Locale, type LootContainer, type LootLine, STACKABLE_CATALOG, itemSummary } from "@seki/core";
+import { CURRENCY, type LootLineVm, type LootVm, type Translate, type TranslateText, money } from "@seki/ui";
 
 /** Catalog key of one loot line's name; for ammo the round's, which the UI puts in a sentence. */
 const lootName = (l: LootLine): string => {
   switch (l.kind) {
     case "eddies":
-      return "€$";
+      return CURRENCY;
     case "ammo":
       return AMMO_CATALOG[l.ammo].name;
     case "stack":
@@ -28,8 +28,8 @@ export const lootVm = (c: LootContainer): LootVm => ({
 });
 
 /** Short summary of what was taken, for the toast. */
-export const lootSummary = (t: Translate, tx: TranslateText, lines: readonly LootLine[]): string =>
-  lines.map((l) => (l.kind === "eddies" ? `${l.qty} €$` : l.qty > 1 ? `${lootLabel(t, tx, l)} × ${l.qty}` : lootLabel(t, tx, l))).join(", ");
+export const lootSummary = (locale: Locale, t: Translate, tx: TranslateText, lines: readonly LootLine[]): string =>
+  lines.map((l) => (l.kind === "eddies" ? money(locale, l.qty) : l.qty > 1 ? `${lootLabel(t, tx, l)} × ${l.qty}` : lootLabel(t, tx, l))).join(", ");
 
 /** Tracks the open bag's view; returns the same object while the container is unchanged. */
 export const createLootTracker = () => {

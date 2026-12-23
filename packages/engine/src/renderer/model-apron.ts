@@ -4,9 +4,9 @@ import { type Blend, type Plane, blendSkin, clipPolygon } from "./model-shell-cl
 
 /**
  * The work apron of a model variant (ADR-0076 §3): no board hung on a bone, but a shell of the
- * model's own cloth. The front-facing triangles of its top and trousers (or one-piece dress)
- * between the chest and the crotch, narrower than the shoulders, are copied a centimetre out
- * along their normals onto the same skeleton, so the apron lies on the body, bends with it and
+ * model's own cloth. The front half of its top and trousers (or one-piece dress) between the
+ * chest and the crotch, narrower than the shoulders and clipped along straight edges, is copied
+ * a centimetre out along its normals onto the same skeleton, so the apron lies on the body, bends with it and
  * stays behind the hands. One mesh, painted by vertex colour. The vest of the older characters
  * (ADR-0076 decision 7) is the same shell cut differently: the whole torso of the top, front,
  * sides and back, without the sleeves. The ballistic vest (`vest-plate`, G-870) is a plate carrier
@@ -22,37 +22,34 @@ interface Cut {
   readonly bib: number;
   /** Half its width against the model's height. */
   readonly halfWidth: number;
-  /** A triangle must face forward at least this much (-1: any way). */
-  readonly facing: number;
+  /** Only the cloth in front of the body's centre line, or all round. */
+  readonly front: boolean;
   /** The trousers too, or only the top. */
   readonly legs: boolean;
   /** How far it stands off the cloth, in the mesh's units (metres in VRoid files). */
   readonly lift: number;
   /**
-   * A plate: the triangles clipped along the outline instead of kept or dropped whole. Its panel
-   * takes the cloth facing any way (a fold or an inner layer facing in stays under the outer
-   * layer's copy); its straps only the cloth facing `facing` out from the centre line or up over
-   * the shoulders, not the lining of a collar, whose normals point at the neck and would push the
-   * shell into it.
+   * Straps from the bib over the shoulders up to `top`: their inner and outer edge off the centre
+   * line, against the model's height. The panel takes the cloth facing any way (a fold or an inner
+   * layer facing in stays under the outer layer's copy); the straps only the cloth facing out from
+   * the centre line or up over the shoulders, not the lining of a collar, whose normals point at
+   * the neck and would push the shell into it.
    */
-  readonly plate?: {
-    /** Straps from the bib over the shoulders up to `top`: their inner and outer edge off the centre line, against the model's height. */
-    readonly straps: { readonly inner: number; readonly outer: number; readonly top: number };
-  };
+  readonly straps?: { readonly inner: number; readonly outer: number; readonly top: number };
 }
 
 /** Hem just under the crotch (clear of a seated keeper's thighs), bib at the chest, about 15 cm half-width on a 1.7 m figure. */
-const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, facing: 0.35, legs: true, lift: 0.012 };
+const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: true, lift: 0.012 };
 /** From the waist to the armpits, round the body, narrower than the arms hanging at its sides. */
-const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.105, facing: -1, legs: false, lift: 0.012 };
+const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012 };
 /**
  * The plate carrier: from above the hem of a shirt to the breastbone, about 8.5 cm half-width on a
  * 1.7 m figure (open sides, inside the arms when they come forward to aim), straps 4 to 7.5 cm off
  * the centre line over the shoulders, under the collar. Two and a half centimetres off the cloth:
  * the skin under a VRoid top comes up close to it at the bust.
  */
-const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, facing: 0, legs: false, lift: 0.025, plate: { straps: { inner: 0.025, outer: 0.044, top: 0.82 } } };
-/** A plate's straps take the cloth facing at least this much up, over the shoulders. */
+const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, straps: { inner: 0.025, outer: 0.044, top: 0.82 } };
+/** The straps take the cloth facing at least this much up, over the shoulders. */
 const OVER = 0.4;
 
 const SKIN_KINDS = [VertexBuffer.MatricesIndicesKind, VertexBuffer.MatricesWeightsKind, VertexBuffer.MatricesIndicesExtraKind, VertexBuffer.MatricesWeightsExtraKind] as const;
@@ -153,14 +150,15 @@ const writerOf = (src: Mesh, toInto: Matrix, lift: number, out: Shell) => {
   return { take, blend };
 };
 
-/** The plate's outline as convex pieces of world space: the panel between hem and bib, and a strap on each shoulder. */
+/** The outline as convex pieces of world space: the panel between hem and bib, and a strap on each shoulder. */
 const outlineOf = (f: Frame, cut: Cut): Plane[][] => {
   const h = (at: number, below: boolean): Plane => (below ? { normal: Vector3.Down(), d: f.up + at * f.height } : { normal: Vector3.Up(), d: -(f.up + at * f.height) });
   const r = Vector3.Dot(f.centre, f.right);
   const from = (x: number): Plane => ({ normal: f.right.clone(), d: -r - x * f.height });
   const to = (x: number): Plane => ({ normal: f.right.negate(), d: r + x * f.height });
   const pieces = [[h(cut.hem, false), h(cut.bib, true), from(-cut.halfWidth), to(cut.halfWidth)]];
-  const s = cut.plate?.straps;
+  if (cut.front) pieces[0]!.push({ normal: f.forward.clone(), d: -Vector3.Dot(f.centre, f.forward) });
+  const s = cut.straps;
   if (s) for (const [a, b] of [[s.inner, s.outer], [-s.outer, -s.inner]] as const) pieces.push([h(cut.bib, false), h(s.top, true), from(a), to(b)]);
   return pieces;
 };
@@ -179,29 +177,23 @@ const copyCut = (src: Mesh, into: Mesh, f: Frame, cut: Cut, out: Shell): void =>
     if (!p) points.set(i, (p = Vector3.TransformCoordinatesFromFloatsToRef(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!, world, new Vector3())));
     return p;
   };
-  const inside = (p: Vector3): boolean => {
-    const h = (p.y - f.up) / f.height;
-    return h >= cut.hem && h <= cut.bib && Math.abs(Vector3.Dot(p.subtract(f.centre), f.right)) <= cut.halfWidth * f.height;
-  };
   const outward = (p: Vector3, n: Vector3): boolean => {
     const out = p.subtract(f.centre);
     out.y = 0;
-    return Vector3.Dot(n, out.normalize()) >= cut.facing || n.y >= OVER;
+    return Vector3.Dot(n, out.normalize()) >= 0 || n.y >= OVER;
   };
-  const outline = cut.plate ? outlineOf(f, cut) : [];
+  const outline = outlineOf(f, cut);
   const at = (b: Blend): Vector3 => b.reduce((s, [i, w]) => s.addInPlace(wp(i).scale(w)), Vector3.Zero());
   for (let t = 0; t + 2 < idx.length; t += 3) {
     const [a, b, c] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
     const [pa, pb, pc] = [wp(a), wp(b), wp(c)];
-    if (!cut.plate && (!inside(pa) || !inside(pb) || !inside(pc))) continue;
     const normal = Vector3.Cross(pb.subtract(pa), pc.subtract(pa));
-    // Degenerate triangles out; facing by the vertex normal (the sense of the winding depends on the mirrored glTF root).
+    if (normal.length() < 1e-9) continue;
+    // Facing by the vertex normal (the sense of the winding depends on the mirrored glTF root).
     const facing = Vector3.TransformNormal(new Vector3(nor[a * 3]!, nor[a * 3 + 1]!, nor[a * 3 + 2]!), world).normalize();
-    if (normal.length() < 1e-9 || (!cut.plate && Vector3.Dot(facing, f.forward) < cut.facing)) continue;
+    const straps = cut.straps !== undefined && outward(pa, facing);
     // Both windings: the apron takes the shared vertex-colour material, which culls back faces, and the
     // file's cloth may be double-sided under a mirrored root (glTF). The far copy hides in the body.
-    if (!cut.plate) out.indices.push(write.take(a), write.take(b), write.take(c), write.take(a), write.take(c), write.take(b));
-    const straps = cut.plate !== undefined && outward(pa, facing);
     for (const [k, piece] of outline.entries()) {
       if (k > 0 && !straps) continue;
       const poly = clipPolygon([[[a, 1]], [[b, 1]], [[c, 1]]], piece, at).map(write.blend);

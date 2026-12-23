@@ -1,7 +1,8 @@
+import { CURRENCY } from "../i18n/number";
 import { useText } from "../i18n/use-t";
 import { useUi } from "../use-ui";
 
-const ICON: Record<string, string> = { quest: "◆", "side-quest": "◇", memory: "◎", money: "€$", reputation: "▲", system: "■", cyberware: "⌬" };
+const ICON: Record<string, string> = { quest: "◆", "side-quest": "◇", memory: "◎", money: CURRENCY, reputation: "▲", system: "■", cyberware: "⌬" };
 
 export const Toasts = () => {
   const toasts = useUi((s) => s.toasts);
@@ -13,7 +14,7 @@ export const Toasts = () => {
     <div className={`toasts${talking ? " toasts--talk" : ""}${briefing ? " toasts--brief" : ""}`} aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast toast--${t.kind}`}>
-          <span className="toast__icon">{ICON[t.kind]}</span>
+          <span className="toast__icon" aria-hidden="true">{ICON[t.kind]}</span>
           <div>
             <div className="toast__title">
               {text(t.title)}

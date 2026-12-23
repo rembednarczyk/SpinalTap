@@ -2,12 +2,15 @@ import { type AbstractMesh, Color3, Matrix, type Mesh, type Scene, type Texture,
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityId } from "@seki/core";
 import type { CharacterRig } from "./character-rig";
-import { buildAccessories, buildCane, buildSkirt } from "./model-accessories";
+import { buildAccessories, buildCane, buildSkirt, isHat, SCARF } from "./model-accessories";
+import { HairUnderHats } from "./hair-under";
+import { fitHat } from "./hat-shell";
 import { buildApron, buildVest } from "./model-apron";
 import { UPRIGHT, freshWorld, wearFigure } from "./model-figure";
+import { leggingsOn } from "./model-coverings";
 import { type ModelCloth, type ModelPart, toonSourceOf } from "./model-library";
 import { type AnchorBone, type HumanoidRetarget, normaliseBoneName } from "./model-rig";
-import type { ModelVariant } from "./model-variant";
+import type { ModelVariant, Worn } from "./model-variant";
 
 /**
  * Puts a variant (ADR-0076 §3) on an instance of an imported model: other materials for its
@@ -32,8 +35,15 @@ export interface Donors {
   readonly legs: readonly Texture[];
 }
 
+/** A variant's own cap or headscarf, which makes room for a helmet (G-2027). */
+export interface VariantHat {
+  /** Puts it on or takes it off; gives the meshes that draw the hair cut to it. */
+  show(on: boolean): readonly Mesh[];
+}
+
 /** What a dressed variant changed, to give back when the model goes to the pool. */
 export interface WornVariant {
+  readonly hat: VariantHat | null;
   /** Accessory meshes on the model's bones. */
   readonly meshes: readonly Mesh[];
   undo(): void;
@@ -55,14 +65,19 @@ const materialOf = (ctx: DressContext, mesh: AbstractMesh, v: ModelVariant, swap
   if (!src || !part || !src.source.texture) return null;
   const { preset, source } = src;
   switch (part) {
-    case "skin":
-      return v.skin ? ctx.materials.forImported(skinMultiplier(v.skin), source.texture, preset, source) : null;
+    case "skin": {
+      const leggings = v.leggings ? leggingsOn(mesh, v.leggings) : source.leggings;
+      if (!v.skin && leggings === source.leggings) return null;
+      return ctx.materials.forImported(v.skin ? skinMultiplier(v.skin) : source.base, source.texture, preset, { ...source, leggings });
+    }
     case "hair":
       return v.hair ? ctx.materials.forImported(v.hair, source.texture, preset, { ...source, tint: true }) : null;
     case "brow":
       return v.hair ? ctx.materials.forImported(v.hair, source.texture, preset, source) : null;
-    case "tie":
-      return v.tie ? ctx.materials.forImported(v.tie, source.texture, preset, { ...source, tint: true }) : null;
+    case "tie": {
+      const tie = v.tie ?? (source.family?.startsWith("M") ? v.necktie : null);
+      return tie ? ctx.materials.forImported(tie, source.texture, preset, { ...source, tint: true }) : null;
+    }
     case "torso":
     case "legs": {
       const colour = part === "torso" ? v.top : v.bottom;
@@ -120,10 +135,17 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   }
   const worn: Mesh[] = [];
   const anchors: TransformNode[] = [];
-  for (const bone of ["head", "chest"] as const satisfies readonly AnchorBone[]) {
-    const mesh = buildAccessories(ctx.scene, name, v.accessories, bone);
+  const hair = new HairUnderHats(ctx.scene);
+  let hat: VariantHat | null = null;
+  const hats = v.accessories.filter(isHat);
+  for (const [bone, part, items] of [
+    ["head", name, v.accessories.filter((a) => !isHat(a))],
+    ["chest", name, v.accessories],
+    ["head", `${name}-hat`, hats],
+  ] as const satisfies readonly (readonly [AnchorBone, string, readonly Worn[]])[]) {
+    const mesh = buildAccessories(ctx.scene, part, items, bone);
     if (!mesh) continue;
-    const anchor = retarget.anchor(bone, `${name}-${bone}-variant`);
+    const anchor = retarget.anchor(bone, `${part}-${bone}-variant`);
     if (!anchor) {
       mesh.dispose();
       continue;
@@ -134,6 +156,17 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
     mesh.scaling.setAll(fit);
     mesh.material = ctx.materials.get("charVertexColor");
     worn.push(mesh);
+    if (items === hats) {
+      const scarf = hats.some((a) => a.id === "headscarf") ? fitHat(anchor, SCARF, meshes, fit) : null;
+      if (scarf) mesh.scaling.setAll(scarf.size);
+      hat = {
+        show: (on) => {
+          mesh.setEnabled(on);
+          return hair.sync(mesh, on ? scarf : null, meshes);
+        },
+      };
+      hat.show(true);
+    }
   }
   for (const [id, build] of [
     ["apron", buildApron],
@@ -172,8 +205,10 @@ export const dressVariant = (ctx: DressContext, name: string, meshes: readonly A
   if (on.rig) on.rig.pace = shape.pace;
   return {
     meshes: worn,
+    hat,
     undo: () => {
       for (const [mesh, material] of own) mesh.material = material;
+      for (const m of worn) hair.drop(m);
       if (observer) ctx.scene.onBeforeRenderObservable.remove(observer);
       for (const m of worn) m.dispose();
       for (const a of anchors) a.dispose();
