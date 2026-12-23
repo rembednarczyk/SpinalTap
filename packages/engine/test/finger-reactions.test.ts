@@ -61,7 +61,7 @@ const emptyHanded = (): void => {
 };
 
 beforeAll(async () => {
-  stage = fingerStage(1);
+  stage = fingerStage(() => 1);
   stage.views.spawn(1, { kind: "heroine" }, STAND);
   rig = stage.views.rigOf(1)!;
   await stage.ready();
