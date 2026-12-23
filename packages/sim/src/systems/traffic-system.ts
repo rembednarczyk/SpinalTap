@@ -2,6 +2,7 @@ import { type EntityId, type EventBus, type DomainEvents, type Vec3, GAME_SECOND
 import { TRAFFIC_RANGE, TRAFFIC_ROUTES, TURN_SPEED } from "../content/traffic";
 import { ownWayRoom } from "../content/traffic-ramp";
 import { HURRY, type TrafficTime, trafficStep } from "./traffic-clock";
+import { pushOut } from "./traffic-push";
 import { giveWayToSirens } from "./traffic-siren";
 import { hurryCap, turnBrakeWay } from "./traffic-headway";
 import { comeAndGo, mayLand, radiusOf, remove, roadY, watched } from "./traffic-spawn";
@@ -49,33 +50,6 @@ const coin = (id: EntityId, tick: number): boolean => ((Math.imul(id, 2654435761
 
 /** The traffic's numbers going round the player on the street, no further aside than `MAX_ASIDE` (G-1857, `roundPlayer`). */
 const PLAYER_RULES = { ...WRECK_RULES, body: BODY, most: MAX_ASIDE };
-
-/**
- * Pushes a body out of a vehicle's footprint (no knock-down yet: the vehicle has stopped before it,
- * ADR-0050): the player's, and a passer-by's who stepped out within its stopping distance (G-953).
- * Not one a floor above or below (the car park over P-1): as the movement's push between bodies.
- */
-const pushOut = (who: Entity, v: Vehicle, driving = false): void => {
-  // At the wheel (ADR-0097) her body is in her car: the car's own collision keeps them apart.
-  if (who.player && driving) return;
-  if (!who.player && Math.abs(who.position.y - v.position.y) >= (who.body?.height ?? 0)) return;
-  const st = v.vehicle;
-  const tx = Math.sin(v.yaw);
-  const tz = Math.cos(v.yaw);
-  const dx = who.position.x - v.position.x;
-  const dz = who.position.z - v.position.z;
-  const fwd = dx * tx + dz * tz;
-  const lat = dx * tz - dz * tx;
-  const r = who.body?.radius ?? BODY;
-  const inFwd = st.half.l + r - Math.abs(fwd);
-  const inLat = st.half.w + r - Math.abs(lat);
-  if (inFwd <= 0 || inLat <= 0) return;
-  const p = who.position;
-  who.position =
-    inLat < inFwd
-      ? { x: p.x + tz * Math.sign(lat || 1) * inLat, y: p.y, z: p.z - tx * Math.sign(lat || 1) * inLat }
-      : { x: p.x + tx * Math.sign(fwd || 1) * inFwd, y: p.y, z: p.z + tz * Math.sign(fwd || 1) * inFwd };
-};
 
 /**
  * The street's traffic (ADR-0050): keeps the vehicles of the lanes round the player at the
