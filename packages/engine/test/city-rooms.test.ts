@@ -218,6 +218,19 @@ describe("rooms behind the windows (ADR-0143)", () => {
     expect(luma(high.now)).toBeLessThan(0.9 * luma(low.now));
   });
 
+  it("have curtains the light comes through: as bright as the lamp's own colour, in folds of two tones", () => {
+    const light: V3 = [1, 0.72, 0.42];
+    const ids = Array.from({ length: 200 }, (_, id) => id).filter((id) => {
+      const hang = glsl.call("hash", [[id, 23]]).value as number;
+      return hang > ROOM_LOOK.blind && hang < ROOM_LOOK.blind + ROOM_LOOK.curtains;
+    });
+    const cloth = ids.flatMap((id) => [0.03, 0.09, 0.15, 0.21].map((x) => luma(glsl.call("homeRoom", [[0.9 + x, 1.6], [0, 0], [3, 3.2], [0.9, 0.77, 2.1, 2.56], light, id, 0.002, 6]).value as number[]) / luma(light)));
+    const whole = cloth.reduce((a, b) => a + b, 0) / cloth.length;
+    expect(whole).toBeGreaterThan(0.9);
+    expect(whole).toBeLessThan(1.15);
+    expect(Math.max(...cloth) - Math.min(...cloth)).toBeGreaterThan(0.15);
+  });
+
   it("shine out onto the reveal of a lit window, and not onto that of a dark one", () => {
     // The jamb on the right of a home's window seen from the left; the pane lies 20 cm deep, so 14 cm of it show at this look.
     const jambs = (lit: boolean) => {
