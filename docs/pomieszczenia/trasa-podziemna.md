@@ -47,7 +47,7 @@ Seki wchodzi z Rynku drzwiami w zachodniej ścianie Trybunału Koronnego (około
 
 ### Postacie i miejsca
 - W piwnicach nikt nie stoi. Ślady obecności: posłanie bezdomnego z kartonów (`rd-trasa-bedding`), tablice trasy z naklejkami gangów, scena Mei w lochu z otwartym futerałem i monetami.
-- Torba w lochu przy scenie (`stash:trasa-podziemna`, (576,3; −3,6; −59,2)): 90 €$, datachip, apteczka. Pojawia się raz (ADR-0026).
+- Torba w lochu przy scenie (`stash:trasa-podziemna`, (576,3; −3,6; −59,2)): 90 zł, datachip, apteczka. Pojawia się raz (ADR-0026).
 - Mei (`mei`) śpiewa w KARAOKE na Rynku od 20:00 do 4:00 (`schedules.ts`). Takumi z kwiatami czeka przed KARAOKE 20–3 (`enc_kanal_flowers`).
 - Patrole Hebi (`kanal-patrols.ts`, terytorium `rynek`) obchodzą Trybunał i przechodzą obok jego drzwi zachodnią stroną Rynku, od (561; −64) do (560; −40): w dzień jeden, od 21:00 do 5:00 dwóch w przeciwne strony.
 

@@ -130,7 +130,7 @@ REN: I can hear the shooting from here. Kurosawa brought people. Come back when 
 }
 { choice_voice == "listened":
     SEKI: You sold them your voice, Ren. I heard it in the earpiece.
-    REN: A year before that run, for a thousand eddies. They said it was for an ad. I didn't know what they'd use it for.
+    REN: A year before that run, for a thousand zlotys. They said it was for an ad. I didn't know what they'd use it for.
 }
 { choice_rooftop == "together":
     REN: I promised you the sea. It's still out there, just so you know.

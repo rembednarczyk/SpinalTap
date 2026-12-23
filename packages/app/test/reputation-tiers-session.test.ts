@@ -87,7 +87,7 @@ describe("a hostile street in play (ADR-0070)", () => {
     const eddies = ui.getState().eddies;
     session.intents.buyItem("44");
     steps(session, 1);
-    // Six .44 rounds list at 24 €$; the hostile street charges 36.
+    // Six .44 rounds list at 24 zł; the hostile street charges 36.
     expect(ui.getState().eddies).toBe(eddies - 36);
   });
 

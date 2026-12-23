@@ -1,5 +1,5 @@
 import { INITIAL_PROGRESSION, type ShopTerms, canRespec, fullService, respecPrice } from "@seki/core";
-import { formatNumber, useLocale } from "../i18n/number";
+import { money, useLocale } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import { useShopIntents, useUi } from "../use-ui";
 
@@ -24,7 +24,7 @@ export const RespecSection = ({ terms }: { readonly terms: ShopTerms }) => {
       <h3 className="shop__section">{t("respec.heading")}</h3>
       <p className="shop__empty">{t("respec.note")}</p>
       <button type="button" className="shop__buy" disabled={locked || !something || eddies < price} onClick={() => intents.respec()}>
-        {locked ? t("shop.locked") : something ? t("respec.buy", { price: `${formatNumber(locale, price)} €$` }) : t("respec.nothing")}
+        {locked ? t("shop.locked") : something ? t("respec.buy", { price: money(locale, price) }) : t("respec.nothing")}
       </button>
     </section>
   );

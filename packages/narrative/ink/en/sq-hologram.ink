@@ -53,7 +53,7 @@
     SETSUKO: Nao says you took the projector. I asked you for help, not for obedience. It is your choice.
     SETSUKO: Only tell Hideo to carry it gently.
 - has_flag("faithful_plan_keep"):
-    SETSUKO: Take the envelope from the collection, in case Nao's paper is not enough. Three hundred and twelve eddies and a button.
+    SETSUKO: Take the envelope from the collection, in case Nao's paper is not enough. Three hundred and twelve zlotys and a button.
     ~ set_flag("faithful_envelope")
 - has_flag("faithful_offer"):
     SETSUKO: So the man in the coat found you too. Talk to Nao, by the projector. The church is more hers than mine.
@@ -179,7 +179,7 @@ HIDEO: The permit for the fara. Right. Show me what you've got.
 + { has_flag("faithful_envelope") } [Give him the collection envelope. #tone:persuade]
     ~ set_flag("faithful_bribed")
     ~ set_flag("faithful_kept")
-    SEKI: The faithful collected for the fee. Three hundred and twelve eddies. And a button.
+    SEKI: The faithful collected for the fee. Three hundred and twelve zlotys. And a button.
     HIDEO: The fee is three hundred. Twelve for my trouble. Keep the button. I'll extend it myself, three years, signed.
     -> hideo.talk
 + [Not now. #tone:leave]

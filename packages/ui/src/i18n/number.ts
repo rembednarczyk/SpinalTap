@@ -9,6 +9,21 @@ const TAG: Readonly<Record<Locale, string>> = { en: "en-US", pl: "pl-PL" };
 
 export const formatNumber = (locale: Locale, n: number, options?: Intl.NumberFormatOptions): string => n.toLocaleString(TAG[locale], options);
 
+/** The sign of the city's money, zloty, the same in both languages (G-2023); after the number, as Poles write it. */
+export const CURRENCY = "zł";
+
+/** A whole amount with its thousands always grouped: "1 240" in Polish, "1,240" in English. */
+export const amount = (locale: Locale, n: number): string => formatNumber(locale, n, { useGrouping: true });
+
+/**
+ * An amount of money: "1 240 zł" in Polish, "1,240 zł" in English, "−300 zł" with a real minus.
+ * Thousands are always grouped, and a no-break space keeps the sign on the number's line.
+ */
+export const money = (locale: Locale, n: number): string => `${n < 0 ? "−" : ""}${amount(locale, Math.abs(n))}\u00a0${CURRENCY}`;
+
+/** A change of the money: "+24 zł" for what came in, "−300 zł" for what went out. */
+export const moneyDelta = (locale: Locale, n: number): string => `${n > 0 ? "+" : ""}${money(locale, n)}`;
+
 /** Sorts names as the language does. */
 export const compareText = (locale: Locale, a: string, b: string): number => a.localeCompare(b, locale);
 

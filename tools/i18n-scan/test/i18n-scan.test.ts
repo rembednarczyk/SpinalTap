@@ -31,8 +31,8 @@ const STAGE_2A_PANELS = [
 
 describe("what counts as Polish", () => {
   it("takes diacritics and frequent Polish words, not English or code", () => {
-    for (const t of ["Wróć do gry", "Nowa gra", "Kontrakt dla Kaito", "nie", "Zapisz", "ruch", "Ostatnia znana pozycja", "HITOMI · SKAN"]) expect(isPolish(t), t).toBe(true);
-    for (const t of ["New Game", "Back", "settings__option", "slot-1", "Mouse0", "../i18n/t", "pending", "dialog", "ladder", "tokens"]) expect(isPolish(t), t).toBe(false);
+    for (const t of ["Wróć do gry", "Nowa gra", "Kontrakt dla Kaito", "nie", "Zapisz", "ruch", "Ostatnia znana pozycja", "HITOMI · SKAN", "Za mało zł", "pięć złotych"]) expect(isPolish(t), t).toBe(true);
+    for (const t of ["New Game", "Back", "settings__option", "slot-1", "Mouse0", "../i18n/t", "pending", "dialog", "ladder", "tokens", "zł", "+24\u00a0zł", "1,240 zł"]) expect(isPolish(t), t).toBe(false);
   });
 
   it("counts literals, template text and JSX text, never comments", () => {
@@ -82,7 +82,7 @@ describe("what counts as Polish", () => {
       'const b = <i title={t("map.witness")} aria-label={label} className={on ? "x--on" : "x--off"} />;',
       "const c = <kbd>E</kbd>;",
       "const d = <span>Tab · I · J</span>;",
-      "const e = <b>€$ {n} ✕ · [{k}] → 3/4 +</b>;",
+      "const e = <b>zł {n} ✕ · [{k}] → 3/4 +</b>;",
       "const f = <span>{n} m · {s} s</span>;",
       "const g = <h1>SEKI SENSHI 関 戦士</h1>;",
       'const h = <p>{cond && t("hud.e")}</p>;',
@@ -95,7 +95,7 @@ describe("what counts as Polish", () => {
   });
 
   it("lets JSX show only keys, units, signs and the game's names as they are", () => {
-    for (const t of ["E", "Tab", "Enter", "II", "€$", "✕", "· [", "s", "m", "HP", "RAM", "FLATLINE", "Breach Protocol", "SEKI SENSHI", "関 戦士"]) expect(needsCatalog(t), t).toBe(false);
+    for (const t of ["E", "Tab", "Enter", "II", "zł", "✕", "· [", "s", "m", "HP", "RAM", "FLATLINE", "Breach Protocol", "SEKI SENSHI", "関 戦士"]) expect(needsCatalog(t), t).toBe(false);
     for (const t of ["ruch", "move", "HITOMI · SKAN", "Press E", "Tab to switch", "ok"]) expect(needsCatalog(t), t).toBe(true);
     for (const [word, why] of SHOWN_WORDS) expect(why.length, word).toBeGreaterThan(20);
   });

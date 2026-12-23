@@ -90,7 +90,7 @@ describe("character screen", () => {
 
   it("shows money and the rounds in the pouch in the top bar", () => {
     mount({ characterTab: "inventory", ammo: { "9mm": 72, "12g": 6 } });
-    expect(screen.getByTestId("menu-eddies").textContent).toBe("€$ 1,240");
+    expect(screen.getByTestId("menu-eddies").textContent).toBe("1,240\u00a0zł");
     const pouch = screen.getByTestId("ammo-pouch").textContent;
     expect(pouch).toContain("9 mm 72");
     expect(pouch).toContain("12 gauge 6");

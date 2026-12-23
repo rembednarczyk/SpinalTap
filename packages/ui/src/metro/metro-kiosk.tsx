@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale, MetroStationId } from "@seki/core";
 import { CityShapes, type CityIndex, indexCity } from "../hud/city-layer";
+import { money } from "../i18n/number";
 import { useT } from "../i18n/use-t";
 import type { MapBox } from "../store/map-vm";
 import type { MapMetroVm, MetroMapVm, MetroStopVm } from "../store/metro-vm";
@@ -8,10 +9,6 @@ import { useMetroIntents, useUi } from "../use-ui";
 import { MetroLayer, type NamePlace, kmOf } from "./metro-layer";
 import { MetroPreview } from "./metro-preview";
 import { useMetroKioskKeys } from "./use-metro-kiosk";
-
-/** Amounts as the language writes them: Polish as before, English as en-GB. */
-const amount = (locale: Locale, n: number) => n.toLocaleString(locale === "pl" ? "pl-PL" : "en-GB");
-export const eur = (locale: Locale, n: number) => `${amount(locale, n)} €$`;
 
 /** A possible station this far beyond the line's stations is pinned to the edge of the kiosk's map, metres. */
 const REACH = 1000;
@@ -76,7 +73,7 @@ const Chart = ({ map, metro, city }: { map: MetroMapVm; metro: MapMetroVm; city:
 const Stop = ({ stop, map, locale }: { stop: MetroStopVm; map: MetroMapVm; locale: Locale }) => {
   const intents = useMetroIntents();
   const t = useT();
-  const fare = eur(locale, stop.fare);
+  const fare = money(locale, stop.fare);
   const chosen = map.selected === stop.id;
   const onRoute = !chosen && !stop.here && (map.preview?.route.includes(stop.id) ?? false);
   return (
@@ -121,7 +118,7 @@ const Buy = ({ map, eddies, locale }: { map: MetroMapVm; eddies: number; locale:
   const intents = useMetroIntents();
   const t = useT();
   const p = map.preview;
-  const fare = eur(locale, p?.fare ?? 0);
+  const fare = money(locale, p?.fare ?? 0);
   const short = p !== null && eddies < p.fare;
   return (
     <button
@@ -158,7 +155,7 @@ const Kiosk = ({ map }: { map: MetroMapVm }) => {
       <header className="metro__head">
         <div className="metro__eyebrow">{t("metro.kiosk")}</div>
         <h2 className="metro__line">{map.line}</h2>
-        <div className="metro__wallet">€$ {amount(locale, eddies)}</div>
+        <div className="metro__wallet">{money(locale, eddies)}</div>
       </header>
       {/* Only this part scrolls: the head and the buttons stay, nothing runs under them. */}
       <div className="metro__scroll" data-testid="metro-scroll">
@@ -175,7 +172,7 @@ const Kiosk = ({ map }: { map: MetroMapVm }) => {
                 <Stop key={stop.id} stop={stop} map={map} locale={locale} />
               ))}
             </ol>
-            <div ref={card}>{p ? <MetroPreview p={p} via={via} fare={eur(locale, p.fare)} refusal={map.refusal} city={index} metro={metro} /> : <p className="metro__hint">{t("metro.choose")}</p>}</div>
+            <div ref={card}>{p ? <MetroPreview p={p} via={via} fare={money(locale, p.fare)} refusal={map.refusal} city={index} metro={metro} /> : <p className="metro__hint">{t("metro.choose")}</p>}</div>
             {metro && <Planned metro={metro} locale={locale} />}
           </div>
         </div>

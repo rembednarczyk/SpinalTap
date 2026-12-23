@@ -46,7 +46,7 @@ EXTERNAL open_shop(shop)
 = first_meeting
 KAITO: Well, look at that. The walking corpse from the wreck on Krakowskie.
 The pink neon over the bar buzzes like a fly. It smells of rice beer and burnt chrome. Kaito hooks a stool out for you with his foot.
-KAITO: The ripperdoc said you wouldn't last the night. He was wrong. It happens.
+KAITO: The sawbones said you wouldn't last the night. He was wrong. It happens.
 KAITO: He pulled half a meter of someone else's cable out of you. Makes you wonder whose.
 * [Who are you? #tone:main]
     SEKI: Who are you?
@@ -136,7 +136,7 @@ KAITO: One more thing, Seki. Someone's already been asking about the woman from 
 }
 {
 - act2_ending == "kagami" && not has_flag("kaito_after_act2"):
-    KAITO: Kagami paid for Ren down to the last eddie. I won't ask how you feel about it.
+    KAITO: Kagami paid for Ren down to the last zloty. I won't ask how you feel about it.
     ~ set_flag("kaito_after_act2")
 - (act2_ending == "street" || act2_ending == "hebi") && not has_flag("kaito_after_act2"):
     KAITO: Kagami tore up my contract over your stunt at Alchemia. Lucky the Hebi and the street pay cash.

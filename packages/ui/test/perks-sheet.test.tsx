@@ -74,7 +74,7 @@ describe("the respec at Mori's (ADR-0059, stage 3)", () => {
     const { i, section } = clinic({ level: 6, attributes: { ...START_ATTRIBUTES, tech: 5 } });
     const price = respecPrice(6, STANDARD_TERMS);
     const button = within(section).getByRole("button");
-    expect(button.textContent).toBe(`Respec · ${price.toLocaleString("en")} €$`);
+    expect(button.textContent).toBe(`Respec · ${price.toLocaleString("en")}\u00a0zł`);
     fireEvent.click(button);
     expect(i.respec).toHaveBeenCalled();
   });

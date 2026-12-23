@@ -19,7 +19,7 @@ Przed chwilą (cel sceny, §5): ktoś położył na kamieniu mały kamyk i zapal
 ## Przeznaczenie
 - **Miejsce pamięci:** kamień z nazwą placu (428,7–430,3; 112,0–112,4) w kwietniku. Przy nim nie ma miejsc zleceń ani spawnów napadu: najbliższe leżą ponad 10 m od niego (ADR-0074 §6, test).
 - **Podejście do skrytki Hebi** (zlecenie `retrieve` Hany): właz schronu (441; 96) obok czujki, druga droga to brama schronu w korytarzu P−2 (wejście przez wykop P−2 na zachodzie placu, x 414,4–420,4, z 77–97, T-326).
-- **Znalezisko:** torba `stash:targ-overpass` (120 €$, 18 naboi 9 mm, 2 bandaże, chip z danymi) przed łukiem dziewiątego przęsła, 1,2 m od zachodniej ściany, w (452,78; −9,0; 111,82). Trop daje Sachiko (`sachiko_car`).
+- **Znalezisko:** torba `stash:targ-overpass` (120 zł, 18 naboi 9 mm, 2 bandaże, chip z danymi) przed łukiem dziewiątego przęsła, 1,2 m od zachodniej ściany, w (452,78; −9,0; 111,82). Trop daje Sachiko (`sachiko_car`).
 - **Terytorium Hebi** (`alchemia-arcades`): trzech członków w kręgu 1,4 m wokół (449,5; 105,9), neutralni, dopóki gracz ich nie sprowokuje (ADR-0091).
 - **Wejścia:** schody z T1 (x 426–436, z 77,5–92,5), wykop P−2 od zachodu, Świętoduska od północy i zachodu (zachodnia połowa działki zostaje na NMT i opada do ulicy), drzwi piętra Arkad na chodnik Lubartowskiej (od wschodu, przez budynek nie da się przejść).
 - **Osłony:** filary podcienia (13 × 0,55 m), kwietniki-siedziska (424,6–429; 93–98) i (432,5–436; 117–120,5), siedziska wzdłuż schodów, balustrada włazu.

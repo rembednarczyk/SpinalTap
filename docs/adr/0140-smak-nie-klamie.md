@@ -13,7 +13,7 @@ Status: Przyjęty (22.12). Pomysł i miejsce w kolejce użytkownik przyjął raz
 - **Rekwizyt, na który reagują różne postacie** (warunki na flagach jak w ADR-0101 i ADR-0108). Różnica: jedna flaga, bez zadania, znacznika i nagrody.
 
 ## Decyzja
-1. **Jedna osoba w mieście piecze prawdziwe cebularze**: Bronka przy wózku na deptaku. Pierwszy kęs jest darmowy, bo ink nie pobiera eddies (`docs/decyzje.md:145`).
+1. **Jedna osoba w mieście piecze prawdziwe cebularze**: Bronka przy wózku na deptaku. Pierwszy kęs jest darmowy, bo ink nie pobiera złotych (`docs/decyzje.md:145`).
 2. **Kęs daje wrażenie bez obrazu, głosu, daty i nazwiska.** Tekst nie wspomina matki ani dzieciństwa: pierwszy mówi o nich Kurosawa w akcie II.
 3. **Smak daje tylko wątpliwość.** Każda z trzech osób, którym Seki o nim mówi, podważa go inaczej: Mori (mózg dopisuje), Ren (pamięta odwrotnie), Kurosawa (klient dokłada smak sam). Dowód zostaje w Kaplicy, więc akt III się nie zmienia.
 4. **Bez wpływu na mechanikę:** żadnego wspomnienia w `MEMORY_CATALOG`, premii, reputacji ani wpływu na zakończenia. Zostaje flaga `taste_cebularz` i po jednej fladze na rozmówcę.
@@ -99,7 +99,7 @@ Nic z tego ADR-u nie jest zrobione. Gotowe są: sprzedawca z rozmową i obrazem 
 
 ### Test przyjęcia
 - **E1, narracja, pl i en:** pierwsza rozmowa z `bronka` wysyła dokładnie jedną komendę `set-flag taste_cebularz`, druga żadnej; przy `civilians_tier` „hostile” zero komend i zero wyborów. Wybór u Moriego widać tylko przy obu flagach (cztery kombinacje) i znika po użyciu. Przed zmianą test pada, bo węzła `bronka` nie ma.
-- **E1, sesja, ziarna 3 i 77:** nowa gra, dojście do wózka, rozmowa, zapis i wczytanie: flaga jest, eddies bez zmian, zadanie główne w tym samym kroku. O 12:00 ta sama postać mówi `bronka_closed`.
+- **E1, sesja, ziarna 3 i 77:** nowa gra, dojście do wózka, rozmowa, zapis i wczytanie: flaga jest, portfel bez zmian, zadanie główne w tym samym kroku. O 12:00 ta sama postać mówi `bronka_closed`.
 - **E2, narracja, pl i en:** wybory u Rena i Kurosawy oraz zdanie w `recall_mirror` są z flagą, a bez niej tekst jest identyczny z dzisiejszym.
 - **Strażnik zasady 3 (nie pada przed zmianą):** dla ośmiu kombinacji wyborów aktu I zakończenie jest takie samo z flagą i bez niej; `recall_chapel` nie czyta `taste_*`.
 

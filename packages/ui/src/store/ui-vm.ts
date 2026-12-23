@@ -209,7 +209,7 @@ export interface CrimeMarkerVm {
   readonly kind: MicroEventKind;
   /** Within 300 m of the player: kind and pay shown. */
   readonly near: boolean;
-  /** What foiling it pays now (€$), null when not near. */
+  /** What foiling it pays now (zł), null when not near. */
   readonly reward: number | null;
   /** The one crime the player follows. */
   readonly tracked: boolean;

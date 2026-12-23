@@ -43,7 +43,7 @@ export const enContent = {
   "prompt.pickup.data": "Copy the Tessen data",
   "prompt.metro": "Ticket",
   "prompt.help": "Help",
-  "prompt.tip": "Toss in a few eddies",
+  "prompt.tip": "Toss in a few zlotys",
   "prompt.ticket": "Buy a ticket",
   "prompt.ticket.seat": "Take your seat",
   "prompt.seat.stand": "Stand up",
