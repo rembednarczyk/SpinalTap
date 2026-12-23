@@ -2,6 +2,36 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2031 Hełm założony przy bliskiej kamerze nie zanika razem z postacią
+- Ważność: S4 · Zasięg: mały
+- Opis: bodyFade.onChange (packages/engine/src/renderer/babylon-renderer.ts:234) działa tylko przy zmianie wartości, więc siatki dodane w trakcie zanikania zostają pełne do następnej zmiany. Dotyczy każdego ubrania z dodatkami. Weryfikator #2035, z kodu.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2030 Skaner nie podświetla włosów pod hełmem
+- Ważność: S4 · Zasięg: mały
+- Opis: Skutek uboczny G-2015: scanTargets w packages/engine/src/renderer/character-views.ts:431 oddaje model.meshes, a siatek włosów przyciętych do hełmu (-under, hair-under.ts) tam nie ma. Weryfikator #2035, z kodu.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: potwierdzone
+- Pakiet właściciela: packages/engine
+
+### G-2029 Hełm za duży na Kaito i wysokich postaciach, odstaje z tyłu głowy
+- Ważność: S4 · Zasięg: mały
+- Opis: Jeden rozmiar skorupy (1,3) dla wszystkich głów. Do zrobienia: rozmiar z obwodu głowy modelu. Autor G-2015, 23.12.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2028 Chusta Kiku: włosy i czoło przebijają przez materiał
+- Ważność: S4 · Zasięg: mały
+- Opis: Ta sama klasa co G-2015 (hełm), do sprawdzenia, czy cięcie włosów z hair-under.ts załatwia też chustę. Autor G-2015, 23.12.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2027 Czapka z wariantu wyglądu zostaje pod hełmem, daszek wystaje
+- Ważność: S4 · Zasięg: mały
+- Opis: packages/engine/src/renderer/model-variant.ts:192 zdejmuje pod ubraniem tylko plecak. Strażnik W-3 z czapką i hełmem ma obie rzeczy naraz. Autor G-2015, 23.12.
+- Status: naprawione (23.12, 2041 scalony); wcześniej: w PR (#2041); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-2017 Palce dłoni wszystkich postaci są zawsze wyprostowane, choć klipy mają ich ruch
 - Ważność: S2 · Zasięg: wszystkie postacie z modelami VRM, stanie, chód, bieg, rozmowa, siad
 - Opis: Zgłoszenie użytkownika 22.12. Import klipów (tools/animations/src/import.ts, POINTS) bierze z dłoni tylko nasadę środkowego palca, resztę wyrzuca; character-animation.ts:135 relaxHands ustawia rig.fist na 0, a FingerCurl.apply(0) daje pozę bazową modelu, czyli proste palce. Pięść i chwyt broni działają, bo ustawia je silnik (0 do 1). Pomiar źródeł (suma zgięć palca wskazującego do małego): idle 52 do 99 stopni, chód 39 do 136, bieg 163 do 206, pełna pięść w silniku ok. 210. Modele mają po 30 kości palców z wagami.
