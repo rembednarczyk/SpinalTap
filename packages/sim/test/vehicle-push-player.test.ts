@@ -55,14 +55,16 @@ describe("her on foot against a car standing (G-1088)", () => {
     for (const [up, moved] of [[1.85, false], [1.7, true]] as const) {
       // A slab for her to stand on, over the car.
       const t = besideCar();
-      const slab = t.wall([-0.6, 0.6], [-0.6, 0.6], {}, up, up - 0.05);
+      const slab = t.wall([-0.6, 0.6], [-0.6, 0.6], {}, up, up - 0.02);
       expect(slab.solid!.max.y).toBeCloseTo(y + up, 1);
       t.stand(0, 0);
       const pl = t.sim.player()!;
       pl.position = { ...pl.position, y: t.at(0, 0).y + up };
       pl.prevPosition = { ...pl.position };
+      const from = { ...pl.position };
       t.sim.step();
-      expect(Math.hypot(her(t).lat, her(t).fwd) > 0.5, `${up} m over it`).toBe(moved);
+      expect(Math.hypot(pl.position.x - from.x, pl.position.z - from.z) > 0.5, `${up} m over it`).toBe(moved);
+      expect(Math.hypot(t.car.position.x - t.at(0, 0).x, t.car.position.z - t.at(0, 0).z)).toBeLessThan(0.05);
     }
   });
 
