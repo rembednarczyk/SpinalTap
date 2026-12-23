@@ -6055,6 +6055,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools/test-time, packages/sim (testy)
 
+### G-2054 Klip postoju idleM3 zgina postać i odwraca głowę
+- Ważność: S3 · Zasięg: co piąty mężczyzna w mieście
+- Opis: Zdrowy w postoju pochyla się o 31° i patrzy w ziemię, głowa skręca do 98° w bok. Ciężko ranny bez broni skręca klatkę do 126° i pochyla się do 115°. Zmierzone sondą na klipie przy weryfikacji postaw walki (23.12), tak samo w bazie. Do sprawdzenia: zamiana klipu albo wycinek bez oglądania się.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2055 Ogłuszenie bez ciosu w toku szarpie stawami
+- Ważność: S3 · Zasięg: każdy ogłuszany z wolnymi rękami i seria ogłuszeń
+- Opis: Ogłuszony z wolnymi rękami, bez trwającego ciosu: nadgarstek skacze o 22-32 cm na klatkę (ranny 40 cm). Drugie ogłuszenie w trakcie pierwszego, 9 klatek po nim, przesuwa staw o ok. 46 cm (w bazie 27-40). G-2052 naprawia tylko cios ucięty ogłuszeniem. Miara: skok stawu najwyżej 15 cm na klatkę, jak w G-2052.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
+- Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
+- Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
