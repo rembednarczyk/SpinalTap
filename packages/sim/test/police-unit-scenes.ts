@@ -191,8 +191,8 @@ export const pitScene = (seed: number): Scene => {
   return { played: t.end(), loaded: loaded ? { turning: loaded } : {} };
 };
 
-type Take = "call" | "pullUp" | "joinHunt" | "stopHer" | "huntCar";
-export const TAKES: readonly Take[] = ["call", "pullUp", "joinHunt", "stopHer", "huntCar"];
+type Take = "call" | "pullUp" | "pullUpShort" | "joinHunt" | "stopHer" | "huntCar";
+export const TAKES: readonly Take[] = ["call", "pullUp", "pullUpShort", "joinHunt", "stopHer", "huntCar"];
 
 /** Grafa's patrol on the street behind her, taken off its beat where it drives in each of the ways there are: 8 s of it, then the hunt over till it is back. */
 export const takeScene = (seed: number, take: Take): Scene => {
@@ -213,6 +213,9 @@ export const takeScene = (seed: number, take: Take): Scene => {
   const goal = nearestLanePoint(her.position.x, her.position.z)!;
   if (take === "call") sim.session.police.calls.push({ at: { ...her.position }, kind: "secure", seconds: 2 });
   if (take === "pullUp") pullUp(ctx, p, her.position);
+  // Her shot from 18 m ahead, 6 m off its lane: short of her, not past its stop (`SHORT_OF_HER`).
+  const ahead = lanePose(ROUTE, p.vehicle!.s + 18, 6);
+  if (take === "pullUpShort") pullUp(ctx, p, ground(ahead.x, ahead.z, 0.05));
   if (take === "joinHunt") joinHunt(ctx, p, her);
   if (take === "stopHer") stopHer(ctx, p, her);
   if (take === "huntCar") raise(sim, tessenHuntCarFlag(huntCar(ctx, her, goal)!.id));

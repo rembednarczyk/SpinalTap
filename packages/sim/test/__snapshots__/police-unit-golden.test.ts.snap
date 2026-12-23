@@ -618,6 +618,63 @@ exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken o
 }
 `;
 
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken off its beat: pullUpShort (seed 1) 1`] = `
+{
+  "loaded": {
+    "on": {
+      "events": "",
+      "hash": "b2d1704853520900",
+      "stages": "0:engage@1",
+      "steps": 61,
+    },
+  },
+  "played": {
+    "events": "",
+    "hash": "7aa0e85eac017a06",
+    "stages": "0:respond@1 0:arrive@95 0:dismount@155 0:engage@276 0:remount@1080 0:return@1911 0:off@1912",
+    "steps": 1912,
+  },
+}
+`;
+
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken off its beat: pullUpShort (seed 2) 1`] = `
+{
+  "loaded": {
+    "on": {
+      "events": "",
+      "hash": "3bfd77973b2b973a",
+      "stages": "0:engage@1",
+      "steps": 61,
+    },
+  },
+  "played": {
+    "events": "",
+    "hash": "f5965cf815ed93d6",
+    "stages": "0:respond@1 0:arrive@97 0:dismount@157 0:engage@278 0:remount@1080 0:return@1872 0:off@1873",
+    "steps": 1873,
+  },
+}
+`;
+
+exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken off its beat: pullUpShort (seed 3) 1`] = `
+{
+  "loaded": {
+    "on": {
+      "events": "",
+      "hash": "7d897fa5de712ba2",
+      "stages": "0:engage@1",
+      "steps": 61,
+    },
+  },
+  "played": {
+    "events": "",
+    "hash": "05dfc88ede50c488",
+    "stages": "0:respond@1 0:arrive@96 0:dismount@156 0:engage@277 0:remount@1080 0:return@1873 0:off@1874",
+    "steps": 1874,
+  },
+}
+`;
+
 exports[`the traces of Tessen's units on calls (ADR-0116, H4) > a patrol taken off its beat: stopHer (seed 1) 1`] = `
 {
   "loaded": {
