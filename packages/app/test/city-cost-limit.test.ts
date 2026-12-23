@@ -1,7 +1,11 @@
 import type { FrameRecord } from "@seki/engine";
-import { describe, expect, it } from "vitest";
+import { translator } from "@seki/ui";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { restForWindow } from "../src/city-cost";
 import { CostMeter, LONG_MS, NEAR } from "../src/city-cost-meter";
-import { REST_GAPS, periodOf, restPeriod } from "../src/screen-period";
+import { type CostWindow, costLine, costRows } from "../src/city-cost-report";
+import { CostRun, type CostVariant } from "../src/city-cost-run";
+import { REST_GAPS, SAME, periodOf, restPeriod, sameRefresh } from "../src/screen-period";
 
 /** `?koszt=` on a phone: a window at the screen's or the processor's limit no longer shows the graphics card's cost, and says so. */
 
@@ -109,6 +113,11 @@ describe("the screen's period", () => {
     expect(m.sample().period).toBe(8);
   });
 
+  it("is of another refresh rate from a tenth apart", () => {
+    expect(SAME).toBe(0.1);
+    expect([sameRefresh(10, 10.9), sameRefresh(10.9, 10), sameRefresh(10, 11.1), sameRefresh(11.1, 10), sameRefresh(null, 10), sameRefresh(10, null)]).toEqual([true, true, false, false, true, true]);
+  });
+
   it("is not known without either, nor right after a new window", () => {
     const m = new CostMeter(0);
     m.addTurn(0);
@@ -126,5 +135,105 @@ describe("the screen's period", () => {
     expect(m.sample().period).toBe(8);
     m.addTurn(30_020);
     expect(m.sample().period).toBe(20);
+  });
+});
+
+describe("a screen that changes its refresh rate", () => {
+  afterEach(() => void vi.restoreAllMocks());
+  const t = translator("pl");
+  const CARD: Partial<Record<CostVariant, number>> = { base: 26, ink: 14, shadow: 10 };
+
+  /** A whole run on a phone whose screen beats `hz(at)` times a second, the card taking `CARD` of a frame and the processor `cpu`; the browser gives no turn while the card is behind. */
+  const trial = async (variants: readonly CostVariant[], hz: (at: number) => number, cpu: number) => {
+    let [at, seed, busy, card, last, ticked] = [0, 7, 0, 0, 0, -Infinity];
+    vi.spyOn(performance, "now").mockImplementation(() => at);
+    const about = (ms: number) => ms * (0.8 + 0.4 * ((seed = (seed * 16807) % 2147483647) / 2147483647));
+    const loops = [() => {}];
+    const engine = { activeRenderLoops: loops, stopRenderLoop: () => void loops.splice(0), runRenderLoop: (run: () => void) => void loops.push(run) };
+    const next: ((at: number) => void)[] = [];
+    const inFlight: number[] = [];
+    const meter = new CostMeter(0, Infinity);
+    const windows: CostWindow[] = [];
+    const run: CostRun = new CostRun(variants, {
+      apply: () => {},
+      rest: () => void restForWindow(engine, meter, run, (turn) => next.push(turn)),
+      open: () => meter.reset(),
+      close: (variant) => void windows.push({ ...meter.sample(), variant, calls: 479, triangles: 5_343_000, image: "1833x616" }),
+      stop: () => {},
+    });
+    for (; run.phase !== "done"; at += 1000 / hz(at)) {
+      if (at >= ticked + 500) run.tick((ticked = at), true);
+      if (at < busy) continue;
+      while (inFlight.length > 0 && inFlight[0]! <= at) inFlight.shift();
+      if (inFlight.length >= 2) continue;
+      meter.addTurn(at);
+      const turn = next.pop();
+      turn?.(at);
+      if (turn) await new Promise<void>((done) => queueMicrotask(() => queueMicrotask(() => queueMicrotask(done))));
+      if (loops.length === 0) continue;
+      const took = about(cpu);
+      busy = at + took;
+      card = Math.max(card, busy) + about(CARD[run.variant]!);
+      inFlight.push(card);
+      meter.add(frame(busy, busy - last, took), null);
+      last = busy;
+    }
+    return { windows, rows: costRows(windows, t), took: at };
+  };
+  const PARTS = ["base", "ink", "shadow", "base"] as const;
+  /** Between the first window's end and the next one's measurement at rest. */
+  const FIRST = 28_000;
+
+  const down = (at: number) => (at < FIRST ? 120 : 60);
+  const up = (at: number) => (at < FIRST ? 60 : 120);
+  const APART = "(bez porównania: baza z innym odświeżaniem)";
+
+  it("falls to 60 Hz: each window after it has its own limit and says so", async () => {
+    const light = await trial(PARTS, down, 6);
+    expect(light.rows).toEqual([
+      "baza: 26.1",
+      `bez kreski i bufora geometrii: 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7`,
+      `bez cienia: 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7`,
+      "baza: 26.1, odświeżanie 60 Hz",
+    ]);
+    const heavy = await trial(PARTS, down, 18);
+    expect(heavy.rows).toEqual([
+      "baza: 26.6",
+      `bez kreski i bufora geometrii: 28.2 ${APART}, odświeżanie 60 Hz, przy granicy 31.9`,
+      `bez cienia: 28.3 ${APART}, odświeżanie 60 Hz, przy granicy 32.1`,
+      "baza: 30.0, odświeżanie 60 Hz, przy granicy 31.7",
+    ]);
+    const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
+    expect(line[0]).toContain("odświeżanie 8.3 ms (120 Hz)");
+    expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), GPU brak, wywołania 479, trójkąty 5343k, klatek 930`);
+  });
+
+  it("rises to 120 Hz: the first base says it was measured on another", async () => {
+    expect((await trial(PARTS, up, 6)).rows).toEqual(["baza: 26.2, odświeżanie 60 Hz", `bez kreski i bufora geometrii: 14.1 ${APART}`, `bez cienia: 11.0 ${APART}`, "baza: 26.0"]);
+    expect((await trial(PARTS, up, 18)).rows).toEqual([
+      "baza: 30.1, odświeżanie 60 Hz, przy granicy 31.5",
+      `bez kreski i bufora geometrii: 22.3 ${APART}, przy granicy 23.4`,
+      `bez cienia: 22.4 ${APART}, przy granicy 23.3`,
+      "baza: 26.4",
+    ]);
+  });
+
+  it("is compared again once the bases round a window have its refresh rate", async () => {
+    expect((await trial(["base", "ink", "base", "shadow", "base"], down, 6)).rows).toEqual([
+      "baza: 26.1",
+      `bez kreski i bufora geometrii: 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7`,
+      "baza: 26.1, odświeżanie 60 Hz",
+      "bez cienia: 16.7 (-9.4), odświeżanie 60 Hz, przy granicy 16.7",
+      "baza: 26.0, odświeżanie 60 Hz",
+    ]);
+  });
+
+  it.each([[60, 6], [60, 18], [90, 6], [90, 18], [120, 6], [120, 18]])("steady at %i Hz with %i ms of the processor needs no such note, and the run no more time", async (hz, cpu) => {
+    const { windows, rows, took } = await trial(PARTS, () => hz, cpu);
+    expect(windows.map((w) => Math.round(1000 / w.period!))).toEqual([hz, hz, hz, hz]);
+    expect(rows.join()).not.toMatch(/odświeżani/);
+    expect(rows.filter((r) => /\([-+]\d/.test(r))).toHaveLength(2);
+    // 12 s and 15 s a window, each found over at most a tick (0.5 s) and a frame late.
+    expect(took).toBeLessThan(PARTS.length * 28_100);
   });
 });

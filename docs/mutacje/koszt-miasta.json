@@ -350,6 +350,102 @@
       "plik": "packages/app/src/city-cost-meter.ts",
       "tekst": "this.rest ?? Infinity",
       "zamiana": "Infinity"
+    },
+    {
+      "nazwa": "pomiar okresu w ustalaniu ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "REST_AT_MS = 5_000;",
+      "zamiana": "REST_AT_MS = 2_500;"
+    },
+    {
+      "nazwa": "pomiar okresu w ustalaniu ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "REST_AT_MS = 5_000;",
+      "zamiana": "REST_AT_MS = 15_000;"
+    },
+    {
+      "nazwa": "ustalanie po pomiarze okresu ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "AFTER_REST_MS = 5_000;",
+      "zamiana": "AFTER_REST_MS = 2_500;"
+    },
+    {
+      "nazwa": "ustalanie po pomiarze okresu ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "AFTER_REST_MS = 5_000;",
+      "zamiana": "AFTER_REST_MS = 15_000;"
+    },
+    {
+      "nazwa": "okres mierzony tylko przed pierwszym oknem",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "this.restDue = true;",
+      "zamiana": "this.restDue = this.index === 0;"
+    },
+    {
+      "nazwa": "okno otwiera się w trakcie pomiaru okresu",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "} else if (this.phase === \"settle\" && this.resting) {",
+      "zamiana": "} else if (false) {"
+    },
+    {
+      "nazwa": "dwa pomiary okresu naraz",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "      if (this.resting) return;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "okno zostaje przy pierwszym okresie",
+      "plik": "packages/app/src/city-cost.ts",
+      "tekst": "meter.rest = await restPeriod(engine, next);",
+      "zamiana": "meter.rest ??= await restPeriod(engine, next);"
+    },
+    {
+      "nazwa": "inne odświeżanie ×0,5",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "SAME = 0.1;",
+      "zamiana": "SAME = 0.05;"
+    },
+    {
+      "nazwa": "inne odświeżanie ×3",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "SAME = 0.1;",
+      "zamiana": "SAME = 0.3;"
+    },
+    {
+      "nazwa": "różnica mimo innego odświeżania bazy",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "return \"refresh\";",
+      "zamiana": "void 0;"
+    },
+    {
+      "nazwa": "wystarczy jedna baza o tym samym odświeżaniu",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "[before, after].every(",
+      "zamiana": "[before, after].some("
+    },
+    {
+      "nazwa": "okno bez swojego odświeżania",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "period === null || sameRefresh(period, header) ? \"\"",
+      "zamiana": "period !== header || true ? \"\""
+    },
+    {
+      "nazwa": "odświeżanie przy każdym oknie",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "period === null || sameRefresh(period, header) ? \"\"",
+      "zamiana": "period === null ? \"\""
+    },
+    {
+      "nazwa": "skopiowany wiersz bez odświeżania okna",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "refresh: ownRefresh(w, told.period, t),",
+      "zamiana": "refresh: \"\","
+    },
+    {
+      "nazwa": "lista na ekranie bez odświeżania okna",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "${ownRefresh(w, period, t)}",
+      "zamiana": ""
     }
   ]
 }

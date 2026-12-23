@@ -1,4 +1,5 @@
 import type { CostSwitch } from "./boot-params";
+import { sameRefresh } from "./screen-period";
 
 /** A look of `?look=` in its run. */
 export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
@@ -7,6 +8,10 @@ export type CostVariant = "base" | CostSwitch | CostLook;
 /** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
 export const SETTLE_MS = 12_000;
 export const MEASURE_MS = 15_000;
+/** This far into the settling the screen's period is measured with nothing drawn, about a second: past the switch's first frames. */
+export const REST_AT_MS = 5_000;
+/** What the picture has at least to settle again after it; only a very slow page waits longer than `SETTLE_MS` for that. */
+export const AFTER_REST_MS = 5_000;
 
 /**
  * `?koszt=miasto`: the parts likely to weigh most first, the whole frame at the start, in the middle and at the end, so a
@@ -43,6 +48,8 @@ export const loadedBy = (waited: number, citySettled: boolean, modelsLoading: nu
 export interface CostRunHooks {
   /** The variant goes on the screen. */
   readonly apply: (variant: CostVariant) => void;
+  /** The screen's period is to be measured for its window; `CostRun.rested` when it is. */
+  readonly rest: () => void;
   /** Its window opens. */
   readonly open: () => void;
   /** Its window is over; after the last one the run is done. */
@@ -57,6 +64,10 @@ export type CostPhase = "waiting" | "settle" | "measure" | "done";
 export class CostRun {
   phase: CostPhase = "waiting";
   private until = 0;
+  /** This settling's measurement of the screen's period is still to begin. */
+  private restDue = false;
+  /** One is on, maybe since before the game stopped. */
+  private resting = false;
 
   constructor(
     private readonly variants: readonly CostVariant[],
@@ -95,6 +106,13 @@ export class CostRun {
       this.hooks.stop();
     } else if (this.phase === "waiting") {
       this.settle(now);
+    } else if (this.restDue && now >= this.until - SETTLE_MS + REST_AT_MS) {
+      this.restDue = false;
+      if (this.resting) return;
+      this.resting = true;
+      this.hooks.rest();
+    } else if (this.phase === "settle" && this.resting) {
+      return;
     } else if (now >= this.until && this.phase === "settle") {
       this.phase = "measure";
       this.until = now + MEASURE_MS;
@@ -107,21 +125,32 @@ export class CostRun {
     }
   }
 
+  /** The screen's period is measured and the picture drawn again. */
+  rested(now: number): void {
+    this.resting = false;
+    if (this.phase === "settle") this.until = Math.max(this.until, now + AFTER_REST_MS);
+  }
+
   private settle(now: number): void {
     this.phase = "settle";
+    this.restDue = true;
     this.until = now + SETTLE_MS;
     this.hooks.apply(this.variant);
   }
 }
 
-/** Each measured window's mean against the whole frame's at its place in the run, drawn straight between the bases round it; null of a base. */
-export const againstBase = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): readonly (number | null)[] =>
-  windows.map(({ variant, mean }, i) => {
+/**
+ * Each measured window's mean against the whole frame's at its place in the run, drawn straight between the bases round it; null
+ * of a base, "refresh" where one of them was measured on another refresh rate: the difference would be the screen's.
+ */
+export const againstBase = (windows: readonly { readonly variant: CostVariant; readonly mean: number; readonly period: number | null }[]): readonly (number | "refresh" | null)[] =>
+  windows.map(({ variant, mean, period }, i) => {
     if (variant === "base") return null;
     const order = windows.map((w) => w.variant);
     const before = order.lastIndexOf("base", i);
     const after = order.indexOf("base", i);
     if (before < 0) return null;
+    if (![before, after].every((b) => sameRefresh(windows[b]?.period ?? null, period))) return "refresh";
     const from = windows[before]!.mean;
     const base = after < 0 ? from : from + ((windows[after]!.mean - from) * (i - before)) / (after - before);
     return mean - base;

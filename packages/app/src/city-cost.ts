@@ -67,6 +67,12 @@ const minutes = (ms: number): string => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
+/** Measures the screen's period for the window `run` settles for, in place of the one before: a phone lowers its refresh rate on the way. */
+export const restForWindow = async (engine: Parameters<typeof restPeriod>[0], meter: CostMeter, run: CostRun, next?: Parameters<typeof restPeriod>[1]): Promise<void> => {
+  meter.rest = await restPeriod(engine, next);
+  run.rested(performance.now());
+};
+
 /** What the city costs on this machine (ADR-0079 E3b, `?koszt=`): the crowd trial's place, one part or look out at a time. */
 export const startCityCost = async (host: CityCostHost): Promise<void> => {
   const { params, stage, renderer, session } = host;
@@ -79,7 +85,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   // The wait for the hour is a command: done in this step, before the clock is held.
   host.debug.step(1);
   const loaded = performance.now();
-  const { gl, meter, tag } = meterOf(host, loaded, await restPeriod(stage.engine));
+  const { gl, meter, tag } = meterOf(host, loaded, params.run === "panel" ? await restPeriod(stage.engine) : null);
   const held = holdGame(session, (run) => gl.step(run), params.run !== "panel");
   const parts = new CityCost({ stage, renderer });
   Object.assign(window, { __cityCost: { parts, held } });
@@ -99,6 +105,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
       tag.now = null;
       apply([variant]);
     },
+    rest: () => void restForWindow(stage.engine, meter, run),
     open: () => {
       tag.now = partName(run.variant, translatorOf(host));
       meter.reset();
@@ -123,7 +130,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
 const translatorOf = ({ ui }: CityCostHost) => translator(ui.getState().settings.locale);
 
 /** The frames' times into a meter; `tag.now` names the hitches of the moment. */
-const meterOf = ({ stage, params }: CityCostHost, start: number, rest: number) => {
+const meterOf = ({ stage, params }: CityCostHost, start: number, rest: number | null) => {
   const { engine, scene } = stage;
   const meter = new CostMeter(start, params.run === "panel" ? undefined : Infinity, rest);
   const tag: { now: string | null } = { now: null };

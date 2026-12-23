@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { holdGame } from "../src/city-cost";
 import { CostMeter, LONG_KEPT, LONG_MS } from "../src/city-cost-meter";
 import { type CostWindow, costLine, costRows, hitchRows } from "../src/city-cost-report";
-import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, MEASURE_MS, SETTLE_MS, againstBase, baseSpread, drawsPage, loadedBy, lookPage } from "../src/city-cost-run";
+import { AFTER_REST_MS, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, MEASURE_MS, REST_AT_MS, SETTLE_MS, againstBase, baseSpread, drawsPage, loadedBy, lookPage } from "../src/city-cost-run";
 import { MeasurePanel } from "../src/measure-panel";
 
 /** The cost trial (ADR-0079 E3b, `?koszt=`): the order of the run, its windows and the line to copy. */
@@ -15,7 +15,7 @@ const frame = (at: number, ms: number, more: Partial<FrameRecord> = {}): FrameRe
 
 const runOf = (variants: readonly CostVariant[], from?: number, to?: number) => {
   const log: string[] = [];
-  const run = new CostRun(variants, { apply: (v) => log.push(`apply ${v}`), open: () => log.push("open"), close: (v) => log.push(`close ${v}`), stop: () => log.push("stop") }, from, to);
+  const run = new CostRun(variants, { apply: (v) => log.push(`apply ${v}`), rest: () => log.push("rest"), open: () => log.push("open"), close: (v) => log.push(`close ${v}`), stop: () => log.push("stop") }, from, to);
   return { run, log };
 };
 
@@ -24,19 +24,23 @@ describe("the run", () => {
     const { run, log } = runOf(["base", "shadow"]);
     run.tick(0, true);
     expect([run.phase, run.variant, run.at, run.left(2000)]).toEqual(["settle", "base", 1, 10_000]);
+    run.tick(5000, true);
+    run.rested(6000);
     run.tick(11_999, true);
-    expect(log).toEqual(["apply base"]);
+    expect(log).toEqual(["apply base", "rest"]);
     run.tick(12_000, true);
     expect([run.phase, log.at(-1)]).toEqual(["measure", "open"]);
     run.tick(26_999, true);
     expect(run.phase).toBe("measure");
     run.tick(27_000, true);
-    expect([run.phase, run.variant, run.at, log.slice(2)]).toEqual(["settle", "shadow", 2, ["close base", "apply shadow"]]);
+    expect([run.phase, run.variant, run.at, log.slice(3)]).toEqual(["settle", "shadow", 2, ["close base", "apply shadow"]]);
+    run.tick(32_000, true);
+    run.rested(33_000);
     run.tick(39_000, true);
     run.tick(54_000, true);
     expect([run.phase, run.variant, run.at, log.at(-1)]).toEqual(["done", "shadow", 2, "close shadow"]);
     run.tick(90_000, true);
-    expect(log).toHaveLength(6);
+    expect(log).toHaveLength(8);
   });
 
   it("starts the variant again when the game stops in the middle of its window", () => {
@@ -44,11 +48,59 @@ describe("the run", () => {
     run.tick(0, false);
     expect(run.phase).toBe("waiting");
     run.tick(1000, true);
+    run.tick(6000, true);
+    run.rested(7000);
     run.tick(13_000, true);
     run.tick(20_000, false);
     expect(run.phase).toBe("waiting");
     run.tick(60_000, true);
-    expect([run.phase, run.left(60_000), log]).toEqual(["settle", SETTLE_MS, ["stop", "apply base", "open", "stop", "apply base"]]);
+    expect([run.phase, run.left(60_000), log]).toEqual(["settle", SETTLE_MS, ["stop", "apply base", "rest", "open", "stop", "apply base"]]);
+  });
+
+  it("measures the screen's period 5 s into every settling, within its 12 s", () => {
+    const { run, log } = runOf(["base"]);
+    run.tick(0, true);
+    run.tick(4999, true);
+    expect(log).toEqual(["apply base"]);
+    run.tick(5000, true);
+    run.tick(5500, true);
+    expect([log, run.phase]).toEqual([["apply base", "rest"], "settle"]);
+    run.rested(7000);
+    expect(run.left(7000)).toBe(5000);
+    run.tick(12_000, true);
+    expect(run.phase).toBe("measure");
+    expect([REST_AT_MS, AFTER_REST_MS]).toEqual([5000, 5000]);
+  });
+
+  it("opens no window while that lasts, nor before the picture had 5 s to settle again", () => {
+    const { run } = runOf(["base"]);
+    run.tick(0, true);
+    run.tick(5000, true);
+    run.tick(14_000, true);
+    expect(run.phase).toBe("settle");
+    run.rested(14_500);
+    run.tick(19_499, true);
+    expect(run.phase).toBe("settle");
+    run.tick(19_500, true);
+    expect(run.phase).toBe("measure");
+    run.rested(20_000);
+    expect(run.left(20_000)).toBe(14_500);
+  });
+
+  it("measures it again when the game stopped, but never twice at a time", () => {
+    const { run, log } = runOf(["base"]);
+    const rests = () => log.filter((l) => l === "rest").length;
+    run.tick(0, true);
+    run.tick(5000, true);
+    run.tick(5500, false);
+    run.tick(20_000, true);
+    run.tick(25_000, true);
+    expect(rests()).toBe(1);
+    run.rested(25_500);
+    run.tick(26_000, false);
+    run.tick(40_000, true);
+    run.tick(45_000, true);
+    expect([rests(), run.phase]).toEqual([2, "settle"]);
   });
 
   it("tells what is left of the whole run, with the pages still to load", () => {
@@ -56,6 +108,8 @@ describe("the run", () => {
     expect([run.variant, run.leftOfAll(0)]).toEqual(["shadow", 54_000]);
     run.tick(0, true);
     expect([run.leftOfAll(2000), run.leftOfAll(2000, 5000)]).toEqual([52_000, 57_000]);
+    run.tick(5000, true);
+    run.rested(6000);
     run.tick(12_000, true);
     expect(run.leftOfAll(13_000)).toBe(41_000);
     run.tick(27_000, true);
@@ -84,11 +138,15 @@ describe("the run", () => {
 });
 
 describe("a variant's difference", () => {
-  const windows = (...of: [CostVariant, number][]) => of.map(([variant, mean]) => ({ variant, mean }));
+  const windows = (...of: [CostVariant, number, number?][]) => of.map(([variant, mean, period = null]) => ({ variant, mean, period }));
 
   it("is against the bases round it, so a phone slowing down is not a part's cost", () => {
     expect(againstBase(windows(["base", 30], ["shadow", 29], ["ink", 26], ["base", 33], ["far", 34]))).toEqual([null, -2, -6, null, 1]);
     expect(againstBase(windows(["shadow", 29], ["base", 30]))).toEqual([null, null]);
+  });
+
+  it("is none where one of the bases round it was on another refresh rate", () => {
+    expect(againstBase(windows(["base", 30, 8.3], ["ink", 20, 8.3], ["shadow", 20, 16.7], ["base", 34, 16.7], ["far", 32, 16.7], ["wet", 32, 8.3]))).toEqual([null, "refresh", "refresh", null, -2, "refresh"]);
   });
 
   it("comes with how far apart the bases are", () => {
@@ -146,7 +204,7 @@ describe("the window", () => {
 describe("the line to copy", () => {
   const t = translator("pl");
   const window = (variant: CostVariant, mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 9, step: 2, draw: 5, p95: 40, count: 500, gpu: null, period: 8.33, limit: null, calls: 479, triangles: 5_343_000, image: "1833x616", ...more });
-  const windows = [window("base", 30), window("resolution", 25, { image: "1296x436", gpu: 11.25, period: 16.67, limit: 25.01 }), window("base", 32)];
+  const windows = [window("base", 30), window("resolution", 25, { image: "1296x436", gpu: 11.25, limit: 25.01 }), window("base", 32)];
   const machine = { run: "city", quality: "high", screen: "806x327 @3.25", card: "Adreno", gpuTime: true } as const;
 
   it("has the machine, every window against the base, the bases' spread and the hitches", () => {

@@ -50,11 +50,11 @@ export class CostMeter {
   /** Every hitch, also those `long` no longer keeps. */
   longCount = 0;
 
-  /** `span`: how far back the window reaches (ms). `rest`: the screen's period with nothing drawn (`restPeriod`). */
+  /** `span`: how far back the window reaches (ms). `rest`: the screen's period with nothing drawn (`restPeriod`), of a run the last one measured: a phone changes it on the way. */
   constructor(
     private readonly start: number,
     private readonly span: number = PANEL_SPAN,
-    private readonly rest: number | null = null,
+    public rest: number | null = null,
   ) {}
 
   /** `tag` names a hitch's place; null leaves it off the list (a switch's own frames). */

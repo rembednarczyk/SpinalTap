@@ -5,6 +5,12 @@ const STRAY = 0.05;
 /** Gaps measured at rest: a second of a 60 Hz screen. */
 export const REST_GAPS = 60;
 
+/** Two periods closer than this (a share of the shorter) are one refresh rate: 120 and 144 Hz are a fifth apart. */
+export const SAME = 0.1;
+
+/** `a` and `b` (ms) are of one refresh rate; one not known counts as the same. */
+export const sameRefresh = (a: number | null, b: number | null): boolean => a === null || b === null || Math.abs(a - b) <= SAME * Math.min(a, b);
+
 /** The screen's period (ms) from the times of the page's turns, which the browser starts on the screen's beat; null before the second. */
 export const periodOf = (turns: readonly number[]): number | null => {
   const gaps = turns.slice(1).map((at, i) => at - turns[i]!).sort((a, b) => a - b);
