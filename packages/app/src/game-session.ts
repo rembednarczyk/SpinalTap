@@ -101,6 +101,8 @@ export class GameSession {
       setScreen: (screen) => view.set(screen),
       interrupt: () => view.interruptDialogue(),
       restore: (snapshot, play) => this.flow.restore(snapshot, true, play),
+      askStart: () => this.flow.askStart(),
+      thisGame: () => this.flow.thisGame(),
     });
     const c = this.c;
     this.saves = c.saves;
@@ -174,6 +176,7 @@ export class GameSession {
 
   /** Replaces the running game with `snapshot`; behind the loading screen unless `prepare` is false (the debug jump). */
   restore(snapshot: SaveSnapshot, prepare = true): void {
+    this.flow.askStart();
     this.flow.restore(snapshot, prepare);
   }
 

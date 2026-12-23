@@ -34,7 +34,7 @@ Ograniczenia: bez zmian w `core` i `sim` (symulację fali 1 kończy równolegle 
 - **App.** `main.tsx` słucha na szynie `DamageDealt` z celem w graczu, `QuickhackStarted`, `QuickhackApplied`, `HeatChanged` i `ScanFocusChanged` i woła metody renderera. Stan skanera (`scanning` ze store) przekazuje w pętli renderu. `applyEffects` wołał już `setReduceFlashes`, gdy renderer ją ma.
 
 ## Propozycje kontraktu
-- `EffectDescriptor` w `core` dostaje rodzaje `player-hurt { amount }`, `quickhack { phase }` i `heat { level, searching }` (dziś `GameplayFxEvent` w engine). Wtedy `bindEventPresenter` przekazuje je przez `playEffect` jak resztę efektów, a `main.tsx` nie słucha szyny.
+- `EffectDescriptor` w `core` dostaje rodzaje `player-hurt { amount }`, `quickhack { phase }` i `heat { level, searching }` (dziś `GameplayFxEvent` w engine). Wtedy `bindEventPresenter` przekazuje je przez `playEffect` jak resztę efektów, a `main.tsx` nie słucha szyny. Rodzaj `heat` jest w porcie od 23.12 (G-1520): trwa do następnego albo do `clear()`, a po wczytaniu pościgu wysyła go `HudSync.reset`; pozostałe momenty gasną same i zostają w `GameplayFxEvent`.
 - `RenderPort.setScanning?(on)` i `RenderPort.setScanFocus?(id, kind?)` jako opcjonalne metody, jak `setReduceFlashes`.
 - Dystrykt renderer liczy sam z kamery. Jeśli kiedyś dystrykt ma zależeć od czegoś innego niż położenie (wnętrza, metro), opcjonalne `RenderPort.setDistrict?(id)` nadpisze wynik z kamery.
 

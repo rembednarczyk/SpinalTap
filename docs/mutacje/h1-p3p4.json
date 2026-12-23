@@ -1,0 +1,168 @@
+{
+  "opis": "H1 P3 i P4: poświata po wczytaniu i spóźniona praca starej gry (G-1520, G-1990, G-1993, G-1994)",
+  "testy": [
+    "packages/app/test/heat-glow-load-session.test.ts",
+    "packages/app/test/late-load-session.test.ts",
+    "packages/app/test/late-ticket-session.test.ts",
+    "packages/app/test/late-autosave-session.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "G-1520: wczytanie nie oddaje poświaty",
+      "plik": "packages/app/src/controllers/hud-sync.ts",
+      "tekst": "    if (level > 0) this.deps",
+      "zamiana": "    if (level > 9) this.deps"
+    },
+    {
+      "nazwa": "G-1520: poświata dopiero od poziomu 2",
+      "plik": "packages/app/src/controllers/hud-sync.ts",
+      "tekst": "    if (level > 0) this.deps",
+      "zamiana": "    if (level > 1) this.deps"
+    },
+    {
+      "nazwa": "G-1520: poświata także bez pościgu",
+      "plik": "packages/app/src/controllers/hud-sync.ts",
+      "tekst": "    if (level > 0) this.deps",
+      "zamiana": "    if (level >= 0) this.deps"
+    },
+    {
+      "nazwa": "G-1520: wczytane poszukiwanie jak pościg",
+      "plik": "packages/app/src/controllers/hud-sync.ts",
+      "tekst": "kind: \"heat\", level, searching }",
+      "zamiana": "kind: \"heat\", level, searching: false }"
+    },
+    {
+      "nazwa": "G-1520: zdarzenie nie dochodzi do portu",
+      "plik": "packages/app/src/presenters/combat.ts",
+      "tekst": "  bus.on(\"HeatChanged\", (e) => render.playEffect({ kind: \"heat\", level: e.level, searching: e.searching })),",
+      "zamiana": "  bus.on(\"HeatChanged\", () => {}),"
+    },
+    {
+      "nazwa": "G-1520: renderer nie rysuje poświaty",
+      "plik": "packages/engine/src/renderer/screen-fx.ts",
+      "tekst": "        this.fx.setHeat(effect.level, effect.searching);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-1520: clear zostawia poświatę",
+      "plik": "packages/engine/src/effects/gameplay-fx.ts",
+      "tekst": "    this.heat = 0;\n    this.setHeat(0, false);\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-1520: smuga zrywu nie gaśnie sama",
+      "plik": "packages/engine/src/effects/gameplay-fx.ts",
+      "tekst": "this.blur - step / 0.28",
+      "zamiana": "this.blur"
+    },
+    {
+      "nazwa": "G-1520: czerwień trafienia nie gaśnie sama",
+      "plik": "packages/engine/src/effects/gameplay-fx.ts",
+      "tekst": "this.hurtTarget - step / (this.reduce ? 1.4 : 0.9)",
+      "zamiana": "this.hurtTarget"
+    },
+    {
+      "nazwa": "G-1990: spóźniony odczyt wczytuje",
+      "plik": "packages/app/src/controllers/save-controller.ts",
+      "tekst": "      if (!wanted()) return false;\n      if (!snapshot)",
+      "zamiana": "      if (!snapshot)"
+    },
+    {
+      "nazwa": "G-1990: spóźniony błąd się odzywa",
+      "plik": "packages/app/src/controllers/save-controller.ts",
+      "tekst": "      if (!wanted()) return false;\n      const text",
+      "zamiana": "      const text"
+    },
+    {
+      "nazwa": "G-1990: busy zostaje po unieważnieniu",
+      "plik": "packages/app/src/controllers/save-controller.ts",
+      "tekst": "      return false;\n    } finally {\n      patchUi(ui, { busy: false });\n    }\n  }\n\n  /**\n   * Stores a snapshot",
+      "zamiana": "      return false;\n    } finally {\n      if (wanted()) patchUi(ui, { busy: false });\n    }\n  }\n\n  /**\n   * Stores a snapshot"
+    },
+    {
+      "nazwa": "G-1990: spóźniony zapis startowy wczytuje",
+      "plik": "packages/app/src/controllers/start-save-controller.ts",
+      "tekst": "    if (!wanted()) return false;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-1990: nowa gra nie unieważnia",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.askStart();\n    this.withTilesAt(",
+      "zamiana": "    this.withTilesAt("
+    },
+    {
+      "nazwa": "G-1990: tytuł nie unieważnia",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.askStart();\n    this.game++;\n",
+      "zamiana": "    this.game++;\n"
+    },
+    {
+      "nazwa": "G-1990: skok debugowy nie unieważnia",
+      "plik": "packages/app/src/game-session.ts",
+      "tekst": "    this.flow.askStart();\n    this.flow.restore",
+      "zamiana": "    this.flow.restore"
+    },
+    {
+      "nazwa": "G-1990: wygrywa pierwszy start",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    return () => mine === this.asked;",
+      "zamiana": "    return () => mine <= 1;"
+    },
+    {
+      "nazwa": "G-1993: spóźniony bilet jedzie",
+      "plik": "packages/app/src/controllers/metro-controller.ts",
+      "tekst": "          if (mine()) ride();",
+      "zamiana": "          ride();"
+    },
+    {
+      "nazwa": "G-1993: spóźniona odmowa gra i puszcza kafle",
+      "plik": "packages/app/src/controllers/metro-controller.ts",
+      "tekst": "          if (!mine()) return;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "G-1993, G-1994: podmiana nie zmienia numeru gry",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.game++;\n    leaveGame(c);",
+      "zamiana": "    leaveGame(c);"
+    },
+    {
+      "nazwa": "G-1993, G-1994: tytuł nie zmienia numeru gry",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    this.askStart();\n    this.game++;\n",
+      "zamiana": "    this.askStart();\n"
+    },
+    {
+      "nazwa": "G-1993: jeden wspólny numer (pusty slot zabiera bilet)",
+      "plik": "packages/app/src/session-flow.ts",
+      "tekst": "    const mine = this.game;\n    return () => mine === this.game;",
+      "zamiana": "    const mine = this.game + this.asked;\n    return () => mine === this.game + this.asked;"
+    },
+    {
+      "nazwa": "G-1994: autozapis starej gry się odzywa",
+      "plik": "packages/app/src/controllers/autosave-controller.ts",
+      "tekst": "if (announce && mine()) this.deps.view.saved();",
+      "zamiana": "if (announce) this.deps.view.saved();"
+    },
+    {
+      "nazwa": "G-1994: nieudany zapis starej gry milczy",
+      "plik": "packages/app/src/controllers/autosave-controller.ts",
+      "tekst": "      if (tell) this.deps.view.failed(e);",
+      "zamiana": "      if (tell && mine()) this.deps.view.failed(e);"
+    },
+    {
+      "nazwa": "G-1994: nieudany zapis starej gry prosi o nowy",
+      "plik": "packages/app/src/controllers/autosave-controller.ts",
+      "tekst": "      if (mine()) {",
+      "zamiana": "      if (mine() || trigger) {"
+    },
+    {
+      "nazwa": "G-1994: inFlight zostaje po starej grze",
+      "plik": "packages/app/src/controllers/autosave-controller.ts",
+      "tekst": "    } finally {\n      this.inFlight = false;",
+      "zamiana": "    } finally {\n      if (mine()) this.inFlight = false;"
+    }
+  ]
+}
