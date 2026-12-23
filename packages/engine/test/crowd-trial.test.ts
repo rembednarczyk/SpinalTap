@@ -4,6 +4,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { BindBonesParameters, Bone, type AbstractMesh, FreeCamera, Matrix, Scene, Skeleton, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
+import { crowdLook } from "../src/renderer/crowd-look";
 import { CrowdViews } from "../src/renderer/crowd-views";
 import { CrowdTrial } from "../src/renderer/trial/crowd-trial";
 import { AT, FAR_BONES, NEAR_BONES, type TrialLibrary, type TrialPlace, VERTEX_BYTES, readLibrary } from "../src/renderer/trial/library";
@@ -200,6 +201,30 @@ describe("a person's copy and pose", () => {
     expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...xs)).toBeLessThanOrEqual(6);
     expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(5.8);
+  });
+
+  it("walks at a person's pace, about a metre a second", () => {
+    const paces = Array.from({ length: 30 }, (_, i) => {
+      const p = new TrialPerson(library.bodies, { x: 0, y: 0, z: 0, yaw: Math.PI / 2, act: "walk", d: 1000 }, i);
+      const from = p.x;
+      p.step(1);
+      return Math.abs(p.x - from);
+    });
+    expect(Math.min(...paces)).toBeGreaterThan(0.9);
+    expect(Math.max(...paces)).toBeLessThan(1.4);
+  });
+
+  it("wears its look's top: the dye over the atlas's grey is the palette's colour", () => {
+    for (const index of [0, 5, 17]) {
+      const { top } = crowdLook(7001 + index * 7919).colors;
+      const p = new TrialPerson(library.bodies, library.places.people[index]!, index);
+      const l = p.body.levels[1]!;
+      const slots = Array.from({ length: l.vertexCount }, (_, v) => l.vertices[v * VERTEX_BYTES + AT.color + 3]);
+      const bytes = new Uint8Array(l.vertexCount * VERTEX_BYTES);
+      p.write(bytes, 0, l, 0);
+      const at = slots.indexOf(3) * VERTEX_BYTES + AT.color;
+      [1, 3, 5].forEach((k, i) => expect(bytes[at + i]! * 0.72).toBeCloseTo(Math.min(255 * 0.72, parseInt(top.slice(k, k + 2), 16)), -0.5));
+    }
   });
 
   it("differs from the others in height and colours", () => {
