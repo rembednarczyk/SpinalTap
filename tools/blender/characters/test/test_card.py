@@ -33,6 +33,15 @@ class Card(unittest.TestCase):
     def test_moris_card_is_clean(self):
         self.assertEqual(cards.check(self.card), [])
 
+    def test_the_check_asks_every_part_of_the_head(self):
+        """One broken field at a time through `check` itself: a part left out of it would go unseen."""
+        broken = {'wysokosc_z_wlosami_cm': ('proporcje', 'wysokosc_z_wlosami_cm', 24.0), 'przód gałki': ('oko', 'galka', {**self.head['oko']['galka'], 'srodek_z': 6.2}),
+                  'moduł: promien': ('modul', 'promien', 3.2), 'dławik: od': ('kabel', 'dlawik', {**self.head['kabel']['dlawik'], 'srodek': [7.15, 6.6, -1.52]})}
+        for said, (part, field, value) in broken.items():
+            card = copy.deepcopy(MORI)
+            card['glowa'][part][field] = value
+            self.assertTrue(any(f.startswith(said) or said in f for f in cards.check(card)), (said, cards.check(card)))
+
     def test_a_quote_is_word_for_word_on_its_line(self):
         self.card['cytaty'][0]['linia'] += 1
         self.one(cards.quotes(self.card), 'jest teraz w linii 49')
@@ -170,7 +179,7 @@ class Card(unittest.TestCase):
             self.assertEqual(sum('mostek' in f for f in cards.glasses(self.head)), n, want)
         o['mostek'][2] = z
         o.update(przod_z=o['proba']['przod_z'], mostek=[0.5, 11.01, 11.45])  # the trial's hung ahead of the nose
-        self.one(cards.glasses(self.head), 'mostek 1.2')
+        self.one(cards.glasses(self.head), 'mostek 1.17')
 
     def test_the_rims_clear_the_nose(self):
         o = self.head['okulary']
