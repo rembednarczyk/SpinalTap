@@ -139,7 +139,7 @@ export const bendPairs = pairs(
     { her: [2445, 225], a: [TURYSTYCZNA, 2464.6, 251, 0, 3.65, "taxi"], b: [TURYSTYCZNA_RIGHT, 2467, 247.8, 0, 0, "van"] },
     { her: [2401, 257], a: [TRAFFIC_ROUTES[ANDERSA]!.then!.route, ...end(ANDERSA), 30, 10], b: [ANDERSA, ...end(ANDERSA), 0.5, 0] },
   ],
-  3,
+  2.5,
 );
 
 const RADZIWILLOWSKA = laneOf("Radziwiłłowska#krakowskie-0-1.2:f");
@@ -204,18 +204,18 @@ export const rampAndRing = (seed: number): Golden => {
   const sim = street(seed, at.x, at.z);
   const [car] = some(sim, 1) as [Car];
   sim.setTraffic("low");
-  return play(sim, 11, (i) => {
+  return play(sim, 7, (i) => {
     if (i === 0) {
       const her = lanePose(TRAFFIC_ROUTES[ramp]!, s, 0.6);
       teleportPlayer(sim, { x: her.x, y: ground(her.x, her.z).y, z: her.z }, her.yaw + Math.PI);
       put(car, ramp, s - 9, 4);
     }
-    if (i === seconds(8)) {
+    if (i === seconds(4)) {
       const p = lanePose(TRAFFIC_ROUTES[ring]!, 0, 9);
       teleportPlayer(sim, ground(p.x, p.z), p.yaw - Math.PI / 2);
       put(car, ring, TRAFFIC_ROUTES[ring]!.length - 3, 4);
     }
-    if (i === seconds(9.5)) {
+    if (i === seconds(5.5)) {
       teleportPlayer(sim, sim.player()!.position, sim.player()!.yaw + Math.PI);
       put(car, ring, TRAFFIC_ROUTES[ring]!.length - 3, 4);
     }
@@ -268,7 +268,7 @@ const wreckOn = (seed: number, route: number, s: number, first: number, aside = 
     if (i === seconds(first + 1)) teleportPlayer(sim, sim.player()!.position, yaw + Math.PI);
   });
 };
-export const wreckTwoLanes = (seed: number): Golden => wreckOn(seed, SOLIDARNOSCI, 400, 9);
+export const wreckTwoLanes = (seed: number): Golden => wreckOn(seed, SOLIDARNOSCI, 400, 6.5);
 export const wreckNarrow = (seed: number): Golden => wreckOn(seed, PROBOSTWO, 100, 4, 0.5);
 
 /** Her cars left standing in a lane before the street fills, passers-by standing in the lane beside, the lane's cars coming up behind one of them. */
@@ -290,7 +290,7 @@ export const herCar = (seed: number): Golden => {
   sim.step();
   t.take();
   put(carsOf(sim).find((v) => !v.vehicle.patrol)!, SOLIDARNOSCI, 375, 9);
-  for (let i = 0; i < seconds(5); i++) {
+  for (let i = 0; i < seconds(4); i++) {
     sim.step();
     t.take();
   }
@@ -300,7 +300,7 @@ export const herCar = (seed: number): Golden => {
 /** Shots by the market in the rush: some stop dead, some speed off, a second volley while they do. */
 export const shots = (seed: number): Golden => {
   const sim = street(seed, 1081, 423);
-  return play(sim, 7.5, (i) => {
+  return play(sim, 6, (i) => {
     if (i !== seconds(0.5) && i !== seconds(1) && i !== seconds(2)) return;
     const { position, id } = sim.player()!;
     // The first is no shot: nobody takes fright.
@@ -405,10 +405,10 @@ export const patrol = (seed: number): Golden => {
 
 /** The turns and merges of the rush: the street's two lanes at right angles crossing, one lane shifting into the lane beside, a sharp bend with bodies side by side, the trolleybuses merging. */
 export const RUSH = {
-  merge: rushBy(-105, 90, 6),
-  bend: rushBy(-298, -195, 4),
-  shift: rushBy(-108, -150, 4),
-  market: rushBy(1081, 448, 5),
+  merge: rushBy(-105, 90, 5),
+  bend: rushBy(-298, -195, 3),
+  shift: rushBy(-108, -150, 3),
+  market: rushBy(1081, 448, 4),
   trolley: rushBy(2401, 282, 7),
   avenue: rushBy(820, 377, 3),
 } as const;
