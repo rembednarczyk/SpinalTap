@@ -3,6 +3,7 @@
 Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz znika po scaleniu, numery zostają). Kroki 1–9 to kolejność z sekcji 6 przeglądu (`docs/plany/przeglad-adr-22-12.md`), przyjęta przez użytkownika 22.12 (`docs/decyzje.md`, „Przegląd otwartych ADR-ów: osiem odpowiedzi”). Wyróżniki są pogrubione. Zakres, liczby i test przyjęcia każdego etapu są w jego ADR-ze, w sekcji „Dane do budowy (22.12)”; gdy ta tabela mówi co innego niż ADR, obowiązuje ADR. Po scaleniu etapu wykreśl jego wiersz tutaj i w ADR-ze.
 
 ## Jak czytać
+- **Od 23.12 generator postaci (0132) ma jedno stałe miejsce**, aż Mori i Seki będą w grze (`docs/decyzje.md`, zgody z 23.12, pkt 10); reszta kolejki korzysta z dwóch pozostałych.
 - **Dwa miejsca na ADR-y naraz, w rozłącznych obszarach:** jedno bierze najwyższy wolny wiersz „sim”, drugie najwyższy wolny „engine/ui/tools”. Wiersz z dwoma obszarami zajmuje oba. Trzecie miejsce jest na glitche.
 - **Wolny** znaczy: wszystko z kolumny „Zależy od” jest w main. Zablokowany wiersz się omija, a nie czeka na niego.
 - **Krok „luźne”** nie ma miejsca w sekcji 6. Takie etapy wypełniają obszar, w którym nic innego nie jest wolne. Kolejność między ADR-ami w tej grupie jest umowna.
