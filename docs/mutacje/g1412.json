@@ -6,7 +6,7 @@
   "mutacje": [
     {
       "nazwa": "lookAhead pomija gracza",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "    const fwd = dx * pose.tx + dz * pose.tz;\n    const lat = dx * pose.tz - dz * pose.tx;\n    if (!b.player",
       "zamiana": "    if (b.player) continue;\n    const fwd = dx * pose.tx + dz * pose.tz;\n    const lat = dx * pose.tz - dz * pose.tx;\n    if (!b.player",
       "oczekiwanie": "pada"
@@ -27,14 +27,14 @@
     },
     {
       "nazwa": "margines mijania 0",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "(passing && b.player ? 0.1 : SIDE_MARGIN)",
       "zamiana": "(passing && b.player ? 0 : SIDE_MARGIN)",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "margines mijania -0.5",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
       "tekst": "(passing && b.player ? 0.1 : SIDE_MARGIN)",
       "zamiana": "(passing && b.player ? -0.5 : SIDE_MARGIN)",
       "oczekiwanie": "pada"
