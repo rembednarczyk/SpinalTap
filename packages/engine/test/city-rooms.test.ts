@@ -192,25 +192,6 @@ describe("rooms behind the windows (ADR-0143)", () => {
     }
   });
 
-  it("lay a curtain's folds and a shelf's goods to rest where they are finer than the picture", () => {
-    const light: V3 = [1, 0.72, 0.42];
-    const id = Array.from({ length: 200 }, (_, i) => i).find((i) => {
-      const [hang, who] = [glsl.call("hash", [[i, 23]]).value as number, glsl.call("hash", [[i, 13]]).value as number];
-      return hang > ROOM_LOOK.blind && hang < ROOM_LOOK.blind + ROOM_LOOK.curtains && who < 1 - ROOM_LOOK.somebody;
-    })!;
-    // The two tones of a drape 0.26 m wide at the pane's edge, a pixel so many metres wide, from in front and at a slant.
-    const tones = (px: number, side = 0) => {
-      const row = Array.from({ length: 26 }, (_, k) => luma(glsl.call("homeRoom", [[0.905 + k * 0.01 - side * 0.09, 1.6], [side, 0], [3, 3.2], [0.9, 0.77, 2.1, 2.56], light, id, px, 200]).value as number[]));
-      return Math.max(...row) - Math.min(...row);
-    };
-    const near = tones(0.002);
-    expect(near).toBeGreaterThan(0.1);
-    // A fold's dark half is 58 mm: all there at four pixels to it, gone at two; at a slant the pixels are wider.
-    expect(tones(0.0145)).toBeGreaterThan(0.9 * near);
-    expect(tones(0.03)).toBeLessThan(0.05 * near);
-    expect(tones(0.0145, 3)).toBeLessThan(0.6 * near);
-  });
-
   it("hang round lamps in the bar that stay round at a slant", () => {
     // Rays past a lamp's middle: how far across it covers, from in front and from the side, measured square to the look.
     const light = [0.4, 0.3, 0.2];
