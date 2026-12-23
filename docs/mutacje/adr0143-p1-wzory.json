@@ -1,8 +1,7 @@
 {
  "opis": "ADR-0143 P1: drobne wzory pokoi gasną do średniej poniżej 2 pikseli",
  "testy": [
-  "packages/engine/test/city-rooms-fine.test.ts",
-  "packages/engine/test/city-rooms.test.ts"
+  "packages/engine/test/city-rooms-fine.test.ts"
  ],
  "mutacje": [
   {

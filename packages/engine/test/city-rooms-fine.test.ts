@@ -17,7 +17,11 @@ const luma = (v: unknown): number => {
   return 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
 };
 const hash = (x: number, y: number) => glsl.call("hash", [[x, y]]).value as number;
-const leaning = (side: number) => glsl.call("leaning", [[side, 0]]).value as number;
+/** How much wider than `facadeRoom`'s px a pixel is across the wall, the eye `side` metres off per metre away. */
+const leaning = (side: number): number => {
+  const facing = 1 / Math.hypot(side, 1);
+  return (1 - ROOM_LOOK.slant + ROOM_LOOK.slant * facing) / facing;
+};
 /** Between the lightest and the darkest of `n` samples over from..to. */
 const contrast = (from: number, to: number, sample: (x: number) => number, n = 60): number => {
   const row = Array.from({ length: n }, (_, i) => sample(from + ((to - from) * i) / (n - 1)));
@@ -60,10 +64,20 @@ describe("the fine patterns in the rooms", () => {
     const whole = contrast(from, to, (x) => at(x, 0.002));
     expect(whole).toBeGreaterThan(0.05);
     expect(contrast(from, to, (x) => at(x, narrow / 4.05))).toBeGreaterThan(0.7 * whole);
-    expect(contrast(from, to, (x) => at(x, narrow / 1.99))).toBeLessThan(0.05 * whole);
+    expect(contrast(from, to, (x) => at(x, narrow / 1.99))).toBeLessThan(0.01 * whole);
+  });
+
+  it("goes over from the mean to the pattern between two pixels and four", () => {
+    const calm = (narrow: number) => glsl.call("calm", [1, 0.4, narrow]).value as number;
+    expect(calm(2)).toBeCloseTo(0.4, 9);
+    expect(calm(2.3)).toBeGreaterThan(0.41);
+    expect(calm(3)).toBeCloseTo(0.7, 9);
+    expect(calm(3.7)).toBeLessThan(0.99);
+    expect(calm(4)).toBeCloseTo(1, 9);
   });
 
   it("goes by how wide a pixel is across the wall at a slant, in the goods and in the folds", () => {
+    for (const side of [0, 0.5, 1.5, 3]) expect(glsl.call("leaning", [[side, 0]]).value).toBeCloseTo(leaning(side), 9);
     const goods = (px: number) => contrast(1, 4, (x) => shop([x, 2.16], [2, 0], [40, 4.2], px));
     expect(goods(0.192 / 4.05 / leaning(2))).toBeGreaterThan(0.8 * goods(0.002));
     expect(goods(0.192 / 1.99 / leaning(2))).toBeLessThan(0.05 * goods(0.002));

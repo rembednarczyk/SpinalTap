@@ -167,12 +167,6 @@ describe("rooms behind the windows (ADR-0143)", () => {
   });
 
   it("draw what repeats finer than the picture as its mean, along a side wall by how deep a pixel is there", () => {
-    // Narrower than two pixels it is the mean, from four on it is all there.
-    const calm = (narrow: number) => glsl.call("calm", [1, 0.4, narrow]).value as number;
-    expect(calm(2)).toBeCloseTo(0.4, 9);
-    expect(calm(2.3)).toBeGreaterThan(0.41);
-    expect(calm(3.7)).toBeLessThan(0.99);
-    expect(calm(4)).toBeCloseTo(1, 9);
     // Goods on the shop's side wall, a step of a centimetre along it at a steep look and at a shallow one.
     const jump = (deep: number) => {
       const row = Array.from({ length: 200 }, (_, i) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.01, 1.5], [deep, 0.01], 5, SHOP_KINDS.indexOf("goods"), true]).value as number[]));
@@ -180,16 +174,6 @@ describe("rooms behind the windows (ADR-0143)", () => {
     };
     expect(jump(0.01)).toBeGreaterThan(0.15);
     expect(jump(0.2)).toBeLessThan(0.02);
-  });
-
-  it("know how wide a pixel is across a wall seen at a slant", () => {
-    const leaning = (side: number) => glsl.call("leaning", [[side, 0]]).value as number;
-    expect(leaning(0)).toBeCloseTo(1, 9);
-    for (const side of [0.5, 1.5, 3]) {
-      const facing = 1 / Math.hypot(side, 1);
-      // `facadeRoom`'s own px, on the wall, is a pixel over this; leaning makes it the pixel's true width.
-      expect(leaning(side) / (1 - ROOM_LOOK.slant + ROOM_LOOK.slant * facing)).toBeCloseTo(1 / facing, 6);
-    }
   });
 
   it("hang round lamps in the bar that stay round at a slant", () => {
