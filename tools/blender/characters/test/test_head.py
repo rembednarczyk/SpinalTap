@@ -13,11 +13,13 @@ import tempfile
 import unittest
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 import cableplay  # noqa: E402
 import card as cards  # noqa: E402
+import collar  # noqa: E402
 import hair  # noqa: E402
 import head  # noqa: E402
 import headmesh  # noqa: E402
@@ -210,6 +212,68 @@ class Built(unittest.TestCase):
         for cable, port in zip(cables[1:], G['kabel']['do']):
             self.assertAlmostEqual(cable.bone[-1], float(smooth(-5.5, .8, np.array(G['porty'][port][1]))), places=6)
             self.assertLess(cable.bone[-1], .3)
+
+    def test_the_heads_parts_name_the_bones_the_card_gives_them(self):
+        """What the test above takes from the pieces: all but the neck's skin, the ports and the cables ride on the head."""
+        whole = {'pasmo', 'czepiec', 'ucho', 'jama', 'zeby', 'oko', 'oczodol', 'oprawka', 'szklo', 'mostek', 'zausznik', 'modul', 'plytka', 'gniazdo', 'dlawik'}
+        self.assertEqual({q.name: q.bone for q in self.pieces if isinstance(q.bone, str)}, {**dict.fromkeys(whole, 'head'), 'twarz': 'skin'})
+        ports = [q for q in self.pieces if q.name == 'port']
+        for q, name in zip(ports, G['kabel']['do'], strict=True):  # one weight for the whole port, that of the skin at its middle
+            self.assertLess(np.abs(q.bone - head.head_share(np.array([G['porty'][name]]))).max(), 1e-9, name)
+        cables = [q for q in self.pieces if q.name == 'kabel']
+        self.assertEqual({q.name for q in self.pieces}, whole | {'twarz', 'port', 'kabel'})
+        for q in cables:  # letting go of the head all the way down, each branch from where the trunk stops
+            self.assertLessEqual(np.diff(q.bone).max(), 1e-9)
+            self.assertLess(-np.diff(q.bone).min(), .25)
+        for q in cables[1:]:
+            self.assertAlmostEqual(q.bone[0], cables[0].bone[-1], places=6)
+
+    def test_the_clothes_and_the_body_of_the_file_hang_on_the_right_bones(self):
+        """Each point the donor has too on the donor's bones; what `collar.py` adds never more on the head than the skin at its height."""
+        src, place = Glb(os.path.join(head.MODELS, MORI['postac']['cialo'])), head.Placing(G)
+
+        def clothes(glb):
+            names, out = [glb.json['nodes'][j]['name'] for j in glb.json['skins'][1]['joints']], {}
+            for prim in glb.json['meshes'][1]['primitives']:
+                at = {k: glb.array(i).astype(float) for k, i in prim['attributes'].items()}
+                w = np.zeros((len(at['POSITION']), len(names)))
+                np.add.at(w, (np.arange(len(w))[:, None], at['JOINTS_0'].astype(int)), at['WEIGHTS_0'])
+                used = np.unique(glb.array(prim['indices']))
+                name = glb.json['materials'][prim['material']]['name']
+                p = place.local(at['POSITION'])
+                p = collar.drop_shoulders(p) if glb is src and re.search('Tops|SKIN', name) else p
+                out.setdefault(name, []).append((np.column_stack([p, at['TEXCOORD_0'] * 50])[used], w[used]))
+            return names, {k: [np.concatenate(v) for v in zip(*rows)] for k, rows in out.items()}
+        names, ours = clothes(self.glb)
+        theirs_names, theirs = clothes(src)
+        self.assertEqual(names, theirs_names)
+        shared = set(ours) & set(theirs)
+        self.assertEqual(len(shared), 4)  # the skin, the shirt, the trousers and the shoes
+        for name, (at, w) in ours.items():
+            self.assertLess(np.abs(w.sum(1) - 1).max(), 1e-5, name)
+            self.assertGreaterEqual(w.min(), 0, name)
+            spot = np.unique(at[:, :3].round(3), axis=0, return_inverse=True)[1].ravel()  # points at one place go together: no seam opens
+            first = np.unique(spot, return_index=True)[1]
+            self.assertLess(np.abs(w - w[first][spot]).max(), 1e-3, name)
+            if name not in shared:
+                continue
+            far, i = cKDTree(theirs[name][0]).query(at)
+            old = far < 1e-3
+            self.assertLess(np.abs(w[old] - theirs[name][1][i[old]]).max(), 1e-3, name)
+            if 'Tops' not in name:
+                self.assertTrue(old.all(), name)
+                continue
+            self.assertGreater(old.sum(), 1000)
+            new, p, n = w[~old], at[~old, :3], collar.COLUMNS + 2
+            start = len(new) - (12 * n - 3)  # the collar stands last
+            above = new[:, names.index(head.HEAD)] - head.head_share(p)
+            self.assertLess(above[:start].max(), 1e-3)
+            self.assertLess(above[start:].max(), .05)
+            # its stand hangs on the chest alone, its lower edge goes as the shirt under it
+            self.assertGreater(new[start:start + 4 * n, names.index(head.CHEST)].min(), .999)
+            shirt, edge = np.concatenate([w[old], new[:start]]), slice(start + 9 * n, start + 10 * n)
+            _, i = cKDTree(np.concatenate([at[old, :3], p[:start]])).query(p[edge])
+            self.assertLess(np.abs(new[edge] - shirt[i]).max(), .25)
 
     def test_the_teeth_stand_just_behind_the_upper_lip(self):
         place = head.Placing(G)
