@@ -5,7 +5,9 @@
   flex-direction: column;
   align-items: stretch;
   gap: 10px;
-  width: min(420px, 100%);
+  /* Its padding counts in the width: at 400 px across the card stood 6 px off either side. */
+  box-sizing: border-box;
+  width: min(464px, 100%);
   padding: 18px 20px;
   background: rgba(6, 10, 16, 0.94);
   border: 1px solid var(--panel-edge);
