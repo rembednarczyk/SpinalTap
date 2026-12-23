@@ -653,6 +653,34 @@
         0,
         0.6
       ]
+    },
+    "npcJab": {
+      "file": "combat/Boxing.fbx",
+      "mode": "pose",
+      "hipsFrom": "stand",
+      "window": [
+        0.1,
+        0.7
+      ]
+    },
+    "npcHook": {
+      "file": "combat/Fist Fight A.fbx",
+      "mode": "pose",
+      "hipsFrom": "stand",
+      "window": [
+        1.233,
+        1.8
+      ]
+    },
+    "taunt": {
+      "file": "combat/Taunt.fbx",
+      "mode": "pose",
+      "fps": 15,
+      "hipsFrom": "stand",
+      "window": [
+        0.35,
+        2.45
+      ]
     }
   }
 }
