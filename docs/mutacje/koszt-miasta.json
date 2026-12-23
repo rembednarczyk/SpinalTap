@@ -1,0 +1,451 @@
+{
+  "opis": "ADR-0079 E3b: przebieg ?koszt=; okna, zacięcia, percentyl, różnica do bazy, zapytania GPU, przełączniki, trzymany zegar",
+  "testy": [
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/frame-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts",
+    "packages/app/test/measure-panel.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "ustalanie ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "SETTLE_MS = 12_000",
+      "zamiana": "SETTLE_MS = 6_000"
+    },
+    {
+      "nazwa": "ustalanie ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "SETTLE_MS = 12_000",
+      "zamiana": "SETTLE_MS = 36_000"
+    },
+    {
+      "nazwa": "pomiar ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "MEASURE_MS = 15_000",
+      "zamiana": "MEASURE_MS = 7_500"
+    },
+    {
+      "nazwa": "pomiar ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "MEASURE_MS = 15_000",
+      "zamiana": "MEASURE_MS = 45_000"
+    },
+    {
+      "nazwa": "zatrzymana gra nie zaczyna okna od nowa",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "    if (!playing) {\n      this.phase = \"waiting\";",
+      "zamiana": "    if (!playing) {\n      void 0;"
+    },
+    {
+      "nazwa": "baza tylko sprzed okna",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "const base = after < 0 ? from :",
+      "zamiana": "const base = after >= -1 ? from :"
+    },
+    {
+      "nazwa": "długa klatka ×0,5",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "LONG_MS = 100;",
+      "zamiana": "LONG_MS = 50;"
+    },
+    {
+      "nazwa": "długa klatka ×3",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "LONG_MS = 100;",
+      "zamiana": "LONG_MS = 300;"
+    },
+    {
+      "nazwa": "lista zacięć ×0,5",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "LONG_KEPT = 8;",
+      "zamiana": "LONG_KEPT = 4;"
+    },
+    {
+      "nazwa": "lista zacięć ×3",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "LONG_KEPT = 8;",
+      "zamiana": "LONG_KEPT = 24;"
+    },
+    {
+      "nazwa": "p95 na p90",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "* 0.95",
+      "zamiana": "* 0.9"
+    },
+    {
+      "nazwa": "p95 na p99",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "* 0.95",
+      "zamiana": "* 0.99"
+    },
+    {
+      "nazwa": "okno klatek bez granicy",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "while (this.frames[0]!.at < from) this.frames.shift();",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "zapytania ×0,5",
+      "plik": "packages/engine/src/perf/gpu-timer.ts",
+      "tekst": "MAX_QUERIES = 8;",
+      "zamiana": "MAX_QUERIES = 4;"
+    },
+    {
+      "nazwa": "zapytania ×3",
+      "plik": "packages/engine/src/perf/gpu-timer.ts",
+      "tekst": "MAX_QUERIES = 8;",
+      "zamiana": "MAX_QUERIES = 24;"
+    },
+    {
+      "nazwa": "nazwy programów ×0,5",
+      "plik": "packages/engine/src/perf/gl-watch.ts",
+      "tekst": "NAMES_KEPT = 3;",
+      "zamiana": "NAMES_KEPT = 1;"
+    },
+    {
+      "nazwa": "nazwy programów ×3",
+      "plik": "packages/engine/src/perf/gl-watch.ts",
+      "tekst": "NAMES_KEPT = 3;",
+      "zamiana": "NAMES_KEPT = 9;"
+    },
+    {
+      "nazwa": "czas GPU po rozstrojeniu zegara",
+      "plik": "packages/engine/src/perf/gpu-timer.ts",
+      "tekst": "if (!disjoint) this.onTime",
+      "zamiana": "this.onTime"
+    },
+    {
+      "nazwa": "obroty bez rysowania poza procesorem",
+      "plik": "packages/engine/src/perf/frame-cost.ts",
+      "tekst": "    if (!this.drew) return;",
+      "zamiana": "    if (!this.drew) return void (this.cpu = 0);"
+    },
+    {
+      "nazwa": "bufor geometrii rysuje się raz",
+      "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+      "tekst": "buffer.refreshRate = Infinity;",
+      "zamiana": "buffer.refreshRate = 0;"
+    },
+    {
+      "nazwa": "kreska nie oddaje multisamplingu",
+      "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+      "tekst": "if (first) first.samples = pass.samples;",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "rozdzielczość ×0,5",
+      "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+      "tekst": "level * Math.SQRT2",
+      "zamiana": "level * Math.SQRT1_2"
+    },
+    {
+      "nazwa": "rozdzielczość ×3",
+      "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+      "tekst": "level * Math.SQRT2",
+      "zamiana": "level * 3"
+    },
+    {
+      "nazwa": "meble zbudowane w trakcie zostają",
+      "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+      "tekst": "const built = scene.onNewMeshAddedObservable.add(hide);",
+      "zamiana": "const built = scene.onNewMeshAddedObservable.add(() => {});"
+    },
+    {
+      "nazwa": "zegar gry płynie",
+      "plik": "packages/app/src/city-cost.ts",
+      "tekst": "      Object.assign(session.sim.domain, { clock });\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "dotyk rusza kamerę",
+      "plik": "packages/app/src/city-cost.ts",
+      "tekst": "step(still ? EMPTY_INPUT : input);",
+      "zamiana": "step(input);"
+    },
+    {
+      "nazwa": "nieznane słowo pominięte",
+      "plik": "packages/app/src/boot-params.ts",
+      "tekst": "if (off.length < rest.length || new Set",
+      "zamiana": "if (new Set"
+    },
+    {
+      "nazwa": "czekanie na wczytanie ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "LOAD_MS = 60_000;",
+      "zamiana": "LOAD_MS = 30_000;"
+    },
+    {
+      "nazwa": "czekanie na wczytanie ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "LOAD_MS = 60_000;",
+      "zamiana": "LOAD_MS = 180_000;"
+    },
+    {
+      "nazwa": "odświeżanie panelu ×0,5",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "PANEL_MS = 500;",
+      "zamiana": "PANEL_MS = 250;"
+    },
+    {
+      "nazwa": "odświeżanie panelu ×3",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "PANEL_MS = 500;",
+      "zamiana": "PANEL_MS = 1500;"
+    },
+    {
+      "nazwa": "okno panelu ×0,5",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "PANEL_SPAN = 30_000;",
+      "zamiana": "PANEL_SPAN = 15_000;"
+    },
+    {
+      "nazwa": "okno panelu ×3",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "PANEL_SPAN = 30_000;",
+      "zamiana": "PANEL_SPAN = 90_000;"
+    },
+    {
+      "nazwa": "siła sondy ×0,5",
+      "plik": "packages/engine/src/npr/toon-environment.ts",
+      "tekst": "WET_PROBE_STRENGTH = 1.6;",
+      "zamiana": "WET_PROBE_STRENGTH = 0.8;"
+    },
+    {
+      "nazwa": "siła sondy ×3",
+      "plik": "packages/engine/src/npr/toon-environment.ts",
+      "tekst": "WET_PROBE_STRENGTH = 1.6;",
+      "zamiana": "WET_PROBE_STRENGTH = 4.8;"
+    },
+    {
+      "nazwa": "granica ×0,5",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "NEAR = 0.1;",
+      "zamiana": "NEAR = 0.05;"
+    },
+    {
+      "nazwa": "granica ×3",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "NEAR = 0.1;",
+      "zamiana": "NEAR = 0.3;"
+    },
+    {
+      "nazwa": "przypadkowe odstępy ×0,5",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "STRAY = 0.05;",
+      "zamiana": "STRAY = 0.025;"
+    },
+    {
+      "nazwa": "przypadkowe odstępy ×3",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "STRAY = 0.05;",
+      "zamiana": "STRAY = 0.15;"
+    },
+    {
+      "nazwa": "granica bez procesora",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "Math.ceil(f.turn / period + NEAR) * period",
+      "zamiana": "period"
+    },
+    {
+      "nazwa": "średnia daleko od granicy też przy niej",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "mean <= floor + NEAR * period!",
+      "zamiana": "mean > 0"
+    },
+    {
+      "nazwa": "obroty bez granicy 30 s",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "while (this.turns[0]! < at - this.span) this.turns.shift();",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "nowe okno trzyma obroty",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "    this.turns = [];\n    this.frames",
+      "zamiana": "    this.frames"
+    },
+    {
+      "nazwa": "najdłuższy obrót nie wraca do zera",
+      "plik": "packages/engine/src/perf/frame-cost.ts",
+      "tekst": "this.cpu = this.longest = this.stepped",
+      "zamiana": "this.cpu = this.stepped"
+    },
+    {
+      "nazwa": "przerwa liczona jako klatka",
+      "plik": "packages/engine/src/perf/frame-cost.ts",
+      "tekst": "  skip(): void {\n    this.last = null;",
+      "zamiana": "  skip(): void {\n    void 0;"
+    },
+    {
+      "nazwa": "zatrzymanie gry bez słowa",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "      this.hooks.stop();\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "panel nie śledzi paska adresu",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "window.addEventListener(\"resize\", () => this.fit());",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "margines panelu ×0,5",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "MARGIN = 16;",
+      "zamiana": "MARGIN = 8;"
+    },
+    {
+      "nazwa": "margines panelu ×3",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "MARGIN = 16;",
+      "zamiana": "MARGIN = 48;"
+    },
+    {
+      "nazwa": "po zaznaczeniu wynik się nie przewija",
+      "plik": "packages/app/src/measure-panel.ts",
+      "tekst": "    this.text.style.pointerEvents = this.atRest;\n    window.getSelection",
+      "zamiana": "    this.text.style.pointerEvents = \"none\";\n    window.getSelection"
+    },
+    {
+      "nazwa": "zacięcia na ekranie ×0,5",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "LONG_SHOWN = 3;",
+      "zamiana": "LONG_SHOWN = 1;"
+    },
+    {
+      "nazwa": "zacięcia na ekranie ×3",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "LONG_SHOWN = 3;",
+      "zamiana": "LONG_SHOWN = 9;"
+    },
+    {
+      "nazwa": "najstarsze zacięcia na górze",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": ".slice(-LONG_SHOWN).reverse()",
+      "zamiana": ".slice(-LONG_SHOWN)"
+    },
+    {
+      "nazwa": "odstępy w spoczynku ×0,5",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "REST_GAPS = 60;",
+      "zamiana": "REST_GAPS = 30;"
+    },
+    {
+      "nazwa": "odstępy w spoczynku ×3",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "REST_GAPS = 60;",
+      "zamiana": "REST_GAPS = 180;"
+    },
+    {
+      "nazwa": "okres mierzony przy rysowaniu",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "  engine.stopRenderLoop();\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "okres tylko z obrotów okna",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "this.rest ?? Infinity",
+      "zamiana": "Infinity"
+    },
+    {
+      "nazwa": "pomiar okresu w ustalaniu ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "REST_AT_MS = 5_000;",
+      "zamiana": "REST_AT_MS = 2_500;"
+    },
+    {
+      "nazwa": "pomiar okresu w ustalaniu ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "REST_AT_MS = 5_000;",
+      "zamiana": "REST_AT_MS = 15_000;"
+    },
+    {
+      "nazwa": "ustalanie po pomiarze okresu ×0,5",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "AFTER_REST_MS = 5_000;",
+      "zamiana": "AFTER_REST_MS = 2_500;"
+    },
+    {
+      "nazwa": "ustalanie po pomiarze okresu ×3",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "AFTER_REST_MS = 5_000;",
+      "zamiana": "AFTER_REST_MS = 15_000;"
+    },
+    {
+      "nazwa": "okres mierzony tylko przed pierwszym oknem",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "this.restDue = true;",
+      "zamiana": "this.restDue = this.index === 0;"
+    },
+    {
+      "nazwa": "okno otwiera się w trakcie pomiaru okresu",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "} else if (this.phase === \"settle\" && this.resting) {",
+      "zamiana": "} else if (false) {"
+    },
+    {
+      "nazwa": "dwa pomiary okresu naraz",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "      if (this.resting) return;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "okno zostaje przy pierwszym okresie",
+      "plik": "packages/app/src/city-cost.ts",
+      "tekst": "meter.rest = await restPeriod(engine, next);",
+      "zamiana": "meter.rest ??= await restPeriod(engine, next);"
+    },
+    {
+      "nazwa": "inne odświeżanie ×0,5",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "SAME = 0.1;",
+      "zamiana": "SAME = 0.05;"
+    },
+    {
+      "nazwa": "inne odświeżanie ×3",
+      "plik": "packages/app/src/screen-period.ts",
+      "tekst": "SAME = 0.1;",
+      "zamiana": "SAME = 0.3;"
+    },
+    {
+      "nazwa": "różnica mimo innego odświeżania bazy",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "return \"refresh\";",
+      "zamiana": "void 0;"
+    },
+    {
+      "nazwa": "wystarczy jedna baza o tym samym odświeżaniu",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "[before, after].every(",
+      "zamiana": "[before, after].some("
+    },
+    {
+      "nazwa": "okno bez swojego odświeżania",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "period === null || sameRefresh(period, header) ? \"\"",
+      "zamiana": "period !== header || true ? \"\""
+    },
+    {
+      "nazwa": "odświeżanie przy każdym oknie",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "period === null || sameRefresh(period, header) ? \"\"",
+      "zamiana": "period === null ? \"\""
+    },
+    {
+      "nazwa": "skopiowany wiersz bez odświeżania okna",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "refresh: ownRefresh(w, told.period, t),",
+      "zamiana": "refresh: \"\","
+    },
+    {
+      "nazwa": "lista na ekranie bez odświeżania okna",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "${ownRefresh(w, period, t)}",
+      "zamiana": ""
+    }
+  ]
+}

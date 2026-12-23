@@ -21,6 +21,8 @@ export class ToonWetGround {
   private tint = "#ffffff";
   /** The rain's look (ADR-0084) until a weather is set: the city before ADR-0112. */
   private wet = 1;
+  /** Off, the wet ground mirrors no lamps (the cost trial, `?koszt=`). */
+  private mirroring = true;
   private streaks: { pos: number[]; col: number[] } = { pos: [], col: [] };
 
   constructor(private readonly materials: ReadonlyMap<string, ShaderMaterial>) {}
@@ -46,6 +48,12 @@ export class ToonWetGround {
     for (const [key, m] of this.materials) if (mirrorsLamps(key)) this.applyStreaks(m);
   }
 
+  /** The lamps' reflections on or off, whatever lamps are fed meanwhile: what they cost (`?koszt=`). */
+  setMirroring(on: boolean): void {
+    this.mirroring = on;
+    for (const [key, m] of this.materials) if (mirrorsLamps(key)) this.applyStreaks(m);
+  }
+
   /** Brings a new material under the material key `key` up to date. */
   apply(key: string, m: ShaderMaterial): void {
     this.applyTint(m);
@@ -63,6 +71,6 @@ export class ToonWetGround {
     const fill = (a: number[]) => [...a, ...new Array<number>(MAX_LAMP_STREAKS * 4 - a.length).fill(0)];
     m.setArray4("streakLamp", fill(pos));
     m.setArray4("streakColor", fill(col));
-    m.setFloat("streakCount", pos.length / 4);
+    m.setFloat("streakCount", this.mirroring ? pos.length / 4 : 0);
   }
 }
