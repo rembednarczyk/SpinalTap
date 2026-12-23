@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import type { EntityId, Transform } from "@seki/core";
+// @ts-expect-error The engine's test helpers are typed for the browser (tsconfig.json here); this file reads and writes the disk.
+import { readFileSync as readFile, writeFileSync as writeFile } from "node:fs";
 import { expect, it, vi } from "vitest";
 import type { TransformNode } from "../../../../packages/engine/src/babylon.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
@@ -10,7 +10,13 @@ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-meas
  *
  *   SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=poses.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts
  */
-const files = (process.env.SEKI_POZY ?? "").split(",").filter(Boolean);
+type Views = ReturnType<typeof fingerStage>["views"];
+type EntityId = Parameters<Views["move"]>[0];
+type Transform = Parameters<Views["move"]>[1];
+const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+const readFileSync = readFile as (path: string) => Uint8Array<ArrayBuffer>;
+const writeFileSync = writeFile as (path: string, text: string) => void;
+const files = (env.SEKI_POZY ?? "").split(",").filter(Boolean);
 const FPS = 30;
 /** The figures standing side by side in time: each has its own idle of the game's (`idleClipOf`). */
 const IDS = [1, 2, 3, 4, 5, 6] as EntityId[];
@@ -53,5 +59,5 @@ it("writes the poses of the files", async () => {
     out[file] = poses;
     stage.scene.getEngine().dispose();
   }
-  if (process.env.SEKI_POZY_OUT) writeFileSync(process.env.SEKI_POZY_OUT, JSON.stringify(out));
+  if (env.SEKI_POZY_OUT) writeFileSync(env.SEKI_POZY_OUT, JSON.stringify(out));
 }, 60_000);
