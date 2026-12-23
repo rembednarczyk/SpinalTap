@@ -15,7 +15,7 @@ import { teleportPlayer } from "./helpers";
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
-/** Rules of `traffic-system.ts` the room is read against. */
+/** Rules of `traffic-yield.ts` the room is read against. */
 const PASS_ROOM = 1;
 const BODY = 0.38;
 const SIDE_MARGIN = 0.35;

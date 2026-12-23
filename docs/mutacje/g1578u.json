@@ -6,16 +6,16 @@
   "mutacje": [
     {
       "nazwa": "bez strażnika heldAtCrossing",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
-      "tekst": "      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => heldAtCrossing(o, self));",
-      "zamiana": "      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => false);",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));",
+      "zamiana": "hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o)));",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez reguły nadwozia ruchu poprzecznego",
-      "plik": "packages/sim/src/systems/traffic-system.ts",
-      "tekst": "      if (out.allowed === allowed) giveWayToBody(self, o, reach, out, false, reachOf(o), () => heldAtCrossing(o, self));",
-      "zamiana": "      // bez reguły G-1578",
+      "plik": "packages/sim/src/systems/traffic-yield.ts",
+      "tekst": "hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));",
+      "zamiana": "hold(out, held ? crossing : Infinity);",
       "oczekiwanie": "pada"
     }
   ]

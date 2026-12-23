@@ -96,7 +96,7 @@
     },
     {
       "nazwa": "G-1896 stojące puste auto nie jest zaparkowane",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-unit-body.ts",
       "tekst": "PARKED.includes(u.stage) || deserted(u)",
       "zamiana": "PARKED.includes(u.stage)",
       "testy": [

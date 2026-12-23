@@ -1,0 +1,46 @@
+# Dziennik prób: Mori
+
+Każdy obieg to jeden wiersz: co zmieniono, co wyszło, dlaczego coś cofnięto albo zostawiono. Nowe obiegi dopisuje autor etapu na końcu tabeli. Wartości docelowe są w `karta.json`, a nie tutaj. Obrazy i skrypty prób: gałąź `proby/generator-22-12`, katalog `proby/gen22` (nie trafiają do main). Wiersze z 22.12 odtworzone 23.12 z raportów prób i obrazów obiegów, bo próby nie prowadziły dziennika.
+
+## Głowa, 22.12 (`glowa2/`, własny rasteryzator, bez gry)
+| Obieg | Zmiana | Wynik | Cofnięte albo zostaje, dlaczego |
+|---|---|---|---|
+| A1 | siatka `ganger.vrm` przesunięta na punkty rzeźby B | kanciasty cień, prześwity skóry we włosach, dziura przy karku | podział siatki i normalne z rzeźby, bo same przesunięcia nie dają czystego cienia |
+| A2–A6 | podział (1072 → 4288 trójkątów), przyklejenie, normalne B | z daleka równa B, z bliska ząbki cienia przy nosie i rozmyte kreski przy oku | droga A jest zapasem: droższa o 25 % trójkątów i zależna od pliku dawcy |
+| B1 | rzeźba z 17 przekrojów, okulary, moduł, kabel, porty | od razu starszy mężczyzna; plama światła pod nosem i na szyi, cień szyi poszarpany | bryła zostaje, przekroje bez zmian do B7 |
+| B2 | nowe pierścienie ust | ciemny pas przez całą dolną część twarzy | cofnięte: prawdopodobnie trójkąty łączące dolną wargę z drugim brzegiem ust, headB.py wycina je dziś osobno |
+| B3 | ściany ust wycięte osobno, większy kontrast pasm | czysta twarz, włosy z przodu dalej z karbowanym brzegiem | ściany ust zostają |
+| B4 | długie luźne kosmyki nad czołem | wyglądają jak doklejone kolce | skrócone w B5: kosmyk ma wyrastać z pasma |
+| B5 | krótsze kosmyki, ciemne plamy opadłych policzków | plamy przy ustach wyglądają jak dziury | plamy cofnięte, opadły policzek ma być bryłą i kreską |
+| B6 | włosy bliżej czoła, plamy usunięte | grzywka gęsta i drobna, dalej czepiec | drobna grzywka cofnięta |
+| B7 | dwa kosmyki, czystszy cień żuchwy, kreska opadłego policzka | wersja przyjęta jako kierunek | zostaje; wady niżej |
+
+**Wady B7 do usunięcia w E3b** (raport próby i uwagi orkiestratora): karbowany czepiec z przodu i równe pasy z boku, małżowina jak płaski owal, kreskowanie na obu policzkach jak stempel, wiek 50–55 zamiast 60, szyja wygląda na długą, za gruba kreska powieki przy mrugnięciu, proste wnętrze ust, 4548 trójkątów okularów i wszczepu przy limicie 1200.
+
+## Głowa na ciele i cieniowanie, 22.12 (`cien/`)
+| Obieg | Zmiana | Wynik | Cofnięte albo zostaje, dlaczego |
+|---|---|---|---|
+| C1 | głowa B7 na szkielecie `ganger.vrm`, 14 materiałów, 2,7 MB | wczytuje się w podglądzie i w grze, animacje działają | sposób osadzenia zostaje; koszula powyżej 1,33 m i krawat wycięte, bo zakrywały szyję |
+| C2 | sam preset świateł (dopełnienie 0,55 → 0,18) | mniej wybielenia, ale nocą twarz za ciemna (jasność twarzy Seki 85 → 41) | cofnięte: psuje noc |
+| C3 | shader arkuszowy z mapą cienia twarzy | z bliska blisko wzoru; bez mapy Mori jest płaski i młodszy | mapa cienia zostaje w pliku głowy, shader ma własny ADR-0142 |
+
+## Mechanika, 22.12 (`modyfikacje/`)
+| Obieg | Zmiana | Wynik | Cofnięte albo zostaje, dlaczego |
+|---|---|---|---|
+| M1 | drobne gniazda, szew i złącze na głowie (354 trójkąty) | ocena niezależnego krytyka 3/10: naklejki; z 10 m 13 pikseli różnicy | cofnięte: osprzęt poniżej 25 mm nie jest modyfikacją rozpoznawczą |
+| M2 | moduł w miejscu ucha, panel ok. 90 × 33 mm, złącze szyi | z 10 m 119 pikseli, widać go w rozmowie | moduł zostaje znakiem Moriego, ale z głowy B7; szczelina wokół panelu poszarpana, stąd kołnierz w regułach |
+
+## Karta i rysunek, 23.12 (E3)
+| Obieg | Zmiana | Wynik | Cofnięte albo zostaje, dlaczego |
+|---|---|---|---|
+| K1 | `views.svg` rysowany kodem z karty i szablonu ciała | postać czytelna, ale kosmyki na skroni wchodziły na czoło, a w nadgarstkach i kolanach były szpary | pasma tylko do 36 stopni od osi, części zachodzą na siebie |
+| K2 | pasma z boku od wspólnego punktu | strzępy nad czołem w widoku z boku | pasma zaczynają się 0,3 cm za linią włosów |
+| K3 | kabel do obu portów z zapasem na ruch głowy | próba miała 12,3 cm przy potrzebnych 14,5 i 16,2 cm (głowa na lewy bok o 27 stopni) | 15,6 i 16,6 cm w karcie, sprawdza `card.py` |
+| K4 | pomiar kołnierza dzisiejszego `ganger.vrm` | koszula sięga z boków do y = 3,5 cm, porty leżą na −3,6 i −5,3 cm | zapisane w karcie: E3b musi uciąć kołnierz, inaczej portów nie widać |
+| K5 | długość kabla liczona z klatek klipów gry (postój, terminal, rozmowa), a nie z obrotów wokół jednej osi | K3 zaniżyło ruch: przyjęło skręt 43 stopnie, a postój idleM4 skręca głowę o 78 i oddala porty na 15,72 i 17,29 cm; po skórze szyi do portu 2 jest 18,6 cm | długości z K3 cofnięte, w karcie 16,3 i 19,1 cm; w spoczynku pętla jest większa i nie dochodzi do kołnierza |
+| K6 | okulary cofnięte z z = 11,35 na 10,15, wartość próby osobno | mostek leży na grzbiecie nosa, oprawka ma ok. 0,3 cm luzu od skrzydła | zostaje, pilnuje `card.py` |
+| K7 | brzeg koszuli wznosi się łukiem od kołnierza do barku | uskok 17 mm przy x = ±100 mm zniknął | zostaje: sylwetka z E4 będzie z nią porównywana |
+| K8 | barwa bazowa obudowy #ddd3bd → #8f8878, druga #c9bda4 → #7d7668 | karta miała obudowę o 15 L jaśniejszą od skóry przy regule „ciemniejsza o 12–15 L”; teraz różnica 12,8 | rozstrzygnięcie orkiestratora 23.12: zostaje wygląd z arkusza próby, gdzie moduł leżał po stronie cienia; kość słoniowa tylko na fartuchu |
+| K9 | kula powiek (1,62, z 6,62) i gałka (1,78, z 6,31) jako osobne pola, cofnięcie gałki o 0,45 cm przy mrugnięciu | przód gałki z 8,24 na 8,09 cm, czyli 0,15 cm za powieką; przy kącikach zostaje 0,02 cm | zostaje: z jedną kulą gałka leżałaby na powierzchni powieki i migotała |
+| K10 | wysokość z włosami 23,9 → 23,6 cm, wartość próby osobno; na liście klipów kabla obrót w miejscu | turnLeft oddala porty na 14,02 i 15,73 cm, mniej niż idleM4 | długości kabla bez zmian |
+| K11 | profile pierścieni, gniazda, śruby i dławik z kodu próby do karty | kabel z K5 skręcał do przodu wewnątrz dławika i przebijał jego ściankę (0,31 cm od osi przy luzie 0,13); dioda i gniazdo policzkowe próby wisiały 0,06 i 0,04 cm nad podłożem | przebieg z K5 zmieniony: najpierw prosto w dół (16,31 i 19,10 cm), dioda i gniazda osadzone; pilnuje `card.py` |

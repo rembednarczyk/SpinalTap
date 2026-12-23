@@ -2,7 +2,7 @@ import { poseKnockdown } from "./clips/knockdown-clips";
 import { poseBodyFromClips } from "./clips/body-pose";
 import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
-import type { AbstractMesh, Scene, Vector3 } from "../babylon";
+import type { AbstractMesh, BaseTexture, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
@@ -116,6 +116,8 @@ export interface ModelLoading {
   loaded(): string[];
   /** The loaded files' own meshes (characters' and weapons'), whose effects their instances share. */
   meshes(): AbstractMesh[];
+  /** The loaded files' textures (characters' and weapons'), which their instances share. */
+  textures(): BaseTexture[];
 }
 
 /** The followed character has a body on her shoulder. */
@@ -471,6 +473,7 @@ export class CharacterViews implements FxActors {
       rest: (live) => this.models.prefetch(live),
       loaded: () => this.models.loadedFiles(),
       meshes: () => this.library.templateMeshes(),
+      textures: () => this.library.loadedTextures(),
     };
   }
 }

@@ -103,8 +103,8 @@ export const selectRelated = (root: string, changed: readonly string[], o: Selec
   for (const t of readers) if (near.tests.get(t) === 0 && !code.includes(t)) near.tests.set(t, 1);
   // A changed event stands for the tests that watch for it and the sources that listen to it (G-1721),
   // a step behind the direct importers: the bus lies between. A listener or a helper that is a hub stands for none.
-  // A module one source alone imports is a part of it, split off at the limit of lines (traffic-wrecks.ts
-  // of traffic-system.ts, G-1744): it emits nothing itself, what it changes shows in the events of that
+  // A module one source alone imports is a part of it, split off at the limit of lines (traffic-siren.ts
+  // of traffic-drive.ts, G-1744): it emits nothing itself, what it changes shows in the events of that
   // source. A module more sources share is a library, whose events stand for none (+0.2 tests a change,
   // not +1.1 as for any importer's events).
   const isHub = (f: string): boolean => (rev.get(f)?.size ?? 0) > o.hub;

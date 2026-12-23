@@ -189,14 +189,14 @@
     },
     {
       "nazwa": "bez wysiadania przy blokadzie",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "|| blocking(ctx.state.domain.flags, u.id);",
       "zamiana": "|| false;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "bez trzymania miejsca przy blokadzie",
-      "plik": "packages/sim/src/systems/police-call-system.ts",
+      "plik": "packages/sim/src/systems/police-stages.ts",
       "tekst": "seenAway(u, heat) && !blocking(ctx.state.domain.flags, u.id)",
       "zamiana": "seenAway(u, heat)",
       "oczekiwanie": "pada"

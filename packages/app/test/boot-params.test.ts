@@ -17,6 +17,7 @@ const PLAYER: BootParams = {
   telemetry: false,
   models: "./models/manifest.json",
   look: null,
+  crowdTrial: null,
   recordedAudio: true,
 };
 
@@ -75,5 +76,23 @@ describe("bootParams", () => {
     expect(bootParams("?reference&look=full").look).toEqual(full);
     // Nothing it knows is the player's look, with no trial program at all.
     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
+  });
+
+  it("reads the crowd trial's variants (T0, `?tlum=`), each on its own seed and in control from the start", () => {
+    const trial = (value: string) => bootParams(`?tlum=${value}`).crowdTrial;
+    const plain = { people: "quality", shadow: true, outline: true, panel: false };
+    expect(bootParams("?tlum=proba")).toEqual({ ...PLAYER, seed: 3, wake: false, crowdTrial: plain });
+    expect(bootParams("?tlum=proba&seed=8").seed).toBe(8);
+    expect(trial("proba,46")).toEqual({ ...plain, people: 46 });
+    expect(trial("proba,128")).toEqual({ ...plain, people: 128 });
+    expect(trial("proba,46,bez-cienia")).toEqual({ ...plain, people: 46, shadow: false });
+    expect(trial("proba,bez-obrysu")).toEqual({ ...plain, outline: false });
+    expect(trial("proba,46,bez-cienia,bez-obrysu,panel")).toEqual({ people: 46, shadow: false, outline: false, panel: true });
+    expect(trial("panel")).toEqual({ people: null, shadow: true, outline: true, panel: true });
+  });
+
+  it("takes any other crowd trial as none, so a mistyped variant is the player's game and measures nothing", () => {
+    for (const value of ["", "46", "probka", "proba,47", "proba,46,128", "proba,46,46", "proba,bezcienia", "panel,proba", "panel,46", "bez-cienia", "proba,"]) expect(bootParams(`?tlum=${value}`), value).toEqual(PLAYER);
+    expect(bootParams("?reference&tlum=proba").crowdTrial).toBeNull();
   });
 });

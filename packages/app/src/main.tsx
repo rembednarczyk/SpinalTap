@@ -4,7 +4,7 @@ import { BabylonRenderer, BrowserInput, PerfProbe, PreviewStage, Stage, SynthAud
 import { audioSampleManifest } from "./audio-manifest";
 import { loadModelManifest } from "./model-manifest";
 import { STORY_SOURCES } from "@seki/narrative";
-import { IndexedDbSaveStore, SavePersistence } from "@seki/persistence";
+import { IndexedDbSaveStore, MemorySaveStore, SavePersistence } from "@seki/persistence";
 import { FixedStepLoop, SIM_DT, playerFootstep } from "@seki/sim";
 import { DEFAULT_SETTINGS, GameUi, createUiStore, translate, PAD_AIM_EVENT } from "@seki/ui";
 import { createRoot } from "react-dom/client";
@@ -93,7 +93,7 @@ const renderer = new BabylonRenderer(stage, {
   farCity: false,
   // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
   detailTextures: new URL("textures/", document.baseURI).href,
-  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}),
+  ...(boot.cover ? { coverPreview: boot.cover } : {}), ...(boot.look ? { look: boot.look } : {}), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
 });
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
@@ -131,10 +131,11 @@ const ui = createUiStore();
 const probe = new PerfProbe(stage.engine, stage.scene);
 
 const carAudio = new CarAudio(audio);
+// The crowd trial (`?tlum=`) starts a game by itself: its saves stay in memory, not over the player's.
 const session = new GameSession({
   render: renderer,
   audio,
-  persistence: new SavePersistence(new IndexedDbSaveStore()),
+  persistence: new SavePersistence(boot.crowdTrial ? new MemorySaveStore() : new IndexedDbSaveStore()),
   download: (fileName, text) => {
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
@@ -152,8 +153,7 @@ const session = new GameSession({
   // The crowd follows the graphics quality (ADR-0041), the traffic the crowd (ADR-0050), the sky the run's seed and
   // clock (ADR-0112), unless the address says otherwise.
   crowd: boot.crowd ?? quality,
-  ...(boot.traffic ? { traffic: boot.traffic } : {}),
-  ...(boot.weather ? { weather: boot.weather } : {}),
+  ...(boot.traffic ? { traffic: boot.traffic } : {}), ...(boot.weather ? { weather: boot.weather } : {}),
   hints: { seen: loadHintsSeen(storage), save: (seen) => saveHintsSeen(storage, seen) },
   // The GPS route's search in a slice of each frame (ADR-0115 B3); the reference frame finds it at once, the same in every run.
   ...(reference ? {} : { workClock: browserClock }),
@@ -300,6 +300,7 @@ createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={to
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
+if (boot.crowdTrial) void import("./crowd-trial").then(({ startCrowdTrial }) => startCrowdTrial({ params: boot.crowdTrial!, quality, stage, renderer, debug, session, probe, ui }));
 
 bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 

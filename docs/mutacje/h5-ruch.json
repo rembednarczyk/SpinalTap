@@ -1,0 +1,270 @@
+{
+ "opis": "H5 (ADR-0133): podział traffic-system.ts bez zmiany zachowania; zamieniona kolejność reguł, pominięte cofnięcie ograniczenia, remis po id, fresh i nadrabianie zegara zapalają siatkę śladów",
+ "testy": [
+  "packages/sim/test/traffic-golden.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "kolejność: auta przed ciałami",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "  for (const b of ctx.world.with(\"body\")) {\n    const dx = b.position.x - pose.x;\n    const dz = b.position.z - pose.z;\n    if (Math.abs(dx) > far + 3 || Math.abs(dz) > far + 3) continue;\n    const fwd = dx * pose.tx + dz * pose.tz;\n    const lat = dx * pose.tz - dz * pose.tx;\n    if (!b.player && Math.abs(fwd) < st.half.l + b.body.radius + NEAR_MOVE && Math.abs(lat) < st.half.w + b.body.radius + NEAR_MOVE) out.near.push(b);\n    if (fwd < -st.half.l - BODY || fwd > far) continue;\n    // Beside its way it is read within its reach as before ADR-0133 P2a, not its reaction's way on (G-1850): there it held a\n    // vehicle off the middle of its lane for that much longer, the player still far ahead of it.\n    if (b.player && fwd <= reach && Math.abs(lat) < st.half.w + BODY + PASS_ROOM + SIDE_MARGIN) out.beside = lat;\n    // Going round her closer than `PASS_ROOM` (down to `PASS_LEAST` by the kerb) it creeps by her (`creepBy`, G-1857).\n    if (passing && b.player && Math.abs(lat) < st.half.w + BODY + PASS_ROOM - 0.01) hold(out, creepBy(fwd - st.half.l - BODY, BRAKE), out.player);\n    // Passing the player, the vehicle goes by close.\n    if (Math.abs(lat) > st.half.w + BODY + (passing && b.player ? 0.1 : SIDE_MARGIN)) continue;\n    // Standing for its stopping way and its reaction's way (art. 19 ust. 2 pkt 3, art. 26 ust. 1 PoRD; ADR-0133 point 3).\n    hold(out, safeSpeed(fwd - st.half.l - BODY, 0, STOP_GAP, BRAKE, t), b.player ? lat : null);\n  }\n  // Its way ahead, far enough for both the vehicles on it and the crossings, read once if needed.\n  let way: { x: number; z: number }[] | null = null;\n  const mine = () => (way ??= wayAhead(self, Math.max(far + 8, CROSS_LOOK)));\n  const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);\n  for (const o of live.values()) {\n    if (o === self || outOfReach(self, o, far, slack)) continue;\n    // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).\n    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, far, WRECK_RULES)) {\n      const lat = wreckSide(o, pose);\n      hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);\n      out.beside ??= lat;\n      if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);\n      continue;\n    }\n    const behind = onItsWay(self, o, mine, far);\n    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming\n    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.\n    if (behind < out.allowed && !(o.vehicle.route !== st.route && standsForBody(o, self, reach))) hold(out, behind);\n    const ox = Math.sin(o.yaw);\n    const oz = Math.cos(o.yaw);\n    const along = ox * pose.tx + oz * pose.tz;\n    // Oncoming traffic keeps to its lane, unless their bodies meet; crossing traffic (merging at a\n    // roundabout too, from 45 degrees on) takes turns at the crossing.\n    if (along < MERGE_COS) {\n      if (along <= -0.7) {\n        hold(out, giveWayToBody(self, o, reach));\n        continue;\n      }\n      // Crossing round a bend, the other's body may sweep across its lane before their lines meet (G-1458): their bodies\n      // read as far ahead of the other as the crossing rule looks, not its stopping distance alone.\n      hold(out, giveWayToBody(self, o, reach, false, CROSS_LOOK));\n      const crossing = yieldAtCrossing(self, o, pose, ox, oz);\n      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on\n      // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.\n      const held = crossing < out.allowed && waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) && !standsForBody(o, self, reach);\n      // Not held at the crossing, it gives way to a body: the two lanes of a street come round a sharp bend\n      // at right angles, their ways apart, each body swinging out across the corner; read only once one\n      // had turned oncoming, it was too late to stop (G-1578). Not to one the crossing holds for it.\n      hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));\n      continue;\n    }\n    // Beside it in another lane going its way: their bodies meet where one turns out across the other.\n    if (o.vehicle.route !== st.route) hold(out, giveWayToBody(self, o, reach, queuedBehind(o, self)));\n    // Nor behind one of the lane beside, read ahead on its line round a bend, that stands giving way to its body (G-1640):\n    // a trolleybus kept behind a delivery van on Andersa's bend, the van stood for the bus's body, and the two stood for good.\n    const fwd = leaderAt(self, o, pose, far);\n    if (fwd === null || (o.vehicle.route !== st.route && standsForBody(o, self, reach))) continue;\n    // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).\n    hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));\n  }\n",
+   "zamiana": "  // Its way ahead, far enough for both the vehicles on it and the crossings, read once if needed.\n  let way: { x: number; z: number }[] | null = null;\n  const mine = () => (way ??= wayAhead(self, Math.max(far + 8, CROSS_LOOK)));\n  const slack = Math.abs(pose.x - self.position.x) + Math.abs(pose.z - self.position.z);\n  for (const o of live.values()) {\n    if (o === self || outOfReach(self, o, far, slack)) continue;\n    // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).\n    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, far, WRECK_RULES)) {\n      const lat = wreckSide(o, pose);\n      hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);\n      out.beside ??= lat;\n      if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);\n      continue;\n    }\n    const behind = onItsWay(self, o, mine, far);\n    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming\n    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.\n    if (behind < out.allowed && !(o.vehicle.route !== st.route && standsForBody(o, self, reach))) hold(out, behind);\n    const ox = Math.sin(o.yaw);\n    const oz = Math.cos(o.yaw);\n    const along = ox * pose.tx + oz * pose.tz;\n    // Oncoming traffic keeps to its lane, unless their bodies meet; crossing traffic (merging at a\n    // roundabout too, from 45 degrees on) takes turns at the crossing.\n    if (along < MERGE_COS) {\n      if (along <= -0.7) {\n        hold(out, giveWayToBody(self, o, reach));\n        continue;\n      }\n      // Crossing round a bend, the other's body may sweep across its lane before their lines meet (G-1458): their bodies\n      // read as far ahead of the other as the crossing rule looks, not its stopping distance alone.\n      hold(out, giveWayToBody(self, o, reach, false, CROSS_LOOK));\n      const crossing = yieldAtCrossing(self, o, pose, ox, oz);\n      // Only where their ways meet: read as straight lines they can cross where the ways do not. Nor for one standing on\n      // its line short of its body, giving way to it (G-1458): waiting for each other, the two stood for good.\n      const held = crossing < out.allowed && waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) && !standsForBody(o, self, reach);\n      // Not held at the crossing, it gives way to a body: the two lanes of a street come round a sharp bend\n      // at right angles, their ways apart, each body swinging out across the corner; read only once one\n      // had turned oncoming, it was too late to stop (G-1578). Not to one the crossing holds for it.\n      hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));\n      continue;\n    }\n    // Beside it in another lane going its way: their bodies meet where one turns out across the other.\n    if (o.vehicle.route !== st.route) hold(out, giveWayToBody(self, o, reach, queuedBehind(o, self)));\n    // Nor behind one of the lane beside, read ahead on its line round a bend, that stands giving way to its body (G-1640):\n    // a trolleybus kept behind a delivery van on Andersa's bend, the van stood for the bus's body, and the two stood for good.\n    const fwd = leaderAt(self, o, pose, far);\n    if (fwd === null || (o.vehicle.route !== st.route && standsForBody(o, self, reach))) continue;\n    // Behind it as far as it would take to stop should it brake (art. 19 ust. 2 pkt 3 PoRD, Gipps; ADR-0133 point 3).\n    hold(out, safeSpeed(fwd - st.half.l - o.vehicle.half.l, Math.max(0, o.vehicle.v * along), FOLLOW_GAP, BRAKE, t));\n  }\n  for (const b of ctx.world.with(\"body\")) {\n    const dx = b.position.x - pose.x;\n    const dz = b.position.z - pose.z;\n    if (Math.abs(dx) > far + 3 || Math.abs(dz) > far + 3) continue;\n    const fwd = dx * pose.tx + dz * pose.tz;\n    const lat = dx * pose.tz - dz * pose.tx;\n    if (!b.player && Math.abs(fwd) < st.half.l + b.body.radius + NEAR_MOVE && Math.abs(lat) < st.half.w + b.body.radius + NEAR_MOVE) out.near.push(b);\n    if (fwd < -st.half.l - BODY || fwd > far) continue;\n    // Beside its way it is read within its reach as before ADR-0133 P2a, not its reaction's way on (G-1850): there it held a\n    // vehicle off the middle of its lane for that much longer, the player still far ahead of it.\n    if (b.player && fwd <= reach && Math.abs(lat) < st.half.w + BODY + PASS_ROOM + SIDE_MARGIN) out.beside = lat;\n    // Going round her closer than `PASS_ROOM` (down to `PASS_LEAST` by the kerb) it creeps by her (`creepBy`, G-1857).\n    if (passing && b.player && Math.abs(lat) < st.half.w + BODY + PASS_ROOM - 0.01) hold(out, creepBy(fwd - st.half.l - BODY, BRAKE), out.player);\n    // Passing the player, the vehicle goes by close.\n    if (Math.abs(lat) > st.half.w + BODY + (passing && b.player ? 0.1 : SIDE_MARGIN)) continue;\n    // Standing for its stopping way and its reaction's way (art. 19 ust. 2 pkt 3, art. 26 ust. 1 PoRD; ADR-0133 point 3).\n    hold(out, safeSpeed(fwd - st.half.l - BODY, 0, STOP_GAP, BRAKE, t), b.player ? lat : null);\n  }\n"
+  },
+  {
+   "nazwa": "kolejność: droga przed wrakiem",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "    // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).\n    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, far, WRECK_RULES)) {\n      const lat = wreckSide(o, pose);\n      hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);\n      out.beside ??= lat;\n      if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);\n      continue;\n    }\n    const behind = onItsWay(self, o, mine, far);\n    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming\n    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.\n    if (behind < out.allowed && !(o.vehicle.route !== st.route && standsForBody(o, self, reach))) hold(out, behind);\n",
+   "zamiana": "    const behind = onItsWay(self, o, mine, far);\n    // Nor at a merge for one of another lane standing short of its body, giving way to it (G-1597): a trolleybus coming\n    // in stood for a car's way on along the lane, the car for the bus's body across it, and the two stood for good.\n    if (behind < out.allowed && !(o.vehicle.route !== st.route && standsForBody(o, self, reach))) hold(out, behind);\n    // A wreck in its way or beside it as it goes round, as the player standing in its lane (ADR-0130 §3).\n    if (isWreck(o.vehicle) && wreckInWay(self, o, pose, far, WRECK_RULES)) {\n      const lat = wreckSide(o, pose);\n      hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);\n      out.beside ??= lat;\n      if (passing) out.round = roundWreck(self, o, pose, live, WRECK_RULES);\n      continue;\n    }\n"
+  },
+  {
+   "nazwa": "kolejność: jazda przed pojawianiem",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "      wait -= 1;\n      if (wait <= 0 || fresh) {\n        wait = LOOK_STEPS;\n        comeAndGo(ctx, live, player, range.radius, fresh, time.clock);\n      }\n      const near = shots.splice(0);\n      for (const v of [...live.values()].sort((a, b) => a.id - b.id)) drive(ctx, live, v, player, near, time);\n",
+   "zamiana": "      const near = shots.splice(0);\n      for (const v of [...live.values()].sort((a, b) => a.id - b.id)) drive(ctx, live, v, player, near, time);\n      wait -= 1;\n      if (wait <= 0 || fresh) {\n        wait = LOOK_STEPS;\n        comeAndGo(ctx, live, player, range.radius, fresh, time.clock);\n      }\n"
+  },
+  {
+   "nazwa": "wypychanie bez ciał",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "  for (const b of ahead.near) pushOut(b, v);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "wypychanie bez niej",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "  if (player) pushOut(player, v, ctx.session.driving !== null);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "remis ograniczeń: ostatni równy wygrywa",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "if (allowed < out.allowed) {",
+   "zamiana": "if (allowed <= out.allowed) {"
+  },
+  {
+   "nazwa": "składanie: ostatnia reguła wygrywa",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "if (allowed < out.allowed) {",
+   "zamiana": "if (allowed < Infinity) {"
+  },
+  {
+   "nazwa": "bez cofnięcia ograniczenia na włączaniu (dawne [held, by])",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "behind < out.allowed && !(o.vehicle.route !== st.route && standsForBody(o, self, reach))",
+   "zamiana": "behind < out.allowed"
+  },
+  {
+   "nazwa": "bez cofnięcia ograniczenia na skrzyżowaniu: stoi dla nas",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": " + CROSS_MARGIN) && !standsForBody(o, self, reach);",
+   "zamiana": " + CROSS_MARGIN);"
+  },
+  {
+   "nazwa": "bez cofnięcia ograniczenia na skrzyżowaniu: drogi się nie spotykają",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "const held = crossing < out.allowed && waysMeet(mine(), wayAhead(o, CROSS_LOOK, -o.vehicle.half.l), st.half.w + o.vehicle.half.w + CROSS_MARGIN) && ",
+   "zamiana": "const held = crossing < out.allowed && "
+  },
+  {
+   "nazwa": "bez reguły nadwozia po skrzyżowaniu",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "hold(out, held ? crossing : giveWayToBody(self, o, reach, false, reachOf(o), () => heldAtCrossing(o, self)));",
+   "zamiana": "hold(out, crossing);"
+  },
+  {
+   "nazwa": "bez heldAtCrossing",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "reachOf(o), () => heldAtCrossing(o, self))",
+   "zamiana": "reachOf(o))"
+  },
+  {
+   "nazwa": "remis na skrzyżowaniu bez id: oba ustępują",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "<= CROSS_MARGIN && o.id < self.id)",
+   "zamiana": "<= CROSS_MARGIN)"
+  },
+  {
+   "nazwa": "remis na skrzyżowaniu bez id: żaden nie ustępuje",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": " || (Math.abs(theirs - mine) <= CROSS_MARGIN && o.id < self.id)",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "remis na skrzyżowaniu: wyższe id pierwsze",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "o.id < self.id)",
+   "zamiana": "o.id > self.id)"
+  },
+  {
+   "nazwa": "stojący w kolejce za nim nie zwalnia (G-999)",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "if (queued && met.b > 0",
+   "zamiana": "if (false && met.b > 0"
+  },
+  {
+   "nazwa": "poprzednik stojący dla nas trzyma (G-1640)",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "if (fwd === null || (o.vehicle.route !== st.route && standsForBody(o, self, reach))) continue;",
+   "zamiana": "if (fwd === null) continue;"
+  },
+  {
+   "nazwa": "pełzanie obok niej zabiera imię gracza",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "creepBy(fwd - st.half.l - BODY, BRAKE), out.player);",
+   "zamiana": "creepBy(fwd - st.half.l - BODY, BRAKE), lat);"
+  },
+  {
+   "nazwa": "pełzanie wyłączone",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "if (passing && b.player && Math.abs(lat) <",
+   "zamiana": "if (false && Math.abs(lat) <"
+  },
+  {
+   "nazwa": "wrak bez ograniczenia",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "wrak bez imienia (nie trąbi, nie objeżdża)",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "hold(out, wreckAllowed(self, o, pose, WRECK_RULES), lat);",
+   "zamiana": "hold(out, wreckAllowed(self, o, pose, WRECK_RULES));"
+  },
+  {
+   "nazwa": "wrak obok nie trzyma na boku",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "      out.beside ??= lat;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "objazd wraku od razu, bez czekania (przechodzi: drive sam pyta o PASS_AFTER, w lookAhead warunek oszczędza pytania)",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "if (passing) out.round",
+   "zamiana": "if (true) out.round",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "auto gracza na pasie niewidoczne",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "  hold(out, roomBeforePlayerCars(ctx, self.position.y, pose, st.half, far, BRAKE, FOLLOW_GAP, SIDE_MARGIN, t));\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "bez fresh po skoku gracza",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "(last === null || flat(focus, last) > 40)",
+   "zamiana": "last === null"
+  },
+  {
+   "nazwa": "bez fresh po wczytaniu",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "(last === null || flat(focus, last) > 40)",
+   "zamiana": "(last !== null && flat(focus, last) > 40)"
+  },
+  {
+   "nazwa": "fresh: próg skoku 20 m",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "flat(focus, last) > 40",
+   "zamiana": "flat(focus, last) > 20"
+  },
+  {
+   "nazwa": "fresh: próg skoku 120 m",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "flat(focus, last) > 40",
+   "zamiana": "flat(focus, last) > 120"
+  },
+  {
+   "nazwa": "auta od najwyższego id",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "a.id - b.id",
+   "zamiana": "b.id - a.id"
+  },
+  {
+   "nazwa": "strzał nie płoszy",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "if (d.kind === \"gunshot\") shots.push(d.at);",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "każdy hałas płoszy",
+   "plik": "packages/sim/src/systems/traffic-system.ts",
+   "tekst": "if (d.kind === \"gunshot\") shots.push(d.at);",
+   "zamiana": "shots.push(d.at);"
+  },
+  {
+   "nazwa": "bez nadrabiania zegara",
+   "plik": "packages/sim/src/systems/traffic-clock.ts",
+   "tekst": "return { behind: behind - gain, dt: dt + gain, slowed: false };",
+   "zamiana": "return { behind, dt, slowed: false };"
+  },
+  {
+   "nazwa": "zegar nie zostaje w tyle",
+   "plik": "packages/sim/src/systems/traffic-clock.ts",
+   "tekst": "behind: Math.min(BEHIND_MAX, behind + dt * (1 - scale))",
+   "zamiana": "behind"
+  },
+  {
+   "nazwa": "pojawia się na oczach",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": "if (!fresh && watched(ctx, player, { x: pose.x, y: focus.y, z: pose.z }, radius)) return;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "pojawia się w ciele",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": " || !clearOfBodies(ctx, pose, v.vehicle.half, v.vehicle.v, t)) return;",
+   "zamiana": ") return;"
+  },
+  {
+   "nazwa": "pojawia się w aucie gracza",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": "if (!clearOfCars(ctx, v.position.y, pose, v.vehicle.half, v.vehicle.v, BRAKE, STOP_GAP, SIDE_MARGIN, t)) return;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "pojawia się tam, gdzie ciasno",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": "if (crowded(live, plan.route, s, lane)) return;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "pojawia się za późno na hamowanie",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": "if (tooLateFor(live, v) || ",
+   "zamiana": "if ("
+  },
+  {
+   "nazwa": "ląduje na rozkładzie na oczach",
+   "plik": "packages/sim/src/systems/traffic-spawn.ts",
+   "tekst": "if (watched(ctx, player, v.position, radius) || !freeFor",
+   "zamiana": "if (!freeFor"
+  },
+  {
+   "nazwa": "syrena nie zwalnia ani nie spycha",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "if (pull) want = Math.min(want, pull.cap);",
+   "zamiana": "if (pull) return;"
+  },
+  {
+   "nazwa": "patrol płoszy się strzałem",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "!st.panic && !st.patrol && shots",
+   "zamiana": "!st.panic && shots"
+  },
+  {
+   "nazwa": "patrol jedzie szybciej, niż pozwala mu obserwacja",
+   "plik": "packages/sim/src/systems/traffic-drive.ts",
+   "tekst": "  if (st.patrol) want = Math.min(want, st.patrol.cap);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "wrak obok drogi nadpisuje gracza",
+   "plik": "packages/sim/src/systems/traffic-yield.ts",
+   "tekst": "out.beside ??= lat;",
+   "zamiana": "out.beside = lat;",
+   "testy": [
+    "packages/sim/test/traffic-near.test.ts"
+   ]
+  }
+ ]
+}
