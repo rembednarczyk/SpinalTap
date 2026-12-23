@@ -6017,6 +6017,24 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: e2e
 
+### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
+- Ważność: S3 · Zasięg: wszystkie postacie z plików VRoid
+- Opis: Próba KTX2: próbniki w plikach VRM mają filtr LINEAR, więc gra nie tworzy mipmap. Miara migotania przy ruchu kamery z 10 m: 5,22 w dzień, 3,41 w nocy, tak samo dla PNG, ASTC i BC7. Mipmapy to ok. 1/3 pamięci więcej (z KTX2 ok. 19 MiB na obsadę). Do obejrzenia w grze.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2040 Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
+- Ważność: S4 · Zasięg: packages/engine/test/model-textures.test.ts, ADR-0076
+- Opis: 299,0 MiB z testu to w karcie 224,25 MiB. Limit 300 MiB jest przez to ostrzejszy, niż zakładano. Rozstrzygnąć razem z włączeniem KTX2 i decyzją o mipmapach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
+- Ważność: S4 · Zasięg: menu, pamięć karty graficznej
+- Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
