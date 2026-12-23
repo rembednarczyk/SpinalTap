@@ -17,7 +17,7 @@ const PLAYER: BootParams = {
   telemetry: false,
   models: "./models/manifest.json",
   look: null,
-  ktx2: false,
+  textures: null,
   crowdTrial: null,
   recordedAudio: true,
 };
@@ -63,9 +63,20 @@ describe("bootParams", () => {
     expect(bootParams("?models=").models).toBe("");
   });
 
-  it("compresses the characters' textures for ktx2 alone (ADR-0076)", () => {
-    expect(bootParams("?tekstury=ktx2")).toEqual({ ...PLAYER, ktx2: true });
-    for (const none of ["?tekstury=", "?tekstury=png", "?ktx2"]) expect(bootParams(none).ktx2).toBe(false);
+  it("takes the characters' textures the address names and leaves the rest to the settings (ADR-0076)", () => {
+    expect(bootParams("?tekstury=ktx2")).toEqual({ ...PLAYER, textures: "light" });
+    expect(bootParams("?tekstury=zwykle")).toEqual({ ...PLAYER, textures: "standard" });
+    for (const none of ["?tekstury=", "?tekstury=png", "?tekstury=constructor", "?ktx2"]) expect(bootParams(none).textures, none).toBeNull();
+  });
+
+  it("measures the crowd trial on today's textures unless the address names others, so the measurements compare", () => {
+    for (const trial of ["proba", "proba,46,panel", "panel"]) {
+      expect(bootParams(`?tlum=${trial}`).textures, trial).toBe("standard");
+      expect(bootParams(`?tlum=${trial}&tekstury=png`).textures, trial).toBe("standard");
+      expect(bootParams(`?tlum=${trial}&tekstury=ktx2`).textures, trial).toBe("light");
+    }
+    // A mistyped variant is the player's game, with the player's textures.
+    expect(bootParams("?tlum=probka").textures).toBeNull();
   });
 
   it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
@@ -93,7 +104,7 @@ describe("bootParams", () => {
   it("reads the crowd trial's variants (T0, `?tlum=`), each on its own seed and in control from the start", () => {
     const trial = (value: string) => bootParams(`?tlum=${value}`).crowdTrial;
     const plain = { people: "quality", shadow: true, outline: true, panel: false };
-    expect(bootParams("?tlum=proba")).toEqual({ ...PLAYER, seed: 3, wake: false, crowdTrial: plain });
+    expect(bootParams("?tlum=proba")).toEqual({ ...PLAYER, seed: 3, wake: false, textures: "standard", crowdTrial: plain });
     expect(bootParams("?tlum=proba&seed=8").seed).toBe(8);
     expect(trial("proba,46")).toEqual({ ...plain, people: 46 });
     expect(trial("proba,128")).toEqual({ ...plain, people: 128 });

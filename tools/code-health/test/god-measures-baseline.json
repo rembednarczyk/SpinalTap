@@ -12,16 +12,16 @@
   "interfaceFields": {
     "packages/sim/src/world/components/entity.ts#Entity": 78,
     "packages/engine/src/renderer/character-rig.ts#CharacterRig": 68,
-    "packages/ui/src/store/ui-vm.ts#SettingsVm": 47,
+    "packages/ui/src/store/ui-vm.ts#SettingsVm": 43,
     "packages/app/src/debug-api.ts#DebugApi": 36,
     "packages/engine/src/renderer/mapcity/facade-frame.ts#MapBuilding": 30,
     "packages/app/src/controllers/compose.ts#Controllers": 29,
-    "packages/sim/src/world/context.ts#SessionState": 27,
     "packages/core/src/ports/types.ts#Transform": 27,
+    "packages/sim/src/world/context.ts#SessionState": 27,
     "packages/sim/src/world/vehicle/state.ts#CarState": 26
   },
   "moduleLines": {
-    "packages/app/src/main.tsx": 164
+    "packages/app/src/main.tsx": 154
   },
   "imports": {
     "tools/osm-import/src/generate.ts": 57,

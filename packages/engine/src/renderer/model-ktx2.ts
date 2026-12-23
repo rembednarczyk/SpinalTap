@@ -4,8 +4,8 @@ import { fetchModelBytes } from "./model-fetch";
 import { readGlbJson } from "./vrm-meta";
 
 /**
- * The character files with their textures compressed in the graphics card (`?tekstury=ktx2`, the trial before ADR-0076
- * stage 5b): KTX2 in UASTC, which the card keeps as blocks of 4 × 4 texels (ASTC on a phone, BC7 on a computer), a
+ * The character files with their textures compressed in the graphics card (the player's setting or `?tekstury=ktx2`,
+ * ADR-0076): KTX2 in UASTC, which the card keeps as blocks of 4 × 4 texels (ASTC on a phone, BC7 on a computer), a
  * quarter of today's RGBA8. The files lie in a `ktx2/` folder beside today's (`pnpm wypiek:ktx2`), and whatever goes
  * wrong with one, the game takes today's file and says so in the console.
  */

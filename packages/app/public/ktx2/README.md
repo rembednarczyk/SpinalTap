@@ -1,6 +1,6 @@
 # Dekoder tekstur KTX2
 
-Pliki do `?tekstury=ktx2` (ADR-0076, próba przed 5b). Bez tego parametru gra ich nie pobiera. Babylon domyślnie bierze je z cdn.babylonjs.com, gra podaje mu ten katalog.
+Pliki do lżejszych tekstur postaci (ustawienie „Tekstury postaci” albo `?tekstury=ktx2`, ADR-0076). Przy zwykłych teksturach gra ich nie pobiera. Babylon domyślnie bierze je z cdn.babylonjs.com, gra podaje mu ten katalog.
 
 - `decoder.js`: `@babylonjs/ktx2decoder` 9.32.0 złożony w jeden skrypt z globalną `KTX2DECODER`.
 - `uastc_astc.wasm`, `uastc_bc7.wasm`: transkodery Khronos Universal Texture Transcoders z tej samej paczki.
