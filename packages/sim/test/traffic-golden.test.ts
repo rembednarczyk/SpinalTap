@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { createTrafficSystem } from "../src/systems/traffic-system";
 import { tenOClock } from "./police-crew-scene";
 import { RUSH, bendPairs, comings, crossingPairs, eight, herCar, inHerWay, loaded, passersBy, patrol, rampAndRing, shots, siren, slowed, wreckNarrow, wreckTwoLanes } from "./traffic-golden-scenes";
 import type { Golden } from "./traffic-trace";
@@ -40,7 +41,9 @@ const SEEDS = [1] as const;
 // A new game costs a second or two, a load a fraction: made once, before the tests' clocks start.
 beforeAll(() => void [eight(), tenOClock()]);
 
-describe("the traces of the street's traffic (ADR-0133, H5)", () => {
+// The system by its own file, not the package's index: that is a hub `test:related` stops at, and a change to a module of the
+// traffic would run no scene here.
+describe(`the traces of the street's ${createTrafficSystem().name} (ADR-0133, H5)`, () => {
   for (const [name, scene] of Object.entries(SCENES))
     for (const seed of SEEDS)
       it(`${name} (seed ${seed})`, () => {

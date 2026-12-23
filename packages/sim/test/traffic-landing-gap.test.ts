@@ -17,7 +17,7 @@ import { carAt, teleportPlayer } from "./helpers";
 
 type V = Entity & { vehicle: NonNullable<Entity["vehicle"]> };
 
-/** The traffic's numbers (`traffic-system.ts`, `traffic-headway.ts`): the gaps at rest, braking and the reaction. */
+/** The traffic's numbers (`traffic-yield.ts`, `traffic-headway.ts`): the gaps at rest, braking and the reaction. */
 const FOLLOW_GAP = 2.2;
 const STOP_GAP = 1.2;
 const BRAKE = 6;
