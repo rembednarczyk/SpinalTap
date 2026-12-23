@@ -147,6 +147,7 @@ Wynik próby (23.12, `?tekstury=ktx2`, `pnpm wypiek:ktx2`):
 - **Czas:** wczytanie siedmiu plików jeden po drugim 4,3 → 4,0 s (ASTC) i 3,5 → 2,9 s (BC7) pod SwiftShaderem, z tego transkodowanie 0,3–0,4 s w wątku roboczym. Na telefonie nie zmierzone.
 - **Obraz:** osiem twarzy w zbliżeniu, 99% pikseli różni się najwyżej o 5/255, bez bloków, pasów i poszarpanych rzęs. Zmieniają się pojedyncze piksele na krawędziach włosów.
 - **Osiem postaci naraz** (podgląd, po 5 przebiegów na przemian, load ok. 4), mediana: PNG 4,79 s, BC7 3,96 s, ASTC 4,30 s; najdłuższy BC7 4,60 s. Jeden wcześniejszy przebieg BC7 po 140,7 s się nie powtórzył.
+- **Telefon użytkownika (23.12):** KTX2 wczytuje się i działa; obsada 195,3 → 48,8 MiB, wszystkie tekstury na Rynku 371,5 → 199,9 MiB, średnia klatka bez zmian (31,1 ms). Do włączenia dla wszystkich brakuje oceny twarzy i włosów na telefonie.
 - **Utrata kontekstu WebGL** (podgląd, trzy postacie, `WEBGL_lose_context`): obraz wraca taki jak przed utratą. Tekstury postaci są w karcie po 0,5 s z PNG i po 0,2–0,3 s z KTX2, czyli nie gorzej niż dziś.
 - **Pliki w repozytorium:** 42,0 MiB w `public/models/ktx2`, pobierane tylko z parametrem. `raport.json` ma skrót pliku źródłowego, a `packages/app/test/ktx2-models.test.ts` pada, gdy `.vrm` zmieni się bez `pnpm wypiek:ktx2`.
 - **ETC1S dla ubrań odrzucone:** pliki 6–9 razy mniejsze, ale w karcie tyle samo, 39 dB zamiast 54 dB i dodatkowy transkoder 0,5 MB.

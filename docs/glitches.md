@@ -6041,6 +6041,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine (renderer)
 - Próba ?tlum= przenosi postać na Rynek dopiero po starcie gry (crowd-trial.ts), więc rozgrzewka startu odbyła się w innym miejscu; w zwykłej grze zacięcie może być mniejsze albo wypaść gdzie indziej. Do sprawdzenia także dojście na Rynek pieszo i szybka podróż.
+- Pomiar 23.12 ze 128 osobami próby: klatka 468 ms przy nieruchomej kamerze (użytkownik potwierdza), więc sam obrót nie tłumaczy wszystkich zacięć. W wariantach bez tłumu, z 46 osobami i z KTX2 najdłuższa klatka w oknie to 52, 65 i 54 ms, z dzisiejszym tłumem 141 ms.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
