@@ -45,7 +45,7 @@ const each = (visit: (c: Planned, w: Wall, blocks: readonly Block[], front: numb
 };
 const say = (c: FrontCase, b: Block): string => `${c.d.id} ${b.part} u ${b.u0.toFixed(2)}..${b.u1.toFixed(2)} y ${b.y0.toFixed(2)}..${b.y1.toFixed(2)} out ${b.to.toFixed(2)}`;
 /** What a crown over the eave is made of (`crown.ts`): one piece of iron or stucco grows out of another. */
-const CROWN = new Set(["arcade", "ball", "coping", "cresting", "cross", "crown-block", "crown-curb", "crown-panel", "crown-plate", "crown-post", "crown-rail", "crown-rib", "ember", "fan", "gable", "herbs", "leaf", "mast", "pedestal-top", "roof-sheet", "tank", "turbine"]);
+const CROWN = new Set(["arcade", "arch-light", "ball", "coping", "cresting", "cross", "crown-block", "crown-curb", "crown-panel", "crown-plate", "crown-post", "crown-rail", "crown-rib", "ember", "fan", "gable", "herbs", "leaf", "line", "mast", "pedestal-top", "rim", "rivet", "roof-sheet", "rust", "tank", "turbine", "vase"]);
 const triangles = (s: MeshSink): number => s.indices.length / 3;
 
 describe("the frames round the windows (ADR-0143, P3a)", () => {

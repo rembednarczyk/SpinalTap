@@ -1,4 +1,4 @@
-import type { Rgba } from "../../mesh-sink";
+import { DRESS_FLAG, type Rgba, hexColor } from "../../mesh-sink";
 import type { FrontColors } from "./family";
 import type { Corner, Front } from "./front";
 
@@ -23,6 +23,13 @@ export const BACK = -0.3;
 /** How far out its front goes; its slabs a little more. Less than a balcony, over the cornice that carries it. */
 export const FACE = 0.28;
 
+/** How far off what it lies on a lit strip stands (m): past what a depth buffer confuses from across the street. */
+export const LIFT = 0.015;
+/** The line of light along the top of a crown: its height (m). */
+export const LINE = 0.06;
+/** The sky's cold light on a block's edge, lit so that it is seen where no lamp of the street reaches. */
+export const RIM_LIGHT: Rgba = hexColor("#5a6d99", DRESS_FLAG.lit);
+
 /** A dimmed colour, its flag kept: the glow that dies up a slit. */
 export const dim = (c: Rgba, by: number): Rgba => [c[0] * by, c[1] * by, c[2] * by, c[3]];
 
@@ -44,6 +51,9 @@ export const ring = (fr: Front, part: string, u: number, y: number, r0: number, 
   fr.keep(part, u - r, u + r, y - r, y + r, out - 0.005, out, color[3] === 0);
 };
 
+/** A line of light on the front of a slab whose top is at `y` and which stands out to `out`. */
+export const edgeLine = (fr: Front, u0: number, u1: number, y: number, out: number, color: Rgba): void => fr.box("line", u0, u1, y - LINE, y, out + LIFT, color, { from: out, faces: "" });
+
 /** An upright tube round (`u`, `out`), its sides alone; `r1` for a cone. */
 export const tube = (fr: Front, part: string, u: number, out: number, r: number, y0: number, y1: number, color: Rgba, n = 6, r1 = r): void => {
   const at = (k: number, y: number, q: number): Corner => [u + q * Math.sin((2 * Math.PI * k) / n), y, out + q * Math.cos((2 * Math.PI * k) / n)];
@@ -61,8 +71,11 @@ const WAVE: readonly (readonly [number, number])[] = [[0.5, 0], [0.5, 0.2], [0.4
 /** The stucco along a gable's edge (m). */
 export const RIM = 0.2;
 
-/** The neon tube along a gable's rim: from and to which share of the rim, and how far off it: the gable reads on a black sky by it. */
-const NEON = { from: 0.35, to: 0.65, off: 0.012 } as const;
+/** The neon tube along a gable's rim: from and to which share of the rim: the gable reads on a black sky by it. */
+const NEON = { from: 0.35, to: 0.65 } as const;
+
+/** The neon's own light on the plaster beside the tube, inside the rim: how wide (m) and how strong. */
+const SPILL = { wide: 0.14, by: 0.3 } as const;
 
 /** A wavy gable from `u0` to `u1`, `high` over `y`: the wall's plaster set back in a rim of stucco, and a back for the roofs. */
 export const gable = (e: Edge, u0: number, u1: number, y: number, high: number): void => {
@@ -76,18 +89,26 @@ export const gable = (e: Edge, u0: number, u1: number, y: number, high: number):
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     return [u + ((q[1] - p[1]) / l) * RIM, Math.max(y, v - ((q[0] - p[0]) / l) * RIM)] as const;
   });
+  // Its back in a third of the points.
+  const behind = pts.filter((_, i) => i === 1 || i === pts.length - 2 || i % 3 === 0).slice(1, -1);
+  for (let i = 0; i + 1 < behind.length; i++) {
+    const [[a, ya], [b, yb]] = [behind[i]!, behind[i + 1]!];
+    fr.face([[a, y, BACK], [b, y, BACK], [b, yb, BACK], [a, ya, BACK]], [0, 0, -1], e.wall);
+  }
   for (let i = 0; i + 1 < pts.length; i++) {
     const [[a, ya], [b, yb]] = [pts[i]!, pts[i + 1]!];
     fr.face([[a, ya, BACK], [b, yb, BACK], [b, yb, FACE], [a, ya, FACE]], [ya - yb, b - a, 0], colors.stucco);
     if (b - a > 1e-6) {
       fr.face([[a, y, field], [b, y, field], [b, yb, field], [a, ya, field]], [0, 0, 1], e.wall);
-      fr.face([[a, y, BACK], [b, y, BACK], [b, yb, BACK], [a, ya, BACK]], [0, 0, -1], e.wall);
       fr.keep("gable", a, b, y, Math.max(ya, yb), BACK, FACE);
     }
     const [[c, yc], [d, yd]] = [inner[i]!, inner[i + 1]!];
     fr.face([[a, ya, FACE], [b, yb, FACE], [d, yd, FACE], [c, yc, FACE]], [0, 0, 1], colors.stucco);
     if (i === 0 || i === pts.length - 2) continue;
-    const on = ([p, q]: readonly [number, number], [r, t]: readonly [number, number], k: number): Corner => [p + (r - p) * k, q + (t - q) * k, FACE + NEON.off];
+    // Straight down from the rim's inner edge: where the wave runs steep it narrows to nothing, as light would past a corner.
+    const [ye, yf] = [Math.max(yc - SPILL.wide, y), Math.max(yd - SPILL.wide, y)];
+    if (d > c + 1e-6) fr.face([[c, ye, field + LIFT], [d, yf, field + LIFT], [d, yd, field + LIFT], [c, yc, field + LIFT]], [0, 0, 1], dim(colors.glow, SPILL.by));
+    const on = ([p, q]: readonly [number, number], [r, t]: readonly [number, number], k: number): Corner => [p + (r - p) * k, q + (t - q) * k, FACE + LIFT];
     fr.face([on(pts[i]!, inner[i]!, NEON.from), on(pts[i + 1]!, inner[i + 1]!, NEON.from), on(pts[i + 1]!, inner[i + 1]!, NEON.to), on(pts[i]!, inner[i]!, NEON.to)], [0, 0, 1], colors.glow);
   }
 };

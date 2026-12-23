@@ -4,13 +4,15 @@ import { type FacadeFrame, type Wall, frameWallMeta } from "../src/renderer/mapc
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { hashes } from "../src/renderer/mapcity/facade2077/capsule";
 import { crownOf } from "../src/renderer/mapcity/facade2077/crown";
+import { ARCH } from "../src/renderer/mapcity/facade2077/crown-iron";
 import { RIM } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
 import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
-import { STORY } from "../src/renderer/mapcity/facade2077/story";
+import { FLUE_TOP, STORY } from "../src/renderer/mapcity/facade2077/story";
 import { openBay } from "../src/renderer/mapcity/facade2077/story-parts";
+import { streetVents } from "../src/renderer/screen-fx";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { shaderGlass } from "./facade-glass-mask";
 import { type FrontCase, clinicCell } from "./facade2077-fixture";
@@ -33,7 +35,7 @@ const far = (f: FacadeFrame): { readonly blocks: readonly Block[]; readonly sink
 const front = (f: FacadeFrame): Wall => f.walls.filter((w) => isFront(f, w)).reduce((a, b) => (b.length > a.length ? b : a));
 const find = (id: string): FrontCase => clinicCell().fronts.find((c) => c.d.id === id)!;
 /** What stands over the eave, and its heights over the ground floor. */
-const over = (c: FrontCase, blocks: readonly Block[]): Block[] => blocks.filter((b) => b.y0 >= c.f.eave - c.f.b.base - 0.35 && !["cornice", "flue", "bracket", "fin", "glow"].includes(b.part));
+const over = (c: FrontCase, blocks: readonly Block[]): Block[] => blocks.filter((b) => b.y0 >= c.f.eave - c.f.b.base - 0.35 && !["cornice", "flue", "bracket", "fin", "glow", "line"].includes(b.part));
 const topOf = (c: FrontCase): number => c.f.top - c.f.b.base;
 const highest = (blocks: readonly Block[]): number => Math.max(...blocks.map((b) => b.y1));
 
@@ -56,6 +58,11 @@ const outline = (c: FrontCase, sink: MeshSink): number[] => {
   }
   return line;
 };
+/** How high each crown stands over its roof (m): in numbers of its own, for the design's are what it checks. */
+const HIGH: Readonly<Record<string, readonly [number, number]>> = {
+  w67499295: [3.4, 4], w67499280: [1.9, 2.4], w67499283: [1.3, 1.7], w67499274: [1.3, 1.8], w67499276: [1.2, 1.5], w67499277: [0.8, 0.95], w67499278: [2, 2.6],
+  w67498732: [1.9, 2.4], w67504364: [1.1, 1.5], w66330642: [2.1, 2.6], w66330644: [3.1, 3.7], w66330638: [2.2, 2.8], w67498760: [2.3, 2.8], r1156579: [0.8, 0.95],
+};
 const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((s, y, i) => s + Math.abs(y - (b[i] ?? 0)), 0) / a.length;
 
 describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
@@ -64,11 +71,12 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       const own = over(c, near(c).blocks);
       expect(own.length, c.d.id).toBeGreaterThan(3);
       expect(highest(own) - (c.f.eave - c.f.b.base), c.d.id).toBeGreaterThan(0.85);
-      const crown = crownOf(c.d);
-      if (crown.kind === "comb") expect(highest(own) - (c.f.eave - c.f.b.base), c.d.id).toBeCloseTo(crown.high + 0.03, 1);
+      const [least, most] = HIGH[c.d.id]!;
+      expect(highest(own) - topOf(c), c.d.id).toBeGreaterThanOrEqual(least);
+      expect(highest(own) - topOf(c), c.d.id).toBeLessThanOrEqual(most);
       for (const b of own) {
         // On its own wall's edge: before what stands on the roof (P3b's towers), and no balcony of its own.
-        if (b.part !== "tank" && b.part !== "turbine") expect(b.from, `${c.d.id} ${b.part}`).toBeGreaterThanOrEqual(-0.45);
+        if (!["tank", "turbine", "vase"].includes(b.part)) expect(b.from, `${c.d.id} ${b.part}`).toBeGreaterThanOrEqual(-0.45);
         expect(b.to, `${c.d.id} ${b.part}`).toBeLessThanOrEqual(0.5);
         expect(b.u0, `${c.d.id} ${b.part}`).toBeGreaterThan(-0.2);
         expect(b.u1, `${c.d.id} ${b.part}`).toBeLessThan(front(c.f).length + 0.2);
@@ -126,28 +134,83 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       expect(wide, id).toBeGreaterThanOrEqual(0.7);
       expect(wide, id).toBeLessThanOrEqual(1.3);
     }
+    expect(ARCH.light).toBeGreaterThanOrEqual(0.04);
+    expect(ARCH.light).toBeLessThanOrEqual(0.1);
     expect(RIM).toBeGreaterThanOrEqual(0.15);
     expect(RIM).toBeLessThanOrEqual(0.35);
   });
 
-  it("burn in the foot of a comb alone, 25 to 30 cm up its slits", () => {
+  it("burn in the foot of a comb alone, under 30 cm up its slits, all of it over the cornice as seen from the street", () => {
     let slits = 0;
     for (const c of clinicCell().fronts.filter((x) => x.d.family === "comb")) {
       const { blocks } = near(c);
       const embers = blocks.filter((b) => b.part === "ember");
       const curb = Math.max(...blocks.filter((b) => b.part === "crown-curb").map((b) => b.y1));
       expect(embers.length, c.d.id).toBeGreaterThan(3);
-      expect(Math.min(...embers.map((b) => b.y0))).toBeCloseTo(curb, 6);
-      expect(highest(embers) - curb).toBeGreaterThanOrEqual(0.25 - 1e-9);
-      expect(highest(embers) - curb).toBeLessThanOrEqual(0.3);
-      // Deep in the comb: the fins stand before it, a third of their height at most glows.
+      const [low, high] = [Math.min(...embers.map((b) => b.y0)), highest(embers)];
+      expect(high - curb).toBeGreaterThanOrEqual(0.22);
+      expect(high - curb).toBeLessThanOrEqual(0.3);
+      expect(high - low).toBeGreaterThanOrEqual(0.15);
+      expect(high - low).toBeLessThanOrEqual(0.25);
+      // From ten metres across the street, over the cornice's edge: nothing glows under that line, and no higher than it needs.
+      const cornice = blocks.filter((b) => b.part === "cornice").reduce((a, b) => (b.y1 > a.y1 ? b : a));
+      const out = embers[0]!.to;
+      const seen = cornice.y1 + ((cornice.to - out) * (cornice.y1 - 1.6)) / (10 - cornice.to);
+      expect(low, c.d.id).toBeGreaterThan(seen - 0.02);
+      expect(low, c.d.id).toBeLessThan(seen + 0.25);
+      // Between the fins, not deep behind them: seen aslant along the street too.
       const fins = blocks.filter((b) => b.part === "crown-rib");
       slits += fins.length;
-      for (const e of embers) expect(e.to).toBeLessThan(fins[0]!.to - 0.1);
-      expect(highest(embers) - curb).toBeLessThan((highest(fins) - curb) / 2.5);
-      for (const r of fins) expect(r.u1 - r.u0).toBeGreaterThanOrEqual(0.08);
+      for (const e of embers) {
+        expect(e.to).toBeLessThan(fins[0]!.to - 0.04);
+        expect(e.to).toBeGreaterThan(fins[0]!.to - 0.16);
+        for (const r of fins) expect(Math.min(e.u1, r.u1) - Math.max(e.u0, r.u0), "a fin before the embers").toBeLessThan(0.01);
+      }
+      expect(high - curb).toBeLessThan((highest(fins) - curb) / 2);
+      for (const r of fins) {
+        expect(r.u1 - r.u0).toBeGreaterThanOrEqual(0.12);
+        expect(r.u1 - r.u0).toBeLessThanOrEqual(0.2);
+      }
+      const gaps = fins.slice(1).map((r, i) => r.u0 - fins[i]!.u1).filter((g) => g > 0);
+      expect(Math.min(...gaps)).toBeGreaterThan(0.35);
+      expect(Math.min(...gaps)).toBeLessThan(0.65);
     }
-    expect(slits).toBeGreaterThan(40);
+    expect(slits).toBeGreaterThan(30);
+  });
+
+  it("wear a thin line of light along the top, off its slab by more than a depth buffer mixes up, on the phone too", () => {
+    for (const c of clinicCell().fronts) {
+      const kind = crownOf(c.d).kind;
+      for (const lite of [false, true]) {
+        const { blocks, sink } = near(c, lite);
+        const lines = blocks.filter((b) => b.part === "line");
+        if (kind !== "iron" && c.d.id !== "w67499274") expect(lines.length, `${c.d.id} ${lite}`).toBeGreaterThan(0);
+        for (const b of [...lines, ...blocks.filter((x) => ["rim", "ember", "arch-light"].includes(x.part))]) {
+          expect(b.to - b.from, b.part).toBeGreaterThanOrEqual(0.01);
+          expect(b.to - b.from, b.part).toBeLessThan(0.05);
+        }
+        for (const b of lines) {
+          expect(b.y1 - b.y0).toBeGreaterThanOrEqual(0.04);
+          expect(b.y1 - b.y0).toBeLessThanOrEqual(0.08);
+        }
+        if (kind !== "gable" || lite) continue;
+        // A gable's tube has no block of its own: the farthest out of its lit corners, before the rim.
+        const { a, nx, nz } = front(c.f);
+        const outs = Array.from({ length: sink.vertexCount }, (_, i) => i)
+          .filter((i) => sink.colors[i * 4 + 3] === 0 && sink.positions[i * 3 + 1]! > c.f.eave + 1.2)
+          .map((i) => (sink.positions[i * 3]! - a.x) * nx + (sink.positions[i * 3 + 2]! - a.z) * nz);
+        const rim = Math.max(...blocks.filter((b) => b.part === "gable").map((b) => b.to));
+        expect(Math.max(...outs) - rim, c.d.id).toBeGreaterThanOrEqual(0.01);
+        expect(Math.max(...outs) - rim, c.d.id).toBeLessThan(0.05);
+      }
+    }
+  });
+
+  it("throw no shade on the parapet from a phone's coping: it stands close to the wall", () => {
+    const coping = near(find("w67499278"), true).blocks.filter((b) => b.part === "coping");
+    expect(coping).toHaveLength(1);
+    expect(coping[0]!.to).toBeGreaterThan(0.03);
+    expect(coping[0]!.to).toBeLessThan(0.12);
   });
 
   it("light a fiftieth of the front at most, by the mesh's own lit faces, and edge every gable in neon", () => {
@@ -224,7 +287,16 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     const { blocks } = near(c);
     const flue = blocks.filter((b) => b.part === "flue");
     expect(Math.min(...flue.map((b) => b.y0))).toBeGreaterThan(c.f.ground + 0.3);
-    expect(highest(flue) - topOf(c)).toBeCloseTo(STORY[c.d.id]!.flue!.over, 6);
+    // Over the sheets and the turbines, no chimney of a factory; the steam starts at its cowl (`streetVents`).
+    expect(highest(flue) - topOf(c)).toBeGreaterThan(2.2);
+    expect(highest(flue) - topOf(c)).toBeLessThan(3);
+    const w = front(c.f);
+    const mid = flue.reduce((a, b) => (b.y1 > a.y1 ? b : a));
+    const [u, out] = [(mid.u0 + mid.u1) / 2, (mid.from + mid.to) / 2];
+    expect(Math.hypot(w.a.x + ((w.b.x - w.a.x) * u) / w.length + w.nx * out - FLUE_TOP.x, w.a.z + ((w.b.z - w.a.z) * u) / w.length + w.nz * out - FLUE_TOP.z)).toBeLessThan(0.1);
+    expect(Math.abs(FLUE_TOP.y - c.f.b.base - highest(flue))).toBeLessThan(0.2);
+    expect(streetVents(true).length - streetVents(false).length).toBe(1);
+    expect(streetVents(true).at(-1)!.at).toBe(FLUE_TOP);
     // Past the cornice, within a balcony's reach; as thick as a kitchen's, not a drainpipe's.
     const pipe = flue.reduce((a, b) => (b.y1 - b.y0 > a.y1 - a.y0 ? b : a));
     expect(pipe.from).toBeGreaterThan(Math.max(...blocks.filter((b) => b.part === "cornice").map((b) => b.to)));
@@ -282,16 +354,78 @@ describe("the story buildings' own pieces (ADR-0143, P3a-2)", () => {
     }
   });
 
-  it("wear the clinic's cross lit, over the last field of its comb: beside the sign on the tower behind, over the patroness's bay", () => {
+  it("wear the clinic's cross lit on a dark board of its own, over the last field of its comb and over the patroness's bay", () => {
     const c = find("w67499277");
     const glow = frontColors(c.f, c.d).glow;
     for (const lite of [false, true]) {
-      const lit = near(c, lite).blocks.filter((b) => b.part === "cross" && b.lit);
+      const { blocks } = near(c, lite);
+      const lit = blocks.filter((b) => b.part === "cross" && b.lit);
       expect(lit.length).toBeGreaterThan(1);
-      const middle = (Math.min(...lit.map((b) => b.u0)) + Math.max(...lit.map((b) => b.u1))) / 2;
-      expect(middle).toBeCloseTo((5 / 6) * front(c.f).length, 0);
-      expect(highest(lit) - Math.min(...lit.map((b) => b.y0))).toBeGreaterThan(0.7);
+      const [u0, u1, y0] = [Math.min(...lit.map((b) => b.u0)), Math.max(...lit.map((b) => b.u1)), Math.min(...lit.map((b) => b.y0))];
+      expect((u0 + u1) / 2).toBeCloseTo((5 / 6) * front(c.f).length, 0);
+      expect(highest(lit) - y0).toBeGreaterThan(1);
+      expect(highest(lit) - y0).toBeLessThan(1.4);
+      expect(u1 - u0).toBeCloseTo(highest(lit) - y0, 6);
+      // The board reaches past it all round, and stands on the comb's foot: no cross in the air.
+      const dark = blocks.filter((b) => b.part === "cross" && !b.lit);
+      const board = dark.reduce((a, b) => ((b.u1 - b.u0) * (b.y1 - b.y0) > (a.u1 - a.u0) * (a.y1 - a.y0) ? b : a));
+      for (const past of [u0 - board.u0, board.u1 - u1, y0 - board.y0, board.y1 - highest(lit)]) {
+        expect(past).toBeGreaterThan(0.08);
+        expect(past).toBeLessThan(0.3);
+      }
+      const curb = c.f.eave - c.f.b.base + 0.4;
+      expect(Math.min(...dark.map((b) => b.y0)) - curb).toBeLessThan(0.3);
     }
     expect(glow[1]).toBeGreaterThan(glow[0]);
+  });
+
+  it("keep the posts of the clinic's comb off the city's sign on the tower behind", () => {
+    const c = find("w67499277");
+    const posts = near(c).blocks.filter((b) => b.part === "crown-post").map((b) => (b.u0 + b.u1) / 2 / front(c.f).length);
+    // It is seen over the middle of the comb, a quarter to six tenths along it.
+    expect(posts.filter((s) => s > 0.24 && s < 0.64)).toEqual([]);
+    for (const s of posts) expect(s).toBeLessThan(1);
+    expect(new Set(posts.map((s) => s.toFixed(2))).size).toBe(4);
+  });
+
+  it("are pieces a metre or so big, that read from across the street", () => {
+    const sizes = (id: string, part: string) => near(find(id)).blocks.filter((b) => b.part === part).map((b) => [b.u1 - b.u0, b.y1 - b.y0] as const);
+    const within = (list: readonly number[], least: number, most: number, what: string) => {
+      expect(list.length, what).toBeGreaterThan(0);
+      expect(Math.min(...list), what).toBeGreaterThanOrEqual(least);
+      expect(Math.max(...list), what).toBeLessThanOrEqual(most);
+    };
+    const balls = sizes("w67499274", "ball").filter(([w, h]) => w > 0.7 && h > 0.7);
+    expect(balls).toHaveLength(3);
+    within(balls.map(([w]) => w), 1, 1.5, "the pachinko's balls");
+    for (const id of ["w67499276", "r1156579", "w67499295"]) {
+      within(sizes(id, "turbine").map(([w]) => w).filter((w) => w > 0.6), 0.8, 1.1, `the turbines of ${id}`);
+      within(sizes(id, "roof-sheet").map(([w]) => w).filter((w) => w > 0.2), 1.1, 1.6, `the sheets of ${id}`);
+    }
+    // A patchwork, no plate a storey high and no wall of one height.
+    const sheets = near(find("w67499276")).blocks.filter((b) => b.part === "roof-sheet" && b.u1 - b.u0 > 0.2);
+    expect(new Set(sheets.map((b) => b.y1.toFixed(2))).size).toBeGreaterThanOrEqual(5);
+    within(sizes("w66330642", "herbs").filter(([, h]) => h > 0.3).map(([w]) => w), 0.45, 0.8, "the bundles of herbs, wide");
+    within(sizes("w66330642", "herbs").filter(([, h]) => h > 0.3).map(([, h]) => h), 0.8, 1.4, "the bundles of herbs, long");
+    const vases = near(find("w66330638")).blocks.filter((b) => b.part === "vase");
+    within([Math.max(...vases.map((b) => b.y1)) - Math.min(...vases.map((b) => b.y0))], 0.9, 1.5, "the hotel's vases, high");
+    within([Math.max(...vases.map((b) => b.u1 - b.u0))], 0.7, 1.1, "the hotel's vases, wide");
+    const ends = near(find("w66330638")).blocks.filter((b) => b.part === "crown-block");
+    within([highest(ends) - topOf(find("w66330638"))], 1.2, 1.6, "the hotel's raised ends");
+    // A balustrade at a man's waist between them, its balusters a hand and a half apart.
+    const rail = near(find("w66330638")).blocks.filter((b) => b.part === "crown-rail");
+    within([highest(rail) - topOf(find("w66330638"))], 0.8, 1.2, "the hotel's balustrade");
+    within(sizes("w66330638", "crown-rib").map(([w]) => w), 0.12, 0.25, "its balusters");
+    const at = near(find("w66330638")).blocks.filter((b) => b.part === "crown-rib").map((b) => b.u0);
+    within(at.slice(1).map((u, i) => u - at[i]!), 0.35, 0.8, "the way from baluster to baluster");
+  });
+
+  it("carry Neon Koi's row of arches on over the last window, past the bank's board", () => {
+    const c = find("w66330644");
+    const arches = near(c).blocks.filter((b) => b.part === "arch");
+    expect(arches).toHaveLength(3);
+    const last = arches.reduce((a, b) => (b.u0 > a.u0 ? b : a));
+    expect(last.u1).toBeGreaterThan(20.5);
+    expect(last.u1 - last.u0).toBeGreaterThan(3.5);
   });
 });

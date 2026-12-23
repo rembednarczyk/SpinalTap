@@ -22,7 +22,8 @@ import { rigWithHaze } from "../npr/weather-haze";
 import type { SpeedLines } from "../npr/speed-lines";
 import type { ToonMaterials } from "../npr/toon-material";
 import { type Atmosphere, createSplashes } from "./atmosphere";
-import { SteamVents } from "./steam-vents";
+import { type SteamVent, SteamVents } from "./steam-vents";
+import { FLUE_TOP } from "./mapcity/facade2077/story";
 import { IndoorFade } from "./indoor-fade";
 import { aimShot } from "./aim-point";
 import { noteHit } from "./clips/death-clips";
@@ -100,6 +101,9 @@ const STEAM_LOOKS: readonly { readonly tint: Color4; readonly rate: number }[] =
   { tint: new Color4(0.86, 0.76, 0.6, 0.2), rate: 8 },
 ];
 const STEAM_LOOK = { tint: new Color4(0.78, 0.72, 0.66, 0.22), rate: 10 } as const;
+
+/** The street's vents, and over the ramen's kitchen the flue of its front of 2077 where the fronts are on (ADR-0143). */
+export const streetVents = (facades: boolean): readonly SteamVent[] => [...STEAM_VENTS.map((at, i) => ({ at, ...(STEAM_LOOKS[i] ?? STEAM_LOOK) })), ...(facades ? [{ at: FLUE_TOP, ...STEAM_LOOK }] : [])];
 
 /** The camera's local axes, for the smoke's billboards. */
 const AXES = { right: Vector3.Right(), up: Vector3.Up(), forward: Vector3.Forward() } as const;
@@ -190,7 +194,7 @@ export class ScreenFx {
     this.splashes = stage.options.reference || !tier.splashes ? null : createSplashes(scene, deps.roofOver);
     this.rainWeather = new RainWeather([this.rain?.system, this.splashes?.system].flatMap((s) => (s ? [s] : [])));
     // The street's vents (ADR-0045), steaming near the camera only (`SteamVents`).
-    this.steam = stage.options.reference ? null : new SteamVents(scene, STEAM_VENTS.map((at, i) => ({ at, ...(STEAM_LOOKS[i] ?? STEAM_LOOK) })));
+    this.steam = stage.options.reference ? null : new SteamVents(scene, streetVents(deps.materials.cityLook.facades));
   }
 
   private isCameraTarget(id: EntityId): boolean {

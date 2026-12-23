@@ -113,6 +113,9 @@ const risers = (fr: Front, family: Family, colors: FrontColors): void => {
   }
 };
 
+/** The least share of a window an arch over it spans. */
+const ARCH_SHARE = 0.7;
+
 /** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. */
 const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: Rgba): void => {
   const n = 10;
@@ -179,7 +182,8 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): vo
         fr.box("sheet", a, b, top - 0.14, top - 0.06, 0.1, colors.dark, { from: 0.07 });
       }
     }
-    if (family === "wave" && whole && row) arch(fr, spare[0]![0], spare[0]![1], foot - 0.02, top - 0.1, colors.stucco);
+    // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board.
+    if (family === "wave" && row) for (const [a, b] of spare) if (b - a > ARCH_SHARE * (u1 - u0)) arch(fr, a, b, foot - 0.02, top - 0.1, colors.stucco);
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
   }
 };

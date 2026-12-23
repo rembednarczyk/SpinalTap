@@ -19,7 +19,7 @@ export const planFarFacade2077 = (sink: MeshSink, f: FacadeFrame): readonly Bloc
     if (!g) return [];
     const fr = new Front(sink, f, w, new Taken([]));
     const colors = frontColors(f, d);
-    crownOutline(fr, f, d, colors, g.bay);
+    crownOutline(fr, f, d, colors, g.bay, true);
     if (i === 0 && story?.flue) flue(fr, story.flue, colors, true);
     if (i === 0 && story?.open) openPane(fr, story.open.u);
     return fr.blocks;

@@ -5,16 +5,19 @@
 
 /** What stands on a roof's edge (`crown.ts`); its heights in metres over the cornice (a comb, a gable, iron) or the roof (an attic). */
 export type Crown =
-  /** Fins between posts with spikes; `cross`: a lit one over this field between two posts, from 0. */
-  | { readonly kind: "comb"; readonly high: number; readonly cross?: number }
+  /** Fins between posts with spikes; `posts`: where they stand (shares of the front) if not evenly; `cross`: a lit one over this field between two posts, from 0. */
+  | { readonly kind: "comb"; readonly high: number; readonly posts?: readonly number[]; readonly cross?: number }
   /** A heavy coping with its middle or its ends raised, or three balls on it. */
   | { readonly kind: "attic"; readonly raised: "middle" | "ends" | "balls"; readonly high: number }
   /** Iron arches over a share of the bays, in the middle or at both `ends`; `herbs` dry in them where vines grow on others. */
   | { readonly kind: "iron"; readonly arcade: number; readonly high: number; readonly ends?: true; readonly herbs?: true }
-  /** Steel sheets with turbines by one side (1: the wall's end); a tank and a mast where no tower stands behind. */
-  | { readonly kind: "plant"; readonly side: -1 | 1; readonly tank: boolean }
+  /** Steel sheets with turbines by one side (1: the wall's end), so high over the roof; a tank and a mast where no tower stands behind. */
+  | { readonly kind: "plant"; readonly side: -1 | 1; readonly tank: boolean; readonly turbine: number }
   /** Wavy gables: each one's middle as a share of the front, its width and height. */
   | { readonly kind: "gable"; readonly gables: readonly { readonly at: number; readonly wide: number; readonly high: number }[] };
+
+/** Where the ramen's flue ends in the world (`story-parts.ts`), for the steam over it (`screen-fx.ts`). */
+export const FLUE_TOP = { x: 310.7, y: 15, z: -72.7 } as const;
 
 export interface StoryDesign {
   readonly crown?: Crown;
@@ -32,17 +35,17 @@ export interface StoryDesign {
  * edge for its carp (P4).
  */
 export const STORY: Readonly<Record<string, StoryDesign>> = {
-  // The clinic: the comb in turquoise under its cross, beside the city's sign on the tower behind.
-  w67499277: { crown: { kind: "comb", high: 1.98, cross: 2 } },
+  // The clinic: the comb in turquoise under its cross; its middle posts stand clear of the city's sign on the tower behind.
+  w67499277: { crown: { kind: "comb", high: 1.98, posts: [0, 0.2, 0.69, 1], cross: 2 } },
   // Neon Koi: two gables of a wave, unequal, the carp's room between them; the last window by its corner lit again.
   w66330644: { crown: { kind: "gable", gables: [{ at: 0.128, wide: 4.9, high: 3.4 }, { at: 0.892, wide: 3.9, high: 2.7 }] }, open: { u: 20 } },
   // Ramen: the kitchen's flue up the front.
-  w67499276: { crown: { kind: "plant", side: 1, tank: false }, flue: { u: 0.62, over: 2.6 } },
+  w67499276: { crown: { kind: "plant", side: 1, tank: false, turbine: 1.35 }, flue: { u: 0.62, over: 2.6 } },
   // Kusuri: herbs dry in the iron at both ends of the roof.
   w66330642: { crown: { kind: "iron", arcade: 0.25, high: 2.3, ends: true, herbs: true } },
   // The pachinko: its balls on the attic, its pilasters all from over its neon.
-  w67499274: { crown: { kind: "attic", raised: "balls", high: 0.9 }, pilasters: 5.02 },
-  // Hotel Vanilla: two raised ends and a rail between.
-  w66330638: { crown: { kind: "attic", raised: "ends", high: 0.92 } },
-  r1156579: { crown: { kind: "plant", side: -1, tank: false } },
+  w67499274: { crown: { kind: "attic", raised: "balls", high: 1.62 }, pilasters: 5.02 },
+  // Hotel Vanilla: a vase on each of its two raised ends, and a balustrade between.
+  w66330638: { crown: { kind: "attic", raised: "ends", high: 2.55 } },
+  r1156579: { crown: { kind: "plant", side: -1, tank: false, turbine: 0.92 } },
 };

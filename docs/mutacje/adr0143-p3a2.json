@@ -67,15 +67,15 @@
   {
    "nazwa": "żar x0,5",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "EMBER = { high: 0.25,",
-   "zamiana": "EMBER = { high: 0.125,",
+   "tekst": "core: 0.17, high: 0.27,",
+   "zamiana": "core: 0.09, high: 0.13,",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "żar x3",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "EMBER = { high: 0.25,",
-   "zamiana": "EMBER = { high: 0.75,",
+   "tekst": "core: 0.17, high: 0.27,",
+   "zamiana": "core: 0.17, high: 0.8,",
    "oczekiwanie": "pada"
   },
   {
@@ -108,16 +108,16 @@
   },
   {
    "nazwa": "turbina wyżej niż pomost",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "TURBINE = { high: 0.92,",
-   "zamiana": "TURBINE = { high: 1.4,",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "tank: false, turbine: 0.92 }",
+   "zamiana": "tank: false, turbine: 1.4 }",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "turbina o połowę niższa",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "TURBINE = { high: 0.92,",
-   "zamiana": "TURBINE = { high: 0.46,",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "tank: false, turbine: 0.92 }",
+   "zamiana": "tank: false, turbine: 0.46 }",
    "oczekiwanie": "pada"
   },
   {
@@ -193,22 +193,22 @@
   {
    "nazwa": "żebra grzebienia w połowie szerokości",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "fin: 0.05,",
-   "zamiana": "fin: 0.025,",
+   "tekst": "fin: 0.075,",
+   "zamiana": "fin: 0.0375,",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "krzyż kliniki zgaszony",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "bars(0.07, 0.44, colors.glow, \"\");",
-   "zamiana": "",
+   "tekst": "from + 0.08 + 2 * LIFT, colors.glow, lit);\n  for",
+   "zamiana": "from + 0.08 + 2 * LIFT, colors.dark, lit);\n  for",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "neon szczytu trzy razy szerszy na zewnątrz i w głąb",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
-   "tekst": "NEON = { from: 0.35, to: 0.65,",
-   "zamiana": "NEON = { from: -2, to: 3,",
+   "tekst": "NEON = { from: 0.35, to: 0.65 }",
+   "zamiana": "NEON = { from: -2, to: 3 }",
    "oczekiwanie": "pada"
   },
   {
@@ -220,9 +220,408 @@
   },
   {
    "nazwa": "linia blach świeci na pół metra",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
+   "tekst": "LINE = 0.06;",
+   "zamiana": "LINE = 0.5;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wielki porządek, wysokość w dół",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
-   "tekst": "y - 0.13, y - 0.08, out + 0.02, colors.glow",
-   "zamiana": "y - 0.63, y - 0.08, out + 0.02, colors.glow",
+   "tekst": "raised: \"middle\", high: 1.3",
+   "zamiana": "raised: \"middle\", high: 0.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wielki porządek, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "raised: \"middle\", high: 1.3",
+   "zamiana": "raised: \"middle\", high: 3.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka, wysokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "arcade: 0.72, high: 2.1",
+   "zamiana": "arcade: 0.72, high: 1.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koronka, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "arcade: 0.72, high: 2.1",
+   "zamiana": "arcade: 0.72, high: 6.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Kusuri, wysokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "arcade: 0.25, high: 2.3",
+   "zamiana": "arcade: 0.25, high: 1.15",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Kusuri, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "arcade: 0.25, high: 2.3",
+   "zamiana": "arcade: 0.25, high: 6.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fala, wysokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "wide: 6, high: 3.3",
+   "zamiana": "wide: 6, high: 1.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fala, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "wide: 6, high: 3.3",
+   "zamiana": "wide: 6, high: 9.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Koi, wysokość szczytu w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "wide: 4.9, high: 3.4",
+   "zamiana": "wide: 4.9, high: 1.7",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Koi, wysokość szczytu w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "wide: 4.9, high: 3.4",
+   "zamiana": "wide: 4.9, high: 10.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Pachinko, wysokość kul w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "raised: \"balls\", high: 1.62",
+   "zamiana": "raised: \"balls\", high: 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Pachinko, wysokość kul w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "raised: \"balls\", high: 1.62",
+   "zamiana": "raised: \"balls\", high: 4.8",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Vanilla, wysokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "raised: \"ends\", high: 2.55",
+   "zamiana": "raised: \"ends\", high: 1.7",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Vanilla, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "raised: \"ends\", high: 2.55",
+   "zamiana": "raised: \"ends\", high: 7.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin nad dachem w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "over: 2.6",
+   "zamiana": "over: 1.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komin nad dachem w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "over: 2.6",
+   "zamiana": "over: 7.8",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turbiny Ramen w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "side: 1, tank: false, turbine: 1.35",
+   "zamiana": "side: 1, tank: false, turbine: 0.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turbiny Ramen w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "side: 1, tank: false, turbine: 1.35",
+   "zamiana": "side: 1, tank: false, turbine: 4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "MAST = 3.7",
+   "zamiana": "MAST = 1.85",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "MAST = 3.7",
+   "zamiana": "MAST = 11.1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cokół żaru w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "curb: 0.34",
+   "zamiana": "curb: 0.02",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cokół żaru w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "curb: 0.34",
+   "zamiana": "curb: 1.02",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odsunięcie światła w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
+   "tekst": "LIFT = 0.015",
+   "zamiana": "LIFT = 0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odsunięcie światła w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
+   "tekst": "LIFT = 0.015",
+   "zamiana": "LIFT = 0.06",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "attyka Fali na telefonie w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts",
+   "tekst": "low + 0.16, 0.06, colors.stucco",
+   "zamiana": "low + 0.16, 0.01, colors.stucco",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "attyka Fali na telefonie w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-outline.ts",
+   "tekst": "low + 0.16, 0.06, colors.stucco",
+   "zamiana": "low + 0.16, 0.24, colors.stucco",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "żar za żebrami w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "high: 0.27, out: 0.24",
+   "zamiana": "high: 0.27, out: 0.12",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "żar za żebrami w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "high: 0.27, out: 0.24",
+   "zamiana": "high: 0.27, out: 0.33",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp żeber w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "step: 0.62",
+   "zamiana": "step: 0.31",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odstęp żeber w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "step: 0.62",
+   "zamiana": "step: 1.86",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "krzyż kliniki w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "half: 0.56, arm",
+   "zamiana": "half: 0.28, arm",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "krzyż kliniki w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "half: 0.56, arm",
+   "zamiana": "half: 0.69, arm",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tablica krzyża w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "board: 0.7 }",
+   "zamiana": "board: 0.57 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tablica krzyża w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "board: 0.7 }",
+   "zamiana": "board: 0.95 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turbiny, promień w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "TURBINE = { radius: 0.45 }",
+   "zamiana": "TURBINE = { radius: 0.22 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "turbiny, promień w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "TURBINE = { radius: 0.45 }",
+   "zamiana": "TURBINE = { radius: 0.7 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blachy, szerokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "Math.round(long / 1.3)",
+   "zamiana": "Math.round(long / 0.65)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blachy, szerokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "Math.round(long / 1.3)",
+   "zamiana": "Math.round(long / 2.6)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pęk ziół, długość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-iron.ts",
+   "tekst": "BUNDLE = { long: 1.15",
+   "zamiana": "BUNDLE = { long: 0.57",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pęk ziół, długość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-iron.ts",
+   "tekst": "BUNDLE = { long: 1.15",
+   "zamiana": "BUNDLE = { long: 1.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pęk ziół, szerokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-iron.ts",
+   "tekst": "half: 0.3 }",
+   "zamiana": "half: 0.15 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pęk ziół, szerokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-iron.ts",
+   "tekst": "half: 0.3 }",
+   "zamiana": "half: 0.9 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wazy, wysokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "VASE = { high: 1.2",
+   "zamiana": "VASE = { high: 0.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wazy, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "VASE = { high: 1.2",
+   "zamiana": "VASE = { high: 2.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wazy, promień w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "radius: 0.44 }",
+   "zamiana": "radius: 0.22 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wazy, promień w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "radius: 0.44 }",
+   "zamiana": "radius: 0.8 }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "balustrada, wysokość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "BALUSTRADE = { high: 0.55",
+   "zamiana": "BALUSTRADE = { high: 0.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "balustrada, wysokość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "BALUSTRADE = { high: 0.55",
+   "zamiana": "BALUSTRADE = { high: 1.4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "balustrada, krok w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "rail: 0.12, step: 0.52",
+   "zamiana": "rail: 0.12, step: 0.26",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "balustrada, krok w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown.ts",
+   "tekst": "rail: 0.12, step: 0.52",
+   "zamiana": "rail: 0.12, step: 1.56",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk Koi, próg szerokości w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+   "tekst": "ARCH_SHARE = 0.7",
+   "zamiana": "ARCH_SHARE = 0.01",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk Koi, próg szerokości w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/openings.ts",
+   "tekst": "ARCH_SHARE = 0.7",
+   "zamiana": "ARCH_SHARE = 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło łuku, grubość w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-iron.ts",
+   "tekst": "light: 0.06",
+   "zamiana": "light: 0.01",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło łuku, grubość w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-iron.ts",
+   "tekst": "light: 0.06",
+   "zamiana": "light: 0.4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "środkowe słupki kliniki przed szyldem",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "posts: [0, 0.2, 0.69, 1]",
+   "zamiana": "posts: [0, 0.333, 0.667, 1]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "para bez parametru",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "...(facades ? [{ at: FLUE_TOP, ...STEAM_LOOK }] : [])",
+   "zamiana": "{ at: FLUE_TOP, ...STEAM_LOOK }",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "para obok komina",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/story.ts",
+   "tekst": "FLUE_TOP = { x: 310.7",
+   "zamiana": "FLUE_TOP = { x: 311.7",
    "oczekiwanie": "pada"
   }
  ]
