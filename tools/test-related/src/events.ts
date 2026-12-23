@@ -88,8 +88,8 @@ export const emittedEvents = (text: string, known: ReadonlySet<string>): string[
 /** The known events a source listens to (`bus.on("VehicleHit", …)`). */
 export const heardEvents = (text: string, known: ReadonlySet<string>): string[] => namesBy(text, LISTEN, known);
 
-/** A test or a test helper: a file of a `test` folder or a `*.test.ts`. */
-const isTestSide = (file: string): boolean => /(?:^|\/)test\//.test(file) || /\.test\.tsx?$/.test(file);
+/** A test or a test helper: a file of a `test` folder or a `*.test.ts`. An audit's (`test/audit/`) is neither: no suite runs it, so it counts for no watcher of an event. */
+const isTestSide = (file: string): boolean => (/(?:^|\/)test\//.test(file) || /\.test\.tsx?$/.test(file)) && !/(?:^|\/)test\/audit\//.test(file);
 
 /** A string naming the event, outside a comment line: `"VehicleHit"`. */
 const namesEvent = (text: string, event: string): boolean =>

@@ -1,0 +1,1 @@
+Seki nie przechodzi przez stojące i wolne auta z fizyką, nie wsiada przez sąsiednie auto na parkingu i wysiada także przodem, tyłem albo za sąsiadem, gdy boki są zastawione (ADR-0136 etap 1, G-1088, G-1085, G-1086, G-1972).

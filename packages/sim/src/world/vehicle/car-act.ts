@@ -27,6 +27,10 @@ export interface CarActState {
   hold: number;
   /** Getting in: the way she still walks to the door before the clip (`door-approach.ts`); empty once there. */
   readonly walk?: { x: number; z: number }[];
+  /** Getting in from the car's right (`wayIn`): she faces it from there. */
+  readonly right?: boolean;
+  /** Getting in from where she stands, both doors shut (`wayIn`): on her own floor, not lifted to the car's. */
+  readonly stays?: boolean;
   /** Getting in: what happens once she is at the door (the driver pulled out, the window smashed, `VehicleEntered`); gone after. */
   arrive?: CarArrival;
 }
@@ -44,6 +48,14 @@ export const startAct = (kind: CarActKind, hold = 0, walk?: { x: number; z: numb
   hold,
   ...(walk ? { walk } : {}),
   ...(arrive ? { arrive } : {}),
+});
+
+/** Getting in by `way` (`beside-car.ts`), after `hold` s at the door; without the clip she is at the wheel once she is through waiting there. */
+export const startEnter = (way: { readonly walk: { x: number; z: number }[]; readonly clip: boolean; readonly right: boolean; readonly stays: boolean }, hold: number, arrive: CarArrival): CarActState => ({
+  ...startAct("enter", hold, way.walk, arrive),
+  ...(way.clip ? {} : { t: CAR_ACT.enter.to }),
+  ...(way.right ? { right: true } : {}),
+  ...(way.stays ? { stays: true } : {}),
 });
 
 /** True while she still walks to the door (or turns there to face the car): the door stays shut till she is there. */

@@ -27,10 +27,11 @@ Krok 60 Hz auta: `vehicle-system` woła `driveCar` dla każdego auta, a `driveCa
    6. [groundContacts](ground-contacts.md): grupy z [meeting](meeting.md), [pushOut](push-out.md), tarcie przez [solve i block](solve-block.md) (bez tarcia na kierunku `along`, w poprzek i pod prąd tarcie zostaje).
 5. Po podkrokach: `packages/sim/src/world/vehicle/step.ts holdStill` (hamowane auto trzymane w miejscu), `packages/sim/src/world/vehicle/righting.ts watchOverturn` (czyta `w.load` z ostatniego podkroku), sen po sekundzie bezruchu (`packages/sim/src/world/vehicle/step.ts STILL`).
 6. Po `driveCar` w `vehicle-system`: `packages/sim/src/world/vehicle/world-car.ts catchFallen`, `packages/sim/src/world/vehicle/world-car.ts collideSolids`, `packages/sim/src/world/vehicle/world-car.ts collideTraffic`, `packages/sim/src/world/vehicle/world-car.ts collideBodies`, `packages/sim/src/world/vehicle/run-over.ts runOverLying`.
+7. Po wszystkich autach `packages/sim/src/world/vehicle/push-player.ts partPlayer`: Seki pieszo i auta z fizyką rozdzielone względem miejsca sprzed kroku (`stood`). Z przodu i z tyłu auto cofa swój krok i traci prędkość w jej stronę, z boku ustępuje ona, a gdy nie ma miejsca, auto staje, a ona może wyjść z klina wzdłuż boku (`packages/sim/src/world/vehicle/beside-car.ts wedged`, wspólne z `packages/sim/src/systems/traffic-push.ts`). Radiowóz z załogą od `THROUGH_SPEED` przez nią przechodzi (ADR-0136 §2, G-1088).
 
 ## If you change this
 - **Hits:** kolejność w `substep` zmienia bity każdego auta (`pnpm car:probe` wszędzie). Sonda lustra odtwarza krok po swojemu (`easeControls` i `SUBSTEPS` razy `substep`, `tools/car-probes/src/families/mirror.ts firstSubstep`), więc nowy krok w `driveCar` między podkrokami trzeba tam dopisać. Zmiana `SUBSTEPS` zmienia h, a z nim progi zależne od kroku (miękkość `pushOut` z `soft(h)`).
-- **Does not hit:** repulsorów (`stepHover`); kolizji z bryłami i ruchem (krok 6, po `driveCar`); `determinism` (podłoga testowa bez aut, ADR-0120 „Złote hashe”).
+- **Does not hit:** repulsorów (`stepHover`); kolizji z bryłami, ruchem i Seki (kroki 6 i 7, po `driveCar`); `determinism` (podłoga testowa bez aut, ADR-0120 „Złote hashe”).
 
 ## Surfaces
 `vehicle-system` (gra), testy `packages/sim/test/vehicle-*.test.ts`, wszystkie rodziny [car:probe](car-probe.md) (wołają `driveCar` wprost).

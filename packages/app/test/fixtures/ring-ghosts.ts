@@ -83,12 +83,13 @@ export interface NotedHold {
 
 /**
  * The session's tiles with each `bring` noted (ADR-0115 B3c7): the chunks named, whose tiles come in with those round
- * the point (the GPS route's pages, a save's sleepers), and the brings not settled yet; and each hold (B3c8d).
+ * the point (the GPS route's pages, a save's sleepers), and the brings not settled yet, which `settled` waits for; and each hold (B3c8d).
  */
-export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles; readonly chunks: string[]; readonly holds: NotedHold[]; pending(): number } => {
+export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles; readonly chunks: string[]; readonly holds: NotedHold[]; pending(): number; settled(): Promise<void> } => {
   const chunks: string[] = [];
   const holds: NotedHold[] = [];
   let pending = 0;
+  const asks = new Set<Promise<unknown>>();
   const holdAt: SessionTiles["holdAt"] = (at) => {
     const noted: NotedHold = { at, held: true };
     holds.push(noted);
@@ -101,8 +102,12 @@ export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles;
   const bring: SessionTiles["bring"] = (at) => {
     chunks.push(...(at.chunks ?? []));
     pending++;
-    const settle = () => void pending--;
     const asked = tiles.bring(at);
+    asks.add(asked);
+    const settle = () => {
+      pending--;
+      asks.delete(asked);
+    };
     asked.then(settle, settle);
     return asked;
   };
@@ -111,5 +116,6 @@ export const noteBrings = (tiles: SessionTiles): { readonly tiles: SessionTiles;
     chunks,
     holds,
     pending: () => pending,
+    settled: async () => void (await Promise.allSettled(asks)),
   };
 };
