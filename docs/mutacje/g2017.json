@@ -48,7 +48,7 @@
    "nazwa": "lewa dłoń dostaje palce prawej",
    "plik": "packages/engine/src/renderer/clips/finger-table.ts",
    "tekst": "for (let i = 1; i <= BOTH_HANDS; i++) out.push(",
-   "zamiana": "for (let j = 1, i = 6; j <= BOTH_HANDS; j++, i = ((j + 4) % 10) + 1) out.push(",
+   "zamiana": "for (let j = 1, i = 7; j <= BOTH_HANDS; j++, i = ((j + 5) % 12) + 1) out.push(",
    "testy": [
     "tools/animations/test/finger-math.test.ts"
    ]
@@ -202,6 +202,143 @@
    "plik": "tools/animations/src/finger-math.ts",
    "tekst": "|| v < 0.01)",
    "zamiana": "|| v < 0)",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nasada kciuka zgięta jak jego dalsze stawy",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "(f === \"thumb\" && at === 1 ? 0 :",
+   "zamiana": "(f === \"thumb\" && at === 9 ? 0 :",
+   "testy": [
+    "packages/engine/test/finger-model.test.ts",
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszanie klipów daje od razu palce drugiego",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "return from.map((v, i) => v + (to[i]! - v) * k);",
+   "zamiana": "return from.map((_, i) => to[i]!);",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszanie klipów zostaje przy palcach pierwszego",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "return from.map((v, i) => v + (to[i]! - v) * k);",
+   "zamiana": "return from.map((v) => v);",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "klip lustrzany nie zamienia dłoni",
+   "plik": "packages/engine/src/renderer/clips/body-sample.ts",
+   "tekst": "[...f.fingers.slice(BOTH_HANDS / 2), ...f.fingers.slice(0, BOTH_HANDS / 2)]",
+   "zamiana": "[...f.fingers]",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na ranie bez swoich palców",
+   "plik": "packages/engine/src/renderer/clips/hurt-move.ts",
+   "tekst": ", fingers: hold.fingers",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rekwizyt rozluźnia dłoń z bronią",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "fist[side] > 0 && !armed[side]",
+   "zamiana": "fist[side] > 0",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "luneta nie przybliża dłoni",
+   "plik": "packages/engine/src/renderer/character-lod.ts",
+   "tekst": "far: FINGER_DRAW_DISTANCE / lookScaleFor(camera.fov)",
+   "zamiana": "far: FINGER_DRAW_DISTANCE",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nasada kciuka poza limitem szybkości palca",
+   "plik": "packages/engine/src/renderer/finger-pose.ts",
+   "tekst": "(i < 2 ? FIST_DEGREES[0]! + FIST_DEGREES[1]! : d)",
+   "zamiana": "d",
+   "testy": [
+    "packages/engine/test/finger-pose.test.ts",
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "torba 0,05 zamiast 0,1",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "carry_bag: [0.1, 0.1]",
+   "zamiana": "carry_bag: [0.05, 0.05]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "torba 0,3 zamiast 0,1",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "carry_bag: [0.1, 0.1]",
+   "zamiana": "carry_bag: [0.3, 0.3]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skrzynka 0,05 zamiast 0,1",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "carry_box: [0.1, 0.1]",
+   "zamiana": "carry_box: [0.05, 0.05]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skrzynka 0,3 zamiast 0,1",
+   "plik": "packages/engine/src/renderer/activity-props.ts",
+   "tekst": "carry_box: [0.1, 0.1]",
+   "zamiana": "carry_box: [0.3, 0.3]",
+   "testy": [
+    "packages/engine/test/finger-reactions.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tolerancja nasady kciuka 2 zamiast 3 stopni",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "THUMB_ROOT_TOLERANCE = 3;",
+   "zamiana": "THUMB_ROOT_TOLERANCE = 2;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tolerancja nasady kciuka 9 zamiast 3 stopni",
+   "plik": "packages/engine/src/renderer/clips/finger-table.ts",
+   "tekst": "THUMB_ROOT_TOLERANCE = 3;",
+   "zamiana": "THUMB_ROOT_TOLERANCE = 9;",
+   "testy": [
+    "tools/animations/test/finger-math.test.ts"
+   ]
+  },
+  {
+   "nazwa": "czubek kciuka modelu bez kości nasady",
+   "plik": "tools/animations/src/finger-math.ts",
+   "tekst": "return GAME_THUMB[0]![1] + tip[1];",
+   "zamiana": "return tip[1];",
    "testy": [
     "tools/animations/test/finger-math.test.ts"
    ]

@@ -3,9 +3,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { FreeCamera, Vector3 } from "../src/babylon";
 import { startSwing } from "../src/renderer/character-animation";
 import type { CharacterRig } from "../src/renderer/character-rig";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { sampleBody } from "../src/renderer/clips/body-sample";
 import { FIST_DEGREES } from "../src/renderer/clips/finger-table";
-import { LIMP, fingerTarget } from "../src/renderer/finger-pose";
-import { FINGERS, STAND, bentOf, fingerStage } from "./finger-measure";
+import { AT_EASE, LIMP, fingerTarget } from "../src/renderer/finger-pose";
+import { STAND, bendName, bentOf, fingerStage } from "./finger-measure";
 
 /*
  * What Seki's hands do in what she does (G-2017 point 4), on the game's own model: what they hold
@@ -13,9 +15,9 @@ import { FINGERS, STAND, bentOf, fingerStage } from "./finger-measure";
  */
 
 const FPS = 60;
-/** The brief's limit: most degrees a finger may bend in one frame. */
+/** The brief's limit: most degrees a finger may bend in one frame, its three joints summed (the thumb's root with it). */
 const JUMP = 25;
-const HAND = { left: 0, right: 5 } as const;
+const HAND = { left: 0, right: 6 } as const;
 type Weapons = AppearanceDescriptor["weapons"];
 const armed = (active: Weapons["active"], look: Partial<Weapons>): AppearanceDescriptor => ({ weapons: { primary: null, secondary: null, melee: null, active, ...look }, garments: {}, implants: [] });
 const HANDGUN = armed("secondary", { secondary: "pistol" });
@@ -38,17 +40,18 @@ const play = (what: string, seconds: number, t: Partial<Transform> | ((s: number
     stage.views.move(1, { ...STAND, position: { x: 0, y: 0, z }, ...more });
     stage.views.update(1 / FPS);
     now = bentOf(stage.scene, 1, "seki.vrm");
-    now.forEach((deg, i) => {
-      const step = Math.abs(deg - (was ?? now)[i]!);
-      if (step > worst.deg) worst = { deg: step, what: `${what} frame ${f}, ${i < 5 ? "left" : "right"} ${FINGERS[i % 5]}: ${step.toFixed(1)}` };
+    const steps = now.map((deg, i) => Math.abs(deg - (was ?? now)[i]!));
+    steps.forEach((deg, i) => {
+      const step = i % 6 === 0 ? deg + steps[i + 1]! : deg;
+      if (step > worst.deg) worst = { deg: step, what: `${what} frame ${f}, ${bendName(i)}: ${step.toFixed(1)}` };
     });
     was = now;
   }
   return now;
 };
-/** A hand's bend in fists, thumb to little finger. */
+/** A hand's `BENDS_OF_HAND` in fists. */
 const fists = (bent: readonly number[], hand: keyof typeof HAND): number[] => FIST_DEGREES.map((d, i) => bent[HAND[hand] + i]! / d);
-const expectHeld = (bent: readonly number[], hand: keyof typeof HAND, at: number): void => fists(bent, hand).forEach((v, i) => expect(v, `${hand} ${FINGERS[i]}`).toBeCloseTo(at, 1));
+const expectHeld = (bent: readonly number[], hand: keyof typeof HAND, at: number): void => fists(bent, hand).forEach((v, i) => expect(v, `${hand} ${bendName(i)}`).toBeCloseTo(at, 1));
 const doing = (activity: ActivityId | null): void => stage.acts.set(1, activity);
 
 /** Nothing in her hands, as in the prologue (the views see to it for the player alone). */
@@ -98,14 +101,14 @@ describe("Seki's hands in what she does (G-2017)", () => {
     play("after the punch", 0.8);
     emptyHanded();
     const open = play("the fists down", 1.5);
-    fists(open, "right").slice(1).forEach((v) => expect(v).toBeLessThan(0.7));
+    fists(open, "right").slice(2).forEach((v) => expect(v).toBeLessThan(0.7));
   });
 
   it("move with a talk's gestures and hold a phone, a can, a bowl and a broom", () => {
     emptyHanded();
     doing("phone");
     const phone = fists(play("the phone", 1.5), "right");
-    phone.forEach((v, i) => expect(v, FINGERS[i]).toBeGreaterThan(0.1));
+    phone.forEach((v, i) => expect(v, bendName(i)).toBeGreaterThan(0.1));
     doing("drink");
     play("a drink", 1.2);
     expectHeld(was!, "right", 0.5);
@@ -116,25 +119,41 @@ describe("Seki's hands in what she does (G-2017)", () => {
     play("sweeping", 1.2);
     expectHeld(was!, "right", 0.85);
     expectHeld(was!, "left", 0.85);
+    // The sides of a load are flat, and so are the hands on them.
+    for (const load of ["carry_bag", "carry_box"] as const) {
+      doing(load);
+      play("a load", 1.2);
+      for (const h of ["left", "right"] as const) fists(was!, h).forEach((v, i) => expect(v, `${load}, ${h} ${bendName(i)}`).toBeCloseTo(0.1, 2));
+    }
     doing("talk");
-    const lo = new Array<number>(10).fill(Infinity);
-    const hi = new Array<number>(10).fill(0);
+    const lo = new Array<number>(12).fill(Infinity);
+    const hi = new Array<number>(12).fill(0);
     play("talking", 0.8);
     for (let s = 0; s < 20; s++) play("talking", 0.3).forEach((v, i) => ((lo[i] = Math.min(lo[i]!, v)), (hi[i] = Math.max(hi[i]!, v))));
     // Some finger goes along with the talk by more than ten degrees; none is straight all along.
     expect(Math.max(...hi.map((v, i) => v - lo[i]!))).toBeGreaterThan(10);
-    hi.forEach((v, i) => expect(v, FINGERS[i % 5]).toBeGreaterThan(15));
+    hi.forEach((v, i) => expect(v, bendName(i)).toBeGreaterThan(i % 6 === 0 ? 5 : 15));
     doing(null);
+  });
+
+  it("keep a weapon out as it is held, whatever thing the activity puts there", () => {
+    stage.views.setAppearance(1, HANDGUN);
+    rig.emptyHand = false;
+    doing("drink");
+    expectHeld(play("a drink with the handgun out", 1.5, { aim: 1 }), "right", 1);
+    doing(null);
+    emptyHanded();
+    play("put away", 0.6);
   });
 
   it("close on the ladder and on the steering wheel", () => {
     let y = 0;
     const climb = play("climbing", 1.5, () => ({ position: { x: 0, y: (y += 1 / FPS), z }, climb: 1 }));
     // One of the hands is on a rung, its fingers round it.
-    expect(Math.max(...(["left", "right"] as const).map((h) => Math.min(...fists(climb, h).slice(1, 4))))).toBeGreaterThan(0.45);
+    expect(Math.max(...(["left", "right"] as const).map((h) => Math.min(...fists(climb, h).slice(2, 5))))).toBeGreaterThan(0.45);
     play("off the ladder", 0.5);
     const wheel = play("driving", 1.2, (s) => ({ seat: "driver", car: { act: "drive", t: s, yaw: 0, seat: { x: 0, y: 0.5, z: 0 }, floor: 0.1 } }));
-    for (const h of ["left", "right"] as const) fists(wheel, h).slice(1).forEach((v) => expect(v).toBeGreaterThan(0.75));
+    for (const h of ["left", "right"] as const) fists(wheel, h).slice(2).forEach((v) => expect(v).toBeGreaterThan(0.75));
     play("out of the car", 0.6);
   });
 
@@ -144,7 +163,7 @@ describe("Seki's hands in what she does (G-2017)", () => {
     expectHeld(grab, "right", 1);
     play("letting go", 0.6);
     const cold = play("out cold", 3, { unconscious: true });
-    LIMP.forEach((v, i) => expect(cold[i]! / FIST_DEGREES[i % 5]!, `finger ${i}`).toBeCloseTo(v, 1));
+    LIMP.forEach((v, i) => expect(cold[i]! / FIST_DEGREES[i % 6]!, `finger ${i}`).toBeCloseTo(v, 1));
     play("up again", 1);
   });
 
@@ -155,7 +174,11 @@ describe("Seki's hands in what she does (G-2017)", () => {
     play("a stop", 0.5);
     play("a crouch", 0.8, { crouch: 1 });
     play("sneaking", 0.8, { crouch: 1, speed: 1.2 });
-    play("hurt", 0.8, { hurt: 1, speed: 1.2 });
+    play("hurt", 1.6, { hurt: 1, speed: 1.2 });
+    // Hurt on the move, her left hand is on the wound: the injured stance's fingers, not a free hand's.
+    const wound = sampleBody(BODY_CLIPS.idleHurt, rig.time, true).fingers!.slice(0, 6);
+    wound.forEach((v, i) => expect(rig.hands.fingers[i], bendName(i)).toBeCloseTo(v, 1));
+    expect(Math.max(...wound.map((v, i) => Math.abs(v - AT_EASE[i]!)))).toBeGreaterThan(0.2);
     expect(worst.deg, worst.what).toBeLessThanOrEqual(JUMP);
     // The watch itself sees a fast hand: something above closed at more than half of that.
     expect(worst.deg).toBeGreaterThan(JUMP / 2);
@@ -178,8 +201,8 @@ describe("Seki's hands in what she does (G-2017)", () => {
     expect(play("unseen", 1)).toEqual(fight);
     look(5);
     const back = play("seen again", 1 / FPS);
-    back.forEach((v, i) => expect(v / FIST_DEGREES[i % 5]!, `finger ${i}`).toBeCloseTo(fingerTarget(rig, i), 1));
-    expect(back[1]).toBeLessThan(fight[1]! - 60);
+    back.forEach((v, i) => expect(v / FIST_DEGREES[i % 6]!, `finger ${i}`).toBeCloseTo(fingerTarget(rig, i), 1));
+    expect(back[2]).toBeLessThan(fight[2]! - 60);
   });
 
   it("go slack over the first half second of a death", () => {
