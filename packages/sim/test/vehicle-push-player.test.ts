@@ -2,7 +2,6 @@ import { EMPTY_INPUT } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Entity } from "../src";
 import type { PoliceUnit } from "../src/world/components/police";
-import { THROUGH_SPEED } from "../src/world/vehicle/push-player";
 import { type Car, type CarScene, R, besideCar } from "./push-player-scene";
 import { press, record, roll } from "./strike-helpers";
 
@@ -143,7 +142,6 @@ describe("a car driving into her on foot (G-1088)", () => {
       }
       return inside;
     };
-    expect(THROUGH_SPEED).toBe(5);
     expect(through(5.3, ["in", "in"])).toBe(true);
     expect(through(4.7, ["in", "in"])).toBe(false);
     expect(through(9, ["out", "gone"])).toBe(false);

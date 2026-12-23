@@ -16,7 +16,7 @@ import { placeEntity } from "./world-car";
  */
 
 /** From this speed (m/s) a car with its driver in goes through her as before, till it knocks her down (ADR-0136 §1.5, stage 6). */
-export const THROUGH_SPEED = 5;
+const THROUGH_SPEED = 5;
 type Car = Entity & { car: CarState };
 
 /** Where a car stood before it drove this step. */
