@@ -5993,6 +5993,48 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
 
+### G-2035 Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni względem przodu postaci
+- Ważność: S3 · Zasięg: mężczyźni w postoju, m.in. Mori
+- Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
+- Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
+- Opis: Weryfikacja H5: usunięcie wreckBefore z admit (traffic-spawn.ts) oraz st.panic.left liczone ctx.dt zamiast dt (traffic-drive.ts) przechodzą przez siatkę ruchu, traffic-wreck, vehicle-traffic-struck, kairos-traffic, traffic-own-speed i traffic.test. Kod działa dobrze, brakuje dwóch scen: wrak przy miejscu pojawiania i strzał w zwolnionym świecie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2037 test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie modułów ruchu
+- Ważność: S4 · Zasięg: narzędzia, lokalne bramki
+- Opis: Z raportu H5, pokrewne G-1650: zmiana w traffic-system, traffic-yield, traffic-spawn i traffic-clock nie uruchamia lokalnie traffic.test ani vehicle-traffic-struck. Zostają siatka ruchu i pełne testy w CI.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2038 Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustalania miasta
+- Ważność: S4 · Zasięg: e2e/tiles-memory.spec.ts, CI
+- Opis: PR #2043, sha 5382f7cf, E2E (4): „frames drawn while the city settled” dało 0 na serwerze ok. 1,35 raza wolniejszym (fpp-hands 6,2 zamiast 4,6 min); powtórka w tym samym biegu przeszła, ale 5,5 + 4,5 min dobiło zadanie do limitu 25 min. Pomysł: czekać na pierwszą narysowaną klatkę zamiast liczyć klatki w stałym oknie; progów nie luzować.
+- Status: zgłoszone
+- Pakiet właściciela: e2e
+
+### G-2039 Tekstury postaci migoczą z 10 m, bo modele nie mają mipmap
+- Ważność: S3 · Zasięg: wszystkie postacie z plików VRoid
+- Opis: Próba KTX2: próbniki w plikach VRM mają filtr LINEAR, więc gra nie tworzy mipmap. Miara migotania przy ruchu kamery z 10 m: 5,22 w dzień, 3,41 w nocy, tak samo dla PNG, ASTC i BC7. Mipmapy to ok. 1/3 pamięci więcej (z KTX2 ok. 19 MiB na obsadę). Do obejrzenia w grze.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2040 Test pamięci tekstur i limity ADR-0076 liczą mipmapy, których gra nie tworzy
+- Ważność: S4 · Zasięg: packages/engine/test/model-textures.test.ts, ADR-0076
+- Opis: 299,0 MiB z testu to w karcie 224,25 MiB. Limit 300 MiB jest przez to ostrzejszy, niż zakładano. Rozstrzygnąć razem z włączeniem KTX2 i decyzją o mipmapach.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
+### G-2041 Podgląd postaci w menu trzyma drugą kopię tekstur Seki (33,3 MiB)
+- Ważność: S4 · Zasięg: menu, pamięć karty graficznej
+- Opis: Znalezione w próbie KTX2: scena i podgląd w menu wczytują osobne tekstury Seki; 33,3 MiB dziś, 8,3 MiB z KTX2.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
