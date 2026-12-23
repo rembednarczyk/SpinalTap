@@ -2,6 +2,7 @@
  "opis": "ADR-0136 etap 1: wypychanie z aut, wysiadanie i wsiadanie w ciasnej zatoce (G-1088, G-1972, G-1085, G-1086)",
  "testy": [
   "packages/sim/test/vehicle-push-player.test.ts",
+  "packages/sim/test/vehicle-wedge.test.ts",
   "packages/sim/test/vehicle-exit-room.test.ts",
   "packages/sim/test/vehicle-way-in.test.ts",
   "packages/sim/test/vehicle-carjack.test.ts"
@@ -94,8 +95,8 @@
   {
    "nazwa": "G-1088: ruch wciska w ścianę",
    "plik": "packages/sim/src/systems/traffic-push.ts",
-   "tekst": "if (!fits([...walls, ...parked], to, from))",
-   "zamiana": "if (!to)",
+   "tekst": "  if (fits(gaps, to, from)) return;",
+   "zamiana": "  if (to) return;",
    "oczekiwanie": "pada"
   },
   {
@@ -195,6 +196,132 @@
    "tekst": "const TOUCH = 1e-6;",
    "zamiana": "const TOUCH = 3e-6;",
    "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "klin: ruch uliczny cofa cały krok",
+   "plik": "packages/sim/src/systems/traffic-push.ts",
+   "tekst": "player.position = { x: p.x, y: from.y, z: p.z };",
+   "zamiana": "player.position = p && player.prevPosition;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: auto z fizyką cofa cały krok",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "  stand(wedged(gaps,",
+   "zamiana": "  stand(start || wedged(gaps,",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: nie głębiej niż na starcie",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "return was < BODY_RADIUS && is >= BODY_RADIUS ? start : p;",
+   "zamiana": "return is > was + TOUCH ? start : p;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: środek w aucie ×0,5",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "is >= BODY_RADIUS ? start",
+   "zamiana": "is >= BODY_RADIUS * 0.5 ? start",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: środek w aucie ×3",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "is >= BODY_RADIUS ? start",
+   "zamiana": "is >= BODY_RADIUS * 3 ? start",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: z zewnątrz w za ciasny luz",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "  if (was <= TOUCH) return is <= TOUCH ? p : start;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: bez dosunięcia do ściany",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const p = at(free);",
+   "zamiana": "const p = at(0 * free);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: dosunięcie bez pytania o miejsce",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "if (gaps.every((g, k) => g(at(mid)) >= near[k]!)) free = mid;",
+   "zamiana": "if (near) free = mid;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: miejsce tylko od promienia ciała",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.min(BODY_RADIUS, g(from), g(start))",
+   "zamiana": "BODY_RADIUS",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klin: miejsce bez startu kroku",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "Math.min(BODY_RADIUS, g(from), g(start))",
+   "zamiana": "Math.min(BODY_RADIUS, g(from))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HALVINGS ×0,5 (dokładność)",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const HALVINGS = 24;",
+   "zamiana": "const HALVINGS = 12;",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "HALVINGS ×3 (dokładność)",
+   "plik": "packages/sim/src/world/vehicle/beside-car.ts",
+   "tekst": "const HALVINGS = 24;",
+   "zamiana": "const HALVINGS = 72;",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "klin: ściany w zasięgu samego ciała",
+   "plik": "packages/sim/src/systems/traffic-push.ts",
+   "tekst": "BODY + depth, to.y",
+   "zamiana": "BODY, to.y",
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "raz po autach zamiast dwa razy",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "[...cars, ...cars]",
+   "zamiana": "cars",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "na drabinie",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "player.climb || player.mantle",
+   "zamiana": "player.mantle",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "na krawędzi",
+   "plik": "packages/sim/src/world/vehicle/push-player.ts",
+   "tekst": "player.climb || player.mantle",
+   "zamiana": "player.climb",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "G-1085: prawe drzwi, zwrot jak przy lewych",
+   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "tekst": "player.yaw = doorFacing(car.car, act.right);",
+   "zamiana": "player.yaw = doorFacing(car.car);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koniec klipu bez pytania o miejsce",
+   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "tekst": "roomAt(ctx, car, at) ? at : side.at",
+   "zamiana": "at",
+   "oczekiwanie": "pada"
   }
  ]
 }

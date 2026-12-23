@@ -6,6 +6,7 @@ import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
 import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { beforeClip } from "../src/world/vehicle/car-act";
 import { doorFacing, doorSpot } from "../src/world/vehicle/door-approach";
+import { makePrism } from "../src/world/prism";
 import { teleportPlayer } from "./helpers";
 import { type CarScene, R, besideCar } from "./push-player-scene";
 import { press, record } from "./strike-helpers";
@@ -125,6 +126,25 @@ describe("her way to the door (G-1086)", () => {
     s.stand(-(s.half.x + wide - R + 0.01), 0.5);
     const e = getIn(s.sim);
     expect(e.clip).toBe(true);
+  });
+});
+
+describe("breaking into a parked car by its right door (G-1085)", () => {
+  it("she faces the car from there while she smashes the window, not away from it", () => {
+    const c = PARKED_CARS.find((a) => isDrivable(a.model) && PARKED_CARS.every((o) => o === a || Math.hypot(o.x - a.x, o.z - a.z) > 9))!;
+    const w = VEHICLE_SIZE[c.model].width / 2;
+    const at = (lat: number, fwd: number) => ({ x: c.x + Math.sin(c.yaw) * fwd + Math.cos(c.yaw) * lat, z: c.z + Math.cos(c.yaw) * fwd - Math.sin(c.yaw) * lat });
+    const sim = Simulation.create({ seed: 3, crowd: "off", traffic: "off" });
+    // A wall along its left side, 0.3 m off it.
+    const points = [at(-w - 0.6, -3), at(-w - 0.3, -3), at(-w - 0.3, 3), at(-w - 0.6, 3)];
+    const prism = makePrism(points, c.y - 0.5, c.y + 3);
+    const mid = { ...at(-w - 0.45, 0), y: c.y };
+    sim.world.add({ id: 4_990_700, position: mid, prevPosition: { ...mid }, yaw: 0, prevYaw: 0, pitch: 0, view: { kind: "block", size: { x: 1, y: 3, z: 1 }, material: "metal" }, solid: prism.box, prisms: [prism] });
+    teleportPlayer(sim, { ...at(w + R + 0.3, 1), y: c.y + 0.05 }, c.yaw - Math.PI / 2);
+    const e = getIn(sim, BREAK_IN_PROMPT);
+    expect(e.clip).toBe(false);
+    expect(turned(e.yaws.at(-1)!, c.yaw - Math.PI / 2)).toBeLessThan(0.05);
+    expect(Math.max(...e.yaws.slice(1).map((y, i) => turned(y, e.yaws[i]!)))).toBeLessThan(0.3);
   });
 });
 

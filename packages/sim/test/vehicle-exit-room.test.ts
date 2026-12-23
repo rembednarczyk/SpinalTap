@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Entity } from "../src";
 import type { SimContext } from "../src/world/context";
 import { floorOf, wayOut } from "../src/world/vehicle/beside-car";
+import { exitSpot } from "../src/world/vehicle/door-approach";
 import { ctxOf } from "./police-crew-scene";
 import { type Car, type CarScene, R, besideCar } from "./push-player-scene";
 import { press } from "./strike-helpers";
@@ -48,6 +49,26 @@ describe("a car or a street vehicle on another floor", () => {
         }
         expect(wayOut(ctxOf(s.sim), s.car)!.left, `${street ? "a street vehicle" : "a car"} ${up} m over`).toBe(left);
       }
+    }
+  });
+});
+
+describe("where the clip of getting out leaves her", () => {
+  it("she stands there when there is room, else at the place by the door that has it", () => {
+    for (const [off, clip] of [[R + 0.04, true], [R - 0.04, false]] as const) {
+      const s = besideCar();
+      const c = exitSpot(s.car.car);
+      const end = s.local({ x: s.car.position.x + c.x, z: s.car.position.z + c.z });
+      // A post off the clip's end, on its far side from the place by the door (0.7 m off the side, 0.4 m ahead of the middle).
+      const [dx, dz] = [end.lat + s.half.x + 0.7, end.fwd - 0.4];
+      const d = Math.hypot(dx, dz);
+      expect(d).toBeGreaterThan(0.08);
+      const k = Math.abs(dz) > Math.abs(dx) ? Math.sign(dz) : 0;
+      const j = k === 0 ? Math.sign(dx) : 0;
+      s.wall([end.lat + j * off - (k ? 0.1 : 0) + Math.min(0, j * 0.2), end.lat + j * off + (k ? 0.1 : 0) + Math.max(0, j * 0.2)], [end.fwd + k * off - (j ? 0.1 : 0) + Math.min(0, k * 0.2), end.fwd + k * off + (j ? 0.1 : 0) + Math.max(0, k * 0.2)]);
+      const out = getOut(s)!;
+      const at = clip ? end : { lat: -s.half.x - 0.7, fwd: 0.4 };
+      expect(Math.hypot(out.lat - at.lat, out.fwd - at.fwd), `${off} m`).toBeLessThan(0.03);
     }
   });
 });

@@ -7,6 +7,7 @@ import { projectOn } from "../src/content/traffic-lane";
 import { pushPlayerOut } from "../src/systems/traffic-push";
 import { makePrism } from "../src/world/prism";
 import { lanePose } from "../src/world/traffic";
+import { partPlayer } from "../src/world/vehicle/push-player";
 import { teleportPlayer } from "./helpers";
 import { ctxOf } from "./police-crew-scene";
 import { type CarScene, R, besideCar } from "./push-player-scene";
@@ -137,6 +138,38 @@ describe("wedged between two cars with physics (G-1088)", () => {
         expect(s.local(p, other).lat, `${turn}, step ${i}`).toBeGreaterThan(s.half.x + R - 0.1 - 1e-3);
       }
       expect(Math.abs(s.local(s.sim.player()!.position).fwd), `${turn}`).toBeGreaterThanOrEqual(s.half.z + R);
+    }
+  });
+});
+
+describe("the cars she is parted from (G-1088)", () => {
+  it("walking off one that slides after her into another, she is in neither at the end of any step", () => {
+    // Either of the two the one that slides, as they are gone over in the order of their ids.
+    for (const first of [true, false]) {
+      const s = besideCar();
+      const other = s.add(-(2 * s.half.x + 2 * R + 0.2), 0);
+      const [slider, k] = first ? [s.car, -1] : [other, 1];
+      const lat = first ? -(s.half.x + R + 0.02) : -(s.half.x + R + 0.18);
+      s.stand(lat, 0, (k * Math.PI) / 2);
+      const [rx, rz] = [Math.cos(s.car.yaw), -Math.sin(s.car.yaw)];
+      for (let i = 0; i < 40; i++) {
+        slider.car.asleep = false;
+        slider.car.vel = { x: rx * k * 2, y: slider.car.vel.y, z: rz * k * 2 };
+        s.sim.step(press({ moveZ: 1 }));
+        for (const of of [s.car, other]) expect(Math.abs(s.local(s.sim.player()!.position, of).lat), `${first}, step ${i}`).toBeGreaterThan(s.half.x + R - 2e-3);
+      }
+    }
+  });
+
+  it("not on a ladder or pulling up onto a ledge: their systems place her", () => {
+    for (const [on, moved] of [[{}, true], [{ climb: {} }, false], [{ mantle: {} }, false]] as const) {
+      const s = besideCar();
+      s.stand(-0.3, 0.2);
+      const p = s.sim.player()!;
+      Object.assign(p, on);
+      const from = p.position;
+      partPlayer(ctxOf(s.sim), p, [s.car], new Map([[s.car.id, { pos: s.car.car.pos, q: s.car.car.q }]]));
+      expect(p.position !== from, Object.keys(on)[0] ?? "on foot").toBe(moved);
     }
   });
 });
