@@ -31,7 +31,7 @@ float printed(vec2 p, float which, float px) {
   if (which < 1.0) {
     // A price list: its heading and lines of writing.
     float line = floor((p.y + 0.36) / 0.1);
-    return max(span(p.y, 0.16, 0.3, px) * cut(-0.26, -abs(p.x), px), calm(span(fract((p.y + 0.36) / 0.1), 0.2, 0.62, px / 0.1), 0.42, 0.1 / px) * step(p.y, 0.06) * span(p.x, -0.26, 0.26 - 0.24 * hash(vec2(line, which)), px));
+    return max(span(p.y, 0.16, 0.3, px) * cut(-0.26, -abs(p.x), px), calm(span(fract((p.y + 0.36) / 0.1), 0.2, 0.62, px / 0.1), 0.42, 0.042 / px) * step(p.y, 0.06) * span(p.x, -0.26, 0.26 - 0.24 * hash(vec2(line, which)), px));
   }
   if (which < 2.0) {
     // A carp: a long body bent a little, and its tail.
@@ -56,7 +56,7 @@ vec4 stacked(vec2 q, vec2 px, float wide, float row, float id, vec3 light) {
   float body = span(fract(cell.x), 0.1, 0.9, px.x / wide) * span(fract(cell.y) * row, 0.0, row * (0.4 + 0.45 * h), px.y) * step(0.14, h);
   vec3 tone = h > 0.76 ? mix(light, vec3(1.0), 0.5) : h > 0.45 ? dusk(light, 0.66) : dusk(light, 0.42);
   // Finer than the picture the goods run together into their mean.
-  float seen = smoothstep(1.5, 4.0, wide / px.x);
+  float seen = clear(0.8 * wide / px.x);
   return vec4(mix(dusk(light, 0.72), tone, seen), mix(0.55, body, seen));
 }
 
@@ -68,7 +68,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
   if (kind < 0.5) {
     // The clinic: white cabinets over a counter's height of boxes, a cross between them.
     float cabinet = span(q.y, 1.95, 2.75, px.y);
-    float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.6 / px.x);
+    float door = calm(cut(-0.02, -abs(fract(q.x / 0.6) - 0.5) * 0.6 + 0.26, px.x), 0.1, 0.1 / px.x);
     col = mix(col, mix(dusk(light, 0.62), pale, door), cabinet);
     goods = stacked(q - vec2(0.0, 1.12), px, 0.17, 0.4, id, light);
     goods.a *= span(q.y, 1.12, 1.9, px.y);
@@ -88,7 +88,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
     float y = fract(cell.y) * 0.46;
     float bottle = max(cut(-0.05, -x, px.x) * cut(-0.2 - 0.05 * h, -y, px.y), cut(-0.018, -x, px.x) * cut(-0.3 - 0.06 * h, -y, px.y)) * step(0.1, h);
     vec3 glassy = h > 0.7 ? dusk(light, 0.32) : h > 0.4 ? dusk(light, 0.62) * vec3(1.0, 0.7, 0.62) : pale;
-    float seen = smoothstep(1.5, 4.0, 0.15 / px.x);
+    float seen = clear(0.1 / px.x);
     goods = vec4(mix(dusk(light, 0.78), glassy, seen), mix(0.5, bottle, seen) * shelves);
     col = mix(col, light * 1.06, shelves);
     board = span(y, 0.0, 0.035, px.y) * shelves;
@@ -100,7 +100,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
     float drop = 1.72 - q.y;
     float garment = cut(-0.07 - 0.07 * min(drop * 3.0, 1.0), -x, px.x) * cut(0.0, drop, px.y) * cut(-0.7 - 0.45 * h, -drop, px.y) * step(0.12, h);
     vec3 cloth = h > 0.75 ? pale : h > 0.5 ? dusk(light, 0.7) * vec3(1.0, 0.66, 0.78) : h > 0.3 ? dusk(light, 0.6) * vec3(0.7, 0.82, 1.0) : dusk(light, 0.36);
-    float seen = smoothstep(1.5, 4.0, 0.3 / px.x);
+    float seen = clear(0.2 / px.x);
     goods = vec4(mix(dusk(light, 0.7), cloth, seen), mix(0.6 * span(q.y, 0.75, 1.72, px.y), garment, seen));
     vec4 folded = stacked(q - vec2(0.0, 2.05), px, 0.42, 0.2, id + 5.0, light);
     folded.a *= span(q.y, 2.05, 2.62, px.y);
@@ -117,7 +117,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
     vec3 face = mix(glow * 1.05, dusk(light, 0.4), printed(vec2(x, q.y - 1.33) * 1.25, 1.0 + floor(h * 5.0), px.x * 1.25));
     vec3 machine = mix(dusk(light, 0.42), face, screen);
     machine = mix(machine, pale, max(cut(-0.25, -abs(x), px.x) * span(q.y, 1.76, 1.88, px.y), cut(-0.2, -abs(x), px.x) * span(q.y, 0.8, 0.88, px.y)));
-    float seen = smoothstep(1.5, 4.0, 0.64 / px.x);
+    float seen = clear(0.46 / px.x);
     col = mix(col, mix(dusk(light, 0.75), machine, seen), max(body, (1.0 - seen) * cut(-1.95, -q.y, px.y)));
   } else if (kind < 4.5) {
     // The office: binders on a low cupboard, a board with papers, a clock.
@@ -129,7 +129,7 @@ vec3 shopWall(vec3 col, vec3 light, vec2 q, vec2 px, float id, float kind, bool 
     float wide = cut(-0.75, -abs(c.x), px.x) * cut(-0.42, -abs(c.y), px.y);
     vec2 note = vec2(c.x / 0.36, c.y / 0.3);
     float paper = span(fract(note.x), 0.14, 0.86, px.x / 0.36) * span(fract(note.y), 0.16, 0.86, px.y / 0.3) * step(0.42, hash(floor(note) + id));
-    col = mix(col, mix(dusk(light, 0.72), pale, calm(paper, 0.3, 0.36 / px.x)), wide);
+    col = mix(col, mix(dusk(light, 0.72), pale, calm(paper, 0.3, 0.1 / px.x)), wide);
     col = mix(col, pale, cut(-0.17, -length(c - vec2(1.0, 0.45)), px.x));
   } else {
     // The shop: goods up to the ceiling.
@@ -174,19 +174,20 @@ vec3 shopRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   vec2 at = from + s * hit.x;
   float fine = px * (1.0 + hit.x / dist);
   // Along a side wall and on the ceiling a pixel is as much deeper as the look is steeper.
-  vec2 deep = fine / max(abs(s), vec2(0.12));
+  float across = fine * leaning(s);
+  vec2 deep = vec2(across, fine) / max(abs(s), vec2(0.12));
   vec3 pale = mix(light, vec3(1.0), 0.6) * 1.08;
   vec3 col = light;
-  if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.6 / deep.y));
+  if (hit.y > 2.5) col = dusk(light, 0.72 + 0.1 * calm(step(0.5, fract(at.x / 0.6 + floor(hit.x / 0.6) * 0.5)), 0.5, 0.3 / deep.y));
   else if (hit.y > 1.5) {
     // Rows of tubes going back; the office has square panels.
     float across = kind > 3.5 && kind < 4.5 ? 0.3 : 0.09;
     float along = kind > 3.5 && kind < 4.5 ? 0.45 : 0.12;
-    float tube = cut(-across, -abs(fract(at.x / 1.5) - 0.5) * 1.5, fine) * calm(step(along, fract(hit.x / 1.2)), 1.0 - along, 1.2 / deep.y);
+    float tube = cut(-across, -abs(fract(at.x / 1.5) - 0.5) * 1.5, fine) * calm(step(along, fract(hit.x / 1.2)), 1.0 - along, 1.2 * along / deep.y);
     col = mix(light * 0.92, pale, tube);
   } else {
     bool side = hit.y > 0.5;
-    col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : fine, fine), id, kind, side);
+    col = shopWall(mix(light, vec3(1.0), 0.12) * 1.06, light, vec2(side ? hit.x : at.x, at.y), vec2(side ? deep.x : across, fine), id, kind, side);
     if (side) col = col * mix(vec3(1.0), light, 0.15) * 0.96;
   }
   float lz = 1.5;

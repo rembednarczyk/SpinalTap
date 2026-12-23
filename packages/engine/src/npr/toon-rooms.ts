@@ -32,6 +32,10 @@ export const ROOM_LOOK = {
   books: 0.25,
   /** The wall's edge round an opening: a line of ink this wide (m), and never under this many pixels. */
   edge: [0.022, 1.1],
+  /** A repeating pattern is its mean where its narrowest part is under this many pixels, and all there from the second on. */
+  fine: [2, 4],
+  /** How far a pixel's width on the wall follows the slant: 0 as wide as from in front, 1 its true width across, the height then far too much. */
+  slant: 0.7,
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
@@ -49,9 +53,20 @@ float span(float x, float lo, float hi, float px) {
   return cut(lo, x, px) * cut(-hi, -x, px);
 }
 
-/** A repeating pattern's value x where one repeat is wide pixels, its mean where it is finer than the picture. */
-float calm(float x, float mean, float wide) {
-  return mix(mean, x, smoothstep(1.5, 4.0, wide));
+/** How much of a repeating pattern the picture can hold, its narrowest part so many pixels wide: thinner ones crawl as the eye moves. */
+float clear(float narrow) {
+  return smoothstep(${f(L.fine[0])}, ${f(L.fine[1])}, narrow);
+}
+
+/** A repeating pattern's value x, its mean where its narrowest part is finer than the picture. */
+float calm(float x, float mean, float narrow) {
+  return mix(mean, x, clear(narrow));
+}
+
+/** How much wider across than px a pixel is on a wall seen at the slant s: \`facadeRoom\`'s px is only partly so. */
+float leaning(vec2 s) {
+  float facing = 1.0 / length(vec3(s, 1.0));
+  return mix(1.0, facing, ${f(L.slant)}) / facing;
 }
 
 /** The light's colour k times as bright, deeper rather than greyer: the shade in a room of one light. */
@@ -107,13 +122,13 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     col = dusk(paint, 0.94);
     // In one room of four a bookcase along the side wall: pale boards, and backs of three colours, thin and of all heights.
     float shelf = step(${f(1 - L.books)}, hash(vec2(id, 7.0))) * step(0.9, hit.x) * step(hit.x, 2.5);
-    float deep = fine / max(abs(s.x), 0.15);
+    float deep = fine * leaning(s) / max(abs(s.x), 0.15);
     vec2 cell = vec2(hit.x / 0.075, at.y / 0.36);
     float h = hash(floor(cell) + id);
     float book = span(fract(cell.y) * 0.36, 0.03, 0.03 + 0.2 + 0.1 * h, fine) * step(0.12, h);
     vec3 back = h > 0.72 ? mix(light, vec3(1.0), 0.35) : h > 0.4 ? dusk(light, 0.6) * vec3(1.0, 0.72, 0.7) : dusk(light, 0.5) * vec3(0.72, 0.85, 1.0);
     vec3 mean = dusk(light, 0.68);
-    col = mix(col, mix(mean, mix(dusk(paint, 0.72), back, book), smoothstep(1.5, 4.0, 0.075 / deep)), shelf * cut(-2.1, -at.y, fine));
+    col = mix(col, mix(mean, mix(dusk(paint, 0.72), back, book), clear(0.075 / deep)), shelf * cut(-2.1, -at.y, fine));
   } else {
     // The back wall: a door or a wardrobe, a picture, the skirting's darker band.
     float where = 0.2 + 0.6 * hash(vec2(id, 11.0));
@@ -143,7 +158,7 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   float hang = hash(vec2(id, 23.0));
   if (hang < ${f(L.blind)}) {
     // A drawn blind, lit from behind, and the shadow of who stands at it.
-    float slats = 0.92 + 0.08 * calm(step(0.5, fract(from.y / 0.14)), 0.5, 0.14 / px);
+    float slats = 0.92 + 0.08 * calm(step(0.5, fract(from.y / 0.14)), 0.5, 0.07 / px);
     vec3 blind = light * slats;
     blind = mix(blind, dusk(light, 0.55), who * standing(from - vec2(mix(pane.x, pane.z, 0.45), 0.1), px * 3.0));
     col = mix(col, blind, cut(pane.y + (pane.w - pane.y) * 0.22, from.y, px));
@@ -155,7 +170,8 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
     float inside = min(c.x - pane.x, pane.z - c.x);
     float drape = cut(-w * open, -inside, px);
     vec3 cloth = tone > 0.6 ? vec3(1.0, 0.82, 0.78) : tone > 0.3 ? vec3(1.05, 0.98, 0.86) : vec3(0.88, 0.92, 1.0);
-    float folds = calm(step(0.45, fract(inside / 0.13)), 0.55, 0.13 / px);
+    float fold = px * leaning(s) / 0.13;
+    float folds = calm(1.0 - span(fract(inside / 0.13 + 0.275), 0.275, 0.725, fold), 0.55, 0.45 / fold);
     col = mix(col, light * cloth * mix(0.96, 1.16, folds), drape);
   }
   return col;
@@ -188,7 +204,7 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
   float facing = max(dot(v, n), 0.05);
   vec2 s = vec2(-dot(v, along), -v.y) / facing;
   // A pixel on the wall in metres, wider at a slant.
-  float px = max(dist * 0.0014 / mix(1.0, facing, 0.7), 0.0015);
+  float px = max(dist * 0.0014 / mix(1.0, facing, ${f(L.slant)}), 0.0015);
   float deep = closed ? ${f(L.reveal[2])} : front ? ${f(L.reveal[1])} : ${f(L.reveal[0])};
   float r = hash(vec2(c, row) + seed * 137.0);
   float lit = closed ? 0.0 : front ? 0.5 + 0.5 * night : glow > 0.5 ? 1.0 : 0.0;

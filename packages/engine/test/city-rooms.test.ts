@@ -167,9 +167,12 @@ describe("rooms behind the windows (ADR-0143)", () => {
   });
 
   it("draw what repeats finer than the picture as its mean, along a side wall by how deep a pixel is there", () => {
-    const calm = (wide: number) => glsl.call("calm", [1, 0.4, wide]).value as number;
-    expect(calm(1.4)).toBeCloseTo(0.4, 9);
-    expect(calm(4.1)).toBeCloseTo(1, 9);
+    // Narrower than two pixels it is the mean, from four on it is all there.
+    const calm = (narrow: number) => glsl.call("calm", [1, 0.4, narrow]).value as number;
+    expect(calm(2)).toBeCloseTo(0.4, 9);
+    expect(calm(2.3)).toBeGreaterThan(0.41);
+    expect(calm(3.7)).toBeLessThan(0.99);
+    expect(calm(4)).toBeCloseTo(1, 9);
     // Goods on the shop's side wall, a step of a centimetre along it at a steep look and at a shallow one.
     const jump = (deep: number) => {
       const row = Array.from({ length: 200 }, (_, i) => luma(glsl.call("shopWall", [[1, 0.8, 0.5], [1, 0.8, 0.5], [i * 0.01, 1.5], [deep, 0.01], 5, SHOP_KINDS.indexOf("goods"), true]).value as number[]));
@@ -177,6 +180,35 @@ describe("rooms behind the windows (ADR-0143)", () => {
     };
     expect(jump(0.01)).toBeGreaterThan(0.15);
     expect(jump(0.2)).toBeLessThan(0.02);
+  });
+
+  it("know how wide a pixel is across a wall seen at a slant", () => {
+    const leaning = (side: number) => glsl.call("leaning", [[side, 0]]).value as number;
+    expect(leaning(0)).toBeCloseTo(1, 9);
+    for (const side of [0.5, 1.5, 3]) {
+      const facing = 1 / Math.hypot(side, 1);
+      // `facadeRoom`'s own px, on the wall, is a pixel over this; leaning makes it the pixel's true width.
+      expect(leaning(side) / (1 - ROOM_LOOK.slant + ROOM_LOOK.slant * facing)).toBeCloseTo(1 / facing, 6);
+    }
+  });
+
+  it("lay a curtain's folds and a shelf's goods to rest where they are finer than the picture", () => {
+    const light: V3 = [1, 0.72, 0.42];
+    const id = Array.from({ length: 200 }, (_, i) => i).find((i) => {
+      const [hang, who] = [glsl.call("hash", [[i, 23]]).value as number, glsl.call("hash", [[i, 13]]).value as number];
+      return hang > ROOM_LOOK.blind && hang < ROOM_LOOK.blind + ROOM_LOOK.curtains && who < 1 - ROOM_LOOK.somebody;
+    })!;
+    // The two tones of a drape 0.26 m wide at the pane's edge, a pixel so many metres wide, from in front and at a slant.
+    const tones = (px: number, side = 0) => {
+      const row = Array.from({ length: 26 }, (_, k) => luma(glsl.call("homeRoom", [[0.905 + k * 0.01 - side * 0.09, 1.6], [side, 0], [3, 3.2], [0.9, 0.77, 2.1, 2.56], light, id, px, 200]).value as number[]));
+      return Math.max(...row) - Math.min(...row);
+    };
+    const near = tones(0.002);
+    expect(near).toBeGreaterThan(0.1);
+    // A fold's dark half is 58 mm: all there at four pixels to it, gone at two; at a slant the pixels are wider.
+    expect(tones(0.0145)).toBeGreaterThan(0.9 * near);
+    expect(tones(0.03)).toBeLessThan(0.05 * near);
+    expect(tones(0.0145, 3)).toBeLessThan(0.6 * near);
   });
 
   it("hang round lamps in the bar that stay round at a slant", () => {
