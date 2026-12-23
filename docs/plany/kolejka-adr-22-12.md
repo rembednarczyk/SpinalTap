@@ -227,7 +227,7 @@ Jedna lista etapów, które zostały w `docs/adr` (195 na starcie 22.12; wiersz 
 | 195 | luźne | backlog, bywalcy PR 3 | pięć ostatnich osób z planem dnia | M | PR 1 | sim i `narrative` |
 
 ## Co blokuje użytkownik
-- **Decyzje:** wybór wariantu Bramy Krakowskiej po próbie (0143).
+- **Decyzje:** wariant Bramy Krakowskiej wybrany 23.12: złota rysa z murem ze światła (0143).
 - **Zdjęcia:** cztery ściany Trybunału (0062 T1), jeśli nie znajdzie się zdjęć na czystej licencji.
 - **Telefon:** 15 minut pomiaru (0079 E3b) i klucz podpisu APK (0079 E3f).
 - **Gra:** walka w W-3 (0089 8b, 7b) i ocena kadrów świadka (0138).
