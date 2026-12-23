@@ -81,12 +81,21 @@ const skinOf = (hair: Mesh, { a, b, share }: Points): [Float32Array, Float32Arra
   return [bones, shares];
 };
 
-/** The part of one hair mesh below the rim, on its skeleton, place and material; null when none is left. */
-const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike<number>): Mesh | null => {
+/** What is left of one hair mesh below the rim; no indices when nothing is. */
+interface Below {
+  readonly vertices: readonly (readonly [kind: string, data: Float32Array, size: number])[];
+  readonly indices: number[];
+}
+
+/** The part of one hair mesh below the rim, by its vertices' heights over it. */
+const below = (hair: Mesh, idx: ArrayLike<number>, over: ArrayLike<number>): Below => {
   const points = cutAlong(idx, over);
   const skin = skinOf(hair, points);
-  if (!skin || points.indices.length === 0) return null;
-  const mesh = new MeshClass(`${hair.name}-under`, scene);
+  if (!skin) return { vertices: [], indices: [] };
+  const vertices: [string, Float32Array, number][] = [
+    [VertexBuffer.MatricesIndicesKind, skin[0], 4],
+    [VertexBuffer.MatricesWeightsKind, skin[1], 4],
+  ];
   for (const [kind, size] of PLAIN) {
     const from = hair.getVerticesData(kind);
     if (!from) continue;
@@ -95,11 +104,16 @@ const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike
       const [w, share] = [points.b[i]!, points.share[i]!];
       for (let k = 0; k < size; k++) to[i * size + k] = from[v * size + k]! * (1 - share) + from[w * size + k]! * share;
     });
-    mesh.setVerticesData(kind, to, false, size);
+    vertices.push([kind, to, size]);
   }
-  mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, skin[0], false, 4);
-  mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, skin[1], false, 4);
-  mesh.setIndices(points.indices);
+  return { vertices, indices: points.indices };
+};
+
+/** Draws the cut hair on the skeleton, place and material of the whole. */
+const draw = (scene: Scene, hair: Mesh, { vertices, indices }: Below): Mesh => {
+  const mesh = new MeshClass(`${hair.name}-under`, scene);
+  for (const [kind, data, size] of vertices) mesh.setVerticesData(kind, data, false, size);
+  mesh.setIndices(indices);
   mesh.numBoneInfluencers = 4;
   mesh.skeleton = hair.skeleton;
   // The figure's own meshes face the other way about from a new one, in the same mirrored root.
@@ -116,26 +130,45 @@ const below = (scene: Scene, hair: Mesh, idx: ArrayLike<number>, over: ArrayLike
   return mesh;
 };
 
-const cut = (scene: Scene, { anchor, shell, size }: Hat, meshes: readonly AbstractMesh[]): CutHair => {
-  const [hidden, rest]: [Mesh[], Mesh[]] = [[], []];
-  const p = Vector3.Zero();
-  const heightOver = overRim(shell);
-  for (const m of meshes) {
-    if (!(m instanceof MeshClass) || toonSourceOf(m)?.source.part !== "hair" || !m.isEnabled(false)) continue;
-    const place = m.skeleton && toHead(anchor, m.skeleton.bones)?.multiply(Matrix.Scaling(1 / size, 1 / size, 1 / size));
-    const [at, idx] = [m.getVerticesData(VertexBuffer.PositionKind), m.getIndices()];
-    if (!place || !at || !idx) continue;
+/**
+ * The cuts made, by the indices of the hair, which every figure of its file shares, as it does the cut's
+ * vertices: a hat sits the same on all of them (`fitHat`). Null for hair wholly below the rim.
+ */
+const cuts = new WeakMap<object, Map<Hat["shell"], Below | null>>();
+
+const cutOf = (hair: Mesh, { anchor, shell, size }: Hat): Below | null => {
+  const idx = hair.getIndices();
+  if (!idx) return null;
+  const known = cuts.get(idx) ?? new Map<Hat["shell"], Below | null>();
+  cuts.set(idx, known);
+  let left = known.get(shell);
+  if (left === undefined) {
+    const at = hair.getVerticesData(VertexBuffer.PositionKind);
+    const place = hair.skeleton && toHead(anchor, hair.skeleton.bones)?.multiply(Matrix.Scaling(1 / size, 1 / size, 1 / size));
+    if (!place || !at) return null;
+    const [heightOver, p] = [overRim(shell), Vector3.Zero()];
     const over = Float32Array.from({ length: at.length / 3 }, (_, v) => heightOver(Vector3.TransformCoordinatesFromFloatsToRef(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!, place, p)));
     // A file's parts share one vertex buffer: only this part's own vertices count.
-    if (!idx.some((v) => over[v]! > 0)) continue;
-    const left = below(scene, m, idx, over);
+    left = idx.some((v) => over[v]! > 0) ? below(hair, idx, over) : null;
+    known.set(shell, left);
+  }
+  return left;
+};
+
+const cut = (scene: Scene, hat: Hat, meshes: readonly AbstractMesh[]): CutHair => {
+  const [hidden, rest]: [Mesh[], Mesh[]] = [[], []];
+  for (const m of meshes) {
+    if (!(m instanceof MeshClass) || toonSourceOf(m)?.source.part !== "hair" || !m.isEnabled(false)) continue;
+    const left = cutOf(m, hat);
+    if (!left) continue;
     m.setEnabled(false);
     hidden.push(m);
-    if (!left) continue;
-    standIns.set(m, left);
-    rest.push(left);
+    if (left.indices.length === 0) continue;
+    const mesh = draw(scene, m, left);
+    standIns.set(m, mesh);
+    rest.push(mesh);
   }
-  return { meshes, shell, hidden, rest };
+  return { meshes, shell: hat.shell, hidden, rest };
 };
 
 /** Every character whose hair is cut to a hat now, a part of `GarmentDresser`. */

@@ -61,28 +61,29 @@ export const toHead = (anchor: TransformNode, bones: readonly Bone[]): Matrix | 
 /** A point in the shell's own axes: aside, up from the rim's plane, ahead. */
 const inAxes = (rim: ReturnType<typeof rimOf>, x: number, y: number, z: number): [number, number, number] => [x, y * rim.y + z * rim.z, z * rim.y - y * rim.z];
 
-/** How many times its size a shell must be to hold the point `p` of a head, or to have its rim over it. */
-const sizeFor = (shell: HatShell, back: number): ((p: Vector3) => number) => {
+/** How many times its size a shell must be to hold every point of a head that is over its rim. */
+const sizeFor = (shell: HatShell, back: number, head: readonly Vector3[]): number => {
   const rim = rimOf(shell);
-  const [a, b, c] = shell.half;
+  const [a, b, c] = [shell.half[0] - SPARE, shell.half[1] - SPARE, shell.half[2]];
   const mid = inAxes(rim, ...shell.at);
-  /** The size at which `q` lies on the shell with `depth` ahead of (or behind) its middle: |q / size - mid| = 1, in halves of the ellipsoid. */
-  const held = (q: readonly number[], depth: number): number => {
-    const halves = [a - SPARE, b - SPARE, depth - SPARE];
-    let [along, long, free] = [0, 0, 1];
-    halves.forEach((h, k) => {
-      const [u, m] = [q[k]! / h, mid[k]! / h];
-      along += u * m;
-      long += u * u;
-      free -= m * m;
-    });
-    return (Math.sqrt(along * along + long * free) - along) / free;
+  /** The size at which a point lies on the shell with `depth` ahead of (or behind) its middle: |q / size - mid| = 1, in halves of the ellipsoid. */
+  const held = (x: number, y: number, z: number, depth: number): number => {
+    const d = depth - SPARE;
+    const [mx, my, mz] = [mid[0] / a, mid[1] / b, mid[2] / d];
+    const along = (x / a) * mx + (y / b) * my + (z / d) * mz;
+    const free = 1 - mx * mx - my * my - mz * mz;
+    return (Math.sqrt(along * along + ((x / a) ** 2 + (y / b) ** 2 + (z / d) ** 2) * free) - along) / free;
   };
-  return (p) => {
-    const q = inAxes(rim, p.x, p.y, p.z);
-    const ahead = held(q, c);
-    return Math.min(q[2] < mid[2] * ahead ? held(q, c * back) : ahead, q[1] / rim.height);
-  };
+  let size = 0;
+  for (const p of head) {
+    const [x, y, z] = inAxes(rim, p.x, p.y, p.z);
+    // At this size the rim is over the point already.
+    const under = y / rim.height;
+    if (under <= size) continue;
+    const ahead = held(x, y, z, c);
+    size = Math.max(size, Math.min(under, z < mid[2] * ahead ? held(x, y, z, c * back) : ahead));
+  }
+  return size;
 };
 
 /** The share of its depth the shell needs behind its middle, over a head's `skin` and off the `hair` left under the rim; 1 for hair that fills it. */
@@ -131,11 +132,10 @@ export const fitHat = (anchor: TransformNode, shell: HatShell, meshes: readonly 
   let fit = known.get(shell);
   if (!fit) {
     const skin = pointsOf(anchor, meshes, "skin", scale);
-    const sizeAt = (back: number): number => skin.map(sizeFor(shell, back)).reduce((x, y) => Math.max(x, y), 0);
-    let [size, back] = [sizeAt(1), 1];
+    let [size, back] = [sizeFor(shell, 1, skin), 1];
     if (size > 0 && shell.snug) {
       back = backFor(shell, size, skin, pointsOf(anchor, meshes, "hair", scale));
-      size = sizeAt(back);
+      size = sizeFor(shell, back, skin);
     }
     fit = { size, back };
     known.set(shell, fit);

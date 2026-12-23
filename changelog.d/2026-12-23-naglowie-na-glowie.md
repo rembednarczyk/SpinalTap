@@ -1,0 +1,1 @@
+Hełm ma rozmiar głowy, a nie wzrostu, i nie odstaje z tyłu; chusta nie przepuszcza włosów i czoła, a czapka znika pod hełmem. Skaner podświetla też włosy pod hełmem, a hełm zanika razem z postacią przy bliskiej kamerze (G-2027, G-2028, G-2029, G-2030, G-2031).

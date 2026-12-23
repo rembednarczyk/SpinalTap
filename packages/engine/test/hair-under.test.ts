@@ -1,12 +1,13 @@
 import type { AppearanceDescriptor, GarmentMeshId } from "@seki/core";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { type AbstractMesh, Matrix, type Mesh, Quaternion, type Scene, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
+import { type AbstractMesh, Matrix, type Mesh, MeshClass, Quaternion, type Scene, type TransformNode, Vector3, VertexBuffer } from "../src/babylon";
 import { OUTLINE_WIDTH } from "../src/npr/outline";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { buildHeroine } from "../src/renderer/characters";
 import { ADD_ONS } from "../src/renderer/garment-addons";
 import { GarmentAssets } from "../src/renderer/garment-assets";
 import { GarmentDresser } from "../src/renderer/garment-dress";
+import { drawnMeshes } from "../src/renderer/hair-under";
 import { fitHat } from "../src/renderer/hat-shell";
 import { Loadouts } from "../src/renderer/loadout";
 import { type CharacterModelManifest, type CharacterModelSpec, IMPORTED_OUTLINE_WIDTH, ModelLibrary, toonSourceOf } from "../src/renderer/model-library";
@@ -217,6 +218,27 @@ describe("hair under a helmet (G-2015)", () => {
       for (let i = 0; i < m.at.length; i++) far = Math.max(far, Math.abs(m.at[i]! - a[k]!.at[i]!));
       expect(far).toBeLessThan(1e-4);
     });
+  });
+
+  it("cuts a file's hair once for every figure of it and every time the helmet goes on", async () => {
+    const scene = modelScene();
+    const materials = new ToonMaterials(scene);
+    const library = new ModelLibrary(scene, materials);
+    const cuts: unknown[][][] = [];
+    for (const scale of [1.03, 0.93, 0.93]) {
+      const rig = buildHeroine(scene, materials, "hero");
+      const model = await library.instantiate({ preset: "importedCharacter", ...HAIR.kaito, scale }, `m${cuts.length}`);
+      const dresser = new GarmentDresser(scene, materials, () => undefined, new GarmentAssets(scene, materials), () => null);
+      const reads = vi.spyOn(MeshClass.prototype, "getVerticesData");
+      dresser.dress(rig, "hero", wearing("helmet"), { meshes: model.meshes, anchors: { head: HumanoidRetarget.create(rig, model.root, model.prefix)!.anchor("head", "h")! }, fit: 1 });
+      const hairReads = reads.mock.contexts.filter((m) => toonSourceOf(m as Mesh)?.source.part === "hair").length;
+      reads.mockRestore();
+      expect(hairReads > 0).toBe(cuts.length === 0);
+      const cut = drawnMeshes(model.meshes).filter((m) => !model.meshes.includes(m));
+      expect(cut.length).toBeGreaterThan(0);
+      cuts.push(cut.map((m) => [m.getIndices(), m.getVertexBuffer(VertexBuffer.PositionKind)!.getData()]));
+    }
+    for (const cut of cuts) cut.forEach((of, i) => of.forEach((data, k) => expect(data).toBe(cuts[0]![i]![k])));
   });
 
   // One of each file, a case each: the scene of one model goes before the next is loaded.
