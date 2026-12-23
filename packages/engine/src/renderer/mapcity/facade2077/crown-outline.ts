@@ -1,9 +1,9 @@
 import type { Rgba } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
-import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, RAMP, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
+import { BALL, BALLS, BALUSTRADE, COMB, CROSS, EMBER, FAN, POST_SHADE, RAMP, VASE, combLayout, copingOf, crossAt, crownOf, edgeOf, gableSpan, raisedOn } from "./crown";
 import { arcades, patina } from "./crown-iron";
-import { BACK, type Edge, FACE, LIFT, dim, edgeLine, ring, tube } from "./crown-parts";
-import { TANK, TURBINE, plantLayout } from "./crown-plant";
+import { BACK, BOLD_LINE, type Edge, FACE, LIFT, LINE, dim, edgeLine, ring, tube, washed } from "./crown-parts";
+import { TANK, TURBINE, plantLayout, tints } from "./crown-plant";
 import type { FacadeDesign, FrontColors } from "./family";
 import type { Front } from "./front";
 import type { Crown } from "./story";
@@ -36,13 +36,13 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }, far: boolean): void => {
   const { fr, colors, foot } = e;
   const { posts, rails, curb, cap, tip } = combLayout(e, c);
   for (const u of posts) {
-    block(fr, "crown-post", u - COMB.post, u + COMB.post, foot, cap, BACK, COMB.out, colors.stucco);
-    fr.face([[u - COMB.post, cap, FACE], [u + COMB.post, cap, FACE], [u, tip, FACE], [u, tip, FACE]], [0, 0, 1], colors.light);
+    block(fr, "crown-post", u - COMB.post, u + COMB.post, foot, cap, BACK, COMB.out, dim(colors.stucco, POST_SHADE));
+    fr.face([[u - COMB.post, cap, FACE], [u + COMB.post, cap, FACE], [u, tip, FACE], [u, tip, FACE]], [0, 0, 1], colors.stucco);
     fr.keep("crown-post", u - COMB.post, u + COMB.post, cap, tip, FACE, FACE);
   }
   for (const [k, rail] of rails.entries()) {
     block(fr, "crown-rib", posts[k]!, posts[k + 1]!, foot, rail + 0.1, 0, EMBER.out, colors.metal);
-    if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow);
+    if (!far) edgeLine(fr, posts[k]! + COMB.post, posts[k + 1]! - COMB.post, rail + 0.1, EMBER.out, colors.glow, c.bold ? BOLD_LINE : LINE);
   }
   const [u0, u1] = [posts[0]!, posts[posts.length - 1]!];
   fr.box("ember", u0, u1, curb + EMBER.low, curb + EMBER.core, EMBER.out + LIFT, colors.glow, { from: EMBER.out, faces: "" });
@@ -80,7 +80,7 @@ const attic = (e: Edge, c: Crown & { kind: "attic" }, far: boolean): void => {
     if (c.raised !== "ends") continue;
     // A vase on each end: a lozenge.
     const [u, r] = [(a + b) / 2, VASE.radius];
-    for (const n of [1, -1]) fr.face([[u, top1, 0], [u + r, top1 + 0.58 * VASE.high, 0], [u, tip, 0], [u - r, top1 + 0.58 * VASE.high, 0]], [0, 0, n], colors.stucco);
+    for (const n of [1, -1]) fr.face([[u, top1, 0], [u + r, top1 + 0.47 * VASE.high, 0], [u, tip, 0], [u - r, top1 + 0.47 * VASE.high, 0]], [0, 0, n], VASE.ivory);
     fr.keep("vase", u - r, u + r, top1, tip, 0, 0);
   }
 };
@@ -112,7 +112,9 @@ const iron = (e: Edge, c: Crown & { kind: "iron" }, bay: number, far: boolean): 
 const plant = (e: Edge, c: Crown & { kind: "plant" }, far: boolean): void => {
   const { fr, colors, foot, top } = e;
   const { sheets, turbines, tank } = plantLayout(e, c);
-  cut(fr, "roof-sheet", sheets.flatMap(({ a, b, y }): readonly Point[] => [[a, y], [b, y]]), foot, 0.02, 0.24, colors.metal, [[sheets[0]!.a, top], [sheets[sheets.length - 1]!.b, top]]);
+  const own = tints(colors);
+  // A sheet to a colour, as near: in one, the line along their tops stepped up and down for no reason.
+  for (const [k, { a, b, y }] of sheets.entries()) cut(fr, "roof-sheet", [[a, y], [b, y]], foot, 0.02, 0.24, own[k % own.length]!, k ? [] : [[sheets[0]!.a, top], [sheets[sheets.length - 1]!.b, top]]);
   if (!far) for (const { a, b, y } of sheets) edgeLine(fr, a, b, y, 0.24, colors.glow);
   for (const u of turbines) cut(fr, "turbine", [[u - TURBINE.radius, top + 0.6 * c.turbine], [u, top + c.turbine], [u + TURBINE.radius, top + 0.6 * c.turbine]], top + 0.1, -0.05, 0.05, colors.light);
   if (tank === null) return;
@@ -128,19 +130,29 @@ const WAVE: readonly Point[] = [[-0.5, 0.21], [-0.36, 0.36], [-0.32, 0.53], [-0.
 /** The same from behind, in fewer points inside it. */
 const BEHIND: readonly Point[] = [[-0.5, 0.2], [-0.32, 0.5], [-0.12, 0.94], [0.12, 0.94], [0.32, 0.5], [0.5, 0.2]];
 
+/** The neon along a gable's line, a hand wide, in from it towards its middle at `mid`. */
+const contour = (fr: Front, line: readonly Point[], mid: number, color: Rgba): void => {
+  const inside = ([u, y]: Point): Point => [u - Math.sign(u - mid) * 0.12, y - 0.12];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [p, q] = [line[i]!, line[i + 1]!];
+    fr.face([[...inside(p), FACE + LIFT], [...inside(q), FACE + LIFT], [...q, FACE + LIFT], [...p, FACE + LIFT]], [0, 0, 1], color);
+  }
+};
+
 const wave = (e: Edge, c: Crown & { kind: "gable" }, far: boolean): void => {
   const { fr, colors, foot, top } = e;
   const long = fr.w.length;
   const low = Math.max(top + 0.02, foot + 0.3);
   // Close to the parapet: a sheet farther out threw a frayed line of shade on it.
   fr.box("coping", 0, long, top > foot + 0.1 ? low : foot, low + 0.16, 0.06, colors.stucco, { from: BACK, faces: "k" });
-  if (!far) edgeLine(fr, 0, long, low + 0.16, 0.06, colors.glow);
+  if (!far) edgeLine(fr, 0, long, low + 0.16, 0.06, colors.glow, c.bold ? BOLD_LINE : LINE);
   for (const g of c.gables) {
     const [u0, u1] = gableSpan(g, long);
     const u = (u0 + u1) / 2;
     const at = ([s, h]: Point): Point => [u + s * g.wide, foot + h * g.high];
-    cut(fr, "gable", WAVE.map(at), foot, BACK, FACE, e.wall, BEHIND.map(at));
-    ring(fr, "fan", u, foot + 0.5 * g.high, FAN - 0.1, FAN + 0.02, FACE + 0.02, colors.glow, 8);
+    cut(fr, "gable", WAVE.map(at), foot, BACK, FACE, c.bold ? washed(e.wall, colors.glow) : e.wall, BEHIND.map(at));
+    if (c.bold && !far) contour(fr, WAVE.map(at), u, colors.glow);
+    ring(fr, "fan", u, foot + 0.5 * g.high, FAN - 0.1, FAN + 0.02, FACE + 0.02, colors.glow, far || c.bold ? 8 : 12);
   }
 };
 

@@ -1,6 +1,6 @@
 import { type Rgba, hexColor } from "../../mesh-sink";
 import type { FrontColors } from "./family";
-import type { Front } from "./front";
+import { type Front, shaded } from "./front";
 import type { UpperGlass } from "./window-grid";
 
 /** What is built round the windows and along the wall of a front of 2077 (ADR-0143, P3a): frames, hoods, sills, pilasters, ribs and conduits. */
@@ -60,7 +60,7 @@ export const hood = (fr: Front, kind: Hood, u0: number, u1: number, y: number, c
     // The field set back, the moulding along its edge out to the slab's.
     fr.face([[a, foot, back], [b, foot, back], [b, foot + yb, back], [a, foot + ya, back]], [0, 0, 1], color);
     fr.face([[a, foot + ya, HOOD.out], [b, foot + yb, HOOD.out], [b, foot + yb + 0.09, HOOD.out], [a, foot + ya + 0.09, HOOD.out]], [0, 0, 1], color);
-    fr.face([[a, foot + ya, back], [b, foot + yb, back], [b, foot + yb, HOOD.out], [a, foot + ya, HOOD.out]], [(yb - ya) / (b - a), -1, 0], color);
+    fr.face([[a, foot + ya, back], [b, foot + yb, back], [b, foot + yb, HOOD.out], [a, foot + ya, HOOD.out]], [(yb - ya) / (b - a), -1, 0], shaded(color));
     fr.face([[a, foot + ya + 0.09, 0], [b, foot + yb + 0.09, 0], [b, foot + yb + 0.09, HOOD.out], [a, foot + ya + 0.09, HOOD.out]], [-(yb - ya) / (b - a), 1, 0], color);
   }
   fr.keep("hood", u0, u1, foot, foot + HOOD.rise + 0.09, 0, HOOD.out);

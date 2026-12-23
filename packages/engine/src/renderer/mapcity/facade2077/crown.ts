@@ -1,7 +1,7 @@
 import { DRESS_FLAG, hexColor } from "../../mesh-sink";
 import type { FacadeFrame } from "../facade-frame";
 import { iron } from "./crown-iron";
-import { BACK, type Edge, FACE, LIFT, RIM_LIGHT, dim, edgeLine, fan, gable, ring, spike, tube } from "./crown-parts";
+import { BACK, BOLD_LINE, type Edge, FACE, LIFT, LINE, RIM_LIGHT, dim, edgeLine, fan, gable, ring, spike, tube } from "./crown-parts";
 import { plant } from "./crown-plant";
 import type { FacadeDesign, Family, FrontColors } from "./family";
 import type { Front } from "./front";
@@ -17,7 +17,7 @@ import { COVER } from "./trim";
 
 /** The crown of a family where the building has none of its own (`STORY`). */
 const FAMILY_CROWN: Readonly<Record<Family, (d: FacadeDesign) => Crown>> = {
-  comb: () => ({ kind: "comb", high: 2.5 }),
+  comb: () => ({ kind: "comb", high: 2.68 }),
   order: () => ({ kind: "attic", raised: "middle", high: 1.3 }),
   lace: () => ({ kind: "iron", arcade: 0.72, high: 2.1 }),
   capsule: (d) => ({ kind: "plant", side: d.layout % 2 ? 1 : -1, tank: true, turbine: 1.35 }),
@@ -25,13 +25,16 @@ const FAMILY_CROWN: Readonly<Record<Family, (d: FacadeDesign) => Crown>> = {
 };
 export const crownOf = (d: FacadeDesign): Crown => STORY[d.id]?.crown ?? FAMILY_CROWN[d.family](d);
 
-/** A comb's parts (m): its teeth over the rail, half a post, the way from post to post and from fin to fin, half a fin, the dark foot of the radiator it stands on, and how far out its fins go. */
-export const COMB = { tooth: 0.26, post: 0.2, field: 3.1, step: 0.62, fin: 0.075, curb: 0.34, out: 0.34 } as const;
+/** A comb's parts (m): its teeth over the rail, how far its spikes stand over the posts' caps (less under the deck over the clinic), half a post, the way from post to post and from fin to fin, half a fin, the dark foot of the radiator it stands on, and how far out its fins go. */
+export const COMB = { tooth: 0.26, spike: 0.78, low: 0.6, post: 0.2, field: 3.1, step: 0.62, fin: 0.075, curb: 0.34, out: 0.34 } as const;
 /**
  * The embers between a comb's fins, over its foot (m): from where to where they glow and how far up they burn bright, and
  * how far out the plate is they glow on. The cornice hides what is lower or deeper in from the pavement below.
  */
 export const EMBER = { low: 0.07, core: 0.17, high: 0.27, out: 0.24 } as const;
+
+/** How much of the stucco's light a comb's posts keep, under their caps in full: by day they burned white, and the cap was lost on them. */
+export const POST_SHADE = 0.76;
 
 /** A fin of a comb with its pointed tooth. Open at the back: the plate and the rail stand there, and no one sees these roofs from behind. */
 const fin = (e: Edge, u: number, y0: number, y1: number, tip: number, from: number): void => {
@@ -50,7 +53,7 @@ export const combLayout = (e: Edge, c: Crown & { kind: "comb" }) => {
   const shares = c.posts ?? Array.from({ length: even + 1 }, (_, k) => k / even);
   const fields = shares.length - 1;
   const tip = e.foot + c.high;
-  const cap = tip - 0.6;
+  const cap = tip - (c.cross === undefined ? COMB.spike : COMB.low);
   return {
     posts: shares.map((s) => COMB.post + 0.06 + (long - 2 * COMB.post - 0.12) * s),
     rails: Array.from({ length: fields }, (_, k) => cap - (Math.min(k, fields - 1 - k) % 2 ? 0.42 : 0.1) - COMB.tooth),
@@ -68,14 +71,21 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
   const { posts, rails, curb, cap, tip } = combLayout(e, c);
   const sign = c.cross === undefined ? null : crossAt(posts, c.cross);
   for (const u of posts) {
-    fr.box("crown-post", u - COMB.post, u + COMB.post, foot, cap, COMB.out + 0.06, colors.stucco, { from: BACK, faces: "lrk" });
+    fr.box("crown-post", u - COMB.post, u + COMB.post, foot, cap, COMB.out + 0.06, dim(colors.stucco, POST_SHADE), { from: BACK, faces: "lr" });
     fr.box("crown-post", u - COMB.post - 0.06, u + COMB.post + 0.06, cap, cap + 0.12, COMB.out + 0.12, colors.stucco, { from: BACK - 0.06, faces: "lrt" });
     fr.box("rim", u - COMB.post - 0.06, u + COMB.post + 0.06, cap + 0.07, cap + 0.12, COMB.out + 0.12 + LIFT, RIM_LIGHT, { from: COMB.out + 0.12, faces: "" });
-    spike(fr, "crown-post", u, COMB.post, cap + 0.12, tip, BACK + 0.12, 0.28, colors.light);
+    spike(fr, "crown-post", u, COMB.post, cap + 0.12, tip, BACK + 0.12, 0.28, colors.stucco);
   }
   for (const [k, rail] of rails.entries()) {
     const [u0, u1] = [posts[k]! + COMB.post, posts[k + 1]! - COMB.post];
+    const high = c.bold ? BOLD_LINE : LINE;
     fr.box("crown-curb", u0, u1, foot, curb, EMBER.out + 0.02, colors.metal, { from: 0, faces: "tk" });
+    if (k === c.net) {
+      net(e, u0, u1, curb, rail);
+      fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
+      edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow, high);
+      continue;
+    }
     // The embers glow on a plate behind the fins; over it, on a low roof, the sky shows between them.
     fr.box("crown-plate", u0, u1, curb, curb + EMBER.high + 0.08, EMBER.out, colors.dark, { from: 0, faces: "tk" });
     const n = Math.max(2, Math.round((u1 - u0) / COMB.step));
@@ -89,9 +99,25 @@ const comb = (e: Edge, c: Crown & { kind: "comb" }): void => {
     }
     for (let i = 1; i < n; i++) if (sign === null || Math.abs(at(i) - sign) > CROSS.board - COMB.fin) fin(e, at(i), curb, rail + 0.1, rail + 0.1 + COMB.tooth, EMBER.out + 0.01);
     fr.box("crown-rail", u0, u1, rail, rail + 0.1, COMB.out + 0.03, colors.light, { from: EMBER.out - 0.02, faces: "tbk" });
-    edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow);
+    edgeLine(fr, u0, u1, rail + 0.1, COMB.out + 0.03, colors.glow, high);
   }
   if (sign !== null) cross(e, sign, curb, tip);
+};
+
+/** The clinic's net in the middle of its comb, the pattern its walls take up in the shader (P3a-3): the way from one crossing to the next, and a thread's width (m). */
+export const NET = { step: 0.46, thread: 0.04 } as const;
+/** Lit threads crossing on a dark plate under the rail. */
+const net = (e: Edge, u0: number, u1: number, y0: number, y1: number): void => {
+  const { fr, colors } = e;
+  fr.box("crown-plate", u0, u1, y0, y1, EMBER.out, dim(colors.dark, 0.6), { from: 0, faces: "" });
+  const n = Math.round((u1 - u0) / NET.step);
+  const step = (u1 - u0) / n;
+  const w = NET.thread;
+  for (let k = 0; k < n; k++) {
+    const [a, b] = [u0 + k * step, u0 + (k + 1) * step];
+    for (const [p, q, out] of [[a, b - w, EMBER.out + LIFT], [b - w, a, EMBER.out + 2 * LIFT]] as const) fr.face([[p, y0, out], [p + w, y0, out], [q + w, y1, out], [q, y1, out]], [0, 0, 1], colors.glow);
+  }
+  fr.keep("crown-net", u0, u1, y0, y1, EMBER.out, EMBER.out + 2 * LIFT);
 };
 
 /** Half the clinic's cross and half its arm, and half the board it is lit on (m). */
@@ -105,6 +131,12 @@ const cross = (e: Edge, u: number, foot: number, tip: number): void => {
   fr.box("cross", u - board, u + board, tip - 2 * board, tip, from + 0.08, colors.light, { from, faces: "lrtbk" });
   fr.box("cross", u - board + 0.06, u + board - 0.06, tip - 2 * board + 0.06, tip - 0.06, from + 0.08 + LIFT, dim(colors.dark, 0.5), { from: from + 0.08, faces: "" });
   const lit = { from: from + 0.08 + LIFT, faces: "" };
+  // A thread of the same light round the board ties it to the comb.
+  const rim = board - 0.02;
+  for (const s of [-1, 1]) {
+    fr.box("rim", u + s * rim - 0.015, u + s * rim + 0.015, y - rim, y + rim, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
+    fr.box("rim", u - rim, u + rim, y + s * rim - 0.015, y + s * rim + 0.015, from + 0.08 + LIFT, colors.glow, { from: from + 0.08, faces: "" });
+  }
   fr.box("cross", u - arm, u + arm, y - half, y + half, from + 0.08 + 2 * LIFT, colors.glow, lit);
   for (const s of [-1, 1]) fr.box("cross", Math.min(u + s * arm, u + s * half), Math.max(u + s * arm, u + s * half), y - arm, y + arm, from + 0.08 + 2 * LIFT, colors.glow, lit);
 };
@@ -120,17 +152,21 @@ export const raisedOn = (raised: "middle" | "ends", long: number): readonly (rea
 
 /** The stucco balusters between the hotel's raised ends: their rail's foot over the coping, the rail, and the way from one to the next (m). */
 export const BALUSTRADE = { high: 0.55, rail: 0.12, step: 0.52 } as const;
-/** The hotel's vases on its raised ends: how high, and their belly's radius (m). */
-export const VASE = { high: 1.2, radius: 0.44 } as const;
-/** A vase in stucco: a foot, a belly with a ring of light under its lip, a neck and a bud. */
+/** The hotel's vases on its raised ends: how high, and their belly's radius (m); old ivory, where the blue stucco was lost on the sky. */
+export const VASE = { high: 1.7, radius: 0.56, ivory: hexColor("#efe2c4") } as const;
+/** A vase: a foot, a belly dark under and light over a band of warm light, which shows from the pavement under it too, a neck and an open lip. */
 const vase = (e: Edge, u: number, y: number): void => {
   const { fr, colors } = e;
-  const { high, radius: r } = VASE;
-  const o = (BACK + FACE) / 2;
-  tube(fr, "vase", u, o, 0.2, y, y + 0.14 * high, colors.stucco, 6, 0.1);
-  tube(fr, "vase", u, o, 0.1, y + 0.14 * high, y + 0.55 * high, colors.stucco, 6, r);
-  tube(fr, "vase", u, o, r + 0.03, y + 0.54 * high, y + 0.6 * high, colors.glow, 6);
-  tube(fr, "vase", u, o, r, y + 0.6 * high, y + high, colors.stucco, 6, 0);
+  const { high, radius: r, ivory } = VASE;
+  const under = dim(ivory, 0.6);
+  const o = -0.12;
+  const at = (s: number) => y + s * high;
+  tube(fr, "vase", u, o, 0.24, y, at(0.14), ivory);
+  tube(fr, "vase", u, o, 0.17, at(0.14), at(0.47), under, 6, r);
+  tube(fr, "vase", u, o, r + LIFT, at(0.45), at(0.48), colors.glow);
+  tube(fr, "vase", u, o, r, at(0.47), at(0.72), ivory, 6, 0.17);
+  tube(fr, "vase", u, o, 0.17, at(0.72), at(0.84), under);
+  tube(fr, "vase", u, o, 0.17, at(0.84), y + high, ivory, 6, 0.36);
 };
 
 /** The grand order's attic: pedestals over its pilasters, a heavy coping, and what is raised on it. */
@@ -178,8 +214,9 @@ const attic = (e: Edge, c: Crown & { kind: "attic" }, bay: number): void => {
     const [u0, u1] = [west[1] + 0.12, east[0] - 0.12];
     const rail = slab + BALUSTRADE.high;
     fr.box("crown-rail", u0, u1, rail, rail + BALUSTRADE.rail, 0.22, colors.stucco, { from: 0, faces: "tbk" });
+    edgeLine(fr, u0, u1, rail + BALUSTRADE.rail, 0.22, RIM_LIGHT, 0.045);
     const n = Math.round((u1 - u0) / BALUSTRADE.step);
-    for (let k = 1; k < n; k++) fr.box("crown-rib", u0 + ((u1 - u0) * k) / n - 0.09, u0 + ((u1 - u0) * k) / n + 0.09, slab, rail, 0.17, colors.stucco, { from: 0.03, faces: "lrk" });
+    for (let k = 1; k < n; k++) fr.box("crown-rib", u0 + ((u1 - u0) * k) / n - 0.09, u0 + ((u1 - u0) * k) / n + 0.09, slab, rail, 0.17, colors.stucco, { from: 0.03, faces: "lr" });
   } else balls(e, slab, tip);
 };
 
@@ -226,13 +263,13 @@ const wave = (e: Edge, c: Crown & { kind: "gable" }): void => {
     if (b - a < 0.2) return;
     if (low - foot > 0.29 && top < foot + 0.1) fr.box("coping", a, b, foot, low, 0.1, colors.stucco, { from: BACK + 0.1, faces: "lrk" });
     fr.box("coping", a, b, low, low + 0.16, 0.24, colors.stucco, { from: BACK - 0.04, faces: "lrtbk" });
-    edgeLine(fr, a, b, low + 0.16, 0.24, colors.glow);
+    edgeLine(fr, a, b, low + 0.16, 0.24, colors.glow, c.bold ? BOLD_LINE : LINE);
   };
   for (const g of c.gables) {
     const [u0, u1] = gableSpan(g, long);
     wall(from, u0);
     from = u1;
-    gable(e, u0, u1, foot, g.high);
+    gable(e, u0, u1, foot, g.high, c.bold);
     fan(e, (u0 + u1) / 2, foot + 0.5 * g.high, FAN);
     // A finial on each of its shoulders.
     for (const u of [u0 + 0.2, u1 - 0.2]) spike(fr, "gable", u, 0.13, foot + 0.215 * g.high, foot + 0.215 * g.high + 0.5, -0.14, 0.12, colors.stucco);

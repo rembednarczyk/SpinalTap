@@ -1,7 +1,7 @@
 import type { Rgba } from "../../mesh-sink";
 import { doorwaysOn } from "../facade-plan";
 import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
-import type { Front } from "./front";
+import { type Front, shaded } from "./front";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
 import { CLEAR } from "./taken";
 
@@ -125,7 +125,7 @@ const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: 
     const [[a, ya], [b, yb]] = [at(k), at(k + 1)];
     const s = (yb - ya) / (b - a);
     fr.face([[a, ya, out], [b, yb, out], [b, yb + 0.14, out], [a, ya + 0.14, out]], [0, 0, 1], color);
-    fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], color);
+    fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], shaded(color));
     fr.face([[a, ya + 0.14, 0], [b, yb + 0.14, 0], [b, yb + 0.14, out], [a, ya + 0.14, out]], [-s, 1, 0], color);
   }
   fr.keep("arch", u0, u1, y0, y1, 0, out);

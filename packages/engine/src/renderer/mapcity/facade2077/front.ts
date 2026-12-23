@@ -37,6 +37,10 @@ export interface BoxOptions {
   readonly ends?: readonly [number, number];
 }
 
+/** How much of its colour an underside keeps: its own shade, for the day burns the stucco white and the night has no lamp to draw a slab's step with. */
+export const UNDER = 0.55;
+export const shaded = (c: Rgba): Rgba => [c[0] * UNDER, c[1] * UNDER, c[2] * UNDER, c[3]];
+
 export class Front {
   readonly blocks: Block[] = [];
   /** The windows of the storeys, and the ground floor's panes that begin on the wall, cut where it ends. */
@@ -105,7 +109,7 @@ export class Front {
     if (faces.includes("l")) this.face([[u0, y0, from], [v0, y0, to], [v0, y1, to], [u0, y1, from]], [-1, 0, 0], color);
     if (faces.includes("r")) this.face([[u1, y0, from], [v1, y0, to], [v1, y1, to], [u1, y1, from]], [1, 0, 0], color);
     if (faces.includes("t")) this.face([[u0, y1, from], [u1, y1, from], [v1, y1, to], [v0, y1, to]], [0, 1, 0], color);
-    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color);
+    if (faces.includes("b")) this.face([[u0, y0, from], [u1, y0, from], [v1, y0, to], [v0, y0, to]], [0, -1, 0], color[3] === 0 ? color : shaded(color));
     if (faces.includes("k")) this.face([[u0, y0, from], [u1, y0, from], [u1, y1, from], [u0, y1, from]], [0, 0, -1], color);
     this.keep(part, u0, u1, y0, y1, from, to, color[3] === 0);
   }

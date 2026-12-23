@@ -31,13 +31,13 @@ export const iron = (e: Edge, c: Crown & { kind: "iron" }, bay: number, seed: nu
   const [back, out] = [0.12, FACE];
   const cresting = (u0: number, u1: number) => {
     if (u1 - u0 < 0.4) return;
-    for (const y of [foot + 0.08, foot + 0.6]) fr.box("cresting", u0, u1, y, y + 0.09, out, metal, { from: out - 0.08, faces: "tbk" });
+    for (const y of [foot + 0.08, foot + 0.6]) fr.box("cresting", u0, u1, y, y + 0.09, out, metal, { from: out - 0.08, faces: "tb" });
     edgeLine(fr, u0, u1, foot + 0.69, out, RIM_LIGHT);
     const n = Math.max(1, Math.round((u1 - u0) / 0.7));
     for (let k = 0; k <= n; k++) {
       const u = Math.min(Math.max(u0 + ((u1 - u0) * k) / n, u0 + 0.05), u1 - 0.05);
       const tall = k % 2 === 0;
-      fr.box("cresting", u - 0.05, u + 0.05, foot, foot + (tall ? 0.8 : 0.6), out - 0.01, metal, { from: out - 0.06, faces: "k" });
+      fr.box("cresting", u - 0.05, u + 0.05, foot, foot + (tall ? 0.8 : 0.6), out - 0.01, metal, { from: out - 0.06, faces: "" });
       if (tall) spike(fr, "cresting", u, 0.1, foot + 0.8, foot + 1.12, out - 0.11, out + 0.02, metal);
     }
   };
@@ -88,22 +88,32 @@ const arcade = (e: Edge, u0: number, u1: number, bays: number, high: number, bac
     fr.box("arcade", a, b, foot + 0.5, foot + 0.59, out - 0.04, metal, { from: out - 0.1, faces: "tbk" });
     if (!herbs) continue;
     const m = Math.max(2, Math.round((b - a) / 0.85));
-    for (let i = 0; i < m; i++) bundle(fr, a + ((b - a) * (i + 0.5)) / m, beam - 0.12, BUNDLE.long - (i % 2 ? 0 : 0.16), out + 0.02, hexColor(HERBS[(i + k * 2 + seed) % HERBS.length]!));
+    for (let i = 0; i < m; i++) bundle(fr, a + ((b - a) * (i + 0.5)) / m, beam - 0.12, BUNDLE.long - 0.16 * ((i + k + seed) % 3), out + 0.02, hexColor(HERBS[(i + k * 2 + seed) % HERBS.length]!), i % 2 ? -1 : 1);
   }
   if (!herbs) leaves(fr, u0, u1, beam - 0.9, out, VINES, seed);
 };
 
 /** A bundle of herbs: how long it hangs, half its width at the flowers (m). */
-export const BUNDLE = { long: 1.15, half: 0.3 } as const;
-/** A bundle of herbs hung upside down before a beam: the tie, the stalks in the light of the arch they hang under, and their flowers spread below. */
-const bundle = (fr: Front, u: number, y: number, long: number, out: number, color: Rgba): void => {
+export const BUNDLE = { long: 1.15, half: 0.34 } as const;
+/** Its heads of flowers: how far off its middle each hangs (shares of its half), and how far down (of its length), the whole turned round from bundle to bundle; how bright each is in the light of the arch. */
+const HEADS: readonly { readonly lean: number; readonly down: number; readonly wide: number; readonly tone: number }[] = [
+  { lean: -0.82, down: 0.78, wide: 0.07, tone: 0.5 },
+  { lean: 0.8, down: 0.88, wide: 0.075, tone: 0.62 },
+  { lean: -0.3, down: 1, wide: 0.08, tone: 0.95 },
+  { lean: 0.32, down: 0.7, wide: 0.08, tone: 0.78 },
+];
+/** A bundle of herbs hung upside down before a beam: the tie, bare stalks, and heads of flowers of their own lengths, a ragged hem against the sky. */
+const bundle = (fr: Front, u: number, y: number, long: number, out: number, color: Rgba, turned: number): void => {
   const { half } = BUNDLE;
-  const stalks: Rgba = [color[0] * 0.75, color[1] * 0.75, color[2] * 0.75, DRESS_FLAG.lit];
-  const tips: Rgba = [Math.min(color[0] * 1.35, 1), Math.min(color[1] * 1.35, 1), Math.min(color[2] * 1.35, 1), color[3]];
-  for (const s of [-1, 1]) {
-    fr.face([[u, y, out], [u + s * 0.09, y - 0.1, out], [u + s * 0.62 * half, y - 0.52 * long, out], [u, y - 0.54 * long, out]], [s * 0.4, 0.2, 1], s < 0 ? stalks : [stalks[0] * 0.8, stalks[1] * 0.8, stalks[2] * 0.8, DRESS_FLAG.lit]);
-    fr.face([[u, y - 0.54 * long, out], [u + s * 0.62 * half, y - 0.52 * long, out], [u + s * half, y - long, out], [u, y - 0.88 * long, out]], [s * 0.4, 0.2, 1], tips);
+  const tone = (by: number, flag: number): Rgba => [Math.min(color[0] * by, 1), Math.min(color[1] * by, 1), Math.min(color[2] * by, 1), flag];
+  fr.face([[u - 0.05, y, out], [u - 0.17, y - 0.5 * long, out], [u + 0.17, y - 0.5 * long, out], [u + 0.05, y, out]], [0, 0, 1], tone(0.7, color[3]));
+  for (const [i, h] of HEADS.entries()) {
+    const lean = h.lean * turned * half;
+    // One before the other, by more than a depth buffer mixes up.
+    const o = out + LIFT * (i + 1);
+    const [from, waist, tip] = [y - 0.3 * long, y - (h.down - 0.22) * long, y - h.down * long];
+    fr.face([[u + 0.2 * lean, from, o], [u + 0.8 * lean - h.wide, waist, o], [u + lean, tip, o], [u + 0.8 * lean + h.wide, waist, o]], [0, 0, 1], tone(h.tone, DRESS_FLAG.lit));
   }
-  fr.box("herbs", u - 0.12, u + 0.12, y - 0.24, y - 0.15, out + 0.02, tips, { from: out, faces: "" });
-  fr.keep("herbs", u - half, u + half, y - long, y, out - 0.08, out + 0.02);
+  fr.box("herbs", u - 0.11, u + 0.11, y - 0.24, y - 0.14, out + 0.08, tone(1.35, color[3]), { from: out, faces: "" });
+  fr.keep("herbs", u - half, u + half, y - long, y, out - 0.08, out + 0.08);
 };
