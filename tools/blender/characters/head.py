@@ -18,7 +18,9 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import donor as body  # noqa: E402
+import hairpaint  # noqa: E402
 import mech  # noqa: E402
+import openings  # noqa: E402
 import paint  # noqa: E402
 from face import SHAPES, Face, ear  # noqa: E402
 from glb import Glb, Writer  # noqa: E402
@@ -80,10 +82,12 @@ def build(card, cut):
     side = side[side[:, 0] > 4]
     from scipy.interpolate import NearestNDInterpolator
     scalp_x = NearestNDInterpolator(side[:, [2, 1]], side[:, 0])
-    pieces = [face.skin(), ear(g, atlas), *face.eyeballs(), *face.inside(), *hair.pieces(), *mech.module(g, atlas),
+    skin = face.skin()
+    pieces = [skin, ear(g, atlas), *openings.eyes(face, skin), *openings.mouth(face, skin), *hair.pieces(), *mech.module(g, atlas),
               *mech.plates(g, scalp_x, atlas), *mech.cable(g, atlas, head_share), *mech.ports(g, atlas, head_share), *mech.glasses(g, atlas)]
-    skin, shade = paint.skin_picture(sculpt, card, hair.on_skin(card['paleta']))
-    pictures = {'skora': skin, 'cien': shade, 'detal': paint.detail_picture(card), 'wlosy': hair.picture(card['paleta']), 'szklo': mech.lens_picture()}
+    drawing = hairpaint.Drawing(hair, card['paleta'])
+    colour, shade = paint.skin_picture(sculpt, card, drawing.on_skin)
+    pictures = {'skora': paint.film(colour), 'cien': shade, 'detal': paint.film(paint.detail_picture(card)), 'wlosy': paint.film(drawing.picture()), 'szklo': mech.lens_picture()}
     return sculpt, pieces, pictures
 
 
@@ -93,14 +97,15 @@ def png(a):
     return out.getvalue()
 
 
-def add_mesh(writer, place, p, n, uv, w, t, targets=None, parts=None):
-    """One primitive's accessors; its triangles turned out by the normals (the way to the file mirrors the head).
+def add_mesh(writer, place, p, n, uv, w, t, targets=None, parts=None, turned=False):
+    """One primitive's accessors; its triangles turned out by the normals (the way to the file mirrors the head), or when
+    they are `turned` already only mirrored: the walls of the mouth look ahead with their normals, not with their sides.
 
     With `parts` [(triangles from, to)] the primitives, one a part, share the points.
     """
     p, n = place.world(p).astype(np.float32), (n * [1, 1, -1]).astype(np.float32)
     f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
-    flip = (f * n[t].mean(1)).sum(1) < 0
+    flip = turned | ((f * n[t].mean(1)).sum(1) < 0)
     t = np.where(flip[:, None], t[:, ::-1], t)
     joints, share = four(w)
     prim = {'attributes': {'POSITION': writer.array(p, 'VEC3'), 'NORMAL': writer.array(unit(n).astype(np.float32), 'VEC3'),
@@ -135,7 +140,7 @@ def head_meshes(writer, place, pieces, pictures, joints):
             continue
         morphs = slot in ('skora', 'detal')
         targets = [(m.p, np.concatenate([q.morphs.get(s, q.p) for q in own])) for s in SHAPES] if morphs else None
-        prim = add_mesh(writer, place, m.p, m.n, m.uv, m.w, m.t, targets)
+        prim = add_mesh(writer, place, m.p, m.n, m.uv, m.w, m.t, targets, turned=True)
         prim['material'] = material
         (moving if morphs else still).append(prim)
     return moving, still, hair
@@ -147,7 +152,7 @@ def skin_png(data, colour):
     a = np.asarray(im, float)
     solid = a[..., 3] > 200
     usual = np.median(a[solid][:, :3], axis=0)
-    out = np.concatenate([a[..., :3] * np.array(rgb(colour)) / usual, a[..., 3:]], -1).round().clip(0, 255).astype(np.uint8)
+    out = np.concatenate([a[..., :3] * paint.film(np.array(rgb(colour))) / usual, a[..., 3:]], -1).round().clip(0, 255).astype(np.uint8)
     return png(out)
 
 
@@ -179,7 +184,7 @@ def body_mesh(writer, place, src, card, sculpt, joints, hair):
             loop = body.cut_cone(m)
             chest = np.zeros(len(joints))
             chest[joints[CHEST]] = 1
-            m = body.join(m, body.collar(loop, body.neck_radius(sculpt), card, chest))
+            m = body.join(m, body.collar(m, loop, body.neck_radius(sculpt), card, chest))
         source = src.json['materials'][material]
         made.append((writer.material(name, writer.texture(name, data), None, source['alphaMode'], source.get('doubleSided', False)), m))
     one = made[0][1]
@@ -211,7 +216,7 @@ def report(card, pieces, writer, data):
     pick = lambda *names: sum(count.get(n, 0) for n in names)
     groups = {'twarz_z_szyja': (pick('twarz'), limits['twarz_z_szyja']['limit']), 'wlosy': (pick('pasmo', 'czepiec'), limits['wlosy']['limit']),
               'okulary_i_wszczep': (pick('oprawka', 'szklo', 'mostek', 'zausznik', 'modul', 'plytka', 'gniazdo', 'dlawik', 'kabel', 'port'), limits['okulary_i_wszczep']['limit']),
-              'ucho': (pick('ucho'), limits['ucho_cel']), 'oczy': (pick('oko'), limits['poza_limitami']['oczy']), 'usta': (pick('jama', 'zeby'), None)}
+              'ucho': (pick('ucho'), limits['ucho_cel']), 'oczy': (pick('oko', 'oczodol'), limits['poza_limitami']['oczy']), 'usta': (pick('jama', 'zeby'), None)}
     sizes = [Image.open(io.BytesIO(writer.blob[v['byteOffset']:v['byteOffset'] + v['byteLength']])).size
              for v in (writer.json['bufferViews'][im['bufferView']] for im in writer.json['images'])]
     total = sum(writer.json['accessors'][p['indices']]['count'] // 3 for m in writer.json['meshes'] for p in m['primitives'])

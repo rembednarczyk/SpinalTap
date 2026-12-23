@@ -17,7 +17,23 @@ SKIN, DETAIL = 1024, 512
 EAR_BOX = (.89, .02, 4.2)  # the ear, right of the face: left, top, cm across the strip's width
 EYE_CM = 3.6  # across the eye's square of 256 px
 FLAT = ('jama', 'zeby', 'oprawka', 'ciemny', 'miedz', 'obudowa', 'obudowa_2', 'dioda')
+INNER = {'warga': '#4a2226', 'jezyk': '#6e3434', 'jama': '#3a161c', 'bialko': None}  # the walls behind lips and lids, under the ear
+MOUTH = {'jama': '#3a161c', 'zeby': '#d8cfbe'}
+FIELDS = 8  # the row of flat colours at the picture's bottom
+# What the game shows on the lit side by day for a grey of the file, measured on a head of flat greys in
+# `podglad:postac` (23.12): the shader and the grading darken like a gamma of 2.1 and pull colours apart, so a colour
+# written as it is on the sheet came out almost black (the housing) or orange (the skin).
+# The light is a little blue, so every channel has its own row.
+SEEN = ((0, 7, 28, 67, 125, 206, 255), (0, 8, 29, 69, 130, 214, 255), (0, 9, 35, 82, 153, 254, 256))
+FILE = (0, 40, 80, 120, 160, 200, 220)
 BAKED = .55  # the share of the shadow map painted in the colour: today's shader does not read the map
+
+
+def film(a):
+    """The file's colours (0..255) that the game shows as the drawing's."""
+    a = np.asarray(a)
+    out = np.stack([np.interp(a[..., k].astype(float), SEEN[k], FILE) for k in range(3)], -1)
+    return out.round().astype(np.uint8) if a.dtype == np.uint8 else out
 
 
 class Atlas:
@@ -53,17 +69,22 @@ class Atlas:
         return np.stack([.625 + ab[:, 0] / r / 8.6, .625 - ab[:, 1] / r / 8.6], 1)
 
     @staticmethod
+    def inner(name):
+        """A flat field of the skin's own picture: the walls of the mouth and the sockets go on from the skin."""
+        return ((1 + EAR_BOX[0]) / 2, .5 + .1 * list(INNER).index(name))
+
+    @staticmethod
     def flat(name):
-        return ((FLAT.index(name) + .5) / 8, .9375)
+        return ((FLAT.index(name) + .5) / FIELDS, .9375)
 
 
 # --- the face
 def tones(cv, pal):
     red, ink = rgb('#c9785c'), rgb(pal['tusz'])
-    cv.fill([(3.6, 9.9), (5.2, 9.7), (5.4, 8.6), (4.2, 7.8), (3.0, 8.6)], red, .28, 16, True)
+    cv.fill([(3.6, 9.9), (5.2, 9.7), (5.4, 8.6), (4.2, 7.8), (3.0, 8.6)], red, .20, 40, True)
     cv.oval((0, 7.9), (1.5, .8), red, alpha=.35, blur=10)
     half = [(0, 6.35), (1.5, 6.45), (2.6, 5.6), (3.15, 4.6), (4.1, 5.0), (5.3, 6.6), (6.1, 8.4), (6.9, 8.6), (6.9, 4), (5.6, 1.8), (3.4, .2), (1.6, -.6), (0, -.8)]
-    cv.fill(half + [(-x, y) for x, y in half[::-1]][1:-1], rgb('#b58c7a'), .45, 6)
+    cv.fill(half + [(-x, y) for x, y in half[::-1]][1:-1], rgb('#b58c7a'), .34, 70)
     for x, y, length, lean, grey in faces.stubble(520):
         a = abs(x)
         top = np.interp(a, [0, 1.5, 2.6, 3.2, 4.1, 5.3, 6], [6.2, 6.3, 5.5, 4.4, 4.8, 6.4, 8])
@@ -80,7 +101,7 @@ def plates(cv):
     cv.shade([(-2.1, 4.62), (-.9, 4.75), (0, 4.62), (.9, 4.75), (2.2, 4.8), (1.0, 5.28), (.3, 5.42), (0, 5.3), (-.3, 5.42), (-1.0, 5.2)], 45)
     # the bag's lower edge, the hollow under the cheek bone, the dent before the jowl
     cv.shade([(2.0, 11.0), (3.2, 10.72), (4.5, 11.0), (4.0, 10.5), (3.0, 10.32), (2.2, 10.6)], 60, mirror=True)
-    cv.shade([(5.9, 8.9), (4.9, 8.3), (4.1, 7.2), (3.75, 5.9), (4.35, 6.2), (5.2, 7.2), (6.1, 7.9)], 70, blur=5, mirror=True)
+    cv.shade([(5.9, 8.9), (4.9, 8.3), (4.1, 7.2), (3.75, 5.9), (4.35, 6.2), (5.2, 7.2), (6.1, 7.9)], 100, blur=14, mirror=True)
     cv.shade([(3.25, 3.2), (3.65, 2.5), (3.85, 1.5), (3.35, .9), (3.05, 1.8)], 60, blur=3, mirror=True)
 
 
@@ -120,7 +141,7 @@ def round_eyes(cv, g, pal, lids):
         s(at(np.append(x, x[-1] + .30), np.append(up + .07, up[-1] - .14)), .25, ink, ends=(.30, .25), belly=.6)
         s(at(x[4:], low[4:] - .03), .065, ink, .9, (.0, .6))
         # the lid's fold comes down over the lashes at the temple: the hanging lid of sixty
-        s(at(np.append(x[1:], x[-1] + .42), np.append(up[1:] + .37 - .26 * ss(.1, 1, t[1:]), up[-1] - .16)), .095, ink, .95, (.1, .1))
+        s(at(np.append(x[1:], x[-1] + .42), np.append(up[1:] + .37 - .26 * ss(.1, 1, t[1:]), up[-1] - .16)), .06, thin, .95, (.1, .1))
         s(at(x[3:-1], up[3:-1] + .62 - .22 * ss(0, 1, t[3:-1])), .055, thin, .8)
         # the bag: its upper crease and its edge
         s(at(x[2:-2], low[2:-2] - .40), .07, ink, .75)
@@ -140,7 +161,7 @@ def brows(cv, g, pal):
             a, k, long = int((len(top) - 15) * (.5 + .5 * spread(i, sg, 1))) + 2, .5 + .55 * spread(i, sg, 2), 8 + int(6 * abs(spread(i, sg, 3)))
             b = min(a + long, len(top) - 1)
             p0, p1 = top[a] * k + low[a] * (1 - k), top[b] * (k * .8 + .25) + low[b] * (.75 - k * .8)
-            tone = '#cfcbc8' if i % 3 == 0 else '#a5a0a2' if i % 3 == 1 else '#2b2730'
+            tone = '#d6d2ce' if i % 3 == 0 else '#b0abac' if i % 3 == 1 else '#5a545a'
             cv.stroke(np.array([p0, (p0 + p1) / 2 + [0, .05], p1]) * [sg, 1], .09, rgb(tone), ends=(.4, 0))
 
 
@@ -152,9 +173,6 @@ def lines_of_age(cv, pal):
     s([(-3.5, 15.45), (-1.8, 15.6), (-.3, 15.35)], .07, ink, .7)
     s([(.62, 14.4), (.74, 13.7), (.5, 13.05)], .10, ink, .85, (0, .1))
     s([(-.75, 14.1), (-.62, 13.35)], .08, ink, .8)
-    # hatching on the module's side only, along the hollow of the cheek, each stroke its own length: a shadow, not a stamp
-    for x, y, long in ((5.35, 7.9, 1.1), (4.75, 7.55, .85), (4.62, 6.6, .5)):
-        s([(x, y), (x - .30 * long, y - .5 * long), (x - .46 * long, y - long)], .055, ink, .45, belly=.35)
     cv.fill([(-.22, 8.55), (.02, 8.75), (-.02, 8.25), (-.25, 8.1)], (255, 240, 220), .9)
     cv.fill([(-1.05, 4.18), (-.5, 4.22), (-.2, 4.12), (-.6, 4.05)], (255, 220, 203), .8)
 
@@ -162,8 +180,6 @@ def lines_of_age(cv, pal):
 def throat(cv, pal):
     ink, thin = rgb(pal['tusz']), rgb(pal['skora_gleboki_cien'])
     s = cv.stroke
-    for q in (1, -1):  # the jaw's edge from the side; lower down the shade under it draws it
-        s([(-.95, 4.7), (-1.25, 5.8), (-1.5, 7.0)], .12, ink, .9, (0, .2), view=q)
     for sg in (1, -1):
         s([(sg * 4.7, -2.2), (sg * 3.7, -4.6), (sg * 2.3, -7.8)], .09, ink, .75, (0, .1))
         s([(sg * .75, -1.2), (sg * .95, -2.4), (sg * .8, -3.7)], .08, ink, .7)
@@ -216,6 +232,12 @@ def texels(sculpt):
     return sculpt.at(q).reshape(SKIN, SKIN, 3)
 
 
+def draw_inner(im, sh, pal):
+    for name, colour in INNER.items():
+        x, y = (int(v * SKIN) for v in Atlas.inner(name))
+        im[y - 24:y + 24, x - 24:x + 24], sh[y - 24:y + 24, x - 24:x + 24] = rgb(colour or pal[name]), 128
+
+
 def skin_picture(sculpt, card, hairline):
     """(colour, shadow map) of `skora`, uint8. `hairline(points)` gives (share of hair, its colour) per texel."""
     g, pal = card['glowa'], card['paleta']
@@ -239,6 +261,7 @@ def skin_picture(sculpt, card, hairline):
     share = share.reshape(SKIN, SKIN, 1)
     share[:, int(ACROSS[1][-1] * SKIN):] = 0
     im = im * (1 - share) + colour.reshape(SKIN, SKIN, 3) * share
+    draw_inner(im, sh, pal)
     return im.round().clip(0, 255).astype(np.uint8), sh.round().clip(0, 255).astype(np.uint8)
 
 
@@ -310,5 +333,5 @@ def detail_picture(card):
     draw_eye(d, g, pal, n // 2)
     draw_plates(d, pal, n // 2)
     for i, name in enumerate(FLAT):
-        d.rectangle([i * n // 8, n * 7 // 8, (i + 1) * n // 8, n], fill=rgb({'jama': '#3a161c', 'zeby': '#e2d9c6'}.get(name) or pal[name]))
+        d.rectangle([i * n // FIELDS, n * 7 // 8, (i + 1) * n // FIELDS, n], fill=rgb(MOUTH.get(name) or pal[name]))
     return np.asarray(im.filter(ImageFilter.GaussianBlur(.6)).resize((DETAIL, DETAIL), Image.BOX))

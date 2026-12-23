@@ -12,8 +12,10 @@ from headmesh import smoothstep as ss
 AXIS = np.array([0., 0., -2.2])  # the neck's axis at the collar
 CONE = -13.0, .66  # the cut: y = CONE[0] + CONE[1] * (distance from the axis)
 YOKE = 9.0, -6.45, .50  # over |x| = 9 the shoulder may reach -6.45, and .5 cm more for every cm outwards
-SHIRT_WHITE = (.215, .20)  # a plain place of the donor's shirt picture
+SHIRT_WHITE, VEST = (.215, .20), (.80, .44)  # plain places of the donor's shirt picture
+PLACKET = 22.0  # degrees each side of the throat where the shirt shows between the vest's edges
 STEPS = 36
+OPEN = .20  # radians from the throat to the collar's front edges
 
 
 class Skinned:
@@ -107,21 +109,52 @@ def outer(loop, bins=48):
     return a[order], p[order], w[order]
 
 
-def collar(loop, neck, card, chest):
-    """The lining from the neck to the cut and a lying collar over it, open at the throat; `neck(angle, y)`: radius."""
-    wear = card['postac']['ubranie']
+PIVOT = -24.0  # cm: the chest and the shoulders are seen as distances from this height on the neck's axis
+OVER_SHIRT = .45  # cm the collar's leaf lies over the shirt
+
+
+def drape(m, angles, start, cm):
+    """(r, y) on the shirt in every direction of `angles`, `cm` along it from the distance `start` to the axis: over the
+    shoulders and down the chest alike."""
+    near = m.t[(m.p[m.t][..., 1].max(1) > PIVOT) & (np.abs(m.p[m.t][..., 0]).max(1) < 17)]
+    k = np.array([(a, b, 1 - a - b) for a in np.linspace(0, 1, 7) for b in np.linspace(0, 1, 7) if a + b <= 1.001])
+    cloud = np.einsum('kb,tbc->tkc', k, m.p[near]).reshape(-1, 3)
+    a, r = polar(cloud)
+    up, far = np.arctan2(cloud[:, 1] - PIVOT, r), np.hypot(cloud[:, 1] - PIVOT, r)
+    steps, out = np.radians(np.arange(80, 5, -2.0)), []
+    for b, r0, long in zip(angles, start, cm):
+        off = np.abs((a - b + np.pi) % (2 * np.pi) - np.pi) < np.radians(6)
+        rho = np.array([far[off & (np.abs(up - s) < np.radians(2.2))].max(initial=0) for s in steps])
+        seen = np.flatnonzero(rho > 0)
+        rho = np.convolve(np.pad(np.interp(np.arange(seen[0], len(steps)), seen, rho[seen]), 1, mode='edge'), [.25, .5, .25], 'valid')
+        q = np.stack([rho * np.cos(steps[seen[0]:]), PIVOT + rho * np.sin(steps[seen[0]:])], 1)
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+        first = s[np.argmax(q[:, 0] >= r0)] if (q[:, 0] >= r0).any() else 0
+        out.append([np.interp(first + long, s, q[:, k]) for k in (0, 1)])
+    return np.array(out)
+
+
+def collar(m, loop, neck, card, chest):
+    """The lining from the neck to the cut and a shirt's collar over it, its two points open at the throat.
+
+    `neck(angle, y)`: the skin's radius. On the sides the collar stays under the ports (the card's `dekolt_y_cm`).
+    """
     edge = outer(loop)
-    low = wear['dekolt_y_cm'] - .15
+    low = card['postac']['ubranie']['dekolt_y_cm'] - .15
 
     def height(a):
-        """The collar's top: level with the card's neckline at the sides, higher at the nape, lower at the throat."""
+        """The fold's height: level under the ports, a stand at the nape."""
         c = np.cos(a)
-        return low - 1.9 * ss(.35, 1, c) + 1.3 * ss(-.35, -1, c)
+        return low + .5 * ss(.30, 1, c) + 2.7 * ss(-.40, -.95, c)
+
+    def loose(a):
+        """In front the collar stands off the thin neck, as far as the chest does."""
+        return 2.2 * ss(.35, 1, np.cos(a))
 
     def point(a, r, y):
         return np.column_stack([AXIS[0] + r * np.sin(a), y, AXIS[2] + r * np.cos(a)])
 
-    def surface(angles, rows, shut):
+    def surface(angles, rows, shut, colour=SHIRT_WHITE):
         """Rows of (points, share of the shirt's weights) round the neck to a mesh."""
         n = len(angles)
         w1 = around(edge[0], edge[2], angles)
@@ -135,26 +168,34 @@ def collar(loop, neck, card, chest):
         f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
         flip = (f * nor[t].mean(1)).sum(1) < 0
         t[flip] = t[flip][:, ::-1]
-        return Skinned(p, nor, np.tile(np.array(SHIRT_WHITE), (len(p), 1)), w, t)
+        return Skinned(p, nor, np.tile(np.array(colour), (len(p), 1)), w, t)
 
-    a = np.linspace(-np.pi, np.pi, STEPS, endpoint=False)
-    at = around(edge[0], edge[1], a)
-    y = height(a)
-    lining = surface(a, [(point(a, neck(a, y - 1.0) - .25, y - 1.0), 0), (point(a, neck(a, y - 1.0) + .30, y - .9), 0),
-                         (at - unit(at - AXIS - [0, -13, 0]) * .12, 1)], True)
-    # the lying collar: up from the lining, over, down to the shirt and a little past the cut, its edge turned in
-    gap = .20
-    a = np.linspace(gap, 2 * np.pi - gap, STEPS)
-    a = np.where(a > np.pi, a - 2 * np.pi, a)
-    y, at = height(a), around(edge[0], edge[1], a)
-    top = point(a, neck(a, y) + .28, y)
-    fold = point(a, neck(a, y) + .75, y - .10)
-    out = unit((at - fold) * [1, 1, 1])
-    lift = unit(at - AXIS - [0, -13, 0])
-    fall = at + out * (.55 + .9 * ss(.75, 1, np.cos(a)))[:, None] + lift * .30
-    middle = (fold + fall) / 2 + lift * .32
-    rows = [(point(a, neck(a, y - .9) + .22, y - .9), 0), (top, 0), (fold, .1), (middle, .5), (fall, 1), (fall - lift * .32 - out * .05, 1)]
-    return join(lining, surface(a, rows, False))
+    def lining(angles, colour):
+        """From the skin to the cut and .6 cm on under the cloth: ending at the cut itself it left slits on the shoulders."""
+        at, y = around(edge[0], edge[1], angles), height(angles)
+        lie = drape(m, angles, polar(at)[1], np.full(len(angles), .6))
+        under = point(angles, lie[:, 0], lie[:, 1])
+        return surface(angles, [(point(angles, neck(angles, y - 1.0) - .25, y - 1.0), 0), (point(angles, neck(angles, y - 1.0) + .30, y - .9), 0),
+                                (at - unit(at - AXIS - [0, -13, 0]) * .12, 1), (under - [0, .55, 0], 1)], False, colour)
+    front = np.radians(PLACKET)
+    under = join(lining(np.linspace(-front, front, 7), SHIRT_WHITE), lining(np.linspace(front, 2 * np.pi - front, STEPS - 5), VEST))
+    # the leaf: from inside the stand over the fold, then down the shirt; its front edges run out to the points
+    a = np.concatenate([np.linspace(OPEN, 1.0, 9)[:-1], np.linspace(1.0, 2 * np.pi - 1.0, STEPS - 16), np.linspace(2 * np.pi - 1.0, 2 * np.pi - OPEN, 9)[1:]])
+    c = np.minimum(a, 2 * np.pi - a)  # from the throat round to the nape
+    sg = np.where(a < np.pi, 1, -1)
+    beside = ss(.95, 1.2, c) * ss(2.5, 2.1, c)  # under the cable the leaf is short and lies close
+    long = 2.9 - .7 * beside + 1.7 * ss(1.9, 2.8, c) + 5.5 * ss(1.15, OPEN, c) ** 1.3
+    y, over = height(a), OVER_SHIRT * (1 - .5 * beside)
+    top, fold = point(a, neck(a, y) + .30 + loose(a), y), point(a, neck(a, y) + .72 + loose(a), y - .06)
+    rows = [(point(a, neck(a, y - .9) + .22 + loose(a) * .8, y - .9), 0), (top, 0), (fold, .1)]
+    for share in (.34, .67, 1.0):
+        turned = c + .34 * share * ss(1.1, OPEN, c)  # the points stand apart, the opening is a V
+        lie = drape(join(m, under), sg * turned, polar(fold)[1], long * share)
+        q = point(sg * turned, lie[:, 0] + over * .6, lie[:, 1] + over * .9)
+        rows.append((q, .3 + .7 * share))
+    last = rows[-1][0]
+    rows.append((last - unit(last - AXIS - [0, -16, 0]) * (OVER_SHIRT + .08), 1))
+    return join(under, surface(a, rows, False))
 
 
 def neck_radius(sculpt):

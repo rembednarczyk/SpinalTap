@@ -1,26 +1,33 @@
-"""Hair of combed locks (ADR-0132 E3b): a dark cap close to the scalp and tapering locks that follow the comb.
+"""Hair of combed locks (ADR-0132 E3b): a cap close to the scalp and tapering locks that follow the comb.
 
-A lock starts as a point behind the hairline, follows the comb's direction over the skull and ends in a point over the
-next lock's root, so the front edge is drawn by tips and pen strokes and not by the mesh. Three cuts for the choice on
-one sheet, the card's `warianty_na_arkusz`: A combed back, B cropped and thin on top, C parted on his left.
+The cap wears a drawing of long calm strands traced along the comb, and the skin round it the same drawing
+(`hairpaint.py`), so neither the cap's edge nor a gap between two locks shows. The locks give the outline and the layers:
+one starts as a point sunk in the hair behind the hairline and ends in a point over the next lock's root. Three cuts for
+the choice on one sheet, the card's `warianty_na_arkusz`: A combed back, B cropped and thin on top, C parted on his left.
 """
 import numpy as np
-from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-from headmesh import Piece, curve, grid, normals, pick, resample, rgb, spread, unit
+import hairpaint
+from headmesh import Piece, curve, grid, pick, resample, spread, unit
 from headmesh import smoothstep as ss
 
 CENTRE = np.array([0, 11.2, -1.2])
 EDGE = 66.0  # degrees of `lam` the hair reaches at each side
-SIZE = 512
-TONES = 4  # tiles of the picture: dark, middle, light, silver
 ACROSS_U = np.array([-1, -.35, .4, 1])  # points across a lock
 SHAVED = .6  # cm of bare skin round the module and its plates
 
 
+def ragged(lam, seed):
+    """The hairline is no ruled line: degrees it steps back and forth, another on each side, none in the middle."""
+    at = np.arange(-72, 73, 6.0)
+    step = np.array([spread(seed, k, 91) for k in range(len(at))])
+    return 3.2 * np.interp(lam, at, step) * ss(4, 16, np.abs(lam))
+
+
 class Scalp:
     """The skull under the hair: its radius in every direction, the hairline and what the hair goes round."""
+    centre = CENTRE
 
     def __init__(self, sculpt, front, back):
         x = sculpt.x[::4, ::4].reshape(-1, 3)
@@ -32,13 +39,17 @@ class Scalp:
         m = sculpt.g['modul']
         plate = np.array(m['plytka_skron_zy']).mean(0)
         self.round = {1: (((m['srodek'][2], m['srodek'][1]), m['promien'] + SHAVED), (tuple(plate), 1.75 + SHAVED)),
-                      -1: (((sculpt.g['malzowina']['srodek'][2] + .1, 10.5), 2.75),)}
+                      -1: (((sculpt.g['malzowina']['srodek'][2] + .1, 10.5), 2.45),)}
         side = np.linspace(0, 1, 40)[:, None]
         lam = np.linspace(-EDGE, EDGE, 160)
         f, b = np.column_stack([lam, front(lam)]), np.column_stack([lam, back(lam)])
         ring = np.concatenate([f, f[-1] + (b[-1] - f[-1]) * side, b[::-1], b[0] + (f[0] - b[0]) * side])
         self.line = resample(self.push(self.at(ring[:, 0], ring[:, 1])), 1400)
         self.line_tree = cKDTree(self.line)
+
+    @staticmethod
+    def up(p):
+        return unit(np.asarray(p, float) - CENTRE)
 
     def on(self, p, off=0.0):
         """Points laid on the scalp, `off` cm above it."""
@@ -57,6 +68,11 @@ class Scalp:
         d = unit(p - CENTRE)
         psi = np.degrees(np.arctan2(d[..., 1], d[..., 2]))
         return np.degrees(np.arcsin(d[..., 0].clip(-1, 1))), np.where(psi < -90, psi + 360, psi)
+
+    @staticmethod
+    def behind(p):
+        """1 behind the temples, where the edge is trimmed: the skin's picture is too coarse there for single hairs."""
+        return ss(1.8, -.4, np.asarray(p)[..., 2])
 
     def blocked(self, p):
         out = np.zeros(p.shape[:-1], bool)
@@ -95,7 +111,7 @@ def mix(a, b, w):
 
 def comb_back(d):
     """A: from the brow back and 20 degrees to his left; at the sides back and down behind the ear, at the back down."""
-    side = np.stack([0 * d[..., 0], 0 * d[..., 0] - .42, 0 * d[..., 0] - 1], -1)
+    side = np.stack([0 * d[..., 0], -.42 - 2.2 * ss(.10, -.40, d[..., 2]) * ss(.55, .10, d[..., 1]), 0 * d[..., 0] - 1], -1)
     top = np.broadcast_to([-.36, 0., -1.], d.shape)
     down = np.stack([-.06 * np.sign(d[..., 0]) * ss(.1, .5, np.abs(d[..., 0])), 0 * d[..., 0] - 1, 0 * d[..., 0] - .1], -1)
     return mix(mix(top, side, ss(.42, .80, np.abs(d[..., 0]))), down, ss(-.35, -.9, d[..., 2]))
@@ -126,8 +142,8 @@ def comb_parted(d):
 CUTS = {
     # thickness (top, side), rings of a lock,
     # rows of (degrees behind the hairline, degrees between, length cm, width, lift cm)
-    'A': {'comb': comb_back, 'thick': (.45, .36), 'psi': 'cel', 'ridge': .20, 'bare': 0, 'steps': 7,
-          'rows': ((0, 1.0, 10.5, 1.0, .30), (22, 1.0, 10.0, 1.15, .24), (52, 1.05, 9.5, 1.15, .18), (88, 1.05, 9.0, 1.1, .13), (122, 1.1, 7.5, 1.05, .09))},
+    'A': {'comb': comb_back, 'thick': (.45, .36), 'psi': 'cel', 'ridge': .13, 'bare': 0, 'steps': 7,
+          'rows': ((7, 1.0, 11.5, 1.0, .18), (24, 1.0, 11.0, 1.15, .18), (54, 1.05, 10.5, 1.15, .15), (90, 1.05, 9.5, 1.1, .12), (124, 1.1, 7.5, 1.05, .09))},
     'B': {'comb': comb_short, 'thick': (.22, .24), 'psi': 'cel', 'ridge': .08, 'bare': 1, 'steps': 5,
           'rows': ((0, .62, 5.6, 1.5, .20), (18, .62, 6.0, 1.6, .18), (42, .62, 6.4, 1.6, .16), (68, .62, 6.4, 1.6, .14), (92, .62, 6.0, 1.6, .12), (116, .62, 5.4, 1.6, .10))},
     'C': {'comb': comb_parted, 'thick': (.95, .40), 'psi': 'proba', 'ridge': .24, 'bare': 0, 'steps': 7,
@@ -135,10 +151,10 @@ CUTS = {
 }
 # Loose tips over the brow: points [x, y, cm off the skin], width; at most four (the card's `zasady`).
 LOOSE = {
-    'A': (([(-1.1, 21.0, .9), (-1.7, 20.2, 1.2), (-2.4, 19.2, .8), (-2.6, 18.2, .2)], .50), ([(1.7, 20.9, .9), (1.5, 20.1, 1.1), (1.0, 19.3, .7), (.8, 18.8, .25)], .34)),
+    'A': (),
     'B': (),
-    'C': (([(-2.3, 20.6, 1.2), (-.6, 20.2, 1.9), (1.6, 18.9, 1.5), (3.0, 17.3, .5)], 1.15), ([(-1.6, 20.7, 1.2), (.6, 20.4, 1.9), (2.8, 19.2, 1.5), (4.3, 17.6, .45)], .95),
-          ([(-2.6, 20.4, 1.0), (-1.7, 19.8, 1.5), (-.4, 18.8, 1.1), (.4, 17.8, .3)], .45)),
+    'C': (([(-2.3, 20.6, .9), (-.6, 20.2, 1.2), (1.6, 18.9, .8), (3.0, 17.3, .15)], 1.15), ([(-1.6, 20.7, .9), (.6, 20.4, 1.2), (2.8, 19.2, .8), (4.3, 17.6, .12)], .95),
+          ([(-2.6, 20.4, .8), (-1.7, 19.8, 1.0), (-.4, 18.8, .6), (.4, 17.8, .1)], .45)),
 }
 
 
@@ -150,8 +166,9 @@ class Hair:
         lift = 5.0 if cut == 'B' else 0.0  # B bares the brow up to y = 20.5
         front = lambda a: np.interp(np.abs(a), lam, line['psi_' + self.cut['psi']]) + lift * ss(34, 12, np.abs(a))
         back = lambda a: np.interp(np.abs(a), [0, 20, 40, 55, 64, 70], [232, 232, 226, 216, 196, 176])
-        self.scalp = Scalp(sculpt, front, back)
         self.seed = ord(cut)
+        # on the module's side the line turns back over its plate and the housing
+        self.scalp = Scalp(sculpt, lambda a: front(a) + ragged(a, self.seed) + 34 * ss(35, 58, a), lambda a: back(a) + ragged(a, self.seed + 1))
 
     def thick(self, p):
         """Cm of hair over the scalp: full a few cm behind the hairline."""
@@ -165,6 +182,8 @@ class Hair:
         """The comb's way along the scalp at a point, turned by `lean` radians."""
         d = unit(p - CENTRE)
         f = self.cut['comb'](d)
+        burn = ss(.45, .20, d[..., 1]) * ss(-.02, .22, d[..., 2])  # before the ear the hair hangs down
+        f = mix(f, np.broadcast_to([0., -1., -.25], d.shape), burn)
         f = unit(f - d * (f * d).sum(-1, keepdims=True))
         return f * np.cos(lean) + np.cross(d, f) * np.sin(lean)
 
@@ -188,8 +207,8 @@ class Hair:
         t = np.linspace(0, 1, steps + 1)
         if off is None:
             base = self.thick(c)
-            off = (base + lift) * ss(-.12, .22, t) + lift * .5 * t
-            off[-1] -= lift * .4
+            off = (base + lift) * ss(-.04, .26, t) + lift * .4 * t
+            off[0], off[-1] = -.10, off[-1] - lift * .6  # the root starts under the skin: a tip in the air is a dot of ink
         w = width / 2 * (.18 + .82 * ss(-.05, .30, t)) * (1 - ss(.50, 1.04, t) ** 1.2)
         d = unit(c - CENTRE)
         side = unit(np.cross(np.gradient(c, axis=0), d))
@@ -201,20 +220,17 @@ class Hair:
         p = np.concatenate([p[:-1].reshape(-1, 3), tip[None]])
         n = 4 * steps
         tri = np.concatenate([grid(steps, 4), [[n - 4 + i, n - 3 + i, n] for i in range(3)]])
-        uv = np.stack([(tone + .5 + .46 * np.tile(ACROSS_U, steps)) / TONES, np.repeat(t[:-1], 4) * .97 + .01], 1)
-        uv = np.concatenate([uv, [[(tone + .5) / TONES, .985]]])
+        uv = hairpaint.lock_uv(tone, np.append(np.tile(ACROSS_U, steps), 0), np.append(np.repeat(t[:-1], 4), 1))
         piece = Piece('pasmo', 'wlosy', p, tri, uv, out=CENTRE)
         # half the skull's own round: the plates of light follow the head and the locks only break their edge
-        piece.n = unit(.5 * piece.n + .6 * unit(p - CENTRE))
+        piece.n = unit(.3 * piece.n + .75 * unit(p - CENTRE))
         return piece
 
     def tone(self, p, *key):
-        """Silver at the temples (60 %), less on the crown (35 %)."""
-        grey = .35 + .25 * ss(.45, .8, abs(unit(p - CENTRE)[0]))
-        h = pick(self.seed, *key)
-        if self.cut['bare']:  # cropped hair lies as one mass: tones next to the shell's own, a silver one now and then
-            return 3 if h < grey * .22 else 2 if h < grey * 1.3 else 1
-        return 3 if h < grey * .5 else 2 if h < grey else 1 if h < .82 else 0
+        """The tile of `hairpaint.locks`: mostly the two middle greys, silver now and then, more at the temples."""
+        side, h = ss(.45, .8, abs(unit(p - CENTRE)[0])), pick(self.seed, *key)
+        silver, light = .07 + .12 * side, .42 + .20 * side
+        return 3 if h < silver else 2 if h < light else 1 if h < .90 else 0
 
     def locks(self):
         out, w0 = [], np.array(self.g['wlosy']['kosmyki_deg'], float)
@@ -234,8 +250,8 @@ class Hair:
                 if self.scalp.blocked(root):
                     root = self.scalp.push(root[None])[0]
                 d = unit(root - CENTRE)
-                if root[1] < (15.2 if self.cut['bare'] else 13.6) and root[2] > -3:
-                    continue  # the sideburn is drawn on the skin
+                if root[1] < 16.2 and root[2] > -3:
+                    continue  # the temple and the sideburn are drawn on the skin and the cap
                 if self.cut['bare'] and self.crown(root) > .3 and d[2] > -.15:
                     continue  # thin on top: only the pen strokes on the skin
                 side = ss(.45, .85, abs(d[0]))
@@ -258,22 +274,19 @@ class Hair:
             z += q[2] - z if abs(q[1] - y) < .5 else (q[2] - z) * .5
         return self.scalp.on(np.array([x, y, z]))
 
-    def cap(self, rows=13, cols=17):
-        """The dark shell under the locks: what shows between them."""
+    def cap(self, rows=14, cols=21):
+        """The shell under the locks. Its edge dives under the skin, which wears the same drawing."""
         s = np.linspace(-1, 1, cols)
         lam = EDGE * np.sign(s) * np.abs(s) ** .9
-        first, last = self.scalp.front(lam) + 8, self.scalp.back(lam) - 12 - 9 * np.array([pick(self.seed, i, 77) for i in range(cols)])
+        first, last = self.scalp.front(lam) + 1, self.scalp.back(lam) - 1
         t = np.linspace(0, 1, rows)[:, None]
-        lams = np.broadcast_to(lam, (rows, cols)).ravel()
-        p = self.scalp.push(self.scalp.at(lams, (first + (last - first) * t).ravel()))
-        low = (.12 + self.thick(p) * (.3 if self.cut['bare'] else .72)) * np.minimum(1, ss(-.5, 1.4, self.scalp.depth(p)[0]))
-        q = p + unit(p - CENTRE) * (low - .04)[:, None]
-        uv = np.stack([(.5 + .44 * lams / EDGE) / TONES, np.repeat(t, cols) * .9 + .05], 1)
+        p = self.scalp.push(self.scalp.at(np.broadcast_to(lam, (rows, cols)).ravel(), (first + (last - first) * t).ravel()))
+        depth = self.scalp.depth(p)[0] + .5 * self.scalp.behind(p)
+        low = (.10 + self.thick(p) * (.3 if self.cut['bare'] else .72)) * ss(.7, 2.2, depth) - .10 * ss(1.4, .8, depth)
         tri = grid(rows, cols)
-        if self.cut['bare']:  # short hair is a shell too, but only round the bare crown, and lighter
-            uv[:, 0] += 1 / TONES
-            tri = tri[~(self.crown(p) > .25)[tri].all(1)]
-        return Piece('czepiec', 'wlosy', q, tri, uv, out=CENTRE)
+        if self.cut['bare']:  # short hair is a shell too, but only round the bare crown
+            tri = tri[~((self.crown(p) > .25) | (p[:, 2] > -2.5))[tri].any(1)]
+        return Piece('czepiec', 'wlosy', p + unit(p - CENTRE) * low[:, None], tri, hairpaint.cap_uv(*self.scalp.angles(p)), unit(p - CENTRE))
 
     @staticmethod
     def crown(p):
@@ -283,65 +296,3 @@ class Hair:
 
     def pieces(self):
         return [self.cap()] + self.locks()
-
-    # --- the drawing on the scalp and the locks' own picture
-    def on_skin(self, pal):
-        """For `paint.skin_picture`: the share of hair and its colour at every point of the skin."""
-        dark, mid = np.array(rgb(pal['wlosy_ciemne']), float), np.array(rgb(pal['wlosy_srednie']), float)
-        table = np.array([[pick(self.seed, i, k) for k in range(4)] for i in range(997)])
-
-        def spikes(s, depth, cell, reach, k):
-            """Tapering strokes: how far a point is inside its cell's one (cm)."""
-            i = np.floor(s / cell).astype(int)
-            f = np.abs(2 * (s / cell - i) - 1)
-            long = table[i % 997, k] ** 1.4 * reach
-            return long * (1 - f) - (.95 - depth), i
-
-        def hairline(x):
-            depth, s = self.scalp.depth(x)
-            s = s + .45 * depth  # the strokes lean with the comb
-            a, i = spikes(s, depth, .17, 1.5, 0)
-            b, j = spikes(s + .4, depth, .41, 1.1, 1)
-            share = ss(-.05, .09, np.maximum(a, b))
-            grey = np.where(a > b, table[i % 997, 2], table[j % 997, 3]) < .42
-            tone = np.where(grey[:, None] & (depth < 1.6)[:, None], mid, dark)
-            if self.cut['bare']:  # thin on top: single hairs over the skin
-                top = self.crown(x)
-                # lanes from the brow back, even by the angle round the skull: by x alone they would be rings at the sides
-                turn = np.arctan2(x[:, 0], x[:, 1] - CENTRE[1]) * 9.6
-                lane = turn / .24 + .5 * np.sin(x[:, 2] * .55 + turn)
-                own = table[np.floor(lane).astype(int) % 997, 1]
-                hair = ss(.0, .25, .22 + .75 * own - np.abs(2 * (lane % 1) - 1) * .6 - .25 * top)
-                share = share * (1 - top * (1 - hair) * .8)
-            return share, tone
-        return hairline
-
-    def picture(self, pal):
-        """Four tiles, root at the top and tip at the bottom, in three flat tones with tapering strokes."""
-        n, w = SIZE * 2, SIZE * 2 // TONES
-        dark, mid, light = (np.array(rgb(pal[k]), float) for k in ('wlosy_ciemne', 'wlosy_srednie', 'wlosy_siwe'))
-        dark = dark * .62 + mid * .38  # the darkest tone is left to the gaps: a grey head, not a black one with white
-        base = (dark, dark * .45 + mid * .55, mid, mid * .35 + light * .65)
-        streak = ((dark * .75, mid * .6 + dark * .4), (dark, mid * 1.1), (dark * .4 + mid * .6, light * .92), (mid * .95, light * 1.05))
-        im = Image.new('RGB', (n, n))
-        d = ImageDraw.Draw(im)
-        ink = lambda c: tuple(int(v) for v in np.clip(c, 0, 255))
-        for k in range(TONES):
-            d.rectangle([k * w, 0, (k + 1) * w, n], fill=ink(base[k]))
-            for i in range(34):
-                h = lambda j: pick(k, i, j)
-                x, y0, long = k * w + w * h(1), n * (h(2) * .8 - .1), n * (.25 + .45 * h(3))
-                wide, lean = w * (.02 + .055 * h(4)), w * .10 * (h(5) - .5)
-                t = np.linspace(0, 1, 13)
-                c = x + lean * t + w * .03 * np.sin(5 * t + 6 * h(6))
-                half = wide * np.sin(np.pi * t ** .7)
-                edge = np.stack([np.concatenate([c - half, (c + half)[::-1]]).clip(k * w, (k + 1) * w - 1), np.concatenate([y0 + long * t, (y0 + long * t)[::-1]])], 1)
-                d.polygon([tuple(p) for p in edge.tolist()], fill=ink(streak[k][int(h(7) < .55)]))
-            # the root and both edges fall into shade: a line between neighbours without geometry
-            for side in (0, 1):
-                x = k * w + side * w
-                s = 1 - 2 * side
-                d.polygon([(x, 0), (x + s * w * .10, 0), (x + s * w * .035, n * .5), (x + s * w * .06, n), (x, n)], fill=ink(dark * .62))
-        a = np.asarray(im, float)
-        root = 1 - .38 * ss(.16, 0, np.arange(n) / n)[:, None, None]
-        return np.asarray(Image.fromarray((a * root).astype(np.uint8)).resize((SIZE, SIZE), Image.BOX))

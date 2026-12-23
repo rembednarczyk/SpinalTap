@@ -95,11 +95,11 @@ class Piece:
             self.n = -self.n
         self.face_out()
 
-    def face_out(self):
-        """Every triangle turned the way its normals look."""
-        p, t = self.p, self.t
+    def face_out(self, p=None, to=None):
+        """Every triangle turned the way its normals look, or with its points at `p` towards the point `to`."""
+        p, t = self.p if p is None else p, self.t
         f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
-        flip = (f * self.n[t].mean(1)).sum(1) < 0
+        flip = (f * (self.n[t].mean(1) if to is None else to - p[t].mean(1))).sum(1) < 0
         self.t = np.where(flip[:, None], t[:, ::-1], t)
 
 
