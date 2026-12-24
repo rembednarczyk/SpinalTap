@@ -77,10 +77,10 @@ Gra na żywo, telefon, czas klatki, elewacje, próba „co widzisz”.
 
 ### Kolizje i przejście 7,5 m
 - Obrys przypór przy bruku pokrywa się z obrysem r7224409 (do 10 cm), więc dzisiejsze kolizje na poziomie gracza wystarczą. Wieżyczki zaczynają się na h 7,1 i wystają do 0,75 m: bez wpływu na przejście. Przejście 7,5 m bez zmian (z obrysu, nie z gry).
-- Po przesunięciu przejazdu na prawdziwą oś, z (458,6; −98,2) do (487,4; −84,4), **kontener** (463,65; −97,55) stoi w świetle łuku, a **reflektor** (461; −97) na jego osi, 3,3 m przed nim. Kontener i skrytkę Tetsu proponuję za przyporę południową, od strony deptaka, reflektor obok osi. To zmienia scenę: decyzja użytkownika.
+- Po przesunięciu przejazdu na prawdziwą oś, z (458,6; −98,2) do (487,4; −84,4), **kontener** (463,65; −97,55) stoi w świetle łuku, a **reflektor** (461; −97) na jego osi, 3,3 m przed nim. Kontener i skrytkę Tetsu idą za przyporę południową, od strony deptaka (decyzja użytkownika, 24.12), reflektor obok osi.
 
 ### Co zmienić w planie
-- „Wysokość y 29,5”: to szczyt za niskiego hełmu z gry. Po poprawie hełm kończy się na y ok. 41, a snopy sięgną gzymsu ośmioboku (y 30,7). Zostawić 29,5 (kurator: tak, wieża wyraźnie góruje) czy podnieść: **ponowne pytanie do użytkownika**.
+- „Wysokość y 29,5”: to szczyt za niskiego hełmu z gry. Po poprawie hełm kończy się na y ok. 41, a snopy sięgną gzymsu ośmioboku (y 30,7). Zostawić 29,5 (kurator: tak, wieża wyraźnie góruje) **Decyzja użytkownika, 24.12: zostaje 29,5.**
 - „Wariacja”: współrzędne jak wyżej; tarcza zegara Ø 1,65 zamiast 1,24.
 - „Budowa”: „wraca okno (u 5,57; y 12,7)” → okna z tabeli. Szyld muzeum schodzi z bramy: `landmarks.test.ts` (95–109, liczba napisów 8 → 0), test zendrówek i płycin (111–130), sklepienie 4,2 m (74–82), wysokość 10 m.
 - Światła: (463,3; 7,7; −97,9), (471,5; 18; −91,5), (482,9; 14; −85,4), (482,5; 8; −84,5).

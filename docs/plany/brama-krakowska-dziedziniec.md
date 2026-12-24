@@ -30,12 +30,14 @@ Szacunki, nie pomiar. Z dziedzińców G-079 brama powinna być pierwsza, bo leż
 - Przesunięcie osi zmienia też: `GATE_WALK` w `packages/sim/src/content/street-props.ts` (koniec na sztywno w (457; −95,6)), `packages/engine/src/renderer/mapcity/robodogs.ts`, `tools/osm-import/src/props-site.ts`, `packages/sim/test/map-passages.test.ts`, `tools/glitch-scan/test/passage-lanterns.ts`. Do tego nowa migawka `e2e/npr-perf.spec.ts`.
 - Deszcz: `roofOver` w `packages/engine/src/renderer/mapcity/map-entries.ts` sprawdza tylko zewnętrzny pierścień budynku. Musi uwzględniać dziury (PR 2).
 
-## Ganki dla Seki (propozycja, decyduje użytkownik)
+## Ganki dla Seki
+**Decyzja użytkownika, 24.12: wariant B** (chodzony dolny poziom N z drabiną, osobny PR 6 po rysie). Kontener i skrytka Tetsu za południową przyporę, od strony deptaka (PR 1).
+
 - **Wejście:** kosz z kratą na ścianie N (h 3,5–4,3) prosi się o drabinę techniczną; drugie z okna wieży na poziomie 7,2 m, na później. Skąd wchodzi się naprawdę, nie widać.
 - **Miejsce:** podłoga 4,7 m, szerokość ok. 1,5 m, trzy boki. Między deskami widać przejazd.
 - **Skradanie:** widok z góry na skaner i na patrol od Bramowej, ominięcie skanera bez hakowania, zejście za plecami posterunku. Skrzypiące deski jako koszt: szybki krok słychać na dole.
 - **Ryzyko:** szczelina w podłodze i kamera pod niskim stropem (2,3 m).
-- **Warianty:** A) ganki tylko do patrzenia (tanio, PR 3); B) chodzony dolny poziom N z drabiną (rekomenduję, osobny PR z testem skradania); C) wszystkie poziomy z wyjściem na blanki (drogo).
+- **Warianty:** A) ganki tylko do patrzenia (tanio, PR 3); B) chodzony dolny poziom N z drabiną (wybrany, osobny PR z testem skradania); C) wszystkie poziomy z wyjściem na blanki (drogo).
 
 ## Pająk 2077
 Tarcza ze słomy Ø 2,8 m na h 4,2, sznury z papierowymi krążkami, gwiazdki i jeżyki ze słomy, papierowa kula na środku. Światło: ok. 20 ciepłych punktów w papierowych kulkach, bardzo słabe, jeden wspólny materiał świecący, bez nowych lamp. Bez reklam. Prawdziwa ozdoba jest sezonowa (na zdjęciach trzy różne), więc w grze może zmieniać się ze świętami.
