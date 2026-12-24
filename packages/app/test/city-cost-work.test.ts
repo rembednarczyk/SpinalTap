@@ -114,10 +114,10 @@ describe("the phone's pace", () => {
 });
 
 describe("the line to copy of a whole run", () => {
-  it("is no longer than the run's of twelve windows was", () => {
+  it("stays short enough to paste on a phone", () => {
     const windows = CITY_RUN.map((variant, i) => window(variant, 30 + i / 10));
     const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "ANGLE (Qualcomm, Adreno (TM) 750, OpenGL ES 3.2)", gpuTime: false }, windows, { count: 0, long: [] }, t);
     expect(line.split(" | ")).toHaveLength(1 + 13 + 2 + 1 + 1);
-    expect(line.length).toBeLessThan(2200);
+    expect(line.length).toBeLessThan(2000);
   });
 });

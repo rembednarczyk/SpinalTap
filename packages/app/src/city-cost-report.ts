@@ -105,8 +105,8 @@ interface Told {
   readonly gpuTime: boolean;
 }
 
-/** One window with everything measured in it but what is `told`. */
-const entry = (w: CostWindow, against: number | "refresh" | null, told: Told, t: Translate): string =>
+/** One window with everything measured in it but what is `told`; `scene`: what was drawn, too. */
+const entry = (w: CostWindow, against: number | "refresh" | null, told: Told, t: Translate, scene = true): string =>
   t("cityCost.entry", {
     name: w.name ?? partName(w.variant, t),
     mean: w.mean.toFixed(1),
@@ -119,8 +119,7 @@ const entry = (w: CostWindow, against: number | "refresh" | null, told: Told, t:
     draw: w.draw.toFixed(1),
     card: told.gpuTime ? t("cityCost.card", { ms: w.gpu === null ? t("cityCost.no") : w.gpu.toFixed(1) }) : "",
     pace: w.pace === null ? "" : t("cityCost.pace", { ms: w.pace.toFixed(2) }),
-    calls: w.calls,
-    triangles: `${Math.round(w.triangles / 1000)}k`,
+    scene: scene ? t("cityCost.scene", { calls: w.calls, triangles: `${Math.round(w.triangles / 1000)}k` }) : "",
     count: w.count,
     image: w.image === told.image ? "" : t("cityCost.otherImage", { image: w.image }),
   });
@@ -146,7 +145,8 @@ export const costLine = (machine: CostMachine, windows: readonly CostWindow[], h
   const bases = windows.filter((w) => w.variant === "base").length;
   return [
     t("cityCost.header", { run: t(`cityCost.run.${machine.run}`), quality: machine.quality, image: told.image, screen: machine.screen, period: periodText(told.period, t), card: machine.card, gpu: t(machine.gpuTime ? "cityCost.yes" : "cityCost.no") }),
-    ...windows.map((w, i) => entry(w, against[i]!, told, t)),
+    // Every base draws what the first one does: the line is to be pasted on a phone.
+    ...windows.map((w, i) => entry(w, against[i]!, told, t, i === 0 || w.variant !== "base")),
     ...workRows(windows, t),
     ...(bases > 1 ? [spreadRow(windows, t)] : []),
     ...hitchRows(hitches, t),
