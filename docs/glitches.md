@@ -5925,6 +5925,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
 - Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
+- 24.12 (tryb nocny): nie odtwarza się. Ume i Nao nie mają zdrowia, więc hackTargetKind daje null, a skaner ich nie wybiera (sonda: 8 stron, 5 miejsc). Decyzja: bez nowej cechy, tylko test strażniczy na prawdziwej obsadzie, żeby nowe ciała nie cofnęły tego po cichu.
 
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
@@ -6110,6 +6111,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
 - Status: zgłoszone
 - Pakiet właściciela: engine
+
+### G-2066 Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym patrzył
+- Ważność: S3 · Zasięg: ganger-ai-system.ts, Investigate; wszyscy wrogowie na posterunku
+- Opis: Trop pokrywa się z home, więc kierunek wychodzi zerowy. Zwrócony do Seki z 8 m wykrywa ją w 2,0 s, a po cudzym strzale odwraca się i nie wykrywa przez 10 s. Tak jest od G-1968, a G-2024 to upowszechnia. Raport autora G-2024, 24.12.
+- Status: w naprawie
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
