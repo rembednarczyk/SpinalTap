@@ -43,11 +43,13 @@ describe("a boot over the ground", () => {
     // Lifted ahead the toes are up, the heel down; behind the other way.
     const ahead = onShins(-0.8, over);
     levelToes(ahead, 1);
-    expect(Math.abs(shoe(ahead)[1])).toBeLessThan(0.008);
+    expect(shoe(ahead)[1]).toBeLessThan(0.008);
+    expect(shoe(ahead)[1]).toBeGreaterThan(-0.004);
     expect(shoe(ahead)[0]).toBeGreaterThan(over);
     const behind = onShins(0.8, over);
     levelToes(behind, 1);
-    expect(Math.abs(shoe(behind)[0])).toBeLessThan(0.008);
+    expect(shoe(behind)[0]).toBeLessThan(0.008);
+    expect(shoe(behind)[0]).toBeGreaterThan(-0.004);
     expect(shoe(behind)[1]).toBeGreaterThan(over);
   });
 
