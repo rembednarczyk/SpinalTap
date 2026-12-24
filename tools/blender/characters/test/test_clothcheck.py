@@ -126,7 +126,7 @@ class Sheets(unittest.TestCase):
 
     def test_a_thigh_lifted_from_under_the_hem_is_asked_too(self):
         q, _ = sheet(0, .08)
-        for low, seen in ((clothcheck.REACH - .005, True), (clothcheck.REACH + .005, False)):  # its top so far under the hem at rest
+        for low, seen in ((.295, True), (.305, False)):  # its top so far under the hem at rest; clothcheck.REACH
             y = q[:, 1] - .08 - .1 - low
             leg = np.column_stack([q[:, 0], y, -(y - y.max() + .0053) * .5])
             cm, frame, _ = self.shirt_and_leg(leg, low + .0253)

@@ -55,7 +55,7 @@ Jedno pole przesuwa skórę, strój szablonu, buty, głowę i kości: ręce wzd�
 
 Ubranie podstawowe jest krojone na skórze szablonu, ale szyte na gotowym ciele: koszulka i nogawki mają stały luz w cm, przechodzą nad zagłębieniami i są odsuwane wszędzie, gdzie wyszłaby skóra. Wagi ma jedne na szablon; rąbek koszulki idzie częściowo za udem (`FLAP`), bo uda w biegu przebijały sztywny przód na 2–4 cm. Pas spodni sięga 8 cm nad staw biodrowy, żeby uniesiony rąbek nie odsłaniał brzucha. Budżet to trójkąty stroju szablonu.
 
-Końce zakresów mierzą się i ubierają dobrze (`test_body_ends.py`, `test_body_end_poses.py`: skóra nad ubraniem do @@ cm, spodnie nie wychodzą przez koszulkę). Wyjątek: jedna skrajna liczba przy reszcie ze szczupłego szablonu. Przy samym biuście 128 cm, brzuchu 33 cm głębokości albo talii 121 cm ręka w klipach wchodzi w tułów na 5–29 cm, bo `rece` liczy biodra, a nie biust i brzuch. Takiej karcie podaj też masę (124 kg: do 1,4 cm).
+Końce zakresów mierzą się i ubierają dobrze (`test_body_ends.py`, `test_body_end_poses.py`: skóra nad ubraniem do 0,81 cm, spodnie nie wychodzą przez koszulkę). Wyjątek: talia 121 cm przy reszcie ze szczupłego szablonu. Ręka w chodzie i biegu wchodzi wtedy w tułów na 5,5 cm, bo `rece` liczy biodra, a nie talię; pozostałe skrajne liczby dają do 2,4 cm (biodra 122 cm). Takiej karcie podaj też masę (124 kg: do 1,5 cm).
 
 Chód wybiera silnik: rozstaw barków do rozstawu bioder powyżej 1,58 (`MASCULINE_RATIO` w `model-rig.ts`) daje klipy męskie. Szerokie biodra albo barki w karcie mogą więc zmienić chód: `bodybuild.py` o tym uprzedza, a `test_body_poses.py` pilnuje kart w repo.
 

@@ -93,7 +93,8 @@ class Wear(unittest.TestCase):
             over = q[:, 1] - a[:, 1] * (1 - share) - b[:, 1] * share
             teeth = np.where(over * np.roll(over, 1) < 0, np.minimum(np.abs(over), np.abs(np.roll(over, 1))), 0)
             self.assertGreater(len(ring), 12, k)
-            self.assertLess(teeth.max(), .0014, k)  # measured .0010, and .0024 on the men before
+            man = karta.wczytaj(CAST[k])['cialo']['szablon'] == 'ganger.vrm'
+            self.assertLess(teeth.max(), .0005 if man else .0014, k)  # measured .0002 and .0010; the men had .0024, and .0009 without ironing
 
     def test_the_hem_goes_with_the_thigh_in_part(self):
         for name, glb in self.dressed.items():  # the weights are the same on every body
@@ -103,7 +104,8 @@ class Wear(unittest.TestCase):
             hem = rims(t)[:, 0]
             hem = hem[(p[hem, 1] < p[np.unique(t), 1].min() + .02) & (np.abs(p[hem, 0]) > .06)]
             share = (np.isin(glb.array(at['JOINTS_0'])[hem], [i for i, n in enumerate(body.names) if 'UpperLeg' in n]) * glb.array(at['WEIGHTS_0'])[hem]).sum(1).mean()
-            self.assertTrue(.50 < share < .645, (name, share))  # basewear.FLAP: more and the hem splits with the legs, less and they come through it
+            low, high = (.49, .522) if 'ganger' in name else (.572, .603)  # measured .505 and .587
+            self.assertTrue(low < share < high, (name, share))  # basewear.FLAP: more and the hem splits with the legs, less and they come through it
 
     def test_the_skins_weights_change_under_the_clothes_alone(self):
         for name, glb in self.dressed.items():

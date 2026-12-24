@@ -17,7 +17,7 @@ import clothcheck  # noqa: E402
 import karta  # noqa: E402
 
 FULL = ('biust', 'biodra', 'brzuch', 'masa')
-POKE_CM = 1.3  # measured 1.15 (belly 33 cm deep on ganger.vrm, between the legs), .59 (124 kg), .50 (bust 128), the rest under .25
+POKE_CM = .9  # measured .81 (124 kg, in the armpit), .52 (bust 128), the rest under .25
 TROUSERS_CM = .3  # how far over the shirt's hem the trousers may come through it; measured 0
 
 

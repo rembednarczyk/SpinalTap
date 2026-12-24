@@ -23,9 +23,9 @@ from glb import Glb, pack  # noqa: E402
 CLIPS = {'stanie', 'chod', 'bieg'}
 SOLES_CM = {'chod': .5, 'stanie': 1.1}  # how far the soles may go from where the template's stand in the same frame, its miss grown with the leg;
 # measured .17 walking; standing 1.00 (tetsu) and .56 (oyaji), whose broader hips spread the clips' stance, the others under .5
-POKE_CM = .9  # skin over cloth deep in the fold of the armpit, where a narrow gap still lets a ray out; measured .79 (oyaji, tetsu standing), .78 (nobu running)
+POKE_CM = .9  # skin over cloth deep in the fold of the armpit, where a narrow gap still lets a ray out; measured .82 (oyaji standing), .75 (oyaji running), the rest under .25
 TROUSERS_CM = .3  # how far over the shirt's hem the trousers may come through it; measured 0, and 1.8 to 3.5 on all eight with a hem that did not follow the thigh
-ARM_CM = 3.5  # the forearm and the hand inside the shirt or the trousers; measured 3.1 (nobu walking), and 8 to 9 on the templates in the same clothes
+ARM_CM = 3.5  # the forearm and the hand inside the shirt or the trousers; measured 2.2 (nobu walking), and 8 to 9 on the templates in the same clothes
 
 
 def look(job):
