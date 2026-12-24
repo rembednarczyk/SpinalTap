@@ -268,7 +268,8 @@ test("the superstructures of 2077 over Neon Koi match the approved snapshot", as
     const s = window.__seki!;
     const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
     s.simClock!(true);
-    s.teleport(330, -74, Math.PI);
+    // She stands aside, out of the camera's way.
+    s.teleport(331.5, -72, 0);
     s.jump({ clock: { seconds: 22 * 3600 } });
     s.step(1);
     s.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });

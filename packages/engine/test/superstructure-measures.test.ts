@@ -4,6 +4,7 @@ import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/supers
 import { lamplit } from "../src/renderer/mapcity/superstructure/glow";
 import type { SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
+import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
 import { EXTREMES, built, extent, extreme, houses } from "./superstructure-kinds";
 
 /**
@@ -50,7 +51,25 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     }
   });
 
+  /** A part's corners below a height. */
+  const cornersOf = (h: ReturnType<typeof built>, part: string, under: number) => h.ledger.corners.filter((c) => c.part === part && c.p[1] < under).map((c) => c.p);
+
+  it("stand four struts under the overhang, the inner two 0.42 of the outer ones' way from its middle", () => {
+    const us = cornersOf(built(houses().find(({ d }) => d.type === "nawis")!, "full"), "strut", 0.5).map((p) => p[0]).sort((a, b) => a - b);
+    const groups = us.reduce<number[][]>((all, u) => (all.length && u - all.at(-1)!.at(-1)! < 0.5 ? all.at(-1)!.push(u) : all.push([u]), all), []);
+    const at = groups.map((g) => (g[0]! + g.at(-1)!) / 2);
+    expect(at).toHaveLength(4);
+    expect((at[2]! - at[1]!) / (at[3]! - at[0]!)).toBeCloseTo(0.42, 2);
+  });
+
   it("let a tank grow no higher than 7.4 m, on legs as high as it takes, and no wider than 4.9", () => {
+    const wide = (front: number): number => {
+      const draw = (fr: SuperFrame): void => wodociag.draw(fr, superColors("wodociag", "#d7b289", "#ff7a2f", "#ffbe6a"), { rise: 9, bay: 2.9, depth: 8 });
+      const us = cornersOf(extreme({ name: "tank", rise: 9, front, deep: 8, draw }, "full"), "great tank", 2.75).map((p) => p[0]);
+      return Math.max(...us) - Math.min(...us);
+    };
+    expect(wide(6)).toBeCloseTo(4.4, 2);
+    expect(wide(7)).toBeCloseTo(4.9, 2);
     const tank = (front: number, storeys: number) => extent(extreme(EXTREMES.find((e) => e.name.startsWith("wodociag") && e.front === front && e.rise === storeys * 3)!, "full"), "great tank");
     const [, , foot] = tank(5.6, 8);
     expect(24 - 1.5 - foot!).toBeCloseTo(7.4, 2);
@@ -65,10 +84,9 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     const us = edge.flatMap((f) => f.tri.map((p) => p[0]));
     expect(Math.max(...us) - Math.min(...us)).toBeCloseTo(0.07, 3);
     const water = built(of("wodociag"), "full");
-    const [hoop, shell] = [extent(water, "hoop"), extent(water, "rim", 3.12)];
-    expect(hoop[0]! - shell[0]!).toBeCloseTo(0.05, 1);
-    expect(hoop[0]! - shell[0]!).toBeGreaterThan(0.04);
-    expect(hoop[0]! - shell[0]!).toBeLessThan(0.08);
+    // The shell round a tank's body: 9 cm off it for its hoops, and the line past them.
+    const [body, shell] = [Math.min(...cornersOf(water, "great tank", 3.11).map((p) => p[0])), Math.min(...water.ledger.corners.filter((c) => c.part === "rim" && c.p[1] > 3.12 && c.p[1] < 3.2).map((c) => c.p[0]))];
+    expect(body - shell).toBeCloseTo(0.09 + 0.05, 3);
     const boards: Partial<Record<SuperType, number>> = {};
     for (const type of ["nawis", "jarzmo", "arkada"] as const) {
       const h = houses().find(({ d, f }) => d.type === type && superEnvelope(f)?.adWall)!;
