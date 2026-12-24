@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Entity, Simulation, hackTargetKind, scanFocus } from "../src";
+import { type Entity, type Simulation, hackTargetKind, scanFocus } from "../src";
 import { CIVILIAN_SPAWN } from "../src/content/district-m0";
 import { FAITHFUL_SPOTS } from "../src/content/faithful-hologram";
 import type { SimContext } from "../src/world/context";
