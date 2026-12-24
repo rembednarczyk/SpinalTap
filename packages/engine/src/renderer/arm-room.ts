@@ -1,5 +1,4 @@
 import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer } from "../babylon";
-import type { CharacterRig } from "./character-rig";
 
 /*
  * How far a figure's free arms lean out from its body (G-2011). The shoulders of the game's files stand 11 cm
@@ -23,7 +22,7 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
 });
 
 /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
-export const armLean = (rig: CharacterRig, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
+export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
 
 /** The furthest the stride swings (`character-animation.ts`), walking and at a full run, and the run's lean of the body the arms take back out. */
 const SWINGS = { walk: { most: 0.7, run: 0, lean: 0 }, run: { most: 0.8, run: 1, lean: 0.24 } } as const;
