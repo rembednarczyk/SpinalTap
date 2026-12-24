@@ -3,6 +3,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { easeOver } from "./cut-blow";
 import { fightFrame } from "./fist-clips";
 import { fullDrop } from "./ground";
 import { yawFor } from "./lay-frame";
@@ -74,10 +75,13 @@ const wayOf = (s: CoverState): BodyClip => (s.out ? BODY_CLIPS.coverExit : BODY_
 const rampOf = (s: CoverState): number => (s.out ? clamp01((wayOf(s).cycle - s.t) / OUT) : clamp01(s.t / IN));
 
 /** Turns the way in or out by the amount's direction, and steps its clip and the sneak's by `dt`. */
-const stepState = (s: CoverState, amount: number, lateral: number, dt: number): void => {
+const stepState = (rig: CharacterRig, s: CoverState, amount: number, lateral: number, dt: number): void => {
   const out = amount < s.amount - 1e-6 ? true : amount > s.amount + 1e-6 ? false : s.out;
-  // Turned back part way: the other clip from its start.
-  if (out !== s.out) [s.out, s.t] = [out, 0];
+  if (out !== s.out) {
+    // Turned back part way: the other clip from its start, over the pose the first was left in (G-2062).
+    if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP);
+    [s.out, s.t] = [out, 0];
+  }
   s.amount = amount;
   s.t = Math.min(wayOf(s).cycle, s.t + dt);
   if (Math.abs(lateral) > STILL) {
@@ -101,14 +105,14 @@ export const stepCover = (rig: CharacterRig, crouch: number, dt: number, down = 
       states.delete(rig);
       return crouch;
     }
-    stepState(s, 0, 0, dt);
+    stepState(rig, s, 0, 0, dt);
   } else {
     if (!s) {
       s = { amount: 0, out: false, t: 0, low: c.low, sneak: 0, clip: BODY_CLIPS.coverSneakL };
       states.set(rig, s);
     }
     s.low = c.low;
-    stepState(s, c.amount, c.lateral, dt);
+    stepState(rig, s, c.amount, c.lateral, dt);
   }
   return s.low ? crouch * (1 - rampOf(s)) : crouch;
 };
@@ -142,7 +146,12 @@ const lowFrame = (rig: CharacterRig, end: boolean, t: number, w: number): CoverF
 export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
   const s = states.get(rig);
   if (!s || rig.dying !== null) return [];
-  if (!s.low) return s.amount > 0 ? [{ frame: sampleBody(s.clip, s.sneak, true), w: smooth(clamp01(s.amount)), low: false }] : [];
+  if (!s.low) {
+    if (s.amount <= 0) return [];
+    const f = sampleBody(s.clip, s.sneak, true);
+    // The clip's figure looks along the wall, 67-98° off whoever is over it (G-2060).
+    return [{ frame: { ...f, head: Quaternion.Inverse(f.chest) }, w: smooth(clamp01(s.amount)), low: false }];
+  }
   const w = smooth(rampOf(s));
   if (w < 1e-3) return [];
   if (!s.out) return [lowFrame(rig, true, s.t, w)];

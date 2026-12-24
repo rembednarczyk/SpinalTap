@@ -23,8 +23,10 @@ import { FaceRig } from "./face";
 import { ModelBytes } from "./model-bytes";
 import { mayHaveHoles } from "./model-holes";
 import { readOrToday, reportTextures } from "./model-ktx2";
+import { isFootBone } from "./model-rig";
 import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
+import { type FileSoles, readSoles } from "./soles";
 import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
 
 /** Which character views can be replaced by imported models. */
@@ -102,6 +104,8 @@ interface Loaded {
   readonly container: AssetContainer;
   readonly springs: VrmSprings | null;
   readonly expressions: VrmExpressions | null;
+  /** The boots its figures stand on, read once per file (G-2061). */
+  readonly soles: FileSoles | null;
 }
 
 export interface ModelInstance {
@@ -112,6 +116,8 @@ export interface ModelInstance {
   readonly springs: VrmSprings | null;
   /** Blink and mouth shapes, when the file has VRM expressions with morph targets. */
   readonly face: FaceRig | null;
+  /** The file's boots, if it is a figure's (`readSoles`). */
+  readonly soles: FileSoles | null;
   /** Name prefix of this instance's nodes (to find bones by their file names). */
   readonly prefix: string;
   /** Puts every node back to its pose at instantiation, so a pooled instance can be reused. */
@@ -136,6 +142,11 @@ export interface SourceMaterial {
    * shader has no morph targets, so they are dropped instead.
    */
   readonly hidden: boolean;
+  /**
+   * False for the VRoid layers on the face (mouth, brows, lashes, eyes; materials `…_FACE` and `…_EYE`): thin sheets a few
+   * millimetres over the face skin, whose shadow falls within the skin's own (ADR-0079 E3b, stage 2).
+   */
+  readonly castsShadow: boolean;
   /** Depth stacking of VRoid face layers over the face skin. */
   readonly layer: number;
   /** The garment slot a VRoid cloth material dresses ("Tops", "Bottoms"), for garment tints. */
@@ -203,6 +214,7 @@ export const readSourceMaterial = (material: unknown): SourceMaterial => {
     alphaBlend: mode >= 2 && !/hair/i.test(m?.name ?? ""),
     doubleSided: m?.backFaceCulling === false,
     hidden: /eyeextra/i.test(m?.name ?? ""),
+    castsShadow: !/_(FACE|EYE)$/.test(m?.name ?? ""),
     layer: FACE_LAYERS.find(([re]) => re.test(m?.name ?? ""))?.[1] ?? 0,
     outline: mode < 2 && m?.backFaceCulling !== false && !/face|eye|mouth|lash|brow|highlight/i.test(m?.name ?? ""),
     garment: /tops/i.test(m?.name ?? "") ? "torso" : /bottoms/i.test(m?.name ?? "") ? "legs" : null,
@@ -324,7 +336,7 @@ export class ModelLibrary {
   ) {}
 
   async instantiate(spec: CharacterModelSpec, name: string): Promise<ModelInstance> {
-    const { container, springs, expressions } = await this.load(spec);
+    const { container, springs, expressions, soles } = await this.load(spec);
     const entries = container.instantiateModelsToScene((n) => `${name}-${n}`, false, { doNotInstantiate: true });
     const root = entries.rootNodes[0] as TransformNode | undefined;
     if (!root) throw new Error(`Model ${spec.url} has no root node`);
@@ -353,6 +365,7 @@ export class ModelLibrary {
       meshes,
       animations: entries.animationGroups,
       springs,
+      soles,
       face: FaceRig.create(meshes, expressions, `${name}-`),
       dispose: () => {
         for (const g of entries.animationGroups) g.dispose();
@@ -452,7 +465,7 @@ export class ModelLibrary {
         }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
         reportTextures(spec.url, container.textures);
-        const loaded = { container, springs, expressions };
+        const loaded = { container, springs, expressions, soles: readSoles(container.meshes, isFootBone) };
         this.ready.set(spec.url, loaded);
         return loaded;
       })();

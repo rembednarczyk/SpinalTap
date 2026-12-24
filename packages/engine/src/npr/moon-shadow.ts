@@ -15,6 +15,7 @@ import { halfTangents } from "./contact-shade";
 import type { LightingRig } from "./lighting";
 import { type ShadowView, nextExtent, viewReach } from "./shadow-fit";
 import { ShadowMaps } from "./shadow-maps";
+import { ShadowSquare } from "./shadow-square";
 
 /** Layer only the moon camera sees: the merged static shadow proxy lives here. */
 const SHADOW_ONLY_LAYER = 0x10000000;
@@ -34,6 +35,7 @@ export class MoonShadow {
   private readonly dir: Vector3;
   private readonly right: Vector3;
   private readonly up: Vector3;
+  private readonly square: ShadowSquare;
   private texelWorld: number;
   private extent: number;
   private readonly dynamic = new Set<AbstractMesh>();
@@ -57,9 +59,11 @@ export class MoonShadow {
     cam.setTarget(Vector3.Zero());
     cam.inputs.clear();
     this.camera = cam;
-    this.maps = new ShadowMaps(scene, size, cam);
     this.right = cam.getDirection(Vector3.Right());
     this.up = cam.getDirection(Vector3.Up());
+    this.square = new ShadowSquare(this.right, this.up);
+    this.square.set(0, 0, halfExtent);
+    this.maps = new ShadowMaps(scene, size, cam, this.square);
     this.texelSize = 1 / size;
     this.extent = halfExtent;
     this.texelWorld = 0;
@@ -76,7 +80,10 @@ export class MoonShadow {
     return this.maps.moving;
   }
 
-  /** Moving caster (characters). Rendered every frame as is. */
+  /**
+   * Moving caster (characters). Rendered every frame as is; one under a figure's root (`castAsFigure`)
+   * only while the figure is in the square.
+   */
   addCaster(mesh: AbstractMesh): void {
     if (this.dynamic.has(mesh)) return;
     this.dynamic.add(mesh);
@@ -133,10 +140,11 @@ export class MoonShadow {
     this.lastSnap = key;
     const snapped = c.add(this.right.scale(sx - cx)).add(this.up.scale(sy - cy));
     this.camera.position.copyFrom(snapped.add(this.dir.scale(90)));
+    this.square.set(sx, sy, extent);
     return this.camera.getViewMatrix(true).multiply(this.camera.getProjectionMatrix(true));
   }
 
-  /** Draw calls the shadow pass costs per frame (none for the statics while they are kept). */
+  /** Draw calls the shadow pass cost in the last frame (none for the statics while they are kept). */
   get passMeshes(): number {
     return this.maps.passMeshes;
   }

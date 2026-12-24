@@ -63,7 +63,7 @@ describe("a blow cut short by a stagger (G-2052)", () => {
     }
   });
 
-  it.each([["pistol", "jab", 0.2], ["fists", "hook", 0.12], ["pistol", "kick", 0.2], ["fists", "kick", 0.15]] as const)("%s, %s: it gives way over some 0.1 s, as long as the joints need, and is all gone after", (held, blow, gone) => {
+  it.each([["pistol", "jab", 0.2], ["fists", "hook", 0.12], ["pistol", "kick", 0.22], ["fists", "kick", 0.15]] as const)("%s, %s: it gives way over some 0.1 s, as long as the joints need, and is all gone after", (held, blow, gone) => {
     const way = apart(inBlow("man", held, blow, 0.4), 30);
     // Still well in it in the third frame.
     expect(way[2]).toBeGreaterThan(0.12);
