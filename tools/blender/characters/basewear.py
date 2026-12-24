@@ -28,8 +28,7 @@ OUTER, INNER = 10, 3  # points of a leg's ring from the front seam round to the 
 SEATS, RINGS = 5, 8  # levels of the trousers from the hips to the fork, and of each leg
 PIT, SPREAD = .16, 60  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
 PINCH = .004  # metres the sleeve lies closer in the armpit, where a fold turns the room inside out
-FLAP = 5  # rounds that even the shirt's weights under the hips: with more its hem does not follow a lifted thigh, which comes through it
-HANG_FROM, HEM_SHARE, ACROSS = .14, .65, .10
+HANG_FROM, HEM_SHARE, ACROSS = .12, .45, .10  # `hem_weights`: with a smaller share a lifted thigh comes through the hem, with a larger one the cloth sinks into the lap
 IRON = 24  # rounds that take the ripple out of the shirt's collar and hem
 FOLD, DRAPE = .15, 20  # metres over the bust from which on down the shirt's net is spread evenly, and the rounds
 HEM_ROUNDS = 12  # times the hem is let out over the trousers with the cloth round it
@@ -47,9 +46,13 @@ def _grow(blob, glb, data):
 
 def plain(blob, glb, material, colour):
     """The material in one colour."""
+    pictured(blob, glb, material, f'gladki-{material}', png_bytes(np.full((8, 8, 3), colour, np.uint8)))
+
+
+def pictured(blob, glb, material, name, png):
+    """The material with another picture."""
     tree = glb.json
-    picture = np.full((8, 8, 3), colour, np.uint8)
-    tree['images'].append({'name': f'gladki-{material}', 'mimeType': 'image/png', 'bufferView': _grow(blob, glb, png_bytes(picture))})
+    tree['images'].append({'name': name, 'mimeType': 'image/png', 'bufferView': _grow(blob, glb, png)})
     tree['textures'].append({'source': len(tree['images']) - 1, 'sampler': 0})
     texture = len(tree['textures']) - 1
     tree['materials'][material]['pbrMetallicRoughness']['baseColorTexture'] = {'index': texture, 'texCoord': 0}
@@ -83,24 +86,25 @@ def near_pits(p, at):
     return 1 - (np.linalg.norm(p[:, None] - pits, axis=-1).min(1) / PIT).clip(0, 1) ** 2
 
 
-def pattern(s):
-    """(points, triangles, weights, the arms' share, how far along the sleeve) of the shirt on the template's own skin, its edges cut clean."""
+def pattern(s, cuff=CUFF, hem=HEM, high=0.0):
+    """(points, triangles, weights, the arms' share, how far along the sleeve) of the shirt on the template's own skin, its edges cut clean.
+    `cuff`: the sleeve's end on the way to the elbow; `hem`: metres under the hip's joint; `high`: metres the neckline lies over a T-shirt's."""
     q = s.at
     neck, joint = q['Neck'], abs(q['UpperArm'][0])
-    cuff, hem = joint + CUFF * (abs(q['LowerArm'][0]) - joint), q['UpperLeg'][1] - HEM
+    cuff, hem = joint + cuff * (abs(q['LowerArm'][0]) - joint), q['UpperLeg'][1] - hem
 
     def inside(p):
         ax = np.abs(p[:, 0])
-        collar = neck[1] + .012 + .45 * (p[:, 2] - neck[2]) - p[:, 1] + 2 * np.maximum(ax - .055, 0)
+        collar = high + neck[1] + .012 + .45 * (p[:, 2] - neck[2]) - p[:, 1] + 2 * np.maximum(ax - .055, 0)
         return np.minimum(np.minimum(p[:, 1] - hem, cuff - ax), collar)
     y, ax = s.p[:, 1][s.t], np.abs(s.p[:, 0][s.t])
-    near = s.t[(y.min(1) > hem - .10) & (ax.max(1) < cuff + .10) & (y.max(1) < neck[1] + .08)]
+    near = s.t[(y.min(1) > hem - .10) & (ax.max(1) < cuff + .10) & (y.max(1) < neck[1] + .08 + high)]
     p, t, rows = trimmed(s.p, near, np.column_stack([s.w, s.arm]), inside)
     return p, t, rows[:, :-1], rows[:, -1], np.clip((np.abs(p[:, 0]) - joint) / (cuff - joint), 0, 1)
 
 
-def shirt(s, cut, field, legs):
-    """The points of the T-shirt on the body `s`: the pattern taken there by the `field` and let out, over the trousers `legs` too."""
+def draped(s, cut, field):
+    """(the pattern's points on the body `s`, where they hang on it): taken there by the `field` and let out; the trousers are not asked."""
     t, arm = cut.shirt_t, cut.arm
     p, q = field(cut.p), s.at
     arm_y, joint, hem = q['UpperArm'][1], abs(q['UpperArm'][0]), p[:, 1].min()
@@ -126,7 +130,13 @@ def shirt(s, cut, field, legs):
     out += n * (np.maximum(LEAST - ((out - p) * n).sum(1), 0) * (1 - k[:, 0]))[:, None]  # where it hangs, the skin's own way may be down
     ribs = trunk[(s.p[trunk][:, :, 1] > hem + .005).all(1) & (s.p[trunk][:, :, 1] < arm_y - .03).all(1)]
     out += evened(p, t, cleared(out, t, s.p, ribs, LEAST) - out, 2)
-    out = cleared(out, t, s.p, ribs, LEAST)
+    return p, cleared(out, t, s.p, ribs, LEAST)
+
+
+def shirt(s, cut, field, legs):
+    """The points of the T-shirt on the body `s`, over the trousers `legs` too."""
+    t, (p, out) = cut.shirt_t, draped(s, cut, field)
+    hem = p[:, 1].min()
     belt = cut.trousers_t[(legs[cut.trousers_t][:, :, 1] > hem + .005).all(1)]
     out += evened(p, t, cleared(out, t, legs, belt, 2 * LEAST) - out, 4)  # first with a soft edge, then what is still short
     out = cleared(out, t, legs, belt, LEAST)
@@ -232,8 +242,6 @@ class Kroj:
         edge = rims(self.shirt_t)
         self.edge, q = edge[:, 0], self.p[edge[:, 0]]
         self.even = edge[np.abs(q[:, 0]) < abs(s.at['UpperArm'][0])]  # the collar and the hem; a cuff has too few points for it
-        low = np.clip((s.at['Hips'][1] + .06 - self.p[:, 1]) / .08, 0, 1)[:, None]
-        self.shirt_w = self.shirt_w + low * (evened(self.p, self.shirt_t, self.shirt_w, FLAP) - self.shirt_w)
         self.shirt_w = hem_weights(self.p, self.shirt_w, s)
 
 

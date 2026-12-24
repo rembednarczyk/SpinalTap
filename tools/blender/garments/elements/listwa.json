@@ -1,0 +1,21 @@
+{
+  "klucz": "listwa",
+  "opis": "Listwa na środku przodu z guzikami w równych odstępach.",
+  "czesc": "tulow",
+  "rodzaj": "listwa",
+  "kroj": {
+    "szerokosc_mm": 34,
+    "guziki": 6,
+    "srednica_mm": 12,
+    "wysokosc_mm": 3
+  },
+  "luz_mm": 0,
+  "grubosc_mm": 4,
+  "brzeg": "podwinięty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 7
+  },
+  "rola": "top",
+  "material": "Tops"
+}

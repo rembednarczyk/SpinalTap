@@ -27,6 +27,8 @@ WAYS = 64
 FOREARM = ('LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little')
 REACH = .30  # metres over the shirt's hem and under it in which the trousers may come through
 SLIVER = .006  # metres: a triangle lower than this has no side to speak of, and no fold is read off it
+PLACES = ('biust', 'przod', 'tyl')  # where a T-shirt used to crumple: under the bust, the hem's front, the middle of its back
+UNDER_BUST, OVER_HIP, MIDDLE = .15, .10, .10  # metres of those places: under the bust, over the hip's joint, each side of the back's middle
 NEAR, PATCH = 32, 14  # triangles of a garment looked at for a point at rest, and kept over it for the poses
 
 
@@ -151,9 +153,6 @@ def trousers_out(body, frames):
     return best
 
 
-PLACES = ('biust', 'przod', 'tyl')  # where a T-shirt used to crumple: under the bust, the hem's front, the middle of its back
-
-
 def bends(body, kind, poses):
     """{place: (degrees, frame, where at rest)}: the sharpest turn between two neighbouring triangles of a garment over the `poses`
     (points of the body, or None for those of the file), in each of `PLACES`. Flat cloth reads 0, a sheet folded on itself 180."""
@@ -169,7 +168,9 @@ def bends(body, kind, poses):
     hip, chest, neck = (y['J_Bip_' + k] for k in ('L_UpperLeg', 'C_Chest', 'C_Neck'))
     bust, front = chest + .41 * (neck - chest), mid[:, 2] < np.median(body.p[t][:, :, 2])
     inner = np.abs(mid[:, 0]) < np.abs(body.binds[body.names.index('J_Bip_L_UpperArm')][3, 0])
-    own = {'biust': front & inner & (mid[:, 1] < bust + .02) & (mid[:, 1] > bust - .15), 'przod': front & (mid[:, 1] < hip + .10), 'tyl': ~front & (np.abs(mid[:, 0]) < .10) & (mid[:, 1] < hip + .10)}
+    own = {
+        'biust': front & inner & (mid[:, 1] < bust + .02) & (mid[:, 1] > bust - UNDER_BUST),
+        'przod': front & (mid[:, 1] < hip + OVER_HIP), 'tyl': ~front & (np.abs(mid[:, 0]) < MIDDLE) & (mid[:, 1] < hip + OVER_HIP)}
     best = {k: (0.0, None, None) for k in PLACES}
     for i, p in enumerate(poses):
         x = (body.p if p is None else p)[t]

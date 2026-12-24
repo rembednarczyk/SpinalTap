@@ -106,8 +106,7 @@ class Wear(unittest.TestCase):
             hem = rims(t)[:, 0]
             hem = hem[(p[hem, 1] < p[np.unique(t), 1].min() + .02) & (np.abs(p[hem, 0]) > .06)]
             share = (np.isin(glb.array(at['JOINTS_0'])[hem], [i for i, n in enumerate(body.names) if 'UpperLeg' in n]) * glb.array(at['WEIGHTS_0'])[hem]).sum(1).mean()
-            low, high = (.49, .522) if 'ganger' in name else (.572, .603)  # measured .505 and .587
-            self.assertTrue(low < share < high, (name, share))  # basewear.FLAP: more and the hem splits with the legs, less and they come through it
+            self.assertTrue(.43 < share < .47, (name, share))  # basewear.HEM_SHARE: more and the cloth sinks into the lap, less and the thighs come through it
 
     def test_the_skins_weights_change_under_the_clothes_alone(self):
         for name, glb in self.dressed.items():

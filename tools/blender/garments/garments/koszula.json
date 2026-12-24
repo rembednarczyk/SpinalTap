@@ -1,0 +1,119 @@
+{
+  "klucz": "koszula",
+  "nazwa": "Koszula robocza",
+  "miejsce": "tors",
+  "warstwa": 10,
+  "kroj": {
+    "rekaw_za_lokiec_mm": 55,
+    "dol": "w spodniach",
+    "dol_pod_paskiem_mm": 45
+  },
+  "elementy": [
+    {
+      "id": "przod",
+      "element": "przod"
+    },
+    {
+      "id": "plecy",
+      "element": "plecy"
+    },
+    {
+      "id": "rekaw_L",
+      "element": "rekaw",
+      "strona": "L"
+    },
+    {
+      "id": "rekaw_R",
+      "element": "rekaw",
+      "strona": "R"
+    },
+    {
+      "id": "mankiet_L",
+      "element": "mankiet",
+      "na": "rekaw_L"
+    },
+    {
+      "id": "mankiet_R",
+      "element": "mankiet",
+      "na": "rekaw_R"
+    },
+    {
+      "id": "kolnierz",
+      "element": "kolnierz"
+    },
+    {
+      "id": "listwa",
+      "element": "listwa",
+      "na": "przod"
+    },
+    {
+      "id": "kieszen",
+      "element": "kieszen",
+      "na": "przod"
+    }
+  ],
+  "polaczenia": [
+    {
+      "rodzaj": "szew",
+      "a": "przod",
+      "b": "plecy"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "przod",
+      "b": "rekaw_L"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "plecy",
+      "b": "rekaw_L"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "przod",
+      "b": "rekaw_R"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "plecy",
+      "b": "rekaw_R"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "rekaw_L",
+      "b": "mankiet_L"
+    },
+    {
+      "rodzaj": "szew",
+      "a": "rekaw_R",
+      "b": "mankiet_R"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "przod",
+      "b": "kolnierz"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "plecy",
+      "b": "kolnierz"
+    },
+    {
+      "rodzaj": "zapiecie",
+      "a": "przod",
+      "b": "listwa"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "przod",
+      "b": "kieszen"
+    }
+  ],
+  "kolory": {
+    "top": "#3f5558",
+    "kolnierz": "#354a4d",
+    "guzik": "#c9bda4"
+  },
+  "limit_trojkatow": 4800,
+  "zrodlo": "opis z karty Moriego (`postac.ubranie`); liczby kroju: propozycja E3e"
+}

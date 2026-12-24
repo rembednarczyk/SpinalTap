@@ -9,14 +9,22 @@ import numpy as np
 PAPER = 232, 233, 236
 
 
-def shot(p, t, turn, middle, half, size):
+def axes(turn, tilt):
+    """(right, up, towards the eye) of a camera turned `turn` degrees round the figure and raised by `tilt`."""
+    a, b = np.radians(turn), np.radians(tilt)
+    flat = np.array([-np.sin(a), 0, -np.cos(a)])
+    toward = flat * np.cos(b) + [0, np.sin(b), 0]
+    right = np.array([-np.cos(a), 0, np.sin(a)])
+    return right, np.cross(toward, right), toward
+
+
+def shot(p, t, turn, middle, half, size, tilt=0):
     """(number of the front triangle or -1, the shares of its corners) of each pixel; `turn` in degrees, 0 from the front, 90 from the
-    left; `half`: half the picture's height in metres; `size`: (width, height) in pixels."""
+    left, `tilt` degrees from above; `half`: half the picture's height in metres; `size`: (width, height) in pixels."""
     w, h = size
-    a = np.radians(turn)
-    right, toward = np.array([-np.cos(a), 0, np.sin(a)]), np.array([-np.sin(a), 0, -np.cos(a)])
+    right, up, toward = axes(turn, tilt)
     q, px = p - np.asarray(middle, float), h / 2 / half
-    x, y, z = w / 2 + (q @ right) * px, h / 2 - q[:, 1] * px, -(q @ toward)
+    x, y, z = w / 2 + (q @ right) * px, h / 2 - (q @ up) * px, -(q @ toward)
     x, y, z = x[t], y[t], z[t]
     area = (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
     x0, y0 = (np.clip(np.ceil(v.min(1) - .5), 0, n).astype(int) for v, n in ((x, w), (y, h)))
@@ -40,17 +48,16 @@ def shot(p, t, turn, middle, half, size):
     return front.reshape(h, w), share.reshape(h, w, 3)
 
 
-def shaded(p, t, n, colour, turn, middle, half, size, fine=2):
+def shaded(p, t, n, colour, turn, middle, half, size, fine=2, tilt=0):
     """An RGB picture: `n` normals of the points, `colour(front triangles, shares)` -> their RGB; drawn `fine` times larger and evened."""
     w, h = size[0] * fine, size[1] * fine
-    front, share = shot(p, t, turn, middle, half, (w, h))
+    front, share = shot(p, t, turn, middle, half, (w, h), tilt)
     out = np.empty((h, w, 3))
     out[:] = PAPER
     on = front >= 0
     k, s = front[on], share[on]
-    a = np.radians(turn)
-    toward = np.array([-np.sin(a), 0, -np.cos(a)])
-    light = .45 * np.array([np.cos(a), 0, -np.sin(a)]) + [0, .45, 0] + .77 * toward
+    right, _, toward = axes(turn, tilt)
+    light = -.45 * right + [0, .45, 0] + .77 * toward
     face = np.einsum('nk,nkc->nc', s, n[t[k]])
     face /= np.linalg.norm(face, axis=1, keepdims=True) + 1e-12
     back = np.einsum('nc,c->n', np.cross(p[t[k, 1]] - p[t[k, 0]], p[t[k, 2]] - p[t[k, 0]]), toward) < 0

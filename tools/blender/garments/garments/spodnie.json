@@ -1,0 +1,49 @@
+{
+  "klucz": "spodnie",
+  "nazwa": "Proste spodnie z paskiem",
+  "miejsce": "nogi",
+  "warstwa": 20,
+  "kroj": {},
+  "elementy": [
+    {
+      "id": "nogawki",
+      "element": "nogawki"
+    },
+    {
+      "id": "pasek",
+      "element": "pasek",
+      "na": "nogawki",
+      "kroj": {
+        "rodzaj": "spodni",
+        "szerokosc_mm": 34
+      },
+      "rola": "skora_paska",
+      "material": "Bottoms"
+    },
+    {
+      "id": "klamra",
+      "element": "klamra",
+      "na": "pasek",
+      "material": "Bottoms"
+    }
+  ],
+  "polaczenia": [
+    {
+      "rodzaj": "zakladka",
+      "a": "nogawki",
+      "b": "pasek"
+    },
+    {
+      "rodzaj": "zapiecie",
+      "a": "pasek",
+      "b": "klamra"
+    }
+  ],
+  "kolory": {
+    "bottom": "#23262d",
+    "skora_paska": "#3a3230",
+    "metal": "#8f8878"
+  },
+  "limit_trojkatow": 1000,
+  "zrodlo": "nogawki z E3c; pasek i klamra: propozycja E3e"
+}

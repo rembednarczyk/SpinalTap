@@ -48,7 +48,7 @@
   "ubranie": {
    "opis": "Morska koszula robocza z leżącym kołnierzem i rękawami podwiniętymi za łokieć, granatowe spodnie, ciemne buty, fartuch w kolorze kości słoniowej.",
    "dekolt_y_cm": -6.6, "rozciecie_y_cm": -11.0, "rozciecie_pol_szerokosci_cm": 2.6, "rekaw_za_lokiec_mm": 55, "dekolt_bark_cm": [6.0, 13.5],
-   "fartuch_mm": [[1300, 105], [1190, 118], [1085, 158], [900, 178], [640, 186]], "fartuch_luz_mm": 9, "fartuch_bok_mm": 48, "zrodlo": "propozycja; `dekolt_bark_cm`: odległość od osi, w której brzeg koszuli zaczyna się wznosić od kołnierza i w której dochodzi do barku ciała; wymiary fartucha przed skalą, [wysokość nad podłogą, pół szerokości]; budowa w E4"
+   "fartuch_mm": [[1300, 105], [1190, 118], [1085, 158], [900, 178], [640, 186]], "fartuch_luz_mm": 9, "fartuch_bok_mm": 48, "kroj": {"koszula.kolnierz": {"fason": "mori"}}, "zrodlo": "propozycja; `dekolt_bark_cm`: odległość od osi, w której brzeg koszuli zaczyna się wznosić od kołnierza i w której dochodzi do barku ciała; wymiary fartucha przed skalą, [wysokość nad podłogą, pół szerokości]; budowa w E4"
   }
  },
  "cialo": {

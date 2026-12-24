@@ -1,0 +1,230 @@
+"""Garments sewn on a card's body, as a file (ADR-0132 E3e).
+
+    python3 -I tools/blender/garments/garmentbuild.py --card chars/<id>/karta.json --ubrania koszula,spodnie[,fartuch] --out FILE.vrm
+        [--baza HEAD.vrm] [--polaczone] [--bez-wyciec]
+
+Every garment is a mesh of its own, in the order of the layers from the skin; `--polaczone` writes them as one, for a crowd, with the same look.
+What nobody sees under a higher layer is left out, unless `--bez-wyciec`. Beside the file: `<name>.json` with the triangles a layer.
+The game takes nothing from here yet: the file is for the preview and the tests.
+"""
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'characters')]
+import gcard  # noqa: E402
+import karta  # noqa: E402
+
+
+def asked(argv):
+    """(the arguments, the body's card, what is wrong): plain Python, so a refusal needs no numpy."""
+    args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    args.add_argument('--card', required=True)
+    args.add_argument('--ubrania', required=True)
+    args.add_argument('--out', required=True)
+    args.add_argument('--baza')
+    args.add_argument('--polaczone', action='store_true')
+    args.add_argument('--bez-wyciec', action='store_true')
+    a = args.parse_args(argv)
+    card, elements, garments = karta.wczytaj(a.card), gcard.read('elements'), gcard.read('garments')
+    faults = gcard.faults(elements, garments) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
+    names = a.ubrania.split(',')
+    faults += [f'ubrania {k} nie ma w bibliotece' for k in names if k not in garments]
+    if not faults:
+        a.garments = sorted((garments[k] for k in names), key=lambda g: g['warstwa'])
+    return a, card, elements, faults
+
+
+if __name__ == '__main__':
+    ASKED = asked(sys.argv[1:])
+    if ASKED[3]:
+        print('\n'.join(ASKED[3]))
+        sys.exit(1)
+
+import numpy as np  # noqa: E402
+
+import basewear  # noqa: E402
+import bodybuild  # noqa: E402
+import bodymeasure  # noqa: E402
+import donor  # noqa: E402
+import head  # noqa: E402
+import layers  # noqa: E402
+import tailor  # noqa: E402
+from bodywarp import Uklad  # noqa: E402
+from glb import Glb, pack  # noqa: E402
+from sculpt import Sculpt  # noqa: E402
+
+NECK = -.13, -3.07, -.99  # where the neck's joint lies in the collar's centimetres (`collar.py`): in the template Mori's head was made on
+MORI = os.path.join(HERE, '..', 'characters', 'chars', 'mori', 'karta.json')
+CLOTHES = ('Tops', 'Bottoms', 'Tie')
+
+
+class Miejsce:
+    """The collar's centimetres on another template: from the neck's joint, as large as its neck is long."""
+
+    def __init__(self, at, mori):
+        self.k = mori.k * np.linalg.norm(at['Head'] - at['Neck']) / .09027
+        self.at = at['Neck']
+
+    def world(self, p):
+        return self.at + (np.asarray(p) - [0, NECK[1], NECK[2]]) * self.k * [1, 1, -1]
+
+    def local(self, p):
+        return (np.asarray(p) - self.at) / self.k * [1, 1, -1] + [0, NECK[1], NECK[2]]
+
+
+def figure(card, base):
+    """(the body's file as `Glb`, `tailor.Postac`) of a card; `base`: a file with a head of the generator's."""
+    data, pole = bodybuild.build(card['cialo'], base)
+    glb = object.__new__(Glb)
+    glb.__dict__.update(unpacked(data))
+    template = bodymeasure.Cialo(Glb(os.path.join(bodymeasure.MODELS, card['cialo']['szablon'])))
+    uklad = Uklad(template.joints)
+    skin = bodymeasure.levels_of(template, uklad)
+    mori = head.Placing(karta.wczytaj(MORI)['glowa'])
+    joints = {n: i for i, n in enumerate(template.names)}
+    own = dict(card.get('postac', {}).get('ubranie', {}))
+    if card.get('glowa'):
+        own.update(szyja=donor.neck_radius(Sculpt(card['glowa'])), skora=lambda p: head.on_neck(p, joints))
+    place = mori if card['cialo']['szablon'] == 'ganger.vrm' else Miejsce(uklad.at, mori)
+    body = bodymeasure.Cialo(glb)
+    assert body.names == template.names
+    done, neck = Uklad(body.joints), None
+    if card.get('glowa'):
+        p, t = max(((glb.array(at['POSITION']).astype(float), t) for name, at, t, number in body.parts if 'SKIN' in name and number != bodymeasure.BODY), key=lambda x: len(x[1]))
+        neck = p, t[p[t][:, :, 1].max(1) < done.at['Neck'][1] - .005]
+    return glb, body, tailor.Postac(template, uklad, lambda p: pole(p, skin), done, place, own, neck)
+
+
+def unpacked(data):
+    """The fields of a `Glb` from a file's bytes."""
+    n = int.from_bytes(data[12:16], 'little')
+    tree = json.loads(data[20:20 + n])
+    return {'raw': data[20:20 + n], 'json': tree, 'bin': data[28 + n:], 'nodes': {node.get('name'): i for i, node in enumerate(tree['nodes'])}}
+
+
+def cut_away(who, sewn, body, whole):
+    """What is seen of the layers `sewn` = [(garment, {name: Element})] and of the skin's primitives: ([the skin's triangles left], the numbers of the report)."""
+    glb = body.glb
+    skins = [q for m in (glb.json['meshes'][bodymeasure.BODY],) for q in m['primitives'] if 'SKIN' in glb.json['materials'][q['material']]['name']]
+    tris = [glb.array(q['indices']).reshape(-1, 3).astype(int) for q in skins]
+    said = {'skora': {'bylo': sum(map(len, tris))}}
+    if whole:
+        return skins, tris, said
+    named = {n: e for _, made in sewn for n, e in made.items()}
+    tight = [e for g, made in sewn if g['warstwa'] < 30 for n, e in made.items() if n.startswith(('przod', 'plecy', 'rekaw', 'mankiet', 'karczek', 'nogawki'))]
+    belt = who.belt
+    edge = layers.openings(tight, (belt - .12, belt + .01))
+    p, n = body.points, glb.array(body.at['NORMAL']).astype(float)
+    left = [t[~layers.hidden(p, t, n, tight, edge)] for t in tris]
+    gone = {}
+    for i, (g, made) in enumerate(sewn):
+        over = [e for h, more in sewn[i + 1:] for n_, e in more.items() if n_.startswith(('przod', 'nogawki'))]
+        for name, e in made.items():
+            out = np.zeros(len(e.t), bool)
+            for lid in over:
+                front = lid if lid.name != 'przod' else sheet(lid)
+                line = lid.p[lid.edge <= .0011] if lid.name == 'przod' else lid.p[lid.p[:, 1] > belt - .004]
+                out |= layers.hidden(e.p, e.t, e.n, [front], line)
+            if g['warstwa'] >= 30 and name == 'przod':
+                under = [e for h, more in sewn[:i] for e in more.values()]
+                out |= (np.arange(len(e.t)) >= len(sheet(e).t)) & layers.hidden(e.p, e.t, e.n, under, e.p[e.edge <= .0011])
+            gone[g['klucz'], name] = out
+    for g, made in sewn:
+        for name, e in made.items():
+            layers.compact(e, gone[g['klucz'], name])
+    assert named
+    return skins, left, said
+
+
+def sheet(e):
+    """The front of an apron: its first triangles, as far as they use the first half of its points."""
+    half = len(e.p) // 2
+    return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < half).all(1)], e.edge)
+
+
+def added(blob, glb, elements, columns):
+    """The attributes and the indices of the elements as one primitive, their arrays at the buffer's end."""
+    at = np.cumsum([0] + [len(e.p) for e in elements])
+    bones, weights = basewear.four(np.concatenate([e.w for e in elements]))
+    n = np.concatenate([e.n for e in elements])
+    n = n / np.linalg.norm(n, axis=1, keepdims=True)
+    rows = {'POSITION': (np.concatenate([e.p for e in elements]), '<f4', 'VEC3'), 'NORMAL': (n, '<f4', 'VEC3'),
+            'TEXCOORD_0': (np.concatenate([layers.drawn(e, columns) for e in elements]), '<f4', 'VEC2'), 'JOINTS_0': (bones, '<u2', 'VEC4'), 'WEIGHTS_0': (weights, '<f4', 'VEC4')}
+    out = {k: accessor(blob, glb, np.ascontiguousarray(x.astype(kind)), width) for k, (x, kind, width) in rows.items()}
+    return out, accessor(blob, glb, np.concatenate([e.t + o for e, o in zip(elements, at)]).astype('<u4').reshape(-1, 1), 'SCALAR')
+
+
+def accessor(blob, glb, x, width):
+    entry = {'bufferView': basewear._grow(blob, glb, x.tobytes()), 'componentType': {'<f4': 5126, '<u2': 5123, '<u4': 5125}[x.dtype.str], 'count': len(x), 'type': width}
+    if width == 'VEC3':
+        entry.update(min=[float(v) for v in x.min(0)], max=[float(v) for v in x.max(0)])
+    glb.json['accessors'].append(entry)
+    return len(glb.json['accessors']) - 1
+
+
+def dressed(card, garments, elements, base=None, whole=False, one=False):
+    """(the file's bytes, the report) of the body in the garments, from the skin outwards."""
+    glb, body, who = figure(card, base)
+    sewn, worn = [], []
+    for g in garments:
+        made = tailor.dress(who, g, elements, who.card, worn)
+        sewn.append((g, made))
+        worn += made.values()
+    count = {g['klucz']: {n: len(e.t) for n, e in made.items()} for g, made in sewn}
+    skins, left, said = cut_away(who, sewn, body, whole)
+    said['skora']['zostalo'] = sum(map(len, left))
+    blob, tree = bytearray(glb.bin), glb.json
+    mesh = tree['meshes'][bodymeasure.BODY]
+    kind = lambda q: tree['materials'][q['material']]['name']
+    materials = {k: next(q['material'] for q in mesh['primitives'] if k in kind(q)) for k in ('Tops', 'Bottoms')}
+    mesh['primitives'] = [q for q in mesh['primitives'] if not any(k in kind(q) for k in CLOTHES)]
+    for q, t in zip(skins, left):
+        if len(t) < tree['accessors'][q['indices']]['count'] // 3:
+            q['indices'] = accessor(blob, glb, t.astype('<u4').reshape(-1, 1), 'SCALAR')
+    mesh['primitives'] = [q for q in mesh['primitives'] if tree['accessors'][q['indices']]['count']]
+    colours = {r: c for g, _ in sewn for r, c in g['kolory'].items()}
+    stitch = {e.get('rola', elements[e['element']]['rola']): elements[e['element']]['szew'].get('sciegi_mm') for g, _ in sewn for e in g['elementy']}
+    png, columns = layers.picture(colours, stitch)
+    for name, number in materials.items():
+        basewear.pictured(blob, glb, number, f'ubranie-{name}', png)
+    of = {(g['klucz'], e['id']): e.get('material', elements[e['element']]['material']) for g, _ in sewn for e in g['elementy']}
+    groups = [('Ubranie', [(g, sewn_) for g, sewn_ in sewn])] if one else [(f"Ubranie_{g['warstwa']}_{g['klucz']}", [(g, made)]) for g, made in sewn]
+    for name, inside in groups:
+        prims = []
+        for k, number in materials.items():
+            own = [e for g, made in inside for n, e in made.items() if of.get((g['klucz'], n), 'Tops') == k and len(e.t)]
+            if own:
+                at, indices = added(blob, glb, own, columns)
+                prims.append({'attributes': at, 'indices': indices, 'material': number})
+        tree['meshes'].append({'name': name, 'primitives': prims})
+        tree['nodes'].append({'name': name, 'mesh': len(tree['meshes']) - 1, 'skin': bodymeasure.BODY})
+        tree['scenes'][tree.get('scene', 0)]['nodes'].append(len(tree['nodes']) - 1)
+    tree['buffers'] = [{'byteLength': len(blob) + -len(blob) % 4}]
+    said['warstwy'] = {g['klucz']: {'warstwa': g['warstwa'], 'bylo': sum(count[g['klucz']].values()), 'zostalo': sum(len(e.t) for e in made.values()), 'limit': g['limit_trojkatow'],
+                                    'elementy': {n: [count[g['klucz']][n], len(e.t)] for n, e in made.items()}} for g, made in sewn}
+    said['materialy'] = len({q['material'] for m in tree['meshes'] for q in m['primitives']})
+    said['pasek_m'] = round(float(who.belt), 4)
+    return pack(tree, bytes(blob) + b'\0' * (-len(blob) % 4)), said
+
+
+def main(a, card, elements):
+    try:
+        data, said = dressed(card, a.garments, elements, a.baza, a.bez_wyciec, a.polaczone)
+    except ValueError as fault:
+        print(f'{a.card}: {fault}')
+        return 1
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with open(a.out, 'wb') as fh:
+        fh.write(data)
+    with open(os.path.splitext(a.out)[0] + '.json', 'w', encoding='utf-8') as fh:
+        json.dump(said, fh, ensure_ascii=False, indent=1)
+    over = [f"{k}: {v['bylo']} trójkątów, limit {v['limit']}" for k, v in said['warstwy'].items() if v['bylo'] > v['limit']]
+    print(f"UBRANIE {a.out}: skóra {said['skora']['bylo']} -> {said['skora']['zostalo']}, " + ', '.join(f"{k} {v['bylo']} -> {v['zostalo']}" for k, v in said['warstwy'].items()) + ''.join('\n' + o for o in over))
+    return 1 if over else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(*ASKED[:3]))
