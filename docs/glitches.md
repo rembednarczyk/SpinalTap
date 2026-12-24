@@ -6099,18 +6099,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build
 
-### G-2068 Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
-- Ważność: S3 · Zasięg: walka z udziałem dwóch frakcji, wszyscy wrogowie z bronią
-- Opis: lookAround (packages/sim/src/world/look-around.ts) nadpisuje lastKnown własną pozycją wroga, więc idący za tropem Seki staje i rozgląda się u siebie. Zmierzone w kontroli G-2024, tak samo działa trafienie od obcego (G-1968). Propozycja (tryb nocny): wróg z tropem Seki idzie dalej, rozgląda się dopiero na miejscu.
-- Status: w PR #2068; wcześniej: potwierdzone
-- Pakiet właściciela: AI / NPC
-
-### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
-- Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
-- Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
-- Status: w PR #2068; wcześniej: potwierdzone
-- Pakiet właściciela: AI / NPC
-
 ### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
 - Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
