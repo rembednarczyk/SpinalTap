@@ -147,9 +147,8 @@ export class Fleet {
   private normals = new Float32Array(0);
   /** The colours: their alpha on the rear lamps' glass is how bright it glows (ADR-0134 stage 2). */
   private colors = new Float32Array(0);
-  private painted = false;
-  /** The vertices written and not yet sent: a hover bobbing in a row of parked cars sends its own, not the row's (ADR-0079). */
-  private readonly ranges = new VertexRanges();
+  /** Written and not yet sent: the vertices (a hover bobbing in a row of parked cars sends its own, not the row's, ADR-0079), and whether any colour. */
+  private readonly owed = { vertices: new VertexRanges(), colors: false };
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
@@ -310,7 +309,7 @@ export class Fleet {
         if (m.shown === "near" || m.shown === "far") {
           const [at, count] = placeOf(m.offset, pair, m.shown);
           foldVertices(this.positions, at, count, p);
-          this.ranges.add(at, count);
+          this.owed.vertices.add(at, count);
         }
         if (want === "high" && high) this.closeUps.take(m, pair.look, high, () => this.looks.materialOf(kit, pair.look, high));
         m.shown = want === "high" && m.slot < 0 ? "near" : want;
@@ -330,7 +329,7 @@ export class Fleet {
         else if (m.shown !== "high") {
           const [at, count] = placeOf(m.offset, pair, m.shown);
           placeTemplate(pair[m.shown], this.positions, this.normals, at, tr, m.shown === "near" ? dark : null, lamps.backwards);
-          this.ranges.add(at, count);
+          this.owed.vertices.add(at, count);
         }
         if (m.shown !== "high") this.lightTail(m, pair, lamps.tail);
       }
@@ -340,9 +339,9 @@ export class Fleet {
     this.closeUps.upload(this.min, this.max);
     if (mesh.isEnabled(false) !== any) mesh.setEnabled(any);
     if (!any || !wrote) return;
-    this.ranges.send(mesh, { [VertexBuffer.PositionKind]: this.positions, [VertexBuffer.NormalKind]: this.normals });
-    if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
-    this.painted = false;
+    this.owed.vertices.send(mesh, { [VertexBuffer.PositionKind]: this.positions, [VertexBuffer.NormalKind]: this.normals });
+    if (this.owed.colors) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
+    this.owed.colors = false;
     mesh.buildBoundingInfo(this.min, this.max);
   }
 
@@ -352,7 +351,7 @@ export class Fleet {
     m.tail = level;
     writeTailLevel(this.colors, m.offset, pair.near.tail, level);
     writeTailLevel(this.colors, m.offset + pair.near.vertexCount, pair.far.tail, level);
-    this.painted = true;
+    this.owed.colors = true;
   }
 
   /**
@@ -431,7 +430,7 @@ export class Fleet {
   /** Lays out the shared buffers for the vehicles there are now: colours, UVs and triangles change only here. */
   private rebuild(kit: CityKit): void {
     this.dirty = false;
-    this.ranges.clear();
+    this.owed.vertices.clear();
     this.closeUps.releaseAll();
     let total = 0;
     let triangles = 0;

@@ -4,7 +4,7 @@ import type { PointLightDef } from "../../npr/lighting";
 import type { RenderQuality } from "../../npr/quality";
 import type { CityKit } from "../city-kit";
 import type { CityProps } from "../city-props";
-import { type Drone, type DroneKind, DRONE_KINDS, type DronePose, droneFleet, dronePose } from "./drone-flight";
+import { type Drone, type DroneKind, type DronePose, droneFleet, dronePose } from "./drone-flight";
 import { type DroneLane, type DroneWorld, planDroneLanes } from "./drone-lanes";
 import { DroneSlots, POOL_RELAY, type Slot, type SlotKind } from "./drone-slots";
 import type { LanePlan } from "./lane-planner";
