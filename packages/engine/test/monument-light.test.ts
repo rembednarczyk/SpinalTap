@@ -8,6 +8,7 @@ import { MeshSink } from "../src/renderer/mesh-sink";
 import { CellBuilder, type CellBuilderDeps } from "../src/renderer/mapcity/cell-builder";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
+import { ROOF_STYLE } from "../src/renderer/mapcity/facade-style";
 import { type LandmarkFrame, landmarkAt } from "../src/renderer/mapcity/landmarks";
 import { MapCells } from "../src/renderer/mapcity/map-cells";
 import { clinicCell } from "./facade2077-fixture";
@@ -34,12 +35,21 @@ describe("the light on the monuments", () => {
     expect({ ...lit, uvs2: [] }).toEqual({ ...plain, uvs2: [] });
   });
 
-  it("leaves the house next to it unmarked in the same mesh", () => {
+  it("leaves the houses round it unmarked in the same mesh, planned before it and after it", () => {
     const house = near.map((b) => frameOf(b.id)).find((f) => !("landmark" in f))!;
-    const [alone, both] = [new MeshSink(), new MeshSink()];
+    const [alone, all] = [new MeshSink(), new MeshSink()];
     plans.near(alone, house);
-    planNearFrames(both, [{ ...frameOf(TOWER), lit: true } as FacadeFrame, house], true, undefined, () => []);
-    expect(styles(both).slice(-styles(alone).length)).toEqual(styles(alone));
+    planNearFrames(all, [house, { ...frameOf(TOWER), lit: true } as FacadeFrame, house], true, undefined, () => []);
+    const n = styles(alone).length;
+    expect(styles(all).slice(0, n)).toEqual(styles(alone));
+    expect(styles(all).slice(-n)).toEqual(styles(alone));
+    expect(Math.min(...styles(all).slice(n, -n))).toBeGreaterThan(MONUMENT_MARK - 1);
+  });
+
+  it("is the first power of two over the styles a wall and a roof carry, their shop front's bit on", () => {
+    expect(MONUMENT_MARK).toBeGreaterThan(ROOF_STYLE + 1);
+    expect(MONUMENT_MARK / 2).toBeLessThanOrEqual(ROOF_STYLE);
+    expect(Math.log2(MONUMENT_MARK) % 1).toBe(0);
   });
 
   it.each([true, false])("asks for it with the dusk in the look and for nothing without it (%s)", (dusk) => {
