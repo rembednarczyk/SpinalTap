@@ -43,10 +43,10 @@ describe("the boots behind a low cover (G-2035)", () => {
     const c = await cast(who);
     const r = c.rig;
     const lowest = bootsOf(c);
-    /** One frame, `amount` of the way in (null out of it). */
-    const frame = (amount: number | null, crouch: number): void => {
+    /** One frame, `amount` of the way in (null out of it; `down`: knocked out or grabbed, the way out stops at once). */
+    const frame = (amount: number | null, crouch: number, down = false): void => {
       r.cover = amount === null ? null : { amount, lateral: 0, low: true };
-      const k = stepCover(r, crouch, DT);
+      const k = stepCover(r, crouch, DT, down);
       animateRig(r, 0, DT, k, { aim: 0 }, {});
       poseLegsFromClips(r, { x: 0, z: 0 }, 0, DT, k);
       poseBodyFromClips(r, 0, DT, k);
@@ -74,7 +74,12 @@ describe("the boots behind a low cover (G-2035)", () => {
       frame(t < EXIT ? 1 - t / EXIT : null, Math.max(0, 1 - t / CROUCH));
       look();
     }
-    // Out of it the feet are the model's own again.
-    feet.forEach((f, i) => expect(Math.abs(Quaternion.Dot(f.rotationQuaternion!, own[i]!))).toBeCloseTo(1, 5));
+    // Out of it the feet are the model's own again, at once when it is taken down behind it.
+    const theirs = (): number => Math.min(...feet.map((f, i) => Math.abs(Quaternion.Dot(f.rotationQuaternion!, own[i]!))));
+    expect(theirs()).toBeCloseTo(1, 5);
+    for (let t = DT; t < 1; t += DT) frame(Math.min(1, t / 0.5), 1);
+    expect(theirs()).toBeLessThan(0.98);
+    frame(null, 0, true);
+    expect(theirs()).toBeCloseTo(1, 5);
   });
 });
