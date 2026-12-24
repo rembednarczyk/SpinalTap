@@ -4,6 +4,7 @@
 
 Each figure is built uncut and cut, one of them also as one mesh; `Poses` asks the game's standing, walking, running, sitting and crouching.
 """
+import copy
 import json
 import os
 import subprocess
@@ -37,10 +38,13 @@ NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J
 SEAM_CM = .001
 LINING_CM2, LINING_HALF = 3.7, 2.4  # the trousers' inner side seen in a gap at their fork in a crouch: of any figure, and of half of them
 SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 2.8, with three times the room in `apron.SWAY` 5.4
-PLACED, COLLAR_CM = ('kieszen', 'listwa', 'guziki', 'klamra'), (-.5, 1.5)  # what lies on other cloth, and how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
+PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': .975}  # the least share of its own outline an element is seen in before
+# the cloth meant to lie under it: measured .993, .997, .908, .963 and .983, the apron's sheet with its straps sewn on; with a strap 1 cm before it .974
+BELT, ROUND = .85, range(0, 360, 45)  # the same of the belt from every side: measured .909 to .986, with the shirt 4 mm before it instead of 7 behind .753, 6 mm before it .28
+COLLAR_CM = (-.5, 1.5)  # how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
-          'fartuch.kieszen': 5.0, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
-# the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 4.6 (the sheet is cut out under it), 1.21, 1.27, 3.04, .89
+          'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
+# the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 1.11, 1.21, 1.27, 3.04, .89
 WAVE_MM = 3.3, 2.6  # how far a plain collar's lower edge bends at the back: of any figure and of half of them, measured 2.8 and 1.8; with each point set over the shirt by itself 5.0 and 3.7
 LEVEL_CM = 2.0  # how far the apron's hem goes up and down in one who stands upright: measured 1.4, taught without that step 2.8
 CORNER = .003  # metres the distance drawn near a corner differs from the true one at most
@@ -57,6 +61,15 @@ def run(command):
     done = subprocess.run(command, capture_output=True, text=True)
     if done.returncode:
         raise AssertionError(done.stdout + done.stderr)
+
+
+def set_off(body, layer, names, metres, below=9.0, straight=False):
+    """The figure with some elements of a layer put `metres` off their own surface, or `straight` to the front or to the back, and nothing else."""
+    out, part = copy.copy(body), body.t[(body.layer == layer) & np.isin(body.piece, names)]
+    own = np.unique(part[body.p[part][..., 1].min(1) < below])
+    out.p = body.p.copy()
+    out.p[own] += metres * (np.array([0, 0, np.sign(body.p[own, 2].mean())]) if straight else body.n[own])
+    return out
 
 
 class Built(unittest.TestCase):
@@ -152,7 +165,7 @@ class Sewn(Built):
                 self.assertLess(high, COLLAR_CM[1])
             for part, share in gc.standing_out(body, PLACED).items():
                 with self.subTest(name, part=part):
-                    self.assertGreater(share, .985 if part[1] in ('kieszen', 'listwa') else .9)  # a pocket: .99 and more, .974 with the shirt's bulge through it
+                    self.assertGreater(share, PLACED[part[1]])
 
     def test_a_plain_collars_edge_does_not_wave(self):
         waves = {name: gc.wave(gc.Ubrany(self.cut[name])) for name in CAST}
@@ -168,6 +181,33 @@ class Sewn(Built):
             for part, off in gc.lying_off(gc.Ubrany(path), {k.split('.')[1] for k in OFF_CM}).items():
                 with self.subTest(name, part=part):
                     self.assertLess(off * 100, OFF_CM['.'.join(part)])
+
+    def test_the_belt_is_seen_whole_before_the_shirt(self):
+        shares = {name: gc.standing_out(gc.Ubrany(path), ('pasek',), ROUND)['spodnie', 'pasek'] for name, path in self.whole.items()}
+        print('pasek widoczny we własnym obrysie: ' + ', '.join(f'{k} {v:.3f}' for k, v in shares.items()))
+        self.assertGreater(min(shares.values()), BELT)
+
+    def test_the_measures_tell_a_wrong_order_from_a_right_one(self):
+        """The other side of the limits: the same figure with an element a few millimetres off, on the last place that is allowed and on one that is not."""
+        for name in ('kaito', 'mori'):
+            body = gc.Ubrany(self.whole[name])
+            top = body.p[body.t[body.piece == 'pasek']][..., 1].max()
+            hem = lambda mm: set_off(body, 'koszula', ('przod', 'plecy'), mm / 1000, top)
+            for mm, right in ((7, True), (9, False)):  # it lies 7 mm behind the belt
+                with self.subTest(name, hem=mm):
+                    self.assertEqual(gc.standing_out(hem(mm), ('pasek',), ROUND)['spodnie', 'pasek'] > BELT, right)
+            with self.subTest(name, patch='koszula'):
+                self.assertGreater(gc.patches(hem(13), None)['koszula', 'spodnie.pasek'][0], PATCH_CM2)
+            for layer, part, deep in (('koszula', 'kieszen', 4), ('koszula', 'listwa', 4), ('koszula', 'guziki', 2.5), ('spodnie', 'klamra', 8)):
+                for mm, right in ((1, True), (deep, False)):
+                    with self.subTest(name, part=part, mm=mm):
+                        self.assertEqual(gc.standing_out(set_off(body, layer, (part,), -mm / 1000, straight=True), (part,))[layer, part] > PLACED[part], right)
+        for mm, right in ((3, True), (6, False)):  # the last is mori
+            with self.subTest(pocket=mm):
+                self.assertEqual(gc.lying_off(set_off(body, 'fartuch', ('kieszen',), mm / 1000), ('kieszen',))['fartuch', 'kieszen'] * 100 < OFF_CM['fartuch.kieszen'], right)
+        for strap in (('troczek',), ('szelka_L', 'szelka_R')):
+            with self.subTest(strap=strap):
+                self.assertLess(gc.standing_out(set_off(body, 'fartuch', strap, .02), ('przod',))['fartuch', 'przod'], PLACED['przod'])
 
     def test_the_belt_covers_the_shirts_hem(self):
         for name, path in self.whole.items():

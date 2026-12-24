@@ -239,7 +239,7 @@ def patches(body, bones, looks=LOOKS):
     away = np.cross(p[body.t[:, 1]] - p[body.t[:, 0]], p[body.t[:, 2]] - p[body.t[:, 0]])
     rank = np.array([body.order[k] if k != HEAD else 5 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
     label = np.array([f'{a}.{b}' if b in UPON else a for a, b in zip(body.layer, body.piece)])
-    skirt, best = sheet(body), {}
+    skirt, strap, best = sheet(body), np.array([UPON.get(k, 0) < 0 for k in body.piece]), {}
     hem = (body.layer == 'fartuch') & (body.piece == 'przod') & ~skirt  # turned in behind the sheet: its inner side may not come before it
     rank[hem], label = rank[hem] - 1, np.where(hem, 'fartuch.brzeg', label)
     for look in looks:
@@ -262,8 +262,9 @@ def patches(body, bones, looks=LOOKS):
             part, lay = np.where(body.piece == 'plecy', 'przod', body.piece), np.zeros(len(low), bool)
             for k in np.unique(part[high]):  # the very piece that is behind it now: a forearm out of its sleeve may well cross the shirt's front
                 own = part[high] == k
-                # `covered` looks from 2 mm behind a place: from here not, or a strap's end sewn on the sheet would count as under it
-                lay[own] = covered(q[own] + .002 * unit(n[own]), unit(n[own]), body.p, body.t[(rank == level) & (part == k)], UNDER)
+                # `covered` looks from 2 mm behind a place: for a strap before the apron's sheet not, or its end sewn on the sheet would count as under it
+                sewn = (strap[low[own]] & skirt[high[own]])[:, None]
+                lay[own] = covered(q[own] + .002 * sewn * unit(n[own]), unit(n[own]), body.p, body.t[(rank == level) & (part == k)], UNDER)
             lay = np.where(hem[low], skirt[high] & (away[low] @ toward < 0), lay | skirt[high] & (body.piece[low] == 'nogawki'))
             for k in np.unique(label[low[lay]]):
                 key, cm2 = (k, label[high[0]]), float((label[low[lay]] == k).sum() * PIXEL ** 2 * 1e4)
@@ -308,16 +309,28 @@ def lining(body, bones, looks=((0, 0), (30, 0), (330, 0), (0, 40), (0, -20))):
     return most
 
 
-def standing_out(body, names):
-    """{(layer, element): the share of its own outline, from the front or from behind, that is it and not the cloth it lies on}: a pocket sunk into a shirt has none."""
-    out = {}
+def cloth_rank(body):
+    """How high each triangle's element is meant to lie: the garment's layer, then its place in the garment. What is no cloth lies above it all."""
+    return np.array([body.order[k] if k not in (SKIN, SHOES, HEAD) else 1000 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
+
+
+def standing_out(body, names, turns=None):
+    """{(layer, element): the share of its own outline that is it and not cloth meant to lie under it, of any garment}: a pocket sunk into a shirt has none, nor a
+    belt with the shirt over it. It asks the order the cards give, not what lies where at rest. Seen from the front or from behind, whichever side the element
+    is on, or the least from all the `turns`."""
+    out, rank = {}, cloth_rank(body)
+    away = np.cross(body.p[body.t[:, 1]] - body.p[body.t[:, 0]], body.p[body.t[:, 2]] - body.p[body.t[:, 0]])
     for layer, name in sorted({k for k in zip(body.layer.tolist(), body.piece.tolist()) if k[1] in names}):
-        lid = np.flatnonzero((body.layer == layer) & (body.piece == name))
-        own = np.flatnonzero((body.layer == layer) & (np.array([UPON.get(k, 0) for k in body.piece]) <= UPON.get(name, 0)))
-        x = body.p[body.t[lid]].reshape(-1, 3)
-        look = 0 if x[:, 2].mean() < 0 else 180, (x.max(0) + x.min(0)) / 2, np.ptp(x, axis=0)[:2].max() / 2 * 1.05, (300, 300)
-        alone, among = raster.shot(body.p, body.t[lid], *look)[0], raster.shot(body.p, body.t[own], *look)[0]
-        out[layer, name] = float((body.piece[own[among[alone >= 0]]] == name).mean())
+        it = (body.layer == layer) & (body.piece == name)
+        lid, own = np.flatnonzero(it), np.flatnonzero(it | (rank < rank[it][0]))
+        x, shares = body.p[body.t[lid]].reshape(-1, 3), []
+        for turn in turns or [0 if x[:, 2].mean() < 0 else 180]:
+            look = turn, (x.max(0) + x.min(0)) / 2, np.ptp(x, axis=0).max() / 2 * 1.05, (300, 300)
+            alone, among = raster.shot(body.p, body.t[lid], *look)[0], raster.shot(body.p, body.t[own], *look)[0]
+            on = alone >= 0
+            on[on] = away[lid[alone[on]]] @ raster.axes(turn, 0)[2] > 0  # not the far side of a belt, which one sees into
+            shares.append(it[own[among[on]]].mean())
+        out[layer, name] = float(min(shares))
     return out
 
 
@@ -353,25 +366,29 @@ def hem_level(body):
     return float(np.ptp(low[10:-10]) * half / 200)
 
 
-def over(body, points, cloth):
-    """Metres from the triangles `cloth` out to each of the points, less than nought behind them."""
+def over(body, points, cloth, upright=False):
+    """Metres from the triangles `cloth` out to each of the points, less than nought behind them; `upright`: along the cloth's normal only."""
     k, share = nearest(body.p[points], body.p, cloth)
     at, n = (np.einsum('nk,nkc->nc', share, x[cloth[k]]) for x in (body.p, body.n))
     d = body.p[points] - at
+    if upright:
+        return (d * unit(n)).sum(1)
     return np.linalg.norm(d, axis=1) * np.where((d * n).sum(1) < 0, -1, 1)
 
 
 def lying_off(body, names):
     """{(layer, element): the most metres a point of it stands off the cloth it lies on}: a pocket that floats before its shirt. Of a shoulder strap only
-    the part on the shoulder counts: over the back's hollow it runs taut."""
-    out, order = {}, np.array([body.order[k] if k not in (SKIN, SHOES, HEAD) else 1000 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
+    the part on the shoulder counts: over the back's hollow it runs taut. An apron's sheet is cut out under its pocket: there the metres are counted along the
+    normal of the sheet at the cut, as the way to the cut itself says how wide the pocket is."""
+    out, order = {}, cloth_rank(body)
     joint = -body.binds[body.names.index('J_Bip_L_UpperArm')][3, :3]
     for layer, name in sorted({k for k in zip(body.layer.tolist(), body.piece.tolist()) if k[1] in names}):
         own = (body.layer == layer) & (body.piece == name)
         used = np.unique(body.t[own])
         if name.startswith('szelka'):
             used = used[body.p[used, 1] > joint[1]]
-        out[layer, name] = float(over(body, used, body.t[order < order[own][0]]).max())
+        cut_out = (layer, name) == ('fartuch', 'kieszen')
+        out[layer, name] = float(over(body, used, body.t[sheet(body) if cut_out else order < order[own][0]], cut_out).max())
     return out
 
 
