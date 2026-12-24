@@ -4,7 +4,7 @@ import { type Entity, SEARCH_SECONDS, SIM_DT, SIM_HZ, Simulation, gangerEntity }
 import { NPC_CRIT, fireShot } from "../src/systems/combat-system";
 import type { SimContext } from "../src/world/context";
 import { chestOf } from "../src/world/hitscan";
-import { ON_THE_SPOT, SEARCH_PERIOD, lookAround } from "../src/world/look-around";
+import { SEARCH_PERIOD, lookAround } from "../src/world/look-around";
 import { besideHer } from "./corpse-scenes";
 import { input, run, streetSim } from "./helpers";
 import { DRY_DUSK, emptySquare } from "./stealth-scenes";
@@ -18,6 +18,8 @@ import { DRY_DUSK, emptySquare } from "./stealth-scenes";
 /** How far either side the sweep goes (rad), 80 degrees, and a step's share of it at the fastest. */
 const SWEEP = 1.4;
 const STEP = 0.06;
+/** A lead nearer than this (m) is the spot itself. */
+const SPOT = 0.3;
 /** An alarm this much later (s) is as soon: a step or two of the sight, not a turn of the head. */
 const AS_SOON = 0.1;
 const SIDES = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] } as const;
@@ -131,24 +133,25 @@ describe("looking around on the spot (G-2066)", () => {
 
   it("sweeps once each way in `SEARCH_PERIOD` seconds, smoothly, and ends as it faced", () => {
     const { yaws, seconds } = looks(2);
-    expect(seconds).toBeCloseTo(SEARCH_SECONDS, 1);
+    expect(seconds).toBeCloseTo(6, 1);
     const at = (s: number) => yaws[Math.round(s * SIM_HZ) - 1]!;
     for (const [s, yaw] of [[SEARCH_PERIOD / 4, SWEEP], [SEARCH_PERIOD / 2, 0], [(3 * SEARCH_PERIOD) / 4, -SWEEP], [SEARCH_PERIOD, 0]] as const) expect(Math.abs(at(s) - yaw), `${s} s`).toBeLessThan(STEP);
     yaws.forEach((yaw, i) => expect(Math.abs(yaw - (yaws[i - 1] ?? 0))).toBeLessThan(STEP));
     expect(Math.abs(yaws.at(-1)!)).toBeLessThan(STEP);
   });
 
-  it.each(["its post", "where it stands"] as const)("a lead within `ON_THE_SPOT` of %s tells no way to look; farther off it looks that way", (from) => {
+  it.each(["its post", "where it stands"] as const)("a lead within 0.3 m of %s tells no way to look; farther off it looks that way", (from) => {
     const lead = (metres: number) =>
       looks(-Math.PI / 2, (g) => {
-        // East of the spot, and it faces west; off its post, the post is west of it.
-        g.ai!.lastKnown = { ...g.position, x: g.position.x + metres };
-        if (from === "where it stands") Object.assign(g.ai!, { home: { ...g.position, x: g.position.x - 10 } });
+        // It faces west. Off its post, the lead is east of the post, or of it and so of the post 10 m west.
+        const spot = from === "its post" ? { ...g.position, z: g.position.z + 2 } : g.position;
+        const home = from === "its post" ? spot : { ...g.position, x: g.position.x - 10 };
+        Object.assign(g.ai!, { home, lastKnown: { ...spot, x: spot.x + metres } });
       }).yaws;
-    const [least, most] = extent(lead(ON_THE_SPOT - 0.01));
+    const [least, most] = extent(lead(SPOT - 0.01));
     expect([Math.abs(least + SWEEP) < STEP, Math.abs(most - SWEEP) < STEP]).toEqual([true, true]);
     // Turned about (pi off) at some time: it looks east.
-    expect(Math.max(...lead(ON_THE_SPOT + 0.01).map(Math.abs))).toBeGreaterThan(Math.PI - STEP);
+    expect(Math.max(...lead(SPOT + 0.01).map(Math.abs))).toBeGreaterThan(Math.PI - STEP);
   });
 
   it("losing her as it half sees her, it looks about where she was, for a whole sweep at least", () => {
