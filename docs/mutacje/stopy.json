@@ -506,6 +506,24 @@
    "testy": [
     "packages/engine/test/stance-changes.test.ts"
    ]
+  },
+  {
+   "nazwa": "Wyzwanie osiłka bez płynnego końca",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "rig.swing !== null || taunting(rig)",
+   "zamiana": "rig.swing !== null",
+   "testy": [
+    "packages/engine/test/taunt.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Wyzwanie osiłka bez płynnego początku",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "easeOver(rig, FADE);",
+   "zamiana": "void easeOver;",
+   "testy": [
+    "packages/engine/test/taunt.test.ts"
+   ]
   }
  ]
 }
