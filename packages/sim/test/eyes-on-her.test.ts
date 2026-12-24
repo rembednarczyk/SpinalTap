@@ -155,4 +155,22 @@ describe("half seeing her as it looks around at its lead (G-2078)", () => {
       expect(Math.min(...settled)).toBeCloseTo(-1.4, 1);
     }
   });
+
+  it("in slowed time too it is back at the sweep: that goes on with the clock, not with the slowed seconds", () => {
+    const s = searching("kagami_cleaner", 1);
+    s.back();
+    until(s.sim, () => (s.g.ai!.suspicion ?? 0) > 0.3);
+    hide(s.sim);
+    const { lastKnown: lead, home } = s.g.ai!;
+    const way = Math.atan2(lead!.x - home.x, lead!.z - home.z);
+    const looks: number[] = [];
+    for (let i = 0; i < 5 * SIM_HZ; i++) {
+      s.sim.step(input({ scan: true }));
+      looks.push(turn(way, s.g.yaw));
+    }
+    expect(s.g.ai!.lastKnown).toEqual(lead);
+    const settled = looks.slice(2 * SIM_HZ);
+    expect(Math.max(...settled)).toBeCloseTo(1.4, 1);
+    expect(Math.min(...settled)).toBeCloseTo(-1.4, 1);
+  });
 });
