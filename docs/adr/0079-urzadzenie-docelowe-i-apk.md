@@ -107,6 +107,27 @@ Wnioski:
 - Zacięcia: na maszynie pełne odśmiecanie sterty 1,2–1,8 GB daje parę długich klatek bez nowych obiektów karty, tak jak na telefonie; na telefonie to domysł.
 - Pięć etapów bez zmiany wyglądu powinno dać 24,0–27,1 ms na chłodnym telefonie bez tłumu (cel 26) i 30,2–33,7 ms na rozgrzanym z tłumem (cel poniżej 33,3). To przeliczenie, w gorszym wariancie cele nie są osiągnięte.
 
+**Drugi pomiar (ten sam telefon i scena, 24.12 po południu, narzędzie 0a).** To punkt odniesienia dla etapów 1 i 2 (#2061, #2065), obu jeszcze nie ma w tej wersji.
+
+| Okno | Klatka | Różnica | Procesor | Wywołania | Trójkąty |
+|---|---|---|---|---|---|
+| cała gra, siedem baz | 28,9 / 29,3 / 29,9 / 29,3 / 29,7 / 29,3 / 30,2, średnio 29,5 | | 26,1–27,1 | 405 | 4,99 mln |
+| bez cienia | 26,7 | -2,4 | 23,8 | 277 | 4,78 mln |
+| bez kreski i bufora geometrii | 25,6 | -4,0 | 23,5 | 295 | 2,62 mln |
+| bez efektów na cały obraz | 30,0 | +0,4 | 26,9 | 390 | 4,99 mln |
+| bez mebli ulicznych | 28,1 | -1,4 | 25,9 | 394 | 1,94 mln |
+| bez dalekiego miasta | 29,5 | 0,0 | 26,5 | 392 | 4,81 mln |
+| bez symulacji | 29,8 | +0,1 | 25,9 | 405 | 4,99 mln |
+
+Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz 7,93, efekty 0,80); reszta 10,7 (sprężyny 3,34, pozy 1,44, auta 1,39, kafle 1,12, drony 1,04, HUD 0,61, pytanie do karty 0,06, inne 1,70).
+
+- Telefon zwolnił raz, po pierwszym oknie (stała pętla 1,41 → 1,6 ms), i potem trzymał tempo do końca. Rozrzut baz 1,2 ms zamiast 4,8, więc różnice są wiarygodne z dokładnością ok. 1 ms.
+- Sprężyny kosztują więcej, niż wynikało z maszyny (3,34 ms, 31% reszty zamiast 25%), więc etap 1 da więcej, niż zakładał plan.
+- Oczekiwanie po etapach 1 i 2: 29,5 → 25–27 ms. Sprawdza je trzeci pomiar tym samym adresem.
+- Rezerwa 6 (pytanie do karty) odpada: 0,06 ms przy progu 0,3.
+- Wyłączenie efektów i dalekiego miasta nic nie przyspiesza, a bez 3 mln trójkątów mebli zysk to ok. 1 ms: karta nie jest wąskim gardłem w tej scenie. Czasu karty telefon nadal nie podaje, więc jej zapasu nie znamy.
+- Siedem klatek ponad 100 ms, każda na początku okna z wyłączoną częścią, bez nowych programów, buforów i tekstur (największa 677 ms). To przełączanie części przez pomiar i zapewne odśmiecanie, dalej w G-2042.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.

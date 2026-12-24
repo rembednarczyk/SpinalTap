@@ -13,6 +13,8 @@
 
 Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny bez karty. Wywołanie w cieniu to ok. 27 µs, w buforze geometrii 14 µs (telefon).
 
+**Pomiar odniesienia z 0a: 24.12, 29,5 ms** (ADR-0079, „Drugi pomiar”). Etapy 1 i 2 (#2061, #2065) wolno scalać, potem trzeci pomiar. Rezerwa 6 odpada (0,06 ms).
+
 **Kolejność:** 1–3 pisać równolegle z 0, scalać po pomiarze telefonu z 0a (punkt odniesienia).
 
 **Każdy PR:** `npr-perf` w progu, złoty hash bez zmian, tyle samo ludzi i aut. Te migawki nie mają modeli postaci, więc etap 2 wymaga też 0c.
