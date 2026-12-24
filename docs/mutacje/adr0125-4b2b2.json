@@ -354,6 +354,15 @@
       "testy": [
         "packages/app/test/taunt-session.test.ts"
       ]
+    },
+    {
+      "nazwa": "zaczepka nie zwalnia ze światem",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "ctx.dt * timeScale",
+      "zamiana": "ctx.dt",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
     }
   ]
 }

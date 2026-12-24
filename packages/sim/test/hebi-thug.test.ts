@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type NpcReaction, type SaveSnapshot, TAUNT_TIME } from "@seki/core";
+import { type NpcReaction, SCAN_TIME_SCALE, type SaveSnapshot, TAUNT_TIME } from "@seki/core";
 import { type Entity, SIM_DT, Simulation, gangerEntity, ground } from "../src";
 import { KANAL_PATROL_ACTORS } from "../src/content/kanal-patrols";
 import { TERRITORY_ACTORS } from "../src/content/territory-groups";
@@ -79,9 +79,9 @@ const meet = (dz: number, type: "hebi_thug" | "hebi_brawler" | "hebi_ganger" = "
 type Meeting = ReturnType<typeof meet>;
 const pace = (e: Entity): number => Math.hypot(e.velocity!.x, e.velocity!.z);
 /** Steps till he walks again, at most 3 s. */
-const standsFor = (m: Meeting): number => {
+const standsFor = (m: Meeting, held: Parameters<typeof input>[0] = {}): number => {
   for (let i = 1; i <= ticks(3); i++) {
-    m.step();
+    m.step(1, held);
     if (pace(m.thug) > 0.1) return i;
   }
   return Infinity;
@@ -121,6 +121,15 @@ describe("his challenge (ADR-0125 4b2b2)", () => {
     expect(stood).toBe(ticks(1.5));
     const to = Math.atan2(m.p.position.x - m.thug.position.x, m.p.position.z - m.thug.position.z);
     expect(Math.cos(to - m.thug.yaw)).toBeGreaterThan(0.99);
+  });
+
+  it("lasts as long in the slowed world under her scanner: 1.5 s of his own time", () => {
+    const m = meet(4);
+    m.step(ticks(1), { scan: true });
+    m.rouse();
+    m.step(1, { scan: true });
+    expect(m.taunts.length).toBe(1);
+    expect(standsFor(m, { scan: true }) * SIM_DT).toBeCloseTo(1.5 / SCAN_TIME_SCALE, 1);
   });
 
   it.each([[1.95, 0], [2.05, 1], [5.95, 1], [6.05, 0]] as const)("begun %s m from her: %s", (dz, n) => {

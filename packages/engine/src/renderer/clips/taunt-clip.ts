@@ -5,7 +5,7 @@ import { UPRIGHT, layFight, fightWeight } from "./fist-clips";
 import { footUnder } from "./ground";
 
 /*
- * A thug's challenge (ADR-0125 4b2b2): “Taunt”, the arms thrown open and up again, over the fight
+ * A thug's challenge (ADR-0125 4b2b2): “Taunt”, the fists lowered with a tilt of the head and up again, over the fight
  * stance of an NPC that speaks with its fists up. The simulation stands it for `TAUNT_TIME` and then
  * walks it on, or sooner when something breaks the challenge off; the figure tells that by itself:
  * it walks, guards, hits, is hit or staggers.
