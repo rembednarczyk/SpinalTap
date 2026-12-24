@@ -1,0 +1,318 @@
+{
+  "opis": "G-2011: ręce obok ubrania w chodzie i biegu; progi odchylenia z obu stron, znak, każda poza, przez którą przechodzi odchylenie, tłum i koniec przewrotu (uwaga z #2028)",
+  "testy": [
+    "packages/engine/test/arm-lean.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "ROOM.walk ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "ROOM = { walk: 0.05,",
+      "zamiana": "ROOM = { walk: 0.025,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROOM.walk ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "ROOM = { walk: 0.05,",
+      "zamiana": "ROOM = { walk: 0.15,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROOM.run ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "run: 0.045 } as const",
+      "zamiana": "run: 0.0225 } as const",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROOM.run ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "run: 0.045 } as const",
+      "zamiana": "run: 0.135 } as const",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PRESS ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "PRESS = 0.034",
+      "zamiana": "PRESS = 0.017",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "PRESS ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "PRESS = 0.034",
+      "zamiana": "PRESS = 0.102",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "LIMB ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const LIMB = 0.045",
+      "zamiana": "const LIMB = 0.0225",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "LIMB ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const LIMB = 0.045",
+      "zamiana": "const LIMB = 0.135",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MOST_OUT.walk ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "MOST_OUT = { walk: 0.36",
+      "zamiana": "MOST_OUT = { walk: 0.18",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MOST_OUT.walk ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "MOST_OUT = { walk: 0.36",
+      "zamiana": "MOST_OUT = { walk: 1.08",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MOST_OUT.run ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "run: 0.39 }",
+      "zamiana": "run: 0.195 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "MOST_OUT.run ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "run: 0.39 }",
+      "zamiana": "run: 1.17 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "SWINGS bez pochylenia biegu",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "lean: 0.24 }",
+      "zamiana": "lean: 0 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odchylenie w drugą stronę",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "rig.armL.rotation.z = -out;",
+      "zamiana": "rig.armL.rotation.z = out;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prawa ręka w drugą stronę",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "rig.armR.rotation.z = out;",
+      "zamiana": "rig.armR.rotation.z = -out;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niski chwyt bez odchylenia",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run) - 0.06",
+      "zamiana": "armZ: -0.06",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ręka z kaburą bez odchylenia",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "...freeArm(-swing, run), armZ: armLean(rig, run)",
+      "zamiana": "...freeArm(-swing, run), armZ: 0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "broń biała w pochwie bez odchylenia",
+      "plik": "packages/engine/src/renderer/melee-poses.ts",
+      "tekst": "armZ: armLean(rig, run)",
+      "zamiana": "armZ: 0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stanie bez odchylenia",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "w * (1 - stance), freeArms(rig), true, { armsOut });",
+      "zamiana": "w * (1 - stance), freeArms(rig), true);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ranny bez odchylenia",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "layPose(rig, f, w * h, freeArms(rig), true, { armsOut });",
+      "zamiana": "layPose(rig, f, w * h, freeArms(rig), true);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "obrót w miejscu bez odchylenia",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "turn.w, freeArms(rig), true, { armsOut });",
+      "zamiana": "turn.w, freeArms(rig), true);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynności bez odchylenia",
+      "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+      "tekst": ", false, { armsOut: armLean(rig, 0) });",
+      "zamiana": ", false);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HANGS.from ×0,5",
+      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "tekst": "HANGS = { from: 0.6",
+      "zamiana": "HANGS = { from: 0.3",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HANGS.from ×1,4",
+      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "tekst": "HANGS = { from: 0.6",
+      "zamiana": "HANGS = { from: 0.84",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HANGS.full ×0,75",
+      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "tekst": "full: 0.85 }",
+      "zamiana": "full: 0.64 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HANGS.full ×3",
+      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "tekst": "full: 0.85 }",
+      "zamiana": "full: 2.55 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "model bez odchylenia",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "rig.armsOut = model.armsOut;",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odchylenie zostaje po zdjęciu modelu",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "    rig.armsOut = null;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tłum: lewa ręka w ciało",
+      "plik": "packages/engine/src/renderer/crowd-pose.ts",
+      "tekst": "armLZ: -0.1,\n  elbowL: -0.18",
+      "zamiana": "armLZ: 0.1,\n  elbowL: -0.18",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/crowd.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tłum: prawa ręka w ciało",
+      "plik": "packages/engine/src/renderer/crowd-pose.ts",
+      "tekst": "armRZ: 0.1,\n  elbowR: -0.18",
+      "zamiana": "armRZ: -0.1,\n  elbowR: -0.18",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/crowd.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przewrót nie schodzi z postaci",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "v.rig.roll = t.moves?.roll ?? null;",
+      "zamiana": "if (t.moves?.roll !== undefined) v.rig.roll = t.moves.roll;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/roll-end.test.ts"
+      ]
+    }
+  ]
+}
