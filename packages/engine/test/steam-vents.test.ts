@@ -4,6 +4,7 @@ import { Color4, type ParticleSystem, Scene, type Vector3 } from "../src/babylon
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { FLUE_TOP } from "../src/renderer/mapcity/facade2077/story";
 import { STEAM_REACH, SteamVents, steamFor } from "../src/renderer/steam-vents";
+import { nullRenderer } from "./fixtures/null-renderer";
 
 /*
  * The street's steam steams near the camera only (#957): a running particle system is a draw call wherever the
@@ -91,5 +92,14 @@ describe("the steam by the look of the city (ADR-0143, P3a-2)", () => {
 
   it("is none in the reference picture", () => {
     expect(places(true, true)).toBeNull();
+  });
+
+  it("is none in the whole renderer's reference picture either, and there in its game", () => {
+    const steaming = (options: { readonly reference?: boolean }): number => {
+      const renderer = nullRenderer({}, options);
+      return (renderer as unknown as { stage: { scene: Scene } }).stage.scene.particleSystems.filter((p) => p.name.startsWith("steam-")).length;
+    };
+    expect(steaming({ reference: true })).toBe(0);
+    expect(steaming({})).toBe(places(false)!.length);
   });
 });

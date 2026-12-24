@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planFarSolids } from "../src/renderer/mapcity/cell-plan";
-import { type FacadeFrame, type Wall, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
+import { type FacadeFrame, frameWallMeta } from "../src/renderer/mapcity/facade-frame";
 import { isFront } from "../src/renderer/mapcity/facade2077/assigned";
 import { hashes } from "../src/renderer/mapcity/facade2077/capsule";
 import { crownOf } from "../src/renderer/mapcity/facade2077/crown";
@@ -10,31 +10,23 @@ import { STONE, frontColors } from "../src/renderer/mapcity/facade2077/family";
 import type { Block } from "../src/renderer/mapcity/facade2077/front";
 import { ARCH_SHARE } from "../src/renderer/mapcity/facade2077/openings";
 import { planFarFacade2077 } from "../src/renderer/mapcity/facade2077/plan-far";
-import { planFacade2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { FLUE_TOP, STORY } from "../src/renderer/mapcity/facade2077/story";
 import { openBay } from "../src/renderer/mapcity/facade2077/story-parts";
 import { streetVents } from "../src/renderer/steam-vents";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { shaderGlass } from "./facade-glass-mask";
 import { type FrontCase, clinicCell } from "./facade2077-fixture";
+import { faces, find, front, luma, near } from "./facade2077-mesh";
 
 /**
  * The crowns of the fronts of 2077 (ADR-0143, P3a-2): the outline that tells the families apart from fifty metres, the
  * room they leave to what comes over the roofs next, and the same outline on the phone and from afar.
  */
 
-const near = (c: FrontCase, lite = false): { readonly blocks: readonly Block[]; readonly sink: MeshSink } => {
-  const sink = new MeshSink();
-  const built = planFacade2077(sink, c.f, lite, clinicCell().over)!;
-  return { blocks: built.get(front(c.f))!, sink };
-};
 const far = (f: FacadeFrame): { readonly blocks: readonly Block[]; readonly sink: MeshSink } => {
   const sink = new MeshSink();
   return { blocks: planFarFacade2077(sink, f), sink };
 };
-/** The longest of its fronts: a corner house has another. */
-const front = (f: FacadeFrame): Wall => f.walls.filter((w) => isFront(f, w)).reduce((a, b) => (b.length > a.length ? b : a));
-const find = (id: string): FrontCase => clinicCell().fronts.find((c) => c.d.id === id)!;
 /** What stands over the eave, and its heights over the ground floor. */
 const over = (c: FrontCase, blocks: readonly Block[]): Block[] => blocks.filter((b) => b.y0 >= c.f.eave - c.f.b.base - 0.35 && !["cornice", "flue", "bracket", "fin", "glow", "line"].includes(b.part));
 const topOf = (c: FrontCase): number => c.f.top - c.f.b.base;
@@ -66,24 +58,6 @@ const HIGH: Readonly<Record<string, readonly [number, number]>> = {
 };
 /** Whose light is wider than the others'. */
 const BOLD: ReadonlySet<string> = new Set(["w67499277", "w66330644"]);
-const luma = (c: readonly number[]): number => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-/** The faces of a mesh over the eave: their first corner's colour and normal, and the corners along the front, over the eave and out from it. */
-const faces = (c: FrontCase, s: MeshSink) => {
-  const { a, b, length, nx, nz } = front(c.f);
-  const [dx, dz] = [(b.x - a.x) / length, (b.z - a.z) / length];
-  const at = (i: number) => {
-    const [x, y, z] = [s.positions[i * 3]! - a.x, s.positions[i * 3 + 1]! - c.f.eave, s.positions[i * 3 + 2]! - a.z];
-    return { u: x * dx + z * dz, y, out: x * nx + z * nz };
-  };
-  const found: { readonly color: readonly number[]; readonly up: number; readonly toward: number; readonly corners: readonly { readonly u: number; readonly y: number; readonly out: number }[] }[] = [];
-  // Every face starts with the corner its first triangle does, in either winding.
-  for (let t = 0; t < s.indices.length; t += 3) {
-    const own = [s.indices[t]!, s.indices[t + 1]!, s.indices[t + 2]!];
-    const i = own[0]!;
-    found.push({ color: s.colors.slice(i * 4, i * 4 + 4), up: s.normals[i * 3 + 1]!, toward: s.normals[i * 3]! * nx + s.normals[i * 3 + 2]! * nz, corners: own.map(at) });
-  }
-  return found;
-};
 const apart = (a: readonly number[], b: readonly number[]): number => a.reduce((s, y, i) => s + Math.abs(y - (b[i] ?? 0)), 0) / a.length;
 
 describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
@@ -382,8 +356,8 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
   });
 
   it("light a fiftieth of the front at most, by the mesh's own lit faces, and edge every gable in neon", () => {
-    for (const c of clinicCell().fronts) {
-      const { sink: s } = near(c);
+    for (const c of clinicCell().fronts) for (const lite of [false, true]) {
+      const { sink: s } = near(c, lite);
       const p = (i: number) => [s.positions[i * 3]!, s.positions[i * 3 + 1]!, s.positions[i * 3 + 2]!] as const;
       let [lit, high] = [0, 0];
       for (let t = 0; t < s.indices.length; t += 3) {
@@ -395,7 +369,9 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
         high = Math.max(high, a[1], b[1], d[1]);
       }
       const area = c.f.walls.filter((w) => isFront(c.f, w)).reduce((sum, w) => sum + w.length * (c.f.eave - c.f.b.base), 0);
-      expect(lit / area, c.d.id).toBeLessThanOrEqual(0.02);
+      expect(lit / area, `${c.d.id} ${lite}`).toBeLessThanOrEqual(0.02);
+      // The phone draws fewer of the lines below: its share alone is the same.
+      if (lite) continue;
       const crown = crownOf(c.d);
       // The tube runs along the rim to the tip: within a quarter of a metre of it.
       if (crown.kind === "gable") expect(c.f.eave + Math.max(...crown.gables.map((g) => g.high)) - high, c.d.id).toBeLessThan(0.25);
