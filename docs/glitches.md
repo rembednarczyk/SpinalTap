@@ -5907,26 +5907,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
-### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- Ważność: S3 · Zasięg: średni
-- Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
-- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
-
-### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- Ważność: S4 · Zasięg: miejscowy
-- Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
-- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
-- Ważność: S3 · Zasięg: mały
-- Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
-- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- 24.12 (tryb nocny): nie odtwarza się. Ume i Nao nie mają zdrowia, więc hackTargetKind daje null, a skaner ich nie wybiera (sonda: 8 stron, 5 miejsc). Decyzja: bez nowej cechy, tylko test strażniczy na prawdziwej obsadzie, żeby nowe ciała nie cofnęły tego po cichu.
-
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
 - Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
@@ -6112,12 +6092,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
 - Status: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: engine
-
-### G-2066 Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym patrzył
-- Ważność: S3 · Zasięg: ganger-ai-system.ts, Investigate; wszyscy wrogowie na posterunku
-- Opis: Trop pokrywa się z home, więc kierunek wychodzi zerowy. Zwrócony do Seki z 8 m wykrywa ją w 2,0 s, a po cudzym strzale odwraca się i nie wykrywa przez 10 s. Tak jest od G-1968, a G-2024 to upowszechnia. Raport autora G-2024, 24.12.
-- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie
-- Pakiet właściciela: packages/sim
 
 ### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
