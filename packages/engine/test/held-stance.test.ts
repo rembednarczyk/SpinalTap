@@ -133,7 +133,7 @@ describe("hiding behind a low cover (ADR-0129, G-2035)", () => {
   it.each(FIGURES)("%s in idle %s: on the way in and out a foot stays on the ground and no joint jumps", (who, i) => {
     const f = held(who, i, "rifle");
     let was = joints(f.rig);
-    let turned = [0, 0];
+    let turned = [...toesUp(f.rig)];
     const look = (): void => {
       const now = joints(f.rig);
       expect(furthest(now, was)).toBeLessThan(0.15);

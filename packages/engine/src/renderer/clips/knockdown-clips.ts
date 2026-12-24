@@ -1,6 +1,7 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
+import { looseToes } from "../toes-up";
 import { BODY_CLIPS } from "./body-clips.generated";
 import type { BodyFrame } from "./body-sample";
 import { fightFrame } from "./fist-clips";
@@ -129,5 +130,6 @@ export const poseKnockdown = (rig: CharacterRig): void => {
   // In the place of the pose under it: the stance's bent knees have the hips down already.
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
   const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "mix");
+  looseToes(rig, k.w);
   if (rig.dying === null) laidX.set(rig, dx);
 };

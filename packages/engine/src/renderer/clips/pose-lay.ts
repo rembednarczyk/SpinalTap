@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
+import { offToes } from "../toes-up";
 import type { BodyFrame } from "./body-sample";
 import { RIG_LEG, poseLeg, swing, turnTowards } from "./leg-pose";
 
@@ -92,6 +93,7 @@ export const layPose = (rig: CharacterRig, f: BodyFrame, w: number, arms: readon
     const unlean = Quaternion.Inverse(rotationOf(b));
     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w * depth, unlean, 1);
     poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * depth, unlean, 1);
+    offToes(rig, w * depth);
   }
   poseArms(rig, f, w * arms[0], w * arms[1]);
   return x;

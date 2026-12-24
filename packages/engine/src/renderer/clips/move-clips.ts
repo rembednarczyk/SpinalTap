@@ -7,6 +7,7 @@ import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
 import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
+import { offToes } from "../toes-up";
 import { footUnder, standOn } from "./ground";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
@@ -163,6 +164,7 @@ export const poseMove = (rig: CharacterRig, still: number, down: number): number
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, w, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * (flying ? 1 : still), unlean, 1);
+  offToes(rig, w * (flying ? 1 : still));
   if (!flying) plant(rig, under, w, still);
   return x;
 };

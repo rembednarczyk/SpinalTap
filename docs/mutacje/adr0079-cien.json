@@ -1,0 +1,161 @@
+{
+  "opis": "ADR-0079 E3b etap 2: cień tylko postaci w kwadracie mapy, twarz bez warstw, kości skóry twarzy",
+  "testy": [
+    "packages/engine/test/moon-shadow-figures.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "zapas 3 m x0,5",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "FIGURE_REACH = 3;",
+      "zamiana": "FIGURE_REACH = 1.5;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapas 3 m x3",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "FIGURE_REACH = 3;",
+      "zamiana": "FIGURE_REACH = 9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapas 3 m do 2,2: leżący wychodzi za zapas",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "FIGURE_REACH = 3;",
+      "zamiana": "FIGURE_REACH = 2.2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/shadow-figure-reach.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez osi up",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": " && Math.abs(Vector3.Dot(at, this.up) - this.y) <= reach",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez osi right",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "Math.abs(Vector3.Dot(at, this.right) - this.x) <= reach && ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "promień zamiast kwadratu",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "(Math.abs(Vector3.Dot(at, this.right) - this.x) <= reach && Math.abs(Vector3.Dot(at, this.up) - this.y) <= reach)",
+      "zamiana": "Math.hypot(Vector3.Dot(at, this.right) - this.x, Vector3.Dot(at, this.up) - this.y) <= reach",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ragdoll jak stojąca postać",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "() => this.ragdolls.modeOf(rig) !== null",
+      "zamiana": "() => false",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "siatka bez postaci odpada",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "if (!figure || this.holds(figure))",
+      "zamiana": "if (figure && this.holds(figure))",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mapa w marszu bez filtra",
+      "plik": "packages/engine/src/npr/shadow-maps.ts",
+      "tekst": "square.within(list, this.drawn.statics)",
+      "zamiana": "(this.drawn.statics.splice(0, Infinity, ...(list ?? [])), this.drawn.statics)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "mapa na postoju bez filtra",
+      "plik": "packages/engine/src/npr/shadow-maps.ts",
+      "tekst": "square.within(list, this.drawn.moving)",
+      "zamiana": "(this.drawn.moving.splice(0, Infinity, ...(list ?? [])), this.drawn.moving)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek kwadratu nie idzie za graczem",
+      "plik": "packages/engine/src/npr/moon-shadow.ts",
+      "tekst": "    this.square.set(sx, sy, extent);\n",
+      "zamiana": "    this.square.set(0, 0, extent);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bok kwadratu zawsze pełny",
+      "plik": "packages/engine/src/npr/moon-shadow.ts",
+      "tekst": "    this.square.set(sx, sy, extent);\n",
+      "zamiana": "    this.square.set(sx, sy, this.halfExtent);\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "licznik siatek z listy przed filtrem",
+      "plik": "packages/engine/src/npr/shadow-maps.ts",
+      "tekst": "(this.split ? this.drawn.moving : this.drawn.statics).length",
+      "zamiana": "((this.split ? this.moving : this.statics).renderList ?? []).length",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "oczy rzucają cień",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "!/_(FACE|EYE)$/",
+      "zamiana": "!/_(FACE)$/",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "usta i brwi rzucają cień",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "!/_(FACE|EYE)$/",
+      "zamiana": "!/_(EYE)$/",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skóra twarzy bez cienia",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "!/_(FACE|EYE)$/",
+      "zamiana": "!/face|eye/i",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "flaga cienia pominięta przy ubieraniu",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "if (toonSourceOf(m)?.source.castsShadow !== false) ",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kości tylko dla przycinanych",
+      "plik": "packages/engine/src/npr/shadow-maps.ts",
+      "tekst": "for (const material of [this.depthMaterial, this.cutMaterial])",
+      "zamiana": "for (const material of [this.cutMaterial])",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/toon-cut-out.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osie kwadratu zamienione",
+      "plik": "packages/engine/src/npr/moon-shadow.ts",
+      "tekst": "new ShadowSquare(this.right, this.up)",
+      "zamiana": "new ShadowSquare(this.up, this.right)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek na osi up zawsze 0",
+      "plik": "packages/engine/src/npr/moon-shadow.ts",
+      "tekst": "this.square.set(sx, sy, extent)",
+      "zamiana": "this.square.set(sx, 0, extent)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość postaci pominięta",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "Math.abs(Vector3.Dot(at, this.up) - this.y)",
+      "zamiana": "Math.abs(at.x * this.up.x + at.z * this.up.z - this.y)",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
