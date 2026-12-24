@@ -6,7 +6,7 @@ Buty całej obsady stoją na podłodze, a przejścia między pozami nie szarpią
 
 | Glitch | Przyczyna | Przed | Po |
 | --- | --- | --- | --- |
-| G-2061 | stopy modelu sztywne na goleniach, wysokość liczona z pudełkowych butów rigu (kostka 6,2 cm zamiast 12,9 cm u gangera) | but 2-13 cm pod podłogą w staniu, do 5 cm w chodzie | 0,0 cm w staniu, od -0,9 cm w chodzie |
+| G-2061 | stopy modelu sztywne na goleniach, wysokość liczona z pudełkowych butów rigu (kostka 6,2 cm zamiast 12,9 cm u gangera) | but 2-13 cm pod podłogą w staniu, do 5 cm w chodzie | 0,0 cm w staniu, od -0,9 cm w chodzie (ranny w bok -1,1 cm, ciężko ranna cywilka przy 6 m/s -1,7 cm) |
 | G-2057 | wysokość kucania liczona ze skłonem rannego | stopa 87 cm pod ziemią | 0,0 cm |
 | G-2058 | trafienie obracało nogi razem z tułowiem, a w drodze na kolano nikt nie stawiał stóp | 21,6 cm pod ziemią | 0,2 cm |
 | G-2059 | klip klęku od razu z pełną wagą | staw 113 cm na klatkę | 14 cm |
@@ -29,9 +29,16 @@ Czas pozowania postaci (7 par biegów, mediana): -10,9% razem, od -19,7% (chód)
 ## Na co patrzeć
 
 - Biodra w staniu przesuwają się o tyle, ile but był pod podłogą: zwykle do 2 cm, w postawie pięści do 3,6 cm, a w jednym klipie postoju u Genzo 7 cm. Układ ciała nad biodrami się nie zmienia.
-- W klęku nogi liczone są na długościach modelu, więc kolana są o 1-8 cm gdzie indziej niż przed zmianą.
+- W klęku nogi liczone są na długościach modelu, więc kolana są o 1-8 cm gdzie indziej niż przed zmianą. To więcej niż 1 cm założony w zleceniu.
 - Test `blow-cut` dla kopnięcia z pistoletem ma okno 0,22 s zamiast 0,20 s: stopa ma dalej do podłogi, a prędkość stawu jest ta sama.
 - Test `cover-boots` sprawdza teraz płaski but niższej stopy, a wyższej palce na ziemi.
+- Za kierownicą, w upadku i w ragdollu `looseToes` oddaje stopy sztywne na goleni, żeby nie został skręt ze stania.
+- Poza zakresem: w chodzie, gdy obie stopy są w podporze, but wisi 5-9 cm nad ziemią, bo klipy nóg nie niosą wysokości bioder. Tak było też wcześniej.
+
+## Sprawdzone
+
+- `pnpm gates` zielone, 46 mutacji pada (0.5 i 3 razy dla każdego progu).
+- e2e `w3-cover` i `npr-perf` lokalnie: żadna migawka się nie zmieniła. W pierwszym przebiegu `npr-perf` parking P-2 przekroczył limit 90 s przy obciążonej maszynie, a trzy testy po nim nie ruszyły; powtórka tej grupy (10 testów) zielona.
 
 Złoty hash, zapis i symulacja bez zmian.
 
