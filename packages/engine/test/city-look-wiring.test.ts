@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { RawTexture } from "../src/babylon";
 import { TODAY_LOOK, shownLook } from "../src/npr/city-look";
 import type { LineArt } from "../src/npr/line-art";
+import { DUSK } from "../src/npr/dusk-look";
 import { NIGHT_RIG } from "../src/npr/lighting";
 import { PAINTED_INK, PAINTED_INK_UNIFORMS } from "../src/npr/painted-ink";
 import { ROOMS } from "../src/npr/toon-rooms";
@@ -48,21 +49,42 @@ describe("the trial look on its way to the programs", () => {
 
   it("leaves the player's game without a word of it", () => {
     const m = made(undefined);
-    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
+    for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) for (const word of [PAINTED_INK, ROOMS, MOONLIT, DUSK]) expect(program).not.toContain(word);
     expect(m.materials.cityLook).toEqual(TODAY_LOOK);
   });
 
-  it.each([["ink", PAINTED_INK], ["rooms", ROOMS], ["towers", MOONLIT]] as const)("compiles %s on its own", (part, word) => {
+  it.each([["ink", PAINTED_INK], ["rooms", ROOMS], ["towers", MOONLIT], ["dusk", DUSK]] as const)("compiles %s on its own", (part, word) => {
     const m = made({ ...TODAY_LOOK, [part]: true });
     const all = [m.facade, m.towers].flat();
     expect(all).toContain(word);
-    for (const other of [PAINTED_INK, ROOMS, MOONLIT].filter((w) => w !== word)) expect(all).not.toContain(other);
+    for (const other of [PAINTED_INK, ROOMS, MOONLIT, DUSK].filter((w) => w !== word)) expect(all).not.toContain(other);
   });
 
   it("hands the fronts of 2077 on to the cells and compiles nothing for them: they are geometry (P3a-1)", () => {
     const m = made({ ...TODAY_LOOK, facades: true });
     expect(m.materials.cityLook.facades).toBe(true);
     for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers]) for (const word of [PAINTED_INK, ROOMS, MOONLIT]) expect(program).not.toContain(word);
+  });
+
+  it("compiles the dusk into all the city is drawn with, on Low too: it is no pass of its own (P1b)", () => {
+    for (const quality of ["low", "medium"] as const) {
+      const m = made({ ...TODAY_LOOK, dusk: true }, quality);
+      for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) expect(program, quality).toContain(DUSK);
+      expect(m.lineArt === null).toBe(made(undefined, quality).lineArt === null);
+    }
+  });
+
+  it("burns the signs brighter by night alone", () => {
+    const m = made({ ...TODAY_LOOK, dusk: true });
+    const gain = () => (m.map.signs.material as unknown as { _floats: Record<string, number> })._floats["neonGain"]!;
+    const at = (daylight: number, indoors: number) => {
+      m.materials.dusk.setLook(daylight, indoors);
+      m.materials.dusk.applyNeon(m.map.signs.material);
+      return gain();
+    };
+    expect(at(0, 0)).toBeGreaterThan(1.25);
+    expect(at(0, 0)).toBeLessThan(1.8);
+    expect([at(1, 0), at(0, 1)]).toEqual([1, 1]);
   });
 
   it("marks no alpha for an ink pass that is not there: Low has the rooms and the towers, without the ink", () => {

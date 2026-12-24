@@ -78,7 +78,7 @@ uniform float coverLo;
 uniform float coverHi;
 #ifdef DUSK
 /** How much of the night's dusk there is (ADR-0143 P1b). */
-uniform float dusk;
+uniform float duskNow;
 #endif
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
@@ -303,7 +303,7 @@ export class Atmosphere {
     const t = Math.max(0, Math.min(1, daylight));
     this.sky?.setColor3("zenith", Color3.FromHexString(mixHex(NIGHT_ZENITH, DAY_ZENITH, t)));
     this.sky?.setColor3("horizon", Color3.FromHexString(rig.fogColor));
-    if (this.dusk) this.sky?.setFloat("dusk", 1 - t);
+    if (this.dusk) this.sky?.setFloat("duskNow", 1 - t);
     this.daylight = t;
     this.sky?.setColor3("cloudLit", Color3.FromHexString(cloudColour(t, this.cloud)));
   }
@@ -384,10 +384,10 @@ export class Atmosphere {
     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
       attributes: ["position"],
-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["dusk"] : [])],
+      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow"] : [])],
       ...(this.dusk ? { defines: [DUSK] } : {}),
     });
-    if (this.dusk) m.setFloat("dusk", 1);
+    if (this.dusk) m.setFloat("duskNow", 1);
     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
     m.setColor3("horizon", Color3.FromHexString(rig.fogColor));
     m.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));

@@ -48,7 +48,7 @@ const UNIFORMS = [
   "leggings",
   "leggingsTop",
   "leggingsBare",
-  "dusk",
+  "duskNow",
 ];
 
 const SAMPLERS = ["shadowSampler", "shadowMovingSampler", "baseSampler"];

@@ -227,6 +227,9 @@ void main(void) {
   float dist = length(cameraPosition - vWorld);
   float fog = 1.0 - exp(-pow(dist * fogDensity * 0.6, 2.0));
   a *= vColor.a * intensity * (1.0 - 0.85 * fog);
+#ifdef DUSK
+  a *= neonGain;
+#endif
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
   gl_FragColor = vec4(col * a, a);
 #ifdef PAINTED_INK

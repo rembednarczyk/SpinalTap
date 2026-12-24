@@ -1,7 +1,7 @@
 import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
-import { DUSK_GLSL, DUSK_WALL_GLSL, DUSK_LAMP } from "./dusk-look";
+import { DUSK_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { SURFACE_GLSL } from "./toon-surface";
@@ -342,13 +342,13 @@ void main(void) {
   // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
   float lamp = 1.0;
   if (fill <= 0.0) {
+    float up = 0.0;
 #ifdef FACADE
-    vec2 sky = duskLight(duskUp(vUV, n));
-#else
-    vec2 sky = duskLight(0.0);
+    up = duskUp(vUV, n);
 #endif
+    vec2 sky = duskLight(up);
     lit = ambientColor * sky.x + sunColor * moon * sky.y;
-    lamp = ${DUSK_LAMP};
+    lamp = ${duskLamp("up")};
   }
 #endif
   if (fill > 0.0) {
@@ -372,7 +372,7 @@ void main(void) {
     att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
     float ndl = max(dot(n, l), 0.0);
 #ifdef DUSK
-    lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8) * lamp;
+    lit += pointColor[i].rgb * pointColor[i].a * (fill > 0.0 ? band(ndl * att * 1.8) : band(duskPool(ndl * att * 1.8)) * lamp);
 #else
     lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8);
 #endif
@@ -471,7 +471,7 @@ ${ROOMS_MAIN_GLSL}#ifdef DUSK
 #endif
   color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
 #ifdef DUSK
-  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22, shopSpill(vUV, vUV2), dusk.x) * night * (1.0 - glass.a);
+  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22, shopSpill(vUV, vUV2), duskNow.x) * night * (1.0 - glass.a);
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif

@@ -1,0 +1,508 @@
+{
+ "opis": "ADR-0143 P1b: mrok, wyspy światła, łuna, dzień pochmurny, kontur postaci",
+ "testy": [
+  "packages/engine/test/dusk-look.test.ts",
+  "packages/engine/test/toon-dusk.test.ts",
+  "packages/engine/test/dusk-calm.test.ts",
+  "packages/engine/test/city-look-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "światło ulicy w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "light: { street: 0.68",
+   "zamiana": "light: { street: 0.34",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło ulicy w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "light: { street: 0.68",
+   "zamiana": "light: { street: 2.04",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło pięter w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "street: 0.68, high: 0.32",
+   "zamiana": "street: 0.68, high: 0.16",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło pięter w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "street: 0.68, high: 0.32",
+   "zamiana": "street: 0.68, high: 0.96",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koniec światła ulicy w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: 0.32, from: 3.2",
+   "zamiana": "high: 0.32, from: 1.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koniec światła ulicy w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: 0.32, from: 3.2",
+   "zamiana": "high: 0.32, from: 9.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "początek ciemnych pięter w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "from: 3.2, to: 9.5",
+   "zamiana": "from: 3.2, to: 4.75",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "początek ciemnych pięter w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "from: 3.2, to: 9.5",
+   "zamiana": "from: 3.2, to: 28.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa na ulicy w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "lamp: { street: 1.4",
+   "zamiana": "lamp: { street: 0.7",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa na ulicy w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "lamp: { street: 1.4",
+   "zamiana": "lamp: { street: 4.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa na ścianie w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "street: 1.4, high: 0.55",
+   "zamiana": "street: 1.4, high: 0.275",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa na ścianie w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "street: 1.4, high: 0.55",
+   "zamiana": "street: 1.4, high: 1.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasięg lampy w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: 0.55, reach: 0.4",
+   "zamiana": "high: 0.55, reach: 0.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasięg lampy w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "high: 0.55, reach: 0.4",
+   "zamiana": "high: 0.55, reach: 1.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "farba: jasność w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "paint: { luma: 0.3",
+   "zamiana": "paint: { luma: 0.15",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "farba: jasność w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "paint: { luma: 0.3",
+   "zamiana": "paint: { luma: 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "farba: udział nocą w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "luma: 0.3, share: 0.8",
+   "zamiana": "luma: 0.3, share: 0.4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "farba: udział nocą w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "luma: 0.3, share: 0.8",
+   "zamiana": "luma: 0.3, share: 2.4",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "farba: udział za dnia w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "share: 0.8, day: 0.35",
+   "zamiana": "share: 0.8, day: 0.175",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "farba: udział za dnia w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "share: 0.8, day: 0.35",
+   "zamiana": "share: 0.8, day: 1.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "witryna: siła w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "spill: { gain: 0.95",
+   "zamiana": "spill: { gain: 0.475",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "witryna: siła w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "spill: { gain: 0.95",
+   "zamiana": "spill: { gain: 2.85",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "witryna: zasięg w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gain: 0.95, reach: 3.2",
+   "zamiana": "gain: 0.95, reach: 1.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "witryna: zasięg w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gain: 0.95, reach: 3.2",
+   "zamiana": "gain: 0.95, reach: 9.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "chłód: udział w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "cold: { share: 0.4",
+   "zamiana": "cold: { share: 0.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "chłód: udział w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "cold: { share: 0.4",
+   "zamiana": "cold: { share: 1.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "chłód: od w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "1.16], from: 0.1",
+   "zamiana": "1.16], from: 0.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "chłód: od w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "1.16], from: 0.1",
+   "zamiana": "1.16], from: 0.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "chłód: do w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "from: 0.1, to: 0.34",
+   "zamiana": "from: 0.1, to: 0.17",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "chłód: do w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "from: 0.1, to: 0.34",
+   "zamiana": "from: 0.1, to: 1.02",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapalone mieszkania w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "homes: { lit: 0.6",
+   "zamiana": "homes: { lit: 0.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zapalone mieszkania w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "homes: { lit: 0.6",
+   "zamiana": "homes: { lit: 1.8",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasłonięte w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "lit: 0.6, covered: 0.3",
+   "zamiana": "lit: 0.6, covered: 0.15",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zasłonięte w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "lit: 0.6, covered: 0.3",
+   "zamiana": "lit: 0.6, covered: 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przez zasłonę w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "covered: 0.3, through: 0.3",
+   "zamiana": "covered: 0.3, through: 0.15",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przez zasłonę w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "covered: 0.3, through: 0.3",
+   "zamiana": "covered: 0.3, through: 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampy psujące się w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "flicker: { share: 0.06",
+   "zamiana": "flicker: { share: 0.03",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampy psujące się w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "flicker: { share: 0.06",
+   "zamiana": "flicker: { share: 0.18",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "głębokość migotu w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "share: 0.06, depth: 0.3",
+   "zamiana": "share: 0.06, depth: 0.15",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "głębokość migotu w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "share: 0.06, depth: 0.3",
+   "zamiana": "share: 0.06, depth: 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tempo migotu w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "rates: [1.7",
+   "zamiana": "rates: [0.85",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tempo migotu w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "rates: [1.7",
+   "zamiana": "rates: [5.1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "migot do w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gone: [40, 60",
+   "zamiana": "gone: [40, 30",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "migot do w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gone: [40, 60",
+   "zamiana": "gone: [40, 180",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "migot od w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gone: [40",
+   "zamiana": "gone: [20",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "migot od w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gone: [40",
+   "zamiana": "gone: [59",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: siła w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "rim: { gain: 0.42",
+   "zamiana": "rim: { gain: 0.21",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: siła w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "rim: { gain: 0.42",
+   "zamiana": "rim: { gain: 1.26",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: próg w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gain: 0.42, from: 0.6",
+   "zamiana": "gain: 0.42, from: 0.3",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: próg w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gain: 0.42, from: 0.6",
+   "zamiana": "gain: 0.42, from: 0.75",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: niebo w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "day: { sky: 0.7",
+   "zamiana": "day: { sky: 0.35",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: niebo w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "day: { sky: 0.7",
+   "zamiana": "day: { sky: 2.1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: słońce w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "sky: 0.7, sun: 0.66",
+   "zamiana": "sky: 0.7, sun: 0.33",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: słońce w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "sky: 0.7, sun: 0.66",
+   "zamiana": "sky: 0.7, sun: 1.98",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: szarość w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "sun: 0.66, grey: 0.28",
+   "zamiana": "sun: 0.66, grey: 0.14",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: szarość w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "sun: 0.66, grey: 0.28",
+   "zamiana": "sun: 0.66, grey: 0.84",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: szyby w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "grey: 0.28, glass: 0.55",
+   "zamiana": "grey: 0.28, glass: 0.275",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: szyby w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "grey: 0.28, glass: 0.55",
+   "zamiana": "grey: 0.28, glass: 1.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: mgła w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "glass: 0.55, haze: 0.86",
+   "zamiana": "glass: 0.55, haze: 0.43",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: mgła w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "glass: 0.55, haze: 0.86",
+   "zamiana": "glass: 0.55, haze: 2.58",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuna w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "sky: { glow: 1.6",
+   "zamiana": "sky: { glow: 0.8",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuna w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "sky: { glow: 1.6",
+   "zamiana": "sky: { glow: 4.8",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nad głową w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "glow: 1.6, overhead: 0.35",
+   "zamiana": "glow: 1.6, overhead: 0.175",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nad głową w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "glow: 1.6, overhead: 0.35",
+   "zamiana": "glow: 1.6, overhead: 1.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "neon: siła w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "neon: { share: 0.7, gain: 1.5",
+   "zamiana": "neon: { share: 0.7, gain: 1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "neon: siła w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "neon: { share: 0.7, gain: 1.5",
+   "zamiana": "neon: { share: 0.7, gain: 4.5",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "spokój: łagodzenie w dół",
+   "plik": "packages/engine/src/renderer/dusk-calm.ts",
+   "tekst": "const EASE = 20;",
+   "zamiana": "const EASE = 10;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "spokój: łagodzenie w górę",
+   "plik": "packages/engine/src/renderer/dusk-calm.ts",
+   "tekst": "const EASE = 20;",
+   "zamiana": "const EASE = 60;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "spokój: krok w dół",
+   "plik": "packages/engine/src/renderer/dusk-calm.ts",
+   "tekst": "const STRIDE = 2;",
+   "zamiana": "const STRIDE = 1;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "spokój: krok w górę",
+   "plik": "packages/engine/src/renderer/dusk-calm.ts",
+   "tekst": "const STRIDE = 2;",
+   "zamiana": "const STRIDE = 6;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mrok pod dachem",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.skyHaze.inside ? 1 : this.indoorFade.value",
+   "zamiana": "0",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

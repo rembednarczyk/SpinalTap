@@ -30,7 +30,7 @@ export class ToonDusk {
   }
 
   apply(m: ShaderMaterial): void {
-    if (this.on) m.setVector4("dusk", this.value);
+    if (this.on) m.setVector4("duskNow", this.value);
   }
 
   /** The district's neon on a material that draws with `DUSK_NEON_GLSL` (the tubes, the towers' lights). */
@@ -38,7 +38,8 @@ export class ToonDusk {
     if (!this.on) return;
     m.setColor3("neonA", hex(this.neon[0]));
     m.setColor3("neonB", hex(this.neon[1]));
-    m.setFloat("neonShare", DUSK_LOOK.neon);
+    m.setFloat("neonShare", DUSK_LOOK.neon.share);
+    m.setFloat("neonGain", 1 + (DUSK_LOOK.neon.gain - 1) * this.night);
   }
 
   /** The hour (night 0 .. day 1) and how far the eye is under a roof (0..1): the rooms have none of it. */
