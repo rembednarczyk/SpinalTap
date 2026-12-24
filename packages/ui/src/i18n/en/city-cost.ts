@@ -16,7 +16,7 @@ export const enCityCost = {
   "cityCost.card": ", GPU {ms}",
   "cityCost.scene": ", calls {calls}, triangles {triangles}",
   "cityCost.pace": ", fixed loop {ms}",
-  "cityCost.spread": "bases apart {spread}, at the first one's pace {paced}",
+  "cityCost.spread": "bases apart {spread}, their processor at the first one's pace {paced}",
   "cityCost.work.of.drawing": "drawing {all}: {parts}",
   "cityCost.work.of.rest": "the rest {all}: {parts}",
   "cityCost.work.shadow": "shadow",

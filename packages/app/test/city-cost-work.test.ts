@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { countSessionWork } from "../src/city-cost";
 import { CostMeter } from "../src/city-cost-meter";
 import { type CostWindow, costLine, spreadRow, workRows } from "../src/city-cost-report";
-import { CITY_RUN, atFirstPace } from "../src/city-cost-run";
+import { CITY_RUN, cpuAtFirstPace } from "../src/city-cost-run";
 import { HudSync } from "../src/controllers/hud-sync";
 import { CALL_ROUNDS, PACE_ROUNDS, PACE_RUNS, PACE_SLOW, paceNow } from "../src/pace";
 import type { SessionTiles } from "../src/session-deps";
@@ -105,11 +105,16 @@ describe("the phone's pace", () => {
   });
 
   it("takes the phone's slowing down out of the bases", () => {
-    const windows = [window("base", 30, { pace: 2 }), window("shadow", 28, { pace: 2.2 }), window("base", 34.5, { pace: 2.3 })];
-    expect(atFirstPace(windows).map((w) => w.mean.toFixed(2))).toEqual(["30.00", "25.45", "30.00"]);
-    expect(spreadRow(windows, t)).toBe("rozrzut baz 4.5, po korekcie na tempo 0.0");
-    expect(atFirstPace([window("base", 30, { pace: null }), window("base", 33)]).map((w) => w.mean)).toEqual([30, 33]);
-    expect(atFirstPace([window("base", 30), window("base", 33, { pace: null })]).map((w) => w.mean)).toEqual([30, 33]);
+    const windows = [window("base", 30, { cpu: 20, pace: 2 }), window("shadow", 28, { cpu: 19.8, pace: 2.2 }), window("base", 34.5, { cpu: 23, pace: 2.3 })];
+    expect(cpuAtFirstPace(windows).map((w) => w.mean.toFixed(2))).toEqual(["20.00", "18.00", "20.00"]);
+    expect(spreadRow(windows, t)).toBe("rozrzut baz 4.5, procesora po korekcie na tempo 0.0");
+    expect(cpuAtFirstPace([window("base", 30, { cpu: 20, pace: null }), window("base", 33, { cpu: 23 })]).map((w) => w.mean)).toEqual([20, 23]);
+    expect(cpuAtFirstPace([window("base", 30, { cpu: 20 }), window("base", 33, { cpu: 23, pace: null })]).map((w) => w.mean)).toEqual([20, 23]);
+  });
+
+  it("is no worse where the screen holds the frame: its wait is not the processor's", () => {
+    const held = [window("base", 33.3, { cpu: 23.9, pace: 2 }), window("base", 33.3, { cpu: 28.2, pace: 2.36 })];
+    expect(spreadRow(held, t)).toBe("rozrzut baz 0.0, procesora po korekcie na tempo 0.0");
   });
 });
 

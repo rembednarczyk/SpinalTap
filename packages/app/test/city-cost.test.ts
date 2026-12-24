@@ -218,7 +218,7 @@ describe("the line to copy", () => {
       "baza 32.0, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU brak, klatek 500, pętla 2.13",
       "rysowanie 12.0: cień 3.50, bufor 2.10, obraz 5.00, efekty 1.40",
       "reszta 9.9: pozy 2.10, sprężyny 2.50, drony 0.80, auta 0.90, kafle 0.90, HUD 0.60, pytanie do karty 0.30, inne 1.80",
-      "rozrzut baz 2.0, po korekcie na tempo 0.0",
+      "rozrzut baz 2.0, procesora po korekcie na tempo 0.5",
       "klatki ponad 100 ms: 3",
       "45 s baza: 468 ms, procesor 21 (krok 2, rysowanie 5), programy 2 facade rain, bufory 12 (3.5 MiB), tekstury 1",
     ]);

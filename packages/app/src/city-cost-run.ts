@@ -162,8 +162,11 @@ export const baseSpread = (windows: readonly { readonly variant: CostVariant; re
   return bases.length === 0 ? 0 : Math.max(...bases) - Math.min(...bases);
 };
 
-/** `windows` as if the processor had stayed as fast as before the first one: a frame it holds up grows as much as the pace. */
-export const atFirstPace = <W extends { readonly mean: number; readonly pace: number | null }>(windows: readonly W[]): readonly W[] => {
+/**
+ * The processor's time of each window as if it had stayed as fast as before the first one: it grows as much as the pace. The
+ * whole frame's does not where the screen holds it, so the frame's mean is not corrected.
+ */
+export const cpuAtFirstPace = <W extends { readonly variant: CostVariant; readonly cpu: number; readonly pace: number | null }>(windows: readonly W[]): readonly { readonly variant: CostVariant; readonly mean: number }[] => {
   const first = windows[0]?.pace ?? null;
-  return windows.map((w) => (first === null || w.pace === null ? w : { ...w, mean: (w.mean * first) / w.pace }));
+  return windows.map(({ variant, cpu, pace }) => ({ variant, mean: first === null || pace === null ? cpu : (cpu * first) / pace }));
 };

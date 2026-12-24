@@ -554,8 +554,8 @@
     {
       "nazwa": "korekta tempa odwrotnie",
       "plik": "packages/app/src/city-cost-run.ts",
-      "tekst": "(w.mean * first) / w.pace",
-      "zamiana": "(w.mean * w.pace) / first"
+      "tekst": "(cpu * first) / pace",
+      "zamiana": "(cpu * pace) / first"
     },
     {
       "nazwa": "obroty pętli ×0,5",

@@ -17,7 +17,7 @@ export const plCityCost = {
   "cityCost.card": ", GPU {ms}",
   "cityCost.scene": ", wywołania {calls}, trójkąty {triangles}",
   "cityCost.pace": ", pętla {ms}",
-  "cityCost.spread": "rozrzut baz {spread}, po korekcie na tempo {paced}",
+  "cityCost.spread": "rozrzut baz {spread}, procesora po korekcie na tempo {paced}",
   "cityCost.work.of.drawing": "rysowanie {all}: {parts}",
   "cityCost.work.of.rest": "reszta {all}: {parts}",
   "cityCost.work.shadow": "cień",
