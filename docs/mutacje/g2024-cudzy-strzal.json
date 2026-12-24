@@ -297,6 +297,26 @@
         "packages/sim/test/unhackable-cast.test.ts"
       ],
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "długość rozglądania się x0,5",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_SECONDS = 6;",
+      "zamiana": "SEARCH_SECONDS = 3;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "długość rozglądania się x3",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_SECONDS = 6;",
+      "zamiana": "SEARCH_SECONDS = 18;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
     }
   ]
 }
