@@ -6155,6 +6155,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
+### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
+- Ważność: S4 · Zasięg: DroneViews.hide(), wejście do wnętrza albo teleport przy patrolu z reflektorem
+- Opis: Kontrola etapu 4 odchudzania (#2075): DroneViews.hide() nie gasi światła reflektora sceny, bo searchlight() nie jest wtedy wołane. Znalezione w kodzie, w grze nie obejrzane; wada sprzed #2075. Przy okazji brakujące testy z tej kontroli: kadr drona ciaśniejszy o 0,3 m przechodzi testy, plama na stopniu i czyszczenie zakresów w Fleet.rebuild bez testu.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
