@@ -1,6 +1,6 @@
-import { CREAM, HONEY, PINK, type SuperColors, darker } from "../colors";
+import { COLD, CREAM, HONEY, PINK, type SuperColors, darker } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, mix, scale, steps } from "../frame";
-import { lamp, litPane, mirrored, neonLine, person, upright } from "../glow";
+import { lamp, litPane, mirrored, neonLine, person, rim, rimSide, upright } from "../glow";
 import { bearBox, footing, ladder, mast, post, tank, ties } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -19,10 +19,15 @@ export interface KapsulySize extends SuperSize {
 
 export const CAPSULES = "capsules";
 
-/** The rack's foot over the roof, its front, how far the pulled capsule comes out (m). */
-const FOOT = 0.45;
-const FRONT = -0.12;
-const PULLED = 0.98;
+/**
+ * The rack's foot over the roof, its front, its shelves' edge before it, how far the pulled capsule comes out (m). The
+ * hotel's own crown (P3a-2: vases on an attic, up to 3.05 m) takes the roof's edge back to -0.7, so the rack stands
+ * behind it and the pulled capsule comes out over it.
+ */
+const FOOT = 0.8;
+const FRONT = -0.95;
+const EDGE = FRONT + 0.12;
+const PULLED = 1.35;
 
 interface Plan {
   readonly g0: number;
@@ -51,6 +56,10 @@ const planOf = (length: number, o: KapsulySize): Plan => {
 const isOut = (p: Plan, i: number, j: number): boolean => i === p.out[0] && j === p.out[1];
 /** The empty cell: the top corner by the open side. */
 const isEmpty = (p: Plan, i: number, j: number): boolean => j === p.rows - 1 && i === (p.open < 0 ? 0 : p.cols - 1);
+
+/** The top row without the empty cell, `past` its own ends; and that cell. */
+const topSpan = (p: Plan, past: number): readonly [number, number] => (p.open < 0 ? [p.axes[1]!, p.g1 + past] : [p.g0 - past, p.axes.at(-2)!]);
+const emptySpan = (p: Plan): readonly [number, number] => (p.open < 0 ? [p.g0 - 0.05, p.axes[1]!] : [p.axes.at(-2)!, p.g1 + 0.05]);
 
 /** Who is in: 1 and 2 with a guest seen, 3 honey, 4 pink; 0 nobody. Counted from the open side. */
 const lodger = (p: Plan, i: number, j: number): number => {
@@ -107,8 +116,13 @@ const rack = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   footing(fr, p.g0, p.g1, FOOT, p.backs[0]!, FRONT - 0.3);
   for (let j = 0; j <= p.rows; j++) {
     const v = FOOT + p.h * j;
-    bearBox(fr, "shelf", p.g0 - 0.05, p.g1 + 0.05, v - 0.16, v, j === p.rows ? -3.1 : p.backs[j]!, 0, m.steel, j === p.rows ? "fblrd" : "flrtd");
+    const roof = j === p.rows;
+    // The top one stops at the empty cell: there the sky shows between the posts, under a bare frame.
+    const [a, b] = roof ? topSpan(p, 0.05) : [p.g0 - 0.05, p.g1 + 0.05];
+    bearBox(fr, "shelf", a, b, v - 0.16, v, roof ? -3.1 : p.backs[j]!, EDGE, m.steel, roof ? "fblrd" : "flrtd");
   }
+  const [u0, u1, v] = [...emptySpan(p), FOOT + p.h * p.rows];
+  for (const w of [EDGE - 0.16, -3.08]) bearBox(fr, "frame", u0, u1, v - 0.16, v, w, w + 0.16, m.steel, "fbtd");
 };
 
 /** The walls behind the capsules, storey by storey, and the capsules of the open side. */
@@ -141,7 +155,7 @@ const walls = (fr: SuperFrame, m: SuperColors, p: Plan, j: number): void => {
 const carriers = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const [i, j] = p.out;
   const [u0, u1, v] = [p.axes[i]!, p.axes[i + 1]!, FOOT + p.h * j];
-  for (const u of [u0 + p.b * 0.2, u1 - p.b * 0.2]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.36, v - 0.14, FRONT - 0.9, FRONT + 0.95, m.steel, "flrd");
+  for (const u of [u0 + p.b * 0.2, u1 - p.b * 0.2]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.36, v - 0.14, FRONT - 0.9, FRONT + PULLED - 0.1, m.steel, "flrd");
   fr.layer(u0 + 0.14, u1 - 0.14, FRONT - 1.7, FRONT + PULLED, v - 0.14, v + p.h);
 };
 
@@ -160,20 +174,42 @@ const full = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   }
   const left = p.open < 0;
   const paint = scale(m.accent, 0.6);
-  ladder(fr, p.axes[left ? p.cols - 1 : 1]!, 0.12, FOOT, p.rise - 0.4, paint, 0.55, 0.2);
+  ladder(fr, p.axes[left ? p.cols - 1 : 1]!, EDGE + 0.03, FOOT, p.rise - 0.4, paint, 0.55, 0.2);
   crownLine(fr, m, p);
+  outline(fr, p);
   const u = left ? p.g1 - 1.6 : p.g0 + 1.6;
   mast(fr, u, -3.6, p.rise - 0.25, 4.6);
   tank(fr, left ? u - 2.6 : u + 2.6, -3.2, p.rise - 0.36, 0.85, 1.4, darker(m.skin));
   const [top, under] = [p.backs[p.rows - 1]!, p.backs[Math.max(0, p.rows - 2)]!];
   ties(fr, m, {
     up: { u: left ? p.g1 - 1.2 : p.g0 + 1.2, w: p.backs[0]! - 0.6, v: FOOT, by: p.open },
-    pipes: [left ? p.axes.at(-2)! + 0.4 : p.axes[1]! - 0.8, -0.25, FOOT + p.h],
+    pipes: [left ? p.axes.at(-2)! + 0.4 : p.axes[1]! - 0.8, EDGE + 0.01, FOOT + p.h],
     coolers: [[p.axes[left ? 1 : 0]! + 0.6, FOOT + p.h * (p.rows - 1), top - 1.2 > under ? top - 0.5 : -2]],
   });
 };
 
-const crownLine = (fr: SuperFrame, m: SuperColors, p: Plan): void => neonLine(fr, p.axes[p.open < 0 ? 1 : 0]!, p.open < 0 ? p.g1 : p.axes.at(-2)!, p.rise - 0.3, 0.03, m.accent);
+const crownLine = (fr: SuperFrame, m: SuperColors, p: Plan): void => neonLine(fr, p.axes[p.open < 0 ? 1 : 0]!, p.open < 0 ? p.g1 : p.axes.at(-2)!, p.rise - 0.3, EDGE + 0.03, m.accent);
+
+/** The sky's cold line on the rack's outer posts, over the empty cell, back along the open side and round the pulled capsule: the outline from the street. */
+const outline = (fr: SuperFrame, p: Plan): void => {
+  const [u0, u1] = emptySpan(p);
+  const [near, v] = [EDGE + 0.03, FOOT + p.h * p.rows];
+  for (const u of [p.g0, p.g1]) rim(fr, u, 0.2, u, v, near, 0.36);
+  rim(fr, u0, v - 0.04, u1, v - 0.04, near, 0.4);
+  if (!fr.full) return;
+  const side = p.open < 0 ? p.g0 - 0.07 : p.g1 + 0.07;
+  for (let j = 1; j < p.rows; j++) rimSide(fr, side, p.open, p.backs[j]!, EDGE, FOOT + p.h * j - 0.1, FOOT + p.h * j - 0.03, 0.36);
+  const [i, j] = p.out;
+  const [a, h, f, c, foot] = [p.b / 2 - 0.14, p.h - 0.34, 0.5, p.axes[i]! + p.b / 2, FOOT + p.h * j + 0.05];
+  const edge = [[-a + f, 0], [-a, f], [-a, h - f], [-a + f, h], [a - f, h], [a, h - f], [a, f], [a - f, 0]] as const;
+  const w = FRONT + 0.05 + PULLED;
+  fr.part("rim");
+  for (let k = 0; k < 7; k++) {
+    const [[x0, y0], [x1, y1]] = [edge[k]!, edge[k + 1]!];
+    const inner = (x: number, y: number): Pt => [c + x * (1 - 0.07 / a), foot + h / 2 + (y - h / 2) * (1 - 0.14 / h), w];
+    fr.quad([c + x0, foot + y0, w], inner(x0, y0), inner(x1, y1), [c + x1, foot + y1, w], COLD, { glow: 0.34 });
+  }
+};
 
 /** The plain version: the storeys in up to three steps, the pulled capsule, and flat windows of the heart. */
 const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
@@ -197,14 +233,15 @@ const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const [i, j] = p.out;
   const [u0, u1, v] = [axes[i]! + 0.14, axes[i + 1]! - 0.14, at(j)];
   fr.part("capsule").box(u0, u1, v, at(j + 1) - 0.2, f, FRONT + PULLED, m.skin, fr.far ? "flr" : "flrtd");
-  litPane(fr, CAPSULES, upright(u0 + 0.5, u1 - 0.5, v + 0.6, v + p.h - 0.9, FRONT + 1), { color: m.warm, strength: 0.8, floor: 0.5 });
+  litPane(fr, CAPSULES, upright(u0 + 0.5, u1 - 0.5, v + 0.6, v + p.h - 0.9, FRONT + PULLED + 0.02), { color: m.warm, strength: 0.8, floor: 0.5 });
   if (fr.far) return;
-  for (const u of [u0 + 0.3, u1 - 0.3]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.3, v - 0.05, f - 0.2, FRONT + 0.88, m.steel, "lr");
+  for (const u of [u0 + 0.3, u1 - 0.3]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.3, v - 0.05, f - 0.2, FRONT + PULLED - 0.1, m.steel, "lr");
   fr.layer(u0, u1, FRONT - 1, FRONT + PULLED, v, v + p.h - 0.2);
   for (const u of p.cols < 4 ? axes : [axes[0]!, axes[1]!, axes.at(-2)!, axes.at(-1)!]) bearBox(fr, "post", u - 0.1, u + 0.1, 0, p.rise - 0.02, FRONT - 0.1, FRONT + 0.1, m.steel, u < (p.g0 + p.g1) / 2 ? "fr" : "fl");
-  for (let k = 1; k <= rows; k++) fr.bears("shelf", () => fr.quad(...upright(p.g0, p.g1, at(k) - 0.16, at(k), 0), m.steel));
+  for (let k = 0; k <= rows; k++) fr.bears("shelf", () => fr.quad(...upright(p.g0, p.g1, at(k) - 0.16, at(k), EDGE), m.steel));
   plainWindows(fr, m, p);
   crownLine(fr, m, p);
+  outline(fr, p);
   mast(fr, left ? p.g1 - 1.6 : p.g0 + 1.6, -3.6, p.rise - 0.25, 3.6);
 };
 
@@ -215,7 +252,7 @@ const plainWindows = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     if (isOut(p, q, k) || isEmpty(p, q, k)) continue;
     n++;
     const [u, v] = [p.axes[q]! + p.b / 2, FOOT + p.h * (k + 0.5)];
-    const pane = Array.from({ length: 6 }, (_, z): Pt => [u + Math.cos(((z + 0.5) * Math.PI) / 3) * Math.min(0.95, p.b / 2 - 0.15), v + Math.sin(((z + 0.5) * Math.PI) / 3) * 0.72, 0.03]);
+    const pane = Array.from({ length: 6 }, (_, z): Pt => [u + Math.cos(((z + 0.5) * Math.PI) / 3) * Math.min(0.95, p.b / 2 - 0.15), v + Math.sin(((z + 0.5) * Math.PI) / 3) * 0.72, EDGE + 0.03]);
     if (n === 3 || n >= 5 && n < 7) litPane(fr, CAPSULES, pane, { color: n === 6 ? PINK : n === 5 ? CREAM : m.warm, strength: 0.85, floor: 0.4 });
     else fr.part("dark capsule").fan(pane, mirrored(u - 0.9, u + 0.9, v - 0.7, v + 0.7));
   }

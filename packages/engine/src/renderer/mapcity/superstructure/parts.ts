@@ -103,12 +103,14 @@ const flight = (fr: SuperFrame, u: number, w: number, v: number, to: number, m: 
 export interface Ties {
   /** The way up from the roof: its foot (kept on the front), how high it climbs, a ladder or a flight of steps to one side. */
   readonly up: { readonly u: number; readonly w: number; readonly v: number; readonly by: "ladder" | 1 | -1 };
-  /** Three pipes down to the cornice: the first one's place and their top. */
+  /** Three pipes down to the roof behind the cornice: the first one's place and their top. */
   readonly pipes: readonly [u: number, w: number, v: number];
   /** Air conditioners: their middle, their foot, their front. */
   readonly coolers: readonly Pt[];
 }
 
+/** Where the pipes go down into the roof (m): behind the crown on its edge. */
+const PIPES = -0.75;
 /** What ties a superstructure to its house: the way up, pipes to the cornice, air conditioners. Near on a computer alone. */
 export const ties = (fr: SuperFrame, m: SuperColors, { up, pipes, coolers }: Ties): void => {
   if (!fr.full) return;
@@ -120,9 +122,9 @@ export const ties = (fr: SuperFrame, m: SuperColors, { up, pipes, coolers }: Tie
   for (let i = 0; i < 3; i++) {
     const paint = i === 1 ? darker(m.skin) : DARK;
     fr.box(p + i * 0.2 - 0.05, p + i * 0.2 + 0.05, 0.1, top, w - 0.05, w + 0.05, paint, "flr");
-    fr.box(p + i * 0.2 - 0.05, p + i * 0.2 + 0.05, 0.1, 0.2, w, -0.3, paint, "lrt");
+    if (w < PIPES - 0.3) fr.box(p + i * 0.2 - 0.05, p + i * 0.2 + 0.05, 0.1, 0.2, w, PIPES, paint, "lrt");
   }
-  fr.box(p - 0.15, p + 0.6, 0.05, 0.65, -0.55, -0.28, lighter(m.steel), "flrt");
+  if (w < PIPES - 0.3) fr.box(p - 0.15, p + 0.6, 0.05, 0.65, PIPES - 0.27, PIPES, lighter(m.steel), "flrt");
   for (const [a, v, front] of coolers) cooler(fr, a, v, front);
 };
 

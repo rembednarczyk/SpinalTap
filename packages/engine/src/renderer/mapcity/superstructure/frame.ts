@@ -222,6 +222,7 @@ export class SuperFrame {
     this.tally(pts);
     for (let i = 1; i + 1 < pts.length; i++) {
       const tri = [pts[0]!, pts[i]!, pts[i + 1]!] as [Pt, Pt, Pt];
+      this.ledger!.faces.push({ part: this.piece, tri });
       this.bearing?.triangles.push(tri);
       if (glow !== undefined) this.ledger!.lit.push({ part: this.piece, tri, colors: [colors[0]!, colors[i]!, colors[i + 1]!].map((c) => scale(c, glow)) });
     }

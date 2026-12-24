@@ -47,6 +47,8 @@ export class Ledger {
   readonly count = new Map<string, number>();
   /** Every corner drawn, with whether it may stand over the building's rise (masts and small tanks). */
   readonly corners: { readonly p: Pt; readonly over: boolean; readonly part: string }[] = [];
+  /** Every solid triangle with its piece's name, for what it may not run into. */
+  readonly faces: { readonly part: string; readonly tri: Tri }[] = [];
 
   get triangles(): number {
     let n = 0;

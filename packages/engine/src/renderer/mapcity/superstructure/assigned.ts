@@ -80,9 +80,9 @@ const PHARMACY = 6;
 const DESIGNS: readonly SuperDesign[] = [
   // The north side, from the west.
   house("w67499280", nawis, "the widest front of the side carries the broad body over the street, between two low neighbours", "#ffcf90", { depth: 12.6, ad: CEBULARZ }),
-  house("w67499274", golebnik, "a front of seven metres takes a tower and no more; the parcel lockers and the pachinko's couriers want a pigeon post", "#7dffb4", { depth: 13 }, { u0: 0, u1: 7.26, back: -13, out: -0.3, high: 0.5, behind: [1.4, 7.05] }),
+  house("w67499274", golebnik, "a front of seven metres takes a tower and no more; the parcel lockers and the pachinko's couriers want a pigeon post", "#7dffb4", { depth: 13 }, { u0: 0, u1: 7.26, back: -13, out: -0.45, high: 0.5, behind: [1.4, 7.05] }),
   house("w67499276", warsztat, "the workshop over the ramen bar's metal front, low between the pigeon post and the clinic", "#ffb45a", { depth: 8.5, span: [0.55, 7.06] }, { u0: 0, u1: 7.61, back: -12, out: -0.3, high: 0.5, behind: [0.65, 7] }),
-  house("w67499277", arkada, "the clinic: a conservatory of healing plants over its comb of ribs, the row's warmest light", "#ffc070", { depth: 7.7, sign: PHARMACY }, { u0: 0, u1: 9.3, back: -12, out: -0.3, high: 0.7, behind: [0, 7.8] }),
+  house("w67499277", arkada, "the clinic: a conservatory of healing plants over its comb of ribs, the row's warmest light", "#ffc070", { depth: 7.7, sign: PHARMACY, ledge: -0.2 }, { u0: 0, u1: 9.3, back: -12, out: -0.3, high: 0.7, behind: [0, 7.8] }),
   house("w67499278", jarzmo, "six storeys on the corner: the mass that hangs over the turn, quiet beside the clinic", "#a9e6ff", { depth: 10.5, span: [0.27, 10.45], side: { at: -1, cell: SEKI } }),
   // The south side, from the west.
   house("w66330644", akwedukt, "Neon Koi: six storeys on a front of twenty-one metres, and its middle arch the pond of the carp of P4", "#ff3d8b", { depth: 8, span: [1.72, 19.58] }, { u0: 0, u1: 21.3, back: -12, out: -0.4, high: 0.25, behind: [1.75, 21.3] }),

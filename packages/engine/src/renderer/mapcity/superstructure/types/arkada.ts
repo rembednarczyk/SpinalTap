@@ -13,6 +13,8 @@ import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 export interface ArkadaSize extends SuperSize {
   /** The field of the ads atlas on its sign's rack. */
   readonly sign?: number;
+  /** How far out the deck comes (w), when not only up to the crown on the roof's edge. */
+  readonly ledge?: number;
 }
 
 const GALLERY = "gallery";
@@ -27,6 +29,8 @@ const UNDER_LIGHT: readonly (Light | null)[] = [null, null, { color: HONEY, stre
 /** The deck over the roof and the gallery's front behind the street wall's face (m). */
 const DECK = 0.95;
 const FRONT = -1.25;
+/** The deck's edge: behind the highest crown that stands under a gallery (P3a-2, a plant's turbines). */
+const LEDGE = -0.6;
 
 interface Plan {
   readonly top: boolean;
@@ -40,6 +44,8 @@ interface Plan {
   readonly eave: number;
   /** The arch the lights start at. */
   readonly first: number;
+  /** The deck's edge. */
+  readonly out: number;
   readonly lights: readonly (Light | null)[];
 }
 
@@ -49,7 +55,7 @@ const planOf = (length: number, o: ArkadaSize): Plan => {
   const u0 = (length - bays * o.bay) / 2;
   const high = top ? 2.8 : 3;
   const lights = top ? UNDER_LIGHT : GALLERY_LIGHT;
-  return { top, depth: Math.min(o.depth, 9.5), bays, u0, u1: length - u0, axes: steps(u0, length - u0, bays), high, eave: DECK + high, first: Math.floor((bays * 2 - lights.length) / 2), lights };
+  return { out: o.ledge ?? LEDGE, top, depth: Math.min(o.depth, 9.5), bays, u0, u1: length - u0, axes: steps(u0, length - u0, bays), high, eave: DECK + high, first: Math.floor((bays * 2 - lights.length) / 2), lights };
 };
 
 const arch = (p: Plan) => (p.u1 - p.u0) / (p.bays * 2);
@@ -89,11 +95,11 @@ const base = (fr: SuperFrame, p: Plan, m: SuperColors): void => {
   const { u0, u1, depth } = p;
   for (const u of p.axes) {
     for (const w of [FRONT - 0.15, -depth / 2, -depth + 0.3]) post(fr, u, w, 0, DECK - 0.2, m);
-    girder(fr, u, DECK - 0.2, -depth, 0.28, m, 0.3);
-    bracket(fr, u, DECK - 0.5, FRONT, 0.25, m, 0.42);
+    girder(fr, u, DECK - 0.2, -depth, p.out - 0.07, m, 0.3);
+    bracket(fr, u, DECK - 0.5, FRONT, p.out - 0.1, m, 0.42);
   }
-  deck(fr, u0 - 0.35, u1 + 0.35, -depth, 0.35, DECK, m);
-  railing(fr, [[u0 - 0.29, -3], [u0 - 0.29, 0.29], [u1 + 0.29, 0.29], [u1 + 0.29, -3]], DECK, m, { rail: brass });
+  deck(fr, u0 - 0.35, u1 + 0.35, -depth, p.out, DECK, m);
+  railing(fr, [[u0 - 0.29, -3], [u0 - 0.29, p.out - 0.06], [u1 + 0.29, p.out - 0.06], [u1 + 0.29, -3]], DECK, m, { rail: brass });
 };
 
 /** The two-storey gallery's roof: a pergola with its green and its lamps. */
@@ -154,9 +160,9 @@ const signRack = (fr: SuperFrame, p: Plan, m: SuperColors, cell: number): void =
 const full = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => {
   const { u0, u1, depth, eave } = p;
   base(fr, p, m);
-  if (p.top) neonLine(fr, u0 - 0.35, u1 + 0.35, DECK - 0.16, 0.37, m.accent, 0.5);
+  if (p.top) neonLine(fr, u0 - 0.35, u1 + 0.35, DECK - 0.16, p.out + 0.02, m.accent, 0.5);
   arcade(fr, p, m);
-  bloomStrip(fr, [u0, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, 0.3], [u0, DECK + 0.02, 0.3], HONEY, p.top ? 0.2 : 0.42);
+  bloomStrip(fr, [u0, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, p.out - 0.05], [u0, DECK + 0.02, p.out - 0.05], HONEY, p.top ? 0.2 : 0.42);
   if (p.top) {
     conservatory(fr, m, { u0, u1, depth, foot: eave, axes: p.axes, back: FRONT });
     if (o.sign !== undefined) signRack(fr, p, m, o.sign);
@@ -191,9 +197,9 @@ const plain = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => 
   const { u0, u1, depth, eave } = p;
   const [near, back] = [!fr.far, -depth + 0.4];
   footing(fr, u0, u1, DECK - 0.18, back, FRONT - 0.4, near ? "flr" : "f");
-  deck(fr, u0, u1, back, 0.35, DECK, m, 0.18, near ? "ftd" : "f");
-  if (near) for (const u of steps(u0, u1, Math.ceil((u1 - u0) / 3))) bracket(fr, u, DECK - 0.18, FRONT - 0.45, 0.3, m, 0.6);
-  neonLine(fr, u0, u1, DECK - 0.16, 0.37, m.accent);
+  deck(fr, u0, u1, back, p.out, DECK, m, 0.18, near ? "ftd" : "f");
+  if (near) for (const u of steps(u0, u1, Math.ceil((u1 - u0) / 3))) bracket(fr, u, DECK - 0.18, FRONT - 0.45, p.out - 0.05, m, 0.6);
+  neonLine(fr, u0, u1, DECK - 0.16, p.out + 0.02, m.accent);
   fr.layer(u0, u1, back, FRONT, DECK, eave);
   fr.part("wall").box(u0, u1, DECK, eave, -depth, FRONT, m.skin, "flrt");
   if (near) {
