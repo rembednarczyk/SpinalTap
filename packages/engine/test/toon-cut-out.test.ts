@@ -168,11 +168,14 @@ describe("cut-out texels of the characters (G-493)", () => {
     expect(bound).toEqual([["cut", texture], ["whole", undefined], ["cut", other], ["whole", undefined]]);
   });
 
-  it("casts each figure's shadow in its own pose: two cut-out casters, drawn one after the other by one material", () => {
+  it.each([
+    ["cut-out", true],
+    ["whole (the faces' skin)", false],
+  ])("casts each figure's shadow in its own pose: two %s casters, drawn one after the other by one material", (_, alphaTest) => {
     const { scene, mesh } = stage();
     const maps = new ShadowMaps(scene, 16, scene.activeCamera!, new ShadowSquare(Vector3.Right(), Vector3.Up()));
     const figures = [1, 2].map((x) => {
-      const m = mesh({ alphaTest: true });
+      const m = mesh({ alphaTest });
       const n = m.getTotalVertices();
       m.setVerticesData(VertexBuffer.MatricesIndicesKind, new Float32Array(4 * n), false);
       m.setVerticesData(VertexBuffer.MatricesWeightsKind, Float32Array.from({ length: 4 * n }, (_, i) => (i % 4 === 0 ? 1 : 0)), false);

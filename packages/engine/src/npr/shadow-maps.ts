@@ -50,13 +50,15 @@ export class ShadowMaps {
       defines: ["ALPHATEST"],
     });
     // Per mesh, as the toon material does (G-974): one material draws many meshes, each with the
-    // texture it wears now and its own bones.
-    this.cutMaterial.onBindObservable.add((mesh) => {
-      const effect = this.cutMaterial.getEffect();
-      if (!effect) return;
-      effect.setTexture("baseSampler", mesh.material?.getAlphaTestTexture() ?? null);
-      if (mesh.skeleton && mesh.useBones && mesh.computeBonesUsingShaders) BindBonesParameters(mesh, effect);
-    });
+    // texture it wears now and its own bones. The whole ones too: the faces' skin of the figures, one
+    // after the other, took the pose of the first, and who is first changes with the square's figures.
+    for (const material of [this.depthMaterial, this.cutMaterial])
+      material.onBindObservable.add((mesh) => {
+        const effect = material.getEffect();
+        if (!effect) return;
+        if (material === this.cutMaterial) effect.setTexture("baseSampler", mesh.material?.getAlphaTestTexture() ?? null);
+        if (mesh.skeleton && mesh.useBones && mesh.computeBonesUsingShaders) BindBonesParameters(mesh, effect);
+      });
     // The moving map starts clear: drawn once with nothing in it.
     this.moving.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
     this.statics.onAfterRenderObservable.add(() => (this.pending = false));
