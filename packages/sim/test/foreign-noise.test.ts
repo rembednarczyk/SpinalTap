@@ -82,15 +82,17 @@ describe("another side's shot heard (G-2024)", () => {
     expect([mind(near), mind(far)]).toEqual([LOOKS(near), DEAF]);
   });
 
-  it("her shot and a fighting mate's turn it on her as before", () => {
+  it("her shot turns it on her as before", () => {
     const { sim, shooter } = scene();
     const g = enemy(sim, 4201, north(shooter, 12));
     // Her finger on the trigger of the same gun, in the same place.
     fire(sim, { ...shooter, player: sim.player()!.player, ai: undefined } as unknown as Entity);
     expect(g.ai!.alerted).toBe(true);
+  });
 
-    const mates = scene("hebi_ganger");
-    const m = enemy(mates.sim, 4201, north(mates.shooter, 12));
+  it.each(["hebi_ganger", "tessen_guard", "kagami_cleaner"] as const)("a fighting mate's turns it on her as before: %s", (type) => {
+    const mates = scene(type);
+    const m = enemy(mates.sim, 4201, north(mates.shooter, 12), type);
     fire(mates.sim, mates.shooter);
     // One not fighting is about its own business (G-938).
     expect(mind(m)).toEqual(DEAF);

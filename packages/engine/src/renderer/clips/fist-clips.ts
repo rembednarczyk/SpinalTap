@@ -4,6 +4,7 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { offToes } from "../toes-up";
 import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
@@ -168,6 +169,9 @@ interface FightLay {
   readonly right?: number;
 }
 
+/** A move's turns are the figure's own, not laid on the stance's under it (`FightLay.over`). */
+export const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity() };
+
 /**
  * Lays a fight frame at weight `w`: the upper body always (the left arm `left` of it), the legs only
  * as far as the figure stands (`still`) and upright (`upright`, 0 with the hips as low as the full
@@ -191,6 +195,7 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
     const unlean = Quaternion.Inverse(rotationOf(rig.body));
     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, legs, unlean, 1);
     poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, legs, unlean, 1);
+    offToes(rig, legs);
   }
   return x * still;
 };

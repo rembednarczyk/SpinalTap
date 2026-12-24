@@ -5907,26 +5907,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
-### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- Ważność: S3 · Zasięg: średni
-- Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
-
-### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- Ważność: S4 · Zasięg: miejscowy
-- Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-
-### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
-- Ważność: S3 · Zasięg: mały
-- Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
-- Status: w naprawie; wcześniej: zgłoszone
-- Pakiet właściciela: packages/sim
-- 24.12 (tryb nocny): nie odtwarza się. Ume i Nao nie mają zdrowia, więc hackTargetKind daje null, a skaner ich nie wybiera (sonda: 8 stron, 5 miejsc). Decyzja: bez nowej cechy, tylko test strażniczy na prawdziwej obsadzie, żeby nowe ciała nie cofnęły tego po cichu.
-
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
 - Opis: Przy pisaniu telefon leży po stronie kciuka zamkniętej dłoni zamiast w jej środku, a kciuk i czubki palców przechodzą przez bryłę. Tak było też przed G-2017 (oceny obrazu z 23.12). Kierunek: przesunąć telefon w dłoń albo dać mu osobny chwyt z kciukiem nad ekranem (activity-props.ts).
@@ -6060,44 +6040,45 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2057 Ciężko ranny bez broni zapada się w kucki pod ziemię
 - Ważność: S3 · Zasięg: postacie z małym zdrowiem, które kucają albo wstają
 - Opis: Stopa do 87 cm pod ziemią (przed naprawą postaw 89). Zmierzone przez weryfikatora #2057, 23.12.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-2058 Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
 - Ważność: S3 · Zasięg: ogłuszenie podczas kucania i wstawania
 - Opis: Kucając do 17 cm, wstając do 11 cm (przed #2057 19 i 21 cm). Pomiar weryfikatora, 23.12.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-2059 Początek klękania ciężko rannego szarpie nogą i ręką
 - Ważność: S3 · Zasięg: ciężko ranni przeciwnicy
 - Opis: Pierwsza klatka klękania przestawia kostkę strzelca o 24 cm, a nadgarstek postaci bez broni o 86 cm (baza 38 i 86). Pomiar weryfikatora #2057, 23.12.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-2060 Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
 - Ważność: S3 · Zasięg: podgląd klipów wysokiej osłony; w grze jeszcze nie widziany
 - Opis: Stopy 12-13 cm nad ziemią, głowa skręcona o 67 stopni, tak samo na main. Pomiar autora #2057, 23.12, tylko w podglądzie.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-2061 Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
-- Ważność: S4 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
+- Ważność: S3 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
 - Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 - Kontrola 2 do #2057 (24.12): w zwykłym staniu przód buta wchodzi w podłogę, najniższy punkt siatki gangera: idleM3 z pistoletem -7,9 cm, idleM5 -7,4, idleM i idleM1 z karabinem -6,0 i -6,2, Seki z karabinem -5,3 (but płasko: -2 do -3). levelToes działa dziś tylko za niską osłoną; rozciągnąć na stanie.
+- Pomiar po #2057 (24.12, karty E3c, stanie): męskie ciała podeszwy od -9,1 cm (Tetsu; Kaito -8,9, Nobu -7,6, Oyaji -7,2) do -2,1; kobiece równo -3,2 do -2,7. Klipy stania mężczyzn stoją teraz na kostce, a przód buta wchodzi pod podłogę. Ważność w górę do S3, pierwszy w kolejce glitchy: rozciągnąć levelToes (toes-up.ts) z osłony na stanie, chód i postawę z bronią, próg w obie strony na siatce buta.
 
 ### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
 - Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
 - Opis: stepState zaczyna klip wejścia od wagi 0, więc powrót do ukrycia w połowie wyjścia szarpie postacią w jednej klatce (na main 64-95 cm). Pomiar weryfikatora #2057, 24.12; w grze niewidziane.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-2063 Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
 - Ważność: S4 · Zasięg: strzelcy za osłoną
 - Opis: Reakcja na trafienie idzie po plantFeet, ułamek sekundy. Pomiar weryfikatora #2057, 24.12.
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
 ### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
@@ -6109,14 +6090,74 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
 - Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
 - Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
-- Status: zgłoszone
+- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
 - Pakiet właściciela: engine
 
-### G-2066 Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym patrzył
-- Ważność: S3 · Zasięg: ganger-ai-system.ts, Investigate; wszyscy wrogowie na posterunku
-- Opis: Trop pokrywa się z home, więc kierunek wychodzi zerowy. Zwrócony do Seki z 8 m wykrywa ją w 2,0 s, a po cudzym strzale odwraca się i nie wykrywa przez 10 s. Tak jest od G-1968, a G-2024 to upowszechnia. Raport autora G-2024, 24.12.
-- Status: w naprawie
-- Pakiet właściciela: packages/sim
+### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
+- Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
+- Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build
+
+### G-2068 Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
+- Ważność: S3 · Zasięg: walka z udziałem dwóch frakcji, wszyscy wrogowie z bronią
+- Opis: lookAround (packages/sim/src/world/look-around.ts) nadpisuje lastKnown własną pozycją wroga, więc idący za tropem Seki staje i rozgląda się u siebie. Zmierzone w kontroli G-2024, tak samo działa trafienie od obcego (G-1968). Propozycja (tryb nocny): wróg z tropem Seki idzie dalej, rozgląda się dopiero na miejscu.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
+- Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
+- Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
+- Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
+- Ważność: S4 · Zasięg: NPC walczący na pięści
+- Opis: Pomiar autora 4b2b2 na main, próg płynności w naszych testach to 15 cm na klatkę. Do sprawdzenia, czy to błąd przejścia, czy naturalna prędkość ciosu. Razem z tym: przy skanerze osiłek stoi w zaczepce 2,5 s, a gest trwa 1,5 s, bo obraz nie dostaje zwolnionego czasu.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
+- Ważność: S4 · Zasięg: wszyscy z pałką w ręku
+- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
+- Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
+- Opis: Na main 5-7 cm, na gałęzi paczki G-2057 2-6 cm: poziomowanie stóp (levelToes) jest w czynnościach wyłączone. Pomiar kontroli paczki, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
+- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- Ważność: S3 · Zasięg: ranni przy niskiej osłonie
+- Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2076 W chwycie i w scenie pobudki stopa trzyma skręt ze stania
+- Ważność: S4 · Zasięg: chwyt i pobudka Seki
+- Opis: poseWake i animateGrab nie zwalniają palców stopy (looseToes): skręt do 26 stopni w chwycie i do 13 w pobudce. Pomiar kontroli paczki G-2057, 24.12, na jej gałęzi.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2077 But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
+- Ważność: S3 · Zasięg: chód wszystkich postaci
+- Opis: Pomiar autora paczki G-2057, 24.12; tylny but ok. 6 cm nad ziemią także w klęku z karabinem. Miejsce: ground.ts i klipy nóg.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
