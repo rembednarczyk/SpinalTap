@@ -41,6 +41,8 @@ SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of
 PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': .975}  # the least share of its own outline an element is seen in before
 # the cloth meant to lie under it: measured .993, .997, .908, .963 and .983, the apron's sheet with its straps sewn on; with a strap 1 cm before it .974
 BELT, ROUND = .85, range(0, 360, 45)  # the same of the belt from every side: measured .909 to .986, with the shirt 4 mm before it instead of 7 behind .753, 6 mm before it .28
+STRAPS, AHEAD = {'szelka_L': .57, 'szelka_R': .57, 'troczek': .83}, (0, 45, 315)  # the same of the apron's straps, from the front: measured .627, .638 and .917, 3 mm deeper .524, .532 and .781;
+# aslant one looks at a strap past the shirt's chest and pocket
 COLLAR_CM = (-.5, 1.5)  # how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
           'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
@@ -187,6 +189,11 @@ class Sewn(Built):
         print('pasek widoczny we własnym obrysie: ' + ', '.join(f'{k} {v:.3f}' for k, v in shares.items()))
         self.assertGreater(min(shares.values()), BELT)
 
+    def test_the_aprons_straps_are_seen_before_the_shirt(self):
+        for (_, strap), share in gc.standing_out(gc.Ubrany(self.whole['mori']), STRAPS, AHEAD).items():
+            with self.subTest(strap):
+                self.assertGreater(share, STRAPS[strap])
+
     def test_the_measures_tell_a_wrong_order_from_a_right_one(self):
         """The other side of the limits: the same figure with an element a few millimetres off, on the last place that is allowed and on one that is not."""
         for name in ('kaito', 'mori'):
@@ -205,6 +212,10 @@ class Sewn(Built):
         for mm, right in ((3, True), (6, False)):  # the last is mori
             with self.subTest(pocket=mm):
                 self.assertEqual(gc.lying_off(set_off(body, 'fartuch', ('kieszen',), mm / 1000), ('kieszen',))['fartuch', 'kieszen'] * 100 < OFF_CM['fartuch.kieszen'], right)
+        for mm, right in ((1, True), (3, False)):
+            for (_, strap), share in gc.standing_out(set_off(body, 'fartuch', tuple(STRAPS), -mm / 1000), STRAPS, AHEAD).items():
+                with self.subTest(strap=strap, deeper=mm):
+                    self.assertEqual(share > STRAPS[strap], right)
         for strap in (('troczek',), ('szelka_L', 'szelka_R')):
             with self.subTest(strap=strap):
                 self.assertLess(gc.standing_out(set_off(body, 'fartuch', strap, .02), ('przod',))['fartuch', 'przod'], PLACED['przod'])
