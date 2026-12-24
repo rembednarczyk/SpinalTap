@@ -1,4 +1,4 @@
-- feat/adr0132-e3e-ubrania: 4506b4d8ef4c0e06e07af31495ac8601398e1584, 42292 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
-- feat/adr0143-p3b-nadbudowy: c7c8531f0164529b5705332cc9791d6ffd25b860, 81825 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
-- fix/stopy-na-ziemi: ac4b0b9a8b8fd8737622b88ea0ae51627b833b3a, 41404 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
+- feat/adr0132-e3e-ubrania: 9d331fe0f24afc117874ef2e60917e5f05f3f61e, 62615 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
+- feat/adr0143-p3b-nadbudowy: ec0f45dabc1c307081f704ea08c6d76886bf5db7, 86758 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
+- fix/stopy-na-ziemi: 6b1079377608c0bbcb607e34085e53defd5d6ac1, 56086 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
 - fix/g2068-trop-seki: 5087d998e5807b3935052b47e5604efb8ffc91fa, 12569 B, odtworzenie: git fetch <plik> fix/g2068-trop-seki:fix/g2068-trop-seki

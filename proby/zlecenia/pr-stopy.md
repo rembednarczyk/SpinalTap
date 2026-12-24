@@ -6,12 +6,12 @@ Buty całej obsady stoją na podłodze, a przejścia między pozami nie szarpią
 
 | Glitch | Przyczyna | Przed | Po |
 | --- | --- | --- | --- |
-| G-2061 | stopy modelu sztywne na goleniach, wysokość liczona z pudełkowych butów rigu (kostka 6,2 cm zamiast 12,9 cm u gangera) | but 2-13 cm pod podłogą w staniu, do 5 cm w chodzie | 0,0 cm w staniu, od -0,9 cm w chodzie (ranny w bok -1,1 cm, ciężko ranna cywilka przy 6 m/s -1,7 cm) |
+| G-2061 | stopy modelu sztywne na goleniach, wysokość liczona z pudełkowych butów rigu (kostka 6,2 cm zamiast 12,9 cm u gangera) | but 2-13 cm pod podłogą w staniu, do 5 cm w chodzie | 0,0 cm w staniu; w ruchu zdrowi od -0,4 cm (najniższa postać przy 6 m/s -3,7), ranni od -4,0 cm (na main -10 do -11) |
 | G-2057 | wysokość kucania liczona ze skłonem rannego | stopa 87 cm pod ziemią | 0,0 cm |
 | G-2058 | trafienie obracało nogi razem z tułowiem, a w drodze na kolano nikt nie stawiał stóp | 21,6 cm pod ziemią | 0,2 cm |
 | G-2059 | klip klęku od razu z pełną wagą | staw 113 cm na klatkę | 14 cm |
 | G-2060 | biodra klipu liczone od średniej, głowa wzdłuż muru | 13 cm nad ziemią, głowa do 98 stopni od celu | 0,0 cm, 0 stopni |
-| G-2062 | zawrócenie zaczynało drugi klip od wagi 0 | staw 124 cm na klatkę | 10,8 cm |
+| G-2062 | zawrócenie zaczynało drugi klip od wagi 0 | staw 124 cm na klatkę | 10,8 cm, próg z obu stron |
 | G-2063 | jak G-2058 | 3,5 cm pod ziemią | 0,2 cm |
 | G-2065 | pochylenia głowy nic nie pilnowało | mutacja 20 stopni przechodziła | test pada przy 5 stopniach w obie strony |
 
@@ -19,8 +19,9 @@ Buty całej obsady stoją na podłodze, a przejścia między pozami nie szarpią
 
 - `soles.ts` czyta podeszwę z siatki buta raz na plik modelu, przy wczytaniu. Co klatkę liczone są tylko liczby.
 - `levelToes` działa zawsze, gdy postać jest na nogach: but na ziemi leży płasko, a w kroku nadal ląduje pięta i odbijają się palce.
+- W klęku but za kolanem stoi na palcach (`onToes`): kostka zostaje jak w pliku modelu, a `standOnToes` obraca goleń w kolanie, aż but dotknie ziemi. Zgięcie kostki w klęku 0 do 2,5 stopnia, w ogłuszeniu na kolanie do 7. W trakcie klękania i wstawania przejściowo do 48 stopni.
 - `turnOverFeet` obraca trafiony tułów nad kostkami, które zostają na miejscu.
-- `easeOver` prowadzi postać z ostatnio pokazanej pozy do nowej (klęk, wstawanie, zawrócenie za osłoną, ogłuszenie), staw najwyżej 14 cm na klatkę.
+- `easeOver` prowadzi postać z ostatnio pokazanej pozy do nowej (klęk, wstawanie, zawrócenie za osłoną, ogłuszenie, początek wyzwania osiłka), staw najwyżej 14 cm na klatkę na rigu; na ubranych modelach w kucaniu i trafieniu rannych do 16,6 cm.
 
 ## Koszt
 
@@ -31,8 +32,11 @@ Czas pozowania postaci (7 par biegów, mediana): -10,9% razem, od -19,7% (chód)
 - Biodra w staniu przesuwają się o tyle, ile but był pod podłogą: zwykle do 2 cm, w postawie pięści do 3,6 cm, a w jednym klipie postoju u Genzo 7 cm. Układ ciała nad biodrami się nie zmienia.
 - W klęku nogi liczone są na długościach modelu, więc kolana są o 1-8 cm gdzie indziej niż przed zmianą. To więcej niż 1 cm założony w zleceniu.
 - Test `blow-cut` dla kopnięcia z pistoletem ma okno 0,22 s zamiast 0,20 s: stopa ma dalej do podłogi, a prędkość stawu jest ta sama.
+- Test wysokości kostki w klęku (`crouch-clips`) sprawdza teraz palce na ziemi: dawne 8 cm mogło być spełnione tylko butem w ziemi albo złożoną kostką.
+- Po scaleniu z wyzwaniem osiłka (ADR-0125 4b2b2) idzie ono przez to samo `easeCuts`; `taunt.test.ts` bez zmian.
 - Test `cover-boots` sprawdza teraz płaski but niższej stopy, a wyższej palce na ziemi.
 - Za kierownicą, w upadku i w ragdollu `looseToes` oddaje stopy sztywne na goleni, żeby nie został skręt ze stania.
+- Poza zakresem: kolano klęczących wysokich postaci (Kaito) jest ok. 20 cm nad ziemią, bo wysokość kucania wynika z wysokości oczu w symulacji. Tak było też wcześniej.
 - Poza zakresem: w chodzie, gdy obie stopy są w podporze, but wisi 5-9 cm nad ziemią, bo klipy nóg nie niosą wysokości bioder. Tak było też wcześniej.
 
 ## Sprawdzone
