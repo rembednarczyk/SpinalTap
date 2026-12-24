@@ -26,7 +26,7 @@ SOLES_CM = {'chod': .5, 'stanie': 1.1}  # how far the soles may go from where th
 POKE_CM = .9  # skin over cloth deep in the fold of the armpit, where a narrow gap still lets a ray out; measured .82 (oyaji standing), .75 (oyaji running), the rest under .25
 TROUSERS_CM = .3  # how far over the shirt's hem the trousers may come through it; measured 0, and 1.8 to 3.5 on all eight with a hem that did not follow the thigh
 BENDS = {'ganger.vrm': (52, 75, 66), 'base-female.vrm': (52, 80, 33)}  # degrees between two triangles of the T-shirt under the bust, in the hem's front and in the
-# middle of its back; measured (45, 64, 60) and (40, 72, 28); before the cut of E3e women had 82, 172 and 82, and without `DRAPE` they have them again
+# middle of its back; measured (38, 64, 58) and (46, 74, 27); before the cut of E3e women had 82, 172 and 82, and without `DRAPE` they have them again
 ARM_CM = 3.5  # the forearm and the hand inside the shirt or the trousers; measured 2.2 (nobu walking), and 8 to 9 on the templates in the same clothes
 
 

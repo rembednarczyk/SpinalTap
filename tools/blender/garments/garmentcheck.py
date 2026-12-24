@@ -237,12 +237,15 @@ def gone(whole, cut):
     return np.array([k not in left for k in key(whole)])
 
 
-def holes(whole, cut, bones, turns=18, tilts=(-20, 0, 25), size=(220, 330)):
+def holes(whole, cut, bones, turns=18, tilts=(-20, 0, 25), size=(220, 330), near=None):
     """[(pixels, turn, tilt)] in which a triangle the cut file is without is the one to be seen and the cut file shows the inner side of
-    something in its place; widest first. Skin that came through the cloth before the cut makes no hole: there the cloth is seen now."""
+    something in its place; widest first. Skin that came through the cloth before the cut makes no hole: there the cloth is seen now.
+    `near`: (a bone, metres over its joint, half the picture's height) to look at instead of the whole figure."""
     lost = gone(whole, cut)
     (p, _), (q, _) = whole.posed(bones), cut.posed(bones)
     middle, half = (p.max(0) + p.min(0)) / 2, np.ptp(p, axis=0).max() / 2 * 1.02
+    if near:
+        middle, half = -whole.binds[whole.names.index(near[0])][3, :3] + [0, near[1], 0], near[2]
     away, out = np.cross(q[cut.t[:, 1]] - q[cut.t[:, 0]], q[cut.t[:, 2]] - q[cut.t[:, 0]]), []
     for tilt in tilts:
         for turn in np.arange(turns) * 360 / turns:

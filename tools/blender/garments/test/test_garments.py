@@ -24,6 +24,8 @@ CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
 ORDER_CM, LAP_CM = .9, 3.2  # a lower layer ahead of a higher one, seen: measured .42; and the trousers in the middle of the lap in a deep crouch,
 # where the skirt goes in between the thighs: measured 2.93, one place, on no picture from the front
 HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
+NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J_Bip_L_LowerArm', 0, .14), (-20, 0, 25), 100)}
+# where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 82 and 67, with a third of the margin 243 and 1361
 SEAM_CM = .001
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
 FRAMES = {'stanie': 6, 'chod': 16, 'bieg': 3, 'siad': 2, 'kucanie': 3}  # the frame of each clip the cut is looked at in
@@ -120,6 +122,14 @@ class Sewn(Built):
                     self.assertEqual(v['zostalo'], int((body.layer == layer).sum()))
                 cloth = {body.glb.json['materials'][m]['name'].split('_')[-3] for m in np.unique(body.material[~np.isin(body.layer, (gc.SKIN, gc.HEAD, gc.SHOES))])}
                 self.assertEqual(cloth, {'Tops', 'Bottoms'})
+
+    def test_the_cut_shows_no_hole_at_the_neckline_and_the_cuff_from_near(self):
+        for name in self.cut:
+            whole, cut = gc.Ubrany(self.whole[name]), gc.Ubrany(self.cut[name])
+            for place, (near, tilts, most) in NEAR.items():
+                px, turn, tilt = gc.holes(whole, cut, None, tilts=tilts, near=near)[0]
+                with self.subTest(name=name, place=place, turn=turn, tilt=tilt):
+                    self.assertLess(px, most)
 
     def test_one_mesh_looks_as_the_layers_apart(self):
         a, b = gc.Ubrany(self.cut['mori']), gc.Ubrany(self.one)
