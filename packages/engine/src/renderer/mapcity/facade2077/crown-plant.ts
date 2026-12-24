@@ -15,7 +15,7 @@ const VANES = hexColor("#d3dde4");
 /** Between them, a turbine's dark inside: by turns they read as vanes. */
 const GAPS = hexColor("#4c5964");
 /** The light vanes from under, towards the street, in the light that comes up from it: all of a turbine a pavement sees was a dark cap. */
-const BELLY = hexColor("#8593a0", DRESS_FLAG.lit);
+const BELLY = hexColor("#4a596e", DRESS_FLAG.lit);
 /** The mast by the tank: its top over the roof (m). */
 export const MAST = 3.7;
 

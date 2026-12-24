@@ -128,8 +128,8 @@ describe("the colours of the crowns of 2077 (ADR-0143, P3a-2)", () => {
       expect(own).toHaveLength(4);
       for (const f of own) {
         expect(f.toward).toBeGreaterThan(0.2);
-        expect(luma(f.color)).toBeGreaterThan(0.4);
-        expect(luma(f.color)).toBeLessThan(0.7);
+        expect(luma(f.color)).toBeGreaterThan(0.25);
+        expect(luma(f.color)).toBeLessThan(0.45);
       }
     }
   });

@@ -1142,8 +1142,8 @@
   {
    "nazwa": "spody turbin zgaszone",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
-   "tekst": "hexColor(\"#8593a0\", DRESS_FLAG.lit)",
-   "zamiana": "hexColor(\"#8593a0\")",
+   "tekst": "hexColor(\"#4a596e\", DRESS_FLAG.lit)",
+   "zamiana": "hexColor(\"#4a596e\")",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-crown-look.test.ts"
@@ -1157,6 +1157,26 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spody turbin prawie czarne",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "hexColor(\"#4a596e\", DRESS_FLAG.lit)",
+   "zamiana": "hexColor(\"#252d37\", DRESS_FLAG.lit)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-crown-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spody turbin jak lampy",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
+   "tekst": "hexColor(\"#4a596e\", DRESS_FLAG.lit)",
+   "zamiana": "hexColor(\"#dfe9f0\", DRESS_FLAG.lit)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-crown-look.test.ts"
    ]
   }
  ]
