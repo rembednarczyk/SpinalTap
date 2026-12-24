@@ -157,6 +157,9 @@ export class ScreenFx {
   constructor(private readonly deps: ScreenFxDeps) {
     const { stage, camera } = deps;
     const { scene } = stage;
+    // The failing lamps of the dusk look burn still by the places of remembrance (ADR-0143 P1b).
+    const calm = new DuskCalm();
+    deps.materials.dusk.calmAt = (x, z) => calm.at(x, z);
     const tier = qualityTier(stage.options.quality);
     this.grading = new Grading(scene, camera.camera, { reference: stage.options.reference, sharpen: tier.sharpen, bloom: tier.bloom }, this.limiter);
     // After the grading pipeline, so the scanner drains the graded colour.
@@ -429,9 +432,6 @@ export class ScreenFx {
     this.scanHighlight.release(keep);
   }
 
-  /** The failing lamps of the dusk look burn still by the places of remembrance (ADR-0143 P1b). */
-  private readonly calm = new DuskCalm();
-
   /** The interior's own light in place of the sky's (W-3's hall, ADR-0082 §4); the renderer sets it. */
   readonly indoorFade = new IndoorFade();
 
@@ -459,7 +459,7 @@ export class ScreenFx {
     if (this.flash) this.flash.life -= dt;
     this.blastLit = lightFlash(materials, this.blasts.state.flash(), this.flash, this.blastLit);
     if (this.flash && this.flash.life <= 0) this.flash = null;
-    if (materials.dusk.on && !reference) materials.dusk.update(dt, this.calm.at(camera.camera.position.x, camera.camera.position.z));
+    if (!reference) materials.dusk.update(dt, camera.camera.position);
     this.deps.atmosphere.update(dt, reference);
     this.deps.farCity.update(dt, camera.camera.position, reference);
     this.deps.signage.update(dt, reference);

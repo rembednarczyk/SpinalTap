@@ -17,6 +17,9 @@ export class ToonDusk {
   /** The neon of the district on screen (`DistrictPalette.neon`). */
   neon: readonly [string, string] = DISTRICT_PALETTES["shinsekai-7"].neon;
 
+  /** How still the failing lamps burn for an eye at (x, z), 0..1 (`renderer/dusk-calm.ts`); quite still until the renderer says. */
+  calmAt: (x: number, z: number) => number = () => 1;
+
   constructor(readonly on: boolean) {}
 
   /** How much of the night's dusk the city shows now, 0..1. */
@@ -55,9 +58,10 @@ export class ToonDusk {
     this.reduced = on;
   }
 
-  /** The failing lamps' clock; `calm` 0..1 is how still they burn (1 by a place of remembrance). */
-  update(dt: number, calm: number): void {
-    this.value.z = this.reduced ? 0 : 1 - calm;
+  /** The failing lamps' clock, as seen from the eye. */
+  update(dt: number, eye: { readonly x: number; readonly z: number }): void {
+    if (!this.on) return;
+    this.value.z = this.reduced ? 0 : 1 - this.calmAt(eye.x, eye.z);
     this.value.w = (this.value.w + dt) % CLOCK;
   }
 }

@@ -1,3 +1,4 @@
+import { REMEMBRANCE_PLACES } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import type { ShaderMaterial } from "../src/babylon";
 import { DISTRICT_PALETTES } from "../src/npr/district-palette";
@@ -39,12 +40,17 @@ describe("the dusk's uniform", () => {
   it("runs the failing lamps' clock, still where it is calm and with reduced flashes", () => {
     const dusk = new ToonDusk(true);
     const v = held(dusk);
-    dusk.update(0.5, 0);
+    const eye = { x: 3, z: 4 };
+    dusk.update(0, eye);
+    expect(v.z).toBe(0);
+    dusk.calmAt = (x, z) => (x === 3 && z === 4 ? 0 : 1);
+    dusk.update(0.5, eye);
     expect([v.z, v.w]).toEqual([1, 0.5]);
-    dusk.update(0.5, 0.75);
+    dusk.calmAt = () => 0.75;
+    dusk.update(0.5, eye);
     expect([v.z, v.w]).toEqual([0.25, 1]);
     dusk.setReduceFlashes(true);
-    dusk.update(0.5, 0);
+    dusk.update(0.5, eye);
     expect(v.z).toBe(0);
   });
 
@@ -93,6 +99,19 @@ describe("the dusk in the renderer", () => {
     fx.setReduceFlashes(true);
     fx.update(0.1);
     expect(held(r.dusk).z).toBe(0);
+  });
+
+  it("burns them still by a place of remembrance and unevenly far from one", () => {
+    const { r, fx } = made(true);
+    const { camera } = (fx as unknown as { deps: { camera: { camera: { position: object } } } }).deps;
+    const at = (x: number, z: number) => {
+      Object.assign(camera.camera.position, { x, z });
+      fx.update(0.1);
+      return held(r.dusk).z;
+    };
+    const place = REMEMBRANCE_PLACES[0]!;
+    expect(at((place.x0 + place.x1) / 2, (place.z0 + place.z1) / 2)).toBe(0);
+    expect(at(1e5, 1e5)).toBe(1);
   });
 
   it("puts nothing of it in the player's game", () => {
