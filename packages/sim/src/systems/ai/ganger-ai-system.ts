@@ -7,6 +7,7 @@ import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
 import { atCarDoor, onCallCrew } from "../../world/police-crew";
 import { followSchedule } from "../../world/schedule";
+import { SEARCH_PERIOD, SEARCH_SWEEP, looksOnTheSpot, sweepAnew, sweepOnTheSpot } from "../../world/look-around";
 import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
 import { SIM_HZ } from "../../step-rate";
@@ -53,10 +54,6 @@ const WATCH_PERIOD = 8;
 /** Further than this off its route's point a patrolling guard walks back by the level's ways (m). */
 const ROUTE_REJOIN = 2;
 
-/** Looking around at the lead: the facing sweeps this far either side, once per `SEARCH_PERIOD`. */
-const SEARCH_SWEEP = 1.4;
-const SEARCH_PERIOD = 3;
-
 /** The blackboard the tree's conditions and actions read. Rebound to the current entity each step. */
 class GangerAgent {
   ctx: SimContext | null = null;
@@ -88,6 +85,17 @@ class GangerAgent {
 
   HasLead = (): boolean => !!this.self?.ai.lastKnown;
 
+  /**
+   * Looks around where it stands, told of no way to look (a shot heard, a hit, G-2066): about the way
+   * it faced. Half seeing her, it keeps its eyes on her, as one at its post does (`HoldPosition`).
+   */
+  private lookOnTheSpot(self: Ganger, ctx: SimContext): void {
+    if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {
+      faceTowards(this, this.seen.player);
+      sweepAnew(self);
+    } else sweepOnTheSpot(self, ctx.dt * this.timeScale);
+  }
+
   /** Walks to the lead and looks around there; the search running out sends it back to its post. */
   Investigate = (): State => {
     const { self, ctx } = this;
@@ -97,6 +105,10 @@ class GangerAgent {
     if (self.ai.keepsFloor && (self.ai.search ?? 0) <= 0 && Math.abs(lead.y - self.position.y) >= LEVEL_GAP) self.ai.search = SEARCH_SECONDS;
     if ((self.ai.search ?? 0) > 0) {
       self.velocity = { x: 0, y: 0, z: 0 };
+      if (looksOnTheSpot(self)) {
+        this.lookOnTheSpot(self, ctx);
+        return State.SUCCEEDED;
+      }
       // Looks around, centred on the way it came (from its post towards the lead).
       const home = self.ai.home;
       const base = Math.atan2(lead.x - home.x, lead.z - home.z);

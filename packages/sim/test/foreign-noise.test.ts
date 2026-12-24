@@ -62,7 +62,7 @@ describe("another side's shot heard (G-2024)", () => {
 
   it("looking around, it fights once it sees her", () => {
     const { sim, shooter } = scene();
-    // South of her: one at its post sweeps about north (`Investigate`), so she comes into its sight.
+    // South of her, facing her; from every side and in a series of shots: `look-on-the-spot.test.ts`.
     const g = enemy(sim, 4201, besideHer(sim, 0, -8));
     fire(sim, shooter);
     sim.world.remove(shooter);
