@@ -1,4 +1,4 @@
-- feat/adr0132-e3e-ubrania: 90d16d1e2fa5d53c6ff92066b164885892a9ab18, 64970 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
-- feat/adr0143-p1b-mrok: 170d00aea1fc376ca1073c67ede6256c8595e2ed, 27234 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
-- feat/adr0143-p3b-nadbudowy: 87425d867159c66356b265b7cb4cd6cd87da5426, 1392375 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
-- fix/g2078-wzrok-na-tropie: 763c77ce53681a8b74992599cb9a8c72f67754da, 5287 B, odtworzenie: git fetch <plik> fix/g2078-wzrok-na-tropie:fix/g2078-wzrok-na-tropie
+- feat/adr0132-e3e-ubrania: 7b9ef20ea035acc2a10466dfacacf35e018dfdae, 70095 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
+- feat/adr0143-p1b-mrok: acf11571ad0849a855d195339463c0dd6aa90087, 33297 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- feat/adr0143-p3b-nadbudowy: 3a9ddc74cdfe19af23517856fa9571a8e49dce16, 1412766 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
+- fix/g2078-wzrok-na-tropie: a2b6a301ae5fa67c06522251d8815fb804e037c6, 16031 B, odtworzenie: git fetch <plik> fix/g2078-wzrok-na-tropie:fix/g2078-wzrok-na-tropie
