@@ -40,13 +40,16 @@ class Obrys:
         ways = 2 * np.pi * np.arange(TURNS) / TURNS
         d = np.column_stack([np.sin(ways), np.cos(ways)])
         far = np.array([(crossing(p, t, y) @ d.T).max(0) + ease(y, ways) for y in self.ys])
+        middle = lambda far: gaussian_filter1d((far[:, 0] - far[:, TURNS // 2]) / 2, 4, mode='nearest')
+        core = middle(far)
         for i in range(len(far) - 2, -1, -1):
             far[i] = np.maximum(far[i], far[i + 1] - slack(ways) * STEP)
         if over:
             far += over(ways) * (spanned(far) - far)
         far = np.maximum(gaussian_filter1d(gaussian_filter1d(far, 1.5, axis=1, mode='wrap'), 2, axis=0, mode='nearest'), far - .003)
-        mid = gaussian_filter1d((far[:, 0] - far[:, TURNS // 2]) / 2, 4, mode='nearest')
+        mid = middle(far)
         self.axis = axis or (lambda y: (0 * y, np.interp(y, self.ys, mid)))
+        self.core = axis or (lambda y: (0 * y, np.interp(y, self.ys, core)))
         near = np.cos(ways[:, None] - ways)
         self.r = np.array([np.where(near > .05, (reach - d @ np.array(self.axis(y))) / np.maximum(near, .05), np.inf).min(1) for y, reach in zip(self.ys, far)])
 
@@ -55,8 +58,9 @@ class Obrys:
         return map_coordinates(np.column_stack([self.r, self.r[:, :1]]), np.broadcast_arrays(*at), order=1, mode='nearest')
 
     def way(self, q):
-        """The turn of points (x, y, z) round the axis: 0 behind, half a turn in front."""
-        x, z = self.axis(q[:, 1])
+        """The turn of points (x, y, z) round the body's own middle: 0 behind, half a turn in front. The cloth's axis will not do:
+        hung from a big bust it runs ahead of the waist, and the waist's front would turn up behind."""
+        x, z = self.core(q[:, 1])
         return np.arctan2(q[:, 0] - x, q[:, 2] - z)
 
     def on(self, way, y):
