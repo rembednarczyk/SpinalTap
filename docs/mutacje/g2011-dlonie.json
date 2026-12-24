@@ -323,6 +323,66 @@
       "testy": [
         "packages/engine/test/vest-plate-model.test.ts"
       ]
+    },
+    {
+      "nazwa": "DOWN ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const DOWN = 35;",
+      "zamiana": "const DOWN = 18;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "DOWN ×3 (większa siatka, ten sam kąt)",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const DOWN = 35;",
+      "zamiana": "const DOWN = 105;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "DEEP ×0,5 (w dzisiejszych plikach o kącie decyduje szerokość do 16 cm przed barkiem i za nim)",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const DEEP = 15;",
+      "zamiana": "const DEEP = 8;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "DEEP ×3 (większa siatka, ten sam kąt)",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const DEEP = 15;",
+      "zamiana": "const DEEP = 45;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STEP ×0,5 (dokładniejszy krok, kąt w tolerancji 0,3°)",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const STEP = 0.005;",
+      "zamiana": "const STEP = 0.0025;",
+      "oczekiwanie": "przechodzi",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "STEP ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const STEP = 0.005;",
+      "zamiana": "const STEP = 0.015;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
     }
   ]
 }

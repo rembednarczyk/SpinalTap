@@ -35,10 +35,10 @@ export const PRESS = 0.034;
 const LIMB = 0.045;
 /** An arm leans out no further than this (radians), whatever is worn: past it the walk is a wrestler's. */
 export const MOST_OUT = { walk: 0.36, run: 0.39 } as const;
-/** The grid the body's width is told in (m): how far under the shoulders, how far ahead of them and behind. */
+/** The grid the body's width is told in (m), and its bands: as far under the shoulders as the fingertips hang (0.7 m), as far ahead and behind as they swing (0.3 m). */
 const BAND = 0.02;
-const DOWN = 50;
-const DEEP = 25;
+const DOWN = 35;
+const DEEP = 15;
 /** Steps the lean is looked for in (radians). */
 const STEP = 0.005;
 
