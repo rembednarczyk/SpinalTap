@@ -6099,18 +6099,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
-### G-2078 Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
-- Ważność: S3 · Zasięg: wrogowie przy tropie poza swoim posterunkiem
-- Opis: Kontrola G-2068, 24.12: Kagami z 9-13 m prosto na nią w 5 z 9 prób nie alarmuje przez 20 s, bez żadnego strzału. Rozglądając się u tropu nie trzyma na niej wzroku, a na posterunku trzyma (WatchPlayer).
-- Status: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: AI / NPC
-
-### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
-- Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
-- Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
-- Status: w PR; wcześniej: potwierdzone
-- Pakiet właściciela: AI / NPC
-
 ### G-2080 W chodzie w kucki kostka zgina się do 61 stopni
 - Ważność: S4 · Zasięg: wszyscy w chodzie w kucki
 - Opis: Po paczce G-2057 kostka dochodzi do 59-61 stopni, wcześniej ok. 3, ale but tonął w podłodze. Na zrzutach kontroli wygląda naturalnie. Kontrola 2 paczki, 24.12.
