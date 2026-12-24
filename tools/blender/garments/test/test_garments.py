@@ -92,7 +92,7 @@ class Sewn(Built):
                 t = body.t[np.isin(body.layer, ('koszula', 'spodnie', 'fartuch'))]
                 face = np.cross(body.p[t[:, 1]] - body.p[t[:, 0]], body.p[t[:, 2]] - body.p[t[:, 0]])
                 own = (face * body.n[t].mean(1)).sum(1)
-                self.assertGreater(face[own > 0].shape[0] / len(t), .985)  # the triangles look the way their normals do
+                self.assertGreater(face[own > 0].shape[0] / len(t), .993)  # the triangles look the way their normals do: measured .996 to 1; with a cuff's rim turned in .985 to .989
 
     def test_the_cloth_has_no_burst_place(self):
         for name, path in self.whole.items():
@@ -153,6 +153,12 @@ class Sewn(Built):
             with self.subTest(name):
                 self.assertGreater(u[far < .005].min(), .8)
                 self.assertLess(u.min(), .2)
+                own = np.flatnonzero((body.layer == 'koszula') & (body.piece == 'przod'))[0]
+                pic, column = body.picture(body.material[own]), int(body.uv[body.t[own, 0], 0] * 8) * 16
+                light, dark = (pic[len(pic) // 2 + 5, column + k, :3].mean() for k in (0, 15))
+                self.assertTrue(.45 < dark / light < .75, dark / light)  # the shadow itself, .60
+        apron = np.unique(body.t[(body.layer == 'fartuch') & (body.piece == 'przod')])  # the last of them is mori: under a flat pocket less
+        self.assertTrue(.3 < (body.uv[apron, 0] % (1 / 8) * 8).max() < .6)
 
     def test_the_triangles_and_the_materials_stay_in_their_limits(self):
         for name, path in self.cut.items():
