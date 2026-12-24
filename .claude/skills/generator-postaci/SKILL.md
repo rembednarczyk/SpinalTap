@@ -1,9 +1,9 @@
 ---
 name: generator-postaci
-description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2, E2b, E3, E3b i E3c, kroki 1–5, karta postaci z cytatami i dziennikiem prób, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
+description: Generator postaci i NPC Seki Senshi z sześciu widoków w Blenderze (ADR-0132). Etapy E1, E2, E2b, E3, E3b, E3c i E3e, kroki 1–5, karta postaci z cytatami i dziennikiem prób, sześć widoków referencji w SVG, postać z części ciała (szablon VRoid, presety cyberpunk i wampiry), porównanie sylwetek (IoU w procentach i kontur w milimetrach na widok) z przypisaniem błędu do części i pętla dopasowania, podgląd w rendererze gry z raportem liczbowym i ślepa ocena. Używaj przy projektowaniu widoków postaci, budowie postaci z części i sprawdzaniu, jak model pokrywa referencję.
 ---
 
-# Generator postaci (etapy E1, E2, E2b, E3, E3b i E3c)
+# Generator postaci (etapy E1, E2, E2b, E3, E3b, E3c i E3e)
 
 Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest tylko to, co działa w main: krok 1 (etap E3), kroki 2 i 4 (etap E1) oraz 3 i 5 (etap E2), a na końcu podgląd i raport (E2b). `parts.glb` ma kości w zerze i nie nadaje się do gry. Narzędzie i konwencje: `tools/blender/characters/README.md`. Styl: `cyberpunk` albo `wampiry`, przełącznik działa tylko w generatorze (odpowiedź 8 ADR-u).
 
@@ -51,6 +51,9 @@ Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest ty
 1. Dopisz do `chars/<id>/karta.json` sekcję `cialo` (szablon, preset jako start, tylko te wymiary, które mają być inne, `zrodlo`). `python3 -I tools/blender/characters/karta.py` sprawdza zakresy, wiek (poniżej 18 lat bez sekcji `cialo`) i podobne ciała.
 2. `python3 -I tools/blender/characters/bodybuild.py --card <karta> --out <scratchpad>/<zadanie>/<id>.vrm`, potem arkusz `bodysheet.py` obok innych ciał. Kształt zmieniaj w karcie, a nie w pliku.
 3. **Warunek wyjścia:** `test_body_file.py`, `test_body_ends.py`, `test_body_poses.py` i `test_body_head.py` kończą się kodem 0 (CI ich nie uruchamia), a arkusz jest obejrzany. Opis pola, źródła i testów: README katalogu, „Ciało z karty”.
+
+## Ubrania z elementów (E3e)
+Biblioteka i budowa: `tools/blender/garments/README.md`. Kolejność: karta elementu albo ubrania, `gcard.py`, `garmentbuild.py` (z `--bez-wyciec` do porównania), `garmentcheck.py` w pozach silnika, `garmentsheet.py` i obejrzenie arkusza na wszystkich ciałach. Miary nie widzą rozerwanej tkaniny, więc każde ciało obejrzyj.
 
 ## Podgląd w stylu gry i raport liczbowy (E2b)
 1. `pnpm podglad:postac <plik.vrm|klucz obsady> --out <scratchpad>/<zadanie>-podglad` (ok. 10–20 s): sześć ujęć w prawdziwym rendererze gry i `raport.json`. Pozostałe arkusze: `--arkusze obrot,pozy,miny,rozmowa,odleglosci,szereg`, dziś i nowy obok siebie `--dzis mori`, do ośmiu ciał w jednej skali `--ciala a.vrm,b.vrm`. Opis: `tools/character-preview/README.md`.

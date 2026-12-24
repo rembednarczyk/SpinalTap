@@ -120,7 +120,7 @@ def view(body, bones, turn, middle, half, size, own=None, head=True, tilt=0):
     keep = np.flatnonzero(body.layer != HEAD) if own is None else np.flatnonzero(own)
     if own is None:  # the face's skin that is not the neck goes with the head
         of_head = (body.w * (body.j == body.names.index('J_Bip_C_Head'))).sum(1) > .5
-        neck = np.flatnonzero((body.layer == HEAD) & ~of_head[body.t].all(1))
+        neck = np.flatnonzero((body.layer == HEAD) & ~of_head[body.t].any(1))
         keep = np.concatenate([keep[~of_head[body.t[keep]].all(1)], neck])
     t, n = body.t[keep], smooth(body, p, keep)
     paint = body.colour(keep)
@@ -177,8 +177,9 @@ class Rzad:
                     break
                 a, b, c = p[over[k, 0]]
                 away = unit(np.cross(b - a, c - a))
-                again = covered((q[k] + .003 * away)[None], away[None], p, self.body.t[self.body.layer == high], 2 * UNDER)
-                if not again and seen(q[k], n[spots[k]].mean(0), away, p[self.body.t]):  # in a fold the same cloth lies over the place once more
+                ways = np.stack([away, unit(n[spots[k]].mean(0))])
+                again = covered(q[k] + .003 * ways, ways, p, self.body.t[self.body.layer == high], 2 * UNDER).any()
+                if not again and seen(q[k], ways[1], away, p[self.body.t]):  # in a fold the same cloth lies over the place once more
                     out.append((low, high, float(off[k]), self.body.p[spots[k]].mean(0).round(3).tolist()))
                     break
         return out

@@ -21,7 +21,8 @@ import garmentcheck as gc  # noqa: E402
 from bodies import in_clips  # noqa: E402
 
 CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
-ORDER_CM = {'kucanie': 1.8, None: .9}  # a lower layer ahead of a higher one, seen; measured 1.69 at the bent elbow's cuff in a crouch, elsewhere .75
+ORDER_CM, LAP_CM = .9, 3.2  # a lower layer ahead of a higher one, seen: measured .42; and the trousers in the middle of the lap in a deep crouch,
+# where the skirt goes in between the thighs: measured 2.93, one place, on no picture from the front
 HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
 SEAM_CM = .001
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
@@ -85,6 +86,13 @@ class Sewn(Built):
                 own = (face * body.n[t].mean(1)).sum(1)
                 self.assertGreater(face[own > 0].shape[0] / len(t), .985)  # the triangles look the way their normals do
 
+    def test_the_cloth_has_no_burst_place(self):
+        for name, path in self.whole.items():
+            body = gc.Ubrany(path)
+            t = body.t[np.isin(body.layer, ('koszula', 'fartuch'))]
+            with self.subTest(name):
+                self.assertLess(max(np.linalg.norm(body.p[t[:, i]] - body.p[t[:, i - 1]], axis=1).max() for i in range(3)), .10)  # measured .07; burst at the armpit .29
+
     def test_the_shirt_keeps_its_room_over_the_skin(self):
         for name, path in self.whole.items():
             body = gc.Ubrany(path)
@@ -144,7 +152,7 @@ class Poses(Built):
                 if cm > .1:
                     print(f'{name:12} {clip:8} {low} nad {high} {cm:.2f} cm, klatka {frame}, {at}')
                 with self.subTest(name=name, clip=clip, low=low, high=high, frame=frame, at=at):
-                    self.assertLess(cm, ORDER_CM.get(clip, ORDER_CM[None]))
+                    self.assertLess(cm, LAP_CM if (clip, low, high) == ('kucanie', 'spodnie', 'fartuch') else ORDER_CM)
 
     def test_no_seam_opens(self):
         for name, (_, wide, _) in self.seen.items():

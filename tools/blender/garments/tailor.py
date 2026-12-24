@@ -72,14 +72,13 @@ def seams(s0):
 
 
 def shirt_pattern(who, card):
-    """(pattern, the loop where Mori's yoke starts or None) of a shirt on the template's skin, its seams cut in."""
+    """(pattern, the loop where Mori's yoke starts or None) of a shirt on the template's skin."""
     s0, mori = who.s0, card['kolnierz']['fason'] == 'mori'
     elbow, joint = abs(s0.at['LowerArm'][0]), abs(s0.at['UpperArm'][0])
     cuff = 1 + card['rekaw_za_lokiec_mm'] / 1000 / (elbow - joint)
     hem = -(basewear.BELT - max(card['dol_pod_paskiem_mm'] / 1000, UNDER_BELT))
     p, t, w, arm, along = basewear.pattern(s0, cuff, hem, .05 if mori else .008)
     rows = np.column_stack([w, arm, along])
-    p, t, rows = split(p, t, rows, seams(s0)[0])
     loop = None
     if mori:
         n = evened(p, t, normals(p, t), 3)
@@ -117,9 +116,11 @@ def neckline(p, t):
 
 
 def parted(who, cut, out, w):
-    """The hanging shirt split into front and back: (points, triangles, weights), the pattern `cut` brought up to date with it."""
+    """The hanging shirt split at the armholes, drawn on the pattern, and into front and back, drawn on the hanging cloth: (points, triangles,
+    weights), the pattern `cut` brought up to date with it. Split before it hangs, the slivers by the seam would burst when it is cleared of the skin."""
     k = w.shape[1]
-    out, t, rows = split(out, cut.shirt_t, np.column_stack([w, cut.p, cut.arm, cut.along]), seams(who.s)[1])
+    flat, t, rows = split(cut.p, cut.shirt_t, np.column_stack([w, out, cut.arm, cut.along]), seams(who.s0)[0])
+    out, t, rows = split(rows[:, k:k + 3], t, np.column_stack([rows[:, :k], flat, rows[:, k + 3:]]), seams(who.s)[1])
     cut.p, cut.arm, cut.along, cut.shirt_t = rows[:, k:k + 3], rows[:, k + 3], rows[:, k + 4], t
     return out, t, rows[:, :k]
 
