@@ -38,10 +38,13 @@ export const sweepAnew = (e: Entity): void => {
  * side's shot (G-2024): it looks around where it stands, knowing nothing of where she is (seeing her
  * alerts it). One fighting already fights on, one knocked out is told nothing (ADR-0065). Told again
  * while it looks around on the spot, it goes on with its sweep, for `SEARCH_SECONDS` more at least:
- * begun anew at every shot of a fight, the sweep would turn it round and round (G-2066).
+ * begun anew at every shot of a fight, the sweep would turn it round and round (G-2066). One still
+ * on its way to a lead (`search` not begun: Seki heard, seen, called in) goes on there, the seconds
+ * it got nowhere kept, and looks around only there (G-2068).
  */
 export const lookAround = (e: Entity): void => {
   if (!e.ai || e.ai.alerted || e.unconscious) return;
+  if (e.ai.lastKnown && (e.ai.search ?? 0) <= 0) return;
   const into = looksOnTheSpot(e) ? (e.ai.search ?? 0) % SEARCH_PERIOD : 0;
   e.ai.lastKnown = { ...e.position };
   e.ai.search = SEARCH_SECONDS + into;

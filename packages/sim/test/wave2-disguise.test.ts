@@ -84,6 +84,20 @@ describe("disguises (ADR-0033)", () => {
     expect(g.ai).toMatchObject({ alerted: false, lastKnown: null });
   });
 
+  it("a guard on its way to a lead goes on there past her in its uniform at another's shot (G-2068)", () => {
+    const sim = simWearing("tessen_uniform");
+    holster(sim);
+    const g = watcher(sim, "tessen_guard", "c9-g1");
+    const lead = { ...g.position, x: g.position.x + 5 };
+    Object.assign(g.ai!, { lastKnown: lead, search: 0 });
+    for (let i = 0; i < ticks(5) && (g.ai!.search ?? 0) <= 0; i++) {
+      lookAround(g);
+      sim.step();
+    }
+    expect(Math.hypot(g.position.x - lead.x, g.position.z - lead.z)).toBeLessThan(1.5);
+    expect(g.ai).toMatchObject({ alerted: false, lastKnown: lead, search: SEARCH_SECONDS });
+  });
+
   it("a drawn weapon is a forbidden act: anyone's suspicion fills and the disguise is blown", () => {
     const sim = simWearing("tessen_uniform");
     const blown = collect<{ observerId: number; role: string }>(sim, "DisguiseBlown");
