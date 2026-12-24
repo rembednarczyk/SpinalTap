@@ -8,14 +8,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 Glitche w naprawie i w PR (10):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2057 · S3 · w naprawie · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
-- G-2058 · S3 · w naprawie · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
-- G-2059 · S3 · w naprawie · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
-- G-2060 · S3 · w naprawie · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
-- G-2061 · S3 · w naprawie · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
-- G-2062 · S3 · w naprawie · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
-- G-2063 · S4 · w naprawie · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
-- G-2065 · S4 · w naprawie · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- G-2057 · S3 · w PR · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
+- G-2058 · S3 · w PR · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- G-2059 · S3 · w PR · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
+- G-2060 · S3 · w PR · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- G-2061 · S3 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- G-2062 · S3 · w PR · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- G-2063 · S4 · w PR · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- G-2065 · S4 · w PR · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
@@ -1022,15 +1022,15 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- G-2057 · S3 · w naprawie · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
-- G-2058 · S3 · w naprawie · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
-- G-2059 · S3 · w naprawie · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
-- G-2060 · S3 · w naprawie · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
-- G-2061 · S3 · w naprawie · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
-- G-2062 · S3 · w naprawie · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
-- G-2063 · S4 · w naprawie · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- G-2057 · S3 · w PR · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
+- G-2058 · S3 · w PR · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- G-2059 · S3 · w PR · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
+- G-2060 · S3 · w PR · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- G-2061 · S3 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- G-2062 · S3 · w PR · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- G-2063 · S4 · w PR · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
 - G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
-- G-2065 · S4 · w naprawie · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- G-2065 · S4 · w PR · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
 - G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - G-2068 · S3 · potwierdzone · AI / NPC · Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
 - G-2069 · S4 · potwierdzone · AI / NPC · Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę

@@ -47,6 +47,11 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Limit: nowa scena `rynek-modele` w `e2e/models.spec.ts` (adres użytkownika bez `koszt`), 335 wywołań w `perf-budgets.json`.
 - Telefon: „cień” z ok. 3,5 do 2,4 ms.
 
+- **Zrobione (24.12):** `rynek-modele` 449 → 366 wywołań (cień 129 → 46, bufor geometrii 125 bez zmian), limit 378. Trzy kadry: 0 pikseli wycinka ponad próg 0,2 i ponad 0,1 najwyżej 0,0012%.
+- Właściciela siatki podają jej rodzice (`npr/shadow-square.ts`), bez powtórnego `addCaster`. Zapas 3 m: najdalszy zmierzony wierzchołek 2,24 m od korzenia.
+- Przy okazji: skóra twarzy w cieniu brała kości pierwszej postaci na liście (jak G-974). Po filtrze lista zmienia się w marszu, więc kości wiążą się dla każdej siatki.
+- Telefonu nie zmierzono.
+
 ## Etap 3. Strumień kafli: 0,3–0,7 ms na postoju
 `sim/src/content/lublin/{tiles,tile-registry,traffic-layers}.ts`
 - Co: pamiętać **tylko wyniki `wanted`**, trzy osobno: treść, ruch do wczytania, ruch do zwolnienia (`whole`). Dziś na klatkę treść liczy się 5 razy, ruch 3.

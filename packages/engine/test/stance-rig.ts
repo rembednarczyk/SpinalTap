@@ -3,7 +3,7 @@ import { Matrix, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildGanger, buildHeroine } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
-import { legLengths } from "../src/renderer/clips/kneel-legs";
+import { legLengths } from "../src/renderer/soles";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 import { figureSeed } from "../src/renderer/clips/pose-lay";
 import { toesUp } from "../src/renderer/toes-up";
@@ -24,13 +24,19 @@ export const at = (r: CharacterRig, n: CharacterRig["wristR"], along: Vector3 = 
   return Vector3.TransformCoordinates(along, n.computeWorldMatrix(true));
 };
 export const ankles = (r: CharacterRig): [Vector3, Vector3] => [at(r, r.kneeL, shin(r.kneeL)), at(r, r.kneeR, shin(r.kneeR))];
-/** The shoes' tips, turned up at the ankles as the dressed model's feet are (`toes-up.ts`): on the ground as the figure is built. */
-export const toes = (r: CharacterRig): [Vector3, Vector3] => {
+/** The points `x` aside of and `z` ahead of the ankles on the shoes' soles, turned at the ankles as the dressed model's feet are (`toes-up.ts`). */
+const solesAt = (r: CharacterRig, x: number, z: number): [Vector3, Vector3] => {
   const { shin: low, ankle } = legLengths(r);
-  const tip = (up: number): Vector3 => Vector3.TransformCoordinates(new Vector3(0, -ankle, 0.2), Matrix.RotationX(up)).add(new Vector3(0, -low, 0));
-  return [at(r, r.kneeL, tip(toesUp(r)[0])), at(r, r.kneeR, tip(toesUp(r)[1]))];
+  const point = (up: number): Vector3 => Vector3.TransformCoordinates(new Vector3(x, -ankle, z), Matrix.RotationX(up)).add(new Vector3(0, -low, 0));
+  return [at(r, r.kneeL, point(toesUp(r)[0])), at(r, r.kneeR, point(toesUp(r)[1]))];
 };
-const lowest = (r: CharacterRig): number => Math.min(...ankles(r).map((a) => a.y));
+/** The shoes' tips: on the ground as the figure is built. */
+export const toes = (r: CharacterRig): [Vector3, Vector3] => solesAt(r, 0, 0.2);
+/** How far over the ground the lowest corner of each shoe is (m), as wide as the figure stands on it. */
+export const shoes = (r: CharacterRig): [number, number] => {
+  const corners = [-0.02, 0.02].flatMap((x) => [0.2, -0.07].map((z) => solesAt(r, x, z)));
+  return [Math.min(...corners.map((c) => c[0].y)), Math.min(...corners.map((c) => c[1].y))];
+};
 /** Where a node faces against the figure's front, degrees. */
 export const facing = (r: CharacterRig, n: CharacterRig["body"]): number => {
   at(r, n);
@@ -56,7 +62,7 @@ export interface Figure {
   readonly rig: CharacterRig;
   /** One frame as the game draws it; an armed NPC in a fight aims all along, one hiding in cover or on its round does not (`aimed` 0). */
   readonly frame: (speed?: number, crouch?: number, motion?: Parameters<typeof animateRig>[5], aimed?: number) => void;
-  /** How far over the ground the lower foot is (m, negative under it), against the figure as built. */
+  /** How far over the ground the lower shoe is (m, negative under it): on the toes the ankle is up. */
   readonly foot: () => number;
 }
 
@@ -64,7 +70,6 @@ export interface Figure {
 export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 2, crouch = 0): Figure => {
   const man = who === "man";
   const rig = (man ? buildGanger : buildHeroine)(scene, materials, nameFor(`${who}-`, idle, man ? 5 : 2));
-  const ground = lowest(rig);
   rig.melee = held === "fists" || held === "baton";
   rig.fists = held === "fists";
   if (held === "rifle") rig.grip = LONG_GUN.rifle!;
@@ -77,5 +82,5 @@ export const figure = (who: "man" | "seki", idle: number, held: Held, seconds = 
     poseBodyFromClips(rig, speed, DT, low);
   };
   for (let t = 0; t < seconds; t += DT) frame();
-  return { rig, frame, foot: () => lowest(rig) - ground };
+  return { rig, frame, foot: () => Math.min(...shoes(rig)) };
 };
