@@ -2,6 +2,31 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2090 Kolejka ciężkich zadań daje miejsce przypadkowemu, nie pierwszemu
+- Ważność: S3 · Zasięg: praca agentów na jednej maszynie, tools/heavy.sh
+- Opis: Każdy czekający próbował zamka co 3 s i wygrywał ten, kto trafił tuż po zwolnieniu. 24.12 dowód P1b czekał prawie 2 godziny, a młodsze zadania go wyprzedzały; dowód G-2088 przepadł na limicie 33 minut. Poprawka: bilety w katalogu seki-heavy.queue, zamka próbuje tylko najstarszy żywy.
+- Status: naprawione (24.12, 2073 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build
+- Test przyjęcia: tools/gates/test/heavy-queue.test.ts
+
+### G-2088 Wybór testów u autora (test:related) pomija wzorce trzymane w plikach migawek
+- Ważność: S3 · Zasięg: police-unit-golden i traffic-golden przy każdej zmianie za hubem pakietu sim
+- Opis: PR #2071, 24.12: u autora zielono, w CI trzy czerwone przebiegi obławy. isGolden (tools/test-related/src/graph.ts) szukał ośmiu znaków hex w pliku testu, a wzorce toMatchSnapshot leżą w __snapshots__. Poprawka: test z toMatchSnapshot albo toMatchFileSnapshot też jest złoty.
+- Status: naprawione (24.12, 2073 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build
+
+### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
+- Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
+- Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
+- Status: naprawione (24.12, 2071 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2078 Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
+- Ważność: S3 · Zasięg: wrogowie przy tropie poza swoim posterunkiem
+- Opis: Kontrola G-2068, 24.12: Kagami z 9-13 m prosto na nią w 5 z 9 prób nie alarmuje przez 20 s, bez żadnego strzału. Rozglądając się u tropu nie trzyma na niej wzroku, a na posterunku trzyma (WatchPlayer).
+- Status: naprawione (24.12, 2071 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: AI / NPC
+
 ### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
 - Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
 - Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
