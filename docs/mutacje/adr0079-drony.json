@@ -1,6 +1,6 @@
 {
   "opis": "Drony poza kadrem bez przeliczania, wysyłka użytych zakresów, statystyka mebli na żądanie (ADR-0079 E3b, etap 4 planu odchudzania): zasięg modelu, plama reflektora, zwinięcie raz, kadr z tej samej klatki, zakresy zaparkowanych",
-  "testy": ["packages/engine/test/drone-in-view.test.ts", "packages/engine/test/vehicle-hover-sent.test.ts", "packages/engine/test/vertex-ranges.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/city-work.test.ts"],
+  "testy": ["packages/engine/test/drone-in-view.test.ts", "packages/engine/test/drone-slots.test.ts", "packages/engine/test/vehicle-hover-sent.test.ts", "packages/engine/test/vertex-ranges.test.ts", "packages/engine/test/street-props.test.ts", "packages/engine/test/city-work.test.ts"],
   "mutacje": [
     { "nazwa": "POOL_FADE x0,5", "plik": "packages/engine/src/renderer/drones/drone-slots.ts", "tekst": "const POOL_FADE = 20;", "zamiana": "const POOL_FADE = 10;" },
     { "nazwa": "POOL_FADE x3", "plik": "packages/engine/src/renderer/drones/drone-slots.ts", "tekst": "const POOL_FADE = 20;", "zamiana": "const POOL_FADE = 60;" },

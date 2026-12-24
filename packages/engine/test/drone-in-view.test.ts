@@ -158,6 +158,13 @@ describe("the drones in the view (ADR-0079, stage 4)", () => {
     s.views.update(1 / 60, false);
     expect(s.draw()).toBe(false);
     expect(s.sent()).toBe(0);
+    // Back in the view it is whole again, with the pool that has lain there all along.
+    s.look(Math.PI, 0.2);
+    expect(s.draw()).toBe(true);
+    const all = setup({ camera: false });
+    all.views.scout(1, at(0, 6, -15), true);
+    all.views.update(4 / 60, false);
+    expect(picture(s, s.planes()).size).toBe(picture(all, s.planes()).size);
   });
 
   it("are asked for by the scene itself as it draws, once, by the planes of the camera as it stands then", () => {
@@ -217,26 +224,31 @@ describe("the drones in the view (ADR-0079, stage 4)", () => {
     expect(drawnAt(1.5)).toBe(false);
   });
 
-  it("draws a far drone's lamps, grown past its model, as long as they reach over the frame's side", () => {
+  it.each([
+    // 90 m ahead its lamps are at their largest, grown past its model.
+    ["far, by its lamps", { y: 2, low: 2, z: 90, pitch: 0 }],
+    // Over the frame's top, 4 m ahead: only the rim of its pool is still in it.
+    ["over the frame, by its pool's rim", { y: 5, low: 0, z: 4, pitch: 0.5 }],
+  ])("draws a drone sliding out over the frame's side as long as any of it is in: %s", (_, { y, low, z, pitch }) => {
     const [seen, every] = [setup(), setup({ camera: false })];
-    let grown = 0;
-    // 90 m ahead its lamps are at their largest; it slides out over the right side, 4 cm a step.
+    let last = 0;
     for (let k = 0; k < 70; k++) {
-      seen.look(0, 0);
-      const { normal: n, d } = seen.planes()[3]!;
-      const x = -(d + n.y * 2 + n.z * 90) / n.x + k * 0.04;
+      seen.look(0, pitch);
+      // Out over the left side, where the paving lies at 0.
+      const { normal: n, d } = seen.planes()[2]!;
+      const x = -(d + n.y * low + n.z * z) / n.x - k * 0.04;
       for (const s of [seen, every]) {
-        s.views.scout(1, at(x, 2, 90, 0.7), true);
+        s.views.scout(1, at(x, y, z, 0.7), true);
         s.views.update(1 / 60, false);
       }
-      seen.look(0, 0);
+      seen.look(0, pitch);
       seen.draw();
       const [a, b] = [picture(seen, seen.planes()), picture(every, seen.planes())];
       expect(a.size, `step ${k}`).toBe(b.size);
-      if (b.size > 0) grown = k;
+      if (b.size > 0) last = k;
     }
-    expect(grown).toBeGreaterThan(10);
-    expect(grown).toBeLessThan(69);
+    expect(last).toBeGreaterThan(10);
+    expect(last).toBeLessThan(69);
   });
 
   it("has room for the two scouts the hunt flies", () => {
@@ -260,9 +272,14 @@ describe("a patrol's pool (ADR-0058 stage 7b)", () => {
   /** A drone 5 m over the paving at x = -10, the eye `away` from it: the pool's radius on the card. */
   const pool = () => {
     const s = setup({ camera: false });
-    return (away: number, y = 5): number => {
-      s.views.scout(1, at(-10, y, 0), true);
-      s.eye.set(-10 + Math.sqrt(away ** 2 - 1), y - 1, 0);
+    /** The drone gone for a frame, then the eye `away` from it, back in its place. */
+    return (away: number, gone = false): number => {
+      if (gone) {
+        s.views.scout(1, null);
+        s.views.update(0, true);
+      }
+      s.views.scout(1, at(-10, 5, 0), true);
+      s.eye.set(-10 + Math.sqrt(away ** 2 - 1), 4, 0);
       s.views.update(0, true);
       return poolOnCard(s).r;
     };
@@ -282,6 +299,8 @@ describe("a patrol's pool (ADR-0058 stage 7b)", () => {
     // 1 m nearer: 0.07 m wider; 2 m: 0.15 m.
     expect(r(59)).toBe(first);
     expect(r(58)).toBeCloseTo((first * 12) / 10, 2);
+    // A drone that takes the slot anew lays its own.
+    expect(r(57, true)).toBeCloseTo((first * 13) / 10, 2);
   });
 
   it("is laid again when the drone has moved by over a centimetre, not by less", () => {
