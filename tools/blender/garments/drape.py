@@ -13,9 +13,9 @@ HALF = (55, 30, 8, 40, 35), (48, -12, 3, 25, 25), (42, -24, 3, 22, 40), (53, -14
 STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d))), (81, 81, 3, 83, 83), (0, 0, 2, 0, 0))
 # degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat, upright
 COUNTS = np.array([1.0] * 12 + [12, 6]) / 24
-# how much each step counts: a sheet that lies on a lap is held by both thighs alike, one in a stride by neither; without the last its hem had a tooth of 4 cm in one who stands upright
+# how much each step counts: a sheet that lies on a lap is held by both thighs alike, one in a stride by neither; without the last its hem has a tooth of 3 cm in one who stands upright
 STAGES, ROUNDS, FALL = 10, 12, .0012  # the way into a step, the rounds in each part of it, metres a round the cloth falls
-GRIP, LIES = .5, .006  # the share of its slide a place that lies on the trousers is taken back, or the sheet runs off a thigh raised in a kneel; metres over its room at which it still lies
+GRIP, LIES = .5, .006  # the share of its slide a place that lies on the trousers is taken back, or the sheet runs down between the thighs and its hem has a tooth of 6 cm; metres over its room at which it still lies
 BONES = 'J_Bip_C_Hips', 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg', 'J_Bip_L_LowerLeg', 'J_Bip_R_LowerLeg'
 FELLOW = [0, 2, 1, 4, 3]  # the bone of the other side
 STIFF = .95  # of the way between two points two threads apart that is left when the sheet folds there
