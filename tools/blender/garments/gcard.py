@@ -61,8 +61,8 @@ def garment_faults(key, g, elements):
         out += element_faults(e['element'], {**base, **{k: v for k, v in e.items() if k in ('luz_mm', 'grubosc_mm', 'material')}})
         if 'na' in e and e['na'] not in ids[:i]:
             out.append(f"{key}.{e['id']}: leży na {e['na']}, którego przed nim nie ma")
-        if e.get('rola', base['rola']) not in g['kolory']:
-            out.append(f"{key}.{e['id']}: rola {e.get('rola', base['rola'])} bez koloru")
+        if e.get('rola', base.get('rola')) not in g['kolory']:
+            out.append(f"{key}.{e['id']}: rola {e.get('rola', base.get('rola'))} bez koloru")
     joined = set()
     for j in g['polaczenia']:
         out += [f'{key}: połączenie z {k}, którego nie ma' for k in (j['a'], j['b']) if k not in ids]

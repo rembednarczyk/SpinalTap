@@ -1,0 +1,164 @@
+"""Tests of the garments sewn on the cast's bodies, read back from the files (ADR-0132 E3e); numpy, scipy, Pillow, Node; about 3 min.
+
+    python3 -I tools/blender/garments/test/test_garments.py [Sewn|Poses]
+
+Each figure is built uncut and cut, one of them also as one mesh; `Poses` asks the game's standing, walking, running, sitting and crouching.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from concurrent.futures import ProcessPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHARACTERS = os.path.join(HERE, '..', '..', 'characters')
+sys.path[:0] = [os.path.join(HERE, '..'), CHARACTERS, os.path.join(CHARACTERS, 'test')]
+import numpy as np  # noqa: E402
+
+import garmentcheck as gc  # noqa: E402
+from bodies import in_clips  # noqa: E402
+
+CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
+ORDER_CM = {'kucanie': 1.8, None: .9}  # a lower layer ahead of a higher one, seen; measured 1.69 at the bent elbow's cuff in a crouch, elsewhere .75
+HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
+SEAM_CM = .001
+CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
+FRAMES = {'stanie': 6, 'chod': 16, 'bieg': 3, 'siad': 2, 'kucanie': 3}  # the frame of each clip the cut is looked at in
+
+
+def order(name, out, *options, garments='koszula,spodnie'):
+    return [sys.executable, '-I', os.path.join(HERE, '..', 'garmentbuild.py'), '--card', os.path.join(CHARACTERS, 'chars', name, 'karta.json'), '--ubrania', garments, '--out', out, *options]
+
+
+def run(command):
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode:
+        raise AssertionError(done.stdout + done.stderr)
+
+
+class Built(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.folder.cleanup)
+        tmp = cls.folder.name
+        cls.cut, cls.whole = ({n: os.path.join(tmp, n + end) for n in CAST + ['mori']} for end in ('.vrm', '-cale.vrm'))
+        cls.again, cls.one = os.path.join(tmp, 'drugi.vrm'), os.path.join(tmp, 'jeden.vrm')
+        head = os.path.join(tmp, 'glowa.vrm')
+        run([sys.executable, '-I', os.path.join(CHARACTERS, 'head.py'), '--card', os.path.join(CHARACTERS, 'chars', 'mori', 'karta.json'), '--out', head])
+        mori = dict(garments='koszula,spodnie,fartuch')
+        jobs = [order(n, cls.cut[n]) for n in CAST] + [order(n, cls.whole[n], '--bez-wyciec') for n in CAST]
+        jobs += [order('mori', out, '--baza', head, *more, **mori) for out, more in ((cls.cut['mori'], ()), (cls.whole['mori'], ('--bez-wyciec',)), (cls.one, ('--polaczone',)), (cls.again, ()))]
+        with ProcessPoolExecutor(3) as pool:
+            list(pool.map(run, jobs))
+
+
+class Sewn(Built):
+    def test_two_processes_write_the_same_bytes(self):
+        with open(self.cut['mori'], 'rb') as a, open(self.again, 'rb') as b:
+            self.assertEqual(a.read(), b.read())
+
+    def test_both_sides_of_a_seam_have_one_place_one_normal_and_one_set_of_weights(self):
+        for name, path in self.whole.items():
+            body = gc.Ubrany(path)
+            pairs = gc.seams(body)
+            whole = np.zeros((len(body.p), len(body.names)))
+            np.add.at(whole, (np.arange(len(whole))[:, None], body.j), body.w)
+            a, b = pairs.T
+            with self.subTest(name):
+                self.assertGreater(len(pairs), 110)  # measured 123 and more: armholes, sides, shoulders, cuffs, collar
+                self.assertLess(np.abs(body.p[a] - body.p[b]).max(), 1e-6)
+                self.assertLess(np.abs(body.n[a] - body.n[b]).max(), 1e-5)
+                self.assertLess(np.abs(whole[a] - whole[b]).max(), 1e-5)
+
+    def test_weights_sum_to_one_and_normals_are_a_metre_long(self):
+        for name, path in self.cut.items():
+            body = gc.Ubrany(path)
+            cloth = np.unique(body.t[~np.isin(body.layer, (gc.SKIN, gc.SHOES, gc.HEAD))])
+            with self.subTest(name):
+                self.assertLess(np.abs(body.w[cloth].sum(1) - 1).max(), 1e-5)
+                self.assertLess(np.abs(np.linalg.norm(body.n[cloth], axis=1) - 1).max(), 1e-5)
+                t = body.t[np.isin(body.layer, ('koszula', 'spodnie', 'fartuch'))]
+                face = np.cross(body.p[t[:, 1]] - body.p[t[:, 0]], body.p[t[:, 2]] - body.p[t[:, 0]])
+                own = (face * body.n[t].mean(1)).sum(1)
+                self.assertGreater(face[own > 0].shape[0] / len(t), .985)  # the triangles look the way their normals do
+
+    def test_the_shirt_keeps_its_room_over_the_skin(self):
+        for name, path in self.whole.items():
+            body = gc.Ubrany(path)
+            _, _, spots, over = next(p for p in gc.Rzad(body).pairs if p[:2] == (gc.SKIN, 'koszula'))
+            room = -gc.signed(body.p[spots].mean(1), body.p[over])[0] * 100
+            with self.subTest(name):
+                self.assertGreater(np.percentile(room, 5), .3)
+                self.assertTrue(.7 < np.median(room) < 2.5, np.median(room))
+
+    def test_the_triangles_and_the_materials_stay_in_their_limits(self):
+        for name, path in self.cut.items():
+            body = gc.Ubrany(path)
+            with open(path[:-4] + '.json', encoding='utf-8') as fh:
+                said = json.load(fh)
+            hand = np.isin(body.j, [i for i, n in enumerate(body.names) if any(k in n for k in ('Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little'))])
+            hands = int(((hand * body.w).sum(1)[body.t[body.layer == gc.SKIN]] > .5).all(1).sum())
+            clothed = int((body.layer != gc.HEAD).sum()) - hands
+            print(f"{name:12} trójkąty: ciało z ubraniem {clothed}, dłonie {hands}, plik {len(body.t)}; " + ', '.join(f"{k} {v['zostalo']}" for k, v in said['warstwy'].items()))
+            with self.subTest(name):
+                self.assertLessEqual(clothed, CLOTHED)
+                self.assertLessEqual(clothed + hands, CLOTHED + HANDS)  # the hands are the template's, 2134 counted by the bones; the table's 2126 parts them at the wrist a little elsewhere
+                self.assertLessEqual(len(body.t), NAMED)
+                for layer, v in said['warstwy'].items():
+                    self.assertLessEqual(v['bylo'], v['limit'], layer)
+                    self.assertEqual(v['zostalo'], int((body.layer == layer).sum()))
+                cloth = {body.glb.json['materials'][m]['name'].split('_')[-3] for m in np.unique(body.material[~np.isin(body.layer, (gc.SKIN, gc.HEAD, gc.SHOES))])}
+                self.assertEqual(cloth, {'Tops', 'Bottoms'})
+
+    def test_one_mesh_looks_as_the_layers_apart(self):
+        a, b = gc.Ubrany(self.cut['mori']), gc.Ubrany(self.one)
+        self.assertEqual(sum(m['name'].startswith('Ubranie') for m in b.glb.json['meshes']), 1)
+        self.assertEqual(len(a.t), len(b.t))
+        for turn in (0, 50, 180):
+            one, other = (gc.view(x, None, turn, [0, 1.1, 0], .6, (240, 240)) for x in (a, b))
+            self.assertLess(np.abs(one.astype(int) - other).max(), 2, turn)
+
+
+def look(job):
+    whole, cut, clips = job
+    rows, wide = gc.report(cut, clips)
+    whole, cut = gc.Ubrany(whole), gc.Ubrany(cut)
+    return rows, wide, {k: gc.holes(whole, cut, clips and clips[k][FRAMES[k] % len(clips[k])] if k else None)[0] for k in (None, *FRAMES)}
+
+
+class Poses(Built):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        os.environ['SEKI_POZY_SIAD'] = '1'
+        poses = in_clips(list(cls.cut.values()), cls.folder.name)
+        with ProcessPoolExecutor(3) as pool:
+            cls.seen = dict(zip(cls.cut, pool.map(look, [(cls.whole[n], p, poses[p]) for n, p in cls.cut.items()])))
+
+    def test_no_layer_comes_through_a_higher_one(self):
+        for name, (rows, _, _) in self.seen.items():
+            for clip, low, high, cm, frame, at in rows:
+                if cm > .1:
+                    print(f'{name:12} {clip:8} {low} nad {high} {cm:.2f} cm, klatka {frame}, {at}')
+                with self.subTest(name=name, clip=clip, low=low, high=high, frame=frame, at=at):
+                    self.assertLess(cm, ORDER_CM.get(clip, ORDER_CM[None]))
+
+    def test_no_seam_opens(self):
+        for name, (_, wide, _) in self.seen.items():
+            with self.subTest(name):
+                self.assertLess(wide, SEAM_CM)
+
+    def test_the_cut_shows_no_hole_from_any_side(self):
+        for name, (_, _, holes) in self.seen.items():
+            for clip, (px, turn, tilt) in holes.items():
+                if px > 10:
+                    print(f'{name:12} {clip} wycięcie widać na {px} px, obrót {turn:.0f}, wysokość {tilt}')
+                with self.subTest(name=name, clip=clip, turn=turn, tilt=tilt):
+                    self.assertLess(px, HOLE_PX)
+
+
+if __name__ == '__main__':
+    unittest.main()

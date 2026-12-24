@@ -118,7 +118,11 @@ def patch(name, role, corners, cols, rows, pod, card, way=-1, open_top=True):
     x, y = corners(u, v)
     at = pod.front(x, y, way)
     n = pod.under(at)[1]
-    lift = thick + loose * (1 - v) ** 2 * 4 * u * (1 - u) * open_top
+    return raised(name, role, at, n, thick + loose * (1 - v) ** 2 * 4 * u * (1 - u) * open_top, rows, cols, lambda q, _: four(pod.under(q)[2]))
+
+
+def raised(name, role, at, n, lift, rows, cols, weights):
+    """A net of points `at` lifted by `lift` along their normals, its border sunk into the cloth; `weights(points, the border's numbers)` of them all."""
     p = at + n * lift[:, None]
     t = outward(p, corners_open(rows, cols), n)
     around = rims(t)
@@ -134,7 +138,19 @@ def patch(name, role, corners, cols, rows, pod, card, way=-1, open_top=True):
     n = n.copy()
     n[walk] = unit(n[walk] + .35 * out)
     p, n = np.concatenate([p, low]), np.concatenate([n, unit(n[walk] + 1.2 * out)])
-    return Element(name, role, p, n, four(pod.under(p)[2]), t, edge)
+    return Element(name, role, p, n, weights(p, walk), t, edge)
+
+
+def on_net(name, role, sheet, rows, cols, card):
+    """A pocket on the front of a sheet made as a `rows` x `cols` net: it lies on the sheet's own points, the nearest to its card's rectangle, with
+    their weights, so the sheet may fold as it likes and never comes through it."""
+    (x, y), (w, h) = np.array(card['srodek_mm']) / 1000, np.array(card['rozmiar_mm']) / 1000
+    p, n, sets = (a[:rows * cols].reshape(rows, cols, -1) for a in (sheet.p, sheet.n, sheet.w))
+    i0, i1 = (int(np.abs(p[:, cols // 2, 1] - v).argmin()) for v in (y + h / 2, y - h / 2))
+    side = [int(np.abs(p[(i0 + i1) // 2, :, 0] + x - v).argmin()) for v in (-w / 2, w / 2)]
+    j0, j1 = min(side), max(side)
+    at, up, own = (a[i0:i1 + 1, j0:j1 + 1].reshape(-1, a.shape[2]) for a in (p, n, sets))
+    return raised(name, role, at, up, np.full(len(at), card['grubosc_mm'] / 1000), i1 - i0 + 1, j1 - j0 + 1, lambda _, walk: np.concatenate([own, own[walk]]))
 
 
 def pocket(name, role, pod, card):

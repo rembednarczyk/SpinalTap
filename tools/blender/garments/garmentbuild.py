@@ -44,6 +44,7 @@ if __name__ == '__main__':
         sys.exit(1)
 
 import numpy as np  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 import basewear  # noqa: E402
 import bodybuild  # noqa: E402
@@ -113,29 +114,20 @@ def cut_away(who, sewn, body, whole):
     said = {'skora': {'bylo': sum(map(len, tris))}}
     if whole:
         return skins, tris, said
-    named = {n: e for _, made in sewn for n, e in made.items()}
     tight = [e for g, made in sewn if g['warstwa'] < 30 for n, e in made.items() if n.startswith(('przod', 'plecy', 'rekaw', 'mankiet', 'karczek', 'nogawki'))]
     belt = who.belt
     edge = layers.openings(tight, (belt - .12, belt + .01))
+    arm, hip = who.s.at['UpperArm'], who.s.at['UpperLeg']
+    safe = np.select([edge[:, 1] < hip[1] - .2, np.abs(edge[:, 0]) > abs(arm[0]) + .05], [layers.LEG, layers.CUFF], layers.SAFE)
     p, n = body.points, glb.array(body.at['NORMAL']).astype(float)
-    left = [t[~layers.hidden(p, t, n, tight, edge)] for t in tris]
-    gone = {}
-    for i, (g, made) in enumerate(sewn):
-        over = [e for h, more in sewn[i + 1:] for n_, e in more.items() if n_.startswith(('przod', 'nogawki'))]
+    left = [t[~layers.hidden(p, t, n, tight, edge, safe)] for t in tris]
+    left = [t[~layers.apart(p, t, edge, tight, safe)] for t in left]
+    for i, (_, made) in enumerate(sewn):  # of the cloth only what lies deep under a sheet that hangs from the chest: a skirt swings away from the legs
+        bibs = [sheet(made_['przod']) for g, made_ in sewn[i + 1:] if g['warstwa'] >= 30]
         for name, e in made.items():
-            out = np.zeros(len(e.t), bool)
-            for lid in over:
-                front = lid if lid.name != 'przod' else sheet(lid)
-                line = lid.p[lid.edge <= .0011] if lid.name == 'przod' else lid.p[lid.p[:, 1] > belt - .004]
-                out |= layers.hidden(e.p, e.t, e.n, [front], line)
-            if g['warstwa'] >= 30 and name == 'przod':
-                under = [e for h, more in sewn[:i] for e in more.values()]
-                out |= (np.arange(len(e.t)) >= len(sheet(e).t)) & layers.hidden(e.p, e.t, e.n, under, e.p[e.edge <= .0011])
-            gone[g['klucz'], name] = out
-    for g, made in sewn:
-        for name, e in made.items():
-            layers.compact(e, gone[g['klucz'], name])
-    assert named
+            for lid in bibs:
+                deep = lid.p[(lid.edge <= .0011) | (lid.p[:, 1] < belt)]
+                layers.compact(e, layers.hidden(e.p, e.t, e.n, [lid], deep, layers.UNDER_BIB))
     return skins, left, said
 
 
@@ -143,6 +135,15 @@ def sheet(e):
     """The front of an apron: its first triangles, as far as they use the first half of its points."""
     half = len(e.p) // 2
     return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < half).all(1)], e.edge)
+
+
+def softened(blob, body, who):
+    """The skin under the clothes takes the weights the clothes were cut with (`basewear.Kroj`), or a raised arm would leave its sleeve."""
+    own = np.unique(body.t)
+    far, k = cKDTree(who.s.p).query(body.points[own])
+    here = (far < .003) & who.cut.under[k]
+    for name, rows in zip(('JOINTS_0', 'WEIGHTS_0'), basewear.four(who.cut.skin_w[k[here]])):
+        basewear.put(blob, body.glb, body.at[name], own[here], rows)
 
 
 def added(blob, glb, elements, columns):
@@ -178,6 +179,7 @@ def dressed(card, garments, elements, base=None, whole=False, one=False):
     said['skora']['zostalo'] = sum(map(len, left))
     blob, tree = bytearray(glb.bin), glb.json
     mesh = tree['meshes'][bodymeasure.BODY]
+    softened(blob, body, who)
     kind = lambda q: tree['materials'][q['material']]['name']
     materials = {k: next(q['material'] for q in mesh['primitives'] if k in kind(q)) for k in ('Tops', 'Bottoms')}
     mesh['primitives'] = [q for q in mesh['primitives'] if not any(k in kind(q) for k in CLOTHES)]

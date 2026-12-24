@@ -28,9 +28,12 @@ OUTER, INNER = 10, 3  # points of a leg's ring from the front seam round to the 
 SEATS, RINGS = 5, 8  # levels of the trousers from the hips to the fork, and of each leg
 PIT, SPREAD = .16, 60  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
 PINCH = .004  # metres the sleeve lies closer in the armpit, where a fold turns the room inside out
-HANG_FROM, HEM_SHARE, ACROSS = .12, .45, .10  # `hem_weights`: with a smaller share a lifted thigh comes through the hem, with a larger one the cloth sinks into the lap
+HANG_FROM, HEM_SHARE, SIDE_SHARE, ACROSS = .10, .45, .54, .10  # `hem_weights`: with a smaller share a lifted thigh comes through the hem, with a larger one the cloth sinks into the lap
 IRON = 24  # rounds that take the ripple out of the shirt's collar and hem
 FOLD, DRAPE = .15, 20  # metres over the bust from which on down the shirt's net is spread evenly, and the rounds
+STEPS = (45, 45, 0), (55, -25, 0), (-25, 55, 0), (30, 0, 12), (0, 30, 12)  # degrees of the thighs in the steps the hem is let out for: a bow, a run, a wide stance
+STEP_ROOM, STEP_SHARE, STEP_ROUNDS = .006, 1.3, 2  # metres the shirt keeps off the trousers there, how much of the way it goes at once (evening takes the rest), and the rounds
+HEM_ROOM = .016  # metres from the trousers to the shirt's hem: a wide stance brings the thighs out at its sides
 HEM_ROUNDS = 12  # times the hem is let out over the trousers with the cloth round it
 FADE = .03  # metres at the belt and at the ankle over which the skin passes to the trousers' weights
 GAP = .004  # metres from the middle to a leg's inner side
@@ -71,6 +74,7 @@ class Skora:
         self.p, self.t, self.back, self.own, self.w, self.arm = merged(body.points, body.t, np.arange(len(w)), w, body.share['L'] + body.share['R'])
         self.at, self.y = uklad.at, uklad.y
         self.thighs = {side: body.names.index(f'J_Bip_{side}_UpperLeg') for side in 'LR'}
+        self.leg = {side: [i for i, n in enumerate(body.names) if any(f'_{side}_{k}' in n for k in ('UpperLeg', 'LowerLeg', 'Foot', 'Toe'))] for side in 'LR'}
 
     def taken(self, body, uklad):
         """The same skin on a body the field has moved it to, point for point."""
@@ -122,7 +126,7 @@ def draped(s, cut, field):
         flat[low[:, 0]] += .5 * ((flat[low[:, 1]] + flat[low[:, 2]]) / 2 - flat[low[:, 0]])
     flat = p + fold * (evened(p, t, flat, DRAPE, cut.edge) - p)
     hung = cloth.on(cloth.way(flat), np.clip(flat[:, 1], hem, arm_y))
-    side = np.clip(np.abs(p[:, 0]) / joint * 5 - 4, 0, 1)  # at the armpit the shirt keeps to the skin further down than between
+    side = np.clip(np.abs(p[:, 0]) / joint * 4.5 - 3.3, 0, 1)  # at the armpit the shirt keeps to the skin further down than between
     k = np.clip((arm_y - (arm_y - pit - .02) * side - p[:, 1]) / .05, 0, 1) * (1 - arm)
     k = (k * k * (3 - 2 * k))[:, None]
     out = close * (1 - k) + np.column_stack([hung[:, 0], flat[:, 1], hung[:, 2]]) * k
@@ -133,10 +137,36 @@ def draped(s, cut, field):
     return p, cleared(out, t, s.p, ribs, LEAST)
 
 
+def strode(p, w, s, step):
+    """(the points with the thighs turned about the hip's joints by the degrees `step` = (left forward, right forward, both apart), the turn of
+    each point): as the engine blends them; the knees stay straight."""
+    turn, out = np.repeat(np.eye(3)[None], len(p), 0), p.copy()
+    for side, lift in zip('LR', step):
+        joint, share = s.at['UpperLeg'] * ([1, 1, 1] if (s.at['UpperLeg'][0] < 0) == (side == 'L') else [-1, 1, 1]), w[:, s.leg[side]].sum(1)
+        a, b = np.radians(lift), np.radians(step[2]) * np.sign(joint[0])
+        m = np.array([[np.cos(b), -np.sin(b), 0], [np.sin(b), np.cos(b), 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+        out += share[:, None] * ((p - joint) @ m.T + joint - p)
+        turn += share[:, None, None] * (m - np.eye(3))
+    return out, turn
+
+
+def roomy(s, p, t, w, under, steps, room):
+    """The cloth (p, t) of the weights `w` let out where the thighs would come through it: put into each of the `steps`, cleared there by `room`
+    metres of the cloth `under` it = (points, triangles, weights), and taken back."""
+    q, qt, qw = under
+    own = qt[(q[qt][:, :, 1] > p[:, 1].min() - .06).all(1)]
+    for step in steps * STEP_ROUNDS:
+        (there, turn), (below, _) = strode(p, w, s, step), strode(q, qw, s, step)
+        push = cleared(there, t, below, own, room) - there
+        push = np.einsum('nji,nj->ni', turn, push) * (np.linalg.norm(push, axis=1) < .06)[:, None]
+        p = p + STEP_SHARE * evened(p, t, push, 3)
+    return p
+
+
 def shirt(s, cut, field, legs):
     """The points of the T-shirt on the body `s`, over the trousers `legs` too."""
     t, (p, out) = cut.shirt_t, draped(s, cut, field)
-    hem = p[:, 1].min()
+    hem, out = p[:, 1].min(), roomy(s, out, t, cut.shirt_w, (legs, cut.trousers_t, cut.trousers_w), STEPS, STEP_ROOM)
     belt = cut.trousers_t[(legs[cut.trousers_t][:, :, 1] > hem + .005).all(1)]
     out += evened(p, t, cleared(out, t, legs, belt, 2 * LEAST) - out, 4)  # first with a soft edge, then what is still short
     out = cleared(out, t, legs, belt, LEAST)
@@ -147,9 +177,10 @@ def shirt(s, cut, field, legs):
         at, way = (np.einsum('nk,nkc->nc', share, x[cut.trousers_t[k]]) for x in (legs, flat))
         way /= np.linalg.norm(way, axis=1, keepdims=True)
         push = np.zeros_like(out)
-        push[low] = way * np.maximum(2 * LEAST - ((out[low] - at) * way).sum(1), 0)[:, None]
+        push[low] = way * np.maximum(HEM_ROOM - ((out[low] - at) * way).sum(1), 0)[:, None]
         out += push if last else 1.5 * evened(p, t, push, 3)
-    return out
+    over, st, _ = trimmed(legs, cut.trousers_t, legs, lambda q: q[:, 1] - hem)  # the hem is a straight line between its points: the trousers' own bulge under it is asked last
+    return cleared(out, t, over, st, LEAST + .002)
 
 
 def trousers(s):
@@ -204,10 +235,11 @@ def trousers(s):
 
 def hem_weights(p, w, s):
     """The shirt's weights with its skirt hung on both thighs alike: their share grows evenly from `HANG_FROM` over the hip's joint down to
-    `HEM_SHARE` at the hem, the same all round, and passes from one thigh to the other over `ACROSS` metres each side of the middle.
+    `HEM_SHARE` at the hem, `SIDE_SHARE` at the sides, where a wide stance pushes, and passes from one thigh to the other over `ACROSS` metres each side of the middle.
     The skin's own weights change sides within a hand's width, and a stride tore a wave into the cloth there."""
     hip = s.at['UpperLeg'][1]
-    share = HEM_SHARE * ss(hip + HANG_FROM, hip - HEM, p[:, 1])
+    aside = np.abs(p[:, 0]) / abs(s.at['UpperLeg'][0])
+    share = (HEM_SHARE + (SIDE_SHARE - HEM_SHARE) * ss(1.0, 1.4, aside)) * ss(hip + HANG_FROM, hip - HEM, p[:, 1])
     left = ss(ACROSS, -ACROSS, p[:, 0])
     legs = [s.thighs['L'], s.thighs['R']]
     rest = w.copy()

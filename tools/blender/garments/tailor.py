@@ -174,7 +174,7 @@ def placket(who, pod, name, element):
     """The strip down the front's middle from the collar to under the belt, and its buttons."""
     k, levels = element['kroj'], np.arange(who.s.at['Neck'][1] + .05, who.belt, -.002)
     hit = ~np.isnan(pieces.cast(np.column_stack([0 * levels, levels, 0 * levels]), np.tile([0, 0, -1.0], (len(levels), 1)), pod.p, pod.t))
-    top, low = levels[np.argmax(hit)] - .006, who.belt - .02
+    top, low = levels[np.argmax(hit)] - .006, max(who.belt - .02, levels[np.flatnonzero(hit)[-1]] + .004)  # on a big belly the tucked cloth ends higher
     ys = np.linspace(top, low, 15)
     path = pod.front(np.zeros(15), ys)
     up = evened_rows(pod.under(path)[1] * [0, 1, 1], 2)
@@ -286,6 +286,9 @@ def belt(who, name, role, wide, thick, pod):
         p.append(at + [0, max(y, 0), 0] + n * off)
     p, nn = np.concatenate(p), np.concatenate([pieces.unit(n * a + np.array([0, 1.0, 0]) * b) for a, b in lean])
     t = pieces.outward(p, pieces.net(len(rows), m, True), np.where((np.arange(len(p)) < 3 * m)[:, None], nn, 0))
+    band = pod.t[(pod.p[pod.t][:, :, 1] > top[:, 1].min() - wide - .01).all(1)]
+    outer = (t >= m).all(1) & (t < 4 * m).all(1)
+    p[m:4 * m] = basewear.cleared(p, t[outer], pod.p, band, .0015)[m:4 * m]  # the trousers bulge between the belt's points
     return Element(name, role, p, nn, four(pod.under(p)[2]), t, np.repeat([0, .001, wide / 2, .001, .02, .02], m))
 
 
@@ -299,7 +302,7 @@ def apron(who, card, build, worn):
             sheet = made[name] = bib(who, name, role, card, k, pod)
             top, waist = sheet.p[:, 1].max(), k['talia_mm'] / 1000
         elif kind == 'kieszen':
-            made[name] = pieces.pocket(name, role, pieces.Pod([sheet]), {**k, 'luz_mm': 4})
+            made[name] = pieces.on_net(name, role, sheet, *BIB, k)
         elif kind == 'pasek' and k['rodzaj'] == 'troczek':
             made[name] = waist_strap(who, name, role, waist, k, pod, sheet)
         elif kind == 'pasek':
@@ -316,8 +319,10 @@ def bib(who, name, role, card, k, pod):
     outline = outline[np.argsort(outline[:, 0])]
     high, low, thick, room = outline[-1, 0], outline[0, 0], k['grubosc_mm'] / 1000, k['luz_mm'] / 1000
     cloth = Obrys(pod.p, pod.t, low - .01, high + .005, None, lambda y, _: room, lambda way: .05 + 0 * way, lambda way: ss(.2, .7, -np.cos(way)))
-    rows, cols = 15, 13
-    ys, u = np.linspace(high, low, rows), np.sin(np.linspace(-1, 1, cols) * np.pi / 2) * .35 + np.linspace(-1, 1, cols) * .65
+    rows, cols = BIB
+    lap = np.linspace(who.belt + .03, who.s.at['UpperLeg'][1] - .11, 8)  # rows lie closest where the lap folds the sheet
+    ys = np.concatenate([np.linspace(high, lap[0], 5)[:-1], lap[:-1], np.linspace(lap[-1], low, rows - 11)])
+    u = np.sin(np.linspace(-1, 1, cols) * np.pi / 2) * .35 + np.linspace(-1, 1, cols) * .65
     fine = np.linspace(0, 1.9, 96)  # radians round from the front
     front, back = [], []
     for y in ys:
@@ -328,6 +333,7 @@ def bib(who, name, role, card, k, pod):
         front.append(cloth.on(np.pi + way, np.full(cols, y)))
     p = np.concatenate(front)
     t = pieces.outward(p, pieces.corners_open(rows, cols), np.tile([0, 0, -1.0], (len(p), 1)))
+    w = hung_weights(who, p, t, pod)
     n = placed(p, t)
     back = p - n * thick
     walk = [*range(cols), *range(2 * cols - 1, rows * cols, cols), *range(rows * cols - 2, (rows - 1) * cols - 1, -1), *range((rows - 2) * cols, 0, -cols)]
@@ -340,11 +346,11 @@ def bib(who, name, role, card, k, pod):
     nf, nb = n.copy(), -n
     nf[walk], nb[walk] = pieces.unit(n[walk] + .35 * out), pieces.unit(-n[walk] + .6 * out)
     skirt = pieces.outward(np.concatenate([p, back]), skirt, np.concatenate([nf, nb]))
-    w = hung_weights(who, p, t, pod)
     return Element(name, role, np.concatenate([p, back]), np.concatenate([nf, nb]), four(np.concatenate([w, w])), np.concatenate([t, t[:, ::-1] + total, skirt]), np.concatenate([edge, edge]))
 
 
-APRON_ACROSS = .035  # metres each side of the middle over which the skirt passes from one thigh to the other
+BIB = 15, 13  # rows and columns of the sheet's net
+APRON_ACROSS = .09  # metres each side of the middle over which the skirt passes from one thigh to the other
 
 
 def hung_weights(who, p, t, pod):

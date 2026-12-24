@@ -14,17 +14,23 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, '..', 'characters')]
 import raster  # noqa: E402
-from clothcheck import facing, mirrored, signed  # noqa: E402
+from clothcheck import mirrored, signed  # noqa: E402
 from glb import Glb  # noqa: E402
+from layers import covered  # noqa: E402
 from panels import places  # noqa: E402
+from pieces import unit  # noqa: E402
 
 BODY = 1
 UNDER = .06  # metres: cloth further off than this does not lie over the place
 SHOWS = .001  # metres: less than this ahead of the cloth is under the picture's outline
+TRIED = 60  # places of a pair looked at in a frame, deepest first
+_K = np.arange(96) + .5
+SPHERE = np.column_stack([np.sin(np.arccos(1 - _K / 48)) * np.cos(np.pi * (1 + 5 ** .5) * _K), 1 - _K / 48, np.sin(np.arccos(1 - _K / 48)) * np.sin(np.pi * (1 + 5 ** .5) * _K)])
 SKIN, SHOES, HEAD = 'skora', 'buty', 'glowa'
 
 
@@ -139,3 +145,143 @@ def smooth(body, p, own):
     for i in range(3):
         np.add.at(n, at[t[:, i]], face)
     return n[at] / (np.linalg.norm(n[at], axis=1, keepdims=True) + 1e-12)
+
+
+class Rzad:
+    """The order of the layers at rest: for each pair of them the places of the lower one that lie under the higher, and the cloth over each."""
+
+    def __init__(self, body):
+        self.body, self.pairs = body, []
+        names = sorted(set(body.layer) - {HEAD, SHOES}, key=body.order.get)
+        for i, low in enumerate(names):
+            for high in names[i + 1:]:
+                t, over = body.t[body.layer == low], body.t[body.layer == high]
+                used = np.unique(t)
+                spots = np.concatenate([np.repeat(used[:, None], 3, 1), t])
+                q, n = body.p[spots].mean(1), body.n[spots].mean(1)
+                near, inside = under(q, n, body.p[over])
+                self.pairs.append((low, high, spots[inside], over[near[inside]]))
+
+    def worst(self, bones):
+        """[(low, high, metres a place under `high` that an eye can see stands ahead of it, the place at rest)] in the engine's pose."""
+        p, out = self.body.posed(bones)[0], []
+        n = smooth(self.body, p, slice(None))
+        for low, high, spots, over in self.pairs:
+            if not len(spots):
+                continue
+            q = p[spots].mean(1)
+            off, square = signed(q, p[over])
+            off = np.where(square, off, -1)
+            for k in np.argsort(-off, kind='stable')[:TRIED]:
+                if off[k] <= SHOWS:
+                    break
+                a, b, c = p[over[k, 0]]
+                away = unit(np.cross(b - a, c - a))
+                again = covered((q[k] + .003 * away)[None], away[None], p, self.body.t[self.body.layer == high], 2 * UNDER)
+                if not again and seen(q[k], n[spots[k]].mean(0), away, p[self.body.t]):  # in a fold the same cloth lies over the place once more
+                    out.append((low, high, float(off[k]), self.body.p[spots[k]].mean(0).round(3).tolist()))
+                    break
+        return out
+
+
+def seen(q, n, out, x):
+    """Whether a straight line runs from the point into the open past all the triangles `x`, some 10 degrees off its surface or more and on
+    the outer side `out` of the cloth over it: under an apron's skirt one may well see the trousers."""
+    ways = SPHERE[(SPHERE @ (n / (np.linalg.norm(n) + 1e-12)) > .17) & (SPHERE @ (out / (np.linalg.norm(out) + 1e-12)) > .17)]
+    if not len(ways):
+        return False
+    a, e1, e2 = x[:, 0], x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]
+    s = q + n * SHOWS / 2 - a
+    c = np.cross(s, e1)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        f = 1 / (ways @ np.cross(e2, e1).T)
+        u, v, far = (ways @ np.cross(e2, s).T) * f, (ways @ c.T) * f, (c * e2).sum(1) * f
+        met = (u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0)
+    return bool((~met.any(1)).any())
+
+
+def under(q, n, x):
+    """(the nearest triangles, whether the point lies under them) of the points `q` with normals `n` and the cloth `x` (triangles' corners)."""
+    tree, away = cKDTree(x.mean(1)), np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
+    away /= 2 * np.linalg.norm(away, axis=1, keepdims=True) + 1e-12  # the cloth over a place looks its way within 60 degrees: not a cuff's rim
+    facing = lambda near: alike(near, away, n)
+    near, _ = facing(tree.query(q, k=min(32, len(x)))[1])
+    off, square = signed(q, x[near])
+    near, same = facing(tree.query(q + n * np.abs(off)[:, None], k=min(14, len(x)))[1])
+    again, _ = signed(q, x[near])
+    return near, (off <= .0005) & (again <= .0005) & (off > -UNDER) & square & same.any(1)
+
+
+def alike(near, away, n):
+    """The triangles `near` that look the way `n` does, the rest replaced by the first of those; and which they were. `away`: half as long as one."""
+    same = np.einsum('nkc,nc->nk', away[near], n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)) > .25
+    return np.where(same, near, near[np.arange(len(near)), np.argmax(same, 1)][:, None]), same
+
+
+def seams(body):
+    """The pairs of points that lie in one place but are not one point: where elements of a garment are sewn."""
+    cloth = np.unique(body.t[~np.isin(body.layer, (SKIN, SHOES, HEAD))])
+    at = places(body.p[cloth])
+    order = np.argsort(at, kind='stable')
+    same = np.flatnonzero(at[order][1:] == at[order][:-1])
+    return np.column_stack([cloth[order[same]], cloth[order[same + 1]]])
+
+
+def gone(whole, cut):
+    """Which triangles of the uncut file the cut one is without."""
+    def key(b):
+        x = np.round(b.p[b.t], 5).reshape(len(b.t), 9)
+        return [(k, *row) for k, row in zip(b.layer, x.tolist())]
+    left = set(key(cut))
+    return np.array([k not in left for k in key(whole)])
+
+
+def holes(whole, cut, bones, turns=18, tilts=(-20, 0, 25), size=(220, 330)):
+    """[(pixels, turn, tilt)] in which a triangle the cut file is without is the one to be seen and the cut file shows the inner side of
+    something in its place; widest first. Skin that came through the cloth before the cut makes no hole: there the cloth is seen now."""
+    lost = gone(whole, cut)
+    (p, _), (q, _) = whole.posed(bones), cut.posed(bones)
+    middle, half = (p.max(0) + p.min(0)) / 2, np.ptp(p, axis=0).max() / 2 * 1.02
+    away, out = np.cross(q[cut.t[:, 1]] - q[cut.t[:, 0]], q[cut.t[:, 2]] - q[cut.t[:, 0]]), []
+    for tilt in tilts:
+        for turn in np.arange(turns) * 360 / turns:
+            before, after = raster.shot(p, whole.t, turn, middle, half, size, tilt)[0], raster.shot(q, cut.t, turn, middle, half, size, tilt)[0]
+            open_ = (after >= 0) & (away[after] @ raster.axes(turn, tilt)[2] < 0)
+            out.append((int(((before >= 0) & lost[before] & open_).sum()), float(turn), tilt))
+    return sorted(out, reverse=True)
+
+
+def report(path, clips):
+    """[(clip, low, high, cm, frame, the place at rest)] of the worst frame, and the widest seam in cm."""
+    body = Ubrany(path)
+    order, pairs, rows, wide = Rzad(body), seams(body), [], 0.0
+    for clip, frames in clips.items():
+        best = {}
+        for i, bones in enumerate(frames):
+            for low, high, off, at in order.worst(bones):
+                if off > best.get((low, high), (0, 0, 0))[0]:
+                    best[low, high] = off, i, at
+            p = body.posed(bones)[0]
+            wide = max(wide, float(np.linalg.norm(p[pairs[:, 0]] - p[pairs[:, 1]], axis=1).max()))
+        rows += [(clip, low, high, round(off * 100, 2), i, at) for (low, high), (off, i, at) in best.items()]
+    return rows, wide * 100
+
+
+def main():
+    args = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    args.add_argument('--pozy', required=True)
+    args.add_argument('files', nargs='+')
+    a = args.parse_args()
+    with open(a.pozy, encoding='utf-8') as fh:
+        poses = json.load(fh)
+    for path in a.files:
+        rows, wide = report(path, poses[path])
+        print(f'{os.path.basename(path)}: najszerszy szew {wide:.4f} cm')
+        for clip, low, high, cm, i, at in rows:
+            if cm > SHOWS * 100:
+                print(f'  {clip:<9} {low} nad {high}: {cm:.2f} cm, klatka {i}, {at}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

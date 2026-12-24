@@ -12,7 +12,10 @@ from panels import rims
 
 SIZE, DEEP, WIDE = 128, .05, 16  # pixels of the picture's side, metres its height covers, pixels of a role's column
 STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the seam itself
-SAFE, LID = .035, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
+CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
+ROUND = .40  # metres to each side in which an island of the skin has cloth
+UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
+SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
 
 
 def picture(colours, stitches):
@@ -54,9 +57,9 @@ def openings(elements, closed):
     return np.concatenate([q[:, 0], q.mean(1)])
 
 
-def hidden(p, t, n, cover, edge):
+def hidden(p, t, n, cover, edge, safe=SAFE):
     """Which triangles of (p, t), normals `n`, the elements `cover` hide: every corner and the middle has cloth straight over it, within
-    `LID`, and none lies nearer than `SAFE` to `edge`, the points where that cloth ends."""
+    `LID`, and none lies nearer than `safe` (one number, or one a point) to `edge`, the points where that cloth ends."""
     from scipy.spatial import cKDTree
     q, qt = np.concatenate([e.p for e in cover]), np.concatenate([e.t + o for e, o in zip(cover, np.cumsum([0] + [len(e.p) for e in cover]))])
     used = np.unique(t)
@@ -64,21 +67,44 @@ def hidden(p, t, n, cover, edge):
     ok = np.zeros(len(p), bool)
     ok[used] = near(p[used], n[used])
     if len(edge):
-        ok[used] &= cKDTree(edge).query(p[used])[0] > SAFE
+        far, k = cKDTree(edge).query(p[used])
+        ok[used] &= far > np.broadcast_to(safe, len(edge))[k]
     whole = ok[t].all(1)
     mid, way = p[t[whole]].mean(1), n[t[whole]].mean(1)
     whole[whole] = near(mid, way / (np.linalg.norm(way, axis=1, keepdims=True) + 1e-12))
     return whole
 
 
-def covered(x, way, q, qt):
-    """Whether the ray from each point along its normal meets the mesh within `LID`, or lies on its inner side."""
+def apart(p, t, edge, cover, safe=SAFE):
+    """Which of the triangles left lie in islands that come nowhere near an opening (`safe` metres from `edge`): folds of the skin, as between
+    the legs, whose own way out meets no cloth. An island counts when the cloth of `cover` stands on all four sides of each of its points."""
+    from panels import places
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    at = places(p)[t]
+    a, b = at[:, [0, 1]].ravel(), at[:, [1, 2]].ravel()
+    n = at.max() + 1
+    island = connected_components(coo_matrix((np.ones(len(a)), (a, b)), (n, n)), directed=False)[1][at[:, 0]]
+    from scipy.spatial import cKDTree
+    far, k = cKDTree(edge).query(p[t])
+    near = (far < np.broadcast_to(safe, len(edge))[k]).any(1)
+    out = ~np.isin(island, np.unique(island[near]))
+    q, qt = np.concatenate([e.p for e in cover]), np.concatenate([e.t + o for e, o in zip(cover, np.cumsum([0] + [len(e.p) for e in cover]))])
+    for k in np.unique(island[out]):
+        x = p[np.unique(t[island == k])]
+        if not all(covered(x, np.tile(np.array(way, float), (len(x), 1)), q, qt, ROUND).all() for way in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1))):
+            out[island == k] = False
+    return out
+
+
+def covered(x, way, q, qt, reach=LID):
+    """Whether the ray from each point along its normal meets the mesh within `reach`, or lies on its inner side."""
     out = np.zeros(len(x), bool)
     mid, size = q[qt].mean(1), np.linalg.norm(q[qt] - q[qt].mean(1, keepdims=True), axis=2).max(1).max()
     from scipy.spatial import cKDTree
     tree = cKDTree(mid)
     a, e1, e2 = q[qt[:, 0]], q[qt[:, 1]] - q[qt[:, 0]], q[qt[:, 2]] - q[qt[:, 0]]
-    for i, (o, d, close) in enumerate(zip(x, way, tree.query_ball_point(x + way * LID / 2, LID / 2 + size))):
+    for i, (o, d, close) in enumerate(zip(x, way, tree.query_ball_point(x + way * reach / 2, reach / 2 + size))):
         k = np.sort(np.array(close, int))
         if not len(k):
             continue
@@ -88,7 +114,7 @@ def covered(x, way, q, qt):
         s = o - a[k]
         c = np.cross(s, e1[k])
         u, v, far = (s * h).sum(1) * f, (c @ d) * f, (c * e2[k]).sum(1) * f
-        out[i] = ((f != 0) & (u >= 0) & (v >= 0) & (u + v <= 1) & (far > -.002) & (far < LID)).any()
+        out[i] = ((f != 0) & (u >= 0) & (v >= 0) & (u + v <= 1) & (far > -.002) & (far < reach)).any()
     return out
 
 
