@@ -23,11 +23,15 @@ from bodies import in_clips  # noqa: E402
 CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
 ORDER_CM, LAP_CM = .9, 3.2  # a lower layer ahead of a higher one, seen: measured .42; and the trousers in the middle of the lap in a deep crouch,
 # where the skirt goes in between the thighs: measured 2.93, one place, on no picture from the front
+PATCH_CM2 = 4.0  # of a lower layer or element seen in front of the cloth over it, from eight sides: measured 3.24 (the shoulder strap at the bib's corner), the trousers
+# before the apron 2.07; with the thighs' own weights, as the sheet had at first, 66
+LOOKED = {'stanie': 10, 'chod': 2, 'siad': 3, 'kucanie': 3}  # every which frame of a clip the patches are looked for in; of the run every one
 HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
 NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J_Bip_L_LowerArm', 0, .14), (-20, 0, 25), 230)}
 # where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 82 and 210 (nobu: the shoulder,
 # 25 cm down the sleeve, whose lining shows instead; the rest under 70), with a third of the margin 243 and 1361
 SEAM_CM = .001
+PLACED, COLLAR_CM = ('kieszen', 'listwa', 'guziki', 'klamra'), 1.5  # what lies on other cloth, and the furthest a collar's lower rim stands off the shirt
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
 FRAMES = {'stanie': 6, 'chod': 16, 'bieg': 3, 'siad': 2, 'kucanie': 3}  # the frame of each clip the cut is looked at in
 
@@ -106,6 +110,17 @@ class Sewn(Built):
                 self.assertGreater(np.percentile(room, 25), .8)  # measured .85 to .97; with six tenths of `basewear.ROOM` .69 to .78
                 self.assertTrue(.7 < np.median(room) < 2.5, np.median(room))
 
+    def test_the_small_elements_lie_on_the_cloth_not_in_it(self):
+        for name, path in self.cut.items():
+            body = gc.Ubrany(path)
+            low, high = (x * 100 for x in gc.collar_off(body))
+            print(f"{name:12} brzeg kołnierza {low:.2f}-{high:.2f} cm od koszuli; " + ', '.join(f'{k[0]}.{k[1]} {v:.2f}' for k, v in gc.standing_out(body, PLACED).items()))
+            with self.subTest(name, collar=(low, high)):
+                self.assertLess(high, COLLAR_CM)
+            for part, share in gc.standing_out(body, PLACED).items():
+                with self.subTest(name, part=part):
+                    self.assertGreater(share, .9)
+
     def test_the_triangles_and_the_materials_stay_in_their_limits(self):
         for name, path in self.cut.items():
             body = gc.Ubrany(path)
@@ -146,7 +161,7 @@ def look(job):
     whole, cut, clips = job
     rows, wide = gc.report(cut, clips)
     whole, cut = gc.Ubrany(whole), gc.Ubrany(cut)
-    return rows, wide, {k: gc.holes(whole, cut, clips and clips[k][FRAMES[k] % len(clips[k])] if k else None)[0] for k in (None, *FRAMES)}
+    return rows, wide, gc.widest(cut, clips, LOOKED), {k: gc.holes(whole, cut, clips and clips[k][FRAMES[k] % len(clips[k])] if k else None)[0] for k in (None, *FRAMES)}
 
 
 class Poses(Built):
@@ -159,20 +174,28 @@ class Poses(Built):
             cls.seen = dict(zip(cls.cut, pool.map(look, [(cls.whole[n], p, poses[p]) for n, p in cls.cut.items()])))
 
     def test_no_layer_comes_through_a_higher_one(self):
-        for name, (rows, _, _) in self.seen.items():
+        for name, (rows, *_) in self.seen.items():
             for clip, low, high, cm, frame, at in rows:
                 if cm > .1:
                     print(f'{name:12} {clip:8} {low} nad {high} {cm:.2f} cm, klatka {frame}, {at}')
                 with self.subTest(name=name, clip=clip, low=low, high=high, frame=frame, at=at):
                     self.assertLess(cm, LAP_CM if (clip, low, high) == ('kucanie', 'spodnie', 'fartuch') else ORDER_CM)
 
+    def test_no_lower_layer_shows_as_a_patch(self):
+        for name, (_, _, patches, _) in self.seen.items():
+            for clip, low, high, cm2, frame, turn in patches:
+                if cm2 > 2:
+                    print(f'{name:12} {clip:8} {low} przed {high} {cm2:.2f} cm2, klatka {frame}, obrót {turn}')
+                with self.subTest(name=name, clip=clip, low=low, high=high, frame=frame, turn=turn):
+                    self.assertLess(cm2, PATCH_CM2)
+
     def test_no_seam_opens(self):
-        for name, (_, wide, _) in self.seen.items():
+        for name, (_, wide, *_) in self.seen.items():
             with self.subTest(name):
                 self.assertLess(wide, SEAM_CM)
 
     def test_the_cut_shows_no_hole_from_any_side(self):
-        for name, (_, _, holes) in self.seen.items():
+        for name, (*_, holes) in self.seen.items():
             for clip, (px, turn, tilt) in holes.items():
                 if px > 10:
                     print(f'{name:12} {clip} wycięcie widać na {px} px, obrót {turn:.0f}, wysokość {tilt}')

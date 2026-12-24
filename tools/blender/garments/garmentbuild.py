@@ -124,6 +124,11 @@ def cut_away(who, sewn, body, whole):
     left = [t[~layers.apart(p, t, edge, tight, safe)] for t in left]
     for i, (_, made) in enumerate(sewn):  # of the cloth only what lies deep under a sheet that hangs from the chest: a skirt swings away from the legs
         bibs = [sheet(made_['przod']) for g, made_ in sewn[i + 1:] if g['warstwa'] >= 30]
+        if 'kolnierz' in made:
+            over = made['kolnierz']
+            for name in [k for k in ('przod', 'plecy', 'karczek') if k in made]:
+                e = made[name]
+                layers.compact(e, layers.hidden(e.p, e.t, e.n, [over], over.p[over.edge < .0015], layers.UNDER_COLLAR))
         for name, e in made.items():
             for lid in bibs:
                 deep = lid.p[(lid.edge <= .0011) | (lid.p[:, 1] < belt)]
@@ -132,9 +137,8 @@ def cut_away(who, sewn, body, whole):
 
 
 def sheet(e):
-    """The front of an apron: its first triangles, as far as they use the first half of its points."""
-    half = len(e.p) // 2
-    return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < half).all(1)], e.edge)
+    """The front of an apron."""
+    return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < tailor.face()).all(1)], e.edge)
 
 
 def softened(blob, body, who):
@@ -174,6 +178,7 @@ def dressed(card, garments, elements, base=None, whole=False, one=False):
         made = tailor.dress(who, g, elements, who.card, worn)
         sewn.append((g, made))
         worn += made.values()
+    layers.shaded(sewn)
     count = {g['klucz']: {n: len(e.t) for n, e in made.items()} for g, made in sewn}
     skins, left, said = cut_away(who, sewn, body, whole)
     said['skora']['zostalo'] = sum(map(len, left))

@@ -21,6 +21,7 @@ class Element:
     def __init__(self, name, role, p, n, w, t, edge=None):
         self.name, self.role, self.p, self.n, self.w, self.t = name, role, np.asarray(p, float), np.asarray(n, float), np.asarray(w, float), np.asarray(t, int)
         self.edge = np.full(len(self.p), 1.0) if edge is None else np.asarray(edge, float)
+        self.shade = np.zeros(len(self.p))  # 1 right under the edge of a higher piece of cloth, 0 in the open
 
     def turned_out(self):
         """The same piece with fresh normals, one a place."""
@@ -112,8 +113,33 @@ def cut_out(name, role, p, n, w, t, own):
     tri = tri.reshape(-1, 3)
     around = rims(tri)
     seams = np.concatenate([around[:, [0, 2]], around[:, [1, 0]]])
-    q = p[used]
-    return Element(name, role, q, n[used], w[used], tri, from_edges(q, tri, seams) if len(seams) else None)
+    e = Element(name, role, p[used], n[used], w[used], tri)
+    if len(seams):
+        opened(e, seams)
+        e.edge = from_edges(e.p, e.t, seams)
+    return e
+
+
+def opened(e, seams):
+    """Points added in the middle of the triangles whose three corners all lie on a seam: without one the whole triangle would be drawn as the seam's dark line."""
+    far, on = from_edges(e.p, e.t, seams), {tuple(sorted(x)) for x in seams.tolist()}
+    p, n, w, t = list(e.p), list(e.n), list(e.w), e.t.tolist()
+    for i in np.flatnonzero((far[e.t] < 1e-6).all(1)):
+        a, b, c = e.t[i].tolist()
+        inner = [x for x in ((a, b, c), (b, c, a), (c, a, b)) if tuple(sorted(x[:2])) not in on]
+        if tuple(t[i]) != (a, b, c) or not inner:
+            continue
+        a, b, c = max(inner, key=lambda x: np.linalg.norm(e.p[x[0]] - e.p[x[1]]))
+        other = next((j for j, x in enumerate(t) if j != i and a in x and b in x), None)
+        if other is None:
+            continue
+        new, x = len(p), t[other]
+        p, n, w = p + [(e.p[a] + e.p[b]) / 2], n + [(e.n[a] + e.n[b]) / np.linalg.norm(e.n[a] + e.n[b])], w + [(e.w[a] + e.w[b]) / 2]
+        t[i] = [a, new, c]
+        t += [[new, b, c], [new if v == a else v for v in x]]
+        t[other] = [new if v == b else v for v in x]
+    e.p, e.n, e.w, e.t = np.array(p), np.array(n), np.array(w), np.array(t)
+    e.shade = np.zeros(len(p))
 
 
 def four(w):

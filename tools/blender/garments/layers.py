@@ -1,7 +1,8 @@
 """The layers of a dressed figure (ADR-0132 E3e): what of them nobody sees is cut away, the rest goes into the file, apart or as one mesh.
 
 The drawing of the seams is one small picture, a column a role: down a column lie the first five centimetres from an edge, so a point's
-place in it is its distance from the nearest seam and a line of stitches runs along every edge at the same few millimetres.
+place in it is its distance from the nearest seam and a line of stitches runs along every edge at the same few millimetres. Across a column
+the cloth darkens: the game's light throws no shadow of a collar on a shirt, so a point near a higher piece lies nearer the dark side.
 """
 import io
 
@@ -11,23 +12,26 @@ from PIL import Image
 from panels import rims
 
 SIZE, DEEP, WIDE = 128, .05, 16  # pixels of the picture's side, metres its height covers, pixels of a role's column
+DARK, MARGIN, NEAR, FAR = .40, 2.5, .006, .040  # how dark the column's far side is, its plain pixels at each side, metres from a higher piece at which the shadow is whole and at which it ends
 STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the seam itself
 CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
 ROUND = .40  # metres to each side in which an island of the skin has cloth
 UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
+UNDER_COLLAR = .015  # the same under a collar's leaf, which lies close
 SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
 
 
 def picture(colours, stitches):
     """The PNG of the roles' columns; `colours` {role: '#rrggbb'}, `stitches` {role: mm from the edge or None}; (bytes, {role: column})."""
     out, columns = np.zeros((SIZE, SIZE, 3)), {}
+    dim = 1 - DARK * np.clip((np.arange(WIDE) + .5 - MARGIN) / (WIDE - 2 * MARGIN), 0, 1)
     deep = (np.arange(SIZE) + .5) / SIZE * DEEP
     for i, role in enumerate(sorted(colours)):
         base = np.array([int(colours[role][k:k + 2], 16) for k in (1, 3, 5)], float)
         tone = 1 - .38 * np.clip(1.5 - deep / SEAM, 0, 1)
         if stitches.get(role):
             tone = tone - .30 * np.clip(1.5 - np.abs(deep - stitches[role] / 1000) / STITCH * 2, 0, 1)
-        out[:, i * WIDE:(i + 1) * WIDE] = (base * tone[:, None])[:, None]
+        out[:, i * WIDE:(i + 1) * WIDE] = base * (tone[:, None] * dim)[..., None]
         columns[role] = i
     if len(colours) * WIDE > SIZE:
         raise ValueError(f'obrazek ma {SIZE // WIDE} kolumn, ról jest {len(colours)}')
@@ -38,8 +42,24 @@ def picture(colours, stitches):
 
 def drawn(e, columns):
     """The UVs of an element's points."""
-    u = np.full(len(e.p), (columns[e.role] + .5) * WIDE / SIZE)
+    u = (columns[e.role] * WIDE + MARGIN + e.shade * (WIDE - 2 * MARGIN)) / SIZE
     return np.column_stack([u, np.clip(e.edge / DEEP, .5 / SIZE, 1 - .5 / SIZE)])
+
+
+def shaded(sewn):
+    """Gives every element of the garments `sewn` = [(garment, {name: Element})] the shadow of the pieces that lie over it."""
+    from bodywarp import ss
+    from panels import lent
+    all_ = [(g['warstwa'] * 10 + UPON.get(n, 0), n, e) for g, made in sewn for n, e in made.items()]
+    for rank, n, e in all_:
+        for high, name, lid in all_:
+            if high > rank and name not in NO_SHADOW and not (n == 'przod' and name in ('szelka_L', 'szelka_R', 'troczek')):  # an apron's straps run under its sheet
+                e.shade = np.maximum(e.shade, ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
+
+
+UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': 1, 'szelka_L': 1, 'szelka_R': 1, 'guziki': 3, 'klamra': 3}
+# the elements that lie on others of their own garment, and how high
+NO_SHADOW = 'karczek', 'guziki', 'klamra'  # the yoke goes on as the shirt, the others are smaller than the cloth's net
 
 
 def openings(elements, closed):
@@ -121,5 +141,5 @@ def covered(x, way, q, qt, reach=LID):
 def compact(e, gone):
     """The element without the triangles `gone` and without the points nothing uses then."""
     used, t = np.unique(e.t[~gone], return_inverse=True)
-    e.p, e.n, e.w, e.edge, e.t = e.p[used], e.n[used], e.w[used], e.edge[used], t.reshape(-1, 3)
+    e.p, e.n, e.w, e.edge, e.shade, e.t = e.p[used], e.n[used], e.w[used], e.edge[used], e.shade[used], t.reshape(-1, 3)
     return e

@@ -21,21 +21,20 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..', 'characters')]
 import raster  # noqa: E402
 from clothcheck import mirrored, signed  # noqa: E402
 from glb import Glb  # noqa: E402
-from layers import covered  # noqa: E402
+from layers import UPON, covered  # noqa: E402
 from panels import places  # noqa: E402
 from pieces import unit  # noqa: E402
+from wearcut import nearest  # noqa: E402
 
 BODY = 1
 UNDER = .06  # metres: cloth further off than this does not lie over the place
 SHOWS = .001  # metres: less than this ahead of the cloth is under the picture's outline
-LOOKS = (0, 30, 60, 100, 180, 260, 300, 330)  # degrees round the figure `patches` looks from
+LOOKS = (0, 0), (30, 0), (60, 0), (100, 0), (180, 0), (260, 0), (300, 0), (330, 0), (0, 40), (180, 40)  # degrees round the figure and from above `patches` looks from
 PIXEL = .003  # metres of a pixel there
 TRIED = 60  # places of a pair looked at in a frame, deepest first
 _K = np.arange(96) + .5
 SPHERE = np.column_stack([np.sin(np.arccos(1 - _K / 48)) * np.cos(np.pi * (1 + 5 ** .5) * _K), 1 - _K / 48, np.sin(np.arccos(1 - _K / 48)) * np.sin(np.pi * (1 + 5 ** .5) * _K)])
 SKIN, SHOES, HEAD = 'skora', 'buty', 'glowa'
-UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': 1, 'szelka_L': 1, 'szelka_R': 1, 'guziki': 3, 'klamra': 3}
-# the elements that lie on others of their own garment, and how high
 
 
 class Ubrany:
@@ -126,7 +125,7 @@ def view(body, bones, turn, middle, half, size, own=None, head=True, tilt=0):
     p, _ = body.posed(bones)
     keep = np.flatnonzero(body.layer != HEAD) if own is None else np.flatnonzero(own)
     if own is None:  # the face's skin that is not the neck goes with the head
-        of_head = (body.w * (body.j == body.names.index('J_Bip_C_Head'))).sum(1) > .5
+        of_head = (body.w * np.isin(body.j, [i for i, n in enumerate(body.names) if 'Head' in n or 'Eye' in n])).sum(1) > .5
         neck = np.flatnonzero((body.layer == HEAD) & ~of_head[body.t].any(1))
         keep = np.concatenate([keep[~of_head[body.t[keep]].all(1)], neck])
     t, n = body.t[keep], smooth(body, p, keep)
@@ -227,7 +226,7 @@ def alike(near, away, n):
 
 
 def patches(body, bones, looks=LOOKS):
-    """{(low, high): (cm2, turn)}: the widest patch of a lower layer, or of a garment's lower element, an eye sees in front of the cloth that lay over it
+    """{(low, high): (cm2, (turn, height))}: the widest patch of a lower layer, or of a garment's lower element, an eye sees in front of the cloth that lay over it
     at rest. A pixel counts when the outer side of the higher one stands straight behind it, no further than `UNDER`."""
     p, _ = body.posed(bones)
     own = np.unique(body.t[~np.isin(body.layer, (SKIN, SHOES, HEAD))])
@@ -237,13 +236,13 @@ def patches(body, bones, looks=LOOKS):
     rank = np.array([body.order[k] if k != HEAD else 5 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
     label = np.array([f'{a}.{b}' if b in UPON else a for a, b in zip(body.layer, body.piece)])
     best = {}
-    for turn in looks:
-        toward = raster.axes(turn, 0)[2]
-        front, share = raster.shot(p, body.t, turn, middle, half, (side, side))
+    for look in looks:
+        toward = raster.axes(*look)[2]
+        front, share = raster.shot(p, body.t, look[0], middle, half, (side, side), look[1])
         depth = lambda k, s: np.einsum('nk,nkc->nc', s, p[body.t[k]]) @ toward
         for level in np.unique(rank[rank >= 1000]):
             lid = np.flatnonzero((rank == level) & (away @ toward > 0))
-            back, part = raster.shot(p, body.t[lid], turn, middle, half, (side, side))
+            back, part = raster.shot(p, body.t[lid], look[0], middle, half, (side, side), look[1])
             on = (front >= 0) & (back >= 0)
             on[on] = rank[front[on]] < level
             if not on.any():
@@ -259,8 +258,33 @@ def patches(body, bones, looks=LOOKS):
             for k in np.unique(label[low[lay]]):
                 key, cm2 = (k, label[high[0]]), float((label[low[lay]] == k).sum() * PIXEL ** 2 * 1e4)
                 if cm2 > best.get(key, (0, 0))[0]:
-                    best[key] = round(cm2, 2), turn
+                    best[key] = round(cm2, 2), look
     return best
+
+
+def standing_out(body, names):
+    """{(layer, element): the share of its own outline, from the front or from behind, that is it and not the cloth it lies on}: a pocket sunk into a shirt has none."""
+    out = {}
+    for layer, name in sorted({k for k in zip(body.layer.tolist(), body.piece.tolist()) if k[1] in names}):
+        lid = np.flatnonzero((body.layer == layer) & (body.piece == name))
+        own = np.flatnonzero((body.layer == layer) & (np.array([UPON.get(k, 0) for k in body.piece]) <= UPON.get(name, 0)))
+        x = body.p[body.t[lid]].reshape(-1, 3)
+        look = 0 if x[:, 2].mean() < 0 else 180, (x.max(0) + x.min(0)) / 2, np.ptp(x, axis=0)[:2].max() / 2 * 1.05, (300, 300)
+        alone, among = raster.shot(body.p, body.t[lid], *look)[0], raster.shot(body.p, body.t[own], *look)[0]
+        out[layer, name] = float((body.piece[own[among[alone >= 0]]] == name).mean())
+    return out
+
+
+def collar_off(body):
+    """(the least, the greatest) metres between the lower rim of the collar's leaf and the shirt under it, over the points that have it there."""
+    shirt = body.t[(body.layer == 'koszula') & np.isin(body.piece, ('przod', 'plecy', 'karczek'))]
+    leaf = np.unique(body.t[body.piece == 'kolnierz'])
+    x, middle = body.p[leaf], body.p[leaf].mean(0)
+    turn = np.arctan2(x[:, 0] - middle[0], x[:, 2] - middle[2])
+    low = np.array([leaf[own][np.argmin(body.p[leaf[own], 1])] for k in np.arange(-6, 6) if (own := np.abs((turn - k * np.pi / 6 + np.pi) % (2 * np.pi) - np.pi) < np.pi / 12).any()])
+    k, share = nearest(body.p[low], body.p, shirt)
+    far = np.linalg.norm(np.einsum('nk,nkc->nc', share, body.p[shirt[k]]) - body.p[low], axis=1)
+    return float(far.min()), float(far.max())
 
 
 def seams(body):
@@ -299,6 +323,17 @@ def holes(whole, cut, bones, turns=18, tilts=(-20, 0, 25), size=(220, 330), near
     return sorted(out, reverse=True)
 
 
+def widest(body, clips, steps=None):
+    """[(clip, low, high, cm2, frame, turn)]: `patches` of each clip's worst frame; `steps` {clip: every which frame}."""
+    best = {}
+    for clip, frames in [('spoczynek', [None]), *clips.items()]:
+        for i in range(0, len(frames), (steps or {}).get(clip, 1)):
+            for (low, high), (cm2, turn) in patches(body, frames[i]).items():
+                if cm2 > best.get((clip, low, high), (0,))[0]:
+                    best[clip, low, high] = cm2, i, turn
+    return [(*key, *row) for key, row in best.items()]
+
+
 def report(path, clips):
     """[(clip, low, high, cm, frame, the place at rest)] of the worst frame, and the widest seam in cm."""
     body = Ubrany(path)
@@ -328,6 +363,8 @@ def main():
         for clip, low, high, cm, i, at in rows:
             if cm > SHOWS * 100:
                 print(f'  {clip:<9} {low} nad {high}: {cm:.2f} cm, klatka {i}, {at}')
+        for clip, low, high, cm2, i, turn in sorted(widest(Ubrany(path), poses[path]), key=lambda r: -r[3])[:8]:
+            print(f'  {clip:<9} {low} przed {high}: {cm2:.2f} cm2, klatka {i}, obrót {turn}')
     return 0
 
 

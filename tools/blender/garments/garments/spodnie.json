@@ -40,8 +40,8 @@
     }
   ],
   "kolory": {
-    "bottom": "#23262d",
-    "skora_paska": "#3a3230",
+    "bottom": "#363d4f",
+    "skora_paska": "#5e4636",
     "metal": "#8f8878"
   },
   "limit_trojkatow": 1000,

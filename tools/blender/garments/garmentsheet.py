@@ -26,7 +26,7 @@ from garmentcheck import HEAD, SHOES, SKIN, Ubrany, view  # noqa: E402
 
 CELL = 300
 PLAIN = str.maketrans('ąćęłńóśźż', 'acelnoszz')  # the picture library's own letters have no others
-FRAMES = (('stanie', 6), ('chod', 8), ('bieg', 3), ('siad', 2), ('kucanie', 3))
+FRAMES = ('stanie', 6, 35), ('chod', 8, 35), ('bieg', 0, 35), ('bieg', 3, 35), ('bieg', 7, 35), ('bieg', 8, 0), ('bieg', 8, 180), ('siad', 2, 35), ('siad', 2, 180), ('kucanie', 3, 0), ('kucanie', 3, 180)  # clip, frame, turn
 
 
 def saved(rows, path):
@@ -50,6 +50,7 @@ def laid_out(card, garments, elements, base):
     for g in garments:
         made = tailor.dress(who, g, elements, who.card, worn)
         worn += made.values()
+        layers.shaded([(g, made)])
         stitch = {e.get('rola', elements[e['element']]['rola']): elements[e['element']]['szew'].get('sciegi_mm') for e in g['elementy']}
         png, columns = layers.picture(g['kolory'], stitch)
         pic = np.asarray(Image.open(io.BytesIO(png)).convert('RGB'), float)
@@ -111,10 +112,10 @@ def main():
         rows = []
         for (n, b), f in zip(bodies.items(), a.files):
             row = []
-            for clip, k in FRAMES:
+            for clip, k, turn in FRAMES:
                 bones = poses[f][clip][k % len(poses[f][clip])]
                 hips = np.array(bones['J_Bip_C_Hips']).reshape(4, 4)[3, :3] * [1, 1, b.posed(bones)[1]]
-                row.append((f'{n}: {clip} {k}', view(b, bones, 35, hips, .95, (CELL - 40, 340))))
+                row.append((f'{n}: {clip} {k}, {turn} st.', view(b, bones, turn, hips, .95, (CELL - 40, 340))))
             rows.append(row)
         saved(rows, os.path.join(a.out, 'pozy.png'))
     return 0

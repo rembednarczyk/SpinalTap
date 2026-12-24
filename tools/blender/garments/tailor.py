@@ -16,9 +16,11 @@ import collar  # noqa: E402
 from bodywarp import ss  # noqa: E402
 from wearcut import Obrys, crossing, evened, normals  # noqa: E402
 
-TUCK, UNDER_BELT, BLOUSE = .005, .030, .07  # metres the shirt lies inside the trousers, the hem's least depth under their edge, the height in which it comes in
+TUCK, UNDER_BELT, BLOUSE, HEM = .007, .030, .07, .026  # metres the shirt lies inside the trousers, the hem's least depth under their edge, the height in which it comes in, and the depth it is cut at once it hangs: the belt covers it whole
+FORK_HELD = .6  # the hips' share in the middle of the trousers' fork
+LEVEL = 30  # rounds that even the way the collar goes with the shirt under it, or its lower edge copies every crease
 ARMHOLE = .012  # metres the sleeve's seam lies out from the shoulder's joint
-STRAP_ROOM = .002  # metres between a strap and what it crosses
+STRAP_ROOM = .004  # metres between a strap and what it crosses
 NECK_CM = 9.0  # the furthest skin round the neck's axis that is still a neck, in the collar's centimetres
 YOKE_CM = 3.0  # how far into the shirt's neckline its height is read for a plain collar
 
@@ -33,6 +35,7 @@ class Postac:
         self.s = copy.copy(self.s0)
         self.s.p, self.s.at, self.s.y = field(self.s0.p), done.at, done.y
         self.legs, self.legs_t = basewear.trousers(self.s)
+        self.cut.trousers_w = held_fork(self)
         self.neck, self.belt = neck, self.legs[:, 1].max()
 
     def taken(self, q, near, out, w):
@@ -47,6 +50,13 @@ class Postac:
 
     def bone(self, name):
         return np.eye(len(self.names))[self.names.index(name)]
+
+
+def held_fork(who):
+    """The trousers' weights with the fork held by the hips: between two thighs that part it lagged behind both, and a black slit opened in the groin."""
+    p, hip = who.legs, who.s.at['UpperLeg'][1]
+    k = (FORK_HELD * ss(.055, 0, np.abs(p[:, 0])) * ss(hip - .20, hip - .12, p[:, 1]) * ss(hip + .05, hip - .03, p[:, 1]))[:, None]
+    return who.cut.trousers_w * (1 - k) + who.bone('J_Bip_C_Hips') * k
 
 
 class Kroj:
@@ -122,6 +132,10 @@ def parted(who, cut, out, w):
     k = w.shape[1]
     flat, t, rows = split(cut.p, cut.shirt_t, np.column_stack([w, out, cut.arm, cut.along]), seams(who.s0)[0])
     out, t, rows = split(rows[:, k:k + 3], t, np.column_stack([rows[:, :k], flat, rows[:, k + 3:]]), seams(who.s)[1])
+    hem = lambda p: p[:, 1] - who.belt + HEM
+    out, t, rows = split(out, t, rows, hem)
+    used, t = np.unique(t[hem(out)[t].min(1) > -1e-6], return_inverse=True)
+    out, rows, t = out[used], rows[used], t.reshape(-1, 3)
     cut.p, cut.arm, cut.along, cut.shirt_t = rows[:, k:k + 3], rows[:, k + 3], rows[:, k + 4], t
     return out, t, rows[:, :k]
 
@@ -150,7 +164,7 @@ def shirt(who, card, build):
         if kind == 'panel':
             made[entry['id']] = cut_out(entry['id'], element['rola'], out, n, w, t, own[entry.get('strona', element['klucz'])])
         elif kind == 'mankiet':
-            sleeve = made[entry['na']]
+            sleeve = made[entry['na']] = pieces.rounded(made[entry['na']], element['kroj']['boki'])
             s = 'L' if sleeve.p[:, 0].mean() < 0 else 'R'
             axis = pieces.unit((who.s.at['Hand'] - who.s.at['LowerArm']) * ([1, 1, 1] if s == 'L' else [-1, 1, 1]))
             made[entry['id']] = pieces.cuff(entry['id'], element['rola'], sleeve, axis, {**element['kroj'], 'grubosc_mm': element['grubosc_mm']})
@@ -244,7 +258,12 @@ def neck(who, cut, out, w, t, loop, name, element):
     full = np.linalg.norm(np.cross(p[tri[:, 1]] - p[tri[:, 0]], p[tri[:, 2]] - p[tri[:, 0]]), axis=1) > 1e-9
     used, tri = np.unique(tri[full], return_inverse=True)
     tri = tri.reshape(-1, 3)[:, ::-1]
+    at = who.place.world(p[used])
     on = who.taken(p[used], q, out, w)
+    if loop is None:
+        flat = at + evened(at, tri, on - at, LEVEL)
+        high, far = lent(flat, out, t, w), lambda x: (lambda place, n, _: ((x - place) * n).sum(1))(*lent(x, out, t, w))
+        on = flat + high[1] * np.maximum(far(on) - far(flat), 0)[:, None]  # even, and no nearer to the shirt than it was
     down = (uv[used, 1] * 1024 - collar.SWATCH[1] - 6) / (collar.SWATCH[3] - collar.SWATCH[1] - 12)
     made[name] = Element(name, element['rola'], on, placed(on, tri), four(lw[used]), tri, np.abs(1 - down) * .05)
     return made
@@ -306,13 +325,25 @@ def apron(who, card, build, worn):
         elif kind == 'kieszen':
             made[name] = pieces.on_net(name, role, sheet, *BIB, k)
         elif kind == 'pasek' and k['rodzaj'] == 'troczek':
-            made[name] = waist_strap(who, name, role, waist, k, pod, sheet)
+            made[name] = waist_strap(who, name, role, waist, k, pieces.Pod([*pod.elements, *(e for n, e in made.items() if n.startswith('szelka'))]), sheet)
         elif kind == 'pasek':
-            made[name] = shoulder_strap(who, name, role, 1 if entry['strona'] == 'R' else -1, top, waist, k, pod, card['fartuch_mm'][0][1] / 1000)
+            made[name] = shoulder_strap(who, name, role, 1 if entry['strona'] == 'R' else -1, top, waist, k, pieces.Pod([*pod.elements, *(e for n, e in made.items() if n.startswith('szelka'))]), card['fartuch_mm'][0][1] / 1000)
+            made[name] = pieces.joined(name, [made[name], pieces.tack(role, [strap_x(card, k, entry['strona']), top - TACK], sheet, k)])
         else:
-            strap = pieces.Pod([made[entry['na']]])
+            under = made[entry['na']]
+            strap = pieces.Pod([under])
+            tacks = [pieces.tack(under.role, [x, waist], under, k, 1) for x in (-CROSSED, CROSSED)]
+            half = np.abs(sheet.p[np.abs(sheet.p[:, 1] - waist) < .03][:, 0]).max()
+            made[entry['na']] = pieces.joined(under.name, [under, *tacks, *(pieces.tack(under.role, [x, waist], sheet, k) for x in (-half + TACK, half - TACK))])
             made[name] = pieces.buckle(name, role, strap.front([0], [waist], 1)[0], np.array([1.0, 0, 0]), strap, k)
     return made
+
+
+TACK, CROSSED = .020, .085  # metres from the sheet's edge to the middle of a strap's stitched end, and from the back's middle to where the straps meet the waist's
+
+
+def strap_x(card, k, side):
+    return (1 if side == 'R' else -1) * (card['fartuch_mm'][0][1] - k['szerokosc_mm'] * .7) / 1000
 
 
 def bib(who, name, role, card, k, pod):
@@ -323,40 +354,55 @@ def bib(who, name, role, card, k, pod):
     cloth = Obrys(pod.p, pod.t, low - .01, high + .005, None, lambda y, _: room, lambda way: .05 + 0 * way, lambda way: ss(.2, .7, -np.cos(way)))
     rows, cols = BIB
     lap = np.linspace(who.belt + .03, who.s.at['UpperLeg'][1] - .11, 8)  # rows lie closest where the lap folds the sheet
-    ys = np.concatenate([np.linspace(high, lap[0], 5)[:-1], lap[:-1], np.linspace(lap[-1], low, rows - 11)])
-    u = np.sin(np.linspace(-1, 1, cols) * np.pi / 2) * .35 + np.linspace(-1, 1, cols) * .65
+    ys = np.concatenate([[high], np.linspace(high - RING, lap[0], 4)[:-1], lap[:-1], np.linspace(lap[-1], low + RING, rows - 12), [low]])
+    u = np.linspace(-1, 1, cols - 2)
     fine = np.linspace(0, 1.9, 96)  # radians round from the front
     front, back = [], []
     for y in ys:
         half = np.interp(y, *outline.T)
         q = cloth.on(np.pi - fine, np.full(96, y))
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
-        way = np.interp(np.abs(u) * half, s, fine) * np.sign(u)
+        across = np.concatenate([[-half], u * (half - RING), [half]])
+        way = np.interp(np.abs(across), s, fine) * np.sign(across)
         front.append(cloth.on(np.pi + way, np.full(cols, y)))
     p = np.concatenate(front)
     t = pieces.outward(p, pieces.corners_open(rows, cols), np.tile([0, 0, -1.0], (len(p), 1)))
     w = hung_weights(who, p, t, pod)
     free = ss(who.belt - .01, who.belt - .07, p[:, 1])
-    p, w = drape.learnt(p, t, w, free, (who.legs, who.legs_t, who.cut.trousers_w), who.s.at, who.names, SWAY)
+    p, w = drape.learnt(p, t, w, free, (who.legs, who.legs_t, who.cut.trousers_w), who.s.at, who.names, SWAY, np.arange(rows * cols).reshape(rows, cols)[:, ::-1].ravel())
     n = placed(p, t)
-    back = p - n * thick
     walk = [*range(cols), *range(2 * cols - 1, rows * cols, cols), *range(rows * cols - 2, (rows - 1) * cols - 1, -1), *range((rows - 2) * cols, 0, -cols)]
+    grid = np.arange(len(p)).reshape(rows, cols)
+    inner = np.array([grid[min(max(k // cols, 1), rows - 2), min(max(k % cols, 1), cols - 2)] for k in walk])
+    edge = np.maximum(pieces.from_edges(p, t, np.column_stack([walk, np.roll(walk, -1)])), RING)
+    edge[np.concatenate([grid[1, 1:-1], grid[-2, 1:-1], grid[1:-1, 1], grid[1:-1, -2]])], edge[walk] = RING, 0
+    # behind it only the hem turned in: a whole second sheet came through the first in the folds of a lap
     m, total = len(walk), len(p)
-    seam = np.column_stack([walk, np.roll(walk, -1)])
-    edge = pieces.from_edges(p, t, seam)
-    skirt = np.concatenate([[[walk[i], walk[(i + 1) % m], total + walk[i]], [walk[(i + 1) % m], total + walk[(i + 1) % m], total + walk[i]]] for i in range(m)])
+    front, low, turned = np.array(walk), total + np.arange(m), total + m + np.arange(m)
+    strip = lambda a, b: np.concatenate([np.column_stack([a, np.roll(a, -1), b]), np.column_stack([np.roll(a, -1), np.roll(b, -1), b])])
     out = pieces.unit(p[walk] - (p[walk] * [0, 1, 1]).mean(0) * [0, 1, 1])
     out = pieces.unit(out - (out * n[walk]).sum(1)[:, None] * n[walk])
-    nf, nb = n.copy(), -n
-    nf[walk], nb[walk] = pieces.unit(n[walk] + .35 * out), pieces.unit(-n[walk] + .6 * out)
-    skirt = pieces.outward(np.concatenate([p, back]), skirt, np.concatenate([nf, nb]))
-    return Element(name, role, np.concatenate([p, back]), np.concatenate([nf, nb]), four(np.concatenate([w, w])), np.concatenate([t, t[:, ::-1] + total, skirt]), np.concatenate([edge, edge]))
+    q = np.concatenate([p, p[walk] - n[walk] * thick, p[inner] - n[inner] * UNDER_SHEET])
+    nn = np.concatenate([n, pieces.unit(-n[walk] + .6 * out), -n[inner]])
+    nn[walk] = pieces.unit(n[walk] + .35 * out)
+    hem = np.concatenate([strip(front, low), strip(low, turned)])
+    full = np.linalg.norm(np.cross(q[hem[:, 1]] - q[hem[:, 0]], q[hem[:, 2]] - q[hem[:, 0]]), axis=1) > 1e-9
+    hem = pieces.outward(q, hem[full], np.concatenate([np.zeros((total, 3)), nn[total:]]))
+    return Element(name, role, q, nn, four(np.concatenate([w, w[walk], w[inner]])), np.concatenate([t, hem]), np.concatenate([edge, np.zeros(m), np.full(m, .0024)]))
 
 
-BIB = 15, 13  # rows and columns of the sheet's net
+UNDER_SHEET = .001  # metres the turned-in hem's inner edge lies behind the sheet
+
+
+def face():
+    """How many of an apron sheet's points, the first ones, are its front."""
+    return BIB[0] * BIB[1]
+
+
+BIB, RING = (16, 13), .012  # rows and columns of the sheet's net, and metres from its edge to the ring of points inside it: the seams are drawn between the two
 APRON_ACROSS, THIGH_FROM = .10, .07  # metres each side of the middle over which the skirt passes from one thigh to the other, and from the middle to where a thigh's own cloth is asked
 SOFT = 6  # rounds the skirt's weights are evened
-SWAY = .020  # metres the skirt is learnt to keep off the trousers: they bulge between its points
+SWAY = .022  # metres the skirt is learnt to keep off the trousers: they bulge between its points
 
 
 def hung_weights(who, p, t, pod):
@@ -374,7 +420,7 @@ def waist_strap(who, name, role, y, k, pod, sheet):
     """The strap round the back at the height `y`, from one edge of the sheet to the other, its ends under it."""
     wide = k['szerokosc_mm'] / 1000
     cloth = Obrys(pod.p, pod.t, y - wide, y + wide, None, lambda *_: STRAP_ROOM, lambda way: 0 * way)
-    row = sheet.p[:len(sheet.p) // 2]
+    row = sheet.p[:face()]
     row = row[np.abs(row[:, 1] - y) < .03]
     end = np.abs(cloth.way(row)).min() + .06
     ways = np.linspace(-end, end, 25)
@@ -386,8 +432,8 @@ def shoulder_strap(who, name, role, side, top, waist, k, pod, half):
     """A strap from the bib's corner over the shoulder and across the back to the waist on the other side."""
     arm, wide = who.s.at['UpperArm'], k['szerokosc_mm'] / 1000
     core = np.array([0, arm[1] - .16, arm[2] + .01])
-    x = side * (half - wide * .6)
-    stops = np.array([[x, top - .03, -.13], [side * abs(arm[0]) * .74, arm[1] + .04, arm[2] + .005], [side * .035, arm[1] - .09, .12], [-side * .085, waist + .005, .11]])
+    x = side * (half - wide * .7)
+    stops = np.array([[x, top - .03, -.13], [side * abs(arm[0]) * .74, arm[1] + .04, arm[2] + .005], [side * .035, arm[1] - .09, .12], [-side * CROSSED, waist + .005, .11]])
     stops[0], stops[3] = pod.front([x], [top - .03])[0], pod.front([stops[3, 0]], [waist], 1)[0]
     way = pieces.unit(stops - core)
     steps, ways = (7, 7, 9), []

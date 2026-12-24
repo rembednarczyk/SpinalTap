@@ -13,9 +13,10 @@ STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d
 # degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat
 STAGES, ROUNDS, FALL = 10, 12, .0012  # the way into a step, the rounds in each part of it, metres a round the cloth falls
 BONES = 'J_Bip_C_Hips', 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg', 'J_Bip_L_LowerLeg', 'J_Bip_R_LowerLeg'
-LEARN, PRESS, STAY = 40, 1.4, 2.0  # rounds of the learning, how much more a sunk place counts each time, how firmly the sheet keeps its shape at rest
+LEARN, PRESS, STAY = 40, 1.4, (2, 10, 2)  # rounds of the learning, how much more a sunk place counts each time, how firmly the sheet keeps its shape at rest, along x, y, z: its hem stays level
 SMOOTH = 2, 4  # rounds the weights and the way the sheet moved at rest are evened each time
 KEEP = .05  # how much a point's weights hold to those it came with, in metres of a wrong place a whole share is worth
+STIFF = .85  # of the way between two points two threads apart that is left when the sheet folds there
 CLOSE = .05  # metres under the surface from which a point is still put out of the trousers
 
 
@@ -62,10 +63,21 @@ def threads(p, t):
     return a, np.linalg.norm(p[a[:, 0]] - p[a[:, 1]], axis=1)
 
 
+def folds(a, p):
+    """(pairs of points two threads apart, their distance): canvas does not fold tighter than `STIFF` of it."""
+    near = [set() for _ in p]
+    for i, j in a.tolist():
+        near[i].add(j)
+        near[j].add(i)
+    b = np.array(sorted({(i, k) for i, own in enumerate(near) for j in own for k in near[j] if k > i and k not in own}))
+    return b, np.linalg.norm(p[b[:, 0]] - p[b[:, 1]], axis=1)
+
+
 def hung(p, t, w, free, under, at, names, step, room):
     """Where the sheet lies in a step; `free`: 0 at the points held as their weights `w` say, 1 where it hangs; `under` = (points, triangles, weights)."""
     a, long = threads(p, t)
-    count = np.bincount(a.ravel(), minlength=len(p))[:, None]
+    b, wide = folds(a, p)
+    count, crowd = (np.bincount(k.ravel(), minlength=len(p)).clip(1)[:, None] for k in (a, b))
     last = x = p
     for stage in range(1, STAGES + 1):
         pose = bones(at, names, step, stage / STAGES)
@@ -82,14 +94,21 @@ def hung(p, t, w, free, under, at, names, step, room):
                 np.add.at(push, a[:, 0], pull)
                 np.add.at(push, a[:, 1], -pull)
                 x = x + free[:, None] * push / count * 2.4
+                d = x[b[:, 1]] - x[b[:, 0]]
+                far = np.linalg.norm(d, axis=1)
+                pull = d * (np.minimum(far - STIFF * wide, 0) / (far + 1e-12) / 2)[:, None]
+                push = np.zeros_like(x)
+                np.add.at(push, b[:, 0], pull)
+                np.add.at(push, b[:, 1], -pull)
+                x = x + free[:, None] * push / crowd * 1.2
             x = x + free[:, None] * off(x, body, under[1], room)
             x = held + free[:, None] * (x - held)
     return x
 
 
-def learnt(p, t, w, free, under, at, names, room, steps=STEPS):
+def learnt(p, t, w, free, under, at, names, room, other, steps=STEPS):
     """(points, weights) of the sheet, learnt from where it lies in each of the `steps`. Where the bones cannot follow all of them, the places in
-    which it would sink into the trousers come first (`PRESS`), and what is left of them moves the sheet itself, a little (`STAY`)."""
+    which it would sink into the trousers come first (`PRESS`), and what is left of them moves the sheet itself, a little (`STAY`). `other`: the number of each point's fellow on the other side: both sides learn alike."""
     from scipy.optimize import nnls
     own = [names.index(n) for n in BONES]
     poses = [bones(at, names, s) for s in steps]
@@ -105,12 +124,14 @@ def learnt(p, t, w, free, under, at, names, room, steps=STEPS):
             m = np.concatenate([m, KEEP * np.eye(len(own)), 100 * np.ones((1, len(own)))])
             got = nnls(m, np.concatenate([(wish[:, i] * press[:, i, None]).ravel(), KEEP * some[i], [100.0]]))[0]
             some[i] = got / got.sum()
+        some = (some + some[other][:, [0, 2, 1, 4, 3]]) / 2
         some = np.where(free[:, None] > 0, evened(p, t, some, SMOOTH[0]), some)
         blend = np.einsum('nb,sbjk->snjk', some, turn)
         rest = wish - np.einsum('nb,sbj->snj', some, shift)
         k = press[..., None, None]
-        left = np.einsum('snji,snjk->nik', blend * k, blend * k) + STAY * np.eye(3)
-        q = np.linalg.solve(left, (np.einsum('snji,snj->ni', blend * k, rest * press[..., None]) + STAY * p)[..., None])[..., 0]
+        left = np.einsum('snji,snjk->nik', blend * k, blend * k) + np.diag(STAY)
+        q = np.linalg.solve(left, (np.einsum('snji,snj->ni', blend * k, rest * press[..., None]) + np.array(STAY) * p)[..., None])[..., 0]
+        q = p + (q - p + (q - p)[other] * [-1, 1, 1]) / 2
         q = p + free[:, None] * evened(p, t, q - p, SMOOTH[1])
         for s, body in enumerate(bodies):
             x = np.einsum('nij,nj->ni', blend[s], q) + some @ shift[s]

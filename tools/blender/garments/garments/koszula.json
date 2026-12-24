@@ -110,8 +110,8 @@
     }
   ],
   "kolory": {
-    "top": "#3f5558",
-    "kolnierz": "#354a4d",
+    "top": "#4c686c",
+    "kolnierz": "#62807f",
     "guzik": "#c9bda4"
   },
   "limit_trojkatow": 4800,

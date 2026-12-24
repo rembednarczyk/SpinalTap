@@ -25,7 +25,7 @@
       "kroj": {
         "srodek_mm": [
           0,
-          900
+          910
         ],
         "rozmiar_mm": [
           200,
@@ -33,6 +33,8 @@
         ],
         "sciecie_mm": 0
       },
+      "luz_mm": 3,
+      "grubosc_mm": 5,
       "rola": "fartuch"
     },
     {

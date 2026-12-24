@@ -5,8 +5,12 @@ as the point of the shirt it lies on, so the layers stay in order in every pose.
 """
 import numpy as np
 
-from panels import Element, cast, four, from_edges, lent, loops, rims
+from scipy.spatial import cKDTree
 
+from panels import Element, cast, four, from_edges, lent, loops, rims
+from wearcut import cleared
+
+LIFT = .006  # metres a strap is raised at most over a bulge between its points
 UNDER = .0015  # metres an edge that lies on other cloth is sunk into it, so nothing gapes there
 
 
@@ -16,7 +20,7 @@ class Pod:
     def __init__(self, elements):
         at = np.cumsum([0] + [len(e.p) for e in elements])
         self.p, self.w = np.concatenate([e.p for e in elements]), np.concatenate([e.w for e in elements])
-        self.t = np.concatenate([e.t + o for e, o in zip(elements, at)])
+        self.t, self.elements = np.concatenate([e.t + o for e, o in zip(elements, at)]), list(elements)
 
     def under(self, q):
         """(the nearest place, its normal, its weights) of the points."""
@@ -80,8 +84,48 @@ def ribbon(name, role, path, up, wide, thick, pod, closed=False, ends=(True, Tru
         caps = [[k, k + m, k + 3 * m, k + 4 * m] for k, on in zip((0, m - 1), ends) if on]
         t = np.concatenate([t] + [c if (np.cross(p[c[0][1]] - p[c[0][0]], p[c[0][2]] - p[c[0][0]]) @ way) > 0 else c[:, ::-1]
                                   for q, way in zip(caps, (path[0] - path[1], path[-1] - path[-2])) for c in [np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]]])]])
+    top = t[((t >= m) & (t < 4 * m)).all(1)]  # between two of its points the cloth may still bulge: a seam over the shoulder did
+    here = pod.t[cKDTree(path).query(pod.p)[0][pod.t].max(1) < wide + .02]
+    if len(here):
+        push = cleared(p, top, pod.p, here, thick / 2)[m:4 * m] - p[m:4 * m]
+        far_ = np.linalg.norm(push, axis=1).reshape(3, m).max(0)  # the strip goes up whole, with a soft way there, and never by more than `LIFT`
+        far_ = np.minimum(np.maximum(far_, np.convolve(np.pad(far_, 1, mode='edge'), [.5, 0, .5], 'valid')), LIFT)
+        p[m:4 * m] += np.tile(unit(up) * far_[:, None], (3, 1))
     edge = np.repeat([0, .001, wide / 2, .001, 0], m)
     return Element(name, role, p, n, four(pod.under(p)[2]), t, edge)
+
+
+def tack(role, at, on, card, way=-1):
+    """The square a strap is sewn down with: at (x, y) of the front (`way` -1) or the back of the element `on`, its stitches a square in it."""
+    pod, half = Pod([on]), card['szerokosc_mm'] / 2000 if 'szerokosc_mm' in card else .013
+    q, up, _ = pod.under(pod.front([at[0]], [at[1]], way))
+    e = solid('zeszycie', role, q[0], up[0], unit(np.array([0, 1.0, 0]) - up[0][1] * up[0]), [(half, half, -UNDER), (half, half, TACK_HIGH)], 4, pod)
+    e.edge = np.concatenate([np.zeros(4), np.full(4, .0024), [half]])
+    return e
+
+
+TACK_HIGH = .0025  # metres
+
+
+def rounded(sleeve, sides):
+    """The sleeve with its open end cut into `sides` equal-looking sides: the skin's net has some twelve there, and a cuff on it looks like a nut."""
+    end = max(loops(sleeve.t), key=lambda r: np.abs(sleeve.p[r, 0]).mean())
+    p, n, w, edge, t, walk = sleeve.p, sleeve.n, sleeve.w, sleeve.edge, sleeve.t.tolist(), list(end)
+    core = p[walk].mean(0)
+    while len(walk) < sides:
+        long = [np.linalg.norm(p[a] - p[b]) for a, b in zip(walk, walk[1:] + walk[:1])]
+        i = int(np.argmax(long))
+        a, b = walk[i], walk[(i + 1) % len(walk)]
+        mid = (p[a] + p[b]) / 2
+        mid = core + unit(mid - core) * (np.linalg.norm(p[a] - core) + np.linalg.norm(p[b] - core)) / 2
+        k = next(j for j, x in enumerate(t) if a in x and b in x)
+        new, tri = len(p), t[k]
+        t[k], other = [new if v == b else v for v in tri], [new if v == a else v for v in tri]
+        t.append(other)
+        p, n, w = (np.concatenate([x, [y]]) for x, y in ((p, mid), (n, unit(n[a] + n[b])), (w, (w[a] + w[b]) / 2)))
+        edge = np.append(edge, 0)
+        walk.insert(i + 1, new)
+    return Element(sleeve.name, sleeve.role, p, n, w, np.array(t), edge)
 
 
 def cuff(name, role, sleeve, axis, card):
@@ -149,8 +193,11 @@ def on_net(name, role, sheet, rows, cols, card):
     i0, i1 = (int(np.abs(p[:, cols // 2, 1] - v).argmin()) for v in (y + h / 2, y - h / 2))
     side = [int(np.abs(p[(i0 + i1) // 2, :, 0] + x - v).argmin()) for v in (-w / 2, w / 2)]
     j0, j1 = min(side), max(side)
+    under = np.zeros(len(sheet.p), bool)
+    under[(np.arange(i0, i1 + 1)[:, None] * cols + np.arange(j0, j1 + 1)).ravel()] = True
+    sheet.t = sheet.t[~under[sheet.t].all(1)]  # what the pocket hides of the sheet goes: in the fold of a lap it would come through
     at, up, own = (a[i0:i1 + 1, j0:j1 + 1].reshape(-1, a.shape[2]) for a in (p, n, sets))
-    return raised(name, role, at, up, np.full(len(at), card['grubosc_mm'] / 1000), i1 - i0 + 1, j1 - j0 + 1, lambda _, walk: np.concatenate([own, own[walk]]))
+    return raised(name, role, at, up, card['grubosc_mm'] / 1000 + card['luz_mm'] / 1000 * np.outer(np.sin(np.linspace(0, np.pi, i1 - i0 + 1)), np.sin(np.linspace(0, np.pi, j1 - j0 + 1))).ravel(), i1 - i0 + 1, j1 - j0 + 1, lambda _, walk: np.concatenate([own, own[walk]]))
 
 
 def pocket(name, role, pod, card):
@@ -160,7 +207,11 @@ def pocket(name, role, pod, card):
     def corners(u, v):
         edge = np.abs(2 * u - 1)
         return -x + w * (u - .5), y + h / 2 - v * (h - cut * edge ** 2)
-    return patch(name, role, corners, 5, 5, pod, card)
+    e = patch(name, role, corners, 5, 5, pod, card)
+    top = e.t[(e.t < 25).all(1)]  # over a bust the shirt bulges between the pocket's points
+    here = pod.t[(np.abs(pod.p[pod.t][:, :, :2] - e.p[:25, :2].mean(0)) < np.array([w, h]) / 2 + .01).all((1, 2)) & (pod.p[pod.t][:, :, 2] < e.p[:25, 2].max()).all(1)]
+    e.p[:25] = cleared(e.p, top, pod.p, here, .002)[:25]
+    return e
 
 
 def solid(name, role, at, up, along, bands, sides, pod, hole=False):
