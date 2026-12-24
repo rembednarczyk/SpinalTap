@@ -11,13 +11,13 @@ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
-import { footUnder, levelToes, plantFeet, standOn } from "./ground";
+import { footUnder, levelToes, plantFeet, standOn, turnOverFeet } from "./ground";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { easeCutBlow } from "./cut-blow";
+import { easeCuts } from "./cut-blow";
 import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
@@ -185,8 +185,8 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
   return x;
 };
 
-/** A flinch that jumped up since the last frame starts the hit reaction, as hard as the jump. */
-const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
+/** A flinch that jumped up since the last frame starts the hit reaction, as hard as the jump; `feet`, how far it stands on them. */
+const poseHit = (rig: CharacterRig, s: BodyState, dt: number, feet: number): number => {
   const jump = rig.flinch - s.flinch;
   s.flinch = rig.flinch;
   const fresh = takeStagger(rig);
@@ -205,7 +205,7 @@ const poseHit = (rig: CharacterRig, s: BodyState, dt: number): number => {
   }
   const f = punch ? punch.frame : sampleBody(BODY_CLIPS.hit, s.hit, false);
   const k = s.hitAmount * (punch ? punch.fade : 1);
-  const x = turnAboutHips(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(rig.body)), 1, f.hips.scale(k));
+  const x = turnOverFeet(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(rig.body)), f.hips.scale(k), feet);
   turnTowards(rig.head, Quaternion.Slerp(Quaternion.Identity(), f.head, k).multiply(rotationOf(rig.head)), 1);
   return x;
 };
@@ -286,23 +286,23 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   return x;
 };
 
-/** A move from its first frame (a shot's kick, a reload): the torso and the head turn about the hips, `k` of the way. */
-const layMove = (rig: CharacterRig, f: BodyFrame, k: number): number => {
-  const x = turnAboutHips(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(rig.body)), 1, f.hips.scale(k));
+/** A move from its first frame (a shot's kick, a reload): the torso and the head turn about the hips, `k` of the way, over the feet (`feet` as in `poseHit`). */
+const layMove = (rig: CharacterRig, f: BodyFrame, k: number, feet: number): number => {
+  const x = turnOverFeet(rig, Quaternion.Slerp(Quaternion.Identity(), f.chest, k).multiply(rotationOf(rig.body)), f.hips.scale(k), feet);
   turnTowards(rig.head, Quaternion.Slerp(Quaternion.Identity(), f.head, k).multiply(rotationOf(rig.head)), 1);
   return x;
 };
 
 /** A shot's kick (`recoil.ts`): the torso and the head jolt back about the hips. */
-const poseRecoil = (rig: CharacterRig, dt: number): number => {
+const poseRecoil = (rig: CharacterRig, dt: number, feet: number): number => {
   const kick = stepRecoil(rig, dt);
-  return kick ? layMove(rig, kick.frame, kick.amount) : 0;
+  return kick ? layMove(rig, kick.frame, kick.amount, feet) : 0;
 };
 
 /** A reload (`weapon-clips.ts`): the torso bends over the gun and the head looks down at it. */
-const poseReload = (rig: CharacterRig, dt: number): number => {
+const poseReload = (rig: CharacterRig, dt: number, feet: number): number => {
   const r = reloadFrame(rig, dt);
-  return r ? layMove(rig, r.frame, r.w) : 0;
+  return r ? layMove(rig, r.frame, r.w, feet) : 0;
 };
 
 /**
@@ -339,12 +339,12 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const feet = upright(rig, whole);
   Vector3.UpReadOnly.rotateByQuaternionToRef(rotationOf(rig.body), stood);
   const shift = alive
-    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  s.shift = shift + easeCutBlow(rig, dt);
+  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0);
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
   if (alive) levelToes(rig, s.onFeet * feet);
 };

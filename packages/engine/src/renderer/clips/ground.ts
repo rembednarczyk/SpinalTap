@@ -4,7 +4,7 @@ import type { CharacterRig } from "../character-rig";
 import { type Soles, solesOf } from "../soles";
 import { turnToes } from "../toes-up";
 import { turnTowards } from "./leg-pose";
-import { rotationOf } from "./pose-lay";
+import { keepLegs, rotationOf, turnAboutHips } from "./pose-lay";
 
 /*
  * The figure's feet on the ground under the clips laid on it. A clip gives the hips' way and the legs'
@@ -93,6 +93,14 @@ export const fullDrop = (rig: CharacterRig): number => rig.legL.position.y * (1 
 
 const legsOf = (rig: CharacterRig) => [[rig.legL, rig.kneeL], [rig.legR, rig.kneeR]] as const;
 
+/** Where the ankle is, in the root's frame. */
+const ankleOf = (rig: CharacterRig, side: 0 | 1): Vector3 => {
+  const [thigh, knee] = legsOf(rig)[side];
+  const { hip, thigh: long, shin } = solesOf(rig).feet[side];
+  const at = shin.applyRotationQuaternion(rotationOf(knee)).addInPlaceFromFloats(0, -long, 0);
+  return at.applyRotationQuaternionInPlace(rotationOf(thigh)).addInPlace(hip).applyRotationQuaternionInPlace(rotationOf(rig.body)).addInPlace(rig.body.position);
+};
+
 /**
  * Turns a thigh and a shin so that the ankle is `by` off where it was, in the root's frame, and the
  * knee stays on its side. A leg too short for it is straight.
@@ -131,6 +139,23 @@ export const plantFeet = (rig: CharacterRig, before: number, w: number): void =>
   moveAnkle(rig, 0, lift);
   moveAnkle(rig, 1, lift);
   rig.body.position.y += Math.min(0, footUnder(rig) - under);
+};
+
+/**
+ * Turns the torso to `q` about the hips and moves them by `by` (`turnAboutHips`) over ankles that stay
+ * where they are, `w` of the way: turned with it, the legs of a figure that was hit went 2-17 cm into
+ * the floor (G-2058, G-2063). Returns the hips' sideways shift.
+ */
+export const turnOverFeet = (rig: CharacterRig, q: Quaternion, by: Vector3, w: number): number => {
+  if (w < 1e-3) return turnAboutHips(rig, q, 1, by);
+  const [under, before, left, right] = [footUnder(rig), rotationOf(rig.body).clone(), ankleOf(rig, 0), ankleOf(rig, 1)];
+  const x = turnAboutHips(rig, q, 1, by);
+  keepLegs(rig, before, w);
+  moveAnkle(rig, 0, left.subtractInPlace(ankleOf(rig, 0)).scaleInPlace(w));
+  moveAnkle(rig, 1, right.subtractInPlace(ankleOf(rig, 1)).scaleInPlace(w));
+  // Hips thrown further than the legs reach come down.
+  rig.body.position.y += Math.min(0, footUnder(rig) - under) * w;
+  return x;
 };
 
 /**

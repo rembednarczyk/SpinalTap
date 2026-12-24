@@ -4,6 +4,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { footUnder, plantFeet } from "./ground";
 import { kneelLegs } from "./kneel-legs";
 import { RIG_LEG } from "./leg-pose";
 import { figureSeed, layPose, rotationOf } from "./pose-lay";
@@ -170,6 +171,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
     return 0;
   }
   const stands = b.position.y - asideY;
+  const under = f.kneel < 1 ? footUnder(rig) : 0;
   // The clip's height (and none of the crouch's shift ahead) in place of the procedural crouch's.
   b.position.y += (asideY - b.position.y) * s.w;
   b.position.z += (asideZ - b.position.z) * s.w;
@@ -185,6 +187,8 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   // Not so what the idle itself has them down by, bent over a wound: it shows as the rise eases out.
   s.down = Math.max(crouch, Math.min(1, Math.max(0, (s.shown - stands * (1 - s.w)) / fullCrouchDrop(rig))));
   kneelLegs(rig, s.w * f.kneel * f.kneel);
+  // Between standing and the knee neither the clip's legs nor the kneel's reach the ground just so (G-2058); down on it the kneel's do.
+  if (f.kneel < 1) plantFeet(rig, under, s.w);
   return x;
 };
 
