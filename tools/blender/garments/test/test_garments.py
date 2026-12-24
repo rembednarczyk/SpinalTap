@@ -28,7 +28,7 @@ PATCH_CM2 = 4.0  # of a lower layer or element seen in front of the cloth over i
 LOOKED = {'stanie': 10, 'chod': 2, 'siad': 3, 'kucanie': 3}  # every which frame of a clip the patches are looked for in; of the run every one
 HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
 NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J_Bip_L_LowerArm', 0, .14), (-20, 0, 25), 230)}
-# where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 66 and 222 (nobu: the shoulder,
+# where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 82 and 210 (nobu: the shoulder,
 # 25 cm down the sleeve, whose lining shows instead; the rest under 70), with a third of the margin 243 and 1361
 SEAM_CM = .001
 LINING_CM2, LINING_HALF = 3.7, 2.4  # the trousers' inner side seen in a gap at their fork in a crouch: of any figure, and of half of them

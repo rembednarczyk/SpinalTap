@@ -5,7 +5,6 @@ the trousers. `learnt` then gives each point the weights of the hips, the thighs
 """
 import numpy as np
 
-from bodywarp import ss
 from wearcut import evened, nearest, normals
 
 HALF = (55, 30, 8, 40, 35), (48, -12, 3, 25, 25), (42, -24, 3, 22, 40), (53, -14, 4, 80, 20), (30, 35, 1, 110, 55), (98, 3, 17, 83, 82)

@@ -14,7 +14,7 @@ from panels import rims
 SIZE, DEEP, WIDE = 128, .05, 16  # pixels of the picture's side, metres its height covers, pixels of a role's column
 DARK, MARGIN, NEAR, FAR = .40, 2.5, .006, .040  # how dark the column's far side is, its plain pixels at each side, metres from a higher piece at which the shadow is whole and at which it ends
 STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the seam itself
-CUFF, LEG = .20, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
+CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
 ROUND = .40  # metres to each side in which an island of the skin has cloth
 UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
 SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it

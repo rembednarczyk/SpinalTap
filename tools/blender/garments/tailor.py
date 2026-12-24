@@ -22,7 +22,6 @@ LEVEL = 30  # rounds that even the way the collar goes with the shirt under it, 
 ARMHOLE = .012  # metres the sleeve's seam lies out from the shoulder's joint
 STRAP_ROOM = .004  # metres between a strap and what it crosses
 NECK_CM = 9.0  # the furthest skin round the neck's axis that is still a neck, in the collar's centimetres
-YOKE_CM = 3.0  # how far into the shirt's neckline its height is read for a plain collar
 
 
 class Postac:

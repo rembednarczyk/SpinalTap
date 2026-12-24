@@ -150,14 +150,6 @@ def four(w):
     return w / w.sum(1, keepdims=True)
 
 
-def shared(a, b, near=1e-4):
-    """Pairs (point of a, point of b) that lie in one place."""
-    from scipy.spatial import cKDTree
-    far, k = cKDTree(b.p).query(a.p)
-    own = np.flatnonzero(far < near)
-    return np.column_stack([own, k[own]])
-
-
 def sewn(elements, least=3):
     """Every place several elements share given one point, one normal and one set of weights; `elements` in place."""
     from scipy.spatial import cKDTree
