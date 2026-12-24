@@ -123,7 +123,7 @@
       "nazwa": "obroty bez rysowania poza procesorem",
       "plik": "packages/engine/src/perf/frame-cost.ts",
       "tekst": "    if (!this.drew) return;",
-      "zamiana": "    if (!this.drew) return void (this.cpu = 0);"
+      "zamiana": "    if (!this.drew) return void (this.split.take(), (this.before = 0));"
     },
     {
       "nazwa": "bufor geometrii rysuje się raz",
@@ -486,10 +486,10 @@
       "zamiana": ""
     },
     {
-      "nazwa": "przerwany obrót zostaje otwarty",
+      "nazwa": "czas między obrotami liczony stronie",
       "plik": "packages/engine/src/perf/frame-work.ts",
-      "tekst": "this.open.splice(0, Infinity, \"other\");",
-      "zamiana": "this.open.push(\"other\");"
+      "tekst": "    this.from = this.clock();\n",
+      "zamiana": ""
     },
     {
       "nazwa": "wyjątek nie zamyka części",
