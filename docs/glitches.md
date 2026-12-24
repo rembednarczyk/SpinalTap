@@ -6148,6 +6148,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: AI / NPC
 
+### G-2086 Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powietrzu
+- Ważność: S3 · Zasięg: dziewięć domów przy klinice, tylko za ?look=elewacje
+- Opis: Druga ocena obrazu P3b, 24.12 (#2072): co drugi pręt, różne długości i brak linki; najgorzej przed Neon Koi i na skrzyżowaniu przy Obrączkach. Miejsce: curtain() w packages/engine/src/renderer/mapcity/canyon-signs.ts. Poprawka: ciemna linka od pierwszego do ostatniego pręta i długości 0,8-1,4 m, albo usunięcie takiej kurtyny w całości. Zrobić razem z P3a-3, przed włączeniem elewacji na stałe.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
+- Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
+- Opis: Oceny P3b, 24.12 (#2072): pomarańczowa kapsuła świeci zza wazonu attyki (kapsuly.ts, lodger); kratownica Jarzma ginie na tle nieba, brak rąbka; lampa pod Jarzmem czyta się jak kostka w powietrzu, wysięgnik kończy się 25 cm pod blokiem (jarzmo.ts:203); szyby serc brązowe w dzień (shader, P3a-3); skarpa i drabina Gołębnika przecinają bryłę sąsiada; w Kapsułach z 2 piętrami zbiornik nad pustą komórką wisi (poza dzisiejszą mapą). Nad dachami za mało tablic wobec wzoru. Testy: 6 z 27 mutacji kontroli przechodzi (jasność i kierunek ścian Akweduktu, plama lampy, kolory prętów, szyb Jarzma).
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
