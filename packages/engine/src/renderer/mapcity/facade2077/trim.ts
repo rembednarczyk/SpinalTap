@@ -71,7 +71,7 @@ export const ledge = (fr: Front, colors: FrontColors, lite: boolean): void => {
   const stretches = ledgeRuns(fr);
   // Two steps deep enough to be drawn as two: shallower ones broke into dashes.
   if (!lite) slab(fr, "ledge", stretches, y - COVER, y + 0.1, COURSE.out + 0.03, colors.stucco, "b");
-  slab(fr, "ledge", stretches, lite ? y - COVER : y + 0.1, y + LEDGE.top, LEDGE.out, colors.stucco, "tb");
+  slab(fr, "ledge", stretches, lite ? y - COVER : y + 0.1, y + LEDGE.top, LEDGE.out, colors.stone, "tb");
   if (lite) return;
   for (const [a, b] of stretches) {
     for (const u of [...(a > 0 ? [a + 0.06] : []), ...(b < fr.w.length ? [b - 0.24] : [])]) {
@@ -120,7 +120,7 @@ export const cornice = (fr: Front, look: CorniceLook, colors: FrontColors, lite:
   const eave = fr.f.eave - fr.f.b.base;
   const [foot, soffit, top] = [eave - TUBE_CLEAR, eave - CORNICE.slab - 0.02, eave + COVER];
   slab(fr, "cornice", runs(fr, foot, soffit, 0.24), foot, soffit, 0.24, colors.stucco, "b");
-  slab(fr, "cornice", runs(fr, soffit, top, look.out), soffit, top, look.out, colors.stucco, "tb");
+  slab(fr, "cornice", runs(fr, soffit, top, look.out), soffit, top, look.out, colors.stone, "tb");
   if (lite || look.under === null) return;
   const { half, y0, out, color } = {
     teeth: { half: 0.075, y0: soffit - 0.16, out: look.out - 0.16, color: colors.stucco },

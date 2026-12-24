@@ -7,6 +7,7 @@ import { isLandmarkFrame, planFarLandmark, planLandmarkCables, planLandmarkSigns
 import { type SignGround, planBuildingSigns } from "./sign-plan";
 import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
+import { planFarFacade2077 } from "./facade2077/plan-far";
 import { type Fronts2077, behind } from "./facade2077/plan-near";
 import { planFarVertical, planNearVertical } from "./vertical-plan";
 import { planWallClutter } from "./wall-clutter";
@@ -17,7 +18,7 @@ import { planWallClutter } from "./wall-clutter";
  * (G-270), its superstructure (ADR-0051), clutter and signs.
  */
 
-/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike. */
+/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves. */
 export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
@@ -26,6 +27,7 @@ export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], fac
     }
     planFarBuilding(far, f, facades && designOf(f) !== null);
     planFarVertical(far, f);
+    if (facades) planFarFacade2077(far, f);
   }
 };
 

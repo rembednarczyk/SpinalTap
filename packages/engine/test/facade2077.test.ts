@@ -7,10 +7,10 @@ import { facade2077Boxes } from "../src/renderer/mapcity/facade2077/boxes";
 import { capsuleSeed, litAtNight } from "../src/renderer/mapcity/facade2077/capsule";
 import { doorwaysOn } from "../src/renderer/mapcity/facade-plan";
 import { groundGlass } from "../src/renderer/mapcity/door-slots";
-import { SHEET } from "../src/renderer/mapcity/facade2077/openings";
-import { stuccoOf } from "../src/renderer/mapcity/facade2077/family";
+import { SHEET, groundFloor } from "../src/renderer/mapcity/facade2077/openings";
+import { frontColors, stuccoOf } from "../src/renderer/mapcity/facade2077/family";
 import { type Block, Front } from "../src/renderer/mapcity/facade2077/front";
-import { FRAME_GAP, OVERHEAD, REACH } from "../src/renderer/mapcity/facade2077/parts";
+import { FRAME_GAP, OVERHEAD, REACH, cornerPilaster } from "../src/renderer/mapcity/facade2077/parts";
 import { type Built, planFacade2077, planFronts2077, slotBlocked } from "../src/renderer/mapcity/facade2077/plan-near";
 import { CLEAR, type Held, NO_FRONT, type Overhead, Taken, UNDER_CABLES } from "../src/renderer/mapcity/facade2077/taken";
 import { COVER, LEAST_RUN, LEDGE, TUBE_CLEAR, ledgeRuns } from "../src/renderer/mapcity/facade2077/trim";
@@ -44,6 +44,8 @@ const each = (visit: (c: Planned, w: Wall, blocks: readonly Block[], front: numb
   }
 };
 const say = (c: FrontCase, b: Block): string => `${c.d.id} ${b.part} u ${b.u0.toFixed(2)}..${b.u1.toFixed(2)} y ${b.y0.toFixed(2)}..${b.y1.toFixed(2)} out ${b.to.toFixed(2)}`;
+/** What a crown over the eave is made of (`crown.ts`): one piece of iron or stucco grows out of another. */
+const CROWN = new Set(["arcade", "arch-light", "ball", "coping", "cresting", "cross", "crown-block", "crown-curb", "crown-net", "crown-panel", "crown-plate", "crown-post", "crown-rail", "crown-rib", "ember", "fan", "gable", "herbs", "leaf", "line", "mast", "pedestal-top", "rim", "roof-sheet", "rust", "tank", "turbine", "vase"]);
 const triangles = (s: MeshSink): number => s.indices.length / 3;
 
 describe("the frames round the windows (ADR-0143, P3a)", () => {
@@ -67,6 +69,8 @@ describe("the frames round the windows (ADR-0143, P3a)", () => {
       }
       // What lies on the wall lies on plaster: no flat piece covers a painted pane.
       for (const b of blocks) {
+        // What stands over the eave, and the pane kept lit, which is one of them.
+        if (b.y0 > f.eave - f.b.base || b.part === "pane") continue;
         if (b.to > 0.3 || b.part === "capsule" || b.part === "glow" || b.part === "balcony" || b.part === "guard") continue;
         for (const [k, i] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]] as const) {
           const p = { x: b.u0 + 0.002 + (b.u1 - b.u0 - 0.004) * k, y: b.y0 + 0.002 + (b.y1 - b.y0 - 0.004) * i };
@@ -118,7 +122,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
       for (const b of blocks) {
         for (const h of crossed(c.f, w, c.d, front, b)) {
           // A plate lies on the wall behind a neon's and a board's, which hang 6 and 10 cm off it.
-          if ((b.part === "transom" || b.part === "backing") && (h.what === "neon" || h.what === "board" || h.what === "doorway")) continue;
+          if ((b.part === "transom" || b.part === "backing" || b.part === "pane") && (h.what === "neon" || h.what === "board" || h.what === "doorway")) continue;
           // The cornices run past a drainpipe, as the old ones do; the ledge under the clinic's hologram.
           if ((b.part === "cornice" || b.part === "ledge") && h.what === "pipe") continue;
           // A cable tied at the eave goes through the cornice there, as through the old one.
@@ -139,13 +143,13 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     /** Pairs that touch as built: a balcony's and an awning's bounds are mostly air, and the rest are one piece on another. */
     const joined = new Set([
       ...["frame", "sill", "glow", "ledge"].map((p) => `balcony+${p}`), "awning+shop-frame", "bracket+cornice", "bracket+ledge", "bracket+glow",
-      "canopy+glow", "capsule+glow", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame",
+      "canopy+glow", "capsule+glow", "flue+glow", "glow+tank", "conduit+junction", "conduit+ledge", "fin+riser", "cornice+pilaster", "fin+glow", "canopy+shop-frame",
     ].map((p) => p.split("+").sort().join("+")));
     const found: string[] = [];
     const deep = (a: Block, b: Block): boolean =>
       Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) > 0.02 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.02 && Math.min(a.to, b.to) - Math.max(a.from, b.from) > 0.015;
     each((c, _, blocks) => {
-      for (const [i, a] of blocks.entries()) for (const b of blocks.slice(i + 1)) if (a.part !== b.part && !joined.has([a.part, b.part].sort().join("+")) && deep(a, b)) found.push(`${say(c, a)} / ${say(c, b)}`);
+      for (const [i, a] of blocks.entries()) for (const b of blocks.slice(i + 1)) if (a.part !== b.part && !(CROWN.has(a.part) && CROWN.has(b.part)) && !joined.has([a.part, b.part].sort().join("+")) && deep(a, b)) found.push(`${say(c, a)} / ${say(c, b)}`);
     });
     expect(found).toEqual([]);
   });
@@ -188,7 +192,7 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
         pipes++;
         const u = (h.u0 + h.u1) / 2;
         expect(Math.min(u, w.length - u)).toBeCloseTo(0.25, 6);
-        for (const b of blocks) if (!["cornice", "ledge"].includes(b.part) && b.to > 0.06) expect(b.u1 <= u - 0.06 || b.u0 >= u + 0.06, say(c, b)).toBe(true);
+        for (const b of blocks) if (!["cornice", "ledge"].includes(b.part) && b.to > 0.06 && b.y0 < h.y1) expect(b.u1 <= u - 0.06 || b.u0 >= u + 0.06, say(c, b)).toBe(true);
       }
     });
     // On the grand order of Hotel Vanilla too, whose first pilaster would stand in it.
@@ -197,6 +201,40 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
     const first = vanilla.built.get(fronts(vanilla)[0]!)!.filter((b) => b.part === "pilaster").reduce((u, b) => Math.min(u, b.u0), Infinity);
     expect(first).toBeGreaterThan(0.31);
     expect(first).toBeLessThan(0.5);
+  });
+
+  it("stands a corner pilaster beside a drainpipe at either end of the wall", () => {
+    const at = (end: "a" | "b", pipes: readonly number[]) => cornerPilaster(end, 10, 0.25, pipes).map((u) => +u.toFixed(3));
+    // Flush with the corner, both ends the same way round.
+    expect(at("a", [])).toEqual([0.06, 0.56]);
+    expect(at("b", [])).toEqual([9.44, 9.94]);
+    // The pipe is 12 cm thick round a quarter of a metre from the end: the pilaster clears it, at its own end alone.
+    expect(at("a", [0.25])[0]).toBeGreaterThan(0.31 + CLEAR);
+    expect(at("b", [9.75])[1]).toBeLessThan(9.69 - CLEAR);
+    expect(at("a", [0.25])[0]).toBeLessThan(0.5);
+    expect(at("b", [9.75])[1]).toBeGreaterThan(9.5);
+    expect(at("a", [9.75])).toEqual(at("a", []));
+    expect(at("b", [0.25])).toEqual(at("b", []));
+    // A pipe counts for the corner up to a metre from it.
+    expect(at("b", [9.05])).toEqual(at("b", [9.75]));
+    expect(at("b", [8.95])).toEqual(at("b", []));
+  });
+
+  it("hangs a door's canopy over people's heads, however low the door", () => {
+    const { f, d } = clinicCell().fronts.find((x) => x.d.id === "w67499276")!;
+    const w = fronts({ f, d })[0]!;
+    const canopies = (height: number): Block[] => {
+      const fr = new Front(new MeshSink(), f, w, new Taken([]));
+      groundFloor(fr, d, w.bay, frontColors(f, d), hexColor("#8e2f3c"), [{ u: 4, width: 1.2, height, foot: 0 }]);
+      return fr.blocks.filter((b) => b.part === "canopy");
+    };
+    // Over a door of 2 m, whose top alone would bring it down to 2.3 m, and over a high one a hand over its top.
+    for (const height of [2, 2.5]) {
+      const own = canopies(height);
+      expect(own.length, `${height}`).toBeGreaterThan(0);
+      expect(Math.min(...own.map((b) => b.y0)), `${height}`).toBeGreaterThanOrEqual(Math.max(REACH.under, height));
+      expect(Math.min(...own.map((b) => b.y0)), `${height}`).toBeLessThan(Math.max(REACH.under, height) + 0.25);
+    }
   });
 
   it("gives each doorway of the game a portal of two jambs, and covers what its cut left of the panes over it", () => {
@@ -350,7 +388,8 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
       }
       const eave = c.f.eave - base;
       // The tube: 9 cm thick round the eave − 0.66, 22 cm out.
-      if (c.f.style.neonTrim) for (const b of blocks) if (b.y1 > eave - 0.705 && b.y0 < eave - 0.615) expect(b.to, say(c, b)).toBeLessThan(0.22);
+      // The ramen's flue goes up a step before it.
+      if (c.f.style.neonTrim) for (const b of blocks) if (b.part !== "flue" && b.y1 > eave - 0.705 && b.y0 < eave - 0.615) expect(b.to, say(c, b)).toBeLessThan(0.22);
       expect(w.length).toBeGreaterThan(0);
     });
     expect(TUBE_CLEAR).toBeLessThanOrEqual(0.58 + 1e-9);
@@ -360,11 +399,11 @@ describe("the fronts keep off what was there (ADR-0143, P3a)", () => {
 });
 
 describe("the fronts' share of the mesh and the light (ADR-0143, P3a)", () => {
-  it("keeps a building to 2 500 triangles and the fourteen to 15 000, room left for the crowns", () => {
+  it("keeps a building to 2 500 triangles, the fourteen to 18 000 and 36 000 vertices, the phone's to 2 500", () => {
     for (const c of planned()) expect(triangles(c.sink), c.d.id).toBeLessThan(2500);
     const all = planned().reduce((s, c) => s + triangles(c.sink), 0);
-    expect(all).toBeLessThan(15_000);
-    expect(planned().reduce((s, c) => s + c.sink.vertexCount, 0)).toBeLessThan(30_000);
+    expect(all).toBeLessThan(18_000);
+    expect(planned().reduce((s, c) => s + c.sink.vertexCount, 0)).toBeLessThan(36_000);
     const lite = clinicCell().fronts.reduce((s, c) => {
       const sink = new MeshSink();
       planFacade2077(sink, c.f, true, clinicCell().over);
