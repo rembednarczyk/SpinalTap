@@ -4,7 +4,10 @@ import { type Entity, SEARCH_SECONDS, SIM_DT, SIM_HZ, Simulation, gangerEntity }
 import { NPC_CRIT, fireShot } from "../src/systems/combat-system";
 import type { SimContext } from "../src/world/context";
 import { chestOf } from "../src/world/hitscan";
-import { SEARCH_PERIOD, lookAround } from "../src/world/look-around";
+import { SEARCH_PERIOD, lookAround, sweepAnew } from "../src/world/look-around";
+import { createGangerAiSystem } from "../src/systems/ai/ganger-ai-system";
+import { giveLead } from "../src/systems/ai/ganger-perception";
+import { stagger } from "../src/systems/melee-system";
 import { besideHer } from "./corpse-scenes";
 import { input, run, streetSim } from "./helpers";
 import { DRY_DUSK, emptySquare } from "./stealth-scenes";
@@ -20,6 +23,8 @@ const SWEEP = 1.4;
 const STEP = 0.06;
 /** A lead nearer than this (m) is the spot itself. */
 const SPOT = 0.3;
+/** Done looking, it faces as it did before, this near (rad, G-2069). */
+const SAME = 0.001;
 /** An alarm this much later (s) is as soon: a step or two of the sight, not a turn of the head. */
 const AS_SOON = 0.1;
 const SIDES = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] } as const;
@@ -189,5 +194,123 @@ describe("looking around on the spot (G-2066)", () => {
       expect([same.yaw, same.ai.search, same.ai.lastKnown]).toEqual([far.yaw, far.ai.search, far.ai.lastKnown]);
     }
     expect(far.ai.lastKnown).toBeNull();
+  });
+});
+
+describe("done looking around, it faces as it did before (G-2069)", () => {
+  const SLOW = input({ scan: true });
+  /** One alone at its post, facing 2 rad, its watch taken off. */
+  const alone = () => {
+    const scene = watched("hebi_ganger", "north", 12);
+    const her = scene.sim.player()!;
+    her.position = { ...her.position, x: her.position.x + 300 };
+    scene.g.yaw = scene.g.prevYaw = 2;
+    // Of no chunk, or it would fall asleep with its chunk half a minute after she left.
+    scene.g.chunk = undefined;
+    return scene;
+  };
+  /** Steps it until it is done looking: how far it turned either way and the seconds. */
+  const done = ({ sim, g }: ReturnType<typeof alone>, frame = (_: number) => input(), each = (_: number): void => {}) => {
+    let [least, most, i] = [0, 0, 0];
+    for (; g.ai!.lastKnown && i < 40 * SIM_HZ; i++) {
+      each(i);
+      sim.step(frame(i));
+      least = Math.min(least, g.yaw - 2);
+      most = Math.max(most, g.yaw - 2);
+    }
+    expect(g.ai!.lastKnown).toBeNull();
+    return { least, most, seconds: i / SIM_HZ };
+  };
+  const whole = ({ least, most }: { least: number; most: number }): void => {
+    expect(Math.abs(least + SWEEP)).toBeLessThan(STEP);
+    expect(Math.abs(most - SWEEP)).toBeLessThan(STEP);
+  };
+
+  it("come to a lead at its post or told by a shot", () => {
+    // A floor under one that keeps to its own (G-929), it looks at once, from where it stands.
+    const below = (g: Entity) => {
+      Object.assign(g.ai!, { keepsFloor: true });
+      giveLead(g, { ...g.position, y: g.position.y - 4 });
+    };
+    for (const told of [(g: Entity) => giveLead(g, g.position), lookAround, below]) {
+      const s = alone();
+      told(s.g);
+      whole(done(s));
+      expect(Math.abs(s.g.yaw - 2)).toBeLessThan(SAME);
+    }
+  });
+
+  it("after twenty searches on end, some in slowed time", () => {
+    const { sim, g } = alone();
+    // Its mind alone, step by step: the whole street for two minutes takes too long.
+    const minds = createGangerAiSystem();
+    const ctx = (frame: unknown) => (sim as unknown as { context(frame: unknown): SimContext }).context(frame);
+    const [quick, slow] = [ctx(input()), ctx(SLOW)];
+    for (let n = 0; n < 20; n++) {
+      if (n % 2 === 0) giveLead(g, g.position);
+      else lookAround(g);
+      let most = 0;
+      for (let i = 0; g.ai!.lastKnown && i < 20 * SIM_HZ; i++) {
+        minds.run(i < 7 * n ? slow : quick);
+        most = Math.max(most, g.yaw - 2);
+      }
+      expect(Math.abs(most - SWEEP)).toBeLessThan(STEP);
+      expect(Math.abs(g.yaw - 2), `search ${n + 1}`).toBeLessThan(SAME);
+    }
+  });
+
+  it("in slowed time, all along or for a part of it: the same sweep, longer", () => {
+    const ends: number[] = [];
+    for (const slow of [() => true, (i: number) => i % 100 < 37, (i: number) => i < 1]) {
+      const s = alone();
+      lookAround(s.g);
+      const all = done(s, (i) => (slow(i) ? SLOW : input()));
+      whole(all);
+      expect(all.seconds).toBeGreaterThan(slow(1) ? 7 : 6);
+      ends.push(s.g.yaw);
+    }
+    for (const yaw of ends) expect(Math.abs(yaw - 2), ends.join()).toBeLessThan(SAME);
+  });
+
+  it("told again and again as it looks, at any moment of the sweep", () => {
+    const s = alone();
+    lookAround(s.g);
+    whole(done(s, undefined, (i) => {
+      if (i % 47 === 0 && i < 8 * SIM_HZ) lookAround(s.g);
+    }));
+    expect(Math.abs(s.g.yaw - 2)).toBeLessThan(SAME);
+  });
+
+  it("staggered by a blow as it begins or half way: it looks on once it has its balance", () => {
+    for (const at of [0, 1.1 * SIM_HZ, 5.9 * SIM_HZ]) {
+      const s = alone();
+      lookAround(s.g);
+      const all = done(s, undefined, (i) => {
+        if (i === Math.round(at)) stagger((s.sim as unknown as { context(frame: unknown): SimContext }).context(input()), s.g, 0.5, "hit");
+      });
+      whole(all);
+      expect(all.seconds).toBeCloseTo(6.5, 1);
+      expect(Math.abs(s.g.yaw - 2), `at step ${at}`).toBeLessThan(SAME);
+    }
+  });
+
+  it("a guard on watch goes back to its watch", () => {
+    const s = alone();
+    s.g.ai = { ...s.g.ai!, watch: { yaw: -1, phase: 0 } };
+    lookAround(s.g);
+    done(s);
+    for (let i = 0; i < SIM_HZ; i++) {
+      s.sim.step();
+      expect(Math.abs(turn(-1, s.g.yaw))).toBeLessThan(0.71);
+    }
+  });
+
+  it("begun anew, it has the whole sweeps it had left, a started one whole", () => {
+    const { g } = alone();
+    for (const [left, anew] of [[0.01, 3], [1.4, 3], [2.99, 3], [3, 3], [3.01, 6], [4.4, 6], [6, 6], [8.9, 9]] as const) {
+      g.ai!.search = left;
+      sweepAnew(g);
+      expect(g.ai!.search, `${left} s left`).toBe(anew);
+    }
   });
 });
