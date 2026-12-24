@@ -1,6 +1,6 @@
 import { DARK, LAMP_COLD, type SuperColors, darker, lighter, rgb } from "../colors";
-import { type Pt, type SuperFrame, steps } from "../frame";
-import { bloomDisc, darkPane, neonLine, rim, rimSide, sideOn, underLamp } from "../glow";
+import { type Pt, type SuperFrame, mix, steps } from "../frame";
+import { bar, bloomDisc, darkPane, neonLine, rim, rimSide, sideOn, underLamp, upright } from "../glow";
 import { AD_OFF, type AdWall, bearBeam, bearBox, bearPlate, mast, ties, washing } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -101,6 +101,53 @@ const hangers = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   }
 };
 
+/** What a bay of the block's front is: a window, one over two bays, a shut one, a blind plate, a grille, a window with its cooler, louvres of the engine floor. */
+type Bay = "window" | "wide" | "shut" | "plate" | "grille" | "cooled" | "louvres";
+/** The block's storeys from its foot, six bays each: a house people changed for themselves, no two floors alike. None is lit. */
+const FLOORS: readonly (readonly Bay[])[] = [
+  ["window", "wide", "plate", "cooled", "shut"],
+  ["shut", "window", "cooled", "window", "wide"],
+  ["louvres", "louvres", "louvres", "grille", "plate"],
+  ["wide", "shut", "window", "plate", "cooled"],
+];
+const SPAN: Readonly<Partial<Record<Bay, number>>> = { wide: 2, louvres: 1.5 };
+
+/** A storey's front of the block, its foot at `v`. */
+const storeyFront = (fr: SuperFrame, m: SuperColors, bays: readonly Bay[], a: number, b: number, v: number, w: number): void => {
+  const q = (b - a) / bays.reduce((sum, x) => sum + (SPAN[x] ?? 1), 0);
+  let u = a;
+  for (const bay of bays) {
+    const [u0, u1] = [u + 0.26, (u += q * (SPAN[bay] ?? 1)) - 0.26];
+    drawBay(fr, m, bay, u0, u1, v, w);
+  }
+};
+
+const drawBay = (fr: SuperFrame, m: SuperColors, bay: Bay, u0: number, u1: number, v: number, w: number): void => {
+  const [face, light, dark] = [w + 0.03, lighter(m.skin), darker(m.skin)];
+  const slats = (n: number, v0: number, v1: number, high: number): void => {
+    for (let k = 0; k < n; k++) fr.quad(...upright(u0, u1, v0 + ((v1 - v0) * (k + 0.5)) / n, v0 + ((v1 - v0) * (k + 0.5)) / n + high, w + 0.05), light);
+  };
+  switch (bay) {
+    case "window": return darkPane(fr.part("dark pane"), u0 + 0.06, u1 - 0.06, v + 0.45, v + 2, face);
+    case "wide":
+      darkPane(fr.part("dark pane"), u0, u1, v + 0.7, v + 2, face);
+      return bar(fr, u0 + (u1 - u0) * 0.38, u0 + (u1 - u0) * 0.38 + 0.08, v + 0.7, v + 2, w + 0.05);
+    case "shut":
+      fr.part("shutter").quad(...upright(u0, u1, v + 0.45, v + 2, face), dark);
+      return slats(3, v + 0.45, v + 2, 0.07);
+    case "plate": return fr.part("plate").quad(...upright(u0 - 0.1, u1 + 0.1, v + 0.3, v + 2.15, face), mix(m.skin, m.steel, 0.65));
+    case "grille":
+      fr.part("grille").quad(...upright(u0, u1, v + 1.15, v + 2, face), DARK);
+      return slats(2, v + 1.15, v + 2, 0.06);
+    case "cooled":
+      darkPane(fr.part("dark pane"), u0 + 0.06, u1 - 0.06, v + 0.95, v + 2, face);
+      return fr.part("air conditioner").box(u0 + 0.02, u1 - 0.02, v + 0.3, v + 0.8, w, w + 0.13, m.steel, "flrd");
+    default:
+      fr.part("louvres").quad(...upright(u0 - 0.26, u1 + 0.26, v + 0.35, v + 2.1, face), DARK);
+      return slats(4, v + 0.35, v + 2.1, 0.16);
+  }
+};
+
 const block = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const { a, b, foot, n, w0, w1 } = p;
   for (let i = 0; i < n; i++) {
@@ -108,9 +155,7 @@ const block = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     fr.part("wall").box(a, b, v - (i ? 0 : 0.12), v + STOREY - 0.4, w0, w1, m.skin, "fbtd");
     fr.wall([b, w1], [b, w0], v, v + STOREY - 0.4, m.skin, 1.6);
     fr.wall([a, w0], [a, w1], v, v + STOREY - 0.4, m.skin, 1.6);
-    fr.part("dark pane");
-    const q = (b - a) / 6;
-    for (let j = 0; j < 6; j++) darkPane(fr, a + q * j + 0.32, a + q * (j + 1) - 0.32, v + 0.45, v + 2, w1 + 0.03);
+    storeyFront(fr, m, FLOORS[i % FLOORS.length]!, a, b, v, w1);
     fr.part("gap").box(a + 0.5, b - 0.5, v + STOREY - 0.4, v + STOREY, w0 + 0.4, w1 - 0.4, DARK, "fblr");
     fr.part("cornice").box(a - 0.1, b + 0.1, v - 0.12, v + 0.1, w0 - 0.1, w1 + 0.1, m.steel, "flrtd");
   }
@@ -155,7 +200,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: JarzmoSize, p: Plan): void => {
   neonLine(fr, a, b, foot - 0.08, w1 + 0.12, m.accent);
   outline(fr, p);
   const u = c - (b - a) * 0.22;
-  underLamp(fr, { u, v: foot - 0.37, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.42 });
+  underLamp(fr, { u, v: foot - 0.37, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.6 });
   bloomDisc(fr, (x, y) => [u + x, 0.04, -3.2 + y], Math.min(2.8, u - 0.1), 2.6, LAMP_COLD, 0.2);
   if (o.side) sideBoard(fr, p, o.side.at, o.side.cell);
   fr.part("shaft").box(c - 0.95, c + 0.95, 0, foot - 0.1, w0 + 0.2, w0 + 2.1, darker(m.skin), "flr");

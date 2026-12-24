@@ -1,6 +1,6 @@
-import { AMBER, CREAM, GRIMY, HONEY, type SuperColors, darker } from "../colors";
+import { AMBER, COLD, CREAM, DARK, GRIMY, HONEY, type SuperColors, darker } from "../colors";
 import { type Level, type Pt, type SuperFrame, steps } from "../frame";
-import { bar, bloomStrip, darkPane, lamp, litPane, neonLine, person, plant } from "../glow";
+import { bar, bloomStrip, darkPane, lamp, litPane, neonLine, person, plant, rim, sideOn } from "../glow";
 import { bearBox, mast, patina, railing, ties, washing } from "../parts";
 import { councilLantern, lanternAxis } from "./council-lantern";
 import { type SuperKind, type SuperSize } from "./kind";
@@ -162,14 +162,49 @@ const archNeon = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   for (let j = 0; j < 8; j++) fr.quad(at(cuts[j]!, 0.06), at(cuts[j + 1]!, 0.06), at(cuts[j + 1]!, 0.15), at(cuts[j]!, 0.15), m.accent, { glow: 0.4 });
 };
 
+/** The hall's side near: the front's pilasters and slits run on round it, by one blind arch as high as both its floors. */
+const sideWall = (fr: SuperFrame, m: SuperColors, p: Plan, u: number, s: number): void => {
+  const { back, hall: v0, eave } = p;
+  const [c, half, x] = [(back + FRONT) / 2, 1.45, u + s * 0.03];
+  fr.part("wall").quad(...sideOn(u, s, back, FRONT, v0, eave), m.skin);
+  const foot = eave - 1.1 - half;
+  const arc = steps(0, Math.PI, 6).map((a): Pt => [x, foot + Math.sin(a) * half, c - s * Math.cos(a) * half]);
+  fr.part("blind arch").fan([[x, v0 + 1, c + s * half], [x, v0 + 1, c - s * half], ...arc], darker(m.skin));
+  fr.part("dark pane").quad(...sideOn(u + s * 0.05, s, c - 0.2, c + 0.2, v0 + 1.6, eave - 1.9), DARK);
+  fr.part("pilaster");
+  const half2 = (FRONT - back) / 2;
+  for (const d of [-half2 + 0.14, -half - 0.3, half + 0.3, half2 - 0.14]) fr.quad(...sideOn(u + s * 0.04, s, c + d - 0.13, c + d + 0.13, v0, eave - 0.4), m.steel);
+  const slit = (half2 + half + 0.16) / 2;
+  fr.part("dark pane");
+  for (const d of [-slit, slit]) fr.quad(...sideOn(x, s, c + d - 0.17, c + d + 0.17, v0 + 1.1, eave - 1.2), DARK);
+};
+
+/** The sky's cold line on the hall's two front edges, its cornice, its pinnacles and its ridge: it parts the mass from a night darker than it. */
+const outline = (fr: SuperFrame, p: Plan): void => {
+  const { u0, u1, c, hall: v0, eave, rise } = p;
+  for (const s of [-1, 1]) {
+    const u = (s > 0 ? u1 : u0) - s * 0.035;
+    rim(fr, u, v0 + 0.35, u, eave - 0.4, FRONT + 0.24, 0.4);
+    const [x, y] = [(s > 0 ? u1 : u0) - s * 0.05, eave];
+    rim(fr, x, y, x, y + 1.1, FRONT + 0.42, 0.4);
+    // Up the pinnacle's outer edge to its tip.
+    const [w, tip]: [number, Pt] = [FRONT + 0.46, [(s > 0 ? u1 : u0) - s * 0.4, eave + 2.5, FRONT + 0.07]];
+    fr.fan(s > 0 ? [[x - 0.06, y + 1.1, w], [x + 0.03, y + 1.1, w], tip] : [[x - 0.03, y + 1.1, w], [x + 0.06, y + 1.1, w], tip], COLD, { glow: 0.4 });
+  }
+  rim(fr, u0, eave - 0.05, u1, eave - 0.05, FRONT + 0.52, 0.34);
+  const half = Math.min(3.1, (u1 - u0) * 0.2) * 0.45;
+  rim(fr, c - half, rise - 0.12, c + half, rise - 0.12, (FRONT - 1.4 + p.back + 1.2) / 2 + 0.06, 0.4);
+};
+
 /** The hall over the arches: its walls, pilasters, dark slits, cornice and railing. */
 const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const { u0, u1, back, hall: v0, eave } = p;
   fr.layer(u0, u1, back, FRONT, v0, eave);
   fr.part("wall").box(u0, u1, v0, eave, back, FRONT, m.skin, fr.far ? "ft" : "ftd");
-  const rows = fr.full ? 2 : 1;
-  fr.wall([u1, FRONT], [u1, back], v0, eave, m.skin, 1.6, rows);
-  fr.wall([u0, back], [u0, FRONT], v0, eave, m.skin, 1.6, rows);
+  for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
+    if (fr.full) sideWall(fr, m, p, u, s);
+    else fr.wall([u, s > 0 ? FRONT : back], [u, s > 0 ? back : FRONT], v0, eave, m.skin, 1.6);
+  }
   fr.part("cornice").box(u0, u1, eave - 0.4, eave, back, FRONT + 0.5, m.steel, fr.full ? "flrtd" : "f");
   // Honey, not the accent: from the street it runs on right behind the pink neon of the house's own gable (P3a-2).
   neonLine(fr, u0, u1, eave - 0.26, FRONT + 0.52, HONEY, 0.4);
@@ -185,7 +220,7 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     const u = u0 + q * (i + 0.5);
     if (Math.abs(u - p.c) >= r + 0.6) darkPane(fr, u - 0.17, u + 0.17, v0 + 1.1, eave - 1.2, FRONT + 0.03);
   }
-  railing(fr, [[u0 + 0.2, back + 0.3], [u0 + 0.2, FRONT + 0.35], [u1 - 0.2, FRONT + 0.35], [u1 - 0.2, back + 0.3]], eave, m, { high: 0.9, step: 1.5 });
+  railing(fr, [[u0 + 0.2, back + 0.3], [u0 + 0.2, FRONT + 0.35], [u1 - 0.2, FRONT + 0.35], [u1 - 0.2, back + 0.3]], eave, m, { high: 0.9, step: 2.4 });
 };
 
 /** On the hall's roof: pinnacles in the corners and a narrow house under a steep roof. */
@@ -232,6 +267,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
     attic(fr, m, p);
     if (!fr.full) return;
     archNeon(fr, m, p);
+    outline(fr, p);
     mast(fr, p.u0 + 1.6, FRONT - 0.6, p.eave, 7);
     mast(fr, p.u1 - 1.8, FRONT - 0.6, p.eave, 5);
     ties(fr, m, { up: { u: p.piers[1]! + PIER / 2 + 0.5, w: p.back + 3.4, v: p.hall - 1, by: "ladder" }, pipes: [p.piers[2]! + PIER / 2 + 0.1, FRONT - 0.3, p.hall - 0.4], coolers: [[p.piers[0]! + 1.4, 0, FRONT - 2.4], [p.piers[0]! + 2.4, 0, FRONT - 2.4]] });

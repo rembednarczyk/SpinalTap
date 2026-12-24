@@ -29,6 +29,9 @@ const SKY_GLASS: Rgb = [0.5, 0.55, 0.78];
 /** Dark glass: the sky in its upper right corner. */
 export const mirrored = (u0: number, u1: number, v0: number, v1: number) => (p: Pt): Rgb => mix(NIGHT_GLASS, SKY_GLASS, share((p[1] - v0) / (v1 - v0)) * share((p[0] - u0) / (u1 - u0 + 1e-6)));
 
+/** Dark glass seen from the side or from over the roofs: the sky in it from its foot up. */
+export const skyward = (v0: number, v1: number) => (p: Pt): Rgb => mix(NIGHT_GLASS, SKY_GLASS, 0.75 * share((p[1] - v0) / (v1 - v0)));
+
 export interface Light {
   readonly color: Rgb;
   readonly strength: number;
@@ -154,7 +157,10 @@ export const underLamp = (fr: SuperFrame, { u, v, w, color, rx = 1.2, ry = rx * 
     fr.part("lamp").quad(...upright(u - 0.2, u + 0.2, v - 0.32, v - 0.06, w), color, { glow: 0.95 });
     return;
   }
-  fr.part("lamp").box(u - 0.16, u + 0.16, v - 0.3, v - 0.06, w - 0.16, w + 0.16, color, "flrd", { glow: 0.95 });
+  // A flat lamp in a dark hood on a short arm: a bare cube of light hung there like a lantern off its cable.
+  fr.part("lamp hood").box(u - 0.07, u + 0.07, v - 0.2, v, w - 0.07, w + 0.07, DARK, "flr");
+  fr.box(u - 0.25, u + 0.25, v - 0.34, v - 0.2, w - 0.25, w + 0.25, DARK, "flrd");
+  fr.part("lamp").box(u - 0.17, u + 0.17, v - 0.44, v - 0.34, w - 0.17, w + 0.17, color, "flrd", { glow: 0.95 });
   bloomDisc(fr, (x, y) => [u + x, v - 0.03, w - y], rx, ry, color, strength);
   if (roof) bloomDisc(fr, (x, y) => [u + x, fr.bed + 0.04, -3 + y], roof[0], roof[1], color, roof[2]);
 };

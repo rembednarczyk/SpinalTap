@@ -85,12 +85,19 @@ describe("the check of what carries what", () => {
 
 /** The bearing pieces of each type, near on a computer. */
 const KINDS: Readonly<Record<SuperType, readonly string[]>> = {
-  arkada: ["bracket", "girder", "post"], golebnik: ["girder", "leg"], warsztat: ["crane", "girder", "post", "strut"], kapsuly: ["girder", "post", "shelf"],
+  arkada: ["bracket", "girder", "post"], golebnik: ["girder", "leg"], warsztat: ["crane", "girder", "post", "strut"], kapsuly: ["frame", "girder", "post", "shelf"],
   nawis: ["beam", "side strut", "strut"], jarzmo: ["block beam", "cross girder", "rod", "strut", "truss", "web", "yoke girder", "yoke post"],
   akwedukt: ["arch", "beam", "great bracket", "pier", "saddle", "side arch"], wodociag: ["bracket", "girder", "post"],
 };
-/** Pieces the rest stands without: the crane's arm carries its hook, the yoke's front truss ties its two girders, the capsules' girders the one pulled out, which its shelf holds as well. */
-const SPARE = new Set(["warsztat crane", "jarzmo yoke girder", "jarzmo truss", "kapsuly girder"]);
+/** Pieces the rest stands without: the crane's arm carries its hook, the yoke's front truss ties its two girders, the capsules' girders the one pulled out, which its shelf holds as well, and a bare frame goes round their empty cell. */
+const SPARE = new Set(["warsztat crane", "jarzmo yoke girder", "jarzmo truss", "kapsuly girder", "kapsuly frame"]);
+/** The bearing pieces on a phone, how many of each kind: some carry nothing there that another would not (the overhang's side struts), and are missed by the eye alone. */
+const PLAIN: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+  w67499280: { beam: 3, strut: 4, "side strut": 2 }, w67499274: { leg: 4, girder: 2 }, w67499276: { crane: 1, strut: 1 }, w67499277: { bracket: 4 },
+  w67499278: { "yoke post": 4, "yoke girder": 2, strut: 2, truss: 3, "cross girder": 5, rod: 10, "block beam": 5 },
+  w66330644: { pier: 6, arch: 3, "side arch": 2, beam: 5, saddle: 2, "great bracket": 2 }, w66330638: { girder: 2, post: 4, shelf: 4 },
+  w67498760: { post: 12, girder: 6, bracket: 6 }, r1156579: { bracket: 5 },
+};
 
 describe("the superstructures of 2077 (ADR-0143, P3b)", () => {
   it("stand, on the nine houses, near and on a phone", { timeout: 20_000 }, () => {
@@ -115,6 +122,38 @@ describe("the superstructures of 2077 (ADR-0143, P3b)", () => {
         const r = loadOf(ledger, (b) => b.kind === kind);
         expect(r.unsupported.length + r.hanging.length + r.long.length + r.free.length, `${type} without: ${kind}`).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("keep each kind of bearing piece on a phone, those the rest would stand without as well", () => {
+    for (const h of houses()) {
+      const n: Record<string, number> = {};
+      for (const b of built(h, "medium").ledger.bearings) n[b.kind] = (n[b.kind] ?? 0) + 1;
+      expect(n, h.d.id).toEqual(PLAIN[h.d.id]);
+    }
+  });
+
+  it("lay the dark slope by the cornice under their lowest floor, not through it", () => {
+    let slopes = 0;
+    for (const h of houses()) {
+      const { corners, layers } = built(h, "full").ledger;
+      const slope = corners.filter((c) => c.part === "slope").map((c) => c.p[1]);
+      if (!slope.length) continue;
+      slopes++;
+      expect(Math.max(...slope), h.d.id).toBeLessThan(Math.min(...layers.map((l) => l.v0).filter((v) => v > 0)));
+    }
+    expect(slopes).toBe(6);
+  });
+
+  it("draw the sky's cold line on the edges of the five that hang or loom over the street, dim but no dimmer than a night shows", () => {
+    // Of the line's own light (`COLD` at 0.26 to 0.4): under a fifth it is lost on the night sky, over a half it reads as a lamp.
+    for (const [level, types] of [["full", ["nawis", "jarzmo", "akwedukt", "kapsuly", "wodociag"]], ["medium", ["nawis", "jarzmo", "kapsuly", "wodociag"]]] as const) for (const h of houses()) {
+      const rims = built(h, level).ledger.lit.filter((l) => l.part === "rim").map((l) => Math.max(...l.colors.flat()));
+      expect(rims.length > 0, `${h.d.id} ${level}`).toBe((types as readonly string[]).includes(h.d.type));
+      if (!rims.length) continue;
+      expect(Math.min(...rims), `${h.d.id} ${level}`).toBeGreaterThan(0.19);
+      expect(Math.max(...rims), `${h.d.id} ${level}`).toBeGreaterThan(0.24);
+      expect(Math.max(...rims), `${h.d.id} ${level}`).toBeLessThan(0.45);
     }
   });
 

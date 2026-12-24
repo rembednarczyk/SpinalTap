@@ -1,6 +1,6 @@
 import { CREAM, CYAN, DARK, GRIMY, HONEY, PINK, type SuperColors, darker } from "../colors";
 import { type Pt, type Rgb, type SuperFrame } from "../frame";
-import { type Light, bar, bloomDisc, bloomStrip, lamp, litPane, person, plant, sideOn } from "../glow";
+import { type Light, bar, bloomDisc, bloomStrip, lamp, litPane, person, plant, sideOn, skyward } from "../glow";
 import { bracket, brass, deck, railing } from "../parts";
 
 /** The conservatory on the merchants' gallery (ADR-0143, P3b): the heart of its house, an iron shell with one row of upright panes and rows of the vault over them. */
@@ -79,8 +79,17 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
   }
   const [c, r] = [(w0 + FRONT) / 2, (FRONT - w0) / 2];
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
-    const end = pts.map(([w, y]): Pt => [u + s * 0.03, v + 0.15 + y * 0.88, c + (w - c) * 0.86]);
-    litPane(fr, CONSERVATORY, s > 0 ? end : end.reverse(), { color: HONEY, strength: 0.6, floor: 0.4 }, [v, v + PANE + r]);
+    // The gable is glass as well: dark under the vault with the sky in it, two weak fields and an empty one by the floor.
+    const end = pts.slice(1, -1).map(([w, y]): Pt => [u + s * 0.03, v + 0.15 + y * 0.88, c + (w - c) * 0.86]);
+    const [w0c, w1c, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
+    end.push([u + s * 0.03, sill, w0c]);
+    fr.part("gable glass").fan(s > 0 ? end : end.reverse(), skyward(sill, v + 0.15 + (PANE + r) * 0.88));
+    const k = (w1c - w0c) / 3;
+    [L(GRIMY, 0.6), null, L(HONEY, 0.6)].forEach((light, j) => {
+      const field = sideOn(u + s * 0.03, s, w0c + k * j + 0.05, w0c + k * (j + 1) - 0.05, v + 0.15, sill - 0.05);
+      if (light) litPane(fr, CONSERVATORY, field, light);
+      else fr.part("gable glass").quad(...field, skyward(v - 2, sill + 1));
+    });
     const X = u + s * 0.045;
     fr.part("glazing bars");
     for (const d of [-1.45, 0, 1.45]) if (Math.abs(d) < r - 0.5) fr.quad(...sideOn(X, s, c + d - 0.04, c + d + 0.04, v + 0.14, v + 0.14 + (d ? 3.3 : 3.8) * Math.min(1, (PANE + r) / 4.6)), DARK);

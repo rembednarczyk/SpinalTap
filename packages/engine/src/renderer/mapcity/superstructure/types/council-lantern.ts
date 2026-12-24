@@ -1,4 +1,4 @@
-import { DARK, HONEY, type SuperColors, lighter } from "../colors";
+import { COLD, DARK, HONEY, type SuperColors, lighter } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, mix } from "../frame";
 import { bar, bloomDisc, litPane } from "../glow";
 import { bearBar, bearBeam, bearBox } from "../parts";
@@ -33,6 +33,9 @@ const stained = (fr: SuperFrame, m: SuperColors, c: number, v: number, room: str
   for (let i = 0; i < 16; i++) litPane(fr, room, [[c, v, OUT - 0.12], at(r, i, OUT - 0.12), at(r, i + 1, OUT - 0.12)], { color: mix(m.accent, WINE, [0.75, 0.55, 0.85, 0.3, 0.65][i % 5]!), strength: 0.65, floor: 1 });
   litPane(fr, room, Array.from({ length: 10 }, (_, i): Pt => [c + Math.cos((i * Math.PI) / 5) * r * 0.44, v + Math.sin((i * Math.PI) / 5) * r * 0.44, OUT - 0.1]), { color: HONEY, strength: 0.95, floor: 1 });
   bloomDisc(fr, (x, y) => [c + x, v + y, WALL + 0.05], R + 1.7, R + 1.5, m.accent, 0.42);
+  // The sky's line round the drum's face, brightest over its top half: against the night it had no edge.
+  fr.part("rim");
+  for (let i = 0; i < 16; i++) fr.quad(at(R - 0.075, i, OUT + 0.015), at(R, i, OUT + 0.015), at(R, i + 1, OUT + 0.015), at(R - 0.075, i + 1, OUT + 0.015), COLD, { glow: i > 3 && i < 12 ? 0.4 : 0.26 });
   fr.part("glazing bars");
   for (let i = 0; i < 4; i++) {
     const [x, y] = [Math.cos((i * Math.PI) / 4) * r, Math.sin((i * Math.PI) / 4) * r];

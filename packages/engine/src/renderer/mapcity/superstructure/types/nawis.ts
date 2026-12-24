@@ -1,4 +1,4 @@
-import { BLIND, COLD, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, rgb } from "../colors";
+import { BLIND, COLD, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, lighter, rgb } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
 import { type Light, bar, bloomDisc, darkPane, lamp, litPane, mirrored, neonLine, person, rim, sideOn, upright } from "../glow";
 import { AD_OFF, type AdWall, adBoard, bearBar, bearBeam, bearBox, footing, mast, railing, tank, ties, washing } from "../parts";
@@ -122,6 +122,10 @@ const storey = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
     const ribbon = sideOn(u + s * 0.03, s, p.back + 0.6, w - 0.4, v + 1.1, v + 1.72);
     if (top) litPane(fr, TOP_FLOOR, ribbon, { color: HONEY, strength: 0.6, floor: 0.5 });
     else fr.part("dark pane").quad(...ribbon, BLIND);
+    // The side's plates: a seam between two of them, off the middle by turns.
+    const seam = p.back + (w - p.back) * (i % 2 ? 0.36 : 0.62);
+    fr.part("seam").quad(...sideOn(u + s * 0.025, s, seam - 0.05, seam + 0.05, v + 0.05, v + p.h - 0.05), lighter(m.steel));
+    fr.quad(...sideOn(u + s * 0.02, s, p.back, w, v + 0.62, v + 0.72), m.steel);
   }
   fr.part("cornice").box(u0, u1, v, v + 0.24, w, w + 0.05, m.steel, "ft");
   fr.box(u0, u1, v + p.h - 0.28, v + p.h - 0.08, w, w + 0.05, m.steel, "fd");
@@ -169,7 +173,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: NawisSize, p: Plan): void => {
   neonLine(fr, u0 + 0.2, u1 - 0.2, p.foot(p.n - 1) + 0.04, w + 0.06, m.accent);
   tank(fr, p.c + (p.c - EDGE) * 0.5, p.back + 3.4, roof, 1.2, 1.4, darker(m.steel));
   mast(fr, p.c - (p.c - EDGE) * 0.6, p.back + 3, roof, 6.5);
-  railing(fr, [[u0 + 0.2, -5], [u0 + 0.2, w - 0.15], [u1 - 0.2, w - 0.15], [u1 - 0.2, -5]], roof, m, { high: 0.36, step: 1.6 });
+  railing(fr, [[u0 + 0.2, -5], [u0 + 0.2, w - 0.15], [u1 - 0.2, w - 0.15], [u1 - 0.2, -5]], roof, m, { high: 0.36, step: 2.4 });
   washing(fr, u0 + 1, u0 + 4.2, p.rise - 0.05, -3.2);
   if (o.ad !== undefined) adHung(fr, p, o.ad);
   const lift = p.half(0);
