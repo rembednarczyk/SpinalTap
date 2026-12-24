@@ -27,6 +27,7 @@ import { IndoorFade } from "./indoor-fade";
 import { aimShot } from "./aim-point";
 import { noteHit } from "./clips/death-clips";
 import { startRecoil } from "./clips/recoil";
+import { startTaunt } from "./clips/taunt-clip";
 import { type CharacterRig, raiseWeapon, setWeaponDrawn, startReload, startStagger, startSwing } from "./characters";
 import type { FarCity } from "./far-city";
 import { Lasers } from "./lasers";
@@ -284,6 +285,8 @@ export class ScreenFx {
         return;
       case "talk":
         if (rig) this.deps.actors.talk(effect.entityId, effect.seconds);
+        // An NPC that speaks with its fists up taunts her (ADR-0125 4b2b2).
+        if (rig && !own) startTaunt(rig, effect.seconds);
         return;
       case "reload":
         if (rig) startReload(rig, effect.duration, effect.perRound);

@@ -6,7 +6,7 @@ import { npcBlowEase, swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mirrorFrame, sampleBody } from "./body-sample";
-import { fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
+import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strikeTime } from "./fist-clips";
 import { footUnder, standOn } from "./ground";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
@@ -131,9 +131,6 @@ const plant = (rig: CharacterRig, before: number, w: number, still: number): voi
 
 /** How much of the clip's lean a kick on the run keeps: driven in from a stand it leans far back, as nobody who runs on does. */
 const RUN_LEAN = 0.35;
-
-/** A move's turns are the figure's own, not laid on the stance's under it. */
-const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity() };
 
 /**
  * The heavy blow or the kick under way, over the stance (`poseFists`) or a gunner's pose. `still` is
