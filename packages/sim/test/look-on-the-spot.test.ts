@@ -339,7 +339,8 @@ describe("broken off as it looks around, it turns back in the end to where it fa
     const ctx = (sim as unknown as { context(frame: unknown): SimContext }).context(input());
     ctx.state.domain = { ...ctx.state.domain, reputation: { ...ctx.state.domain.reputation, hebi: 100 } };
   };
-  const TURNED = 6 * SIM_DT + 1e-9;
+  /** The most it turns in a step (rad). */
+  const TURNED = 6 * SIM_DT;
 
   it("a friend that sees her looks for no one any more: it watches her, and turns back once she is gone", () => {
     for (const yaw of [2, -2, 0, 3.1]) for (const into of [0.3, 2, 5.99]) {
@@ -356,11 +357,13 @@ describe("broken off as it looks around, it turns back in the end to where it fa
       steps(s.sim, 2);
       expect(Math.abs(turn(faced + 0.8, s.g.yaw))).toBeLessThan(0.01);
       s.away();
-      let before = s.g.yaw;
+      let [before, most] = [s.g.yaw, 0];
       steps(s.sim, 1.5, () => {
-        expect(Math.abs(s.g.yaw - before)).toBeLessThanOrEqual(TURNED);
+        most = Math.max(most, Math.abs(s.g.yaw - before));
         before = s.g.yaw;
       });
+      // As fast as it turns to anyone, and no faster.
+      expect(most).toBeCloseTo(TURNED, 6);
       expect(Math.abs(turn(yaw, s.g.yaw))).toBeLessThan(SAME);
       expect([s.g.ai!.alerted, s.g.ai!.lost]).toEqual([false, 0]);
     }

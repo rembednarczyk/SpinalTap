@@ -36,6 +36,8 @@
     {"nazwa": "przestaje wracać za wcześnie", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts", "tekst": "> 1 - 1e-12", "zamiana": "> 1 - 1e-4", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada"},
     {"nazwa": "przestaje wracać o wiele za wcześnie", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts", "tekst": "> 1 - 1e-12", "zamiana": "> 0.5", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada"},
     {"nazwa": "nigdy nie kończy powrotu", "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts", "tekst": "> 1 - 1e-12", "zamiana": "> 1", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada"},
-    {"nazwa": "zapis gubi kierunek", "plik": "packages/sim/src/world/factory.ts", "tekst": "return ai?.lost !== undefined && ai.lost < 0 ? { ...kept, lost: ai.lost } : kept;", "zamiana": "return kept;", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada"}
+    {"nazwa": "zapis gubi kierunek", "plik": "packages/sim/src/world/factory.ts", "tekst": "return ai?.lost !== undefined && ai.lost < 0 ? { ...kept, lost: ai.lost } : kept;", "zamiana": "return kept;", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada"},
+    { "nazwa": "tempo obrotu x0,5", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "const TURN_RATE = 6;", "zamiana": "const TURN_RATE = 3;", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada" },
+    { "nazwa": "tempo obrotu x3", "plik": "packages/sim/src/systems/ai/ganger-fight.ts", "tekst": "const TURN_RATE = 6;", "zamiana": "const TURN_RATE = 18;", "testy": ["packages/sim/test/look-on-the-spot.test.ts"], "oczekiwanie": "pada" }
   ]
 }
