@@ -23,8 +23,8 @@ from bodies import in_clips  # noqa: E402
 CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
 ORDER_CM, LAP_CM = .9, 3.2  # a lower layer ahead of a higher one, seen: measured .42; and the trousers in the middle of the lap in a deep crouch,
 # where the skirt goes in between the thighs: measured 2.93, one place, on no picture from the front
-PATCH_CM2 = 4.0  # of a lower layer or element seen in front of the cloth over it, from eight sides: measured 3.24 (the shoulder strap at the bib's corner), the trousers
-# before the apron 2.07; with the thighs' own weights, as the sheet had at first, 66
+PATCH_CM2 = 4.0  # of a lower layer or element seen in front of the cloth over it, from eight sides: measured 2.9, the forearm at a cuff's rim; the trousers
+# before the apron 1.26; with the thighs' own weights, as the sheet had at first, 66
 LOOKED = {'stanie': 10, 'chod': 2, 'siad': 3, 'kucanie': 3}  # every which frame of a clip the patches are looked for in; of the run every one
 HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
 NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J_Bip_L_LowerArm', 0, .14), (-20, 0, 25), 230)}

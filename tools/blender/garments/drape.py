@@ -13,10 +13,10 @@ STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d
 # degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat
 STAGES, ROUNDS, FALL = 10, 12, .0012  # the way into a step, the rounds in each part of it, metres a round the cloth falls
 BONES = 'J_Bip_C_Hips', 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg', 'J_Bip_L_LowerLeg', 'J_Bip_R_LowerLeg'
-LEARN, PRESS, STAY = 40, 1.4, (2, 10, 2)  # rounds of the learning, how much more a sunk place counts each time, how firmly the sheet keeps its shape at rest, along x, y, z: its hem stays level
-SMOOTH = 2, 4  # rounds the weights and the way the sheet moved at rest are evened each time
-KEEP = .05  # how much a point's weights hold to those it came with, in metres of a wrong place a whole share is worth
-STIFF = .85  # of the way between two points two threads apart that is left when the sheet folds there
+LEARN, PRESS, STAY = 20, 1.4, (2, 10, 2)  # rounds of the learning, how much more a sunk place counts each time, how firmly the sheet keeps its shape at rest, along x, y, z: its hem stays level
+SMOOTH = 3, 4  # rounds the weights and the way the sheet moved at rest are evened each time
+KEEP = .15  # how much a point's weights hold to those it came with, in metres of a wrong place a whole share is worth
+STIFF = .95  # of the way between two points two threads apart that is left when the sheet folds there
 CLOSE = .05  # metres under the surface from which a point is still put out of the trousers
 
 

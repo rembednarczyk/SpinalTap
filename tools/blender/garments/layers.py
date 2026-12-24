@@ -52,12 +52,12 @@ def shaded(sewn):
     all_ = [(g['warstwa'] * 10 + UPON.get(n, 0), n, e) for g, made in sewn for n, e in made.items()]
     for rank, n, e in all_:
         for high, name, lid in all_:
-            if high > rank and name not in NO_SHADOW and not (n == 'przod' and name in ('szelka_L', 'szelka_R', 'troczek')):  # an apron's straps run under its sheet
+            if high > rank and name not in NO_SHADOW and not (name == 'przod' and UPON.get(n, 0) < 0):  # a strap runs under the apron's sheet, but its stitched end lies on it
                 e.shade = np.maximum(e.shade, ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
 
 
-UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': 1, 'szelka_L': 1, 'szelka_R': 1, 'guziki': 3, 'klamra': 3}
-# the elements that lie on others of their own garment, and how high
+UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': -1, 'szelka_L': -1, 'szelka_R': -1, 'guziki': 3, 'klamra': 3}
+# the elements that lie on others of their own garment, and how high; an apron's straps under its sheet
 NO_SHADOW = 'karczek', 'guziki', 'klamra'  # the yoke goes on as the shirt, the others are smaller than the cloth's net
 
 
