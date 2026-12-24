@@ -17,6 +17,7 @@ import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { shaderGlass } from "./facade-glass-mask";
 import { type FrontCase, clinicCell } from "./facade2077-fixture";
 import { faces, find, front, luma, near } from "./facade2077-mesh";
+import { swapped } from "./superstructure-kinds";
 
 /**
  * The crowns of the fronts of 2077 (ADR-0143, P3a-2): the outline that tells the families apart from fifty metres, the
@@ -412,8 +413,10 @@ describe("the crowns of the fronts of 2077 (ADR-0143, P3a-2)", () => {
       planFarSolids(sink, clinicCell().frames, facades);
       return sink.vertexCount;
     };
-    expect(plan(true) - plan(false)).toBeGreaterThan(vertices - 200);
-    expect(plan(true) - plan(false)).toBeLessThanOrEqual(1500);
+    // Beside the superstructures of 2077 in the same mesh (P3b), whose share is in their own test.
+    const crowns = plan(true) - plan(false) - swapped("far");
+    expect(crowns).toBeGreaterThan(vertices - 200);
+    expect(crowns).toBeLessThanOrEqual(1500);
   });
 });
 
