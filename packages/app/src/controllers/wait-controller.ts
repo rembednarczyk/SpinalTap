@@ -1,5 +1,6 @@
-import { type AudioPort, textRef } from "@seki/core";
+import { type AudioPort, FORECAST_HOURS, textRef } from "@seki/core";
 import { type Screen, type UiStore, type WaitIntents, patchUi } from "@seki/ui";
+import { forecastVm } from "../presenters/forecast";
 import { type WaitFacts, waitBlock } from "../presenters/wait";
 import { type Focus, type SimRef, pushToastTimed } from "./shared";
 
@@ -17,8 +18,8 @@ export interface WaitControllerDeps {
   readonly syncHud: () => void;
 }
 
-/** The window's range of whole hours. */
-const MAX_HOURS = 24;
+/** The window's range of whole hours, as far as its forecast goes. */
+const MAX_HOURS = FORECAST_HOURS;
 const MINUTES_PER_HOUR = 60;
 
 /**
@@ -46,7 +47,8 @@ export class WaitController implements WaitIntents {
       return;
     }
     this.open = true;
-    patchUi(ui, { wait: { clockSeconds: this.deps.sim().clock.seconds }, prompt: null });
+    const { seed, clock } = this.deps.sim();
+    patchUi(ui, { wait: { clockSeconds: clock.seconds, forecast: forecastVm(seed, clock) }, prompt: null });
     this.deps.audio.play("ui-select");
     // From the pause menu the window takes the menu's place over the game.
     if (paused) this.deps.setScreen("playing");

@@ -44,7 +44,7 @@ describe("waiting in the session", () => {
     const { session, ui } = setup();
     const start = session.sim.clock.seconds;
     session.intents.openWait();
-    expect(ui.getState().wait).toEqual({ clockSeconds: start });
+    expect(ui.getState().wait).toMatchObject({ clockSeconds: start });
     expect(session.inControl).toBe(false);
     // The clock stands while the window is up.
     const tick = session.sim.tick;

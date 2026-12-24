@@ -1,0 +1,27 @@
+{
+  "opis": "ADR-0137 E1: prognoza z jednego źródła, próg 70%, krok 5 minut, podziałka i dotyk paska z obu stron",
+  "testy": ["packages/core/test/forecast.test.ts", "packages/ui/test/wait-window.test.tsx", "packages/app/test/wait-forecast.test.ts", "packages/sim/test/weather-sight.test.ts", "packages/sim/test/weather-hearing.test.ts"],
+  "mutacje": [
+    { "nazwa": "krok 5 min -> 2 min", "plik": "packages/core/src/world/forecast.ts", "tekst": "= 5 * SECONDS_PER_MINUTE", "zamiana": "= 2 * SECONDS_PER_MINUTE" },
+    { "nazwa": "krok 5 min -> 15 min", "plik": "packages/core/src/world/forecast.ts", "tekst": "= 5 * SECONDS_PER_MINUTE", "zamiana": "= 15 * SECONDS_PER_MINUTE" },
+    { "nazwa": "próg 70 -> 69", "plik": "packages/ui/src/store/wait-vm.ts", "tekst": "DULL_PERCENT = 70", "zamiana": "DULL_PERCENT = 69" },
+    { "nazwa": "próg 70 -> 71", "plik": "packages/ui/src/store/wait-vm.ts", "tekst": "DULL_PERCENT = 70", "zamiana": "DULL_PERCENT = 71" },
+    { "nazwa": "prognoza bez ostatniej chwili", "plik": "packages/core/src/world/forecast.ts", "tekst": "length: steps + 1", "zamiana": "length: steps" },
+    { "nazwa": "godzina przesunięta o jedną", "plik": "packages/app/src/presenters/forecast.ts", "tekst": "pointAfter(points, i + 1)", "zamiana": "pointAfter(points, i)" },
+    { "nazwa": "inne ziarno niż gra", "plik": "packages/app/src/controllers/wait-controller.ts", "tekst": "forecastVm(seed, clock)", "zamiana": "forecastVm(seed + 1, clock)" },
+    { "nazwa": "symulacja ze stałym wzrokiem", "plik": "packages/sim/src/systems/ai/weather-sight.ts", "tekst": "stepSky(ctx).sight", "zamiana": "1" },
+    { "nazwa": "symulacja ze stałym słuchem", "plik": "packages/sim/src/systems/ai/weather-hearing.ts", "tekst": "stepSky(ctx).hearing", "zamiana": "1" },
+    { "nazwa": "osłona bez słuchu", "plik": "packages/app/src/presenters/forecast.ts", "tekst": " || isDull(percent(p.hearing))", "zamiana": "" },
+    { "nazwa": "osłona bez wzroku", "plik": "packages/app/src/presenters/forecast.ts", "tekst": "isDull(percent(p.sight)) || ", "zamiana": "" },
+    { "nazwa": "koniec otwarty podany jako pewny", "plik": "packages/ui/src/wait/forecast.tsx", "tekst": "chosen.open ? \"wait.skyOpen\"", "zamiana": "chosen.open ? \"wait.skyUntil\"" },
+    { "nazwa": "prognoza zawsze od 21:00 dnia 1", "plik": "packages/app/src/controllers/wait-controller.ts", "testy": ["packages/app/test/wait-forecast.test.ts"], "tekst": "forecastVm(seed, clock)", "zamiana": "forecastVm(seed, { seconds: 75600 })" },
+    { "nazwa": "prognoza policzona raz na sesję", "plik": "packages/app/src/controllers/wait-controller.ts", "testy": ["packages/app/test/wait-forecast.test.ts"], "tekst": "forecastVm(seed, clock)", "zamiana": "((this as unknown as { kept?: ReturnType<typeof forecastVm> }).kept ??= forecastVm(seed, clock))" },
+    { "nazwa": "podziałka co 6 h -> co 3 h", "plik": "packages/ui/src/wait/wait-end.ts", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": "TICK_HOURS = 6", "zamiana": "TICK_HOURS = 3" },
+    { "nazwa": "podziałka co 6 h -> co 12 h", "plik": "packages/ui/src/wait/wait-end.ts", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": "TICK_HOURS = 6", "zamiana": "TICK_HOURS = 12" },
+    { "nazwa": "podziałka bez kreski na końcu paska", "plik": "packages/ui/src/wait/wait-end.ts", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": "at <= end", "zamiana": "at < end" },
+    { "nazwa": "dotyk paska o pół godziny za daleko", "plik": "packages/ui/src/wait/wait-end.ts", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": "((x - left) / width) * WAIT_MAX_HOURS", "zamiana": "((x - left) / width) * WAIT_MAX_HOURS + 0.5" },
+    { "nazwa": "dotyk paska o pół godziny za blisko", "plik": "packages/ui/src/wait/wait-end.ts", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": "((x - left) / width) * WAIT_MAX_HOURS", "zamiana": "((x - left) / width) * WAIT_MAX_HOURS - 0.5" },
+    { "nazwa": "drugi palec przejmuje pasek", "plik": "packages/ui/src/wait/forecast.tsx", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": " || held.current !== null", "zamiana": "" },
+    { "nazwa": "pasek idzie za palcem po puszczeniu", "plik": "packages/ui/src/wait/forecast.tsx", "testy": ["packages/ui/test/wait-window.test.tsx"], "tekst": "    onPointerUp: release,\n", "zamiana": "" }
+  ]
+}
