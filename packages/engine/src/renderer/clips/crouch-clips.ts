@@ -4,6 +4,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { easeOver } from "./cut-blow";
 import { footUnder, plantFeet } from "./ground";
 import { kneelLegs } from "./kneel-legs";
 import { RIG_LEG } from "./leg-pose";
@@ -29,6 +30,8 @@ import { figureSeed, layPose, rotationOf } from "./pose-lay";
 const HALF = 0.5;
 /** How fast the kneel eases in and out, and a move's start onto its clip's height, per second. */
 const EASE = 8;
+/** Seconds a move takes to come in over the pose it finds the figure in: the clip's legs and free arms are up to a metre from the idle's (G-2059). */
+const MOVE_IN = 0.15;
 
 type Move = "down" | "up" | null;
 
@@ -189,6 +192,7 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   kneelLegs(rig, s.w * f.kneel * f.kneel);
   // Between standing and the knee neither the clip's legs nor the kneel's reach the ground just so (G-2058); down on it the kneel's do.
   if (f.kneel < 1) plantFeet(rig, under, s.w);
+  if (started) easeOver(rig, MOVE_IN);
   return x;
 };
 

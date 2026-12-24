@@ -66,6 +66,8 @@ const pitch = (f: Figure): number => {
 };
 
 describe("down on the knee and up", () => {
+  it.each([["nothing", 0], ["nothing", 0.5], ["nothing", 1], ["fists", 1]] as const)("%s, hurt %s: the feet stay on the ground (G-2057)", (held, hurt) => goes(held, KNEEL, { hurt }));
+
   it.each(["nothing", "fists"] as const)("hurt, %s: the hips go down as low as unhurt and are back up without a drop at the end (G-2057)", (held) => {
     const [hurt, well, stands] = [1, 0, 1].map((h) => {
       const f = figure("man", 2, held, 1);
@@ -92,6 +94,23 @@ describe("down on the knee and up", () => {
     expect(Math.abs(gaps.at(-1)!)).toBeLessThan(0.005);
   });
 
+  it.each([["nothing", 0], ["nothing", 1], ["pistol", 0], ["pistol", 1], ["fists", 0]] as const)("%s, hurt %s: hit and staggered on the way (G-2058)", (held, hurt) => {
+    // Each in another of its moves: down, down on it, up.
+    for (const [n, t] of [0.08, 0.3, 0.6, 1.6, 1.9, 2.4].entries()) goes(held, KNEEL, { hurt, at: [t, stun] }, WHO.filter((_, i) => i % 3 === n % 3));
+  });
+
+  it.each([["nothing", 1], ["pistol", 0], ["pistol", 1], ["rifle", 1], ["fists", 1]] as const)("%s, hurt %s: the first frame of it is no jump (G-2059)", (held, hurt) => goes(held, [[0.6, 1]], { hurt }));
+
+  it("the kneel comes in over some 0.15 s, not at a crawl (G-2059)", () => {
+    const [f, last] = [figure("man", 0, "nothing", 1), figure("man", 0, "nothing", 1)];
+    // Its twin has been down for long.
+    for (let t = 0; t < 2; t += DT) last.frame(0, 1);
+    for (let t = 0; t < 0.2; t += DT) f.frame(0, 1);
+    const near = furthest(joints(f.rig), joints(last.rig));
+    expect(near).toBeGreaterThan(0.05);
+    for (let t = 0; t < 1.5; t += DT) f.frame(0, 1);
+    expect(furthest(joints(f.rig), joints(last.rig))).toBeLessThan(0.05);
+  });
 });
 
 describe("behind a cover", () => {
