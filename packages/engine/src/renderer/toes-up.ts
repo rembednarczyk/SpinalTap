@@ -15,3 +15,9 @@ export const turnToes = (rig: CharacterRig, left: number, right: number): void =
   if (t) [t[0], t[1]] = [left, right];
   else if (left !== 0 || right !== 0) turned.set(rig, [left, right]);
 };
+
+/** Another pose has the legs after `levelToes`, `w` of the way (a car's seat, a fall, the ragdoll): the feet are stiff in it again. */
+export const looseToes = (rig: CharacterRig, w: number): void => {
+  const t = turned.get(rig);
+  if (t) [t[0], t[1]] = [t[0] * (1 - w), t[1] * (1 - w)];
+};

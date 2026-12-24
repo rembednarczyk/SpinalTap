@@ -3,6 +3,7 @@ import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
+import { looseToes } from "../toes-up";
 import { restBodyShift } from "./body-pose";
 import { headLevel, laidBack, legsToPedals, underRoof } from "./car-seat-pose";
 import { type BodyFrame, mirrorFrame, mixFrames, sampleBody } from "./body-sample";
@@ -126,6 +127,7 @@ export const poseAtCar = (rig: CharacterRig, car: CarPose): void => {
   poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, 1, unlean, 1);
   poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, 1, unlean, 1);
   legsToPedals(rig, chest, low);
+  looseToes(rig, 1);
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
   poseArms(rig, f, 1, 1);
 };

@@ -1,6 +1,7 @@
 import type { Transform } from "@seki/core";
 import type { WallProbe } from "../body-lay";
 import type { CharacterRig } from "../character-rig";
+import { looseToes } from "../toes-up";
 import { type Ragdoll, type RagdollMode, type RagdollWorld, advance, leadOf, ragdollOf, samePlan } from "./drive";
 import { particlesOfRig } from "./from-rig";
 import { type RigPose, capturePose, easeFrom, lyingWay, poseRig, yawAboutHips } from "./pose-rig";
@@ -53,7 +54,10 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const gettingUp = (t: Transform): boolean => t.struck?.up !== undefined && t.struck.t >= t.struck.up;
 const smooth = (k: number): number => k * k * (3 - 2 * k);
 /** The rig on the ragdoll's particles, the hips where the picture has them on the track. */
-const lay = (rig: CharacterRig, rd: Ragdoll): void => poseRig(rig, rd.p.pos, rd.build, rd.yaw, leadOf(rd));
+const lay = (rig: CharacterRig, rd: Ragdoll): void => {
+  poseRig(rig, rd.p.pos, rd.build, rd.yaw, leadOf(rd));
+  looseToes(rig, 1);
+};
 
 export class Ragdolls {
   /** Oldest first (a map keeps the order things went in). */
@@ -165,7 +169,10 @@ export class Ragdolls {
     } else e.since += dt;
     yawAboutHips(rig, e.turn * (1 - smooth(Math.min(1, e.since / GETUP_TURN))));
     const k = e.since / GETUP_EASE;
-    if (k < 1) easeFrom(rig, e.from, smooth(k));
+    if (k < 1) {
+      easeFrom(rig, e.from, smooth(k));
+      looseToes(rig, 1 - smooth(k));
+    }
     particlesOfRig(rig, e.rd.build, (e.shown ??= new Float64Array(PARTICLES * 3)));
   }
 }

@@ -1,7 +1,11 @@
+import { MELEE_KNOCKDOWN } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { startStagger } from "../src/renderer/characters";
+import { poseAtCar } from "../src/renderer/clips/car-clips";
 import { stepCover } from "../src/renderer/clips/cover-clips";
+import { poseKnockdown } from "../src/renderer/clips/knockdown-clips";
+import { toesUp } from "../src/renderer/toes-up";
 import { DT, type Figure, type Held, at, facing, figure, furthest, joints } from "./stance-rig";
 
 /*
@@ -150,5 +154,36 @@ describe("behind a cover", () => {
   it.each([["hit", hit], ["staggered", stun]] as const)("%s in it, the feet stay on the ground (G-2063)", (_, act) => {
     for (const held of ["pistol", "rifle"] as const) goes(held, [[2.5, 1, 1]], { aim: 0, at: [1.5, act] });
     goes("pistol", [[2.5, 0]], { at: [1.5, act] });
+  });
+});
+
+describe("another pose with the legs (G-2061)", () => {
+  /** How far each foot is turned at the ankle, at most (degrees). */
+  const turned = (f: Figure): number => Math.max(...toesUp(f.rig).map((a) => (Math.abs(a) * 180) / Math.PI));
+
+  it("at the wheel the feet are as stiff as they were, back on them flat again", () => {
+    const f = figure("man", 0, "rifle", 1);
+    expect(turned(f)).toBeGreaterThan(5);
+    f.frame();
+    poseAtCar(f.rig, { act: "drive", t: 1, yaw: 0, seat: { x: 0, y: 0.5, z: 0 }, floor: 0 });
+    expect(turned(f)).toBe(0);
+    f.frame();
+    expect(turned(f)).toBeGreaterThan(5);
+  });
+
+  it("knocked down they go with the fall, no faster than the body does", () => {
+    const f = figure("man", 0, "rifle", 1);
+    startStagger(f.rig, MELEE_KNOCKDOWN);
+    let was = turned(f);
+    let least = was;
+    for (let t = 0; t < MELEE_KNOCKDOWN + 1; t += DT) {
+      f.frame();
+      poseKnockdown(f.rig);
+      expect(Math.abs(turned(f) - was)).toBeLessThan(15);
+      was = turned(f);
+      if (t > 0.8 && t < 1.2) least = Math.min(least, was);
+    }
+    expect(least).toBeLessThan(0.5);
+    expect(was).toBeGreaterThan(5);
   });
 });

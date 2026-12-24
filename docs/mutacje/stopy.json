@@ -347,6 +347,33 @@
     "packages/engine/test/crouch-clips.test.ts",
     "packages/engine/test/boots-ground.test.ts"
    ]
+  },
+  {
+   "nazwa": "G-2061 stopy ze stania za kierownicą",
+   "plik": "packages/engine/src/renderer/clips/car-clips.ts",
+   "tekst": "  looseToes(rig, 1);\n",
+   "zamiana": "  void looseToes;\n",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 stopy ze stania w upadku",
+   "plik": "packages/engine/src/renderer/clips/knockdown-clips.ts",
+   "tekst": "  looseToes(rig, k.w);\n",
+   "zamiana": "  void looseToes;\n",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 stopy ze stania w ragdollu",
+   "plik": "packages/engine/src/renderer/ragdoll/ragdolls.ts",
+   "tekst": "  poseRig(rig, rd.p.pos, rd.build, rd.yaw, leadOf(rd));\n  looseToes(rig, 1);\n",
+   "zamiana": "  poseRig(rig, rd.p.pos, rd.build, rd.yaw, leadOf(rd));\n",
+   "testy": [
+    "packages/engine/test/struck-ragdoll.test.ts"
+   ]
   }
  ]
 }
