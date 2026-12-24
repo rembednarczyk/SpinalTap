@@ -13,6 +13,7 @@ import { type Ragdoll, type RagdollWorld, STEP, advance, energyOf, hipsMid, ragd
 import { poseRig } from "../src/renderer/ragdoll/pose-rig";
 import { GETUP_EASE, Ragdolls } from "../src/renderer/ragdoll/ragdolls";
 import { J, PARTICLES } from "../src/renderer/ragdoll/skeleton";
+import { toesUp, turnToes } from "../src/renderer/toes-up";
 import { type Plan, centreAt, planThrow, struckAt, struckTransform } from "./struck-plan";
 
 /*
@@ -246,7 +247,10 @@ describe("the budget (ADR-0075 §4)", () => {
           const t = (rigs.length - 1 - i) * 0.05 + 0.05;
           const tr = struckTransform(plan, t);
           if (tr.car) poseAtCar(r, tr.car);
+          turnToes(r, -0.3, 0.2);
           ragdolls.follow(r, tr, 1 / 60);
+          // The feet stood on the ground in the pose under it: on the ragdoll they are stiff on the shins.
+          expect(toesUp(r).map(Math.abs)).toEqual([0, 0]);
         }
         expect(ragdolls.running, `${bodies}: ${n + 1} struck`).toBe(Math.min(n + 1, bodies));
       }
