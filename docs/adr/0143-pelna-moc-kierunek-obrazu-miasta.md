@@ -74,7 +74,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Sylwetka zabytku i jego znak rozpoznawczy (hełm, attyka, wieża) mają być czytelne z ulicy, za dnia i nocą. Kurator topografii potwierdza, że obrys i główna bryła się nie zmieniły.
 - Każdy ważny zabytek (Brama Krakowska, Brama Grodzka, Trybunał, zamek, katedra) dostaje własny pomysł z powodem w świecie gry. Pozostałe z 147 zachowanych budynków biorą warstwę z rodziny.
 - Miejsca kultu i pamięci: bez reklam i hologramów handlowych; tylko światło, kable i ślady czasu.
-- Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika.
+- Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika. Projekt po niezależnej ocenie (24.12, wszystkie kryteria od 7 do 8) i zgodzie kuratora: `docs/plany/brama-krakowska.md`; czeka na wybór koloru snopów.
   - **Wybór (użytkownik, 23.12):** „Wybieram złotą rysę z murem światła”. Wyraźna wariacja: pęknięcie po drążeniu metra, sklejone złotem jak kintsugi, od wieży do łuku, z obu stron bramy. Zdejmowalne: osiem snopów światła nad linią dawnego muru (za kamienicą obok), złote spoiny bruku w stronę metra, pomost z czujnikami, trzy girlandy. Znikają różowe linie gzymsów, pasy LED na hełmie i ekran „STARE MIASTO”.
   - Bez zmian: obrys, bryła, wysokości, hełm, blanki, wnęka z obrazem, tablica muzeum, wolny przejazd. Najwyżej 3 światła na widok. Przed budową: plansza połączonej wersji (też bez deszczu i w dzień), ocena kuratora i obrazu, wpis w `docs/topografia.md` (zmienia T-034).
 
