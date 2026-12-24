@@ -13,6 +13,8 @@
 
 Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny bez karty. Wywołanie w cieniu to ok. 27 µs, w buforze geometrii 14 µs (telefon).
 
+**Pomiar odniesienia z 0a: 24.12, 29,5 ms** (ADR-0079, „Drugi pomiar”). Etapy 1 i 2 (#2061, #2065) wolno scalać, potem trzeci pomiar. Rezerwa 6 odpada (0,06 ms).
+
 **Kolejność:** 1–3 pisać równolegle z 0, scalać po pomiarze telefonu z 0a (punkt odniesienia).
 
 **Każdy PR:** `npr-perf` w progu, złoty hash bez zmian, tyle samo ludzi i aut. Te migawki nie mają modeli postaci, więc etap 2 wymaga też 0c.
@@ -44,6 +46,11 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Test (`moon-shadow-cache`), w marszu i na postoju: przy `extent` 28 postać 40 m w stronę rogu 1 rysowanie, za bokiem i zapasem 0; przy 6 postać 10 m w osi `right` 0; duża siatka ze środkiem poza kwadratem i brzegiem w środku 1; model z puli i upuszczona broń; `passMeshes` po filtrze. Reguła twarzy na wszystkich plikach obsady. Kadry 0c.
 - Limit: nowa scena `rynek-modele` w `e2e/models.spec.ts` (adres użytkownika bez `koszt`), 335 wywołań w `perf-budgets.json`.
 - Telefon: „cień” z ok. 3,5 do 2,4 ms.
+
+- **Zrobione (24.12):** `rynek-modele` 449 → 366 wywołań (cień 129 → 46, bufor geometrii 125 bez zmian), limit 378. Trzy kadry: 0 pikseli wycinka ponad próg 0,2 i ponad 0,1 najwyżej 0,0012%.
+- Właściciela siatki podają jej rodzice (`npr/shadow-square.ts`), bez powtórnego `addCaster`. Zapas 3 m: najdalszy zmierzony wierzchołek 2,24 m od korzenia.
+- Przy okazji: skóra twarzy w cieniu brała kości pierwszej postaci na liście (jak G-974). Po filtrze lista zmienia się w marszu, więc kości wiążą się dla każdej siatki.
+- Telefonu nie zmierzono.
 
 ## Etap 3. Strumień kafli: 0,3–0,7 ms na postoju
 `sim/src/content/lublin/{tiles,tile-registry,traffic-layers}.ts`

@@ -3,7 +3,7 @@ import type { Entity } from "../../world/components";
 import type { SimContext } from "../../world/context";
 import { isDead } from "../../world/factory";
 import { chestOf, clearShot, clearSight, eyeOf } from "../../world/hitscan";
-import { SEARCH_SECONDS } from "../../world/look-around";
+import { SEARCH_PERIOD, SEARCH_SECONDS, isTheSpot, keepFacing, looksOnTheSpot, sweepOnTheSpot } from "../../world/look-around";
 import { LEVEL_GAP } from "../../world/nav";
 import { noteDetected } from "../../world/street";
 import { coveredFrom } from "../../world/disguise";
@@ -108,8 +108,12 @@ export const awarenessOf = (ai: Ganger["ai"]): { state: AwarenessState; level: n
 export const giveLead = (g: Entity, at: Vec3): void => {
   // Someone knocked out is told nothing (ADR-0065).
   if (!g.ai || g.ai.alerted || g.unconscious) return;
+  const into = looksOnTheSpot(g) ? (g.ai.search ?? 0) % SEARCH_PERIOD : 0;
+  keepFacing(g);
   g.ai.lastKnown = { x: at.x, y: at.y, z: at.z };
-  g.ai.search = 0;
+  // Sent to look where it stands and looks around already, it goes on with its sweep (G-2079), as at a shot (`lookAround`).
+  const stays = arrivedAt(g, at) || (!!g.ai.keepsFloor && Math.abs(at.y - g.position.y) >= LEVEL_GAP);
+  g.ai.search = into > 0 && stays && isTheSpot(g, at) ? SEARCH_SECONDS + into : 0;
 };
 
 /** A gang that wants the player dead looks for them harder. */
@@ -147,20 +151,23 @@ const arrivedAt = (g: Entity, lead: Vec3): boolean =>
  * player's position. Alerted out of sight: still tracked for `TRACK_GRACE`, then chased as it
  * was; reached (or chased for `GIVE_UP`) without contact, the AI stops fighting and searches.
  * Unalerted, it searches at its lead, or where it is after `GIVE_UP` seconds of getting nowhere
- * on the way (G-1890); a way there takes as long as it takes. A lead's search running out clears it.
+ * on the way (G-1890); a way there takes as long as it takes. A lead's search running out clears it,
+ * after the last of its sweep on the spot, and so does the sight of her: whoever sees her unalerted
+ * only watches her (G-2079). Returns the seconds this step took off a search that goes on.
  */
-export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible: boolean, dt: number): void => {
+export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible: boolean, dt: number): number => {
   const ai = g.ai;
   if (ai.alerted) {
     if (visible && player) noteDetected(ctx);
-    if (!player) return;
+    if (!player) return 0;
     ai.search = 0;
     if (visible) {
       ai.lost = 0;
       ai.lastKnown = { ...player.position };
-      return;
+      return 0;
     }
-    ai.lost = (ai.lost ?? 0) + dt;
+    // Below zero it was the way it faced before (`keepFacing`): a fight is not come back from to that.
+    ai.lost = Math.max(0, ai.lost ?? 0) + dt;
     // Alerted without having seen the player (a hit, a shot, the hack's wave): it knows roughly where.
     if (ai.lost <= TRACK_GRACE || !ai.lastKnown) ai.lastKnown = { ...player.position };
     const lead = ai.lastKnown;
@@ -170,17 +177,28 @@ export const track = (ctx: SimContext, g: Ganger, player: Entity | null, visible
       ai.search = SEARCH_SECONDS;
       ai.suspicion = Math.min(ai.suspicion ?? 0, SEARCH_SUSPICION);
     }
-    return;
+    return 0;
   }
-  ai.lost = 0;
+  ai.lost = Math.min(0, ai.lost ?? 0);
   const lead = ai.lastKnown;
-  if (!lead) return;
-  if ((ai.search ?? 0) > 0) {
-    ai.search = Math.max(0, (ai.search ?? 0) - dt);
-    if (ai.search === 0) ai.lastKnown = null;
-    return;
+  if (!lead) return 0;
+  const left = ai.search ?? 0;
+  if (left > 0) {
+    if (visible) {
+      keepFacing(g);
+      ai.lastKnown = null;
+      ai.search = 0;
+      return 0;
+    }
+    const onTheSpot = looksOnTheSpot(g);
+    ai.search = Math.max(0, left - dt);
+    if (ai.search > 0) return left - ai.search;
+    if (onTheSpot) sweepOnTheSpot(g, left);
+    ai.lastKnown = null;
+    return 0;
   }
   if (arrivedAt(g, lead) || nowhereFor(ai) > GIVE_UP) ai.search = SEARCH_SECONDS;
+  return 0;
 };
 
 /**

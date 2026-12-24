@@ -2,6 +2,119 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2090 Kolejka ciężkich zadań daje miejsce przypadkowemu, nie pierwszemu
+- Ważność: S3 · Zasięg: praca agentów na jednej maszynie, tools/heavy.sh
+- Opis: Każdy czekający próbował zamka co 3 s i wygrywał ten, kto trafił tuż po zwolnieniu. 24.12 dowód P1b czekał prawie 2 godziny, a młodsze zadania go wyprzedzały; dowód G-2088 przepadł na limicie 33 minut. Poprawka: bilety w katalogu seki-heavy.queue, zamka próbuje tylko najstarszy żywy.
+- Status: naprawione (24.12, 2073 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build
+- Test przyjęcia: tools/gates/test/heavy-queue.test.ts
+
+### G-2088 Wybór testów u autora (test:related) pomija wzorce trzymane w plikach migawek
+- Ważność: S3 · Zasięg: police-unit-golden i traffic-golden przy każdej zmianie za hubem pakietu sim
+- Opis: PR #2071, 24.12: u autora zielono, w CI trzy czerwone przebiegi obławy. isGolden (tools/test-related/src/graph.ts) szukał ośmiu znaków hex w pliku testu, a wzorce toMatchSnapshot leżą w __snapshots__. Poprawka: test z toMatchSnapshot albo toMatchFileSnapshot też jest złoty.
+- Status: naprawione (24.12, 2073 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build
+
+### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
+- Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
+- Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
+- Status: naprawione (24.12, 2071 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2078 Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
+- Ważność: S3 · Zasięg: wrogowie przy tropie poza swoim posterunkiem
+- Opis: Kontrola G-2068, 24.12: Kagami z 9-13 m prosto na nią w 5 z 9 prób nie alarmuje przez 20 s, bez żadnego strzału. Rozglądając się u tropu nie trzyma na niej wzroku, a na posterunku trzyma (WatchPlayer).
+- Status: naprawione (24.12, 2071 scalony); wcześniej: w PR; wcześniej: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
+- Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2063 Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- Ważność: S4 · Zasięg: strzelcy za osłoną
+- Opis: Reakcja na trafienie idzie po plantFeet, ułamek sekundy. Pomiar weryfikatora #2057, 24.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
+- Opis: stepState zaczyna klip wejścia od wagi 0, więc powrót do ukrycia w połowie wyjścia szarpie postacią w jednej klatce (na main 64-95 cm). Pomiar weryfikatora #2057, 24.12; w grze niewidziane.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2061 Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- Ważność: S3 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
+- Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+- Kontrola 2 do #2057 (24.12): w zwykłym staniu przód buta wchodzi w podłogę, najniższy punkt siatki gangera: idleM3 z pistoletem -7,9 cm, idleM5 -7,4, idleM i idleM1 z karabinem -6,0 i -6,2, Seki z karabinem -5,3 (but płasko: -2 do -3). levelToes działa dziś tylko za niską osłoną; rozciągnąć na stanie.
+- Pomiar po #2057 (24.12, karty E3c, stanie): męskie ciała podeszwy od -9,1 cm (Tetsu; Kaito -8,9, Nobu -7,6, Oyaji -7,2) do -2,1; kobiece równo -3,2 do -2,7. Klipy stania mężczyzn stoją teraz na kostce, a przód buta wchodzi pod podłogę. Ważność w górę do S3, pierwszy w kolejce glitchy: rozciągnąć levelToes (toes-up.ts) z osłony na stanie, chód i postawę z bronią, próg w obie strony na siatce buta.
+
+### G-2060 Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- Ważność: S3 · Zasięg: podgląd klipów wysokiej osłony; w grze jeszcze nie widziany
+- Opis: Stopy 12-13 cm nad ziemią, głowa skręcona o 67 stopni, tak samo na main. Pomiar autora #2057, 23.12, tylko w podglądzie.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2059 Początek klękania ciężko rannego szarpie nogą i ręką
+- Ważność: S3 · Zasięg: ciężko ranni przeciwnicy
+- Opis: Pierwsza klatka klękania przestawia kostkę strzelca o 24 cm, a nadgarstek postaci bez broni o 86 cm (baza 38 i 86). Pomiar weryfikatora #2057, 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2058 Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- Ważność: S3 · Zasięg: ogłuszenie podczas kucania i wstawania
+- Opis: Kucając do 17 cm, wstając do 11 cm (przed #2057 19 i 21 cm). Pomiar weryfikatora, 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2057 Ciężko ranny bez broni zapada się w kucki pod ziemię
+- Ważność: S3 · Zasięg: postacie z małym zdrowiem, które kucają albo wstają
+- Opis: Stopa do 87 cm pod ziemią (przed naprawą postaw 89). Zmierzone przez weryfikatora #2057, 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
+- Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
+- Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
+- Status: naprawione (24.12, 2068 scalony); wcześniej: w PR #2068; wcześniej: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2068 Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
+- Ważność: S3 · Zasięg: walka z udziałem dwóch frakcji, wszyscy wrogowie z bronią
+- Opis: lookAround (packages/sim/src/world/look-around.ts) nadpisuje lastKnown własną pozycją wroga, więc idący za tropem Seki staje i rozgląda się u siebie. Zmierzone w kontroli G-2024, tak samo działa trafienie od obcego (G-1968). Propozycja (tryb nocny): wróg z tropem Seki idzie dalej, rozgląda się dopiero na miejscu.
+- Status: naprawione (24.12, 2068 scalony); wcześniej: w PR #2068; wcześniej: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2066 Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym patrzył
+- Ważność: S3 · Zasięg: ganger-ai-system.ts, Investigate; wszyscy wrogowie na posterunku
+- Opis: Trop pokrywa się z home, więc kierunek wychodzi zerowy. Zwrócony do Seki z 8 m wykrywa ją w 2,0 s, a po cudzym strzale odwraca się i nie wykrywa przez 10 s. Tak jest od G-1968, a G-2024 to upowszechnia. Raport autora G-2024, 24.12.
+- Status: naprawione (24.12, 2063 scalony); wcześniej: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie
+- Pakiet właściciela: packages/sim
+
+### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
+- Ważność: S3 · Zasięg: mały
+- Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
+- Status: naprawione (24.12, 2063 scalony); wcześniej: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- 24.12 (tryb nocny): nie odtwarza się. Ume i Nao nie mają zdrowia, więc hackTargetKind daje null, a skaner ich nie wybiera (sonda: 8 stron, 5 miejsc). Decyzja: bez nowej cechy, tylko test strażniczy na prawdziwej obsadzie, żeby nowe ciała nie cofnęły tego po cichu.
+
+### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
+- Ważność: S4 · Zasięg: miejscowy
+- Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
+- Status: naprawione (24.12, 2063 scalony); wcześniej: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+
+### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
+- Ważność: S3 · Zasięg: średni
+- Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
+- Status: naprawione (24.12, 2063 scalony); wcześniej: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
+- Pakiet właściciela: packages/sim
+- Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
+
 ### G-2052 Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
 - Ważność: S3 · Zasięg: NPC trafiony w czasie własnego ciosu
 - Opis: startStagger w character-animation.ts zeruje rig.swing: dłoń strzelca przeskakuje 63-84 cm, głowa 17-52 cm. ADR-0125 „Przypadki brzegowe” chce wygaszenia jak przy zwykłym ciosie. Pomiar z weryfikacji 4b2b1, kopnięcie tak samo na main.

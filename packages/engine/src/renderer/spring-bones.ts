@@ -37,11 +37,11 @@ interface Joint {
   /** Cloth (`J_Sec_*`: a skirt, a hood) rides the character's rise and fall whole (user notes of 18.11). */
   readonly cloth: boolean;
   /** Colliders this joint may hit (its group's, or all of them). */
-  readonly candidates: readonly SpringCollider[];
+  readonly candidates: readonly Sphere[];
   /** Radius of the tail sphere (VRM hitRadius). */
   readonly radius: number;
   /** Candidates the bind pose is clear of; one the bone starts inside would fling it. */
-  hits: SpringCollider[];
+  hits: Sphere[];
 }
 
 export interface SpringOptions {
@@ -66,6 +66,29 @@ export interface SpringCollider {
   readonly radius: number;
 }
 
+/** Middle of a collider in model space, shared by every sphere on the same node and offset. */
+interface Centre {
+  readonly node: TransformNode;
+  readonly offset: Vector3;
+  /** On a spring bone or below one: it moves while the joints are solved, so it is never kept. */
+  readonly swings: boolean;
+  /** Worked out this frame, or null. */
+  at: Vector3 | null;
+}
+
+interface Sphere {
+  readonly centre: Centre;
+  readonly radius: number;
+}
+
+/** The same number to the bit (0 and -0 differ), so a shared centre gives what each sphere's own would. */
+const sameOffset = (a: Vector3, b: Vector3): boolean => Object.is(a.x, b.x) && Object.is(a.y, b.y) && Object.is(a.z, b.z);
+
+const isWithin = (node: TransformNode, tops: ReadonlySet<TransformNode>): boolean => {
+  for (let n: TransformNode | null = node; n; n = n.parent as TransformNode | null) if (tops.has(n)) return true;
+  return false;
+};
+
 const rotationOf = (node: TransformNode): Quaternion =>
   node.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
 
@@ -81,6 +104,7 @@ export class SpringBones {
   private readonly toModel = new Matrix();
   private readonly fromModel = new Matrix();
   private readonly memo = new Map<TransformNode, Quaternion>();
+  private readonly centres: Centre[] = [];
   private readonly lastRoot = new Vector3();
   private primed = false;
 
@@ -109,13 +133,21 @@ export class SpringBones {
     }
     const useAuthored = authored.size > 0;
     // Parents before children, so a chain is solved from its root outwards.
-    for (const node of nodes) {
-      if (!("rotation" in node)) continue;
-      if (options.stillBody && BODY_CHAIN.test(node.name)) continue;
+    const solved = nodes.flatMap((node) => {
+      if (!("rotation" in node)) return [];
+      if (options.stillBody && BODY_CHAIN.test(node.name)) return [];
       const own = authored.get(node);
-      if (useAuthored ? !own : !SECONDARY.test(node.name)) continue;
+      if (useAuthored ? !own : !SECONDARY.test(node.name)) return [];
       const child = node.getChildren((n): n is TransformNode => "position" in n, true)[0];
-      if (!child || child.position.length() < 1e-4) continue;
+      if (!child || child.position.length() < 1e-4) return [];
+      return [{ node, child, own }];
+    });
+    const moving = new Set(solved.map((s) => s.node));
+    const spheres = new Map<readonly SpringCollider[], Sphere[]>();
+    for (const { node, child, own } of solved) {
+      const colliders = own?.colliders ?? options.colliders ?? [];
+      const candidates = spheres.get(colliders) ?? colliders.map((c) => ({ centre: self.centreOf(c, moving), radius: c.radius }));
+      spheres.set(colliders, candidates);
       self.joints.push({
         node,
         bind: rotationOf(node),
@@ -125,12 +157,21 @@ export class SpringBones {
         prevTail: Vector3.Zero(),
         settings: own?.settings ?? base,
         cloth: /(^|-)j_sec_/i.test(node.name),
-        candidates: own?.colliders ?? options.colliders ?? [],
+        candidates,
         radius: own?.radius ?? 0,
         hits: [],
       });
     }
     return self.joints.length > 0 ? self : null;
+  }
+
+  /** The centre a collider shares with the others on its node and offset. */
+  private centreOf(c: SpringCollider, moving: ReadonlySet<TransformNode>): Centre {
+    const known = this.centres.find((o) => o.node === c.node && sameOffset(o.offset, c.offset));
+    if (known) return known;
+    const centre: Centre = { node: c.node, offset: c.offset, swings: isWithin(c.node, moving), at: null };
+    this.centres.push(centre);
+    return centre;
   }
 
   get count(): number {
@@ -142,7 +183,7 @@ export class SpringBones {
     const step = Math.min(dt, 1 / 30);
     this.root.computeWorldMatrix(true).invertToRef(this.toModel);
     this.fromModel.copyFrom(this.root.getWorldMatrix());
-    this.memo.clear();
+    this.forget();
     const gravity = Vector3.TransformNormal(new Vector3(0, -1, 0), this.toModel).normalize();
     if (!this.primed || step <= 0) {
       this.prime();
@@ -200,29 +241,39 @@ export class SpringBones {
     }
   }
 
+  /** Drops what was worked out from the last pose. */
+  private forget(): void {
+    this.memo.clear();
+    for (const c of this.centres) c.at = null;
+  }
+
   private prime(): void {
     for (const j of this.joints) {
       if (j.node.rotationQuaternion) j.node.rotationQuaternion.copyFrom(j.bind);
       else j.node.rotationQuaternion = j.bind.clone();
     }
-    this.memo.clear();
+    this.forget();
     for (const j of this.joints) {
       const head = this.modelPosition(j.node);
       const tail = head.add(j.axis.applyRotationQuaternion(this.modelRotation(j.node)).scale(j.length));
       j.tail = Vector3.TransformCoordinates(tail, this.fromModel);
       j.prevTail = j.tail.clone();
-      j.hits = j.candidates.filter((c) => Vector3.Distance(tail, this.colliderCentre(c)) >= c.radius + j.radius);
+      j.hits = j.candidates.filter((c) => Vector3.Distance(tail, this.centreAt(c.centre)) >= c.radius + j.radius);
     }
     this.lastRoot.copyFrom(this.root.getAbsolutePosition());
     this.primed = true;
   }
 
-  private colliderCentre(c: SpringCollider): Vector3 {
-    return this.modelPosition(c.node).add(c.offset.applyRotationQuaternion(this.modelRotation(c.node)));
+  /** Read only: the vector is shared within the frame. */
+  private centreAt(c: Centre): Vector3 {
+    if (c.at) return c.at;
+    const at = this.modelPosition(c.node).add(c.offset.applyRotationQuaternion(this.modelRotation(c.node)));
+    if (!c.swings) c.at = at;
+    return at;
   }
 
-  private collide(c: SpringCollider, head: Vector3, dir: Vector3, length: number, radius: number): Vector3 {
-    const centre = this.colliderCentre(c);
+  private collide(c: Sphere, head: Vector3, dir: Vector3, length: number, radius: number): Vector3 {
+    const centre = this.centreAt(c.centre);
     const tail = head.add(dir.normalizeToNew().scale(length));
     const away = tail.subtract(centre);
     const d = away.length();

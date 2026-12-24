@@ -15,6 +15,8 @@ interface Group {
   readonly territory: TerritoryId;
   readonly core: { readonly x: number; readonly z: number };
   readonly members: number;
+  /** Which of them (from 0) is a Hebi thug, who fights with bare fists (ADR-0125 4b2b2); none without it. */
+  readonly thug?: number;
   readonly when?: Presence;
 }
 
@@ -22,12 +24,12 @@ interface Group {
 const AFTER_PROLOGUE: Presence = { any: [`dead:${M0_TARGET_KEY}`, downFlag(M0_TARGET_KEY)] };
 
 export const TERRITORY_GROUPS: readonly Group[] = [
-  { territory: "car-wash-yard", core: { x: 405, z: -25 }, members: 3, when: AFTER_PROLOGUE },
+  { territory: "car-wash-yard", core: { x: 405, z: -25 }, members: 3, thug: 1, when: AFTER_PROLOGUE },
   { territory: "alchemia-arcades", core: { x: 449.5, z: 105.9 }, members: 3 },
   { territory: "kapucynska-alley", core: { x: 153.1, z: -132 }, members: 2 },
   { territory: "grodzka-bridge", core: { x: 650, z: 70 }, members: 3 },
   { territory: "panasa-lane", core: { x: 715, z: 100 }, members: 2 },
-  { territory: "bus-station", core: { x: 801.4, z: 386.4 }, members: 3 },
+  { territory: "bus-station", core: { x: 801.4, z: 386.4 }, members: 3, thug: 1 },
   { territory: "bazaar-halls", core: { x: 660, z: 380 }, members: 3 },
   // At the east end of the Targ na Ruskiej's stalls, which it takes its cut from, 100 m and more off the
   // installation "Getto – drut kolczasty" (ADR-0091 §1; it stood 34 m from it) and 40 m off the market's crime.
@@ -65,7 +67,7 @@ export const TERRITORY_ACTORS: readonly ActorDef[] = TERRITORY_GROUPS.flatMap((g
       },
       tag: null,
     };
-    return { kind: "ganger", spawn, territory: g.territory, ...(g.when ? { when: g.when } : {}) };
+    return { kind: "ganger", spawn, territory: g.territory, ...(i === g.thug ? { enemy: "hebi_thug" } : {}), ...(g.when ? { when: g.when } : {}) };
   }),
 );
 

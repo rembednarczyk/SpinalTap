@@ -69,17 +69,22 @@ describe("the boots behind a low cover (G-2035)", () => {
       frame(Math.min(1, t / 0.5), Math.min(1, t / CROUCH));
       look();
     }
-    for (const a of arch()) expect(Math.abs(a - 0.071)).toBeLessThan(0.012);
+    // The lower boot lies flat; the other, its ankle 2-3 cm higher, has its heel up with the toes on the ground (G-2061).
+    const ankles = feet.map((f) => worldOf(f).y);
+    const [flat, up] = ankles[0]! < ankles[1]! ? arch() : arch().reverse();
+    expect(Math.abs(flat! - 0.071)).toBeLessThan(0.012);
+    expect(up! - flat!).toBeGreaterThan(0);
+    expect(up! - flat! - Math.abs(ankles[0]! - ankles[1]!)).toBeLessThan(0.005);
     for (let t = DT; t < 1.5; t += DT) {
       frame(t < EXIT ? 1 - t / EXIT : null, Math.max(0, 1 - t / CROUCH));
       look();
     }
-    // Out of it the feet are the model's own again, at once when it is taken down behind it.
+    // Out of it the feet lie as they did standing (within 7°: they follow the idle's sway), at once when it is taken down behind it.
     const theirs = (): number => Math.min(...feet.map((f, i) => Math.abs(Quaternion.Dot(f.rotationQuaternion!, own[i]!))));
-    expect(theirs()).toBeCloseTo(1, 5);
+    expect(theirs()).toBeGreaterThan(0.998);
     for (let t = DT; t < 1; t += DT) frame(Math.min(1, t / 0.5), 1);
     expect(theirs()).toBeLessThan(0.98);
     frame(null, 0, true);
-    expect(theirs()).toBeCloseTo(1, 5);
+    expect(theirs()).toBeGreaterThan(0.998);
   });
 });

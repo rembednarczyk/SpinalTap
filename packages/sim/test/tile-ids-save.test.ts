@@ -29,6 +29,16 @@ const roundTrip = (s: SaveSnapshot): SaveSnapshot => JSON.parse(JSON.stringify(s
 const withoutIds = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(withoutIds) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k, x]) => !(k === "id" && typeof x === "number")).map(([k, x]) => [k, withoutIds(x)])) : v;
 
+/** Members who are thugs since the save (ADR-0125 4b2b2): as whole as they were saved, of a thug's health. */
+const THUGS: Readonly<Record<string, number>> = { "hebi-bus-station-2": 122 };
+const withThugs = (s: SaveSnapshot): SaveSnapshot => ({
+  ...s,
+  entities: s.entities.map((e) => {
+    const max = THUGS[e.key];
+    return max === undefined ? e : { ...e, hp: Math.round((e.hp! / e.maxHp!) * max), maxHp: max };
+  }),
+});
+
 describe("a save from before the tiles' entity ids (ADR-0115 point 4)", () => {
   it.each([
     ["w3-alarmed", "off"],
@@ -37,12 +47,19 @@ describe("a save from before the tiles' entity ids (ADR-0115 point 4)", () => {
     const saved = read(name);
     expect(saved.version).toBe(SAVE_SCHEMA_VERSION);
     const loaded = Simulation.fromSnapshot(roundTrip(saved), undefined, crowd, crowd);
-    expect(withoutIds(roundTrip(loaded.snapshot(null, "t", "")))).toEqual(withoutIds(saved));
+    expect(withoutIds(roundTrip(loaded.snapshot(null, "t", "")))).toEqual(withoutIds(withThugs(saved)));
     // The keyed people and devices of the tiles' chunks woke with their tiles' ids, not the allocator's they had
     // when it was saved (a job's people, `c<n>-…`, keep the allocator's).
     const tiled = new Set(loaded.streamer.chunks.filter((c) => c.tile !== undefined).map((c) => c.id));
     const own = [...loaded.world].filter((e) => e.key && e.key !== "player" && !/^c\d+-/.test(e.key) && tiled.has(e.chunk ?? ""));
     expect(own.length).toBeGreaterThan(3);
     expect(own.filter((e) => e.id < TILE_ENTITY_BASE).map((e) => e.key)).toEqual([]);
+  });
+
+  it("a member wounded in the save, a thug since, comes back as wounded", () => {
+    const saved = read("city");
+    const wounded = { ...saved, entities: saved.entities.map((e) => (e.key === "hebi-bus-station-2" ? { ...e, hp: 50 } : e)) };
+    const back = Simulation.fromSnapshot(roundTrip(wounded), undefined, "high", "high").snapshot(null, "t", "");
+    expect(back.entities.find((e) => e.key === "hebi-bus-station-2")).toMatchObject({ hp: 56, maxHp: 122 });
   });
 });

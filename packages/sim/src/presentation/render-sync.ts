@@ -90,6 +90,8 @@ export class RenderSync {
   private readonly grabbed = new Map<EntityId, GrabPhase>();
   /** The player's bare fists as last sent (`syncFists`): up in the fight, down neutral, null with no fists or put away. */
   private fists: boolean | null = null;
+  /** The Hebi thugs whose fists are up (`syncThugFists`). */
+  private readonly thugsUp = new Set<EntityId>();
   private playerLook: { inv: unknown; eq: unknown; cyber: unknown; look: AppearanceDescriptor } | null = null;
   /** Who is drawn near as a full character and far as one of the crowd (ADR-0101). */
   private readonly standIns = new StandIns();
@@ -201,6 +203,7 @@ export class RenderSync {
       }
       if (fresh) this.syncHolster(e);
       if (e.player) this.syncFists(e, fresh);
+      else if (e.ai && e.combatant?.weapon === "fists") this.syncThugFists(e, e.ai.alerted || !!e.ai.victim, fresh);
     }
     for (const id of [...this.spawned]) {
       if (seen.has(id)) continue;
@@ -208,6 +211,7 @@ export class RenderSync {
       this.looks.delete(id);
       this.activities.delete(id);
       this.grabbed.delete(id);
+      this.thugsUp.delete(id);
       this.standIns.forget(id);
       this.port.despawn(id, streamedOut?.has(id) ? "unloaded" : "removed");
     }
@@ -221,6 +225,7 @@ export class RenderSync {
     this.looks.clear();
     this.activities.clear();
     this.grabbed.clear();
+    this.thugsUp.clear();
     this.standIns.clear();
     this.playerLook = null;
     this.fists = null;
@@ -250,6 +255,14 @@ export class RenderSync {
     if (up === this.fists && !fresh) return;
     this.fists = up;
     if (up !== null) this.port.playEffect({ kind: "weapon", entityId: e.id, drawn: up, ...(fresh || (up && m?.phase !== "idle") ? { instant: true } : {}) });
+  }
+
+  /** A thug's bare fists (ADR-0125 4b2b2): up while he fights, down on his round, where he walked the Rynek in a boxer's guard all day. */
+  private syncThugFists(e: Entity, up: boolean, fresh: boolean): void {
+    if (up === this.thugsUp.has(e.id) && !fresh) return;
+    if (up) this.thugsUp.add(e.id);
+    else this.thugsUp.delete(e.id);
+    this.port.playEffect({ kind: "weapon", entityId: e.id, drawn: up, ...(fresh ? { instant: true } : {}) });
   }
 
   /** What the character does where it stands (ADR-0040), sent when it changes. */

@@ -5,17 +5,14 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (6):
+Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2024 · S3 · w naprawie · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- G-2025 · S4 · w naprawie · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- G-2026 · S3 · w naprawie · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
-- G-2066 · S3 · w naprawie · packages/sim · Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym…
+- G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
-- G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
+- G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -104,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (926: ID · ważność · status · pakiet · tytuł)
+## Glitche (932: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -988,7 +985,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · zgłoszone · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
@@ -997,9 +994,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2019 · S3 · zgłoszone · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2024 · S3 · w naprawie · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- G-2025 · S4 · w naprawie · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- G-2026 · S3 · w naprawie · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
 - G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
@@ -1021,16 +1015,25 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
 - G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
 - G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
-- G-2057 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
-- G-2058 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
-- G-2059 · S3 · zgłoszone · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
-- G-2060 · S3 · zgłoszone · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
-- G-2061 · S4 · zgłoszone · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
-- G-2062 · S3 · zgłoszone · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
-- G-2063 · S4 · zgłoszone · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
 - G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
-- G-2065 · S4 · zgłoszone · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
-- G-2066 · S3 · w naprawie · packages/sim · Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym…
+- G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
+- G-2070 · S3 · potwierdzone · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · zgłoszone · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · potwierdzone · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
+- G-2074 · S3 · potwierdzone · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · potwierdzone · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
+- G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
+- G-2080 · S4 · potwierdzone · Rendering / NPR · W chodzie w kucki kostka zgina się do 61 stopni
+- G-2081 · S4 · potwierdzone · Rendering / NPR · W klęku z karabinem goleń Kaito odchodzi 18 cm w bok, but wskazuje w bok
+- G-2082 · S4 · potwierdzone · Rendering / NPR · Kolano klęczącego Kaito wisi ok. 20 cm nad ziemią
+- G-2083 · S4 · potwierdzone · Rendering / NPR · Klęk mężczyzny i Seki droższy o 6-8% po paczce butów
+- G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
+- G-2085 · S4 · potwierdzone · AI / NPC · Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od…
+- G-2086 · S3 · potwierdzone · Rendering / NPR · Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powi…
+- G-2087 · S4 · potwierdzone · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
+- G-2089 · S3 · potwierdzone · Rendering / NPR · Okna nadbudów 2077 są płaskie obok okien fasad z głębią
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
@@ -1294,7 +1297,7 @@ Decyzje z 7 dni do 20.12 (76):
 - ? · Wzrok policji (G-1390)
 - ? · Cel paranoid (G-1851)
 
-## Topografia (440: ID · miejsce · status)
+## Topografia (441: ID · miejsce · status)
 
 - T-001 · Podzamcze, targ pod wiaduktem (`MARKET_AREA`) · poprawione
 - T-002 · Nabrzeże, doki (`DOCKS_AREA`, `DOCKS_BASIN`) · celowe
@@ -1736,3 +1739,4 @@ Decyzje z 7 dni do 20.12 (76):
 - T-442 · Niecała, Szeligowskiego w174002742 (−108…−98; 735…790) · do poprawy po weryfikacji → G-1795
 - T-443 · Krakowskie Przedmieście i inne dzielnice, 74 punkty pasa ruchu pieszego · celowe
 - T-444 · Krakowskie Przedmieście (−66,4; 61) · do poprawy, S4 → G-1861
+- T-445 · Stare Miasto, Brama Krakowska r7224409 (472,6; −91,2), w617597406, w617597407,… · do poprawy
