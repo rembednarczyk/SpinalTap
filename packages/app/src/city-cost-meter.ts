@@ -1,4 +1,4 @@
-import type { FrameRecord } from "@seki/engine";
+import type { FrameRecord, FrameWork } from "@seki/engine";
 import { periodOf } from "./screen-period";
 
 /** A frame longer than this is a hitch (G-2042): listed with what happened in it, and kept out of the means. */
@@ -25,6 +25,8 @@ export interface CostSample {
   readonly cpu: number;
   readonly step: number;
   readonly draw: number;
+  /** `cpu` by part; null without a frame. */
+  readonly work: FrameWork | null;
   /** Of all the frames. */
   readonly p95: number;
   readonly count: number;
@@ -37,6 +39,10 @@ export interface CostSample {
 }
 
 const meanOf = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.reduce((a, b) => a + b, 0) / ms.length);
+
+/** Each part's mean over `all`. */
+export const meanWork = (all: readonly FrameWork[]): FrameWork | null =>
+  all.length === 0 ? null : (Object.fromEntries(Object.keys(all[0]!).map((part) => [part, meanOf(all.map((w) => w[part as keyof FrameWork]))])) as unknown as FrameWork);
 
 /** The mean of `frames` if the card took no time: each waits for the screen's first beat after its longest turn. */
 const floorOf = (frames: readonly FrameRecord[], period: number): number => meanOf(frames.map((f) => Math.ceil(f.turn / period + NEAR) * period));
@@ -101,6 +107,7 @@ export class CostMeter {
       cpu: meanOf(of.map((f) => f.cpu)),
       step: meanOf(of.map((f) => f.step)),
       draw: meanOf(of.map((f) => f.draw)),
+      work: meanWork(of.map((f) => f.work)),
       p95: sorted[Math.ceil(sorted.length * 0.95) - 1] ?? 0,
       count: this.frames.length,
       gpu: this.gpu.length > 0 ? meanOf(this.gpu.map((g) => g.ms)) : null,
