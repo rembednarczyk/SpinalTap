@@ -1,8 +1,11 @@
 {
-  "opis": "G-2024 i G-2025: czyj hałas alarmuje, zasięg słuchu z obu stron, jedna napaść na osobę, zużycie ubrania od wybuchu",
+  "opis": "G-2024, G-2025, G-2026 i G-2066: czyj hałas alarmuje, zasięg słuchu z obu stron, rozglądanie się na miejscu, jedna napaść na osobę, zużycie ubrania od wybuchu, Ume i Nao poza skanerem",
   "testy": [
     "packages/sim/test/foreign-noise.test.ts",
-    "packages/sim/test/w3-blast.test.ts"
+    "packages/sim/test/w3-blast.test.ts",
+    "packages/sim/test/look-on-the-spot.test.ts",
+    "packages/sim/test/wave2-disguise.test.ts",
+    "packages/sim/test/unhackable-cast.test.ts"
   ],
   "mutacje": [
     {
@@ -142,6 +145,156 @@
       "zamiana": "    wearPlayerClothes",
       "testy": [
         "packages/sim/test/w3-blast.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2066: na posterunku znów wokół północy",
+      "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "      if (looksOnTheSpot(self)) {",
+      "zamiana": "      if (looksOnTheSpot(self) && self.id < 0) {",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wahanie x0,5",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_SWEEP = 1.4;",
+      "zamiana": "SEARCH_SWEEP = 0.7;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wahanie x3",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_SWEEP = 1.4;",
+      "zamiana": "SEARCH_SWEEP = 4.2;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "okres wahania x0,5",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_PERIOD = 3;",
+      "zamiana": "SEARCH_PERIOD = 1.5;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "okres wahania x3",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_PERIOD = 3;",
+      "zamiana": "SEARCH_PERIOD = 9;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trop na miejscu x0,5",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "ON_THE_SPOT = 0.3;",
+      "zamiana": "ON_THE_SPOT = 0.15;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trop na miejscu x3",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "ON_THE_SPOT = 0.3;",
+      "zamiana": "ON_THE_SPOT = 0.9;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trop na posterunku nie liczy się jako miejsce",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "(near(lead, e.position) || near(lead, e.ai.home))",
+      "zamiana": "near(lead, e.position)",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trop pod nogami nie liczy się jako miejsce",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "(near(lead, e.position) || near(lead, e.ai.home))",
+      "zamiana": "near(lead, e.ai.home)",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "każdy strzał zaczyna wahanie od nowa",
+      "plik": "packages/sim/src/world/look-around.ts",
+      "tekst": "SEARCH_SECONDS + into;",
+      "zamiana": "SEARCH_SECONDS;",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "widok Seki nie zatrzymuje wzroku",
+      "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "    if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {",
+      "zamiana": "    if (self.id < 0 && this.seen.player) {",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wzrok idzie za Seki, której nie widać",
+      "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "    if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {",
+      "zamiana": "    if ((self.ai.suspicion ?? 0) > 0 && this.seen.player) {",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wzrok zatrzymuje się też na przebranej",
+      "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "    if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {",
+      "zamiana": "    if (this.seen.glimpsed && this.seen.player) {",
+      "testy": [
+        "packages/sim/test/wave2-disguise.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "po zgubieniu Seki wahanie w połowie, nie od nowa",
+      "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "      sweepAnew(self);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/look-on-the-spot.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "G-2026: każda postać ze zdrowiem",
+      "plik": "packages/sim/src/world/factory.ts",
+      "tekst": "  if (def.maxHp !== undefined) e.health = { current: def.maxHp, max: def.maxHp };",
+      "zamiana": "  e.health = { current: def.maxHp ?? 100, max: def.maxHp ?? 100 };",
+      "testy": [
+        "packages/sim/test/unhackable-cast.test.ts"
       ],
       "oczekiwanie": "pada"
     }
