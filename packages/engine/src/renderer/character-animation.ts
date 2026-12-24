@@ -325,6 +325,7 @@ const poseBody = (rig: CharacterRig, { c, thigh, knee, lean, run, amount }: Gait
  */
 export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch = 0, combat: RigCombat = {}, motion: RigMotion = {}): void => {
   rig.time += motion.clock ?? dt;
+  rig.toesUp[0] = rig.toesUp[1] = 0;
   if (rig.dying !== null) {
     rig.dying += dt;
     animateDeath(rig, rig.dying);

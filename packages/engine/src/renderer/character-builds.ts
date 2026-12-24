@@ -56,6 +56,7 @@ const finish = (
     gunHold,
     grip: null,
     reach: null,
+    toesUp: [0, 0],
     hands: { fist: [0, 0], hold: [0, 0], fingers: [...AT_EASE] },
     drawn: 1,
     drawTarget: true,

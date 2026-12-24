@@ -11,7 +11,7 @@ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
-import { footUnder, plantFeet, standOn } from "./ground";
+import { footUnder, levelToes, plantFeet, standOn } from "./ground";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -258,7 +258,10 @@ const poseCover = (rig: CharacterRig, cover: WholeClips["cover"]): number => {
   const under = footUnder(rig);
   for (const c of cover) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height" });
   const low = cover.reduce((sum, c) => sum + (c.low ? c.w : 0), 0);
-  if (low > 0) plantFeet(rig, under, Math.min(1, low));
+  if (low > 0) {
+    plantFeet(rig, under, Math.min(1, low));
+    levelToes(rig, Math.min(1, low));
+  }
   return 0;
 };
 
