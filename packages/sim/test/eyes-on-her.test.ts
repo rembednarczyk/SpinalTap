@@ -68,12 +68,18 @@ describe("half seeing her on the way to a lead (G-2078)", () => {
   it("it stands and turns to her; losing her, it goes on to the lead and looks around there for as long as ever", () => {
     const s = facing("kagami_cleaner", 12);
     const lead = ahead(s.g, 5, 0.8);
+    const back = hide(s.sim);
     giveLead(s.g, lead);
+    for (let i = 0; i < SIM_HZ / 4; i++) s.sim.step();
+    expect(flat(s.g.position, lead)).toBeLessThan(4.8);
+    // Walking already as it sees her.
+    back();
     s.g.ai!.search = -2;
     const from = { ...s.g.position };
     for (let i = 0; i < SIM_HZ; i++) s.sim.step();
     expect(flat(s.g.position, from)).toBeLessThan(0.1);
-    expect(Math.abs(turn(Math.PI, s.g.yaw))).toBeLessThan(0.01);
+    const { x, z } = s.sim.player()!.position;
+    expect(Math.abs(turn(Math.atan2(x - s.g.position.x, z - s.g.position.z), s.g.yaw))).toBeLessThan(0.01);
     // The seconds it had got nowhere before are kept (G-1890), these are none of them.
     expect([s.g.ai!.lastKnown, s.g.ai!.search, s.g.ai!.alerted]).toEqual([lead, -2, false]);
     hide(s.sim);
