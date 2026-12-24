@@ -1,12 +1,11 @@
-Rejestry i plany z 24.12, tylko dokumentacja.
+Rejestry i decyzje z 24.12 po południu i wieczorem. Tylko dokumentacja.
 
-- **Decyzje użytkownika:** koralowe belki Bramy Krakowskiej, chodzony dolny ganek, kontener Tetsu za południową przyporą, snopy na y 29,5, próba 3D Builds na jednym łokciu z katalogu.
-- **Brama Krakowska ze zdjęć:** wymiary, poprawiony przebieg złotej rysy, projekt dziedzińca i etapy (`docs/plany/brama-krakowska*.md`), wpisy G-2084 i T-445.
-- **ADR-0079:** drugi pomiar kosztu miasta z telefonu (odniesienie 29,5 ms) i sposób czytania okien „przy granicy”.
-- **Glitche:** archiwum G-2057…2063 i G-2065 po #2069, nowe G-2078…2084.
+- **Poziom referencji (ADR-0143):** nowe przebiegi obrazu dozwolone z pomiarem i lżejszą wersją na telefon, nowy etap P1d (farba, kolor, światło neonów, barwna mgła), wzorcowy fragment ulicy od kliniki do Neon Koi przed Bramą Krakowską i resztą miasta, ostrzejsza bramka zgodności z wizją.
+- **Karta wizji** (`docs/plany/karta-wizji.md`): kadry, wymiary, barwy i wzory z kodu próby, z których biorą liczby następne zlecenia.
+- **Etap P3b-2:** głębia okien nadbudów i gęste kurtyny neonów (G-2089, G-2086).
+- **Rejestr glitchy:** nowe wpisy G-2085 do G-2090, archiwum po #2071 i #2073.
 
-## Sprawdzone
-Indeks rejestrów przeliczony przez `handoff`. Wymiary Bramy zmierzyła niezależnie druga osoba, różnice poniżej 15%.
+Nie dotyczy kodu gry.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

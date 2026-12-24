@@ -1,0 +1,21 @@
+# ADR-0132 E3f: materiały i luźne części ubrań
+S=/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad
+Zasady: S/brief-rules.md. ADR: docs/adr/0132 (wiersze E3e, E3f, E3d i warunek E3f). Start po scaleniu E3e, z najnowszego origin/main; worktree /home/user/SpinalTap/.claude/worktrees/gen-material, gałąź feat/adr0132-e3f-materialy.
+
+## Cel (użytkownik, 24.12)
+„Zdefiniowania fizyki i symulacji materiałów i to by ułatwiło?”, potem „Tak, dopisz ten etap przed E3d”. Fartuch kosztował trzy rundy, bo jeden stały zestaw wag ma pasować do stania, biegu i kucania.
+
+## Trzy małe PR-y zamiast jednego dużego, potem płaszcz
+1. **Karty materiałów i wzór** (tylko narzędzia): `materials/<klucz>.json` dla bawełny, dżinsu, płótna, skóry, gumy i wełny płaszczowej: grubość, ciężar, sztywność na zgięciu, tarcie, luz od warstwy pod spodem, brzeg. Liczby rozsiane dziś w garments/*.json i drape.py przechodzą do kart bez zmiany kształtu ubrań (te same bajty). Symulacja tkaniny w Blenderze (4.0.2, `/usr/bin/blender`, bez okna, stałe ziarno i liczba wątków) daje wzór dla fartucha w tych samych pozach; `drape.py` porównany z nią liczbowo. Jeśli Blender nie jest powtarzalny co do bajta, wzór służy tylko do miary i nie trafia do pliku postaci.
+2. **Łańcuszki w grze:** dwa lub trzy łańcuszki kości w dole płachty, liczone przez istniejące `spring-bones.ts`, odpychane przez uda i kolana. Dziś kolizje to kule; sprawdź, czy wystarczą, zanim dodasz kapsułę. Uwaga na regułę spódnic (ruch w górę i w dół idzie z postacią) i na `maxAngle`. Poza bliskim zasięgiem i na `low` wraca stała wersja, bez skoku przy przejściu.
+3. **Film i koszt:** trzy wersje obok siebie w staniu, chodzie, biegu, zwrocie, siadzie i kucaniu, z przodu i z boku; koszt procesora na postać w narzędziu pomiarowym oraz przelicznik na 1, 5 i 12 postaci. Bez zgody użytkownika łańcuszki nie wchodzą do pliku Moriego.
+4. **Próbny płaszcz do kolan** (użytkownik, 24.12: „płaszcze mogą wrócić”), osobny PR po wyborze z filmu, Mori na niego nie czeka: rozcięcie z tyłu, poły na łańcuszkach, siad i kucanie bez przebicia, broń w ręce i chwyt oburęczny, dorosły manekin. Najpierw film dla użytkownika, do gry nic nie wchodzi.
+
+## Warunki przyjęcia
+Z ADR-u, wiersz E3f. Do tego: kości pomocnicze nie psują retargetu, twarzy, dłoni ani limitu materiałów; dziecko i Seki bez kości ciała (G-2005) dalej bez nich, ale z tkaniną; brak drgań po teleporcie, wczytaniu, pauzie i zwolnionym czasie; mutacje z obu stron progów, dowód, że testy padają bez zmiany.
+
+## Kolizje i poza zakresem
+G-2011 (ręce) zmienia packages/engine/src/renderer clips i pozy, nie sprężyny. Poza zakresem: ruch ciała (E3d), przydział płaszczy postaciom i tłumowi, wejście Moriego do gry (E7).
+
+## Oddanie
+Arkusze i film: S/0132-e3f/. PR-y: S/pr-0132-e3f-{1,2,3}.md bez nagłówka z tytułem. Główki manekinów, wszyscy dorośli, kadry na ubranie.

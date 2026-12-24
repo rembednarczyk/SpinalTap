@@ -33,7 +33,7 @@ Mrok dla kierunku „pełna moc”: ulica i partery jak na szkicu „mrok 1”, 
 ## Sprawdzone
 - Test pada bez zmiany i przechodzi z nią. Mutacje: stałe wyglądu z obu stron i 25 z 25 mutacji podpięcia padają.
 - `pnpm gates`: wszystkie lokalne bramki zielone, złoty hash bez zmian. Pełne testy pakietów robi CI.
-- @E2E@
+- `e2e/npr-perf.spec.ts`: trzy migawki NPR bez parametru bez zmian, budżety scen w limicie. Pierwszy przebieg (load 4,6 na starcie) dał 13 z 16, trzy testy przekroczyły limit 90 s przed porównaniem obrazu. Powtórzone przeszły, klatka odniesienia dopiero przy load 3,4.
 
 ## Nie sprawdzone
 - Prawdziwy telefon i niska jakość na urządzeniu. Czas procesora mierzony tylko przy zmiennym obciążeniu maszyny.

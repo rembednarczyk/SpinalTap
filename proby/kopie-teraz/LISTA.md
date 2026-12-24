@@ -1,4 +1,4 @@
-- fix/g2011-dlonie: 5048bce5e9a55a0ac1a5958845f7c2dd07b99a41, 18386 B, odtworzenie: git fetch <plik> fix/g2011-dlonie:fix/g2011-dlonie
-- feat/adr0132-e3e-ubrania: 595dd6719b67666cda0b77e8074abd8248134fb1, 108307 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
+- fix/g2011-dlonie: e7bca02e5560814a1c1911bdf3f05c6aca484f7d, 29824 B, odtworzenie: git fetch <plik> fix/g2011-dlonie:fix/g2011-dlonie
+- feat/adr0132-e3e-ubrania: 8caa05454596e02e528ea46be33e59dfd607cacd, 110081 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
 - feat/adr0143-p1b-mrok: 2c1ccfece15ce83ab85aee37b3129f20dd667cbc, 51117 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
 - perf/adr0079-drony-auta: 0b187142eef3c9d4cd656c22b6df22dafdbbb4cc, 30008 B, odtworzenie: git fetch <plik> perf/adr0079-drony-auta:perf/adr0079-drony-auta
