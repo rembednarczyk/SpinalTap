@@ -5910,20 +5910,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
 - Ważność: S3 · Zasięg: średni
 - Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
 
 ### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
 - Ważność: S4 · Zasięg: miejscowy
 - Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - Ważność: S3 · Zasięg: mały
 - Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
