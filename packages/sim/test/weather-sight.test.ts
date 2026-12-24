@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { weatherAt } from "@seki/core";
+import { LEAST_SIGHT_SHARE, sightShareIn, weatherAt } from "@seki/core";
 import { Simulation } from "../src";
-import { LEAST_SIGHT_SHARE, sightShareIn } from "../src/systems/ai/weather-sight";
 import { emptySquare, enemyAt, secondsToAlarm } from "./stealth-scenes";
 
 /*

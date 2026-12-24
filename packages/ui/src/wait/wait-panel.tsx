@@ -3,6 +3,7 @@ import { useT } from "../i18n/use-t";
 import type { WaitIntents } from "../intents";
 import type { WaitVm } from "../store/wait-vm";
 import { useUi, useWaitIntents } from "../use-ui";
+import { Forecast } from "./forecast";
 import { WAIT_DEFAULT_HOURS, WAIT_MAX_HOURS, WAIT_MIN_HOURS, clampWaitHours, clockAt, waitEnd } from "./wait-end";
 import "./wait.css";
 
@@ -70,35 +71,29 @@ const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: n
   return (
     <div className="screen screen--wait" data-own-keys data-testid="wait-window" role="dialog" aria-modal="true" aria-labelledby="wait-heading" onMouseDown={keepFocus}>
       <div className="wait">
-        <h2 id="wait-heading" className="wait__heading">
-          {t("wait.heading")}
-        </h2>
-        <p className="wait__now">{t("wait.now", { time: now.time, day: now.day })}</p>
+        <div className="wait__head">
+          <h2 id="wait-heading" className="wait__heading">
+            {t("wait.heading")}
+          </h2>
+          <p className="wait__now">{t("wait.now", { time: now.time, day: now.day })}</p>
+        </div>
         <div className="wait__pick">
           <button type="button" className="wait__step" aria-label={t("wait.less")} disabled={hours <= WAIT_MIN_HOURS} onClick={() => setHours(clampWaitHours(hours - 1))}>
             −
           </button>
-          <input
-            className="wait__slider"
-            type="range"
-            min={WAIT_MIN_HOURS}
-            max={WAIT_MAX_HOURS}
-            step={1}
-            value={hours}
-            aria-label={t("wait.slider")}
-            aria-valuetext={t("wait.hours", { count: hours })}
-            onChange={(e) => setHours(clampWaitHours(Number(e.currentTarget.value)))}
-          />
+          <div className="wait__chosen">
+            <p className="wait__hours" data-testid="wait-hours">
+              {t("wait.hours", { count: hours })}
+            </p>
+            <p className="wait__until" data-testid="wait-until" aria-live="polite">
+              {t("wait.until", { time: end.time, day: end.day })}
+            </p>
+          </div>
           <button type="button" className="wait__step" aria-label={t("wait.more")} disabled={hours >= WAIT_MAX_HOURS} onClick={() => setHours(clampWaitHours(hours + 1))}>
             +
           </button>
         </div>
-        <p className="wait__hours" data-testid="wait-hours">
-          {t("wait.hours", { count: hours })}
-        </p>
-        <p className="wait__until" data-testid="wait-until" aria-live="polite">
-          {t("wait.until", { time: end.time, day: end.day })}
-        </p>
+        <Forecast wait={wait} hours={hours} setHours={setHours} />
         <div className="wait__actions">
           <button type="button" className="menu__item" onClick={() => intents.waitHours(hours)}>
             {t("wait.confirm")}
@@ -114,7 +109,7 @@ const WaitWindow = ({ wait, hours, setHours, intents }: { wait: WaitVm; hours: n
 };
 
 /**
- * Waiting: a slider of whole hours (1 to 24) and the time it ends, "HH:MM, day N", past midnight
+ * Waiting: whole hours (1 to 24) picked on the forecast's strip or by the buttons, and the time it ends, "HH:MM, day N", past midnight
  * onto the next day. Opened from the pause menu or by the wait key; the clock stands while it is up.
  */
 export const WaitPanel = () => {
