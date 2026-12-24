@@ -7,7 +7,7 @@ missing field, a modification without a reason or a level 1-4, sections that are
 the scalloped cap of the trial, a height that is not the head's and the hair's, a cable too short for the head's turns in the clips the character plays or not as long
 as its own path, a port under the collar, glasses off the nose or in it, an eyeball ahead of its lids, a housing not 12-15 L darker than lit skin, a gap
 between the module's rings, a socket off its plate, a cable through the gland's side, numbers without `zrodlo`, triangle shares over
-their limit. Exit 0 when all is well, 1 with findings.
+their limit. A card with only a body (`cialo`, no `glowa`) is checked by `karta.py`. Exit 0 when all is well, 1 with findings.
 """
 import glob
 import json
@@ -19,10 +19,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
+import karta  # noqa: E402
 import outline  # noqa: E402
 import sketchhead  # noqa: E402
 
 FIELDS = ('id', 'imie', 'rola', 'zawod', 'wiek', 'cytaty', 'modyfikacje', 'przeciwwskazania', 'postac', 'paleta', 'glowa')
+BODY_FIELDS = ('id', 'imie', 'rola', 'wiek', 'cialo')
 LOCKS_DEG = 132.0  # the hair spans 66 degrees to each side of the parting plane
 LOCK_RATIO = 3.0  # the widest lock against the narrowest: equal ones read as a scalloped cap
 WIDE, NARROW = 14.0, 7.0  # degrees: classes of locks, neighbours differ
@@ -41,7 +43,7 @@ DARKER_L = (12.0, 15.0)  # how much darker than lit skin an implant's housing is
 
 def quotes(card, root=ROOT):
     out = []
-    for q in card['cytaty']:
+    for q in card.get('cytaty', ()):
         where = f"cytat {q['plik']}:{q['linia']}"
         path = os.path.join(root, q['plik'])
         if not os.path.isfile(path):
@@ -315,7 +317,9 @@ def triangles(g):
 
 
 def check(card, root=ROOT):
-    out = person(card)
+    if not card.get('glowa'):  # a card of a body alone (E3c)
+        return [f'brak pola {f}' for f in BODY_FIELDS if not card.get(f)] or karta.sprawdz(card) + quotes(card, root)
+    out = person(card) or karta.sprawdz(card)
     if out:
         return out
     g, pal = card['glowa'], card['paleta']

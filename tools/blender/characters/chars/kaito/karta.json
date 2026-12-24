@@ -1,0 +1,25 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "kaito",
+ "imie": "Kaito",
+ "rola": "Pośrednik zleceń, stały gość baru w Śródmieściu.",
+ "wiek": {
+  "lata": 46,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "ganger.vrm",
+  "preset": "meska",
+  "ubranie": "podstawowe",
+  "opis": "Wysoki i suchy, lekko zgarbiony nad ladą.",
+  "wymiary": {
+   "wzrost": 179,
+   "masa": 67,
+   "pochylenie": 6,
+   "barki": 41,
+   "nogi": 101, "brzuch": 19.5
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

@@ -323,14 +323,14 @@
   },
   {
    "nazwa": "pilaster na rurze",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
    "tekst": "const PAST_PIPE = 0.405;",
    "zamiana": "const PAST_PIPE = 0.2;",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "pilaster 1.2 m od rogu",
-   "plik": "packages/engine/src/renderer/mapcity/facade2077/plan-near.ts",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/parts.ts",
    "tekst": "const PAST_PIPE = 0.405;",
    "zamiana": "const PAST_PIPE = 1.2;",
    "oczekiwanie": "pada"

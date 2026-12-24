@@ -5,6 +5,8 @@ import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CellBuilder, type CellBuilderDeps } from "../src/renderer/mapcity/cell-builder";
 import { MapCells, releaseCell } from "../src/renderer/mapcity/map-cells";
+import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
+import { overheadOf } from "../src/renderer/mapcity/facade2077/taken";
 import { clinicCell } from "./facade2077-fixture";
 
 /**
@@ -12,11 +14,11 @@ import { clinicCell } from "./facade2077-fixture";
  * mesh, and the near mesh, built in the frame the cell comes near and again when the props load, takes them ready.
  */
 
-const build = (facades: boolean) => {
+const build = (facades: boolean, lite = false) => {
   const scene = new Scene(new NullEngine());
   const { entries } = clinicCell();
   const builder = new CellBuilder({
-    scene, entries, shadow: null, lite: false, materials: new ToonMaterials(scene, undefined, null, { ...TODAY_LOOK, facades }),
+    scene, entries, shadow: null, lite, materials: new ToonMaterials(scene, undefined, null, { ...TODAY_LOOK, facades }),
     signs: { material: null, slotFor: () => null, release: () => {} }, water: { material: null }, siteTexts: () => ({}), fara: () => ({ lit: false, kagami: false, vigil: false }), allowsName: () => false,
   } as unknown as CellBuilderDeps);
   const cell = new MapCells(entries).cellOf("2:-1");
@@ -46,5 +48,12 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     }
     releaseCell(cell);
     expect(cell.fronts).toBeNull();
+  });
+
+  it("are the light ones on a phone", { timeout: 20_000 }, () => {
+    const { cell } = build(true, true);
+    const of = (lite: boolean) => planFronts2077(cell.frames, lite, overheadOf(cell.spans, clinicCell().entries.drawnGround)).sink.vertexCount;
+    expect(cell.fronts!.sink.vertexCount).toBe(of(true));
+    expect(of(true)).toBeLessThan(of(false) / 4);
   });
 });
