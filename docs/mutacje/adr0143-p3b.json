@@ -1,0 +1,1201 @@
+{
+ "opis": "Nadbudowy 2077 (ADR-0143 P3b, krok 1): progi kontroli, zakresy typów, serca, poziomy",
+ "testy": [
+  "packages/engine/test/superstructure.test.ts",
+  "packages/engine/test/superstructure-table.test.ts",
+  "packages/engine/test/facade2077-cell.test.ts",
+  "packages/engine/test/superstructure-measures.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "podpora 1,6 m x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "reach: 1.6,",
+   "zamiana": "reach: 0.8,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "podpora 1,6 m x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "reach: 1.6,",
+   "zamiana": "reach: 4.8,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pion 0,1 m x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "touch: 0.1,",
+   "zamiana": "touch: 0.05,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pion 0,1 m x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "touch: 0.1,",
+   "zamiana": "touch: 0.3,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "belka 8,1 m x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "span: 8.1,",
+   "zamiana": "span: 4.05,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "belka 8,1 m x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "span: 8.1,",
+   "zamiana": "span: 24.3,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kratownica 20 m x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "trussSpan: 20,",
+   "zamiana": "trussSpan: 10,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kratownica 20 m x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "trussSpan: 20,",
+   "zamiana": "trussSpan: 60,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wolny koniec 1,2 m x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "free: 1.2,",
+   "zamiana": "free: 0.6,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wolny koniec 1,2 m x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "free: 1.2,",
+   "zamiana": "free: 3.6,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wysieg 0,95 m x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "OVERHANG = 0.95;",
+   "zamiana": "OVERHANG = 0.475;",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wysieg 0,95 m x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "OVERHANG = 0.95;",
+   "zamiana": "OVERHANG = 2.85;",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyby jednakowe 5 x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "SAME_PANES = 5;",
+   "zamiana": "SAME_PANES = 3;",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyby jednakowe 5 x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "SAME_PANES = 5;",
+   "zamiana": "SAME_PANES = 15;",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pole ciche 5% x0,5",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "QUIET = 0.05;",
+   "zamiana": "QUIET = 0.025;",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pole ciche 5% x3",
+   "plik": "packages/engine/test/superstructure-load.ts",
+   "tekst": "QUIET = 0.05;",
+   "zamiana": "QUIET = 0.15;",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna krótsza o 2 m x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": "{ by: 2, least: 0.6 }",
+   "zamiana": "{ by: 1, least: 0.6 }",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna krótsza o 2 m x3",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": "{ by: 2, least: 0.6 }",
+   "zamiana": "{ by: 6, least: 0.6 }",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna co najmniej 0,6 m x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": "{ by: 2, least: 0.6 }",
+   "zamiana": "{ by: 2, least: 0.3 }",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna co najmniej 0,6 m x3",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": "{ by: 2, least: 0.6 }",
+   "zamiana": "{ by: 2, least: 1.8 }",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rise typu x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/index.ts",
+   "tekst": "superColorsOf(f, d), f.b.rise ?? 0, superFront(f)?.bay ?? 3);",
+   "zamiana": "superColorsOf(f, d), (f.b.rise ?? 0) * 0.5, superFront(f)?.bay ?? 3);",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rise typu x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/index.ts",
+   "tekst": "superColorsOf(f, d), f.b.rise ?? 0, superFront(f)?.bay ?? 3);",
+   "zamiana": "superColorsOf(f, d), (f.b.rise ?? 0) * 3, superFront(f)?.bay ?? 3);",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez poziomu średniego",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/index.ts",
+   "tekst": "if (!drawSuper({ solid: sink, signs: null }, f, lite ? \"medium\" : \"full\")) return false;",
+   "zamiana": "if (!drawSuper({ solid: sink, signs: null }, f, \"full\")) return false;",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poziom średni bez uproszczenia",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "return this.level === \"full\";",
+   "zamiana": "return this.level !== \"far\";",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [1, 3], wide: 6, deep: 6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [6, 3], wide: 6, deep: 6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [2, 2], wide: 6, deep: 6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [2, 9], wide: 6, deep: 6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [2, 3], wide: 3, deep: 6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [2, 3], wide: 18, deep: 6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [2, 3], wide: 6, deep: 3 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres arkada głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  arkada: { storeys: [2, 3], wide: 6, deep: 6 }",
+   "zamiana": "  arkada: { storeys: [2, 3], wide: 6, deep: 18 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [1, 3], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [6, 3], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [2, 2], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [2, 9], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [2, 3], wide: 3, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [2, 3], wide: 15, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [2, 3], wide: 5, deep: 3 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres golebnik głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  golebnik: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  golebnik: { storeys: [2, 3], wide: 5, deep: 15 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [1, 3], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [6, 3], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [2, 2], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [2, 9], wide: 5, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [2, 3], wide: 3, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [2, 3], wide: 15, deep: 5 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [2, 3], wide: 5, deep: 3 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres warsztat głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  warsztat: { storeys: [2, 3], wide: 5, deep: 5 }",
+   "zamiana": "  warsztat: { storeys: [2, 3], wide: 5, deep: 15 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [1, 6], wide: 5, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [6, 6], wide: 5, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [2, 3], wide: 5, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [2, 18], wide: 5, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [2, 6], wide: 3, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [2, 6], wide: 15, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 2 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres kapsuly głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 4 }",
+   "zamiana": "  kapsuly: { storeys: [2, 6], wide: 5, deep: 12 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [2, 6], wide: 11, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [12, 6], wide: 11, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [4, 3], wide: 11, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [4, 18], wide: 11, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [4, 6], wide: 6, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [4, 6], wide: 33, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [4, 6], wide: 11, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres nawis głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  nawis: { storeys: [4, 6], wide: 11, deep: 8 }",
+   "zamiana": "  nawis: { storeys: [4, 6], wide: 11, deep: 24 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [2, 8], wide: 8.5, deep: 7 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [12, 8], wide: 8.5, deep: 7 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [4, 4], wide: 8.5, deep: 7 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [4, 24], wide: 8.5, deep: 7 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [4, 8], wide: 4.25, deep: 7 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [4, 8], wide: 25.5, deep: 7 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres jarzmo głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 7 }",
+   "zamiana": "  jarzmo: { storeys: [4, 8], wide: 8.5, deep: 21 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [3, 8], wide: 13, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [18, 8], wide: 13, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [6, 4], wide: 13, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [6, 24], wide: 13, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [6, 8], wide: 7, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [6, 8], wide: 39, deep: 8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 4 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres akwedukt głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 8 }",
+   "zamiana": "  akwedukt: { storeys: [6, 8], wide: 13, deep: 24 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag n od x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [2, 8], wide: 4.6, deep: 4.6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag n od x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [9, 8], wide: 4.6, deep: 4.6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag n do x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [3, 4], wide: 4.6, deep: 4.6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag n do x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [3, 24], wide: 4.6, deep: 4.6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag szerokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [3, 8], wide: 2.3, deep: 4.6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag szerokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [3, 8], wide: 13.8, deep: 4.6 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag głębokość x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 2.3 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zakres wodociag głębokość x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 4.6 }",
+   "zamiana": "  wodociag: { storeys: [3, 8], wide: 4.6, deep: 13.8 }",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez serca: arkada",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "  heart: (o) => (storeysOf(o) > 2 ? CONSERVATORY : GALLERY),",
+   "zamiana": "  heart: () => null,",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez serca: golebnik",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/golebnik.ts",
+   "tekst": "  heart: () => PIGEON_GALLERY,",
+   "zamiana": "  heart: () => null,",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez serca: warsztat",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts",
+   "tekst": "  heart: () => HALL,",
+   "zamiana": "  heart: () => null,",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez serca: kapsuly",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "  heart: () => CAPSULES,",
+   "zamiana": "  heart: () => null,",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez serca: nawis",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "  heart: () => TOP_FLOOR,",
+   "zamiana": "  heart: () => null,",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez serca: akwedukt",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "  heart: () => COUNCIL_HALL,",
+   "zamiana": "  heart: () => null,",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cichy dom z sercem",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts",
+   "tekst": "  heart: () => null,",
+   "zamiana": "  heart: () => \"block\",",
+   "testy": [
+    "packages/engine/test/superstructure-table.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jedna barwa szyb serca",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "  fr.ledger?.panes.push({ room, color: hexOf(color), strength });",
+   "zamiana": "  fr.ledger?.panes.push({ room, color: \"#ffc862\", strength: 0.9 });",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: bracket",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"bracket\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: girder",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"girder\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: post",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"post\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: leg",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"leg\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: crane",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"crane\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: strut",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"strut\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: shelf",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"shelf\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: beam",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"beam\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: side strut",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"side strut\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: block beam",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"block beam\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: cross girder",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"cross girder\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: rod",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"rod\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: truss",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"truss\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: web",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"web\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: yoke girder",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"yoke girder\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: yoke post",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"yoke post\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: arch",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"arch\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: great bracket",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"great bracket\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: pier",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"pier\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: saddle",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"saddle\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez rodzaju: side arch",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "    this.part(kind);\n    if (this.ledger) this.ledger.bearings",
+   "zamiana": "    this.part(kind);\n    if (kind === \"side arch\") return;\n    if (this.ledger) this.ledger.bearings",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Nawis bez jednego zastrzału",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "for (const k of STRUTS) bearBeam(",
+   "zamiana": "for (const k of STRUTS.slice(1)) bearBeam(",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Nawis: zastrzały 0,5 m w głąb",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "reach: (v) => IN - 0.235 +",
+   "zamiana": "reach: (v) => IN - 0.735 +",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Akwedukt bez pary wielkich wsporników",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/council-lantern.ts",
+   "tekst": "    bearBeam(fr, \"great bracket\", foot, head, 0.4, 0.55, m.steel);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Jarzmo: pręty krótsze o 0,3 m",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts",
+   "tekst": "u + 0.07, foot - 0.3, yoke,",
+   "zamiana": "u + 0.07, foot, yoke,",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zapalone zwykłe okno",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "mirrored(u0, u1, v0, v1));",
+   "zamiana": "mirrored(u0, u1, v0, v1), { glow: 6 });",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najwyższy łuk Akweduktu 2,95 m x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "const ARCH = 2.95;",
+   "zamiana": "const ARCH = 1.475;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "najwyższy łuk Akweduktu 2,95 m x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "const ARCH = 2.95;",
+   "zamiana": "const ARCH = 8.85;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozstaw zastrzałów Nawisu 0,42 x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "const INNER = 0.42;",
+   "zamiana": "const INNER = 0.21;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozstaw zastrzałów Nawisu 0,42 x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "const INNER = 0.42;",
+   "zamiana": "const INNER = 1.26;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "promień zbiornika 2,45 m x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "const WIDE = 2.45;",
+   "zamiana": "const WIDE = 1.225;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "promień zbiornika 2,45 m x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "const WIDE = 2.45;",
+   "zamiana": "const WIDE = 7.35;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rąbek wokół zbiornika 0,05 m x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "const HALO = 0.05;",
+   "zamiana": "const HALO = 0.025;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rąbek wokół zbiornika 0,05 m x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "const HALO = 0.05;",
+   "zamiana": "const HALO = 0.15;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach dużego talerza 8 m x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/vertical-plan.ts",
+   "tekst": "export const BIG_DISH_ROOF = 8;",
+   "zamiana": "export const BIG_DISH_ROOF = 4;",
+   "testy": [
+    "packages/engine/test/roof-dish.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach dużego talerza 8 m x3",
+   "plik": "packages/engine/src/renderer/mapcity/vertical-plan.ts",
+   "tekst": "export const BIG_DISH_ROOF = 8;",
+   "zamiana": "export const BIG_DISH_ROOF = 24;",
+   "testy": [
+    "packages/engine/test/roof-dish.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  }
+ ]
+}
