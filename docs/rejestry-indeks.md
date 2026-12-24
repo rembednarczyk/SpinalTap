@@ -5,12 +5,21 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (5):
+Glitche w naprawie i w PR (14):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2035 · S2 · w naprawie · packages/engine · Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni w…
-- G-2051 · S2 · w naprawie · engine (clips/fist-clips.ts, tools/anim… · Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
-- G-2052 · S3 · w naprawie · engine (character-animation.ts) · Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
+- G-2024 · S3 · w naprawie · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
+- G-2025 · S4 · w naprawie · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
+- G-2026 · S3 · w naprawie · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
+- G-2057 · S3 · w PR · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
+- G-2058 · S3 · w PR · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- G-2059 · S3 · w PR · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
+- G-2060 · S3 · w PR · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- G-2061 · S4 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- G-2062 · S3 · w PR · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- G-2063 · S4 · w PR · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- G-2065 · S4 · w PR · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- G-2066 · S3 · w naprawie · packages/sim · Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym…
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
@@ -103,7 +112,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (916: ID · ważność · status · pakiet · tytuł)
+## Glitche (926: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -615,7 +624,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1363 · S4 · zgłoszone · packages/sim (droneAt, createSystems) · Drony zwiadowcze: droneAt trzyma drona 10 m nad graczką bez względu na geometri…
 - G-1364 · S4 · zgłoszone · packages/engine (drone-rotors.ts) · Wirniki dronów: przy 30 kl./s krok 36° wobec połowy podziałki 22,5°, łopaty poz…
 - G-1365 · S4 · zgłoszone · packages/engine (auta, audio) · Hovercar cywilny: brak zbliżenia -hi, brak kołysania i dźwięku
-- G-1366 · S3 · zgłoszone · packages/engine, packages/sim, packages… · Walka (ADR-0125 3b): cztery rozjazdy po parowaniu, wczytaniu w powaleniu i śmie…
+- G-1366 · S3 · częściowo · packages/engine, packages/sim, packages… · Walka (ADR-0125 3b): cztery rozjazdy po parowaniu, wczytaniu w powaleniu i śmie…
 - G-1367 · S3 · zgłoszone · packages/persistence (migrations.ts) · ADR-0119 E4: migracja usuwa powalone ciało bez łupu, gdy nie ma torby
 - G-1368 · S4 · zgłoszone · packages/sim · Burza (ADR-0112): weatherAt liczone dwa razy na klatkę
 - G-1369 · S3 · zgłoszone · packages/core (items/loot.ts) · ADR-0119 E6: ponowna śmierć członka z tym samym kluczem zastępuje nieodebraną t…
@@ -996,13 +1005,12 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2019 · S3 · zgłoszone · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2024 · S3 · zgłoszone · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- G-2025 · S4 · zgłoszone · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- G-2026 · S3 · zgłoszone · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
+- G-2024 · S3 · w naprawie · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
+- G-2025 · S4 · w naprawie · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
+- G-2026 · S3 · w naprawie · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
 - G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
-- G-2035 · S2 · w naprawie · packages/engine · Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni w…
 - G-2036 · S4 · zgłoszone · packages/sim · Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu pan…
 - G-2037 · S4 · zgłoszone · tools · test:related nie wybiera traffic.test ani vehicle-traffic-struck przy zmianie m…
 - G-2038 · S4 · zgłoszone · e2e · Test pamięci kafli pada na wolnym serwerze CI: ani jednej klatki w oknie ustala…
@@ -1017,9 +1025,20 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2048 · S4 · potwierdzone · packages/ui · Padem w dół z lewej zakładki ustawień fokus przeskakuje język i jakość
 - G-2049 · S4 · zgłoszone · packages/sim · Podpowiedź wysiadania pokazuje się, gdy obok auta nie ma miejsca
 - G-2050 · S4 · potwierdzone · packages/sim · Trzy mutacje dosuwania Seki do ściany przechodzą testy
-- G-2051 · S2 · w naprawie · engine (clips/fist-clips.ts, tools/anim… · Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
-- G-2052 · S3 · w naprawie · engine (character-animation.ts) · Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
 - G-2053 · S4 · zgłoszone · tools/test-time, packages/sim (testy) · Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
+- G-2054 · S3 · zgłoszone · packages/engine/src/renderer/clips · Klip postoju idleM3 zgina postać i odwraca głowę
+- G-2055 · S3 · zgłoszone · packages/engine/src/renderer/clips · Ogłuszenie bez ciosu w toku szarpie stawami
+- G-2056 · S3 · zgłoszone · packages/engine/src/renderer/clips · Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
+- G-2057 · S3 · w PR · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
+- G-2058 · S3 · w PR · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- G-2059 · S3 · w PR · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
+- G-2060 · S3 · w PR · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- G-2061 · S4 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- G-2062 · S3 · w PR · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- G-2063 · S4 · w PR · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
+- G-2065 · S4 · w PR · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- G-2066 · S3 · w naprawie · packages/sim · Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym…
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
