@@ -62,6 +62,13 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Po P3b:** czytelność koron z 50 m. Dziś wyraźny jest szczyt Fali, a szczyty Koi są częściowo za kurtynami neonów. Powtórzyć te same kadry.
   - **Koszt:** para z komina Ramen to do jednego wywołania rysowania więcej w promieniu 90 m, tylko z parametrem. Telefon ogranicza procesor (pomiar 24.12, ADR-0079), więc następne etapy frontów nie dokładają wywołań.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
+- **Stan P1b (24.12), za `?look=mrok` i w `?look=full`:**
+  - Nocą ulica zachowuje 0,68 światła nieba, piętra, dachy i niebo nad głową ok. 0,3. Pule lamp są ciaśniejsze i jaśniejsze, witryny świecą na ścianę, a poświata nad dachami jest ok. 1,7 razy jaśniejsza. Pali się 0,6 dzisiejszych okien, co trzecie z nich jest zasłonięte, a 6% ma słabo gasnącą lampę.
+  - Światło trzymają zabytki (oświetlone z zewnątrz), drzwi i wnętrza. Przy miejscach pamięci i kultu żadna lampa nie miga i nie ma nowego neonu.
+  - Dzień jest pochmurny: słabsze niebo i słońce, przygaszone kolory, ciemne szyby.
+  - Cień poniżej 0,12 zajmuje nocą 55–65% kadru w Kanale, na targu, w dokach i w Shinsekai, ale nie w każdym kadrze. Światło 8–12% ma tylko część kadrów: reszta to ulice bez neonów, a nowych neonów etap nie dodaje. Pomiary są w opisie PR.
+  - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
+  - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
