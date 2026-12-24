@@ -342,8 +342,8 @@ describe("broken off as it looks around, it turns back in the end to where it fa
   /** The most it turns in a step (rad). */
   const TURNED = 6 * SIM_DT;
 
-  it("a friend that sees her looks for no one any more: it watches her, and turns back once she is gone", () => {
-    for (const yaw of [2, -2, 0, 3.1]) for (const into of [0.3, 2, 5.99]) {
+  it.each([2, -2, 0, 3.1])("a friend facing %s rad that sees her looks for no one any more: it watches her, and turns back once she is gone", (yaw) => {
+    for (const into of [0.3, 2, 5.99]) {
       const s = alone("hebi_ganger", yaw);
       friends(s.sim);
       lookAround(s.g);
