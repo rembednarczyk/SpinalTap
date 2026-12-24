@@ -110,13 +110,15 @@ export const relatedTests = (
 
 /** A golden value: 8 hex digits quoted, alone or after a count (`"6 408ae390"`), as `pnpm hashes:check` reads it. */
 const GOLDEN = /["'`](?:-?\d+(?:\.\d+)? )?[0-9a-f]{8}["'`]/;
+/** One kept beside the test, in a file: the traces of `police-unit-golden.test.ts` (G-2088). */
+const STORED = /\.toMatch(?:File)?Snapshot\(/;
 
 /**
  * A package's test that pins a golden hash (G-1532): the hash sums up all the test runs, so it hangs
  * on every module behind the index it imports, which the walk stops at as a hub. The tools' tests
  * pin no state of the game.
  */
-export const isGolden = (file: string, text: string): boolean => file.startsWith("packages/") && isTest(file) && GOLDEN.test(text);
+export const isGolden = (file: string, text: string): boolean => file.startsWith("packages/") && isTest(file) && (GOLDEN.test(text) || STORED.test(text));
 
 const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

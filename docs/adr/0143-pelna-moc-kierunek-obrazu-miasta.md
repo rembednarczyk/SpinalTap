@@ -25,7 +25,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
    - Ślady zużycia na elewacjach: sadza nad oknami, zacieki pod gzymsem, odpadający tynk, rdza, łaty z blachy i kabli.
    - Rozgrywka zostaje czytelna: Seki, przeciwnicy, policja, drzwi i przejścia odcinają się od tła konturem światła (rim) także w najciemniejszym miejscu. Sprawdzany jest kontrast sylwetki z 5, 15 i 30 m.
    - Dzień: pochmurny, przygaszony, z ciężkim cieniem w bramach; nie robimy z niego nocy.
-3. **Bez nowych przebiegów, wywołań rysowania i modeli.** Bez zmian w `core`, `sim`, zapisie i złotym haszu.
+3. **Nowe przebiegi obrazu są dozwolone (użytkownik, 24.12), każdy z pomiarem i lżejszą wersją na telefon.** Do 24.12 obowiązywał zakaz i to on trzymał farbę, barwną mgłę i światło neonów z wizji poza planem. P1 i P1b powstały jeszcze bez nowych przebiegów. Bez zmian w `core`, `sim`, zapisie i złotym haszu.
 
 ## Etapy
 | Etap | Zakres | Rozmiar | Zależy od |
@@ -34,11 +34,18 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek | M | P1 |
 | P2 | włączenie P1 i P1b dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1, P1b |
 | P1c | **mokra ulica**: bruk i jezdnia odbijają witryny, szyldy i lampiony jak w wizji, z kołami światła lamp na wierzchu. Próba kilku dróg (odbicie liczone z płaszczyzny fasad, drugi przebieg sceny w niskiej rozdzielczości; własne odbicia w przestrzeni ekranu z głębi liczonej dla kreski, dopuszczone przez użytkownika 22.12, tylko `high` i `medium`; na telefon smugi witryn i szyldów) z kosztem | M | P1; pomiar na telefonie |
+| P1d | **farba, kolor, światło neonów i barwna mgła** według [karty wizji](../plany/karta-wizji.md): (1) filtr farby i krzywa koloru, (2) siatka barwnego światła z szyldów, lampionów i witryn na ścianach, bruku i w mgle; obejmuje P5 | L | P1b; przed P1c |
 | P3 | **elewacje 2077**: kamienice i bloki dostają nowe wersje elewacji (okna z ościeżem, balkony, gzymsy, attyki, sieć stiukowa, portale, nadbudowy). Szkice przyjęte przez użytkownika 22.12. Najpierw Krakowskie przy klinice, potem dzielnica po dzielnicy | L | projekt z pomiarem kosztu; nie czeka na P2 |
 | P4 | karp nad Neon Koi i patronka na klinice (z Polichromii), jako modele | M | P3 na tych dwóch budynkach |
 | P5 | światło neonów na ścianach i bruku (dziś najwyżej 8 lamp, `MAX_POINT_LIGHTS`): najpierw próba na jednym fragmencie miasta | L | P2, osobny plan z pomiarem pamięci |
 | P3g | **drzewa i mała architektura**: korony z gałęzi i kęp liści zamiast gładkiej bryły, ławki, latarnie i bruk z detalem jak w wizji | M | P3a |
 | P3h | **widok z góry**: dachy Starego Miasta i bliskie wieżowce z detalem, bez nowych megabudowli | L | P1, P3c |
+
+**Wzorcowy fragment (użytkownik, 24.12).** Ulica od kliniki do Neon Koi ma dojść do 8/10 w każdej cesze obok wizji, zanim styl pójdzie na resztę miasta. Kolejność: P1b → P3b-2 i P1d-1 (farba) → P1c (mokra ulica) i P1d-2 (światło, mgła) → P3a-3 (zużycie) → włączenie dla gracza (P2) → Brama Krakowska → reszta miasta.
+- Każde zlecenie bierze liczby z [karty wizji](../plany/karta-wizji.md). Opis słowami zgubił wnęki okien nadbudów i gęstość kurtyn, choć kod wizji je miał.
+- Oceniający porównuje grę z wizją w tym samym kadrze i wypisuje różnice. Każda jest naprawiana albo wraca do użytkownika; „lepiej niż przedtem” nie wystarcza.
+- Po trzech rundach poprawek użytkownik dostaje kadr obok wizji z listą różnic i decyduje, co jeszcze warto.
+- Zostaje z dzisiejszej gry: strumień miasta, dzień i noc, pogoda, wnętrza, pokoje za oknami fasad, bryły fasad i nadbudów, kreska, mrok, twarde koła światła lamp, kolory dzielnic, megabudowle, poświata niewypalająca szyldów. Wymieniamy: płaskie okna nadbudów, przerzedzone kurtyny, korekcję koloru, jednolitą mgłę, statyczną sondę odbić (zostaje jako zapas) i limit 8 lamp dla neonów.
 
 **Bramka zgodności z wizją (22.12).** Użytkownik zapytał, czy gra będzie wyglądała jak wizja. Porównanie wizji, gry i próby P1 z tych samych kamer pokazało, że P1 zmienia mało, a plan nie obejmował mokrego bruku, drzew ani widoku na dachy; stąd P1c, P3g i P3h (propozycja orkiestratora).
 - Po każdym etapie powstaje ten sam arkusz: wizja, gra przed, gra po, z kamer `zdobienia`, `prog`, `dachy` i `mega`. Dostaje go użytkownik.
@@ -74,6 +81,11 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Nowa zasada: widoczna konstrukcja nośna, oś i linia frontu kamienicy, jedna rodzina i paleta na budynek, dach i ślady życia. Dwa rodzaje: wpasowane (1–3 piętra) i przytłaczające (4–8 pięter, wielka konstrukcja, jeden motyw, mało świateł).
 - Wysokość bryły z symulacji (`rise`) i odstęp 5 m od zabytków zostają, więc złoty hash się nie zmienia.
 - **Wzór układu (użytkownik, 22.12):** „Ten układ ze screena powyżej jest świetny, ma dużą warstwowość i angażuje”, o dachach i ulicy z wizji (`proby/gen22/nadbudowy/wzor-uzytkownika.png`). Sześć warstw od gracza w głąb: kable i lampiony; gzyms, szczyty i szyldy; ciemny dach ze świecącą oranżerią lub tarasem; wyższe, węższe piętro stalowe; maszty, zbiorniki i reklamy; dalekie wieżowce i niebo. W kadrze ulicy i dachów ma być czytelnych co najmniej 5 z 6 (próg orkiestratora), a niezależny oceniający liczy je na arkuszu zgodności z wizją.
+- **P3b-2, głębia (użytkownik, 24.12, po #2072):** nadbudowy i ich okna mają mieć tę samą głębię co fasady; dziś wyglądają „trochę jak płytka tekstura”. Etap idzie po P1b, przed Bramą Krakowską.
+  - Przyczyna: okno fasady liczy `toon-rooms.ts` (szyba cofnięta 0,20 m, ościeże, pokój z paralaksą), a okno nadbudowy to płaski świecący wielokąt z `litPane` (`superstructure/glow.ts`).
+  - Wzorzec z wizji: szyba cofnięta 0,14 m, opaska łuku, gzyms, stalowe słupki, kuta poręcz przed oknem, ten sam materiał szyby na fasadzie i nadbudowie.
+  - Kurtyny neonów: pręt co 0,45 m i ok. 10 cm grubości na zwisającej lince, krótkie nad osią ulicy (1 m), długie przy ścianach (do ok. 4,6 m), zawieszone 9,4–9,8 m nad ulicą, czyli pod koronami.
+  - Warunki: ocena głębi co najmniej 7/10 obok wzoru użytkownika, zmierzona paralaksa, zero nowych wywołań rysowania, bez podnoszenia limitu wierzchołków.
 - Kolejność: projekt z rysunkiem i krytyką, potem 9 domów przy klinice po P3a-2, za `?look=elewacje`, potem reszta miasta z tego samego zestawu.
 
 **Warstwa 2077 na zabytkach (użytkownik, 22.12):** prawdziwa bryła, wysokość i historyczny detal zostają nietknięte. Klimat dokłada osobna warstwa, którą w świecie gry dałoby się zdjąć: rusztowania i siatki, kable, lampiony, hologramy, światło neonów na murze, mokry bruk pod nim. Szczegóły niżej to propozycja orkiestratora:
