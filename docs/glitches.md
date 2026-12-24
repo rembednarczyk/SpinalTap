@@ -5995,6 +5995,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Próba ?tlum= przenosi postać na Rynek dopiero po starcie gry (crowd-trial.ts), więc rozgrzewka startu odbyła się w innym miejscu; w zwykłej grze zacięcie może być mniejsze albo wypaść gdzie indziej. Do sprawdzenia także dojście na Rynek pieszo i szybka podróż.
 - Pomiar 23.12 ze 128 osobami próby: klatka 468 ms przy nieruchomej kamerze (użytkownik potwierdza), więc sam obrót nie tłumaczy wszystkich zacięć. W wariantach bez tłumu, z 46 osobami i z KTX2 najdłuższa klatka w oknie to 52, 65 i 54 ms, z dzisiejszym tłumem 141 ms.
 - Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
+- Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
 
 ### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu

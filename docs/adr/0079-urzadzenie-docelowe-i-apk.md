@@ -101,6 +101,12 @@ Wnioski:
 - Od okna „bez odbić” wszystkie czasy procesora wzrosły o ok. 18% i tak zostało do końca: telefon zwolnił po ok. 4 minutach, najpewniej od ciepła. Różnice trzech ostatnich części są przez to niepewne (rozrzut baz 4,8 ms). Zwolniony telefon jest poza progiem 33,3 ms już bez tłumu.
 - Trzy klatki ponad 100 ms (193, 219, 144): bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms jest w „reszcie”. Podpowiedź do G-2042.
 
+**Skąd ten czas (analiza 24.12, plan w `docs/plany/odchudzanie-miasta.md`).** Udziały zmierzone na maszynie bez karty, ta sama scena (407 wywołań, 4,99 mln trójkątów):
+- Reszta: sprężyny włosów i ubrań 25%, drony 11%, strumień kafli 9%, pytanie do karty 9%, pojazdy 7%, bloki i meble 7%, retarget i pozy 13%, HUD z minimapą ok. 5%. Panel pomiaru 0,2%.
+- Rysowanie: 305 z 408 wywołań to postacie (10 osób po 14–19 siatek), miasto jest już sklejone. Cały cień na postoju, 129 wywołań, to postacie.
+- Zacięcia: na maszynie pełne odśmiecanie sterty 1,2–1,8 GB daje parę długich klatek bez nowych obiektów karty, tak jak na telefonie; na telefonie to domysł.
+- Pięć etapów bez zmiany wyglądu powinno dać 24,0–27,1 ms na chłodnym telefonie bez tłumu (cel 26) i 30,2–33,7 ms na rozgrzanym z tłumem (cel poniżej 33,3). To przeliczenie, w gorszym wariancie cele nie są osiągnięte.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
 - **E3d:** pętla przy limicie 30 rysuje co drugą klatkę ekranu 60 Hz, a symulacja robi dalej 60 kroków na sekundę (test na atrapie zegara, tolerancja 1 krok na 10 s).

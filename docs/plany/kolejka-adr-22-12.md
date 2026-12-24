@@ -240,3 +240,6 @@ Projekty po krytyce (23.12) leżą w `docs/plany/pomysly-23-12/`. Żaden nie zmi
 - **Pokoje, które pamiętają** (0099, `pokoje.md`): klinika i Koi, po W8, H1 K4 i H6; kapsuła osobno, niżej.
 - **Kapsuła, mieszkanie Seki** (0063, 0099, `kapsula.md`): przyjęta przez użytkownika 23.12, po klinice i Koi. 4 PR-y po PR 3 z `pokoje.md`; zachowanie przyjęte w całości, gotowe do budowy.
 - **Kolizje:** cicha trasa i uraza zmieniają ten sam panel mapy (także 0107 E4e), „Poprzednio” i uraza ten sam typ komunikatu; robić po kolei.
+
+## Odchudzanie miasta (24.12, ADR-0079 E3b)
+Plan `docs/plany/odchudzanie-miasta.md`, obok „Pełnej mocy”: 0a pomiar z rozbiciem reszty i ciepłem → 1 sprężyny → 2 cień tylko w kwadracie mapy (z 0c kadry z modelami) → 3 strumień kafli → 4 drony, auta, meble → 5 bufor geometrii do 70 m → pomiar telefonu → rezerwa 6–9.
