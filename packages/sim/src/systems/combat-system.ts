@@ -290,7 +290,8 @@ const onGround = (ctx: SimContext, p: Vec3, airborne = false): boolean => {
  *
  * Her noise turns them on her, and so does their own side's fight. Another side's (Tessen's shot, a
  * rival gang's) tells nobody who fired at whom, so they look around where they stand, as one it hits
- * does (`lookAround`), and fight once they see her (the user's decision of 23.12, G-2024).
+ * does (`lookAround`), and fight once they see her (the user's decision of 23.12, G-2024). One on its
+ * way to where she was goes on there first (G-2068).
  *
  * The noise carries on the level of whoever made it (`source`'s feet) through the walls
  * there, as before, but not through a floor or a ceiling: a ganger a storey up or down hears it only
