@@ -272,6 +272,18 @@ describe("the rings of the map's tiles kept between the frames (ADR-0079 E3b, st
     expect(held.registry.wanted(at.x, at.z)).not.toContain(tile);
   });
 
+  it("wants the layers next to the content's tiles as they are now, the player standing", () => {
+    const { traffic } = openAt(START);
+    const near = firstMapTiles(INDEX, START);
+    const far = [...near, "10_1"];
+    const made = [near, far].map((content) => traffic.ring.wanted(START.x, START.z, content));
+    expect(made[1]!.length).toBeGreaterThan(made[0]!.length);
+    expect([near, far, near].map((content) => traffic.wanted(START.x, START.z, content))).toEqual([made[0], made[1], made[0]]);
+    // The next frame's to bring in, over the content as it is then.
+    const enter = [near, far].map((content) => traffic.toEnter(START.x, START.z, content));
+    expect(enter[1]!.length).toBeGreaterThan(enter[0]!.length);
+  });
+
   it("keeps the layers of a route once its last one came in, the player standing, and lets them go once it is no longer whole", () => {
     // A place where a whole route a quarter tile further keeps a layer the ring would not bring in.
     const held = openAt(START);
