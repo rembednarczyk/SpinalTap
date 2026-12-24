@@ -186,6 +186,17 @@ describe("his challenge (ADR-0125 4b2b2)", () => {
     expect(m.taunts.length).toBe(1);
   });
 
+  it("his guard gone up against her punch ends it before the punch is there", () => {
+    const m = taunting();
+    m.place(1.7);
+    m.step(1, { fire: true });
+    for (let i = 0; i < 6 && !m.thug.melee!.guard; i++) m.step();
+    expect(m.thug.melee!.guard).toBe(true);
+    m.step();
+    expect(m.p.melee!.phase).toBe("windup");
+    expect(pace(m.thug)).toBeGreaterThan(0.1);
+  });
+
   it("she comes into his reach: he hits instead of talking on, and does not take it up again", () => {
     const m = taunting();
     m.place(1.1);

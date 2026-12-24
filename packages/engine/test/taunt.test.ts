@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TAUNT_TIME } from "@seki/core";
 import { type CharacterRig, startDeath, startStagger, startSwing } from "../src/renderer/characters";
-import { startTaunt } from "../src/renderer/clips/taunt-clip";
+import { startTaunt, taunting } from "../src/renderer/clips/taunt-clip";
 import { DT, type Figure, type Held, at, facing, figure, furthest, joints } from "./stance-rig";
 
 /*
@@ -45,6 +45,30 @@ describe("the thug's challenge on screen (ADR-0125 4b2b2)", () => {
     watch(f, TAUNT_TIME / 2 + 0.5);
     play(twin, TAUNT_TIME / 2 + 0.5);
     expect(apart(f, twin)).toBeLessThan(0.005);
+  });
+
+  it("comes in over 0.2 s", () => {
+    const [f, twin] = [thug(), thug()];
+    startTaunt(f.rig, TAUNT_TIME);
+    const way = Array.from({ length: 18 }, () => {
+      for (const g of [f, twin]) g.frame();
+      return apart(f, twin);
+    });
+    expect(way[6]! / way[17]!).toBeGreaterThan(0.3);
+    expect(way[6]! / way[17]!).toBeLessThan(0.75);
+    expect(way[12]! / way[17]!).toBeGreaterThan(0.85);
+  });
+
+  it.each([[0.15, true], [0.3, false]] as const)("a flinch of %s leaves it: %s", (flinch, goesOn) => {
+    const [f, twin] = [thug(), thug()];
+    startTaunt(f.rig, TAUNT_TIME);
+    for (const g of [f, twin]) {
+      play(g, 0.5);
+      g.rig.flinch += flinch;
+      play(g, 0.4);
+    }
+    if (goesOn) expect(apart(f, twin)).toBeGreaterThan(0.1);
+    else expect(apart(f, twin)).toBeLessThan(0.005);
   });
 
   it("looks at her through it", () => {
@@ -116,6 +140,7 @@ describe("the thug's challenge on screen (ADR-0125 4b2b2)", () => {
     for (const held of ["pistol", "baton", "nothing"] as const) {
       const [f, twin] = [thug(held), thug(held)];
       startTaunt(f.rig, TAUNT_TIME);
+      expect(taunting(f.rig), held).toBe(false);
       play(f, 0.75);
       play(twin, 0.75);
       expect(apart(f, twin), held).toBeLessThan(1e-6);

@@ -38,7 +38,7 @@ export const startTaunt = (rig: CharacterRig, seconds: number): void => {
   const now = states.get(rig);
   if (seconds <= 0) {
     if (now) now.broken ??= { t: 0, from: now.w };
-  } else if (rig.melee && rig.fists) {
+  } else if (rig.fists) {
     states.set(rig, { seconds, t: 0, at: 0, stood: 0, flinch: rig.flinch, w: 0, broken: null });
     // The simulation stops him dead on his way to her.
     easeFromHere(rig);

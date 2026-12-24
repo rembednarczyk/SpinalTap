@@ -304,8 +304,8 @@
     {
       "nazwa": "mówiący z pałką też zaczepia",
       "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
-      "tekst": "rig.melee && rig.fists",
-      "zamiana": "rig.melee",
+      "tekst": "else if (rig.fists)",
+      "zamiana": "else if (rig.melee)",
       "testy": [
         "packages/engine/test/taunt.test.ts"
       ]
