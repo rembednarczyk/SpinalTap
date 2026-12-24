@@ -107,8 +107,8 @@ class Sewn(Built):
             with self.subTest(name):
                 part = dict(zip(body.t.ravel().tolist(), np.repeat(body.piece, 3).tolist()))
                 count = Counter(frozenset((part[i], part[j])) for i, j in pairs.tolist())
-                for a, b in {(j['a'], j['b']) for j in gcard.read('garments')['koszula']['polaczenia'] if j['rodzaj'] == 'szew'}:
-                    self.assertGreaterEqual(count[frozenset((a, b))], SEWN, (a, b))
+                for ends in {(j['a'], j['b']) for j in gcard.read('garments')['koszula']['polaczenia'] if j['rodzaj'] == 'szew'}:
+                    self.assertGreaterEqual(count[frozenset(ends)], SEWN, ends)
                 self.assertLess(np.abs(body.p[a] - body.p[b]).max(), 1e-6)
                 self.assertLess(np.abs(body.n[a] - body.n[b]).max(), 1e-5)
                 self.assertLess(np.abs(whole[a] - whole[b]).max(), 1e-5)
