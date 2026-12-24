@@ -402,8 +402,8 @@
   {
    "nazwa": "G-2061 stroma goleń obracana za słabo",
    "plik": "packages/engine/src/renderer/clips/ground.ts",
-   "tekst": "shin.lengthSquared() / 9",
-   "zamiana": "shin.lengthSquared()",
+   "tekst": "(y * y + z * z) / 9",
+   "zamiana": "(y * y + z * z)",
    "testy": [
     "packages/engine/test/stance-changes.test.ts"
    ]

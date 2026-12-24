@@ -44,8 +44,8 @@ const into = (node: CharacterRig["body"]): void => {
   up.set(up.x + q.w * tx + q.z * ty - q.y * tz, up.y + q.w * ty + q.x * tz - q.z * tx, up.z + q.w * tz + q.y * tx - q.x * ty);
 };
 
-/** What `readFoot` found: how high over the ground the ankle is and a boot lying flat at it would be (m), and how far it is turned off that (radians about the knee's x). */
-const foot = { ankle: 0, high: 0, level: 0 };
+/** What `readFoot` found: how high over the ground the knee and the ankle are and a boot lying flat at it would be (m), and how far it is turned off that (radians about the knee's x). */
+const foot = { knee: 0, ankle: 0, high: 0, level: 0 };
 /** Where the lowest point of the boot is from the ankle, over the ground (m), turned `by` at it (after `readFoot`). */
 const bootUnder = (s: Sole, by: number): number => {
   const over = Math.hypot(up.y, up.z);
@@ -60,6 +60,13 @@ const turnOff = ({ toe, heel }: Sole): number => {
   const high = Math.max(0, foot.high);
   return foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level));
 };
+/** The boot on the shin `up` is told in the frame of, under a knee at `foot.knee`. */
+const readBoot = (s: Sole): void => {
+  foot.ankle = foot.knee + up.x * s.shin.x + up.y * s.shin.y + up.z * s.shin.z;
+  foot.level = Math.atan2(up.z, up.y) - s.flat;
+  // Lying flat, all of the up that is not aside is over the boot as it was over it in its file.
+  foot.high = foot.ankle + bootUnder(s, foot.level);
+};
 const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
   const s = soles.feet[side];
   const [thigh, knee] = side === 0 ? [rig.legL, rig.kneeL] : [rig.legR, rig.kneeR];
@@ -67,15 +74,11 @@ const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
   into(rig.body);
   up.x *= soles.wide;
   up.z *= soles.wide;
-  let ankle = rig.body.position.y + up.x * s.hip.x + up.y * s.hip.y + up.z * s.hip.z;
+  foot.knee = rig.body.position.y + up.x * s.hip.x + up.y * s.hip.y + up.z * s.hip.z;
   into(thigh);
-  ankle -= up.y * s.thigh;
+  foot.knee -= up.y * s.thigh;
   into(knee);
-  ankle += up.x * s.shin.x + up.y * s.shin.y + up.z * s.shin.z;
-  foot.ankle = ankle;
-  foot.level = Math.atan2(up.z, up.y) - s.flat;
-  // Lying flat, all of the up that is not aside is over the boot as it was over it in its file.
-  foot.high = ankle + bootUnder(s, foot.level);
+  readBoot(s);
 };
 
 /** How far under the ground the lower boot is in the figure's pose, lying flat (m, negative over it). */
@@ -198,18 +201,20 @@ export const standOnToes = (rig: CharacterRig): void => {
   if (kneel < 1e-3) return;
   const soles = solesOf(rig);
   const sole = soles.feet[1];
+  const { y, z } = sole.shin;
+  readFoot(rig, soles, 1);
+  let turn = 0;
   for (let i = 0; i < TURNS; i++) {
-    readFoot(rig, soles, 1);
     const low = foot.ankle + bootUnder(sole, turnOff(sole) * (1 - kneel));
-    const upper = rotationOf(rig.body).multiply(rotationOf(rig.legR));
-    const lower = upper.multiply(rotationOf(rig.kneeR));
-    const shin = sole.shin.applyRotationQuaternion(lower);
-    const across = Vector3.Right().applyRotationQuaternion(lower);
     // How fast the ankle goes up as the shin turns about the knee: hardly at all under a shin within 20° of upright, which is turned the less for it.
-    const lifts = across.z * shin.x - across.x * shin.z;
-    const by = (low * (low < 0 ? -1 : -kneel) * lifts) / Math.max(lifts * lifts, shin.lengthSquared() / 9);
-    turnTowards(rig.kneeR, rotationOf(rig.kneeR).multiply(Quaternion.RotationAxis(Vector3.Right(), by)), 1);
+    const lifts = up.z * y - up.y * z;
+    const by = (low * (low < 0 ? -1 : -kneel) * lifts) / Math.max(lifts * lifts, (y * y + z * z) / 9);
+    turn += by;
+    const [c, s] = [Math.cos(by), Math.sin(by)];
+    up.set(up.x, up.y * c + up.z * s, up.z * c - up.y * s);
+    readBoot(sole);
   }
+  turnTowards(rig.kneeR, rotationOf(rig.kneeR).multiply(Quaternion.RotationAxis(Vector3.RightReadOnly, turn)), 1);
 };
 
 /** The crouch the figure is in before a stance goes over it. */
