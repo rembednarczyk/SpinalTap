@@ -1,0 +1,9 @@
+# Weryfikacja: ADR-0133 P2b2 (prawo drogowe w ruchu: objazd PASS_LEAST 0,5 m, admit z freeFor/stopWay, living_street, bez agresywnych kierowców)
+Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. Szukaj powodów, żeby NIE przyjąć.
+Zmiana: worktree /home/user/SpinalTap/.claude/worktrees/agent-a33516226089cb9b8, gałąź feat/adr0133-p2b2, HEAD be9a4daf; baza porównania origin/main (P2b1 jest już na main, #1982). Raport autora: scratchpad 0133-p2b2-raport-r2.md (i wcześniejszy 0133-p2b2-raport*.md); decyzja nocna w docs/decyzje.md rejestru („ADR-0133 P2b2: agresywni kierowcy osobną partią, objazd 0,5 m”).
+Sprawdź:
+1. Dowody: testy PASS_LEAST/KERB (fafb0357), admit freeFor (62838b65, 77c86776) padają bez zmiany i przechodzą z nią; mutacje z obu stron.
+2. Zachowanie w grze: sonda zderzeń 4 miejsca × ziarna 1–8 (autor: 2 → 0), G-1597 (2401;282) ziarna 1/3/5 (autor: suma postoju 30,8 → 27,3 s, mediana 6,2 → 6,8), stop na 3 Maja (decyzja: 14,0 poj·s przy 0,5 m wobec progu 40). Czy auta nie ocierają się o graczkę i pieszych przy objeździe 0,5 m (living_street, dostawy)?
+3. WYDAJNOŚĆ (kluczowe): autor dostał `pnpm bench:ab` +5,4% wobec P2b1 i +6,0% wobec main przy limicie +3%, ale mierzył przy load 3–10; w jednym procesie profil +0,4%, ciepłe przebiegi −0,6%. Zmierz sam: `pnpm bench:ab` main vs HEAD, przy jak najniższym obciążeniu (sprawdź `uptime` przed i po; jeśli load > 2, zrób przeplatane pary i podaj rozrzut), oraz profil CPU tej samej sceny. Werdykt wydajności: mieści się w +3% / nie mieści / nie da się rozstrzygnąć przy tym obciążeniu (wtedy podaj, co by rozstrzygnęło). Nie luzuj progu.
+4. Złote hashe i progi testów w obie strony; testy nie dłuższe niż 50% limitu (nowe).
+Nie edytuj kodu, nie pushuj, nie edytuj rejestru. Werdykt PRZYJĘTE / PRZYJĘTE z zastrzeżeniami / NIE PRZYJĘTE, raport do 1500 znaków też w scratchpad v-0133-p2b2.md. Limit ok. 25 min pracy (bench).

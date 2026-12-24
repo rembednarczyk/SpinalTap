@@ -1,0 +1,5 @@
+# Odchudzanie, etap 1: sprężyny (ADR-0079 E3b)
+Plan: /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/plany/odchudzanie-miasta.md (tylko odczyt), „Etap 1”. Dane i próba: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/odchudzanie/reszta/. Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md.
+Worktree /home/user/SpinalTap/.claude/worktrees/odch-sprezyny, gałąź perf/adr0079-sprezyny.
+Zakres: tylko packages/engine/src/renderer/spring-bones.ts i jego testy. Wynik co do bitu jak dziś: test porównuje ze starym wzorem (kopia w teście) przez 300 kroków z teleportem, kulą pod kością sprężyny i kilkoma grupami. Zmierz przed i po (JS, mediana par okien) i podaj uczciwie. Bez wpisu do changelog.d. Mutacje w docs/mutacje/.
+Kolizje: #2057 (engine/renderer/clips), P3a-2 (engine/mapcity, screen-fx.ts), E3c (tools). Bramki raz na końcu, opis PR w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-odch-1.md (stopka PR jak w pr-g2024.md albo pr-0143-p3a2.md). Nie pushujesz.

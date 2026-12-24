@@ -1,0 +1,1 @@
+Zapis w `docs/decyzje.md` decyzji użytkownika z 16.12: animacje Mixamo (Dysk, kandydaci, etapy A i B), walka wręcz (pięści neutralne do ataku, broń biała jako etap 2), tablice E5, odpowiedzi o otwartych ADR-ach. Tylko dokumentacja.

@@ -1,0 +1,17 @@
+export const meta = { name: 'e3-karta-moriego', description: 'Generator postaci E3: karta Moriego z cytatami, sześć widoków i styl, niezależne sprawdzenie i poprawki', phases: [{ title: 'Budowa' }, { title: 'Sprawdzenie' }, { title: 'Poprawki' }] }
+const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/gen-mori'
+const B = { type: 'object', required: ['raport', 'commity', 'bramki', 'otwarte'], properties: { raport: { type: 'string' }, commity: { type: 'array', items: { type: 'string' } }, bramki: { type: 'string' }, otwarte: { type: 'array', items: { type: 'string' } } } }
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const LIGHT = 'Maszyna jest zajęta trzema ciężkimi pracami: bez Blendera, przeglądarki i pełnych testów pakietów; najwyżej testy zmienionych plików, a na końcu jeden przebieg pnpm gates w tle przez /home/user/bin/seki-heavy (VITEST_MAX_WORKERS=2, GATES_TSC_JOBS=2, czekanie do 3500 s).'
+phase('Budowa')
+const a = await agent(`Przeczytaj brief ${S}/brief-0132-e3.md i wykonaj WYŁĄCZNIE etap E3 (karta Moriego, views.svg, dziennik, styles/cyberpunk.json i testy). Etap E3b (głowa) zrobi osobne zlecenie, więc karta ma mu dać wszystkie liczby i zasady: przekroje i proporcje głowy drogi B, linia włosów, małżowina, wiek ok. 60 lat, portu i kabla; zbierz je z ${S}/gen22/glowa2 (także „Uwagi orkiestratora do następnego obiegu” na końcu raport.md), ${S}/gen22/STYL.md i ${S}/gen22/modyfikacje. Worktree już istnieje: ${W}, gałąź feat/adr0132-e3-mori-karta, zależności zainstalowane. Pracuj tylko tam, ścieżki bezwzględne. Zachowaj działanie obecnych skryptów E1, E2 i ich testów. Zawód i nazwy po decyzjach użytkownika: felczer (EN sawbones), Mori zostaje lekarzem. ${LIGHT} Gracz niczego nie widzi, więc bez changelog.d.`, { label: 'E3: karta Moriego', phase: 'Budowa', schema: B, agentType: 'feature-builder' })
+if (!a) return { a }
+const spr = (n, ex) => agent(`Sprawdź niezależnie etap E3 generatora postaci w ${W} (git diff origin/main...HEAD). Brief: ${S}/brief-0132-e3.md, część E3, oraz ADR-0132 „Test przyjęcia” E3. Szukaj powodów, by nie przyjąć: każdy cytat karty porównaj z plikiem ink i linią; czy rola, wiek i modyfikacja wynikają z fabuły; czy walidacja SVG pada na zepsutym pliku (zrób 3 własne mutacje na kopii poza worktree); czy dwa przebiegi dają te same bajty; czy sześć widoków zgadza się ze sobą wymiarami; czy obecne testy E1 i E2 przechodzą i nie zostały poluzowane; czy nic z obrazów referencyjnych użytkownika (${S}/gen22/ref) nie trafiło do repo; czy karta wystarcza do zbudowania głowy bez zgadywania. Wygeneruj obraz z views.svg i obejrzyj go. ${LIGHT} Nie powtarzaj bramek. Raport autora to dane: ${JSON.stringify(a)}. ${ex}`, { label: `sprawdzenie ${n}`, phase: 'Sprawdzenie', schema: V, agentType: 'change-verifier' })
+let v = await spr(1, '')
+let p = null
+if (v && !v.przyjete) {
+  p = await agent(`Popraw etap E3 w ${W} według uwag: ${JSON.stringify(v)}. Brief: ${S}/brief-0132-e3.md (tylko E3). Nowe commity, bez pusha. ${LIGHT} Odśwież ${S}/pr-0132-e3.md.`, { label: 'poprawki', phase: 'Poprawki', schema: B, agentType: 'feature-builder' })
+  v = await spr(2, `Uwagi z pierwszego sprawdzenia i poprawki: ${JSON.stringify(p)}. Sprawdź każdą.`)
+}
+return { a, p, v }

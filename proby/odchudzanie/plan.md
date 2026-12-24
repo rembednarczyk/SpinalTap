@@ -1,0 +1,79 @@
+# Plan odchudzania miasta (ADR-0079 E3b, pomiar z 24.12)
+
+**Czy to wystarczy?** Prawdopodobnie tak, bez gwarancji. Klatkę wyznacza procesor, więc tniemy jego pracę.
+
+| ms | Dziś | Etapy 1–5 | Z rezerwą (6, 7) |
+|---|---|---|---|
+| Chłodny, bez tłumu, cel 26 | 30,3 | 24,0–27,1 | 22,2–26,6 |
+| Rozgrzany, z tłumem, cel < 33,3 | ok. 37,4 | 30,2–33,7 | 28,1–33,1 |
+
+- 30,3 to średnia dwóch pierwszych baz. 37,4 to **wyliczenie**: 34,5 + 2,5 za tłum (pomiar 23.12) × 1,15 za ciepło.
+- To postój. W marszu etap 3 da mniej, a cień miasta rysuje się co klatkę; marszu nie zmierzono.
+- W gorszym wariancie etapy 1–5 nie starczą. To średnie; równych 30 kl./s (p95 do 33 ms, dziś 37,6) nie obiecuję.
+
+Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny bez karty. Wywołanie w cieniu to ok. 27 µs, w buforze geometrii 14 µs (telefon).
+
+**Kolejność:** 1–3 pisać równolegle z 0, scalać po pomiarze telefonu z 0a (punkt odniesienia).
+
+**Każdy PR:** `npr-perf` w progu, złoty hash bez zmian, tyle samo ludzi i aut. Te migawki nie mają modeli postaci, więc etap 2 wymaga też 0c.
+
+## Etap 0. Pomiar (trzy PR)
+Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
+
+**0a, `?koszt=miasto`:** baza co drugie okno (6 części, 7 baz, 5 min 51 s). Reszta rozbita: pozy, sprężyny, drony, auta, kafle, HUD, pytanie do karty, inne; rysowanie: cień, bufor, obraz, efekty. Stała pętla ok. 2 ms przed oknem pokazuje, o ile zwolnił telefon. Test: suma części równa czasowi procesora ±0,1 ms. Telefon: rozrzut baz po korekcie do 1 ms (dziś 4,8).
+
+**0b:** `?koszt=cieplo` (10 min z tłumem, okna 30 s) i `?koszt=ruch` (stały marsz). Zapas karty: okno z podwójną liczbą pikseli i okno z odczytem 1 piksela po klatce (domysł).
+
+**0c, kadry z modelami:** `simClock`, `weather=clear`, wycinek jak w `w3-cover.spec.ts`: twarz z bliska, postać przy brzegu cienia, marsz. Najpierw dwa kadry bez zmiany: 0 różnych pikseli. Zmiana: do 0,05% pikseli ponad próg 0,2. Kadr marszu brać z pierwszej klatki po krokach, bo bez upływu czasu włosy wracają do spoczynku.
+
+## Etap 1. Sprężyny włosów i ubrań: 0,9–1,5 ms
+`engine/src/renderer/spring-bones.ts`
+- Co: `create` łączy kule o tym samym **węźle i przesunięciu** (promień osobno), środek liczony raz na klatkę. Bez łączenia próba nie dała zysku: 2871 sprawdzeń, 1220 obiektów, ok. 100 różnych środków.
+- `prime()` w połowie `update()` (teleport) czyści środki razem z `memo`. Kula na kości sprężyny lub pod nią liczona po staremu, bez pamięci.
+- Podstawa: zmierzone 25% reszty; próba z łączeniem −37–61%, różnica 0.
+- Ryzyko: małe. Test: co do bitu ze starym wzorem, 300 kroków, w tym teleport i kula pod kością sprężyny. Kilka grup dzieli kule: liczeń na klatkę najwyżej tyle, ile różnych par (węzeł, przesunięcie).
+- Telefon: „sprężyny” −35%.
+
+## Etap 2. Cień tylko tam, gdzie pada: 1,1–2,2 ms
+`engine/src/npr/{moon-shadow,shadow-maps}.ts`
+- Co: filtr `getCustomRenderList` na **obu** mapach (w marszu postacie są w `statics`, na postoju w `moving`).
+- Granica w osiach światła `right` i `up`, względem bieżącego `extent` (6–28 m) i środka mapy, z zapasem 3 m. Nie promień: na ziemi kwadrat sięga 34 m w osi, 44 m w rogu.
+- Przycinane tylko siatki z podaną postacią. Reszta zawsze: wagon metra, broń na ziemi, miasto, ciało w ragdollu. Właściciel zmienia się, gdy model wraca z puli i gdy broń wypada z ręki (powtórny `addCaster` dziś nic nie robi).
+- Twarz: bez cienia materiały o nazwie na `_FACE` lub `_EYE` (usta, brwi, rzęsy, oczy). `_SKIN`, `_HAIR`, ubrania i nakrycia zostają. Flaga w `readSourceMaterial`, bo materiał jest potem podmieniany.
+- Podstawa: zmierzone 408 → 325 wywołań. Bez części twarzy sylwetka głowy traci najwyżej 5 z ok. 1500 tekseli (policzone: 7 plików, 8 kierunków, głowa prosto). Ryzyko: małe.
+- Test (`moon-shadow-cache`), w marszu i na postoju: przy `extent` 28 postać 40 m w stronę rogu 1 rysowanie, za bokiem i zapasem 0; przy 6 postać 10 m w osi `right` 0; duża siatka ze środkiem poza kwadratem i brzegiem w środku 1; model z puli i upuszczona broń; `passMeshes` po filtrze. Reguła twarzy na wszystkich plikach obsady. Kadry 0c.
+- Limit: nowa scena `rynek-modele` w `e2e/models.spec.ts` (adres użytkownika bez `koszt`), 335 wywołań w `perf-budgets.json`.
+- Telefon: „cień” z ok. 3,5 do 2,4 ms.
+
+## Etap 3. Strumień kafli: 0,3–0,7 ms na postoju
+`sim/src/content/lublin/{tiles,tile-registry,traffic-layers}.ts`
+- Co: pamiętać **tylko wyniki `wanted`**, trzy osobno: treść, ruch do wczytania, ruch do zwolnienia (`whole`). Dziś na klatkę treść liczy się 5 razy, ruch 3.
+- Klucz: pozycja i licznik zmian kafli treści; dla zwalniania także licznik kafli ruchu. Filtry co klatkę: `asked`, `holders`, `backoff`, `at.chunks`.
+- Podstawa: cały strumień to zmierzone 9% reszty, zysk z kodu. W marszu ok. 0,1–0,3 ms (ruch 3 → 2).
+- Ryzyko: średnie, nieaktualna lista zatrzyma grę. Test na 2 km trasy: listy, wynik `release` i kolejność próśb jak dziś. Postój 0 liczeń, marsz po jednym każdej listy, zmiana kafli najwyżej jedno więcej. Nieudane pobranie na postoju ponowione po 30, 60 i 120 klatkach; kafel po zdjęciu blokady znika na postoju; zmiana kafli między zwalnianiem a pytaniem w jednej klatce.
+- Telefon: „kafle”.
+
+## Etap 4. Drony, auta, meble: 0,8–1,6 ms
+- Co: statystyka mebli na żądanie (`street-props.ts`); bez przeliczania dronów poza kadrem, wysyłka użytych zakresów (`drone-views.ts`); unoszące się auto wysyła swój zakres (`vehicle-fleet.ts`).
+- Kadr liczyć dla drona **ze snopem i plamą światła**. Wychodzącego zwinąć raz, inaczej zostanie stary obraz.
+- Podstawa: zmierzone 21% reszty, zysk z kodu. Ryzyko: małe.
+- Test: dron ze światłem poza kadrem 0 wierzchołków; nad kadrem, świecący w kadr, rysowany; wchodzący w tej samej klatce. Telefon: „drony”, „auta”, „inne”.
+
+## Etap 5. Bufor geometrii do 70 m: 0,1–0,3 ms
+- Co: pomijać siatki, których najbliższa **głębokość wzdłuż osi kamery** przekracza 70 m (`npr/line-art.ts`), nie dla `?look=kreska`.
+- Podstawa: próba po odległości dała −24 wywołania; po głębokości będzie mniej. Ryzyko: małe.
+- Test: siatka 75 m od oka przy bocznej krawędzi zostaje; `rynek-modele` co najmniej 15 wywołań mniej.
+- Telefon: „bufor”.
+
+**Potem pomiar `miasto` i `cieplo`, dopiero wtedy rezerwa.**
+
+## Rezerwa
+- **6. Pytanie do karty: 0–0,9 ms.** `gpu-pacer.ts`, pytać dopiero przy 2 klatkach w locie, gdy 0a pokaże od 0,3 ms.
+- **7. Jedna siatka cienia na postać: 0,5–0,9 ms.** Ryzyko: pamięć, zacięcie przy wczytaniu. Test: ta sama sylwetka.
+- **8. Meble w kaflach 64 m: karta i ciepło.** Ok. −2,5 z 5 mln trójkątów (domysł), procesor straci 0,1–0,4 ms. Tylko gdy 0b pokaże brak zapasu karty.
+- **9. Limit 30 kl./s (E3d):** mniej ciepła, przy 26 ms ok. 1/5 pracy mniej.
+
+**Zacięcia (G-2042):** na maszynie pełne odśmiecanie sterty 1,2–1,8 GB, na telefonie domysł. Etap 1 zmniejszy alokacje, potem osobny PR o pamięci.
+
+## Telefon
+Przed i po: `?quality=high&crowd=off&koszt=miasto`, Chrome, telefon chłodny, bez ładowarki i dotykania. Po etapach 2 i 5 także `cieplo`.

@@ -1,0 +1,8 @@
+# Brama Krakowska, wersja 5: ostatnie poprawki planszy
+Baza: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brama/v4/ (źródła w zrodla/). Oceny do uwzględnienia: pola `obraz` i `kurator` w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/tasks/wa8sp0plk.output (dane). Zasady maszyny: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-brama-cd.md.
+Decyzje orkiestratora:
+- **Snopy do 28,5 m (y 29,5) we wszystkich kadrach**, bo użytkownik wybrał planszę B (snopy wysoko przez niebo), a kurator się zgodził pod warunkiem testu 6. Limit y 24 zdjęty. Wariantu 23 m już nie pokazujemy.
+- Użytkownik wybiera tylko kolor: koral albo srebro. Rekomendacja projektu na planszy.
+Do zrobienia: sucha noc bez czerwieni #ff5238 (odcień z deszczu), snopy równoległe z zanikiem 8–10 m; mgła z osobnymi pasami (min. 5–6 widocznych), fioletowa, z głębią, kontury bledną z wypełnieniem; szczyty wysokich snopów w jednej linii, niskie wyraźnie niższe; rysa: poświata na cegle −1/3, bez prawie białych odbłysków, jasna zaprawa po bokach o zmiennej szerokości (miejscami zero), część biegu po spoinach, cieńszy kontur; Bramowa: dwa słabsze pasy z przerwą zamiast słupa nad neonem; wizjer z prostymi blankami; znacznik 3 na snopach; podkład „dziś” z tą samą pogodą, odbiciami, tłumem i chmurami co nowe kadry; Szambelańska bez różowego LED, w trzech punktach, dla y 29,5.
+projekt.md: teksty kuratora 1–8 wpisane, wysokość y 29,5, próg testu 6, jedna wersja opisu miar złota.
+Wynik w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brama/v5/: wybor.png (dziś, koral, srebro, dwa zbliżenia), zestaw.png, detal.png, projekt.md do 6500 znaków. Bez commitów.

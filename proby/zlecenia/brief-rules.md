@@ -1,0 +1,23 @@
+# Zasady każdego zlecenia (orkiestrator Seki Senshi)
+
+- Tylko nowe commity: bez amend, reset, rebase, force-push, gołego `git stash`, `--no-verify`. Nie pushujesz.
+- Commit po każdym kroku (kontener może się zrestartować). Conventional Commits po polsku, stopka:
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM
+- Bez identyfikatora modelu w repo. Scalenie main: `git fetch -q origin main && git merge origin/main -m "chore: scalenie origin/main do <gałąź>"` + stopka.
+- `pnpm exec`, ciężkie polecenia przez /home/user/bin/seki-heavy. Bez `git add -A` w czasie bramki w tle.
+- Czytasz deklaracje, nie całe pliki. Limitów testów nie podnosisz, testów nie luzujesz; nowy test najwyżej 50% swojego limitu.
+- Złoty hash: nie zmieniasz sam; jeśli się zmienia, opisz przyczynę i proponowane wartości.
+- `pnpm gates` raz na końcu, jedno czekanie najwyżej 240 s. Nie kończ, dopóki każda bramka nie da wyniku; nie kończ tury z „czekam na wynik”.
+- Przebieg do ok. 100 tur, potem commit zielonej części i raport stanu.
+- Raport do 2500 znaków, po polsku, bez myślników em: co zrobione (commity), dowód (pada bez zmiany, przechodzi z nią), bramki, czego nie sprawdzono.
+- Bez danych użytkownika w zapytaniach zewnętrznych.
+
+- Procesy (19.12, incydent G-1699): nie zabijaj procesów po wzorcu (`pkill -f`, `killall`); maszynę dzieli kilku agentów. Zatrzymuj tylko PID-y, które sam uruchomiłeś i zapisałeś.
+- Progi (20.12, cztery NIE PRZYJĘTE jednej nocy): każdy próg, okno, limit i `min`/`max` w zmianie ma test z obu stron (wartość tuż poniżej i tuż powyżej) oraz w pliku mutacji dwie mutacje: próg w dół i w górę (np. ×0,5 i ×3), obie mają paść. Przypadek graniczny, w którym inna wielkość jest zerem (np. ruch równoległy), niczego nie pilnuje.
+- Próg, którego wejście zmiana podmienia (inna wielkość, inna jednostka czasu, prędkość własna zamiast pozornej), liczy się jako próg w zmianie: testy z obu stron i dwie mutacje, także gdy sama stała się nie zmienia (G-1773, 20.12).
+- Pracujesz tylko we własnym worktree i w scratchpadzie. Worktree rejestru (rejestr-1374) i worktree innych agentów są nietykalne; porównanie z inną gałęzią rób przez git show, git archive albo własny worktree w scratchpadzie (git worktree add <scratchpad>/<nazwa> <ref>), usunięty po pracy (20.12, triage G-1784).
+- Autor przed oddaniem puszcza `pnpm mutate --auto-progi --base origin/main` (albo z własnym plikiem mutacji); mutacja, która przechodzi, to próg bez testu z jednej strony: dopisz test, zanim oddasz pracę (20.12, gdy narzędzie jest na main; do scalenia PR-a oszczędności tokenów ręcznie ×0,5 i ×3).
+- Paczka (22.12, użytkownik): zlecenie naprawy obejmuje wszystkie zależne glitche (wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej). Osobny commit z testem na każdy glitch. Kolejny zależny glitch zgłoś z miejscem w kodzie, dołącza go orkiestrator.
+- Typy: nigdy `pnpm typecheck` (startuje ok. 30 kompilatorów naraz, 22.12 obciążenie 86). W trakcie pracy `pnpm gates --only typecheck` albo `tsc --noEmit -p packages/<pakiet>`, pełne `pnpm gates` raz na końcu.
+- Bramki uruchamiaj z GATES_TSC_JOBS=2 (domyślnie 4 kompilatory po ok. 1 GB) i nigdy dwóch biegów bramek naraz.

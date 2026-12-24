@@ -1,0 +1,10 @@
+Weryfikacja zmiany (change-verifier): G-1873 (S1, zapis niewczytywalny po wezwaniu policji) i G-1874 (S2, slot nadpisywany bez sprawdzenia). Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md.
+Worktree autora (tylko do odczytu): /home/user/SpinalTap/.claude/worktrees/agent-accb3355bcf86bb4c, gałąź fix/g1873-zapis-policja, HEAD 9e31594f, baza ca6a0065. Raport: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/g1873-raport.md. Wpisy: rej.py show G-1873 i G-1874 w /home/user/SpinalTap/.claude/worktrees/rejestr-1374.
+Szukaj powodów, by NIE przyjąć:
+1. Dowód: pnpm dowod, mutacje i auto-progi. Strażnik police-save-steps.test.ts: czy zapis w każdym etapie jednostki (też pościg, blokada, PIT, powrót) naprawdę się wczytuje i czy stan po wczytaniu jest ten sam.
+2. Wzorzec packages/**/police-lanes-main.ts to kopia dawnego zachowania do porównania. Autor zmienił go razem z kodem. Ustal, czy to uzasadnione, czy osłabia test: porównaj z historią pliku i sprawdź, czy porównanie dalej wykryje niezamierzoną zmianę trasy.
+3. Droga „ostatni centymetr pasa”: zero albo prawie zero długości dalej w jeździe (dzielenie, kierunek, prędkość, NaN), jednostka nie staje na zawsze i nie znika graczowi przed oczami.
+4. mendPoliceWays: stary zepsuty zapis się wczytuje; zdrowy zapis nie zmienia się ani o bajt; inne uszkodzenia nadal są odrzucane.
+5. SavePersistence.save: odrzucony zapis nie rusza slotu ani autozapisu; komunikat pokazuje się raz, a nie co autozapis; F5, menu, autozapis i ukrycie karty; błąd bazy (pełny dysk) nadal zgłaszany osobno. Czy żaden dziś poprawny zapis nie jest teraz odrzucany: przepuść zapisy z wielu scen testowych.
+6. Złoty hash i SAVE_SCHEMA_VERSION bez zmian: czy słusznie. Teksty save.refused w i18n en i pl.
+Werdykt PRZYJĘTE albo NIE PRZYJĘTE zapisz w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-g1873.md, raport do 1500 znaków. Nie edytuj kodu ani worktree autora. Limit ok. 15 min.

@@ -1,0 +1,10 @@
+Weryfikacja refaktoru H3 (change-verifier): jedna funkcja dealDamage, bez zmiany zachowania. Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md.
+Worktree autora (tylko do odczytu): /home/user/SpinalTap/.claude/worktrees/agent-a90d09105a3d977bc, gałąź refactor/h3-deal-damage, praca do 5fe5e3da, baza cc4f305f. Raport: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/h3-raport.md, bramki: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/h3-gates, projekt z uwagami recenzentów: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/h3-projekt.md, brief autora: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-h3.md.
+Szukaj powodów, by NIE przyjąć:
+1. Czy tabela z 32200235 naprawdę przechodzi na źródłach bazy cc4f305f (uruchom ją raz na kodzie sprzed zmiany) i czy między nią a końcem gałęzi nikt nie zmienił jej asercji.
+2. Każde z ośmiu miejsc przed i po, linia po linii: kolejność skutków (zdarzenia, lastHitBy, ai.alerted, zgłoszenie napaści, seria, ubranie, dźwięk, śmierć), zaokrąglenia, trafienie za 0, cel już martwy, cel bez ai, kilka śrucin w jednym kroku, ogłuszony, odbity pocisk, sprawca undefined.
+3. Czy zostało miejsce, które dalej odejmuje HP poza dealDamage (grep zapisów hp w packages/sim/src), i czy to jest opisane (hack, blow, stowBody, regeneracja).
+4. Losowość: ta sama liczba i kolejność losowań; oba złote hashe (log autora).
+5. Czy pola różnic (noteAssault, keepKiller i inne) wystarczą na następny krok: decyzje z 22.12 (G-1964, G-1172, G-1969, G-1966, G-1967, G-1968) i ADR-0136 (/home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/adr/0136-auta-potracaja-seki.md §6). To uwaga, nie warunek przyjęcia.
+Maszyna obciążona: jeden przebieg naraz, VITEST_MAX_WORKERS=1.
+Werdykt PRZYJĘTE albo NIE PRZYJĘTE zapisz w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-h3.md, raport do 1500 znaków. Nie edytuj kodu ani worktree autora. Limit ok. 15 min.

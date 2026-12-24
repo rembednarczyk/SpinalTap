@@ -1,0 +1,15 @@
+# Brief: ADR-0115 krok B3c4 (sim, treść): auta per kafel
+
+Zlecenie dla agenta lublin-rozrost (worktree, gałąź feat/mapa-kafle-b3c4, od origin/main po #1498 B3c3b i #1499).
+
+Specyfikacja: docs/adr/0115-sceneria-i-id-per-kafel.md: tabela kroków B3c (wiersz B3c4: auta per kafel, punkt 8, decyzja użytkownika 4.12 (b); „`PARKED_CARS` zmienia się raz, `scan:diff`, przegląd kuratora”), punkt 8 decyzji i sekcje „Wykonanie” B3c1–B3c3b (wzór pracy, sonda szpiega odczytów duchów, testy nad rejestrem wokół startu). Stan: z 106 odczytów nabrzeża przy starcie 32 to auta same (`parked-cars`, `kept-ways`), 74 sieć ruchu (B3c5, poza zakresem). Raporty poprzednich kroków: scratchpad/skala-b3c3-raport.md, skala-b3c3b-raport.md; przeglądy k1494-raport.md, k1498-raport.md (warunki B3c6, nie do zrobienia teraz, ale nie utrudniaj ich).
+
+Zakres B3c4: zaparkowane auta (`PARKED_CARS`, `parked-cars`, `kept-ways`, `kerbCars`) liczone i trzymane per kafel/chunk, tak żeby start i synchronizacja nie czytały chunków nabrzeża dla aut; id aut stabilne per kafel (jak id scenerii w B3c2). ADR dopuszcza jednorazową zmianę `PARKED_CARS` (kolejność, id, ewentualnie rozstawienie przy granicach kafli): opisz dokładnie, co się zmieniło (ile aut, gdzie, dlaczego), z porównaniem przed i po; każde przesunięte albo zniknięte auto wymienione. Zapis: jeśli id aut są w zapisie (saved-cars, uśpione auta), zmiana id wymaga podbicia `SAVE_SCHEMA_VERSION` (dziś 56 na main; #1492 może wejść wcześniej z v57 — sprawdź main przed startem i przed oddaniem) i migracji z testem. Złoty hash: podłoga testowa nie ma aut, więc nie powinien się zmienić; jeśli się zmieni, ustal dlaczego i napisz w commicie.
+
+Wzorce: Spatial Partition i Lazy Load („Game Programming Patterns”), id stabilne per komórka jak w World Partition (actor per cell); opisz różnice w sekcji „Wykonanie (B3c4)” ADR-0115.
+
+Dowody: sonda odczytów duchów przed/po (32 odczyty aut → ?), test nad rejestrem wokół startu (pada bez zmiany), lista różnic `PARKED_CARS` przed/po, `scan:diff` (każde nowe miejsce wyjaśnione; dodanie do bazy tylko świadomie), `hashes:check`, mutacje testów.
+
+Granice: sim (poza systems/ai), persistence (tylko migracja, jeśli trzeba), testy; engine i app tylko przez istniejące kontrakty. Limity ADR-0031. W sim bez Math.random, Date.now, performance.now, `any`, bez nowych `localeCompare` (G-1171). G-1156 (auto p264 na łącznicy Ruskiej) i G-1165 znane — nie łap ich jako swoich, ale napisz, czy B3c4 je zmienia.
+
+Bramki: typecheck, lint, depcheck, code-health, test:related, testy sim, core, persistence, app (z root repo), hashes:check, scan:diff, build (usuń dist). Ciężkie komendy przez /home/user/bin/seki-heavy. Commity małe po polsku ze stopką (Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>, Claude-Session: https://claude.ai/code/session_01McRze6DNdAXwfbhXHmUAQM), bez amend/rebase/force/gołego stash, nie pushuj. Raport: scratchpad/skala-b3c4-raport.md (commity, liczby, lista zmian aut, bramki z logami w scratchpad/b3c4/, czego nie sprawdzono, do decyzji, znaleziska jako polecenia `python3 -I tools/rejestry/rej.py g-new`).

@@ -1,0 +1,9 @@
+Weryfikacja zmiany (change-verifier): ADR-0116 etap 6h, liczność oddziału obławy W-3 (dwa radiowozy, załogi 2 i 1, razem 3 osoby jak w ADR-0082). Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md.
+Worktree autora (tylko do odczytu): /home/user/SpinalTap/.claude/worktrees/agent-a4476ba00736cd0a3, gałąź feat/adr-0116-6h-poscig-w3, HEAD d0e92710, baza dd5a7ed3. Raport: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/0116-6h-raport.md, bramki: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/0116-6h-gates.
+Specyfikacja: docs/adr/0116-*.md (§5 i sekcja „Wykonanie (etap 6h)”), ADR-0082 (liczność oddziału 3). Szukaj powodów, by NIE przyjąć:
+1. Dowód: pnpm dowod (2 pliki, 26 testów), mutacje docs/mutacje/0116-6h.json 13/13 i --auto-progi (CREW_SIZE, FULL_CREW). Czy test sprawdza liczność oddziału w scenie, nie tylko funkcję seatsFor.
+2. Zapis: flaga tessen-hunt-car:<id>@<n>; flaga bez liczby (stary zapis) = pełna załoga. Sprawdź wczytanie starego zapisu z radiowozem obławy w drodze i po postoju (czy nie powstaje 4 albo 2 osoby, czy nic nie wycieka po zakończeniu obławy). SAVE_SCHEMA_VERSION bez zmian: czy to uzasadnione.
+3. Złoty hash bez zmian: czy scena determinizmu w ogóle dotyka obławy W-3 (jeśli nie, to nie dowód braku wpływu).
+4. Skutki uboczne: radiowóz z 1 osobą w pościgu heat (window-gunner strzela, choć w środku jest sam kierowca, autor to zgłasza); radiowóz, który się nie znalazł (jedzie tylko pierwszy). Oceń, czy to regresja tego etapu czy stan sprzed niego.
+5. Wydajność: bez nowych pętli po wszystkich NPC w kroku; jeśli coś przybyło, zmierz.
+Werdykt PRZYJĘTE albo NIE PRZYJĘTE zapisz w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-0116-6h.md, raport do 1500 znaków. Nie edytuj kodu ani worktree autora. Limit ok. 15 min.

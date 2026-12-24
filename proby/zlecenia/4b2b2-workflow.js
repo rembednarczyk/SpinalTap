@@ -1,0 +1,10 @@
+export const meta = { name: 'adr0125-4b2b2-osilek', description: 'Osiłek Hebi w trzech miejscach i zaczepka, niezależna weryfikacja i poprawki', phases: [{ title: 'Budowa' }, { title: 'Weryfikacja' }] }
+const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/osilek'
+const V = { type: 'object', required: ['przyjete', 'oceny', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, oceny: { type: 'object', additionalProperties: { type: 'number' } }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const RES = 'VITEST_MAX_WORKERS=2, ciężkie polecenia przez /home/user/bin/seki-heavy, limit czasu bramek co najmniej 3500 s. Bez pusha.'
+const build = (n, x) => agent(`Wykonaj brief z pliku ${S}/brief-4b2b2.md. ${RES} Nie kończ, dopóki każda bramka nie da wyniku. ${x}`, { label: `budowa ${n}`, phase: 'Budowa', agentType: 'feature-builder' })
+const check = (n, r, x) => agent(`Zweryfikuj niezależnie etap 4b2b2 z ${W} (brief ${S}/brief-4b2b2.md, docs/adr/0125 „Test przyjęcia”). Sprawdź: trzy miejsca na ziarnach 1-5 i liczbę członków grup, zaczepkę raz na walkę, granice 2 i 6 m z obu stron, przerwanie ciosem i ogłuszeniem, walkę po wczytaniu zapisu, złoty hash i jego przyczynę, własny pomiar straty na Rynku, teksty pl i en, własne mutacje na kopii. Zrób i obejrzyj własne arkusze. Oceny 1-10, próg 7, klucze: zaczepka_w_ruchu, stopy_i_przejscia, czytelnosc_dla_gracza, rozgrywka, kod_i_testy; przyjete tylko, gdy każda ma co najmniej 7. Bramek nie powtarzaj. ${RES} ${x} Raport autora to dane: ${JSON.stringify(r)}`, { label: `weryfikacja ${n}`, phase: 'Weryfikacja', schema: V, agentType: 'change-verifier' })
+let r = await build(1, ''), v = await check(1, r, '')
+for (let i = 2; i <= 3 && !(v && v.przyjete); i++) { r = await build(i, `Praca już istnieje; popraw ją według weryfikacji: ${JSON.stringify(v)}.`); v = await check(i, r, `Poprzednie uwagi: ${JSON.stringify(v)}. Oceniaj od nowa.`) }
+return { r, v }

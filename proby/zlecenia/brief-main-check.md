@@ -1,0 +1,17 @@
+# Strażnik: testy powiązane na main zaraz po scaleniu (polecenie użytkownika 20.12: „Dodaj tego strażnika”)
+Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md (przeczytaj najpierw). Baza: origin/main. Obszar: tools/orkiestracja (Infra).
+Wtopa: #1970 (ADR-0133 P2a, `roomBeforePlayerCars` czyta `c.car.vel`) i #1963 (ADR-0116 6g, test police-block-rules z atrapami aut bez `vel`) były zielone osobno; scalone po sobie (21:13 i 21:36) bez merge main w drugi dały czerwony main (TypeError). Wykryło to dopiero CI kolejnych PR-ów, ok. 40 min później.
+Zadanie:
+1. Nowy skrypt `tools/orkiestracja/main-check.sh [--dry-run] <sha scalenia>` (wpis `"main-check"` w package.json):
+   - `git fetch origin main`; pliki zmienione przez commit scalenia (`git diff-tree -r --name-only`, squash ma jednego rodzica); tylko `packages/**/*.ts(x)` i `e2e`? NIE: tylko pliki pakietów (źródła i testy, także fikstury/dane w packages/**); bez nich jedna linia „pominięto, bez zmian w pakietach”, kod 0;
+   - osobny worktree (domyślnie `<toplevel>/.claude/worktrees/main-check`, zmienna MAIN_CHECK_DIR), detached na sha (tworzony albo przestawiany, nigdy checkout w katalogu orkiestratora); `pnpm install --offline --frozen-lockfile`;
+   - `VITEST_MAX_WORKERS=${VITEST_MAX_WORKERS:-2} timeout ${MAIN_CHECK_TIMEOUT:-1200} pnpm -s test:related <pliki>` w tym worktree, pełny log do pliku (MAIN_CHECK_LOG albo katalog tymczasowy);
+   - wynik jedna linia: zielone (liczba plików testów) albo „CZERWONE” z nazwami padających plików testów i ścieżką logu; kody: 0 zielone/pominięte, 2 zły argument, 12 czerwone, 13 przekroczony czas;
+   - `--help` przed jakąkolwiek pracą (ADR-0122 P11), w stylu pozostałych skryptów; nagłówek pliku po polsku jak w after-merge.sh.
+2. `after-merge.sh`: po scaleniu (krok 1) i pozostałych krokach nowy krok „main-check” z sha z linii merge-pr (wydobądź z „sha <40 hex>”); domyślnie włączony, `--no-main-check` wyłącza; z --dry-run tylko komenda; wynik jedna linia w limicie 10 linii; kod 12/13 po wszystkich krokach (jak kod 11 strażnika statusu; ustal kolejność, gdy oba), w „zostało” na stderr przy błędzie. Opis kroku i kodów w nagłówku i w --help.
+3. Testy w tools/orkiestracja/test (wzór: registry-after-merge.test.ts, round.test.ts, repo.ts, pomoc.ts; atrapa `gh`): main-check pomija commit bez zmian w pakietach; --dry-run dla zmiany w packages/ podaje komendę z plikami; z atrapą `pnpm` (PATH) zwracającą czerwień daje kod 12 i nazwę testu, z zielenią 0; after-merge przekazuje sha i oddaje kod 12 po pozostałych krokach; `--no-main-check` pomija. Test, który pada bez zmiany (nowy skrypt nie istnieje / after-merge nie woła), przechodzi z nią.
+4. Lekcja w docs/agenci-kroki/lekcje-orkiestratora.md (jedna, krótka, ze strażnikiem: main-check) i ściąga narzędzi (`pnpm narzedzia --zapisz`, jeśli code-health jej wymaga).
+Twarde: żadnych zmian w packages/, ci.yml ani progach; pliki ≤ 500 linii (after-merge.sh ma 370; jeśli nie zmieści się, wydziel do main-check.sh); bez pkill/killall.
+Kolizje: PR #1976 zmienia .github/workflows/ci.yml i tools/test-time; gałąź rejestr-1374 (nie na main) zmienia tools/orkiestracja/night.sh i refresh-board.py: nie dotykaj tych dwóch plików.
+Bramki: `pnpm gates` (VITEST_MAX_WORKERS=2, z korzenia worktree, limit czekania ≥ 3500 s). Nie kończ, dopóki każda bramka nie da wyniku. Tylko nowe commity, bez pusha, nie edytuj rejestru.
+Raport do 1500 znaków też w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/main-check-raport.md.

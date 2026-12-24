@@ -1,0 +1,14 @@
+# Paczka: załoga radiowozu, kto siedzi w środku (G-1391, G-1893, G-1896, G-1868, G-1294, G-1892, G-1295)
+Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md (przeczytaj najpierw). Wpisy: /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/glitches.md (grep po numerze). Uzasadnienie paczki: docs/plany/paczki-glitchy-22-12.md, punkt 3; audyt: docs/plany/audyt-kodu-22-12-ai-policja.md (A4, A5, A8). Gałąź fix/g1391-zaloga-radiowozu od świeżego origin/main; zanotuj sha.
+Sedno: puste u.crew znaczy dziś dwie rzeczy naraz, „nikt nie wysiadł” i „nikogo nie ma”. Najpierw stan załogi (kto żyje, kto siedzi w środku, które miejsce) i JEDNA funkcja „załoga w środku”, której używają police-sight, police-shots, window-gunner i police-crew. Potem glitche po kolei: 1391, 1893, 1896, 1868, 1294, 1892, 1295. Każdy: test, który pada przed poprawką, osobny commit z numerem.
+Zanim zaczniesz kodować, potwierdź sondą te, które są tylko z kodu albo „do potwierdzenia” (1391, 1294, 1295, 1893, 1896). Jeśli któryś się nie potwierdza, zapisz dowód i go nie naprawiaj na siłę.
+Pilnuj:
+- jedna, zerowa i pełna załoga (2 oraz 1 od ADR-0116 6h), kierowca martwy a pasażer żyje, nieprzytomny, chwycony przez Seki, radiowóz obławy i zwykły;
+- wsiadanie i wysiadanie do tych samych drzwi od startu do końca;
+- zapis i wczytanie w środku klipu drzwi oraz z martwą załogą. Jeśli potrzebne jest nowe pole: SAVE_SCHEMA_VERSION 70, migracja z testem, stary zapis bez pola wczytuje się rozsądnie. Najpierw sprawdź, czy wystarczą pola, które zapis już ma;
+- napaść, świadkowie, poszukiwanie: strzał w obsadzone auto jest napaścią, w puste nie.
+ZŁOTY HASH: ta paczka to glitche, więc zgody na zmianę hasha nie ma. Jeśli jakiś padnie, nie zmieniaj go: ustal, które pole i dlaczego, przygotuj patch w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/g1391-zloty-hash.patch i opisz w raporcie. Hashe wersji schematu przy migracji tak samo.
+Kolizje: #2010 (H3, deal-damage.ts: strike, combat-system, death), fix/g1889-straznik-bez-wyjscia (ganger-perception, ai.victim), ADR-0136 (police-call-system.ts, police-save.ts, etapy później), H4 (podział police-call-system.ts czeka na rozmowę, więc zmieniaj w tym pliku jak najmniej), feat/adr0133-p2b2 (traffic-*).
+Plik do 500 linii, funkcja do 120. changelog.d z numerami, zwykłym językiem.
+Bramki: `pnpm gates` (VITEST_MAX_WORKERS=2, z korzenia worktree, timeout ≥ 3500 s, w tle); nowy worktree: najpierw `pnpm install --offline --frozen-lockfile`. Dowód i mutacje według brief-rules (progi z obu stron). Maszyna obciążona innymi agentami: jeden przebieg naraz. Nie kończ, dopóki każda bramka nie da wyniku. Bez pusha, bez amend, nie edytuj rejestru; znaleziska poboczne do raportu.
+Raport do 1500 znaków, też w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/g1391-raport.md.

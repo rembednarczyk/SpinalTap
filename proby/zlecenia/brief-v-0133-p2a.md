@@ -1,0 +1,10 @@
+Weryfikacja zmiany (change-verifier): ADR-0133 etap P2a, odstęp aut ruchu z prędkości według Gippsa (T 1,0 s, limit 50 km/h). Zasady wspólne: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md.
+Worktree autora (tylko do odczytu): /home/user/SpinalTap/.claude/worktrees/agent-a7e293bb6cb1350b2, gałąź worktree-agent-a7e293bb6cb1350b2, HEAD 2cf36e44, baza f744a45c3a0212c5939b732040c1aa4db5a04572. Raport: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/0133-raport.md, bramki autora: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/0133-gates.
+Specyfikacja: docs/adr/0133-ruch-wedlug-prawa-drogowego.md („Decyzja”, „Stan etapów”, podział P2a/P2b) i docs/prawo-drogowe.md. Szukaj powodów, by NIE przyjąć:
+1. Dowód: nowy test pada bez zmiany, przechodzi z nią; mutacje docs/mutacje/adr0133-p2a.json 25/25. Autor wpisał GAIN, SIDE_MARGIN i CROSS_LOOK ×0,5 jako „przechodzi” z uzasadnieniem (stare progi): oceń, czy to uczciwe, czy ukrywa martwy kod.
+2. Liczby: odstęp przy 5/10/13,5 m/s to 9,3/14,4/17,8 m (s0 + v·T i ok. 2 m z onItsWay). Sprawdź wzór Gippsa w safeSpeed (hamowanie, czas reakcji, limit 50 km/h) i czy auto przed ciałem i wrakiem liczy jak przed stojącym.
+3. CRAWL 2 m/s (reguła gry bez przepisu; bez niej Gipps nigdy nie staje, padało 10 testów): czy nie wjeżdża w poprzednika ani pieszego, czy nie daje drgań stop-start w korku (sonda kilku ziaren, traffic-leader, traffic-pedestrian, traffic-wreck, police-patrol).
+4. G-1597 postój: ziarna 1/3/5 przed 15,7/22,6/15,4 s, po 13,3/17,1/0. Bez regresji G-1647, G-1648 (choćby kilka ziaren) i radiowozów (police-*).
+5. Koszt: nowy test 2,6 s; sonda G-1597 35 s zamiast 30 s na obciążonej maszynie. Zmierz krótko A/B kroku ruchu (ten sam load), czy P2a nie spowalnia symulacji ponad kilka procent.
+6. Złoty hash bez zmian mimo zmiany zachowania ruchu: wyjaśnij dlaczego (czy scena hasha ma ruch?).
+Werdykt PRZYJĘTE albo NIE PRZYJĘTE zapisz w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/v-0133-p2a.md, raport do 1500 znaków. Nie edytuj kodu ani worktree autora. Limit ok. 15 min.

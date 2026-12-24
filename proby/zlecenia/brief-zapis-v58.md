@@ -1,0 +1,20 @@
+# Brief: migracja zapisu v58, flagi `parked-taken:<n>` na miejsca (lublin-rozrost)
+
+Kontekst: ADR-0115 (linie ok. 1839 i 1864, przegląd kuratora #1503, k1503): flaga zajętego auta to dziś `parked-taken:<miejsce>` (`parkedPlace`: `x.toFixed(1),z.toFixed(1)`), a stare flagi z indeksem (`parked-taken:<n>`) czyta `takenParked` (`packages/sim/src/content/parked-taken.ts`) przez całą listę `PARKED_CARS`. Kolejność listy zmieniła się po #1058 (26.11) i znowu przy kaflach, więc stary indeks wskazuje inne auto. Ten etap zamyka dług: migracja zapisu zamienia indeksy na miejsca według zamrożonej tabeli z czasu, gdy indeksy były ważne, a sim przestaje czytać indeksy przez `PARKED_CARS` (to warunek B3c6 i dalszych kafli: lista całego miasta nie będzie w pamięci).
+
+Wzorzec: wersjonowana migracja schematu zapisu (Schema Migration / Upcasting w event sourcingu: stare zdarzenie przepisywane na nowy kształt przy odczycie, kod domeny zna tylko nowy). U nas łańcuch migracji `packages/persistence/src/migrations.ts`, jak przy G-978 (nieznany identyfikator odrzucany, nie zgadywany). Opisz w ADR-0115, czym się różnimy (np. tabela indeks → miejsce zamrożona jako dane w persistence, nie w sim).
+
+Zakres:
+1. `SAVE_SCHEMA_VERSION` 57 → 58 (`packages/core/src/save/save-snapshot.ts`) i migracja v57→v58 w `packages/persistence/src/migrations.ts`: każda flaga `parked-taken:<liczba całkowita>` zamieniona na `parked-taken:<miejsce>` według zamrożonej tabeli indeks → miejsce. Ustal, z której wersji listy `PARKED_CARS` pochodzi tabela: indeksy ważne w zapisach sprzed #1058 (sprawdź historię git `PARKED_CARS` i datę, kiedy flaga z indeksem powstała, ADR-0097). Jeśli zapisy z różnych okresów mają różne znaczenie indeksu, wybierz jedną tabelę i uzasadnij (może wersja zapisu z tamtych dni rozstrzyga). Indeks spoza tabeli: flaga usunięta (jak G-978). Flagi z miejscem bez zmian.
+2. `takenParked` w sim czyta już tylko miejsca; ścieżka indeksu przez `PARKED_CARS` znika (sim nie importuje tabeli migracji). Testy `parked-taken.test.ts` przepisane: indeks nie jest już rozumiany przez sim, a migracja ma własne testy w persistence.
+3. Testy migracji (CLAUDE.md: każda zmiana schematu z testem): zapis v57 z flagami indeksowymi (kilka znanych aut, indeks spoza zakresu, ujemny, flaga już z miejscem) → v58 z miejscami; migracja idempotentna przez cały łańcuch od najstarszej wspieranej wersji; wczytanie zmigrowanego zapisu w sesji (`packages/app/test`) nie stawia zajętego auta z powrotem w scenerii.
+4. Zapis i wczytanie: hash stanu po wczytaniu zapisu v58 równy grze ciągłej; złoty hash w `determinism.test.ts` nie powinien się zmienić (zgłoś, jeśli się zmienia, nie aktualizuj).
+5. ADR-0115: sekcja „Wykonanie (v58)” z tabelą źródła indeksów, wzorcem i różnicą. Plik w `changelog.d` tylko jeśli gracz to zauważy (stare zapisy: auto ukradzione dawniej znowu znika ze swojego miejsca zamiast z cudzego).
+
+Zasady:
+- Własność: core (wersja zapisu, kontrakt) i persistence (migracja) to cudze obszary względem sim; zmiana kontraktu idzie z ADR (sekcja w ADR-0115 wystarczy).
+- Bramki z worktree: `pnpm typecheck`, `pnpm lint`, `pnpm depcheck`, `pnpm test:related`, `pnpm test:rerun` dla sim, persistence, core i app (przez /home/user/bin/seki-heavy, z wystarczającym limitem czasu), code-health, `pnpm hashes:check`. Limitów czasu i budżetów nie podnosisz; nowy test nie przekracza 50% limitu (bramka czasu testów, ADR-0083; jeśli test buduje miasto, `beforeAll(buildCity, CITY_BUILD_MS)`).
+- Mutacje: migracja bez zamiany (flaga zostaje), tabela przesunięta o 1, nieznany indeks zachowany zamiast odrzucony: każda czerwona.
+- Tylko nowe commity, bez amend/reset. Nie pushujesz. Nie kończ, dopóki każda bramka nie da wyniku.
+- Gałąź `feat/zapis-v58-parked-taken` od origin/main (po scaleniu #1564, jeśli już scalony; c4 nie dotyka tych plików).
+- Raport: `/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/zapis-v58-raport.md` (źródło tabeli, dowód pada/przechodzi, mutacje, bramki, wzorzec i różnice, uwagi do B3c6, wpis do backlogu). Odpowiedź krótko po polsku, bez myślników em.

@@ -1,0 +1,12 @@
+# ADR-0125 etap 4b2a: obraz kopnięcia, ciężkiego ciosu i uniku
+Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. Podstawa: docs/adr/0125-walka-wrecz-z-klipow-mixamo.md na main i notatka /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/plany/przeglad-adr-22-12/walka.md, sekcja „ADR-0125” (tylko odczyt). Gałąź feat/adr0125-4b2a-obraz od świeżego origin/main; zanotuj sha.
+Dziś: mechanika kopnięcia, ciężkiego ciosu i uniku działa (#1974), a obraz nie rozróżnia ruchów: kopnięcie gra klip pięści, unik nie ma klipu.
+Zakres: tylko obraz graczki i NPC, bez osiłka i zaczepki (to 4b2b).
+1. Kontrakt w core: MeleeSwing dostaje pole z rodzajem ruchu, unik pole w Transform tak jak roll z ADR-0126. Zapis i złoty hash bez zmian; jeśli pole weszłoby do zapisu albo hasha, zatrzymaj się i opisz to.
+2. Klipy źródłowe są tylko w tym kontenerze: /root/mixamo/combat (FBX i LISTA.txt). FBX-ów nie dodawaj do repozytorium, wypieczone tabele tak, tą samą drogą i z tymi samymi zapisami licencji co dotychczasowe klipy (tools/animations, manifest). body-clips.generated.ts rośnie najwyżej o 80 KB.
+3. Moment uderzenia zmierz w klipie i dopasuj do windup z profilu: ±1 klatka. Kopnięcie, ciężki cios i unik mają własny klip u graczki (FPP i TPP) i u NPC.
+4. Test „każdy ruch gra swój klip” na prawdziwej drodze zdarzenie → renderer; moment trafienia; unik kończy się tam, gdzie kończy go symulacja; przerwanie ruchu (trafienie, śmierć, chwyt, wejście do auta) sprząta klip.
+5. Obejrzyj zrzuty: trzy ruchy, przygotowanie i trafienie, FPP i TPP, i popraw to, co wygląda źle (stopa pod ziemią, wykręcone łokcie, broń w dłoni).
+Kolizje: plan H1 etap P2 (kamera, snapshot stanu) później zmieni te same pliki engine; paczka załogi radiowozu (sim); #2013 mierzy god objecty. Wygląd NPR: nowa migawka tylko, jeśli zmienia się istniejąca, obejrzana przed commitem.
+changelog.d zwykłym językiem. Bramki: pnpm gates, VITEST_MAX_WORKERS=2, w tle, timeout ≥ 3500 s; nowy worktree: pnpm install --offline --frozen-lockfile. Najwyżej jeden lokalny spec e2e. Nie kończ, dopóki każda bramka nie da wyniku. Bez pusha.
+Opis PR-a /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-0125-4b2a.md, zrzuty w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/0125-4b2a/, raport do 1500 znaków, też w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/0125-4b2a-raport.md.

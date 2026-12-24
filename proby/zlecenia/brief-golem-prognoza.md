@@ -1,0 +1,9 @@
+# Wyróżnik 1: prognoza pogody Golema w oknie czekania (start po scaleniu #2017)
+Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. Podstawa: docs/adr/0137 (jest na main i ma pierwszeństwo: etap E1, „Test przyjęcia E1”, „Przypadki brzegowe”), docs/plany/przeglad-adr-22-12.md w worktree rejestr-1374 (sekcja 5, punkt 1), notatka pomysly-systemy.md obok. Decyzja użytkownika 22.12. Gałąź feat/golem-prognoza od świeżego origin/main.
+Gracz widzi w oknie czekania pasek następnych 24 godzin: pogodę oraz wzrok i słuch strażników w procentach; wybrana godzina jest zaznaczona, a prognoza zawsze się sprawdza.
+Warunki: jedna funkcja w core licząca pogodę i jej skutek z ziarna i zegara, ta sama, z której korzysta gra (weather.ts, weather-sight.ts), bez kopii wzorów. Obiecujemy tylko pogodę, nie patrole. Zachowanie symulacji, zapis i hash bez zmian (E1 przenosi dwa wzory z sim do core). Teksty pl i en w i18n, nazwa „Golem” dopiero z ADR-0135, do tego czasu neutralny podpis.
+Test: 1000 godzin na 3 ziarnach zgodnych z późniejszym odczytem gry, granice 0 i 24 h, zmiana doby, wczytanie zapisu. Układ: 667 × 375, 400 px szerokości, pad, klawiatura, dotyk; zrzuty.
+Bramki i oddanie jak w brief-rules; opis PR-a /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-golem-prognoza.md, raport /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/golem-prognoza-raport.md do 1200 znaków.
+Worktree /home/user/SpinalTap/.claude/worktrees/golem-prognoza (już jest; najpierw pnpm install --offline --frozen-lockfile). Zrzuty: podkatalog 0137-e1/ w scratchpadzie. Changelog w changelog.d/.
+## Kolizje
+W toku: facade2077 i city-plan (p3a2-dachy), clips w engine (postawy-walki), tools/blender/characters (gen-cialo), packages/app/src/city-cost* i i18n paneli prób (PR #2056). Tych plików nie ruszaj; jeśli dojdzie konflikt w i18n, zostają obie strony.

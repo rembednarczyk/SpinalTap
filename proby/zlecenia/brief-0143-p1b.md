@@ -1,0 +1,7 @@
+# ADR-0143 P1b: mrok
+Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. ADR (tylko odczyt): /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md, punkt 2 decyzji i wiersz P1b.
+Start po P1, na gałęzi feat/adr0143-pelna-moc (worktree /home/user/SpinalTap/.claude/worktrees/pelna-moc), wartość mrok w ?look=.
+Wzór: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/wizja/shots/mrok/ark-mrok.png, ulica jak „mrok 1”, piętra, dachy i niebo jak „mrok 2”. To obróbka zrzutu, w grze robi to światło, mgła, paleta dzielnicy i udział zapalonych okien.
+Warunki: zakresy z ADR-u zmierzone na zrzutach w czterech dzielnicach nocą i w dzień; kontrast sylwetki Seki, przeciwnika i policjanta z 5, 15 i 30 m w najciemniejszym miejscu; wnętrza bez zmian; bez parametru 0 różnych pikseli; progi z obu stron i dwie mutacje.
+Zrzuty i raport: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/mrok.
+Uzupełnienie 23.12 z projektu nocy nadbudów ($S/gen22/nadbudowy/projekt.md, arkusz ark-noc-po.png): łuna nad horyzontem dachów ok. 1,7 raza jaśniejsza niż dziś, zmierzona; bez niej nadbudowy od strony północnej ulicy wiszą na pustym, czarnym niebie. Pastelowe elewacje nocą ciemniejsze (dziś jaśniejsze od nadbudów, wzrok idzie w dół). Mediana wzoru: ściana 31, niebo 39 w skali 0–255. $S to /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad.

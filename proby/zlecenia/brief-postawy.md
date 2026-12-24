@@ -1,0 +1,18 @@
+# Paczka postaw walki: G-2035, G-2051, G-2052
+Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. ADR: docs/adr/0125-walka-wrecz-z-klipow-mixamo.md (punkt 7 i „Przypadki brzegowe”).
+Worktree /home/user/SpinalTap/.claude/worktrees/postawy-walki, gałąź fix/postawy-walki, start z origin/feat/adr0125-4b2b1-klipy (PR #2053, przed scaleniem). Najpierw pnpm install --offline --frozen-lockfile.
+
+Do naprawy, każdy glitch osobny commit, test i werdykt:
+1. G-2035: klipy stania mężczyzn idleM, idleM4, idleM5 trzymają klatkę piersiową obróconą względem przodu postaci (76, 170, 162 stopnie bez celowania). W walce postać stoi tyłem do celu i obraca się o pół obrotu w 0,1-0,2 s, a z idleM4 i pistoletem wisi 0,4-0,5 m nad ziemią z podkurczonymi nogami, także celując. Najpierw ustal przyczynę: błąd wypieku (układ osi biodra/kręgosłup, hipsFrom), błąd nakładania pozy albo sam klip. Klipy źródłowe: /root/mixamo (tylko odczyt, są tylko w tym kontenerze). Napraw przyczynę, nie objaw. Zwykły postój mężczyzn poza walką (przechodnie, Mori, Kaito) też sprawdź i popraw, jeśli jest skręcony.
+2. G-2051: postawa pięści („Fight Idle”) unosi kostki ok. 18 cm nad ziemię (klip bez hipsFrom stand, poseFists nie stawia stóp), u mężczyzn przechyla tułów. Dotyczy też Seki w TPP z pięściami. W kucki stopy schodzą 4,6-5,6 cm pod ziemię: popraw w tej samej zmianie.
+3. G-2052: ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce (startStagger w character-animation.ts zeruje rig.swing): dłoń strzelca skacze o 63-84 cm, głowa 17-52 cm. Wygaszenie ok. 0,1 s, jak przy zwykłym ciosie.
+Przy okazji domknij testami luki z weryfikacji 4b2b1 (mutacje, które dziś przechodzą npc-blows.test.ts): broń opuszczona tylko w 80%, broń wracająca do celu z opóźnieniem 10%, prawa ręka NPC na pięści bez klipu, przesunięcie bioder w bok wyzerowane, cios strzelca w powietrzu.
+
+Warunki przyjęcia: klatka piersiowa w postoju do 45 stopni od przodu postaci, w walce zwrócona do celu; niższa stopa od -1 do +2 cm od ziemi w postawie, w celowaniu i w pięściach, stojąc i w kucki; przejście postawa-cios-postawa bez skoku tułowia; żaden staw nie przeskakuje więcej niż 15 cm w klatce 1/60 s przy ogłuszeniu. Limity mierzone testem z obu stron. Jeśli któryś warunek jest nierealny, podaj pomiar i powód.
+Dowód wzrokowy: arkusze klatek ganger, kaito, civilian, Mori i Seki; przód i bok; postój, celowanie pistoletem i karabinem, pięści, kucki, cios, ogłuszenie w ciosie; te same ujęcia przed i po. Obejrzyj każdy.
+Ograniczenia: tylko packages/engine i tools/animations (oraz testy). Symulacja, zapis i złoty hash bez zmian. Tabela ciała do 45 KB przyrostu razem z 4b2b1 (dziś 20,3), palce 14 933 B z 15 000 bez podnoszenia progu. Dorosłe postacie, bez póz nastawionych na ciało.
+Kolizje: gen-glowa i następne E3c (generator, tools/mesh-tools), p3a2-dachy (fasady), koszt-miasta (packages/app). Nie zmieniaj tych plików.
+Nie edytuj rejestru glitchy; numery są nadane przez orkiestratora. changelog.d: jeden wpis dla gracza.
+Przed ostatnimi bramkami: git fetch origin main; jeśli #2053 jest już w main, git merge origin/main (squash, więc przy konflikcie w plikach z 4b2b1 bierz wersję gałęzi po sprawdzeniu, że zawiera całość wersji z main).
+Bramki: VITEST_MAX_WORKERS=2 GATES_TSC_JOBS=2 timeout 3500 pnpm gates przez /home/user/bin/seki-heavy, w tle. Mutacje według brief-rules. Bez pusha. Nie kończ, dopóki każda bramka nie da wyniku.
+Opis PR: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-postawy.md (z linią „Naprawia: …” i stopką jak w pr-0125-4b2b1.md). Raport do 1500 znaków.
