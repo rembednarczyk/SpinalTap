@@ -120,7 +120,7 @@ class Sewn(Built):
                 self.assertLess(high, COLLAR_CM)
             for part, share in gc.standing_out(body, PLACED).items():
                 with self.subTest(name, part=part):
-                    self.assertGreater(share, .9)
+                    self.assertGreater(share, .985 if part[1] in ('kieszen', 'listwa') else .9)  # a pocket: .99 and more, .974 with the shirt's bulge through it
 
     def test_the_belt_covers_the_shirts_hem(self):
         for name, path in self.whole.items():
