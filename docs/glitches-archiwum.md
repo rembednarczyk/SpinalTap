@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2090 Kolejka ciężkich zadań daje miejsce przypadkowemu, nie pierwszemu
+- Ważność: S3 · Zasięg: praca agentów na jednej maszynie, tools/heavy.sh
+- Opis: Każdy czekający próbował zamka co 3 s i wygrywał ten, kto trafił tuż po zwolnieniu. 24.12 dowód P1b czekał prawie 2 godziny, a młodsze zadania go wyprzedzały; dowód G-2088 przepadł na limicie 33 minut. Poprawka: bilety w katalogu seki-heavy.queue, zamka próbuje tylko najstarszy żywy.
+- Status: naprawione (24.12, 2073 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build
+- Test przyjęcia: tools/gates/test/heavy-queue.test.ts
+
+### G-2088 Wybór testów u autora (test:related) pomija wzorce trzymane w plikach migawek
+- Ważność: S3 · Zasięg: police-unit-golden i traffic-golden przy każdej zmianie za hubem pakietu sim
+- Opis: PR #2071, 24.12: u autora zielono, w CI trzy czerwone przebiegi obławy. isGolden (tools/test-related/src/graph.ts) szukał ośmiu znaków hex w pliku testu, a wzorce toMatchSnapshot leżą w __snapshots__. Poprawka: test z toMatchSnapshot albo toMatchFileSnapshot też jest złoty.
+- Status: naprawione (24.12, 2073 scalony); wcześniej: w naprawie
+- Pakiet właściciela: Infra / Build
+
 ### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
 - Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
 - Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.

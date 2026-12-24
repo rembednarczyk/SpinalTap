@@ -6149,24 +6149,11 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
-### G-2088 Wybór testów u autora (test:related) pomija wzorce trzymane w plikach migawek
-- Ważność: S3 · Zasięg: police-unit-golden i traffic-golden przy każdej zmianie za hubem pakietu sim
-- Opis: PR #2071, 24.12: u autora zielono, w CI trzy czerwone przebiegi obławy. isGolden (tools/test-related/src/graph.ts) szukał ośmiu znaków hex w pliku testu, a wzorce toMatchSnapshot leżą w __snapshots__. Poprawka: test z toMatchSnapshot albo toMatchFileSnapshot też jest złoty.
-- Status: w naprawie
-- Pakiet właściciela: Infra / Build
-
 ### G-2089 Okna nadbudów 2077 są płaskie obok okien fasad z głębią
 - Ważność: S3 · Zasięg: dziewięć domów przy klinice, za ?look=elewacje
 - Opis: Użytkownik, 24.12, po #2072: „u nas trochę jak płytka tekstura”. Fasada liczy pokój za szybą i wnękę 0,20 m (npr/toon-rooms.ts, facadeRoom), a nadbudowa rysuje płaski świecący wielokąt z przejściem koloru (litPane w mapcity/superstructure/glow.ts), ludzie i szprosy leżą przy szybie, nic nie przesuwa się z ruchem. Poprawka: etap P3b-2 w ADR-0143, po P1b.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
-
-### G-2090 Kolejka ciężkich zadań daje miejsce przypadkowemu, nie pierwszemu
-- Ważność: S3 · Zasięg: praca agentów na jednej maszynie, tools/heavy.sh
-- Opis: Każdy czekający próbował zamka co 3 s i wygrywał ten, kto trafił tuż po zwolnieniu. 24.12 dowód P1b czekał prawie 2 godziny, a młodsze zadania go wyprzedzały; dowód G-2088 przepadł na limicie 33 minut. Poprawka: bilety w katalogu seki-heavy.queue, zamka próbuje tylko najstarszy żywy.
-- Status: w naprawie
-- Pakiet właściciela: Infra / Build
-- Test przyjęcia: tools/gates/test/heavy-queue.test.ts
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
