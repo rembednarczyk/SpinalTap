@@ -26,6 +26,7 @@ SQUARE = .8  # the least share of the way to the cloth that is straight up from 
 WAYS = 64
 FOREARM = ('LowerArm', 'Hand', 'Thumb', 'Index', 'Middle', 'Ring', 'Little')
 REACH = .30  # metres over the shirt's hem and under it in which the trousers may come through
+SLIVER = .006  # metres: a triangle lower than this has no side to speak of, and no fold is read off it
 NEAR, PATCH = 32, 14  # triangles of a garment looked at for a point at rest, and kept over it for the poses
 
 
@@ -147,6 +148,38 @@ def trousers_out(body, frames):
         if len(at) and (at[:, 1].max() - hem) * 100 > best[0]:
             k = at[:, 1].argmax()
             best = float((at[k, 1] - hem) * 100), i, at[k].round(3).tolist()
+    return best
+
+
+PLACES = ('biust', 'przod', 'tyl')  # where a T-shirt used to crumple: under the bust, the hem's front, the middle of its back
+
+
+def bends(body, kind, poses):
+    """{place: (degrees, frame, where at rest)}: the sharpest turn between two neighbouring triangles of a garment over the `poses`
+    (points of the body, or None for those of the file), in each of `PLACES`. Flat cloth reads 0, a sheet folded on itself 180."""
+    t, y = body.tris[kind], {n: -b[3, 1] for n, b in zip(body.names, body.binds)}
+    place = np.unique(body.p.round(5), axis=0, return_inverse=True)[1].ravel()[t]
+    ends = np.sort(np.concatenate([place[:, [0, 1]], place[:, [1, 2]], place[:, [2, 0]]]), 1)
+    order = np.lexsort(ends.T)
+    twice = np.flatnonzero((ends[order][1:] == ends[order][:-1]).all(1))
+    a, b = order[twice], order[twice + 1]
+    corner = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    mid = body.p[corner[a]].mean(1)
+    a, b = a % len(t), b % len(t)
+    hip, chest, neck = (y['J_Bip_' + k] for k in ('L_UpperLeg', 'C_Chest', 'C_Neck'))
+    bust, front = chest + .41 * (neck - chest), mid[:, 2] < np.median(body.p[t][:, :, 2])
+    inner = np.abs(mid[:, 0]) < np.abs(body.binds[body.names.index('J_Bip_L_UpperArm')][3, 0])
+    own = {'biust': front & inner & (mid[:, 1] < bust + .02) & (mid[:, 1] > bust - .15), 'przod': front & (mid[:, 1] < hip + .10), 'tyl': ~front & (np.abs(mid[:, 0]) < .10) & (mid[:, 1] < hip + .10)}
+    best = {k: (0.0, None, None) for k in PLACES}
+    for i, p in enumerate(poses):
+        x = (body.p if p is None else p)[t]
+        n = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
+        slim = np.linalg.norm(n, axis=1) < SLIVER * np.linalg.norm(x - x[:, [1, 2, 0]], axis=2).max(1)
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+        turn = np.degrees(np.arccos((n[a] * n[b]).sum(1).clip(-1, 1))) * ~(slim[a] | slim[b])
+        for k, there in own.items():
+            j = np.flatnonzero(there)[turn[there].argmax()]
+            best[k] = max(best[k], (float(turn[j]), i, mid[j].round(3).tolist()), key=lambda v: v[0])
     return best
 
 

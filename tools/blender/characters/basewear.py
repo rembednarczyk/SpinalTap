@@ -11,13 +11,15 @@ import copy
 
 import numpy as np
 
+from bodywarp import ss
 from pngio import png_bytes
 from wearcut import Obrys, bands, carried, cleared, evened, ironed, lent, merged, nearest, normals, rims, trimmed
 
 SHIRT, TROUSERS, SHOES = (112, 124, 138), (62, 66, 78), (44, 42, 44)
 ROOM, LOOSE, AHEAD, SLEEVE = .012, .020, .014, .012  # metres from the skin to the shirt at the shoulders, how much more at the hem, in front of it, and at the cuff
 LEAST = .007  # metres the clothes are kept off the skin where they were evened or their net is coarse
-OVER = .82  # how much of a hollow in front and behind it spans
+OVER = 1.0  # how much of a hollow in front and behind it spans
+BUST = .008  # metres more in front of the bust: with less its tip comes through the coarse net, and pushing it back leaves a dent under it
 HANG, HANG_SIDE = .10, .30  # how fast the shirt comes in below the chest, in front and behind and at the sides: metres a metre of height
 SEAT, THIGH, LEG_HANG = .012, .020, .08  # the trousers' room at the belt and at the thigh, and how fast a leg comes in
 CUFF, HEM = .62, .03  # the sleeve's end on the way to the elbow; the shirt's, metres under the hip's joint
@@ -27,8 +29,10 @@ SEATS, RINGS = 5, 8  # levels of the trousers from the hips to the fork, and of 
 PIT, SPREAD = .16, 60  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
 PINCH = .004  # metres the sleeve lies closer in the armpit, where a fold turns the room inside out
 FLAP = 5  # rounds that even the shirt's weights under the hips: with more its hem does not follow a lifted thigh, which comes through it
+HANG_FROM, HEM_SHARE, ACROSS = .14, .65, .10
 IRON = 24  # rounds that take the ripple out of the shirt's collar and hem
-FOLD, DRAPE = .15, 20  # metres over and under the bust in which the shirt's net is spread evenly, and the rounds
+FOLD, DRAPE = .15, 20  # metres over the bust from which on down the shirt's net is spread evenly, and the rounds
+HEM_ROUNDS = 12  # times the hem is let out over the trousers with the cloth round it
 FADE = .03  # metres at the belt and at the ankle over which the skin passes to the trousers' weights
 GAP = .004  # metres from the middle to a leg's inner side
 
@@ -63,6 +67,7 @@ class Skora:
         np.add.at(w, (np.arange(len(w))[:, None], glb.array(at['JOINTS_0']).astype(int)), glb.array(at['WEIGHTS_0']).astype(float))
         self.p, self.t, self.back, self.own, self.w, self.arm = merged(body.points, body.t, np.arange(len(w)), w, body.share['L'] + body.share['R'])
         self.at, self.y = uklad.at, uklad.y
+        self.thighs = {side: body.names.index(f'J_Bip_{side}_UpperLeg') for side in 'LR'}
 
     def taken(self, body, uklad):
         """The same skin on a body the field has moved it to, point for point."""
@@ -101,15 +106,19 @@ def shirt(s, cut, field, legs):
     arm_y, joint, hem = q['UpperArm'][1], abs(q['UpperArm'][0]), p[:, 1].min()
     pit = arm_y - .075
     trunk = s.t[s.arm[s.t].mean(1) < .5]
-    cloth = Obrys(s.p, trunk, hem - .01, arm_y, None, lambda y, way: ROOM + (LOOSE + AHEAD * np.maximum(-np.cos(way), 0)) * float(np.clip((pit - y) / (pit - hem), 0, 1)), lambda way: HANG + (HANG_SIDE - HANG) * np.sin(way) ** 2,
-                  lambda way: OVER * np.cos(way) ** 2)
+    cloth = Obrys(s.p, trunk, hem - .01, arm_y, None, lambda y, way: ROOM + (LOOSE + AHEAD * np.maximum(-np.cos(way), 0)) * float(np.clip((pit - y) / (pit - hem), 0, 1)) + BUST * np.maximum(-np.cos(way), 0) * float(np.exp(-((y - s.y['biust']) / .05) ** 2)), lambda way: HANG + (HANG_SIDE - HANG) * np.sin(way) ** 2,
+                  lambda way: OVER * np.where(np.cos(way) < 0, ss(.0, .5, -np.cos(way)), .82 * np.cos(way) ** 2))
     n = evened(p, t, normals(p, t), 3)
     close = p + n * (ROOM + SLEEVE * cut.along - PINCH * near_pits(p, q) * arm)[:, None]
-    # under the bust the skin runs level or back: its points spread evenly down the front, or the cloth over them lies in a crease
-    fold = np.clip((FOLD - np.abs(p[:, 1] - s.y['biust'])) / .05, 0, 1) * (p[:, 2] < q['UpperArm'][2])
-    flat = p + fold[:, None] * (evened(p, t, p, DRAPE, cut.edge) - p)
+    # under the bust the skin runs level or back and between the buttocks it turns in: its points are spread evenly over the cloth, round the
+    # hem and then down from the bust, or the net lies there in creases
+    fold = np.clip((s.y['biust'] + FOLD - p[:, 1]) / .05, 0, 1)[:, None] * (1 - arm)[:, None]
+    flat, low = p.copy(), cut.even[p[cut.even[:, 0], 1] < hem + .01]
+    for _ in range(DRAPE):
+        flat[low[:, 0]] += .5 * ((flat[low[:, 1]] + flat[low[:, 2]]) / 2 - flat[low[:, 0]])
+    flat = p + fold * (evened(p, t, flat, DRAPE, cut.edge) - p)
     hung = cloth.on(cloth.way(flat), np.clip(flat[:, 1], hem, arm_y))
-    side = np.clip(np.abs(p[:, 0]) / joint * 4 - 2, 0, 1)  # at the armpit the shirt keeps to the skin further down than between
+    side = np.clip(np.abs(p[:, 0]) / joint * 5 - 4, 0, 1)  # at the armpit the shirt keeps to the skin further down than between
     k = np.clip((arm_y - (arm_y - pit - .02) * side - p[:, 1]) / .05, 0, 1) * (1 - arm)
     k = (k * k * (3 - 2 * k))[:, None]
     out = close * (1 - k) + np.column_stack([hung[:, 0], flat[:, 1], hung[:, 2]]) * k
@@ -122,10 +131,14 @@ def shirt(s, cut, field, legs):
     out += evened(p, t, cleared(out, t, legs, belt, 2 * LEAST) - out, 4)  # first with a soft edge, then what is still short
     out = cleared(out, t, legs, belt, LEAST)
     low = np.flatnonzero(p[:, 1] < hem + .03)  # and the hem's own points off the trousers' triangles that run on under it
-    k, share = nearest(out[low], legs, cut.trousers_t)
-    at, way = (np.einsum('nk,nkc->nc', share, x[cut.trousers_t[k]]) for x in (legs, normals(legs, cut.trousers_t)))
-    way /= np.linalg.norm(way, axis=1, keepdims=True)
-    out[low] += way * np.maximum(2 * LEAST - ((out[low] - at) * way).sum(1), 0)[:, None]
+    flat = normals(legs, cut.trousers_t)
+    for last in (False,) * HEM_ROUNDS + (True,):  # it goes out with the cloth over it, not in a kink; what is still short then alone
+        k, share = nearest(out[low], legs, cut.trousers_t)
+        at, way = (np.einsum('nk,nkc->nc', share, x[cut.trousers_t[k]]) for x in (legs, flat))
+        way /= np.linalg.norm(way, axis=1, keepdims=True)
+        push = np.zeros_like(out)
+        push[low] = way * np.maximum(2 * LEAST - ((out[low] - at) * way).sum(1), 0)[:, None]
+        out += push if last else 1.5 * evened(p, t, push, 3)
     return out
 
 
@@ -179,6 +192,22 @@ def trousers(s):
     return out, t
 
 
+def hem_weights(p, w, s):
+    """The shirt's weights with its skirt hung on both thighs alike: their share grows evenly from `HANG_FROM` over the hip's joint down to
+    `HEM_SHARE` at the hem, the same all round, and passes from one thigh to the other over `ACROSS` metres each side of the middle.
+    The skin's own weights change sides within a hand's width, and a stride tore a wave into the cloth there."""
+    hip = s.at['UpperLeg'][1]
+    share = HEM_SHARE * ss(hip + HANG_FROM, hip - HEM, p[:, 1])
+    left = ss(ACROSS, -ACROSS, p[:, 0])
+    legs = [s.thighs['L'], s.thighs['R']]
+    rest = w.copy()
+    rest[:, legs] = 0
+    out = rest / np.maximum(rest.sum(1, keepdims=True), 1e-9) * (1 - share)[:, None]
+    out[:, legs] = np.column_stack([share * left, share * (1 - left)])
+    k = ss(hip + HANG_FROM + .04, hip + HANG_FROM - .02, p[:, 1])[:, None]
+    return w + k * (out - w)
+
+
 class Kroj:
     """What the template's skin (`Skora`) gives for every body on it: triangles and weights."""
 
@@ -205,6 +234,7 @@ class Kroj:
         self.even = edge[np.abs(q[:, 0]) < abs(s.at['UpperArm'][0])]  # the collar and the hem; a cuff has too few points for it
         low = np.clip((s.at['Hips'][1] + .06 - self.p[:, 1]) / .08, 0, 1)[:, None]
         self.shirt_w = self.shirt_w + low * (evened(self.p, self.shirt_t, self.shirt_w, FLAP) - self.shirt_w)
+        self.shirt_w = hem_weights(self.p, self.shirt_w, s)
 
 
 def four(w):

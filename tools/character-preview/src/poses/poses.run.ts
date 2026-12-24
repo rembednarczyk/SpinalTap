@@ -9,6 +9,8 @@ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-meas
  * test_body_poses.py` runs it): every bone's matrix in standing, walking and running, as the engine lays the clips on that file.
  *
  *   SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=poses.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts
+ *
+ * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e).
  */
 type Views = ReturnType<typeof fingerStage>["views"];
 type EntityId = Parameters<Views["move"]>[0];
@@ -20,8 +22,11 @@ const files = (env.SEKI_POZY ?? "").split(",").filter(Boolean);
 const FPS = 30;
 /** The figures standing side by side in time: each has its own idle of the game's (`idleClipOf`). */
 const IDS = [1, 2, 3, 4, 5, 6] as EntityId[];
-/** Name, figures, speed in m/s, seconds before the first frame (the eases done), frames of 1/30 s, every which is kept. */
-const POSES = [["stanie", IDS, 0, 2, 150, 15], ["chod", [IDS[0]!], 1.4, 2, 60, 3], ["bieg", [IDS[0]!], 5, 2, 45, 3]] as const;
+/** Name, figures, speed in m/s, seconds before the first frame (the eases done), frames of 1/30 s, every which is kept, and what they do. */
+type Pose = readonly [name: string, ids: readonly EntityId[], speed: number, before: number, frames: number, every: number, how?: "sit" | "crouch"];
+const MOVING: readonly Pose[] = [["stanie", IDS, 0, 2, 150, 15], ["chod", [IDS[0]!], 1.4, 2, 60, 3], ["bieg", [IDS[0]!], 5, 2, 45, 3]];
+const LOW: readonly Pose[] = [["siad", IDS.slice(0, 2), 0, 2, 90, 30, "sit"], ["kucanie", IDS.slice(0, 2), 0, 2, 90, 30, "crouch"]];
+const POSES = env.SEKI_POZY_SIAD ? [...MOVING, ...LOW] : MOVING;
 
 it("writes the poses of the files", async () => {
   const out: Record<string, Record<string, Record<string, number[]>[]>> = {};
@@ -36,12 +41,13 @@ it("writes the poses of the files", async () => {
     const bones = new Map(IDS.map((id) => [id, stage.scene.transformNodes.filter((n): n is TransformNode => n.name.startsWith(`e${id}-m-J_`))]));
     expect(bones.get(IDS[0]!)!.length, file).toBeGreaterThan(50);
     const poses: Record<string, Record<string, number[]>[]> = {};
-    for (const [name, ids, speed, before, frames, every] of POSES) {
+    for (const [name, ids, speed, before, frames, every, how] of POSES) {
+      for (const id of ids) stage.acts.set(id, how === "sit" ? how : null);
       const kept: Record<string, number[]>[] = [];
       let z = 0;
       for (let i = 0; i < before * FPS + frames; i++) {
         z += speed / FPS;
-        for (const id of ids) stage.views.move(id, { ...STAND, position: { x: 0, y: 0, z }, speed } as Transform);
+        for (const id of ids) stage.views.move(id, { ...STAND, position: { x: 0, y: 0, z }, speed, ...(how === "crouch" ? { crouch: 1 } : {}) } as Transform);
         stage.views.update(1 / FPS);
         if (i < before * FPS || (i - before * FPS) % every > 0) continue;
         for (const id of ids) {
