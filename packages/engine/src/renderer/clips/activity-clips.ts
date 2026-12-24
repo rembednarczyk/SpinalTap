@@ -1,5 +1,6 @@
 import type { ActivityId } from "@seki/core";
 import { Vector3 } from "../../babylon";
+import { armLean } from "../arm-room";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -121,7 +122,7 @@ export const layActivityClip = (rig: CharacterRig, activity: ActivityId | null, 
   if (!f) return;
   // Drinking, the procedural arm lifts the can; the clip sways the rest.
   const arms = rig.handsBusy || activity === "drink" ? 0 : 1;
-  layPose(rig, f, w, [arms, arms], false);
+  layPose(rig, f, w, [arms, arms], false, { armsOut: armLean(rig, 0) });
 };
 
 /** How near the right hand is to the head, 0 far (0.5 m and more) .. 1 at the lips: the cigarette's glow follows the drags. */

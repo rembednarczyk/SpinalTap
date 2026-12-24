@@ -172,7 +172,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
     const hurtAt = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
     // In a fight stance only as much of the lean as on the move: the wound's turn and stoop took the chest and the eyes off the opponent.
     const f = { ...hurtAt, chest: Quaternion.Slerp(hurtAt.chest, bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance), head: Quaternion.Slerp(hurtAt.head, Quaternion.Identity(), stance) };
-    x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true);
+    x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true, { armsOut });
   }
   if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true, { armsOut });
   // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
