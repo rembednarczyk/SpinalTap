@@ -1,4 +1,3 @@
-- feat/adr0132-e3e-ubrania: 00a190e221f355f10c29ed9133927027b2fbda4f, 88218 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
-- feat/adr0143-p1b-mrok: 7673876cd766a278fb4e85a5d0a30e6e73a52b9a, 50000 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
-- feat/adr0143-p3b-nadbudowy: efefdbaddda1cee3843a56c9a3ca0fe645dba68d, 2715878 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
-- fix/g2078-wzrok-na-tropie: 5c4131fc443302da61be0a6993d9387a3fe62917, 19925 B, odtworzenie: git fetch <plik> fix/g2078-wzrok-na-tropie:fix/g2078-wzrok-na-tropie
+- feat/adr0132-e3e-ubrania: ccfc42a8454074e93615ce1c563f3d126409661b, 95791 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
+- feat/adr0143-p1b-mrok: 2c1ccfece15ce83ab85aee37b3129f20dd667cbc, 51117 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- perf/adr0079-drony-auta: 8b17ad7d4ee9f4dd3b06b61bf5fb3ddf59e7a412, 24018 B, odtworzenie: git fetch <plik> perf/adr0079-drony-auta:perf/adr0079-drony-auta

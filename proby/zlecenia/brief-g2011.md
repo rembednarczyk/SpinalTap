@@ -14,3 +14,12 @@ Przy okazji dodaj test linii `rig.roll = null` w `character-views.ts` (ok. 379):
 
 ## Dopisek 22.12, 22:10: gotowa próba dla nowej Seki
 `gen22/stroj/spodnie-2/ramiona_po.diff` w scratchpadzie orkiestratora: pole `armsOut` w manifeście modeli, wisząca ręka odchyla się co najmniej o podany kąt, bez zmian przy broni, gardzie i chwycie. Przy 12° dłoń nowej Seki wchodzi 0 mm w staniu, chodzie i biegu (raport.md obok). Potraktuj ją jako punkt wyjścia i sprawdź, czy kąt da się policzyć z figury zamiast wpisywać ręcznie. Niesprawdzone tam: cutsceny, drabina, trzymanie rzeczy innych niż broń.
+
+## Aktualizacja 24.12
+- Gałąź fix/g2011-dlonie, worktree /home/user/SpinalTap/.claude/worktrees/dlonie od świeżego origin/main; najpierw pnpm install --offline --frozen-lockfile. Pierwsza linia opisu PR: „Naprawia: G-2011”, bez nagłówka z tytułem.
+- Od czasu briefu weszły #2061 (sprężyny), #2065 (cień), #2069 (buty na ziemi); pomiary „przed” zrób na nowo.
+- Zmiana pozy rusza migawki rynek-* w e2e/models.spec.ts („the Rynek with its people”): sprawdź je i odśwież w osobnym commicie, po obejrzeniu, tylko gdy różnica pochodzi z ruchu rąk.
+- Koszt: pozowanie postaci najwyżej +2% w Node, mediana z par.
+- Dowód: pnpm dowod; mutacje docs/mutacje/g2011-dlonie.json.
+- Arkusze: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/g2011/.
+- Kolizje w toku: tools/blender/garments (gen-ubrania), światło i paleta (mrok), drony i auta (odch-drony). Nie ruszaj ich plików. G-2070–G-2083 to osobna paczka: nie naprawiaj, ale nie pogarszaj.
