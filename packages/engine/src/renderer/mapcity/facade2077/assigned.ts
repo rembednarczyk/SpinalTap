@@ -17,12 +17,14 @@ const DESIGNS: readonly FacadeDesign[] = [
   { id: "w67499276", family: "capsule", layout: 5, accent: "#ffb000", doors: [{ front: 0, u: 3.81, width: 2.35, height: 2.58, foot: -0.29 }] },
   // The clinic: its third bay on the second and third floors waits for the patron saint's hologram (P4).
   { id: "w67499277", family: "comb", layout: 6, accent: "#57f0c0", metal: "#3f5b58", doors: [], clear: { bay: 2, rows: [2, 3] } },
-  { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }] },
+  // Ume's bucket by its foot, and her broom leant on the pier beside the first shop window.
+  { id: "w67499278", family: "wave", layout: 0, accent: "#7fe9ff", metal: "#3a4654", doors: [{ front: 0, u: 6.7, width: 2.5, height: 3.66, foot: -0.12 }], fixtures: [{ front: 0, u0: 1.53, u1: 2.13, y0: -0.3, y1: 0.2 }, { front: 0, u0: 2.53, u1: 2.62, y0: 0.2, y1: 1.35 }] },
   { id: "w67498732", family: "lace", layout: 7, accent: "#ffd9a0", metal: "#33262e", doors: [] },
   // The south side, from the west.
   { id: "w67504364", family: "order", layout: 0, accent: "#7fe9ff", doors: [{ front: 0, u: 9.41, width: 2.5, height: 2.68, foot: -0.14 }] },
   { id: "w66330642", family: "lace", layout: 8, accent: "#c79bff", metal: "#2a2434", herbs: true, doors: [] },
-  { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [] },
+  // Neon Koi: the shelf of its bar on the street runs back to the wall.
+  { id: "w66330644", family: "wave", layout: 5, accent: "#ff3d8b", doors: [], fixtures: [{ front: 0, u0: 7.5, u1: 9.31, y0: -1, y1: 0.35 }] },
   { id: "w66330638", family: "order", layout: 7, accent: "#ffd9a0", doors: [] },
   { id: "w67498760", family: "comb", layout: 8, accent: "#ff7a2f", metal: "#4d4a4c", doors: [{ front: 1, u: 4.5, width: 2.75, height: 3.48, foot: -0.19 }, { front: 1, u: 13.5, width: 2.75, height: 3.52, foot: -0.23 }] },
   { id: "r1156579", family: "capsule", layout: 10, accent: "#ff8a3c", doors: [] },

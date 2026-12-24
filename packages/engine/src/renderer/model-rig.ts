@@ -6,6 +6,7 @@ import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
+import { toesUp } from "./toes-up";
 import type { ArmReach } from "./two-hand-grip";
 
 const IDENTITY = Matrix.Identity();
@@ -28,6 +29,7 @@ const ALIASES: Record<Driven, readonly string[]> = {
 };
 
 const HAND = { L: ["lhand", "lefthand", "handl"], R: ["rhand", "righthand", "handr"] } as const;
+const FOOT = { L: ["lfoot", "leftfoot", "footl"], R: ["rfoot", "rightfoot", "footr"] } as const;
 /** The right middle finger's knuckle under the hand: where the palm ends. */
 const RIGHT_MIDDLE_KNUCKLE = ["rmiddle1", "righthandmiddle1"];
 
@@ -115,6 +117,12 @@ interface DrivenBone {
   readonly rest: Matrix;
 }
 
+/** A foot: at its bind turn on the shin (`bind`) unless the rig turns its toes up. */
+interface DrivenFoot extends DrivenBone {
+  readonly side: 0 | 1;
+  readonly bind: Quaternion;
+}
+
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
  * joint (walk, aim, flinch, death fall) is moved into model space and applied on top of the
@@ -123,6 +131,7 @@ interface DrivenBone {
  */
 export class HumanoidRetarget {
   private readonly bones: DrivenBone[] = [];
+  private readonly feet: DrivenFoot[] = [];
   /** Model space -> body space (rotation, possibly mirrored by the glTF handedness flip). */
   private readonly toBody = new Matrix();
   private readonly memo = new Map<TransformNode, Matrix>();
@@ -199,6 +208,14 @@ export class HumanoidRetarget {
       const curl = FingerCurl.create(hand, side === "L" ? "l" : "r", (n) => self.modelRotation(n), down, (name) => normaliseBoneName(name, prefix));
       if (curl) self.fingers.push({ side: side === "L" ? 0 : 1, curl });
     }
+    for (const side of ["L", "R"] as const) {
+      const lower = found[`lowerLeg${side}`]!;
+      const node = lower.getChildren((n): n is TransformNode => (FOOT[side] as readonly string[]).includes(normaliseBoneName(n.name, prefix)), true)[0];
+      if (!node) continue;
+      const turn = self.modelRotation(node);
+      const rest = turn.multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerLeg${side}`)!);
+      self.feet.push({ node, joints: joints[`lowerLeg${side}`], rest, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())) });
+    }
     const scale = Math.abs(root.scaling.x) || 1;
     const length = (n: TransformNode | null | undefined) => (n ? n.position.length() * scale : 0);
     const upper = length(found.lowerArmR);
@@ -242,9 +259,9 @@ export class HumanoidRetarget {
     const delta = new Matrix();
     const local = new Matrix();
     const q = new Quaternion();
-    for (const b of this.bones) {
-      // Joint rotation relative to the body: child local first, then its parents.
-      Matrix.IdentityToRef(delta);
+    const drive = (b: DrivenBone, own: Matrix): void => {
+      // Joint rotation relative to the body: the bone's own first, then child local, then its parents.
+      delta.copyFrom(own);
       for (let i = b.joints.length - 1; i >= 0; i--) delta.multiplyToRef(localRotation(b.joints[i]!, joint), delta);
       // Body space -> model space: conjugate by the model frame.
       this.toBody.multiplyToRef(delta, tmp);
@@ -256,6 +273,13 @@ export class HumanoidRetarget {
       if (b.node.rotationQuaternion) b.node.rotationQuaternion.copyFrom(q);
       else b.node.rotationQuaternion = q.clone();
       this.memo.delete(b.node);
+    };
+    for (const b of this.bones) drive(b, IDENTITY);
+    const toes = toesUp(this.rig);
+    for (const f of this.feet) {
+      const up = toes[f.side];
+      if (up !== 0) drive(f, Matrix.RotationX(up));
+      else f.node.rotationQuaternion?.copyFrom(f.bind);
     }
     if (dt > 0) this.poseFingers(dt);
     for (const h of this.held) {

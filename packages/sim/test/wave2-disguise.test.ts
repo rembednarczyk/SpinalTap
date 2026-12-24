@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DIFFICULTY_MAX, DIFFICULTY_PRESETS, type DifficultyProfile, type DomainState, type EnemyTypeId, type GarmentId, type ItemInstance } from "@seki/core";
-import { DASH_COOLDOWN, SIM_DT, Simulation, deviceEntity, gangerEntity, type Entity } from "../src";
+import { DASH_COOLDOWN, SEARCH_SECONDS, SIM_DT, Simulation, deviceEntity, gangerEntity, type Entity } from "../src";
 import { isEnforcer } from "../src/world/disguise";
 import { sniperEntity } from "../src/world/factory";
+import { lookAround } from "../src/world/look-around";
 import { collect, input, run, streetSim } from "./helpers";
 
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
@@ -67,6 +68,20 @@ describe("disguises (ADR-0033)", () => {
     run(sim, ticks(8));
     expect(g2.ai!.alerted).toBe(false);
     expect(g2.ai!.suspicion ?? 0).toBe(0);
+  });
+
+  it("a guard looking round at another's shot does not stare at a colleague, and is done in its time (G-2066)", () => {
+    const sim = simWearing("tessen_uniform");
+    holster(sim);
+    const g = watcher(sim, "tessen_guard", "c9-g1");
+    lookAround(g);
+    let away = 0;
+    for (let i = 0; i < ticks(SEARCH_SECONDS + 0.1); i++) {
+      sim.step();
+      away = Math.max(away, Math.abs(g.yaw - Math.PI));
+    }
+    expect(away).toBeGreaterThan(1.3);
+    expect(g.ai).toMatchObject({ alerted: false, lastKnown: null });
   });
 
   it("a drawn weapon is a forbidden act: anyone's suspicion fills and the disguise is blown", () => {

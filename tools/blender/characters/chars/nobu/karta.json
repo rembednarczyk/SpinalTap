@@ -1,0 +1,38 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "nobu",
+ "imie": "Nobu",
+ "rola": "Starszy bywalec salonu pachinko, przegrał rękę do automatu.",
+ "wiek": {
+  "lata": 69,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cytaty": [
+  {
+   "plik": "packages/narrative/ink/pl/enc-shinsekai.ink",
+   "linia": 7,
+   "tekst": "Na ławce przed PACHINKO, przy deptaku, siedzi starszy facet z pustym rękawem. Z ramienia sterczą mu kable.",
+   "wynika": "starszy, siedzi na ławce; model E3c ma jeszcze obie ręce"
+  }
+ ],
+ "cialo": {
+  "szablon": "ganger.vrm",
+  "preset": "meska",
+  "ubranie": "podstawowe",
+  "opis": "Chudy, zapadnięta klatka, pochylone plecy; manifest daje mu dziś zgarbienie 0,15.",
+  "wymiary": {
+   "wzrost": 171,
+   "masa": 56,
+   "pochylenie": 19,
+   "umiesnienie": 0.1,
+   "brzuch": 20,
+   "barki": 35.8, "szyja": 28,
+   "klatka": 68,
+   "biust": 71.5,
+   "ramie": 21.5,
+   "udo": 44
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

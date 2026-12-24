@@ -14,6 +14,8 @@ const DIR = fileURLToPath(new URL("../characters/", import.meta.url));
 const PYTHON = process.env.SEKI_PYTHON || "python3";
 const ready = spawnSync(PYTHON, ["-I", "--version"]).status === 0;
 const ids = readdirSync(join(DIR, "chars")).filter((id) => readdirSync(join(DIR, "chars", id)).includes("karta.json"));
+/** The cards with a head have their six views drawn; a body's card alone (E3c) has none. */
+const drawn = ids.filter((id) => "glowa" in JSON.parse(readFileSync(join(DIR, "chars", id, "karta.json"), "utf8")));
 const work = mkdtempSync(join(tmpdir(), "card-test-"));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
@@ -22,7 +24,7 @@ const VIEWS = ["front", "back", "left", "right", "top", "bottom"];
 const ROLES = new Set(["skin", "hair", "top", "bottom", "shoes", "accessory", "eye", "brow"]);
 
 it("finds Mori's card, and Python to check it in CI", () => {
-  expect(ids).toContain("mori");
+  expect(drawn).toContain("mori");
   if (process.env.CI) expect(ready).toBe(true);
 });
 
@@ -32,18 +34,23 @@ describe.skipIf(!ready)("a character's card (ADR-0132 E3)", () => {
     expect(run.status, run.stderr).toBe(0);
   });
 
+  it("the bodies' cards: ranges, adults only, no two alike, no name in the code (E3c)", () => {
+    const run = python([join(DIR, "test", "test_karta.py")]);
+    expect(run.status, run.stderr).toBe(0);
+  });
+
   it.each(ids)("%s: quotes on their lines, numbers that fit together", (id) => {
     const run = python([join(DIR, "card.py"), join(DIR, "chars", id, "karta.json")]);
     expect(run.status, run.stdout + run.stderr).toBe(0);
   });
 
-  it.each(ids)("%s: views.svg is well-formed XML", (id) => {
+  it.each(drawn)("%s: views.svg is well-formed XML", (id) => {
     // The format below is read with regular expressions, which pass a file cut short.
     const run = python(["-c", "import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])", join(DIR, "chars", id, "views.svg")]);
     expect(run.status, run.stderr).toBe(0);
   });
 
-  it.each(ids)("%s: two runs of sketch.py give the bytes of views.svg in the repository", (id) => {
+  it.each(drawn)("%s: two runs of sketch.py give the bytes of views.svg in the repository", (id) => {
     const kept = readFileSync(join(DIR, "chars", id, "views.svg"));
     for (const out of ["a.svg", "b.svg"]) {
       const run = python([join(DIR, "sketch.py"), "--card", join(DIR, "chars", id, "karta.json"), "--out", join(work, out)]);
@@ -53,7 +60,7 @@ describe.skipIf(!ready)("a character's card (ADR-0132 E3)", () => {
   });
 });
 
-describe.each(ids)("views.svg of %s follows the contract of svgviews.py", (id) => {
+describe.each(drawn)("views.svg of %s follows the contract of svgviews.py", (id) => {
   const svg = readFileSync(join(DIR, "chars", id, "views.svg"), "utf8");
   const groups = [...svg.matchAll(/<g id="([a-z]+)"([^>]*)>([\s\S]*?)<\/g>/g)];
 

@@ -31,7 +31,7 @@ export const balconyFits = (fr: Front, u0: number, u1: number, y: number, out: n
 };
 
 /** Leaves over the rail and down from the slab: little lozenges in clusters, none lower than `OVERHEAD`. */
-const leaves = (fr: Front, u0: number, u1: number, y: number, out: number, colors: readonly string[], seed: number): void => {
+export const leaves = (fr: Front, u0: number, u1: number, y: number, out: number, colors: readonly string[], seed: number): void => {
   const rand = prng(seed >>> 0);
   const tints: readonly Rgba[] = colors.map((c) => hexColor(c));
   const leaf = (u: number, v: number, o: number, size: number) => {

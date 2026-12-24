@@ -56,6 +56,11 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 
 - Projekt z rodzinami, regułami i kosztem: [plany/elewacje-2077.md](../plany/elewacje-2077.md). Dziesięć rodzin: Grzebień, Wielki porządek, Koronka, Kapsuła, Fala (Krakowskie), Sieć, Ganek (Stare Miasto), Płyta (bloki), Dom, Hala; własne projekty kliniki, Neon Koi, Ramen, Kusuri, Pachinko i Hotelu Vanilla.
 - Etap P3a (14 budynków przy klinice) dzieli się na trzy PR-y: P3a-1 ściana i parter (zrobione 22.12, #2031, za `?look=elewacje`), P3a-2 dach i budynki fabuły, P3a-3 malunek i ślady zużycia (po P1). Dalej: P3b reszta Krakowskiego i nadbudowy, P3c Stare Miasto, P3d targ i Podzamcze, P3e zachód Krakowskiego i Plac Litewski, P3f Czechówka, Podwale, doki.
+- **Stan P3a-2 i warunki przeniesione (24.12):** niezależna ocena obrazu daje sześć z ośmiu cech na progu 7 albo wyżej. Dwie poniżej progu nie są zaliczone i przechodzą dalej:
+  - **P3a-3:** stiuk do tynku o 13:00 od 1,15 (dziś klinika 1,08, Pachinko 0,77, ocena kontrastu w dzień 6/10) oraz malunek i zużycie ścian. Tynk w słońcu jest za blisko bieli, więc potrzebny jest shader, który rozróżnia dzień i noc.
+  - **P3a-3 i P3b:** spójność z wizją 6,5/10. Warunek zostaje otwarty, a elewacje do tego czasu za `?look=elewacje`.
+  - **Po P3b:** czytelność koron z 50 m. Dziś wyraźny jest szczyt Fali, a szczyty Koi są częściowo za kurtynami neonów. Powtórzyć te same kadry.
+  - **Koszt:** para z komina Ramen to do jednego wywołania rysowania więcej w promieniu 90 m, tylko z parametrem. Telefon ogranicza procesor (pomiar 24.12, ADR-0079), więc następne etapy frontów nie dokładają wywołań.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
@@ -74,7 +79,9 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Sylwetka zabytku i jego znak rozpoznawczy (hełm, attyka, wieża) mają być czytelne z ulicy, za dnia i nocą. Kurator topografii potwierdza, że obrys i główna bryła się nie zmieniły.
 - Każdy ważny zabytek (Brama Krakowska, Brama Grodzka, Trybunał, zamek, katedra) dostaje własny pomysł z powodem w świecie gry. Pozostałe z 147 zachowanych budynków biorą warstwę z rodziny.
 - Miejsca kultu i pamięci: bez reklam i hologramów handlowych; tylko światło, kable i ślady czasu.
-- Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika.
+- Projekt przed P3c (Stare Miasto): jeden zabytek na próbę, Brama Krakowska, arkusz przed i po dla użytkownika. Projekt po niezależnej ocenie (24.12, wszystkie kryteria od 7 do 8) i zgodzie kuratora: `docs/plany/brama-krakowska.md`; czeka na wybór koloru snopów.
+  - **Wybór (użytkownik, 23.12):** „Wybieram złotą rysę z murem światła”. Wyraźna wariacja: pęknięcie po drążeniu metra, sklejone złotem jak kintsugi, od wieży do łuku, z obu stron bramy. Zdejmowalne: osiem snopów światła nad linią dawnego muru (za kamienicą obok), złote spoiny bruku w stronę metra, pomost z czujnikami, trzy girlandy. Znikają różowe linie gzymsów, pasy LED na hełmie i ekran „STARE MIASTO”.
+  - Bez zmian: obrys, bryła, wysokości, hełm, blanki, wnęka z obrazem, tablica muzeum, wolny przejazd. Najwyżej 3 światła na widok. Przed budową: plansza połączonej wersji (też bez deszczu i w dzień), ocena kuratora i obrazu, wpis w `docs/topografia.md` (zmienia T-034).
 
 **Megabudowle:** zostają dzisiejsze (ADR-0063, ADR-0067). Wachlarz Tessenu z wizji odpada, tak jak pozostałe megabudowle z wizji. Dalekie wieże dostają w P1 tylko nowe światło i mgłę.
 
