@@ -343,6 +343,16 @@ def wave(body):
     return float(np.abs(low[:-2 * g] + low[2 * g:] - 2 * low[g:-g]).max() * half * 5)
 
 
+def hem_level(body):
+    """How many metres the apron's hem, seen from the front at rest, goes up and down between its corners."""
+    t = body.t[sheet(body)]
+    x = body.p[np.unique(t)]
+    middle, half = (x.max(0) + x.min(0)) / 2, np.ptp(x[:, 1]) / 2 * 1.05
+    on = raster.shot(body.p, t, 0, middle, half, (400, 400))[0][200:] >= 0
+    low = 199 - np.argmax(on[::-1, on.any(0)], axis=0)
+    return float(np.ptp(low[10:-10]) * half / 200)
+
+
 def over(body, points, cloth):
     """Metres from the triangles `cloth` out to each of the points, less than nought behind them."""
     k, share = nearest(body.p[points], body.p, cloth)

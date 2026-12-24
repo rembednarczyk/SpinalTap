@@ -98,6 +98,10 @@ def bib(who, name, role, card, k, pod):
     nn = np.concatenate([n, pieces.unit(-n[walk] + .6 * out), -n[inner]])
     nn[walk] = pieces.unit(n[walk] + .35 * out)
     hem = np.concatenate([strip(front, low), strip(low, turned)])
+    # folded on the sheet's own diagonals: across them a twisted corner of the hem came out in front
+    ends, own = np.roll(np.arange(m), -1), {frozenset(e) for e in np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]).tolist()}
+    other = np.array([frozenset((walk[i], inner[j])) in own and walk[i] != inner[j] for i, j in enumerate(ends)])
+    hem[m * 2:][np.concatenate([other, other])] = np.concatenate([np.column_stack([low, low[ends], turned[ends]]), np.column_stack([low, turned[ends], turned])])[np.concatenate([other, other])]
     full = np.linalg.norm(np.cross(q[hem[:, 1]] - q[hem[:, 0]], q[hem[:, 2]] - q[hem[:, 0]]), axis=1) > 1e-9
     hem = pieces.outward(q, hem[full], np.concatenate([np.zeros((total, 3)), nn[total:]]))
     return Element(name, role, q, nn, four(np.concatenate([w, w[walk], w[inner]])), np.concatenate([t, hem]), np.concatenate([edge, np.zeros(m), np.full(m, .0024)]))

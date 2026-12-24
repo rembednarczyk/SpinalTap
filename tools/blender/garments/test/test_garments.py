@@ -42,6 +42,7 @@ OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, '
           'fartuch.kieszen': 5.0, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
 # the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 4.6 (the sheet is cut out under it), 1.21, 1.27, 3.04, .89
 WAVE_MM = 3.3, 2.6  # how far a plain collar's lower edge bends at the back: of any figure and of half of them, measured 2.8 and 1.8; with each point set over the shirt by itself 5.0 and 3.7
+LEVEL_CM = 2.0  # how far the apron's hem goes up and down in one who stands upright: measured 1.4, taught without that step 4.5
 CORNER = .003  # metres the distance drawn near a corner differs from the true one at most
 SEWN = 6  # the least pairs of points a seam between two elements of a card has: measured 7, the front and a sleeve; a sleeve set off by 2 mm has none
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
@@ -158,6 +159,9 @@ class Sewn(Built):
         print('fala brzegu kołnierza, mm: ' + ', '.join(f'{k} {v:.1f}' for k, v in waves.items()))
         self.assertLess(max(waves.values()), WAVE_MM[0])
         self.assertLess(np.median(list(waves.values())), WAVE_MM[1])
+
+    def test_the_aprons_hem_is_level_when_he_stands_upright(self):
+        self.assertLess(gc.hem_level(gc.Ubrany(self.cut['mori'])) * 100, LEVEL_CM)
 
     def test_the_small_elements_do_not_float_before_the_cloth(self):
         for name, path in self.whole.items():

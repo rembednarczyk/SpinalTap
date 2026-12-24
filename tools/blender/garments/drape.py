@@ -1,6 +1,6 @@
 """How a sheet that hangs over the legs should move with them (ADR-0132 E3e): there is no cloth in the game, only bones.
 
-`hung` lets the sheet down in a few steps, a seat and a kneel (`STEPS`) as cloth: held at the belt, its threads keep their length, it falls, lies on
+`hung` lets the sheet down in a few steps, a kneel, a seat and upright (`STEPS`) as cloth: held at the belt, its threads keep their length, it falls, lies on
 the trousers and holds to them where it lies. `learnt` then looks for the one set of weights and the one shape at rest that bring the sheet nearest to all
 of those, above all out of the trousers.
 """
@@ -10,9 +10,10 @@ from scipy import sparse
 from wearcut import nearest, normals
 
 HALF = (55, 30, 8, 40, 35), (48, -12, 3, 25, 25), (42, -24, 3, 22, 40), (53, -14, 4, 80, 20), (30, 35, 1, 110, 55), (98, 3, 17, 83, 82)
-STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d))), (81, 81, 3, 83, 83))
-# degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat
-COUNTS = np.array([1.0] * 12 + [12]) / 24  # how much each step counts: a sheet that lies on a lap is held by both thighs alike, one in a stride by neither
+STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d))), (81, 81, 3, 83, 83), (0, 0, 2, 0, 0))
+# degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat, upright
+COUNTS = np.array([1.0] * 12 + [12, 6]) / 24
+# how much each step counts: a sheet that lies on a lap is held by both thighs alike, one in a stride by neither; without the last its hem had a tooth of 4 cm in one who stands upright
 STAGES, ROUNDS, FALL = 10, 12, .0012  # the way into a step, the rounds in each part of it, metres a round the cloth falls
 GRIP, LIES = .5, .006  # the share of its slide a place that lies on the trousers is taken back, or the sheet runs off a thigh raised in a kneel; metres over its room at which it still lies
 BONES = 'J_Bip_C_Hips', 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg', 'J_Bip_L_LowerLeg', 'J_Bip_R_LowerLeg'
@@ -20,7 +21,7 @@ FELLOW = [0, 2, 1, 4, 3]  # the bone of the other side
 STIFF = .95  # of the way between two points two threads apart that is left when the sheet folds there
 CLOSE = .05  # metres under the surface from which a falling point is still put out of the trousers
 LEARN, TRIES = 100, 12  # how many times the trousers' surface is asked anew, and the steps of the search each time
-OUT, EVEN, BEND, STAY, STILL = 2000, 1.0, 3, (.05, .3, .05), .5
+OUT, EVEN, BEND, STAY, STILL = 2000, 1.0, 3, (.05, 3, .05), 3
 # what counts beside the way to the place the cloth hung in: sunk into the trousers, uneven weights, folds the cloth had not, the shape at rest moved along x, y, z (its hem stays level) and moved unevenly
 DEEP = .09  # metres under the surface to which `learnt` pushes a place out
 
