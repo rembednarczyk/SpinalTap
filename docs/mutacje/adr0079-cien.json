@@ -121,8 +121,8 @@
     },
     {
       "nazwa": "flaga cienia pominięta przy ubieraniu",
-      "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": " && toonSourceOf(m)?.source.castsShadow !== false",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "if (toonSourceOf(m)?.source.castsShadow !== false) ",
       "zamiana": "",
       "oczekiwanie": "pada"
     },

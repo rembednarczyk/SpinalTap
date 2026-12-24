@@ -20,7 +20,7 @@ import { easeLift, groundLift } from "./ground-lift";
 import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
-import { type CharacterModelManifest, ModelLibrary } from "./model-library";
+import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
 import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
 import { DroppedWeapons, pushOf } from "./dropped-weapons";
@@ -206,7 +206,8 @@ export class CharacterViews implements FxActors {
     });
     const addCaster = (m: AbstractMesh): void => {
       fadeWithFigure([m]);
-      deps.shadow.addCaster(m);
+      // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
+      if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
     this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
