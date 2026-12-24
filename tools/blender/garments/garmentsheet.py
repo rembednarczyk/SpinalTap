@@ -102,8 +102,9 @@ def main():
     own = sorted((garments[k] for k in a.ubrania.split(',')), key=lambda g: g['warstwa'])
     saved(laid_out(karta.wczytaj(a.card), own, elements, a.baza), os.path.join(a.out, 'elementy.png'))
     bodies = {os.path.basename(f)[:-4]: Ubrany(f) for f in a.files}
-    for name, body in list(bodies.items())[:1]:
-        saved(put_on(body), os.path.join(a.out, f'warstwy-{name}.png'))
+    for i, (name, body) in enumerate(list(bodies.items())[:2]):  # the second figure, without an apron, shows its belt
+        if not i:
+            saved(put_on(body), os.path.join(a.out, f'warstwy-{name}.png'))
         saved(near(body), os.path.join(a.out, f'szwy-{name}.png'))
     saved([[(n, view(b, None, turn, [0, .9, 0], .98, (CELL - 40, 420))) for n, b in bodies.items()] for turn in (20, 90, 180)], os.path.join(a.out, 'obsada.png'))
     if a.pozy:

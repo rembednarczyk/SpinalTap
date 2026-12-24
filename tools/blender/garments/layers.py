@@ -14,7 +14,7 @@ from panels import rims
 SIZE, DEEP, WIDE = 128, .05, 16  # pixels of the picture's side, metres its height covers, pixels of a role's column
 DARK, MARGIN, NEAR, FAR = .40, 2.5, .006, .040  # how dark the column's far side is, its plain pixels at each side, metres from a higher piece at which the shadow is whole and at which it ends
 STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the seam itself
-CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
+CUFF, LEG = .20, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
 ROUND = .40  # metres to each side in which an island of the skin has cloth
 UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
 SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
@@ -53,11 +53,12 @@ def shaded(sewn):
     for rank, n, e in all_:
         for high, name, lid in all_:
             if high > rank and name not in NO_SHADOW and not (name == 'przod' and UPON.get(n, 0) < 0):  # a strap runs under the apron's sheet, but its stitched end lies on it
-                e.shade = np.maximum(e.shade, ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
+                e.shade = np.maximum(e.shade, FLAT.get(name, 1) * ss(FAR, NEAR, np.linalg.norm(lent(e.p, lid.p, lid.t, lid.w)[0] - e.p, axis=1)))
 
 
 UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': -1, 'szelka_L': -1, 'szelka_R': -1, 'guziki': 3, 'klamra': 3}
 # the elements that lie on others of their own garment, and how high; an apron's straps under its sheet
+FLAT = {'kieszen': .45}  # a pocket stands too little off its cloth for a whole shadow
 NO_SHADOW = 'karczek', 'guziki', 'klamra'  # the yoke goes on as the shirt, the others are smaller than the cloth's net
 
 

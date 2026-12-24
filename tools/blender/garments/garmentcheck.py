@@ -264,6 +264,19 @@ def patches(body, bones, looks=LOOKS):
     return best
 
 
+def lining(body, bones, looks=((0, 0), (30, 0), (330, 0), (0, 40), (0, -20))):
+    """The largest part of the trousers' inner side seen round their fork, in cm2: a gap a stride opens there."""
+    p, flip = body.posed(bones)
+    middle = (np.array(bones['J_Bip_C_Hips']).reshape(4, 4)[3, :3] if bones else -body.binds[body.names.index('J_Bip_C_Hips')][3, :3]) * [1, 1, flip] - [0, .08, 0]
+    out = np.cross(p[body.t[:, 1]] - p[body.t[:, 0]], p[body.t[:, 2]] - p[body.t[:, 0]])
+    most = 0
+    for turn, tilt in looks:
+        front = raster.shot(p, body.t, turn, middle, .2, (200, 200), tilt)[0]
+        k = front[front >= 0]
+        most = max(most, int(((body.piece[k] == 'nogawki') & (out[k] @ raster.axes(turn, tilt)[2] < 0)).sum()) * .04)
+    return most
+
+
 def standing_out(body, names):
     """{(layer, element): the share of its own outline, from the front or from behind, that is it and not the cloth it lies on}: a pocket sunk into a shirt has none."""
     out = {}
