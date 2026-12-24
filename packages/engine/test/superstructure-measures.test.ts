@@ -101,6 +101,22 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     for (const [type, off] of Object.entries(boards)) expect(off, type).toBeCloseTo(0.08, 3);
   });
 
+  it("close the conservatory's two gables with glass turned out to the roofs next door", () => {
+    const { faces } = built(houses().find(({ d }) => d.id === "w67499277")!, "full").ledger;
+    /** The area of a part's faces in an upright plane across the house, turned right (+) or left. */
+    const turned = (part: string, s: number): number => faces.filter((f) => f.part === part && Math.max(...f.tri.map((p) => p[0])) - Math.min(...f.tri.map((p) => p[0])) < 1e-6).reduce((sum, { tri: [a, b, c] }) => {
+      const area = ((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) / 2;
+      // On the right end what faces right, on the left end what faces left.
+      return (a[0] > 4.65 ? s > 0 && area > 0 : s < 0 && area < 0) ? sum + Math.abs(area) : sum;
+    }, 0);
+    for (const s of [-1, 1]) {
+      // A front of 5.45 m, upright panes of 2.1 and a vault over them; its own ridge box adds nothing.
+      expect(turned("shell", s)).toBeGreaterThan(5.45 * 2.1 + 6);
+      expect(turned("gable glass", s)).toBeGreaterThan(7);
+      expect(turned("conservatory", s)).toBeGreaterThan(4);
+    }
+  });
+
   it("spring an aqueduct's arches as low as their half width, on a wider front no lower than 2.95 m under their crown", () => {
     const foot = (front: number): number => {
       const draw = (fr: SuperFrame): void => akwedukt.draw(fr, superColors("akwedukt", "#d7b289", "#ff7a2f", "#ffbe6a"), { rise: 18, bay: 2.9, depth: 8, span: [0.6, front - 0.6] });

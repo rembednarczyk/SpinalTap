@@ -55,7 +55,8 @@ const shell = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
   }
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
     const end = pts.map(([w, y]): Pt => [u, v + y, w]);
-    fr.fan(s > 0 ? end : end.reverse(), iron);
+    // The outline runs up the front and down the back: clockwise as seen from the right.
+    fr.fan(s > 0 ? end.reverse() : end, iron);
   }
   const ridge = v + PANE + ((FRONT - w0) / 2) * FLAT;
   fr.part("ridge").box(u0 - 0.1, u1 + 0.1, ridge - 0.04, ridge + 0.14, (w0 + FRONT) / 2 - 0.12, (w0 + FRONT) / 2 + 0.12, m.steel, "fblr");
@@ -83,7 +84,7 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
     const end = pts.slice(1, -1).map(([w, y]): Pt => [u + s * 0.03, v + 0.15 + y * 0.88, c + (w - c) * 0.86]);
     const [w0c, w1c, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
     end.push([u + s * 0.03, sill, w0c]);
-    fr.part("gable glass").fan(s > 0 ? end : end.reverse(), skyward(sill, v + 0.15 + (PANE + r) * 0.88));
+    fr.part("gable glass").fan(s > 0 ? end.reverse() : end, skyward(sill, v + 0.15 + (PANE + r) * 0.88));
     const k = (w1c - w0c) / 3;
     [L(GRIMY, 0.6), null, L(HONEY, 0.6)].forEach((light, j) => {
       const field = sideOn(u + s * 0.03, s, w0c + k * j + 0.05, w0c + k * (j + 1) - 0.05, v + 0.15, sill - 0.05);
