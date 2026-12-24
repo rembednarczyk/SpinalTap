@@ -6173,6 +6173,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
+### G-2090 Kolejka ciężkich zadań daje miejsce przypadkowemu, nie pierwszemu
+- Ważność: S3 · Zasięg: praca agentów na jednej maszynie, tools/heavy.sh
+- Opis: Każdy czekający próbował zamka co 3 s i wygrywał ten, kto trafił tuż po zwolnieniu. 24.12 dowód P1b czekał prawie 2 godziny, a młodsze zadania go wyprzedzały; dowód G-2088 przepadł na limicie 33 minut. Poprawka: bilety w katalogu seki-heavy.queue, zamka próbuje tylko najstarszy żywy.
+- Status: w naprawie
+- Pakiet właściciela: Infra / Build
+- Test przyjęcia: tools/gates/test/heavy-queue.test.ts
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
