@@ -1,7 +1,7 @@
 import type { Rgba } from "../../mesh-sink";
 import { doorwaysOn } from "../facade-plan";
 import type { FacadeDesign, Family, FrontColors, FrontDoor } from "./family";
-import type { Front } from "./front";
+import { type Front, shaded } from "./front";
 import { FRAME_GAP, HOOD, REACH, hood, hoodTop, ribs } from "./parts";
 import { CLEAR } from "./taken";
 
@@ -113,6 +113,9 @@ const risers = (fr: Front, family: Family, colors: FrontColors): void => {
   }
 };
 
+/** The least share of a window an arch over it spans. */
+export const ARCH_SHARE = 0.7;
+
 /** An arch over a shop window in the strip under the cornice, a wave's: as deep as a window's hood, all of it over people's heads. */
 const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: Rgba): void => {
   const n = 10;
@@ -122,7 +125,7 @@ const arch = (fr: Front, u0: number, u1: number, y0: number, y1: number, color: 
     const [[a, ya], [b, yb]] = [at(k), at(k + 1)];
     const s = (yb - ya) / (b - a);
     fr.face([[a, ya, out], [b, yb, out], [b, yb + 0.14, out], [a, ya + 0.14, out]], [0, 0, 1], color);
-    fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], color);
+    fr.face([[a, ya, 0], [b, yb, 0], [b, yb, out], [a, ya, out]], [s, -1, 0], shaded(color));
     fr.face([[a, ya + 0.14, 0], [b, yb + 0.14, 0], [b, yb + 0.14, out], [a, ya + 0.14, out]], [-s, 1, 0], color);
   }
   fr.keep("arch", u0, u1, y0, y1, 0, out);
@@ -179,7 +182,8 @@ const fascia = (fr: Front, family: Family, colors: FrontColors, cloth: Rgba): vo
         fr.box("sheet", a, b, top - 0.14, top - 0.06, 0.1, colors.dark, { from: 0.07 });
       }
     }
-    if (family === "wave" && whole && row) arch(fr, spare[0]![0], spare[0]![1], foot - 0.02, top - 0.1, colors.stucco);
+    // Also over what a board leaves of a window, where it is most of it: the row of arches goes on past the board.
+    if (family === "wave" && row) for (const [a, b] of spare) if (b - a > ARCH_SHARE * (u1 - u0)) arch(fr, a, b, foot - 0.02, top - 0.1, colors.stucco);
     if (family === "order" && whole && row) for (const [a, b] of spare) fr.box("panel", a + 0.1, b - 0.1, foot + 0.06, top - 0.08, 0.05, colors.stucco);
   }
 };
@@ -196,7 +200,7 @@ const ironBrackets = (fr: Front, bay: number, colors: FrontColors): void => {
 /** Everything on the ground floor but the cornice over it. */
 export const groundFloor = (fr: Front, d: FacadeDesign, bay: number, colors: FrontColors, cloth: Rgba, doors: readonly FrontDoor[]): void => {
   const { family } = d;
-  const color = family === "capsule" ? colors.light : colors.stucco;
+  const color = family === "capsule" ? colors.light : colors.stone;
   const base = fr.f.b.base;
   const openings: Opening[] = [
     // The game's doorway wears its own frame, 14 cm round the opening (`DOORWAY_FRAME`): the portal stands outside it.

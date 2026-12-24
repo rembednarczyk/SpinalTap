@@ -45,3 +45,7 @@ Dzisiejsze pliki gry mają wady przenikania w chodzie i biegu. Nowy plik porówn
 ## Ślepa ocena (`src/blind`)
 
 Zestaw łączy arkusze o tej samej nazwie z dwóch katalogów w strony L i P, każdą parę dwa razy z zamianą stron, dokłada strony kontrolne (czysta i z wsadzoną wadą), miesza kolejność i zapisuje klucz poza katalogiem zestawu. Arkusze rób z `--bez-podpisow`, bo podpis zdradza wersję. W wyniku wygrana liczy się tylko w obu kolejnościach, a pary sędziego, który pomylił się na stronie kontrolnej, odpadają.
+
+## Pozy silnika w pliku (`src/poses`)
+
+`SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=pozy.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts` (ok. 2 s na plik) zapisuje macierze kości ze stania (sześć postaci), chodu i biegu, tak jak kładzie je silnik. Czyta je `tools/blender/characters/clothcheck.py` (ADR-0132 E3c). Zwykłe testy tego nie uruchamiają.

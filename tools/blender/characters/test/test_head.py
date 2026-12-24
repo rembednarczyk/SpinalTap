@@ -34,6 +34,7 @@ with open(CARD, encoding='utf-8') as fh:
     MORI = json.load(fh)
 G = MORI['glowa']
 OWN = ('canvas', 'cableplay', 'collar', 'donor', 'face', 'glb', 'hair', 'hairpaint', 'head', 'headmesh', 'mech', 'openings', 'paint', 'sculpt')
+LEAF = .12  # how far the leaf's weights may stand off the shirt's
 STRETCH = .24  # the cable's longest pull in the clips, measured .222
 
 
@@ -164,6 +165,31 @@ class Built(unittest.TestCase):
             t = self.glb.array(prim['indices']).reshape(-1, 3)
             self.assertTrue((t == np.concatenate([q.t + o for q, o in zip(own, at)])[:, ::-1]).all(), slot)
 
+    def test_the_normals_of_the_module_the_glasses_and_the_hair_look_out_in_the_file(self):
+        """As the file has them: each on the outer side of its triangles, and those round a body, not into it."""
+        outer = {'modul', 'plytka', 'oprawka', 'mostek', 'zausznik', 'kabel'}  # bodies or tubes: the triangles hold a volume
+        bad = {}
+        for slot in ('detal', 'szklo', 'wlosy'):
+            prim, _, _, own = self.in_file(slot)
+            p, n = (self.glb.array(prim['attributes'][k]).astype(float) for k in ('POSITION', 'NORMAL'))
+            p, n, t = head.Placing(G).local(p), n * [1, 1, -1], self.glb.array(prim['indices']).reshape(-1, 3)[:, ::-1].astype(int)
+            self.assertLess(np.abs(np.linalg.norm(n[np.unique(t)], axis=1) - 1).max(), 1e-3)
+            side = headmesh.unit(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]))
+            agree, at = (side * n[t].mean(1)).sum(1), 0
+            for q in own:
+                rows = slice(at, at + len(q.t))
+                at += len(q.t)
+                bad[q.name] = bad.get(q.name, 0) + int((agree[rows] < 0).sum())
+                x = p[t[rows]]
+                if q.name in outer:
+                    x = x - x.mean((0, 1))
+                    self.assertGreater((x[:, 0] * np.cross(x[:, 1], x[:, 2])).sum() / 6, .02, q.name)
+                elif slot != 'detal':  # the hair and the lenses: away from the middle of the head
+                    self.assertGreater((n[t[rows]] * (x - [0, 10, 0])).sum(-1).min(), 0, q.name)
+            self.assertEqual(at, len(t))
+        self.assertLessEqual(outer | {'szklo', 'pasmo', 'czepiec'}, set(bad))
+        self.assertEqual({k: v for k, v in bad.items() if v}, {'pasmo': 3})  # three slivers at one strand's tip
+
     def in_file(self, slot):
         """(the file's primitive, its mesh, the skin's joints by name, the slot's pieces as they stand one after another)."""
         for number, mesh in enumerate(self.glb.json['meshes']):
@@ -269,11 +295,18 @@ class Built(unittest.TestCase):
             above = new[:, names.index(head.HEAD)] - head.head_share(p)
             self.assertLess(above[:start].max(), 1e-3)
             self.assertLess(above[start:].max(), .05)
-            # its stand hangs on the chest alone, its lower edge goes as the shirt under it
+            # its stand hangs on the chest alone, the leaf passes from the chest to the shirt under it, row by row, and
+            # from row 8 on, with the hem turned in (10 and 11), goes as the shirt
+            chest = np.eye(len(names))[names.index(head.CHEST)]
             self.assertGreater(new[start:start + 4 * n, names.index(head.CHEST)].min(), .999)
-            shirt, edge = np.concatenate([w[old], new[:start]]), slice(start + 9 * n, start + 10 * n)
-            _, i = cKDTree(np.concatenate([at[old, :3], p[:start]])).query(p[edge])
-            self.assertLess(np.abs(new[edge] - shirt[i]).max(), .25)
+            shirt, cloth = np.concatenate([w[old], new[:start]]), cKDTree(np.concatenate([at[old, :3], p[:start]]))
+            for row, part in ((4, .1), (5, .3), (6, .6), (7, .85), (8, 1), (9, 1), (10, 1), (11, 1)):
+                edge = slice(start + row * n, start + (row + 1) * n)  # three points of the last row end in no triangle
+                far, i = cloth.query(p[edge], k=6)
+                near = np.einsum('ij,ijk->ik', 1 / (far + .3), shirt[i]) / (1 / (far + .3)).sum(1, keepdims=True)
+                self.assertLess(np.abs(new[edge] - chest * (1 - part) - near * part).max(), LEAF, row)
+                if row > 6:  # and the shirt is not all chest there, or the row would prove nothing
+                    self.assertGreater(np.abs(near - chest).max(), 3 * LEAF, row)
 
     def test_the_teeth_stand_just_behind_the_upper_lip(self):
         place = head.Placing(G)

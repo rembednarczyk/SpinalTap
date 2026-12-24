@@ -333,13 +333,13 @@ const ROWS: readonly (readonly [name: string, play: () => Recorder, expected: re
     [dealt({ by: "it" }, { killer: "it", cause: "blast", alerted: true })],
   ],
   [
-    "her charge by herself: her own, the earlier hit's marks gone (G-1172)",
+    "her charge by herself: her own, the earlier hit's marks gone (G-1172), her clothes worn (G-2025)",
     () =>
       blast((s, at) => {
         teleportPlayer(s, at);
         return s.player()!;
       }),
-    [dealt({}, { cause: "blast" })],
+    [dealt({ worn: true }, { cause: "blast" })],
   ],
   ["her car, survived: a hit-and-run, no style of hers", () => drive(5, 9, 25 / 3.6, () => ({}), hit), [crime("hitAndRun", "feet"), dealt({ at: "feet", dir: "along" }, { cause: "struck", wronged: true })]],
   [

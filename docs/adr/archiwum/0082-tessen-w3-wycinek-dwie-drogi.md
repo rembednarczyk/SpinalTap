@@ -170,7 +170,7 @@ z                                          basen x 2520..2592, z 452..478 (dno -
 1. **Kontrakt `sabotage`:** droga (`route`), upload z pauzą, ładunki, zapalnik, wyjście zauważone, termin. System `sabotage-system.ts` w `sim/systems`.
 2. **Ładunki i wybuch:**
    - Przedmiot fabularny `w3_charge` i interakcja `charge-site` na stanowiskach.
-   - Wybuch: obrażenia w promieniu z linią wzroku, wraki stanowisk z flag `w3:station:<id>:down` (treść czyta flagi przy wczytaniu, jak flagi martwych).
+   - Wybuch: obrażenia w promieniu z linią wzroku, wraki stanowisk z flag `w3:station:<id>:down` (treść czyta flagi przy wczytaniu, jak flagi martwych). Każdy ładunek rani osobno, więc obrażenia się sumują, ale ranny od kilku naraz to jedna napaść; ubranie Seki zużywa się od każdego ładunku jak od kuli (G-2025).
 3. **Wirus:** terminal z rolą `virus` (wariant `terminal`), upload bez fali, z pauzą.
 4. **Lockdown:** nowy rodzaj zamka drzwi `{ kind: "alarm" }`: zamknięte i zablokowane, póki trwa flaga alarmu kontraktu.
 5. **Patrol po trasie:** `ContractPost.route?: readonly Vec3[]` i komponent `ai.route`.
