@@ -21,3 +21,6 @@
 - Paczka (22.12, użytkownik): zlecenie naprawy obejmuje wszystkie zależne glitche (wspólna przyczyna, te same pliki albo jedna poprawka zmienia test przyjęcia drugiej). Osobny commit z testem na każdy glitch. Kolejny zależny glitch zgłoś z miejscem w kodzie, dołącza go orkiestrator.
 - Typy: nigdy `pnpm typecheck` (startuje ok. 30 kompilatorów naraz, 22.12 obciążenie 86). W trakcie pracy `pnpm gates --only typecheck` albo `tsc --noEmit -p packages/<pakiet>`, pełne `pnpm gates` raz na końcu.
 - Bramki uruchamiaj z GATES_TSC_JOBS=2 (domyślnie 4 kompilatory po ok. 1 GB) i nigdy dwóch biegów bramek naraz.
+
+## Kolejka ciężkich poleceń (24.12)
+`/home/user/bin/seki-heavy` ma dwa miejsca dla wszystkich agentów i wpuszcza w kolejności zgłoszeń. Dlatego: jeden agent trzyma naraz najwyżej jedno miejsce; jedno polecenie trwa do ok. 15 minut (serię zdjęć dziel na paczki po kilka kadrów, każda osobnym wejściem do kolejki); zdjęcie kadru, który już masz na dysku z tej samej wersji, bierzesz z pliku. Wspólne kadry „dziś” z main odkładaj do S/pm/wspolne/<sha7 main>/ i sprawdzaj tam, zanim zrobisz własne.

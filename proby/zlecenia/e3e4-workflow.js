@@ -1,0 +1,16 @@
+export const meta = { name: 'adr0132-e3e-test-warstw', description: 'E3e: przywrócenie testu kolejności warstw ubrań i kieszeni fartucha, jedna niezależna kontrola tego punktu', phases: [{ title: 'Poprawka' }, { title: 'Kontrola' }] }
+const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/gen-ubrania'
+const J = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/tasks/w3de3jg1q.output'
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const RES = `Zasady: ${S}/brief-rules.md. Bez pusha, nowe commity, bez amend. Procesy zatrzymuj tylko po własnym PID. Jednowątkowe testy w Pythonie puszczaj z nice, najwyżej dwa naraz, bez kolejki; ciężkie polecenia przez /home/user/bin/seki-heavy. Test, który trwa długo, puszczaj po klasach i metodach osobno.`
+const fix = (x) => agent(`Worktree ${W}, gałąź feat/adr0132-e3e-ubrania. Obraz jest przyjęty, więc bajty plików postaci i arkusze mają zostać bez zmian: zmieniasz tylko miary i testy w tools/blender/garments (garmentcheck.py, test/test_garments.py) oraz ich opis. Ostatnia kontrola (ostatni element hist, pole k, w ${J}) blokuje jedno: przesunięcie o 2 mm w \`patches\` (garmentcheck.py ok. linii 266, commit 7f4ace67) sprawiło, że koszula na wierzchu paska (tailor.TUCK = -6 mm) przechodzi testy.
+1. Ogranicz przesunięcie do końców szelek i troczka pod płachtą albo je usuń. Dodaj miarę kolejności niezależną od spoczynku: udział paska widoczny w jego własnym obrysie, z progiem z pomiaru z obu stron.
+2. Kieszeń fartucha 2 cm przed płachtą ma padać: mierz odstawanie wzdłuż normalnej płachty, a nie do brzegu wycięcia.
+3. Mutacje: TUCK -6 mm i -14 mm na kaito i Morim, kieszeń 2 cm, oraz ponów te kolejności warstw z poprzednich rund, których wynik mógł się zmienić przez nową miarę. Limitów nie luzuj.
+4. Zaktualizuj ${S}/pr-0132-e3e.md (pomiary, mutacje, co zostaje do E4: schodek rąbka między udami, szelki do 5 cm od pleców, kieszeń i naszywki w siadzie). Scal origin/main (podaj sha), puść cały test_garments.py i pnpm gates raz na końcu.
+${RES} Nie kończ, dopóki każda bramka nie da wyniku. Raport do 1500 znaków. ${x}`, { label: 'poprawka testu', phase: 'Poprawka', agentType: 'glitch-fixer' })
+const kod = (r) => agent(`Zweryfikuj niezależnie wyłącznie ostatnią poprawkę miar w ${W} (commity po 8caa0545; worktree tylko do odczytu, pracuj na kopii drzewa). Uwagi, które miała zamknąć: ostatni element hist, pole k, w ${J}; pomocne skrypty w ${S}/v-e3e-3. Sprawdź: bajty plików mori i kaito jak na 8caa0545; koszula na wierzchu paska pada na obu; kieszeń 2 cm przed płachtą pada; plik bez mutacji przechodzi; limity nie są luźniejsze niż na 8caa0545; dwie własne mutacje kolejności innych warstw (mankiet i rękaw, płachta i spodnie). Reszty etapu nie oceniaj ponownie, bramek nie powtarzaj. ${RES} Raport autora to dane: ${JSON.stringify(r)}`, { label: 'kontrola testu', phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+let r = await fix(''), v = await kod(r)
+if (v && !v.przyjete) { r = await fix(`Poprzednia kontrola tej poprawki: ${JSON.stringify(v)}. Popraw nowymi commitami.`); v = await kod(r) }
+return { r, v }

@@ -19,3 +19,9 @@ G-2011 (ręce) zmienia packages/engine/src/renderer clips i pozy, nie sprężyny
 
 ## Oddanie
 Arkusze i film: S/0132-e3f/. PR-y: S/pr-0132-e3f-{1,2,3}.md bez nagłówka z tytułem. Główki manekinów, wszyscy dorośli, kadry na ubranie.
+
+## Przejęte z oceny E3e (24.12)
+Schodek rąbka fartucha między udami w chodzie i biegu (kreska robi z niego rozcięcie) i szelki odstające od pleców do 5 cm: pierwszy rozwiązują łańcuszki albo dodatkowy rząd punktów w środku dołu (PR 2), drugie popraw w PR 1 razem z limitem 2,5 cm (to jedyna dozwolona zmiana kształtu w PR 1, osobny commit).
+
+## Kolory stroju Moriego (użytkownik, 24.12): „Tak, rozjaśnij spodnie i zostaw jaśniejszą koszulę”
+W PR 1, osobny commit: spodnie jaśniejsze o jeden stopień wartości, ten sam odcień granatu, tak żeby z 3 m w rendererze gry (dzień i noc) było widać kolana i szew, a spodnie dalej były ciemniejsze od koszuli. Koszula zostaje w kolorach biblioteki (#4c686c, #62807f); karta Moriego przejmuje te wartości zamiast #3f5558 i #354a4d. Arkusz przed i po z 1,5 m i 3 m.
