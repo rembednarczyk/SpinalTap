@@ -66,6 +66,12 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Podstawa: zmierzone 21% reszty, zysk z kodu. Ryzyko: małe.
 - Test: dron ze światłem poza kadrem 0 wierzchołków; nad kadrem, świecący w kadr, rysowany; wchodzący w tej samej klatce. Telefon: „drony”, „auta”, „inne”.
 
+- **Zrobione (24.12):** w Node, na Rynku, mediana par: drony 0,36 → 0,09 ms (w miejscach 13–20 dronów, w kadrze średnio 5–7), meble 0,21 → 0,007 ms (co klatkę liczyło się 4994 sztuk), rząd 40 aut z jednym unoszącym się 0,75 → 0,09 ms.
+- Na kartę idzie na klatkę: drony 1158 → 50–95 KB, rząd z unoszącym się autem 6433 → 171 KB.
+- Kadr pyta sama scena, tymi płaszczyznami, którymi rysuje, więc dron wchodzący jest od razu. Pule światła reflektora liczą się też poza kadrem, bo od nich zależy światło sceny.
+- Zwykły rząd zaparkowanych aut nic nie kosztował i nie kosztuje. Auta jadące wysyłają swoje zakresy, ale ich przeliczanie zostało: gdy wszystkie są blisko, zysku nie ma. Zysk w „autach” na telefonie zależy więc od tego, czy w pobliżu stoi radiowóz Tessen.
+- Telefonu nie zmierzono.
+
 ## Etap 5. Bufor geometrii do 70 m: 0,1–0,3 ms
 - Co: pomijać siatki, których najbliższa **głębokość wzdłuż osi kamery** przekracza 70 m (`npr/line-art.ts`), nie dla `?look=kreska`.
 - Podstawa: próba po odległości dała −24 wywołania; po głębokości będzie mniej. Ryzyko: małe.
