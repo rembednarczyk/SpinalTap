@@ -14,10 +14,10 @@ export const REST_AT_MS = 5_000;
 export const AFTER_REST_MS = 5_000;
 
 /**
- * `?koszt=miasto`: the parts likely to weigh most first, the whole frame at the start, in the middle and at the end, so a
- * phone that warms up meanwhile does not count as a part's cost. 12 windows, 5 min 24 s.
+ * `?koszt=miasto`: the whole frame before, between and after the parts, so a phone that warms up or slows down in half a
+ * minute does not count as a part's cost. 13 windows, 5 min 51 s. The other parts have `?koszt=panel,…`.
  */
-export const CITY_RUN: readonly CostVariant[] = ["base", "ink", "post", "shadow", "resolution", "base", "furniture", "far", "wet", "outline", "simulation", "base"];
+export const CITY_RUN: readonly CostVariant[] = ["base", "shadow", "base", "ink", "base", "post", "base", "furniture", "base", "far", "base", "simulation", "base"];
 
 /** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
 export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];
@@ -160,4 +160,13 @@ export const againstBase = (windows: readonly { readonly variant: CostVariant; r
 export const baseSpread = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {
   const bases = windows.flatMap((w) => (w.variant === "base" ? [w.mean] : []));
   return bases.length === 0 ? 0 : Math.max(...bases) - Math.min(...bases);
+};
+
+/**
+ * The processor's time of each window as if it had stayed as fast as before the first one: it grows as much as the pace. The
+ * whole frame's does not where the screen holds it, so the frame's mean is not corrected.
+ */
+export const cpuAtFirstPace = <W extends { readonly variant: CostVariant; readonly cpu: number; readonly pace: number | null }>(windows: readonly W[]): readonly { readonly variant: CostVariant; readonly mean: number }[] => {
+  const first = windows[0]?.pace ?? null;
+  return windows.map(({ variant, cpu, pace }) => ({ variant, mean: first === null || pace === null ? cpu : (cpu * first) / pace }));
 };

@@ -5,12 +5,13 @@ import { restForWindow } from "../src/city-cost";
 import { CostMeter, LONG_MS, NEAR } from "../src/city-cost-meter";
 import { type CostWindow, costLine, costRows } from "../src/city-cost-report";
 import { CostRun, type CostVariant } from "../src/city-cost-run";
+import { NO_WORK } from "./fixtures/frame-work";
 import { REST_GAPS, SAME, periodOf, restPeriod, sameRefresh } from "../src/screen-period";
 
 /** `?koszt=` on a phone: a window at the screen's or the processor's limit no longer shows the graphics card's cost, and says so. */
 
 const HZ60 = 1000 / 60;
-const frame = (at: number, ms: number, turn = 9): FrameRecord => ({ at, ms, cpu: turn, turn, step: 2, draw: 5, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
+const frame = (at: number, ms: number, turn = 9): FrameRecord => ({ at, ms, cpu: turn, turn, step: 2, draw: 5, work: NO_WORK, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
 
 /** 15 s of a phone: the page turns with the screen, the processor takes `cpu` and the card `gpu` a frame (each ±20%), two frames in flight as in `GpuPacer`. `rests`: the browser itself gives no turn while the card is behind, and the period is known from the rest. */
 const phone = (hz: number, cpu: number, gpu: number, rests = false) => {
@@ -158,7 +159,7 @@ describe("a screen that changes its refresh rate", () => {
       apply: () => {},
       rest: () => void restForWindow(engine, meter, run, (turn) => next.push(turn)),
       open: () => meter.reset(),
-      close: (variant) => void windows.push({ ...meter.sample(), variant, calls: 479, triangles: 5_343_000, image: "1833x616" }),
+      close: (variant) => void windows.push({ ...meter.sample(), variant, pace: null, calls: 479, triangles: 5_343_000, image: "1833x616" }),
       stop: () => {},
     });
     for (; run.phase !== "done"; at += 1000 / hz(at)) {
@@ -205,7 +206,7 @@ describe("a screen that changes its refresh rate", () => {
     ]);
     const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
     expect(line[0]).toContain("odświeżanie 8.3 ms (120 Hz)");
-    expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), GPU brak, wywołania 479, trójkąty 5343k, klatek 930`);
+    expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), wywołania 479, trójkąty 5343k, klatek 930`);
   });
 
   it("rises to 120 Hz: the first base says it was measured on another", async () => {
