@@ -134,6 +134,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 13.11 audyt luk SM: ta sama reguła wypełnia 22 inne dziedzińce multipoligonów (ok. 6 450 m²): SM r5420359 420, r3119721 137, r6477272 112, r18246399/400/401 69+67+26, r6477346 63, r7224409 41; Krakowskie r1071052 2 849, r1071050 819, r14476826 638, r1071051 205, r1207679 204, r1207677 155, r5420467 96, r17337408 70, r1156579 31; Podzamcze r6476362 234, r6476361 213. Jedna reguła: inner >= 20 m² otwarty, chyba że NMPT/LoD2 pokazuje dach; ważność do S3. Proponowana kontrola courtyard-filled (baza 24 pierścienie).
 - 14.11: zakres poszerzony o dziedzińce Centrum Kultury r1071050 i Szkoły Urszulanek r14476826 (T-042). Test przyjęcia obejmuje też 4 drzewa z OSM (n7261650288…90, n9992771464), które mają wrócić do gry po otwarciu dziedzińców, czyli spadek osm-furniture-missing o 4.
 - 29.11 karta CK: z 819 m² r1071050 otworzyć tylko duży wirydarz w67884879 (615 m²); dwa małe są zadaszone (NMPT ok. 10 m), reguła z NMPT je zostawi. Holo-wystawa ADR-0111 nad dziedzińcem zależy od tej poprawki.
+- 24.12 Brama Krakowska r7224409: dziedziniec 6 × 7 m (w676244919) potwierdzony zdjęciami użytkownika i NMPT (0 m). Idzie pierwszy z listy, razem z G-2084; plan docs/plany/brama-krakowska-dziedziniec.md.
 
 ### G-080 Dach dwuspadowy i pulpitowy liczony od prostokąta całego obrysu
 - Status: zgłoszone (weryfikacja ADR-0064 etap 1, PR #78) · Ważność: S4 · Koszt: średni
@@ -6133,6 +6134,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Cel zlecenia +2%, kontrola 2 zmierzyła +7,9% u mężczyzny i +6,1% u Seki (ok. 3 µs na postać); suma wszystkich póz -5,4%. Luki testów niskiej wagi: brak looseToes przy wstawaniu z ragdolla, opuszczanie bioder w turnOverFeet, pełne ściąganie buta w przejściu. 24.12.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+
+### G-2084 Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
+- Ważność: S2 · Zasięg: Stare Miasto, Brama Krakowska r7224409, główna trasa
+- Opis: Wysokości wieży i ośmioboku pochodzą z levels (3,2 m na piętro), nie z pomiaru: szczyt 29,5 m zamiast 40,3, okap wieży 16,7 zamiast 21,2, gzyms ośmioboku 22,5 zamiast 29,9, blanki 10,0 zamiast 11,6 (NMPT GUGiK i zdjęcia użytkownika 24.12, sprawdzone niezależnie). Przejazd 3,6 × 4,2 m skośnie, do 2 m obok osi łuku 4,15 × 3,9 m. Wymiary i elementy: docs/plany/brama-krakowska-odczyt.md, etapy: docs/plany/brama-krakowska-dziedziniec.md.
+- Status: potwierdzone (zdjęcia użytkownika i NMPT, 24.12)
+- Pakiet właściciela: engine (mapcity/landmarks), sim (content/lublin), tools/osm-import
+- Test przyjęcia: wysokości z odczytu ±0,5 m; przejazd na osi łuku ±0,2 m; kontrola skanu landmark-height: szczyt zabytku różny od NMPT o najwyżej 15%
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
