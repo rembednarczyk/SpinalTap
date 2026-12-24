@@ -104,7 +104,7 @@ export class CloseUpPool<M extends PoolMember> {
   private painted = false;
   private retinted = false;
   private wrote = false;
-  /** The places written and not yet sent: a hover's, not the whole pool's (ADR-0079). */
+  /** The places written and not yet sent: one car's, not the whole pool's (ADR-0079). */
   private readonly ranges = new VertexRanges();
 
   constructor(

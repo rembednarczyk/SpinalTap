@@ -12,9 +12,9 @@ import { Fleet, VEHICLE_LOD } from "../src/renderer/vehicle-fleet";
 import { mirrorCard } from "./fixtures/card-mirror";
 
 /**
- * Tessen's patrol car bobs on its repulsors in a row of parked cars that do not move: each frame its vertices go to the
- * card, not the row's (ADR-0079, plan `odchudzanie-miasta` stage 4), and the card holds what the fleet wrote whatever
- * comes, goes or changes its version.
+ * The cars parked in the whole city share one mesh, some 650 of them and 100 MB of vertices: a car that turns near or far
+ * as she walks, or bobs on its repulsors (Tessen's patrol car), sends its own to the card, not the city's (ADR-0079, plan
+ * `odchudzanie-miasta` stage 4), and the card holds what the fleet wrote whatever comes, goes or changes its version.
  */
 
 const file = (name: string): ArrayBuffer => {
@@ -55,8 +55,24 @@ const setup = () => {
   return { fleet, spawn, frame, eye, scene };
 };
 
-describe("a hover parked among cars (ADR-0079, stage 4)", () => {
-  it("sends its own vertices each frame, near and in its close-up's place, and the row that stands sends none", () => {
+describe("a car written in a fleet's shared mesh (ADR-0079, stage 4)", () => {
+  it("parked, sends its near and its far version alone when it turns from one to the other as she walks off", () => {
+    const { spawn, frame, fleet, eye, scene } = setup();
+    // Thirteen in a row, the first a metre within the near version's distance.
+    for (let i = 0; i < 13; i++) spawn(i + 1, "sedan", i * -5, 0);
+    eye.x = -VEHICLE_LOD.high.near + 1;
+    frame();
+    expect(fleet.stats).toMatchObject({ near: 13, far: 0 });
+    expect(frame()).toBe(0);
+    eye.x -= 2;
+    const sent = frame();
+    expect(fleet.stats).toMatchObject({ near: 12, far: 1 });
+    // Both its versions, the one folded and the one written: its part of the buffer.
+    expect(sent).toBe(scene.getMeshByName("parked")!.getTotalVertices() / 13);
+    expect(frame()).toBe(0);
+  });
+
+  it("bobbing, sends its own each frame, near and in its close-up's place, and the row that stands sends none", () => {
     const { spawn, frame, fleet, eye, scene } = setup();
     for (let i = 1; i <= 12; i++) spawn(i, "sedan", i * 4, 8);
     frame();

@@ -147,7 +147,7 @@ export class Fleet {
   private normals = new Float32Array(0);
   /** The colours: their alpha on the rear lamps' glass is how bright it glows (ADR-0134 stage 2). */
   private colors = new Float32Array(0);
-  /** Written and not yet sent: the vertices (a hover bobbing in a row of parked cars sends its own, not the row's, ADR-0079), and whether any colour. */
+  /** Written and not yet sent: the vertices (a parked car that turns near or far sends its own, not the 650 others', ADR-0079), and whether any colour. */
   private readonly owed = { vertices: new VertexRanges(), colors: false };
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
