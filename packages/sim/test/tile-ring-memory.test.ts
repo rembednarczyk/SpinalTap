@@ -260,12 +260,16 @@ describe("the rings of the map's tiles kept between the frames (ADR-0079 E3b, st
     held.registry.leave(tile);
     stream.pump(at, false);
     expect(asked).not.toContain(`${tile}.chunks`);
-    expect([held.registry.wanted(at.x, at.z)]).toEqual([ring(held.registry)]);
+    expect(held.registry.wanted(at.x, at.z)).toEqual(ring(held.registry));
     // Its fetch from before comes in at last: the ring keeps it, and the frame does not let it go.
     held.registry.enter(tile, contentOf(tile));
     expect(held.registry.wanted(at.x, at.z)).toContain(tile);
     expect(stream.release(at)).toEqual([]);
     expect(held.registry.has(tile)).toBe(true);
+    // As many tiles in as before, another one for it: still another ring.
+    held.registry.leave(tile);
+    held.registry.enter("9_0", contentOf("9_0"));
+    expect(held.registry.wanted(at.x, at.z)).not.toContain(tile);
   });
 
   it("keeps the layers of a route once its last one came in, the player standing, and lets them go once it is no longer whole", () => {

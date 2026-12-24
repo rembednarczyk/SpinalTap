@@ -1,0 +1,23 @@
+{
+  "opis": "Pierścienie kafli pamiętane między klatkami (ADR-0079 E3b, etap 3 planu odchudzania): klucz z x, z i liczników zmian kafli, trzy osobne pamięci. Zmiana nie wprowadza progu liczbowego: klucz jest dokładny, a tolerancja na x ma paść.",
+  "testy": ["packages/sim/test/tile-ring-memory.test.ts"],
+  "mutacje": [
+    { "nazwa": "klucz bez x", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "x === this.x && ", "zamiana": "" },
+    { "nazwa": "klucz bez z", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "z === this.z && ", "zamiana": "" },
+    { "nazwa": "x z dokładnością 0,2 m", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "x === this.x && ", "zamiana": "Math.abs(x - this.x) < 0.2 && " },
+    { "nazwa": "klucz bez liczby części", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "parts.length === this.parts.length && ", "zamiana": "" },
+    { "nazwa": "klucz bez części", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "parts.every((p, i) => p === this.parts[i])", "zamiana": "parts.every(() => true)" },
+    { "nazwa": "jedna część wystarczy", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "parts.every((p, i)", "zamiana": "parts.some((p, i)" },
+    { "nazwa": "pamięć nigdy nie trafia", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "    this.x = x;\n", "zamiana": "" },
+    { "nazwa": "lista do zmiany przez pytającego", "plik": "packages/sim/src/content/lublin/ring-memory.ts", "tekst": "Object.freeze(make())", "zamiana": "make()" },
+    { "nazwa": "treść: kafel, który wszedł, niewidziany", "plik": "packages/sim/src/content/lublin/tile-registry.ts", "tekst": "[this.came + this.gone]", "zamiana": "[this.gone]" },
+    { "nazwa": "treść: kafel, który wyszedł, niewidziany", "plik": "packages/sim/src/content/lublin/tile-registry.ts", "tekst": "[this.came + this.gone]", "zamiana": "[this.came]" },
+    { "nazwa": "treść: liczba kafli zamiast zmian", "plik": "packages/sim/src/content/lublin/tile-registry.ts", "tekst": "[this.came + this.gone]", "zamiana": "[this.came - this.gone]" },
+    { "nazwa": "ruch do wczytania bez kafli treści", "plik": "packages/sim/src/content/lublin/traffic-layers.ts", "tekst": "this.entering.round(x, z, tiles,", "zamiana": "this.entering.round(x, z, []," },
+    { "nazwa": "ruch do zwolnienia bez warstw ruchu", "plik": "packages/sim/src/content/lublin/traffic-layers.ts", "tekst": "[this.changes, ...tiles]", "zamiana": "[...tiles]" },
+    { "nazwa": "ruch do zwolnienia bez kafli treści", "plik": "packages/sim/src/content/lublin/traffic-layers.ts", "tekst": "[this.changes, ...tiles]", "zamiana": "[this.changes]" },
+    { "nazwa": "ruch do zwolnienia bez histerezy całych tras", "plik": "packages/sim/src/content/lublin/traffic-layers.ts", "tekst": "this.ring.wanted(x, z, tiles, (i) => this.whole(i))", "zamiana": "this.ring.wanted(x, z, tiles)" },
+    { "nazwa": "jedna pamięć na oba pierścienie ruchu", "plik": "packages/sim/src/content/lublin/traffic-layers.ts", "tekst": "this.keeping.round(", "zamiana": "this.entering.round(" },
+    { "nazwa": "pytanie o gotowość z pominięciem pamięci", "plik": "packages/sim/src/content/lublin/tiles.ts", "tekst": "for (const id of traffic.wanted(at.x, at.z, content)) if", "zamiana": "for (const id of traffic.ring.wanted(at.x, at.z, content)) if" }
+  ]
+}
