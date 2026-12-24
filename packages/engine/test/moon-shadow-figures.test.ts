@@ -176,15 +176,18 @@ describe("what is no figure on its feet is always drawn", () => {
     for (let i = 0; i < SETTLE_FRAMES + 4; i++) expect(t.draws([car])).toEqual([1]);
   });
 
-  it("a body on its ragdoll, whose root stays where the car hit it", () => {
+  it("a body on its ragdoll, also thrown out of the square", () => {
     const t = setup();
-    const away = t.ground(FAR + KEPT + 6, 0);
+    const away = t.ground(FAR + KEPT + 15, 0);
     const meshes = t.person(away);
     expect(t.draws(meshes)).toSatisfy(NEVER);
-    const plan = planThrow({ speed: 16 });
-    const struck = struckTransform(plan, 0.2);
-    t.views.move(NPC, { ...struck, position: { x: struck.position.x + away.x, y: struck.position.y, z: struck.position.z + away.z } });
+    const thrown = planThrow({ speed: 16 });
+    const there = (p: { x: number; y: number; z: number }) => ({ x: p.x + away.x, y: p.y, z: p.z + away.z });
+    const plan = { ...thrown, track: thrown.track.map((k) => ({ ...k, at: there(k.at) })), hits: thrown.hits.map((h) => ({ ...h, at: there(h.at) })), rest: { ...thrown.rest, at: there(thrown.rest.at) } };
+    t.views.move(NPC, struckTransform(plan, 0.2));
     t.views.update(1 / 30);
+    const root = t.views.rigOf(NPC)!.root.position;
+    expect(Math.abs(Vector3.Dot(root, t.right)), "the root goes with the hips").toBeGreaterThan(FAR + KEPT + 5);
     for (let i = 0; i < SETTLE_FRAMES + 4; i++) expect(t.draws(meshes)).toSatisfy(ONCE);
     // Up again and off the throw: a figure as any other.
     t.views.move(NPC, t.at(away));

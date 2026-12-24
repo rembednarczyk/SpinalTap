@@ -264,7 +264,7 @@ export class CharacterViews implements FxActors {
       view.kind === "npc" && view.preset === "civilian"
         ? buildCivilian(this.deps.scene, this.deps.materials, name, view.umbrella !== false)
         : builderOf(view)(this.deps.scene, this.deps.materials, name);
-    // Out of the shadow's square it is not drawn there, but on a ragdoll, away from its root.
+    // Out of the shadow's square it is not drawn there, but thrown by a car (a ragdoll) always.
     castAsFigure(rig.root, () => this.ragdolls.modeOf(rig) !== null);
     for (const m of rig.meshes) this.deps.shadow.addCaster(m);
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);

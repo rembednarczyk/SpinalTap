@@ -6,7 +6,7 @@ import { type AbstractMesh, type TransformNode, Vector3 } from "../babylon";
  */
 export const FIGURE_REACH = 3;
 
-/** The figures by their root; the function says the body is loose now: not where its root stands (a ragdoll). */
+/** The figures by their root; the function says the body is loose now (a ragdoll): not held to `FIGURE_REACH`, always drawn. */
 const figures = new WeakMap<TransformNode, () => boolean>();
 
 /** What hangs under `root` casts as one figure: left out of the shadow's maps while the figure is out of their square. */
