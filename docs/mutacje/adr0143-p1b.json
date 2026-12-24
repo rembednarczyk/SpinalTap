@@ -427,15 +427,29 @@
   {
    "nazwa": "kontur: siła w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "gain: 1.05, near",
-   "zamiana": "gain: 0.525, near",
+   "tekst": "gain: 1.05, farGain",
+   "zamiana": "gain: 0.525, farGain",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "kontur: siła w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "gain: 1.05, near",
-   "zamiana": "gain: 3.15, near",
+   "tekst": "gain: 1.05, farGain",
+   "zamiana": "gain: 3.15, farGain",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: siła z daleka w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "farGain: 1.3",
+   "zamiana": "farGain: 0.65",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: siła z daleka w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "farGain: 1.3",
+   "zamiana": "farGain: 3.9",
    "oczekiwanie": "pada"
   },
   {
@@ -455,29 +469,29 @@
   {
    "nazwa": "kontur: próg z daleka w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "far: [0.26, 0.5]",
-   "zamiana": "far: [0.13, 0.5]",
+   "tekst": "far: [0.2, 0.32]",
+   "zamiana": "far: [0.1, 0.32]",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "kontur: próg z daleka w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "far: [0.26, 0.5]",
-   "zamiana": "far: [0.45, 0.5]",
+   "tekst": "far: [0.2, 0.32]",
+   "zamiana": "far: [0.3, 0.32]",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "kontur: pełny z daleka w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "far: [0.26, 0.5]",
-   "zamiana": "far: [0.26, 0.3]",
+   "tekst": "far: [0.2, 0.32]",
+   "zamiana": "far: [0.2, 0.22]",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "kontur: pełny z daleka w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "far: [0.26, 0.5]",
-   "zamiana": "far: [0.26, 1.5]",
+   "tekst": "far: [0.2, 0.32]",
+   "zamiana": "far: [0.2, 0.96]",
    "oczekiwanie": "pada"
   },
   {

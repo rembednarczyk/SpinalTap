@@ -36,10 +36,10 @@ export const DUSK_LOOK = {
   flicker: { share: 0.06, depth: 0.3, rates: [1.7, 0.61], gone: [40, 60] },
   /**
    * A character's rim against the dark: how much light, and the turn from the eye where it begins and is whole, from
-   * close by and from the distances (m) on where it would else be under the ink's line. A cloth whose normals look away
+   * close by and from afar, over the distances (m) between them: there it would else be under the ink's line. A cloth whose normals look away
    * from the eye further than `back` has no edge there, it is all of one.
    */
-  rim: { gain: 1.05, near: [0.52, 0.56], far: [0.26, 0.5], over: [4, 14], back: -0.2 },
+  rim: { gain: 1.05, farGain: 1.3, near: [0.52, 0.56], far: [0.2, 0.32], over: [4, 14], back: -0.2 },
   /** By day: the skylight and the sun, the grey, the glass and the gates without a lamp, and the haze. */
   day: { sky: 0.7, sun: 0.66, grey: 0.28, glass: 0.28, haze: 0.86 },
   /** The sky at night over today's: the city's glow on the clouds over the roofs, the dark overhead, and between which heights the one gives way to the other. */
@@ -97,8 +97,9 @@ vec3 duskCold(vec3 color) {
 
 /** The rim that keeps a character off the dark: over the edge of the figure turned from the eye, toEye = dot(normal, to the eye). */
 float duskRim(float toEye, float dist) {
-  vec2 edge = mix(vec2(${f(L.rim.near[0])}, ${f(L.rim.near[1])}), vec2(${f(L.rim.far[0])}, ${f(L.rim.far[1])}), smoothstep(${L.rim.over.map(f).join(", ")}, dist));
-  return ${f(L.rim.gain)} * smoothstep(edge.x, edge.y, 1.0 - toEye) * step(${f(L.rim.back)}, toEye) * duskNow.x;
+  float away = smoothstep(${L.rim.over.map(f).join(", ")}, dist);
+  vec2 edge = mix(vec2(${f(L.rim.near[0])}, ${f(L.rim.near[1])}), vec2(${f(L.rim.far[0])}, ${f(L.rim.far[1])}), away);
+  return mix(${f(L.rim.gain)}, ${f(L.rim.farGain)}, away) * smoothstep(edge.x, edge.y, 1.0 - toEye) * step(${f(L.rim.back)}, toEye) * duskNow.x;
 }
 #ifdef FACADE
 

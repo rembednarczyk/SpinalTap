@@ -139,13 +139,16 @@ describe("the rim on a character", () => {
     expect([rim(0.3), rim(0.49)]).toEqual([0, 0]);
     expect(rim(0.6)).toBeGreaterThan(0.75);
     expect(rim(0.6)).toBeLessThan(1.6);
-    // From afar it is wider and comes on softly, or the ink's line would cover it; the middle of the figure stays its own.
-    expect([rim(0.24, 30), rim(0.55, 30), rim(0.55, 15)]).toEqual([0, rim(0.6), rim(0.6)]);
-    expect(rim(0.38, 30) / rim(0.6)).toBeCloseTo(0.5, 1);
-    expect(rim(0.48, 30)).toBeLessThan(rim(0.6));
-    expect([rim(0.45, 3.9), rim(0.45, 5.5)]).toEqual([0, 0]);
-    expect(rim(0.42, 9)).toBeGreaterThan(0);
-    expect(rim(0.42, 9)).toBeLessThan(0.5 * rim(0.42, 15));
+    // From afar it is wider and brighter, or the ink's line would cover it; the middle of the figure stays its own.
+    const far = rim(0.6, 30);
+    expect(far / rim(0.6)).toBeGreaterThan(1.1);
+    expect(far / rim(0.6)).toBeLessThan(1.5);
+    expect([rim(0.18, 30), rim(0.34, 30), rim(0.34, 15)]).toEqual([0, far, far]);
+    expect(rim(0.26, 30) / far).toBeCloseTo(0.5, 1);
+    expect([rim(0.45, 3.9), rim(0.4, 5.5)]).toEqual([0, 0]);
+    expect(rim(0.4, 9)).toBeGreaterThan(0);
+    expect(rim(0.4, 9)).toBeLessThan(0.8 * far);
+    expect(rim(0.28, 11)).toBeLessThan(0.5 * rim(0.28, 15));
     expect(one("duskRim", [0.1, 5], DAY)).toBe(0);
   });
 
