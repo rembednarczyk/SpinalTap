@@ -32,7 +32,7 @@ describe("the light of the dusk", () => {
     expect(run("duskLight", [1, 0], ROOM)).toEqual([1, 1]);
     expect(run("duskPaint", [[0.9, 0.7, 0.8]], ROOM)).toEqual([0.9, 0.7, 0.8]);
     expect(run("duskCold", [[0.05, 0.02, 0.01]], ROOM)).toEqual([0.05, 0.02, 0.01]);
-    expect(one("duskRim", [0.9, 5], ROOM)).toBe(0);
+    expect(one("duskRim", [0.1, 5], ROOM)).toBe(0);
     expect(one("duskGlass", [0], ROOM)).toBe(1);
     for (let c = 0; c < 40; c++) expect(one("homeDim", [c, 3, 0.4, 5], ROOM)).toBe(1);
   });
@@ -125,15 +125,24 @@ describe("the light of the dusk", () => {
 
 describe("the rim on a character", () => {
   it("lies on the edge turned from the eye and nowhere on the face of it", () => {
-    const rim = (fres: number, dist = 5) => one("duskRim", [fres, dist], NIGHT);
+    const rim = (turned: number, dist = 5) => one("duskRim", [1 - turned, dist], NIGHT);
     expect([rim(0.3), rim(0.49)]).toEqual([0, 0]);
     expect(rim(0.6)).toBeGreaterThan(0.75);
     expect(rim(0.6)).toBeLessThan(1.6);
-    // From afar it is wider, or the ink's line would cover it; the middle of the figure stays its own.
-    expect([rim(0.2, 30), rim(0.3, 30), rim(0.3, 15)]).toEqual([0, rim(0.6), rim(0.6)]);
-    expect([rim(0.45, 3.9), rim(0.45, 5.5), rim(0.25, 11)]).toEqual([0, 0, 0]);
-    expect(rim(0.4, 11)).toBeGreaterThan(0);
-    expect(one("duskRim", [0.9, 5], DAY)).toBe(0);
+    // From afar it is wider and comes on softly, or the ink's line would cover it; the middle of the figure stays its own.
+    expect([rim(0.24, 30), rim(0.55, 30), rim(0.55, 15)]).toEqual([0, rim(0.6), rim(0.6)]);
+    expect(rim(0.38, 30) / rim(0.6)).toBeCloseTo(0.5, 1);
+    expect(rim(0.48, 30)).toBeLessThan(rim(0.6));
+    expect([rim(0.45, 3.9), rim(0.45, 5.5)]).toEqual([0, 0]);
+    expect(rim(0.42, 9)).toBeGreaterThan(0);
+    expect(rim(0.42, 9)).toBeLessThan(0.5 * rim(0.42, 15));
+    expect(one("duskRim", [0.1, 5], DAY)).toBe(0);
+  });
+
+  it("does not flood a cloth whose normals look away from the eye (the jacket of the man on the Rynek)", () => {
+    for (const dist of [5, 30]) expect([one("duskRim", [-0.3, dist], NIGHT), one("duskRim", [-1, dist], NIGHT)]).toEqual([0, 0]);
+    // A round edge's normals run a little past it.
+    expect(one("duskRim", [-0.15, 5], NIGHT)).toBeGreaterThan(0.75);
   });
 });
 

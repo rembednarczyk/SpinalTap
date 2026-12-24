@@ -4,7 +4,8 @@
   "packages/engine/test/toon-dusk.test.ts",
   "packages/engine/test/dusk-calm.test.ts",
   "packages/engine/test/city-look-wiring.test.ts",
-  "packages/engine/test/monument-light.test.ts"
+  "packages/engine/test/monument-light.test.ts",
+  "packages/engine/test/dusk-roof.test.ts"
  ],
  "mutacje": [
   {
@@ -75,6 +76,55 @@
    "plik": "packages/engine/src/renderer/mapcity/landmarks/monument-light.ts",
    "tekst": "2 * from + 1",
    "zamiana": "1",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: krok w dół",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "const STRIDE = 0.1;",
+   "zamiana": "const STRIDE = 0.05;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: krok w górę",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "const STRIDE = 0.1;",
+   "zamiana": "const STRIDE = 0.3;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: próg drzwi w dół",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "const KEEP = 0.3;",
+   "zamiana": "const KEEP = 0.15;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: próg drzwi w górę",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "const KEEP = 0.3;",
+   "zamiana": "const KEEP = 0.9;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: pod ziemią w dół",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "const BURIED = 0.5;",
+   "zamiana": "const BURIED = 0.25;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: pod ziemią w górę",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "const BURIED = 0.5;",
+   "zamiana": "const BURIED = 1.5;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mrok w klinice",
+   "plik": "packages/engine/src/renderer/dusk-roof.ts",
+   "tekst": "this.room !== null || ",
+   "zamiana": "",
    "oczekiwanie": "pada"
   }
  ]

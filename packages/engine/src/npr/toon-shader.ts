@@ -435,7 +435,7 @@ void main(void) {
   float fres = 1.0 - max(dot(n, v), 0.0);
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
 #ifdef DUSK
-  if (fill > 0.0) color += mix(rimColor, rimTint.rgb, rimTint.a) * duskRim(fres, dist);
+  if (fill > 0.0) color += mix(rimColor, rimTint.rgb, rimTint.a) * duskRim(dot(n, v), dist);
   else color = duskCold(color);
 #endif
 

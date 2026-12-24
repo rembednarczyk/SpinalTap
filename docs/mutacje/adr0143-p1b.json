@@ -397,76 +397,6 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "kontur: siła w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { gain: 1.1",
-   "zamiana": "rim: { gain: 0.55",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: siła w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { gain: 1.1",
-   "zamiana": "rim: { gain: 3.3",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: próg z bliska w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "gain: 1.1, from: 0.52",
-   "zamiana": "gain: 1.1, from: 0.26",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: próg z bliska w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "gain: 1.1, from: 0.52",
-   "zamiana": "gain: 1.1, from: 0.75",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: próg z daleka w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "from: 0.52, far: 0.22",
-   "zamiana": "from: 0.52, far: 0.11",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: próg z daleka w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "from: 0.52, far: 0.22",
-   "zamiana": "from: 0.52, far: 0.5",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: od w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "over: [4",
-   "zamiana": "over: [0",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: od w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "over: [4",
-   "zamiana": "over: [13",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: do w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "over: [4, 14",
-   "zamiana": "over: [4, 7",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "kontur: do w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "over: [4, 14",
-   "zamiana": "over: [4, 42",
-   "oczekiwanie": "pada"
-  },
-  {
    "nazwa": "łuna w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
    "tekst": "sky: { glow: 1.7",
@@ -492,6 +422,104 @@
    "plik": "packages/engine/src/npr/dusk-look.ts",
    "tekst": "glow: 1.7, overhead: 0.35",
    "zamiana": "glow: 1.7, overhead: 1.05",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: siła w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gain: 1.05, near",
+   "zamiana": "gain: 0.525, near",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: siła w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "gain: 1.05, near",
+   "zamiana": "gain: 3.15, near",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: próg z bliska w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "near: [0.52, 0.56]",
+   "zamiana": "near: [0.26, 0.56]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: próg z bliska w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "near: [0.52, 0.56]",
+   "zamiana": "near: [0.75, 0.79]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: próg z daleka w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "far: [0.26, 0.5]",
+   "zamiana": "far: [0.13, 0.5]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: próg z daleka w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "far: [0.26, 0.5]",
+   "zamiana": "far: [0.45, 0.5]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: pełny z daleka w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "far: [0.26, 0.5]",
+   "zamiana": "far: [0.26, 0.3]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: pełny z daleka w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "far: [0.26, 0.5]",
+   "zamiana": "far: [0.26, 1.5]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: od w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "over: [4, 14]",
+   "zamiana": "over: [0, 14]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: od w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "over: [4, 14]",
+   "zamiana": "over: [12, 14]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: do w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "over: [4, 14]",
+   "zamiana": "over: [4, 7]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: do w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "over: [4, 14]",
+   "zamiana": "over: [4, 42]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: odwrócone w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "back: -0.2",
+   "zamiana": "back: -0.6",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kontur: odwrócone w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "back: -0.2",
+   "zamiana": "back: 0.1",
    "oczekiwanie": "pada"
   }
  ]
