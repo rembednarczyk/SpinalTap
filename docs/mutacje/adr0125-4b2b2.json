@@ -185,7 +185,7 @@
       ]
     },
     {
-      "nazwa": "wejście zaczepki ×0,25",
+      "nazwa": "wejście zaczepki krótsze",
       "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
       "tekst": "EASE_IN = 0.2;",
       "zamiana": "EASE_IN = 0.05;",
@@ -194,7 +194,7 @@
       ]
     },
     {
-      "nazwa": "wejście zaczepki ×3",
+      "nazwa": "wejście zaczepki dłuższe",
       "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
       "tekst": "EASE_IN = 0.2;",
       "zamiana": "EASE_IN = 0.6;",
