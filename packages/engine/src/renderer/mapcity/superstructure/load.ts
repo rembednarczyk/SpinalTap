@@ -1,10 +1,10 @@
-import type { Pt } from "./frame";
-
 /**
  * What a superstructure of 2077 says of itself while it is drawn (ADR-0143, P3b): its bearing pieces with their own
  * triangles, its storeys, its light. Only a test keeps one; the game draws without it, so it costs nothing there. The
  * checks read the pieces' triangles, not what a type claims of them.
  */
+
+export type Pt = readonly [number, number, number];
 
 export type Tri = readonly [Pt, Pt, Pt];
 

@@ -4,7 +4,9 @@ import { WINDOW_STYLE } from "../facade-style";
 import { isFront } from "../facade2077/assigned";
 import { MAP_SIGN_KIND } from "../sign-plan";
 import { type Uv, face, vertex } from "../sink-ops";
-import type { Ledger } from "./load";
+import type { Ledger, Pt } from "./load";
+
+export type { Pt };
 
 /**
  * The frame a superstructure of 2077 is drawn in (ADR-0143, P3b): u along the street front from its left end, v up from
@@ -12,7 +14,6 @@ import type { Ledger } from "./load";
  * meshes: the house into the near or the far one, the glow of its light into the sign mesh. No draw call of its own.
  */
 
-export type Pt = readonly [number, number, number];
 export type Rgb = readonly [number, number, number];
 
 /** How much is drawn: all of it near on a computer, the masses with the heart's few panes on a phone, the outline from afar. */
