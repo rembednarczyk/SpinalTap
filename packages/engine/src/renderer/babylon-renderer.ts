@@ -257,7 +257,7 @@ export class BabylonRenderer implements RenderPort {
     this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null }) : null;
     if (this.lineArt) this.lineArt.geometryBuffer.renderTransparentMeshes = false;
     this.speedLines = new SpeedLines(scene, this.rig.camera);
-    this.atmosphere = new Atmosphere(scene, NIGHT_RIG);
+    this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);
     const world = options.world ?? WORLD_CHUNKS;
     this.farCity = new FarCity(scene, NIGHT_RIG, options.farCity === false ? [] : world);
     if (options.farCity === false) for (const m of this.farCity.meshes) m.setEnabled(false);

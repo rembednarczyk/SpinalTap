@@ -1,0 +1,164 @@
+import { type LightingRig, mixHex } from "./lighting";
+import { SHOP_LIGHT } from "./toon-rooms";
+
+/**
+ * The dusk of the "full power" look (ADR-0143 P1b, `?look=mrok`), compiled in with DUSK: the light makes islands. By the
+ * lamps and the shop fronts the street and the ground floors read; the floors over them, the roofs and the sky fall to
+ * near black; between the islands the paint is dim, cold and grey, and what glows keeps its colour. By day the same city
+ * under a lid of cloud. Pattern: the lighting by practicals of night films, the key light falling off up the facade.
+ *
+ * All of it hangs on the uniform `dusk` (`toon-dusk.ts`): 0 in the rooms, so an interior looks as it does without it.
+ */
+
+/** The define of every program the look changes. */
+export const DUSK = "DUSK";
+
+export const DUSK_LOOK = {
+  /** The ambient and the moon on the city at night: at the foot of a wall and up high, and where up the wall the one ends and the other begins (m). */
+  light: { street: 0.6, high: 0.3, from: 3.2, to: 9.5 },
+  /** A lamp's pool on the city at night, over today's. */
+  lamp: 1.25,
+  /** The brightest paint of a wall at night: a pastel over `luma` comes down to it, this share of the way. */
+  paint: { luma: 0.3, share: 0.8 },
+  /** The light a lit shop front throws on its wall: how much, and how far over the ground floor it reaches (m). */
+  spill: { gain: 0.75, reach: 3.2 },
+  /** Between the islands the paint greys this much, towards this cold grey, under these lumas. */
+  cold: { share: 0.4, grey: [0.88, 0.95, 1.16], from: 0.1, to: 0.34 },
+  /** Of the homes lit today this many stay lit; of them this share behind heavy curtains, letting this much light through. */
+  homes: { lit: 0.52, covered: 0.3, through: 0.3 },
+  /** A failing lamp: its share of the lit homes, how deep it dips, never fast (rad/s), and from where on it is seen to burn still (m). */
+  flicker: { share: 0.06, depth: 0.3, rates: [1.7, 0.61], gone: [40, 60] },
+  /** A character's rim against the dark: how much light, and the turn from the eye where it begins. */
+  rim: { gain: 0.42, from: 0.6 },
+  /** By day: the skylight and the sun, the grey, the glass and the gates without a lamp, and the haze. */
+  day: { sky: 0.66, sun: 0.86, grey: 0.28, glass: 0.55, haze: 0.86 },
+  /** The sky at night: the city's glow under the clouds over the roofs, the dark overhead, and how fast the one gives way to the other. */
+  sky: { glow: 1.9, overhead: 0.3, fall: 2.2 },
+  /** How far a neon tube's colour goes over to its district's. */
+  neon: 0.7,
+} as const;
+
+const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+const L = DUSK_LOOK;
+
+/** The share of today's lit homes, as GLSL. */
+export const DUSK_HOMES = `mix(1.0, ${f(L.homes.lit)}, dusk.x)`;
+/** A lamp's strength on the city, as GLSL. */
+export const DUSK_LAMP = `mix(1.0, ${f(L.lamp)}, dusk.x)`;
+
+export const DUSK_GLSL = /* glsl */ `
+#ifdef DUSK
+/** x: how much of the night's dusk there is, y: of the day's, z: of the failing lamps' flicker, w: their clock (s). */
+uniform vec4 dusk;
+
+float duskLuma(vec3 c) {
+  return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+/** The skylight (x) and the moon's or the sun's light (y) left on the city, up = 0 at the street .. 1 up high. */
+vec2 duskLight(float up) {
+  float night = mix(1.0, mix(${f(L.light.street)}, ${f(L.light.high)}, up), dusk.x);
+  return night * mix(vec2(1.0), vec2(${f(L.day.sky)}, ${f(L.day.sun)}), dusk.y);
+}
+
+/** A pastel wall's paint at night: down to a mid tone, its hue kept. */
+vec3 duskPaint(vec3 albedo) {
+  return albedo * mix(1.0, min(1.0, ${f(L.paint.luma)} / max(duskLuma(albedo), 0.001)), ${f(L.paint.share)} * dusk.x);
+}
+
+/** The painted city between the islands of light: greyer and colder the darker it is; by day greyer all over. */
+vec3 duskCold(vec3 color) {
+  float l = duskLuma(color);
+  float dark = 1.0 - smoothstep(${f(L.cold.from)}, ${f(L.cold.to)}, l);
+  color = mix(color, l * ${vec3(L.cold.grey)}, ${f(L.cold.share)} * dark * dusk.x);
+  return mix(color, vec3(l), ${f(L.day.grey)} * dusk.y);
+}
+
+/** The rim that keeps a character off the dark: over the edge of the figure turned from the eye. */
+float duskRim(float fres) {
+  return ${f(L.rim.gain)} * smoothstep(${f(L.rim.from)}, ${f(L.rim.from + 0.04)}, fres) * dusk.x;
+}
+#ifdef FACADE
+
+/** The day's panes and gates without a lamp behind them: dark holes under a dull sky. */
+float duskGlass(float glow) {
+  return mix(1.0, ${f(L.day.glass)}, dusk.y * (1.0 - glow));
+}
+
+/** 0 on the ground floor .. 1 on the upper floors and the roofs. */
+float duskUp(vec2 q, vec3 n) {
+  return abs(n.y) > 0.5 ? 1.0 : smoothstep(${f(L.light.from)}, ${f(L.light.to)}, q.y);
+}
+
+/** How bright the light of a lit home is: one behind heavy curtains lets little of it out, one with a failing lamp dips now and then. */
+float homeDim(float c, float row, float seed, float dist) {
+  float h = hash(vec2(c * 5.0 + 1.0, row * 3.0) + seed * 61.0);
+  float covered = mix(1.0, ${f(L.homes.through)}, step(h, ${f(L.homes.covered)}) * dusk.x);
+  float dip = (0.5 + 0.5 * sin(dusk.w * ${f(L.flicker.rates[0])} + h * 900.0)) * (0.5 + 0.5 * sin(dusk.w * ${f(L.flicker.rates[1])} + h * 370.0));
+  return covered * (1.0 - ${f(L.flicker.depth)} * step(${f(1 - L.flicker.share)}, h) * dip * dusk.z * (1.0 - smoothstep(${L.flicker.gone.map(f).join(", ")}, dist)));
+}
+
+#endif
+#endif
+`;
+
+/** After the facade's own functions: the light of the shop fronts. */
+export const DUSK_WALL_GLSL = /* glsl */ `
+#if defined(DUSK) && defined(FACADE)
+/** The light the shop fronts throw on the wall round them, each bay's running over into the next one's. */
+vec3 shopSpill(vec2 q, vec2 meta) {
+  float storey; float bay; float style; float shop; float seed;
+  facadeDecode(meta, storey, bay, style, shop, seed);
+  float ground = storey * 1.25;
+  float low = 1.0 - smoothstep(ground - 0.6, ground + ${f(L.spill.reach)}, q.y);
+  if (shop < 0.5 || low <= 0.0) return vec3(0.0);
+  float sb = bay * (fract(seed * 3.1) > 0.5 ? 1.0 : 2.0);
+  float x = q.x / sb - 0.5;
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 2; i++) {
+    float c = floor(x) + float(i);
+    float h = hash(vec2(c, seed * 53.0));
+    vec3 front = ${SHOP_LIGHT};
+    float open = 1.0 - step(0.8, hash(vec2(c, seed * 7.0)));
+    float share = smoothstep(0.0, 1.0, 1.0 - abs(x - c));
+    sum += front * open * share;
+  }
+  return sum * low * ${f(L.spill.gain)};
+}
+#endif
+`;
+
+/** How much brighter than today's the night sky is at the height `rise` (0 the horizon .. 1 overhead), as GLSL. */
+const skyLight = (rise: string): string => `mix(${f(L.sky.overhead)}, ${f(L.sky.glow)}, pow(1.0 - clamp(${rise}, 0.0, 1.0), ${f(L.sky.fall)}))`;
+
+/** The mist at the towers' feet is of the same sky. */
+export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
+  haze *= mix(${skyLight("vRise")}, 1.0, day);
+#endif
+`;
+
+/** The sky's part: the glow lies under the clouds over the roofs, and overhead it is near black. */
+export const DUSK_SKY_GLSL = /* glsl */ `#ifdef DUSK
+  col *= mix(1.0, ${skyLight("h")}, dusk);
+#endif
+`;
+
+export const DUSK_NEON_UNIFORMS = ["neonA", "neonB", "neonShare"];
+/** Neon in the colours of its district: \`neonA\` and \`neonB\`, whichever is nearer the tube's own hue, as bright as it was. */
+export const DUSK_NEON_GLSL = /* glsl */ `
+#ifdef DUSK
+uniform vec3 neonA;
+uniform vec3 neonB;
+uniform float neonShare;
+vec3 districtNeon(vec3 c) {
+  vec3 own = c / max(max(c.r, max(c.g, c.b)), 0.001);
+  vec3 to = length(own - neonA) < length(own - neonB) ? neonA : neonB;
+  return mix(c, to * max(c.r, max(c.g, c.b)), neonShare);
+}
+#endif
+`;
+
+/** The rig under the look's day: the haze a tone darker, for a lid of cloud lets less light into it; the night's stays. */
+export const duskRig = (rig: LightingRig, day: number): LightingRig =>
+  day <= 0 ? rig : { ...rig, fogColor: mixHex(rig.fogColor, mixHex("#000000", rig.fogColor, L.day.haze), Math.min(1, day)) };

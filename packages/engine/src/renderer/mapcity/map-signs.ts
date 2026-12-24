@@ -5,6 +5,7 @@ import { drawGlyph } from "../signage";
 import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import { markThroughAdditive } from "../../npr/light-mark";
+import { DUSK, DUSK_NEON_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, NEAR_ONLY } from "./sign-plan";
@@ -73,7 +74,7 @@ uniform float time;
 uniform float intensity;
 uniform float fogDensity;
 uniform float reduce;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${DUSK_NEON_GLSL}float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
@@ -211,6 +212,9 @@ void main(void) {
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
   } else if (kind < 3.5) {
     a = (0.6 + 0.4 * (1.0 - abs(uv.y * 2.0 - 1.0))) * hum;
+#ifdef DUSK
+    col = districtNeon(col);
+#endif
   } else {
     float acrossK = 1.0 - abs(uv.x * 2.0 - 1.0);
     float x = uv.x * 22.0;
@@ -404,13 +408,13 @@ export class MapSignMaterial {
    * `glyphSize` is the glyph atlas's side: 512 on the phone (ADR-0064), 1024 otherwise. `inked`: the look's painted ink
    * is on (ADR-0143), so the tubes mark themselves as lights for it.
    */
-  constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024, inked = false) {
+  constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024, inked = false, dusk = false) {
     const m = new ShaderMaterial("map-signs", scene, { vertexSource: VERTEX, fragmentSource: MAP_SIGNS_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2", "uv3"],
-      uniforms: ["viewProjection", "cameraPosition", "time", "intensity", "fogDensity", "reduce"],
+      uniforms: ["viewProjection", "cameraPosition", "time", "intensity", "fogDensity", "reduce", ...(dusk ? DUSK_NEON_UNIFORMS : [])],
       samplers: ["atlas", "names", "ads", "glyphs"],
       needAlphaBlending: true,
-      ...(inked ? { defines: [PAINTED_INK] } : {}),
+      ...(inked || dusk ? { defines: [...(inked ? [PAINTED_INK] : []), ...(dusk ? [DUSK] : [])] } : {}),
     });
     if (atlas) {
       m.setTexture("atlas", atlas);

@@ -1,3 +1,4 @@
+import { DUSK_MIST_GLSL, DUSK_NEON_GLSL } from "../../npr/dusk-look";
 import { BODY_GLOW } from "./skyline-bodies";
 import { TRAFFIC, TRAFFIC_GLSL } from "./skyline-life";
 
@@ -106,7 +107,7 @@ uniform float day;
 #define BODY_GLOW ${BODY_GLOW.toFixed(1)}
 ${TRAFFIC_GLSL}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-${MOONLIT_GLSL}
+${MOONLIT_GLSL}${DUSK_NEON_GLSL}
 void main(void) {
   vec3 n = normalize(vNormal);
   float seed = fract(vSeed);
@@ -161,11 +162,14 @@ void main(void) {
     col = mix(col, fogColor * 0.7, inWin * band * detail * day * 0.55);
 #endif
   }
+#ifdef DUSK
+  glow = districtNeon(glow);
+#endif
   float fog = clamp(1.0 - exp(-pow(vDist * fogDensity * 0.045, 2.0)), 0.0, 0.82);
 #ifdef MOONLIT
   // The feet stand in the mist of the sky behind them, so no tower is cut off at the horizon.
   vec3 haze = fogColor + cityGlow * pow(1.0 - clamp(vRise, 0.0, 1.0), 6.0);
-  float mist = vSeed < -0.5 ? 0.0 : mistOver(vLocal.y, vTop) * mix(${f(MOONLIT_LOOK.mist.near)}, 1.0, smoothstep(${f(MOONLIT_LOOK.mist.from)}, ${f(MOONLIT_LOOK.mist.to)}, vDist));
+${DUSK_MIST_GLSL}  float mist = vSeed < -0.5 ? 0.0 : mistOver(vLocal.y, vTop) * mix(${f(MOONLIT_LOOK.mist.near)}, 1.0, smoothstep(${f(MOONLIT_LOOK.mist.from)}, ${f(MOONLIT_LOOK.mist.to)}, vDist));
   float veil = max(fog * mix(0.7, 1.0, day), ${f(MOONLIT_LOOK.veil.share)} * smoothstep(${f(MOONLIT_LOOK.veil.from)}, ${f(MOONLIT_LOOK.veil.to)}, vDist));
   col = mix(mix(col, fogColor * mix(1.0, 1.15, day), veil), haze, mist) + glow * (1.0 - 0.6 * max(fog, veil)) * (1.0 - mist);
 #else

@@ -1,6 +1,7 @@
 import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
+import { DUSK_GLSL, DUSK_WALL_GLSL, DUSK_LAMP } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { INK_MARK_GLSL } from "./painted-ink";
@@ -204,7 +205,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -364,6 +365,9 @@ void main(void) {
   float dist = length(cameraPosition - vWorldPos);
 #ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
+#ifdef DUSK
+  albedo = duskPaint(albedo);
+#endif
 #endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
@@ -402,6 +406,19 @@ void main(void) {
 
   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
+#ifdef DUSK
+  // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
+  float lamp = 1.0;
+  if (fill <= 0.0) {
+#ifdef FACADE
+    vec2 sky = duskLight(duskUp(vUV, n));
+#else
+    vec2 sky = duskLight(0.0);
+#endif
+    lit = ambientColor * sky.x + sunColor * moon * sky.y;
+    lamp = ${DUSK_LAMP};
+  }
+#endif
   if (fill > 0.0) {
     vec3 key = normalize(v + vec3(0.0, 0.35, 0.0));
     // Wrapped: anything roughly facing the camera lands in the lit band (flat anime faces).
@@ -422,7 +439,11 @@ void main(void) {
     att *= step(clip.x, vWorldPos.x) * step(vWorldPos.x, clip.z) * step(clip.y, vWorldPos.z) * step(vWorldPos.z, clip.w);
     att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
     float ndl = max(dot(n, l), 0.0);
+#ifdef DUSK
+    lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8) * lamp;
+#else
     lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8);
+#endif
     // A face turned from the light gets no highlight of it: else a lamp over a ceiling glows
     // on its underside along the eye's line to it (G-490).
     if (g > 0.0 && ndl > 0.0) {
@@ -478,6 +499,10 @@ void main(void) {
 
   float fres = 1.0 - max(dot(n, v), 0.0);
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
+#ifdef DUSK
+  if (fill > 0.0) color += mix(rimColor, rimTint.rgb, rimTint.a) * duskRim(fres);
+  else color = duskCold(color);
+#endif
 
   if (windows > 0.5 && abs(n.y) < 0.5) {
     float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
@@ -509,8 +534,15 @@ void main(void) {
   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
   float facadeGlow;
   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
-${ROOMS_MAIN_GLSL}  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+${ROOMS_MAIN_GLSL}#ifdef DUSK
+  glass.rgb *= duskGlass(facadeGlow);
+#endif
+  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+#ifdef DUSK
+  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22, shopSpill(vUV, vUV2), dusk.x) * night * (1.0 - glass.a);
+#else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
+#endif
 #endif
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE

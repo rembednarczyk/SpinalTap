@@ -46,11 +46,11 @@ export interface BootParams {
    */
   readonly models: string | null;
   /**
-   * `?look=kreska,okna,wieze,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
-   * the ink, the rooms behind the windows, the skyline's towers and the fronts of 2077. `full` leaves the fronts out
+   * `?look=kreska,okna,wieze,mrok,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
+   * the ink, the rooms behind the windows, the skyline's towers, the dusk and the fronts of 2077. `full` leaves the fronts out
    * until P3a is accepted. Null: the player's look.
    */
-  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly facades: boolean } | null;
+  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly facades: boolean } | null;
   /**
    * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
    * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
@@ -105,8 +105,8 @@ const texturesOf = (value: string | null): CharacterTextures | null => (value ==
 const lookOf = (value: string | null): BootParams["look"] => {
   const parts = value?.split(",") ?? [];
   const on = (part: string) => parts.includes(part) || parts.includes("full");
-  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), facades: parts.includes("elewacje") };
-  return look.ink || look.rooms || look.towers || look.facades ? look : null;
+  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), facades: parts.includes("elewacje") };
+  return look.ink || look.rooms || look.towers || look.dusk || look.facades ? look : null;
 };
 
 /**

@@ -1,4 +1,5 @@
 import { STEP_NORM, normTread } from "@seki/core";
+import { DUSK_HOMES } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { HOME_LIGHT, SHOP_LIGHT } from "./toon-rooms";
 
@@ -149,12 +150,19 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     rect = max(rect * (1.0 - gate), gate * step(0.16, u) * step(u, 0.84) * step(q.y, ground * 0.8) * step(0.0, q.y));
   }
   float share = (0.34 + 0.28 * fract(seed * 7.7)) * night;
+#ifdef DUSK
+  // Fewer homes lit (ADR-0143 P1b); a church's lancets keep theirs, still and whole.
+  if (church < 0.5) share *= ${DUSK_HOMES};
+#endif
   float floorOn = step(0.22, hash(vec2(row, seed * 91.0)));
   float r = hash(vec2(c, row) + seed * 137.0);
   float lit = step(1.0 - share, r) * floorOn * step(0.5, row + church);
   vec3 litCol = ${HOME_LIGHT};
   // Curtains and a half-drawn blind in some lit windows.
   litCol *= 1.0 - 0.45 * step(0.6, hash(vec2(c * 3.0, row))) * step(0.5, u);
+#ifdef DUSK
+  if (church < 0.5) litCol *= homeDim(c, row, seed, dist);
+#endif
   float mx = abs(u - 0.5) * bay;
   float mullion = (1.0 - step(0.03, mx)) * step(style, 3.5);
   float transom = (1.0 - step(0.03 / storey, abs(fy - 0.66))) * step(style, 1.5);

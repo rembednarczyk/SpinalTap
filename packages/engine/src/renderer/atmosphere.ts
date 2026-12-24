@@ -1,4 +1,5 @@
 import { Color3, Color4, Constants, DynamicTexture, type Mesh, MeshBuilder, MeshClass, ParticleSystem, type Scene, ShaderMaterial, Vector3 } from "../babylon";
+import { DUSK, DUSK_SKY_GLSL } from "../npr/dusk-look";
 import { type LightingRig, mixHex } from "../npr/lighting";
 import { STREET_FIELD_GLSL, WATER_GLSL } from "../npr/water-mask";
 
@@ -63,7 +64,7 @@ export const lightningFlash = (t: number, strength: number, reduced: boolean): n
 };
 
 /** Night sky over a lit city: dark zenith, warm-teal city glow at the horizon, under-lit cloud banks. */
-const SKY_FRAGMENT = /* glsl */ `
+export const SKY_FRAGMENT = /* glsl */ `
 precision highp float;
 varying vec3 vDir;
 uniform vec3 zenith;
@@ -75,6 +76,10 @@ uniform float flash;
 /** The cloud banks' thresholds on their noise (ADR-0112, \`cloudBanks\`): lower, more of the sky is cloud. */
 uniform float coverLo;
 uniform float coverHi;
+#ifdef DUSK
+/** How much of the night's dusk there is (ADR-0143 P1b). */
+uniform float dusk;
+#endif
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p);
@@ -99,7 +104,7 @@ void main(void) {
   float c = smoothstep(coverLo, coverHi, fbm(uv + vec2(${CLOUD_UV_OFFSET.map((v) => v.toFixed(2)).join(", ")})));
   float lit = pow(1.0 - clamp(h, 0.0, 1.0), 2.0);
   col = mix(col, cloudLit * (0.7 + 0.3 * lit), c * smoothstep(0.04, 0.25, h) * 0.9);
-  col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
+${DUSK_SKY_GLSL}  col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -239,6 +244,8 @@ export class Atmosphere {
   constructor(
     private readonly scene: Scene,
     rig: LightingRig,
+    /** The dusk of the trial look (ADR-0143 P1b) is compiled into the sky. */
+    private readonly dusk = false,
   ) {
     this.buildSky(rig);
   }
@@ -296,6 +303,7 @@ export class Atmosphere {
     const t = Math.max(0, Math.min(1, daylight));
     this.sky?.setColor3("zenith", Color3.FromHexString(mixHex(NIGHT_ZENITH, DAY_ZENITH, t)));
     this.sky?.setColor3("horizon", Color3.FromHexString(rig.fogColor));
+    if (this.dusk) this.sky?.setFloat("dusk", 1 - t);
     this.daylight = t;
     this.sky?.setColor3("cloudLit", Color3.FromHexString(cloudColour(t, this.cloud)));
   }
@@ -376,8 +384,10 @@ export class Atmosphere {
     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
       attributes: ["position"],
-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi"],
+      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["dusk"] : [])],
+      ...(this.dusk ? { defines: [DUSK] } : {}),
     });
+    if (this.dusk) m.setFloat("dusk", 1);
     m.setColor3("zenith", Color3.FromHexString(NIGHT_ZENITH));
     m.setColor3("horizon", Color3.FromHexString(rig.fogColor));
     m.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));

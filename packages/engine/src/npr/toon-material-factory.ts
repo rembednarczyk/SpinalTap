@@ -3,6 +3,7 @@ import type { ToonPreset } from "./presets";
 import { ditherOf } from "./body-dither";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
+import { DUSK } from "./dusk-look";
 import { type CityLook, TODAY_LOOK } from "./city-look";
 import { PAINTED_INK } from "./painted-ink";
 import { ROOMS } from "./toon-rooms";
@@ -47,6 +48,7 @@ const UNIFORMS = [
   "leggings",
   "leggingsTop",
   "leggingsBare",
+  "dusk",
 ];
 
 const SAMPLERS = ["shadowSampler", "shadowMovingSampler", "baseSampler"];
@@ -108,6 +110,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(env ? ["ENV_REFLECT"] : []),
         ...(detail ? ["DETAIL"] : []),
         ...(look.ink ? [PAINTED_INK] : []),
+        ...(look.dusk ? [DUSK] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",

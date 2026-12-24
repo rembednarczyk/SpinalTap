@@ -18,7 +18,7 @@ import { preprocess } from "./glsl-functions";
 
 /** How the trial look of the city (ADR-0143, `?look=`) gets from the renderer's options to its programs, without a browser. */
 
-const FULL = { ink: true, rooms: true, towers: true, facades: true };
+const FULL = { ink: true, rooms: true, towers: true, facades: true, dusk: true };
 type Quality = NonNullable<Stage["options"]["quality"]>;
 const definesOf = (m: ShaderMaterial): readonly string[] => m.options.defines;
 /** What the renderer made of the look: the defines of each program it draws the city with. */

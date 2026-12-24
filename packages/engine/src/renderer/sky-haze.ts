@@ -20,6 +20,11 @@ export class SkyHaze {
     return this.indoor ? CLEAR_AIR : this.current;
   }
 
+  /** Under a roof without a light of its own (the metro car). */
+  get inside(): boolean {
+    return this.indoor;
+  }
+
   /** Under a roof (the metro car) or out under the sky again; relights on a change. */
   setIndoor(on: boolean): void {
     if (on === this.indoor) return;

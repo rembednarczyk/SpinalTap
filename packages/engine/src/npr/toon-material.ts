@@ -8,6 +8,7 @@ import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
 import { type Leggings, createToonMaterial } from "./toon-material-factory";
 import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
+import { ToonDusk } from "./toon-dusk";
 import { ToonWetGround } from "./toon-wet-ground";
 
 export type { CityLook } from "./city-look";
@@ -58,6 +59,8 @@ export class ToonMaterials {
   private readonly look: ToonSceneUniforms;
   /** Wet street tint and the lamps it mirrors (ADR-0084). */
   readonly wet = new ToonWetGround(this.materials);
+  /** The dusk of the trial look (ADR-0143 P1b). */
+  readonly dusk: ToonDusk;
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
@@ -74,6 +77,7 @@ export class ToonMaterials {
   ) {
     this.cityLook = shownLook(look, lineArt);
     this.look = new ToonSceneUniforms(rig);
+    this.dusk = new ToonDusk(this.cityLook.dusk);
     this.detail = new DetailTextures(scene);
     this.detail.setSwap((sampler, tex) => {
       for (const m of this.detailed) m.setTexture(sampler, tex);
@@ -203,6 +207,7 @@ export class ToonMaterials {
       this.look.applyFlash(m);
       this.look.applyRimTint(m);
       this.wet.apply(key, m);
+      this.dusk.apply(m);
     }
     return m;
   }
