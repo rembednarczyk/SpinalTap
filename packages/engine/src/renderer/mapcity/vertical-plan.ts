@@ -290,7 +290,7 @@ const rooftop = (sink: MeshSink, f: FacadeFrame, t: StackTier, rand: () => numbe
 };
 
 /** The least side of a roof that takes the big dish (m): its deck is 2.3 x 2.6 m, with room round it. */
-const BIG_DISH_ROOF = 8;
+export const BIG_DISH_ROOF = 8;
 /** The dish's spots by each edge of the roof, its deck inside the edge and clear of the fixed gear (`dish-roof`, `antenna`, `pipe-corner`). */
 const DISH_SPOTS: readonly (readonly [number, number])[] = [
   [0.18, 0.62],
