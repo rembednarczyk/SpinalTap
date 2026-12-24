@@ -87,7 +87,7 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 4. **Strzelec bez amunicji** bije lewą pięścią, prawa trzyma broń. NPC w walce celuje cały czas (`aim` = 1), a cios skręca tułów o 52-72 stopnie, więc na czas ciosu broń schodzi do niskiej gotowości i wraca do celu z jego końcem. Przerwane przeładowanie kończy się na ekranie w 0,25 s.
 5. **Tłum z daleka** (`crowd-pose`) bez zmian: mieszkańcy tłumu nie biją, a walczący NPC jest zawsze pełną postacią.
 6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu.
-7. **Przed 4b2b2 (G-2051).** Postawa „Fight Idle” wisi: kostki 18 cm nad ziemią, a u mężczyzn klip stania pod nią dokłada przechył w bok. Cios stoi na ziemi, więc osiłek skakałby między nimi.
+7. **Postawy na ziemi (G-2035, G-2051, G-2052, 23.12).** Mężczyźni stoją w klipach zwróconych do przodu, a biodra klipów stania są liczone od pozy stojącej (`hipsFrom: "stand"`). Niższa stopa stoi na ziemi po wszystkich warstwach (`clips/ground.ts`), a klip całego ciała i postawa walki zajmują miejsce klipu stania, zamiast się z nim sumować. Pięściarz stoi bokiem, klatka 39-51 stopni od celu, głowa na nim. Kucając z postawy, biodra idą od jej wysokości do pełnego kucnięcia razem z kucaniem, a różnicę długości nóg biorą kolana (`crouchStance`), więc postać nie podskakuje. Za niską osłoną (ADR-0129) klipy są obrócone tak, że klatka patrzy na osłonę, głowa patrzy przed siebie, biodra są na wysokości pełnego kucnięcia, a stopy leżą płasko na ziemi (`plantFeet`, a `levelToes` zadziera palce w kostce o pochylenie podudzia, bo stopa modelu jest na nim sztywna). Z karabinem klip stania skręca klatkę najwyżej o 0,5 rad ponad skręt chwytu. Cios przerwany ogłuszeniem gaśnie z ostatniej pozy (`cut-blow.ts`): 0,1 s, dłużej tylko, gdy staw szedłby szybciej niż 8,4 m/s (strzelec i kopnięcie do 0,18 s). Tabela ciała po obu PR-ach +16,6 KB, palce 14 975 B po gzip.
 
 ## Dane do budowy (22.12)
 
@@ -99,7 +99,7 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 ### Etapy, które zostały
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
 |---|---|---|---|---|
-| 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | postawa na ziemi (wyżej, p. 7) | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
+| 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | zrobione (wyżej, p. 7) | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
 
 Klip „Taunt” jest już w tabeli, więc 4b2b2 nie potrzebuje plików źródłowych.
 
