@@ -5,7 +5,7 @@ import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
- * A blow or a kick cut short by a stagger (G-2052). The stagger ends the swing at once, and with it
+ * A blow, a kick or a thug's challenge (ADR-0125 4b2b2) cut short by a stagger (G-2052). The stagger ends the swing at once, and with it
  * went all of its clip in one frame: the fist, the foot and the head jumped up to 1.4 m. The figure
  * goes on from the pose it was last shown in to the staggered one instead.
  */
@@ -61,7 +61,7 @@ const jointsOf = (rig: CharacterRig): Vector3[] => {
 };
 
 interface CutState {
-  /** The figure as last shown in a swing; null without one. */
+  /** The figure as last shown in a swing or a challenge; null without one. */
   swung: Pose | null;
   /** The pose a cut swing left, how long ago, how much of it still shows and where the joints were last shown. */
   cut: { readonly pose: Pose; t: number; w: number; shown: Vector3[] } | null;
@@ -98,19 +98,24 @@ const stepCut = (rig: CharacterRig, cut: NonNullable<CutState["cut"]>, dt: numbe
   cut.shown = jointsOf(rig);
 };
 
+/** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
+export const easeFromHere = (rig: CharacterRig): void => {
+  states.set(rig, { swung: null, cut: { pose: poseOf(rig), t: 0, w: 1, shown: jointsOf(rig) } });
+};
+
 /**
- * After all of the frame's poses: keeps the figure's pose while it swings, and once a stagger cut the
- * swing gives way from it. Returns how far the body went sideways, for the caller to keep track of.
+ * After all of the frame's poses: keeps the figure's pose while it is `busy` (it swings or taunts), and
+ * once a stagger cut that it gives way from it. Returns how far the body went sideways, for the caller to keep track of.
  */
-export const easeCutBlow = (rig: CharacterRig, dt: number): number => {
+export const easeCutBlow = (rig: CharacterRig, dt: number, busy: boolean): number => {
   let s = states.get(rig);
   if (!s) {
-    if (!rig.swing) return 0;
+    if (!busy) return 0;
     states.set(rig, (s = { swung: null, cut: null }));
   }
   if (rig.dying !== null) s.swung = s.cut = null;
   const x = rig.body.position.x;
-  if (s.swung && !rig.swing && rig.stagger > 0) {
+  if (s.swung && !busy && rig.stagger > 0) {
     const own = poseOf(rig);
     layCut(rig, own, s.swung, 1);
     s.cut = { pose: s.swung, t: 0, w: 1, shown: jointsOf(rig) };
@@ -120,6 +125,6 @@ export const easeCutBlow = (rig: CharacterRig, dt: number): number => {
     stepCut(rig, s.cut, dt);
     if (s.cut.w <= 0) s.cut = null;
   }
-  s.swung = rig.swing ? poseOf(rig) : null;
+  s.swung = busy ? poseOf(rig) : null;
   return rig.body.position.x - x;
 };
