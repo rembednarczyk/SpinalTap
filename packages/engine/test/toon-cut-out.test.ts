@@ -6,6 +6,7 @@ import { CUT_EDGE } from "../src/npr/cut-outs";
 import { LineArt } from "../src/npr/line-art";
 import { ToonMaterials, type ImportedMaterialOptions } from "../src/npr/toon-material";
 import { ShadowMaps } from "../src/npr/shadow-maps";
+import { ShadowSquare } from "../src/npr/shadow-square";
 import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "../src/npr/shadow-depth-shader";
 import { TOON_VERTEX } from "../src/npr/toon-shader";
 import { geometryBufferPass, outlinePass } from "../src/renderer/pass-warmup";
@@ -143,7 +144,7 @@ describe("cut-out texels of the characters (G-493)", () => {
 
   it("lets the moon through the holes: a cut-out caster's depth is tested by the texture it wears now", () => {
     const { scene, texture, mesh } = stage();
-    const maps = new ShadowMaps(scene, 16, scene.activeCamera!);
+    const maps = new ShadowMaps(scene, 16, scene.activeCamera!, new ShadowSquare(Vector3.Right(), Vector3.Up()));
     const cut = mesh({ alphaTest: true });
     const whole = mesh({});
     for (const m of [cut, whole]) maps.addMoving(m);
@@ -169,7 +170,7 @@ describe("cut-out texels of the characters (G-493)", () => {
 
   it("casts each figure's shadow in its own pose: two cut-out casters, drawn one after the other by one material", () => {
     const { scene, mesh } = stage();
-    const maps = new ShadowMaps(scene, 16, scene.activeCamera!);
+    const maps = new ShadowMaps(scene, 16, scene.activeCamera!, new ShadowSquare(Vector3.Right(), Vector3.Up()));
     const figures = [1, 2].map((x) => {
       const m = mesh({ alphaTest: true });
       const n = m.getTotalVertices();

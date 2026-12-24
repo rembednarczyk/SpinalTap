@@ -7,6 +7,7 @@ import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
+import { castAsFigure } from "../npr/shadow-square";
 import type { ToonMaterials } from "../npr/toon-material";
 import { aimLook, updateAimTurn } from "./aim-point";
 import { CharacterDeaths } from "./character-deaths";
@@ -263,6 +264,8 @@ export class CharacterViews implements FxActors {
       view.kind === "npc" && view.preset === "civilian"
         ? buildCivilian(this.deps.scene, this.deps.materials, name, view.umbrella !== false)
         : builderOf(view)(this.deps.scene, this.deps.materials, name);
+    // Out of the shadow's square it is not drawn there, but on a ragdoll, away from its root.
+    castAsFigure(rig.root, () => this.ragdolls.modeOf(rig) !== null);
     for (const m of rig.meshes) this.deps.shadow.addCaster(m);
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);
     const model = modelChoiceOf(view);

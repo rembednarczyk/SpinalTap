@@ -1,5 +1,6 @@
 import { type AbstractMesh, BindBonesParameters, type Camera, Color4, Constants, RenderTargetTexture, type Scene, ShaderMaterial } from "../babylon";
 import { SHADOW_DEPTH_FRAGMENT, SHADOW_DEPTH_VERTEX } from "./shadow-depth-shader";
+import type { ShadowSquare } from "./shadow-square";
 
 /**
  * Frames the square must stay put before the statics are kept. Walking moves it nearly every
@@ -14,7 +15,8 @@ export const SETTLE_FRAMES = 3;
  * caster each frame and `moving` stays clear. Once it has stood `SETTLE_FRAMES`, `statics` is drawn
  * once with the static casters alone (the merged proxy and the fixed meshes) and kept; only
  * `moving` (characters, cars) redraws each frame. A static caster built, released, shown or hidden,
- * or a moved square, draws the statics again.
+ * or a moved square, draws the statics again. Both maps leave out the figures wholly out of the
+ * square (`ShadowSquare`): walking, the moving casters are in `statics`, standing in `moving`.
  */
 export class ShadowMaps {
   readonly statics: RenderTargetTexture;
@@ -29,10 +31,14 @@ export class ShadowMaps {
   private still = 0;
   /** Kept statics not drawn since they were laid out or changed: the next frame draws them. */
   private pending = false;
+  /** What each map drew in its last frame, after the square left its meshes out. */
+  private readonly drawn = { statics: [] as AbstractMesh[], moving: [] as AbstractMesh[] };
 
-  constructor(scene: Scene, size: number, camera: Camera) {
+  constructor(scene: Scene, size: number, camera: Camera, square: ShadowSquare) {
     this.statics = depthMap("moon-shadow", scene, size, camera);
     this.moving = depthMap("moon-shadow-moving", scene, size, camera);
+    this.statics.getCustomRenderList = (_face, list) => square.within(list, this.drawn.statics);
+    this.moving.getCustomRenderList = (_face, list) => square.within(list, this.drawn.moving);
     // One depth buffer for both: each pass clears it, and they never draw at once.
     if (this.statics.renderTarget && this.moving.renderTarget) this.statics.renderTarget.shareDepth(this.moving.renderTarget);
     const depth = { vertexSource: SHADOW_DEPTH_VERTEX, fragmentSource: SHADOW_DEPTH_FRAGMENT };
@@ -101,9 +107,9 @@ export class ShadowMaps {
     } else if (!this.split && ++this.still >= SETTLE_FRAMES) this.layout(true);
   }
 
-  /** Meshes the shadow draws per frame: the kept statics are not among them. */
+  /** Meshes the shadow drew in the last frame, the figures out of the square left out; the kept statics are not among them. */
   get passMeshes(): number {
-    return this.casters.length + (this.split ? 0 : this.fixed.length + (this.proxy ? 1 : 0));
+    return (this.split ? this.drawn.moving : this.drawn.statics).length;
   }
 
   /** Statics kept between frames (only the moving casters redraw). */
