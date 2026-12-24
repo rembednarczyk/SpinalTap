@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { lamplit } from "../src/renderer/mapcity/superstructure/glow";
+import type { SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
+import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { EXTREMES, built, extent, extreme, houses } from "./superstructure-kinds";
 
 /**
@@ -75,6 +77,18 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
       boards[type] = type === "jarzmo" ? Math.abs(corners[0]![0] - board[0]!) : corners[0]![2] - board[5]!;
     }
     for (const [type, off] of Object.entries(boards)) expect(off, type).toBeCloseTo(0.08, 3);
+  });
+
+  it("spring an aqueduct's arches as low as their half width, on a wider front no lower than 2.95 m under their crown", () => {
+    const foot = (front: number): number => {
+      const draw = (fr: SuperFrame): void => akwedukt.draw(fr, superColors("akwedukt", "#d7b289", "#ff7a2f", "#ffbe6a"), { rise: 18, bay: 2.9, depth: 8, span: [0.6, front - 0.6] });
+      return extent(extreme({ name: "aqueduct", rise: 18, front, deep: 12, draw }, "full"), "arch")[2]!;
+    };
+    const crown = 18 * 0.4 - 0.3;
+    // Three bays between piers a metre wide: a middle arch of 5.8 m, then one of 7.1.
+    expect(crown - foot(21.6)).toBeCloseTo(2.9, 1);
+    expect(crown - foot(21.6)).toBeLessThan(2.95);
+    expect(crown - foot(25.6)).toBeCloseTo(2.95, 2);
   });
 
   it("shade a heart's pane down to its floor, never past 0.35 of the way back up to its lamp", () => {
