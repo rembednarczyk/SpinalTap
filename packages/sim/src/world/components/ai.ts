@@ -87,7 +87,10 @@ export interface GangerAi {
    * alarm as the rest of a search is. Saved.
    */
   search?: number;
-  /** Seconds the player has been out of its sight while alerted. Saved (`EntitySnapshot.lost`, since v11). */
+  /**
+   * Seconds the player has been out of its sight while alerted. Below zero, unalerted: the way it
+   * faced before it looked around, to turn back to (`keepFacing`, G-2079). Saved (`EntitySnapshot.lost`, since v11).
+   */
   lost?: number;
   /**
    * Pinned in the world while its chunk sleeps (G-188): seconds it has spent outside every loaded

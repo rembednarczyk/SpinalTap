@@ -46,6 +46,9 @@ export interface StreetPropsStats {
 /** A block starts baking this far before it comes near (m), so its detail is ready when it does. */
 const PREFETCH = 40;
 
+/** A near block draws its detail once that is baked, its far mesh till then. */
+const isDetailed = (b: PropBlock): boolean => b.band === "near" && b.baked;
+
 const distance = (eye: Vec3, b: Box2): number => Math.hypot(distanceToBox(eye.x, eye.z, b), Math.max(eye.y - 2, 0));
 
 /**
@@ -67,7 +70,6 @@ export class StreetProps {
   private readonly poles: PropPoles;
   private readonly bake: PropBakeDeps;
   private readonly lod: PropLod;
-  private drawn: Record<string, number> = {};
   private waitingBlocks = 0;
   private readonly now: () => number;
   /** When the last frame updated the blocks (ms, `now`): the frame's length sets its bake's budget. */
@@ -221,19 +223,16 @@ export class StreetProps {
     }
     this.bakeDue(due, whole ? Infinity : frameSlice(frame));
     let waiting = 0;
-    const drawn: Record<string, number> = {};
     for (const block of this.blocks.values()) {
       if (block.band === "near" && !block.baked) waiting += 1;
-      const detailed = block.band === "near" && block.baked;
+      const detailed = isDetailed(block);
       block.near?.setEnabled(detailed);
       if (detailed) block.lod?.show(eye);
       // The far mesh stands in for a near block until its detail is baked.
       block.far?.setEnabled(block.band === "far" || (block.band === "near" && !block.baked));
-      if (detailed) for (const list of block.pieces.values()) for (const p of list) drawn[p.prop] = (drawn[p.prop] ?? 0) + 1;
     }
     this.halos.show(eye);
     this.waitingBlocks = waiting;
-    this.drawn = drawn;
   }
 
   /**
@@ -287,7 +286,9 @@ export class StreetProps {
     this.halos.setDaylight(day);
   }
 
+  /** Counted when asked (debug, tests), not in every frame: the pieces drawn in detail are those of the detailed blocks (ADR-0079). */
   get stats(): StreetPropsStats {
+    const drawn: Record<string, number> = {};
     let pieces = 0;
     let groups = 0;
     let far = 0;
@@ -295,8 +296,9 @@ export class StreetProps {
       for (const l of b.pieces.values()) pieces += l.length;
       if (b.near?.isEnabled()) groups++;
       if (b.far?.isEnabled()) far++;
+      if (isDetailed(b)) for (const l of b.pieces.values()) for (const p of l) drawn[p.prop] = (drawn[p.prop] ?? 0) + 1;
     }
-    return { pieces, cells: this.blocks.size, drawn: { ...this.drawn }, groups, far };
+    return { pieces, cells: this.blocks.size, drawn, groups, far };
   }
 
   /** Every mesh built (debug and tests). */

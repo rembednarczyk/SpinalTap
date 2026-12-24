@@ -7,7 +7,7 @@ import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
 import { atCarDoor, onCallCrew } from "../../world/police-crew";
 import { followSchedule } from "../../world/schedule";
-import { SEARCH_PERIOD, SEARCH_SWEEP, looksOnTheSpot, sweepAnew, sweepOnTheSpot } from "../../world/look-around";
+import { SEARCH_PERIOD, SEARCH_SWEEP, keepFacing, keptFacing, looksOnTheSpot, sweepAnew, sweepOnTheSpot } from "../../world/look-around";
 import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
 import { SIM_HZ } from "../../step-rate";
@@ -17,7 +17,7 @@ import { GANGER_TREE } from "./ganger-tree";
 import { routePose } from "./route";
 import { GANGER_SPEED, GangerWalk } from "./ganger-walk";
 import { advanceChasePlans } from "./chase-plan";
-import { MELEE_REACH_Y, attack, faceTowards } from "./ganger-fight";
+import { MELEE_REACH_Y, attack, faceTowards, turnTowards } from "./ganger-fight";
 import { punchesBareHanded } from "../../world/bare-fists";
 import { burstShot, sidestep } from "./ganger-tactic";
 import { spreadOut, takeToken } from "./ganger-tokens";
@@ -61,6 +61,8 @@ class GangerAgent {
   self: Ganger | null = null;
   /** Local time scale (the player's overdrive slows gangers down). */
   timeScale = 1;
+  /** Seconds this step took off its search (`track`). */
+  searched = 0;
   seen: Perception = { player: null, distance: Infinity, visible: false, glimpsed: false };
   target: VictimPerception = NO_VICTIM;
   /** Presentation memory only: the warning cue fires once per ganger, it never feeds back into the state. */
@@ -93,33 +95,44 @@ class GangerAgent {
   HasLead = (): boolean => !!this.self?.ai.lastKnown;
 
   /**
-   * Looks around where it stands, told of no way to look (a shot heard, a hit, G-2066): about the way
-   * it faced. Half seeing her, it keeps its eyes on her, as one at its post does (`HoldPosition`).
+   * Half seeing her on its way to a lead or looking around, it stops and keeps its eyes on her, as
+   * one at its post does (`HoldPosition`, G-2078): walking on or sweeping, it lost her again before
+   * it was sure. Losing her, it goes on with the lead, for the whole sweeps it had left.
    */
-  private lookOnTheSpot(self: Ganger, ctx: SimContext): void {
-    if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {
-      faceTowards(this, this.seen.player);
-      sweepAnew(self);
-    } else sweepOnTheSpot(self, ctx.dt * this.timeScale);
+  private eyesOnHer(self: Ganger): boolean {
+    const { player, glimpsed } = this.seen;
+    if (!player || !glimpsed || (self.ai.suspicion ?? 0) <= 0) return false;
+    self.velocity = { x: 0, y: 0, z: 0 };
+    keepFacing(self, (self.ai.search ?? 0) + this.searched);
+    faceTowards(this, player);
+    if ((self.ai.search ?? 0) > 0) sweepAnew(self);
+    return true;
   }
 
-  /** Walks to the lead and looks around there; the search running out sends it back to its post. */
+  /**
+   * Walks to the lead and looks around there (told of no way to look, a shot heard or a hit, about
+   * the way it faced, G-2066); the search running out sends it back to its post.
+   */
   Investigate = (): State => {
     const { self, ctx } = this;
     const lead = self?.ai.lastKnown;
     if (!self || !ctx || !lead) return State.FAILED;
+    if (this.eyesOnHer(self)) return State.SUCCEEDED;
     // One that keeps to its floor (G-929) looks round towards a lead off it where it stands, and no further.
     if (self.ai.keepsFloor && (self.ai.search ?? 0) <= 0 && Math.abs(lead.y - self.position.y) >= LEVEL_GAP) self.ai.search = SEARCH_SECONDS;
     if ((self.ai.search ?? 0) > 0) {
       self.velocity = { x: 0, y: 0, z: 0 };
       if (looksOnTheSpot(self)) {
-        this.lookOnTheSpot(self, ctx);
+        sweepOnTheSpot(self, this.searched);
         return State.SUCCEEDED;
       }
       // Looks around, centred on the way it came (from its post towards the lead).
       const home = self.ai.home;
       const base = Math.atan2(lead.x - home.x, lead.z - home.z);
-      self.yaw = base + SEARCH_SWEEP * Math.sin((2 * Math.PI * ctx.tick * ctx.dt) / SEARCH_PERIOD);
+      const yaw = base + SEARCH_SWEEP * Math.sin((2 * Math.PI * ctx.tick * ctx.dt) / SEARCH_PERIOD);
+      // Come from having its eyes on her it turns back to the sweep (slower than it can turn), not in one step.
+      if ((self.ai.search ?? 0) < SEARCH_SECONDS) turnTowards({ self, ctx, timeScale: 1 }, yaw);
+      else self.yaw = yaw;
       return State.SUCCEEDED;
     }
     this.walk.pursueTo(lead);
@@ -236,6 +249,14 @@ class GangerAgent {
     return State.SUCCEEDED;
   };
 
+  /** At its post with nothing left to look at: back to the way it faced before it looked around (G-2079). */
+  private turnBack(self: Ganger): void {
+    const yaw = keptFacing(self);
+    if (yaw === null) return;
+    turnTowards(this, yaw);
+    if (Math.cos(self.yaw - yaw) > 1 - 1e-12) self.ai.lost = 0;
+  }
+
   /**
    * Holds its post, or walks its daily plan (a night patrol) when it has one. A guard on watch
    * looks around its post. One that half saw something stops and turns towards it instead
@@ -260,7 +281,10 @@ class GangerAgent {
     }
     const d = Math.hypot(self.ai.home.x - self.position.x, self.ai.home.z - self.position.z);
     if (d > 0.3) this.walk.walkTo(self.ai.home);
-    else self.velocity = { x: 0, y: 0, z: 0 };
+    else {
+      self.velocity = { x: 0, y: 0, z: 0 };
+      this.turnBack(self);
+    }
     const watch = self.ai.watch;
     if (watch && ctx && d <= 0.3) self.yaw = watch.yaw + WATCH_SWEEP * Math.sin((2 * Math.PI * ctx.tick * ctx.dt) / (watch.period ?? WATCH_PERIOD) + watch.phase);
     return State.SUCCEEDED;
@@ -309,6 +333,8 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
     const knock = knockbackVelocity(g);
     g.velocity = { x: knock.x, y: 0, z: knock.z };
     if (g.combatant) g.combatant.engaged = m.stagger === 0;
+    // Looking around on the spot waits with the tree: swept no further, its seconds are given back (G-2069).
+    if (looksOnTheSpot(g)) g.ai.search = (g.ai.search ?? 0) + agent.searched;
     agent.walk.walking = false;
     agent.walk.checkProgress();
     return;
@@ -355,7 +381,7 @@ export const createGangerAiSystem = (): System => {
         }
         const brain = brainOf(trees, g);
         const seen = perceivePlayer(ctx, g, player, { reputation, heat }, timeScale);
-        track(ctx, g, player, seen.visible, ctx.dt * timeScale);
+        brain.agent.searched = track(ctx, g, player, seen.visible, ctx.dt * timeScale);
         const victim = g.ai.victim ? (victims.get(g.ai.victim) ?? null) : null;
         think(ctx, g, brain, seen, victim ? perceiveVictim(ctx, g, victim) : NO_VICTIM, timeScale);
       }

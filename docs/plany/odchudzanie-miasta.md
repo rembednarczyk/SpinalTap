@@ -13,6 +13,8 @@
 
 Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny bez karty. Wywołanie w cieniu to ok. 27 µs, w buforze geometrii 14 µs (telefon).
 
+**Pomiar odniesienia z 0a: 24.12, 29,5 ms** (ADR-0079, „Drugi pomiar”). Etapy 1 i 2 (#2061, #2065) wolno scalać, potem trzeci pomiar. Rezerwa 6 odpada (0,06 ms).
+
 **Kolejność:** 1–3 pisać równolegle z 0, scalać po pomiarze telefonu z 0a (punkt odniesienia).
 
 **Każdy PR:** `npr-perf` w progu, złoty hash bez zmian, tyle samo ludzi i aut. Te migawki nie mają modeli postaci, więc etap 2 wymaga też 0c.
@@ -45,6 +47,11 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Limit: nowa scena `rynek-modele` w `e2e/models.spec.ts` (adres użytkownika bez `koszt`), 335 wywołań w `perf-budgets.json`.
 - Telefon: „cień” z ok. 3,5 do 2,4 ms.
 
+- **Zrobione (24.12):** `rynek-modele` 449 → 366 wywołań (cień 129 → 46, bufor geometrii 125 bez zmian), limit 378. Trzy kadry: 0 pikseli wycinka ponad próg 0,2 i ponad 0,1 najwyżej 0,0012%.
+- Właściciela siatki podają jej rodzice (`npr/shadow-square.ts`), bez powtórnego `addCaster`. Zapas 3 m: najdalszy zmierzony wierzchołek 2,24 m od korzenia.
+- Przy okazji: skóra twarzy w cieniu brała kości pierwszej postaci na liście (jak G-974). Po filtrze lista zmienia się w marszu, więc kości wiążą się dla każdej siatki.
+- Telefonu nie zmierzono.
+
 ## Etap 3. Strumień kafli: 0,3–0,7 ms na postoju
 `sim/src/content/lublin/{tiles,tile-registry,traffic-layers}.ts`
 - Co: pamiętać **tylko wyniki `wanted`**, trzy osobno: treść, ruch do wczytania, ruch do zwolnienia (`whole`). Dziś na klatkę treść liczy się 5 razy, ruch 3.
@@ -58,6 +65,12 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Kadr liczyć dla drona **ze snopem i plamą światła**. Wychodzącego zwinąć raz, inaczej zostanie stary obraz.
 - Podstawa: zmierzone 21% reszty, zysk z kodu. Ryzyko: małe.
 - Test: dron ze światłem poza kadrem 0 wierzchołków; nad kadrem, świecący w kadr, rysowany; wchodzący w tej samej klatce. Telefon: „drony”, „auta”, „inne”.
+
+- **Zrobione (24.12):** w Node, na Rynku, mediana par: drony 0,36 → 0,09 ms (w miejscach 13–20 dronów, w kadrze średnio 5–7), meble 0,21 → 0,007 ms (co klatkę liczyło się 4994 sztuk). Na kartę z dronów 1158 → 50–95 KB na klatkę.
+- Kadr pyta sama scena, tymi płaszczyznami, którymi rysuje, więc dron wchodzący jest od razu. Pule światła reflektora liczą się też poza kadrem, bo od nich zależy światło sceny.
+- Auta: zaparkowane w mieście (648) mają jeden bufor, ok. 100 MB. Dotąd szedł cały, gdy choć jedno auto zmieniło wersję na bliską albo daleką: w marszu 2 razy na sekundę, w jeździe 4 razy. Teraz idzie zakres tego auta. Marsz Krakowskim Przedmieściem: najwolniejszy 1% klatek od 22,9 → 3,2 ms, w jeździe 27,4 → 1,7 ms. Na postoju bez zmian (nic się nie wysyłało).
+- Unoszące się radiowozy Tessen nie są „zaparkowane”, jadą w buforze aut jadących. Tam wysyłane są zakresy, ale przeliczanie zostało: 20 aut blisko kamery to 1,9 ms przed i po. W pozycji „auta” na postoju telefon może więc nie pokazać zysku.
+- Telefonu nie zmierzono.
 
 ## Etap 5. Bufor geometrii do 70 m: 0,1–0,3 ms
 - Co: pomijać siatki, których najbliższa **głębokość wzdłuż osi kamery** przekracza 70 m (`npr/line-art.ts`), nie dla `?look=kreska`.

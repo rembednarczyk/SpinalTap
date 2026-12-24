@@ -7,6 +7,7 @@ import { type CharacterRig, animateRig, buildHeroine } from "../src/renderer/cha
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import { kneelSetOf } from "../src/renderer/clips/crouch-clips";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { toes } from "./stance-rig";
 
 /*
  * ADR-0090 point 15: crouched still, a figure goes down on one knee as in the rifle pack's clips,
@@ -87,11 +88,11 @@ describe.each([
     // One knee lower than the other, as in a kneel (the procedural crouch keeps them level).
     expect(Math.abs(knee(r.kneeL) - knee(r.kneeR))).toBeGreaterThan(0.08);
     // On the ground: the foot in front stands where a standing foot does (within 6 cm), the knee behind
-    // is down by the ground, and the foot behind it no higher than a toe's height.
+    // is down by the ground, and the foot behind it stands up on its toes, straight on the shin (G-2061).
     const [front, back] = knee(r.kneeL) > knee(r.kneeR) ? [r.kneeL, r.kneeR] : [r.kneeR, r.kneeL];
     expect(Math.abs(ankle(r, front).y - ankleStand), "front foot").toBeLessThan(0.06);
     expect(knee(back), "back knee").toBeLessThan(0.15);
-    expect(ankle(r, back).y - ankleStand, "back foot").toBeLessThan(0.08);
+    expect(Math.abs(toes(r)[back === r.kneeL ? 0 : 1].y), "back foot").toBeLessThan(0.01);
     const ys = play(r, [[false, 0.5]]);
     // Half a second into the rise it is on its way up, not yet standing.
     expect(stand - ys.at(-1)!).toBeGreaterThan(0.05);

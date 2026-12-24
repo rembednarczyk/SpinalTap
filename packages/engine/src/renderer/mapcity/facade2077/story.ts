@@ -30,9 +30,9 @@ export interface StoryDesign {
 }
 
 /**
- * Behind five of these fronts P3b's towers start low over the roof: an arcade's deck stands 35 cm out before the wall from
- * 95 cm over it (the clinic, r1156579). The crowns there end under it, and Neon Koi's gables leave the middle of the
- * edge for its carp (P4).
+ * Behind five of these fronts P3b's towers start low over the roof: an arcade's deck lies 95 cm over it (the clinic,
+ * r1156579). The crowns there end under its top and the deck stops behind them, and Neon Koi's gables leave the middle of
+ * the edge for its carp (P4).
  */
 export const STORY: Readonly<Record<string, StoryDesign>> = {
   // The clinic: the comb in turquoise under its cross; its middle posts stand clear of the city's sign on the tower behind.

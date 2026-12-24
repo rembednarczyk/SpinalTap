@@ -258,6 +258,31 @@ test.describe("the market on Plac Litewski by day, one game", () => {
 });
 
 /**
+ * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b, `?look=elewacje`) at 22:00 in clear weather,
+ * from a fixed camera on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules. A frozen game of its own, not the
+ * reference still: that one puts its own camera back as its screen changes.
+ */
+test("the superstructures of 2077 over Neon Koi match the approved snapshot", async ({ page }) => {
+  await startTpp(page, "/?seed=3&models=off&look=elewacje&weather=clear");
+  const shot = await page.evaluate(async () => {
+    const s = window.__seki!;
+    const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+    s.simClock!(true);
+    // She stands aside, out of the camera's way.
+    s.teleport(331.5, -72, 0);
+    s.jump({ clock: { seconds: 22 * 3600 } });
+    s.step(1);
+    s.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });
+    const from = s.frames!();
+    while (!(s.frames!() > from && s.citySettled())) await frame();
+    return { png: s.capture!(), camera: s.camera!() };
+  });
+  expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
+  expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
+  expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+});
+
+/**
  * ADR-0134 stage 1: the street's cars at night with their dipped beams on (after PodRcr's headlights: a soft cone from each
  * lamp, a pool of light on the road ahead, a glare on the glass looking at the camera). Aleja Tysiąclecia on Podzamcze at
  * 22:00:03, the game frozen on the simulation's clock: one car named by its lane and index (`NIGHT_CAR`), which the

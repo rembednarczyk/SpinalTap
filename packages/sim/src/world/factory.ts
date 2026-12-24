@@ -463,7 +463,8 @@ export const entitySnapshotOf = (e: Entity & { key: string }): EntitySnapshot =>
   const plan = planIndexOf(e.schedule);
   const kept = plan === undefined ? hacked : { ...hacked, plan };
   const ai = e.ai;
-  if (!ai?.lastKnown) return kept;
+  // Done looking, it still has to turn back the way it faced (`keepFacing`, G-2079): `lost` below zero.
+  if (!ai?.lastKnown) return ai?.lost !== undefined && ai.lost < 0 ? { ...kept, lost: ai.lost } : kept;
   return { ...kept, lastKnown: { ...ai.lastKnown }, search: ai.search ?? 0, lost: ai.lost ?? 0 };
 };
 

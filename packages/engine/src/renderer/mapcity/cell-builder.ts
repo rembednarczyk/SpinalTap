@@ -128,7 +128,7 @@ export class CellBuilder {
     planFrameSigns(signs, cell.frames, nameSlot, entries.drawnGround, lite);
     cell.names = names;
     cell.asked = asked;
-    planCanyonSigns(signs, cell.frames, cell.spans, lite);
+    planCanyonSigns(signs, cell.frames, cell.spans, lite, this.deps.materials.cityLook.facades);
     // The metro's glass and names (ADR-0071 stage 3) join a cell's signs; the glass is a pavilion's walls, so in any cell.
     planPavilionSigns(signs, cell.bounds, lite);
     // So do the building sites' beacons and boards (ADR-0087 stage 2), the boards in the player's language.

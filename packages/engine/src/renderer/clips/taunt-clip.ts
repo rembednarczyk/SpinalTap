@@ -75,7 +75,7 @@ export const poseTaunt = (rig: CharacterRig, still: number, down: number, dt: nu
   s.t += dt;
   if (s.broken) s.broken.t += dt;
   else if (brokenOff(rig, s, still)) s.broken = { t: 0, from: s.w };
-  // A stagger takes the whole of it at once; `easeCutBlow` brings the figure back from the pose it left.
+  // A stagger takes the whole of it at once; `easeCuts` brings the figure back from the pose it left.
   const over = s.broken ? s.broken.t >= EASE_OUT : s.t >= s.seconds;
   if (over || rig.stagger > 0 || rig.dying !== null) {
     states.delete(rig);

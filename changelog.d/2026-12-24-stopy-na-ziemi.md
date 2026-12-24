@@ -1,0 +1,1 @@
+Buty Seki, przeciwników i przechodniów stoją na podłodze: w staniu, z bronią, w postawie pięści, w klęku i za osłoną. Ciężko ranni nie zapadają się już przy kucaniu, a trafienie, klęknięcie i przerwane wyjście zza osłony nie szarpią postacią. Strzelec za wysoką osłoną stoi na ziemi i patrzy na cel (G-2057, G-2058, G-2059, G-2060, G-2061, G-2062, G-2063).

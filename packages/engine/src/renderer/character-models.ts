@@ -10,6 +10,7 @@ import type { CharacterModelManifest, CharacterModelSpec, ModelInstance, ModelLi
 import { type ModelFilesNow, ModelMemory } from "./model-memory";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
+import { wearSoles } from "./soles";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
@@ -221,6 +222,7 @@ export class CharacterModels {
     rig.reach = null;
     delete rig.hips;
     delete rig.headY;
+    wearSoles(rig, null);
     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
     if (this.builtLeftHold.has(rig)) rig.leftHold = this.builtLeftHold.get(rig) ?? null;
   }
@@ -330,6 +332,8 @@ export class CharacterModels {
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
     rig.hips = retarget.hipHeight;
     rig.headY = retarget.headHeight;
+    // It stands on the model's boots (G-2061), at the size and the build the look gave it.
+    wearSoles(rig, retarget.soles(model.soles));
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
     rig.masculine = retarget.masculine;

@@ -172,7 +172,7 @@ export interface EntitySnapshot {
    */
   readonly lastKnown?: Vec3;
   readonly search?: number;
-  /** Seconds out of its sight while alerted. */
+  /** Seconds out of its sight while alerted. Negative, for an unalerted one: the way it turns back to, rad (G-2079). */
   readonly lost?: number;
   /**
    * How sure a guard is that it saw the player (or saw through her disguise), 0..1 (G-174): it

@@ -53,6 +53,10 @@ describe("the tests near a change (test:related)", () => {
     expect(isGolden("packages/e/test/cut.test.ts", `const BEFORE = { "k": "6 7608df62" };`)).toBe(true);
     expect(isGolden("packages/e/test/plain.test.ts", `expect(stateHash(a)).toBe(stateHash(b)); const c = "#ff00ff";`)).toBe(false);
     expect(isGolden("tools/t/test/report.test.ts", `const head = "abcd1234";`)).toBe(false);
+    // The hash of a stored snapshot is in its `.snap` file, not in the test (G-2088).
+    expect(isGolden("packages/s/test/trace.test.ts", `expect(scene(seed)).toMatchSnapshot();`)).toBe(true);
+    expect(isGolden("packages/s/test/trace.test.ts", `await expect(text).toMatchFileSnapshot("a.txt");`)).toBe(true);
+    expect(isGolden("packages/s/test/snapshot.test.ts", `expect(snapshot(world)).toMatchObject({});`)).toBe(false);
   });
 
   it("adds the known far dependents of a changed file", () => {
