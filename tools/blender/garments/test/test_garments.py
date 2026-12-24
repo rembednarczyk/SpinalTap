@@ -197,7 +197,7 @@ class Sewn(Built):
                 with self.subTest(name, hem=mm):
                     self.assertEqual(gc.standing_out(hem(mm), ('pasek',), ROUND)['spodnie', 'pasek'] > BELT, right)
             with self.subTest(name, patch='koszula'):
-                self.assertGreater(gc.patches(hem(13), None)['koszula', 'spodnie.pasek'][0], PATCH_CM2)
+                self.assertGreater(gc.patches(hem(13), None).get(('koszula', 'spodnie.pasek'), (0,))[0], PATCH_CM2)
             for layer, part, deep in (('koszula', 'kieszen', 4), ('koszula', 'listwa', 4), ('koszula', 'guziki', 2.5), ('spodnie', 'klamra', 8)):
                 for mm, right in ((1, True), (deep, False)):
                     with self.subTest(name, part=part, mm=mm):
