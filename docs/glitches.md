@@ -6119,6 +6119,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie
 - Pakiet właściciela: packages/sim
 
+### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
+- Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
+- Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
+- Status: zgłoszone
+- Pakiet właściciela: Infra / Build
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
