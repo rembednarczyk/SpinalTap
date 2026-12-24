@@ -1,6 +1,6 @@
-import { type AbstractMesh, Color4, Vector3 } from "../babylon";
+import { type AbstractMesh, Vector3 } from "../babylon";
 import type { EffectDescriptor, EntityId, HackTargetKind, Transform, Vec3 } from "@seki/core";
-import { type DistrictId, STEAM_VENTS } from "@seki/sim";
+import type { DistrictId } from "@seki/sim";
 import type { CameraRig } from "../camera/camera-rig";
 import { Effects } from "../effects/effects";
 import { FlashLimiter } from "../effects/flash-limiter";
@@ -22,7 +22,7 @@ import { rigWithHaze } from "../npr/weather-haze";
 import type { SpeedLines } from "../npr/speed-lines";
 import type { ToonMaterials } from "../npr/toon-material";
 import { type Atmosphere, createSplashes } from "./atmosphere";
-import { SteamVents } from "./steam-vents";
+import { type SteamVents, steamFor } from "./steam-vents";
 import { IndoorFade } from "./indoor-fade";
 import { aimShot } from "./aim-point";
 import { noteHit } from "./clips/death-clips";
@@ -84,24 +84,6 @@ export interface ScreenFxDeps {
 }
 
 const v3 = (p: { x: number; y: number; z: number }) => new Vector3(p.x, p.y, p.z);
-/**
- * The vents' looks in the order of `STEAM_VENTS`: the manhole on the deptak, cold; the car wash's, pinkish under its
- * neon; the kitchen's extract behind Neon Koi, frying's vapour, warm grey; the wreck's radiator on Plac Litewski, a wisp;
- * the zapiekanki booth's hot plate by Brama Krakowska, warm under its bulb and small. A vent past them steams in
- * `STEAM_LOOK`, warm grey and thin.
- */
-const STEAM_LOOKS: readonly { readonly tint: Color4; readonly rate: number }[] = [
-  { tint: new Color4(0.6, 0.74, 0.85, 0.3), rate: 22 },
-  { tint: new Color4(0.8, 0.58, 0.64, 0.26), rate: 14 },
-  // The kitchen's extract behind Neon Koi: frying's vapour, warm grey and thin (as `STEAM_LOOK`).
-  { tint: new Color4(0.78, 0.72, 0.66, 0.22), rate: 10 },
-  // The wreck's split radiator on Plac Litewski (ADR-0102): thin, cold, a wisp in the rain.
-  { tint: new Color4(0.7, 0.78, 0.8, 0.14), rate: 5 },
-  // The zapiekanki booth's hot plate by Brama Krakowska (ADR-0102): warm under its bulb and small.
-  { tint: new Color4(0.86, 0.76, 0.6, 0.2), rate: 8 },
-];
-const STEAM_LOOK = { tint: new Color4(0.78, 0.72, 0.66, 0.22), rate: 10 } as const;
-
 /** The camera's local axes, for the smoke's billboards. */
 const AXES = { right: Vector3.Right(), up: Vector3.Up(), forward: Vector3.Forward() } as const;
 
@@ -191,7 +173,7 @@ export class ScreenFx {
     this.splashes = stage.options.reference || !tier.splashes ? null : createSplashes(scene, deps.roofOver);
     this.rainWeather = new RainWeather([this.rain?.system, this.splashes?.system].flatMap((s) => (s ? [s] : [])));
     // The street's vents (ADR-0045), steaming near the camera only (`SteamVents`).
-    this.steam = stage.options.reference ? null : new SteamVents(scene, STEAM_VENTS.map((at, i) => ({ at, ...(STEAM_LOOKS[i] ?? STEAM_LOOK) })));
+    this.steam = steamFor(scene, deps.materials, stage.options.reference === true);
   }
 
   private isCameraTarget(id: EntityId): boolean {

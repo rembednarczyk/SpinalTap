@@ -33,7 +33,7 @@ export interface FacadeDesign {
   readonly herbs?: true;
   /** The doors on its fronts by the front's index among them (in the outline's order). */
   readonly doors: readonly (FrontDoor & { readonly front: number })[];
-  /** The street furniture hung on its fronts (house plates): their stretch of the wall, metres along it and over the ground floor. */
+  /** The street furniture on its fronts (house plates, a room's detail stood against them): their stretch of the wall, metres along it and over the ground floor. */
   readonly fixtures?: readonly { readonly front: number; readonly u0: number; readonly u1: number; readonly y0: number; readonly y1: number }[];
   /** Bays (from 0) and storeys (from 1) kept clear of all but the windows' frames: the hologram of P4 hangs there. */
   readonly clear?: { readonly bay: number; readonly rows: readonly [number, number] };
@@ -44,24 +44,30 @@ export const STUCCO = 1.4;
 /** And how much darker on a wall its own neon burns white (`FacadeDesign.overlit`). */
 export const OVERLIT = 0.55;
 
+/** How much of the stucco's light its big plain pieces keep, the cornices' slabs, the shop fronts' frames, a hood's field and a comb's posts: by day all of it burned to one white, and nothing on it told apart. */
+export const STONE = 0.78;
+
 /** The metal of a family (`FacadeDesign.metal` over it). */
 const METAL: Readonly<Record<Family, string>> = { comb: "#5a4438", order: "#4a4c50", lace: "#22262b", capsule: "#66747f", wave: "#4b3a36" };
 
 /** The colours of one front. */
 export interface FrontColors {
   readonly stucco: Rgba;
+  /** The stucco of the big plain pieces (`STONE`). */
+  readonly stone: Rgba;
   readonly metal: Rgba;
   readonly dark: Rgba;
   readonly light: Rgba;
   readonly glow: Rgba;
 }
 
-const scaled = (c: Rgba, k: number): Rgba => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1), c[3]];
+export const scaled = (c: Rgba, k: number): Rgba => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1), c[3]];
 
 /** The plaster's stucco. */
 export const stuccoOf = (plaster: string, overlit = false): Rgba => scaled(hexColor(plaster), overlit ? OVERLIT : STUCCO);
 
 export const frontColors = (f: FacadeFrame, d: FacadeDesign): FrontColors => {
   const metal = hexColor(d.metal ?? METAL[d.family]);
-  return { stucco: stuccoOf(f.style.plaster, d.overlit), metal, dark: scaled(metal, 0.5), light: scaled(metal, 1.35), glow: hexColor(d.accent, DRESS_FLAG.lit) };
+  const stucco = stuccoOf(f.style.plaster, d.overlit);
+  return { stucco, stone: scaled(stucco, STONE), metal, dark: scaled(metal, 0.5), light: scaled(metal, 1.35), glow: hexColor(d.accent, DRESS_FLAG.lit) };
 };
