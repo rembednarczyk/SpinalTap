@@ -1,6 +1,6 @@
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { type Level, type Pt, type Site, SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
-import { type Bearing, type Layer, Ledger, type Tri } from "../src/renderer/mapcity/superstructure/load";
+import { type Bearing, type Layer, Ledger, type LitFace, type Pane, type Tri } from "../src/renderer/mapcity/superstructure/load";
 
 /**
  * Does a superstructure of 2077 stand (ADR-0143, P3b)? Reads the triangles of its bearing pieces, not what its type says
@@ -122,7 +122,7 @@ const LONG = /truss|cross girder|yoke girder|strut/;
 /** What holds up a beam even where it runs alongside it. */
 const CARRIES = /bracket|strut/;
 /** What lies level and is held by others: the pieces whose free ends are looked at. */
-const LEVEL = /girder|beam|saddle|truss|crane/;
+const LEVEL = /shelf|girder|beam|saddle|truss|crane/;
 
 /** The spans and the free ends of a level piece along its length. */
 const beam = (g: Piece, i: number, pieces: readonly Piece[], layers: readonly Layer[], up: readonly boolean[]): { readonly long: string | null; readonly free: string | null } => {
@@ -132,14 +132,16 @@ const beam = (g: Piece, i: number, pieces: readonly Piece[], layers: readonly La
   if (!LEVEL.test(g.kind) || g.box[1][1] - g.box[1][0] > 1.2 || hi - lo < LOAD.free) return none;
   const held: number[] = [];
   pieces.forEach((h, j) => {
-    // Another level piece alongside carries nothing of this one; a bracket under it does.
+    // The gantry's truss and cross girders hang on its two girders, not they on them.
+    if (g.kind === "yoke girder" && /truss|cross/.test(h.kind)) return;
+    // Another beam alongside carries nothing of this one; a bracket under it does.
     const [tall, wide, deep] = [h.box[1][1] - h.box[1][0], h.box[0][1] - h.box[0][0], h.box[2][1] - h.box[2][0]];
-    if (j === i || (!CARRIES.test(h.kind) && tall < 1.2 && tall < Math.max(wide, deep) && (wide > deep ? 0 : 2) === k)) return;
+    if (j === i || (!CARRIES.test(h.kind) && Math.min(wide, deep) < 1 && tall < 1.2 && tall < Math.max(wide, deep) && (wide > deep ? 0 : 2) === k)) return;
     for (const p of contacts(g, h)) held.push(Math.max(lo, Math.min(hi, p[k])));
   });
   layers.forEach((l, j) => {
-    // A beam rests on a storey's top or runs into its walls.
-    if (!up[j] || g.box[1][0] < l.v0 - LOAD.touch || g.box[1][0] > l.v1 + LOAD.touch) return;
+    // A beam rests on a storey's top or runs into its walls; one at a storey's foot carries it.
+    if (!up[j] || g.box[1][0] < l.v0 + 0.2 || g.box[1][0] > l.v1 + LOAD.touch) return;
     for (const p of g.points) if (p[0] >= l.u0 - LOAD.touch && p[0] <= l.u1 + LOAD.touch && p[2] >= l.w0 - LOAD.touch && p[2] <= l.w1 + LOAD.touch) held.push(p[k]);
   });
   held.sort((a, b) => a - b);
@@ -149,6 +151,33 @@ const beam = (g: Piece, i: number, pieces: readonly Piece[], layers: readonly La
   const most = LONG.test(g.kind) ? LOAD.trussSpan : LOAD.span;
   return { long: span > most + 1e-9 ? `${g.kind}: ${span.toFixed(2)} m` : null, free: end > LOAD.free + 1e-9 ? `${g.kind}: ${end.toFixed(2)} m` : null };
 };
+
+/** How far a superstructure comes out over the street, and how far over the building's rise what is no mast and no small tank (m). */
+export const OVERHANG = 0.95;
+export const tooFarOut = (corners: Ledger["corners"]): number => corners.filter((c) => c.p[2] > OVERHANG + 1e-6).length;
+export const tooHigh = (corners: Ledger["corners"], rise: number): number => corners.filter((c) => !c.over && c.p[1] > rise + 1e-6).length;
+
+/** The longest run of a heart's panes in one colour and one strength, side by side. */
+export const SAME_PANES = 5;
+export const longestRun = (panes: readonly Pane[]): number => {
+  let [best, run] = [0, 0];
+  panes.forEach((p, i) => {
+    const q = panes[i - 1];
+    run = q && q.color === p.color && Math.abs(q.strength - p.strength) < 0.01 ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+  return best;
+};
+
+/** Lit enough to read as light in the picture (`pomiar.py`: 130 of 255), and turned to the street. */
+export const LIT = 130 / 255;
+/** The lit field a street sees, square to it, of the front's length by the rise. */
+export const litShare = (lit: readonly LitFace[], front: number, rise: number): number => lit.reduce((sum, { tri: [a, b, c], colors }) => {
+  if (Math.max(...colors.flat()) <= LIT) return sum;
+  return sum + Math.max(0, ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2);
+}, 0) / (front * rise);
+/** The most of its field a quiet house lights. */
+export const QUIET = 0.05;
 
 /** Looks a drawn superstructure over; `without` leaves out some of its bearing pieces, by index. */
 export const loadOf = (ledger: Ledger, without: (b: Bearing, index: number) => boolean = () => false): Report => {

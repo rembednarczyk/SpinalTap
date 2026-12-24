@@ -199,7 +199,7 @@ const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   fr.part("capsule").box(u0, u1, v, at(j + 1) - 0.2, f, FRONT + PULLED, m.skin, fr.far ? "flr" : "flrtd");
   litPane(fr, CAPSULES, upright(u0 + 0.5, u1 - 0.5, v + 0.6, v + p.h - 0.9, FRONT + 1), { color: m.warm, strength: 0.8, floor: 0.5 });
   if (fr.far) return;
-  for (const u of [u0 + 0.3, u1 - 0.3]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.3, v - 0.05, f - 0.2, FRONT + 0.95, m.steel, "lr");
+  for (const u of [u0 + 0.3, u1 - 0.3]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.3, v - 0.05, f - 0.2, FRONT + 0.88, m.steel, "lr");
   fr.layer(u0, u1, FRONT - 1, FRONT + PULLED, v, v + p.h - 0.2);
   for (const u of p.cols < 4 ? axes : [axes[0]!, axes[1]!, axes.at(-2)!, axes.at(-1)!]) bearBox(fr, "post", u - 0.1, u + 0.1, 0, p.rise - 0.02, FRONT - 0.1, FRONT + 0.1, m.steel, u < (p.g0 + p.g1) / 2 ? "fr" : "fl");
   for (let k = 1; k <= rows; k++) fr.bears("shelf", () => fr.quad(...upright(p.g0, p.g1, at(k) - 0.16, at(k), 0), m.steel));

@@ -249,6 +249,6 @@ const normalOf = (pts: readonly Pt[]): Pt | null => {
 /** A colour at `k` of its light, white at most. */
 export const scale = (c: Rgb, k: number): Rgb => [Math.min(c[0] * k, 1), Math.min(c[1] * k, 1), Math.min(c[2] * k, 1)];
 export const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-/** `n` + 1 even steps from a to b. */
 export const WHITE: Rgb = [1, 1, 1];
+/** `n` + 1 even steps from a to b. */
 export const steps = (a: number, b: number, n: number): number[] => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);

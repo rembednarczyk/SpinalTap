@@ -6,6 +6,7 @@ import { hushed, hushedOnWall } from "./remembrance-clear";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { clearSpotFrom } from "./sign-room";
 import { type Uv, quadUv } from "./sink-ops";
+import { planSuperSigns, superFrontWalls } from "./superstructure";
 import { stackTiers } from "./vertical-plan";
 
 /**
@@ -116,15 +117,26 @@ export const spanCurtain = (s: Span, lite: boolean): CurtainLine | null => {
   return rand() < s.clutter * 0.5 ? curtainLine(s, rand) : null;
 };
 
-/** A curtain of neon strips hanging from a line across the street. */
-const curtain = (sink: MeshSink, s: Span, rand: () => number): void => {
+/** A strip before a crown of 2077 hangs so much shorter, and no shorter than this (m): the crown shows under it (ADR-0143, P3b). */
+export const CURTAIN_CLEAR = { by: 2, least: 0.6 } as const;
+
+/** Does a span end on one of these fronts? */
+const endsOn = (s: Span, fronts: readonly Wall[]): boolean => fronts.some((w) => [s.a, s.b].some((p) => {
+  const [dx, dz] = [p.x - w.a.x, p.z - w.a.z];
+  const along = (dx * (w.b.x - w.a.x) + dz * (w.b.z - w.a.z)) / w.length;
+  return along > -0.5 && along < w.length + 0.5 && Math.abs(dx * w.nx + dz * w.nz) < 0.5;
+}));
+
+/** A curtain of neon strips hanging from a line across the street, `short` before a crown of 2077. */
+const curtain = (sink: MeshSink, s: Span, rand: () => number, short = false): void => {
   const line = curtainLine(s, rand);
   if (!line) return;
   const { y, off, from, to } = line;
   const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
   const colors = [NEON[Math.floor(rand() * NEON.length)] ?? "#ff2e88", NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff"];
   for (let t = from, k = 0; t < to; t += 0.45, k++) {
-    const len = 1.2 + rand() * 3.2;
+    const drop = 1.2 + rand() * 3.2;
+    const len = short ? Math.max(CURTAIN_CLEAR.least, drop - CURTAIN_CLEAR.by) : drop;
     const c = { x: s.a.x + across.x * t + s.along.x * off, y: y - len / 2, z: s.a.z + across.z * t + s.along.z * off };
     twoFaced(sink, c, across, 0.09, len, tint(colors[k % 2] as string, 0.85), [0, MAP_SIGN_KIND.tube]);
   }
@@ -207,19 +219,21 @@ const stackAd = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
   quadUv(sink, [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)], { x: wall.n.x, y: 0, z: wall.n.z }, tint(NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff", 1), UV, [Math.floor(rand() * 4), MAP_SIGN_KIND.ad]);
 };
 
-/** The sign mesh's share of vertical Lublin for one cell. */
-export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean): void => {
+/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and shorter curtains before their crowns. */
+export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false): void => {
   for (const f of frames) {
+    const own = facades && planSuperSigns(sink, f, lite);
     if ((f.b.clutter ?? 0) <= 0) continue;
     const rand = bannerStream(f);
     banners(sink, f, rand);
-    stackAd(sink, f, rand);
+    if (!own) stackAd(sink, f, rand);
   }
+  const crowns = facades ? frames.flatMap(superFrontWalls) : [];
   for (const s of spans) {
     const rand = prng(Math.floor(s.seed * 0xfffffff) ^ 0x5c1);
     billboard(sink, s, lite);
     if (lite) continue;
-    if (rand() < s.clutter * 0.5) curtain(sink, s, rand);
+    if (rand() < s.clutter * 0.5) curtain(sink, s, rand, endsOn(s, crowns));
     // Mist only down the busy canyons: a quiet lane (the Rynek) keeps its clear air and needs no sign mesh for it.
     if (s.main && s.clutter >= 0.4) mist(sink, s);
   }

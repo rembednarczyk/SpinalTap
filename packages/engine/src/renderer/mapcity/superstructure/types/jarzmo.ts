@@ -70,7 +70,7 @@ const girders = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     }
     for (const v of [yoke, rise - 0.26]) bearBox(fr, "yoke girder", u - 0.24, u + 0.24, v - 0.24, v + 0.24, back, REACH, m.steel, "flrtd");
     const at = (i: number): Pt => [u, i % 2 ? yoke + 0.1 : rise - 0.4, REACH - 0.2 - ((REACH - back - 0.3) * i) / 4];
-    for (let i = 0; i < 4; i++) bearBeam(fr, "truss", at(i + 1), at(i), 0.2, 0.2, m.steel);
+    for (let i = 0; i < 4; i++) bearBeam(fr, "web", at(i + 1), at(i), 0.2, 0.2, m.steel);
     bearBeam(fr, "strut", [u, yoke - 3, FRONT - 0.1], [u, yoke - 0.15, REACH - 0.25], 0.26, 0.26, m.steel);
   }
 };

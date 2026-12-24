@@ -60,7 +60,7 @@ const legs = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     for (const a of SIDES) {
       if (fr.full) girder(fr, c + a * e, v - 0.18, w - r - 0.3, REACH - 0.05, m, 0.28, 0.26, "flrd");
       else fr.bears("girder", () => fr.quad([c + a * e - 0.14, v - 0.24, w - r - 0.3], [c + a * e + 0.14, v - 0.24, w - r - 0.3], [c + a * e + 0.14, v - 0.24, REACH - 0.05], [c + a * e - 0.14, v - 0.24, REACH - 0.05], m.steel));
-      bracket(fr, c + a * e, v - 0.46, w + e, REACH - 0.15, m, 1.5);
+      bracket(fr, c + a * e, v - (fr.full ? 0.46 : 0.26), w + e, REACH - 0.15, m, 1.5);
     }
   }
 };

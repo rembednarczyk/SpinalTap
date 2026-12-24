@@ -1,5 +1,5 @@
 import type { MeshSink } from "../../mesh-sink";
-import type { FacadeFrame } from "../facade-frame";
+import type { FacadeFrame, Wall } from "../facade-frame";
 import type { PropPlacer } from "../facade-props";
 import { BIG_DISH_ROOF, streetSide } from "../vertical-plan";
 import { superColorsOf, superDesignOf } from "./assigned";
@@ -65,4 +65,10 @@ export const planSuperSigns = (signs: MeshSink, f: FacadeFrame, lite: boolean): 
   const ad = superEnvelope(f)?.adWall;
   if (site && ad) new SuperFrame({ solid: null, signs }, site, "full").part("ad").ad(ad.corners, ad.color, ad.cell);
   return true;
+};
+
+/** The front under a superstructure of 2077, for what hangs before it over the street. */
+export const superFrontWalls = (f: FacadeFrame): readonly Wall[] => {
+  const w = superDesignOf(f) && superFront(f);
+  return w ? [w] : [];
 };

@@ -13,6 +13,7 @@ import { warsztat } from "../src/renderer/mapcity/superstructure/types/warsztat"
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
 import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
 import { lookOfId } from "../src/renderer/mapcity/facade2077/assigned";
+import { planFarVertical, planNearVertical } from "../src/renderer/mapcity/vertical-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { clinicCell } from "./facade2077-fixture";
 import { drawn } from "./superstructure-load";
@@ -45,6 +46,14 @@ export interface Extreme {
   readonly deep: number;
   readonly draw: (fr: SuperFrame) => void;
 }
+/** How many more vertices a level's superstructures of 2077 take than the tiers they stand for, without props, on these buildings. */
+export const swapped = (level: Level, frames: readonly FacadeFrame[] = clinicCell().frames): number => houses().filter((h) => frames.some((f) => f.b.look === h.f.b.look)).reduce((sum, h) => {
+  const tiers = new MeshSink();
+  if (level === "far") planFarVertical(tiers, h.f);
+  else planNearVertical(tiers, h.f);
+  return sum + built(h, level).solid.vertexCount - tiers.vertexCount;
+}, 0);
+
 const COLORS = (t: SuperType) => superColors(t, "#d7b289", "#ff7a2f", "#ffbe6a");
 const bay = (front: number): number => front / Math.max(2, Math.round(front / 2.9));
 
