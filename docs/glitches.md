@@ -6104,6 +6104,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
+- Kontrola 2 do #2057 (24.12): w zwykłym staniu przód buta wchodzi w podłogę, najniższy punkt siatki gangera: idleM3 z pistoletem -7,9 cm, idleM5 -7,4, idleM i idleM1 z karabinem -6,0 i -6,2, Seki z karabinem -5,3 (but płasko: -2 do -3). levelToes działa dziś tylko za niską osłoną; rozciągnąć na stanie.
 
 ### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
 - Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
@@ -6122,6 +6123,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
 - Status: zgłoszone
 - Pakiet właściciela: ui
+
+### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
+- Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
+- Status: zgłoszone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
