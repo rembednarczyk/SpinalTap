@@ -5853,7 +5853,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2011 W biegu dłoń Seki przechodzi przez udo i pośladek
 - Ważność: S2 · Zasięg: wszystkie postacie w chodzie i biegu, najbardziej widoczne u dzieci
 - Opis: Zamach ręki w animacji biegu wchodzi w ciało, a palce wychodzą po drugiej stronie. Dzisiejszy model też to ma; przy spodniach z nowego stroju widać to jak dziurę ze skórą. Źródło: ocena strojów z 22.12 (proby/generator-22-12, gen22/stroj); który klip i która kość, nie ustalono. Naprawić przed etapem E8s ADR-0132.
-- Status: potwierdzone
+- Status: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: engine
 - Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
 - Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
