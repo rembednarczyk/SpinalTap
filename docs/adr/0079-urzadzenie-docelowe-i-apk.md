@@ -77,6 +77,36 @@ Scenariusz E3a: klinika (`reference`), Krakowskie, Rynek i Alchemia z trzeciej o
 
 Wnioski: cel 30 kl./s jest spełniony z zapasem 2,2 ms; samo miasto bierze 28,6 ms, więc od niego zaczyna się odchudzanie, po pomiarze, co kosztuje. Różnice rzędu 1 ms mogą być przypadkowe. Nie zmierzono nagrzewania (10 minut), profilu `low` ani pozostałych czterech scen E3a. Zacięcia: G-2042.
 
+**Co kosztuje miasto (telefon użytkownika, 24.12, `?koszt=miasto`).** Rynek o 20:00 w deszczu, `high`, bez tłumu, obraz 1833 × 896, ekran 61 Hz, karta Mali-G925-Immortalis MC12, Android, jeden przebieg. Użytkownik otwierał „prosto z kontenera”, więc kilka klatek mogła zabrać sama aplikacja. Czasu karty telefon nie podał.
+
+| Okno | Klatka | Różnica | Procesor | w tym krok | rysowanie | reszta | Wywołania | Trójkąty |
+|---|---|---|---|---|---|---|---|---|
+| cała gra, 1 | 30,8 ms | | 29,8 | 2,9 | 17,0 | 9,9 | 409 | 4,99 mln |
+| bez kreski i bufora geometrii | 27,9 | -2,7 | 27,1 | 2,6 | 15,4 | 9,1 | 299 | 2,62 mln |
+| bez efektów na cały obraz | 28,6 | -1,8 | 27,5 | 2,5 | 15,8 | 9,2 | 395 | 4,99 mln |
+| bez cienia | 26,8 | -3,3 | 25,7 | 2,4 | 13,5 | 9,8 | 280 | 4,78 mln |
+| połowa pikseli | 29,1 | -0,9 | 28,2 | 2,4 | 16,5 | 9,3 | 408 | 4,99 mln |
+| cała gra, 2 | 29,7 | | 28,8 | 2,5 | 16,7 | 9,6 | 408 | 4,99 mln |
+| bez mebli ulicznych | 29,6 | -0,9 | 28,7 | 2,6 | 17,0 | 9,1 | 398 | 1,94 mln |
+| bez dalekiego miasta | 30,6 | -0,7 | 29,5 | 2,7 | 17,1 | 9,7 | 395 | 4,81 mln |
+| bez odbić mokrego bruku | 35,9 | niepewna | 34,9 | 3,5 | 20,4 | 11,0 | 408 | 4,99 mln |
+| bez obrysu | 34,5 | niepewna | 33,7 | 3,2 | 19,8 | 10,7 | 407 | 4,99 mln |
+| bez symulacji | 31,6 | ok. -2 do -3 | 30,5 | 0,0 | 19,5 | 11,0 | 409 | 4,99 mln |
+| cała gra, 3 | 34,5 | | 33,7 | 3,2 | 19,9 | 10,6 | 408 | 4,99 mln |
+
+Wnioski:
+- Klatkę wyznacza procesor (wątek strony): w każdym oknie zajmuje ok. 1 ms mniej niż cała klatka. Zmniejszenie obrazu o połowę prawie nic nie daje. Zapasu karty graficznej ten pomiar nie pokazuje, bo klatka zawsze czekała na procesor.
+- Ok. 10 ms, jedna trzecia klatki, nie należy ani do kroku symulacji, ani do rysowania sceny. Nie zmienia się po zdjęciu żadnej części. To pierwszy cel, najpierw trzeba go rozbić (ustawianie postaci, HUD, strumień miasta, sam panel pomiaru).
+- Cień (129 wywołań) i kreska z buforem geometrii (110 wywołań) kosztują razem ok. 6 ms. Meble to 3 z 5 mln trójkątów w 10 wywołaniach, prawie za darmo dla procesora; dla karty i nagrzewania nie wiadomo.
+- Od okna „bez odbić” wszystkie czasy procesora wzrosły o ok. 18% i tak zostało do końca: telefon zwolnił po ok. 4 minutach, najpewniej od ciepła. Różnice trzech ostatnich części są przez to niepewne (rozrzut baz 4,8 ms). Zwolniony telefon jest poza progiem 33,3 ms już bez tłumu.
+- Trzy klatki ponad 100 ms (193, 219, 144): bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms jest w „reszcie”. Podpowiedź do G-2042.
+
+**Skąd ten czas (analiza 24.12, plan w `docs/plany/odchudzanie-miasta.md`).** Udziały zmierzone na maszynie bez karty, ta sama scena (407 wywołań, 4,99 mln trójkątów):
+- Reszta: sprężyny włosów i ubrań 25%, drony 11%, strumień kafli 9%, pytanie do karty 9%, pojazdy 7%, bloki i meble 7%, retarget i pozy 13%, HUD z minimapą ok. 5%. Panel pomiaru 0,2%.
+- Rysowanie: 305 z 408 wywołań to postacie (10 osób po 14–19 siatek), miasto jest już sklejone. Cały cień na postoju, 129 wywołań, to postacie.
+- Zacięcia: na maszynie pełne odśmiecanie sterty 1,2–1,8 GB daje parę długich klatek bez nowych obiektów karty, tak jak na telefonie; na telefonie to domysł.
+- Pięć etapów bez zmiany wyglądu powinno dać 24,0–27,1 ms na chłodnym telefonie bez tłumu (cel 26) i 30,2–33,7 ms na rozgrzanym z tłumem (cel poniżej 33,3). To przeliczenie, w gorszym wariancie cele nie są osiągnięte.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (części obrazu i symulacja, 12 okien, 5 min 24 s), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/frame-cost.ts`.
