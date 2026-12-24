@@ -5910,20 +5910,20 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
 - Ważność: S3 · Zasięg: średni
 - Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
 
 ### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
 - Ważność: S4 · Zasięg: miejscowy
 - Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - Ważność: S3 · Zasięg: mały
 - Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
-- Status: w naprawie; wcześniej: zgłoszone
+- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - 24.12 (tryb nocny): nie odtwarza się. Ume i Nao nie mają zdrowia, więc hackTargetKind daje null, a skaner ich nie wybiera (sonda: 8 stron, 5 miejsc). Decyzja: bez nowej cechy, tylko test strażniczy na prawdziwej obsadzie, żeby nowe ciała nie cofnęły tego po cichu.
 
@@ -6116,7 +6116,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2066 Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym patrzył
 - Ważność: S3 · Zasięg: ganger-ai-system.ts, Investigate; wszyscy wrogowie na posterunku
 - Opis: Trop pokrywa się z home, więc kierunek wychodzi zerowy. Zwrócony do Seki z 8 m wykrywa ją w 2,0 s, a po cudzym strzale odwraca się i nie wykrywa przez 10 s. Tak jest od G-1968, a G-2024 to upowszechnia. Raport autora G-2024, 24.12.
-- Status: w naprawie
+- Status: w PR (fix/g2024-cudzy-strzal); wcześniej: w naprawie
 - Pakiet właściciela: packages/sim
 
 ### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
@@ -6124,6 +6124,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build
+
+### G-2068 Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
+- Ważność: S3 · Zasięg: walka z udziałem dwóch frakcji, wszyscy wrogowie z bronią
+- Opis: lookAround (packages/sim/src/world/look-around.ts) nadpisuje lastKnown własną pozycją wroga, więc idący za tropem Seki staje i rozgląda się u siebie. Zmierzone w kontroli G-2024, tak samo działa trafienie od obcego (G-1968). Propozycja (tryb nocny): wróg z tropem Seki idzie dalej, rozgląda się dopiero na miejscu.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
+- Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
+- Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
