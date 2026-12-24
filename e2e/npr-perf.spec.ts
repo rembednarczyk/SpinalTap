@@ -29,6 +29,24 @@ test("NPR reference frame matches the approved snapshot", async ({ page }) => {
   expect(Buffer.from(png.slice(png.indexOf(",") + 1), "base64")).toMatchSnapshot("reference-m0.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
 });
 
+/**
+ * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b, `?look=elewacje`): the reference still
+ * seen by a camera of its own from the deptak up at Hotel Vanilla's capsules and Neon Koi's aqueduct. It is put before the
+ * loading screen's preparation is over, so the one frame drawn is this one.
+ */
+test("the superstructures of 2077 over Neon Koi match the approved snapshot", async ({ page }) => {
+  await page.goto("/?reference&look=elewacje");
+  await page.waitForFunction(() => window.__seki !== undefined);
+  const early = await page.evaluate(() => {
+    window.__seki!.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });
+    return !window.__seki!.still;
+  });
+  expect(early, "the camera is put before the still").toBe(true);
+  await page.waitForFunction(() => window.__seki!.still, null, { timeout: 60_000 });
+  const png = await page.evaluate(() => window.__seki!.capture!());
+  expect(Buffer.from(png.slice(png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+});
+
 test("reference scene stays within the perf budget", async ({ page }) => {
   await page.goto("/?reference");
   await waitForGame(page);

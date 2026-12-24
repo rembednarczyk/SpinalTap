@@ -74,3 +74,9 @@ export const EXTREMES: readonly Extreme[] = ([["arkada", 2, 6.4, 6.5], ["arkada"
   return { name: `${type}, ${n} storeys, ${front} m`, rise: n * 3, front, deep: type === "kapsuly" ? 20 : deep, draw };
 });
 export const extreme = (e: Extreme, level: Level) => drawn(e.front, level, e.draw);
+
+/** Extents of a part: across, up and out, only where it stands over `from` (m). */
+export const extent = ({ ledger }: { readonly ledger: Ledger }, part: string, from = -Infinity): number[] => {
+  const at = ledger.corners.filter((c) => c.part === part && c.p[1] >= from);
+  return [0, 1, 2].flatMap((k) => [Math.min(...at.map((c) => c.p[k as 0])), Math.max(...at.map((c) => c.p[k as 0]))]);
+};
