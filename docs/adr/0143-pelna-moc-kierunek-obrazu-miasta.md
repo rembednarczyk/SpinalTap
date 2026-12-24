@@ -61,6 +61,11 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **P3a-3 i P3b:** spójność z wizją 6,5/10. Warunek zostaje otwarty, a elewacje do tego czasu za `?look=elewacje`.
   - **Po P3b:** czytelność koron z 50 m. Dziś wyraźny jest szczyt Fali, a szczyty Koi są częściowo za kurtynami neonów. Powtórzyć te same kadry.
   - **Koszt:** para z komina Ramen to do jednego wywołania rysowania więcej w promieniu 90 m, tylko z parametrem. Telefon ogranicza procesor (pomiar 24.12, ADR-0079), więc następne etapy frontów nie dokładają wywołań.
+- **Stan P3b, krok 1 (24.12), nadbudowy na dziewięciu domach przy klinice, za `?look=elewacje`:** osiem typów (gołębnik, warsztat, arkada z oranżerią albo tarasem, kapsuły, Nawis, Jarzmo, Akwedukt, Wodociąg) w `mapcity/superstructure`, tabela domów w `assigned.ts`. Każdy dom ma jedno nazwane serce światła albo jest cichy, zwykłe okna nadbudów są ciemne. Poświata i reklamy idą do siatki szyldów komórki, bez nowych wywołań rysowania. Nośność sprawdza test z trójkątów brył (`test/superstructure-load.ts`).
+  - Reszta miasta (tabela z generatora, wersja średnia na ok. 500 domach) to następny krok. Do tego czasu inne domy zostają przy `stackTiers`.
+  - Karp P4 ma miejsce przed ciemnym środkowym łukiem Akweduktu, pod latarnią.
+  - Nadbudowa stoi za koroną frontu z P3a-2 i nie przecina jej (`test/superstructure-crown.test.ts` czyta trójkąty obu). Kurtyny neonów przed tymi domami mają co drugi pręt i kończą się 2 m dalej od korony.
+  - Z 50 m wzdłuż ulicy rozpoznaje się tylko 2-3 z 9 nadbudów, bo zasłaniają je drzewa, neony i sąsiednie domy. Szkło serc w dzień jest brązowe: odbicie nieba wymaga zmiany shadera, więc zostaje do P3a-3.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 

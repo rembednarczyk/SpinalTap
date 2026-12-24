@@ -64,6 +64,7 @@ describe("the big roof dish (ADR-0096 stage 3)", () => {
         expect(dish.out).toEqual(street);
         // On the street's half of the top tier: nearer the street than the roof's middle.
         const tier = stackTiers(f).at(-1)!;
+        expect(Math.min(tier.u1 - tier.u0, tier.v1 - tier.v0), "a roof of eight metres each way").toBeGreaterThanOrEqual(8);
         const xs = tier.ring.map((p) => p.x);
         const zs = tier.ring.map((p) => p.z);
         const mid = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
