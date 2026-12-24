@@ -19,6 +19,8 @@ export const countCityWork = (split: WorkSplit, { stage, renderer }: CityWorkDep
   split.watch(renderer["crowd"], "update", () => "poses");
   split.watch(SpringBones.prototype, "update", () => "springs");
   split.watch(renderer["drones"], "update", () => "drones");
+  // Their vertices are written as the scene asks whether they are in the view, inside its drawing.
+  split.watch(renderer["drones"], "show", () => "drones");
   split.watch(vehicles, "update", () => "cars");
   split.watch(stage.pacer, "canDraw", () => "ask");
   split.watch(stage.pacer, "drawn", () => "ask");
