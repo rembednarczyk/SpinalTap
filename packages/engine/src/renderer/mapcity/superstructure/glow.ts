@@ -122,10 +122,10 @@ export const bloomStrip = (fr: SuperFrame, a: Pt, b: Pt, c: Pt, d: Pt, color: Rg
 
 /** Half the width of the sky's line on an edge (m). */
 const RIM = 0.035;
-/** The sky's cold line on an edge facing the street, level or upright: it cuts the dark mass from the night. */
-export const rim = (fr: SuperFrame, u0: number, v0: number, u1: number, v1: number, w: number, strength = 0.34): void => {
+/** The sky's cold line on an edge facing the street, level or upright: it cuts the dark mass from the night. `half`: half its width, more on a mass that stands far in. */
+export const rim = (fr: SuperFrame, u0: number, v0: number, u1: number, v1: number, w: number, strength = 0.34, half = RIM): void => {
   const upright = Math.abs(v1 - v0) > Math.abs(u1 - u0);
-  const [a, b] = upright ? [RIM, 0] : [0, RIM];
+  const [a, b] = upright ? [half, 0] : [0, half];
   fr.part("rim").quad([u0 - a, v0 - b, w], upright ? [u0 + a, v0, w] : [u1, v1 - b, w], [u1 + a, v1 + b, w], upright ? [u1 - a, v1, w] : [u0, v0 + b, w], COLD, { glow: strength });
 };
 

@@ -1,5 +1,5 @@
 import { AMBER, COLD, CREAM, DARK, GRIMY, HONEY, type SuperColors, darker } from "../colors";
-import { type Level, type Pt, type SuperFrame, steps } from "../frame";
+import { type Level, type Pt, type Rgb, type SuperFrame, scale, steps } from "../frame";
 import { bar, bloomStrip, darkPane, lamp, litPane, neonLine, person, plant, rim, sideOn } from "../glow";
 import { bearBox, mast, patina, railing, ties, washing } from "../parts";
 import { councilLantern, lanternAxis } from "./council-lantern";
@@ -162,18 +162,21 @@ const archNeon = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   for (let j = 0; j < 8; j++) fr.quad(at(cuts[j]!, 0.06), at(cuts[j + 1]!, 0.06), at(cuts[j + 1]!, 0.15), at(cuts[j]!, 0.15), m.accent, { glow: 0.4 });
 };
 
+/** The wall in the light of the sky, more of it the higher: over the lamps' reach the plaster alone was as dark as the night behind it. */
+const skylit = (c: Rgb, p: Plan) => (at: Pt): Rgb => scale(c, 1.4 + 0.9 * Math.max(0, Math.min(1, (at[1] - p.hall) / (p.eave - p.hall))));
+
 /** The hall's side near: the front's pilasters and slits run on round it, by one blind arch as high as both its floors. */
 const sideWall = (fr: SuperFrame, m: SuperColors, p: Plan, u: number, s: number): void => {
   const { back, hall: v0, eave } = p;
   const [c, half, x] = [(back + FRONT) / 2, 1.45, u + s * 0.03];
-  fr.part("wall").quad(...sideOn(u, s, back, FRONT, v0, eave), m.skin);
+  fr.part("wall").quad(...sideOn(u, s, back, FRONT, v0, eave), skylit(m.skin, p));
   const foot = eave - 1.1 - half;
   const arc = steps(0, Math.PI, 6).map((a): Pt => [x, foot + Math.sin(a) * half, c - s * Math.cos(a) * half]);
   fr.part("blind arch").fan([[x, v0 + 1, c + s * half], [x, v0 + 1, c - s * half], ...arc], darker(m.skin));
   fr.part("dark pane").quad(...sideOn(u + s * 0.05, s, c - 0.2, c + 0.2, v0 + 1.6, eave - 1.9), DARK);
   fr.part("pilaster");
   const half2 = (FRONT - back) / 2;
-  for (const d of [-half2 + 0.14, -half - 0.3, half + 0.3, half2 - 0.14]) fr.quad(...sideOn(u + s * 0.04, s, c + d - 0.13, c + d + 0.13, v0, eave - 0.4), m.steel);
+  for (const d of [-half2 + 0.14, -half - 0.3, half + 0.3, half2 - 0.14]) fr.quad(...sideOn(u + s * 0.04, s, c + d - 0.13, c + d + 0.13, v0, eave - 0.4), skylit(m.steel, p));
   const slit = (half2 + half + 0.16) / 2;
   fr.part("dark pane");
   for (const d of [-slit, slit]) fr.quad(...sideOn(x, s, c + d - 0.17, c + d + 0.17, v0 + 1.1, eave - 1.2), DARK);
@@ -183,27 +186,27 @@ const sideWall = (fr: SuperFrame, m: SuperColors, p: Plan, u: number, s: number)
 const outline = (fr: SuperFrame, p: Plan): void => {
   const { u0, u1, c, hall: v0, eave, rise } = p;
   for (const s of [-1, 1]) {
-    const u = (s > 0 ? u1 : u0) - s * 0.035;
-    rim(fr, u, v0 + 0.35, u, eave - 0.4, FRONT + 0.24, 0.4);
+    const u = (s > 0 ? u1 : u0) - s * 0.06;
+    rim(fr, u, v0 + 0.35, u, eave - 0.4, FRONT + 0.24, 0.5, 0.06);
     const [x, y] = [(s > 0 ? u1 : u0) - s * 0.05, eave];
-    rim(fr, x, y, x, y + 1.1, FRONT + 0.42, 0.4);
+    rim(fr, x, y, x, y + 1.1, FRONT + 0.42, 0.5, 0.06);
     // Up the pinnacle's outer edge to its tip.
     const [w, tip]: [number, Pt] = [FRONT + 0.46, [(s > 0 ? u1 : u0) - s * 0.4, eave + 2.5, FRONT + 0.07]];
-    fr.fan(s > 0 ? [[x - 0.06, y + 1.1, w], [x + 0.03, y + 1.1, w], tip] : [[x - 0.03, y + 1.1, w], [x + 0.06, y + 1.1, w], tip], COLD, { glow: 0.4 });
+    fr.fan(s > 0 ? [[x - 0.06, y + 1.1, w], [x + 0.03, y + 1.1, w], tip] : [[x - 0.03, y + 1.1, w], [x + 0.06, y + 1.1, w], tip], COLD, { glow: 0.5 });
   }
   rim(fr, u0, eave - 0.05, u1, eave - 0.05, FRONT + 0.52, 0.34);
   const half = Math.min(3.1, (u1 - u0) * 0.2) * 0.45;
-  rim(fr, c - half, rise - 0.12, c + half, rise - 0.12, (FRONT - 1.4 + p.back + 1.2) / 2 + 0.06, 0.4);
+  rim(fr, c - half, rise - 0.12, c + half, rise - 0.12, (FRONT - 1.4 + p.back + 1.2) / 2 + 0.06, 0.5, 0.06);
 };
 
 /** The hall over the arches: its walls, pilasters, dark slits, cornice and railing. */
 const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const { u0, u1, back, hall: v0, eave } = p;
   fr.layer(u0, u1, back, FRONT, v0, eave);
-  fr.part("wall").box(u0, u1, v0, eave, back, FRONT, m.skin, fr.far ? "ft" : "ftd");
+  fr.part("wall").box(u0, u1, v0, eave, back, FRONT, skylit(m.skin, p), fr.far ? "ft" : "ftd");
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
     if (fr.full) sideWall(fr, m, p, u, s);
-    else fr.wall([u, s > 0 ? FRONT : back], [u, s > 0 ? back : FRONT], v0, eave, m.skin, 1.6);
+    else fr.wall([u, s > 0 ? FRONT : back], [u, s > 0 ? back : FRONT], v0, eave, skylit(m.skin, p), 1.6);
   }
   fr.part("cornice").box(u0, u1, eave - 0.4, eave, back, FRONT + 0.5, m.steel, fr.full ? "flrtd" : "f");
   // Honey, not the accent: from the street it runs on right behind the pink neon of the house's own gable (P3a-2).
@@ -214,7 +217,7 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const [n, r] = [12, lanternAxis(p).r];
   const q = (u1 - u0) / n;
   fr.part("pilaster");
-  for (const u of steps(u0, u1, n)) if (Math.abs(u - p.c) >= r + 0.4) fr.box(Math.max(u0, u - 0.13), Math.min(u1, u + 0.13), v0 + 0.4, eave - 0.4, FRONT, FRONT + 0.22, m.steel, "flr");
+  for (const u of steps(u0, u1, n)) if (Math.abs(u - p.c) >= r + 0.4) fr.box(Math.max(u0, u - 0.13), Math.min(u1, u + 0.13), v0 + 0.4, eave - 0.4, FRONT, FRONT + 0.22, skylit(m.steel, p), "flr");
   fr.part("dark pane");
   for (let i = 0; i < n; i++) {
     const u = u0 + q * (i + 0.5);
@@ -229,7 +232,7 @@ const attic = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   if (!fr.far) for (const u of [u0 + 0.4, u1 - 0.4]) for (const w of fr.full ? [FRONT + 0.05, back + 0.4] : [FRONT + 0.05]) pinnacle(fr, m, u, w, eave, u < c);
   const [half, near, far, top] = [Math.min(3.1, (u1 - u0) * 0.2), FRONT - 1.4, back + 1.2, eave + 1.75];
   fr.layer(c - half, c + half, far, near, eave, top);
-  fr.part("wall").box(c - half, c + half, eave, top, far, near, m.skin, fr.full ? "fblr" : "flr");
+  fr.part("wall").box(c - half, c + half, eave, top, far, near, skylit(m.skin, p), fr.full ? "fblr" : "flr");
   if (fr.full) {
     fr.part("dark pane");
     const q = (half * 2 - 0.5) / 4;

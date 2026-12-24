@@ -35,7 +35,7 @@ const stained = (fr: SuperFrame, m: SuperColors, c: number, v: number, room: str
   bloomDisc(fr, (x, y) => [c + x, v + y, WALL + 0.05], R + 1.7, R + 1.5, m.accent, 0.42);
   // The sky's line round the drum's face, brightest over its top half: against the night it had no edge.
   fr.part("rim");
-  for (let i = 0; i < 16; i++) fr.quad(at(R - 0.075, i, OUT + 0.015), at(R, i, OUT + 0.015), at(R, i + 1, OUT + 0.015), at(R - 0.075, i + 1, OUT + 0.015), COLD, { glow: i > 3 && i < 12 ? 0.4 : 0.26 });
+  for (let i = 0; i < 16; i++) fr.quad(at(R - 0.075, i, OUT + 0.015), at(R, i, OUT + 0.015), at(R, i + 1, OUT + 0.015), at(R - 0.075, i + 1, OUT + 0.015), COLD, { glow: i > 3 && i < 12 ? 0.5 : 0.3 });
   fr.part("glazing bars");
   for (let i = 0; i < 4; i++) {
     const [x, y] = [Math.cos((i * Math.PI) / 4) * r, Math.sin((i * Math.PI) / 4) * r];

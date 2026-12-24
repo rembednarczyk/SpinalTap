@@ -1,6 +1,6 @@
 import { COLD, CREAM, HONEY, PINK, type SuperColors, darker } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, mix, scale, steps } from "../frame";
-import { lamp, litPane, mirrored, neonLine, person, rim, rimSide, upright } from "../glow";
+import { lamp, litPane, mirrored, neonLine, person, rim, rimSide, sideOn, upright } from "../glow";
 import { bearBox, footing, ladder, mast, post, tank, ties } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -77,7 +77,7 @@ const capsule = (fr: SuperFrame, m: SuperColors, p: Plan, on: InCell, shade: num
   const [a, h, f] = [p.b / 2 - 0.14, p.h - 0.34, 0.5];
   const edge = [[-a + f, 0], [a - f, 0], [a, f], [a, h - f], [a - f, h], [-a + f, h], [-a, h - f], [-a, f]] as const;
   const front = edge.map(([x, y]) => on(x, y + 0.05, 0));
-  const skin = mix(m.skin, m.steel, shade);
+  const skin = scale(mix(m.skin, m.steel, shade), 1.35);
   fr.part("capsule");
   const back = edge.map(([x, y]) => on(x, y + 0.05, -1.6));
   for (let i = 0; i < 8; i++) {
@@ -140,6 +140,10 @@ const walls = (fr: SuperFrame, m: SuperColors, p: Plan, j: number): void => {
     if (left) fr.wall([x, w0], [x, w1], v0, v1, paint, bay);
     else fr.wall([x, w1], [x, w0], v0, v1, paint, bay);
   };
+  // The closed side: a band by each shelf and a seam between its plates, for it stands bare over the roofs next door.
+  const [far, s] = [left ? b : a, left ? 1 : -1];
+  fr.part("seam").quad(...sideOn(far + s * 0.02, s, back, front, v1 - 0.34, v1 - 0.22), m.steel);
+  fr.quad(...sideOn(far + s * 0.02, s, back * 0.45 - 0.05, back * 0.45 + 0.05, v0, v1 - 0.34), m.steel);
   if (top) return side(back, front, p.b, scale(m.skin, 0.8));
   fr.box(a, b, v0, v1, back, front, skin, left ? "l" : "r");
   const n = Math.min(5, Math.floor((-back - 1.8) / p.b));

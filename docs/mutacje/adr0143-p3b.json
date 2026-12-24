@@ -4,7 +4,8 @@
   "packages/engine/test/superstructure.test.ts",
   "packages/engine/test/superstructure-table.test.ts",
   "packages/engine/test/facade2077-cell.test.ts",
-  "packages/engine/test/superstructure-measures.test.ts"
+  "packages/engine/test/superstructure-measures.test.ts",
+  "packages/engine/test/superstructure-crown.test.ts"
  ],
  "mutacje": [
   {
@@ -154,8 +155,8 @@
   {
    "nazwa": "kurtyna krótsza o 2 m x0,5",
    "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
-   "tekst": "{ by: 2, least: 0.6 }",
-   "zamiana": "{ by: 1, least: 0.6 }",
+   "tekst": "{ by: 2, least: 0.6,",
+   "zamiana": "{ by: 1, least: 0.6,",
    "testy": [
     "packages/engine/test/facade2077-cell.test.ts"
    ]
@@ -163,8 +164,8 @@
   {
    "nazwa": "kurtyna krótsza o 2 m x3",
    "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
-   "tekst": "{ by: 2, least: 0.6 }",
-   "zamiana": "{ by: 6, least: 0.6 }",
+   "tekst": "{ by: 2, least: 0.6,",
+   "zamiana": "{ by: 6, least: 0.6,",
    "testy": [
     "packages/engine/test/facade2077-cell.test.ts"
    ]
@@ -172,8 +173,8 @@
   {
    "nazwa": "kurtyna co najmniej 0,6 m x0,5",
    "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
-   "tekst": "{ by: 2, least: 0.6 }",
-   "zamiana": "{ by: 2, least: 0.3 }",
+   "tekst": "{ by: 2, least: 0.6,",
+   "zamiana": "{ by: 2, least: 0.3,",
    "testy": [
     "packages/engine/test/facade2077-cell.test.ts"
    ]
@@ -181,8 +182,8 @@
   {
    "nazwa": "kurtyna co najmniej 0,6 m x3",
    "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
-   "tekst": "{ by: 2, least: 0.6 }",
-   "zamiana": "{ by: 2, least: 1.8 }",
+   "tekst": "{ by: 2, least: 0.6,",
+   "zamiana": "{ by: 2, least: 1.8,",
    "testy": [
     "packages/engine/test/facade2077-cell.test.ts"
    ]
@@ -1195,6 +1196,177 @@
    "testy": [
     "packages/engine/test/roof-dish.test.ts",
     "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "co drugi pręt 2->1",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": " every: 2",
+   "zamiana": " every: 1",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "co drugi pręt 2->6",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": " every: 2",
+   "zamiana": " every: 6",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna 2 m od korony 2->1",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": " off: 2",
+   "zamiana": " off: 1",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna 2 m od korony 2->6",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": " off: 2",
+   "zamiana": " off: 6",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna 7 m obok korony 7->3.5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": " beside: 7",
+   "zamiana": " beside: 3.5",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyna 7 m obok korony 7->21",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": " beside: 7",
+   "zamiana": " beside: 21",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyldy nadbudów nie wpięte w komórkę",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "cell.spans, lite, this.deps.materials.cityLook.facades);",
+   "zamiana": "cell.spans, lite);",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kurtyny skrócone także bez parametru",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "tekst": "facades ? frames.flatMap(superFrontWalls) : []",
+   "zamiana": "frames.flatMap(superFrontWalls)",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimny rąbek zgaszony",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "v1: number, w: number, strength = 0.34",
+   "zamiana": "v1: number, w: number, strength = 0.05",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zimny rąbek za jasny",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "v1: number, w: number, strength = 0.34",
+   "zamiana": "v1: number, w: number, strength = 1",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skarpa kliniki 0,7->1,4",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "high: 0.7, behind: [0, 7.8]",
+   "zamiana": "high: 1.4, behind: [0, 7.8]",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "Nawis średni bez bocznych zastrzałów",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "for (const s of [-1, 1]) bearBar(fr, \"side strut\"",
+   "zamiana": "for (const s of [] as number[]) bearBar(fr, \"side strut\"",
+   "testy": [
+    "packages/engine/test/superstructure.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kapsuły w koronie hotelu",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const FRONT = -0.95;",
+   "zamiana": "const FRONT = -0.12;",
+   "testy": [
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "stopa stelaża 0,8->0,45",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const FOOT = 0.8;",
+   "zamiana": "const FOOT = 0.45;",
+   "testy": [
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pomost tarasu w koronie",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "const LEDGE = -0.6;",
+   "zamiana": "const LEDGE = 0.35;",
+   "testy": [
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pomost kliniki w koronie",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "ledge: -0.2 }",
+   "zamiana": "ledge: 0.35 }",
+   "testy": [
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rury w koronie",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/parts.ts",
+   "tekst": "const PIPES = -0.75;",
+   "zamiana": "const PIPES = -0.3;",
+   "testy": [
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skarpa Gołębnika w koronie",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/assigned.ts",
+   "tekst": "out: -0.45,",
+   "zamiana": "out: -0.3,",
+   "testy": [
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "fronty Jarzma bez lamel",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts",
+   "tekst": "[\"louvres\", \"louvres\", \"louvres\", \"grille\", \"plate\"]",
+   "zamiana": "[\"window\", \"window\", \"window\", \"grille\", \"plate\"]",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
    ]
   }
  ]
