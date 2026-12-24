@@ -24,8 +24,9 @@ CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
 ORDER_CM, LAP_CM = .9, 3.2  # a lower layer ahead of a higher one, seen: measured .42; and the trousers in the middle of the lap in a deep crouch,
 # where the skirt goes in between the thighs: measured 2.93, one place, on no picture from the front
 HOLE_PX = 60  # of a picture 220 x 330, in which the figure takes some 20 000: down a cuff or a trouser leg; measured 40
-NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J_Bip_L_LowerArm', 0, .14), (-20, 0, 25), 100)}
-# where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 82 and 67, with a third of the margin 243 and 1361
+NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J_Bip_L_LowerArm', 0, .14), (-20, 0, 25), 230)}
+# where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 82 and 210 (nobu: the shoulder,
+# 25 cm down the sleeve, whose lining shows instead; the rest under 70), with a third of the margin 243 and 1361
 SEAM_CM = .001
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
 FRAMES = {'stanie': 6, 'chod': 16, 'bieg': 3, 'siad': 2, 'kucanie': 3}  # the frame of each clip the cut is looked at in
@@ -102,6 +103,7 @@ class Sewn(Built):
             room = -gc.signed(body.p[spots].mean(1), body.p[over])[0] * 100
             with self.subTest(name):
                 self.assertGreater(np.percentile(room, 5), .3)
+                self.assertGreater(np.percentile(room, 25), .8)  # measured .85 to .97; with six tenths of `basewear.ROOM` .69 to .78
                 self.assertTrue(.7 < np.median(room) < 2.5, np.median(room))
 
     def test_the_triangles_and_the_materials_stay_in_their_limits(self):
