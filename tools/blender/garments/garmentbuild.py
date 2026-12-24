@@ -197,10 +197,10 @@ def dressed(card, garments, elements, base=None, whole=False, one=False):
     for name, inside in groups:
         prims = []
         for k, number in materials.items():
-            own = [e for g, made in inside for n, e in made.items() if of.get((g['klucz'], n), 'Tops') == k and len(e.t)]
+            own = [(n, e) for g, made in inside for n, e in made.items() if of.get((g['klucz'], n), 'Tops') == k and len(e.t)]
             if own:
-                at, indices = added(blob, glb, own, columns)
-                prims.append({'attributes': at, 'indices': indices, 'material': number})
+                at, indices = added(blob, glb, [e for _, e in own], columns)
+                prims.append({'attributes': at, 'indices': indices, 'material': number, 'extras': {'elementy': [[n, len(e.t)] for n, e in own]}})
         tree['meshes'].append({'name': name, 'primitives': prims})
         tree['nodes'].append({'name': name, 'mesh': len(tree['meshes']) - 1, 'skin': bodymeasure.BODY})
         tree['scenes'][tree.get('scene', 0)]['nodes'].append(len(tree['nodes']) - 1)

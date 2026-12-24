@@ -28,10 +28,14 @@ from pieces import unit  # noqa: E402
 BODY = 1
 UNDER = .06  # metres: cloth further off than this does not lie over the place
 SHOWS = .001  # metres: less than this ahead of the cloth is under the picture's outline
+LOOKS = (0, 30, 60, 100, 180, 260, 300, 330)  # degrees round the figure `patches` looks from
+PIXEL = .003  # metres of a pixel there
 TRIED = 60  # places of a pair looked at in a frame, deepest first
 _K = np.arange(96) + .5
 SPHERE = np.column_stack([np.sin(np.arccos(1 - _K / 48)) * np.cos(np.pi * (1 + 5 ** .5) * _K), 1 - _K / 48, np.sin(np.arccos(1 - _K / 48)) * np.sin(np.pi * (1 + 5 ** .5) * _K)])
 SKIN, SHOES, HEAD = 'skora', 'buty', 'glowa'
+UPON = {'karczek': 1, 'mankiet_L': 1, 'mankiet_R': 1, 'kolnierz': 2, 'listwa': 2, 'kieszen': 2, 'pasek': 2, 'troczek': 1, 'szelka_L': 1, 'szelka_R': 1, 'guziki': 3, 'klamra': 3}
+# the elements that lie on others of their own garment, and how high
 
 
 class Ubrany:
@@ -45,6 +49,7 @@ class Ubrany:
         self.names = [tree['nodes'][j]['name'] for j in skin['joints']]
         self.binds = glb.array(skin['inverseBindMatrices']).reshape(-1, 4, 4).astype(float)
         self.layers, self.order, rows, tris, seen, at = [], {SKIN: 0, SHOES: 1, HEAD: 100}, [], [], {}, 0
+        self.pieces = []
         for number, mesh in enumerate(tree['meshes']):
             names = [tree['nodes'][j]['name'] for j in tree['skins'][skins.get(number, BODY)]['joints']]
             to = np.array([self.names.index(n) if n in self.names else 0 for n in names])
@@ -57,10 +62,12 @@ class Ubrany:
                     rows.append((a['POSITION'], a['NORMAL'], a['TEXCOORD_0'], to[a['JOINTS_0'].astype(int)], a['WEIGHTS_0']))
                 t = glb.array(q['indices']).reshape(-1, 3).astype(int) + seen[key]
                 tris.append(t)
+                self.pieces += [name for name, count in q.get('extras', {}).get('elementy', [['', len(t)]]) for _ in range(count)]
                 self.layers += [(self.kind(mesh['name'], tree['materials'][q['material']]['name'], number), q['material'])] * len(t)
         self.p, self.n, self.uv, self.j, self.w = (np.concatenate(x) for x in zip(*rows))
         self.t, self.material = np.concatenate(tris), np.array([m for _, m in self.layers])
         self.layer = np.array([k for k, _ in self.layers])
+        self.piece = np.array(self.pieces)
         self.pictures = {}
 
     def kind(self, mesh, material, number):
@@ -217,6 +224,43 @@ def alike(near, away, n):
     """The triangles `near` that look the way `n` does, the rest replaced by the first of those; and which they were. `away`: half as long as one."""
     same = np.einsum('nkc,nc->nk', away[near], n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)) > .25
     return np.where(same, near, near[np.arange(len(near)), np.argmax(same, 1)][:, None]), same
+
+
+def patches(body, bones, looks=LOOKS):
+    """{(low, high): (cm2, turn)}: the widest patch of a lower layer, or of a garment's lower element, an eye sees in front of the cloth that lay over it
+    at rest. A pixel counts when the outer side of the higher one stands straight behind it, no further than `UNDER`."""
+    p, _ = body.posed(bones)
+    own = np.unique(body.t[~np.isin(body.layer, (SKIN, SHOES, HEAD))])
+    middle, half = (p[own].max(0) + p[own].min(0)) / 2, np.linalg.norm(np.ptp(p[own], axis=0)) / 2
+    side = int(2 * half / PIXEL)
+    away = np.cross(p[body.t[:, 1]] - p[body.t[:, 0]], p[body.t[:, 2]] - p[body.t[:, 0]])
+    rank = np.array([body.order[k] if k != HEAD else 5 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
+    label = np.array([f'{a}.{b}' if b in UPON else a for a, b in zip(body.layer, body.piece)])
+    best = {}
+    for turn in looks:
+        toward = raster.axes(turn, 0)[2]
+        front, share = raster.shot(p, body.t, turn, middle, half, (side, side))
+        depth = lambda k, s: np.einsum('nk,nkc->nc', s, p[body.t[k]]) @ toward
+        for level in np.unique(rank[rank >= 1000]):
+            lid = np.flatnonzero((rank == level) & (away @ toward > 0))
+            back, part = raster.shot(p, body.t[lid], turn, middle, half, (side, side))
+            on = (front >= 0) & (back >= 0)
+            on[on] = rank[front[on]] < level
+            if not on.any():
+                continue
+            low, high, s = front[on], lid[back[on]], share[on]
+            ahead = depth(low, s) - depth(high, part[on])
+            low, high, s = (x[(ahead > SHOWS) & (ahead < UNDER)] for x in (low, high, s))
+            if not len(low):
+                continue
+            q, n = (np.einsum('nk,nkc->nc', s, x[body.t[low]]) for x in (body.p, body.n))
+            near = np.flatnonzero(rank == level)
+            lay = covered(q, unit(n), body.p, body.t[near], UNDER)
+            for k in np.unique(label[low[lay]]):
+                key, cm2 = (k, label[high[0]]), float((label[low[lay]] == k).sum() * PIXEL ** 2 * 1e4)
+                if cm2 > best.get(key, (0, 0))[0]:
+                    best[key] = round(cm2, 2), turn
+    return best
 
 
 def seams(body):

@@ -8,6 +8,7 @@ import copy
 
 import numpy as np
 
+import drape
 import pieces
 from panels import Element, cut_out, four, lent, loops, placed, rims, sewn, split
 import basewear  # noqa: E402  (panels.py has put characters/ on the path)
@@ -335,6 +336,8 @@ def bib(who, name, role, card, k, pod):
     p = np.concatenate(front)
     t = pieces.outward(p, pieces.corners_open(rows, cols), np.tile([0, 0, -1.0], (len(p), 1)))
     w = hung_weights(who, p, t, pod)
+    free = ss(who.belt - .01, who.belt - .07, p[:, 1])
+    p, w = drape.learnt(p, t, w, free, (who.legs, who.legs_t, who.cut.trousers_w), who.s.at, who.names, SWAY)
     n = placed(p, t)
     back = p - n * thick
     walk = [*range(cols), *range(2 * cols - 1, rows * cols, cols), *range(rows * cols - 2, (rows - 1) * cols - 1, -1), *range((rows - 2) * cols, 0, -cols)]
@@ -351,23 +354,20 @@ def bib(who, name, role, card, k, pod):
 
 
 BIB = 15, 13  # rows and columns of the sheet's net
-APRON_ACROSS = .09  # metres each side of the middle over which the skirt passes from one thigh to the other
+APRON_ACROSS, THIGH_FROM = .10, .07  # metres each side of the middle over which the skirt passes from one thigh to the other, and from the middle to where a thigh's own cloth is asked
+SOFT = 6  # rounds the skirt's weights are evened
+SWAY = .020  # metres the skirt is learnt to keep off the trousers: they bulge between its points
 
 
 def hung_weights(who, p, t, pod):
-    """The sheet's weights: those of the cloth under it, and below the belt each thigh's on its own side, passing over in the middle."""
+    """The sheet's weights: those of the cloth under it, and below the belt those of the trousers on each thigh's front, the knee's and the hips' share
+    too, passing over in the middle: a sheet of the thigh's bone alone turns further than the trousers do, sinks behind them in a run and stands off the lap."""
+    aside = np.maximum(np.abs(p[:, 0]), THIGH_FROM)
+    left, right = (pod.under(np.column_stack([side * aside, p[:, 1:]]))[2] for side in (-1, 1))
+    k = ss(APRON_ACROSS, -APRON_ACROSS, p[:, 0])[:, None]
     w = pod.under(p)[2]
-    legs = [who.names.index(f'J_Bip_{s}_UpperLeg') for s in 'LR']
-    hip = who.s.at['UpperLeg'][1]
-    share = w[:, legs].sum(1)
-    left = ss(APRON_ACROSS, -APRON_ACROSS, p[:, 0])
-    full = np.maximum(share, ss(hip + .02, hip - .10, p[:, 1]))
-    rest = w.copy()
-    rest[:, legs] = 0
-    out = rest / np.maximum(rest.sum(1, keepdims=True), 1e-9) * (1 - full)[:, None]
-    out[:, legs] = np.column_stack([full * left, full * (1 - left)])
-    k = ss(who.belt + .02, who.belt - .04, p[:, 1])[:, None]
-    return w * (1 - k) + out * k
+    low = ss(who.belt + .02, who.belt - .04, p[:, 1])[:, None]
+    return w + low * (evened(p, t, left * k + right * (1 - k), SOFT) - w)
 
 
 def waist_strap(who, name, role, y, k, pod, sheet):
