@@ -146,7 +146,12 @@ const lowFrame = (rig: CharacterRig, end: boolean, t: number, w: number): CoverF
 export const coverFrames = (rig: CharacterRig): readonly CoverFrame[] => {
   const s = states.get(rig);
   if (!s || rig.dying !== null) return [];
-  if (!s.low) return s.amount > 0 ? [{ frame: sampleBody(s.clip, s.sneak, true), w: smooth(clamp01(s.amount)), low: false }] : [];
+  if (!s.low) {
+    if (s.amount <= 0) return [];
+    const f = sampleBody(s.clip, s.sneak, true);
+    // The clip's figure looks along the wall, 67-98° off whoever is over it (G-2060).
+    return [{ frame: { ...f, head: Quaternion.Inverse(f.chest) }, w: smooth(clamp01(s.amount)), low: false }];
+  }
   const w = smooth(rampOf(s));
   if (w < 1e-3) return [];
   if (!s.out) return [lowFrame(rig, true, s.t, w)];

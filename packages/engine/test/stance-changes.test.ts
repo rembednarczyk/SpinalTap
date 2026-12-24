@@ -119,6 +119,22 @@ describe("behind a cover", () => {
     for (const held of ["pistol", "rifle"] as const) goes(held, spans, { aim: 0 }, WHO.filter((_, i) => i % 3 === 0));
   });
 
+  it.each(["nothing", "pistol", "rifle"] as const)("high, %s: he stands on the ground and looks at whoever is over it (G-2060)", (held) => {
+    let [most, up, down] = [0, -90, 90];
+    goes(held, [[2, 0, 1], [1.5, 0, 0]], {
+      low: false,
+      aim: 0,
+      look: (f, t) => {
+        if (t < 0.6 || t > 2) return;
+        most = Math.max(most, Math.abs(facing(f.rig, f.rig.head)));
+        [up, down] = [Math.max(up, pitch(f)), Math.min(down, pitch(f))];
+      },
+    });
+    expect(most).toBeLessThan(20);
+    expect(up).toBeLessThan(10);
+    expect(down).toBeGreaterThan(-10);
+  });
+
   it.each([["hit", hit], ["staggered", stun]] as const)("%s in it, the feet stay on the ground (G-2063)", (_, act) => {
     for (const held of ["pistol", "rifle"] as const) goes(held, [[2.5, 1, 1]], { aim: 0, at: [1.5, act] });
     goes("pistol", [[2.5, 0]], { at: [1.5, act] });

@@ -268,6 +268,8 @@ const poseCover = (rig: CharacterRig, cover: WholeClips["cover"]): number => {
   for (const c of cover) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height" });
   const low = cover.reduce((sum, c) => sum + (c.low ? c.w : 0), 0);
   if (low > 0) plantFeet(rig, under, Math.min(1, low));
+  // Along a high wall the clips' hips are told from their mean: the feet hung 13 cm over the ground (G-2060).
+  else standOn(rig, under, cover[0]!.w);
   return 0;
 };
 
