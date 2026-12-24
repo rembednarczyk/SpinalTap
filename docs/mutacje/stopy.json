@@ -29,7 +29,7 @@
    ]
   },
   {
-   "nazwa": "G-2061 but liczony od 99,9% wagi",
+   "nazwa": "G-2061 but liczony od 99.9% wagi",
    "plik": "packages/engine/src/renderer/soles.ts",
    "tekst": "if (own <= 0.5) continue;",
    "zamiana": "if (own <= 0.999) continue;",
@@ -94,7 +94,7 @@
    ]
   },
   {
-   "nazwa": "G-2061 czubek buta rigu ×0,5",
+   "nazwa": "G-2061 czubek buta rigu ×0.5",
    "plik": "packages/engine/src/renderer/soles.ts",
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.1, 0.07, 0.02];",
@@ -116,7 +116,7 @@
    ]
   },
   {
-   "nazwa": "G-2061 pięta buta rigu ×0,5",
+   "nazwa": "G-2061 pięta buta rigu ×0.5",
    "plik": "packages/engine/src/renderer/soles.ts",
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.2, 0.035, 0.02];",
@@ -134,7 +134,7 @@
    ]
   },
   {
-   "nazwa": "G-2061 bok buta rigu ×0,5",
+   "nazwa": "G-2061 bok buta rigu ×0.5",
    "plik": "packages/engine/src/renderer/soles.ts",
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.01];",
@@ -226,7 +226,7 @@
    ]
   },
   {
-   "nazwa": "G-2059 przejście klęku ×0,5",
+   "nazwa": "G-2059 przejście klęku ×0.5",
    "plik": "packages/engine/src/renderer/clips/crouch-clips.ts",
    "tekst": "const MOVE_IN = 0.15;",
    "zamiana": "const MOVE_IN = 0.075;",
@@ -318,7 +318,7 @@
    ]
   },
   {
-   "nazwa": "G-2061 pięta w klęku ×0,5",
+   "nazwa": "G-2061 pięta w klęku ×0.5",
    "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
    "tekst": "const HEEL_UP = 0.06;",
    "zamiana": "const HEEL_UP = 0.03;",
