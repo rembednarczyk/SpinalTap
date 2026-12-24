@@ -11,8 +11,8 @@ import { weatherHearingShare } from "./weather-hearing";
  * Hearing the player's steps (ADR-0069, stage 2). Deterministic: a moving player makes a noise
  * of a radius set by her gait, a landing one of its own. An unalerted enemy within it, on the
  * same level, grows suspicious and goes to look where she was. A noise never raises the alarm
- * (the weapons' noise, `alertNearbyGangers`, does, and stays as it was). The rain drowns the
- * steps (ADR-0112 stage 3, `weather-hearing.ts`), not the shots.
+ * (that of her weapons, `alertNearbyGangers`, does; another side's has them look around, G-2024).
+ * The rain drowns the steps (ADR-0112 stage 3, `weather-hearing.ts`), not the shots.
  */
 
 /** Noise radius of the player's steps, m, by gait. Crouching is silent. */

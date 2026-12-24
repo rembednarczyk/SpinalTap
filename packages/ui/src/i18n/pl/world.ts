@@ -202,6 +202,7 @@ export const plWorld = {
   "world.bark.reload.drill": "„Przeładowuję. Osłona.”",
   "world.bark.flank.hebi": "„Zajdź ją z boku, jazda!”",
   "world.bark.flank.drill": "„Zachodzę z flanki.”",
+  "world.bark.taunt": "„No chodź. Bez zabawek.”",
   "world.timeSkipped": "Mija czas: {clock}",
   "world.later": "{hours} h {minutes} min później",
   // The scanner.

@@ -1,5 +1,6 @@
 import {
   type Contract,
+  type EntityId,
   SABOTAGE_LOUD,
   SABOTAGE_LOUD_DELTAS,
   TESSEN_HUNT,
@@ -33,7 +34,7 @@ import { chestOf, clearShot } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { contractChargeKey } from "../world/sabotage-templates";
 import { disturb } from "../world/street";
-import { defenderOf, landedDamage } from "./combat-system";
+import { defenderOf, landedDamage, wearPlayerClothes } from "./combat-system";
 import { raiseAlarm } from "./contract-system";
 import { placeChest } from "./loot-system";
 
@@ -155,15 +156,22 @@ const plant = (ctx: SimContext, contract: Contract, rate: number): void => {
 const landedBlast = (ctx: SimContext, e: Entity, raw: number): number =>
   e.player ? landedDamage(ctx, e, Math.round(mitigate(raw, armorFor(defenderOf(ctx, e), "torso")))) : raw;
 
-/** One charge's blast: whoever has a body in clear line within the radius is hurt, the more the nearer. */
-const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Entity | undefined): void => {
+/**
+ * One charge's blast: whoever has a body in clear line within the radius is hurt, the more the nearer,
+ * by each charge going off with it. `hurt`: those the charges before it have hurt, whose assault is
+ * told already: one deed of hers, however many charges reach them (G-2025).
+ */
+const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Entity | undefined, hurt: Set<EntityId>): void => {
   const from = { ...at, y: at.y + 0.3 };
   for (const e of inCreationOrder(ctx.world.with("health", "body"))) {
     const chest = chestOf(e);
     const raw = blastDamageAt(Math.hypot(chest.x - from.x, chest.y - from.y, chest.z - from.z));
     if (raw <= 0 || e.health.current <= 0 || !clearShot(ctx.world, from, chest)) continue;
+    const amount = landedBlast(ctx, e, raw);
+    // What weakened it wears by it, as by a bullet (G-2025); nobody else's clothes wear.
+    if (e.player) wearPlayerClothes(ctx, "torso");
     dealDamage(ctx, e, {
-      amount: landedBlast(ctx, e, raw),
+      amount,
       critical: false,
       by: by?.id ?? e.id,
       cause: "blast",
@@ -171,9 +179,10 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
       zone: "torso",
       at: { ...chest },
       // As a shot of hers (G-1966): on anyone not fighting her an assault, its death a murder, once someone sees her.
-      noteAssault: !!by,
+      noteAssault: !!by && !hurt.has(e.id),
       alert: "fight",
     });
+    hurt.add(e.id);
   }
   disturb(ctx, "gunshot", at, BLAST_NOISE, by?.id ?? 0);
 };
@@ -181,11 +190,12 @@ const blast = (ctx: SimContext, at: { x: number; y: number; z: number }, by: Ent
 /** The charges go off: the stations are wrecks for good (their flags), the charges gone. */
 const detonate = (ctx: SimContext, contract: Contract): void => {
   const player = ctx.world.with("player").first;
+  const hurt = new Set<EntityId>();
   setActive(ctx, { ...contract, detonated: true });
   for (const s of contract.charges ?? []) {
     useUp(ctx, contractChargeKey(contract.id, s));
     raiseFlag(ctx, stationDownFlag(s));
-    blast(ctx, stationChargeAt(s), player);
+    blast(ctx, stationChargeAt(s), player, hurt);
   }
   ctx.streamer.spawnWaiting(ctx.world, ctx.state.domain.flags);
 };

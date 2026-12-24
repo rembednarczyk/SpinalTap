@@ -37,6 +37,7 @@ import { consumeRound, loadedOf, readyToFire } from "../world/player-weapon";
 import { playerStatsOf } from "./player-control-system";
 import { disturb, offend, playerEngaged } from "../world/street";
 import { dealDamage } from "../world/deal-damage";
+import { lookAround } from "../world/look-around";
 import { dancesBullet, deflectShot, deflects } from "../world/deflect";
 import { playerHeld } from "../world/takedown";
 import { difficultyOf } from "../world/difficulty";
@@ -282,12 +283,16 @@ const onGround = (ctx: SimContext, p: Vec3, airborne = false): boolean => {
 };
 
 /**
- * Gangers within `radius` of a shot or a blow at `at` are alerted. A gang's own member who is not
+ * Gangers within `radius` of a shot or a blow of `source`'s at `at` hear it. A gang's own member who is not
  * fighting (a mugger at its victim, G-938) alerts none of its gang: they know what the noise is,
  * and taking it for the player's would set a whole territory on a player who only watched. Once
  * the member fights (alerted), its noise calls its gang as before.
  *
- * The noise carries on the level of whoever made it (`source`'s feet, else `at`) through the walls
+ * Her noise turns them on her, and so does their own side's fight. Another side's (Tessen's shot, a
+ * rival gang's) tells nobody who fired at whom, so they look around where they stand, as one it hits
+ * does (`lookAround`), and fight once they see her (the user's decision of 23.12, G-2024).
+ *
+ * The noise carries on the level of whoever made it (`source`'s feet) through the walls
  * there, as before, but not through a floor or a ceiling: a ganger a storey up or down hears it only
  * along an open line from `at` to its chest (down a stair's well, from a roof to the street). Before,
  * the radius was flat whatever the storey, and the ambush in P-2's cutting woke to a shot in the
@@ -296,16 +301,18 @@ const onGround = (ctx: SimContext, p: Vec3, airborne = false): boolean => {
  * (the gang of Ruska's market, 1.9 m down the street from a shot, G-1024's review). The height over
  * the terrain alone will not do: the terrain under Alchemia's flat floors steps by 3-6 m.
  */
-export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source?: Entity): void => {
-  const ownBusiness = source !== undefined && !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
-  const from = source?.position ?? at;
-  const fromGround = onGround(ctx, from, source?.fall !== undefined);
+export const alertNearbyGangers = (ctx: SimContext, at: Vec3, radius: number, source: Entity): void => {
+  const ownBusiness = !source.player && source.ai !== undefined && !source.ai.alerted ? source.faction : undefined;
+  const from = source.position;
+  const fromGround = onGround(ctx, from, source.fall !== undefined);
   for (const g of ctx.world.with("ai")) {
     // Someone knocked out hears nothing (ADR-0065).
     if (g.unconscious || (ownBusiness !== undefined && g.faction === ownBusiness)) continue;
     if (Math.hypot(g.position.x - at.x, g.position.z - at.z) > radius) continue;
     const level = Math.abs(g.position.y - from.y) < LEVEL_GAP || (fromGround && onGround(ctx, g.position, g.fall !== undefined));
-    if (level || clearSight(ctx.world, at, chestOf(g))) g.ai.alerted = true;
+    if (!level && !clearSight(ctx.world, at, chestOf(g))) continue;
+    if (source.player || source.faction === g.faction) g.ai.alerted = true;
+    else lookAround(g);
   }
 };
 
