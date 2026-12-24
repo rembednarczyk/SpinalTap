@@ -4,12 +4,12 @@ import { type Entity, SEARCH_SECONDS, SIM_DT, SIM_HZ, Simulation, gangerEntity }
 import { NPC_CRIT, fireShot } from "../src/systems/combat-system";
 import type { SimContext } from "../src/world/context";
 import { chestOf } from "../src/world/hitscan";
-import { SEARCH_PERIOD, lookAround, sweepAnew } from "../src/world/look-around";
+import { SEARCH_PERIOD, keepFacing, lookAround, sweepAnew } from "../src/world/look-around";
 import { createGangerAiSystem } from "../src/systems/ai/ganger-ai-system";
 import { giveLead } from "../src/systems/ai/ganger-perception";
 import { stagger } from "../src/systems/melee-system";
 import { besideHer } from "./corpse-scenes";
-import { input, run, streetSim } from "./helpers";
+import { input, run, streetSim, teleportPlayer } from "./helpers";
 import { DRY_DUSK, emptySquare } from "./stealth-scenes";
 
 /*
@@ -312,5 +312,178 @@ describe("done looking around, it faces as it did before (G-2069)", () => {
       sweepAnew(g);
       expect(g.ai!.search, `${left} s left`).toBe(anew);
     }
+  });
+});
+
+describe("broken off as it looks around, it turns back in the end to where it faced (G-2079)", () => {
+  /** One alone at its post, facing `yaw`, she 300 m off; `there` puts her back 8 m south of it. */
+  const alone = (type: EnemyTypeId = "hebi_ganger", yaw = 2) => {
+    const { sim, g } = watched(type, "north", 8);
+    const her = sim.player()!;
+    const at = { ...her.position };
+    const away = (): void => {
+      her.position = { ...at, x: at.x + 300 };
+    };
+    away();
+    g.yaw = g.prevYaw = yaw;
+    g.chunk = undefined;
+    return { sim, g, away, there: (): void => void (her.position = { ...at }) };
+  };
+  const steps = (sim: Simulation, seconds: number, each = (): void => {}): void => {
+    for (let i = 0; i < Math.round(seconds * SIM_HZ); i++) {
+      sim.step();
+      each();
+    }
+  };
+  const friends = (sim: Simulation): void => {
+    const ctx = (sim as unknown as { context(frame: unknown): SimContext }).context(input());
+    ctx.state.domain = { ...ctx.state.domain, reputation: { ...ctx.state.domain.reputation, hebi: 100 } };
+  };
+  const TURNED = 6 * SIM_DT + 1e-9;
+
+  it("a friend that sees her looks for no one any more: it watches her, and turns back once she is gone", () => {
+    for (const yaw of [2, -2, 0, 3.1]) for (const into of [0.3, 2, 5.99]) {
+      const s = alone("hebi_ganger", yaw);
+      friends(s.sim);
+      lookAround(s.g);
+      steps(s.sim, into);
+      const faced = s.g.yaw;
+      // She stands before it, whichever way the sweep has it: within its cone.
+      const her = s.sim.player()!;
+      her.position = { ...s.g.position, x: s.g.position.x + 6 * Math.sin(faced + 0.8), z: s.g.position.z + 6 * Math.cos(faced + 0.8) };
+      s.sim.step();
+      expect([s.g.ai!.sees, s.g.ai!.lastKnown, s.g.ai!.search], `${yaw} rad, ${into} s`).toEqual([true, null, 0]);
+      steps(s.sim, 2);
+      expect(Math.abs(turn(faced + 0.8, s.g.yaw))).toBeLessThan(0.01);
+      s.away();
+      let before = s.g.yaw;
+      steps(s.sim, 1.5, () => {
+        expect(Math.abs(s.g.yaw - before)).toBeLessThanOrEqual(TURNED);
+        before = s.g.yaw;
+      });
+      expect(Math.abs(turn(yaw, s.g.yaw))).toBeLessThan(SAME);
+      expect([s.g.ai!.alerted, s.g.ai!.lost]).toEqual([false, 0]);
+    }
+  });
+
+  it("one that half saw her, once or twice, and lost her", () => {
+    const s = alone("kagami_cleaner", 2.4);
+    lookAround(s.g);
+    for (let n = 0; n < 2; n++) {
+      steps(s.sim, 0.4);
+      s.there();
+      steps(s.sim, 1);
+      expect(s.g.ai!.suspicion).toBeGreaterThan(0.2);
+      expect(Math.abs(turn(Math.PI, s.g.yaw))).toBeLessThan(0.01);
+      s.away();
+    }
+    steps(s.sim, 12);
+    expect([s.g.ai!.lastKnown, s.g.ai!.alerted]).toEqual([null, false]);
+    expect(Math.abs(turn(2.4, s.g.yaw))).toBeLessThan(SAME);
+  });
+
+  it("sent in the middle of its sweep to look where it stands, it goes on with it, about where it faced", () => {
+    const below = (g: Entity): Vec3 => ({ ...g.position, y: g.position.y - 4 });
+    for (const keepsFloor of [undefined, true] as const) for (const into of [0.4, 0.75, 2.25, 4]) {
+      const s = alone();
+      Object.assign(s.g.ai!, { keepsFloor });
+      lookAround(s.g);
+      steps(s.sim, into);
+      giveLead(s.g, keepsFloor ? below(s.g) : { ...s.g.position, x: s.g.position.x + SPOT - 0.01 });
+      expect(s.g.ai!.search).toBeGreaterThan(SEARCH_SECONDS);
+      const [yaws, start] = [[s.g.yaw], s.sim.tick];
+      while (s.g.ai!.lastKnown && yaws.length < 12 * SIM_HZ) {
+        s.sim.step();
+        yaws.push(s.g.yaw);
+      }
+      expect((s.sim.tick - start) * SIM_DT).toBeGreaterThan(SEARCH_SECONDS);
+      yaws.forEach((yaw, i) => expect(Math.abs(yaw - (yaws[i - 1] ?? yaw))).toBeLessThan(STEP));
+      expect(Math.abs(Math.max(...yaws) - 2 - SWEEP)).toBeLessThan(STEP);
+      expect(Math.abs(Math.min(...yaws) - 2 + SWEEP)).toBeLessThan(STEP);
+      expect(Math.abs(s.g.yaw - 2), `${into} s`).toBeLessThan(SAME);
+    }
+  });
+
+  it("sent off in the middle of its sweep, it looks there at once, and turns back at its post", () => {
+    // 4 m away; just off the spot; and right below, a floor down, for one that keeps to no floor.
+    for (const lead of [{ x: 4, y: 0 }, { x: SPOT + 0.01, y: 0 }, { x: 0, y: -4 }]) {
+      const s = alone();
+      lookAround(s.g);
+      steps(s.sim, 0.75);
+      giveLead(s.g, { ...s.g.position, x: s.g.position.x + lead.x, y: s.g.position.y + lead.y });
+      expect(s.g.ai!.search).toBe(0);
+      if (lead.x === 0) continue;
+      steps(s.sim, 14);
+      expect(s.g.ai!.lastKnown).toBeNull();
+      expect(Math.abs(turn(2, s.g.yaw))).toBeLessThan(SAME);
+    }
+  });
+
+  it("alarmed in the meantime, it forgets where it faced and counts the seconds without her from none", () => {
+    const s = alone();
+    friends(s.sim);
+    lookAround(s.g);
+    steps(s.sim, 0.75);
+    s.g.yaw = Math.PI;
+    s.there();
+    s.sim.step();
+    expect(s.g.ai!.lost).toBeLessThan(0);
+    s.away();
+    s.g.ai!.alerted = true;
+    s.sim.step();
+    expect(s.g.ai!.lost).toBeCloseTo(SIM_DT, 9);
+  });
+
+  it("one on its watch goes back to the watch, not to where it faced", () => {
+    const s = alone();
+    friends(s.sim);
+    s.g.ai = { ...s.g.ai!, watch: { yaw: -1, phase: 0 } };
+    lookAround(s.g);
+    steps(s.sim, 0.75);
+    s.g.yaw = Math.PI;
+    s.there();
+    s.sim.step();
+    expect([s.g.ai.sees, s.g.ai.lastKnown, s.g.ai.lost]).toEqual([true, null, 0]);
+    s.away();
+    steps(s.sim, 1, () => expect(Math.abs(turn(-1, s.g.yaw))).toBeLessThan(0.71));
+  });
+
+  it("saved before it has turned back, it turns back as the one that was not", () => {
+    const sim = streetSim({ seed: 7 });
+    // Hebi's guard, she out of its sight, but near enough for it not to fall asleep with its chunk.
+    const guard = (of: Simulation) => [...of.world.with("ai")].find((e) => e.key === "guard")!;
+    const post = guard(sim).position;
+    teleportPlayer(sim, { ...post, x: post.x - 40 });
+    run(sim, SIM_HZ);
+    const g = guard(sim);
+    const faced = g.yaw;
+    lookAround(g);
+    run(sim, SIM_HZ / 2);
+    // As the sight of her leaves it.
+    keepFacing(g);
+    Object.assign(g.ai, { lastKnown: null, search: 0 });
+    g.yaw += 1;
+    const loaded = Simulation.fromSnapshot(JSON.parse(JSON.stringify(sim.snapshot(null, "t", ""))) as SaveSnapshot);
+    const same = guard(loaded);
+    expect(same.ai.lost).toBe(g.ai.lost);
+    expect(same.ai.lost).toBeLessThan(0);
+    for (let i = 0; i < SIM_HZ; i++) {
+      sim.step();
+      loaded.step();
+      expect(same.yaw).toBe(g.yaw);
+    }
+    expect(Math.abs(turn(faced, g.yaw))).toBeLessThan(SAME);
+  });
+
+  it("a search towards a lead has no sweep of its own to close: done, it stays as it looked last", () => {
+    const s = alone();
+    giveLead(s.g, { ...s.g.position, x: s.g.position.x + 1 });
+    const yaws: number[] = [];
+    while (s.g.ai!.lastKnown && yaws.length < 10 * SIM_HZ) {
+      s.sim.step();
+      yaws.push(s.g.yaw);
+    }
+    expect(yaws.length).toBeGreaterThan(5 * SIM_HZ);
+    expect(yaws.at(-1)).toBe(yaws.at(-2));
   });
 });

@@ -7,7 +7,7 @@ import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
 import { atCarDoor, onCallCrew } from "../../world/police-crew";
 import { followSchedule } from "../../world/schedule";
-import { SEARCH_PERIOD, SEARCH_SWEEP, looksOnTheSpot, sweepAnew, sweepOnTheSpot } from "../../world/look-around";
+import { SEARCH_PERIOD, SEARCH_SWEEP, keepFacing, keptFacing, looksOnTheSpot, sweepAnew, sweepOnTheSpot } from "../../world/look-around";
 import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
 import { SIM_HZ } from "../../step-rate";
@@ -103,6 +103,7 @@ class GangerAgent {
     const { player, glimpsed } = this.seen;
     if (!player || !glimpsed || (self.ai.suspicion ?? 0) <= 0) return false;
     self.velocity = { x: 0, y: 0, z: 0 };
+    keepFacing(self, (self.ai.search ?? 0) + this.searched);
     faceTowards(this, player);
     if ((self.ai.search ?? 0) > 0) sweepAnew(self);
     return true;
@@ -248,6 +249,14 @@ class GangerAgent {
     return State.SUCCEEDED;
   };
 
+  /** At its post with nothing left to look at: back to the way it faced before it looked around (G-2079). */
+  private turnBack(self: Ganger): void {
+    const yaw = keptFacing(self);
+    if (yaw === null) return;
+    turnTowards(this, yaw);
+    if (Math.cos(self.yaw - yaw) > 1 - 1e-12) self.ai.lost = 0;
+  }
+
   /**
    * Holds its post, or walks its daily plan (a night patrol) when it has one. A guard on watch
    * looks around its post. One that half saw something stops and turns towards it instead
@@ -272,7 +281,10 @@ class GangerAgent {
     }
     const d = Math.hypot(self.ai.home.x - self.position.x, self.ai.home.z - self.position.z);
     if (d > 0.3) this.walk.walkTo(self.ai.home);
-    else self.velocity = { x: 0, y: 0, z: 0 };
+    else {
+      self.velocity = { x: 0, y: 0, z: 0 };
+      this.turnBack(self);
+    }
     const watch = self.ai.watch;
     if (watch && ctx && d <= 0.3) self.yaw = watch.yaw + WATCH_SWEEP * Math.sin((2 * Math.PI * ctx.tick * ctx.dt) / (watch.period ?? WATCH_PERIOD) + watch.phase);
     return State.SUCCEEDED;
