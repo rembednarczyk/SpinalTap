@@ -1,4 +1,4 @@
-- feat/adr0132-e3e-ubrania: 9d331fe0f24afc117874ef2e60917e5f05f3f61e, 62615 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
-- feat/adr0143-p3b-nadbudowy: ec0f45dabc1c307081f704ea08c6d76886bf5db7, 86758 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
-- fix/stopy-na-ziemi: 6b1079377608c0bbcb607e34085e53defd5d6ac1, 56086 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
-- fix/g2068-trop-seki: 5087d998e5807b3935052b47e5604efb8ffc91fa, 12569 B, odtworzenie: git fetch <plik> fix/g2068-trop-seki:fix/g2068-trop-seki
+- feat/adr0132-e3e-ubrania: 9d331fe0f24afc117874ef2e60917e5f05f3f61e, 62512 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
+- feat/adr0143-p1b-mrok: 0e508f65087417b5ed57cd1c9fa4334d86b65ca5, 13626 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- feat/adr0143-p3b-nadbudowy: 963a022fbb32f9fdd537a4b3ed55e739a541432c, 1391188 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
+- fix/stopy-na-ziemi: 68da1e53c7b25b9f1aa7b866c2f6ccee943f93dd, 58236 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
