@@ -369,6 +369,25 @@ describe("broken off as it looks around, it turns back in the end to where it fa
     }
   });
 
+  it("a friend that sees her on its way to a lead keeps the lead: she gone, it goes there and looks around", () => {
+    const s = alone();
+    friends(s.sim);
+    const lead = { ...s.g.position, x: s.g.position.x + 6 };
+    giveLead(s.g, lead);
+    steps(s.sim, 0.5);
+    const her = s.sim.player()!;
+    her.position = { ...s.g.position, x: s.g.position.x + 6, z: s.g.position.z + 2 };
+    steps(s.sim, 0.5, () => expect([s.g.ai!.sees, s.g.ai!.lastKnown, s.g.ai!.search]).toEqual([true, lead, 0]));
+    s.away();
+    let nearest = Infinity;
+    steps(s.sim, 6, () => {
+      nearest = Math.min(nearest, Math.abs(lead.x - s.g.position.x));
+    });
+    expect(nearest).toBeLessThan(1.5);
+    expect(s.g.ai!.lastKnown).toEqual(lead);
+    expect(s.g.ai!.search).toBeGreaterThan(0);
+  });
+
   it("one that half saw her, once or twice, and lost her", () => {
     const s = alone("kagami_cleaner", 2.4);
     lookAround(s.g);
@@ -393,13 +412,15 @@ describe("broken off as it looks around, it turns back in the end to where it fa
       lookAround(s.g);
       steps(s.sim, into);
       giveLead(s.g, keepsFloor ? below(s.g) : { ...s.g.position, x: s.g.position.x + SPOT - 0.01 });
-      expect(s.g.ai!.search).toBeGreaterThan(SEARCH_SECONDS);
+      // The rest of the sweep it was in, and the whole search anew: no less and no more.
+      const whole = SEARCH_SECONDS + SEARCH_PERIOD - (into % SEARCH_PERIOD);
+      expect(s.g.ai!.search).toBeCloseTo(whole, 6);
       const [yaws, start] = [[s.g.yaw], s.sim.tick];
       while (s.g.ai!.lastKnown && yaws.length < 12 * SIM_HZ) {
         s.sim.step();
         yaws.push(s.g.yaw);
       }
-      expect((s.sim.tick - start) * SIM_DT).toBeGreaterThan(SEARCH_SECONDS);
+      expect(Math.abs((s.sim.tick - start) * SIM_DT - whole), `${into} s`).toBeLessThan(1.5 * SIM_DT);
       yaws.forEach((yaw, i) => expect(Math.abs(yaw - (yaws[i - 1] ?? yaw))).toBeLessThan(STEP));
       expect(Math.abs(Math.max(...yaws) - 2 - SWEEP)).toBeLessThan(STEP);
       expect(Math.abs(Math.min(...yaws) - 2 + SWEEP)).toBeLessThan(STEP);
