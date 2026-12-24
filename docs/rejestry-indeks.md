@@ -8,7 +8,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2011 · S2 · w PR · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -985,7 +985,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · zgłoszone · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2011 · S2 · w PR · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
