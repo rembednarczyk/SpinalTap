@@ -103,14 +103,16 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   const before = page > 0 ? kept : NOTHING;
   const windows = before.windows.slice(0, page);
   let pace: number | null = null;
+  const paced = () => paceNow(() => performance.now());
   const run = new CostRun(look ? LOOK_RUN : CITY_RUN, {
     apply: (variant) => {
       tag.now = null;
       apply([variant]);
+      paced();
     },
     rest: () => void restForWindow(stage.engine, meter, run),
     open: () => {
-      pace = paceNow(() => performance.now());
+      pace = paced();
       gl.skip();
       tag.now = partName(run.variant, translatorOf(host));
       meter.reset();

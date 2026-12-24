@@ -616,6 +616,18 @@
       "plik": "packages/app/src/city-cost-run.ts",
       "tekst": "\"base\", \"simulation\", \"base\"]",
       "zamiana": "\"simulation\", \"base\"]"
+    },
+    {
+      "nazwa": "obroty w wywołaniu ×0,5",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "CALL_ROUNDS = 1_000;",
+      "zamiana": "CALL_ROUNDS = 500;"
+    },
+    {
+      "nazwa": "obroty w wywołaniu ×3",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "CALL_ROUNDS = 1_000;",
+      "zamiana": "CALL_ROUNDS = 3_000;"
     }
   ]
 }

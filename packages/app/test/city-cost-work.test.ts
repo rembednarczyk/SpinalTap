@@ -7,7 +7,7 @@ import { CostMeter } from "../src/city-cost-meter";
 import { type CostWindow, costLine, spreadRow, workRows } from "../src/city-cost-report";
 import { CITY_RUN, atFirstPace } from "../src/city-cost-run";
 import { HudSync } from "../src/controllers/hud-sync";
-import { PACE_ROUNDS, PACE_RUNS, PACE_SLOW, paceNow } from "../src/pace";
+import { CALL_ROUNDS, PACE_ROUNDS, PACE_RUNS, PACE_SLOW, paceNow } from "../src/pace";
 import type { SessionTiles } from "../src/session-deps";
 import { startTrial } from "../src/trials";
 import { CITY_WORK, NO_WORK } from "./fixtures/frame-work";
@@ -95,7 +95,7 @@ describe("the phone's pace", () => {
     const times = [6, 2, 2.1, 9, 2, 2.1, 7, 2, 2.1, 2, 2.1, 5, 2, 8, 2.1];
     const pace = paceNow(() => now, () => void (now += times[run++]!));
     expect([run, pace.toFixed(3)]).toEqual([15, "2.050"]);
-    expect([PACE_RUNS, PACE_SLOW, PACE_ROUNDS]).toEqual([15, 5, 1_200_000]);
+    expect([PACE_RUNS, PACE_SLOW, PACE_ROUNDS, CALL_ROUNDS]).toEqual([15, 5, 1_200_000, 1_000]);
   });
 
   it("is of work that is done", () => {
