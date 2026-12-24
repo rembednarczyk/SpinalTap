@@ -325,7 +325,10 @@ export type ItemSource = "loot" | "shop" | "quest" | "clinic";
 export type DialogueInterruptReason = "damage" | "gunfire";
 
 /** "warn": a friendly ganger sizes the player up instead of shooting. "flee": a civilian runs away. */
-/** A neutral ganger's warning, a bystander's flight, a gunner's call in a fight (reloading, moving round her; ADR-0089 stage 6). */
-export type NpcReaction = "warn" | "flee" | "reload" | "flank";
+/**
+ * A neutral ganger's warning, a bystander's flight, a gunner's call in a fight (reloading, moving round her; ADR-0089
+ * stage 6), a thug's challenge to a fist fight (he stands for `TAUNT_TIME`; ADR-0125 4b2b2).
+ */
+export type NpcReaction = "warn" | "flee" | "reload" | "flank" | "taunt";
 
 export type DomainEventType = keyof DomainEvents;
