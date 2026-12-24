@@ -336,6 +336,24 @@
       "testy": [
         "packages/app/test/taunt-session.test.ts"
       ]
+    },
+    {
+      "nazwa": "pięści w górze także na patrolu",
+      "plik": "packages/sim/src/presentation/render-sync.ts",
+      "tekst": "this.syncThugFists(e, e.ai.alerted || !!e.ai.victim, fresh)",
+      "zamiana": "this.syncThugFists(e, true, fresh)",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pięści w dole także w walce",
+      "plik": "packages/sim/src/presentation/render-sync.ts",
+      "tekst": "this.syncThugFists(e, e.ai.alerted || !!e.ai.victim, fresh)",
+      "zamiana": "this.syncThugFists(e, false, fresh)",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
     }
   ]
 }

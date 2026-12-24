@@ -30,9 +30,10 @@ const meet = (dz: number, locale: "en" | "pl" = "pl") => {
   const at = { ...g.p.position, z: g.p.position.z + dz };
   const thug = g.sim.world.add(gangerEntity(NPC, { key: "thug", position: at, yaw: Math.PI }, null, 10_000, g.p.chunk ?? "", undefined, "hebi_thug"));
   g.step(ticks(0.3));
+  const fists = [g.rig(NPC).drawn];
   thug.ai!.alerted = true;
   const toasts = (): unknown[] => ui.getState().toasts.map((t) => t.text);
-  return { ...g, thug, effects, toasts, end: () => (offs.forEach((off) => off()), g.end()) };
+  return { ...g, thug, fists, effects, toasts, end: () => (offs.forEach((off) => off()), g.end()) };
 };
 type Meeting = ReturnType<typeof meet>;
 const until = (m: Meeting, seen: (r: CharacterRig) => boolean, seconds: number): number => {
@@ -74,6 +75,29 @@ describe("the thug's challenge in the game (ADR-0125 4b2b2)", () => {
     expect(stood).toBeLessThan(1.55);
     expect(taunting(m.rig(NPC))).toBe(false);
     expect(lead() - low).toBeGreaterThan(0.1);
+    m.end();
+  });
+
+  it("keeps his fists down till he fights, and has them up for the challenge", () => {
+    const m = meet(4);
+    expect(m.fists).toEqual([0]);
+    until(m, taunting, 1);
+    let last = joints(m.rig(NPC));
+    for (let i = 0; i < ticks(0.5); i++) {
+      m.step(1);
+      const now = joints(m.rig(NPC));
+      expect(furthest(now, last), `frame ${i}`).toBeLessThan(0.15);
+      last = now;
+    }
+    expect(m.rig(NPC).drawn).toBe(1);
+    m.thug.ai!.alerted = false;
+    m.thug.position = { ...m.thug.position, z: m.thug.position.z + 60 };
+    m.step(ticks(0.5));
+    expect(m.thug.ai!.alerted).toBe(false);
+    m.thug.position = { ...m.thug.position, z: m.thug.position.z - 45 };
+    m.thug.yaw = 0;
+    m.step(ticks(0.5));
+    expect(m.rig(NPC).drawn).toBe(0);
     m.end();
   });
 
