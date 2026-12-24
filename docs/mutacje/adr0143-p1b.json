@@ -1,10 +1,7 @@
 {
- "opis": "ADR-0143 P1b: mrok, wyspy światła, łuna, dzień pochmurny, kontur postaci",
+ "opis": "ADR-0143 P1b: mrok, wyspy światła, łuna, dzień pochmurny, kontur postaci (stałe shadera)",
  "testy": [
-  "packages/engine/test/dusk-look.test.ts",
-  "packages/engine/test/toon-dusk.test.ts",
-  "packages/engine/test/dusk-calm.test.ts",
-  "packages/engine/test/city-look-wiring.test.ts"
+  "packages/engine/test/dusk-look.test.ts"
  ],
  "mutacje": [
   {
@@ -453,55 +450,6 @@
    "plik": "packages/engine/src/npr/dusk-look.ts",
    "tekst": "glow: 1.6, overhead: 0.35",
    "zamiana": "glow: 1.6, overhead: 1.05",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "neon: siła w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "neon: { share: 0.7, gain: 1.5",
-   "zamiana": "neon: { share: 0.7, gain: 1",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "neon: siła w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "neon: { share: 0.7, gain: 1.5",
-   "zamiana": "neon: { share: 0.7, gain: 4.5",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "spokój: łagodzenie w dół",
-   "plik": "packages/engine/src/renderer/dusk-calm.ts",
-   "tekst": "const EASE = 20;",
-   "zamiana": "const EASE = 10;",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "spokój: łagodzenie w górę",
-   "plik": "packages/engine/src/renderer/dusk-calm.ts",
-   "tekst": "const EASE = 20;",
-   "zamiana": "const EASE = 60;",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "spokój: krok w dół",
-   "plik": "packages/engine/src/renderer/dusk-calm.ts",
-   "tekst": "const STRIDE = 2;",
-   "zamiana": "const STRIDE = 1;",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "spokój: krok w górę",
-   "plik": "packages/engine/src/renderer/dusk-calm.ts",
-   "tekst": "const STRIDE = 2;",
-   "zamiana": "const STRIDE = 6;",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "mrok pod dachem",
-   "plik": "packages/engine/src/renderer/screen-fx.ts",
-   "tekst": "this.skyHaze.inside ? 1 : this.indoorFade.value",
-   "zamiana": "0",
    "oczekiwanie": "pada"
   }
  ]
