@@ -134,6 +134,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - 13.11 audyt luk SM: ta sama reguła wypełnia 22 inne dziedzińce multipoligonów (ok. 6 450 m²): SM r5420359 420, r3119721 137, r6477272 112, r18246399/400/401 69+67+26, r6477346 63, r7224409 41; Krakowskie r1071052 2 849, r1071050 819, r14476826 638, r1071051 205, r1207679 204, r1207677 155, r5420467 96, r17337408 70, r1156579 31; Podzamcze r6476362 234, r6476361 213. Jedna reguła: inner >= 20 m² otwarty, chyba że NMPT/LoD2 pokazuje dach; ważność do S3. Proponowana kontrola courtyard-filled (baza 24 pierścienie).
 - 14.11: zakres poszerzony o dziedzińce Centrum Kultury r1071050 i Szkoły Urszulanek r14476826 (T-042). Test przyjęcia obejmuje też 4 drzewa z OSM (n7261650288…90, n9992771464), które mają wrócić do gry po otwarciu dziedzińców, czyli spadek osm-furniture-missing o 4.
 - 29.11 karta CK: z 819 m² r1071050 otworzyć tylko duży wirydarz w67884879 (615 m²); dwa małe są zadaszone (NMPT ok. 10 m), reguła z NMPT je zostawi. Holo-wystawa ADR-0111 nad dziedzińcem zależy od tej poprawki.
+- 24.12 Brama Krakowska r7224409: dziedziniec 6 × 7 m (w676244919) potwierdzony zdjęciami użytkownika i NMPT (0 m). Idzie pierwszy z listy, razem z G-2084; plan docs/plany/brama-krakowska-dziedziniec.md.
 
 ### G-080 Dach dwuspadowy i pulpitowy liczony od prostokąta całego obrysu
 - Status: zgłoszone (weryfikacja ADR-0064 etap 1, PR #78) · Ważność: S4 · Koszt: średni
@@ -6037,79 +6038,17 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
-### G-2057 Ciężko ranny bez broni zapada się w kucki pod ziemię
-- Ważność: S3 · Zasięg: postacie z małym zdrowiem, które kucają albo wstają
-- Opis: Stopa do 87 cm pod ziemią (przed naprawą postaw 89). Zmierzone przez weryfikatora #2057, 23.12.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2058 Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
-- Ważność: S3 · Zasięg: ogłuszenie podczas kucania i wstawania
-- Opis: Kucając do 17 cm, wstając do 11 cm (przed #2057 19 i 21 cm). Pomiar weryfikatora, 23.12.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2059 Początek klękania ciężko rannego szarpie nogą i ręką
-- Ważność: S3 · Zasięg: ciężko ranni przeciwnicy
-- Opis: Pierwsza klatka klękania przestawia kostkę strzelca o 24 cm, a nadgarstek postaci bez broni o 86 cm (baza 38 i 86). Pomiar weryfikatora #2057, 23.12.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2060 Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
-- Ważność: S3 · Zasięg: podgląd klipów wysokiej osłony; w grze jeszcze nie widziany
-- Opis: Stopy 12-13 cm nad ziemią, głowa skręcona o 67 stopni, tak samo na main. Pomiar autora #2057, 23.12, tylko w podglądzie.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2061 Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
-- Ważność: S3 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
-- Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-- Kontrola 2 do #2057 (24.12): w zwykłym staniu przód buta wchodzi w podłogę, najniższy punkt siatki gangera: idleM3 z pistoletem -7,9 cm, idleM5 -7,4, idleM i idleM1 z karabinem -6,0 i -6,2, Seki z karabinem -5,3 (but płasko: -2 do -3). levelToes działa dziś tylko za niską osłoną; rozciągnąć na stanie.
-- Pomiar po #2057 (24.12, karty E3c, stanie): męskie ciała podeszwy od -9,1 cm (Tetsu; Kaito -8,9, Nobu -7,6, Oyaji -7,2) do -2,1; kobiece równo -3,2 do -2,7. Klipy stania mężczyzn stoją teraz na kostce, a przód buta wchodzi pod podłogę. Ważność w górę do S3, pierwszy w kolejce glitchy: rozciągnąć levelToes (toes-up.ts) z osłony na stanie, chód i postawę z bronią, próg w obie strony na siatce buta.
-
-### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
-- Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
-- Opis: stepState zaczyna klip wejścia od wagi 0, więc powrót do ukrycia w połowie wyjścia szarpie postacią w jednej klatce (na main 64-95 cm). Pomiar weryfikatora #2057, 24.12; w grze niewidziane.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
-### G-2063 Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
-- Ważność: S4 · Zasięg: strzelcy za osłoną
-- Opis: Reakcja na trafienie idzie po plantFeet, ułamek sekundy. Pomiar weryfikatora #2057, 24.12.
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine/src/renderer/clips
-
 ### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - Ważność: S4 · Zasięg: okno czekania, komputer
 - Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
 - Status: zgłoszone
 - Pakiet właściciela: ui
 
-### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
-- Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
-- Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
-- Status: w PR (gałąź fix/stopy-na-ziemi); wcześniej: zgłoszone
-- Pakiet właściciela: engine
-
 ### G-2067 Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
 - Ważność: S4 · Zasięg: wszystkie postacie z plikami KTX2
 - Opis: Test wypieku porównuje sumy plików, a opcji kodowania z OPTIONS w tools/mesh-tools/src/ktx2/encode.ts nie zapisuje w manifeście. Po zmianie jakości pliki w repozytorium zostają stare, a test przechodzi. Znalezione przy odczycie kodu 24.12, bez próby mutacją. Propozycja: suma opcji i wersji kodera w manifeście wypieku, test porównuje ją z kodem.
 - Status: zgłoszone
 - Pakiet właściciela: Infra / Build
-
-### G-2068 Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
-- Ważność: S3 · Zasięg: walka z udziałem dwóch frakcji, wszyscy wrogowie z bronią
-- Opis: lookAround (packages/sim/src/world/look-around.ts) nadpisuje lastKnown własną pozycją wroga, więc idący za tropem Seki staje i rozgląda się u siebie. Zmierzone w kontroli G-2024, tak samo działa trafienie od obcego (G-1968). Propozycja (tryb nocny): wróg z tropem Seki idzie dalej, rozgląda się dopiero na miejscu.
-- Status: potwierdzone
-- Pakiet właściciela: AI / NPC
-
-### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
-- Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
-- Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
-- Status: potwierdzone
-- Pakiet właściciela: AI / NPC
 
 ### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
 - Ważność: S3 · Zasięg: wszystkie postacie, które stają z biegu poza zaczepką osiłka
@@ -6128,6 +6067,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+- Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
 
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
@@ -6158,6 +6098,49 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar autora paczki G-2057, 24.12; tylny but ok. 6 cm nad ziemią także w klęku z karabinem. Miejsce: ground.ts i klipy nóg.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+
+### G-2078 Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
+- Ważność: S3 · Zasięg: wrogowie przy tropie poza swoim posterunkiem
+- Opis: Kontrola G-2068, 24.12: Kagami z 9-13 m prosto na nią w 5 z 9 prób nie alarmuje przez 20 s, bez żadnego strzału. Rozglądając się u tropu nie trzyma na niej wzroku, a na posterunku trzyma (WatchPlayer).
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
+- Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
+- Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2080 W chodzie w kucki kostka zgina się do 61 stopni
+- Ważność: S4 · Zasięg: wszyscy w chodzie w kucki
+- Opis: Po paczce G-2057 kostka dochodzi do 59-61 stopni, wcześniej ok. 3, ale but tonął w podłodze. Na zrzutach kontroli wygląda naturalnie. Kontrola 2 paczki, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2081 W klęku z karabinem goleń Kaito odchodzi 18 cm w bok, but wskazuje w bok
+- Ważność: S4 · Zasięg: klęk z karabinem, postój 2, Kaito
+- Opis: Na main but też był skręcony, goleń nie. Kontrola 2 paczki G-2057, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2082 Kolano klęczącego Kaito wisi ok. 20 cm nad ziemią
+- Ważność: S4 · Zasięg: klęk wysokich postaci
+- Opis: Wysokość kucania wynika z wysokości oczu w symulacji, więc u wysokich postaci tylne kolano nie sięga ziemi. Tak samo przed paczką G-2057. Pomiar autora i kontroli, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2083 Klęk mężczyzny i Seki droższy o 6-8% po paczce butów
+- Ważność: S4 · Zasięg: pozowanie klęku
+- Opis: Cel zlecenia +2%, kontrola 2 zmierzyła +7,9% u mężczyzny i +6,1% u Seki (ok. 3 µs na postać); suma wszystkich póz -5,4%. Luki testów niskiej wagi: brak looseToes przy wstawaniu z ragdolla, opuszczanie bioder w turnOverFeet, pełne ściąganie buta w przejściu. 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2084 Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
+- Ważność: S2 · Zasięg: Stare Miasto, Brama Krakowska r7224409, główna trasa
+- Opis: Wysokości wieży i ośmioboku pochodzą z levels (3,2 m na piętro), nie z pomiaru: szczyt 29,5 m zamiast 40,3, okap wieży 16,7 zamiast 21,2, gzyms ośmioboku 22,5 zamiast 29,9, blanki 10,0 zamiast 11,6 (NMPT GUGiK i zdjęcia użytkownika 24.12, sprawdzone niezależnie). Przejazd 3,6 × 4,2 m skośnie, do 2 m obok osi łuku 4,15 × 3,9 m. Wymiary i elementy: docs/plany/brama-krakowska-odczyt.md, etapy: docs/plany/brama-krakowska-dziedziniec.md.
+- Status: potwierdzone (zdjęcia użytkownika i NMPT, 24.12)
+- Pakiet właściciela: engine (mapcity/landmarks), sim (content/lublin), tools/osm-import
+- Test przyjęcia: wysokości z odczytu ±0,5 m; przejazd na osi łuku ±0,2 m; kontrola skanu landmark-height: szczyt zabytku różny od NMPT o najwyżej 15%
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
