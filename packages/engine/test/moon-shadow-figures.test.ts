@@ -145,13 +145,26 @@ describe("a figure casts its shadow while it is in the square", () => {
 
   it("the square goes with the focus: a figure left 50 m behind is out, one by the new focus in", () => {
     const t = setup();
-    const there = t.ground(40, 30);
+    // Far along the up axis alone: the two axes must not change places, nor the middle stay at 0 on one.
+    const there = t.ground(10, 45);
     const [here, by] = [t.person(Vector3.Zero(), 7), t.person(there, 8)];
     for (const [focus, atHome] of [[Vector3.Zero(), true], [there, false], [Vector3.Zero(), true]] as const) {
       for (let i = 0; i < SETTLE_FRAMES + 2; i++) {
         expect(t.draws(here, focus)).toSatisfy(atHome ? ONCE : NEVER);
         expect(t.draws(by, focus)).toSatisfy(atHome ? NEVER : ONCE);
       }
+    }
+  });
+
+  it("the light's up axis counts the height: 20 m up a figure from past the near side is in, one from the middle at 60 m out", () => {
+    const t = setup();
+    const raised = (p: Vector3, y: number) => p.add(new Vector3(0, y, 0));
+    const past = t.ground(0, -(FAR + KEPT + 5));
+    const [below, above, high] = [t.person(past, 7), t.person(raised(past, 20), 8), t.person(raised(Vector3.Zero(), 60), 9)];
+    for (let i = 0; i < SETTLE_FRAMES + 2; i++) {
+      expect(t.draws(below)).toSatisfy(NEVER);
+      expect(t.draws(above)).toSatisfy(ONCE);
+      expect(t.draws(high)).toSatisfy(NEVER);
     }
   });
 

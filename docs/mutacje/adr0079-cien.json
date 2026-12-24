@@ -135,6 +135,27 @@
       "testy": [
         "packages/engine/test/toon-cut-out.test.ts"
       ]
+    },
+    {
+      "nazwa": "osie kwadratu zamienione",
+      "plik": "packages/engine/src/npr/moon-shadow.ts",
+      "tekst": "new ShadowSquare(this.right, this.up)",
+      "zamiana": "new ShadowSquare(this.up, this.right)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "środek na osi up zawsze 0",
+      "plik": "packages/engine/src/npr/moon-shadow.ts",
+      "tekst": "this.square.set(sx, sy, extent)",
+      "zamiana": "this.square.set(sx, 0, extent)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "wysokość postaci pominięta",
+      "plik": "packages/engine/src/npr/shadow-square.ts",
+      "tekst": "Math.abs(Vector3.Dot(at, this.up) - this.y)",
+      "zamiana": "Math.abs(at.x * this.up.x + at.z * this.up.z - this.y)",
+      "oczekiwanie": "pada"
     }
   ]
 }
