@@ -83,7 +83,7 @@ Wszystko z prób 22.12; skrypty i raporty leżą na gałęzi `proby/generator-22
 - **Twarz:** silnik używa `blink` i pięciu samogłosek losowanych w rozmowie (`vrm-meta.ts:118`, `face.ts:13`). Miny `joy`, `angry` i `sorrow` mają we wszystkich 7 plikach puste powiązania (pomiar 22.12), a patrzenia oczami w kodzie nie ma.
 - **Kolor:** rolę materiału silnik zgaduje z nazwy (`partOf`, `model-library.ts:146`). `dress.skin` zamienia teksturę na jasność razy jeden kolor, więc spłaszczyłby rysunek twarzy.
 - **Odległość:** modele nazwane nie mają LOD, do 60 m rysuje się cały plik (`character-lod.ts:6`). Z 25 m postać ma ok. 50–57 pikseli wysokości w 1280 × 720 (obliczone dla 1,6–1,86 m). **Pamięć:** limit liczy pliki (`quality.ts:53-55`): 11 w `medium` i `high`, z czego 6 dawców nigdy nie wypada. Zostaje 5 miejsc.
-- **Tłum:** mieszkańcy z ADR-0041 to proste figury rysowane hurtem (`crowd-views.ts`), bez modeli i bez wszczepów. **Płaszcze** są usunięte z gry na polecenie użytkownika (20.11), także u postaci nazwanych; od 24.12 mogą wrócić na postaciach z generatora, z ruchomymi połami z E3f, po próbie obejrzanej przez użytkownika.
+- **Tłum:** mieszkańcy z ADR-0041 to proste figury rysowane hurtem (`crowd-views.ts`), bez modeli i bez wszczepów. **Płaszcze** są usunięte z gry na polecenie użytkownika (20.11), także u postaci nazwanych; od 24.12 mogą wrócić na postaciach z generatora, z ruchomymi połami z E3f, po próbie obejrzanej przez użytkownika: Kurosawa, Ume i część mieszkańców.
 
 ## Decyzja
 Numery punktów są te same co 19.12, bo odwołują się do nich pliki narzędzia. Bez dopisku „użytkownik” to decyzje orkiestratora.
