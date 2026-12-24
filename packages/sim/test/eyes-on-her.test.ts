@@ -1,7 +1,9 @@
 import type { EnemyTypeId, Vec3 } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, SEARCH_SECONDS, SIM_DT, SIM_HZ, type Simulation, gangerEntity } from "../src";
+import { worldTimeScale } from "../src/systems/ability-system";
 import { giveLead } from "../src/systems/ai/ganger-perception";
+import type { SimContext } from "../src/world/context";
 import { besideHer } from "./corpse-scenes";
 import { input } from "./helpers";
 import { DRY_DUSK, emptySquare } from "./stealth-scenes";
@@ -156,16 +158,21 @@ describe("half seeing her as it looks around at its lead (G-2078)", () => {
     }
   });
 
-  it("in slowed time too it is back at the sweep: that goes on with the clock, not with the slowed seconds", () => {
+  it("in Kairos too it is back at the sweep: that goes on with the clock, not with the slowed seconds", () => {
     const s = searching("kagami_cleaner", 1);
     s.back();
     until(s.sim, () => (s.g.ai!.suspicion ?? 0) > 0.3);
     hide(s.sim);
     const { lastKnown: lead, home } = s.g.ai!;
     const way = Math.atan2(lead!.x - home.x, lead!.z - home.z);
+    const ctx = (s.sim as unknown as { context(frame: unknown): SimContext }).context(input());
+    const { character } = ctx.state.domain;
+    const fitted = { ...character, cyberware: { ...character.cyberware, nervous: "kairos_overclock" as const } };
+    ctx.state.domain = { ...ctx.state.domain, character: fitted, ability: { activeTime: 20, cooldown: 0 } };
+    expect(worldTimeScale(ctx)).toBe(0.3);
     const looks: number[] = [];
     for (let i = 0; i < 5 * SIM_HZ; i++) {
-      s.sim.step(input({ scan: true }));
+      s.sim.step();
       looks.push(turn(way, s.g.yaw));
     }
     expect(s.g.ai!.lastKnown).toEqual(lead);
