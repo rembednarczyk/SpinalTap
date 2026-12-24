@@ -6153,6 +6153,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Druga ocena obrazu P3b, 24.12 (#2072): co drugi pręt, różne długości i brak linki; najgorzej przed Neon Koi i na skrzyżowaniu przy Obrączkach. Miejsce: curtain() w packages/engine/src/renderer/mapcity/canyon-signs.ts. Poprawka: ciemna linka od pierwszego do ostatniego pręta i długości 0,8-1,4 m, albo usunięcie takiej kurtyny w całości. Zrobić razem z P3a-3, przed włączeniem elewacji na stałe.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+- Użytkownik, 24.12: kurtyny mają być gęstsze, jak w wizji. Pełna gęstość co 0,45 m na zwisającej lince, krótkie nad osią, długie przy ścianach; korony odsłania zawieszenie pod gzymsem (9,4-9,8 m). Usunięcie kurtyny odpada. Robi to P3b-2 razem z G-2089.
 
 ### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
@@ -6165,6 +6166,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: PR #2071, 24.12: u autora zielono, w CI trzy czerwone przebiegi obławy. isGolden (tools/test-related/src/graph.ts) szukał ośmiu znaków hex w pliku testu, a wzorce toMatchSnapshot leżą w __snapshots__. Poprawka: test z toMatchSnapshot albo toMatchFileSnapshot też jest złoty.
 - Status: w naprawie
 - Pakiet właściciela: Infra / Build
+
+### G-2089 Okna nadbudów 2077 są płaskie obok okien fasad z głębią
+- Ważność: S3 · Zasięg: dziewięć domów przy klinice, za ?look=elewacje
+- Opis: Użytkownik, 24.12, po #2072: „u nas trochę jak płytka tekstura”. Fasada liczy pokój za szybą i wnękę 0,20 m (npr/toon-rooms.ts, facadeRoom), a nadbudowa rysuje płaski świecący wielokąt z przejściem koloru (litPane w mapcity/superstructure/glow.ts), ludzie i szprosy leżą przy szybie, nic nie przesuwa się z ruchem. Poprawka: etap P3b-2 w ADR-0143, po P1b.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

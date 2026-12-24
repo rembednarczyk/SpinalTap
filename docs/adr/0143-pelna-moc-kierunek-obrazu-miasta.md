@@ -69,6 +69,11 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 - Nowa zasada: widoczna konstrukcja nośna, oś i linia frontu kamienicy, jedna rodzina i paleta na budynek, dach i ślady życia. Dwa rodzaje: wpasowane (1–3 piętra) i przytłaczające (4–8 pięter, wielka konstrukcja, jeden motyw, mało świateł).
 - Wysokość bryły z symulacji (`rise`) i odstęp 5 m od zabytków zostają, więc złoty hash się nie zmienia.
 - **Wzór układu (użytkownik, 22.12):** „Ten układ ze screena powyżej jest świetny, ma dużą warstwowość i angażuje”, o dachach i ulicy z wizji (`proby/gen22/nadbudowy/wzor-uzytkownika.png`). Sześć warstw od gracza w głąb: kable i lampiony; gzyms, szczyty i szyldy; ciemny dach ze świecącą oranżerią lub tarasem; wyższe, węższe piętro stalowe; maszty, zbiorniki i reklamy; dalekie wieżowce i niebo. W kadrze ulicy i dachów ma być czytelnych co najmniej 5 z 6 (próg orkiestratora), a niezależny oceniający liczy je na arkuszu zgodności z wizją.
+- **P3b-2, głębia (użytkownik, 24.12, po #2072):** nadbudowy i ich okna mają mieć tę samą głębię co fasady; dziś wyglądają „trochę jak płytka tekstura”. Etap idzie po P1b, przed Bramą Krakowską.
+  - Przyczyna: okno fasady liczy `toon-rooms.ts` (szyba cofnięta 0,20 m, ościeże, pokój z paralaksą), a okno nadbudowy to płaski świecący wielokąt z `litPane` (`superstructure/glow.ts`).
+  - Wzorzec z wizji: szyba cofnięta 0,14 m, opaska łuku, gzyms, stalowe słupki, kuta poręcz przed oknem, ten sam materiał szyby na fasadzie i nadbudowie.
+  - Kurtyny neonów: pręt co 0,45 m i ok. 10 cm grubości na zwisającej lince, krótkie nad osią ulicy (1 m), długie przy ścianach (do ok. 4,6 m), zawieszone 9,4–9,8 m nad ulicą, czyli pod koronami.
+  - Warunki: ocena głębi co najmniej 7/10 obok wzoru użytkownika, zmierzona paralaksa, zero nowych wywołań rysowania, bez podnoszenia limitu wierzchołków.
 - Kolejność: projekt z rysunkiem i krytyką, potem 9 domów przy klinice po P3a-2, za `?look=elewacje`, potem reszta miasta z tego samego zestawu.
 
 **Warstwa 2077 na zabytkach (użytkownik, 22.12):** prawdziwa bryła, wysokość i historyczny detal zostają nietknięte. Klimat dokłada osobna warstwa, którą w świecie gry dałoby się zdjąć: rusztowania i siatki, kable, lampiony, hologramy, światło neonów na murze, mokry bruk pod nim. Szczegóły niżej to propozycja orkiestratora:
