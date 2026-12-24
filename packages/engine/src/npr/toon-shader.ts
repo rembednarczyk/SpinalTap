@@ -298,7 +298,8 @@ void main(void) {
 #ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
 #ifdef DUSK
-  albedo = duskPaint(albedo);
+  float monument = duskMonument(vUV2);
+  albedo = mix(duskPaint(albedo), albedo, monument * duskNow.x);
 #endif
 #endif
 #ifdef MAP_GROUND
@@ -342,11 +343,13 @@ void main(void) {
   // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
   float lamp = 1.0;
   if (fill <= 0.0) {
-    float up = 0.0;
 #ifdef FACADE
-    up = duskUp(vUV, n);
+    float up = duskUp(vUV, n);
+#else
+    float up = 0.0;
+    float monument = 0.0;
 #endif
-    vec2 sky = duskLight(up);
+    vec2 sky = duskLight(up, monument);
     lit = ambientColor * sky.x + sunColor * moon * sky.y;
     lamp = ${duskLamp("up")};
   }
@@ -432,7 +435,7 @@ void main(void) {
   float fres = 1.0 - max(dot(n, v), 0.0);
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
 #ifdef DUSK
-  if (fill > 0.0) color += mix(rimColor, rimTint.rgb, rimTint.a) * duskRim(fres);
+  if (fill > 0.0) color += mix(rimColor, rimTint.rgb, rimTint.a) * duskRim(fres, dist);
   else color = duskCold(color);
 #endif
 

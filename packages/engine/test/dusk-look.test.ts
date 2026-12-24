@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUSK, DUSK_GLSL, DUSK_NEON_GLSL, DUSK_WALL_GLSL, duskLamp, duskRig } from "../src/npr/dusk-look";
+import { DUSK, DUSK_GLSL, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
 import { DAY_RIG, NIGHT_RIG } from "../src/npr/lighting";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
@@ -29,17 +29,17 @@ const SHOP = 8;
 
 describe("the light of the dusk", () => {
   it("leaves a room as it is: with no dusk every part of it does nothing", () => {
-    expect(run("duskLight", [1], ROOM)).toEqual([1, 1]);
+    expect(run("duskLight", [1, 0], ROOM)).toEqual([1, 1]);
     expect(run("duskPaint", [[0.9, 0.7, 0.8]], ROOM)).toEqual([0.9, 0.7, 0.8]);
     expect(run("duskCold", [[0.05, 0.02, 0.01]], ROOM)).toEqual([0.05, 0.02, 0.01]);
-    expect(one("duskRim", [0.9], ROOM)).toBe(0);
+    expect(one("duskRim", [0.9, 5], ROOM)).toBe(0);
     expect(one("duskGlass", [0], ROOM)).toBe(1);
     for (let c = 0; c < 40; c++) expect(one("homeDim", [c, 3, 0.4, 5], ROOM)).toBe(1);
   });
 
   it("keeps the street in reach of the eye and takes the floors over it down to near black", () => {
-    const [street] = run("duskLight", [0], NIGHT);
-    const [high] = run("duskLight", [1], NIGHT);
+    const [street] = run("duskLight", [0, 0], NIGHT);
+    const [high] = run("duskLight", [1, 0], NIGHT);
     expect(street).toBeGreaterThan(0.5);
     expect(street).toBeLessThan(0.7);
     expect(high).toBeGreaterThan(0.2);
@@ -69,13 +69,25 @@ describe("the light of the dusk", () => {
     expect(one("duskUp", [[4, 0], [0, 1, 0]], NIGHT)).toBe(1);
   });
 
+  it("keeps the night's light on a monument, whose mark changes nothing else of its wall, and dims it by day as the rest", () => {
+    expect(run("duskLight", [1, 1], NIGHT)).toEqual([1, 1]);
+    expect(run("duskLight", [1, 1], DAY)).toEqual(run("duskLight", [1, 0], DAY));
+    for (const style of [0, 1, 4, 7 + SHOP, 16]) {
+      const [x, y] = wallMeta(3.2, 3, style, 0.41);
+      expect([one("duskMonument", [[x, y]], NIGHT), one("duskMonument", [[x, y + MONUMENT_MARK]], NIGHT)]).toEqual([0, 1]);
+      const args = (mark: number) => [[4.3, 6.1], [x, y + mark], WALL, WALL, 10, 1, 0] as Parameters<typeof glsl.call>[1];
+      const pane = (mark: number) => glsl.call("facadeGlass", args(mark), { duskNow: [...NIGHT] }).value;
+      expect(pane(MONUMENT_MARK)).toEqual(pane(0));
+    }
+  });
+
   it("dims the day's sky and its sun under a lid of cloud, and the day stays a day", () => {
-    const [sky, sun] = run("duskLight", [0], DAY) as [number, number];
+    const [sky, sun] = run("duskLight", [0, 0], DAY) as [number, number];
     expect(sky).toBeGreaterThan(0.55);
     expect(sky).toBeLessThan(0.8);
     expect(sun).toBeGreaterThan(0.56);
     expect(sun).toBeLessThan(0.76);
-    expect(run("duskLight", [1], DAY)).toEqual([sky, sun]);
+    expect(run("duskLight", [1, 0], DAY)).toEqual([sky, sun]);
   });
 
   it("brings a pastel wall down at night and leaves a dark one", () => {
@@ -113,12 +125,15 @@ describe("the light of the dusk", () => {
 
 describe("the rim on a character", () => {
   it("lies on the edge turned from the eye and nowhere on the face of it", () => {
-    expect(one("duskRim", [0.5], NIGHT)).toBe(0);
-    expect(one("duskRim", [0.59], NIGHT)).toBe(0);
-    const rim = one("duskRim", [0.66], NIGHT);
-    expect(rim).toBeGreaterThan(0.3);
-    expect(rim).toBeLessThan(0.6);
-    expect(one("duskRim", [0.9], DAY)).toBe(0);
+    const rim = (fres: number, dist = 5) => one("duskRim", [fres, dist], NIGHT);
+    expect([rim(0.3), rim(0.49)]).toEqual([0, 0]);
+    expect(rim(0.6)).toBeGreaterThan(0.75);
+    expect(rim(0.6)).toBeLessThan(1.6);
+    // From afar it is wider, or the ink's line would cover it; the middle of the figure stays its own.
+    expect([rim(0.2, 30), rim(0.3, 30), rim(0.3, 15)]).toEqual([0, rim(0.6), rim(0.6)]);
+    expect([rim(0.45, 3.9), rim(0.45, 5.5), rim(0.25, 11)]).toEqual([0, 0, 0]);
+    expect(rim(0.4, 11)).toBeGreaterThan(0);
+    expect(one("duskRim", [0.9, 5], DAY)).toBe(0);
   });
 });
 
@@ -135,12 +150,14 @@ describe("the homes and the shop fronts", () => {
 
   it("has a failing lamp in one home of many: it dips a little, slowly, each on its own", () => {
     const times = Array.from({ length: 80 }, (_, i) => i * 0.5);
-    const failing = homes.filter((h) => times.some((t) => Math.abs(dim(h, FLICKER(t)) - dim(h, NIGHT)) > 0.02));
-    expect(failing.length / homes.length).toBeGreaterThan(0.03);
-    expect(failing.length / homes.length).toBeLessThan(0.1);
+    // Every other home's lamp, looked at a dozen times: each look is the shader run on the CPU.
+    const some = homes.filter((_, i) => i % 2 === 0);
+    const failing = some.filter((h) => times.filter((_, i) => i % 7 === 3).some((t) => Math.abs(dim(h, FLICKER(t)) - dim(h, NIGHT)) > 0.02));
+    expect(failing.length / some.length).toBeGreaterThan(0.03);
+    expect(failing.length / some.length).toBeLessThan(0.1);
     let deepest = 1;
     let fastest = 0;
-    for (const h of failing.slice(0, 40)) {
+    for (const h of failing.slice(0, 20)) {
       for (const t of times) {
         deepest = Math.min(deepest, dim(h, FLICKER(t)));
         // Three flashes a second is the limit (ADR-0028); a tenth of a second of this one is a shade.

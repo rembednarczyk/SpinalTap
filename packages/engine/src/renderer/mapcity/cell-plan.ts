@@ -3,7 +3,7 @@ import { doorwayFrames } from "./doorway-frame";
 import type { FacadeFrame } from "./facade-frame";
 import { type ObstacleQuery, type PropPlacer, planBladeHousings, planFacadeExtras, planShopfronts } from "./facade-props";
 import { planFarBuilding, planNearBuilding } from "./facade-plan";
-import { isLandmarkFrame, planFarLandmark, planLandmarkCables, planLandmarkSigns, planNearLandmark } from "./landmarks";
+import { isLandmarkFrame, monumentLit, planFarLandmark, planLandmarkCables, planLandmarkSigns, planNearLandmark } from "./landmarks";
 import { type SignGround, planBuildingSigns } from "./sign-plan";
 import { planVenueSigns } from "./venue-plan";
 import { designOf } from "./facade2077/assigned";
@@ -22,7 +22,7 @@ import { planWallClutter } from "./wall-clutter";
 export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
-      planFarLandmark(far, f);
+      monumentLit(far, f, () => planFarLandmark(far, f));
       continue;
     }
     planFarBuilding(far, f, facades && designOf(f) !== null);
@@ -54,8 +54,10 @@ export const planFrameSigns = (signs: MeshSink, frames: readonly FacadeFrame[], 
 export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], lite: boolean, place: PropPlacer | undefined, obstacles: ObstacleQuery, fronts: Fronts2077["built"] | null = null): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
-      planNearLandmark(sink, f);
-      planLandmarkCables(sink, f);
+      monumentLit(sink, f, () => {
+        planNearLandmark(sink, f);
+        planLandmarkCables(sink, f);
+      });
       continue;
     }
     const front = fronts?.get(f);

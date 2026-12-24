@@ -1,5 +1,5 @@
 import { STEP_NORM, normTread } from "@seki/core";
-import { DUSK_HOMES } from "./dusk-look";
+import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { HOME_LIGHT, SHOP_LIGHT } from "./toon-rooms";
 
@@ -27,6 +27,9 @@ void facadeDecode(vec2 meta, out float storey, out float bay, out float style, o
   // Quantised: an interpolated constant wobbles in its last bits, and hashes of it would sparkle.
   bay = floor(fract(meta.x) * 1000.0 + 0.5) / 100.0;
   float code = floor(meta.y + 0.0005);
+#ifdef DUSK
+  code -= ${MONUMENT_MARK}.0 * step(${MONUMENT_MARK - 0.5}, code);
+#endif
   seed = (floor(fract(meta.y) * 256.0) + 0.5) / 256.0;
   shop = step(7.5, code) * (1.0 - step(15.5, code));
   style = code - 8.0 * shop;

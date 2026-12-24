@@ -13,6 +13,9 @@ import { SHOP_LIGHT } from "./toon-rooms";
 /** The define of every program the look changes. */
 export const DUSK = "DUSK";
 
+/** On the style of a landmark's vertices in the dusk look: over every style and the roofs' 16. */
+export const MONUMENT_MARK = 32;
+
 export const DUSK_LOOK = {
   /** The ambient and the moon on the city at night: at the foot of a wall and up high, and where up the wall the one ends and the other begins (m). */
   light: { street: 0.68, high: 0.32, from: 3.2, to: 9.5 },
@@ -28,12 +31,12 @@ export const DUSK_LOOK = {
   homes: { lit: 0.6, covered: 0.3, through: 0.3 },
   /** A failing lamp: its share of the lit homes, how deep it dips, never fast (rad/s), and from where on it is seen to burn still (m). */
   flicker: { share: 0.06, depth: 0.3, rates: [1.7, 0.61], gone: [40, 60] },
-  /** A character's rim against the dark: how much light, and the turn from the eye where it begins. */
-  rim: { gain: 0.42, from: 0.6 },
+  /** A character's rim against the dark: how much light, and the turn from the eye where it begins, from close by and from the distances (m) on where it would else be under the ink's line. */
+  rim: { gain: 1.1, from: 0.52, far: 0.22, over: [4, 14] },
   /** By day: the skylight and the sun, the grey, the glass and the gates without a lamp, and the haze. */
   day: { sky: 0.7, sun: 0.66, grey: 0.28, glass: 0.55, haze: 0.86 },
   /** The sky at night over today's: the city's glow on the clouds over the roofs, the dark overhead, and between which heights the one gives way to the other. */
-  sky: { glow: 1.6, overhead: 0.35, from: 0.42, to: 0.92 },
+  sky: { glow: 1.7, overhead: 0.35, from: 0.42, to: 0.92 },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
   neon: { share: 0.7, gain: 1.5 },
 } as const;
@@ -56,9 +59,9 @@ float duskLuma(vec3 c) {
   return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
-/** The skylight (x) and the moon's or the sun's light (y) left on the city, up = 0 at the street .. 1 up high. */
-vec2 duskLight(float up) {
-  float night = mix(1.0, mix(${f(L.light.street)}, ${f(L.light.high)}, up), duskNow.x);
+/** The skylight (x) and the moon's or the sun's light (y) left on the city, up = 0 at the street .. 1 up high; a monument is floodlit at night. */
+vec2 duskLight(float up, float monument) {
+  float night = mix(1.0, mix(${f(L.light.street)}, ${f(L.light.high)}, up), duskNow.x * (1.0 - monument));
   return night * mix(vec2(1.0), vec2(${f(L.day.sky)}, ${f(L.day.sun)}), duskNow.y);
 }
 
@@ -81,10 +84,16 @@ vec3 duskCold(vec3 color) {
 }
 
 /** The rim that keeps a character off the dark: over the edge of the figure turned from the eye. */
-float duskRim(float fres) {
-  return ${f(L.rim.gain)} * smoothstep(${f(L.rim.from)}, ${f(L.rim.from + 0.04)}, fres) * duskNow.x;
+float duskRim(float fres, float dist) {
+  float from = mix(${f(L.rim.from)}, ${f(L.rim.far)}, smoothstep(${L.rim.over.map(f).join(", ")}, dist));
+  return ${f(L.rim.gain)} * smoothstep(from, from + 0.04, fres) * duskNow.x;
 }
 #ifdef FACADE
+
+/** 1 on a landmark (\`monument-light.ts\`), 0 on the other buildings. */
+float duskMonument(vec2 meta) {
+  return step(${f(MONUMENT_MARK - 0.5)}, meta.y);
+}
 
 /** The day's panes and gates without a lamp behind them: dark holes under a dull sky. */
 float duskGlass(float glow) {

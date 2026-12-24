@@ -3,7 +3,8 @@
  "testy": [
   "packages/engine/test/toon-dusk.test.ts",
   "packages/engine/test/dusk-calm.test.ts",
-  "packages/engine/test/city-look-wiring.test.ts"
+  "packages/engine/test/city-look-wiring.test.ts",
+  "packages/engine/test/monument-light.test.ts"
  ],
  "mutacje": [
   {
@@ -53,6 +54,27 @@
    "plik": "packages/engine/src/renderer/screen-fx.ts",
    "tekst": "this.skyHaze.inside ? 1 : this.indoorFade.value",
    "zamiana": "0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zabytki bez znaku",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "e.landmark, dusk)",
+   "zamiana": "e.landmark)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak także bez próby",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/monument-light.ts",
+   "tekst": "if (!f.lit) return;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak na całej siatce",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/monument-light.ts",
+   "tekst": "2 * from + 1",
+   "zamiana": "1",
    "oczekiwanie": "pada"
   }
  ]
