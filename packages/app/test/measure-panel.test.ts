@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type LongFrame, LONG_KEPT } from "../src/city-cost-meter";
 import { type CostWindow, LONG_SHOWN, manualText } from "../src/city-cost-report";
 import { MeasurePanel } from "../src/measure-panel";
+import { CITY_WORK } from "./fixtures/frame-work";
 
 /** The measurement's panel on a phone on its side: Chrome's address bar leaves 271 px of the 327 that `100vh` is. */
 
@@ -55,17 +56,19 @@ describe("the measurement's panel", () => {
 });
 
 describe("the text of `?koszt=panel`", () => {
-  const frame: Omit<FrameRecord, "at"> = { ms: 468, cpu: 21, turn: 21, step: 2, draw: 5, programs: 2, names: ["facade"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 };
+  const frame: Omit<FrameRecord, "at"> = { ms: 468, cpu: 21, turn: 21, step: 2, draw: 5, work: CITY_WORK, programs: 2, names: ["facade"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 };
   const long: LongFrame[] = Array.from({ length: LONG_KEPT }, (_, i) => ({ tag: "baza", second: 40 + i, frame }));
-  const window: CostWindow = { variant: "base", mean: 16.8, cpu: 9, step: 2, draw: 5, p95: 40, count: 500, gpu: null, period: 16.67, limit: 16.67, calls: 479, triangles: 5_343_000, image: "1833x616" };
+  const window: CostWindow = { variant: "base", mean: 16.8, cpu: 9, step: 2, draw: 5, work: CITY_WORK, pace: null, p95: 40, count: 500, gpu: null, period: 16.67, limit: 16.67, calls: 479, triangles: 5_343_000, image: "1833x616" };
 
   it("has the newest hitches first, only as many as leave the game to be seen", () => {
     const rows = manualText(window, { count: 11, long }, t).split("\n");
-    expect(rows.slice(0, 3)).toEqual([
-      "baza 16.8, przy granicy 16.7, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), GPU brak, wywołania 479, trójkąty 5343k, klatek 500",
+    expect(rows.slice(0, 5)).toEqual([
+      "baza 16.8, przy granicy 16.7, p95 40.0, procesor 9.0 (krok 2.0, rysowanie 5.0), wywołania 479, trójkąty 5343k, klatek 500",
+      "rysowanie 12.0: cień 3.50, bufor 2.10, obraz 5.00, efekty 1.40",
+      "reszta 9.9: pozy 2.10, sprężyny 2.50, drony 0.80, auta 0.90, kafle 0.90, HUD 0.60, pytanie do karty 0.30, inne 1.80",
       "klatki ponad 100 ms: 11",
       "47 s: 468 ms, procesor 21, programy 2, bufory 3.5 MiB, tekstury 1",
     ]);
-    expect([LONG_SHOWN, rows.length, rows.at(-1)!.slice(0, 4)]).toEqual([3, 5, "45 s"]);
+    expect([LONG_SHOWN, rows.length, rows.at(-1)!.slice(0, 4)]).toEqual([3, 7, "45 s"]);
   });
 });
