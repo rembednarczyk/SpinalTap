@@ -72,6 +72,8 @@ class Wear(unittest.TestCase):
             self.assertTrue(.054 < front < .098 and .027 < side < .037, (k, front, side))
             thigh = p[legs][np.abs(p[legs][:, 1] - .75 * hip) < .06]
             self.assertTrue(.025 < np.median(off(thigh, skin)) < .047, (k, np.median(off(thigh, skin))))  # THIGH
+            fork = [(q[(q[:, :, 0].min(1) <= 0) & (q[:, :, 0].max(1) >= 0) & (q[:, :, 1].max(1) < 1.15 * hip) & (q[:, :, 1].min(1) > .5 * hip)][:, :, 1]).min() for q in (p[skin], p[body.tris['Bottoms']])]
+            self.assertTrue(.08 < fork[0] - fork[1] < .105, (k, fork))  # FORK; measured .090 to .095
             # straight in front and behind: no waist drawn in under the chest and no hollow at the back
             for way in (-1, 1):
                 far = [(way * q[(np.abs(q[:, 0]) < .06) & (np.abs(q[:, 1] - y) < .03)][:, 2]).max() for y in np.linspace(hem + .03, at['Chest'][1], 7)]
