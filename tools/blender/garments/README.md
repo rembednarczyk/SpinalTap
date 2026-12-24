@@ -8,7 +8,7 @@ python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/character
     --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec]
 python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm …
 python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
-python3 -I tools/blender/garments/test/test_garments.py [Sewn|Poses]   # numpy, scipy, Pillow, Node; ok. 10 min
+python3 -I tools/blender/garments/test/test_garments.py [Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
 ```
 
 ## Karty

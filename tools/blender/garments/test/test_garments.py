@@ -1,4 +1,4 @@
-"""Tests of the garments sewn on the cast's bodies, read back from the files (ADR-0132 E3e); numpy, scipy, Pillow, Node; about 10 min.
+"""Tests of the garments sewn on the cast's bodies, read back from the files (ADR-0132 E3e); numpy, scipy, Pillow, Node; 10 to 25 min.
 
     python3 -I tools/blender/garments/test/test_garments.py [Sewn|Poses]
 
@@ -21,8 +21,7 @@ import garmentcheck as gc  # noqa: E402
 from bodies import in_clips  # noqa: E402
 
 CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
-ORDER_CM, LAP_CM = .9, 3.2  # a lower layer ahead of a higher one, seen: measured .42; and the trousers in the middle of the lap in a deep crouch,
-# where the skirt goes in between the thighs: measured 2.93, one place, on no picture from the front
+ORDER_CM = .9  # a lower layer ahead of a higher one, seen: measured .42, the upper arm in a crouch
 PATCH_CM2 = 4.0  # of a lower layer or element seen in front of the cloth over it, from eight sides: measured 3.42, the forearm at a cuff's rim; the trousers
 # before the apron 1.26; with the thighs' own weights, as the sheet had at first, 66
 LOOKED = {'stanie': 10, 'chod': 2, 'siad': 3, 'kucanie': 3}  # every which frame of a clip the patches are looked for in; of the run every one
@@ -213,7 +212,7 @@ class Poses(Built):
                 if cm > .1:
                     print(f'{name:12} {clip:8} {low} nad {high} {cm:.2f} cm, klatka {frame}, {at}')
                 with self.subTest(name=name, clip=clip, low=low, high=high, frame=frame, at=at):
-                    self.assertLess(cm, LAP_CM if (clip, low, high) == ('kucanie', 'spodnie', 'fartuch') else ORDER_CM)
+                    self.assertLess(cm, ORDER_CM)
 
     def test_no_lower_layer_shows_as_a_patch(self):
         for name, (_, _, patches, *_) in self.seen.items():
