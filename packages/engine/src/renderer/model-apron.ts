@@ -44,11 +44,11 @@ const APRON: Cut = { hem: 0.48, bib: 0.74, halfWidth: 0.09, front: true, legs: t
 const VEST: Cut = { hem: 0.53, bib: 0.79, halfWidth: 0.09, front: false, legs: false, lift: 0.012 };
 /**
  * The plate carrier: from above the hem of a shirt to the breastbone, about 8.5 cm half-width on a
- * 1.7 m figure (open sides, inside the arms when they come forward to aim), straps 4 to 7.5 cm off
- * the centre line over the shoulders, under the collar. Two and a half centimetres off the cloth:
+ * 1.7 m figure (open sides, inside the arms when they come forward to aim), straps 5.5 to 8.5 cm off
+ * the centre line over the shoulders, clear of the collar's points with the arms leant out (G-2011). Two and a half centimetres off the cloth:
  * the skin under a VRoid top comes up close to it at the bust.
  */
-const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, straps: { inner: 0.025, outer: 0.044, top: 0.82 } };
+const PLATE: Cut = { hem: 0.6, bib: 0.775, halfWidth: 0.05, front: false, legs: false, lift: 0.025, straps: { inner: 0.032, outer: 0.051, top: 0.82 } };
 /** The straps take the cloth facing at least this much up, over the shoulders. */
 const OVER = 0.4;
 

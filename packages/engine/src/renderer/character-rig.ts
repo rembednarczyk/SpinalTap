@@ -85,10 +85,8 @@ export interface CharacterRig {
   /** Seconds left of a stagger, and its full length; 0 when steady. */
   stagger: number;
   staggerTotal: number;
-  /** How far the procedural figure's own arms hang away from the body (radians). */
-  readonly armSpread: number;
-  /** How far the dressed model's free arms lean out, clear of its body and clothes (`arm-room.ts`, G-2011); unset: `armSpread`. */
-  armsOut?: ArmsOut | null;
+  /** How far its free arms lean out from the body: the procedural figure's own, or what clears the dressed model's clothes (`arm-room.ts`, G-2011). */
+  armsOut: ArmsOut;
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
   leftHold: readonly [number, number] | null;
   phase: number;

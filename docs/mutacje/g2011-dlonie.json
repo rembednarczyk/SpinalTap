@@ -157,8 +157,8 @@
     {
       "nazwa": "niski chwyt bez odchylenia",
       "plik": "packages/engine/src/renderer/character-poses.ts",
-      "tekst": "armZ: armLean(rig, run) - 0.06",
-      "zamiana": "armZ: -0.06",
+      "tekst": "armZ: armLean(rig, run) - 0.12",
+      "zamiana": "armZ: -0.12",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/arm-lean.test.ts"
@@ -267,7 +267,7 @@
     {
       "nazwa": "model bez odchylenia",
       "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": "rig.armsOut = model.armsOut;",
+      "tekst": "rig.armsOut = model.armsOut ?? rig.armsOut;",
       "zamiana": "",
       "oczekiwanie": "pada",
       "testy": [
@@ -277,7 +277,7 @@
     {
       "nazwa": "odchylenie zostaje po zdjęciu modelu",
       "plik": "packages/engine/src/renderer/character-models.ts",
-      "tekst": "    rig.armsOut = null;\n",
+      "tekst": "    rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;\n",
       "zamiana": "",
       "oczekiwanie": "pada",
       "testy": [
@@ -312,6 +312,16 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/roll-end.test.ts"
+      ]
+    },
+    {
+      "nazwa": "szelki kamizelki bliżej osi",
+      "plik": "packages/engine/src/renderer/model-apron.ts",
+      "tekst": "inner: 0.032, outer: 0.051",
+      "zamiana": "inner: 0.025, outer: 0.044",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/vest-plate-model.test.ts"
       ]
     }
   ]

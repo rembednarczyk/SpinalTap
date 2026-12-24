@@ -121,6 +121,7 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
       expect(w.near[1]).toBeLessThan(NEAR);
     }
     stage.views.despawn(d.id, false);
-    expect(armLean(d.rig, 0)).toBe(d.rig.armSpread);
+    // Its own from `buildHeroine`, not her model's 0.3.
+    expect(armLean(d.rig, 0)).toBe(0.07);
   });
 });

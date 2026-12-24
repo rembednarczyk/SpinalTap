@@ -76,7 +76,7 @@ const finish = (
     staggerTotal: 0,
     aiming: opts.aiming,
     masculine: !female,
-    armSpread: opts.armSpread,
+    armsOut: { walk: opts.armSpread, run: opts.armSpread },
     leftHold: opts.leftHold ?? null,
     phase: 0,
     stoop: 0,

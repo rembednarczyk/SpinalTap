@@ -56,7 +56,7 @@ describe("the lean of the arms (G-2011)", () => {
   it("the walk's, the run's and between them; without a model the figure's own", () => {
     const scene = modelScene();
     const rig = buildCivilian(scene, new ToonMaterials(scene), "between");
-    expect(armLean(rig, 1)).toBe(rig.armSpread);
+    expect(armLean(rig, 1)).toBe(0.1);
     rig.armsOut = { walk: 0.2, run: 0.4 };
     expect([0, 0.5, 1].map((run) => armLean(rig, run))).toEqual([0.2, 0.30000000000000004, 0.4]);
   });
