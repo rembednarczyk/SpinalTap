@@ -3434,7 +3434,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1366 Walka (ADR-0125 3b): cztery rozjazdy po parowaniu, wczytaniu w powaleniu i śmierci w powaleniu
 - Ważność: S3 · Zasięg: lokalny · Koszt: średni
 - Opis: (1) postrzał NPC ogłuszonego po parowaniu gra uppercut zamiast „Taking Punch” (renderer poznaje cios kończący po długości ogłuszenia); (2) wczytanie zapisu w trakcie powalenia pokazuje stojącego NPC (knockedAt poza zapisem, grozi migracją schematu); (3) śmierć w powaleniu z ragdollem niesprawdzona; (4) pierwsza klatka zabitego po progu 0,12 s osiada z pozy powalenia zamiast grać klip śmierci (knockdown-clips.ts:109).
-- Status: zgłoszone
+- Status: częściowo (#2053: pkt 1, 3 i 4; zostaje pkt 2); wcześniej: zgłoszone
 - Pakiet właściciela: packages/engine, packages/sim, packages/persistence
 - Test przyjęcia: testy: klip po postrzale ogłuszonego, wczytanie w powaleniu, śmierć w powaleniu, klip śmierci od pierwszej klatki
 - 23.12 (ADR-0125 4b2c, #2053): pkt 1, 3 i 4 naprawione z testami (fist-clips, knockdown-death); w pkt 3 powalenie wracało po podniesieniu ciała z ragdolla (stawy do 2,3 m od miejsca). Zostaje pkt 2: wczytanie w powaleniu, przy najbliższym podbiciu wersji zapisu.
@@ -5910,21 +5910,22 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2024 Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
 - Ważność: S3 · Zasięg: średni
 - Opis: alertNearbyGangers w packages/sim/src/systems/combat-system.ts: strzał policji albo wroga innej frakcji stawia pobliskich gangerów w stan walki. Po G-1968 trafiony przez obcego już tylko się rozgląda, a słyszący strzał nadal walczy. Propozycja: ten sam stan szukania co world/look-around.ts.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 - Decyzja użytkownika 23.12: słyszący cudzy strzał rozglądają się, walczą dopiero po zobaczeniu wroga. Zgoda na złoty hash jest.
 
 ### G-2025 Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
 - Ważność: S4 · Zasięg: miejscowy
 - Opis: sabotage-loud.ts:174: dwa ładunki naraz dają temu samemu pracownikowi dwie napaści. Wybuch osłabia kamizelka (G-1967), ale jej stan nie spada, choć kula ją zużywa. Oba z weryfikacji H3.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
 
 ### G-2026 Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - Ważność: S3 · Zasięg: mały
 - Opis: hackTargetKind w packages/sim/src/systems/scanner-system.ts traktuje każdą osobę tak samo. Decyzja użytkownika 23.12: Ume i Nao dostają wyjątek, osoby bez wszczepów nie są celem quickhacków na ciało.
-- Status: zgłoszone
+- Status: w naprawie; wcześniej: zgłoszone
 - Pakiet właściciela: packages/sim
+- 24.12 (tryb nocny): nie odtwarza się. Ume i Nao nie mają zdrowia, więc hackTargetKind daje null, a skaner ich nie wybiera (sonda: 8 stron, 5 miejsc). Decyzja: bez nowej cechy, tylko test strażniczy na prawdziwej obsadzie, żeby nowe ciała nie cofnęły tego po cichu.
 
 ### G-2032 Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - Ważność: S3 · Zasięg: wszystkie postacie przy czynności telefonu
@@ -5943,13 +5944,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: model-dress.ts skaluje czapkę wariantu wysokością głowy; hełm i chusta mają od paczki G-2027 do G-2031 rozmiar z czaszki (hat-shell.ts). Naprawa: ta sama miara dla czapki.
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine
-
-### G-2035 Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni względem przodu postaci
-- Ważność: S2 · Zasięg: mężczyźni w postoju, m.in. Mori
-- Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
-- Status: w naprawie (fix/postawy-walki); wcześniej: zgłoszone
-- Pakiet właściciela: packages/engine
-- Widać na ekranie (23.12, arkusze ciosów 4b2b1): bez celowania tułów obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM), z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią. Ważność podniesiona do S2, naprawa razem z G-2051 i G-2052.
 
 ### G-2036 Testy ruchu nie pilnują dwóch miejsc: pojawiania auta przed wrakiem i czasu paniki w zwolnionym świecie
 - Ważność: S4 · Zasięg: testy packages/sim, ruch uliczny
@@ -5994,6 +5988,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/engine (renderer)
 - Próba ?tlum= przenosi postać na Rynek dopiero po starcie gry (crowd-trial.ts), więc rozgrzewka startu odbyła się w innym miejscu; w zwykłej grze zacięcie może być mniejsze albo wypaść gdzie indziej. Do sprawdzenia także dojście na Rynek pieszo i szybka podróż.
 - Pomiar 23.12 ze 128 osobami próby: klatka 468 ms przy nieruchomej kamerze (użytkownik potwierdza), więc sam obrót nie tłumaczy wszystkich zacięć. W wariantach bez tłumu, z 46 osobami i z KTX2 najdłuższa klatka w oknie to 52, 65 i 54 ms, z dzisiejszym tłumem 141 ms.
+- Telefon 24.12: trzy klatki 144-219 ms bez nowych programów, buforów i tekstur; w dwóch dłuższych ponad 120 ms leży poza krokiem i rysowaniem (ADR-0079).
+- Analiza 24.12: na maszynie pełne odśmiecanie sterty (1,2-1,8 GB) daje parę długich klatek bez obiektów GL; kierunek: mniej alokacji (sprężyny) i mniejsza sterta (geometria miasta w zwykłych tablicach). Zacięcia przy pierwszym obrocie to nie wyjaśnia.
 
 ### G-2043 Poświata pościgu zostaje na ekranie tytułowym po wyjściu w trakcie pościgu
 - Ważność: S4 · Zasięg: wyjście do tytułu w trakcie pościgu, także po wczytaniu takiego zapisu
@@ -6037,23 +6033,90 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: packages/sim
 
-### G-2051 Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
-- Ważność: S2 · Zasięg: graczka w TPP z pięściami; od ADR-0125 4b2b1 także NPC bez broni przed ciosem i po nim
-- Opis: Klip fightIdle jest wypieczony bez hipsFrom stand, a poseFists nie stawia stóp na ziemi: kostki ok. 18 cm nad podłożem. U mężczyzn obrót postawy mnoży się z pochyleniem klipu stania i tułów leci w bok. W kucki stopy schodzą 4,6-5,6 cm pod ziemię. Arkusze ciosów z 23.12 (ganger, kaito, civilian).
-- Status: w naprawie (fix/postawy-walki)
-- Pakiet właściciela: engine (clips/fist-clips.ts, tools/animations)
-
-### G-2052 Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
-- Ważność: S3 · Zasięg: NPC trafiony w czasie własnego ciosu
-- Opis: startStagger w character-animation.ts zeruje rig.swing: dłoń strzelca przeskakuje 63-84 cm, głowa 17-52 cm. ADR-0125 „Przypadki brzegowe” chce wygaszenia jak przy zwykłym ciosie. Pomiar z weryfikacji 4b2b1, kopnięcie tak samo na main.
-- Status: w naprawie (fix/postawy-walki)
-- Pakiet właściciela: engine (character-animation.ts)
-
 ### G-2053 Test traffic-bodies-beside przekracza próg czasu na wolnej maszynie CI
 - Ważność: S4 · Zasięg: bramka „Unit test time”, packages/sim
 - Opis: Ziarna 2, 3, 6 i 1 idą jako pierwsze i trwają ok. 9 s, następne ok. 6 s; na wolnym runnerze 15-18 s z limitu 20 s (#2053, 23.12), a bramka liczy tempo shardu 1,11 zamiast ok. 1,5. Do sprawdzenia: skąd 3 s nadwyżki pierwszych ziaren (profil) i czy tempo shardu ma się liczyć z mediany plików zamiast obecnego odniesienia. Bez podnoszenia limitu.
 - Status: zgłoszone
 - Pakiet właściciela: tools/test-time, packages/sim (testy)
+
+### G-2054 Klip postoju idleM3 zgina postać i odwraca głowę
+- Ważność: S3 · Zasięg: co piąty mężczyzna w mieście
+- Opis: Zdrowy w postoju pochyla się o 31° i patrzy w ziemię, głowa skręca do 98° w bok. Ciężko ranny bez broni skręca klatkę do 126° i pochyla się do 115°. Zmierzone sondą na klipie przy weryfikacji postaw walki (23.12), tak samo w bazie. Do sprawdzenia: zamiana klipu albo wycinek bez oglądania się.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2055 Ogłuszenie bez ciosu w toku szarpie stawami
+- Ważność: S3 · Zasięg: każdy ogłuszany z wolnymi rękami i seria ogłuszeń
+- Opis: Ogłuszony z wolnymi rękami, bez trwającego ciosu: nadgarstek skacze o 22-32 cm na klatkę (ranny 40 cm). Drugie ogłuszenie w trakcie pierwszego, 9 klatek po nim, przesuwa staw o ok. 46 cm (w bazie 27-40). G-2052 naprawia tylko cios ucięty ogłuszeniem. Miara: skok stawu najwyżej 15 cm na klatkę, jak w G-2052.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2056 Postawa z pałką i ostrzem wisi 12-14 cm nad ziemią
+- Ważność: S3 · Zasięg: przeciwnicy z pałką albo ostrzem w walce
+- Opis: Ta sama przyczyna co G-2035 i G-2051 (biodra klipu nie od pozy stojącej), ale dla broni białej. Zmierzone przy naprawie postaw walki 23.12, potwierdzone przez weryfikatora.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2057 Ciężko ranny bez broni zapada się w kucki pod ziemię
+- Ważność: S3 · Zasięg: postacie z małym zdrowiem, które kucają albo wstają
+- Opis: Stopa do 87 cm pod ziemią (przed naprawą postaw 89). Zmierzone przez weryfikatora #2057, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2058 Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- Ważność: S3 · Zasięg: ogłuszenie podczas kucania i wstawania
+- Opis: Kucając do 17 cm, wstając do 11 cm (przed #2057 19 i 21 cm). Pomiar weryfikatora, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2059 Początek klękania ciężko rannego szarpie nogą i ręką
+- Ważność: S3 · Zasięg: ciężko ranni przeciwnicy
+- Opis: Pierwsza klatka klękania przestawia kostkę strzelca o 24 cm, a nadgarstek postaci bez broni o 86 cm (baza 38 i 86). Pomiar weryfikatora #2057, 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2060 Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- Ważność: S3 · Zasięg: podgląd klipów wysokiej osłony; w grze jeszcze nie widziany
+- Opis: Stopy 12-13 cm nad ziemią, głowa skręcona o 67 stopni, tak samo na main. Pomiar autora #2057, 23.12, tylko w podglądzie.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2061 Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- Ważność: S4 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
+- Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+- Kontrola 2 do #2057 (24.12): w zwykłym staniu przód buta wchodzi w podłogę, najniższy punkt siatki gangera: idleM3 z pistoletem -7,9 cm, idleM5 -7,4, idleM i idleM1 z karabinem -6,0 i -6,2, Seki z karabinem -5,3 (but płasko: -2 do -3). levelToes działa dziś tylko za niską osłoną; rozciągnąć na stanie.
+
+### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
+- Opis: stepState zaczyna klip wejścia od wagi 0, więc powrót do ukrycia w połowie wyjścia szarpie postacią w jednej klatce (na main 64-95 cm). Pomiar weryfikatora #2057, 24.12; w grze niewidziane.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2063 Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- Ważność: S4 · Zasięg: strzelcy za osłoną
+- Opis: Reakcja na trafienie idzie po plantFeet, ułamek sekundy. Pomiar weryfikatora #2057, 24.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2064 Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
+- Ważność: S4 · Zasięg: okno czekania, komputer
+- Opis: Okno ma aria-modal, a Tab przenosi zaznaczenie na zegar gry i dziennik pod oknem. Zauważone przy ocenie #2058; nie sprawdzono, czy było tak wcześniej ani czy dotyczy innych okien.
+- Status: zgłoszone
+- Pakiet właściciela: ui
+
+### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
+- Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2066 Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym patrzył
+- Ważność: S3 · Zasięg: ganger-ai-system.ts, Investigate; wszyscy wrogowie na posterunku
+- Opis: Trop pokrywa się z home, więc kierunek wychodzi zerowy. Zwrócony do Seki z 8 m wykrywa ją w 2,0 s, a po cudzym strzale odwraca się i nie wykrywa przez 10 s. Tak jest od G-1968, a G-2024 to upowszechnia. Raport autora G-2024, 24.12.
+- Status: w naprawie
+- Pakiet właściciela: packages/sim
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
