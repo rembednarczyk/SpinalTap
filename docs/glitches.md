@@ -6102,13 +6102,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2078 Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
 - Ważność: S3 · Zasięg: wrogowie przy tropie poza swoim posterunkiem
 - Opis: Kontrola G-2068, 24.12: Kagami z 9-13 m prosto na nią w 5 z 9 prób nie alarmuje przez 20 s, bez żadnego strzału. Rozglądając się u tropu nie trzyma na niej wzroku, a na posterunku trzyma (WatchPlayer).
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: AI / NPC
 
 ### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
 - Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
 - Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
-- Status: potwierdzone
+- Status: w PR; wcześniej: potwierdzone
 - Pakiet właściciela: AI / NPC
 
 ### G-2080 W chodzie w kucki kostka zgina się do 61 stopni
@@ -6141,6 +6141,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone (zdjęcia użytkownika i NMPT, 24.12)
 - Pakiet właściciela: engine (mapcity/landmarks), sim (content/lublin), tools/osm-import
 - Test przyjęcia: wysokości z odczytu ±0,5 m; przejazd na osi łuku ±0,2 m; kontrola skanu landmark-height: szczyt zabytku różny od NMPT o najwyżej 15%
+
+### G-2085 Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od swojego miejsca albo po samym widoku Seki
+- Ważność: S4 · Zasięg: wrogowie bez warty, tropy dalej niż 0,3 m od posterunku i przyjazny wróg, który widzi Seki bez szukania
+- Opis: Kontrola G-2078/G-2079, 24.12: po powrocie od tropu odchylenie 0,37-1,42 rad; przyjazny, który zobaczy Seki na posterunku, zostaje 0,64 rad obok; na wpół zobaczona w ostatnim kroku szukania 0,70 rad (HoldPosition). Tak samo przed poprawką. Luka testu: mutacja w track (ganger-perception.ts), w której widok Seki kończy tylko szukanie w miejscu, przechodzi; brakuje testu przyjaznego przy tropie poza posterunkiem.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
