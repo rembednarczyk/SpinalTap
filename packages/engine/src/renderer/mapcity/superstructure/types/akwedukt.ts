@@ -124,7 +124,7 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
   for (let j = 0; j < BAYS; j++) {
     const [x, y, q] = [a + ((b - a) * j) / BAYS + 0.05, a + ((b - a) * (j + 1)) / BAYS - 0.05, j + (right ? 1 : 0)];
     const grimy = (q + (right ? 1 : 0)) % 4 === 3;
-    const strength = grimy ? 0.55 : [1, 0.88, 0.95, 0.8][q % 4]!;
+    const strength = grimy ? 0.75 : [1, 0.88, 0.95, 0.8][q % 4]!;
     litPane(fr, COUNCIL_HALL, [[x, 0.35, PANE], [y, 0.35, PANE], [y, foot, PANE], [x, foot, PANE]], { color: grimy ? GRIMY : tones[q % 4]!, strength, floor: 0.46 }, [0.35, foot + high * 0.7]);
     litPane(fr, COUNCIL_HALL, [[x, foot + 0.1, PANE], [y, foot + 0.1, PANE], [y, Math.max(foot + 0.12, arc(y)), PANE], [x, Math.max(foot + 0.12, arc(x)), PANE]], { color: tones[(q + 1) % 4]!, strength: strength * 0.85, floor: 1 });
   }

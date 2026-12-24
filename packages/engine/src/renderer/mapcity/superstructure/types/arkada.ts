@@ -19,7 +19,7 @@ const GALLERY = "gallery";
 
 /** The gallery's arches from the left: each its own light, null a dark one. */
 const GALLERY_LIGHT: readonly (Light | null)[] = [
-  { color: HONEY, strength: 0.62 }, { color: CREAM, strength: 1 }, { color: AMBER, strength: 0.95 }, { color: CYAN, strength: 0.62 }, { color: CREAM, strength: 0.9 }, null,
+  { color: HONEY, strength: 0.82 }, { color: CREAM, strength: 1 }, { color: AMBER, strength: 0.95 }, { color: CYAN, strength: 0.8 }, { color: CREAM, strength: 0.9 }, null,
 ];
 /** Under the conservatory two of them alone, and weaker. */
 const UNDER_LIGHT: readonly (Light | null)[] = [null, null, { color: HONEY, strength: 0.5 }, { color: CREAM, strength: 0.8 }];

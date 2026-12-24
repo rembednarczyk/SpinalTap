@@ -15,7 +15,7 @@ import type { PropSlot } from "../src/renderer/mapcity/facade-props";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { planNearSuper, superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { superDesignOf } from "../src/renderer/mapcity/superstructure/assigned";
-import { BIG_DISH_ROOF, planFarVertical, streetSide } from "../src/renderer/mapcity/vertical-plan";
+import { planFarVertical, streetSide } from "../src/renderer/mapcity/vertical-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { built, houses, swapped } from "./superstructure-kinds";
 
@@ -130,7 +130,7 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
         expect(s.out, d.id).toEqual(out);
       }
       const big = up.filter((s) => s.kind === "dish-big").length;
-      expect(big, d.id).toBe(pad.big || Math.min(pad.u1 - pad.u0, pad.w1 - pad.w0) >= BIG_DISH_ROOF ? 1 : 0);
+      expect(big, d.id).toBe(pad.big || Math.min(pad.u1 - pad.u0, pad.w1 - pad.w0) >= 8 ? 1 : 0);
     }
   });
 

@@ -71,7 +71,7 @@ const strutAt = (p: Plan, k: number, v: number): Pt => [p.c + k * p.spread(v), v
 /** The eight panes of the heart from the left: how wide, and their light; null a dark one. No two neighbours alike. */
 const PANES = (warm: Rgb): readonly (readonly [number, Light | null])[] => [
   [1.35, { color: CREAM, strength: 0.95, floor: 0.58 }], [0.75, { color: HONEY, strength: 0.8, floor: 0.58 }], [1.7, { color: warm, strength: 1, floor: 0.58 }], [0.95, null],
-  [1.25, { color: CREAM, strength: 0.85, floor: 0.58 }], [0.7, { color: CYAN, strength: 0.55, floor: 0.58 }], [1.5, { color: HONEY, strength: 0.95, floor: 0.58 }], [1.05, null],
+  [1.25, { color: CREAM, strength: 0.85, floor: 0.58 }], [0.7, { color: CYAN, strength: 0.8, floor: 0.58 }], [1.5, { color: HONEY, strength: 0.95, floor: 0.58 }], [1.05, null],
 ];
 
 const topFloor = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number, w: number): void => {
