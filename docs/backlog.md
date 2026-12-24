@@ -70,7 +70,7 @@ Zasada w [decyzje.md](decyzje.md) (brzeg mapy, 8.11). Lista:
 
 - **[23.12, propozycja] Tekstury postaci skompresowane w karcie graficznej (KTX2/BasisU), ADR-0076 przed etapem 5b.** Dziś są to surowe RGBA8: 299,0 MiB całej obsady. Bloki 4 × 4 (BC7 na komputerze, ASTC na telefonie) zajmują ćwierć tego, w rachunku ok. 75 MiB, bez zmniejszania obrazu. Narzędzie dozwolone (decyzja 20.11). Do zmierzenia: jakość na twarzach i konturach, rozmiar plików, czas wczytania, dekoder w paczce. Limit 300 MiB to nasza wartość dobrana do dzisiejszej obsady, a nie granica sprzętu.
 - **Kolejka wszystkich etapów z otwartych ADR-ów (22.12):** `docs/plany/kolejka-adr-22-12.md`.
-- **[22.12, decyzja użytkownika, wyróżnik 1] Golem zna jutro:** ADR-0137, pierwszy w kolejce.
+- **[22.12, decyzja użytkownika, wyróżnik 1] Golem zna jutro:** ADR-0137, E1 zrobiony (23.12, prognoza w oknie czekania, gałąź `feat/golem-prognoza`); E2 czeka na ADR-0135 E1, E3 na zgodę użytkownika.
 - **[22.12, decyzja użytkownika, wyróżnik 2] Wspomnienie świadka:** ADR-0138, 1–3 nieruchome kadry w telefonie.
 - **[22.12, wyróżnik 3] Smak nie kłamie:** ADR-0140, obok sprzedawców z ADR-0101; szkic scen zatwierdzony 22.12.
 - **[22.12, wyróżnik 4] Nocny Trybunał:** ADR-0141, na końcu; szkic scen zatwierdzony 22.12.

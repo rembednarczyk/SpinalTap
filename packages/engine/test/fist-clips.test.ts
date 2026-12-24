@@ -58,7 +58,9 @@ describe("bare fists from the clips (ADR-0125)", () => {
   it("stands in the fight stance: the fists come up in front of the chest", () => {
     const fists = fighter("stance", true);
     const plain = fighter("stance-plain", false);
-    expect(fistsHigh(fists)).toBeGreaterThan(fistsHigh(plain) + 0.1);
+    // From the hips up: in the stance the knees are bent and the feet on the ground, so all of her is lower (G-2051).
+    const overHips = (r: CharacterRig): number => fistsHigh(r) - at(r, r.legL).y;
+    expect(overHips(fists)).toBeGreaterThan(overHips(plain) + 0.1);
     expect(fistsHigh(fists)).toBeGreaterThan(at(fists, fists.body).y);
   });
 
