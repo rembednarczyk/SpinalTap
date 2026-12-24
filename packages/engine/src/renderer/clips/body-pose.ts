@@ -13,7 +13,7 @@ import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
 import { footUnder, levelToes, plantFeet, standOn, standOnToes, turnOverFeet } from "./ground";
 import { rollFrame } from "./roll-clips";
-import { poseTaunt, taunting } from "./taunt-clip";
+import { poseTaunt } from "./taunt-clip";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
@@ -23,7 +23,7 @@ import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from 
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
-import { onToes, putOnToes } from "../toes-up";
+import { putOnToes } from "../toes-up";
 
 export { type BodyFrame, sampleBody } from "./body-sample";
 
@@ -287,7 +287,6 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
-  standOnToes(rig, onToes(rig));
   return x;
 };
 
@@ -352,7 +351,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0, rig.swing !== null || taunting(rig));
+  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0);
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
   if (alive) levelToes(rig, s.onFeet * feet);
 };

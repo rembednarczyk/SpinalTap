@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 import { Bone, Matrix, Scene, Skeleton, Vector3, VertexData } from "../src/babylon";
 import { footUnder, levelToes } from "../src/renderer/clips/ground";
 import { legLengths, readSoles } from "../src/renderer/soles";
-import { toesUp } from "../src/renderer/toes-up";
+import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
+import { sampleBody } from "../src/renderer/clips/body-sample";
+import { layFight } from "../src/renderer/clips/fist-clips";
+import { layPose } from "../src/renderer/clips/pose-lay";
+import { onToes, putOnToes, toesUp } from "../src/renderer/toes-up";
 import { DT, ankles, at, figure, shoes, toes } from "./stance-rig";
 
 /* The feet over the ground (G-2061), limit by limit: how far a boot turns at the ankle, what stands on the ground of it. */
@@ -72,6 +76,28 @@ describe("a boot over the ground", () => {
     const [tip, ankle] = [toes(rig)[1], ankles(rig)[1]];
     expect(ankle.y - tip.y).toBeGreaterThan(0.1);
     expect((Math.abs(toesUp(rig)[1]) * 180) / Math.PI).toBeLessThan(3);
+  });
+
+  it("another pose laid over the kneel takes the boot off its toes, as far as it has the legs", () => {
+    const kneeler = () => figure("man", 0, "fists", 2, 1).rig;
+    const frame = sampleBody(BODY_CLIPS.idleM, 0, true);
+    const whole = kneeler();
+    expect(onToes(whole)).toBeCloseTo(1, 2);
+    layPose(whole, frame, 0.6, [0, 0], false);
+    expect(onToes(whole)).toBeCloseTo(0.4, 2);
+    const arms = kneeler();
+    layPose(arms, frame, 0.6, [1, 1], false, { legs: false });
+    expect(onToes(arms)).toBeCloseTo(1, 2);
+    const fight = kneeler();
+    layFight(fight, BODY_CLIPS.fightIdle, 0, 0.6, 1, 1, true);
+    expect(onToes(fight)).toBeCloseTo(0.4, 2);
+  });
+
+  it("the kneel of one frame is not the next one's", () => {
+    const f = figure("man", 0, "nothing", 1);
+    putOnToes(f.rig, 1);
+    f.frame(1.4);
+    expect(onToes(f.rig)).toBe(0);
   });
 
   it("sitting down on something the feet are let go over some 0.3 s", () => {

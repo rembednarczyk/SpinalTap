@@ -411,19 +411,10 @@
   {
    "nazwa": "G-2061 but w klęku nad ziemią",
    "plik": "packages/engine/src/renderer/clips/ground.ts",
-   "tekst": "(low < 0 ? -1 : -down)",
+   "tekst": "(low < 0 ? -1 : -kneel)",
    "zamiana": "(low < 0 ? -1 : 0)",
    "testy": [
     "packages/engine/test/boots-ground.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2061 but w klęku nad ziemią ściągany też w ciosie",
-   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
-   "tekst": "  standOnToes(rig);\n",
-   "zamiana": "  standOnToes(rig, 1);\n",
-   "testy": [
-    "packages/engine/test/blow-cut.test.ts"
    ]
   },
   {
@@ -459,7 +450,7 @@
    "tekst": "  putOnToes(rig, 0);\n",
    "zamiana": "",
    "testy": [
-    "packages/engine/test/stance-changes.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -504,16 +495,7 @@
    "tekst": "l.toe - (h - dy)",
    "zamiana": "0",
    "testy": [
-    "packages/engine/test/stance-changes.test.ts"
-   ]
-  },
-  {
-   "nazwa": "Wyzwanie osiłka bez płynnego końca",
-   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-   "tekst": "rig.swing !== null || taunting(rig)",
-   "zamiana": "rig.swing !== null",
-   "testy": [
-    "packages/engine/test/taunt.test.ts"
+    "packages/engine/test/boots-ground.test.ts"
    ]
   },
   {

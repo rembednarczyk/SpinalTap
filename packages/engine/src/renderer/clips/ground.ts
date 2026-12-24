@@ -190,10 +190,10 @@ const TURNS = 4;
 /**
  * The boot behind the knee of a kneel, as far as it is down on it (`onToes`): the shin turns about the knee until
  * the boot, turned at the ankle only as far as `levelToes` will have it, stands on its toes. Laid lower,
- * the boot had to fold under the shin by 47-79° to stay out of the ground (G-2061). Over the ground it
- * comes only `down` of the way to it: a kick from the crouch has that leg in the air.
+ * the boot had to fold under the shin by 47-79° to stay out of the ground (G-2061).
+ * Out of the ground it comes all the way, down onto it only as far as it kneels.
  */
-export const standOnToes = (rig: CharacterRig, down = 0): void => {
+export const standOnToes = (rig: CharacterRig): void => {
   const kneel = onToes(rig);
   if (kneel < 1e-3) return;
   const soles = solesOf(rig);
@@ -207,7 +207,7 @@ export const standOnToes = (rig: CharacterRig, down = 0): void => {
     const across = Vector3.Right().applyRotationQuaternion(lower);
     // How fast the ankle goes up as the shin turns about the knee: hardly at all under a shin within 20° of upright, which is turned the less for it.
     const lifts = across.z * shin.x - across.x * shin.z;
-    const by = (low * (low < 0 ? -1 : -down) * lifts) / Math.max(lifts * lifts, shin.lengthSquared() / 9);
+    const by = (low * (low < 0 ? -1 : -kneel) * lifts) / Math.max(lifts * lifts, shin.lengthSquared() / 9);
     turnTowards(rig.kneeR, rotationOf(rig.kneeR).multiply(Quaternion.RotationAxis(Vector3.Right(), by)), 1);
   }
 };
