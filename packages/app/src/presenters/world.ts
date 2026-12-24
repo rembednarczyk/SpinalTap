@@ -1,4 +1,4 @@
-import { type EntityId, FACTIONS, formatClock } from "@seki/core";
+import { type EntityId, FACTIONS, TAUNT_TIME, formatClock } from "@seki/core";
 import { type Translate, translate } from "@seki/ui";
 import type { Presenter } from "./context";
 import { crashHeard, hitCue } from "./car-audio";
@@ -62,6 +62,11 @@ export const presentWorld: Presenter = ({ bus, render, audio, ui, hooks, toast, 
       const key = `${e.reaction}:${e.faction}`;
       if (e.reaction === "warn") reactionToast(key, t("world.hebiWarn"), t("world.hebiLetPass"));
       else if (e.reaction === "flee") reactionToast(key, t("world.fleeing"), t("world.afraid", { faction: t(FACTIONS[e.faction]) }));
+      // A thug's challenge (ADR-0125 4b2b2): he says it, and with his fists up the figure taunts her as it speaks.
+      else if (e.reaction === "taunt") {
+        render.playEffect({ kind: "talk", entityId: e.entityId, seconds: TAUNT_TIME });
+        reactionToast(key, t(FACTIONS[e.faction]), t("world.bark.taunt"));
+      }
       // A gunner's call (ADR-0089 stage 6): Hebi's street talk, everyone else's drill.
       else reactionToast(key, t(FACTIONS[e.faction]), t(BARKS[e.reaction][e.faction === "hebi" ? "hebi" : "drill"]));
     }),

@@ -1,0 +1,368 @@
+{
+  "opis": "ADR-0125 4b2b2: osiłek w trzech miejscach i zaczepka",
+  "testy": [
+    "packages/sim/test/hebi-thug.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "zaczepka z 1 m",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "TAUNT_NEAR = 2;",
+      "zamiana": "TAUNT_NEAR = 1;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepka dopiero z 3 m",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "TAUNT_NEAR = 2;",
+      "zamiana": "TAUNT_NEAR = 3;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepka do 5,9 m",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "TAUNT_FAR = 6;",
+      "zamiana": "TAUNT_FAR = 5.9;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepka z 12 m",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "TAUNT_FAR = 6;",
+      "zamiana": "TAUNT_FAR = 12;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepka 0,75 s",
+      "plik": "packages/core/src/combat/melee.ts",
+      "tekst": "TAUNT_TIME = 1.5;",
+      "zamiana": "TAUNT_TIME = 0.75;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepka 3 s",
+      "plik": "packages/core/src/combat/melee.ts",
+      "tekst": "TAUNT_TIME = 1.5;",
+      "zamiana": "TAUNT_TIME = 3;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kilka zaczepek w walce",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "    this.done = true;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "druga walka bez zaczepki",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "if (!g.ai.alerted) this.done = false;",
+      "zamiana": "void g;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wczytana walka z drugą zaczepką",
+      "plik": "packages/sim/src/systems/ai/ganger-ai-system.ts",
+      "tekst": "new GangerAgent(ai.alerted)",
+      "zamiana": "new GangerAgent(false)",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "strzał nie przerywa",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": " && (self.health?.current ?? 0) >= this.health",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "garda nie przerywa",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": " && !self.melee?.guard",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "po ogłuszeniu i ciosie zaczepka trwa dalej",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": " && ctx.tick === this.tick + 1",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepia też z innego poziomu",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": " || Math.abs(seen.player.position.y - self.position.y) > MELEE_REACH_Y",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepia, nie widząc jej",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": " || !seen.visible) return false;",
+      "zamiana": ") return false;",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepia też z pałką i pistoletem",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "g.combatant?.stats?.id === \"fists\"",
+      "zamiana": "!!g",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nie obraca się za nią",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "    faceTowards(at, seen.player);\n",
+      "zamiana": "    void faceTowards;\n",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "idzie w trakcie zaczepki",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "    self.velocity = { x: 0, y: 0, z: 0 };\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "brak osiłka za myjnią",
+      "plik": "packages/sim/src/content/territory-groups.ts",
+      "tekst": "members: 3, thug: 1, when",
+      "zamiana": "members: 3, when",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "brak osiłka na Rynku",
+      "plik": "packages/sim/src/content/kanal-patrols.ts",
+      "tekst": "yaw: Math.PI / 2 }, \"hebi_thug\")",
+      "zamiana": "yaw: Math.PI / 2 })",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "dwóch osiłków w grupie",
+      "plik": "packages/sim/src/content/territory-groups.ts",
+      "tekst": "i === g.thug",
+      "zamiana": "g.thug !== undefined && i >= g.thug",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wejście zaczepki krótsze",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "EASE_IN = 0.2;",
+      "zamiana": "EASE_IN = 0.05;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wejście zaczepki dłuższe",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "EASE_IN = 0.2;",
+      "zamiana": "EASE_IN = 0.6;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "gaśnięcie zaczepki ×0,33",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "EASE_OUT = 0.3;",
+      "zamiana": "EASE_OUT = 0.1;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "gaśnięcie zaczepki ×3",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "EASE_OUT = 0.3;",
+      "zamiana": "EASE_OUT = 0.9;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "drobne drgnięcie przerywa",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "const HIT = 0.2;",
+      "zamiana": "const HIT = 0.05;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "postrzał nie przerywa obrazu",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "const HIT = 0.2;",
+      "zamiana": "const HIT = 3;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zatrzymanie z biegu skokiem",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "    easeFromHere(rig);\n",
+      "zamiana": "    void easeFromHere;\n",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ogłuszenie gasi w jednej klatce",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "rig.swing !== null || taunting(rig));",
+      "zamiana": "rig.swing !== null);",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa pod ziemią po postrzale",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "Math.max(0, footUnder(rig) - Math.max(0, under));",
+      "zamiana": "0 * under;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa zaczepki nie na ziemi",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "footUnder(rig) - under * (1 - w * still);",
+      "zamiana": "0 * under;",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruszenie nie przerywa",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "hit || walks ||",
+      "zamiana": "hit || (walks && false) ||",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "garda nie przerywa obrazu",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "rig.guard > 0 ||",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios nie przerywa obrazu",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": " || rig.swing !== null",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "mówiący z pałką też zaczepia",
+      "plik": "packages/engine/src/renderer/clips/taunt-clip.ts",
+      "tekst": "else if (rig.fists)",
+      "zamiana": "else if (rig.melee)",
+      "testy": [
+        "packages/engine/test/taunt.test.ts"
+      ]
+    },
+    {
+      "nazwa": "znokautowany zaczepia dalej",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  if (taken(t)) endTaunt(rig);\n",
+      "zamiana": "  void endTaunt;\n",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez gestu w grze",
+      "plik": "packages/app/src/presenters/world.ts",
+      "tekst": "        render.playEffect({ kind: \"talk\", entityId: e.entityId, seconds: TAUNT_TIME });\n",
+      "zamiana": "        void TAUNT_TIME;\n",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez tekstu w grze",
+      "plik": "packages/app/src/presenters/world.ts",
+      "tekst": "t(\"world.bark.taunt\")",
+      "zamiana": "t(\"world.fleeing\")",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pięści w górze także na patrolu",
+      "plik": "packages/sim/src/presentation/render-sync.ts",
+      "tekst": "this.syncThugFists(e, e.ai.alerted || !!e.ai.victim, fresh)",
+      "zamiana": "this.syncThugFists(e, true, fresh)",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pięści w dole także w walce",
+      "plik": "packages/sim/src/presentation/render-sync.ts",
+      "tekst": "this.syncThugFists(e, e.ai.alerted || !!e.ai.victim, fresh)",
+      "zamiana": "this.syncThugFists(e, false, fresh)",
+      "testy": [
+        "packages/app/test/taunt-session.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zaczepka nie zwalnia ze światem",
+      "plik": "packages/sim/src/systems/ai/ganger-taunt.ts",
+      "tekst": "ctx.dt * timeScale",
+      "zamiana": "ctx.dt",
+      "testy": [
+        "packages/sim/test/hebi-thug.test.ts"
+      ]
+    }
+  ]
+}

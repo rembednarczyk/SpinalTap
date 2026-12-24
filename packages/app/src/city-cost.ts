@@ -1,13 +1,15 @@
 import { EMPTY_INPUT, type InputFrame } from "@seki/core";
-import { CITY_PARTS, CityCost, FrameCost } from "@seki/engine";
+import { CITY_PARTS, CityCost, FrameCost, countCityWork } from "@seki/engine";
 import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
-import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName } from "./city-cost-report";
+import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
 import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
+import { HudSync } from "./controllers/hud-sync";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
 import type { GameSession } from "./game-session";
 import { MeasurePanel } from "./measure-panel";
+import { paceNow } from "./pace";
 import { restPeriod } from "./screen-period";
 
 export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
@@ -100,19 +102,24 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   holdScreen();
   const before = page > 0 ? kept : NOTHING;
   const windows = before.windows.slice(0, page);
+  let pace: number | null = null;
+  const paced = () => paceNow(() => performance.now());
   const run = new CostRun(look ? LOOK_RUN : CITY_RUN, {
     apply: (variant) => {
       tag.now = null;
       apply([variant]);
+      paced();
     },
     rest: () => void restForWindow(stage.engine, meter, run),
     open: () => {
+      pace = paced();
+      gl.skip();
       tag.now = partName(run.variant, translatorOf(host));
       meter.reset();
     },
     close: (variant) => {
       tag.now = null;
-      windows.push(windowOf(host, meter, variant));
+      windows.push(windowOf(host, meter, variant, pace));
     },
     stop: () => {
       tag.now = null;
@@ -129,8 +136,14 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
 
 const translatorOf = ({ ui }: CityCostHost) => translator(ui.getState().settings.locale);
 
+/** Names the page's own parts of the processor's time in `split`: the tiles' stream and the HUD. */
+export const countSessionWork = (split: FrameCost["split"], tiles: GameSession["tiles"]): void => {
+  if (tiles) for (const call of ["ready", "pump", "stuck"] as const) split.watch(tiles, call, () => "tiles");
+  split.watch(HudSync.prototype, "frame", () => "hud");
+};
+
 /** The frames' times into a meter; `tag.now` names the hitches of the moment. */
-const meterOf = ({ stage, params }: CityCostHost, start: number, rest: number | null) => {
+const meterOf = ({ stage, renderer, session, params }: CityCostHost, start: number, rest: number | null) => {
   const { engine, scene } = stage;
   const meter = new CostMeter(start, params.run === "panel" ? undefined : Infinity, rest);
   const tag: { now: string | null } = { now: null };
@@ -138,9 +151,13 @@ const meterOf = ({ stage, params }: CityCostHost, start: number, rest: number | 
   const gl = new FrameCost({
     engine, scene, clock,
     gl: engine.webGLVersion >= 2 ? (engine._gl as WebGL2RenderingContext) : null,
+    // Not the function itself: the browser takes it only as its own window's.
+    after: (run) => queueMicrotask(run),
     onFrame: (frame) => meter.add(frame, tag.now),
     onGpu: (ms) => meter.addGpu(clock(), ms),
   });
+  countCityWork(gl.split, { stage, renderer });
+  countSessionWork(gl.split, session.tiles);
   const turn = (at: number) => {
     meter.addTurn(at);
     requestAnimationFrame(turn);
@@ -150,9 +167,9 @@ const meterOf = ({ stage, params }: CityCostHost, start: number, rest: number | 
   return { gl, meter, tag };
 };
 
-const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant): CostWindow => {
+const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: CostVariant, pace: number | null = null): CostWindow => {
   const { drawCalls, activeTriangles } = probe.sample();
-  return { ...meter.sample(), variant, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
+  return { ...meter.sample(), variant, pace, calls: drawCalls, triangles: activeTriangles, image: `${stage.engine.getRenderWidth()}x${stage.engine.getRenderHeight()}` };
 };
 
 const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): CostMachine => ({
@@ -192,7 +209,7 @@ const showRun = (host: CityCostHost, { run, windows, hitches, gpuTime, between }
   const of = host.params.run === "look" ? LOOK_RUN.length : CITY_RUN.length;
   const text = (): string => {
     const now = performance.now();
-    if (run.phase === "done") return [t("cityCost.done"), ...costRows(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+    if (run.phase === "done") return [t("cityCost.done"), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };

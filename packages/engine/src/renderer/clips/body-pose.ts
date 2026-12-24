@@ -13,6 +13,7 @@ import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
 import { footUnder, levelToes, plantFeet, standOn, standOnToes, turnOverFeet } from "./ground";
 import { rollFrame } from "./roll-clips";
+import { poseTaunt, taunting } from "./taunt-clip";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
@@ -345,13 +346,13 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const feet = upright(rig, whole);
   Vector3.UpReadOnly.rotateByQuaternionToRef(rotationOf(rig.body), stood);
   const shift = alive
-    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
+    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseTaunt(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
     : 0;
   if (alive) standOnToes(rig);
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0);
+  s.shift = shift + easeCuts(rig, dt, crouchShown(rig) > 0, rig.swing !== null || taunting(rig));
   s.onFeet += (free - s.onFeet) * Math.min(1, dt * IDLE_EASE);
   if (alive) levelToes(rig, s.onFeet * feet);
 };

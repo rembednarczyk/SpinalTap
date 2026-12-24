@@ -169,6 +169,9 @@ interface FightLay {
   readonly right?: number;
 }
 
+/** A move's turns are the figure's own, not laid on the stance's under it (`FightLay.over`). */
+export const UPRIGHT = { body: Quaternion.Identity(), head: Quaternion.Identity() };
+
 /**
  * Lays a fight frame at weight `w`: the upper body always (the left arm `left` of it), the legs only
  * as far as the figure stands (`still`) and upright (`upright`, 0 with the hips as low as the full

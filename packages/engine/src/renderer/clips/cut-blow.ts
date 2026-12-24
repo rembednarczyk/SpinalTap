@@ -6,7 +6,7 @@ import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
- * One pose cut short for another. A stagger ends a swing at once, and with it went all of its clip in
+ * One pose cut short for another. A stagger ends a swing or a thug's challenge (ADR-0125 4b2b2) at once, and with it went all of its clip in
  * one frame: the fist, the foot and the head jumped up to 1.4 m (G-2052). So did a figure that starts
  * down on its knee (G-2059) or turns back half way out of a cover (G-2062): they ask for it
  * (`easeOver`). The figure goes on from the pose it was last shown in to the new one instead.
@@ -113,7 +113,7 @@ interface CutState {
   /** The figure as last shown, and whether it was yet. */
   readonly last: Shown;
   seen: boolean;
-  /** It was in a swing then, or staggered. */
+  /** It was in a swing or a challenge then, or staggered. */
   swinging: boolean;
   staggered: boolean;
   /** Seconds a new pose asked to come in over (`easeOver`), from the next frame posed; null for none. */
@@ -168,13 +168,16 @@ const stepCut = (rig: CharacterRig, cut: NonNullable<CutState["cut"]>, dt: numbe
   cut.shown = jointsOf(rig);
 };
 
+/** The figure goes over from the pose it was last shown in to what it does next, as from a cut blow: a man stopped dead from a run. */
+export const easeFromHere = (rig: CharacterRig): void => easeOver(rig, FADE);
+
 /**
- * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut a swing or a
- * new pose asked for it (`easeOver`) gives way from it. `low`: down on the knee or on the way, whose own
+ * After all of the frame's poses: keeps the figure's pose as shown, and once a stagger cut what it was
+ * `busy` with (a swing, a challenge) or a new pose asked for it (`easeOver`) gives way from it. `low`: down on the knee or on the way, whose own
  * going the stagger's throw of the arms comes on top of. Returns how far the body went sideways, for the
  * caller to keep track of.
  */
-export const easeCuts = (rig: CharacterRig, dt: number, low: boolean): number => {
+export const easeCuts = (rig: CharacterRig, dt: number, low: boolean, busy: boolean): number => {
   const s = stateOf(rig);
   if (rig.dying !== null) {
     s.seen = false;
@@ -182,9 +185,9 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean): number =>
   }
   const x = rig.body.position.x;
   const staggered = rig.stagger > 0;
-  const swung = staggered && s.swinging && !rig.swing;
+  const swung = staggered && s.swinging && !busy;
   // A stagger takes free arms out of the idle's or the kneel's at once too, and at its end gives them back (G-2058).
-  const edge = staggered !== s.staggered && !rig.swing && !swung && s.asked === null;
+  const edge = staggered !== s.staggered && !busy && !swung && s.asked === null;
   const fade = swung || edge ? FADE : s.asked;
   s.asked = null;
   if (s.seen && fade !== null) {
@@ -200,7 +203,7 @@ export const easeCuts = (rig: CharacterRig, dt: number, low: boolean): number =>
   }
   keep(rig, s.nodes, s.last);
   s.seen = rig.dying === null;
-  s.swinging = rig.swing !== null;
+  s.swinging = busy;
   s.staggered = staggered;
   return rig.body.position.x - x;
 };

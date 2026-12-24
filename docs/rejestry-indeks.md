@@ -5,21 +5,17 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (14):
+Glitche w naprawie i w PR (10):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2024 · S3 · w naprawie · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- G-2025 · S4 · w naprawie · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- G-2026 · S3 · w naprawie · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - G-2057 · S3 · w PR · packages/engine/src/renderer/clips · Ciężko ranny bez broni zapada się w kucki pod ziemię
 - G-2058 · S3 · w PR · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
 - G-2059 · S3 · w PR · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
 - G-2060 · S3 · w PR · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
-- G-2061 · S4 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- G-2061 · S3 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
 - G-2062 · S3 · w PR · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
 - G-2063 · S4 · w PR · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
 - G-2065 · S4 · w PR · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
-- G-2066 · S3 · w naprawie · packages/sim · Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym…
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
@@ -112,7 +108,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (926: ID · ważność · status · pakiet · tytuł)
+## Glitche (933: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1005,9 +1001,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2019 · S3 · zgłoszone · ui · Licznik 15 s karty kontraktu biegnie pod oknem czekania
 - G-2020 · S3 · zgłoszone · engine · Kopnięcie Kaito i Kojiego: szare plamy po wewnętrznej stronie spodni
 - G-2021 · S4 · zgłoszone · ui · Drobiazgi po zmianie klawisza radia i Entera w oknach
-- G-2024 · S3 · w naprawie · packages/sim · Hałas cudzego strzału alarmuje obcą frakcję, choć nikt nie wie, kto strzelał
-- G-2025 · S4 · w naprawie · packages/sim · Pracownik w zasięgu dwóch ładunków to dwie napaści, a wybuch nie zużywa ubrania
-- G-2026 · S3 · w naprawie · packages/sim · Skaner hakuje Ume i Nao przez wszczepy, których nie mają
 - G-2032 · S3 · zgłoszone · engine · Telefon leży na krawędzi dłoni, a kciuk przebija ekran
 - G-2033 · S4 · potwierdzone · packages/engine · Skaner nie podświetla hełmu, czapki ani chusty
 - G-2034 · S4 · zgłoszone · packages/engine · Czapka z wariantu wyglądu bierze rozmiar ze wzrostu, u Sabu siedzi za wysoko
@@ -1033,12 +1026,22 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2058 · S3 · w PR · packages/engine/src/renderer/clips · Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
 - G-2059 · S3 · w PR · packages/engine/src/renderer/clips · Początek klękania ciężko rannego szarpie nogą i ręką
 - G-2060 · S3 · w PR · packages/engine/src/renderer/clips · Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
-- G-2061 · S4 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- G-2061 · S3 · w PR · packages/engine/src/renderer/clips · Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
 - G-2062 · S3 · w PR · packages/engine/src/renderer/clips · Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
 - G-2063 · S4 · w PR · packages/engine/src/renderer/clips · Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
 - G-2064 · S4 · zgłoszone · ui · Klawisz Tab wychodzi z okna czekania na elementy HUD pod spodem
 - G-2065 · S4 · w PR · engine · Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
-- G-2066 · S3 · w naprawie · packages/sim · Wróg na posterunku rozgląda się wokół północy zamiast wokół kierunku, w którym…
+- G-2067 · S4 · zgłoszone · Infra / Build · Strażnik lżejszych tekstur nie widzi zmiany opcji kodowania
+- G-2068 · S3 · potwierdzone · AI / NPC · Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
+- G-2069 · S4 · potwierdzone · AI / NPC · Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
+- G-2070 · S3 · potwierdzone · Rendering / NPR · Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
+- G-2071 · S4 · zgłoszone · Rendering / NPR · Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jedn…
+- G-2072 · S4 · potwierdzone · Rendering / NPR · Postać z pałką stoi z butem 3-9 cm nad ziemią
+- G-2073 · S3 · potwierdzone · Rendering / NPR · Przechodnie w czynnościach mają buty 2-6 cm w podłodze
+- G-2074 · S3 · potwierdzone · Rendering / NPR · Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- G-2075 · S3 · potwierdzone · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
+- G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
