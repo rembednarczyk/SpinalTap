@@ -13,11 +13,14 @@ export type OnFace = (x: number, y: number) => Pt;
 /** The floor of a lit room: redder, and this much of its light left. */
 const FLOOR = { tint: rgb("#a8401c"), by: 0.3 } as const;
 
+/** The game's night takes more of a low light than the design's picture did: so much of what the floor lacks is given back (measured, 0.59 to 0.7 of a percent of the frame lit). */
+const LIFT = 0.35;
+
 const share = (x: number): number => Math.max(0, Math.min(1, x));
 
 /** Light in a room seen through its glass: full by the lamp up at `v1`, `floor` of it and redder down at `v0`. */
 export const lamplit = (color: Rgb, v0: number, v1: number, floor = 0.45): ((p: Pt) => Rgb) => {
-  const low = scale(mix(color, FLOOR.tint, FLOOR.by), floor);
+  const low = scale(mix(color, FLOOR.tint, FLOOR.by), floor + (1 - floor) * LIFT);
   return (p) => mix(low, color, share((p[1] - v0) / (v1 - v0)));
 };
 

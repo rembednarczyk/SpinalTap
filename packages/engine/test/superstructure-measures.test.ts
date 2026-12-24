@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
+import { lamplit } from "../src/renderer/mapcity/superstructure/glow";
 import { EXTREMES, built, extent, extreme, houses } from "./superstructure-kinds";
 
 /**
@@ -74,6 +75,14 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
       boards[type] = type === "jarzmo" ? Math.abs(corners[0]![0] - board[0]!) : corners[0]![2] - board[5]!;
     }
     for (const [type, off] of Object.entries(boards)) expect(off, type).toBeCloseTo(0.08, 3);
+  });
+
+  it("shade a heart's pane down to its floor, never past 0.35 of the way back up to its lamp", () => {
+    const pane = lamplit([1, 1, 1], 0, 2, 0.4);
+    expect(pane([0, 2, 0])).toEqual([1, 1, 1]);
+    // A white lamp by the floor: 0.4 + 0.35 of the 0.6 it lacks, less the red of the floor.
+    expect(pane([0, 0, 0])[0]).toBeCloseTo(0.61 * (0.7 + 0.3 * rgb("#a8401c")[0]), 3);
+    expect(pane([0, 1, 0])[0]).toBeCloseTo((1 + pane([0, 0, 0])[0]) / 2, 3);
   });
 
   it("keep half of their plaster's light in the walls", () => {
