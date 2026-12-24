@@ -105,15 +105,19 @@ describe("down on the knee and up", () => {
 
   it.each([["nothing", 1], ["pistol", 0], ["pistol", 1], ["rifle", 1], ["fists", 1]] as const)("%s, hurt %s: the first frame of it is no jump (G-2059)", (held, hurt) => goes(held, [[0.6, 1]], { hurt }));
 
-  it("the kneel comes in over some 0.15 s, not at a crawl (G-2059)", () => {
-    const [f, last] = [figure("man", 0, "nothing", 1), figure("man", 0, "nothing", 1)];
-    // Its twin has been down for long.
-    for (let t = 0; t < 2; t += DT) last.frame(0, 1);
-    for (let t = 0; t < 0.2; t += DT) f.frame(0, 1);
-    const near = furthest(joints(f.rig), joints(last.rig));
-    expect(near).toBeGreaterThan(0.05);
-    for (let t = 0; t < 1.5; t += DT) f.frame(0, 1);
-    expect(furthest(joints(f.rig), joints(last.rig))).toBeLessThan(0.05);
+  it("the kneel comes in over some 0.15 s: neither at a stroke nor at a crawl (G-2059)", () => {
+    const f = figure("man", 0, "pistol");
+    let [was, crouch, fastest] = [joints(f.rig), 0, 0];
+    for (let k = 0; k < 16; k++) {
+      crouch = Math.min(1, crouch + DT / 0.22);
+      f.frame(0, crouch);
+      const now = joints(f.rig);
+      fastest = Math.max(fastest, furthest(now, was));
+      was = now;
+    }
+    // In half the time a joint goes 9 cm in a frame, in three times as long 1.5 cm.
+    expect(fastest).toBeGreaterThan(0.035);
+    expect(fastest).toBeLessThan(0.07);
   });
 });
 
@@ -121,6 +125,21 @@ describe("behind a cover", () => {
   it.each([["out of it", 0.05], ["out of it", 0.1], ["out of it", 0.2], ["out of it", 0.3], ["into it", 0.1], ["into it", 0.25], ["into it", 0.4]] as const)("turned back %s after %s s, no joint jumps (G-2062)", (way, t) => {
     const spans: readonly Span[] = way === "out of it" ? [[1.2, 1, 1], [t, 0, 0], [1.2, 1, 1]] : [[t, 1, 1], [1.5, 0, 0]];
     for (const held of ["pistol", "rifle"] as const) goes(held, spans, { aim: 0 }, WHO.filter((_, i) => i % 3 === 0));
+  });
+
+  it("turned back out of it he goes on from where he was at ease, not at a stroke (G-2062)", () => {
+    let fastest = 0;
+    let was: Vector3[] | null = null;
+    goes("pistol", [[1.2, 1, 1], [0.2, 0, 0], [0.5, 1, 1]], {
+      aim: 0,
+      look: (f, t) => {
+        const now = joints(f.rig);
+        if (was && t > 1.4 && t < 1.49) fastest = Math.max(fastest, furthest(now, was));
+        was = now;
+      },
+    }, [["man", 0]]);
+    // In half the time a joint goes 11 cm in a frame.
+    expect(fastest).toBeLessThan(0.07);
   });
 
   it.each(["nothing", "pistol", "rifle"] as const)("high, %s: he stands on the ground and looks at whoever is over it (G-2060)", (held) => {

@@ -6,7 +6,8 @@
   "packages/engine/test/cover-boots.test.ts",
   "packages/engine/test/held-stance.test.ts",
   "packages/engine/test/crouch-clips.test.ts",
-  "packages/engine/test/blow-cut.test.ts"
+  "packages/engine/test/blow-cut.test.ts",
+  "packages/engine/test/feet-ground.test.ts"
  ],
  "mutacje": [
   {
@@ -24,7 +25,7 @@
    "tekst": "if (own <= 0.5) continue;",
    "zamiana": "if (own <= 0.05) continue;",
    "testy": [
-    "packages/engine/test/boots-ground.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -33,7 +34,7 @@
    "tekst": "if (own <= 0.5) continue;",
    "zamiana": "if (own <= 0.999) continue;",
    "testy": [
-    "packages/engine/test/boots-ground.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -80,8 +81,7 @@
    "tekst": "Math.min(high / heel,",
    "zamiana": "Math.min((3 * high) / heel,",
    "testy": [
-    "packages/engine/test/boots-ground.test.ts",
-    "packages/engine/test/cover-boots.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -90,8 +90,7 @@
    "tekst": "Math.min(high / heel,",
    "zamiana": "Math.min((0.5 * high) / heel,",
    "testy": [
-    "packages/engine/test/boots-ground.test.ts",
-    "packages/engine/test/cover-boots.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -122,9 +121,7 @@
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.2, 0.035, 0.02];",
    "testy": [
-    "packages/engine/test/held-stance.test.ts",
-    "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/crouch-clips.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -133,9 +130,7 @@
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.2, 0.21, 0.02];",
    "testy": [
-    "packages/engine/test/held-stance.test.ts",
-    "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/crouch-clips.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -144,9 +139,7 @@
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.01];",
    "testy": [
-    "packages/engine/test/held-stance.test.ts",
-    "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/crouch-clips.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -155,9 +148,7 @@
    "tekst": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.02];",
    "zamiana": "const [TOE, HEEL, SIDE] = [0.2, 0.07, 0.06];",
    "testy": [
-    "packages/engine/test/held-stance.test.ts",
-    "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/crouch-clips.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -332,9 +323,7 @@
    "tekst": "const HEEL_UP = 0.06;",
    "zamiana": "const HEEL_UP = 0.03;",
    "testy": [
-    "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/crouch-clips.test.ts",
-    "packages/engine/test/boots-ground.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -343,9 +332,7 @@
    "tekst": "const HEEL_UP = 0.06;",
    "zamiana": "const HEEL_UP = 0.18;",
    "testy": [
-    "packages/engine/test/stance-changes.test.ts",
-    "packages/engine/test/crouch-clips.test.ts",
-    "packages/engine/test/boots-ground.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
