@@ -13,6 +13,7 @@ import { FleetLooks, LOOK_MARGIN, chooseLook } from "./vehicle-fleet-looks";
 import type { CarLamps } from "./vehicle-headlights";
 import { REAR_AS_BUILT, type RearLamps, writeTailLevel } from "./tail-lamps";
 import { DRIVING_TINT } from "./vehicle-glass";
+import { VertexRanges } from "./vertex-ranges";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -109,6 +110,10 @@ const PAD = 7;
 const HALF_HEIGHT = 4;
 const MID_HEIGHT = 3;
 
+/** The vertices of a car's near or far version, laid out from `offset`: the first and how many. */
+const placeOf = (offset: number, pair: VehicleTemplates, shown: "near" | "far"): readonly [number, number] =>
+  shown === "near" ? [offset, pair.near.vertexCount] : [offset + pair.near.vertexCount, pair.far.vertexCount];
+
 /** Whether the box round a vehicle at `x, y, z` reaches into the view the planes bound (Babylon's: inside is `≥ 0`). */
 const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): boolean => {
   const cy = y + MID_HEIGHT;
@@ -143,6 +148,8 @@ export class Fleet {
   /** The colours: their alpha on the rear lamps' glass is how bright it glows (ADR-0134 stage 2). */
   private colors = new Float32Array(0);
   private painted = false;
+  /** The vertices written and not yet sent: a hover bobbing in a row of parked cars sends its own, not the row's (ADR-0079). */
+  private readonly ranges = new VertexRanges();
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
@@ -300,8 +307,11 @@ export class Fleet {
       const high = want === "high" ? this.looks.highOf(kit, m) : null;
       const changed = want !== m.shown;
       if (changed) {
-        if (m.shown === "near") foldVertices(this.positions, m.offset, pair.near.vertexCount, p);
-        if (m.shown === "far") foldVertices(this.positions, m.offset + pair.near.vertexCount, pair.far.vertexCount, p);
+        if (m.shown === "near" || m.shown === "far") {
+          const [at, count] = placeOf(m.offset, pair, m.shown);
+          foldVertices(this.positions, at, count, p);
+          this.ranges.add(at, count);
+        }
         if (want === "high" && high) this.closeUps.take(m, pair.look, high, () => this.looks.materialOf(kit, pair.look, high));
         m.shown = want === "high" && m.slot < 0 ? "near" : want;
         wrote = true;
@@ -317,8 +327,11 @@ export class Fleet {
         const lamps = this.rear?.(id) ?? REAR_AS_BUILT;
         // A driving car's panes dark but hers (the chased one's, or the one she breaks into), till drivers sit in them (ADR-0131 §4).
         if (m.shown === "high" && high) this.closeUps.place(m, high, tr, dark, lamps, this.moving && m !== this.chased ? DRIVING_TINT : null);
-        else if (m.shown === "near") placeTemplate(pair.near, this.positions, this.normals, m.offset, tr, dark, lamps.backwards);
-        else if (m.shown === "far") placeTemplate(pair.far, this.positions, this.normals, m.offset + pair.near.vertexCount, tr, null, lamps.backwards);
+        else if (m.shown !== "high") {
+          const [at, count] = placeOf(m.offset, pair, m.shown);
+          placeTemplate(pair[m.shown], this.positions, this.normals, at, tr, m.shown === "near" ? dark : null, lamps.backwards);
+          this.ranges.add(at, count);
+        }
         if (m.shown !== "high") this.lightTail(m, pair, lamps.tail);
       }
       this.min.set(Math.min(this.min.x, p.x - PAD), Math.min(this.min.y, p.y - 1), Math.min(this.min.z, p.z - PAD));
@@ -327,8 +340,7 @@ export class Fleet {
     this.closeUps.upload(this.min, this.max);
     if (mesh.isEnabled(false) !== any) mesh.setEnabled(any);
     if (!any || !wrote) return;
-    mesh.updateVerticesData(VertexBuffer.PositionKind, this.positions, false, false);
-    mesh.updateVerticesData(VertexBuffer.NormalKind, this.normals, false, false);
+    this.ranges.send(mesh, { [VertexBuffer.PositionKind]: this.positions, [VertexBuffer.NormalKind]: this.normals });
     if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     this.painted = false;
     mesh.buildBoundingInfo(this.min, this.max);
@@ -419,6 +431,7 @@ export class Fleet {
   /** Lays out the shared buffers for the vehicles there are now: colours, UVs and triangles change only here. */
   private rebuild(kit: CityKit): void {
     this.dirty = false;
+    this.ranges.clear();
     this.closeUps.releaseAll();
     let total = 0;
     let triangles = 0;

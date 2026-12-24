@@ -7,6 +7,7 @@ import type { VehicleTemplate } from "./vehicle-models";
 import { poseWheels } from "./vehicle-wheels";
 import { poseDoor } from "./vehicle-door";
 import { writeTailLevel } from "./tail-lamps";
+import { VertexRanges } from "./vertex-ranges";
 
 /**
  * Writes a template turned by the yaw and moved to the transform into `positions` and `normals` at
@@ -103,6 +104,8 @@ export class CloseUpPool<M extends PoolMember> {
   private painted = false;
   private retinted = false;
   private wrote = false;
+  /** The places written and not yet sent: a hover's, not the whole pool's (ADR-0079). */
+  private readonly ranges = new VertexRanges();
 
   constructor(
     private readonly scene: Scene,
@@ -136,6 +139,7 @@ export class CloseUpPool<M extends PoolMember> {
     const count = high ? places : 0;
     this.owners = Array.from({ length: count }, () => null);
     this.verts = high?.vertexCount ?? 0;
+    this.ranges.clear();
     if (!high || count === 0) {
       this.mesh?.setEnabled(false);
       return;
@@ -197,6 +201,7 @@ export class CloseUpPool<M extends PoolMember> {
     const m = this.owners[slot];
     if (!m) return;
     foldVertices(this.positions, slot * this.verts, this.verts, at);
+    this.ranges.add(slot * this.verts, this.verts);
     this.owners[slot] = null;
     m.slot = -1;
     this.wrote = true;
@@ -208,6 +213,7 @@ export class CloseUpPool<M extends PoolMember> {
    */
   place(slot: number, high: VehicleTemplate, tr: Transform, dark: BeaconLamp | null = null, backwards = false, tint: number | null = null): void {
     placeTemplate(high, this.positions, this.normals, slot * this.verts, tr, dark, backwards);
+    this.ranges.add(slot * this.verts, this.verts);
     this.wrote = true;
     const tints = this.tints;
     const own = high.glass?.tint;
@@ -242,8 +248,7 @@ export class CloseUpPool<M extends PoolMember> {
     const shown = this.owners.some((m) => m !== null);
     if (mesh.isEnabled(false) !== shown) mesh.setEnabled(shown);
     if (!shown || !this.wrote) return;
-    mesh.updateVerticesData(VertexBuffer.PositionKind, this.positions, false, false);
-    mesh.updateVerticesData(VertexBuffer.NormalKind, this.normals, false, false);
+    this.ranges.send(mesh, { [VertexBuffer.PositionKind]: this.positions, [VertexBuffer.NormalKind]: this.normals });
     if (this.painted) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     if (this.retinted && this.tints) mesh.updateVerticesData(GLASS_TINT_KIND, this.tints, false, false);
     const bounds = mesh.buildBoundingInfo(min, max);
@@ -275,6 +280,7 @@ export class CloseUpPool<M extends PoolMember> {
     for (const m of this.owners) if (m) m.slot = -1;
     this.owners = [];
     this.verts = 0;
+    this.ranges.clear();
     this.positions = new Float32Array(0);
     this.normals = new Float32Array(0);
     this.colors = new Float32Array(0);
