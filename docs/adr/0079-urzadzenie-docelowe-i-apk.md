@@ -121,11 +121,12 @@ Wnioski:
 
 Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz 7,93, efekty 0,80); reszta 10,7 (sprężyny 3,34, pozy 1,44, auta 1,39, kafle 1,12, drony 1,04, HUD 0,61, pytanie do karty 0,06, inne 1,70).
 
-- Telefon zwolnił raz, po pierwszym oknie (stała pętla 1,41 → 1,6 ms), i potem trzymał tempo do końca. Rozrzut baz 1,2 ms zamiast 4,8, więc różnice są wiarygodne z dokładnością ok. 1 ms.
+- Telefon zwolnił raz, po pierwszym oknie (stała pętla 1,41 → 1,6 ms), i potem trzymał tempo do końca. Rozrzut baz 1,2 ms zamiast 4,8. Rozrzut procesora po korekcie na tempo (3,1) psuje tylko pierwsze okno, zmierzone przed zwolnieniem; od drugiej bazy wynosi ok. 0,6 ms.
+- Każde okno ma dopisek „przy granicy 33”: klatka czekała na procesor albo ekran, więc różnice klatki to dolne oszacowanie, a do porównań przed i po służy kolumna „Procesor” i jej części.
 - Sprężyny kosztują więcej, niż wynikało z maszyny (3,34 ms, 31% reszty zamiast 25%), więc etap 1 da więcej, niż zakładał plan.
 - Oczekiwanie po etapach 1 i 2: 29,5 → 25–27 ms. Sprawdza je trzeci pomiar tym samym adresem.
 - Rezerwa 6 (pytanie do karty) odpada: 0,06 ms przy progu 0,3.
-- Wyłączenie efektów i dalekiego miasta nic nie przyspiesza, a bez 3 mln trójkątów mebli zysk to ok. 1 ms: karta nie jest wąskim gardłem w tej scenie. Czasu karty telefon nadal nie podaje, więc jej zapasu nie znamy.
+- Wyłączenie efektów i dalekiego miasta nic nie przyspiesza, a bez 3 mln trójkątów mebli zysk to ok. 1 ms: dziś klatkę wyznacza procesor. Kosztu tych części na karcie ten pomiar nie pokazuje, więc jej zapasu nadal nie znamy (etap 0b planu).
 - Siedem klatek ponad 100 ms, każda na początku okna z wyłączoną częścią, bez nowych programów, buforów i tekstur (największa 677 ms). To przełączanie części przez pomiar i zapewne odśmiecanie, dalej w G-2042.
 
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
