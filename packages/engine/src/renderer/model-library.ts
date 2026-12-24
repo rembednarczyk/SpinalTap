@@ -136,6 +136,11 @@ export interface SourceMaterial {
    * shader has no morph targets, so they are dropped instead.
    */
   readonly hidden: boolean;
+  /**
+   * False for the VRoid layers on the face (mouth, brows, lashes, eyes; materials `…_FACE` and `…_EYE`): thin sheets a few
+   * millimetres over the face skin, whose shadow falls within the skin's own (ADR-0079 E3b, stage 2).
+   */
+  readonly castsShadow: boolean;
   /** Depth stacking of VRoid face layers over the face skin. */
   readonly layer: number;
   /** The garment slot a VRoid cloth material dresses ("Tops", "Bottoms"), for garment tints. */
@@ -203,6 +208,7 @@ export const readSourceMaterial = (material: unknown): SourceMaterial => {
     alphaBlend: mode >= 2 && !/hair/i.test(m?.name ?? ""),
     doubleSided: m?.backFaceCulling === false,
     hidden: /eyeextra/i.test(m?.name ?? ""),
+    castsShadow: !/_(FACE|EYE)$/.test(m?.name ?? ""),
     layer: FACE_LAYERS.find(([re]) => re.test(m?.name ?? ""))?.[1] ?? 0,
     outline: mode < 2 && m?.backFaceCulling !== false && !/face|eye|mouth|lash|brow|highlight/i.test(m?.name ?? ""),
     garment: /tops/i.test(m?.name ?? "") ? "torso" : /bottoms/i.test(m?.name ?? "") ? "legs" : null,

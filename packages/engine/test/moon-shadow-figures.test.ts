@@ -10,7 +10,7 @@ import { ToonMaterials } from "../src/npr/toon-material";
 import { setWeaponDrawn } from "../src/renderer/character-animation";
 import { CharacterViews } from "../src/renderer/character-views";
 import { type CharacterModelManifest, toonSourceOf } from "../src/renderer/model-library";
-import { disposeModelScenes, modelScene, serveModels } from "./game-models";
+import { GAME_MODEL_FILES, disposeModelScenes, modelScene, serveModels } from "./game-models";
 import { planThrow, struckTransform } from "./struck-plan";
 
 /**
@@ -232,5 +232,21 @@ describe("the models' shadows", () => {
       expect(casting(), "the same model").toEqual(worn);
       expect(t.draws(worn)).toSatisfy(drawn);
     }
+  });
+
+  it.each(GAME_MODEL_FILES)("%s: the mouth, brows, lashes and eyes cast none, the face's skin, the hair and the clothes do", async (url) => {
+    const t = setup(modelScene());
+    t.views.setCharacterModels(manifestOf(url));
+    t.person(Vector3.Zero());
+    await loaded(t.views);
+    const parts = modelOf(t, NPC);
+    const of = (re: RegExp) => parts.filter((p) => re.test(p.material));
+    for (const layer of ["FaceMouth", "FaceBrow", "FaceEyelash", "FaceEyeline", "EyeWhite", "EyeIris", "EyeHighlight"]) expect(of(new RegExp(layer)), layer).toHaveLength(1);
+    const face = of(/_(FACE|EYE)$/);
+    expect(t.draws(face.map((p) => p.mesh))).toSatisfy(NEVER);
+    const rest = parts.filter((p) => !face.includes(p));
+    for (const kept of [/Face_00_SKIN$/, /Body_00_SKIN$/, /_HAIR(_\d+)?$/, /_CLOTH$/]) expect(rest.some((p) => kept.test(p.material)), `${kept}`).toBe(true);
+    expect(rest.filter((p) => !p.mesh.isEnabled()).map((p) => p.material)).toEqual([]);
+    expect(t.draws(rest.map((p) => p.mesh))).toSatisfy(ONCE);
   });
 });
