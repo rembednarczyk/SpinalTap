@@ -19,9 +19,13 @@ const TURN_RATE = 6;
 export const MELEE_REACH_Y = 1.2;
 
 /** Turns the ganger towards the target (or a point), no faster than its turn rate. */
-export const faceTowards = ({ self, ctx, timeScale }: GangerBinding, target: Pick<Entity, "position">): void => {
+export const faceTowards = (at: GangerBinding, { position }: Pick<Entity, "position">): void => {
+  if (at.self) turnTowards(at, Math.atan2(position.x - at.self.position.x, position.z - at.self.position.z));
+};
+
+/** Turns towards `desired` (rad), the short way, at most `TURN_RATE`. */
+export const turnTowards = ({ self, ctx, timeScale }: GangerBinding, desired: number): void => {
   if (!self || !ctx) return;
-  const desired = Math.atan2(target.position.x - self.position.x, target.position.z - self.position.z);
   let delta = (desired - self.yaw) % (Math.PI * 2);
   if (delta > Math.PI) delta -= Math.PI * 2;
   if (delta < -Math.PI) delta += Math.PI * 2;
