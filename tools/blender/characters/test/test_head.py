@@ -35,7 +35,7 @@ with open(CARD, encoding='utf-8') as fh:
 G = MORI['glowa']
 OWN = ('canvas', 'cableplay', 'collar', 'donor', 'face', 'glb', 'hair', 'hairpaint', 'head', 'headmesh', 'mech', 'openings', 'paint', 'sculpt')
 LEAF = .12  # how far the leaf's weights may stand off the shirt's
-STRETCH = .36  # the cable's longest pull in the clips, measured .33
+STRETCH = .24  # the cable's longest pull in the clips, measured .222
 
 
 def run(out, hair='A', card=CARD):
@@ -443,7 +443,7 @@ class Built(unittest.TestCase):
         self.assertLess(got['w_skorze'][0], .3)
         self.assertLess(got['w_kolnierzu'][0], .3)
         self.assertLess(got['rozciagniecie'][0], STRETCH)
-        self.assertGreater(got['rozciagniecie'][0], .3)  # it does play the clips
+        self.assertGreater(got['rozciagniecie'][0], .2)  # it does play the clips
 
 
 class Parts(unittest.TestCase):

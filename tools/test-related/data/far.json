@@ -20,6 +20,18 @@
     "packages/engine/test/sky-cloud.test.ts",
     "packages/engine/test/lamp-streaks.test.ts"
   ],
+  "packages/engine/src/renderer/clips/body-clips.generated.ts": [
+    "tools/blender/test/character-card.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/body-pose.ts": [
+    "tools/blender/test/character-card.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/activity-clips.ts": [
+    "tools/blender/test/character-card.test.ts"
+  ],
+  "packages/engine/src/renderer/clips/turn-clips.ts": [
+    "tools/blender/test/character-card.test.ts"
+  ],
   "tools/osm-import/src/tile-tables.ts": [
     "tools/orto/test/sections.test.ts"
   ]

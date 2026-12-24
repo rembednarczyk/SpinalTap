@@ -19,8 +19,8 @@ import { rotationOf } from "./pose-lay";
 const KNEE_DOWN = 0.1;
 const TOES_DOWN = 0.12;
 
-/** The rig's thigh and shin (`crouchOffset`'s), and how high its ankle stands over the ground. */
-const lengths = (rig: CharacterRig): { thigh: number; shin: number; ankle: number } => {
+/** The rig's own thigh and shin (`crouchOffset`'s; a man's are longer), and how high its ankle stands over the ground. */
+export const legLengths = (rig: CharacterRig): { thigh: number; shin: number; ankle: number } => {
   const thigh = -rig.kneeL.position.y;
   const shin = thigh * (0.42 / 0.44);
   return { thigh, shin, ankle: rig.legL.position.y - thigh - shin };
@@ -54,7 +54,7 @@ export const kneelLeg = (h: number, front: boolean, l: { thigh: number; shin: nu
 /** Turns the legs `w` of the way to the kneel on the ground (after the clip's legs are laid). */
 export const kneelLegs = (rig: CharacterRig, w: number): void => {
   if (w <= 1e-3) return;
-  const l = lengths(rig);
+  const l = legLengths(rig);
   const unlean = Quaternion.Inverse(rotationOf(rig.body));
   for (const [leg, knee, front, side] of [
     [rig.legL, rig.kneeL, true, -1],

@@ -2,6 +2,25 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2052 Ogłuszenie w trakcie ciosu albo kopnięcia NPC ucina klip w jednej klatce
+- Ważność: S3 · Zasięg: NPC trafiony w czasie własnego ciosu
+- Opis: startStagger w character-animation.ts zeruje rig.swing: dłoń strzelca przeskakuje 63-84 cm, głowa 17-52 cm. ADR-0125 „Przypadki brzegowe” chce wygaszenia jak przy zwykłym ciosie. Pomiar z weryfikacji 4b2b1, kopnięcie tak samo na main.
+- Status: naprawione (24.12, 2057 scalony); wcześniej: w PR (#2057); wcześniej: w naprawie (fix/postawy-walki)
+- Pakiet właściciela: engine (character-animation.ts)
+
+### G-2051 Postawa pięści („Fight Idle”) unosi postać nad ziemię i przechyla ją w bok
+- Ważność: S2 · Zasięg: graczka w TPP z pięściami; od ADR-0125 4b2b1 także NPC bez broni przed ciosem i po nim
+- Opis: Klip fightIdle jest wypieczony bez hipsFrom stand, a poseFists nie stawia stóp na ziemi: kostki ok. 18 cm nad podłożem. U mężczyzn obrót postawy mnoży się z pochyleniem klipu stania i tułów leci w bok. W kucki stopy schodzą 4,6-5,6 cm pod ziemię. Arkusze ciosów z 23.12 (ganger, kaito, civilian).
+- Status: naprawione (24.12, 2057 scalony); wcześniej: w PR (#2057); wcześniej: w naprawie (fix/postawy-walki)
+- Pakiet właściciela: engine (clips/fist-clips.ts, tools/animations)
+
+### G-2035 Klipy postoju idleM4 i idleM5 mają klatkę piersiową skręconą o 163–171 stopni względem przodu postaci
+- Ważność: S2 · Zasięg: mężczyźni w postoju, m.in. Mori
+- Opis: Pomiar na danych klipów przy karcie Moriego (ADR-0132 E3): klatka piersiowa obrócona o 163–171 stopni względem przodu postaci. Nieobejrzane w grze; do sprawdzenia, czy to układ osi w danych, czy widoczny skręt tułowia.
+- Status: naprawione (24.12, 2057 scalony); wcześniej: w PR (#2057); wcześniej: w naprawie (fix/postawy-walki); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine
+- Widać na ekranie (23.12, arkusze ciosów 4b2b1): bez celowania tułów obrócony o 170 (idleM4), 162 (idleM5) i 76 stopni (idleM), z idleM4 i pistoletem postać wisi ok. 0,5 m nad ziemią. Ważność podniesiona do S2, naprawa razem z G-2051 i G-2052.
+
 ### G-2046 Test gps-tiles-session wrażliwy na obciążenie maszyny
 - Ważność: S4 · Zasięg: testy packages/app, waitFor 1 s
 - Opis: Padł w pierwszym biegu test:related przy obciążonej maszynie (H1 P3+P4), potem 3 z 3 zielone sam i w całym biegu. waitFor czeka 1 s zegara ściennego.

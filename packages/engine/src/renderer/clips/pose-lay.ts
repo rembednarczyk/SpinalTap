@@ -45,6 +45,12 @@ export const turnAboutHips = (rig: CharacterRig, q: Quaternion, w: number, by: V
   return shiftHips(b, by.add(before.subtract(after).scale(1 / RIG_LEG)));
 };
 
+/** Turns the thighs back `w` of the way under a body that has turned from `before`: the legs keep their way in the root's frame (on the ground). */
+export const keepLegs = (rig: CharacterRig, before: Quaternion, w: number): void => {
+  const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(before);
+  for (const thigh of [rig.legL, rig.legR]) turnTowards(thigh, back.multiply(rotationOf(thigh)), w);
+};
+
 /** Moves the hips by `by` (leg lengths): y and z on the procedural rig's, set anew each frame; x is returned for the caller to keep track of. */
 const shiftHips = (b: CharacterRig["body"], by: Vector3): number => {
   b.position.y += by.y * RIG_LEG;
