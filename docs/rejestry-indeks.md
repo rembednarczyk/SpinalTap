@@ -5,12 +5,12 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (2):
+Glitche w naprawie i w PR (3):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 
-Glitche S1–S2 zgłoszone i potwierdzone (3):
-- G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 
@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (930: ID · ważność · status · pakiet · tytuł)
+## Glitche (932: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -985,7 +985,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · zgłoszone · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- G-2011 · S2 · potwierdzone · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
@@ -1025,13 +1025,15 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2075 · S3 · potwierdzone · Rendering / NPR · Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
 - G-2076 · S4 · potwierdzone · Rendering / NPR · W chwycie i w scenie pobudki stopa trzyma skręt ze stania
 - G-2077 · S3 · potwierdzone · Rendering / NPR · But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
-- G-2078 · S3 · potwierdzone · AI / NPC · Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
-- G-2079 · S4 · potwierdzone · AI / NPC · Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki…
 - G-2080 · S4 · potwierdzone · Rendering / NPR · W chodzie w kucki kostka zgina się do 61 stopni
 - G-2081 · S4 · potwierdzone · Rendering / NPR · W klęku z karabinem goleń Kaito odchodzi 18 cm w bok, but wskazuje w bok
 - G-2082 · S4 · potwierdzone · Rendering / NPR · Kolano klęczącego Kaito wisi ok. 20 cm nad ziemią
 - G-2083 · S4 · potwierdzone · Rendering / NPR · Klęk mężczyzny i Seki droższy o 6-8% po paczce butów
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
+- G-2085 · S4 · potwierdzone · AI / NPC · Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od…
+- G-2086 · S3 · potwierdzone · Rendering / NPR · Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powi…
+- G-2087 · S4 · potwierdzone · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
+- G-2089 · S3 · potwierdzone · Rendering / NPR · Okna nadbudów 2077 są płaskie obok okien fasad z głębią
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
