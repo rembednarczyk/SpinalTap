@@ -46,10 +46,10 @@ export const bodyAt = (rig: CharacterRig, f: BodyFrame): Vector3 => {
 };
 
 /**
- * How the body node is placed: `add` over a standing pose (the knockdown), `set` whole (the dead,
- * posed by nothing else), `mix` from wherever the poses under it left it (a knockout's).
+ * How the body node is placed: `set` whole (the dead, posed by nothing else), `mix` from wherever
+ * the poses under it left it (a knockdown's, a knockout's).
  */
-export type LayMode = "add" | "set" | "mix";
+export type LayMode = "set" | "mix";
 
 /** Lays `f` over the rig, `w` of the way; returns how far the body node moved sideways (x), for the caller to take off next frame. */
 export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMode): number => {
@@ -58,7 +58,6 @@ export const layFrame = (rig: CharacterRig, f: BodyFrame, w: number, mode: LayMo
   const x0 = b.position.x;
   turnTowards(b, f.chest, w);
   if (mode === "set") b.position.copyFrom(by.scale(w));
-  else if (mode === "add") b.position.addInPlace(by.scale(w));
   else b.position.addInPlace(by.subtract(b.position).scale(w));
   turnTowards(rig.head, f.head, w);
   const unlean = Quaternion.Inverse(rotationOf(b));

@@ -15,7 +15,8 @@ class Glb:
         with open(path, 'rb') as fh:
             b = fh.read()
         n, = struct.unpack_from('<I', b, 12)
-        self.json = json.loads(b[20:20 + n])
+        self.raw = b[20:20 + n]  # the JSON's own bytes, for a file written back unchanged
+        self.json = json.loads(self.raw)
         self.bin = b[20 + n + 8:]
         self.nodes = {node.get('name'): i for i, node in enumerate(self.json['nodes'])}
 
@@ -47,10 +48,26 @@ class Glb:
             out[rows] = self._plain(a['componentType'], width, s['count'], what['bufferView'], what.get('byteOffset', 0))
         return out
 
+    def limit(self, i):
+        """The accessor's least and most, where it states them, read again from the data as it stands (glTF 2.0 asks for the exact ones)."""
+        a = self.json['accessors'][i]
+        if 'min' in a:
+            a['min'], a['max'] = (f(0).tolist() for x in [self.array(i)] for f in (x.min, x.max))
+
     def image(self, material):
         """The bytes of a material's picture."""
         t = self.json['materials'][material]['pbrMetallicRoughness']['baseColorTexture']['index']
         return self.view(self.json['images'][self.json['textures'][t]['source']]['bufferView'])[0]
+
+
+def pack(tree, blob, raw=None):
+    """A file's bytes from its JSON and its buffer; `raw`, the JSON's bytes as read, stands when nothing in it changed."""
+    text = raw
+    if raw is None or json.loads(raw) != tree:
+        text = json.dumps(tree, ensure_ascii=False, separators=(',', ':')).encode()
+        text += b' ' * (-len(text) % 4)
+    head = struct.pack('<III', 0x46546C67, 2, 28 + len(text) + len(blob))
+    return head + struct.pack('<II', len(text), 0x4E4F534A) + text + struct.pack('<II', len(blob), 0x004E4942) + blob
 
 
 class Writer:
@@ -94,7 +111,4 @@ class Writer:
     def bytes(self):
         self.blob.extend(b'\0' * (-len(self.blob) % 4))
         self.json['buffers'] = [{'byteLength': len(self.blob)}]
-        text = json.dumps(self.json, ensure_ascii=False, separators=(',', ':')).encode()
-        text += b' ' * (-len(text) % 4)
-        head = struct.pack('<III', 0x46546C67, 2, 28 + len(text) + len(self.blob))
-        return head + struct.pack('<II', len(text), 0x4E4F534A) + text + struct.pack('<II', len(self.blob), 0x004E4942) + bytes(self.blob)
+        return pack(self.json, bytes(self.blob))

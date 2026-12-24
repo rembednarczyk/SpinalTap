@@ -1,0 +1,26 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "tlum-wysoka",
+ "imie": "Przechodnia, wysoka",
+ "rola": "Osoba z tłumu, bez imienia.",
+ "wiek": {
+  "lata": 27,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "base-female.vrm",
+  "preset": "kobieca",
+  "ubranie": "podstawowe",
+  "opis": "Wysoka i szczupła, mały biust, długie nogi.",
+  "wymiary": {
+   "wzrost": 177,
+   "masa": 58,
+   "biust": 82,
+   "biodra": 90,
+   "umiesnienie": 0.4,
+   "barki": 34
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

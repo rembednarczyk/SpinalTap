@@ -4,9 +4,10 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
-import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
+import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
+import { RIG_LEG, poseLeg } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
-import { type LayOptions, layPose, rotationOf } from "./pose-lay";
+import { type LayOptions, keepLegs, layPose, rotationOf } from "./pose-lay";
 
 /*
  * Bare fists from Mixamo clips (ADR-0125 stage 1). With the fists up a figure stands in the fight
@@ -184,10 +185,7 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
   const x = layPose(rig, f, w, [w * left, w * right], true, over ? { legs: false, over } : { legs: false });
   // Crouched or on the move, the legs hang from a body the stance turns and leans: they keep their way in the root's frame (on the ground).
   const keep = 1 - still * upright;
-  if (keep > 1e-3) {
-    const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(body);
-    for (const thigh of [rig.legL, rig.legR]) turnTowards(thigh, back.multiply(rotationOf(thigh)), keep);
-  }
+  if (keep > 1e-3) keepLegs(rig, body, keep);
   const legs = w * still * upright ** 3;
   if (legs > 1e-3) {
     const unlean = Quaternion.Inverse(rotationOf(rig.body));
@@ -202,29 +200,35 @@ const OVER_STANCE: FightLay = { blow: Quaternion.Identity() };
 
 /**
  * The fists' clips over the rig: the stance (turning on the spot, the pivot over it), the guard and a parry over it and a swing over all. `still` is
- * 1 standing and 0 on the move (the legs are the walk's then); `down` how far down the crouch has
- * the hips (0..1, `crouchShown`). Returns the hips' sideways shift laid on.
+ * 1 standing and 0 on the move (the legs are the walk's then). All of it is laid as standing and then
+ * goes down into the crouch under it (`crouchStance`), shown `down` of the way (`crouchShown`). Returns
+ * the hips' sideways shift laid on.
  */
 export const poseFists = (rig: CharacterRig, still: number, down: number, dt = 0): number => {
   const w = fightWeight(rig);
   // Turned on the spot standing in the stance, the figure pivots (`pivot-clips.ts`); it follows the yaw every frame.
   const pivot = pivotFrame(rig, dt, w > 0.5 ? still : 0);
   if (w < 1e-3) return 0;
-  const upright = 1 - Math.min(1, Math.max(0, down));
-  let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, upright, true);
-  if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, upright, false);
-  x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, upright, false);
+  const under = footUnder(rig);
+  const crouch = crouchUnder(rig, down);
+  let x = layFight(rig, BODY_CLIPS.fightIdle, rig.time, w, still, 1, true);
+  if (pivot) x += layFight(rig, PIVOT_CLIP, pivot.t, w * pivot.w, still, 1, false);
+  x += layFight(rig, BODY_CLIPS.guardBody, GUARD_AT, w * smooth(Math.min(1, Math.max(0, rig.guard))), still, 1, false);
   const parry = parryOf(rig);
   // A parry and a blow go on over the stance as it stands: laid on the body as it is, their turn over it is theirs.
-  if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, upright, false, 1, undefined, OVER_STANCE);
+  if (parry) x += layFight(rig, BODY_CLIPS.parryOut, parry.t, w * parry.w, still, 1, false, 1, undefined, OVER_STANCE);
   const sw = rig.swing;
   // A heavy blow and a kick have clips of their own (`poseMove`), and so has an NPC's blow (`poseNpcBlow`).
   if (sw && !sw.move && sw.nth === undefined) {
     const end = swingEnd(sw.windup, sw.recovery);
     const ease = Math.min(1, sw.elapsed / EASE, (end - sw.elapsed) / EASE);
     const clip = strikeClipOf(sw.strike);
-    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, upright, false, 1, undefined, OVER_STANCE);
+    x += layFight(rig, clip, strikeTime(clip, sw.elapsed, sw.windup, sw.recovery), w * smooth(Math.max(0, ease)), still, 1, false, 1, undefined, OVER_STANCE);
   }
+  // The clips' hips are told from their mean, the knees bent as in a boxer's crouch: standing, the feet
+  // go down to the ground (G-2051); on the move the lower one stays as high as the walk had it.
+  standOn(rig, under, w * still);
+  crouchStance(rig, crouch, w * still);
   return x;
 };
 

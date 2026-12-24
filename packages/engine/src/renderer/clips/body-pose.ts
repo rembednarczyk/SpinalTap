@@ -7,17 +7,19 @@ import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
 import { crouchShown, layCrouch } from "./crouch-clips";
-import { poseFists, punchTaken } from "./fist-clips";
+import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
+import { footUnder, levelToes, plantFeet, standOn } from "./ground";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { RIG_LEG, poseLeg, turnTowards } from "./leg-pose";
-import { easeStraighten, layHurtMove, straightOf } from "./hurt-move";
-import { figureSeed, layPose, rotationOf, turnAboutHips } from "./pose-lay";
+import { easeCutBlow } from "./cut-blow";
+import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from "./hurt-move";
+import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
 
@@ -110,8 +112,10 @@ const poseHurtMove = (rig: CharacterRig, s: BodyState, target: number, speed: nu
 /** The idle each figure stands in, its own of two (Adventure's “idle (2)” bent Seki's bust through the ballistic vest, G-870). */
 const IDLES = [BODY_CLIPS.idle, BODY_CLIPS.idleShift] as const;
 /**
- * A man's build stands as one of the Action Adventure pack's idles or shifts its weight. The pack's
- * idles are a man's: “idle (2)” bent Seki's bust through the vest (G-870), so a woman keeps hers.
+ * A man's build stands as in one of the unarmed idles of the Axe and the Longbow packs, in two of the
+ * Action Adventure pack's or shifts its weight. The Adventure idles are a man's: “idle (2)” bent Seki's
+ * bust through the vest (G-870), so a woman keeps hers. That pack's “idle” looks round over the shoulder, the
+ * chest 99° off, and its “idle (4)” and “(5)” lean on a wall with the back to the front (G-2035): none of them here.
  */
 const IDLES_M = [BODY_CLIPS.idleM, BODY_CLIPS.idleShift, BODY_CLIPS.idleM3, BODY_CLIPS.idleM4, BODY_CLIPS.idleM5] as const;
 export const idleClipOf = (rig: CharacterRig): BodyClip => {
@@ -123,28 +127,53 @@ export const idleClipOf = (rig: CharacterRig): BodyClip => {
 const IDLES_HURT = [BODY_CLIPS.idleHurt, BODY_CLIPS.idleHurt2, BODY_CLIPS.idleHurt3] as const;
 export const hurtIdleOf = (rig: CharacterRig): BodyClip => IDLES_HURT[Math.floor(figureSeed(rig) * IDLES_HURT.length)]!;
 
-const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number): number => {
+/** The clips of the whole figure under way this frame: they take the idle's place, as each is laid over what is under it (`layPose`). */
+interface WholeClips {
+  readonly air: ReturnType<typeof airFrame>;
+  readonly roll: ReturnType<typeof rollFrame>;
+  readonly cover: ReturnType<typeof coverFrames>;
+  readonly out: ReturnType<typeof ladderOutFrame>;
+}
+/** How much of the figure they leave the idle, 0..1. */
+const leftBy = ({ air, roll, cover, out }: WholeClips): number => {
+  const covered = Math.min(1, cover.reduce((sum, c) => sum + c.w, 0));
+  return [air, roll, out].reduce((left, c) => left * (1 - (c?.w ?? 0)), 1 - covered);
+};
+
+const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, left: number): number => {
   s.idle += (target - s.idle) * Math.min(1, dt * IDLE_EASE);
-  const w = s.idle;
+  const w = s.idle * left;
   // Turning on the spot, the feet step round (`turn-clips.ts`); it follows the yaw every frame.
   const turn = turnFrame(rig, dt, w);
   if (w < 1e-3) return 0;
-  const aimed = rotationOf(rig.body).clone();
+  const [aimed, looked, under] = [rotationOf(rig.body).clone(), rotationOf(rig.head).clone(), footUnder(rig)];
   const clip = idleClipOf(rig);
   const t = rig.time + s.offset * clip.cycle;
-  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w, freeArms(rig), true);
+  // A fight stance is laid over what stands under it: the idle leaves it, or its turn and lean go on top (G-2051).
+  const stance = Math.max(fightWeight(rig), fightWeight(rig, false));
+  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w * (1 - stance), freeArms(rig), true);
   // Hurt, the injured stance over it as far as it is hurt; the hips' shift is the two mixed.
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
     const hurt = hurtIdleOf(rig);
-    const f = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    const hurtAt = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    // In a fight stance only as much of the lean as on the move: the wound's turn and stoop took the chest and the eyes off the opponent.
+    const f = { ...hurtAt, chest: Quaternion.Slerp(hurtAt.chest, bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance), head: Quaternion.Slerp(hurtAt.head, Quaternion.Identity(), stance) };
     x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true);
   }
   if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true);
   // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
-  // hurt stance and the turn on the spot carried the gun 3.5-5° off the point with it (G-1610).
+  // hurt stance and the turn on the spot carried the gun 3.5-5° off the point with it (G-1610). The
+  // head looks where the gun points; the legs stand as in the clip, not turned back with the torso (G-2035).
   const k = straightOf(rig);
-  return k > 0 ? x + turnAboutHips(rig, aimed, k, Vector3.Zero()) : x;
+  if (k > 0) {
+    const turned = rotationOf(rig.body).clone();
+    x += turnAboutHips(rig, aimed, k, Vector3.Zero());
+    keepLegs(rig, turned, 1);
+    turnTowards(rig.head, looked, k);
+  }
+  standOn(rig, under, w);
+  return x;
 };
 
 /** A flinch that jumped up since the last frame starts the hit reaction, as hard as the jump. */
@@ -216,33 +245,40 @@ const poseLadder = (rig: CharacterRig, share: number): void => {
 };
 
 /** Off the ground and after a hard landing (`air-clips.ts`, a roll as the dodge roll is laid); the arms that hold something keep it. */
-const poseAir = (rig: CharacterRig, speed: number, dt: number): number => {
-  const a = airFrame(rig, dt, speed);
+const poseAir = (rig: CharacterRig, a: WholeClips["air"]): number => {
   if (!a) return 0;
   return a.roll ? layPose(rig, a.frame, a.w, freeArms(rig), false, { hips: "height" }) : layPose(rig, a.frame, a.w, freeArms(rig), true);
 };
 
 /** A dodge roll (`roll-clips.ts`, ADR-0126): the whole body, its hips' height only; the arms that hold something keep it. */
-const poseRoll = (rig: CharacterRig): number => {
-  const r = rollFrame(rig);
-  return r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0;
-};
+const poseRoll = (rig: CharacterRig, r: WholeClips["roll"]): number => (r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0);
 
-/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only, laid as deep as the crouch. */
-const poseCover = (rig: CharacterRig): number => {
-  for (const c of coverFrames(rig)) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height", depth: c.depth });
+/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only. Behind a low one the hips are the crouch's, not the clip's, and its legs hung the feet 9-14 cm over the ground; the feet stand flat on it. */
+const poseCover = (rig: CharacterRig, cover: WholeClips["cover"]): number => {
+  const under = footUnder(rig);
+  for (const c of cover) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height" });
+  const low = cover.reduce((sum, c) => sum + (c.low ? c.w : 0), 0);
+  if (low > 0) {
+    plantFeet(rig, under, Math.min(1, low));
+    levelToes(rig, Math.min(1, low));
+  }
   return 0;
 };
 
 /** The way out over a ladder's top or the drop from it (`ladder-clips.ts`, ADR-0127): the whole body, its hips' sway aside (the rest is the root's); the arms that hold something keep it. */
-const poseLadderOut = (rig: CharacterRig, out: ReturnType<typeof ladderOutFrame>): number => (out ? layPose(rig, out.frame, out.w, freeArms(rig), true) : 0);
+const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (out ? layPose(rig, out.frame, out.w, freeArms(rig), true) : 0);
 
 /**
  * Crouched still, down on one knee (`crouch-clips.ts`), no lower than the crouch: its height and
  * its shift ahead take the place of the procedural crouch's.
  */
-const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number): number =>
-  layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
+const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
+  const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
+  // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
+  const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
+  rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+  return x;
+};
 
 /** A move from its first frame (a shot's kick, a reload): the torso and the head turn about the hips, `k` of the way. */
 const layMove = (rig: CharacterRig, f: BodyFrame, k: number): number => {
@@ -291,13 +327,13 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
     s.move = 0;
     s.hit = null;
   }
-  const out = ladderOutFrame(rig, dt);
+  const whole: WholeClips = { air: alive ? airFrame(rig, dt, speed) : null, roll: rollFrame(rig), cover: coverFrames(rig), out: ladderOutFrame(rig, dt) };
   easeStraighten(rig, dt);
   const shift = alive
-    ? poseIdle(rig, s, target, dt) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, speed, dt) + poseRoll(rig) + poseCover(rig) + poseLadderOut(rig, out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
+    ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
-  if (alive) poseLadder(rig, 1 - (out?.w ?? 0));
+  if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;
-  s.shift = shift;
+  s.shift = shift + easeCutBlow(rig, dt);
 };

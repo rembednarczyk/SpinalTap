@@ -9,7 +9,7 @@ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
  * 16.12). With a long gun in both hands a figure standing still stands as in “rifle aiming idle”:
  * feet apart, the left one ahead. Only the legs come from that clip: its chest is turned 45° to the
  * right, which the two-handed hold already does (the bladed stance, `two-hand-hold.ts`), so the
- * chest and the head keep the idle's breathing. A reload (`reload-motion.ts`) plays “reloading” as
+ * chest and the head keep the idle's breathing, its turn on top of the hold's no more than `HELD_TURN`. A reload (`reload-motion.ts`) plays “reloading” as
  * a turn over the reload's length: the chest turns to the gun as far as the clip's does at most
  * (37°) and back, the head with it. The clip starts aimed down the sights, head bent to them, and
  * straightens as it brings the rifle in; at low ready, as the game reloads, that would tip the head
@@ -25,22 +25,29 @@ import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
 /** How far into the reload (0..1 of it) the turn is at its furthest (sin²'s peak): a run of rounds holds it there. */
 export const ROUND_AT = 0.5;
 
+/** A quaternion's turn about y (radians), its bend about x left out. */
+const yawOf = (q: Quaternion): number => {
+  const n = Math.hypot(q.y, q.z, q.w) || 1;
+  return 2 * Math.atan2(q.y / n, q.w / n);
+};
+/** The furthest the idle turns the chest under a long gun (radians): a man's that looks round turned it 45°, the bladed stance 11° more. */
+const HELD_TURN = 0.5;
+const heldTurn = (chest: Quaternion): Quaternion => {
+  const yaw = yawOf(chest);
+  return Quaternion.RotationAxis(Vector3.Up(), Math.max(-HELD_TURN, Math.min(HELD_TURN, yaw)) - yaw).multiply(chest);
+};
+
 /** The idle's frame with the legs of the long gun's ready stance, as far as the gun is in both hands. */
 export const readyStance = (rig: CharacterRig, idle: BodyFrame, time: number): BodyFrame => {
   const k = holdWeight(rig);
   if (k < 1e-3) return idle;
   const clip = BODY_CLIPS.rifleAim;
   const ready = sampleBody(clip, time % clip.cycle, true);
-  return mixFrames(idle, { ...idle, legs: ready.legs, hips: ready.hips }, k);
+  return mixFrames(idle, { ...idle, chest: heldTurn(idle.chest), legs: ready.legs, hips: ready.hips }, k);
 };
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
-/** A quaternion's turn about y (radians), its bend about x left out. */
-const yawOf = (q: Quaternion): number => {
-  const n = Math.hypot(q.y, q.z, q.w) || 1;
-  return 2 * Math.atan2(q.y / n, q.w / n);
-};
 /** The reload clip's chest turn at its furthest (radians, signed: the side of the gun), read off the table. */
 const RELOAD_TURN = (() => {
   const { chest, frames } = BODY_CLIPS.reload;

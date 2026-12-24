@@ -1,0 +1,637 @@
+{
+  "opis": "Postawy walki: G-2035, G-2051, G-2052 i luki testów 4b2b1",
+  "testy": [
+    "packages/engine/test/idle-stance.test.ts",
+    "packages/engine/test/fists-stance.test.ts",
+    "packages/engine/test/blow-cut.test.ts",
+    "packages/engine/test/npc-blows.test.ts",
+    "packages/engine/test/held-stance.test.ts",
+    "packages/engine/test/cover-boots.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "stopa postoju nie wraca na ziemię",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "rig.body.position.y += footUnder(rig) - before * (1 - w);",
+      "zamiana": "void before, w;",
+      "testy": [
+        "packages/engine/test/idle-stance.test.ts",
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa postoju wraca do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "footUnder(rig) - before * (1 - w);",
+      "zamiana": "(footUnder(rig) - before * (1 - w)) * 0.5;",
+      "testy": [
+        "packages/engine/test/idle-stance.test.ts",
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "idle zostaje pod klipem całego ciała",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "s.idle * left",
+      "zamiana": "s.idle",
+      "testy": [
+        "packages/engine/test/idle-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "idle zostaje pod postawą pięści",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "w * (1 - stance)",
+      "zamiana": "w",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "postawa pięści nie stoi na ziemi",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  standOn(rig, under, w * still);\n",
+      "zamiana": "  void under;\n",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucając, stopa schodzi pod ziemię",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "Math.max(0, footUnder(rig)) * low;",
+      "zamiana": "0 * low;",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie domyka stopę dopiero na dole",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "Math.min(1, 2 * crouchShown(rig)) * left",
+      "zamiana": "crouchShown(rig) ** 3 * left",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy bez zejścia bioder",
+      "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+      "tekst": "  crouchStance(rig, crouch, w * still);\n",
+      "zamiana": "  void [crouchStance, crouch];\n",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: kolana nie wyrównują nóg",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, up);",
+      "zamiana": "liftAnkle(rig, thigh, knee, up * 0);",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: kolana wyrównują do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, up);",
+      "zamiana": "liftAnkle(rig, thigh, knee, up * 0.5);",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: nogi zostają w postawie",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": ".multiply(c.legs[i]![0]), c.down)",
+      "zamiana": ".multiply(c.legs[i]![0]), 0)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: głębokość w dół",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "shown, Math.max(0, drop / fullDrop(rig))",
+      "zamiana": "shown, 0.5 * Math.max(0, drop / fullDrop(rig))",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: głębokość w górę",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "shown, Math.max(0, drop / fullDrop(rig))",
+      "zamiana": "shown, 3 * Math.max(0, drop / fullDrop(rig))",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: ranny kuca już stojąc",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "Math.min(1, shown, ",
+      "zamiana": "Math.min(1, ",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: pełny kucak za płytki",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "w * fullDrop(rig)",
+      "zamiana": "w * 0.8 * fullDrop(rig)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kucanie z postawy: pełny kucak za głęboki",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "w * fullDrop(rig)",
+      "zamiana": "w * 1.2 * fullDrop(rig)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios zakończony bez ogłuszenia też gaśnie",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "!rig.swing && rig.stagger > 0",
+      "zamiana": "!rig.swing",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ranny w postawie skręca się jak w postoju",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance)",
+      "zamiana": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), 0)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ranny w postawie stoi prosto",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance)",
+      "zamiana": "Quaternion.Identity(), stance)",
+      "testy": [
+        "packages/engine/test/fists-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "unik niżej o ugięcie postawy",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  standOn(rig, under, w);\n",
+      "zamiana": "  rig.body.position.y += footUnder(rig) * w;\n  void under, standOn;\n",
+      "testy": [
+        "packages/engine/test/move-clips.test.ts"
+      ]
+    },
+    {
+      "nazwa": "cios znika w jednej klatce",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "  if (s.cut) {\n",
+      "zamiana": "  s.cut = null;\n  if (s.cut) {\n",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez limitu prędkości stawu",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "  if (tooFar(wish)) {",
+      "zamiana": "  if (tooFar(wish) && cut.w < 0) {",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa w gaśnięciu nie trzyma ziemi",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "footUnder(rig) - own.under * (1 - w) - pose.under * w;",
+      "zamiana": "0 * (own.under + pose.under);",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przesunięcie w bok zostaje po ciosie",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "s.shift = shift + easeCutBlow(rig, dt);",
+      "zamiana": "s.shift = shift;\n  easeCutBlow(rig, dt);",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zabity dalej gaśnie z ciosu",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": "  if (rig.dying !== null) s.swung = s.cut = null;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok liczony w świecie, nie w postaci",
+      "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+      "tekst": ".map((p) => Vector3.TransformCoordinates(p, home))",
+      "zamiana": ".map((p) => (home ? p : p))",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut lekkiego ciosu za szybki",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "0.14 / seconds",
+      "zamiana": "0.07 / seconds",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut lekkiego ciosu za wolny",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "0.14 / seconds",
+      "zamiana": "0.42 / seconds",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut długiego ogłuszenia w dół",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.max(0.15, 0.14",
+      "zamiana": "Math.max(0.075, 0.14",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut długiego ogłuszenia w górę",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.max(0.15, 0.14",
+      "zamiana": "Math.max(0.45, 0.14",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut krótkiego ogłuszenia: granica w dół",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.min(0.5, Math.max",
+      "zamiana": "Math.min(0.25, Math.max",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "odrzut krótkiego ogłuszenia: granica w górę",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "Math.min(0.5, Math.max",
+      "zamiana": "Math.min(1.5, Math.max",
+      "testy": [
+        "packages/engine/test/blow-cut.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: broń opuszczona w 80%",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "rig.aim *= 1 - 0.8 * npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: broń wraca 10% później",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);",
+      "zamiana": "rig.aim *= 1 - npcBlowEase(sw.elapsed > sw.windup ? sw.elapsed - 0.1 * sw.recovery : sw.elapsed, sw.windup, sw.recovery);",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: prawa ręka NPC bez klipu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "right: rig.melee ? 1 : 0",
+      "zamiana": "right: 0",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: biodra bez przesunięcia w bok",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": "  rig.body.position.y += now < 0 ? now * w * still : Math.max(0, now - under);\n  return x;",
+      "zamiana": "  rig.body.position.y += now < 0 ? now * w * still : Math.max(0, now - under);\n  return 0 * x;",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luka 4b2b1: cios strzelca w powietrzu",
+      "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+      "tekst": ": rig.aiming ? free : 0)",
+      "zamiana": ": rig.aiming ? 1 + 0 * free : 0)",
+      "testy": [
+        "packages/engine/test/npc-blows.test.ts"
+      ]
+    },
+    {
+      "nazwa": "nogi w skali 1 zamiast nóg figury",
+      "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
+      "tekst": "const thigh = -rig.kneeL.position.y;",
+      "zamiana": "const thigh = 0.44;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: klip wejścia nieobrócony",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "end ? ENTER_YAW : EXIT_YAW",
+      "zamiana": "end ? 0 : EXIT_YAW",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: wejście obrócone o połowę",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "end ? ENTER_YAW : EXIT_YAW",
+      "zamiana": "end ? ENTER_YAW * 0.5 : EXIT_YAW",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: wejście obrócone trzy razy",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "end ? ENTER_YAW : EXIT_YAW",
+      "zamiana": "end ? ENTER_YAW * 3 : EXIT_YAW",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: głowa z klipu",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "head: Quaternion.Inverse(f.chest), ",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra głębokie jak w pliku",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "hips: f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "hips: f.hips",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra o połowę płycej",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "f.hips.scale(coverDepth(rig, clip, end) * 0.5)",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra trzy razy głębiej",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "f.hips.scale(coverDepth(rig, clip, end) * 3)",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: stopy zostają w powietrzu",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "plantFeet(rig, under, Math.min(1, low));",
+      "zamiana": "void plantFeet, under;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: biodra nie schodzą za szerokim krokiem",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "rig.body.position.y += Math.min(0, footUnder(rig) - under);",
+      "zamiana": "void under;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "karabin: obrót postoju bez granicy",
+      "plik": "packages/engine/src/renderer/clips/weapon-clips.ts",
+      "tekst": "chest: heldTurn(idle.chest), ",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "karabin: granica obrotu o połowę mniejsza",
+      "plik": "packages/engine/src/renderer/clips/weapon-clips.ts",
+      "tekst": "const HELD_TURN = 0.5;",
+      "zamiana": "const HELD_TURN = 0.25;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "karabin: granica obrotu trzy razy większa",
+      "plik": "packages/engine/src/renderer/clips/weapon-clips.ts",
+      "tekst": "const HELD_TURN = 0.5;",
+      "zamiana": "const HELD_TURN = 1.5;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: kolana nie prostują się do ziemi",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, lift);",
+      "zamiana": "void lift, thigh, knee;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "osłona: kolana prostują się do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "liftAnkle(rig, thigh, knee, lift);",
+      "zamiana": "liftAnkle(rig, thigh, knee, lift * 0.5);",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wyjście z osłony bez obrotu przodem",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0);",
+      "zamiana": "const EXIT_YAW = 0;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wyjście z osłony obrócone dwa razy za dużo",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0);",
+      "zamiana": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0) * 2;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wyjście z osłony obrócone o 60 stopni za dużo",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0);",
+      "zamiana": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0) + Math.PI / 3;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wyjście z osłony obrócone o 60 stopni za mało",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0);",
+      "zamiana": "const EXIT_YAW = yawFor(BODY_CLIPS.coverExit, 0, Vector3.Forward(), 0) - Math.PI / 3;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "głowa z klipu w wyjściu z osłony",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "head: Quaternion.Inverse(f.chest)",
+      "zamiana": "head: end ? Quaternion.Inverse(f.chest) : f.head",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "biodra w wyjściu z osłony za płytko",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "f.hips.scale(coverDepth(rig, clip, end) * (end ? 1 : 0.7))",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "biodra w wyjściu z osłony za głęboko",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "f.hips.scale(coverDepth(rig, clip, end))",
+      "zamiana": "f.hips.scale(coverDepth(rig, clip, end) * (end ? 1 : 1.3))",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wyjście wchodzi na ostatnią klatkę wejścia pięć razy za szybko",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "const SWAP = 0.25;",
+      "zamiana": "const SWAP = 0.05;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "wyjście wchodzi na ostatnią klatkę wejścia trzy razy za wolno",
+      "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+      "tekst": "const SWAP = 0.25;",
+      "zamiana": "const SWAP = 0.75;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "palce za osłoną sztywne na podudziu",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "zamiana": "return void [w, level, ankle, TOE_AHEAD] ?? 0;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts",
+        "packages/engine/test/cover-boots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "palce za osłoną zadarte do połowy",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "zamiana": "return 0.5 * w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "testy": [
+        "packages/engine/test/cover-boots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "palce za osłoną zadarte za bardzo",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "zamiana": "return 1.5 * w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "testy": [
+        "packages/engine/test/cover-boots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "palce uniesionej stopy opadają dwa razy za nisko",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const TOE_AHEAD = 0.2;",
+      "zamiana": "const TOE_AHEAD = 0.1;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "palce uniesionej stopy opadają trzy razy za mało",
+      "plik": "packages/engine/src/renderer/clips/ground.ts",
+      "tekst": "const TOE_AHEAD = 0.2;",
+      "zamiana": "const TOE_AHEAD = 0.6;",
+      "testy": [
+        "packages/engine/test/held-stance.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa modelu nie idzie za kostką rigu",
+      "plik": "packages/engine/src/renderer/model-rig.ts",
+      "tekst": "if (up !== 0) drive(f, Matrix.RotationX(up));",
+      "zamiana": "if (up !== 0) void drive;",
+      "testy": [
+        "packages/engine/test/cover-boots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stopa modelu zostaje zadarta po osłonie",
+      "plik": "packages/engine/src/renderer/model-rig.ts",
+      "tekst": "else f.node.rotationQuaternion?.copyFrom(f.bind);",
+      "zamiana": "",
+      "testy": [
+        "packages/engine/test/cover-boots.test.ts"
+      ]
+    },
+    {
+      "nazwa": "palce rigu zostają zadarte po osłonie",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "  turnToes(rig, 0, 0);\n",
+      "zamiana": "  void turnToes;\n",
+      "testy": [
+        "packages/engine/test/cover-boots.test.ts"
+      ]
+    }
+  ]
+}

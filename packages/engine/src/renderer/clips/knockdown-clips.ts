@@ -126,7 +126,8 @@ export const poseKnockdown = (rig: CharacterRig): void => {
     return;
   }
   if (!down) shown.set(rig, { from: rig.knockedAt, e });
+  // In the place of the pose under it: the stance's bent knees have the hips down already.
   // Dead, nothing sets the body anew each frame (`animateRig` stops at the procedural fall): laid whole, as the death clips do.
-  const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "add");
+  const dx = layFrame(rig, k.frame, k.w, rig.dying !== null ? "set" : "mix");
   if (rig.dying === null) laidX.set(rig, dx);
 };

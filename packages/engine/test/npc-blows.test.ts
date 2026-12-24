@@ -1,12 +1,13 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
-import { Scene, Vector3 } from "../src/babylon";
+import { Quaternion, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildHeroine, startReload, startSwing } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
-import { npcImpactOf, npcBlowClip, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
-import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { fightFrame, npcImpactOf, npcBlowClip, strikeClipOf, strikeTime } from "../src/renderer/clips/fist-clips";
+import { RIG_LEG, poseLegsFromClips } from "../src/renderer/clips/leg-pose";
+import { rotationOf } from "../src/renderer/clips/pose-lay";
 import { npcBlowEase } from "../src/renderer/melee-timing";
 
 /*
@@ -138,8 +139,7 @@ describe("the clips of an NPC's blows (ADR-0125 4b2b1)", () => {
         // Nor is that taken out at a stroke: the figure would jump up in the blow's first frame.
         if (t < 0.02 && bare < 0) expect(over - bare, when).toBeLessThan(0.01);
         if (!fists && crouch === 0) expect(over, when).toBeGreaterThan(-0.015);
-        // The fists' stance stands off the ground (G-2051), so a brawler's foot is down only while the blow has all of him.
-        if (!fists || (t > 0.11 && t <= WINDUP)) expect(over, when).toBeLessThan(0.015);
+        expect(over, when).toBeLessThan(0.015);
       }
     }
   });
@@ -228,6 +228,82 @@ describe("a gunner's punch with an empty gun (ADR-0125 4b2b1)", () => {
     expect(left(0.2, true)).toBeLessThan(0.6);
     expect(left(0.27, true)).toBe(0);
     expect(left(0.27, false)).toBeCloseTo(1.73, 2);
+  });
+});
+
+describe("an NPC's blow as a whole (ADR-0125 4b2b1)", () => {
+  /** Plays blow `n` beside a twin that stands without one: `look` at each frame of it, `t` seconds in. */
+  const beside = (fists: boolean, n: number, look: (r: CharacterRig, twin: CharacterRig, t: number) => void, aim?: number): void => {
+    const [r, twin] = [figure(`beside ${n}`, fists), figure(`beside ${n}`, fists)];
+    for (let i = 0; i <= n; i++) blow(r, i);
+    while (r.swing) {
+      for (const g of [r, twin]) frame(g, 0, aim);
+      look(r, twin, r.swing?.elapsed ?? WINDUP + RECOVERY);
+    }
+  };
+
+  it.each([0, 2])("blow %s: the gun is all the way down till it lands and comes up again as the blow gives way", (n) => {
+    beside(false, n, (r, _, t) => {
+      if (t > 0.11 && t < WINDUP) expect(r.aim, `${t.toFixed(2)} s`).toBeLessThan(0.005);
+      // Half way through the recovery it is half way up, a frame either way; at the end back on her.
+      if (Math.abs(t - WINDUP - RECOVERY / 2) < DT / 2) {
+        expect(r.aim).toBeGreaterThan(0.38);
+        expect(r.aim).toBeLessThan(0.62);
+      }
+      expect(r.aim, `${t.toFixed(2)} s`).toBeCloseTo(1 - npcBlowEase(t, WINDUP, RECOVERY), 6);
+    });
+  });
+
+  it.each([true, false])("fists %s: both of a brawler's arms go as in the clip, a gunner's right one does not", (fists) => {
+    for (const n of [0, 2]) {
+      const clip = npcBlowClip(n);
+      beside(fists, n, (r, _, t) => {
+        if (t < 0.11 || t > WINDUP) return;
+        const { arms } = fightFrame(clip, strikeTime(clip, t, WINDUP, RECOVERY), false);
+        /** How far the upper arm is off the clip's in the chest's frame (rad). */
+        const off = (arm: CharacterRig["armL"], elbow: CharacterRig["armL"], at: number): number => {
+          const way = elbow.position.applyRotationQuaternion(rotationOf(arm)).normalize();
+          return Math.acos(Math.min(1, Vector3.Dot(way, new Vector3(arms[at]!, arms[at + 1]!, arms[at + 2]!).normalize())));
+        };
+        expect(off(r.armL, r.elbowL, 0), `left, ${t.toFixed(2)} s`).toBeLessThan(0.03);
+        if (fists) expect(off(r.armR, r.elbowR, 9), `right, ${t.toFixed(2)} s`).toBeLessThan(0.03);
+        else expect(off(r.armR, r.elbowR, 9), `right, ${t.toFixed(2)} s`).toBeGreaterThan(0.2);
+      });
+    }
+  });
+
+  it.each([true, false])("fists %s: the hips sway aside with the clip's, and are back where they were after it", (fists) => {
+    for (const n of [0, 2]) {
+      const clip = npcBlowClip(n);
+      const hips = (r: CharacterRig): number => (at(r, r.legL).x + at(r, r.legR).x) / 2;
+      let most = 0;
+      let after = 1;
+      beside(fists, n, (r, twin, t) => {
+        after = Math.abs(hips(r) - hips(twin));
+        if (t < 0.11 || t > WINDUP) return;
+        const sway = fightFrame(clip, strikeTime(clip, t, WINDUP, RECOVERY), false).hips.x * RIG_LEG;
+        most = Math.max(most, Math.abs(r.body.position.x - twin.body.position.x));
+        expect(hips(r) - hips(twin), `blow ${n}, ${t.toFixed(2)} s`).toBeCloseTo(sway, 2);
+      });
+      // The torso turns about them: its own origin, over the feet, goes further aside.
+      expect(most).toBeGreaterThan(0.05);
+      expect(after).toBeLessThan(0.01);
+    }
+  });
+
+  it.each([true, false])("fists %s: off the ground there is nothing of it", (fists) => {
+    const [r, twin] = [figure("jumps", fists), figure("jumps", fists)];
+    const fly = (g: CharacterRig): void => {
+      animateRig(g, 0, DT, 0, { aim: fists ? 0 : 1 }, { air: 2 });
+      poseLegsFromClips(g, { x: 0, z: 0 }, 0, DT, 0);
+      poseBodyFromClips(g, 0, DT, 0);
+    };
+    for (let i = 0; i < 60; i++) for (const g of [r, twin]) fly(g);
+    blow(r, 0);
+    while (r.swing!.elapsed < WINDUP) {
+      for (const g of [r, twin]) fly(g);
+      for (const part of ["body", "head", "legL", "legR", "kneeL", "kneeR"] as const) expect(Quaternion.Dot(rotationOf(r[part]), rotationOf(twin[part])) ** 2, part).toBeGreaterThan(0.9999);
+    }
   });
 });
 
