@@ -2,6 +2,56 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2065 Pochylenia głowy strzelca za niską osłoną nie pilnuje żaden test
+- Ważność: S4 · Zasięg: clips/cover-clips.ts, lowFrame
+- Opis: Mutacja 'głowa 20 stopni w dół' przechodzi 60/60, 'w górę' pada tylko pośrednio. Dodać próg pochylenia z obu stron (kontrola 2 do #2057).
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2063 Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- Ważność: S4 · Zasięg: strzelcy za osłoną
+- Opis: Reakcja na trafienie idzie po plantFeet, ułamek sekundy. Pomiar weryfikatora #2057, 24.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
+- Opis: stepState zaczyna klip wejścia od wagi 0, więc powrót do ukrycia w połowie wyjścia szarpie postacią w jednej klatce (na main 64-95 cm). Pomiar weryfikatora #2057, 24.12; w grze niewidziane.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2061 Stojące postacie mają podeszwy do 5 cm nad albo pod podłogą
+- Ważność: S3 · Zasięg: postoje i chód postaci dorosłych, zależnie od klipu
+- Opis: Szablon ganger w staniu od -4,4 do +4,5 cm, nowe ciała z generatora od -5,6 do +5,5 cm (Tetsu). Warunek 0,5 cm z ADR-0132 E3c wymaga dociągania stóp do podłogi w silniku. Pomiar 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+- Kontrola 2 do #2057 (24.12): w zwykłym staniu przód buta wchodzi w podłogę, najniższy punkt siatki gangera: idleM3 z pistoletem -7,9 cm, idleM5 -7,4, idleM i idleM1 z karabinem -6,0 i -6,2, Seki z karabinem -5,3 (but płasko: -2 do -3). levelToes działa dziś tylko za niską osłoną; rozciągnąć na stanie.
+- Pomiar po #2057 (24.12, karty E3c, stanie): męskie ciała podeszwy od -9,1 cm (Tetsu; Kaito -8,9, Nobu -7,6, Oyaji -7,2) do -2,1; kobiece równo -3,2 do -2,7. Klipy stania mężczyzn stoją teraz na kostce, a przód buta wchodzi pod podłogę. Ważność w górę do S3, pierwszy w kolejce glitchy: rozciągnąć levelToes (toes-up.ts) z osłony na stanie, chód i postawę z bronią, próg w obie strony na siatce buta.
+
+### G-2060 Strzelec za wysoką osłoną unosi się 12-13 cm i patrzy w bok
+- Ważność: S3 · Zasięg: podgląd klipów wysokiej osłony; w grze jeszcze nie widziany
+- Opis: Stopy 12-13 cm nad ziemią, głowa skręcona o 67 stopni, tak samo na main. Pomiar autora #2057, 23.12, tylko w podglądzie.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2059 Początek klękania ciężko rannego szarpie nogą i ręką
+- Ważność: S3 · Zasięg: ciężko ranni przeciwnicy
+- Opis: Pierwsza klatka klękania przestawia kostkę strzelca o 24 cm, a nadgarstek postaci bez broni o 86 cm (baza 38 i 86). Pomiar weryfikatora #2057, 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2058 Ogłuszony w trakcie kucania wsuwa stopę pod ziemię
+- Ważność: S3 · Zasięg: ogłuszenie podczas kucania i wstawania
+- Opis: Kucając do 17 cm, wstając do 11 cm (przed #2057 19 i 21 cm). Pomiar weryfikatora, 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2057 Ciężko ranny bez broni zapada się w kucki pod ziemię
+- Ważność: S3 · Zasięg: postacie z małym zdrowiem, które kucają albo wstają
+- Opis: Stopa do 87 cm pod ziemią (przed naprawą postaw 89). Zmierzone przez weryfikatora #2057, 23.12.
+- Status: naprawione (24.12, 2069 scalony); wcześniej: w naprawie (fix/stopy-na-ziemi); wcześniej: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
 - Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
 - Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
