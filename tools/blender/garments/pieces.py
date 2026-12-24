@@ -11,6 +11,7 @@ from panels import Element, cast, four, from_edges, lent, loops, rims
 from wearcut import cleared
 
 LIFT = .006  # metres a strap or a pocket is raised at most over a bulge between its points
+HANG = .005  # metres the edge of a strip reaches down at most to the cloth under a hollow it runs over
 UNDER = .0015  # metres an edge that lies on other cloth is sunk into it, so nothing gapes there
 
 
@@ -65,6 +66,19 @@ def unit(v):
     return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
 
 
+def evened_rows(v, rounds):
+    for _ in range(rounds):
+        v = np.concatenate([v[:1], .25 * v[:-2] + .5 * v[1:-1] + .25 * v[2:], v[-1:]])
+    return v
+
+
+def softly(x):
+    """The numbers along a strip evened, so that its edge comes down to the cloth and leaves it in a line, not in teeth."""
+    for _ in range(4):
+        x = np.convolve(np.pad(x, 1, mode='edge'), [.25, .5, .25], 'valid')
+    return x
+
+
 def ribbon(name, role, path, up, wide, thick, pod, closed=False, ends=(True, True)):
     """A flat strip `wide` across and `thick` over the path's points, `up` their normals; it lies on `pod` with its edges sunk in."""
     along = np.roll(path, -1, 0) - np.roll(path, 1, 0) if closed else np.gradient(path, axis=0)
@@ -74,7 +88,7 @@ def ribbon(name, role, path, up, wide, thick, pod, closed=False, ends=(True, Tru
         q = path + side * s * wide / 2
         at, n, _ = pod.under(q)
         off = ((q - at) * n).sum(1)  # over a hollow the strip stays taut, over a bump it is lifted clear
-        q = q + n * (np.maximum(h - off, 0) if h > 0 else h - np.maximum(off, 0))[:, None]
+        q = q + n * (np.maximum(h - off, 0) if h > 0 else h - softly(np.clip(off, 0, HANG)))[:, None]
         rows.append(q)
         normals_.append(unit(up + lean * s * side))
     p, n, m = np.concatenate(rows), np.concatenate(normals_), len(path)
@@ -97,14 +111,14 @@ def ribbon(name, role, path, up, wide, thick, pod, closed=False, ends=(True, Tru
 
 def tack(role, at, on, card, way=-1):
     """The square a strap is sewn down with: at (x, y) of the front (`way` -1) or the back of the element `on`, its stitches a square in it."""
-    pod, half = Pod([on]), card['szerokosc_mm'] / 2000 if 'szerokosc_mm' in card else .013
+    pod, half = Pod([on]), card['szerokosc_mm'] / 2000 if 'szerokosc_mm' in card else TACK_HALF
     q, up, _ = pod.under(pod.front([at[0]], [at[1]], way))
     e = solid('zeszycie', role, q[0], up[0], unit(np.array([0, 1.0, 0]) - up[0][1] * up[0]), [(half, half, -UNDER), (half, half, TACK_HIGH)], 4, pod)
     e.edge = np.concatenate([np.zeros(4), np.full(4, .0024), [half]])
     return e
 
 
-TACK_HIGH = .0025  # metres
+TACK_HALF, TACK_HIGH = .013, .0025  # metres
 
 
 def rounded(sleeve, sides):

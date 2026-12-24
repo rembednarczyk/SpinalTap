@@ -103,7 +103,10 @@ class Ubrany:
             for m in np.unique(self.material[tri]):
                 on, pic = self.material[tri] == m, self.picture(m)
                 h, w = pic.shape[:2]
-                out[on] = pic[(uv[on, 1] * h).astype(int) % h, (uv[on, 0] * w).astype(int) % w, :3]
+                y, x = uv[on, 1] * h - .5, uv[on, 0] * w - .5  # between four pixels, as the engine reads it
+                i, j, v, u = np.floor(y).astype(int), np.floor(x).astype(int), (y % 1)[:, None], (x % 1)[:, None]
+                row = lambda k: pic[k % h, j % w, :3] * (1 - u) + pic[k % h, (j + 1) % w, :3] * u
+                out[on] = row(i) * (1 - v) + row(i + 1) * v
             return out
         return of
 
@@ -227,7 +230,8 @@ def alike(near, away, n):
 
 def patches(body, bones, looks=LOOKS):
     """{(low, high): (cm2, (turn, height))}: the widest patch of a lower layer, or of a garment's lower element, an eye sees in front of the cloth that lay over it
-    at rest. A pixel counts when the outer side of the higher one stands straight behind it, no further than `UNDER`."""
+    at rest. A pixel counts when the outer side of the higher one stands straight behind it, no further than `UNDER`; of the trousers before an apron's sheet
+    also where nothing lay over them at rest: a knee that comes through does it below the hem."""
     p, _ = body.posed(bones)
     own = np.unique(body.t[~np.isin(body.layer, (SKIN, SHOES, HEAD))])
     middle, half = (p[own].max(0) + p[own].min(0)) / 2, np.linalg.norm(np.ptp(p[own], axis=0)) / 2
@@ -235,7 +239,9 @@ def patches(body, bones, looks=LOOKS):
     away = np.cross(p[body.t[:, 1]] - p[body.t[:, 0]], p[body.t[:, 2]] - p[body.t[:, 0]])
     rank = np.array([body.order[k] if k != HEAD else 5 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
     label = np.array([f'{a}.{b}' if b in UPON else a for a, b in zip(body.layer, body.piece)])
-    best = {}
+    skirt, best = sheet(body), {}
+    hem = (body.layer == 'fartuch') & (body.piece == 'przod') & ~skirt  # turned in behind the sheet: its inner side may not come before it
+    rank[hem], label = rank[hem] - 1, np.where(hem, 'fartuch.brzeg', label)
     for look in looks:
         toward = raster.axes(*look)[2]
         front, share = raster.shot(p, body.t, look[0], middle, half, (side, side), look[1])
@@ -256,12 +262,37 @@ def patches(body, bones, looks=LOOKS):
             part, lay = np.where(body.piece == 'plecy', 'przod', body.piece), np.zeros(len(low), bool)
             for k in np.unique(part[high]):  # the very piece that is behind it now: a forearm out of its sleeve may well cross the shirt's front
                 own = part[high] == k
-                lay[own] = covered(q[own], unit(n[own]), body.p, body.t[(rank == level) & (part == k)], UNDER)
+                # `covered` looks from 2 mm behind a place: from here not, or a strap's end sewn on the sheet would count as under it
+                lay[own] = covered(q[own] + .002 * unit(n[own]), unit(n[own]), body.p, body.t[(rank == level) & (part == k)], UNDER)
+            lay = np.where(hem[low], skirt[high] & (away[low] @ toward < 0), lay | skirt[high] & (body.piece[low] == 'nogawki'))
             for k in np.unique(label[low[lay]]):
                 key, cm2 = (k, label[high[0]]), float((label[low[lay]] == k).sum() * PIXEL ** 2 * 1e4)
                 if cm2 > best.get(key, (0, 0))[0]:
                     best[key] = round(cm2, 2), look
     return best
+
+
+def sheet(body):
+    """Which triangles are the front of an apron's sheet: not its hem turned in."""
+    out = np.cross(body.p[body.t[:, 1]] - body.p[body.t[:, 0]], body.p[body.t[:, 2]] - body.p[body.t[:, 0]])
+    return (body.layer == 'fartuch') & (body.piece == 'przod') & (out[:, 2] < 0)
+
+
+def inside(body, bones):
+    """The cm2 of an apron's sheet that lie within the trousers, whichever way one looks: a place is in them when they stand round more than half of it."""
+    p, lid, legs = body.posed(bones)[0], body.t[sheet(body)], body.t[body.piece == 'nogawki']
+    if not len(lid):
+        return 0.0
+    x = p[lid]
+    share = np.array([(i + 1 / 3, j + 1 / 3) for i in range(3) for j in range(3 - i)]) / 3  # nine places of a triangle
+    spots = (x[:, None, 0] + share[None, :, :1] * (x[:, None, 1] - x[:, None, 0]) + share[None, :, 1:] * (x[:, None, 2] - x[:, None, 0])).reshape(-1, 3)
+    round_ = np.zeros(len(spots))
+    for i in range(0, len(spots), 500):  # the solid angle of each triangle (Van Oosterom and Strackee)
+        a, b, c = (p[legs[:, k]] - spots[i:i + 500, None] for k in range(3))
+        la, lb, lc = (np.linalg.norm(v, axis=2) for v in (a, b, c))
+        round_[i:i + 500] = np.arctan2((a * np.cross(b, c)).sum(2), la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb).sum(1) / (2 * np.pi)
+    area = np.linalg.norm(np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]), axis=1) / 2 * 1e4
+    return float(((np.abs(round_).reshape(-1, len(share)) > .5).mean(1) * area).sum())
 
 
 def lining(body, bones, looks=((0, 0), (30, 0), (330, 0), (0, 40), (0, -20))):
@@ -291,15 +322,36 @@ def standing_out(body, names):
 
 
 def collar_off(body):
-    """(the least, the greatest) metres between the lower rim of the collar's leaf and the shirt under it, over the points that have it there."""
+    """(the least, the greatest) metres from the shirt up to the lower rim of the collar's leaf, a point in every 30 degrees: under nought it is sunk."""
     shirt = body.t[(body.layer == 'koszula') & np.isin(body.piece, ('przod', 'plecy', 'karczek'))]
     leaf = np.unique(body.t[body.piece == 'kolnierz'])
     x, middle = body.p[leaf], body.p[leaf].mean(0)
     turn = np.arctan2(x[:, 0] - middle[0], x[:, 2] - middle[2])
     low = np.array([leaf[own][np.argmin(body.p[leaf[own], 1])] for k in np.arange(-6, 6) if (own := np.abs((turn - k * np.pi / 6 + np.pi) % (2 * np.pi) - np.pi) < np.pi / 12).any()])
-    k, share = nearest(body.p[low], body.p, shirt)
-    far = np.linalg.norm(np.einsum('nk,nkc->nc', share, body.p[shirt[k]]) - body.p[low], axis=1)
+    far = over(body, low, shirt)
     return float(far.min()), float(far.max())
+
+
+def over(body, points, cloth):
+    """Metres from the triangles `cloth` out to each of the points, less than nought behind them."""
+    k, share = nearest(body.p[points], body.p, cloth)
+    at, n = (np.einsum('nk,nkc->nc', share, x[cloth[k]]) for x in (body.p, body.n))
+    d = body.p[points] - at
+    return np.linalg.norm(d, axis=1) * np.where((d * n).sum(1) < 0, -1, 1)
+
+
+def lying_off(body, names):
+    """{(layer, element): the most metres a point of it stands off the cloth it lies on}: a pocket that floats before its shirt. Of a shoulder strap only
+    the part on the shoulder counts: over the back's hollow it runs taut."""
+    out, order = {}, np.array([body.order[k] if k not in (SKIN, SHOES, HEAD) else 1000 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
+    joint = -body.binds[body.names.index('J_Bip_L_UpperArm')][3, :3]
+    for layer, name in sorted({k for k in zip(body.layer.tolist(), body.piece.tolist()) if k[1] in names}):
+        own = (body.layer == layer) & (body.piece == name)
+        used = np.unique(body.t[own])
+        if name.startswith('szelka'):
+            used = used[body.p[used, 1] > joint[1]]
+        out[layer, name] = float(over(body, used, body.t[order < order[own][0]]).max())
+    return out
 
 
 def seams(body):
@@ -378,7 +430,11 @@ def main():
         for clip, low, high, cm, i, at in rows:
             if cm > SHOWS * 100:
                 print(f'  {clip:<9} {low} nad {high}: {cm:.2f} cm, klatka {i}, {at}')
-        for clip, low, high, cm2, i, turn in sorted(widest(Ubrany(path), poses[path]), key=lambda r: -r[3])[:8]:
+        body = Ubrany(path)
+        for clip, frames in poses[path].items() if 'fartuch' in body.layer else ():
+            cm2, i = max((inside(body, bones), i) for i, bones in enumerate(frames))
+            print(f'  {clip:<9} fartuch w spodniach: {cm2:.1f} cm2, klatka {i}')
+        for clip, low, high, cm2, i, turn in sorted(widest(body, poses[path]), key=lambda r: -r[3])[:8]:
             print(f'  {clip:<9} {low} przed {high}: {cm2:.2f} cm2, klatka {i}, obrót {turn}')
     return 0
 

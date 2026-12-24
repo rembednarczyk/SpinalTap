@@ -46,6 +46,7 @@ if __name__ == '__main__':
 import numpy as np  # noqa: E402
 from scipy.spatial import cKDTree  # noqa: E402
 
+import apron  # noqa: E402
 import basewear  # noqa: E402
 import bodybuild  # noqa: E402
 import bodymeasure  # noqa: E402
@@ -133,7 +134,7 @@ def cut_away(who, sewn, body, whole):
 
 def sheet(e):
     """The front of an apron."""
-    return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < tailor.face()).all(1)], e.edge)
+    return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < apron.face()).all(1)], e.edge)
 
 
 def softened(blob, body, who):

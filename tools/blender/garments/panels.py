@@ -116,8 +116,50 @@ def cut_out(name, role, p, n, w, t, own):
     e = Element(name, role, p[used], n[used], w[used], tri)
     if len(seams):
         opened(e, seams)
-        e.edge = from_edges(e.p, e.t, seams)
+        e.edge = creased(e)
     return e
+
+
+TURN, NEAR = .7, .03  # the cosine of the turn of an edge that makes a corner, and metres from a corner at which the fold line of the distances is followed
+
+
+def creased(e):
+    """`from_edges` of the element's open edges, with points added where one edge is as near as the other in its corners: in the big triangles there the
+    lines of stitches would meet in steps. Only where they are drawn, so the sleeve and the side keep their net."""
+    lines, corners = [], []
+    for walk in loops(e.t):
+        q = e.p[walk]
+        d = np.roll(q, -1, 0) - q
+        d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-12
+        bends = np.flatnonzero((d * np.roll(d, 1, 0)).sum(1) < TURN)
+        ring = np.column_stack([walk, np.roll(walk, -1)])
+        corners += q[bends].tolist()
+        lines += [np.roll(ring, -bends[0], 0)[i - bends[0]:j - bends[0]] for i, j in zip(bends, [*bends[1:], bends[0] + len(walk)])] if len(bends) else [ring]
+    far = np.array([from_edges(e.p, e.t, line) for line in lines])
+    near, rim = far.argmin(0), {tuple(x) for x in np.sort(np.concatenate(lines), axis=1).tolist()}
+    if not corners:
+        return far.min(0)
+    a = np.unique(np.sort(np.concatenate([e.t[:, [0, 1]], e.t[:, [1, 2]], e.t[:, [2, 0]]]), axis=1), axis=0)
+    a = a[near[a[:, 0]] != near[a[:, 1]]]
+    new, p, n, w, edge = {}, list(e.p), list(e.n), list(e.w), list(far.min(0))
+    for i, j in (x for x in a.tolist() if tuple(x) not in rim):
+        one, other = far[near[i]], far[near[j]]
+        gap = (other[i] - one[i]) + (one[j] - other[j])
+        k = (other[i] - one[i]) / gap if gap > 1e-9 else 0
+        q = e.p[i] * (1 - k) + e.p[j] * k
+        if .1 < k < .9 and np.linalg.norm(np.array(corners) - q, axis=1).min() < NEAR:
+            new[i, j] = new[j, i] = len(p)
+            p, w = p + [q], w + [e.w[i] * (1 - k) + e.w[j] * k]
+            way = e.n[i] * (1 - k) + e.n[j] * k
+            n, edge = n + [way / np.linalg.norm(way)], edge + [one[i] * (1 - k) + one[j] * k]
+    out = []
+    for tri in e.t.tolist():
+        ring = [x for i, j in zip(tri, tri[1:] + tri[:1]) for x in (i, new.get((i, j))) if x is not None]
+        first = next((k for k, x in enumerate(ring) if x >= len(e.p)), 0)  # from a new point: the fan runs along the fold line
+        ring = ring[first:] + ring[:first]
+        out += [[ring[0], ring[k], ring[k + 1]] for k in range(1, len(ring) - 1)]
+    e.p, e.n, e.w, e.t, e.shade = np.array(p), np.array(n), np.array(w), np.array(out), np.zeros(len(p))
+    return np.array(edge)
 
 
 def opened(e, seams):
