@@ -1368,6 +1368,135 @@
    "testy": [
     "packages/engine/test/superstructure-measures.test.ts"
    ]
+  },
+  {
+   "nazwa": "kapsuly FOOT x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const FOOT = 0.8;",
+   "zamiana": "const FOOT = 0.4;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kapsuly FOOT x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const FOOT = 0.8;",
+   "zamiana": "const FOOT = 2.4;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kapsuly FRONT x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const FRONT = -0.95;",
+   "zamiana": "const FRONT = -0.475;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kapsuly FRONT x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const FRONT = -0.95;",
+   "zamiana": "const FRONT = -2.85;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kapsuly PULLED x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const PULLED = 1.35;",
+   "zamiana": "const PULLED = 0.675;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kapsuly PULLED x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "const PULLED = 1.35;",
+   "zamiana": "const PULLED = 4.05;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "arkada LEDGE x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "const LEDGE = -0.6;",
+   "zamiana": "const LEDGE = -0.3;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "arkada LEDGE x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "const LEDGE = -0.6;",
+   "zamiana": "const LEDGE = -1.8;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "parts PIPES x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/parts.ts",
+   "tekst": "const PIPES = -0.75;",
+   "zamiana": "const PIPES = -0.375;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "parts PIPES x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/parts.ts",
+   "tekst": "const PIPES = -0.75;",
+   "zamiana": "const PIPES = -2.25;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "glow RIM x0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "const RIM = 0.035;",
+   "zamiana": "const RIM = 0.0175;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "glow RIM x3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "const RIM = 0.035;",
+   "zamiana": "const RIM = 0.105;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure-crown.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szczyty oranżerii do środka",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "fr.fan(s > 0 ? end.reverse() : end, iron);",
+   "zamiana": "fr.fan(s > 0 ? end : end.reverse(), iron);",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
   }
  ]
 }
