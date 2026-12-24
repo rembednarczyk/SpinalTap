@@ -1,4 +1,3 @@
-- perf/adr0079-cien: 658174385c3a3e2cbcd7ef8ec4715410f521664d, 17477 B, odtworzenie: git fetch <plik> perf/adr0079-cien:perf/adr0079-cien
-- feat/adr0079-koszt-reszta: 8cea1c5c85a1b7b73e9ff42208b611cb2de763fc, 25361 B, odtworzenie: git fetch <plik> feat/adr0079-koszt-reszta:feat/adr0079-koszt-reszta
-- feat/adr0125-4b2b2-osilek: ef1e66380b2bdcdac32f1d960dc44d873a731a44, 29510 B, odtworzenie: git fetch <plik> feat/adr0125-4b2b2-osilek:feat/adr0125-4b2b2-osilek
-- fix/stopy-na-ziemi: e72e03add3e61072a10b9ab9694502a1bb7c7a66, 36492 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
+- perf/adr0079-cien: 5149522955946d0c8ad7061205010b97463f99eb, 583388 B, odtworzenie: git fetch <plik> perf/adr0079-cien:perf/adr0079-cien
+- feat/adr0125-4b2b2-osilek: 5138a8801acf8d81c1e85c3011c14af966e92d7a, 30929 B, odtworzenie: git fetch <plik> feat/adr0125-4b2b2-osilek:feat/adr0125-4b2b2-osilek
+- fix/stopy-na-ziemi: ac4b0b9a8b8fd8737622b88ea0ae51627b833b3a, 41404 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
