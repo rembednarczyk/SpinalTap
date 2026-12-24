@@ -6116,6 +6116,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+- Kontrola 2 paczki G-2057 (24.12): krótkie wstanie z klęku z pałką wsuwa but do -4,3 cm (na main -8,4).
 
 ### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
 - Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
@@ -6158,6 +6159,30 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
 - Status: potwierdzone
 - Pakiet właściciela: AI / NPC
+
+### G-2080 W chodzie w kucki kostka zgina się do 61 stopni
+- Ważność: S4 · Zasięg: wszyscy w chodzie w kucki
+- Opis: Po paczce G-2057 kostka dochodzi do 59-61 stopni, wcześniej ok. 3, ale but tonął w podłodze. Na zrzutach kontroli wygląda naturalnie. Kontrola 2 paczki, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2081 W klęku z karabinem goleń Kaito odchodzi 18 cm w bok, but wskazuje w bok
+- Ważność: S4 · Zasięg: klęk z karabinem, postój 2, Kaito
+- Opis: Na main but też był skręcony, goleń nie. Kontrola 2 paczki G-2057, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2082 Kolano klęczącego Kaito wisi ok. 20 cm nad ziemią
+- Ważność: S4 · Zasięg: klęk wysokich postaci
+- Opis: Wysokość kucania wynika z wysokości oczu w symulacji, więc u wysokich postaci tylne kolano nie sięga ziemi. Tak samo przed paczką G-2057. Pomiar autora i kontroli, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2083 Klęk mężczyzny i Seki droższy o 6-8% po paczce butów
+- Ważność: S4 · Zasięg: pozowanie klęku
+- Opis: Cel zlecenia +2%, kontrola 2 zmierzyła +7,9% u mężczyzny i +6,1% u Seki (ok. 3 µs na postać); suma wszystkich póz -5,4%. Luki testów niskiej wagi: brak looseToes przy wstawaniu z ragdolla, opuszczanie bioder w turnOverFeet, pełne ściąganie buta w przejściu. 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
