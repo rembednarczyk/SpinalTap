@@ -9,6 +9,8 @@ import type { Crown } from "./story";
 
 /** The dried bundles of the pharmacy: their colours, light enough to tell on a night roof. */
 const HERBS: readonly string[] = ["#c9ae4c", "#d98f52", "#98b356", "#c07d58", "#c58fb4"];
+/** The string round a bundle, light and lit: without it the bundles read as wilted leaves. */
+const STRING = hexColor("#f4e6c2", DRESS_FLAG.lit);
 const VINES: readonly string[] = ["#2f6b3a", "#3f8a45", "#245433", "#5a9a4a"];
 
 /** The iron of a roof garden: a quarter the balconies', the rest the stucco's, or the night sky would swallow its lines. */
@@ -114,6 +116,6 @@ const bundle = (fr: Front, u: number, y: number, long: number, out: number, colo
     const [from, waist, tip] = [y - 0.3 * long, y - (h.down - 0.22) * long, y - h.down * long];
     fr.face([[u + 0.2 * lean, from, o], [u + 0.8 * lean - h.wide, waist, o], [u + lean, tip, o], [u + 0.8 * lean + h.wide, waist, o]], [0, 0, 1], tone(h.tone, DRESS_FLAG.lit));
   }
-  fr.box("herbs", u - 0.11, u + 0.11, y - 0.24, y - 0.14, out + 0.08, tone(1.35, color[3]), { from: out, faces: "" });
+  fr.box("herbs", u - 0.11, u + 0.11, y - 0.22, y - 0.16, out + 0.08, STRING, { from: out, faces: "" });
   fr.keep("herbs", u - half, u + half, y - long, y, out - 0.08, out + 0.08);
 };

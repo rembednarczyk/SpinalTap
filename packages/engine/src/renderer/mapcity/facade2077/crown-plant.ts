@@ -1,4 +1,4 @@
-import { type Rgba, hexColor } from "../../mesh-sink";
+import { DRESS_FLAG, type Rgba, hexColor } from "../../mesh-sink";
 import { type Edge, LIFT, RIM_LIGHT, dim, edgeLine, tube } from "./crown-parts";
 import type { FrontColors } from "./family";
 import type { Corner } from "./front";
@@ -14,6 +14,8 @@ export const TANK = { radius: 0.95, out: -0.72, y0: 0.85, y1: 2.6 } as const;
 const VANES = hexColor("#d3dde4");
 /** Between them, a turbine's dark inside: by turns they read as vanes. */
 const GAPS = hexColor("#4c5964");
+/** The light vanes from under, towards the street, in the light that comes up from it: all of a turbine a pavement sees was a dark cap. */
+const BELLY = hexColor("#8593a0", DRESS_FLAG.lit);
 /** The mast by the tank: its top over the roof (m). */
 export const MAST = 3.7;
 
@@ -87,8 +89,8 @@ const turbine = (e: Edge, u: number, y0: number, y1: number): void => {
   const o = -0.1;
   const neck = y0 + 0.36 * (y1 - y0);
   tube(fr, "turbine", u, o, 0.22, y0, neck, colors.dark, 4);
-  tube(fr, "turbine", u, o, 0.6 * r, neck, neck + 0.24, VANES, 8, r, GAPS);
-  tube(fr, "turbine", u, o, r, neck + 0.24, y1, VANES, 8, 0, GAPS);
+  tube(fr, "turbine", u, o, 0.6 * r, neck, neck + 0.24, VANES, 8, r, (k) => (k % 2 ? GAPS : k === 0 || k === 6 ? BELLY : VANES));
+  tube(fr, "turbine", u, o, r, neck + 0.24, y1, VANES, 8, 0, (k) => (k % 2 ? GAPS : VANES));
   // The sky's light along its brim, on the four sides that face the street.
   const at = (k: number, y: number): Corner => [u + (r + LIFT) * Math.sin((Math.PI * k) / 4), y, o + (r + LIFT) * Math.cos((Math.PI * k) / 4)];
   for (let k = -2; k < 2; k++) fr.face([at(k, neck + 0.2), at(k + 1, neck + 0.2), at(k + 1, neck + 0.26), at(k, neck + 0.26)], [Math.sin((Math.PI * (k + 0.5)) / 4), 0, Math.cos((Math.PI * (k + 0.5)) / 4)], RIM_LIGHT);

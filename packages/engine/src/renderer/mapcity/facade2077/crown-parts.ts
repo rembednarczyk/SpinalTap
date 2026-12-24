@@ -62,13 +62,13 @@ export const ring = (fr: Front, part: string, u: number, y: number, r0: number, 
 /** A line of light on the front of a slab whose top is at `y` and which stands out to `out`. */
 export const edgeLine = (fr: Front, u0: number, u1: number, y: number, out: number, color: Rgba, high: number = LINE): void => fr.box("line", u0, u1, y - high, y, out + LIFT, color, { from: out, faces: "" });
 
-/** An upright tube round (`u`, `out`), its sides alone; `r1` for a cone, `odd` for the colour of every other side (vanes). */
-export const tube = (fr: Front, part: string, u: number, out: number, r: number, y0: number, y1: number, color: Rgba, n = 6, r1 = r, odd = color): void => {
+/** An upright tube round (`u`, `out`), its sides alone; `r1` for a cone, `paint` for a colour of its own on each side (vanes), from the one right of the street's middle on. */
+export const tube = (fr: Front, part: string, u: number, out: number, r: number, y0: number, y1: number, color: Rgba, n = 6, r1 = r, paint: (side: number) => Rgba = () => color): void => {
   const at = (k: number, y: number, q: number): Corner => [u + q * Math.sin((2 * Math.PI * k) / n), y, out + q * Math.cos((2 * Math.PI * k) / n)];
   for (let k = 0; k < n; k++) {
     const m = (2 * Math.PI * (k + 0.5)) / n;
     const [c, d] = [at(k + 1, y1, r1), at(k, y1, r1)];
-    fr.face([at(k, y0, r), at(k + 1, y0, r), c, r1 > 0 ? d : c], [Math.sin(m), (r - r1) / (y1 - y0), Math.cos(m)], k % 2 ? odd : color);
+    fr.face([at(k, y0, r), at(k + 1, y0, r), c, r1 > 0 ? d : c], [Math.sin(m), (r - r1) / (y1 - y0), Math.cos(m)], paint(k));
   }
   const wide = Math.max(r, r1);
   fr.keep(part, u - wide, u + wide, y0, y1, out - wide, out + wide, color[3] === 0);
@@ -87,7 +87,7 @@ const BOLD_NEON = { from: 0.2, to: 0.78 } as const;
 const SPILL = { wide: 0.14, by: 0.3 } as const;
 const BOLD_SPILL = { wide: 0.2, by: 0.4 } as const;
 
-/** A wavy gable from `u0` to `u1`, `high` over `y`: the wall's plaster set back in a rim of stucco, and a back for the roofs. A `bold` one has a wider tube and its field washed in its light. */
+/** A wavy gable from `u0` to `u1`, `high` over `y`: the wall's plaster set back in a rim of stucco, and a back for the roofs. A `bold` one has a wider tube, and its field and its sides washed in its light. */
 export const gable = (e: Edge, u0: number, u1: number, y: number, high: number, bold = false): void => {
   const [neon, spill] = bold ? [BOLD_NEON, BOLD_SPILL] : [NEON, SPILL];
   const wall = bold ? washed(e.wall, e.colors.glow) : e.wall;
@@ -109,7 +109,8 @@ export const gable = (e: Edge, u0: number, u1: number, y: number, high: number, 
   }
   for (let i = 0; i + 1 < pts.length; i++) {
     const [[a, ya], [b, yb]] = [pts[i]!, pts[i + 1]!];
-    fr.face([[a, ya, BACK], [b, yb, BACK], [b, yb, FACE], [a, ya, FACE]], [ya - yb, b - a, 0], colors.stucco);
+    // In stucco a bold one's sides showed past its neon as a pale ragged strip, cream by day.
+    fr.face([[a, ya, BACK], [b, yb, BACK], [b, yb, FACE], [a, ya, FACE]], [ya - yb, b - a, 0], bold ? wall : colors.stucco);
     if (b - a > 1e-6) {
       fr.face([[a, y, field], [b, y, field], [b, yb, field], [a, ya, field]], [0, 0, 1], wall);
       fr.keep("gable", a, b, y, Math.max(ya, yb), BACK, FACE);

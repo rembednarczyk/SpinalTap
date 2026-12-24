@@ -149,9 +149,9 @@ export const raisedOn = (raised: "middle" | "ends", long: number): readonly (rea
 
 /** The stucco balusters between the hotel's raised ends: their rail's foot over the coping, the rail, and the way from one to the next (m). */
 export const BALUSTRADE = { high: 0.55, rail: 0.12, step: 0.52 } as const;
-/** The hotel's vases on its raised ends: how high, and their belly's radius (m); old ivory, where the blue stucco was lost on the sky. */
-export const VASE = { high: 1.7, radius: 0.56, ivory: hexColor("#efe2c4") } as const;
-/** A vase: a foot, a belly dark under and light over a band of warm light, which shows from the pavement under it too, a neck and an open lip. */
+/** The hotel's vases on its raised ends: how high, and their belly's radius (m); old ivory, where the blue stucco was lost on the sky, warm under the band of light. */
+export const VASE = { high: 1.7, radius: 0.56, ivory: hexColor("#efe2c4"), warm: hexColor("#ffd59a") } as const;
+/** A vase: a foot, a belly over and under a band of warm light, its lower half in that light, for the pavement sees no more of it, a neck and an open lip. */
 const vase = (e: Edge, u: number, y: number): void => {
   const { fr, colors } = e;
   const { high, radius: r, ivory } = VASE;
@@ -159,7 +159,7 @@ const vase = (e: Edge, u: number, y: number): void => {
   const o = -0.12;
   const at = (s: number) => y + s * high;
   tube(fr, "vase", u, o, 0.24, y, at(0.14), ivory);
-  tube(fr, "vase", u, o, 0.17, at(0.14), at(0.47), under, 6, r);
+  tube(fr, "vase", u, o, 0.17, at(0.14), at(0.47), VASE.warm, 6, r);
   tube(fr, "vase", u, o, r + LIFT, at(0.45), at(0.48), colors.glow);
   tube(fr, "vase", u, o, r, at(0.47), at(0.72), ivory, 6, 0.17);
   tube(fr, "vase", u, o, 0.17, at(0.72), at(0.84), under);
