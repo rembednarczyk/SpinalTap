@@ -31,6 +31,7 @@ NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J
 # where one looks into a shirt from near, at rest: the picture's middle, the heights and the most pixels; measured 82 and 210 (nobu: the shoulder,
 # 25 cm down the sleeve, whose lining shows instead; the rest under 70), with a third of the margin 243 and 1361
 SEAM_CM = .001
+SKIRT_CM = 5.5  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 4.4
 PLACED, COLLAR_CM = ('kieszen', 'listwa', 'guziki', 'klamra'), 1.5  # what lies on other cloth, and the furthest a collar's lower rim stands off the shirt
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
 FRAMES = {'stanie': 6, 'chod': 16, 'bieg': 3, 'siad': 2, 'kucanie': 3}  # the frame of each clip the cut is looked at in
@@ -120,6 +121,38 @@ class Sewn(Built):
             for part, share in gc.standing_out(body, PLACED).items():
                 with self.subTest(name, part=part):
                     self.assertGreater(share, .9)
+
+    def test_the_belt_covers_the_shirts_hem(self):
+        for name, path in self.whole.items():
+            body = gc.Ubrany(path)
+            level = lambda layer, *parts: body.p[body.t[(body.layer == layer) & np.isin(body.piece, parts)]][..., 1]
+            belt, hem = level('spodnie', 'pasek'), level('koszula', 'przod', 'plecy').min()
+            with self.subTest(name, hem=hem):
+                self.assertGreater(hem, belt.min() + .002)  # lower, its corners came through the trousers in a stride
+                self.assertLess(hem, belt.max() - .015)  # higher, a bow would pull it out
+
+    def test_the_apron_hangs_near_the_trousers(self):
+        body = gc.Ubrany(self.whole['mori'])
+        skirt = np.unique(body.t[(body.layer == 'fartuch') & (body.piece == 'przod')])
+        skirt = skirt[(body.p[skirt, 1] < .95) & (np.abs(body.p[skirt, 0]) > .07)]  # over a thigh, not between the two
+        legs = body.t[body.piece == 'nogawki']
+        k, share = gc.nearest(body.p[skirt], body.p, legs)
+        far = np.linalg.norm(np.einsum('nk,nkc->nc', share, body.p[legs[k]]) - body.p[skirt], axis=1) * 100
+        print(f'fartuch nad spodniami: od {far.min():.2f}, połowa {np.median(far):.2f}, do {far.max():.2f} cm')
+        self.assertGreater(far.min(), .5)
+        self.assertLess(np.median(far), SKIRT_CM)
+
+    def test_the_cloth_is_darker_beside_a_higher_piece(self):
+        for name, path in self.cut.items():
+            body = gc.Ubrany(path)
+            shirt = np.unique(body.t[(body.layer == 'koszula') & (body.piece == 'przod')])
+            collar = body.t[body.piece == 'kolnierz']
+            k, share = gc.nearest(body.p[shirt], body.p, collar)
+            far = np.linalg.norm(np.einsum('nk,nkc->nc', share, body.p[collar[k]]) - body.p[shirt], axis=1)
+            u = body.uv[shirt, 0] % (1 / 8) * 8
+            with self.subTest(name):
+                self.assertGreater(u[far < .005].min(), .8)
+                self.assertLess(u.min(), .2)
 
     def test_the_triangles_and_the_materials_stay_in_their_limits(self):
         for name, path in self.cut.items():

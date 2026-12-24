@@ -253,8 +253,10 @@ def patches(body, bones, looks=LOOKS):
             if not len(low):
                 continue
             q, n = (np.einsum('nk,nkc->nc', s, x[body.t[low]]) for x in (body.p, body.n))
-            near = np.flatnonzero(rank == level)
-            lay = covered(q, unit(n), body.p, body.t[near], UNDER)
+            part, lay = np.where(body.piece == 'plecy', 'przod', body.piece), np.zeros(len(low), bool)
+            for k in np.unique(part[high]):  # the very piece that is behind it now: a forearm out of its sleeve may well cross the shirt's front
+                own = part[high] == k
+                lay[own] = covered(q[own], unit(n[own]), body.p, body.t[(rank == level) & (part == k)], UNDER)
             for k in np.unique(label[low[lay]]):
                 key, cm2 = (k, label[high[0]]), float((label[low[lay]] == k).sum() * PIXEL ** 2 * 1e4)
                 if cm2 > best.get(key, (0, 0))[0]:

@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 from panels import Element, cast, four, from_edges, lent, loops, rims
 from wearcut import cleared
 
-LIFT = .006  # metres a strap is raised at most over a bulge between its points
+LIFT = .006  # metres a strap or a pocket is raised at most over a bulge between its points
 UNDER = .0015  # metres an edge that lies on other cloth is sunk into it, so nothing gapes there
 
 
@@ -142,7 +142,7 @@ def cuff(name, role, sleeve, axis, card):
     def on(back, off):
         at, n, _ = lent(end - axis * back, sleeve.p, sleeve.t, sleeve.w)
         return at + unit(n + .5 * out) * off
-    rows = [on(deep, -thick), end - out * thick * .6 + axis * .001, end, end + out * thick * .8 + axis * .002, on(wide * .5, thick + .003), on(wide, thick + .002), on(wide + .001, -UNDER)]
+    rows = [on(deep, -thick), end - out * thick * .6 + axis * .001, end, end + out * thick * .8 - axis * .002, on(wide * .5, thick + .003), on(wide, thick + .002), on(wide + .001, -UNDER)]
     lean = [-out, -.7 * out + axis, .2 * out + axis, .8 * out + .6 * axis, out, .8 * out - .6 * axis, out - axis]
     p, n, m = np.concatenate(rows), np.concatenate([unit(v) for v in lean]), len(walk)
     t = net(len(rows), m, True)
@@ -210,7 +210,8 @@ def pocket(name, role, pod, card):
     e = patch(name, role, corners, 5, 5, pod, card)
     top = e.t[(e.t < 25).all(1)]  # over a bust the shirt bulges between the pocket's points
     here = pod.t[(np.abs(pod.p[pod.t][:, :, :2] - e.p[:25, :2].mean(0)) < np.array([w, h]) / 2 + .01).all((1, 2)) & (pod.p[pod.t][:, :, 2] < e.p[:25, 2].max()).all(1)]
-    e.p[:25] = cleared(e.p, top, pod.p, here, .002)[:25]
+    short = np.linalg.norm(cleared(e.p, top, pod.p, here, .002)[:25] - e.p[:25], axis=1).max()
+    e.p[:25] += e.n[:25].mean(0) * min(short, LIFT)  # as a whole, or its edge would wave
     return e
 
 

@@ -17,7 +17,7 @@ from bodywarp import ss  # noqa: E402
 from wearcut import Obrys, crossing, evened, normals  # noqa: E402
 
 TUCK, UNDER_BELT, BLOUSE, HEM = .007, .030, .07, .026  # metres the shirt lies inside the trousers, the hem's least depth under their edge, the height in which it comes in, and the depth it is cut at once it hangs: the belt covers it whole
-FORK_HELD = .6  # the hips' share in the middle of the trousers' fork
+FORK_HELD, FORK_WIDE = .35, .10  # the hips' share in the middle of the trousers' fork, and the metres to each side over which it ends: more tears the lap of a stout figure when she sits
 LEVEL = 30  # rounds that even the way the collar goes with the shirt under it, or its lower edge copies every crease
 ARMHOLE = .012  # metres the sleeve's seam lies out from the shoulder's joint
 STRAP_ROOM = .004  # metres between a strap and what it crosses
@@ -55,7 +55,7 @@ class Postac:
 def held_fork(who):
     """The trousers' weights with the fork held by the hips: between two thighs that part it lagged behind both, and a black slit opened in the groin."""
     p, hip = who.legs, who.s.at['UpperLeg'][1]
-    k = (FORK_HELD * ss(.055, 0, np.abs(p[:, 0])) * ss(hip - .20, hip - .12, p[:, 1]) * ss(hip + .05, hip - .03, p[:, 1]))[:, None]
+    k = (FORK_HELD * ss(FORK_WIDE, 0, np.abs(p[:, 0])) * ss(hip - .20, hip - .12, p[:, 1]) * ss(hip + .05, hip - .03, p[:, 1]))[:, None]
     return who.cut.trousers_w * (1 - k) + who.bone('J_Bip_C_Hips') * k
 
 
