@@ -1,0 +1,1 @@
+Wróg, który w drodze za Seki albo rozglądając się za nią na wpół ją zobaczy, staje i nie spuszcza jej z oczu, a gdy ją zgubi, szuka dalej (G-2078); po przerwanym rozglądaniu wraca do kierunku, w którym patrzył na początku (G-2079).

@@ -500,8 +500,8 @@ describe("the fronts in their cell (ADR-0143, P3a)", () => {
     const { over } = clinicCell();
     let gone = 0;
     for (const { f, d, built } of planned()) {
-      const before = plan([f], null).slots;
-      const after = plan([f], over).slots;
+      // On the walls: what stands over the roof goes with the superstructure (P3b).
+      const [before, after] = [null, over].map((o) => plan([f], o).slots.filter((s) => s.at.y <= f.top)) as [PropSlot[], PropSlot[]];
       // The same slots in the same order, some left out.
       let i = 0;
       for (const s of after) {
