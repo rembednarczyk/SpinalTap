@@ -1,0 +1,1 @@
+Za myjnią, na Rynku i przy Dworcu stoi osiłek Hebi, który bije się na pięści: raz na walkę zatrzymuje się i zaczepia Seki („No chodź. Bez zabawek.”), a cios albo strzał mu to przerywa (ADR-0125 etap 4b2b2).

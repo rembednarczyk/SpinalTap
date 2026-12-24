@@ -90,6 +90,4 @@ Seki wychodzi zza narożnika śluz hali w przerwie przy ścianie, od strony plac
 - Wóz opancerzony jako pojazd z oznaczeniami Tessen zamiast skrzyni ze skórką furgonetki: rysunek z `vehicle-props`, bryła w `quay.ts` bez zmian.
 - Pachołki cumownicze, odbojnice, drabinka do wody, koło ratunkowe, skupiska przy terminalu i wozie: nowy plik `packages/sim/src/content/tessen-w3/quay-dress.ts`, rysunek w `w3-dress.ts`.
 - Mokry beton i plama oleju pod wozem (§15): nawierzchnia nabrzeża w `w3-dress.ts`.
-- Hak `hook_hack_1` w `packages/narrative/ink/{pl,en}/hooks.ink` mówi o „strzelcu na dachu magazynu”, a `hook_hack_2` o martwym polu „pod wysięgnikiem dźwigu”. Magazynu i dźwigu nie ma od ADR-0082 etap 1, a strzelec stoi na dachu rzędu N. Propozycja: „na dachu hali nad nabrzeżem” i martwe pole za narożnikiem śluz pod attyką, sprawdzone testem linii wzroku.
-- Genzō w `packages/narrative/ink/{pl,en}/m4-doki.ink` (`offer`, włamanie): „na podeście wieży siedzi strzelec”, a fala włamania stawia strzelca na dachu rzędu N (`W3_CONTRACT_POSTS.quay_terminal` w `posts.ts`). Albo zmienić tekst, albo stanowisko na podest (2486,9; +10; 436,9), które już jest w `SNIPER_PERCHES`.
 - Pomiar §13: ujęcie z pomostu (2470; 430) nocą na bramę w `tools/shots/room-spots.json`.
