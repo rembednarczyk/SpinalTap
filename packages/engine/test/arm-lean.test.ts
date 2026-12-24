@@ -1,5 +1,5 @@
 import type { EntityId, Transform } from "@seki/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { armLean } from "../src/renderer/arm-room";
@@ -9,7 +9,7 @@ import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import type { BodyFrame } from "../src/renderer/clips/body-sample";
 import { layPose } from "../src/renderer/clips/pose-lay";
 import { STAND, fingerStage } from "./finger-measure";
-import { modelScene } from "./game-models";
+import { modelScene, serveModels } from "./game-models";
 
 /* G-2011: how far the arms lean out, by the file and through the poses; `arm-room.test.ts` measures what it clears on the meshes. */
 
@@ -38,19 +38,21 @@ const LEANS: readonly (readonly [string, string, number, number])[] = [
 ];
 
 describe("the lean of the arms (G-2011)", () => {
-  it("worked out from each file: more over a skirt or a hoodie than over trousers, and at a run", async () => {
-    const stage = fingerStage(() => 999 as EntityId);
-    LEANS.forEach(([cast], i) => stage.views.spawn((i + 1) as EntityId, (cast === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", cast }) as CharacterDescriptor, STAND as Transform));
+  let stage: ReturnType<typeof fingerStage>;
+  beforeAll(() => {
+    stage = fingerStage(() => 999 as EntityId);
+  });
+  afterAll(() => stage.scene.getEngine().dispose());
+
+  // More over a skirt or a hoodie than over trousers, and at a run.
+  it.each(LEANS)("worked out from the file: %s on %s, %s° walking, %s° running", async (cast, _, walk, run) => {
+    serveModels();
+    const id = (1 + LEANS.findIndex(([c]) => c === cast)) as EntityId;
+    stage.views.spawn(id, (cast === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", cast }) as CharacterDescriptor, STAND as Transform);
     await stage.ready();
-    const got = LEANS.map(([, file], i) => {
-      const out = stage.views.rigOf((i + 1) as EntityId)!.armsOut!;
-      return [file, out.walk * DEGREE, out.run * DEGREE] as const;
-    });
-    for (const [i, [, file, walk, run]] of LEANS.entries()) {
-      expect(Math.abs(got[i]![1] - walk), `${file} walking: ${got[i]![1].toFixed(2)}`).toBeLessThan(0.3);
-      expect(Math.abs(got[i]![2] - run), `${file} running: ${got[i]![2].toFixed(2)}`).toBeLessThan(0.3);
-    }
-    stage.scene.getEngine().dispose();
+    const out = stage.views.rigOf(id)!.armsOut;
+    expect(Math.abs(out.walk * DEGREE - walk), `walking: ${(out.walk * DEGREE).toFixed(2)}`).toBeLessThan(0.3);
+    expect(Math.abs(out.run * DEGREE - run), `running: ${(out.run * DEGREE).toFixed(2)}`).toBeLessThan(0.3);
   });
 
   it("the walk's, the run's and between them; without a model the figure's own", () => {
