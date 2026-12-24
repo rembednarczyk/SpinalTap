@@ -59,6 +59,9 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Podstawa: cały strumień to zmierzone 9% reszty, zysk z kodu. W marszu ok. 0,1–0,3 ms (ruch 3 → 2).
 - Ryzyko: średnie, nieaktualna lista zatrzyma grę. Test na 2 km trasy: listy, wynik `release` i kolejność próśb jak dziś. Postój 0 liczeń, marsz po jednym każdej listy, zmiana kafli najwyżej jedno więcej. Nieudane pobranie na postoju ponowione po 30, 60 i 120 klatkach; kafel po zdjęciu blokady znika na postoju; zmiana kafli między zwalnianiem a pytaniem w jednej klatce.
 - Telefon: „kafle”.
+- **Zrobione (24.12):** w Node, mediana par okien: postój 1,04 → 0,03 ms, bieg 1,14 → 0,71 ms, jazda 0,84 → 0,51 ms. Liczeń na klatkę: postój 8 → 0, marsz 8 → 3 (po jednym każdej listy). Kod: `ring-memory.ts`.
+- Kluczem ruchu są same kafle treści, bez ich licznika: gdy po zmianie kafli lista treści jest ta sama, ruch do wczytania nie liczy się od nowa.
+- Telefonu nie zmierzono.
 
 ## Etap 4. Drony, auta, meble: 0,8–1,6 ms
 - Co: statystyka mebli na żądanie (`street-props.ts`); bez przeliczania dronów poza kadrem, wysyłka użytych zakresów (`drone-views.ts`); unoszące się auto wysyła swój zakres (`vehicle-fleet.ts`).
