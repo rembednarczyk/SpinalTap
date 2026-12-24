@@ -1,6 +1,8 @@
 # Brama Krakowska: złota rysa i mur ze światła, wersja 5 (ADR-0143 P3c)
 u = metry wzdłuż ściany, y = wysokość świata (bruk ok. y 1). Plansze: gałąź prób `proby/generator-22-12` (kopia robocza), pliki `brama/v5/`.
 
+**Uwaga, 24.12:** po zdjęciach użytkownika współrzędne rysy, plomb i świateł poniżej są nieaktualne. Obowiązuje „Poprawka ze zdjęć” na końcu, a bryła bramy idzie pierwsza (G-2084).
+
 **Powód:** Cech murarzy skleił złotem to, co stoi, a muzeum co noc rysuje światłem dawny mur miejski, po którym został tylko odcinek ukryty przy ścianie kamienicy.
 
 ## Decyzja użytkownika: kolor (`wybor.png`)
@@ -9,7 +11,7 @@ u = metry wzdłuż ściany, y = wysokość świata (bruk ok. y 1). Plansze: gał
 | koral #f29a80 | 41 | 22 / 15 |
 | srebro #8fa6d8 | 50 | 17 / 11 |
 
-**Rekomendacja: koral.** Mocniej odcina się od nieba, jest z planszy B.
+**Wybór użytkownika, 24.12: koral #f29a80** („Belki koralowe”). Mocniej odcina się od nieba, jest z planszy B. Srebro odpada.
 
 **Wysokość: y 29,5** (28,5 m nad brukiem), jak na planszy B. Kurator zgadza się pod warunkiem testu 6. Zmiana kontrastu hełmu bez różowego LED, deszcz / sucho: (467,5; −30) −11% / −8%, (468; −37,5) −7% / −5%, (474; −65) −2% / −2%. Latarnia hełmu zostaje praktycznie wolna.
 
@@ -60,3 +62,36 @@ Do statusu T-034 dopisz: „Od #PR zastąpione przez T-NNN: zostają maszt iglic
 
 ## Nie sprawdzono
 Gra na żywo, telefon, czas klatki, elewacje, próba „co widzisz”.
+
+## Poprawka ze zdjęć (24.12)
+**Kolejność:** najpierw bryła bramy (tabela wysokości i osi w `brama-krakowska-odczyt.md`), potem rysa. Przebieg z v5 na prawdziwej elewacji przecina od zachodu otwór w ramce i pierścień łuku, a od Bramowej okno dolne, daszek i okno z łukiem. Nowych przebiegów nie przenosić na dzisiejszą, niższą bryłę.
+
+### Nowe przebiegi (u albo v; h od bruku)
+- **Przedbramie, pole południowe:** (2,11; 10,85) (2,32; 9,6) (2,62; 8,6) (2,22; 7,7) (1,72; 6,9) (1,92; 5,9) (1,57; 5,0) (1,17; 4,1) (0,82; 3,3). Odnoga (1,87; 7,15) → (0,87; 7,6). Zaczyna się w przerwie blanków, kończy przed przyporą. Świat: (464,6; 11,6; −97,0)–(465,2; 4,05; −98,2).
+- **Wieża od zachodu, między oknami:** (3,87; 20,2) (4,42; 18,6) (3,97; 17,0) (4,67; 15,2) (4,17; 13,9) (4,37; 13,0). Świat: (473,0; 20,95; −91,2)–(472,8; 13,75; −90,7).
+- **Od Bramowej, na północ od okien:** (6,55; 17,2) (6,3; 15,7) (6,55; 14,2) (6,25; 12,6) (6,8; 11,2) (6,7; 10,5) (7,35; 9,3) (6,95; 8,0) (7,65; 6,9) (7,4; 6,0) (8,15; 5,0) (8,6; 4,1). Odnoga (7,1; 8,35) → (8,5; 9,1). Świat: (481,5; 18,25; −85,9)–(480,7; 5,15; −84,0).
+- **Plomby 9:** zachód (2,45; 9,2) (1,77; 6,55) (1,37; 4,55); wieża (4,37; 18,45) (4,52; 15,6); Bramowa (6,53; 14,0) (6,55; 11,7) (7,1; 8,6) (8,0; 5,25).
+
+**Odstępy policzone (z grubością rysy 24–26 cm):** otwór w ramce 0,28; łuk 0,41; wieżyczka środkowa 0,67; obraz 1,25; ganek 0,43; od Bramowej małe okno 0,35, otwory 0,42, daszek 0,48, okno dolne 0,73, łuk 0,81. Plomby min. 0,38. Rysa nie dotyka obrazu ani wieżyczki nad nim, więc nie wygląda na uszkodzenie obrazu.
+**Szachownica:** złoto na jasnym kamieniu ma mały kontrast. Potrzebny ciemny brzeg 2–3 cm i bieg po granicach pól.
+
+### Kolizje i przejście 7,5 m
+- Obrys przypór przy bruku pokrywa się z obrysem r7224409 (do 10 cm), więc dzisiejsze kolizje na poziomie gracza wystarczą. Wieżyczki zaczynają się na h 7,1 i wystają do 0,75 m: bez wpływu na przejście. Przejście 7,5 m bez zmian (z obrysu, nie z gry).
+- Po przesunięciu przejazdu na prawdziwą oś, z (458,6; −98,2) do (487,4; −84,4), **kontener** (463,65; −97,55) stoi w świetle łuku, a **reflektor** (461; −97) na jego osi, 3,3 m przed nim. Kontener i skrytkę Tetsu idą za przyporę południową, od strony deptaka (decyzja użytkownika, 24.12), reflektor obok osi.
+
+### Co zmienić w planie
+- „Wysokość y 29,5”: to szczyt za niskiego hełmu z gry. Po poprawie hełm kończy się na y ok. 41, a snopy sięgną gzymsu ośmioboku (y 30,7). Zostawić 29,5 (kurator: tak, wieża wyraźnie góruje) **Decyzja użytkownika, 24.12: zostaje 29,5.**
+- „Wariacja”: współrzędne jak wyżej; tarcza zegara Ø 1,65 zamiast 1,24.
+- „Budowa”: „wraca okno (u 5,57; y 12,7)” → okna z tabeli. Szyld muzeum schodzi z bramy: `landmarks.test.ts` (95–109, liczba napisów 8 → 0), test zendrówek i płycin (111–130), sklepienie 4,2 m (74–82), wysokość 10 m.
+- Światła: (463,3; 7,7; −97,9), (471,5; 18; −91,5), (482,9; 14; −85,4), (482,5; 8; −84,5).
+- „Koszt”: rysa 30 m zamiast 23 m. Jako bryła ok. 4,2 tys. trójkątów, jako nakładka prawie zero. Poprawki bryły +1,3 tys.
+- **Test 1:** „obrys bez zmian; wysokości, oś i przejazdy jak w `brama-krakowska-odczyt.md`”. **Test 2:** spełniony, na obu licach tablic nie ma. **Test 3:** dodać wieżyczki, obraz, daszki, gzyms ganku; rysa min. 0,15, plomby 0,3. **Test 6:** nowe kadry po zmianie wysokości. **Test 7:** dodać wolny przejazd na nowej osi.
+
+### Topografia i skan
+Wiersz Bramy z 24.12 (G-2084) w `docs/topografia.md`. W wierszu wariacji: „obrys, wysokości… bez zmian” → „wg T-NNN”; „tablice do sprawdzenia” → „brak tablic na licach, zdjęcia 24.12”.
+**Kontrola skanu:** `landmark-height`, zabytek o szczycie różnym od NMPT o ponad 15%. Baza: Brama −27%, reszta do policzenia.
+
+### Pytania, na które odpowie tylko zdjęcie
+1. Ościeża łuku od Bramowej z bliska: czy są tam tablice i czy łuk ma uskok w głębi?
+2. Ganki z poziomu pierwszej podłogi: którędy się na nie wchodzi i jak szeroka jest kładka?
+3. Brama z boku, z Jezuickiej albo z Szambelańskiej: jak wygląda południowa ściana wieży i bok hełmu?
