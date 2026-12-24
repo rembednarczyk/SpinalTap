@@ -1,4 +1,4 @@
-import { Quaternion } from "../../babylon";
+import { Quaternion, type Vector3 } from "../../babylon";
 import { fullCrouchDrop } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
@@ -6,7 +6,7 @@ import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
 import { kneelLegs } from "./kneel-legs";
 import { RIG_LEG } from "./leg-pose";
-import { figureSeed, layPose } from "./pose-lay";
+import { figureSeed, layPose, rotationOf } from "./pose-lay";
 
 /*
  * Crouched still from the rifle pack's clips (ADR-0090 point 15): a figure that crouches standing
@@ -141,13 +141,20 @@ const step = (rig: CharacterRig, s: CrouchState, crouch: number, dt: number, sta
 /**
  * Lays this frame's kneel on the figure after the idle, its weight `standing` (0..1: how far it
  * stands still and free, as the idle's) eased; `arms` as free as the idle's. A figure first seen
- * crouched is down on its knee at once. Returns the hips' sideways shift (none: across they stay).
+ * crouched is down on its knee at once. `up` is the way the body stood before the idle's clips bent it:
+ * they keep the hips where they were and the body's origin goes aside for it, so the crouch's height is
+ * told without that (bent over a wound by 60°, the hips went 80 cm down, G-2057). Returns the hips'
+ * sideways shift (none: across they stay).
  */
-export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standing: number, arms: readonly [number, number]): number => {
+export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standing: number, arms: readonly [number, number], up: Vector3): number => {
   const b = rig.body;
+  const hip = rig.legL.position.y;
+  const q = rotationOf(b);
+  const asideY = (up.y - 1 + 2 * (q.x * q.x + q.z * q.z)) * hip;
+  const asideZ = (up.z - 2 * (q.y * q.z + q.w * q.x)) * hip;
   let s = states.get(rig);
   if (!s) {
-    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y, off: 0, down: crouch, set: kneelSetOf(rig) };
+    s = { crouch, move: null, t: 0, w: standing, shown: b.position.y - asideY, off: 0, down: crouch, set: kneelSetOf(rig) };
     states.set(rig, s);
   }
   const started = step(rig, s, crouch, dt, standing);
@@ -157,24 +164,26 @@ export const layCrouch = (rig: CharacterRig, dt: number, crouch: number, standin
   if (f) s.w += ((f.out ? 0 : standing) - s.w) * Math.min(1, dt * EASE);
   if (!f || (f.out && s.w < 1e-3)) [s.move, s.w] = [null, 0];
   if (!f || s.w < 1e-3) {
-    s.shown = b.position.y;
+    s.shown = b.position.y - asideY;
     s.off = 0;
     s.down = crouch;
     return 0;
   }
+  const stands = b.position.y - asideY;
   // The clip's height (and none of the crouch's shift ahead) in place of the procedural crouch's.
-  b.position.y *= 1 - s.w;
-  b.position.z *= 1 - s.w;
+  b.position.y += (asideY - b.position.y) * s.w;
+  b.position.z += (asideZ - b.position.z) * s.w;
   const legsAndArms = { ...f.frame, chest: Quaternion.Identity(), head: Quaternion.Identity() };
   const x = layPose(rig, legsAndArms, s.w, arms, true, { hips: "height", depth });
   // The rise's clip starts higher than the kneel is (no frame of it is as low): the difference eases away.
-  if (started) s.off = before - b.position.y;
+  if (started) s.off = before - (b.position.y - asideY);
   else s.off *= Math.exp(-dt * EASE);
   b.position.y += s.off;
-  s.shown = b.position.y;
+  s.shown = b.position.y - asideY;
   // The clip's legs were bent for its deeper kneel: down on the knee, they go onto the ground.
   // The rise outlasts the simulation's crouch: the hips are still down while it is back to 0.
-  s.down = Math.max(crouch, Math.min(1, Math.max(0, s.shown / fullCrouchDrop(rig))));
+  // Not so what the idle itself has them down by, bent over a wound: it shows as the rise eases out.
+  s.down = Math.max(crouch, Math.min(1, Math.max(0, (s.shown - stands * (1 - s.w)) / fullCrouchDrop(rig))));
   kneelLegs(rig, s.w * f.kneel * f.kneel);
   return x;
 };

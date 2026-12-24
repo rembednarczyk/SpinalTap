@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { startStagger } from "../src/renderer/characters";
+import { stepCover } from "../src/renderer/clips/cover-clips";
+import { DT, type Figure, type Held, at, facing, figure, furthest, joints } from "./stance-rig";
+
+/*
+ * Going over from one pose to another: down on the knee and up, behind a cover and out, hit on the
+ * way (G-2057 to G-2063). The lower foot stays on the ground and no joint jumps: badly hurt, a figure
+ * sank to its waist, and one that turned back half way out of a cover threw its hands 72 cm in a frame.
+ */
+
+/** The furthest a joint goes in a frame of 1/60 s, how far the lower foot may be in the ground and over it (m). */
+const [JUMP, UNDER, OVER] = [0.15, 0.01, 0.015];
+const WHO = [["man", 0], ["man", 1], ["man", 2], ["man", 3], ["man", 4], ["seki", 0], ["seki", 1]] as const;
+/** For so many seconds: crouched (0..1) and how far behind the cover (0..1; null none), both eased as the simulation does. */
+type Span = readonly [seconds: number, crouch: number, cover?: number];
+interface Way {
+  readonly hurt?: number;
+  readonly low?: boolean;
+  readonly aim?: number;
+  /** What happens to it, and when (s). */
+  readonly at?: readonly [number, (f: Figure) => void];
+  readonly look?: (f: Figure, t: number) => void;
+}
+const towards = (v: number, to: number, by: number): number => v + Math.sign(to - v) * Math.min(Math.abs(to - v), by);
+
+const goes = (held: Held, spans: readonly Span[], way: Way = {}, who: readonly (typeof WHO)[number][] = WHO): void => {
+  for (const [whose, idle] of who) {
+    const f = figure(whose, idle, held, 1);
+    f.rig.hurt = way.hurt ?? 0;
+    for (let t = 0; t < 1.5; t += DT) f.frame(0, 0, {}, way.aim);
+    let [crouch, t, was, happened] = [0, 0, joints(f.rig), false];
+    for (const [seconds, down, cover] of spans)
+      for (let k = 0; k < Math.round(seconds / DT); k++) {
+        t += DT;
+        crouch = towards(crouch, down, DT / 0.22);
+        if (way.at && !happened && t >= way.at[0]) {
+          happened = true;
+          way.at[1](f);
+        }
+        const amount = towards(f.rig.cover?.amount ?? 0, cover ?? 0, DT / (cover ? 0.5 : 0.4));
+        f.rig.cover = amount > 0 ? { amount, lateral: 0, low: way.low ?? true } : null;
+        f.frame(0, stepCover(f.rig, crouch, DT), {}, way.aim);
+        const now = joints(f.rig);
+        const when = `${whose} ${idle} at ${t.toFixed(2)} s`;
+        expect(furthest(now, was), `a joint, ${when}`).toBeLessThan(JUMP);
+        expect(f.foot(), `the foot, ${when}`).toBeGreaterThan(-UNDER);
+        expect(f.foot(), `the foot, ${when}`).toBeLessThan(OVER);
+        way.look?.(f, t);
+        was = now;
+      }
+  }
+};
+
+const KNEEL: readonly Span[] = [[1.5, 1], [2, 0]];
+const hit = (f: Figure): void => void (f.rig.flinch = 1);
+const stun = (f: Figure): void => {
+  startStagger(f.rig, 0.45);
+  hit(f);
+};
+/** How far up the head looks, degrees (down negative). */
+const pitch = (f: Figure): number => {
+  at(f.rig, f.rig.head);
+  return (Math.asin(Vector3.TransformNormal(Vector3.Forward(), f.rig.head.getWorldMatrix()).normalize().y) * 180) / Math.PI;
+};
+
+describe("down on the knee and up", () => {
+  it.each(["nothing", "fists"] as const)("hurt, %s: the hips go down as low as unhurt and are back up without a drop at the end (G-2057)", (held) => {
+    const [hurt, well, stands] = [1, 0, 1].map((h) => {
+      const f = figure("man", 2, held, 1);
+      f.rig.hurt = h;
+      for (let t = 0; t < 1.5; t += DT) f.frame();
+      return f;
+    }) as [Figure, Figure, Figure];
+    const hips = (f: Figure): number => at(f.rig, f.rig.legL).y;
+    const run = (seconds: number, crouch: number, look: () => void = () => {}): void => {
+      for (let t = 0; t < seconds; t += DT) {
+        hurt.frame(0, crouch);
+        well.frame(0, crouch);
+        stands.frame();
+        look();
+      }
+    };
+    run(1.5, 1);
+    expect(Math.abs(hips(hurt) - hips(well))).toBeLessThan(0.02);
+    const gaps: number[] = [hips(hurt) - hips(stands)];
+    run(2.5, 0, () => gaps.push(hips(hurt) - hips(stands)));
+    // The rise's clip ends upright, over the stoop of the wounded.
+    expect(Math.max(...gaps)).toBeLessThan(0.13);
+    expect(Math.max(...gaps.slice(60).map((g, i) => Math.abs(g - gaps[59 + i]!)))).toBeLessThan(0.02);
+    expect(Math.abs(gaps.at(-1)!)).toBeLessThan(0.005);
+  });
+
+});
+

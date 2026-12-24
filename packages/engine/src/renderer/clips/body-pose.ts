@@ -142,6 +142,9 @@ const leftBy = ({ air, roll, cover, out }: WholeClips): number => {
   return [air, roll, out].reduce((left, c) => left * (1 - (c?.w ?? 0)), 1 - covered);
 };
 
+/** The way the body stands before the clips are laid on it, set by each figure's `poseBodyFromClips` for its crouch. */
+const stood = Vector3.Up();
+
 /** How far it is on its feet: not off the ground, on a ladder, in a roll or down. */
 const upright = (rig: CharacterRig, { air, roll, out }: WholeClips): number =>
   [air, roll, out].reduce((left, c) => left * (1 - (c?.w ?? 0)), (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout));
@@ -276,7 +279,7 @@ const poseLadderOut = (rig: CharacterRig, out: WholeClips["out"]): number => (ou
  * its shift ahead take the place of the procedural crouch's.
  */
 const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number, left: number): number => {
-  const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig));
+  const x = layCrouch(rig, dt, Math.min(1, Math.max(0, crouch)), stillTarget(rig, speed), freeArms(rig), stood);
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
@@ -334,6 +337,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const whole: WholeClips = { air: alive ? airFrame(rig, dt, speed) : null, roll: rollFrame(rig), cover: coverFrames(rig), out: ladderOutFrame(rig, dt) };
   easeStraighten(rig, dt);
   const feet = upright(rig, whole);
+  Vector3.UpReadOnly.rotateByQuaternionToRef(rotationOf(rig.body), stood);
   const shift = alive
     ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt) + poseReload(rig, dt) + poseRecoil(rig, dt)
     : 0;
