@@ -139,7 +139,8 @@ describe("behind a cover", () => {
         was = now;
       },
     }, [["man", 0]]);
-    // In half the time a joint goes 11 cm in a frame.
+    // In half the time a joint goes 11 cm in a frame, in one and a half times as long 2 cm.
+    expect(fastest).toBeGreaterThan(0.03);
     expect(fastest).toBeLessThan(0.07);
   });
 
