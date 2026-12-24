@@ -149,7 +149,8 @@ const meterOf = ({ stage, renderer, session, params }: CityCostHost, start: numb
   const gl = new FrameCost({
     engine, scene, clock,
     gl: engine.webGLVersion >= 2 ? (engine._gl as WebGL2RenderingContext) : null,
-    after: queueMicrotask,
+    // Not the function itself: the browser takes it only as its own window's.
+    after: (run) => queueMicrotask(run),
     onFrame: (frame) => meter.add(frame, tag.now),
     onGpu: (ms) => meter.addGpu(clock(), ms),
   });
