@@ -36,7 +36,7 @@ NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J
 # 25 cm down the sleeve, whose lining shows instead; the rest under 70), with a third of the margin 243 and 1361
 SEAM_CM = .001
 LINING_CM2, LINING_HALF = 3.7, 2.4  # the trousers' inner side seen in a gap at their fork in a crouch: of any figure, and of half of them
-SKIRT_CM = 5.5  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 4.9
+SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 2.8, with three times the room in `apron.SWAY` 5.4
 PLACED, COLLAR_CM = ('kieszen', 'listwa', 'guziki', 'klamra'), (-.5, 1.5)  # what lies on other cloth, and how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
           'fartuch.kieszen': 5.0, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
