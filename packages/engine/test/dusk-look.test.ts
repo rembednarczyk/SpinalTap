@@ -157,6 +157,8 @@ describe("the homes and the shop fronts", () => {
     // Far off none is seen to.
     const moved = (dist: number) => Math.max(...failing.slice(0, 40).map((h) => 1 - dim(h, FLICKER(7), dist)));
     expect(moved(39)).toBeCloseTo(moved(5), 9);
+    expect(moved(50)).toBeLessThan(0.7 * moved(5));
+    expect(moved(50)).toBeGreaterThan(0.3 * moved(5));
     expect(moved(58)).toBeGreaterThan(0);
     expect(moved(61)).toBe(0);
   });
