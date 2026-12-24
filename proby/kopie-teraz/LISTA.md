@@ -1,4 +1,4 @@
-- fix/g2024-cudzy-strzal: 7aaa2f4ce99334f8a7fb3c1c5ee3433b260e4018, 25165 B, odtworzenie: git fetch <plik> fix/g2024-cudzy-strzal:fix/g2024-cudzy-strzal
 - perf/adr0079-cien: 658174385c3a3e2cbcd7ef8ec4715410f521664d, 17477 B, odtworzenie: git fetch <plik> perf/adr0079-cien:perf/adr0079-cien
 - feat/adr0079-koszt-reszta: 8cea1c5c85a1b7b73e9ff42208b611cb2de763fc, 25361 B, odtworzenie: git fetch <plik> feat/adr0079-koszt-reszta:feat/adr0079-koszt-reszta
-- feat/adr0125-4b2b2-osilek: 65153c525fbe845e2264ce5a52c7b041e95c7695, 26127 B, odtworzenie: git fetch <plik> feat/adr0125-4b2b2-osilek:feat/adr0125-4b2b2-osilek
+- feat/adr0125-4b2b2-osilek: ef1e66380b2bdcdac32f1d960dc44d873a731a44, 29510 B, odtworzenie: git fetch <plik> feat/adr0125-4b2b2-osilek:feat/adr0125-4b2b2-osilek
+- fix/stopy-na-ziemi: e72e03add3e61072a10b9ab9694502a1bb7c7a66, 36492 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
