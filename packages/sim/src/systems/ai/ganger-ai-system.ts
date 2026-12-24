@@ -60,6 +60,8 @@ class GangerAgent {
   self: Ganger | null = null;
   /** Local time scale (the player's overdrive slows gangers down). */
   timeScale = 1;
+  /** Seconds this step took off its search (`track`). */
+  searched = 0;
   seen: Perception = { player: null, distance: Infinity, visible: false, glimpsed: false };
   target: VictimPerception = NO_VICTIM;
   /** Presentation memory only: the warning cue fires once per ganger, it never feeds back into the state. */
@@ -89,11 +91,11 @@ class GangerAgent {
    * Looks around where it stands, told of no way to look (a shot heard, a hit, G-2066): about the way
    * it faced. Half seeing her, it keeps its eyes on her, as one at its post does (`HoldPosition`).
    */
-  private lookOnTheSpot(self: Ganger, ctx: SimContext): void {
+  private lookOnTheSpot(self: Ganger): void {
     if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {
       faceTowards(this, this.seen.player);
       sweepAnew(self);
-    } else sweepOnTheSpot(self, ctx.dt * this.timeScale);
+    } else sweepOnTheSpot(self, this.searched);
   }
 
   /** Walks to the lead and looks around there; the search running out sends it back to its post. */
@@ -106,7 +108,7 @@ class GangerAgent {
     if ((self.ai.search ?? 0) > 0) {
       self.velocity = { x: 0, y: 0, z: 0 };
       if (looksOnTheSpot(self)) {
-        this.lookOnTheSpot(self, ctx);
+        this.lookOnTheSpot(self);
         return State.SUCCEEDED;
       }
       // Looks around, centred on the way it came (from its post towards the lead).
@@ -300,6 +302,8 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
     const knock = knockbackVelocity(g);
     g.velocity = { x: knock.x, y: 0, z: knock.z };
     if (g.combatant) g.combatant.engaged = m.stagger === 0;
+    // Looking around on the spot waits with the tree: swept no further, its seconds are given back (G-2069).
+    if (looksOnTheSpot(g)) g.ai.search = (g.ai.search ?? 0) + agent.searched;
     agent.walk.walking = false;
     agent.walk.checkProgress();
     return;
@@ -346,7 +350,7 @@ export const createGangerAiSystem = (): System => {
         }
         const brain = brainOf(trees, g.id);
         const seen = perceivePlayer(ctx, g, player, { reputation, heat }, timeScale);
-        track(ctx, g, player, seen.visible, ctx.dt * timeScale);
+        brain.agent.searched = track(ctx, g, player, seen.visible, ctx.dt * timeScale);
         const victim = g.ai.victim ? (victims.get(g.ai.victim) ?? null) : null;
         think(ctx, g, brain, seen, victim ? perceiveVictim(ctx, g, victim) : NO_VICTIM, timeScale);
       }

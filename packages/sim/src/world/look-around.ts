@@ -18,14 +18,15 @@ export const looksOnTheSpot = (e: Entity): boolean => {
 };
 
 /**
- * One step (`dt`, already off `search`) of looking around on the spot: a sweep about the way it
+ * One step of looking around on the spot, `took` seconds just off `search`: a sweep about the way it
  * faced as it began. The facing is turned by the step's share of the sweep, told from the seconds
- * left, so the middle needs no keeping of its own and a loaded search goes on the same.
+ * left, so the middle needs no keeping of its own and a loaded search goes on the same. The shares
+ * of all the seconds add up to nothing, so every second off `search` is to be swept, once (G-2069).
  */
-export const sweepOnTheSpot = (e: Entity, dt: number): void => {
+export const sweepOnTheSpot = (e: Entity, took: number): void => {
   const left = e.ai?.search ?? 0;
   const at = (seconds: number): number => -Math.sin((2 * Math.PI * seconds) / SEARCH_PERIOD);
-  e.yaw += SEARCH_SWEEP * (at(left) - at(left + dt));
+  e.yaw += SEARCH_SWEEP * (at(left) - at(left + took));
 };
 
 /** It has its eyes on something meanwhile: the sweep begins anew about that, for the whole sweeps it had left. */
