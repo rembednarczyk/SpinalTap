@@ -117,28 +117,36 @@ export const spanCurtain = (s: Span, lite: boolean): CurtainLine | null => {
   return rand() < s.clutter * 0.5 ? curtainLine(s, rand) : null;
 };
 
-/** A strip before a crown of 2077 hangs so much shorter, and no shorter than this (m): the crown shows under it (ADR-0143, P3b). */
-export const CURTAIN_CLEAR = { by: 2, least: 0.6 } as const;
+/**
+ * A curtain before the crowns of 2077 leaves them to be seen (ADR-0143, P3b): its strips `by` shorter and no shorter than
+ * `least`, one of `every` hung, none within `off` more of the front than its own end; so does one across the street by a
+ * front's end, up to `beside` past it (m).
+ */
+export const CURTAIN_CLEAR = { by: 2, least: 0.6, every: 2, off: 2, beside: 7 } as const;
 
-/** Does a span end on one of these fronts? */
-const endsOn = (s: Span, fronts: readonly Wall[]): boolean => fronts.some((w) => [s.a, s.b].some((p) => {
+/** Does this end of a span stand on one of these fronts, or in its line up to `past` beyond it? */
+const standsOn = (p: Span["a"], fronts: readonly Wall[], past: number): boolean => fronts.some((w) => {
   const [dx, dz] = [p.x - w.a.x, p.z - w.a.z];
   const along = (dx * (w.b.x - w.a.x) + dz * (w.b.z - w.a.z)) / w.length;
-  return along > -0.5 && along < w.length + 0.5 && Math.abs(dx * w.nx + dz * w.nz) < 0.5;
-}));
+  return along > -past && along < w.length + past && Math.abs(dx * w.nx + dz * w.nz) < Math.max(0.5, past / 3);
+});
 
-/** A curtain of neon strips hanging from a line across the street, `short` before a crown of 2077. */
-const curtain = (sink: MeshSink, s: Span, rand: () => number, short = false): void => {
+/** A curtain of neon strips hanging from a line across the street, thinned out before the crowns of 2077 on these fronts. */
+const curtain = (sink: MeshSink, s: Span, rand: () => number, crowns: readonly Wall[]): void => {
   const line = curtainLine(s, rand);
   if (!line) return;
   const { y, off, from, to } = line;
   const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
   const colors = [NEON[Math.floor(rand() * NEON.length)] ?? "#ff2e88", NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff"];
+  const { by, least, every, off: clear, beside } = CURTAIN_CLEAR;
+  const short = [s.a, s.b].some((p) => standsOn(p, crowns, beside));
+  const [first, last] = [from + (standsOn(s.a, crowns, 0.5) ? clear : 0), to - (standsOn(s.b, crowns, 0.5) ? clear : 0)];
   for (let t = from, k = 0; t < to; t += 0.45, k++) {
     const drop = 1.2 + rand() * 3.2;
-    const len = short ? Math.max(CURTAIN_CLEAR.least, drop - CURTAIN_CLEAR.by) : drop;
+    if (short && (t < first || t > last || k % every)) continue;
+    const len = short ? Math.max(least, drop - by) : drop;
     const c = { x: s.a.x + across.x * t + s.along.x * off, y: y - len / 2, z: s.a.z + across.z * t + s.along.z * off };
-    twoFaced(sink, c, across, 0.09, len, tint(colors[k % 2] as string, 0.85), [0, MAP_SIGN_KIND.tube]);
+    twoFaced(sink, c, across, 0.09, len, tint(colors[(short ? k / every : k) % 2] as string, 0.85), [0, MAP_SIGN_KIND.tube]);
   }
 };
 
@@ -219,7 +227,7 @@ const stackAd = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
   quadUv(sink, [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)], { x: wall.n.x, y: 0, z: wall.n.z }, tint(NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff", 1), UV, [Math.floor(rand() * 4), MAP_SIGN_KIND.ad]);
 };
 
-/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and shorter curtains before their crowns. */
+/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and thinner curtains before their crowns. */
 export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false): void => {
   for (const f of frames) {
     const own = facades && planSuperSigns(sink, f, lite);
@@ -233,7 +241,7 @@ export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], 
     const rand = prng(Math.floor(s.seed * 0xfffffff) ^ 0x5c1);
     billboard(sink, s, lite);
     if (lite) continue;
-    if (rand() < s.clutter * 0.5) curtain(sink, s, rand, endsOn(s, crowns));
+    if (rand() < s.clutter * 0.5) curtain(sink, s, rand, crowns);
     // Mist only down the busy canyons: a quiet lane (the Rynek) keeps its clear air and needs no sign mesh for it.
     if (s.main && s.clutter >= 0.4) mist(sink, s);
   }
