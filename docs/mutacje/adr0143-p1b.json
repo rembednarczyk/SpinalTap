@@ -371,29 +371,29 @@
   {
    "nazwa": "dzień: szyby w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "grey: 0.28, glass: 0.55",
-   "zamiana": "grey: 0.28, glass: 0.275",
+   "tekst": "grey: 0.28, glass: 0.28",
+   "zamiana": "grey: 0.28, glass: 0.14",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "dzień: szyby w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "grey: 0.28, glass: 0.55",
-   "zamiana": "grey: 0.28, glass: 1.65",
+   "tekst": "grey: 0.28, glass: 0.28",
+   "zamiana": "grey: 0.28, glass: 0.84",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "dzień: mgła w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "glass: 0.55, haze: 0.86",
-   "zamiana": "glass: 0.55, haze: 0.43",
+   "tekst": "glass: 0.28, haze: 0.86",
+   "zamiana": "glass: 0.28, haze: 0.43",
    "oczekiwanie": "pada"
   },
   {
    "nazwa": "dzień: mgła w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "glass: 0.55, haze: 0.86",
-   "zamiana": "glass: 0.55, haze: 2.58",
+   "tekst": "glass: 0.28, haze: 0.86",
+   "zamiana": "glass: 0.28, haze: 2.58",
    "oczekiwanie": "pada"
   },
   {

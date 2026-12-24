@@ -38,7 +38,7 @@ export const DUSK_LOOK = {
    */
   rim: { gain: 1.05, near: [0.52, 0.56], far: [0.26, 0.5], over: [4, 14], back: -0.2 },
   /** By day: the skylight and the sun, the grey, the glass and the gates without a lamp, and the haze. */
-  day: { sky: 0.7, sun: 0.66, grey: 0.28, glass: 0.55, haze: 0.86 },
+  day: { sky: 0.7, sun: 0.66, grey: 0.28, glass: 0.28, haze: 0.86 },
   /** The sky at night over today's: the city's glow on the clouds over the roofs, the dark overhead, and between which heights the one gives way to the other. */
   sky: { glow: 1.7, overhead: 0.35, from: 0.42, to: 0.92 },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */

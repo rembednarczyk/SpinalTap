@@ -238,8 +238,8 @@ describe("the homes and the shop fronts", () => {
   });
 
   it("makes dark holes of the day's panes and gates, and not of what is lit", () => {
-    expect(one("duskGlass", [0], DAY)).toBeGreaterThan(0.4);
-    expect(one("duskGlass", [0], DAY)).toBeLessThan(0.7);
+    expect(one("duskGlass", [0], DAY)).toBeGreaterThan(0.2);
+    expect(one("duskGlass", [0], DAY)).toBeLessThan(0.4);
     expect(one("duskGlass", [1], DAY)).toBe(1);
   });
 });
