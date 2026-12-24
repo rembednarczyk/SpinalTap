@@ -6123,6 +6123,42 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR
 
+### G-2072 Postać z pałką stoi z butem 3-9 cm nad ziemią
+- Ważność: S4 · Zasięg: wszyscy z pałką w ręku
+- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Testy obsady nie obejmują pałki.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2073 Przechodnie w czynnościach mają buty 2-6 cm w podłodze
+- Ważność: S3 · Zasięg: palenie, telefon, rozmowa, picie, sprzedaż
+- Opis: Na main 5-7 cm, na gałęzi paczki G-2057 2-6 cm: poziomowanie stóp (levelToes) jest w czynnościach wyłączone. Pomiar kontroli paczki, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2074 Głowa strzelca za niską osłoną przeskakuje o 36 cm przy drugim trafieniu
+- Ważność: S3 · Zasięg: strzelcy z pistoletem za niską osłoną
+- Opis: Pomiar kontroli paczki G-2057 na wierzchołkach butów, 24.12, tak samo na main. Drugie trafienie 0,7 s po ogłuszeniu.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2075 Ciężko ranny wchodzący za niską osłonę przeskakuje stopą o 31-35 cm w klatce
+- Ważność: S3 · Zasięg: ranni przy niskiej osłonie
+- Opis: Na main 42-48 cm, na gałęzi paczki G-2057 31-35 cm. Pomiar kontroli paczki, 24.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2076 W chwycie i w scenie pobudki stopa trzyma skręt ze stania
+- Ważność: S4 · Zasięg: chwyt i pobudka Seki
+- Opis: poseWake i animateGrab nie zwalniają palców stopy (looseToes): skręt do 26 stopni w chwycie i do 13 w pobudce. Pomiar kontroli paczki G-2057, 24.12, na jej gałęzi.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
+### G-2077 But wisi 5-9 cm nad ziemią, gdy w chodzie obie stopy powinny stać
+- Ważność: S3 · Zasięg: chód wszystkich postaci
+- Opis: Pomiar autora paczki G-2057, 24.12; tylny but ok. 6 cm nad ziemią także w klęku z karabinem. Miejsce: ground.ts i klipy nóg.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
