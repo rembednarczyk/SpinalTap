@@ -367,8 +367,9 @@ def bib(who, name, role, card, k, pod):
     p = np.concatenate(front)
     t = pieces.outward(p, pieces.corners_open(rows, cols), np.tile([0, 0, -1.0], (len(p), 1)))
     w = hung_weights(who, p, t, pod)
-    free = ss(who.belt - .01, who.belt - .07, p[:, 1])
+    free, rest = ss(who.belt - .01, who.belt - .07, p[:, 1]), p
     p, w = drape.learnt(p, t, w, free, (who.legs, who.legs_t, who.cut.trousers_w), who.s.at, who.names, SWAY, np.arange(rows * cols).reshape(rows, cols)[:, ::-1].ravel())
+    p, w = ringed(p, rest, rows, cols), ringed(w, rest, rows, cols)
     n = placed(p, t)
     walk = [*range(cols), *range(2 * cols - 1, rows * cols, cols), *range(rows * cols - 2, (rows - 1) * cols - 1, -1), *range((rows - 2) * cols, 0, -cols)]
     grid = np.arange(len(p)).reshape(rows, cols)
@@ -379,9 +380,10 @@ def bib(who, name, role, card, k, pod):
     m, total = len(walk), len(p)
     front, low, turned = np.array(walk), total + np.arange(m), total + m + np.arange(m)
     strip = lambda a, b: np.concatenate([np.column_stack([a, np.roll(a, -1), b]), np.column_stack([np.roll(a, -1), np.roll(b, -1), b])])
+    back = drape.behind(p, t, w, who.s.at, who.names)
     out = pieces.unit(p[walk] - (p[walk] * [0, 1, 1]).mean(0) * [0, 1, 1])
     out = pieces.unit(out - (out * n[walk]).sum(1)[:, None] * n[walk])
-    q = np.concatenate([p, p[walk] - n[walk] * thick, p[inner] - n[inner] * UNDER_SHEET])
+    q = np.concatenate([p, p[walk] + back[walk] * thick, p[inner] + back[inner] * UNDER_SHEET])
     nn = np.concatenate([n, pieces.unit(-n[walk] + .6 * out), -n[inner]])
     nn[walk] = pieces.unit(n[walk] + .35 * out)
     hem = np.concatenate([strip(front, low), strip(low, turned)])
@@ -390,7 +392,21 @@ def bib(who, name, role, card, k, pod):
     return Element(name, role, q, nn, four(np.concatenate([w, w[walk], w[inner]])), np.concatenate([t, hem]), np.concatenate([edge, np.zeros(m), np.full(m, .0024)]))
 
 
-UNDER_SHEET = .001  # metres the turned-in hem's inner edge lies behind the sheet
+def ringed(x, rest, rows, cols):
+    """The values `x` of a sheet's points with those of the ring inside its low edge and its sides put between their neighbours', as they lay at `rest`: a learnt
+    ring came down to the very edge, and the hem turned in there stuck out through the sheet."""
+    x, rest = x.reshape(rows, cols, -1).copy(), rest.reshape(rows, cols, 3)
+
+    def between(low, ring, high):
+        a, b = (np.linalg.norm(rest[ring] - rest[k], axis=-1, keepdims=True) for k in (low, high))
+        x[ring] = (x[low] * b + x[high] * a) / (a + b)
+    between(np.s_[-1], np.s_[-2], np.s_[-3])
+    between(np.s_[:, 0], np.s_[:, 1], np.s_[:, 2])
+    between(np.s_[:, -1], np.s_[:, -2], np.s_[:, -3])
+    return x.reshape(rows * cols, -1)
+
+
+UNDER_SHEET = .0015  # metres the turned-in hem's inner edge lies behind the sheet
 
 
 def face():
@@ -401,7 +417,7 @@ def face():
 BIB, RING = (16, 13), .012  # rows and columns of the sheet's net, and metres from its edge to the ring of points inside it: the seams are drawn between the two
 APRON_ACROSS, THIGH_FROM = .10, .07  # metres each side of the middle over which the skirt passes from one thigh to the other, and from the middle to where a thigh's own cloth is asked
 SOFT = 6  # rounds the skirt's weights are evened
-SWAY = .022  # metres the skirt is learnt to keep off the trousers: they bulge between its points
+SWAY = .014  # metres the skirt is learnt to keep off the trousers
 
 
 def hung_weights(who, p, t, pod):

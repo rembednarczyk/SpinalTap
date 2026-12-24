@@ -1,22 +1,28 @@
 """How a sheet that hangs over the legs should move with them (ADR-0132 E3e): there is no cloth in the game, only bones.
 
-`hung` lets the sheet down in a few steps, a seat and a kneel (`STEPS`) as cloth: held at the belt, its threads keep their length, it falls and lies on
-the trousers. `learnt` then gives each point the weights of the hips, the thighs and the shins that bring it nearest to where it lay in all of them.
+`hung` lets the sheet down in a few steps, a seat and a kneel (`STEPS`) as cloth: held at the belt, its threads keep their length, it falls, lies on
+the trousers and holds to them where it lies. `learnt` then looks for the one set of weights and the one shape at rest that bring the sheet nearest to all
+of those, above all out of the trousers.
 """
 import numpy as np
+from scipy import sparse
 
-from wearcut import evened, nearest, normals
+from wearcut import nearest, normals
 
 HALF = (55, 30, 8, 40, 35), (48, -12, 3, 25, 25), (42, -24, 3, 22, 40), (53, -14, 4, 80, 20), (30, 35, 1, 110, 55), (98, 3, 17, 83, 82)
 STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d))), (81, 81, 3, 83, 83))
 # degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat
+COUNTS = np.array([1.0] * 12 + [12]) / 24  # how much each step counts: a sheet that lies on a lap is held by both thighs alike, one in a stride by neither
 STAGES, ROUNDS, FALL = 10, 12, .0012  # the way into a step, the rounds in each part of it, metres a round the cloth falls
+GRIP, LIES = .5, .006  # the share of its slide a place that lies on the trousers is taken back, or the sheet runs off a thigh raised in a kneel; metres over its room at which it still lies
 BONES = 'J_Bip_C_Hips', 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg', 'J_Bip_L_LowerLeg', 'J_Bip_R_LowerLeg'
-LEARN, PRESS, STAY = 20, 1.4, (2, 10, 2)  # rounds of the learning, how much more a sunk place counts each time, how firmly the sheet keeps its shape at rest, along x, y, z: its hem stays level
-SMOOTH = 3, 4  # rounds the weights and the way the sheet moved at rest are evened each time
-KEEP = .15  # how much a point's weights hold to those it came with, in metres of a wrong place a whole share is worth
+FELLOW = [0, 2, 1, 4, 3]  # the bone of the other side
 STIFF = .95  # of the way between two points two threads apart that is left when the sheet folds there
-CLOSE = .05  # metres under the surface from which a point is still put out of the trousers
+CLOSE = .05  # metres under the surface from which a falling point is still put out of the trousers
+LEARN, TRIES = 100, 12  # how many times the trousers' surface is asked anew, and the steps of the search each time
+OUT, EVEN, BEND, STAY, STILL = 2000, 1.0, 3, (.05, .3, .05), .5
+# what counts beside the way to the place the cloth hung in: sunk into the trousers, uneven weights, folds the cloth had not, the shape at rest moved along x, y, z (its hem stays level) and moved unevenly
+DEEP = .09  # metres under the surface to which `learnt` pushes a place out
 
 
 def turned(degrees, axis):
@@ -46,14 +52,12 @@ def moved(p, w, pose):
     return np.einsum('nij,nj->ni', turn, p) + w @ pose[1], turn
 
 
-def off(p, under, ut, room):
-    """The way each of the points has to go to stand `room` metres over the surface (under, ut)."""
+def over(p, under, ut):
+    """(the nearest triangles of the surface (under, ut), the shares of their corners, the nearest places, the normals there, metres over them) of the points."""
     k, share = nearest(p, under, ut)
-    at, n = (np.einsum('nk,nkc->nc', share, x[ut[k]]) for x in (under, normals(under, ut)))
+    place, n = (np.einsum('nk,nkc->nc', share, x[ut[k]]) for x in (under, normals(under, ut)))
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-    short = np.maximum(room - ((p - at) * n).sum(1), 0)
-    short[short > CLOSE + room] = 0
-    return n * short[:, None]
+    return k, share, place, n, ((p - place) * n).sum(1)
 
 
 def threads(p, t):
@@ -77,67 +81,103 @@ def hung(p, t, w, free, under, at, names, step, room):
     a, long = threads(p, t)
     b, wide = folds(a, p)
     count, crowd = (np.bincount(k.ravel(), minlength=len(p)).clip(1)[:, None] for k in (a, b))
-    last = x = p
+    free = free[:, None]
+    last, x, before = p, p, under[0]
+
+    def drawn(x, pairs, short, firm):
+        """The points after each pair has pulled its two together or apart by half of `short(their distance)`."""
+        d = x[pairs[:, 1]] - x[pairs[:, 0]]
+        far = np.linalg.norm(d, axis=1)
+        pull, push = d * (short(far) / (far + 1e-12) / 2)[:, None], np.zeros_like(x)
+        np.add.at(push, pairs[:, 0], pull)
+        np.add.at(push, pairs[:, 1], -pull)
+        return x + free * push * firm
     for stage in range(1, STAGES + 1):
         pose = bones(at, names, step, stage / STAGES)
-        held = moved(p, w, pose)[0]
-        x, last = x + (held - last), held
-        body = moved(under[0], under[2], pose)[0]
+        held, body = moved(p, w, pose)[0], moved(under[0], under[2], pose)[0]
+        k, share, _, _, far = over(x, before, under[1])
+        x = np.where((far < room + LIES)[:, None], x + np.einsum('nk,nkc->nc', share, (body - before)[under[1][k]]), x + held - last)  # what lies on the trousers goes with them
+        start = x = held + free * (x - held)
+        last, before = held, body
         for _ in range(ROUNDS):
-            x = x - free[:, None] * [0, FALL, 0]
+            x = x - free * [0, FALL, 0]
             for _ in range(4):
-                d = x[a[:, 1]] - x[a[:, 0]]
-                far = np.linalg.norm(d, axis=1)
-                pull = d * ((far - long) / (far + 1e-12) / 2)[:, None]
-                push = np.zeros_like(x)
-                np.add.at(push, a[:, 0], pull)
-                np.add.at(push, a[:, 1], -pull)
-                x = x + free[:, None] * push / count * 2.4
-                d = x[b[:, 1]] - x[b[:, 0]]
-                far = np.linalg.norm(d, axis=1)
-                pull = d * (np.minimum(far - STIFF * wide, 0) / (far + 1e-12) / 2)[:, None]
-                push = np.zeros_like(x)
-                np.add.at(push, b[:, 0], pull)
-                np.add.at(push, b[:, 1], -pull)
-                x = x + free[:, None] * push / crowd * 1.2
-            x = x + free[:, None] * off(x, body, under[1], room)
-            x = held + free[:, None] * (x - held)
+                x = drawn(x, a, lambda far: far - long, 2.4 / count)
+                x = drawn(x, b, lambda far: np.minimum(far - STIFF * wide, 0), 1.2 / crowd)
+            _, _, _, n, far = over(x, body, under[1])
+            sunk = np.maximum(room - far, 0)
+            sunk[sunk > CLOSE + room] = 0
+            slid = x - start
+            slid -= n * (slid * n).sum(1)[:, None]
+            x = x + free * (n * sunk[:, None] - GRIP * slid * (sunk > 0)[:, None])
     return x
 
 
-def learnt(p, t, w, free, under, at, names, room, other, steps=STEPS):
-    """(points, weights) of the sheet, learnt from where it lies in each of the `steps`. Where the bones cannot follow all of them, the places in
-    which it would sink into the trousers come first (`PRESS`), and what is left of them moves the sheet itself, a little (`STAY`). `other`: the number of each point's fellow on the other side: both sides learn alike."""
-    from scipy.optimize import nnls
+def learnt(p, t, w, free, under, at, names, room, other, steps=STEPS, counts=COUNTS):
+    """(points, weights) of the sheet that lies nearest to where it hung in each of the `steps` and `room` metres off the trousers, its points and the middles
+    of its edges and triangles alike; found by going down the slope (Adam) of a sum of squares. `other`: the number of each point's fellow on the other side: both sides learn alike."""
     own = [names.index(n) for n in BONES]
     poses = [bones(at, names, s) for s in steps]
     bodies = [moved(under[0], under[2], pose)[0] for pose in poses]
-    goal = np.array([hung(p, t, w, free, under, at, names, s, room) for s in steps])
-    turn, shift = (np.array([pose[i][own] for pose in poses]) for i in (0, 1))  # step, bone, ...
-    q, some, press, wish = p.copy(), w[:, own] / np.maximum(w[:, own].sum(1, keepdims=True), 1e-9), np.ones(goal.shape[:2]), goal
-    hang = np.flatnonzero(free > 0)
-    for _ in range(LEARN):
-        for i in hang:
-            spots = np.einsum('sbjk,k->sjb', turn, q[i]) + shift.transpose(0, 2, 1)
-            m = (spots * press[:, i, None, None]).reshape(-1, len(own))
-            m = np.concatenate([m, KEEP * np.eye(len(own)), 100 * np.ones((1, len(own)))])
-            got = nnls(m, np.concatenate([(wish[:, i] * press[:, i, None]).ravel(), KEEP * some[i], [100.0]]))[0]
-            some[i] = got / got.sum()
-        some = (some + some[other][:, [0, 2, 1, 4, 3]]) / 2
-        some = np.where(free[:, None] > 0, evened(p, t, some, SMOOTH[0]), some)
-        blend = np.einsum('nb,sbjk->snjk', some, turn)
-        rest = wish - np.einsum('nb,sbj->snj', some, shift)
-        k = press[..., None, None]
-        left = np.einsum('snji,snjk->nik', blend * k, blend * k) + np.diag(STAY)
-        q = np.linalg.solve(left, (np.einsum('snji,snj->ni', blend * k, rest * press[..., None]) + np.array(STAY) * p)[..., None])[..., 0]
-        q = p + (q - p + (q - p)[other] * [-1, 1, 1]) / 2
-        q = p + free[:, None] * evened(p, t, q - p, SMOOTH[1])
-        for s, body in enumerate(bodies):
-            x = np.einsum('nij,nj->ni', blend[s], q) + some @ shift[s]
-            push = off(x, body, under[1], room)
-            deep = np.linalg.norm(push, axis=1) > 1e-4
-            press[s] = np.where(deep, np.minimum(press[s] * PRESS, 10), press[s])
-            wish[s] = np.where(deep[:, None], x + push, wish[s])
+    goal = [hung(p, t, w, free, under, at, names, s, room) for s in steps]
+    held = [moved(p, w, pose)[0] for pose in poses]
+    a, count = threads(p, t)[0], len(p)
+    part = lambda k: sparse.csr_matrix((np.full(k.size, 1 / k.shape[1]), (np.repeat(np.arange(len(k)), k.shape[1]), k.ravel())), (len(k), count))
+    spots = sparse.vstack([sparse.identity(count), part(a), part(t)]).tocsr()
+    spots = spots[(spots @ free) > 0]
+    both = np.concatenate([a, a[:, ::-1]])
+    bend = sparse.identity(count) - sparse.diags(1 / np.bincount(a.ravel(), minlength=count)) @ sparse.csr_matrix((np.ones(len(both)), both.T), (count, count))
+    hang, free = free > 0, free[:, None]
+    some = w[:, own] / np.maximum(w[:, own].sum(1, keepdims=True), 1e-9)
+    z, d, least = np.log(some + .02), np.zeros_like(p), np.zeros_like(some)
+    means, squares, tries = [0, 0], [0, 0], 0
+
+    def shares():
+        x = np.exp(z + least - (z + least).max(1, keepdims=True))
+        return x / x.sum(1, keepdims=True)
+
+    def placed(some, q, k):
+        turn, shift = poses[k]
+        return (1 - free) * held[k] + free * (np.einsum('nb,bij,nj->ni', some, turn[own], q) + some @ shift[own])
+    for turn_ in range(LEARN):
+        some = shares()
+        if turn_ == LEARN * 2 // 3:  # a file keeps four bones a point
+            least = np.where(some <= np.sort(some, axis=1)[:, :1], -30.0, 0)
+            least = np.minimum(least, least[other][:, FELLOW])
+        near = [over(spots @ placed(some, p + free * d, k), body, under[1])[2:] for k, body in enumerate(bodies)]
+        for _ in range(TRIES):
+            some, q = shares(), p + free * d
+            down_w, down_q = 2 * EVEN * (bend.T @ (bend @ some)) / count, 2 * (d * STAY + STILL * (bend.T @ (bend @ d))) / count
+            for k, (place, n, far) in enumerate(near):
+                x = placed(some, q, k)
+                sunk = np.maximum(room - ((spots @ x - place) * n).sum(1), 0) * (far > -DEEP)
+                wrong = x - goal[k]
+                g = 2 * counts[k] * free * ((wrong + BEND * (bend.T @ (bend @ wrong))) / count - OUT * (spots.T @ (n * sunk[:, None])) / spots.shape[0])
+                turn, shift = poses[k][0][own], poses[k][1][own]
+                down_w += np.einsum('ni,bij,nj->nb', g, turn, q) + g @ shift.T
+                down_q += free * np.einsum('ni,nb,bij->nj', g, some, turn)
+            down_w = some * (down_w - (down_w * some).sum(1, keepdims=True)) * hang[:, None]
+            tries, rate = tries + 1, min(1, 2 * (1 - turn_ / LEARN) + .05)
+            for i, (x, g, long) in enumerate(((z, (down_w + down_w[other][:, FELLOW]) / 2, .09), (d, (down_q + down_q[other] * [-1, 1, 1]) / 2, .0006))):
+                means[i], squares[i] = .9 * means[i] + .1 * g, .98 * squares[i] + .02 * g * g
+                x -= rate * long * means[i] / (1 - .9 ** tries) / (np.sqrt(squares[i] / (1 - .98 ** tries)) + 1e-9)
     new = np.zeros_like(w)
-    new[:, own] = some
-    return q, w + free[:, None] * (new - w)
+    new[:, own] = shares()
+    return p + free * d, w + free * (new - w)
+
+
+def behind(p, t, w, at, names, steps=STEPS):
+    """The way behind the sheet at each point that stays behind it in all the `steps`: between two thighs that part the sheet leans over so far that what lay
+    along its normal at rest comes out in front. The least vector among the mixtures of the normals' own ways back to rest (Gilbert)."""
+    from pieces import unit
+    ways = [unit(normals(p, t))]
+    for step in steps:
+        x, turn = moved(p, w, bones(at, names, step))
+        ways.append(unit(np.einsum('nij,ni->nj', turn, normals(x, t))))
+    ways = np.array(ways)
+    out = ways.mean(0)
+    for _ in range(200):
+        far = ways[(ways * out).sum(2).argmin(0), np.arange(len(p))]
+        d = out - far
+        out = out - np.clip((out * d).sum(1) / ((d * d).sum(1) + 1e-12), 0, 1)[:, None] * d
+    return -unit(out)
