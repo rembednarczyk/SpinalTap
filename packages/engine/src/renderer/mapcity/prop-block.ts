@@ -12,6 +12,7 @@ import { bakeP2StandIn, p2In } from "../alchemia/p2-far";
 import { bakeBarrier } from "./barrier-models";
 import { bakeSitePiece } from "./construction";
 import { FINE_DECALS, bakeDecal } from "./decal-models";
+import { doorLit } from "./door-light";
 import { bakeDoor } from "./door-models";
 import { bakeFigure } from "./figure-models";
 import { bakeClutter } from "./clutter-models";
@@ -59,6 +60,9 @@ export interface PropBakeDeps {
   readonly quality: RenderQuality;
   readonly poles: PropPoles;
 }
+
+/** What a block's detailed pieces need; the scan bakes them without the materials. */
+type NearBakeDeps = Pick<PropBakeDeps, "quality" | "poles"> & Partial<Pick<PropBakeDeps, "materials">>;
 
 /** A new empty block at a key of the `PROP_BLOCK` grid, dirty until its first flush. */
 export const newBlock = (key: string): PropBlock => ({
@@ -121,7 +125,7 @@ const bakeBlockDogs = (deps: Pick<PropBakeDeps, "poles">, sink: MeshSink, block:
 };
 
 /** One piece of a block's detailed mesh, as `nearSink` bakes it (the poles are baked together). */
-const bakePiece = (deps: Pick<PropBakeDeps, "quality" | "poles">, sink: MeshSink, p: WorldProp): void => {
+const bakePiece = (deps: NearBakeDeps, sink: MeshSink, p: WorldProp): void => {
   const { poles } = deps;
   const models = poles.models;
   // The decals (ADR-0058 stage 6) by their layouts; the phones go without the small ones.
@@ -130,7 +134,7 @@ const bakePiece = (deps: Pick<PropBakeDeps, "quality" | "poles">, sink: MeshSink
     return;
   }
   // A door on a facade (ADR-0058 stage 9) at its own size, its leaf a model where they have loaded.
-  if (p.prop === "door") bakeDoor(sink, models, p);
+  if (p.prop === "door") doorLit(sink, deps.materials?.dusk.on ?? false, () => bakeDoor(sink, models, p));
   // A wall, fence, hedge or gate of the map (ADR-0077), baked at its own length, height and rise.
   else if (p.prop === "barrier") bakeBarrier(sink, p, deps.quality);
   // A building site's piece (ADR-0087), at its own layout.
@@ -150,7 +154,7 @@ const bakePiece = (deps: Pick<PropBakeDeps, "quality" | "poles">, sink: MeshSink
 };
 
 /** The parts of a block's detailed mesh in the order they are baked: a piece, the poles, the dogs, a pavilion, the stand-ins. */
-const nearSteps = (deps: Pick<PropBakeDeps, "quality" | "poles">, block: Pick<PropBlock, "pieces" | "bounds">, tiled = false): BakePart[] => {
+const nearSteps = (deps: NearBakeDeps, block: Pick<PropBlock, "pieces" | "bounds">, tiled = false): BakePart[] => {
   const { poles } = deps;
   const pieces = sortedPieces(block);
   // The trees and bollards after them, in tiles of two levels of detail when drawn (`detail-tiles.ts`).
@@ -176,7 +180,7 @@ const nearSteps = (deps: Pick<PropBakeDeps, "quality" | "poles">, block: Pick<Pr
  * A block's detailed pieces as one sink (ADR-0050), as `bakeNear` draws them: pure, so the glitch
  * scan flies the low patrols (ADR-0058 stage 7b) through the furniture the city draws.
  */
-export const nearSink = (deps: Pick<PropBakeDeps, "quality" | "poles">, block: Pick<PropBlock, "pieces" | "bounds">): MeshSink => {
+export const nearSink = (deps: NearBakeDeps, block: Pick<PropBlock, "pieces" | "bounds">): MeshSink => {
   const sink = new MeshSink();
   for (const step of nearSteps(deps, block)) step(sink);
   return sink;

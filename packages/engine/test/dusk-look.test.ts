@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUSK, DUSK_GLSL, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
+import { DOOR_MARK, DUSK, DUSK_GLSL, DUSK_NEON_GLSL, DUSK_WALL_GLSL, MONUMENT_MARK, duskLamp, duskRig } from "../src/npr/dusk-look";
 import { DAY_RIG, NIGHT_RIG } from "../src/npr/lighting";
 import { FACADE_GLSL } from "../src/npr/toon-city";
 import { TOON_FRAGMENT } from "../src/npr/toon-shader";
@@ -44,6 +44,16 @@ describe("the light of the dusk", () => {
     expect(street).toBeLessThan(0.7);
     expect(high).toBeGreaterThan(0.2);
     expect(high).toBeLessThan(0.36);
+  });
+
+  it("leaves a door its light, and nothing else with an alpha of its own", () => {
+    const door = (alpha: number) => one("duskDoor", [alpha], NIGHT);
+    // The mark survives the packing of the colours in bytes; plain paint, glass, wet stone and the self-lit do not have it.
+    expect([DOOR_MARK, Math.floor(DOOR_MARK * 255) / 255, Math.ceil(DOOR_MARK * 255) / 255].map(door)).toEqual([1, 1, 1]);
+    expect([1, 0.66, 0.5, 0].map(door)).toEqual([0, 0, 0, 0]);
+    expect(run("duskLight", [0, door(DOOR_MARK)], NIGHT)).toEqual([1, 1]);
+    const fragment = TOON_FRAGMENT.replace(/\s+/g, " ");
+    expect(fragment).toContain("float monument = 0.0; #if defined(VERTEXCOLOR) && !defined(CITYKIT) monument = duskDoor(vColor.a); #endif");
   });
 
   it("draws the pools of the lamps in and burns them brighter on the street than up the wall", () => {

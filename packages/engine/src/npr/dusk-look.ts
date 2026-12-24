@@ -16,6 +16,9 @@ export const DUSK = "DUSK";
 /** On the style of a landmark's vertices in the dusk look: over every style and the roofs' 16. */
 export const MONUMENT_MARK = 32;
 
+/** The vertex alpha of a door's paint in the dusk look (`door-light.ts`): between plain paint's 1 and glass's 0.66. */
+export const DOOR_MARK = 0.9;
+
 export const DUSK_LOOK = {
   /** The ambient and the moon on the city at night: at the foot of a wall and up high, and where up the wall the one ends and the other begins (m). */
   light: { street: 0.68, high: 0.32, from: 3.2, to: 9.5 },
@@ -63,10 +66,15 @@ float duskLuma(vec3 c) {
   return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
-/** The skylight (x) and the moon's or the sun's light (y) left on the city, up = 0 at the street .. 1 up high; a monument is floodlit at night. */
-vec2 duskLight(float up, float monument) {
-  float night = mix(1.0, mix(${f(L.light.street)}, ${f(L.light.high)}, up), duskNow.x * (1.0 - monument));
+/** The skylight (x) and the moon's or the sun's light (y) left on the city, up = 0 at the street .. 1 up high; a monument is floodlit at night and a door keeps its light. */
+vec2 duskLight(float up, float kept) {
+  float night = mix(1.0, mix(${f(L.light.street)}, ${f(L.light.high)}, up), duskNow.x * (1.0 - kept));
   return night * mix(vec2(1.0), vec2(${f(L.day.sky)}, ${f(L.day.sun)}), duskNow.y);
+}
+
+/** 1 on the paint of a door on a facade: a way in keeps its light, or it would sink into the wall. */
+float duskDoor(float alpha) {
+  return step(${f(DOOR_MARK - 0.05)}, alpha) * step(alpha, ${f(DOOR_MARK + 0.05)});
 }
 
 /** What of a lamp's light falls on the city: its pool drawn in, so the dark begins sooner. */
@@ -120,6 +128,12 @@ float homeDim(float c, float row, float seed, float dist) {
 #endif
 #endif
 `;
+
+/** How far a surface that is no facade keeps its light, as GLSL: a door's paint does (the city kit's alpha is its glow). */
+export const DOOR_KEEPS = `float monument = 0.0;
+#if defined(VERTEXCOLOR) && !defined(CITYKIT)
+    monument = duskDoor(vColor.a);
+#endif`;
 
 /** After the facade's own functions: the light of the shop fronts. */
 export const DUSK_WALL_GLSL = /* glsl */ `

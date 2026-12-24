@@ -1,7 +1,7 @@
 import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
-import { DUSK_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
+import { DOOR_KEEPS, DUSK_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { SURFACE_GLSL } from "./toon-surface";
@@ -347,7 +347,7 @@ void main(void) {
     float up = duskUp(vUV, n);
 #else
     float up = 0.0;
-    float monument = 0.0;
+    ${DOOR_KEEPS}
 #endif
     vec2 sky = duskLight(up, monument);
     lit = ambientColor * sky.x + sunColor * moon * sky.y;

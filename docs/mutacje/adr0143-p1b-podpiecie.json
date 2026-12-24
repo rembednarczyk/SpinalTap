@@ -5,7 +5,9 @@
   "packages/engine/test/dusk-calm.test.ts",
   "packages/engine/test/city-look-wiring.test.ts",
   "packages/engine/test/monument-light.test.ts",
-  "packages/engine/test/dusk-roof.test.ts"
+  "packages/engine/test/dusk-roof.test.ts",
+  "packages/engine/test/door-light.test.ts",
+  "packages/engine/test/dusk-look.test.ts"
  ],
  "mutacje": [
   {
@@ -125,6 +127,48 @@
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "this.room !== null || ",
    "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak bez mroku",
+   "plik": "packages/engine/src/renderer/mapcity/door-light.ts",
+   "tekst": "if (!lit) return;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak na szybie i lampce",
+   "plik": "packages/engine/src/renderer/mapcity/door-light.ts",
+   "tekst": "if (sink.colors[i] === 1) ",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak na wszystkim przed nimi",
+   "plik": "packages/engine/src/renderer/mapcity/door-light.ts",
+   "tekst": "const from = sink.vertexCount;",
+   "zamiana": "const from = 0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak w dół",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "export const DOOR_MARK = 0.9;",
+   "zamiana": "export const DOOR_MARK = 0.68;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: znak w górę",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "export const DOOR_MARK = 0.9;",
+   "zamiana": "export const DOOR_MARK = 0.99;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "drzwi: bez światła w shaderze",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "    monument = duskDoor(vColor.a);",
+   "zamiana": "    monument = 0.0;",
    "oczekiwanie": "pada"
   }
  ]
