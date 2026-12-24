@@ -1,6 +1,6 @@
 # ADR-0143 P3b-2: głębia nadbudów i kurtyny neonów jak w wizji (G-2089, G-2086)
 S=/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad
-Zasady: S/brief-rules.md. ADR: docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md („Nadbudowy 2077”). Gałąź `feat/adr0143-p3b2-glebia`, worktree /home/user/SpinalTap/.claude/worktrees/glebia od origin/main, START PO SCALENIU P1b.
+Zasady: S/brief-rules.md. Karta liczb: S/karta-wizji.md. ADR: docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md („Nadbudowy 2077”). Gałąź `feat/adr0143-p3b2-glebia`, worktree /home/user/SpinalTap/.claude/worktrees/glebia od origin/main, START PO SCALENIU P1b.
 
 ## Cel (użytkownik, 24.12)
 „Nadbudowy i okna w nich chyba potrzebują tego samego efektu głębi który zyskały fasady - poprawny wzorzec widać na wizji a u nas trochę jak płytka tekstura. Zgoda, że kurtyny neonów powinny być gęstsze - trzymamy się referencji wizji”.
@@ -19,9 +19,9 @@ Wzór obrazu: S/gen22/nadbudowy/wzor-uzytkownika.png. Porównanie z dzisiejszą 
 5. Z G-2087 to, co leży w tych samych plikach (pomarańczowa kapsuła zza wazonu, lampa Jarzma, sześć mutacji testów). Reszta zostaje dla P3a-3.
 
 ## Warunki przyjęcia
-1. Niezależna ocena „głębia okien nadbudów” i „głębia i sylwetka” co najmniej 7/10 obok wzoru użytkownika, noc w deszczu i dzień, z ulicy, z 20 m i z dachu naprzeciw. Osobno: okno nadbudowy i okno fasady w jednym kadrze mają wyglądać jak z jednej gry.
+1. Niezależna ocena „głębia okien nadbudów” i „głębia i sylwetka” cel 8/10, najmniej 7/10 obok wzoru użytkownika, noc w deszczu i dzień, z ulicy, z 20 m i z dachu naprzeciw. Osobno: okno nadbudowy i okno fasady w jednym kadrze mają wyglądać jak z jednej gry.
 2. Paralaksa zmierzona: dwa kadry z przesunięciem oka o 0,5 m; punkt na tylnej ścianie pokoju przesuwa się względem ramy tak jak na fasadzie. Test po obu stronach progu.
-3. Kurtyny: ocena co najmniej 7/10 obok wzoru; szczyty Koi i Fali odsłonięte z 20 m i 50 m nie gorzej niż w #2072.
+3. Kurtyny: cel 8/10, najmniej 7/10 obok wzoru; szczyty Koi i Fali odsłonięte z 20 m i 50 m nie gorzej niż w #2072.
 4. Zero nowych wywołań rysowania, przebiegów, tekstur i modeli. Wierzchołki w dzisiejszym limicie testu miasta (bliski zapas był ok. 299: bilans przed i po). Limitów nie podnosimy. Koszt shadera na `high` podany.
 5. Migotanie w ruchu nie większe niż dziś; przejście bliskie/dalekie bez skoku.
 6. Bez parametru `?look=elewacje` 0 różnych pikseli. Złoty hash, sim, kolizje, `rise` i 5 m od zabytków bez zmian. Telefon (`medium`) ma głębię szyb, geometrię może mieć uboższą.

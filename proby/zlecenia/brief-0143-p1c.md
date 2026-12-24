@@ -2,6 +2,9 @@
 Zasady: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md. ADR-y tylko do odczytu: docs/adr/0084-woda-na-ulicach.md oraz /home/user/SpinalTap/.claude/worktrees/rejestr-1374/docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md (P1c, bramka zgodności z wizją).
 Start: po scaleniu P1, z najnowszego origin/main, wartość mokro w ?look=.
 
+## Zmiana 24.12 (użytkownik zgodził się na nowe przebiegi obrazu i gotowe liczby z wizji)
+Start po P1d-1 (farba). Buduj od razu drogę C z liczbami z S/karta-wizji.md (blok „zloz” w post.js) i sondą z 2b jako zapasem poza kadrem; dróg A i B nie porównuj, chyba że C nie spełni warunków. Odbicia wchodzą przed farbą. Cel oceny 8/10 obok S/wizja/shots, kadry prog, mega i zdobienia, z listą różnic. S = /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad.
+
 ## Cel
 Bruk i jezdnia odbijają to, co naprawdę stoi po drugiej stronie: witryny, okna, szyldy, lampiony, latarnie. Wzór: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/wizja/shots/pelna-moc-prog-pion.png (pionowe smugi witryn Koi) i pelna-moc-mega.png (ulica).
 

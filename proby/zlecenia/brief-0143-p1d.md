@@ -1,0 +1,25 @@
+# ADR-0143 P1d: farba, kolor, światło neonów i barwna mgła jak w wizji
+S=/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad
+Zasady: S/brief-rules.md. Karta liczb: S/karta-wizji.md (docs/plany/karta-wizji.md). Kod wizji: S/wizja/src/variants/pelna-moc/{post,swiatlo,gl,materialy}.js. Wzór: S/wizja/shots/pelna-moc-{zdobienia,prog,dachy,mega}.png, kadry gry S/pm/lib.mjs (`KADRY`). START PO SCALENIU P1b.
+
+## Cel (użytkownik, 24.12)
+„aby trzymać się poziomu referencji” i zgoda „na wszystkie trzy”: nowe przebiegi obrazu są dozwolone, etap farby, mgły i koloru wchodzi do planu, Brama Krakowska po ukończeniu wzorcowego fragmentu ulicy. „Liczby mamy już w kodzie także powinno iść szybciej”: przenosisz wzory i liczby, nie projektujesz od nowa.
+
+## Dwa PR-y, w tej kolejności
+**P1d-1, farba i kolor** (gałąź `feat/adr0143-p1d-farba`, worktree /home/user/SpinalTap/.claude/worktrees/farba): filtr farby i krzywa koloru jako część `farba` w `CityLook` i `?look=` (także w `full`). Farba przed tuszem, tusz zostaje ostry na wierzchu. Postacie, broń, napisy, HUD i skaner czyste. Paleta dzielnic i mrok P1b zostają: krzywa koloru wizji ma dać kontrast i odcień cieni, a nie jasność.
+**P1d-2, światło neonów i mgła** (gałąź `feat/adr0143-p1d-swiatlo`, worktree /home/user/SpinalTap/.claude/worktrees/swiatlo): siatka barwnego światła z prawdziwych źródeł mapy (szyldy, lampiony, witryny, latarnie, kurtyny), zasłaniana budynkami, używana na ścianach, bruku i w mgle; para łapie kolor szyldów. Obejmuje P5 z ADR-u. Gra przesuwa się po mieście, więc siatka idzie za graczem kawałkami bez zacięcia i skoku koloru: najpierw porównaj co najmniej dwie drogi (kafle wypalone przy budowie mapy; liczenie na bieżąco w porcjach) z pamięcią i czasem, zapisz wybór. Światło zgaszone (dzień, wyłączony szyld, zniszczona lampa) znika też z siatki.
+
+## Warunki przyjęcia (każdy PR)
+0. Postacie zostają nasze (użytkownik, 24.12): farba omija je co do piksela, kształt, tekstury i cieniowanie bez zmian. W P1d-2 barwne światło na postaciach jest osobnym przełącznikiem, domyślnie wyłączonym, z arkuszem Seki pod różowym, turkusowym i żółtym szyldem dla użytkownika.
+1. Arkusz wizja | przed | po z czterech tych samych kadrów, noc w deszczu, plus dzień i dwie inne dzielnice. Niezależna ocena pisze listę różnic z wizją; cel 8/10 w każdej cesze swojego etapu na fragmencie od kliniki do Neon Koi.
+2. Udział cieni 55-65% nocą z P1b zostaje (tolerancja 3 pkt), kontrast sylwetek Seki, przeciwnika, policjanta i drzwi z 5, 15 i 30 m nie niższy niż po P1b.
+3. Ruch: brak pływania plam farby po ekranie przy marszu i obrocie większego niż w dzisiejszej grze (pomiar jak w P1), brak pasów i skoków w mgle.
+4. Koszt dla high, medium i low osobno: przebiegi, wywołania, pamięć, czas GPU i procesora w S/pm narzędziach. Telefon (`low`) dostaje najtańszą wersję, która zachowuje odcień; w opisie, co można ująć najpierw, gdy telefon nie wyrobi. Budżetów w tools/perf-budgets.json nie zmieniasz bez pomiaru i mojej zgody.
+5. Bez parametru 0 różnych pikseli. Wnętrza i klinika czytelne. Miejsca pamięci bez nowego neonu. Złoty hash i sim bez zmian. Ograniczenie błysków (`FlashLimiter`) i opcja mniejszych efektów działają dalej.
+6. Progi i mutacje z obu stron, dowód, że testy padają bez zmiany.
+
+## Kolizje
+P3b-2 (mapcity/superstructure, canyon-signs, toon-rooms) idzie równolegle: tych plików nie ruszasz. P1c (mokra ulica) idzie po P1d-1 i korzysta z tego samego łańcucha przebiegów: zostaw w nim miejsce na odbicia przed farbą.
+
+## Oddanie
+S/pm/p1d/{farba,swiatlo}/ark.png i raport.md, PR: S/pr-p1d-1.md i S/pr-p1d-2.md bez nagłówka z tytułem, pliki w changelog.d. Mało dysku: po zdjęciach usuń swój dist.
