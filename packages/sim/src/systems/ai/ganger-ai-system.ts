@@ -7,6 +7,7 @@ import { inCreationOrder } from "../../world/ordering";
 import { incapacitated } from "../../world/takedown";
 import { atCarDoor, onCallCrew } from "../../world/police-crew";
 import { followSchedule } from "../../world/schedule";
+import { SEARCH_PERIOD, SEARCH_SWEEP, looksOnTheSpot, sweepAnew, sweepOnTheSpot } from "../../world/look-around";
 import { LEVEL_GAP } from "../../world/nav";
 import { worldTimeScale } from "../ability-system";
 import { SIM_HZ } from "../../step-rate";
@@ -20,6 +21,7 @@ import { MELEE_REACH_Y, attack, faceTowards } from "./ganger-fight";
 import { punchesBareHanded } from "../../world/bare-fists";
 import { burstShot, sidestep } from "./ganger-tactic";
 import { spreadOut, takeToken } from "./ganger-tokens";
+import { Taunt } from "./ganger-taunt";
 import { easeCover, fightFromCover, holdsCover, offBalance, seekCover } from "./ganger-cover";
 import { type AwarenessState } from "@seki/core";
 import {
@@ -53,16 +55,14 @@ const WATCH_PERIOD = 8;
 /** Further than this off its route's point a patrolling guard walks back by the level's ways (m). */
 const ROUTE_REJOIN = 2;
 
-/** Looking around at the lead: the facing sweeps this far either side, once per `SEARCH_PERIOD`. */
-const SEARCH_SWEEP = 1.4;
-const SEARCH_PERIOD = 3;
-
 /** The blackboard the tree's conditions and actions read. Rebound to the current entity each step. */
 class GangerAgent {
   ctx: SimContext | null = null;
   self: Ganger | null = null;
   /** Local time scale (the player's overdrive slows gangers down). */
   timeScale = 1;
+  /** Seconds this step took off its search (`track`). */
+  searched = 0;
   seen: Perception = { player: null, distance: Infinity, visible: false, glimpsed: false };
   target: VictimPerception = NO_VICTIM;
   /** Presentation memory only: the warning cue fires once per ganger, it never feeds back into the state. */
@@ -74,6 +74,12 @@ class GangerAgent {
   /** Presentation memory (ADR-0089 stage 6): it was reloading last step, and the tick of its last call. */
   wasReloading = false;
   barkAt = -Infinity;
+  /** The thug's challenge (ADR-0125 4b2b2). */
+  readonly taunt: Taunt;
+
+  constructor(fighting: boolean) {
+    this.taunt = new Taunt(fighting);
+  }
 
   /**
    * A gunner's call in a fight (ADR-0089 stage 6: reloading, moving round her), heard within
@@ -88,6 +94,17 @@ class GangerAgent {
 
   HasLead = (): boolean => !!this.self?.ai.lastKnown;
 
+  /**
+   * Looks around where it stands, told of no way to look (a shot heard, a hit, G-2066): about the way
+   * it faced. Half seeing her, it keeps its eyes on her, as one at its post does (`HoldPosition`).
+   */
+  private lookOnTheSpot(self: Ganger): void {
+    if ((self.ai.suspicion ?? 0) > 0 && this.seen.glimpsed && this.seen.player) {
+      faceTowards(this, this.seen.player);
+      sweepAnew(self);
+    } else sweepOnTheSpot(self, this.searched);
+  }
+
   /** Walks to the lead and looks around there; the search running out sends it back to its post. */
   Investigate = (): State => {
     const { self, ctx } = this;
@@ -97,6 +114,10 @@ class GangerAgent {
     if (self.ai.keepsFloor && (self.ai.search ?? 0) <= 0 && Math.abs(lead.y - self.position.y) >= LEVEL_GAP) self.ai.search = SEARCH_SECONDS;
     if ((self.ai.search ?? 0) > 0) {
       self.velocity = { x: 0, y: 0, z: 0 };
+      if (looksOnTheSpot(self)) {
+        this.lookOnTheSpot(self);
+        return State.SUCCEEDED;
+      }
       // Looks around, centred on the way it came (from its post towards the lead).
       const home = self.ai.home;
       const base = Math.atan2(lead.x - home.x, lead.z - home.z);
@@ -193,6 +214,7 @@ class GangerAgent {
     const tracking = seen.visible || (self.ai.lost ?? 0) <= TRACK_GRACE || !self.ai.lastKnown;
     // Out of its reach or out of its sight a moment, a gunner takes a cover point in its band from her (ADR-0089 stage 7a).
     if (tracking && seekCover(this, seen.player)) return this.FightFromCover();
+    if (this.taunt.step(this, seen)) return State.SUCCEEDED;
     const goal = tracking ? seen.player.position : (self.ai.lastKnown ?? seen.player.position);
     this.walk.pursueTo(goal);
     if (tracking) faceTowards(this, seen.player);
@@ -262,10 +284,10 @@ interface Brain {
 }
 
 /** The ganger's tree and blackboard, created on first sight. */
-const brainOf = (trees: Map<EntityId, Brain>, id: EntityId): Brain => {
+const brainOf = (trees: Map<EntityId, Brain>, { id, ai }: Ganger): Brain => {
   let brain = trees.get(id);
   if (!brain) {
-    const agent = new GangerAgent();
+    const agent = new GangerAgent(ai.alerted);
     brain = { agent, tree: new BehaviourTree(GANGER_TREE, agent as unknown as Agent) };
     trees.set(id, brain);
   }
@@ -282,12 +304,15 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
   agent.seen = seen;
   agent.target = target;
   agent.timeScale = timeScale;
+  agent.taunt.follow(g);
   if (g.combatant) g.combatant.engaged = false;
   const m = g.melee;
   if (offBalance(m)) {
     const knock = knockbackVelocity(g);
     g.velocity = { x: knock.x, y: 0, z: knock.z };
     if (g.combatant) g.combatant.engaged = m.stagger === 0;
+    // Looking around on the spot waits with the tree: swept no further, its seconds are given back (G-2069).
+    if (looksOnTheSpot(g)) g.ai.search = (g.ai.search ?? 0) + agent.searched;
     agent.walk.walking = false;
     agent.walk.checkProgress();
     return;
@@ -332,9 +357,9 @@ export const createGangerAiSystem = (): System => {
           g.ai.sees = false;
           continue;
         }
-        const brain = brainOf(trees, g.id);
+        const brain = brainOf(trees, g);
         const seen = perceivePlayer(ctx, g, player, { reputation, heat }, timeScale);
-        track(ctx, g, player, seen.visible, ctx.dt * timeScale);
+        brain.agent.searched = track(ctx, g, player, seen.visible, ctx.dt * timeScale);
         const victim = g.ai.victim ? (victims.get(g.ai.victim) ?? null) : null;
         think(ctx, g, brain, seen, victim ? perceiveVictim(ctx, g, victim) : NO_VICTIM, timeScale);
       }

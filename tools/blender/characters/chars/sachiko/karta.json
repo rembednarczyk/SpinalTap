@@ -1,0 +1,26 @@
+{
+ "adr": "ADR-0132, etap E3c",
+ "o_pliku": "Karta samego ciała: głowa, twarz i strój dojdą w swoich etapach.",
+ "id": "sachiko",
+ "imie": "Sachiko",
+ "rola": "Prowadzi kiosk przy deptaku.",
+ "wiek": {
+  "lata": 54,
+  "zrodlo": "propozycja etapu E3c; żaden tekst gry nie podaje wieku ani wymiarów"
+ },
+ "cialo": {
+  "szablon": "base-female.vrm",
+  "preset": "kobieca",
+  "ubranie": "podstawowe",
+  "opis": "Średniego wzrostu, pełna, szerokie biodra.",
+  "wymiary": {
+   "wzrost": 162,
+   "masa": 70,
+   "biodra": 106,
+   "pochylenie": 8,
+   "barki": 36.5,
+   "talia": 72
+  },
+  "zrodlo": "propozycja E3c do oceny na arkuszu; zakresy: karta.py"
+ }
+}

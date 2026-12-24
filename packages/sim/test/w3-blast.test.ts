@@ -1,6 +1,8 @@
-import { DIFFICULTY_PRESETS, type DifficultyPresetId, type DomainState, type SaveSnapshot, type Vec3, contractTag } from "@seki/core";
+import { DIFFICULTY_PRESETS, type DifficultyPresetId, type DomainState, type SaveSnapshot, type Vec3, WEAR_PER_HIT, type W3StationId, blastDamageAt, contractTag } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, Simulation, W3_CORE_BLIND_SPOT, W3_STATION_SPOTS, stateHash, w3 } from "../src";
+import { stationChargeAt } from "../src/content/tessen-w3";
+import { chestOf } from "../src/world/hitscan";
 import { gangerAt, plac } from "./corpse-scenes";
 import { run, teleportPlayer } from "./helpers";
 import { crimes, record } from "./strike-helpers";
@@ -15,7 +17,7 @@ const byS2 = (m: number): Vec3 => w3(W3_STATION_SPOTS.S2.x, 0, W3_STATION_SPOTS.
 /** Out of the hall in the east yard, before Tessen's eyes. */
 const YARD = w3(2585, 0, 415);
 
-type Blast = { sim: Simulation; blow: (steps?: number) => void };
+type Blast = { sim: Simulation; blow: (steps?: number, charges?: readonly W3StationId[]) => void };
 
 /** The loud way with one charge on S2, the job's guards dead; `blow` lights it off, `steps` pass. She stands at `at`. */
 const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): Blast => {
@@ -31,13 +33,19 @@ const charged = (at: Vec3, patch: (d: DomainState) => DomainState = (d) => d): B
   sim.step();
   return {
     sim,
-    blow: (steps = 60) => {
+    blow: (steps = 60, charges = ["S2"]) => {
       const holder = (sim as unknown as { holder: { domain: DomainState } }).holder;
       const d = patch(holder.domain);
-      holder.domain = { ...d, contracts: { ...d.contracts, active: { ...d.contracts.active!, route: "loud", charges: ["S2"], fuseTick: sim.tick } } };
+      holder.domain = { ...d, contracts: { ...d.contracts, active: { ...d.contracts.active!, route: "loud", charges, fuseTick: sim.tick } } };
       run(sim, steps);
     },
   };
+};
+
+/** Half way from S1 to S2, on the aisle: in clear line of both. */
+const between = (): Vec3 => {
+  const { S1, S2 } = W3_STATION_SPOTS;
+  return { x: (S1.x + S2.x) / 2, y: S1.y, z: (S1.z + S2.z) / 2 + 0.4 };
 };
 
 /** The hall's worker nearest to the charge, with `hp` left. */
@@ -80,6 +88,47 @@ describe("her charge is a crime as her shot is (G-1966)", () => {
       loaded.step();
       expect(stateHash(loaded.snapshot(null, "t", "")), `step ${i}`).toBe(stateHash(sim.snapshot(null, "t", "")));
     }
+  });
+
+  it("a worker in reach of two charges that go off together takes both blasts and is one assault (G-2025)", () => {
+    const deed = (hp: number, charges: readonly W3StationId[]) => {
+      const { sim, blow } = charged(YARD);
+      const w = worker(sim, hp);
+      w.health = { current: hp, max: 200 };
+      w.position = between();
+      const seen = crimes(sim);
+      const dealt = record(sim, "DamageDealt");
+      const chest = chestOf(w);
+      // The dead are told of the step after the blast.
+      blow(2, charges);
+      const raw = charges.map((s) => {
+        const c = stationChargeAt(s);
+        return blastDamageAt(Math.hypot(chest.x - c.x, chest.y - c.y - 0.3, chest.z - c.z));
+      });
+      return { of: seen.filter((c) => c.victim === w.id).map((c) => c.crime), hits: dealt.filter((h) => h.targetId === w.id).map((h) => h.amount), raw, left: w.health.current };
+    };
+    const both = deed(200, ["S1", "S2"]);
+    expect(Math.min(...both.raw)).toBeGreaterThan(0);
+    // The rule of the damage as before: each charge its own, the whole of it their sum.
+    expect(both.hits).toEqual(both.raw);
+    expect(both.left).toBe(200 - both.raw[0]! - both.raw[1]!);
+    expect(both.of).toEqual(["assault"]);
+    // Wounded by the first and killed by the second: the assault and the murder of one deed.
+    expect(deed(both.raw[0]! + 1, ["S1", "S2"]).of).toEqual(["assault", "murder"]);
+    // The other charge alone is an assault too: whichever reaches first tells it.
+    expect(deed(200, ["S1"]).of).toEqual(["assault"]);
+    expect(deed(200, ["S2"]).of).toEqual(["assault"]);
+  });
+
+  it("two workers, each in reach of the two charges, are an assault each (G-2025)", () => {
+    const { sim, blow } = charged(YARD);
+    const w = worker(sim, 100);
+    w.position = between();
+    const other = [...sim.world].find((e) => e.staff && e.health && e.id !== w.id)!;
+    other.position = { ...between(), x: between().x + 0.8 };
+    const seen = crimes(sim);
+    blow(1, ["S1", "S2"]);
+    for (const e of [w, other]) expect(seen.filter((c) => c.victim === e.id).map((c) => c.crime)).toEqual(["assault"]);
   });
 
   it("a guard fighting her is neither", () => {
@@ -129,6 +178,24 @@ describe("her charge on herself (G-1967)", () => {
       expect(bare, level).toEqual({ hers: Math.round((raw - OWN) * share), his: raw });
       expect(clad, level).toEqual({ hers: Math.round((raw - OWN - VEST) * share), his: raw });
     }
+  });
+
+  it("wears the vest that weakened it by what a bullet does, once a charge; one it does not reach wears nothing (G-2025)", () => {
+    const worn = (at: Vec3, charges: readonly W3StationId[], perks: DomainState["progression"]["perks"] = {}) => {
+      const { sim, blow } = charged(at, (d) => {
+        const w = wearing(d, true);
+        return { ...w, progression: { ...w.progression, perks } };
+      });
+      const dealt = record(sim, "DamageDealt");
+      blow(1, charges);
+      const hits = dealt.filter((h) => h.targetId === sim.player()!.id).length;
+      return { hits, wear: 100 - sim.domain.inventory.items.find((i) => i.uid === "i9")!.condition! };
+    };
+    expect(worn(byS2(3), ["S2"])).toEqual({ hits: 1, wear: WEAR_PER_HIT });
+    expect(worn(between(), ["S1", "S2"])).toEqual({ hits: 2, wear: 2 * WEAR_PER_HIT });
+    expect(worn(byS2(12), ["S2"])).toEqual({ hits: 0, wear: 0 });
+    // Reinforced Seams halves it, as for a bullet (ADR-0059).
+    expect(worn(byS2(3), ["S2"], { tech_reinforced_seams: 1 })).toEqual({ hits: 1, wear: WEAR_PER_HIT / 2 });
   });
 
   it("a fall costs her the same at every level and in the vest", () => {

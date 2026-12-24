@@ -1,6 +1,6 @@
 import { type Rgba, hexColor } from "../../mesh-sink";
-import type { FrontColors } from "./family";
-import type { Front } from "./front";
+import { type FrontColors, STONE, scaled } from "./family";
+import { type Front, shaded } from "./front";
 import type { UpperGlass } from "./window-grid";
 
 /** What is built round the windows and along the wall of a front of 2077 (ADR-0143, P3a): frames, hoods, sills, pilasters, ribs and conduits. */
@@ -58,9 +58,9 @@ export const hood = (fr: Front, kind: Hood, u0: number, u1: number, y: number, c
   for (let k = 0; k + 1 < pts.length; k++) {
     const [[a, ya], [b, yb]] = [pts[k]!, pts[k + 1]!];
     // The field set back, the moulding along its edge out to the slab's.
-    fr.face([[a, foot, back], [b, foot, back], [b, foot + yb, back], [a, foot + ya, back]], [0, 0, 1], color);
+    fr.face([[a, foot, back], [b, foot, back], [b, foot + yb, back], [a, foot + ya, back]], [0, 0, 1], scaled(color, STONE));
     fr.face([[a, foot + ya, HOOD.out], [b, foot + yb, HOOD.out], [b, foot + yb + 0.09, HOOD.out], [a, foot + ya + 0.09, HOOD.out]], [0, 0, 1], color);
-    fr.face([[a, foot + ya, back], [b, foot + yb, back], [b, foot + yb, HOOD.out], [a, foot + ya, HOOD.out]], [(yb - ya) / (b - a), -1, 0], color);
+    fr.face([[a, foot + ya, back], [b, foot + yb, back], [b, foot + yb, HOOD.out], [a, foot + ya, HOOD.out]], [(yb - ya) / (b - a), -1, 0], shaded(color));
     fr.face([[a, foot + ya + 0.09, 0], [b, foot + yb + 0.09, 0], [b, foot + yb + 0.09, HOOD.out], [a, foot + ya + 0.09, HOOD.out]], [-(yb - ya) / (b - a), 1, 0], color);
   }
   fr.keep("hood", u0, u1, foot, foot + HOOD.rise + 0.09, 0, HOOD.out);
@@ -81,6 +81,16 @@ export const pilaster = (fr: Front, u0: number, u1: number, y0: number, y1: numb
   const mid = (u0 + u1) / 2;
   const dark: Rgba = [color[0] * 0.55, color[1] * 0.55, color[2] * 0.55, color[3]];
   fr.box("flute", mid - 0.045, mid + 0.045, y0 + 0.5, y1 - 0.55, 0.15, dark, { from: 0.14, faces: "" });
+};
+
+/** Where a corner pilaster stands beside a drainpipe a quarter of a metre from the wall's end (m). */
+const PAST_PIPE = 0.405;
+
+/** The stretch of a pilaster `2 * size` wide at an end of a wall: flush with the corner, or narrower beside the drainpipe that runs down there (`pipes`: metres along the wall). */
+export const cornerPilaster = (end: "a" | "b", length: number, size: number, pipes: readonly number[]): readonly [number, number] => {
+  const from = (u: number) => (end === "a" ? u : length - u);
+  const [near, wide] = pipes.some((u) => from(u) < 1) ? [PAST_PIPE, 0.9 * size] : [0.06, 2 * size];
+  return end === "a" ? [near, near + wide] : [length - near - wide, length - near];
 };
 
 /** Half a rib's width (m): thinner ones flickered from across the street. */

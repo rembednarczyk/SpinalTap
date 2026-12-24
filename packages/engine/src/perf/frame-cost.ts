@@ -1,4 +1,5 @@
 import type { Engine, Scene } from "../babylon";
+import { DRAW_PARTS, type FrameWork, WorkSplit, workOf } from "./frame-work";
 import { type GlWork, GlWatch, type WatchedGl } from "./gl-watch";
 import { GpuTimer, type TimerGl } from "./gpu-timer";
 
@@ -15,6 +16,8 @@ export interface FrameRecord extends GlWork {
   /** Of it the simulation's steps (`step`) and the scene's drawing calls. */
   readonly step: number;
   readonly draw: number;
+  /** All of `cpu` by part. */
+  readonly work: FrameWork;
 }
 
 export interface FrameCostDeps {
@@ -23,6 +26,8 @@ export interface FrameCostDeps {
   /** The engine's WebGL2 context, null without one (WebGL1, tests): no work counted, no card's time. */
   readonly gl: (WatchedGl & TimerGl) | null;
   readonly clock: () => number;
+  /** Runs what it is given after the page's work the frame left behind: the HUD's components draw themselves there (`queueMicrotask`). */
+  readonly after: (run: () => void) => void;
   readonly onFrame: (frame: FrameRecord) => void;
   /** The card's time of a frame, a few frames late. */
   readonly onGpu: (ms: number) => void;
@@ -32,36 +37,39 @@ const NO_WORK: GlWork = { programs: 0, names: [], buffers: 0, bufferBytes: 0, te
 
 /** Where each frame's time goes (ADR-0079 E3b, `?koszt=`): the processor's parts, the card's time where given, the new GL objects. */
 export class FrameCost {
-  private readonly watch: GlWatch | null;
+  /** Who runs what of the processor's time; its `watch` names the parts. */
+  readonly split: WorkSplit;
+  private readonly glWork: GlWatch | null;
   private readonly gpu: GpuTimer;
   private last: number | null = null;
-  private turn = 0;
-  private drawFrom = 0;
   private drew = false;
-  private cpu = 0;
+  /** Of the frame's turns before this one. */
+  private before = 0;
   private longest = 0;
-  private stepped = 0;
-  private draw = 0;
 
   constructor(private readonly deps: FrameCostDeps) {
     const { engine, scene, gl, clock } = deps;
-    this.watch = gl ? new GlWatch(gl) : null;
+    this.split = new WorkSplit(clock);
+    this.glWork = gl ? new GlWatch(gl) : null;
     this.gpu = new GpuTimer(gl, deps.onGpu);
-    this.turn = clock();
     engine.onBeginFrameObservable.add(() => {
-      this.turn = clock();
+      this.split.begin();
       this.gpu.poll();
     });
     scene.onBeforeRenderObservable.add(() => {
-      this.drawFrom = clock();
+      this.split.enter("image");
       this.gpu.begin();
     });
     scene.onAfterRenderObservable.add(() => {
       this.gpu.end();
-      this.draw += clock() - this.drawFrom;
+      this.split.leave();
       this.drew = true;
     });
-    engine.onEndFrameObservable.add(() => this.ended(clock()));
+    engine.onEndFrameObservable.add(() => {
+      const at = clock();
+      this.split.enter("hud");
+      deps.after(() => this.ended(at));
+    });
   }
 
   get gpuAvailable(): boolean {
@@ -70,24 +78,28 @@ export class FrameCost {
 
   /** Runs a step of the simulation and counts its time. */
   step(run: () => void): void {
-    const from = this.deps.clock();
+    this.split.enter("step");
     run();
-    this.stepped += this.deps.clock() - from;
+    this.split.leave();
   }
 
-  /** The page was out of sight: the time to its next frame is no frame's. */
+  /** The page was out of sight, or held by the measurement itself: the time to its next frame is no frame's. */
   skip(): void {
     this.last = null;
   }
 
-  private ended(now: number): void {
-    this.cpu += now - this.turn;
-    this.longest = Math.max(this.longest, now - this.turn);
+  /** The turn whose drawing was done `at` is over. */
+  private ended(at: number): void {
+    this.split.end();
+    const cpu = this.split.total;
+    this.longest = Math.max(this.longest, cpu - this.before);
+    this.before = cpu;
     if (!this.drew) return;
-    const work = this.watch?.take() ?? NO_WORK;
-    if (this.last !== null) this.deps.onFrame({ at: now, ms: now - this.last, cpu: this.cpu, turn: this.longest, step: this.stepped, draw: this.draw, ...work });
-    this.last = now;
+    const work = this.split.take();
+    const gl = this.glWork?.take() ?? NO_WORK;
+    if (this.last !== null) this.deps.onFrame({ at, ms: at - this.last, cpu, turn: this.longest, step: work.step, draw: workOf(work, DRAW_PARTS), work, ...gl });
+    this.last = at;
     this.drew = false;
-    this.cpu = this.longest = this.stepped = this.draw = 0;
+    this.before = this.longest = 0;
   }
 }

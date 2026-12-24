@@ -1,4 +1,4 @@
-import { GAME_SECONDS_PER_REAL_SECOND, type Vec3, hm } from "@seki/core";
+import { type EnemyTypeId, GAME_SECONDS_PER_REAL_SECOND, type Vec3, hm } from "@seki/core";
 import type { ScheduleDef } from "../world/components";
 import type { ActorDef } from "./builders";
 import { BRAMOWA_POST } from "./brama-detail";
@@ -103,7 +103,7 @@ const POSTS = {
 } as const;
 
 /** A patrol at its post, facing as the post does: the walls read on first use of the place or the yaw (ADR-0115 B3b3b). */
-const ganger = (key: string, post: { readonly at: Vec3; readonly yaw: number }): ActorDef => ({
+const ganger = (key: string, post: { readonly at: Vec3; readonly yaw: number }, enemy?: EnemyTypeId): ActorDef => ({
   kind: "ganger",
   spawn: {
     key,
@@ -114,10 +114,12 @@ const ganger = (key: string, post: { readonly at: Vec3; readonly yaw: number }):
     tag: null,
   },
   territory: "rynek",
+  ...(enemy ? { enemy } : {}),
 });
 
 export const KANAL_PATROL_ACTORS: readonly ActorDef[] = [
-  ganger("hebi-rynek", { at: ground(...(RYNEK_LOOP[0] as [number, number])), yaw: Math.PI / 2 }),
+  // The Rynek's thug (ADR-0125 4b2b2): the one who walks round the Trybunał all day and night.
+  ganger("hebi-rynek", { at: ground(...(RYNEK_LOOP[0] as [number, number])), yaw: Math.PI / 2 }, "hebi_thug"),
   ganger("hebi-grodzka", POSTS.grodzka),
   ganger("hebi-bramowa", POSTS.bramowa),
   ganger("hebi-rynek-noc", POSTS.rynek),

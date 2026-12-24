@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DIFFICULTY_MAX, DIFFICULTY_PRESETS, type DifficultyProfile, type DomainState, type EnemyTypeId, type GarmentId, type ItemInstance } from "@seki/core";
-import { DASH_COOLDOWN, SIM_DT, Simulation, deviceEntity, gangerEntity, type Entity } from "../src";
+import { DASH_COOLDOWN, SEARCH_SECONDS, SIM_DT, Simulation, deviceEntity, gangerEntity, type Entity } from "../src";
 import { isEnforcer } from "../src/world/disguise";
 import { sniperEntity } from "../src/world/factory";
+import { lookAround } from "../src/world/look-around";
 import { collect, input, run, streetSim } from "./helpers";
 
 const ticks = (seconds: number) => Math.ceil(seconds / SIM_DT - 1e-9);
@@ -67,6 +68,34 @@ describe("disguises (ADR-0033)", () => {
     run(sim, ticks(8));
     expect(g2.ai!.alerted).toBe(false);
     expect(g2.ai!.suspicion ?? 0).toBe(0);
+  });
+
+  it("a guard looking round at another's shot does not stare at a colleague, and is done in its time (G-2066)", () => {
+    const sim = simWearing("tessen_uniform");
+    holster(sim);
+    const g = watcher(sim, "tessen_guard", "c9-g1");
+    lookAround(g);
+    let away = 0;
+    for (let i = 0; i < ticks(SEARCH_SECONDS + 0.1); i++) {
+      sim.step();
+      away = Math.max(away, Math.abs(g.yaw - Math.PI));
+    }
+    expect(away).toBeGreaterThan(1.3);
+    expect(g.ai).toMatchObject({ alerted: false, lastKnown: null });
+  });
+
+  it("a guard on its way to a lead goes on there past her in its uniform at another's shot (G-2068)", () => {
+    const sim = simWearing("tessen_uniform");
+    holster(sim);
+    const g = watcher(sim, "tessen_guard", "c9-g1");
+    const lead = { ...g.position, x: g.position.x + 5 };
+    Object.assign(g.ai!, { lastKnown: lead, search: 0 });
+    for (let i = 0; i < ticks(5) && (g.ai!.search ?? 0) <= 0; i++) {
+      lookAround(g);
+      sim.step();
+    }
+    expect(Math.hypot(g.position.x - lead.x, g.position.z - lead.z)).toBeLessThan(1.5);
+    expect(g.ai).toMatchObject({ alerted: false, lastKnown: lead, search: SEARCH_SECONDS });
   });
 
   it("a drawn weapon is a forbidden act: anyone's suspicion fills and the disguise is blown", () => {
