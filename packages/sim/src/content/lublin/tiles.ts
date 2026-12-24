@@ -228,7 +228,7 @@ export class MapTileStream {
     const { registry, traffic } = this.held;
     const content = registry.wanted(at.x, at.z);
     const out = new Set([...content, ...registry.tilesOfChunks(at.chunks ?? [])].filter((id) => !registry.has(id)));
-    for (const id of traffic.ring.wanted(at.x, at.z, content)) if (!traffic.has(id)) out.add(id);
+    for (const id of traffic.wanted(at.x, at.z, content)) if (!traffic.has(id)) out.add(id);
     return registry.index.tiles.filter((t) => out.has(t.id)).map((t) => t.id);
   }
 
@@ -295,7 +295,7 @@ export class MapTileStream {
     const chunks = registry.tilesOfChunks(at.chunks ?? []);
     if (!("x" in at)) return this.hold(chunks);
     const content = [...new Set([...registry.wanted(at.x, at.z), ...chunks])];
-    return this.hold([...new Set([...content, ...traffic.ring.wanted(at.x, at.z, content)])]);
+    return this.hold([...new Set([...content, ...traffic.wanted(at.x, at.z, content)])]);
   }
 
   /** The tiles in memory, in the index's order: those with their content in and those with their traffic's layer in (the browser's memory check, ADR-0115 B3c8d3). */
