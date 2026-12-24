@@ -419,8 +419,8 @@
     {
       "nazwa": "osłona: stopy zostają w powietrzu",
       "plik": "packages/engine/src/renderer/clips/body-pose.ts",
-      "tekst": "if (low > 0) plantFeet(rig, under, Math.min(1, low));",
-      "zamiana": "void plantFeet, low, under;",
+      "tekst": "plantFeet(rig, under, Math.min(1, low));",
+      "zamiana": "void plantFeet, under;",
       "testy": [
         "packages/engine/test/held-stance.test.ts"
       ]
