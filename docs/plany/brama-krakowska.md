@@ -9,7 +9,7 @@ u = metry wzdłuż ściany, y = wysokość świata (bruk ok. y 1). Plansze: gał
 | koral #f29a80 | 41 | 22 / 15 |
 | srebro #8fa6d8 | 50 | 17 / 11 |
 
-**Rekomendacja: koral.** Mocniej odcina się od nieba, jest z planszy B.
+**Wybór użytkownika, 24.12: koral #f29a80** („Belki koralowe”). Mocniej odcina się od nieba, jest z planszy B. Srebro odpada.
 
 **Wysokość: y 29,5** (28,5 m nad brukiem), jak na planszy B. Kurator zgadza się pod warunkiem testu 6. Zmiana kontrastu hełmu bez różowego LED, deszcz / sucho: (467,5; −30) −11% / −8%, (468; −37,5) −7% / −5%, (474; −65) −2% / −2%. Latarnia hełmu zostaje praktycznie wolna.
 
