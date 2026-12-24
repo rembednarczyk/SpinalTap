@@ -1,3 +1,4 @@
 - feat/adr0132-e3e-ubrania: 4506b4d8ef4c0e06e07af31495ac8601398e1584, 42292 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
-- feat/adr0125-4b2b2-osilek: 5138a8801acf8d81c1e85c3011c14af966e92d7a, 31552 B, odtworzenie: git fetch <plik> feat/adr0125-4b2b2-osilek:feat/adr0125-4b2b2-osilek
+- feat/adr0143-p3b-nadbudowy: c7c8531f0164529b5705332cc9791d6ffd25b860, 81825 B, odtworzenie: git fetch <plik> feat/adr0143-p3b-nadbudowy:feat/adr0143-p3b-nadbudowy
 - fix/stopy-na-ziemi: ac4b0b9a8b8fd8737622b88ea0ae51627b833b3a, 41404 B, odtworzenie: git fetch <plik> fix/stopy-na-ziemi:fix/stopy-na-ziemi
+- fix/g2068-trop-seki: 5087d998e5807b3935052b47e5604efb8ffc91fa, 12569 B, odtworzenie: git fetch <plik> fix/g2068-trop-seki:fix/g2068-trop-seki

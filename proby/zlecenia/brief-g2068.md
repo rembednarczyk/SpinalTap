@@ -10,4 +10,4 @@ Przy okazji uzupełnij testy z kontroli #2063: wahanie w spowolnionym czasie, al
 ## Bramki
 pnpm dowod, mutacje w docs/mutacje/g2068-trop-seki.json w obie strony, raz pnpm gates. Złotego hasha nie zmieniaj; jeśli się rusza, podaj w raporcie stary, nowy i zdarzenie, które go rusza. changelog.d po polsku. PR: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-g2068.md bez nagłówka z tytułem, pierwsza linia „Naprawia: G-2068, G-2069”. Raport do 1500 znaków.
 ## Kolizje
-Brak wspólnych plików z pracami w toku (osiłek: fale Hebi w packages/sim/src/content i ai; jeśli dotyka ganger-ai-system.ts, zmiany małe).
+PR #2066 (osiłek) zmienia ganger-ai-system.ts i dodaje ganger-taunt.ts: zmiany w tym pliku małe.
