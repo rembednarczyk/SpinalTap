@@ -13,11 +13,11 @@ import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan
 import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
 import type { PropSlot } from "../src/renderer/mapcity/facade-props";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
-import { superEnvelope } from "../src/renderer/mapcity/superstructure";
+import { planNearSuper, superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { superDesignOf } from "../src/renderer/mapcity/superstructure/assigned";
 import { BIG_DISH_ROOF, planFarVertical, streetSide } from "../src/renderer/mapcity/vertical-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
-import { houses, swapped } from "./superstructure-kinds";
+import { built, houses, swapped } from "./superstructure-kinds";
 
 /**
  * The clinic's cell with the fronts of 2077 (ADR-0143, P3a) as the game builds it: they are planned once, with its far
@@ -83,6 +83,14 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
       const top = (s: MeshSink) => new Set(Array.from({ length: s.vertexCount }, (_, i) => [0, 1, 2].map((k) => s.positions[i * 3 + k]!.toFixed(3)).join()));
       const kept = top(far[0]!);
       expect([...top(tiers)].filter((p) => kept.has(p)), d.id).toEqual([]);
+    }
+  });
+
+  it("are the whole of it near on a computer and the plain one on a phone", () => {
+    for (const h of houses()) for (const [lite, level] of [[false, "full"], [true, "medium"]] as const) {
+      const sink = new MeshSink();
+      expect(planNearSuper(sink, h.f, lite)).toBe(true);
+      expect(sink.vertexCount, `${h.d.id} ${level}`).toBe(built(h, level).solid.vertexCount);
     }
   });
 
