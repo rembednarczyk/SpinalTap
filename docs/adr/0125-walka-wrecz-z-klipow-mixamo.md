@@ -1,6 +1,6 @@
 # ADR-0125: Walka wręcz z klipów Mixamo (pięści na slocie 3)
 
-Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w main (#2028), 4b2b1 i 4b2c zbudowane (23.12), zostaje 4b2b2. Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
+Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1788, 3b i 3c #1799, 4a #1964, 4b1 #1974). Etap 4b2a (obraz nowych ruchów) w main (#2028), 4b2b1 i 4b2c zbudowane (23.12), 4b2b2 zbudowany (24.12). Dotyczy ADR-0019 (broń biała, blok, parowanie), ADR-0015 (sloty broni), ADR-0090 (klipy Mixamo, narzędzie `tools/animations`). Decyzja użytkownika z 16.12 w `docs/decyzje.md`. Plan reszty: „Dane do budowy (22.12)”.
 
 ## Kontekst
 - Użytkownik dał 19 klipów walki Mixamo (`/root/mixamo/combat`, poza repo) i prosi: walka wręcz z tych animacji, domyślnie na trzecim slocie broni, dopóki Seki nie znajdzie i nie założy broni białej; pozostałe klipy dopasować do istniejących zdarzeń albo utworzyć brakujące. Dopisek: „Fight Idle” jako postawa bojowa („immersja”).
@@ -38,7 +38,7 @@ Status: Przyjęty (16.12), etapy 1–4b1 w main (1 #1768, 2 #1778, 3a #1781 i #1
 | Knee Jabs To Uppercut | ciężki cios z przytrzymania (`MeleeSwing.move` = `heavy`) | 4b2a |
 | Knee Kick Lead, Roundhouse Kick, Flying Kick | kopnięcie w sprincie, kopnięcie NPC, kopnięcie w powietrzu (`move` = `kick`) | 4b2a |
 | Stealth Assassination, Getting Up | obezwładnienie od tyłu (`takedown`, rola `held` chwytu), wstawanie z brzucha po przebudzeniu (`rising`) | 3c |
-| Taunt | prowokacja NPC przed bijatyką (w tabeli od 4b2b1, bez użycia) | 4b2b2 |
+| Taunt | zaczepka osiłka Hebi przed bijatyką | 4b2b2 |
 | Pivot | obrót w gardzie (pięści, obrót w miejscu) | 3 |
 | standing idle (Pro Melee Axe) | postawa z dobytą pałką albo ostrzem | 2 |
 | standing block idle (Pro Melee Axe) | garda bronią białą (`guard`) | 2 |
@@ -89,19 +89,17 @@ Tylko obraz: symulacja, zapis i złoty hash bez zmian.
 6. **G-1366.** Podbródek przyjęty gra tylko, gdy ogłuszenie przyszło z tym trafieniem (pkt 1). Ragdoll kończy powalenie (pkt 3). O klipie śmierci decyduje, jak daleko w powaleniu postać była ostatnio widziana żywa (pkt 4). Pkt 2 (wczytanie) czeka na podbicie wersji zapisu.
 7. **Postawy na ziemi (G-2035, G-2051, G-2052, 23.12).** Mężczyźni stoją w klipach zwróconych do przodu, a biodra klipów stania są liczone od pozy stojącej (`hipsFrom: "stand"`). Niższa stopa stoi na ziemi po wszystkich warstwach (`clips/ground.ts`), a klip całego ciała i postawa walki zajmują miejsce klipu stania, zamiast się z nim sumować. Pięściarz stoi bokiem, klatka 39-51 stopni od celu, głowa na nim. Kucając z postawy, biodra idą od jej wysokości do pełnego kucnięcia razem z kucaniem, a różnicę długości nóg biorą kolana (`crouchStance`), więc postać nie podskakuje. Za niską osłoną (ADR-0129) klipy są obrócone tak, że klatka patrzy na osłonę, głowa patrzy przed siebie, biodra są na wysokości pełnego kucnięcia, a stopy leżą płasko na ziemi (`plantFeet`, a `levelToes` zadziera palce w kostce o pochylenie podudzia, bo stopa modelu jest na nim sztywna). Z karabinem klip stania skręca klatkę najwyżej o 0,5 rad ponad skręt chwytu. Cios przerwany ogłuszeniem gaśnie z ostatniej pozy (`cut-blow.ts`): 0,1 s, dłużej tylko, gdy staw szedłby szybciej niż 8,4 m/s (strzelec i kopnięcie do 0,18 s). Tabela ciała po obu PR-ach +16,6 KB, palce 14 975 B po gzip.
 
+## Etap 4b2b2: osiłek w trzech miejscach i zaczepka (24.12)
+1. **Miejsca.** `hebi-car-wash-yard-2`, `hebi-bus-station-2` (`thug` w `TERRITORY_GROUPS`) i `hebi-rynek`, patrol chodzący po Rynku całą dobę. Liczba osób bez zmian (28).
+2. **Zaczepka** (`ganger-taunt.ts`). Osiłek w drodze do graczki, 2-6 m od niej i widząc ją, staje na 1,5 s (`TAUNT_TIME`). Kończy ją zranienie (cios albo strzał), jego garda, ogłuszenie i jego własny cios, gdy graczka wejdzie w zasięg. Jedna na walkę; następna walka (po porzuceniu pościgu) ma własną. Pamięć jest w AI, nie w zapisie: kto po wczytaniu już walczy, zaczepki nie powtarza, a przerwana w jej trakcie nie wraca.
+3. **Obraz** (`taunt-clip.ts`). Kontrakt renderera bez zmian: prezenter wysyła istniejący efekt `talk`, a NPC, który mówi z podniesionymi pięściami, gra „Taunt” (pięści schodzą, głowa kręci). Gaśnie w 0,3 s, po ogłuszeniu z ostatniej pozy (`cut-blow.ts`). Zatrzymany z biegu przechodzi z ostatniej pozy (bez tego kostka skakała do 61 cm w klatce). Stopa 0-1,5 cm, staw do 15 cm na klatkę.
+4. **Trudność.** Rynek, poziom 1, ziarna 1-5, bez gardy: mediana straty 26 PŻ przy ciosie co 0,7 s i 13 przy ciosie co 0,35 s. Przy ciosie co 1 s 91 PŻ i dwie przegrane z pięciu, a z gardą na jego zamach 35. Złoty hash bez zmian.
+
 ## Dane do budowy (22.12)
 
 ### Stan na main
-- `hebi_thug` jest w `core/src/items/enemies.ts:66` i ma nazwę w skanerze, ale nie stoi nigdzie na mapie. `NpcReaction` to `warn`, `flee`, `reload`, `flank` (`domain-events.ts:328`), bez zaczepki.
 - Etap 4b2a jest w main (#2028, 22.12), z kontraktem opisanym niżej.
 - Ruchy graczki i kopnięcie NPC mają własny obraz (etap 4b2a wyżej).
-
-### Etapy, które zostały
-| Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików |
-|---|---|---|---|---|
-| 4b2b2 | osiłek w trzech miejscach i zaczepka „Taunt” | M | zrobione (wyżej, p. 7) | `core/src/events`, `sim/src/content/territory-groups.ts`, `sim/src/content/kanal-patrols.ts`, `sim/src/systems/ai`, `app/src/presenters`, `i18n/{pl,en}` |
-
-Klip „Taunt” jest już w tabeli, więc 4b2b2 nie potrzebuje plików źródłowych.
 
 ### Wartości
 | Wartość | Liczba | Źródło |
@@ -137,5 +135,5 @@ Klip „Taunt” jest już w tabeli, więc 4b2b2 nie potrzebuje plików źródł
 
 ### Czego nie wiadomo
 - Czy kopnięcie w sprincie wygląda dobrze w FPP przy polu widzenia telefonu: zrzuty 4b2a, potem użytkownik w grze.
-- Czy osiłek 90 PŻ na Rynku nie jest za trudny na poziomie 1: pomiar w 4b2b2, próg to mediana straty w walce do 60 PŻ na ziarnach 1–5.
+- Czy osiłek na Rynku nie jest za trudny dla gracza, który bije rzadziej niż co 0,7 s i nie używa gardy (91 PŻ przy ciosie co 1 s): gra użytkownika.
 - Pojedynek na pięści (gang odpuszcza, gdy graczka pokona osiłka bez broni) to pomysł bez decyzji użytkownika, poza etapami.

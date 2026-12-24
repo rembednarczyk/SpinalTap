@@ -10,6 +10,7 @@ import { UPRIGHT, fightFrame, fightWeight, layFight, mostAt, npcBlowClip, strike
 import { footUnder, standOn } from "./ground";
 import { poseLeg } from "./leg-pose";
 import { layPose, rotationOf } from "./pose-lay";
+import { endTaunt } from "./taunt-clip";
 
 /*
  * The blows outside the combo and the sidestep dodge from Mixamo clips (ADR-0125 4b2a). The heavy
@@ -93,6 +94,7 @@ export const takeMoves = (rig: CharacterRig, t: Transform): void => {
   if (dodge && !taken(t)) dodges.set(rig, { t: dodge.t, side: dodges.get(rig)?.side ?? dodge.side });
   else dodges.delete(rig);
   if (endsSwing(t)) rig.swing = null;
+  if (taken(t)) endTaunt(rig);
 };
 
 /** Seconds a move takes to come in over the pose under it, and to give way at its end. */

@@ -45,6 +45,9 @@ export const startTaunt = (rig: CharacterRig, seconds: number): void => {
   }
 };
 
+/** Gone at once, as a swing the state of the body ends (`takeMoves`). */
+export const endTaunt = (rig: CharacterRig): void => void states.delete(rig);
+
 /** Is it taunting, or still coming back from it? */
 export const taunting = (rig: CharacterRig): boolean => states.has(rig);
 
