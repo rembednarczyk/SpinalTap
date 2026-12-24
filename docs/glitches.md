@@ -6102,13 +6102,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2068 Cudzy strzał albo cios zatrzymuje wroga, który szedł do ostatniej pozycji Seki
 - Ważność: S3 · Zasięg: walka z udziałem dwóch frakcji, wszyscy wrogowie z bronią
 - Opis: lookAround (packages/sim/src/world/look-around.ts) nadpisuje lastKnown własną pozycją wroga, więc idący za tropem Seki staje i rozgląda się u siebie. Zmierzone w kontroli G-2024, tak samo działa trafienie od obcego (G-1968). Propozycja (tryb nocny): wróg z tropem Seki idzie dalej, rozgląda się dopiero na miejscu.
-- Status: potwierdzone
+- Status: w PR #2068; wcześniej: potwierdzone
 - Pakiet właściciela: AI / NPC
 
 ### G-2069 Po każdym rozglądaniu się wróg zostaje obrócony o 3 stopnie w tę samą stronę
 - Ważność: S4 · Zasięg: wrogowie na posterunku bez wyznaczonego kierunku patrzenia
 - Opis: track() kasuje trop przed ostatnim krokiem wahania, zmierzone 2,000 -> 1,951 rad po jednym szukaniu (kontrola G-2024). Strażnik bez ai.watch nie wraca do pierwotnego kierunku, więc odchylenie się sumuje (z kodu, bez pomiaru). Przy okazji testy: wahanie w spowolnionym czasie, alarm kompana u Tessenu i Kagami, Math.ceil w sweepAnew.
-- Status: potwierdzone
+- Status: w PR #2068; wcześniej: potwierdzone
 - Pakiet właściciela: AI / NPC
 
 ### G-2070 Postać zatrzymana z biegu przeskakuje nogami w jednej klatce
@@ -6158,6 +6158,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar autora paczki G-2057, 24.12; tylny but ok. 6 cm nad ziemią także w klęku z karabinem. Miejsce: ground.ts i klipy nóg.
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+
+### G-2078 Wróg idący za tropem prosto na na wpół widzianą Seki często jej nie zauważa
+- Ważność: S3 · Zasięg: wrogowie przy tropie poza swoim posterunkiem
+- Opis: Kontrola G-2068, 24.12: Kagami z 9-13 m prosto na nią w 5 z 9 prób nie alarmuje przez 20 s, bez żadnego strzału. Rozglądając się u tropu nie trzyma na niej wzroku, a na posterunku trzyma (WatchPlayer).
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
+
+### G-2079 Po rozglądaniu wróg zostaje obrócony o 1,2-1,4 rad, gdy po drodze zobaczył Seki albo dostał nowy trop
+- Ważność: S4 · Zasięg: przyjazny wróg (WatchPlayer) i trop w miejscu, w którym stoi (giveLead)
+- Opis: Kontrola G-2069, 24.12: przyjazny wróg patrzący na Seki w trakcie szukania kończy 1,21-1,32 rad obok; giveLead w połowie wahania zeruje search bez domknięcia, 1,40 rad. Oba tak samo przed poprawką. Propozycja autora: zobaczenie Seki kończy szukanie. Test: mutacja bez warunku onTheSpot w track (ganger-perception.ts) przechodzi.
+- Status: potwierdzone
+- Pakiet właściciela: AI / NPC
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
