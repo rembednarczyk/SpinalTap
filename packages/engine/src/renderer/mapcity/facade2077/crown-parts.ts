@@ -1,6 +1,6 @@
 import { DRESS_FLAG, type Rgba, hexColor } from "../../mesh-sink";
 import type { FrontColors } from "./family";
-import type { Corner, Front } from "./front";
+import { type Corner, type Front, shaded } from "./front";
 
 /**
  * What the crowns of the fronts of 2077 are made of (ADR-0143, P3a-2): spikes, discs, tubes and gables over the eave. All
@@ -91,6 +91,8 @@ const BOLD_SPILL = { wide: 0.2, by: 0.4 } as const;
 export const gable = (e: Edge, u0: number, u1: number, y: number, high: number, bold = false): void => {
   const [neon, spill] = bold ? [BOLD_NEON, BOLD_SPILL] : [NEON, SPILL];
   const wall = bold ? washed(e.wall, e.colors.glow) : e.wall;
+  // The sun and the lamps catch a gable's sides and not its face: a bold one's, in stucco, showed past its neon as a pale ragged strip. In the face's own pink, in its shade, the two are one.
+  const side = bold ? shaded(wall) : e.colors.stucco;
   const { fr, colors } = e;
   const [mid, wide] = [(u0 + u1) / 2, u1 - u0];
   const pts = [...WAVE.map(([s, h]) => [mid - s * wide, y + h * high] as const), ...WAVE.slice(0, -1).reverse().map(([s, h]) => [mid + s * wide, y + h * high] as const)];
@@ -109,8 +111,7 @@ export const gable = (e: Edge, u0: number, u1: number, y: number, high: number, 
   }
   for (let i = 0; i + 1 < pts.length; i++) {
     const [[a, ya], [b, yb]] = [pts[i]!, pts[i + 1]!];
-    // In stucco a bold one's sides showed past its neon as a pale ragged strip, cream by day.
-    fr.face([[a, ya, BACK], [b, yb, BACK], [b, yb, FACE], [a, ya, FACE]], [ya - yb, b - a, 0], bold ? wall : colors.stucco);
+    fr.face([[a, ya, BACK], [b, yb, BACK], [b, yb, FACE], [a, ya, FACE]], [ya - yb, b - a, 0], side);
     if (b - a > 1e-6) {
       fr.face([[a, y, field], [b, y, field], [b, yb, field], [a, ya, field]], [0, 0, 1], wall);
       fr.keep("gable", a, b, y, Math.max(ya, yb), BACK, FACE);

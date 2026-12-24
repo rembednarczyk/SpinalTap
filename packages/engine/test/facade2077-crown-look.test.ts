@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FACE, LIFT, RIM_LIGHT, washed } from "../src/renderer/mapcity/facade2077/crown-parts";
 import { STONE, frontColors } from "../src/renderer/mapcity/facade2077/family";
-import type { Block } from "../src/renderer/mapcity/facade2077/front";
+import { type Block, shaded } from "../src/renderer/mapcity/facade2077/front";
 import { hexColor } from "../src/renderer/mesh-sink";
 import { type FrontCase, clinicCell } from "./facade2077-fixture";
 import { faces, find, front, luma, near } from "./facade2077-mesh";
@@ -46,14 +46,14 @@ describe("the colours of the crowns of 2077 (ADR-0143, P3a-2)", () => {
     }
   });
 
-  it("wash the sides of Neon Koi's gables in its pink with their faces, and leave the wave's own in stucco", () => {
+  it("keep the sides of Neon Koi's gables in the pink of their faces, in its shade, and leave the wave's own in stucco", () => {
     for (const [id, bold] of [["w66330644", true], ["w67499278", false]] as const) {
       const c = find(id);
       const { stucco, glow } = frontColors(c.f, c.d);
       // From the roof's edge to the gable's face, turned along the wall or up: the shoulders' spikes stand farther back.
       const sides = faces(c, near(c).sink).filter((f) => Math.abs(f.toward) < 0.01 && Math.max(...f.corners.map((p) => p.y)) > 1.2 && Math.max(...f.corners.map((p) => p.out)) > FACE - 0.005 && Math.min(...f.corners.map((p) => p.out)) < -0.29);
       expect(sides.length, id).toBeGreaterThan(20);
-      for (const f of sides) expect(same(f.color, bold ? washed(hexColor(c.f.style.plaster), glow) : stucco), id).toBe(true);
+      for (const f of sides) expect(same(f.color, bold ? shaded(washed(hexColor(c.f.style.plaster), glow)) : stucco), id).toBe(true);
     }
   });
 
@@ -128,8 +128,8 @@ describe("the colours of the crowns of 2077 (ADR-0143, P3a-2)", () => {
       expect(own).toHaveLength(4);
       for (const f of own) {
         expect(f.toward).toBeGreaterThan(0.2);
-        expect(luma(f.color)).toBeGreaterThan(0.25);
-        expect(luma(f.color)).toBeLessThan(0.45);
+        expect(luma(f.color)).toBeGreaterThan(0.4);
+        expect(luma(f.color)).toBeLessThan(0.55);
       }
     }
   });

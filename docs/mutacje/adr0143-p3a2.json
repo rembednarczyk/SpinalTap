@@ -1122,8 +1122,8 @@
   {
    "nazwa": "boki szczytów Koi w stiuku",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
-   "tekst": "bold ? wall : colors.stucco",
-   "zamiana": "colors.stucco",
+   "tekst": "bold ? shaded(wall) : e.colors.stucco",
+   "zamiana": "e.colors.stucco",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-crown-look.test.ts"
@@ -1132,8 +1132,8 @@
   {
    "nazwa": "boki szczytu Fali w tynku",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
-   "tekst": "bold ? wall : colors.stucco",
-   "zamiana": "wall",
+   "tekst": "bold ? shaded(wall) : e.colors.stucco",
+   "zamiana": "shaded(wall)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-crown-look.test.ts"
@@ -1142,8 +1142,8 @@
   {
    "nazwa": "spody turbin zgaszone",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
-   "tekst": "hexColor(\"#4a596e\", DRESS_FLAG.lit)",
-   "zamiana": "hexColor(\"#4a596e\")",
+   "tekst": "hexColor(\"#6c7aa8\", DRESS_FLAG.lit)",
+   "zamiana": "hexColor(\"#6c7aa8\")",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-crown-look.test.ts"
@@ -1162,7 +1162,7 @@
   {
    "nazwa": "spody turbin prawie czarne",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
-   "tekst": "hexColor(\"#4a596e\", DRESS_FLAG.lit)",
+   "tekst": "hexColor(\"#6c7aa8\", DRESS_FLAG.lit)",
    "zamiana": "hexColor(\"#252d37\", DRESS_FLAG.lit)",
    "oczekiwanie": "pada",
    "testy": [
@@ -1172,8 +1172,18 @@
   {
    "nazwa": "spody turbin jak lampy",
    "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-plant.ts",
-   "tekst": "hexColor(\"#4a596e\", DRESS_FLAG.lit)",
+   "tekst": "hexColor(\"#6c7aa8\", DRESS_FLAG.lit)",
    "zamiana": "hexColor(\"#dfe9f0\", DRESS_FLAG.lit)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/facade2077-crown-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "boki szczytów Koi bez cienia",
+   "plik": "packages/engine/src/renderer/mapcity/facade2077/crown-parts.ts",
+   "tekst": "bold ? shaded(wall) : e.colors.stucco",
+   "zamiana": "bold ? wall : e.colors.stucco",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/facade2077-crown-look.test.ts"
