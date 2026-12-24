@@ -124,3 +124,6 @@ Do ślepej oceny przygotuj osobny zestaw bez podpisów i klucz poza jego katalog
 Co powstało i gdzie; tabela pomiarów z niezdanymi na początku; czas każdej pozycji i wniosek, ile pozycji mieści się w jednej partii; stosunek trójkątów do rozpisu i bajty na trójkąt; co wygląda źle; czego nie sprawdzono (cieniowanie arkuszowe z ADR-0142, ubrania z E10, prawdziwy telefon).
 
 Uzupełnienie 23.12: rozmiar paczki gry na razie nie jest kryterium (użytkownik). Mierz go i zapisz, ale nie tnij szczegółu z jego powodu. Pamięć: obok T0 idzie próba KTX2 (brief-0076-ktx2.md), więc w tabeli pamięci podaj też wariant z obsadą ok. 75 MiB.
+
+## Dodatek 24.12: próba 3D Builds (decyzja użytkownika)
+Poza trzema pozycjami partii zbuduj w Blenderze jeszcze `lokiec-krazkowy` w jednym poziomie (seryjny) według karty z `K/katalog.json`, z osobnym czasem w `czas.json`. Wersję 3D Builds robi orkiestrator, nie autor partii: z tych samych wymiarów karty, eksport STL, potem ta sama droga do GLB. Wynik obu: arkusz obok siebie w rendererze gry (0,5 m, 3 m, 10 m, zgięcie 0/60/120°), trójkąty L0-L3, czas do pliku gotowego do gry. Ocenia osobny agent, który nie wie, która wersja jest skąd.

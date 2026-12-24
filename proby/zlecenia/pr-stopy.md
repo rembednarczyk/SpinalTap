@@ -25,7 +25,7 @@ Buty całej obsady stoją na podłodze, a przejścia między pozami nie szarpią
 
 ## Koszt
 
-Czas pozowania postaci (5 par biegów, mediana): -7,4% razem, od -18% (osłona) do +4,6% (klęk mężczyzny; klęk Seki -2,6%). Dodatkowe liczenie stóp z nawiązką zwróciło tańsze przeliczanie kości w `model-rig.ts`. Bez nowych przejść po siatce.
+Czas pozowania postaci razem: -7,4% u autora, -5,4% w niezależnej kontroli (6 par biegów, mediana). Sam klęk jest droższy: w kontroli +7,9% u mężczyzny i +6,1% u Seki, ok. 3 µs na postać. Dodatkowe liczenie stóp z nawiązką zwróciło tańsze przeliczanie kości w `model-rig.ts`. Bez nowych przejść po siatce.
 
 ## Na co patrzeć
 
@@ -37,10 +37,12 @@ Czas pozowania postaci (5 par biegów, mediana): -7,4% razem, od -18% (osłona) 
 - Test `cover-boots` sprawdza teraz płaski but niższej stopy, a wyższej palce na ziemi.
 - Za kierownicą, w upadku i w ragdollu `looseToes` oddaje stopy sztywne na goleni, żeby nie został skręt ze stania.
 - Poza zakresem: kolano klęczących wysokich postaci (Kaito) jest ok. 20 cm nad ziemią, bo wysokość kucania wynika z wysokości oczu w symulacji. Tak było też wcześniej.
+- W chodzie w kucki kostka zgina się do 59-61 stopni (wcześniej ok. 3, za to but tonął w podłodze). Na zrzutach wygląda naturalnie; wpis do rejestru.
 - Poza zakresem: w chodzie, gdy obie stopy są w podporze, but wisi 5-9 cm nad ziemią, bo klipy nóg nie niosą wysokości bioder. Tak było też wcześniej.
 
 ## Sprawdzone
 
+- Niezależna kontrola: osiem z ośmiu punktów przyjęte, ok. 3700 układów mierzonych na siatce butów obok main, w żadnym skok stawu nie wzrósł o ponad 10%.
 - `pnpm gates` zielone. Z 53 mutacji w `docs/mutacje/stopy.json` padają wszystkie poza jedną, która wydłuża tylko obliczenia. Automatyczne progi (0.5 i 3 razy) też padają.
 - Klęk całej obsady mierzony na siatce butów; zbliżenia Seki, Kaito i mężczyzny z szablonu ganger obejrzane w rendererze gry obok main.
 - Przed poprawką klęku: e2e `w3-cover` i `npr-perf` lokalnie: żadna migawka się nie zmieniła. W pierwszym przebiegu `npr-perf` parking P-2 przekroczył limit 90 s przy obciążonej maszynie, a trzy testy po nim nie ruszyły; powtórka tej grupy (10 testów) zielona.
