@@ -1,6 +1,6 @@
 """Tests of the garments sewn on the cast's bodies, read back from the files (ADR-0132 E3e); numpy, scipy, Pillow, Node; 10 to 25 min.
 
-    python3 -I tools/blender/garments/test/test_garments.py [Sewn|Poses]
+    python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]
 
 Each figure is built uncut and cut, one of them also as one mesh; `Poses` asks the game's standing, walking, running, sitting and crouching.
 """
@@ -20,6 +20,7 @@ import numpy as np  # noqa: E402
 
 import garmentcheck as gc  # noqa: E402
 import gcard  # noqa: E402
+import panels  # noqa: E402
 from bodies import in_clips  # noqa: E402
 
 CAST = 'kaito nobu oyaji tetsu sachiko tlum-tega tlum-wysoka ume'.split()
@@ -40,6 +41,8 @@ PLACED, COLLAR_CM = ('kieszen', 'listwa', 'guziki', 'klamra'), (-.5, 1.5)  # wha
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
           'fartuch.kieszen': 5.0, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
 # the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 4.6 (the sheet is cut out under it), 1.21, 1.27, 3.04, .89
+WAVE_MM = 3.3, 2.6  # how far a plain collar's lower edge bends at the back: of any figure and of half of them, measured 2.8 and 1.8; with each point set over the shirt by itself 5.0 and 3.7
+CORNER = .003  # metres the distance drawn near a corner differs from the true one at most
 SEWN = 6  # the least pairs of points a seam between two elements of a card has: measured 7, the front and a sleeve; a sleeve set off by 2 mm has none
 CLOTHED, HANDS, NAMED = 9500, 2126, 20000  # ADR-0132, "Wartości"
 FRAMES = {'stanie': 6, 'chod': 16, 'bieg': 3, 'siad': 2, 'kucanie': 3}  # the frame of each clip the cut is looked at in
@@ -70,6 +73,22 @@ class Built(unittest.TestCase):
         jobs += [order('mori', out, '--baza', head, *more, **mori) for out, more in ((cls.cut['mori'], ()), (cls.whole['mori'], ('--bez-wyciec',)), (cls.one, ('--polaczone',)), (cls.again, ()))]
         with ProcessPoolExecutor(3) as pool:
             list(pool.map(run, jobs))
+
+
+class Corner(unittest.TestCase):
+    def test_the_stitches_of_two_edges_meet_in_a_corner_without_steps(self):
+        """In the big triangles by a corner of 10 cm of cloth the distance drawn is the distance from the nearer edge, also along the corner's fold."""
+        x, y = (g.ravel() for g in np.meshgrid([0, .012, .05, .1], [0, .025, .06, .1]))
+        p = np.column_stack([x, y, 0 * x])
+        cell = np.array([i * 4 + j for i in range(3) for j in range(3)])[:, None]
+        for name, ways in (('along', [(0, 1, 5), (0, 5, 4)]), ('across', [(0, 1, 4), (1, 5, 4)])):
+            t = np.concatenate([cell + way for way in ways])
+            e = panels.cut_out('kawalek', 'top', p, np.tile([0, 0, 1.0], (16, 1)), np.eye(16), t, np.ones(len(t), bool))
+            share = np.array([(i, j, 9 - i - j) for i in range(10) for j in range(10 - i)]) / 9
+            spots, drawn = (np.einsum('sk,tk...->ts...', share, v[e.t]).reshape(-1, *v.shape[1:]) for v in (e.p, e.edge))
+            x, y = spots[:, 0], spots[:, 1]
+            with self.subTest(name):
+                self.assertLess(np.abs(drawn - np.minimum(x, y))[np.hypot(x, y) < .028].max(), CORNER)
 
 
 class Sewn(Built):
@@ -133,6 +152,12 @@ class Sewn(Built):
             for part, share in gc.standing_out(body, PLACED).items():
                 with self.subTest(name, part=part):
                     self.assertGreater(share, .985 if part[1] in ('kieszen', 'listwa') else .9)  # a pocket: .99 and more, .974 with the shirt's bulge through it
+
+    def test_a_plain_collars_edge_does_not_wave(self):
+        waves = {name: gc.wave(gc.Ubrany(self.cut[name])) for name in CAST}
+        print('fala brzegu kołnierza, mm: ' + ', '.join(f'{k} {v:.1f}' for k, v in waves.items()))
+        self.assertLess(max(waves.values()), WAVE_MM[0])
+        self.assertLess(np.median(list(waves.values())), WAVE_MM[1])
 
     def test_the_small_elements_do_not_float_before_the_cloth(self):
         for name, path in self.whole.items():

@@ -332,6 +332,17 @@ def collar_off(body):
     return float(far.min()), float(far.max())
 
 
+def wave(body):
+    """How many millimetres the lower edge of the collar at the back, seen from behind, bends off a straight line within 12 mm to each side."""
+    t = body.t[body.piece == 'kolnierz']
+    x = body.p[np.unique(t)]
+    middle, half = (x.max(0) + x.min(0)) / 2, np.ptp(x[:, 0]) / 2 * 1.02
+    on = raster.shot(body.p, t[body.p[t][:, :, 2].mean(1) > middle[2] + .01], 180, middle, half, (400, 400))[0] >= 0
+    low = 399 - np.argmax(on[::-1, 80:320], axis=0)  # the outermost fifths turn away
+    g = int(.012 / half * 200)
+    return float(np.abs(low[:-2 * g] + low[2 * g:] - 2 * low[g:-g]).max() * half * 5)
+
+
 def over(body, points, cloth):
     """Metres from the triangles `cloth` out to each of the points, less than nought behind them."""
     k, share = nearest(body.p[points], body.p, cloth)

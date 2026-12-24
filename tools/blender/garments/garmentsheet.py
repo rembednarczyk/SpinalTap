@@ -26,7 +26,7 @@ from garmentcheck import HEAD, SHOES, SKIN, Ubrany, view  # noqa: E402
 
 CELL = 300
 PLAIN = str.maketrans('ąćęłńóśźż', 'acelnoszz')  # the picture library's own letters have no others
-FRAMES = ('stanie', 6, 35), ('chod', 8, 35), ('bieg', 0, 35), ('bieg', 3, 35), ('bieg', 7, 35), ('bieg', 8, 0), ('bieg', 8, 180), ('siad', 2, 35), ('siad', 2, 180), ('kucanie', 3, 0), ('kucanie', 3, 180)  # clip, frame, turn
+FRAMES = ('stanie', 6, 35), ('chod', 8, 35), ('bieg', 0, 35), ('bieg', 3, 35), ('bieg', 6, 0), ('bieg', 7, 35), ('bieg', 14, 0), ('bieg', 8, 180), ('siad', 2, 35), ('siad', 2, 180), ('kucanie', 3, 0), ('kucanie', 3, 180)  # clip, frame, turn
 
 
 def saved(rows, path):

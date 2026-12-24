@@ -14,7 +14,7 @@ from panels import Element, cut_out, four, lent, loops, placed, rims, sewn, spli
 import basewear  # noqa: E402  (panels.py has put characters/ on the path)
 import collar  # noqa: E402
 from bodywarp import ss  # noqa: E402
-from wearcut import Obrys, crossing, evened, normals  # noqa: E402
+from wearcut import crossing, evened, normals  # noqa: E402
 
 TUCK, UNDER_BELT, BLOUSE, HEM = .007, .030, .07, .026  # metres the shirt lies inside the trousers, the hem's least depth under their edge, the height in which it comes in, and the depth it is cut at once it hangs: the belt covers it whole
 FORK_HELD, FORK_WIDE = .35, .10  # the hips' share in the middle of the trousers' fork, and the metres to each side over which it ends: more tears the lap of a stout figure when she sits
