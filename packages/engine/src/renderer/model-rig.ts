@@ -6,6 +6,7 @@ import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
+import { toesUp } from "./toes-up";
 import type { ArmReach } from "./two-hand-grip";
 
 const IDENTITY = Matrix.Identity();
@@ -274,8 +275,9 @@ export class HumanoidRetarget {
       this.memo.delete(b.node);
     };
     for (const b of this.bones) drive(b, IDENTITY);
+    const toes = toesUp(this.rig);
     for (const f of this.feet) {
-      const up = this.rig.toesUp[f.side];
+      const up = toes[f.side];
       if (up !== 0) drive(f, Matrix.RotationX(up));
       else f.node.rotationQuaternion?.copyFrom(f.bind);
     }

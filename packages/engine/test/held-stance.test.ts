@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fullCrouchDrop } from "../src/renderer/character-animation";
 import { stepCover } from "../src/renderer/clips/cover-clips";
+import { toesUp } from "../src/renderer/toes-up";
 import { DT, type Figure, type Held, at, facing, figure, furthest, joints, tilt, toes } from "./stance-rig";
 
 /*
@@ -109,7 +110,7 @@ describe("hiding behind a low cover (ADR-0129, G-2035)", () => {
       expect(Math.abs(facing(f.rig, f.rig.head))).toBeLessThan(4);
       // A foot off the ground hangs its toes down to it, not through it.
       toes(f.rig).forEach((tip, k) => {
-        if (f.rig.toesUp[k]! > -0.01) return;
+        if (toesUp(f.rig)[k]! > -0.01) return;
         expect(tip.y).toBeGreaterThan(-0.01);
         expect(tip.y).toBeLessThan(0.05);
       });
@@ -138,8 +139,8 @@ describe("hiding behind a low cover (ADR-0129, G-2035)", () => {
       expect(furthest(now, was)).toBeLessThan(0.15);
       expect(Math.abs(f.foot())).toBeLessThan(0.02);
       // The toes turn on the ankles no faster than 10° a frame.
-      expect(Math.max(...f.rig.toesUp.map((a, k) => Math.abs(a - turned[k]!)))).toBeLessThan(0.175);
-      turned = [...f.rig.toesUp];
+      expect(Math.max(...toesUp(f.rig).map((a, k) => Math.abs(a - turned[k]!)))).toBeLessThan(0.175);
+      turned = [...toesUp(f.rig)];
       was = now;
     };
     hide(f, 1.5, look);

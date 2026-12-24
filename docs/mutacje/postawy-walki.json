@@ -563,8 +563,8 @@
     {
       "nazwa": "palce za osłoną sztywne na podudziu",
       "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "rig.toesUp[i] = w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
-      "zamiana": "void w, level, ankle, ground, TOE_AHEAD, i;",
+      "tekst": "return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "zamiana": "return void [w, level, ankle, TOE_AHEAD] ?? 0;",
       "testy": [
         "packages/engine/test/held-stance.test.ts",
         "packages/engine/test/cover-boots.test.ts"
@@ -573,8 +573,8 @@
     {
       "nazwa": "palce za osłoną zadarte do połowy",
       "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "rig.toesUp[i] = w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
-      "zamiana": "rig.toesUp[i] = 0.5 * w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "tekst": "return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "zamiana": "return 0.5 * w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
       "testy": [
         "packages/engine/test/cover-boots.test.ts"
       ]
@@ -582,8 +582,8 @@
     {
       "nazwa": "palce za osłoną zadarte za bardzo",
       "plik": "packages/engine/src/renderer/clips/ground.ts",
-      "tekst": "rig.toesUp[i] = w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
-      "zamiana": "rig.toesUp[i] = 1.5 * w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "tekst": "return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
+      "zamiana": "return 1.5 * w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);",
       "testy": [
         "packages/engine/test/cover-boots.test.ts"
       ]
@@ -627,8 +627,8 @@
     {
       "nazwa": "palce rigu zostają zadarte po osłonie",
       "plik": "packages/engine/src/renderer/character-animation.ts",
-      "tekst": "  rig.toesUp[0] = rig.toesUp[1] = 0;\n",
-      "zamiana": "",
+      "tekst": "  turnToes(rig, 0, 0);\n",
+      "zamiana": "  void turnToes;\n",
       "testy": [
         "packages/engine/test/cover-boots.test.ts"
       ]

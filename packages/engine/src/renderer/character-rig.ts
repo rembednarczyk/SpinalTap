@@ -32,12 +32,6 @@ export interface CharacterRig {
   headY?: number;
   /** What the fingers do, shown by an imported model (`finger-pose.ts`). */
   readonly hands: RigHands;
-  /**
-   * How far a dressed model's feet are turned at the ankles off their bind turn on the shins (radians about the shins' x, toes
-   * up negative; left, right), set anew each frame: 0 but where the toes would go into the ground (`levelToes`). The rig's own
-   * box shoes stay stiff.
-   */
-  readonly toesUp: [number, number];
   readonly meshes: Mesh[];
   /** A man's build, the procedural one's or the dressed model's: the walk and the idle are a man's (ADR-0090). */
   masculine?: boolean;

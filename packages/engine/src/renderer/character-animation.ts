@@ -4,6 +4,7 @@ import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
 import { type LadderRungs, reachForRungs } from "./ladder-hands";
 import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
+import { turnToes } from "./toes-up";
 import { beginReload, hurryReload, reloadReach } from "./reload-motion";
 import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
 import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
@@ -325,7 +326,7 @@ const poseBody = (rig: CharacterRig, { c, thigh, knee, lean, run, amount }: Gait
  */
 export const animateRig = (rig: CharacterRig, speed: number, dt: number, crouch = 0, combat: RigCombat = {}, motion: RigMotion = {}): void => {
   rig.time += motion.clock ?? dt;
-  rig.toesUp[0] = rig.toesUp[1] = 0;
+  turnToes(rig, 0, 0);
   if (rig.dying !== null) {
     rig.dying += dt;
     animateDeath(rig, rig.dying);

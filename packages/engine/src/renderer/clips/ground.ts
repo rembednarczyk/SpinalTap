@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import { CROUCH_LEAN, fullCrouchDrop } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
+import { turnToes } from "../toes-up";
 import { legLengths } from "./kneel-legs";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
@@ -84,20 +85,21 @@ const TOE_AHEAD = 0.2;
 
 /**
  * A foot is stiff on its shin, so under a shin leant ahead its toes go down through the ground the
- * ankle stands on (10 cm of a boot behind a low cover). Turns the toes up at the ankle (`rig.toesUp`),
+ * ankle stands on (10 cm of a boot behind a low cover). Turns the toes up at the ankle (`toesUp`),
  * `w` of the way: a foot on the ground lies flat on it, one off it hangs its toes no lower than it is up.
  */
 export const levelToes = (rig: CharacterRig, w: number): void => {
   const { thigh: long, shin: low, ankle: ground } = legLengths(rig);
   const turn = rotationOf(rig.body);
-  legsOf(rig).forEach(([thigh, knee], i) => {
+  const [left, right] = legsOf(rig).map(([thigh, knee]) => {
     const upper = turn.multiply(rotationOf(thigh));
     const lower = upper.multiply(rotationOf(knee));
     const y = (v: Vector3, r: Quaternion): number => v.applyRotationQuaternion(r).y;
     const ankle = rig.body.position.y + y(thigh.position.clone(), turn) + y(new Vector3(0, -long, 0), upper) + y(new Vector3(0, -low, 0), lower);
     const level = Math.atan2(y(Vector3.Forward(), lower), y(Vector3.Up(), lower));
-    rig.toesUp[i] = w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);
+    return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);
   });
+  turnToes(rig, left!, right!);
 };
 
 /** The crouch the figure is in before a stance goes over it. */
