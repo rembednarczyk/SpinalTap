@@ -1,5 +1,6 @@
 import { HEAVY_STAGGER } from "@seki/core";
 import { Quaternion, Vector3 } from "../../babylon";
+import { armLean } from "../arm-room";
 import type { CharacterRig } from "../character-rig";
 import { takeStagger } from "../fight-notes";
 import { layFingers } from "../finger-pose";
@@ -162,7 +163,8 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
   const t = rig.time + s.offset * clip.cycle;
   // A fight stance is laid over what stands under it: the idle leaves it, or its turn and lean go on top (G-2051).
   const stance = Math.max(fightWeight(rig), fightWeight(rig, false));
-  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w * (1 - stance), freeArms(rig), true);
+  const armsOut = armLean(rig, 0);
+  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w * (1 - stance), freeArms(rig), true, { armsOut });
   // Hurt, the injured stance over it as far as it is hurt; the hips' shift is the two mixed.
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
@@ -172,7 +174,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
     const f = { ...hurtAt, chest: Quaternion.Slerp(hurtAt.chest, bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance), head: Quaternion.Slerp(hurtAt.head, Quaternion.Identity(), stance) };
     x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true);
   }
-  if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true);
+  if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true, { armsOut });
   // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
   // hurt stance and the turn on the spot carried the gun 3.5-5° off the point with it (G-1610). The
   // head looks where the gun points; the legs stand as in the clip, not turned back with the torso (G-2035).

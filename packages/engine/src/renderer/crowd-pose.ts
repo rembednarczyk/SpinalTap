@@ -47,10 +47,11 @@ export interface PuppetPose extends ActivityJoints {
 
 const REST: ActivityJoints = {
   armLX: 0,
-  armLZ: 0.1,
+  // The left is -X: a negative turn leans it out, clear of the hips and the skirt (G-2011).
+  armLZ: -0.1,
   elbowL: -0.18,
   armRX: 0,
-  armRZ: -0.1,
+  armRZ: 0.1,
   elbowR: -0.18,
   legLX: 0,
   legRX: 0,

@@ -1,5 +1,6 @@
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
+import type { ArmsOut } from "./arm-room";
 import type { LadderRungs } from "./ladder-rungs";
 import type { ArmReach, TwoHandGrip } from "./two-hand-grip";
 
@@ -84,8 +85,10 @@ export interface CharacterRig {
   /** Seconds left of a stagger, and its full length; 0 when steady. */
   stagger: number;
   staggerTotal: number;
-  /** Arms hang slightly away from the body (radians around Z). */
+  /** How far the procedural figure's own arms hang away from the body (radians). */
   readonly armSpread: number;
+  /** How far the dressed model's free arms lean out, clear of its body and clothes (`arm-room.ts`, G-2011); unset: `armSpread`. */
+  armsOut?: ArmsOut | null;
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
   leftHold: readonly [number, number] | null;
   phase: number;

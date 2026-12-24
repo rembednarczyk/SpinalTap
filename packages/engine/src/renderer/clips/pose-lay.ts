@@ -12,24 +12,37 @@ import { RIG_LEG, poseLeg, swing, turnTowards } from "./leg-pose";
  */
 
 export const rotationOf = (node: CharacterRig["body"]): Quaternion => node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
+/** An arm hangs from here to here on: how far down its way from the shoulder to the hand goes. */
+const HANGS = { from: 0.6, full: 0.85 } as const;
+/** The hand against the upper arm and the forearm, which are as long as each other. */
+const HAND_LONG = 0.8;
 const dir = (a: readonly number[], i: number): Vector3 => new Vector3(a[i]!, a[i + 1]!, a[i + 2]!);
 
-/** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way. */
-const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number): void => {
+/** How much more the clip's arm (left at 0, right at 9) has to lean out for `out`: from the shoulder to the fingertips, as far as it hangs. */
+const leanLacking = (a: readonly number[], at: number, out: number): number => {
+  const [x, y, z] = [0, 1, 2].map((k) => a[at + k]! + a[at + 3 + k]! + HAND_LONG * a[at + 6 + k]!) as [number, number, number];
+  const long = Math.hypot(x, y, z) || 1;
+  const hangs = Math.min(1, Math.max(0, (-y / long - HANGS.from) / (HANGS.full - HANGS.from)));
+  return hangs * Math.max(0, out - Math.asin(((at === 0 ? -1 : 1) * x) / long));
+};
+
+/** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way; hanging, leant out at least `out` radians. */
+const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist: CharacterRig["wristL"], a: readonly number[], at: number, w: number, out: number): void => {
   if (w <= 0) return;
-  const upper = swing(dir(a, at));
+  let upper = swing(dir(a, at));
   const toUpper = Quaternion.Inverse(upper);
   const lower = swing(dir(a, at + 3).applyRotationQuaternion(toUpper));
   const hand = swing(dir(a, at + 6).applyRotationQuaternion(toUpper).applyRotationQuaternion(Quaternion.Inverse(lower)));
+  if (out > 0) upper = Quaternion.RotationAxis(Vector3.Forward(), (at === 0 ? -1 : 1) * leanLacking(a, at, out)).multiply(upper);
   turnTowards(arm, upper, w);
   turnTowards(elbow, lower, w);
   turnTowards(wrist, hand, w);
 };
 
 /** Both arms along the frame's, `left` and `right` of the way, and the hands' fingers with them (G-2017). */
-export const poseArms = (rig: CharacterRig, f: Pick<BodyFrame, "arms" | "fingers">, left: number, right: number): void => {
-  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, left);
-  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, right);
+export const poseArms = (rig: CharacterRig, f: Pick<BodyFrame, "arms" | "fingers">, left: number, right: number, out = 0): void => {
+  poseArm(rig.armL, rig.elbowL, rig.wristL, f.arms, 0, left, out);
+  poseArm(rig.armR, rig.elbowR, rig.wristR, f.arms, 9, right, out);
   layFingers(rig, f.fingers, left, right);
 };
 
@@ -73,6 +86,8 @@ export interface LayOptions {
    */
   readonly over?: { readonly body: Quaternion; readonly head: Quaternion };
   readonly hips?: "all" | "height";
+  /** Arms that hang lean out from the body at least this much (radians): the clip's figure has narrower hips and no skirt (G-2011). */
+  readonly armsOut?: number;
   readonly depth?: number;
 }
 
@@ -95,7 +110,7 @@ export const layPose = (rig: CharacterRig, f: BodyFrame, w: number, arms: readon
     poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, w * depth, unlean, 1);
     offToes(rig, w * depth);
   }
-  poseArms(rig, f, w * arms[0], w * arms[1]);
+  poseArms(rig, f, w * arms[0], w * arms[1], options.armsOut);
   return x;
 };
 

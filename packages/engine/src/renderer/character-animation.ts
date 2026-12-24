@@ -1,4 +1,5 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
+import { armLean, freeArm } from "./arm-room";
 import type { CharacterRig, Swing } from "./character-rig";
 import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
@@ -240,11 +241,13 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
     rig.armL.rotation.x = rig.leftHold[0];
     rig.elbowL.rotation.x = rig.leftHold[1];
   } else {
-    // Walking arms swing loose; running arms pump, bent at the elbow.
-    rig.armL.rotation.x = -swing * (0.6 + 0.5 * run);
-    rig.elbowL.rotation.x = -0.18 - Math.max(0, swing) * 0.4 * (1 - run) - 1.25 * run;
+    const { armX, elbowX } = freeArm(swing, run);
+    rig.armL.rotation.x = armX;
+    rig.elbowL.rotation.x = elbowX;
   }
-  rig.armL.rotation.z = rig.armSpread;
+  // The rig's left is -X: a negative turn about Z leans the left arm out.
+  const out = armLean(rig, run);
+  rig.armL.rotation.z = -out;
   if (rig.aiming && rig.melee) poseMeleeArms(rig, swing, dt, run, combat.guard ?? 0);
   else if (rig.aiming) {
     // A gunner whose magazine ran dry punches and kicks too (ADR-0125 4a).
@@ -252,9 +255,10 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
     if (rig.swing) hurryReload(rig, dt);
     poseWeaponArms(rig, swing, amount, dt, run, combat.aim ?? 0);
   } else {
-    rig.armR.rotation.x = swing * (0.6 + 0.5 * run);
-    rig.armR.rotation.z = -rig.armSpread;
-    rig.elbowR.rotation.x = -0.18 - Math.max(0, -swing) * 0.4 * (1 - run) - 1.25 * run;
+    const { armX, elbowX } = freeArm(-swing, run);
+    rig.armR.rotation.x = armX;
+    rig.armR.rotation.z = out;
+    rig.elbowR.rotation.x = elbowX;
   }
   // Arms hang and aim in world terms, so the lean is taken out of them too.
   rig.armL.rotation.x -= lean;
