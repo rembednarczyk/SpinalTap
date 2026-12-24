@@ -1,12 +1,14 @@
 {
-  "opis": "ADR-0079 E3b: przebieg ?koszt=; okna, zacięcia, percentyl, różnica do bazy, zapytania GPU, przełączniki, trzymany zegar",
+  "opis": "ADR-0079 E3b: przebieg ?koszt=; okna, zacięcia, percentyl, różnica do bazy, zapytania GPU, przełączniki, trzymany zegar; rozbicie na części, stała pętla",
   "testy": [
     "packages/app/test/city-cost.test.ts",
     "packages/app/test/boot-params.test.ts",
     "packages/engine/test/city-cost.test.ts",
     "packages/engine/test/frame-cost.test.ts",
     "packages/app/test/city-cost-limit.test.ts",
-    "packages/app/test/measure-panel.test.ts"
+    "packages/app/test/measure-panel.test.ts",
+    "packages/app/test/city-cost-work.test.ts",
+    "packages/engine/test/city-work.test.ts"
   ],
   "mutacje": [
     {
@@ -121,7 +123,7 @@
       "nazwa": "obroty bez rysowania poza procesorem",
       "plik": "packages/engine/src/perf/frame-cost.ts",
       "tekst": "    if (!this.drew) return;",
-      "zamiana": "    if (!this.drew) return void (this.cpu = 0);"
+      "zamiana": "    if (!this.drew) return void (this.split.take(), (this.before = 0));"
     },
     {
       "nazwa": "bufor geometrii rysuje się raz",
@@ -270,8 +272,8 @@
     {
       "nazwa": "najdłuższy obrót nie wraca do zera",
       "plik": "packages/engine/src/perf/frame-cost.ts",
-      "tekst": "this.cpu = this.longest = this.stepped",
-      "zamiana": "this.cpu = this.stepped"
+      "tekst": "this.before = this.longest = 0;",
+      "zamiana": "this.before = 0;"
     },
     {
       "nazwa": "przerwa liczona jako klatka",
@@ -446,6 +448,186 @@
       "plik": "packages/app/src/city-cost-report.ts",
       "tekst": "${ownRefresh(w, period, t)}",
       "zamiana": ""
+    },
+    {
+      "nazwa": "czas sprzed obrotu liczony drugi raz",
+      "plik": "packages/engine/src/perf/frame-cost.ts",
+      "tekst": "    this.before = cpu;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "HUD po klatce poza czasem procesora",
+      "plik": "packages/engine/src/perf/frame-cost.ts",
+      "tekst": "      this.split.enter(\"hud\");\n      deps.after(() => this.ended(at));",
+      "zamiana": "      this.ended(at);"
+    },
+    {
+      "nazwa": "HUD po klatce bez nazwy",
+      "plik": "packages/engine/src/perf/frame-cost.ts",
+      "tekst": "      this.split.enter(\"hud\");\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "części bez najgłębszej: wołający liczy też wywołane",
+      "plik": "packages/engine/src/perf/frame-work.ts",
+      "tekst": "    if (now === undefined) return;\n    this.count();",
+      "zamiana": "    if (now === undefined) return;"
+    },
+    {
+      "nazwa": "krok liczy części w sobie osobno",
+      "plik": "packages/engine/src/perf/frame-work.ts",
+      "tekst": "now === \"step\" ? now : part",
+      "zamiana": "part"
+    },
+    {
+      "nazwa": "licznik działa poza obrotem",
+      "plik": "packages/engine/src/perf/frame-work.ts",
+      "tekst": "    if (now === undefined) return;\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "czas między obrotami liczony stronie",
+      "plik": "packages/engine/src/perf/frame-work.ts",
+      "tekst": "    this.from = this.clock();\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "wyjątek nie zamyka części",
+      "plik": "packages/engine/src/perf/frame-work.ts",
+      "tekst": "      } finally {\n        this.leave();\n      }",
+      "zamiana": "      } finally {\n        void 0;\n      }"
+    },
+    {
+      "nazwa": "cień tylko z jednej mapy",
+      "plik": "packages/engine/src/renderer/trial/city-work.ts",
+      "tekst": " || target === shadow.movingTexture",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "poświata nie jest efektem",
+      "plik": "packages/engine/src/renderer/trial/city-work.ts",
+      "tekst": "target === stage.glow[\"_mainTexture\"] ? \"effects\" : null",
+      "zamiana": "null"
+    },
+    {
+      "nazwa": "składanie poświaty bez nazwy",
+      "plik": "packages/engine/src/renderer/trial/city-work.ts",
+      "tekst": "  split.watch(stage.glow, \"render\", () => \"effects\");\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "sprężyny w pozach",
+      "plik": "packages/engine/src/renderer/trial/city-work.ts",
+      "tekst": "  split.watch(SpringBones.prototype, \"update\", () => \"springs\");\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "pytanie do karty bez canDraw",
+      "plik": "packages/engine/src/renderer/trial/city-work.ts",
+      "tekst": "  split.watch(stage.pacer, \"canDraw\", () => \"ask\");\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "kafle bez pump",
+      "plik": "packages/app/src/city-cost.ts",
+      "tekst": "[\"ready\", \"pump\", \"stuck\"]",
+      "zamiana": "[\"ready\", \"stuck\"]"
+    },
+    {
+      "nazwa": "HUD bez projekcji",
+      "plik": "packages/app/src/city-cost.ts",
+      "tekst": "  split.watch(HudSync.prototype, \"frame\", () => \"hud\");\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "rozbicie razem z zacięciami",
+      "plik": "packages/app/src/city-cost-meter.ts",
+      "tekst": "meanWork(of.map((f) => f.work))",
+      "zamiana": "meanWork(this.frames.map((f) => f.work))"
+    },
+    {
+      "nazwa": "rozbicie ze wszystkich okien",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "(bases.length > 0 ? bases : windows).flatMap",
+      "zamiana": "windows.flatMap"
+    },
+    {
+      "nazwa": "korekta tempa odwrotnie",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "(cpu * first) / pace",
+      "zamiana": "(cpu * pace) / first"
+    },
+    {
+      "nazwa": "obroty pętli ×0,5",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "PACE_ROUNDS = 1_200_000",
+      "zamiana": "PACE_ROUNDS = 600_000"
+    },
+    {
+      "nazwa": "obroty pętli ×3",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "PACE_ROUNDS = 1_200_000",
+      "zamiana": "PACE_ROUNDS = 3_600_000"
+    },
+    {
+      "nazwa": "powtórzenia pętli ×0,5",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "PACE_RUNS = 15",
+      "zamiana": "PACE_RUNS = 8"
+    },
+    {
+      "nazwa": "powtórzenia pętli ×3",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "PACE_RUNS = 15",
+      "zamiana": "PACE_RUNS = 45"
+    },
+    {
+      "nazwa": "odrzucone powtórzenia ×0,5",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "PACE_SLOW = 5",
+      "zamiana": "PACE_SLOW = 2"
+    },
+    {
+      "nazwa": "odrzucone powtórzenia ×3",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "PACE_SLOW = 5",
+      "zamiana": "PACE_SLOW = 14"
+    },
+    {
+      "nazwa": "odrzucone najszybsze, nie najwolniejsze",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "slice(0, PACE_RUNS - PACE_SLOW)",
+      "zamiana": "slice(PACE_SLOW)"
+    },
+    {
+      "nazwa": "pętla nic nie liczy",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "    run();\n",
+      "zamiana": ""
+    },
+    {
+      "nazwa": "wywołania przy każdej bazie",
+      "plik": "packages/app/src/city-cost-report.ts",
+      "tekst": "i === 0 || w.variant !== \"base\"",
+      "zamiana": "true"
+    },
+    {
+      "nazwa": "dwie bazy pod rząd bez części",
+      "plik": "packages/app/src/city-cost-run.ts",
+      "tekst": "\"base\", \"simulation\", \"base\"]",
+      "zamiana": "\"simulation\", \"base\"]"
+    },
+    {
+      "nazwa": "obroty w wywołaniu ×0,5",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "CALL_ROUNDS = 1_000;",
+      "zamiana": "CALL_ROUNDS = 500;"
+    },
+    {
+      "nazwa": "obroty w wywołaniu ×3",
+      "plik": "packages/app/src/pace.ts",
+      "tekst": "CALL_ROUNDS = 1_000;",
+      "zamiana": "CALL_ROUNDS = 3_000;"
     }
   ]
 }
