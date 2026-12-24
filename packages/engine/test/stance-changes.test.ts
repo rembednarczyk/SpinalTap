@@ -135,6 +135,18 @@ describe("behind a cover", () => {
     expect(down).toBeGreaterThan(-10);
   });
 
+  it.each(["pistol", "rifle"] as const)("low, %s: he looks level over it, neither down nor up (G-2065)", (held) => {
+    let [up, down] = [-90, 90];
+    goes(held, [[1.5, 1, 1]], {
+      aim: 0,
+      look: (f, t) => {
+        if (t > 0.7) [up, down] = [Math.max(up, pitch(f)), Math.min(down, pitch(f))];
+      },
+    });
+    expect(up).toBeLessThan(5);
+    expect(down).toBeGreaterThan(-5);
+  });
+
   it.each([["hit", hit], ["staggered", stun]] as const)("%s in it, the feet stay on the ground (G-2063)", (_, act) => {
     for (const held of ["pistol", "rifle"] as const) goes(held, [[2.5, 1, 1]], { aim: 0, at: [1.5, act] });
     goes("pistol", [[2.5, 0]], { at: [1.5, act] });
