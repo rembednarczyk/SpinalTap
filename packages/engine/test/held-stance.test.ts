@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fullCrouchDrop } from "../src/renderer/character-animation";
 import { stepCover } from "../src/renderer/clips/cover-clips";
-import { DT, type Figure, type Held, at, facing, figure, furthest, joints, tilt } from "./stance-rig";
+import { DT, type Figure, type Held, at, facing, figure, furthest, joints, tilt, toes } from "./stance-rig";
 
 /*
  * A gun in the hands and not aimed: a guard on its round, a gunner of W-3 hiding behind its belt
@@ -77,6 +77,8 @@ describe("hiding behind a low cover (ADR-0129, G-2035)", () => {
       expect(Math.abs(facing(f.rig, f.rig.body) - (gun === "rifle" ? 11.5 : 0))).toBeLessThan(3);
       expect(Math.abs(facing(f.rig, f.rig.head))).toBeLessThan(3);
       expect(Math.abs(f.foot())).toBeLessThan(0.005);
+      // Both shoes flat: their tips went 11 and 13 cm into the floor.
+      for (const tip of toes(f.rig)) expect(Math.abs(tip.y)).toBeLessThan(0.01);
       expect(Math.abs(hips(f) - crouchedHips)).toBeLessThan(0.02);
       expect(at(f.rig, f.rig.head).y).toBeLessThan(crouchedHead);
       // Bent forward as in the clip, not upright.
@@ -91,13 +93,53 @@ describe("hiding behind a low cover (ADR-0129, G-2035)", () => {
     expect((Math.abs(Math.atan2(knees.x, knees.z)) * 180) / Math.PI).toBeLessThan(CHEST);
   });
 
+  it.each(FIGURES.flatMap(([who, i]) => GUNS.map((gun) => [who, i, gun] as const)))("%s in idle %s with a %s stands up out of it facing ahead, from the crouch's height", (who, i, gun) => {
+    const f = held(who, i, gun);
+    hide(f, 1.5);
+    const low = hips(f);
+    const hold = gun === "rifle" ? 11.5 : 0;
+    const chest: number[] = [];
+    const up: number[] = [];
+    let was = joints(f.rig);
+    // To where the clip eases off into standing.
+    for (let t = DT; t < 0.9; t += DT) {
+      step(f, t < EXIT ? 1 - t / EXIT : null, Math.max(0, 1 - t / CROUCH));
+      chest.push(facing(f.rig, f.rig.body) - hold);
+      up.push(hips(f) - low);
+      expect(Math.abs(facing(f.rig, f.rig.head))).toBeLessThan(4);
+      // A foot off the ground hangs its toes down to it, not through it.
+      toes(f.rig).forEach((tip, k) => {
+        if (f.rig.toesUp[k]! > -0.01) return;
+        expect(tip.y).toBeGreaterThan(-0.01);
+        expect(tip.y).toBeLessThan(0.05);
+      });
+      // The way in's last frame gives way to the way out's with no jump.
+      const now = joints(f.rig);
+      expect(furthest(now, was)).toBeLessThan(0.08);
+      was = now;
+    }
+    // Half way up the clip turns the chest 19° of its own, over the hold's.
+    expect(Math.min(...chest)).toBeGreaterThan(-3);
+    expect(Math.max(...chest)).toBeGreaterThan(15);
+    expect(Math.max(...chest)).toBeLessThan(22);
+    // The hips start where they hid, are 15 cm higher half a second in and all but up at the end.
+    const rose = (seconds: number): number => up[Math.round(seconds / DT) - 1]!;
+    expect(Math.abs(rose(0.2))).toBeLessThan(0.015);
+    expect(Math.abs(rose(0.5) - 0.147)).toBeLessThan(0.015);
+    expect(Math.abs(rose(0.85) - 0.31)).toBeLessThan(0.02);
+  });
+
   it.each(FIGURES)("%s in idle %s: on the way in and out a foot stays on the ground and no joint jumps", (who, i) => {
     const f = held(who, i, "rifle");
     let was = joints(f.rig);
+    let turned = [0, 0];
     const look = (): void => {
       const now = joints(f.rig);
       expect(furthest(now, was)).toBeLessThan(0.15);
       expect(Math.abs(f.foot())).toBeLessThan(0.02);
+      // The toes turn on the ankles no faster than 10° a frame.
+      expect(Math.max(...f.rig.toesUp.map((a, k) => Math.abs(a - turned[k]!)))).toBeLessThan(0.175);
+      turned = [...f.rig.toesUp];
       was = now;
     };
     hide(f, 1.5, look);

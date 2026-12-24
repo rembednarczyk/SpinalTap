@@ -253,7 +253,7 @@ const poseAir = (rig: CharacterRig, a: WholeClips["air"]): number => {
 /** A dodge roll (`roll-clips.ts`, ADR-0126): the whole body, its hips' height only; the arms that hold something keep it. */
 const poseRoll = (rig: CharacterRig, r: WholeClips["roll"]): number => (r ? layPose(rig, r.frame, r.w, freeArms(rig), false, { hips: "height" }) : 0);
 
-/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only. Behind a low one the hips are the crouch's, not the clip's, and its legs hung the feet 9-14 cm over the ground. */
+/** In cover (`cover-clips.ts`, ADR-0129): the way in or out, or the stance along a high wall; its hips' height only. Behind a low one the hips are the crouch's, not the clip's, and its legs hung the feet 9-14 cm over the ground; the feet stand flat on it. */
 const poseCover = (rig: CharacterRig, cover: WholeClips["cover"]): number => {
   const under = footUnder(rig);
   for (const c of cover) layPose(rig, c.frame, c.w, freeArms(rig), false, { hips: "height" });

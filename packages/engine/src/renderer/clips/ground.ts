@@ -84,24 +84,19 @@ const TOE_AHEAD = 0.2;
 
 /**
  * A foot is stiff on its shin, so under a shin leant ahead its toes go down through the ground the
- * ankle stands on (10 cm of a boot behind a low cover). Turns each foot's toes up at the ankle
- * (`rig.toesUp`) as far as brings them onto the ground, flat with the ankle on it, `w` of the way.
+ * ankle stands on (10 cm of a boot behind a low cover). Turns the toes up at the ankle (`rig.toesUp`),
+ * `w` of the way: a foot on the ground lies flat on it, one off it hangs its toes no lower than it is up.
  */
 export const levelToes = (rig: CharacterRig, w: number): void => {
   const { thigh: long, shin: low, ankle: ground } = legLengths(rig);
   const turn = rotationOf(rig.body);
-  const tip = new Vector3(0, -ground, TOE_AHEAD);
-  const across = Vector3.Cross(Vector3.Right(), tip);
   legsOf(rig).forEach(([thigh, knee], i) => {
     const upper = turn.multiply(rotationOf(thigh));
     const lower = upper.multiply(rotationOf(knee));
     const y = (v: Vector3, r: Quaternion): number => v.applyRotationQuaternion(r).y;
     const ankle = rig.body.position.y + y(thigh.position.clone(), turn) + y(new Vector3(0, -long, 0), upper) + y(new Vector3(0, -low, 0), lower);
-    // The tip under the ankle, turned by `a` about the shin's side: `reach` cos(a - `lowest`), over the ground within `free` of `up`.
-    const [along, aside] = [y(tip.clone(), lower), y(across.clone(), lower)];
-    const up = Math.atan2(aside, along);
-    const free = Math.acos(Math.max(-1, Math.min(1, -ankle / Math.hypot(along, aside))));
-    rig.toesUp[i] = w * Math.min(0, up + free);
+    const level = Math.atan2(y(Vector3.Forward(), lower), y(Vector3.Up(), lower));
+    rig.toesUp[i] = w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);
   });
 };
 

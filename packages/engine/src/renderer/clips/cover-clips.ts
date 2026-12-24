@@ -37,7 +37,7 @@ const states = new WeakMap<CharacterRig, CoverState>();
 
 /** Seconds the way in's clip takes to come in over the pose it starts from. */
 const IN = 0.12;
-/** Seconds the way out's clip takes to come in over the way in's last frame (their chests turn apart by some 45°). */
+/** Seconds the way out's clip takes to come in over the way in's last frame (both face ahead, but the two clips' crouches differ). */
 const SWAP = 0.25;
 /** Seconds before the end of the way out its clip eases off into standing. */
 const OUT = 0.3;

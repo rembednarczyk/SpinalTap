@@ -1,8 +1,9 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
-import { Scene, Vector3 } from "../src/babylon";
+import { Matrix, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildGanger, buildHeroine } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { legLengths } from "../src/renderer/clips/kneel-legs";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 import { figureSeed } from "../src/renderer/clips/pose-lay";
 import { LONG_GUN } from "../src/renderer/weapon-mount";
@@ -22,6 +23,12 @@ export const at = (r: CharacterRig, n: CharacterRig["wristR"], along: Vector3 = 
   return Vector3.TransformCoordinates(along, n.computeWorldMatrix(true));
 };
 export const ankles = (r: CharacterRig): [Vector3, Vector3] => [at(r, r.kneeL, shin(r.kneeL)), at(r, r.kneeR, shin(r.kneeR))];
+/** The shoes' tips, turned up at the ankles as the dressed model's feet are (`toesUp`): on the ground as the figure is built. */
+export const toes = (r: CharacterRig): [Vector3, Vector3] => {
+  const { shin: low, ankle } = legLengths(r);
+  const tip = (up: number): Vector3 => Vector3.TransformCoordinates(new Vector3(0, -ankle, 0.2), Matrix.RotationX(up)).add(new Vector3(0, -low, 0));
+  return [at(r, r.kneeL, tip(r.toesUp[0])), at(r, r.kneeR, tip(r.toesUp[1]))];
+};
 const lowest = (r: CharacterRig): number => Math.min(...ankles(r).map((a) => a.y));
 /** Where a node faces against the figure's front, degrees. */
 export const facing = (r: CharacterRig, n: CharacterRig["body"]): number => {
