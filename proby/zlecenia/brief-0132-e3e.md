@@ -14,6 +14,9 @@ Każde ubranie to zbiór elementów połączonych w ubranie, a na postaci każda
 4. Próba: koszula i fartuch Moriego na ciele z jego karty oraz ta sama koszula na ośmiu ciałach z E3c. Kołnierz z E3b (`collar.py`) staje się elementem biblioteki, bez zmiany wyglądu.
 5. Arkusze: rozłożone elementy, złożone ubranie, warstwy na postaci, zbliżenie szwów; zdjęcia także w rendererze gry.
 
+6. Trzy wady koszulki podstawowej z oceny E3c, do rozwiązania krojem i z miarą w clothcheck (kąt między sąsiednimi trójkątami, próg z obu stron): ostra fałda pod biustem (najmocniej Ume: przód ma iść prostą linią od biustu do brzucha), pognieciony przód rąbka kobiet w biegu (klatka 8, wagi uda i miednicy na szerszym pasie), fala na środku tyłu rąbka w chodzie (klatki 6 i 16). Kadry: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/ocena-e3c-4/. Mutacja DRAPE = 0 ma padać.
+7. W kadrach i arkuszach głowy manekinów, luźne kryjące ubranie, wszyscy czytelnie dorośli.
+
 ## Warunki przyjęcia
 - Punkty szwu mają to samo położenie, normalną i wagi po obu stronach; w staniu, chodzie, biegu, siadzie i kucaniu szew się nie rozchodzi.
 - Żadna warstwa nie przebija wyższej w tych klipach na ośmiu ciałach; podaj najgorszą klatkę i liczbę w cm.

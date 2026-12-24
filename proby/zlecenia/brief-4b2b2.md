@@ -11,4 +11,4 @@ Powinien zostać. Gdy się ruszy, znajdź przyczynę; zmiana tylko ręcznie (vit
 ## Bramki i wynik
 Test najpierw pada, potem przechodzi (pnpm dowod); mutacje w docs/mutacje/; raz pnpm gates. Arkusze zaczepki i ciosów w /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/4b2b2/ (przód i bok, broń i bez, ogłuszenie w zaczepce) oraz jeden zrzut z gry z każdego z trzech miejsc. PR: /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pr-4b2b2.md. Raport do 1500 znaków.
 ## Kolizje
-W toku: facade2077 (p3a2-dachy), tools/blender/characters (gen-cialo), core/src/world/forecast.ts, weather-*.ts i okno czekania (golem-prognoza). Nie ruszaj.
+W toku: facade2077 i dachy (p3a2-dachy), tools/blender (gen-cialo), spring-bones.ts (odch-sprezyny), ?koszt=miasto w app i engine (odch-pomiar), combat-system.ts i ganger-ai-system.ts (cudzy-strzal: hałas i rozglądanie się; trzymaj tam zmiany małe). Nie ruszaj cudzych plików poza koniecznością.

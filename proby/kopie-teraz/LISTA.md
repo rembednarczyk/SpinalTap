@@ -1,4 +1,4 @@
-- fix/g2024-cudzy-strzal: 557e5f3c24c96de29c0bf9fb4c5153d8286d383c, 11491 B, odtworzenie: git fetch <plik> fix/g2024-cudzy-strzal:fix/g2024-cudzy-strzal
-- feat/adr0132-e3c-cialo: e8b2add4e8e05f77bf54e2e9291f9486d30311b2, 164906 B, odtworzenie: git fetch <plik> feat/adr0132-e3c-cialo:feat/adr0132-e3c-cialo
-- perf/adr0079-sprezyny: 1f87e7d6f6196cfeb8472d8313c089f9334fda19, 7045 B, odtworzenie: git fetch <plik> perf/adr0079-sprezyny:perf/adr0079-sprezyny
-- feat/adr0143-p3a2-dachy: 870280a12fa4d1f417e4bb5fd24cc0fae310056a, 108386 B, odtworzenie: git fetch <plik> feat/adr0143-p3a2-dachy:feat/adr0143-p3a2-dachy
+- fix/g2024-cudzy-strzal: 7aaa2f4ce99334f8a7fb3c1c5ee3433b260e4018, 25165 B, odtworzenie: git fetch <plik> fix/g2024-cudzy-strzal:fix/g2024-cudzy-strzal
+- perf/adr0079-cien: 658174385c3a3e2cbcd7ef8ec4715410f521664d, 17477 B, odtworzenie: git fetch <plik> perf/adr0079-cien:perf/adr0079-cien
+- feat/adr0079-koszt-reszta: 8cea1c5c85a1b7b73e9ff42208b611cb2de763fc, 25361 B, odtworzenie: git fetch <plik> feat/adr0079-koszt-reszta:feat/adr0079-koszt-reszta
+- feat/adr0125-4b2b2-osilek: 65153c525fbe845e2264ce5a52c7b041e95c7695, 26127 B, odtworzenie: git fetch <plik> feat/adr0125-4b2b2-osilek:feat/adr0125-4b2b2-osilek
