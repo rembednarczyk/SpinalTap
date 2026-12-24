@@ -6103,6 +6103,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: packages/engine/src/renderer/clips
 
+### G-2062 Przerwane wyjście zza osłony: staw przeskakuje o 64-72 cm
+- Ważność: S3 · Zasięg: strzelcy za osłoną, gdy tracą żeton ataku zaraz po wstaniu
+- Opis: stepState zaczyna klip wejścia od wagi 0, więc powrót do ukrycia w połowie wyjścia szarpie postacią w jednej klatce (na main 64-95 cm). Pomiar weryfikatora #2057, 24.12; w grze niewidziane.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
+### G-2063 Trafiony w ukryciu wciska stopę 2-3,5 cm pod ziemię
+- Ważność: S4 · Zasięg: strzelcy za osłoną
+- Opis: Reakcja na trafienie idzie po plantFeet, ułamek sekundy. Pomiar weryfikatora #2057, 24.12.
+- Status: zgłoszone
+- Pakiet właściciela: packages/engine/src/renderer/clips
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
