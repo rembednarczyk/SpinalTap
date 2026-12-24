@@ -12,12 +12,12 @@ import copy
 import numpy as np
 
 from pngio import png_bytes
-from wearcut import Obrys, bands, carried, cleared, evened, ironed, lent, merged, normals, rims, trimmed
+from wearcut import Obrys, bands, carried, cleared, evened, ironed, lent, merged, nearest, normals, rims, trimmed
 
 SHIRT, TROUSERS, SHOES = (112, 124, 138), (62, 66, 78), (44, 42, 44)
 ROOM, LOOSE, AHEAD, SLEEVE = .012, .020, .014, .012  # metres from the skin to the shirt at the shoulders, how much more at the hem, in front of it, and at the cuff
 LEAST = .007  # metres the clothes are kept off the skin where they were evened or their net is coarse
-OVER = .75  # how much of a hollow in front and behind it spans
+OVER = .82  # how much of a hollow in front and behind it spans
 HANG, HANG_SIDE = .10, .30  # how fast the shirt comes in below the chest, in front and behind and at the sides: metres a metre of height
 SEAT, THIGH, LEG_HANG = .012, .020, .08  # the trousers' room at the belt and at the thigh, and how fast a leg comes in
 CUFF, HEM = .62, .03  # the sleeve's end on the way to the elbow; the shirt's, metres under the hip's joint
@@ -120,7 +120,13 @@ def shirt(s, cut, field, legs):
     out = cleared(out, t, s.p, ribs, LEAST)
     belt = cut.trousers_t[(legs[cut.trousers_t][:, :, 1] > hem + .005).all(1)]
     out += evened(p, t, cleared(out, t, legs, belt, 2 * LEAST) - out, 4)  # first with a soft edge, then what is still short
-    return cleared(out, t, legs, belt, LEAST)
+    out = cleared(out, t, legs, belt, LEAST)
+    low = np.flatnonzero(p[:, 1] < hem + .03)  # and the hem's own points off the trousers' triangles that run on under it
+    k, share = nearest(out[low], legs, cut.trousers_t)
+    at, way = (np.einsum('nk,nkc->nc', share, x[cut.trousers_t[k]]) for x in (legs, normals(legs, cut.trousers_t)))
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    out[low] += way * np.maximum(2 * LEAST - ((out[low] - at) * way).sum(1), 0)[:, None]
+    return out
 
 
 def trousers(s):

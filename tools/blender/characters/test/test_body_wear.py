@@ -67,6 +67,9 @@ class Wear(unittest.TestCase):
             self.assertTrue(.017 < np.median(off(sleeve, skin)) < .025, (k, np.median(off(sleeve, skin))))  # SLEEVE
             low = p[top][p[top][:, 1] < hem + .03]
             self.assertGreater(off(low, body.tris['Bottoms']).min(), .012, k)  # LEAST: the shirt hangs over the trousers
+            room = off(low, skin)  # LOOSE and AHEAD: at the hem the front, which a lifted thigh meets, stands further off than the sides
+            front, side = (np.median(room[own]) for own in ((np.abs(low[:, 0]) < .08) & (low[:, 2] < np.median(q[:, 2])), np.abs(low[:, 0]) > .9 * np.abs(low[:, 0]).max()))
+            self.assertTrue(.054 < front < .098 and .027 < side < .037, (k, front, side))
             thigh = p[legs][np.abs(p[legs][:, 1] - .75 * hip) < .06]
             self.assertTrue(.025 < np.median(off(thigh, skin)) < .047, (k, np.median(off(thigh, skin))))  # THIGH
             # straight in front and behind: no waist drawn in under the chest and no hollow at the back
@@ -91,6 +94,16 @@ class Wear(unittest.TestCase):
             teeth = np.where(over * np.roll(over, 1) < 0, np.minimum(np.abs(over), np.abs(np.roll(over, 1))), 0)
             self.assertGreater(len(ring), 12, k)
             self.assertLess(teeth.max(), .0014, k)  # measured .0010, and .0024 on the men before
+
+    def test_the_hem_goes_with_the_thigh_in_part(self):
+        for name, glb in self.dressed.items():  # the weights are the same on every body
+            body, at = bodymeasure.Cialo(glb), bodymeasure.Cialo(glb).at
+            t = next(t for a, t, m in corners(glb) if 'Tops' in m)
+            p = glb.array(at['POSITION'])
+            hem = rims(t)[:, 0]
+            hem = hem[(p[hem, 1] < p[np.unique(t), 1].min() + .02) & (np.abs(p[hem, 0]) > .06)]
+            share = (np.isin(glb.array(at['JOINTS_0'])[hem], [i for i, n in enumerate(body.names) if 'UpperLeg' in n]) * glb.array(at['WEIGHTS_0'])[hem]).sum(1).mean()
+            self.assertTrue(.50 < share < .645, (name, share))  # basewear.FLAP: more and the hem splits with the legs, less and they come through it
 
     def test_the_skins_weights_change_under_the_clothes_alone(self):
         for name, glb in self.dressed.items():
