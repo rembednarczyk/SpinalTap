@@ -40,7 +40,7 @@ describe("the dusk's uniform", () => {
   it("runs the failing lamps' clock, still where it is calm and with reduced flashes", () => {
     const dusk = new ToonDusk(true);
     const v = held(dusk);
-    const eye = { x: 3, z: 4 };
+    const eye = { x: 3, y: 1.6, z: 4 };
     dusk.update(0, eye);
     expect(v.z).toBe(0);
     dusk.calmAt = (x, z) => (x === 3 && z === 4 ? 0 : 1);
@@ -52,6 +52,27 @@ describe("the dusk's uniform", () => {
     dusk.setReduceFlashes(true);
     dusk.update(0.5, eye);
     expect(v.z).toBe(0);
+  });
+
+  it("lets go of a room as the roof comes over the eye, and says when the light has to be laid again", () => {
+    const dusk = new ToonDusk(true);
+    const v = held(dusk);
+    dusk.setLook(0.25, 0);
+    let roof = 0;
+    dusk.roofOver = () => roof;
+    const step = () => dusk.update(0.1, { x: 0, y: 1.6, z: 0 });
+    expect(step()).toBe(false);
+    roof = 0.5;
+    expect(step()).toBe(true);
+    expect([v.x, v.y]).toEqual([0.375, 0.125]);
+    expect(step()).toBe(false);
+    roof = 1;
+    step();
+    dusk.setLook(0, 0);
+    expect([v.x, v.y]).toEqual([0, 0]);
+    roof = 0;
+    step();
+    expect([v.x, v.y]).toEqual([1, 0]);
   });
 
   it("is on no material without the look", () => {
@@ -91,6 +112,19 @@ describe("the dusk in the renderer", () => {
     expect(r.dusk.night).toBeCloseTo(0.5, 6);
     fx.update(1);
     expect(r.dusk.night).toBe(0);
+  });
+
+  it("leaves the clinic alone, which stands in the city's light, and comes back out of doors", () => {
+    const { r, fx } = made(true);
+    const { camera } = (fx as unknown as { deps: { camera: { camera: { position: object } } } }).deps;
+    const at = (x: number, y: number, z: number) => {
+      Object.assign(camera.camera.position, { x, y, z });
+      for (let i = 0; i < 5; i++) fx.update(0.1);
+      return r.dusk.night;
+    };
+    expect(at(321, 1.6, -80)).toBe(1);
+    expect(at(321, 1.6, -67)).toBe(0);
+    expect(at(321, 1.6, -80)).toBe(1);
   });
 
   it("burns every lamp still with reduced flashes", () => {

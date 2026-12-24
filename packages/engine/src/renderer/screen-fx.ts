@@ -10,7 +10,7 @@ import { ExplosionFx } from "../effects/explosion-fx";
 import { MuzzleFx } from "../effects/muzzle-fx";
 import { createRain } from "../effects/rain";
 import { RainWeather } from "./rain-weather";
-import { DuskCalm } from "./dusk-calm";
+import { duskEye } from "./dusk-roof";
 import { SkyHaze } from "./sky-haze";
 import { TrailMeshes } from "../effects/trail-meshes";
 import { TrailState } from "../effects/trails";
@@ -157,9 +157,8 @@ export class ScreenFx {
   constructor(private readonly deps: ScreenFxDeps) {
     const { stage, camera } = deps;
     const { scene } = stage;
-    // The failing lamps of the dusk look burn still by the places of remembrance (ADR-0143 P1b).
-    const calm = new DuskCalm();
-    deps.materials.dusk.calmAt = (x, z) => calm.at(x, z);
+    // The dusk look (ADR-0143 P1b) stays off under roofs, and its failing lamps burn still by the places of remembrance.
+    Object.assign(deps.materials.dusk, duskEye());
     const tier = qualityTier(stage.options.quality);
     this.grading = new Grading(scene, camera.camera, { reference: stage.options.reference, sharpen: tier.sharpen, bloom: tier.bloom }, this.limiter);
     // After the grading pipeline, so the scanner drains the graded colour.
@@ -459,7 +458,7 @@ export class ScreenFx {
     if (this.flash) this.flash.life -= dt;
     this.blastLit = lightFlash(materials, this.blasts.state.flash(), this.flash, this.blastLit);
     if (this.flash && this.flash.life <= 0) this.flash = null;
-    if (!reference) materials.dusk.update(dt, camera.camera.position);
+    if (!reference && materials.dusk.update(dt, camera.camera.position)) this.applyLook();
     this.deps.atmosphere.update(dt, reference);
     this.deps.farCity.update(dt, camera.camera.position, reference);
     this.deps.signage.update(dt, reference);

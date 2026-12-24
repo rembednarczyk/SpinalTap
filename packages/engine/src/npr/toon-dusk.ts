@@ -1,3 +1,4 @@
+import type { Vec3 } from "@seki/core";
 import type { ShaderMaterial } from "../babylon";
 import { DISTRICT_PALETTES } from "./district-palette";
 import { DUSK_LOOK } from "./dusk-look";
@@ -14,11 +15,18 @@ const CLOCK = 2 * Math.PI * 100;
 export class ToonDusk {
   private readonly value = { x: 0, y: 0, z: 0, w: 0 };
   private reduced = false;
+  private hour = 0;
+  private indoors = 0;
+  /** How far the light of the rooms has come back since the eye stepped under a roof, 0..1. */
+  private roofed = 0;
   /** The neon of the district on screen (`DistrictPalette.neon`). */
   neon: readonly [string, string] = DISTRICT_PALETTES["shinsekai-7"].neon;
 
   /** How still the failing lamps burn for an eye at (x, z), 0..1 (`renderer/dusk-calm.ts`); quite still until the renderer says. */
   calmAt: (x: number, z: number) => number = () => 1;
+
+  /** How far the eye is under a roof the look leaves alone, 0..1 (`renderer/dusk-roof.ts`). */
+  roofOver: (dt: number, eye: Vec3) => number = () => 0;
 
   constructor(readonly on: boolean) {}
 
@@ -48,9 +56,15 @@ export class ToonDusk {
   /** The hour (night 0 .. day 1) and how far the eye is under a roof (0..1): the rooms have none of it. */
   setLook(daylight: number, indoors: number): void {
     if (!this.on) return;
-    const [t, out] = [Math.max(0, Math.min(1, daylight)), 1 - Math.max(0, Math.min(1, indoors))];
-    this.value.x = (1 - t) * out;
-    this.value.y = t * out;
+    this.hour = Math.max(0, Math.min(1, daylight));
+    this.indoors = Math.max(0, Math.min(1, indoors));
+    this.write();
+  }
+
+  private write(): void {
+    const out = 1 - Math.max(this.indoors, this.roofed);
+    this.value.x = (1 - this.hour) * out;
+    this.value.y = this.hour * out;
   }
 
   /** Accessibility (ADR-0028): every lamp burns still. */
@@ -58,10 +72,15 @@ export class ToonDusk {
     this.reduced = on;
   }
 
-  /** The failing lamps' clock, as seen from the eye. */
-  update(dt: number, eye: { readonly x: number; readonly z: number }): void {
-    if (!this.on) return;
+  /** The failing lamps' clock and the roof over the eye; true when the light changed with it. */
+  update(dt: number, eye: Vec3): boolean {
+    if (!this.on) return false;
     this.value.z = this.reduced ? 0 : 1 - this.calmAt(eye.x, eye.z);
     this.value.w = (this.value.w + dt) % CLOCK;
+    const roofed = this.roofOver(dt, eye);
+    if (this.roofed === roofed) return false;
+    this.roofed = roofed;
+    this.write();
+    return true;
   }
 }
