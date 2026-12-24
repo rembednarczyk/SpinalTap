@@ -41,5 +41,6 @@ Kolejność: zasłonięcie, mgła, złożenie z odbiciami, farba, tusz, poświat
 
 ## Czego z wizji nie bierzemy
 - Jasności: w wizji cień to 18–38% kadru, w grze ma być 55–65% (użytkownik, 22.12, „mrok 1 i 2”).
+- Postaci: zostają nasze z generatora (ADR-0132). Farba je omija, a barwne światło neonów na nich użytkownik ogląda na zrzucie przed włączeniem.
 - Wachlarza Tessenu: zostają dzisiejsze megabudowle.
 - Prostych brył poza kadrem i jednej stałej kamery: gra ma działać z każdego miejsca, w dzień i w ruchu.
