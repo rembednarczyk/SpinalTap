@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Bone, Matrix, Scene, Skeleton, Vector3, VertexData } from "../src/babylon";
 import { footUnder, levelToes } from "../src/renderer/clips/ground";
 import { legLengths, readSoles } from "../src/renderer/soles";
+import { startSwing } from "../src/renderer/characters";
 import { BODY_CLIPS } from "../src/renderer/clips/body-clips.generated";
 import { sampleBody } from "../src/renderer/clips/body-sample";
 import { layFight } from "../src/renderer/clips/fist-clips";
@@ -91,6 +92,13 @@ describe("a boot over the ground", () => {
     const fight = kneeler();
     layFight(fight, BODY_CLIPS.fightIdle, 0, 0.6, 1, 1, true);
     expect(onToes(fight)).toBeCloseTo(0.4, 2);
+  });
+
+  it("a kick from the kneel stands on the flat of the other foot", () => {
+    const f = figure("man", 0, "fists", 2, 1);
+    startSwing(f.rig, 1, 0.3, 0.3, { move: "kick" });
+    for (let t = 0; t < 0.3; t += DT) f.frame();
+    expect(onToes(f.rig)).toBeLessThan(0.1);
   });
 
   it("the kneel of one frame is not the next one's", () => {

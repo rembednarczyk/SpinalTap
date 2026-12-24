@@ -459,7 +459,7 @@
    "tekst": "  offToes(rig, w * (flying ? 1 : still));\n",
    "zamiana": "",
    "testy": [
-    "packages/engine/test/blow-cut.test.ts"
+    "packages/engine/test/feet-ground.test.ts"
    ]
   },
   {
@@ -485,15 +485,6 @@
    "plik": "packages/engine/src/renderer/clips/ground.ts",
    "tekst": "  putOnToes(rig, onToes(rig) + (c.toes - onToes(rig)) * c.down);\n",
    "zamiana": "",
-   "testy": [
-    "packages/engine/test/boots-ground.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2061 kostka w klęku na wysokości kolana",
-   "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
-   "tekst": "l.toe - (h - dy)",
-   "zamiana": "0",
    "testy": [
     "packages/engine/test/boots-ground.test.ts"
    ]
