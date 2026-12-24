@@ -42,7 +42,7 @@ Czas pozowania postaci (5 par biegów, mediana): -7,4% razem, od -18% (osłona) 
 ## Sprawdzone
 
 - `pnpm gates` zielone. Z 53 mutacji w `docs/mutacje/stopy.json` padają wszystkie poza jedną, która wydłuża tylko obliczenia. Automatyczne progi (0.5 i 3 razy) też padają.
-- Klęk całej obsady mierzony na siatce, zbliżenia obejrzane w rendererze gry obok main i poprzedniej wersji.
+- Klęk całej obsady mierzony na siatce butów; zbliżenia Seki, Kaito i mężczyzny z szablonu ganger obejrzane w rendererze gry obok main.
 - Przed poprawką klęku: e2e `w3-cover` i `npr-perf` lokalnie: żadna migawka się nie zmieniła. W pierwszym przebiegu `npr-perf` parking P-2 przekroczył limit 90 s przy obciążonej maszynie, a trzy testy po nim nie ruszyły; powtórka tej grupy (10 testów) zielona.
 
 Złoty hash, zapis i symulacja bez zmian.
