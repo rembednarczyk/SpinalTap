@@ -11,6 +11,8 @@ import type { HitZone } from "./combat-rules";
 export const PARRY_COOLDOWN = 0.8;
 /** Walking speed multiplier while staggered. */
 export const STAGGER_MOVE = 0.35;
+/** How long a fist fighter stands and taunts the player before he closes in (s, ADR-0125 4b2b2). */
+export const TAUNT_TIME = 1.5;
 
 export interface Facing {
   readonly x: number;

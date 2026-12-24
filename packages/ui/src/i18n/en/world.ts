@@ -204,6 +204,7 @@ export const enWorld = {
   "world.bark.reload.drill": "“Reloading. Cover.”",
   "world.bark.flank.hebi": "“Get round her, go!”",
   "world.bark.flank.drill": "“Moving to flank.”",
+  "world.bark.taunt": "“Come on then. No toys.”",
   "world.timeSkipped": "Time passes: {clock}",
   "world.later": "{hours} h {minutes} min later",
   // The scanner.

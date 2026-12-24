@@ -20,6 +20,7 @@ import { MELEE_REACH_Y, attack, faceTowards } from "./ganger-fight";
 import { punchesBareHanded } from "../../world/bare-fists";
 import { burstShot, sidestep } from "./ganger-tactic";
 import { spreadOut, takeToken } from "./ganger-tokens";
+import { Taunt } from "./ganger-taunt";
 import { easeCover, fightFromCover, holdsCover, offBalance, seekCover } from "./ganger-cover";
 import { type AwarenessState } from "@seki/core";
 import {
@@ -74,6 +75,12 @@ class GangerAgent {
   /** Presentation memory (ADR-0089 stage 6): it was reloading last step, and the tick of its last call. */
   wasReloading = false;
   barkAt = -Infinity;
+  /** The thug's challenge (ADR-0125 4b2b2). */
+  readonly taunt: Taunt;
+
+  constructor(fighting: boolean) {
+    this.taunt = new Taunt(fighting);
+  }
 
   /**
    * A gunner's call in a fight (ADR-0089 stage 6: reloading, moving round her), heard within
@@ -193,6 +200,7 @@ class GangerAgent {
     const tracking = seen.visible || (self.ai.lost ?? 0) <= TRACK_GRACE || !self.ai.lastKnown;
     // Out of its reach or out of its sight a moment, a gunner takes a cover point in its band from her (ADR-0089 stage 7a).
     if (tracking && seekCover(this, seen.player)) return this.FightFromCover();
+    if (this.taunt.step(this, seen)) return State.SUCCEEDED;
     const goal = tracking ? seen.player.position : (self.ai.lastKnown ?? seen.player.position);
     this.walk.pursueTo(goal);
     if (tracking) faceTowards(this, seen.player);
@@ -262,10 +270,10 @@ interface Brain {
 }
 
 /** The ganger's tree and blackboard, created on first sight. */
-const brainOf = (trees: Map<EntityId, Brain>, id: EntityId): Brain => {
+const brainOf = (trees: Map<EntityId, Brain>, { id, ai }: Ganger): Brain => {
   let brain = trees.get(id);
   if (!brain) {
-    const agent = new GangerAgent();
+    const agent = new GangerAgent(ai.alerted);
     brain = { agent, tree: new BehaviourTree(GANGER_TREE, agent as unknown as Agent) };
     trees.set(id, brain);
   }
@@ -282,6 +290,7 @@ const think = (ctx: SimContext, g: Ganger, { tree, agent }: Brain, seen: Percept
   agent.seen = seen;
   agent.target = target;
   agent.timeScale = timeScale;
+  agent.taunt.follow(g);
   if (g.combatant) g.combatant.engaged = false;
   const m = g.melee;
   if (offBalance(m)) {
@@ -332,7 +341,7 @@ export const createGangerAiSystem = (): System => {
           g.ai.sees = false;
           continue;
         }
-        const brain = brainOf(trees, g.id);
+        const brain = brainOf(trees, g);
         const seen = perceivePlayer(ctx, g, player, { reputation, heat }, timeScale);
         track(ctx, g, player, seen.visible, ctx.dt * timeScale);
         const victim = g.ai.victim ? (victims.get(g.ai.victim) ?? null) : null;
