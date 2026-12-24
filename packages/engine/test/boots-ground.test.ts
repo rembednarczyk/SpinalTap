@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { buildCivilian, buildGanger, buildHeroine } from "../src/renderer/character-builds";
+import { startStagger } from "../src/renderer/characters";
 import type { CharacterModelSpec } from "../src/renderer/model-library";
 import { type Build, GAME, dressed } from "./boots-cast";
 import { DT, type Held, furthest, joints } from "./stance-rig";
@@ -33,6 +34,31 @@ describe("the boots on the ground (G-2061)", () => {
         expect(low, `idle ${idle}, ${held}, aim ${aim}`).toBeLessThan(0.005);
       }
     }
+  });
+
+  it.each(CAST)("%s kneels with the boot behind up on its toes, not folded under the shin at the ankle", async (name, spec) => {
+    const n = CAST.findIndex(([c]) => c === name);
+    const [held, aim] = HOLDS[n % HOLDS.length]!;
+    const d = await dressed(spec, buildOf(spec.url), n % (male(spec.url) ? 5 : 2), held);
+    for (let t = 0; t < 0.5; t += DT) d.frame(0, 0, aim);
+    const seen = { low: Infinity, high: -Infinity, bent: 0, struck: 0 };
+    for (let k = 0; k < 150; k++) {
+      // Down on the knee by 1.3 s, then hit and staggered on it.
+      if (k === 105) {
+        startStagger(d.rig, 0.45);
+        d.rig.flinch = 1;
+      }
+      d.frame(0, Math.min(1, (k * DT) / 0.22), aim);
+      if (k < 85 || k % 4) continue;
+      const boots = d.boots();
+      seen.low = Math.min(seen.low, ...boots);
+      if (k < 105) [seen.high, seen.bent] = [Math.max(seen.high, ...boots), Math.max(seen.bent, d.bent()[1])];
+      else seen.struck = Math.max(seen.struck, d.bent()[1]);
+    }
+    expect(seen.low).toBeGreaterThan(-0.01);
+    expect(seen.high).toBeLessThan(0.015);
+    expect(seen.bent).toBeLessThan(10);
+    expect(seen.struck).toBeLessThan(25);
   });
 
   /** How far each boot's toes are down from its heel, degrees: the ankle over the ball, against the boot flat on the ground. */

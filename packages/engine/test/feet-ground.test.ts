@@ -5,7 +5,7 @@ import { Bone, Matrix, Scene, Skeleton, Vector3, VertexData } from "../src/babyl
 import { footUnder, levelToes } from "../src/renderer/clips/ground";
 import { legLengths, readSoles } from "../src/renderer/soles";
 import { toesUp } from "../src/renderer/toes-up";
-import { DT, ankles, at, figure } from "./stance-rig";
+import { DT, ankles, at, figure, shoes, toes } from "./stance-rig";
 
 /* The feet over the ground (G-2061), limit by limit: how far a boot turns at the ankle, what stands on the ground of it. */
 
@@ -64,11 +64,14 @@ describe("a boot over the ground", () => {
     expect(Math.abs(ankles(rig)[0].y - legLengths(rig).ankle)).toBeLessThan(0.0025);
   });
 
-  it("kneeling, the ankle behind is 6 cm higher than on a flat foot", () => {
-    const f = figure("man", 0, "pistol", 2, 1);
-    const [front, behind] = ankles(f.rig).map((p) => p.y - legLengths(f.rig).ankle) as [number, number];
-    expect(Math.abs(front)).toBeLessThan(0.01);
-    expect(Math.abs(behind - 0.06)).toBeLessThan(0.015);
+  it.each([["man", "pistol"], ["man", "nothing"], ["man", "fists"], ["seki", "rifle"]] as const)("kneeling, %s with %s stands on the front foot and on the toes behind, straight on the shin", (who, held) => {
+    const { rig } = figure(who, 0, held, 2, 1);
+    expect(Math.abs(ankles(rig)[0].y - legLengths(rig).ankle)).toBeLessThan(0.01);
+    for (const y of shoes(rig)) expect(Math.abs(y)).toBeLessThan(0.005);
+    // The toes behind point down, the heel over them.
+    const [tip, ankle] = [toes(rig)[1], ankles(rig)[1]];
+    expect(ankle.y - tip.y).toBeGreaterThan(0.1);
+    expect((Math.abs(toesUp(rig)[1]) * 180) / Math.PI).toBeLessThan(3);
   });
 
   it("sitting down on something the feet are let go over some 0.3 s", () => {

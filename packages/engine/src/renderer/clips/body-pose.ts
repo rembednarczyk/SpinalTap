@@ -11,7 +11,7 @@ import { fightWeight, poseFists, punchTaken } from "./fist-clips";
 import { poseMelee } from "./melee-clips";
 import { ladderOutFrame } from "./ladder-clips";
 import { poseDodge, poseNpcBlow, poseMove } from "./move-clips";
-import { footUnder, levelToes, plantFeet, standOn, turnOverFeet } from "./ground";
+import { footUnder, levelToes, plantFeet, standOn, standOnToes, turnOverFeet } from "./ground";
 import { rollFrame } from "./roll-clips";
 import { turnFrame } from "./turn-clips";
 import { BODY_CLIPS } from "./body-clips.generated";
@@ -22,6 +22,7 @@ import { HURT_MOVE_LEAN, bendOf, easeStraighten, layHurtMove, straightOf } from 
 import { figureSeed, keepLegs, layPose, rotationOf, turnAboutHips } from "./pose-lay";
 import { stepRecoil } from "./recoil";
 import { readyStance, reloadFrame } from "./weapon-clips";
+import { onToes, putOnToes } from "../toes-up";
 
 export { type BodyFrame, sampleBody } from "./body-sample";
 
@@ -285,6 +286,7 @@ const poseCrouch = (rig: CharacterRig, speed: number, dt: number, crouch: number
   // The crouch's drop fits its own legs: with the crouching walk's, or the kneel's half way down and up, the feet went up to 8 cm under the ground (G-2051).
   const low = Math.min(1, 2 * crouchShown(rig)) * left * (1 - rig.airBlend) * (1 - rig.climbBlend) * (1 - rig.knockout);
   if (low > 0) rig.body.position.y += Math.max(0, footUnder(rig)) * low;
+  standOnToes(rig, onToes(rig));
   return x;
 };
 
@@ -326,6 +328,8 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   s.fightStill += Math.max(-by, Math.min(by, still - s.fightStill));
   // The procedural rig bends the elbows about x only and turns a free hand by no angles: the clips' of the last frame go.
   for (const e of [rig.elbowL, rig.elbowR]) e.rotation.y = e.rotation.z = 0;
+  // Nor does it kneel.
+  putOnToes(rig, 0);
   // Nor does it tilt the head sideways (an activity does, after this).
   rig.head.rotation.z = 0;
   for (const h of [rig.wristL, rig.wristR]) if (!h.rotationQuaternion) h.rotation.setAll(0);
@@ -343,6 +347,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   const shift = alive
     ? poseIdle(rig, s, target, dt, leftBy(whole)) + poseHurtMove(rig, s, moving, speed, dt) + poseCrouch(rig, speed, dt, crouch, leftBy(whole)) + poseFists(rig, s.fightStill, crouchShown(rig), dt) + poseMelee(rig, s.fightStill, crouchShown(rig)) + poseAir(rig, whole.air) + poseRoll(rig, whole.roll) + poseCover(rig, whole.cover) + poseLadderOut(rig, whole.out) + poseDodge(rig) + poseMove(rig, s.fightStill, crouchShown(rig)) + poseNpcBlow(rig, s.fightStill, crouchShown(rig)) + poseHit(rig, s, dt, feet) + poseReload(rig, dt, feet) + poseRecoil(rig, dt, feet)
     : 0;
+  if (alive) standOnToes(rig);
   // The ladder pose under the way out over the top, or the drop, gives way to its clip.
   if (alive) poseLadder(rig, 1 - (whole.out?.w ?? 0));
   rig.body.position.x += shift - s.shift;

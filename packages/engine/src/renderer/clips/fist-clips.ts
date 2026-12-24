@@ -4,6 +4,7 @@ import { swingEnd } from "../melee-timing";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, sampleBody } from "./body-sample";
+import { offToes } from "../toes-up";
 import { crouchStance, crouchUnder, footUnder, standOn } from "./ground";
 import { RIG_LEG, poseLeg } from "./leg-pose";
 import { PIVOT_CLIP, pivotFrame } from "./pivot-clips";
@@ -191,6 +192,7 @@ export const layFight = (rig: CharacterRig, clip: BodyClip, t: number, w: number
     const unlean = Quaternion.Inverse(rotationOf(rig.body));
     poseLeg(rig.legL, rig.kneeL, [...f.legs], 0, legs, unlean, 1);
     poseLeg(rig.legR, rig.kneeR, [...f.legs], 12, legs, unlean, 1);
+    offToes(rig, legs);
   }
   return x * still;
 };

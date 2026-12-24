@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import type { CharacterRig } from "../character-rig";
-import { footUnder } from "./ground";
+import { onToes, putOnToes } from "../toes-up";
+import { footUnder, standOnToes } from "./ground";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
@@ -27,6 +28,8 @@ interface Pose {
   readonly gun: Vector3;
   readonly fist: readonly number[];
   readonly hold: readonly number[];
+  /** How far the boot behind stands on its toes (`onToes`). */
+  readonly toes: number;
   /** How far under the ground the lower foot is (`footUnder`). */
   readonly under: number;
 }
@@ -36,6 +39,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
   gun: rig.gunHold.position.clone(),
   fist: [...rig.hands.fist],
   hold: [...rig.hands.hold],
+  toes: onToes(rig),
   under: footUnder(rig),
 });
 
@@ -43,7 +47,7 @@ const poseOf = (rig: CharacterRig): Pose => ({
 interface Shown {
   /** Per node of `nodesOf` its turn: three angles or a quaternion. */
   readonly turns: Float64Array;
-  /** Where the body and the long gun's hold are, then what the hands do. */
+  /** Where the body and the long gun's hold are, then what the hands do and how far the boot behind stands on its toes. */
   readonly rest: Float64Array;
 }
 const keep = (rig: CharacterRig, nodes: readonly CharacterRig["body"][], { turns, rest }: Shown): void => {
@@ -66,6 +70,7 @@ const keep = (rig: CharacterRig, nodes: readonly CharacterRig["body"][], { turns
     rest[6 + side] = rig.hands.fist[side]!;
     rest[8 + side] = rig.hands.hold[side]!;
   }
+  rest[10] = onToes(rig);
 };
 const poseFrom = ({ turns, rest }: Shown): Pose => ({
   turns: Array.from({ length: turns.length / 4 }, (_, i) => {
@@ -76,6 +81,7 @@ const poseFrom = ({ turns, rest }: Shown): Pose => ({
   gun: new Vector3(rest[3], rest[4], rest[5]),
   fist: [rest[6]!, rest[7]!],
   hold: [rest[8]!, rest[9]!],
+  toes: rest[10]!,
   under: 0,
 });
 
@@ -84,6 +90,7 @@ const layOver = (rig: CharacterRig, pose: Pose, w: number): void => {
   nodesOf(rig).forEach((n, i) => turnTowards(n, pose.turns[i]!, w));
   rig.body.position.addInPlace(pose.body.subtract(rig.body.position).scale(w));
   rig.gunHold.position.addInPlace(pose.gun.subtract(rig.gunHold.position).scale(w));
+  putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);
   for (const side of [0, 1] as const) {
     rig.hands.fist[side] += (pose.fist[side]! - rig.hands.fist[side]) * w;
     rig.hands.hold[side] += (pose.hold[side]! - rig.hands.hold[side]) * w;
@@ -119,7 +126,7 @@ const stateOf = (rig: CharacterRig): CutState => {
   let s = states.get(rig);
   if (!s) {
     const nodes = nodesOf(rig);
-    s = { nodes, last: { turns: new Float64Array(nodes.length * 4), rest: new Float64Array(10) }, seen: false, swinging: false, staggered: false, asked: null, cut: null };
+    s = { nodes, last: { turns: new Float64Array(nodes.length * 4), rest: new Float64Array(11) }, seen: false, swinging: false, staggered: false, asked: null, cut: null };
     states.set(rig, s);
   }
   return s;
@@ -135,6 +142,7 @@ const layCut = (rig: CharacterRig, own: Pose, pose: Pose, w: number): void => {
   layOver(rig, own, 1);
   layOver(rig, pose, w);
   rig.body.position.y += footUnder(rig) - own.under * (1 - w) - pose.under * w;
+  standOnToes(rig);
 };
 
 /** Lays the next frame of the cut: as much of the pose gone as its fade wants, but no joint faster than `FASTEST`. */

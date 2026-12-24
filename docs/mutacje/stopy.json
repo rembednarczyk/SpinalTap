@@ -40,8 +40,8 @@
   {
    "nazwa": "G-2061 stopa zawsze płaska",
    "plik": "packages/engine/src/renderer/clips/ground.ts",
-   "tekst": "return w * (foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level)));",
-   "zamiana": "return w * foot.level;",
+   "tekst": "return foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level));",
+   "zamiana": "return foot.level;",
    "testy": [
     "packages/engine/test/boots-ground.test.ts"
    ]
@@ -49,7 +49,7 @@
   {
    "nazwa": "G-2061 stopa sztywna",
    "plik": "packages/engine/src/renderer/clips/ground.ts",
-   "tekst": "return w * (foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level)));",
+   "tekst": "return foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level));",
    "zamiana": "return 0;",
    "testy": [
     "packages/engine/test/boots-ground.test.ts"
@@ -318,24 +318,6 @@
    ]
   },
   {
-   "nazwa": "G-2061 pięta w klęku ×0.5",
-   "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
-   "tekst": "const HEEL_UP = 0.06;",
-   "zamiana": "const HEEL_UP = 0.03;",
-   "testy": [
-    "packages/engine/test/feet-ground.test.ts"
-   ]
-  },
-  {
-   "nazwa": "G-2061 pięta w klęku ×3",
-   "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
-   "tekst": "const HEEL_UP = 0.06;",
-   "zamiana": "const HEEL_UP = 0.18;",
-   "testy": [
-    "packages/engine/test/feet-ground.test.ts"
-   ]
-  },
-  {
    "nazwa": "G-2061 stopy ze stania za kierownicą",
    "plik": "packages/engine/src/renderer/clips/car-clips.ts",
    "tekst": "  looseToes(rig, 1);\n",
@@ -360,6 +342,169 @@
    "zamiana": "  poseRig(rig, rd.p.pos, rd.build, rd.yaw, leadOf(rd));\n",
    "testy": [
     "packages/engine/test/struck-ragdoll.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2062 zawrócenie ×0.5",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "    if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP);\n",
+   "zamiana": "    if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP * 0.5);\n",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2062 zawrócenie ×3",
+   "plik": "packages/engine/src/renderer/clips/cover-clips.ts",
+   "tekst": "    if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP);\n",
+   "zamiana": "    if (s.low && s.t < wayOf(s).cycle) easeOver(rig, SWAP * 3);\n",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 but w klęku na płasko jak w staniu",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": " * (1 - onToes(rig)));",
+   "zamiana": ");",
+   "testy": [
+    "packages/engine/test/boots-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 goleń w klęku bez stawiania na palcach",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "  if (kneel < 1e-3) return;",
+   "zamiana": "  if (kneel < 9) return;",
+   "testy": [
+    "packages/engine/test/boots-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 stawianie na palcach o połowę za krótkie",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "const TURNS = 4;",
+   "zamiana": "const TURNS = 2;",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 stawianie na palcach trzy razy dłuższe (tylko koszt)",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "const TURNS = 4;",
+   "zamiana": "const TURNS = 12;",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "G-2061 stroma goleń obracana za słabo",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "shin.lengthSquared() / 9",
+   "zamiana": "shin.lengthSquared()",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 but w klęku nad ziemią",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "(low < 0 ? -1 : -down)",
+   "zamiana": "(low < 0 ? -1 : 0)",
+   "testy": [
+    "packages/engine/test/boots-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 but w klęku nad ziemią ściągany też w ciosie",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  standOnToes(rig);\n",
+   "zamiana": "  standOnToes(rig, 1);\n",
+   "testy": [
+    "packages/engine/test/blow-cut.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 przejście bez stawiania na palcach",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  standOnToes(rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 przejście bez buta na palcach w pozie",
+   "plik": "packages/engine/src/renderer/clips/cut-blow.ts",
+   "tekst": "  putOnToes(rig, onToes(rig) + (pose.toes - onToes(rig)) * w);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 po warstwach bez stawiania na palcach",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "  if (alive) standOnToes(rig);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 klęk zostaje na następną klatkę",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "  putOnToes(rig, 0);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 kopnięcie z klęku z nogą na palcach",
+   "plik": "packages/engine/src/renderer/clips/move-clips.ts",
+   "tekst": "  offToes(rig, w * (flying ? 1 : still));\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/blow-cut.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 cios pięścią z klęku z nogą na palcach",
+   "plik": "packages/engine/src/renderer/clips/fist-clips.ts",
+   "tekst": "    offToes(rig, legs);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/feet-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 klip całej postaci z nogą na palcach",
+   "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+   "tekst": "    offToes(rig, w * depth);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/feet-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 postawa w kucaniu bez buta na palcach",
+   "plik": "packages/engine/src/renderer/clips/ground.ts",
+   "tekst": "  putOnToes(rig, onToes(rig) + (c.toes - onToes(rig)) * c.down);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/boots-ground.test.ts"
+   ]
+  },
+  {
+   "nazwa": "G-2061 kostka w klęku na wysokości kolana",
+   "plik": "packages/engine/src/renderer/clips/kneel-legs.ts",
+   "tekst": "l.toe - (h - dy)",
+   "zamiana": "0",
+   "testy": [
+    "packages/engine/test/stance-changes.test.ts"
    ]
   }
  ]

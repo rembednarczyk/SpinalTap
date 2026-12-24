@@ -24,11 +24,18 @@ export const at = (r: CharacterRig, n: CharacterRig["wristR"], along: Vector3 = 
   return Vector3.TransformCoordinates(along, n.computeWorldMatrix(true));
 };
 export const ankles = (r: CharacterRig): [Vector3, Vector3] => [at(r, r.kneeL, shin(r.kneeL)), at(r, r.kneeR, shin(r.kneeR))];
-/** The shoes' tips, turned up at the ankles as the dressed model's feet are (`toes-up.ts`): on the ground as the figure is built. */
-export const toes = (r: CharacterRig): [Vector3, Vector3] => {
+/** The points `x` aside of and `z` ahead of the ankles on the shoes' soles, turned at the ankles as the dressed model's feet are (`toes-up.ts`). */
+const solesAt = (r: CharacterRig, x: number, z: number): [Vector3, Vector3] => {
   const { shin: low, ankle } = legLengths(r);
-  const tip = (up: number): Vector3 => Vector3.TransformCoordinates(new Vector3(0, -ankle, 0.2), Matrix.RotationX(up)).add(new Vector3(0, -low, 0));
-  return [at(r, r.kneeL, tip(toesUp(r)[0])), at(r, r.kneeR, tip(toesUp(r)[1]))];
+  const point = (up: number): Vector3 => Vector3.TransformCoordinates(new Vector3(x, -ankle, z), Matrix.RotationX(up)).add(new Vector3(0, -low, 0));
+  return [at(r, r.kneeL, point(toesUp(r)[0])), at(r, r.kneeR, point(toesUp(r)[1]))];
+};
+/** The shoes' tips: on the ground as the figure is built. */
+export const toes = (r: CharacterRig): [Vector3, Vector3] => solesAt(r, 0, 0.2);
+/** How far over the ground the lowest corner of each shoe is (m), as wide as the figure stands on it. */
+export const shoes = (r: CharacterRig): [number, number] => {
+  const corners = [-0.02, 0.02].flatMap((x) => [0.2, -0.07].map((z) => solesAt(r, x, z)));
+  return [Math.min(...corners.map((c) => c[0].y)), Math.min(...corners.map((c) => c[1].y))];
 };
 const lowest = (r: CharacterRig): number => Math.min(...ankles(r).map((a) => a.y));
 /** Where a node faces against the figure's front, degrees. */

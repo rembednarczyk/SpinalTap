@@ -21,3 +21,12 @@ export const looseToes = (rig: CharacterRig, w: number): void => {
   const t = turned.get(rig);
   if (t) [t[0], t[1]] = [t[0] * (1 - w), t[1] * (1 - w)];
 };
+
+const tipped = new WeakMap<CharacterRig, number>();
+/** How far the boot behind the knee of a kneel stands up on its toes, as straight on its shin as at rest (0..1). */
+export const onToes = (rig: CharacterRig): number => tipped.get(rig) ?? 0;
+export const putOnToes = (rig: CharacterRig, w: number): void => {
+  if (w > 0 || tipped.has(rig)) tipped.set(rig, w);
+};
+/** Another pose has its leg, `w` of the way. */
+export const offToes = (rig: CharacterRig, w: number): void => putOnToes(rig, onToes(rig) * (1 - w));

@@ -27,6 +27,8 @@ export interface Dressed {
   bone(name: string): TransformNode;
   /** How far the left ankle is over the foot's ball with the boot flat on the ground, as the file has it (degrees). */
   readonly flat: number;
+  /** How far each foot is bent at the ankle off the way the file has it on the shin (degrees), left and right. */
+  readonly bent: () => [number, number];
 }
 
 let stage: { scene: Scene; materials: ToonMaterials; models: CharacterModels } | null = null;
@@ -125,9 +127,19 @@ export const dressed = async (spec: CharacterModelSpec, build: Build, idle: numb
   const bone = (name: string) => nodes.find((x) => x.name.endsWith(`J_Bip_${name}`))!;
   const feet = [["L_Foot", "L_ToeBase"], ["R_Foot", "R_ToeBase"]].map((s) => s.map(bone));
   const arch = feet[0]![0]!.getAbsolutePosition().subtract(feet[0]![1]!.getAbsolutePosition());
+  /** The angle between each shin and its foot, degrees. */
+  const angles = (): [number, number] => ["L", "R"].map((s) => {
+    const [knee, ankle, ball] = ["LowerLeg", "Foot", "ToeBase"].map((b) => {
+      fresh(bone(`${s}_${b}`));
+      return bone(`${s}_${b}`).getAbsolutePosition().clone();
+    }) as [Vector3, Vector3, Vector3];
+    return (Math.acos(Vector3.Dot(ankle.subtract(knee).normalize(), ball.subtract(ankle).normalize())) * 180) / Math.PI;
+  }) as [number, number];
+  const own = angles();
   return {
     rig,
     bone,
+    bent: () => angles().map((a, i) => Math.abs(a - own[i]!)) as [number, number],
     flat: (Math.atan2(arch.y, Math.hypot(arch.x, arch.z)) * 180) / Math.PI,
     frame: (speed = 0, crouch = 0, aim = 0) => {
       animateRig(rig, speed, DT, crouch, { aim }, {});

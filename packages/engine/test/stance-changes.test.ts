@@ -6,7 +6,7 @@ import { poseAtCar } from "../src/renderer/clips/car-clips";
 import { stepCover } from "../src/renderer/clips/cover-clips";
 import { poseKnockdown } from "../src/renderer/clips/knockdown-clips";
 import { toesUp } from "../src/renderer/toes-up";
-import { DT, type Figure, type Held, at, facing, figure, furthest, joints } from "./stance-rig";
+import { DT, type Figure, type Held, at, facing, figure, furthest, joints, shoes } from "./stance-rig";
 
 /*
  * Going over from one pose to another: down on the knee and up, behind a cover and out, hit on the
@@ -49,8 +49,9 @@ const goes = (held: Held, spans: readonly Span[], way: Way = {}, who: readonly (
         const now = joints(f.rig);
         const when = `${whose} ${idle} at ${t.toFixed(2)} s`;
         expect(furthest(now, was), `a joint, ${when}`).toBeLessThan(JUMP);
-        expect(f.foot(), `the foot, ${when}`).toBeGreaterThan(-UNDER);
-        expect(f.foot(), `the foot, ${when}`).toBeLessThan(OVER);
+        const foot = Math.min(...shoes(f.rig));
+        expect(foot, `the foot, ${when}`).toBeGreaterThan(-UNDER);
+        expect(foot, `the foot, ${when}`).toBeLessThan(OVER);
         way.look?.(f, t);
         was = now;
       }
@@ -127,7 +128,7 @@ describe("behind a cover", () => {
     for (const held of ["pistol", "rifle"] as const) goes(held, spans, { aim: 0 }, WHO.filter((_, i) => i % 3 === 0));
   });
 
-  it("turned back out of it he goes on from where he was at ease, not at a stroke (G-2062)", () => {
+  it("turned back out of it he goes on from where he was at ease, neither at a stroke nor at a crawl (G-2062)", () => {
     let fastest = 0;
     let was: Vector3[] | null = null;
     goes("pistol", [[1.2, 1, 1], [0.2, 0, 0], [0.5, 1, 1]], {
