@@ -1,0 +1,26 @@
+{
+  "opis": "Sprężyny liczą środek kuli raz na klatkę (ADR-0079 E3b): pamięć, klucz (węzeł i przesunięcie), kule na kości sprężyny i pod nią, czyszczenie",
+  "testy": ["packages/engine/test/spring-bones-same.test.ts"],
+  "mutacje": [
+    { "nazwa": "środek bez pamięci", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "    if (!c.swings) c.at = at;", "zamiana": "" },
+    { "nazwa": "kula na kości sprężyny też w pamięci", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "    if (!c.swings) c.at = at;", "zamiana": "    c.at = at;" },
+    { "nazwa": "kula pod kością sprężyny w pamięci", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "swings: isWithin(c.node, moving)", "zamiana": "swings: moving.has(c.node)" },
+    { "nazwa": "żaden środek nie jest wspólny", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "    if (known) return known;", "zamiana": "" },
+    { "nazwa": "wspólny środek bez względu na przesunięcie", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "o.node === c.node && sameOffset(o.offset, c.offset)", "zamiana": "o.node === c.node" },
+    { "nazwa": "przesunięcie porównane bez z", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": " && Object.is(a.z, b.z)", "zamiana": "" },
+    { "nazwa": "przesunięcie porównane bez y", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": " && Object.is(a.y, b.y)", "zamiana": "" },
+    { "nazwa": "przesunięcie porównane bez x", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "Object.is(a.x, b.x) && ", "zamiana": "" },
+    { "nazwa": "wspólny środek bez względu na węzeł", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "o.node === c.node && sameOffset(o.offset, c.offset)", "zamiana": "sameOffset(o.offset, c.offset)" },
+    { "nazwa": "środki z poprzedniej klatki", "plik": "packages/engine/src/renderer/spring-bones.ts",
+      "tekst": "    for (const c of this.centres) c.at = null;", "zamiana": "" }
+  ]
+}
