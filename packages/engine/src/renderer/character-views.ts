@@ -7,6 +7,7 @@ import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
+import { castAsFigure } from "../npr/shadow-square";
 import type { ToonMaterials } from "../npr/toon-material";
 import { aimLook, updateAimTurn } from "./aim-point";
 import { CharacterDeaths } from "./character-deaths";
@@ -19,7 +20,7 @@ import { easeLift, groundLift } from "./ground-lift";
 import { drawnMeshes } from "./hair-under";
 import type { LadderRungs } from "./ladder-hands";
 import { modelBytesOf } from "./model-bytes";
-import { type CharacterModelManifest, ModelLibrary } from "./model-library";
+import { type CharacterModelManifest, ModelLibrary, toonSourceOf } from "./model-library";
 import { type CharacterDescriptor, type ModelChoice, modelChoiceOf } from "./model-cast";
 import { type WallProbe, layBody, placeLaid } from "./body-lay";
 import { DroppedWeapons, pushOf } from "./dropped-weapons";
@@ -205,7 +206,8 @@ export class CharacterViews implements FxActors {
     });
     const addCaster = (m: AbstractMesh): void => {
       fadeWithFigure([m]);
-      deps.shadow.addCaster(m);
+      // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
+      if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
     this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
   }
@@ -263,6 +265,8 @@ export class CharacterViews implements FxActors {
       view.kind === "npc" && view.preset === "civilian"
         ? buildCivilian(this.deps.scene, this.deps.materials, name, view.umbrella !== false)
         : builderOf(view)(this.deps.scene, this.deps.materials, name);
+    // Out of the shadow's square it is not drawn there, but thrown by a car (a ragdoll) always.
+    castAsFigure(rig.root, () => this.ragdolls.modeOf(rig) !== null);
     for (const m of rig.meshes) this.deps.shadow.addCaster(m);
     if (view.kind === "enemy" && view.enforcer) markEnforcer(this.deps.scene, this.deps.materials, rig, name);
     const model = modelChoiceOf(view);
