@@ -1,0 +1,34 @@
+# ADR-0143 P3b-2: głębia nadbudów i kurtyny neonów jak w wizji (G-2089, G-2086)
+S=/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad
+Zasady: S/brief-rules.md. ADR: docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md („Nadbudowy 2077”). Gałąź `feat/adr0143-p3b2-glebia`, worktree /home/user/SpinalTap/.claude/worktrees/glebia od origin/main, START PO SCALENIU P1b.
+
+## Cel (użytkownik, 24.12)
+„Nadbudowy i okna w nich chyba potrzebują tego samego efektu głębi który zyskały fasady - poprawny wzorzec widać na wizji a u nas trochę jak płytka tekstura. Zgoda, że kurtyny neonów powinny być gęstsze - trzymamy się referencji wizji”.
+Wzór obrazu: S/gen22/nadbudowy/wzor-uzytkownika.png. Porównanie z dzisiejszą grą: S/pm/p3b/glebia-porownanie.png (góra wizja, dół gra). Kod wizji to nasza próba, wolno z niej brać liczby: S/wizja/src/kit/dachy.js (`nadbudowa`, `oranzeria`), kit/detal.js (`stolarka`, `opaska`, `balustradaKuta`), variants/pelna-moc/materialy.js („szyba”), variants/pelna-moc/nad.js (`kurtyna`).
+
+## Dlaczego dziś jest płasko (sprawdzone w kodzie)
+- Okno fasady: `facadeRoom` w `npr/toon-rooms.ts` cofa szybę o 0,20 m, cieniuje ościeże, rysuje ramę, pokój, lampę, zasłonę, człowieka i odbicie nieba. Obraz przesuwa się, gdy patrzący idzie.
+- Okno nadbudowy: `litPane` w `mapcity/superstructure/glow.ts` to świecący wielokąt z przejściem koloru z góry na dół. Szprosy, ludzie i lampa są płaskie i leżą tuż przy szybie. Nic się nie przesuwa.
+- Wizja: szyba cofnięta o 0,14 m, okna łukowe z opaską i gzymsem, stalowe słupki, kuta poręcz przed szybą i ten sam materiał szyby z pokojem co na fasadzie.
+
+## Zakres
+1. **Szyby nadbudów z pokojem.** Ta sama matematyka co fasada (`roomHit`, `homeRoom`, `paneSky`), jedno źródło, bez kopii. Dane szyby (wymiary, punkt w pokoju, ziarno, światło) idą przez istniejące atrybuty; kształty: prostokąt, łuk, koło (kapsuły, serce Akweduktu), skośne i gięte pola oranżerii. Pokój oranżerii i arkady jest wspólny dla sąsiednich pól, żeby ściany nie wyrastały za każdym szprosem. Najpierw porównaj dwie drogi (gałąź w `facadeRoom` albo osobna funkcja w tym samym materiale) i zapisz wybór.
+2. **Wnęka i rama.** Szyba cofnięta, ościeże cieniowane (nadproże ciemne, jedna strona ciemniejsza, parapet łapie światło), rama i szprosy z grubością. Domalowani ludzie i lampy schodzą w głąb pokoju z paralaksą; płaskie wielokąty znikają, gdy zastąpi je shader (odzyskane wierzchołki idą na pkt 3).
+3. **Bryła ścian.** Gzyms, słupki, podział blachy i poręcz przed oknem czytelne z ulicy i z 20 m; ciemne okna też mają wnękę. Bez pustych gładkich płyt większych niż ok. 2 × 2 m na bliskim poziomie.
+4. **Kurtyny neonów (G-2086).** Pełna gęstość jak w wizji: pręt co 0,45 m, okrągły, ok. 0,10 m, na zwisającej ciemnej lince, długość `(1,0 + 3,2..3,6 · q^1,7) · (0,75..1,25)`, gdzie q to odległość od osi ulicy (środek krótki, boki długie), 2-3 kolory na przemian. Korony mają być odsłonięte dzięki zawieszeniu kurtyny pod gzymsem (w wizji 9,4-9,8 m nad ulicą). Przerzedzanie odpada, `CURTAIN_CLEAR` znika. Prześwit nad jezdnią i głową zachowany, liczba w raporcie. Uwaga: `spanCurtain` czytają niskie patrole dronów (ADR-0058 7b), zmiana wysokości musi zostać z nimi zgodna. Kolory według palety dzielnicy z P1b. Zostaje wyciszenie przy miejscach pamięci (`hushed`).
+5. Z G-2087 to, co leży w tych samych plikach (pomarańczowa kapsuła zza wazonu, lampa Jarzma, sześć mutacji testów). Reszta zostaje dla P3a-3.
+
+## Warunki przyjęcia
+1. Niezależna ocena „głębia okien nadbudów” i „głębia i sylwetka” co najmniej 7/10 obok wzoru użytkownika, noc w deszczu i dzień, z ulicy, z 20 m i z dachu naprzeciw. Osobno: okno nadbudowy i okno fasady w jednym kadrze mają wyglądać jak z jednej gry.
+2. Paralaksa zmierzona: dwa kadry z przesunięciem oka o 0,5 m; punkt na tylnej ścianie pokoju przesuwa się względem ramy tak jak na fasadzie. Test po obu stronach progu.
+3. Kurtyny: ocena co najmniej 7/10 obok wzoru; szczyty Koi i Fali odsłonięte z 20 m i 50 m nie gorzej niż w #2072.
+4. Zero nowych wywołań rysowania, przebiegów, tekstur i modeli. Wierzchołki w dzisiejszym limicie testu miasta (bliski zapas był ok. 299: bilans przed i po). Limitów nie podnosimy. Koszt shadera na `high` podany.
+5. Migotanie w ruchu nie większe niż dziś; przejście bliskie/dalekie bez skoku.
+6. Bez parametru `?look=elewacje` 0 różnych pikseli. Złoty hash, sim, kolizje, `rise` i 5 m od zabytków bez zmian. Telefon (`medium`) ma głębię szyb, geometrię może mieć uboższą.
+7. Dowód, że testy padają bez zmiany; mutacje obu stron.
+
+## Kolizje
+P1b (mrok) zmienia toon-city, dusk-* i światło: startujesz po jego scaleniu. P3a-3 (malunek ścian) idzie po tobie. Brama PR 1 rusza mapcity/landmarks, tych plików nie dotykaj.
+
+## Oddanie
+Arkusz S/pm/p3b2/ark.png: wzór | przed | po, te same kadry; arkusz kurtyn osobno; raport.md. PR: S/pr-p3b2.md bez nagłówka z tytułem, plik w changelog.d. Na dysku jest mało miejsca: po zdjęciach usuń swój dist.

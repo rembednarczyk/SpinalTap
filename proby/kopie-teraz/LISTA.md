@@ -1,3 +1,3 @@
-- feat/adr0132-e3e-ubrania: ccfc42a8454074e93615ce1c563f3d126409661b, 95791 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
+- feat/adr0132-e3e-ubrania: 595dd6719b67666cda0b77e8074abd8248134fb1, 108307 B, odtworzenie: git fetch <plik> feat/adr0132-e3e-ubrania:feat/adr0132-e3e-ubrania
 - feat/adr0143-p1b-mrok: 2c1ccfece15ce83ab85aee37b3129f20dd667cbc, 51117 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
-- perf/adr0079-drony-auta: 8b17ad7d4ee9f4dd3b06b61bf5fb3ddf59e7a412, 24018 B, odtworzenie: git fetch <plik> perf/adr0079-drony-auta:perf/adr0079-drony-auta
+- perf/adr0079-drony-auta: 0b187142eef3c9d4cd656c22b6df22dafdbbb4cc, 30008 B, odtworzenie: git fetch <plik> perf/adr0079-drony-auta:perf/adr0079-drony-auta

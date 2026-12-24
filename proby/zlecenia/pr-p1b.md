@@ -21,7 +21,7 @@ Mrok dla kierunku „pełna moc”: ulica i partery jak na szkicu „mrok 1”, 
 | cień w dzień | w 10 z 10 kadrów nie mniejszy niż dziś |
 | kontrast sylwetek z 5, 15 i 30 m | 15 z 15 pomiarów nie niższy niż dziś |
 | kontrast drzwi | 10 z 12 nie niższy; w najciemniejszym miejscu wszystkie |
-| zmienione piksele w ruchu (deptak), P1 → P1 z mrokiem | @RUCH@ |
+| zmienione piksele między klatkami w ruchu, P1 → P1 z mrokiem | deptak 9,3 → 7,3%, Grodzka 11,7 → 9,9% |
 | wywołania rysowania | 570, 247 i 417, bez zmian |
 | programy shaderów bez parametru | 0 różnych z 1600 układów |
 
