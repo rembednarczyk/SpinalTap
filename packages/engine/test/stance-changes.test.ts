@@ -95,6 +95,11 @@ describe("down on the knee and up", () => {
 });
 
 describe("behind a cover", () => {
+  it.each([["out of it", 0.05], ["out of it", 0.1], ["out of it", 0.2], ["out of it", 0.3], ["into it", 0.1], ["into it", 0.25], ["into it", 0.4]] as const)("turned back %s after %s s, no joint jumps (G-2062)", (way, t) => {
+    const spans: readonly Span[] = way === "out of it" ? [[1.2, 1, 1], [t, 0, 0], [1.2, 1, 1]] : [[t, 1, 1], [1.5, 0, 0]];
+    for (const held of ["pistol", "rifle"] as const) goes(held, spans, { aim: 0 }, WHO.filter((_, i) => i % 3 === 0));
+  });
+
   it.each([["hit", hit], ["staggered", stun]] as const)("%s in it, the feet stay on the ground (G-2063)", (_, act) => {
     for (const held of ["pistol", "rifle"] as const) goes(held, [[2.5, 1, 1]], { aim: 0, at: [1.5, act] });
     goes("pistol", [[2.5, 0]], { at: [1.5, act] });
