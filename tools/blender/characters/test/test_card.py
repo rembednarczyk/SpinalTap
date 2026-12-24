@@ -111,15 +111,18 @@ class Card(unittest.TestCase):
     def test_the_cable_reaches_in_every_clip_he_plays(self):
         turns, found = cards.cable_clips(self.head)
         self.assertEqual(found, [])
-        self.assertEqual(len(turns['idleM4']), 26)
+        self.assertEqual(len(turns['idleM4']), 25)
         self.assertEqual(len(turns), 22)  # five idles, the terminal, fourteen gestures of a talk, two turns on the spot
         self.assertAlmostEqual(cards.reach(self.head, 'port_2', {'turnLeft': turns['turnLeft']})[0], 15.73, 2)
-        for port, cm in (('port_1', 15.7), ('port_2', 17.3)):
+        need = []
+        for port, cm, wrap in (('port_1', 14.24, 0), ('port_2', 15.95, 1.3)):
             far, clip, _ = cards.reach(self.head, port, turns)
-            self.assertAlmostEqual(far, cm, 1)
-            self.assertEqual(clip, 'idleM4')
-        self.head['kabel'].update(dlugosc_cm=[15.6, 16.6])  # the lengths of the first card
-        self.assertEqual(sum('idleM4' in f for f in cards.cable(self.card, turns)), 2)
+            self.assertAlmostEqual(far, cm, 2)
+            self.assertEqual(clip, 'tablet')
+            need.append((far + wrap) * 1.02)  # over the skin, with a spare of 2 per cent
+        for d, n in ((-.02, 2), (.02, 0)):
+            self.head['kabel'].update(dlugosc_cm=[cm + d for cm in need])
+            self.assertEqual(sum('tablet' in f for f in cards.cable(self.card, turns)), n, d)
 
     def test_the_cable_is_long_enough_and_as_long_as_drawn(self):
         k, still = self.head['kabel'], {'stoi': [[0, 0, 0, 1]]}

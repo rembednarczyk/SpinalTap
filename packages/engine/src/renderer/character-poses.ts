@@ -92,13 +92,17 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
   }
 };
 
+/** The share of a stagger of `seconds` that throws the body back: a light blow's (0.3 s) was over in three frames, a wrist 35 cm in one (G-2052). */
+const staggerHit = (seconds: number): number => Math.min(0.5, Math.max(0.15, 0.14 / seconds));
+
 /** Knocked off balance: the body rocks back, the head snaps, the arms fly out, then it recovers. */
 export const applyStagger = (rig: CharacterRig, dt: number): void => {
   if (rig.stagger <= 0) return;
   rig.stagger = Math.max(0, rig.stagger - dt);
   const t = 1 - rig.stagger / Math.max(1e-3, rig.staggerTotal);
   // Quick to hit, slow to recover.
-  const k = t < 0.15 ? smooth(t / 0.15) : 1 - smooth((t - 0.15) / 0.85);
+  const hit = staggerHit(rig.staggerTotal);
+  const k = t < hit ? smooth(t / hit) : 1 - smooth((t - hit) / (1 - hit));
   rig.body.rotation.x -= 0.32 * k;
   rig.body.rotation.z += 0.12 * k * Math.sin(rig.time * 9);
   rig.head.rotation.x -= 0.35 * k;

@@ -12,7 +12,7 @@ import { turnClipFor } from "../src/renderer/clips/turn-clips";
 
 /*
  * ADR-0090 point 15: the hurt turn on the spot, stumble about and spring as the Male Injured pack's
- * clips do; a man stands in one of the Action Adventure pack's idles (a woman never, G-870); someone
+ * clips do; a man stands in idles of his own (a woman never, G-870); someone
  * on the phone may pace restlessly on the spot as in “Talking Phone Pacing”, clear of a wall behind.
  */
 
@@ -34,9 +34,9 @@ describe("the variants from the Mixamo packs (ADR-0090 point 15)", () => {
     }
   });
 
-  it("a man stands in the Adventure idles as well, a woman never; the hurt may stumble about", () => {
+  it("a man stands in idles of his own as well, a woman never; the hurt may stumble about", () => {
     const men = new Set(figures("man", true).map(idleClipOf));
-    for (const c of [BODY_CLIPS.idleM3, BODY_CLIPS.idleM4, BODY_CLIPS.idleM5]) expect(men).toContain(c);
+    for (const c of [BODY_CLIPS.idleM, BODY_CLIPS.idleM3, BODY_CLIPS.idleM4, BODY_CLIPS.idleM5]) expect(men).toContain(c);
     const women = new Set(figures("woman").map(idleClipOf));
     expect([...women].every((c) => c === BODY_CLIPS.idle || c === BODY_CLIPS.idleShift)).toBe(true);
     expect(new Set(figures("hurt").map(hurtIdleOf))).toContain(BODY_CLIPS.idleHurt3);
