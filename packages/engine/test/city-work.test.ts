@@ -51,6 +51,7 @@ describe("the renderer's parts", () => {
       characters: partsOf(() => renderer["characters"].update(0)),
       crowd: partsOf(() => renderer["crowd"].update(0)),
       drones: partsOf(() => renderer["drones"].update(0, false, Infinity)),
+      dronesShown: partsOf(() => renderer["drones"].show(null)),
       vehicles: partsOf(() => renderer.vehicles.update(0)),
       // Without a model its step throws, after its time began.
       springs: partsOf(() => expect(() => springs.update(0.01)).toThrow()),
@@ -64,7 +65,7 @@ describe("the renderer's parts", () => {
       compose: partsOf(() => stage.glow.render()),
       passes: partsOf(() => stage.scene.postProcessManager._finalizeFrame()),
     }).toEqual({
-      characters: ["poses"], crowd: ["poses"], drones: ["drones"], vehicles: ["cars"], springs: ["springs"], canDraw: ["ask"], drawn: ["ask"],
+      characters: ["poses"], crowd: ["poses"], drones: ["drones"], dronesShown: ["drones"], vehicles: ["cars"], springs: ["springs"], canDraw: ["ask"], drawn: ["ask"],
       statics: ["shadow"], moving: ["shadow"], buffer: ["buffer"], probe: [], glow: ["effects"], compose: ["effects"], passes: ["effects"],
     });
   });
