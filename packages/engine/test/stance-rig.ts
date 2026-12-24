@@ -3,7 +3,7 @@ import { Matrix, Scene, Vector3 } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type CharacterRig, animateRig, buildGanger, buildHeroine } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
-import { legLengths } from "../src/renderer/clips/kneel-legs";
+import { legLengths } from "../src/renderer/soles";
 import { poseLegsFromClips } from "../src/renderer/clips/leg-pose";
 import { figureSeed } from "../src/renderer/clips/pose-lay";
 import { toesUp } from "../src/renderer/toes-up";

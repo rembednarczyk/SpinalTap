@@ -6,6 +6,7 @@ import { FingersShown } from "./finger-pose";
 
 /** Shoulders this many times as broad as the hips and more: a man's build. */
 const MASCULINE_RATIO = 1.58;
+import type { FileSoles, Sole, Soles } from "./soles";
 import { toesUp } from "./toes-up";
 import type { ArmReach } from "./two-hand-grip";
 
@@ -110,6 +111,9 @@ export const skeletonProblem = (root: TransformNode, prefix = ""): string | null
   return `the skeleton's bones sit in one point (${flat.map(([a, b]) => `${a} to ${b}`).join(", ")}: under ${MIN_LIMB * 100} cm); it is a file of parts, not a character`;
 };
 
+/** What `update` works in, every figure every frame. */
+const scratch = { joint: new Matrix(), tmp: new Matrix(), delta: new Matrix(), local: new Matrix(), back: new Matrix(), toModel: new Matrix(), q: new Quaternion() };
+
 interface DrivenBone {
   readonly node: TransformNode;
   readonly joints: TransformNode[];
@@ -117,11 +121,20 @@ interface DrivenBone {
   readonly rest: Matrix;
 }
 
-/** A foot: at its bind turn on the shin (`bind`) unless the rig turns its toes up. */
-interface DrivenFoot extends DrivenBone {
+/** A foot: at its bind turn on the shin (`bind`) but for the rig's turn of its toes, about `axis` of its own frame. */
+interface DrivenFoot {
+  readonly node: TransformNode;
   readonly side: 0 | 1;
   readonly bind: Quaternion;
+  readonly axis: Vector3;
+  /** Its bind rotation, as `DrivenBone.rest`. */
+  readonly rest: Matrix;
+  /** The leg over it in the rig body's frame, before the model's scale (`Sole`). */
+  readonly leg: Pick<Sole, "hip" | "thigh" | "shin" | "flat">;
 }
+
+/** Whether a bone is the left (0) or the right (1) foot, by its name in the file. */
+export const isFootBone = (name: string, side: 0 | 1): boolean => (FOOT[side === 0 ? "L" : "R"] as readonly string[]).includes(normaliseBoneName(name));
 
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
@@ -214,7 +227,13 @@ export class HumanoidRetarget {
       if (!node) continue;
       const turn = self.modelRotation(node);
       const rest = turn.multiply(self.modelRotation(lower).transpose()).multiply(restOf.get(`lowerLeg${side}`)!);
-      self.feet.push({ node, joints: joints[`lowerLeg${side}`], rest, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())) });
+      const inBody = (v: Vector3, at: Matrix): Vector3 => Vector3.TransformNormal(Vector3.TransformNormal(v, at), self.toBody);
+      // The boot lies flat as the file has it: its up there, in the foot's frame, as it hangs at rest.
+      const up = inBody(Vector3.TransformNormal(Vector3.TransformNormal(Vector3.Up(), self.toBody.transpose()), turn.transpose()), rest);
+      const leg = { hip: self.bodyPosition(found[`upperLeg${side}`]!), thigh: lower.position.length(), shin: inBody(node.position, restOf.get(`lowerLeg${side}`)!), flat: Math.atan2(up.z, up.y) };
+      // The rig's x in the foot's frame; mirrored with it, the turn goes the other way.
+      const axis = Vector3.TransformNormal(Vector3.TransformNormal(Vector3.Right(), self.toBody.transpose()), rest.transpose()).scale(Math.sign(self.toBody.determinant()));
+      self.feet.push({ node, rest, axis, side: side === "L" ? 0 : 1, bind: Quaternion.FromRotationMatrix(localRotation(node, new Matrix())), leg });
     }
     const scale = Math.abs(root.scaling.x) || 1;
     const length = (n: TransformNode | null | undefined) => (n ? n.position.length() * scale : 0);
@@ -254,32 +273,29 @@ export class HumanoidRetarget {
   update(dt = Infinity): void {
     this.updateFrame();
     this.memo.clear();
-    const joint = new Matrix();
-    const tmp = new Matrix();
-    const delta = new Matrix();
-    const local = new Matrix();
-    const q = new Quaternion();
-    const drive = (b: DrivenBone, own: Matrix): void => {
-      // Joint rotation relative to the body: the bone's own first, then child local, then its parents.
-      delta.copyFrom(own);
+    const { joint, tmp, delta, local, back, q } = scratch;
+    const toModel = this.toBody.transposeToRef(scratch.toModel);
+    for (const b of this.bones) {
+      // Joint rotation relative to the body: child local first, then its parents.
+      Matrix.IdentityToRef(delta);
       for (let i = b.joints.length - 1; i >= 0; i--) delta.multiplyToRef(localRotation(b.joints[i]!, joint), delta);
       // Body space -> model space: conjugate by the model frame.
       this.toBody.multiplyToRef(delta, tmp);
-      tmp.multiplyToRef(this.toBody.transpose(), delta);
+      tmp.multiplyToRef(toModel, delta);
       const parent = b.node.parent ? this.modelRotation(b.node.parent as TransformNode) : IDENTITY;
       b.rest.multiplyToRef(delta, tmp);
-      tmp.multiplyToRef(parent.transpose(), local);
-      q.copyFrom(Quaternion.FromRotationMatrix(local));
+      tmp.multiplyToRef(parent.transposeToRef(back), local);
+      Quaternion.FromRotationMatrixToRef(local, q);
       if (b.node.rotationQuaternion) b.node.rotationQuaternion.copyFrom(q);
       else b.node.rotationQuaternion = q.clone();
       this.memo.delete(b.node);
-    };
-    for (const b of this.bones) drive(b, IDENTITY);
+    }
     const toes = toesUp(this.rig);
     for (const f of this.feet) {
-      const up = toes[f.side];
-      if (up !== 0) drive(f, Matrix.RotationX(up));
-      else f.node.rotationQuaternion?.copyFrom(f.bind);
+      const { x, y, z } = f.axis;
+      const s = Math.sin(toes[f.side] / 2);
+      f.bind.multiplyToRef(q.set(x * s, y * s, z * s, Math.cos(toes[f.side] / 2)), (f.node.rotationQuaternion ??= new Quaternion()));
+      this.memo.delete(f.node);
     }
     if (dt > 0) this.poseFingers(dt);
     for (const h of this.held) {
@@ -288,13 +304,13 @@ export class HumanoidRetarget {
       // model's scale and glTF mirror so that R stays a proper rotation.
       Matrix.IdentityToRef(delta);
       for (let i = h.joints.length - 1; i >= 0; i--) delta.multiplyToRef(localRotation(h.joints[i]!, joint), delta);
-      delta.multiplyToRef(this.toBody.transpose(), tmp);
+      delta.multiplyToRef(toModel, tmp);
       const hand = this.modelRotation(h.hand).transpose();
       const rs = this.root.scaling;
       const scale = Math.abs(rs.x) || 1;
       const flip = Matrix.Scaling(Math.sign(rs.x) || 1, Math.sign(rs.y) || 1, Math.sign(rs.z) || 1);
       flip.multiply(tmp).multiplyToRef(hand, local);
-      q.copyFrom(Quaternion.FromRotationMatrix(local));
+      Quaternion.FromRotationMatrixToRef(local, q);
       if (h.node.rotationQuaternion) h.node.rotationQuaternion.copyFrom(q);
       else h.node.rotationQuaternion = q.clone();
       Vector3.TransformNormalToRef(Vector3.TransformNormal(h.offset, tmp), hand, h.node.position);
@@ -343,6 +359,27 @@ export class HumanoidRetarget {
   /** A man's build (shoulders broad against the hips): the walk and the idle are a man's (ADR-0090). */
   get masculine(): boolean {
     return this.broad;
+  }
+
+  /** The model's legs and its file's boots (`readSoles`) as the rig stands on them, at the model's size and build now; null without feet. */
+  soles(file: FileSoles | null): Soles | null {
+    const scale = Math.abs(this.root.scaling.y) || 1;
+    const [left, right] = ([0, 1] as const).map((side): Sole | null => {
+      const f = this.feet.find((x) => x.side === side);
+      if (!file || !f) return null;
+      const points = file[side].slice();
+      const p = new Vector3();
+      let [toe, heel, ankle] = [0, 0, 0];
+      const [c, n] = [Math.cos(f.leg.flat), Math.sin(f.leg.flat)];
+      for (let i = 0; i < points.length; i += 3) {
+        Vector3.TransformNormalFromFloatsToRef(points[i]!, points[i + 1]!, points[i + 2]!, f.rest, p);
+        Vector3.TransformNormalToRef(p, this.toBody, p);
+        [points[i], points[i + 1], points[i + 2]] = [p.x * scale, p.y * scale, p.z * scale];
+        [toe, heel, ankle] = [Math.max(toe, p.z * scale), Math.max(heel, -p.z * scale), Math.max(ankle, -(p.y * c + p.z * n) * scale)];
+      }
+      return { hip: f.leg.hip.scale(scale), thigh: f.leg.thigh * scale, shin: f.leg.shin.scale(scale), flat: f.leg.flat, points, toe, heel, ankle };
+    }) as [Sole | null, Sole | null];
+    return left && right ? { feet: [left, right], wide: Math.abs(this.root.scaling.x) / scale } : null;
   }
 
   /** The model's head or chest bone itself, to look at (`character-inspect.ts`). */

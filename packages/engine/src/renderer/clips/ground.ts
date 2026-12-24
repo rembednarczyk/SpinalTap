@@ -1,29 +1,79 @@
 import { Quaternion, Vector3 } from "../../babylon";
 import { CROUCH_LEAN, fullCrouchDrop } from "../character-animation";
 import type { CharacterRig } from "../character-rig";
+import { type Soles, solesOf } from "../soles";
 import { turnToes } from "../toes-up";
-import { legLengths } from "./kneel-legs";
 import { turnTowards } from "./leg-pose";
 import { rotationOf } from "./pose-lay";
 
 /*
  * The figure's feet on the ground under the clips laid on it. A clip gives the hips' way and the legs'
  * directions, each layer on its own weight, so the feet end up where the sum of them puts them: over
- * the ground or under it. The lower foot tells how far, and the body goes there.
+ * the ground or under it. The lower foot tells how far, and the body goes there. The legs and the
+ * boots are the dressed model's (`soles.ts`), the rig's own without one.
  */
 
-/** How far under the soles' ground the lower foot is in the figure's pose (m, negative over it). */
+/** The root's up in the frame come to, on its way down a leg (`into`); one for all, as the whole pass runs every frame. */
+const up = new Vector3();
+/** Takes `up` on into the frame of `node`. */
+const into = (node: CharacterRig["body"]): void => {
+  const q = node.rotationQuaternion;
+  if (!q) {
+    // Angle by angle, y, x and z, for its cost: most of them are 0.
+    const { x, y, z } = node.rotation;
+    if (y !== 0) {
+      const [c, s, ux] = [Math.cos(y), Math.sin(y), up.x];
+      up.x = ux * c - up.z * s;
+      up.z = ux * s + up.z * c;
+    }
+    if (x !== 0) {
+      const [c, s, uy] = [Math.cos(x), Math.sin(x), up.y];
+      up.y = uy * c + up.z * s;
+      up.z = up.z * c - uy * s;
+    }
+    if (z !== 0) {
+      const [c, s, ux] = [Math.cos(z), Math.sin(z), up.x];
+      up.x = ux * c + up.y * s;
+      up.y = up.y * c - ux * s;
+    }
+    return;
+  }
+  const tx = 2 * (q.z * up.y - q.y * up.z);
+  const ty = 2 * (q.x * up.z - q.z * up.x);
+  const tz = 2 * (q.y * up.x - q.x * up.y);
+  up.set(up.x + q.w * tx + q.z * ty - q.y * tz, up.y + q.w * ty + q.x * tz - q.z * tx, up.z + q.w * tz + q.y * tx - q.x * ty);
+};
+
+/** What `readFoot` found: how high over the ground a boot lying flat at the ankle would be (m), and how far it is turned off that (radians about the knee's x). */
+const foot = { high: 0, level: 0 };
+const readFoot = (rig: CharacterRig, soles: Soles, side: 0 | 1): void => {
+  const s = soles.feet[side];
+  const [thigh, knee] = side === 0 ? [rig.legL, rig.kneeL] : [rig.legR, rig.kneeR];
+  up.set(0, 1, 0);
+  into(rig.body);
+  up.x *= soles.wide;
+  up.z *= soles.wide;
+  let ankle = rig.body.position.y + up.x * s.hip.x + up.y * s.hip.y + up.z * s.hip.z;
+  into(thigh);
+  ankle -= up.y * s.thigh;
+  into(knee);
+  ankle += up.x * s.shin.x + up.y * s.shin.y + up.z * s.shin.z;
+  // Lying flat, all of the up that is not aside is over the boot as it was over it in its file.
+  const over = Math.hypot(up.y, up.z);
+  const [y, z] = [over * Math.cos(s.flat), over * Math.sin(s.flat)];
+  let low = Infinity;
+  for (let i = 0; i < s.points.length; i += 3) low = Math.min(low, up.x * s.points[i]! + y * s.points[i + 1]! + z * s.points[i + 2]!);
+  foot.high = ankle + low;
+  foot.level = Math.atan2(up.z, up.y) - s.flat;
+};
+
+/** How far under the ground the lower boot is in the figure's pose, lying flat (m, negative over it). */
 export const footUnder = (rig: CharacterRig): number => {
-  const b = rig.body;
-  const turn = rotationOf(b);
-  const { thigh: upper, shin: lower, ankle: ground } = legLengths(rig);
-  const ankle = (thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"]): number => {
-    const q = turn.multiply(rotationOf(thigh));
-    const shin = q.multiply(rotationOf(knee));
-    const down = (r: Quaternion, l: number): number => new Vector3(0, -l, 0).applyRotationQuaternion(r).y;
-    return b.position.y + thigh.position.clone().applyRotationQuaternion(turn).y + down(q, upper) + down(shin, lower);
-  };
-  return ground - Math.min(ankle(rig.legL, rig.kneeL), ankle(rig.legR, rig.kneeR));
+  const soles = solesOf(rig);
+  readFoot(rig, soles, 0);
+  const left = foot.high;
+  readFoot(rig, soles, 1);
+  return -Math.min(left, foot.high);
 };
 
 /**
@@ -44,27 +94,29 @@ export const fullDrop = (rig: CharacterRig): number => rig.legL.position.y * (1 
 const legsOf = (rig: CharacterRig) => [[rig.legL, rig.kneeL], [rig.legR, rig.kneeR]] as const;
 
 /**
- * Turns a thigh and a shin so that the ankle is `up` higher in the root's frame, straight over where
- * it was, and the knee stays on its side. A leg too short for it is straight.
+ * Turns a thigh and a shin so that the ankle is `by` off where it was, in the root's frame, and the
+ * knee stays on its side. A leg too short for it is straight.
  */
-const liftAnkle = (rig: CharacterRig, thigh: CharacterRig["legL"], knee: CharacterRig["kneeL"], up: number): void => {
-  const { thigh: long, shin: low } = legLengths(rig);
+const moveAnkle = (rig: CharacterRig, side: 0 | 1, by: Vector3): void => {
+  const [thigh, knee] = legsOf(rig)[side];
+  const { thigh: long, shin: hangs } = solesOf(rig).feet[side];
+  const low = hangs.length();
   const turn = rotationOf(rig.body);
   const upper = turn.multiply(rotationOf(thigh));
   const lower = upper.multiply(rotationOf(knee));
   const k = new Vector3(0, -long, 0).applyRotationQuaternion(upper);
-  const shin = new Vector3(0, -low, 0).applyRotationQuaternion(lower);
-  const ankle = k.add(shin).addInPlaceFromFloats(0, up, 0);
+  const shin = hangs.applyRotationQuaternion(lower);
+  const ankle = k.add(shin).addInPlace(by);
   const far = Math.min(ankle.length(), (long + low) * 0.9999);
   const along = ankle.normalizeToNew();
-  const side = k.subtract(along.scale(Vector3.Dot(k, along)));
+  const out = k.subtract(along.scale(Vector3.Dot(k, along)));
   // A straight leg bends its knee ahead.
-  if (side.lengthSquared() < 1e-8) side.copyFrom(Vector3.Forward().subtract(along.scale(along.z)));
+  if (out.lengthSquared() < 1e-8) out.copyFrom(Vector3.Forward().subtract(along.scale(along.z)));
   const a = (long ** 2 - low ** 2 + far ** 2) / (2 * far);
-  const bent = along.scale(a).add(side.normalize().scale(Math.sqrt(Math.max(0, long ** 2 - a ** 2))));
-  const by = (from: Vector3, to: Vector3): Quaternion => Quaternion.FromUnitVectorsToRef(from.normalizeToNew(), to.normalizeToNew(), new Quaternion());
-  const newUpper = by(k, bent).multiply(upper);
-  const newLower = by(shin, along.scale(far).subtract(bent)).multiply(lower);
+  const bent = along.scale(a).add(out.normalize().scale(Math.sqrt(Math.max(0, long ** 2 - a ** 2))));
+  const turned = (from: Vector3, to: Vector3): Quaternion => Quaternion.FromUnitVectorsToRef(from.normalizeToNew(), to.normalizeToNew(), new Quaternion());
+  const newUpper = turned(k, bent).multiply(upper);
+  const newLower = turned(shin, along.scale(far).subtract(bent)).multiply(lower);
   turnTowards(thigh, Quaternion.Inverse(turn).multiply(newUpper), 1);
   turnTowards(knee, Quaternion.Inverse(newUpper).multiply(newLower), 1);
 };
@@ -75,31 +127,29 @@ const liftAnkle = (rig: CharacterRig, thigh: CharacterRig["legL"], knee: Charact
  */
 export const plantFeet = (rig: CharacterRig, before: number, w: number): void => {
   const under = before * (1 - w);
-  const lift = footUnder(rig) - under;
-  for (const [thigh, knee] of legsOf(rig)) liftAnkle(rig, thigh, knee, lift);
+  const lift = new Vector3(0, footUnder(rig) - under, 0);
+  moveAnkle(rig, 0, lift);
+  moveAnkle(rig, 1, lift);
   rig.body.position.y += Math.min(0, footUnder(rig) - under);
 };
 
-/** How far ahead of the ankle a shoe's tip is (m): 0.25 m on the ganger's model, 0.2 m on Seki's. */
-const TOE_AHEAD = 0.2;
-
 /**
  * A foot is stiff on its shin, so under a shin leant ahead its toes go down through the ground the
- * ankle stands on (10 cm of a boot behind a low cover). Turns the toes up at the ankle (`toesUp`),
- * `w` of the way: a foot on the ground lies flat on it, one off it hangs its toes no lower than it is up.
+ * ankle stands on (10 cm of a boot behind a low cover, 8 cm standing). Turns it at the ankle
+ * (`toesUp`), `w` of the way, only as far as it has to: on the ground it lies flat, off it the toes or
+ * the heel hang no lower than it is up, so a step still comes down on the heel and leaves on the toes.
  */
 export const levelToes = (rig: CharacterRig, w: number): void => {
-  const { thigh: long, shin: low, ankle: ground } = legLengths(rig);
-  const turn = rotationOf(rig.body);
-  const [left, right] = legsOf(rig).map(([thigh, knee]) => {
-    const upper = turn.multiply(rotationOf(thigh));
-    const lower = upper.multiply(rotationOf(knee));
-    const y = (v: Vector3, r: Quaternion): number => v.applyRotationQuaternion(r).y;
-    const ankle = rig.body.position.y + y(thigh.position.clone(), turn) + y(new Vector3(0, -long, 0), upper) + y(new Vector3(0, -low, 0), lower);
-    const level = Math.atan2(y(Vector3.Forward(), lower), y(Vector3.Up(), lower));
-    return w * Math.min(0, level + Math.max(0, ankle - ground) / TOE_AHEAD);
-  });
-  turnToes(rig, left!, right!);
+  if (w < 1e-3) return;
+  const soles = solesOf(rig);
+  const turnOff = (side: 0 | 1): number => {
+    readFoot(rig, soles, side);
+    const { toe, heel } = soles.feet[side];
+    const high = Math.max(0, foot.high);
+    return w * (foot.level - Math.min(high / heel, Math.max(-high / toe, foot.level)));
+  };
+  const left = turnOff(0);
+  turnToes(rig, left, turnOff(1));
 };
 
 /** The crouch the figure is in before a stance goes over it. */
@@ -137,6 +187,7 @@ export const crouchStance = (rig: CharacterRig, c: CrouchUnder, w: number): void
     turnTowards(knee, c.legs[i]![1], c.down);
   });
   rig.body.position.y += hipDrop(rig) - (drop + (w * fullDrop(rig) + (1 - w) * c.drop - drop) * c.down);
-  const up = footUnder(rig) - under;
-  for (const [thigh, knee] of legsOf(rig)) liftAnkle(rig, thigh, knee, up);
+  const lift = new Vector3(0, footUnder(rig) - under, 0);
+  moveAnkle(rig, 0, lift);
+  moveAnkle(rig, 1, lift);
 };
