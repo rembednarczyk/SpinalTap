@@ -192,7 +192,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       const tone = Array.from({ length: 50 }, (_, i) => { const v = [0, -(0.45 + i * 0.01), 1]; const l = Math.hypot(...v); return luma(glsl.call("superPane", [[0, y], [...meta], [...LAMP, alpha], WALL, [...n], v.map((w) => w / l), [1, 0, 0], 4, 1], { fogColor }).value as number[]); });
       const steps = tone.slice(1).map((t, i) => Math.abs(t - tone[i]!));
       // Darker the higher up the back wall, one tone on the vault.
-      return 0.45 + (steps.findLastIndex((d) => d > steps[0]! * 0.6) + 1) * 0.01;
+      return 0.45 + (steps.map((d) => d > steps[0]! * 0.6).lastIndexOf(true) + 1) * 0.01;
     };
     expect(vaultAt(code(0.65, 0.4), 0.65, [0, 0, 1])).toBeCloseTo(0.785, 1.5);
     expect(vaultAt({ ...code(0, 0.4), high: 4 }, 0.65 / up, [0, up, up])).toBeCloseTo(0.785, 1.5);
