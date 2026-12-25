@@ -782,6 +782,126 @@
     "packages/engine/test/superstructure-light.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa w barwie dzielnicy",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "else if (vMeta.x < ${LAMP_SEED - 0.5} || vMeta.x > ${LAMP_SEED + 0.5}) col",
+   "zamiana": "else col",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ziarno lampy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "vMeta.x < ${LAMP_SEED - 0.5}",
+   "zamiana": "vMeta.x < ${LAMP_SEED - 1.5}",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ziarno lampy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "vMeta.x > ${LAMP_SEED + 0.5}",
+   "zamiana": "vMeta.x > ${LAMP_SEED + 1.5}",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "krąg lampy jak rurka",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "color, [strength, 0, 0], LAMPS.includes(color));",
+   "zamiana": "color, [strength, 0, 0]);",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pas lampy jak rurka",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "tekst": "color, [strength, strength, 0, 0], LAMPS.includes(color));",
+   "zamiana": "color, [strength, strength, 0, 0]);",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "plama bez znaku lampy",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "[lamp ? LAMP_SEED : 0,",
+   "zamiana": "[0,",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa bez bieli chłodnej",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+   "tekst": "[CREAM, HONEY, AMBER, LAMP_COLD, LAMP_WARM]",
+   "zamiana": "[CREAM, HONEY, AMBER, LAMP_WARM]",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "filar bez jednej połowy",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "  fr.bloom([at(1, 5), at(1, 0.6), at(0, 0.6), at(0, 5)], color, [0, 0, 0.32, 0]);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "filar z ostrą krawędzią",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.32, 0]",
+   "zamiana": "at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.32, 0.32]",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "filar ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.32, 0]",
+   "zamiana": "at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.16, 0]",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "filar ×3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.32, 0]",
+   "zamiana": "at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.96, 0]",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "filary bez światła linii",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "    for (const u of p.piers) pierLight(fr, u, p.hall, m.accent);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }
