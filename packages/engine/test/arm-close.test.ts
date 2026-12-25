@@ -79,4 +79,18 @@ describe("a free arm hangs by the body (G-2104)", () => {
       scene.leave(d);
     }
   });
+
+  // Out of the way of a thigh in one frame, the wrist went 87 to 110 mm hurt, and 205 in a sprint, 56 more than the swing itself.
+  it.each([["tetsu", 1.4, 1, 0.075], ["hana", 1.4, 1, 0.06], ["hana", 3.5, 0, 0.075], ["kurosawa", 5.95, 0, 0.165]] as const)("%s at %d m/s, hurt %d: no wrist goes over %d m in a frame", async (cast, speed, hurt, most) => {
+    const d = await figure(cast);
+    const doing = { speed, with: { hurt } };
+    scene.go(d, doing, 60);
+    const seen = scene.watch(d, doing, 72, 3);
+    for (const side of [0, 1] as const) {
+      expect(seen.jump[side]).toBeLessThan(most);
+      // Nor does it hang there out of the way for good.
+      if (hurt) expect(seen.mean[side]).toBeLessThan(0.095);
+    }
+    scene.leave(d);
+  });
 });

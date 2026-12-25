@@ -17,8 +17,8 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 const SWEEPS = 3;
 /** A hand keeps this much more room at least (m), and so does a forearm that does not hang: a loose sleeve on it lies any way round. */
 const TOUCH = { hand: 0.01, fore: 0.018 } as const;
-/** An arm turns out by no more at a time (radians), and no faster (radians a second). */
-const [MOST_TURN, FASTEST] = [0.5, 6];
+/** An arm turns out by no more at a time (radians), and no faster (radians a second): on the move slower, or it twitches as a thigh comes up; going down on a knee has to be quicker. */
+const [MOST_TURN, FASTEST, FASTEST_MOVING] = [0.5, 6, 3];
 /** Slower than this (m/s) it stands, more so the slower. */
 const STANDING = 0.6;
 /** How fast an arm that comes free or is taken goes over (per second). */
@@ -80,6 +80,10 @@ interface Side {
   readonly folds: number;
   /** The room its hand has to the clothes, hanging (m). */
   readonly off: number;
+  /** The room a forearm that does not hang has to the clothes (m). */
+  readonly pad: number;
+  /** How fast it turns out of the body at most (radians a second). */
+  readonly fastest: number;
   /** A bag hangs from its hand. */
   readonly bag: boolean;
   /** Its hand's spots as the fingers are now. */
@@ -217,7 +221,7 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
     let clear = true;
     for (let i = 0; i < to; i++) {
       const p = points[i]!;
-      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + (i < HAND_SPOTS ? TOUCH.hand + s.folds : (1 - hung) * TOUCH.fore * s.room.arm.loose));
+      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + (i < HAND_SPOTS ? TOUCH.hand + s.folds : (1 - hung) * s.pad));
       if (lacks <= 0) continue;
       clear = false;
       // The least turn that moves the spot that far that way.
@@ -234,10 +238,10 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
 };
 
 /** Eases a turn shown to the one wanted: out of the body at once, back slowly. */
-const easeTurn = (shown: Quaternion, to: Quaternion, dt: number): Quaternion => {
+const easeTurn = (shown: Quaternion, to: Quaternion, fastest: number, dt: number): Quaternion => {
   const share = Math.min(1, dt * (to.w < shown.w ? OUT : BACK));
   const apart = 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(shown, to))));
-  return Quaternion.SlerpToRef(shown, to, apart > 0 ? Math.min(share, (dt * FASTEST) / apart) : 1, shown);
+  return Quaternion.SlerpToRef(shown, to, apart > 0 ? Math.min(share, (dt * fastest) / apart) : 1, shown);
 };
 
 /** Turns an arm out of the body, `w` of the way: about the shoulder, and what that cannot do, about the elbow. `hung`: how far it hangs by the body already. */
@@ -252,7 +256,7 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
   whole.conjugateToRef(turn);
   turn.multiplyToRef(folded, folded).multiplyToRef(whole, folded);
   if (w < 1) for (const q of [whole, folded]) Quaternion.SlerpToRef(Quaternion.Identity(), q, w, q);
-  const [about, fold] = [easeTurn(shown.turn[side], whole, dt), easeTurn(shown.fold[side], folded, dt)];
+  const [about, fold] = [easeTurn(shown.turn[side], whole, s.fastest, dt), easeTurn(shown.fold[side], folded, s.fastest, dt)];
   if (about.w > 1 - 1e-8 && fold.w > 1 - 1e-8) return;
   const [arm, fore] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
   // The forearm's turn on the upper arm, with the fold before it in the chest's frame.
@@ -285,11 +289,14 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   readBody(rig, room, size, hipY);
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
   const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING);
+  // A runner's forearm goes past the clothes, it does not lie on them.
+  const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
+  const fastest = speed > STANDING ? FASTEST_MOVING : FASTEST;
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, fastest, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
     const hung = hangArm(s, shown, shown.free[side], speed, dt);
     clearArm(s, shown, shown.free[side], hung, dt);
   }
