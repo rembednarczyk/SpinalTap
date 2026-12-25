@@ -1,0 +1,364 @@
+{
+  "opis": "ADR-0136 etap 4a (G-1863): auta z fizyką w czasie świata, realVelocity, skręt PIT, luki testów etapów 2 i 3",
+  "testy": [
+    "packages/sim/test/car-pace.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "auto świata w czasie gracza",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "ctx.session.driving === id ? 1 : worldTimeScale(ctx)",
+      "zamiana": "1",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jej auto w czasie świata",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "ctx.session.driving === id ? 1 : worldTimeScale(ctx)",
+      "zamiana": "worldTimeScale(ctx)",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skala auta świata ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "? 1 : worldTimeScale(ctx)",
+      "zamiana": "? 1 : worldTimeScale(ctx) * 0.5",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skala auta świata ×3",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "? 1 : worldTimeScale(ctx)",
+      "zamiana": "? 1 : worldTimeScale(ctx) * 3",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "realVelocity bez skali",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "scale(e.car.vel, carPace(ctx, e.id))",
+      "zamiana": "scale(e.car.vel, 1)",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ruch Seki w czasie gracza",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "return { vx: real.x / pace, vz: real.z / pace };",
+      "zamiana": "return { vx: real.x, vz: real.z };",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ruch Seki ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "const pace = worldTimeScale(ctx);",
+      "zamiana": "const pace = worldTimeScale(ctx) * 2;",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ruch Seki ×3",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "const pace = worldTimeScale(ctx);",
+      "zamiana": "const pace = worldTimeScale(ctx) / 3;",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jazda z ctx.dt",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "bumpyGround(ground, lying), dt);",
+      "zamiana": "bumpyGround(ground, lying), ctx.dt);",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "lewe drzwi z ctx.dt",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "ctx.session.carAct : null), dt);",
+      "zamiana": "ctx.session.carAct : null), ctx.dt);",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "prawe drzwi z ctx.dt",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "crew[1], dt, true)",
+      "zamiana": "crew[1], ctx.dt, true)",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "velocity encji własna",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "placeEntity(e, e.car, realVelocity(ctx, e));",
+      "zamiana": "placeEntity(e, e.car);",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "velocity po odsunięciu Seki własna",
+      "plik": "packages/sim/src/world/vehicle/push-player.ts",
+      "tekst": "placeEntity(e, e.car, realVelocity(ctx, e));",
+      "zamiana": "placeEntity(e, e.car);",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ownSpeed auta z fizyką pominięte",
+      "plik": "packages/sim/src/presentation/render-sync.ts",
+      "tekst": "if (!e.car || !e.velocity ||",
+      "zamiana": "if (e.car || !e.car || !e.velocity ||",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ownSpeed także dla jej auta",
+      "plik": "packages/sim/src/presentation/render-sync.ts",
+      "tekst": " || (e.velocity.x === e.car.vel.x && e.velocity.z === e.car.vel.z)",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "piesza Seki bez przeliczenia",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "...(b.player ? inWorldTime(ctx, v) : { vx: v.x, vz: v.z })",
+      "zamiana": "vx: v.x, vz: v.z",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "jej auto bez przeliczenia",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "...inWorldTime(ctx, realVelocity(ctx, c as UnitCar))",
+      "zamiana": "vx: c.car.vel.x, vz: c.car.vel.z",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas z przeciwka: prędkość własna",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "const v = realVelocity(ctx, c as Car);",
+      "zamiana": "const v = c.car.vel;",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pas z przeciwka: sekundy gracza",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "ONCOMING_TIME / worldTimeScale(ctx)",
+      "zamiana": "ONCOMING_TIME",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT: faza z kroków",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "pitPhase(pit && (pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt)",
+      "zamiana": "pitPhase(pit && (ctx.tick - pit.since) * ctx.dt)",
+      "testy": [
+        "packages/sim/test/police-pit.test.ts",
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT: strona czytana co krok",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "turning && unit.controls.steer !== 0",
+      "zamiana": "turning && unit.controls.steer > 9",
+      "testy": [
+        "packages/sim/test/police-pit.test.ts",
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_STEER ×0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "PIT_STEER = 0.6;",
+      "zamiana": "PIT_STEER = 0.3;",
+      "testy": [
+        "packages/sim/test/police-pit.test.ts",
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_STEER ×3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "PIT_STEER = 0.6;",
+      "zamiana": "PIT_STEER = 1.8;",
+      "testy": [
+        "packages/sim/test/police-pit.test.ts",
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_EVERY ×0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "PIT_EVERY = 20;",
+      "zamiana": "PIT_EVERY = 10;",
+      "testy": [
+        "packages/sim/test/police-pit.test.ts",
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_EVERY ×3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "PIT_EVERY = 20;",
+      "zamiana": "PIT_EVERY = 60;",
+      "testy": [
+        "packages/sim/test/police-pit.test.ts",
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ONCOMING_TIME ×0,5",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "ONCOMING_TIME = 4;",
+      "zamiana": "ONCOMING_TIME = 2;",
+      "testy": [
+        "packages/sim/test/police-pit-oncoming.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ONCOMING_TIME ×3",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "ONCOMING_TIME = 4;",
+      "zamiana": "ONCOMING_TIME = 12;",
+      "testy": [
+        "packages/sim/test/police-pit-oncoming.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stagger: przeładowanie trwa",
+      "plik": "packages/sim/src/world/stagger.ts",
+      "tekst": "  if (target.combatant) target.combatant.reloading = 0;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/stagger-reload.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "useCar: ulica przed jej autem",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const own = ownCarToEnter(ctx, player);\n    const v",
+      "zamiana": "const own = carToTake(ctx, player) ? null : ownCarToEnter(ctx, player);\n    const v",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "useCar: look w jej aucie zostaje",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "      getIn(ctx, player, own);\n      wheel.look = 0;\n",
+      "zamiana": "      getIn(ctx, player, own);\n",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "useCar: look w aucie z ulicy zostaje",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "      takeCar(ctx, player, v);\n      wheel.look = 0;\n",
+      "zamiana": "      takeCar(ctx, player, v);\n",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "useCar: look w radiowozie zostaje",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "      takePolice(ctx, player, police);\n      wheel.look = 0;\n",
+      "zamiana": "      takePolice(ctx, player, police);\n",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "useCar: look w aucie z parkingu zostaje",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "      breakIn(ctx, player, parked);\n      wheel.look = 0;\n",
+      "zamiana": "      breakIn(ctx, player, parked);\n",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "stepWheel: hornTime nie od zera",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "    wheel.hornTime = 0;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "najechanie na leżącego z ctx.dt (równoważna: dłuższy odcinek koła leży na torze z poprzedniego kroku, już sprawdzonym)",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "e.id, lying, ground, dt);",
+      "zamiana": "e.id, lying, ground, ctx.dt);",
+      "testy": [
+        "packages/sim/test/vehicle-run-over.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    }
+  ]
+}
