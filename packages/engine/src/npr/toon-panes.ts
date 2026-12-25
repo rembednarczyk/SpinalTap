@@ -72,7 +72,7 @@ export const PANE_LOOK = {
   depth: { capsule: 1.7, green: 5.3 },
   roof: 4.7,
   /** The frame's steel. */
-  steel: [0.2, 0.2, 0.235],
+  steel: [0.26, 0.26, 0.3],
   /** How much of a room's lamps is left by day. */
   day: 0.3,
   /** The plates of the walls: how wide and high, half their seam. */
@@ -159,6 +159,15 @@ vec3 capsuleRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float px, f
     float h = hash(vec2(floor(at.x / 0.16), id));
     col = mix(col, dusk(light, 0.55), span(fract(at.x / 0.16), 0.15, 0.85, fine / 0.16) * span(p.y, 0.34, 0.38 + 0.16 * h, fine) * step(0.4, h));
   } else if (hit.y < 1.5) col = mix(col, pale, span(at.y, size.y * 0.72, size.y * 0.78, fine));
+  else if (hit.y < 2.5) {
+    // The ceiling from the street: quilted, seams two hands apart, a tube of light along it and a net of somebody's things.
+    float lean = fine / max(abs(s.y), 0.12);
+    vec2 quilt = abs(fract(vec2(at.x / 0.42, hit.x / 0.42)) - 0.5) * 0.42;
+    col = mix(dusk(light, 0.8), dusk(light, 0.58), calm(cut(-0.025, max(quilt.x, quilt.y) - 0.21, max(fine, lean)), 0.2, 0.06 / lean));
+    col = mix(col, pale, cut(-0.09, -abs(at.x - size.x * 0.5), fine) * span(hit.x, 0.25, 1.45, lean));
+    float bag = hash(vec2(id, 33.0)) > 0.5 ? size.x * 0.24 : size.x * 0.76;
+    col = mix(col, dusk(light, 0.36) * vec3(1.0, 0.75, 0.85), cut(-0.24, -length(vec2(at.x - bag, (hit.x - 0.75) * 0.6)), fine));
+  }
   // The mattress along the capsule, its edge lit, a pillow and a turned-back cover.
   float mz = 0.45;
   if (mz < hit.x) {

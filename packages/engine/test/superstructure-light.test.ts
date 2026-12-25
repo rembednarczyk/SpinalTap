@@ -1,0 +1,162 @@
+import { describe, expect, it } from "vitest";
+import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP } from "../src/npr/toon-panes";
+import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
+import type { FaceOptions, Paint, Pt, Rgb, SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
+import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
+import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
+import { jarzmo } from "../src/renderer/mapcity/superstructure/types/jarzmo";
+import { kapsuly } from "../src/renderer/mapcity/superstructure/types/kapsuly";
+import { warsztat } from "../src/renderer/mapcity/superstructure/types/warsztat";
+import { drawn } from "./superstructure-load";
+
+/** The light and the colours of the superstructures of 2077 (ADR-0143 P3b, P3b-2): what the checks of #2072 found untested (G-2087), and the rooms their panes are told. */
+
+interface Face { readonly part: string; readonly pts: readonly Pt[]; readonly colors: readonly Rgb[]; readonly opt: FaceOptions }
+/** The faces and the blooms a type draws near, with their colours. */
+const faces = (type: SuperType, front: number, draw: (fr: SuperFrame, m: ReturnType<typeof superColors>) => void) => {
+  const m = superColors(type, "#d7b289", "#ff7a2f", "#ffbe6a");
+  const [solid, bloom]: [Face[], Face[]] = [[], []];
+  drawn(front, "full", (fr) => {
+    let part = "";
+    const [setPart, fan, shine] = [fr.part.bind(fr), fr.fan.bind(fr), fr.bloom.bind(fr)];
+    fr.part = (kind: string) => ((part = kind), setPart(kind));
+    fr.fan = (pts: readonly Pt[], paint: Paint, opt: FaceOptions = {}) => {
+      solid.push({ part, pts, colors: pts.map((p) => (typeof paint === "function" ? paint(p) : paint)), opt });
+      fan(pts, paint, opt);
+    };
+    fr.bloom = (pts, color, strengths) => {
+      bloom.push({ part, pts, colors: strengths.map((s) => color.map((x) => x * s) as unknown as Rgb), opt: {} });
+      shine(pts, color, strengths);
+    };
+    draw(fr, m);
+  });
+  return { m, solid, bloom };
+};
+const near = (c: Rgb, want: Rgb, times = 1): void => c.forEach((x, k) => expect(x).toBeCloseTo(Math.min(1, want[k]! * times), 6));
+const sum = (c: Rgb): number => c[0] + c[1] + c[2];
+
+const yoke = () => faces("jarzmo", 10.6, (fr, m) => jarzmo.draw(fr, m, { rise: 18, bay: 2.9, depth: 10.5 }));
+
+/** The pane's own numbers back: its room, whether its lamps are on, how far its walls and its floor are. */
+const told = (f: Face) => {
+  const code = Math.round((f.opt.meta![1] - PANE_MARK) / 64);
+  const room = Math.round(f.opt.alpha! * 262144);
+  const green = ((code >> 6) & 7) === PANE_ROOM.green;
+  return { lit: ((code >> 5) & 1) === 1, room: (code >> 6) & 7, seed: code & 31, left: (room >> 10) * PANE_STEP.side, right: green ? (code & 31) * GREEN_STEP.side : ((room >> 4) & 63) * PANE_STEP.side, under: (room & 15) * PANE_STEP.under };
+};
+const panesOf = (solid: readonly Face[]): readonly Face[] => solid.filter((f) => (f.opt.meta?.[1] ?? 0) >= PANE_MARK);
+
+describe("the light of the superstructures of 2077", () => {
+  it("lets the aqueduct's walls take more of the sky the higher they are: 1.4 of their plaster over the arches, 2.3 from the cornice up", () => {
+    const { m, solid } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
+    const walls = solid.filter((f) => f.part === "wall" && !f.opt.meta);
+    const all = walls.flatMap((f) => f.pts.map((p, i) => ({ v: p[1], c: f.colors[i]! })));
+    // Eighteen metres of rise: the arches carry the hall at two fifths of it, its cornice is four metres under the top.
+    const [low, high] = [all.filter((x) => Math.abs(x.v - 7.2) < 1e-6), all.filter((x) => x.v > 14 - 1e-6)];
+    expect(low.length).toBeGreaterThan(3);
+    expect(high.length).toBeGreaterThan(3);
+    for (const { c } of low) near(c, m.skin, 1.4);
+    for (const { c } of high) near(c, m.skin, 2.3);
+  });
+
+  it("lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told", () => {
+    const { bloom } = yoke();
+    const under = bloom.filter((f) => f.pts.every((p) => p[1] > 3));
+    const middle = under[0]!.pts[0]!;
+    const own = under.filter((f) => Math.hypot(...f.pts[0]!.map((x, k) => x - middle[k]!)) < 1e-6);
+    expect(own).toHaveLength(10);
+    for (const f of own) {
+      expect(Math.max(...f.colors[0]!)).toBeGreaterThan(0.55);
+      expect(Math.max(...f.colors[0]!)).toBeLessThan(0.62);
+      expect([sum(f.colors[1]!), sum(f.colors[2]!)]).toEqual([0, 0]);
+    }
+    const reach = (k: 0 | 2) => Math.max(...own.flatMap((f) => f.pts.map((p) => Math.abs(p[k] - middle[k]))));
+    expect(reach(0)).toBeCloseTo(1.4, 6);
+    expect(reach(2)).toBeGreaterThan(1.1);
+    expect(reach(2)).toBeLessThanOrEqual(1.2);
+  });
+
+  it("hangs the yoke's block on rods a third lighter than the girders they come from", () => {
+    const { m, solid } = yoke();
+    for (const [part, want] of [["rod", lighter(m.steel)], ["yoke girder", m.steel], ["cross girder", m.steel]] as const) {
+      const of = solid.filter((f) => f.part === part);
+      expect(of.length, part).toBeGreaterThan(3);
+      for (const f of of) for (const c of f.colors) near(c, want);
+    }
+    expect(sum(lighter(m.steel)) / sum(m.steel)).toBeCloseTo(1.35, 6);
+  });
+
+  it("keeps the yoke's windows dark, each a home of its own with its sill, a rib between two bays", () => {
+    const { solid } = yoke();
+    const panes = panesOf(solid);
+    expect(panes.length).toBeGreaterThan(8);
+    for (const f of panes) {
+      const t = told(f);
+      expect([t.lit, t.room]).toEqual([false, PANE_ROOM.home]);
+      // What the street shows of a room whose lamps are out: a dim warm grey, not self-lit.
+      near(f.colors[0]!, [0.847059, 0.705882, 0.54902], 0.8);
+      expect(f.opt.glow).toBeUndefined();
+    }
+    expect(new Set(panes.map((f) => told(f).seed)).size).toBeGreaterThan(5);
+    const count = (part: string) => solid.filter((f) => f.part === part).length;
+    expect(count("sill")).toBeGreaterThan(0);
+    expect(count("pilaster")).toBeGreaterThan(0);
+  });
+
+  it("burns no capsule in the lowest row, right behind the crown's vases", () => {
+    for (const [storeys, open] of [[2, 1], [3, -1], [4, 1], [6, -1], [6, 1]] as const) {
+      const { solid } = faces("kapsuly", 8.7, (fr, m) => kapsuly.draw(fr, m, { rise: storeys * 3, bay: 2.9, depth: 9, open }));
+      const drums = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.capsule);
+      const lit = drums.filter((f) => told(f).lit);
+      const foot = (f: Face) => Math.min(...f.pts.map((p) => p[1]));
+      expect(lit.length, `${storeys}`).toBeGreaterThan(0);
+      const lowest = Math.min(...drums.map(foot));
+      if (storeys > 2) for (const f of lit) expect(foot(f), `${storeys} ${open}`).toBeGreaterThan(lowest + 1);
+    }
+  });
+});
+
+describe("the rooms the panes are told", () => {
+  /** Where a pane's room ends along `k` (0 the front, 2 a side's way in), and its floor. */
+  const walls = (f: Face, k: 0 | 2) => {
+    const t = told(f);
+    const [lo, hi] = [Math.min(...f.pts.map((p) => p[k])), Math.max(...f.pts.map((p) => p[k]))];
+    // Left as one stands before it: the first corner's side.
+    const out = f.pts[1]![k] - f.pts[0]![k] > 0 ? 1 : -1;
+    const mid = (lo + hi) / 2;
+    return { a: Math.min(mid - out * t.left, mid + out * t.right), b: Math.max(mid - out * t.left, mid + out * t.right), floor: Math.min(...f.pts.map((p) => p[1])) - t.under };
+  };
+
+  it("are one hall behind all of a workshop's fields, wall to wall, on one floor", () => {
+    const { solid } = faces("warsztat", 13, (fr, m) => warsztat.draw(fr, m, { rise: 6, bay: 2.9, depth: 9 }));
+    const hall = panesOf(solid).filter((f) => f.part === "hall");
+    expect(hall.length).toBeGreaterThan(3);
+    for (const f of hall) {
+      const { a, b, floor } = walls(f, 0);
+      expect(Math.abs(a - 0.5)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+      expect(Math.abs(b - 12.5)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+      expect(Math.abs(floor - 0.7)).toBeLessThanOrEqual(PANE_STEP.under / 2 + 1e-6);
+      expect(told(f)).toMatchObject({ lit: true, room: PANE_ROOM.works });
+    }
+    // The dark windows of its sides look along the same hall: from its back to its front.
+    const sides = panesOf(solid).filter((f) => f.part === "dark pane" && Math.abs(f.pts[0]![0] - f.pts[1]![0]) < 1e-6);
+    expect(sides.length).toBeGreaterThan(1);
+    for (const f of sides) {
+      const { a, b } = walls(f, 2);
+      expect(Math.abs(a + 9)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+      expect(Math.abs(b + 1.4)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+    }
+  });
+
+  it("are one bar behind an arcade's arches", () => {
+    const { solid } = faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 6, bay: 2.9, depth: 8 }));
+    const bar = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.bar);
+    expect(bar.length).toBeGreaterThan(1);
+    const ends = bar.map((f) => walls(f, 0));
+    for (const e of ends) {
+      expect(Math.abs(e.a - ends[0]!.a)).toBeLessThanOrEqual(PANE_STEP.side + 1e-6);
+      expect(Math.abs(e.b - ends[0]!.b)).toBeLessThanOrEqual(PANE_STEP.side + 1e-6);
+      expect(e.b - e.a).toBeGreaterThan(5);
+    }
+  });
+});

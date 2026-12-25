@@ -16,7 +16,6 @@ import { planNeonLines } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { planNearSuper, planSuperSigns, superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { superDesignOf } from "../src/renderer/mapcity/superstructure/assigned";
-import { superFront } from "../src/renderer/mapcity/superstructure/frame";
 import { planFarVertical, streetSide } from "../src/renderer/mapcity/vertical-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { built, houses, swapped } from "./superstructure-kinds";

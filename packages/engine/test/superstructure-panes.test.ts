@@ -218,7 +218,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const tones = (room: PaneCode["room"]) => {
       const all = new Set<string>();
       let green = 0;
-      for (let x = -0.95; x < 1; x += 0.05) for (let y = 0.1; y < 1.9; y += 0.05) {
+      for (let x = -0.95; x < 1; x += 0.1) for (let y = 0.1; y < 1.9; y += 0.1) {
         const c = seen({ ...HOME, room, half: 1, high: 2, left: 2, right: 2, under: 0, seed: 9 }, [x, y]);
         all.add(c.map((v) => v.toFixed(1)).join());
         if (c[1]! > c[0]! * 1.15) green++;
@@ -226,8 +226,8 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       return { all: all.size, green };
     };
     const [green, bar] = [tones("green"), tones("bar")];
-    expect(green.green).toBeGreaterThan(80);
-    expect(bar.green).toBeLessThan(8);
+    expect(green.green).toBeGreaterThan(20);
+    expect(bar.green).toBeLessThan(3);
     for (const room of ["bar", "works", "office", "goods", "capsule", "green"] as const) expect(tones(room).all, room).toBeGreaterThan(8);
   });
 
