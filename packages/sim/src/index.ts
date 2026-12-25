@@ -25,7 +25,6 @@ export {
   grabLadder,
   meleeSystem,
   startSwing,
-  stagger,
   NPC_CRIT,
   createSystems,
   CROUCH_SPEED_MULTIPLIER,
@@ -35,7 +34,6 @@ export {
   gameSecondsPerStep,
   fireShot,
   GUNFIRE_INTERRUPT_RADIUS,
-  playerStatsOf,
   PITCH_LIMIT,
   SPRINT_MULTIPLIER,
   worldTimeScale,
@@ -82,11 +80,14 @@ export {
 export { GRAB_PROMPT, TAKEDOWN_PROMPT } from "./world/takedown";
 export { LADDER_DROP_MIN, LADDER_OFF_TIME } from "./world/ladder-off";
 export { LADDER_TOP_TIME, ladderTopAt } from "./world/ladder-top";
+export { playerStatsOf } from "./world/player-stats";
+export { stagger } from "./world/stagger";
 export { ROLL_COOLDOWN, ROLL_DISTANCE, ROLL_DOWN_TIME, ROLL_IFRAMES, ROLL_MIN_SPEED, ROLL_TIME, rolling } from "./world/roll";
 export { DODGE_COOLDOWN, DODGE_DISTANCE, DODGE_IFRAMES, DODGE_SIDE, DODGE_STICK, DODGE_TIME, dodgeEvades, dodging } from "./world/sidestep";
 export { gearName as carGear, kmh as carKmh, revs as carRevs } from "./world/vehicle/step";
 export { assists as carAssists, skid as carSkid } from "./world/vehicle/tyre";
-export { EXIT_CAR_PROMPT, TAKE_CAR_PROMPT, drivenCar } from "./systems/vehicle-system";
+export { TAKE_CAR_PROMPT } from "./world/vehicle/car-boarding";
+export { EXIT_CAR_PROMPT, drivenCar } from "./world/vehicle/car-seat";
 export { SENSOR_RANGE, rearGap } from "./world/vehicle/rear-gap";
 export { BREAK_IN_PROMPT } from "./world/vehicle/break-in";
 export { POLICE_CAR_PLACE, POLICE_CAR_TAKEN_FLAG, TAKE_POLICE_PROMPT } from "./world/vehicle/police-car";

@@ -1,7 +1,7 @@
 import { type ConsumableId, type DomainState, type Health, type UseResult, healScale, stackCount, useConsumable } from "@seki/core";
 import type { System } from "../world/context";
 import { playerHeld } from "../world/takedown";
-import { withPlayerMaxHp } from "./player-control-system";
+import { withPlayerMaxHp } from "../world/player-stats";
 
 /** Quick use takes the strongest consumable first. */
 const QUICK_USE: readonly ConsumableId[] = ["medkit", "bandage"];

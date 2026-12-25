@@ -2,7 +2,7 @@ import { VEHICLE_SIZE, isDrivable } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation } from "../src";
 import { PARKED_CARS } from "../src/content/parked-cars";
-import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
+import { TAKE_CAR_PROMPT } from "../src/world/vehicle/car-boarding";
 import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { beforeClip } from "../src/world/vehicle/car-act";
 import { doorFacing, doorSpot } from "../src/world/vehicle/door-approach";

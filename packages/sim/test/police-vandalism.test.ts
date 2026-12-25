@@ -1,7 +1,7 @@
 import { type DomainEvents, type DomainState, EMPTY_INPUT, type ItemInstance, type SaveSnapshot, VEHICLE_SIZE, type Vec3 } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, Simulation, ground } from "../src";
-import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
+import { TAKE_CAR_PROMPT } from "../src/world/vehicle/car-boarding";
 import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import { PARKED_CARS } from "../src/content/parked-cars";
 import { BREAK_IN_PROMPT, DRIVE_OFF } from "../src/world/vehicle/break-in";

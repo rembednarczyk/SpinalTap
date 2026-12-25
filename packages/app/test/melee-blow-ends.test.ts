@@ -1,6 +1,6 @@
 import { type Entity, SIM_DT, gangerEntity } from "@seki/sim";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { stagger } from "../../sim/src/systems/melee-system";
+import { stagger } from "../../sim/src/world/stagger";
 import { closeTalk, openTalk } from "../../sim/src/world/focus";
 import { type MeleeGame, closeRenderer, game, openRenderer, playEffect, ticks, viewSwing } from "./melee-stage";
 

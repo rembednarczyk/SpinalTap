@@ -19,7 +19,8 @@ import {
 } from "@seki/core";
 import type { World } from "miniplex";
 import { SeededRandom } from "./rng/seeded-random";
-import { type AimCandidate, aimSpreadOf, aimTargets, createSystems, playerStatsOf } from "./systems";
+import { type AimCandidate, aimSpreadOf, aimTargets, createSystems } from "./systems";
+import { playerStatsOf } from "./world/player-stats";
 import type { Entity } from "./world/components";
 import { type DomainHolder, type SessionState, type SimContext, type System, freshSession } from "./world/context";
 import { PLAYER_SPAWN } from "./content/district-m0";
