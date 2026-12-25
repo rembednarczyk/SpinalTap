@@ -6,6 +6,7 @@ import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
 import { type V3, add, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
+import { worldPaceFor } from "./car-pace";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
 import { setDown } from "./righting";
@@ -220,7 +221,8 @@ export interface TrafficHit {
 /**
  * The body against the street's vehicles (kinematic: they stop before anyone in their way, ADR-0050):
  * each of the body's circles kept out of their footprint grown by its radius, the car moved by the
- * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
+ * deepest push; the speed into them is relative to theirs (their `v` along their heading, in the car's time:
+ * hers meets the slowed traffic at the speed it is seen at, ADR-0136 stage 4b). The hit is
  * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
  * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle keeps its speed
  * (kinematic) and takes its share as damage (stage 3, `struckVehicle`). `counts`: what the closing speed counts at in the
@@ -229,6 +231,7 @@ export interface TrafficHit {
 export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId, counts = 1): TrafficHit => {
   let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, own: 0, vehicle: null };
   const circles = bodyCircles(car);
+  const pace = worldPaceFor(ctx, self);
   for (const v of ctx.world.with("vehicle")) {
     if (v.id === self || Math.abs(car.pos.y - v.position.y) > 3) continue;
     const st = v.vehicle;
@@ -250,7 +253,7 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId, c
     if (!best) continue;
     pushAside(car, scale(best.n, best.depth));
     // The vehicle's speed along the push: below zero, away from her.
-    const theirs = st.v * dot(v3(tx, 0, tz), best.n);
+    const theirs = st.v * pace * dot(v3(tx, 0, tz), best.n);
     const into = dot(car.vel, best.n) - theirs;
     if (into < 0) {
       // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
