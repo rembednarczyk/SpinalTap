@@ -11,6 +11,12 @@ const TURN_LAG = 0.2;
 /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
 const CUT_TURN = 0.7;
 const CUT_WAY = 0.35;
+/**
+ * The cloth goes on for good once this much time (s) has gathered, two pictures at 60 a second and one at 30; a picture before that shows it a way on from
+ * the last such moment, worked out anew each time. Worked on from every picture, it lay up to 77 mm elsewhere at 30 pictures a second than at 60: where it slides
+ * off a thigh hangs on millimetres of the way between two pictures.
+ */
+const GATHER = 0.03;
 
 /** One bone's way down from the model's root: its place in `Skeleton.at`, and its parent's. */
 interface Link {
@@ -100,6 +106,9 @@ export class SheetChains {
   private readonly world = new Matrix();
   private readonly lastWorld = new Matrix();
   private readonly scratch = new Matrix();
+  /** Seconds since the moment the cloth went on for good, and how the world has turned under the figure since. */
+  private since = 0;
+  private readonly turned = Matrix.Identity();
   private readonly turn = new Float64Array(9);
   private readonly down = new Float64Array(3);
   private primed = false;
@@ -153,11 +162,12 @@ export class SheetChains {
     if (wanted || this.share > 0) {
       if (cut || this.share === 0) this.net.settle(this.still);
       if (cut) this.hang();
-      else if (dt > 0) this.advance(dt, TURN_LAG);
-    }
+      else if (dt > 0) this.goOn(dt);
+    } else this.stay(dt);
     this.share = Math.min(1, Math.max(0, this.share + ((wanted ? 1 : -1) * Math.max(0, dt)) / FADE));
     this.primed = true;
-    this.keep(dt);
+    this.lastStill.set(this.still);
+    this.lastWorld.copyFrom(this.world);
     this.show();
   }
 
@@ -165,6 +175,27 @@ export class SheetChains {
   private hang(): void {
     this.way.start();
     for (let i = 0; i < 10; i++) this.advance(0.1, 0);
+    this.net.stay();
+    this.stay(0);
+  }
+
+  /** A picture of `dt` seconds on, from the last moment the cloth went on for good. */
+  private goOn(dt: number): void {
+    this.since += dt;
+    this.turned.multiplyToRef(this.scratch, this.turned);
+    for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) this.turn[c * 3 + k] = this.turned.m[c * 4 + k]!;
+    this.net.back();
+    this.advance(this.since, TURN_LAG);
+    if (this.since < GATHER) return;
+    this.net.stay();
+    this.stay(this.since);
+  }
+
+  /** The next pictures go on from this one, the way to which took `took` seconds. */
+  private stay(took: number): void {
+    this.way.keep(took);
+    this.since = 0;
+    Matrix.IdentityToRef(this.turned);
   }
 
   private advance(dt: number, lag: number): void {
@@ -173,17 +204,10 @@ export class SheetChains {
     this.net.advance(dt, this.way, this.down, this.turn, lag);
   }
 
-  private keep(dt: number): void {
-    this.way.keep(dt);
-    this.lastStill.set(this.still);
-    this.lastWorld.copyFrom(this.world);
-  }
-
-  /** Writes how the world turned under the figure since the last picture; true when it or the pose jumped. */
+  /** Writes to `scratch` how the world turned under the figure since the last picture; true when it or the pose jumped. */
   private isCut(): boolean {
     this.lastWorld.multiplyToRef(this.toModel, this.scratch);
     const m = this.scratch.m;
-    for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) this.turn[c * 3 + k] = m[c * 4 + k]!;
     if ((m[0]! + m[5]! + m[10]! - 1) / 2 < Math.cos(CUT_TURN)) return true;
     const { still, lastStill } = this;
     for (let i = 0; i < still.length; i += 3) if (Math.hypot(still[i]! - lastStill[i]!, still[i + 1]! - lastStill[i + 1]!, still[i + 2]! - lastStill[i + 2]!) > CUT_WAY) return true;

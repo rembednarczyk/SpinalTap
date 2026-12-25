@@ -329,6 +329,69 @@
       "tekst": "this.soft = (SOFT * h) / STEP;",
       "zamiana": "this.soft = SOFT;",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "GATHER w dół",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const GATHER = 0.03;",
+      "zamiana": "const GATHER = 0.015;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "GATHER w górę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const GATHER = 0.03;",
+      "zamiana": "const GATHER = 0.09;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "klatka pośrednia liczona od poprzedniej, nie od ostatniego postoju",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "  back(): void {\n",
+      "zamiana": "  back(): void {\n    if (this.took >= 0) return;\n",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "obrót od ostatniego postoju bez sumowania",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "this.turned.multiplyToRef(this.scratch, this.turned);",
+      "zamiana": "this.turned.copyFrom(this.scratch);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płachta wyprzedza zwrot",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "this.lag(turn, behind / steps)",
+      "zamiana": "this.lag(turn, -behind / steps)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "tkanina liczona na low i daleko",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "if (wanted || this.share > 0) {",
+      "zamiana": "if (wanted || this.share >= 0) {",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przejście liczone klatkami, nie czasem",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "((wanted ? 1 : -1) * Math.max(0, dt)) / FADE",
+      "zamiana": "(wanted ? 1 : -1) / 60 / FADE",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powrót z daleka od starego ułożenia",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "if (cut || this.share === 0) this.net.settle(this.still);",
+      "zamiana": "if (cut) this.net.settle(this.still);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "grawitacja zawsze wzdłuż osi Y postaci",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "this.down[k] = -m[4 + k]!;",
+      "zamiana": "this.down[k] = k === 1 ? -1 : 0;",
+      "oczekiwanie": "pada"
     }
   ]
 }

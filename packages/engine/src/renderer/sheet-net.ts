@@ -6,7 +6,7 @@ import { HELD, type SheetSpec } from "./sheet-file";
  * on its own, as the hair's, slid off between the thighs: the threads to its neighbours hold it.
  */
 
-/** The longest step (s): a slower picture takes several, so that 30 and 60 pictures a second move alike. */
+/** The longest step (s): a longer way takes several. */
 const STEP = 1 / 60;
 /** Steps a picture at most: after a longer stop the sheet goes on from there. */
 const STEPS = 6;
@@ -34,7 +34,7 @@ export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.
 export type Bones = Float64Array;
 
 /**
- * The way of the bones, and of the points the figure holds, from the last picture to this one. Between the two they go in a curve that
+ * The way of the bones, and of the points the figure holds, from the last picture kept to this one. Between the two they go in a curve that
  * comes from the picture before: on a straight line the steps of a slow picture cut the corners of a running leg.
  */
 export class Way {
@@ -111,6 +111,8 @@ export class SheetNet {
   /** The bones now and a step ago, within a picture. */
   private readonly bones: Bones;
   private readonly was: Bones;
+  /** The points, their places a step before and `took`, at the last `stay`. */
+  private readonly stayed: Float64Array;
   /** Seconds the last step took: in slowed time the points go on at their speed, not by the same way. */
   private took = STEP;
   /** `SOFT` for the step that runs. */
@@ -127,6 +129,7 @@ export class SheetNet {
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.points = Float64Array.from(this.rest);
     this.before = Float64Array.from(this.rest);
+    this.stayed = new Float64Array(this.rest.length * 2 + 1);
     this.bulge = Float64Array.from(spec.bulge.flat(2));
     this.turnedBulge = Float64Array.from(this.bulge);
     this.ends = new Float64Array(spec.legs.length * 6);
@@ -154,6 +157,21 @@ export class SheetNet {
   settle(still: ArrayLike<number>): void {
     this.points.set(still);
     this.before.set(still);
+    this.stay();
+  }
+
+  /** Remembers the cloth as it is, for `back`. */
+  stay(): void {
+    const { points, before, stayed } = this;
+    stayed.set(points);
+    stayed.set(before, points.length);
+    stayed[points.length * 2] = this.took;
+  }
+
+  back(): void {
+    const { points, before, stayed } = this;
+    for (let i = 0; i < points.length; i++) [points[i], before[i]] = [stayed[i]!, stayed[points.length + i]!];
+    this.took = stayed[points.length * 2]!;
   }
 
   private lag(m: ArrayLike<number>, by: number): void {
