@@ -31,7 +31,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | Etap | Zakres | Rozmiar | Zależy od |
 |---|---|---|---|
 | P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
-| P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek | M | P1 |
+| P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek. Scalony w #2089 (25.12) za `?look=mrok`; domyślny dopiero, gdy P1d-2 odda ścianom barwę ze szkicu (decyzja użytkownika) | M | P1 |
 | P2 | włączenie P1 i P1b dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1, P1b |
 | P1c | **mokra ulica**: bruk i jezdnia odbijają witryny, szyldy i lampiony jak w wizji, z kołami światła lamp na wierzchu. Próba kilku dróg (odbicie liczone z płaszczyzny fasad, drugi przebieg sceny w niskiej rozdzielczości; własne odbicia w przestrzeni ekranu z głębi liczonej dla kreski, dopuszczone przez użytkownika 22.12, tylko `high` i `medium`; na telefon smugi witryn i szyldów) z kosztem | M | P1; pomiar na telefonie |
 | P1d | **farba, kolor, światło neonów i barwna mgła** według [karty wizji](../plany/karta-wizji.md): (1) filtr farby i krzywa koloru, (2) siatka barwnego światła z szyldów, lampionów i witryn na ścianach, bruku i w mgle; obejmuje P5 | L | P1b; przed P1c |
