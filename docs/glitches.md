@@ -6221,6 +6221,19 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: sim
 
+### G-2103 Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms), choć procesor ma zapas
+- Ważność: S3 · Zasięg: Rynek 20:00, high, telefon użytkownika (Mali-G925), pomiar 25.12
+- Opis: Po odchudzaniu procesor zajmuje 19,9 ms, a klatka 30,6 ms i p95 52 ms (przed: 26,5, 29,5 i 41). Średnia pasuje do dwóch odświeżeń po 16,2 ms, p95 do trzech. Podejrzani: karta albo GpuPacer, który opuszcza całe odświeżenie. Bez kreski i bufora geometrii p95 37 ms. Rozstrzyga etap 0b planu docs/plany/odchudzanie-miasta.md.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2104 Ręce wiszą za daleko od ciała w staniu i chodzie
+- Ważność: S2 · Zasięg: wszystkie postacie, najbardziej w spódnicach (Seki, Mei, Hana, Ume)
+- Opis: Uwaga użytkownika 25.12 z gry. Skutek G-2011 (#2080): jeden kąt na cały krok, liczony z najgorszego miejsca zamachu plus 5 cm zapasu; 17-21° w chodzie i staniu, 22° w biegu, spodnie 9,5° i 15°. Próg testu 7,5 cm (stanie 9, bluza 11) przepuszczał pozę zapaśnika. Kierunek: kąt zależny od miejsca w kroku i przedramię wracające do ciała.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: arm-room.test.ts: dłoń 0 mm w ubraniu i średnio najwyżej 3 cm od niego w staniu i chodzie, osobno każda ręka; arkusz obejrzany przez użytkownika
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
