@@ -540,7 +540,7 @@
   {
    "nazwa": "najkrótszy pręt ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
-   "tekst": "least: 1,",
+   "tekst": "least: 0.5,",
    "zamiana": "least: 0.25,",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
@@ -550,8 +550,8 @@
   {
    "nazwa": "najkrótszy pręt ×3",
    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
-   "tekst": "least: 1,",
-   "zamiana": "least: 2,",
+   "tekst": "least: 0.5,",
+   "zamiana": "least: 1.5,",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
