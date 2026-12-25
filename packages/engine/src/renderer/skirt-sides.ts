@@ -1,4 +1,4 @@
-import { Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
+import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
 import type { CharacterRig } from "./character-rig";
 import { findHumanoidBones } from "./model-rig";
 
