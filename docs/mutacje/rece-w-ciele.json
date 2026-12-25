@@ -154,8 +154,8 @@
   {
    "nazwa": "spódnica jak spodnie",
    "plik": "packages/engine/src/renderer/body-now.ts",
-   "tekst": "skirted = rig.skirt !== undefined;",
-   "zamiana": "skirted = false;",
+   "tekst": "skirted = skirt !== undefined;",
+   "zamiana": "skirted = false && skirt !== undefined;",
    "testy": [
     "packages/engine/test/arm-close.test.ts",
     "packages/engine/test/arm-poses.test.ts"
@@ -164,8 +164,8 @@
   {
    "nazwa": "wysokie udo jak w tabeli",
    "plik": "packages/engine/src/renderer/body-now.ts",
-   "tekst": "if (skirted || leg.high)",
-   "zamiana": "if (skirted)",
+   "tekst": "if (!skirted && !leg.high) return best;",
+   "zamiana": "if (!skirted) return best;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts"
    ]
