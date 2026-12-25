@@ -30,6 +30,8 @@ interface Chain {
   readonly bones: readonly TransformNode[];
   readonly toBody: Matrix;
   readonly bind: Vector3;
+  /** Where it hung a frame ago. */
+  readonly was: Vector3;
   readonly undo: Quaternion;
 }
 
@@ -41,6 +43,8 @@ const chainOf = (top: TransformNode): TransformNode[] => {
   return next ? [top, ...chainOf(next)] : [top];
 };
 
+/** How much of a frame's swing is added to where the cloth is. */
+const LEAD = 1;
 const [now, tip] = [new Vector3(), new Vector3()];
 
 /** Follows the sides of one dressed model's skirt. Made while its bones are as the file has them. */
@@ -67,7 +71,8 @@ export class SkirtSides {
       const at = inBody(top).getTranslation().subtract(hip);
       const toBody = inBody(top.parent as TransformNode);
       const undo = new Quaternion();
-      chains.push({ bones, toBody, bind: SkirtSides.way(bones, toBody, new Vector3()), undo });
+      const bind = SkirtSides.way(bones, toBody, new Vector3());
+      chains.push({ bones, toBody, bind, was: bind.clone(), undo });
       const hem = inBody(bones[bones.length - 1]!).getTranslation().z - hip.z;
       return { from: at, hem, onThigh: top.parent === leg || top.parent?.parent === leg, undo };
     };
@@ -83,8 +88,13 @@ export class SkirtSides {
     return Vector3.TransformNormalToRef(tip, toBody, out).normalize();
   }
 
-  /** Reads the bones as they hang now. */
+  /** Reads the bones, and where they will hang a frame on: the arms are posed before the cloth moves again. */
   update(): void {
-    for (const { bones, toBody, bind, undo } of this.chains) Quaternion.FromUnitVectorsToRef(SkirtSides.way(bones, toBody, now), bind, undo);
+    for (const { bones, toBody, bind, was, undo } of this.chains) {
+      SkirtSides.way(bones, toBody, now);
+      now.scaleToRef(1 + LEAD, tip).subtractInPlace(was.scaleInPlace(LEAD)).normalize();
+      was.copyFrom(now);
+      Quaternion.FromUnitVectorsToRef(tip, bind, undo);
+    }
   }
 }

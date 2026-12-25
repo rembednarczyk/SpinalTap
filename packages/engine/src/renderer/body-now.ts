@@ -21,8 +21,9 @@ const OVER_JOINT = 3;
 const [THIGH_TOP, THIGH_END, SHIN_TOP, SHIN_END, KNEE] = [0.08, 0.06, 0.06, 0.045, 0.5];
 /** A leg this little bent (the cosine of its thigh's turn, or of its knee's) does not come up to the arm. */
 const [LIFTED, BENT] = [Math.cos(0.15), Math.cos(0.15)];
+const HIGH = Math.cos(1);
 /** The cloth in the folds of the hip: from a thigh lifted so far (radians), so much more all told, takes so much room (m). */
-const FOLDS = { from: 0.85, over: 0.5, by: 0.015 } as const;
+const FOLDS = { from: 0.8, over: 0.4, by: 0.024 } as const;
 
 /** A joint's turn as a quaternion, undone (x y z w). */
 const turn = new Float64Array(4);
@@ -70,9 +71,11 @@ interface Leg {
   long: number;
   lifted: boolean;
   bent: boolean;
+  /** Up so far that the table, which has it standing, tells less of it than a limb does. */
+  high: boolean;
   folds: number;
 }
-const freshLeg = (): Leg => ({ q: new Float64Array(4), thigh: fresh(), shin: fresh(), panels: [fresh(), fresh(), fresh()], hems: new Float64Array(3), hipX: 0, long: 0, lifted: false, bent: false, folds: 0 });
+const freshLeg = (): Leg => ({ q: new Float64Array(4), thigh: fresh(), shin: fresh(), panels: [fresh(), fresh(), fresh()], hems: new Float64Array(3), hipX: 0, long: 0, lifted: false, bent: false, high: false, folds: 0 });
 
 const legs = [freshLeg(), freshLeg()] as const;
 /** Trousers over the crotch, and a skirt without bones of its own, go with both thighs. */
@@ -124,6 +127,7 @@ const readLeg = (leg: Leg, thigh: TransformNode, knee: TransformNode, skirt: Ski
   setTurn(leg.thigh, x, y, z, w);
   const upright = leg.thigh[4]!;
   leg.lifted = upright < LIFTED;
+  leg.high = upright < HIGH;
   leg.folds = upright < Math.cos(FOLDS.from) ? FOLDS.by * eased((Math.acos(Math.max(-1, upright)) - FOLDS.from) / FOLDS.over) : 0;
   const k = readUndone(knee);
   setTurn(leg.shin, k[0]!, k[1]!, k[2]!, k[3]!);
@@ -220,7 +224,7 @@ const offLimb = (top: number, end: number, long: number): number => {
 const byBentLeg = (leg: Leg, x: number, y: number, z: number, best: number): number => {
   into(leg.thigh, x - leg.hipX, hipY - y, z, at);
   const [px, py, pz] = [at[0]!, at[1]! + leg.long, at[2]!];
-  if (skirted) {
+  if (skirted || leg.high) {
     const d = offLimb(THIGH_TOP, THIGH_END, leg.long);
     if (d < best) {
       best = d;

@@ -15,8 +15,8 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 
 /** Turning one point out may turn another in: the arm is gone over this often. */
 const SWEEPS = 3;
-/** An arm that does not hang keeps this much more room (m): a loose sleeve on it lies any way round. */
-const TOUCH = { hand: 0.005, fore: 0.018 } as const;
+/** A hand keeps this much more room at least (m), and so does a forearm that does not hang: a loose sleeve on it lies any way round. */
+const TOUCH = { hand: 0.01, fore: 0.018 } as const;
 /** An arm turns out by no more at a time (radians), and no faster (radians a second). */
 const [MOST_TURN, FASTEST] = [0.5, 6];
 /** Slower than this (m/s) it stands, more so the slower. */
@@ -26,8 +26,8 @@ const EASE = 8;
 /** How fast an arm turns out of the body and back in (per second). */
 const [OUT, BACK] = [40, 4];
 
-/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off. */
-const ROOM = { fore: 0.003, hand: 0.014 } as const;
+/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more in a walk. */
+const ROOM = { fore: 0.003, hand: 0.014, walk: 0.005 } as const;
 /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
 const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
 /** Steps towards where an arm first seen hangs; later it takes one a frame. */
@@ -78,6 +78,8 @@ interface Side {
   readonly ahead: number;
   /** How much room the cloth takes that a thigh lifted high folds and pushes out (m). */
   readonly folds: number;
+  /** The room its hand has to the clothes, hanging (m). */
+  readonly off: number;
   /** A bag hangs from its hand. */
   readonly bag: boolean;
   /** Its hand's spots as the fingers are now. */
@@ -140,7 +142,7 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
     const p = plumb[i]!;
     const [x, y] = [p.x - elbow.x, p.y - elbow.y];
     const wy = ey + x * nf + y * cf;
-    const lack = lackAt(s, ex + x * cf - y * nf, wy, p.z, thickOf(room, i) + (i < HAND_SPOTS ? ROOM.hand + s.folds : ROOM.fore));
+    const lack = lackAt(s, ex + x * cf - y * nf, wy, p.z, thickOf(room, i) + (i < HAND_SPOTS ? s.off + s.folds : ROOM.fore));
     most = Math.max(most, turnFor(lack, sign, (aboutElbow ? ey : 0) - wy));
   }
   if (s.bag) most = Math.max(most, bagLacks(s, ex, ey, cf, nf, aboutElbow));
@@ -213,7 +215,7 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
     let clear = true;
     for (let i = 0; i < to; i++) {
       const p = points[i]!;
-      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + (1 - hung) * (i < HAND_SPOTS ? TOUCH.hand : TOUCH.fore * s.room.arm.loose) + (i < HAND_SPOTS ? s.folds : 0));
+      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + (i < HAND_SPOTS ? TOUCH.hand + s.folds : (1 - hung) * TOUCH.fore * s.room.arm.loose));
       if (lacks <= 0) continue;
       clear = false;
       // The least turn that moves the spot that far that way.
@@ -280,11 +282,12 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   readBody(rig, room, size, hipY);
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
+  const off = ROOM.hand + ROOM.walk * Math.min(1, speed / STANDING);
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), bag: side === 1 && rig.bag !== undefined, hand: handSpots(rig, side, room.arm.hand, spots) };
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, bag: side === 1 && rig.bag !== undefined, hand: handSpots(rig, side, room.arm.hand, spots) };
     const hung = hangArm(s, shown, shown.free[side], speed, dt);
     clearArm(s, shown, shown.free[side], hung, dt);
   }
