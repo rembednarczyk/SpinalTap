@@ -64,9 +64,9 @@ describe("two cars' crash in the speeds seen (`collideCars`)", () => {
       const [ma, mb] = [CRASH_SPEC.sedan.mass, CRASH_SPEC[p.b].mass];
       expect(ma * c.a.vel.z + mb * c.b.vel.z * pace).toBeCloseTo(ma * p.va[1] + mb * p.vb[1], 6);
       expect(ma * c.a.vel.x + mb * c.b.vel.x * pace).toBeCloseTo(ma * p.va[0] + mb * p.vb[0], 6);
-      expect([c.a.marks.rammed, c.b.marks.rammed]).toEqual([undefined, pace]);
+      expect([c.a.marks?.rammed, c.b.marks?.rammed]).toEqual([undefined, pace]);
     }
-    expect([at1.a.marks.rammed, at1.b.marks.rammed]).toEqual([undefined, undefined]);
+    expect([at1.a.marks?.rammed, at1.b.marks?.rammed]).toEqual([undefined, undefined]);
   });
 
   it("two at one pace crash in their own time, to the bit, whatever it is; one of them rammed by hers, in the speeds seen", () => {
@@ -77,9 +77,9 @@ describe("two cars' crash in the speeds seen (`collideCars`)", () => {
     expect(slow).toEqual(at1);
     for (const [rammed, other] of [["a", "b"], ["b", "a"]] as const) {
       const c = cars(p, 1);
-      c[rammed].marks.rammed = 0.3;
+      c[rammed].marks = { rammed: 0.3 };
       expect(crash(c, 0.3, 0.3).get(2)!.speed, rammed).toBeCloseTo(hits.get(2)!.speed * 0.3, 9);
-      expect(c[other].marks.rammed).toBe(0.3);
+      expect(c[other].marks?.rammed).toBe(0.3);
     }
   });
 });
@@ -148,7 +148,7 @@ describe("her car into another with physics in the slowed world (ADR-0136 stage 
           }
           expect(peak, `${slow}, ${where}, ${her}`).toBeLessThan(most * 1.1);
           expect(peak, `${slow}, ${where}, ${her}`).toBeGreaterThan(seen * 0.9);
-          expect(s.other.car.marks.rammed).toBeUndefined();
+          expect(s.other.car.marks?.rammed).toBeUndefined();
         }
       }
     }
@@ -190,7 +190,7 @@ describe("her car into another with physics in the slowed world (ADR-0136 stage 
       const s = carCrash({ slow: "overdrive", her: 0, gap: 40 });
       // Straight north into the block of the floor's north east.
       const e = physical(s.sim, "sedan", 28, 26, 0, 30);
-      if (rammed) e.car.marks.rammed = PACE.overdrive;
+      if (rammed) e.car.marks = { rammed: PACE.overdrive };
       let speed = 0;
       for (let i = 0; i < 200 && s.hits.length === 0; i++) {
         speed = level(e.car.vel);
@@ -231,18 +231,18 @@ describe("a car her crash threw (`rammed.ts`)", () => {
     settle(c, 0.3);
     expect(c.vel.z).toBe(20);
     settle(c, 0.6);
-    expect([c.vel.z, c.ang.y, c.wheels[0]!.omega, c.marks.rammed]).toEqual([expect.closeTo(10, 9), expect.closeTo(1, 9), expect.closeTo(30, 9), 0.6]);
+    expect([c.vel.z, c.ang.y, c.wheels[0]!.omega, c.marks?.rammed]).toEqual([expect.closeTo(10, 9), expect.closeTo(1, 9), expect.closeTo(30, 9), 0.6]);
     settle(c, 0.3);
     expect(c.vel.z).toBeCloseTo(10, 9);
     settle(c, 1);
-    expect([c.vel.z, c.ang.y, c.wheels[0]!.omega, c.marks.rammed]).toEqual([expect.closeTo(6, 9), expect.closeTo(0.6, 9), expect.closeTo(18, 9), undefined]);
+    expect([c.vel.z, c.ang.y, c.wheels[0]!.omega, c.marks?.rammed]).toEqual([expect.closeTo(6, 9), expect.closeTo(0.6, 9), expect.closeTo(18, 9), undefined]);
     settle(c, 1);
     expect(c.vel.z).toBeCloseTo(6, 9);
   });
 
   it("at the world's own pace none is marked, and an unmarked car keeps its own speed", () => {
     const c = thrown(1);
-    expect(c.marks.rammed).toBeUndefined();
+    expect(c.marks?.rammed).toBeUndefined();
     settle(c, 1);
     expect([c.vel.z, crashPace(c, 0.3), crashPace(thrown(0.3), 0.3)]).toEqual([20, 1, 0.3]);
   });
@@ -253,9 +253,9 @@ describe("a car her crash threw (`rammed.ts`)", () => {
     const saved = carSnapshotOf({ id: 1, car: c } as unknown as Car);
     expect([saved.vel, saved.ang]).toEqual([{ x: 0, y: 0, z: expect.closeTo(6, 9) }, { x: 0, y: expect.closeTo(0.6, 9), z: 0 }]);
     expect(saved).not.toHaveProperty("marks");
-    expect(carOf(saved).marks.rammed).toBeUndefined();
+    expect(carOf(saved).marks?.rammed).toBeUndefined();
     expect(c.vel.z).toBe(20);
-    const own = carSnapshotOf({ id: 1, car: { ...c, marks: {} } } as unknown as Car);
+    const own = carSnapshotOf({ id: 1, car: { ...c, marks: undefined } } as unknown as Car);
     expect(own.vel.z).toBe(20);
   });
 });

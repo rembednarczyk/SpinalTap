@@ -9,24 +9,31 @@ import type { CarState } from "./state";
  * as all of the street does.
  */
 
+/** The pace a crash of hers threw the car at, or none. */
+const pacedAt = (car: CarState): number | undefined => car.marks?.rammed;
+
 /** A crash with her car, or with one she threw, changed the car's motion at `pace` (none is kept at 1, the world unslowed). */
 export const ram = (car: CarState, pace: number): void => {
-  if (pace < 1) car.marks.rammed = pace;
+  if (pace < 1) car.marks = { ...car.marks, rammed: pace };
 };
 
 /** What the speed of a car's crash counts at (its own times this): one her crash threw at the speed it is seen at, else its own. */
-export const crashPace = (car: CarState, pace: number): number => (car.marks.rammed === undefined ? 1 : pace);
+export const crashPace = (car: CarState, pace: number): number => (pacedAt(car) === undefined ? 1 : pace);
 
 /** The car's motion as the world unslowed has it: a save keeps this, as it keeps no mark of the crash. */
-export const unslowed = (car: CarState): { vel: V3; ang: V3 } => (car.marks.rammed === undefined ? car : { vel: scale(car.vel, car.marks.rammed), ang: scale(car.ang, car.marks.rammed) });
+export const unslowed = (car: CarState): { vel: V3; ang: V3 } => {
+  const k = pacedAt(car);
+  return k === undefined ? car : { vel: scale(car.vel, k), ang: scale(car.ang, k) };
+};
 
 /** At the start of a step at `pace`: a car her crash threw goes on at the speed it was seen at, its wheels with it. */
 export const settle = (car: CarState, pace: number): void => {
-  if (car.marks.rammed === undefined || pace <= car.marks.rammed) return;
-  const k = car.marks.rammed / pace;
+  const was = pacedAt(car);
+  if (was === undefined || pace <= was) return;
+  const k = was / pace;
   car.vel = scale(car.vel, k);
   car.ang = scale(car.ang, k);
   for (const w of car.wheels) w.omega *= k;
-  if (pace < 1) car.marks.rammed = pace;
-  else delete car.marks.rammed;
+  delete car.marks?.rammed;
+  ram(car, pace);
 };

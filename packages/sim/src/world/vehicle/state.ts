@@ -119,8 +119,8 @@ export interface CarState {
   hover?: HoverState;
   /** Seconds its locator still reports it to Tessen (a patrol car she took, ADR-0116 §6, `police-car.ts`); absent off. */
   locator?: number;
-  /** What it is in the middle of with others. Not saved. */
-  marks: CarMarks;
+  /** What it is in the middle of with others; absent with none. Not saved. */
+  marks?: CarMarks;
 }
 
 /** A car's marks of what it is in the middle of with others; each absent off. */
@@ -165,7 +165,6 @@ export const newCar = (model: VehicleModel, x: number, groundY: number, z: numbe
     doorR: 0,
     scrape: 0,
     stood: null,
-    marks: {},
     ...(hover ? { hover: newHoverState(hover) } : {}),
   };
 };
