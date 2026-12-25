@@ -42,3 +42,11 @@ Mają pierwszeństwo przed starszym tekstem briefu. Użytkownik chce poziomu wzo
 5. **Migotanie:** pręty cieńsze niż piksel nie mogą migać; szerokość nie mniejsza niż ok. 1 piksel z odpowiednio mniejszym kryciem. Cel: skaczące piksele z 50 m nie częstsze niż przed zmianą (0,204%).
 6. **Kod:** wszystkie trzy uwagi blokujące (oś `wallward` znormalizowana, prześwit na `CellBuilder` z `drawnGround`, test skoku na całym zakresie odległości) i testy na ocalałe mutacje okablowania. Zrób sam przegląd wszystkich podpięć tej zmiany mutacjami, zanim oddasz; w P1b taki przegląd znalazł dziesięć luk, których kontrola nie zdążyła zgłosić.
 7. Poza tym etapem: odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic (P3a-3).
+
+### Dopisek po drugiej kontroli kodu (25.12, 20:50), dla rundy 3
+1. **Patrol nad wschodnim deptakiem zostaje.** Trasa (435, -95) → (371, -95) nie może zniknąć przez kurtyny: poprowadź ją nad linkami (powyżej 9,8 m z prześwitem jak dla innych przeszkód) albo obok rzędów. Liczba niskich tras z `elewacje` = bez parametru (11). Test liczby i tej trasy, z obu stron.
+2. **Migotanie szerokiego kadru 0,434 → 0,538%: przyjęte**, bo na jednostkę krawędzi bez zmian, a przyrost dają pręty bliskie i grubsze niż piksel. Zapisz to w PR.
+3. **Kurtyny zasłaniające Akwedukt i warsztat z 65-95 m: przyjęte.** Warunek 20 i 50 m zostaje.
+4. Obie blokady testów (kierunek poszerzenia pręta liczony z tekstu shadera, `ROD_LOOK.day` z obu stron) i pięć drobnych luk z listy popraw w tej rundzie; potem własny przegląd mutacjami każdego podpięcia w shaderze szyldów i w `patrol-world.ts`.
+5. **Koi i kapsuły nocą:** w S/pm/p3b2/ark.png mury obok okien dalej są prawie czarne; podnieś je do tego samego zakresu 20-28 co Jarzmo i zbiorniki, warsztat z 16 też. Ocena obrazu ma pierwszeństwo, jeśli mówi co innego.
+6. Scal origin/main (mrok jest tam od #2089, w jego plikach bierz stronę main) przed bramkami. Zdjęcia: jedna przeglądarka, tylko kadry, które się zmieniły, bo kolejka czeka po 45 minut.

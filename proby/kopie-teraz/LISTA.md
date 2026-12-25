@@ -1,4 +1,4 @@
-- feat/adr0143-p1d-farba: d83d457ebe4d18304b152c7e5e4e9e0a75446dc7, 98794 B, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
+- feat/adr0143-p1d-farba: d83d457ebe4d18304b152c7e5e4e9e0a75446dc7, 97011 B, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
 - feat/adr0143-p3b2-glebia: 073069a8212f28327f49bce1e4c3b2f7c0f637b1, 2893401 B, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
 - feat/adr0079-0b-karta: b72e7f8fc23eefdf02cb623ee18df4e30f0b779c, 33631 B, odtworzenie: git fetch <plik> feat/adr0079-0b-karta:feat/adr0079-0b-karta
 - fix/rece-w-ciele: fb69183dc8d1390fa7afaafa3d2d41c3e017f33a, 134383 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
