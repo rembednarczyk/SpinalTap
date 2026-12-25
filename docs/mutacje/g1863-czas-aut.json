@@ -261,6 +261,26 @@
       "oczekiwanie": "pada"
     },
     {
+      "nazwa": "PIT_THROTTLE ×0,5",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "const PIT_THROTTLE = 1;",
+      "zamiana": "const PIT_THROTTLE = 0.5;",
+      "testy": [
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PIT_THROTTLE ×3",
+      "plik": "packages/sim/src/world/police-pit.ts",
+      "tekst": "const PIT_THROTTLE = 1;",
+      "zamiana": "const PIT_THROTTLE = 3;",
+      "testy": [
+        "packages/sim/test/police-pit-rules.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
       "nazwa": "ONCOMING_TIME ×0,5",
       "plik": "packages/sim/src/world/police-pit-approach.ts",
       "tekst": "ONCOMING_TIME = 4;",
