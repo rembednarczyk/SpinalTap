@@ -2,7 +2,7 @@ import { WORLD_SCENERY, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { patrolWorldOf } from "../src/renderer/drones/patrol-world";
 import { type Span, findSpans } from "../src/renderer/mapcity/canyon-plan";
-import { CURTAIN_DROP, planCanyonSigns, spanCurtain } from "../src/renderer/mapcity/canyon-signs";
+import { planCanyonSigns, spanCurtain } from "../src/renderer/mapcity/canyon-signs";
 import { NEON_CURTAIN, curtainPoint, neonCurtain, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
@@ -180,7 +180,7 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       const now = tubes(signs([s], false));
       expect(now.length).toBe(line ? 8 * Math.ceil((line.to - line.from) / 0.45 - 1e-9) : 0);
       if (line) n++;
-      if (line) expect(line.drop).toBe(CURTAIN_DROP);
+      if (line) expect(line.drop).toBe(4.4);
     }
     expect(n).toBeGreaterThan(5);
   });
