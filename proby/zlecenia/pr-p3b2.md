@@ -33,7 +33,7 @@ Gałąź stoi na mroku (P1b), więc wchodzi po nim. Pliki mroku są bez zmian.
 - Odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic (P3a-3).
 
 ## Sprawdzone
-- `pnpm gates`: 7 z 7 zielone. Regresja szersza: @REG@.
+- `pnpm gates`: 7 z 7 zielone. Regresja szersza: 188 plików, 1442 testy, zielone.
 - Dowód: testy szyb, światła i kurtyn padają bez zmiany i przechodzą z nią.
 - Mutacje: 199 z `docs/mutacje/adr0143-p3b2.json` i 32 z auto-progów. Pięć ocalałych dostało testy, dwie są równoważne (znacznik pręta).
 - Migawka `nadbudowy-2077.png` jest nowa i obejrzana.
