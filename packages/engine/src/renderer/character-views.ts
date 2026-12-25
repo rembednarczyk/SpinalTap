@@ -98,6 +98,8 @@ export interface CharacterViewsDeps {
   readonly wall?: WallProbe;
   /** Character model files in memory at once (`QualityTier.modelFiles`, ADR-0076 stage 4b). */
   readonly modelFiles?: number;
+  /** Metres within which a loose sheet moves as cloth (`QualityTier.sheetReach`, ADR-0132 E3f). */
+  readonly sheetReach?: number;
   /**
    * The struck's ragdolls (ADR-0118 stage 2): how many run at once (`QualityTier.ragdolls`, ADR-0075
    * §4; default a computer's) and the drawn ground they lie on; the walls are `wall`'s.
@@ -209,7 +211,7 @@ export class CharacterViews implements FxActors {
       // The mouth, brows, lashes and eyes fade with the face but cast nothing past its skin (ADR-0079 E3b, stage 2).
       if (toonSourceOf(m)?.source.castsShadow !== false) deps.shadow.addCaster(m);
     };
-    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}) });
+    this.models = new CharacterModels({ library, loadouts: this.kit.loadouts, addCaster, scene: deps.scene, materials: deps.materials, ...(deps.modelFiles !== undefined ? { modelFiles: deps.modelFiles } : {}), sheetReach: deps.sheetReach ?? 0 });
   }
 
   has(id: EntityId): boolean {

@@ -111,7 +111,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (944: ID · ważność · status · pakiet · tytuł)
+## Glitche (946: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1056,6 +1056,8 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2104 · S2 · potwierdzone · Rendering / NPR · Ręce wiszą za daleko od ciała w staniu i chodzie
+- G-2105 · S3 · potwierdzone · tools/blender/garments, engine · Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
+- G-2106 · S3 · potwierdzone · tools/blender/garments, engine · Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

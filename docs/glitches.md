@@ -6236,6 +6236,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR
 - Test przyjęcia: arm-room.test.ts: dłoń 0 mm w ubraniu i średnio najwyżej 3 cm od niego w staniu i chodzie, osobno każda ręka; arkusz obejrzany przez użytkownika
 
+### G-2105 Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
+- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
+- Opis: W kucaniu płachta zsuwa się z uniesionego uda w wąski, poszarpany pas i zostaje tak przez cały klęk; przy pasie robi się szpara. Wzór z Blendera leży szeroko na udzie. Widać na filmie trzech wersji z 25.12, zgłoszone w kontroli części 2. Ma być naprawione przed wejściem Moriego do gry (E7).
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender/garments, engine
+
+### G-2106 Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
+- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
+- Opis: W staniu, chodzie i biegu brzeg płachty łamie się o 34-39 stopni między łańcuszkami, a w biegu (klatki 46-50) wychodzi ostry szpic. Brzeg ma być gładką linią w każdym ruchu. Jedna paczka z fartuchem zsuwającym się z uda.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender/garments, engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
