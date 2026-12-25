@@ -203,8 +203,8 @@
     {
       "nazwa": "pauza rusza płachtę",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "else if (dt > 0) this.advance(dt, TURN_LAG);",
-      "zamiana": "else this.advance(dt || 1 / 60, TURN_LAG);",
+      "tekst": "else if (dt > 0) this.goOn(dt);",
+      "zamiana": "else this.goOn(dt || 1 / 60);",
       "oczekiwanie": "pada"
     },
     {

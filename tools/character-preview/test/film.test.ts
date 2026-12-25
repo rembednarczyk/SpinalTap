@@ -9,9 +9,16 @@ describe("the film of clothes in movement", () => {
 
   it("shows every movement from the front and from the side, in a minute", () => {
     const moves = ["stanie", "chód", "bieg", "zwrot", "siad", "kucanie"];
-    expect(shots.map((s) => s.name)).toEqual(moves.flatMap((m) => [`${m}, z przodu`, `${m}, z boku`]));
+    expect(shots.map((s) => s.name)).toEqual([...moves.flatMap((m) => [`${m}, z przodu`, `${m}, z boku`]), "bieg, z przodu, zamiana miejsc"]);
     expect(shots.reduce((sum, s) => sum + s.seconds, 0)).toBeLessThan(60);
     for (const s of shots) expect(Number.isInteger(s.seconds * 30), s.name).toBe(true);
+  });
+
+  it("shows the run once more with the places changed", () => {
+    const [first, again] = [shots[4]!, shots.at(-1)!];
+    expect(again).toEqual({ ...first, name: again.name, who: [...first.who].reverse() });
+    expect(again.who).not.toEqual(first.who);
+    expect(clothShots(BODIES.slice(0, 1))).toHaveLength(12);
   });
 
   it("does each thing from its second on, and turns back to where he stood", () => {

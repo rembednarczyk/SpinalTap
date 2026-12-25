@@ -189,7 +189,7 @@ class Files(unittest.TestCase):
         entry = sheet_of(self.body['lancuszki'])
         radii = np.array([leg['radius'] for leg in entry['legs']])
         self.assertTrue(((radii > .05) & (radii < .13)).all(), radii)
-        self.assertTrue(.014 < entry['room'] < .03 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
+        self.assertTrue(.02 < entry['room'] < .024 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
 
     def test_a_row_more_stays_in_the_aprons_limit(self):
         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}

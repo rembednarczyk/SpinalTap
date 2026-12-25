@@ -52,9 +52,12 @@ const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly
   { name: "kucanie", seconds: 4.5, doing: [{ from: 0.5, stance: { crouch: 1 } }, { from: 3.2, stance: {} }], low: true },
 ];
 
-/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down. */
-export const clothShots = (who: readonly Actor[]): FilmShot[] =>
-  MOVES.flatMap(({ name, seconds, doing, low }) =>
+/** The shot that is taken once more with the places changed: the camera sees who stands at an end some 17 degrees from the side, always the same one. */
+const AGAIN = "bieg, z przodu";
+
+/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down. The run once more, the other way round. */
+export const clothShots = (who: readonly Actor[]): FilmShot[] => {
+  const shots = MOVES.flatMap(({ name, seconds, doing, low }) =>
     ([["z przodu", 0], ["z boku", Math.PI / 2]] as const).map(([side, yaw]) => ({
       name: `${name}, ${side}`,
       who,
@@ -68,3 +71,5 @@ export const clothShots = (who: readonly Actor[]): FilmShot[] =>
       yaw,
     })),
   );
+  return [...shots, ...shots.filter((s) => s.name === AGAIN && who.length > 1).map((s) => ({ ...s, name: `${s.name}, zamiana miejsc`, who: [...who].reverse() }))];
+};

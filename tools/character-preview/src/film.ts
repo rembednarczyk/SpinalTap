@@ -53,7 +53,8 @@ if (missing.length > 0) {
 const written = (text: string): string => text.replace(/[\\':,%]/g, (c) => `\\${c}`);
 const label = (text: string, x: string, y: string, size: number): string => `drawtext=text='${written(text)}':x=${x}:y=${y}:fontsize=${size}:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=6`;
 const parts = shots.map((s, n) => {
-  const names = files.map(([path, name], i) => {
+  const names = s.who.map((one, i) => {
+    const [path, name] = files[who.indexOf(one)]!;
     // The camera looks at a figure's front from before it, so the first stands on the right of the picture.
     const at = 0.5 - ((i - (files.length - 1) / 2) * s.apart) / (2 * Math.tan(s.camera.fov / 2) * 3.4 * (s.width / s.height));
     return label(name ?? path, `w*${at.toFixed(4)}-text_w/2`, "h-42", 22);
