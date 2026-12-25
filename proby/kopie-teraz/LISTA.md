@@ -1,3 +1,4 @@
-- fix/g2011-dlonie: d6085956bafc5a07e3f45c6facb64ca38c2ac59e, 600986 B, odtworzenie: git fetch <plik> fix/g2011-dlonie:fix/g2011-dlonie
-- feat/adr0132-e3f-materialy: d8f16c44e6f4d773914fa4ce96098cfd4d5fc324, 18487 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
-- feat/adr0143-p1b-mrok: c9e0fd2d2e7a8d33a6f2135c6c921155dd208d95, 87306 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- fix/g2011-dlonie: 038b19eb831eb49520ef6a9c38c74d554a4b1559, 606194 B, odtworzenie: git fetch <plik> fix/g2011-dlonie:fix/g2011-dlonie
+- feat/adr0132-e3f-materialy: 970fcab74f1088d5629d7956ae243638a9df716c, 26247 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
+- feat/adr0143-p1b-mrok: 4f87358f5b34f3b9531dcf4b9242502bf26a9f3a, 105480 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- refactor/adr0136-e23-przeniesienia: 03a0feb3ae18ac4739e5568c4b30e8c96690f57a, 24159 B, odtworzenie: git fetch <plik> refactor/adr0136-e23-przeniesienia:refactor/adr0136-e23-przeniesienia
