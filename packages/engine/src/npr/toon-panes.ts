@@ -288,7 +288,7 @@ vec3 paneRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float kind, f
   vec2 w = from + s * ${f(L.close[0])};
   float lift = clamp(pane.y + ${f(L.close[1])} * (pane.w - pane.y) - 1.25, -0.4, 0.7);
   float turn = hash(vec2(id, 51.0)) > 0.5 ? 1.0 : -1.0;
-  vec2 one = shopper(vec2((w.x - size.x * (0.2 + 0.6 * hash(vec2(id, 55.0)))) * turn, w.y - lift), floor(hash(vec2(id, 57.0)) * 2.99), px * (1.0 + ${f(L.close[0])} / dist));
+  vec2 one = shopper(vec2((w.x - size.x * (0.2 + 0.6 * hash(vec2(id, 55.0)))) * turn, w.y - lift), floor(hash(vec2(id, 71.0)) * 2.99), px * (1.0 + ${f(L.close[0])} / dist));
   return mix(col, mix(light * vec3(0.2, 0.12, 0.15), light * 0.07, one.y), one.x);
 }
 
@@ -394,7 +394,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   col = mix(col, line, 0.85 * ink * show);
   // A black balustrade before the hole: a foot rail, pickets and a handrail with the sky on its top.
   if (rail > 0.5) {
-    float picket = calm(cut(-0.015, -abs(fract(q.x / ${f(L.rail[1])}) - 0.5) * ${f(L.rail[1])}, px), 0.125, 0.03 / px) * cut(-${f(L.rail[0])}, -q.y, px);
+    float picket = calm(cut(-0.02, -abs(fract(q.x / ${f(L.rail[1])}) - 0.5) * ${f(L.rail[1])}, px), 0.167, 0.14 / px) * cut(-${f(L.rail[0])}, -q.y, px);
     float bar = max(span(q.y, 0.1, 0.14, px), span(q.y, ${f(L.rail[0] - 0.05)}, ${f(L.rail[0])}, px));
     col = mix(col, vec3(0.012, 0.012, 0.018), max(picket, bar));
     col = mix(col, wall * 1.5, span(q.y, ${f(L.rail[0])}, ${f(L.rail[0] + 0.022)}, px));
@@ -407,6 +407,12 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
 /** After `kept`: a pane's code is over the landmarks' mark, and a pane is no landmark. */
 export const PANES_KEPT_GLSL = /* glsl */ `#if defined(PANES) && defined(DUSK)
   if (isPane(vUV2)) kept = 0.0;
+#endif
+`;
+
+/** After the dusk's own measure of how high over the street a point is: a pane's coordinates start at its own foot, not at the street. */
+export const PANES_UP_GLSL = /* glsl */ `#ifdef PANES
+    if (isPane(vUV2)) up = 1.0;
 #endif
 `;
 

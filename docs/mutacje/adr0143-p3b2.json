@@ -2048,6 +2048,36 @@
     "packages/engine/test/superstructure-light.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyba przy ziemi dla mroku",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "if (isPane(vUV2)) up = 1.0;",
+   "zamiana": "if (isPane(vUV2)) up = up;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tralki znikają z bliska",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "0.167, 0.14 / px)",
+   "zamiana": "0.167, 0.047 / px)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tralki migoczą z daleka",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "0.167, 0.14 / px)",
+   "zamiana": "0.167, 0.42 / px)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

@@ -300,6 +300,10 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const flank = (off: number) => at({ bars: 1 }, -0.16 * slope - 0.0225 - off * slope, 0.9, -3 - 0.16 * slope, 5);
     expect(flank(0.045)).toBeLessThan(lit * 0.45);
     expect(flank(0.085)).toBeGreaterThan(lit * 0.7);
+    // They are told apart as far as the opposite side of the street.
+    const apart = (dist: number) => at({ rail: true }, 0.24, 0.5, 0.24, dist) - at({ rail: true }, 0.12, 0.5, 0.12, dist);
+    expect(apart(20)).toBeGreaterThan(lit * 0.35);
+    expect(Math.abs(apart(80))).toBeLessThan(lit * 0.1);
     for (const x of [-0.6, -0.12, 0.12, 0.36]) expect(at({ rail: true }, x, 0.5), `${x}`).toBeLessThan(at({}, x, 0.5) * 0.7);
     for (const x of [-0.48, 0.24, 0.48, 0.19]) expect(at({ rail: true }, x, 0.5), `${x}`).toBeCloseTo(at({}, x, 0.5), 2);
     for (const y of [0.91, 0.94]) expect(at({ rail: true }, 0.24, y)).toBeLessThan(0.05);
@@ -440,6 +444,12 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     // A wall of the same steel that is a landmark's keeps its light: brighter than the pane's surround by far, for all its band.
     expect(glsl.call("isPane", [[...meta]]).value).toBe(true);
     expect(round).toBeLessThan(luma(PANE_LOOK.steel) * 1.4 * 1.6 * 1.05);
+  });
+
+  it("stands high over the street whatever its own height says: its surround takes no more of the street's lamps by its foot than by its head", () => {
+    const { meta, alpha } = paneMeta({ ...HOME, high: 9 });
+    const at = (y: number) => luma(toonPixel({ defines: ["FACADE", "UV1", "UV2", "VERTEXCOLOR", "DRESS_FLAGS", "DUSK", PANES], with: { duskNow: [1, 0, 0, 0], ambientColor: [1.5, 1.5, 1.5], vUV: [0.75, y], vUV2: [...meta], vColor: [...LAMP, alpha], rimStrength: 0 } }));
+    expect(at(0.5)).toBeCloseTo(at(8), 6);
   });
 
   it("looks along its wall whatever way the wall leans: the room behind a vault's pane is as wide as behind an upright one", () => {
