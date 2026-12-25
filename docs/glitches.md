@@ -5301,7 +5301,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
 - Ważność: S3 · Zasięg: radiowozy z fizyką, zwolniony czas (skaner)
 - Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
-- Status: zgłoszone
+- Status: w PR #2081; wcześniej: zgłoszone
 - Pakiet właściciela: sim
 - Weryfikator: 60 kroków po 1/60 s to 1,0 s fizyki, nie 1,2 s
 
@@ -6211,6 +6211,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w naprawie, gałąź fix/rece-w-ciele; wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Test przyjęcia: dłoń 0 mm w chodzie i biegu w każdej kurtce ze sklepu
+
+### G-2099 Blokada policji liczy w zwolnieniu dojazd bez skali czasu
+- Ważność: S4 · Zasięg: pościg 3+ gwiazdek przy skanerze i przyspieszeniu
+- Opis: police-block.ts, beforeHer porównuje czas dojazdu radiowozu z jej czasem bez worldTimeScale, więc blokada może zostać wybrana, choć jednostka nie zdąży. Kontrola ADR-0136 4a, z kodu, 25.12. Naprawa razem z tempem pościgu (ADR-0116 6i).
+- Status: później
+- Pakiet właściciela: packages/sim
+- Test przyjęcia: wybór blokady przy skali 0,6 i 0,3: jednostka dojeżdża przed nią
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
