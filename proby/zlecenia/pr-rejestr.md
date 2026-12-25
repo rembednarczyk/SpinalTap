@@ -1,6 +1,8 @@
-Rejestr i dokumentacja: trzeci pomiar z telefonu w ADR-0079 (po etapach odchudzania 1–4), wynik w planie odchudzania miasta, wpisy G-2103 (co trzyma klatkę na telefonie) i G-2104 (ręce za daleko od ciała, uwaga użytkownika).
+Decyzje użytkownika z 25.12 i stan rejestrów. Tylko dokumentacja.
 
-Tylko dokumentacja, bez zmian w grze.
+- **Mrok (ADR-0143 P1b):** scalony w #2089 za `?look=mrok`. Zostaje, ale będzie domyślny dopiero, gdy światło neonów (P1d-2) odda ścianom barwę ze szkicu.
+- **Fartuch Moriego (ADR-0132 E3f):** łańcuszki z rzędem punktów we wszystkich ruchach, także w siadzie i kucaniu.
+- **Nowe glitche:** G-2105 (płachta zsuwa się z uda w kucaniu) i G-2106 (ząbkowany dolny brzeg), jedna paczka przed wejściem Moriego do gry.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

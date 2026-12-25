@@ -31,3 +31,7 @@ W PR 1, osobny commit: spodnie jaśniejsze o jeden stopień wartości, ten sam o
 - Największe odchylenia dzisiejszej płachty od wzoru: bieg 26,1 cm, klęk 36,1 i 28,9 cm. Od nich mają zejść łańcuszki.
 - Progi w testach zawsze z obu stron; mutacja „miara zwraca 0” ma padać.
 - `garmentcheck.within` bez `np.abs` przechodzi testy: dodaj próbkę z siatką odwróconą na lewą stronę. Luz dżinsu (`materials/dzins.json` i `basewear.THIGH`) zwiąż testem jak bawełnę.
+
+## Wybór użytkownika z filmu (25.12): „Przyjmuje łańcuszki i rząd punktów dla obydwu”
+Wersja C (łańcuszki z rzędem punktów) obowiązuje we wszystkich ruchach: stanie, chód, bieg, zwrot, siad, kucanie. Wersji mieszanej nie robimy. Stała płachta zostaje tylko daleko i na `low`. Wersja B (bez rzędu punktów) odpada.
+Trwająca runda i jej druga kontrola rozliczają mechanizm, testy i liczby. Kucanie, siad, rąbek i usunięcie B robi następna gałąź według `S/brief-0132-e3f3.md`; ich brak nie blokuje obecnego PR, bo żadna postać gry łańcuszków nie ma.
