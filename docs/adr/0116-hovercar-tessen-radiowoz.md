@@ -168,7 +168,7 @@ Paczka „załoga w środku” (G-1391, G-1893, G-1896, G-1868, G-1294, G-1892, 
 | Etap | Zakres jednego PR-a | Rozmiar | Zależy od | Dotyka plików (`sim/src`) |
 |---|---|---|---|---|
 | H4 | podział wezwań policji bez zmiany zachowania | L | paczka „załoga w środku” | `systems/police-call-system.ts` (441 linii) → `police-dispatch.ts`, `police-unit-body.ts`, `police-stages.ts` |
-| 6i | tempo (G-1839) i zwalnianie we mgle | M | H4, G-1863 (ADR-0136, etap 4a) | nowy `world/police-tempo.ts`, jazda jednostki |
+| 6i | tempo (G-1839) i zwalnianie we mgle | M | H4, G-1863 (ADR-0136, etap 4a, zrobione) | nowy `world/police-tempo.ts`, jazda jednostki |
 | 6j | mgła: bez strzałów z okna | S | 6i | `systems/ai/window-gunner.ts` |
 | 6k | przeczesywanie ulic | M | H4 | nowy `world/police-sweep.ts`, `world/police-pursuit.ts`, jazda jednostki |
 | 6l | obława W-3: pościg, gdy załoga widzi ją w aucie (G-1869) | M | paczka „załoga w środku”, H4 | `systems/tessen-hunt-system.ts`, `world/police-crew.ts`, `core/src/crime/patrol.ts` |
@@ -208,7 +208,7 @@ Ziarna 3, 5 i 9, mediana, jeśli nie napisano inaczej. Każdy próg z obu stron.
 - **6o:** po jednym teście na błąd: odstęp za autem liczony z jego długości, przejazd przez blokadę nie rani załogi, dwa radiowozy na skrzyżowaniu ruszają w 5 s, czas szukania przy skanerze jak bez niego.
 - **6p:** trzy trasy (al. Solidarności, Grafa, Kapucyńska), poziomy 1–3. Prosta bez skrętu: 0 zgubień. Dwa skręty z przerwanym wzrokiem: szukanie zaczyna się w 15 s. Czasy zgubienia w celach z tabeli.
 ### Przypadki brzegowe
-- **Zwolniony czas:** radiowóz z fizyką nie zwalnia dziś przy skanerze (G-1863). Szybszy pościg bez tej naprawy byłby jeszcze mocniejszy, stąd kolejność.
+- **Zwolniony czas:** radiowóz z fizyką zwalnia ze światem od 25.12 (G-1863, ADR-0136 etap 4a), skręt PIT też. Szybszy pościg bez tego byłby jeszcze mocniejszy, stąd kolejność.
 - **Wczytanie w przeczesywaniu:** droga jednostki jest w zapisie, a cel trzyma flaga `tessen-sweep:<id>`, jak `tessen-joined:`. Flaga znika, gdy wraca kontakt, kończy się heat albo jednostka zjeżdża na trasę.
 - **Brak pasa spełniającego warunki:** po 8 próbach jednostka zostaje na miejscu i próbuje znowu po 5 s.
 - **Załoga pieszo w chwili zgubienia:** szuka pieszo jak dziś, jej radiowóz nie przeczesuje.

@@ -7,7 +7,7 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Tak, radiowóz i rozpędzone 
 - **Ruch uliczny i patrole na trasie** są kinematyczne. Hamują przed nią, a `pushOut` wyjmuje ją z obrysu bez obrażeń (`sim/src/systems/traffic-system.ts:421-441`, wywołanie `:787`). Dla niej jednej nie ma tam sprawdzenia wysokości (`:424`).
 - **Rzut, tor, ragdoll i wstawanie** są gotowe dla pieszych (ADR-0118, `strike.ts`, `strike-run.ts`). Zabity rzut ma `up: null` (`strike.ts:238`), więc uratowana Drugim Sercem leżałaby bez końca.
 - **Spłoszone auto** ucieka z 1,7 prędkości pasa, liczoną już po limicie 50 km/h (`traffic-system.ts:55`, `:706`, `:714`): do 83 km/h na głównej ulicy, droga zatrzymania 29 m (obliczone).
-- **Zwolniony czas:** auto ruchu ma prędkość własną `st.v` bez zwolnienia, a naprawdę jedzie wolniej (`traffic-system.ts:757`, `:780`). Po końcu zwolnienia nadrabia zegar i jedzie 1,3 raza szybciej niż `st.v`, do 13 s (`:497-501`, `BEHIND_MAX` 4 s, obliczone). Radiowozy z fizyką nie zwalniają wcale (G-1863).
+- **Zwolniony czas:** auto ruchu ma prędkość własną `st.v` bez zwolnienia, a naprawdę jedzie wolniej (`traffic-system.ts:757`, `:780`). Po końcu zwolnienia nadrabia zegar i jedzie 1,3 raza szybciej niż `st.v`, do 13 s (`:497-501`, `BEHIND_MAX` 4 s, obliczone). Radiowozy z fizyką nie zwalniały wcale (G-1863, naprawione w etapie 4a).
 
 ## Wzorce
 - **Zapowiedź przed ciosem** (telegraph) i **karencja po ciosie** (mercy invincibility): stały zwyczaj gier akcji. Różnica: karencja chroni tylko przed autami i ma widoczny skutek, auto staje.
@@ -22,7 +22,7 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Tak, radiowóz i rozpędzone 
 ### 1. Kto i kiedy potrąca
 1. Potrąca tylko auto **z kierowcą**: ruch uliczny, patrol na trasie, radiowóz jadący na wezwanie albo z niego. Auto bez kierowcy, śpiące i wrak jest dla niej przeszkodą. Za kierownicą, przy wsiadaniu i w klipie wysiadania nic jej nie potrąca.
 2. Radiowóz **zawsze przed nią hamuje** i nie celuje w nią (odpowiedź 2). Celowe taranowanie wymaga osobnego ADR-u.
-3. **Prędkość uderzenia** to mniejsza z dwóch: prędkość zbliżania i prędkość auta w stronę pchnięcia. Obie liczy się z **widocznego ruchu**, czyli przesunięcia w kroku podzielonego przez `ctx.dt`, ale **nigdy ponad prędkość własną auta** (`st.v`, dla auta z fizyką `car.vel`). Ruch uliczny ma już takie `v.velocity`, a auto z fizyką po naprawie G-1863 ma `car.vel × worldTimeScale`. Dzięki limitowi auto nadrabiające zegar uderza jak przy 50 km/h, nie jak przy 65 (26 zamiast 39 HP, obliczone). Z prędkości uderzenia liczy się strata prędkości auta i tor rzutu, a głębokość styku z §1.7 z widocznego ruchu bez limitu.
+3. **Prędkość uderzenia** to mniejsza z dwóch: prędkość zbliżania i prędkość auta w stronę pchnięcia. Obie liczy się z **widocznego ruchu**, czyli przesunięcia w kroku podzielonego przez `ctx.dt`, ale **nigdy ponad prędkość własną auta** (`st.v`, dla auta z fizyką `car.vel`). Ruch uliczny ma już takie `v.velocity`, a auto z fizyką po naprawie G-1863 ma `realVelocity` (`world/vehicle/car-pace.ts`, `car.vel × worldTimeScale`, jej auto samo `car.vel`). Dzięki limitowi auto nadrabiające zegar uderza jak przy 50 km/h, nie jak przy 65 (26 zamiast 39 HP, obliczone). Z prędkości uderzenia liczy się strata prędkości auta i tor rzutu, a głębokość styku z §1.7 z widocznego ruchu bez limitu.
 4. **Skaner nie jest tarczą.** O tym, czy jest potknięcie, czy rzut, decyduje ta sama mniejsza z dwóch prędkości, ale policzona z prędkością **własną** auta zamiast widocznej. Zwolniony czas zmniejsza tylko obrażenia, a rzut zabiera zawsze co najmniej 19 punktów, tyle co przy 30 km/h. Auto jadące 50 km/h przy skanerze (widoczne 30 km/h) rzuca ją i zabiera 16 zamiast 26 HP (obliczone). Przy przyspieszeniu widać 15 km/h, poniżej progu, więc auto tylko staje: ta zdolność trwa 4 s i odnawia się 16 s (`core/src/abilities/abilities.ts:19-20`).
 5. **Progi:** poniżej 5 m/s (18 km/h) prędkości uderzenia nie ma obrażeń. Powyżej jest potknięcie, a od 30 km/h, liczonych jak w §1.4, rzut (przyjęte). Pozostali piesi zostają przy 4 m/s (`strike.ts:24`).
 6. Uderza **tylko przód albo tył**. Bok ją odsuwa.
@@ -167,7 +167,6 @@ Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów wedł
 - Koszt: około 20 PR-ów, większość małych i niewidocznych do etapu 14.
 
 ## Ryzyka i sprawy otwarte
-- **Zderzenia w zwolnionym czasie:** zmiana prędkości oddana radiowozowi w jego czasie jest większa niż widoczna (przy skanerze 1,67 raza), więc po końcu zwolnienia może ruszyć skokiem. Mierzy to etap 4b, zanim wejdzie.
 - **Hamowanie po otrzymaniu bryły** z §7.1 zakłada 9 m/s², a kierowca radiowozu planuje 4 m/s² i mocniej hamuje dopiero, gdy jedzie za szybko (`police-driver.ts:25`, `:44`). W prostym rachunku (obliczone, bez fizyki auta) z każdego odstępu 12–60 m zwalnia poniżej 5 m/s przed nią, resztę sprawdza test etapu 9.
 - **Model Seki pod ragdollem** (spódnica, włosy, broń) nie był oglądany. Etap 12 może się podzielić.
 - **Nietypowe miejsca lądowania:** basen W-3, pomost, niewczytany chunk, drzwi do wnętrza. Reguła §9.7 je obejmuje, każde dostaje przypadek w teście etapu 6, żadnego nie sprawdzono w kodzie.
@@ -197,7 +196,10 @@ Sonda: `sim/test/audit/player-strike.audit.ts` (komendy i czasy w nagłówku), z
 | 4. Auta pozostałe | 0 (0–1) / 1 (0–2) / 1 (1–1); 19–41 km/h | 0 (0–0) / 0 (0–1) / 1 (0–2); 20–33 km/h | jak wyżej | bez progu |
 | **5. Skaner, ruch, przechodzi** | rzutem zostaje 66% (65–68), HP 16 wobec 17 | 66% (63–67), HP 16 wobec 17 | 67–74 rzutów bez skanera | bez progu od 22.12 (decyzja użytkownika) |
 | 5. Skaner, ruch, staje na pasie | 100% (100–100), HP 16 wobec 17 | 100% (100–100), HP 16 wobec 17 | 67–74 | **Spełniona** |
-| 5. Skaner, radiowóz | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | **Niczego nie dowodzi:** radiowozy nie zwalniają (G-1863), do powtórzenia po etapie 4 |
+| 5. Skaner, radiowóz (przed etapem 4a) | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | Niczego nie dowodziło: radiowozy nie zwalniały (G-1863) |
+| **5. Skaner, radiowóz, staje na pasie** (po etapie 4a, 25.12) | – | 100% (100–100), HP 16 wobec 21 | 66–69 | **Spełniona** (HP 76%) |
+| 5. Skaner, radiowóz, przechodzi (po etapie 4a, 25.12) | – | 96% (95–98), HP 16 wobec 21 | 66–69 | sama liczba |
+| 5. Przyspieszenie, radiowóz, staje i przechodzi (po etapie 4a, 25.12) | – | rzutem zostaje 0% (0–0), widoczne poniżej 5 m/s | 66–69 | sama liczba |
 | 5. Do 15 s po skanerze, punkt 1, ruch | 0 uderzeń (0–0) | 0 (0–0) | 100 | **Spełniona** |
 | 5. Przyspieszenie, ruch, przechodzi | rzutem zostaje 0% (0–0) | 0% (0–0) | 67–74 | sama liczba |
 
@@ -208,8 +210,81 @@ Uwagi do pomiaru:
 - **Droga zatrzymania w punkcie 1** to droga, na jaką planuje kierowca: ruch z reakcją 1 s i 6 m/s², radiowóz z 4 m/s² i miejscem, które zostawia przed człowiekiem.
 - **Uderzenie jest słabsze niż w §5.3** (z 2 m przy 50 km/h 41 zamiast 45 km/h), bo kierowca hamuje już, gdy Seki jest 0,35 m obok jego toru.
 
-**Bramka 5 rozstrzygnięta (22.12).** Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”. Próg 90% dotyczy tylko stania na pasie (zmierzone 100%, 16 HP wobec 17), a przechodzenie podaje się jako liczbę (66%). Bramki 1, 2 i 5 są spełnione, więc etapy od 6 mogą iść w kolejności niżej. Radiowozy powtarza się po etapie 4a.
+**Bramka 5 rozstrzygnięta (22.12).** Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”. Próg 90% dotyczy tylko stania na pasie (zmierzone 100%, 16 HP wobec 17), a przechodzenie podaje się jako liczbę (66%). Bramki 1, 2 i 5 są spełnione, więc etapy od 6 mogą iść w kolejności niżej. Radiowozy powtórzone po etapie 4a (25.12): stoi na pasie, 100% rzutów, HP 16 wobec 21, bramka spełniona.
 **Etap 1 zrobiony (23.12).** Styk z §2 dla aut z fizyką: `sim/src/world/vehicle/push-player.ts`. Wysiadanie z §3.3 (lewa, prawa, przód, tył, za sąsiednim autem do 4 m) i wsiadanie z miejsca z wolną drogą: `beside-car.ts`. `pushOut` ruchu sprawdza dla niej wysokość i ścianę. W klinie węższym niż jej ciało (auto i ściana albo dwa auta) wychodzi wzdłuż boku, dopóki jej środek jest poza autem; z zewnątrz w taki luz nie wchodzi (`wedged`). Wsiadanie w ciasnej zatoce: drzwi kierowcy z klipem, potem prawe od razu za kierownicę, a przy obu zastawionych z miejsca, w którym stoi (z miejsca 453 z 2039 prób na 712 autach z parkingów, zmierzone). Podpowiedź wysiadania dalej nie pyta o miejsce.
+
+**Etap 4a zrobiony (25.12, G-1863).** `sim/src/world/vehicle/car-pace.ts`: `carPace` (jej auto 1, każde inne auto z fizyką `worldTimeScale`), `realVelocity` (prędkość widoczna) i `inWorldTime` (widoczna przeliczona na sekundy kierowców świata). `car.vel` zostaje prędkością własną auta. Przy skali 1 krok jest ten sam co do bitu.
+
+| Co | Przed 4a | Po 4a | Powód |
+|---|---|---|---|
+| `driveCar`: napęd, opony, tarcie, opór, zawieszenie, dmuchawy, postój i zaśnięcie, obrót na koła | czas gracza | czas auta | to samo auto liczone krótszym krokiem |
+| Drzwi auta i drzwi załogi | czas gracza | czas auta | klipy załogi już szły czasem świata |
+| Odcinek koła przy najeżdżaniu na leżącego | czas gracza | czas auta | prędkość × krok ma dać drogę koła |
+| Kierowca: utknięcie, objazd, etapy wezwania, wysiadanie i wsiadanie załogi | czas świata | bez zmian | teraz zgodne z ruchem auta |
+| Kierowca: droga hamowania, wolna prędkość za autem (`v²/2a`) | prędkość własna | bez zmian | droga hamowania nie zależy od tempa zegara |
+| Kierowca: gdzie za 0,5–4 s będzie Seki albo jej auto | prędkość w czasie gracza | w czasie świata | inaczej przy skanerze zauważa ją za późno |
+| Podjazd do PIT: auto z przeciwka w 4 s | prędkość własna, 4 s gracza | widoczna, 4 s świata | podjazd trwa dłużej |
+| Podjazd do PIT: prędkość, do której dąży | prędkość jej auta | bez zmian | jak ruch za nią: przy zwolnieniu zostaje w tyle, a po nim jedzie równo z nią i nie wjeżdża jej w tył |
+| Skręt PIT 0,6 s | kroki (obejście z G-1828) | czas świata, strona skrętu z jego początku | radiowóz obraca się tak samo |
+| `velocity` encji i `ownSpeed` dla renderera | prędkość własna | widoczna i własna obok | światła stopu nie biorą zwolnienia świata za hamowanie |
+| Plan drogi co 1 s, blokada ulicy, punkt przed nią | czas gracza | bez zmian | liczone co sekundę od nowa; tempo pościgu to ADR-0116 6i |
+| Syrena co 2,4 s, lokalizator zabranego radiowozu | czas gracza | bez zmian | dźwięk nagrany ma swoją długość; lokalizator to limit gry, nie ruch auta |
+| Rzut potrąconego pieszego i wyrzucony kierowca | czas gracza | bez zmian | to nie auta; rzut dostaje zegar uderzającego w etapie 5 |
+
+Skręt PIT, zmierzone (Grafa, 12 m/s, zderzak 0,3 m za jej tylną osią, przy niej i 0,3 m przed nią): obrót radiowozu 27,2–27,5° bez zwolnienia, 27,8° przy skanerze i przy przyspieszeniu, w 36, 60 i 120 krokach. W zwolnieniu jej auto, dalej w swoim czasie, odjeżdża przed stykiem, więc skręt jej nie obraca.
+
+Odstępstwo: strona skrętu PIT jest wybierana raz, na początku. Czytana co krok przy 0,3 wracała (18° zamiast 27°).
+
+**Etap 4b zrobiony (25.12).** Zderzenie jej auta liczy się z prędkości widocznych, więc przy skanerze i przyspieszeniu obrażenia, odbicie i liczba uderzeń są te same co bez zwolnienia. Przy skali 1 wynik jest ten sam co do bitu.
+
+| Co | Przed 4b | Po 4b | Powód |
+|---|---|---|---|
+| Jej auto z radiowozem albo porzuconym autem (`car-pair.ts`) | prędkości własne: 15 za 15 m/s to 0 zamiast 6, czołowo 30 zamiast 24 | impuls, tarcie i obrót w prędkościach widocznych, zmiana oddana każdemu w jego czasie | tak wygląda zderzenie dla gracza |
+| Dwa auta świata, `speed` i `energy` | prędkości własne | bez zmian | oba w czasie świata: ta sama stłuczka oglądana wolniej; skaner Seki nie zmienia szkód w zderzeniu, w którym nie bierze udziału |
+| Auto, które jej auto uderzyło w zwolnieniu, z następnym autem, ścianą, zaparkowanym autem, ruchem, pieszym i leżącym pod kołami (`rammed.ts`) | prędkości własne | widoczne, do końca zwolnienia | to dalszy ciąg jej zderzenia; z własnych uderzone z 25 m/s przy 0,3 wpadałoby w ścianę albo w pieszego z 51 m/s zamiast 15 |
+| Jej auto z ruchem (`collideTraffic`), `own` i `rammedPolice` | prędkość ruchu w czasie świata, jej w jej czasie | ruch razy tempo świata | jeden układ: zbliżanie, czyn i staranowanie z tej samej prędkości |
+| Radiowóz z ruchem | oba w czasie świata | bez zmian | jeden układ |
+| Jej auto z pieszym (`contactOf`) | pieszy w czasie świata | pieszy razy tempo świata | próg 4 m/s przy 0,3 wypadał o 2,1 m/s za wysoko, gdy pieszy szedł 3 m/s od auta |
+| `strike.ts`, `run-over.ts` | prędkość uderzającego auta | bez zmian, poza autem z wiersza o `rammed.ts`: rzut, cios koła i próg toczenia (0,3 m/s) z widocznej, pęd oddany pieszemu odjęty w czasie auta | leżący stoi; czas rzutu pieszego to etap 5 |
+| `parked-crash.ts` | prędkość uderzającego auta | bez zmian, poza autem z wiersza wyżej | zaparkowane stoi |
+| `police-ram.ts`, `crash-deeds.ts` | czytają `own` i `speed` styku | bez zmian | układ poprawia `collideTraffic` |
+| Podjazd do PIT: pieszy na pasie obok | prędkość w czasie świata | widoczna | reszta tego rachunku jest widoczna |
+| Ruch za jej autem (`traffic-player-cars.ts`) | prędkość własna | bez zmian, z testem | liczy z niej tylko drogę hamowania, a ta nie zależy od tempa zegara; nie przewiduje, gdzie jej auto będzie. Zmierzone: gdy hamuje przed autem ruchu (5–12 m/s, odstęp 10–16 m, trzy tempa), najmniejszy odstęp to 2,00 m w obu wariantach |
+
+**Reguła na koniec zwolnienia (`CarMarks.rammed`), odstępstwo od pomysłu z ryzyka.** Auto świata uderzone jej autem jedzie po zwolnieniu dalej z prędkością, z jaką było widać. Bez tego skakało do prędkości własnej: uderzone z 25 m/s z 15,2 na 25,4 m/s po 0,2 s skanera i z 15,4 na 51,3 po przyspieszeniu. Samo ograniczenie oddanej zmiany do tej ze skali 1 odpadło: auta nie rozchodziłyby się w prędkościach widocznych (obliczone dla równych mas, 25 m/s przy 0,3: jej auto 8,1 m/s, radiowóz 5,1) i pęd by się nie zgadzał. Auto, którego nie dotknęła, przyspiesza po zwolnieniu jak cała ulica.
+
+Zmierzone na płaskiej podłodze, stojący radiowóz, 0,3 s po uderzeniu koniec zwolnienia (m/s, widoczne):
+
+| Jej prędkość i miejsce | Zaraz po stłuczce bez zwolnienia | Skaner: przed końcem / po | Przyspieszenie: przed końcem / po |
+|---|---|---|---|
+| 5, tył albo czoło | 3,1 | 2,8 / 2,7 | 3,0 / 3,0 |
+| 15, tył albo czoło | 9,3 | 8,9 / 8,8 | 9,2 / 9,1 |
+| 25, tył albo czoło | 15,4 | 15,0 / 14,9 | 15,3 / 15,3 |
+| 5, bok | 2,9 | 2,0 / 1,8 | 2,8 / 2,7 |
+| 15, bok | 9,1 | 8,1 / 7,9 | 9,0 / 8,8 |
+| 25, bok | 15,3 | 14,1 / 13,9 | 15,1 / 14,9 |
+
+- Granica 110% prędkości zaraz po tej samej stłuczce bez zwolnienia jest spełniona wszędzie, także po 1 i 2 s zwolnienia i dla radiowozu z kierowcą jadącego 5 m/s (najwięcej 100%).
+- To miara najłagodniejsza. W tej samej chwili po stłuczce radiowóz po zwolnieniu jest szybszy niż bez niego, bo wolniej tracił prędkość widoczną, a różnica rośnie z długością zwolnienia (tabela niżej). Zrównanie oznaczałoby nagłe hamowanie na oczach gracza w chwili końca zwolnienia, więc zostaje. Skoku nie ma: po końcu zwolnienia prędkość nie rośnie ponad widoczną sprzed końca, poza autem prawie stojącym (bok, 3 s skanera: z 1,2 do 2,3 m/s).
+- Z tego samego powodu rośnie cała droga uderzonego radiowozu, aż stanie.
+
+| Zderzenie i zwolnienie | Prędkość po końcu zwolnienia (m/s) | Bez zwolnienia po tym samym czasie auta | Bez zwolnienia po tym samym czasie gracza | Cała droga: ze zwolnieniem / bez |
+|---|---|---|---|---|
+| tył 15 m/s, 1 s skanera | 7,5 | 6,7 | 4,8 | 15,3 / 10,6 m |
+| tył 15 m/s, 3 s skanera | 3,9 | 1,4 (277%) | 0,4 | 22,1 / 10,6 m |
+| tył 15 m/s, 3 s przyspieszenia | 7,4 | 5,3 | 0,4 | 31,7 / 10,6 m |
+| tył 25 m/s, 3 s skanera | 9,0 | 6,6 | 1,3 | 46,1 / 26,2 m |
+| tył 25 m/s, 3 s przyspieszenia | 12,8 | 10,9 | 1,3 | 59,9 / 26,2 m |
+| bok 15 m/s, 3 s przyspieszenia | 5,2 | 2,1 | 0 | 23,4 / 4,1 m |
+| bok 25 m/s, 1 s skanera | 10,2 | 7,5 (136%) | 2,4 (418%) | 18,1 / 10,4 m |
+| bok 25 m/s, 3 s przyspieszenia | 10,6 | 3,7 (289%) | 0 | 44,4 / 10,4 m |
+
+- Znacznik zostaje do końca zwolnienia także po lekkim dotknięciu, więc radiowóz z kierowcą po 2 s skanera schodzi po nim z 6,5 do 4,0 m/s, a nietknięty jedzie dalej 6,6. Na obrazie prędkość jest wtedy ciągła.
+- Pieszy tuż przed uderzonym radiowozem (10 i 25 m/s): styk 6,2 i 15,4 m/s, 83 i 66 HP, tak samo jak bez zwolnienia (83 i 67 HP). Z prędkości własnej przy 0,3 było 20,6 i 51,5 m/s, oba razy śmierć.
+- Droga w 0,5 s po końcu (0,2 s zwolnienia, 25 m/s z tyłu): 7,1 i 7,3 m, bez zwolnienia 6,9 m.
+- Zapis w zwolnieniu trzyma ruch już przeliczony, z obrotami kół, więc schemat się nie zmienia. Uderzone auto wczytane w trwającym przyspieszeniu jedzie do jego końca wolniej, niż było widać.
+
+Do etapu 5 zostaje sam lot pieszego: potrącony leci w czasie gracza, nie świata (`stepStruckBodies`).
 
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
@@ -220,7 +295,7 @@ Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność
 | 2 | 1 wypychanie z aut (zrobione 23.12) | M | nic | razem z G-1085, G-1086 i G-1088 |
 | 3 | 2 kontrakty (zrobione 25.12) | S | nic | `core/src/events/domain-events.ts` |
 | 4 | 3 przeniesienia (zrobione 25.12) | M | nic | dodatkowo `world/vehicle/car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 64 ze 120 linii, było 110) |
-| 5 | 4a, potem 4b zwolniony czas | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
+| 5 | 4a zwolniony czas i 4b zderzenia (zrobione 25.12) | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
 | 6 | 5 `Striker` | M | 4b | jak w tabeli |
 | 7 | 6 `strikePlayer` | M | 2, 3, 5 i bramki 2 oraz 5 | jak w tabeli |
 | 8 | 7 (dwa PR-y), 8 | M, M, S | 6 | jak w tabeli |

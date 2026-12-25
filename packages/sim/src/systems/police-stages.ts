@@ -8,6 +8,7 @@ import { deserted } from "../world/police-seats";
 import { paceOf } from "../world/police-siren";
 import { PARKED_INPUT, type PoliceStage, type PoliceUnit } from "../world/police-unit";
 import { joinedUnits, keptOnHunt, seenAway, tessenHunts } from "../world/police-chase";
+import { inWorldTime, realVelocity } from "../world/vehicle/car-pace";
 import { forwardSpeed } from "../world/vehicle/state";
 import { type UnitCar, carOf, giveUpBody, parkedOf, spotOf, standsParked } from "./police-unit-body";
 import { type Flat, flat, watched } from "./police-answer";
@@ -73,7 +74,11 @@ const crewOnTrail = (ctx: SimContext, u: PoliceUnit): boolean =>
   tessenHuntCars(ctx.state.domain.flags).includes(u.id) &&
   ctx.world.with("security").entities.some((g) => !!g.ai?.alerted && !g.downed && u.crew.includes(securityKey(g.security)));
 
-/** What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. */
+/**
+ * What stands or drives on a unit's way: the traffic's vehicles, the cars with physics, the bodies on their feet. Each at its
+ * velocity in the world's time, the unit's own (`inWorldTime`): the traffic's and the walkers' as they are, hers the faster
+ * the slower the world.
+ */
 const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
   const out: Obstacle[] = [];
   for (const v of ctx.world.with("vehicle")) {
@@ -89,11 +94,12 @@ const obstacles = (ctx: SimContext, self: EntityId): Obstacle[] => {
     // Another of Tessen's it stops `SEPARATION` behind (stage 6c), any other `STOP_GAP`.
     // Another unit parked on its call it goes round, as the traffic goes round a wreck (G-1799): it stands there for its call's while.
     const pass = c.police !== undefined && standsParked(c.police);
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, vx: c.car.vel.x, vz: c.car.vel.z, w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined, pass });
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, ...inWorldTime(ctx, realVelocity(ctx, c as UnitCar)), w: half.x, l: half.z, yaw: c.yaw, room: c.police ? SEPARATION - STOP_GAP : 0, side: c.police ? SIDE_SEPARATION : undefined, pass });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated !== undefined) continue;
-    out.push({ x: b.position.x, z: b.position.z, vx: b.velocity?.x ?? 0, vz: b.velocity?.z ?? 0, w: b.body.radius, l: b.body.radius, pass: true });
+    const v = b.velocity ?? { x: 0, z: 0 };
+    out.push({ x: b.position.x, z: b.position.z, ...(b.player ? inWorldTime(ctx, v) : { vx: v.x, vz: v.z }), w: b.body.radius, l: b.body.radius, pass: true });
   }
   return out;
 };

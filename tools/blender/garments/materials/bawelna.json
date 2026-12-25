@@ -1,0 +1,17 @@
+{
+  "klucz": "bawelna",
+  "opis": "Bawełna koszulowa: miękka, układa się w drobne fałdy.",
+  "grubosc_mm": 0.3,
+  "ciezar_g_m2": 150,
+  "zgiecie_uNm": 10,
+  "tarcie": 0.4,
+  "luz_mm": 12,
+  "luz_w_ruchu_mm": 16,
+  "brzeg_mm": {
+    "wszyty": 1.5,
+    "złożony": 3,
+    "podwinięty": 4,
+    "podwinięty dwa razy": 5
+  },
+  "zrodlo": "luz i brzegi: koszula z E3e; reszta: typowe wartości tkaniny, propozycja E3f"
+}

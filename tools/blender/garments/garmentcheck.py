@@ -280,12 +280,18 @@ def sheet(body):
 
 
 def inside(body, bones):
-    """The cm2 of an apron's sheet that lie within the trousers, whichever way one looks: a place is in them when they stand round more than half of it."""
-    p, lid, legs = body.posed(bones)[0], body.t[sheet(body)], body.t[body.piece == 'nogawki']
+    """The cm2 of an apron's sheet that lie within the trousers, whichever way one looks."""
+    p = body.posed(bones)[0]
+    return within(p, body.t[sheet(body)], p, body.t[body.piece == 'nogawki'])
+
+
+def within(q, lid, p, legs, cuts=3):
+    """The cm2 of a sheet (points, triangles) that lie within a body (points, triangles): a place is in it when the body stands round more than half of it.
+    `cuts`: each triangle is looked at in the middles of its cuts * cuts equal parts."""
     if not len(lid):
         return 0.0
-    x = p[lid]
-    share = np.array([(i + 1 / 3, j + 1 / 3) for i in range(3) for j in range(3 - i)]) / 3  # nine places of a triangle
+    x = q[lid]
+    share = np.array([(i + k / 3, j + k / 3) for k in (1, 2) for i in range(cuts) for j in range(cuts + 1 - k - i)]) / cuts
     spots = (x[:, None, 0] + share[None, :, :1] * (x[:, None, 1] - x[:, None, 0]) + share[None, :, 1:] * (x[:, None, 2] - x[:, None, 0])).reshape(-1, 3)
     round_ = np.zeros(len(spots))
     for i in range(0, len(spots), 500):  # the solid angle of each triangle (Van Oosterom and Strackee)
@@ -314,10 +320,11 @@ def cloth_rank(body):
     return np.array([body.order[k] if k not in (SKIN, SHOES, HEAD) else 1000 for k in body.layer]) * 100 + np.array([UPON.get(k, 0) for k in body.piece])
 
 
-def standing_out(body, names, turns=None):
+def standing_out(body, names, turns=None, near=False):
     """{(layer, element): the share of its own outline that is it and not cloth meant to lie under it, of any garment}: a pocket sunk into a shirt has none, nor a
     belt with the shirt over it. It asks the order the cards give, not what lies where at rest. Seen from the front or from behind, whichever side the element
-    is on, or the least from all the `turns`."""
+    is on, or the least from all the `turns`; `near`: only the front half of the figure from the front and its back half
+    from behind, for a strap's other end is hidden by the chest, not by a shirt laid over it, and one that floats off the back shows past the chest."""
     out, rank = {}, cloth_rank(body)
     away = np.cross(body.p[body.t[:, 1]] - body.p[body.t[:, 0]], body.p[body.t[:, 2]] - body.p[body.t[:, 0]])
     for layer, name in sorted({k for k in zip(body.layer.tolist(), body.piece.tolist()) if k[1] in names}):
@@ -328,7 +335,8 @@ def standing_out(body, names, turns=None):
             look = turn, (x.max(0) + x.min(0)) / 2, np.ptp(x, axis=0).max() / 2 * 1.05, (300, 300)
             alone, among = raster.shot(body.p, body.t[lid], *look)[0], raster.shot(body.p, body.t[own], *look)[0]
             on = alone >= 0
-            on[on] = away[lid[alone[on]]] @ raster.axes(turn, 0)[2] > 0  # not the far side of a belt, which one sees into
+            toward = raster.axes(turn, 0)[2]
+            on[on] = (away[lid[alone[on]]] @ toward > 0) & (not near or body.p[body.t[lid[alone[on]]]][..., 2].mean(1) * toward[2] > 0)  # not the far side of a belt, which one sees into
             shares.append(it[own[among[on]]].mean())
         out[layer, name] = float(min(shares))
     return out
@@ -377,16 +385,13 @@ def over(body, points, cloth, upright=False):
 
 
 def lying_off(body, names):
-    """{(layer, element): the most metres a point of it stands off the cloth it lies on}: a pocket that floats before its shirt. Of a shoulder strap only
-    the part on the shoulder counts: over the back's hollow it runs taut. An apron's sheet is cut out under its pocket: there the metres are counted along the
-    normal of the sheet at the cut, as the way to the cut itself says how wide the pocket is."""
+    """{(layer, element): the most metres a point of it stands off the cloth it lies on}: a pocket that floats before its shirt, a strap that bridges the back's
+    hollow. An apron's sheet is cut out under its pocket: there the metres are counted along the normal of the sheet at the cut, as the way to the cut itself
+    says how wide the pocket is."""
     out, order = {}, cloth_rank(body)
-    joint = -body.binds[body.names.index('J_Bip_L_UpperArm')][3, :3]
     for layer, name in sorted({k for k in zip(body.layer.tolist(), body.piece.tolist()) if k[1] in names}):
         own = (body.layer == layer) & (body.piece == name)
         used = np.unique(body.t[own])
-        if name.startswith('szelka'):
-            used = used[body.p[used, 1] > joint[1]]
         cut_out = (layer, name) == ('fartuch', 'kieszen')
         out[layer, name] = float(over(body, used, body.t[sheet(body) if cut_out else order < order[own][0]], cut_out).max())
     return out

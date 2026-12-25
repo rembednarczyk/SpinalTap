@@ -119,11 +119,19 @@ export interface CarState {
   hover?: HoverState;
   /** Seconds its locator still reports it to Tessen (a patrol car she took, ADR-0116 §6, `police-car.ts`); absent off. */
   locator?: number;
+  /** What it is in the middle of with others; absent with none. Not saved. */
+  marks?: CarMarks;
+}
+
+/** A car's marks of what it is in the middle of with others; each absent off. */
+export interface CarMarks {
   /**
    * The lying bodies in its reach, by id, with a bit for each wheel on one now (`run-over.ts`, ADR-0118):
-   * a wheel strikes once a pass, rolling onto one it has seen. Not saved: a loaded car is on nobody.
+   * a wheel strikes once a pass, rolling onto one it has seen. A loaded car is on nobody.
    */
   under?: Map<EntityId, number>;
+  /** Its pace as her car's crash threw it in the slowed world (`rammed.ts`, ADR-0136 stage 4b). A save has its motion settled. */
+  rammed?: number;
 }
 
 const wheel = (compression: number): WheelState => ({ omega: 0, compression, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });

@@ -1,0 +1,14 @@
+{
+  "klucz": "guma",
+  "opis": "Guma butów, uszczelek i fartucha ochronnego: ciężka, nie ślizga się.",
+  "grubosc_mm": 1.5,
+  "ciezar_g_m2": 1700,
+  "zgiecie_uNm": 840,
+  "tarcie": 0.9,
+  "luz_mm": 6,
+  "luz_w_ruchu_mm": 10,
+  "brzeg_mm": {
+    "cięty": 3
+  },
+  "zrodlo": "propozycja E3f, żadne ubranie jeszcze z niej nie korzysta"
+}

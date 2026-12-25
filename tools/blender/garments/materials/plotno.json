@@ -1,0 +1,15 @@
+{
+  "klucz": "plotno",
+  "opis": "Płótno fartucha: sztywne, zgina się szerokim łukiem i leży na udzie.",
+  "grubosc_mm": 0.8,
+  "ciezar_g_m2": 400,
+  "zgiecie_uNm": 190,
+  "tarcie": 0.5,
+  "luz_mm": 9,
+  "luz_w_ruchu_mm": 14,
+  "brzeg_mm": {
+    "cięty": 4,
+    "podwinięty": 5
+  },
+  "zrodlo": "luz, brzegi, ciężar, zgięcie i tarcie oddają liczby fartucha i drape.py z E3e co do bitu"
+}

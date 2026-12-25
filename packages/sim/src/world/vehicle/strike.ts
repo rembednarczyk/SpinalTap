@@ -214,9 +214,10 @@ export const kill = (ctx: SimContext, b: Entity, by: EntityId, dir: Vec3): void 
 
 /**
  * Strikes `b` (ADR-0118): its throw planned, the car's momentum and body paying for it, the impact's
- * blow and the wall's, the event for the sound and the HUD, and the figure handed to its track.
+ * blow and the wall's, the event for the sound and the HUD, and the figure handed to its track. `counts`: what the car's
+ * own speed counts at (`crashPace`), as `c.speed` does.
  */
-export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: Entity, c: Contact): void => {
+export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: Entity, c: Contact, counts = 1): void => {
   promote(ctx, b);
   const spec = bodySpec(car.model);
   const draw = streamOf(ctx, b, "impact");
@@ -225,9 +226,9 @@ export const strikeBody = (ctx: SimContext, car: CarState, self: EntityId, b: En
   const braking = car.controls.brake > BRAKING || car.controls.handbrake;
   const kind = strikeKind({ speed: c.speed, front, side: c.side, across: c.across, braking });
   const at = { ...b.position };
-  const plan = planStrike({ kind, speed: c.speed, at, push: c.push, carVel: { x: car.vel.x, z: car.vel.z }, out: c.out, front, carMass: spec.mass, draw }, strikeWorld(ctx));
-  // The momentum the pedestrian takes along the push is the car's (a plastic contact), and its body takes the blow's energy.
-  const loss = (PEDESTRIAN.mass * plan.taken) / spec.mass;
+  const plan = planStrike({ kind, speed: c.speed, at, push: c.push, carVel: { x: car.vel.x * counts, z: car.vel.z * counts }, out: c.out, front, carMass: spec.mass, draw }, strikeWorld(ctx));
+  // The momentum the pedestrian takes along the push is the car's (a plastic contact), given it in its own time, and its body takes the blow's energy.
+  const loss = (PEDESTRIAN.mass * plan.taken) / spec.mass / counts;
   car.vel = { x: car.vel.x - c.push.x * loss, y: car.vel.y, z: car.vel.z - c.push.z * loss };
   const reduced = (PEDESTRIAN.mass * spec.mass) / (PEDESTRIAN.mass + spec.mass);
   // The blow's energy over the 400 kJ as before the crash parameters (ADR-0130 §8: the pedestrians as they were); a

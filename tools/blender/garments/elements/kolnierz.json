@@ -9,8 +9,7 @@
     "stojka_tyl_mm": 26
   },
   "luz_mm": 3,
-  "grubosc_mm": 3,
-  "brzeg": "podwinięty",
+  "brzeg": "złożony",
   "szew": {
     "rodzaj": "stebnowany",
     "sciegi_mm": 7

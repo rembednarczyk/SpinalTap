@@ -44,11 +44,11 @@ def saved(rows, path):
     out.save(path)
 
 
-def laid_out(card, garments, elements, base):
+def laid_out(card, garments, elements, materials, base):
     """[(label, picture)] of every element of the garments by itself, from its own best side."""
     who, worn, out = garmentbuild.figure(card, base)[2], [], []
     for g in garments:
-        made = tailor.dress(who, g, elements, who.card, worn)
+        made = tailor.dress(who, g, elements, materials, who.card, worn)
         worn += made.values()
         layers.shaded([(g, made)])
         stitch = {e.get('rola', elements[e['element']]['rola']): elements[e['element']]['szew'].get('sciegi_mm') for e in g['elementy']}
@@ -97,10 +97,10 @@ def main():
     args.add_argument('--pozy')
     args.add_argument('files', nargs='+')
     a = args.parse_args()
-    elements, garments = gcard.read('elements'), gcard.read('garments')
+    elements, garments, materials = (gcard.read(k) for k in ('elements', 'garments', 'materials'))
     os.makedirs(a.out, exist_ok=True)
     own = sorted((garments[k] for k in a.ubrania.split(',')), key=lambda g: g['warstwa'])
-    saved(laid_out(karta.wczytaj(a.card), own, elements, a.baza), os.path.join(a.out, 'elementy.png'))
+    saved(laid_out(karta.wczytaj(a.card), own, elements, materials, a.baza), os.path.join(a.out, 'elementy.png'))
     bodies = {os.path.basename(f)[:-4]: Ubrany(f) for f in a.files}
     for i, (name, body) in enumerate(list(bodies.items())[:2]):  # the second figure, without an apron, shows its belt
         if not i:

@@ -3,6 +3,7 @@
   "nazwa": "Koszula robocza",
   "miejsce": "tors",
   "warstwa": 10,
+  "tkanina": "bawelna",
   "kroj": {
     "rekaw_za_lokiec_mm": 55,
     "dol": "w spodniach",

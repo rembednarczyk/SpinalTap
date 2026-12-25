@@ -1,9 +1,10 @@
-import { type DomainEvents, SCAN_TIME_SCALE, bodySpec } from "@seki/core";
+import { type DomainEvents, bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { ground } from "../src";
 import { BODY } from "../src/world/factory";
 import { PIT_PREFIX, pitFlag, pitOf } from "../src/world/police-pit";
 import { HER_S, pitScene } from "./police-pit-scene";
+import { PACE, frame, slowed } from "./car-pace-scene";
 import { collect, input } from "./helpers";
 import { attitude } from "../src/world/vehicle/frame";
 
@@ -110,26 +111,38 @@ describe("Tessen's PIT (ADR-0116 stage 6e)", () => {
     expect(now[0]).not.toBe(old);
   });
 
-  // G-1828: the scanner held slows the world (`worldTimeScale`): the 20 s wait goes by its time, as the unit's other
-  // clocks (`stepUnit`); the turn by the steps, as the cars' bodies, which drive at the step's whole time.
-  it("the world slowed by the scanner: the turn lasts 36 steps, the cars as they go at the world's pace to the bit", () => {
-    expect(SCAN_TIME_SCALE).toBe(0.6);
-    const run = (scan: boolean): { turning: number; track: number[] } => {
-      const s = pitScene();
-      let turning = 0;
-      const track: number[] = [];
-      for (let i = 0; i < 40; i++) {
-        s.step(input({ scan }));
-        if (s.u.assist === "off") turning = i + 1;
-        track.push(s.yaw(), s.her.car.pos.x, s.her.car.pos.z, s.unit.car.pos.x, s.unit.car.pos.z, attitude(s.unit.car.q).yaw);
+  // G-1863: the scanner and the overdrive slow the unit's body with the world, so its turn goes by the world's time as its
+  // 20 s wait does (G-1828): more steps, the same angle. 26–30°, the measure of stage 4a (27.2–27.8° at each pace).
+  it.each(["none", "scanner", "overdrive"] as const)("the unit turns 26–30° into her whatever the world's pace (%s)", (slow) => {
+    for (const along of [-0.3, 0, 0.3]) {
+      const s = pitScene({ along });
+      slowed(s.sim, slow);
+      const heading = (): number => attitude(s.unit.car.q).yaw;
+      const y0 = heading();
+      let [turning, turned] = [0, 0];
+      for (let i = 0; i < 150; i++) {
+        s.step(frame(slow));
+        if (s.u.assist === "off") [turning, turned] = [i + 1, deg(heading() - y0)];
       }
-      expect(pits(s.sim.domain.flags), `scan ${scan}`).toHaveLength(1);
-      return { turning, track };
-    };
-    const [slow, own] = [run(true), run(false)];
-    expect([slow.turning, own.turning]).toEqual([36, 36]);
-    // Through the turn and the step past it.
-    expect(slow.track.slice(0, 37 * 6)).toEqual(own.track.slice(0, 37 * 6));
+      expect(turning, `bumper ${along} m`).toBe(Math.round(36 / PACE[slow]));
+      expect(turned, `bumper ${along} m`).toBeGreaterThan(26);
+      expect(turned, `bumper ${along} m`).toBeLessThan(30);
+      expect(pits(s.sim.domain.flags)).toHaveLength(1);
+    }
+  });
+
+  it("the scanner held for a part of the turn: the same angle", () => {
+    const s = pitScene();
+    const y0 = attitude(s.unit.car.q).yaw;
+    let [turning, turned] = [0, 0];
+    for (let i = 0; i < 80; i++) {
+      s.step(frame(i >= 10 && i < 30 ? "scanner" : "none"));
+      if (s.u.assist === "off") [turning, turned] = [i + 1, deg(attitude(s.unit.car.q).yaw - y0)];
+    }
+    // 20 steps of the 36 at 0.6 of the pace are 12 of the world's: 8 more.
+    expect(turning).toBe(44);
+    expect(turned).toBeGreaterThan(26);
+    expect(turned).toBeLessThan(30);
   });
 
   it("the world's pace changing over a PIT: its flag changes with it, not every step", () => {

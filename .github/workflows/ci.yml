@@ -184,6 +184,10 @@ jobs:
   # last file (traffic-junction-drive, 482 s on a 7763, no test over 45% of its limit) done 10 s
   # before the cancel, and shard 1 of 3bb4a8d7 on a 7763 took 19.3 min. Five give each shard about
   # 1560 s of file time on a 7763.
+  # Six since 25.12: on 25.12 two of three full runs of main and pull request #2085 each had one
+  # shard cancelled at 20 min, all three on 7763s, #2085's with all its 373 files done; the other
+  # full shards on 7763s took 17-19 min, on the 9V45s 10-12. The tests had grown and the times were
+  # of 22.12, without the longest new file (arm-room, 200 s); both refreshed here.
   unit:
     # No matrix value in the name, as with the e2e shards.
     name: Unit tests
@@ -194,7 +198,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
