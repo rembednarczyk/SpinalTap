@@ -49,15 +49,15 @@ describe("even frames", () => {
 });
 
 describe("the gate", () => {
-  const world = () => {
+  const world = (refresh = 1000 / 60 + 0.001) => {
     const log: string[] = [];
-    const [state, engine] = [{ canDraw: true, beat: 0 }, { getDeltaTime: () => 16 }];
+    const [state, engine] = [{ canDraw: true }, { getDeltaTime: () => 16 }];
     let now = 0;
     const loop = new FixedStepLoop({ now: () => now }, { update: () => log.push("step"), render: () => log.push(`frame ${engine.getDeltaTime()}`) });
     const gate = new FrameGate({ loop, engine, pacer: state, beat: () => now, period: () => null });
     loop.frame();
     const turn = () => {
-      now += 1000 / 60 + 0.001;
+      now += refresh;
       log.length = 0;
       loop.frame();
       return [...log];
@@ -92,5 +92,17 @@ describe("the gate", () => {
     expect(turn()).toEqual(["step"]);
     state.canDraw = true;
     expect(turn()).toEqual(["step", "frame 48"]);
+    // The late frame does not move the beat: the next one stands a single refresh.
+    expect(turn()).toEqual(["step", "frame 16"]);
+  });
+
+  it("counts a screen not measured yet as one of 60 Hz: a frame may begin 25 ms after the last", () => {
+    const drawn = (refresh: number) => {
+      const { gate, turn } = world(refresh);
+      gate.set("even");
+      return Array.from({ length: 5 }, () => turn().some((l) => l.startsWith("frame")));
+    };
+    expect(drawn(12.6)).toEqual([true, false, true, false, true]);
+    expect(drawn(12.4)).toEqual([true, false, false, true, false]);
   });
 });
