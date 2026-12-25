@@ -88,6 +88,7 @@ const BUILT_IN: Record<string, (...args: Value[]) => Value> = {
   },
   reflect: (i, n) => vec(i as Value).map((x, k) => x - 2 * dot(n as Value, i as Value) * (vec(n as Value)[k] as number)),
   fwidth: each(() => 0),
+  atan: each((y, x) => (x === undefined ? Math.atan(y as number) : Math.atan2(y as number, x))),
 };
 const BINARY: Record<string, readonly [number, (a: Value, b: Value) => Value]> = {
   "||": [1, (a, b) => Boolean(a) || Boolean(b)], "&&": [2, (a, b) => Boolean(a) && Boolean(b)], "==": [3, (a, b) => num(a) === num(b)], "!=": [3, (a, b) => num(a) !== num(b)],
@@ -280,9 +281,16 @@ class Reader {
       return (env) => !e(env);
     }
     let e = this.primary();
-    while (this.has(".")) {
-      const part = swizzle(this.take());
+    while (this.peek() === "." || this.peek() === "[") {
       const of = e;
+      if (this.take() === "[") {
+        // One of an array (the lamps'), which the caller hands in as a list.
+        const at = this.expression();
+        this.want("]");
+        e = (env) => (of(env) as Value[])[num(at(env))] ?? fail("past the end of an array");
+        continue;
+      }
+      const part = swizzle(this.take());
       e = (env) => {
         const v = of(env) as number[];
         return part.length === 1 ? (v[part[0] as number] as number) : part.map((i) => v[i] as number);

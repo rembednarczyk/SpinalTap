@@ -21,29 +21,41 @@ export const DOOR_MARK = 0.9;
 
 export const DUSK_LOOK = {
   /** The ambient and the moon on the city at night: at the foot of a wall and up high, and where up the wall the one ends and the other begins (m). */
-  light: { street: 0.68, high: 0.32, from: 3.2, to: 9.5 },
+  light: { street: 0.78, high: 0.32, from: 3.2, to: 9.5 },
   /** A lamp's pool on the city at night, over today's: how bright on the street and up the wall over it, and how much of its reach it keeps. */
-  lamp: { street: 1.4, high: 0.55, reach: 0.4 },
+  lamp: { street: 1.4, high: 0.55, reach: 0.6 },
   /** The brightest paint of a wall at night and by day: a pastel over `luma` comes down to it, this share of the way. */
   paint: { luma: 0.3, share: 0.8, day: 0.35 },
   /** The light a lit shop front throws on its wall: how much, and how far over the ground floor it reaches (m). */
   spill: { gain: 0.95, reach: 3.2 },
-  /** Between the islands the paint greys this much, towards this cold grey, under these lumas. */
-  cold: { share: 0.4, grey: [0.88, 0.95, 1.16], from: 0.1, to: 0.34 },
+  /** Between the islands the paint greys this much, towards this cold grey, under these lumas; the grey leans this far to the hue of the district's haze. */
+  cold: { share: 0.4, grey: [0.88, 0.95, 1.16], air: 0.5, from: 0.1, to: 0.34 },
   /** Of the homes lit today this many stay lit; of them this share behind heavy curtains, letting this much light through. */
   homes: { lit: 0.6, covered: 0.3, through: 0.3 },
   /** A failing lamp: its share of the lit homes, how deep it dips, never fast (rad/s), and from where on it is seen to burn still (m). */
   flicker: { share: 0.06, depth: 0.3, rates: [1.7, 0.61], gone: [40, 60] },
   /**
-   * A character's rim against the dark: how much light, and the turn from the eye where it begins and is whole, from
-   * close by and from afar, over the distances (m) between them: there it would else be under the ink's line. A cloth whose normals look away
-   * from the eye further than `back` has no edge there, it is all of one.
+   * A character's rim against the dark, in the district's colour: how bright the edge is painted from close by and from
+   * afar (never over it, so no cloth goes white), the turn from the eye where it begins and is whole, near and far, and
+   * the distances (m) between them. A cloth whose normals look away from the eye further than `back` has no edge there,
+   * it is all of one.
    */
-  rim: { gain: 1.05, farGain: 1.3, near: [0.52, 0.56], far: [0.2, 0.32], over: [4, 14], back: -0.2 },
+  rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2 },
+  /** From here on (m) a monument is drawn with the characters' firm line: the painted one thins to a hair there and the skyline's marks with it. A door has it at any distance. */
+  firm: 24,
+  /**
+   * What the wet ground mirrors: a neon, whose hue is as clear as this, in its own colour and this much brighter; the sky
+   * without its glow, in a sheen that leans this far to the district's colour and is never less than `least` in standing
+   * water; and the streaks of the lamps and of the neon over today's.
+   */
+  wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },
   /** By day: the skylight and the sun, the grey, the glass and the gates without a lamp, and the haze. */
-  day: { sky: 0.7, sun: 0.66, grey: 0.28, glass: 0.28, haze: 0.86 },
-  /** The sky at night over today's: the city's glow on the clouds over the roofs, the dark overhead, and between which heights the one gives way to the other. */
-  sky: { glow: 1.7, overhead: 0.35, from: 0.42, to: 0.92 },
+  day: { sky: 0.7, sun: 0.66, grey: 0.18, glass: 0.28, haze: 0.86 },
+  /**
+   * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
+   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; and the clouds.
+   */
+  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5 },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
   neon: { share: 0.7, gain: 1.5 },
 } as const;
@@ -87,19 +99,55 @@ vec3 duskPaint(vec3 albedo) {
   return albedo * mix(1.0, min(1.0, ${f(L.paint.luma)} / max(duskLuma(albedo), 0.001)), max(${f(L.paint.share)} * duskNow.x, ${f(L.paint.day)} * duskNow.y));
 }
 
-/** The painted city between the islands of light: greyer and colder the darker it is; by day greyer all over. */
-vec3 duskCold(vec3 color) {
+/** The painted city between the islands of light: greyer and colder the darker it is, in a grey of its district's air; by day greyer all over. */
+vec3 duskCold(vec3 color, vec3 air) {
   float l = duskLuma(color);
+  vec3 grey = mix(${vec3(L.cold.grey)}, air / max(duskLuma(air), 0.001), ${f(L.cold.air)});
   float dark = 1.0 - smoothstep(${f(L.cold.from)}, ${f(L.cold.to)}, l);
-  color = mix(color, l * ${vec3(L.cold.grey)}, ${f(L.cold.share)} * dark * duskNow.x);
+  color = mix(color, l * grey, ${f(L.cold.share)} * dark * duskNow.x);
   return mix(color, vec3(l), ${f(L.day.grey)} * duskNow.y);
 }
 
-/** The rim that keeps a character off the dark: over the edge of the figure turned from the eye, toEye = dot(normal, to the eye). */
-float duskRim(float toEye, float dist) {
+/** A character's colour with the rim that keeps it off the dark: its edge turned from the eye painted up to the district's tint, toEye = dot(normal, to the eye). */
+vec3 duskRim(vec3 color, vec3 tint, float toEye, float dist) {
   float away = smoothstep(${L.rim.over.map(f).join(", ")}, dist);
-  vec2 edge = mix(vec2(${f(L.rim.near[0])}, ${f(L.rim.near[1])}), vec2(${f(L.rim.far[0])}, ${f(L.rim.far[1])}), away);
-  return mix(${f(L.rim.gain)}, ${f(L.rim.farGain)}, away) * smoothstep(edge.x, edge.y, 1.0 - toEye) * step(${f(L.rim.back)}, toEye) * duskNow.x;
+  vec2 edge = mix(vec2(${L.rim.near.map(f).join(", ")}), vec2(${L.rim.far.map(f).join(", ")}), away);
+  float rim = smoothstep(edge.x, edge.y, 1.0 - toEye) * step(${f(L.rim.back)}, toEye) * duskNow.x;
+  return mix(color, max(color, tint * mix(${f(L.rim.light[0])}, ${f(L.rim.light[1])}, away)), rim);
+}
+
+/** Whether a surface of the city is drawn in the characters' firm line: a door, and a monument from afar. */
+float duskFirm(float kept, float dist) {
+#ifdef FACADE
+  return kept * step(${f(L.firm)}, dist);
+#else
+  return kept;
+#endif
+}
+
+/** How clear a hue is: 0 the grey of the sky .. 1 a neon's. */
+float duskHue(vec3 c) {
+  float v = max(c.r, max(c.g, c.b));
+  return smoothstep(${L.wet.neon.map(f).join(", ")}, (v - min(c.r, min(c.g, c.b))) / max(v, 0.001));
+}
+
+/** What the wet ground sees of the sky and the city (\`raw\`): the sky as dark as it was before the look's glow. */
+vec3 duskMirrored(vec3 raw) {
+  return raw * mix(1.0, mix(${f(1 / L.sky.glow)}, 1.0, duskHue(raw)), duskNow.x);
+}
+
+/** What it shows of it: the neon in its own colour, the sky as a sheen of the district's; \`wet\` is today's. */
+vec3 duskMirror(vec3 wet, vec3 raw, vec3 tint) {
+  float v = max(wet.r, max(wet.g, wet.b));
+  vec3 neon = v * ${f(L.wet.gain)} * raw / max(max(raw.r, max(raw.g, raw.b)), 0.001);
+  float light = max(duskLuma(wet), ${f(L.wet.least)});
+  vec3 sheen = light * mix(vec3(1.0), tint / max(duskLuma(tint), 0.001), ${f(L.wet.sheen)});
+  return mix(wet, mix(sheen, neon, duskHue(raw)), duskNow.x);
+}
+
+/** The lamps' streaks on the wet ground over today's. */
+float duskStreaks() {
+  return mix(1.0, ${f(L.wet.streaks)}, duskNow.x);
 }
 #ifdef FACADE
 
@@ -130,11 +178,17 @@ float homeDim(float c, float row, float seed, float dist) {
 #endif
 `;
 
-/** How far a surface that is no facade keeps its light, as GLSL: a door's paint does (the city kit's alpha is its glow). */
-export const DOOR_KEEPS = `float monument = 0.0;
-#if defined(VERTEXCOLOR) && !defined(CITYKIT)
-    monument = duskDoor(vColor.a);
-#endif`;
+/** How far a surface keeps its light, as GLSL: a landmark and a door's paint do (the city kit's alpha is its glow). */
+export const DUSK_KEPT_GLSL = /* glsl */ `#ifdef DUSK
+#ifdef FACADE
+  float kept = duskMonument(vUV2);
+#elif defined(VERTEXCOLOR) && !defined(CITYKIT)
+  float kept = duskDoor(vColor.a);
+#else
+  float kept = 0.0;
+#endif
+#endif
+`;
 
 /** After the facade's own functions: the light of the shop fronts. */
 export const DUSK_WALL_GLSL = /* glsl */ `
@@ -162,8 +216,9 @@ vec3 shopSpill(vec2 q, vec2 meta) {
 #endif
 `;
 
-/** How much brighter than today's the night sky is at the height `rise` (0 the horizon .. 1 overhead), as GLSL. */
-const skyLight = (rise: string): string => `mix(${f(L.sky.overhead)}, ${f(L.sky.glow)}, 1.0 - smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, ${rise}))`;
+/** How much brighter than today's the night sky is at the height `rise` (0 the horizon .. 1 overhead, under 0 below it), as GLSL. */
+const skyLight = (rise: string): string =>
+  `mix(${f(L.sky.under)}, mix(${f(L.sky.overhead)}, ${f(L.sky.glow)}, 1.0 - smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, ${rise})), smoothstep(${L.sky.below.map(f).join(", ")}, ${rise}))`;
 
 /** The mist at the towers' feet is of the same sky. */
 export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
@@ -171,9 +226,16 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
 #endif
 `;
 
-/** The sky's part: the glow lies under the clouds over the roofs, and overhead it is near black. */
+/** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
 export const DUSK_SKY_GLSL = /* glsl */ `#ifdef DUSK
   col *= mix(1.0, ${skyLight("h")}, duskNow);
+  clouds *= mix(1.0, ${f(L.sky.cloud)}, duskNow);
+#endif
+`;
+
+/** On the neon's own streaks on the wet ground (`map-signs.ts`), as the lamps': over the signs' gain at night. */
+export const DUSK_NEON_STREAK_GLSL = /* glsl */ `#ifdef DUSK
+    a *= mix(1.0, ${f(L.wet.streaks)}, (neonGain - 1.0) * ${f(1 / (L.neon.gain - 1))});
 #endif
 `;
 

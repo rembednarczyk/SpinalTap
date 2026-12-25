@@ -1,9 +1,10 @@
 import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
-import { DOOR_KEEPS, DUSK_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
+import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
+import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -212,42 +213,7 @@ ${WATER_GLSL}${WET_REFLECTION_GLSL}
 ${SETT_JOINT_GLSL}
 ${LAMP_STREAK_GLSL}
 #endif
-${SURFACE_GLSL}/** The nearer caster of the two maps: what one map drawn with every caster holds. */
-float shadowTap(vec2 uv, float d) {
-  return step(d, min(texture2D(shadowSampler, uv).r, texture2D(shadowMovingSampler, uv).r));
-}
-
-/**
- * 1 = lit by the moon, 0 = in shadow. PCF over a 3-texel box (4x4 taps, bilinear weights at the
- * rim): its half-way line runs much straighter along a slanted edge than a 2x2 one, which kept the
- * texels' stairs. Only where the inner 2x2 taps disagree (the edge) are the outer 12 read, so the
- * rest of the screen pays the 4 taps it always did. The result is cut back to a hard cel edge
- * about one screen pixel wide (fwidth), not a fixed share of a texel that grew into a smear up close.
- */
-float moonShadow() {
-  if (shadowParams.z <= 0.0) return 1.0;
-  vec3 p = vShadowPos.xyz / vShadowPos.w;
-  vec2 uv = p.xy * 0.5 + 0.5;
-  // Outside the square: lit. No early return, fwidth below needs every pixel of the quad.
-  float outside = step(0.5, max(abs(uv.x - 0.5), abs(uv.y - 0.5)));
-  float d = mix(p.z * 0.5 + 0.5 - shadowParams.x, -1.0, outside);
-  float t = shadowParams.y;
-  vec2 tc = uv / t - 0.5;
-  vec2 f = fract(tc);
-  vec2 g = 1.0 - f;
-  vec2 base = (floor(tc) + 0.5) * t;
-  float inner = shadowTap(base, d) + shadowTap(base + vec2(t, 0.0), d) + shadowTap(base + vec2(0.0, t), d) + shadowTap(base + vec2(t, t), d);
-  float lit = inner * 0.25;
-  if (inner > 0.0 && inner < 4.0) {
-    float rim = g.y * (g.x * shadowTap(base + vec2(-t, -t), d) + shadowTap(base + vec2(0.0, -t), d) + shadowTap(base + vec2(t, -t), d) + f.x * shadowTap(base + vec2(2.0 * t, -t), d));
-    rim += f.y * (g.x * shadowTap(base + vec2(-t, 2.0 * t), d) + shadowTap(base + vec2(0.0, 2.0 * t), d) + shadowTap(base + vec2(t, 2.0 * t), d) + f.x * shadowTap(base + vec2(2.0 * t, 2.0 * t), d));
-    rim += g.x * (shadowTap(base + vec2(-t, 0.0), d) + shadowTap(base + vec2(-t, t), d)) + f.x * (shadowTap(base + vec2(2.0 * t, 0.0), d) + shadowTap(base + vec2(2.0 * t, t), d));
-    lit = (inner + rim) / 9.0;
-  }
-  float w = clamp(fwidth(lit) * 0.6, 0.01, 0.15);
-  return mix(1.0, smoothstep(0.5 - w, 0.5 + w, lit), shadowParams.z);
-}
-
+${SURFACE_GLSL}${MOON_SHADOW_GLSL}
 void main(void) {
   // Dots of a 4 px grid grow with the fade and are left out (G-275): screen-door, no blending.
   if (dither > 0.0 && length(fract(gl_FragCoord.xy * 0.25) - 0.5) < dither * 0.71) discard;
@@ -295,11 +261,10 @@ void main(void) {
 #endif
 #endif
   float dist = length(cameraPosition - vWorldPos);
-#ifdef FACADE
+${DUSK_KEPT_GLSL}#ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
 #ifdef DUSK
-  float monument = duskMonument(vUV2);
-  albedo = mix(duskPaint(albedo), albedo, monument * duskNow.x);
+  albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
 #endif
 #ifdef MAP_GROUND
@@ -347,9 +312,8 @@ void main(void) {
     float up = duskUp(vUV, n);
 #else
     float up = 0.0;
-    ${DOOR_KEEPS}
 #endif
-    vec2 sky = duskLight(up, monument);
+    vec2 sky = duskLight(up, kept);
     lit = ambientColor * sky.x + sunColor * moon * sky.y;
     lamp = ${duskLamp("up")};
   }
@@ -408,7 +372,12 @@ void main(void) {
     vec3 r = reflect(-v, n);
     r.y = abs(r.y);
     // Only what glows, in flat steps of brightness; a dim reflection is grey, not the haze's red (G-1126).
+#ifdef DUSK
+    vec3 seen = duskMirrored(textureCube(envSampler, r).rgb);
+    vec3 env = duskMirror(wetReflection(seen), seen, rimTint.rgb);
+#else
     vec3 env = wetReflection(textureCube(envSampler, r).rgb);
+#endif
 #ifdef WATER_MASK
     // The merely wet street mirrors no probe: its lights without parallax were stray dots of neon.
     env *= step(0.25, standing);
@@ -418,7 +387,11 @@ void main(void) {
   }
 #endif
 #ifdef WATER_MASK
+#ifdef DUSK
+  spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness * duskStreaks();
+#else
   spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness;
+#endif
 #endif
 
   if (flashLight.w > 0.0) {
@@ -433,10 +406,14 @@ void main(void) {
   vec3 color = paint * lit + spec + emissiveColor;
 
   float fres = 1.0 - max(dot(n, v), 0.0);
+#ifdef DUSK
+  // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
+  if (fill > 0.0) fres *= 1.0 - duskNow.x;
+#endif
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
 #ifdef DUSK
-  if (fill > 0.0) color += mix(rimColor, rimTint.rgb, rimTint.a) * duskRim(dot(n, v), dist);
-  else color = duskCold(color);
+  // What the city's surfaces mirror keeps its colour.
+  color = fill > 0.0 ? duskRim(color, rimTint.rgb, dot(n, v), dist) : duskCold(color - spec, fogColor) + spec;
 #endif
 
   if (windows > 0.5 && abs(n.y) < 0.5) {

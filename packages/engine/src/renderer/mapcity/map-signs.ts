@@ -5,7 +5,7 @@ import { drawGlyph } from "../signage";
 import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import { markThroughAdditive } from "../../npr/light-mark";
-import { DUSK, DUSK_NEON_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
+import { DUSK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, NEAR_ONLY } from "./sign-plan";
@@ -223,7 +223,7 @@ void main(void) {
     // Faint on the wet street, bright in the standing water the ground's mask shows (ADR-0084).
     float puddle = waterStanding(vWater, vWorld.xz);
     a = pow(acrossK, 1.5) * pow(1.0 - uv.y, 1.3) * mix(0.25, 1.0, h * h) * ripple * mix(0.22, 1.25, puddle);
-  }
+${DUSK_NEON_STREAK_GLSL}  }
   float dist = length(cameraPosition - vWorld);
   float fog = 1.0 - exp(-pow(dist * fogDensity * 0.6, 2.0));
   a *= vColor.a * intensity * (1.0 - 0.85 * fog);

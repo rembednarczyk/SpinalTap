@@ -30,7 +30,7 @@ export const INK_READ = {
   pure: 0.1,
 } as const;
 
-/** The mark in the toon shader: the characters are what has a fill light of its own. */
+/** The mark in the toon shader: the characters are what has a fill light of its own, and in the dusk look the doors and the far monuments go with them. */
 export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
   float inkGlow = step(0.8, dot(emissiveColor, vec3(1.0)));
 #ifdef CITYKIT
@@ -39,7 +39,12 @@ export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
 #if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
   inkGlow = max(inkGlow, litFlag);
 #endif
+#ifdef DUSK
+  // What has to stay plain in the dark (ADR-0143 P1b) keeps today's firm line too.
+  gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : max(fill, duskFirm(kept, dist)) > 0.0 ? ${INK_MARK.figure} : 1.0);
+#else
   gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : 1.0);
+#endif
 `;
 
 /** Weights in pixels of a 720-line picture; the pass scales them with the render height. */

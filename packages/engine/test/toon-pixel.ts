@@ -1,0 +1,34 @@
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
+import { type GlslProgram, type Value, glslProgram } from "./glsl-functions";
+
+/** One pixel of the toon shader worked out on the CPU (`glsl-functions.ts`), as its program paints it: for the tests of what `main` does with its parts. */
+
+export interface ToonPixel {
+  readonly defines: readonly string[];
+  /** Uniforms and varyings over the plain ones below. */
+  readonly with?: Readonly<Record<string, Value | readonly number[] | readonly (readonly number[])[]>>;
+  /** What the wet ground's probe holds, wherever it is looked at. */
+  readonly probe?: readonly number[];
+}
+
+const PLAIN: Record<string, unknown> = {
+  vWorldPos: [0, 1, 0], vNormal: [0, 0, 1], vShadowPos: [0, 0, 0, 1], vUV: [1, 1], vUV2: [0, 0], vColor: [1, 1, 1, 1], vWater: [0, 0], cameraPosition: [0, 1, 5],
+  baseColor: [0.5, 0.5, 0.5], emissiveColor: [0, 0, 0], shadeColor: [0.6, 0.6, 0.8], sunDir: [0, 0, 1], sunColor: [0.3, 0.35, 0.5], ambientColor: [0.3, 0.25, 0.4],
+  rimColor: [1, 1, 1], rimStrength: 0.4, rimTint: [1, 0.54, 0.84, 0.55], gloss: 0, windows: 0, fill: 0, fillColor: [0.3, 0.3, 0.3], fogColor: [0.1, 0.09, 0.15], fogDensity: 0,
+  pointPos: [], pointColor: [], pointClip: [], pointClipY: [], pointCount: 0, shadowParams: [0, 0.001, 0], flashLight: [0, 0, 0, 0], selfLit: 1, dither: 0, envStrength: 1, wetness: 1, wetTint: [1, 1, 1],
+  streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, shadowSampler: 0, shadowMovingSampler: 0, gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
+};
+const programs = new Map<string, GlslProgram>();
+/** The derivatives of a pixel on its own. */
+const flat = (v: Value): Value => (Array.isArray(v) ? v.map(() => 0) : 0);
+let probe: readonly number[] = [0, 0, 0];
+
+/** The colour and the alpha `main` leaves. */
+export const toonPixel = (p: ToonPixel): number[] => {
+  const key = p.defines.join(" ");
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { textureCube: () => [...probe, 1], texture2D: () => [0.5, 0.5, 0.5, 1], dFdx: flat, dFdy: flat });
+  programs.set(key, program);
+  probe = p.probe ?? [0, 0, 0];
+  const globals = structuredClone({ ...PLAIN, ...p.with }) as Record<string, Value>;
+  return program.call("main", [], globals).out["gl_FragColor"] as number[];
+};

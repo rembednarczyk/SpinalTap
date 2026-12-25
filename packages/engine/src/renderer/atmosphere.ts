@@ -103,8 +103,9 @@ void main(void) {
   vec2 uv = d.xz / max(d.y, 0.08) * ${CLOUD_UV_SCALE.toFixed(2)};
   float c = smoothstep(coverLo, coverHi, fbm(uv + vec2(${CLOUD_UV_OFFSET.map((v) => v.toFixed(2)).join(", ")})));
   float lit = pow(1.0 - clamp(h, 0.0, 1.0), 2.0);
-  col = mix(col, cloudLit * (0.7 + 0.3 * lit), c * smoothstep(0.04, 0.25, h) * 0.9);
-${DUSK_SKY_GLSL}  col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
+  vec3 clouds = cloudLit * (0.7 + 0.3 * lit);
+${DUSK_SKY_GLSL}  col = mix(col, clouds, c * smoothstep(0.04, 0.25, h) * 0.9);
+  col += vec3(0.62, 0.68, 0.85) * flash * (0.3 + 0.7 * c);
   gl_FragColor = vec4(col, 1.0);
 }
 `;

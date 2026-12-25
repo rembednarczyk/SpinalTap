@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { DOOR_MARK, DUSK, DUSK_LOOK, MONUMENT_MARK } from "../src/npr/dusk-look";
+import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
+import { ROOMS } from "../src/npr/toon-rooms";
+import { wallMeta } from "../src/renderer/mapcity/facade-frame";
+import { type ToonPixel, toonPixel } from "./toon-pixel";
+
+/** Whole pixels of the toon shader in the dusk look (ADR-0143 P1b, `?look=mrok`): who takes the dark, who takes the rim, what the wet ground shows. */
+
+const NIGHT = [1, 0, 0, 0];
+const DAY = [0, 1, 0, 0];
+const luma = (c: readonly number[]): number => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
+const pixel = (defines: readonly string[], w: ToonPixel["with"], probe?: readonly number[]): number[] => toonPixel({ defines, with: w, ...(probe ? { probe } : {}) });
+/** The same pixel in the look and in the player's game. */
+const both = (defines: readonly string[], w: ToonPixel["with"], probe?: readonly number[]) => ({ now: pixel([...defines, DUSK], { duskNow: NIGHT, ...w }, probe), today: pixel(defines, w, probe) });
+
+describe("a character in the dusk", () => {
+  const FIGURE = { fill: 0.6, baseColor: [0.2, 0.2, 0.25] };
+  /** Turned this far from the eye (0 to it .. 1 square to it), some metres off. */
+  const turned = (t: number, dist = 5) => ({ vNormal: [Math.sqrt(1 - (1 - t) ** 2), 0, 1 - t], cameraPosition: [0, 1, dist] });
+
+  it("keeps the light the city round it loses", () => {
+    const { now, today } = both([], FIGURE);
+    expect(now).toEqual(today);
+    const wall = both([], { baseColor: [0.2, 0.2, 0.25] });
+    expect(luma(wall.now)).toBeLessThan(0.85 * luma(wall.today));
+  });
+
+  it("has a rim of its district's colour, painted and not added, where a wall turned as far has none", () => {
+    const edge = both([], { ...FIGURE, ...turned(0.8) });
+    const tint = [1, 0.54, 0.84];
+    // Today's rim is the white of the preset over the light; in the dark the edge is the district's pink, no brighter than its limit.
+    for (const i of [0, 1, 2]) expect(edge.now[i]!).toBeCloseTo(Math.max(tint[i]! * 0.5, 0), 1);
+    expect(edge.now[1]! / edge.now[0]!).toBeLessThan(0.7);
+    const wall = both([], { ...turned(0.8), baseColor: [0.05, 0.05, 0.06], rimStrength: 0 });
+    expect(luma(wall.now)).toBeLessThan(0.1);
+    // Under a roof there is today's.
+    expect(pixel([DUSK], { ...FIGURE, ...turned(0.8), duskNow: [0, 0, 0, 0] })).toEqual(edge.today);
+  });
+});
+
+describe("what keeps its light in the dusk", () => {
+  const roof = (mark: number) => ({ vUV2: [0, 16 + mark], vNormal: [0, 1, 0], sunDir: [0, 1, 0], cameraPosition: [0, 9, 5], baseColor: [0.8, 0.7, 0.75] });
+
+  it("leaves a monument's pale paint alone and takes a house's down", () => {
+    const [monument, house] = [both(["FACADE"], roof(MONUMENT_MARK)), both(["FACADE"], roof(0))];
+    // Today's pixel knows no mark, so it is painted without one.
+    expect(monument.now).toEqual(house.today);
+    expect(luma(house.now)).toBeLessThan(0.4 * luma(house.today));
+  });
+
+  it("draws the doors, and the monuments from afar, in the characters' firm line", () => {
+    const mark = (defines: readonly string[], w: ToonPixel["with"], look = true) => pixel([...defines, PAINTED_INK, ...(look ? [DUSK] : [])], { duskNow: NIGHT, ...w })[3];
+    const door = (alpha: number, look?: boolean) => mark(["VERTEXCOLOR"], { vColor: [1, 1, 1, alpha] }, look);
+    expect([door(DOOR_MARK), door(1), door(0.66), door(DOOR_MARK, false)]).toEqual([INK_MARK.figure, 1, 1, 1]);
+    const from = (dist: number, style: number) => mark(["FACADE"], { vUV2: wallMeta(3.2, 3, style, 0.4), cameraPosition: [0, 1, dist] });
+    // From 24 m on the painted line is thinner than theirs, and the helmet of Brama Krakowska is seen from 35.
+    expect([from(20, 1 + MONUMENT_MARK), from(28, 1 + MONUMENT_MARK), from(28, 1)]).toEqual([1, INK_MARK.figure, 1]);
+    expect(mark([], { fill: 0.6 })).toBe(INK_MARK.figure);
+  });
+});
+
+describe("the panes in the dusk", () => {
+  /** The panes of a row of homes, the eye 6 m off. */
+  const panes = (defines: readonly string[], w: ToonPixel["with"], homes = 60) => Array.from({ length: homes }, (_, c) => {
+    const at = [c * 3 + 1.2, 5.6];
+    return pixel(defines, { vUV: at, vUV2: wallMeta(3.2, 3, 1, 0.41), vWorldPos: [at[0]!, 5.6, 0], cameraPosition: [at[0]!, 5.6, 6], ...w });
+  });
+
+  it("are dark holes by day but for the lit ones", () => {
+    const byDay = (look: boolean) => panes(["FACADE", ...(look ? [DUSK] : [])], { duskNow: DAY, selfLit: 1, baseColor: [0.3, 0.3, 0.3] }).map(luma);
+    const [now, today] = [byDay(true), byDay(false)];
+    const lit = today.map((l) => l > 0.4);
+    expect(lit.filter(Boolean).length).toBeGreaterThan(5);
+    now.forEach((l, i) => (lit[i] ? expect(l).toBeGreaterThan(0.95 * today[i]!) : expect(l).toBeLessThan(0.5 * today[i]!)));
+  });
+
+  it("have curtains and failing lamps in the rooms behind them too", () => {
+    const rooms = (dusk: readonly number[]) => panes(["FACADE", ROOMS, DUSK], { duskNow: dusk }, 300).map(luma);
+    // The same homes are lit at every moment of the night; the clock moves the light of some of them.
+    const [still, first, later] = [rooms([1, 0, 0, 3]), rooms([1, 0, 1, 0.8]), rooms([1, 0, 1, 2.3])];
+    const moved = first.filter((l, i) => Math.abs(l - later[i]!) > 0.004).length;
+    expect(moved).toBeGreaterThan(0);
+    expect(moved).toBeLessThan(20);
+    expect(rooms([1, 0, 0, 9])).toEqual(still);
+  });
+});
+
+describe("the wet ground in the dusk", () => {
+  /** A puddle seen from 12 m off at the eye's height, under a probe that holds one colour all round. */
+  const GROUND = ["MAP_GROUND", "WATER_MASK", "ENV_REFLECT"];
+  const puddle = { vNormal: [0, 1, 0], vWorldPos: [3.3, 0, 0.4], cameraPosition: [3.3, 1.6, 12], vUV2: [0, 0], vWater: [0, 1], baseColor: [0.3, 0.3, 0.32] };
+  const water = (probe: readonly number[]) => both(GROUND, puddle, probe);
+
+  it("has puddles no brighter than they were without the look, whose sky glows more", () => {
+    const [was, now] = [(v: number) => luma(water([0.8 * v, 0.72 * v, v]).today), (v: number) => luma(pixel([...GROUND, DUSK], { ...puddle, duskNow: NIGHT }, [0.8, 0.72, 1].map((c) => c * v * DUSK_LOOK.sky.glow)))];
+    for (const v of [0.3, 0.36, 0.45, 0.6]) expect(now(v)).toBeLessThan(was(v));
+    // Under a black sky theirs were as black; now a sheen, darker than the least light the sky ever lay on them.
+    expect(now(0.2)).toBeLessThan(was(0.3));
+    // It is standing water at all: the probe shows in it.
+    expect(luma(water([0.8, 0.72, 1]).now)).toBeGreaterThan(1.5 * luma(water([0, 0, 0]).now));
+  });
+
+  it("keeps the colour of a neon in them, which the dark of the paint does not grey", () => {
+    const sat = (c: readonly number[]) => 1 - Math.min(...c.slice(0, 3)) / Math.max(...c.slice(0, 3));
+    const { now, today } = water([0.05, 0.75, 0.8]);
+    expect(sat(now)).toBeGreaterThan(sat(today));
+    expect(sat(now)).toBeGreaterThan(0.6);
+    expect(now[2]!).toBeGreaterThan(today[2]!);
+  });
+
+  it("shows the lamps' streaks brighter", () => {
+    const lamp = { streakLamp: [[3.3, 5, -12, 0.3]], streakColor: [[0.4, 0.3, 0.1]], streakCount: 1, envStrength: 0 };
+    let [now, today] = [0, 0];
+    for (let z = -10; z < 11; z += 0.5) {
+      const at = { ...puddle, ...lamp, vWorldPos: [3.3, 0, z] };
+      const dark = { ...at, streakCount: 0 };
+      now += luma(both(GROUND, at).now) - luma(both(GROUND, dark).now);
+      today += luma(both(GROUND, at).today) - luma(both(GROUND, dark).today);
+    }
+    expect(today).toBeGreaterThan(0);
+    expect(now / today).toBeCloseTo(DUSK_LOOK.wet.streaks, 1);
+  });
+});
