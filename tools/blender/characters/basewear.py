@@ -26,6 +26,7 @@ CUFF, HEM = .62, .03  # the sleeve's end on the way to the elbow; the shirt's, m
 BELT, HIPS, FORK, ANKLE = .080, .045, .045, .075  # metres: the belt over the hip's joint, the level under it from which the net is close, the fork under the skin's, the trousers' end over the floor
 OUTER, INNER = 10, 3  # points of a leg's ring from the front seam round to the back one, and between the legs
 SEATS, RINGS = 5, 8  # levels of the trousers from the hips to the fork, and of each leg
+BREAK = .030  # metres the leg's end is higher over the instep than at the heel, or the shoe comes through it when the shin leans
 PIT, SPREAD = .16, 60  # metres round the armpit in which the skin's weights, and the shirt's with them, are evened, and the rounds: spread wider, a swing folds them less
 PINCH = .004  # metres the sleeve lies closer in the armpit, where a fold turns the room inside out
 HANG_FROM, HEM_SHARE, SIDE_SHARE, ACROSS = .10, .45, .54, .10  # `hem_weights`: with a smaller share a lifted thigh comes through the hem, with a larger one the cloth sinks into the lap
@@ -217,7 +218,7 @@ def trousers(s):
         rings = [outer + crotch[::-1]]
         for y in np.linspace(fork - .03, ANKLE, RINGS):
             row = legs[side].on(side * turns, np.full(len(turns), max(y, legs[side].low)))
-            row[:, 1] = y
+            row[:, 1] = y + (BREAK * ss(-.3, .8, -np.cos(turns)) * ss(ANKLE + .16, ANKLE, y))
             row[:, 0] = side * np.maximum(side * row[:, 0], GAP)
             rings.append(ring(row))
         tubes = bands(rings)
