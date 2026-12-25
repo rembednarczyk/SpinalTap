@@ -147,6 +147,27 @@ Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej histor
 - **Ta sama metoda dla luźnych części:** poły kurtki, kaptur, paski, kable i kolczyki, z kolizją z ciałem.
 - **Granice:** tylko obraz, bez wpływu na `sim`, zapis i złoty hash; stały krok, wynik niezależny od liczby klatek; liczone tylko z bliska, dalej kości stoją w spoczynku. Ragdoll zostaje przy swoich 14 cząstkach.
 
+### Fartuch na łańcuszkach (E3f, próba 25.12, wybiera użytkownik po filmie)
+Trzy wersje jednego pliku Moriego (`garmentbuild.py --plachta`): dzisiejsza stała płachta, trzy łańcuszki kości po cztery stawy, oraz te same łańcuszki z rzędem punktów w środku dołu i zaokrągloną fałdą. Domyślna jest stała, a gra nie dostaje pozostałych bez wyboru użytkownika. Wzór to tkanina z Blendera na tych samych nogach, klatka po klatce; odległość liczona w punktach poniżej paska.
+
+@TAB@
+
+- **Spodnie przed płachtą:** wzór ma 0 cm². Stała płachta: do 0,45 cm² w biegu i 0,18 w zwrocie w biegu. Łańcuszki: 0 wszędzie poza kucaniem (0,09 cm², jeden piksel miary). W spodnie nie wchodzi żadna z trzech.
+- **Rąbek:** w biegu stała płachta idzie rogiem za nogę, która zostaje z tyłu, i widać go między nogami. Łańcuszki wiszą skosem od uda do uda, jak wzór. Dwa łańcuszki obok siebie łamią jednak rąbek pod środkowym; dopiero zaokrąglenie z trzeciej wersji to zdejmuje.
+- **Siad jest gorszy od stałej płachty względem wzoru:** symulowana tkanina marszczy się w pachwinie i zostaje na kolanach krzywo, a łańcuszki kładą ją prosto i rąbek zwisa ok. 10 cm za kolano. Spodni przy tym nie widać.
+- **30 a 60 klatek:** na gładkim kroku testu różnica jest poniżej 2 mm. W klipach gry **warunek 2 mm nie jest spełniony**: połowa klatek różni się do 1–3 mm w staniu, chodzie, siadzie i kucaniu, 7–9 mm w zwrocie i 16 mm w biegu, a najgorsza klatka o 63 mm (zwrot). Przy 30 klatkach silnik nie widzi połowy drogi nogi, a miejsce, w którym płachta zsuwa się z uda, zależy od milimetrów. Oko porównuje klatki jednej płynności, więc tego nie zobaczy; w biegu sama płachta przesuwa się między klatkami o centymetry.
+- **Drgania:** w bezruchu po siadzie 0,05 mm na klatkę, w staniu najwyżej 0,9 mm (z oddechem; stała 2,3). Pojedyncze szarpnięcie w biegu, gdy udo dogania płachtę, ma 94 mm wobec 64 mm stałej, ale 99% klatek jest spokojniejszych (31 wobec 42 mm). Teleport, wczytanie, pauza i zwolniony czas mają testy.
+- **Koszt procesora** (węzeł 22, jeden rdzeń tej maszyny pod obciążeniem, bez karty graficznej): przyjście postaci raz ok. 7 ms.
+
+| postaci na łańcuszkach | 60 klatek/s | 30 klatek/s | płachta stała w tym samym pliku |
+|---|---|---|---|
+| 1 | 0,10 ms | 0,19 ms | 0,008 ms |
+| 5 | 0,5 ms | 1,0 ms | 0,04 ms |
+| 12 | 1,2 ms | 2,3 ms | 0,09 ms |
+
+- **Zasięg:** ruch tkaniny do 12 m od kamery (`QualityTier.sheetReach`), dalej i na `low` stała płachta, z przejściem w 0,35 s bez skoku; przy oddalaniu się dopiero od 13,8 m. Trzecia wersja kosztuje tyle samo procesora i 84 trójkąty.
+- **Zamiast `spring-bones.ts`:** tam uda mają po jednej kuli o promieniu 7,5 cm, a goleń żadnej, łańcuszki nie trzymają się sąsiadów i nie ruszają się w pionie (reguła spódnic). Płachta ma więc własny mały solver: Verlet z więzami długości i kapsułami nóg.
+
 ## Stroje, ubrania z ekwipunku i modyfikacje
 **Od użytkownika (22.12):** „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”. Podział i kolejność niżej to propozycja orkiestratora, bez pomiaru.
 - **Ubranie z elementów, od użytkownika (23.12):** „podzielić ubrania na części garderoby/ciała, tak, abyś tworzył pojedyncze elementy ubioru do późniejszego scalenia dla wybranej części ciała, co zapewni więcej detalu. Dodatkowo, na postaci każdy element finalnego ubioru będzie oddzielną częścią przykład Seki: buty, spodnie, ochraniacze, kurtka, bluzka itd.”, „każde ubranie to zbiór elementów połączonych w ubranie”. Propozycja orkiestratora, bez pomiaru:
