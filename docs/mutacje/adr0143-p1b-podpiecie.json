@@ -681,8 +681,8 @@
   {
    "nazwa": "chmury jak dziś",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "  clouds *= mix(1.0, ${f(L.sky.cloud)}, duskNow);\n",
-   "zamiana": "",
+   "tekst": "cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow)",
+   "zamiana": "cloudLit",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-pixel.test.ts",

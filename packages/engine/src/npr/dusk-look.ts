@@ -228,10 +228,8 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
 `;
 
 /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
-export const DUSK_SKY_GLSL = /* glsl */ `#ifdef DUSK
-  col *= mix(1.0, ${skyLight("h")}, duskNow);
-  clouds *= mix(1.0, ${f(L.sky.cloud)}, duskNow);
-#endif
+export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
+  vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
 `;
 
 /** On the neon's own streaks on the wet ground (`map-signs.ts`), as the lamps': over the signs' gain at night. */
