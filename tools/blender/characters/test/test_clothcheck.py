@@ -34,6 +34,44 @@ def pair(gap):
     return b, len(p)
 
 
+def shirt(turn=0, at=None, step=.02):
+    """A front at z = -.1 and a back at z = .1 of a body with its joints in place, folded by `turn` degrees along the level `at` = (height, front or back)."""
+    b = object.__new__(clothcheck.Ciuch)
+    joints = {'J_Bip_L_UpperLeg': (-.09, .9, 0), 'J_Bip_C_Chest': (0, 1.2, 0), 'J_Bip_C_Neck': (0, 1.4, 0), 'J_Bip_L_UpperArm': (-.15, 1.35, 0)}
+    b.names, b.binds = list(joints), np.array([np.vstack([np.eye(4)[:3], [-x, -y, -z, 1]]) for x, y, z in joints.values()])
+    (p, t), n = sheet(0, .5, step), 0
+    b.p, b.tris = np.concatenate([p + [0, 1.1, side * .1] for side in (-1, 1)]), {'Tops': np.concatenate([t, t + len(p)])}
+    out = b.p.copy()
+    if at:
+        own = (b.p[:, 1] < at[0] - 1e-6) & (np.sign(b.p[:, 2]) == at[1])
+        down = at[0] - b.p[own, 1]
+        out[own, 1], out[own, 2] = at[0] - down * np.cos(np.radians(turn)), at[1] * .1 + down * np.sin(np.radians(turn))
+    return b, out
+
+
+class Folds(unittest.TestCase):
+    def test_a_fold_is_read_in_its_own_place(self):
+        # the bust is at 1.282 and the hip at .9: clothcheck.UNDER_BUST, OVER_HIP
+        for height, side, place in ((1.2, -1, 'biust'), (1.14, -1, 'biust'), (1.12, -1, None), (.98, -1, 'przod'), (1.02, -1, None), (.98, 1, 'tyl'), (1.02, 1, None), (1.2, 1, None)):
+            for turn in (30, 50):
+                b, p = shirt(turn, (height, side))
+                got = {k: v[0] for k, v in clothcheck.bends(b, 'Tops', [None, p]).items()}
+                self.assertEqual({k: round(v) for k, v in got.items()}, {k: turn if k == place else 0 for k in clothcheck.PLACES}, (height, side))
+
+    def test_the_backs_middle_ends_at_a_hand(self):
+        for x, read in ((.08, True), (.14, False)):  # clothcheck.MIDDLE
+            b, _ = shirt()
+            p = b.p.copy()
+            own = (p[:, 2] > 0) & (np.abs(p[:, 0] - x) < 1e-6)
+            p[own, 2] += .02
+            self.assertEqual(clothcheck.bends(b, 'Tops', [p])['tyl'][0] > 40, read, x)
+
+    def test_a_sliver_has_no_fold(self):
+        for step, read in ((.01, True), (.005, False)):  # clothcheck.SLIVER: the net's triangles are step / 2 ** .5 high
+            b, p = shirt(60, (.98, -1), step)
+            self.assertEqual(clothcheck.bends(b, 'Tops', [p])['przod'][0] > 50, read, step)
+
+
 class Sheets(unittest.TestCase):
     def test_only_cloth_close_over_the_skin_covers_it(self):
         for gap, covered in ((.02, True), (.098, True), (.102, False), (-.02, False)):  # clothcheck.UNDER

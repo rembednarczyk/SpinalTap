@@ -1,0 +1,16 @@
+{
+  "klucz": "plecy",
+  "opis": "Plecy: panel tułowia między szwami bocznymi, od szwu barkowego do dołu.",
+  "czesc": "tulow",
+  "rodzaj": "panel",
+  "kroj": {},
+  "luz_mm": 12,
+  "grubosc_mm": 1.5,
+  "brzeg": "wszyty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 7
+  },
+  "rola": "top",
+  "material": "Tops"
+}
