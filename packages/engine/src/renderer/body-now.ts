@@ -17,10 +17,10 @@ const fresh = (): Undo => new Float64Array(12);
 const [LEG_FROM, LEG_FULL] = [-0.03, 0.08];
 /** A thigh's own way out counts from its joint down; over it, less by this much for each metre. */
 const OVER_JOINT = 3;
-/** A thigh and a shin under the cloth, this thick at their upper end and at their lower (m); the knee so far down the leg. */
-const [THIGH_TOP, THIGH_END, SHIN_TOP, SHIN_END, KNEE] = [0.08, 0.06, 0.06, 0.045, 0.5];
-/** A leg this little bent (the cosine of its thigh's turn, or of its knee's) does not come up to the arm. */
-const [LIFTED, BENT] = [Math.cos(0.15), Math.cos(0.15)];
+/** A thigh under the cloth, this thick at its upper end and at its lower (m); the knee so far down the leg. */
+const [THIGH_TOP, THIGH_END, KNEE] = [0.08, 0.06, 0.5];
+/** A thigh this little turned (the cosine) does not come up to the arm. */
+const LIFTED = Math.cos(0.15);
 const HIGH = Math.cos(1);
 /** The cloth in the folds of the hip: from a thigh lifted so far (radians), so much more all told, takes so much room (m). */
 const FOLDS = { from: 0.8, over: 0.4, by: 0.024 } as const;
@@ -62,20 +62,18 @@ const setTurn = (m: Undo, x: number, y: number, z: number, w: number): void => {
 interface Leg {
   readonly q: Float64Array;
   readonly thigh: Undo;
-  readonly shin: Undo;
   /** The skirt's panels, behind, beside and before the leg. */
   readonly panels: readonly [Undo, Undo, Undo];
   readonly hems: Float64Array;
   hipX: number;
-  /** From the hip down to the knee, and from there to the ankle (m). */
+  /** From the hip down to the knee (m). */
   long: number;
   lifted: boolean;
-  bent: boolean;
   /** Up so far that the table, which has it standing, tells less of it than a limb does. */
   high: boolean;
   folds: number;
 }
-const freshLeg = (): Leg => ({ q: new Float64Array(4), thigh: fresh(), shin: fresh(), panels: [fresh(), fresh(), fresh()], hems: new Float64Array(3), hipX: 0, long: 0, lifted: false, bent: false, high: false, folds: 0 });
+const freshLeg = (): Leg => ({ q: new Float64Array(4), thigh: fresh(), panels: [fresh(), fresh(), fresh()], hems: new Float64Array(3), hipX: 0, long: 0, lifted: false, high: false, folds: 0 });
 
 const legs = [freshLeg(), freshLeg()] as const;
 /** Trousers over the crotch, and a skirt without bones of its own, go with both thighs. */
@@ -119,7 +117,7 @@ const readPanel = ({ from, onThigh, undo: u, hem }: SkirtPanel, leg: Leg, k: 0 |
   leg.hems[k] = hem * size;
 };
 
-const readLeg = (leg: Leg, thigh: TransformNode, knee: TransformNode, skirt: SkirtSide | undefined, long: number, size: number): void => {
+const readLeg = (leg: Leg, thigh: TransformNode, skirt: SkirtSide | undefined, long: number, size: number): void => {
   leg.hipX = thigh.position.x;
   leg.long = long;
   leg.q.set(readUndone(thigh));
@@ -129,9 +127,6 @@ const readLeg = (leg: Leg, thigh: TransformNode, knee: TransformNode, skirt: Ski
   leg.lifted = upright < LIFTED;
   leg.high = upright < HIGH;
   leg.folds = upright < Math.cos(FOLDS.from) ? FOLDS.by * eased((Math.acos(Math.max(-1, upright)) - FOLDS.from) / FOLDS.over) : 0;
-  const k = readUndone(knee);
-  setTurn(leg.shin, k[0]!, k[1]!, k[2]!, k[3]!);
-  leg.bent = leg.shin[4]! < BENT;
   if (skirt) for (const i of [0, 1, 2] as const) readPanel(skirt[i], leg, i, size);
 };
 
@@ -146,8 +141,8 @@ export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: nu
   hipY = down;
   skirted = rig.skirt !== undefined;
   const long = (rig.hips ?? rig.legL.position.y) * size * KNEE;
-  readLeg(legs[0], rig.legL, rig.kneeL, rig.skirt?.[0], long, size);
-  readLeg(legs[1], rig.legR, rig.kneeR, rig.skirt?.[1], long, size);
+  readLeg(legs[0], rig.legL, rig.skirt?.[0], long, size);
+  readLeg(legs[1], rig.legR, rig.skirt?.[1], long, size);
   const [l, r] = [legs[0].q, legs[1].q];
   const [x, y, z, w] = [l[0]! + r[0]!, l[1]! + r[1]!, l[2]! + r[2]!, l[3]! + r[3]!];
   const n = Math.hypot(x, y, z, w) || 1;
@@ -220,23 +215,13 @@ const offLimb = (top: number, end: number, long: number): number => {
   return Math.sqrt(at[0]! ** 2 + at[1]! ** 2 + at[2]! ** 2) - (top + (end - top) * down);
 };
 
-/** The nearer of `best` and the side's own leg, bent up to the arm: a lifted thigh in a skirt, and a shin under anything. */
-const byBentLeg = (leg: Leg, x: number, y: number, z: number, best: number): number => {
+/** The nearer of `best` and the side's own thigh, lifted to the arm in a skirt or high in anything. */
+const byThigh = (leg: Leg, x: number, y: number, z: number, best: number): number => {
+  if (!skirted && !leg.high) return best;
   into(leg.thigh, x - leg.hipX, hipY - y, z, at);
-  const [px, py, pz] = [at[0]!, at[1]! + leg.long, at[2]!];
-  if (skirted || leg.high) {
-    const d = offLimb(THIGH_TOP, THIGH_END, leg.long);
-    if (d < best) {
-      best = d;
-      backOut(leg.thigh, at, away);
-    }
-  }
-  if (!leg.bent) return best;
-  into(leg.shin, px, py, pz, at);
-  const d = offLimb(SHIN_TOP, SHIN_END, leg.long);
+  const d = offLimb(THIGH_TOP, THIGH_END, leg.long);
   if (d >= best) return best;
-  backOut(leg.shin, at, spare);
-  backOut(leg.thigh, spare, away);
+  backOut(leg.thigh, at, away);
   return d;
 };
 
@@ -244,7 +229,7 @@ const byBentLeg = (leg: Leg, x: number, y: number, z: number, best: number): num
 export const distanceNow = (side: 0 | 1, x: number, y: number, z: number): number => {
   const d = byCloth(side, x, y, z);
   const leg = legs[side];
-  return leg.lifted || leg.bent ? byBentLeg(leg, x, y, z, d) : d;
+  return leg.lifted ? byThigh(leg, x, y, z, d) : d;
 };
 
 /** `distanceNow` of a vector, the way out in `out`. */

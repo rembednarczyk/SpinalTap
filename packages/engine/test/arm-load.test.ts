@@ -76,6 +76,21 @@ describe("carrying (G-1399)", () => {
   });
 });
 
+describe("a crate put down on the way", () => {
+  it.each(["hana", "kurosawa"])("%s: the arms let go of it at once, and in one move", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, { activity: "carry_box" }, 60);
+    scene.go(d, { speed: 1.4 }, 1);
+    // Hana's wrists went 51 and 59 mm in a frame, and 74 with no easing at all.
+    if (who === "hana") for (const jump of scene.watch(d, { speed: 1.4 }, 8, 4).jump) expect(jump).toBeLessThan(0.065);
+    else scene.go(d, { speed: 1.4 }, 8);
+    scene.go(d, { speed: 1.4 }, 8);
+    // Off the hoodie 32 mm and 41 on average; 78 and 86 when they were slow to hang.
+    for (const mean of scene.watch(d, { speed: 1.4 }, 32, 1).mean) expect(mean).toBeLessThan(0.055);
+    scene.leave(d);
+  });
+});
+
 describe("a jacket put on in the game (G-2098)", () => {
   const JACKETS = Object.entries(GARMENT_CATALOG).filter(([, g]) => g.slot === "torso");
   const wear = async (d: Awaited<ReturnType<typeof scene.dressed>>, torso: AppearanceDescriptor["garments"]["torso"] | undefined): Promise<void> => {
