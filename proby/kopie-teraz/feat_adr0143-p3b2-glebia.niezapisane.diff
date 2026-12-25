@@ -1,346 +1,201 @@
-diff --git a/packages/engine/src/renderer/drones/patrol-air.ts b/packages/engine/src/renderer/drones/patrol-air.ts
-index b3492ef2a..719986dad 100644
---- a/packages/engine/src/renderer/drones/patrol-air.ts
-+++ b/packages/engine/src/renderer/drones/patrol-air.ts
-@@ -17,6 +17,8 @@ export interface AirPrism {
-   readonly bottom: number;
-   readonly top: number;
-   readonly pad: number;
-+  /** The low patrols fly over it rather than turn back: a row of the full look's curtains down the deptak (ADR-0143 P3b-2). */
-+  readonly leap?: true;
- }
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/glow.ts b/packages/engine/src/renderer/mapcity/superstructure/glow.ts
+index 0e9a41ad7..9abf7f833 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/glow.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/glow.ts
+@@ -79,14 +79,14 @@ export const rounded = (on: OnFace, rx: number, mid: number, ry: number, n: numb
+   return on(Math.cos(a) * rx, mid + Math.sin(a) * ry);
+ });
  
- /** An upright post: a circle (m) between a foot and a top. */
-@@ -72,6 +74,8 @@ export function* patrolAirSteps(prisms: readonly AirPrism[], posts: readonly Air
- export class PatrolAir {
-   private readonly prismIndex: BinIndex;
-   private readonly postIndex: BinIndex;
-+  /** Is there anything here to fly over? */
-+  readonly leaps: boolean;
- 
-   /** `bins`: those made in steps (`patrolAirSteps`), else made now. */
-   constructor(
-@@ -82,6 +86,7 @@ export class PatrolAir {
-     const made = bins ?? drain(binSteps(prisms, posts));
-     this.prismIndex = made.prisms;
-     this.postIndex = made.posts;
-+    this.leaps = prisms.some((p) => p.leap);
-   }
- 
-   /** The highest top of what stands within `r` of (x, z), -Infinity for nothing. */
-@@ -94,6 +99,16 @@ export class PatrolAir {
-     return top;
-   }
- 
-+  /** The highest top of what a patrol flies over within `r` of (x, z), -Infinity for nothing. */
-+  leapTop(p: P2, r: number): number {
-+    let top = -Infinity;
-+    for (const i of this.prismIndex.within(around(p, r))) {
-+      const s = this.prisms[i] as AirPrism;
-+      if (s.leap && s.top > top && toRing(p, s.ring) < r + s.pad) top = s.top;
-+    }
-+    return top;
-+  }
-+
-   /**
-    * Whether an upright cylinder `room` metres round (x, z) from `bottom` to `top` meets nothing:
-    * no prism within its pad and no post within its radius, where their heights overlap.
-diff --git a/packages/engine/src/renderer/drones/patrol-flight.ts b/packages/engine/src/renderer/drones/patrol-flight.ts
-index 3cd086a36..6146c0cec 100644
---- a/packages/engine/src/renderer/drones/patrol-flight.ts
-+++ b/packages/engine/src/renderer/drones/patrol-flight.ts
-@@ -94,6 +94,8 @@ export const PATROL_HOVER: readonly [number, number] = [60, 100];
- export interface PatrolLane {
-   readonly points: readonly P2[];
-   readonly grounds: readonly number[];
-+  /** How far over its level it flies at each point (m): over the rows of the full look's curtains (`leapLifts`); none where nothing hangs across. */
-+  readonly lifts?: readonly number[];
-   readonly length: number;
-   readonly seed: number;
-   /** Over the Old Town: long pauses. */
-@@ -108,8 +110,8 @@ export interface PatrolLane {
- 
- export interface Patrol {
-   readonly lane: PatrolLane;
--  /** Where on the lane it hangs on the way out (m from its start; on the way back as far from its end). */
--  readonly hoverAt: number;
-+  /** Where on the lane it hangs on the way out and on the way back (m along that way). */
-+  readonly hoverAt: readonly [number, number];
-   readonly hover: number;
-   /** Seconds away after the way out and after the way back. */
-   readonly pauses: readonly [number, number];
-@@ -132,11 +134,20 @@ export interface PatrolPose {
- const unit = (h: number, salt: number): number => (propHash(h, salt) % 10000) / 10000;
- const span = (r: readonly [number, number], t: number): number => r[0] + (r[1] - r[0]) * t;
- 
-+/** The place nearest to `s` metres along a lane where nothing lifts it, so it hangs at its level, its searchlight on the paving; `s` itself where the whole lane is lifted. */
-+const hangNear = (lane: PatrolLane, s: number): number => {
-+  const { lifts } = lane;
-+  if (!lifts || liftAt(lane, s) === 0) return s;
-+  const low = lifts.flatMap((l, i) => (l === 0 ? [(i * lane.length) / (lifts.length - 1)] : []));
-+  return low.reduce((best, at) => (Math.abs(at - s) < Math.abs(best - s) ? at : best), low[0] ?? s);
-+};
-+
- /** A lane's patrol: where it hangs, how long, its pauses and its start in the cycle, all from the lane's seed. */
- export const patrolOf = (lane: PatrolLane): Patrol => {
-   const h = lane.seed;
-   const pause = PATROL_PAUSE[lane.quiet ? "quiet" : "busy"];
--  const p: Patrol = { lane, hoverAt: lane.length * span([0.3, 0.7], unit(h, 1)), hover: span(PATROL_HOVER, unit(h, 2)), pauses: [span(pause, unit(h, 3)), span(pause, unit(h, 4))], offset: 0, bob: unit(h, 5) };
-+  const at = lane.length * span([0.3, 0.7], unit(h, 1));
-+  const p: Patrol = { lane, hoverAt: [hangNear(lane, at), lane.length - hangNear(lane, lane.length - at)], hover: span(PATROL_HOVER, unit(h, 2)), pauses: [span(pause, unit(h, 3)), span(pause, unit(h, 4))], offset: 0, bob: unit(h, 5) };
-   return { ...p, offset: patrolCycle(p) * unit(h, 6) };
+-/** The bloom round a heart or a sign: bright in its middle, nothing at its rim. */
++/** The bloom round a heart or a sign: bright in its middle, nothing at its rim. One-sided as every face is, `on` counter-clockwise as seen. */
+ export const bloomDisc = (fr: SuperFrame, on: OnFace, rx: number, ry: number, color: Rgb, strength = 0.3, n = 10): void => {
+   fr.part("bloom");
+   const rim = (i: number): Pt => on(Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry);
+   for (let i = 0; i < n; i++) fr.bloom([on(0, 0), rim(i), rim(i + 1)], color, [strength, 0, 0]);
  };
  
-@@ -149,7 +160,8 @@ interface Rise {
- /** The columns over the lane's start and end. */
- const rises = (lane: PatrolLane): readonly [Rise, Rise] => {
-   const at = (k: 0 | 1): Rise => {
--    const foot = (lane.grounds[k === 0 ? 0 : lane.grounds.length - 1] as number) + PATROL_ALTITUDE;
-+    const end = k === 0 ? 0 : lane.grounds.length - 1;
-+    const foot = (lane.grounds[end] as number) + (lane.lifts?.[end] ?? 0) + PATROL_ALTITUDE;
-     const all = Math.max(0, lane.ceilings[k] - foot);
-     return { all, slow: Math.min(all, Math.max(0, lane.roofs[k] - foot)) };
-   };
-@@ -184,6 +196,14 @@ export const patrolFleet = (lanes: readonly PatrolLane[], quality: RenderQuality
-   return [...old, ...busy].map(patrolOf);
+-/** The bloom in a strip: a and b by the light, c and d where it dies. */
++/** The bloom in a strip: a and b by the light, c and d where it dies; counter-clockwise as seen, for the card draws one side of it alone. */
+ export const bloomStrip = (fr: SuperFrame, a: Pt, b: Pt, c: Pt, d: Pt, color: Rgb, strength = 0.3): void => {
+   fr.part("bloom").bloom([a, b, c, d], color, [strength, strength, 0, 0]);
+ };
+@@ -134,8 +134,8 @@ export const underLamp = (fr: SuperFrame, { u, v, w, color, rx = 1.2, ry = rx *
+   // A long lamp in its dark hood, flat against the underside: one on an arm read as a cube of light in the air (G-2087).
+   fr.part("lamp hood").box(u - LAMP.half, u + LAMP.half, v - LAMP.hood, v, w - 0.16, w + 0.16, DARK, "flr");
+   fr.part("lamp").box(u - LAMP.half + 0.07, u + LAMP.half - 0.07, v - LAMP.hood - 0.06, v - LAMP.hood, w - 0.11, w + 0.11, color, "flrd", { glow: 0.95 });
+-  bloomDisc(fr, (x, y) => [u + x, v - 0.03, w - y], rx, ry, color, strength);
+-  if (roof) bloomDisc(fr, (x, y) => [u + x, fr.bed + 0.04, -3 + y], roof[0], roof[1], color, roof[2]);
++  bloomDisc(fr, (x, y) => [u + x, v - 0.03, w + y], rx, ry, color, strength);
++  if (roof) bloomDisc(fr, (x, y) => [u + x, fr.bed + 0.04, -3 - y], roof[0], roof[1], color, roof[2]);
  };
  
-+/** How far over its level a lane runs `s` metres from its start. */
-+const liftAt = (lane: PatrolLane, s: number): number => {
-+  if (!lane.lifts) return 0;
-+  const f = Math.max(0, Math.min(lane.lifts.length - 1, (s / lane.length) * (lane.lifts.length - 1)));
-+  const i = Math.min(lane.lifts.length - 2, Math.floor(f));
-+  return lane.lifts[i]! + (lane.lifts[i + 1]! - lane.lifts[i]!) * (f - i);
-+};
-+
- /** The point of a lane `s` metres from its start (clamped to it), its direction and the paving there. */
- export const patrolLaneAt = (lane: PatrolLane, s: number): { readonly p: P2; readonly dx: number; readonly dz: number; readonly ground: number } => {
-   const last = lane.points.length - 1;
-@@ -218,7 +238,7 @@ const flightAt = (p: Patrol, t: number, back: boolean): { s: number; up: number;
-   const fall = riseTime(first);
-   if (u < fall) return { s: 0, up: climbed(first, fall - u), hovering: null, scale: 1 };
-   u -= fall;
--  const hoverAt = p.hoverAt;
-+  const hoverAt = p.hoverAt[back ? 1 : 0];
-   const toHover = hoverAt / PATROL_SPEED;
-   if (u < toHover) return { s: u * PATROL_SPEED, up: 0, hovering: null, scale: 1 };
-   u -= toHover;
-@@ -249,5 +269,5 @@ export const patrolPose = (p: Patrol, time: number): PatrolPose | null => {
-   const sway = f.hovering === null ? 0 : HOVER_SWAY * Math.sin((f.hovering / SWAY_PERIOD) * 2 * Math.PI);
-   const heading = Math.atan2(at.dx, at.dz) + (back ? Math.PI : 0) + sway;
-   const bob = PATROL_BOB * Math.sin(((time / BOB_PERIOD + p.bob) * 2 * Math.PI) % (2 * Math.PI));
--  return { x: at.p.x, y: at.ground + PATROL_ALTITUDE + f.up + bob, z: at.p.z, yaw: heading, ground: at.ground, scale: f.scale };
-+  return { x: at.p.x, y: at.ground + liftAt(p.lane, s) + PATROL_ALTITUDE + f.up + bob, z: at.p.z, yaw: heading, ground: at.ground, scale: f.scale };
- };
-diff --git a/packages/engine/src/renderer/drones/patrol-lanes.ts b/packages/engine/src/renderer/drones/patrol-lanes.ts
-index c6b9e5a2e..bc0c8ed09 100644
---- a/packages/engine/src/renderer/drones/patrol-lanes.ts
-+++ b/packages/engine/src/renderer/drones/patrol-lanes.ts
-@@ -15,6 +15,7 @@ import { PATROL_ALTITUDE, PATROL_BOB, PATROL_CEILING, PATROL_POP, PATROL_REACH,
-  * - over the street's surfaces `ROOM` metres either side of the axis;
-  * - the patrol's height band (its box, bobbing included) `ROOM` metres round clear of the air
-  *   (`PatrolAir`: buildings with their facades' room, furniture, poles, cables, curtains, billboards);
-+ *   over the rows of the full look's curtains it rises (`leapLifts`), so they cut no lane (ADR-0143 P3b-2);
-  * - not within `SEPARATION` metres of a lane already planned, so two patrols never meet.
-  * Runs of good samples between two samples whose whole column up to their ceiling is clear (where a
-  * patrol comes into sight high over everyone, comes down, climbs and goes: clear of the buildings and
-@@ -52,6 +53,17 @@ export const CANYON_GAP = 2;
- /** The canyon drones' loops reach `LEG` past their axis and half the widest drone more; with the patrol's reach and a margin (m). */
- const CANYON_ROOM = 8;
- 
-+/** How steeply a patrol rises to a row of curtains and comes down after it (m up a metre along): at its speed slower than it climbs a column. */
-+export const LEAP_SLOPE = 0.7;
-+
-+/** How high over its level a patrol flies at each sample: `needs` and the slopes up to them and down after them. */
-+export const leapLifts = (needs: readonly number[]): number[] => {
-+  const out = [...needs];
-+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i]!, out[i - 1]! - LEAP_SLOPE * STEP);
-+  for (let i = out.length - 2; i >= 0; i--) out[i] = Math.max(out[i]!, out[i + 1]! - LEAP_SLOPE * STEP);
-+  return out;
-+};
-+
- const around = (p: P2, r: number): Box2 => ({ minX: p.x - r, maxX: p.x + r, minZ: p.z - r, maxZ: p.z + r });
- 
- /** Boxes put in their bins a step at a time. */
-@@ -68,17 +80,27 @@ function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
-   const index = new BinIndex();
-   yield* eachSteps(roads, BOXES_A_STEP, (r, i) => index.add(i, boundsOf(r.ring)));
-   const onRoad = (p: P2): boolean => [...index.at(p.x, p.z)].some((i) => pointInRing(p, (roads[i] as { ring: readonly P2[] }).ring));
--  const band = (p: P2, top: number): boolean => {
--    const ground = world.surfaceAt(p.x, p.z);
-+  const band = (p: P2, top: number, lift = 0): boolean => {
-+    const ground = world.surfaceAt(p.x, p.z) + lift;
-     return world.air.clear(p, ground + PATROL_ALTITUDE - PATROL_BOB - MARGIN, ground + top + PATROL_BOB + MARGIN, ROOM);
-   };
-   return {
--    /** The band from `p` a step on towards `q`, metre by metre: over the street either side, clear of the air. */
--    band: (p: P2, q: P2, nx: number, nz: number): boolean => {
-+    /** How much higher than its level a patrol has to fly from `p` a step on to `q` to pass over the rows of curtains there. */
-+    need: (p: P2, q: P2): number => {
-+      let need = 0;
-+      for (let t = 0; t <= STEP; t++) {
-+        const c = { x: p.x + ((q.x - p.x) * t) / STEP, z: p.z + ((q.z - p.z) * t) / STEP };
-+        const top = world.air.leapTop(c, ROOM);
-+        if (top > -Infinity) need = Math.max(need, top + PATROL_BOB + MARGIN - PATROL_ALTITUDE - world.surfaceAt(c.x, c.z));
-+      }
-+      return need;
-+    },
-+    /** The band from `p` a step on towards `q`, metre by metre: over the street either side, clear of the air; `up` and `next`, how far over its level it flies at both. */
-+    band: (p: P2, q: P2, nx: number, nz: number, up: number, next: number): boolean => {
-       for (let t = 0; t < STEP; t++) {
-         const c = { x: p.x + ((q.x - p.x) * t) / STEP, z: p.z + ((q.z - p.z) * t) / STEP };
-         if (!onRoad({ x: c.x + nx * ROOM, z: c.z + nz * ROOM }) || !onRoad({ x: c.x - nx * ROOM, z: c.z - nz * ROOM }) || !onRoad(c)) return false;
--        if (!band(c, PATROL_ALTITUDE + PATROL_SIZE.height)) return false;
-+        if (!band(c, PATROL_ALTITUDE + PATROL_SIZE.height, up + ((next - up) * t) / STEP)) return false;
-       }
-       return true;
-     },
-@@ -102,6 +124,7 @@ function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
- interface Sample {
-   readonly p: P2;
-   readonly band: boolean;
-+  readonly lift: number;
-   /** Its column, where a patrol may come down and climb, null where it may not. */
-   readonly column: { readonly roof: number; readonly ceiling: number } | null;
- }
-@@ -121,6 +144,7 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
-   for (const line of yield* joinSteps(world.axes)) {
-     const pts = resample(line);
-     if ((pts.length - 1) * STEP < MIN_LANE) continue;
-+    const lifts = yield* liftSteps(world, q, pts);
-     const samples: Sample[] = [];
-     yield* eachSteps(pts, SAMPLES_A_STEP, (p, i) => {
-       const a = pts[Math.max(0, i - 1)] as P2;
-@@ -130,8 +154,8 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
-       const nz = (b.x - a.x) / d;
-       const free = world.groundAt(p.x, p.z) !== null && [...taken.within(around(p, SEPARATION))].length === 0;
-       // The last sample has no step on: only itself.
--      const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz);
--      samples.push({ p, band, column: band ? q.column(p) : null });
-+      const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz, lifts[i] ?? 0, lifts[i + 1] ?? lifts[i] ?? 0);
-+      samples.push({ p, band, lift: lifts[i] ?? 0, column: band ? q.column(p) : null });
-     });
-     for (const run of runsOf(samples)) {
-       const lane = laneOf(run, world);
-@@ -143,6 +167,18 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
-   return lanes;
- }
- 
-+/** The lifts of an axis' samples over the rows of curtains across it; none where the air has nothing to fly over. */
-+function* liftSteps(world: PatrolWorld, q: { need(p: P2, q: P2): number }, pts: readonly P2[]): Steps<readonly number[]> {
-+  if (!world.air.leaps) return [];
-+  const needs = pts.map(() => 0);
-+  yield* eachSteps(pts.slice(1), SAMPLES_A_STEP, (b, i) => {
-+    const need = q.need(pts[i]!, b);
-+    needs[i] = Math.max(needs[i]!, need);
-+    needs[i + 1] = need;
-+  });
-+  return needs.some((n) => n > 0) ? leapLifts(needs) : [];
-+}
-+
- /** Runs of samples clear in the band, cut to their first and last with a clear column, at least `MIN_LANE` long. */
- const runsOf = (samples: readonly Sample[]): Sample[][] => {
-   const out: Sample[][] = [];
-@@ -168,6 +204,7 @@ const laneOf = (run: readonly Sample[], world: PatrolWorld): PatrolLane => {
-   return {
-     points,
-     grounds: points.map((p) => world.surfaceAt(p.x, p.z)),
-+    ...(run.some((s) => s.lift > 0) ? { lifts: run.map((s) => s.lift) } : {}),
-     length: (run.length - 1) * STEP,
-     seed: (Math.imul(Math.round(first.x * 10), 83492791) ^ Math.imul(Math.round(first.z * 10), 2654435761)) >>> 0,
-     quiet: points.filter((p) => world.quietAt(p.x, p.z)).length * 2 > points.length,
-diff --git a/packages/engine/src/renderer/drones/patrol-world.ts b/packages/engine/src/renderer/drones/patrol-world.ts
-index e1f845904..9b3825275 100644
---- a/packages/engine/src/renderer/drones/patrol-world.ts
-+++ b/packages/engine/src/renderer/drones/patrol-world.ts
-@@ -155,7 +155,7 @@ const curtainBox = (s: Span, facades: boolean): AirPrism | null => {
-   if (!cu) return null;
-   const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
-   const c = { x: s.a.x + across.x * ((cu.from + cu.to) / 2) + s.along.x * cu.off, z: s.a.z + across.z * ((cu.from + cu.to) / 2) + s.along.z * cu.off };
--  return { ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - cu.drop, top: cu.y, pad: 0 };
-+  return { ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - cu.drop, top: cu.y, pad: 0, ...(s.row === undefined ? {} : { leap: true as const }) };
- };
- 
- /** The buildings' solids and what hangs over the streets between them near the given axes. */
-diff --git a/packages/engine/src/renderer/mapcity/map-signs.ts b/packages/engine/src/renderer/mapcity/map-signs.ts
-index f8736be8a..df9d6e8e6 100644
---- a/packages/engine/src/renderer/mapcity/map-signs.ts
-+++ b/packages/engine/src/renderer/mapcity/map-signs.ts
-@@ -14,9 +14,11 @@ import { SCREEN_GLSL } from "./screen-glsl";
- 
- /**
-  * The curtains' rods (ADR-0143 P3b-2): a pixel's width a metre away (as the rooms' shader has it), the least pixels a rod is
-- * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day over a tube's.
-+ * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day
-+ * over a tube's, and the most light of it: over that its colour's lesser parts would grow while the first stands at white, and
-+ * violet, magenta and green all read pale.
-  */
--export const ROD_LOOK = { pixel: 0.0014, least: 1.5, share: 0.25, day: 1.8 } as const;
-+export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, day: 1.8, most: 1 } as const;
- 
- export const MAP_SIGNS_VERTEX = /* glsl */ `
- precision highp float;
-@@ -232,7 +234,12 @@ void main(void) {
-     // A rod by day is a tube of coloured glass, fuller than a lamp that is out.
-     if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / vRod;
- #ifdef DUSK
--    col = vRod > 0.5 ? mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)}) : districtNeon(col);
-+    if (vRod > 0.5) {
-+      // Its hue leans to the district's, as clear as it was: the mix alone would wash it out.
-+      float grey = min(col.r, min(col.g, col.b));
-+      col = mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)});
-+      col -= max(min(col.r, min(col.g, col.b)) - grey, 0.0);
-+    } else col = districtNeon(col);
- #endif
-   } else {
-     float acrossK = 1.0 - abs(uv.x * 2.0 - 1.0);
-@@ -250,6 +257,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
-   a *= neonGain;
- #endif
-   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
-+  if (vRod > 0.5) a = min(a, ${ROD_LOOK.most.toFixed(1)});
-   gl_FragColor = vec4(col * a, a);
- #ifdef PAINTED_INK
-   // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive), the rest nothing.
+ /** A thin line of light on an edge towards the street: the accent, near alone. */
 diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts b/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts
-index 400a6711d..27ee803c7 100644
+index 79e1eec81..e94ebd7f8 100644
 --- a/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts
 +++ b/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts
-@@ -1,4 +1,4 @@
--import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker } from "../colors";
-+import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker, lighter } from "../colors";
- import { type Level, type Pt, type Rgb, type SuperFrame, scale, steps } from "../frame";
- import { type PaneLook, bloomStrip, darkPane, litPane, neonLine, rim, sideOn, upright } from "../glow";
- import { bearBox, mast, patina, railing, ties, washing } from "../parts";
-@@ -137,7 +137,22 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
+@@ -136,7 +136,7 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
+   const { look, panes } = fields(p, i, 4);
    const lights = i ? [[AMBER, 0.95], [CREAM, 1], [HONEY, 0.85]] as const : [[CREAM, 1], [HONEY, 0.9], [AMBER, 0.95]] as const;
    panes.forEach((pts, k) => litPane(fr, COUNCIL_HALL, pts, { color: lights[k]![0], strength: lights[k]![1] }, look));
-   bloomStrip(fr, [a, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, FRONT + 1.4], [a, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
--  for (const [u, s] of [[a, 1], [b, -1]] as const) bloomStrip(fr, [u + s * 0.02, 0.3, PANE + 0.05], [u + s * 0.02, foot, PANE + 0.05], [u + s * 0.02, foot, FRONT], [u + s * 0.02, 0.3, FRONT], HONEY, 0.5);
-+  // Up one cheek, over under the vault and down the other: from the street the arch's own thickness stood black round the glass.
-+  const { mid, r, high } = vault(p, a, b);
-+  const round = [[a + 0.02, 0.3], ...steps(Math.PI, 0, CUTS.full).map((t) => [mid + Math.cos(t) * (r - 0.02), foot + Math.sin(t) * (high - 0.02)]), [b - 0.02, 0.3]] as (readonly [number, number])[];
-+  for (let j = 0; j + 1 < round.length; j++) {
-+    const [[u, v], [x, y]] = [round[j]!, round[j + 1]!];
-+    bloomStrip(fr, [u, v, PANE + 0.05], [x, y, PANE + 0.05], [x, y, FRONT], [u, v, FRONT], HONEY, 0.5);
-+  }
-+};
-+
-+/** The surround of an outer arch, a hand and a half wide and lighter than its wall, from springing to springing. */
-+const surround = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
-+  const { mid, r, high, foot } = vault(p, ...opening(p, i));
-+  const at = (t: number, d: number): Pt => [mid + Math.cos(t) * (r + d), foot + Math.sin(t) * (high + d), FRONT + 0.03];
-+  const cuts = steps(Math.PI, 0, CUTS.full);
-+  fr.part("surround");
-+  for (let j = 0; j + 1 < cuts.length; j++) fr.quad(at(cuts[j]!, 0), at(cuts[j + 1]!, 0), at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), lighter(m.steel));
- };
- 
- /** The heart on a phone: one pane under each outer arch. */
-@@ -265,6 +280,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
-     councilLantern(fr, m, p, COUNCIL_WINDOW);
-     attic(fr, m, p);
-     if (!fr.full) return;
-+    for (const i of [0, ARCHES - 1]) surround(fr, m, p, i);
+-  bloomStrip(fr, [a, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, FRONT + 1.4], [a, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
++  bloomStrip(fr, [b, fr.bed + 0.03, PANE + 0.1], [a, fr.bed + 0.03, PANE + 0.1], [a, fr.bed + 0.03, FRONT + 1.4], [b, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
+   // Up one cheek, over under the vault and down the other: from the street the arch's own thickness stood black round the glass.
+   const { mid, r, high } = vault(p, a, b);
+   const round: readonly (readonly [number, number])[] = [[a + 0.02, 0.3], ...steps(Math.PI, 0, CUTS.full).map((t) => [mid + Math.cos(t) * (r - 0.02), foot + Math.sin(t) * (high - 0.02)] as const), [b - 0.02, 0.3]];
+@@ -283,7 +283,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
+     for (const i of [0, ARCHES - 1]) surround(fr, m, p, i);
      archNeon(fr, m, p);
      // The line's own light down the piers' faces.
-     for (const u of p.piers) bloomStrip(fr, [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
+-    for (const u of p.piers) bloomStrip(fr, [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
++    for (const u of p.piers) bloomStrip(fr, [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
+     outline(fr, p);
+     mast(fr, p.u0 + 1.6, FRONT - 0.6, p.eave, 7);
+     mast(fr, p.u1 - 1.8, FRONT - 0.6, p.eave, 5);
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts b/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts
+index de5436252..96da93ff2 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts
+@@ -134,7 +134,7 @@ const signRack = (fr: SuperFrame, p: Plan, m: SuperColors, cell: number): void =
+   for (const x of [u + 0.02, u + 0.88]) bearBox(fr, "rack", x - 0.06, x + 0.06, 0, DECK + 6.3, -1.95, -1.83, DARK);
+   for (const v of [2.2, 5.6]) bearBox(fr, "rack", p.u1 - 0.1, u + 0.9, v, v + 0.12, -2.05, -1.95, DARK, "fbd");
+   adBoard(fr, signOf(p, m, cell));
+-  bloomDisc(fr, (x, y) => [p.u1 + 0.03, DECK + 3.4 + y, -2.6 + x], 2.2, 2.2, m.accent, 0.32);
++  bloomDisc(fr, (x, y) => [p.u1 + 0.03, DECK + 3.4 + y, -2.6 - x], 2.2, 2.2, m.accent, 0.32);
+ };
+ 
+ const full = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => {
+@@ -142,7 +142,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => {
+   base(fr, p, m);
+   if (p.top) neonLine(fr, u0 - 0.35, u1 + 0.35, DECK - 0.16, p.out + 0.02, m.accent, 0.5);
+   arcade(fr, p, m);
+-  bloomStrip(fr, [u0, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, p.out - 0.05], [u0, DECK + 0.02, p.out - 0.05], HONEY, p.top ? 0.2 : 0.42);
++  bloomStrip(fr, [u1, DECK + 0.02, FRONT + 0.02], [u0, DECK + 0.02, FRONT + 0.02], [u0, DECK + 0.02, p.out - 0.05], [u1, DECK + 0.02, p.out - 0.05], HONEY, p.top ? 0.2 : 0.42);
+   if (p.top) {
+     conservatory(fr, m, { u0, u1, depth, foot: eave, axes: p.axes, back: FRONT });
+     if (o.sign !== undefined) signRack(fr, p, m, o.sign);
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts b/packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts
+index 0e28e0b83..23228dd47 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts
+@@ -115,8 +115,8 @@ export const conservatory = (fr: SuperFrame, m: SuperColors, g: Greenhouse & { r
+   fr.layer(u0, u1, w0, FRONT, v, v);
+   shell(fr, m, u0, u1, v, w0);
+   panes(fr, m, u0, u1, v, w0);
+-  bloomDisc(fr, (x, y) => [(u0 + u1) / 2 + x, v + 0.02, -0.8 + y * 0.3], (u1 - u0) / 2, 1, HONEY, 0.4);
+-  bloomStrip(fr, [g.u0 - 0.1, v - 0.02, LEDGE + 0.02], [g.u1 + 0.1, v - 0.02, LEDGE + 0.02], [g.u1 + 0.1, g.foot - 0.5, LEDGE + 0.02], [g.u0 - 0.1, g.foot - 0.5, LEDGE + 0.02], HONEY, 0.35);
++  bloomDisc(fr, (x, y) => [(u0 + u1) / 2 + x, v + 0.02, -0.8 - y * 0.3], (u1 - u0) / 2, 1, HONEY, 0.4);
++  bloomStrip(fr, [g.u1 + 0.1, v - 0.02, LEDGE + 0.02], [g.u0 - 0.1, v - 0.02, LEDGE + 0.02], [g.u0 - 0.1, g.foot - 0.5, LEDGE + 0.02], [g.u1 + 0.1, g.foot - 0.5, LEDGE + 0.02], HONEY, 0.35);
+ };
+ 
+ /** The conservatory on a phone and from afar: a glazed front and one slope of the roof, four panes wide, one from afar. */
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/golebnik.ts b/packages/engine/src/renderer/mapcity/superstructure/types/golebnik.ts
+index d6da4117a..335656f02 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/golebnik.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/golebnik.ts
+@@ -73,13 +73,13 @@ const gallery = (fr: SuperFrame, { c, v }: Plan): void => {
+     const u = c - HALF + k * (i + 0.5);
+     nestArch(fr, (x, y, off) => [u + x, y, w + off], k / 2 - 0.09, v0, v1, light, roomOf(v, c - HALF, c + HALF));
+   });
+-  bloomDisc(fr, (x, y) => [c + x, fr.bed + 0.05, w + 0.6 + y], Math.min(3.3, fr.length / 2 - 0.3), 2.4, HONEY, 0.3);
++  bloomDisc(fr, (x, y) => [c + x, fr.bed + 0.05, w + 0.6 - y], Math.min(3.3, fr.length / 2 - 0.3), 2.4, HONEY, 0.3);
+   for (const s of [-1, 1]) {
+     const sides: readonly (readonly [number, Light])[] = [[AXIS + 0.85, { color: CREAM, strength: 0.85 }], [AXIS - 0.55, { color: HONEY, strength: 0.55 }]];
+     for (const [w0, light] of sides) nestArch(fr, (x, y, off) => [c + s * (HALF + off), y, w0 - s * x], 0.5, v0, v1, light, roomOf(v, AXIS - HALF, w));
+   }
+   const r = HALF + LEDGE;
+-  bloomStrip(fr, [c - HALF, v + 0.02, w + 0.05], [c + HALF, v + 0.02, w + 0.05], [c + r, v + 0.02, AXIS + r], [c - r, v + 0.02, AXIS + r], HONEY, 0.45);
++  bloomStrip(fr, [c + HALF, v + 0.02, w + 0.05], [c - HALF, v + 0.02, w + 0.05], [c - r, v + 0.02, AXIS + r], [c + r, v + 0.02, AXIS + r], HONEY, 0.45);
+ };
+ 
+ /** The top row of nests over the gallery, on three sides, and the perches under the rows. */
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts b/packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts
+index 524276958..cd97b486b 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts
+@@ -214,7 +214,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: JarzmoSize, p: Plan): void => {
+   outline(fr, p);
+   const u = c - (b - a) * 0.22;
+   underLamp(fr, { u, v: foot - 0.12, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.6 });
+-  bloomDisc(fr, (x, y) => [u + x, 0.04, -3.2 + y], Math.min(2.8, u - 0.1), 2.6, LAMP_COLD, 0.2);
++  bloomDisc(fr, (x, y) => [u + x, 0.04, -3.2 - y], Math.min(2.8, u - 0.1), 2.6, LAMP_COLD, 0.2);
+   if (o.side) sideBoard(fr, p, o.side.at, o.side.cell);
+   fr.part("shaft").box(c - 0.95, c + 0.95, 0, foot - 0.1, w0 + 0.2, w0 + 2.1, darker(m.skin), "flr");
+   fr.part("stay");
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts b/packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts
+index 43ec83cc5..3ba3ceec8 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts
+@@ -87,8 +87,8 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
+ 
+ /** The hall's light on the wall under it, and down on the roof where the workshop stands low. */
+ const spill = (fr: SuperFrame, { u0, u1, v, open }: Plan): void => {
+-  bloomStrip(fr, [u0, v, FRONT + 0.17], [u1, v, FRONT + 0.17], [u1, v - 0.7, FRONT + 0.17], [u0, v - 0.7, FRONT + 0.17], HONEY, 0.2);
+-  if (!open) bloomStrip(fr, [u0, v, FRONT], [u1, v, FRONT], [u1, 0.12, -0.1], [u0, 0.12, -0.1], HONEY, 0.34);
++  bloomStrip(fr, [u1, v, FRONT + 0.17], [u0, v, FRONT + 0.17], [u0, v - 0.7, FRONT + 0.17], [u1, v - 0.7, FRONT + 0.17], HONEY, 0.2);
++  if (!open) bloomStrip(fr, [u1, v, FRONT], [u0, v, FRONT], [u0, 0.12, -0.1], [u1, 0.12, -0.1], HONEY, 0.34);
+ };
+ 
+ /** The glass of one tooth, weaker than the hall's: from its foot at `a` up its slope to the ridge at `c`, over the roof's own room. */
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts b/packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts
+index b2ebf9965..ece5e3917 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts
+@@ -92,8 +92,10 @@ const lamps = (fr: SuperFrame, { places, w, e, v, u0, u1, depth }: Plan): void =
+   if (mid > 0) one(places[mid - 1]!, 0.4);
+   for (const s of SIDES) {
+     const [x, y] = [at + s * (e - 0.16), at + s * (e - 0.17)];
+-    bloomStrip(fr, [x, v - 0.5, REACH - 1.4], [x, v - 0.5, w + e], [x, v - 1.7, w + e + 0.1], [x, v - 1.1, REACH - 1.5], LAMP_WARM, 0.55);
+-    bloomStrip(fr, [y, v - 0.5, w + e + 0.1], [y, v - 0.5, w + e - 0.15], [y, 0.3, w + e - 0.15], [y, 0.3, w + e + 0.1], LAMP_WARM, 0.4);
++    // The cheeks that look at the lamp: on the right leg to the left, on the left one to the right.
++    const cheek = (a: Pt, b: Pt, c: Pt, d: Pt, strength: number): void => (s > 0 ? bloomStrip(fr, a, b, c, d, LAMP_WARM, strength) : bloomStrip(fr, b, a, d, c, LAMP_WARM, strength));
++    cheek([x, v - 0.5, REACH - 1.4], [x, v - 0.5, w + e], [x, v - 1.7, w + e + 0.1], [x, v - 1.1, REACH - 1.5], 0.55);
++    cheek([y, v - 0.5, w + e + 0.1], [y, v - 0.5, w + e - 0.15], [y, 0.3, w + e - 0.15], [y, 0.3, w + e + 0.1], 0.4);
+   }
+ };
+ 
+diff --git a/packages/engine/test/superstructure-light.test.ts b/packages/engine/test/superstructure-light.test.ts
+index 0bbab0158..a489ad30b 100644
+--- a/packages/engine/test/superstructure-light.test.ts
++++ b/packages/engine/test/superstructure-light.test.ts
+@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
+ import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
+ import { DRESS_FLAG } from "../src/renderer/mesh-sink";
+ import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
+-import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf } from "../src/renderer/mapcity/superstructure/frame";
++import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf, superSite } from "../src/renderer/mapcity/superstructure/frame";
+ import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
+ import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
+ import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
+@@ -93,6 +93,31 @@ describe("the light of the superstructures of 2077", () => {
+     expect(solid.filter((f) => f.part === "surround")).toHaveLength(16);
+   });
+ 
++  it("turns every patch of light to who can see it: with the face it lies on, up from a roof, out to the street", () => {
++    const dot = (a: Pt, b: Pt): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
++    const less = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
++    const cross = (a: Pt, b: Pt): Pt => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
++    const inside = (c: Pt, f: readonly Pt[], n: Pt): boolean => f.every((a, i) => dot(cross(less(f[(i + 1) % f.length]!, a), less(c, a)), n) > -1e-6);
++    let [lying, open] = [0, 0];
++    for (const h of houses()) {
++      const { solid, bloom } = faces(h.d.type, superSite(h.f)!.length, (fr, m) => h.d.draw(fr, m, h.f.b.rise!, 2.9));
++      const backed = solid.map((f) => ({ pts: f.pts, n: normalOf(f.pts)! })).filter((f) => f.n);
++      expect(bloom.length > 0, h.d.id).toBe(h.d.type !== "kapsuly");
++      for (const { pts } of bloom) {
++        const n = normalOf(pts)!;
++        const c = [0, 1, 2].map((k) => pts.reduce((sum2, q) => sum2 + q[k]! / pts.length, 0)) as unknown as Pt;
++        // The nearest face it lies on, up to a hand and a half off it.
++        const under = backed.map((f) => ({ ...f, turn: dot(f.n, n), off: dot(less(c, f.pts[0]!), f.n) })).filter((f) => Math.abs(f.turn) > 0.95 && f.off > -1e-6 && f.off < 0.35 && inside(c, f.pts, f.n)).sort((a, b) => a.off - b.off)[0];
++        if (under) lying++;
++        else open++;
++        if (under) expect(under.turn, `${h.d.id} ${c.map((x) => x.toFixed(1)).join()}`).toBeGreaterThan(0);
++        else expect(n[1] + Math.max(0, n[2]) + (Math.abs(n[0]) > 0.9 ? 1 : 0), `${h.d.id} ${c.map((x) => x.toFixed(1)).join()}`).toBeGreaterThan(0.5);
++      }
++    }
++    expect(lying).toBeGreaterThan(80);
++    expect(open).toBeGreaterThan(20);
++  });
++
+   it("lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told", () => {
+     const { bloom } = yoke();
+     const under = bloom.filter((f) => f.pts.length === 3 && f.pts.every((p) => p[1] > 3));

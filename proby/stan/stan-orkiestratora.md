@@ -13,3 +13,4 @@ Historia: stan-orkiestratora-dziennik.md (tylko grep). Kopia obu plików: gałą
 - Przepadło: arkusze ocen, tablica /root/.claude/tablica (odtworzy `pnpm board plan`), Mixamo FBX (źródła; w razie potrzeby z Dysku, folder w docs/animacje-mixamo.md, do /root/mixamo), zdjęcia S/pm.
 - Kopia: `bash $S/kopie.sh` co rundę. Wyzwalacz trig_01LECn32iCZqvGJeSxJTQQZZ co ok. 1 h.
 - Szkic „mrok 1” odzyskany od użytkownika 25.12: S/wizja/shots/mrok/, kopia na gałęzi kopii; wzór P1d-2 w brief-0143-p1d.md (dopisek).
+- Mori odtworzony 25.12 z main (head.py --hair A + garmentbuild koszula,spodnie,fartuch lancuszki-rzad; wymaga pip scipy): kopia proby/gen22/mori/. Seki po zmianach: gen22/stroj/talia-3/.

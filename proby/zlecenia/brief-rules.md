@@ -34,3 +34,5 @@ Kontener wymieniono. Zostały gałęzie, briefy i kod wizji; kadry, arkusze, dis
 - `S/pm/wspolne/f2a2439/dist`: zbudowany origin/main (z mrokiem), czyli „przed” dla każdego etapu Pełnej mocy; gotowe kadry w `S/pm/wspolne/f2a2439/{noc,dzien}`. Nie buduj go drugi raz.
 - Autor po ostatnim commicie zostawia swój dist w `S/pm/<etap>/dist-po` i pisze jego sha w raporcie; oceniający używają go zamiast budować od nowa. Dist usuwa orkiestrator.
 Commituj po każdym kroku: kopia gałęzi idzie na GitHub co godzinę, a reszta dysku nie.
+
+W nowym kontenerze doinstaluj `python3 -m pip install scipy` (generator postaci); już jest od 22:46.
