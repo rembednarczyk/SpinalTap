@@ -1,6 +1,6 @@
-import { CRASH_SPEC, SCAN_TIME_SCALE, type VehicleModel, bodySpec, crashShares, wallEnergy, wreckEnergy } from "@seki/core";
+import { CRASH_SPEC, SCAN_TIME_SCALE, VEHICLE_SIZE, type VehicleModel, bodySpec, crashShares, wallEnergy, wreckEnergy } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { SIM_DT, type Simulation } from "../src";
+import { type Entity, SIM_DT, type Simulation } from "../src";
 import { collideCars } from "../src/world/vehicle/car-pair";
 import { fromYaw, v3 } from "../src/world/vehicle/frame";
 import { crashPace, ram, settle } from "../src/world/vehicle/rammed";
@@ -203,6 +203,40 @@ describe("her car into another with physics in the slowed world (ADR-0136 stage 
     expect(wall(true) / PACE.overdrive ** 2).toBeCloseTo(1, 1);
   });
 
+  it("thrown, wedged by a wall and a parked car in one step, it does the parked one the damage of the speed seen", () => {
+    const wedged = (slow: Slow): number => {
+      const s = carCrash({ slow, her: 0, gap: 40 });
+      const [half, k] = [bodySpec("sedan").half, 1 / PACE[slow]];
+      // 4 m/s seen at the parked car's side, 10 on into a wall across both their noses.
+      const e = physical(s.sim, "sedan", 40, -30, 0, 0);
+      e.car.vel = v3(4 * k, 0, 10 * k);
+      if (slow !== "none") e.car.marks = { rammed: PACE[slow] };
+      const { width, length } = VEHICLE_SIZE.sedan;
+      const at = { x: e.car.pos.x + half.x + width / 2 + 0.02, y: e.position.y, z: e.car.pos.z };
+      const nose = at.z + half.z + 0.02;
+      const block = (over: Partial<Entity>, min: { x: number; z: number }, max: { x: number; z: number }) =>
+        s.sim.world.add({ id: 9_990_500 + s.sim.world.entities.length, position: at, prevPosition: at, yaw: 0, prevYaw: 0, pitch: 0, solid: { min: { ...min, y: at.y - 0.5 }, max: { ...max, y: at.y + 2 } }, ...over } as Entity);
+      block({ parkedCar: { place: "wedge", model: "sedan", tint: 0, yaw: 0 } }, { x: at.x - width / 2, z: at.z - length / 2 }, { x: at.x + width / 2, z: at.z + length / 2 });
+      block({}, { x: at.x - 6, z: nose }, { x: at.x + 3, z: nose + 0.6 });
+      s.step();
+      return s.sim.session.street.parkedDamage.get("wedge") ?? 0;
+    };
+    const own = wedged("none");
+    const share = crashShares(CRASH_SPEC.sedan.mass, CRASH_SPEC.sedan.mass, 4);
+    expect((own * wreckEnergy("sedan")) / share.b).toBeCloseTo(1, 0);
+    for (const slow of SLOWED) expect(Math.abs(wedged(slow) / own - 1), slow).toBeLessThan(0.1);
+  });
+
+  it("thrown, it meets the next car at the speed seen in the very step the world is unslowed", () => {
+    const s = carCrash({ slow: "none", her: 0, gap: 40 });
+    const next = physical(s.sim, "sedan", 40, -30, 0, 0);
+    const e = physical(s.sim, "sedan", 40, -30 - 2 * bodySpec("sedan").half.z + 0.02, 0, 15 / PACE.overdrive);
+    e.car.marks = { rammed: PACE.overdrive };
+    s.step();
+    const share = crashShares(CRASH_SPEC.sedan.mass, CRASH_SPEC.sedan.mass, 15);
+    expect(Math.abs((next.car.damage * wreckEnergy("sedan")) / share.b - 1)).toBeLessThan(0.01);
+  });
+
   it("the scanner pressed and let go while they touch: the car goes where its speed takes it, no leap of its place", () => {
     const s = carCrash({ slow: "none", her: 6, theirs: 4 });
     for (let i = 0; i < 40; i++) {
@@ -252,10 +286,11 @@ describe("a car her crash threw (`rammed.ts`)", () => {
     c.q = fromYaw(0);
     const saved = carSnapshotOf({ id: 1, car: c } as unknown as Car);
     expect([saved.vel, saved.ang]).toEqual([{ x: 0, y: 0, z: expect.closeTo(6, 9) }, { x: 0, y: expect.closeTo(0.6, 9), z: 0 }]);
+    for (const w of saved.wheels) expect(w.omega).toBeCloseTo(18, 9);
     expect(saved).not.toHaveProperty("marks");
     expect(carOf(saved).marks?.rammed).toBeUndefined();
     expect(c.vel.z).toBe(20);
     const own = carSnapshotOf({ id: 1, car: { ...c, marks: undefined } } as unknown as Car);
-    expect(own.vel.z).toBe(20);
+    expect([own.vel.z, own.wheels[0]!.omega]).toEqual([20, 60]);
   });
 });

@@ -1,4 +1,4 @@
-import { type V3, scale } from "./frame";
+import { scale } from "./frame";
 import type { CarState } from "./state";
 
 /*
@@ -20,11 +20,8 @@ export const ram = (car: CarState, pace: number): void => {
 /** What the speed of a car's crash counts at (its own times this): one her crash threw at the speed it is seen at, else its own. */
 export const crashPace = (car: CarState, pace: number): number => (pacedAt(car) === undefined ? 1 : pace);
 
-/** The car's motion as the world unslowed has it: a save keeps this, as it keeps no mark of the crash. */
-export const unslowed = (car: CarState): { vel: V3; ang: V3 } => {
-  const k = pacedAt(car);
-  return k === undefined ? car : { vel: scale(car.vel, k), ang: scale(car.ang, k) };
-};
+/** The car's motion (its own times this) as the world unslowed has it: a save keeps that, as it keeps no mark of the crash. */
+export const unslowed = (car: CarState): number => pacedAt(car) ?? 1;
 
 /** At the start of a step at `pace`: a car her crash threw goes on at the speed it was seen at, its wheels with it. */
 export const settle = (car: CarState, pace: number): void => {
