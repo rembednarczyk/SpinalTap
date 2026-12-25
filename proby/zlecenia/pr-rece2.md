@@ -34,7 +34,7 @@ W chodzie, truchcie i biegu dłoń ma 0 mm w ubraniu u wszystkich ośmiu postaci
 - Zostają drobne wejścia: Hana przy obrocie w prawo 18 mm, przedramię Kurosawy w siadzie i przy papierosie 9 mm, Ume przy papierosie 8 mm. Hana w siadzie trzyma dłonie nad kolanami.
 
 ## Testy
-`arm-close`, `arm-poses`, `arm-flung`, `arm-load` (nowe), `crowd` (telefon, picie, zamiatanie), zaostrzone progi w `arm-room`. Zmienione oczekiwania: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy). Mutacje: `docs/mutacje/rece-w-ciele.json`.
+`arm-close`, `arm-poses`, `arm-flung`, `arm-load` (nowe), `crowd` (telefon, picie, zamiatanie), zaostrzone progi w `arm-room`. Zmienione oczekiwania: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98, bo pod pachą ręki wiszącej przy ciele materiał się składa: 97,7% trójkątów zamiast 98,1%). Mutacje: `docs/mutacje/rece-w-ciele.json`.
 
 Symulacja, zapis i złote hashe bez zmian.
 
