@@ -1,4 +1,4 @@
-- feat/adr0143-p1d-farba: c90f93277c924bb88ed0d411f33a892dc568a80c, 108137 B, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
-- feat/adr0132-e3f-lancuszki: be86d976e8090257f87365957d7ef841039f9a01, 83965 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-lancuszki:feat/adr0132-e3f-lancuszki
-- feat/adr0143-p3b2-glebia: 560c329409403afdda7a9e085192b765bcd53311, 1520609 B, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
-- fix/rece-w-ciele: 69bebd3f8f1d54dc16a01dd89ce19965830e6283, 91307 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- feat/adr0143-p1d-farba: c90f93277c924bb88ed0d411f33a892dc568a80c, 133968 B, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
+- feat/adr0132-e3f-lancuszki: 48f479fd1cfd22272052a79e95014a80459fa160, 88674 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-lancuszki:feat/adr0132-e3f-lancuszki
+- feat/adr0143-p3b2-glebia: d1774cec521c05f62abd6d1ea88fe5e1b866b92f, 1522476 B, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
+- fix/rece-w-ciele: f8f2062fe542de9c70d9bcc91ed742849d8a6062, 109424 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
