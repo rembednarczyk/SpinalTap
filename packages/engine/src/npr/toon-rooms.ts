@@ -87,14 +87,14 @@ float standing(vec2 p, float px) {
   return max(max(head, neck), max(body, arm));
 }
 
-/** The night sky or the day's in a pane: the roofs across the street stand dark against it, slanting glints over both. */
-vec3 paneSky(vec2 at, vec3 out3, float pane, float px, float day) {
+/** The night sky or the day's in a pane: the roofs across the street stand dark against it, slanting glints over both, \`glint\` of a tenement's strength. */
+vec3 paneSky(vec2 at, vec3 out3, float pane, float px, float day, float glint) {
   float roofs = 0.1 + 0.16 * hash(vec2(floor(at.x * 0.45 + out3.x * 2.0), pane)) ;
   vec3 sky = mix(fogColor * 1.35 + vec3(0.06, 0.066, 0.11), fogColor * 0.95 + vec3(0.08, 0.1, 0.13), day);
   vec3 street = mix(vec3(0.028, 0.03, 0.05) + fogColor * 0.25, fogColor * 0.42, day);
   vec3 col = mix(street, sky, step(roofs, out3.y));
   float slant = fract((at.x + at.y * 0.55) / 1.9 + pane * 3.7);
-  return col * mix(0.5, 0.8, day) * (1.0 + 0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9));
+  return col * mix(0.5, 0.8, day) * (1.0 + glint * (0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9)));
 }
 
 /** The first of a box's walls the ray from the pane meets: x its distance behind the pane, y 0 back, 1 side, 2 ceiling, 3 floor. */
@@ -255,7 +255,7 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
       frame = cut(-0.04, -open, px);
       if (style < 3.5 || front) frame = max(frame, span(in2.x, mid - 0.03, mid + 0.03, px));
       if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
-      vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day);
+      vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, 1.0);
       float sheen = pow(1.0 - facing, 3.0);
       vec3 room = front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
       seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
@@ -278,7 +278,7 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
 /** The material's own lines, between `facadeGlass` and the glass laid over the wall. */
 export const ROOMS_MAIN_GLSL = /* glsl */ `#if defined(ROOMS) || defined(PANES)
   // Rooms behind the panes (ADR-0143): the way uv.x grows, read off the picture, whichever end the wall starts at.
-  vec3 wallward = cross(vec3(0.0, 1.0, 0.0), n);
+  vec3 wallward = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-6, 0.0, 0.0));
   wallward *= sign(dot(wallward, dFdx(vWorldPos)) * dFdx(vUV.x) + dot(wallward, dFdy(vWorldPos)) * dFdy(vUV.x) + 1e-12);
 #endif
 #ifdef ROOMS

@@ -23,7 +23,7 @@ const MEASURES: Readonly<Record<string, readonly Measure[]>> = {
   "w67499276 warsztat": [["post", 96, 0.55, 7.06, 0, 0.4, -8.32, -1.43], ["wall", 10, 0.55, 7.06, 0.65, 3.3, -8.5, -1.4], ["hall", 6, 0.69, 6.92, 1, 3, -1.36, -1.36], ["saw roof", 18, 0.5, 7.11, 3.3, 5.25, -8.5, -1.15], ["crane", 8, 6.68, 6.92, 2.95, 3.25, -7.5, 0.9]],
   "w67499277 arkada": [
     ["post", 72, 1.43, 7.87, 0, 0.75, -7.52, -1.28], ["deck", 20, 1.2, 8.1, 0.75, 3.91, -7.7, -0.2], ["deck", 20, 1.55, 7.75, 3.71, 3.91, -7.7, -0.5, 1.5], ["wall", 10, 1.55, 7.75, 0.95, 3.75, -7.7, -1.25],
-    ["pipes", 44, 6.7, 7.45, 0.05, 1.25, -1.2, -0.75], ["conservatory", 104, 1.62, 7.68, 3.98, 8.75, -6.63, -1.12], ["shell", 30, 1.65, 7.65, 3.91, 8.73, -6.6, -1.15],
+    ["pipes", 44, 6.7, 7.45, 0.05, 1.25, -1.2, -0.75], ["conservatory", 80, 1.62, 7.68, 3.98, 8.68, -6.17, -1.12], ["shell", 46, 1.65, 7.65, 3.91, 8.66, -6.6, -1.15],
   ],
   "w67499278 jarzmo": [
     ["yoke post", 32, 0.27, 10.45, 0, 17.98, -10.25, -1], ["yoke girder", 40, 0.41, 10.31, 15.56, 17.98, -10.25, 0.93], ["rod", 80, 1.34, 9.38, 3.95, 15.8, -9.32, 0.52], ["wall", 48, 1.57, 9.15, 4.13, 14.85, -9.75, 0.8],
@@ -116,8 +116,8 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
       return (a[0] > 4.65 ? s > 0 && area > 0 : s < 0 && area < 0) ? sum + Math.abs(area) : sum;
     }, 0);
     for (const s of [-1, 1]) {
-      // A front of 5.45 m, upright panes of 2.1 and a vault over them; its own ridge box adds nothing.
-      expect(turned("shell", s)).toBeGreaterThan(5.45 * 2.1 + 6);
+      // A front of 5.45 m, upright panes of 1.7 and a vault over them; its own ridge box adds nothing.
+      expect(turned("shell", s)).toBeGreaterThan(5.45 * 1.7 + 8);
       expect(turned("dark pane", s)).toBeGreaterThan(7);
       expect(turned("conservatory", s)).toBeGreaterThan(4);
     }
@@ -135,9 +135,19 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     expect(crown - foot(25.6)).toBeCloseTo(2.95, 2);
   });
 
-  it("keep half of their plaster's light in the walls", () => {
-    // A white plaster under the type's tone, whose weight is in the sketch's table.
+  it("take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light", () => {
     const [r] = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").skin;
-    expect(r).toBeCloseTo(0.5 * 0.75 + rgb("#7a5a34")[0] * 0.25, 3);
+    expect(r).toBeCloseTo(0.5 * 0.15 + rgb("#6a3a4c")[0] * 0.85, 3);
+    // No two neighbours of a row alike.
+    const row = (ids: readonly string[]) => ids.map((id) => houses().find(({ d }) => d.id === id)!.d.type).map((t) => superColors(t, "#000000", "#ffffff", "#ffffff").skin.map((x) => x.toFixed(3)).join());
+    for (const ids of [["w67499280", "w67499274", "w67499276", "w67499277", "w67499278"], ["w66330644", "w66330638", "w67498760", "r1156579"]]) row(ids).forEach((c, i, all) => expect(c, ids[i]).not.toBe(all[i + 1]));
+  });
+
+  it("set gilded points along the conservatory's ridge, one over each of its ribs", () => {
+    const h = built(houses().find(({ d }) => d.id === "w67499277")!, "full");
+    expect(h.ledger.count.get("finial")).toBe(7 * 4);
+    const [, , v0, v1] = extent(h, "finial");
+    expect(v1! - v0!).toBeCloseTo(0.62, 2);
+    expect(Math.abs(v0! - extent(h, "ridge")[3]!)).toBeLessThan(1e-6);
   });
 });

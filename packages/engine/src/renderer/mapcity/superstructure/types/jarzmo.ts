@@ -1,12 +1,12 @@
-import { DARK, LAMP_COLD, type SuperColors, darker, lighter, rgb } from "../colors";
+import { CREAM, DARK, HONEY, LAMP_COLD, LAMP_WARM, type SuperColors, darker, lighter, rgb } from "../colors";
 import { type Pt, type SuperFrame, mix, steps } from "../frame";
-import { bloomDisc, darkPane, neonLine, rim, rimSide, sideOn, underLamp, upright } from "../glow";
+import { type Light, type PaneLook, bloomDisc, bloomStrip, darkPane, litPane, neonLine, rim, rimSide, sideOn, underLamp, upright } from "../glow";
 import { AD_OFF, type AdWall, bearBeam, bearBox, bearPlate, mast, ties, washing } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
 /**
  * The yoke (ADR-0143, P3b), 4–8 storeys: a gantry on four posts holds a block over the street on rods, with at least three
- * metres of air under it. A quiet house: no heart, the sky's cold line on its frame, one lamp under the block.
+ * metres of air under it. A quiet house: no heart, three windows with somebody at home, the sky's cold line on its frame, one lamp under the block.
  */
 
 export interface JarzmoSize extends SuperSize {
@@ -101,16 +101,18 @@ const hangers = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   }
 };
 
-/** What a bay of the block's front is: a window, one over two bays, a shut one, a blind plate, a grille, a window with its cooler, louvres of the engine floor. */
-type Bay = "window" | "wide" | "shut" | "plate" | "grille" | "cooled" | "louvres";
-/** The block's storeys from its foot, six bays each: a house people changed for themselves, no two floors alike. None is lit. */
+/** Somebody is at home behind these. */
+const FLAT = "flat";
+/** What a bay of the block's front is: a window, one over two bays, either with somebody at home, a shut one, a blind plate, a grille, a window with its cooler, louvres of the engine floor. */
+type Bay = "window" | "wide" | "home" | "wide home" | "shut" | "plate" | "grille" | "cooled" | "louvres";
+/** The block's storeys from its foot, six bays each: a house people changed for themselves, no two floors alike. Three windows are lit, the rest of it sleeps. */
 const FLOORS: readonly (readonly Bay[])[] = [
-  ["window", "wide", "plate", "cooled", "shut"],
-  ["shut", "window", "cooled", "window", "wide"],
+  ["home", "wide", "plate", "cooled", "shut"],
+  ["shut", "window", "cooled", "window", "wide home"],
   ["louvres", "louvres", "louvres", "grille", "plate"],
-  ["wide", "shut", "window", "plate", "cooled"],
+  ["wide", "shut", "home", "plate", "cooled"],
 ];
-const SPAN: Readonly<Partial<Record<Bay, number>>> = { wide: 2, louvres: 1.5 };
+const SPAN: Readonly<Partial<Record<Bay, number>>> = { wide: 2, "wide home": 2, louvres: 1.5 };
 
 /** A storey's front of the block, its foot at `v`. */
 const storeyFront = (fr: SuperFrame, m: SuperColors, bays: readonly Bay[], a: number, b: number, v: number, w: number): void => {
@@ -121,7 +123,8 @@ const storeyFront = (fr: SuperFrame, m: SuperColors, bays: readonly Bay[], a: nu
     drawBay(fr, m, bay, u0, u1, v, w);
     // A rib between two bays and, under a window, its sill.
     if (u < b - 0.1) fr.part("pilaster").box(u - 0.09, u + 0.09, v + 0.1, v + STOREY - 0.4, w, w + 0.08, m.steel, "flr");
-    if (bay === "window" || bay === "wide") fr.part("sill").box(u0, u1, v + (bay === "wide" ? 0.6 : 0.35), v + (bay === "wide" ? 0.7 : 0.45), w, w + 0.12, m.steel, "ft");
+    const wide = bay.startsWith("wide");
+    if (wide || bay === "window" || bay === "home") fr.part("sill").box(u0, u1, v + (wide ? 0.6 : 0.35), v + (wide ? 0.7 : 0.45), w, w + 0.12, m.steel, "ft");
   }
 };
 
@@ -132,10 +135,12 @@ const drawBay = (fr: SuperFrame, m: SuperColors, bay: Bay, u0: number, u1: numbe
   const slats = (n: number, v0: number, v1: number, high: number): void => {
     for (let k = 0; k < n; k++) fr.quad(...upright(u0, u1, v0 + ((v1 - v0) * (k + 0.5)) / n, v0 + ((v1 - v0) * (k + 0.5)) / n + high, w + 0.05), light);
   };
+  const pane = (pts: [Pt, Pt, Pt, Pt], light: Light | null, look: PaneLook): void => (light ? litPane(fr, FLAT, pts, light, look) : darkPane(fr, pts, look));
   switch (bay) {
-    case "window": return darkPane(fr, upright(u0 + 0.06, u1 - 0.06, v + 0.45, v + 2, face), { floor: v, seed, bars: 1, transom: true, rail: true });
+    case "window":
+    case "home": return pane(upright(u0 + 0.06, u1 - 0.06, v + 0.45, v + 2, face), bay === "home" ? { color: seed % 2 ? HONEY : LAMP_WARM, strength: 0.85 } : null, { floor: v, seed, bars: 1, transom: true, rail: true });
     case "wide":
-      return darkPane(fr, upright(u0, u1, v + 0.7, v + 2, face), { floor: v, seed, bars: 2 });
+    case "wide home": return pane(upright(u0, u1, v + 0.7, v + 2, face), bay === "wide home" ? { color: CREAM, strength: 0.8 } : null, { floor: v, seed, bars: 2 });
     case "shut":
       fr.part("shutter").quad(...upright(u0, u1, v + 0.45, v + 2, face), dark);
       return slats(3, v + 0.45, v + 2, 0.07);
@@ -204,6 +209,8 @@ const full = (fr: SuperFrame, m: SuperColors, o: JarzmoSize, p: Plan): void => {
   const { a, b, c, foot, w0, w1 } = p;
   block(fr, m, p);
   neonLine(fr, a, b, foot - 0.08, w1 + 0.12, m.accent);
+  // The line's own light on the block's foot over it.
+  bloomStrip(fr, [a, foot + 0.02, w1 + 0.14], [b, foot + 0.02, w1 + 0.14], [b, foot + 1.3, w1 + 0.14], [a, foot + 1.3, w1 + 0.14], m.accent, 0.22);
   outline(fr, p);
   const u = c - (b - a) * 0.22;
   underLamp(fr, { u, v: foot - 0.12, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.6 });
@@ -221,7 +228,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: JarzmoSize, p: Plan): void => {
 export const jarzmo: SuperKind<JarzmoSize> = {
   type: "jarzmo",
   heart: () => null,
-  lesser: [],
+  lesser: [FLAT],
   draw: (fr, m, o) => {
     const p = planOf(fr.length, o);
     posts(fr, m, p);

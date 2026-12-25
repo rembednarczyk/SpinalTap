@@ -159,7 +159,7 @@ const archNeon = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
 };
 
 /** The wall in the light of the sky, more of it the higher: over the lamps' reach the plaster alone was as dark as the night behind it. */
-const skylit = (c: Rgb, p: Plan) => (at: Pt): Rgb => scale(c, 1.4 + 0.9 * Math.max(0, Math.min(1, (at[1] - p.hall) / (p.eave - p.hall))));
+const skylit = (c: Rgb, p: Plan) => (at: Pt): Rgb => scale(c, 1 + 0.25 * Math.max(0, Math.min(1, (at[1] - p.hall) / (p.eave - p.hall))));
 
 /** A slit of the hall's wall: nobody ever saw what is behind it. */
 const SLIT: PaneLook = { room: "shaft" };
@@ -266,6 +266,8 @@ export const akwedukt: SuperKind<AkweduktSize> = {
     attic(fr, m, p);
     if (!fr.full) return;
     archNeon(fr, m, p);
+    // The line's own light down the piers' faces.
+    for (const u of p.piers) bloomStrip(fr, [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
     outline(fr, p);
     mast(fr, p.u0 + 1.6, FRONT - 0.6, p.eave, 7);
     mast(fr, p.u1 - 1.8, FRONT - 0.6, p.eave, 5);

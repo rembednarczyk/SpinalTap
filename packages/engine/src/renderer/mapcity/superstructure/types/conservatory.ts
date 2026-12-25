@@ -1,5 +1,5 @@
-import { CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker } from "../colors";
-import { type Pt, type Rgb, type SuperFrame } from "../frame";
+import { CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker, rgb } from "../colors";
+import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
 import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, darkPane, litPane, sideOn } from "../glow";
 import { bracket, brass, deck, railing } from "../parts";
 
@@ -21,10 +21,16 @@ const FRONT = -1.15;
 const LEDGE = -0.5;
 /** The deck's thickness and the upright panes' height. */
 const FLOOR = 0.16;
-const PANE = 2.1;
+const PANE = 1.7;
 /** The vault's flattening. */
-const FLAT = 0.8 * 1.25;
+const FLAT = 1.12;
 const PANES = 6;
+/** The cuts of its arc, half of them over the front: five rows of glass up to the ridge. */
+const ARC = 10;
+/** The gilded points along its ridge (m): how high, how thick. */
+const FINIAL = { high: 0.62, half: 0.075 } as const;
+
+const GILT = rgb("#d8a24a");
 
 const L = (color: Rgb, strength: number): Light => ({ color, strength });
 /** The panes row by row from the front's foot up over the vault: honey and cream, one pink, one cyan, the grimy ones nobody washed. */
@@ -40,7 +46,7 @@ const back = (depth: number): number => -Math.min(6.6, depth - 0.45);
 const profile = (w0: number): (readonly [number, number])[] => {
   const [r, c] = [(FRONT - w0) / 2, (w0 + FRONT) / 2];
   const pts: (readonly [number, number])[] = [[FRONT, 0], [FRONT, PANE]];
-  for (let i = 1; i <= 6; i++) pts.push([c + Math.cos((i / 6) * Math.PI) * r, PANE + Math.sin((i / 6) * Math.PI) * r * FLAT]);
+  for (let i = 1; i <= ARC; i++) pts.push([c + Math.cos((i / ARC) * Math.PI) * r, PANE + Math.sin((i / ARC) * Math.PI) * r * FLAT]);
   pts.push([w0, 0]);
   return pts;
 };
@@ -60,16 +66,18 @@ const shell = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
   }
   const ridge = v + PANE + ((FRONT - w0) / 2) * FLAT;
   fr.part("ridge").box(u0 - 0.1, u1 + 0.1, ridge - 0.04, ridge + 0.14, (w0 + FRONT) / 2 - 0.12, (w0 + FRONT) / 2 + 0.12, m.steel, "fblr");
+  fr.part("finial", true);
+  for (const u of steps(u0, u1, PANES)) fr.tube(u, (w0 + FRONT) / 2, ridge + 0.14, ridge + 0.14 + FINIAL.high, FINIAL.half, 0, 4, GILT);
 };
 
 /** The one room behind all of the glass: its beds, its plants and its lamps run on from pane to pane and up into the vault. `behind`: how far in from the front's foot the pane's own foot is. */
 const inside = (u0: number, u1: number, v: number, behind: number): PaneLook => ({ room: "green", between: [u0, u1], floor: v, behind });
 
-/** The panes, 3 cm off the shell: its ribs are the gaps between them. */
+/** The panes over the front and up to the ridge, 3 cm off the shell: its ribs are the gaps between them. The back has none, nobody on the street sees it. */
 const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number, w0: number): void => {
   const pts = profile(w0);
   const lights = rows(m.warm);
-  for (let i = 0; i + 1 < pts.length; i++) {
+  for (let i = 0; i <= ARC / 2; i++) {
     const [[w, y], [x, z]] = [pts[i]!, pts[i + 1]!];
     const [dw, dy] = [x - w, z - y];
     const l = Math.hypot(dw, dy);
@@ -77,13 +85,14 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
     for (let j = 0; j < PANES; j++) {
       const [a, b] = [u0 + ((u1 - u0) * j) / PANES + 0.04, u0 + ((u1 - u0) * (j + 1)) / PANES - 0.04];
       const at = (u: number, t: number): Pt => [u, v + y + dy * t + nv, w + dw * t + nw];
-      const { color, strength } = lights[Math.min(i, 2)]![j]!;
-      litPane(fr, CONSERVATORY, [at(a, e), at(b, e), at(b, 1 - e), at(a, 1 - e)], { color, strength: strength * (i > 2 ? 0.8 : 1) }, inside(u0, u1, v, i < 4 ? FRONT - w : x - w0));
+      // Over the third row the colours come again, two panes on.
+      const { color, strength } = lights[i % 3]![(j + (i > 2 ? 2 : 0)) % PANES]!;
+      litPane(fr, CONSERVATORY, [at(a, e), at(b, e), at(b, 1 - e), at(a, 1 - e)], { color, strength: strength * (i > 2 ? 0.85 : 1) }, inside(u0, u1, v, FRONT - w));
     }
   }
   const [c, r] = [(w0 + FRONT) / 2, (FRONT - w0) / 2];
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
-    // The gable is glass as well: dark under the vault, two weak fields and an empty one by the floor.
+    // The gable is glass as well: a dark fan under the vault, two weak fields and an empty one by the floor.
     const X = u + s * 0.03;
     const [a, b, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
     const gable: PaneLook = { ...inside(w0, FRONT, v, 0) };

@@ -10,19 +10,17 @@ export const rgb = (hex: string): Rgb => {
   return [r, g, b];
 };
 
-/** The type's own tone and its weight in the wall's colour. */
-const TONE: Readonly<Record<SuperType, readonly [string, number]>> = {
-  arkada: ["#3f6a5c", 0.45],
-  golebnik: ["#5a4630", 0.55],
-  warsztat: ["#7a3a22", 0.6],
-  kapsuly: ["#9a8f7c", 0.5],
-  nawis: ["#6e4434", 0.6],
-  jarzmo: ["#3f5878", 0.6],
-  akwedukt: ["#7a5a34", 0.25],
-  wodociag: ["#8a4c26", 0.75],
+/** The walls' three colours of the sketch of the look (`docs/plany/karta-wizji.md`) and its rust. */
+const NAVY = "#3c4668";
+const PLUM = "#6a3a4c";
+const TEAL = "#36585c";
+const RUST = "#7a4436";
+/** The type's own, no two neighbours alike. */
+const TONE: Readonly<Record<SuperType, string>> = {
+  arkada: TEAL, golebnik: NAVY, warsztat: RUST, kapsuly: NAVY, nawis: PLUM, jarzmo: NAVY, akwedukt: PLUM, wodociag: RUST,
 };
-
-/** How much of its plaster's light a wall over the roofs keeps ("mrok 2"). */
+/** How much of a wall's colour is its type's; the rest is its plaster's, by half its light. */
+const WEIGHT = 0.85;
 const DUSK = 0.5;
 
 export interface SuperColors {
@@ -36,8 +34,7 @@ export interface SuperColors {
 }
 
 export const superColors = (type: SuperType, plaster: string, accent: string, warm: string): SuperColors => {
-  const [tone, weight] = TONE[type];
-  return { skin: mix(scale(rgb(plaster), DUSK), rgb(tone), weight), steel: mix(rgb("#3b3e47"), scale(rgb(plaster), 0.35), 0.25), accent: rgb(accent), warm: rgb(warm) };
+  return { skin: mix(scale(rgb(plaster), DUSK), rgb(TONE[type]), WEIGHT), steel: mix(rgb("#5f687e"), scale(rgb(plaster), 0.35), 0.2), accent: rgb(accent), warm: rgb(warm) };
 };
 
 /** The lamps of a heart: cream and honey, amber between them, one pink pane, one cyan, and a pane nobody washed. */

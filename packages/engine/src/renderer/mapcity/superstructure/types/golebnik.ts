@@ -55,7 +55,7 @@ const legs = (fr: SuperFrame, m: SuperColors, { c, v }: Plan): void => {
 };
 
 /** The room behind the arches of a face, from end to end of it: sacks and crates of the post, the couriers among them. */
-const roomOf = (v: number, a: number, b: number): PaneLook => ({ shape: "arch", room: "goods", between: [a, b], floor: v, seed: 4, bars: 1, transom: true });
+const roomOf = (v: number, a: number, b: number): PaneLook => ({ shape: "arch", room: "goods", between: [a, b], floor: v, seed: 4, bars: 1, transom: true, rail: true });
 
 /** An arch of the gallery on a face of the tower, and the stone lip under it. `on` places it, `off` steps off the wall. */
 const nestArch = (fr: SuperFrame, on: (x: number, v: number, off: number) => Pt, half: number, v0: number, v1: number, light: Light, look: PaneLook): void => {

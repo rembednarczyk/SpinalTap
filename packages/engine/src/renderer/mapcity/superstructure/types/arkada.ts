@@ -78,7 +78,7 @@ const arcade = (fr: SuperFrame, p: Plan, m: SuperColors): void => {
 };
 
 /** The room behind the arches: one, as long as the front, its counter and its lamps running on from arch to arch. */
-const roomOf = (p: Plan): PaneLook => ({ shape: "arch", room: p.top ? "goods" : "bar", between: [p.u0, p.u1], floor: DECK, seed: 9, bars: 1, transom: true });
+const roomOf = (p: Plan): PaneLook => ({ shape: "arch", room: p.top ? "goods" : "bar", between: [p.u0, p.u1], floor: DECK, seed: 9, bars: 1, transom: true, rail: true });
 
 /** One arch: its pane, a sill that comes out of the wall and a keystone over it. */
 const archway = (fr: SuperFrame, p: Plan, a: number, b: number, m: SuperColors, light: Light | null): void => {

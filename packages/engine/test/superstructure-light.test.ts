@@ -4,6 +4,7 @@ import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/su
 import type { FaceOptions, Paint, Pt, Rgb, SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
+import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
 import { jarzmo } from "../src/renderer/mapcity/superstructure/types/jarzmo";
 import { kapsuly } from "../src/renderer/mapcity/superstructure/types/kapsuly";
 import { warsztat } from "../src/renderer/mapcity/superstructure/types/warsztat";
@@ -48,7 +49,7 @@ const told = (f: Face) => {
 const panesOf = (solid: readonly Face[]): readonly Face[] => solid.filter((f) => (f.opt.meta?.[1] ?? 0) >= PANE_MARK);
 
 describe("the light of the superstructures of 2077", () => {
-  it("lets the aqueduct's walls take more of the sky the higher they are: 1.4 of their plaster over the arches, 2.3 from the cornice up", () => {
+  it("lets the aqueduct's walls take more of the sky the higher they are: their own colour over the arches, a quarter more from the cornice up", () => {
     const { m, solid } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
     const walls = solid.filter((f) => f.part === "wall" && !f.opt.meta);
     const all = walls.flatMap((f) => f.pts.map((p, i) => ({ v: p[1], c: f.colors[i]! })));
@@ -56,13 +57,13 @@ describe("the light of the superstructures of 2077", () => {
     const [low, high] = [all.filter((x) => Math.abs(x.v - 7.2) < 1e-6), all.filter((x) => x.v > 14 - 1e-6)];
     expect(low.length).toBeGreaterThan(3);
     expect(high.length).toBeGreaterThan(3);
-    for (const { c } of low) near(c, m.skin, 1.4);
-    for (const { c } of high) near(c, m.skin, 2.3);
+    for (const { c } of low) near(c, m.skin, 1);
+    for (const { c } of high) near(c, m.skin, 1.25);
   });
 
   it("lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told", () => {
     const { bloom } = yoke();
-    const under = bloom.filter((f) => f.pts.every((p) => p[1] > 3));
+    const under = bloom.filter((f) => f.pts.length === 3 && f.pts.every((p) => p[1] > 3));
     const middle = under[0]!.pts[0]!;
     const own = under.filter((f) => Math.hypot(...f.pts[0]!.map((x, k) => x - middle[k]!)) < 1e-6);
     expect(own).toHaveLength(10);
@@ -87,13 +88,17 @@ describe("the light of the superstructures of 2077", () => {
     expect(sum(lighter(m.steel)) / sum(m.steel)).toBeCloseTo(1.35, 6);
   });
 
-  it("keeps the yoke's windows dark, each a home of its own with its sill, a rib between two bays", () => {
+  it("sleeps behind the yoke's windows but for three, each a home of its own with its sill, a rib between two bays", () => {
     const { solid } = yoke();
     const panes = panesOf(solid);
     expect(panes.length).toBeGreaterThan(8);
-    for (const f of panes) {
-      const t = told(f);
-      expect([t.lit, t.room]).toEqual([false, PANE_ROOM.home]);
+    const on = panes.filter((f) => told(f).lit);
+    expect(on.map((f) => [f.part, told(f).room])).toEqual(on.map(() => ["flat", PANE_ROOM.home]));
+    // Three of them, on three floors.
+    expect(on).toHaveLength(3);
+    expect(new Set(on.map((f) => Math.floor(f.pts[0]![1] / 2.75))).size).toBe(3);
+    for (const f of panes.filter((x) => !on.includes(x))) {
+      expect(told(f).room).toBe(PANE_ROOM.home);
       // What the street shows of a room whose lamps are out: a dim warm grey, not self-lit.
       near(f.colors[0]!, [0.847059, 0.705882, 0.54902], 0.8);
       expect(f.opt.glow).toBeUndefined();
@@ -158,8 +163,7 @@ describe("the rooms the panes are told", () => {
         const { solid } = built(h, level);
         return Array.from({ length: solid.vertexCount }, (_, v) => solid.uvs2[v * 2 + 1]!).filter((y) => y >= PANE_MARK).length;
       }) as [number, number];
-      // The waterworks has no window at all.
-      expect(near > 0, h.d.id).toBe(h.d.type !== "wodociag");
+      expect(near, h.d.id).toBeGreaterThan(0);
       if (built(h, "medium").ledger.panes.length) expect(phone, h.d.id).toBeGreaterThan(0);
     }
   });
@@ -174,6 +178,34 @@ describe("the rooms the panes are told", () => {
       expect(Math.abs(t.left - half - 0.75)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
       expect(t.right).toBe(t.left);
       expect(Math.abs(t.under - 0.5)).toBeLessThanOrEqual(PANE_STEP.under / 2 + 1e-6);
+    }
+  });
+
+  it("are two portholes in each of the waterworks' tanks, on two staves by the gauge and between the hoops, flat on the tank", () => {
+    const { solid } = faces("wodociag", 17.9, (fr, m) => wodociag.draw(fr, m, { rise: 13.5, bay: 2.9, depth: 8 }));
+    const holes = panesOf(solid);
+    const hoops = solid.filter((f) => f.part === "hoop").map((f) => [Math.min(...f.pts.map((p) => p[1])), Math.max(...f.pts.map((p) => p[1]))] as const);
+    const levels = [...new Set(hoops.map(([a]) => a.toFixed(3)))].map(Number).sort((a, b) => a - b);
+    const tanks = hoops.length / 14 / levels.length;
+    expect(tanks).toBeGreaterThan(1);
+    expect(holes).toHaveLength(tanks * 2);
+    // A hoop every metre and three quarters, give or take a quarter.
+    levels.slice(1).forEach((v, i) => expect(Math.abs(v - levels[i]! - 1.75), `${v}`).toBeLessThan(0.3));
+    for (const f of holes) {
+      expect([told(f).lit, told(f).room, f.part]).toEqual([true, PANE_ROOM.works, "porthole"]);
+      const vs = f.pts.map((p) => p[1]);
+      for (const [a, b] of hoops) expect(b < Math.min(...vs) || a > Math.max(...vs)).toBe(true);
+      // Seen from the street, clear of the gauge and three centimetres off its stave.
+      const staves = solid.filter((g) => g.part === "great tank" && g.pts.length === 4 && Math.abs(g.pts[0]![1] - g.pts[1]![1]) < 1e-6 && Math.abs(g.pts[0]![0] - g.pts[3]![0]) < 1e-6);
+      const off = staves.map((g) => {
+        const [a, b] = [g.pts[0]!, g.pts[1]!];
+        const l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        const n = [-(b[2] - a[2]) / l, (b[0] - a[0]) / l];
+        const ds = f.pts.map((p) => (p[0] - a[0]) * n[0]! + (p[2] - a[2]) * n[1]!);
+        const along = f.pts.map((p) => ((p[0] - a[0]) * (b[0] - a[0]) + (p[2] - a[2]) * (b[2] - a[2])) / l / l);
+        return n[1]! > 0 && Math.min(...along) >= 0 && Math.max(...along) <= 1 ? Math.max(...ds.map((d) => Math.abs(d - 0.03))) : Infinity;
+      });
+      expect(Math.min(...off)).toBeLessThan(1e-6);
     }
   });
 
