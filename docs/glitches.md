@@ -3628,6 +3628,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - ADR-0128 e2 (17.12): na migawce market-shopper-bag torba (blok z e1) wygląda jak pudło; kandydat na asset ex-bag-a (extra-props.glb).
 - Weryfikator G-2017 (23.12): na modelach VRM dłonie wchodzą w torbę (cywilka 44 mm, Seki 88 mm) i skrzynię (67–96 mm); z palcami z klipów torba 76 i 100 mm. Płaskie dłonie wyglądały na wyprostowane i zostały cofnięte, poprawić trzeba położenie ładunku (holdLoad). Naprawiać razem z G-2032.
 - Ponowna weryfikacja G-2017 (23.12): przy skrzynce lewa dłoń jest otwarta obok niej, prawa zagięta pod spodem; przyczyną jest ułożenie rąk i bryły, nie palce.
+- Ocena G-2011 (25.12): torba z 3 m przechodzi przez sukienkę i nogi, u Kaito i Kurosawy wisi pod dłońmi zamiast w nich; dłoń Hany 29-49 mm w spódnicy, Mei 13. Tak samo na main. Rozważyć ważność wyższą niż S4: widać to z 3 m.
 
 ### G-1402 test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - Ważność: S4 · Zasięg: bramki, test:related
@@ -6055,6 +6056,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kostka przesuwa się do 61 cm w jednej klatce przy zatrzymaniu z biegu. W zaczepce osiłka (ADR-0125 4b2b2) naprawia to easeFromHere, reszta gry bez zmian. Pomiar autora 4b2b2, 24.12. Miejsce: packages/engine/src/renderer/clips (przejście biegu w postój).
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
+- Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
 
 ### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
 - Ważność: S4 · Zasięg: NPC walczący na pięści
@@ -6160,6 +6162,55 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kontrola etapu 4 odchudzania (#2075): DroneViews.hide() nie gasi światła reflektora sceny, bo searchlight() nie jest wtedy wołane. Znalezione w kodzie, w grze nie obejrzane; wada sprzed #2075. Przy okazji brakujące testy z tej kontroli: kadr drona ciaśniejszy o 0,3 m przechodzi testy, plama na stopniu i czyszczenie zakresów w Fleet.rebuild bez testu.
 - Status: zgłoszone
 - Pakiet właściciela: Rendering / NPR
+
+### G-2092 Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
+- Ważność: S3 · Zasięg: wszystkie postacie po ciosie pięścią albo kopnięciem
+- Opis: applyStagger w character-poses.ts ma odwrócony znak: armL.z += 0,5 i armR.z -= 0,5 kierują ręce do ciała, choć komentarz mówi, że odlatują. Dłonie i przedramiona 45-73 mm w tułowiu u 8 postaci, na main tak samo lub głębiej. Weryfikator G-2011, 25.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: pomiar ArmClearance (packages/engine/test/arm-clearance.ts) w całym ogłuszeniu: dłoń 0 mm
+
+### G-2093 W skoku ręce idą do środka zamiast na boki
+- Ważność: S4 · Zasięg: wszystkie postacie w skoku z pustą ręką
+- Opis: applyAirPose w character-animation.ts: armL.z += 0,35 i armR.z -= 0,35 mają odwrócony znak wobec komentarza (ręce na boki dla równowagi). Przenikania nie zmierzono. Weryfikator G-2011, 25.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: dłonie w skoku dalej od osi niż barki, przenikanie 0 mm
+
+### G-2094 W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
+- Ważność: S4 · Zasięg: daleki tłum, czynności phone, drink i sweep
+- Opis: Dodatnie armLZ i ujemne armRZ w tabeli activity-poses.ts: ręka do 228, 176 i 84 mm w pudle ciała (pudło zawyża przy stożkowej spódnicy). Bez zmian wobec main. Weryfikator G-2011, 25.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: crowd.test.ts: odstęp dłoni od pudła ciała w tych czynnościach
+
+### G-2095 W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
+- Ważność: S4 · Zasięg: bieg powyżej 5 m/s oglądany z przodu, w grze tylko gracz
+- Opis: Od G-2011 poseArms w character-animation.ts daje pełny kąt armLean przez cały zamach; dłoń Seki 31 cm od osi, 4-5 cm dalej niż łokieć. Propozycja: mniejsze odchylenie, gdy ręka idzie do przodu, jak leanLacking w czynnościach. Ocena obrazu, 25.12.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: arm-room.test.ts bez zmian, a dłoń w przednim końcu zamachu nie dalej od osi niż łokieć
+
+### G-2096 Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułowiu
+- Ważność: S4 · Zasięg: przechodnie kończący rozmowę przez telefon w ruchu
+- Opis: Skok prawej dłoni w jednej klatce 25,3 cm u Kurosawy (na main 21,5) i 19,5 u Mei (16,2); przez 4-6 klatek przedramię 4-31 mm w tułowiu (na main 38-80). Weryfikator i ocena obrazu G-2011, 25.12.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: skok nadgarstka na klatkę najwyżej jak w chodzie
+
+### G-2097 Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
+- Ważność: S4 · Zasięg: postacie ranne, w kucki, w kroku w bok, siedzące i palące
+- Opis: Zostało po G-2011 (pomiar na siatkach, 25.12): ranny dłoń do 70 mm w staniu i 72 w chodzie, prawa dłoń w staniu głębiej niż przed G-2011 (Seki 22 do 48, Tetsu 13 do 51 mm); chód w kucki 34 mm (Tetsu), krok w bok 38 (Kaito), obrót w miejscu 22 (Tetsu), siad przedramię do 50 (Kurosawa, Hana), palenie 51 (Kurosawa), tablet 44, skrzynka 43 (Hana), picie 21 (Hana).
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: arm-room.test.ts rozszerzony o te pozy: dłoń 0 mm
+
+### G-2098 Kąt rąk nie liczy się od ubrań założonych przez gracza
+- Ważność: S4 · Zasięg: Seki w szerszej kurtce, w przyszłości ubrania z generatora
+- Opis: arm-room.ts liczy odchylenie raz z pliku postaci. W kurtce Hebi dłoń wchodzi do 28 mm, przedramię 21 (przed G-2011 174 mm). Przy ubraniach z ADR-0132 kąt trzeba przeliczyć po przebraniu.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Test przyjęcia: dłoń 0 mm w chodzie i biegu w każdej kurtce ze sklepu
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
