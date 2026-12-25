@@ -4,7 +4,7 @@ import { ditherOf } from "./body-dither";
 import { CUT_EDGE } from "./cut-outs";
 import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
-import { type CityLook, TODAY_LOOK } from "./city-look";
+import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
 import { PAINTED_INK } from "./painted-ink";
 import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
@@ -109,7 +109,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...extra,
         ...(env ? ["ENV_REFLECT"] : []),
         ...(detail ? ["DETAIL"] : []),
-        ...(look.ink ? [PAINTED_INK] : []),
+        ...(marksScene(look) ? [PAINTED_INK] : []),
         ...(look.dusk ? [DUSK] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
       ],

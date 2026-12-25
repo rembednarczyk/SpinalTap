@@ -1,0 +1,107 @@
+import { FILM_GLSL } from "./film-curve";
+import { INK_READ } from "./painted-ink";
+import type { RenderQuality } from "./quality";
+
+/**
+ * The paint of the trial look (ADR-0143 P1d-1, `?look=farba`): the vision's gouache, a Kuwahara filter. Round each pixel lie
+ * eight sectors; the pixel takes the mean of the calmest ones, so a surface runs together into dabs and an edge stays an
+ * edge. The ink goes over it afterwards and stays sharp. The scene's alpha says what is painted (`INK_MARK`): the
+ * characters, their weapons, the signs and the lights are not, and do not run into what is.
+ */
+
+/** Alpha down to which nothing is painted. The world is 1; the outlines of the characters are `OUTLINE_MARK`, for the ink still the world. */
+export const PAINT_FROM = 254.5 / 255;
+/** The mark of a character's hull outline: over `INK_READ.world`, so the ink sees what it saw, and under `PAINT_FROM`. */
+export const OUTLINE_MARK = 252 / 255;
+if (OUTLINE_MARK <= INK_READ.world) throw new Error("an outline would read as a character to the ink");
+
+export const PAINT = {
+  /** Eighths of a turn: one sector each. */
+  sectors: 8,
+  /** The filter per quality: samples in a sector, and the radius in pixels of a picture of the vision's scale (`paintScale`). */
+  tiers: {
+    high: { taps: 6, radius: 3.4 },
+    medium: { taps: 4, radius: 2.6 },
+    low: { taps: 2, radius: 2.6 },
+  },
+  /** Metres from which the radius falls, to which, and what is left of it there. */
+  far: [60, 300, 0.62],
+  /**
+   * How sharply a sector is dropped for its spread. The vision's is 1800 in tone-mapped linear light; the scene here holds
+   * the screen's own values, which move 3.96 times as fast at the brightness of the vision's pictures: 1800 / 3.96².
+   */
+  edge: 115,
+} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; far: readonly number[]; edge: number };
+
+/** The vision's scale of the brush: 1.4 at 1280 x 720, by the narrow side when the picture stands upright. */
+export const paintScale = (width: number, height: number): number => Math.max(0.55, (Math.min(width, height * 1.4) / 720) * (height > width ? 0.95 : 1));
+
+const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(5))));
+
+/** Where a sector's samples lie, in radii, for the first of the sectors: the vision's, spread evenly over the area. */
+export const paintTaps = (taps: number): readonly (readonly [number, number])[] =>
+  Array.from({ length: taps }, (_, i) => {
+    const turn = (((i % 2) * 0.5 - 0.25 + 0.12 * (i % 3)) * Math.PI) / 4;
+    const r = Math.sqrt((i + 1) / taps);
+    return [Math.cos(turn) * r, Math.sin(turn) * r] as const;
+  });
+
+export interface PaintProgram {
+  readonly quality: RenderQuality;
+  /** The line art's depth, for the paint far off; Low has none. */
+  readonly depth: boolean;
+  /** The ink comes after the paint and reads the marks; without it they end here and the picture is solid. */
+  readonly keepMarks: boolean;
+}
+
+/** The pass: scene in, the painted and graded scene out. */
+export const paintFragment = ({ quality, depth, keepMarks }: PaintProgram): string => /* glsl */ `
+precision highp float;
+varying vec2 vUV;
+uniform sampler2D textureSampler;
+${depth ? "uniform sampler2D depthSampler;\n" : ""}/** xy: the brush's radius in the picture, z: how much of the paint there is. */
+uniform vec3 paint;
+${FILM_GLSL}
+vec3 painted(vec3 own) {
+  vec2 reach = paint.xy;
+${
+  depth
+    ? `  float d = texture2D(depthSampler, vUV).r;
+  reach *= d > 0.0 ? mix(1.0, ${f(PAINT.far[2])}, smoothstep(${f(PAINT.far[0])}, ${f(PAINT.far[1])}, d)) : ${f(PAINT.far[2])};
+`
+    : ""
+}  vec3 sum = vec3(0.0);
+  float all = 0.0;
+  vec2 turn = vec2(1.0, 0.0);
+  for (int k = 0; k < ${PAINT.sectors}; k++) {
+    vec3 m = own;
+    vec3 s = own * own;
+    float n = 1.0;
+    vec4 t = vec4(0.0);
+    float on = 0.0;
+${paintTaps(PAINT.tiers[quality].taps)
+  .map(
+    ([x, y]) => `    t = texture2D(textureSampler, vUV + vec2(${f(x)} * turn.x - ${f(y)} * turn.y, ${f(x)} * turn.y + ${f(y)} * turn.x) * reach);
+    on = step(${PAINT_FROM.toFixed(5)}, t.a);
+    m += t.rgb * on;
+    s += t.rgb * t.rgb * on;
+    n += on;
+`,
+  )
+  .join("")}    m /= n;
+    s = abs(s / n - m * m);
+    float w = max(1.0 / (1.0 + pow(${f(PAINT.edge)} * (s.r + s.g + s.b), 3.0)), 0.000001);
+    sum += m * w;
+    all += w;
+    turn = vec2(turn.x - turn.y, turn.x + turn.y) * 0.70710678;
+  }
+  return sum / all;
+}
+
+void main(void) {
+  vec4 base = texture2D(textureSampler, vUV);
+  vec3 color = base.rgb;
+  if (base.a >= ${PAINT_FROM.toFixed(5)} && paint.z > 0.0) color = mix(color, film(painted(color)), paint.z);
+  gl_FragColor = vec4(color, ${keepMarks ? "base.a" : "1.0"});
+}
+`;
