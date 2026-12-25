@@ -29,10 +29,10 @@ export interface ArmSpot {
 
 /** Down the forearm from the elbow: how far, and how thick a bare one is there and one in a loose sleeve pressed to the body (m). */
 const FORE_SPOTS = [
-  { at: 0.95, bare: +(process.env.F3 ?? 0.015), loose: 0.026 },
-  { at: 0.6, bare: +(process.env.F2 ?? 0.018), loose: 0.032 },
-  { at: 0.25, bare: +(process.env.F1 ?? 0.022), loose: 0.036 },
-  { at: 0, bare: +(process.env.F0 ?? 0.014), loose: 0.024 },
+  { at: 0.95, bare: +(process.env.F3 ?? 0.015), loose: 0.022 },
+  { at: 0.6, bare: +(process.env.F2 ?? 0.018), loose: 0.027 },
+  { at: 0.25, bare: +(process.env.F1 ?? 0.022), loose: 0.031 },
+  { at: 0, bare: +(process.env.F0 ?? 0.014), loose: 0.02 },
 ] as const;
 
 /** An arm of the file hung straight down from its shoulder (m); out from the body, down and ahead. */

@@ -179,11 +179,11 @@ const wristOf = (meshes: readonly AbstractMesh[], by: ArmBones): Vector3 | null 
   return hand ? Matrix.Invert(hand.getAbsoluteInverseBindMatrix()).getTranslation() : null;
 };
 
-/** How loose the sleeve is, by the mean of how far in from the forearm's middle it hangs: 1.4 cm close to the arm, 3.4 and more a hoodie's. */
+/** How loose the sleeve is, by the mean of how far in from the forearm's middle it hangs: 1.4 cm close to the arm, 2.5 and more a jacket's or a hoodie's. */
 const looseOf = ({ points }: HungArm, elbow: number, fore: Vector3): number => {
   const inner = points.filter((q) => !q.hand && q.p.y > elbow && q.p.y < elbow + fore.y).map((q) => ((q.p.y - elbow) / fore.y) * fore.x - q.p.x);
   const mean = inner.reduce((a, b) => a + b, 0) / (inner.length || 1);
-  return Math.min(1, Math.max(0, (mean - 0.014) / 0.02));
+  return Math.min(1, Math.max(0, (mean - 0.014) / 0.011));
 };
 
 /** The arm's bones, the left one's as it hangs. */

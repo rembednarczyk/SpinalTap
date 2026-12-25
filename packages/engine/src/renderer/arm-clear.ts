@@ -22,9 +22,9 @@ const EASE = 8;
 const [OUT, BACK] = [E("ATAK", 18), E("WROC", 4)];
 
 /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off. */
-const ROOM = { fore: E("ROOMA", 0), hand: E("ROOMH", 0.008) } as const;
+const ROOM = { fore: E("ROOMA", 0.003), hand: E("ROOMH", 0.014) } as const;
 /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
-const [LEAST_OUT, MOST_OUT, MOST_BACK] = [E("LEAST", 0.05), 0.4, E("MOSTB", 0.32)];
+const [LEAST_OUT, MOST_OUT, MOST_BACK] = [E("LEAST", 0.05), 0.4, E("MOSTB", 0.22)];
 /** Steps towards where it hangs in a frame, and for an arm first seen. */
 const [STEPS, FIRST_STEPS] = [E("STEPS", 2), 12];
 /** An arm hangs from here to here on: how far down its way from the shoulder to the fingertips goes. */
@@ -44,10 +44,10 @@ const thickOf = (room: BodyRoom, i: number): number => (i < HAND_SPOTS ? HAND_TH
 const [LEG_FROM, LEG_FULL] = [-0.03, 0.08];
 /** A thigh's own way out counts from its joint down; over it, less by this much for each metre. */
 const OVER_JOINT = 3;
-/** How much of the thighs' way aside a skirt goes. */
-const SWAYS = 0.6;
 /** Each thigh's turn undone, and the mean of the two undone: a skirt goes with both, trousers each with its own. */
-const [left, right, both] = [new Quaternion(), new Quaternion(), new Quaternion()];
+const [left, right, skirts] = [new Quaternion(), new Quaternion(), [new Quaternion(), new Quaternion()] as const];
+/** How much of a skirt's side goes with the thigh of that side, the rest with the other. */
+const NEARER = E("NEARER", 0.85);
 const [leg, other, back] = [new Vector3(), new Vector3(), new Quaternion()];
 
 const readTurn = (n: CharacterRig["armL"], out: Quaternion): Quaternion =>
@@ -61,7 +61,10 @@ const setTurn = (n: CharacterRig["armL"], q: Quaternion): void => {
 export const readLegs = (rig: CharacterRig): void => {
   readTurn(rig.legL, left).conjugateInPlace();
   readTurn(rig.legR, right).conjugateInPlace();
-  both.set(left.x + right.x, left.y + right.y, (left.z + right.z) * SWAYS, left.w + right.w).normalize();
+  for (const [skirt, near, far] of [[skirts[0], left, right], [skirts[1], right, left]] as const) {
+    const k = NEARER;
+    skirt.set(near.x * k + far.x * (1 - k), near.y * k + far.y * (1 - k), near.z * k + far.z * (1 - k), near.w * k + far.w * (1 - k)).normalize();
+  }
 };
 
 /** How far a point is from what goes with a thigh whose turn `undo` undoes about its joint `hipX` aside and `hipY` down, `t` of the way. */
@@ -79,7 +82,7 @@ const byLeg = (room: BodyRoom, p: Vector3, hipX: number, hipY: number, undo: Qua
 /** How far a point of the arm (from the shoulders' middle: aside, down, ahead) is from the body as it stands now, and the way out of it (up is up). */
 export const distanceOf = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number => {
   // Of the trunk; under the hips, of the skirt.
-  const trunk = byLeg(room, p, 0, hipY, both, Math.min(1, Math.max(0, (p.y - hipY - LEG_FROM) / (LEG_FULL - LEG_FROM))), out);
+  const trunk = byLeg(room, p, 0, hipY, skirts[side], Math.min(1, Math.max(0, (p.y - hipY - LEG_FROM) / (LEG_FULL - LEG_FROM))), out);
   // A thigh does not reach out to a wide skirt.
   if (room.flare > 0.5) return trunk;
   const thigh = side === 0 ? rig.legL : rig.legR;
@@ -130,8 +133,12 @@ const readArm = ({ rig, side }: Side): void => {
 };
 
 /** How much further out a spot of the thickness `thick` at `p` from the shoulder has to be (m), and the way there (`away`). */
-const lackOf = ({ rig, room, hipY, side, sign, build, down, ahead }: Side, p: Vector3, thick: number): number =>
-  thick - distanceOf(room, rig, hipY, side, at.set(room.arm.shoulder * sign + p.x / build, down - p.y, ahead + p.z / build), away) * build;
+const lackOf = ({ rig, room, hipY, side, sign, build, down, ahead }: Side, p: Vector3, thick: number): number => {
+  // A bent back took the shoulders off the hips, not off the chest.
+  const bent = Math.min(1, Math.max(0, -p.y / hipY));
+  at.set(room.arm.shoulder * sign + p.x / build, down * bent - p.y, ahead * bent + p.z / build);
+  return thick - distanceOf(room, rig, hipY, side, at, away) * build;
+};
 
 const eased = (t: number): number => {
   const c = Math.min(1, Math.max(0, t));
