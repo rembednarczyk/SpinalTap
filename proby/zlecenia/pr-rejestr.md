@@ -1,11 +1,9 @@
-Rejestry i decyzje z 24.12 po południu i wieczorem. Tylko dokumentacja.
+Zmiany wyłącznie w dokumentacji: decyzje i rejestry z 24. i 25.12.
 
-- **Poziom referencji (ADR-0143):** nowe przebiegi obrazu dozwolone z pomiarem i lżejszą wersją na telefon, nowy etap P1d (farba, kolor, światło neonów, barwna mgła), wzorcowy fragment ulicy od kliniki do Neon Koi przed Bramą Krakowską i resztą miasta, ostrzejsza bramka zgodności z wizją.
-- **Karta wizji** (`docs/plany/karta-wizji.md`): kadry, wymiary, barwy i wzory z kodu próby, z których biorą liczby następne zlecenia.
-- **Etap P3b-2:** głębia okien nadbudów i gęste kurtyny neonów (G-2089, G-2086).
-- **Rejestr glitchy:** nowe wpisy G-2085 do G-2090, archiwum po #2071 i #2073.
-
-Nie dotyczy kodu gry.
+- **ADR-0143:** ściany z malunkiem w karcie wizji; mrok w mieście (P1b) wchodzi dopiero po poprawie kałuż, chmur w deszczu, konturu postaci i czytelności drzwi; zamiast progu „światło 8–12% kadru” wymagane są widoczne wyspy światła na każdej ulicy.
+- **ADR-0132:** nowy etap E3f (materiały i luźne części ubrań), E3e scalone (#2077), kolory stroju Moriego.
+- **ADR-0086 i 0132:** płaszcze mogą wrócić na postaciach z generatora, z ruchomymi połami i po próbie obejrzanej przez użytkownika.
+- **Rejestr:** G-2091, reflektor drona zostaje w scenie po ukryciu dronów.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
