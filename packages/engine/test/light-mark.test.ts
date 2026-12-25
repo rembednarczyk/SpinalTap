@@ -2,6 +2,7 @@ import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Constants, type Mesh, RawTexture, Scene, type StandardMaterial, Vector3 } from "../src/babylon";
 import { LightMark, MARK_BLEND } from "../src/npr/light-mark";
+import { PAINT_MARK } from "../src/npr/paint-look";
 import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
 import { MAP_SIGNS_FRAGMENT, MapSignMaterial } from "../src/renderer/mapcity/map-signs";
 import { buildNeon } from "../src/renderer/props";
@@ -57,6 +58,15 @@ describe("the lights' mark on the signs", () => {
     const of = glslProgram(`float tubeOf(float kind) { return ${tube}; }`, [], {});
     // The kinds as the shader tells them apart: 3 is a tube.
     expect([0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15].map((k) => of.call("tubeOf", [k]).value)).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
+    // Letters and boards tell the brush to leave them (ADR-0143 P1d-1), the light in the air and on the street does not.
+    const [airy, mark] = [/float airy = (.*);/.exec(inked)![1]!, /gl_FragColor\.a = (.*);/.exec(inked)![1]!];
+    const left = glslProgram(`float left(float kind, float a) { float tube = tubeOf(kind); float airy = ${airy}; return 1.0 - (${mark}); } float tubeOf(float kind) { return ${tube}; }`);
+    const world = (kind: number, a = 0.5) => left.call("left", [kind, a]).value as number;
+    for (const kind of [0, 1, 2, 5, 6, 7, 10, 11, 12, 13, 14]) expect(world(kind), String(kind)).toBeCloseTo(PAINT_MARK.clean, 4);
+    for (const kind of [4, 8, 9, 15]) expect(world(kind), String(kind)).toBe(1);
+    expect(world(3)).toBe(0);
+    // Where a board gives no light of its own there is only the wall.
+    expect([world(2, 0.019), world(2, 0.021)]).toEqual([1, expect.closeTo(PAINT_MARK.clean, 4)]);
     // It is taken after the near-only kinds have lost their offset.
     expect(inked.indexOf("float tube")).toBeGreaterThan(inked.indexOf("kind -="));
   });

@@ -6,7 +6,7 @@ import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import { markThroughAdditive } from "../../npr/light-mark";
 import { DUSK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
-import { OUTLINE_MARK } from "../../npr/paint-look";
+import { PAINT_MARK } from "../../npr/paint-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, NEAR_ONLY } from "./sign-plan";
@@ -238,7 +238,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
 #ifdef PAINTED_INK
   // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive). Letters say it to
   // the brush alone (ADR-0143 P1d-1), or it would run them into the wall; to the ink they are the wall they hang on.
-  gl_FragColor.a = max(tube, ${(1 - OUTLINE_MARK).toFixed(5)} * step(0.02, a) * (1.0 - airy));
+  gl_FragColor.a = max(tube, ${(1 - PAINT_MARK.clean).toFixed(5)} * step(0.02, a) * (1.0 - airy));
 #endif
 }
 `;

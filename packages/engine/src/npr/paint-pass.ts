@@ -1,6 +1,6 @@
 import { type Camera, GeometryBufferRenderer, type Material, PostProcess, type Scene, ShaderStore, Constants, outlinePixelShader } from "../babylon";
 import type { CityLook } from "./city-look";
-import { OUTLINE_MARK, PAINT, paintFragment, paintScale } from "./paint-look";
+import { PAINT, PAINT_MARK, paintFragment, paintScale } from "./paint-look";
 import type { RenderQuality } from "./quality";
 
 export interface PaintOptions {
@@ -42,10 +42,10 @@ export const paintPassFor = (scene: Scene, camera: Camera, options: PaintOptions
 
 const END = "#define CUSTOM_FRAGMENT_MAIN_END";
 /**
- * The characters' hull outline (Babylon's own program) with `OUTLINE_MARK` in its alpha, so the brush does not smear it over
+ * The characters' hull outline (Babylon's own program) with `PAINT_MARK.clean` in its alpha, so the brush does not smear it over
  * the wall. It draws without blending; the scanner's fill is the same program with blending and an alpha under 1, left alone.
  */
-export const outlineProgram = (own: string): string => own.replace(END, `if (gl_FragColor.a >= 1.0) gl_FragColor.a = ${OUTLINE_MARK.toFixed(5)};\n${END}`);
+export const outlineProgram = (own: string): string => own.replace(END, `if (gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.clean.toFixed(5)};\n${END}`);
 const markOutlines = (): void => {
   ShaderStore.ShadersStore[outlinePixelShader.name] = outlineProgram(outlinePixelShader.shader);
 };

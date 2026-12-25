@@ -9,11 +9,15 @@ import type { RenderQuality } from "./quality";
  * characters, their weapons, the signs and the lights are not, and do not run into what is.
  */
 
-/** Alpha down to which nothing is painted. The world is 1; the outlines of the characters are `OUTLINE_MARK`, for the ink still the world. */
-export const PAINT_FROM = 254.5 / 255;
-/** The mark of a character's hull outline: over `INK_READ.world`, so the ink sees what it saw, and under `PAINT_FROM`. */
-export const OUTLINE_MARK = 252 / 255;
-if (OUTLINE_MARK <= INK_READ.world) throw new Error("an outline would read as a character to the ink");
+/**
+ * The marks for the brush alone, all over `INK_READ.world`: to the ink they are the world, as they were. `clean` nothing is
+ * painted (the characters' outlines, the letters), `thin` a little (the panes with their rooms and frames, the far towers with
+ * their windows, as in the vision); the world is 1. Under `clean` lie the ink's own marks, and nothing of theirs is painted.
+ */
+export const PAINT_MARK = { clean: 252 / 255, thin: 254 / 255 } as const;
+/** Alpha from which a pixel is painted thinly, and from which in full: half a step of the target under the marks. */
+export const PAINT_FROM = { thin: 253.5 / 255, full: 254.5 / 255 } as const;
+if (PAINT_MARK.clean <= INK_READ.world) throw new Error("an outline would read as a character to the ink");
 
 export const PAINT = {
   /** Eighths of a turn: one sector each. */
@@ -24,6 +28,9 @@ export const PAINT = {
     medium: { taps: 4, radius: 2.6 },
     low: { taps: 2, radius: 2.6 },
   },
+  /** How much of the paint a thin place takes, and the radius left where there is next to none of it. */
+  thin: 0.25,
+  least: 0.6,
   /** Metres from which the radius falls, to which, and what is left of it there. */
   far: [60, 300, 0.62],
   /**
@@ -31,7 +38,7 @@ export const PAINT = {
    * the screen's own values, which move 3.96 times as fast at the brightness of the vision's pictures: 1800 / 3.96².
    */
   edge: 115,
-} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; far: readonly number[]; edge: number };
+} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number };
 
 /** The vision's scale of the brush: 1.4 at 1280 x 720, by the narrow side when the picture stands upright. */
 export const paintScale = (width: number, height: number): number => Math.max(0.55, (Math.min(width, height * 1.4) / 720) * (height > width ? 0.95 : 1));
@@ -62,8 +69,9 @@ uniform sampler2D textureSampler;
 ${depth ? "uniform sampler2D depthSampler;\n" : ""}/** xy: the brush's radius in the picture, z: how much of the paint there is. */
 uniform vec3 paint;
 ${FILM_GLSL}
-vec3 painted(vec3 own) {
-  vec2 reach = paint.xy;
+/** The dab a pixel lies in, much = how much of it the pixel takes. */
+vec3 painted(vec3 own, float much) {
+  vec2 reach = paint.xy * mix(${f(PAINT.least)}, 1.0, much);
 ${
   depth
     ? `  float d = texture2D(depthSampler, vUV).r;
@@ -82,7 +90,7 @@ ${
 ${paintTaps(PAINT.tiers[quality].taps)
   .map(
     ([x, y]) => `    t = texture2D(textureSampler, vUV + vec2(${f(x)} * turn.x - ${f(y)} * turn.y, ${f(x)} * turn.y + ${f(y)} * turn.x) * reach);
-    on = step(${PAINT_FROM.toFixed(5)}, t.a);
+    on = step(${PAINT_FROM.thin.toFixed(5)}, t.a);
     m += t.rgb * on;
     s += t.rgb * t.rgb * on;
     n += on;
@@ -95,13 +103,13 @@ ${paintTaps(PAINT.tiers[quality].taps)
     all += w;
     turn = vec2(turn.x - turn.y, turn.x + turn.y) * 0.70710678;
   }
-  return sum / all;
+  return mix(own, sum / all, much);
 }
 
 void main(void) {
   vec4 base = texture2D(textureSampler, vUV);
   vec3 color = base.rgb;
-  if (base.a >= ${PAINT_FROM.toFixed(5)} && paint.z > 0.0) color = mix(color, film(painted(color)), paint.z);
+  if (base.a >= ${PAINT_FROM.thin.toFixed(5)} && paint.z > 0.0) color = mix(color, film(painted(color, base.a < ${PAINT_FROM.full.toFixed(5)} ? ${f(PAINT.thin)} : 1.0)), paint.z);
   gl_FragColor = vec4(color, ${keepMarks ? "base.a" : "1.0"});
 }
 `;

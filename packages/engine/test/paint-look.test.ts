@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filmed } from "../src/npr/film-curve";
-import { OUTLINE_MARK, PAINT, PAINT_FROM, type PaintProgram, paintFragment, paintScale, paintTaps } from "../src/npr/paint-look";
+import { PAINT, PAINT_FROM, PAINT_MARK, type PaintProgram, paintFragment, paintScale, paintTaps } from "../src/npr/paint-look";
 import { INK_MARK, PAINTED_INK_GLSL } from "../src/npr/painted-ink";
 import type { RenderQuality } from "../src/npr/quality";
 import { type GlslProgram, type Value, glslProgram } from "./glsl-functions";
@@ -72,19 +72,35 @@ describe("what the brush does not touch", () => {
   const own: Pixel = [0.31, 0.22, 0.4, 0];
   const marked = (alpha: number): Picture => (x, y) => (x === 0 && y === 0 ? [own[0], own[1], own[2], alpha] : [0.8, 0.8, 0.8, 1]);
 
-  it.each([["a character", INK_MARK.figure], ["a door", INK_MARK.firm], ["a light", INK_MARK.glow], ["an outline", OUTLINE_MARK], ["the edge of an outline before the world", 254 / 255]])("%s keeps its own colour to the bit", (_name, alpha) => {
+  it.each([["a character", INK_MARK.figure], ["a door", INK_MARK.firm], ["a light", INK_MARK.glow], ["an outline", PAINT_MARK.clean], ["the step over it", 253 / 255]])("%s keeps its own colour to the bit", (_name, alpha) => {
     const { out, looks } = paint(marked(alpha));
     expect(out).toEqual([own[0], own[1], own[2], alpha]);
     expect(looks).toBe(1);
   });
 
   it("the world beside them is painted, and takes nothing of them", () => {
-    expect(PAINT_FROM).toBeLessThan(1);
-    expect(paint(marked(1)).looks).toBeGreaterThan(1);
+    for (const alpha of [1, PAINT_MARK.thin]) expect(paint(marked(alpha)).looks).toBeGreaterThan(1);
     const beside = (alpha: number): Picture => (x) => (x >= 2 ? [0.42, 0.3, 0.3, alpha] : [0.4, 0.3, 0.3, 1]);
     near(paint(beside(INK_MARK.figure)).out, film(0.4, 0.3, 0.3));
-    near(paint(beside(254 / 255)).out, film(0.4, 0.3, 0.3));
-    expect(paint(beside(1)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.003);
+    near(paint(beside(PAINT_MARK.clean)).out, film(0.4, 0.3, 0.3));
+    for (const alpha of [1, PAINT_MARK.thin]) expect(paint(beside(alpha)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.003);
+  });
+
+  it("a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour", () => {
+    // A dark bar a pixel wide, as a window's frame is.
+    const bar = (alpha: number): Picture => (x) => (x === 0 ? [0.1, 0.1, 0.1, alpha] : [0.5, 0.5, 0.5, alpha]);
+    const [frame, pane] = [film(0.1)[0] as number, film(0.5)[0] as number];
+    const gone = (alpha: number) => ((paint(bar(alpha)).out[0] as number) - frame) / (pane - frame);
+    expect(gone(PAINT_MARK.thin)).toBeLessThan(0.3);
+    expect(gone(1)).toBeGreaterThan(2 * gone(PAINT_MARK.thin));
+    near(paint(() => [0.3, 0.25, 0.4, PAINT_MARK.thin]).out, film(0.3, 0.25, 0.4));
+    const reach = (alpha: number) => paint(() => [0.4, 0.3, 0.2, alpha]).reach / REACH;
+    expect(reach(PAINT_MARK.thin)).toBeCloseTo(PAINT.least + (1 - PAINT.least) * PAINT.thin, 3);
+    expect(reach(1)).toBeCloseTo(1, 3);
+    // The marks are whole steps of the target; what is read lies half a step under each.
+    expect([PAINT_MARK.clean, PAINT_MARK.thin].map((m) => m * 255)).toEqual([252, 254]);
+    expect(PAINT_FROM.thin * 255).toBeCloseTo(253.5, 6);
+    expect(PAINT_FROM.full * 255).toBeCloseTo(254.5, 6);
   });
 
   it("the scanner's picture, as far as the scanner is on", () => {
@@ -99,10 +115,10 @@ describe("what the brush does not touch", () => {
     expect(paint(marked(INK_MARK.figure), { keepMarks: false }).out[3]).toBe(1);
   });
 
-  it("an outline reads to the ink as the world did, alone and mixed with anything by the multisampling", () => {
+  it("its own marks read to the ink as the world did, alone and mixed with anything by the multisampling", () => {
     const ink = glslProgram(PAINTED_INK_GLSL);
     const kind = (alpha: number) => ink.call("inkKind", [Math.round(alpha * 255) / 255]).value;
-    for (const other of [1, INK_MARK.figure, INK_MARK.firm, INK_MARK.glow]) for (const share of [0.25, 0.5, 0.75, 1]) expect(kind(OUTLINE_MARK * share + other * (1 - share)), `${other} ${share}`).toBe(kind(share + other * (1 - share)));
+    for (const mark of [PAINT_MARK.clean, PAINT_MARK.thin]) for (const other of [1, INK_MARK.figure, INK_MARK.firm, INK_MARK.glow]) for (const share of [0.25, 0.5, 0.75, 1]) expect(kind(mark * share + other * (1 - share)), `${mark} ${other} ${share}`).toBe(kind(share + other * (1 - share)));
   });
 });
 

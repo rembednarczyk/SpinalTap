@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { Constants, type PostProcess, RawTexture, ShaderStore } from "../src/babylon";
+import { Constants, type PostProcess, RawTexture, type ShaderMaterial, ShaderStore } from "../src/babylon";
 import { TODAY_LOOK, marksScene } from "../src/npr/city-look";
 import { filmedHex } from "../src/npr/film-curve";
 import { inkLightOf } from "../src/npr/line-art";
-import { OUTLINE_MARK, PAINT, paintScale } from "../src/npr/paint-look";
+import { PAINT, PAINT_MARK, paintScale } from "../src/npr/paint-look";
 import { KEEP_BLEND, outlineProgram } from "../src/npr/paint-pass";
 import { PAINTED_INK } from "../src/npr/painted-ink";
 import type { RenderQuality } from "../src/npr/quality";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
+import { MapLook } from "../src/renderer/mapcity/map-look";
+import { TOWER_FRAGMENT } from "../src/renderer/mapcity/skyline-shader";
+import { wallMeta } from "../src/renderer/mapcity/facade-frame";
 import type { ScreenFx } from "../src/renderer/screen-fx";
 import type { Stage } from "../src/renderer/stage";
 import { nullRenderer } from "./fixtures/null-renderer";
+import { preprocess } from "./glsl-functions";
+import { toonPixel } from "./toon-pixel";
 
 /** Where the paint (ADR-0143 P1d-1, `?look=farba`) stands among the passes, and what it is told, without a browser. */
 
@@ -98,10 +103,35 @@ describe("the marks the paint goes by", () => {
   it("are on a character's outline and not on the scanner's fill, which is blended by its alpha", () => {
     const own = "gl_FragColor=color;\n#define CUSTOM_FRAGMENT_MAIN_END\n}";
     const text = outlineProgram(own);
-    expect(text).toContain(`if (gl_FragColor.a >= 1.0) gl_FragColor.a = ${OUTLINE_MARK.toFixed(5)};`);
-    expect(text.indexOf("gl_FragColor=color")).toBeLessThan(text.indexOf(OUTLINE_MARK.toFixed(5)));
+    expect(text).toContain(`if (gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.clean.toFixed(5)};`);
+    expect(text.indexOf("gl_FragColor=color")).toBeLessThan(text.indexOf(PAINT_MARK.clean.toFixed(5)));
     made(PAINT_ONLY);
-    expect(ShaderStore.ShadersStore["outlinePixelShader"]).toContain(OUTLINE_MARK.toFixed(5));
+    expect(ShaderStore.ShadersStore["outlinePixelShader"]).toContain(PAINT_MARK.clean.toFixed(5));
+  });
+
+  it("say of a pane that the brush goes over it lightly, and of the wall round it nothing", () => {
+    // Along a row of homes at the height of their windows, the eye 6 m off.
+    const row = (defines: readonly string[]) => Array.from({ length: 40 }, (_, i) => toonPixel({ defines: ["FACADE", ...defines], with: { vUV: [i * 0.3, 5.6], vUV2: wallMeta(3.2, 3, 1, 0.41), vWorldPos: [i * 0.3, 5.6, 0], cameraPosition: [i * 0.3, 5.6, 6] } })[3]);
+    const marks = row([PAINTED_INK]);
+    expect(new Set(marks)).toEqual(new Set([1, Number(PAINT_MARK.thin.toFixed(5))]));
+    // A window of 1.2 m or so to 3 m of the wall.
+    expect(marks.filter((m) => m !== 1).length / marks.length).toBeGreaterThan(0.25);
+    expect(marks.filter((m) => m === 1).length / marks.length).toBeGreaterThan(0.25);
+    expect(new Set(row([]))).toEqual(new Set([1]));
+  });
+
+  it("say the same of the far towers, with the paint alone", () => {
+    const towers = (look?: RendererOptions["look"]) => {
+      const { materials, stage } = made(look);
+      new MapLook({ scene: stage.scene, materials, quality: "medium" });
+      return (stage.scene.getMaterialByName("map-skyline") as ShaderMaterial).options.defines;
+    };
+    expect(towers(PAINT_ONLY)).toContain(PAINTED_INK);
+    expect(towers({ ...FULL, paint: false })).not.toContain(PAINTED_INK);
+    expect(towers()).not.toContain(PAINTED_INK);
+    const last = (defines: readonly string[]) => preprocess(TOWER_FRAGMENT, defines).split("\n").filter((l) => /gl_FragColor/.test(l)).map((l) => l.trim());
+    expect(last([])).toEqual(["gl_FragColor = vec4(col, 1.0);"]);
+    expect(last([PAINTED_INK])).toEqual(["gl_FragColor = vec4(col, 1.0);", `gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};`]);
   });
 
   it("stay under a character's see-through layers, with the paint alone", () => {
