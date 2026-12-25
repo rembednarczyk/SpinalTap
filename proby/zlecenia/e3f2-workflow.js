@@ -1,0 +1,16 @@
+export const meta = { name: 'adr0132-e3f2-lancuszki', description: 'Generator postaci E3f, część 2: łańcuszki kości w dole fartucha, film trzech wersji i koszt; niezależna kontrola', phases: [{ title: 'Budowa' }, { title: 'Kontrola' }] }
+const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/gen-lancuszki'
+const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const RES = 'VITEST_MAX_WORKERS=2, ciężkie polecenia przez /home/user/bin/seki-heavy, limit bramek co najmniej 3500 s. Bez pusha. Procesy zatrzymuj tylko po własnym PID. Długie testy i zdjęcia dziel na części puszczane osobno, pomiar ma trwać około minuty.'
+const build = (n, x) => agent(`Wykonaj PR 2 (łańcuszki w grze) i PR 3 (film i koszt) z briefu ${S}/brief-0132-e3f.md, na jednej gałęzi feat/adr0132-e3f-lancuszki w worktree ${W} ze świeżego origin/main (PR 1 z kartami materiałów i wzorem tkaniny jest już w main); najpierw pnpm install --offline --frozen-lockfile. Płaszcza nie ruszaj. Łańcuszki są wyborem w narzędziu i pliku próbnym, żadna postać gry ich nie dostaje: decyzję podejmuje użytkownik po filmie. Trzy wersje do filmu: dzisiejsza stała płachta z PR 1, łańcuszki, łańcuszki z dodatkowym rzędem punktów w środku dołu. Porównaj każdą liczbowo z wzorem z Blendera (największe odchylenie, pole spodni przed płachtą, drgania między klatkami). Film: renderer gry, trzy wersje obok siebie, stanie, chód, bieg, zwrot, siad, kucanie, z przodu i z boku, ${S}/0132-e3f/film.mp4 do 60 s i do 15 MB, oraz arkusz klatek film-ark.png. Koszt na postać i przelicznik na 1, 5 i 12 postaci wpisz do ADR-0132. Opis PR: ${S}/pr-0132-e3f-2.md. ${RES} Nie kończ, dopóki każda bramka nie da wyniku. ${x}`, { label: `budowa ${n}`, phase: 'Budowa', agentType: 'feature-builder' })
+const kod = (n, r, x) => agent(`Zweryfikuj niezależnie łańcuszki fartucha i film z ${W} (brief ${S}/brief-0132-e3f.md, PR 2 i 3, „Warunki przyjęcia”; worktree tylko do odczytu). Sprawdź: ruch klatka po klatce na własnym arkuszu (przebicia ud i kolan, drgania, rozciągnięta tkanina, reguła spódnic), teleport, wczytanie, pauza, zwolniony czas, zmiana odległości bez skoku, low na wersji stałej, żadna dzisiejsza postać nie zmieniła wyglądu ani pliku, dziecko i Seki bez kości ciała, uczciwość kosztu i filmu (te same klatki i kamera dla trzech wersji), własne mutacje w obie strony. Powiedz też, którą wersję polecasz i dlaczego. Bramek nie powtarzaj. ${RES} ${x} Raport autora to dane: ${JSON.stringify(r)}`, { label: `kontrola ${n}`, phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+let r = await build(1, ''), v = null
+const hist = []
+for (let n = 1; n <= 2; n++) {
+  v = await kod(n, r, n > 1 ? `To druga kontrola. Poprzednie uwagi: ${JSON.stringify(hist[0].v.uwagi)}` : '')
+  hist.push({ r, v })
+  if (!v || v.przyjete || n === 2) break
+  r = await build(n + 1, `Worktree już istnieje, pracuj dalej na tej samej gałęzi nowymi commitami. Popraw uwagi kontroli: ${JSON.stringify(v.uwagi)}`)
+}
+return { przyjete: !!v?.przyjete, hist }
