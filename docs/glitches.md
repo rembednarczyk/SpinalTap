@@ -6221,7 +6221,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: później
 - Pakiet właściciela: sim
 
-### G-2103 Na telefonie co kilkanaście klatek jedna trwa trzy odświeżenia (p95 52 ms), choć procesor ma zapas
+### G-2103 Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms), choć procesor ma zapas
 - Ważność: S3 · Zasięg: Rynek 20:00, high, telefon użytkownika (Mali-G925), pomiar 25.12
 - Opis: Po odchudzaniu procesor zajmuje 19,9 ms, a klatka 30,6 ms i p95 52 ms (przed: 26,5, 29,5 i 41). Średnia pasuje do dwóch odświeżeń po 16,2 ms, p95 do trzech. Podejrzani: karta albo GpuPacer, który opuszcza całe odświeżenie. Bez kreski i bufora geometrii p95 37 ms. Rozstrzyga etap 0b planu docs/plany/odchudzanie-miasta.md.
 - Status: potwierdzone
