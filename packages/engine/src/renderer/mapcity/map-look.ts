@@ -30,9 +30,9 @@ export class MapLook {
   private daylight = 0;
 
   constructor(private readonly deps: MapLookDeps) {
-    this.signs = new MapSignMaterial(deps.scene, deps.signAtlas, deps.quality === "low" ? 512 : 1024, deps.materials.cityLook.ink);
+    this.signs = new MapSignMaterial(deps.scene, deps.signAtlas, deps.quality === "low" ? 512 : 1024, deps.materials.cityLook.ink, deps.materials.cityLook.dusk);
     this.water = new MapWaterMaterial(deps.scene);
-    this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality), deps.materials.cityLook.towers);
+    this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality), deps.materials.cityLook.towers, deps.materials.dusk);
   }
 
   /** The water's ripples and the signs' hum, after the look of a new lighting rig. */
@@ -43,6 +43,7 @@ export class MapLook {
       this.water.setLook(rig, this.daylight);
       this.signs.setDaylight(this.daylight, rig.fogDensity);
       this.skyline.setLook(rig, this.daylight);
+      this.deps.materials.dusk.applyNeon(this.signs.material);
     }
     if (!frozen) {
       this.water.update(dt);

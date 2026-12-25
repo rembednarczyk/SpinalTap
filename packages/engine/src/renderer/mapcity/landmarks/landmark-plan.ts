@@ -61,7 +61,8 @@ export const landmarkFrame = (f: FacadeFrame, landmark: LandmarkPart): LandmarkF
 };
 
 /** The frame, as a landmark's when the building has a recipe. */
-export const withLandmark = (f: FacadeFrame, landmark: LandmarkPart | null): FacadeFrame => (landmark ? landmarkFrame(f, landmark) : f);
+export const withLandmark = (f: FacadeFrame, landmark: LandmarkPart | null, lit = false): FacadeFrame =>
+  landmark ? { ...landmarkFrame(f, landmark), ...(lit ? { lit } : {}) } : f;
 
 export const isLandmarkFrame = (f: FacadeFrame): f is LandmarkFrame => "landmark" in f;
 

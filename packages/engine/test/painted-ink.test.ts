@@ -15,20 +15,22 @@ interface Spot {
   readonly n: V3;
   /** What the scene's alpha says of it (`INK_MARK`); the world where absent. */
   readonly mark?: number;
+  /** How bright the scene is there; black where absent. */
+  readonly lit?: number;
 }
 const EYEWARD: V3 = [0, 0, -1];
 const UP: V3 = [0, 1, 0];
 /** The picture under the pass: depth and normal at a pixel, one pixel to a unit of vUV. */
 let picture: (x: number, y: number) => Spot = () => ({ d: 10, n: EYEWARD });
 const at = (uv: Value): Spot => picture(Math.round((uv as number[])[0]!), Math.round((uv as number[])[1]!));
-const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], { depthAt: (uv) => at(uv!).d, normalAt: (uv) => [...at(uv!).n], markAt: (uv) => at(uv!).mark ?? 1 });
+const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], { depthAt: (uv) => at(uv!).d, normalAt: (uv) => [...at(uv!).n], markAt: (uv) => at(uv!).mark ?? 1, sceneAt: (uv) => Array.from({ length: 3 }, () => at(uv!).lit ?? 0) });
 const f = (name: string, ...args: Value[]): number => glsl.call(name, args).value as number;
 
 const INK_COLOR = [0.02, 0.02, 0.05];
 const AIR = [0.3, 0.2, 0.5];
 const globals = (x: number, y: number, air = 0): Record<string, Value> => ({
   texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], inkSide: [0, 1, 0], vUV: [x, y], inkEye: [0, 0, 0], inkMiddle: [0, 0, 1], inkAcross: [1e-6, 0, 0], inkUp: [0, 1e-6, 0],
-  inkColor: INK_COLOR, inkStrength: 1, airColor: AIR, airDensity: air,
+  inkColor: INK_COLOR, inkStrength: 1, airColor: AIR, airDensity: air, inkRim: [0, 0, 0, 0],
 });
 /** The line's strength at a pixel for a line of this weight. */
 const line = (x: number, y: number, weight: number): number => {
@@ -458,12 +460,12 @@ describe("the painted ink (ADR-0143)", () => {
       const camera = { getViewMatrix: () => view, getProjectionMatrix: () => lens } as unknown as Camera;
       const u: Record<string, Vector3> = {};
       const colours: string[] = [];
-      new PaintedInk(camera, () => NIGHT_RIG).apply({ setVector3: (k, v) => (u[k] = v.clone()), setColor3: (k, c) => colours.push(`${k} ${c.toHexString().toLowerCase()}`), setFloat: (k, v) => colours.push(`${k} ${v}`) });
+      new PaintedInk(camera, { rig: () => NIGHT_RIG, rim: () => [0.5, 0.25, 0.125, 0.75] }).apply({ setFloat4: (k, ...v) => colours.push(`${k} ${v.join(" ")}`), setVector3: (k, v) => (u[k] = v.clone()), setColor3: (k, c) => colours.push(`${k} ${c.toHexString().toLowerCase()}`), setFloat: (k, v) => colours.push(`${k} ${v}`) });
       const seen = Vector3.TransformCoordinates(point, view);
       const on = Vector3.TransformCoordinates(seen, lens);
       const back = u["inkEye"]!.add(u["inkMiddle"]!.add(u["inkAcross"]!.scale(on.x)).add(u["inkUp"]!.scale(on.y)).scale(seen.z));
       expect(Vector3.Distance(back, point)).toBeLessThan(1e-4);
-      expect(colours).toEqual([`airColor ${NIGHT_RIG.fogColor.toLowerCase()}`, `airDensity ${NIGHT_RIG.fogDensity}`]);
+      expect(colours).toEqual(["inkRim 0.5 0.25 0.125 0.75", `airColor ${NIGHT_RIG.fogColor.toLowerCase()}`, `airDensity ${NIGHT_RIG.fogDensity}`]);
     }
   });
 });
