@@ -143,6 +143,12 @@ describe("a wall by the light in the dusk", () => {
     }
   });
 
+  it("loses a little more of the sun than of the sky's light by day", () => {
+    const left = (light: ToonPixel["with"]) => { const { now, today } = both(["FACADE"], { ...wall(1, 0.05, STREET), duskNow: DAY, ...light }); return luma(now) / luma(today); };
+    expect(left({ sunColor: [0.6, 0.6, 0.6], ambientColor: [0, 0, 0] })).toBeCloseTo(0.625, 2);
+    expect(left({ sunColor: [0, 0, 0], ambientColor: [0.6, 0.6, 0.6] })).toBeCloseTo(0.652, 2);
+  });
+
   /** The wall over fifteen metres of a house's front, on average, with the shops below (style 9) or homes (1). */
   const over = (style: number, y: number, dusk = NIGHT) => {
     const row = Array.from({ length: 30 }, (_, i) => luma(pixel(["FACADE", DUSK], { ...wall(style, i / 2, y), duskNow: dusk })));
@@ -155,6 +161,11 @@ describe("a wall by the light in the dusk", () => {
     expect(over(9, 4.3)).toBeLessThan(0.37);
     expect(over(9, 4.3)).toBeGreaterThan(1.6 * over(1, 4.3));
     expect(over(9, 11.1)).toBeCloseTo(over(1, 11.1), 2);
+    // By day the shops throw none, and it never lies on a ledge that looks up.
+    const at = (style: number, w: ToonPixel["with"]) => luma(pixel(["FACADE", DUSK], { ...wall(style, 6, 4.3), duskNow: NIGHT, ...w }));
+    const ledge = { vNormal: [0, 1, 0], cameraPosition: [6, 6, 5] };
+    expect(at(9, {})).toBeGreaterThan(1.5 * at(1, {}));
+    for (const w of [{ selfLit: 0.5 }, ledge]) expect(at(9, w)).toBeCloseTo(at(1, w), 9);
     // Under a roof the wall out in the street has today's glow at its foot, and none of the shops'.
     const seen = both(["FACADE"], { ...wall(9, 6, 4.3), duskNow: [0, 0, 0, 0] });
     expect(luma(seen.now)).toBeCloseTo(luma(seen.today), 9);
@@ -163,9 +174,9 @@ describe("a wall by the light in the dusk", () => {
 
 describe("the panes in the dusk", () => {
   /** The panes of a row of homes, the eye 6 m off. */
-  const panes = (defines: readonly string[], w: ToonPixel["with"], homes = 60) => Array.from({ length: homes }, (_, c) => {
-    const at = [c * 3 + 1.2, 5.6];
-    return pixel(defines, { vUV: at, vUV2: wallMeta(3.2, 3, 1, 0.41), vWorldPos: [at[0]!, 5.6, 0], cameraPosition: [at[0]!, 5.6, 6], ...w });
+  const panes = (defines: readonly string[], w: ToonPixel["with"], homes = 60, y = 5.6) => Array.from({ length: homes }, (_, c) => {
+    const at = [c * 3 + 1.2, y];
+    return pixel(defines, { vUV: at, vUV2: wallMeta(3.2, 3, 1, 0.41), vWorldPos: [at[0]!, y, 0], cameraPosition: [at[0]!, y, 6], ...w });
   });
 
   it("are dark holes by day but for the lit ones", () => {
@@ -187,15 +198,40 @@ describe("the panes in the dusk", () => {
   });
 
   it.each([["painted on them", []], ["behind them", [ROOMS]]] as const)("have no failing lamps from afar in the rooms %s", (_, how) => {
-    const moved = (dist: number) => {
+    /** How far the lamps dip between two moments, seen from `dist`: of each home. */
+    const dips = (dist: number) => {
       const row = (at: number) => Array.from({ length: 300 }, (_, c) => { const x = c * 3 + 1.2; return luma(pixel(["FACADE", ...how, DUSK], { duskNow: [1, 0, 1, at], vUV: [x, 5.6], vUV2: wallMeta(3.2, 3, 1, 0.41), vWorldPos: [x, 5.6, 0], cameraPosition: [x, 5.6, dist] })); });
       const [first, later] = [row(0.8), row(2.3)];
-      return first.filter((l, i) => Math.abs(l - later[i]!) > 0.004).length;
+      return first.map((l, i) => Math.abs(l - later[i]!)).filter((d) => d > 0.004);
     };
+    const [near, half, far] = [dips(30), dips(50), dips(70)];
     // Two or three homes of 300 from over the street; a pane is a pixel from 70 m, and a wall of them would sparkle.
-    expect(moved(30)).toBeGreaterThan(0);
-    expect(moved(30)).toBeLessThan(8);
-    expect(moved(70)).toBe(0);
+    expect(near.length).toBeGreaterThan(0);
+    expect(near.length).toBeLessThan(8);
+    expect(Math.max(...half) / Math.max(...near)).toBeGreaterThan(0.25);
+    expect(Math.max(...half) / Math.max(...near)).toBeLessThan(0.75);
+    expect(far).toEqual([]);
+  });
+
+  it.each([["painted on them", []], ["behind them", [ROOMS]]] as const)("have other curtains on every floor and in every house in the rooms %s", (_, how) => {
+    /** Of each home: whether its curtains are drawn, `null` with no light in it. */
+    const drawn = (y: number, seed: number) => {
+      const [now, today] = [1, 0].map((dusk) => Array.from({ length: 200 }, (_, c) => { const x = c * 3 + 1.2; return luma(pixel(["FACADE", ...how, DUSK], { duskNow: [dusk, 0, 0, 0], vUV: [x, y], vUV2: wallMeta(3.2, 3, 1, seed), vWorldPos: [x, y, 0], cameraPosition: [x, y, 6] })); }));
+      return now!.map((l, c) => { const left = l / today![c]!; return today![c]! < 0.2 || left < 0.2 ? null : left < 0.6; });
+    };
+    const home = drawn(5.6, 0.41);
+    for (const other of [drawn(8.8, 0.41), drawn(5.6, 0.7)]) {
+      const lit = home.map((h, c) => [h, other[c]!]).filter(([a, b]) => a !== null && b !== null);
+      expect(lit.length).toBeGreaterThan(8);
+      expect(lit.filter(([a, b]) => a !== b).length).toBeGreaterThan(1);
+    }
+  });
+
+  it("leave the shop fronts their steady light: the failing lamps are the homes'", () => {
+    const fronts = (at: number) => panes(["FACADE", ROOMS, DUSK], { duskNow: [1, 0, 1, at], vUV2: wallMeta(3.2, 3, 9, 0.41) }, 300, 1.8).map(luma);
+    const first = fronts(0.8);
+    expect(first.filter((l) => l > 0.3).length).toBeGreaterThan(50);
+    expect(fronts(2.3)).toEqual(first);
   });
 });
 
