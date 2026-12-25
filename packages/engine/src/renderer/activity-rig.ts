@@ -1,4 +1,5 @@
 import type { ActivityJoints } from "./activity-poses";
+import { HAND_LONG, armLean, leanLacking } from "./arm-room";
 import { crouchOffset } from "./character-animation";
 import type { CharacterRig } from "./character-rig";
 
@@ -15,6 +16,18 @@ export const plantedOffset = (rig: CharacterRig, j: ActivityJoints): { y: number
   const knee = (j.kneeL + j.kneeR) / 2;
   const pose = crouchOffset(rig, thigh, knee, j.lean);
   return { y: pose.y - rest.y, z: pose.z - rest.z };
+};
+
+/**
+ * How much further an arm of the pose leans out (radians) for the figure's clothes, as far as it hangs: the poses
+ * are for bare hips (G-2011). None over a lap: the hands of a seated figure rest on it.
+ */
+const hangingLean = (rig: CharacterRig, armX: number, aside: number, elbow: number, legX: number): number => {
+  // Down the arm and the forearm bent ahead, leant aside, then swung about x (`poseParts` in `crowd-pose.ts` turns them alike).
+  const [along, bent] = [1 + (1 + HAND_LONG) * Math.cos(elbow), -(1 + HAND_LONG) * Math.sin(elbow)];
+  const down = along * Math.cos(aside);
+  const y = -down * Math.cos(armX) - bent * Math.sin(armX);
+  return leanLacking(along * Math.sin(aside), y, bent * Math.cos(armX) - down * Math.sin(armX), armLean(rig, 0)) * Math.max(0, Math.cos(legX));
 };
 
 /**
@@ -36,12 +49,12 @@ export const applyActivityPose = (rig: CharacterRig, j: ActivityJoints, w: numbe
   // A hand holding an umbrella keeps holding it up (ADR-0041), and one on a long gun's fore-end stays there.
   if (!rig.leftHold && !(armed && rig.grip)) {
     rig.armL.rotation.x = mix(rig.armL.rotation.x, j.armLX - j.lean);
-    rig.armL.rotation.z = mix(rig.armL.rotation.z, j.armLZ);
+    rig.armL.rotation.z = mix(rig.armL.rotation.z, j.armLZ - hangingLean(rig, j.armLX, -j.armLZ, j.elbowL, j.legLX));
     rig.elbowL.rotation.x = mix(rig.elbowL.rotation.x, j.elbowL);
   }
   if (!armed) {
     rig.armR.rotation.x = mix(rig.armR.rotation.x, j.armRX - j.lean);
-    rig.armR.rotation.z = mix(rig.armR.rotation.z, j.armRZ);
+    rig.armR.rotation.z = mix(rig.armR.rotation.z, j.armRZ + hangingLean(rig, j.armRX, j.armRZ, j.elbowR, j.legRX));
     rig.elbowR.rotation.x = mix(rig.elbowR.rotation.x, j.elbowR);
   }
   // Legs are relative to the leaning body, like the walk's.

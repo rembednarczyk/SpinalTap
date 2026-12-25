@@ -45,8 +45,8 @@ const PIT_ASSIST: DrivingAssist = "off";
 
 /**
  * The world's pace over a unit's PIT (G-1828): the world's steps it has lived at step `t` are `scale * t - offset`, at the
- * pace `scale` (`worldTimeScale`) since it last changed. Its 20 s wait goes by them; its turn into her goes by the steps,
- * as the cars' bodies do (`driveCar` at the step's whole time).
+ * pace `scale` (`worldTimeScale`) since it last changed. Its turn into her and its 20 s wait both go by them, as the unit's
+ * body does (`carPace`, G-1863): slowed, the turn takes more steps and turns the unit by the same angle.
  */
 export interface PitPace {
   readonly scale: number;
@@ -70,15 +70,9 @@ export const pitOf = (flags: readonly string[], id: EntityId): { flag: string; s
   return scale === undefined || offset === undefined ? { flag, since: since! } : { flag, since: since!, pace: { scale, offset } };
 };
 
-/**
- * Where a unit's PIT is, `seconds` of steps after it started and `lived` of the world's time: turning into her, waiting
- * out its 20 s, or free to start one.
- */
-export const pitPhaseIn = (seconds: number, lived: number): "steer" | "wait" | "free" =>
-  lived >= PIT_EVERY ? "free" : seconds < PIT_STEER ? "steer" : "wait";
-
-/** The phase at the world's own pace, `seconds` after it started. */
-export const pitPhase = (seconds: number | null): "steer" | "wait" | "free" => (seconds === null ? "free" : pitPhaseIn(seconds, seconds));
+/** Where a unit's PIT is, `lived` seconds of the world's time after it started: turning into her, waiting out its 20 s, or free to start one (null: none begun). */
+export const pitPhase = (lived: number | null): "steer" | "wait" | "free" =>
+  lived === null || lived >= PIT_EVERY ? "free" : lived < PIT_STEER ? "steer" : "wait";
 
 /** Her rear axle along her body from its centre (m, behind it): the rear wheels', or on repulsors the rear pods'. */
 export const rearAxleOf = (model: VehicleModel): number => {
@@ -151,11 +145,16 @@ const clearAhead = (ctx: SimContext, her: CarState): boolean => {
   return !worldGround(ctx).solidIn!(pitLane(her), driveModeOf(her).groundUnder(her), roofOf(her.model));
 };
 
-/** The unit's driver into her car: the wheel full over to her side, the throttle full. Positive steer turns left. */
-export const pitInput = (unit: CarState, her: CarState): DriveInput => {
+/**
+ * The unit's driver into her car: the wheel full over to her side, the throttle full. Positive steer turns left. Its turn
+ * begun (`turning`), the wheel stays over as it is (`controls`, saved with the car): with the world slowed she is far ahead
+ * by the turn's end and off the unit's other side, and read anew it steered back (18° turned at 0.3 of the pace, not 27°).
+ */
+export const pitInput = (unit: CarState, her: CarState, turning = false): DriveInput => {
   const { r } = axesOf(unit);
   const lat = (her.pos.x - unit.pos.x) * r.x + (her.pos.z - unit.pos.z) * r.z;
-  return { throttle: PIT_THROTTLE, brake: 0, steer: lat < 0 ? 1 : -1, handbrake: false };
+  const steer = turning && unit.controls.steer !== 0 ? Math.sign(unit.controls.steer) : lat < 0 ? 1 : -1;
+  return { throttle: PIT_THROTTLE, brake: 0, steer, handbrake: false };
 };
 
 /** Tessen hunting her at the wheel at level 3 in contact, and unit `u` one of the hunt's on its way, its crew in. */
@@ -201,7 +200,7 @@ const pacedPit = (ctx: SimContext, id: EntityId, scale: number): { flag: string;
 export const stepPit = (ctx: SimContext, u: PoliceUnit): ReturnType<typeof pitPhase> => {
   const scale = worldTimeScale(ctx);
   const pit = pacedPit(ctx, u.id, scale);
-  const phase = pit ? pitPhaseIn((ctx.tick - pit.since) * ctx.dt, (pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt) : "free";
+  const phase = pitPhase(pit && (pit.pace.scale * ctx.tick - pit.pace.offset) * ctx.dt);
   if (pit && phase === "free") lowerFlag(ctx, pit.flag);
   delete u.assist;
   if (phase === "wait") return phase;
@@ -211,7 +210,7 @@ export const stepPit = (ctx: SimContext, u: PoliceUnit): ReturnType<typeof pitPh
     if (!pitReady(ctx, u, cars.body, cars.her)) return phase;
     raiseFlag(ctx, pitFlag(u.id, ctx.tick, scale === 1 ? undefined : { scale, offset: scale * ctx.tick }));
   }
-  u.input = pitInput(cars.body.car, cars.her.car);
+  u.input = pitInput(cars.body.car, cars.her.car, phase === "steer");
   u.assist = PIT_ASSIST;
   return "steer";
 };

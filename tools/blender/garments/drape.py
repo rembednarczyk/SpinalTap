@@ -2,8 +2,10 @@
 
 `hung` lets the sheet down in a few steps, a kneel, a seat and upright (`STEPS`) as cloth: held at the belt, its threads keep their length, it falls, lies on
 the trousers and holds to them where it lies. `learnt` then looks for the one set of weights and the one shape at rest that bring the sheet nearest to all
-of those, above all out of the trousers.
+of those, above all out of the trousers. What the cloth is comes from its card (`sukno`).
 """
+from collections import namedtuple
+
 import numpy as np
 from scipy import sparse
 
@@ -14,16 +16,24 @@ STEPS = (*(s for a, b, c, d, e in HALF for s in ((a, b, c, d, e), (b, a, c, e, d
 # degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one; a bow, a walk, three moments of a run, a kneel, a seat, upright
 COUNTS = np.array([1.0] * 12 + [12, 6]) / 24
 # how much each step counts: a sheet that lies on a lap is held by both thighs alike, one in a stride by neither; without the last its hem has a tooth of 3 cm in one who stands upright
-STAGES, ROUNDS, FALL = 10, 12, .0012  # the way into a step, the rounds in each part of it, metres a round the cloth falls
-GRIP, LIES = .5, .006  # the share of its slide a place that lies on the trousers is taken back, or the sheet runs down between the thighs and its hem has a tooth of 6 cm; metres over its room at which it still lies
+STAGES, ROUNDS = 10, 12  # the way into a step, and the rounds in each part of it
+LIES = .006  # metres over its room at which a place of the sheet still lies on the trousers
+WEIGHT, SUPPLE = 3, 10  # micrometres a round the cloth falls for each g/m2, and the bending rigidity (uNm) at which it may fold to half: chosen so that canvas hangs as in E3e
+Sukno = namedtuple('Sukno', 'fall grip stiff')
+# metres a round the cloth falls; the share of its slide a place that lies on the trousers is taken back (its friction), or the sheet runs down between the thighs and its hem has
+# a tooth of 6 cm; of the way between two points two threads apart what is left when the sheet folds there
 BONES = 'J_Bip_C_Hips', 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg', 'J_Bip_L_LowerLeg', 'J_Bip_R_LowerLeg'
 FELLOW = [0, 2, 1, 4, 3]  # the bone of the other side
-STIFF = .95  # of the way between two points two threads apart that is left when the sheet folds there
 CLOSE = .05  # metres under the surface from which a falling point is still put out of the trousers
 LEARN, TRIES = 100, 12  # how many times the trousers' surface is asked anew, and the steps of the search each time
 OUT, EVEN, BEND, STAY, STILL = 2000, 1.0, 3, (.05, 3, .05), 3
 # what counts beside the way to the place the cloth hung in: sunk into the trousers, uneven weights, folds the cloth had not, the shape at rest moved along x, y, z (its hem stays level) and moved unevenly
 DEEP = .09  # metres under the surface to which `learnt` pushes a place out
+
+
+def sukno(card):
+    """How the cloth of a material's card falls, holds and folds here."""
+    return Sukno(card['ciezar_g_m2'] * WEIGHT / 1e6, card['tarcie'], card['zgiecie_uNm'] / (card['zgiecie_uNm'] + SUPPLE))
 
 
 def turned(degrees, axis):
@@ -68,7 +78,7 @@ def threads(p, t):
 
 
 def folds(a, p):
-    """(pairs of points two threads apart, their distance): canvas does not fold tighter than `STIFF` of it."""
+    """(pairs of points two threads apart, their distance): cloth does not fold tighter than `Sukno.stiff` of it."""
     near = [set() for _ in p]
     for i, j in a.tolist():
         near[i].add(j)
@@ -77,7 +87,7 @@ def folds(a, p):
     return b, np.linalg.norm(p[b[:, 0]] - p[b[:, 1]], axis=1)
 
 
-def hung(p, t, w, free, under, at, names, step, room):
+def hung(p, t, w, free, under, at, names, step, room, cloth):
     """Where the sheet lies in a step; `free`: 0 at the points held as their weights `w` say, 1 where it hangs; `under` = (points, triangles, weights)."""
     a, long = threads(p, t)
     b, wide = folds(a, p)
@@ -101,26 +111,26 @@ def hung(p, t, w, free, under, at, names, step, room):
         start = x = held + free * (x - held)
         last, before = held, body
         for _ in range(ROUNDS):
-            x = x - free * [0, FALL, 0]
+            x = x - free * [0, cloth.fall, 0]
             for _ in range(4):
                 x = drawn(x, a, lambda far: far - long, 2.4 / count)
-                x = drawn(x, b, lambda far: np.minimum(far - STIFF * wide, 0), 1.2 / crowd)
+                x = drawn(x, b, lambda far: np.minimum(far - cloth.stiff * wide, 0), 1.2 / crowd)
             _, _, _, n, far = over(x, body, under[1])
             sunk = np.maximum(room - far, 0)
             sunk[sunk > CLOSE + room] = 0
             slid = x - start
             slid -= n * (slid * n).sum(1)[:, None]
-            x = x + free * (n * sunk[:, None] - GRIP * slid * (sunk > 0)[:, None])
+            x = x + free * (n * sunk[:, None] - cloth.grip * slid * (sunk > 0)[:, None])
     return x
 
 
-def learnt(p, t, w, free, under, at, names, room, other, steps=STEPS, counts=COUNTS):
+def learnt(p, t, w, free, under, at, names, room, cloth, other, steps=STEPS, counts=COUNTS):
     """(points, weights) of the sheet that lies nearest to where it hung in each of the `steps` and `room` metres off the trousers, its points and the middles
-    of its edges and triangles alike; found by going down the slope (Adam) of a sum of squares. `other`: the number of each point's fellow on the other side: both sides learn alike."""
+    of its edges and triangles alike; found by going down the slope (Adam) of a sum of squares. `cloth`: `Sukno`; `other`: the number of each point's fellow on the other side: both sides learn alike."""
     own = [names.index(n) for n in BONES]
     poses = [bones(at, names, s) for s in steps]
     bodies = [moved(under[0], under[2], pose)[0] for pose in poses]
-    goal = [hung(p, t, w, free, under, at, names, s, room) for s in steps]
+    goal = [hung(p, t, w, free, under, at, names, s, room, cloth) for s in steps]
     held = [moved(p, w, pose)[0] for pose in poses]
     a, count = threads(p, t)[0], len(p)
     part = lambda k: sparse.csr_matrix((np.full(k.size, 1 / k.shape[1]), (np.repeat(np.arange(len(k)), k.shape[1]), k.ravel())), (len(k), count))
