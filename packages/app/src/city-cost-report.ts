@@ -121,6 +121,7 @@ const entry = (all: readonly CostWindow[], against: number | "refresh" | null, t
   const beats = all.flatMap((w) => (w.beats ? [w.beats] : []));
   const gpu = all.flatMap((w) => w.gpu ?? []);
   const sameScene = within(first.calls, told.bases.map((w) => w.calls)) && within(first.triangles, told.bases.map((w) => w.triangles));
+  const images = [...new Set(all.map((w) => w.image))].filter((image) => image !== told.image);
   const pace = all.flatMap((w) => w.pace ?? []);
   return t("cityCost.entry", {
     name: `${first.name ?? partName(first.variant, t)}${all.length > 1 ? ` ×${all.length}` : ""}`,
@@ -138,7 +139,7 @@ const entry = (all: readonly CostWindow[], against: number | "refresh" | null, t
     pace: pace.length === 0 ? "" : t("cityCost.pace", { ms: range(pace, 2) }),
     scene: sameScene ? "" : t("cityCost.scene", { calls: of((w) => w.calls, 0), triangles: `${of((w) => w.triangles / 1000, 0)}k` }),
     count: of((w) => w.count, 0),
-    image: first.image === told.image ? "" : t("cityCost.otherImage", { image: first.image }),
+    image: images.length === 0 ? "" : t("cityCost.otherImage", { image: images.join(" / ") }),
   });
 };
 

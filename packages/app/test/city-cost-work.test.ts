@@ -128,6 +128,11 @@ describe("the line to copy of a whole run", () => {
     expect(line.length).toBeLessThan(1950);
   });
 
+  it("tells of a base drawn in another size: a phone's address bar came back on the way", () => {
+    const line = costLine({ run: "city", quality: "high", screen: "", card: "", gpuTime: false }, [window("base", 30), window("base", 33, { image: "1833x896" })], { count: 0, long: [] }, t);
+    expect(line.split(" | ")[1]).toMatch(/^baza ×2 30\.0 \/ 33\.0, .*, obraz 1833x896$/);
+  });
+
   it("names what a part draws only where the bases drew something else", () => {
     const calls = [364, 360, 362, 359, 364, 365, 368];
     const windows = calls.map((n, i) => window((["base", "shadow", "ink", "post", "far", "wet", "base"] as const)[i]!, 30, { calls: n, triangles: 5_000_000 + (i === 4 ? 9_000 : i * 1000) }));
