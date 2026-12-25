@@ -1,8 +1,7 @@
-Zmiany wyłącznie w dokumentacji: decyzje i rejestry z 25.12.
+Dwa nowe wpisy rejestru glitchy:
 
-- **Odchudzanie miasta** (`docs/plany/odchudzanie-miasta.md`): etap 5 odchudzania zmierzony i odrzucony, bo zmienia wygląd konturów, a oszczędza ok. 0,3 ms na klatkę.
-- **Archiwum:** G-2011 (dłonie w ubraniu, #2080) i G-1863 (radiowozy w zwolnionym czasie, #2081).
-- **Rejestr:** G-2092–G-2098, ręce w ogłuszeniu, skoku, tłumie, sprincie, ranach i po przebraniu; G-2099, blokada policyjna bez skali czasu; G-2100, wzór opadania fartucha wchodzi w spodnie.
+- G-2101: plama światła lampy na Wodopojnej (466, 232) ucięta prostą krawędzią w poprzek ulicy.
+- G-2102: auto rzucone przez Seki po długim zwolnieniu czasu jedzie dalej niż bez zwolnienia, na później (ADR-0136 etap 5), z listą brakujących testów.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
