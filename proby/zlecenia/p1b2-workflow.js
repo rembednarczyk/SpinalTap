@@ -18,5 +18,5 @@ const kontrola = (r, x) => agent(`Sprawdź niezależnie poprawki etapu P1b „mr
 const zle = (v) => !v || !v.przyjete || Object.values(v.oceny).some(n => n < 7)
 let r = await fix(''), v = await kontrola(r, '')
 const hist = [v]
-if (zle(v)) { r = await fix(`Praca nad poprawkami już istnieje w nowych commitach. Kontrola: ${JSON.stringify(v)}. Popraw nowymi commitami.`); v = await kontrola(r, `Poprzednie uwagi: ${JSON.stringify(v)}.`); hist.push(v) }
+if (zle(v)) { r = await fix(`Praca nad poprawkami już istnieje w nowych commitach. Kontrola: ${JSON.stringify(v)}. Popraw nowymi commitami.`); v = await kontrola(r, `Poprzednie uwagi: ${JSON.stringify(v)}. UWAGA: o 12:37 kontener uruchomił się ponownie i przerwał poprzednie podejście do tego samego zadania. Pliki na dysku zostały, procesy nie. Nie rób od nowa tego, co jest gotowe. Jedna przeglądarka naraz, także gdy porównujesz dwie wersje (dwie serie równolegle mogły zabić maszynę); na dysku jest 4,7 GB. Kadry i wyniki poprzedniej kontroli są w ${S}/v3-p1b, ${S}/v2-p1b i ${S}/pm/mrok-ocena; była na etapie własnych mutacji, dwie przechodziły (ustal w jej plikach które i czy zmieniają obraz). Dokończ i wydaj werdykt.`); hist.push(v) }
 return { r, hist }
