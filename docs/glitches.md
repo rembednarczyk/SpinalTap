@@ -5861,6 +5861,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Ocena G-2017 (23.12): u nieprzytomnego Kaito czubki palców i kciuka wchodzą pod podłogę, tak samo jak przed zmianą palców.
 - Przyczyna i naprawa (24.12): odchylenie rąk miało odwrócony znak, a wisząca prosto ręka schodzi z barku 11 cm od osi w spódnicę szeroką na 14-24 cm. Kąt liczony raz na plik z ramion i ubrania (arm-room.ts). Dłoń w ubraniu w chodzie i biegu 66-175 mm, po zmianie 0; przedramię 46-130 mm, po zmianie najwyżej 4 (bluza Kurosawy).
 - Poprawka po kontroli (25.12): ten sam znak miało sięganie do kabury (dłoń do 111 mm w brzuchu) i tabela czynności bez klipu (`idle`, dłonie 21-142 mm w ciele); skok z pistoletem trzymanym nisko dawał 30 mm w udzie. Wszystkie po zmianie 0 mm. Zostaje: krok w bok 9-38 mm, ranny, torba, siad w luźnym rękawie.
+- Druga kontrola (25.12): kąt rąk w czynnościach z klipem i w staniu ma teraz test z obu stron. Kąt liczy się z pliku postaci, bez ubrań zakładanych przez gracza: w kurtce Hebi dłoń do 28 mm (na main 174), więc przy szerszych ubraniach z ADR-0132 trzeba go przeliczać po przebraniu. Zostaje też: ranny w staniu do 70 mm, chód w kucki do 34, palenie (przedramię Kurosawy 51), sprint z przodu z ręką odchyloną na zewnątrz.
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci
