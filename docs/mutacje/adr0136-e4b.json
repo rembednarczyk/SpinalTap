@@ -1,0 +1,360 @@
+{
+  "opis": "ADR-0136 etap 4b: zderzenia z prędkości widocznych, koniec zwolnienia, luki testów z kontroli 4a",
+  "testy": [
+    "packages/sim/test/crash-pace.test.ts",
+    "packages/sim/test/crash-pace-traffic.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "para zawsze w czasie własnym",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "const own = pa === pb && a.car.rammed === undefined && b.car.rammed === undefined;",
+      "zamiana": "const own = true;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "para świata zawsze w prędkościach widocznych",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "const own = pa === pb && a.car.rammed === undefined && b.car.rammed === undefined;",
+      "zamiana": "const own = false;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uderzone a w czasie własnym",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": " && a.car.rammed === undefined && b",
+      "zamiana": " && b",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uderzone b w czasie własnym",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": " && b.car.rammed === undefined;",
+      "zamiana": ";",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prędkość punktu bez tempa",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "scale(add(s.car.vel, cross(s.car.ang, r)), s.pace)",
+      "zamiana": "add(s.car.vel, cross(s.car.ang, r))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zmiana prędkości nieoddana w czasie auta",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "scale(scale(p, 1 / s.mass), 1 / s.pace)",
+      "zamiana": "scale(p, 1 / s.mass)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zmiana obrotu nieoddana w czasie auta",
+      "plik": "packages/sim/src/world/vehicle/car-pair.ts",
+      "tekst": "scale(spin(s, cross(r, p)), 1 / s.pace)",
+      "zamiana": "spin(s, cross(r, p))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uderzone nie zaznaczone",
+      "plik": "packages/sim/src/world/vehicle/rammed.ts",
+      "tekst": "if (pace < 1) car.rammed = pace;\n};\n\n/** What",
+      "zamiana": "void pace;\n};\n\n/** What",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "bez oddania na koniec zwolnienia",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "for (const e of cars) settle(e.car, paceOf(e.id));",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "oddanie także przy niższym tempie",
+      "plik": "packages/sim/src/world/vehicle/rammed.ts",
+      "tekst": "|| pace <= car.rammed",
+      "zamiana": "|| pace === car.rammed",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "oddanie bez obrotu",
+      "plik": "packages/sim/src/world/vehicle/rammed.ts",
+      "tekst": "  car.ang = scale(car.ang, k);\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "oddanie bez kół",
+      "plik": "packages/sim/src/world/vehicle/rammed.ts",
+      "tekst": "  for (const w of car.wheels) w.omega *= k;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zapis z prędkością własną",
+      "plik": "packages/sim/src/world/vehicle/saved-cars.ts",
+      "tekst": "const motion = unslowed(c);",
+      "zamiana": "const motion = c;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ściana z prędkości własnej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "collideSolids(ctx, e.car) * counts",
+      "zamiana": "collideSolids(ctx, e.car)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ściana zawsze z widocznej",
+      "plik": "packages/sim/src/world/vehicle/rammed.ts",
+      "tekst": "(car.rammed === undefined ? 1 : pace)",
+      "zamiana": "pace",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts",
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch: uderzone z prędkości własnej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "collideTraffic(ctx, e.car, e.id, counts)",
+      "zamiana": "collideTraffic(ctx, e.car, e.id)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch: energia uderzonego bez tempa",
+      "plik": "packages/sim/src/world/vehicle/world-car.ts",
+      "tekst": "const energy = counts * counts;",
+      "zamiana": "const energy = 1;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch bez tempa świata",
+      "plik": "packages/sim/src/world/vehicle/world-car.ts",
+      "tekst": "st.v * pace * dot(",
+      "zamiana": "st.v * dot(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tempo świata także dla aut świata",
+      "plik": "packages/sim/src/world/vehicle/car-pace.ts",
+      "tekst": "(ctx.session.driving === id ? worldTimeScale(ctx) : 1)",
+      "zamiana": "worldTimeScale(ctx)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "własna prędkość czynu z całego zbliżania",
+      "plik": "packages/sim/src/world/vehicle/world-car.ts",
+      "tekst": "own: speed - theirs * counts",
+      "zamiana": "own: speed",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pieszy bez tempa świata",
+      "plik": "packages/sim/src/world/vehicle/world-car.ts",
+      "tekst": "(car.vel.z - bv.z * pace)",
+      "zamiana": "(car.vel.z - bv.z)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "RAM_SPEED niżej",
+      "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "export const RAM_SPEED = 4;",
+      "zamiana": "export const RAM_SPEED = 2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "RAM_SPEED wyżej",
+      "plik": "packages/sim/src/world/vehicle/police-ram.ts",
+      "tekst": "export const RAM_SPEED = 4;",
+      "zamiana": "export const RAM_SPEED = 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HIT_SPEED niżej",
+      "plik": "packages/sim/src/world/vehicle/damage.ts",
+      "tekst": "export const HIT_SPEED = 2.5;",
+      "zamiana": "export const HIT_SPEED = 1.25;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HIT_SPEED wyżej",
+      "plik": "packages/sim/src/world/vehicle/damage.ts",
+      "tekst": "export const HIT_SPEED = 2.5;",
+      "zamiana": "export const HIT_SPEED = 7.5;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "TAP_SPEED niżej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "const TAP_SPEED = 0.8;",
+      "zamiana": "const TAP_SPEED = 0.4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "TAP_SPEED wyżej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "const TAP_SPEED = 0.8;",
+      "zamiana": "const TAP_SPEED = 2.4;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "RUN_OVER niżej",
+      "plik": "packages/sim/src/world/vehicle/strike.ts",
+      "tekst": "export const RUN_OVER = 4;",
+      "zamiana": "export const RUN_OVER = 2;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "RUN_OVER wyżej",
+      "plik": "packages/sim/src/world/vehicle/strike.ts",
+      "tekst": "export const RUN_OVER = 4;",
+      "zamiana": "export const RUN_OVER = 12;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-traffic.test.ts"
+      ]
+    },
+    {
+      "nazwa": "podjazd do PIT: pieszy w czasie świata",
+      "plik": "packages/sim/src/world/police-pit-approach.ts",
+      "tekst": "vx: v.x * pace, vz: v.z * pace",
+      "zamiana": "vx: v.x, vz: v.z",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przeszkoda: auto świata podwójnie",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "...inWorldTime(ctx, realVelocity(ctx, c as UnitCar))",
+      "zamiana": "...inWorldTime(ctx, { x: c.car.vel.x, z: c.car.vel.z })",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przeszkoda: ruch uliczny podwójnie",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "vx: tx * v.vehicle.v, vz: tz * v.vehicle.v",
+      "zamiana": "...inWorldTime(ctx, { x: tx * v.vehicle.v, z: tz * v.vehicle.v })",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ]
+    },
+    {
+      "nazwa": "przeszkoda: pieszy podwójnie",
+      "plik": "packages/sim/src/systems/police-stages.ts",
+      "tekst": "...(b.player ? inWorldTime(ctx, v) : { vx: v.x, vz: v.z })",
+      "zamiana": "...inWorldTime(ctx, v)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/police-world-time.test.ts"
+      ]
+    },
+    {
+      "nazwa": "lokalizator w czasie świata",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "runLocator(e.car, ctx.dt);",
+      "zamiana": "runLocator(e.car, dt);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ruch uliczny: droga hamowania jej auta w czasie świata",
+      "plik": "packages/sim/src/systems/traffic-player-cars.ts",
+      "tekst": "Math.max(0, c.car.vel.x * pose.tx + c.car.vel.z * pose.tz)",
+      "zamiana": "Math.max(0, (c.car.vel.x * pose.tx + c.car.vel.z * pose.tz) / Math.min(ctx.input.scan ? 0.6 : 1, ctx.state.domain.ability.activeTime > 0 ? 0.3 : 1))",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/car-pace.test.ts"
+      ]
+    }
+  ]
+}
