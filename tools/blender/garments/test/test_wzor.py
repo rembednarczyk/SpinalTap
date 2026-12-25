@@ -80,6 +80,7 @@ class Measures(unittest.TestCase):
             for cuts in (wzor.CUTS, 20):
                 with self.subTest(x0=x0, x1=x1, cuts=cuts):
                     self.assertAlmostEqual(garmentcheck.within(*flag(x0, x1), BOX, SIDES, cuts), cm2, delta=.6 * (x1 - x0) * 5000 / cuts)
+                    self.assertAlmostEqual(garmentcheck.within(*flag(x0, x1), BOX, SIDES[:, ::-1], cuts), cm2, delta=.6 * (x1 - x0) * 5000 / cuts)  # a body turned inside out holds as much
 
     def test_at_an_open_end_a_place_is_in_the_body_up_to_its_rim(self):
         """Trousers have no lid: before their end the body stands round less than half of a place, behind it round more."""

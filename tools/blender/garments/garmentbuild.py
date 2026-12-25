@@ -1,10 +1,11 @@
 """Garments sewn on a card's body, as a file (ADR-0132 E3e).
 
     python3 -I tools/blender/garments/garmentbuild.py --card chars/<id>/karta.json --ubrania koszula,spodnie[,fartuch] --out FILE.vrm
-        [--baza HEAD.vrm] [--polaczone] [--bez-wyciec]
+        [--baza HEAD.vrm] [--polaczone] [--bez-wyciec] [--plachta stala|lancuszki|lancuszki-rzad]
 
 Every garment is a mesh of its own, in the order of the layers from the skin; `--polaczone` writes them as one, for a crowd, with the same look.
-What nobody sees under a higher layer is left out, unless `--bez-wyciec`. Beside the file: `<name>.json` with the triangles a layer.
+What nobody sees under a higher layer is left out, unless `--bez-wyciec`. `--plachta`: how the apron's loose sheet moves (`chains.py`): with the legs as it has learnt
+(`stala`, and every figure of the game's), or on chains of bones the engine moves as cloth; those are a trial for the user to look at (E3f). Beside the file: `<name>.json` with the triangles a layer.
 The game takes nothing from here yet: the file is for the preview and the tests.
 """
 import argparse
@@ -17,6 +18,8 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..', 'characters')]
 import gcard  # noqa: E402
 import karta  # noqa: E402
 
+PLACHTY = 'stala', 'lancuszki', 'lancuszki-rzad'  # the last with a row of points more in the middle of the sheet's low end
+
 
 def asked(argv):
     """(the arguments, the body's card, what is wrong): plain Python, so a refusal needs no numpy."""
@@ -27,11 +30,14 @@ def asked(argv):
     args.add_argument('--baza')
     args.add_argument('--polaczone', action='store_true')
     args.add_argument('--bez-wyciec', action='store_true')
+    args.add_argument('--plachta', choices=PLACHTY, default=PLACHTY[0])
     a = args.parse_args(argv)
     card, elements, garments, a.materials = karta.wczytaj(a.card), gcard.read('elements'), gcard.read('garments'), gcard.read('materials')
     faults = gcard.faults(elements, garments, a.materials) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
     names = a.ubrania.split(',')
     faults += [f'ubrania {k} nie ma w bibliotece' for k in names if k not in garments]
+    if a.plachta != PLACHTY[0] and ('fartuch' not in names or a.polaczone):
+        faults.append('--plachta: łańcuszki ma tylko fartuch, w pliku z osobnymi warstwami')
     if not faults:
         a.garments = sorted((garments[k] for k in names), key=lambda g: g['warstwa'])
     return a, card, elements, faults
@@ -50,6 +56,7 @@ import apron  # noqa: E402
 import basewear  # noqa: E402
 import bodybuild  # noqa: E402
 import bodymeasure  # noqa: E402
+import chains  # noqa: E402
 import donor  # noqa: E402
 import head  # noqa: E402
 import layers  # noqa: E402
@@ -146,14 +153,17 @@ def softened(blob, body, who):
         basewear.put(blob, body.glb, body.at[name], own[here], rows)
 
 
-def added(blob, glb, elements, columns):
-    """The attributes and the indices of the elements as one primitive, their arrays at the buffer's end."""
+def added(blob, glb, elements, columns, loose=None):
+    """The attributes and the indices of the elements as one primitive, their arrays at the buffer's end; `loose`: {an element's id: (which of its points hang on
+    the chains, their weights over the new bones)}."""
     at = np.cumsum([0] + [len(e.p) for e in elements])
     bones, weights = basewear.four(np.concatenate([e.w for e in elements]))
     n = np.concatenate([e.n for e in elements])
     n = n / np.linalg.norm(n, axis=1, keepdims=True)
     rows = {'POSITION': (np.concatenate([e.p for e in elements]), '<f4', 'VEC3'), 'NORMAL': (n, '<f4', 'VEC3'),
             'TEXCOORD_0': (np.concatenate([layers.drawn(e, columns) for e in elements]), '<f4', 'VEC2'), 'JOINTS_0': (bones, '<u2', 'VEC4'), 'WEIGHTS_0': (weights, '<f4', 'VEC4')}
+    if loose:
+        rows.update(chains.eight(elements, loose, bones, weights))
     out = {k: accessor(blob, glb, np.ascontiguousarray(x.astype(kind)), width) for k, (x, kind, width) in rows.items()}
     return out, accessor(blob, glb, np.concatenate([e.t + o for e, o in zip(elements, at)]).astype('<u4').reshape(-1, 1), 'SCALAR')
 
@@ -166,7 +176,7 @@ def accessor(blob, glb, x, width):
     return len(glb.json['accessors']) - 1
 
 
-def dressed(card, garments, elements, materials, base=None, whole=False, one=False):
+def dressed(card, garments, elements, materials, base=None, whole=False, one=False, cloth=PLACHTY[0]):
     """(the file's bytes, the report) of the body in the garments, from the skin outwards."""
     glb, body, who = figure(card, base)
     sewn, worn = [], []
@@ -178,7 +188,12 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
     count = {g['klucz']: {n: len(e.t) for n, e in made.items()} for g, made in sewn}
     skins, left, said = cut_away(who, sewn, body, whole)
     said['skora']['zostalo'] = sum(map(len, left))
-    blob, tree = bytearray(glb.bin), glb.json
+    blob, tree, loose = bytearray(glb.bin), glb.json, None
+    if cloth != PLACHTY[0]:
+        apron_ = next(g for g in garments if g['klucz'] == 'fartuch')
+        entry, new, loose = chains.hung(who, sewn, [body.joints[n] for n in who.names], materials[apron_['tkanina']], cloth == PLACHTY[2])
+        chains.boned(blob, glb, bodymeasure.BODY, new, accessor)
+        tree['extras'] = {**tree.get('extras', {}), 'sheets': [entry]}
     mesh = tree['meshes'][bodymeasure.BODY]
     softened(blob, body, who)
     kind = lambda q: tree['materials'][q['material']]['name']
@@ -200,7 +215,7 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
         for k, number in materials.items():
             own = [(n, e) for g, made in inside for n, e in made.items() if of.get((g['klucz'], n), 'Tops') == k and len(e.t)]
             if own:
-                at, indices = added(blob, glb, [e for _, e in own], columns)
+                at, indices = added(blob, glb, [e for _, e in own], columns, loose if any(g['klucz'] == 'fartuch' for g, _ in inside) else None)
                 prims.append({'attributes': at, 'indices': indices, 'material': number, 'extras': {'elementy': [[n, len(e.t)] for n, e in own]}})
         tree['meshes'].append({'name': name, 'primitives': prims})
         tree['nodes'].append({'name': name, 'mesh': len(tree['meshes']) - 1, 'skin': bodymeasure.BODY})
@@ -215,7 +230,7 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
 
 def main(a, card, elements):
     try:
-        data, said = dressed(card, a.garments, elements, a.materials, a.baza, a.bez_wyciec, a.polaczone)
+        data, said = dressed(card, a.garments, elements, a.materials, a.baza, a.bez_wyciec, a.polaczone, a.plachta)
     except ValueError as fault:
         print(f'{a.card}: {fault}')
         return 1
