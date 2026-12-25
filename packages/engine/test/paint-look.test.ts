@@ -76,6 +76,21 @@ describe("the brush", () => {
     expect(share(0.16)).toBeLessThan(0.33);
     expect(share(0.3)).toBeLessThan(0.05);
   });
+
+  it("sees a step in the dark by its share of the light, between two brightnesses", () => {
+    const share = (base: number, more: number) => {
+      const [lo, hi] = [base, base * (1 + more)];
+      const got = paint((x) => (x >= 1 ? [hi, hi, hi, 1] : [lo, lo, lo, 1])).out[0] as number;
+      return (got - (film(lo)[0] as number)) / ((film(hi)[0] as number) - (film(lo)[0] as number));
+    };
+    for (const more of [0.3, 0.4, 0.7]) expect(share(0.07, more), String(more)).toBeCloseTo(share(0.1, more), 1);
+    expect(share(0.1, 0.4)).toBeLessThan(0.3);
+    expect(share(0.07, 0.7)).toBeLessThan(0.1);
+    // Over the second brightness by the plain difference, under the first by no more than there.
+    expect(share(0.25, 0.3)).toBeGreaterThan(0.1);
+    expect(share(0.25, 0.4)).toBeLessThan(0.06);
+    expect(share(0.02, 0.7)).toBeGreaterThan(0.1);
+  });
 });
 
 describe("what the brush does not touch", () => {
@@ -136,7 +151,7 @@ describe("its size and its cost", () => {
   it("holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness", () => {
     expect(PAINT).toEqual({
       sectors: 8, tiers: { high: { taps: 6, radius: 3.4 }, medium: { taps: 4, radius: 2.6 }, low: { taps: 2, radius: 2.6 } },
-      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660,
+      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.05, 0.2],
     });
   });
 

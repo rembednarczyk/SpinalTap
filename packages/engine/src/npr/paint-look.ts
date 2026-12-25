@@ -40,7 +40,12 @@ export const PAINT = {
    * dark as they are, so the same difference to the eye is that much smaller: 1800 / 3.96² * 2.4².
    */
   edge: 660,
-} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number };
+  /**
+   * From the one brightness to the other the spread counts by the square of what is missing to the second: the eye sees a
+   * step by its share of the light, and the dusk's shadows on the ground would melt where the vision's keep their edge.
+   */
+  dim: [0.05, 0.2],
+} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[] };
 
 /** The cables over the streets, unpainted as in the vision: their colour, and how near to it a mesh's colour is one (the poles' cables are 0.0096 off). */
 export const CABLE = { color: "#15161b", near: 0.0105 } as const;
@@ -105,7 +110,8 @@ ${paintTaps(PAINT.tiers[quality].taps)
   )
   .join("")}    m /= n;
     s = abs(s / n - m * m);
-    float w = max(1.0 / (1.0 + pow(${f(PAINT.edge)} * (s.r + s.g + s.b), 3.0)), 0.000001);
+    float dim = ${f(PAINT.dim[1])} / clamp((m.r + m.g + m.b) / 3.0, ${PAINT.dim.map(f).join(", ")});
+    float w = max(1.0 / (1.0 + pow(${f(PAINT.edge)} * dim * dim * (s.r + s.g + s.b), 3.0)), 0.000001);
     sum += m * w;
     all += w;
     turn = vec2(turn.x - turn.y, turn.x + turn.y) * 0.70710678;
