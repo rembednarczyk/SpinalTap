@@ -3033,12 +3033,21 @@ const FITTED = (() => {
         const len = Math.hypot(b.x - a.x, b.z - a.z);
         if (len < 1e-3) continue;
         const [tx, tz] = [(b.x - a.x) / len, (b.z - a.z) / len];
+        // The walks within reach of the stretch: a walk's nearest point lies under `w / 2` across, so with both within
+        // 26 degrees (0.9) under `w / 1.8` away.
+        const by = walks.filter(
+          (q) =>
+            Math.min(q.a.x, q.b.x) <= Math.max(a.x, b.x) + w / 1.8 &&
+            Math.max(q.a.x, q.b.x) >= Math.min(a.x, b.x) - w / 1.8 &&
+            Math.min(q.a.z, q.b.z) <= Math.max(a.z, b.z) + w / 1.8 &&
+            Math.max(q.a.z, q.b.z) >= Math.min(a.z, b.z) - w / 1.8,
+        );
         for (let s = 0; s < len; s += 2) {
           const x = a.x + tx * s;
           const z = a.z + tz * s;
           total++;
           const side = [false, false];
-          for (const q of walks) {
+          for (const q of by) {
             const dx = q.b.x - q.a.x;
             const dz = q.b.z - q.a.z;
             const ql = Math.hypot(dx, dz);
