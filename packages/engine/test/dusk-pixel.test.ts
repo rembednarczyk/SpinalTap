@@ -109,16 +109,34 @@ describe("the wet ground in the dusk", () => {
     expect(now[2]!).toBeGreaterThan(today[2]!);
   });
 
-  it("shows the lamps' streaks brighter", () => {
+  it("shows the sky in them as a sheen of the district's colour, which was grey", () => {
+    const grey = [0.6, 0.6, 0.6];
+    const lit = (look: boolean) => {
+      const over = (envStrength: number) => pixel([...GROUND, ...(look ? [DUSK] : [])], { ...puddle, duskNow: NIGHT, envStrength }, grey);
+      const [on, off] = [over(1), over(0)];
+      return [0, 1, 2].map((i) => on[i]! - off[i]!);
+    };
+    const [now, today] = [lit(true), lit(false)];
+    expect(today[0]! / today[1]!).toBeCloseTo(1, 1);
+    // The pink of the probe pixel's district: 1 to 0.54.
+    expect(now[0]! / now[1]!).toBeGreaterThan(1.25);
+    expect(now[0]! / now[1]!).toBeLessThan(1.85);
+  });
+
+  it("shows the lamps' streaks brighter, in the lamps' own colour", () => {
     const lamp = { streakLamp: [[3.3, 5, -12, 0.3]], streakColor: [[0.4, 0.3, 0.1]], streakCount: 1, envStrength: 0 };
-    let [now, today] = [0, 0];
-    for (let z = -10; z < 11; z += 0.5) {
-      const at = { ...puddle, ...lamp, vWorldPos: [3.3, 0, z] };
-      const dark = { ...at, streakCount: 0 };
-      now += luma(both(GROUND, at).now) - luma(both(GROUND, dark).now);
-      today += luma(both(GROUND, at).today) - luma(both(GROUND, dark).today);
+    const sum = (look: boolean, i: number) => {
+      let all = 0;
+      for (let z = -10; z < 11; z += 0.5) {
+        const at = { ...puddle, ...lamp, vWorldPos: [3.3, 0, z] };
+        const shown = (w: ToonPixel["with"]) => both(GROUND, w)[look ? "now" : "today"][i]!;
+        all += shown(at) - shown({ ...at, streakCount: 0 });
+      }
+      return all;
+    };
+    for (const i of [0, 1, 2]) {
+      expect(sum(false, i)).toBeGreaterThan(0);
+      expect(sum(true, i) / sum(false, i)).toBeCloseTo(DUSK_LOOK.wet.streaks, 4);
     }
-    expect(today).toBeGreaterThan(0);
-    expect(now / today).toBeCloseTo(DUSK_LOOK.wet.streaks, 1);
   });
 });
