@@ -18,8 +18,8 @@ export const FILM = {
   curve: [2.35, 0.1, 2.15, 0.72, 0.13],
   /** The share of `3x² - 2x³` over the curve. */
   s: 0.3,
-  /** In linear light: twice the brightness that counts as shadow (0.12 on the screen, 0.0095 here), and where the vision's curve crosses its input. */
-  anchor: [0.02, 0.1008],
+  /** In linear light: three times the brightness that counts as shadow (0.12 on the screen, 0.0095 here), and where the vision's curve crosses its input. */
+  anchor: [0.03, 0.1008],
   /** Brightness from which a colour keeps its own hue, and from which it is all its own. */
   hue: [0.1, 0.3],
   shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 },
@@ -57,6 +57,8 @@ export const FILM_LAY = ((): { readonly gain: number; readonly lift: number } =>
 })();
 
 const ADD = Color3.FromHexString(FILM.shadow.add);
+/** The vision's tint of the shadows at an unchanged brightness: the dusk's own is dark enough, and a figure stands out against it. */
+const SHADE = each(FILM.shadow.tint, (x) => x / luma(FILM.shadow.tint));
 /** The plum added to the shadows, in linear light. */
 const PLUM = each([ADD.r, ADD.g, ADD.b], (x) => x ** FILM.gamma * FILM.shadow.share);
 
@@ -90,7 +92,7 @@ vec3 film(vec3 screen, float light) {
   c = filmCurve(own * l / (l + ${f(FILM.toe)}));
   c = mix(c * bright / max(filmLuma(c), 0.00001), own * bright / max(l, 0.00001), smoothstep(${f(FILM.hue[0])}, ${f(FILM.hue[1])}, bright));
   c /= max(max(c.r, max(c.g, c.b)), 1.0);
-  c = mix(c, c * ${vec3(FILM.shadow.tint)} + ${vec3(PLUM)}, 1.0 - smoothstep(0.0, ${f(FILM.shadow.until)}, bright));
+  c = mix(c, c * ${vec3(SHADE)} + ${vec3(PLUM)}, 1.0 - smoothstep(0.0, ${f(FILM.shadow.until)}, bright));
   c = mix(c, c * ${vec3(FILM.light.tint)}, smoothstep(${f(FILM.light.from)}, ${f(FILM.light.to)}, bright));
   return pow(clamp(c, 0.0, 1.0), vec3(${f(1 / FILM.gamma)}));
 }
@@ -112,7 +114,7 @@ export const filmed = (screen: Rgb): Rgb => {
   const light = smooth(FILM.light.from, FILM.light.to, bright);
   const c = each(mixed, (x, i) => {
     const y = x / over;
-    const shaded = y + (y * FILM.shadow.tint[i as 0 | 1 | 2] + PLUM[i as 0 | 1 | 2] - y) * dark;
+    const shaded = y + (y * SHADE[i as 0 | 1 | 2] + PLUM[i as 0 | 1 | 2] - y) * dark;
     return shaded * (1 + (FILM.light.tint[i as 0 | 1 | 2] - 1) * light);
   });
   return each(c, (x) => clamp01(x) ** (1 / FILM.gamma));

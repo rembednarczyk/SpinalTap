@@ -170,8 +170,8 @@
   {
    "nazwa": "próg cienia w dół",
    "plik": "packages/engine/src/npr/film-curve.ts",
-   "tekst": "anchor: [0.02, 0.1008]",
-   "zamiana": "anchor: [0.01, 0.1008]",
+   "tekst": "anchor: [0.03, 0.1008]",
+   "zamiana": "anchor: [0.015, 0.1008]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/film-curve.test.ts"
@@ -180,8 +180,8 @@
   {
    "nazwa": "próg cienia w górę",
    "plik": "packages/engine/src/npr/film-curve.ts",
-   "tekst": "anchor: [0.02, 0.1008]",
-   "zamiana": "anchor: [0.06, 0.1008]",
+   "tekst": "anchor: [0.03, 0.1008]",
+   "zamiana": "anchor: [0.09, 0.1008]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/film-curve.test.ts"
@@ -190,8 +190,8 @@
   {
    "nazwa": "przecięcie krzywej w dół",
    "plik": "packages/engine/src/npr/film-curve.ts",
-   "tekst": "anchor: [0.02, 0.1008]",
-   "zamiana": "anchor: [0.02, 0.0504]",
+   "tekst": "anchor: [0.03, 0.1008]",
+   "zamiana": "anchor: [0.03, 0.0504]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/film-curve.test.ts"
@@ -200,8 +200,8 @@
   {
    "nazwa": "przecięcie krzywej w górę",
    "plik": "packages/engine/src/npr/film-curve.ts",
-   "tekst": "anchor: [0.02, 0.1008]",
-   "zamiana": "anchor: [0.02, 0.3024]",
+   "tekst": "anchor: [0.03, 0.1008]",
+   "zamiana": "anchor: [0.03, 0.3024]",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/film-curve.test.ts"
@@ -242,6 +242,16 @@
    "plik": "packages/engine/src/npr/film-curve.ts",
    "tekst": "hue: [0.1, 0.3]",
    "zamiana": "hue: [0.1, 0.9]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odcień cienia ściemnia",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "(x) => x / luma(FILM.shadow.tint)",
+   "zamiana": "(x) => x",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/film-curve.test.ts"

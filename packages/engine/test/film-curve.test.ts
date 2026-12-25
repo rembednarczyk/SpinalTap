@@ -21,7 +21,10 @@ describe("the film's colour", () => {
 
   it("leaves the shadows as dark as the dusk made them", () => {
     const [edge] = FILM.anchor;
-    for (const l of [0.004, 0.01, 0.02, edge * 0.98]) expect(after(l) / l, String(l)).toBeCloseTo(1, 1);
+    for (const l of [0.004, 0.01, 0.02, edge * 0.98]) {
+      expect(after(l) / l, String(l)).toBeGreaterThan(0.995);
+      expect(after(l) / l, String(l)).toBeLessThan(1.1);
+    }
     // Right over the edge the vision's curve sets in where the shadows end, without a step.
     expect(after(edge * 1.02) - after(edge * 0.98)).toBeLessThan(edge * 0.05);
     expect(after(edge * 1.02)).toBeGreaterThan(after(edge * 0.98));
@@ -85,8 +88,8 @@ describe("the film's colour", () => {
     expect(rim(0, 0)).toBeLessThan(0.6);
     expect(rim(0, 0)).toBeGreaterThan(0.54);
     // Only the light over the shadows goes, before the curve, and what was brighter stays brighter.
-    expect(shader(grey(0.019), 0.6)).toEqual(shader(grey(0.019)));
-    for (const l of [0.06, 0.2, 0.6]) shader(grey(l), 0.6).forEach((x, i) => expect(x, String(l)).toBeCloseTo(shader(grey(0.02 + (l - 0.02) * 0.6))[i] as number, 5));
+    expect(shader(grey(0.029), 0.6)).toEqual(shader(grey(0.029)));
+    for (const l of [0.06, 0.2, 0.6]) shader(grey(l), 0.6).forEach((x, i) => expect(x, String(l)).toBeCloseTo(shader(grey(0.03 + (l - 0.03) * 0.6))[i] as number, 5));
     const row = Array.from({ length: 60 }, (_, i) => bright(shader(grey(i / 60), 0.56)));
     row.slice(1).forEach((x, i) => expect(x).toBeGreaterThanOrEqual(row[i] as number));
   });
@@ -96,7 +99,7 @@ describe("the film's colour", () => {
       gamma: 2.2, luma: [0.27, 0.62, 0.11], saturation: 1.1, toe: 0.017, curve: [2.35, 0.1, 2.15, 0.72, 0.13], s: 0.3,
       shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 }, light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
       rim: { share: 0.5, from: 0.3, to: 1.05, out: [1.2, 1.32] },
-      anchor: [0.02, 0.1008], hue: [0.1, 0.3],
+      anchor: [0.03, 0.1008], hue: [0.1, 0.3],
     });
   });
 
