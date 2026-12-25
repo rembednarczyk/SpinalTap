@@ -543,6 +543,26 @@
       "testy": [
         "packages/engine/test/arm-lean.test.ts"
       ]
+    },
+    {
+      "nazwa": "BAND ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const BAND = 0.02;",
+      "zamiana": "const BAND = 0.01;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "BAND ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "const BAND = 0.02;",
+      "zamiana": "const BAND = 0.06;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
     }
   ]
 }
