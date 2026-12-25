@@ -18,7 +18,7 @@ const t = translator("pl");
 const { frame: hudFrame } = HudSync.prototype;
 afterEach(() => void (HudSync.prototype.frame = hudFrame));
 
-const window = (variant: CostWindow["variant"], mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 23.9, step: 2, draw: 12, work: CITY_WORK, p95: 40, count: 500, gpu: null, period: 8.33, limit: null, calls: 479, triangles: 5_343_000, image: "1833x616", pace: 2, ...more });
+const window = (variant: CostWindow["variant"], mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 23.9, step: 2, draw: 12, work: CITY_WORK, p95: 40, count: 500, gpu: null, period: 8.33, limit: null, floor: null, beats: null, refused: 0, idle: 0, calls: 479, triangles: 5_343_000, image: "1833x616", pace: 2, ...more });
 
 /** The game's loop as `FrameCost` sees it, on a clock of the test's own. */
 const loop = () => {
@@ -33,7 +33,7 @@ const loop = () => {
   const cost = new FrameCost({
     engine: { onBeginFrameObservable: begin, onEndFrameObservable: end } as unknown as Deps["engine"],
     scene: { onBeforeRenderObservable: before, onAfterRenderObservable: after } as unknown as Deps["scene"],
-    gl: null, clock: () => now, after: (run) => run(), onFrame: (f) => frames.push(f), onGpu: () => {},
+    gl: null, clock: () => now, beat: () => now, after: (run) => run(), onFrame: (f) => frames.push(f), onGpu: () => {},
   });
   const turn = (run: () => void) => [begin.run, run, before.run, after.run, end.run].forEach((f) => f());
   turn(() => {});
@@ -64,7 +64,7 @@ describe("the page's own parts", () => {
 });
 
 describe("a window's parts", () => {
-  const frame = (ms: number, work: Partial<FrameRecord["work"]>): FrameRecord => ({ at: ms, ms, cpu: 10, turn: 10, step: 2, draw: 5, work: { ...NO_WORK, ...work }, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
+  const frame = (ms: number, work: Partial<FrameRecord["work"]>): FrameRecord => ({ at: ms, ms, cpu: 10, turn: 10, step: 2, draw: 5, work: { ...NO_WORK, ...work }, idle: 0, refused: 0, gap: ms, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
 
   it("are means over the frames without the hitches", () => {
     const m = new CostMeter(0, Infinity);
@@ -119,10 +119,19 @@ describe("the phone's pace", () => {
 });
 
 describe("the line to copy of a whole run", () => {
-  it("stays short enough to paste on a phone", () => {
-    const windows = CITY_RUN.map((variant, i) => window(variant, 30 + i / 10));
+  it("stays short enough to paste on a phone: the seven bases are told together", () => {
+    const windows = CITY_RUN.map((variant, i) => window(variant, 30 + i / 10, { limit: 33.1, beats: [0.2, 0.6, 0.2], refused: 100 + i, idle: 2 }));
     const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "ANGLE (Qualcomm, Adreno (TM) 750, OpenGL ES 3.2)", gpuTime: false }, windows, { count: 0, long: [] }, t);
-    expect(line.split(" | ")).toHaveLength(1 + 13 + 2 + 1 + 1);
-    expect(line.length).toBeLessThan(2000);
+    expect(line.split(" | ")).toHaveLength(1 + 1 + 6 + 2 + 1 + 1);
+    expect(line.split(" | ")[1]).toBe("baza ×7 30.0 / 30.2 / 30.4 / 30.6 / 30.8 / 31.0 / 31.2, przy granicy 33.1, p95 40.0, procesor 23.9 (krok 2.0, rysowanie 12.0), odświeżenia 20/60/20%, opuszczone 100–112 (2.0), wywołania 479, trójkąty 5343k, klatek 500, pętla 2.00");
+    // The same windows took 2221 characters with a row a base (25.12), without the refreshes and the pacer.
+    expect(line.length).toBeLessThan(1950);
+  });
+
+  it("names what a part draws only where the bases drew something else", () => {
+    const calls = [364, 360, 362, 359, 364, 365, 368];
+    const windows = calls.map((n, i) => window((["base", "shadow", "ink", "post", "far", "wet", "base"] as const)[i]!, 30, { calls: n, triangles: 5_000_000 + (i === 4 ? 9_000 : i * 1000) }));
+    const line = costLine({ run: "city", quality: "high", screen: "", card: "", gpuTime: false }, windows, { count: 0, long: [] }, t).split(" | ");
+    expect(line.slice(1, 7).map((e) => /wywołania [^,]*/.exec(e)?.[0] ?? null)).toEqual(["wywołania 364–368", "wywołania 360", "wywołania 362", "wywołania 359", "wywołania 364", null]);
   });
 });

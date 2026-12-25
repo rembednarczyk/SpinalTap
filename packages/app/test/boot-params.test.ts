@@ -126,6 +126,7 @@ describe("bootParams", () => {
     expect(bootParams("?koszt=miasto&weather=clear&tlum=panel")).toMatchObject({ weather: "clear", crowdTrial: null });
     expect(bootParams("?koszt=wyglad").cost).toEqual({ ...run, run: "look" });
     expect(bootParams("?koszt=wyglad&krok=3&look=kreska").cost).toEqual({ ...run, run: "look", step: 3 });
+    expect(bootParams("?koszt=karta")).toEqual({ ...PLAYER, seed: 3, wake: false, weather: "rain", cost: { ...run, run: "card" } });
     for (const step of ["-1", "x", "1.5", ""]) expect(bootParams(`?koszt=wyglad&krok=${step}`).cost?.step, step).toBe(0);
   });
 
@@ -138,7 +139,7 @@ describe("bootParams", () => {
   });
 
   it("takes any other cost trial as none", () => {
-    for (const value of ["", "miasta", "miasto,bez-cienia", "wyglad,bez-cienia", "panel,cien", "panel,", "panel,toString", "panel,bez-cienia,bez-cienia", "bez-cienia"]) expect(bootParams(`?koszt=${value}`), value).toEqual(PLAYER);
+    for (const value of ["", "miasta", "miasto,bez-cienia", "wyglad,bez-cienia", "karta,bez-cienia", "kart", "panel,cien", "panel,", "panel,toString", "panel,bez-cienia,bez-cienia", "bez-cienia"]) expect(bootParams(`?koszt=${value}`), value).toEqual(PLAYER);
     expect(bootParams("?reference&koszt=miasto").cost).toBeNull();
   });
 });
