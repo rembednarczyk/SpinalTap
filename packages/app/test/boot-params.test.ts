@@ -81,14 +81,14 @@ describe("bootParams", () => {
   });
 
   it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
-    const today = { ink: false, rooms: false, towers: false, facades: false };
+    const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
     expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
     expect(bootParams("?look=wieze").look).toEqual({ ...today, towers: true });
     expect(bootParams("?look=wieze,kreska").look).toEqual({ ...today, ink: true, towers: true });
     expect(bootParams("?look=elewacje").look).toEqual({ ...today, facades: true });
     // The fronts of 2077 join `full` once P3a is accepted.
-    const full = { ink: true, rooms: true, towers: true, facades: false };
+    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true };
     expect(bootParams("?look=full").look).toEqual(full);
     expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
     expect(bootParams("?reference&look=full").look).toEqual(full);
@@ -97,7 +97,7 @@ describe("bootParams", () => {
   });
 
   it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
-    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false }, coverPreview: "low" });
+    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false, dusk: false }, coverPreview: "low" });
     expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
     expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
   });

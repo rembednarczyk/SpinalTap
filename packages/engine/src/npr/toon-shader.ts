@@ -1,8 +1,11 @@
 import { CUT_EDGE } from "./cut-outs";
 import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
+import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
+import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
+import { SURFACE_GLSL } from "./toon-surface";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
@@ -204,117 +207,13 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${FACADE_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
 ${LAMP_STREAK_GLSL}
 #endif
-#if defined(CONCRETE_PANELS) || defined(METAL_PANELS)
-/**
- * Procedural surface of bare structures (ADR-0027): poured concrete with formwork seams, tie
- * holes and grime streaks, or ribbed sheet metal with panel seams, rivets and rust runs.
- * Stepped values, no gradients, so it reads as painted cels; fades out with distance.
- */
-vec3 surfacePattern(vec3 albedo, vec3 p, vec3 n, float dist) {
-  vec2 q = facePlane(p, n);
-  float near = 1.0 - smoothstep(22.0, 55.0, dist);
-  bool wall = abs(n.y) < 0.5;
-  float k = 1.0;
-#ifdef CONCRETE_PANELS
-  float blotch = step(0.58, vnoise(q * 0.45 + 3.7));
-  k -= 0.07 * blotch;
-  float seam = max(gridLine(q.x, 1.8, 0.018), wall ? gridLine(q.y, 0.9, 0.014) : gridLine(q.y, 1.8, 0.018));
-  vec2 c = fract(q / vec2(0.9, 0.45));
-  float tie = wall ? (1.0 - step(0.035, length((c - 0.5) * vec2(0.9, 0.45)))) : 0.0;
-  // Grime runs down from ledges and seams.
-  float streak = wall ? step(0.66, vnoise(vec2(q.x * 2.2, q.y * 0.12 + 11.0))) * step(0.45, fract(q.y / 0.9)) : 0.0;
-  k -= 0.1 * streak;
-  k -= 0.32 * max(seam, tie) * near;
-  // Damp foot of walls standing on the street.
-  if (wall) k -= 0.12 * (1.0 - step(0.55, p.y));
-  return albedo * max(k, 0.4);
-#else
-  if (wall) {
-    float rib = step(0.5, fract(q.x / 0.22));
-    k += (rib - 0.5) * 0.16 * near;
-    float panel = max(gridLine(q.x, 2.4, 0.02), gridLine(q.y, 1.2, 0.02));
-    float rivet = gridLine(q.y, 1.2, 0.06) * gridLine(q.x, 0.22, 0.03);
-    k -= 0.35 * panel * near;
-    k += 0.12 * rivet * near;
-    float rust = step(0.62, vnoise(vec2(q.x * 1.3, q.y * 0.18 + 5.0)));
-    vec3 col = mix(albedo, albedo * vec3(1.25, 0.82, 0.62), 0.55 * rust);
-    return col * k;
-  }
-  // Floors: tread plate in a diamond lattice.
-  float tread = gridLine(q.x + q.y, 0.18, 0.012) * gridLine(q.x - q.y, 0.18, 0.04);
-  k += 0.14 * tread * near;
-  k -= 0.3 * max(gridLine(q.x, 1.2, 0.015), gridLine(q.y, 1.2, 0.015)) * near;
-  return albedo * k;
-#endif
-}
-#endif
-
-#ifdef CITYKIT
-/**
- * Storefront glass of the city kit (ADR-0027): mullions, a transom and a kick plate, shelving
- * inside, a roller shutter half down on some bays and light falling off towards the top.
- */
-vec3 shopGlass(vec3 glow, vec3 p, vec3 n) {
-  vec2 q = facePlane(p, n);
-  float bay = floor(q.x / 1.3);
-  float h = hash(vec2(bay, 7.0));
-  float y = q.y;
-  float k = mix(1.15, 0.55, smoothstep(0.2, 3.2, y));
-  // Shelves and goods behind the glass.
-  k *= 1.0 - 0.35 * step(0.5, fract(y / 0.55)) * step(y, 2.0) * step(0.3, hash(vec2(bay, floor(y / 0.55))));
-  // Roller shutter pulled half down on a few bays.
-  float shutter = step(0.62, h) * step(2.6 - h * 1.4, y);
-  k = mix(k, 0.16 + 0.1 * step(0.5, fract(y / 0.12)), shutter);
-  vec3 col = glow * k;
-  float frame = max(gridLine(q.x, 1.3, 0.045), max(gridLine(y - 2.35, 100.0, 0.05), gridLine(y - 0.32, 100.0, 0.04)));
-  col = mix(col, vec3(0.03, 0.035, 0.045), frame);
-  if (y < 0.28) col = vec3(0.05, 0.055, 0.065);
-  return col;
-}
-#endif
-
-/** The nearer caster of the two maps: what one map drawn with every caster holds. */
-float shadowTap(vec2 uv, float d) {
-  return step(d, min(texture2D(shadowSampler, uv).r, texture2D(shadowMovingSampler, uv).r));
-}
-
-/**
- * 1 = lit by the moon, 0 = in shadow. PCF over a 3-texel box (4x4 taps, bilinear weights at the
- * rim): its half-way line runs much straighter along a slanted edge than a 2x2 one, which kept the
- * texels' stairs. Only where the inner 2x2 taps disagree (the edge) are the outer 12 read, so the
- * rest of the screen pays the 4 taps it always did. The result is cut back to a hard cel edge
- * about one screen pixel wide (fwidth), not a fixed share of a texel that grew into a smear up close.
- */
-float moonShadow() {
-  if (shadowParams.z <= 0.0) return 1.0;
-  vec3 p = vShadowPos.xyz / vShadowPos.w;
-  vec2 uv = p.xy * 0.5 + 0.5;
-  // Outside the square: lit. No early return, fwidth below needs every pixel of the quad.
-  float outside = step(0.5, max(abs(uv.x - 0.5), abs(uv.y - 0.5)));
-  float d = mix(p.z * 0.5 + 0.5 - shadowParams.x, -1.0, outside);
-  float t = shadowParams.y;
-  vec2 tc = uv / t - 0.5;
-  vec2 f = fract(tc);
-  vec2 g = 1.0 - f;
-  vec2 base = (floor(tc) + 0.5) * t;
-  float inner = shadowTap(base, d) + shadowTap(base + vec2(t, 0.0), d) + shadowTap(base + vec2(0.0, t), d) + shadowTap(base + vec2(t, t), d);
-  float lit = inner * 0.25;
-  if (inner > 0.0 && inner < 4.0) {
-    float rim = g.y * (g.x * shadowTap(base + vec2(-t, -t), d) + shadowTap(base + vec2(0.0, -t), d) + shadowTap(base + vec2(t, -t), d) + f.x * shadowTap(base + vec2(2.0 * t, -t), d));
-    rim += f.y * (g.x * shadowTap(base + vec2(-t, 2.0 * t), d) + shadowTap(base + vec2(0.0, 2.0 * t), d) + shadowTap(base + vec2(t, 2.0 * t), d) + f.x * shadowTap(base + vec2(2.0 * t, 2.0 * t), d));
-    rim += g.x * (shadowTap(base + vec2(-t, 0.0), d) + shadowTap(base + vec2(-t, t), d)) + f.x * (shadowTap(base + vec2(2.0 * t, 0.0), d) + shadowTap(base + vec2(2.0 * t, t), d));
-    lit = (inner + rim) / 9.0;
-  }
-  float w = clamp(fwidth(lit) * 0.6, 0.01, 0.15);
-  return mix(1.0, smoothstep(0.5 - w, 0.5 + w, lit), shadowParams.z);
-}
-
+${SURFACE_GLSL}${MOON_SHADOW_GLSL}
 void main(void) {
   // Dots of a 4 px grid grow with the fade and are left out (G-275): screen-door, no blending.
   if (dither > 0.0 && length(fract(gl_FragCoord.xy * 0.25) - 0.5) < dither * 0.71) discard;
@@ -362,8 +261,11 @@ void main(void) {
 #endif
 #endif
   float dist = length(cameraPosition - vWorldPos);
-#ifdef FACADE
+${DUSK_KEPT_GLSL}#ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
+#ifdef DUSK
+  albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
+#endif
 #endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
@@ -402,6 +304,20 @@ void main(void) {
 
   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
+#ifdef DUSK
+  // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
+  float lamp = 1.0;
+  if (fill <= 0.0) {
+#ifdef FACADE
+    float up = duskUp(vUV, n);
+#else
+    float up = 0.0;
+#endif
+    vec2 sky = duskLight(up, kept);
+    lit = ambientColor * sky.x + sunColor * moon * sky.y;
+    lamp = ${duskLamp("up")};
+  }
+#endif
   if (fill > 0.0) {
     vec3 key = normalize(v + vec3(0.0, 0.35, 0.0));
     // Wrapped: anything roughly facing the camera lands in the lit band (flat anime faces).
@@ -422,7 +338,11 @@ void main(void) {
     att *= step(clip.x, vWorldPos.x) * step(vWorldPos.x, clip.z) * step(clip.y, vWorldPos.z) * step(vWorldPos.z, clip.w);
     att *= step(pointClipY[i].x, vWorldPos.y) * step(vWorldPos.y, pointClipY[i].y);
     float ndl = max(dot(n, l), 0.0);
+#ifdef DUSK
+    lit += pointColor[i].rgb * pointColor[i].a * (fill > 0.0 ? band(ndl * att * 1.8) : band(duskPool(ndl * att * 1.8)) * lamp);
+#else
     lit += pointColor[i].rgb * pointColor[i].a * band(ndl * att * 1.8);
+#endif
     // A face turned from the light gets no highlight of it: else a lamp over a ceiling glows
     // on its underside along the eye's line to it (G-490).
     if (g > 0.0 && ndl > 0.0) {
@@ -452,7 +372,12 @@ void main(void) {
     vec3 r = reflect(-v, n);
     r.y = abs(r.y);
     // Only what glows, in flat steps of brightness; a dim reflection is grey, not the haze's red (G-1126).
+#ifdef DUSK
+    vec3 seen = duskMirrored(textureCube(envSampler, r).rgb);
+    vec3 env = duskMirror(wetReflection(seen), seen, rimTint.rgb);
+#else
     vec3 env = wetReflection(textureCube(envSampler, r).rgb);
+#endif
 #ifdef WATER_MASK
     // The merely wet street mirrors no probe: its lights without parallax were stray dots of neon.
     env *= step(0.25, standing);
@@ -462,7 +387,11 @@ void main(void) {
   }
 #endif
 #ifdef WATER_MASK
+#ifdef DUSK
+  spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness * duskStreaks();
+#else
   spec += lampStreaks(vWorldPos, standing, vWater.y) * wetness;
+#endif
 #endif
 
   if (flashLight.w > 0.0) {
@@ -477,7 +406,15 @@ void main(void) {
   vec3 color = paint * lit + spec + emissiveColor;
 
   float fres = 1.0 - max(dot(n, v), 0.0);
+#ifdef DUSK
+  // In the dark a character's rim is painted, below, not added: added, it turns white on a light cloth.
+  if (fill > 0.0) fres *= 1.0 - duskNow.x;
+#endif
   color += mix(rimColor, rimTint.rgb, rimTint.a) * smoothstep(0.66, 0.7, fres) * rimStrength * (0.35 + 0.65 * moon);
+#ifdef DUSK
+  // What the city's surfaces mirror keeps its colour.
+  color = fill > 0.0 ? duskRim(color, rimTint.rgb, dot(n, v), dist) : duskCold(color - spec, fogColor) + spec;
+#endif
 
   if (windows > 0.5 && abs(n.y) < 0.5) {
     float u = abs(n.x) > 0.5 ? vWorldPos.z : vWorldPos.x;
@@ -509,8 +446,15 @@ void main(void) {
   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
   float facadeGlow;
   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
-${ROOMS_MAIN_GLSL}  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+${ROOMS_MAIN_GLSL}#ifdef DUSK
+  glass.rgb *= duskGlass(facadeGlow);
+#endif
+  color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+#ifdef DUSK
+  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22, shopSpill(vUV, vUV2), duskNow.x) * night * (1.0 - glass.a);
+#else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
+#endif
 #endif
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE
