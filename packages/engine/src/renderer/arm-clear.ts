@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from "../babylon";
-import type { SkirtPanel } from "./skirt-sides";
-import { BAG } from "./carried-load";
+import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
 import type { ArmSpot, BodyRoom } from "./body-room";
+import { BAG } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 
@@ -13,32 +13,31 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
  * the whole arm about its shoulder until it is not.
  */
 
-const E = (k: string, d: number): number => +(process.env[k] ?? d);
 /** Turning one point out may turn another in: the arm is gone over this often. */
 const SWEEPS = 3;
 /** An arm that does not hang keeps this much more room (m): a loose sleeve on it lies any way round. */
-const TOUCH = { hand: E("TH", 0.005), fore: E("TF", 0.018) } as const;
+const TOUCH = { hand: 0.005, fore: 0.018 } as const;
 /** An arm turns out by no more at a time (radians), and no faster (radians a second). */
-const [MOST_TURN, FASTEST] = [0.5, E("FAST", 6)];
+const [MOST_TURN, FASTEST] = [0.5, 6];
 /** Slower than this (m/s) it stands, more so the slower. */
 const STANDING = 0.6;
 /** How fast an arm that comes free or is taken goes over (per second). */
 const EASE = 8;
 /** How fast an arm turns out of the body and back in (per second). */
-const [OUT, BACK] = [E("ATAK", 40), E("WROC", 4)];
+const [OUT, BACK] = [40, 4];
 
 /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off. */
-const ROOM = { fore: E("ROOMA", 0.003), hand: E("ROOMH", 0.014) } as const;
+const ROOM = { fore: 0.003, hand: 0.014 } as const;
 /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
-const [LEAST_OUT, MOST_OUT, MOST_BACK] = [E("LEAST", 0.05), 0.4, E("MOSTB", 0.25)];
-/** Steps towards where it hangs in a frame, and for an arm first seen. */
-const [STEPS, FIRST_STEPS] = [E("STEPS", 2), 12];
+const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
+/** Steps towards where an arm first seen hangs; later it takes one a frame. */
+const FIRST_STEPS = 12;
 /** An arm hangs from here to here on: how far down its way from the shoulder to the fingertips goes. */
 const HANGS = { from: 0.6, full: 0.85 } as const;
 
 const [own, bent, held, turn, whole, folded] = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
 const ORIGIN = Vector3.Zero();
-const [elbow, wrist, tip, way, at, away, axis] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+const [elbow, wrist, tip, way, axis, outward] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
 const SPOTS = HAND_SPOTS + 4;
 const spots: ArmSpot[] = [];
 /** The arm's spots from its shoulder: as posed, and as it would hang straight down. */
@@ -47,140 +46,12 @@ const [points, plumb] = [Array.from({ length: SPOTS }, () => new Vector3()), Arr
 /** The hand's come first. */
 const thickOf = (room: BodyRoom, i: number): number => (i < HAND_SPOTS ? HAND_THICK : room.foreSpots[i - HAND_SPOTS]!.thick);
 
-/** Under the hips the body goes with the legs: from so far over the joint to so far under it (m). */
-const [LEG_FROM, LEG_FULL] = [-0.03, 0.08];
-/** A thigh's own way out counts from its joint down; over it, less by this much for each metre. */
-const OVER_JOINT = 3;
-/** Each thigh's turn undone, and the mean of the two undone: a skirt goes with both, trousers each with its own. */
-const [left, right, both] = [new Quaternion(), new Quaternion(), new Quaternion()];
-const [leg, other, joint, spare, back, shin] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Quaternion(), new Quaternion()];
-
 const readTurn = (n: CharacterRig["armL"], out: Quaternion): Quaternion =>
   n.rotationQuaternion ? out.copyFrom(n.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(n.rotation.x, n.rotation.y, n.rotation.z, out);
 
 const setTurn = (n: CharacterRig["armL"], q: Quaternion): void => {
   if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q);
   else q.toEulerAnglesToRef(n.rotation);
-};
-
-export const readLegs = (rig: CharacterRig): void => {
-  readTurn(rig.legL, left).conjugateInPlace();
-  readTurn(rig.legR, right).conjugateInPlace();
-  // Trousers over the crotch and a skirt without bones of its own go with both.
-  both.set(left.x + right.x, left.y + right.y, left.z + right.z, left.w + right.w).normalize();
-};
-
-/** How far a point is from what goes with a thigh whose turn `undo` undoes about its joint `hipX` aside and `hipY` down, `t` of the way. */
-const byLeg = (room: BodyRoom, p: Vector3, hipX: number, hipY: number, undo: Quaternion, t: number, out: Vector3): number => {
-  leg.set(p.x - hipX, hipY - p.y, p.z).rotateByQuaternionToRef(undo, leg);
-  const y = p.y + (hipY - leg.y - p.y) * t;
-  const d = room.distance(p.x + (leg.x + hipX - p.x) * t, y, p.z + (leg.z - p.z) * t, out);
-  out.y = -out.y;
-  back.copyFrom(undo).conjugateInPlace();
-  out.rotateByQuaternionToRef(back, leg);
-  Vector3.LerpToRef(out, leg, t, out);
-  return d + OVER_JOINT * Math.max(0, hipY - y) * (hipX === 0 ? 0 : 1);
-};
-
-/** Where a point from the hip joint (up is up) was in the file, if it went with one panel of the skirt. */
-const backWith = ({ from, onThigh, undo }: SkirtPanel, thigh: Quaternion, size: number, out: Vector3): Vector3 => {
-  if (onThigh) out.rotateByQuaternionToRef(thigh, out);
-  joint.copyFrom(from).scaleInPlace(size);
-  return out.subtractInPlace(joint).rotateByQuaternionToRef(undo, out).addInPlace(joint);
-};
-
-/** The way `out` in the file, turned as the panel has turned since. */
-const onWith = ({ onThigh, undo }: SkirtPanel, thigh: Quaternion, out: Vector3): Vector3 => {
-  out.rotateByQuaternionToRef(back.copyFrom(undo).conjugateInPlace(), out);
-  return onThigh ? out.rotateByQuaternionToRef(back.copyFrom(thigh).conjugateInPlace(), out) : out;
-};
-
-/** `byLeg` from a skirt whose own bones say how it hangs: from the panel beside the leg and the one before or behind it, mixed as the cloth between them is. */
-const bySkirt = (room: BodyRoom, rig: CharacterRig, p: Vector3, side: 0 | 1, hipY: number, size: number, t: number, out: Vector3): number => {
-  const beside = rig.skirt![side][1];
-  const thigh = side === 0 ? left : right;
-  const hipX = (side === 0 ? rig.legL : rig.legR).position.x;
-  leg.set(p.x - hipX, hipY - p.y, p.z);
-  other.copyFrom(leg);
-  backWith(beside, thigh, size, leg);
-  const next = rig.skirt![side][leg.z > beside.hem * size ? 2 : 0];
-  const w = Math.min(1, (leg.z - beside.hem * size) / ((next.hem - beside.hem) * size));
-  if (w > 0) Vector3.LerpToRef(leg, backWith(next, thigh, size, other), w, leg);
-  const y = p.y + (hipY - leg.y - p.y) * t;
-  const d = room.distance(p.x + (leg.x + hipX - p.x) * t, y, p.z + (leg.z - p.z) * t, out);
-  out.y = -out.y;
-  other.copyFrom(out);
-  onWith(beside, thigh, leg.copyFrom(out));
-  if (w > 0) Vector3.LerpToRef(leg, onWith(next, thigh, other), w, leg);
-  Vector3.LerpToRef(out, leg, t, out);
-  return d + (t === 1 ? OVER_JOINT * Math.max(0, hipY - y) : 0);
-};
-
-/** A thigh and a shin under the cloth, this thick at their upper end and at their lower (m); the knee so far down the leg. */
-const [THIGH, SHIN, KNEE] = [[E("TH0", 0.08), E("TH1", 0.06)], [E("SH0", 0.06), E("SH1", 0.045)], 0.5] as const;
-
-/** Less than `best`: how far the point is from a limb down from the joint at `at` as turned by `q` (`undo` undoes it); the way out of it. */
-const byLimb = ([top, end]: readonly [number, number], long: number, undo: Quaternion, best: number, out: Vector3): number => {
-  leg.rotateByQuaternionToRef(undo, leg);
-  const down = Math.min(1, Math.max(0, -leg.y / long));
-  other.set(leg.x, leg.y + down * long, leg.z);
-  const d = other.length() - (top + (end - top) * down);
-  if (d < best) other.rotateByQuaternionToRef(back.copyFrom(undo).conjugateInPlace(), out);
-  return Math.min(best, d);
-};
-
-/** The nearer of `best` and the side's own leg, bent up to the arm: a lifted thigh in a skirt, and a shin under anything. */
-const byBentLeg = (rig: CharacterRig, p: Vector3, side: 0 | 1, hipY: number, size: number, best: number, out: Vector3): number => {
-  const [thigh, knee, undo] = side === 0 ? [rig.legL, rig.kneeL, left] : [rig.legR, rig.kneeR, right];
-  const long = (rig.hips ?? thigh.position.y) * size * KNEE;
-  leg.set(p.x - thigh.position.x, hipY - p.y, p.z);
-  let near = best;
-  if (rig.skirt) near = byLimb(THIGH, long, undo, near, out);
-  else leg.rotateByQuaternionToRef(undo, leg);
-  leg.y += long;
-  readTurn(knee, shin).conjugateInPlace();
-  const by = byLimb(SHIN, long, shin, near, spare);
-  if (by < near) spare.rotateByQuaternionToRef(back.copyFrom(undo).conjugateInPlace(), out);
-  return by;
-};
-
-/** How far a point of the arm (from the shoulders' middle: aside, down, ahead) is from the body as it stands now, and the way out of it (up is up). */
-const byCloth = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number => {
-  // Of the trunk; under the hips, of the skirt.
-  const t = Math.min(1, Math.max(0, (p.y - hipY - LEG_FROM) / (LEG_FULL - LEG_FROM)));
-  if (rig.skirt) {
-    const size = room.arm.upper / rig.reach!.upper;
-    const hung = bySkirt(room, rig, p, side, hipY, size, t, out);
-    if (t === 1) return hung;
-    // Lifted knees take the cloth up over the hips.
-    const lifted = bySkirt(room, rig, p, side, hipY, size, 1, spare);
-    if (lifted < hung) out.copyFrom(spare);
-    return Math.min(hung, lifted);
-  }
-  const trunk = byLeg(room, p, 0, hipY, both, t, out);
-  // A thigh does not reach out to a wide skirt.
-  if (room.flare > 0.5) return trunk;
-  const thigh = side === 0 ? rig.legL : rig.legR;
-  const alone = byLeg(room, p, thigh.position.x, hipY, side === 0 ? left : right, 1, other);
-  if (alone >= trunk) return trunk;
-  out.copyFrom(other);
-  return alone;
-};
-
-/** As `byCloth`, and from the legs themselves. */
-export const distanceOf = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number =>
-  byBentLeg(rig, p, side, hipY, room.arm.upper / rig.reach!.upper, byCloth(room, rig, hipY, side, p, out), out);
-
-const eased = (t: number): number => {
-  const c = Math.min(1, Math.max(0, t));
-  return c * c * (3 - 2 * c);
-};
-
-/** The cloth in the folds of the hip: from a thigh lifted so far (radians), so much more all told (m). */
-const FOLDS = { from: 0.85, over: 0.5, by: E("FOLDS", 0.015) } as const;
-const foldsOf = (side: 0 | 1): number => {
-  const { x, z } = side === 0 ? left : right;
-  return FOLDS.by * eased((Math.acos(Math.max(-1, 1 - 2 * (x * x + z * z))) - FOLDS.from) / FOLDS.over);
 };
 
 /** What the arms show: how far each is free, how it is turned out of the body, how far out it hangs and its forearm back in (radians). */
@@ -197,6 +68,7 @@ interface Shown {
 interface Side {
   readonly rig: CharacterRig;
   readonly room: BodyRoom;
+  /** The hips under the shoulders, in the file's metres. */
   readonly hipY: number;
   readonly side: 0 | 1;
   readonly sign: -1 | 1;
@@ -228,17 +100,21 @@ const readArm = ({ rig, side }: Side): void => {
   bent.multiplyToRef(readTurn(hand, held), held);
 };
 
-/** How much further out a spot of the thickness `thick` at `p` from the shoulder has to be (m), and the way there (`away`). */
-const lackOf = ({ rig, room, hipY, side, sign, build, down, ahead }: Side, p: Vector3, thick: number): number => {
+/** How much further out a spot of the thickness `thick`, so far from the shoulder, has to be (m); the way there goes to `away`. */
+const lackAt = ({ room, hipY, side, sign, build, down, ahead }: Side, x: number, y: number, z: number, thick: number): number => {
   // A bent back took the shoulders off the hips, not off the chest.
-  const bent = Math.min(1, Math.max(0, -p.y / hipY));
-  at.set(room.arm.shoulder * sign + p.x / build, down * bent - p.y, ahead * bent + p.z / build);
-  return thick - distanceOf(room, rig, hipY, side, at, away) * build;
+  const bent = Math.min(1, Math.max(0, -y / hipY));
+  return thick - distanceNow(side, room.arm.shoulder * sign + x / build, down * bent - y, ahead * bent + z / build) * build;
+};
+/** The turn that moves a spot so far out that lacks `lack`, held `lever` under the joint. Aside only: past the edge of the body before it or behind it, by more. */
+const turnFor = (lack: number, sign: number, lever: number): number => {
+  const across = Math.max(0.35, (sign * away[0]!) / (Math.sqrt(away[0]! ** 2 + away[1]! ** 2 + away[2]! ** 2) || 1));
+  return lack / (across * Math.max(0.1, lever));
 };
 
 /** The bag under the fist: spots of its side to the leg, down from the fist and ahead, and half its thickness with room for its swing (m). */
 const BAG_SPOTS = [0.14, 0.24, 0.32].flatMap((down) => [-0.1, 0, 0.1].map((ahead) => ({ down, ahead })));
-const BAG_ROOM = BAG.w / 2 + 0.012;
+const BAG_ROOM = BAG.w / 2 + 0.008;
 /** Where the fist is among the hand's spots. */
 const FIST = 4;
 
@@ -249,9 +125,7 @@ const bagLacks = (s: Side, ex: number, ey: number, cf: number, nf: number, about
   const [fx, fy] = [ex + x * cf - y * nf, ey + x * nf + y * cf];
   let most = -Infinity;
   for (const { down, ahead } of BAG_SPOTS) {
-    const lack = lackOf(s, way.set(fx, fy - down, p.z + ahead), BAG_ROOM);
-    const across = Math.max(0.35, (s.sign * away.x) / (away.length() || 1));
-    most = Math.max(most, lack / (across * Math.max(0.1, (aboutElbow ? ey : 0) - fy)));
+    most = Math.max(most, turnFor(lackAt(s, fx, fy - down, p.z + ahead, BAG_ROOM), s.sign, (aboutElbow ? ey : 0) - fy));
   }
   return most;
 };
@@ -265,22 +139,19 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
   for (let i = from; i < to; i++) {
     const p = plumb[i]!;
     const [x, y] = [p.x - elbow.x, p.y - elbow.y];
-    way.set(ex + x * cf - y * nf, ey + x * nf + y * cf, p.z);
-    const lack = lackOf(s, way, thickOf(room, i) + (i < HAND_SPOTS ? ROOM.hand + s.folds : ROOM.fore));
-    // Aside only: past the edge of the body before it or behind it, a turn by more.
-    const across = Math.max(0.35, (sign * away.x) / (away.length() || 1));
-    if (process.env.DBG) ((globalThis as any).__dbg ??= ["", ""])[s.side] += `\n    ${from}-${to} out ${out.toFixed(3)} in ${inward.toFixed(3)} spot ${i} x ${(sign * way.x).toFixed(3)} y ${(-way.y).toFixed(3)} z ${way.z.toFixed(3)} brak ${lack.toFixed(3)} kier ${away.x.toFixed(1)},${away.y.toFixed(1)},${away.z.toFixed(1)}`;
-    most = Math.max(most, lack / (across * Math.max(0.1, (aboutElbow ? ey : 0) - way.y)));
+    const wy = ey + x * nf + y * cf;
+    const lack = lackAt(s, ex + x * cf - y * nf, wy, p.z, thickOf(room, i) + (i < HAND_SPOTS ? ROOM.hand + s.folds : ROOM.fore));
+    most = Math.max(most, turnFor(lack, sign, (aboutElbow ? ey : 0) - wy));
   }
   if (s.bag) most = Math.max(most, bagLacks(s, ex, ey, cf, nf, aboutElbow));
   return most;
 };
 
 /** Standing in a wide skirt an arm hangs a little before the hip, where the body is narrower, its elbow softer (radians). */
-const [AHEAD, SOFT] = [E("AHEAD", 6) / 57.3, E("SOFT", 9) / 57.3];
+const [AHEAD, SOFT] = [6 / 57.3, 9 / 57.3];
 
 /** Radians a second: an arm opens as it must and closes slowly, or a hand would dart round the thigh at each step. */
-const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [E("OPENS", 0.6), E("CLOSES", 0.25), E("BIN", 0.3), E("BOUT", 0.6)];
+const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
 /** A run (m/s): from so fast, all told so much faster. */
 const RUNS = { from: 1.6, over: 1.4 } as const;
 const follow = (from: number, to: number, up: number, down: number): number => Math.max(from - down, Math.min(from + up, to));
@@ -313,12 +184,11 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
   turn.multiplyToRef(held, held);
   placeSpots(s, plumb);
   let [out, inward] = [shown.out[side], shown.back[side]];
-  for (let k = shown.fresh ? FIRST_STEPS : STEPS; k > 0; k--) {
+  for (let k = shown.fresh ? FIRST_STEPS : 1; k > 0; k--) {
     // Out as far as it needs with the forearm straight on, then the forearm in as far as it may.
     out = Math.min(MOST_OUT, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
     inward = Math.min(MOST_BACK, Math.max(0, inward - lacking(s, out, inward, 0, HAND_SPOTS + 1, true)));
   }
-  if (process.env.DBG) { const g = (globalThis as any).__dbg; g[side] = `h ${h.toFixed(2)} flare ${room.flare.toFixed(2)} shape ${JSON.stringify(room.arm)} hipY ${s.hipY.toFixed(3)}` + g[side].split("\n").slice(-13).join("\n"); }
   if (!shown.fresh) {
     // Running, the legs come round before the arm would be back.
     const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over));
@@ -343,11 +213,11 @@ const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: numb
     let clear = true;
     for (let i = 0; i < to; i++) {
       const p = points[i]!;
-      const lacks = lackOf(s, p, thickOf(s.room, i) + (1 - hung) * (i < HAND_SPOTS ? TOUCH.hand : TOUCH.fore * s.room.arm.loose) + (i < HAND_SPOTS ? s.folds : 0));
+      const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + (1 - hung) * (i < HAND_SPOTS ? TOUCH.hand : TOUCH.fore * s.room.arm.loose) + (i < HAND_SPOTS ? s.folds : 0));
       if (lacks <= 0) continue;
       clear = false;
       // The least turn that moves the spot that far that way.
-      Vector3.CrossToRef(p.subtractToRef(pivot, way), away.normalize(), axis);
+      Vector3.CrossToRef(p.subtractToRef(pivot, way), outward.set(away[0]!, away[1]!, away[2]!).normalize(), axis);
       const lever = axis.length();
       if (lever < 0.05) continue;
       Quaternion.RotationAxisToRef(axis, Math.min(MOST_TURN, lacks / lever), turn);
@@ -405,10 +275,10 @@ const states = new WeakMap<CharacterRig, Shown>();
 export const clearArms = (rig: CharacterRig, speed: number, dt: number): void => {
   const { room, figure } = rig.armsOut;
   if (!room || !rig.reach || rig.dying !== null) return;
-  readLegs(rig);
   // The model's hips under its shoulders, in the file's metres.
   const size = room.arm.upper / rig.reach.upper;
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
+  readBody(rig, room, size, hipY);
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));

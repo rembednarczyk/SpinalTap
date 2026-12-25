@@ -1,5 +1,3 @@
-import { Quaternion, Vector3 } from "../babylon";
-
 /*
  * Where a dressed figure's body and clothes are, for its arms to keep out of (G-2097). The clips and the poses are
  * another figure's: a hand laid at a belly, folded arms or an elbow at rest go into a wide skirt or a loose hoodie by
@@ -27,12 +25,13 @@ export interface ArmSpot {
   readonly ahead: number;
 }
 
+const WRIST = 0.95;
 /** Down the forearm from the elbow: how far, and how thick a bare one is there and one in a loose sleeve pressed to the body (m). */
 const FORE_SPOTS = [
-  { at: 0.95, bare: +(process.env.F3 ?? 0.015), loose: 0.022 },
-  { at: 0.6, bare: +(process.env.F2 ?? 0.018), loose: 0.027 },
-  { at: 0.25, bare: +(process.env.F1 ?? 0.022), loose: 0.031 },
-  { at: 0, bare: +(process.env.F0 ?? 0.014), loose: 0.023 },
+  { at: WRIST, bare: 0.015, loose: 0.022 },
+  { at: 0.6, bare: 0.018, loose: 0.027 },
+  { at: 0.25, bare: 0.022, loose: 0.031 },
+  { at: 0, bare: 0.014, loose: 0.023 },
 ] as const;
 
 /** An arm of the file hung straight down from its shoulder (m); out from the body, down and ahead. */
@@ -44,6 +43,8 @@ export interface ArmShape {
   readonly fore: ArmSpot;
   /** How long the hand is, to the fingertips. */
   readonly hand: number;
+  /** How thick its cuff is at the wrist (m); 0 without one that goes with the hand. */
+  readonly cuff: number;
   /** How loose its sleeves are: 0 bare or close to the arm .. 1 a hoodie's. */
   readonly loose: number;
 }
@@ -56,8 +57,8 @@ export class BodyRoom {
     /** How far a skirt widens from the elbows down to the hands: 0 for trousers and a straight coat .. 1 from 5 cm a side on. */
     readonly flare: number,
   ) {
-    const { fore, loose: by } = arm;
-    this.foreSpots = FORE_SPOTS.map(({ at, bare, loose }) => ({ out: fore.out * at, down: fore.down * at, ahead: fore.ahead * at, thick: bare + (loose - bare) * by }));
+    const { fore, loose: by, cuff } = arm;
+    this.foreSpots = FORE_SPOTS.map(({ at, bare, loose }) => ({ out: fore.out * at, down: fore.down * at, ahead: fore.ahead * at, thick: Math.max(bare + (loose - bare) * by, at === WRIST ? cuff : 0) }));
   }
 
   /** What of the forearm is looked up, from the elbow. */
@@ -70,22 +71,42 @@ export class BodyRoom {
   }
 
   /** How far (m) the point is from the body, negative inside it; `out` gets the way straight out of it. */
-  distance(x: number, y: number, z: number, out: Vector3): number {
-    const [px, py, pz] = [Math.abs(x) / KNOT, (y - Y0) / KNOT, (z - Z0) / KNOT];
-    if (px >= NX - 1 || py < 0 || py >= NY - 1 || pz < 0 || pz >= NZ - 1) return FAR;
-    const [i, j, k] = [Math.floor(px), Math.floor(py), Math.floor(pz)];
-    const [fx, fy, fz] = [px - i, py - j, pz - k];
+  distance(x: number, y: number, z: number, out: Float64Array): number {
+    const px = Math.abs(x) / KNOT;
+    const py = (y - Y0) / KNOT;
+    const pz = (z - Z0) / KNOT;
+    if (px >= NX - 1 || py < 0 || py >= NY - 1 || pz < 0 || pz >= NZ - 1) {
+      out.fill(0);
+      return FAR;
+    }
+    const i = Math.floor(px);
+    const j = Math.floor(py);
+    const k = Math.floor(pz);
+    const fx = px - i;
+    const fy = py - j;
+    const fz = pz - k;
     const { at } = this;
     const v = (i * NY + j) * NZ + k;
-    const [a, b, c, d] = [at[v]!, at[v + 1]!, at[v + NZ]!, at[v + NZ + 1]!];
     const w = v + NY * NZ;
-    const [e, f, g, h] = [at[w]!, at[w + 1]!, at[w + NZ]!, at[w + NZ + 1]!];
+    const a = at[v]!;
+    const b = at[v + 1]!;
+    const c = at[v + NZ]!;
+    const d = at[v + NZ + 1]!;
+    const e = at[w]! - a;
+    const f = at[w + 1]! - b;
+    const g = at[w + NZ]! - c;
+    const h = at[w + NZ + 1]! - d;
     // Along x first, then y, then z.
-    const [ae, bf, cg, dh] = [a + (e - a) * fx, b + (f - b) * fx, c + (g - c) * fx, d + (h - d) * fx];
-    const [near, far] = [ae + (cg - ae) * fy, bf + (dh - bf) * fy];
-    const gx = ((e - a) * (1 - fy) + (g - c) * fy) * (1 - fz) + ((f - b) * (1 - fy) + (h - d) * fy) * fz;
-    const gy = (cg - ae) * (1 - fz) + (dh - bf) * fz;
-    out.set(x < 0 ? -gx : gx, gy, far - near);
+    const ae = a + e * fx;
+    const bf = b + f * fx;
+    const cg = c + g * fx;
+    const dh = d + h * fx;
+    const near = ae + (cg - ae) * fy;
+    const far = bf + (dh - bf) * fy;
+    const gx = (e + (g - e) * fy) * (1 - fz) + (f + (h - f) * fy) * fz;
+    out[0] = x < 0 ? -gx : gx;
+    out[1] = (cg - ae) * (1 - fz) + (dh - bf) * fz;
+    out[2] = far - near;
     return near + (far - near) * fz;
   }
 }
@@ -126,7 +147,6 @@ export class BodyColumns {
   /** The signed distances at the knots: a column is inside as far aside as it is wide. */
   distances(): Float32Array {
     this.close();
-    (globalThis as any).__half = this.half;
     const out = new Float32Array(NX * NY * NZ);
     const round = Math.ceil(FAR / CELL);
     for (let j = 0; j < NY; j++)

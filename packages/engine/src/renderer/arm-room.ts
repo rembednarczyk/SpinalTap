@@ -53,6 +53,8 @@ export const PRESS = 0.034;
 const LIMB = 0.045;
 /** An arm leans out no further than this (radians), whatever is worn: past it the walk is a wrestler's. */
 export const MOST_OUT = { walk: 0.36, run: 0.39 } as const;
+/** How far up from the wrist its cuff is looked for (m). */
+const CUFF = 0.03;
 /** The grid the body's width is told in (m), and its bands: as far under the shoulders as the fingertips hang (0.7 m), as far ahead and behind as they swing (0.3 m). */
 const BAND = 0.02;
 const DOWN = 35;
@@ -188,6 +190,9 @@ const looseOf = ({ points }: HungArm, elbow: number, fore: Vector3): number => {
   return Math.min(1, Math.max(0, (mean - 0.014) / 0.011));
 };
 
+/** How thick a sleeve's end is over the wrist (m): a jacket's cuff goes with the hand and does not give. */
+const cuffOf = ({ points }: HungArm, down: number, out: number): number => Math.max(0, ...points.filter((q) => q.hand && q.p.y > down - CUFF && q.p.y < down + BAND / 2).map((q) => out - q.p.x));
+
 /** The arm's bones, the left one's as it hangs. */
 const shapeOf = ([l]: readonly [ArmJoints, ArmJoints], wrist: Vector3 | null, [left]: readonly HungArm[], shoulder: number, ahead: number): ArmShape => {
   const turn = hangTurn(l);
@@ -199,7 +204,7 @@ const shapeOf = ([l]: readonly [ArmJoints, ArmJoints], wrist: Vector3 | null, [l
   const tips = Math.max(...points.map(({ p }) => p.y));
   const hand = at(wrist ?? l.lower.add(l.lower.subtract(l.upper).scale(0.95)));
   const fore = hand.subtract(new Vector3(0, elbow, 0));
-  return { shoulder, upper: elbow, fore: { out: fore.x, down: fore.y, ahead: fore.z }, hand: tips - hand.y, loose: looseOf(left!, elbow, fore) };
+  return { shoulder, upper: elbow, fore: { out: fore.x, down: fore.y, ahead: fore.z }, hand: tips - hand.y, cuff: cuffOf(left!, hand.y, hand.x), loose: looseOf(left!, elbow, fore) };
 };
 
 /** What each vertex `mesh` draws moves with the most (`movedBy`); `NONE` for one it does not draw. */
