@@ -1,14 +1,16 @@
 import { EMPTY_INPUT, type InputFrame } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { type Entity, type SimContext, Simulation } from "../src";
+import { type Entity, SIM_DT, type SimContext, Simulation } from "../src";
+import { BREAK_IN_PROMPT } from "../src/world/vehicle/break-in";
 import { TAKE_CAR_PROMPT, carToTake, ownCarToEnter, useCar } from "../src/world/vehicle/car-boarding";
 import { type Car, canGetOut, freshWheel, stepWheel } from "../src/world/vehicle/car-seat";
-import { STREET_START, carAt } from "./helpers";
+import { POLICE_CAR_ID, TAKE_POLICE_PROMPT } from "../src/world/vehicle/police-car";
+import { STREET_START, carAt, sedanBeside, teleportPlayer } from "./helpers";
 
 /**
  * The limits of getting into and out of a car, each from both sides (moved out of `vehicle-system`, ADR-0136 stage 3):
  * the reach and the speed of a car she can take, how many she leaves in the world, the speed she gets out at, how fast
- * the free look comes back and how far up she looks.
+ * the free look comes back and how far up she looks; and what the key takes and the wheel starts anew with.
  */
 const ctxOf = (sim: Simulation, over: Partial<InputFrame> = {}): SimContext => (sim as unknown as { context(i: InputFrame): SimContext }).context({ ...EMPTY_INPUT, ...over });
 
@@ -91,6 +93,54 @@ describe("at the wheel", () => {
     for (const sign of [1, -1]) {
       stepWheel(ctxOf(sim, { lookPitch: sign * 10 }), player, car, freshWheel());
       expect(player.pitch).toBeCloseTo(sign * 1.25, 5);
+    }
+  });
+
+  it("the horn's clip starts anew each press, the hand on it held", () => {
+    const { sim, player } = square();
+    const car = own(sim, 900_001, 10);
+    const wheel = freshWheel();
+    player.seated = car.id;
+    const honk = (horn: boolean, steps: number): number => {
+      for (let i = 0; i < steps; i++) stepWheel(ctxOf(sim, { horn }), player, car, wheel);
+      return player.carPose!.t;
+    };
+    honk(false, 30);
+    expect(honk(true, 12)).toBeCloseTo(12 * SIM_DT, 9);
+    honk(false, 30);
+    expect(honk(true, 1)).toBeCloseTo(SIM_DT, 9);
+    expect(player.carPose!.act).toBe("horn");
+  });
+});
+
+describe("the car the key takes", () => {
+  it("is her own before the street's, both in reach", () => {
+    const { sim, player } = square();
+    const mine = own(sim, 900_001, -1.5);
+    const theirs = street(sim, 1);
+    expect(carToTake(ctxOf(sim), player)).toBe(theirs);
+    sim.session.focusPrompt = TAKE_CAR_PROMPT;
+    useCar(ctxOf(sim), player, null, freshWheel());
+    expect(sim.session.driving).toBe(mine.id);
+    expect(sim.world.has(theirs)).toBe(true);
+  });
+
+  it("has her look along it, whatever she looked round the last one: her own, the street's, Tessen's empty one, a parked one", () => {
+    const cars: Readonly<Record<string, readonly [prompt: string, add: (sim: Simulation) => unknown]>> = {
+      own: [TAKE_CAR_PROMPT, (sim) => own(sim, 900_001, 1.5)],
+      street: [TAKE_CAR_PROMPT, (sim) => street(sim, 1)],
+      police: [TAKE_POLICE_PROMPT, (sim) => own(sim, POLICE_CAR_ID, 1.5)],
+      parked: [BREAK_IN_PROMPT, (sim) => teleportPlayer(sim, sedanBeside().stand)],
+    };
+    for (const [name, [prompt, add]] of Object.entries(cars)) {
+      const { sim, player } = square();
+      add(sim);
+      if (name === "parked") sim.step();
+      sim.session.focusPrompt = prompt;
+      const wheel = { ...freshWheel(), look: 0.7 };
+      useCar(ctxOf(sim), player, null, wheel);
+      expect(sim.session.driving, name).not.toBeNull();
+      expect(wheel.look, name).toBe(0);
     }
   });
 });
