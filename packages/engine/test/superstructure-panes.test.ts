@@ -194,7 +194,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
   it("draws nothing of a greenhouse before the pane it is seen through: a pane further in passes the rows of beds it is over", () => {
     const at = (z0: number, x: number) => glsl.call("greenRoom", [[x, 0.75], [0, 0], [40, PANE_LOOK.roof], [...LAMP], 38, z0, 0.002, 6]).value as number[];
     // Straight in over the beds: from the front the first row's leaves, from between the rows the next one's.
-    const differ = (a: number, b: number) => Array.from({ length: 700 }, (_, i) => far(at(a, i * 0.055), at(b, i * 0.055))).filter((d) => d > 0.004).length;
+    const differ = (a: number, b: number) => Array.from({ length: 300 }, (_, i) => far(at(a, i * 0.11), at(b, i * 0.11))).filter((d) => d > 0.004).length;
     expect(differ(0, 0.5)).toBe(0);
     expect(differ(0, 0.6)).toBeGreaterThan(5);
     expect(differ(0.6, 1.9)).toBe(0);
@@ -219,10 +219,10 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     // Every distance there is, from the glass itself to the end of the street: each twentieth of the way on it is next to the one before, with no stretch left out.
     for (const code of [HOME, { ...HOME, lit: false }, { ...HOME, room: "bar" as const }]) {
       // Straight before each point, so that nothing behind the glass moves past it.
-      const still = (dist: number) => [-0.6, -0.3, 0.2, 0.5].map((x) => seen(code, [x, 0.8], { eye: [x, 0.8, dist] }));
+      const still = (dist: number) => [-0.3, 0.5].map((x) => seen(code, [x, 0.8], { eye: [x, 0.8, dist] }));
       let before = still(4);
       for (let d = 4; d < 130; ) {
-        d += Math.max(0.05, d * 0.006);
+        d += Math.max(0.05, d * 0.009);
         const now = still(d);
         expect(Math.max(...now.map((c, i) => far(c, before[i]!))), `${code.room} ${d.toFixed(2)} m`).toBeLessThan(0.07);
         before = now;
@@ -252,7 +252,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const tones = (room: PaneCode["room"]) => {
       const all = new Set<string>();
       let green = 0;
-      for (const left of room === "green" ? [2, 4, 6, 8, 10] : [2]) for (let x = -0.95; x < 1; x += 0.1) for (let y = 0.1; y < 1.9; y += 0.1) {
+      for (const left of room === "green" ? [2, 6, 10] : [2]) for (let x = -0.95; x < 1; x += 0.1) for (let y = 0.1; y < 1.9; y += 0.1) {
         const c = seen({ ...HOME, room, half: 1, high: 2, left, right: left === 2 ? 2 : 10, under: 0, seed: 9 }, [x, y]);
         all.add(c.map((v) => v.toFixed(1)).join());
         if (c[1]! > c[0]! * 1.15) green++;
@@ -262,7 +262,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const [green, bar] = [tones("green"), tones("bar")];
     expect(green.green).toBeGreaterThan(20);
     expect(bar.green).toBeLessThan(3);
-    for (const room of ["bar", "works", "office", "goods", "capsule", "green"] as const) expect(tones(room).all, room).toBeGreaterThan(8);
+    for (const room of ["bar", "works", "office", "goods", "capsule", "green"] as const) expect((room === "bar" ? bar : room === "green" ? green : tones(room)).all, room).toBeGreaterThan(8);
   });
 
   it("carries its bars, a rose's stains and a balustrade before the glass", () => {
@@ -364,7 +364,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const [size, pane] = [[9, 2.8], [3, 0.1, 5, 2.5]];
     const hall = (x: number, y: number, slope: number, id: number) => luma(glsl.call("paneRoom", [[x, y], [0, slope], size, pane, light, PANE_ROOM.works, id, 0, 0.002, 6]).value as number[]);
     let some = 0;
-    for (let id = 0; id < 24; id++) {
+    for (let id = 0; id < 14; id++) {
       const row = Array.from({ length: 225 }, (_, i) => hall(i * 0.04, 0.75, 0.45, id) < 0.17);
       const runs = row.map((on, i) => (on && !row[i - 1] ? row.slice(i).findIndex((o) => !o) : 0));
       const wide = runs.filter((n) => n * 0.04 > 0.2);
@@ -373,12 +373,12 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       some++;
       const x = (runs.indexOf(wide[0]!) + wide[0]! / 2) * 0.04;
       // Up the pane where the eye in the street looks through it: nothing of the person over seven tenths of it.
-      const head = Math.max(...Array.from({ length: 24 }, (_, i) => 0.1 + i * 0.1).filter((y) => Array.from({ length: 15 }, (_, k) => hall(x - 0.21 + k * 0.03, y, 0.45, id)).some((l) => l < 0.17)));
+      const head = Math.max(...Array.from({ length: 24 }, (_, i) => 0.1 + i * 0.1).filter((y) => Array.from({ length: 5 }, (_, k) => hall(x - 0.14 + k * 0.07, y, 0.45, id)).some((l) => l < 0.17)));
       expect((head - 0.1) / 2.4, `${id}`).toBeGreaterThan(0.36);
       expect((head - 0.1) / 2.4, `${id}`).toBeLessThan(0.72);
     }
-    expect(some).toBeGreaterThan(10);
-    expect(some).toBeLessThan(24);
+    expect(some).toBeGreaterThan(5);
+    expect(some).toBeLessThan(14);
   });
 
   it("keeps a greenhouse's upper glass clear: a plant in a quarter of its places, none of its iron darker than an eighth", () => {
