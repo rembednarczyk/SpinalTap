@@ -110,7 +110,7 @@ describe("residents' looks and figures (ADR-0041)", () => {
     expect(parts[PART.shinR]![3]).toBeGreaterThan(r + 0.05);
   });
 
-  it("the hands pass beside the hips and the skirt, not through them (G-2011)", () => {
+  it("the hands pass beside the hips and the skirt, not through them and not wide of them (G-2011)", () => {
     const looks = Array.from({ length: 40 }, (_, i) => crowdLook(i * 7919));
     expect(new Set(looks.map((l) => l.garment))).toContain("skirt");
     for (const look of looks) {
@@ -121,8 +121,11 @@ describe("residents' looks and figures (ADR-0041)", () => {
         const at = (v: number, r: number): number => m[r]! * t.positions[v * 3]! + m[r + 1]! * t.positions[v * 3 + 1]! + m[r + 2]! * t.positions[v * 3 + 2]! + m[r + 3]!;
         return [...t.parts].flatMap((p, v) => (p === part ? [[at(v, 0), at(v, 4), at(v, 8)] as [number, number, number]] : []));
       };
-      const state = freshPuppet();
-      for (const speed of [0, 1.4, 3.4]) {
+      for (const [speed, activity] of [[0, null], [1.4, null], [3.4, null], [0, "idle"]] as const) {
+        const state = freshPuppet();
+        setPuppetActivity(state, activity);
+        for (let i = 0; i < 30; i++) stepPuppet(state, speed, 0, 1 / 30);
+        const near = [Infinity, Infinity];
         for (let k = 0; k < 8; k++) {
           state.phase = (k * Math.PI) / 4;
           poseParts(parts, t.dims, puppetPose(state, speed, t.dims, false), 0, 0, 0, 0);
@@ -132,10 +135,14 @@ describe("residents' looks and figures (ADR-0041)", () => {
               // The widest of the hips and the skirt from the next edge down.
               const under = hips.filter((h) => h[1] <= y).map((h) => h[1]);
               const wide = under.length === 0 ? 0 : Math.max(...hips.filter((h) => h[1] >= Math.max(...under) - 1e-6 && h[1] <= y + 0.05).map((h) => Math.abs(h[0])));
-              expect(x * side, `look ${look.garment}, ${speed} m/s, phase ${k}`).toBeGreaterThan(wide);
+              expect(x * side, `look ${look.garment}, ${speed} m/s, ${activity}, phase ${k}`).toBeGreaterThan(wide);
+              const s = side === -1 ? 0 : 1;
+              near[s] = Math.min(near[s]!, x * side - wide);
             }
           }
         }
+        // Under a palm's breadth (8 cm), as the figures near by (`arm-room.test.ts`).
+        for (const n of near) expect(n, `look ${look.garment}, ${speed} m/s, ${activity}: off the hips`).toBeLessThan(0.075);
       }
     }
   });

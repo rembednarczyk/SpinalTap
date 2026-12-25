@@ -14,7 +14,8 @@ import { serveModels } from "./game-models";
  */
 
 const DT = 1 / 30;
-const viewOf = (cast: string): CharacterDescriptor => (cast === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", cast }) as CharacterDescriptor;
+const viewOf = (cast: string): CharacterDescriptor =>
+  (cast === "seki" ? { kind: "heroine" } : cast === "ganger" ? { kind: "enemy" } : { kind: "npc", preset: "civilian", cast }) as CharacterDescriptor;
 
 /** The deepest a hand may be in the body or the clothes, and a forearm, which a loose sleeve pads (m). */
 const IN = { hand: 0.0005, fore: 0.005 } as const;
@@ -23,6 +24,11 @@ const IN = { hand: 0.0005, fore: 0.005 } as const;
  * (8 cm). With 9 cm (Kurosawa's hoodie at 20°, the sheets of G-2011) the arms stood off as a wrestler's.
  */
 const NEAR = 0.075;
+
+/** As much for an arm at rest: it does not swing past the hips, so it hangs a finger's breadth further off where the walk's would come the nearest. */
+const STILL = 0.09;
+/** How far off the clothes the hand is at most at the holster, where the pistol changes places (m): the grip stands out from the hip some 5 cm. */
+const HOLSTER = 0.1;
 
 let stage: ReturnType<typeof fingerStage>;
 beforeAll(() => {
@@ -111,6 +117,18 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
     stage.views.despawn(d.id, false);
   });
 
+  // The passengers of the tram, the queues, the porters: `idle` has no clip of its own, its hands hung 7 to 23 cm in the body.
+  it.each(CAST)("%s (%s) doing `idle`: the hands and the forearms clear of the body, and not far off", async (cast) => {
+    const d = await dressed(cast);
+    if (cast === "seki") setWeaponDrawn(d.rig, false);
+    stage.acts.set(d.id, "idle");
+    const w = stride(d, 0);
+    expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
+    expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
+    for (const side of [0, 1] as const) expect(w.near[side], "off the clothes").toBeLessThan(STILL);
+    stage.views.despawn(d.id, false);
+  });
+
   it("Seki's right arm too with the weapon holstered; a rig without its model has its own lean again", async () => {
     const d = await dressed("seki");
     setWeaponDrawn(d.rig, false);
@@ -123,5 +141,55 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
     stage.views.despawn(d.id, false);
     // Its own from `buildHeroine`, not her model's 0.3.
     expect(armLean(d.rig, 0)).toBe(0.07);
+  });
+
+  it("Seki jumping with the pistol out carries it over the thigh that leads, not through it", async () => {
+    const d = await dressed("seki");
+    for (const air of [3, 0, -4]) {
+      for (let i = 0; i < 20; i++) {
+        stage.views.move(d.id, { ...STAND, air } as Transform);
+        stage.views.update(DT);
+      }
+      const { hand, fore } = d.arms.read();
+      expect(hand[1].depth, `${air} m/s up: ${hand[1].into}`).toBeLessThan(IN.hand);
+      expect(fore[1].depth, `${air} m/s up: ${fore[1].into}`).toBeLessThan(IN.fore);
+      // Low before her, not up as if she aimed.
+      expect(d.rig.armR.rotation.x, `${air} m/s up`).toBeGreaterThan(-1);
+    }
+    stage.views.despawn(d.id, false);
+  });
+
+  // The hand went for the holster through the skirt and the belly, 11 cm deep, the forearm 10 cm.
+  describe.each(["seki", "ganger"] as const)("%s drawing the pistol and putting it back", (cast) => {
+    it.each([0, 1.4, 3.5])("at %s m/s: the arm goes round the hip to the holster, in every frame of the move", async (speed) => {
+      const d = await dressed(cast);
+      setWeaponDrawn(d.rig, false);
+      let z = 0;
+      const frame = (): void => {
+        z += speed * DT;
+        stage.cam.set(0, 1.6, z - 4);
+        stage.views.move(d.id, { ...STAND, position: { x: 0, y: 0, z }, speed } as Transform);
+        stage.views.update(DT);
+      };
+      for (let i = 0; i < 45; i++) frame();
+      const seen: number[] = [];
+      for (const drawn of [true, false]) {
+        setWeaponDrawn(d.rig, drawn);
+        // The move takes 0.4 s; as long again of the pose it ends in.
+        for (let i = 0; i < 20; i++) {
+          frame();
+          seen.push(d.rig.drawn);
+          const { hand, fore } = d.arms.read();
+          const when = `${drawn ? "drawing" : "putting back"}, ${d.rig.drawn.toFixed(2)} drawn`;
+          expect(hand[1].depth, `the hand, ${when}: ${hand[1].of} into ${hand[1].into}`).toBeLessThan(IN.hand);
+          expect(fore[1].depth, `the forearm, ${when}: ${fore[1].of} into ${fore[1].into}`).toBeLessThan(IN.fore);
+          if (Math.abs(d.rig.drawn - 0.5) < 0.1) expect(hand[1].gap, `off the clothes, ${when}`).toBeLessThan(HOLSTER);
+        }
+      }
+      // Both ways, through the middle, where the pistol changes places.
+      expect(seen.filter((x) => x > 0.3 && x < 0.7).length).toBeGreaterThanOrEqual(6);
+      expect([Math.max(...seen), seen.at(-1)]).toEqual([1, 0]);
+      stage.views.despawn(d.id, false);
+    });
   });
 });

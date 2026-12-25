@@ -24,6 +24,18 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
 /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
 export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
 
+/** An arm hangs from here to here on: how far down its way from the shoulder to the hand goes. */
+const HANGS = { from: 0.6, full: 0.85 } as const;
+/** The hand against the upper arm and the forearm, which are as long as each other: an arm's way to the fingertips is one, one and this. */
+export const HAND_LONG = 0.8;
+
+/** How much more an arm whose fingertips are `aside` (out from the body), `y` and `z` from the shoulder has to lean out for `out`, as far as it hangs. */
+export const leanLacking = (aside: number, y: number, z: number, out: number): number => {
+  const long = Math.hypot(aside, y, z) || 1;
+  const hangs = Math.min(1, Math.max(0, (-y / long - HANGS.from) / (HANGS.full - HANGS.from)));
+  return hangs * Math.max(0, out - Math.asin(aside / long));
+};
+
 /** The furthest the stride swings (`character-animation.ts`), walking and at a full run, and the run's lean of the body the arms take back out. */
 const SWINGS = { walk: { most: 0.7, run: 0, lean: 0 }, run: { most: 0.8, run: 1, lean: 0.24 } } as const;
 /** The room left between the hand and the body at rest (m): the fingers bend in towards it, and a skirt swings out as the legs step under it. */

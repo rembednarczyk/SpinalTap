@@ -295,6 +295,9 @@ const applyAirPose = (rig: CharacterRig, air: number | undefined): void => {
   if (!rig.aiming) {
     rig.armR.rotation.x -= w * 0.45;
     rig.armR.rotation.z -= w * 0.35;
+  } else if (!rig.melee && holdWeight(rig) <= 0) {
+    // A pistol carried low comes up over the thigh that leads (G-2011).
+    rig.armR.rotation.x -= w * 0.45 * (1 - rig.aim);
   }
 };
 

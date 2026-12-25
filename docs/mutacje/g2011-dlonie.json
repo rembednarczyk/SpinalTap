@@ -226,7 +226,7 @@
     },
     {
       "nazwa": "HANGS.from ×0,5",
-      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
       "tekst": "HANGS = { from: 0.6",
       "zamiana": "HANGS = { from: 0.3",
       "oczekiwanie": "pada",
@@ -236,7 +236,7 @@
     },
     {
       "nazwa": "HANGS.from ×1,4",
-      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
       "tekst": "HANGS = { from: 0.6",
       "zamiana": "HANGS = { from: 0.84",
       "oczekiwanie": "pada",
@@ -246,7 +246,7 @@
     },
     {
       "nazwa": "HANGS.full ×0,75",
-      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
       "tekst": "full: 0.85 }",
       "zamiana": "full: 0.64 }",
       "oczekiwanie": "pada",
@@ -256,7 +256,7 @@
     },
     {
       "nazwa": "HANGS.full ×3",
-      "plik": "packages/engine/src/renderer/clips/pose-lay.ts",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
       "tekst": "full: 0.85 }",
       "zamiana": "full: 2.55 }",
       "oczekiwanie": "pada",
@@ -286,7 +286,7 @@
     },
     {
       "nazwa": "tłum: lewa ręka w ciało",
-      "plik": "packages/engine/src/renderer/crowd-pose.ts",
+      "plik": "packages/engine/src/renderer/activity-poses.ts",
       "tekst": "armLZ: -0.1,\n  elbowL: -0.18",
       "zamiana": "armLZ: 0.1,\n  elbowL: -0.18",
       "oczekiwanie": "pada",
@@ -296,7 +296,7 @@
     },
     {
       "nazwa": "tłum: prawa ręka w ciało",
-      "plik": "packages/engine/src/renderer/crowd-pose.ts",
+      "plik": "packages/engine/src/renderer/activity-poses.ts",
       "tekst": "armRZ: 0.1,\n  elbowR: -0.18",
       "zamiana": "armRZ: -0.1,\n  elbowR: -0.18",
       "oczekiwanie": "pada",
@@ -379,6 +379,166 @@
       "plik": "packages/engine/src/renderer/arm-room.ts",
       "tekst": "const STEP = 0.005;",
       "zamiana": "const STEP = 0.015;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tłum: lewa ręka za szeroko",
+      "plik": "packages/engine/src/renderer/activity-poses.ts",
+      "tekst": "armLZ: -0.1,\n  elbowL: -0.18",
+      "zamiana": "armLZ: -0.35,\n  elbowL: -0.18",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/crowd.test.ts"
+      ]
+    },
+    {
+      "nazwa": "tłum: prawa ręka za szeroko",
+      "plik": "packages/engine/src/renderer/activity-poses.ts",
+      "tekst": "armRZ: 0.1,\n  elbowR: -0.18",
+      "zamiana": "armRZ: 0.35,\n  elbowR: -0.18",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/crowd.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sięganie do kabury przez brzuch",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run), elbowX: -0.55",
+      "zamiana": "armZ: -0.32, elbowX: -0.55",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sięganie do kabury ×0,5",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run), elbowX: -0.55",
+      "zamiana": "armZ: armLean(rig, run) * 0.5, elbowX: -0.55",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sięganie do kabury ×3",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run), elbowX: -0.55",
+      "zamiana": "armZ: armLean(rig, run) * 3, elbowX: -0.55",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynność bez klipu, lewa ręka bez odchylenia",
+      "plik": "packages/engine/src/renderer/activity-rig.ts",
+      "tekst": "j.armLZ - hangingLean(",
+      "zamiana": "j.armLZ - 0 * hangingLean(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynność bez klipu, lewa ręka ×3",
+      "plik": "packages/engine/src/renderer/activity-rig.ts",
+      "tekst": "j.armLZ - hangingLean(",
+      "zamiana": "j.armLZ - 3 * hangingLean(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynność bez klipu, prawa ręka bez odchylenia",
+      "plik": "packages/engine/src/renderer/activity-rig.ts",
+      "tekst": "j.armRZ + hangingLean(",
+      "zamiana": "j.armRZ + 0 * hangingLean(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynność bez klipu, prawa ręka ×3",
+      "plik": "packages/engine/src/renderer/activity-rig.ts",
+      "tekst": "j.armRZ + hangingLean(",
+      "zamiana": "j.armRZ + 3 * hangingLean(",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ręce siedzącego odchylone jak stojącego",
+      "plik": "packages/engine/src/renderer/activity-rig.ts",
+      "tekst": " * Math.max(0, Math.cos(legX))",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HAND_LONG ×0,5",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "HAND_LONG = 0.8",
+      "zamiana": "HAND_LONG = 0.4",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "HAND_LONG ×3",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "HAND_LONG = 0.8",
+      "zamiana": "HAND_LONG = 2.4",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "włosy liczone jak ubranie",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "    if (by.isHeadBone(b.name)) return NONE;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok: broń nad udem ×0,5",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "w * 0.45 * (1 - rig.aim)",
+      "zamiana": "w * 0.225 * (1 - rig.aim)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok: broń nad udem ×3",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "w * 0.45 * (1 - rig.aim)",
+      "zamiana": "w * 1.35 * (1 - rig.aim)",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok: wycelowana broń w górę",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "w * 0.45 * (1 - rig.aim)",
+      "zamiana": "w * 0.45",
       "oczekiwanie": "pada",
       "testy": [
         "packages/engine/test/arm-lean.test.ts"

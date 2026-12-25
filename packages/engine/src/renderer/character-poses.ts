@@ -60,7 +60,8 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
 
   const sway = Math.cos(rig.phase) * amount;
   const free: ArmPose = { ...freeArm(-swing, run), armZ: armLean(rig, run) };
-  const reach: ArmPose = { armX: 0.12, armZ: -0.32, elbowX: -0.55 };
+  // To the holster at the hip, past the clothes: the same way out as the hanging arm.
+  const reach: ArmPose = { armX: 0.12, armZ: armLean(rig, run), elbowX: -0.55 };
   // At a run the pistol is carried close to the chest, muzzle down, still moving with the stride.
   const lowReady: ArmPose = { armX: -0.32 + swing * (0.22 + 0.12 * run) - 0.1 * run, armZ: armLean(rig, run) - 0.12 - 0.12 * run, elbowX: -0.62 + sway * 0.12 - 0.55 * run };
   const aimed: ArmPose = { armX: -1.42 + Math.abs(sway) * 0.05, armZ: 0, elbowX: -0.05 };

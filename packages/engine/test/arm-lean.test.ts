@@ -1,13 +1,16 @@
-import type { EntityId, Transform } from "@seki/core";
+import type { ActivityId, EntityId, Transform } from "@seki/core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { Vector3 } from "../src/babylon";
+import { type AbstractMesh, type Bone, Matrix, Vector3, VertexBuffer } from "../src/babylon";
 import { ToonMaterials } from "../src/npr/toon-material";
-import { armLean } from "../src/renderer/arm-room";
+import { activityJoints } from "../src/renderer/activity-poses";
+import { applyActivityPose } from "../src/renderer/activity-rig";
+import { armLean, readArmsOut } from "../src/renderer/arm-room";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { type CharacterRig, animateRig, buildCivilian, buildGanger, buildHeroine } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
 import type { BodyFrame } from "../src/renderer/clips/body-sample";
 import { layPose } from "../src/renderer/clips/pose-lay";
+import { armBoneOf, isHeadBone } from "../src/renderer/model-rig";
 import { STAND, fingerStage } from "./finger-measure";
 import { modelScene, serveModels } from "./game-models";
 
@@ -117,6 +120,66 @@ describe("a clip's hanging arms lean out as far as the model needs (`layPose`)",
   });
 });
 
+describe("an activity's arms lean out as far as they hang (`applyActivityPose`)", () => {
+  const scene = modelScene();
+  const materials = new ToonMaterials(scene);
+  /** How much further out (degrees) the arms are held doing `activity` for a model that needs 0.3 radians than for one that needs none. */
+  const gained = (activity: ActivityId): [number, number] => {
+    const [on, off] = [0.3, 0].map((lean) => {
+      const rig = buildCivilian(scene, materials, `does-${activity}-${lean}`);
+      rig.armsOut = { walk: lean, run: lean };
+      // No umbrella: the left arm is the activity's too.
+      rig.leftHold = null;
+      applyActivityPose(rig, activityJoints(activity, 1), 1);
+      return armsOf(rig).map(leans) as [number, number];
+    });
+    return [on![0] - off![0], on![1] - off![1]];
+  };
+
+  it("hanging, all the way: from the pose's own 0.1 radians to the model's 0.3", () => {
+    for (const g of gained("idle")) expect(g).toBeCloseTo(0.2 * DEGREE, 0);
+  });
+
+  it("half way up to the counter, in part; folded up or over the lap, as posed", () => {
+    // The guard's hands are 0.74 of the way down from the shoulders: a little over half as far as they lack.
+    for (const g of gained("guard")) {
+      expect(g).toBeGreaterThan(2);
+      expect(g).toBeLessThan(6);
+    }
+    for (const g of gained("perform_circus")) expect(g).toBeCloseTo(0, 3);
+    for (const seated of ["sit", "sleep"] as const) for (const g of gained(seated)) expect(Math.abs(g)).toBeLessThan(2);
+  });
+});
+
+describe("the head's hair is not in the way of the arms (`readArmsOut`)", () => {
+  it("a lock as wide as the hands, hung from the head: the lean stays; the same cloth on the hips: it grows", () => {
+    // The two of a file's meshes the reading needs, on a skeleton of one bone each.
+    const bone = (name: string, parent: Bone | null, x: number, y: number): Bone =>
+      ({ name, getParent: () => parent, getAbsoluteInverseBindMatrix: () => Matrix.Translation(-x, -y, 0) }) as unknown as Bone;
+    const hips = bone("J_Bip_C_Hips", null, 0, 1);
+    const arms = (["L", "R"] as const).flatMap((s) => {
+      const side = s === "L" ? 1 : -1;
+      const upper = bone(`J_Bip_${s}_UpperArm`, hips, 0.11 * side, 1.4);
+      const lower = bone(`J_Bip_${s}_LowerArm`, upper, 0.11 * side, 1.15);
+      return [upper, lower, bone(`J_Bip_${s}_Hand`, lower, 0.11 * side, 0.9)];
+    });
+    const bones = [hips, bone("J_Bip_C_Head", hips, 0, 1.5), ...arms];
+    /** A triangle of each `[bone, x, y]`, 4 cm high: the arms' 4 cm deep, the body's and the hair's 40 cm. */
+    const cloth = (of: readonly (readonly [number, number, number])[]): AbstractMesh => {
+      const at = of.flatMap(([b, x, y]) => [x, y, b > 1 ? -0.02 : -0.2, x, y - 0.04, 0, x, y, b > 1 ? 0.02 : 0.2]);
+      const ix = of.flatMap(([b]) => [0, 1, 2].flatMap(() => [b, 0, 0, 0]));
+      const by: Record<string, number[]> = { [VertexBuffer.PositionKind]: at, [VertexBuffer.MatricesIndicesKind]: ix, [VertexBuffer.MatricesWeightsKind]: of.flatMap(() => [0, 1, 2].flatMap(() => [1, 0, 0, 0])) };
+      return { skeleton: { bones }, getVerticesData: (k: string) => by[k], getIndices: () => of.flatMap((_, i) => [3 * i, 3 * i + 1, 3 * i + 2]), getTotalVertices: () => of.length * 3 } as unknown as AbstractMesh;
+    };
+    const figure = cloth([[3, 0.11, 1.05], [4, 0.11, 0.85], [6, -0.11, 1.05], [7, -0.11, 0.85], [0, 0.1, 0.9], [0, -0.1, 0.9]]);
+    const bare = readArmsOut([figure], { armBoneOf, isHeadBone })!;
+    expect(bare.walk).toBeGreaterThan(0.05);
+    const lock = (on: number) => readArmsOut([figure, cloth([[on, 0.16, 0.9]])], { armBoneOf, isHeadBone })!;
+    expect(lock(1)).toEqual(bare);
+    expect(lock(0).walk).toBeGreaterThan(bare.walk + 0.05);
+  });
+});
+
 describe("the poses the lean goes through", () => {
   /** The least and the mean the right arm leans out over 4 s of standing, leaning `lean` (radians). */
   const stands = (name: string, lean: number, set: (r: CharacterRig, i: number) => void): { least: number; mean: number } => {
@@ -140,6 +203,22 @@ describe("the poses the lean goes through", () => {
     expect(gained("still", () => undefined)).toBeGreaterThan(10);
     expect(gained("hurt", (r) => void (r.hurt = 1))).toBeGreaterThan(6);
     expect(gained("turn", (r, i) => void (r.root.rotation.y = i * 0.05))).toBeGreaterThan(8);
+  });
+
+  it("in the air a pistol carried low comes up over the knees, an aimed one stays on its aim", () => {
+    const scene = modelScene();
+    const materials = new ToonMaterials(scene);
+    const raised = (aim: number): number => {
+      const [air, ground] = [{ air: 0 }, {}].map((motion) => {
+        const rig = buildHeroine(scene, materials, `air-${aim}-${"air" in motion}`);
+        rig.snapDraw = true;
+        for (let i = 0; i < 40; i++) animateRig(rig, 0, DT, 0, { aim }, motion);
+        return rig.armR.rotation.x;
+      });
+      return ground! - air!;
+    };
+    expect(raised(0)).toBeCloseTo(0.45, 2);
+    expect(raised(1)).toBeCloseTo(0, 3);
   });
 
   it("walking with the pistol low, with a sheathed blade or with nothing, each arm leans out by it", () => {

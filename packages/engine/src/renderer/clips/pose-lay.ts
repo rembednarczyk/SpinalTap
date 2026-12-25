@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from "../../babylon";
+import { HAND_LONG, leanLacking } from "../arm-room";
 import type { CharacterRig } from "../character-rig";
 import { layFingers } from "../finger-pose";
 import { offToes } from "../toes-up";
@@ -12,18 +13,12 @@ import { RIG_LEG, poseLeg, swing, turnTowards } from "./leg-pose";
  */
 
 export const rotationOf = (node: CharacterRig["body"]): Quaternion => node.rotationQuaternion ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
-/** An arm hangs from here to here on: how far down its way from the shoulder to the hand goes. */
-const HANGS = { from: 0.6, full: 0.85 } as const;
-/** The hand against the upper arm and the forearm, which are as long as each other. */
-const HAND_LONG = 0.8;
 const dir = (a: readonly number[], i: number): Vector3 => new Vector3(a[i]!, a[i + 1]!, a[i + 2]!);
 
-/** How much more the clip's arm (left at 0, right at 9) has to lean out for `out`: from the shoulder to the fingertips, as far as it hangs. */
-const leanLacking = (a: readonly number[], at: number, out: number): number => {
+/** How much more the clip's arm (left at 0, right at 9) has to lean out for `out`. */
+const clipLacking = (a: readonly number[], at: number, out: number): number => {
   const [x, y, z] = [0, 1, 2].map((k) => a[at + k]! + a[at + 3 + k]! + HAND_LONG * a[at + 6 + k]!) as [number, number, number];
-  const long = Math.hypot(x, y, z) || 1;
-  const hangs = Math.min(1, Math.max(0, (-y / long - HANGS.from) / (HANGS.full - HANGS.from)));
-  return hangs * Math.max(0, out - Math.asin(((at === 0 ? -1 : 1) * x) / long));
+  return leanLacking((at === 0 ? -1 : 1) * x, y, z, out);
 };
 
 /** One arm along the clip's upper arm, forearm and hand (directions in the chest's frame), `w` of the way; hanging, leant out at least `out` radians. */
@@ -33,7 +28,7 @@ const poseArm = (arm: CharacterRig["armL"], elbow: CharacterRig["elbowL"], wrist
   const toUpper = Quaternion.Inverse(upper);
   const lower = swing(dir(a, at + 3).applyRotationQuaternion(toUpper));
   const hand = swing(dir(a, at + 6).applyRotationQuaternion(toUpper).applyRotationQuaternion(Quaternion.Inverse(lower)));
-  if (out > 0) upper = Quaternion.RotationAxis(Vector3.Forward(), (at === 0 ? -1 : 1) * leanLacking(a, at, out)).multiply(upper);
+  if (out > 0) upper = Quaternion.RotationAxis(Vector3.Forward(), (at === 0 ? -1 : 1) * clipLacking(a, at, out)).multiply(upper);
   turnTowards(arm, upper, w);
   turnTowards(elbow, lower, w);
   turnTowards(wrist, hand, w);
