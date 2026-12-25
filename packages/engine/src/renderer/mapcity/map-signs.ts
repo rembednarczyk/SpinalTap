@@ -14,9 +14,11 @@ import { SCREEN_GLSL } from "./screen-glsl";
 
 /**
  * The curtains' rods (ADR-0143 P3b-2): a pixel's width a metre away (as the rooms' shader has it), the least pixels a rod is
- * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day over a tube's.
+ * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day
+ * over a tube's, and the most light of it: over that its colour's lesser parts would grow while the first stands at white, and
+ * violet, magenta and green all read pale.
  */
-export const ROD_LOOK = { pixel: 0.0014, least: 1.5, share: 0.25, day: 1.8 } as const;
+export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, day: 1.8, most: 1 } as const;
 
 export const MAP_SIGNS_VERTEX = /* glsl */ `
 precision highp float;
@@ -232,7 +234,13 @@ void main(void) {
     // A rod by day is a tube of coloured glass, fuller than a lamp that is out.
     if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / vRod;
 #ifdef DUSK
-    col = vRod > 0.5 ? mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)}) : districtNeon(col);
+    if (vRod > 0.5) {
+      // Its hue leans to the district's, as clear and as bright as it was: the mix alone would wash it out.
+      vec2 own = vec2(min(col.r, min(col.g, col.b)), max(col.r, max(col.g, col.b)));
+      col = mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)});
+      vec2 now = vec2(min(col.r, min(col.g, col.b)), max(col.r, max(col.g, col.b)));
+      col = own.x + (col - now.x) * ((own.y - own.x) / max(now.y - now.x, 0.001));
+    } else col = districtNeon(col);
 #endif
   } else {
     float acrossK = 1.0 - abs(uv.x * 2.0 - 1.0);
@@ -250,6 +258,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
   a *= neonGain;
 #endif
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
+  if (vRod > 0.5) a = min(a, ${ROD_LOOK.most.toFixed(1)});
   gl_FragColor = vec4(col * a, a);
 #ifdef PAINTED_INK
   // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive), the rest nothing.

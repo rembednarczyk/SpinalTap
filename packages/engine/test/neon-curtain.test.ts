@@ -8,7 +8,8 @@ import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { MAP_SIGNS_FRAGMENT, MAP_SIGNS_VERTEX, ROD_LOOK } from "../src/renderer/mapcity/map-signs";
 import { facadeFrame } from "../src/renderer/mapcity/facade-frame";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
-import { DUSK_LOOK } from "../src/npr/dusk-look";
+import { DUSK, DUSK_LOOK } from "../src/npr/dusk-look";
+import { type Value, glslProgram } from "./glsl-functions";
 import { clinicCell } from "./facade2077-fixture";
 
 /** The close curtains of neon of the full look (ADR-0143 P3b-2, G-2086): rods under a sagging line, short over the middle of the street and long by its sides. */
@@ -228,31 +229,91 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect(chance.filter((c) => c.kept).length).toBeGreaterThan(2);
   });
 
-  it("are as wide as a pixel and a half from afar and as much fainter, nearer their own colours than the tubes", () => {
-    const [vertex, fragment] = [MAP_SIGNS_VERTEX, MAP_SIGNS_FRAGMENT];
-    expect(ROD_LOOK.least).toBeGreaterThanOrEqual(1);
-    expect(ROD_LOOK.least).toBeLessThanOrEqual(2);
-    // Six metres off the rod is thicker than that and stays as it is; from fifty it is not.
-    const wider = (dist: number) => Math.max(1, (dist * ROD_LOOK.pixel * ROD_LOOK.least) / (2 * NEON_CURTAIN.radius));
-    expect(wider(40)).toBe(1);
-    expect(wider(110)).toBeGreaterThan(1.5);
-    // The shader's own numbers: the mark, the rod's width, the pixel, the district's share.
-    expect(vertex).toContain(`uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5}`);
-    expect(vertex).toContain(`* ${ROD_LOOK.pixel} * ${ROD_LOOK.least} / ${2 * NEON_CURTAIN.radius}`);
-    expect(vertex).toMatch(/gl_Position = viewProjection \* vec4\(vWorld, 1\.0\)/);
-    expect(fragment).toMatch(/if \(vRod > 0\.5\) a \*= mix\([\d.]+, 1\.0, clamp\(intensity \* 2\.0 - 1\.0, 0\.0, 1\.0\)\) \/ vRod;/);
-    const share = Number(/vRod > 0\.5 \? mix\(col, districtNeon\(col\), ([\d.]+)\) : districtNeon\(col\)/.exec(fragment)![1]);
-    expect(share * DUSK_LOOK.neon.share).toBeCloseTo(0.25, 3);
-    // A corner goes out along the rod's own rim: on the triangle its three sides make.
+  /** A rod's pixel: as the vertex stage puts its corner out, and as the fragment stage lights it, both run from the shaders' own text. */
+  const stage = {
+    corner: (position: readonly number[], normal: readonly number[], up: number, eye: readonly number[], meta: readonly number[] = [ROD_SEED, MAP_SIGN_KIND.tube]) => {
+      const { out } = glslProgram(MAP_SIGNS_VERTEX).call("main", [], {
+        position: [...position], normal: [...normal], color: [1, 1, 1, 1], uv: [0, up], uv2: [...meta], uv3: [0, 0], cameraPosition: [...eye], viewProjection: 1,
+        gl_Position: [0, 0, 0, 0], vUV: [0, 0], vColor: [0, 0, 0, 0], vMeta: [0, 0], vWorld: [0, 0, 0], vFacing: 0, vRod: 0, vWater: [0, 0],
+      });
+      return { at: out["gl_Position"] as number[], rod: out["vRod"] as number };
+    },
+    light: (color: readonly number[], rod: number, over: Record<string, Value> = {}, defines: readonly string[] = []) => glslProgram(MAP_SIGNS_FRAGMENT, defines, { texture2D: () => [0, 0, 0, 0] }).call("main", [], {
+      vUV: [0.5, 0.5], vColor: [...color, 1.2], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
+      gl_FragColor: [0, 0, 0, 0], neonA: [1, 0.31, 0.66], neonB: [0.63, 0.42, 1], neonShare: DUSK_LOOK.neon.share, neonGain: DUSK_LOOK.neon.gain, ...over,
+    }).out["gl_FragColor"] as number[],
+  };
+
+  it("are two pixels wide from afar, put out along the rod's own rim by the shader itself", () => {
     const sink = signs([hung[0]!], true);
     const rod = spanNeon(hung[0]!, false)!.rods[0]!;
     const mid = curtainPoint(hung[0]!, spanNeon(hung[0]!, false)!.off, rod.t, 0);
-    for (const v of tubes(sink).slice(0, 12)) {
-      const [nx, nz, k] = [sink.normals[v * 3]!, sink.normals[v * 3 + 2]!, sink.uvs[v * 2 + 1]! * 2 - 1];
-      const out = [nx * 0.5 - nz * k * 0.8660254, nz * 0.5 + nx * k * 0.8660254];
-      expect(sink.positions[v * 3]! - mid.x).toBeCloseTo(out[0]! * NEON_CURTAIN.radius, 6);
-      expect(sink.positions[v * 3 + 2]! - mid.z).toBeCloseTo(out[1]! * NEON_CURTAIN.radius, 6);
+    const pixel = 0.0014;
+    const twelve = tubes(sink).slice(0, 12);
+    /** The rod as it is drawn from `dist` metres: how far each corner stands from its middle over the 5 cm it is built with. */
+    const seen = (dist: number) => twelve.map((v) => {
+      const p = [0, 1, 2].map((k) => sink.positions[v * 3 + k]!);
+      const { at, rod: wide } = stage.corner(p, [0, 1, 2].map((k) => sink.normals[v * 3 + k]!), sink.uvs[v * 2 + 1]!, [p[0]!, p[1]! + dist, p[2]!]);
+      const [bx, bz] = [p[0]! - mid.x, p[2]! - mid.z];
+      const [dx, dz] = [at[0]! - mid.x, at[2]! - mid.z];
+      return { wide, times: Math.hypot(dx, dz) / Math.hypot(bx, bz), aside: Math.abs(dx * bz - dz * bx) / Math.hypot(bx, bz), rise: at[1]! - p[1]! };
+    });
+    for (const dist of [6, 34, 38, 50, 80, 150]) for (const c of seen(dist)) {
+      // Two pixels across, or its own ten centimetres; every corner straight out from the rod's middle, not a hair aside.
+      expect(c.times, `${dist}`).toBeCloseTo(Math.max(1, (dist * pixel * 2) / 0.1), 6);
+      expect(c.wide).toBeCloseTo(c.times, 6);
+      expect(c.aside).toBeLessThan(1e-7);
+      expect(c.rise).toBe(0);
     }
+    expect(seen(34).every((c) => c.times === 1 || Math.abs(c.times - 1) < 1e-9)).toBe(true);
+    // Any other tube stays where it is built, whichever of the two numbers is not a rod's.
+    for (const meta of [[ROD_SEED - 1, MAP_SIGN_KIND.tube], [ROD_SEED + 1, MAP_SIGN_KIND.tube], [ROD_SEED, MAP_SIGN_KIND.tube - 1], [ROD_SEED, MAP_SIGN_KIND.tube + 1], [0, MAP_SIGN_KIND.tube]]) {
+      const { at, rod: wide } = stage.corner([1, 2, 3], [0, 0, 1], 1, [1, 2, 200], meta);
+      expect([at.slice(0, 3), wide]).toEqual([[1, 2, 3], 0]);
+    }
+  });
+
+  it("burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider", () => {
+    const four = ROD_COLORS.map((h) => hexColor(h).slice(0, 3) as number[]);
+    const [least, most] = [(c: readonly number[]) => Math.min(...c.slice(0, 3)), (c: readonly number[]) => Math.max(...c.slice(0, 3))];
+    for (const c of four) {
+      const now = stage.light(c, 1, {}, [DUSK]);
+      expect(most(now)).toBeLessThanOrEqual(1);
+      expect(most(now)).toBeGreaterThan(0.93);
+      // As clear a hue as its own: the grey in it does not grow over the grey it has.
+      expect(least(now)).toBeCloseTo(least(c), 6);
+      // A quarter of the way to the nearer of its district's two, then as clear as it was.
+      const to = [[1, 0.31, 0.66], [0.63, 0.42, 1]].sort((p, q) => Math.hypot(...p.map((x, k) => x - c[k]!)) - Math.hypot(...q.map((x, k) => x - c[k]!)))[0]!;
+      const leant = c.map((x, k) => x + (to[k]! - x) * 0.25);
+      leant.forEach((x, k) => expect(now[k]!).toBeCloseTo(least(c) + ((x - least(leant)) * (most(c) - least(c))) / (most(leant) - least(leant)), 4));
+      expect(Math.hypot(...now.slice(0, 3).map((x, k) => x - c[k]!))).toBeGreaterThan(0.01);
+    }
+    // No two of them are one colour from the street.
+    const lit = four.map((c) => stage.light(c, 1, {}, [DUSK]).slice(0, 3));
+    lit.forEach((a, i) => lit.slice(i + 1).forEach((b) => expect(Math.hypot(...a.map((x, k) => x - b[k]!))).toBeGreaterThan(0.45)));
+    // Full while the gain is over what the widening takes, then as much fainter as it is wider.
+    const cyan = four[0]!;
+    const [at1, at2, at4] = [1, 2, 4].map((rod) => most(stage.light(cyan, rod, {}, [DUSK]))) as [number, number, number];
+    expect(at1).toBeCloseTo(1, 6);
+    expect(at2 / at4).toBeCloseTo(2, 6);
+    expect(at2).toBeGreaterThan(0.75);
+    expect(at2).toBeLessThan(1);
+    expect(most(stage.light(cyan, 2)) * 2).toBeCloseTo(most(stage.light(cyan, 0)), 6);
+    expect(ROD_LOOK.most).toBe(1);
+    // A tube that is no rod is not held down.
+    expect(most(stage.light(cyan, 0, {}, [DUSK]))).toBeGreaterThan(1.5);
+  });
+
+  it("are tubes of coloured glass by day: nearly twice a tube that is out, and no brighter than at night", () => {
+    const day = { intensity: 0.5, neonGain: 1 };
+    const cyan = hexColor(ROD_COLORS[0]).slice(0, 3);
+    const [rod, tube] = [stage.light(cyan, 1, day)[2]!, stage.light(cyan, 0, day)[2]!];
+    expect(rod / tube).toBeGreaterThan(1.6);
+    expect(rod / tube).toBeLessThan(2);
+    // By night the glass adds nothing of its own, and between the two it goes by degrees.
+    expect(stage.light(cyan, 4, { neonGain: 1 })[2]! * 4).toBeCloseTo(stage.light(cyan, 0, { neonGain: 1 })[2]!, 6);
+    const dusk = stage.light(cyan, 4, { intensity: 0.75, neonGain: 1 })[2]! * 4 / stage.light(cyan, 0, { intensity: 0.75, neonGain: 1 })[2]!;
+    expect(dusk).toBeCloseTo(1.4, 6);
   });
 
   it("keep off a place of remembrance as every neon does", () => {
