@@ -62,8 +62,8 @@ afterEach(() => void vi.unstubAllGlobals());
 it("moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone", async () => {
   const near = await worn(4.1);
   expect(near).toMatchObject({ joint: 2, copy: 0 });
-  expect(near.swing).toBeGreaterThan(90);
-  expect(near.swing).toBeLessThan(300);
+  expect(near.swing).toBeGreaterThan(155);
+  expect(near.swing).toBeLessThan(210);
   expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0 });
   expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0 });
 });
