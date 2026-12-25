@@ -1,0 +1,346 @@
+diff --git a/packages/engine/src/renderer/drones/patrol-air.ts b/packages/engine/src/renderer/drones/patrol-air.ts
+index b3492ef2a..719986dad 100644
+--- a/packages/engine/src/renderer/drones/patrol-air.ts
++++ b/packages/engine/src/renderer/drones/patrol-air.ts
+@@ -17,6 +17,8 @@ export interface AirPrism {
+   readonly bottom: number;
+   readonly top: number;
+   readonly pad: number;
++  /** The low patrols fly over it rather than turn back: a row of the full look's curtains down the deptak (ADR-0143 P3b-2). */
++  readonly leap?: true;
+ }
+ 
+ /** An upright post: a circle (m) between a foot and a top. */
+@@ -72,6 +74,8 @@ export function* patrolAirSteps(prisms: readonly AirPrism[], posts: readonly Air
+ export class PatrolAir {
+   private readonly prismIndex: BinIndex;
+   private readonly postIndex: BinIndex;
++  /** Is there anything here to fly over? */
++  readonly leaps: boolean;
+ 
+   /** `bins`: those made in steps (`patrolAirSteps`), else made now. */
+   constructor(
+@@ -82,6 +86,7 @@ export class PatrolAir {
+     const made = bins ?? drain(binSteps(prisms, posts));
+     this.prismIndex = made.prisms;
+     this.postIndex = made.posts;
++    this.leaps = prisms.some((p) => p.leap);
+   }
+ 
+   /** The highest top of what stands within `r` of (x, z), -Infinity for nothing. */
+@@ -94,6 +99,16 @@ export class PatrolAir {
+     return top;
+   }
+ 
++  /** The highest top of what a patrol flies over within `r` of (x, z), -Infinity for nothing. */
++  leapTop(p: P2, r: number): number {
++    let top = -Infinity;
++    for (const i of this.prismIndex.within(around(p, r))) {
++      const s = this.prisms[i] as AirPrism;
++      if (s.leap && s.top > top && toRing(p, s.ring) < r + s.pad) top = s.top;
++    }
++    return top;
++  }
++
+   /**
+    * Whether an upright cylinder `room` metres round (x, z) from `bottom` to `top` meets nothing:
+    * no prism within its pad and no post within its radius, where their heights overlap.
+diff --git a/packages/engine/src/renderer/drones/patrol-flight.ts b/packages/engine/src/renderer/drones/patrol-flight.ts
+index 3cd086a36..6146c0cec 100644
+--- a/packages/engine/src/renderer/drones/patrol-flight.ts
++++ b/packages/engine/src/renderer/drones/patrol-flight.ts
+@@ -94,6 +94,8 @@ export const PATROL_HOVER: readonly [number, number] = [60, 100];
+ export interface PatrolLane {
+   readonly points: readonly P2[];
+   readonly grounds: readonly number[];
++  /** How far over its level it flies at each point (m): over the rows of the full look's curtains (`leapLifts`); none where nothing hangs across. */
++  readonly lifts?: readonly number[];
+   readonly length: number;
+   readonly seed: number;
+   /** Over the Old Town: long pauses. */
+@@ -108,8 +110,8 @@ export interface PatrolLane {
+ 
+ export interface Patrol {
+   readonly lane: PatrolLane;
+-  /** Where on the lane it hangs on the way out (m from its start; on the way back as far from its end). */
+-  readonly hoverAt: number;
++  /** Where on the lane it hangs on the way out and on the way back (m along that way). */
++  readonly hoverAt: readonly [number, number];
+   readonly hover: number;
+   /** Seconds away after the way out and after the way back. */
+   readonly pauses: readonly [number, number];
+@@ -132,11 +134,20 @@ export interface PatrolPose {
+ const unit = (h: number, salt: number): number => (propHash(h, salt) % 10000) / 10000;
+ const span = (r: readonly [number, number], t: number): number => r[0] + (r[1] - r[0]) * t;
+ 
++/** The place nearest to `s` metres along a lane where nothing lifts it, so it hangs at its level, its searchlight on the paving; `s` itself where the whole lane is lifted. */
++const hangNear = (lane: PatrolLane, s: number): number => {
++  const { lifts } = lane;
++  if (!lifts || liftAt(lane, s) === 0) return s;
++  const low = lifts.flatMap((l, i) => (l === 0 ? [(i * lane.length) / (lifts.length - 1)] : []));
++  return low.reduce((best, at) => (Math.abs(at - s) < Math.abs(best - s) ? at : best), low[0] ?? s);
++};
++
+ /** A lane's patrol: where it hangs, how long, its pauses and its start in the cycle, all from the lane's seed. */
+ export const patrolOf = (lane: PatrolLane): Patrol => {
+   const h = lane.seed;
+   const pause = PATROL_PAUSE[lane.quiet ? "quiet" : "busy"];
+-  const p: Patrol = { lane, hoverAt: lane.length * span([0.3, 0.7], unit(h, 1)), hover: span(PATROL_HOVER, unit(h, 2)), pauses: [span(pause, unit(h, 3)), span(pause, unit(h, 4))], offset: 0, bob: unit(h, 5) };
++  const at = lane.length * span([0.3, 0.7], unit(h, 1));
++  const p: Patrol = { lane, hoverAt: [hangNear(lane, at), lane.length - hangNear(lane, lane.length - at)], hover: span(PATROL_HOVER, unit(h, 2)), pauses: [span(pause, unit(h, 3)), span(pause, unit(h, 4))], offset: 0, bob: unit(h, 5) };
+   return { ...p, offset: patrolCycle(p) * unit(h, 6) };
+ };
+ 
+@@ -149,7 +160,8 @@ interface Rise {
+ /** The columns over the lane's start and end. */
+ const rises = (lane: PatrolLane): readonly [Rise, Rise] => {
+   const at = (k: 0 | 1): Rise => {
+-    const foot = (lane.grounds[k === 0 ? 0 : lane.grounds.length - 1] as number) + PATROL_ALTITUDE;
++    const end = k === 0 ? 0 : lane.grounds.length - 1;
++    const foot = (lane.grounds[end] as number) + (lane.lifts?.[end] ?? 0) + PATROL_ALTITUDE;
+     const all = Math.max(0, lane.ceilings[k] - foot);
+     return { all, slow: Math.min(all, Math.max(0, lane.roofs[k] - foot)) };
+   };
+@@ -184,6 +196,14 @@ export const patrolFleet = (lanes: readonly PatrolLane[], quality: RenderQuality
+   return [...old, ...busy].map(patrolOf);
+ };
+ 
++/** How far over its level a lane runs `s` metres from its start. */
++const liftAt = (lane: PatrolLane, s: number): number => {
++  if (!lane.lifts) return 0;
++  const f = Math.max(0, Math.min(lane.lifts.length - 1, (s / lane.length) * (lane.lifts.length - 1)));
++  const i = Math.min(lane.lifts.length - 2, Math.floor(f));
++  return lane.lifts[i]! + (lane.lifts[i + 1]! - lane.lifts[i]!) * (f - i);
++};
++
+ /** The point of a lane `s` metres from its start (clamped to it), its direction and the paving there. */
+ export const patrolLaneAt = (lane: PatrolLane, s: number): { readonly p: P2; readonly dx: number; readonly dz: number; readonly ground: number } => {
+   const last = lane.points.length - 1;
+@@ -218,7 +238,7 @@ const flightAt = (p: Patrol, t: number, back: boolean): { s: number; up: number;
+   const fall = riseTime(first);
+   if (u < fall) return { s: 0, up: climbed(first, fall - u), hovering: null, scale: 1 };
+   u -= fall;
+-  const hoverAt = p.hoverAt;
++  const hoverAt = p.hoverAt[back ? 1 : 0];
+   const toHover = hoverAt / PATROL_SPEED;
+   if (u < toHover) return { s: u * PATROL_SPEED, up: 0, hovering: null, scale: 1 };
+   u -= toHover;
+@@ -249,5 +269,5 @@ export const patrolPose = (p: Patrol, time: number): PatrolPose | null => {
+   const sway = f.hovering === null ? 0 : HOVER_SWAY * Math.sin((f.hovering / SWAY_PERIOD) * 2 * Math.PI);
+   const heading = Math.atan2(at.dx, at.dz) + (back ? Math.PI : 0) + sway;
+   const bob = PATROL_BOB * Math.sin(((time / BOB_PERIOD + p.bob) * 2 * Math.PI) % (2 * Math.PI));
+-  return { x: at.p.x, y: at.ground + PATROL_ALTITUDE + f.up + bob, z: at.p.z, yaw: heading, ground: at.ground, scale: f.scale };
++  return { x: at.p.x, y: at.ground + liftAt(p.lane, s) + PATROL_ALTITUDE + f.up + bob, z: at.p.z, yaw: heading, ground: at.ground, scale: f.scale };
+ };
+diff --git a/packages/engine/src/renderer/drones/patrol-lanes.ts b/packages/engine/src/renderer/drones/patrol-lanes.ts
+index c6b9e5a2e..bc0c8ed09 100644
+--- a/packages/engine/src/renderer/drones/patrol-lanes.ts
++++ b/packages/engine/src/renderer/drones/patrol-lanes.ts
+@@ -15,6 +15,7 @@ import { PATROL_ALTITUDE, PATROL_BOB, PATROL_CEILING, PATROL_POP, PATROL_REACH,
+  * - over the street's surfaces `ROOM` metres either side of the axis;
+  * - the patrol's height band (its box, bobbing included) `ROOM` metres round clear of the air
+  *   (`PatrolAir`: buildings with their facades' room, furniture, poles, cables, curtains, billboards);
++ *   over the rows of the full look's curtains it rises (`leapLifts`), so they cut no lane (ADR-0143 P3b-2);
+  * - not within `SEPARATION` metres of a lane already planned, so two patrols never meet.
+  * Runs of good samples between two samples whose whole column up to their ceiling is clear (where a
+  * patrol comes into sight high over everyone, comes down, climbs and goes: clear of the buildings and
+@@ -52,6 +53,17 @@ export const CANYON_GAP = 2;
+ /** The canyon drones' loops reach `LEG` past their axis and half the widest drone more; with the patrol's reach and a margin (m). */
+ const CANYON_ROOM = 8;
+ 
++/** How steeply a patrol rises to a row of curtains and comes down after it (m up a metre along): at its speed slower than it climbs a column. */
++export const LEAP_SLOPE = 0.7;
++
++/** How high over its level a patrol flies at each sample: `needs` and the slopes up to them and down after them. */
++export const leapLifts = (needs: readonly number[]): number[] => {
++  const out = [...needs];
++  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i]!, out[i - 1]! - LEAP_SLOPE * STEP);
++  for (let i = out.length - 2; i >= 0; i--) out[i] = Math.max(out[i]!, out[i + 1]! - LEAP_SLOPE * STEP);
++  return out;
++};
++
+ const around = (p: P2, r: number): Box2 => ({ minX: p.x - r, maxX: p.x + r, minZ: p.z - r, maxZ: p.z + r });
+ 
+ /** Boxes put in their bins a step at a time. */
+@@ -68,17 +80,27 @@ function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
+   const index = new BinIndex();
+   yield* eachSteps(roads, BOXES_A_STEP, (r, i) => index.add(i, boundsOf(r.ring)));
+   const onRoad = (p: P2): boolean => [...index.at(p.x, p.z)].some((i) => pointInRing(p, (roads[i] as { ring: readonly P2[] }).ring));
+-  const band = (p: P2, top: number): boolean => {
+-    const ground = world.surfaceAt(p.x, p.z);
++  const band = (p: P2, top: number, lift = 0): boolean => {
++    const ground = world.surfaceAt(p.x, p.z) + lift;
+     return world.air.clear(p, ground + PATROL_ALTITUDE - PATROL_BOB - MARGIN, ground + top + PATROL_BOB + MARGIN, ROOM);
+   };
+   return {
+-    /** The band from `p` a step on towards `q`, metre by metre: over the street either side, clear of the air. */
+-    band: (p: P2, q: P2, nx: number, nz: number): boolean => {
++    /** How much higher than its level a patrol has to fly from `p` a step on to `q` to pass over the rows of curtains there. */
++    need: (p: P2, q: P2): number => {
++      let need = 0;
++      for (let t = 0; t <= STEP; t++) {
++        const c = { x: p.x + ((q.x - p.x) * t) / STEP, z: p.z + ((q.z - p.z) * t) / STEP };
++        const top = world.air.leapTop(c, ROOM);
++        if (top > -Infinity) need = Math.max(need, top + PATROL_BOB + MARGIN - PATROL_ALTITUDE - world.surfaceAt(c.x, c.z));
++      }
++      return need;
++    },
++    /** The band from `p` a step on towards `q`, metre by metre: over the street either side, clear of the air; `up` and `next`, how far over its level it flies at both. */
++    band: (p: P2, q: P2, nx: number, nz: number, up: number, next: number): boolean => {
+       for (let t = 0; t < STEP; t++) {
+         const c = { x: p.x + ((q.x - p.x) * t) / STEP, z: p.z + ((q.z - p.z) * t) / STEP };
+         if (!onRoad({ x: c.x + nx * ROOM, z: c.z + nz * ROOM }) || !onRoad({ x: c.x - nx * ROOM, z: c.z - nz * ROOM }) || !onRoad(c)) return false;
+-        if (!band(c, PATROL_ALTITUDE + PATROL_SIZE.height)) return false;
++        if (!band(c, PATROL_ALTITUDE + PATROL_SIZE.height, up + ((next - up) * t) / STEP)) return false;
+       }
+       return true;
+     },
+@@ -102,6 +124,7 @@ function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
+ interface Sample {
+   readonly p: P2;
+   readonly band: boolean;
++  readonly lift: number;
+   /** Its column, where a patrol may come down and climb, null where it may not. */
+   readonly column: { readonly roof: number; readonly ceiling: number } | null;
+ }
+@@ -121,6 +144,7 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
+   for (const line of yield* joinSteps(world.axes)) {
+     const pts = resample(line);
+     if ((pts.length - 1) * STEP < MIN_LANE) continue;
++    const lifts = yield* liftSteps(world, q, pts);
+     const samples: Sample[] = [];
+     yield* eachSteps(pts, SAMPLES_A_STEP, (p, i) => {
+       const a = pts[Math.max(0, i - 1)] as P2;
+@@ -130,8 +154,8 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
+       const nz = (b.x - a.x) / d;
+       const free = world.groundAt(p.x, p.z) !== null && [...taken.within(around(p, SEPARATION))].length === 0;
+       // The last sample has no step on: only itself.
+-      const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz);
+-      samples.push({ p, band, column: band ? q.column(p) : null });
++      const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz, lifts[i] ?? 0, lifts[i + 1] ?? lifts[i] ?? 0);
++      samples.push({ p, band, lift: lifts[i] ?? 0, column: band ? q.column(p) : null });
+     });
+     for (const run of runsOf(samples)) {
+       const lane = laneOf(run, world);
+@@ -143,6 +167,18 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
+   return lanes;
+ }
+ 
++/** The lifts of an axis' samples over the rows of curtains across it; none where the air has nothing to fly over. */
++function* liftSteps(world: PatrolWorld, q: { need(p: P2, q: P2): number }, pts: readonly P2[]): Steps<readonly number[]> {
++  if (!world.air.leaps) return [];
++  const needs = pts.map(() => 0);
++  yield* eachSteps(pts.slice(1), SAMPLES_A_STEP, (b, i) => {
++    const need = q.need(pts[i]!, b);
++    needs[i] = Math.max(needs[i]!, need);
++    needs[i + 1] = need;
++  });
++  return needs.some((n) => n > 0) ? leapLifts(needs) : [];
++}
++
+ /** Runs of samples clear in the band, cut to their first and last with a clear column, at least `MIN_LANE` long. */
+ const runsOf = (samples: readonly Sample[]): Sample[][] => {
+   const out: Sample[][] = [];
+@@ -168,6 +204,7 @@ const laneOf = (run: readonly Sample[], world: PatrolWorld): PatrolLane => {
+   return {
+     points,
+     grounds: points.map((p) => world.surfaceAt(p.x, p.z)),
++    ...(run.some((s) => s.lift > 0) ? { lifts: run.map((s) => s.lift) } : {}),
+     length: (run.length - 1) * STEP,
+     seed: (Math.imul(Math.round(first.x * 10), 83492791) ^ Math.imul(Math.round(first.z * 10), 2654435761)) >>> 0,
+     quiet: points.filter((p) => world.quietAt(p.x, p.z)).length * 2 > points.length,
+diff --git a/packages/engine/src/renderer/drones/patrol-world.ts b/packages/engine/src/renderer/drones/patrol-world.ts
+index e1f845904..9b3825275 100644
+--- a/packages/engine/src/renderer/drones/patrol-world.ts
++++ b/packages/engine/src/renderer/drones/patrol-world.ts
+@@ -155,7 +155,7 @@ const curtainBox = (s: Span, facades: boolean): AirPrism | null => {
+   if (!cu) return null;
+   const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
+   const c = { x: s.a.x + across.x * ((cu.from + cu.to) / 2) + s.along.x * cu.off, z: s.a.z + across.z * ((cu.from + cu.to) / 2) + s.along.z * cu.off };
+-  return { ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - cu.drop, top: cu.y, pad: 0 };
++  return { ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - cu.drop, top: cu.y, pad: 0, ...(s.row === undefined ? {} : { leap: true as const }) };
+ };
+ 
+ /** The buildings' solids and what hangs over the streets between them near the given axes. */
+diff --git a/packages/engine/src/renderer/mapcity/map-signs.ts b/packages/engine/src/renderer/mapcity/map-signs.ts
+index f8736be8a..df9d6e8e6 100644
+--- a/packages/engine/src/renderer/mapcity/map-signs.ts
++++ b/packages/engine/src/renderer/mapcity/map-signs.ts
+@@ -14,9 +14,11 @@ import { SCREEN_GLSL } from "./screen-glsl";
+ 
+ /**
+  * The curtains' rods (ADR-0143 P3b-2): a pixel's width a metre away (as the rooms' shader has it), the least pixels a rod is
+- * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day over a tube's.
++ * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day
++ * over a tube's, and the most light of it: over that its colour's lesser parts would grow while the first stands at white, and
++ * violet, magenta and green all read pale.
+  */
+-export const ROD_LOOK = { pixel: 0.0014, least: 1.5, share: 0.25, day: 1.8 } as const;
++export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, day: 1.8, most: 1 } as const;
+ 
+ export const MAP_SIGNS_VERTEX = /* glsl */ `
+ precision highp float;
+@@ -232,7 +234,12 @@ void main(void) {
+     // A rod by day is a tube of coloured glass, fuller than a lamp that is out.
+     if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / vRod;
+ #ifdef DUSK
+-    col = vRod > 0.5 ? mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)}) : districtNeon(col);
++    if (vRod > 0.5) {
++      // Its hue leans to the district's, as clear as it was: the mix alone would wash it out.
++      float grey = min(col.r, min(col.g, col.b));
++      col = mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)});
++      col -= max(min(col.r, min(col.g, col.b)) - grey, 0.0);
++    } else col = districtNeon(col);
+ #endif
+   } else {
+     float acrossK = 1.0 - abs(uv.x * 2.0 - 1.0);
+@@ -250,6 +257,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
+   a *= neonGain;
+ #endif
+   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
++  if (vRod > 0.5) a = min(a, ${ROD_LOOK.most.toFixed(1)});
+   gl_FragColor = vec4(col * a, a);
+ #ifdef PAINTED_INK
+   // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive), the rest nothing.
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts b/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts
+index 400a6711d..27ee803c7 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts
+@@ -1,4 +1,4 @@
+-import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker } from "../colors";
++import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker, lighter } from "../colors";
+ import { type Level, type Pt, type Rgb, type SuperFrame, scale, steps } from "../frame";
+ import { type PaneLook, bloomStrip, darkPane, litPane, neonLine, rim, sideOn, upright } from "../glow";
+ import { bearBox, mast, patina, railing, ties, washing } from "../parts";
+@@ -137,7 +137,22 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
+   const lights = i ? [[AMBER, 0.95], [CREAM, 1], [HONEY, 0.85]] as const : [[CREAM, 1], [HONEY, 0.9], [AMBER, 0.95]] as const;
+   panes.forEach((pts, k) => litPane(fr, COUNCIL_HALL, pts, { color: lights[k]![0], strength: lights[k]![1] }, look));
+   bloomStrip(fr, [a, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, FRONT + 1.4], [a, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
+-  for (const [u, s] of [[a, 1], [b, -1]] as const) bloomStrip(fr, [u + s * 0.02, 0.3, PANE + 0.05], [u + s * 0.02, foot, PANE + 0.05], [u + s * 0.02, foot, FRONT], [u + s * 0.02, 0.3, FRONT], HONEY, 0.5);
++  // Up one cheek, over under the vault and down the other: from the street the arch's own thickness stood black round the glass.
++  const { mid, r, high } = vault(p, a, b);
++  const round = [[a + 0.02, 0.3], ...steps(Math.PI, 0, CUTS.full).map((t) => [mid + Math.cos(t) * (r - 0.02), foot + Math.sin(t) * (high - 0.02)]), [b - 0.02, 0.3]] as (readonly [number, number])[];
++  for (let j = 0; j + 1 < round.length; j++) {
++    const [[u, v], [x, y]] = [round[j]!, round[j + 1]!];
++    bloomStrip(fr, [u, v, PANE + 0.05], [x, y, PANE + 0.05], [x, y, FRONT], [u, v, FRONT], HONEY, 0.5);
++  }
++};
++
++/** The surround of an outer arch, a hand and a half wide and lighter than its wall, from springing to springing. */
++const surround = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
++  const { mid, r, high, foot } = vault(p, ...opening(p, i));
++  const at = (t: number, d: number): Pt => [mid + Math.cos(t) * (r + d), foot + Math.sin(t) * (high + d), FRONT + 0.03];
++  const cuts = steps(Math.PI, 0, CUTS.full);
++  fr.part("surround");
++  for (let j = 0; j + 1 < cuts.length; j++) fr.quad(at(cuts[j]!, 0), at(cuts[j + 1]!, 0), at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), lighter(m.steel));
+ };
+ 
+ /** The heart on a phone: one pane under each outer arch. */
+@@ -265,6 +280,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
+     councilLantern(fr, m, p, COUNCIL_WINDOW);
+     attic(fr, m, p);
+     if (!fr.full) return;
++    for (const i of [0, ARCHES - 1]) surround(fr, m, p, i);
+     archNeon(fr, m, p);
+     // The line's own light down the piers' faces.
+     for (const u of p.piers) bloomStrip(fr, [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);

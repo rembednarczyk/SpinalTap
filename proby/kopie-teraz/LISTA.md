@@ -1,4 +1,4 @@
 - feat/adr0143-p1d-farba: d83d457ebe4d18304b152c7e5e4e9e0a75446dc7, worktree farba, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
 - feat/adr0143-p3b2-glebia: 0cb1680043a33433757778863bbdadd5ab1e5089, worktree glebia, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
 - feat/adr0079-0b-karta: 06d57f45f4fc2675f0291252100808dc520de563, worktree karta, odtworzenie: git fetch <plik> feat/adr0079-0b-karta:feat/adr0079-0b-karta
-- fix/rece-w-ciele: fb69183dc8d1390fa7afaafa3d2d41c3e017f33a, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- fix/rece-w-ciele: c832527aebe1cf2005102b547ad051ed3005fd82, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
