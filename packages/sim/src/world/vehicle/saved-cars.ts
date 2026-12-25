@@ -4,6 +4,7 @@ import type { Entity } from "../components";
 import type { SessionState } from "../context";
 import { endOnFoot } from "../on-foot";
 import { startAct } from "./car-act";
+import { unslowed } from "./rammed";
 import { type CarState, type Righting, newCar } from "./state";
 import { placeEntity } from "./world-car";
 
@@ -37,13 +38,14 @@ const turnOf = (r: CarRightingSnapshot): Righting => ({ from: quat(r.from), to: 
 export const carSnapshotOf = (e: Car): CarSnapshot => {
   const c = e.car;
   const look = e.view?.kind === "vehicle" ? e.view : { model: c.model, tint: 0 };
+  const motion = unslowed(c);
   return {
     model: c.model,
     tint: look.tint,
     pos: v(c.pos),
     q: quat(c.q),
-    vel: v(c.vel),
-    ang: v(c.ang),
+    vel: v(motion.vel),
+    ang: v(motion.ang),
     wheels: c.wheels.map((w) => ({ omega: w.omega, compression: w.compression, alpha: w.alpha })),
     rpm: c.rpm,
     gear: c.gear,

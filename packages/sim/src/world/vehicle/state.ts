@@ -124,6 +124,8 @@ export interface CarState {
    * a wheel strikes once a pass, rolling onto one it has seen. Not saved: a loaded car is on nobody.
    */
   under?: Map<EntityId, number>;
+  /** Its pace as her car's crash threw it in the slowed world (`rammed.ts`, ADR-0136 stage 4b); absent off. Not saved: a save has its motion settled. */
+  rammed?: number;
 }
 
 const wheel = (compression: number): WheelState => ({ omega: 0, compression, alpha: 0, load: 0, contact: null, normal: v3(0, 1, 0), slipRatio: 0, slipAngle: 0, fx: 0, fy: 0, eased: null, rolled: 0 });

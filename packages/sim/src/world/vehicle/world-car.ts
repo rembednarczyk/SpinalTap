@@ -223,9 +223,10 @@ export interface TrafficHit {
  * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
  * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
  * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle keeps its speed
- * (kinematic) and takes its share as damage (stage 3, `struckVehicle`).
+ * (kinematic) and takes its share as damage (stage 3, `struckVehicle`). `counts`: what the closing speed counts at in the
+ * hit (`crashPace`).
  */
-export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
+export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId, counts = 1): TrafficHit => {
   let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, own: 0, vehicle: null };
   const circles = bodyCircles(car);
   for (const v of ctx.world.with("vehicle")) {
@@ -261,7 +262,9 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
       // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
       const part = theirs - BOUNCE * into - dot(car.vel, best.n);
       if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a, theirs: share.b, own: -into - theirs, vehicle: { st, model: bodyOf(v), at: v.position } };
+      const speed = -into * counts;
+      const energy = counts * counts;
+      if (speed > hit.speed) hit = { speed, other: v.id, energy: share.a * energy, theirs: share.b * energy, own: speed - theirs * counts, vehicle: { st, model: bodyOf(v), at: v.position } };
     }
   }
   return hit;

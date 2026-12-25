@@ -2,6 +2,7 @@ import { CRASH_SPEC, type EntityId, bodySpec, crashShares } from "@seki/core";
 import { inertia } from "./body";
 import { type V3, add, cross, dot, scale, toBody, toWorld, v3 } from "./frame";
 import type { CarState } from "./state";
+import { ram } from "./rammed";
 import { wake } from "./step";
 import { bodyCircles, pushAside } from "./world-car";
 
@@ -13,6 +14,11 @@ import { bodyCircles, pushAside } from "./world-car";
  * of mass through the body's whole inertia tensor (its frame's, `inertia`), not as a turn about the vertical alone.
  * The masses are the crash table's (ADR-0130 §2), the tensor scaled to them; each car's hit is its share of the crash
  * (`crashShares`) at the closing speed at the point of contact.
+ *
+ * Her car and one of the world's while it is slowed (ADR-0136 stage 4b): each keeps its speed in its own time, so the
+ * crash is worked out in the speeds seen (own × `pace`, as `realVelocity`) and each gets its change back in its own
+ * time (÷ `pace`). Two at one pace crash in their own time: the same crash, watched slower. But one her crash threw
+ * (`rammed.ts`) crashes on in the speeds seen, as the crash it comes of.
  */
 
 /** Restitution of a car into a car (PodRcr's `RESTITUTION`). */
@@ -33,19 +39,24 @@ export interface PairCar {
   readonly car: CarState;
 }
 
+/** The pace a car goes at (`carPace`): its own seconds in one of hers. */
+export type PaceOf = (id: EntityId) => number;
+
 interface Side {
   readonly car: CarState;
   readonly mass: number;
   /** The inertia in the body's frame, at the crash table's mass. */
   readonly I: V3;
+  /** Its seconds in one of the crash's: 1 where the two crash in their own time. */
+  readonly pace: number;
 }
 
-const sideOf = (car: CarState): Side => {
+const sideOf = (car: CarState, pace: number): Side => {
   const spec = bodySpec(car.model);
   const mass = CRASH_SPEC[car.model].mass;
   const i = inertia(spec);
   const k = mass / spec.mass;
-  return { car, mass, I: v3(i.x * k, i.y * k, i.z * k) };
+  return { car, mass, I: v3(i.x * k, i.y * k, i.z * k), pace };
 };
 
 /** The change of the angular velocity (world) for the moment of an impulse `m` (world), through the tensor in the body's frame. */
@@ -57,12 +68,14 @@ const spin = (s: Side, m: V3): V3 => {
 /** The inverse of the effective mass of the point at arm `r` along `d`. */
 const inverseMass = (s: Side, r: V3, d: V3): number => 1 / s.mass + dot(cross(spin(s, cross(r, d)), r), d);
 
-const pointVelocity = (car: CarState, r: V3): V3 => add(car.vel, cross(car.ang, r));
+/** The velocity of the point at arm `r` in the crash's time. */
+const pointVelocity = (s: Side, r: V3): V3 => scale(add(s.car.vel, cross(s.car.ang, r)), s.pace);
 
-/** The impulse `p` at arm `r`. */
+/** The impulse `p` (in the crash's time) at arm `r`, the change of its motion in its own. */
 const kick = (s: Side, r: V3, p: V3): void => {
-  s.car.vel = add(s.car.vel, scale(p, 1 / s.mass));
-  s.car.ang = add(s.car.ang, spin(s, cross(r, p)));
+  s.car.vel = add(s.car.vel, scale(scale(p, 1 / s.mass), 1 / s.pace));
+  s.car.ang = add(s.car.ang, scale(spin(s, cross(r, p)), 1 / s.pace));
+  ram(s.car, s.pace);
 };
 
 /**
@@ -71,8 +84,8 @@ const kick = (s: Side, r: V3, p: V3): void => {
  */
 const pairImpulse = (a: Side, b: Side, ra: V3, rb: V3, n: V3): number => {
   const rel = (): V3 => {
-    const va = pointVelocity(a.car, ra);
-    const vb = pointVelocity(b.car, rb);
+    const va = pointVelocity(a, ra);
+    const vb = pointVelocity(b, rb);
     return v3(va.x - vb.x, va.y - vb.y, va.z - vb.z);
   };
   const vn = dot(rel(), n);
@@ -95,22 +108,24 @@ const keep = (hits: Map<EntityId, PairHit>, id: EntityId, hit: PairHit): void =>
 };
 
 /** One pair: each circle of the one against each of the other's. Whether either took an impulse. */
-const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>): boolean => {
+const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>, paceOf: PaceOf): boolean => {
   const [ha, hb] = [bodySpec(a.car.model).half, bodySpec(b.car.model).half];
   const reach = ha.z + hb.z + ha.x + hb.x;
   if (Math.hypot(b.car.pos.x - a.car.pos.x, b.car.pos.z - a.car.pos.z) > reach) return false;
   // One over the other (a ramp, a deck): they pass.
   if (Math.abs(a.car.pos.y - b.car.pos.y) > ha.y + hb.y) return false;
   let kicked = false;
-  const [sa, sb] = [sideOf(a.car), sideOf(b.car)];
+  const [pa, pb] = [paceOf(a.id), paceOf(b.id)];
+  const own = pa === pb && a.car.rammed === undefined && b.car.rammed === undefined;
+  const [sa, sb] = [sideOf(a.car, own ? 1 : pa), sideOf(b.car, own ? 1 : pb)];
   const shareA = sb.mass / (sa.mass + sb.mass);
   // The other's circles once a pair (G-1829, a chain's sweeps): offsets by its heading, which the pair leaves alone.
   const theirs = bodyCircles(b.car);
   for (const ca of bodyCircles(a.car)) {
     for (const cb of theirs) {
-      const pa = v3(a.car.pos.x + ca.at.x, 0, a.car.pos.z + ca.at.z);
-      const dx = b.car.pos.x + cb.at.x - pa.x;
-      const dz = b.car.pos.z + cb.at.z - pa.z;
+      const centre = v3(a.car.pos.x + ca.at.x, 0, a.car.pos.z + ca.at.z);
+      const dx = b.car.pos.x + cb.at.x - centre.x;
+      const dz = b.car.pos.z + cb.at.z - centre.z;
       const least = ca.r + cb.r;
       const d = Math.hypot(dx, dz);
       if (d >= least || d < 1e-6) continue;
@@ -148,9 +163,10 @@ const kickedElsewhere = (struck: readonly number[], n: number, i: number, j: num
 /**
  * Every pair of the cars, in their ids' order, then again those with a car that took an impulse from another pair:
  * a car rammed into one standing by it meets that one in the same step, whatever their ids (G-1829). A chain of `n`
- * cars takes `n - 1` sweeps at most; a pair alone, one. The hardest hit of each car hit.
+ * cars takes `n - 1` sweeps at most; a pair alone, one. The hardest hit of each car hit. `paceOf`: each car's pace, one
+ * time for all by default.
  */
-export const collideCars = (cars: readonly PairCar[]): Map<EntityId, PairHit> => {
+export const collideCars = (cars: readonly PairCar[], paceOf: PaceOf = () => 1): Map<EntityId, PairHit> => {
   const hits = new Map<EntityId, PairHit>();
   const sorted = [...cars].sort((a, b) => a.id - b.id);
   const n = sorted.length;
@@ -162,7 +178,7 @@ export const collideCars = (cars: readonly PairCar[]): Map<EntityId, PairHit> =>
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
         if (last !== null && !kickedElsewhere(last, n, i, j)) continue;
-        if (pair(sorted[i]!, sorted[j]!, hits)) (struck ??= []).push(i * n + j);
+        if (pair(sorted[i]!, sorted[j]!, hits, paceOf)) (struck ??= []).push(i * n + j);
       }
     }
   }

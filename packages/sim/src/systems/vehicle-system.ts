@@ -3,6 +3,7 @@ import type { SimContext, System } from "../world/context";
 import { forwardSpeed } from "../world/vehicle/state";
 import { HELD, doorTarget, stepDoor } from "../world/vehicle/car-act";
 import { partPlayer } from "../world/vehicle/push-player";
+import { scale } from "../world/vehicle/frame";
 import { crewDoors } from "../world/police-crew";
 import { stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
@@ -18,6 +19,7 @@ import { droveOff } from "../world/vehicle/break-in";
 import { rammedPolice } from "../world/vehicle/police-ram";
 import { parkedCrashDeed, trafficCrashDeed } from "../world/vehicle/crash-deeds";
 import { collideCars } from "../world/vehicle/car-pair";
+import { crashPace, settle } from "../world/vehicle/rammed";
 import { heardAsHers, struckPair } from "../world/vehicle/pair-struck";
 import { toTheDoor, useCar } from "../world/vehicle/car-boarding";
 import { type Car, freshWheel, placeSeat, stepWheel } from "../world/vehicle/car-seat";
@@ -71,7 +73,10 @@ export const createVehicleSystem = (): System => {
       const cars = [...ctx.world.with("car").entities].sort((a, b) => a.id - b.id) as Car[];
       const stood = new Map(cars.map((e) => [e.id, { pos: e.car.pos, q: e.car.q }]));
       // Car into car, from where they stood (ADR-0116 §3 pkt 11, stage 6e): before they drive, the walls the last word.
-      const pairs = collideCars(cars);
+      // One her crash threw in the slowed world goes on at the speed seen as the world is unslowed (ADR-0136 stage 4b).
+      const paceOf = (id: EntityId): number => carPace(ctx, id);
+      for (const e of cars) settle(e.car, paceOf(e.id));
+      const pairs = collideCars(cars, paceOf);
       // Her car as the step began: she may get out of it in its turn (`endAct`), its crash still hers.
       const hers = ctx.session.driving;
       for (const e of cars) {
@@ -87,13 +92,15 @@ export const createVehicleSystem = (): System => {
         // A patrol car on a call is driven by its driver's controls (ADR-0116 stage 5a); one left standing by nobody.
         driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), dt);
         catchFallen(ctx, e.car);
-        const before = { ...e.car.vel };
-        const wall = collideSolids(ctx, e.car);
+        // One her crash threw hits at the speed it is seen at (ADR-0136 stage 4b).
+        const counts = crashPace(e.car, carPace(ctx, e.id));
+        const before = scale(e.car.vel, counts);
+        const wall = collideSolids(ctx, e.car) * counts;
         // A hit into a parked car is shared by the two bodies' masses (ADR-0130 §4): the car's energy, null for a wall.
         const parked = wall > HIT_SPEED ? crashIntoParked(ctx, e.car, e.id, { wall, before, past: HIT_SPEED }) : null;
         // Hers at the speed she hit it with, it is vandalism before witnesses (ADR-0130 §6; wedged, G-1750).
         if (mine && parked) parkedCrashDeed(ctx, parked, parked.speed);
-        const traffic = collideTraffic(ctx, e.car, e.id);
+        const traffic = collideTraffic(ctx, e.car, e.id, counts);
         // Her car into a patrol car of Tessen's hard enough is ramming it (ADR-0116 stage 8c2).
         if (mine) rammedPolice(ctx, traffic, { ...e.car.pos });
         const wreckedIt = struckVehicle(ctx, traffic, e.id);
