@@ -34,7 +34,7 @@ import { chestOf, clearShot } from "../world/hitscan";
 import { inCreationOrder } from "../world/ordering";
 import { contractChargeKey } from "../world/sabotage-templates";
 import { disturb } from "../world/street";
-import { defenderOf, landedDamage, wearPlayerClothes } from "./combat-system";
+import { defenderOf, landedDamage, wearPlayerClothes } from "../world/player-defence";
 import { raiseAlarm } from "./contract-system";
 import { placeChest } from "./loot-system";
 

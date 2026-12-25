@@ -1,5 +1,6 @@
 import { type Contract, type EntityId, contractAlarmFlag, contractItemKey, contractKind, contractTerminalKey, takenFlag } from "@seki/core";
-import { EXIT_CAR_PROMPT, TAKE_CAR_PROMPT, canGetOut, carToTake, ownCarToEnter } from "./vehicle-system";
+import { TAKE_CAR_PROMPT, carToTake, ownCarToEnter } from "../world/vehicle/car-boarding";
+import { EXIT_CAR_PROMPT, canGetOut } from "../world/vehicle/car-seat";
 import { BREAK_IN_PROMPT, parkedCarToBreak } from "../world/vehicle/break-in";
 import { TAKE_POLICE_PROMPT, policeCarToTake } from "../world/vehicle/police-car";
 import { BREACH_DAEMONS } from "../world/street";

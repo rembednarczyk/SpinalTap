@@ -1,6 +1,7 @@
 import type { Vec3 } from "../math/vec3";
 import type { CameraMode, EntityId } from "../ports/types";
 import type { StrikeKind } from "../ports/struck";
+import type { CorpseCause } from "../save/corpse-death";
 import type { HitZone } from "../combat/combat-rules";
 import type { MeleeMove } from "../combat/melee";
 import type { FactionId } from "../reputation/reputation";
@@ -29,7 +30,8 @@ export interface DomainEvents {
   DamageDealt: { sourceId: EntityId; targetId: EntityId; amount: number; critical: boolean; zone: HitZone; at: Vec3; dir?: Vec3 };
   /** `killerId`: whoever dealt the last blow, when known (ADR-0028: kill markers, debrief). */
   EntityKilled: { entityId: EntityId; tag: string | null; killerId?: EntityId };
-  PlayerDied: { entityId: EntityId };
+  /** `cause`: how she died, for the death screen's line; nobody sends it yet (ADR-0136 stage 6). */
+  PlayerDied: { entityId: EntityId; cause?: CorpseCause };
   InteractionFocusChanged: { targetId: EntityId | null; prompt: string | null };
   /**
    * kind "shop" opens the shopkeeper's ink conversation (`dialogueId`), whose shop line opens the
@@ -289,6 +291,11 @@ export interface DomainEvents {
   VehicleWrecked: { vehicleId: EntityId; at: Vec3 };
   /** A car with physics ran into someone on foot (ADR-0118): the throw's kind, the speed of the contact (m/s) and where. */
   VehicleRanOver: { vehicleId: EntityId; victim: EntityId; speed: number; kind: StrikeKind; at: Vec3 };
+  /**
+   * A car ran into the player too slowly to throw her: she stumbles (ADR-0136 §1). `speed` of the contact in m/s; a throw
+   * is `VehicleRanOver`. Nobody sends it yet (ADR-0136 stage 6).
+   */
+  VehicleBumped: { vehicleId: EntityId; victim: EntityId; speed: number; at: Vec3 };
   /** A car's wheel went over someone lying on the road (ADR-0118): struck, knocked out or dead; once a wheel and a pass. */
   VehicleRanOverBody: { vehicleId: EntityId; body: EntityId; wheel: number; speed: number; at: Vec3 };
   GearChanged: { vehicleId: EntityId; gear: number };
@@ -321,8 +328,8 @@ export type PhonePriority = "story" | "contract" | "info";
 
 export type ItemSource = "loot" | "shop" | "quest" | "clinic";
 
-/** "damage": the player was hit. "gunfire": a shot was fired close to the player. */
-export type DialogueInterruptReason = "damage" | "gunfire";
+/** "damage": the player was hit. "gunfire": a shot was fired close to the player. "struck": a car ran into her; nobody sends it yet (ADR-0136 stage 6). */
+export type DialogueInterruptReason = "damage" | "gunfire" | "struck";
 
 /** "warn": a friendly ganger sizes the player up instead of shooting. "flee": a civilian runs away. */
 /**
