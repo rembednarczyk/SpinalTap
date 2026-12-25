@@ -110,7 +110,7 @@ ${paintTaps(PAINT.tiers[quality].taps)
 void main(void) {
   vec4 base = texture2D(textureSampler, vUV);
   vec3 color = base.rgb;
-  if (base.a >= ${PAINT_FROM.thin.toFixed(5)} && paint.z > 0.0) color = mix(color, film(painted(color, base.a < ${PAINT_FROM.full.toFixed(5)} ? ${f(PAINT.thin)} : 1.0)), paint.z);
+  if (base.a >= ${PAINT_FROM.thin.toFixed(5)} && paint.z > 0.0) color = mix(color, film(painted(color, base.a < ${PAINT_FROM.full.toFixed(5)} ? ${f(PAINT.thin)} : 1.0), filmRim(vUV)), paint.z);
   gl_FragColor = vec4(color, ${keepMarks ? "base.a" : "1.0"});
 }
 `;

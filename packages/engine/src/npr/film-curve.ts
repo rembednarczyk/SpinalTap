@@ -24,6 +24,8 @@ export const FILM = {
   hue: [0.1, 0.3],
   shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 },
   light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
+  /** The picture's darker rim: how much of the light goes, from and to which way out (the corner is at 0.89), wider than high. */
+  rim: { share: 0.5, from: 0.3, to: 1.05, out: [1.2, 1.32] },
 } as const;
 
 type Rgb = readonly [number, number, number];
@@ -58,7 +60,7 @@ const PLUM = each([ADD.r, ADD.g, ADD.b], (x) => x ** FILM.gamma * FILM.shadow.sh
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 
-/** `film(rgb)`: a colour of the screen as the vision's film shows it. The same steps as `filmed`. */
+/** `film(rgb, light)`: a colour of the screen as the vision's film shows it, with `filmRim(uv)` of its light. The same steps as `filmed`. */
 export const FILM_GLSL = /* glsl */ `
 float filmLuma(vec3 c) {
   return dot(c, ${vec3(FILM.luma)});
@@ -69,8 +71,13 @@ vec3 filmCurve(vec3 x) {
   return mix(y, y * y * (3.0 - 2.0 * y), ${f(FILM.s)});
 }
 
-vec3 film(vec3 screen) {
-  vec3 c = pow(max(screen, 0.0), vec3(${f(FILM.gamma)}));
+/** The light left at a place of the picture, uv 0..1. */
+float filmRim(vec2 uv) {
+  return 1.0 - ${f(FILM.rim.share)} * smoothstep(${f(FILM.rim.from)}, ${f(FILM.rim.to)}, length((uv - 0.5) * vec2(${FILM.rim.out.map(f).join(", ")})));
+}
+
+vec3 film(vec3 screen, float light) {
+  vec3 c = pow(max(screen, 0.0), vec3(${f(FILM.gamma)})) * light;
   float l = filmLuma(c);
   float bright = l > ${f(FROM)} ? ${f(FILM_LAY.gain)} * filmCurve(vec3(l * l / (l + ${f(FILM.toe)}))).x + ${f(FILM_LAY.lift)} : l;
   vec3 own = max(mix(vec3(l), c, ${f(FILM.saturation)}), 0.0);
@@ -83,7 +90,7 @@ vec3 film(vec3 screen) {
 }
 `;
 
-/** The same on the CPU, for the colours the passes after the paint are handed (the haze in the far ink). */
+/** The same on the CPU in the middle of the picture, for the colours the passes after the paint are handed (the haze in the far ink). */
 export const filmed = (screen: Rgb): Rgb => {
   const lin = each(screen, (x) => Math.max(x, 0) ** FILM.gamma);
   const l = luma(lin);

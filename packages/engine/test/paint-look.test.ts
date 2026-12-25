@@ -30,6 +30,7 @@ const paint = (picture: Picture, { quality = "high", depth = null, keepMarks = t
   const out = program.call("main", [], globals).out["gl_FragColor"] as number[];
   return { out, looks: seen.length, reach: Math.max(...seen) };
 };
+/** The pass's colour in the middle of the picture, where the rim takes nothing. */
 const film = (r: number, g = r, b = r) => [...filmed([r, g, b])];
 const near = (got: readonly number[], want: readonly number[], digits = 4) => want.forEach((x, i) => expect(got[i]).toBeCloseTo(x, digits));
 /** The same grain for the same pixel, -1..1. */
@@ -38,6 +39,15 @@ const grain = (x: number, y: number) => (((x * 7349 + y * 9151) % 17) + 17) % 17
 describe("the brush", () => {
   it("leaves an even wall as it is, in the film's colour", () => {
     near(paint(() => [0.3, 0.25, 0.4, 1]).out, film(0.3, 0.25, 0.4));
+  });
+
+  it("darkens the picture's rim, but for the marked things there", () => {
+    const at = (vUV: readonly number[], alpha: number) => {
+      const program = glslProgram(paintFragment({ quality: "low", depth: false, keepMarks: true }), [], { texture2D: () => [0.4, 0.4, 0.4, alpha] });
+      return program.call("main", [], { vUV: [...vUV], textureSampler: 1, paint: [0.01, 0.01, 1], gl_FragColor: [0, 0, 0, 0] }).out["gl_FragColor"] as number[];
+    };
+    expect(at([0.98, 0.98], 1)[0]).toBeLessThan(0.85 * (at([0.5, 0.5], 1)[0] as number));
+    expect(at([0.98, 0.98], INK_MARK.figure)[0]).toBe(0.4);
   });
 
   it("runs a rough surface together into one dab", () => {

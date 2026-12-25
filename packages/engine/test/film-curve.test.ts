@@ -6,7 +6,8 @@ import { glslProgram } from "./glsl-functions";
 
 type Rgb = readonly [number, number, number];
 const program = glslProgram(FILM_GLSL);
-const shader = (c: Rgb) => program.call("film", [[...c]]).value as number[];
+const shader = (c: Rgb, light = 1) => program.call("film", [[...c], light]).value as number[];
+const rim = (x: number, y: number) => program.call("filmRim", [[x, y]]).value as number;
 const toScreen = (l: number) => l ** (1 / FILM.gamma);
 const grey = (l: number): Rgb => [toScreen(l), toScreen(l), toScreen(l)];
 /** Brightness in linear light of a colour of the screen. */
@@ -72,6 +73,20 @@ describe("the film's colour", () => {
     };
     expect(turned(0.09)).toBeGreaterThan(3 * turned(0.24));
     expect(turned(0.24)).toBeLessThan(0.02);
+  });
+
+  it("darkens the picture's rim as the vision does, and leaves its middle alone", () => {
+    expect([rim(0.5, 0.5), rim(0.74, 0.5), rim(0.5, 0.28)]).toEqual([1, 1, 1]);
+    expect(rim(0.78, 0.5)).toBeLessThan(0.999);
+    for (const [x, y] of [[1, 0.5], [0.5, 1], [0, 0], [1, 1]] as const) {
+      const t = Math.min(1, Math.max(0, (Math.hypot(x - 0.5, (y - 0.5) * 1.1) * 1.2 - 0.3) / 0.75));
+      expect(rim(x, y), `${x} ${y}`).toBeCloseTo(1 - 0.5 * t * t * (3 - 2 * t), 6);
+    }
+    expect(rim(0, 0)).toBeLessThan(0.6);
+    expect(rim(0, 0)).toBeGreaterThan(0.54);
+    // The light goes before the curve: a shadow gets darker by as much, no more.
+    const [r] = shader(grey(0.01), 0.6);
+    expect((r as number) ** FILM.gamma / (shader(grey(0.01))[0] as number) ** FILM.gamma).toBeCloseTo(0.6, 1);
   });
 
   it("keeps the vision's own numbers", () => {
