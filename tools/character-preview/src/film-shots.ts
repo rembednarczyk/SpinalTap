@@ -2,6 +2,12 @@ import type { Actor, Place, Stance } from "./sheets.ts";
 
 /** The shots of a film of clothes in movement (ADR-0132 E3f): each movement from the front and from the side, the same figures side by side. */
 
+/**
+ * The figures' numbers in the film: the engine takes a figure's idle and its phase from its number (`figureSeed`), and by these eight all
+ * do the same within a millisecond, so only the clothes differ.
+ */
+export const ALIKE = [7247, 14637, 11227, 16411, 19803, 18084, 16000, 16262] as const;
+
 export interface FilmShot {
   readonly name: string;
   readonly who: readonly Actor[];

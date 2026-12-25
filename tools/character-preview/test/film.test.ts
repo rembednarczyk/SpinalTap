@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { clothShots, doingAt } from "../src/film-shots.ts";
+import type { CharacterRig } from "../../../packages/engine/src/renderer/characters.ts";
+import { figureSeed } from "../../../packages/engine/src/renderer/clips/pose-lay.ts";
+import { ALIKE, clothShots, doingAt } from "../src/film-shots.ts";
 import { BODIES } from "../src/sheets.ts";
 
 describe("the film of clothes in movement", () => {
@@ -20,6 +22,14 @@ describe("the film of clothes in movement", () => {
     expect(doingAt(shot, 1.9)).toEqual({ speed: 2, yaw: 4 });
     expect(doingAt(shot, 2.25)).toEqual({ crouch: 1, yaw: 2.5 });
     expect(doingAt(shot, 9)).toEqual({ crouch: 1, yaw: 1 });
+  });
+
+  it("gives everyone the same idle at the same moment of it", () => {
+    const seeds = ALIKE.map((n) => figureSeed({ root: { name: `e${n}` } } as CharacterRig));
+    expect(ALIKE.length).toBe(BODIES.length);
+    expect(new Set(seeds.map((s) => Math.floor(s * 5))).size).toBe(1);
+    // A clip takes some ten seconds.
+    expect(Math.max(...seeds) - Math.min(...seeds)).toBeLessThan(0.0001);
   });
 
   it("keeps three figures side by side in the picture", () => {

@@ -3,7 +3,7 @@
  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
  */
 import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
-import { type FilmShot, doingAt } from "../film-shots.ts";
+import { ALIKE, type FilmShot, doingAt } from "../film-shots.ts";
 import { type FigureReport, figureReport } from "../measure/report.ts";
 import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
 
@@ -93,13 +93,13 @@ const holdFaces = (cell: Pick<Cell, "face" | "who"> | null): void => {
 };
 
 /** Fresh figures in their stance, so a pose never depends on the cell before it. */
-const place = async (who: Cell["who"]): Promise<void> => {
+const place = async (who: Cell["who"], numbers?: readonly number[]): Promise<void> => {
   random = SEED;
   holdFaces(null);
   for (const id of ids.values()) renderer.despawn(id, "unloaded");
   ids.clear();
   for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
-    ids.set(actor, ids.size + 1);
+    ids.set(actor, numbers?.[ids.size] ?? ids.size + 1);
     spawn(actor, stance);
   }
   await patiently("modele", () => renderer.stats.modelsLoading === 0);
@@ -200,7 +200,7 @@ const preview = {
     const stances = (i: number): [Actor, Stance][] => shot.who.map((who, k) => [who, { ...doingAt(shot, i / 30), at: [(k - (shot.who.length - 1) / 2) * shot.apart, 0, 0] }]);
     if (from === 0) {
       light(1);
-      await place(Object.fromEntries(stances(-shot.before * 30)));
+      await place(Object.fromEntries(stances(-shot.before * 30)), ALIKE);
       aim(shot.camera);
       walk(shot.before * 30);
       stage.scene.render();
