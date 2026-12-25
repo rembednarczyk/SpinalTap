@@ -308,6 +308,27 @@
       "testy": [
         "packages/engine/test/sheet-worn.test.ts"
       ]
+    },
+    {
+      "nazwa": "zwolniony czas: droga kroku zamiast prędkości",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "(Math.exp(-DRAG * h) * h) / this.took",
+      "zamiana": "Math.exp(-DRAG * h)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zwolniony czas: bezruch bez kroku",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "this.calm((STILL * h) / STEP)",
+      "zamiana": "this.calm(STILL)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "sztywność bez kroku",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "this.soft = (SOFT * h) / STEP;",
+      "zamiana": "this.soft = SOFT;",
+      "oczekiwanie": "pada"
     }
   ]
 }

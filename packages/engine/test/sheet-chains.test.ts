@@ -43,8 +43,8 @@ describe("SheetChains", () => {
     });
     const off = (a: Vector3[][], b: Vector3[][]): number => Math.max(...a.map((p, i) => furthest(p, b[i]!)));
     expect(off(at[0]!, at[1]!)).toBeLessThan(0.002);
-    // At 120 the step itself is half as long, so the threads are pulled twice as often: a somewhat stiffer cloth.
-    expect(off(at[2]!, at[1]!)).toBeLessThan(0.03);
+    // At 120 the step itself is half as long: a somewhat stiffer cloth.
+    expect(off(at[2]!, at[1]!)).toBeLessThan(0.025);
   });
 
   it("takes a step of a sixtieth of a second and at most six a picture", () => {
@@ -111,6 +111,30 @@ describe("SheetChains", () => {
     f.sheet.update(1 / 60, 0, NEAR);
     other.sheet.update(1 / 60, 0, NEAR);
     expect(furthest(f.points(), other.points())).toBeLessThan(1e-6);
+  });
+
+  it("goes on at its speed when time is slowed to a tenth, and back", () => {
+    const f = sheetFigure();
+    run(f, 1.1, 60, (t) => stride(f, t));
+    /** Metres a second the quickest point goes in the next pictures, each `dt` of the slowed time. */
+    const speeds = (from: number, pictures: number, dt: number): number[] => {
+      let last = f.points();
+      return Array.from({ length: pictures }, (_, i) => {
+        stride(f, from + (i + 1) * dt);
+        f.sheet.update(dt, 0, NEAR);
+        const now = f.points();
+        const speed = furthest(now, last) / dt;
+        last = now;
+        return speed;
+      });
+    };
+    const before = speeds(1.1, 6, 1 / 60);
+    const slowed = speeds(1.2, 60, 1 / 600);
+    const after = speeds(1.3, 6, 1 / 60);
+    // A step of the slowed time that went on by the way of a whole one threw the cloth at 5.9 m/s. In pictures it goes by a tenth of the way, so a point at rest is told by its speed too.
+    expect(Math.max(...slowed)).toBeLessThan(before.at(-1)!);
+    expect(Math.min(...slowed)).toBeGreaterThan(0.2);
+    expect(Math.max(...after)).toBeLessThan(0.6);
   });
 
   it("hangs at once in its folds when the figure comes, and when its pose is cut to another", () => {

@@ -17,14 +17,14 @@ const DOWN = 0.4;
 /** How near two points of a chain come, a share of the thread between them: what is over lies in a crease. */
 const CREASED = 0.4;
 /**
- * How much of a thread's shortening is given back in a pass: cloth is a little stiff. With none a slack sheet has many places to rest in,
+ * How much of a thread's shortening is given back in a pass of a step of `STEP`: cloth is a little stiff. With none a slack sheet has many places to rest in,
  * and a tenth of a millimetre in the legs' way decided between two of them 20 mm apart.
  */
 const SOFT = 0.05;
 /** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
 const DRAG = 6.3;
 const GRAVITY = 9.81;
-/** A way in one step (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
+/** A way in one step of `STEP` (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
 const STILL = 0.001;
 
 /** How many steps a picture of `dt` seconds takes. */
@@ -111,6 +111,10 @@ export class SheetNet {
   /** The bones now and a step ago, within a picture. */
   private readonly bones: Bones;
   private readonly was: Bones;
+  /** Seconds the last step took: in slowed time the points go on at their speed, not by the same way. */
+  private took = STEP;
+  /** `SOFT` for the step that runs. */
+  private soft = SOFT;
 
   /** `legBones`: the number of each leg's bone in the `Way`. */
   constructor(
@@ -174,7 +178,9 @@ export class SheetNet {
       if (s > 1) was.set(bones);
       else way.at(0, dt, was, points, this.rows * 3);
       if (behind > 0) this.lag(turn, behind / steps);
-      const keep = Math.exp(-DRAG * h);
+      const keep = (Math.exp(-DRAG * h) * h) / this.took;
+      this.took = h;
+      this.soft = (SOFT * h) / STEP;
       for (let i = 0; i < points.length; i++) {
         const x = points[i]!;
         points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
@@ -189,14 +195,14 @@ export class SheetNet {
         for (let l = 0; l < this.legBones.length; l++) this.clear(l);
       }
       this.keepLength();
-      this.calm();
+      this.calm((STILL * h) / STEP);
     }
   }
 
-  private calm(): void {
+  private calm(still: number): void {
     const { points, before } = this;
     for (let i = 0; i < points.length; i += 3) {
-      const share = moved(points, before, i) / STILL;
+      const share = moved(points, before, i) / still;
       if (share < 1) for (let k = 0; k < 3; k++) points[i + k] = before[i + k]! + (points[i + k]! - before[i + k]!) * share;
     }
   }
@@ -231,7 +237,7 @@ export class SheetNet {
     for (let n = 0; n < threads.length; n++) {
       const { a, b, long, least } = threads[down ? n : threads.length - 1 - n]!;
       const d = dist(points, a, b);
-      const off = d > long ? d - long : Math.min((d - long) * SOFT, d - least);
+      const off = d > long ? d - long : Math.min((d - long) * this.soft, d - least);
       if (off === 0 || d < 1e-9) continue;
       const [heldA, heldB] = [a % (rows * 3) < HELD * 3, b % (rows * 3) < HELD * 3];
       if (heldA && heldB) continue;
@@ -252,7 +258,7 @@ export class SheetNet {
         const d = dist(points, b - 3, b);
         if (d < 1e-9) continue;
         const long = along[c * rows + r - 1]!;
-        const off = (d > long ? d - long : Math.min((d - long) * SOFT, d - long * CREASED)) / d;
+        const off = (d > long ? d - long : Math.min((d - long) * this.soft, d - long * CREASED)) / d;
         if (off === 0) continue;
         const upper = r === HELD ? 0 : 0.5;
         for (let k = 0; k < 3; k++) {
