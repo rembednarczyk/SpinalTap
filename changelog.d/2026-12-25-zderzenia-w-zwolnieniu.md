@@ -1,0 +1,1 @@
+Gdy skaner albo przyspieszenie zwalnia świat, zderzenie z radiowozem i autem na ulicy uszkadza oba auta tak, jak szybko widać, że na siebie wjeżdżają, a uderzony radiowóz nie wystrzela do przodu, gdy czas wraca do normy (ADR-0136 etap 4b).

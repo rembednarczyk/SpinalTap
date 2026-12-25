@@ -6209,6 +6209,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/blender/garments
 - Test przyjęcia: test_wzor.py Kneel
 
+### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
+- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
+- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
+### G-2102 Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż bez zwolnienia
+- Ważność: S4 · Zasięg: radiowóz albo auto uderzone autem Seki w skanerze lub przyspieszeniu (ADR-0136 etap 4b)
+- Opis: Skutek przyjętej reguły: auto trzyma prędkość widoczną, więc wolniej ją traci. Bok 25 m/s, 3 s przyspieszenia: 44 zamiast 10 m drogi. Leżący 1,2 m przed sedanem uderzonym z 10 m/s ginie, bez zwolnienia zostaje mu 46 HP (na main było 19 HP w skanerze i śmierć w przyspieszeniu). Wyrównanie wymagałoby nagłego hamowania na oczach gracza. Do etapu 5, razem z lotem pieszego w czasie gracza. Tam też luki w testach z kontroli: vehicle-system.ts counts w kroku uderzenia pary, world-car.ts contactOf przy pieszym w ruchu, strike.ts carVel.x i uszkodzenie auta, run-over.ts droga koła, saved-cars.ts pionowa składowa vel.
+- Status: później
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
