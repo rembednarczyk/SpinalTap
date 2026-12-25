@@ -285,21 +285,28 @@ describe("the rings of the map's tiles kept between the frames (ADR-0079 E3b, st
   });
 
   it("keeps the layers of a route once its last one came in, the player standing, and lets them go once it is no longer whole", () => {
-    // A place where a whole route a quarter tile further keeps a layer the ring would not bring in.
-    const held = openAt(START);
-    const { traffic } = held;
-    const at = { ...START };
-    const content = () => firstMapTiles(INDEX, at);
-    const kept = () => traffic.ring.wanted(at.x, at.z, content(), (i) => traffic.whole(i)).filter((id) => traffic.has(id) && !traffic.ring.wanted(at.x, at.z, content()).includes(id));
-    while (kept().length === 0) at.x += 5;
-    const tile = kept()[0]!;
-    const others = INDEX.tiles.map((t) => t.id).filter((id) => traffic.has(id) && id !== tile);
-    expect(traffic.toLeave(at.x, at.z, content())).not.toContain(tile);
-    traffic.leave(tile);
-    const anewLeave = () => others.filter((id) => !traffic.ring.wanted(at.x, at.z, content(), (i) => traffic.whole(i)).includes(id));
-    expect(traffic.toLeave(at.x, at.z, content())).toEqual(anewLeave());
+    // A place where a whole route a quarter tile further keeps a layer the ring would not bring in, and would no longer without it.
+    const at = { x: 2344.6, z: -64.9 };
+    const { traffic } = openAt(at);
+    const content = firstMapTiles(INDEX, at);
+    const kept = (): MapTileId[] => traffic.ring.wanted(at.x, at.z, content, (i) => traffic.whole(i));
+    const tile: MapTileId = "0_-1";
     traffic.enter(tile, TRAFFIC.get(tile));
-    expect(traffic.toLeave(at.x, at.z, content())).not.toContain(tile);
+    expect(traffic.ring.wanted(at.x, at.z, content)).not.toContain(tile);
+    expect(kept()).toContain(tile);
+    expect(traffic.toLeave(at.x, at.z, content)).not.toContain(tile);
+    traffic.leave(tile);
+    expect(kept()).not.toContain(tile);
+    const others = INDEX.tiles.map((t) => t.id).filter((id) => traffic.has(id) && !kept().includes(id));
+    expect(traffic.toLeave(at.x, at.z, content)).toEqual(others);
+    // Another layer in for it meanwhile, then it in for that one: as many as before, another ring.
+    const other = INDEX.tiles.map((t) => t.id).find((id) => !traffic.has(id) && id !== tile && TRAFFIC.get(id))!;
+    traffic.enter(other, TRAFFIC.get(other));
+    traffic.toLeave(at.x, at.z, content);
+    traffic.leave(other);
+    traffic.enter(tile, TRAFFIC.get(tile));
+    expect(kept()).toContain(tile);
+    expect(traffic.toLeave(at.x, at.z, content)).not.toContain(tile);
   });
 });
 
