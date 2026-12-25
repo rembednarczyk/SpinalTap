@@ -3,7 +3,8 @@
     blender -b --factory-startup -t THREADS --python-exit-code 1 --python clothsim.py -- IN.npz OUT.npz
 
 IN: a sheet (points of every key, triangles, how firmly each point is held) over a body (points of every key, triangles); the keys lie `gap` frames
-apart, after them the sheet has `still` frames to come to rest. OUT: where its points lie then, and how far they still went in the last frame.
+apart, after them the sheet has `still` frames to come to rest. OUT: where its points lie then, and how far they still went in the last frame; with `keep`
+also where they lay at each of the last `keep` keys. `fps`: the frames of a second, 24 without it.
 """
 import sys
 
@@ -36,7 +37,7 @@ def main(source, target):
     scene, gap = bpy.context.scene, int(given['gap'])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.fps = 24
+    scene.render.fps = int(given['fps']) if 'fps' in given else 24
     body = keyed('cialo', up(given['body']), given['body_t'], gap)
     body.modifiers.new('zderzenie', 'COLLISION')
     body.collision.thickness_outer, body.collision.cloth_friction, body.collision.use_culling = .001, float(given['friction']), True
@@ -53,15 +54,18 @@ def main(source, target):
     c.collision_quality, c.distance_min, c.use_self_collision = 5, float(given['room']), False
     last = 1 + gap * (len(given['sheet']) - 1) + int(given['still'])
     scene.frame_start, scene.frame_end, cloth.point_cache.frame_end = 1, last, last
-    count, seen = len(given['held']), []
+    count, seen, kept = len(given['held']), [], []
+    keys = {1 + gap * k for k in range(len(given['sheet']) - int(given['keep']), len(given['sheet']))} if 'keep' in given else set()
     for frame in range(1, last + 1):
         scene.frame_set(frame)
-        if frame >= last - 1:
+        if frame >= last - 1 or frame in keys:
             mesh = sheet.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
             p = np.empty(count * 3, np.float32)
             mesh.vertices.foreach_get('co', p)
-            seen.append(p.reshape(-1, 3)[:, [0, 2, 1]] * [1, 1, -1])
-    np.savez(target, p=seen[1], went=np.linalg.norm(seen[1] - seen[0], axis=1))
+            p = p.reshape(-1, 3)[:, [0, 2, 1]] * [1, 1, -1]
+            seen = [*seen[-1:], p] if frame >= last - 1 else seen
+            kept += [p] if frame in keys else []
+    np.savez(target, p=seen[-1], went=np.linalg.norm(seen[-1] - seen[0], axis=1), **({'kept': kept} if keys else {}))
 
 
 main(*sys.argv[sys.argv.index('--') + 1:])

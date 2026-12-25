@@ -1,0 +1,259 @@
+import { describe, expect, it } from "vitest";
+import { Quaternion, Vector3 } from "../src/babylon";
+import { SheetChains } from "../src/renderer/sheet-chains";
+import { readSheets } from "../src/renderer/sheet-file";
+import { stepsIn } from "../src/renderer/sheet-net";
+import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
+
+const NEAR = 12;
+const run = (f: SheetFigure, seconds: number, fps: number, each: (t: number) => void = () => undefined, away = 0): void => {
+  for (let i = 1; i <= Math.round(seconds * fps); i++) {
+    each(i / fps);
+    f.sheet.update(1 / fps, away, NEAR);
+  }
+};
+const furthest = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
+
+/** Metres from a point to the surface of the leg it is nearest to, as `SHEET.legs` has it. */
+const offLegs = (f: SheetFigure, p: Vector3): number => {
+  let least = Infinity;
+  for (const s of ["L", "R"] as const) {
+    const [thigh, shin] = [f.node(`J_Bip_${s}_UpperLeg`), f.node(`J_Bip_${s}_LowerLeg`)];
+    const hip = f.node("J_Bip_C_Hips").position.add(thigh.position);
+    const knee = hip.add(shin.position.applyRotationQuaternion(thigh.rotationQuaternion!));
+    const foot = knee.add(new Vector3(0, -0.45, 0).applyRotationQuaternion(thigh.rotationQuaternion!.multiply(shin.rotationQuaternion!)));
+    for (const [a, b, ra, rb] of [[hip, knee, 0.095, 0.085], [knee, foot, 0.085, 0.08]] as const) {
+      const way = b.subtract(a);
+      const t = Math.min(1, Math.max(0, Vector3.Dot(p.subtract(a), way) / way.lengthSquared()));
+      least = Math.min(least, Vector3.Distance(p, a.add(way.scale(t))) - ra - (rb - ra) * t);
+    }
+  }
+  return least;
+};
+
+describe("SheetChains", () => {
+  it("moves a sheet the same at 30, 60 and 120 pictures a second, within 2 mm", () => {
+    const at = [30, 60, 120].map((fps) => {
+      const f = sheetFigure();
+      f.sheet.update(1 / fps, 0, NEAR);
+      return Array.from({ length: 90 }, (_, i) => {
+        run(f, 1 / 30, fps, (t) => stride(f, i / 30 + t));
+        return f.points();
+      });
+    });
+    const off = (a: Vector3[][], b: Vector3[][]): number => Math.max(...a.map((p, i) => furthest(p, b[i]!)));
+    expect(off(at[0]!, at[1]!)).toBeLessThan(0.002);
+    // Half the step is another road to the same place: the cloth's own, not the picture's.
+    expect(off(at[2]!, at[1]!)).toBeLessThan(0.02);
+  });
+
+  it("takes a step of a sixtieth of a second and at most six a picture", () => {
+    expect([0, 1 / 1000, 1 / 60, 1 / 59, 1 / 30, 1 / 20, 0.1, 5].map(stepsIn)).toEqual([0, 1, 1, 2, 2, 3, 6, 6]);
+  });
+
+  it("stands quite still on a figure that stands, and after a stride", () => {
+    const f = sheetFigure();
+    run(f, 1, 60, (t) => stride(f, t));
+    stride(f, 0.2);
+    run(f, 2, 60);
+    let [before, shook] = [f.points(), 0];
+    for (let i = 0; i < 60; i++) {
+      f.sheet.update(1 / 60, 0, NEAR);
+      const now = f.points();
+      shook = Math.max(shook, furthest(before, now));
+      before = now;
+    }
+    expect(shook).toBeLessThan(0.00005);
+  });
+
+  it("is never inside a leg, and its threads down a chain keep their length", () => {
+    const f = sheetFigure();
+    let least = Infinity;
+    run(f, 2, 30, (t) => {
+      if (t > 0.1) for (const p of f.points()) least = Math.min(least, offLegs(f, p));
+      stride(f, t, 0.9);
+    });
+    // The sheet was shown in the pose before this one: a picture's way of a thigh, some 1 cm, may be missing.
+    f.sheet.update(1 / 30, 0, NEAR);
+    for (const p of f.points()) expect(offLegs(f, p)).toBeGreaterThan(SHEET.room - 0.006);
+    expect(least).toBeGreaterThan(-0.09);
+    SHEET.joints.forEach((chain, c) =>
+      chain.slice(1).forEach((name, r) => {
+        const [a, b] = [f.node(chain[r]!), f.node(name)].map((n) => n.position.scale(1 / n.scaling.x));
+        const [p, q] = [SHEET.rest[c]![r + 1]!, SHEET.rest[c]![r + 2]!];
+        expect(Vector3.Distance(a!, b!)).toBeCloseTo(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), 4);
+      }),
+    );
+  });
+
+  it("hangs aslant from thigh to thigh in a stride instead of behind either leg", () => {
+    const f = sheetFigure();
+    f.pose(0.7, -0.5);
+    run(f, 1.5, 60);
+    const hem = (c: number): Vector3 => f.points()[c * 4 + 3]!;
+    // Chain 2 lies on the raised left thigh, chain 0 hangs before the right one that went back; the still sheet's went 20 cm after it.
+    expect(-hem(2).z).toBeGreaterThan(0.3);
+    expect(-hem(0).z).toBeGreaterThan(0.12);
+    expect(hem(1).z).toBeGreaterThan(hem(2).z);
+    expect(hem(1).z).toBeLessThan(hem(0).z);
+  });
+
+  it("does not notice a teleport, a fall or a pause", () => {
+    const f = sheetFigure();
+    run(f, 1, 60, (t) => stride(f, t));
+    const other = sheetFigure();
+    run(other, 1, 60, (t) => stride(other, t));
+    other.root.position.set(500, -40, 3);
+    for (let i = 0; i < 100; i++) other.sheet.update(0, 0, NEAR);
+    expect(furthest(f.points(), other.points())).toBeLessThan(1e-9);
+    stride(f, 1.05);
+    stride(other, 1.05);
+    f.sheet.update(1 / 60, 0, NEAR);
+    other.sheet.update(1 / 60, 0, NEAR);
+    expect(furthest(f.points(), other.points())).toBeLessThan(1e-6);
+  });
+
+  it("hangs at once in its folds when the figure comes, and when its pose is cut to another", () => {
+    const f = sheetFigure();
+    f.pose(1.4, 1.4, 1.4, 1.4);
+    f.sheet.update(1 / 60, 0, NEAR);
+    const first = f.points();
+    run(f, 2, 60);
+    expect(furthest(first, f.points())).toBeLessThan(0.03);
+    const cut = sheetFigure();
+    run(cut, 1, 60);
+    cut.pose(1.4, 1.4, 1.4, 1.4);
+    cut.sheet.update(1 / 60, 0, NEAR);
+    expect(furthest(cut.points(), first)).toBeLessThan(1e-6);
+    // Not every quick movement is one: a thigh that kicks up by a third of a radian carries the sheet on.
+    const kick = sheetFigure();
+    run(kick, 1, 60);
+    const still = kick.points();
+    kick.pose(0.6, 0);
+    kick.sheet.update(1 / 60, 0, NEAR);
+    const settled = sheetFigure();
+    settled.pose(0.6, 0);
+    settled.sheet.update(1 / 60, 0, NEAR);
+    expect(furthest(kick.points(), still)).toBeGreaterThan(0.02);
+    expect(furthest(kick.points(), settled.points())).toBeGreaterThan(0.02);
+  });
+
+  it("stays a little behind a figure that turns, not one put to face another way", () => {
+    const turned = (angle: number): number => {
+      const f = sheetFigure();
+      run(f, 1, 60);
+      const before = f.points();
+      f.root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), angle).multiply(new Quaternion(0, 1, 0, 0));
+      f.sheet.update(1 / 60, 0, NEAR);
+      return furthest(f.points(), before);
+    };
+    expect(turned(0.1)).toBeGreaterThan(0.003);
+    expect(turned(0.1)).toBeLessThan(0.011);
+    expect(turned(0.65)).toBeGreaterThan(0.02);
+    expect(turned(0.75)).toBeLessThan(0.002);
+  });
+
+  describe("the still sheet", () => {
+    /** Where a point of the cloth that lies at a chain's hem is drawn: half its weight on either sheet. */
+    const drawn = (f: SheetFigure, c: number): Vector3 => {
+      const at = new Vector3(...SHEET.rest[c]!.at(-1)!);
+      const under = (node: string, from: readonly number[], share: number): Vector3 => {
+        const n = f.node(node);
+        const own = at.subtract(new Vector3(from[0], from[1], from[2])).scale(n.scaling.x);
+        return own.applyRotationQuaternion(n.rotationQuaternion!).add(n.position).scale(share / 2);
+      };
+      return SHEET.hold[c]!
+        .at(-1)!
+        .map((h) => under(`J_Sheet_${h.bone}`, f.bind(h.bone), h.share))
+        .reduce((a, b) => a.add(b), under(SHEET.joints[c]!.at(-1)!, SHEET.rest[c]!.at(-2)!, 1));
+    };
+    /** The same point by the bones alone, as a sheet without chains has it. */
+    const fixed = (f: SheetFigure, c: number): Vector3 =>
+      SHEET.hold[c]!.at(-1)!.reduce((sum, h) => {
+        const n = f.node(h.bone);
+        const m = n.computeWorldMatrix(true).multiply(f.root.computeWorldMatrix(true).clone().invert());
+        return sum.add(Vector3.TransformCoordinates(new Vector3(...h.at), m).scale(h.share));
+      }, Vector3.Zero());
+
+    it("is shown to the bit on a phone and further off, and nothing is worked out for the cloth", () => {
+      for (const [away, reach] of [[1, 0], [12.1, 12]] as const) {
+        const f = sheetFigure();
+        for (let i = 0; i < 40; i++) {
+          stride(f, i / 30);
+          f.sheet.update(1 / 30, away, reach);
+        }
+        expect(f.sheet.moving).toBe(0);
+        f.root.getDescendants(false).forEach((n) => n.computeWorldMatrix(true));
+        for (const c of [0, 1, 2]) expect(Vector3.Distance(drawn(f, c), fixed(f, c))).toBeLessThan(1e-6);
+        for (const name of SHEET.joints.flat()) expect(f.node(name).scaling.x).toBe(0);
+      }
+    });
+
+    it("gives way to the cloth and comes back over a third of a second, without a jump", () => {
+      const f = sheetFigure();
+      f.pose(0.7, -0.5);
+      for (let i = 0; i < 90; i++) f.sheet.update(1 / 60, 11.9, NEAR);
+      expect(f.sheet.moving).toBe(1);
+      const seen: number[] = [];
+      const pass = (away: number, times: number): number => {
+        let [most, last] = [0, [0, 1, 2].map((c) => drawn(f, c))];
+        for (let i = 0; i < times; i++) {
+          f.sheet.update(1 / 60, away, NEAR);
+          const now = [0, 1, 2].map((c) => drawn(f, c));
+          most = Math.max(most, furthest(now, last));
+          last = now;
+          seen.push(f.sheet.moving);
+        }
+        return most;
+      };
+      // A little out of the reach it stays cloth: a camera at the edge would make it come and go.
+      expect(pass(NEAR * 1.1, 30)).toBeLessThan(0.0005);
+      expect(f.sheet.moving).toBe(1);
+      expect(pass(NEAR * 1.2, 15)).toBeLessThan(0.03);
+      expect(f.sheet.moving).toBeGreaterThan(0);
+      expect(pass(NEAR * 1.2, 10)).toBeLessThan(0.03);
+      expect(f.sheet.moving).toBe(0);
+      expect([0, 1, 2].map((c) => drawn(f, c).subtract(fixed(f, c)).length()).every((d) => d < 1e-6)).toBe(true);
+      expect(pass(NEAR * 1.1, 5)).toBeLessThan(1e-9);
+      expect(pass(5, 22)).toBeLessThan(0.03);
+      expect(f.sheet.moving).toBe(1);
+    });
+  });
+
+  it("asks for every bone the file names", () => {
+    const f = sheetFigure();
+    expect(f.sheet).not.toBeNull();
+    f.node("J_Sheet_1_2").name = "f-else";
+    expect(SheetChains.create(f.root, SHEET, "f-")).toBeNull();
+  });
+});
+
+describe("readSheets", () => {
+  it("takes a whole sheet and leaves out one that is not", () => {
+    expect(readSheets({ extras: { sheets: [SHEET] } })).toEqual([SHEET]);
+    expect(readSheets({})).toEqual([]);
+    const broken = [{ ...SHEET, joints: SHEET.joints.slice(1) }, { ...SHEET, room: null }, { ...SHEET, legs: [{ ...SHEET.legs[0], radius: [0.1] }] }, { ...SHEET, hold: SHEET.hold.map((c) => c.slice(1)) }, { ...SHEET, rest: SHEET.rest.map((c) => c.slice(0, 2)) }, null, 3];
+    expect(readSheets({ extras: { sheets: broken } })).toEqual([]);
+  });
+});
+
+describe("SheetNet", () => {
+  it("lays the sheet where it has lain since it was looked at", () => {
+    const f = sheetFigure();
+    run(f, 1.35, 60, (t) => stride(f, t, 0.8));
+    const mm = [3, 7, 11].flatMap((i) => f.points()[i]!.asArray().map((v) => Math.round(v * 1000)));
+    expect(mm).toMatchInlineSnapshot(`
+      [
+        110,
+        644,
+        -159,
+        48,
+        671,
+        -279,
+        -33,
+        729,
+        -352,
+      ]
+    `);
+  });
+});

@@ -7,7 +7,7 @@ import { HELD, type SheetSpec } from "./sheet-file";
  */
 
 /** The longest step (s): a slower picture takes several, so that 30 and 60 pictures a second move alike. */
-export const STEP = 1 / 60;
+const STEP = 1 / 60;
 /** Steps a picture at most: after a longer stop the sheet goes on from there. */
 const STEPS = 6;
 /** Passes over the threads and the legs in a step. */
@@ -18,8 +18,61 @@ const GRAVITY = 9.81;
 /** A way in one step (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
 const STILL = 0.001;
 
+/** How many steps a picture of `dt` seconds takes. */
+export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.ceil(dt / STEP - 1e-6)));
+
 /** Bones as 12 numbers each: three columns of the turn, then the place. */
 export type Bones = Float64Array;
+
+/**
+ * The way of the bones, and of the points the figure holds, from the last picture to this one. Between the two they go in a curve that
+ * comes from the picture before: on a straight line the steps of a slow picture cut the corners of a running leg.
+ */
+export class Way {
+  /** The bones, 12 numbers each, then `HELD` points a chain: written anew for each picture. */
+  readonly now: Float64Array;
+  private readonly last: Float64Array;
+  private readonly before: Float64Array;
+  /** Seconds the last picture took. */
+  private took = 0;
+  private readonly heads: number;
+
+  constructor(bones: number, chains: number) {
+    this.heads = bones * 12;
+    this.now = new Float64Array(this.heads + chains * HELD * 3);
+    this.last = new Float64Array(this.now.length);
+    this.before = new Float64Array(this.now.length);
+  }
+
+  /** A picture of `dt` seconds is over. */
+  keep(dt: number): void {
+    if (dt > 0) this.before.set(this.last);
+    if (dt > 0) this.took = dt;
+    this.last.set(this.now);
+  }
+
+  /** The figure stands in this pose and came from nowhere. */
+  start(): void {
+    this.last.set(this.now);
+    this.before.set(this.now);
+    this.took = 0;
+  }
+
+  /** Writes the bones `share` of a picture of `dt` seconds after the last one, and the points held to the first of each chain's `side` numbers. */
+  at(share: number, dt: number, bones: Float64Array, points: Float64Array, side: number): void {
+    for (let i = 0; i < this.heads; i++) bones[i] = this.place(i, share, dt);
+    for (let i = this.heads, c = 0; i < this.now.length; c += side) for (let k = 0; k < HELD * 3; k++, i++) points[c + k] = this.place(i, share, dt);
+  }
+
+  private place(i: number, share: number, dt: number): number {
+    const a = this.last[i]!;
+    const step = this.now[i]! - a;
+    const line = a + step * share;
+    if (this.took === 0) return line;
+    const r = this.took / dt;
+    return line + ((step - (a - this.before[i]!) / r) / (1 + r)) * share * (share - 1);
+  }
+}
 
 interface Thread {
   readonly a: number;
@@ -49,7 +102,7 @@ export class SheetNet {
   private readonly bones: Bones;
   private readonly was: Bones;
 
-  /** `legBones`: the number of each leg's bone in the arrays `step` gets. */
+  /** `legBones`: the number of each leg's bone in the `Way`. */
   constructor(
     private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold">,
     private readonly legBones: readonly number[],
@@ -97,31 +150,21 @@ export class SheetNet {
       }
   }
 
-  /**
-   * `dt` seconds on, the bones going from `last` to `now` and the belt's points from `lastHeads` to `heads` meanwhile
-   * (`HELD` a chain); `down`: the way down, 1 long times the figure's size.
-   */
-  advance(dt: number, last: Bones, now: Bones, lastHeads: ArrayLike<number>, heads: ArrayLike<number>, down: ArrayLike<number>): void {
-    const steps = Math.min(STEPS, Math.ceil(dt / STEP - 1e-6));
-    if (!(steps > 0)) return;
+  /** `dt` seconds on, through the poses `way`; `down`: the way down, 1 long times the figure's size. */
+  advance(dt: number, way: Way, down: ArrayLike<number>): void {
+    const steps = stepsIn(dt);
     const h = Math.min(dt / steps, STEP);
     const { points, before, bones, was } = this;
-    bones.set(last);
     for (let s = 1; s <= steps; s++) {
-      const share = s / steps;
-      was.set(bones);
-      for (let i = 0; i < bones.length; i++) bones[i] = last[i]! + (now[i]! - last[i]!) * share;
+      if (s > 1) was.set(bones);
+      else way.at(0, dt, was, points, this.rows * 3);
       const keep = Math.exp(-DRAG * h);
       for (let i = 0; i < points.length; i++) {
         const x = points[i]!;
         points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
         before[i] = x;
       }
-      for (let c = 0; c < this.chains; c++)
-        for (let k = 0; k < HELD * 3; k++) {
-          const i = c * HELD * 3 + k;
-          points[c * this.rows * 3 + k] = lastHeads[i]! + (heads[i]! - lastHeads[i]!) * share;
-        }
+      way.at(s / steps, dt, bones, points, this.rows * 3);
       this.placeLegs();
       this.turnBulge();
       for (let pass = 0; pass < PASSES; pass++) {

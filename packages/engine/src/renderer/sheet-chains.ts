@@ -1,6 +1,6 @@
 import { Matrix, Quaternion, type TransformNode } from "../babylon";
 import { HELD, type SheetSpec } from "./sheet-file";
-import { SheetNet, turnTo } from "./sheet-net";
+import { SheetNet, Way, turnTo } from "./sheet-net";
 
 /** How long the sheet takes from the still shape to the moving one and back (s). */
 const FADE = 0.35;
@@ -95,9 +95,7 @@ export class SheetChains {
   private readonly rest: Float64Array;
   private readonly still: Float64Array;
   private readonly lastStill: Float64Array;
-  private readonly heads: Float64Array;
-  private readonly lastHeads: Float64Array;
-  private readonly last: Float64Array;
+  private readonly way: Way;
   private readonly toModel = new Matrix();
   private readonly world = new Matrix();
   private readonly lastWorld = new Matrix();
@@ -124,9 +122,7 @@ export class SheetChains {
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.still = new Float64Array(this.rest.length);
     this.lastStill = new Float64Array(this.rest.length);
-    this.heads = new Float64Array(this.net.chains * HELD * 3);
-    this.lastHeads = new Float64Array(this.net.chains * HELD * 3);
-    this.last = new Float64Array(this.skeleton.size * 12);
+    this.way = new Way(this.skeleton.size, this.net.chains);
   }
 
   /** The sheet of a figure under `root`, its nodes named with the instance's `prefix`; null when one of them is missing. */
@@ -162,25 +158,24 @@ export class SheetChains {
     }
     this.share = Math.min(1, Math.max(0, this.share + ((wanted ? 1 : -1) * Math.max(0, dt)) / FADE));
     this.primed = true;
-    this.keep();
+    this.keep(dt);
     this.show();
   }
 
-  /** A figure just come, or put into another pose, falls into its folds before it is seen: half a second at once. */
+  /** A figure just come, or put into another pose, falls into its folds before it is seen: a second at once. */
   private hang(): void {
-    this.keep();
-    for (let i = 0; i < 5; i++) this.advance(0.1);
+    this.way.start();
+    for (let i = 0; i < 10; i++) this.advance(0.1);
   }
 
   private advance(dt: number): void {
     const m = this.toModel.m;
     for (let k = 0; k < 3; k++) this.down[k] = -m[4 + k]!;
-    this.net.advance(dt, this.last, this.skeleton.at, this.lastHeads, this.heads, this.down);
+    this.net.advance(dt, this.way, this.down);
   }
 
-  private keep(): void {
-    this.last.set(this.skeleton.at);
-    this.lastHeads.set(this.heads);
+  private keep(dt: number): void {
+    this.way.keep(dt);
     this.lastStill.set(this.still);
     this.lastWorld.copyFrom(this.world);
   }
@@ -197,7 +192,7 @@ export class SheetChains {
   }
 
   private placeStill(): void {
-    const { still, heads } = this;
+    const { still, way } = this;
     const bones = this.skeleton.at;
     this.hold.forEach((parts, i) => {
       for (let k = 0; k < 3; k++) {
@@ -209,8 +204,9 @@ export class SheetChains {
         still[i * 3 + k] = sum;
       }
     });
+    way.now.set(bones);
     const { chains, rows } = this.net;
-    for (let c = 0; c < chains; c++) for (let k = 0; k < HELD * 3; k++) heads[c * HELD * 3 + k] = still[c * rows * 3 + k]!;
+    for (let c = 0; c < chains; c++) for (let k = 0; k < HELD * 3; k++) way.now[bones.length + c * HELD * 3 + k] = still[c * rows * 3 + k]!;
   }
 
   /** The nodes' turns, places and sizes: half the weight on each of the two sheets, so twice their shares. */
