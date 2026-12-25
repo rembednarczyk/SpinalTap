@@ -23,8 +23,8 @@ Gałąź stoi na mroku (P1b), więc wchodzi po nim. Pliki mroku są bez zmian.
 | trójkąty nadbudów na telefonie | 931 | 956 |
 | najniższy pręt kurtyny nad ulicą, całe miasto | 0,6 m | 3,40 m |
 | szczyty Koi i Fali zasłonięte kurtyną, 20 i 50 m | do 11,1% | 0% |
-| skaczące piksele, 50 m od zachodu | 0,204% | @E50@ |
-| mediana jasności murów Jarzma nocą (0-255) | prawie czarne | 26-28 |
+| skaczące piksele, 50 m od zachodu | 0,204% | 0,197% |
+| mediana jasności murów Jarzma nocą (0-255) | 11 | 26 |
 
 - **Paralaksa:** przy przesunięciu oka o 0,5 m tylna ściana przesuwa się względem ramy tak jak na fasadzie, z dokładnością do 7% (test po obu stronach progu).
 - **Bez parametru:** siatki wszystkich 1229 budynków, na obu jakościach, mają ten sam skrót co przed poprawkami, a zmiany w shaderze są za `PANES` i `ROOMS`.
@@ -33,7 +33,12 @@ Gałąź stoi na mroku (P1b), więc wchodzi po nim. Pliki mroku są bez zmian.
 - Odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic (P3a-3).
 
 ## Sprawdzone
-@SPR@
+- `pnpm gates`: 7 z 7 zielone. Regresja szersza: @REG@.
+- Dowód: testy szyb, światła i kurtyn padają bez zmiany i przechodzą z nią.
+- Mutacje: 199 z `docs/mutacje/adr0143-p3b2.json` i 32 z auto-progów. Pięć ocalałych dostało testy, dwie są równoważne (znacznik pręta).
+- Migawka `nadbudowy-2077.png` jest nowa i obejrzana.
+- Szeroki kadr od zachodu ma więcej skaczących pikseli (0,434%, teraz 0,535%), bo ma więcej krawędzi. Na jednostkę krawędzi jest tak samo.
+- Czas klatki po ostatnich poprawkach nie był mierzony.
 - Nie sprawdzone: prawdziwa karta graficzna i prawdziwy telefon.
 
 Zdjęcia porównawcze (wzór, przed, po): `pm/p3b2/ark.png` i `pm/p3b2/kurtyny.png` w scratchpadzie sesji.
