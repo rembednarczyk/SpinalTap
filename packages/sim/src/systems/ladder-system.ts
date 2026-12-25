@@ -7,7 +7,7 @@ import { inCreationOrder } from "../world/ordering";
 import { solidIndexOf } from "../world/solid-index";
 import { playerHeld } from "../world/takedown";
 import { SNAP_DOWN, groundAt } from "./movement-system";
-import { playerStatsOf } from "./player-control-system";
+import { playerStatsOf } from "../world/player-stats";
 
 /**
  * Climbing speed on a ladder, m/s. The hands go up two rungs (0.6 m) a cycle each (G-310): at

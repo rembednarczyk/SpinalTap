@@ -6,13 +6,13 @@
  "mutacje": [
   {
    "nazwa": "wsiadanie do auta nie kończy ruchu pieszego",
-   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
    "tekst": "  endOnFoot(player);\n",
    "zamiana": ""
   },
   {
    "nazwa": "wsiadanie z drabiny bez puszczenia szczebli (zdarzenie LadderClimb)",
-   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
    "tekst": "  if (player.climb) letGo(ctx, player, player.climb.ladder);\n",
    "zamiana": ""
   },

@@ -51,7 +51,7 @@ import { createScoutDroneSystem } from "./scout-drone-system";
 import { difficultySystem } from "../world/difficulty";
 
 export { aimSpreadOf, fireShot, GUNFIRE_INTERRUPT_RADIUS, NPC_CRIT } from "./combat-system";
-export { meleeSystem, stagger, startSwing } from "./melee-system";
+export { meleeSystem, startSwing } from "./melee-system";
 export { equippedAbility, scanning, worldTimeScale } from "./ability-system";
 export { DEVICE_SHORT_SECONDS, hackTargetKind, scanFocus, scannerSystem, wholeRam } from "./scanner-system";
 export { AIM_ASSIST_RANGE, type AimCandidate, aimRangeOf, aimTargets } from "./aim-targets";
@@ -76,7 +76,6 @@ export { deadFlag } from "./death-system";
 export { LOOT_REACH, syncBags } from "./loot-system";
 export { gameSecondsPerStep } from "./clock-system";
 export {
-  playerStatsOf,
   AIR_ACCEL,
   COYOTE_TIME,
   CROUCH_SPEED_MULTIPLIER,

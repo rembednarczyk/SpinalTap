@@ -4,8 +4,8 @@ import type { ActivityId } from "@seki/core";
  * Poses and loops of the activities (ADR-0040), as pure functions of the activity and the time
  * spent in it. Joint angles follow the procedural rig (character-animation.ts): arms and legs
  * hang along -Y, a negative X turn swings them forward, an elbow's negative X folds the forearm
- * forward and up, a knee's positive X folds the shin back; a left arm's Z opens it outwards, a
- * right arm's Z the other way. Imported models (VRoid and others) follow through the retarget.
+ * forward and up, a knee's positive X folds the shin back; a left arm's negative Z opens it
+ * outwards, a right arm's positive one (G-2011). Imported models (VRoid and others) follow through the retarget.
  */
 export interface ActivityJoints {
   armLX: number;
@@ -40,12 +40,13 @@ export const isCarry = (activity: ActivityId | null): activity is "carry_bag" | 
 /** Seconds of the blend from walking into an activity, out of it and between two of them. */
 export const ACTIVITY_BLEND_SECONDS = 0.3;
 
-const REST: ActivityJoints = {
+/** Standing, the arms at the sides, clear of the hips; a dressed model's lean out as far as its clothes ask (`applyActivityPose`). */
+export const REST: ActivityJoints = {
   armLX: 0,
-  armLZ: 0.1,
+  armLZ: -0.1,
   elbowL: -0.18,
   armRX: 0,
-  armRZ: -0.1,
+  armRZ: 0.1,
   elbowR: -0.18,
   legLX: 0,
   legRX: 0,

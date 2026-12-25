@@ -12,7 +12,8 @@ import {
   wornGarments,
 } from "@seki/core";
 import type { Entity } from "../world/components";
-import { CROUCH_SPEED_MULTIPLIER, SPRINT_MULTIPLIER, playerStatsOf } from "../systems/player-control-system";
+import { CROUCH_SPEED_MULTIPLIER, SPRINT_MULTIPLIER } from "../systems/player-control-system";
+import { playerStatsOf } from "../world/player-stats";
 
 /**
  * Steps a second of the base walk: the run clip's 171 a minute at its own 3.65 m/s, the pace the

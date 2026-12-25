@@ -2,7 +2,7 @@ import { EMPTY_INPUT, type InputFrame, hm, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Simulation, ground, type Entity } from "../src";
 import { TRAFFIC_ROUTES } from "../src/content/traffic";
-import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
+import { TAKE_CAR_PROMPT } from "../src/world/vehicle/car-boarding";
 import { lanePose } from "../src/world/traffic";
 import { carAt, teleportPlayer } from "./helpers";
 

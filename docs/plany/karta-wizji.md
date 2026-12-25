@@ -44,3 +44,13 @@ Kolejność: zasłonięcie, mgła, złożenie z odbiciami, farba, tusz, poświat
 - Postaci: zostają nasze z generatora (ADR-0132). Farba je omija, a barwne światło neonów na nich użytkownik ogląda na zrzucie przed włączeniem.
 - Wachlarza Tessenu: zostają dzisiejsze megabudowle.
 - Prostych brył poza kadrem i jednej stałej kamery: gra ma działać z każdego miejsca, w dzień i w ruchu.
+
+## Ściana: farba, ubytki, zacieki, sieć (`materialy.js`, tekstury w `gl.js`)
+Tekstury są kafelkowe, 1024 px, liczone raz na karcie: szum, pędzel, tynk (normalne i rysy), cegła, dachówka. `P` to metry po ścianie.
+- **Farba:** kolor domu · `(0,80 + 0,40 · szum(P/11))`. Dom losuje przesunięcie szumu, więc sąsiedzi mają inne plamy.
+- **Zacieki:** szum rozciągnięty w pionie `(x/1,9; y/17)`; od 0,52 do 0,80 kolor schodzi do `· (0,50, 0,46, 0,58)`, czyli w fiolet.
+- **Ubytki do cegły:** suma `0,66 · szum(P/11) + 0,28 · szum(P/2,7)`, przy ziemi +0,13 malejące do 2,6 m; twarda krawędź 0,735–0,741, przed nią tynk ciemniejszy o połowę. Cegła 26 × 7,5 cm, `#5a2f33` do `#8a4a3e`, fuga `#6d6470`.
+- **Wilgoć u dołu:** od 2,2 m do ziemi ciemniej o 35% i bardziej błyszcząco.
+- **Lubelska sieć:** od 4,4–4,8 m w górę, na trzech czwartych domów, wypukła; żebro · 1,36, tło · 0,74.
+- **Stiuk** (gzymsy, opaski, bonie): kolor domu zmieszany w 35% z szarością o tej samej jasności, potem jaśniej: opaska · 1,40, gzyms · 1,25, attyka · 1,15, bonie · 0,92; te same fioletowe zacieki.
+- **Ściana nadbudowy:** `#3c4668`, `#6a3a4c` albo `#36585c`, rdza `#7a4436`, płyty 1,15 × 1,70 m ze szwem 2 cm.
