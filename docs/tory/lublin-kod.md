@@ -21,6 +21,7 @@ Wzorzec: mapa kodu z ARCHITECTURE.md (A. Kladov, „ARCHITECTURE.md”, 2021) ob
   - `wanted` (promień rysowania z wierszami `CONTENT_REACH`; histereza trzyma kafel w pamięci, nigdy nie dociąga), `toEnter`, `toLeave` (kafle do zwolnienia), `leave` (chunki wracają do duchów, wiersze mebli wychodzą, licznik `left`, B3c8a), `keptSince` (B3c8b1), `holds` (kafel pod punktem z całym wierszem), `missingAt`, `tilesOfChunks`;
   - `withContentReach`: kafle z dołączonymi wierszami.
   - `keptSince` chunka spoza kafli z wiersza `offTile` (`OffTileReach`, piąty parametr konstruktora; bez wiersza `false`, B3c8d3b).
+- `packages/sim/src/content/lublin/ring-memory.ts`: `RingMemory`, ostatni pierścień kafli z tym, z czego powstał (x, z, liczniki albo kafle treści); trzy pamięci: `MapTileRegistry.wanted`, `TrafficLayers.wanted` (do wczytania) i `TrafficLayers.toLeave` (z histerezą całych tras). Nowe wejście do któregoś pierścienia musi trafić do klucza, inaczej lista się zestarzeje (ADR-0079 E3b, `tile-ring-memory.test.ts`).
 - `packages/sim/src/content/lublin/tiles.ts`:
   - `openMapTiles(port, at?)`: rozruch (indeks, `map` wszystkich, treść `firstMapTiles`, ruch `TrafficRing.wanted`; bez `at` całe miasto);
   - `enterMapTiles`: wejście kafli z ponowieniem;
