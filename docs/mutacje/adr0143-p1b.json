@@ -749,8 +749,8 @@
   {
    "nazwa": "woda: próg barwy w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.3, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.3, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -759,8 +759,8 @@
   {
    "nazwa": "woda: próg barwy w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.84, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.84, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -769,8 +769,8 @@
   {
    "nazwa": "woda: pełna barwa w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.65], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.65], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -779,8 +779,8 @@
   {
    "nazwa": "woda: pełna barwa w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 2.55], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 2.55], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -789,8 +789,8 @@
   {
    "nazwa": "woda: neon w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 0.7, sheen: 0.6, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 0.7, sheen: 0.6, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -799,8 +799,8 @@
   {
    "nazwa": "woda: neon w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 4.2, sheen: 0.6, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 4.2, sheen: 0.6, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -809,8 +809,8 @@
   {
    "nazwa": "woda: barwa dzielnicy w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.3, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.3, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -819,8 +819,8 @@
   {
    "nazwa": "woda: barwa dzielnicy w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 1.8, least: 0.1, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 1.8, least: 0.055, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -829,8 +829,8 @@
   {
    "nazwa": "woda: najmniej w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.05, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.0275, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -839,8 +839,8 @@
   {
    "nazwa": "woda: najmniej w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.3, streaks: 1.6 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.165, streaks: 1.6 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -849,8 +849,8 @@
   {
    "nazwa": "woda: smugi w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 0.8 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 0.8 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts",
@@ -860,8 +860,8 @@
   {
    "nazwa": "woda: smugi w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },",
-   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 4.8 },",
+   "tekst": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },",
+   "zamiana": "wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 4.8 },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts",

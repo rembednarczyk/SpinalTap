@@ -205,8 +205,8 @@ describe("the wet ground", () => {
       if (was > 0) expect(now).toBeCloseTo(was, 9);
       else {
         black++;
-        expect(now).toBeGreaterThan(0.07);
-        expect(now).toBeLessThan(0.14);
+        expect(now).toBeGreaterThan(0.04);
+        expect(now).toBeLessThan(0.08);
       }
     }
     expect(black).toBeGreaterThan(10);

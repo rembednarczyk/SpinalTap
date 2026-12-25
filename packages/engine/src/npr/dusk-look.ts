@@ -49,7 +49,7 @@ export const DUSK_LOOK = {
    * without its glow, in a sheen that leans this far to the district's colour and is never less than `least` in standing
    * water; and the streaks of the lamps and of the neon over today's.
    */
-  wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.1, streaks: 1.6 },
+  wet: { neon: [0.6, 0.85], gain: 1.4, sheen: 0.6, least: 0.055, streaks: 1.6 },
   /** By day: the skylight and the sun, the grey, the glass and the gates without a lamp, and the haze. */
   day: { sky: 0.7, sun: 0.66, grey: 0.18, glass: 0.28, haze: 0.86 },
   /**
