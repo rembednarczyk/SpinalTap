@@ -8,6 +8,7 @@ import { type HeldChunks, type LanePlan, LanePlanner } from "../src/renderer/dro
 import { planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
 import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
 import { PATROL_STREETS, patrolWorldOf, quietAt } from "../src/renderer/drones/patrol-world";
+import { CURTAIN_ROWS } from "../src/renderer/mapcity/neon-curtain";
 import { HeldScenery } from "../src/renderer/scenery-held";
 import { type LublinTables, lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 
@@ -104,6 +105,19 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(held.chunks("far")).not.toContain("krakowskie-0-0");
     const back = leg(START);
     expect(lanesOf(back)).toEqual(lanesOf(atStart));
+  });
+
+  it("keeps the patrols clear of the full look's curtains with it alone (ADR-0143 P3b-2): of the rows down the deptak as they hang", () => {
+    const chunks = [...new Set(WORLD_SCENERY.filter((s) => CURTAIN_ROWS.some(({ at }) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 25)).map((s) => s.chunk))];
+    const boxes = (facades?: boolean) => {
+      const planner = new LanePlanner({ held: handHeld(chunks, chunks), ...(facades === undefined ? {} : { facades }) });
+      planner.run(Infinity);
+      return planner.plan!.patrols.air.prisms.map((p) => ({ x: p.ring.reduce((s, q) => s + q.x / p.ring.length, 0), z: p.ring.reduce((s, q) => s + q.z / p.ring.length, 0), high: p.top - p.bottom, top: p.top }));
+    };
+    const rows = (ps: ReturnType<typeof boxes>) => CURTAIN_ROWS.filter(({ at }) => ps.some((p) => Math.hypot(p.x - at.x, p.z - at.z) < 3 && p.high < 7)).length;
+    const [today, off, full] = [boxes(), boxes(false), boxes(true)];
+    expect(today).toEqual(off);
+    expect(rows(full)).toBeGreaterThan(rows(off) + 1);
   });
 
   it("plans in slices: the last plan flies on till the next is done, at least a step a frame", () => {

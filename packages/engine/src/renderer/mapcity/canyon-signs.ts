@@ -2,7 +2,7 @@ import { prng } from "../city-kit-data";
 import { MeshSink, type Rgba, type Vec } from "../mesh-sink";
 import { BILLBOARD_DEPTH, type Span, spanBillboard } from "./canyon-plan";
 import { type FacadeFrame, type Wall } from "./facade-frame";
-import { curtainStream, drawNeonRods, neonCurtain, spanNeon } from "./neon-curtain";
+import { curtainStream, planNeonRods, spanNeon } from "./neon-curtain";
 import { hushed, hushedOnWall } from "./remembrance-clear";
 import { MAP_SIGN_KIND } from "./sign-plan";
 import { clearSpotFrom } from "./sign-room";
@@ -216,8 +216,8 @@ const stackAd = (sink: MeshSink, f: FacadeFrame, rand: () => number): void => {
   quadUv(sink, [p(-1, -1), p(1, -1), p(1, 1), p(-1, 1)], { x: wall.n.x, y: 0, z: wall.n.z }, tint(NEON[Math.floor(rand() * NEON.length)] ?? "#00e5ff", 1), UV, [Math.floor(rand() * 4), MAP_SIGN_KIND.ad]);
 };
 
-/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and the close curtains of the full look (P3b-2). */
-export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false): void => {
+/** The sign mesh's share of vertical Lublin for one cell; `facades` with the superstructures of 2077 (ADR-0143, P3b): their ads and the bloom of their light, and the close curtains of the full look (P3b-2) on `curtains` (`curtainSpans`). */
+export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], spans: readonly Span[], lite: boolean, facades = false, curtains = spans): void => {
   for (const f of frames) {
     const own = facades && planSuperSigns(sink, f, lite);
     if ((f.b.clutter ?? 0) <= 0) continue;
@@ -229,11 +229,9 @@ export const planCanyonSigns = (sink: MeshSink, frames: readonly FacadeFrame[], 
     billboard(sink, s, lite);
     if (lite) continue;
     const { hangs, rand } = curtainStream(s);
-    if (hangs && facades) {
-      const c = neonCurtain(s, rand);
-      if (c) drawNeonRods(sink, s, c, (pick) => tint(NEON[Math.floor(pick * NEON.length)]!, 0.85));
-    } else if (hangs) curtain(sink, s, rand);
+    if (hangs && !facades) curtain(sink, s, rand);
     // Mist only down the busy canyons: a quiet lane (the Rynek) keeps its clear air and needs no sign mesh for it.
     if (s.main && s.clutter >= 0.4) mist(sink, s);
   }
+  if (facades) planNeonRods(sink, curtains, lite);
 };

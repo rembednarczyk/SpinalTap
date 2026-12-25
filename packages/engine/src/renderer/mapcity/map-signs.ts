@@ -5,13 +5,20 @@ import { drawGlyph } from "../signage";
 import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import { markThroughAdditive } from "../../npr/light-mark";
-import { DUSK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
+import { DUSK, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
-import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, NEAR_ONLY } from "./sign-plan";
+import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
+import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
 
-const VERTEX = /* glsl */ `
+/**
+ * The curtains' rods (ADR-0143 P3b-2): a pixel's width a metre away (as the rooms' shader has it), the least pixels a rod is
+ * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day over a tube's.
+ */
+export const ROD_LOOK = { pixel: 0.0014, least: 1.5, share: 0.25, day: 1.8 } as const;
+
+export const MAP_SIGNS_VERTEX = /* glsl */ `
 precision highp float;
 attribute vec3 position;
 attribute vec3 normal;
@@ -28,14 +35,22 @@ varying vec2 vMeta;
 varying vec3 vWorld;
 varying float vFacing;
 varying vec2 vWater;
+varying float vRod;
 void main(void) {
   vUV = uv;
   vWater = uv3;
   vColor = color;
   vMeta = uv2;
   vWorld = position;
+  vRod = 0.0;
+  if (uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5} && uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
+    // A curtain's rod: never thinner than a pixel, or it would flash as the eye moves; as much dimmer as it is wider.
+    vRod = max(1.0, length(cameraPosition - position) * ${ROD_LOOK.pixel} * ${ROD_LOOK.least} / ${2 * NEON_CURTAIN.radius});
+    vec3 out3 = normal * 0.5 + vec3(-normal.z, 0.0, normal.x) * (uv.y * 2.0 - 1.0) * 0.8660254;
+    vWorld += out3 * ${NEON_CURTAIN.radius} * (vRod - 1.0);
+  }
   vFacing = abs(dot(normalize(normal), normalize(cameraPosition - position)));
-  gl_Position = viewProjection * vec4(position, 1.0);
+  gl_Position = viewProjection * vec4(vWorld, 1.0);
 }
 `;
 
@@ -65,6 +80,8 @@ varying vec2 vMeta;
 varying vec3 vWorld;
 varying float vFacing;
 varying vec2 vWater;
+/** Over 0.5 on a curtain's rod: how many times its own width it is drawn (the vertex stage). */
+varying float vRod;
 uniform sampler2D atlas;
 uniform sampler2D names;
 uniform sampler2D ads;
@@ -212,8 +229,10 @@ void main(void) {
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
   } else if (kind < 3.5) {
     a = (0.6 + 0.4 * (1.0 - abs(uv.y * 2.0 - 1.0))) * hum;
+    // A rod by day is a tube of coloured glass, fuller than a lamp that is out.
+    if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / vRod;
 #ifdef DUSK
-    col = districtNeon(col);
+    col = vRod > 0.5 ? mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)}) : districtNeon(col);
 #endif
   } else {
     float acrossK = 1.0 - abs(uv.x * 2.0 - 1.0);
@@ -412,7 +431,7 @@ export class MapSignMaterial {
    * is on (ADR-0143), so the tubes mark themselves as lights for it.
    */
   constructor(scene: Scene, atlas?: BaseTexture, glyphSize = 1024, inked = false, dusk = false) {
-    const m = new ShaderMaterial("map-signs", scene, { vertexSource: VERTEX, fragmentSource: MAP_SIGNS_FRAGMENT }, {
+    const m = new ShaderMaterial("map-signs", scene, { vertexSource: MAP_SIGNS_VERTEX, fragmentSource: MAP_SIGNS_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2", "uv3"],
       uniforms: ["viewProjection", "cameraPosition", "time", "intensity", "fogDensity", "reduce", ...(dusk ? DUSK_NEON_UNIFORMS : [])],
       samplers: ["atlas", "names", "ads", "glyphs"],

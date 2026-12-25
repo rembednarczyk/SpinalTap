@@ -12,7 +12,7 @@ import { AD_BANNERS, AD_LANDSCAPE, planCanyonSigns } from "../src/renderer/mapci
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
 import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
 import type { PropSlot } from "../src/renderer/mapcity/facade-props";
-import { planNeonLines } from "../src/renderer/mapcity/neon-curtain";
+import { ROD_SEED, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { planNearSuper, planSuperSigns, superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { superDesignOf } from "../src/renderer/mapcity/superstructure/assigned";
@@ -139,6 +139,35 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
     expect(whole.filter((x) => !on.light.has(x)).length).toBeGreaterThan(50);
   });
 
+  it("hang the curtains in the cell the game builds: the rows, each from its dark line, 3.4 m clear of the street as it is drawn", { timeout: 20_000 }, () => {
+    const { builder, cell } = build(true);
+    expect(cell.curtains.filter((s) => s.row !== undefined).length).toBeGreaterThan(0);
+    const mesh = cell.signs!;
+    const [p, u] = [mesh.getVerticesData("position")!, mesh.getVerticesData("uv2")!];
+    const rods = Array.from({ length: u.length / 2 }, (_, v) => v).filter((v) => Math.round(u[v * 2]!) === ROD_SEED && Math.round(u[v * 2 + 1]!) === MAP_SIGN_KIND.tube);
+    expect(rods).toHaveLength(cell.curtains.reduce((n, s) => n + (spanNeon(s, false)?.rods.length ?? 0) * 12, 0));
+    const lowest = Math.min(...rods.map((v) => p[v * 3 + 1]! - (clinicCell().entries.drawnGround(p[v * 3]!, p[v * 3 + 2]!) ?? -Infinity)));
+    expect(lowest).toBeGreaterThan(3.35);
+    // The street is not level: over the higher house's ground floor alone some would hang lower than that over the paving.
+    expect(cell.curtains.every((s) => s.groundAt !== undefined)).toBe(true);
+    expect(cell.spans.every((s) => s.groundAt === undefined)).toBe(true);
+    // Their lines, corner for corner, in the near mesh.
+    builder.near(cell, null, () => []);
+    const lines = new MeshSink();
+    planNeonLines(lines, cell.curtains, false);
+    expect(lines.vertexCount).toBeGreaterThan(48);
+    const near = cell.near!.getVerticesData("position")!;
+    const at = (q: ArrayLike<number>, v: number) => [0, 1, 2].map((k) => Math.fround(q[v * 3 + k]!)).join();
+    const has = new Set(Array.from({ length: near.length / 3 }, (_, v) => at(near, v)));
+    expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => !has.has(x))).toEqual([]);
+    // Without the parameter the cell knows no curtains, and a phone hangs none.
+    const off = build(false).cell;
+    expect(off.curtains).toEqual([]);
+    const lite = build(true, true);
+    const seeds = lite.cell.signs?.getVerticesData("uv2") ?? [];
+    expect(Array.from({ length: seeds.length / 2 }, (_, v) => v).filter((v) => Math.round(seeds[v * 2]!) === ROD_SEED && Math.round(seeds[v * 2 + 1]!) === MAP_SIGN_KIND.tube)).toEqual([]);
+  });
+
   it("put the dishes and aerials on the new roofs, turned to the street, where a roof has room for them", () => {
     // The overhang's flat roof and the waterworks' own deck; the others end in glass, slopes, tanks or a pergola.
     expect(houses().filter(({ f }) => superEnvelope(f)!.roofPad).map(({ d }) => d.type)).toEqual(["nawis", "wodociag"]);
@@ -173,8 +202,8 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     const own = fronts.sink.vertexCount;
     // The lines the full look's curtains hang from are in the near mesh too: some fifty corners each.
     const lines = new MeshSink();
-    planNeonLines(lines, cell.spans, false);
-    expect(lines.vertexCount).toBeGreaterThan(0);
+    planNeonLines(lines, cell.curtains, false);
+    expect(lines.vertexCount).toBeGreaterThan(3 * 48 - 1);
     expect(lines.vertexCount).toBeLessThan(cell.spans.length * 48);
     expect(own).toBeGreaterThan(10_000);
     for (let i = 0; i < 2; i++) {
