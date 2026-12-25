@@ -1,5 +1,5 @@
 import { Matrix, Quaternion, type TransformNode } from "../babylon";
-import type { SheetSpec } from "./sheet-file";
+import { HELD, type SheetSpec } from "./sheet-file";
 import { SheetNet, turnTo } from "./sheet-net";
 
 /** How long the sheet takes from the still shape to the moving one and back (s). */
@@ -124,8 +124,8 @@ export class SheetChains {
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.still = new Float64Array(this.rest.length);
     this.lastStill = new Float64Array(this.rest.length);
-    this.heads = new Float64Array(this.net.chains * 3);
-    this.lastHeads = new Float64Array(this.net.chains * 3);
+    this.heads = new Float64Array(this.net.chains * HELD * 3);
+    this.lastHeads = new Float64Array(this.net.chains * HELD * 3);
     this.last = new Float64Array(this.skeleton.size * 12);
   }
 
@@ -210,7 +210,7 @@ export class SheetChains {
       }
     });
     const { chains, rows } = this.net;
-    for (let c = 0; c < chains; c++) for (let k = 0; k < 3; k++) heads[c * 3 + k] = still[c * rows * 3 + k]!;
+    for (let c = 0; c < chains; c++) for (let k = 0; k < HELD * 3; k++) heads[c * HELD * 3 + k] = still[c * rows * 3 + k]!;
   }
 
   /** The nodes' turns, places and sizes: half the weight on each of the two sheets, so twice their shares. */
@@ -221,7 +221,7 @@ export class SheetChains {
     const { points, rows } = this.net;
     this.joints.forEach((chain, c) =>
       chain.forEach((node, r) => {
-        const i = (c * rows + r) * 3;
+        const i = (c * rows + r + HELD - 1) * 3;
         const along = (p: Float64Array, k: number): number => p[i + 3 + k]! - p[i + k]!;
         if (smooth > 0) turnTo(along(this.rest, 0), along(this.rest, 1), along(this.rest, 2), along(points, 0), along(points, 1), along(points, 2), this.turn);
         this.put(node, this.turn, 0, points, i, 2 * smooth);

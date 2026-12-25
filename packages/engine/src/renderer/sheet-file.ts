@@ -20,9 +20,9 @@ export interface SheetLeg {
 }
 
 export interface SheetSpec {
-  /** Node names, chain by chain, from the belt to the last joint; the hem's points have no node. */
+  /** Node names, chain by chain, from the belt to the last joint; neither the point over the belt nor the hem's has a node. */
   readonly joints: readonly (readonly string[])[];
-  /** Each chain's points in the file's own pose, one more than its joints. */
+  /** Each chain's points in the file's own pose: one over the belt, where the cloth is held, one at it, and those that hang. */
   readonly rest: readonly (readonly Point[])[];
   /** Where the still sheet has each of those points: a blend of the bones, as the sheet's own weights say. */
   readonly hold: readonly (readonly (readonly SheetHold[])[])[];
@@ -56,14 +56,17 @@ const rowsOf =
   (v: unknown): v is T[] =>
     listOf(v, ok) && v.length === count;
 
+/** Points of a chain the figure holds: the one over the belt and the one at it. */
+export const HELD = 2;
+
 const isSheet = (v: unknown): v is SheetSpec => {
   const s = v as SheetSpec;
   const rows = s?.rest?.[0]?.length ?? 0;
   const chains = s?.rest?.length ?? 0;
-  if (rows < 2 || chains < 2) return false;
+  if (rows <= HELD || chains < 2) return false;
   return (
     rowsOf(rowsOf(isPoint, rows), chains)(s.rest) &&
-    rowsOf(rowsOf(isText, rows - 1), chains)(s.joints) &&
+    rowsOf(rowsOf(isText, rows - HELD), chains)(s.joints) &&
     rowsOf(rowsOf((h: unknown): h is SheetHold[] => listOf(h, isHold), rows), chains)(s.hold) &&
     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
     listOf(s.legs, isLeg) &&

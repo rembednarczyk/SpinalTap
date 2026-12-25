@@ -1,4 +1,4 @@
-import type { SheetSpec } from "./sheet-file";
+import { HELD, type SheetSpec } from "./sheet-file";
 
 /**
  * The movement of a garment's loose sheet (ADR-0132 E3f), numbers only: the points of its chains fall, keep the length of
@@ -15,6 +15,8 @@ const PASSES = 4;
 /** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
 const DRAG = 6.3;
 const GRAVITY = 9.81;
+/** A way in one step (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
+const STILL = 0.001;
 
 /** Bones as 12 numbers each: three columns of the turn, then the place. */
 export type Bones = Float64Array;
@@ -26,6 +28,8 @@ interface Thread {
 }
 
 const dist = (p: ArrayLike<number>, a: number, b: number): number => Math.hypot(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
+
+const moved = (p: ArrayLike<number>, q: ArrayLike<number>, i: number): number => Math.hypot(p[i]! - q[i]!, p[i + 1]! - q[i + 1]!, p[i + 2]! - q[i + 2]!);
 
 export class SheetNet {
   readonly chains: number;
@@ -72,6 +76,8 @@ export class SheetNet {
         thread(at(c, r), at(c + 1, r + 1));
         thread(at(c, r + 1), at(c + 1, r));
       }
+    // Over one point to the next: the cloth folds no tighter along the chain either, nor over its belt.
+    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2));
   }
 
   /** Lays the points where the still sheet has them, at rest. */
@@ -93,7 +99,7 @@ export class SheetNet {
 
   /**
    * `dt` seconds on, the bones going from `last` to `now` and the belt's points from `lastHeads` to `heads` meanwhile
-   * (one point a chain); `down`: the way down, 1 long times the figure's size.
+   * (`HELD` a chain); `down`: the way down, 1 long times the figure's size.
    */
   advance(dt: number, last: Bones, now: Bones, lastHeads: ArrayLike<number>, heads: ArrayLike<number>, down: ArrayLike<number>): void {
     const steps = Math.min(STEPS, Math.ceil(dt / STEP - 1e-6));
@@ -111,7 +117,11 @@ export class SheetNet {
         points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
         before[i] = x;
       }
-      for (let c = 0; c < this.chains; c++) for (let k = 0; k < 3; k++) points[c * this.rows * 3 + k] = lastHeads[c * 3 + k]! + (heads[c * 3 + k]! - lastHeads[c * 3 + k]!) * share;
+      for (let c = 0; c < this.chains; c++)
+        for (let k = 0; k < HELD * 3; k++) {
+          const i = c * HELD * 3 + k;
+          points[c * this.rows * 3 + k] = lastHeads[i]! + (heads[i]! - lastHeads[i]!) * share;
+        }
       this.placeLegs();
       this.turnBulge();
       for (let pass = 0; pass < PASSES; pass++) {
@@ -120,6 +130,15 @@ export class SheetNet {
         for (let l = 0; l < this.legBones.length; l++) this.clear(l);
       }
       this.keepLength();
+      this.calm();
+    }
+  }
+
+  private calm(): void {
+    const { points, before } = this;
+    for (let i = 0; i < points.length; i += 3) {
+      const share = moved(points, before, i) / STILL;
+      if (share < 1) for (let k = 0; k < 3; k++) points[i + k] = before[i + k]! + (points[i + k]! - before[i + k]!) * share;
     }
   }
 
@@ -156,7 +175,7 @@ export class SheetNet {
       const d = dist(points, a, b);
       const off = d > long ? d - long : d < long * fold ? d - long * fold : 0;
       if (off === 0 || d < 1e-9) continue;
-      const [heldA, heldB] = [a % (rows * 3) === 0, b % (rows * 3) === 0];
+      const [heldA, heldB] = [a % (rows * 3) < HELD * 3, b % (rows * 3) < HELD * 3];
       if (heldA && heldB) continue;
       const [ga, gb] = heldA ? [0, 1] : heldB ? [1, 0] : [0.5, 0.5];
       for (let k = 0; k < 3; k++) {
@@ -170,12 +189,12 @@ export class SheetNet {
   private pullAlong(): void {
     const { points, along, rows } = this;
     for (let c = 0; c < this.chains; c++)
-      for (let r = 1; r < rows; r++) {
+      for (let r = HELD; r < rows; r++) {
         const b = (c * rows + r) * 3;
         const d = dist(points, b - 3, b);
         if (d < 1e-9) continue;
         const off = (d - along[c * rows + r - 1]!) / d;
-        const upper = r === 1 ? 0 : 0.5;
+        const upper = r === HELD ? 0 : 0.5;
         for (let k = 0; k < 3; k++) {
           const e = (points[b + k]! - points[b - 3 + k]!) * off;
           points[b + k]! -= e * (1 - upper);
@@ -188,7 +207,7 @@ export class SheetNet {
   private keepLength(): void {
     const { points, along, rows } = this;
     for (let c = 0; c < this.chains; c++)
-      for (let r = 1; r < rows; r++) {
+      for (let r = HELD; r < rows; r++) {
         const b = (c * rows + r) * 3;
         const d = dist(points, b - 3, b) || 1;
         const by = along[c * rows + r - 1]! / d;
@@ -202,12 +221,12 @@ export class SheetNet {
     const { grip } = this.spec;
     const side = rows * 3;
     for (let i = 0; i < points.length; i += 3) {
-      if (i % side === 0) continue;
+      if (i % side < HELD * 3) continue;
       if (!this.pushOut(l, points[i]!, points[i + 1]!, points[i + 2]!)) continue;
       this.ride(this.legBones[l]! * 12, i, grip);
     }
     for (let i = 0; i + side < points.length; i += 3) {
-      if (i % side === 0) continue;
+      if (i % side < HELD * 3) continue;
       const j = i + side;
       const mid = (k: number): number => (points[i + k]! + points[j + k]!) / 2 + turnedBulge[i + k]!;
       if (!this.pushOut(l, mid(0), mid(1), mid(2))) continue;

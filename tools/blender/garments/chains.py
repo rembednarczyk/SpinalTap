@@ -9,9 +9,11 @@ import numpy as np
 import apron
 import drape
 
-COLUMNS, ROWS = (1, 6, 11), (5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points from the belt to the hem
+COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
 ROOM = .004  # metres over the material's own room in movement: between two points of a chain the cloth lies nearer than they do
+HELD = 2  # points of a chain he holds (`sheet-file.ts`)
 LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the third kind has more points
+BELLY = .06, .09  # metres: half the way between the thighs, and how round the front of the hips is there
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
 
 
@@ -38,6 +40,7 @@ def across(at, p):
 def shares(at, p):
     """The points' shares of the joints, chain by chain: of the two chains beside each and two joints in either. A joint carries the cloth from its own point
     to the next, so in the middle between two points it has it alone, and at a point the two that meet there have it by halves."""
+    at = at[:, HELD - 1:]
     chains, joints = at.shape[0], at.shape[1] - 1
     out = np.zeros((len(p), chains, joints))
     for i, (s, r) in enumerate(across(at, p)):
@@ -52,7 +55,15 @@ def shares(at, p):
 
 def loose(at, p):
     """Which points hang on the chains: those under the belt's points."""
-    return p[:, 1] < at[:, 0, 1].min() - .003
+    return p[:, 1] < at[:, HELD - 1, 1].min() - .003
+
+
+def belly(who):
+    """[(bone, from, to, radii)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
+    hip = who.s.at['UpperLeg'][1]
+    near = who.legs[(np.abs(who.legs[:, 0]) < BELLY[0]) & (np.abs(who.legs[:, 1] - hip) < BELLY[0] / 2)]
+    ends = [np.array([x, hip, near[:, 2].min() + BELLY[1]]) for x in (-BELLY[0], BELLY[0])]
+    return [('J_Bip_C_Hips', *ends, [BELLY[1]] * 2)]
 
 
 def leg_sizes(who, side):
@@ -105,21 +116,21 @@ def hung(who, sewn, places, material, more):
         denser(sheet)
     held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
-    joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - 1)] for c in range(len(at))]
+    joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
     weights = {}
     for name in ('przod', 'kieszen'):
         e = made[name]
         own = loose(at, e.p)
-        two = np.zeros((len(e.p), len(held) + at.shape[0] * (at.shape[1] - 1)))
+        two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
         two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
         weights[id(e)] = own, two
     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
     legs = [{'bone': bone, 'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
-            for side in 'LR' for bone, a, b, r in leg_sizes(who, side)]
+            for bone, a, b, r in (*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who))]
     cloth = drape.sukno(material)
     entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
              'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': material['tarcie'], 'fold': rounded(min(cloth.stiff, .8))}
-    nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows)]
+    nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows[HELD - 1:])]
     return entry, nodes, weights
 
 
