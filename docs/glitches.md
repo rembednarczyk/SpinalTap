@@ -6209,6 +6209,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: tools/blender/garments
 - Test przyjęcia: test_wzor.py Kneel
 
+### G-2101 Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość ulicy
+- Ważność: S3 · Zasięg: ul. Wodopojna (466; 232), noc 22:00 w deszczu, także bez parametrów w adresie
+- Opis: Światło latarni na jezdni urywa się prostą linią w poprzek ulicy zamiast łagodnie gasnąć. Zauważone przy kontroli etapu P1b (ADR-0143); wygląda tak samo na main bez parametru, więc nie jest skutkiem mroku. Podejrzenie do sprawdzenia: granica kawałka jezdni albo limit lamp na kawałek.
+- Status: zgłoszone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
