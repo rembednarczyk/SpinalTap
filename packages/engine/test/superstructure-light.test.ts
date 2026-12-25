@@ -7,6 +7,7 @@ import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
 import { jarzmo } from "../src/renderer/mapcity/superstructure/types/jarzmo";
 import { kapsuly } from "../src/renderer/mapcity/superstructure/types/kapsuly";
 import { warsztat } from "../src/renderer/mapcity/superstructure/types/warsztat";
+import { built, houses } from "./superstructure-kinds";
 import { drawn } from "./superstructure-load";
 
 /** The light and the colours of the superstructures of 2077 (ADR-0143 P3b, P3b-2): what the checks of #2072 found untested (G-2087), and the rooms their panes are told. */
@@ -148,6 +149,18 @@ describe("the rooms the panes are told", () => {
       const { a, b } = walls(f, 2);
       expect(Math.abs(a + 9)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
       expect(Math.abs(b + 1.4)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+    }
+  });
+
+  it("are told on a phone too: every lit house's panes are holes with rooms there, no flat light", () => {
+    for (const h of houses()) {
+      const [near, phone] = (["full", "medium"] as const).map((level) => {
+        const { solid } = built(h, level);
+        return Array.from({ length: solid.vertexCount }, (_, v) => solid.uvs2[v * 2 + 1]!).filter((y) => y >= PANE_MARK).length;
+      }) as [number, number];
+      // The waterworks has no window at all.
+      expect(near > 0, h.d.id).toBe(h.d.type !== "wodociag");
+      if (built(h, "medium").ledger.panes.length) expect(phone, h.d.id).toBeGreaterThan(0);
     }
   });
 
