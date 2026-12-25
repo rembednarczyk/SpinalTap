@@ -136,8 +136,8 @@ export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null => 
 
 /** The seed of a rod's corners (uv2.x) among the tubes: the signs' shader keeps it at least a pixel wide and nearer its own colour (`map-signs.ts`). No tube's own seed comes near it. */
 export const ROD_SEED = 32;
-/** How strong a rod burns. */
-const GLOW = 0.85;
+/** How strong a rod burns: over a tube's, as its light is spread over more than its own width far off. */
+const GLOW = 1.2;
 
 /** The rods into the additive sign mesh: three sides each, the light of a side fullest along its middle, so a rod reads round from wherever it is seen. */
 const drawNeonRods = (sink: MeshSink, s: Span, c: NeonCurtain): void => {

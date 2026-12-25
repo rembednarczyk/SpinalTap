@@ -152,7 +152,7 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect([...colors.slice(0, 4)].sort()).toEqual([...four].sort());
       colors.slice(4).forEach((c, i) => expect(c).toBe(colors[i]));
       orders.add(colors.slice(0, 4).join("|"));
-      for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([0.85, ROD_SEED]);
+      for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([1.2, ROD_SEED]);
     }
     expect(orders.size).toBeGreaterThan(3);
     expect(ROD_COLORS).toEqual(["#00e5ff", "#b46cff", "#ff2e88", "#39ff8a"]);
