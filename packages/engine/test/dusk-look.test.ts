@@ -55,6 +55,9 @@ describe("the light of the dusk", () => {
   it("leaves a door its light, and nothing else with an alpha of its own", () => {
     const door = (alpha: number) => one("duskDoor", [alpha], NIGHT);
     // The mark survives the packing of the colours in bytes; plain paint, glass, wet stone and the self-lit do not have it.
+    // A vertex colour holds nothing over 1, and 1 is the plain paint; a pane is the least it may be taken for.
+    expect(DOOR_MARK).toBeLessThan(0.95);
+    expect(DOOR_MARK).toBeGreaterThan(0.71);
     expect([DOOR_MARK, Math.floor(DOOR_MARK * 255) / 255, Math.ceil(DOOR_MARK * 255) / 255].map(door)).toEqual([1, 1, 1]);
     expect([1, 0.66, 0.5, 0].map(door)).toEqual([0, 0, 0, 0]);
     expect(run("duskLight", [0, door(DOOR_MARK)], NIGHT)).toEqual([1, 1]);

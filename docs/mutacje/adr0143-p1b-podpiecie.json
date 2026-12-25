@@ -233,6 +233,18 @@
    ]
   },
   {
+   "nazwa": "drzwi: znak ponad 1",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "export const DOOR_MARK = 0.9;",
+   "zamiana": "export const DOOR_MARK = 2.7;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
    "nazwa": "kreska: tylko postacie",
    "plik": "packages/engine/src/npr/painted-ink.ts",
    "tekst": "duskFirm(kept, dist) > 0.0",
