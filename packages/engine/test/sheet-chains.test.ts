@@ -156,7 +156,8 @@ describe("SheetChains", () => {
     const after = speeds(1.3, 6, 1 / 60);
     // A step of the slowed time that went on by the way of a whole one threw the cloth at 5.9 m/s. In pictures it goes by a tenth of the way, so a point at rest is told by its speed too.
     expect(Math.max(...slowed)).toBeLessThan(before.at(-1)!);
-    expect(Math.min(...slowed)).toBeGreaterThan(0.05);
+    // Up to the middle, before the leg turns back, it goes at 0.18 m/s and more in every picture; held as in a whole step it would all but stop after each thirtieth.
+    expect(Math.min(...slowed.slice(0, 30))).toBeGreaterThan(0.15);
     expect(Math.max(...after)).toBeLessThan(0.6);
   });
 
