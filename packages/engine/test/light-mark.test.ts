@@ -52,7 +52,7 @@ describe("the lights' mark on the signs", () => {
     expect(preprocess(MAP_SIGNS_FRAGMENT, [])).not.toMatch(/tube/);
     const inked = preprocess(MAP_SIGNS_FRAGMENT, [PAINTED_INK]);
     const written = inked.split("\n").filter((l) => /gl_FragColor/.test(l)).map((l) => l.trim());
-    expect(written).toEqual(["gl_FragColor = vec4(col * a, a);", "gl_FragColor.a = tube;"]);
+    expect(written).toEqual(["gl_FragColor = vec4(col * a, a);", expect.stringMatching(/^gl_FragColor\.a = max\(tube, /)]);
     const tube = /float tube = (.*);/.exec(inked)![1]!;
     const of = glslProgram(`float tubeOf(float kind) { return ${tube}; }`, [], {});
     // The kinds as the shader tells them apart: 3 is a tube.

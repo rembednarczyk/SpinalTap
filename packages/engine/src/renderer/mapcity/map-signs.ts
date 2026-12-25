@@ -6,6 +6,7 @@ import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import { markThroughAdditive } from "../../npr/light-mark";
 import { DUSK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
+import { OUTLINE_MARK } from "../../npr/paint-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, NEAR_ONLY } from "./sign-plan";
@@ -89,6 +90,8 @@ void main(void) {
   kind -= ${NEAR_ONLY.kind}.0 * near;
 #ifdef PAINTED_INK
   float tube = step(2.5, kind) * step(kind, 3.5);
+  // Light in the air and on the street: a lamp's streak, a beam, mist and a pane of glass. The rest is letters and boards.
+  float airy = step(3.5, kind) * step(kind, 4.5) + step(7.5, kind) * step(kind, 9.5) + step(14.5, kind);
 #endif
   float seed = vMeta.x;
   vec2 uv = vUV;
@@ -233,8 +236,9 @@ ${DUSK_NEON_STREAK_GLSL}  }
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
   gl_FragColor = vec4(col * a, a);
 #ifdef PAINTED_INK
-  // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive), the rest nothing.
-  gl_FragColor.a = tube;
+  // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive). Letters say it to
+  // the brush alone (ADR-0143 P1d-1), or it would run them into the wall; to the ink they are the wall they hang on.
+  gl_FragColor.a = max(tube, ${(1 - OUTLINE_MARK).toFixed(5)} * step(0.02, a) * (1.0 - airy));
 #endif
 }
 `;

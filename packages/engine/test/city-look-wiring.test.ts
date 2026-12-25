@@ -88,7 +88,7 @@ describe("the trial look on its way to the programs", () => {
   });
 
   it("marks no alpha for an ink pass that is not there: Low has the rooms and the towers, without the ink", () => {
-    const low = made(FULL, "low");
+    const low = made({ ...FULL, paint: false }, "low");
     expect(low.lineArt).toBeNull();
     for (const program of [low.facade, low.ground, low.dressing, low.figure, low.cityKit, low.signs]) expect(program).not.toContain(PAINTED_INK);
     expect(low.facade).toContain(ROOMS);
@@ -126,7 +126,9 @@ describe("the trial look on its way to the programs", () => {
     };
     expect(sign(FULL)).not.toBeNull();
     expect(sign(undefined)).toBeNull();
-    expect(sign({ ...FULL, ink: false })).toBeNull();
+    expect(sign({ ...FULL, ink: false, paint: false })).toBeNull();
+    // The brush goes by the same mark.
+    expect(sign({ ...TODAY_LOOK, paint: true })).not.toBeNull();
   });
 
   it("sets the ink's uniforms each time the pass is drawn, and none of them in the player's game", () => {
