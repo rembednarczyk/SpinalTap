@@ -81,7 +81,112 @@ const REST = Quaternion.Identity();
 interface Shown {
   readonly free: [number, number];
   readonly turn: readonly [Quaternion, Quaternion];
+  /** How far out each hanging arm is held, and how far in its forearm comes back (radians). */
+  readonly out: [number, number];
+  readonly back: [number, number];
+  fresh: boolean;
 }
+
+const E = (k: string, d: number): number => +(process.env[k] ?? d);
+/** Room left between a hanging arm and the clothes (m). */
+const ROOM_ARM = E("ROOMA", 0);
+const ROOM_HAND = E("ROOMH", 0.008);
+/** A hanging arm is out by no more, and its forearm in by no more (radians). */
+const MOST_OUT = 0.42;
+const LEAST_OUT = E("LEAST", 0.05);
+const MOST_BACK = E("MOSTB", 0.22);
+const Z = new Vector3(0, 0, 1);
+const [seenU, seenF, seenH] = [new Quaternion(), new Quaternion(), new Quaternion()];
+const lie = points.map(() => new Vector3());
+
+/** The points of an arm from its shoulder, by its three turns in the chest's frame. */
+const place = (room: BodyRoom, side: 0 | 1, u: Quaternion, f: Quaternion, h: Quaternion, to: readonly Vector3[]): void => {
+  downOf(u, upper);
+  downOf(f, fore);
+  downOf(h, hand);
+  palms.set(1 - 2 * (h.y * h.y + h.z * h.z), 2 * (h.x * h.y + h.w * h.z), 2 * (h.x * h.z - h.w * h.y));
+  thumbs.set(2 * (h.x * h.z + h.w * h.y), 2 * (h.y * h.z - h.w * h.x), 1 - 2 * (h.x * h.x + h.y * h.y));
+  for (let i = 0; i < POINTS.length; i++) {
+    const { of, at: down, thumb, palm = 0 } = POINTS[i]!;
+    const p = to[i]!;
+    upper.scaleToRef(room.upper, p);
+    fore.scaleAndAddToRef(of === "hand" ? room.fore : room.fore * down, p);
+    if (of === "hand") hand.scaleAndAddToRef(room.hand * down, p);
+    if (thumb !== 0) thumbs.scaleAndAddToRef(thumb, p);
+    if (palm !== 0) palms.scaleAndAddToRef(side === 0 ? palm : -palm, p);
+  }
+};
+
+const smoothed = (t: number): number => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+
+/** Hangs one arm by the body: no further out than its elbow, forearm and hand need where they are now, the forearm back in to it. */
+const hangArm = (rig: CharacterRig, room: BodyRoom, hipY: number, side: 0 | 1, w: number, s: Shown): void => {
+  const [arm, elbow, wrist] = side === 0 ? [rig.armL, rig.elbowL, rig.wristL] : [rig.armR, rig.elbowR, rig.wristR];
+  const sg = side === 0 ? -1 : 1;
+  readTurn(arm, seenU);
+  seenU.multiplyToRef(readTurn(elbow, bent), seenF);
+  seenF.multiplyToRef(readTurn(wrist, held), seenH);
+  downOf(seenU, upper);
+  downOf(seenF, fore);
+  downOf(seenH, hand);
+  const y = upper.y * room.upper + fore.y * room.fore + hand.y * room.hand;
+  const h = w * smoothed((-y / (room.upper + room.fore + room.hand) - 0.6) / 0.25);
+  if (h <= 0) return;
+  // Straight down as seen from the front, the forearm too.
+  const flat = Math.atan2(sg * upper.x, -upper.y);
+  Quaternion.RotationAxisToRef(Z, -sg * flat, turn);
+  for (const q of [seenU, seenF, seenH]) turn.multiplyToRef(q, q);
+  downOf(seenF, fore);
+  const flatF = Math.atan2(sg * fore.x, -fore.y) * smoothed((-fore.y - 0.3) / 0.4);
+  Quaternion.RotationAxisToRef(Z, -sg * flatF, turn);
+  for (const q of [seenF, seenH]) turn.multiplyToRef(q, q);
+  const shoulder = room.shoulder * sg;
+  const evalAt = (out: number, back: number, from: number, to: number, spare: number): [number, number] => {
+    Quaternion.RotationAxisToRef(Z, sg * out, turn);
+    turn.multiplyToRef(seenU, own);
+    Quaternion.RotationAxisToRef(Z, sg * (out - back), turn);
+    turn.multiplyToRef(seenF, bent);
+    turn.multiplyToRef(seenH, held);
+    place(room, side, own, bent, held, lie);
+    // The most any point still lacks, told as a turn about the shoulder and about the elbow.
+    let [most, mostE] = [-Infinity, -Infinity];
+    const ey = room.upper * Math.cos(out);
+    for (let i = from; i < to; i++) {
+      const p = lie[i]!;
+      const lack = POINTS[i]!.thick + spare - distanceOf(room, rig, hipY, side, at.set(shoulder + p.x, -p.y, p.z), away);
+      const across = Math.max(0.35, (sg * away.x) / (away.length() || 1));
+      most = Math.max(most, lack / (across * Math.max(0.12, -p.y)));
+      mostE = Math.max(mostE, lack / (across * Math.max(0.1, -p.y - ey)));
+    }
+    return [most, mostE];
+  };
+  const steps = s.fresh ? 12 : E("STEPS", 2);
+  let [out, back] = [s.out[side], s.back[side]];
+  for (let k = 0; k < steps; k++) {
+    // As far as the elbow and the forearm need, and the hand with the forearm straight on.
+    const need = Math.max(evalAt(out, 0, 5, 8, ROOM_ARM)[0], evalAt(out, 0, 0, 5, ROOM_HAND)[0]);
+    out = Math.min(MOST_OUT, Math.max(LEAST_OUT, out + need));
+    back = Math.min(MOST_BACK, Math.max(0, back - evalAt(out, back, 0, 5, ROOM_HAND)[1]));
+  }
+  [s.out[side], s.back[side]] = [out, back];
+  // Laid by its share.
+  Quaternion.RotationAxisToRef(Z, sg * (out - flat) * h, turn);
+  readTurn(arm, own);
+  const was = own.clone();
+  const wasF = own.multiply(readTurn(elbow, bent));
+  turn.multiplyToRef(own, own);
+  Quaternion.RotationAxisToRef(Z, sg * (out - flat - flatF - back) * h, turn);
+  turn.multiplyToRef(wasF, bent);
+  own.conjugate().multiplyToRef(bent, bent);
+  void was;
+  lay(arm, own);
+  lay(elbow, bent);
+};
+
+const lay = (n: CharacterRig["armL"], q: Quaternion): void => {
+  if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(q);
+  else q.toEulerAnglesToRef(n.rotation);
+};
 
 /** Turns one arm out of the body, `w` of the way. */
 const clearArm = (rig: CharacterRig, room: BodyRoom, hipY: number, side: 0 | 1, w: number, s: Shown, dt: number): void => {
@@ -157,9 +262,11 @@ export const clearArms = (rig: CharacterRig, dt: number): void => {
   // The model's hips under its shoulders, in the file's metres.
   const hipY = ((rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * room.upper) / rig.reach.upper;
   let s = shown.get(rig);
-  if (!s) shown.set(rig, (s = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()] }));
+  if (!s) shown.set(rig, (s = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
     s.free[side] += (freeOf(rig, side) - s.free[side]) * Math.min(1, dt * EASE);
+    if (!process.env.BEZH) hangArm(rig, room, hipY, side, s.free[side], s);
     clearArm(rig, room, hipY, side, s.free[side], s, dt);
   }
+  s.fresh = false;
 };
