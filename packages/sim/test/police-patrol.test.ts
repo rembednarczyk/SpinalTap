@@ -8,7 +8,7 @@ import { contentSlotOf } from "../src/world/tile-entity-ids";
 import { PASSERBY_ID_BASE } from "../src/world/stream-catalog";
 import { POLICE_CAR_ID } from "../src/world/vehicle/police-car";
 import { VEHICLE_ID_BASE, VEHICLE_IDS_PER_ROUTE, lanePose, timetable, vehicleCount } from "../src/world/traffic";
-import { carToTake } from "../src/systems/vehicle-system";
+import { carToTake } from "../src/world/vehicle/car-boarding";
 import { collect, run, teleportPlayer } from "./helpers";
 
 /*

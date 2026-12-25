@@ -4,7 +4,7 @@ import { type Entity, type SimContext, type Simulation, cinemaShowKey, metroStat
 import { interactionSystem } from "../src/systems/interaction-system";
 import { threaten } from "../src/systems/combat-system";
 import { takeCharges } from "../src/systems/sabotage-loud";
-import { EXIT_CAR_PROMPT } from "../src/systems/vehicle-system";
+import { EXIT_CAR_PROMPT } from "../src/world/vehicle/car-seat";
 import { SEARCH_PROMPT } from "../src/world/bodies";
 import { STAND_PROMPT, buyTicket, standUp } from "../src/world/cinema-seat";
 import { CONTRACT_HOOKS } from "../src/content/contract-hooks";

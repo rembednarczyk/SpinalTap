@@ -1,6 +1,6 @@
 import { type VehicleModel, bodySpec } from "@seki/core";
 import type { Entity, Simulation } from "../src";
-import { PLAYER_CAR_ID_BASE } from "../src/systems/vehicle-system";
+import { PLAYER_CAR_ID_BASE } from "../src/world/vehicle/saved-cars";
 import { makePrism } from "../src/world/prism";
 import type { CarState } from "../src/world/vehicle/state";
 import { carAt, teleportPlayer } from "./helpers";

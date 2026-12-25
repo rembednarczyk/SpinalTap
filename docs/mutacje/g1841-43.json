@@ -17,7 +17,7 @@
     },
     {
       "nazwa": "G-1841 koniec klipu wsiadania nie zwalnia pedałów",
-      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
       "tekst": "    car.car.controls = { ...car.car.controls, throttle: 0, brake: 0 };\n",
       "zamiana": "",
       "testy": [
@@ -26,7 +26,7 @@
     },
     {
       "nazwa": "G-1841 auto zostawione na wstecznym zostaje na nim po wsiadaniu",
-      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
       "tekst": "    if (car.car.gear < 0) car.car.gear = 1;\n",
       "zamiana": "",
       "testy": [

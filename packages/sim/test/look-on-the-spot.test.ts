@@ -7,7 +7,7 @@ import { chestOf } from "../src/world/hitscan";
 import { SEARCH_PERIOD, keepFacing, lookAround, sweepAnew } from "../src/world/look-around";
 import { createGangerAiSystem } from "../src/systems/ai/ganger-ai-system";
 import { giveLead } from "../src/systems/ai/ganger-perception";
-import { stagger } from "../src/systems/melee-system";
+import { stagger } from "../src/world/stagger";
 import { besideHer } from "./corpse-scenes";
 import { input, run, streetSim, teleportPlayer } from "./helpers";
 import { DRY_DUSK, emptySquare } from "./stealth-scenes";

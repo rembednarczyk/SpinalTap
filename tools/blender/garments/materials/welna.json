@@ -1,0 +1,16 @@
+{
+  "klucz": "welna",
+  "opis": "Wełna płaszczowa: gruba, miękka, wisi z daleka od ciała.",
+  "grubosc_mm": 2.0,
+  "ciezar_g_m2": 500,
+  "zgiecie_uNm": 60,
+  "tarcie": 0.5,
+  "luz_mm": 25,
+  "luz_w_ruchu_mm": 32,
+  "brzeg_mm": {
+    "wszyty": 4,
+    "złożony": 6,
+    "podwinięty": 8
+  },
+  "zrodlo": "propozycja E3f, żadne ubranie jeszcze z niej nie korzysta"
+}

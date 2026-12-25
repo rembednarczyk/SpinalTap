@@ -1,0 +1,15 @@
+{
+  "klucz": "skora",
+  "opis": "Skóra paska, kurtki i kamizelki: prawie się nie układa.",
+  "grubosc_mm": 1.2,
+  "ciezar_g_m2": 900,
+  "zgiecie_uNm": 490,
+  "tarcie": 0.6,
+  "luz_mm": 10,
+  "luz_w_ruchu_mm": 14,
+  "brzeg_mm": {
+    "cięty": 4,
+    "podwinięty": 4
+  },
+  "zrodlo": "brzeg cięty: pasek spodni z E3e; reszta: propozycja E3f"
+}

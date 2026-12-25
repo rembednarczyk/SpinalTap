@@ -193,6 +193,7 @@ export const plWorld = {
   "world.interrupted": "Rozmowa przerwana",
   "world.underFire": "Ktoś do ciebie strzela!",
   "world.shotsNearby": "Strzały tuż obok. Nie czas na gadanie.",
+  "world.struckByCar": "Auto cię potrąciło!",
   "world.hebiWarn": "Hebi: „Idź swoją drogą, Seki.”",
   "world.hebiLetPass": "Gangerzy cię przepuszczają",
   "world.fleeing": "Przechodnie uciekają",

@@ -7,11 +7,11 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Tak, radiowóz i rozpędzone 
 - **Ruch uliczny i patrole na trasie** są kinematyczne. Hamują przed nią, a `pushOut` wyjmuje ją z obrysu bez obrażeń (`sim/src/systems/traffic-system.ts:421-441`, wywołanie `:787`). Dla niej jednej nie ma tam sprawdzenia wysokości (`:424`).
 - **Rzut, tor, ragdoll i wstawanie** są gotowe dla pieszych (ADR-0118, `strike.ts`, `strike-run.ts`). Zabity rzut ma `up: null` (`strike.ts:238`), więc uratowana Drugim Sercem leżałaby bez końca.
 - **Spłoszone auto** ucieka z 1,7 prędkości pasa, liczoną już po limicie 50 km/h (`traffic-system.ts:55`, `:706`, `:714`): do 83 km/h na głównej ulicy, droga zatrzymania 29 m (obliczone).
-- **Zwolniony czas:** auto ruchu ma prędkość własną `st.v` bez zwolnienia, a naprawdę jedzie wolniej (`traffic-system.ts:757`, `:780`). Po końcu zwolnienia nadrabia zegar i jedzie 1,3 raza szybciej niż `st.v`, do 13 s (`:497-501`, `BEHIND_MAX` 4 s, obliczone). Radiowozy z fizyką nie zwalniają wcale (G-1863).
+- **Zwolniony czas:** auto ruchu ma prędkość własną `st.v` bez zwolnienia, a naprawdę jedzie wolniej (`traffic-system.ts:757`, `:780`). Po końcu zwolnienia nadrabia zegar i jedzie 1,3 raza szybciej niż `st.v`, do 13 s (`:497-501`, `BEHIND_MAX` 4 s, obliczone). Radiowozy z fizyką nie zwalniały wcale (G-1863, naprawione w etapie 4a).
 
 ## Wzorce
 - **Zapowiedź przed ciosem** (telegraph) i **karencja po ciosie** (mercy invincibility): stały zwyczaj gier akcji. Różnica: karencja chroni tylko przed autami i ma widoczny skutek, auto staje.
-- **Potknięcie i rzut jako dwa stopnie reakcji** (hit reaction tiers). Potknięcie to istniejący `stagger` z odrzutem (`melee-system.ts:81`, `world/knockback.ts`), rzut to ADR-0118.
+- **Potknięcie i rzut jako dwa stopnie reakcji** (hit reaction tiers). Potknięcie to istniejący `stagger` z odrzutem (`world/stagger.ts`, `world/knockback.ts`), rzut to ADR-0118.
 - **Krzywa ryzyka Tefta (2011)** z ADR-0118. Różnica: dla niej daje tylko obrażenia, bez losu śmierci. Kostka pasuje do tłumu, a gracz ma móc się nauczyć, ile kosztuje błąd.
 - **Hamowanie z obserwacji** (defensive driving): spłoszony kierowca, który ma pieszego przed sobą, staje.
 - **Stan nadrzędny** (hierarchiczna maszyna stanów, „State” z „Game Programming Patterns”): `struck` jest stanem, a każdy system sam sprząta swój ruch. `strikePlayer` nikogo nie woła i nie tworzy cykli importu.
@@ -22,7 +22,7 @@ Status: Przyjęty (22.12, decyzja użytkownika: „Tak, radiowóz i rozpędzone 
 ### 1. Kto i kiedy potrąca
 1. Potrąca tylko auto **z kierowcą**: ruch uliczny, patrol na trasie, radiowóz jadący na wezwanie albo z niego. Auto bez kierowcy, śpiące i wrak jest dla niej przeszkodą. Za kierownicą, przy wsiadaniu i w klipie wysiadania nic jej nie potrąca.
 2. Radiowóz **zawsze przed nią hamuje** i nie celuje w nią (odpowiedź 2). Celowe taranowanie wymaga osobnego ADR-u.
-3. **Prędkość uderzenia** to mniejsza z dwóch: prędkość zbliżania i prędkość auta w stronę pchnięcia. Obie liczy się z **widocznego ruchu**, czyli przesunięcia w kroku podzielonego przez `ctx.dt`, ale **nigdy ponad prędkość własną auta** (`st.v`, dla auta z fizyką `car.vel`). Ruch uliczny ma już takie `v.velocity`, a auto z fizyką po naprawie G-1863 ma `car.vel × worldTimeScale`. Dzięki limitowi auto nadrabiające zegar uderza jak przy 50 km/h, nie jak przy 65 (26 zamiast 39 HP, obliczone). Z prędkości uderzenia liczy się strata prędkości auta i tor rzutu, a głębokość styku z §1.7 z widocznego ruchu bez limitu.
+3. **Prędkość uderzenia** to mniejsza z dwóch: prędkość zbliżania i prędkość auta w stronę pchnięcia. Obie liczy się z **widocznego ruchu**, czyli przesunięcia w kroku podzielonego przez `ctx.dt`, ale **nigdy ponad prędkość własną auta** (`st.v`, dla auta z fizyką `car.vel`). Ruch uliczny ma już takie `v.velocity`, a auto z fizyką po naprawie G-1863 ma `realVelocity` (`world/vehicle/car-pace.ts`, `car.vel × worldTimeScale`, jej auto samo `car.vel`). Dzięki limitowi auto nadrabiające zegar uderza jak przy 50 km/h, nie jak przy 65 (26 zamiast 39 HP, obliczone). Z prędkości uderzenia liczy się strata prędkości auta i tor rzutu, a głębokość styku z §1.7 z widocznego ruchu bez limitu.
 4. **Skaner nie jest tarczą.** O tym, czy jest potknięcie, czy rzut, decyduje ta sama mniejsza z dwóch prędkości, ale policzona z prędkością **własną** auta zamiast widocznej. Zwolniony czas zmniejsza tylko obrażenia, a rzut zabiera zawsze co najmniej 19 punktów, tyle co przy 30 km/h. Auto jadące 50 km/h przy skanerze (widoczne 30 km/h) rzuca ją i zabiera 16 zamiast 26 HP (obliczone). Przy przyspieszeniu widać 15 km/h, poniżej progu, więc auto tylko staje: ta zdolność trwa 4 s i odnawia się 16 s (`core/src/abilities/abilities.ts:19-20`).
 5. **Progi:** poniżej 5 m/s (18 km/h) prędkości uderzenia nie ma obrażeń. Powyżej jest potknięcie, a od 30 km/h, liczonych jak w §1.4, rzut (przyjęte). Pozostali piesi zostają przy 4 m/s (`strike.ts:24`).
 6. Uderza **tylko przód albo tył**. Bok ją odsuwa.
@@ -81,7 +81,7 @@ HP zabrane przy 100 HP maksimum (obliczone; opowieść / normalny / trudny / wł
 5. W czasie `struck` stoją odnowienia i regeneracja: zdrowie (`body-system.ts:18-30`), RAM (`scanner-system.ts:438`), wytrzymałość, zryw, zdolność, Drugie Serce. Działające zdolności i wzmocnienia wygasają normalnie.
 
 ### 9. Co może, gdy leci i leży
-1. `struck` wchodzi do `playerHeld` (`sim/src/world/takedown.ts:13`) i ma własne sprawdzenie w interakcji i wsiadaniu (`vehicle-system.ts:355-386`). Skaner się wyłącza.
+1. `struck` wchodzi do `playerHeld` (`sim/src/world/takedown.ts:13`) i ma własne sprawdzenie w interakcji i wsiadaniu (`useCar` w `world/vehicle/car-boarding.ts`). Skaner się wyłącza.
 2. Komendy ekwipunku, leczenia, handlu i podróży są odrzucane w `applyCommand` (`sim/src/world/command-table.ts:82`) z jednej tabeli `HELD_WHILE_STRUCK`. Aplikacja nie otwiera menu postaci, telefonu, czekania ani mapy podróży: warunek wchodzi do wspólnego `free` (`app/src/controllers/compose.ts:185`). Pauza i opcje działają.
 3. Każdy system sprząta po sobie, gdy widzi `struck`: ruch kasuje `mantle`, `fall` i `airPeak`, drabina puszcza (`letGo`), a przewrót, krok w bok i zryw zerują liczniki. Po wstaniu żaden stary ruch nie wraca. Rzut nie daje obrażeń od upadku.
 4. Niesione ciało odkłada `carrySystem` w miejscu styku, a gdy nie ma miejsca, zostaje ono na ramieniu. Trwające obalenie się urywa.
@@ -129,11 +129,11 @@ Etapy 2, 3 i 5 nie zmieniają zachowania, więc pilnują ich istniejące testy. 
 | **4. Zwolniony czas aut** (G-1863, dwa PR-y) | Simulation: `vehicle-system.ts`, wspólne `realVelocity`. 4a: auta bez niej za kierownicą jadą w czasie świata, jej auto dalej w jej czasie, a skręt PIT (`police-pit.ts:77-78`, `:204`) przechodzi na czas świata w tym samym PR-ze. 4b: zderzenia (`car-pair.ts`, `collideTraffic`) liczą zbliżanie z widocznych prędkości, a zmianę oddają w czasie danego auta | radiowóz i auto ruchu przy skanerze i przyspieszeniu: ta sama skala drogi i `realVelocity`; `police-pit*` także przy skanerze, obrót radiowozu 26–30° jak bez niego; jej auto dogania zwolniony radiowóz: zbliżanie równe widocznemu | radiowozy zwalniają przy skanerze |
 | **5. `Striker`** | Simulation: `strike.ts` dzieli się na plan i mały opis uderzającego (id, model, prędkość, hamowanie, kierowca, strata prędkości, szkoda), dla auta z fizyką i kinematycznego | testy ADR-0118 bez zmian | nic |
 | **6. `strikePlayer`** | Simulation: nowy `world/vehicle/strike-player.ts`, `strike-run.ts`, `death-system.ts` (przyczyna w `PlayerDied`, `:156`) | `strike-player`: tabela HP co do punktu, rzut przy widocznych 20 km/h daje 19 punktów, limit przy ×3 i ścianie, 24 km/h przy 5 HP zostawia 1 HP, śmierć w spoczynku z `cause: "struck"`, Drugie Serce wstaje, ten sam tor z ziarna, wstanie po rzucie do wody i w bryłę | nic (wyłączone) |
-| **7. Czynności i komendy** (dwa PR-y) | Simulation: `takedown.ts`, `movement-`, `ladder-`, `perk-`, `ability-`, `carry-`, `interaction-`, `body-`, `scanner-`, `melee-`, `vehicle-system.ts`, `command-table.ts`. Infra: `compose.ts` (`free`) | `struck-held`: po jednym przypadku na podciąganie, drabinę, zryw, przewrót, niesione ciało, rozmowę, leczenie, zmianę ubrania, wsiadanie, regenerację zdrowia i RAM oraz cios będący w zamachu w chwili styku (0 HP); `lastThreat` bez zmian; w `app` cztery okna się nie otwierają | nic (wyłączone) |
+| **7. Czynności i komendy** (dwa PR-y) | Simulation: `takedown.ts`, `movement-`, `ladder-`, `perk-`, `ability-`, `carry-`, `interaction-`, `body-`, `scanner-`, `melee-system.ts`, `world/vehicle/car-boarding.ts`, `command-table.ts`. Infra: `compose.ts` (`free`) | `struck-held`: po jednym przypadku na podciąganie, drabinę, zryw, przewrót, niesione ciało, rozmowę, leczenie, zmianę ubrania, wsiadanie, regenerację zdrowia i RAM oraz cios będący w zamachu w chwili styku (0 HP); `lastThreat` bez zmian; w `app` cztery okna się nie otwierają | nic (wyłączone) |
 | **8. Wrogowie czekają** | AI / NPC: `ai/ganger-fight.ts`, `ganger-tokens.ts`, `sniper-ai-system.ts`, `window-gunner.ts` | ośmiu wrogów, w tym sześciu wręcz, także przy skanerze: 0 obrażeń od strzałów i ciosów do wstania, po wstaniu pierwszy atak każdego w innym kroku, żaden przed upływem 0,5 s; przy potknięciu ogień trwa | nic (wyłączone) |
 | **9. Radiowozy z fizyką** | Simulation: `world-car.ts` (uderzenie i styk), `police-call-system.ts` (prędkość bryły z §7.1), `vehicle-system.ts` (popchnięcie) | wejście 6 m przed 65 km/h: jedno potrącenie; widziana z 60 m: zero; sprint w stojący radiowóz: 0 HP; dwa radiowozy w rzędzie, tylny wbija się w stojący przed nią: 0 HP; bryła powstająca 30 m i 8 m od niej staje przed nią; utknął za nią i mija ją bez bryły: 0 HP; `police-save` w karencji i po popchnięciu: gra wczytana jak grana po 120 i 600 krokach; żywa podmiana przy niej zostaje; to samo przy skanerze | nic (wyłączone) |
 | **10. Ruch uliczny i spłoszone auta** | Simulation: nowy `systems/traffic-strike.ts` (uderzenie i styk z §2), zaczep w `traffic-system.ts`, `police-driver.ts` (bez objazdu leżącej) | 4 m przed 50 km/h: 35–45 km/h; 12 m: auto staje; drugie auto 6 m od lądowania staje na niej bez ruchu ciała; auto uciekające przed strzałem staje przed nią; przy skanerze 50 km/h rzuca; w 13 s po skanerze uderza najwyżej z własną prędkością; przy ścianie obok trolejbusu i z autem z przeciwka nie zmienia strony i traci 0 HP | auta nie uciekają prosto na nią |
-| **11. Wysiadanie i ostrzeżenie** | Simulation: `vehicle-system.ts`, nowy `world/vehicle/car-warning.ts` (`VehicleHorned`, `session.carWarning`) | wysiadanie 8 m przed sedanem, trolejbusem i radiowozem z przeciwka: 0 HP; auto nadjeżdżające w ostatniej sekundzie klipu nie zmienia strony; ostrzeżenie przed uderzeniem, gdy była na pasie 0,5 s; zejście 0,5 s po ostrzeżeniu wystarcza zdrowej w sprincie, a przy 10% zdrowia, w celowaniu i z ciałem na ramieniu w biegu | ruch hamuje przed jej drzwiami, słychać klakson ostrzegawczy |
+| **11. Wysiadanie i ostrzeżenie** | Simulation: `vehicle-system.ts`, `world/vehicle/car-seat.ts`, nowy `world/vehicle/car-warning.ts` (`VehicleHorned`, `session.carWarning`) | wysiadanie 8 m przed sedanem, trolejbusem i radiowozem z przeciwka: 0 HP; auto nadjeżdżające w ostatniej sekundzie klipu nie zmienia strony; ostrzeżenie przed uderzeniem, gdy była na pasie 0,5 s; zejście 0,5 s po ostrzeżeniu wystarcza zdrowej w sprincie, a przy 10% zdrowia, w celowaniu i z ciałem na ramieniu w biegu | ruch hamuje przed jej drzwiami, słychać klakson ostrzegawczy |
 | **12. Ragdoll i kamera** (dwa PR-y) | Rendering: `renderer/ragdoll/`, `character-views.ts`; Physics & Controller: nowy plik w `engine/src/camera/` | pełny budżet: jej ragdoll żyje; oko do 0,3 m od toru z poprawką wysokości, obrót do 60°/s, zero przechyłu, nigdy pod ziemią; zrzuty przy 30, 50 i 65 km/h obejrzane przed commitem | nic (wyłączone) |
 | **13. Zapis, dźwięk, HUD** (dwa PR-y) | Infra i UI: `compose.ts`, `presenters/world.ts`, `haptics.ts`, `hud-sync.ts`, `ui/src/hud/`, `death-screen.tsx`, `i18n/{en,pl}` | zapis w `struck` odmówiony, automatyczny czeka; w karencji zapis ręczny i przy schowaniu strony przechodzi, a po wczytaniu karencja trwa dalej; ekran śmierci nazywa przyczynę; jedno potrącenie to jeden dźwięk auta; strzałka tylko dla auta poza kadrem | nic (wyłączone) |
 | **14. Włączenie** | Infra: stała `PLAYER_STRIKES`, `changelog.d/` | pełny zestaw w CI z wartością domyślną, w tym `police-*`, `traffic-*`, `alchemia-ramp-pass`, `determinism*` | auta ją potrącają |
@@ -197,7 +197,10 @@ Sonda: `sim/test/audit/player-strike.audit.ts` (komendy i czasy w nagłówku), z
 | 4. Auta pozostałe | 0 (0–1) / 1 (0–2) / 1 (1–1); 19–41 km/h | 0 (0–0) / 0 (0–1) / 1 (0–2); 20–33 km/h | jak wyżej | bez progu |
 | **5. Skaner, ruch, przechodzi** | rzutem zostaje 66% (65–68), HP 16 wobec 17 | 66% (63–67), HP 16 wobec 17 | 67–74 rzutów bez skanera | bez progu od 22.12 (decyzja użytkownika) |
 | 5. Skaner, ruch, staje na pasie | 100% (100–100), HP 16 wobec 17 | 100% (100–100), HP 16 wobec 17 | 67–74 | **Spełniona** |
-| 5. Skaner, radiowóz | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | **Niczego nie dowodzi:** radiowozy nie zwalniają (G-1863), do powtórzenia po etapie 4 |
+| 5. Skaner, radiowóz (przed etapem 4a) | 100% (100–100), HP 21 wobec 21 | nie powtarzano | 66–69 | Niczego nie dowodziło: radiowozy nie zwalniały (G-1863) |
+| **5. Skaner, radiowóz, staje na pasie** (po etapie 4a, 25.12) | – | 100% (100–100), HP 16 wobec 21 | 66–69 | **Spełniona** (HP 76%) |
+| 5. Skaner, radiowóz, przechodzi (po etapie 4a, 25.12) | – | 96% (95–98), HP 16 wobec 21 | 66–69 | sama liczba |
+| 5. Przyspieszenie, radiowóz, staje i przechodzi (po etapie 4a, 25.12) | – | rzutem zostaje 0% (0–0), widoczne poniżej 5 m/s | 66–69 | sama liczba |
 | 5. Do 15 s po skanerze, punkt 1, ruch | 0 uderzeń (0–0) | 0 (0–0) | 100 | **Spełniona** |
 | 5. Przyspieszenie, ruch, przechodzi | rzutem zostaje 0% (0–0) | 0% (0–0) | 67–74 | sama liczba |
 
@@ -208,8 +211,32 @@ Uwagi do pomiaru:
 - **Droga zatrzymania w punkcie 1** to droga, na jaką planuje kierowca: ruch z reakcją 1 s i 6 m/s², radiowóz z 4 m/s² i miejscem, które zostawia przed człowiekiem.
 - **Uderzenie jest słabsze niż w §5.3** (z 2 m przy 50 km/h 41 zamiast 45 km/h), bo kierowca hamuje już, gdy Seki jest 0,35 m obok jego toru.
 
-**Bramka 5 rozstrzygnięta (22.12).** Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”. Próg 90% dotyczy tylko stania na pasie (zmierzone 100%, 16 HP wobec 17), a przechodzenie podaje się jako liczbę (66%). Bramki 1, 2 i 5 są spełnione, więc etapy od 6 mogą iść w kolejności niżej. Radiowozy powtarza się po etapie 4a.
+**Bramka 5 rozstrzygnięta (22.12).** Użytkownik: „Tak, zgadzam się, niech skaner pozwala jej częściej zejść”. Próg 90% dotyczy tylko stania na pasie (zmierzone 100%, 16 HP wobec 17), a przechodzenie podaje się jako liczbę (66%). Bramki 1, 2 i 5 są spełnione, więc etapy od 6 mogą iść w kolejności niżej. Radiowozy powtórzone po etapie 4a (25.12): stoi na pasie, 100% rzutów, HP 16 wobec 21, bramka spełniona.
 **Etap 1 zrobiony (23.12).** Styk z §2 dla aut z fizyką: `sim/src/world/vehicle/push-player.ts`. Wysiadanie z §3.3 (lewa, prawa, przód, tył, za sąsiednim autem do 4 m) i wsiadanie z miejsca z wolną drogą: `beside-car.ts`. `pushOut` ruchu sprawdza dla niej wysokość i ścianę. W klinie węższym niż jej ciało (auto i ściana albo dwa auta) wychodzi wzdłuż boku, dopóki jej środek jest poza autem; z zewnątrz w taki luz nie wchodzi (`wedged`). Wsiadanie w ciasnej zatoce: drzwi kierowcy z klipem, potem prawe od razu za kierownicę, a przy obu zastawionych z miejsca, w którym stoi (z miejsca 453 z 2039 prób na 712 autach z parkingów, zmierzone). Podpowiedź wysiadania dalej nie pyta o miejsce.
+
+**Etap 4a zrobiony (25.12, G-1863).** `sim/src/world/vehicle/car-pace.ts`: `carPace` (jej auto 1, każde inne auto z fizyką `worldTimeScale`), `realVelocity` (prędkość widoczna) i `inWorldTime` (widoczna przeliczona na sekundy kierowców świata). `car.vel` zostaje prędkością własną auta. Przy skali 1 krok jest ten sam co do bitu.
+
+| Co | Przed 4a | Po 4a | Powód |
+|---|---|---|---|
+| `driveCar`: napęd, opony, tarcie, opór, zawieszenie, dmuchawy, postój i zaśnięcie, obrót na koła | czas gracza | czas auta | to samo auto liczone krótszym krokiem |
+| Drzwi auta i drzwi załogi | czas gracza | czas auta | klipy załogi już szły czasem świata |
+| Odcinek koła przy najeżdżaniu na leżącego | czas gracza | czas auta | prędkość × krok ma dać drogę koła |
+| Kierowca: utknięcie, objazd, etapy wezwania, wysiadanie i wsiadanie załogi | czas świata | bez zmian | teraz zgodne z ruchem auta |
+| Kierowca: droga hamowania, wolna prędkość za autem (`v²/2a`) | prędkość własna | bez zmian | droga hamowania nie zależy od tempa zegara |
+| Kierowca: gdzie za 0,5–4 s będzie Seki albo jej auto | prędkość w czasie gracza | w czasie świata | inaczej przy skanerze zauważa ją za późno |
+| Podjazd do PIT: auto z przeciwka w 4 s | prędkość własna, 4 s gracza | widoczna, 4 s świata | podjazd trwa dłużej |
+| Podjazd do PIT: prędkość, do której dąży | prędkość jej auta | bez zmian | jak ruch za nią: przy zwolnieniu zostaje w tyle, a po nim jedzie równo z nią i nie wjeżdża jej w tył |
+| Skręt PIT 0,6 s | kroki (obejście z G-1828) | czas świata, strona skrętu z jego początku | radiowóz obraca się tak samo |
+| `velocity` encji i `ownSpeed` dla renderera | prędkość własna | widoczna i własna obok | światła stopu nie biorą zwolnienia świata za hamowanie |
+| Plan drogi co 1 s, blokada ulicy, punkt przed nią | czas gracza | bez zmian | liczone co sekundę od nowa; tempo pościgu to ADR-0116 6i |
+| Syrena co 2,4 s, lokalizator zabranego radiowozu | czas gracza | bez zmian | dźwięk nagrany ma swoją długość; lokalizator to limit gry, nie ruch auta |
+| Rzut potrąconego pieszego i wyrzucony kierowca | czas gracza | bez zmian | to nie auta; rzut dostaje zegar uderzającego w etapie 5 |
+
+Skręt PIT, zmierzone (Grafa, 12 m/s, zderzak 0,3 m za jej tylną osią, przy niej i 0,3 m przed nią): obrót radiowozu 27,2–27,5° bez zwolnienia, 27,8° przy skanerze i przy przyspieszeniu, w 36, 60 i 120 krokach. W zwolnieniu jej auto, dalej w swoim czasie, odjeżdża przed stykiem, więc skręt jej nie obraca.
+
+Odstępstwo: strona skrętu PIT jest wybierana raz, na początku. Czytana co krok przy 0,3 wracała (18° zamiast 27°).
+
+Do 4b zostaje w zderzeniach (`car-pair.ts`, `collideTraffic`): **jej auto z radiowozem albo z porzuconym autem** liczy zbliżanie z prędkości własnych, więc w zwolnieniu za małe, gdy je dogania (15 za 15 m/s to 0 zamiast 6 m/s: odsuwa je bez szkody), i za duże czołowo (30 zamiast 24 m/s). Przed 4a było dokładne, ale radiowóz nie zwalniał. **Radiowóz z radiowozem i radiowóz z ruchem** liczą teraz oboje w czasie świata, więc drugie jest dokładniejsze niż przed 4a. **Jej auto z ruchem** bez zmian. Przy skali 1 wszystko jest dokładne.
 
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
@@ -218,9 +245,9 @@ Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność
 |---|---|---|---|---|
 | 1 | 0 dokończenie sondy (zrobione 22.12) | S | nic | `sim/test/audit/player-strike.audit.ts` |
 | 2 | 1 wypychanie z aut (zrobione 23.12) | M | nic | razem z G-1085, G-1086 i G-1088 |
-| 3 | 2 kontrakty | S | nic | `core/src/events/domain-events.ts` |
-| 4 | 3 przeniesienia | M | nic | dodatkowo `car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 108 ze 120 linii) |
-| 5 | 4a, potem 4b zwolniony czas | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
+| 3 | 2 kontrakty (zrobione 25.12) | S | nic | `core/src/events/domain-events.ts` |
+| 4 | 3 przeniesienia (zrobione 25.12) | M | nic | dodatkowo `world/vehicle/car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 64 ze 120 linii, było 110) |
+| 5 | 4a zwolniony czas (zrobione 25.12), potem 4b | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
 | 6 | 5 `Striker` | M | 4b | jak w tabeli |
 | 7 | 6 `strikePlayer` | M | 2, 3, 5 i bramki 2 oraz 5 | jak w tabeli |
 | 8 | 7 (dwa PR-y), 8 | M, M, S | 6 | jak w tabeli |

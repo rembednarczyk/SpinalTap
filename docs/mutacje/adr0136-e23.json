@@ -1,0 +1,218 @@
+{
+  "opis": "ADR-0136 etapy 2 i 3: endTalk po wydzieleniu z threaten i tekst każdego powodu przerwania rozmowy, progi wsiadania i fotela z obu stron",
+  "testy": [
+    "packages/sim/test/end-talk.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "rozmowa zostaje otwarta",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "  ctx.session.dialogueActive = false;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez zdarzenia",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "  ctx.bus.emit(\"DialogueInterrupted\", { reason, sourceId });\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powód zawsze damage",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "{ reason, sourceId }",
+      "zamiana": "{ reason: \"damage\", sourceId }",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kończy także bez rozmowy",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "!ctx.session.dialogueActive || ctx.session.gameOver",
+      "zamiana": "ctx.session.gameOver",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kończy także po śmierci",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "!ctx.session.dialogueActive || ctx.session.gameOver",
+      "zamiana": "!ctx.session.dialogueActive",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapomina rozmówcę",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "  ctx.session.dialogueActive = false;\n",
+      "zamiana": "  ctx.session.dialogueActive = false;\n  ctx.session.talkingTo = null;\n",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "threaten nie kończy rozmowy",
+      "plik": "packages/sim/src/systems/combat-system.ts",
+      "tekst": "  endTalk(ctx, reason, sourceId);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/focus-state.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto jako strzały",
+      "plik": "packages/app/src/presenters/world.ts",
+      "tekst": "struck: \"world.struckByCar\"",
+      "zamiana": "struck: \"world.shotsNearby\"",
+      "testy": [
+        "packages/app/test/talk-interrupted.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strzały jako ostrzał",
+      "plik": "packages/app/src/presenters/world.ts",
+      "tekst": "gunfire: \"world.shotsNearby\"",
+      "zamiana": "gunfire: \"world.underFire\"",
+      "testy": [
+        "packages/app/test/talk-interrupted.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LEFT_CARS ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const LEFT_CARS = 3;",
+      "zamiana": "const LEFT_CARS = 2;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LEFT_CARS ×3",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const LEFT_CARS = 3;",
+      "zamiana": "const LEFT_CARS = 9;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ENTER_REACH ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const ENTER_REACH = 2.4;",
+      "zamiana": "const ENTER_REACH = 1.2;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ENTER_REACH ×3",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const ENTER_REACH = 2.4;",
+      "zamiana": "const ENTER_REACH = 7.2;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ENTER_SPEED ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const ENTER_SPEED = 6;",
+      "zamiana": "const ENTER_SPEED = 3;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "ENTER_SPEED ×3",
+      "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
+      "tekst": "const ENTER_SPEED = 6;",
+      "zamiana": "const ENTER_SPEED = 18;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "EXIT_SPEED ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "const EXIT_SPEED = 3;",
+      "zamiana": "const EXIT_SPEED = 1.5;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "EXIT_SPEED ×3",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "const EXIT_SPEED = 3;",
+      "zamiana": "const EXIT_SPEED = 9;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LOOK_BACK ×0,5",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "const LOOK_BACK = 1.5;",
+      "zamiana": "const LOOK_BACK = 0.75;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LOOK_BACK ×3",
+      "plik": "packages/sim/src/world/vehicle/car-seat.ts",
+      "tekst": "const LOOK_BACK = 1.5;",
+      "zamiana": "const LOOK_BACK = 4.5;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PITCH_LIMIT ×0,5",
+      "plik": "packages/sim/src/systems/player-control-system.ts",
+      "tekst": "const PITCH_LIMIT = 1.25;",
+      "zamiana": "const PITCH_LIMIT = 0.625;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PITCH_LIMIT ×3",
+      "plik": "packages/sim/src/systems/player-control-system.ts",
+      "tekst": "const PITCH_LIMIT = 1.25;",
+      "zamiana": "const PITCH_LIMIT = 3.75;",
+      "testy": [
+        "packages/sim/test/car-boarding-limits.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}
