@@ -1,5 +1,7 @@
 """Tests of the library's cards (ADR-0132 E3e, E3f); plain Python, runs in CI: python3 -I tools/blender/garments/test/test_gcard.py"""
+import colorsys
 import copy
+import json
 import os
 import sys
 import unittest
@@ -95,6 +97,36 @@ class Cards(unittest.TestCase):
             own = {e['id']: gcard.sewn(e, g, ELEMENTS, MATERIALS) for e in g['elementy']}
             with self.subTest(key):
                 self.assertEqual({k: (e['grubosc_mm'], e['luz_mm']) for k, e in own.items()}, SEWN[key])
+
+
+class Colours(unittest.TestCase):
+    """The outfit the user chose on 24.12: the library's lighter shirt, the trousers one step of value (10 L*) lighter in the same navy."""
+
+    def test_moris_card_has_the_colours_his_clothes_are_sewn_in(self):
+        with open(os.path.join(os.path.dirname(gcard.HERE), 'characters', 'chars', 'mori', 'karta.json'), encoding='utf-8') as fh:
+            own = json.load(fh)['paleta']
+        sewn = {role: c for g in GARMENTS.values() for role, c in g['kolory'].items()}
+        shared = {role for role in sewn if role in own}
+        self.assertEqual(shared, {'top', 'kolnierz', 'bottom', 'fartuch', 'fartuch_pasek'})
+        self.assertEqual({r: own[r] for r in shared}, {r: sewn[r] for r in shared})
+
+    def test_the_trousers_are_navy_a_step_lighter_and_still_darker_than_the_shirt(self):
+        before, legs, shirt = '#363d4f', GARMENTS['spodnie']['kolory']['bottom'], GARMENTS['koszula']['kolory']['top']
+        self.assertTrue(9 < light(legs) - light(before) < 11, light(legs) - light(before))
+        self.assertGreater(light(shirt), light(legs) + 5)
+        (hue, full), (old, was) = ((x[0] * 360, x[1]) for x in (colorsys.rgb_to_hsv(*rgb(c)) for c in (legs, before)))
+        self.assertLess(abs(hue - old), 2)
+        self.assertLess(abs(full - was), .02)
+
+
+def rgb(c):
+    return [int(c[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+
+
+def light(c):
+    """L* of a colour."""
+    y = sum(w * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4) for w, v in zip((.2126, .7152, .0722), rgb(c)))
+    return 116 * y ** (1 / 3) - 16
 
 
 if __name__ == '__main__':
