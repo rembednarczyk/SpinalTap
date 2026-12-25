@@ -3,7 +3,8 @@
  "testy": [
   "packages/engine/test/dusk-look.test.ts",
   "packages/engine/test/dusk-neon.test.ts",
-  "packages/engine/test/dusk-outline.test.ts"
+  "packages/engine/test/dusk-outline.test.ts",
+  "packages/engine/test/dusk-pixel.test.ts"
  ],
  "mutacje": [
   {
@@ -733,7 +734,7 @@
    "zamiana": "firm: 12,",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/dusk-look.test.ts"
+    "packages/engine/test/dusk-pixel.test.ts"
    ]
   },
   {
@@ -743,7 +744,7 @@
    "zamiana": "firm: 72,",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/dusk-look.test.ts"
+    "packages/engine/test/dusk-pixel.test.ts"
    ]
   },
   {
