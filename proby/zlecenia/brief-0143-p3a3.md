@@ -25,3 +25,10 @@ P1c (npr/toon-wet-ground, wet-reflection) i P1d-2 (światło na ścianach) mogą
 
 ## Oddanie
 S/pm/p3a3/ark.png i raport.md, PR: S/pr-p3a3.md bez nagłówka z tytułem, plik w changelog.d. Wizja po tym etapie: ocena wzorcowego fragmentu od kliniki do Neon Koi, osobno i niezależnie.
+
+## Dopisek 25.12: zdobienia (pytanie użytkownika o tekstury i zdobienia z wizji)
+Wzorzec: S/wizja/src/variants/pelna-moc/ozdoby.js, S/wizja/src/kit/{ornament*,detal,fasady}.js, kadry S/wizja/shots/pelna-moc-zdobienia.png i -pion.png. Karta wizji opisuje sieć tylko jako wzór tła ściany, a kadr ma jeszcze trzy rzeczy:
+1. **Pola sieci między oknami** (gwiazda, serca, koło) w ramce, jaśniejsze od ściany, na froncie kliniki i na domach rodziny Sieć; pas sieci we fryzie nad portalem. W shaderze, z miejscem z planu okien, a nie z samej pozycji na ścianie.
+2. **Kartusz z koziołkiem** nad portalem kliniki (tarcza, winorośl, złocone detale, dwa spływy po bokach) i prostszy na głównych frontach z listy `blisko`. To jedyna nowa bryła: osobny commit, własny pomiar trójkątów; jeśli budżet komórki nie wystarcza, oddaj wynik z liczbą, a kartusz idzie do P4. Najpierw sprawdź, czy da się użyć `cartouche` z `landmarks/classicist.ts`. Koziołek z herbu miasta, zatwierdza kurator.
+3. **Porównanie detalu sztuk:** naczółki, zworniki, ząbki gzymsu, konsole balkonów, głowice pilastrów, tralki, świecąca attyka z siecią nad kliniką. Wypisz, co wizja ma na tych samych domach, a gra nie; drobne zrób malunkiem, bryły wypisz z ceną w trójkątach.
+Oceniający obraz dostaje osobną ocenę za zdobienia (cel 8).

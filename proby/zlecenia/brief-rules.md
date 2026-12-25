@@ -24,3 +24,13 @@
 
 ## Kolejka ciężkich poleceń (24.12)
 `/home/user/bin/seki-heavy` ma dwa miejsca dla wszystkich agentów i wpuszcza w kolejności zgłoszeń. Dlatego: jeden agent trzyma naraz najwyżej jedno miejsce; jedno polecenie trwa do ok. 15 minut (serię zdjęć dziel na paczki po kilka kadrów, każda osobnym wejściem do kolejki); zdjęcie kadru, który już masz na dysku z tej samej wersji, bierzesz z pliku. Wspólne kadry „dziś” z main odkładaj do S/pm/wspolne/<sha7 main>/ i sprawdzaj tam, zanim zrobisz własne.
+
+**25.12, twardo:** jedna seria zdjęć z oceny obrazu trzymała miejsce 3 godziny, a build, hashe i mutacje trzech innych agentów czekały po 90 minut. Skrypt z pętlą po kadrach, wariantach albo porach dnia NIE wchodzi do kolejki jako jedno polecenie: `seki-heavy` stoi w środku pętli, przy każdym przebiegu przeglądarki, a przebieg ma najwyżej 6 kadrów i `timeout 900`. Ocena obrazu zaczyna od kadrów i dist autora, a własne robi tylko tam, gdzie czegoś brakuje albo coś budzi wątpliwość: najwyżej 12 kadrów na wersję. Mutacje dziel na pliki po ok. 10 minut.
+
+## Nowy kontener (25.12, 22:18) i wspólne zdjęcia
+Kontener wymieniono. Zostały gałęzie, briefy i kod wizji; kadry, arkusze, dist, dzienniki i narzędzia z S/pm sprzed 22:18 przepadły, więc ścieżki do nich w briefach są martwe. Na miejscu są:
+- `S/wizja/shots/pelna-moc-{zdobienia,prog,dachy,mega}[-pion].png` (wizja) i `S/wizja/shot.mjs` do innych kadrów wizji (13 s na kadr, `--p kam=x,y,z,cx,cy,cz,fov,przes`);
+- `S/pm/lib.mjs` (`KADRY`, `gra`, `kadr`) i `S/pm/zdj.mjs <dist> <katalog> "<parametry>" <godzina> <kadry> [kadry.json]`: gra z kamer wizji i z własnych;
+- `S/pm/wspolne/f2a2439/dist`: zbudowany origin/main (z mrokiem), czyli „przed” dla każdego etapu Pełnej mocy; gotowe kadry w `S/pm/wspolne/f2a2439/{noc,dzien}`. Nie buduj go drugi raz.
+- Autor po ostatnim commicie zostawia swój dist w `S/pm/<etap>/dist-po` i pisze jego sha w raporcie; oceniający używają go zamiast budować od nowa. Dist usuwa orkiestrator.
+Commituj po każdym kroku: kopia gałęzi idzie na GitHub co godzinę, a reszta dysku nie.

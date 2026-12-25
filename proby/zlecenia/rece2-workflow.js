@@ -2,7 +2,7 @@ export const meta = { name: 'rece-w-ciele', description: 'Paczka rąk: torba w d
 const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad'
 const W = '/home/user/SpinalTap/.claude/worktrees/rece'
 const V = { type: 'object', required: ['przyjete', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
-const RES = 'VITEST_MAX_WORKERS=2, ciężkie polecenia przez /home/user/bin/seki-heavy, limit bramek co najmniej 3500 s. Bez pusha. Procesy zatrzymuj tylko po własnym PID. Usuń swój dist po zdjęciach.'
+const RES = 'Przeczytaj /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/brief-rules.md, zwłaszcza koniec (kolejka, nowy kontener, wspólne zdjęcia): obowiązuje każdego, także oceniających; przebieg przeglądarki najwyżej 6 kadrów, w ocenie najwyżej 12 własnych kadrów na wersję. VITEST_MAX_WORKERS=2, ciężkie polecenia przez /home/user/bin/seki-heavy, limit bramek co najmniej 3500 s. Bez pusha. Procesy zatrzymuj tylko po własnym PID. Usuń swój dist po zdjęciach.'
 let r = null, k = null, o = null
 const hist = []
 for (let i = 1; i <= 3 && !(k && k.przyjete && o && o.przyjete); i++) {
