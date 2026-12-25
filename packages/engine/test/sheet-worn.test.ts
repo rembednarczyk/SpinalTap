@@ -33,8 +33,8 @@ const withSheet = (): Uint8Array<ArrayBuffer> => {
   return out;
 };
 
-/** How large the first joint and the first copy are drawn after a second, 4 m from the camera. */
-const worn = async (reach: number): Promise<{ joint: number; copy: number }> => {
+/** 4 m from the camera: how large the first joint and the first copy are drawn, and the most a chain's end goes in a frame of a run, mm. */
+const worn = async (reach: number): Promise<{ joint: number; copy: number; swing: number }> => {
   const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach);
   const file = withSheet();
   vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array(file).buffer) }));
@@ -43,8 +43,16 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number }> => 
   stage.scene.activeCamera = new FreeCamera("eye", new Vector3(0, 0, -4), stage.scene);
   stage.scene.activeCamera.computeWorldMatrix();
   for (let i = 0; i < 30; i++) stage.views.update(1 / 30);
-  const size = (name: string): number => stage.scene.transformNodes.find((n) => n.name.endsWith(`-m-${name}`))!.scaling.x;
-  const out = { joint: size(SHEET.joints[0]![0]!), copy: size(SHEET.copies[0]![0]) };
+  const node = (name: string) => stage.scene.transformNodes.find((n) => n.name.endsWith(`-m-${name}`))!;
+  const end = node(SHEET.joints[0]!.at(-1)!);
+  let swing = 0;
+  for (let i = 0; i < 60; i++) {
+    const last = end.position.clone();
+    stage.views.move(ID, { ...STAND, position: { x: 0, y: 0, z: 0 }, speed: 5 } as Parameters<Stage["views"]["move"]>[1]);
+    stage.views.update(1 / 30);
+    swing = Math.max(swing, Vector3.Distance(end.position, last) * 1000);
+  }
+  const out = { joint: node(SHEET.joints[0]![0]!).scaling.x, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
   stage.scene.getEngine().dispose();
   return out;
 };
@@ -52,9 +60,12 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number }> => 
 afterEach(() => void vi.unstubAllGlobals());
 
 it("moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone", async () => {
-  expect(await worn(4.1)).toEqual({ joint: 2, copy: 0 });
-  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2 });
-  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2 });
+  const near = await worn(4.1);
+  expect(near).toMatchObject({ joint: 2, copy: 0 });
+  expect(near.swing).toBeGreaterThan(90);
+  expect(near.swing).toBeLessThan(300);
+  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2, swing: 0 });
+  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2, swing: 0 });
 });
 
 it("reaches as far as an apron is looked at, on a computer only", () => {
