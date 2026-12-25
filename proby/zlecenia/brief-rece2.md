@@ -22,3 +22,6 @@ Ręka, która niczego nie dotyka celowo, nie wchodzi w ciało ani ubranie w żad
 
 ## Kolizje
 W toku: worktree mrok (światło, npr), zwolniony (sim, auta), gen-material (tools/blender). Nie ruszaj ich plików. Nogi i stopy (G-2070 do G-2083) to następna paczka: nie naprawiaj i nie pogarszaj.
+
+## Wznowienie
+Praca wstrzymana 25.12 07:50, stan jest w commicie „wip(engine): paczka rąk, stan przy wstrzymaniu” na gałęzi fix/rece-w-ciele. Zacznij od jego przeglądu.

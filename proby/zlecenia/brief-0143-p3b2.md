@@ -1,6 +1,6 @@
 # ADR-0143 P3b-2: głębia nadbudów i kurtyny neonów jak w wizji (G-2089, G-2086)
 S=/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad
-Zasady: S/brief-rules.md. Karta liczb: S/karta-wizji.md. ADR: docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md („Nadbudowy 2077”). Gałąź `feat/adr0143-p3b2-glebia`, worktree /home/user/SpinalTap/.claude/worktrees/glebia od origin/main, START PO SCALENIU P1b.
+Zasady: S/brief-rules.md. Karta liczb: S/karta-wizji.md. ADR: docs/adr/0143-pelna-moc-kierunek-obrazu-miasta.md („Nadbudowy 2077”). Gałąź `feat/adr0143-p3b2-glebia`, worktree /home/user/SpinalTap/.claude/worktrees/glebia od gałęzi `feat/adr0143-p1b-mrok` (4f87358f; mrok jest w niezależnej kontroli, użytkownik chce nadbudów teraz). Zanim zaczniesz i przed bramkami scal origin/main. Gdy mrok wejdzie do main (squash), scal origin/main i w jego plikach bierz stronę main. Plików mroku (npr/dusk-*, toon-dusk, painted-ink) nie zmieniaj: mogą się jeszcze zmienić po kontroli. Najpierw `pnpm install --offline --frozen-lockfile`.
 
 ## Cel (użytkownik, 24.12)
 „Nadbudowy i okna w nich chyba potrzebują tego samego efektu głębi który zyskały fasady - poprawny wzorzec widać na wizji a u nas trochę jak płytka tekstura. Zgoda, że kurtyny neonów powinny być gęstsze - trzymamy się referencji wizji”.
@@ -28,7 +28,7 @@ Wzór obrazu: S/gen22/nadbudowy/wzor-uzytkownika.png. Porównanie z dzisiejszą 
 7. Dowód, że testy padają bez zmiany; mutacje obu stron.
 
 ## Kolizje
-P1b (mrok) zmienia toon-city, dusk-* i światło: startujesz po jego scaleniu. P3a-3 (malunek ścian) idzie po tobie. Brama PR 1 rusza mapcity/landmarks, tych plików nie dotykaj.
+P1b (mrok) zmienia toon-city, dusk-* i światło: startujesz z jego gałęzi, więc „przed” to feat/adr0143-p1b-mrok, a nie origin/main. P3a-3 (malunek ścian) idzie po tobie. Brama PR 1 rusza mapcity/landmarks, tych plików nie dotykaj.
 
 ## Oddanie
 Arkusz S/pm/p3b2/ark.png: wzór | przed | po, te same kadry; arkusz kurtyn osobno; raport.md. PR: S/pr-p3b2.md bez nagłówka z tytułem, plik w changelog.d. Na dysku jest mało miejsca: po zdjęciach usuń swój dist.

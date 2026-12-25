@@ -1,3 +1,5 @@
-- feat/adr0132-e3f-materialy: a81a06ad64489a6f5350787fbb95fa709d602159, 33980 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
+- feat/adr0132-e3f-materialy: c51398435222386270762799af2bb426f7289fc5, 35117 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
+- feat/adr0143-p3b2-glebia: a6970d716fd22ba40fd25c81346ab62b4deea433, 93821 B, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
 - feat/adr0143-p1b-mrok: 4f87358f5b34f3b9531dcf4b9242502bf26a9f3a, 105480 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
-- fix/rece-w-ciele: f4860a0271b850da703e52dbad19efbe4ecc2d87, 24526 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- fix/rece-w-ciele: ec923bcd97f9590b705d058648bb28c4ab9fb323, 44941 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- fix/adr0136-e4b-zderzenia: c236551129454c902157e01a8244028282145dfc, 52920 B, odtworzenie: git fetch <plik> fix/adr0136-e4b-zderzenia:fix/adr0136-e4b-zderzenia
