@@ -1,0 +1,1 @@
+Za `?look=elewacje` nadbudowy przy klinice mają okna z głębią: wnękę, ramę, szprosy i pokój za szybą, w oranżerii rośliny i lampy, a nad ulicą wiszą gęste kurtyny neonów na zwisającej lince (ADR-0143, G-2086, G-2089).

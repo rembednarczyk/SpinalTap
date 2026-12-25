@@ -90,7 +90,7 @@ export class CellBuilder {
       const e = entries.buildings.get(id);
       return e ? [withLandmark(facadeFrame(entries.building(id, e), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt), e.landmark, dusk)] : [];
     });
-    cell.spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
+    cell.spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt, facades ? entries.drawnGround : undefined));
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
     planFarSolids(far, cell.frames, facades);

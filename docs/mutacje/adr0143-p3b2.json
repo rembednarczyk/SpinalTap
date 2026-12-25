@@ -847,6 +847,46 @@
     "packages/engine/test/superstructure-panes.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najniżej uwiązana ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "  low: 5,",
+   "zamiana": "  low: 2.5,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "najniżej uwiązana ×3",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "  low: 5,",
+   "zamiana": "  low: 15,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "prześwit od progu, nie od nasypu",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "Math.max(street, s.groundAt?.(at.x, at.z) ?? street)",
+   "zamiana": "street",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "niższy z dwóch progów",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "foot: Math.max(f.b.base",
+   "zamiana": "foot: Math.min(f.b.base",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

@@ -175,7 +175,7 @@ function* buildingAir(items: readonly Item[], near: (x: number, z: number) => bo
       for (const r of cableRuns(f)) posts.push(...runPosts((t) => cablePoint(r, t), Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z), CABLE_R, 0));
       continue;
     }
-    for (const s of findSpans(f, entries.acrossAt)) {
+    for (const s of findSpans(f, entries.acrossAt, facades ? surfaceAt : undefined)) {
       // A span a step, its cables' points and what hangs from it (ADR-0115 C2: a building's spans at once took up to 13 ms).
       yield;
       for (const c of spanCables(s, false, surfaceAt)) posts.push(...runPosts((t) => cablePoint(c, t), Math.hypot(c.b.x - c.a.x, c.b.z - c.a.z), CABLE_R, c.lanterns ? LANTERN_DROP : 0));

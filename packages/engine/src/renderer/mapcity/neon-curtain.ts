@@ -21,6 +21,8 @@ export const NEON_CURTAIN = {
   high: [9.4, 9.8],
   cornice: 0.6,
   sag: 0.4,
+  /** Tied lower than this there is none: a street of cottages. */
+  low: 5,
   /** A rod's length: `mid` by the middle, up to `more` more by a wall as the distance to the `power`, give or take `by`. */
   mid: 1,
   more: [3.2, 3.6],
@@ -55,7 +57,9 @@ export const curtainPoint = (s: Span, off: number, t: number, y: number): Vec =>
 
 /** The curtain over a span whose own draw hung one, from the draws after it (`rand`); null where the houses are too low for one or it would hang by a place of remembrance (G-943). */
 export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null => {
-  const y = Math.min(s.top - C.cornice, s.base + C.high[0] + rand() * (C.high[1] - C.high[0]));
+  const street = s.foot ?? s.base;
+  const y = Math.min(s.top - C.cornice, street + C.high[0] + rand() * (C.high[1] - C.high[0]));
+  if (y < street + C.low) return null;
   const off = (rand() - 0.5) * 6;
   const more = C.more[0] + rand() * (C.more[1] - C.more[0]);
   const picks = [rand(), rand(), rand()] as const;
@@ -67,7 +71,10 @@ export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null => 
     const t = mid + k * C.every;
     const q = Math.abs(k * C.every) / mid;
     const top = y - C.sag * (1 - q * q) - 0.02;
-    const long = Math.min((C.mid + more * q ** C.power) * (1 - C.by + 2 * C.by * rand()), top - s.base - C.clear);
+    // Over the street as it lies there: on an embankment it is higher than either house's ground floor.
+    const at = curtainPoint(s, off, t, top);
+    const under = Math.max(street, s.groundAt?.(at.x, at.z) ?? street);
+    const long = Math.min((C.mid + more * q ** C.power) * (1 - C.by + 2 * C.by * rand()), top - under - C.clear);
     if (long >= C.least) rods.push({ t, top, long });
   }
   return rods.length ? { y, off, rods, picks } : null;

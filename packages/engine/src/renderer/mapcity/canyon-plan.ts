@@ -25,9 +25,13 @@ export interface Across {
   readonly id: number;
   readonly top: number;
   readonly clutter: number;
+  /** Its own ground floor. */
+  readonly base?: number;
 }
 
 export type AcrossAt = (x: number, z: number, self: number) => Across | null;
+
+export type GroundAt = (x: number, z: number) => number | null;
 
 export interface Span {
   /** On this building's wall. */
@@ -39,6 +43,10 @@ export interface Span {
   readonly width: number;
   /** Street level (this building's ground floor) and the lower of the two tops. */
   readonly base: number;
+  /** The higher of the two ground floors: a street across a slope climbs from one house to the other. */
+  readonly foot?: number;
+  /** The street's surface under it, for what hangs low over it (the full look's curtains, G-2086); told by who plans that. */
+  readonly groundAt?: GroundAt;
   readonly top: number;
   readonly clutter: number;
   /** The first span of a wall: billboards and footbridges go only there. */
@@ -64,7 +72,7 @@ export const FOOTBRIDGE_GAP = 40;
 const along = (w: Wall): P2 => ({ x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length });
 
 /** The spans from one building's street walls to the buildings across. */
-export const findSpans = (f: FacadeFrame, across: AcrossAt): Span[] => {
+export const findSpans = (f: FacadeFrame, across: AcrossAt, groundAt?: GroundAt): Span[] => {
   const own = f.b.clutter ?? 0;
   if (own <= 0) return [];
   const rand = prng((f.b.look ^ 0xca7) >>> 0);
@@ -86,7 +94,7 @@ export const findSpans = (f: FacadeFrame, across: AcrossAt): Span[] => {
             if (across(a.x + w.nx * mid, a.z + w.nz * mid, f.b.id)) hi = mid;
             else lo = mid;
           }
-          out.push({ a, b: { x: a.x + w.nx * hi, z: a.z + w.nz * hi }, along: along(w), width: hi, base: f.b.base, top: Math.min(f.top, hit.top), clutter: (own + hit.clutter) / 2, main: k === 0, seed: rand(), ...(f.b.remembrance ? { remembrance: f.b.remembrance } : {}) });
+          out.push({ a, b: { x: a.x + w.nx * hi, z: a.z + w.nz * hi }, along: along(w), width: hi, base: f.b.base, foot: Math.max(f.b.base, hit.base ?? f.b.base), top: Math.min(f.top, hit.top), clutter: (own + hit.clutter) / 2, main: k === 0, seed: rand(), ...(f.b.remembrance ? { remembrance: f.b.remembrance } : {}), ...(groundAt ? { groundAt } : {}) });
         }
         break;
       }

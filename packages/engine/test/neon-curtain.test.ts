@@ -1,7 +1,7 @@
 import { WORLD_SCENERY, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { patrolWorldOf } from "../src/renderer/drones/patrol-world";
-import type { Span } from "../src/renderer/mapcity/canyon-plan";
+import { type Span, findSpans } from "../src/renderer/mapcity/canyon-plan";
 import { CURTAIN_DROP, planCanyonSigns, spanCurtain } from "../src/renderer/mapcity/canyon-signs";
 import { NEON_CURTAIN, curtainPoint, neonCurtain, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
@@ -21,23 +21,25 @@ const signs = (spans: readonly Span[], facades: boolean, lite = false): MeshSink
 const tubes = (s: MeshSink): number[] => Array.from({ length: s.vertexCount }, (_, v) => v).filter((v) => s.uvs2[v * 2 + 1] === MAP_SIGN_KIND.tube);
 
 describe("the curtains of neon of the full look (G-2086)", () => {
-  const { spans, entries } = clinicCell();
+  const { spans, frames, entries } = clinicCell();
   const hung = spans.filter((s) => spanNeon(s, false));
 
   it("hang where today's do, under the cornices of the higher streets, and none on a phone", () => {
     expect(hung.length).toBeGreaterThan(5);
     for (const s of hung) {
       const c = spanNeon(s, false)!;
-      expect(c.y).toBeLessThanOrEqual(s.base + NEON_CURTAIN.high[1]);
+      expect(c.y).toBeLessThanOrEqual(s.foot! + NEON_CURTAIN.high[1]);
       expect(c.y).toBeLessThanOrEqual(s.top - NEON_CURTAIN.cornice);
       expect(spanNeon(s, true)).toBeNull();
       expect(spanCurtain(s, true, true)).toBeNull();
     }
     expect(neonCurtain(span(), () => 0)!.y).toBeCloseTo(9.4, 9);
     expect(neonCurtain(span(), () => 1)!.y).toBeCloseTo(9.8, 9);
-    // A lower house ties it 0.6 m under its cornice; under one of four metres there is no air for a rod.
+    // A lower house ties it 0.6 m under its cornice; between cottages, whose cornice is under 5.6 m, there is none.
     expect(neonCurtain(span({ top: 8 }), middling)!.y).toBeCloseTo(7.4, 9);
-    expect(neonCurtain(span({ top: 4.6 }), middling)).toBeNull();
+    expect(neonCurtain(span({ top: 5.61 }), middling)!.y).toBeCloseTo(5.01, 9);
+    expect(neonCurtain(span({ top: 5.59 }), middling)).toBeNull();
+    expect(neonCurtain(span({ top: 5.61, foot: 0.03 }), middling)).toBeNull();
   });
 
   it("are a rod every 0.45 m from wall to wall, a metre off both, on a line that sags by 0.4", () => {
@@ -76,17 +78,36 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(r.top - r.long).toBeGreaterThanOrEqual(s.base + 3.4 - 1e-9);
       const at = curtainPoint(s, spanNeon(s, false)!.off, r.t, 0);
       const ground = entries.drawnGround(at.x, at.z);
-      // On the clinic's streets, whose paving falls along the houses, still over a rider's head.
-      if (ground !== null) expect(r.top - r.long - ground).toBeGreaterThan(3);
+      if (ground !== null) expect(r.top - r.long - ground).toBeGreaterThanOrEqual(3.4 - 1e-9);
     }
     const low = neonCurtain(span({ top: 6.2 }), middling)!.rods;
     expect(Math.min(...low.map((r) => r.top - r.long))).toBeCloseTo(3.4, 9);
     expect(Math.max(...low.map((r) => r.long))).toBeLessThan(2.2);
-    // Half a metre is worth hanging, less is not: under a sagging line only the ones by the walls are left.
-    const rodsUnder = (top: number) => neonCurtain(span({ top }), middling)?.rods ?? [];
-    for (const top of [4.7, 5.1]) for (const r of rodsUnder(top)) expect(r.long).toBeGreaterThanOrEqual(0.5);
-    expect(rodsUnder(4.7).length).toBeGreaterThan(0);
-    expect(rodsUnder(4.7).length).toBeLessThan(rodsUnder(5.1).length);
+    // Half a metre is worth hanging, less is not: over a bank under the middle of the street the rods stop.
+    const over = (bank: number) => neonCurtain(span({ groundAt: (_x: number, z: number) => (Math.abs(z - 8.5) < 1 ? bank : null) }), middling)!.rods.filter((r) => Math.abs(r.t - 8.5) < 0.9);
+    // The line's middle is at 9.6 - 0.42: 0.52 m of air is left over 3.4 m, then 0.48.
+    expect(over(5.26).every((r) => r.long >= 0.5)).toBe(true);
+    expect(over(5.26)).toHaveLength(3);
+    expect(over(5.3).filter((r) => Math.abs(r.t - 8.5) < 0.1)).toHaveLength(0);
+  });
+
+  it("hang over the street as it lies: from the higher house's ground floor, and shorter over an embankment", () => {
+    const long = (more: Partial<Span>) => neonCurtain(span({ top: 30, ...more }), middling)!;
+    expect(long({ foot: 2 }).y).toBeCloseTo(long({}).y + 2, 9);
+    const lows = (c: NonNullable<ReturnType<typeof neonCurtain>>) => c.rods.map((r) => r.top - r.long);
+    // A bank four metres high under one half of the street.
+    const bank = long({ groundAt: (_x, z) => (z > 8.6 ? 4 : null) });
+    bank.rods.forEach((r, i) => expect(lows(bank)[i]!, `${r.t}`).toBeGreaterThanOrEqual((r.t > 8.6 ? 4 : 0) + 3.4 - 1e-9));
+    expect(Math.min(...lows(bank).slice(-3))).toBeCloseTo(7.4, 9);
+    expect(lows(bank).slice(0, 5)).toEqual(lows(long({})).slice(0, 5));
+    // The game's own spans know it: a house across a slope, and the drawn ground.
+    const f = frames.find((x) => findSpans(x, entries.acrossAt).length)!;
+    const higher = findSpans(f, (x, z, self) => {
+      const hit = entries.acrossAt(x, z, self);
+      return hit && { ...hit, base: f.b.base + 1.7 };
+    });
+    expect(higher.map((s) => [s.base, s.foot, s.groundAt])).toEqual(higher.map(() => [f.b.base, f.b.base + 1.7, undefined]));
+    for (const s of spans) expect([s.foot! >= s.base, s.groundAt]).toEqual([true, entries.drawnGround]);
   });
 
   it("are drawn as round rods ten centimetres through in three colours by turns, bright along their middles", () => {
