@@ -4,6 +4,7 @@ import { Scene } from "../src/babylon";
 import { type CityLook, TODAY_LOOK } from "../src/npr/city-look";
 import { DISTRICT_PALETTES } from "../src/npr/district-palette";
 import { DUSK_LOOK } from "../src/npr/dusk-look";
+import { inkLightOf } from "../src/npr/line-art";
 import { INK_MARK, INK_READ, PAINTED_INK_GLSL, PAINTED_LINE_GLSL } from "../src/npr/painted-ink";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { type Value, glslProgram } from "./glsl-functions";
@@ -101,7 +102,9 @@ describe("a character's outline in the dusk", () => {
     const engine = new NullEngine();
     const made = (look: Partial<CityLook>) => new ToonMaterials(new Scene(engine), undefined, null, { ...TODAY_LOOK, ...look });
     try {
-      const { dusk, inkLight } = made({ dusk: true, ink: true });
+      const materials = made({ dusk: true, ink: true });
+      const { dusk } = materials;
+      const inkLight = inkLightOf(materials);
       dusk.district = DISTRICT_PALETTES.targ;
       dusk.setLook(0, 0);
       const [r, g, b, night] = inkLight!.rim();
@@ -118,8 +121,8 @@ describe("a character's outline in the dusk", () => {
       expect(inkLight!.rim()[3]).toBe(0.75);
       dusk.setLook(0, 1);
       expect(inkLight!.rim()[3]).toBe(0);
-      expect(made({ dusk: true }).inkLight).toBeNull();
-      expect(made({ ink: true }).inkLight!.rim()[3]).toBe(0);
+      expect(inkLightOf(made({ dusk: true }))).toBeNull();
+      expect(inkLightOf(made({ ink: true }))!.rim()[3]).toBe(0);
     } finally {
       engine.dispose();
     }

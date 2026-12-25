@@ -4,6 +4,7 @@ import { ContactShadePass } from "./contact-shade-pass";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
+import type { ToonMaterials } from "./toon-material";
 
 /**
  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
@@ -251,6 +252,10 @@ export class LineArt {
     return this.gbuffer;
   }
 }
+
+/** What colours the painted ink (ADR-0143): the materials' own light, null where their look has none. */
+export const inkLightOf = (materials: Pick<ToonMaterials, "cityLook" | "currentRig" | "dusk">): InkLight | null =>
+  materials.cityLook.ink ? { rig: () => materials.currentRig, rim: () => materials.dusk.inkRim } : null;
 
 /** The capabilities that pick the geometry buffer's formats. */
 const gbufferCaps = (scene: Scene): GBufferCaps => {
