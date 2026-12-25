@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filmed } from "../src/npr/film-curve";
-import { PAINT, PAINT_FROM, PAINT_MARK, type PaintProgram, paintFragment, paintScale, paintTaps } from "../src/npr/paint-look";
+import { PAINT, PAINT_MARK, PAINT_READ, type PaintProgram, paintFragment, paintScale, paintTaps } from "../src/npr/paint-look";
 import { INK_MARK, PAINTED_INK_GLSL } from "../src/npr/painted-ink";
 import type { RenderQuality } from "../src/npr/quality";
 import { type GlslProgram, type Value, glslProgram } from "./glsl-functions";
@@ -97,7 +97,7 @@ describe("what the brush does not touch", () => {
   const own: Pixel = [0.31, 0.22, 0.4, 0];
   const marked = (alpha: number): Picture => (x, y) => (x === 0 && y === 0 ? [own[0], own[1], own[2], alpha] : [0.8, 0.8, 0.8, 1]);
 
-  it.each([["a character", INK_MARK.figure], ["a door", INK_MARK.firm], ["a light", INK_MARK.glow], ["an outline", PAINT_MARK.clean], ["the step over it", 253 / 255]])("%s keeps its own colour to the bit", (_name, alpha) => {
+  it.each([["a character", INK_MARK.figure], ["a door", INK_MARK.firm], ["a light", INK_MARK.glow], ["an outline", PAINT_MARK.clean], ["an outline mixed with the wall", 254 / 255], ["the step under a pane", 251 / 255]])("%s keeps its own colour to the bit", (_name, alpha) => {
     const { out, looks } = paint(marked(alpha));
     expect(out).toEqual([own[0], own[1], own[2], alpha]);
     expect(looks).toBe(1);
@@ -122,10 +122,9 @@ describe("what the brush does not touch", () => {
     const reach = (alpha: number) => paint(() => [0.4, 0.3, 0.2, alpha]).reach / REACH;
     expect(reach(PAINT_MARK.thin)).toBeCloseTo(PAINT.least + (1 - PAINT.least) * PAINT.thin, 3);
     expect(reach(1)).toBeCloseTo(1, 3);
-    // The marks are whole steps of the target; what is read lies half a step under each.
-    expect([PAINT_MARK.clean, PAINT_MARK.thin].map((m) => m * 255)).toEqual([252, 254]);
-    expect(PAINT_FROM.thin * 255).toBeCloseTo(253.5, 6);
-    expect(PAINT_FROM.full * 255).toBeCloseTo(254.5, 6);
+    // The marks are whole steps of the target; what is read lies half a step round each.
+    expect([PAINT_MARK.clean, PAINT_MARK.thin].map((m) => m * 255)).toEqual([253, 252]);
+    [...PAINT_READ.thin, PAINT_READ.full].forEach((at, i) => expect(at * 255).toBeCloseTo([251.5, 252.5, 254.5][i] as number, 6));
   });
 
   it("the scanner's picture, as far as the scanner is on", () => {

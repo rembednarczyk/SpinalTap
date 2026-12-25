@@ -708,86 +708,6 @@
    ]
   },
   {
-   "nazwa": "znak czysty w dół",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "clean: 252 / 255",
-   "zamiana": "clean: 250 / 255",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "znak czysty w górę",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "clean: 252 / 255",
-   "zamiana": "clean: 254 / 255",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "znak cienki w dół",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "thin: 254 / 255 } as const",
-   "zamiana": "thin: 253 / 255 } as const",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "znak cienki w górę",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "thin: 254 / 255 } as const",
-   "zamiana": "thin: 255 / 255 } as const",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "próg cienkiej farby w dół",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "thin: 253.5 / 255",
-   "zamiana": "thin: 251.5 / 255",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "próg cienkiej farby w górę",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "thin: 253.5 / 255",
-   "zamiana": "thin: 254.5 / 255",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "próg pełnej farby w dół",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "full: 254.5 / 255",
-   "zamiana": "full: 253.5 / 255",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "próg pełnej farby w górę",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "full: 254.5 / 255",
-   "zamiana": "full: 255.5 / 255",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
    "nazwa": "najmniejszy pędzel w dół",
    "plik": "packages/engine/src/npr/paint-look.ts",
    "tekst": "Math.max(0.55, (Math.min(width, height * 1.4) / 720) * (height > width ? 0.95 : 1))",
@@ -872,26 +792,6 @@
    "plik": "packages/engine/src/npr/paint-look.ts",
    "tekst": "(s.r + s.g + s.b), 3.0)",
    "zamiana": "(s.r + s.g + s.b), 9.0)",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "farba bierze z postaci",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "on = step(${PAINT_FROM.thin.toFixed(5)}, t.a);",
-   "zamiana": "on = 1.0;",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-look.test.ts"
-   ]
-  },
-  {
-   "nazwa": "postać w farbie",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "if (base.a >= ${PAINT_FROM.thin.toFixed(5)} && paint.z > 0.0)",
-   "zamiana": "if (paint.z > 0.0)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/paint-look.test.ts"
@@ -1292,6 +1192,126 @@
    "plik": "packages/engine/src/npr/paint-look.ts",
    "tekst": "dim: [0.05, 0.2],",
    "zamiana": "dim: [0.05, 0.6],",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak czysty w dół",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "clean: 253 / 255",
+   "zamiana": "clean: 251 / 255",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak czysty w górę",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "clean: 253 / 255",
+   "zamiana": "clean: 255 / 255",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak cienki w dół",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "thin: 252 / 255 }",
+   "zamiana": "thin: 251.4 / 255 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak cienki w górę",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "thin: 252 / 255 }",
+   "zamiana": "thin: 254 / 255 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cienka farba od w dół",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "[251.5 / 255, 252.5",
+   "zamiana": "[250.5 / 255, 252.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cienka farba od w górę",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "[251.5 / 255, 252.5",
+   "zamiana": "[252.4 / 255, 252.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cienka farba do w dół",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "251.5 / 255, 252.5 / 255]",
+   "zamiana": "251.5 / 255, 251.6 / 255]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cienka farba do w górę",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "251.5 / 255, 252.5 / 255]",
+   "zamiana": "251.5 / 255, 254.4 / 255]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pełna farba od w dół",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "full: 254.5 / 255",
+   "zamiana": "full: 253.5 / 255",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pełna farba od w górę",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "full: 254.5 / 255",
+   "zamiana": "full: 255.5 / 255",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "farba bierze z postaci",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "on = step(0.1, brushed(t.a));",
+   "zamiana": "on = 1.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "postać w farbie",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "float much = brushed(base.a);",
+   "zamiana": "float much = 1.0;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/paint-look.test.ts"

@@ -12,13 +12,14 @@ import type { RenderQuality } from "./quality";
 
 /**
  * The marks for the brush alone, all over `INK_READ.world`: to the ink they are the world, as they were. `clean` nothing is
- * painted (the characters' outlines, the letters), `thin` a little (the panes with their rooms and frames, the far towers with
- * their windows, as in the vision); the world is 1. Under `clean` lie the ink's own marks, and nothing of theirs is painted.
+ * painted (the characters' outlines, the letters, the cables), `thin` a little (the panes with their rooms and frames, the far
+ * towers with their windows, as in the vision); the world is 1. A pixel half outline and half wall lies between `clean` and
+ * the world, and stays clean: hence `thin` under them both. Under `thin` lie the ink's own marks, and nothing of theirs is painted.
  */
-export const PAINT_MARK = { clean: 252 / 255, thin: 254 / 255 } as const;
-/** Alpha from which a pixel is painted thinly, and from which in full: half a step of the target under the marks. */
-export const PAINT_FROM = { thin: 253.5 / 255, full: 254.5 / 255 } as const;
-if (PAINT_MARK.clean <= INK_READ.world) throw new Error("an outline would read as a character to the ink");
+export const PAINT_MARK = { clean: 253 / 255, thin: 252 / 255 } as const;
+/** Alpha the thin paint starts and ends at, and that the full one starts at: half a step of the target round the marks. */
+export const PAINT_READ = { thin: [251.5 / 255, 252.5 / 255], full: 254.5 / 255 } as const;
+if (PAINT_MARK.thin <= INK_READ.world) throw new Error("a pane would read as a character to the ink");
 
 export const PAINT = {
   /** Eighths of a turn: one sector each. */
@@ -81,6 +82,12 @@ uniform sampler2D textureSampler;
 ${depth ? "uniform sampler2D depthSampler;\n" : ""}/** xy: the brush's radius in the picture, z: how much of the paint there is. */
 uniform vec3 paint;
 ${FILM_GLSL}
+/** How much of the paint a mark takes: all of it 1, a thin place ${f(PAINT.thin)}, none 0. */
+float brushed(float mark) {
+  if (mark >= ${PAINT_READ.full.toFixed(5)}) return 1.0;
+  return mark >= ${PAINT_READ.thin[0].toFixed(5)} && mark < ${PAINT_READ.thin[1].toFixed(5)} ? ${f(PAINT.thin)} : 0.0;
+}
+
 /** The dab a pixel lies in, much = how much of it the pixel takes. */
 vec3 painted(vec3 own, float much) {
   vec2 reach = paint.xy * mix(${f(PAINT.least)}, 1.0, much);
@@ -102,7 +109,7 @@ ${
 ${paintTaps(PAINT.tiers[quality].taps)
   .map(
     ([x, y]) => `    t = texture2D(textureSampler, vUV + vec2(${f(x)} * turn.x - ${f(y)} * turn.y, ${f(x)} * turn.y + ${f(y)} * turn.x) * reach);
-    on = step(${PAINT_FROM.thin.toFixed(5)}, t.a);
+    on = step(0.1, brushed(t.a));
     m += t.rgb * on;
     s += t.rgb * t.rgb * on;
     n += on;
@@ -122,7 +129,8 @@ ${paintTaps(PAINT.tiers[quality].taps)
 void main(void) {
   vec4 base = texture2D(textureSampler, vUV);
   vec3 color = base.rgb;
-  if (base.a >= ${PAINT_FROM.thin.toFixed(5)} && paint.z > 0.0) color = mix(color, film(painted(color, base.a < ${PAINT_FROM.full.toFixed(5)} ? ${f(PAINT.thin)} : 1.0), filmRim(vUV)), paint.z);
+  float much = brushed(base.a);
+  if (much > 0.0 && paint.z > 0.0) color = mix(color, film(painted(color, much), filmRim(vUV)), paint.z);
   gl_FragColor = vec4(color, ${keepMarks ? "base.a" : "1.0"});
 }
 `;
