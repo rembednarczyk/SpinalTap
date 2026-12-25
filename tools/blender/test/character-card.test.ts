@@ -34,6 +34,11 @@ describe.skipIf(!ready)("a character's card (ADR-0132 E3)", () => {
     expect(run.status, run.stderr).toBe(0);
   });
 
+  it("the garments' cards: every element, layer and join of the library holds, a spoilt one is refused (E3e)", () => {
+    const run = python([join(DIR, "..", "garments", "test", "test_gcard.py")]);
+    expect(run.status, run.stderr).toBe(0);
+  });
+
   it("the bodies' cards: ranges, adults only, no two alike, no name in the code (E3c)", () => {
     const run = python([join(DIR, "test", "test_karta.py")]);
     expect(run.status, run.stderr).toBe(0);

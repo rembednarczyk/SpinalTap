@@ -48,4 +48,4 @@ Zestaw łączy arkusze o tej samej nazwie z dwóch katalogów w strony L i P, ka
 
 ## Pozy silnika w pliku (`src/poses`)
 
-`SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=pozy.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts` (ok. 2 s na plik) zapisuje macierze kości ze stania (sześć postaci), chodu i biegu, tak jak kładzie je silnik. Czyta je `tools/blender/characters/clothcheck.py` (ADR-0132 E3c). Zwykłe testy tego nie uruchamiają.
+`SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=pozy.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts` (ok. 2 s na plik) zapisuje macierze kości ze stania (sześć postaci), chodu i biegu, tak jak kładzie je silnik. Czyta je `tools/blender/characters/clothcheck.py` (ADR-0132 E3c). `SEKI_POZY_SIAD=1` dokłada klipy `siad` i `kucanie`, które czyta `tools/blender/garments/garmentcheck.py` (E3e). Zwykłe testy tego nie uruchamiają.

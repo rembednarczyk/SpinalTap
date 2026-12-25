@@ -1,0 +1,16 @@
+{
+  "klucz": "nogawki",
+  "opis": "Proste spodnie z E3c (characters/basewear.py): dwie nogawki i siedzenie, bez paska.",
+  "czesc": "nogi",
+  "rodzaj": "nogawki",
+  "kroj": {},
+  "luz_mm": 20,
+  "grubosc_mm": 1.5,
+  "brzeg": "wszyty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 7
+  },
+  "rola": "bottom",
+  "material": "Bottoms"
+}

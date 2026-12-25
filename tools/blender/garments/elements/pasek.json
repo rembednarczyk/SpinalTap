@@ -1,0 +1,18 @@
+{
+  "klucz": "pasek",
+  "opis": "Płaski pas na tkaninie: szelka, troczek w talii albo pasek spodni.",
+  "czesc": "tulow",
+  "rodzaj": "pasek",
+  "kroj": {
+    "szerokosc_mm": 30
+  },
+  "luz_mm": 0,
+  "grubosc_mm": 4,
+  "brzeg": "cięty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 4
+  },
+  "rola": "fartuch_pasek",
+  "material": "Tops"
+}

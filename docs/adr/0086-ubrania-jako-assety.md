@@ -102,7 +102,7 @@ Po U6 lista się kończy. Dalsze ubrania powstają tylko razem z nowymi przedmio
 |---|---|---|
 | hełm / kamizelka | do 1500 / do 2500 trójkątów | przyjęte 22.12, bez pomiaru |
 | tekstura | 512 × 512 px, 1,3 MiB w GPU, 1 materiał na ubranie | przyjęte 22.12; pamięć policzona z wymiarów |
-| dolny brzeg ubrania | najniżej 15 cm pod kością bioder | decyzja użytkownika 20.11 (bez płaszczy) |
+| dolny brzeg ubrania | najniżej 15 cm pod kością bioder; dłuższy tylko z łańcuszkami kości z ADR-0132 E3f | decyzje użytkownika 20.11 i 24.12 |
 | odstęp kamizelki od ciała | 1 cm, płyty 2–3 cm | kod dopasowania i wariant B wyżej |
 | lamówka | od „niezwykłej” w górę, pasek 8 mm na krawędzi kurtki | próg: decyzja z 6.11; szerokość to propozycja bez pomiaru: ok. 1 piksel z kamery TPP, wyraźna w podglądzie |
 | kto nosi lamówkę | tylko Seki i podgląd menu | decyzja użytkownika 6.11 |
@@ -210,3 +210,6 @@ Propozycja importu trzech ubrań z VRoid Hub (15.11) odpadła 22.12: hełm i kam
 
 ## Dopisek 20.11: bez płaszczy
 Decyzja użytkownika z 20.11 (`docs/decyzje.md`): w grze nie ma płaszczy. Płaszcz Tessen i płaszcz taktyczny z tabeli kandydatów odpadają; kurtka Hebi (`jacket-techwear.glb`) kończy się na biodrach (przepis `hem` w `garment_extract.py`). Nowe ubrania z ekwipunku kończą się najniżej 15 cm pod kością bioder.
+
+## Dopisek 24.12: płaszcze mogą wrócić
+Użytkownik: „Wydaje mi się, że z nowymi modelami i fizyką płaszcze mogą wrócić”. Zakaz z 20.11 przestaje obowiązywać dla ubrań z generatora (ADR-0132), które mają ruchome poły z etapu E3f. Płaszcze z tabeli kandydatów wyżej nadal odpadają: mają stałe wagi.

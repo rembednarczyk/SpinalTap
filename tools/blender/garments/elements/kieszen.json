@@ -1,0 +1,26 @@
+{
+  "klucz": "kieszen",
+  "opis": "Naszywana kieszeń ze ściętymi rogami, góra lekko odstaje.",
+  "czesc": "tulow",
+  "rodzaj": "kieszen",
+  "kroj": {
+    "srodek_mm": [
+      75,
+      1240
+    ],
+    "rozmiar_mm": [
+      95,
+      110
+    ],
+    "sciecie_mm": 14
+  },
+  "luz_mm": 3,
+  "grubosc_mm": 4,
+  "brzeg": "podwinięty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 7
+  },
+  "rola": "top",
+  "material": "Tops"
+}
