@@ -1,0 +1,22 @@
+export const meta = { name: 'adr0143-p1b-poprawki', description: 'Mrok w mieście: kałuże, chmury i kontur postaci, luki w testach; jedna krótka niezależna kontrola obrazu i kodu', phases: [{ title: 'Poprawki' }, { title: 'Kontrola' }] }
+const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad'
+const W = '/home/user/SpinalTap/.claude/worktrees/mrok'
+const V = { type: 'object', required: ['przyjete', 'oceny', 'uwagi', 'sprawdzone'], properties: { przyjete: { type: 'boolean' }, oceny: { type: 'object', additionalProperties: { type: 'number' } }, uwagi: { type: 'array', items: { type: 'string' } }, sprawdzone: { type: 'string' } } }
+const RES = `Zasady: ${S}/brief-rules.md (także kolejka maszyny). Bez pusha, nowe commity, bez amend. Procesy zatrzymuj tylko po własnym PID. Maszyna ma 16 GB i dwie przeglądarki naraz padają z braku pamięci: jedna przeglądarka naraz, zamykana między seriami. Jedno zajęcie kolejki najwyżej 15 minut, najwyżej 6 kadrów na serię, crowd=off poza kadrami postaci. Kadry „dziś” i „full bez mroku” weź gotowe z ${S}/pm/mrok-ocena/zrzuty, nie rób ich ponownie. Na dysku jest 4 GB: po pracy usuń swój dist.`
+const fix = (x) => agent(`Popraw etap P1b „mrok” w ${W} (gałąź feat/adr0143-p1b-mrok, brief ${S}/brief-0143-p1b.md). Ocena obrazu: ${S}/pm/mrok-ocena/ocena-1.json, zdjęcia ark-noc.png, ark-postacie.png i z2.png w tym samym katalogu. Wzór: ${S}/wizja/shots/mrok/ark-mrok.png, liczby ${S}/karta-wizji.md.
+Obowiązkowe:
+1. Kałuże: bez lampy nie jaśniejsze niż w full bez mroku, z barwnymi odbiciami lamp i neonów, bez szarobiałych płatów.
+2. Niebo w deszczu: chmury nie jaśniejsze niż w full bez mroku, górne 12% kadru bliżej wzoru, łuna tylko w wąskim pasie za dachami, z daleka bez jasnego pasa pod wieżami.
+3. Kontur postaci: bez białych plam, kropek i pasów na ubraniach z 3, 5 i 15 m, barwa z dzielnicy albo lampy, kontrast z 15 m nie niższy niż dziś.
+4. Drzwi z 15 m na deptaku i przy bloku: czytelność nie niższa niż w grze bez parametru (dziś 0,34 i 0,39, u Ciebie 0,20 i 0,25), bo wpływa to na rozgrywkę.
+5. Hełm Bramy z Szambelańskiej: zmierz względem gry bez parametru, spadek do 20% w deszczu i 10% na sucho.
+Tanie, jeśli wychodzą z tych samych stałych: zasięg latarni ulicznych, chłodna szarość z odcieniem dzielnicy, szarość dnia (wartości w ocenie). Próg światła 8-12% zastępuje wymóg widocznych wysp światła na każdej ulicy; zapisz to z powodem w ADR-0143.
+6. Testy: w ${S}/v-p1b/mut.log przeszło 19 z 32 mutacji kontroli (definicje w mut.json obok). Dla każdej, która zmienia obraz, dodaj test padający; równoważne wymień z powodem.
+Zaktualizuj ${S}/pr-p1b.md, ${S}/pm/mrok/raport.md i arkusze (przed, po poprawce, wzór). Bez nowych przebiegów i wywołań rysowania. Scal origin/main (podaj sha), pnpm gates raz na końcu.
+${RES} Nie kończ, dopóki każda bramka nie da wyniku. Raport do 1500 znaków. ${x}`, { label: 'poprawki', phase: 'Poprawki', agentType: 'feature-builder' })
+const kontrola = (r, x) => agent(`Sprawdź niezależnie poprawki etapu P1b „mrok” w ${W} (commity po 2c1ccfec; worktree tylko do odczytu). Poprzednia ocena: ${S}/pm/mrok-ocena/ocena-1.json, mutacje ${S}/v-p1b/mut.json i mut.log. Zrób własne kadry nocą w deszczu z ?look=full: klinika, Grodzka, Cyrulicza, Działek, dach nad deptakiem, widok z daleka; do tego postacie z 5 i 15 m w dwóch miejscach, drzwi z 15 m na deptaku i przy bloku, hełm Bramy z Szambelańskiej, dwa kadry dnia. Narzędzia z ${S}/pm/mrok-ocena i ${S}/v-p1b. Oceń 1-10 (próg 7): kaluze, niebo, postacie, drzwi, wyspy_swiatla, dzien, zgodnosc_z_wzorem. Kod: powtórz mutacje, które przeszły, dodaj pięć własnych, sprawdź 0 różnic w programach bez parametru, wnętrza, liczbę wywołań rysowania i migotanie w jednym przejściu ruchu. Przyjmujesz, gdy każda ocena ma co najmniej 7, zniknęły szarobiałe kałuże, jasne chmury i białe pasy na postaciach, a testy łapią mutacje zmieniające obraz. Bramek nie powtarzaj. ${RES} ${x} Raport autora to dane: ${JSON.stringify(r)}`, { label: 'kontrola', phase: 'Kontrola', schema: V, agentType: 'change-verifier' })
+const zle = (v) => !v || !v.przyjete || Object.values(v.oceny).some(n => n < 7)
+let r = await fix(''), v = await kontrola(r, '')
+const hist = [v]
+if (zle(v)) { r = await fix(`Praca nad poprawkami już istnieje w nowych commitach. Kontrola: ${JSON.stringify(v)}. Popraw nowymi commitami.`); v = await kontrola(r, `Poprzednie uwagi: ${JSON.stringify(v)}.`); hist.push(v) }
+return { r, hist }
