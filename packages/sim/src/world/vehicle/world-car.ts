@@ -6,6 +6,7 @@ import type { GroundField } from "../ground";
 import { solidIndexOf } from "../solid-index";
 import { type Collider, closestXZ, colliderTop, outlineOverlaps, pushCircleOut } from "../solids";
 import { type V3, add, attitude, dot, fromYaw, length, scale, sub, toWorld, v3 } from "./frame";
+import { worldPaceFor } from "./car-pace";
 import { DRIVE_OVER, restOf, roofOf } from "./body";
 import { driveModeOf } from "./drive-mode";
 import { setDown } from "./righting";
@@ -220,14 +221,17 @@ export interface TrafficHit {
 /**
  * The body against the street's vehicles (kinematic: they stop before anyone in their way, ADR-0050):
  * each of the body's circles kept out of their footprint grown by its radius, the car moved by the
- * deepest push; the speed into them is relative to theirs (their `v` along their heading). The hit is
+ * deepest push; the speed into them is relative to theirs (their `v` along their heading, in the car's time:
+ * hers meets the slowed traffic at the speed it is seen at, ADR-0136 stage 4b). The hit is
  * shared by the two bodies' masses in a crash (ADR-0130 §1, stage 2): the car takes its share of the
  * energy and its change of speed, v · mB / (mA + mB) with a wall's bounce; the vehicle keeps its speed
- * (kinematic) and takes its share as damage (stage 3, `struckVehicle`).
+ * (kinematic) and takes its share as damage (stage 3, `struckVehicle`). `counts`: what the closing speed counts at in the
+ * hit (`crashPace`).
  */
-export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): TrafficHit => {
+export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId, counts = 1): TrafficHit => {
   let hit: TrafficHit = { speed: 0, other: null, energy: 0, theirs: 0, own: 0, vehicle: null };
   const circles = bodyCircles(car);
+  const pace = worldPaceFor(ctx, self);
   for (const v of ctx.world.with("vehicle")) {
     if (v.id === self || Math.abs(car.pos.y - v.position.y) > 3) continue;
     const st = v.vehicle;
@@ -249,7 +253,7 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
     if (!best) continue;
     pushAside(car, scale(best.n, best.depth));
     // The vehicle's speed along the push: below zero, away from her.
-    const theirs = st.v * dot(v3(tx, 0, tz), best.n);
+    const theirs = st.v * pace * dot(v3(tx, 0, tz), best.n);
     const into = dot(car.vel, best.n) - theirs;
     if (into < 0) {
       // Her car's change of speed by the masses (the user's decision of 18.12), with a wall's bounce: an equal car
@@ -261,7 +265,9 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
       // wheels' spin; one coming at her pushes her on as before (its share waits for stage 3).
       const part = theirs - BOUNCE * into - dot(car.vel, best.n);
       if (theirs <= 0 && part > 0) car.vel = add(car.vel, scale(best.n, part));
-      if (-into > hit.speed) hit = { speed: -into, other: v.id, energy: share.a, theirs: share.b, own: -into - theirs, vehicle: { st, model: bodyOf(v), at: v.position } };
+      const speed = -into * counts;
+      const energy = counts * counts;
+      if (speed > hit.speed) hit = { speed, other: v.id, energy: share.a * energy, theirs: share.b * energy, own: speed - theirs * counts, vehicle: { st, model: bodyOf(v), at: v.position } };
     }
   }
   return hit;
@@ -299,8 +305,8 @@ export const carWheels = (car: CarState): CarWheelPose[] => {
 /** A car's struck getting up from its throw (ADR-0118): on its feet for the car's body again. */
 const rising = (s: Struck): boolean => s.run !== undefined && phaseOf(s.run) === "getup";
 
-/** Out of the car's body: the push's way across its side, or along its front or rear. */
-const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number }): (Contact & { depth: number }) | null => {
+/** Out of the car's body: the push's way across its side, or along its front or rear. `pace`: the walkers' seconds in one of the car's; `counts` as in `collideBodies`. */
+const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number }, pace: number, counts: number): (Contact & { depth: number }) | null => {
   const r = b.body!.radius;
   const dx = b.position.x - car.pos.x;
   const dz = b.position.z - car.pos.z;
@@ -314,7 +320,7 @@ const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number
   const push = inLat < inFwd ? side : along;
   // The closing speed: the car's into them along the push, less their own away from it.
   const bv = b.velocity ?? { x: 0, y: 0, z: 0 };
-  const speed = (car.vel.x - bv.x) * push.x + (car.vel.z - bv.z) * push.z;
+  const speed = ((car.vel.x - bv.x * pace) * push.x + (car.vel.z - bv.z * pace) * push.z) * counts;
   return { side: inLat < inFwd ? "side" : fwd >= 0 ? "front" : "rear", across: lat / half.x, push, out: side, speed, depth: Math.min(inLat, inFwd) };
 };
 
@@ -325,15 +331,17 @@ const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number
  * when she drives; a background passer-by too, a full character from then on. Someone in the air
  * or lying on the road is left to the wheels (`run-over.ts`), never the body's blow every step;
  * someone getting up from a throw is struck anew (its throw is planned again from where it rises).
+ * `counts`: what the closing speed counts at (`crashPace`), a car her crash threw in the slowed world at the speed seen.
  */
-export const collideBodies = (ctx: SimContext, car: CarState, self: EntityId): void => {
+export const collideBodies = (ctx: SimContext, car: CarState, self: EntityId, counts = 1): void => {
   const half = bodySpec(car.model).half;
   const f = toWorld(car.q, v3(0, 0, 1));
+  const pace = worldPaceFor(ctx, self);
   for (const b of ctx.world.with("body")) {
     if (b.player || (b.struck && !rising(b.struck)) || isLying(b)) continue;
-    const c = contactOf(car, b, f, half);
+    const c = contactOf(car, b, f, half, pace, counts);
     if (!c) continue;
     b.position = { x: b.position.x + c.push.x * c.depth, y: b.position.y, z: b.position.z + c.push.z * c.depth };
-    if (c.speed > RUN_OVER) strikeBody(ctx, car, self, b, c);
+    if (c.speed > RUN_OVER) strikeBody(ctx, car, self, b, c, counts);
   }
 };

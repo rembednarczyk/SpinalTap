@@ -167,7 +167,6 @@ Losowanie tylko ze strumienia `strike:<id>:<krok>:impact`, kolejka wrogów wedł
 - Koszt: około 20 PR-ów, większość małych i niewidocznych do etapu 14.
 
 ## Ryzyka i sprawy otwarte
-- **Zderzenia w zwolnionym czasie:** zmiana prędkości oddana radiowozowi w jego czasie jest większa niż widoczna (przy skanerze 1,67 raza), więc po końcu zwolnienia może ruszyć skokiem. Mierzy to etap 4b, zanim wejdzie.
 - **Hamowanie po otrzymaniu bryły** z §7.1 zakłada 9 m/s², a kierowca radiowozu planuje 4 m/s² i mocniej hamuje dopiero, gdy jedzie za szybko (`police-driver.ts:25`, `:44`). W prostym rachunku (obliczone, bez fizyki auta) z każdego odstępu 12–60 m zwalnia poniżej 5 m/s przed nią, resztę sprawdza test etapu 9.
 - **Model Seki pod ragdollem** (spódnica, włosy, broń) nie był oglądany. Etap 12 może się podzielić.
 - **Nietypowe miejsca lądowania:** basen W-3, pomost, niewczytany chunk, drzwi do wnętrza. Reguła §9.7 je obejmuje, każde dostaje przypadek w teście etapu 6, żadnego nie sprawdzono w kodzie.
@@ -236,7 +235,56 @@ Skręt PIT, zmierzone (Grafa, 12 m/s, zderzak 0,3 m za jej tylną osią, przy ni
 
 Odstępstwo: strona skrętu PIT jest wybierana raz, na początku. Czytana co krok przy 0,3 wracała (18° zamiast 27°).
 
-Do 4b zostaje w zderzeniach (`car-pair.ts`, `collideTraffic`): **jej auto z radiowozem albo z porzuconym autem** liczy zbliżanie z prędkości własnych, więc w zwolnieniu za małe, gdy je dogania (15 za 15 m/s to 0 zamiast 6 m/s: odsuwa je bez szkody), i za duże czołowo (30 zamiast 24 m/s). Przed 4a było dokładne, ale radiowóz nie zwalniał. **Radiowóz z radiowozem i radiowóz z ruchem** liczą teraz oboje w czasie świata, więc drugie jest dokładniejsze niż przed 4a. **Jej auto z ruchem** bez zmian. Przy skali 1 wszystko jest dokładne.
+**Etap 4b zrobiony (25.12).** Zderzenie jej auta liczy się z prędkości widocznych, więc przy skanerze i przyspieszeniu obrażenia, odbicie i liczba uderzeń są te same co bez zwolnienia. Przy skali 1 wynik jest ten sam co do bitu.
+
+| Co | Przed 4b | Po 4b | Powód |
+|---|---|---|---|
+| Jej auto z radiowozem albo porzuconym autem (`car-pair.ts`) | prędkości własne: 15 za 15 m/s to 0 zamiast 6, czołowo 30 zamiast 24 | impuls, tarcie i obrót w prędkościach widocznych, zmiana oddana każdemu w jego czasie | tak wygląda zderzenie dla gracza |
+| Dwa auta świata, `speed` i `energy` | prędkości własne | bez zmian | oba w czasie świata: ta sama stłuczka oglądana wolniej; skaner Seki nie zmienia szkód w zderzeniu, w którym nie bierze udziału |
+| Auto, które jej auto uderzyło w zwolnieniu, z następnym autem, ścianą, zaparkowanym autem, ruchem, pieszym i leżącym pod kołami (`rammed.ts`) | prędkości własne | widoczne, do końca zwolnienia | to dalszy ciąg jej zderzenia; z własnych uderzone z 25 m/s przy 0,3 wpadałoby w ścianę albo w pieszego z 51 m/s zamiast 15 |
+| Jej auto z ruchem (`collideTraffic`), `own` i `rammedPolice` | prędkość ruchu w czasie świata, jej w jej czasie | ruch razy tempo świata | jeden układ: zbliżanie, czyn i staranowanie z tej samej prędkości |
+| Radiowóz z ruchem | oba w czasie świata | bez zmian | jeden układ |
+| Jej auto z pieszym (`contactOf`) | pieszy w czasie świata | pieszy razy tempo świata | próg 4 m/s przy 0,3 wypadał o 2,1 m/s za wysoko, gdy pieszy szedł 3 m/s od auta |
+| `strike.ts`, `run-over.ts` | prędkość uderzającego auta | bez zmian, poza autem z wiersza o `rammed.ts`: rzut, cios koła i próg toczenia (0,3 m/s) z widocznej, pęd oddany pieszemu odjęty w czasie auta | leżący stoi; czas rzutu pieszego to etap 5 |
+| `parked-crash.ts` | prędkość uderzającego auta | bez zmian, poza autem z wiersza wyżej | zaparkowane stoi |
+| `police-ram.ts`, `crash-deeds.ts` | czytają `own` i `speed` styku | bez zmian | układ poprawia `collideTraffic` |
+| Podjazd do PIT: pieszy na pasie obok | prędkość w czasie świata | widoczna | reszta tego rachunku jest widoczna |
+| Ruch za jej autem (`traffic-player-cars.ts`) | prędkość własna | bez zmian, z testem | liczy z niej tylko drogę hamowania, a ta nie zależy od tempa zegara; nie przewiduje, gdzie jej auto będzie. Zmierzone: gdy hamuje przed autem ruchu (5–12 m/s, odstęp 10–16 m, trzy tempa), najmniejszy odstęp to 2,00 m w obu wariantach |
+
+**Reguła na koniec zwolnienia (`CarMarks.rammed`), odstępstwo od pomysłu z ryzyka.** Auto świata uderzone jej autem jedzie po zwolnieniu dalej z prędkością, z jaką było widać. Bez tego skakało do prędkości własnej: uderzone z 25 m/s z 15,2 na 25,4 m/s po 0,2 s skanera i z 15,4 na 51,3 po przyspieszeniu. Samo ograniczenie oddanej zmiany do tej ze skali 1 odpadło: auta nie rozchodziłyby się w prędkościach widocznych (obliczone dla równych mas, 25 m/s przy 0,3: jej auto 8,1 m/s, radiowóz 5,1) i pęd by się nie zgadzał. Auto, którego nie dotknęła, przyspiesza po zwolnieniu jak cała ulica.
+
+Zmierzone na płaskiej podłodze, stojący radiowóz, 0,3 s po uderzeniu koniec zwolnienia (m/s, widoczne):
+
+| Jej prędkość i miejsce | Zaraz po stłuczce bez zwolnienia | Skaner: przed końcem / po | Przyspieszenie: przed końcem / po |
+|---|---|---|---|
+| 5, tył albo czoło | 3,1 | 2,8 / 2,7 | 3,0 / 3,0 |
+| 15, tył albo czoło | 9,3 | 8,9 / 8,8 | 9,2 / 9,1 |
+| 25, tył albo czoło | 15,4 | 15,0 / 14,9 | 15,3 / 15,3 |
+| 5, bok | 2,9 | 2,0 / 1,8 | 2,8 / 2,7 |
+| 15, bok | 9,1 | 8,1 / 7,9 | 9,0 / 8,8 |
+| 25, bok | 15,3 | 14,1 / 13,9 | 15,1 / 14,9 |
+
+- Granica 110% prędkości zaraz po tej samej stłuczce bez zwolnienia jest spełniona wszędzie, także po 1 i 2 s zwolnienia i dla radiowozu z kierowcą jadącego 5 m/s (najwięcej 100%).
+- To miara najłagodniejsza. W tej samej chwili po stłuczce radiowóz po zwolnieniu jest szybszy niż bez niego, bo wolniej tracił prędkość widoczną, a różnica rośnie z długością zwolnienia (tabela niżej). Zrównanie oznaczałoby nagłe hamowanie na oczach gracza w chwili końca zwolnienia, więc zostaje. Skoku nie ma: po końcu zwolnienia prędkość nie rośnie ponad widoczną sprzed końca, poza autem prawie stojącym (bok, 3 s skanera: z 1,2 do 2,3 m/s).
+- Z tego samego powodu rośnie cała droga uderzonego radiowozu, aż stanie.
+
+| Zderzenie i zwolnienie | Prędkość po końcu zwolnienia (m/s) | Bez zwolnienia po tym samym czasie auta | Bez zwolnienia po tym samym czasie gracza | Cała droga: ze zwolnieniem / bez |
+|---|---|---|---|---|
+| tył 15 m/s, 1 s skanera | 7,5 | 6,7 | 4,8 | 15,3 / 10,6 m |
+| tył 15 m/s, 3 s skanera | 3,9 | 1,4 (277%) | 0,4 | 22,1 / 10,6 m |
+| tył 15 m/s, 3 s przyspieszenia | 7,4 | 5,3 | 0,4 | 31,7 / 10,6 m |
+| tył 25 m/s, 3 s skanera | 9,0 | 6,6 | 1,3 | 46,1 / 26,2 m |
+| tył 25 m/s, 3 s przyspieszenia | 12,8 | 10,9 | 1,3 | 59,9 / 26,2 m |
+| bok 15 m/s, 3 s przyspieszenia | 5,2 | 2,1 | 0 | 23,4 / 4,1 m |
+| bok 25 m/s, 1 s skanera | 10,2 | 7,5 (136%) | 2,4 (418%) | 18,1 / 10,4 m |
+| bok 25 m/s, 3 s przyspieszenia | 10,6 | 3,7 (289%) | 0 | 44,4 / 10,4 m |
+
+- Znacznik zostaje do końca zwolnienia także po lekkim dotknięciu, więc radiowóz z kierowcą po 2 s skanera schodzi po nim z 6,5 do 4,0 m/s, a nietknięty jedzie dalej 6,6. Na obrazie prędkość jest wtedy ciągła.
+- Pieszy tuż przed uderzonym radiowozem (10 i 25 m/s): styk 6,2 i 15,4 m/s, 83 i 66 HP, tak samo jak bez zwolnienia (83 i 67 HP). Z prędkości własnej przy 0,3 było 20,6 i 51,5 m/s, oba razy śmierć.
+- Droga w 0,5 s po końcu (0,2 s zwolnienia, 25 m/s z tyłu): 7,1 i 7,3 m, bez zwolnienia 6,9 m.
+- Zapis w zwolnieniu trzyma ruch już przeliczony, z obrotami kół, więc schemat się nie zmienia. Uderzone auto wczytane w trwającym przyspieszeniu jedzie do jego końca wolniej, niż było widać.
+
+Do etapu 5 zostaje sam lot pieszego: potrącony leci w czasie gracza, nie świata (`stepStruckBodies`).
 
 ### Etapy, które zostały
 Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność, rozmiar i zależności.
@@ -247,7 +295,7 @@ Pliki i testy są w tabeli „Etapy (każdy osobny PR)” wyżej. Tu kolejność
 | 2 | 1 wypychanie z aut (zrobione 23.12) | M | nic | razem z G-1085, G-1086 i G-1088 |
 | 3 | 2 kontrakty (zrobione 25.12) | S | nic | `core/src/events/domain-events.ts` |
 | 4 | 3 przeniesienia (zrobione 25.12) | M | nic | dodatkowo `world/vehicle/car-boarding.ts` i `car-seat.ts` z `vehicle-system.ts` (funkcja `run` ma 64 ze 120 linii, było 110) |
-| 5 | 4a zwolniony czas (zrobione 25.12), potem 4b | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
+| 5 | 4a zwolniony czas i 4b zderzenia (zrobione 25.12) | M, M | 4b po 4a | 4a przed tempem pościgu (ADR-0116, etap 6i) |
 | 6 | 5 `Striker` | M | 4b | jak w tabeli |
 | 7 | 6 `strikePlayer` | M | 2, 3, 5 i bramki 2 oraz 5 | jak w tabeli |
 | 8 | 7 (dwa PR-y), 8 | M, M, S | 6 | jak w tabeli |
