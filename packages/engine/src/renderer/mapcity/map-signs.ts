@@ -47,7 +47,7 @@ void main(void) {
   vRod = 0.0;
   if (uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5} && uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
     // A curtain's rod: never thinner than a pixel, or it would flash as the eye moves; as much dimmer as it is wider.
-    vRod = max(1.0, length(cameraPosition - position) * ${ROD_LOOK.pixel} * ${ROD_LOOK.least} / ${2 * NEON_CURTAIN.radius});
+    vRod = max(1.0, length(cameraPosition - position) * ${ROD_LOOK.pixel} * ${ROD_LOOK.least.toFixed(1)} / ${2 * NEON_CURTAIN.radius});
     vec3 out3 = normal * 0.5 + vec3(-normal.z, 0.0, normal.x) * (uv.y * 2.0 - 1.0) * 0.8660254;
     vWorld += out3 * ${NEON_CURTAIN.radius} * (vRod - 1.0);
   }

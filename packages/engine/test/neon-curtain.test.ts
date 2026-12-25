@@ -276,6 +276,15 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     }
   });
 
+  it("are told to the card in its own numbers: a whole one without its point stops the program, and the game with it", () => {
+    const bare = /(?<![\w.])\d+(?![\w.])/g;
+    expect("a * 2 / 0.1".match(bare)).toEqual(["2"]);
+    expect(MAP_SIGNS_VERTEX.match(bare)).toBeNull();
+    const rods = MAP_SIGNS_FRAGMENT.split("\n").filter((l) => /vRod|own|now/.test(l)).join("\n");
+    expect(rods).toContain("min(a, 1.0)");
+    expect(rods.match(bare)).toBeNull();
+  });
+
   it("burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider", () => {
     const four = ROD_COLORS.map((h) => hexColor(h).slice(0, 3) as number[]);
     const [least, most] = [(c: readonly number[]) => Math.min(...c.slice(0, 3)), (c: readonly number[]) => Math.max(...c.slice(0, 3))];
