@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
 import { DRESS_FLAG } from "../src/renderer/mesh-sink";
 import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
-import type { FaceOptions, Paint, Pt, Rgb, SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
+import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
@@ -60,6 +60,37 @@ describe("the light of the superstructures of 2077", () => {
     expect(high.length).toBeGreaterThan(3);
     for (const { c } of low) near(c, m.skin, 1);
     for (const { c } of high) near(c, m.skin, 1.25);
+  });
+
+  it("lights the thickness of the aqueduct's outer arches from the hall behind them, all the way round, and sets a surround on them lighter than the wall", () => {
+    const { m, solid, bloom } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
+    for (const s of [-1, 1]) {
+      const mine = (f: Face) => f.pts.every((p) => s * (p[0] - 10.65) > 3);
+      // The strips on the arch's inside run in from the front to the glass, a metre and a half.
+      const strips = bloom.filter((f) => mine(f) && f.pts.length === 4 && Math.min(...f.pts.map((p) => p[1])) > 0.2 && Math.max(...f.pts.map((p) => p[2])) - Math.min(...f.pts.map((p) => p[2])) > 1.2);
+      expect(strips).toHaveLength(10);
+      const xs = strips.flatMap((f) => f.pts.map((p) => p[0]));
+      const [mid, foot] = [(Math.min(...xs) + Math.max(...xs)) / 2, 0.3];
+      for (const f of strips) {
+        const n = normalOf(f.pts)!;
+        const at = [0, 1].map((k) => f.pts.reduce((sum2, p) => sum2 + p[k]! / 4, 0)) as [number, number];
+        // Each looks into the opening, or the card would not draw it at all.
+        expect(n[0] * (mid - at[0]) + n[1] * (3 - at[1]), at.join()).toBeGreaterThan(0);
+        // Bright by the glass, nothing left at the street.
+        f.pts.forEach((p, i) => expect(Math.max(...f.colors[i]!)).toBeCloseTo(p[2] < -4 ? 0.5 : 0, 6));
+      }
+      expect(Math.min(...strips.flatMap((f) => f.pts.map((p) => p[1])))).toBeCloseTo(foot, 9);
+      const ring = solid.filter((f) => mine(f) && f.part === "surround");
+      expect(ring).toHaveLength(8);
+      for (const f of ring) for (const c of f.colors) near(c, lighter(m.steel));
+      const [inner, outer] = [Math.min, Math.max].map((pick) => pick(...ring.flatMap((f) => f.pts.map((p) => Math.abs(p[0] - mid))).filter((d) => d > 2)));
+      expect(outer! - inner!).toBeGreaterThan(0.2);
+      const crown = ring.flatMap((f) => f.pts.filter((p) => Math.abs(p[0] - mid) < 1e-6).map((p) => p[1]));
+      expect(Math.max(...crown) - Math.min(...crown)).toBeCloseTo(0.26, 9);
+      for (const f of ring) for (const p of f.pts) expect(p[2]).toBeCloseTo(-2.97, 9);
+    }
+    // The middle arch has its neon, and stays dark for the carp.
+    expect(solid.filter((f) => f.part === "surround")).toHaveLength(16);
   });
 
   it("lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told", () => {

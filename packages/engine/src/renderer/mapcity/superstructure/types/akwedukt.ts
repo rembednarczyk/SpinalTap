@@ -1,4 +1,4 @@
-import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker } from "../colors";
+import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker, lighter } from "../colors";
 import { type Level, type Pt, type Rgb, type SuperFrame, scale, steps } from "../frame";
 import { type PaneLook, bloomStrip, darkPane, litPane, neonLine, rim, sideOn, upright } from "../glow";
 import { bearBox, mast, patina, railing, ties, washing } from "../parts";
@@ -137,7 +137,22 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
   const lights = i ? [[AMBER, 0.95], [CREAM, 1], [HONEY, 0.85]] as const : [[CREAM, 1], [HONEY, 0.9], [AMBER, 0.95]] as const;
   panes.forEach((pts, k) => litPane(fr, COUNCIL_HALL, pts, { color: lights[k]![0], strength: lights[k]![1] }, look));
   bloomStrip(fr, [a, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, FRONT + 1.4], [a, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
-  for (const [u, s] of [[a, 1], [b, -1]] as const) bloomStrip(fr, [u + s * 0.02, 0.3, PANE + 0.05], [u + s * 0.02, foot, PANE + 0.05], [u + s * 0.02, foot, FRONT], [u + s * 0.02, 0.3, FRONT], HONEY, 0.5);
+  // Up one cheek, over under the vault and down the other: from the street the arch's own thickness stood black round the glass.
+  const { mid, r, high } = vault(p, a, b);
+  const round: readonly (readonly [number, number])[] = [[a + 0.02, 0.3], ...steps(Math.PI, 0, CUTS.full).map((t) => [mid + Math.cos(t) * (r - 0.02), foot + Math.sin(t) * (high - 0.02)] as const), [b - 0.02, 0.3]];
+  for (let j = 0; j + 1 < round.length; j++) {
+    const [[u, v], [x, y]] = [round[j]!, round[j + 1]!];
+    bloomStrip(fr, [u, v, PANE + 0.05], [x, y, PANE + 0.05], [x, y, FRONT], [u, v, FRONT], HONEY, 0.5);
+  }
+};
+
+/** The surround of an outer arch, a hand and a half wide and lighter than its wall, from springing to springing. */
+const surround = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
+  const { mid, r, high, foot } = vault(p, ...opening(p, i));
+  const at = (t: number, d: number): Pt => [mid + Math.cos(t) * (r + d), foot + Math.sin(t) * (high + d), FRONT + 0.03];
+  const cuts = steps(Math.PI, 0, CUTS.full);
+  fr.part("surround");
+  for (let j = 0; j + 1 < cuts.length; j++) fr.quad(at(cuts[j]!, 0), at(cuts[j + 1]!, 0), at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), lighter(m.steel));
 };
 
 /** The heart on a phone: one pane under each outer arch. */
@@ -265,6 +280,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
     councilLantern(fr, m, p, COUNCIL_WINDOW);
     attic(fr, m, p);
     if (!fr.full) return;
+    for (const i of [0, ARCHES - 1]) surround(fr, m, p, i);
     archNeon(fr, m, p);
     // The line's own light down the piers' faces.
     for (const u of p.piers) bloomStrip(fr, [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
