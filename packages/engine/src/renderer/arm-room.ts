@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer } from "../babylon";
-import { BodyColumns, BodyRoom } from "./body-room";
+import { type ArmShape, BodyColumns, BodyRoom } from "./body-room";
 
 /*
  * How far a figure's free arms lean out from its body (G-2011). The shoulders of the game's files stand 11 cm
@@ -14,6 +14,8 @@ export interface ArmsOut {
   readonly run: number;
   /** The body and the clothes the arms keep out of (`arm-clear.ts`); none on the procedural figure. */
   readonly room?: BodyRoom;
+  /** What a look made of the file's body (`model-figure.ts`): its width against the file's, and where a bent back took the shoulders (m, down and ahead). */
+  readonly figure?: { readonly build: number; readonly down: number; readonly ahead: number };
 }
 type Gait = "walk" | "run";
 
@@ -114,9 +116,13 @@ interface ArmJoints {
   readonly lower: Vector3;
 }
 
+/** Turns the arm of the file's pose down. */
+const hangTurn = ({ upper, lower }: ArmJoints): Matrix =>
+  Matrix.FromQuaternionToRef(Quaternion.FromUnitVectorsToRef(lower.subtract(upper).normalize(), new Vector3(0, -1, 0), new Quaternion()), new Matrix());
+
 /** The arm hung straight down from the shoulder as the retarget hangs it: of the forearm's and the hand's points (x y z) the innermost of each slice along it. */
 const hung = (fore: readonly number[], hand: readonly number[], { upper, lower }: ArmJoints, side: number, ahead: number): HungArm => {
-  const turn = Matrix.FromQuaternionToRef(Quaternion.FromUnitVectorsToRef(lower.subtract(upper).normalize(), new Vector3(0, -1, 0), new Quaternion()), new Matrix());
+  const turn = hangTurn({ upper, lower });
   const q = new Vector3();
   const points = [fore, hand].flatMap((from, k) => {
     const inmost = new Map<number, Vector3>();
@@ -173,6 +179,27 @@ const wristOf = (meshes: readonly AbstractMesh[], by: ArmBones): Vector3 | null 
   return hand ? Matrix.Invert(hand.getAbsoluteInverseBindMatrix()).getTranslation() : null;
 };
 
+/** How loose the sleeve is, by the mean of how far in from the forearm's middle it hangs: 1.4 cm close to the arm, 3.4 and more a hoodie's. */
+const looseOf = ({ points }: HungArm, elbow: number, fore: Vector3): number => {
+  const inner = points.filter((q) => !q.hand && q.p.y > elbow && q.p.y < elbow + fore.y).map((q) => ((q.p.y - elbow) / fore.y) * fore.x - q.p.x);
+  const mean = inner.reduce((a, b) => a + b, 0) / (inner.length || 1);
+  return Math.min(1, Math.max(0, (mean - 0.014) / 0.02));
+};
+
+/** The arm's bones, the left one's as it hangs. */
+const shapeOf = ([l]: readonly [ArmJoints, ArmJoints], wrist: Vector3 | null, [left]: readonly HungArm[], shoulder: number, ahead: number): ArmShape => {
+  const turn = hangTurn(l);
+  const at = (p: Vector3): Vector3 => {
+    const q = Vector3.TransformNormal(p.subtract(l.upper), turn);
+    return new Vector3(q.x * ahead, -q.y, q.z * ahead);
+  };
+  const { elbow, points } = left!;
+  const tips = Math.max(...points.map(({ p }) => p.y));
+  const hand = at(wrist ?? l.lower.add(l.lower.subtract(l.upper).scale(0.95)));
+  const fore = hand.subtract(new Vector3(0, elbow, 0));
+  return { shoulder, upper: elbow, fore: { out: fore.x, down: fore.y, ahead: fore.z }, hand: tips - hand.y, loose: looseOf(left!, elbow, fore) };
+};
+
 /** What each vertex `mesh` draws moves with the most (`movedBy`); `NONE` for one it does not draw. */
 const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones): Uint8Array | null => {
   const bones = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
@@ -215,7 +242,7 @@ export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): Arms
       const [dx, dy, dz] = [at[b * 3]! - middle.x - x, middle.y - at[b * 3 + 1]! - y, (at[b * 3 + 2]! - middle.z) * ahead - z];
       if (i % 3 === 0 && moved[b] === BODY && moved[triangles[i + 2]!] === BODY) {
         const c = triangles[i + 2]! * 3;
-        columns.triangle(x, y, z, dx, dy, dz, at[c]! - middle.x - x, middle.y - at[c + 1]! - y, (at[c + 2]! - middle.z) * ahead - z);
+        columns.triangle(-ahead * x, y, z, -ahead * dx, dy, dz, -ahead * (at[c]! - middle.x - x), middle.y - at[c + 1]! - y, (at[c + 2]! - middle.z) * ahead - z);
       }
       const n = Math.ceil(Math.max(Math.abs(dy), Math.abs(dz)) / BAND) || 1;
       for (let k = 0; k < n; k++) widths.add(x + (dx * k) / n, y + (dy * k) / n, z + (dz * k) / n);
@@ -223,8 +250,6 @@ export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): Arms
   }
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  const [upper, long] = [both[0]!.elbow, Math.max(...both[0]!.points.map(({ p }) => p.y))];
-  const fore = Vector3.Distance(l.lower, wristOf(meshes, by) ?? l.lower) || (long - upper) * 0.6;
-  const room = BodyRoom.of(columns, { shoulder: half, upper, fore, hand: long - upper - fore });
+  const room = BodyRoom.of(columns, shapeOf(joints, wristOf(meshes, by), both, half, ahead));
   return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
 };

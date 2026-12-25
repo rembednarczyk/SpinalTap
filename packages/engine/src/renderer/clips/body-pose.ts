@@ -123,6 +123,14 @@ const IDLES = [BODY_CLIPS.idle, BODY_CLIPS.idleShift] as const;
  * chest 99° off, and its “idle (4)” and “(5)” lean on a wall with the back to the front (G-2035): none of them here.
  */
 const IDLES_M = [BODY_CLIPS.idleM, BODY_CLIPS.idleShift, BODY_CLIPS.idleM3, BODY_CLIPS.idleM4, BODY_CLIPS.idleM5] as const;
+/** Two of a man's idles hold the left fist before the belly, as before a fight: it stood 14 to 17 cm off the clothes (G-2104). Their arms hang as in the calm one of the same packs. */
+const ARMS_AT_EASE = new Map<BodyClip, BodyClip>([[BODY_CLIPS.idleM3, BODY_CLIPS.idleM4], [BODY_CLIPS.idleM5, BODY_CLIPS.idleM4]]);
+/** The idle's frame at `t`, the arms at ease. */
+const idleFrame = (clip: BodyClip, t: number): BodyFrame => {
+  const f = sampleBody(clip, t, true);
+  const calm = ARMS_AT_EASE.get(clip);
+  return calm ? { ...f, arms: sampleBody(calm, t, true).arms } : f;
+};
 export const idleClipOf = (rig: CharacterRig): BodyClip => {
   const idles = rig.masculine ? IDLES_M : IDLES;
   return idles[Math.floor(figureSeed(rig) * idles.length)]!;
@@ -164,7 +172,7 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
   // A fight stance is laid over what stands under it: the idle leaves it, or its turn and lean go on top (G-2051).
   const stance = Math.max(fightWeight(rig), fightWeight(rig, false));
   const armsOut = armLean(rig, 0);
-  let x = layPose(rig, readyStance(rig, sampleBody(clip, t, true), t), w * (1 - stance), freeArms(rig), true, { armsOut });
+  let x = layPose(rig, readyStance(rig, idleFrame(clip, t), t), w * (1 - stance), freeArms(rig), true, { armsOut });
   // Hurt, the injured stance over it as far as it is hurt; the hips' shift is the two mixed.
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {

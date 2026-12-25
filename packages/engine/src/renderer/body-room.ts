@@ -20,19 +20,53 @@ const [Y0, Z0] = [-OVER * CELL, (-KNOT * (NZ - 1)) / 2];
 /** Distances are told no further than this (m). */
 const FAR = 0.12;
 
+/** Out from the body, down and ahead (m). */
+export interface ArmSpot {
+  readonly out: number;
+  readonly down: number;
+  readonly ahead: number;
+}
+
+/** Down the forearm from the elbow: how far, and how thick a bare one is there and one in a loose sleeve pressed to the body (m). */
+const FORE_SPOTS = [
+  { at: 0.95, bare: +(process.env.F3 ?? 0.015), loose: 0.026 },
+  { at: 0.6, bare: +(process.env.F2 ?? 0.018), loose: 0.032 },
+  { at: 0.25, bare: +(process.env.F1 ?? 0.022), loose: 0.036 },
+  { at: 0, bare: +(process.env.F0 ?? 0.014), loose: 0.024 },
+] as const;
+
+/** An arm of the file hung straight down from its shoulder (m); out from the body, down and ahead. */
+export interface ArmShape {
+  /** Half the shoulders' span. */
+  readonly shoulder: number;
+  readonly upper: number;
+  /** From the elbow to the wrist: a forearm goes a little out from the line of the upper arm. */
+  readonly fore: ArmSpot;
+  /** How long the hand is, to the fingertips. */
+  readonly hand: number;
+  /** How loose its sleeves are: 0 bare or close to the arm .. 1 a hoodie's. */
+  readonly loose: number;
+}
+
 /** One file's trunk with its clothes, mirrored onto one side: x aside from the middle, y down from the shoulders, z ahead of them. */
 export class BodyRoom {
   private constructor(
     private readonly at: Float32Array,
-    /** Half the shoulders' span, and how long the upper arm, the forearm and the hand are (m). */
-    readonly shoulder: number,
-    readonly upper: number,
-    readonly fore: number,
-    readonly hand: number,
-  ) {}
+    readonly arm: ArmShape,
+    /** How far a skirt widens from the elbows down to the hands: 0 for trousers and a straight coat .. 1 from 5 cm a side on. */
+    readonly flare: number,
+  ) {
+    const { fore, loose: by } = arm;
+    this.foreSpots = FORE_SPOTS.map(({ at, bare, loose }) => ({ out: fore.out * at, down: fore.down * at, ahead: fore.ahead * at, thick: bare + (loose - bare) * by }));
+  }
 
-  static of(columns: BodyColumns, arm: { readonly shoulder: number; readonly upper: number; readonly fore: number; readonly hand: number }): BodyRoom {
-    return new BodyRoom(columns.distances(), arm.shoulder, arm.upper, arm.fore, arm.hand);
+  /** What of the forearm is looked up, from the elbow. */
+  readonly foreSpots: readonly (ArmSpot & { readonly thick: number })[];
+
+  static of(columns: BodyColumns, arm: ArmShape): BodyRoom {
+    const distances = columns.distances();
+    const wider = columns.width(arm.upper + arm.fore.down) - columns.width(arm.upper);
+    return new BodyRoom(distances, arm, Math.min(1, Math.max(0, (wider - 0.02) / 0.03)));
   }
 
   /** How far (m) the point is from the body, negative inside it; `out` gets the way straight out of it. */
@@ -82,6 +116,11 @@ export class BodyColumns {
         const most = (from: number, to: number): number => Math.max(0, ...was.slice(Math.max(0, from), to));
         for (let i = 0; i < count; i++) this.half[line * other + i * step] = Math.max(was[i]!, Math.min(most(i - reach, i), most(i + 1, i + 1 + reach)));
       }
+  }
+
+  /** Half the width of the body beside the arm, so far under the shoulders (m). */
+  width(y: number): number {
+    return this.half[(Math.round(y / CELL) + OVER) * (2 * DEEP + 1) + DEEP] ?? 0;
   }
 
   /** The signed distances at the knots: a column is inside as far aside as it is wide. */
