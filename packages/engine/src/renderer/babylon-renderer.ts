@@ -119,7 +119,7 @@ const closeUpsIn = (at: string | null | undefined) => (at ? { url: (name: string
  */
 const charactersOf = (tier: QualityTier, map: MapCitySlot, coverPreview: CoverPreview | undefined) => ({
   ...(coverPreview ? { coverPreview } : {}),
-  modelFiles: tier.modelFiles,
+  modelFiles: tier.modelFiles, sheetReach: tier.sheetReach,
   ragdolls: {
     budget: tier.ragdolls,
     ground: (x: number, z: number): number | null => {

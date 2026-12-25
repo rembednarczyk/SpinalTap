@@ -6,5 +6,5 @@
     "types": ["node"]
   },
   "include": ["src", "test"],
-  "exclude": ["src/poses/poses.run.ts"]
+  "exclude": ["src/poses/poses.run.ts", "src/poses/plachta.run.ts"]
 }

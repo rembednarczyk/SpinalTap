@@ -5,12 +5,14 @@ Ubranie składa się z elementów krawieckich, a postać z warstw ubrań. Pliki 
 ```
 python3 -I tools/blender/garments/gcard.py                      # karty biblioteki, zwykły Python, także w CI
 python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/characters/chars/<id>/karta.json \
-    --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec]
+    --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta stala|lancuszki|lancuszki-rzad]
 python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm …
 python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
 python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
 python3 -I tools/blender/garments/wzor.py --card … --baza glowa.vrm --out wzor.npz [--kroki 0,9,12]   # Blender 4.0, ok. 1 min na krok
 python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Hanging|Stride|Kneel]   # dwie pierwsze klasy bez Blendera; Hanging, Stride i Kneel ok. minuty na krok
+python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje cztery pliki, ok. 3 min
+python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
 ```
 
 ## Karty
@@ -62,3 +64,14 @@ Ta sama płachta w tych samych czternastu krokach wisi jako tkanina w Blenderze,
 - **Cel nauki nie jest czysty.** Opadanie wchodzi w spodnie tuż pod paskiem: w klęku na 23 i 108 cm², w siadzie na 7. Płachta z pliku tam nie wchodzi, bo nauka osobno karze wejście w spodnie (`OUT`). Kto uczy się z opadania czegoś innego (łańcuszki), musi to uwzględnić.
 - Co z tego wynika: opadanie w `drape.py` rozciąga płótno (wyprostowany rąbek o 4,9 cm niżej niż wzór), ale kształt w wykroku ma podobny. Płachta z pliku w wykroku idzie rogiem za każdą nogą osobno, a tkanina wisi między nimi skosem od uda do uda: stąd 21–36 cm różnicy na rogu i schodek rąbka. Jednym zestawem wag tego się nie da zmniejszyć; to zadanie łańcuszków.
 - W prawym klęku wzór po 60 klatkach jeszcze się zsuwa (17 mm na klatkę), w pozostałych krokach stoi (do 4 mm).
+
+## Płachta na łańcuszkach (`chains.py`, `ruch.py`)
+
+`--plachta` wybiera, jak rusza się dół fartucha. Domyślna `stala` daje te same bajty co dotąd i tylko taką mają postacie gry. Dwie pozostałe to próba (ADR-0132 E3f); użytkownik wybrał po filmie `lancuszki-rzad`, do gry wejdzie z Morim (E7) po poprawkach G-2105 i G-2106:
+
+- **`lancuszki`:** trzy łańcuszki po cztery stawy, od paska do rąbka, przy bokach i w środku. Punkty pod paskiem mają każdą wagę dwa razy po połowie: na kopiach kości, z którymi się dotąd ruszały, i na stawach. Silnik pokazuje jedno, drugie albo drogę między nimi, więc przejście przy oddalaniu nie skacze, a z daleka i na telefonie widać dokładnie płachtę stałą. Plik niesie opis w `extras.sheets`: łańcuszki, grubość nóg w spodniach, luz, tarcie i zgięcie z karty płótna.
+- **`lancuszki-rzad`:** do tego punkt więcej między środkowymi kolumnami dołu (84 trójkąty, razem 1488 z 1700) i zaokrąglona fałda pod środkowym łańcuszkiem (`rounded_over`). Same punkty nie wystarczały: rąbek szedł po prostych od łańcuszka do łańcuszka i łamał się w środku tak samo ostro.
+
+Ruch liczy `packages/engine/src/renderer/sheet-net.ts`: opadanie, nitki wzdłuż, w poprzek i na skos, odpychanie od ud, goleni i pachwiny (stożki o grubości nogi w spodniach; `spring-bones.ts` ma jedną kulę o promieniu 7,5 cm w połowie uda i nic na goleni, a jego łańcuszki nie trzymają się sąsiadów) i tarcie o nogę. Naprzód idzie na stałe co 1/30 s, a klatka pośrednia pokazuje drogę od ostatniego takiego momentu (`GATHER` w `sheet-chains.ts`), więc przy 30, 60 i 120 klatkach na sekundę płachta leży tak samo.
+
+`ruch.py wzor` wiesza tkaninę w Blenderze na tych samych nogach klatka po klatce (1–2 min na klip), a `ruch.py miara` porównuje z nią gotowe pliki (`--co-ile 1`: spodnie przed płachtą w każdej klatce, ok. 2 s na klatkę). Pozy daje `tools/character-preview/src/poses` z `SEKI_POZY_PLACHTA=1`. Wyniki na Morim są w ADR-0132, „Fartuch na łańcuszkach”.

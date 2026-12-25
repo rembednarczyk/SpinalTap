@@ -28,6 +28,7 @@ import { wearShorts } from "./model-shorts";
 import type { VariantDress } from "./model-variant";
 import { type ArmsOut, readArmsOut } from "./arm-room";
 import { type FileSoles, readSoles } from "./soles";
+import { type SheetSpec, readSheets } from "./sheet-file";
 import { type VrmExpressions, type VrmSprings, isVrm, readGlbJson, readVrmExpressions, readVrmSprings } from "./vrm-meta";
 
 /** Which character views can be replaced by imported models. */
@@ -104,6 +105,7 @@ export interface ModelCloth {
 interface Loaded {
   readonly container: AssetContainer;
   readonly springs: VrmSprings | null;
+  readonly sheets: readonly SheetSpec[];
   readonly expressions: VrmExpressions | null;
   /** The boots its figures stand on, read once per file (G-2061). */
   readonly soles: FileSoles | null;
@@ -117,6 +119,8 @@ export interface ModelInstance {
   readonly animations: AnimationGroup[];
   /** Spring bone data authored in the VRM file, if any. */
   readonly springs: VrmSprings | null;
+  /** The loose sheets of the file's clothes, if any (ADR-0132 E3f). */
+  readonly sheets: readonly SheetSpec[];
   /** Blink and mouth shapes, when the file has VRM expressions with morph targets. */
   readonly face: FaceRig | null;
   /** The file's boots, if it is a figure's (`readSoles`). */
@@ -341,7 +345,7 @@ export class ModelLibrary {
   ) {}
 
   async instantiate(spec: CharacterModelSpec, name: string): Promise<ModelInstance> {
-    const { container, springs, expressions, soles, armsOut } = await this.load(spec);
+    const { container, springs, sheets, expressions, soles, armsOut } = await this.load(spec);
     const entries = container.instantiateModelsToScene((n) => `${name}-${n}`, false, { doNotInstantiate: true });
     const root = entries.rootNodes[0] as TransformNode | undefined;
     if (!root) throw new Error(`Model ${spec.url} has no root node`);
@@ -370,6 +374,7 @@ export class ModelLibrary {
       meshes,
       animations: entries.animationGroups,
       springs,
+      sheets,
       soles,
       armsOut,
       face: FaceRig.create(meshes, expressions, `${name}-`),
@@ -453,6 +458,7 @@ export class ModelLibrary {
         // Binary files are fetched here so the VRM spring data can be read from the JSON
         // chunk; a .gltf with external buffers loads by URL so its relative paths resolve.
         let springs: VrmSprings | null = null;
+        let sheets: readonly SheetSpec[] = [];
         let expressions: VrmExpressions | null = null;
         let vrm = false;
         const read = (source: string | Uint8Array) => LoadAssetContainerAsync(source, this.scene, { pluginExtension: extension ?? (typeof source === "string" ? undefined : ".glb") });
@@ -460,9 +466,7 @@ export class ModelLibrary {
         if (extension === ".glb" || /\.glb(\?|#|$)/i.test(spec.url)) {
           const bytes = await this.bytes.get(spec.url);
           const json = readGlbJson(bytes);
-          springs = json ? readVrmSprings(json) : null;
-          expressions = json ? readVrmExpressions(json) : null;
-          vrm = json ? isVrm(json) : false;
+          if (json) [springs, sheets, expressions, vrm] = [readVrmSprings(json), readSheets(json), readVrmExpressions(json), isVrm(json)];
           container = await readOrToday(spec.url, bytes, (b) => read(new Uint8Array(b)));
         } else container = await read(spec.url);
         for (const m of container.materials) {
@@ -471,7 +475,7 @@ export class ModelLibrary {
         }
         convertModelMaterials(container, this.materials, spec.preset ?? "importedCharacter", !vrm);
         reportTextures(spec.url, container.textures);
-        const loaded = { container, springs, expressions, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
+        const loaded = { container, springs, sheets, expressions, soles: readSoles(container.meshes, isFootBone), armsOut: readArmsOut(container.meshes, { armBoneOf, isHeadBone }) };
         this.ready.set(spec.url, loaded);
         return loaded;
       })();

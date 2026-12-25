@@ -19,7 +19,7 @@ const BENDS = [["Thumb", [1]], ["Thumb", [2, 3]], ["Index", [1, 2, 3]], ["Middle
 export const bendName = (i: number): string => `${i < BENDS.length ? "left" : "right"} ${["thumb's root", ...FINGERS][i % BENDS.length]}`;
 export const STAND: Transform = { position: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, speed: 0 };
 
-export const fingerStage = (followed: () => EntityId, models = GAME) => {
+export const fingerStage = (followed: () => EntityId, models = GAME, sheetReach = 0) => {
   serveModels();
   const scene = new Scene(new NullEngine());
   const cam = new Vector3(0, 1.6, -4);
@@ -31,6 +31,7 @@ export const fingerStage = (followed: () => EntityId, models = GAME) => {
     camera: { camera: { position: cam }, handsBusy: false, setHeldWeapon: () => undefined, setPlaceholders: () => undefined } as unknown as CameraRig,
     cameraTarget: followed,
     lift: () => 0,
+    sheetReach,
     pose: (id, rig, speed, dt, retarget, clock) => acts.apply(id, rig, speed, dt, retarget, clock),
   });
   views.setCharacterModels(models);
