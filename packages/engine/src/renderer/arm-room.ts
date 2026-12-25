@@ -1,4 +1,5 @@
 import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer } from "../babylon";
+import { BodyColumns, BodyRoom } from "./body-room";
 
 /*
  * How far a figure's free arms lean out from its body (G-2011). The shoulders of the game's files stand 11 cm
@@ -11,8 +12,10 @@ import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer
 export interface ArmsOut {
   readonly walk: number;
   readonly run: number;
+  /** The body and the clothes the arms keep out of (`arm-clear.ts`); none on the procedural figure. */
+  readonly room?: BodyRoom;
 }
-type Gait = keyof ArmsOut;
+type Gait = "walk" | "run";
 
 /** The free arm's swing at `swing` of the stride (ahead: positive), `run` 0 walking .. 1 at a full run: the shoulder and the elbow about x. */
 export const freeArm = (swing: number, run: number): { armX: number; elbowX: number } => ({
@@ -164,6 +167,12 @@ const jointsOf = (meshes: readonly AbstractMesh[], by: ArmBones): readonly [ArmJ
   return l.upper && l.lower && r.upper && r.lower ? [{ upper: l.upper, lower: l.lower }, { upper: r.upper, lower: r.lower }] : null;
 };
 
+/** The left wrist as the file binds it, null without one. */
+const wristOf = (meshes: readonly AbstractMesh[], by: ArmBones): Vector3 | null => {
+  const hand = meshes.flatMap((m) => m.skeleton?.bones ?? []).find((b) => by.armBoneOf(b.name)?.joint === "hand" && by.armBoneOf(b.name)?.side === 0);
+  return hand ? Matrix.Invert(hand.getAbsoluteInverseBindMatrix()).getTranslation() : null;
+};
+
 /** What each vertex `mesh` draws moves with the most (`movedBy`); `NONE` for one it does not draw. */
 const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones): Uint8Array | null => {
   const bones = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
@@ -190,6 +199,7 @@ export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): Arms
   // glTF's figures face +Z with their left at +X, VRM 0.x's the other way about.
   const ahead = Math.sign(l.upper.x - r.upper.x);
   const widths = new Widths();
+  const columns = new BodyColumns();
   const arms: number[][] = [[], [], [], []];
   for (const mesh of meshes) {
     const at = mesh.getVerticesData(VertexBuffer.PositionKind);
@@ -203,11 +213,18 @@ export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): Arms
       if (moved[a] !== BODY) continue;
       const [x, y, z] = [at[a * 3]! - middle.x, middle.y - at[a * 3 + 1]!, (at[a * 3 + 2]! - middle.z) * ahead];
       const [dx, dy, dz] = [at[b * 3]! - middle.x - x, middle.y - at[b * 3 + 1]! - y, (at[b * 3 + 2]! - middle.z) * ahead - z];
+      if (i % 3 === 0 && moved[b] === BODY && moved[triangles[i + 2]!] === BODY) {
+        const c = triangles[i + 2]! * 3;
+        columns.triangle(x, y, z, dx, dy, dz, at[c]! - middle.x - x, middle.y - at[c + 1]! - y, (at[c + 2]! - middle.z) * ahead - z);
+      }
       const n = Math.ceil(Math.max(Math.abs(dy), Math.abs(dz)) / BAND) || 1;
       for (let k = 0; k < n; k++) widths.add(x + (dx * k) / n, y + (dy * k) / n, z + (dz * k) / n);
     }
   }
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run") };
+  const [upper, long] = [both[0]!.elbow, Math.max(...both[0]!.points.map(({ p }) => p.y))];
+  const fore = Vector3.Distance(l.lower, wristOf(meshes, by) ?? l.lower) || (long - upper) * 0.6;
+  const room = BodyRoom.of(columns, { shoulder: half, upper, fore, hand: long - upper - fore });
+  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
 };

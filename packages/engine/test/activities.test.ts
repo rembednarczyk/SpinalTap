@@ -97,8 +97,8 @@ describe("activity blends", () => {
     const mid = blendJoints(b)!;
     const smoke = activityJoints("smoke", b.fromTime);
     const phone = activityJoints("phone", b.time);
-    expect(mid.armRZ).toBeGreaterThan(Math.min(smoke.armRZ, phone.armRZ));
-    expect(mid.armRZ).toBeLessThan(Math.max(smoke.armRZ, phone.armRZ));
+    expect(mid.armROut).toBeGreaterThan(Math.min(smoke.armROut, phone.armROut));
+    expect(mid.armROut).toBeLessThan(Math.max(smoke.armROut, phone.armROut));
     expect(b.weight).toBe(1);
     run(b, 0.3);
     expect(b.from).toBeNull();

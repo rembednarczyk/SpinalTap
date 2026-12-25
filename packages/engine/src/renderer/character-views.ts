@@ -4,6 +4,7 @@ import { type FootfallCount, footfallsOf } from "./footfalls";
 import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, BaseTexture, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
+import { clearArms } from "./arm-clear";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
@@ -406,6 +407,7 @@ export class CharacterViews implements FxActors {
       // Her feet coming down in the picture: the footsteps' sound goes with them (user notes of 18.11).
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
+      clearArms(v.rig, dt);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
       // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it.

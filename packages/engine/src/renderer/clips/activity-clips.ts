@@ -5,7 +5,7 @@ import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
-import { figureSeed, layPose, rotationOf } from "./pose-lay";
+import { figureSeed, layPose, poseArms, rotationOf } from "./pose-lay";
 
 /*
  * The passers-by's activities from Mixamo clips (ADR-0090; the user's clips of 18.11). Over the
@@ -113,16 +113,17 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
 
 /**
  * Lays the clip of the activity the figure does over its procedural pose, `w` of the way (the
- * activity's own blend weight). Call after the activity pose. The hips do not shift sideways: the
+ * activity's own blend weight), its arms `armsW`. Call after the activity pose. The hips do not shift sideways: the
  * body's x is the idle's to keep (`body-pose.ts`).
  */
-export const layActivityClip = (rig: CharacterRig, activity: ActivityId | null, t: number, w: number): void => {
-  if (activity === null || w <= 1e-3 || rig.dying !== null) return;
+export const layActivityClip = (rig: CharacterRig, activity: ActivityId | null, t: number, w: number, armsW = w): void => {
+  if (activity === null || Math.max(w, armsW) <= 1e-3 || rig.dying !== null) return;
   const f = activityFrame(rig, activity, t);
   if (!f) return;
   // Drinking, the procedural arm lifts the can; the clip sways the rest.
-  const arms = rig.handsBusy || activity === "drink" ? 0 : 1;
-  layPose(rig, f, w, [arms, arms], false, { armsOut: armLean(rig, 0) });
+  const arms = rig.handsBusy || activity === "drink" ? 0 : armsW;
+  if (w > 1e-3) layPose(rig, f, w, [0, 0], false);
+  poseArms(rig, f, arms, arms, armLean(rig, 0));
 };
 
 /** How near the right hand is to the head, 0 far (0.5 m and more) .. 1 at the lips: the cigarette's glow follows the drags. */
