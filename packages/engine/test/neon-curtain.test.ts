@@ -388,12 +388,14 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     const { rods: its } = spanNeon(row, false)!;
     expect(long).toBeCloseTo(its.at(-1)!.t - its[0]!.t + 0.2, 1);
     // Every curtain about, a row or chance's, is there where its rods hang: its middle, its line and its lowest end.
-    const hangs2 = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).flatMap((s) => { const c = spanNeon(s, false); return c && Math.hypot((s.a.x + s.b.x) / 2 - 370, (s.a.z + s.b.z) / 2 + 104) < 16 ? [{ s, c }] : []; });
-    expect(hangs2.filter(({ s, c }) => s.row === undefined && Math.abs(c.off) > 0.5).length).toBeGreaterThan(0);
-    expect(hangs2.some(({ s }) => s.row !== undefined)).toBe(true);
-    for (const { s, c } of hangs2) {
+    const told = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).flatMap((s) => { const c = spanNeon(s, false); return c && [[370, -104, 16], [309.6, -53.8, 3]].some(([x, z, d]) => Math.hypot((s.a.x + s.b.x) / 2 - x!, (s.a.z + s.b.z) / 2 - z!) < d!) ? [{ s, c }] : []; });
+    // Off its span's middle along a street to the south and along one to the west: neither share of the way is lost.
+    for (const k of ["x", "z"] as const) expect(told.some(({ s, c }) => s.row === undefined && Math.abs(s.along[k] * c.off) > 0.5), k).toBe(true);
+    expect(told.some(({ s }) => s.row !== undefined)).toBe(true);
+    const boxes = [...over(0), ...full].filter((p) => p.top - p.bottom > 1 && p.top - p.bottom < 7);
+    for (const { s, c } of told) {
       const mid = curtainPoint(s, c.off, (c.rods[0]!.t + c.rods.at(-1)!.t) / 2, c.y);
-      const box = over(0).filter((p) => p.top - p.bottom > 1 && p.top - p.bottom < 7).sort((p, q) => Math.hypot(at(p)[0] - mid.x, at(p)[1] - mid.z) - Math.hypot(at(q)[0] - mid.x, at(q)[1] - mid.z))[0]!;
+      const box = [...boxes].sort((p, q) => Math.hypot(at(p)[0] - mid.x, at(p)[1] - mid.z) - Math.hypot(at(q)[0] - mid.x, at(q)[1] - mid.z))[0]!;
       expect(Math.hypot(at(box)[0] - mid.x, at(box)[1] - mid.z), `${mid.x} ${mid.z}`).toBeLessThan(0.25);
       expect(Math.abs(box.top - c.y)).toBeLessThan(0.1);
       expect(Math.abs(box.bottom - Math.min(...c.rods.map((r) => r.top - r.long)))).toBeLessThan(0.1);
