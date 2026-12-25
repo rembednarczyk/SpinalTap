@@ -70,7 +70,7 @@ Ta sama płachta w tych samych czternastu krokach wisi jako tkanina w Blenderze,
 `--plachta` wybiera, jak rusza się dół fartucha. Domyślna `stala` daje te same bajty co dotąd i tylko taką mają postacie gry. Dwie pozostałe to próba do filmu (ADR-0132 E3f), wybiera użytkownik:
 
 - **`lancuszki`:** trzy łańcuszki po cztery stawy, od paska do rąbka, przy bokach i w środku. Punkty pod paskiem mają każdą wagę dwa razy po połowie: na kopiach kości, z którymi się dotąd ruszały, i na stawach. Silnik pokazuje jedno, drugie albo drogę między nimi, więc przejście przy oddalaniu nie skacze, a z daleka i na telefonie widać dokładnie płachtę stałą. Plik niesie opis w `extras.sheets`: łańcuszki, grubość nóg w spodniach, luz, tarcie i zgięcie z karty płótna.
-- **`lancuszki-rzad`:** do tego punkt więcej między środkowymi kolumnami dołu (84 trójkąty, razem 1488 z 1700) i zaokrąglona fałda pod środkowym łańcuszkiem. Same punkty nie wystarczały: rąbek szedł po prostych od łańcuszka do łańcuszka i łamał się w środku tak samo ostro.
+- **`lancuszki-rzad`:** do tego punkt więcej między środkowymi kolumnami dołu (84 trójkąty, razem 1488 z 1700) i zaokrąglona fałda pod środkowym łańcuszkiem (`rounded_over`). Same punkty nie wystarczały: rąbek szedł po prostych od łańcuszka do łańcuszka i łamał się w środku tak samo ostro.
 
 Ruch liczy `packages/engine/src/renderer/sheet-net.ts`: opadanie, nitki wzdłuż, w poprzek i na skos, odpychanie od ud, goleni i pachwiny (stożki o grubości nogi w spodniach; `spring-bones.ts` ma jedną kulę o promieniu 7,5 cm w połowie uda i nic na goleni, a jego łańcuszki nie trzymają się sąsiadów) i tarcie o nogę.
 

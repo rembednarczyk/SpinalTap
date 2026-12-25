@@ -148,25 +148,34 @@ Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej histor
 - **Granice:** tylko obraz, bez wpływu na `sim`, zapis i złoty hash; stały krok, wynik niezależny od liczby klatek; liczone tylko z bliska, dalej kości stoją w spoczynku. Ragdoll zostaje przy swoich 14 cząstkach.
 
 ### Fartuch na łańcuszkach (E3f, próba 25.12, wybiera użytkownik po filmie)
-Trzy wersje jednego pliku Moriego (`garmentbuild.py --plachta`): dzisiejsza stała płachta, trzy łańcuszki kości po cztery stawy, oraz te same łańcuszki z rzędem punktów w środku dołu i zaokrągloną fałdą. Domyślna jest stała, a gra nie dostaje pozostałych bez wyboru użytkownika. Wzór to tkanina z Blendera na tych samych nogach, klatka po klatce; odległość liczona w punktach poniżej paska.
+Trzy wersje jednego pliku Moriego (`garmentbuild.py --plachta`): dzisiejsza stała płachta (A), trzy łańcuszki kości po cztery stawy (B) oraz te same łańcuszki z rzędem punktów w środku dołu i zaokrągloną fałdą (C). Domyślna jest A, a gra nie dostaje pozostałych bez wyboru użytkownika. Wzór to tkanina z Blendera na tych samych nogach, klatka po klatce; odległość w centymetrach liczona w punktach poniżej paska.
 
-@TAB@
-
-- **Spodnie przed płachtą:** wzór ma 0 cm². Stała płachta: do 0,45 cm² w biegu i 0,18 w zwrocie w biegu. Łańcuszki: 0 wszędzie poza kucaniem (0,09 cm², jeden piksel miary). W spodnie nie wchodzi żadna z trzech.
-- **Rąbek:** w biegu stała płachta idzie rogiem za nogę, która zostaje z tyłu, i widać go między nogami. Łańcuszki wiszą skosem od uda do uda, jak wzór. Dwa łańcuszki obok siebie łamią jednak rąbek pod środkowym; dopiero zaokrąglenie z trzeciej wersji to zdejmuje.
-- **Siad jest gorszy od stałej płachty względem wzoru:** symulowana tkanina marszczy się w pachwinie i zostaje na kolanach krzywo, a łańcuszki kładą ją prosto i rąbek zwisa ok. 10 cm za kolano. Spodni przy tym nie widać.
-- **30 a 60 klatek:** na gładkim kroku testu różnica jest poniżej 2 mm. W klipach gry **warunek 2 mm nie jest spełniony**: połowa klatek różni się do 1–3 mm w staniu, chodzie, siadzie i kucaniu, 7–9 mm w zwrocie i 16 mm w biegu, a najgorsza klatka o 63 mm (zwrot). Przy 30 klatkach silnik nie widzi połowy drogi nogi, a miejsce, w którym płachta zsuwa się z uda, zależy od milimetrów. Oko porównuje klatki jednej płynności, więc tego nie zobaczy; w biegu sama płachta przesuwa się między klatkami o centymetry.
-- **Drgania:** w bezruchu po siadzie 0,05 mm na klatkę, w staniu najwyżej 0,9 mm (z oddechem; stała 2,3). Pojedyncze szarpnięcie w biegu, gdy udo dogania płachtę, ma 94 mm wobec 64 mm stałej, ale 99% klatek jest spokojniejszych (31 wobec 42 mm). Teleport, wczytanie, pauza i zwolniony czas mają testy.
-- **Koszt procesora** (węzeł 22, jeden rdzeń tej maszyny pod obciążeniem, bez karty graficznej): przyjście postaci raz ok. 7 ms.
-
-| postaci na łańcuszkach | 60 klatek/s | 30 klatek/s | płachta stała w tym samym pliku |
+| ruch | odległość od wzoru A / B / C: średnio najdalszy punkt (najgorsza klatka) | załamanie rąbka A / B / C / wzór | szarpnięcie, 99% ruchu, A / B / C |
 |---|---|---|---|
-| 1 | 0,10 ms | 0,19 ms | 0,008 ms |
-| 5 | 0,5 ms | 1,0 ms | 0,04 ms |
-| 12 | 1,2 ms | 2,3 ms | 0,09 ms |
+| stanie | 13,9 (19,6) / 8,5 (12,3) / 8,5 (12,3) cm | 34 / 57 / 36 / 18° | 5 / 5 / 5 mm |
+| chód | 10,2 (18,9) / 6,7 (9,6) / 7,0 (10,3) cm | 53 / 60 / 35 / 15° | 10 / 13 / 13 mm |
+| bieg | 16,0 (24,2) / 11,5 (16,9) / 11,6 (16,9) cm | 67 / 67 / 34 / 23° | 42 / 32 / 31 mm |
+| zwrot w miejscu | 17,9 (27,8) / 11,1 (33,3) / 10,9 (33,3) cm | 25 / 64 / 37 / 53° | 36 / 29 / 30 mm |
+| zwrot w biegu | 17,9 (41,4) / 13,3 (26,7) / 13,4 (26,7) cm | 66 / 68 / 34 / 31° | 39 / 32 / 31 mm |
+| siad | 26,4 (28,4) / 30,1 (32,5) / 30,5 (33,1) cm | 40 / 59 / 37 / 81° | 16 / 17 / 17 mm |
+| kucanie | 25,6 (31,1) / 13,4 (18,1) / 13,6 (18,1) cm | 63 / 69 / 39 / 58° | 5 / 6 / 6 mm |
 
-- **Zasięg:** ruch tkaniny do 12 m od kamery (`QualityTier.sheetReach`), dalej i na `low` stała płachta, z przejściem w 0,35 s bez skoku; przy oddalaniu się dopiero od 13,8 m. Trzecia wersja kosztuje tyle samo procesora i 84 trójkąty.
-- **Zamiast `spring-bones.ts`:** tam uda mają po jednej kuli o promieniu 7,5 cm, a goleń żadnej, łańcuszki nie trzymają się sąsiadów i nie ruszają się w pionie (reguła spódnic). Płachta ma więc własny mały solver: Verlet z więzami długości i kapsułami nóg.
+- **Spodnie przed płachtą:** wzór ma 0 cm². A: do 0,45 cm² w biegu i 0,18 w zwrocie w biegu. B i C: w biegu, chodzie, zwrotach i siadzie 0, ale w jednej klatce stania na trzydzieści 0,63 cm² (A 0), a C w jednej klatce kucania 0,09. **Warunek „nie gorsze w żadnej klatce” nie jest więc spełniony w dwóch klatkach**; granica testów ubrań to 1 cm². Mierzona co trzecia klatka. W spodnie nie wchodzi żadna.
+- **Chód, bieg, zwrot: łańcuszki lepsze.** A idzie rogiem za nogę, która zostaje z tyłu: róg widać między nogami, a z przodu rąbek ma schodek jak rozcięcie. B i C wiszą skosem od uda do uda, jak wzór. B łamie rąbek pod środkowym łańcuszkiem (średnio 57–69°, wzór w biegu 23°), C ma 34–39°.
+- **Kucanie i siad: stała lepsza na oko.** Bliżej wzoru są w kucaniu łańcuszki, ale tkanina zsuwa się z podniesionego uda (we wzorze też), a przy pasku gniecie się w ostre strzępy z ciemnymi szczelinami. A leży wtedy gładko na udzie. W siadzie wzór marszczy się w pachwinie i zostaje na kolanach krzywo; łańcuszki kładą płachtę prosto, z rąbkiem ok. 10 cm za kolanem, i są od niego dalej niż A.
+- **Rekomendacja:** C w ruchu na nogach, A w siadzie i kucaniu. Przejście w 0,35 s już jest (to samo co przy oddalaniu), brakuje warunku na podniesione udo; dopisać po wyborze użytkownika.
+- **30 a 60 klatek:** na gładkim kroku testu różnica jest poniżej 2 mm. W klipach gry **warunek 2 mm nie jest spełniony**: połowa klatek różni się o 0,5–2 mm w staniu, chodzie, siadzie i kucaniu, o 5–10 mm w zwrocie i 16 mm w biegu, a najgorsza klatka o 77 mm (zwrot w miejscu). Przy 30 klatkach silnik nie widzi połowy drogi nogi, a miejsce, w którym płachta zsuwa się z uda, zależy od milimetrów.
+- **Drgania:** w bezruchu po siadzie poniżej 0,01 mm na klatkę, w staniu najwyżej 0,9 mm (z oddechem; A 2,3). Pojedyncze szarpnięcie w biegu, gdy udo dogania płachtę, ma 96 mm wobec 64 mm w A, ale 99% ruchu jest spokojniejsze (31 wobec 42 mm). Teleport, wczytanie, pauza i zwolniony czas mają testy.
+- **Koszt procesora** (węzeł 22, jeden rdzeń maszyny dzielonej z innymi zadaniami, bez karty graficznej); przyjście postaci raz ok. 7 ms:
+
+| postaci na łańcuszkach | 60 klatek/s | 30 klatek/s | A w tym samym pliku |
+|---|---|---|---|
+| 1 | 0,10 ms | 0,21 ms | 0,007 ms |
+| 5 | 0,5 ms | 1,1 ms | 0,04 ms |
+| 12 | 1,3 ms | 2,5 ms | 0,09 ms |
+
+- **Zasięg:** ruch tkaniny do 12 m od kamery (`QualityTier.sheetReach`), dalej i na `low` stała płachta, z przejściem bez skoku; przy oddalaniu się dopiero od 13,8 m. C kosztuje tyle samo procesora co B i 84 trójkąty.
+- **Zamiast `spring-bones.ts`:** tam uda mają po jednej kuli o promieniu 7,5 cm, a goleń żadnej, i łańcuszki nie trzymają się sąsiadów. Płachta ma więc własny mały solver: Verlet z więzami długości i kapsułami nóg.
 
 ## Stroje, ubrania z ekwipunku i modyfikacje
 **Od użytkownika (22.12):** „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”. Podział i kolejność niżej to propozycja orkiestratora, bez pomiaru.
@@ -223,7 +232,7 @@ E1, E2 i E2b działają (podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm
 | E3 | karta Moriego z cytatami i modyfikacją, `views.svg`, preset `cyberpunk` w nowym kierunku, dziennik | M | nic | `chars/mori/`, `styles/cyberpunk.json` |
 | E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy z własnych pasm (użytkownik, 22.12), dwa lub trzy warianty na arkuszu; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
 | E3c | parametry ciała: pole odkształceń na siatce szablonu CC0, karta liczb z zakresami, arkusz ośmiu dorosłych ciał z jednego kodu, blokada dla dzieci | M | E2b | `tools/blender/characters/{karta,bodybuild,bodywarp,bodymeasure,basewear,clothcheck,bodysheet}.py`, `chars/*/karta.json` |
-| E3f | **materiały i luźne części (użytkownik, 24.12), przed E3d:** karty materiałów (grubość, ciężar, sztywność na zgięciu, tarcie), symulacja tkaniny w Blenderze jako wzór fałd i miara, łańcuszki kości w luźnych brzegach odpychane przez uda; próba na fartuchu Moriego; po niej osobny PR z próbnym płaszczem do kolan, na który Mori nie czeka | M | E3e | `tools/blender/garments/`, `materials/<klucz>.json`, `spring-bones.ts`, test w `packages/engine/test` |
+| E3f (karty i wzór scalone 25.12; łańcuszki: próba, „Fartuch na łańcuszkach”) | **materiały i luźne części (użytkownik, 24.12), przed E3d:** karty materiałów (grubość, ciężar, sztywność na zgięciu, tarcie), symulacja tkaniny w Blenderze jako wzór fałd i miara, łańcuszki kości w luźnych brzegach odpychane przez uda; próba na fartuchu Moriego; po niej osobny PR z próbnym płaszczem do kolan, na który Mori nie czeka | M | E3e | `tools/blender/garments/`, `materials/<klucz>.json`, `spring-bones.ts`, test w `packages/engine/test` |
 | E3d | ruch tkanek miękkich dorosłych ciał z E3c: kości, sprężyny z objętości, tłumienie przez ubranie, pomiar przenikania w ruchu | M | E3c, E3f | `tools/blender/characters/karta.py`, `spring-bones.ts`, test w `packages/engine/test` |
 | E3e (scalone 25.12, #2077) | moduł ubrań: element, połączenie, warstwa; biblioteka elementów i próba na jednym ubraniu z dwiema warstwami (koszula i fartuch Moriego) | M | E3c | nowe `tools/blender/garments/`, `garments/<klucz>.json` |
 | E4 | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika, E3e | `{template,build,body,dress}.py`, test w `packages/engine/test` |
