@@ -1,3 +1,4 @@
+import { armLean, freeArm } from "./arm-room";
 import type { CharacterRig } from "./character-rig";
 import { type ArmPose, easeDrawn, mixPose, smooth } from "./character-poses";
 import { moveOf, swingEnd, swingPhase } from "./melee-timing";
@@ -88,7 +89,7 @@ export const poseMeleeArms = (rig: CharacterRig, swing: number, dt: number, run:
   const wantGuard = guard > 0.5 && rig.drawTarget && !rig.swing ? 1 : 0;
   rig.guard += (wantGuard - rig.guard) * Math.min(1, dt * (wantGuard > rig.guard ? 16 : 8));
   stepSwing(rig, dt);
-  const free: ArmPose = { armX: swing * (0.6 + 0.5 * run), armZ: -rig.armSpread, elbowX: -0.18 - Math.max(0, -swing) * 0.4 * (1 - run) - 1.25 * run };
+  const free: ArmPose = { ...freeArm(-swing, run), armZ: armLean(rig, run) };
   const pose = meleePose(rig);
   // The weapon still moves a little with the stride.
   const held: ArmPose = { armX: pose.armX + swing * 0.12 * (1 - rig.guard), armZ: pose.armZ, elbowX: pose.elbowX };

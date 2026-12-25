@@ -136,6 +136,20 @@ interface DrivenFoot {
 /** Whether a bone is the left (0) or the right (1) foot, by its name in the file. */
 export const isFootBone = (name: string, side: 0 | 1): boolean => (FOOT[side === 0 ? "L" : "R"] as readonly string[]).includes(normaliseBoneName(name));
 
+/** Which joint of an arm a bone is, left (0) or right (1), by its name in the file; null for any other. */
+export const armBoneOf = (name: string): { readonly side: 0 | 1; readonly joint: "upper" | "lower" | "hand" } | null => {
+  const n = normaliseBoneName(name);
+  for (const [side, s] of [[0, "L"], [1, "R"]] as const) {
+    if (ALIASES[`upperArm${s}`].includes(n)) return { side, joint: "upper" };
+    if (ALIASES[`lowerArm${s}`].includes(n)) return { side, joint: "lower" };
+    if ((HAND[s] as readonly string[]).includes(n)) return { side, joint: "hand" };
+  }
+  return null;
+};
+
+/** Whether a bone is the head, by its name in the file. */
+export const isHeadBone = (name: string): boolean => ALIASES.head.includes(normaliseBoneName(name));
+
 /**
  * Poses an imported humanoid from the procedural rig: every frame the rotation of each rig
  * joint (walk, aim, flinch, death fall) is moved into model space and applied on top of the

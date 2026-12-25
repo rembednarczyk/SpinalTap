@@ -127,7 +127,7 @@ Baza god objectów jest pusta: każda klasa mieści się w limicie 20.
 | H10 | panele w 9 listach | `app/src/panels.ts` | S | nic | zrobione #2003 |
 | H11 | `CharacterRig`, 68 pól i 26 map `WeakMap` | `RigState`, lista etapów pozy | L | H6 | bez decyzji |
 | H12 | `screen-fx.ts`, 32 pola | `LookDirector`, `ActorCues`, `ScanView` | M | H1 P2 i P3 | bez decyzji |
-| H13 | `vehicle-system.ts` | `car-boarding.ts`, `car-seat.ts` | M | H9c, zgoda na hash | bez decyzji; G-1084, G-1887 |
+| H13 | `vehicle-system.ts` | `car-boarding.ts`, `car-seat.ts` | M | H9c, zgoda na hash | zrobione 25.12 razem z ADR-0136 etapem 3, hashe bez zmian; G-1084, G-1887 osobno |
 | H14 | `camera-rig.ts`, 40 pól | `ViewmodelRig` | M | H1 P2 | decyzja: po H1 |
 | H15 | `factory.ts`, `EntitySnapshot` | 1: `entity-snapshot.ts` obok fabryki; 2: kodek na komponent | S, potem M | krok 2: osobna zgoda na zapis | bez decyzji |
 

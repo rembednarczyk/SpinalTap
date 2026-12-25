@@ -5,7 +5,7 @@ import { fieldWrites, writesUnder } from "../src/writes";
 /**
  * Who may write the focus and the conversation of a session in the simulation (refactor H9, ADR-0031): the four
  * functions of `packages/sim/src/world/focus.ts`, called by everybody else, and the first state. A new place that
- * writes a field itself is red: call `setFocus`, `clearFocus`, `openTalk` or `closeTalk`.
+ * writes a field itself is red: call `setFocus`, `clearFocus`, `openTalk`, `closeTalk` or `endTalk`.
  */
 
 const ROOT = join(__dirname, "..", "..", "..");
@@ -14,10 +14,10 @@ const FOCUS = "packages/sim/src/world/focus.ts#";
 
 /** The writes outside `focus.ts`, each one named; the list only gets shorter. */
 const ALLOWED = [
-  // ADR-0136 stage 3 takes the end of the talk out of `threaten` (`endTalk`); this line goes with it.
-  { where: "packages/sim/src/systems/combat-system.ts#threaten", field: "dialogueActive" },
   // The first state of a session.
   ...["dialogueActive", "focusId", "focusPrompt"].map((field) => ({ where: "packages/sim/src/world/context.ts#freshSession", field })),
+  // A talk cut short by something, with its reason (ADR-0136 stage 3, taken out of `threaten`).
+  { where: "packages/sim/src/world/end-talk.ts#endTalk", field: "dialogueActive" },
 ];
 
 const writes = (body: string) => fieldWrites("a.ts", `const f = (s, v) => { ${body} };`, FIELDS).map((w) => `${w.where} ${w.field}`);
