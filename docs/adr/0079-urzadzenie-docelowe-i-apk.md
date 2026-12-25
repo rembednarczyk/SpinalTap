@@ -129,6 +129,37 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - Wyłączenie efektów i dalekiego miasta nic nie przyspiesza, a bez 3 mln trójkątów mebli zysk to ok. 1 ms: dziś klatkę wyznacza procesor. Kosztu tych części na karcie ten pomiar nie pokazuje, więc jej zapasu nadal nie znamy (etap 0b planu).
 - Siedem klatek ponad 100 ms, każda na początku okna z wyłączoną częścią, bez nowych programów, buforów i tekstur (największa 677 ms). To przełączanie części przez pomiar i zapewne odśmiecanie, dalej w G-2042.
 
+**Trzeci pomiar (ten sam telefon i scena, 25.12, po etapach 1–4 odchudzania: #2061, #2065, #2075, #2076).** Obraz 1833 × 616 zamiast 1833 × 896, czyli o 31% mniej pikseli (pasek przeglądarki albo inne ułożenie ekranu).
+
+| Okno | Klatka | Różnica | p95 | Procesor | Wywołania | Trójkąty |
+|---|---|---|---|---|---|---|
+| cała gra, siedem baz | 30,0 / 31,5 / 30,9 / 30,7 / 30,7 / 30,6 / 30,1, średnio 30,6 | | 51–52 | 19,4–20,5 | 364 | 5,19 mln |
+| bez cienia | 27,0 | -3,8 | 49,5 | 17,9 | 318 | 5,06 mln |
+| bez kreski i bufora geometrii | 24,9 | -6,3 | 37,1 | 17,6 | 236 | 2,68 mln |
+| bez efektów na cały obraz | 32,6 | +1,9 | 52,6 | 19,3 | 349 | 5,19 mln |
+| bez mebli ulicznych | 28,7 | -1,9 | 50,7 | 19,7 | 352 | 2,13 mln |
+| bez dalekiego miasta | 30,3 | -0,3 | 51,3 | 19,9 | 349 | 5,01 mln |
+| bez symulacji | 31,0 | +0,6 | 52,8 | 17,9 | 365 | 5,19 mln |
+
+| Procesor, ms | Drugi | Trzeci |
+|---|---|---|
+| razem (średnia baz) | 26,5 | 19,9 |
+| krok symulacji | 2,3 | 1,9 |
+| rysowanie: cień / bufor / obraz / efekty | 3,18 / 1,61 / 7,93 / 0,80 | 1,50 / 1,55 / 7,63 / 0,76 |
+| sprężyny | 3,34 | 1,15 |
+| kafle | 1,12 | 0,13 |
+| drony | 1,04 | 0,40 |
+| auta | 1,39 | 1,20 |
+| pozy | 1,44 | 1,56 |
+| HUD / pytanie do karty / inne | 0,61 / 0,06 / 1,70 | 0,66 / 0,06 / 1,43 |
+
+- **Odchudzanie procesora działa: 6,6 ms mniej, 25%**, więcej niż górna granica planu dla etapów 1–4 (6,0). Prawie całość to cień, sprężyny, kafle i drony, czyli to, co zmieniały etapy. Części, których nikt nie ruszał, stoją w miejscu, więc szybszy telefon tego nie tłumaczy (stała pętla 1,40 wobec 1,60 ms).
+- **Klatka się nie skróciła (29,5 → 30,6), a najwolniejsze są dłuższe (p95 41 → 52 ms).** Oczekiwane 25–27 ms się nie sprawdziło: plan zakładał, że klatka maleje razem z procesorem. Procesor zajmuje teraz ok. 11 ms mniej niż klatka, wcześniej 3 ms, więc już jej nie wyznacza.
+- Co ją trzyma, ten pomiar nie rozstrzyga. (a) Ekran: 20 ms nie mieści się w jednym odświeżeniu (16,2 ms), więc klatka czeka na drugie, 32,4 ms; następny próg to procesor poniżej 16. (b) Karta: bez efektów i bez symulacji klatka jest dłuższa, niż każą procesor i ekran (brak dopisku „przy granicy”), a p95 to trzy odświeżenia. `GpuPacer` opuszcza całe odświeżenie, gdy karta ma jeszcze dwie klatki. Jedyna część, która skraca p95 (52 → 37), to kreska z buforem geometrii: połowa trójkątów i osobny przebieg.
+- Pierwsza stała pętla (5,87 ms) jest przypadkowa, stąd rozrzut „po korekcie” 64,1. Do porównań brać procesor bez korekty.
+- Cztery klatki ponad 100 ms (207–297 ms), wszystkie w procesorze, bez nowych programów, buforów i tekstur: jak dotąd, G-2042. Poprzednio siedem, największa 677 ms.
+- **Decyzje:** etap 5 odchudzania nie wraca (0,3 ms procesora niczego dziś nie zmieni). Najpierw etap 0b, zapas karty. Równe 30 kl./s (E3d) ma na procesorze ok. 12 ms zapasu; czy starcza karty, powie 0b.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.

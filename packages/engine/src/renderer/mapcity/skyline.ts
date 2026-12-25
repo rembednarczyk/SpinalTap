@@ -3,6 +3,8 @@ import type { RenderQuality } from "../../npr/quality";
 import { Color3, Constants, type Mesh, type Scene, ShaderMaterial, Vector3, VertexData } from "../../babylon";
 import type { LightingRig } from "../../npr/lighting";
 import { mixHex } from "../../npr/lighting";
+import { DUSK, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
+import type { ToonDusk } from "../../npr/toon-dusk";
 import { prng } from "../city-kit-data";
 import { sinkToMesh } from "../dressing";
 import { CITY_GLOW } from "../atmosphere";
@@ -352,12 +354,14 @@ export class MapSkyline {
     private readonly layout: SkylineLayout = NO_LAYOUT,
     /** The towers of the trial look (ADR-0143). */
     private readonly moonlit = false,
+    /** The neon and the glow of the dusk look (ADR-0143 P1b). */
+    private readonly dusk: ToonDusk | null = null,
   ) {
     const plan = withLandmarks(planSkyline(MEGA_SITES, [], layout), layout);
     const towers = new ShaderMaterial("map-skyline", scene, { vertexSource: TOWER_VERTEX, fragmentSource: TOWER_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2"],
-      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "moonColor", "cityGlow"] : [])],
-      ...(moonlit ? { defines: [MOONLIT] } : {}),
+      uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "moonColor", "cityGlow"] : []), ...(dusk?.on ? DUSK_NEON_UNIFORMS : [])],
+      ...(moonlit || dusk?.on ? { defines: [...(moonlit ? [MOONLIT] : []), ...(dusk?.on ? [DUSK] : [])] } : {}),
     });
     if (moonlit) towers.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
     towers.setFloat("time", 0);
@@ -419,6 +423,7 @@ export class MapSkyline {
       m.setColor3("silhouette", Color3.FromHexString(mixHex(NIGHT_SILHOUETTE, DAY_SILHOUETTE, t)));
       m.setFloat("lit", 1 - 0.7 * t);
       m.setFloat("day", t);
+      this.dusk?.applyNeon(m);
       m.setFloat("intensity", 1 - 0.55 * t);
     }
   }

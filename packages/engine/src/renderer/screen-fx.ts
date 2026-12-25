@@ -10,9 +10,11 @@ import { ExplosionFx } from "../effects/explosion-fx";
 import { MuzzleFx } from "../effects/muzzle-fx";
 import { createRain } from "../effects/rain";
 import { RainWeather } from "./rain-weather";
+import { duskEye } from "./dusk-roof";
 import { SkyHaze } from "./sky-haze";
 import { TrailMeshes } from "../effects/trail-meshes";
 import { TrailState } from "../effects/trails";
+import { duskRig } from "../npr/dusk-look";
 import { DISTRICT_PALETTES, PaletteBlend, districtAt, rigWithPalette } from "../npr/district-palette";
 import { Grading } from "../npr/grading";
 import { applyMsaa } from "../npr/msaa";
@@ -155,6 +157,8 @@ export class ScreenFx {
   constructor(private readonly deps: ScreenFxDeps) {
     const { stage, camera } = deps;
     const { scene } = stage;
+    // The dusk look (ADR-0143 P1b) stays off under roofs, and its failing lamps burn still by the places of remembrance.
+    Object.assign(deps.materials.dusk, duskEye());
     const tier = qualityTier(stage.options.quality);
     this.grading = new Grading(scene, camera.camera, { reference: stage.options.reference, sharpen: tier.sharpen, bloom: tier.bloom }, this.limiter);
     // After the grading pipeline, so the scanner drains the graded colour.
@@ -306,7 +310,11 @@ export class ScreenFx {
   private applyLook(): void {
     const { materials, atmosphere, farCity, signage } = this.deps;
     const p = this.palette.value;
-    const look = rigWithHaze(rigWithPalette(rigForDaylight(this.daylight), p, this.daylight), this.skyHaze.value, this.daylight);
+    const { dusk } = materials;
+    dusk.setLook(this.daylight, this.skyHaze.inside ? 1 : this.indoorFade.value);
+    dusk.district = p;
+    const hazy = rigWithHaze(rigWithPalette(rigForDaylight(this.daylight), p, this.daylight), this.skyHaze.value, this.daylight);
+    const look = dusk.on ? duskRig(hazy, dusk.day) : hazy;
     const scale = this.fogScale ?? this.deps.fogScale ?? 1;
     const rig = scale === 1 ? look : { ...look, fogDensity: look.fogDensity * scale };
     // Inside a closed hall its own light replaces the sky's on the materials (ADR-0082 §4; Alchemia's, 22.11); the sky and the signs keep the night's.
@@ -355,6 +363,7 @@ export class ScreenFx {
     this.deps.signage.setReduceFlashes(on);
     this.deps.farCity.setReduceFlashes(on);
     this.deps.atmosphere.reduceFlicker = on;
+    this.deps.materials.dusk.setReduceFlashes(on);
   }
 
   /**
@@ -429,6 +438,7 @@ export class ScreenFx {
   setIndoor(on: boolean): void {
     this.rainWeather.setIndoor(on);
     this.skyHaze.setIndoor(on);
+    if (this.deps.materials.dusk.on) this.applyLook();
   }
 
   /** Starts a frame: the flash budget moves on before anything asks it. */
@@ -448,6 +458,7 @@ export class ScreenFx {
     if (this.flash) this.flash.life -= dt;
     this.blastLit = lightFlash(materials, this.blasts.state.flash(), this.flash, this.blastLit);
     if (this.flash && this.flash.life <= 0) this.flash = null;
+    if (!reference && materials.dusk.update(dt, camera.camera.position)) this.applyLook();
     this.deps.atmosphere.update(dt, reference);
     this.deps.farCity.update(dt, camera.camera.position, reference);
     this.deps.signage.update(dt, reference);

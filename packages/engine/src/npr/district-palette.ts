@@ -22,6 +22,8 @@ export interface DistrictPalette {
   readonly highlights: Tone;
   /** Tint of the wet street and its standing water (ADR-0084), a multiplier near white. */
   readonly wet: string;
+  /** The two colours the neon tubes and the towers' lights lean to under the dusk look (ADR-0143 P1b). */
+  readonly neon: readonly [string, string];
 }
 
 export interface Tone {
@@ -41,6 +43,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 272, density: 40, saturation: 30 },
     highlights: { hue: 325, density: 18, saturation: 16 },
     wet: "#ece2f4",
+    neon: ["#ff4fa8", "#a06bff"],
   },
   // Stare Miasto: the old teal of the Czechówka in its pipes under the town, wet stone, cold cyan rims.
   kanal: {
@@ -52,6 +55,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 192, density: 36, saturation: 26 },
     highlights: { hue: 38, density: 12, saturation: 10 },
     wet: "#dcecef",
+    neon: ["#35e0ff", "#ffb45a"],
   },
   // Podzamcze: amber and red, the lanterns and grill smoke of the flea market and the Bazar.
   targ: {
@@ -63,6 +67,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 356, density: 36, saturation: 30 },
     highlights: { hue: 38, density: 34, saturation: 28 },
     wet: "#f4e6da",
+    neon: ["#ffa53a", "#ff4a4a"],
   },
   // Nabrzeże Bystrzycy: cold blue haze over the river, sodium-orange floodlights of Tessen's W-3.
   doki: {
@@ -74,6 +79,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 214, density: 46, saturation: 36 },
     highlights: { hue: 30, density: 40, saturation: 36 },
     wet: "#dde4f2",
+    neon: ["#ff9038", "#4fa8ff"],
   },
   // Dolina Czechówki, raw (ADR-0114 E5): Podzamcze's amber west of Lubartowska, dimmer, until its full card.
   czechowka: {
@@ -85,6 +91,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 356, density: 38, saturation: 28 },
     highlights: { hue: 38, density: 30, saturation: 24 },
     wet: "#f0e4da",
+    neon: ["#ffa53a", "#ff5f4a"],
   },
   // Podwale, raw (ADR-0114, after E5): Stare Miasto's cold cyan below its walls, dimmer, until its full card.
   podwale: {
@@ -96,6 +103,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 192, density: 34, saturation: 24 },
     highlights: { hue: 38, density: 10, saturation: 8 },
     wet: "#dcecef",
+    neon: ["#45d8f0", "#ffc070"],
   },
   // Niecała, raw (ADR-0114, after Podwale): Krakowskie's violet behind its back, dimmer, until its full card.
   niecala: {
@@ -107,6 +115,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 268, density: 36, saturation: 26 },
     highlights: { hue: 320, density: 12, saturation: 10 },
     wet: "#e4dff0",
+    neon: ["#e070d0", "#8f7bff"],
   },
   // Chopina, raw (ADR-0114, after Podwale): Krakowskie's warm amber, dimmer, until its full card.
   chopina: {
@@ -118,6 +127,7 @@ export const DISTRICT_PALETTES: Readonly<Record<DistrictId, DistrictPalette>> = 
     shadows: { hue: 20, density: 32, saturation: 22 },
     highlights: { hue: 38, density: 20, saturation: 16 },
     wet: "#ece2d8",
+    neon: ["#ffb457", "#ff6f6a"],
   },
 };
 
@@ -163,6 +173,7 @@ export const lerpPalette = (a: DistrictPalette, b: DistrictPalette, t: number): 
     shadows: lerpTone(a.shadows, b.shadows, k),
     highlights: lerpTone(a.highlights, b.highlights, k),
     wet: mixHex(a.wet, b.wet, k),
+    neon: [mixHex(a.neon[0], b.neon[0], k), mixHex(a.neon[1], b.neon[1], k)],
   };
 };
 

@@ -19,6 +19,8 @@ Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny
 
 **Każdy PR:** `npr-perf` w progu, złoty hash bez zmian, tyle samo ludzi i aut. Te migawki nie mają modeli postaci, więc etap 2 wymaga też 0c.
 
+**Wynik po etapach 1–4 (trzeci pomiar, 25.12, ADR-0079):** procesor 26,5 → 19,9 ms, klatka bez zmiany (29,5 → 30,6 ms), p95 gorsze (41 → 52). Procesor nie wyznacza już klatki, trzyma ją ekran albo karta. Tabela wyżej liczyła klatkę po procesorze, więc jej cele w milisekundach klatki nie obowiązują. Etap 5 nie wraca. Następny jest etap 0b.
+
 ## Etap 0. Pomiar (trzy PR)
 Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 

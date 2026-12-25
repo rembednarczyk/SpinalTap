@@ -31,7 +31,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
 | Etap | Zakres | Rozmiar | Zależy od |
 |---|---|---|---|
 | P1 | trzy zmiany za `?look=`, zrzuty przed i po dla użytkownika | M | nic |
-| P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek | M | P1 |
+| P1b | **mrok**: paleta i światło dzielnic (`npr/district-palette.ts`, `npr/lighting.ts`), udział zapalonych okien, kontur światła postaci; zrzuty nocą i w dzień w czterech dzielnicach, pomiar cieni i kontrastu sylwetek. Scalony w #2089 (25.12) za `?look=mrok`; domyślny dopiero, gdy P1d-2 odda ścianom barwę ze szkicu (decyzja użytkownika) | M | P1 |
 | P2 | włączenie P1 i P1b dla gracza po niezależnej ocenie, nowe migawki NPR, usunięcie starej ścieżki i parametru | M | P1, P1b |
 | P1c | **mokra ulica**: bruk i jezdnia odbijają witryny, szyldy i lampiony jak w wizji, z kołami światła lamp na wierzchu. Próba kilku dróg (odbicie liczone z płaszczyzny fasad, drugi przebieg sceny w niskiej rozdzielczości; własne odbicia w przestrzeni ekranu z głębi liczonej dla kreski, dopuszczone przez użytkownika 22.12, tylko `high` i `medium`; na telefon smugi witryn i szyldów) z kosztem | M | P1; pomiar na telefonie |
 | P1d | **farba, kolor, światło neonów i barwna mgła** według [karty wizji](../plany/karta-wizji.md): (1) filtr farby i krzywa koloru, (2) siatka barwnego światła z szyldów, lampionów i witryn na ścianach, bruku i w mgle; obejmuje P5 | L | P1b; przed P1c |
@@ -74,6 +74,16 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - Nadbudowa stoi za koroną frontu z P3a-2 i nie przecina jej (`test/superstructure-crown.test.ts` czyta trójkąty obu). Kurtyny neonów przed tymi domami mają co drugi pręt i kończą się 2 m dalej od korony.
   - Z 50 m wzdłuż ulicy rozpoznaje się tylko 2-3 z 9 nadbudów, bo zasłaniają je drzewa, neony i sąsiednie domy. Szkło serc w dzień jest brązowe: odbicie nieba wymaga zmiany shadera, więc zostaje do P3a-3.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
+- **Stan P1b (24.12), za `?look=mrok` i w `?look=full`:**
+  - Nocą ulica zachowuje 0,78 światła nieba, piętra, dachy i niebo nad głową ok. 0,3. Pule lamp są jaśniejsze i nieco ciaśniejsze, witryny świecą na ścianę. Poświata jest 1,7 razy jaśniejsza tylko w wąskim pasie za dachami, chmury mają połowę dzisiejszej jasności, a pod horyzontem nie ma jasnego pasa. Pali się 0,6 dzisiejszych okien, co trzecie z nich jest zasłonięte, a 6% ma słabo gasnącą lampę.
+  - Mokra ulica: kałuża bez lampy nie jest jaśniejsza niż bez mroku i ma barwę dzielnicy, a neony i lampy odbijają się w niej własnym kolorem.
+  - Postać ma kontur w barwie dzielnicy, bez dodawania bieli. Z bliska jest to wąski brzeg, od 4 do 14 m świeci sam obrys rysowany kreską, tylko przed ciemnym tłem. Ubranie zostaje w swoim kolorze.
+  - Światło trzymają zabytki (oświetlone z zewnątrz), drzwi i wnętrza. Drzwi i zabytki od 24 m mają też dzisiejszą, mocną kreskę, bo cienka kreska z P1 zabierała kontrast hełmowi Bramy i ościeżnicom. Przy miejscach pamięci i kultu żadna lampa nie miga i nie ma nowego neonu.
+  - Dzień jest pochmurny: słabsze niebo i słońce, przygaszone kolory, ciemne szyby.
+  - Cień poniżej 0,12 miał zajmować nocą 55–65% kadru. Mieszczą się Rynek, Kowalska i Cyrulicza, a przy klinice i na deptaku jest 51–53%, bo pół kadru to witryny. Ulica bloków i widoki z dachów są ciemniejsze (71–90%). Pomiary są w opisie PR.
+  - **Próg światła (24.12):** zamiast progu 8–12% kadru obowiązuje wymóg widocznych wysp światła na każdej ulicy. Powód: wzór sam nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%), a ulice bez neonów mają mało barwnych pikseli, choć lampa i plama pod nią są widoczne. W dziewięciu zmierzonych kadrach ulic światło zajmuje 1–17%. Najsłabsza wyspa jest na ulicy bloków, gdzie plama lampy na ziemi jest ledwo widoczna.
+  - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
+  - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.

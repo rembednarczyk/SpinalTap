@@ -83,13 +83,13 @@ export class CellBuilder {
   /** The facade frames and spans of a cell, its far and sign meshes, then its ground and water. */
   cell(cell: Cell): void {
     const { entries } = this.deps;
+    const { facades, dusk } = this.deps.materials.cityLook;
     const ids = [...cell.buildings].sort((a, b) => a - b);
     cell.frames = ids.flatMap((id) => {
       const e = entries.buildings.get(id);
-      return e ? [withLandmark(facadeFrame(entries.building(id, e), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt), e.landmark)] : [];
+      return e ? [withLandmark(facadeFrame(entries.building(id, e), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt), e.landmark, dusk)] : [];
     });
     cell.spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
-    const { facades } = this.deps.materials.cityLook;
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
     planFarSolids(far, cell.frames, facades);

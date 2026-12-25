@@ -213,6 +213,9 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
     float h = hash(vec2(c, seed * 53.0));
     light = ${SHOP_LIGHT};
   }
+#ifdef DUSK
+  else light *= homeDim(c, row, seed, dist);
+#endif
   vec2 in2 = at + s * deep;
   float open = min(min(in2.x - pane.x, pane.z - in2.x), min(in2.y - pane.y, pane.w - in2.y));
   // The reveal: the lintel's underside in shadow, one jamb darker than the other, the sill catching the light;
