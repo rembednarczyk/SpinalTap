@@ -249,8 +249,60 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(at({ ...rose }, 0.88, 2.0)).toBeLessThan(0.15);
   });
 
+  it("has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 92 cm on pickets 24 cm apart", () => {
+    const at = (more: Partial<PaneCode>, x: number, y: number, e = x, dist = 3) => luma(seen({ ...HOME, ...more }, [x, y], { eye: [e, y, dist] }));
+    const lit = at({}, 0.4, 0.9);
+    // From three metres off to the left, five away: the right jamb is 0.16 m × 3.7 / 5 deep in sight, and the frame before the glass.
+    expect(at({}, 0.65, 0.9, -3, 5)).toBeLessThan(lit * 0.6);
+    expect(at({}, 0.58, 0.9, -3, 5)).toBeGreaterThan(lit * 0.8);
+    for (const s of [-1, 1]) {
+      expect(at({}, s * (0.8 - 0.043), 0.9)).toBeLessThan(lit * 0.4);
+      expect(at({}, s * (0.8 - 0.06), 0.9)).toBeGreaterThan(lit * 0.8);
+      expect(at({ bars: 1 }, s * 0.018, 0.9)).toBeLessThan(lit * 0.4);
+      expect(at({ bars: 1 }, s * 0.03, 0.9)).toBeGreaterThan(lit * 0.8);
+    }
+    // The bar's far side from the left: its front is seen at 0.16 × slope, its flank 0.06 × slope before that.
+    const slope = 3 / 5;
+    const flank = (off: number) => at({ bars: 1 }, -0.16 * slope - 0.0225 - off * slope, 0.9, -3 - 0.16 * slope, 5);
+    expect(flank(0.045)).toBeLessThan(lit * 0.45);
+    expect(flank(0.085)).toBeGreaterThan(lit * 0.7);
+    for (const x of [-0.6, -0.12, 0.12, 0.36]) expect(at({ rail: true }, x, 0.5), `${x}`).toBeLessThan(at({}, x, 0.5) * 0.7);
+    for (const x of [-0.48, 0.24, 0.48, 0.19]) expect(at({ rail: true }, x, 0.5), `${x}`).toBeCloseTo(at({}, x, 0.5), 2);
+    expect(at({ rail: true }, 0.24, 0.92)).toBeLessThan(at({}, 0.24, 0.92) * 0.5);
+    for (const y of [0.86, 0.98]) expect(at({ rail: true }, 0.24, y)).toBeCloseTo(at({}, 0.24, y), 2);
+  });
+
+  it("has a capsule 1.7 m deep, a greenhouse 5.3 deep and 4.7 high, three tenths of the lamps by day, a hall's people a metre and a half apart", () => {
+    const light = [1, 1, 1];
+    /** A ray that goes a metre aside for a metre in, from `off` before the side wall. */
+    const capsule = (off: number) => glsl.call("capsuleRoom", [[4 - off, 0.75], [1, 0], [4, 2.2], light, 3, 0.002, 4]).value as number[];
+    const [side, back] = [capsule(1.6), capsule(1.8)];
+    expect(side[0]!).toBeLessThan(0.95);
+    expect(back).not.toEqual(side);
+    expect(far(capsule(1.3), side)).toBeLessThan(0.01);
+    expect(luma(back)).toBeGreaterThan(luma(side) + 0.03);
+    // Up into a greenhouse from a metre over its floor: steep, the ceiling's one tone; less steep, the back's.
+    const green = (slope: number) => glsl.call("greenRoom", [[3.1, 1], [0, slope], [9, PANE_LOOK.roof], light, 38, 5, 0.002, 4]).value as number[];
+    const vault = green(3);
+    expect(far(green(0.72), vault)).toBeLessThan(0.002);
+    expect(far(green(0.67), vault)).toBeGreaterThan(0.008);
+    // Far off by day a pane is a flat light: three tenths of its lamp over the sky's grey.
+    const r = 1.2 / HOME.high;
+    const flat = (0.03 + 0.14 * r * r) * 1.8 * 0.7 + (0.62 + 0.33 * r) * 0.3;
+    expect(seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 })[0]!).toBeCloseTo(flat, 2);
+    let people = 0;
+    for (let id = 0; id < 10; id++) for (let x = 0, was = 0; x < 45; x += 0.05) {
+      const now = (glsl.call("paneCrowd", [[x, 1.2], [0, 0], 1.7, id, 0.002]).value as number[])[0]! > 0.5 ? 1 : 0;
+      if (now > was) people++;
+      was = now;
+    }
+    // Thirty places in 45 m, eleven in twenty of them taken, ten rows.
+    expect(people).toBeGreaterThan(165 * 0.75);
+    expect(people).toBeLessThan(165 * 1.3);
+  });
+
   it("plates the walls: seams a metre and fifteen apart, a tone to a plate, and the plain wall's light on the whole", () => {
-    const [wide, high, seam] = PANE_LOOK.plate;
+    const [wide, high, seam] = [1.15, 1.7, 0.014];
     const k = (x: number, y: number, dist = 2): number => glsl.call("plated", [[x, y], dist]).value as number;
     const y = high * 10 + 0.8;
     for (const n of [2, 5, 9]) {

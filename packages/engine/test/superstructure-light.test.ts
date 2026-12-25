@@ -148,6 +148,19 @@ describe("the rooms the panes are told", () => {
     }
   });
 
+  it("go three quarters of a metre past a pane whose type says nothing of its room, the floor half a metre under it", () => {
+    const { solid } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
+    const slits = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.shaft);
+    expect(slits.length).toBeGreaterThan(6);
+    for (const f of slits) {
+      const t = told(f);
+      const half = Math.max(Math.abs(f.pts[1]![0] - f.pts[0]![0]), Math.abs(f.pts[1]![2] - f.pts[0]![2])) / 2;
+      expect(Math.abs(t.left - half - 0.75)).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+      expect(t.right).toBe(t.left);
+      expect(Math.abs(t.under - 0.5)).toBeLessThanOrEqual(PANE_STEP.under / 2 + 1e-6);
+    }
+  });
+
   it("are one bar behind an arcade's arches", () => {
     const { solid } = faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 6, bay: 2.9, depth: 8 }));
     const bar = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.bar);
