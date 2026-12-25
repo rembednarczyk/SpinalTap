@@ -159,9 +159,10 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
  * landed by a standing car), or creeping onto it slower, is on it without a blow, so the jolt of
  * the bump appearing under a standing car strikes nobody. A wheel stays on the body till it is a
  * margin farther off than it came on; off it, it may strike it again on another pass. A wheel over
- * a body on another floor of `ground` (G-1196) is not on it, as its springs feel no bump there.
+ * a body on another floor of `ground` (G-1196) is not on it, as its springs feel no bump there. `dt`: the car's own
+ * step (`carPace`).
  */
-export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[], ground: CarGround): void => {
+export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[], ground: CarGround, dt: number): void => {
   if (car.wheels.length === 0 || lying.length === 0) {
     delete car.under;
     return;
@@ -181,7 +182,7 @@ export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lyi
       const turn = cross(car.ang, m);
       const v = { x: car.vel.x + turn.x, z: car.vel.z + turn.z };
       const now = { x: car.pos.x + m.x, z: car.pos.z + m.z };
-      const before = { x: now.x - v.x * ctx.dt, z: now.z - v.z * ctx.dt };
+      const before = { x: now.x - v.x * dt, z: now.z - v.z * dt };
       // On it from within the bump's reach; off it only past a margin more (hysteresis: a wheel at the body's end does not strike twice).
       const on = was & (1 << i);
       if (betweenSegments(before, now, l.a, l.b) >= BUMP.radius + TYRE_HALF + (on ? RELEASE : 0)) continue;

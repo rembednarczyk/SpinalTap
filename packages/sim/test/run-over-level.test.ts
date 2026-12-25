@@ -93,7 +93,7 @@ describe("a wheel strikes the lying only on its own floor (G-1196)", () => {
     for (let i = 0; i < 120; i++) {
       const z = car.pos.z + 0.1;
       car.pos = { x: 0, y: h(0, z) + 0.6, z };
-      runOverLying(ctx, car, 1 as EntityId, lying, ground);
+      runOverLying(ctx, car, 1 as EntityId, lying, ground, ctx.dt);
     }
     return wheels.sort();
   };

@@ -8,6 +8,7 @@ import { stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
 import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
 import { driveCar, wake } from "../world/vehicle/step";
+import { carPace } from "../world/vehicle/car-pace";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
 import { HIT_SPEED, addDamage, takeHit } from "../world/vehicle/damage";
 import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, worldGround } from "../world/vehicle/world-car";
@@ -41,8 +42,9 @@ const struckVehicle = (ctx: SimContext, hit: TrafficHit, by: EntityId): boolean 
 /**
  * The cars with physics (ADR-0097 §2): after the movement (the player's body does not move while
  * she drives, `movementSystem` and `playerControlSystem` leave her be), before the traffic, which
- * sees the car where this step left it. Enter and leave with the interact key, when nothing else
- * holds the prompt; four substeps of 240 Hz for each car awake; the body against the city.
+ * sees the car where this step left it. The one she drives goes by the step's time, the others by the world's (`carPace`).
+ * Enter and leave with the interact key, when nothing else holds the prompt; four substeps of 240 Hz for each car awake;
+ * the body against the city.
  */
 export const createVehicleSystem = (): System => {
   const wheel = freshWheel();
@@ -74,13 +76,16 @@ export const createVehicleSystem = (): System => {
       const hers = ctx.session.driving;
       for (const e of cars) {
         const mine = e.id === ctx.session.driving;
+        // Hers goes by her time, every other by the world's, slowed with it (ADR-0136 stage 4a, G-1863).
+        const dt = ctx.dt * carPace(ctx, e.id);
         // Her assists while she drives it; a car left standing keeps all of them.
         e.car.assist = mine ? ctx.session.drivingAssist : (e.police?.assist ?? "full");
+        // Tessen's time to find her by it, a limit of the game's in her time, at its wheel or off it.
         runLocator(e.car, ctx.dt);
         // The lying on the road are bumps under its wheels (ADR-0118).
         const lying = lyingNear(ctx, e.car);
         // A patrol car on a call is driven by its driver's controls (ADR-0116 stage 5a); one left standing by nobody.
-        driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), ctx.dt);
+        driveCar(e.car, mine ? (ctx.session.carAct ? HELD : ctx.input) : (e.police?.input ?? null), bumpyGround(ground, lying), dt);
         catchFallen(ctx, e.car);
         const before = { ...e.car.vel };
         const wall = collideSolids(ctx, e.car);
@@ -95,7 +100,7 @@ export const createVehicleSystem = (): System => {
         // Hers into a car with a driver: vandalism before witnesses; a patrol car of Tessen's wrecked costs Tessen (ADR-0130 §6).
         if (mine) trafficCrashDeed(ctx, traffic, wreckedIt);
         collideBodies(ctx, e.car, e.id);
-        runOverLying(ctx, e.car, e.id, lying, ground);
+        runOverLying(ctx, e.car, e.id, lying, ground, dt);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const hard = Math.max(wall, e.car.hover?.hard ?? 0);
         // Another car with physics harder than the rest: its share of that crash (stage 6e).
@@ -126,8 +131,8 @@ export const createVehicleSystem = (): System => {
         }
         // The driver's door up while she gets in or out of it, down after (the picture only); a patrol car's both, by its crew's clips (ADR-0116 stage 5b2).
         const crew = e.police ? crewDoors(e.police) : null;
-        stepDoor(e.car, crew ? crew[0] : doorTarget(e.id === ctx.session.driving ? ctx.session.carAct : null), ctx.dt);
-        if (crew) stepDoor(e.car, crew[1], ctx.dt, true);
+        stepDoor(e.car, crew ? crew[0] : doorTarget(e.id === ctx.session.driving ? ctx.session.carAct : null), dt);
+        if (crew) stepDoor(e.car, crew[1], dt, true);
       }
       // Her on foot and the cars apart (G-1088), once each has driven.
       partPlayer(ctx, player, cars, stood);
