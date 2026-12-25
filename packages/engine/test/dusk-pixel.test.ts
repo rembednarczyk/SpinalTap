@@ -130,6 +130,19 @@ describe("a wall by the light in the dusk", () => {
     }
   });
 
+  it("keeps the edge of the sky's light down the street, which a character has painted instead", () => {
+    // Seen as the walls further down every street are: along them, and here half from the front.
+    const seen = (y: number, dot: number, moonlit: boolean, over: ToonPixel["with"] = {}) =>
+      255 * luma(pixel(["FACADE", DUSK], { ...wall(1, 0.05, y), duskNow: NIGHT, rimStrength: 0.08, rimColor: [0.56, 0.7, 0.79], baseColor: [0.4, 0.38, 0.4], sunDir: [0, 0, moonlit ? 1 : -1], cameraPosition: [0.05 + 12 * Math.sqrt(1 - dot * dot), y, 12 * dot], ...over }));
+    for (const y of [STREET, 5, HIGH]) for (const [moonlit, from, to] of [[true, 11, 17], [false, 3.5, 6.5]] as const) {
+      const edge = seen(y, 0.3, moonlit) - seen(y, 0.6, moonlit);
+      // 14 levels in the moonlight and 5 in the shade.
+      expect(edge).toBeGreaterThan(from);
+      expect(edge).toBeLessThan(to);
+      expect(seen(y, 0.3, moonlit, { rimStrength: 0 })).toBeCloseTo(seen(y, 0.6, moonlit), 0);
+    }
+  });
+
   /** The wall over fifteen metres of a house's front, on average, with the shops below (style 9) or homes (1). */
   const over = (style: number, y: number, dusk = NIGHT) => {
     const row = Array.from({ length: 30 }, (_, i) => luma(pixel(["FACADE", DUSK], { ...wall(style, i / 2, y), duskNow: dusk })));
@@ -171,6 +184,18 @@ describe("the panes in the dusk", () => {
     expect(moved).toBeGreaterThan(0);
     expect(moved).toBeLessThan(20);
     expect(rooms([1, 0, 0, 9])).toEqual(still);
+  });
+
+  it.each([["painted on them", []], ["behind them", [ROOMS]]] as const)("have no failing lamps from afar in the rooms %s", (_, how) => {
+    const moved = (dist: number) => {
+      const row = (at: number) => Array.from({ length: 300 }, (_, c) => { const x = c * 3 + 1.2; return luma(pixel(["FACADE", ...how, DUSK], { duskNow: [1, 0, 1, at], vUV: [x, 5.6], vUV2: wallMeta(3.2, 3, 1, 0.41), vWorldPos: [x, 5.6, 0], cameraPosition: [x, 5.6, dist] })); });
+      const [first, later] = [row(0.8), row(2.3)];
+      return first.filter((l, i) => Math.abs(l - later[i]!) > 0.004).length;
+    };
+    // Two or three homes of 300 from over the street; a pane is a pixel from 70 m, and a wall of them would sparkle.
+    expect(moved(30)).toBeGreaterThan(0);
+    expect(moved(30)).toBeLessThan(8);
+    expect(moved(70)).toBe(0);
   });
 });
 

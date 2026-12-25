@@ -914,6 +914,36 @@
    "testy": [
     "packages/engine/test/dusk-pixel.test.ts"
    ]
+  },
+  {
+   "nazwa": "obrzeże zabrane także ścianom",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "if (fill > 0.0) fres *= 1.0 - duskNow.x;",
+   "zamiana": "fres *= 1.0 - duskNow.x;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkania malowane: awaryjne lampy migają z daleka",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "litCol *= homeDim(c, row, seed, dist);",
+   "zamiana": "litCol *= homeDim(c, row, seed, 0.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokoje: awaryjne lampy migają z daleka",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "light *= homeDim(c, row, seed, dist);",
+   "zamiana": "light *= homeDim(c, row, seed, 0.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
   }
  ]
 }
