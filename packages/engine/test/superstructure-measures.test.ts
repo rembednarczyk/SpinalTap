@@ -65,6 +65,13 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     expect((at[2]! - at[1]!) / (at[3]! - at[0]!)).toBeCloseTo(0.42, 2);
   });
 
+  it("sill the overhang's windows six centimetres out of their wall, as far as the street allows", () => {
+    const h = built(houses().find(({ d }) => d.type === "nawis")!, "full");
+    const [wall, sill] = [extent(h, "wall")[5]!, extent(h, "sill")[5]!];
+    expect(sill - wall).toBeCloseTo(0.06, 6);
+    expect(sill).toBeLessThanOrEqual(0.95);
+  });
+
   it("let a tank grow no higher than 7.4 m, on legs as high as it takes, and no wider than 4.9", () => {
     const wide = (front: number): number => {
       const draw = (fr: SuperFrame): void => wodociag.draw(fr, superColors("wodociag", "#d7b289", "#ff7a2f", "#ffbe6a"), { rise: 9, bay: 2.9, depth: 8 });
