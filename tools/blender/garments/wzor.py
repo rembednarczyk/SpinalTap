@@ -19,6 +19,7 @@ import numpy as np  # noqa: E402
 import apron  # noqa: E402
 import drape  # noqa: E402
 import garmentbuild  # noqa: E402
+import garmentcheck  # noqa: E402
 import gcard  # noqa: E402
 import karta  # noqa: E402
 import pieces  # noqa: E402
@@ -28,6 +29,7 @@ BLENDER = os.environ.get('SEKI_BLENDER', '/usr/bin/blender')
 NAMES = ('skłon L', 'skłon P', 'chód L', 'chód P', 'bieg 1 L', 'bieg 1 P', 'bieg 2 L', 'bieg 2 P', 'bieg 3 L', 'bieg 3 P', 'klęk L', 'klęk P', 'siad', 'prosto')
 FINER = 2  # times each triangle of the sheet is cut in four for the simulation
 THREADS = 2  # fixed: with one number of threads Blender writes the same bytes again, with another a kneeling sheet lies up to 3 cm elsewhere
+CUTS = 2 ** FINER  # a triangle of the sheet is looked at in as many places as the simulated one has triangles there
 GAP, STILL = 5, 60  # frames between two parts of the way into a step, and frames to come to rest
 
 
@@ -45,21 +47,33 @@ def finer(t, *rows):
     return cut, *(np.concatenate([x, x[edges].mean(1)]) for x in rows)
 
 
-def simulated(sheet, who, card, step, threads=THREADS):
-    """(where the sheet's own points lie, the whole finer sheet, the triangles that hang free, the furthest way of a point in the last frame) of a step."""
-    p, t, w, free = sheet
-    count = len(p)
-    for _ in range(FINER):
-        t, p, w, free = finer(t, p, w, free)
-    poses = [drape.bones(who.s.at, who.names, step, k / drape.STAGES) for k in range(drape.STAGES + 1)]
+def hanging(t, free):
+    """Which triangles are not wholly held: those that pass from the belt to the free sheet hang too, and cut into the thighs first."""
+    return (free[t] > 0).any(1)
+
+
+def blender(given, threads=THREADS):
+    """(the points of the sheet at rest, how far each went in the last frame) for what `clothsim.py` reads."""
     with tempfile.TemporaryDirectory() as tmp:
         source, target = os.path.join(tmp, 'we.npz'), os.path.join(tmp, 'wy.npz')
-        np.savez(source, sheet=[drape.moved(p, w, x)[0] for x in poses], sheet_t=t, held=1 - free, gap=GAP, still=STILL, body=[drape.moved(who.legs, who.cut.trousers_w, x)[0] for x in poses], body_t=who.legs_t, **settings(card))
+        np.savez(source, **given)
         done = subprocess.run([BLENDER, '-b', '--factory-startup', '-t', str(threads), '--python-exit-code', '1', '--python', os.path.join(HERE, 'clothsim.py'), '--', source, target], capture_output=True, text=True)
         if done.returncode or not os.path.exists(target):
             raise RuntimeError(f'Blender: {(done.stdout + done.stderr)[-2000:]}')
         out = np.load(target)
-        return out['p'][:count], out['p'], t[(free[t] == 1).all(1)], float(out['went'].max())
+        return out['p'], out['went']
+
+
+def simulated(sheet, who, card, step):
+    """(where the sheet's own points lie, the whole finer sheet, its triangles that hang, the furthest way of a point in the last frame) of a step."""
+    p, t, w, free = sheet
+    count, hangs = len(p), np.tile(hanging(t, free), 4 ** FINER)  # `finer` puts the four parts one after another
+    for _ in range(FINER):
+        t, p, w, free = finer(t, p, w, free)
+    poses = [drape.bones(who.s.at, who.names, step, k / drape.STAGES) for k in range(drape.STAGES + 1)]
+    lies, went = blender({'sheet': [drape.moved(p, w, x)[0] for x in poses], 'sheet_t': t, 'held': 1 - free, 'gap': GAP, 'still': STILL,
+                          'body': [drape.moved(who.legs, who.cut.trousers_w, x)[0] for x in poses], 'body_t': who.legs_t, **settings(card)})
+    return lies[:count], lies, t[hangs], float(went.max())
 
 
 def worn(path, base):
@@ -73,18 +87,22 @@ def worn(path, base):
     return who, apron.laid(who, who.card, own, pieces.Pod(apron.lying_under(under))), own['tkanina']
 
 
-def sunk(who, step, p, t):
-    """Square centimetres of the hanging part of a sheet, triangles `t`, that lie inside the trousers in a step."""
-    body = drape.moved(who.legs, who.cut.trousers_w, drape.bones(who.s.at, who.names, step))[0]
-    far = drape.over(p[t].mean(1), body, who.legs_t)[4]
-    area = np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1) / 2
-    return float(area[(far < 0) & (far > -drape.DEEP)].sum() * 1e4)
+def sunk(who, step, p, t, cuts):
+    """Square centimetres of a sheet's triangles `t` that lie inside the trousers in a step."""
+    return garmentcheck.within(p, t, drape.moved(who.legs, who.cut.trousers_w, drape.bones(who.s.at, who.names, step))[0], who.legs_t, cuts)
+
+
+def apart(x, own, free, hem):
+    """Centimetres from the points of the simulated sheet `own` to the same points of the sheet `x`: of half of them, of 95% and of the furthest, and how much
+    higher the hem of `x` lies. Only what hangs wholly free counts: a point held at the belt is near however the sheet hangs."""
+    off = np.linalg.norm(x - own, axis=1)[free == 1] * 100
+    return {'polowa': float(np.median(off)), 'p95': float(np.percentile(off, 95)), 'najwiecej': float(off.max()), 'rabek': float(((x - own)[hem, 1] * 100).mean())}
 
 
 def compared(who, sheet, card, steps):
-    """[{the step's numbers}] and [{the places of the three sheets}]; centimetres between a point of one sheet and the same point of the simulated one."""
+    """[{the step's numbers}] and [{the places of the three sheets}], and the triangles that hang of the simulated one."""
     p, t, w, free = sheet
-    loose = t[(free[t] == 1).all(1)]
+    hangs = t[hanging(t, free)]
     learnt = apron.taught(who, sheet, card)
     under, hem = (who.legs, who.legs_t, who.cut.trousers_w), np.arange(apron.face()).reshape(apron.BIB)[-1]
     made = [simulated(sheet, who, card, drape.STEPS[k]) for k in steps]
@@ -93,10 +111,9 @@ def compared(who, sheet, card, steps):
         step = drape.STEPS[k]
         near = {'opadanie': drape.hung(p, t, w, free, under, who.s.at, who.names, step, card['luz_w_ruchu_mm'] / 1000, drape.sukno(card)),
                 'plik': drape.moved(*learnt, drape.bones(who.s.at, who.names, step))[0]}
-        row = {'krok': NAMES[k], 'ruch_mm': went * 1000, 'wzor_w_spodniach_cm2': sunk(who, step, fine, fine_t)}
+        row = {'krok': NAMES[k], 'ruch_mm': went * 1000, 'wzor_w_spodniach_cm2': sunk(who, step, fine, fine_t, 1)}
         for name, x in near.items():
-            off = np.linalg.norm(x - own, axis=1)[free > 0] * 100
-            row[name] = {'polowa': float(np.median(off)), 'p95': float(np.percentile(off, 95)), 'najwiecej': float(off.max()), 'rabek': float(((x - own)[hem, 1] * 100).mean()), 'w_spodniach_cm2': sunk(who, step, x, loose)}
+            row[name] = {**apart(x, own, free, hem), 'w_spodniach_cm2': sunk(who, step, x, hangs, CUTS)}
         rows.append(row)
         places.append({'krok': NAMES[k], 'wzor': fine, **near})
     return rows, places, fine_t
@@ -114,7 +131,7 @@ def main():
     for r in rows:
         print(f"{r['krok']:9} wzór: ruch {r['ruch_mm']:.2f} mm, w spodniach {r['wzor_w_spodniach_cm2']:.1f} cm2; " + '; '.join(
             f"{k}: połowa {v['polowa']:.1f}, 95% {v['p95']:.1f}, najwięcej {v['najwiecej']:.1f}, rąbek {v['rabek']:+.1f} cm, w spodniach {v['w_spodniach_cm2']:.1f} cm2" for k, v in r.items() if isinstance(v, dict)))
-    np.savez(a.out, t=sheet[1][(sheet[3][sheet[1]] == 1).all(1)], fine_t=fine_t, legs_t=who.legs_t, **{f"{x['krok']}/{k}": v for x in places for k, v in x.items() if k != 'krok'},
+    np.savez(a.out, t=sheet[1][hanging(sheet[1], sheet[3])], fine_t=fine_t, legs_t=who.legs_t, **{f"{x['krok']}/{k}": v for x in places for k, v in x.items() if k != 'krok'},
              **{f"{x['krok']}/spodnie": drape.moved(who.legs, who.cut.trousers_w, drape.bones(who.s.at, who.names, drape.STEPS[NAMES.index(x['krok'])]))[0] for x in places})
 
 

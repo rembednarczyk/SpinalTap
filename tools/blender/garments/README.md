@@ -10,13 +10,13 @@ python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm �
 python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
 python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
 python3 -I tools/blender/garments/wzor.py --card … --baza glowa.vrm --out wzor.npz [--kroki 0,9,12]   # Blender 4.0, ok. 1 min na krok
-python3 -I tools/blender/garments/test/test_wzor.py [Settings|Hanging]   # Settings bez Blendera
+python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Hanging|Stride|Kneel]   # dwie pierwsze klasy bez Blendera; Hanging, Stride i Kneel po 2–3 min
 ```
 
 ## Karty
 
 - **Materiał** `materials/<klucz>.json` (E3f): bawełna, dżins, płótno, skóra, guma, wełna płaszczowa. `grubosc_mm` jednej warstwy, `ciezar_g_m2`, `zgiecie_uNm` (sztywność na zgięciu), `tarcie` (współczynnik), `luz_mm` od warstwy pod spodem, `luz_w_ruchu_mm` (tyle płachta trzyma się od nóg w ruchu) i `brzeg_mm`: jak grubo rysuje się brzeg wszyty, cięty, złożony i podwinięty. Brzegu, którego tkanina nie ma, nie da się uszyć. Ubranie wskazuje materiał polem `tkanina`, a element może mieć własny (pasek spodni jest ze skóry).
-- **Element** `elements/<klucz>.json`: część ciała, rodzaj (jak się go szyje), krój w milimetrach, brzeg, szew (`sciegi_mm`: odległość ściegu od brzegu), rola koloru i materiał `Tops` albo `Bottoms`. Grubość bierze z materiału według brzegu, a własną ma tylko metal (klamra). Własny `luz_mm` mają tylko elementy naszyte na tkaninie; przód, plecy, rękaw i nogawki wiszą z luzem materiału. W koszuli i spodniach ta liczba jest na razie opisem: ich kształt daje `basewear.ROOM` i krój spodni, a luz materiału czyta dopiero fartuch. Dziesięć elementów: przód, plecy, rękaw, mankiet, kołnierz, kieszeń, listwa, pasek, klamra, nogawki.
+- **Element** `elements/<klucz>.json`: część ciała, rodzaj (jak się go szyje), krój w milimetrach, brzeg, szew (`sciegi_mm`: odległość ściegu od brzegu), rola koloru i materiał `Tops` albo `Bottoms`. Grubość bierze z materiału według brzegu, a własną ma tylko metal (klamra). Własny `luz_mm` mają tylko elementy naszyte na tkaninie; przód, plecy, rękaw i nogawki wiszą z luzem materiału. W koszuli i spodniach ta liczba jest na razie opisem: ich kształt daje `basewear.ROOM` i krój spodni, a luz materiału czyta dopiero fartuch. Luz bawełny i `basewear.ROOM` muszą być równe; pilnuje tego `test_gcard.py`. `grubosc_mm` tkaniny służy tylko jako dolna granica grubości brzegów, a ciężar, zgięcie i tarcie bawełny i dżinsu nie zmieniają jeszcze żadnego ubrania, bo opada tylko płócienna płachta fartucha. Dziesięć elementów: przód, plecy, rękaw, mankiet, kołnierz, kieszeń, listwa, pasek, klamra, nogawki.
 - **Ubranie** `garments/<klucz>.json`: miejsce w ekwipunku (`glowa`, `tors`, `nogi`), numer warstwy, elementy z własnymi zmianami, połączenia (`szew`, `zakladka`, `zapiecie`), kolory ról i limit trójkątów. Kolory z tego pliku są barwą biblioteczną dla każdego ciała. Strój Moriego bierze je bez zmian (decyzja użytkownika 24.12: jaśniejsza koszula i spodnie jaśniejsze o jeden stopień), a jego `paleta` ma te same wartości; pilnuje tego `test_gcard.py`.
 - **Postać** może zmienić krój elementu u siebie: `postac.ubranie.kroj` w `karta.json`, klucz `<ubranie>.<element>` (Mori: `koszula.kolnierz` z fasonem `mori`, czyli kołnierz z E3b).
 
@@ -44,19 +44,21 @@ python3 -I tools/blender/garments/test/test_wzor.py [Settings|Hanging]   # Setti
 
 ## Wzór z symulacji (`wzor.py`, `clothsim.py`)
 
-Ta sama płachta w tych samych czternastu krokach wisi jako tkanina w Blenderze, z ciężarem, zgięciem, tarciem i luzem z karty materiału (`wzor.settings`; krzywe przechodzą przy ustawieniach bawełny, dżinsu i skóry z samego Blendera). Obok stoi opadanie z `drape.py` i płachta z pliku, a miara to odległość tych samych punktów.
+Ta sama płachta w tych samych czternastu krokach wisi jako tkanina w Blenderze, z ciężarem, zgięciem, tarciem i luzem z karty materiału (`wzor.settings`; krzywe przechodzą przy ustawieniach bawełny, dżinsu i skóry z samego Blendera). Obok stoi opadanie z `drape.py` i płachta z pliku, a miara to odległość tych samych punktów i pole wewnątrz spodni. Do odległości liczą się punkty wolne w całości (104 ze 130 pod paskiem), bo punkt trzymany przy pasku jest blisko niezależnie od tego, jak płachta wisi. Pole liczy się z każdego trójkąta, który nie jest trzymany w całości, w 16 miejscach trójkąta i tym samym pytaniem co `garmentcheck.within` (czy spodnie otaczają miejsce z więcej niż połowy stron): płachta wchodzi w uda najpierw w pasie tuż pod paskiem.
 
 - Blender powtarza wynik co do bajta przy tej samej liczbie wątków (`THREADS`), a przy innej płachta w klęku leży do 3 cm inaczej. Dlatego wzór służy tylko do miary i żadna jego liczba nie trafia do pliku postaci.
-- Zmierzone na Morim, centymetry od wzoru (połowa punktów / najdalszy punkt):
+- Zmierzone na Morim: centymetry od wzoru (połowa punktów / najdalszy punkt) i centymetry kwadratowe wewnątrz spodni. Sam wzór ma w każdym kroku 0 cm².
 
-| krok | opadanie w `drape.py` | płachta z pliku |
-|---|---|---|
-| skłon | 1,9 / 4,7 | 3,0 / 7,3 |
-| chód | 1,6–2,3 / 9,1 | 3,7–4,1 / 21,0 |
-| bieg | 1,2–2,5 / 10,7 | 3,0–4,5 / 26,1 |
-| klęk | 4,5–4,9 / 15,4 | 6,2–6,4 / 36,1 |
-| siad | 1,5 / 4,5 | 3,1 / 8,1 |
-| prosto | 3,9 / 5,7 | 1,4 / 2,8 |
+| krok | opadanie w `drape.py` | w spodniach | płachta z pliku | w spodniach |
+|---|---|---|---|---|
+| skłon | 2,1 / 4,7 | 0 | 3,2–3,3 / 7,3 | 0 |
+| chód | 1,9–3,0 / 9,1 | 0 | 4,7–4,8 / 21,0 | 0 |
+| bieg | 1,5–3,1 / 10,7 | 0 | 3,3–5,4 / 26,1 | 0 |
+| klęk lewy | 5,1 / 13,6 | 23 | 7,2 / 36,1 | 0 |
+| klęk prawy | 5,4 / 15,4 | 108 | 8,4 / 28,9 | 0 |
+| siad | 1,5 / 4,5 | 7 | 3,5 / 8,1 | 0 |
+| prosto | 4,3 / 5,7 | 0 | 1,5 / 2,8 | 0 |
 
+- **Cel nauki nie jest czysty.** Opadanie wchodzi w spodnie tuż pod paskiem: w klęku na 23 i 108 cm², w siadzie na 7. Płachta z pliku tam nie wchodzi, bo nauka osobno karze wejście w spodnie (`OUT`). Kto uczy się z opadania czegoś innego (łańcuszki), musi to uwzględnić.
 - Co z tego wynika: opadanie w `drape.py` rozciąga płótno (wyprostowany rąbek o 4,9 cm niżej niż wzór), ale kształt w wykroku ma podobny. Płachta z pliku w wykroku idzie rogiem za każdą nogą osobno, a tkanina wisi między nimi skosem od uda do uda: stąd 21–36 cm różnicy na rogu i schodek rąbka. Jednym zestawem wag tego się nie da zmniejszyć; to zadanie łańcuszków.
 - W prawym klęku wzór po 60 klatkach jeszcze się zsuwa (17 mm na klatkę), w pozostałych krokach stoi (do 4 mm).

@@ -280,12 +280,18 @@ def sheet(body):
 
 
 def inside(body, bones):
-    """The cm2 of an apron's sheet that lie within the trousers, whichever way one looks: a place is in them when they stand round more than half of it."""
-    p, lid, legs = body.posed(bones)[0], body.t[sheet(body)], body.t[body.piece == 'nogawki']
+    """The cm2 of an apron's sheet that lie within the trousers, whichever way one looks."""
+    p = body.posed(bones)[0]
+    return within(p, body.t[sheet(body)], p, body.t[body.piece == 'nogawki'])
+
+
+def within(q, lid, p, legs, cuts=3):
+    """The cm2 of a sheet (points, triangles) that lie within a body (points, triangles): a place is in it when the body stands round more than half of it.
+    `cuts`: each triangle is looked at in the middles of its cuts * cuts equal parts."""
     if not len(lid):
         return 0.0
-    x = p[lid]
-    share = np.array([(i + 1 / 3, j + 1 / 3) for i in range(3) for j in range(3 - i)]) / 3  # nine places of a triangle
+    x = q[lid]
+    share = np.array([(i + k / 3, j + k / 3) for k in (1, 2) for i in range(cuts) for j in range(cuts + 1 - k - i)]) / cuts
     spots = (x[:, None, 0] + share[None, :, :1] * (x[:, None, 1] - x[:, None, 0]) + share[None, :, 1:] * (x[:, None, 2] - x[:, None, 0])).reshape(-1, 3)
     round_ = np.zeros(len(spots))
     for i in range(0, len(spots), 500):  # the solid angle of each triangle (Van Oosterom and Strackee)
