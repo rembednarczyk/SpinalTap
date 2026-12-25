@@ -35,3 +35,9 @@ Kolejność: 0, potem C (wizja działała tą drogą), A i B tylko gdy C nie wys
 
 ## Kolizje
 P1 i P3a-3 (npr/toon-city.ts), P1b (światło i paleta), ADR-0142 (cieniowanie postaci). Nie zmieniaj ich plików poza wspólnym shaderem gruntu.
+
+## Uzupełnienie 25.12 (oddanie)
+Worktree: /home/user/SpinalTap/.claude/worktrees/mokro, gałąź feat/adr0143-p1c-mokro, z origin/main po scaleniu P1b i P1d-1; najpierw `pnpm install --offline --frozen-lockfile`. Wszystko za wartością `mokro` w ?look=. P1b zmienił kałuże i chmury (npr/dusk-look.ts, npr/toon-wet-ground.ts): kałuże nie mogą wrócić do szarobiałych plam, sprawdź to liczbą z opisu PR P1b.
+Równolegle może iść P1d-2 (worktree swiatlo: światło neonów na bruku, ten sam shader gruntu): odbicia trzymaj w osobnym pliku, a w shaderze gruntu dodaj jedno wywołanie; w raporcie napisz, jakie linie wspólnych plików ruszasz.
+Postacie: wygląd bez zmian (użytkownik, 24.12); odbicie postaci w kałuży wolno, malowanie po postaci nie.
+Opis PR: S/pr-p1c.md (bez linii z tytułem, stopka jak w S/pr-g2011.md albo S/pr-0136-e4a.md). Mutacje: docs/mutacje/adr0143-p1c.json, progi w obie strony. ADR-0084: dopisz, że P1c zastępuje 2a, 2b i 2c.

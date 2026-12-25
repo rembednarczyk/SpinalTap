@@ -1,4 +1,4 @@
 - fix/g2011-dlonie: d5abfd82a9d6b822582d0df0833d3ddfbda3d54e, 606859 B, odtworzenie: git fetch <plik> fix/g2011-dlonie:fix/g2011-dlonie
-- feat/adr0132-e3f-materialy: 970fcab74f1088d5629d7956ae243638a9df716c, 26247 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
-- feat/adr0143-p1b-mrok: 4f87358f5b34f3b9531dcf4b9242502bf26a9f3a, 92893 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
-- fix/g1863-czas-aut: 95cc4ab172e9832ab76d6407217881702c9fffe1, 31643 B, odtworzenie: git fetch <plik> fix/g1863-czas-aut:fix/g1863-czas-aut
+- feat/adr0132-e3f-materialy: a81a06ad64489a6f5350787fbb95fa709d602159, 33980 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
+- feat/adr0143-p1b-mrok: 4f87358f5b34f3b9531dcf4b9242502bf26a9f3a, 93361 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- fix/g1863-czas-aut: 254bad877f754be78f073556f15893f6d0c56ac1, 32035 B, odtworzenie: git fetch <plik> fix/g1863-czas-aut:fix/g1863-czas-aut
