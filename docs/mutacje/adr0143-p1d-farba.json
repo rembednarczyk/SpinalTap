@@ -1011,7 +1011,7 @@
    "nazwa": "światło w powietrzu 3.5 w dół",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
    "tekst": "float airy = step(3.5, kind) * step(kind, 4.5) + step(7.5, kind) * step(kind, 9.5) + step(14.5, kind);",
-   "zamiana": "float airy = step(2.5, kind) * step(kind, 4.5) + step(7.5, kind) * step(kind, 9.5) + step(14.5, kind);",
+   "zamiana": "float airy = step(1.5, kind) * step(kind, 4.5) + step(7.5, kind) * step(kind, 9.5) + step(14.5, kind);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/light-mark.test.ts"

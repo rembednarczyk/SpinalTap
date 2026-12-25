@@ -77,12 +77,15 @@ describe("what the paint is told", () => {
     expect(set.has("depthSampler")).toBe(quality !== "low");
   });
 
-  it("leaves the marks for the ink alone: where none follows, the picture it hands on is solid", () => {
-    const alpha = (look: RendererOptions["look"], quality: RenderQuality) => {
+  it("leaves the marks for the ink alone, or hands on a solid picture, and asks for a depth only where there is one", () => {
+    const program = (look: RendererOptions["look"], quality: RenderQuality) => {
       made(look, quality);
-      return /gl_FragColor = vec4\(color, (.+)\);/.exec(ShaderStore.ShadersStore["sekiPaintFragmentShader"]!)![1];
+      const text = ShaderStore.ShadersStore["sekiPaintFragmentShader"]!;
+      return [/gl_FragColor = vec4\(color, (.+)\);/.exec(text)![1], text.includes("depthSampler")];
     };
-    expect([alpha(FULL, "medium"), alpha(PAINT_ONLY, "medium"), alpha(FULL, "low")]).toEqual(["base.a", "1.0", "1.0"]);
+    expect(program(FULL, "medium")).toEqual(["base.a", true]);
+    expect(program(PAINT_ONLY, "medium")).toEqual(["1.0", true]);
+    expect(program(FULL, "low")).toEqual(["1.0", false]);
   });
 
   it("the scanner takes the paint off as it comes on", () => {
