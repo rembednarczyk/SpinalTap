@@ -15,6 +15,10 @@ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 const E = (k: string, d: number): number => +(process.env[k] ?? d);
 /** Turning one point out may turn another in: the arm is gone over this often. */
 const SWEEPS = 3;
+/** An arm that does not hang keeps this much more room (m): a loose sleeve on it lies any way round. */
+const TOUCH = { hand: E("TH", 0.005), fore: E("TF", 0.018) } as const;
+/** An arm turns out by no more at a time (radians), and no faster (radians a second). */
+const [MOST_TURN, FASTEST] = [0.5, E("FAST", 6)];
 /** Slower than this (m/s) it stands, more so the slower. */
 const STANDING = 0.6;
 /** How fast an arm that comes free or is taken goes over (per second). */
@@ -25,13 +29,14 @@ const [OUT, BACK] = [E("ATAK", 40), E("WROC", 4)];
 /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off. */
 const ROOM = { fore: E("ROOMA", 0.003), hand: E("ROOMH", 0.014) } as const;
 /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
-const [LEAST_OUT, MOST_OUT, MOST_BACK] = [E("LEAST", 0.05), 0.4, E("MOSTB", 0.22)];
+const [LEAST_OUT, MOST_OUT, MOST_BACK] = [E("LEAST", 0.05), 0.4, E("MOSTB", 0.25)];
 /** Steps towards where it hangs in a frame, and for an arm first seen. */
 const [STEPS, FIRST_STEPS] = [E("STEPS", 2), 12];
 /** An arm hangs from here to here on: how far down its way from the shoulder to the fingertips goes. */
 const HANGS = { from: 0.6, full: 0.85 } as const;
 
-const [own, bent, held, turn] = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
+const [own, bent, held, turn, whole, folded] = [new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion(), new Quaternion()];
+const ORIGIN = Vector3.Zero();
 const [elbow, wrist, tip, way, at, away, axis] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
 const SPOTS = HAND_SPOTS + 4;
 const spots: ArmSpot[] = [];
@@ -47,7 +52,7 @@ const [LEG_FROM, LEG_FULL] = [-0.03, 0.08];
 const OVER_JOINT = 3;
 /** Each thigh's turn undone, and the mean of the two undone: a skirt goes with both, trousers each with its own. */
 const [left, right, both] = [new Quaternion(), new Quaternion(), new Quaternion()];
-const [leg, other, joint, spare, back] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Quaternion()];
+const [leg, other, joint, spare, back, shin] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Quaternion(), new Quaternion()];
 
 const readTurn = (n: CharacterRig["armL"], out: Quaternion): Quaternion =>
   n.rotationQuaternion ? out.copyFrom(n.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(n.rotation.x, n.rotation.y, n.rotation.z, out);
@@ -110,8 +115,36 @@ const bySkirt = (room: BodyRoom, rig: CharacterRig, p: Vector3, side: 0 | 1, hip
   return d + (t === 1 ? OVER_JOINT * Math.max(0, hipY - y) : 0);
 };
 
+/** A thigh and a shin under the cloth, this thick at their upper end and at their lower (m); the knee so far down the leg. */
+const [THIGH, SHIN, KNEE] = [[E("TH0", 0.08), E("TH1", 0.06)], [E("SH0", 0.06), E("SH1", 0.045)], 0.5] as const;
+
+/** Less than `best`: how far the point is from a limb down from the joint at `at` as turned by `q` (`undo` undoes it); the way out of it. */
+const byLimb = ([top, end]: readonly [number, number], long: number, undo: Quaternion, best: number, out: Vector3): number => {
+  leg.rotateByQuaternionToRef(undo, leg);
+  const down = Math.min(1, Math.max(0, -leg.y / long));
+  other.set(leg.x, leg.y + down * long, leg.z);
+  const d = other.length() - (top + (end - top) * down);
+  if (d < best) other.rotateByQuaternionToRef(back.copyFrom(undo).conjugateInPlace(), out);
+  return Math.min(best, d);
+};
+
+/** The nearer of `best` and the side's own leg, bent up to the arm: a lifted thigh in a skirt, and a shin under anything. */
+const byBentLeg = (rig: CharacterRig, p: Vector3, side: 0 | 1, hipY: number, size: number, best: number, out: Vector3): number => {
+  const [thigh, knee, undo] = side === 0 ? [rig.legL, rig.kneeL, left] : [rig.legR, rig.kneeR, right];
+  const long = (rig.hips ?? thigh.position.y) * size * KNEE;
+  leg.set(p.x - thigh.position.x, hipY - p.y, p.z);
+  let near = best;
+  if (rig.skirt) near = byLimb(THIGH, long, undo, near, out);
+  else leg.rotateByQuaternionToRef(undo, leg);
+  leg.y += long;
+  readTurn(knee, shin).conjugateInPlace();
+  const by = byLimb(SHIN, long, shin, near, spare);
+  if (by < near) spare.rotateByQuaternionToRef(back.copyFrom(undo).conjugateInPlace(), out);
+  return by;
+};
+
 /** How far a point of the arm (from the shoulders' middle: aside, down, ahead) is from the body as it stands now, and the way out of it (up is up). */
-export const distanceOf = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number => {
+const byCloth = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number => {
   // Of the trunk; under the hips, of the skirt.
   const t = Math.min(1, Math.max(0, (p.y - hipY - LEG_FROM) / (LEG_FULL - LEG_FROM)));
   if (rig.skirt) {
@@ -133,10 +166,27 @@ export const distanceOf = (room: BodyRoom, rig: CharacterRig, hipY: number, side
   return alone;
 };
 
+/** As `byCloth`, and from the legs themselves. */
+export const distanceOf = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number =>
+  byBentLeg(rig, p, side, hipY, room.arm.upper / rig.reach!.upper, byCloth(room, rig, hipY, side, p, out), out);
+
+const eased = (t: number): number => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
+
+/** The cloth in the folds of the hip: from a thigh lifted so far (radians), so much more all told (m). */
+const FOLDS = { from: 0.85, over: 0.5, by: E("FOLDS", 0.015) } as const;
+const foldsOf = (side: 0 | 1): number => {
+  const { x, z } = side === 0 ? left : right;
+  return FOLDS.by * eased((Math.acos(Math.max(-1, 1 - 2 * (x * x + z * z))) - FOLDS.from) / FOLDS.over);
+};
+
 /** What the arms show: how far each is free, how it is turned out of the body, how far out it hangs and its forearm back in (radians). */
 interface Shown {
   readonly free: [number, number];
   readonly turn: readonly [Quaternion, Quaternion];
+  readonly fold: readonly [Quaternion, Quaternion];
   readonly out: [number, number];
   readonly back: [number, number];
   fresh: boolean;
@@ -153,6 +203,8 @@ interface Side {
   readonly build: number;
   readonly down: number;
   readonly ahead: number;
+  /** How much room the cloth takes that a thigh lifted high folds and pushes out (m). */
+  readonly folds: number;
   /** Its hand's spots as the fingers are now. */
   readonly hand: readonly ArmSpot[];
 }
@@ -181,11 +233,6 @@ const lackOf = ({ rig, room, hipY, side, sign, build, down, ahead }: Side, p: Ve
   return thick - distanceOf(room, rig, hipY, side, at, away) * build;
 };
 
-const eased = (t: number): number => {
-  const c = Math.min(1, Math.max(0, t));
-  return c * c * (3 - 2 * c);
-};
-
 /** The turn the spots `from` .. `to` of the arm hung plumb still lack, held `out` and its forearm `inward` again: about the shoulder, or about the elbow. */
 const lacking = (s: Side, out: number, inward: number, from: number, to: number, aboutElbow: boolean): number => {
   const { room, sign } = s;
@@ -196,7 +243,7 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
     const p = plumb[i]!;
     const [x, y] = [p.x - elbow.x, p.y - elbow.y];
     way.set(ex + x * cf - y * nf, ey + x * nf + y * cf, p.z);
-    const lack = lackOf(s, way, thickOf(room, i) + (i < HAND_SPOTS ? ROOM.hand : ROOM.fore));
+    const lack = lackOf(s, way, thickOf(room, i) + (i < HAND_SPOTS ? ROOM.hand + s.folds : ROOM.fore));
     // Aside only: past the edge of the body before it or behind it, a turn by more.
     const across = Math.max(0.35, (sign * away.x) / (away.length() || 1));
     if (process.env.DBG) ((globalThis as any).__dbg ??= ["", ""])[s.side] += `\n    ${from}-${to} out ${out.toFixed(3)} in ${inward.toFixed(3)} spot ${i} x ${(sign * way.x).toFixed(3)} y ${(-way.y).toFixed(3)} z ${way.z.toFixed(3)} brak ${lack.toFixed(3)} kier ${away.x.toFixed(1)},${away.y.toFixed(1)},${away.z.toFixed(1)}`;
@@ -209,17 +256,19 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
 const [AHEAD, SOFT] = [E("AHEAD", 6) / 57.3, E("SOFT", 9) / 57.3];
 
 /** Radians a second: an arm opens as it must and closes slowly, or a hand would dart round the thigh at each step. */
-const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [E("OPENS", 2), E("CLOSES", 0.4), E("BIN", 0.6), E("BOUT", 1.5)];
+const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [E("OPENS", 0.6), E("CLOSES", 0.25), E("BIN", 0.3), E("BOUT", 0.6)];
+/** A run (m/s): from so fast, all told so much faster. */
+const RUNS = { from: 1.6, over: 1.4 } as const;
 const follow = (from: number, to: number, up: number, down: number): number => Math.max(from - down, Math.min(from + up, to));
 
 /** Hangs an arm by the body, as far as it hangs and `w` of the way. */
-const hangArm = (s: Side, shown: Shown, w: number, still: number, dt: number): void => {
+const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): number => {
   const { rig, room, side, sign } = s;
   readArm(s);
   placeSpots(s, plumb);
   tip.copyFrom(wrist).addInPlace(way.set(0, -room.arm.hand, 0).rotateByQuaternionToRef(held, way));
   const h = w * eased((-tip.y / tip.length() - HANGS.from) / (HANGS.full - HANGS.from));
-  if (h <= 0) return;
+  if (h <= 0) return 0;
   // Straight down as seen from the front, the forearm as far as it goes down.
   const lean = Math.atan2(sign * elbow.x, -elbow.y);
   way.copyFrom(wrist).subtractInPlace(elbow);
@@ -232,7 +281,7 @@ const hangArm = (s: Side, shown: Shown, w: number, still: number, dt: number): v
   turn.multiplyToRef(bent, bent);
   turn.multiplyToRef(held, held);
   // A little before the hip, the elbow softer.
-  const before = room.flare * still;
+  const before = room.flare * Math.max(0, 1 - speed / STANDING);
   const [ahead, soft] = [before * AHEAD, before * SOFT];
   Quaternion.RotationAxisToRef(Vector3.Right(), -ahead, turn).multiplyToRef(own, own);
   Quaternion.RotationAxisToRef(Vector3.Right(), -ahead - soft, turn);
@@ -247,8 +296,10 @@ const hangArm = (s: Side, shown: Shown, w: number, still: number, dt: number): v
   }
   if (process.env.DBG) { const g = (globalThis as any).__dbg; g[side] = `h ${h.toFixed(2)} flare ${room.flare.toFixed(2)} shape ${JSON.stringify(room.arm)} hipY ${s.hipY.toFixed(3)}` + g[side].split("\n").slice(-13).join("\n"); }
   if (!shown.fresh) {
-    out = follow(shown.out[side], out, dt * OPENS, dt * CLOSES);
-    inward = follow(shown.back[side], inward, dt * BACK_IN, dt * BACK_OUT);
+    // Running, the legs come round before the arm would be back.
+    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over));
+    out = follow(shown.out[side], out, dt * OPENS, slack * CLOSES);
+    inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
   }
   [shown.out[side], shown.back[side]] = [out, inward];
   Quaternion.RotationAxisToRef(Vector3.Forward(), sign * out, turn).multiplyToRef(own, own);
@@ -258,38 +309,61 @@ const hangArm = (s: Side, shown: Shown, w: number, still: number, dt: number): v
   const [arm, fore] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
   setTurn(arm, Quaternion.SlerpToRef(readTurn(arm, turn), own, h, own));
   setTurn(fore, Quaternion.SlerpToRef(readTurn(fore, turn), bent, h, bent));
+  return h;
 };
 
-/** Turns an arm out of the body, `w` of the way. */
-const clearArm = (s: Side, shown: Shown, w: number, dt: number): void => {
-  const { rig, room, side } = s;
+/** The turn about `pivot` that gets the spots before `to` out of the body, gone over `sweeps` times; `points` turn with it. Whether it did. */
+const turnOut = (s: Side, to: number, pivot: Vector3, sweeps: number, hung: number, out: Quaternion): boolean => {
+  out.set(0, 0, 0, 1);
+  for (let sweep = 0; sweep < sweeps; sweep++) {
+    let clear = true;
+    for (let i = 0; i < to; i++) {
+      const p = points[i]!;
+      const lacks = lackOf(s, p, thickOf(s.room, i) + (1 - hung) * (i < HAND_SPOTS ? TOUCH.hand : TOUCH.fore * s.room.arm.loose) + (i < HAND_SPOTS ? s.folds : 0));
+      if (lacks <= 0) continue;
+      clear = false;
+      // The least turn that moves the spot that far that way.
+      Vector3.CrossToRef(p.subtractToRef(pivot, way), away.normalize(), axis);
+      const lever = axis.length();
+      if (lever < 0.05) continue;
+      Quaternion.RotationAxisToRef(axis, Math.min(MOST_TURN, lacks / lever), turn);
+      for (const q of points) q.subtractInPlace(pivot).rotateByQuaternionToRef(turn, q).addInPlace(pivot);
+      turn.multiplyToRef(out, out);
+    }
+    if (clear) return true;
+  }
+  return false;
+};
+
+/** Eases a turn shown to the one wanted: out of the body at once, back slowly. */
+const easeTurn = (shown: Quaternion, to: Quaternion, dt: number): Quaternion => {
+  const share = Math.min(1, dt * (to.w < shown.w ? OUT : BACK));
+  const apart = 2 * Math.acos(Math.min(1, Math.abs(Quaternion.Dot(shown, to))));
+  return Quaternion.SlerpToRef(shown, to, apart > 0 ? Math.min(share, (dt * FASTEST) / apart) : 1, shown);
+};
+
+/** Turns an arm out of the body, `w` of the way: about the shoulder, and what that cannot do, about the elbow. `hung`: how far it hangs by the body already. */
+const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): void => {
+  const { rig, side } = s;
   readArm(s);
   placeSpots(s, points);
-  held.set(0, 0, 0, 1);
-  for (let sweep = 0; sweep < SWEEPS; sweep++) {
-    let clear = true;
-    points.forEach((p, i) => {
-      const lacks = lackOf(s, p, thickOf(room, i));
-      if (lacks <= 0) return;
-      // The least turn about the shoulder that moves the spot that far that way.
-      Vector3.CrossToRef(p, away.normalize(), axis);
-      const lever = axis.length();
-      if (lever < 0.05) return;
-      clear = false;
-      Quaternion.RotationAxisToRef(axis, lacks / lever, turn);
-      for (const q of points) q.applyRotationQuaternionInPlace(turn);
-      turn.multiplyToRef(held, held);
-    });
-    if (clear) break;
-  }
-  if (w < 1) Quaternion.SlerpToRef(Quaternion.Identity(), held, w, held);
-  // Out of the body at once, back slowly.
-  const more = held.w < shown.turn[side].w;
-  Quaternion.SlerpToRef(shown.turn[side], held, Math.min(1, dt * (more ? OUT : BACK)), held);
-  shown.turn[side].copyFrom(held);
-  if (held.w > 1 - 1e-8) return;
-  held.multiplyToRef(own, own);
-  setTurn(side === 0 ? rig.armL : rig.armR, own);
+  const free = turnOut(s, points.length, ORIGIN, SWEEPS, hung, whole);
+  elbow.rotateByQuaternionToRef(whole, elbow);
+  if (free || !turnOut(s, points.length - 1, elbow, SWEEPS, hung, folded)) folded.set(0, 0, 0, 1);
+  // The elbow's in the frame of the arm the shoulder has turned.
+  whole.conjugateToRef(turn);
+  turn.multiplyToRef(folded, folded).multiplyToRef(whole, folded);
+  if (w < 1) for (const q of [whole, folded]) Quaternion.SlerpToRef(Quaternion.Identity(), q, w, q);
+  const [about, fold] = [easeTurn(shown.turn[side], whole, dt), easeTurn(shown.fold[side], folded, dt)];
+  if (about.w > 1 - 1e-8 && fold.w > 1 - 1e-8) return;
+  const [arm, fore] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
+  // The forearm's turn on the upper arm, with the fold before it in the chest's frame.
+  own.conjugateToRef(turn);
+  fold.multiplyToRef(bent, bent);
+  turn.multiplyToRef(bent, bent);
+  setTurn(fore, bent);
+  about.multiplyToRef(own, own);
+  setTurn(arm, own);
 };
 
 /** How far each arm is no weapon's, no one's and no ladder's. */
@@ -313,13 +387,12 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
   let shown = states.get(rig);
-  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
-  const still = Math.max(0, 1 - speed / STANDING);
+  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, hand: handSpots(rig, side, room.arm.hand, spots) };
-    hangArm(s, shown, shown.free[side], still, dt);
-    clearArm(s, shown, shown.free[side], dt);
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), hand: handSpots(rig, side, room.arm.hand, spots) };
+    const hung = hangArm(s, shown, shown.free[side], speed, dt);
+    clearArm(s, shown, shown.free[side], hung, dt);
   }
   shown.fresh = false;
 };
