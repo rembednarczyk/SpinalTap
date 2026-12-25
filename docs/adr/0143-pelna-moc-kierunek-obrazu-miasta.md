@@ -81,7 +81,7 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - Światło trzymają zabytki (oświetlone z zewnątrz), drzwi i wnętrza. Drzwi i zabytki od 24 m mają też dzisiejszą, mocną kreskę, bo cienka kreska z P1 zabierała kontrast hełmowi Bramy i ościeżnicom. Przy miejscach pamięci i kultu żadna lampa nie miga i nie ma nowego neonu.
   - Dzień jest pochmurny: słabsze niebo i słońce, przygaszone kolory, ciemne szyby.
   - Cień poniżej 0,12 miał zajmować nocą 55–65% kadru. Mieszczą się Rynek, Kowalska i Cyrulicza, a przy klinice i na deptaku jest 51–53%, bo pół kadru to witryny. Ulica bloków i widoki z dachów są ciemniejsze (71–90%). Pomiary są w opisie PR.
-  - **Próg światła (25.12):** wymóg wysp światła na każdej ulicy odpada, zostaje pomiar 8–12% barwnych jasnych pikseli jako cel dla kadrów z witrynami. Powód: ulice bez witryn i neonów nie mają z czego zrobić wysp, a etap nie dodaje nowych neonów. Sam wzór też nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%).
+  - **Próg światła (24.12):** zamiast progu 8–12% kadru obowiązuje wymóg widocznych wysp światła na każdej ulicy. Powód: wzór sam nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%), a ulice bez neonów mają mało barwnych pikseli, choć lampa i plama pod nią są widoczne. W dziesięciu zmierzonych kadrach ulic światło zajmuje 1–17%. Najsłabsza wyspa jest na ulicy bloków, gdzie plama lampy na ziemi jest ledwo widoczna.
   - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
   - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
