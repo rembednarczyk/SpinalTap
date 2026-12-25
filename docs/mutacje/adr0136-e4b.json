@@ -128,8 +128,8 @@
     {
       "nazwa": "zapis z prędkością własną",
       "plik": "packages/sim/src/world/vehicle/saved-cars.ts",
-      "tekst": "const motion = unslowed(c);",
-      "zamiana": "const motion = c;",
+      "tekst": "const k = unslowed(c);",
+      "zamiana": "const k = 1;",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/crash-pace.test.ts"
@@ -354,6 +354,126 @@
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/car-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pieszy: rzucone auto z prędkości własnej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "collideBodies(ctx, e.car, e.id, counts);",
+      "zamiana": "collideBodies(ctx, e.car, e.id);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pieszy: pęd oddany auta nie w jego czasie",
+      "plik": "packages/sim/src/world/vehicle/strike.ts",
+      "tekst": "/ spec.mass / counts;",
+      "zamiana": "/ spec.mass;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pieszy: niesiony z prędkością własną auta",
+      "plik": "packages/sim/src/world/vehicle/strike.ts",
+      "tekst": "carVel: { x: car.vel.x * counts, z: car.vel.z * counts }",
+      "zamiana": "carVel: { x: car.vel.x, z: car.vel.z }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "leżący: koła rzuconego auta z prędkości własnej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "ground, dt, counts);",
+      "zamiana": "ground, dt);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "leżący: próg toczenia z prędkości własnej",
+      "plik": "packages/sim/src/world/vehicle/run-over.ts",
+      "tekst": "Math.hypot(v.x, v.z) * counts >= ROLLING",
+      "zamiana": "Math.hypot(v.x, v.z) >= ROLLING",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROLLING niżej",
+      "plik": "packages/sim/src/world/vehicle/run-over.ts",
+      "tekst": "export const ROLLING = 0.3;",
+      "zamiana": "export const ROLLING = 0.15;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "ROLLING wyżej",
+      "plik": "packages/sim/src/world/vehicle/run-over.ts",
+      "tekst": "export const ROLLING = 0.3;",
+      "zamiana": "export const ROLLING = 0.9;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "koła na leżących gubią znacznik uderzenia",
+      "plik": "packages/sim/src/world/vehicle/run-over.ts",
+      "tekst": "car.marks = { ...car.marks, under };",
+      "zamiana": "car.marks = { under };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "uderzenie gubi koła na leżących",
+      "plik": "packages/sim/src/world/vehicle/rammed.ts",
+      "tekst": "car.marks = { ...car.marks, rammed: pace };",
+      "zamiana": "car.marks = { rammed: pace };",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace-people.test.ts"
+      ]
+    },
+    {
+      "nazwa": "oddanie po zderzeniach zamiast przed",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "for (const e of cars) settle(e.car, paceOf(e.id));\n      const pairs = collideCars(cars, paceOf);",
+      "zamiana": "const pairs = collideCars(cars, paceOf);\n      for (const e of cars) settle(e.car, paceOf(e.id));",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "klin: zaparkowane z prędkości własnej",
+      "plik": "packages/sim/src/systems/vehicle-system.ts",
+      "tekst": "const before = scale(e.car.vel, counts);",
+      "zamiana": "const before = scale(e.car.vel, 1);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zapis kół z prędkością własną",
+      "plik": "packages/sim/src/world/vehicle/saved-cars.ts",
+      "tekst": "omega: w.omega * k,",
+      "zamiana": "omega: w.omega,",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/sim/test/crash-pace.test.ts"
       ]
     }
   ]
