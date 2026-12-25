@@ -84,9 +84,11 @@ describe("the film's colour", () => {
     }
     expect(rim(0, 0)).toBeLessThan(0.6);
     expect(rim(0, 0)).toBeGreaterThan(0.54);
-    // The light goes before the curve: a shadow gets darker by as much, no more.
-    const [r] = shader(grey(0.01), 0.6);
-    expect((r as number) ** FILM.gamma / (shader(grey(0.01))[0] as number) ** FILM.gamma).toBeCloseTo(0.6, 1);
+    // Only the light over the shadows goes, before the curve, and what was brighter stays brighter.
+    expect(shader(grey(0.019), 0.6)).toEqual(shader(grey(0.019)));
+    for (const l of [0.06, 0.2, 0.6]) shader(grey(l), 0.6).forEach((x, i) => expect(x, String(l)).toBeCloseTo(shader(grey(0.02 + (l - 0.02) * 0.6))[i] as number, 5));
+    const row = Array.from({ length: 60 }, (_, i) => bright(shader(grey(i / 60), 0.56)));
+    row.slice(1).forEach((x, i) => expect(x).toBeGreaterThanOrEqual(row[i] as number));
   });
 
   it("holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own", () => {

@@ -408,10 +408,20 @@
    ]
   },
   {
-   "nazwa": "winieta po krzywej",
+   "nazwa": "winieta gasi też cień",
    "plik": "packages/engine/src/npr/film-curve.ts",
-   "tekst": "vec3(${f(FILM.gamma)})) * light;",
-   "zamiana": "vec3(${f(FILM.gamma)}));",
+   "tekst": "float lit = l > ${f(FROM)} ? mix(${f(FROM)}, l, light) : l;",
+   "zamiana": "float lit = l * light;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "nazwa": "winieta bez wpływu",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "float lit = l > ${f(FROM)} ? mix(${f(FROM)}, l, light) : l;",
+   "zamiana": "float lit = l;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/film-curve.test.ts"

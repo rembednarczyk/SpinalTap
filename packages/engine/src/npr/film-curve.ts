@@ -24,7 +24,10 @@ export const FILM = {
   hue: [0.1, 0.3],
   shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 },
   light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
-  /** The picture's darker rim: how much of the light goes, from and to which way out (the corner is at 0.89), wider than high. */
+  /**
+   * The picture's darker rim: how much of the light goes, from and to which way out (the corner is at 0.89), wider than
+   * high. Only of the light over `anchor[0]`: the vision's street is bright enough to lose some shadow there, the dusk's is not.
+   */
   rim: { share: 0.5, from: 0.3, to: 1.05, out: [1.2, 1.32] },
 } as const;
 
@@ -77,8 +80,11 @@ float filmRim(vec2 uv) {
 }
 
 vec3 film(vec3 screen, float light) {
-  vec3 c = pow(max(screen, 0.0), vec3(${f(FILM.gamma)})) * light;
+  vec3 c = pow(max(screen, 0.0), vec3(${f(FILM.gamma)}));
   float l = filmLuma(c);
+  float lit = l > ${f(FROM)} ? mix(${f(FROM)}, l, light) : l;
+  c *= lit / max(l, 0.00001);
+  l = lit;
   float bright = l > ${f(FROM)} ? ${f(FILM_LAY.gain)} * filmCurve(vec3(l * l / (l + ${f(FILM.toe)}))).x + ${f(FILM_LAY.lift)} : l;
   vec3 own = max(mix(vec3(l), c, ${f(FILM.saturation)}), 0.0);
   c = filmCurve(own * l / (l + ${f(FILM.toe)}));
