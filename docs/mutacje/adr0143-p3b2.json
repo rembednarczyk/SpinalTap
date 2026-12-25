@@ -715,8 +715,8 @@
   {
    "nazwa": "plama lampy gaśnie w środku",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
-   "tekst": "color, [strength, 0, 0]);",
-   "zamiana": "color, [0, strength, strength]);",
+   "tekst": "color, [strength, 0, 0], LAMPS.includes(color));",
+   "zamiana": "color, [0, strength, strength], LAMPS.includes(color));",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts",
     "packages/engine/test/superstructure-measures.test.ts"
