@@ -5,9 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (4):
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
+- G-1863 · S3 · w PR · sim · Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
 - G-2011 · S2 · w naprawie · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
@@ -894,7 +895,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1859 · S4 · zgłoszone · engine · Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sy…
 - G-1860 · S4 · zgłoszone · engine · Kierunkowskaz gaśnie przy łuku i zmianie pasa w tę samą stronę albo dwóch zmian…
 - G-1861 · S4 · zgłoszone · packages/sim (props, osm-import) · Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-…
-- G-1863 · S3 · zgłoszone · sim · Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
+- G-1863 · S3 · w PR · sim · Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
 - G-1865 · S4 · zgłoszone · e2e (QA), Infra · E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy pod…
 - G-1866 · S3 · zgłoszone · packages/engine (vehicles), tools/city_… · Spód Datsuna i radiowozu ma dziury: promienie z dołu przechodzą na wylot
 - G-1867 · S4 · zgłoszone · tools · Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
