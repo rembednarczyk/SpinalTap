@@ -6209,6 +6209,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim
 - Test przyjęcia: wybór blokady przy skali 0,6 i 0,3: jednostka dojeżdża przed nią
 
+### G-2100 Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
+- Ważność: S4 · Zasięg: drape.hung: klęk 23 i 108 cm2, siad 7; plik postaci 0
+- Opis: Płótno rozciąga się też o 4,9 cm w staniu; uwzględnić w ADR-0132 E3f PR 2. Przy okazji: luz dżinsu stoi w dwóch miejscach (materials/dzins.json luz_mm i basewear.THIGH), test wiąże tylko bawełnę
+- Status: zgłoszone
+- Pakiet właściciela: tools/blender/garments
+- Test przyjęcia: test_wzor.py Kneel
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
