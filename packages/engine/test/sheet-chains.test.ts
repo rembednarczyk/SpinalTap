@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Quaternion, Vector3 } from "../src/babylon";
 import { SheetChains } from "../src/renderer/sheet-chains";
 import { readSheets } from "../src/renderer/sheet-file";
-import { stepsIn } from "../src/renderer/sheet-net";
+import { SheetNet, Way, stepsIn } from "../src/renderer/sheet-net";
 import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
 
 const NEAR = 12;
@@ -238,6 +238,29 @@ describe("readSheets", () => {
 });
 
 describe("SheetNet", () => {
+  /** What is left of a chain's length from its point `a` to `b` a step after the points under the belt were pushed together to a tenth of it, without weight and legs. */
+  const crumpled = (a: number, b: number): number => {
+    const net = new SheetNet({ ...SHEET, legs: [], fold: 0 }, [], 0);
+    const put = Float64Array.from(net.points);
+    for (let c = 0; c < 3; c++) for (let r = 2; r < 6; r++) for (let k = 0; k < 3; k++) put[(c * 6 + r) * 3 + k] = put[(c * 6 + 1) * 3 + k]! * (1 - 0.1 * (r - 1)) + SHEET.rest[c]![r]![k]! * 0.1 * (r - 1);
+    const way = new Way(0, 3);
+    for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[c * 6 + k] = put[c * 18 + k]!;
+    way.start();
+    net.settle(put);
+    net.advance(1 / 60, way, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
+    const [p, q] = [a, b].map((r) => new Vector3(...net.points.subarray((6 + r) * 3, (6 + r) * 3 + 3)));
+    const [u, v] = [a, b].map((r) => new Vector3(...SHEET.rest[1]![r]!));
+    return Vector3.Distance(p!, q!) / Vector3.Distance(u!, v!);
+  };
+  it("creases down a chain no tighter than two fifths, from a point to the next and over one", () => {
+    const next = Math.min(...[1, 2, 3, 4].map((r) => crumpled(r, r + 1)));
+    const over = Math.min(...[0, 1, 2, 3].map((r) => crumpled(r, r + 2)));
+    // Measured 0.391 and 0.401; allowed half as much, 0.24 and 0.37.
+    expect(next).toBeGreaterThan(0.38);
+    expect(over).toBeGreaterThan(0.39);
+    expect(Math.max(next, over)).toBeLessThan(0.45);
+  });
+
   it("lays the sheet where it has lain since it was looked at", () => {
     const f = sheetFigure();
     run(f, 1.35, 60, (t) => stride(f, t, 0.8));

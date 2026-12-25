@@ -36,6 +36,13 @@ def sheet_of(body):
     return body.glb.json['extras']['sheets'][0]
 
 
+def whole(body, own):
+    """The weights of some points over all the bones: a file has the four or eight heaviest."""
+    out = np.zeros((len(own), len(body.names)))
+    np.add.at(out, (np.arange(len(own))[:, None], body.j[own]), body.w[own])
+    return out
+
+
 def net():
     """Three chains of six points, 10 cm down and 14 cm across, and the first of them on his left."""
     return np.array([[[x, 1.1 - .1 * r, -.15] for r in range(6)] for x in (.14, 0, -.14)])
@@ -120,17 +127,17 @@ class Files(unittest.TestCase):
         still, moved = self.body['stala'], self.body['lancuszki']
         own = self.sheet('stala')
         self.assertTrue(np.allclose(still.p[own], moved.p[own], atol=1e-6))
-        of = {}
-        for b, name in enumerate(moved.names):
-            of.setdefault(name.removeprefix('J_Sheet_przod_') if 'J_Bip' in name else 'staw' if 'J_Sheet' in name else name, []).append(b)
-        self.assertEqual(len(of['staw']), CHAINS * JOINTS)
-        hangs = moved.w[own][:, of['staw']].sum(1)
+        a, b = whole(still, own), whole(moved, own)
+        joints = b[:, [n.startswith('J_Sheet_przod_') and 'Bip' not in n for n in moved.names]]
+        self.assertEqual(joints.shape[1], CHAINS * JOINTS)
+        hangs = joints.sum(1)
         self.assertTrue(np.all((np.abs(hangs - .5) < 1e-6) | (hangs == 0)))
         self.assertGreater((hangs > 0).sum(), 100)
-        copies = [b for b, name in enumerate(moved.names) if name.startswith('J_Sheet_przod_J_')]
-        for q, w, full in zip(still.w[own], moved.w[own], hangs > 0):
-            w = w[copies] * 2 if full else w[[moved.names.index(moved.names[c].removeprefix('J_Sheet_przod_')) for c in copies]]
-            self.assertTrue(np.allclose(w, q[[still.names.index(moved.names[c].removeprefix('J_Sheet_przod_')) for c in copies]], atol=1e-5))
+        for k, name in enumerate(moved.names):
+            if 'J_Sheet_przod_J_' in name:
+                bone = name.removeprefix('J_Sheet_przod_')
+                twice = np.where(hangs > 0, 2 * b[:, k], b[:, moved.names.index(bone)])
+                self.assertTrue(np.allclose(twice, a[:, still.names.index(bone)], atol=1e-5), name)
 
     def test_a_joint_and_a_copy_stand_where_the_file_says(self):
         for kind in garmentbuild.PLACHTY[1:]:

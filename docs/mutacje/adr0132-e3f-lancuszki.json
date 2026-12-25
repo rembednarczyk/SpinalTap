@@ -1,0 +1,313 @@
+{
+  "opis": "ADR-0132 E3f: łańcuszki płachty fartucha: stałe ruchu z obu stron, zasięg, przejście, pauza i odległość od kamery",
+  "testy": [
+    "packages/engine/test/sheet-chains.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "FADE w dół",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const FADE = 0.35;",
+      "zamiana": "const FADE = 0.175;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "FADE w górę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const FADE = 0.35;",
+      "zamiana": "const FADE = 1.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LEAVE w dół",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const LEAVE = 1.15;",
+      "zamiana": "const LEAVE = 0.575;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LEAVE w górę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const LEAVE = 1.15;",
+      "zamiana": "const LEAVE = 3.45;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_LAG w dół",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const TURN_LAG = 0.2;",
+      "zamiana": "const TURN_LAG = 0.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "TURN_LAG w górę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const TURN_LAG = 0.2;",
+      "zamiana": "const TURN_LAG = 0.6;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CUT_TURN w dół",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const CUT_TURN = 0.7;",
+      "zamiana": "const CUT_TURN = 0.35;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CUT_TURN w górę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const CUT_TURN = 0.7;",
+      "zamiana": "const CUT_TURN = 2.1;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CUT_WAY w dół",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const CUT_WAY = 0.35;",
+      "zamiana": "const CUT_WAY = 0.175;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CUT_WAY w górę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const CUT_WAY = 0.35;",
+      "zamiana": "const CUT_WAY = 1.05;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STEPS w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const STEPS = 6;",
+      "zamiana": "const STEPS = 3;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STEPS w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const STEPS = 6;",
+      "zamiana": "const STEPS = 18;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PASSES w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const PASSES = 4;",
+      "zamiana": "const PASSES = 2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "PASSES w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const PASSES = 4;",
+      "zamiana": "const PASSES = 12;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DOWN w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const DOWN = 0.4;",
+      "zamiana": "const DOWN = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DOWN w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const DOWN = 0.4;",
+      "zamiana": "const DOWN = 1.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASED w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CREASED = 0.4;",
+      "zamiana": "const CREASED = 0.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "CREASED w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const CREASED = 0.4;",
+      "zamiana": "const CREASED = 1.2;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SOFT w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const SOFT = 0.05;",
+      "zamiana": "const SOFT = 0.025;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "SOFT w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const SOFT = 0.05;",
+      "zamiana": "const SOFT = 0.15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DRAG w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const DRAG = 6.3;",
+      "zamiana": "const DRAG = 3.15;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "DRAG w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const DRAG = 6.3;",
+      "zamiana": "const DRAG = 18.9;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "GRAVITY w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const GRAVITY = 9.81;",
+      "zamiana": "const GRAVITY = 4.905;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "GRAVITY w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const GRAVITY = 9.81;",
+      "zamiana": "const GRAVITY = 29.43;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STILL w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const STILL = 0.001;",
+      "zamiana": "const STILL = 0.0005;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STILL w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const STILL = 0.001;",
+      "zamiana": "const STILL = 0.003;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok dłuższy dwa razy",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const STEP = 1 / 60;",
+      "zamiana": "const STEP = 1 / 30;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "krok krótszy dwa razy",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const STEP = 1 / 60;",
+      "zamiana": "const STEP = 1 / 120;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pauza rusza płachtę",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "else if (dt > 0) this.advance(dt, TURN_LAG);",
+      "zamiana": "else this.advance(dt || 1 / 60, TURN_LAG);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przyjście bez opadnięcia",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "if (cut) this.hang();",
+      "zamiana": "if (cut) this.way.start();",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zasięg nieważny",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const wanted = away < reach *",
+      "zamiana": "const wanted = away < 1000 + reach *",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przejście skokiem",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "const smooth = this.share * this.share * (3 - 2 * this.share);",
+      "zamiana": "const smooth = Math.round(this.share);",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kości po prostej",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "return line + ((step - (a - this.before[i]!) / r) / (1 + r)) * share * (share - 1);",
+      "zamiana": "return line;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nogi nie odpychają",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "if (d2 >= reach * reach || d2 < 1e-12) return false;",
+      "zamiana": "if (d2 >= 0) return false;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "nitki bez pilnowania długości",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "      this.keepLength();\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "odległość od kamery pominięta",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0, this.deps.sheetReach ?? 0",
+      "zamiana": "0, this.deps.sheetReach ?? 0",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-worn.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zasięg nie dochodzi z jakości",
+      "plik": "packages/engine/src/renderer/character-views.ts",
+      "tekst": "sheetReach: deps.sheetReach ?? 0 }",
+      "zamiana": "sheetReach: 12 }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-worn.test.ts"
+      ]
+    },
+    {
+      "nazwa": "telefon z ruchem",
+      "plik": "packages/engine/src/npr/quality.ts",
+      "tekst": "  low: { shadowMap: 1024, lineArt: false, splashes: false, wetProbe: null, livePreview: false, modelFiles: 5, sheetReach: 0, msaa: 1, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 3, iterations: 4 } },",
+      "zamiana": "  low: { shadowMap: 1024, lineArt: false, splashes: false, wetProbe: null, livePreview: false, modelFiles: 5, sheetReach: 12, msaa: 1, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 3, iterations: 4 } },",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-worn.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zasięg 6 m na średniej",
+      "plik": "packages/engine/src/npr/quality.ts",
+      "tekst": "  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },",
+      "zamiana": "  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 6, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-worn.test.ts"
+      ]
+    },
+    {
+      "nazwa": "zasięg 36 m na średniej",
+      "plik": "packages/engine/src/npr/quality.ts",
+      "tekst": "  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },",
+      "zamiana": "  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 36, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-worn.test.ts"
+      ]
+    },
+    {
+      "nazwa": "pliki bez płacht nieczytane",
+      "plik": "packages/engine/src/renderer/model-library.ts",
+      "tekst": "readSheets(json)",
+      "zamiana": "[]",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-worn.test.ts"
+      ]
+    }
+  ]
+}
