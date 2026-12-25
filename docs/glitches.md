@@ -5853,12 +5853,15 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2011 W biegu dłoń Seki przechodzi przez udo i pośladek
 - Ważność: S2 · Zasięg: wszystkie postacie w chodzie i biegu, najbardziej widoczne u dzieci
 - Opis: Zamach ręki w animacji biegu wchodzi w ciało, a palce wychodzą po drugiej stronie. Dzisiejszy model też to ma; przy spodniach z nowego stroju widać to jak dziurę ze skórą. Źródło: ocena strojów z 22.12 (proby/generator-22-12, gen22/stroj); który klip i która kość, nie ustalono. Naprawić przed etapem E8s ADR-0132.
-- Status: w naprawie; wcześniej: potwierdzone
+- Status: w PR, gałąź fix/g2011-dlonie; wcześniej: w naprawie; wcześniej: potwierdzone
 - Pakiet właściciela: engine
 - Pomiar z podglądu E2b (22.12): dłonie ganger.vrm wchodzą w spodnie w chodzie i biegu na 63-72 mm, przedramię w tors na ok. 50 mm; błąd dotyczy więc wspólnej animacji, a nie samej Seki. Pomiar: pnpm podglad:postac, raport.json.
 - Weryfikator #2026: civilian.vrm w chodzie ma dłoń w spódnicy na 106 mm i przedramię w swetrze na 65 mm (raport podglądu, na arkuszu z boku przedramienia nie widać).
 - 22.12, po E0 (#2027): najwyższy priorytet wśród animacji. W nowych strojach dzieci dłoń przebija spódnicę z przodu i wygląda jak plama skóry (Hina, chód z przodu, arkusz przed-po-ruch.png). Ważność S2 dla dzieci. Naprawa zaraz po 0125 4b2a, bo dotyka tej samej animacji; próg: dłoń i przedramię poza ubraniem w całym cyklu chodu i biegu na wszystkich plikach VRM.
 - Ocena G-2017 (23.12): u nieprzytomnego Kaito czubki palców i kciuka wchodzą pod podłogę, tak samo jak przed zmianą palców.
+- Przyczyna i naprawa (24.12): odchylenie rąk miało odwrócony znak, a wisząca prosto ręka schodzi z barku 11 cm od osi w spódnicę szeroką na 14-24 cm. Kąt liczony raz na plik z ramion i ubrania (arm-room.ts). Dłoń w ubraniu w chodzie i biegu 66-175 mm, po zmianie 0; przedramię 46-130 mm, po zmianie najwyżej 4 (bluza Kurosawy).
+- Poprawka po kontroli (25.12): ten sam znak miało sięganie do kabury (dłoń do 111 mm w brzuchu) i tabela czynności bez klipu (`idle`, dłonie 21-142 mm w ciele); skok z pistoletem trzymanym nisko dawał 30 mm w udzie. Wszystkie po zmianie 0 mm. Zostaje: krok w bok 9-38 mm, ranny, torba, siad w luźnym rękawie.
+- Druga kontrola (25.12): kąt rąk w czynnościach z klipem i w staniu ma teraz test z obu stron. Kąt liczy się z pliku postaci, bez ubrań zakładanych przez gracza: w kurtce Hebi dłoń do 28 mm (na main 174), więc przy szerszych ubraniach z ADR-0132 trzeba go przeliczać po przebraniu. Zostaje też: ranny w staniu do 70 mm, chód w kucki do 34, palenie (przedramię Kurosawy 51), sprint z przodu z ręką odchyloną na zewnątrz.
 
 ### G-2012 Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - Ważność: S3 · Zasięg: zmiana ubrania w ekwipunku, strona podglądu postaci

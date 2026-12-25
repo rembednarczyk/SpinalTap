@@ -1,5 +1,5 @@
 import type { ActivityId } from "@seki/core";
-import { type ActivityBlend, type ActivityJoints, blendJoints, blendWeight, freshBlend, isCarry, mixJoints, setBlendTarget, stepBlend } from "./activity-poses";
+import { type ActivityBlend, type ActivityJoints, REST, blendJoints, blendWeight, freshBlend, isCarry, mixJoints, setBlendTarget, stepBlend } from "./activity-poses";
 import { PART, PART_COUNT, type PuppetDims, UMBRELLA_ARM } from "./crowd-puppet";
 
 /**
@@ -44,26 +44,6 @@ export interface PuppetPose extends ActivityJoints {
   readonly dropY: number;
   readonly shiftZ: number;
 }
-
-const REST: ActivityJoints = {
-  armLX: 0,
-  armLZ: 0.1,
-  elbowL: -0.18,
-  armRX: 0,
-  armRZ: -0.1,
-  elbowR: -0.18,
-  legLX: 0,
-  legRX: 0,
-  kneeL: 0.04,
-  kneeR: 0.04,
-  spread: 0,
-  lean: 0,
-  twist: 0,
-  back: 0,
-  headX: 0,
-  headY: 0,
-  headZ: 0,
-};
 
 /** Down on the haunches, arms over the head, looking at the ground. */
 const COWER: ActivityJoints = { ...REST, legLX: -1.25, legRX: -1.1, kneeL: 2.05, kneeR: 1.9, lean: 0.45, armLX: -2.3, armLZ: -0.3, elbowL: -1.7, armRX: -2.3, armRZ: 0.3, elbowR: -1.7, headX: 0.5 };

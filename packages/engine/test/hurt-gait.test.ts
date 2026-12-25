@@ -116,7 +116,7 @@ describe("ADR-0090 point 14: the injured walk and stance", () => {
     expect(Math.abs(hurt.bent - own / 2)).toBeLessThan(5);
     // The hand plainly elsewhere than walking unhurt, and near where it holds the wound standing.
     expect(Vector3.Distance(hurt.hand, fine.hand)).toBeGreaterThan(0.1);
-    expect(Vector3.Distance(hurt.hand, still.hand)).toBeLessThan(Vector3.Distance(hurt.hand, fine.hand) / 2);
+    expect(Vector3.Distance(hurt.hand, still.hand)).toBeLessThan(0.065);
   });
 
   it("hurt and on the move, the head bends from the halved torso as the clip's from its chest: the halving does not tip it further (G-1594)", () => {

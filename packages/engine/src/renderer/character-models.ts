@@ -88,6 +88,8 @@ export interface CharacterModelsDeps {
 export class CharacterModels {
   private manifest: CharacterModelManifest = {};
   private readonly dressed = new Map<CharacterRig, Dressed>();
+  /** How far the procedural build's arms lean out, of each dressed rig, given back with the model. */
+  private readonly builtArms = new WeakMap<CharacterRig, CharacterRig["armsOut"]>();
   /** The procedural build's gait of each dressed rig, given back with the model. */
   private readonly builtMasculine = new WeakMap<CharacterRig, boolean | undefined>();
   /** The procedural build's held left arm (Ume's umbrella) of each dressed rig, given back with the model. */
@@ -223,6 +225,7 @@ export class CharacterModels {
     delete rig.hips;
     delete rig.headY;
     wearSoles(rig, null);
+    rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
     if (this.builtMasculine.has(rig)) rig.masculine = this.builtMasculine.get(rig);
     if (this.builtLeftHold.has(rig)) rig.leftHold = this.builtLeftHold.get(rig) ?? null;
   }
@@ -334,6 +337,8 @@ export class CharacterModels {
     rig.headY = retarget.headHeight;
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
+    this.builtArms.set(rig, rig.armsOut);
+    rig.armsOut = model.armsOut ?? rig.armsOut;
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
     rig.masculine = retarget.masculine;

@@ -1,0 +1,213 @@
+import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer } from "../babylon";
+
+/*
+ * How far a figure's free arms lean out from its body (G-2011). The shoulders of the game's files stand 11 cm
+ * from the middle and their skirts and trousers are up to 24 cm wide there where the hands pass, so an arm that
+ * hangs straight down goes through them. The lean is worked out once per file, from the file's own arms and
+ * clothes, for the walk's and the run's swing (`readArmsOut`); each frame only mixes the two (`armLean`).
+ */
+
+/** The lean of the arms (radians away from the body) walking or standing, and at a full run. */
+export interface ArmsOut {
+  readonly walk: number;
+  readonly run: number;
+}
+type Gait = keyof ArmsOut;
+
+/** The free arm's swing at `swing` of the stride (ahead: positive), `run` 0 walking .. 1 at a full run: the shoulder and the elbow about x. */
+export const freeArm = (swing: number, run: number): { armX: number; elbowX: number } => ({
+  // Walking arms swing loose; running arms pump, bent at the elbow.
+  armX: -swing * (0.6 + 0.5 * run),
+  elbowX: -0.18 - Math.max(0, swing) * 0.4 * (1 - run) - 1.25 * run,
+});
+
+/** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
+export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
+
+/** An arm hangs from here to here on: how far down its way from the shoulder to the hand goes. */
+const HANGS = { from: 0.6, full: 0.85 } as const;
+/** The hand against the upper arm and the forearm, which are as long as each other: an arm's way to the fingertips is one, one and this. */
+export const HAND_LONG = 0.8;
+
+/** How much more an arm whose fingertips are `aside` (out from the body), `y` and `z` from the shoulder has to lean out for `out`, as far as it hangs. */
+export const leanLacking = (aside: number, y: number, z: number, out: number): number => {
+  const long = Math.hypot(aside, y, z) || 1;
+  const hangs = Math.min(1, Math.max(0, (-y / long - HANGS.from) / (HANGS.full - HANGS.from)));
+  return hangs * Math.max(0, out - Math.asin(aside / long));
+};
+
+/** The furthest the stride swings (`character-animation.ts`), walking and at a full run, and the run's lean of the body the arms take back out. */
+const SWINGS = { walk: { most: 0.7, run: 0, lean: 0 }, run: { most: 0.8, run: 1, lean: 0.24 } } as const;
+/** The room left between the hand and the body at rest (m): the fingers bend in towards it, and a skirt swings out as the legs step under it. */
+export const ROOM = { walk: 0.05, run: 0.045 } as const;
+/** How far a forearm may press the loose cloth of the body in (m). */
+export const PRESS = 0.034;
+/** How thick a forearm is at most from its middle (m): what a loose sleeve has over it is pressed in against the body. */
+const LIMB = 0.045;
+/** An arm leans out no further than this (radians), whatever is worn: past it the walk is a wrestler's. */
+export const MOST_OUT = { walk: 0.36, run: 0.39 } as const;
+/** The grid the body's width is told in (m), and its bands: as far under the shoulders as the fingertips hang (0.7 m), as far ahead and behind as they swing (0.3 m). */
+const BAND = 0.02;
+const DOWN = 35;
+const DEEP = 15;
+/** Steps the lean is looked for in (radians). */
+const STEP = 0.005;
+
+type Joint = "upper" | "lower" | "hand";
+/** What the bones of a file are, by their names (`model-rig.ts`). */
+export interface ArmBones {
+  armBoneOf(name: string): { readonly side: 0 | 1; readonly joint: Joint } | null;
+  isHeadBone(name: string): boolean;
+}
+
+/** What moves with a bone: the left or the right forearm, the hands, the body, or none of them. */
+const [FORE, HAND, BODY, NONE] = [0, 2, 4, 5] as const;
+
+/** `NONE`: the upper arms, the head, and a loose sleeve's own bones, which hang from the forearm by springs. */
+const movedBy = (bone: Bone, by: ArmBones): number => {
+  for (let b: Bone | null = bone; b; b = b.getParent()) {
+    const at = by.armBoneOf(b.name);
+    if (at?.joint === "hand") return HAND + at.side;
+    if (at) return at.joint === "lower" && b === bone ? FORE + at.side : NONE;
+    if (by.isHeadBone(b.name)) return NONE;
+  }
+  return BODY;
+};
+
+/** Half the width of the body and its clothes, by how far under the shoulders and how far ahead of them. */
+class Widths {
+  private readonly half = new Float32Array(DOWN * (2 * DEEP + 1));
+
+  add(x: number, down: number, z: number): void {
+    const [row, col] = [Math.round(down / BAND), Math.round(z / BAND) + DEEP];
+    if (row < 0 || row >= DOWN || col < 0 || col > 2 * DEEP) return;
+    const at = row * (2 * DEEP + 1) + col;
+    this.half[at] = Math.max(this.half[at]!, Math.abs(x));
+  }
+
+  /** The widest of the band there and those next to it. */
+  at(down: number, z: number): number {
+    const [row, col] = [Math.round(down / BAND), Math.round(z / BAND) + DEEP];
+    let most = 0;
+    for (let r = Math.max(0, row - 1); r <= Math.min(DOWN - 1, row + 1); r++) for (let c = Math.max(0, col - 1); c <= Math.min(2 * DEEP, col + 1); c++) most = Math.max(most, this.half[r * (2 * DEEP + 1) + c]!);
+    return most;
+  }
+}
+
+interface ArmPoint {
+  /** Out from the shoulder, down from it, ahead of it. */
+  readonly p: Vector3;
+  readonly hand: boolean;
+}
+
+interface HungArm {
+  readonly points: readonly ArmPoint[];
+  /** How far down the elbow is. */
+  readonly elbow: number;
+}
+
+interface ArmJoints {
+  readonly upper: Vector3;
+  readonly lower: Vector3;
+}
+
+/** The arm hung straight down from the shoulder as the retarget hangs it: of the forearm's and the hand's points (x y z) the innermost of each slice along it. */
+const hung = (fore: readonly number[], hand: readonly number[], { upper, lower }: ArmJoints, side: number, ahead: number): HungArm => {
+  const turn = Matrix.FromQuaternionToRef(Quaternion.FromUnitVectorsToRef(lower.subtract(upper).normalize(), new Vector3(0, -1, 0), new Quaternion()), new Matrix());
+  const q = new Vector3();
+  const points = [fore, hand].flatMap((from, k) => {
+    const inmost = new Map<number, Vector3>();
+    for (let i = 0; i < from.length; i += 3) {
+      Vector3.TransformNormalFromFloatsToRef(from[i]! - upper.x, from[i + 1]! - upper.y, from[i + 2]! - upper.z, turn, q);
+      const out = k === 0 ? Math.max(-LIMB, q.x * side) : q.x * side;
+      const slice = Math.round(-q.y / BAND);
+      if (out < (inmost.get(slice)?.x ?? Infinity)) inmost.set(slice, new Vector3(out, -q.y, q.z * ahead));
+    }
+    return [...inmost.values()].map((p): ArmPoint => ({ p, hand: k === 1 }));
+  });
+  return { points, elbow: Vector3.Distance(lower, upper) };
+};
+
+/** Whether the arm, leant out by `lean`, keeps clear of the body all along the gait's swing. */
+const clears = (arm: HungArm, shoulder: number, widths: Widths, gait: Gait, lean: number): boolean => {
+  const { most, run, lean: back } = SWINGS[gait];
+  const [c, s] = [Math.cos(lean), Math.sin(lean)];
+  for (const share of [-1, -0.5, 0, 0.5, 1]) {
+    const { armX, elbowX } = freeArm(share * most, run);
+    const [ce, se, cx, sx] = [Math.cos(elbowX), Math.sin(elbowX), Math.cos(armX - back), Math.sin(armX - back)];
+    for (const { p, hand } of arm.points) {
+      // The forearm bends ahead about the elbow, the arm leans out, then swings about x.
+      const [down, z] = [arm.elbow + (p.y - arm.elbow) * ce + p.z * se, p.z * ce - (p.y - arm.elbow) * se];
+      const under = down * c - p.x * s;
+      const room = hand ? ROOM[gait] : -PRESS;
+      if (shoulder + p.x * c + down * s < widths.at(under * cx + z * sx, z * cx - under * sx) + room) return false;
+    }
+  }
+  return true;
+};
+
+/** The least lean that clears the body in a gait, the wider of the two arms'. */
+const leanFor = (arms: readonly HungArm[], shoulder: number, widths: Widths, gait: Gait): number => {
+  let lean = 0;
+  while (lean < MOST_OUT[gait] && !arms.every((a) => clears(a, shoulder, widths, gait, lean))) lean += STEP;
+  return Math.min(lean, MOST_OUT[gait]);
+};
+
+/** The shoulders and the elbows as the file binds them, left and right; null when some are missing. */
+const jointsOf = (meshes: readonly AbstractMesh[], by: ArmBones): readonly [ArmJoints, ArmJoints] | null => {
+  const found: [{ upper?: Vector3; lower?: Vector3 }, { upper?: Vector3; lower?: Vector3 }] = [{}, {}];
+  for (const b of meshes.flatMap((m) => m.skeleton?.bones ?? [])) {
+    const at = by.armBoneOf(b.name);
+    if (at && at.joint !== "hand") found[at.side][at.joint] ??= Matrix.Invert(b.getAbsoluteInverseBindMatrix()).getTranslation();
+  }
+  const [l, r] = found;
+  return l.upper && l.lower && r.upper && r.lower ? [{ upper: l.upper, lower: l.lower }, { upper: r.upper, lower: r.lower }] : null;
+};
+
+/** What each vertex `mesh` draws moves with the most (`movedBy`); `NONE` for one it does not draw. */
+const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones): Uint8Array | null => {
+  const bones = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
+  const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind);
+  if (!mesh.skeleton || !bones || !weights) return null;
+  const moved = mesh.skeleton.bones.map((b) => movedBy(b, by));
+  const out = new Uint8Array(mesh.getTotalVertices()).fill(NONE);
+  for (let i = 0; i < triangles.length; i++) {
+    const v = triangles[i]!;
+    if (out[v] !== NONE) continue;
+    let most = v * 4;
+    for (let k = most + 1; k < v * 4 + 4; k++) if (weights[k]! > weights[most]!) most = k;
+    out[v] = moved[bones[most]!] ?? NONE;
+  }
+  return out;
+};
+
+/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. */
+export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): ArmsOut | null => {
+  const joints = jointsOf(meshes, by);
+  if (!joints) return null;
+  const [l, r] = joints;
+  const middle = Vector3.Center(l.upper, r.upper);
+  // glTF's figures face +Z with their left at +X, VRM 0.x's the other way about.
+  const ahead = Math.sign(l.upper.x - r.upper.x);
+  const widths = new Widths();
+  const arms: number[][] = [[], [], [], []];
+  for (const mesh of meshes) {
+    const at = mesh.getVerticesData(VertexBuffer.PositionKind);
+    const triangles = mesh.getIndices();
+    const moved = at && triangles && movedOf(mesh, triangles, by);
+    if (!at || !triangles || !moved) continue;
+    for (let v = 0; v < moved.length; v++) arms[moved[v]!]?.push(at[v * 3]!, at[v * 3 + 1]!, at[v * 3 + 2]!);
+    // The edges of the triangles, cut finer than the bands: a skirt has few vertices.
+    for (let i = 0; i < triangles.length; i++) {
+      const [a, b] = [triangles[i]!, triangles[i % 3 === 2 ? i - 2 : i + 1]!];
+      if (moved[a] !== BODY) continue;
+      const [x, y, z] = [at[a * 3]! - middle.x, middle.y - at[a * 3 + 1]!, (at[a * 3 + 2]! - middle.z) * ahead];
+      const [dx, dy, dz] = [at[b * 3]! - middle.x - x, middle.y - at[b * 3 + 1]! - y, (at[b * 3 + 2]! - middle.z) * ahead - z];
+      const n = Math.ceil(Math.max(Math.abs(dy), Math.abs(dz)) / BAND) || 1;
+      for (let k = 0; k < n; k++) widths.add(x + (dx * k) / n, y + (dy * k) / n, z + (dz * k) / n);
+    }
+  }
+  const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
+  const half = Math.abs(l.upper.x - r.upper.x) / 2;
+  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run") };
+};

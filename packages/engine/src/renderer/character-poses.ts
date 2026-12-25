@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../babylon";
 import { bodyAimTurn } from "./aim-point";
+import { armLean, freeArm } from "./arm-room";
 import { recoilBack } from "./clips/recoil";
 import type { CharacterRig } from "./character-rig";
 import { npcBlowEase } from "./melee-timing";
@@ -58,10 +59,11 @@ export const poseWeaponArms = (rig: CharacterRig, swing: number, amount: number,
   if (sw?.nth !== undefined) rig.aim *= 1 - npcBlowEase(sw.elapsed, sw.windup, sw.recovery);
 
   const sway = Math.cos(rig.phase) * amount;
-  const free: ArmPose = { armX: swing * (0.6 + 0.5 * run), armZ: -rig.armSpread, elbowX: -0.18 - Math.max(0, -swing) * 0.4 * (1 - run) - 1.25 * run };
-  const reach: ArmPose = { armX: 0.12, armZ: -0.32, elbowX: -0.55 };
+  const free: ArmPose = { ...freeArm(-swing, run), armZ: armLean(rig, run) };
+  // To the holster at the hip, past the clothes: the same way out as the hanging arm.
+  const reach: ArmPose = { armX: 0.12, armZ: armLean(rig, run), elbowX: -0.55 };
   // At a run the pistol is carried close to the chest, muzzle down, still moving with the stride.
-  const lowReady: ArmPose = { armX: -0.32 + swing * (0.22 + 0.12 * run) - 0.1 * run, armZ: -0.06 - 0.12 * run, elbowX: -0.62 + sway * 0.12 - 0.55 * run };
+  const lowReady: ArmPose = { armX: -0.32 + swing * (0.22 + 0.12 * run) - 0.1 * run, armZ: armLean(rig, run) - 0.12 - 0.12 * run, elbowX: -0.62 + sway * 0.12 - 0.55 * run };
   const aimed: ArmPose = { armX: -1.42 + Math.abs(sway) * 0.05, armZ: 0, elbowX: -0.05 };
   // Reloading: pistol down to the chest, tipped in, while the left hand fetches a magazine.
   tickReload(rig, dt);
