@@ -133,6 +133,13 @@ describe("what the brush does not touch", () => {
 });
 
 describe("its size and its cost", () => {
+  it("holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness", () => {
+    expect(PAINT).toEqual({
+      sectors: 8, tiers: { high: { taps: 6, radius: 3.4 }, medium: { taps: 4, radius: 2.6 }, low: { taps: 2, radius: 2.6 } },
+      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660,
+    });
+  });
+
   it("looks 48 times round a pixel on High, 32 on Medium and 16 on Low", () => {
     const wall: Picture = () => [0.4, 0.3, 0.2, 1];
     expect((["high", "medium", "low"] as const).map((quality) => paint(wall, { quality }).looks)).toEqual([49, 33, 17]);

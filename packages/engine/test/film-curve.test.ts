@@ -89,6 +89,15 @@ describe("the film's colour", () => {
     expect((r as number) ** FILM.gamma / (shader(grey(0.01))[0] as number) ** FILM.gamma).toBeCloseTo(0.6, 1);
   });
 
+  it("holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own", () => {
+    expect(FILM).toEqual({
+      gamma: 2.2, luma: [0.27, 0.62, 0.11], saturation: 1.1, toe: 0.017, curve: [2.35, 0.1, 2.15, 0.72, 0.13], s: 0.3,
+      shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 }, light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
+      rim: { share: 0.5, from: 0.3, to: 1.05, out: [1.2, 1.32] },
+      anchor: [0.02, 0.1008], hue: [0.1, 0.3],
+    });
+  });
+
   it("keeps the vision's own numbers", () => {
     const x = (0.2 * 0.2) / (0.2 + 0.017);
     const y = (x * (2.35 * x + 0.1)) / (x * (2.15 * x + 0.72) + 0.13);
