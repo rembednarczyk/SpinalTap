@@ -43,6 +43,7 @@ PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': 
 BELT, ROUND = .85, range(0, 360, 45)  # the same of the belt from every side: measured .909 to .986, with the shirt 4 mm before it instead of 7 behind .753, 6 mm before it .28
 STRAPS, AHEAD = {'szelka_L': .57, 'szelka_R': .57, 'troczek': .83}, (0, 45, 315)  # the same of the apron's straps, from the front: measured .627, .638 and .917, 3 mm deeper .524, .532 and .781;
 # aslant one looks at a strap past the shirt's chest and pocket
+CUFF, ACROSS = .9, (0, 180)  # the same of each cuff, across the arm from the front and from behind: measured .977 to .994, 6 mm deeper .831, with its whole band 3 mm under the sleeve .02
 COLLAR_CM = (-.5, 1.5)  # how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
           'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
@@ -194,6 +195,12 @@ class Sewn(Built):
             with self.subTest(strap):
                 self.assertGreater(share, STRAPS[strap])
 
+    def test_the_cuffs_are_seen_before_the_sleeves(self):
+        for name, path in self.whole.items():
+            for (_, cuff), share in gc.standing_out(gc.Ubrany(path), ('mankiet_L', 'mankiet_R'), ACROSS).items():
+                with self.subTest(name, cuff=cuff):
+                    self.assertGreater(share, CUFF)
+
     def test_the_measures_tell_a_wrong_order_from_a_right_one(self):
         """The other side of the limits: the same figure with an element a few millimetres off, on the last place that is allowed and on one that is not."""
         for name in ('kaito', 'mori'):
@@ -205,6 +212,10 @@ class Sewn(Built):
                     self.assertEqual(gc.standing_out(hem(mm), ('pasek',), ROUND)['spodnie', 'pasek'] > BELT, right)
             with self.subTest(name, patch='koszula'):
                 self.assertGreater(gc.patches(hem(13), None).get(('koszula', 'spodnie.pasek'), (0,))[0], PATCH_CM2)
+            for mm, right in ((3, True), (8, False)):
+                for (_, cuff), share in gc.standing_out(set_off(body, 'koszula', ('mankiet_L', 'mankiet_R'), -mm / 1000), ('mankiet_L', 'mankiet_R'), ACROSS).items():
+                    with self.subTest(name, cuff=cuff, deeper=mm):
+                        self.assertEqual(share > CUFF, right)
             for layer, part, deep in (('koszula', 'kieszen', 4), ('koszula', 'listwa', 4), ('koszula', 'guziki', 2.5), ('spodnie', 'klamra', 8)):
                 for mm, right in ((1, True), (deep, False)):
                     with self.subTest(name, part=part, mm=mm):
