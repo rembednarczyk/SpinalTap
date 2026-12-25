@@ -68,7 +68,7 @@ describe("the neon's pixels", () => {
   /** A neon tube's pixel on its axis. */
   const tube = (color: readonly number[], defines: readonly string[], over: Record<string, Value> = {}) =>
     glslProgram(MAP_SIGNS_FRAGMENT, defines, { texture2D: () => [0, 0, 0, 0] }).call("main", [], {
-      vUV: [0.5, 0.5], vColor: [...color, 1], vMeta: [0.3, 3], vWorld: [0, 5, 0], vFacing: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
+      vUV: [0.5, 0.5], vColor: [...color, 1], vMeta: [0.3, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: 0, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
       gl_FragColor: [0, 0, 0, 0], ...night, ...over,
     }).out["gl_FragColor"] as number[];
 
