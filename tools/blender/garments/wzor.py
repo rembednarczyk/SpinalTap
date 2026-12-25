@@ -61,7 +61,7 @@ def blender(given, threads=THREADS):
         if done.returncode or not os.path.exists(target):
             raise RuntimeError(f'Blender: {(done.stdout + done.stderr)[-2000:]}')
         out = np.load(target)
-        return out['p'], out['went']
+        return (out['p'], out['went'], *([out['kept']] if 'keep' in given else []))
 
 
 def simulated(sheet, who, card, step):

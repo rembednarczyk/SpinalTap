@@ -1,0 +1,43 @@
+{
+  "opis": "ADR-0132 E3f: płachta postaci w grze dostaje czas klatki i odległość kamery",
+  "testy": [
+    "packages/engine/test/sheet-worn.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "płachta w grze bez czasu klatki",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "for (const s of d.sheets) s.update(dt, camera",
+      "zamiana": "for (const s of d.sheets) s.update(0, camera",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płachta w grze dziesięć razy wolniej",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "for (const s of d.sheets) s.update(dt, camera",
+      "zamiana": "for (const s of d.sheets) s.update(dt * 0.1, camera",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płachta w grze dwa razy wolniej",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "for (const s of d.sheets) s.update(dt, camera",
+      "zamiana": "for (const s of d.sheets) s.update(dt * 0.5, camera",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płachta w grze dwa razy szybciej",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "for (const s of d.sheets) s.update(dt, camera",
+      "zamiana": "for (const s of d.sheets) s.update(dt * 2, camera",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "płachta w grze bez odległości kamery",
+      "plik": "packages/engine/src/renderer/character-models.ts",
+      "tekst": "camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0, this.deps.sheetReach",
+      "zamiana": "0, this.deps.sheetReach",
+      "oczekiwanie": "pada"
+    }
+  ]
+}
