@@ -2,9 +2,11 @@ import { Color3 } from "../babylon";
 
 /**
  * The colour of the vision's film (ADR-0143 P1d-1, `docs/plany/karta-wizji.md`): its toe, curve, S, saturation and the
- * plum of its shadows, channel by channel as the vision has them. The brightness is anchored: the dusk (P1b) decides how
- * dark the street is, so up to `anchor[0]` a pixel keeps its own, and from there on it follows the vision's curve, laid
- * between that and the vision's own crossing, `anchor[1]`. The curve only rises, so what was in the shadow stays in it.
+ * plum of its shadows. The brightness is anchored: the dusk (P1b) decides how dark the street is, so up to `anchor[0]` a
+ * pixel keeps its own, and from there on it follows the vision's curve, laid between that and the vision's own crossing,
+ * `anchor[1]`. The curve only rises, so what was in the shadow stays in it. In the dark the curve goes channel by channel,
+ * as the vision has it, and deepens the colours; the lights keep the hue the district gives them, or an orange window
+ * would turn yellow.
  */
 export const FILM = {
   gamma: 2.2,
@@ -16,8 +18,10 @@ export const FILM = {
   curve: [2.35, 0.1, 2.15, 0.72, 0.13],
   /** The share of `3x² - 2x³` over the curve. */
   s: 0.3,
-  /** In linear light: the shadows' edge (0.2 on the screen before the grade) and where the vision's curve crosses its input. */
-  anchor: [0.03, 0.1008],
+  /** In linear light: twice the brightness that counts as shadow (0.12 on the screen, 0.0095 here), and where the vision's curve crosses its input. */
+  anchor: [0.02, 0.1008],
+  /** Brightness from which a colour keeps its own hue, and from which it is all its own. */
+  hue: [0.1, 0.3],
   shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 },
   light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
 } as const;
@@ -69,9 +73,10 @@ vec3 film(vec3 screen) {
   vec3 c = pow(max(screen, 0.0), vec3(${f(FILM.gamma)}));
   float l = filmLuma(c);
   float bright = l > ${f(FROM)} ? ${f(FILM_LAY.gain)} * filmCurve(vec3(l * l / (l + ${f(FILM.toe)}))).x + ${f(FILM_LAY.lift)} : l;
-  c = max(mix(vec3(l), c, ${f(FILM.saturation)}), 0.0);
-  c = filmCurve(c * l / (l + ${f(FILM.toe)}));
-  c *= bright / max(filmLuma(c), 0.00001);
+  vec3 own = max(mix(vec3(l), c, ${f(FILM.saturation)}), 0.0);
+  c = filmCurve(own * l / (l + ${f(FILM.toe)}));
+  c = mix(c * bright / max(filmLuma(c), 0.00001), own * bright / max(l, 0.00001), smoothstep(${f(FILM.hue[0])}, ${f(FILM.hue[1])}, bright));
+  c /= max(max(c.r, max(c.g, c.b)), 1.0);
   c = mix(c, c * ${vec3(FILM.shadow.tint)} + ${vec3(PLUM)}, 1.0 - smoothstep(0.0, ${f(FILM.shadow.until)}, bright));
   c = mix(c, c * ${vec3(FILM.light.tint)}, smoothstep(${f(FILM.light.from)}, ${f(FILM.light.to)}, bright));
   return pow(clamp(c, 0.0, 1.0), vec3(${f(1 / FILM.gamma)}));
@@ -83,12 +88,17 @@ export const filmed = (screen: Rgb): Rgb => {
   const lin = each(screen, (x) => Math.max(x, 0) ** FILM.gamma);
   const l = luma(lin);
   const bright = l > FROM ? FILM_LAY.gain * grey(l) + FILM_LAY.lift : l;
-  let c = each(lin, (x) => curve((Math.max(l + (x - l) * FILM.saturation, 0) * l) / (l + FILM.toe)));
-  const up = bright / Math.max(luma(c), 0.00001);
+  const own = each(lin, (x) => Math.max(l + (x - l) * FILM.saturation, 0));
+  const deep = each(own, (x) => curve((x * l) / (l + FILM.toe)));
+  const [up, plain] = [bright / Math.max(luma(deep), 0.00001), bright / Math.max(l, 0.00001)];
+  const keep = smooth(FILM.hue[0], FILM.hue[1], bright);
+  const mixed = each(deep, (x, i) => x * up + ((own[i] as number) * plain - x * up) * keep);
+  // Over the top of the screen a colour gives up brightness, not hue.
+  const over = Math.max(...mixed, 1);
   const dark = 1 - smooth(0, FILM.shadow.until, bright);
   const light = smooth(FILM.light.from, FILM.light.to, bright);
-  c = each(c, (x, i) => {
-    const y = x * up;
+  const c = each(mixed, (x, i) => {
+    const y = x / over;
     const shaded = y + (y * FILM.shadow.tint[i as 0 | 1 | 2] + PLUM[i as 0 | 1 | 2] - y) * dark;
     return shaded * (1 + (FILM.light.tint[i as 0 | 1 | 2] - 1) * light);
   });

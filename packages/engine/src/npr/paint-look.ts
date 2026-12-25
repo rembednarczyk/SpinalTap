@@ -34,10 +34,11 @@ export const PAINT = {
   /** Metres from which the radius falls, to which, and what is left of it there. */
   far: [60, 300, 0.62],
   /**
-   * How sharply a sector is dropped for its spread. The vision's is 1800 in tone-mapped linear light; the scene here holds
-   * the screen's own values, which move 3.96 times as fast at the brightness of the vision's pictures: 1800 / 3.96².
+   * How sharply a sector is dropped for its spread. The vision's is 1800 in tone-mapped linear light. The scene here holds
+   * the screen's own values, which move 3.96 times as fast at the brightness of the vision's pictures, and is 2.4 times as
+   * dark as they are, so the same difference to the eye is that much smaller: 1800 / 3.96² * 2.4².
    */
-  edge: 115,
+  edge: 660,
 } as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number };
 
 /** The vision's scale of the brush: 1.4 at 1280 x 720, by the narrow side when the picture stands upright. */

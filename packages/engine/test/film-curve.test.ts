@@ -55,6 +55,25 @@ describe("the film's colour", () => {
     expect(Math.max(mr, mg, mb) - Math.min(mr, mg, mb)).toBeLessThan(0.004);
   });
 
+  it("leaves a lit window its hue, and deepens the same colour in the dark", () => {
+    const hue = (c: Rgb, from: Rgb = c) => {
+      const lin = from.map((x) => x ** FILM.gamma);
+      return ((lin[1] as number) - (lin[2] as number)) / ((lin[0] as number) - (lin[2] as number));
+    };
+    // The orange of a lamp behind a curtain, bright and at a sixth of it, and one so bright that the curve would push it over the top.
+    for (const window of [[1, 0.7, 0.42], [0.9, 0.62, 0.38], [0.7, 0.5, 0.3]] as const) expect(hue(filmed(window)), String(window)).toBeCloseTo(hue(window), 1);
+    const spread = (c: Rgb) => (Math.max(...c) - Math.min(...c)) / Math.max(...c);
+    const dim: Rgb = [0.3, 0.2, 0.34];
+    expect(spread(filmed(dim)) / spread(dim)).toBeGreaterThan(1.12);
+    // From the one to the other between the two brightnesses.
+    const turned = (l: number) => {
+      const own: Rgb = [toScreen(l * 1.6), toScreen(l * 0.85), toScreen(l * 0.35)];
+      return Math.abs(hue(filmed(own)) - hue(own));
+    };
+    expect(turned(0.09)).toBeGreaterThan(3 * turned(0.24));
+    expect(turned(0.24)).toBeLessThan(0.02);
+  });
+
   it("keeps the vision's own numbers", () => {
     const x = (0.2 * 0.2) / (0.2 + 0.017);
     const y = (x * (2.35 * x + 0.1)) / (x * (2.15 * x + 0.72) + 0.13);
