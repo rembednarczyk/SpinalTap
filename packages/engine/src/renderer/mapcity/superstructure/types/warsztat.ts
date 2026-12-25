@@ -87,8 +87,8 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
 
 /** The hall's light on the wall under it, and down on the roof where the workshop stands low. */
 const spill = (fr: SuperFrame, { u0, u1, v, open }: Plan): void => {
-  bloomStrip(fr, [u0, v, FRONT + 0.17], [u1, v, FRONT + 0.17], [u1, v - 0.7, FRONT + 0.17], [u0, v - 0.7, FRONT + 0.17], HONEY, 0.2);
-  if (!open) bloomStrip(fr, [u0, v, FRONT], [u1, v, FRONT], [u1, 0.12, -0.1], [u0, 0.12, -0.1], HONEY, 0.34);
+  bloomStrip(fr, [u1, v, FRONT + 0.17], [u0, v, FRONT + 0.17], [u0, v - 0.7, FRONT + 0.17], [u1, v - 0.7, FRONT + 0.17], HONEY, 0.2);
+  if (!open) bloomStrip(fr, [u1, v, FRONT], [u0, v, FRONT], [u0, 0.12, -0.1], [u1, 0.12, -0.1], HONEY, 0.34);
 };
 
 /** The glass of one tooth, weaker than the hall's: from its foot at `a` up its slope to the ridge at `c`, over the roof's own room. */

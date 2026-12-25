@@ -73,13 +73,13 @@ const gallery = (fr: SuperFrame, { c, v }: Plan): void => {
     const u = c - HALF + k * (i + 0.5);
     nestArch(fr, (x, y, off) => [u + x, y, w + off], k / 2 - 0.09, v0, v1, light, roomOf(v, c - HALF, c + HALF));
   });
-  bloomDisc(fr, (x, y) => [c + x, fr.bed + 0.05, w + 0.6 + y], Math.min(3.3, fr.length / 2 - 0.3), 2.4, HONEY, 0.3);
+  bloomDisc(fr, (x, y) => [c + x, fr.bed + 0.05, w + 0.6 - y], Math.min(3.3, fr.length / 2 - 0.3), 2.4, HONEY, 0.3);
   for (const s of [-1, 1]) {
     const sides: readonly (readonly [number, Light])[] = [[AXIS + 0.85, { color: CREAM, strength: 0.85 }], [AXIS - 0.55, { color: HONEY, strength: 0.55 }]];
     for (const [w0, light] of sides) nestArch(fr, (x, y, off) => [c + s * (HALF + off), y, w0 - s * x], 0.5, v0, v1, light, roomOf(v, AXIS - HALF, w));
   }
   const r = HALF + LEDGE;
-  bloomStrip(fr, [c - HALF, v + 0.02, w + 0.05], [c + HALF, v + 0.02, w + 0.05], [c + r, v + 0.02, AXIS + r], [c - r, v + 0.02, AXIS + r], HONEY, 0.45);
+  bloomStrip(fr, [c + HALF, v + 0.02, w + 0.05], [c - HALF, v + 0.02, w + 0.05], [c - r, v + 0.02, AXIS + r], [c + r, v + 0.02, AXIS + r], HONEY, 0.45);
 };
 
 /** The top row of nests over the gallery, on three sides, and the perches under the rows. */

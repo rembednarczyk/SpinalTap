@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
 import { DRESS_FLAG } from "../src/renderer/mesh-sink";
 import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
-import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf } from "../src/renderer/mapcity/superstructure/frame";
+import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf, superSite } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
@@ -91,6 +91,31 @@ describe("the light of the superstructures of 2077", () => {
     }
     // The middle arch has its neon, and stays dark for the carp.
     expect(solid.filter((f) => f.part === "surround")).toHaveLength(16);
+  });
+
+  it("turns every patch of light to who can see it: with the face it lies on, up from a roof, out to the street", () => {
+    const dot = (a: Pt, b: Pt): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const less = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const cross = (a: Pt, b: Pt): Pt => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const inside = (c: Pt, f: readonly Pt[], n: Pt): boolean => f.every((a, i) => dot(cross(less(f[(i + 1) % f.length]!, a), less(c, a)), n) > -1e-6);
+    let [lying, open] = [0, 0];
+    for (const h of houses()) {
+      const { solid, bloom } = faces(h.d.type, superSite(h.f)!.length, (fr, m) => h.d.draw(fr, m, h.f.b.rise!, 2.9));
+      const backed = solid.map((f) => ({ pts: f.pts, n: normalOf(f.pts)! })).filter((f) => f.n);
+      expect(bloom.length > 0, h.d.id).toBe(h.d.type !== "kapsuly");
+      for (const { pts } of bloom) {
+        const n = normalOf(pts)!;
+        const c = [0, 1, 2].map((k) => pts.reduce((sum2, q) => sum2 + q[k]! / pts.length, 0)) as unknown as Pt;
+        // The nearest face it lies on, up to a hand and a half off it.
+        const under = backed.map((f) => ({ ...f, turn: dot(f.n, n), off: dot(less(c, f.pts[0]!), f.n) })).filter((f) => Math.abs(f.turn) > 0.95 && f.off > -1e-6 && f.off < 0.35 && inside(c, f.pts, f.n)).sort((a, b) => a.off - b.off)[0];
+        if (under) lying++;
+        else open++;
+        if (under) expect(under.turn, `${h.d.id} ${c.map((x) => x.toFixed(1)).join()}`).toBeGreaterThan(0);
+        else expect(n[1] + Math.max(0, n[2]) + (Math.abs(n[0]) > 0.9 ? 1 : 0), `${h.d.id} ${c.map((x) => x.toFixed(1)).join()}`).toBeGreaterThan(0.5);
+      }
+    }
+    expect(lying).toBeGreaterThan(80);
+    expect(open).toBeGreaterThan(20);
   });
 
   it("lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told", () => {

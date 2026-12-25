@@ -92,8 +92,10 @@ const lamps = (fr: SuperFrame, { places, w, e, v, u0, u1, depth }: Plan): void =
   if (mid > 0) one(places[mid - 1]!, 0.4);
   for (const s of SIDES) {
     const [x, y] = [at + s * (e - 0.16), at + s * (e - 0.17)];
-    bloomStrip(fr, [x, v - 0.5, REACH - 1.4], [x, v - 0.5, w + e], [x, v - 1.7, w + e + 0.1], [x, v - 1.1, REACH - 1.5], LAMP_WARM, 0.55);
-    bloomStrip(fr, [y, v - 0.5, w + e + 0.1], [y, v - 0.5, w + e - 0.15], [y, 0.3, w + e - 0.15], [y, 0.3, w + e + 0.1], LAMP_WARM, 0.4);
+    // The cheeks that look at the lamp: on the right leg to the left, on the left one to the right.
+    const cheek = (a: Pt, b: Pt, c: Pt, d: Pt, strength: number): void => (s > 0 ? bloomStrip(fr, a, b, c, d, LAMP_WARM, strength) : bloomStrip(fr, b, a, d, c, LAMP_WARM, strength));
+    cheek([x, v - 0.5, REACH - 1.4], [x, v - 0.5, w + e], [x, v - 1.7, w + e + 0.1], [x, v - 1.1, REACH - 1.5], 0.55);
+    cheek([y, v - 0.5, w + e + 0.1], [y, v - 0.5, w + e - 0.15], [y, 0.3, w + e - 0.15], [y, 0.3, w + e + 0.1], 0.4);
   }
 };
 

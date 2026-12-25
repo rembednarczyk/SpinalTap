@@ -214,7 +214,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: JarzmoSize, p: Plan): void => {
   outline(fr, p);
   const u = c - (b - a) * 0.22;
   underLamp(fr, { u, v: foot - 0.12, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.6 });
-  bloomDisc(fr, (x, y) => [u + x, 0.04, -3.2 + y], Math.min(2.8, u - 0.1), 2.6, LAMP_COLD, 0.2);
+  bloomDisc(fr, (x, y) => [u + x, 0.04, -3.2 - y], Math.min(2.8, u - 0.1), 2.6, LAMP_COLD, 0.2);
   if (o.side) sideBoard(fr, p, o.side.at, o.side.cell);
   fr.part("shaft").box(c - 0.95, c + 0.95, 0, foot - 0.1, w0 + 0.2, w0 + 2.1, darker(m.skin), "flr");
   fr.part("stay");

@@ -134,7 +134,7 @@ const signRack = (fr: SuperFrame, p: Plan, m: SuperColors, cell: number): void =
   for (const x of [u + 0.02, u + 0.88]) bearBox(fr, "rack", x - 0.06, x + 0.06, 0, DECK + 6.3, -1.95, -1.83, DARK);
   for (const v of [2.2, 5.6]) bearBox(fr, "rack", p.u1 - 0.1, u + 0.9, v, v + 0.12, -2.05, -1.95, DARK, "fbd");
   adBoard(fr, signOf(p, m, cell));
-  bloomDisc(fr, (x, y) => [p.u1 + 0.03, DECK + 3.4 + y, -2.6 + x], 2.2, 2.2, m.accent, 0.32);
+  bloomDisc(fr, (x, y) => [p.u1 + 0.03, DECK + 3.4 + y, -2.6 - x], 2.2, 2.2, m.accent, 0.32);
 };
 
 const full = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => {
@@ -142,7 +142,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => {
   base(fr, p, m);
   if (p.top) neonLine(fr, u0 - 0.35, u1 + 0.35, DECK - 0.16, p.out + 0.02, m.accent, 0.5);
   arcade(fr, p, m);
-  bloomStrip(fr, [u0, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, FRONT + 0.02], [u1, DECK + 0.02, p.out - 0.05], [u0, DECK + 0.02, p.out - 0.05], HONEY, p.top ? 0.2 : 0.42);
+  bloomStrip(fr, [u1, DECK + 0.02, FRONT + 0.02], [u0, DECK + 0.02, FRONT + 0.02], [u0, DECK + 0.02, p.out - 0.05], [u1, DECK + 0.02, p.out - 0.05], HONEY, p.top ? 0.2 : 0.42);
   if (p.top) {
     conservatory(fr, m, { u0, u1, depth, foot: eave, axes: p.axes, back: FRONT });
     if (o.sign !== undefined) signRack(fr, p, m, o.sign);

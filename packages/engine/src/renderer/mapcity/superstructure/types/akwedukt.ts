@@ -136,7 +136,7 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
   const { look, panes } = fields(p, i, 4);
   const lights = i ? [[AMBER, 0.95], [CREAM, 1], [HONEY, 0.85]] as const : [[CREAM, 1], [HONEY, 0.9], [AMBER, 0.95]] as const;
   panes.forEach((pts, k) => litPane(fr, COUNCIL_HALL, pts, { color: lights[k]![0], strength: lights[k]![1] }, look));
-  bloomStrip(fr, [a, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, FRONT + 1.4], [a, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
+  bloomStrip(fr, [b, fr.bed + 0.03, PANE + 0.1], [a, fr.bed + 0.03, PANE + 0.1], [a, fr.bed + 0.03, FRONT + 1.4], [b, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
   // Up one cheek, over under the vault and down the other: from the street the arch's own thickness stood black round the glass.
   const { mid, r, high } = vault(p, a, b);
   const round: readonly (readonly [number, number])[] = [[a + 0.02, 0.3], ...steps(Math.PI, 0, CUTS.full).map((t) => [mid + Math.cos(t) * (r - 0.02), foot + Math.sin(t) * (high - 0.02)] as const), [b - 0.02, 0.3]];
@@ -283,7 +283,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
     for (const i of [0, ARCHES - 1]) surround(fr, m, p, i);
     archNeon(fr, m, p);
     // The line's own light down the piers' faces.
-    for (const u of p.piers) bloomStrip(fr, [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
+    for (const u of p.piers) bloomStrip(fr, [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
     outline(fr, p);
     mast(fr, p.u0 + 1.6, FRONT - 0.6, p.eave, 7);
     mast(fr, p.u1 - 1.8, FRONT - 0.6, p.eave, 5);

@@ -115,8 +115,8 @@ export const conservatory = (fr: SuperFrame, m: SuperColors, g: Greenhouse & { r
   fr.layer(u0, u1, w0, FRONT, v, v);
   shell(fr, m, u0, u1, v, w0);
   panes(fr, m, u0, u1, v, w0);
-  bloomDisc(fr, (x, y) => [(u0 + u1) / 2 + x, v + 0.02, -0.8 + y * 0.3], (u1 - u0) / 2, 1, HONEY, 0.4);
-  bloomStrip(fr, [g.u0 - 0.1, v - 0.02, LEDGE + 0.02], [g.u1 + 0.1, v - 0.02, LEDGE + 0.02], [g.u1 + 0.1, g.foot - 0.5, LEDGE + 0.02], [g.u0 - 0.1, g.foot - 0.5, LEDGE + 0.02], HONEY, 0.35);
+  bloomDisc(fr, (x, y) => [(u0 + u1) / 2 + x, v + 0.02, -0.8 - y * 0.3], (u1 - u0) / 2, 1, HONEY, 0.4);
+  bloomStrip(fr, [g.u1 + 0.1, v - 0.02, LEDGE + 0.02], [g.u0 - 0.1, v - 0.02, LEDGE + 0.02], [g.u0 - 0.1, g.foot - 0.5, LEDGE + 0.02], [g.u1 + 0.1, g.foot - 0.5, LEDGE + 0.02], HONEY, 0.35);
 };
 
 /** The conservatory on a phone and from afar: a glazed front and one slope of the roof, four panes wide, one from afar. */

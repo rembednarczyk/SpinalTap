@@ -79,14 +79,14 @@ export const rounded = (on: OnFace, rx: number, mid: number, ry: number, n: numb
   return on(Math.cos(a) * rx, mid + Math.sin(a) * ry);
 });
 
-/** The bloom round a heart or a sign: bright in its middle, nothing at its rim. */
+/** The bloom round a heart or a sign: bright in its middle, nothing at its rim. One-sided as every face is, `on` counter-clockwise as seen. */
 export const bloomDisc = (fr: SuperFrame, on: OnFace, rx: number, ry: number, color: Rgb, strength = 0.3, n = 10): void => {
   fr.part("bloom");
   const rim = (i: number): Pt => on(Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry);
   for (let i = 0; i < n; i++) fr.bloom([on(0, 0), rim(i), rim(i + 1)], color, [strength, 0, 0]);
 };
 
-/** The bloom in a strip: a and b by the light, c and d where it dies. */
+/** The bloom in a strip: a and b by the light, c and d where it dies; counter-clockwise as seen, for the card draws one side of it alone. */
 export const bloomStrip = (fr: SuperFrame, a: Pt, b: Pt, c: Pt, d: Pt, color: Rgb, strength = 0.3): void => {
   fr.part("bloom").bloom([a, b, c, d], color, [strength, strength, 0, 0]);
 };
@@ -134,8 +134,8 @@ export const underLamp = (fr: SuperFrame, { u, v, w, color, rx = 1.2, ry = rx * 
   // A long lamp in its dark hood, flat against the underside: one on an arm read as a cube of light in the air (G-2087).
   fr.part("lamp hood").box(u - LAMP.half, u + LAMP.half, v - LAMP.hood, v, w - 0.16, w + 0.16, DARK, "flr");
   fr.part("lamp").box(u - LAMP.half + 0.07, u + LAMP.half - 0.07, v - LAMP.hood - 0.06, v - LAMP.hood, w - 0.11, w + 0.11, color, "flrd", { glow: 0.95 });
-  bloomDisc(fr, (x, y) => [u + x, v - 0.03, w - y], rx, ry, color, strength);
-  if (roof) bloomDisc(fr, (x, y) => [u + x, fr.bed + 0.04, -3 + y], roof[0], roof[1], color, roof[2]);
+  bloomDisc(fr, (x, y) => [u + x, v - 0.03, w + y], rx, ry, color, strength);
+  if (roof) bloomDisc(fr, (x, y) => [u + x, fr.bed + 0.04, -3 - y], roof[0], roof[1], color, roof[2]);
 };
 
 /** A thin line of light on an edge towards the street: the accent, near alone. */
