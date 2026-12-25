@@ -35,7 +35,7 @@ export const SHEET: SheetSpec = {
   legs,
   copies: Object.keys(BONES).map((b) => [`J_Sheet_${b}`, b] as const),
   room: 0.018,
-  grip: 0.5,
+  grip: 0.3,
   fold: 0.8,
 };
 

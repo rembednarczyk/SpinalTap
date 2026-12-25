@@ -12,6 +12,7 @@ import drape
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
 ROOM = .004  # metres over the material's own room in movement: between two points of a chain the cloth lies nearer than they do
 HELD = 2  # points of a chain he holds (`sheet-file.ts`)
+GRIP = .6  # of the cloth's friction, taken in each of the engine's passes (`sheet-net.ts`)
 LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the third kind has more points
 BELLY = .06, .09  # metres: half the way between the thighs, and how round the front of the hips is there
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
@@ -129,7 +130,7 @@ def hung(who, sewn, places, material, more):
             for bone, a, b, r in (*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who))]
     cloth = drape.sukno(material)
     entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
-             'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': material['tarcie'], 'fold': rounded(min(cloth.stiff, .8))}
+             'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, .8))}
     nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows[HELD - 1:])]
     return entry, nodes, weights
 

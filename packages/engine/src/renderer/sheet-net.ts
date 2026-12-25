@@ -12,6 +12,15 @@ const STEP = 1 / 60;
 const STEPS = 6;
 /** Passes over the threads and the legs in a step. */
 const PASSES = 4;
+/** How near a point of a chain comes to the one two below it, a share of their distance at rest: over a lap the cloth folds at the belt. */
+const DOWN = 0.4;
+/** How near two points of a chain come, a share of the thread between them: what is over lies in a crease. */
+const CREASED = 0.4;
+/**
+ * How much of a thread's shortening is given back in a pass: cloth is a little stiff. With none a slack sheet has many places to rest in,
+ * and a tenth of a millimetre in the legs' way decided between two of them 20 mm apart.
+ */
+const SOFT = 0.05;
 /** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
 const DRAG = 6.3;
 const GRAVITY = 9.81;
@@ -78,6 +87,7 @@ interface Thread {
   readonly a: number;
   readonly b: number;
   readonly long: number;
+  readonly least: number;
 }
 
 const dist = (p: ArrayLike<number>, a: number, b: number): number => Math.hypot(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
@@ -120,7 +130,10 @@ export class SheetNet {
     this.was = new Float64Array(bones * 12);
     this.along = new Float64Array(this.chains * this.rows);
     const at = (c: number, r: number): number => (c * this.rows + r) * 3;
-    const thread = (a: number, b: number): void => void this.threads.push({ a, b, long: dist(this.rest, a, b) });
+    const thread = (a: number, b: number, fold = spec.fold): void => {
+      const long = dist(this.rest, a, b);
+      this.threads.push({ a, b, long, least: long * fold });
+    };
     for (let c = 0; c < this.chains; c++) for (let r = 0; r + 1 < this.rows; r++) this.along[c * this.rows + r] = dist(this.rest, at(c, r), at(c, r + 1));
     for (let c = 0; c + 1 < this.chains; c++)
       for (let r = 0; r < this.rows; r++) {
@@ -130,7 +143,7 @@ export class SheetNet {
         thread(at(c, r + 1), at(c + 1, r));
       }
     // Over one point to the next: the cloth folds no tighter along the chain either, nor over its belt.
-    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2));
+    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2), DOWN);
   }
 
   /** Lays the points where the still sheet has them, at rest. */
@@ -139,8 +152,7 @@ export class SheetNet {
     this.before.set(still);
   }
 
-  /** The world turned under the figure by the 3 x 3 matrix `m` (columns): the points stay behind by the share `by`. */
-  lag(m: ArrayLike<number>, by: number): void {
+  private lag(m: ArrayLike<number>, by: number): void {
     for (const p of [this.points, this.before])
       for (let i = 0; i < p.length; i += 3) {
         const [x, y, z] = [p[i]!, p[i + 1]!, p[i + 2]!];
@@ -150,14 +162,18 @@ export class SheetNet {
       }
   }
 
-  /** `dt` seconds on, through the poses `way`; `down`: the way down, 1 long times the figure's size. */
-  advance(dt: number, way: Way, down: ArrayLike<number>): void {
+  /**
+   * `dt` seconds on, through the poses `way`; `down`: the way down, 1 long times the figure's size; `turn`: how the world turned under
+   * the figure meanwhile (3 x 3, columns), of which the points stay behind by the share `behind`.
+   */
+  advance(dt: number, way: Way, down: ArrayLike<number>, turn: ArrayLike<number>, behind: number): void {
     const steps = stepsIn(dt);
     const h = Math.min(dt / steps, STEP);
     const { points, before, bones, was } = this;
     for (let s = 1; s <= steps; s++) {
       if (s > 1) was.set(bones);
       else way.at(0, dt, was, points, this.rows * 3);
+      if (behind > 0) this.lag(turn, behind / steps);
       const keep = Math.exp(-DRAG * h);
       for (let i = 0; i < points.length; i++) {
         const x = points[i]!;
@@ -209,14 +225,13 @@ export class SheetNet {
       }
   }
 
-  /** Threads across and aslant: no longer than at rest, no shorter than the cloth folds. */
+  /** Threads across, aslant and over a point: no longer than at rest, no shorter than the cloth folds. */
   private pullAcross(down: boolean): void {
     const { points, threads, rows } = this;
-    const { fold } = this.spec;
     for (let n = 0; n < threads.length; n++) {
-      const { a, b, long } = threads[down ? n : threads.length - 1 - n]!;
+      const { a, b, long, least } = threads[down ? n : threads.length - 1 - n]!;
       const d = dist(points, a, b);
-      const off = d > long ? d - long : d < long * fold ? d - long * fold : 0;
+      const off = d > long ? d - long : Math.min((d - long) * SOFT, d - least);
       if (off === 0 || d < 1e-9) continue;
       const [heldA, heldB] = [a % (rows * 3) < HELD * 3, b % (rows * 3) < HELD * 3];
       if (heldA && heldB) continue;
@@ -236,7 +251,9 @@ export class SheetNet {
         const b = (c * rows + r) * 3;
         const d = dist(points, b - 3, b);
         if (d < 1e-9) continue;
-        const off = (d - along[c * rows + r - 1]!) / d;
+        const long = along[c * rows + r - 1]!;
+        const off = (d > long ? d - long : Math.min((d - long) * SOFT, d - long * CREASED)) / d;
+        if (off === 0) continue;
         const upper = r === HELD ? 0 : 0.5;
         for (let k = 0; k < 3; k++) {
           const e = (points[b + k]! - points[b - 3 + k]!) * off;
@@ -246,7 +263,7 @@ export class SheetNet {
       }
   }
 
-  /** From the belt down each thread its own length to the bit, as the joints that show it are. */
+  /** From the belt down no thread longer than at rest, to the bit. */
   private keepLength(): void {
     const { points, along, rows } = this;
     for (let c = 0; c < this.chains; c++)
@@ -254,6 +271,7 @@ export class SheetNet {
         const b = (c * rows + r) * 3;
         const d = dist(points, b - 3, b) || 1;
         const by = along[c * rows + r - 1]! / d;
+        if (by >= 1) continue;
         for (let k = 0; k < 3; k++) points[b + k] = points[b - 3 + k]! + (points[b + k]! - points[b - 3 + k]!) * by;
       }
   }

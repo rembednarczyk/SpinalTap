@@ -5,6 +5,7 @@ import { chromium } from "@playwright/test";
 import type { CharacterModelSpec } from "@seki/engine";
 import { glbJson, partLabels } from "./glb.ts";
 import type { Ktx2Format } from "./args.ts";
+import type { FilmShot } from "./film-shots.ts";
 import type { FigureReport } from "./measure/report.ts";
 import type {} from "./page/main.ts";
 import type { Actor, Sheet } from "./sheets.ts";
@@ -26,6 +27,8 @@ export interface Job {
   readonly quality: string;
   readonly captions: boolean;
   readonly ktx2: Ktx2Format | null;
+  /** Shots of a film: every picture goes to `frame` as it comes, a JPEG. */
+  readonly film?: { readonly shots: readonly FilmShot[]; readonly frame: (shot: number, picture: number, jpeg: Uint8Array) => void };
 }
 
 export interface Outcome {
@@ -40,6 +43,10 @@ export interface Outcome {
 
 /** Said by the driver of a machine without a graphics card on every run, and by the loader on every VRoid file. */
 const USUAL = /GPU stall due to ReadPixels|Skeleton node is not a common root/;
+
+const bytesOf = (url: string): Uint8Array => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+/** Pictures of a film asked of the page at once. */
+const FILM_PART = 15;
 
 export const runPreview = async (job: Job): Promise<Outcome> => {
   const actors = Object.keys(job.figures) as Actor[];
@@ -83,8 +90,16 @@ export const runPreview = async (job: Job): Promise<Outcome> => {
     const pictures = new Map<string, Uint8Array>();
     for (const { file, sheet } of job.pictures) {
       const url = await timed(file, () => page.evaluate(([s, c]) => window.preview!.sheet(s, c), [sheet, job.captions] as const));
-      pictures.set(file, Buffer.from(url.slice(url.indexOf(",") + 1), "base64"));
+      pictures.set(file, bytesOf(url));
     }
+    for (const [n, shot] of (job.film?.shots ?? []).entries())
+      await timed(shot.name, async () => {
+        const all = Math.round(shot.seconds * 30);
+        for (let i = 0; i < all; i += FILM_PART) {
+          const urls = await page.evaluate(([s, from, count]) => window.preview!.film(s, from, count), [shot, i, Math.min(FILM_PART, all - i)] as const);
+          urls.forEach((url, k) => job.film!.frame(n, i + k, bytesOf(url)));
+        }
+      });
     const reports: Partial<Record<Actor, FigureReport>> = {};
     for (const who of job.reports) {
       const json = glbJson(readFileSync(job.figures[who]!.path));

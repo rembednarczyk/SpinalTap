@@ -152,9 +152,8 @@ export class SheetChains {
     this.near = wanted;
     if (wanted || this.share > 0) {
       if (cut || this.share === 0) this.net.settle(this.still);
-      else if (dt > 0) this.net.lag(this.turn, TURN_LAG);
       if (cut) this.hang();
-      else if (dt > 0) this.advance(dt);
+      else if (dt > 0) this.advance(dt, TURN_LAG);
     }
     this.share = Math.min(1, Math.max(0, this.share + ((wanted ? 1 : -1) * Math.max(0, dt)) / FADE));
     this.primed = true;
@@ -165,13 +164,13 @@ export class SheetChains {
   /** A figure just come, or put into another pose, falls into its folds before it is seen: a second at once. */
   private hang(): void {
     this.way.start();
-    for (let i = 0; i < 10; i++) this.advance(0.1);
+    for (let i = 0; i < 10; i++) this.advance(0.1, 0);
   }
 
-  private advance(dt: number): void {
+  private advance(dt: number, lag: number): void {
     const m = this.toModel.m;
     for (let k = 0; k < 3; k++) this.down[k] = -m[4 + k]!;
-    this.net.advance(dt, this.way, this.down);
+    this.net.advance(dt, this.way, this.down, this.turn, lag);
   }
 
   private keep(dt: number): void {

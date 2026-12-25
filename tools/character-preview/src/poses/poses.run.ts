@@ -14,7 +14,8 @@ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-meas
  *   SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=poses.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts
  *
  * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e). SEKI_POZY_PLACHTA=1 every frame of these
- * and a turn on the spot and in a run, for a sheet that hangs on chains (E3f); SEKI_POZY_KROKI=<file> the steps of `drape.STEPS` (JSON) as `kroki`.
+ * and a turn on the spot and in a run, for a sheet that hangs on chains (E3f); SEKI_POZY_KROKI=<file> the steps of `drape.STEPS` (JSON) as `kroki`;
+ * SEKI_POZY_KLATEK=60 draws sixty pictures a second, SEKI_POZY_STALA=1 leaves the sheet still, as on a phone.
  */
 type Views = ReturnType<typeof fingerStage>["views"];
 type EntityId = Parameters<Views["move"]>[0];
@@ -23,7 +24,9 @@ const env = (globalThis as unknown as { process: { env: Record<string, string | 
 const readFileSync = readFile as (path: string) => Uint8Array<ArrayBuffer>;
 const writeFileSync = writeFile as (path: string, text: string) => void;
 const files = (env.SEKI_POZY ?? "").split(",").filter(Boolean);
-const FPS = 30;
+/** Pictures a second the engine draws; those kept are always 30 a second, at the same moments. */
+const FPS = Number(env.SEKI_POZY_KLATEK ?? 30);
+const MORE = FPS / 30;
 /** The figures standing side by side in time: each has its own idle of the game's (`idleClipOf`). */
 const IDS = [1, 2, 3, 4, 5, 6] as EntityId[];
 /** Name, figures, speed in m/s, seconds before the first frame (the eases done), frames of 1/30 s, every which is kept, and what they do. */
@@ -36,8 +39,8 @@ const CLOTH: readonly Pose[] = [
   ["bieg", IDS.slice(0, 1), 5, 2, 45, 1],
   ["zwrot", IDS.slice(0, 1), 0, 2, 60, 1, "turn"],
   ["zwrot w biegu", IDS.slice(0, 1), 5, 2, 60, 1, "turn"],
-  ["siad", IDS.slice(0, 1), 0, 0.1, 75, 1, "sit"],
-  ["kucanie", IDS.slice(0, 1), 0, 0.1, 75, 1, "crouch"],
+  ["siad", IDS.slice(0, 1), 0, 2, 75, 1, "sit"],
+  ["kucanie", IDS.slice(0, 1), 0, 2, 75, 1, "crouch"],
 ];
 const POSES = env.SEKI_POZY_PLACHTA ? CLOTH : env.SEKI_POZY_SIAD ? [...MOVING, ...LOW] : MOVING;
 /** How far he turns in the clip `zwrot` (radians), and how long it takes (s). */
@@ -82,16 +85,20 @@ it("writes the poses of the files", async () => {
     expect(bones.get(IDS[0]!)!.length, file).toBeGreaterThan(50);
     const poses: Record<string, Record<string, number[]>[]> = {};
     for (const [name, ids, speed, before, frames, every, how] of POSES) {
-      for (const id of ids) stage.acts.set(id, how === "sit" ? how : null);
       const kept: Record<string, number[]>[] = [];
       let [x, z] = [0, 0];
-      for (let i = 0; i < before * FPS + frames; i++) {
-        const yaw = how === "turn" ? TURN * Math.min(1, Math.max(0, (i / FPS - before) / TURNING)) : 0;
+      for (let i = 0; i < before * FPS + frames * MORE; i++) {
+        /** Seconds since the first picture that is kept. */
+        const t = (i + 1 - before * FPS - MORE) / FPS;
+        // For a sheet he stands first, and goes down in the pictures that are kept.
+        const low = POSES !== CLOTH || t >= 0;
+        for (const id of ids) stage.acts.set(id, low && how === "sit" ? how : null);
+        const yaw = how === "turn" ? TURN * Math.min(1, Math.max(0, t / TURNING)) : 0;
         z += (speed / FPS) * Math.cos(yaw);
         x += (speed / FPS) * Math.sin(yaw);
-        for (const id of ids) stage.views.move(id, { ...STAND, yaw, position: { x, y: 0, z }, speed, ...(how === "crouch" ? { crouch: 1 } : {}) } as Transform);
+        for (const id of ids) stage.views.move(id, { ...STAND, yaw, position: { x, y: 0, z }, speed, ...(low && how === "crouch" ? { crouch: 1 } : {}) } as Transform);
         stage.views.update(1 / FPS);
-        if (i < before * FPS || (i - before * FPS) % every > 0) continue;
+        if (t < 0 || (i + 1 - before * FPS - MORE) % (every * MORE) > 0) continue;
         for (const id of ids) {
           const at: Record<string, number[]> = {};
           for (const n of bones.get(id)!) {
