@@ -1,0 +1,21 @@
+{
+  "klucz": "klamra",
+  "opis": "Ramka z języczkiem na pasku.",
+  "czesc": "tulow",
+  "rodzaj": "klamra",
+  "kroj": {
+    "rozmiar_mm": [
+      46,
+      40
+    ],
+    "ramka_mm": 7
+  },
+  "luz_mm": 0,
+  "grubosc_mm": 6,
+  "brzeg": "metal",
+  "szew": {
+    "rodzaj": "brak"
+  },
+  "rola": "metal",
+  "material": "Tops"
+}

@@ -101,7 +101,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (932: ID · ważność · status · pakiet · tytuł)
+## Glitche (933: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1034,6 +1034,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2086 · S3 · potwierdzone · Rendering / NPR · Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powi…
 - G-2087 · S4 · potwierdzone · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - G-2089 · S3 · potwierdzone · Rendering / NPR · Okna nadbudów 2077 są płaskie obok okien fasad z głębią
+- G-2091 · S4 · zgłoszone · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
