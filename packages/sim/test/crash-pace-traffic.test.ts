@@ -76,7 +76,7 @@ describe("her car into a vehicle of the traffic in the slowed world (ADR-0136 st
   it("one her crash threw into it hits at the speeds seen", () => {
     const s = trafficCrash({ slow: "overdrive", her: 0, theirs: 5 * PACE.overdrive });
     s.hers.car.pos = { ...s.hers.car.pos, x: s.hers.car.pos.x - 10 };
-    physical(s.sim, "sedan", 48, behind(s.other), 0, 45).car.rammed = PACE.overdrive;
+    physical(s.sim, "sedan", 48, behind(s.other), 0, 45).car.marks.rammed = PACE.overdrive;
     s.step();
     const share = crashShares(CRASH_SPEC.sedan.mass, CRASH_SPEC.sedan.mass, 40 * PACE.overdrive);
     expect(s.hits).toHaveLength(2);

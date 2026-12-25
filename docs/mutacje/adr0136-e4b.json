@@ -8,7 +8,7 @@
     {
       "nazwa": "para zawsze w czasie własnym",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
-      "tekst": "const own = pa === pb && a.car.rammed === undefined && b.car.rammed === undefined;",
+      "tekst": "const own = pa === pb && a.car.marks.rammed === undefined && b.car.marks.rammed === undefined;",
       "zamiana": "const own = true;",
       "oczekiwanie": "pada",
       "testy": [
@@ -18,7 +18,7 @@
     {
       "nazwa": "para świata zawsze w prędkościach widocznych",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
-      "tekst": "const own = pa === pb && a.car.rammed === undefined && b.car.rammed === undefined;",
+      "tekst": "const own = pa === pb && a.car.marks.rammed === undefined && b.car.marks.rammed === undefined;",
       "zamiana": "const own = false;",
       "oczekiwanie": "pada",
       "testy": [
@@ -28,7 +28,7 @@
     {
       "nazwa": "uderzone a w czasie własnym",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
-      "tekst": " && a.car.rammed === undefined && b",
+      "tekst": " && a.car.marks.rammed === undefined && b",
       "zamiana": " && b",
       "oczekiwanie": "pada",
       "testy": [
@@ -38,7 +38,7 @@
     {
       "nazwa": "uderzone b w czasie własnym",
       "plik": "packages/sim/src/world/vehicle/car-pair.ts",
-      "tekst": " && b.car.rammed === undefined;",
+      "tekst": " && b.car.marks.rammed === undefined;",
       "zamiana": ";",
       "oczekiwanie": "pada",
       "testy": [
@@ -78,7 +78,7 @@
     {
       "nazwa": "uderzone nie zaznaczone",
       "plik": "packages/sim/src/world/vehicle/rammed.ts",
-      "tekst": "if (pace < 1) car.rammed = pace;\n};\n\n/** What",
+      "tekst": "if (pace < 1) car.marks.rammed = pace;\n};\n\n/** What",
       "zamiana": "void pace;\n};\n\n/** What",
       "oczekiwanie": "pada",
       "testy": [
@@ -98,8 +98,8 @@
     {
       "nazwa": "oddanie także przy niższym tempie",
       "plik": "packages/sim/src/world/vehicle/rammed.ts",
-      "tekst": "|| pace <= car.rammed",
-      "zamiana": "|| pace === car.rammed",
+      "tekst": "|| pace <= car.marks.rammed",
+      "zamiana": "|| pace === car.marks.rammed",
       "oczekiwanie": "pada",
       "testy": [
         "packages/sim/test/crash-pace.test.ts"
@@ -148,7 +148,7 @@
     {
       "nazwa": "ściana zawsze z widocznej",
       "plik": "packages/sim/src/world/vehicle/rammed.ts",
-      "tekst": "(car.rammed === undefined ? 1 : pace)",
+      "tekst": "(car.marks.rammed === undefined ? 1 : pace)",
       "zamiana": "pace",
       "oczekiwanie": "pada",
       "testy": [

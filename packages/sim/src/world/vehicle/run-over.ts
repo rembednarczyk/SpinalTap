@@ -164,13 +164,13 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
  */
 export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[], ground: CarGround, dt: number): void => {
   if (car.wheels.length === 0 || lying.length === 0) {
-    delete car.under;
+    delete car.marks.under;
     return;
   }
   const spec = vehicleSpec(car.model);
   const speed = Math.hypot(car.vel.x, car.vel.z);
   // By the body's id: someone killed under a wheel is a corpse of the same id after the step, and the wheel stays on it.
-  const under = car.under ?? new Map<EntityId, number>();
+  const under = car.marks.under ?? new Map<EntityId, number>();
   const seen = new Set<EntityId>();
   for (const l of lying) {
     const known = under.get(l.e.id);
@@ -195,7 +195,7 @@ export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lyi
     under.set(l.e.id, mask);
   }
   for (const id of [...under.keys()]) if (!seen.has(id)) under.delete(id);
-  car.under = under;
+  car.marks.under = under;
 };
 
 const DOWN: Vec3 = { x: 0, y: -1, z: 0 };

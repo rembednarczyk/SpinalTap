@@ -116,7 +116,7 @@ const pair = (a: PairCar, b: PairCar, hits: Map<EntityId, PairHit>, paceOf: Pace
   if (Math.abs(a.car.pos.y - b.car.pos.y) > ha.y + hb.y) return false;
   let kicked = false;
   const [pa, pb] = [paceOf(a.id), paceOf(b.id)];
-  const own = pa === pb && a.car.rammed === undefined && b.car.rammed === undefined;
+  const own = pa === pb && a.car.marks.rammed === undefined && b.car.marks.rammed === undefined;
   const [sa, sb] = [sideOf(a.car, own ? 1 : pa), sideOf(b.car, own ? 1 : pb)];
   const shareA = sb.mass / (sa.mass + sb.mass);
   // The other's circles once a pair (G-1829, a chain's sweeps): offsets by its heading, which the pair leaves alone.
