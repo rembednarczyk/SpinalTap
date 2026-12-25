@@ -9,7 +9,9 @@ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-meas
 
 /*
  * What a garment's sheet on chains costs the processor, and how far its movement at 30 pictures a second goes from that at 60 (ADR-0132 E3f):
- * the game's own clips are taken down bone by bone at 60 pictures a second and played to the file's sheet again, every picture and every second one.
+ * the game's own clips are taken down bone by bone at 60 pictures a second and played to the file's sheet again, every picture and every second one,
+ * from the same picture on (`razem`) and from the one before (`obok`: the pictures at 30 a second then fall between those the sheet gathers at 60).
+ * `szarpnięcie`: how much a joint's way changes from one of the 60 pictures to the next, in the figure's own frame.
  *
  *   SEKI_PLACHTA=a.vrm pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts --disable-console-intercept
  */
@@ -69,12 +71,12 @@ it("measures a sheet", async () => {
   const model = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: file }, "k");
   const other = nodes.map((n) => scene.getTransformNodeByName(`k-${n.name.split("-m-")[1]}`)!);
   const joints = model.sheets.flatMap((s) => s.joints.flat()).map((n) => scene.getTransformNodeByName(`${model.prefix}${n}`)!);
-  /** Plays every `every`-th picture of a clip; gives where the joints were at each second one, and the microseconds a picture took. */
-  const play = (clip: readonly Picture[], every: number, reach = 12): { seen: Vector3[][]; cost: number } => {
+  /** Plays every `every`-th picture of a clip from its picture `first` on; gives where the joints were at each, and the microseconds a picture took. */
+  const play = (clip: readonly Picture[], every: number, reach = 12, first = 1): { seen: Vector3[][]; cost: number } => {
     const sheets = model.sheets.map((s) => SheetChains.create(model.root, s, model.prefix)!);
     const seen: Vector3[][] = [];
     let [spent, count] = [0, 0];
-    for (let i = every - 1; i < clip.length; i += every) {
+    for (let i = first; i < clip.length; i += every) {
       const { root, bones } = clip[i]!;
       model.root.scaling.copyFrom(root[0]);
       model.root.rotationQuaternion = root[1].clone();
@@ -86,8 +88,8 @@ it("measures a sheet", async () => {
       const from = performance.now();
       for (const s of sheets) s.update(every / FPS, 0, reach);
       // The first picture hangs the sheet: it is told apart.
-      if (i >= every) [spent, count] = [spent + performance.now() - from, count + 1];
-      if ((i + 1) % 2 === 0 && i >= 2 * FPS) seen.push(joints.map((n) => n.position.scale(1 / (n.scaling.x || 1))));
+      if (i > first) [spent, count] = [spent + performance.now() - from, count + 1];
+      if (i >= 2 * FPS) seen.push(joints.map((n) => n.position.scale(1 / (n.scaling.x || 1))));
     }
     return { seen, cost: (spent / count) * 1000 };
   };
@@ -95,10 +97,14 @@ it("measures a sheet", async () => {
   for (let i = 0; i < WARM; i++) for (const clip of taken) for (const every of [1, 2]) for (const reach of [0, 12]) play(clip, every, reach);
   const total = { slow: 0, quick: 0, still: 0 };
   CLIPS.forEach(([name], n) => {
-    const [slow, quick, still] = [play(taken[n]!, 2), play(taken[n]!, 1), play(taken[n]!, 1, 0)];
-    const off = slow.seen.map((p, i) => Math.max(...p.map((q, k) => Vector3.Distance(q, quick.seen[i]![k]!))) * 1000).sort((a, b) => a - b);
-    const at = (share: number): string => off[Math.min(off.length - 1, Math.floor(off.length * share))]!.toFixed(1);
-    lines.push(`${name}: 30 a 60 kl./s połowa ${at(0.5)}, p95 ${at(0.95)}, najwięcej ${at(1)} mm; koszt klatki przy 60 kl./s ${quick.cost.toFixed(0)}, przy 30 ${slow.cost.toFixed(0)}, stała ${still.cost.toFixed(0)} µs`);
+    const [slow, quick, beside, still] = [play(taken[n]!, 2), play(taken[n]!, 1), play(taken[n]!, 1, 12, 0), play(taken[n]!, 1, 0)];
+    const spread = (values: number[], share: number): string => values.sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * share))]!.toFixed(1);
+    const off = (other: Vector3[][]): string => {
+      const all = slow.seen.map((p, i) => Math.max(...p.map((q, k) => Vector3.Distance(q, other[2 * i + 1]![k]!))) * 1000);
+      return `połowa ${spread(all, 0.5)}, p95 ${spread(all, 0.95)}, najwięcej ${spread(all, 1)}`;
+    };
+    const shaken = quick.seen.slice(2).flatMap((p, i) => p.map((q, k) => q.add(quick.seen[i]![k]!).subtract(quick.seen[i + 1]![k]!.scale(2)).length() * 1000));
+    lines.push(`${name}: 30 a 60 kl./s razem ${off(quick.seen)} mm, obok ${off(beside.seen)} mm; szarpnięcie przy 60 kl./s p99 ${spread(shaken, 0.99)}, najwięcej ${spread(shaken, 1)} mm; koszt klatki przy 60 kl./s ${quick.cost.toFixed(0)}, przy 30 ${slow.cost.toFixed(0)}, stała ${still.cost.toFixed(0)} µs`);
     total.slow += slow.cost / CLIPS.length;
     total.quick += quick.cost / CLIPS.length;
     total.still += still.cost / CLIPS.length;

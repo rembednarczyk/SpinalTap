@@ -15,7 +15,7 @@ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-meas
  *
  * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e). SEKI_POZY_PLACHTA=1 every frame of these
  * and a turn on the spot and in a run, for a sheet that hangs on chains (E3f); SEKI_POZY_KROKI=<file> the steps of `drape.STEPS` (JSON) as `kroki`;
- * SEKI_POZY_KLATEK=60 draws sixty pictures a second, SEKI_POZY_STALA=1 leaves the sheet still, as on a phone.
+ * SEKI_POZY_KTO=2 takes them of another figure, who stands and kneels in her own way; SEKI_POZY_KLATEK=60 draws sixty pictures a second, SEKI_POZY_STALA=1 leaves the sheet still, as on a phone.
  */
 type Views = ReturnType<typeof fingerStage>["views"];
 type EntityId = Parameters<Views["move"]>[0];
@@ -33,14 +33,16 @@ const IDS = [1, 2, 3, 4, 5, 6] as EntityId[];
 type Pose = readonly [name: string, ids: readonly EntityId[], speed: number, before: number, frames: number, every: number, how?: "sit" | "crouch" | "turn"];
 const MOVING: readonly Pose[] = [["stanie", IDS, 0, 2, 150, 15], ["chod", [IDS[0]!], 1.4, 2, 60, 3], ["bieg", [IDS[0]!], 5, 2, 45, 3]];
 const LOW: readonly Pose[] = [["siad", IDS.slice(0, 2), 0, 2, 90, 30, "sit"], ["kucanie", IDS.slice(0, 2), 0, 2, 90, 30, "crouch"]];
+/** The one of them a sheet's clips are taken of. */
+const WHO = [Number(env.SEKI_POZY_KTO ?? 1)] as EntityId[];
 const CLOTH: readonly Pose[] = [
-  ["stanie", IDS.slice(0, 1), 0, 2, 90, 1],
-  ["chod", IDS.slice(0, 1), 1.4, 2, 60, 1],
-  ["bieg", IDS.slice(0, 1), 5, 2, 45, 1],
-  ["zwrot", IDS.slice(0, 1), 0, 2, 60, 1, "turn"],
-  ["zwrot w biegu", IDS.slice(0, 1), 5, 2, 60, 1, "turn"],
-  ["siad", IDS.slice(0, 1), 0, 2, 75, 1, "sit"],
-  ["kucanie", IDS.slice(0, 1), 0, 2, 75, 1, "crouch"],
+  ["stanie", WHO, 0, 2, 90, 1],
+  ["chod", WHO, 1.4, 2, 60, 1],
+  ["bieg", WHO, 5, 2, 45, 1],
+  ["zwrot", WHO, 0, 2, 60, 1, "turn"],
+  ["zwrot w biegu", WHO, 5, 2, 60, 1, "turn"],
+  ["siad", WHO, 0, 2, 75, 1, "sit"],
+  ["kucanie", WHO, 0, 2, 75, 1, "crouch"],
 ];
 const POSES = env.SEKI_POZY_PLACHTA ? CLOTH : env.SEKI_POZY_SIAD ? [...MOVING, ...LOW] : MOVING;
 /** How far he turns in the clip `zwrot` (radians), and how long it takes (s). */
