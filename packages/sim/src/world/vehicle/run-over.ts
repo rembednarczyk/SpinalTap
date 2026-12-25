@@ -160,15 +160,15 @@ export const bumpyGround = (g: CarGround, lying: readonly Lying[]): CarGround =>
  * the bump appearing under a standing car strikes nobody. A wheel stays on the body till it is a
  * margin farther off than it came on; off it, it may strike it again on another pass. A wheel over
  * a body on another floor of `ground` (G-1196) is not on it, as its springs feel no bump there. `dt`: the car's own
- * step (`carPace`).
+ * step (`carPace`); `counts`: what its speed counts at for the blow (`crashPace`).
  */
-export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[], ground: CarGround, dt: number): void => {
+export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lying: readonly Lying[], ground: CarGround, dt: number, counts = 1): void => {
   if (car.wheels.length === 0 || lying.length === 0) {
     delete car.marks?.under;
     return;
   }
   const spec = vehicleSpec(car.model);
-  const speed = Math.hypot(car.vel.x, car.vel.z);
+  const speed = Math.hypot(car.vel.x, car.vel.z) * counts;
   // By the body's id: someone killed under a wheel is a corpse of the same id after the step, and the wheel stays on it.
   const under = car.marks?.under ?? new Map<EntityId, number>();
   const seen = new Set<EntityId>();
@@ -189,7 +189,7 @@ export const runOverLying = (ctx: SimContext, car: CarState, self: EntityId, lyi
       // Its floor as its spring sees it from the mount: a deck over the body or open water over the bed is not the body's floor.
       if (!onFloor(l, now.x, now.z, ground.heightAt(now.x, now.z, car.pos.y + m.y))) continue;
       mask |= 1 << i;
-      if (!on && known !== undefined && Math.hypot(v.x, v.z) >= ROLLING) wheelOver(ctx, self, l.e, i, speed, { x: now.x, y: l.y, z: now.z });
+      if (!on && known !== undefined && Math.hypot(v.x, v.z) * counts >= ROLLING) wheelOver(ctx, self, l.e, i, speed, { x: now.x, y: l.y, z: now.z });
     }
     // Every body in reach is kept, the wheels off it too: one seen first is told from one rolled onto.
     under.set(l.e.id, mask);

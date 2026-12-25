@@ -106,8 +106,8 @@ export const createVehicleSystem = (): System => {
         const wreckedIt = struckVehicle(ctx, traffic, e.id);
         // Hers into a car with a driver: vandalism before witnesses; a patrol car of Tessen's wrecked costs Tessen (ADR-0130 §6).
         if (mine) trafficCrashDeed(ctx, traffic, wreckedIt);
-        collideBodies(ctx, e.car, e.id);
-        runOverLying(ctx, e.car, e.id, lying, ground, dt);
+        collideBodies(ctx, e.car, e.id, counts);
+        runOverLying(ctx, e.car, e.id, lying, ground, dt, counts);
         // On repulsors a drop onto the hard stop hits as a wall does (ADR-0116 §3 pkt 3).
         const hard = Math.max(wall, e.car.hover?.hard ?? 0);
         // Another car with physics harder than the rest: its share of that crash (stage 6e).
