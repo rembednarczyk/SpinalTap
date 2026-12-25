@@ -11,6 +11,7 @@ from bodywarp import ss
 from wearcut import Obrys, evened
 
 STRAP_ROOM = .004  # metres between a strap and what it crosses
+HOLLOW = .012  # metres a shoulder strap stands off at most over a hollow: over the back's, without it, 5 cm, and one saw between the two from the side
 TACK, CROSSED = .020, .085  # metres from the sheet's edge to the middle of a strap's stitched end, and from the back's middle to where the straps meet the waist's
 UNDER_SHEET = .0015  # metres the turned-in hem's inner edge lies behind the sheet
 BIB, RING = (16, 13), .012  # rows and columns of the sheet's net, and metres from its edge to the ring of points inside it: the seams are drawn between the two
@@ -181,8 +182,9 @@ def shoulder_strap(who, name, role, side, top, waist, k, pod, half):
     far = pieces.cast(core, ways, pod.p, pod.t)
     if np.isnan(far).any():
         raise ValueError(f'{name}: szelka nie trafia w tkaninę')
-    for _ in range(12):  # taut: it runs over a hollow
-        far = np.maximum(far, np.concatenate([far[:1], (far[:-2] + far[2:]) / 2, far[-1:]]))
+    cloth = far
+    for _ in range(12):  # taut: it runs over a hollow, but no further off than `HOLLOW`
+        far = np.minimum(np.maximum(far, np.concatenate([far[:1], (far[:-2] + far[2:]) / 2, far[-1:]])), cloth + HOLLOW)
     path = core + ways * (far + STRAP_ROOM)[:, None]
     up = pieces.unit(pieces.evened_rows(pod.under(path)[1], 6))  # flat on the shoulder's slope, not square to the chest's middle: tilted, its edge stood up in a peak
     return pieces.ribbon(name, role, path, up, wide, k['grubosc_mm'] / 1000, pod)

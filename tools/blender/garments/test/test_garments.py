@@ -41,13 +41,15 @@ SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of
 PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': .975}  # the least share of its own outline an element is seen in before
 # the cloth meant to lie under it: measured .993, .997, .908, .963 and .983, the apron's sheet with its straps sewn on; with a strap 1 cm before it .974
 BELT, ROUND = .85, range(0, 360, 45)  # the same of the belt from every side: measured .909 to .986, with the shirt 4 mm before it instead of 7 behind .753, 6 mm before it .28
-STRAPS, AHEAD = {'szelka_L': .57, 'szelka_R': .57, 'troczek': .83}, (0, 45, 315)  # the same of the apron's straps, from the front: measured .627, .638 and .917, 3 mm deeper .524, .532 and .781;
+STRAPS, AHEAD = {'szelka_L': .895, 'szelka_R': .81, 'troczek': .975}, (0, 45, 315)  # the same of the apron's straps, their front half from the front: measured .947, .869 and .994, 3 mm deeper .865, .783 and .959;
 # aslant one looks at a strap past the shirt's chest and pocket
 CUFF, ACROSS = .9, (0, 180)  # the same of each cuff, across the arm from the front and from behind: measured .977 to .994, 6 mm deeper .831, with its whole band 3 mm under the sleeve .02
 COLLAR_CM = (-.5, 1.5)  # how deep and how far off the shirt a collar's lower rim is: measured -.30 to 1.21
 OFF_CM = {'koszula.kieszen': 1.3, 'koszula.listwa': 1.4, 'koszula.guziki': .6, 'koszula.mankiet_L': 1.1, 'koszula.mankiet_R': 1.1, 'spodnie.pasek': 1.4, 'spodnie.klamra': 2.0,
-          'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 1.8, 'fartuch.szelka_R': 1.8, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
-# the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 1.11, 1.21, 1.27, 3.04, .89
+          'fartuch.kieszen': 1.6, 'fartuch.szelka_L': 2.5, 'fartuch.szelka_R': 2.5, 'fartuch.troczek': 3.6, 'fartuch.klamra': 1.3}
+# the most a point of an element stands off the cloth under it: measured .99, 1.09, .41, .8, .8, 1.02, 1.56; 1.11, 1.59, 1.97, 3.04, .89; the shoulder straps over their whole length,
+# before `apron.HOLLOW` 3.80 and 4.96
+TAUT_CM = .95  # and the least half of a shoulder strap's points do over the back's hollow, which it bridges pulled tight: measured 1.17 and 1.30, with half of `apron.HOLLOW` .77 and .79
 WAVE_MM = 3.3, 2.6  # how far a plain collar's lower edge bends at the back: of any figure and of half of them, measured 2.8 and 1.8; with each point set over the shirt by itself 5.0 and 3.7
 LEVEL_CM = 2.0  # how far the apron's hem goes up and down in one who stands upright: measured 1.4, taught without that step 2.8
 CORNER = .003  # metres the distance drawn near a corner differs from the true one at most
@@ -191,9 +193,19 @@ class Sewn(Built):
         self.assertGreater(min(shares.values()), BELT)
 
     def test_the_aprons_straps_are_seen_before_the_shirt(self):
-        for (_, strap), share in gc.standing_out(gc.Ubrany(self.whole['mori']), STRAPS, AHEAD).items():
+        for (_, strap), share in gc.standing_out(gc.Ubrany(self.whole['mori']), STRAPS, AHEAD, near=True).items():
             with self.subTest(strap):
                 self.assertGreater(share, STRAPS[strap])
+
+    def test_the_aprons_straps_run_taut_over_the_backs_hollow(self):
+        body = gc.Ubrany(self.whole['mori'])
+        order = gc.cloth_rank(body)
+        for strap in ('szelka_L', 'szelka_R'):
+            own = body.piece == strap
+            back = np.unique(body.t[own])
+            back = back[(body.p[back, 2] > 0) & (body.p[back, 1] > 1.05) & (body.p[back, 1] < 1.25)]
+            with self.subTest(strap):
+                self.assertGreater(np.median(gc.over(body, back, body.t[order < order[own][0]])) * 100, TAUT_CM)
 
     def test_the_cuffs_are_seen_before_the_sleeves(self):
         for name, path in self.whole.items():
@@ -224,9 +236,13 @@ class Sewn(Built):
             with self.subTest(pocket=mm):
                 self.assertEqual(gc.lying_off(set_off(body, 'fartuch', ('kieszen',), mm / 1000), ('kieszen',))['fartuch', 'kieszen'] * 100 < OFF_CM['fartuch.kieszen'], right)
         for mm, right in ((1, True), (3, False)):
-            for (_, strap), share in gc.standing_out(set_off(body, 'fartuch', tuple(STRAPS), -mm / 1000), STRAPS, AHEAD).items():
+            for (_, strap), share in gc.standing_out(set_off(body, 'fartuch', tuple(STRAPS), -mm / 1000), STRAPS, AHEAD, near=True).items():
                 with self.subTest(strap=strap, deeper=mm):
                     self.assertEqual(share > STRAPS[strap], right)
+        for mm, right in ((3, True), (10, False)):
+            for (_, strap), off in gc.lying_off(set_off(body, 'fartuch', ('szelka_L', 'szelka_R'), mm / 1000), ('szelka_L', 'szelka_R')).items():
+                with self.subTest(strap=strap, off=mm):
+                    self.assertEqual(off * 100 < OFF_CM['fartuch.' + strap], right)
         for strap in (('troczek',), ('szelka_L', 'szelka_R')):
             with self.subTest(strap=strap):
                 self.assertLess(gc.standing_out(set_off(body, 'fartuch', strap, .02), ('przod',))['fartuch', 'przod'], PLACED['przod'])
