@@ -290,15 +290,14 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const r = 1.2 / HOME.high;
     const flat = (0.03 + 0.14 * r * r) * 1.8 * 0.7 + (0.62 + 0.33 * r) * 0.3;
     expect(seen(HOME, [0.3, 1.2], { eye: [0.3, 1.2, 120], night: 0 })[0]!).toBeCloseTo(flat, 2);
-    let people = 0;
-    for (let id = 0; id < 10; id++) for (let x = 0, was = 0; x < 45; x += 0.05) {
-      const now = (glsl.call("paneCrowd", [[x, 1.2], [0, 0], 1.7, id, 0.002]).value as number[])[0]! > 0.5 ? 1 : 0;
-      if (now > was) people++;
-      was = now;
+    // A place each metre and a half, eleven in twenty of them taken; a person may reach a hand into the next one, not its middle.
+    let taken = 0;
+    for (let id = 0; id < 10; id++) for (let n = 0; n < 30; n++) {
+      const any = Array.from({ length: 19 }, (_, i) => (glsl.call("paneCrowd", [[(n + 0.25 + i * 0.027) * 1.5, 1.2], [0, 0], 1.7, id, 0.002]).value as number[])[0]!);
+      if (Math.max(...any) > 0.5) taken++;
     }
-    // Thirty places in 45 m, eleven in twenty of them taken, ten rows.
-    expect(people).toBeGreaterThan(165 * 0.75);
-    expect(people).toBeLessThan(165 * 1.3);
+    expect(taken / 300).toBeGreaterThan(0.46);
+    expect(taken / 300).toBeLessThan(0.66);
   });
 
   it("plates the walls: seams a metre and fifteen apart, a tone to a plate, and the plain wall's light on the whole", () => {
