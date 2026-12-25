@@ -230,7 +230,6 @@ export class CharacterModels {
     this.retries.delete(rig);
     rig.reach = null;
     delete rig.hips;
-    delete rig.skirt;
     delete rig.headY;
     wearSoles(rig, null);
     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
@@ -340,7 +339,6 @@ export class CharacterModels {
     for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
     const skirt = SkirtSides.create(rig, model.root, model.prefix);
-    rig.skirt = skirt?.sides;
     const sheets = model.sheets.flatMap((s) => SheetChains.create(model.root, s, model.prefix) ?? []);
     this.dressed.set(rig, { model, url: at.url, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
@@ -351,7 +349,7 @@ export class CharacterModels {
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
     this.builtArms.set(rig, rig.armsOut);
-    if (model.armsOut) rig.armsOut = { ...model.armsOut, figure: { build: at.wearing.look.figure.build, ...retarget.shouldersMoved() } };
+    if (model.armsOut) rig.armsOut = { ...model.armsOut, figure: { build: at.wearing.look.figure.build, ...retarget.shouldersMoved() }, ...(skirt ? { skirt: skirt.sides } : {}) };
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
     rig.masculine = retarget.masculine;

@@ -1,5 +1,5 @@
 import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer } from "../babylon";
-import { type ArmShape, BodyColumns, BodyRoom } from "./body-room";
+import { type ArmShape, BodyColumns, BodyRoom, type SkirtSide } from "./body-room";
 
 /*
  * How far a figure's free arms lean out from its body (G-2011). The shoulders of the game's files stand 11 cm
@@ -16,6 +16,8 @@ export interface ArmsOut {
   readonly room?: BodyRoom;
   /** What a look made of the file's body (`model-figure.ts`): its width against the file's, and where a bent back took the shoulders (m, down and ahead). */
   readonly figure?: { readonly build: number; readonly down: number; readonly ahead: number };
+  /** Where the sides of its skirt hang now, where the cloth has bones; unset: with the legs. */
+  readonly skirt?: readonly [SkirtSide, SkirtSide];
   /** The same without the garments put on over the file's clothes (`wearArmsOut`). */
   readonly bare?: ArmsOut;
 }

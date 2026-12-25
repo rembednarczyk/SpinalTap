@@ -1,4 +1,5 @@
 import { type Matrix, Quaternion, type TransformNode, Vector3 } from "../babylon";
+import type { SkirtPanel, SkirtSide } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 import { findHumanoidBones } from "./model-rig";
 
@@ -9,20 +10,6 @@ import { findHumanoidBones } from "./model-rig";
  * bone's own joint, in the frame of the thigh or of the hips that carry it.
  */
 
-/** One panel of a skirt. */
-export interface SkirtPanel {
-  /** Its joint from the hip joint of the side's leg: aside as the rig has it, down and ahead (m, the rig body's). */
-  readonly from: Vector3;
-  /** How far ahead of the hip joint its hem is in the file (m, the rig body's). */
-  readonly hem: number;
-  /** It goes with the side's thigh, not with the hips. */
-  readonly onThigh: boolean;
-  /** How it hangs against the file, in the frame of what carries it; undone. */
-  readonly undo: Quaternion;
-}
-
-/** A side's panels: behind, beside and before the leg. */
-export type SkirtSide = readonly [SkirtPanel, SkirtPanel, SkirtPanel];
 const PANELS = ["Back", "Side", "Front"] as const;
 
 /** A panel's bones, their parent's frame to the rig body's, the way they hang in the file, and the swing since undone. */

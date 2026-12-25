@@ -1,7 +1,6 @@
 import type { TransformNode, Vector3 } from "../babylon";
-import type { BodyRoom } from "./body-room";
+import type { BodyRoom, SkirtPanel, SkirtSide } from "./body-room";
 import type { CharacterRig } from "./character-rig";
-import type { SkirtPanel, SkirtSide } from "./skirt-sides";
 
 /*
  * How far a point beside a figure is from its body and clothes as it stands this frame (`arm-clear.ts`): its file's
@@ -139,10 +138,11 @@ export const eased = (t: number): number => {
 export const readBody = (rig: CharacterRig, of: BodyRoom, size: number, down: number): void => {
   room = of;
   hipY = down;
-  skirted = rig.skirt !== undefined;
+  const { skirt } = rig.armsOut;
+  skirted = skirt !== undefined;
   const long = (rig.hips ?? rig.legL.position.y) * size * KNEE;
-  readLeg(legs[0], rig.legL, rig.skirt?.[0], long, size);
-  readLeg(legs[1], rig.legR, rig.skirt?.[1], long, size);
+  readLeg(legs[0], rig.legL, skirt?.[0], long, size);
+  readLeg(legs[1], rig.legR, skirt?.[1], long, size);
   const [l, r] = [legs[0].q, legs[1].q];
   const [x, y, z, w] = [l[0]! + r[0]!, l[1]! + r[1]!, l[2]! + r[2]!, l[3]! + r[3]!];
   const n = Math.hypot(x, y, z, w) || 1;

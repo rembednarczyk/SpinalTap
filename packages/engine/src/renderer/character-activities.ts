@@ -6,6 +6,7 @@ import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
 import { poseWake } from "./clips/wake-clip";
+import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { closeHand } from "./finger-pose";
 import type { HumanoidRetarget } from "./model-rig";
@@ -185,7 +186,7 @@ export class CharacterActivities {
     const near = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) <= PROP_DRAW_DISTANCE;
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
-      if (!near && rig.bag === h.node) delete rig.bag;
+      if (!near) leaveBag(rig, h.node);
       if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);

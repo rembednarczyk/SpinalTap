@@ -2,7 +2,7 @@ import type { ActivityId } from "@seki/core";
 import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial, TransformNode, Vector3 } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { ActivityProp } from "./activity-poses";
-import { BAG, CRATE, placeCrate } from "./carried-load";
+import { BAG, CRATE, placeCrate, takeBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import type { HumanoidRetarget } from "./model-rig";
 
@@ -101,7 +101,7 @@ export class ActivityProps {
 
   /** Each frame: a crate before the belly, level (G-1399); a bag waits on the rig until its arm hangs (`hangBag`). */
   holdLoad(rig: CharacterRig, node: TransformNode, kind: ActivityProp): void {
-    if (kind === "bag") rig.bag = node;
+    if (kind === "bag") takeBag(rig, node);
     else placeCrate(rig, node);
   }
 

@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from "../babylon";
 import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
 import type { ArmSpot, BodyRoom } from "./body-room";
-import { BAG } from "./carried-load";
+import { BAG, hasBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 
@@ -277,19 +277,19 @@ const states = new WeakMap<CharacterRig, Shown>();
 
 /** Hangs the free arms by the body and turns them out of it and the clothes. `speed`: how fast it goes (m/s). Call once the whole pose is laid, before the retarget. */
 export const clearArms = (rig: CharacterRig, speed: number, dt: number): void => {
-  const { room, figure } = rig.armsOut;
+  const { room, figure, skirt } = rig.armsOut;
   if (!room || !rig.reach || rig.dying !== null) return;
   // The model's hips under its shoulders, in the file's metres.
   const size = room.arm.upper / rig.reach.upper;
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   readBody(rig, room, size, hipY);
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
-  const off = ROOM.hand + (rig.skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING);
+  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING);
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, bag: side === 1 && rig.bag !== undefined, hand: handSpots(rig, side, room.arm.hand, spots) };
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
     const hung = hangArm(s, shown, shown.free[side], speed, dt);
     clearArm(s, shown, shown.free[side], hung, dt);
   }

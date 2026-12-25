@@ -1,3 +1,4 @@
+import type { Quaternion, Vector3 } from "../babylon";
 /*
  * Where a dressed figure's body and clothes are, for its arms to keep out of (G-2097). The clips and the poses are
  * another figure's: a hand laid at a belly, folded arms or an elbow at rest go into a wide skirt or a loose hoodie by
@@ -173,3 +174,18 @@ export class BodyColumns {
     return out;
   }
 }
+
+/** One panel of a skirt. */
+export interface SkirtPanel {
+  /** Its joint from the hip joint of the side's leg: aside as the rig has it, down and ahead (m, the rig body's). */
+  readonly from: Vector3;
+  /** How far ahead of the hip joint its hem is in the file (m, the rig body's). */
+  readonly hem: number;
+  /** It goes with the side's thigh, not with the hips. */
+  readonly onThigh: boolean;
+  /** How it hangs against the file, in the frame of what carries it; undone. */
+  readonly undo: Quaternion;
+}
+
+/** A side's panels: behind, beside and before the leg. */
+export type SkirtSide = readonly [SkirtPanel, SkirtPanel, SkirtPanel];
