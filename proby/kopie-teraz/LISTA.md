@@ -1,5 +1,5 @@
-- feat/adr0132-e3f-materialy: c51398435222386270762799af2bb426f7289fc5, 35117 B, odtworzenie: git fetch <plik> feat/adr0132-e3f-materialy:feat/adr0132-e3f-materialy
-- feat/adr0143-p3b2-glebia: a6970d716fd22ba40fd25c81346ab62b4deea433, 93821 B, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
-- feat/adr0143-p1b-mrok: 4f87358f5b34f3b9531dcf4b9242502bf26a9f3a, 105480 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
-- fix/rece-w-ciele: ec923bcd97f9590b705d058648bb28c4ab9fb323, 44941 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
-- fix/adr0136-e4b-zderzenia: c236551129454c902157e01a8244028282145dfc, 52920 B, odtworzenie: git fetch <plik> fix/adr0136-e4b-zderzenia:fix/adr0136-e4b-zderzenia
+- feat/adr0143-p1d-farba: 442eb0b6e792cd3f5dba42a16935c3477670d867, 93819 B, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
+- feat/adr0143-p3b2-glebia: 9416edb63a5bc05e9336503debbea2aca4d6fb72, 128989 B, odtworzenie: git fetch <plik> feat/adr0143-p3b2-glebia:feat/adr0143-p3b2-glebia
+- feat/adr0143-p1b-mrok: 4f87358f5b34f3b9531dcf4b9242502bf26a9f3a, 92209 B, odtworzenie: git fetch <plik> feat/adr0143-p1b-mrok:feat/adr0143-p1b-mrok
+- fix/rece-w-ciele: ec923bcd97f9590b705d058648bb28c4ab9fb323, 44202 B, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- fix/adr0136-e4b-zderzenia: a21ab4505acdf7ab96857f3199017faf231131f3, 76801 B, odtworzenie: git fetch <plik> fix/adr0136-e4b-zderzenia:fix/adr0136-e4b-zderzenia
