@@ -59,12 +59,21 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Podstawa: cały strumień to zmierzone 9% reszty, zysk z kodu. W marszu ok. 0,1–0,3 ms (ruch 3 → 2).
 - Ryzyko: średnie, nieaktualna lista zatrzyma grę. Test na 2 km trasy: listy, wynik `release` i kolejność próśb jak dziś. Postój 0 liczeń, marsz po jednym każdej listy, zmiana kafli najwyżej jedno więcej. Nieudane pobranie na postoju ponowione po 30, 60 i 120 klatkach; kafel po zdjęciu blokady znika na postoju; zmiana kafli między zwalnianiem a pytaniem w jednej klatce.
 - Telefon: „kafle”.
+- **Zrobione (24.12):** w Node, mediana par okien: postój 1,04 → 0,03 ms, bieg 1,14 → 0,71 ms, jazda 0,84 → 0,51 ms. Liczeń na klatkę: postój 8 → 0, marsz 8 → 3 (po jednym każdej listy). Kod: `ring-memory.ts`.
+- Kluczem ruchu są same kafle treści, bez ich licznika: gdy po zmianie kafli lista treści jest ta sama, ruch do wczytania nie liczy się od nowa.
+- Telefonu nie zmierzono.
 
 ## Etap 4. Drony, auta, meble: 0,8–1,6 ms
 - Co: statystyka mebli na żądanie (`street-props.ts`); bez przeliczania dronów poza kadrem, wysyłka użytych zakresów (`drone-views.ts`); unoszące się auto wysyła swój zakres (`vehicle-fleet.ts`).
 - Kadr liczyć dla drona **ze snopem i plamą światła**. Wychodzącego zwinąć raz, inaczej zostanie stary obraz.
 - Podstawa: zmierzone 21% reszty, zysk z kodu. Ryzyko: małe.
 - Test: dron ze światłem poza kadrem 0 wierzchołków; nad kadrem, świecący w kadr, rysowany; wchodzący w tej samej klatce. Telefon: „drony”, „auta”, „inne”.
+
+- **Zrobione (24.12):** w Node, na Rynku, mediana par: drony 0,36 → 0,09 ms (w miejscach 13–20 dronów, w kadrze średnio 5–7), meble 0,21 → 0,007 ms (co klatkę liczyło się 4994 sztuk). Na kartę z dronów 1158 → 50–95 KB na klatkę.
+- Kadr pyta sama scena, tymi płaszczyznami, którymi rysuje, więc dron wchodzący jest od razu. Pule światła reflektora liczą się też poza kadrem, bo od nich zależy światło sceny.
+- Auta: zaparkowane w mieście (648) mają jeden bufor, ok. 100 MB. Dotąd szedł cały, gdy choć jedno auto zmieniło wersję na bliską albo daleką: w marszu 2 razy na sekundę, w jeździe 4 razy. Teraz idzie zakres tego auta. Marsz Krakowskim Przedmieściem: najwolniejszy 1% klatek od 22,9 → 3,2 ms, w jeździe 27,4 → 1,7 ms. Na postoju bez zmian (nic się nie wysyłało).
+- Unoszące się radiowozy Tessen nie są „zaparkowane”, jadą w buforze aut jadących. Tam wysyłane są zakresy, ale przeliczanie zostało: 20 aut blisko kamery to 1,9 ms przed i po. W pozycji „auta” na postoju telefon może więc nie pokazać zysku.
+- Telefonu nie zmierzono.
 
 ## Etap 5. Bufor geometrii do 70 m: 0,1–0,3 ms
 - Co: pomijać siatki, których najbliższa **głębokość wzdłuż osi kamery** przekracza 70 m (`npr/line-art.ts`), nie dla `?look=kreska`.

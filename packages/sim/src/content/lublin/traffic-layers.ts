@@ -1,5 +1,6 @@
 import { type MapTileBounds, type MapTileId, type MapTileIndex, MAP_TILE_SIZE, SpatialHash, mapTileReach } from "@seki/core";
 import { TRAFFIC_RANGE, type TrafficRoute } from "../traffic-lane";
+import { RingMemory } from "./ring-memory";
 import type { RouteRow, RouteTable, TrafficTile } from "./traffic-pieces";
 import type { TilePieces, TrafficNet } from "./traffic-slot";
 import { TrafficTiles } from "./traffic-tiles";
@@ -164,6 +165,9 @@ export class TrafficLayers implements TrafficNet {
   private readonly asked = new Set<MapTileId>();
   /** How many times the tiles in changed: the graph's index's version (v1581), never the count of tiles in. */
   private changes = 0;
+  /** The last rings: to bring in (`wanted`), and to keep, with the hysteresis of whole routes (`toLeave`). */
+  private readonly entering = new RingMemory();
+  private readonly keeping = new RingMemory();
 
   /** The layers over `index` and the table of routes (`table`, the parsed JSON), with the layers of the tiles in from the start. */
   constructor(index: MapTileIndex, table: unknown, layers: ReadonlyMap<MapTileId, unknown>) {
@@ -242,12 +246,23 @@ export class TrafficLayers implements TrafficNet {
   }
 
   /**
+   * The tiles whose layer to hold round (x, z), given the content's (`content`), without the hysteresis of whole routes
+   * (`TrafficRing.wanted`); the same list till the point or the content's tiles change (`RingMemory`).
+   */
+  wanted(x: number, z: number, content: Iterable<MapTileId>): readonly MapTileId[] {
+    const tiles = [...content];
+    return this.entering.round(x, z, tiles, () => this.ring.wanted(x, z, tiles));
+  }
+
+  /**
    * The tiles in to let go round (x, z), given the content's tiles `content` (those in and those wanted): in, and not
    * in the ring `wanted` with the hysteresis of whole routes, so a whole route stays till a quarter tile further and
-   * what `toEnter` asks for never leaves (ADR-0115 B3c8b3b); in the index's order.
+   * what `toEnter` asks for never leaves (ADR-0115 B3c8b3b); in the index's order. That ring is kept till the layers
+   * in change too, as they make the routes whole.
    */
   toLeave(x: number, z: number, content: Iterable<MapTileId>): MapTileId[] {
-    const keep = new Set(this.ring.wanted(x, z, content, (i) => this.whole(i)));
+    const tiles = [...content];
+    const keep = new Set(this.keeping.round(x, z, [this.changes, ...tiles], () => this.ring.wanted(x, z, tiles, (i) => this.whole(i))));
     return this.ring.index.tiles.filter((t) => this.held.has(t.id) && !keep.has(t.id)).map((t) => t.id);
   }
 
@@ -259,8 +274,7 @@ export class TrafficLayers implements TrafficNet {
   toEnter(x: number, z: number, content: Iterable<MapTileId>): MapTileId[] {
     const entry = new Map(this.ring.index.tiles.map((t) => [t.id, t]));
     const near = (id: MapTileId): number => mapTileReach(entry.get(id)!, x, z);
-    return this.ring
-      .wanted(x, z, content)
+    return this.wanted(x, z, content)
       .filter((id) => !this.held.has(id) && !this.asked.has(id))
       .sort((a, b) => near(a) - near(b));
   }

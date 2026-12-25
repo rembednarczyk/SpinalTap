@@ -1,0 +1,20 @@
+{
+  "klucz": "mankiet",
+  "opis": "Podwinięty koniec rękawa: pas na zewnątrz i podszewka w głąb.",
+  "czesc": "reka",
+  "rodzaj": "mankiet",
+  "kroj": {
+    "szerokosc_mm": 45,
+    "podwiniecie_mm": 30,
+    "boki": 16
+  },
+  "luz_mm": 0,
+  "grubosc_mm": 5,
+  "brzeg": "podwinięty",
+  "szew": {
+    "rodzaj": "stebnowany",
+    "sciegi_mm": 7
+  },
+  "rola": "kolnierz",
+  "material": "Tops"
+}

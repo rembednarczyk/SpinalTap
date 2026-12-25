@@ -5,7 +5,6 @@
     "packages/engine/src/renderer/screen-fx.ts#ScreenFx": 32,
     "packages/engine/src/input/browser-input.ts#BrowserInput": 27,
     "packages/engine/src/renderer/vehicle-fleet.ts#Fleet": 25,
-    "packages/engine/src/renderer/drones/drone-views.ts#DroneViews": 23,
     "packages/engine/src/renderer/mapcity/map-city.ts#MapCity": 23,
     "packages/engine/src/renderer/preview-stage.ts#PreviewStage": 23
   },

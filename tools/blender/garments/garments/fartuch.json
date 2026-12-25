@@ -1,0 +1,119 @@
+{
+  "klucz": "fartuch",
+  "nazwa": "Fartuch warsztatowy na szelkach",
+  "miejsce": "tors",
+  "warstwa": 30,
+  "kroj": {
+    "wymiary_z_karty": "fartuch_mm"
+  },
+  "elementy": [
+    {
+      "id": "przod",
+      "element": "przod",
+      "rodzaj": "fartuch",
+      "kroj": {
+        "talia_mm": 1010
+      },
+      "luz_mm": 9,
+      "grubosc_mm": 5,
+      "rola": "fartuch"
+    },
+    {
+      "id": "kieszen",
+      "element": "kieszen",
+      "na": "przod",
+      "kroj": {
+        "srodek_mm": [
+          0,
+          890
+        ],
+        "rozmiar_mm": [
+          200,
+          130
+        ],
+        "sciecie_mm": 0
+      },
+      "luz_mm": 3,
+      "grubosc_mm": 5,
+      "rola": "fartuch"
+    },
+    {
+      "id": "szelka_L",
+      "element": "pasek",
+      "na": "przod",
+      "strona": "L",
+      "kroj": {
+        "rodzaj": "szelka",
+        "szerokosc_mm": 28
+      }
+    },
+    {
+      "id": "szelka_R",
+      "element": "pasek",
+      "na": "przod",
+      "strona": "R",
+      "kroj": {
+        "rodzaj": "szelka",
+        "szerokosc_mm": 28
+      }
+    },
+    {
+      "id": "troczek",
+      "element": "pasek",
+      "na": "przod",
+      "kroj": {
+        "rodzaj": "troczek",
+        "szerokosc_mm": 28
+      }
+    },
+    {
+      "id": "klamra",
+      "element": "klamra",
+      "na": "troczek"
+    }
+  ],
+  "polaczenia": [
+    {
+      "rodzaj": "zakladka",
+      "a": "przod",
+      "b": "kieszen"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "przod",
+      "b": "szelka_L"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "przod",
+      "b": "szelka_R"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "przod",
+      "b": "troczek"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "troczek",
+      "b": "szelka_L"
+    },
+    {
+      "rodzaj": "zakladka",
+      "a": "troczek",
+      "b": "szelka_R"
+    },
+    {
+      "rodzaj": "zapiecie",
+      "a": "troczek",
+      "b": "klamra"
+    }
+  ],
+  "kolory": {
+    "fartuch": "#ddd3bd",
+    "fartuch_pasek": "#c9bda4",
+    "metal": "#8f8878"
+  },
+  "limit_trojkatow": 1700,
+  "zrodlo": "`fartuch_mm` i `fartuch_luz_mm` z karty Moriego; reszta: propozycja E3e"
+}

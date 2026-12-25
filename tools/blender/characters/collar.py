@@ -133,6 +133,13 @@ def seam_y(a):
     return np.minimum(fold_y(a) - 1.5 + .9 * ss(.6, .95, np.cos(a)), -3.2)
 
 
+class Fason:
+    """A cut of the collar as the element of ADR-0132 E3e takes it: how high it folds and where its foot stands, both by the angle."""
+
+    def __init__(self, fold=fold_y, seam=seam_y):
+        self.fold, self.seam = fold, seam
+
+
 def room(a, y):
     """How far the collar stands off the skin at rest: as far as the clips move the neck; in front, as far as the chest does."""
     return np.interp(y, ROOM_Y, ROOM) + 1.6 * ss(.35, 1, np.cos(a))
@@ -250,16 +257,16 @@ def smooth(v, times=6):
     return v
 
 
-def leaf(p, t, w, neck, chest):
-    """The folded collar over the cloth (p, t) with weights w: (points, weights, UVs, triangles)."""
+def leaf(p, t, w, neck, chest, cut=Fason()):
+    """The folded collar over the cloth (p, t) with weights w: (points, weights, UVs, triangles). `cut`: Mori's by default."""
     from scipy.spatial import cKDTree
     a = np.concatenate([np.linspace(OPEN, .9, 9)[:-1], np.linspace(.9, 2 * np.pi - .9, COLUMNS - 16), np.linspace(2 * np.pi - .9, 2 * np.pi - OPEN, 9)[1:]])
     c = np.minimum(a, 2 * np.pi - a)  # from the throat round to the nape
     sg = np.where(a < np.pi, 1, -1)
-    y = fold_y(a)
+    y = cut.fold(a)
     under_ports = ss(.75, 1.0, a) * ss(2.35, 2.0, a)
     long = 2.8 - .3 * under_ports + .9 * ss(1.9, 2.9, c) + 4.0 * ((1.2 - c) / (1.2 - OPEN)).clip(0) ** 2.2  # to a sharp point in front
-    foot = seam_y(a) - .05  # on the yoke: deeper it would hang under it, against the skin
+    foot = cut.seam(a) - .05  # on the yoke: deeper it would hang under it, against the skin
     inner = lambda h: inner_at(neck, a, h)
     rows = [(point(a, inner(foot) + .12, foot), 0), (point(a, inner((y + foot) / 2), (y + foot) / 2), .17), (point(a, inner(y) + .03, y - .10), .26),
             (point(a, inner(y) + .20, y), FOLD_AT)]
@@ -279,7 +286,7 @@ def leaf(p, t, w, neck, chest):
     out *= np.sign((out * (top - CORE)).sum(-1, keepdims=True))
     pts[5:] = lift_off(top + out * LIFT * .5, p, t, LIFT * np.array([.4, .8, 1, 1, 1]), (2.2, 1.8, 1.3, .8, .45))
     b, r = polar(pts[5:])  # and it stays outside its own stand where the fold climbs to the nape
-    least = np.where(pts[5:, :, 1] > seam_y(b), inner_at(neck, b, pts[5:, :, 1]) + .30, 0)
+    least = np.where(pts[5:, :, 1] > cut.seam(b), inner_at(neck, b, pts[5:, :, 1]) + .30, 0)
     pts[5:] = point(b, np.maximum(r, least), pts[5:, :, 1])
     edge = pts[-1]
     beyond = unit(edge - pts[-2])
