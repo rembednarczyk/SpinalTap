@@ -362,7 +362,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     // Against a white hall the one by the glass is the darkest thing in it.
     const light = [1, 1, 1];
     const [size, pane] = [[9, 2.8], [3, 0.1, 5, 2.5]];
-    const hall = (x: number, y: number, slope: number, id: number) => luma(glsl.call("paneRoom", [[x, y], [0, slope], size, pane, light, PANE_ROOM.works, id, 0, 0.002, 6]).value as number[]);
+    const hall = (x: number, y: number, slope: number, id: number, aside = 0) => luma(glsl.call("paneRoom", [[x, y], [aside, slope], size, pane, light, PANE_ROOM.works, id, 0, 0.002, 6]).value as number[]);
     let some = 0;
     for (let id = 0; id < 14; id++) {
       const row = Array.from({ length: 225 }, (_, i) => hall(i * 0.04, 0.75, 0.45, id) < 0.17);
@@ -376,6 +376,11 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       const head = Math.max(...Array.from({ length: 24 }, (_, i) => 0.1 + i * 0.1).filter((y) => Array.from({ length: 5 }, (_, k) => hall(x - 0.14 + k * 0.07, y, 0.45, id)).some((l) => l < 0.17)));
       expect((head - 0.1) / 2.4, `${id}`).toBeGreaterThan(0.36);
       expect((head - 0.1) / 2.4, `${id}`).toBeLessThan(0.72);
+      // 0.9 m in: seen half a metre aside for a metre in, 0.45 m aside of where it stands.
+      if (some > 1) continue;
+      const near = (u: number, aside: number) => { const [r, , b] = glsl.call("paneRoom", [[u, 0.75], [aside, 0.45], size, pane, light, PANE_ROOM.works, id, 0, 0.002, 6]).value as [number, number, number]; return Math.abs(r - 0.2) < 0.01 && Math.abs(b - 0.15) < 0.01; };
+      const from = (aside: number) => Array.from({ length: 90 }, (_, i) => x - 1.2 + i * 0.02).findIndex((u) => near(u, aside)) * 0.02;
+      expect(from(0.5) - from(0), `${id}`).toBeCloseTo(-0.45, 1);
     }
     expect(some).toBeGreaterThan(5);
     expect(some).toBeLessThan(14);
@@ -406,9 +411,11 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     // A dark pane from above, mirrors the sky alone: its glint, or none of it.
     const streaked = Array.from({ length: 32 }, (_, seed) => {
       const grid = Array.from({ length: 80 }, (_, i) => [0.15 + (i % 8) * 0.06, 0.2 + Math.floor(i / 8) * 0.1] as const).map((q) => luma(seen({ ...HOME, lit: false, seed, room: "shaft" }, q, { eye: [q[0], q[1] - 4, 5] })));
-      return Array.from({ length: 10 }, (_, k) => grid.slice(k * 8, k * 8 + 8)).some((row) => Math.max(...row) / Math.min(...row) > 1.06);
+      return Math.max(...Array.from({ length: 10 }, (_, k) => grid.slice(k * 8, k * 8 + 8)).map((row) => Math.max(...row) / Math.min(...row)));
     });
-    const share = streaked.filter(Boolean).length / 32;
+    expect(Math.max(...streaked)).toBeGreaterThan(1.15);
+    expect(Math.max(...streaked)).toBeLessThan(1.35);
+    const share = streaked.filter((s) => s > 1.06).length / 32;
     expect(share).toBeGreaterThan(0.2);
     expect(share).toBeLessThan(0.5);
   });
