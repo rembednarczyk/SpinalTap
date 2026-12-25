@@ -1,4 +1,4 @@
-import { WORLD_SCENERY, groundY, surfaceY, worldSceneryId } from "@seki/sim";
+import { MEMORIAL_CLEAR, WORLD_SCENERY, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { patrolWorldOf } from "../src/renderer/drones/patrol-world";
 import { type Span, findSpans } from "../src/renderer/mapcity/canyon-plan";
@@ -258,6 +258,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect(by(at)).toBeNull();
     // By either wall as over the middle of the street: the whole line keeps off it. A street away it hangs.
     for (const t of [0, 0.5, 1]) expect(by(curtainPoint(s, spanNeon(s, false)!.off, s.width * t, 0)), `${t}`).toBeNull();
+    // Behind either house, near its own wall and over the clearance from the middle of the street, it is still in the line's way; past the clearance from the wall it is not.
+    const off = spanNeon(s, false)!.off;
+    for (const [near, far] of [[-MEMORIAL_CLEAR + 1, -MEMORIAL_CLEAR - 1], [s.width + MEMORIAL_CLEAR - 1, s.width + MEMORIAL_CLEAR + 1]] as const) expect([by(curtainPoint(s, off, near, 0)), by(curtainPoint(s, off, far, 0)) === null]).toEqual([null, false]);
     expect(by(curtainPoint(s, 200, 0, 0))).not.toBeNull();
   });
 

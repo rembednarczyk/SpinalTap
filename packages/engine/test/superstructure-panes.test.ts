@@ -272,7 +272,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(at({ bars: 2 }, 0.8 / 3, 0.8)).toBeLessThan(at({}, 0.8 / 3, 0.8) * 0.5);
     expect(at({ bars: 2 }, 0.05, 0.8)).toBeCloseTo(at({}, 0.05, 0.8), 6);
     expect(at({ transom: true }, 0.1, 1.7 * 0.7)).toBeLessThan(at({}, 0.1, 1.7 * 0.7) * 0.5);
-    const rail = PANE_LOOK.rail[0] - 0.025;
+    const rail = 0.925;
     expect(at({ rail: true }, 0.12, rail)).toBeLessThan(at({}, 0.12, rail) * 0.5);
     expect(at({ rail: true }, 0.12, rail + 0.1)).toBeCloseTo(at({}, 0.12, rail + 0.1), 6);
     const rose: Partial<PaneCode> = { shape: "round", room: "office", half: 2, high: 4, bars: 3 };
@@ -419,11 +419,11 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const dark = { ambientColor: [0, 0, 0], sunColor: [0, 0, 0], rimStrength: 0, vUV: [2.2, 17.8], vUV2: [0, 0.3], cameraPosition: [0, 1, 5] };
     const of = (alpha: number, more = {}) => toonPixel({ defines: flags, with: { ...dark, vColor: [...paint, alpha], ...more } });
     const front = of(SUPER_MARK);
-    paint.forEach((c, i) => expect(front[i]!).toBeCloseTo(c * PANE_LOOK.own, 2));
+    paint.forEach((c, i) => expect(front[i]!).toBeCloseTo(c * 0.36, 3));
     // The street's own light over it wins where it is stronger, it does not add up.
     expect(luma(of(SUPER_MARK, { ambientColor: [2, 2, 2] }))).toBeCloseTo(luma(of(1, { ambientColor: [2, 2, 2] })), 6);
     const [side, top, under] = [[1, 0, 0], [0, 1, 0], [0, -1, 0]].map((vNormal) => luma(of(SUPER_MARK, { vNormal })) / luma(front)) as [number, number, number];
-    expect([side, top, under].map((x) => +x.toFixed(2))).toEqual([...PANE_LOOK.turned]);
+    expect([side, top, under].map((x) => +x.toFixed(2))).toEqual([0.74, 0.85, 0.4]);
     expect(luma(of(1))).toBeLessThan(0.03);
     expect(luma(of(SUPER_MARK, { selfLit: 0.5 }))).toBeLessThan(0.03);
     // The mark is between the dressing's glass and its plain paint, whatever the card's interpolation loses.
@@ -431,7 +431,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect([SUPER_MARK - 0.05 > 0.75, SUPER_MARK + 0.05 < DRESS_FLAG.solid]).toEqual([true, true]);
     // The steel round a pane has it as well.
     const { meta, alpha } = paneMeta(HOME);
-    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma(PANE_LOOK.steel) * PANE_LOOK.own * 1.4, 2);
+    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma([0.33, 0.36, 0.43]) * 0.36 * 1.4, 2);
   });
 
   it("is no landmark to the dusk, whose number is under its own: what is round it keeps no light of the day's look", () => {
