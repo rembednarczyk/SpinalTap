@@ -80,6 +80,12 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 - Podstawa: próba po odległości dała −24 wywołania; po głębokości będzie mniej. Ryzyko: małe.
 - Test: siatka 75 m od oka przy bocznej krawędzi zostaje; `rynek-modele` co najmniej 15 wywołań mniej.
 - Telefon: „bufor”.
+- **Zmierzone (25.12), kod bez zmian: zysk jest, obraz się zmienia.** Próba z progiem 74,9 m, na maszynie bez karty, 806x271 (218 tys. pikseli). `rynek-modele` 363 → 339 wywołań, Krakowskie 534 → 498, dach 222 → 190, widok z góry 380 → 367. Samo sprawdzanie: 2,4 µs na klatkę przy 173 siatkach, 4,1 µs przy 282 (Node).
+- Piksele ponad próg 0,2: Rynek 0 (w ruchu deszczu do 1), widok z góry najwyżej 1, Krakowskie 43 w nocy i 104 w dzień, przy zbliżeniu 92, dach 24 w nocy i 232 w dzień. Dwa kadry bez zmiany: 0, w deszczu do 1. W 1920x1080 niezależna kontrola znalazła 422 piksele różnicy poza maską szumu. Kadru z szerokim polem widzenia nie da się rozstrzygnąć (dwa kadry bez zmiany różnią się o 25 pikseli). Krawędzie na tle dalekiego miasta zyskują i tracą kropki.
+- Powód: pominięta siatka zostawia w buforze głębokość 0, jak niebo, a kreska czyta bufor z filtrem dwuliniowym. Na maszynie domieszka sąsiada zamienia 0 w głębokość tuż przy oku i daleki piksel dostaje tusz. Z próbkowaniem najbliższym różnic jest 0 także na Krakowskim i na dachu. Powyżej 720 linii kreska i tak czyta między pikselami, więc tam różnica byłaby na każdej karcie. Telefonu nie sprawdzono.
+- Próg wynika z kreski, nie z planu: gaśnie na 70 m, ale porównuje piksel z sąsiadem dalszym o 7%, stąd 74,9 m. Cień kontaktowy gaśnie na 70 m. Mokre odbicia, mgła i efekty bufora nie czytają. Kreska próbna (`?look=kreska`, `full`) sięga dalej.
+- **Droga, gdyby etap wrócił (decyzja o wyglądzie):** czyścić głębokość bufora na 1000 m zamiast 0. Wtedy pominięcie nie zmienia obrazu (0 pikseli w tych samych kadrach, w deszczu do 1), ale raz zmieniają się kontury na tle nieba: 34–593 piksele przy 806x271 (0,02–0,27%), 3154 przy 1280x800 (0,31%). Druga droga, próbkowanie najbliższe, zmienia do 594 pikseli przy 806x271 i 11 525 przy 1920x1080 (0,56% razem z szumem). Ruchu przez granicę 74,9 m (migotanie), karty i telefonu nie sprawdzono.
+- **Decyzja (25.12, tryb nocny):** etap nie wchodzi, bo zmienia obraz, a oszczędza ok. 0,3 ms na telefonie (24 wywołania po 14 µs). Wraca tylko wtedy, gdy trzeci pomiar pokaże, że brakuje właśnie tyle, i razem z inną zmianą kreski obejrzaną przez użytkownika.
 
 **Potem pomiar `miasto` i `cieplo`, dopiero wtedy rezerwa.**
 

@@ -722,6 +722,198 @@
    "testy": [
     "packages/engine/test/monument-light.test.ts"
    ]
+  },
+  {
+   "nazwa": "lampa na piętrach jak na ulicy",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "lamp = ${duskLamp(\"up\")};",
+   "zamiana": "lamp = ${duskLamp(\"0.0\")};",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampa na ulicy jak na piętrach",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "lamp = ${duskLamp(\"up\")};",
+   "zamiana": "lamp = ${duskLamp(\"1.0\")};",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampa bez siły mroku",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "    lamp = ${duskLamp(\"up\")};\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pula lampy bez zwężenia",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "band(duskPool(ndl * att * 1.8)) * lamp",
+   "zamiana": "band(ndl * att * 1.8) * lamp",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pula lampy bez siły",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "band(duskPool(ndl * att * 1.8)) * lamp",
+   "zamiana": "band(duskPool(ndl * att * 1.8))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampa na postaciach w mroku",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "(fill > 0.0 ? band(ndl * att * 1.8) :",
+   "zamiana": "(fill > 9.0 ? band(ndl * att * 1.8) :",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "witryna nie świeci na ścianę",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "* 0.22, shopSpill(vUV, vUV2), duskNow.x)",
+   "zamiana": "* 0.22, vec3(0.0), duskNow.x)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryn zamiast dzisiejszej łuny niepodpięte",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "* 0.22, shopSpill(vUV, vUV2), duskNow.x)",
+   "zamiana": "* 0.22, shopSpill(vUV, vUV2), 0.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło witryn także pod dachem",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "* 0.22, shopSpill(vUV, vUV2), duskNow.x)",
+   "zamiana": "* 0.22, shopSpill(vUV, vUV2), 1.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "piętra jasne jak ulica",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "    float up = duskUp(vUV, n);",
+   "zamiana": "    float up = 0.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ziemia ciemna jak piętra",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "#else\n    float up = 0.0;",
+   "zamiana": "#else\n    float up = 1.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek w dzień bez farby",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "albedo, kept * duskNow.x);",
+   "zamiana": "albedo, kept);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "drzwi bez światła w main",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "vec2 sky = duskLight(up, kept);",
+   "zamiana": "vec2 sky = duskLight(up, 0.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkania: zasłony niepodpięte",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "  if (church < 0.5) litCol *= homeDim(c, row, seed, dist);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mieszkania: udział niepodpięty",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "  if (church < 0.5) share *= ${DUSK_HOMES};\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wejście pod dach nie odświeża mgły",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "if (!reference && materials.dusk.update(dt, camera.camera.position)) this.applyLook();",
+   "zamiana": "materials.dusk.update(dt, camera.camera.position);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/toon-dusk.test.ts"
+   ]
+  },
+  {
+   "nazwa": "poświata okien kitu jako znak drzwi",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "defined(VERTEXCOLOR) && !defined(CITYKIT)",
+   "zamiana": "defined(VERTEXCOLOR)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "chłodna szarość bez barwy dzielnicy w main",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "duskCold(color - spec, fogColor)",
+   "zamiana": "duskCold(color - spec, vec3(1.0))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kontur z daleka jak z bliska w main",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "dot(n, v), dist) :",
+   "zamiana": "dot(n, v), 0.0) :",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
   }
  ]
 }

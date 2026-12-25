@@ -61,7 +61,15 @@ export interface DecalWorld {
   readonly blockOf: (p: Pt) => string;
 }
 
-const inRing = (p: Pt, ring: readonly Pt[]): boolean => pointInRingEvenOdd(p.x, p.z, ring);
+/** Is a point in any of the rings (`pointInRingEvenOdd`)? Each ring's box first: thousands of rings a corner took 12 to 25 s in CI (limit 20). */
+const inAnyRing = (rings: readonly (readonly Pt[])[]): ((p: Pt) => boolean) => {
+  const boxed = rings.map((ring) => {
+    let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const { x, z } of ring) [x0, x1, z0, z1] = [Math.min(x0, x), Math.max(x1, x), Math.min(z0, z), Math.max(z1, z)];
+    return { ring, x0, x1, z0, z1 };
+  });
+  return ({ x, z }) => boxed.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && pointInRingEvenOdd(x, z, r.ring));
+};
 
 const segGap = (p: Pt, a: Pt, b: Pt): number => segmentDistance(p.x, p.z, a.x, a.z, b.x, b.z);
 
@@ -156,7 +164,9 @@ export const decalChecks = (all: readonly StreetPropItem[], world: DecalWorld): 
       return { x: i.x + lx * c + lz * s, z: i.z - lx * s + lz * c, lx, lz };
     });
   };
-  const onRoad = (p: Pt) => world.roads.some((r) => inRing(p, r)) && !world.sidewalks.some((r) => inRing(p, r));
+  let road: ((p: Pt) => boolean) | null = null;
+  let sidewalk: ((p: Pt) => boolean) | null = null;
+  const onRoad = (p: Pt) => (road ??= inAnyRing(world.roads))(p) && !(sidewalk ??= inAnyRing(world.sidewalks))(p);
   return {
     /** A wall decal off every drawn wall's face, past its ends, over its top, or under the wall in view or the paving in front of it. */
     "decal-off-wall": () =>

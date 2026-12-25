@@ -1,4 +1,5 @@
 import { type DriveInput, bodySpec } from "@seki/core";
+import { worldTimeScale } from "../systems/ability-system";
 import type { Entity } from "./components";
 import type { SimContext } from "./context";
 import type { PoliceUnit } from "./police-unit";
@@ -8,6 +9,7 @@ import { lanePointsNear } from "./police-lanes";
 import { runs } from "./police-pursuit";
 import { driveModeOf } from "./vehicle/drive-mode";
 import { roofOf } from "./vehicle/body";
+import { realVelocity } from "./vehicle/car-pace";
 import { type CarState, forwardSpeed } from "./vehicle/state";
 import { worldGround } from "./vehicle/world-car";
 
@@ -34,7 +36,8 @@ export const CLOSING = { gain: 0.8, most: 6 } as const;
 /**
  * With a lane the other way beside her the strip is read for this long ahead (s): whoever comes onto it within it at their speed off
  * hers (the oncoming at the sum of both) keeps the unit off it. The last of its draw up, its PIT's turn (`PIT_STEER`) and
- * its way back to her lane behind her, with room.
+ * its way back to her lane behind her, with room. Seconds of the unit's, the world's: the longer in hers the slower the world
+ * (`pitSide`), as the velocities on her road are read (`realVelocity`).
  */
 export const ONCOMING_TIME = 4;
 
@@ -131,7 +134,8 @@ const occupantsOf = (ctx: SimContext, her: Car, unit: Car): Occupant[] => {
   for (const c of ctx.world.with("car")) {
     if (c.id === her.id || c.id === unit.id) continue;
     const half = bodySpec(c.car.model).half;
-    out.push({ x: c.car.pos.x, z: c.car.pos.z, w: half.x, l: half.z, vx: c.car.vel.x, vz: c.car.vel.z });
+    const v = realVelocity(ctx, c as Car);
+    out.push({ x: c.car.pos.x, z: c.car.pos.z, w: half.x, l: half.z, vx: v.x, vz: v.z });
   }
   for (const b of ctx.world.with("body")) {
     if (b.seated === undefined && !b.player) out.push({ x: b.position.x, z: b.position.z, w: b.body.radius, l: b.body.radius, vx: b.velocity?.x, vz: b.velocity?.z });
@@ -166,7 +170,7 @@ export const pitSide = (ctx: SimContext, her: Car, unit: Car): PitSide | null =>
     const lane = laneBeside(her.car, unit.car, side);
     if (!lane) return { side, lane, free: false };
     const s = stripOf(her.car, unit.car, side, tail);
-    const ahead = otherWayBeside(her.car, unit.car, side) ? ONCOMING_TIME : 0;
+    const ahead = otherWayBeside(her.car, unit.car, side) ? ONCOMING_TIME / worldTimeScale(ctx) : 0;
     if (stripTaken(her.car, s, occupants, ahead)) return { side, lane, free: false };
     const corners = [onHer(her.car, s.back, s.least), onHer(her.car, s.front, s.least), onHer(her.car, s.front, s.most), onHer(her.car, s.back, s.most)];
     return { side, lane, free: !worldGround(ctx).solidIn!(corners, driveModeOf(unit.car).groundUnder(unit.car), roofOf(unit.car.model)) };
@@ -180,7 +184,8 @@ export const closing = (off: number): number => Math.max(-CLOSING.most, Math.min
 /**
  * The unit's driver drawing up to her rear corner on `side`: the wheel to the line beside her (pure pursuit, `steerAt`),
  * the speed hers and `closing` to its place along her. Not yet out beside her (its middle off the line by more than
- * its half width), it keeps `STOP_GAP` behind her tail.
+ * its half width), it keeps `STOP_GAP` behind her tail. Hers is her own speed, as the traffic behind her reads it: with the
+ * world slowed the unit drops back from her as the rest of the world does, and unslowed again it is at her speed, not past it.
  */
 export const approachInput = (her: CarState, unit: CarState, side: PitSide): DriveInput => {
   const [hh, hu] = [bodySpec(her.model).half, bodySpec(unit.model).half];
