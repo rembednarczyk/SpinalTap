@@ -285,7 +285,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const green = (slope: number) => glsl.call("greenRoom", [[3.1, 1], [0, slope], [9, PANE_LOOK.roof], light, 38, 5, 0.002, 4]).value as number[];
     const vault = green(3);
     expect(far(green(0.72), vault)).toBeLessThan(0.002);
-    expect(far(green(0.67), vault)).toBeGreaterThan(0.008);
+    expect(far(green(0.67), vault)).toBeGreaterThan(0.005);
     // Far off by day a pane is a flat light: three tenths of its lamp over the sky's grey.
     const r = 1.2 / HOME.high;
     const flat = (0.03 + 0.14 * r * r) * 1.8 * 0.7 + (0.62 + 0.33 * r) * 0.3;

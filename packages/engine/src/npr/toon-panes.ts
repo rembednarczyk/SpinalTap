@@ -209,7 +209,7 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
   float rib = max(cut(-0.035, -abs(fract(along / 0.92) - 0.5) * 0.92, fine), cut(-0.03, -abs((hit.y > 1.5 ? hit.x : at.y) - 2.1), fine));
   // The light lies on the beds and dies up the vault.
   float up = clamp(at.y / size.y, 0.0, 1.0);
-  vec3 col = hit.y > 2.5 ? dusk(light, 0.5) : mix(light * 1.02, dusk(light, 0.62), up);
+  vec3 col = hit.y > 2.5 ? dusk(light, 0.72) : mix(light * 1.04, dusk(light, 0.82), up);
   col = mix(col, dusk(light, 0.2), rib * step(hit.y, 2.5));
   for (int k = 2; k >= 0; k--) {
     float z = 0.55 + 1.45 * float(k);
@@ -257,8 +257,9 @@ vec3 paneRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float kind, f
     vec2 who = paneCrowd(from, s, 1.7, id, lp);
     col = mix(col, mix(light * vec3(0.3, 0.17, 0.2), light * 0.11, who.y), who.x);
   }
-  vec2 near = paneCrowd(from, s, 0.75, id + 3.0, px);
-  return mix(col, light * vec3(0.13, 0.09, 0.13), near.x * step(0.5, fract(id * 0.37 + floor((from.x + s.x * 0.75) / ${f(L.crowd[0])}) * 0.5)));
+  // Somebody close behind the glass: from the street under it nobody further in is seen over the sill.
+  vec2 near = paneCrowd(from, s, 0.35, id + 3.0, px * (1.0 + 0.35 / dist));
+  return mix(col, light * vec3(0.13, 0.09, 0.13), near.x);
 }
 
 /** A pane with its reveal, frame and room. q = its own metres, code and tint = \`paneMeta\` and the lamp's colour, wall = the steel round it in this place's light. */
