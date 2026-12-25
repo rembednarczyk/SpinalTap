@@ -1,1 +1,1 @@
-Ręce postaci w chodzie, biegu i w staniu mijają spódnice, spodnie i bluzy bokiem, zamiast przez nie przechodzić; także u ludzi w dalekim tłumie (G-2011).
+Ręce postaci w chodzie, biegu i w staniu, a także przy dobywaniu i chowaniu pistoletu, mijają spódnice, spodnie i bluzy bokiem, zamiast przez nie przechodzić; także u pasażerów, w kolejkach i u ludzi w dalekim tłumie (G-2011).
