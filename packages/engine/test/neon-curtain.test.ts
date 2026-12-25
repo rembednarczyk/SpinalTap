@@ -279,7 +279,7 @@ describe("the curtains of neon of the full look (G-2086)", () => {
   it("are told to the card in its own numbers: a whole one without its point stops the program, and the game with it", () => {
     const bare = /(?<![\w.])\d+(?![\w.])/g;
     expect("a * 2 / 0.1".match(bare)).toEqual(["2"]);
-    expect(MAP_SIGNS_VERTEX.match(bare)).toBeNull();
+    expect(MAP_SIGNS_VERTEX.replace(/\/\/.*/g, "").match(bare)).toBeNull();
     const rods = MAP_SIGNS_FRAGMENT.split("\n").filter((l) => /vRod|own|now/.test(l)).join("\n");
     expect(rods).toContain("min(a, 1.0)");
     expect(rods.match(bare)).toBeNull();
