@@ -1,0 +1,28 @@
+import type { Camera, Scene } from "../babylon";
+import { CONTACT_SHADE } from "./contact-shade";
+import { LineArt, inkLightOf } from "./line-art";
+import { paintPassFor } from "./paint-pass";
+import { type RenderQuality, qualityTier } from "./quality";
+import type { ToonMaterials } from "./toon-material";
+
+export interface ScenePasses {
+  readonly materials: ToonMaterials;
+  readonly quality: RenderQuality | undefined;
+  /** How far the scanner is on, 0..1. */
+  readonly scan: () => number;
+}
+
+/**
+ * The passes on the scene's own picture, in the order they are drawn: the paint of the trial look (ADR-0143 P1d-1), the
+ * contact shade and the ink. They go on the camera as they are built, before the speed lines and the grading, so the ink
+ * lies sharp on the paint and gets graded too. The line art, null where the quality has none.
+ */
+export const buildScenePasses = (scene: Scene, camera: Camera, { materials, quality = "high", scan }: ScenePasses): LineArt | null => {
+  const tier = qualityTier(quality);
+  let lineArt: LineArt | null = null;
+  paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan });
+  if (!tier.lineArt) return null;
+  lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
+  lineArt.geometryBuffer.renderTransparentMeshes = false;
+  return lineArt;
+};

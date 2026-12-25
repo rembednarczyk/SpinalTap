@@ -7,10 +7,9 @@ import { WORLD_CHUNKS } from "@seki/sim";
 import { type CameraOccluder, CameraRig } from "../camera/camera-rig";
 import { fadeFigure } from "../npr/body-dither";
 import type { Grading } from "../npr/grading";
-import { CONTACT_SHADE } from "../npr/contact-shade";
 import type { GraphicsEffects } from "../npr/graphics-effects";
-import { LineArt, inkLightOf } from "../npr/line-art";
-import { paintPassFor } from "../npr/paint-pass";
+import type { LineArt } from "../npr/line-art";
+import { buildScenePasses } from "../npr/scene-passes";
 import { SpeedLines } from "../npr/speed-lines";
 import { NIGHT_RIG } from "../npr/lighting";
 import { MoonShadow } from "../npr/moon-shadow";
@@ -254,10 +253,8 @@ export class BabylonRenderer implements RenderPort {
     });
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
-    // Line art must be attached before the grading pipeline so the ink gets graded too, and the paint before the line art.
-    paintPassFor(scene, this.rig.camera, { look: this.materials.cityLook, quality: stage.options.quality ?? "high", depth: tier.lineArt ? () => this.lineArt?.geometryBuffer ?? null : null, scan: () => this.fx.fx.uniforms.scan });
-    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(this.materials) }) : null;
-    if (this.lineArt) this.lineArt.geometryBuffer.renderTransparentMeshes = false;
+    // Before the grading pipeline, so the ink gets graded too.
+    this.lineArt = buildScenePasses(scene, this.rig.camera, { materials: this.materials, quality: stage.options.quality, scan: () => this.fx.fx.uniforms.scan });
     this.speedLines = new SpeedLines(scene, this.rig.camera);
     this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);
     const world = options.world ?? WORLD_CHUNKS;
