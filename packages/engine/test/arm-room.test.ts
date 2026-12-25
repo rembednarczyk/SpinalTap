@@ -112,8 +112,8 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
       const w = stride(d, speed);
       expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
       expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
-      // The left: her right carries the pistol before her.
-      if (speed > 0) expect(w.near[0], "off the clothes").toBeLessThan(NEAR);
+      // Of hers the left alone: her right carries the pistol before her.
+      if (speed > 0) for (const side of cast === "seki" ? ([0] as const) : ([0, 1] as const)) expect(w.near[side], "off the clothes").toBeLessThan(NEAR);
       stage.views.despawn(d.id, false);
     });
   }

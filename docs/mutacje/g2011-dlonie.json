@@ -753,6 +753,26 @@
       "testy": [
         "packages/engine/test/arm-lean.test.ts"
       ]
+    },
+    {
+      "nazwa": "prawa wolna ręka w chodzie i biegu ×1,5",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "rig.armR.rotation.x = armX;\n    rig.armR.rotation.z = out;",
+      "zamiana": "rig.armR.rotation.x = armX;\n    rig.armR.rotation.z = 1.5 * out;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "prawa wolna ręka w chodzie i biegu ×2",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "rig.armR.rotation.x = armX;\n    rig.armR.rotation.z = out;",
+      "zamiana": "rig.armR.rotation.x = armX;\n    rig.armR.rotation.z = 2 * out;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
     }
   ]
 }
