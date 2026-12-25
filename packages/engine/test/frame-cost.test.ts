@@ -102,7 +102,7 @@ describe("a frame's cost", () => {
     const cost = new FrameCost({
       engine: { onBeginFrameObservable: begin, onEndFrameObservable: end } as unknown as FrameCostDeps["engine"],
       scene: { onBeforeRenderObservable: before, onAfterRenderObservable: after } as unknown as FrameCostDeps["scene"],
-      gl, clock: () => now, after: (run) => ((now += late.ms), run()), onFrame: (f) => frames.push(f), onGpu: () => {},
+      gl, clock: () => now, beat: () => Math.floor(now / 16) * 16, after: (run) => ((now += late.ms), run()), onFrame: (f) => frames.push(f), onGpu: () => {},
     });
     /** One turn of the page `at`: a step of 2 ms, 1 ms (and `more`) of the rest and, when it draws, 4 ms of drawing. */
     const turn = (at: number, draws = true, more = 0) => {
@@ -145,6 +145,18 @@ describe("a frame's cost", () => {
     turn(16, false);
     turn(32);
     expect(frames).toMatchObject([{ ms: 32, cpu: 10, turn: 7, step: 4, draw: 4 }]);
+  });
+
+  it("tells what those turns took, how often the pacer held the frame back, and how many beats of the screen it stood", () => {
+    const { frames, turn, cost } = loop();
+    turn(0);
+    turn(18, false);
+    cost.refuse();
+    turn(32, false, 1);
+    cost.refuse();
+    turn(50);
+    turn(64);
+    expect(frames.map((f) => [f.cpu, f.idle, f.refused, f.gap])).toEqual([[14, 7, 2, 48], [7, 0, 0, 16]]);
   });
 
   it("tells the longest turn of each frame anew", () => {
