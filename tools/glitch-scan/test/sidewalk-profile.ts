@@ -86,7 +86,7 @@ export const sideProfile = (g: GroundLookup, at: Pt, n: Pt, reach: number): Side
   }
   if (kerb < 0) return null;
   // Out from the kerb, a point read when it is asked for: a side with no walk by its kerb ends within `START`, a band
-  // where it meets a building or a road, so most of the points to `REACH` are never read (half of the profiles' time).
+  // where it meets a building or a road, so the points past that are never read (a quarter of the profiles' time).
   const out: number[] = [];
   for (let d = kerb; d <= kerb + REACH + 1e-9; d += ACROSS) out.push(d);
   const samples: Sample[] = [];
