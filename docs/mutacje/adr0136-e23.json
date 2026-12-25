@@ -1,0 +1,98 @@
+{
+  "opis": "ADR-0136 etapy 2 i 3: endTalk po wydzieleniu z threaten i tekst każdego powodu przerwania rozmowy",
+  "testy": [
+    "packages/sim/test/end-talk.test.ts"
+  ],
+  "mutacje": [
+    {
+      "nazwa": "rozmowa zostaje otwarta",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "  ctx.session.dialogueActive = false;\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "bez zdarzenia",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "  ctx.bus.emit(\"DialogueInterrupted\", { reason, sourceId });\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "powód zawsze damage",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "{ reason, sourceId }",
+      "zamiana": "{ reason: \"damage\", sourceId }",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kończy także bez rozmowy",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "!ctx.session.dialogueActive || ctx.session.gameOver",
+      "zamiana": "ctx.session.gameOver",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "kończy także po śmierci",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "!ctx.session.dialogueActive || ctx.session.gameOver",
+      "zamiana": "!ctx.session.dialogueActive",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "zapomina rozmówcę",
+      "plik": "packages/sim/src/world/end-talk.ts",
+      "tekst": "  ctx.session.dialogueActive = false;\n",
+      "zamiana": "  ctx.session.dialogueActive = false;\n  ctx.session.talkingTo = null;\n",
+      "testy": [
+        "packages/sim/test/end-talk.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "threaten nie kończy rozmowy",
+      "plik": "packages/sim/src/systems/combat-system.ts",
+      "tekst": "  endTalk(ctx, reason, sourceId);\n",
+      "zamiana": "",
+      "testy": [
+        "packages/sim/test/focus-state.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "auto jako strzały",
+      "plik": "packages/app/src/presenters/world.ts",
+      "tekst": "struck: \"world.struckByCar\"",
+      "zamiana": "struck: \"world.shotsNearby\"",
+      "testy": [
+        "packages/app/test/talk-interrupted.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "strzały jako ostrzał",
+      "plik": "packages/app/src/presenters/world.ts",
+      "tekst": "gunfire: \"world.shotsNearby\"",
+      "zamiana": "gunfire: \"world.underFire\"",
+      "testy": [
+        "packages/app/test/talk-interrupted.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    }
+  ]
+}
