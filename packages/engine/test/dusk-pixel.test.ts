@@ -204,12 +204,13 @@ describe("the panes in the dusk", () => {
       const [first, later] = [row(0.8), row(2.3)];
       return first.map((l, i) => Math.abs(l - later[i]!)).filter((d) => d > 0.004);
     };
-    const [near, half, far] = [dips(30), dips(50), dips(70)];
+    const [near, late, far] = [dips(30), dips(54), dips(70)];
     // Two or three homes of 300 from over the street; a pane is a pixel from 70 m, and a wall of them would sparkle.
     expect(near.length).toBeGreaterThan(0);
     expect(near.length).toBeLessThan(8);
-    expect(Math.max(...half) / Math.max(...near)).toBeGreaterThan(0.25);
-    expect(Math.max(...half) / Math.max(...near)).toBeLessThan(0.75);
+    // A fifth of the dip is left at 54 m; the rooms, which fade over into the flat panes to 64 m, would keep a third.
+    expect(Math.max(...late) / Math.max(...near)).toBeGreaterThan(0.12);
+    expect(Math.max(...late) / Math.max(...near)).toBeLessThan(0.28);
     expect(far).toEqual([]);
   });
 
