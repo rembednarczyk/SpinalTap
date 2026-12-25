@@ -19,9 +19,10 @@ Glitche w naprawie i w PR (12):
 - G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
 - G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
 
-Glitche S1–S2 zgłoszone i potwierdzone (2):
+Glitche S1–S2 zgłoszone i potwierdzone (3):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
+- G-2104 · S2 · potwierdzone · Rendering / NPR · Ręce wiszą za daleko od ciała w staniu i chodzie
 
 Backlog „Następne”:
 - 1. [1.12] Trasa „pierwsze 2 godziny gry”.
@@ -110,7 +111,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (940: ID · ważność · status · pakiet · tytuł)
+## Glitche (944: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1051,6 +1052,10 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
 - G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
 - G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
+- G-2101 · S3 · zgłoszone · engine · Plama lampy na jezdni Wodopojnej ma prostą, ostrą krawędź przez całą szerokość…
+- G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
+- G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
+- G-2104 · S2 · potwierdzone · Rendering / NPR · Ręce wiszą za daleko od ciała w staniu i chodzie
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
