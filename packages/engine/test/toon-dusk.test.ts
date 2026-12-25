@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ShaderMaterial } from "../src/babylon";
 import { DISTRICT_PALETTES } from "../src/npr/district-palette";
 import { DUSK } from "../src/npr/dusk-look";
+import type { LightingRig } from "../src/npr/lighting";
 import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonDusk } from "../src/npr/toon-dusk";
 import type { ScreenFx } from "../src/renderer/screen-fx";
@@ -85,7 +86,7 @@ describe("the dusk's uniform", () => {
 
 describe("the dusk in the renderer", () => {
   const made = (look: boolean) => {
-    const r = nullRenderer(look ? { look: { ...TODAY_LOOK, dusk: true } } : {}) as unknown as { materials: { dusk: ToonDusk; get(p: "facade"): ShaderMaterial }; fx: ScreenFx; atmosphere: Atmosphere };
+    const r = nullRenderer(look ? { look: { ...TODAY_LOOK, dusk: true } } : {}) as unknown as { materials: { dusk: ToonDusk; currentRig: LightingRig; get(p: "facade"): ShaderMaterial }; fx: ScreenFx; atmosphere: Atmosphere };
     return { ...r, r: r.materials, fx: r.fx, sky: r.atmosphere.skyMesh!.material as ShaderMaterial };
   };
 
@@ -125,6 +126,23 @@ describe("the dusk in the renderer", () => {
     expect(at(321, 1.6, -80)).toBe(1);
     expect(at(321, 1.6, -67)).toBe(0);
     expect(at(321, 1.6, -80)).toBe(1);
+  });
+
+  it("gives the clinic the day's haze of today as the eye steps in, and the street its darker one again", () => {
+    const { r, fx } = made(true);
+    const { camera } = (fx as unknown as { deps: { camera: { camera: { position: object } } } }).deps;
+    const today = made(false);
+    today.fx.play({ kind: "time-of-day", daylight: 1 } as Parameters<ScreenFx["play"]>[0]);
+    fx.play({ kind: "time-of-day", daylight: 1 } as Parameters<ScreenFx["play"]>[0]);
+    const fog = (z: number) => {
+      Object.assign(camera.camera.position, { x: 321, y: 1.6, z });
+      for (let i = 0; i < 5; i++) fx.update(0.1);
+      return r.currentRig.fogColor;
+    };
+    const [street, clinic] = [fog(-80), fog(-67)];
+    expect(clinic).toBe(today.r.currentRig.fogColor);
+    expect(clinic).not.toBe(street);
+    expect(fog(-80)).toBe(street);
   });
 
   it("burns every lamp still with reduced flashes", () => {

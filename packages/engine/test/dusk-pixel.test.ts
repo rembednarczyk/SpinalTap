@@ -60,6 +60,60 @@ describe("what keeps its light in the dusk", () => {
   });
 });
 
+describe("a wall by the light in the dusk", () => {
+  const wall = (style: number, x: number, y: number) => ({ vUV: [x, y], vUV2: wallMeta(3.2, 3, style, 0.3), vWorldPos: [x, y, 0], cameraPosition: [x, y, 5], rimStrength: 0 });
+  /** What a lamp 9 m strong adds to a wall it stands `off` metres from, at the height `y`. */
+  const lamp = (y: number, off: number, over: ToonPixel["with"] = {}, defines = ["FACADE"]) => {
+    const [on, out] = [1, 0].map((pointCount) => both(defines, { ...wall(1, 0.05, y), pointPos: [[0.05, y, off, 9]], pointColor: [[1, 0.8, 0.5, 1]], pointClip: [[-100, -100, 100, 100]], pointClipY: [[-100, 100]], pointCount, ...over }));
+    return { now: luma(on!.now) - luma(out!.now), today: luma(on!.today) - luma(out!.today) };
+  };
+  const [STREET, HIGH] = [1, 11.1];
+
+  it("goes dark up high by a lamp too, where the lamp lit it as the street", () => {
+    const [street, high] = [lamp(STREET, 2), lamp(HIGH, 2)];
+    expect(high.today / street.today).toBeCloseTo(1, 1);
+    // 0.39 on the ground floor to 0.15 on the third: some light is left there, and it is no light of the street.
+    expect(street.now).toBeGreaterThan(0.35);
+    expect(street.now).toBeLessThan(0.44);
+    expect(high.now).toBeGreaterThan(0.12);
+    expect(high.now).toBeLessThan(0.19);
+  });
+
+  it("has the lamp's pool drawn in: whole at 3 m, a band down at 4, where it was whole", () => {
+    const at = [3, 4].map((off) => lamp(STREET, off));
+    expect(at[1]!.today).toBeCloseTo(at[0]!.today, 9);
+    expect(at[0]!.now).toBeCloseTo(lamp(STREET, 2).now, 9);
+    // 0.39 to 0.22: the next band, and not the dark.
+    expect(at[1]!.now).toBeGreaterThan(0.18);
+    expect(at[1]!.now).toBeLessThan(0.26);
+    // It is not the reach of the lamp that ends: the band after it lies on the wall 7 m off.
+    expect(lamp(STREET, 7).now).toBeGreaterThan(0.1);
+  });
+
+  it("is lit by a lamp as today under a roof, and so is a character in the street", () => {
+    for (const off of [2, 4]) {
+      const [roofed, figure] = [lamp(HIGH, off, { duskNow: [0, 0, 0, 0] }), lamp(HIGH, off, { fill: 0.6 }, [])];
+      expect(roofed.now).toBeCloseTo(roofed.today, 9);
+      expect(figure.now).toBeCloseTo(figure.today, 9);
+      expect(figure.now).toBeGreaterThan(0.1);
+    }
+  });
+
+  /** The wall over fifteen metres of a house's front, on average, with the shops below (style 9) or homes (1). */
+  const over = (style: number, y: number, dusk = NIGHT) => {
+    const row = Array.from({ length: 30 }, (_, i) => luma(pixel(["FACADE", DUSK], { ...wall(style, i / 2, y), duskNow: dusk })));
+    return row.reduce((a, b) => a + b) / row.length;
+  };
+
+  it("takes the light of the shop fronts under it, for a storey and not on the whole house", () => {
+    // 0.31 over the shops, 0.16 with none of their light.
+    expect(over(9, 4.3)).toBeGreaterThan(0.25);
+    expect(over(9, 4.3)).toBeLessThan(0.37);
+    expect(over(9, 4.3)).toBeGreaterThan(1.6 * over(1, 4.3));
+    expect(over(9, 11.1)).toBeCloseTo(over(1, 11.1), 2);
+  });
+});
+
 describe("the panes in the dusk", () => {
   /** The panes of a row of homes, the eye 6 m off. */
   const panes = (defines: readonly string[], w: ToonPixel["with"], homes = 60) => Array.from({ length: homes }, (_, c) => {
