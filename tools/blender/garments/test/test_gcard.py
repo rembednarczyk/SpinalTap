@@ -3,6 +3,7 @@ import colorsys
 import copy
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -97,6 +98,11 @@ class Cards(unittest.TestCase):
             own = {e['id']: gcard.sewn(e, g, ELEMENTS, MATERIALS) for e in g['elementy']}
             with self.subTest(key):
                 self.assertEqual({k: (e['grubosc_mm'], e['luz_mm']) for k, e in own.items()}, SEWN[key])
+
+    def test_the_shirts_cut_has_the_room_of_its_cloth(self):
+        with open(os.path.join(os.path.dirname(gcard.HERE), 'characters', 'basewear.py'), encoding='utf-8') as fh:
+            room = float(re.search(r'^ROOM, .*? = ([.\d]+),', fh.read(), re.M)[1])
+        self.assertEqual(MATERIALS[GARMENTS['koszula']['tkanina']]['luz_mm'], room * 1000)
 
 
 class Colours(unittest.TestCase):
