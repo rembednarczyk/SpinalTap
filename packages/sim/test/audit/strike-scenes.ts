@@ -24,10 +24,8 @@ export const STEP = 1 / 60;
 export const KMH = 3.6;
 /** ADR's bramka 2 reads cars at 45 km/h and more. */
 export const FAST = 45 / KMH;
-/** The world's pace under the scanner and the overdrive (ADR-0010, `SCAN_TIME_SCALE`), for the run-in's length only: the gap reached is measured. */
+/** The world's pace under the scanner and the overdrive (ADR-0010, `SCAN_TIME_SCALE`), the patrol cars' too since ADR-0136's stage 4a (G-1863), for the run-in's length only: the gap reached is measured. */
 const PACE = { none: 1, scanner: 0.6, overdrive: 0.3 } as const;
-/** G-1863: the cars with physics are not slowed yet; ADR-0136's stage 4 slows them, and this goes. */
-const paceOf = (kind: Kind, slow: Slow): number => (kind === "police" ? 1 : PACE[slow]);
 const WALK = 3.5;
 /** The drivers' own stopping ways: the traffic's (`stopWay`, ADR-0133) and a patrol car's 4 m/s² with the room it leaves a body. */
 export const fullStop = (kind: Kind, v: number): number => (kind === "traffic" ? v + (v * v) / 12 + 1.2 : (v * v) / 8 + 5);
@@ -221,7 +219,7 @@ export const walkInto = ({ sim, probe }: Scene, target: Target, gap: number, way
   // From where no driver holds for her yet (0.35 m beside its way) and a step more.
   const out = target.w + r + 0.5;
   const run = 0.5 / WALK;
-  const ahead = target.l + r + gap + target.v * paceOf(target.kind, slow) * run;
+  const ahead = target.l + r + gap + target.v * PACE[slow] * run;
   const from = ([side, -side] as const).flatMap((s) => (spot(sim, target, ahead, s * out) ? [s] : []))[0];
   if (from === undefined) return null;
   const line = target.line(ahead);

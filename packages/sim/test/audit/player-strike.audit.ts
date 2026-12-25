@@ -15,8 +15,8 @@ import { KMH, type Kind, type Meeting, type Run, STEP, type Slow, type Target, t
  *   ... -t "punkt (2|5).*traffic.*cross"   30-48 min   ... -t "punkt 4"                        12-18 min
  *   ... -t "punkt (2|5).*traffic.*stand"   30-48 min
  * Points 2 and 5 share their entries, so they go together. Stage 15 (the strikes on): the same with `PLAYER_STRIKES=1`;
- * the hits are then the game's events and her real loss of health. It reads the cars' driving as it finds it: after
- * stage 4 (patrol cars slowed too) only `paceOf` in `strike-scenes.ts` changes.
+ * the hits are then the game's events and her real loss of health. It reads the cars' driving as it finds it, the
+ * patrol cars slowed with the world since stage 4a.
  */
 const SEEDS = [3, 5, 9] as const;
 /** Tries of each kind a seed (the gate's "100"). */
