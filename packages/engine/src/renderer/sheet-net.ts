@@ -1,0 +1,280 @@
+import type { SheetSpec } from "./sheet-file";
+
+/**
+ * The movement of a garment's loose sheet (ADR-0132 E3f), numbers only: the points of its chains fall, keep the length of
+ * their threads along, across and aslant, and are put out of the thighs and shins, which carry what lies on them. A chain
+ * on its own, as the hair's, slid off between the thighs: the threads to its neighbours hold it.
+ */
+
+/** The longest step (s): a slower picture takes several, so that 30 and 60 pictures a second move alike. */
+export const STEP = 1 / 60;
+/** Steps a picture at most: after a longer stop the sheet goes on from there. */
+const STEPS = 6;
+/** Passes over the threads and the legs in a step. */
+const PASSES = 4;
+/** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
+const DRAG = 6.3;
+const GRAVITY = 9.81;
+
+/** Bones as 12 numbers each: three columns of the turn, then the place. */
+export type Bones = Float64Array;
+
+interface Thread {
+  readonly a: number;
+  readonly b: number;
+  readonly long: number;
+}
+
+const dist = (p: ArrayLike<number>, a: number, b: number): number => Math.hypot(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
+
+export class SheetNet {
+  readonly chains: number;
+  readonly rows: number;
+  /** x, y, z of the points, chain by chain from the belt down. */
+  readonly points: Float64Array;
+  private readonly before: Float64Array;
+  private readonly rest: Float64Array;
+  private readonly threads: Thread[] = [];
+  /** Length from each point to the one below it in its chain. */
+  private readonly along: Float64Array;
+  private readonly bulge: Float64Array;
+  private readonly turnedBulge: Float64Array;
+  /** Six numbers a leg, its ends now. */
+  private readonly ends: Float64Array;
+  /** The bones now and a step ago, within a picture. */
+  private readonly bones: Bones;
+  private readonly was: Bones;
+
+  /** `legBones`: the number of each leg's bone in the arrays `step` gets. */
+  constructor(
+    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold">,
+    private readonly legBones: readonly number[],
+    bones: number,
+  ) {
+    this.chains = spec.rest.length;
+    this.rows = spec.rest[0]!.length;
+    this.rest = Float64Array.from(spec.rest.flat(2));
+    this.points = Float64Array.from(this.rest);
+    this.before = Float64Array.from(this.rest);
+    this.bulge = Float64Array.from(spec.bulge.flat(2));
+    this.turnedBulge = Float64Array.from(this.bulge);
+    this.ends = new Float64Array(spec.legs.length * 6);
+    this.bones = new Float64Array(bones * 12);
+    this.was = new Float64Array(bones * 12);
+    this.along = new Float64Array(this.chains * this.rows);
+    const at = (c: number, r: number): number => (c * this.rows + r) * 3;
+    const thread = (a: number, b: number): void => void this.threads.push({ a, b, long: dist(this.rest, a, b) });
+    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 1 < this.rows; r++) this.along[c * this.rows + r] = dist(this.rest, at(c, r), at(c, r + 1));
+    for (let c = 0; c + 1 < this.chains; c++)
+      for (let r = 0; r < this.rows; r++) {
+        thread(at(c, r), at(c + 1, r));
+        if (r + 1 === this.rows) continue;
+        thread(at(c, r), at(c + 1, r + 1));
+        thread(at(c, r + 1), at(c + 1, r));
+      }
+  }
+
+  /** Lays the points where the still sheet has them, at rest. */
+  settle(still: ArrayLike<number>): void {
+    this.points.set(still);
+    this.before.set(still);
+  }
+
+  /** The world turned under the figure by the 3 x 3 matrix `m` (columns): the points stay behind by the share `by`. */
+  lag(m: ArrayLike<number>, by: number): void {
+    for (const p of [this.points, this.before])
+      for (let i = 0; i < p.length; i += 3) {
+        const [x, y, z] = [p[i]!, p[i + 1]!, p[i + 2]!];
+        p[i] = x + (m[0]! * x + m[3]! * y + m[6]! * z - x) * by;
+        p[i + 1] = y + (m[1]! * x + m[4]! * y + m[7]! * z - y) * by;
+        p[i + 2] = z + (m[2]! * x + m[5]! * y + m[8]! * z - z) * by;
+      }
+  }
+
+  /**
+   * `dt` seconds on, the bones going from `last` to `now` and the belt's points from `lastHeads` to `heads` meanwhile
+   * (one point a chain); `down`: the way down, 1 long times the figure's size.
+   */
+  advance(dt: number, last: Bones, now: Bones, lastHeads: ArrayLike<number>, heads: ArrayLike<number>, down: ArrayLike<number>): void {
+    const steps = Math.min(STEPS, Math.ceil(dt / STEP - 1e-6));
+    if (!(steps > 0)) return;
+    const h = Math.min(dt / steps, STEP);
+    const { points, before, bones, was } = this;
+    bones.set(last);
+    for (let s = 1; s <= steps; s++) {
+      const share = s / steps;
+      was.set(bones);
+      for (let i = 0; i < bones.length; i++) bones[i] = last[i]! + (now[i]! - last[i]!) * share;
+      const keep = Math.exp(-DRAG * h);
+      for (let i = 0; i < points.length; i++) {
+        const x = points[i]!;
+        points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
+        before[i] = x;
+      }
+      for (let c = 0; c < this.chains; c++) for (let k = 0; k < 3; k++) points[c * this.rows * 3 + k] = lastHeads[c * 3 + k]! + (heads[c * 3 + k]! - lastHeads[c * 3 + k]!) * share;
+      this.placeLegs();
+      this.turnBulge();
+      for (let pass = 0; pass < PASSES; pass++) {
+        this.pullAcross(pass % 2 === 0);
+        this.pullAlong();
+        for (let l = 0; l < this.legBones.length; l++) this.clear(l);
+      }
+      this.keepLength();
+    }
+  }
+
+  private placeLegs(): void {
+    const { bones, ends } = this;
+    this.spec.legs.forEach((leg, l) => {
+      const b = this.legBones[l]! * 12;
+      [leg.from, leg.to].forEach((p, e) => {
+        for (let k = 0; k < 3; k++) ends[l * 6 + e * 3 + k] = bones[b + k]! * p[0] + bones[b + 3 + k]! * p[1] + bones[b + 6 + k]! * p[2] + bones[b + 9 + k]!;
+      });
+    });
+  }
+
+  /** The bulges between the chains turned as the threads beside them are. */
+  private turnBulge(): void {
+    const { points, rest, rows, bulge, turnedBulge } = this;
+    for (let c = 0; c + 1 < this.chains; c++)
+      for (let r = 0; r < rows; r++) {
+        const at = (c * rows + r) * 3;
+        const [i, j] = r + 1 < rows ? [at, at + 3] : [at - 3, at];
+        const side = rows * 3;
+        const mean = (p: Float64Array, k: number): number => p[j + k]! - p[i + k]! + p[j + side + k]! - p[i + side + k]!;
+        turnTo(mean(rest, 0), mean(rest, 1), mean(rest, 2), mean(points, 0), mean(points, 1), mean(points, 2), TURN);
+        for (let k = 0; k < 3; k++) turnedBulge[at + k] = TURN[k]! * bulge[at]! + TURN[k + 3]! * bulge[at + 1]! + TURN[k + 6]! * bulge[at + 2]!;
+      }
+  }
+
+  /** Threads across and aslant: no longer than at rest, no shorter than the cloth folds. */
+  private pullAcross(down: boolean): void {
+    const { points, threads, rows } = this;
+    const { fold } = this.spec;
+    for (let n = 0; n < threads.length; n++) {
+      const { a, b, long } = threads[down ? n : threads.length - 1 - n]!;
+      const d = dist(points, a, b);
+      const off = d > long ? d - long : d < long * fold ? d - long * fold : 0;
+      if (off === 0 || d < 1e-9) continue;
+      const [heldA, heldB] = [a % (rows * 3) === 0, b % (rows * 3) === 0];
+      if (heldA && heldB) continue;
+      const [ga, gb] = heldA ? [0, 1] : heldB ? [1, 0] : [0.5, 0.5];
+      for (let k = 0; k < 3; k++) {
+        const e = ((points[b + k]! - points[a + k]!) / d) * off;
+        points[a + k]! += e * ga;
+        points[b + k]! -= e * gb;
+      }
+    }
+  }
+
+  private pullAlong(): void {
+    const { points, along, rows } = this;
+    for (let c = 0; c < this.chains; c++)
+      for (let r = 1; r < rows; r++) {
+        const b = (c * rows + r) * 3;
+        const d = dist(points, b - 3, b);
+        if (d < 1e-9) continue;
+        const off = (d - along[c * rows + r - 1]!) / d;
+        const upper = r === 1 ? 0 : 0.5;
+        for (let k = 0; k < 3; k++) {
+          const e = (points[b + k]! - points[b - 3 + k]!) * off;
+          points[b + k]! -= e * (1 - upper);
+          points[b - 3 + k]! += e * upper;
+        }
+      }
+  }
+
+  /** From the belt down each thread its own length to the bit, as the joints that show it are. */
+  private keepLength(): void {
+    const { points, along, rows } = this;
+    for (let c = 0; c < this.chains; c++)
+      for (let r = 1; r < rows; r++) {
+        const b = (c * rows + r) * 3;
+        const d = dist(points, b - 3, b) || 1;
+        const by = along[c * rows + r - 1]! / d;
+        for (let k = 0; k < 3; k++) points[b + k] = points[b - 3 + k]! + (points[b + k]! - points[b - 3 + k]!) * by;
+      }
+  }
+
+  /** Puts the points, and the middles between two chains, out of a leg, which carries what lies on it. */
+  private clear(l: number): void {
+    const { points, rows, turnedBulge } = this;
+    const { grip } = this.spec;
+    const side = rows * 3;
+    for (let i = 0; i < points.length; i += 3) {
+      if (i % side === 0) continue;
+      if (!this.pushOut(l, points[i]!, points[i + 1]!, points[i + 2]!)) continue;
+      this.ride(this.legBones[l]! * 12, i, grip);
+    }
+    for (let i = 0; i + side < points.length; i += 3) {
+      if (i % side === 0) continue;
+      const j = i + side;
+      const mid = (k: number): number => (points[i + k]! + points[j + k]!) / 2 + turnedBulge[i + k]!;
+      if (!this.pushOut(l, mid(0), mid(1), mid(2))) continue;
+      for (let k = 0; k < 3; k++) {
+        points[i + k]! += OUT[k]!;
+        points[j + k]! += OUT[k]!;
+      }
+    }
+  }
+
+  /** Writes to `OUT` the way out of a leg for a point, and says whether it was inside. */
+  private pushOut(l: number, x: number, y: number, z: number): boolean {
+    const { ends } = this;
+    const { room, legs } = this.spec;
+    const [ra, rb] = legs[l]!.radius;
+    const e = l * 6;
+    const [ax, ay, az] = [ends[e]!, ends[e + 1]!, ends[e + 2]!];
+    const [dx, dy, dz] = [ends[e + 3]! - ax, ends[e + 4]! - ay, ends[e + 5]! - az];
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)));
+    const [ox, oy, oz] = [x - ax - dx * t, y - ay - dy * t, z - az - dz * t];
+    const reach = ra + (rb - ra) * t + room;
+    const d2 = ox * ox + oy * oy + oz * oz;
+    if (d2 >= reach * reach || d2 < 1e-12) return false;
+    const by = reach / Math.sqrt(d2) - 1;
+    OUT[0] = ox * by;
+    OUT[1] = oy * by;
+    OUT[2] = oz * by;
+    return true;
+  }
+
+  /** Point `i` goes the way `OUT` out and gives back the share `grip` of its slide over the bone `b` since the last step. */
+  private ride(b: number, i: number, grip: number): void {
+    const { points, before, bones, was } = this;
+    const [ox, oy, oz] = [OUT[0]!, OUT[1]!, OUT[2]!];
+    const long = Math.hypot(ox, oy, oz) || 1;
+    const [nx, ny, nz] = [ox / long, oy / long, oz / long];
+    const [x, y, z] = [points[i]! + ox, points[i + 1]! + oy, points[i + 2]! + oz];
+    const [px, py, pz] = [x - bones[b + 9]!, y - bones[b + 10]!, z - bones[b + 11]!];
+    // The place in the bone's frame, and where the bone had it a step ago.
+    const u = bones[b]! * px + bones[b + 1]! * py + bones[b + 2]! * pz;
+    const v = bones[b + 3]! * px + bones[b + 4]! * py + bones[b + 5]! * pz;
+    const w = bones[b + 6]! * px + bones[b + 7]! * py + bones[b + 8]! * pz;
+    const slide = (k: number): number => was[b + k]! * u + was[b + 3 + k]! * v + was[b + 6 + k]! * w + was[b + 9 + k]! - before[i + k]!;
+    const [sx, sy, sz] = [slide(0), slide(1), slide(2)];
+    const off = sx * nx + sy * ny + sz * nz;
+    points[i] = x - (sx - nx * off) * grip;
+    points[i + 1] = y - (sy - ny * off) * grip;
+    points[i + 2] = z - (sz - nz * off) * grip;
+  }
+}
+
+const OUT = new Float64Array(3);
+const TURN = new Float64Array(9);
+
+/** The shortest turn from one direction to another, as the columns of a 3 x 3 matrix; none for two that face away. */
+export const turnTo = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, out: Float64Array): void => {
+  const long = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz)) || 1;
+  const c = (ax * bx + ay * by + az * bz) / long;
+  const [x, y, z] = [(ay * bz - az * by) / long, (az * bx - ax * bz) / long, (ax * by - ay * bx) / long];
+  const f = c > -0.9999 ? 1 / (1 + c) : 0;
+  out[0] = c + x * x * f;
+  out[1] = x * y * f + z;
+  out[2] = x * z * f - y;
+  out[3] = x * y * f - z;
+  out[4] = c + y * y * f;
+  out[5] = y * z * f + x;
+  out[6] = x * z * f + y;
+  out[7] = y * z * f - x;
+  out[8] = c + z * z * f;
+};

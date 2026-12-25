@@ -1,7 +1,10 @@
 // @ts-expect-error The engine's test helpers are typed for the browser (tsconfig.json here); this file reads and writes the disk.
 import { readFileSync as readFile, writeFileSync as writeFile } from "node:fs";
 import { expect, it, vi } from "vitest";
-import type { TransformNode } from "../../../../packages/engine/src/babylon.ts";
+import { Quaternion, type Scene, type TransformNode, Vector3 } from "../../../../packages/engine/src/babylon.ts";
+import { ToonMaterials } from "../../../../packages/engine/src/npr/toon-material.ts";
+import { ModelLibrary } from "../../../../packages/engine/src/renderer/model-library.ts";
+import { SheetChains } from "../../../../packages/engine/src/renderer/sheet-chains.ts";
 import { STAND, fingerStage } from "../../../../packages/engine/test/finger-measure.ts";
 
 /*
@@ -10,7 +13,8 @@ import { STAND, fingerStage } from "../../../../packages/engine/test/finger-meas
  *
  *   SEKI_POZY="a.vrm,b.vrm" SEKI_POZY_OUT=poses.json pnpm exec vitest run --config tools/character-preview/src/poses/vitest.config.ts
  *
- * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e).
+ * SEKI_POZY_SIAD=1 adds sitting and crouching, which the clothes made of elements are asked too (E3e). SEKI_POZY_PLACHTA=1 every frame of these
+ * and a turn on the spot and in a run, for a sheet that hangs on chains (E3f); SEKI_POZY_KROKI=<file> the steps of `drape.STEPS` (JSON) as `kroki`.
  */
 type Views = ReturnType<typeof fingerStage>["views"];
 type EntityId = Parameters<Views["move"]>[0];
@@ -23,15 +27,51 @@ const FPS = 30;
 /** The figures standing side by side in time: each has its own idle of the game's (`idleClipOf`). */
 const IDS = [1, 2, 3, 4, 5, 6] as EntityId[];
 /** Name, figures, speed in m/s, seconds before the first frame (the eases done), frames of 1/30 s, every which is kept, and what they do. */
-type Pose = readonly [name: string, ids: readonly EntityId[], speed: number, before: number, frames: number, every: number, how?: "sit" | "crouch"];
+type Pose = readonly [name: string, ids: readonly EntityId[], speed: number, before: number, frames: number, every: number, how?: "sit" | "crouch" | "turn"];
 const MOVING: readonly Pose[] = [["stanie", IDS, 0, 2, 150, 15], ["chod", [IDS[0]!], 1.4, 2, 60, 3], ["bieg", [IDS[0]!], 5, 2, 45, 3]];
 const LOW: readonly Pose[] = [["siad", IDS.slice(0, 2), 0, 2, 90, 30, "sit"], ["kucanie", IDS.slice(0, 2), 0, 2, 90, 30, "crouch"]];
-const POSES = env.SEKI_POZY_SIAD ? [...MOVING, ...LOW] : MOVING;
+const CLOTH: readonly Pose[] = [
+  ["stanie", IDS.slice(0, 1), 0, 2, 90, 1],
+  ["chod", IDS.slice(0, 1), 1.4, 2, 60, 1],
+  ["bieg", IDS.slice(0, 1), 5, 2, 45, 1],
+  ["zwrot", IDS.slice(0, 1), 0, 2, 60, 1, "turn"],
+  ["zwrot w biegu", IDS.slice(0, 1), 5, 2, 60, 1, "turn"],
+  ["siad", IDS.slice(0, 1), 0, 0.1, 75, 1, "sit"],
+  ["kucanie", IDS.slice(0, 1), 0, 0.1, 75, 1, "crouch"],
+];
+const POSES = env.SEKI_POZY_PLACHTA ? CLOTH : env.SEKI_POZY_SIAD ? [...MOVING, ...LOW] : MOVING;
+/** How far he turns in the clip `zwrot` (radians), and how long it takes (s). */
+const [TURN, TURNING] = [Math.PI, 0.5];
+
+/** Degrees: the left thigh forward, the right one, both apart, the left knee bent, the right one (`tools/blender/garments/drape.py`). */
+type Step = readonly [left: number, right: number, apart: number, kneeL: number, kneeR: number];
+
+/** The bones of a file in each of the steps, gone into in a third of a second and held for a second and a half. */
+const stepsOf = async (scene: Scene, file: string, steps: readonly Step[]): Promise<Record<string, number[]>[]> => {
+  const model = await new ModelLibrary(scene, new ToonMaterials(scene)).instantiate({ url: file }, "k");
+  const nodes = model.root.getDescendants(false).filter((n): n is TransformNode => n.name.startsWith("k-J_"));
+  const turn = (axis: Vector3, degrees: number): Quaternion => Quaternion.RotationAxis(axis, (degrees * Math.PI) / 180);
+  return steps.map(([left, right, apart, kneeL, kneeR]) => {
+    model.resetPose();
+    const sheets = model.sheets.map((s) => SheetChains.create(model.root, s, model.prefix)!);
+    for (let i = 0; i <= 55; i++) {
+      const part = Math.min(1, i / 10);
+      for (const [side, lift, knee, mark] of [["L", left, kneeL, -1], ["R", right, kneeR, 1]] as const) {
+        nodes.find((n) => n.name === `k-J_Bip_${side}_UpperLeg`)!.rotationQuaternion = turn(Vector3.Forward(), mark * apart * part).multiply(turn(Vector3.Right(), lift * part));
+        nodes.find((n) => n.name === `k-J_Bip_${side}_LowerLeg`)!.rotationQuaternion = turn(Vector3.Right(), -knee * part);
+      }
+      for (const s of sheets) s.update(1 / FPS, 0, env.SEKI_POZY_STALA ? 0 : 12);
+    }
+    model.root.computeWorldMatrix(true);
+    for (const n of nodes) n.computeWorldMatrix(true);
+    return Object.fromEntries(nodes.map((n) => [n.name.slice(2), [...n.computeWorldMatrix(true).asArray()].map((v) => Math.round(v * 1e6) / 1e6)]));
+  });
+};
 
 it("writes the poses of the files", async () => {
   const out: Record<string, Record<string, Record<string, number[]>[]>> = {};
   for (const file of files) {
-    const stage = fingerStage(() => IDS[0]!, { civilian: { url: file } } as unknown as Parameters<typeof fingerStage>[1]);
+    const stage = fingerStage(() => IDS[0]!, { civilian: { url: file } } as unknown as Parameters<typeof fingerStage>[1], env.SEKI_POZY_STALA ? 0 : 12);
     vi.stubGlobal("fetch", () => {
       const b = new Uint8Array(readFileSync(file));
       return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(b.buffer) });
@@ -44,16 +84,19 @@ it("writes the poses of the files", async () => {
     for (const [name, ids, speed, before, frames, every, how] of POSES) {
       for (const id of ids) stage.acts.set(id, how === "sit" ? how : null);
       const kept: Record<string, number[]>[] = [];
-      let z = 0;
+      let [x, z] = [0, 0];
       for (let i = 0; i < before * FPS + frames; i++) {
-        z += speed / FPS;
-        for (const id of ids) stage.views.move(id, { ...STAND, position: { x: 0, y: 0, z }, speed, ...(how === "crouch" ? { crouch: 1 } : {}) } as Transform);
+        const yaw = how === "turn" ? TURN * Math.min(1, Math.max(0, (i / FPS - before) / TURNING)) : 0;
+        z += (speed / FPS) * Math.cos(yaw);
+        x += (speed / FPS) * Math.sin(yaw);
+        for (const id of ids) stage.views.move(id, { ...STAND, yaw, position: { x, y: 0, z }, speed, ...(how === "crouch" ? { crouch: 1 } : {}) } as Transform);
         stage.views.update(1 / FPS);
         if (i < before * FPS || (i - before * FPS) % every > 0) continue;
         for (const id of ids) {
           const at: Record<string, number[]> = {};
           for (const n of bones.get(id)!) {
             const m = [...n.computeWorldMatrix(true).asArray()];
+            m[12] = m[12]! - x;
             m[14] = m[14]! - z;
             at[n.name.split("-m-")[1]!] = m.map((v) => Math.round(v * 1e6) / 1e6);
           }
@@ -62,6 +105,7 @@ it("writes the poses of the files", async () => {
       }
       poses[name] = kept;
     }
+    if (env.SEKI_POZY_KROKI) poses.kroki = await stepsOf(stage.scene, file, JSON.parse(new TextDecoder().decode(readFileSync(env.SEKI_POZY_KROKI))) as Step[]);
     out[file] = poses;
     stage.scene.getEngine().dispose();
   }
