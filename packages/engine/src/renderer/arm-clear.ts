@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from "../babylon";
 import type { SkirtPanel } from "./skirt-sides";
+import { BAG } from "./carried-load";
 import type { ArmSpot, BodyRoom } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
@@ -205,6 +206,8 @@ interface Side {
   readonly ahead: number;
   /** How much room the cloth takes that a thigh lifted high folds and pushes out (m). */
   readonly folds: number;
+  /** A bag hangs from its hand. */
+  readonly bag: boolean;
   /** Its hand's spots as the fingers are now. */
   readonly hand: readonly ArmSpot[];
 }
@@ -233,6 +236,26 @@ const lackOf = ({ rig, room, hipY, side, sign, build, down, ahead }: Side, p: Ve
   return thick - distanceOf(room, rig, hipY, side, at, away) * build;
 };
 
+/** The bag under the fist: spots of its side to the leg, down from the fist and ahead, and half its thickness with room for its swing (m). */
+const BAG_SPOTS = [0.14, 0.24, 0.32].flatMap((down) => [-0.1, 0, 0.1].map((ahead) => ({ down, ahead })));
+const BAG_ROOM = BAG.w / 2 + 0.012;
+/** Where the fist is among the hand's spots. */
+const FIST = 4;
+
+/** As `lacking`, for the bag in the hand: it hangs straight down whichever way the arm leans. */
+const bagLacks = (s: Side, ex: number, ey: number, cf: number, nf: number, aboutElbow: boolean): number => {
+  const p = plumb[FIST]!;
+  const [x, y] = [p.x - elbow.x, p.y - elbow.y];
+  const [fx, fy] = [ex + x * cf - y * nf, ey + x * nf + y * cf];
+  let most = -Infinity;
+  for (const { down, ahead } of BAG_SPOTS) {
+    const lack = lackOf(s, way.set(fx, fy - down, p.z + ahead), BAG_ROOM);
+    const across = Math.max(0.35, (s.sign * away.x) / (away.length() || 1));
+    most = Math.max(most, lack / (across * Math.max(0.1, (aboutElbow ? ey : 0) - fy)));
+  }
+  return most;
+};
+
 /** The turn the spots `from` .. `to` of the arm hung plumb still lack, held `out` and its forearm `inward` again: about the shoulder, or about the elbow. */
 const lacking = (s: Side, out: number, inward: number, from: number, to: number, aboutElbow: boolean): number => {
   const { room, sign } = s;
@@ -249,6 +272,7 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
     if (process.env.DBG) ((globalThis as any).__dbg ??= ["", ""])[s.side] += `\n    ${from}-${to} out ${out.toFixed(3)} in ${inward.toFixed(3)} spot ${i} x ${(sign * way.x).toFixed(3)} y ${(-way.y).toFixed(3)} z ${way.z.toFixed(3)} brak ${lack.toFixed(3)} kier ${away.x.toFixed(1)},${away.y.toFixed(1)},${away.z.toFixed(1)}`;
     most = Math.max(most, lack / (across * Math.max(0.1, (aboutElbow ? ey : 0) - way.y)));
   }
+  if (s.bag) most = Math.max(most, bagLacks(s, ex, ey, cf, nf, aboutElbow));
   return most;
 };
 
@@ -368,7 +392,7 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
 
 /** How far each arm is no weapon's, no one's and no ladder's. */
 const freeOf = (rig: CharacterRig, side: 0 | 1): number => {
-  if (rig.handsBusy || rig.swing || rig.roll !== null || rig.ladderOut || (side === 0 && rig.leftHold)) return 0;
+  if (rig.handsBusy || rig.doing?.includes("carry_box") || rig.swing || rig.roll !== null || rig.ladderOut || (side === 0 && rig.leftHold)) return 0;
   const free = (1 - rig.climbBlend) * (1 - rig.knockout);
   if (!rig.aiming) return free;
   const pistol = !rig.grip && !rig.melee;
@@ -390,7 +414,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), hand: handSpots(rig, side, room.arm.hand, spots) };
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), bag: side === 1 && rig.bag !== undefined, hand: handSpots(rig, side, room.arm.hand, spots) };
     const hung = hangArm(s, shown, shown.free[side], speed, dt);
     clearArm(s, shown, shown.free[side], hung, dt);
   }

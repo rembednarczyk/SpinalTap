@@ -90,6 +90,8 @@ export interface CharacterRig {
   armsOut: ArmsOut;
   /** Where the sides of the dressed model's skirt hang now, where its cloth has bones; unset: with the legs. */
   skirt?: readonly [SkirtSide, SkirtSide];
+  /** The bag hanging from its right hand (`carried-load.ts`), while it is drawn. */
+  bag?: TransformNode;
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
   leftHold: readonly [number, number] | null;
   phase: number;

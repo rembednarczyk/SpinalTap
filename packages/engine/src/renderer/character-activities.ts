@@ -185,6 +185,7 @@ export class CharacterActivities {
     const near = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) <= PROP_DRAW_DISTANCE;
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
+      if (!near && rig.bag === h.node) delete rig.bag;
       if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);

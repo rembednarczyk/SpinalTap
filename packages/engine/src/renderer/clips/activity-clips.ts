@@ -1,10 +1,12 @@
 import type { ActivityId } from "@seki/core";
-import { Vector3 } from "../../babylon";
+import { Quaternion, Vector3 } from "../../babylon";
 import { armLean } from "../arm-room";
+import { holdCrate } from "../carried-load";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
+import { turnTowards } from "./leg-pose";
 import { figureSeed, layPose, poseArms, rotationOf } from "./pose-lay";
 
 /*
@@ -141,22 +143,32 @@ const CARRY: Readonly<Record<"carry_bag" | "carry_box", { readonly stand: BodyCl
   carry_box: { stand: BODY_CLIPS.carryBoxIdle, walk: BODY_CLIPS.carryBoxWalk },
 };
 
+/** The arm a bag hangs from, and how far it keeps still. */
+const HANGS = { arm: Quaternion.RotationAxis(new Vector3(0, 0, 1), 0.2), fore: Quaternion.RotationAxis(new Vector3(1, 0, 0), -0.12) } as const;
+const LADEN = 0.7;
+
 /**
  * Lays a carry over the walk, `w` of the way (the activity's blend weight), `stride` 0 standing ..
- * 1 walking. Of the walking clip only the arms, the chest and the head: the legs and the hips stay
+ * 1 walking. Of the walking clip only the chest and the head: the legs and the hips stay
  * the walk animation's, so a carrier steps as anyone does. Standing, the stand clip lays all of
- * the figure over that, `1 - stride` of the way, so the arms hold the load either way.
+ * the figure over that, `1 - stride` of the way. The arms are the load's (`carried-load.ts`): the clips' hands meet no thing.
  */
 export const layCarryClip = (rig: CharacterRig, activity: "carry_bag" | "carry_box", t: number, w: number, stride: number): void => {
   if (w <= 1e-3 || rig.dying !== null) return;
   const seed = figureSeed(rig);
   const c = CARRY[activity];
-  const arms = rig.handsBusy ? 0 : 1;
-  // A hand holding an umbrella keeps holding it up (ADR-0041): the load goes in the other one (`holdLoad`).
-  const hands: [number, number] = [rig.leftHold ? 0 : arms, arms];
+  const none = [0, 0] as const;
   // Both laid over the turns of the walk under them, so the stand replaces the walk's chest and head instead of turning on from them.
   const over = { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() };
-  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, hands, false, { legs: false, depth: 0, over });
+  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, none, false, { legs: false, depth: 0, over });
   const still = w * (1 - stride);
-  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, hands, false, { over });
+  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, none, false, { over });
+  if (rig.handsBusy) return;
+  // A hand holding an umbrella keeps holding it up (ADR-0041): the load goes in the other one.
+  if (activity === "carry_box") holdCrate(rig, w, rig.leftHold ? 0 : 1);
+  else {
+    // A loaded arm swings less.
+    turnTowards(rig.armR, HANGS.arm, w * LADEN);
+    turnTowards(rig.elbowR, HANGS.fore, w * LADEN);
+  }
 };

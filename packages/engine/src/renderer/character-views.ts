@@ -5,6 +5,7 @@ import { poseLegsFromClips } from "./clips/leg-pose";
 import type { AbstractMesh, BaseTexture, Scene, Vector3 } from "../babylon";
 import type { AppearanceDescriptor, EntityId, Transform } from "@seki/core";
 import { clearArms } from "./arm-clear";
+import { hangBag } from "./carried-load";
 import type { CameraRig } from "../camera/camera-rig";
 import { fadeFigure, fadeWithFigure } from "../npr/body-dither";
 import type { MoonShadow } from "../npr/moon-shadow";
@@ -408,6 +409,7 @@ export class CharacterViews implements FxActors {
       if (id === followed) this.deps.footfalls?.add(footfallsOf(v.rig, t.speed));
       this.deps.pose?.(id, v.rig, t.speed, dt, this.models.of(v.rig)?.retarget ?? null, clock);
       clearArms(v.rig, t.speed, dt);
+      hangBag(v.rig);
       animateKnockout(v.rig, dt, !!t.unconscious, shoulder);
       animateGrab(v.rig, dt, t, id === followed ? "holder" : "held");
       // Knocked down by a blow (ADR-0125 etap 3b): the fall and the getting up over all of it.

@@ -16,6 +16,8 @@ export interface ArmsOut {
   readonly room?: BodyRoom;
   /** What a look made of the file's body (`model-figure.ts`): its width against the file's, and where a bent back took the shoulders (m, down and ahead). */
   readonly figure?: { readonly build: number; readonly down: number; readonly ahead: number };
+  /** The same without the garments put on over the file's clothes (`wearArmsOut`). */
+  readonly bare?: ArmsOut;
 }
 type Gait = "walk" | "run";
 
@@ -217,17 +219,20 @@ const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones)
   return out;
 };
 
-/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. */
-export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): ArmsOut | null => {
-  const joints = jointsOf(meshes, by);
-  if (!joints) return null;
-  const [l, r] = joints;
+/** A file's body and its arms as `gather` finds them. */
+interface Read {
+  readonly joints: readonly [ArmJoints, ArmJoints];
+  readonly wrist: Vector3 | null;
+  readonly widths: Widths;
+  readonly columns: BodyColumns;
+  /** The left and the right forearm's points, then the hands' (x y z). */
+  readonly arms: readonly number[][];
+}
+
+/** Adds what the meshes of a file, or of a garment fitted to its skeleton, draw. */
+const gather = (meshes: readonly AbstractMesh[], by: ArmBones, { joints: [l, r], widths, columns, arms }: Read): void => {
   const middle = Vector3.Center(l.upper, r.upper);
-  // glTF's figures face +Z with their left at +X, VRM 0.x's the other way about.
-  const ahead = Math.sign(l.upper.x - r.upper.x);
-  const widths = new Widths();
-  const columns = new BodyColumns();
-  const arms: number[][] = [[], [], [], []];
+  const ahead = aheadOf(l, r);
   for (const mesh of meshes) {
     const at = mesh.getVerticesData(VertexBuffer.PositionKind);
     const triangles = mesh.getIndices();
@@ -248,8 +253,43 @@ export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): Arms
       for (let k = 0; k < n; k++) widths.add(x + (dx * k) / n, y + (dy * k) / n, z + (dz * k) / n);
     }
   }
+};
+
+/** glTF's figures face +Z with their left at +X, VRM 0.x's the other way about. */
+const aheadOf = (l: ArmJoints, r: ArmJoints): number => Math.sign(l.upper.x - r.upper.x);
+
+const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read): ArmsOut => {
+  const [l, r] = joints;
+  const ahead = aheadOf(l, r);
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  const room = BodyRoom.of(columns, shapeOf(joints, wristOf(meshes, by), both, half, ahead));
+  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead));
   return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
+};
+
+/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. */
+export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): ArmsOut | null => {
+  const joints = jointsOf(meshes, by);
+  if (!joints) return null;
+  const read: Read = { joints, wrist: wristOf(meshes, by), widths: new Widths(), columns: new BodyColumns(), arms: [[], [], [], []] };
+  gather(meshes, by, read);
+  return armsOutOf(read);
+};
+
+/** By the file's own room: what its figures hold their arms out for in the garments of each name. */
+const dressed = new WeakMap<BodyRoom, Map<string, ArmsOut | null>>();
+
+/**
+ * The arms of a figure that has put garments on over its file's clothes, or taken them off (G-2098): read from the
+ * model's meshes and the garments', once for a file and a set of garments. `worn`: skinned to the model's skeleton.
+ */
+export const wearArmsOut = (now: ArmsOut, meshes: readonly AbstractMesh[], worn: readonly { readonly id: string; readonly mesh: AbstractMesh }[], by: ArmBones): ArmsOut => {
+  const bare = now.bare ?? now;
+  if (!bare.room || worn.length === 0) return bare;
+  let known = dressed.get(bare.room);
+  if (!known) dressed.set(bare.room, (known = new Map()));
+  const key = worn.map((w) => w.id).sort().join();
+  if (!known.has(key)) known.set(key, readArmsOut([...meshes, ...worn.map((w) => w.mesh)], by));
+  const read = known.get(key);
+  return read ? { ...bare, ...read, bare } : bare;
 };

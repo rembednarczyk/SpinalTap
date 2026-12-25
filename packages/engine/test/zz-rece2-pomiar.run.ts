@@ -36,6 +36,7 @@ it("mierzy", async () => {
     stage.views.despawn(seed, false); stage.acts.forget(seed);
     stage.views.spawn(seed, viewOf(cast), STAND); await stage.ready();
     const rig = stage.views.rigOf(seed);
+    if (env.KURTKA) { const { GARMENT_CATALOG } = await import("@seki/core"); stage.views.setAppearance(seed, { weapons: { primary: null, secondary: null, melee: null, active: "secondary" }, garments: { torso: GARMENT_CATALOG[env.KURTKA].look }, implants: [] }); await stage.views.kit.loadouts.dress.settled(); await stage.ready(); if (p === POZY[0]) appendFileSync(env.LOG, `${env.KURTKA} ${stage.views.kit.loadouts.dress.garments(rig)} ${stage.views.kit.loadouts.dress.attachments(rig).map((a) => a.id)} bare ${!!rig.armsOut.bare} luz ${rig.armsOut.room.arm.loose.toFixed(2)} kat ${rig.armsOut.walk.toFixed(3)} bez ${rig.armsOut.bare?.walk?.toFixed(3)}\n`); }
     if (cast === "seki") setWeaponDrawn(rig, !!env.PISTOLET, true);
     const own = new Set(rig.meshes);
     const under = (n) => n === rig.root || (!!n?.parent && under(n.parent));

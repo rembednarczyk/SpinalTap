@@ -295,8 +295,8 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
     headX: -0.05,
     headY: 0.08 * Math.sin(t * 0.3),
   }),
-  // Carrying (ADR-0128): the far crowd's stand-in for the clips, the forearms forward to the load.
-  carry_bag: () => ({ armLX: -0.35, armLOut: 0.2, elbowL: -0.9, armRX: -0.35, armROut: 0.2, elbowR: -0.9 }),
+  // Carrying (ADR-0128): a bag hangs from the right hand; the far crowd's stand-in for the clip has the forearms forward to the crate.
+  carry_bag: () => ({ armRX: 0, armROut: 0.2, elbowR: -0.12 }),
   carry_box: () => ({ armLX: -0.6, armLOut: 0.3, elbowL: -1.1, armRX: -0.6, armROut: 0.3, elbowR: -1.1 }),
   // The market's trade (ADR-0128 stage 3), the far crowd's stand-in for the gestures: the seller's
   // right hand offers over the stall, the shopper looks down at the goods, a hand to the chin now and then.
