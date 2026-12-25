@@ -36,7 +36,8 @@ Arkusze (przed, po, wzór) i pełne tabele: `pm/mrok/raport.md` w katalogu roboc
 - Hełm mierzony razem z domem z pierwszego planu daje −21%: gzyms i ściana sąsiada trzymają cienką kreskę z P1.
 
 ## Sprawdzone
-- Test pada bez zmiany i przechodzi z nią. Mutacje: 179 z 179 pada, w tym wszystkie 32 z niezależnej kontroli (przed poprawką padało 13). Równoważnych nie ma.
+- Test pada bez zmiany i przechodzi z nią. Mutacje: pada 179 z 179 przed scaleniem main i 19 z 19 dopisanych po nim, w tym wszystkie 32 z pierwszej niezależnej kontroli i cztery, które znalazła druga (lampa na piętrach, pula lampy i światło witryn w shaderze, mgła dnia po wejściu pod dach). Równoważnych nie ma.
+- Druga niezależna kontrola obejrzała kadry i przyjęła obraz; po niej doszły tylko testy, kod wyglądu jest ten sam.
 - `pnpm gates`: wszystkie lokalne bramki zielone, złoty hash bez zmian. Pełne testy pakietów robi CI.
 - `e2e/npr-perf.spec.ts`: 17 z 17 za pierwszym razem (load 3,9 → 5,7). Migawki NPR bez parametru bez zmian, budżety scen w limicie.
 
