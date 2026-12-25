@@ -237,7 +237,7 @@ const poseLegs = (rig: CharacterRig, gait: Gait): void => {
 };
 
 /** How far a running arm turns in over the chest as it comes forward, by the square of its swing (radians). */
-const RUN_IN = 0.6;
+const RUN_IN = 0.68;
 /** A run's arm coming forward, in instead of further out along its lean (G-2095), `w` of the way. */
 const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
   (side === 0 ? rig.armL : rig.armR).rotation.y += outBy(side, -RUN_IN * Math.max(0, swing) ** 2 * run * w);
@@ -271,7 +271,7 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
   if (run > 0) {
     if (!rig.leftHold) swingIn(rig, 0, swing, run, rig.aiming ? 1 - rig.drawn * (rig.melee || rig.grip ? 1 : smooth(rig.aim)) : 1);
     // Not on its way to the holster, which is beside the hip.
-    swingIn(rig, 1, -swing, run, rig.aiming ? (1 - rig.drawn) ** 3 : 1);
+    swingIn(rig, 1, -swing, run, rig.aiming ? Math.max(0, 1 - 3 * rig.drawn) : 1);
   }
   // Arms hang and aim in world terms, so the lean is taken out of them too.
   rig.armL.rotation.x -= lean;

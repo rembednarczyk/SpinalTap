@@ -186,7 +186,7 @@ const POSES: Readonly<Record<ActivityId, PoseFn>> = {
       armLX: -0.6 + 0.12 * s,
       armLOut: 0.35,
       elbowL: -0.9,
-      armRX: -0.25 - 0.12 * s,
+      armRX: -0.55 - 0.12 * s,
       armROut: 0.25,
       elbowR: -0.6,
       lean: 0.2,

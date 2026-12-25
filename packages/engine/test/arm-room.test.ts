@@ -21,9 +21,12 @@ const viewOf = (cast: string): CharacterDescriptor =>
 const IN = { hand: 0.0005, fore: 0.005 } as const;
 /**
  * How far off the clothes a hand passes at most where it comes nearest in a stride (m): two fingers' breadth, at a
- * jog; the walk is held closer in `arm-close.test.ts` (G-2104). Before the arms went by the stride it was 7.5 cm.
+ * jog; the walk is held closer in `arm-close.test.ts` (G-2104). Before the arms went by the stride it was 7.5 cm,
+ * as at a sprint, where the bent arms' hands pass over the hips.
  */
 const NEAR = 0.045;
+const NEAR_SPRINT = 0.075;
+const near = (speed: number): number => (speed > 5 ? NEAR_SPRINT : NEAR);
 
 /** As much for an arm at rest. */
 const STILL = 0.035;
@@ -113,7 +116,7 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
       expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
       expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
       // Of hers the left alone: her right carries the pistol before her.
-      if (speed > 0) for (const side of cast === "seki" ? ([0] as const) : ([0, 1] as const)) expect(w.near[side], "off the clothes").toBeLessThan(NEAR);
+      if (speed > 0) for (const side of cast === "seki" ? ([0] as const) : ([0, 1] as const)) expect(w.near[side], "off the clothes").toBeLessThan(near(speed));
       stage.views.despawn(d.id, false);
     });
   }
@@ -151,7 +154,7 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
       const w = stride(d, speed);
       expect(w.hand, `${speed} m/s: ${w.into}`).toBeLessThan(IN.hand);
       expect(w.fore, `${speed} m/s: ${w.into}`).toBeLessThan(IN.fore);
-      expect(w.near[1]).toBeLessThan(NEAR);
+      expect(w.near[1]).toBeLessThan(near(speed));
     }
     stage.views.despawn(d.id, false);
     // Its own from `buildHeroine`, not her model's 0.3.

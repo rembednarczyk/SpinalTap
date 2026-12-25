@@ -26,8 +26,8 @@ const EASE = 8;
 /** How fast an arm turns out of the body and back in (per second). */
 const [OUT, BACK] = [40, 4];
 
-/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more in a walk. */
-const ROOM = { fore: 0.003, hand: 0.014, walk: 0.005 } as const;
+/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk. */
+const ROOM = { fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005 } as const;
 /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
 const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
 /** Steps towards where an arm first seen hangs; later it takes one a frame. */
@@ -284,7 +284,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   readBody(rig, room, size, hipY);
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
-  const off = ROOM.hand + ROOM.walk * Math.min(1, speed / STANDING);
+  const off = ROOM.hand + (rig.skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING);
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
   for (const side of [0, 1] as const) {
