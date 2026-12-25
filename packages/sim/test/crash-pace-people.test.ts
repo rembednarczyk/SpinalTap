@@ -1,4 +1,4 @@
-import { type DomainEvents, bodySpec, vehicleSpec } from "@seki/core";
+import { type DomainEvents, type VehicleModel, bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import type { Entity, Simulation } from "../src";
 import { freshDowned } from "../src/world/bodies";
@@ -23,13 +23,13 @@ const person = (sim: Simulation, at: { x: number; y: number; z: number }, over: 
   sim.world.add({ id: 9_990_400, position: { ...at }, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: 0 }, body: { radius: 0.38, height: 1.8 }, health: { current: 100, max: 100 }, view: { kind: "npc", preset: "civilian", look: 0 }, ...over } as Entity);
 
 describe("someone standing before the patrol car her crash throws (`collideBodies`, `strikeBody`)", () => {
-  /** Her car into a standing patrol car's tail at `her` m/s; `someone` stands 2 cm into its nose as it is thrown. */
-  const thrownInto = (slow: Slow, her: number, someone = true) => {
-    const s = carCrash({ slow, her });
+  /** Her car into the tail of a standing patrol car, or of a `model`, at `her` m/s; `someone` stands 2 cm into its nose as it is thrown. */
+  const thrownInto = (slow: Slow, her: number, someone = true, model: VehicleModel = "tessen-hover") => {
+    const s = carCrash({ slow, her, model });
     const struck = collect<DomainEvents["VehicleRanOver"]>(s.sim, "VehicleRanOver");
     s.step();
     const p = s.other.position;
-    const w = someone ? person(s.sim, { x: p.x, y: p.y, z: p.z + bodySpec("tessen-hover").half.z + 0.36 }) : null;
+    const w = someone ? person(s.sim, { x: p.x, y: p.y, z: p.z + bodySpec(model).half.z + 0.36 }) : null;
     s.step();
     return { speed: struck[0]?.speed ?? null, hp: w?.health?.current ?? null, plan: w?.struck?.run?.plan ?? null, seen: level(s.other.velocity!) };
   };
@@ -47,6 +47,20 @@ describe("someone standing before the patrol car her crash throws (`collideBodie
         expect(level({ x: got.plan!.rest.at.x - rest.x, z: got.plan!.rest.at.z - rest.z }), `${slow}, ${her}`).toBeLessThan(0.3);
         got.plan!.hits.forEach((h, i) => expect(level({ x: h.at.x - own.plan!.hits[i]!.at.x, z: h.at.z - own.plan!.hits[i]!.at.z }), `${slow}, ${her}, ${h.part}`).toBeLessThan(0.3));
       }
+    }
+  });
+
+  it("is carried on a sedan's bonnet as far as the same crash unslowed carries them", () => {
+    const own = thrownInto("none", 25, true, "sedan").plan!;
+    // The part its head or hip meets once it is carried: farther on than where it stood.
+    const last = own.hits.filter((h) => h.part !== "ground" && h.part !== "wall").at(-1)!;
+    expect(last.t).toBeGreaterThan(0.05);
+    for (const slow of SLOWED) {
+      const got = thrownInto(slow, 25, true, "sedan").plan!;
+      const hit = got.hits.find((h) => h.part === last.part)!;
+      expect(level({ x: hit.at.x - last.at.x, z: hit.at.z - last.at.z }), slow).toBeLessThan(0.3);
+      // The whole throw within 3%: slowed, the car has lost a little less of its speed since her crash.
+      expect(Math.abs((got.rest.at.z - got.track[0]!.at.z) / (own.rest.at.z - own.track[0]!.at.z) - 1), slow).toBeLessThan(0.03);
     }
   });
 
