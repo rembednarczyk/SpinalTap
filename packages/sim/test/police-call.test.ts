@@ -9,7 +9,7 @@ import { type PoliceStage, callPolice, onCall } from "../src/world/police-unit";
 import { closeCrime } from "../src/world/street-crimes";
 import { lanePose } from "../src/world/traffic";
 import { inPlayerView } from "../src/systems/crime-system";
-import { ownCarToEnter } from "../src/systems/vehicle-system";
+import { ownCarToEnter } from "../src/world/vehicle/car-boarding";
 import { nextCarId } from "../src/world/vehicle/saved-cars";
 import { carAt, teleportPlayer } from "./helpers";
 
