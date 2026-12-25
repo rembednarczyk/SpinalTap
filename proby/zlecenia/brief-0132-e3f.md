@@ -25,3 +25,9 @@ Schodek rąbka fartucha między udami w chodzie i biegu (kreska robi z niego roz
 
 ## Kolory stroju Moriego (użytkownik, 24.12): „Tak, rozjaśnij spodnie i zostaw jaśniejszą koszulę”
 W PR 1, osobny commit: spodnie jaśniejsze o jeden stopień wartości, ten sam odcień granatu, tak żeby z 3 m w rendererze gry (dzień i noc) było widać kolana i szew, a spodnie dalej były ciemniejsze od koszuli. Koszula zostaje w kolorach biblioteki (#4c686c, #62807f); karta Moriego przejmuje te wartości zamiast #3f5558 i #354a4d. Arkusz przed i po z 1,5 m i 3 m.
+
+## Przejęte z kontroli PR 1 (25.12), dla PR 2
+- Opadanie `drape.hung`, czyli cel nauki fartucha, wchodzi w spodnie pod paskiem: klęk lewy 23 cm², prawy 108, siad 7, do 1,5 cm w głąb; w staniu rozciąga płótno o 4,9 cm (G-2100). Nie bierz go za cel łańcuszków bez poprawki; wzór z Blendera ma 0. Pole mierz `garmentcheck.within`.
+- Największe odchylenia dzisiejszej płachty od wzoru: bieg 26,1 cm, klęk 36,1 i 28,9 cm. Od nich mają zejść łańcuszki.
+- Progi w testach zawsze z obu stron; mutacja „miara zwraca 0” ma padać.
+- `garmentcheck.within` bez `np.abs` przechodzi testy: dodaj próbkę z siatką odwróconą na lewą stronę. Luz dżinsu (`materials/dzins.json` i `basewear.THIGH`) zwiąż testem jak bawełnę.
