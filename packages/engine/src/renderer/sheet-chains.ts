@@ -6,8 +6,8 @@ import { SheetNet, Way, turnTo } from "./sheet-net";
 const FADE = 0.35;
 /** A camera this many times the reach away stills the sheet again: at the very edge it would come and go. */
 const LEAVE = 1.15;
-/** The share of the figure's own turn the sheet stays behind. */
-const TURN_LAG = 0.4;
+/** The share of the figure's own turn the sheet stays behind. With twice as much a turn on the spot shook it by 10 cm in a picture, no nearer to the simulated cloth. */
+const TURN_LAG = 0.2;
 /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
 const CUT_TURN = 0.7;
 const CUT_WAY = 0.35;

@@ -147,9 +147,9 @@ describe("SheetChains", () => {
       f.sheet.update(1 / 60, 0, NEAR);
       return furthest(f.points(), before);
     };
-    expect(turned(0.1)).toBeGreaterThan(0.003);
-    expect(turned(0.1)).toBeLessThan(0.011);
-    expect(turned(0.65)).toBeGreaterThan(0.02);
+    expect(turned(0.1)).toBeGreaterThan(0.002);
+    expect(turned(0.1)).toBeLessThan(0.006);
+    expect(turned(0.65)).toBeGreaterThan(0.01);
     expect(turned(0.75)).toBeLessThan(0.002);
   });
 
