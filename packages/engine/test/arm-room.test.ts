@@ -27,6 +27,11 @@ const NEAR = 0.075;
 
 /** As much for an arm at rest: it does not swing past the hips, so it hangs a finger's breadth further off where the walk's would come the nearest. */
 const STILL = 0.09;
+/** Off Kurosawa's hoodie, which is as wide at the hem as at the chest, the hands hang a little further: 8 to 10 cm by where in its sway the body is. */
+const STILL_HOODIE = 0.11;
+const still = (cast: string): number => (cast === "kurosawa" ? STILL_HOODIE : STILL);
+/** Two figures at different points of the sway: their ids are its seed. */
+const SEEDS = [1, 27] as const;
 /** How far off the clothes the hand is at most at the holster, where the pistol changes places (m): the grip stands out from the hip some 5 cm. */
 const HOLSTER = 0.1;
 
@@ -37,17 +42,20 @@ beforeAll(() => {
 afterAll(() => stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
 
-let last = 0;
-const dressed = async (cast: string) => {
+/** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. */
+const dressed = async (cast: string, seed: number = SEEDS[0]) => {
   serveModels();
-  const id = ++last as EntityId;
+  const id = seed as EntityId;
+  // One a failed test left.
+  stage.views.despawn(id, false);
   stage.views.spawn(id, viewOf(cast), STAND);
   await stage.ready();
   const rig = stage.views.rigOf(id)!;
   const own = new Set<unknown>(rig.meshes);
   const under = (n: unknown): boolean => n === rig.root || (!!(n as { parent?: unknown })?.parent && under((n as { parent: unknown }).parent));
+  // What it carries is no obstacle to the hand: Ume's cane stands in hers.
   const held = (n: { name: string; parent: unknown } | null): boolean => !!n && n !== (rig.root as unknown) && (/_Hand$/.test(n.name) || held(n.parent as never));
-  const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never));
+  const meshes = stage.scene.meshes.filter((m) => under(m) && !own.has(m) && m.isEnabled() && !held(m.parent as never) && !m.name.endsWith("-cane"));
   // A model back from the pool keeps the names it was made with.
   const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
   return { id, rig, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
@@ -110,23 +118,30 @@ describe("the free arms clear the body and the clothes (G-2011)", () => {
     });
   }
 
-  it.each(["talk", "lean"] as const)("standing and doing `%s` the hanging hands are in no skirt either", async (activity) => {
-    const d = await dressed("mei");
-    stage.acts.set(d.id, activity);
-    expect(stride(d, 0).hand).toBeLessThan(IN.hand);
-    stage.views.despawn(d.id, false);
+  // A skirt, trousers and a hoodie; `talk` and `sell` a run of gestures, `lean` one clip.
+  describe.each(["mei", "tetsu", "kurosawa"] as const)("%s doing what has a clip", (cast) => {
+    it.each(["talk", "lean", "sell"] as const)("`%s`: the hanging hands are in no clothes either, and not far off", async (activity) => {
+      const d = await dressed(cast, SEEDS[1]);
+      stage.acts.set(d.id, activity);
+      const w = stride(d, 0);
+      expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
+      for (const side of [0, 1] as const) expect(w.near[side], "off the clothes").toBeLessThan(still(cast));
+      stage.views.despawn(d.id, false);
+    });
   });
 
   // The passengers of the tram, the queues, the porters: `idle` has no clip of its own, its hands hung 7 to 23 cm in the body.
-  it.each(CAST)("%s (%s) doing `idle`: the hands and the forearms clear of the body, and not far off", async (cast) => {
-    const d = await dressed(cast);
-    if (cast === "seki") setWeaponDrawn(d.rig, false);
-    stage.acts.set(d.id, "idle");
-    const w = stride(d, 0);
-    expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
-    expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
-    for (const side of [0, 1] as const) expect(w.near[side], "off the clothes").toBeLessThan(STILL);
-    stage.views.despawn(d.id, false);
+  describe.each(SEEDS)("the figure of id %s", (seed) => {
+    it.each(CAST)("%s (%s) doing `idle`: the hands and the forearms clear of the body, and not far off", async (cast) => {
+      const d = await dressed(cast, seed);
+      if (cast === "seki") setWeaponDrawn(d.rig, false);
+      stage.acts.set(d.id, "idle");
+      const w = stride(d, 0);
+      expect(w.hand, `a hand: ${w.into}`).toBeLessThan(IN.hand);
+      expect(w.fore, `a forearm: ${w.into}`).toBeLessThan(IN.fore);
+      for (const side of [0, 1] as const) expect(w.near[side], "off the clothes").toBeLessThan(still(cast));
+      stage.views.despawn(d.id, false);
+    });
   });
 
   it("Seki's right arm too with the weapon holstered; a rig without its model has its own lean again", async () => {

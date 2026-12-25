@@ -8,9 +8,11 @@ import { armLean, readArmsOut } from "../src/renderer/arm-room";
 import type { CharacterDescriptor } from "../src/renderer/character-views";
 import { type CharacterRig, animateRig, buildCivilian, buildGanger, buildHeroine } from "../src/renderer/characters";
 import { poseBodyFromClips } from "../src/renderer/clips/body-pose";
+import { layActivityClip } from "../src/renderer/clips/activity-clips";
 import type { BodyFrame } from "../src/renderer/clips/body-sample";
-import { layPose } from "../src/renderer/clips/pose-lay";
+import { layPose, rotationOf } from "../src/renderer/clips/pose-lay";
 import { armBoneOf, isHeadBone } from "../src/renderer/model-rig";
+import { LONG_GUN } from "../src/renderer/weapon-mount";
 import { STAND, fingerStage } from "./finger-measure";
 import { modelScene, serveModels } from "./game-models";
 
@@ -151,9 +153,9 @@ describe("an activity's arms lean out as far as they hang (`applyActivityPose`)"
   });
 });
 
-describe("the head's hair is not in the way of the arms (`readArmsOut`)", () => {
-  it("a lock as wide as the hands, hung from the head: the lean stays; the same cloth on the hips: it grows", () => {
-    // The two of a file's meshes the reading needs, on a skeleton of one bone each.
+describe("what of a file the arms have to clear (`readArmsOut`)", () => {
+  /** The lean of a file with the hands `inL` and `inR` further in than the shoulders, and 4 cm of cloth 16 cm out on the bones `on`. */
+  const read = ({ inL = 0, inR = 0, on = [] }: { inL?: number; inR?: number; on?: readonly number[] }) => {
     const bone = (name: string, parent: Bone | null, x: number, y: number): Bone =>
       ({ name, getParent: () => parent, getAbsoluteInverseBindMatrix: () => Matrix.Translation(-x, -y, 0) }) as unknown as Bone;
     const hips = bone("J_Bip_C_Hips", null, 0, 1);
@@ -163,62 +165,113 @@ describe("the head's hair is not in the way of the arms (`readArmsOut`)", () => 
       const lower = bone(`J_Bip_${s}_LowerArm`, upper, 0.11 * side, 1.15);
       return [upper, lower, bone(`J_Bip_${s}_Hand`, lower, 0.11 * side, 0.9)];
     });
-    const bones = [hips, bone("J_Bip_C_Head", hips, 0, 1.5), ...arms];
-    /** A triangle of each `[bone, x, y]`, 4 cm high: the arms' 4 cm deep, the body's and the hair's 40 cm. */
-    const cloth = (of: readonly (readonly [number, number, number])[]): AbstractMesh => {
-      const at = of.flatMap(([b, x, y]) => [x, y, b > 1 ? -0.02 : -0.2, x, y - 0.04, 0, x, y, b > 1 ? 0.02 : 0.2]);
-      const ix = of.flatMap(([b]) => [0, 1, 2].flatMap(() => [b, 0, 0, 0]));
-      const by: Record<string, number[]> = { [VertexBuffer.PositionKind]: at, [VertexBuffer.MatricesIndicesKind]: ix, [VertexBuffer.MatricesWeightsKind]: of.flatMap(() => [0, 1, 2].flatMap(() => [1, 0, 0, 0])) };
-      return { skeleton: { bones }, getVerticesData: (k: string) => by[k], getIndices: () => of.flatMap((_, i) => [3 * i, 3 * i + 1, 3 * i + 2]), getTotalVertices: () => of.length * 3 } as unknown as AbstractMesh;
-    };
-    const figure = cloth([[3, 0.11, 1.05], [4, 0.11, 0.85], [6, -0.11, 1.05], [7, -0.11, 0.85], [0, 0.1, 0.9], [0, -0.1, 0.9]]);
-    const bare = readArmsOut([figure], { armBoneOf, isHeadBone })!;
+    const bones = [hips, bone("J_Bip_C_Head", hips, 0, 1.5), ...arms, bone("J_Sec_L_Sleeve", arms[1]!, 0.11, 1.1)];
+    // A triangle of each `[bone, x, y]`, 4 cm high: the arms' 4 cm deep, the body's and the loose cloth's 40 cm.
+    const of: (readonly [number, number, number])[] = [[3, 0.11, 1.05], [4, 0.11 - inL, 0.85], [6, -0.11, 1.05], [7, inR - 0.11, 0.85], [0, 0.1, 0.9], [0, -0.1, 0.9], ...on.map((b) => [b, 0.16, 0.9] as const)];
+    const at = of.flatMap(([b, x, y]) => [x, y, b > 1 && b < 8 ? -0.02 : -0.2, x, y - 0.04, 0, x, y, b > 1 && b < 8 ? 0.02 : 0.2]);
+    const by: Record<string, number[]> = { [VertexBuffer.PositionKind]: at, [VertexBuffer.MatricesIndicesKind]: of.flatMap(([b]) => [0, 1, 2].flatMap(() => [b, 0, 0, 0])), [VertexBuffer.MatricesWeightsKind]: of.flatMap(() => [0, 1, 2].flatMap(() => [1, 0, 0, 0])) };
+    const mesh = { skeleton: { bones }, getVerticesData: (k: string) => by[k], getIndices: () => of.flatMap((_, i) => [3 * i, 3 * i + 1, 3 * i + 2]), getTotalVertices: () => of.length * 3 } as unknown as AbstractMesh;
+    return readArmsOut([mesh], { armBoneOf, isHeadBone })!;
+  };
+  const [HIPS, HEAD, SLEEVE] = [0, 1, 8];
+  const bare = read({});
+
+  it("cloth as wide as the hands on the hips: the lean grows; the head's hair or a loose sleeve there: it stays", () => {
     expect(bare.walk).toBeGreaterThan(0.05);
-    const lock = (on: number) => readArmsOut([figure, cloth([[on, 0.16, 0.9]])], { armBoneOf, isHeadBone })!;
-    expect(lock(1)).toEqual(bare);
-    expect(lock(0).walk).toBeGreaterThan(bare.walk + 0.05);
+    expect(read({ on: [HIPS] }).walk).toBeGreaterThan(bare.walk + 0.05);
+    expect(read({ on: [HEAD] })).toEqual(bare);
+    expect(read({ on: [SLEEVE] })).toEqual(bare);
+  });
+
+  it("both arms lean as the one that needs more, the left or the right", () => {
+    const left = read({ inL: 0.03 });
+    expect(left.walk).toBeGreaterThan(bare.walk + 0.03);
+    expect(read({ inR: 0.03 })).toEqual(left);
   });
 });
 
 describe("the poses the lean goes through", () => {
   /** The least and the mean the right arm leans out over 4 s of standing, leaning `lean` (radians). */
-  const stands = (name: string, lean: number, set: (r: CharacterRig, i: number) => void): { least: number; mean: number } => {
+  const stands = (name: string, lean: number, set: (r: CharacterRig, i: number) => void, doing: ActivityId | null = null): { least: number; mean: number } => {
     const scene = modelScene();
     const rig = buildCivilian(scene, new ToonMaterials(scene), name);
-    rig.armsOut = { walk: lean, run: lean };
+    // Standing takes the walk's lean, not the run's.
+    rig.armsOut = { walk: lean, run: 2 * lean };
     const all: number[] = [];
     for (let i = 0; i < 150; i++) {
       set(rig, i);
       animateRig(rig, 0, DT);
       poseBodyFromClips(rig, 0, DT, 0);
+      layActivityClip(rig, doing, i * DT, 1);
       if (i >= 30) all.push(leans(armsOf(rig)[1]));
     }
     return { least: Math.min(...all), mean: all.reduce((a, b) => a + b, 0) / all.length };
   };
-  /** How much further out the right arm is on the mean for a model that needs 0.3 radians (17°) than for one that needs none. */
-  const gained = (name: string, set: (r: CharacterRig, i: number) => void): number => stands(name, 0.3, set).mean - stands(name, 0, set).mean;
-
-  it("standing, hurt and turning on the spot, the clip's hanging arm leans out with the model", () => {
-    // The idle clips' arm is 6.5° out of its own accord, the turn's 3.5°, the hurt ones' about 5°, now and then up at the wound.
-    expect(gained("still", () => undefined)).toBeGreaterThan(10);
-    expect(gained("hurt", (r) => void (r.hurt = 1))).toBeGreaterThan(6);
-    expect(gained("turn", (r, i) => void (r.root.rotation.y = i * 0.05))).toBeGreaterThan(8);
+  /** How much further out the right arm is on the mean for a model that needs 0.3 radians (17°) than for one that needs none: at least `least`, at most `most`. */
+  it.each([
+    // The idle clips' arm is 4 to 8° out of its own accord, the turn's 6°, the hurt ones' is now and then up at the wound.
+    ["standing", 10, 14, null, () => undefined],
+    ["hurt", 6, 12, null, (r) => void (r.hurt = 1)],
+    ["turning on the spot", 8, 13, null, (r, i) => void (r.root.rotation.y = i * 0.05)],
+    ["leaning on a wall", 9, 14, "lean", () => undefined],
+    ["talking", 9, 14, "talk", () => undefined],
+    ["selling", 9, 14, "sell", () => undefined],
+  ] as [string, number, number, ActivityId | null, (r: CharacterRig, i: number) => void][])("%s, the clip's hanging arm leans out with the model, by %s to %s° more", (name, least, most, doing, set) => {
+    const gained = stands(name, 0.3, set, doing).mean - stands(name, 0, set, doing).mean;
+    expect(gained).toBeGreaterThan(least);
+    expect(gained).toBeLessThan(most);
   });
 
-  it("in the air a pistol carried low comes up over the knees, an aimed one stays on its aim", () => {
+  it.each([0, 1.4, 3.5, 5.95])("at %s m/s the pistol is carried low before the figure, nearer than an arm that hangs, and changes places level with the holster or ahead of it", (speed) => {
     const scene = modelScene();
     const materials = new ToonMaterials(scene);
-    const raised = (aim: number): number => {
+    for (const build of [buildHeroine, buildGanger]) {
+      const rig = build(scene, materials, `carries-${build.name}-${speed}`);
+      rig.armsOut = { walk: 0.3, run: 0.39 };
+      rig.drawTarget = true;
+      rig.snapDraw = true;
+      for (let i = 0; i < 40; i++) {
+        animateRig(rig, speed, DT);
+        const out = leans(armsOf(rig)[1]);
+        // Hanging it would be 17° out, 22° at a run.
+        expect(out, build.name).toBeGreaterThan(5);
+        expect(out, build.name).toBeLessThan(13);
+      }
+      rig.snapDraw = false;
+      let changes = 0;
+      for (const drawn of [false, true]) {
+        rig.drawTarget = drawn;
+        for (let i = 0; i < 20; i++) {
+          animateRig(rig, speed, DT);
+          if (Math.abs(rig.drawn - 0.5) > 0.1) continue;
+          for (const n of [rig.root, rig.body, rig.armR, rig.elbowR, rig.gunHand!, rig.gunHip!]) n.computeWorldMatrix(true);
+          const { z } = rig.gunHand!.getAbsolutePosition().subtract(rig.gunHip!.getAbsolutePosition());
+          expect(z, `${build.name}, ${rig.drawn.toFixed(2)} drawn`).toBeGreaterThan(0.065);
+          expect(z, `${build.name}, ${rig.drawn.toFixed(2)} drawn`).toBeLessThan(speed > 5 ? 0.21 : 0.12);
+          changes++;
+        }
+      }
+      expect(changes).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("in the air a pistol carried low comes up over the knees, an aimed one stays on its aim, a rifle and a blade in the hold", () => {
+    const scene = modelScene();
+    const materials = new ToonMaterials(scene);
+    const raised = (aim: number, held: "pistol" | "rifle" | "blade" = "pistol"): number => {
       const [air, ground] = [{ air: 0 }, {}].map((motion) => {
-        const rig = buildHeroine(scene, materials, `air-${aim}-${"air" in motion}`);
+        const rig = buildHeroine(scene, materials, `air-${held}-${aim}-${"air" in motion}`);
+        if (held === "rifle") rig.grip = LONG_GUN.rifle!;
+        rig.melee = held === "blade";
         rig.snapDraw = true;
         for (let i = 0; i < 40; i++) animateRig(rig, 0, DT, 0, { aim }, motion);
-        return rig.armR.rotation.x;
+        return rotationOf(rig.armR).toEulerAngles().x;
       });
       return ground! - air!;
     };
     expect(raised(0)).toBeCloseTo(0.45, 2);
     expect(raised(1)).toBeCloseTo(0, 3);
+    for (const held of ["rifle", "blade"] as const) expect(raised(0, held), held).toBeCloseTo(0, 3);
   });
 
   it("walking with the pistol low, with a sheathed blade or with nothing, each arm leans out by it", () => {

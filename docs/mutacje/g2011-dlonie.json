@@ -563,6 +563,196 @@
       "testy": [
         "packages/engine/test/arm-lean.test.ts"
       ]
+    },
+    {
+      "nazwa": "czynności z klipem ×2 (siatki)",
+      "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+      "tekst": "{ armsOut: armLean(rig, 0) }",
+      "zamiana": "{ armsOut: 2 * armLean(rig, 0) }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-room.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynności z klipem ×2 (kąt)",
+      "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+      "tekst": "{ armsOut: armLean(rig, 0) }",
+      "zamiana": "{ armsOut: 2 * armLean(rig, 0) }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynności z klipem ×0,5",
+      "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+      "tekst": "{ armsOut: armLean(rig, 0) }",
+      "zamiana": "{ armsOut: 0.5 * armLean(rig, 0) }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "czynności z klipem z kątem biegu",
+      "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+      "tekst": "{ armsOut: armLean(rig, 0) }",
+      "zamiana": "{ armsOut: armLean(rig, 1) }",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stanie ×2",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "const armsOut = armLean(rig, 0);",
+      "zamiana": "const armsOut = 2 * armLean(rig, 0);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stanie ×0,5",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "const armsOut = armLean(rig, 0);",
+      "zamiana": "const armsOut = 0.5 * armLean(rig, 0);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "stanie z kątem biegu",
+      "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+      "tekst": "const armsOut = armLean(rig, 0);",
+      "zamiana": "const armsOut = armLean(rig, 1);",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niski chwyt na zewnątrz (+0,1)",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armLean(rig, run) - 0.12 - 0.12 * run",
+      "zamiana": "armLean(rig, run) + 0.1 - 0.12 * run",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niski chwyt do środka (-0,3)",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armLean(rig, run) - 0.12 - 0.12 * run",
+      "zamiana": "armLean(rig, run) - 0.3 - 0.12 * run",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niski chwyt w biegu bez skrętu",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armLean(rig, run) - 0.12 - 0.12 * run",
+      "zamiana": "armLean(rig, run) - 0.12",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "niski chwyt w biegu ×3",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armLean(rig, run) - 0.12 - 0.12 * run",
+      "zamiana": "armLean(rig, run) - 0.12 - 0.36 * run",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sięganie z prostym łokciem",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run), elbowX: -0.55",
+      "zamiana": "armZ: armLean(rig, run), elbowX: -0.05",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sięganie z łokciem ×0,5",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run), elbowX: -0.55",
+      "zamiana": "armZ: armLean(rig, run), elbowX: -0.275",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "sięganie z łokciem ×3",
+      "plik": "packages/engine/src/renderer/character-poses.ts",
+      "tekst": "armZ: armLean(rig, run), elbowX: -0.55",
+      "zamiana": "armZ: armLean(rig, run), elbowX: -1.65",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok podnosi też karabin",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "} else if (!rig.melee && holdWeight(rig) <= 0) {",
+      "zamiana": "} else if (!rig.melee) {",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "skok podnosi też ostrze",
+      "plik": "packages/engine/src/renderer/character-animation.ts",
+      "tekst": "} else if (!rig.melee && holdWeight(rig) <= 0) {",
+      "zamiana": "} else if (holdWeight(rig) <= 0) {",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kąt tylko z lewej ręki",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "!arms.every((a) =>",
+      "zamiana": "!arms.slice(0, 1).every((a) =>",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "kąt tylko z prawej ręki",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "!arms.every((a) =>",
+      "zamiana": "!arms.slice(1).every((a) =>",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
+    },
+    {
+      "nazwa": "luźny rękaw liczony jak ciało",
+      "plik": "packages/engine/src/renderer/arm-room.ts",
+      "tekst": "return at.joint === \"lower\" && b === bone ? FORE + at.side : NONE;",
+      "zamiana": "return at.joint === \"lower\" && b === bone ? FORE + at.side : BODY;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/arm-lean.test.ts"
+      ]
     }
   ]
 }

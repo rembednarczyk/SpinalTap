@@ -337,7 +337,7 @@ export class CharacterModels {
     rig.headY = retarget.headHeight;
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
-    if (!this.builtArms.has(rig)) this.builtArms.set(rig, rig.armsOut);
+    this.builtArms.set(rig, rig.armsOut);
     rig.armsOut = model.armsOut ?? rig.armsOut;
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
