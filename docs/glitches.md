@@ -5298,13 +5298,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: packages/sim (props, osm-import)
 - ADR-0094 E5 w PR #1984
 
-### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
-- Ważność: S3 · Zasięg: radiowozy z fizyką, zwolniony czas (skaner)
-- Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
-- Status: w PR #2081; wcześniej: zgłoszone
-- Pakiet właściciela: sim
-- Weryfikator: 60 kroków po 1/60 s to 1,0 s fizyki, nie 1,2 s
-
 ### G-1865 E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy podgląd
 - Ważność: S4 · Zasięg: lokalne e2e agentów równolegle
 - Opis: playwright config: domyślny port 4173 z reuseExistingServer; dwa worktree z lokalnym e2e naraz mogą testować cudzy build. Fixer G-1864 mierzył na 4864. Do rozważenia port z worktree albo bez reuse poza CI.
