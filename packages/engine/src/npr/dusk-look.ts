@@ -41,7 +41,7 @@ export const DUSK_LOOK = {
    * it is all of one. From afar the ink's outline takes the light itself (`painted-ink.ts`), `ink` of the district's tint,
    * the less the brighter it is behind (luma): before a shop window it stays dark.
    */
-  rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },
+  rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },
   /** From here on (m) a monument is drawn with the characters' firm line: the painted one thins to a hair there and the skyline's marks with it. A door has it at any distance. */
   firm: 24,
   /**

@@ -509,8 +509,8 @@
   {
    "nazwa": "kontur: jasność z bliska w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.25, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.25, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -519,8 +519,8 @@
   {
    "nazwa": "kontur: jasność z bliska w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [1.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [1.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -529,8 +529,8 @@
   {
    "nazwa": "kontur: jasność z daleka w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.3], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.3], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -539,8 +539,8 @@
   {
    "nazwa": "kontur: jasność z daleka w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 1.8], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 1.8], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -549,8 +549,8 @@
   {
    "nazwa": "kontur: od, z bliska w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.26, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.26, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -559,8 +559,8 @@
   {
    "nazwa": "kontur: od, z bliska w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.75, 0.79], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.75, 0.79], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -569,8 +569,8 @@
   {
    "nazwa": "kontur: od, z daleka w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.19, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.19, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -579,8 +579,8 @@
   {
    "nazwa": "kontur: od, z daleka w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.51, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.51, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -589,8 +589,8 @@
   {
    "nazwa": "kontur: pełny, z daleka w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.4], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.4], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -599,8 +599,8 @@
   {
    "nazwa": "kontur: pełny, z daleka w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.96], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.96], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -609,8 +609,8 @@
   {
    "nazwa": "kontur: droga od w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [0, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [0, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -619,8 +619,8 @@
   {
    "nazwa": "kontur: droga od w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [12, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [12, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -629,8 +629,8 @@
   {
    "nazwa": "kontur: droga do w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 7], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 7], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -639,8 +639,8 @@
   {
    "nazwa": "kontur: droga do w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 42], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 42], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -649,8 +649,8 @@
   {
    "nazwa": "kontur: odwrócone w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.6, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.6, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -659,8 +659,8 @@
   {
    "nazwa": "kontur: odwrócone w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: 0.1, ink: 0.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: 0.1, ink: 0.65, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-look.test.ts"
@@ -669,8 +669,8 @@
   {
    "nazwa": "obrys: jasność w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.25, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.325, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-outline.test.ts"
@@ -679,8 +679,8 @@
   {
    "nazwa": "obrys: jasność w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 1.5, behind: [0.15, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 1.95, behind: [0.15, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-outline.test.ts"
@@ -689,8 +689,8 @@
   {
    "nazwa": "obrys: tło od w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.05, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.05, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-outline.test.ts"
@@ -699,8 +699,8 @@
   {
    "nazwa": "obrys: tło od w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.34, 0.35] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.34, 0.35] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-outline.test.ts"
@@ -709,8 +709,8 @@
   {
    "nazwa": "obrys: tło do w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.175] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.175] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-outline.test.ts"
@@ -719,8 +719,8 @@
   {
    "nazwa": "obrys: tło do w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },",
-   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 1.05] },",
+   "tekst": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 0.35] },",
+   "zamiana": "rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.65, behind: [0.15, 1.05] },",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/dusk-outline.test.ts"

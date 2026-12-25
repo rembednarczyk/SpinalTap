@@ -87,7 +87,7 @@ describe("a character's outline in the dusk", () => {
     }
   });
 
-  it("has the district's rim light, half as bright, by night and not under a roof; no pass without the painted ink", () => {
+  it("has the district's rim light, dimmed, by night and not under a roof; no pass without the painted ink", () => {
     const engine = new NullEngine();
     const made = (look: Partial<CityLook>) => new ToonMaterials(new Scene(engine), undefined, null, { ...TODAY_LOOK, ...look });
     try {
