@@ -1,0 +1,63 @@
+import { readFileSync } from "node:fs";
+import { afterEach, expect, it, vi } from "vitest";
+import { FreeCamera, Vector3 } from "../src/babylon";
+import { QUALITY_TIERS } from "../src/npr/quality";
+import { STAND, fingerStage } from "./finger-measure";
+import { SHEET } from "./sheet-figure";
+
+/** A figure of the game whose file has a loose sheet on chains (ADR-0132 E3f): the gang's, with the nodes and the entry the generator writes. */
+
+type Stage = ReturnType<typeof fingerStage>;
+type Id = Parameters<Stage["views"]["move"]>[0];
+const ID = 1 as Id;
+const FILE = new URL("../../app/public/models/ganger.vrm", import.meta.url);
+
+const withSheet = (): Uint8Array<ArrayBuffer> => {
+  const bytes = new Uint8Array(readFileSync(FILE));
+  const view = new DataView(bytes.buffer);
+  const long = view.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + long)));
+  const names = [...SHEET.joints.flat(), ...SHEET.copies.map(([n]) => n)];
+  json.scenes[json.scene ?? 0].nodes.push(...names.map((_, i) => json.nodes.length + i));
+  json.nodes.push(...names.map((name) => ({ name })));
+  json.extras = { ...json.extras, sheets: [SHEET] };
+  const text = new TextEncoder().encode(JSON.stringify(json));
+  const padded = Math.ceil(text.length / 4) * 4;
+  const rest = bytes.subarray(20 + long);
+  const out = new Uint8Array(20 + padded + rest.length).fill(0x20);
+  out.set(bytes.subarray(0, 20));
+  out.set(text, 20);
+  out.set(rest, 20 + padded);
+  const head = new DataView(out.buffer);
+  head.setUint32(8, out.length, true);
+  head.setUint32(12, padded, true);
+  return out;
+};
+
+/** How large the first joint and the first copy are drawn after a second, 4 m from the camera. */
+const worn = async (reach: number): Promise<{ joint: number; copy: number }> => {
+  const stage = fingerStage(() => ID, { civilian: { url: "z-plachta.vrm" } } as unknown as Parameters<typeof fingerStage>[1], reach);
+  const file = withSheet();
+  vi.stubGlobal("fetch", () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array(file).buffer) }));
+  stage.views.spawn(ID, { kind: "npc", preset: "civilian" } as unknown as Parameters<Stage["views"]["spawn"]>[1], STAND);
+  await stage.ready();
+  stage.scene.activeCamera = new FreeCamera("eye", new Vector3(0, 0, -4), stage.scene);
+  stage.scene.activeCamera.computeWorldMatrix();
+  for (let i = 0; i < 30; i++) stage.views.update(1 / 30);
+  const size = (name: string): number => stage.scene.transformNodes.find((n) => n.name.endsWith(`-m-${name}`))!.scaling.x;
+  const out = { joint: size(SHEET.joints[0]![0]!), copy: size(SHEET.copies[0]![0]) };
+  stage.scene.getEngine().dispose();
+  return out;
+};
+
+afterEach(() => void vi.unstubAllGlobals());
+
+it("moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone", async () => {
+  expect(await worn(4.1)).toEqual({ joint: 2, copy: 0 });
+  expect(await worn(3.9)).toEqual({ joint: 0, copy: 2 });
+  expect(await worn(QUALITY_TIERS.low.sheetReach)).toEqual({ joint: 0, copy: 2 });
+});
+
+it("reaches as far as an apron is looked at, on a computer only", () => {
+  expect([QUALITY_TIERS.low, QUALITY_TIERS.medium, QUALITY_TIERS.high].map((t) => t.sheetReach)).toEqual([0, 12, 12]);
+});
