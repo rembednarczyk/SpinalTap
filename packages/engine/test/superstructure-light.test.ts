@@ -99,7 +99,10 @@ describe("the light of the superstructures of 2077", () => {
     }
     expect(new Set(panes.map((f) => told(f).seed)).size).toBeGreaterThan(5);
     const count = (part: string) => solid.filter((f) => f.part === part).length;
-    expect(count("sill")).toBeGreaterThan(0);
+    // A sill right under a window, but where a cooler hangs.
+    const sills = solid.filter((f) => f.part === "sill");
+    const silled = panes.filter((f) => sills.some((s) => Math.abs(Math.max(...s.pts.map((p) => p[1])) - f.pts[0]![1]) < 0.02 && Math.min(...s.pts.map((p) => p[0])) <= f.pts[0]![0] && Math.max(...s.pts.map((p) => p[0])) >= f.pts[1]![0]));
+    expect(silled.length).toBeGreaterThanOrEqual(panes.length * 0.6);
     expect(count("pilaster")).toBeGreaterThan(0);
   });
 

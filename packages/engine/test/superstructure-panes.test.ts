@@ -307,6 +307,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     for (const n of [2, 5, 9]) {
       expect(k(n * wide, y)).toBeLessThan(0.6);
       expect(k(n * wide + seam * 2.2, y)).toBeGreaterThan(0.85);
+      expect(k(n * wide + 0.012, y, 1)).toBeLessThan(0.6);
       // The next row is laid half a plate off.
       expect(k(n * wide, y + high)).toBeGreaterThan(0.85);
       expect(k((n + 0.5) * wide, y + high)).toBeLessThan(0.6);

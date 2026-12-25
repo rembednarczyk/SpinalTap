@@ -150,9 +150,21 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     const ends = [0, s.width].map((t) => curtainPoint(s, c.off, t, c.y));
     for (const e of ends) expect(Math.min(...Array.from({ length: near.vertexCount }, (_, v) => Math.hypot(near.positions[v * 3]! - e.x, near.positions[v * 3 + 1]! - e.y, near.positions[v * 3 + 2]! - e.z)))).toBeLessThan(0.05);
     for (let v = 0; v < near.vertexCount; v++) expect(Math.max(near.colors[v * 4]!, near.colors[v * 4 + 1]!, near.colors[v * 4 + 2]!)).toBeLessThan(0.1);
-    // Every rod's top is on it.
-    const lows = Math.min(...Array.from({ length: near.vertexCount }, (_, v) => near.positions[v * 3 + 1]!));
-    expect(Math.abs(lows - (c.y - 0.4))).toBeLessThan(0.05);
+    // Four centimetres thick, in six pieces seen from both ends of the street.
+    expect(near.vertexCount).toBe(48);
+    const corners = Array.from({ length: near.vertexCount }, (_, v) => [0, 1, 2].map((k) => near.positions[v * 3 + k]!) as [number, number, number]);
+    const tied = corners.filter((p) => Math.hypot(p[0] - ends[0]!.x, p[2] - ends[0]!.z) < 1e-6).map((p) => p[1]);
+    expect(Math.max(...tied) - Math.min(...tied)).toBeCloseTo(0.04, 9);
+    // Every rod's top is on it: 2 cm under its middle, its chords no more than another two off the bow.
+    for (const r of c.rods) {
+      const at = curtainPoint(s, c.off, r.t, 0);
+      const tops = [0, 1, 2, 3, 4, 5].map((i) => corners.slice(i * 8, i * 8 + 4)).filter((q) => {
+        const [a, b] = [q[0]!, q[1]!];
+        const u = ((at.x - a[0]) * (b[0] - a[0]) + (at.z - a[2]) * (b[2] - a[2])) / ((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2);
+        return u >= -1e-6 && u <= 1 + 1e-6 && Math.abs(a[1] + (b[1] - a[1]) * u + 0.02 - 0.02 - r.top) < 0.022;
+      });
+      expect(tops.length, `${r.t}`).toBeGreaterThan(0);
+    }
   });
 
   it("keep off a place of remembrance as every neon does", () => {
