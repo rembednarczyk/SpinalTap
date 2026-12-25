@@ -75,10 +75,13 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - Z 50 m wzdłuż ulicy rozpoznaje się tylko 2-3 z 9 nadbudów, bo zasłaniają je drzewa, neony i sąsiednie domy. Szkło serc w dzień jest brązowe: odbicie nieba wymaga zmiany shadera, więc zostaje do P3a-3.
 - Przed P3e potrzebne jest odchudzenie siatki gruntu: test miasta ma 32 830 wolnych wierzchołków z 2,5 mln. Limitu nie podnosimy.
 - **Stan P1b (24.12), za `?look=mrok` i w `?look=full`:**
-  - Nocą ulica zachowuje 0,68 światła nieba, piętra, dachy i niebo nad głową ok. 0,3. Pule lamp są ciaśniejsze i jaśniejsze, witryny świecą na ścianę, a poświata nad dachami jest ok. 1,7 razy jaśniejsza. Pali się 0,6 dzisiejszych okien, co trzecie z nich jest zasłonięte, a 6% ma słabo gasnącą lampę.
-  - Światło trzymają zabytki (oświetlone z zewnątrz), drzwi i wnętrza. Przy miejscach pamięci i kultu żadna lampa nie miga i nie ma nowego neonu.
+  - Nocą ulica zachowuje 0,78 światła nieba, piętra, dachy i niebo nad głową ok. 0,3. Pule lamp są jaśniejsze i nieco ciaśniejsze, witryny świecą na ścianę. Poświata jest 1,7 razy jaśniejsza tylko w wąskim pasie za dachami, chmury mają połowę dzisiejszej jasności, a pod horyzontem nie ma jasnego pasa. Pali się 0,6 dzisiejszych okien, co trzecie z nich jest zasłonięte, a 6% ma słabo gasnącą lampę.
+  - Mokra ulica: kałuża bez lampy nie jest jaśniejsza niż bez mroku i ma barwę dzielnicy, a neony i lampy odbijają się w niej własnym kolorem.
+  - Postać ma kontur w barwie dzielnicy, bez dodawania bieli. Z bliska jest to wąski brzeg, od 4 do 14 m świeci sam obrys rysowany kreską, tylko przed ciemnym tłem. Ubranie zostaje w swoim kolorze.
+  - Światło trzymają zabytki (oświetlone z zewnątrz), drzwi i wnętrza. Drzwi i zabytki od 24 m mają też dzisiejszą, mocną kreskę, bo cienka kreska z P1 zabierała kontrast hełmowi Bramy i ościeżnicom. Przy miejscach pamięci i kultu żadna lampa nie miga i nie ma nowego neonu.
   - Dzień jest pochmurny: słabsze niebo i słońce, przygaszone kolory, ciemne szyby.
-  - Cień poniżej 0,12 zajmuje nocą 55–65% kadru w Kanale, na targu, w dokach i w Shinsekai, ale nie w każdym kadrze. Światło 8–12% ma tylko część kadrów: reszta to ulice bez neonów, a nowych neonów etap nie dodaje. Pomiary są w opisie PR.
+  - Cień poniżej 0,12 miał zajmować nocą 55–65% kadru. Mieszczą się Rynek, Kowalska i Cyrulicza, a przy klinice i na deptaku jest 51–53%, bo pół kadru to witryny. Ulica bloków i widoki z dachów są ciemniejsze (71–90%). Pomiary są w opisie PR.
+  - **Próg światła (25.12):** wymóg wysp światła na każdej ulicy odpada, zostaje pomiar 8–12% barwnych jasnych pikseli jako cel dla kadrów z witrynami. Powód: ulice bez witryn i neonów nie mają z czego zrobić wysp, a etap nie dodaje nowych neonów. Sam wzór też nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%).
   - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
   - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
