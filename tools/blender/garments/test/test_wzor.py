@@ -220,11 +220,11 @@ class Kneel(Worn):
                 self.assertLess(row['plik']['w_spodniach_cm2'], IN_CM2)
 
     def test_the_fall_the_sheet_learns_from_cuts_into_the_trousers(self):
-        """A fault of `drape.hung` just below the belt, kept in sight: measured 23 and 108 cm2."""
-        for k, low, high in ((KNEEL_L, 15, 32), (KNEEL_R, 80, 140)):
+        """A fault of `drape.hung` just below the belt, kept in sight; looked at only in the triangles' middles it was 29.4 and 98.4 cm2."""
+        for k, cm2, near in ((KNEEL_L, 23.1, 2.5), (KNEEL_R, 107.9, 7)):  # measured; no Blender in it
             row = self.rows[k]
             with self.subTest(row['krok']):
-                self.assertTrue(low < row['opadanie']['w_spodniach_cm2'] < high, row['opadanie'])
+                self.assertAlmostEqual(row['opadanie']['w_spodniach_cm2'], cm2, delta=near)
                 self.assertLess(row['wzor_w_spodniach_cm2'], IN_CM2)
 
     def test_a_cloth_that_still_slides_is_told_from_one_at_rest(self):
