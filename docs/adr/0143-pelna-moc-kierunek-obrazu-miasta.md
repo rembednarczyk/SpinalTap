@@ -84,6 +84,13 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Próg światła (24.12):** zamiast progu 8–12% kadru obowiązuje wymóg widocznych wysp światła na każdej ulicy. Powód: wzór sam nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%), a ulice bez neonów mają mało barwnych pikseli, choć lampa i plama pod nią są widoczne. W dziewięciu zmierzonych kadrach ulic światło zajmuje 1–17%. Najsłabsza wyspa jest na ulicy bloków, gdzie plama lampy na ziemi jest ledwo widoczna.
   - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
   - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
+- **Stan P1d-1 (25.12), farba i kolor, za `?look=farba` i w `?look=full`:**
+  - Jeden nowy przebieg całego ekranu, pierwszy w łańcuchu, przed cieniem styku i kreską: filtr farby z wizji (8 wycinków, 6, 4 i 2 próbki na `high`, `medium` i `low`, promień 3,4 i 2,6 px razy skala obrazu) i kolor filmu z wizji. Kreska idzie po nim i zostaje ostra. Odbicia mokrej ulicy (P1c) wchodzą przed ten przebieg.
+  - Znak w alfie sceny mówi, co farba omija: postacie z bronią i konturem, napisy i neony, kable. Szyby z pokojami i dalekie wieże biorą ćwierć farby. Skaner zdejmuje farbę.
+  - **Odstępstwa od karty wizji, każde z powodem:** jasność do 0,03 światła liniowego zostaje z P1b, a krzywa wizji działa powyżej (mrok ustala P1b); odcień cieni jest wyrównany do tej samej jasności, bo gasił kontrast sylwetek; winieta gasi tylko światło; światła trzymają barwę dzielnicy, bo pomarańczowe okno żółkło; próg krawędzi pędzla 660 zamiast 1800, bo gra trzyma w scenie wartości ekranu, a nie światło liniowe, i jest 2,4 razy ciemniejsza od kadrów wizji.
+  - Farba nie dodaje faktury, tylko scala to, co jest. Ściany gry są gładkie, więc plama jest widoczna głównie na bruku, w kałużach i na przejściach światła. Faktura ścian z wizji to P3a-3.
+  - Udział cienia zmienia się o −3,0 do +0,4 pkt, sylwetki bez cienia rzucanego o −0,2 do −0,9%, drzwi o najwyżej −1,5%. Farba rozjaśnia plamę cienia pod postacią (6–22% słabszy kontrast) i scala fugi drobnego bruku na Rynku. Pomiary są w opisie PR.
+  - **Dla P2:** czas przebiegu na telefonie. Gdy `low` nie wyrobi, najpierw ujmuje się pędzel, a kolor zostaje.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
 **Nadbudowy 2077 (użytkownik, 22.12):** „Obecne nadbudowy nie do końca mi się podobają więc masz tam swobodę twórczą aby dopasować to klimatem - niektóre z nich kończyły się jako nieforemne nakładki brył - klimat z wizji znacznie bardziej mi odpowiada i ma wpasowane nadbudowy, również te "przytłaczające"”.
