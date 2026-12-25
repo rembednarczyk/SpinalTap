@@ -3,6 +3,7 @@ import { type CityLook, shownLook } from "./city-look";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
+import type { InkLight } from "./painted-ink";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
 import { type Leggings, createToonMaterial } from "./toon-material-factory";
@@ -88,6 +89,11 @@ export class ToonMaterials {
   /** The light rig pushed into every material now (fog and colours of the look on screen). */
   get currentRig(): LightingRig {
     return this.look.rig;
+  }
+
+  /** What colours the painted ink (ADR-0143) in the line-art pass, null where the look has none. */
+  get inkLight(): InkLight | null {
+    return this.cityLook.ink ? { rig: () => this.look.rig, rim: () => this.dusk.inkRim } : null;
   }
 
   get(preset: PresetName): ShaderMaterial {

@@ -1,6 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import type { ShaderMaterial } from "../babylon";
-import { DISTRICT_PALETTES } from "./district-palette";
+import { DISTRICT_PALETTES, type DistrictPalette } from "./district-palette";
 import { DUSK_LOOK } from "./dusk-look";
 import { hex } from "./toon-material-factory";
 
@@ -19,8 +19,8 @@ export class ToonDusk {
   private indoors = 0;
   /** How far the light of the rooms has come back since the eye stepped under a roof, 0..1. */
   private roofed = 0;
-  /** The neon of the district on screen (`DistrictPalette.neon`). */
-  neon: readonly [string, string] = DISTRICT_PALETTES["shinsekai-7"].neon;
+  /** The colours of the district on screen: its neon and its rim light. */
+  district: Pick<DistrictPalette, "neon" | "rim"> = DISTRICT_PALETTES["shinsekai-7"];
 
   /** How still the failing lamps burn for an eye at (x, z), 0..1 (`renderer/dusk-calm.ts`); quite still until the renderer says. */
   calmAt: (x: number, z: number) => number = () => 1;
@@ -47,10 +47,16 @@ export class ToonDusk {
   /** The district's neon on a material that draws with `DUSK_NEON_GLSL` (the tubes, the towers' lights). */
   applyNeon(m: ShaderMaterial): void {
     if (!this.on) return;
-    m.setColor3("neonA", hex(this.neon[0]));
-    m.setColor3("neonB", hex(this.neon[1]));
+    m.setColor3("neonA", hex(this.district.neon[0]));
+    m.setColor3("neonB", hex(this.district.neon[1]));
     m.setFloat("neonShare", DUSK_LOOK.neon.share);
     m.setFloat("neonGain", 1 + (DUSK_LOOK.neon.gain - 1) * this.night);
+  }
+
+  /** The light on the characters' outlines in the line-art pass (`painted-ink.ts`): the district's rim, by night. */
+  get inkRim(): readonly [number, number, number, number] {
+    const c = hex(this.district.rim).scale(DUSK_LOOK.rim.ink);
+    return [c.r, c.g, c.b, this.night];
   }
 
   /** The hour (night 0 .. day 1) and how far the eye is under a roof (0..1): the rooms have none of it. */

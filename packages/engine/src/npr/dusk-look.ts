@@ -38,9 +38,10 @@ export const DUSK_LOOK = {
    * A character's rim against the dark, in the district's colour: how bright the edge is painted from close by and from
    * afar (never over it, so no cloth goes white), the turn from the eye where it begins and is whole, near and far, and
    * the distances (m) between them. A cloth whose normals look away from the eye further than `back` has no edge there,
-   * it is all of one.
+   * it is all of one. From afar the ink's outline takes the light itself (`painted-ink.ts`), `ink` of the district's tint,
+   * the less the brighter it is behind (luma): before a shop window it stays dark.
    */
-  rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2 },
+  rim: { light: [0.5, 0.6], near: [0.52, 0.56], far: [0.38, 0.52], over: [4, 14], back: -0.2, ink: 0.5, behind: [0.15, 0.35] },
   /** From here on (m) a monument is drawn with the characters' firm line: the painted one thins to a hair there and the skyline's marks with it. A door has it at any distance. */
   firm: 24,
   /**

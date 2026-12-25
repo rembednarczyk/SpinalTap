@@ -3,8 +3,7 @@ import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
-import type { LightingRig } from "./lighting";
-import { PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
+import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 
 /**
  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
@@ -56,8 +55,10 @@ ${UPSAMPLE_GLSL}
 /** The mark of the pixel uv lies in: between two pixels the filter would mix a light with the wall into a character. */
 #ifdef SHADED
 float markAt(vec2 uv) { return texture2D(colorSampler, (floor(uv / texel) + 0.5) * texel).a; }
+vec3 sceneAt(vec2 uv) { return texture2D(colorSampler, uv).rgb; }
 #else
 float markAt(vec2 uv) { return texture2D(textureSampler, (floor(uv / texel) + 0.5) * texel).a; }
+vec3 sceneAt(vec2 uv) { return texture2D(textureSampler, uv).rgb; }
 #endif
 ${PAINTED_INK_GLSL}${PAINTED_LINE_GLSL}
 #endif
@@ -127,8 +128,8 @@ export interface LineArtOptions {
   readonly strength?: number;
   /** Contact shade in the same pass (graphics backlog 13.11, step 2); off when absent. */
   readonly contactShade?: ContactShade | null;
-  /** The painted ink of the trial look (ADR-0143) and the light rig whose haze colours it; today's line when absent. */
-  readonly painted?: (() => LightingRig) | null;
+  /** The painted ink of the trial look (ADR-0143) and the light that colours it; today's line when absent. */
+  readonly painted?: InkLight | null;
 }
 
 /**

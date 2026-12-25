@@ -52,10 +52,10 @@ describe("what keeps its light in the dusk", () => {
   it("draws the doors, and the monuments from afar, in the characters' firm line", () => {
     const mark = (defines: readonly string[], w: ToonPixel["with"], look = true) => pixel([...defines, PAINTED_INK, ...(look ? [DUSK] : [])], { duskNow: NIGHT, ...w })[3];
     const door = (alpha: number, look?: boolean) => mark(["VERTEXCOLOR"], { vColor: [1, 1, 1, alpha] }, look);
-    expect([door(DOOR_MARK), door(1), door(0.66), door(DOOR_MARK, false)]).toEqual([INK_MARK.figure, 1, 1, 1]);
+    expect([door(DOOR_MARK), door(1), door(0.66), door(DOOR_MARK, false)]).toEqual([INK_MARK.firm, 1, 1, 1]);
     const from = (dist: number, style: number) => mark(["FACADE"], { vUV2: wallMeta(3.2, 3, style, 0.4), cameraPosition: [0, 1, dist] });
     // From 24 m on the painted line is thinner than theirs, and the helmet of Brama Krakowska is seen from 35.
-    expect([from(20, 1 + MONUMENT_MARK), from(28, 1 + MONUMENT_MARK), from(28, 1)]).toEqual([1, INK_MARK.figure, 1]);
+    expect([from(20, 1 + MONUMENT_MARK), from(28, 1 + MONUMENT_MARK), from(28, 1)]).toEqual([1, INK_MARK.firm, 1]);
     expect(mark([], { fill: 0.6 })).toBe(INK_MARK.figure);
   });
 });

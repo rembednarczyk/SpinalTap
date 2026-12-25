@@ -34,14 +34,14 @@ describe("the neon of the district under the eye", () => {
     const map = new MapLook({ scene: stage.scene, materials, quality: "medium" });
     const towers = stage.scene.getMaterialByName("map-skyline") as ShaderMaterial;
     stand(70, -50, 0.25);
-    expect(materials.dusk.neon).toEqual(DISTRICT_PALETTES["shinsekai-7"].neon);
+    expect(materials.dusk.district.neon).toEqual(DISTRICT_PALETTES["shinsekai-7"].neon);
     map.update(0.1, false);
     for (const m of [map.signs.material, towers]) expect(neonOf(m)).toEqual(DISTRICT_PALETTES["shinsekai-7"].neon);
     stand(785, 350, 1);
     // Half way: neither of the two.
-    for (const p of [DISTRICT_PALETTES["shinsekai-7"], DISTRICT_PALETTES.targ]) for (const i of [0, 1] as const) expect(materials.dusk.neon[i]).not.toBe(p.neon[i]);
+    for (const p of [DISTRICT_PALETTES["shinsekai-7"], DISTRICT_PALETTES.targ]) for (const i of [0, 1] as const) expect(materials.dusk.district.neon[i]).not.toBe(p.neon[i]);
     stand(785, 350, 20);
-    expect(materials.dusk.neon).toEqual(DISTRICT_PALETTES.targ.neon);
+    expect(materials.dusk.district.neon).toEqual(DISTRICT_PALETTES.targ.neon);
     map.update(0.1, false);
     for (const m of [map.signs.material, towers]) {
       expect(neonOf(m)).toEqual(DISTRICT_PALETTES.targ.neon);

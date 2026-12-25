@@ -254,7 +254,7 @@ export class BabylonRenderer implements RenderPort {
     const eye = this.rig.camera.position;
     this.crowd = new CrowdViews({ scene, materials: this.materials, eye: () => eye, drawDistance: options.crowdDistance ?? CROWD_DRAW_DISTANCE[stage.options.quality ?? "high"], lift: this.map.liftAt });
     // Line art must be attached before the grading pipeline so the ink gets graded too.
-    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: this.materials.cityLook.ink ? () => this.materials.currentRig : null }) : null;
+    this.lineArt = tier.lineArt ? new LineArt(scene, this.rig.camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: this.materials.inkLight }) : null;
     if (this.lineArt) this.lineArt.geometryBuffer.renderTransparentMeshes = false;
     this.speedLines = new SpeedLines(scene, this.rig.camera);
     this.atmosphere = new Atmosphere(scene, NIGHT_RIG, this.materials.cityLook.dusk);

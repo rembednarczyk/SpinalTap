@@ -1,4 +1,5 @@
 import { type Camera, Color3, Matrix, Vector3 } from "../babylon";
+import { DUSK_LOOK } from "./dusk-look";
 import type { LightingRig } from "./lighting";
 
 /**
@@ -7,23 +8,26 @@ import type { LightingRig } from "./lighting";
  * slow noise fixed to the world (so it does not crawl as the camera turns), on one side of an edge only, and in the
  * colour of the haze where the haze is thick. The scene's alpha says what a pixel is (INK_MARK): the characters keep
  * today's line and its dark ink, and what glows (lanterns, neon tubes, lit panes) takes no ink from its surroundings;
- * its outline lies on the dark next to it.
+ * its outline lies on the dark next to it. Under the dusk look (P1b) a character's outline before the dark is lit in the
+ * district's colour instead: there is no room for a rim of light inside a line on somebody twenty pixels tall.
  */
 
 /** The define of the pass and of the materials, which mark the characters and the lights. */
 export const PAINTED_INK = "PAINTED_INK";
-/** The alpha the scene's target holds: 1 the world, `figure` a character, `glow` a light. */
-export const INK_MARK = { figure: 0.875, glow: 0 } as const;
+/** The alpha the scene's target holds: 1 the world, `figure` a character, `firm` a thing drawn in the characters' line, `glow` a light. */
+export const INK_MARK = { figure: 0.875, firm: 0.925, glow: 0 } as const;
 /**
  * Reading the marks back. A pixel on an edge holds a mix of two, in halves or in quarters: `QualityTier.msaa` asks for two
  * samples and the driver may give four. The depth and the normals have one sample, so half of every edge lies on such pixels,
  * and read as something else they would fringe it with shreds of ink. The figure's mark is chosen for all mixes to differ:
  * over `world` the bare world; down to `figure` a character's edge before the world; down to `tinge` the world with a
  * quarter of a light in it; below, a light, but for the character's own edge before a light (`mixes`, each give or take its
- * second number). Under `pure` nothing else has a part in the pixel.
+ * second number). Under `pure` nothing else has a part in the pixel. `firm` reads as a figure in all of its mixes as well;
+ * from `person` down a pixel is a character's alone.
  */
 export const INK_READ = {
   world: 0.985,
+  person: 0.9,
   figure: 0.8,
   tinge: 0.7,
   mixes: [[INK_MARK.figure * 0.75, 0.04], [INK_MARK.figure * 0.5, 0.03], [INK_MARK.figure * 0.25, 0.015]],
@@ -41,7 +45,7 @@ export const INK_MARK_GLSL = /* glsl */ `#elif defined(PAINTED_INK)
 #endif
 #ifdef DUSK
   // What has to stay plain in the dark (ADR-0143 P1b) keeps today's firm line too.
-  gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : max(fill, duskFirm(kept, dist)) > 0.0 ? ${INK_MARK.figure} : 1.0);
+  gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : duskFirm(kept, dist) > 0.0 ? ${INK_MARK.firm} : 1.0);
 #else
   gl_FragColor = vec4(color, inkGlow > 0.5 ? ${INK_MARK.glow.toFixed(1)} : fill > 0.0 ? ${INK_MARK.figure} : 1.0);
 #endif
@@ -96,6 +100,8 @@ uniform vec3 inkUp;
 uniform vec3 inkSide;
 uniform vec3 airColor;
 uniform float airDensity;
+/** The light on a character's outline before the dark, and how much of the dusk there is. */
+uniform vec4 inkRim;
 
 float inkHash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -214,18 +220,35 @@ float inkLit(vec2 at) {
   return 1.0 - step(${f(INK_READ.pure)}, markAt(at));
 }
 
-/** The characters' line: today's. */
-float figureLine(vec3 n, float d) {
+/** Whether a mark is a character's, not of a thing in the same line. */
+float inkPerson(float alpha) {
+  return step(${f(INK_READ.figure)}, alpha) * step(alpha, ${f(INK_READ.person)});
+}
+
+/** The characters' line, today's: x the line, y how much of it is an outline, z how bright it is behind that, w whether it is a character's. */
+vec4 figureLine(vec3 n, float d, float alpha) {
   vec2 o = texel * lineParams.x;
   float dEdge = 0.0;
   float nEdge = 0.0;
+  float behind = 0.0;
+  float person = inkPerson(alpha);
   for (int i = 0; i < 4; i++) {
     vec2 at = vUV + (i == 0 ? vec2(o.x, 0.0) : i == 1 ? vec2(-o.x, 0.0) : i == 2 ? vec2(0.0, o.y) : vec2(0.0, -o.y));
     float dn = depthAt(at);
-    dEdge = max(dEdge, dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d);
+    float gap = dn <= 0.0 ? 1.0 : max(0.0, dn - d) / d;
+    if (gap > lineParams.y) behind = max(behind, dot(sceneAt(at), vec3(0.299, 0.587, 0.114)));
+    // The outermost pixel is a mix with what is behind it: the next one in says who it is.
+    person = max(person, inkPerson(markAt(at)));
+    dEdge = max(dEdge, gap);
     nEdge = max(nEdge, 1.0 - dot(n, normalAt(at)));
   }
-  return max(smoothstep(lineParams.y, lineParams.y * 2.0, dEdge), smoothstep(lineParams.z, lineParams.z * 1.6, nEdge));
+  float outline = smoothstep(lineParams.y, lineParams.y * 2.0, dEdge);
+  return vec4(max(outline, smoothstep(lineParams.z, lineParams.z * 1.6, nEdge)), outline, behind, person);
+}
+
+/** How much of a character's outline is lit: before the dark, not before a shop window, and from some way off. */
+float inkLift(vec4 line, float d) {
+  return inkRim.a * line.w * line.y * (1.0 - smoothstep(${DUSK_LOOK.rim.behind.map(f).join(", ")}, line.z)) * smoothstep(${DUSK_LOOK.rim.over.map(f).join(", ")}, d);
 }
 
 /**
@@ -331,7 +354,9 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
   if (kind > 0.5) {
     // A character stays a dark shape in the haze: today's line, with no colour of the air in it until far off.
     float off = smoothstep(${f(INK.figure[0])}, ${f(INK.figure[1])}, d);
-    return mix(shaded, mix(dark, airColor, air * off), figureLine(n, d) * (1.0 - 0.5 * off) * inkStrength);
+    vec4 line = figureLine(n, d, alpha);
+    vec3 ink = mix(mix(dark, max(shaded, inkRim.rgb), inkLift(line, d)), airColor, air * off);
+    return mix(shaded, ink, line.x * (1.0 - 0.5 * off) * inkStrength);
   }
   vec2 at = vUV * 2.0 - 1.0;
   vec3 p = inkEye + (inkMiddle + inkAcross * at.x + inkUp * at.y) * d;
@@ -350,7 +375,7 @@ vec3 paintedInk(vec3 shaded, float alpha, vec3 n, float d) {
 `;
 
 /** The uniforms of `PAINTED_INK_GLSL`. */
-export const PAINTED_INK_UNIFORMS = ["inkEye", "inkMiddle", "inkAcross", "inkUp", "inkSide", "airColor", "airDensity"] as const;
+export const PAINTED_INK_UNIFORMS = ["inkEye", "inkMiddle", "inkAcross", "inkUp", "inkSide", "airColor", "airDensity", "inkRim"] as const;
 
 /** The world direction whose side of a crease is left clean: tops and what faces north-east. */
 const SIDE = new Vector3(0.33, 0.87, 0.37).normalize();
@@ -360,6 +385,13 @@ interface InkEffect {
   setVector3(name: string, value: Vector3): unknown;
   setColor3(name: string, value: Color3): unknown;
   setFloat(name: string, value: number): unknown;
+  setFloat4(name: string, x: number, y: number, z: number, w: number): unknown;
+}
+
+/** What the pass follows: the light rig whose haze colours the ink, and the light on the characters' outlines (rgb, share). */
+export interface InkLight {
+  readonly rig: () => LightingRig;
+  readonly rim: () => readonly [number, number, number, number];
 }
 
 /** Hands the pass the camera's rays and the haze, once a frame. */
@@ -370,7 +402,7 @@ export class PaintedInk {
 
   constructor(
     private readonly camera: Camera,
-    private readonly rig: () => LightingRig,
+    private readonly light: InkLight,
   ) {}
 
   apply(effect: InkEffect): void {
@@ -389,7 +421,8 @@ export class PaintedInk {
     effect.setVector3("inkEye", this.toWorld.getTranslation());
     Vector3.TransformNormalToRef(SIDE, this.camera.getViewMatrix(), this.out);
     effect.setVector3("inkSide", this.out);
-    const rig = this.rig();
+    effect.setFloat4("inkRim", ...this.light.rim());
+    const rig = this.light.rig();
     effect.setColor3("airColor", Color3.FromHexString(rig.fogColor));
     effect.setFloat("airDensity", rig.fogDensity);
   }

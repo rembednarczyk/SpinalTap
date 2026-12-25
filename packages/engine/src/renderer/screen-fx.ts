@@ -312,7 +312,7 @@ export class ScreenFx {
     const p = this.palette.value;
     const { dusk } = materials;
     dusk.setLook(this.daylight, this.skyHaze.inside ? 1 : this.indoorFade.value);
-    dusk.neon = p.neon;
+    dusk.district = p;
     const hazy = rigWithHaze(rigWithPalette(rigForDaylight(this.daylight), p, this.daylight), this.skyHaze.value, this.daylight);
     const look = dusk.on ? duskRig(hazy, dusk.day) : hazy;
     const scale = this.fogScale ?? this.deps.fogScale ?? 1;
