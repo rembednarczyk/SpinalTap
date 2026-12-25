@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { FreeCamera, Vector3 } from "../src/babylon";
 import { QUALITY_TIERS } from "../src/npr/quality";
 import { STAND, fingerStage } from "./finger-measure";
+import { readModelFile } from "./game-models";
 import { SHEET } from "./sheet-figure";
 
 /** A figure of the game whose file has a loose sheet on chains (ADR-0132 E3f): the gang's, with the nodes and the entry the generator writes. */
@@ -10,10 +10,9 @@ import { SHEET } from "./sheet-figure";
 type Stage = ReturnType<typeof fingerStage>;
 type Id = Parameters<Stage["views"]["move"]>[0];
 const ID = 1 as Id;
-const FILE = new URL("../../app/public/models/ganger.vrm", import.meta.url);
 
 const withSheet = (): Uint8Array<ArrayBuffer> => {
-  const bytes = new Uint8Array(readFileSync(FILE));
+  const bytes = new Uint8Array(readModelFile("ganger.vrm"));
   const view = new DataView(bytes.buffer);
   const long = view.getUint32(12, true);
   const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + long)));
