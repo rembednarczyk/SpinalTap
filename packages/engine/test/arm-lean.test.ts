@@ -233,9 +233,9 @@ describe("the poses the lean goes through", () => {
       for (let i = 0; i < 40; i++) {
         animateRig(rig, speed, DT);
         const out = leans(armsOf(rig)[1]);
-        // Hanging it would be 17° out, 22° at a run.
+        // Hanging it would be 17° out, 22° at a run; at a sprint it comes in to the chest.
         expect(out, build.name).toBeGreaterThan(5);
-        expect(out, build.name).toBeLessThan(13);
+        expect(out, build.name).toBeLessThan(speed > 5 ? 10 : 13);
       }
       rig.snapDraw = false;
       let changes = 0;
