@@ -7,7 +7,7 @@ import { attitude } from "./frame";
  * Shooting from the car she drives (ADR-0097 §3: "w aucie broń tylko z jednej ręki przez okno"): the
  * one-handed guns only (a pistol, a revolver, a submachine gun), her other hand on the wheel; a
  * rifle or a shotgun stays quiet at the wheel. The shot leaves by the driver's window, at the height
- * of her shoulder seated, along her look (the mouse turns it round the car, `vehicle-system`).
+ * of her shoulder seated, along her look (the mouse turns it round the car, `car-seat`).
  * The drive-by of open-world games, held to one hand as the cars of most of them do.
  */
 

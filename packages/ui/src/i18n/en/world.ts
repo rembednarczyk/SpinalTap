@@ -195,6 +195,7 @@ export const enWorld = {
   "world.interrupted": "Conversation interrupted",
   "world.underFire": "Someone is shooting at you!",
   "world.shotsNearby": "Shots right next to you. No time for talk.",
+  "world.struckByCar": "A car hit you!",
   "world.hebiWarn": "Hebi: “Go your own way, Seki.”",
   "world.hebiLetPass": "The gangers let you pass",
   "world.fleeing": "Passers-by run away",

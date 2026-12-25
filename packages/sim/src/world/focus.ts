@@ -3,12 +3,13 @@ import type { SessionState } from "./context";
 
 /**
  * The only writers of what the player has in focus (`focusId`, `focusPrompt`) and of the open conversation
- * (`dialogueActive`, `talkingTo`) in the simulation (refactor H9, ADR-0031; the guard is
+ * (`dialogueActive`, `talkingTo`) in the simulation, `endTalk` apart (refactor H9, ADR-0031; the guard is
  * `tools/code-health/test/focus-writers.test.ts`). They change the session only: whoever calls them tells the HUD
  * (`InteractionFocusChanged`), as not every place does.
  *
- * `endTalk` is left free for ADR-0136 stage 3: a talk cut short by something, with its reason and
- * `DialogueInterrupted`, taken out of `threaten`. `closeTalk` is the quiet end, with no reason and no event.
+ * `closeTalk` is the quiet end, with no reason and no event: the player or the story is done, and nobody is the
+ * partner any more. A talk cut short by something (violence, a car) is `endTalk`'s (`end-talk.ts`, ADR-0136 stage 3):
+ * it has a reason, tells the app (`DialogueInterrupted`) and leaves the partner's name.
  */
 
 /** What the interact key would act on, and the prompt shown for it; a prompt may stand with no target. */

@@ -164,7 +164,7 @@
   },
   {
    "nazwa": "G-1085: z miejsca podnosi ją do auta",
-   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
    "tekst": "act.stays ? player.position.y : floorOf(car)",
    "zamiana": "floorOf(car)",
    "oczekiwanie": "pada"
@@ -359,7 +359,7 @@
   },
   {
    "nazwa": "G-1085: prawe drzwi, zwrot jak przy lewych",
-   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "plik": "packages/sim/src/world/vehicle/car-boarding.ts",
    "tekst": "player.yaw = doorFacing(car.car, act.right);",
    "zamiana": "player.yaw = doorFacing(car.car);",
    "oczekiwanie": "pada",
@@ -369,7 +369,7 @@
   },
   {
    "nazwa": "koniec klipu bez pytania o miejsce",
-   "plik": "packages/sim/src/systems/vehicle-system.ts",
+   "plik": "packages/sim/src/world/vehicle/car-seat.ts",
    "tekst": "roomAt(ctx, car, at) ? at : side.at",
    "zamiana": "at",
    "oczekiwanie": "pada",

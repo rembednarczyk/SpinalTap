@@ -1,14 +1,5 @@
 import {
-  ENEMY_TYPES,
-  type DefenderProfile,
-  type EnemyTypeId,
   type HitZone,
-  defenseOf,
-  outfitDefense,
-  WEAR_PER_HIT,
-  garmentWearScale,
-  wearGarments,
-  wornGarments,
   type DerivedStats,
   type DialogueInterruptReason,
   type Vec3,
@@ -34,7 +25,9 @@ import { groundOf } from "../world/ground";
 import { solidIndexOf } from "../world/solid-index";
 import { groundAt } from "./movement-system";
 import { consumeRound, loadedOf, readyToFire } from "../world/player-weapon";
-import { playerStatsOf } from "./player-control-system";
+import { defenderOf, landedDamage, wearPlayerClothes } from "../world/player-defence";
+import { playerStatsOf } from "../world/player-stats";
+import { endTalk } from "../world/end-talk";
 import { disturb, offend, playerEngaged } from "../world/street";
 import { dealDamage } from "../world/deal-damage";
 import { lookAround } from "../world/look-around";
@@ -55,14 +48,6 @@ export const NPC_CRIT = { critChance: 0.05, critMultiplier: 1.5, damageBonus: 0 
 export const GUNFIRE_INTERRUPT_RADIUS = 8;
 /** A shot passing this close to the player's chest counts as fired at them (metres). */
 const NEAR_MISS_RADIUS = 1.5;
-/** Armor of each enemy type's fixed outfit, resolved once. */
-const OUTFIT_DEFENSE = new Map<EnemyTypeId, DefenderProfile>();
-const enemyDefense = (type: EnemyTypeId): DefenderProfile => {
-  let d = OUTFIT_DEFENSE.get(type);
-  if (!d) OUTFIT_DEFENSE.set(type, (d = outfitDefense(ENEMY_TYPES[type].outfit)));
-  return d;
-};
-
 export interface ShotRequest {
   readonly shooter: Entity;
   readonly origin: Vec3;
@@ -76,36 +61,10 @@ export interface ShotRequest {
 }
 
 /**
- * Armor per zone (ADR-0015): the player's implants and memories everywhere plus the clothes on
- * the zone hit; an enemy's fixed outfit; nothing for anyone else.
- */
-export const defenderOf = (ctx: SimContext, target: Entity): DefenderProfile => {
-  if (target.player) {
-    const { inventory, equipment } = ctx.state.domain;
-    return defenseOf(playerStatsOf(ctx.state.domain), wornGarments(inventory, equipment));
-  }
-  return target.enemy ? enemyDefense(target.enemy.type) : { armor: 0 };
-};
-
-/**
- * Damage that lands on `target` after its armour: the player takes the difficulty's share of it
- * (`damageTaken`, ADR-0066), in whole points like the attack itself.
- */
-export const landedDamage = (ctx: SimContext, target: Entity, amount: number): number =>
-  target.player ? Math.round(amount * difficultyOf(ctx).damageTaken) : amount;
-
-/**
  * Half-angle of an NPC's aim cone: its weapon's (`aimSpreadOf`) narrowed by the difficulty's
  * `npcAccuracy` (ADR-0066).
  */
 export const npcSpreadOf = (ctx: SimContext, e: Entity): number => aimSpreadOf(e, null) / difficultyOf(ctx).npcAccuracy;
-
-/** A hit on the player wears the clothes covering that zone (half as much with Reinforced Seams, ADR-0059). */
-export const wearPlayerClothes = (ctx: SimContext, zone: HitZone): void => {
-  const domain = ctx.state.domain;
-  const inventory = wearGarments(domain.inventory, domain.equipment, zone, WEAR_PER_HIT * garmentWearScale(domain.progression.perks));
-  if (inventory !== domain.inventory) ctx.state.domain = { ...domain, inventory };
-};
 
 /**
  * Current aim cone of a combatant: weapon, stance, movement, bloom and (for the player)
@@ -140,9 +99,7 @@ const pointSegmentDistance = (p: Vec3, a: Vec3, b: Vec3): number => {
  */
 export const threaten = (ctx: SimContext, reason: DialogueInterruptReason, sourceId: number): void => {
   ctx.session.lastThreat = { tick: ctx.tick, sourceId };
-  if (!ctx.session.dialogueActive || ctx.session.gameOver) return;
-  ctx.session.dialogueActive = false;
-  ctx.bus.emit("DialogueInterrupted", { reason, sourceId });
+  endTalk(ctx, reason, sourceId);
 };
 
 /**

@@ -2,7 +2,7 @@ import { CYBER_HOVER, type DriveInput, EMPTY_INPUT, type InputFrame, hm, hoverId
 import { describe, expect, it } from "vitest";
 import { type Entity, ground } from "../src";
 import { TRAFFIC_ROUTES, TRAFFIC_ROWS } from "../src/content/traffic";
-import { TAKE_CAR_PROMPT } from "../src/systems/vehicle-system";
+import { TAKE_CAR_PROMPT } from "../src/world/vehicle/car-boarding";
 import { lanePose, vehiclePlan } from "../src/world/traffic";
 import { attitude, toWorld, v3 } from "../src/world/vehicle/frame";
 import { HELD } from "../src/world/vehicle/car-act";
