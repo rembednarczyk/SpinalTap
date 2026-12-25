@@ -230,6 +230,14 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     // The rows stand for their own street alone: in the lane twenty metres south of them chance hangs what it hung.
     const lane = chance.filter(({ s }) => Math.hypot((s.a.x + s.b.x) / 2 - 363, (s.a.z + s.b.z) / 2 + 114) < 4);
     expect(lane.map((c) => c.kept)).toEqual([true]);
+    // Seven metres to either side of the line through them, and no further: a span of its own moved across it.
+    const { f, own } = all.find(({ got }) => got.some((s) => s.row !== undefined))!;
+    const { at } = CURTAIN_ROWS[1]!;
+    const moved = (aside: number): boolean => {
+      const s = { ...own[0]!, a: { x: at.x, z: at.z + aside - 5 }, b: { x: at.x, z: at.z + aside + 5 } };
+      return curtainSpans(f, [s], entries.acrossAt, entries.drawnGround).includes(s);
+    };
+    expect([-7.3, -6.7, 0, 6.7, 7.3].map(moved)).toEqual([true, false, false, false, true]);
   });
 
   /** A rod's pixel: as the vertex stage puts its corner out, and as the fragment stage lights it, both run from the shaders' own text. */
@@ -379,6 +387,17 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     const row = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).find((s) => s.row === CURTAIN_ROWS[0]!.high && Math.abs((s.a.x + s.b.x) / 2 - CURTAIN_ROWS[0]!.at.x) < 3)!;
     const { rods: its } = spanNeon(row, false)!;
     expect(long).toBeCloseTo(its.at(-1)!.t - its[0]!.t + 0.2, 1);
+    // Every curtain about, a row or chance's, is there where its rods hang: its middle, its line and its lowest end.
+    const hangs2 = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).flatMap((s) => { const c = spanNeon(s, false); return c && Math.hypot((s.a.x + s.b.x) / 2 - 370, (s.a.z + s.b.z) / 2 + 104) < 16 ? [{ s, c }] : []; });
+    expect(hangs2.filter(({ s, c }) => s.row === undefined && Math.abs(c.off) > 0.5).length).toBeGreaterThan(0);
+    expect(hangs2.some(({ s }) => s.row !== undefined)).toBe(true);
+    for (const { s, c } of hangs2) {
+      const mid = curtainPoint(s, c.off, (c.rods[0]!.t + c.rods.at(-1)!.t) / 2, c.y);
+      const box = over(0).filter((p) => p.top - p.bottom > 1 && p.top - p.bottom < 7).sort((p, q) => Math.hypot(at(p)[0] - mid.x, at(p)[1] - mid.z) - Math.hypot(at(q)[0] - mid.x, at(q)[1] - mid.z))[0]!;
+      expect(Math.hypot(at(box)[0] - mid.x, at(box)[1] - mid.z), `${mid.x} ${mid.z}`).toBeLessThan(0.25);
+      expect(Math.abs(box.top - c.y)).toBeLessThan(0.1);
+      expect(Math.abs(box.bottom - Math.min(...c.rods.map((r) => r.top - r.long)))).toBeLessThan(0.1);
+    }
     expect(high[0]!.bottom - low[0]!.bottom).toBeCloseTo(1.5, 6);
     for (const s of hung) {
       const c = spanCurtain(s, false, true)!;

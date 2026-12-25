@@ -97,13 +97,16 @@ describe("low patrols over the rows of curtains (ADR-0143 P3b-2)", () => {
     const first = lane.lifts![0]!;
     expect(first).toBeGreaterThan(0);
     const p = patrolOf(lane);
-    let least = Infinity;
+    let [least, most] = [Infinity, 0];
     for (let t = 0; t < patrolCycle(p); t += 0.02) {
       const q = patrolPose(p, t - p.offset);
-      if (q && Math.abs(q.x - lane.points[0]!.x) < 1e-6) least = Math.min(least, q.y);
+      if (q && Math.abs(q.x - lane.points[0]!.x) < 1e-6) [least, most] = [Math.min(least, q.y), Math.max(most, q.y)];
     }
     expect(least).toBeGreaterThan(PATROL_ALTITUDE + first - PATROL_BOB - 1e-6);
     expect(least).toBeLessThan(PATROL_ALTITUDE + first + PATROL_BOB + 0.05);
+    // And its column goes up to the lane's ceiling, not as much over it as it is lifted.
+    expect(most).toBeGreaterThan(lane.ceilings[0] - 0.5);
+    expect(most).toBeLessThan(lane.ceilings[0] + PATROL_BOB + 1e-6);
   });
 
   it("know the top of a row within their reach alone, and whether there is one", () => {
