@@ -71,13 +71,16 @@ describe("two cars' crash in the speeds seen (`collideCars`)", () => {
 
   it("two at one pace crash in their own time, to the bit, whatever it is; one of them rammed by hers, in the speeds seen", () => {
     const p = PAIRS[0]!;
-    const [at1, slow, after] = [cars(p, 1), cars(p, 1), cars(p, 1)];
+    const [at1, slow] = [cars(p, 1), cars(p, 1)];
     const hits = crash(at1, 1, 1);
     expect(crash(slow, 0.3, 0.3)).toEqual(hits);
     expect(slow).toEqual(at1);
-    after.a.rammed = 0.3;
-    expect(crash(after, 0.3, 0.3).get(2)!.speed).toBeCloseTo(hits.get(2)!.speed * 0.3, 9);
-    expect(after.b.rammed).toBe(0.3);
+    for (const [rammed, other] of [["a", "b"], ["b", "a"]] as const) {
+      const c = cars(p, 1);
+      c[rammed].rammed = 0.3;
+      expect(crash(c, 0.3, 0.3).get(2)!.speed, rammed).toBeCloseTo(hits.get(2)!.speed * 0.3, 9);
+      expect(c[other].rammed).toBe(0.3);
+    }
   });
 });
 
