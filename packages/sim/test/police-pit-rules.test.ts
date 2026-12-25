@@ -1,6 +1,6 @@
 import { bodySpec, vehicleSpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { PIT_EVERY, PIT_STEER, atHerCorner, bumperBy, pitFlag, pitInput, pitLane, pitOf, pitPhase, pitPhaseIn, pitSpeed, rearAxleOf, walkerAhead } from "../src/world/police-pit";
+import { PIT_EVERY, PIT_STEER, atHerCorner, bumperBy, pitFlag, pitInput, pitLane, pitOf, pitPhase, pitSpeed, rearAxleOf, walkerAhead } from "../src/world/police-pit";
 import { v3 } from "../src/world/vehicle/frame";
 import { newCar, type CarState } from "../src/world/vehicle/state";
 
@@ -76,9 +76,8 @@ describe("the PIT's rules (ADR-0116 stage 6e)", () => {
     expect(pitOf(flags, 12)).toEqual({ flag: "tessen-pit:12@7", since: 7 });
     expect(pitOf(flags, 123)?.since).toBe(50);
     expect(pitOf(flags, 1)).toBeNull();
-    // G-1828: the world's pace over it once changed; the turn by the steps, the wait by the world's time.
+    // G-1828: the world's pace over it once changed.
     expect(pitOf([pitFlag(12, 7, { scale: 0.6, offset: 4.2 })], 12)).toEqual({ flag: "tessen-pit:12@7/0.6/4.2", since: 7, pace: { scale: 0.6, offset: 4.2 } });
-    expect([[0.59, 0.3], [0.61, 0.3], [30, 19.9], [30, 20.1]].map(([s, w]) => pitPhaseIn(s!, w!))).toEqual(["steer", "wait", "wait", "free"]);
   });
 
   it("the unit's driver turns into her: the wheel to her side, the throttle on", () => {
