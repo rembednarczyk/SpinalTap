@@ -57,6 +57,18 @@ class Numbers(unittest.TestCase):
             with self.subTest(x=x, y=y):
                 self.assertEqual({int(i): round(float(row[i]), 6) for i in np.flatnonzero(row > 1e-9)}, own)
 
+    def test_the_middle_fold_is_a_curve_below_the_belt_only(self):
+        for s, r, want in ((1, 0, (0, 1, 0)), (1, .5, (.0625, .875, .0625)), (1, .9, (.1125, .775, .1125)), (1, 1, (.125, .75, .125)), (1, 3, (.125, .75, .125)), (1.5, 2, (0, .5, .5)), (.75, 2, (.28125, .6875, .03125))):
+            with self.subTest(s=s, r=r):
+                self.assertTrue(np.allclose(chains.rounded_over(s, r), want), chains.rounded_over(s, r))
+        at, p = net(), np.array([[x, .65, -.1] for x in np.linspace(.14, -.14, 29)])
+        straight, curve = (chains.shares(at, p, more).reshape(29, CHAINS, -1).sum(2) for more in (False, True))
+        self.assertTrue(np.allclose(curve.sum(1), 1))
+        away = np.array([.3, 0, .3])  # the middle chain hangs 30 cm behind the two beside it
+        bend = lambda w: np.abs(np.diff(w @ away, 2)).max()
+        self.assertLess(bend(curve), bend(straight) / 5)
+        self.assertTrue(np.allclose(curve[:7], straight[:7]) and np.allclose(curve[-7:], straight[-7:]))
+
     def test_only_what_is_under_the_belts_points_hangs(self):
         p = np.array([[0, y, 0] for y in (1.1, 1.0, .998, .996, .7)])
         self.assertEqual(chains.loose(net(), p).tolist(), [False, False, False, True, True])
@@ -88,6 +100,12 @@ class Numbers(unittest.TestCase):
         self.assertAlmostEqual(ruch.shaken(even).max(), 0)
         even[2] += [0, .003, 0]
         self.assertAlmostEqual(ruch.shaken(even).max(), 6)
+
+    def test_a_hems_corner_is_its_sharpest_one(self):
+        line = np.array([[0, 0, 0], [1, 0, 0], [2, 0, 1], [3, 0, 1], [3, 1, 1.0]])
+        self.assertAlmostEqual(ruch.corner(line), 90)
+        self.assertAlmostEqual(ruch.corner(line[:4]), 45)
+        self.assertAlmostEqual(ruch.corner(line[:2].tolist() + [[5, 0, 0]]), 0)
 
     def test_chains_are_refused_without_an_apron_and_in_one_mesh(self):
         def faults(*more):
@@ -166,6 +184,7 @@ class Files(unittest.TestCase):
     def test_a_row_more_stays_in_the_aprons_limit(self):
         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}
         self.assertEqual(count['lancuszki'], count['stala'])
+        self.assertEqual([len(ruch.hem(self.body[k])) for k in ('stala', 'lancuszki', 'lancuszki-rzad')], [7, 7, 11])
         self.assertTrue(count['stala'] + 40 < count['lancuszki-rzad'] <= LIMIT, count)
 
 

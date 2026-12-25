@@ -6,7 +6,8 @@
 `POSES.json`: `tools/character-preview/src/poses` with SEKI_POZY_PLACHTA=1 and SEKI_POZY_KROKI; the clips have 30 pictures a second and the clip `kroki`
 is `drape.STEPS`. `wzor` writes `<klip>.npz` with the simulated sheet at every picture (a minute or two a clip). `miara` prints for each file (its poses in
 `DIR/<name>.json`) and clip: the furthest point from that cloth, half of the points, the trousers seen before the sheet and the sheet inside them (cm2, the
-worst picture), and how much a point's way changes from one picture to the next (mm, in the hips' own frame), over the clip and in its last third of a second.
+worst picture), how much a point's way changes from one picture to the next (mm, in the hips' own frame), over the clip and in its last third of a second, and the
+sharpest corner of the hem's middle (degrees, the mean and the worst picture; `rabek_wzor`: of the simulated cloth).
 """
 import argparse
 import json
@@ -80,12 +81,35 @@ def front(body):
     return own.min() + np.arange(apron.face())
 
 
+def hem(body, wide=.09):
+    """The points of the middle of the hem from his left to his right, those a finer net has in the middle of two of them too."""
+    row = front(body)[-apron.BIB[1]:]
+    others = np.setdiff1d(np.unique(body.t[(body.layer == 'fartuch') & (body.piece == 'przod')]), row)
+    middles = (body.p[row[1:]] + body.p[row[:-1]]) / 2
+    row = np.concatenate([row, others[np.linalg.norm(body.p[others][:, None] - middles, axis=2).min(1) < 1e-5]])
+    row = row[np.abs(body.p[row, 0]) < wide]
+    return row[np.argsort(-body.p[row, 0])]
+
+
+def corner(p):
+    """The sharpest corner of a line in space, in degrees."""
+    way = np.diff(p, axis=0)
+    way = way / np.linalg.norm(way, axis=1, keepdims=True)
+    return float(np.degrees(np.arccos(np.clip((way[1:] * way[:-1]).sum(1), -1, 1))).max())
+
+
 def measured(body, frames, cloth, free, every):
     """The numbers of a clip; `cloth`: the simulated sheet's own points at every picture, or None."""
     own, hangs = front(body), free == 1
     ways = shaken(np.array([in_hips(body, f, own) for f in frames]))
     out = {'szarpniecie_p99': float(np.percentile(ways, 99)), 'szarpniecie': float(ways.max()), 'bezruch': float(ways[-10:].max())}
+    row = hem(body)
+    bends = [corner(body.posed(f)[0][row]) for f in frames]
+    out['rabek'] = [round(float(np.mean(bends))), round(max(bends))]
     if cloth is not None:
+        same = np.searchsorted(own, np.intersect1d(row, own))
+        bends = [corner(q[same[np.argsort(-body.p[own[same], 0])]].astype(float)) for q in cloth]
+        out['rabek_wzor'] = [round(float(np.mean(bends))), round(max(bends))]
         off = np.array([np.linalg.norm(body.posed(f)[0][own] - q, axis=1)[hangs] for f, q in zip(frames, cloth)]) * 100
         out.update(polowa=float(np.median(off)), najwiecej=float(off.max()), srednio_najwiecej=float(off.max(1).mean()))
     looked = frames[::every]
