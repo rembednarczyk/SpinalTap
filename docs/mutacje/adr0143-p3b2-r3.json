@@ -902,6 +902,26 @@
     "packages/engine/test/superstructure-light.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bęben rady ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/council-lantern.ts",
+   "tekst": "m.steel, 0.6), 1.5)",
+   "zamiana": "m.steel, 0.6), 0.75)",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bęben rady ×3",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/council-lantern.ts",
+   "tekst": "m.steel, 0.6), 1.5)",
+   "zamiana": "m.steel, 0.6), 4.5)",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

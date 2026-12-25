@@ -1,5 +1,5 @@
 import { COLD, type SuperColors, lighter } from "../colors";
-import { type Pt, type Rgb, type SuperFrame, mix } from "../frame";
+import { type Pt, type Rgb, type SuperFrame, mix, scale } from "../frame";
 import { type PaneLook, bloomDisc, litPane, rounded } from "../glow";
 import { bearBar, bearBeam, bearBox } from "../parts";
 
@@ -52,7 +52,9 @@ export const councilLantern = (fr: SuperFrame, m: SuperColors, p: Hall, room: st
   const low = v - Math.sqrt(R * R - SADDLE * SADDLE);
   fr.layer(c - R + 0.35, c + R - 0.35, WALL, OUT, low, v + R);
   fr.part("council lantern");
-  for (let i = 0; i < n; i++) fr.quad(at(i, OUT), at(i, WALL), at(i + 1, WALL), at(i + 1, OUT), mix(m.skin, m.steel, 0.6));
+  // Its side looks down at the street, out of the sky's light: a paint half as light again, or by night it is a hole.
+  const drum = scale(mix(m.skin, m.steel, 0.6), 1.5);
+  for (let i = 0; i < n; i++) fr.quad(at(i, OUT), at(i, WALL), at(i + 1, WALL), at(i + 1, OUT), drum);
   if (fr.full) stained(fr, m, c, v, room);
   else plainWindow(fr, m, c, v, n, room);
   if (fr.far) return;

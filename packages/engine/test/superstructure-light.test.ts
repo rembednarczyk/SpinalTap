@@ -136,6 +136,14 @@ describe("the light of the superstructures of 2077", () => {
     expect(count.tube).toBeGreaterThan(20);
   });
 
+  it("paints the council's drum half as light again as its steel, for its side looks down out of the sky's light", () => {
+    const { m, solid } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
+    const drum = solid.filter((f) => f.part === "council lantern" && Math.max(...f.pts.map((p) => p[2])) - Math.min(...f.pts.map((p) => p[2])) > 3.5 && f.pts.length === 4).slice(0, 16);
+    expect(drum).toHaveLength(16);
+    const paint = m.skin.map((x, k) => x * 0.4 + m.steel[k]! * 0.6) as unknown as Rgb;
+    for (const f of drum) near(f.colors[0]!, paint, 1.5);
+  });
+
   it("lets the aqueduct's line light the middle of its piers and nothing at their edges", () => {
     const { m, bloom } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
     const patches = bloom.filter((f) => f.colors.some((c) => sum(c) > 0 && c.every((x, k) => Math.abs(x / Math.max(...c) - m.accent[k]! / Math.max(...m.accent)) < 1e-6)) && f.pts.every((p) => p[2] === f.pts[0]![2] && p[1] < 7) && Math.max(...f.pts.map((p) => p[1])) - Math.min(...f.pts.map((p) => p[1])) > 4);
