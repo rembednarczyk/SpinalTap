@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { planDroneLanes } from "../src/renderer/drones/drone-lanes";
 import { droneWorldOf, streetAxes } from "../src/renderer/drones/drone-world";
 import { type HeldChunks, type LanePlan, LanePlanner } from "../src/renderer/drones/lane-planner";
-import { planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
+import { PATROL_ALTITUDE, PATROL_BOB } from "../src/renderer/drones/patrol-flight";
+import { MARGIN, planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
 import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
 import { PATROL_STREETS, patrolWorldOf, quietAt } from "../src/renderer/drones/patrol-world";
 import { CURTAIN_ROWS } from "../src/renderer/mapcity/neon-curtain";
@@ -81,6 +82,33 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     // The Nabrzeże's chunks have no lanes: the whole city plans the same ones (as before ADR-0115 C1).
     const all = WORLD_SCENERY_CATALOG.chunks().map((c) => c.id);
     expect(lanesOf(atStart)).toEqual(cutPlan(all, all));
+  });
+
+  it("cuts no patrol's lane with the full look's curtains (ADR-0143 P3b-2): as many as without them, the eastern deptak's rising over its three rows", () => {
+    const held = new HeldScenery();
+    new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG).sync(START, []);
+    const planner = new LanePlanner({ held, facades: true });
+    planner.run(Infinity);
+    const [today, full] = [atStart!.patrolLanes, planner.plan!.patrolLanes];
+    expect(full).toHaveLength(today.length);
+    expect(full.map((l) => l.points)).toEqual(today.map((l) => l.points));
+    const ends = (l: (typeof full)[number]) => [l.points[0]!, l.points.at(-1)!].map((p) => Math.round(p.x));
+    const lifted = full.filter((l) => l.lifts);
+    expect(lifted.map(ends)).toEqual([[435, 371]]);
+    expect(today.some((l) => l.lifts)).toBe(false);
+    // Over every one of the three its foot at its lowest is over the line they hang from, and no more than a hand over the margin.
+    const lane = lifted[0]!;
+    const east = CURTAIN_ROWS.filter(({ at }) => at.x > 371);
+    expect(east).toHaveLength(3);
+    for (const { at, high } of east) {
+      const i = lane.points.findIndex((p) => p.x <= at.x);
+      const [p, q] = [lane.points[i - 1]!, lane.points[i]!];
+      const t = (p.x - at.x) / (p.x - q.x);
+      const foot = (k: number) => lane.grounds[k]! + lane.lifts![k]! + PATROL_ALTITUDE - PATROL_BOB;
+      const line = surfaceY(at.x, at.z) + high;
+      expect(foot(i - 1) + (foot(i) - foot(i - 1)) * t - line, `${at.x}`).toBeGreaterThan(MARGIN - 0.1);
+      expect(foot(i - 1) + (foot(i) - foot(i - 1)) * t - line, `${at.x}`).toBeLessThan(MARGIN + 0.45);
+    }
   });
 
   it("plans the same lanes after the metro to Nabrzeże and back, the chunks coming in by two a sync, as at the start", () => {
