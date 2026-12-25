@@ -59,6 +59,8 @@ describe("low patrols over the rows of curtains (ADR-0143 P3b-2)", () => {
     expect(planPatrolLanes(street([row(50)], [cable(over + PATROL_SIZE.height + 2 * MARGIN + 0.4)]))).toHaveLength(1);
     // And one across its way up, a few metres before the row.
     expect(planPatrolLanes(street([row(50)], [{ ...cable(7), x: 43 }])).some((l) => l.length === 100)).toBe(false);
+    // Between two samples of its way up it is as high as the slope there: a cable midway, clear of the bands at either end.
+    expect(planPatrolLanes(street([row(50)], [{ ...cable(9), x: 44 }])).some((l) => l.length === 100)).toBe(false);
     // Where nothing hangs it flies as it did: no word of lifts.
     expect(planPatrolLanes(street([]))[0]!.lifts).toBeUndefined();
   });
