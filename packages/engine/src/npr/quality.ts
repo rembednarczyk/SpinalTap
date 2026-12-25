@@ -30,6 +30,8 @@ export interface QualityTier {
    * file unused longest, outside the donors, goes.
    */
   readonly modelFiles: number;
+  /** Metres from the camera within which an apron's loose sheet moves as cloth (ADR-0132 E3f); 0: the still one, on a phone. */
+  readonly sheetReach: number;
   /**
    * Multisampling of the frame the post-process chain starts from (graphics backlog 13.11, step 1).
    * The canvas's own antialiasing never reaches the screen, because the scene renders into the first
@@ -50,9 +52,9 @@ export interface QualityTier {
 }
 
 export const QUALITY_TIERS: Readonly<Record<RenderQuality, QualityTier>> = {
-  low: { shadowMap: 1024, lineArt: false, splashes: false, wetProbe: null, livePreview: false, modelFiles: 5, msaa: 1, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 3, iterations: 4 } },
-  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },
-  high: { shadowMap: 2048, lineArt: true, splashes: true, wetProbe: 128, livePreview: true, modelFiles: 11, msaa: 2, sharpen: 0.25, contactShade: true, bloom: 0.55, ragdolls: { bodies: 6, iterations: 8 } },
+  low: { shadowMap: 1024, lineArt: false, splashes: false, wetProbe: null, livePreview: false, modelFiles: 5, sheetReach: 0, msaa: 1, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 3, iterations: 4 } },
+  medium: { shadowMap: 1024, lineArt: true, splashes: false, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, msaa: 2, sharpen: 0, contactShade: false, bloom: 0, ragdolls: { bodies: 6, iterations: 8 } },
+  high: { shadowMap: 2048, lineArt: true, splashes: true, wetProbe: 128, livePreview: true, modelFiles: 11, sheetReach: 12, msaa: 2, sharpen: 0.25, contactShade: true, bloom: 0.55, ragdolls: { bodies: 6, iterations: 8 } },
 };
 
 /** Luminance (0..1) above which a pixel blooms (graphics backlog 13.11, step 3). */

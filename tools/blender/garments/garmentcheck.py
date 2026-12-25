@@ -58,7 +58,8 @@ class Ubrany:
                     a = {k: glb.array(q['attributes'][k]).astype(float) for k in ('POSITION', 'NORMAL', 'TEXCOORD_0', 'WEIGHTS_0', 'JOINTS_0')}
                     seen[key] = at
                     at += len(a['POSITION'])
-                    rows.append((a['POSITION'], a['NORMAL'], a['TEXCOORD_0'], to[a['JOINTS_0'].astype(int)], a['WEIGHTS_0']))
+                    j, w = (np.concatenate([a[f'{k}_0'], glb.array(q['attributes'][f'{k}_1']).astype(float) if f'{k}_1' in q['attributes'] else 0 * a[f'{k}_0']], 1) for k in ('JOINTS', 'WEIGHTS'))
+                    rows.append((a['POSITION'], a['NORMAL'], a['TEXCOORD_0'], to[j.astype(int)], w))  # eight bones a point where a sheet hangs on chains
                 t = glb.array(q['indices']).reshape(-1, 3).astype(int) + seen[key]
                 tris.append(t)
                 self.pieces += [name for name, count in q.get('extras', {}).get('elementy', [['', len(t)]]) for _ in range(count)]

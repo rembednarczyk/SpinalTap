@@ -3,6 +3,7 @@
  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
  */
 import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
+import { ALIKE, type FilmShot, doingAt } from "../film-shots.ts";
 import { type FigureReport, figureReport } from "../measure/report.ts";
 import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
 
@@ -62,10 +63,9 @@ const patiently = async (what: string, ready: () => boolean): Promise<void> => {
   }
 };
 
-const spawn = (who: Actor, stance: Stance): void => {
-  const id = ids.get(who)!;
+const standing = (stance: Stance) => {
   const [x, y, z] = stance.at ?? [0, 0, 0];
-  const at = {
+  return {
     position: { x, y, z },
     yaw: stance.yaw ?? 0,
     pitch: 0,
@@ -73,6 +73,11 @@ const spawn = (who: Actor, stance: Stance): void => {
     ...(stance.crouch ? { crouch: stance.crouch } : {}),
     ...(stance.hurt ? { hurt: stance.hurt } : {}),
   };
+};
+
+const spawn = (who: Actor, stance: Stance): void => {
+  const id = ids.get(who)!;
+  const at = standing(stance);
   renderer.spawn(id, who === "seki" ? { kind: "heroine" } : { kind: "npc", preset: "civilian", umbrella: false, cast: KEYS[who] }, at);
   if (who === "seki") renderer.playEffect({ kind: "weapon", entityId: id, drawn: false, instant: true });
   renderer.setActivity(id, stance.activity ?? null);
@@ -88,13 +93,13 @@ const holdFaces = (cell: Pick<Cell, "face" | "who"> | null): void => {
 };
 
 /** Fresh figures in their stance, so a pose never depends on the cell before it. */
-const place = async (who: Cell["who"]): Promise<void> => {
+const place = async (who: Cell["who"], numbers?: readonly number[]): Promise<void> => {
   random = SEED;
   holdFaces(null);
   for (const id of ids.values()) renderer.despawn(id, "unloaded");
   ids.clear();
   for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
-    ids.set(actor, ids.size + 1);
+    ids.set(actor, numbers?.[ids.size] ?? ids.size + 1);
     spawn(actor, stance);
   }
   await patiently("modele", () => renderer.stats.modelsLoading === 0);
@@ -182,6 +187,37 @@ const preview = {
       if (captions) caption(g, cell.label, x, y);
     }
     return out.toDataURL("image/png");
+  },
+
+  /**
+   * Pictures `from` to `from + count` of a shot (JPEG data URLs), 30 a second, the figures side by side on the spot; the first of a shot puts
+   * them there anew, the rest go on from the last.
+   */
+  async film(shot: FilmShot, from: number, count: number): Promise<string[]> {
+    canvas.style.width = `${shot.width}px`;
+    canvas.style.height = `${shot.height}px`;
+    stage.engine.setSize(shot.width, shot.height);
+    const stances = (i: number): [Actor, Stance][] => shot.who.map((who, k) => [who, { ...doingAt(shot, i / 30), at: [(k - (shot.who.length - 1) / 2) * shot.apart, 0, 0] }]);
+    if (from === 0) {
+      light(1);
+      await place(Object.fromEntries(stances(-shot.before * 30)), ALIKE);
+      aim(shot.camera);
+      walk(shot.before * 30);
+      stage.scene.render();
+      await patiently("shadery", () => stage.scene.isReady());
+    }
+    const out: string[] = [];
+    for (let i = from; i < from + count; i++) {
+      for (const [who, stance] of stances(i)) {
+        renderer.updateTransform(ids.get(who)!, standing(stance));
+        renderer.setActivity(ids.get(who)!, stance.activity ?? null);
+      }
+      walk(1);
+      aim(shot.camera);
+      stage.scene.render();
+      out.push(canvas.toDataURL("image/jpeg", 0.92));
+    }
+    return out;
   },
 
   /** The report in numbers of one figure; null when the engine refused its file. `labels`: the file's materials by mesh. */
