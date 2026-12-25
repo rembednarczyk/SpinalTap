@@ -42,7 +42,7 @@ Arkusze (przed, po, wzór) i pełne tabele: `pm/mrok/raport.md` w katalogu roboc
 - `pnpm gates`: wszystkie lokalne bramki zielone, złoty hash bez zmian. Pełne testy pakietów robi CI.
 - `e2e/npr-perf.spec.ts`: 17 z 17 za pierwszym razem (load 3,9 → 5,7). Migawki NPR bez parametru bez zmian, budżety scen w limicie.
 
-- Po drugiej kontroli doszły tylko testy (kod wyglądu bez zmian): obrzeże ścian i awaryjne lampy z daleka, a z własnego przeglądu 21 podpięć w shaderze dziewięć dalszych. Każda z tych mutacji pada, lista w `docs/mutacje/adr0143-p1b-podpiecie.json`.
+- Po drugiej kontroli doszły tylko testy (kod wyglądu bez zmian): obrzeże ścian i awaryjne lampy z daleka, a z własnego przeglądu 21 podpięć w shaderze dziewięć dalszych. Każda z tych mutacji pada, lista w `docs/mutacje/adr0143-p1b-podpiecie.json`. Trzecia, krótka kontrola przyjęła te testy (własne mutacje i sonda na innych ziarnach).
 
 ## Nie sprawdzone
 - Prawdziwy telefon i niska jakość na urządzeniu. Czas klatki po poprawce kreski (do ośmiu próbek tekstury więcej na piksel postaci, drzwi i dalekich zabytków).
