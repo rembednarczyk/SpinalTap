@@ -1,3 +1,4 @@
+import type { SkirtSide } from "./skirt-sides";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
@@ -87,6 +88,8 @@ export interface CharacterRig {
   staggerTotal: number;
   /** How far its free arms lean out from the body: the procedural figure's own, or what clears the dressed model's clothes (`arm-room.ts`, G-2011). */
   armsOut: ArmsOut;
+  /** Where the sides of the dressed model's skirt hang now, where its cloth has bones; unset: with the legs. */
+  skirt?: readonly [SkirtSide, SkirtSide];
   /** Left arm held in a fixed pose (shoulder X, elbow X), e.g. holding an umbrella; null under an imported model, which does not show the umbrella. */
   leftHold: readonly [number, number] | null;
   phase: number;

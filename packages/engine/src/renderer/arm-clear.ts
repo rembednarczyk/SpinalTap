@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from "../babylon";
+import type { SkirtPanel } from "./skirt-sides";
 import type { ArmSpot, BodyRoom } from "./body-room";
 import type { CharacterRig } from "./character-rig";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
@@ -19,7 +20,7 @@ const STANDING = 0.6;
 /** How fast an arm that comes free or is taken goes over (per second). */
 const EASE = 8;
 /** How fast an arm turns out of the body and back in (per second). */
-const [OUT, BACK] = [E("ATAK", 18), E("WROC", 4)];
+const [OUT, BACK] = [E("ATAK", 40), E("WROC", 4)];
 
 /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off. */
 const ROOM = { fore: E("ROOMA", 0.003), hand: E("ROOMH", 0.014) } as const;
@@ -45,10 +46,8 @@ const [LEG_FROM, LEG_FULL] = [-0.03, 0.08];
 /** A thigh's own way out counts from its joint down; over it, less by this much for each metre. */
 const OVER_JOINT = 3;
 /** Each thigh's turn undone, and the mean of the two undone: a skirt goes with both, trousers each with its own. */
-const [left, right, skirts] = [new Quaternion(), new Quaternion(), [new Quaternion(), new Quaternion()] as const];
-/** How much of a skirt's side goes with the thigh of that side, the rest with the other. */
-const NEARER = E("NEARER", 0.85);
-const [leg, other, back] = [new Vector3(), new Vector3(), new Quaternion()];
+const [left, right, both] = [new Quaternion(), new Quaternion(), new Quaternion()];
+const [leg, other, joint, spare, back] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Quaternion()];
 
 const readTurn = (n: CharacterRig["armL"], out: Quaternion): Quaternion =>
   n.rotationQuaternion ? out.copyFrom(n.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(n.rotation.x, n.rotation.y, n.rotation.z, out);
@@ -61,10 +60,8 @@ const setTurn = (n: CharacterRig["armL"], q: Quaternion): void => {
 export const readLegs = (rig: CharacterRig): void => {
   readTurn(rig.legL, left).conjugateInPlace();
   readTurn(rig.legR, right).conjugateInPlace();
-  for (const [skirt, near, far] of [[skirts[0], left, right], [skirts[1], right, left]] as const) {
-    const k = NEARER;
-    skirt.set(near.x * k + far.x * (1 - k), near.y * k + far.y * (1 - k), near.z * k + far.z * (1 - k), near.w * k + far.w * (1 - k)).normalize();
-  }
+  // Trousers over the crotch and a skirt without bones of its own go with both.
+  both.set(left.x + right.x, left.y + right.y, left.z + right.z, left.w + right.w).normalize();
 };
 
 /** How far a point is from what goes with a thigh whose turn `undo` undoes about its joint `hipX` aside and `hipY` down, `t` of the way. */
@@ -79,10 +76,54 @@ const byLeg = (room: BodyRoom, p: Vector3, hipX: number, hipY: number, undo: Qua
   return d + OVER_JOINT * Math.max(0, hipY - y) * (hipX === 0 ? 0 : 1);
 };
 
+/** Where a point from the hip joint (up is up) was in the file, if it went with one panel of the skirt. */
+const backWith = ({ from, onThigh, undo }: SkirtPanel, thigh: Quaternion, size: number, out: Vector3): Vector3 => {
+  if (onThigh) out.rotateByQuaternionToRef(thigh, out);
+  joint.copyFrom(from).scaleInPlace(size);
+  return out.subtractInPlace(joint).rotateByQuaternionToRef(undo, out).addInPlace(joint);
+};
+
+/** The way `out` in the file, turned as the panel has turned since. */
+const onWith = ({ onThigh, undo }: SkirtPanel, thigh: Quaternion, out: Vector3): Vector3 => {
+  out.rotateByQuaternionToRef(back.copyFrom(undo).conjugateInPlace(), out);
+  return onThigh ? out.rotateByQuaternionToRef(back.copyFrom(thigh).conjugateInPlace(), out) : out;
+};
+
+/** `byLeg` from a skirt whose own bones say how it hangs: from the panel beside the leg and the one before or behind it, mixed as the cloth between them is. */
+const bySkirt = (room: BodyRoom, rig: CharacterRig, p: Vector3, side: 0 | 1, hipY: number, size: number, t: number, out: Vector3): number => {
+  const beside = rig.skirt![side][1];
+  const thigh = side === 0 ? left : right;
+  const hipX = (side === 0 ? rig.legL : rig.legR).position.x;
+  leg.set(p.x - hipX, hipY - p.y, p.z);
+  other.copyFrom(leg);
+  backWith(beside, thigh, size, leg);
+  const next = rig.skirt![side][leg.z > beside.hem * size ? 2 : 0];
+  const w = Math.min(1, (leg.z - beside.hem * size) / ((next.hem - beside.hem) * size));
+  if (w > 0) Vector3.LerpToRef(leg, backWith(next, thigh, size, other), w, leg);
+  const y = p.y + (hipY - leg.y - p.y) * t;
+  const d = room.distance(p.x + (leg.x + hipX - p.x) * t, y, p.z + (leg.z - p.z) * t, out);
+  out.y = -out.y;
+  other.copyFrom(out);
+  onWith(beside, thigh, leg.copyFrom(out));
+  if (w > 0) Vector3.LerpToRef(leg, onWith(next, thigh, other), w, leg);
+  Vector3.LerpToRef(out, leg, t, out);
+  return d + (t === 1 ? OVER_JOINT * Math.max(0, hipY - y) : 0);
+};
+
 /** How far a point of the arm (from the shoulders' middle: aside, down, ahead) is from the body as it stands now, and the way out of it (up is up). */
 export const distanceOf = (room: BodyRoom, rig: CharacterRig, hipY: number, side: 0 | 1, p: Vector3, out: Vector3): number => {
   // Of the trunk; under the hips, of the skirt.
-  const trunk = byLeg(room, p, 0, hipY, skirts[side], Math.min(1, Math.max(0, (p.y - hipY - LEG_FROM) / (LEG_FULL - LEG_FROM))), out);
+  const t = Math.min(1, Math.max(0, (p.y - hipY - LEG_FROM) / (LEG_FULL - LEG_FROM)));
+  if (rig.skirt) {
+    const size = room.arm.upper / rig.reach!.upper;
+    const hung = bySkirt(room, rig, p, side, hipY, size, t, out);
+    if (t === 1) return hung;
+    // Lifted knees take the cloth up over the hips.
+    const lifted = bySkirt(room, rig, p, side, hipY, size, 1, spare);
+    if (lifted < hung) out.copyFrom(spare);
+    return Math.min(hung, lifted);
+  }
+  const trunk = byLeg(room, p, 0, hipY, both, t, out);
   // A thigh does not reach out to a wide skirt.
   if (room.flare > 0.5) return trunk;
   const thigh = side === 0 ? rig.legL : rig.legR;

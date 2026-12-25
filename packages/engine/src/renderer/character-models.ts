@@ -11,6 +11,7 @@ import { type ModelFilesNow, ModelMemory } from "./model-memory";
 import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { wearSoles } from "./soles";
+import { SkirtSides } from "./skirt-sides";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
@@ -21,6 +22,7 @@ export interface Dressed {
   readonly retarget: HumanoidRetarget;
   /** Hair and cloth secondary motion, if the model has such bones. */
   readonly springs: SpringBones | null;
+  readonly skirt: SkirtSides | null;
   /** Pool key: the model file with its scale, turn and variant (`modelPoolKey`). */
   readonly poolKey: string;
   /** The variant it wears (ADR-0076), taken off before the model goes back to the pool. */
@@ -223,6 +225,7 @@ export class CharacterModels {
     this.retries.delete(rig);
     rig.reach = null;
     delete rig.hips;
+    delete rig.skirt;
     delete rig.headY;
     wearSoles(rig, null);
     rig.armsOut = this.builtArms.get(rig) ?? rig.armsOut;
@@ -246,6 +249,7 @@ export class CharacterModels {
       if (seen) this.handsHidden.delete(rig);
       else this.handsHidden.add(rig);
       d.springs?.update(dt);
+      d.skirt?.update();
       d.model.face?.update(clock);
     }
   }
@@ -329,7 +333,9 @@ export class CharacterModels {
     const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model }, at.wearing.look, at.donors);
     for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
-    this.dressed.set(rig, { model, url: at.url, retarget, springs, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    const skirt = SkirtSides.create(rig, model.root, model.prefix);
+    rig.skirt = skirt?.sides;
+    this.dressed.set(rig, { model, url: at.url, retarget, springs, skirt, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
