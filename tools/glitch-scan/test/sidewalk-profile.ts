@@ -85,23 +85,23 @@ export const sideProfile = (g: GroundLookup, at: Pt, n: Pt, reach: number): Side
     }
   }
   if (kerb < 0) return null;
+  // Out from the kerb, a point read when it is asked for: a side with no walk by its kerb ends within `START`, a band
+  // where it meets a building or a road, so the points past that are never read (a quarter of the profiles' time).
+  const out: number[] = [];
+  for (let d = kerb; d <= kerb + REACH + 1e-9; d += ACROSS) out.push(d);
   const samples: Sample[] = [];
-  const lifts: number[] = [];
-  for (let d = kerb; d <= kerb + REACH + 1e-9; d += ACROSS) {
-    const x = at.x + n.x * d;
-    const z = at.z + n.z * d;
-    samples.push(drawnSurface(g, x, z));
-    lifts.push(g.lift(x, z));
-  }
-  const first = samples.findIndex((s) => s !== "bare" && s !== "grass");
-  if (first < 0 || first * ACROSS > START || !WALK.has(samples[first] as GroundSurface)) return null;
+  const read = (i: number): Sample => (samples[i] ??= drawnSurface(g, at.x + n.x * out[i]!, at.z + n.z * out[i]!));
+  const lift = (i: number): number => g.lift(at.x + n.x * out[i]!, at.z + n.z * out[i]!);
+  let first = 0;
+  while (first * ACROSS <= START && (read(first) === "bare" || read(first) === "grass")) first++;
+  if (first * ACROSS > START || !WALK.has(read(first) as GroundSurface)) return null;
   // The band: walk samples, with runs of no walk up to BRIDGE between them.
   let last = first;
   let run = 0;
   let gap = 0;
   let end: SideProfile["end"] = "reach";
-  for (let i = first + 1; i < samples.length; i++) {
-    const s = samples[i]!;
+  for (let i = first + 1; i < out.length; i++) {
+    const s = read(i);
     if (WALK.has(s as GroundSurface)) {
       gap += run;
       run = 0;
@@ -121,10 +121,14 @@ export const sideProfile = (g: GroundLookup, at: Pt, n: Pt, reach: number): Side
   if (end === "reach" && run > 0) end = "open";
   const counts = new Map<GroundSurface, number>();
   let step = 0;
+  let under = lift(first);
   for (let i = first; i <= last; i++) {
     const s = samples[i]!;
     if (WALK.has(s as GroundSurface)) counts.set(s as GroundSurface, (counts.get(s as GroundSurface) ?? 0) + 1);
-    if (i > first && WALK.has(s as GroundSurface) && WALK.has(samples[i - 1] as GroundSurface)) step = Math.max(step, Math.abs(lifts[i]! - lifts[i - 1]!));
+    if (i === first || !WALK.has(s as GroundSurface)) continue;
+    const y = lift(i);
+    if (WALK.has(samples[i - 1] as GroundSurface)) step = Math.max(step, Math.abs(y - under));
+    under = y;
   }
   const most = (m: Map<GroundSurface, number>) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]![0];
   const near = new Map<GroundSurface, number>();
