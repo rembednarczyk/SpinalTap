@@ -26,3 +26,12 @@ S/pm/p1d/{farba,swiatlo}/ark.png i raport.md, PR: S/pr-p1d-1.md i S/pr-p1d-2.md 
 
 ## Dopisek do P1d-2 (25.12, porównanie pokazane użytkownikowi)
 W kadrze deptaka mrok zabiera ścianom barwę: w szkicu „mrok 1” kamienice na piętrach 1-3 są wyraźnie fioletowe od neonów, w grze z mrokiem szare. Światło neonów ma oddać tę barwę. Mierz medianę jasności i nasycenia ścian pięter 1-3 w kadrach kliniki i deptaka wobec szkicu (`S/wizja/shots/mrok/ark-mrok.png`); arkusz: bez mroku, mrok, mrok ze światłem neonów, szkic (wzór układu: `S/pm/mrok/z-i-bez-*.png`). Jeżeli po tym ściany nadal są ciemniejsze niż w szkicu, zaproponuj wartość `DUSK_LOOK.light.high`, nie zmieniaj jej po cichu. Dotyczy tylko P1d-2, nie P1d-1.
+
+## Dopisek 25.12: wzór dla P1d-2 (światło neonów na ścianach)
+Szkic „mrok 1” odzyskany od użytkownika: `S/wizja/shots/mrok/{klinika,deptak}-szkic-mrok1.png` (cel) oraz `-bez-mroku.png` i `-z-mrokiem.png` (te same kadry gry przed P1d), całość w `ark-mrok.png`. Co szkic ma na piętrach 1-3, a gra nie:
+- ściana zachowuje własny kolor (niebieskoszara klinika, fioletowa sąsiednia kamienica, rdzawa po prawej), tylko ciemniejszy; w grze gaśnie do szarości i czerni;
+- światło szyldów i witryn dochodzi po ścianie do 2. i 3. piętra i słabnie ku górze;
+- jaśniejsze są opaski okien, gzymsy i boniowanie, więc fasada jest czytelna mimo nocy;
+- na deptaku lewa pierzeja jest fioletowa na całej wysokości, prawa rdzawoczerwona; w grze lewa jest prawie czarna;
+- mokra ulica odbija kolory witryn (to zakres P1c).
+Po P1d-2 te same dwa kadry idą do użytkownika obok szkicu.

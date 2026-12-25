@@ -1,1 +1,2 @@
 - 25.12 22:40 kontener wymieniony 22:18, odtworzone z kopii; cztery prace wznowione za zgodą użytkownika (nadbudowy, farba, ręce, pomiar).
+- 25.12 #2092 (docs: G-2107, G-2108, zdobienia w P3a-3) scalony.
