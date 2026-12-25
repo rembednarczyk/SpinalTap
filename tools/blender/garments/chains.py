@@ -10,7 +10,7 @@ import apron
 import drape
 
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
-ROOM = .004  # metres over the material's own room in movement: between two points of a chain the cloth lies nearer than they do
+ROOM = .008  # metres over the material's own room in movement: between two points of a chain the cloth lies nearer than they do; with 4 mm a knee showed 0.6 cm2 of the trousers beside the sheet
 HELD = 2  # points of a chain he holds (`sheet-file.ts`)
 GRIP = .6  # of the cloth's friction, taken in each of the engine's passes (`sheet-net.ts`)
 LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the third kind has more points, and the middle chain's fold is a curve
