@@ -1,5 +1,5 @@
 import { type PaneCode, paneMeta } from "../../../npr/toon-panes";
-import { COLD, DARK, rgb } from "./colors";
+import { COLD, DARK, LAMPS, rgb } from "./colors";
 import { type Paint, type Pt, type Rgb, type SuperFrame, normalOf, scale, steps } from "./frame";
 
 /**
@@ -83,12 +83,12 @@ export const rounded = (on: OnFace, rx: number, mid: number, ry: number, n: numb
 export const bloomDisc = (fr: SuperFrame, on: OnFace, rx: number, ry: number, color: Rgb, strength = 0.3, n = 10): void => {
   fr.part("bloom");
   const rim = (i: number): Pt => on(Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry);
-  for (let i = 0; i < n; i++) fr.bloom([on(0, 0), rim(i), rim(i + 1)], color, [strength, 0, 0]);
+  for (let i = 0; i < n; i++) fr.bloom([on(0, 0), rim(i), rim(i + 1)], color, [strength, 0, 0], LAMPS.includes(color));
 };
 
 /** The bloom in a strip: a and b by the light, c and d where it dies; counter-clockwise as seen, for the card draws one side of it alone. */
 export const bloomStrip = (fr: SuperFrame, a: Pt, b: Pt, c: Pt, d: Pt, color: Rgb, strength = 0.3): void => {
-  fr.part("bloom").bloom([a, b, c, d], color, [strength, strength, 0, 0]);
+  fr.part("bloom").bloom([a, b, c, d], color, [strength, strength, 0, 0], LAMPS.includes(color));
 };
 
 /** Half the width of the sky's line on an edge (m). */

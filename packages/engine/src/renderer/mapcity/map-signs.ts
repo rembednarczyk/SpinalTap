@@ -9,7 +9,7 @@ import { DUSK, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFO
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
-import { MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
+import { LAMP_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
 
 /**
@@ -240,7 +240,7 @@ void main(void) {
       col = mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)});
       vec2 now = vec2(min(col.r, min(col.g, col.b)), max(col.r, max(col.g, col.b)));
       col = own.x + (col - now.x) * ((own.y - own.x) / max(now.y - now.x, 0.001));
-    } else col = districtNeon(col);
+    } else if (vMeta.x < ${LAMP_SEED - 0.5} || vMeta.x > ${LAMP_SEED + 0.5}) col = districtNeon(col);
 #endif
   } else {
     float acrossK = 1.0 - abs(uv.x * 2.0 - 1.0);

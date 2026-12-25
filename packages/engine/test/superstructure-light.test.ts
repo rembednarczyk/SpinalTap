@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
 import { DRESS_FLAG } from "../src/renderer/mesh-sink";
-import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
+import { LAMPS, type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, normalOf, superSite } from "../src/renderer/mapcity/superstructure/frame";
+import { LAMP_SEED, MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
@@ -27,9 +28,9 @@ const faces = (type: SuperType, front: number, draw: (fr: SuperFrame, m: ReturnT
       solid.push({ part, pts, colors: pts.map((p) => (typeof paint === "function" ? paint(p) : paint)), opt });
       fan(pts, paint, opt);
     };
-    fr.bloom = (pts, color, strengths) => {
+    fr.bloom = (pts, color, strengths, lamp) => {
       bloom.push({ part, pts, colors: strengths.map((s) => color.map((x) => x * s) as unknown as Rgb), opt: {} });
-      shine(pts, color, strengths);
+      shine(pts, color, strengths, lamp);
     };
     draw(fr, m);
   });
@@ -116,6 +117,42 @@ describe("the light of the superstructures of 2077", () => {
     }
     expect(lying).toBeGreaterThan(80);
     expect(open).toBeGreaterThan(20);
+  });
+
+  it("tells the light of lamps and lit windows from a tube's, for it stays warm where a tube turns to its district's neon", () => {
+    const hue = (c: readonly number[]): readonly number[] => c.map((x) => x / Math.max(...c));
+    const isLamp = (c: readonly number[]): boolean => LAMPS.some((l) => hue(l).every((x, k) => Math.abs(x - hue(c)[k]!) < 1e-3));
+    const count = { lamp: 0, tube: 0 };
+    for (const h of houses()) {
+      const { colors, uvs2 } = built(h, "full").signs;
+      for (let v = 0; v < uvs2.length / 2; v++) {
+        const c = colors.slice(v * 4, v * 4 + 3);
+        if (uvs2[v * 2 + 1] !== MAP_SIGN_KIND.tube || Math.max(...c) < 0.05) continue;
+        expect(uvs2[v * 2], `${h.d.id} ${c.join()}`).toBe(isLamp(c) ? LAMP_SEED : 0);
+        count[isLamp(c) ? "lamp" : "tube"]++;
+      }
+    }
+    expect(count.lamp).toBeGreaterThan(60);
+    expect(count.tube).toBeGreaterThan(20);
+  });
+
+  it("lets the aqueduct's line light the middle of its piers and nothing at their edges", () => {
+    const { m, bloom } = faces("akwedukt", 21.3, (fr, c) => akwedukt.draw(fr, c, { rise: 18, bay: 2.9, depth: 8, span: [0.6, 20.7] }));
+    const patches = bloom.filter((f) => f.colors.some((c) => sum(c) > 0 && c.every((x, k) => Math.abs(x / Math.max(...c) - m.accent[k]! / Math.max(...m.accent)) < 1e-6)) && f.pts.every((p) => p[2] === f.pts[0]![2] && p[1] < 7) && Math.max(...f.pts.map((p) => p[1])) - Math.min(...f.pts.map((p) => p[1])) > 4);
+    // Two halves on each of the four piers, a metre wide.
+    expect(patches).toHaveLength(8);
+    for (const f of patches) {
+      const lit = f.pts.filter((_, i) => sum(f.colors[i]!) > 0);
+      expect(lit).toHaveLength(1);
+      expect(f.colors[f.pts.indexOf(lit[0]!)]![0]).toBeCloseTo(m.accent[0] * 0.32, 6);
+      // The bright corner opposite the first, so that both triangles of a half take its light.
+      expect(f.pts.indexOf(lit[0]!)).toBe(2);
+      expect(lit[0]![1]).toBe(Math.max(...f.pts.map((p) => p[1])));
+      const across = f.pts.map((p) => Math.abs(p[0] - lit[0]![0]));
+      expect(Math.max(...across)).toBeCloseTo(0.5, 6);
+    }
+    const mids = [...new Set(patches.map((f) => f.pts[2]![0].toFixed(3)))];
+    expect(mids).toHaveLength(4);
   });
 
   it("lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told", () => {

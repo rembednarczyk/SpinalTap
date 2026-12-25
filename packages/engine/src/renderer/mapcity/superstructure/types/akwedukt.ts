@@ -195,6 +195,13 @@ const sideWall = (fr: SuperFrame, m: SuperColors, p: Plan, u: number, s: number)
   for (const d of [-slit, slit]) darkPane(fr, sideOn(x, s, c + d - 0.17, c + d + 0.17, v0 + 1.1, eave - 1.2), SLIT);
 };
 
+/** The line's light on a pier: bright in its middle and nothing at its edges, for a patch as wide as the pier reads as paint. */
+const pierLight = (fr: SuperFrame, u: number, hall: number, color: Rgb): void => {
+  const at = (x: number, y: number): Pt => [u + (x * PIER) / 2, hall - y, FRONT + 0.02];
+  fr.part("bloom").bloom([at(-1, 5), at(0, 5), at(0, 0.6), at(-1, 0.6)], color, [0, 0, 0.32, 0]);
+  fr.bloom([at(1, 5), at(1, 0.6), at(0, 0.6), at(0, 5)], color, [0, 0, 0.32, 0]);
+};
+
 /** The sky's cold line on the hall's two front edges, its cornice, its pinnacles and its ridge: it parts the mass from a night darker than it. */
 const outline = (fr: SuperFrame, p: Plan): void => {
   const { u0, u1, c, hall: v0, eave, rise } = p;
@@ -283,7 +290,7 @@ export const akwedukt: SuperKind<AkweduktSize> = {
     for (const i of [0, ARCHES - 1]) surround(fr, m, p, i);
     archNeon(fr, m, p);
     // The line's own light down the piers' faces.
-    for (const u of p.piers) bloomStrip(fr, [u + PIER / 2, p.hall - 0.6, FRONT + 0.02], [u - PIER / 2, p.hall - 0.6, FRONT + 0.02], [u - PIER / 2, p.hall - 5, FRONT + 0.02], [u + PIER / 2, p.hall - 5, FRONT + 0.02], m.accent, 0.26);
+    for (const u of p.piers) pierLight(fr, u, p.hall, m.accent);
     outline(fr, p);
     mast(fr, p.u0 + 1.6, FRONT - 0.6, p.eave, 7);
     mast(fr, p.u1 - 1.8, FRONT - 0.6, p.eave, 5);

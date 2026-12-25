@@ -3,7 +3,7 @@ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec } from "../../mesh-sink"
 import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
 import { WINDOW_STYLE } from "../facade-style";
 import { isFront } from "../facade2077/assigned";
-import { MAP_SIGN_KIND } from "../sign-plan";
+import { LAMP_SEED, MAP_SIGN_KIND } from "../sign-plan";
 import { type Uv, face, vertex } from "../sink-ops";
 import type { Ledger, Pt } from "./load";
 
@@ -200,9 +200,9 @@ export class SuperFrame {
     }
   }
 
-  /** The light's bloom on what is by it: in the additive sign mesh, brightest at the corners of strength 1, out with the signs by day. Drawn near on a computer alone. */
-  bloom(pts: readonly Pt[], color: Rgb, strengths: readonly number[]): void {
-    if (this.full) this.sign(pts, pts.map((_, i) => scale(color, strengths[i]!)), pts.map(() => [0.5, 0.5]), [0, MAP_SIGN_KIND.tube]);
+  /** The light's bloom on what is by it: in the additive sign mesh, brightest at the corners of strength 1, out with the signs by day; a `lamp`'s stays warm in every district. Drawn near on a computer alone. */
+  bloom(pts: readonly Pt[], color: Rgb, strengths: readonly number[], lamp = false): void {
+    if (this.full) this.sign(pts, pts.map((_, i) => scale(color, strengths[i]!)), pts.map(() => [0.5, 0.5]), [lamp ? LAMP_SEED : 0, MAP_SIGN_KIND.tube]);
   }
 
   /** An ad's face from the ads atlas (`canyon-signs.ts`), its corners from the lower left round. */

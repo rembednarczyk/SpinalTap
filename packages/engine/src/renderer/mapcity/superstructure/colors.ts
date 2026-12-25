@@ -48,6 +48,8 @@ export const GRIMY = rgb("#8a6a3c");
 export const COLD = rgb("#7d93c4");
 export const LAMP_COLD = rgb("#d8e6ff");
 export const LAMP_WARM = rgb("#ffc27a");
+/** The colours of lamps, not of tubes: their bloom keeps its own in every district. */
+export const LAMPS: readonly Rgb[] = [CREAM, HONEY, AMBER, LAMP_COLD, LAMP_WARM];
 /** What nothing lights: shafts, gaps, frames. */
 export const DARK: Rgb = [0.075, 0.072, 0.095];
 /** Glass with nothing behind it. */
