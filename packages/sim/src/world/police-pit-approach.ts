@@ -125,7 +125,10 @@ export const stripTaken = (her: CarState, strip: ReturnType<typeof stripOf>, occ
   return false;
 };
 
-/** Everyone and everything on the road but her car and the unit: the traffic's cars, the other cars, those on foot. */
+/**
+ * Everyone and everything on the road but her car and the unit, each at the speed it is seen at: the traffic's cars, the
+ * other cars, those on foot (their `velocity` is the world's time's, seen the slower the slower the world).
+ */
 const occupantsOf = (ctx: SimContext, her: Car, unit: Car): Occupant[] => {
   const out: Occupant[] = [];
   for (const v of ctx.world.with("vehicle")) {
@@ -137,8 +140,11 @@ const occupantsOf = (ctx: SimContext, her: Car, unit: Car): Occupant[] => {
     const v = realVelocity(ctx, c as Car);
     out.push({ x: c.car.pos.x, z: c.car.pos.z, w: half.x, l: half.z, vx: v.x, vz: v.z });
   }
+  const pace = worldTimeScale(ctx);
   for (const b of ctx.world.with("body")) {
-    if (b.seated === undefined && !b.player) out.push({ x: b.position.x, z: b.position.z, w: b.body.radius, l: b.body.radius, vx: b.velocity?.x, vz: b.velocity?.z });
+    if (b.seated !== undefined || b.player) continue;
+    const v = b.velocity ?? { x: 0, z: 0 };
+    out.push({ x: b.position.x, z: b.position.z, w: b.body.radius, l: b.body.radius, vx: v.x * pace, vz: v.z * pace });
   }
   return out;
 };

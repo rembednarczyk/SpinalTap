@@ -1,6 +1,8 @@
-import { type EntityId, type RenderPort, SCAN_TIME_SCALE, type Transform } from "@seki/core";
+import { type EntityId, type RenderPort, SCAN_TIME_SCALE, type Transform, bodySpec } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { type Entity, RenderSync, SIM_DT, type Simulation } from "../src";
+import { safeSpeed } from "../src/systems/traffic-headway";
+import { roomBeforePlayerCars } from "../src/systems/traffic-player-cars";
 import { realVelocity } from "../src/world/vehicle/car-pace";
 import type { CarState } from "../src/world/vehicle/state";
 import { PACE, type Slow, ctxOf, frame, slowed } from "./car-pace-scene";
@@ -125,6 +127,34 @@ describe("the time of a car with physics (ADR-0136 stage 4a, G-1863)", () => {
     const own = left("none");
     for (const d of own) expect(d).toBeGreaterThan(0.01);
     for (const slow of ["scanner", "overdrive"] as const) left(slow).forEach((d, i) => expect(d / own[i]!, slow).toBeCloseTo(PACE[slow], 9));
+  });
+
+  it("the locator of a patrol car she took and got out of reports it for its time in hers, whatever the pace", () => {
+    for (const slow of SLOWED) {
+      const s = scene(slow);
+      s.empty.car.locator = 10;
+      for (let i = 0; i < 30; i++) s.step(frame(slow));
+      expect(s.empty.car.locator, slow).toBeCloseTo(10 - 30 * SIM_DT, 9);
+    }
+  });
+
+  it("the traffic behind her reads her own speed: her braking way is as long however slow the world", () => {
+    const allowed = SLOWED.map((slow) => {
+      const s = scene(slow);
+      const yaw = s.yaw();
+      const [tx, tz] = [Math.sin(yaw), Math.cos(yaw)];
+      const p = s.her.car.pos;
+      // Its nose 10 m behind her tail, braking at 6 m/s² to stop 2.2 m short, a second to react.
+      const back = 2 * bodySpec("sedan").half.z + 10;
+      const pose = { x: p.x - tx * back, z: p.z - tz * back, tx, tz };
+      s.sim.world.remove(s.unit);
+      const { x, z } = s.her.car.vel;
+      const own = safeSpeed(10, Math.hypot(x, z), 2.2, 6, 1);
+      const room = roomBeforePlayerCars(ctxOf(s.sim, { scan: slow === "scanner" }), s.her.position.y, pose, { l: bodySpec("sedan").half.z, w: 0.9 }, 40, 6, 2.2, 0.35, 1);
+      expect(room, slow).toBeCloseTo(own, 3);
+      return room;
+    });
+    expect(new Set(allowed).size).toBe(1);
   });
 
   it("sliding along her side, a car that moves her out of its way is seen at its pace", () => {
