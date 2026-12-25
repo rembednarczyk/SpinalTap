@@ -413,6 +413,20 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     }
   });
 
+  it("hangs round lamps between a greenhouse's rows, forty centimetres across and 2.4 m apart, whiter than its light", () => {
+    const light = [0.5, 0.36, 0.2];
+    // Along the ceiling's height of the front row's lamps, 0.55 m in; the second row's stand half a step on, two metres in.
+    const row = (y: number) => Array.from({ length: 360 }, (_, i) => glsl.call("greenRoom", [[4.5 + i * 0.02, y], [0, 0], [40, PANE_LOOK.roof], light, 38, 0, 0.002, 6]).value as number[]).map((c) => c[0]! > 0.95 && c[2]! > 0.8);
+    const widest = [2.32, 2.4, 2.48].map(row).reduce((a, b) => a.map((x, i) => x || b[i]!));
+    const runs = widest.join("").split("false").filter(Boolean).map((r) => r.length / 4);
+    // Six of them over seven metres and a fifth: three a row, no wider than 40 cm.
+    expect(runs).toHaveLength(6);
+    for (const r of runs) {
+      expect(r * 0.02).toBeGreaterThan(0.3);
+      expect(r * 0.02).toBeLessThan(0.41);
+    }
+  });
+
   it("keeps the sky's glint off two panes of three and halves it on the third", () => {
     const mirror = (glint: number) => Array.from({ length: 60 }, (_, i) => luma(glsl.call("paneSky", [[i * 0.05, 0.3], [0, 0.6, 0.8], 5, 0.002, 0, glint], { fogColor }).value as number[]));
     const spread = (l: number[]) => Math.max(...l) / Math.min(...l) - 1;
@@ -499,6 +513,16 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       // The next row is laid half a plate off.
       expect(k(n * wide, y + high)).toBeGreaterThan(0.85);
       expect(k((n + 0.5) * wide, y + high)).toBeLessThan(0.6);
+    }
+    // Rivets down both sides of a seam, every 28 cm, 7.5 cm off it and three and a half across.
+    const [stud, plain] = [high * 10 + 0.283 * 2.5, high * 10 + 0.283 * 3];
+    for (const s of [-1, 1]) {
+      const by = (v: number, off: number) => k(5 * wide + s * off, v);
+      expect(by(stud, 0.075) / by(plain, 0.075)).toBeGreaterThan(1.25);
+      expect(by(stud + 0.283, 0.075) / by(plain, 0.075)).toBeGreaterThan(1.25);
+      const across = Array.from({ length: 60 }, (_, i) => by(stud, 0.045 + i * 0.001)).filter((x) => x > 1.2 * by(plain, 0.075)).length;
+      expect(across).toBeGreaterThan(26);
+      expect(across).toBeLessThan(42);
     }
     let sum = 0;
     for (let i = 0; i < 4000; i++) sum += k(i * 0.0137, i * 0.0091);

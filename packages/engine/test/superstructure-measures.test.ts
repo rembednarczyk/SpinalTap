@@ -138,6 +138,9 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
   it("take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light", () => {
     const [r] = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").skin;
     expect(r).toBeCloseTo(0.5 * 0.15 + rgb("#6a3a4c")[0] * 0.85, 3);
+    // The steel: the sketch's grey blue, a fifth of it the plaster's.
+    const steel = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").steel;
+    rgb("#5f687e").forEach((x, k) => expect(steel[k]!).toBeCloseTo(0.8 * x + 0.2 * 0.35, 3));
     // No two neighbours of a row alike.
     const row = (ids: readonly string[]) => ids.map((id) => houses().find(({ d }) => d.id === id)!.d.type).map((t) => superColors(t, "#000000", "#ffffff", "#ffffff").skin.map((x) => x.toFixed(3)).join());
     for (const ids of [["w67499280", "w67499274", "w67499276", "w67499277", "w67499278"], ["w66330644", "w66330638", "w67498760", "r1156579"]]) row(ids).forEach((c, i, all) => expect(c, ids[i]).not.toBe(all[i + 1]));

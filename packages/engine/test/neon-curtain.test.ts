@@ -227,6 +227,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect(chance.filter((c) => over(c, 250, 410)).length).toBeGreaterThan(3);
     for (const c of chance.filter((x) => over(x, 250, 410))) expect(c.kept, `${c.s.a.x} ${c.s.a.z}`).toBe(false);
     expect(chance.filter((c) => c.kept).length).toBeGreaterThan(2);
+    // The rows stand for their own street alone: in the lane twenty metres south of them chance hangs what it hung.
+    const lane = chance.filter(({ s }) => Math.hypot((s.a.x + s.b.x) / 2 - 363, (s.a.z + s.b.z) / 2 + 114) < 4);
+    expect(lane.map((c) => c.kept)).toEqual([true]);
   });
 
   /** A rod's pixel: as the vertex stage puts its corner out, and as the fragment stage lights it, both run from the shaders' own text. */
@@ -360,6 +363,13 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     const [low, high] = [rowOf(over(0)), rowOf(over(1.5))];
     expect([low.length, high.length]).toEqual([1, 1]);
     expect(high[0]!.top - low[0]!.top).toBeCloseTo(1.5, 6);
+    // As long as from its first rod to its last and ten centimetres past both, twenty thick: the rods' five and the line's sway.
+    const [r0, r1, r2] = low[0]!.ring as [{ x: number; z: number }, { x: number; z: number }, { x: number; z: number }];
+    const [long, thick] = [Math.hypot(r1.x - r0.x, r1.z - r0.z), Math.hypot(r2.x - r1.x, r2.z - r1.z)];
+    expect(thick).toBeCloseTo(0.2, 6);
+    const row = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).find((s) => s.row === CURTAIN_ROWS[0]!.high && Math.abs((s.a.x + s.b.x) / 2 - CURTAIN_ROWS[0]!.at.x) < 3)!;
+    const { rods: its } = spanNeon(row, false)!;
+    expect(long).toBeCloseTo(its.at(-1)!.t - its[0]!.t + 0.2, 1);
     expect(high[0]!.bottom - low[0]!.bottom).toBeCloseTo(1.5, 6);
     for (const s of hung) {
       const c = spanCurtain(s, false, true)!;
