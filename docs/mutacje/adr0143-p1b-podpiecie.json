@@ -7,169 +7,710 @@
   "packages/engine/test/monument-light.test.ts",
   "packages/engine/test/dusk-roof.test.ts",
   "packages/engine/test/door-light.test.ts",
-  "packages/engine/test/dusk-look.test.ts"
+  "packages/engine/test/dusk-look.test.ts",
+  "packages/engine/test/dusk-neon.test.ts",
+  "packages/engine/test/dusk-pixel.test.ts",
+  "packages/engine/test/dusk-outline.test.ts",
+  "packages/engine/test/painted-ink.test.ts"
  ],
  "mutacje": [
-  {
-   "nazwa": "neon: siła w dół",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "neon: { share: 0.7, gain: 1.5",
-   "zamiana": "neon: { share: 0.7, gain: 1",
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "neon: siła w górę",
-   "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "neon: { share: 0.7, gain: 1.5",
-   "zamiana": "neon: { share: 0.7, gain: 4.5",
-   "oczekiwanie": "pada"
-  },
   {
    "nazwa": "spokój: łagodzenie w dół",
    "plik": "packages/engine/src/renderer/dusk-calm.ts",
    "tekst": "const EASE = 20;",
    "zamiana": "const EASE = 10;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-calm.test.ts"
+   ]
   },
   {
    "nazwa": "spokój: łagodzenie w górę",
    "plik": "packages/engine/src/renderer/dusk-calm.ts",
    "tekst": "const EASE = 20;",
    "zamiana": "const EASE = 60;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-calm.test.ts"
+   ]
   },
   {
    "nazwa": "spokój: krok w dół",
    "plik": "packages/engine/src/renderer/dusk-calm.ts",
    "tekst": "const STRIDE = 2;",
    "zamiana": "const STRIDE = 1;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-calm.test.ts"
+   ]
   },
   {
    "nazwa": "spokój: krok w górę",
    "plik": "packages/engine/src/renderer/dusk-calm.ts",
    "tekst": "const STRIDE = 2;",
    "zamiana": "const STRIDE = 6;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-calm.test.ts"
+   ]
   },
   {
    "nazwa": "mrok pod dachem",
    "plik": "packages/engine/src/renderer/screen-fx.ts",
    "tekst": "this.skyHaze.inside ? 1 : this.indoorFade.value",
    "zamiana": "0",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
   },
   {
    "nazwa": "zabytki bez znaku",
    "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
    "tekst": "e.landmark, dusk)",
    "zamiana": "e.landmark)",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/monument-light.test.ts"
+   ]
   },
   {
    "nazwa": "znak także bez próby",
    "plik": "packages/engine/src/renderer/mapcity/landmarks/monument-light.ts",
    "tekst": "if (!f.lit) return;",
    "zamiana": "",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/monument-light.test.ts"
+   ]
   },
   {
    "nazwa": "znak na całej siatce",
    "plik": "packages/engine/src/renderer/mapcity/landmarks/monument-light.ts",
    "tekst": "2 * from + 1",
    "zamiana": "1",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/monument-light.test.ts"
+   ]
   },
   {
    "nazwa": "dach: krok w dół",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "const STRIDE = 0.1;",
    "zamiana": "const STRIDE = 0.05;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "dach: krok w górę",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "const STRIDE = 0.1;",
    "zamiana": "const STRIDE = 0.3;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "dach: próg drzwi w dół",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "const KEEP = 0.3;",
    "zamiana": "const KEEP = 0.15;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "dach: próg drzwi w górę",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "const KEEP = 0.3;",
    "zamiana": "const KEEP = 0.9;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "dach: pod ziemią w dół",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "const BURIED = 0.5;",
    "zamiana": "const BURIED = 0.25;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "dach: pod ziemią w górę",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "const BURIED = 0.5;",
    "zamiana": "const BURIED = 1.5;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "mrok w klinice",
    "plik": "packages/engine/src/renderer/dusk-roof.ts",
    "tekst": "this.room !== null || ",
    "zamiana": "",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-roof.test.ts"
+   ]
   },
   {
    "nazwa": "drzwi: znak bez mroku",
    "plik": "packages/engine/src/renderer/mapcity/door-light.ts",
    "tekst": "if (!lit) return;",
    "zamiana": "",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/door-light.test.ts"
+   ]
   },
   {
    "nazwa": "drzwi: znak na szybie i lampce",
    "plik": "packages/engine/src/renderer/mapcity/door-light.ts",
    "tekst": "if (sink.colors[i] === 1) ",
    "zamiana": "",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/door-light.test.ts"
+   ]
   },
   {
    "nazwa": "drzwi: znak na wszystkim przed nimi",
    "plik": "packages/engine/src/renderer/mapcity/door-light.ts",
    "tekst": "const from = sink.vertexCount;",
    "zamiana": "const from = 0;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/door-light.test.ts"
+   ]
   },
   {
    "nazwa": "drzwi: znak w dół",
    "plik": "packages/engine/src/npr/dusk-look.ts",
    "tekst": "export const DOOR_MARK = 0.9;",
    "zamiana": "export const DOOR_MARK = 0.68;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
   },
   {
    "nazwa": "drzwi: znak w górę",
    "plik": "packages/engine/src/npr/dusk-look.ts",
    "tekst": "export const DOOR_MARK = 0.9;",
    "zamiana": "export const DOOR_MARK = 0.99;",
-   "oczekiwanie": "pada"
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
   },
   {
    "nazwa": "drzwi: bez światła w shaderze",
    "plik": "packages/engine/src/npr/dusk-look.ts",
-   "tekst": "    monument = duskDoor(vColor.a);",
-   "zamiana": "    monument = 0.0;",
-   "oczekiwanie": "pada"
+   "tekst": "  float kept = duskDoor(vColor.a);",
+   "zamiana": "  float kept = 0.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska: tylko postacie",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "duskFirm(kept, dist) > 0.0",
+   "zamiana": "fill > 0.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "drzwi jako postać",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "? ${INK_MARK.firm} :",
+   "zamiana": "? ${INK_MARK.figure} :",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak drzwi w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "firm: 0.925",
+   "zamiana": "firm: 0.89",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak drzwi w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "firm: 0.925",
+   "zamiana": "firm: 0.96",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak osoby w dół",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "person: 0.9,",
+   "zamiana": "person: 0.45,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak osoby w górę",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "person: 0.9,",
+   "zamiana": "person: 2.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obrys bez osoby obok",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "    person = max(person, inkPerson(markAt(at)));\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obrys także na zagięciach",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "inkRim.a * line.w * line.y",
+   "zamiana": "inkRim.a * line.w",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obrys bez nocy",
+   "plik": "packages/engine/src/npr/toon-dusk.ts",
+   "tekst": "[c.r, c.g, c.b, this.night]",
+   "zamiana": "[c.r, c.g, c.b, 1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obrys niepodpięty",
+   "plik": "packages/engine/src/npr/painted-ink.ts",
+   "tekst": "    effect.setFloat4(\"inkRim\", ...this.light.rim());\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "obrys w stałej barwie",
+   "plik": "packages/engine/src/npr/toon-dusk.ts",
+   "tekst": "hex(this.district.rim)",
+   "zamiana": "hex(\"#ffffff\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-outline.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kreska zabytku także z bliska",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "return kept * step(${f(L.firm)}, dist);",
+   "zamiana": "return kept;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kontur także na mieście",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "color = fill > 0.0 ? duskRim(",
+   "zamiana": "color = fill >= 0.0 ? duskRim(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kontur dodany dziś zostaje w mroku",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "  if (fill > 0.0) fres *= 1.0 - duskNow.x;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kontur w bieli presetu",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "duskRim(color, rimTint.rgb,",
+   "zamiana": "duskRim(color, rimColor,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odbicie szarzeje z farbą",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "duskCold(color - spec, fogColor) + spec",
+   "zamiana": "duskCold(color, fogColor)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "światło miasta także na postaciach",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "  if (fill <= 0.0) {",
+   "zamiana": "  if (fill <= 9.0) {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach zabytku w farbie",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);",
+   "zamiana": "albedo = duskPaint(albedo);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyby dnia bez warunku glow",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "glass.rgb *= duskGlass(facadeGlow);",
+   "zamiana": "glass.rgb *= duskGlass(0.0);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "woda widzi niebo z łuną",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "vec3 seen = duskMirrored(textureCube(envSampler, r).rgb);",
+   "zamiana": "vec3 seen = textureCube(envSampler, r).rgb;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "woda jak dziś",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "vec3 env = duskMirror(wetReflection(seen), seen, rimTint.rgb);",
+   "zamiana": "vec3 env = wetReflection(seen);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi lamp jak dziś",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": " * wetness * duskStreaks();",
+   "zamiana": " * wetness;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pokoje bez zasłon i migotu",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "  else light *= homeDim(c, row, seed, dist);",
+   "zamiana": "  else light *= 1.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kościół: mniej okien",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (church < 0.5) share *=",
+   "zamiana": "if (church < 2.5) share *=",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kościół: migot",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "if (church < 0.5) litCol *= homeDim",
+   "zamiana": "if (church < 2.5) litCol *= homeDim",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mniej błysków niepodpięte",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "this.deps.materials.dusk.setReduceFlashes(on);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła dnia niepodpięta",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "dusk.on ? duskRig(hazy, dusk.day) : hazy",
+   "zamiana": "hazy",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon dzielnicy niepodpięty",
+   "plik": "packages/engine/src/renderer/screen-fx.ts",
+   "tekst": "dusk.district = p;",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon na szyldach niepodpięty",
+   "plik": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "tekst": "this.deps.materials.dusk.applyNeon(this.signs.material);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon na wieżach niepodpięty",
+   "plik": "packages/engine/src/renderer/mapcity/skyline.ts",
+   "tekst": "this.dusk?.applyNeon(m);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon paleta bez mieszania",
+   "plik": "packages/engine/src/npr/district-palette.ts",
+   "tekst": "mixHex(a.neon[0], b.neon[0], k)",
+   "zamiana": "a.neon[0]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon paleta bez mieszania, drugi",
+   "plik": "packages/engine/src/npr/district-palette.ts",
+   "tekst": "mixHex(a.neon[1], b.neon[1], k)",
+   "zamiana": "a.neon[1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon siła na szyldach bez",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "  a *= neonGain;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon barwa na szyldach bez",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "    col = districtNeon(col);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "smugi neonu jak dziś",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "${DUSK_NEON_STREAK_GLSL}  }",
+   "zamiana": "  }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon barwa na wieżach bez",
+   "plik": "packages/engine/src/renderer/mapcity/skyline-shader.ts",
+   "tekst": "  glow = districtNeon(glow);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła u stóp wież bez",
+   "plik": "packages/engine/src/renderer/mapcity/skyline-shader.ts",
+   "tekst": "${DUSK_MIST_GLSL}  float mist",
+   "zamiana": "  float mist",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niebo bez mroku o godzinie",
+   "plik": "packages/engine/src/renderer/atmosphere.ts",
+   "tekst": "if (this.dusk) this.sky?.setFloat(\"duskNow\", 1 - t);",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "chmury jak dziś",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "  clouds *= mix(1.0, ${f(L.sky.cloud)}, duskNow);\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/dusk-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "neon: siła nocą także w dzień",
+   "plik": "packages/engine/src/npr/toon-dusk.ts",
+   "tekst": "(DUSK_LOOK.neon.gain - 1) * this.night",
+   "zamiana": "(DUSK_LOOK.neon.gain - 1)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek z bliska bez znaku",
+   "plik": "packages/engine/src/renderer/mapcity/cell-plan.ts",
+   "tekst": "monumentLit(sink, f, () => {",
+   "zamiana": "monumentLit(sink, { lit: false }, () => {",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/monument-light.test.ts"
+   ]
   }
  ]
 }
