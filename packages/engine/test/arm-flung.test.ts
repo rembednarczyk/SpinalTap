@@ -39,6 +39,17 @@ describe("arms flung out", () => {
     }
     scene.leave(d);
   });
+
+  // The clip of a fall takes over within three frames: which way the pose itself takes them shows at the take-off.
+  it.each([["mei", 57, 34], ["kaito", 58, 27.5]] as const)("%s taking off: the arms open at once, by %i and %i degrees (G-2093)", async (who, left, right) => {
+    const d = await scene.dressed(who);
+    scene.go(d, {}, 32);
+    scene.go(d, { with: { air: 7 } }, 1);
+    const { out } = scene.watch(d, { with: { air: 6.333 } }, 1);
+    expect(out[0]).toBeGreaterThan(left);
+    expect(out[1]).toBeGreaterThan(right);
+    scene.leave(d);
+  });
 });
 
 describe("from the phone into a walk (G-2096)", () => {
