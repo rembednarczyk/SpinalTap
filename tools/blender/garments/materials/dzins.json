@@ -1,0 +1,16 @@
+{
+  "klucz": "dzins",
+  "opis": "Dżins spodni roboczych: ciężki, trzyma kształt nogawki.",
+  "grubosc_mm": 0.9,
+  "ciezar_g_m2": 450,
+  "zgiecie_uNm": 90,
+  "tarcie": 0.5,
+  "luz_mm": 20,
+  "luz_w_ruchu_mm": 24,
+  "brzeg_mm": {
+    "wszyty": 1.5,
+    "złożony": 3,
+    "podwinięty": 4
+  },
+  "zrodlo": "luz i brzeg wszyty: spodnie z E3e; reszta: typowe wartości tkaniny, propozycja E3f"
+}

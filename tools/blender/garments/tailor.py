@@ -8,6 +8,7 @@ import copy
 
 import numpy as np
 
+import gcard
 import pieces
 from apron import apron
 from panels import Element, cut_out, four, lent, loops, placed, rims, sewn, split
@@ -330,13 +331,12 @@ def belt(who, name, role, wide, thick, pod):
     return Element(name, role, p, nn, four(pod.under(p)[2]), t, np.repeat([0, .001, wide / 2, .001, .02, .02], m))
 
 
-def dress(who, garment, elements, card, worn):
-    """{name: Element} of a garment sewn on the body; `elements`: {key: the library's card}, `worn`: the elements of the layers under it."""
+def dress(who, garment, elements, materials, card, worn):
+    """{name: Element} of a garment sewn on the body; `elements`, `materials`: {key: the library's card}, `worn`: the elements of the layers under it."""
     build = []
     for entry in garment['elementy']:
-        base = elements[entry['element']]
-        over = {k: v for k, v in entry.items() if k in ('luz_mm', 'grubosc_mm', 'rola', 'material')}
-        build.append((entry, {**base, **over, 'kroj': {**base['kroj'], **entry.get('kroj', {}), **card.get('kroj', {}).get(garment['klucz'] + '.' + entry['id'], {})}}))
+        base = gcard.sewn(entry, garment, elements, materials)
+        build.append((entry, {**base, 'kroj': {**base['kroj'], **entry.get('kroj', {}), **card.get('kroj', {}).get(garment['klucz'] + '.' + entry['id'], {})}}))
     kinds = {e['rodzaj'] for _, e in build}
     if 'kolnierz' in kinds:
         made = shirt(who, {**garment['kroj'], 'kolnierz': next(e['kroj'] for _, e in build if e['rodzaj'] == 'kolnierz')}, build)

@@ -4,8 +4,6 @@
   "czesc": "nogi",
   "rodzaj": "nogawki",
   "kroj": {},
-  "luz_mm": 20,
-  "grubosc_mm": 1.5,
   "brzeg": "wszyty",
   "szew": {
     "rodzaj": "stebnowany",

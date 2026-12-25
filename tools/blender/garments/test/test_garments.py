@@ -37,7 +37,7 @@ NEAR = {'dekolt': (('J_Bip_C_Neck', 0, .16), (10, 35, 60), 120), 'mankiet': (('J
 # 25 cm down the sleeve, whose lining shows instead; the rest under 70), with a third of the margin 243 and 1361
 SEAM_CM = .001
 LINING_CM2, LINING_HALF = 3.7, 2.4  # the trousers' inner side seen in a gap at their fork in a crouch: of any figure, and of half of them
-SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 2.8, with three times the room in `apron.SWAY` 5.4
+SKIRT_CM = 3.8  # how far an apron's skirt hangs off the thighs at rest, half of its points: measured 2.8, with three times the room in the canvas card 5.4
 PLACED = {'kieszen': .985, 'listwa': .985, 'guziki': .9, 'klamra': .9, 'przod': .975}  # the least share of its own outline an element is seen in before
 # the cloth meant to lie under it: measured .993, .997, .908, .963 and .983, the apron's sheet with its straps sewn on; with a strap 1 cm before it .974
 BELT, ROUND = .85, range(0, 360, 45)  # the same of the belt from every side: measured .909 to .986, with the shirt 4 mm before it instead of 7 behind .753, 6 mm before it .28

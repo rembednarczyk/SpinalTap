@@ -4,8 +4,6 @@
   "czesc": "tulow",
   "rodzaj": "panel",
   "kroj": {},
-  "luz_mm": 12,
-  "grubosc_mm": 1.5,
   "brzeg": "wszyty",
   "szew": {
     "rodzaj": "stebnowany",

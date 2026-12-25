@@ -3,6 +3,7 @@
   "nazwa": "Proste spodnie z paskiem",
   "miejsce": "nogi",
   "warstwa": 20,
+  "tkanina": "dzins",
   "kroj": {},
   "elementy": [
     {
@@ -18,7 +19,8 @@
         "szerokosc_mm": 34
       },
       "rola": "skora_paska",
-      "material": "Bottoms"
+      "material": "Bottoms",
+      "tkanina": "skora"
     },
     {
       "id": "klamra",

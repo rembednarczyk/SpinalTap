@@ -3,6 +3,7 @@
   "nazwa": "Fartuch warsztatowy na szelkach",
   "miejsce": "tors",
   "warstwa": 30,
+  "tkanina": "plotno",
   "kroj": {
     "wymiary_z_karty": "fartuch_mm"
   },
@@ -14,9 +15,8 @@
       "kroj": {
         "talia_mm": 1010
       },
-      "luz_mm": 9,
-      "grubosc_mm": 5,
-      "rola": "fartuch"
+      "rola": "fartuch",
+      "brzeg": "podwinięty"
     },
     {
       "id": "kieszen",
@@ -33,8 +33,6 @@
         ],
         "sciecie_mm": 0
       },
-      "luz_mm": 3,
-      "grubosc_mm": 5,
       "rola": "fartuch"
     },
     {

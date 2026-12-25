@@ -16,17 +16,16 @@ UNDER_SHEET = .0015  # metres the turned-in hem's inner edge lies behind the she
 BIB, RING = (16, 13), .012  # rows and columns of the sheet's net, and metres from its edge to the ring of points inside it: the seams are drawn between the two
 APRON_ACROSS, THIGH_FROM = .10, .07  # metres each side of the middle over which the skirt passes from one thigh to the other, and from the middle to where a thigh's own cloth is asked
 SOFT = 6  # rounds the skirt's weights are evened
-SWAY = .014  # metres the skirt is learnt to keep off the trousers
 
 
 def apron(who, card, build, worn):
     """The apron's elements over the garments `worn` = [Element]."""
-    pod, made = pieces.Pod([e for e in worn if not e.name.startswith(('rekaw', 'mankiet'))]), {}
+    pod, made = pieces.Pod(lying_under(worn)), {}
     for entry, element in build:
         name, role, kind = entry['id'], entry.get('rola', element['rola']), entry.get('rodzaj', element['rodzaj'])
         k = {**element['kroj'], 'grubosc_mm': element['grubosc_mm'], 'luz_mm': element['luz_mm']}
         if kind == 'fartuch':
-            sheet = made[name] = bib(who, name, role, card, k, pod)
+            sheet = made[name] = bib(who, name, role, card, k, pod, element['tkanina'])
             top, waist = sheet.p[:, 1].max(), k['talia_mm'] / 1000
         elif kind == 'kieszen':
             made[name] = pieces.on_net(name, role, sheet, *BIB, k)
@@ -46,6 +45,11 @@ def apron(who, card, build, worn):
     return made
 
 
+def lying_under(worn):
+    """The elements of the garments `worn` an apron hangs over."""
+    return [e for e in worn if not e.name.startswith(('rekaw', 'mankiet'))]
+
+
 def soft_tack(role, x, y, sheet):
     """A strap's stitched end on the sheet at the waist, where it folds in a seat: the square bends with it, a stiff one was half sunk."""
     half = pieces.TACK_HALF
@@ -56,18 +60,18 @@ def strap_x(card, k, side):
     return (1 if side == 'R' else -1) * (card['fartuch_mm'][0][1] - k['szerokosc_mm'] * .7) / 1000
 
 
-def bib(who, name, role, card, k, pod):
-    """The apron's sheet: bib and skirt in one, falling from the chest and the belly, `grubosc_mm` thick all round."""
+def laid(who, card, k, pod):
+    """(points, triangles, weights, how free each point hangs) of the apron's sheet before it learns to move: bib and skirt in one, falling from the chest and the belly."""
     outline = np.array(card['fartuch_mm'], float) / 1000
     outline = outline[np.argsort(outline[:, 0])]
-    high, low, thick, room = outline[-1, 0], outline[0, 0], k['grubosc_mm'] / 1000, k['luz_mm'] / 1000
+    high, low, room = outline[-1, 0], outline[0, 0], k['luz_mm'] / 1000
     cloth = Obrys(pod.p, pod.t, low - .01, high + .005, None, lambda y, _: room, lambda way: .05 + 0 * way, lambda way: ss(.2, .7, -np.cos(way)))
     rows, cols = BIB
     lap = np.linspace(who.belt + .03, who.s.at['UpperLeg'][1] - .11, 8)  # rows lie closest where the lap folds the sheet
     ys = np.concatenate([[high], np.linspace(high - RING, lap[0], 4)[:-1], lap[:-1], np.linspace(lap[-1], low + RING, rows - 12), [low]])
     u = np.linspace(-1, 1, cols - 2)
     fine = np.linspace(0, 1.9, 96)  # radians round from the front
-    front, back = [], []
+    front = []
     for y in ys:
         half = np.interp(y, *outline.T)
         q = cloth.on(np.pi - fine, np.full(96, y))
@@ -77,9 +81,21 @@ def bib(who, name, role, card, k, pod):
         front.append(cloth.on(np.pi + way, np.full(cols, y)))
     p = np.concatenate(front)
     t = pieces.outward(p, pieces.corners_open(rows, cols), np.tile([0, 0, -1.0], (len(p), 1)))
-    w = hung_weights(who, p, t, pod)
-    free, rest = ss(who.belt - .01, who.belt - .07, p[:, 1]), p
-    p, w = drape.learnt(p, t, w, free, (who.legs, who.legs_t, who.cut.trousers_w), who.s.at, who.names, SWAY, np.arange(rows * cols).reshape(rows, cols)[:, ::-1].ravel())
+    return p, t, hung_weights(who, p, t, pod), ss(who.belt - .01, who.belt - .07, p[:, 1])
+
+
+def taught(who, sheet, cloth_card):
+    """(points, weights) of the sheet `laid` once it has learnt to move as its material does."""
+    p, t, w, free = sheet
+    fellow = np.arange(face()).reshape(BIB)[:, ::-1].ravel()
+    return drape.learnt(p, t, w, free, (who.legs, who.legs_t, who.cut.trousers_w), who.s.at, who.names, cloth_card['luz_w_ruchu_mm'] / 1000, drape.sukno(cloth_card), fellow)
+
+
+def bib(who, name, role, card, k, pod, cloth_card):
+    """The apron's sheet, hemmed `grubosc_mm` thick all round; `cloth_card`: its material."""
+    (rows, cols), thick, sheet = BIB, k['grubosc_mm'] / 1000, laid(who, card, k, pod)
+    rest, t = sheet[:2]
+    p, w = taught(who, sheet, cloth_card)
     p, w = ringed(p, rest, rows, cols), ringed(w, rest, rows, cols)
     n = placed(p, t)
     walk = [*range(cols), *range(2 * cols - 1, rows * cols, cols), *range(rows * cols - 2, (rows - 1) * cols - 1, -1), *range((rows - 2) * cols, 0, -cols)]

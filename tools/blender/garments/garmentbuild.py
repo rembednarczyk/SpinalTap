@@ -28,8 +28,8 @@ def asked(argv):
     args.add_argument('--polaczone', action='store_true')
     args.add_argument('--bez-wyciec', action='store_true')
     a = args.parse_args(argv)
-    card, elements, garments = karta.wczytaj(a.card), gcard.read('elements'), gcard.read('garments')
-    faults = gcard.faults(elements, garments) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
+    card, elements, garments, a.materials = karta.wczytaj(a.card), gcard.read('elements'), gcard.read('garments'), gcard.read('materials')
+    faults = gcard.faults(elements, garments, a.materials) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
     names = a.ubrania.split(',')
     faults += [f'ubrania {k} nie ma w bibliotece' for k in names if k not in garments]
     if not faults:
@@ -166,12 +166,12 @@ def accessor(blob, glb, x, width):
     return len(glb.json['accessors']) - 1
 
 
-def dressed(card, garments, elements, base=None, whole=False, one=False):
+def dressed(card, garments, elements, materials, base=None, whole=False, one=False):
     """(the file's bytes, the report) of the body in the garments, from the skin outwards."""
     glb, body, who = figure(card, base)
     sewn, worn = [], []
     for g in garments:
-        made = tailor.dress(who, g, elements, who.card, worn)
+        made = tailor.dress(who, g, elements, materials, who.card, worn)
         sewn.append((g, made))
         worn += made.values()
     layers.shaded(sewn)
@@ -215,7 +215,7 @@ def dressed(card, garments, elements, base=None, whole=False, one=False):
 
 def main(a, card, elements):
     try:
-        data, said = dressed(card, a.garments, elements, a.baza, a.bez_wyciec, a.polaczone)
+        data, said = dressed(card, a.garments, elements, a.materials, a.baza, a.bez_wyciec, a.polaczone)
     except ValueError as fault:
         print(f'{a.card}: {fault}')
         return 1
