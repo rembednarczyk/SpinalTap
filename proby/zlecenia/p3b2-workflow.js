@@ -12,7 +12,7 @@ let r = await build(1, '')
 let [o, k] = await parallel([() => obraz(1, r, `UWAGA: o 12:37 kontener uruchomił się ponownie i przerwał poprzednie podejście do tego samego zadania. Pliki na dysku zostały, procesy nie. Nie rób od nowa tego, co jest gotowe. Jedna przeglądarka naraz, także gdy porównujesz dwie wersje (dwie serie równolegle mogły zabić maszynę); na dysku jest 4,7 GB. W ${S}/pm/p3b2-ocena są gotowe dist-przed, dist-po i skrypty zdjęć; kadrów jeszcze nie ma. Weź najwyżej ok. 25 kadrów na wersję, najważniejsze najpierw.`), () => kod(1, r, `UWAGA: o 12:37 kontener uruchomił się ponownie i przerwał poprzednie podejście do tego samego zadania. Pliki na dysku zostały, procesy nie. Nie rób od nowa tego, co jest gotowe. Jedna przeglądarka naraz, także gdy porównujesz dwie wersje (dwie serie równolegle mogły zabić maszynę); na dysku jest 4,7 GB. Zaczęte pliki są w ${S}/v-p3b2, worktree v-p3b2 i v-p3b2-przed w /home/user/SpinalTap/.claude/worktrees.`)])
 const hist = [{ o, k }]
 for (let i = 2; i <= 3 && zle(o, k); i++) {
-  r = await build(i, `Praca już istnieje; popraw ją według ocen, zaczynając od najniższych. Obraz: ${JSON.stringify(o)}. Kod: ${JSON.stringify(k)}.`)
+  r = await build(i, `Praca już istnieje; popraw ją według ocen i sekcji „Decyzje orkiestratora po pierwszej ocenie” na końcu briefu, zaczynając od najniższych. Kadry oceny: ${S}/pm/p3b2-ocena/arkusz-1.png i arkusz-2.png. Jedna przeglądarka naraz. Obraz: ${JSON.stringify(o)}. Kod: ${JSON.stringify(k)}.`)
   const ex = `To kolejna ocena po poprawkach; poprzednie uwagi: ${JSON.stringify({ o, k })}. Oceniaj od nowa.`
   ;[o, k] = await parallel([() => obraz(i, r, ex), () => kod(i, r, ex)])
   hist.push({ o, k })

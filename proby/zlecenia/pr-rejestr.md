@@ -1,7 +1,6 @@
-Dwa nowe wpisy rejestru glitchy:
+Rejestr i dokumentacja: trzeci pomiar z telefonu w ADR-0079 (po etapach odchudzania 1–4), wynik w planie odchudzania miasta, wpisy G-2103 (co trzyma klatkę na telefonie) i G-2104 (ręce za daleko od ciała, uwaga użytkownika).
 
-- G-2101: plama światła lampy na Wodopojnej (466, 232) ucięta prostą krawędzią w poprzek ulicy.
-- G-2102: auto rzucone przez Seki po długim zwolnieniu czasu jedzie dalej niż bez zwolnienia, na później (ADR-0136 etap 5), z listą brakujących testów.
+Tylko dokumentacja, bez zmian w grze.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

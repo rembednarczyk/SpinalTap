@@ -23,3 +23,6 @@ P3b-2 (mapcity/superstructure, canyon-signs, toon-rooms) idzie równolegle: tych
 
 ## Oddanie
 S/pm/p1d/{farba,swiatlo}/ark.png i raport.md, PR: S/pr-p1d-1.md i S/pr-p1d-2.md bez nagłówka z tytułem, pliki w changelog.d. Mało dysku: po zdjęciach usuń swój dist.
+
+## Dopisek do P1d-2 (25.12, porównanie pokazane użytkownikowi)
+W kadrze deptaka mrok zabiera ścianom barwę: w szkicu „mrok 1” kamienice na piętrach 1-3 są wyraźnie fioletowe od neonów, w grze z mrokiem szare. Światło neonów ma oddać tę barwę. Mierz medianę jasności i nasycenia ścian pięter 1-3 w kadrach kliniki i deptaka wobec szkicu (`S/wizja/shots/mrok/ark-mrok.png`); arkusz: bez mroku, mrok, mrok ze światłem neonów, szkic (wzór układu: `S/pm/mrok/z-i-bez-*.png`). Jeżeli po tym ściany nadal są ciemniejsze niż w szkicu, zaproponuj wartość `DUSK_LOOK.light.high`, nie zmieniaj jej po cichu. Dotyczy tylko P1d-2, nie P1d-1.

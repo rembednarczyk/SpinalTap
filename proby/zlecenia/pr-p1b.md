@@ -1,4 +1,4 @@
-Mrok dla kierunku „pełna moc”: ulica i partery jak na szkicu „mrok 1”, piętra, dachy i niebo jak na „mrok 2”. Całość jest za `?look=mrok` i w `?look=full`. Bez parametru gra się nie zmienia.
+Mrok dla kierunku „pełna moc”: ulica i partery jak na szkicu „mrok 1”, piętra, dachy i niebo jak na „mrok 2”. Całość jest za `?look=mrok` i w `?look=full`. Bez parametru gra się nie zmienia. Użytkownik obejrzał kadry z mrokiem i bez (25.12) i zostawił mrok; domyślny będzie dopiero, gdy światło neonów (P1d-2) odda ścianom barwę ze szkicu.
 
 ## Co widać
 - **Noc:** światło tworzy wyspy tam, gdzie są lampy i witryny. Ulica zachowuje 0,78 światła nieba, piętra i dachy ok. 0,3. Pastelowe elewacje schodzą do średniego tonu z odcieniem dzielnicy, neony zostają w pełnym kolorze.
@@ -32,6 +32,7 @@ Arkusze (przed, po, wzór) i pełne tabele: `pm/mrok/raport.md` w katalogu roboc
 
 ## Czego nie spełnia
 - **Wyspy światła na każdej ulicy** (wymóg zamiast progu 8–12%, powód w ADR-0143): widoczne w kadrach ulic poza blokami, gdzie plama lampy na ziemi jest bardzo słaba.
+- **Barwa ścian** na deptaku jest bardziej szara niż w szkicu „mrok 1”; oddaje ją etap P1d-2.
 - **Cień** ulic bloków i widoków z dachów jest ciemniejszy niż 65%, bo niebo zeszło do poziomu wzoru.
 - Hełm mierzony razem z domem z pierwszego planu daje −21%: gzyms i ściana sąsiada trzymają cienką kreskę z P1.
 
@@ -40,6 +41,8 @@ Arkusze (przed, po, wzór) i pełne tabele: `pm/mrok/raport.md` w katalogu roboc
 - Druga niezależna kontrola obejrzała kadry i przyjęła obraz; po niej doszły tylko testy, kod wyglądu jest ten sam.
 - `pnpm gates`: wszystkie lokalne bramki zielone, złoty hash bez zmian. Pełne testy pakietów robi CI.
 - `e2e/npr-perf.spec.ts`: 17 z 17 za pierwszym razem (load 3,9 → 5,7). Migawki NPR bez parametru bez zmian, budżety scen w limicie.
+
+- Po drugiej kontroli doszły tylko testy (kod wyglądu bez zmian): obrzeże ścian i awaryjne lampy z daleka, a z własnego przeglądu 21 podpięć w shaderze dziewięć dalszych. Każda z tych mutacji pada, lista w `docs/mutacje/adr0143-p1b-podpiecie.json`.
 
 ## Nie sprawdzone
 - Prawdziwy telefon i niska jakość na urządzeniu. Czas klatki po poprawce kreski (do ośmiu próbek tekstury więcej na piksel postaci, drzwi i dalekich zabytków).

@@ -1,10 +1,17 @@
-# Paczka rąk po G-2011: G-1399, G-2092, G-2093, G-2094, G-2095, G-2096, G-2097, G-2098
+# Paczka rąk po G-2011: G-2104, G-1399, G-2092, G-2093, G-2094, G-2095, G-2096, G-2097, G-2098
 Zasady: S/brief-rules.md, gdzie S = /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad. Wpisy: `python3 -I tools/rejestry/rej.py show G-NNNN` w /home/user/SpinalTap/.claude/worktrees/rejestr-1374 (tylko odczyt, rejestru nie edytuj).
 Worktree: /home/user/SpinalTap/.claude/worktrees/rece, gałąź fix/rece-w-ciele, załóż z fix/g2011-dlonie (PR #2080 jest w CI; tam jest arm-room.ts i przyrząd packages/engine/test/arm-clearance.ts). Najpierw `pnpm install --offline --frozen-lockfile`. Gdy #2080 wejdzie do main (squash), scal origin/main przed bramkami; przy konflikcie w plikach z #2080 bierz stronę main i nałóż własną zmianę.
 
 ## Cel
 Ręka, która niczego nie dotyka celowo, nie wchodzi w ciało ani ubranie w żadnej z poz poniżej, a ruch dalej jest naturalny. Osobny commit i test na każdy glitch, najpierw test, który pada.
-1. **G-1399 torba i skrzynia** (najważniejsze, widoczne z 3 m): torba wisi z dłoni (uchwyt w palcach, także Kaito i Kurosawa), obok nogi, bez przechodzenia przez spódnicę i nogi w staniu i w chodzie; dłoń poza ubraniem. Skrzynia poziomo, dłonie na jej bokach, nogi jej nie przebijają. `activity-props.ts` (`holdLoad`), `activity-poses.ts`, `clips/activity-clips.ts` (`layCarryClip`). Osiem postaci obsady; ręka z parasolem dalej go trzyma.
+0. **G-2104 ręce za daleko od ciała** (najważniejsze, uwaga użytkownika z gry, 25.12). G-2011 usunął przenikanie jednym kątem na cały krok, z najgorszego miejsca zamachu i z 5 cm zapasu: 17-21° w staniu i chodzie w spódnicy, 22° w biegu. Teraz ręka ma wisieć swobodnie przy ciele:
+   - kąt zależny od miejsca w kroku (tyle, ile trzeba tu i teraz, płynnie), w staniu osobny, najmniejszy;
+   - ramię odchylone mało, a przedramię i nadgarstek wracają w stronę uda, z lekkim zgięciem łokcia, jak u człowieka; dłoń może być lekko przed biodrem, gdzie ciało jest węższe;
+   - cel: dłoń 0 mm w ubraniu, średnio najwyżej 3 cm od niego w staniu i chodzie, w najdalszym miejscu kroku najwyżej 6 cm; ramię w staniu do ok. 10°, a gdy szeroka spódnica na to nie pozwala, podaj postać, liczbę i powód. Lekkie dotknięcie luźnej tkaniny do 5 mm jest lepsze niż ręka odstawiona o dłoń;
+   - to samo w `idle`, rozmowie i dalekim tłumie, żeby postać nie zmieniała sylwetki z odległością;
+   - progi NEAR, STILL, STILL_HOODIE w arm-room.test.ts zaostrz do nowych wartości; to jedyne miejsce, gdzie liczby z G-2011 się zmieniają.
+   Arkusz S/pm/rece2/rece-przy-ciele.png dla użytkownika: przed G-2011, dziś, po; Seki, Mei, Hana, Ume, Tetsu, Kaito, Kurosawa; stanie, chód, bieg; przód i tył z 3 m.
+1. **G-1399 torba i skrzynia** (widoczne z 3 m): torba wisi z dłoni (uchwyt w palcach, także Kaito i Kurosawa), obok nogi, bez przechodzenia przez spódnicę i nogi w staniu i w chodzie; dłoń poza ubraniem. Skrzynia poziomo, dłonie na jej bokach, nogi jej nie przebijają. `activity-props.ts` (`holdLoad`), `activity-poses.ts`, `clips/activity-clips.ts` (`layCarryClip`). Osiem postaci obsady; ręka z parasolem dalej go trzyma.
 2. **G-2092 ogłuszenie** i **G-2093 skok:** odwrócony znak. Sprawdź przy tym wszystkie pozostałe wpisy `z` ramion w character-poses.ts, character-animation.ts, melee-poses.ts, activity-poses.ts i crowd-pose.ts: tabela plik, wartość, kierunek, czy zgodny z komentarzem. Ten sam błąd wyszedł już cztery razy, więc zaproponuj zabezpieczenie (np. jedna funkcja „na zewnątrz o kąt” dla obu rąk zamiast ręcznych znaków) i wprowadź je tam, gdzie to mała zmiana.
 3. **G-2097** ranny w staniu i chodzie, chód w kucki, krok w bok, obrót, siad, palenie, tablet, picie, skrzynka: dłoń 0 mm, przedramię do 5 mm po dociśnięciu luźnego rękawa. Ręka przyciśnięta do rany albo leżąca na kolanach dotyka celowo: granica do 10 mm. Czego się nie da bez brzydkiej pozy, zostaw z liczbą i obrazem.
 4. **G-2096** telefon do chodu: skok dłoni najwyżej jak w zwykłym chodzie, przedramię poza tułowiem.
@@ -13,7 +20,7 @@ Ręka, która niczego nie dotyka celowo, nie wchodzi w ciało ani ubranie w żad
 7. **G-2098** ubranie założone w grze: kąt przeliczany raz po przebraniu, nie w klatce; wszystkie kurtki ze sklepu.
 
 ## Warunki
-- Bez zmian w chodzie, truchcie, staniu i `idle` z G-2011 (te same liczby), w symulacji, hashach i zapisie. Skoki nadgarstka w klatce nigdzie nie rosną; samego G-2070 nie naprawiaj.
+- Chód, trucht, stanie i `idle` zmieniają się tylko według punktu 0; przenikanie dłoni zostaje 0 mm. Bez zmian w symulacji, hashach i zapisie. Plików pomocniczych zz-* i zz-src-base z commitu wip nie zostawiaj w PR. Skoki nadgarstka w klatce nigdzie nie rosną; samego G-2070 nie naprawiaj.
 - Koszt pozowania najwyżej +2% (mediana z par, w Node).
 - Każdy próg w obie strony (także: dłoń nie za daleko od ciała), obie ręce osobno, mutacje docs/mutacje/rece-w-ciele.json. Kontrole G-2011 trzy razy znalazły próg pilnowany tylko z jednej strony albo tylko dla jednej ręki: sprawdź to sam przed oddaniem.
 - Arkusz przed i po w S/pm/rece2/: torba, skrzynia, ogłuszenie, skok, ranny, siad, palenie, sprint z przodu; po 8 postaci tam, gdzie poza ich dotyczy, z 3 m. Obejrzyj go.

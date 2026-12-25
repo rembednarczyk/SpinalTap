@@ -32,3 +32,13 @@ P1b (mrok) zmienia toon-city, dusk-* i światło: startujesz z jego gałęzi, wi
 
 ## Oddanie
 Arkusz S/pm/p3b2/ark.png: wzór | przed | po, te same kadry; arkusz kurtyn osobno; raport.md. PR: S/pr-p3b2.md bez nagłówka z tytułem, plik w changelog.d. Na dysku jest mało miejsca: po zdjęciach usuń swój dist.
+
+## Decyzje orkiestratora po pierwszej ocenie (25.12, 14:15)
+Mają pierwszeństwo przed starszym tekstem briefu. Użytkownik chce poziomu wzoru, więc przy sporze briefu ze wzorem rację ma wzór.
+1. **Barwy kurtyn:** cztery barwy wizji (#00e5ff, #b46cff, #ff2e88, #39ff8a) na przemian, bez powtórzeń w jednej kurtynie, nie mniej niż trzy różne. Udział barwy dzielnicy dla prętów ok. 0,25, własna stała kurtyny; `DUSK_LOOK.neon.share` dla rurek i szyldów bez zmian.
+2. **Ułożenie kurtyn:** na deptaku po trzy rzędy co 12-13 m, w głębi ulicy zamiast tuż przed skrzyżowaniem, linka na 9,4-9,8 m (wspornik albo maszt na niższym domu). To ma też odsłonić szczyt Fali z 50 m od wschodu. Gdy po tym zostaje zasłonięcie, podaj procent i kadr obok wzoru; zdecyduje użytkownik.
+3. **Mury nadbudów nocą:** jasność 20-28 (mediana 0-255) barwami z karty, tak żeby było widać gzyms, opaskę, słupek i szew. Własną siłą światła nadbudów (ich wierzchołki albo materiał), bez zmiany stałych `DUSK_LOOK` i bez jaśniejszego nieba: niebo i mury kamienic należą do mroku i do P1d. Opaska łuku i ościeże jaśniejsze od muru, parapet najjaśniejszy. Wodociąg i Jarzmo dostają po 2-4 świecące okna albo wizjery, obręcze i szwy.
+4. **Okna:** uwagi oceny 7-13, 17 i 18 (opaska, ościeże, jedna bliska osoba na salę, czyste górne pola oranżerii, rośliny w ok. 20% pól, pięć rzędów po łuku, balustrada z prętem co 0,24 m, słabszy połysk). Budżet wierzchołków bez zmian: gdy nie starcza, najpierw shader, potem skromniejszy szczegół z daleka.
+5. **Migotanie:** pręty cieńsze niż piksel nie mogą migać; szerokość nie mniejsza niż ok. 1 piksel z odpowiednio mniejszym kryciem. Cel: skaczące piksele z 50 m nie częstsze niż przed zmianą (0,204%).
+6. **Kod:** wszystkie trzy uwagi blokujące (oś `wallward` znormalizowana, prześwit na `CellBuilder` z `drawnGround`, test skoku na całym zakresie odległości) i testy na ocalałe mutacje okablowania. Zrób sam przegląd wszystkich podpięć tej zmiany mutacjami, zanim oddasz; w P1b taki przegląd znalazł dziesięć luk, których kontrola nie zdążyła zgłosić.
+7. Poza tym etapem: odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic (P3a-3).
