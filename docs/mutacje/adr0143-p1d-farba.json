@@ -1206,6 +1206,46 @@
    "testy": [
     "packages/engine/test/paint-pass.test.ts"
    ]
+  },
+  {
+   "nazwa": "kabel blisko w dół",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "near: 0.0105",
+   "zamiana": "near: 0.005",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel blisko w górę",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "near: 0.0105",
+   "zamiana": "near: 0.0315",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel w farbie",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "if (${CABLE_GLSL} > 0.5)",
+   "zamiana": "if (${CABLE_GLSL} > 1.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel zdejmuje mocną kreskę",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});",
+   "zamiana": "gl_FragColor.a = ${PAINT_MARK.clean.toFixed(5)};",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
   }
  ]
 }

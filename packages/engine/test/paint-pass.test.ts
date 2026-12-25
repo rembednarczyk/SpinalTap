@@ -5,12 +5,15 @@ import { filmedHex } from "../src/npr/film-curve";
 import { inkLightOf } from "../src/npr/line-art";
 import { PAINT, PAINT_MARK, paintScale } from "../src/npr/paint-look";
 import { KEEP_BLEND, outlineProgram } from "../src/npr/paint-pass";
-import { PAINTED_INK } from "../src/npr/painted-ink";
+import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
 import type { RenderQuality } from "../src/npr/quality";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
 import { MapLook } from "../src/renderer/mapcity/map-look";
 import { TOWER_FRAGMENT } from "../src/renderer/mapcity/skyline-shader";
+import { type Span, planNearCanyon } from "../src/renderer/mapcity/canyon-plan";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
+import { POLE_CABLE } from "../src/renderer/mapcity/utility-poles";
+import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import type { ScreenFx } from "../src/renderer/screen-fx";
 import type { Stage } from "../src/renderer/stage";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -118,6 +121,21 @@ describe("the marks the paint goes by", () => {
     expect(marks.filter((m) => m !== 1).length / marks.length).toBeGreaterThan(0.25);
     expect(marks.filter((m) => m === 1).length / marks.length).toBeGreaterThan(0.25);
     expect(new Set(row([]))).toEqual(new Set([1]));
+  });
+
+  it("keep the cables over the streets out of it, thinner than the brush, and nothing else as dark", () => {
+    const sink = new MeshSink();
+    const span: Span = { a: { x: 0, z: 0 }, b: { x: 0, z: 14 }, along: { x: 1, z: 0 }, base: 0, top: 20, width: 14, seed: 0.37, clutter: 1, main: false };
+    planNearCanyon(sink, [span], true, () => 0);
+    const own = sink.colors.slice(0, 4);
+    const mark = (vColor: readonly number[], defines: readonly string[] = [PAINTED_INK]) => toonPixel({ defines: ["VERTEXCOLOR", ...defines], with: { vColor } })[3];
+    const clean = Number(PAINT_MARK.clean.toFixed(5));
+    expect([mark(own), mark(POLE_CABLE)]).toEqual([clean, clean]);
+    expect(mark(own, [])).toBe(1);
+    // One that lies in the characters' firm line keeps it.
+    expect(toonPixel({ defines: ["VERTEXCOLOR", PAINTED_INK], with: { vColor: own, fill: 0.6 } })[3]).toBe(INK_MARK.figure);
+    // The nearest darks of the city: a shutter, a post, the paint of a dark door.
+    for (const near of ["#1a1a1c", "#111118", "#1a1c22", "#101014"]) expect(mark(hexColor(near)), near).toBe(1);
   });
 
   it("say the same of the far towers, with the paint alone", () => {

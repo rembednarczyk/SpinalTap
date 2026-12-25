@@ -1,3 +1,4 @@
+import { Color3 } from "../babylon";
 import { FILM_GLSL } from "./film-curve";
 import { INK_READ } from "./painted-ink";
 import type { RenderQuality } from "./quality";
@@ -40,6 +41,11 @@ export const PAINT = {
    */
   edge: 660,
 } as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number };
+
+/** The cables over the streets, unpainted as in the vision: their colour, and how near to it a mesh's colour is one (the poles' cables are 0.0096 off). */
+export const CABLE = { color: "#15161b", near: 0.0105 } as const;
+/** 1 for the paint of a cable. */
+export const CABLE_GLSL = /* glsl */ `step(length(vColor.rgb - vec3(${Color3.FromHexString(CABLE.color).asArray().map((x) => x.toFixed(5)).join(", ")})), ${CABLE.near})`;
 
 /** The vision's scale of the brush: 1.4 at 1280 x 720, by the narrow side when the picture stands upright. */
 export const paintScale = (width: number, height: number): number => Math.max(0.55, (Math.min(width, height * 1.4) / 720) * (height > width ? 0.95 : 1));
