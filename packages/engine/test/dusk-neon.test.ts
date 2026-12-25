@@ -86,6 +86,9 @@ describe("the neon's pixels", () => {
     const violet = [0.63, 0.42, 1];
     const at = (gain: number) => Math.max(...tube(violet, [DUSK], { neonGain: gain }).slice(0, 3));
     expect(Math.max(...tube(violet, [DUSK]).slice(0, 3)) / at(1)).toBeCloseTo(DUSK_LOOK.neon.gain, 9);
+    // Brighter than today for the eye to see it, and short of a tube burnt out to white.
+    expect(DUSK_LOOK.neon.gain).toBeGreaterThan(1.2);
+    expect(DUSK_LOOK.neon.gain).toBeLessThan(2);
   });
 
   it("runs down the wet ground further than the lamp over it burns brighter, by night alone", () => {
