@@ -1,4 +1,5 @@
 import { type MapTileEntry, type MapTileId, type MapTileIndex, type MapTileLayer, MAP_TILE_DRAW_RADIUS, MAP_TILE_DRAW_UNLOAD_RADIUS, checkMapTileFormat, mapTileReach, mapTilesWithin } from "@seki/core";
+import { RingMemory } from "./ring-memory";
 import type { LublinTables } from "./tile-slot";
 import type { LublinChunkData, LublinMapChunkData, LublinPropTable } from "./types";
 
@@ -128,6 +129,8 @@ export class MapTileRegistry {
   private gone = 0;
   /** Each tile that left: the count of tiles left once it did, the last time (`keptSince`). */
   private readonly leftAt = new Map<MapTileId, number>();
+  /** The last tiles `wanted`. */
+  private readonly ring = new RingMemory();
 
   /**
    * The registry over `index`, the `map` layer of every tile (`map`), and the content of the tiles
@@ -256,12 +259,15 @@ export class MapTileRegistry {
    * The tiles held round (x, z): what `toEnter` brings in and `toLeave` keeps. Those within the draw radius with the
    * tiles their content reads, the ring `openMapTiles` starts with (`firstMapTiles`), and a tile in that the unload
    * radius holds so (hysteresis, ADR-0115 B3c6d3): hysteresis keeps a tile, it never brings one in. A tile in past the
-   * draw radius is drawn by no ring, so nothing reads its content and the tiles its own row names are not wanted.
+   * draw radius is drawn by no ring, so nothing reads its content and the tiles its own row names are not wanted. The
+   * same list till the point or the tiles in change (`RingMemory`).
    */
-  wanted(x: number, z: number): MapTileId[] {
-    const near = new Set(withContentReach(this.index, mapTilesWithin(this.index, x, z, MAP_TILE_DRAW_RADIUS), this.reach));
-    const kept = new Set(withContentReach(this.index, mapTilesWithin(this.index, x, z, MAP_TILE_DRAW_UNLOAD_RADIUS), this.reach));
-    return this.index.tiles.filter((t) => near.has(t.id) || (this.held.has(t.id) && kept.has(t.id))).map((t) => t.id);
+  wanted(x: number, z: number): readonly MapTileId[] {
+    return this.ring.round(x, z, [this.came + this.gone], () => {
+      const near = new Set(withContentReach(this.index, mapTilesWithin(this.index, x, z, MAP_TILE_DRAW_RADIUS), this.reach));
+      const kept = new Set(withContentReach(this.index, mapTilesWithin(this.index, x, z, MAP_TILE_DRAW_UNLOAD_RADIUS), this.reach));
+      return this.index.tiles.filter((t) => near.has(t.id) || (this.held.has(t.id) && kept.has(t.id))).map((t) => t.id);
+    });
   }
 
   /**

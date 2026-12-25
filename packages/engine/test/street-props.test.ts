@@ -244,6 +244,23 @@ describe("street props in the scene (ADR-0047)", () => {
     expect(props.stats.drawn).toEqual({});
   });
 
+  it("counts the pieces it draws in detail when asked, not in the frame (ADR-0079)", () => {
+    const props = make();
+    props.spawn(1, [item("bench", 10, 10), item("bench", 12, 10), item("tree", 300, 300, 0)], { x: 0, y: 0, z: 0 });
+    props.flush();
+    props.update({ x: 10, y: 2, z: 0 });
+    const { blocks } = props as unknown as { blocks: Map<string, { pieces: Map<number, unknown> }> };
+    let looks = 0;
+    for (const { pieces } of blocks.values()) {
+      const values = pieces.values.bind(pieces);
+      pieces.values = () => (looks++, values());
+    }
+    for (let f = 0; f < 5; f++) props.update({ x: 10, y: 2, z: f });
+    expect(looks).toBe(0);
+    expect(props.stats.drawn).toEqual({ bench: 2 });
+    expect(looks).toBeGreaterThan(0);
+  });
+
   it("bakes the map's barriers into the furniture's blocks, a block of barriers alone into the nearest furnished one (ADR-0077)", () => {
     const props = make();
     props.spawn(1, [item("bench", 300, -100)], { x: 0, y: 0, z: 0 });
