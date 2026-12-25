@@ -884,6 +884,36 @@
    "testy": [
     "packages/engine/test/toon-dusk.test.ts"
    ]
+  },
+  {
+   "nazwa": "poświata okien kitu jako znak drzwi",
+   "plik": "packages/engine/src/npr/dusk-look.ts",
+   "tekst": "defined(VERTEXCOLOR) && !defined(CITYKIT)",
+   "zamiana": "defined(VERTEXCOLOR)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "chłodna szarość bez barwy dzielnicy w main",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "duskCold(color - spec, fogColor)",
+   "zamiana": "duskCold(color - spec, vec3(1.0))",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kontur z daleka jak z bliska w main",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "dot(n, v), dist) :",
+   "zamiana": "dot(n, v), 0.0) :",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/dusk-pixel.test.ts"
+   ]
   }
  ]
 }
