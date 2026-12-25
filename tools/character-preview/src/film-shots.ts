@@ -58,7 +58,7 @@ const AGAIN = "bieg, z przodu";
 /** Every movement from the front, then from the side; the camera frames the clothes, from the chest down. The run once more, the other way round. */
 export const clothShots = (who: readonly Actor[]): FilmShot[] => {
   const shots = MOVES.flatMap(({ name, seconds, doing, low }) =>
-    ([["z przodu", 0], ["z boku", Math.PI / 2]] as const).map(([side, yaw]) => ({
+    ([["z przodu", 0], ["z boku", Math.PI / 2]] as const).map(([side, yaw]): FilmShot => ({
       name: `${name}, ${side}`,
       who,
       apart: 1.05,

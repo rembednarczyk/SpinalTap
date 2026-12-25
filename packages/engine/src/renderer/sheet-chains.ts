@@ -72,6 +72,25 @@ class Skeleton {
   }
 }
 
+/** The time that has passed since the cloth last went on for good, and how the world has turned under the figure in it. */
+class Gathered {
+  seconds = 0;
+  private readonly turned = Matrix.Identity();
+  /** The turn as the columns of a 3 x 3 matrix. */
+  readonly turn = new Float64Array(9);
+
+  add(dt: number, turn: Matrix): void {
+    this.seconds += dt;
+    this.turned.multiplyToRef(turn, this.turned);
+    for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) this.turn[c * 3 + k] = this.turned.m[c * 4 + k]!;
+  }
+
+  clear(): void {
+    this.seconds = 0;
+    Matrix.IdentityToRef(this.turned);
+  }
+}
+
 /** The part of a bone in a point: number, share, the point in the bone's frame. */
 interface Part {
   readonly bone: number;
@@ -106,9 +125,7 @@ export class SheetChains {
   private readonly world = new Matrix();
   private readonly lastWorld = new Matrix();
   private readonly scratch = new Matrix();
-  /** Seconds since the moment the cloth went on for good, and how the world has turned under the figure since. */
-  private since = 0;
-  private readonly turned = Matrix.Identity();
+  private readonly since = new Gathered();
   private readonly turn = new Float64Array(9);
   private readonly down = new Float64Array(3);
   private primed = false;
@@ -181,27 +198,24 @@ export class SheetChains {
 
   /** A picture of `dt` seconds on, from the last moment the cloth went on for good. */
   private goOn(dt: number): void {
-    this.since += dt;
-    this.turned.multiplyToRef(this.scratch, this.turned);
-    for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) this.turn[c * 3 + k] = this.turned.m[c * 4 + k]!;
+    this.since.add(dt, this.scratch);
     this.net.back();
-    this.advance(this.since, TURN_LAG);
-    if (this.since < GATHER) return;
+    this.advance(this.since.seconds, TURN_LAG);
+    if (this.since.seconds < GATHER) return;
     this.net.stay();
-    this.stay(this.since);
+    this.stay(this.since.seconds);
   }
 
   /** The next pictures go on from this one, the way to which took `took` seconds. */
   private stay(took: number): void {
     this.way.keep(took);
-    this.since = 0;
-    Matrix.IdentityToRef(this.turned);
+    this.since.clear();
   }
 
   private advance(dt: number, lag: number): void {
     const m = this.toModel.m;
     for (let k = 0; k < 3; k++) this.down[k] = -m[4 + k]!;
-    this.net.advance(dt, this.way, this.down, this.turn, lag);
+    this.net.advance(dt, this.way, this.down, this.since.turn, lag);
   }
 
   /** Writes to `scratch` how the world turned under the figure since the last picture; true when it or the pose jumped. */

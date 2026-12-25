@@ -354,8 +354,8 @@
     {
       "nazwa": "obrót od ostatniego postoju bez sumowania",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "this.turned.multiplyToRef(this.scratch, this.turned);",
-      "zamiana": "this.turned.copyFrom(this.scratch);",
+      "tekst": "this.turned.multiplyToRef(turn, this.turned);",
+      "zamiana": "this.turned.copyFrom(turn);",
       "oczekiwanie": "pada"
     },
     {

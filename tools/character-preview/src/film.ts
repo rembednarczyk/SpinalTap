@@ -20,7 +20,7 @@ if (!values.out || !values.klatki || positionals.length === 0 || positionals.len
   process.exit(2);
 }
 const files = positionals.map((p) => p.split("=") as [string, string?]);
-const who = BODIES.slice(0, files.length);
+const who: readonly Actor[] = BODIES.slice(0, files.length);
 const shots = clothShots(who);
 const folder = resolve(values.klatki);
 const dirOf = (n: number): string => join(folder, String(n).padStart(2, "0"));
