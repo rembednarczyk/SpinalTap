@@ -47,7 +47,7 @@ const across = (slope: number, dz: number) => {
   for (let i = 0; i < 100; i++) {
     const x = car.pos.x + 0.1;
     car.pos = { x, y: h(x, z) + 0.6, z };
-    runOverLying(ctx, car, 1 as EntityId, lyingNear(ctx, car), ground);
+    runOverLying(ctx, car, 1 as EntityId, lyingNear(ctx, car), ground, ctx.dt);
   }
   return { left, strikes };
 };

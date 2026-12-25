@@ -9,8 +9,7 @@
     "boki": 16
   },
   "luz_mm": 0,
-  "grubosc_mm": 5,
-  "brzeg": "podwinięty",
+  "brzeg": "podwinięty dwa razy",
   "szew": {
     "rodzaj": "stebnowany",
     "sciegi_mm": 7

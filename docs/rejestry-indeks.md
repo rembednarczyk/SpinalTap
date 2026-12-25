@@ -5,10 +5,17 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (3):
+Glitche w naprawie i w PR (10):
+- G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2011 · S2 · w PR · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
+- G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
+- G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
+- G-2094 · S4 · w naprawie · Rendering / NPR · W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
+- G-2095 · S4 · w naprawie · Rendering / NPR · W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
+- G-2096 · S4 · w naprawie · Rendering / NPR · Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułow…
+- G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
+- G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
 
 Glitche S1–S2 zgłoszone i potwierdzone (2):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -101,7 +108,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (933: ID · ważność · status · pakiet · tytuł)
+## Glitche (940: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -639,7 +646,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1393 · S4 · zgłoszone · Core Domain (core) · Nieaktualny komentarz przy POLICE_CREW_HEAT
 - G-1394 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Patrol widzi graczkę, ale bez drogi po grafie pasów nie dołącza do pościgu
 - G-1395 · S4 · zgłoszone · AI / NPC (sim/src/systems) · Balans ucieczki na poziomach 1–2 z dołączającymi radiowozami niezmierzony
-- G-1399 · S4 · zgłoszone · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
+- G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1402 · S4 · zgłoszone · Infra / Build (tools) · test:related po zmianie w core nie wybiera testów iterujących po ACTIVITY_IDS
 - G-1403 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: building:part dostaje to samo id w obu kawałkach
 - G-1404 · S4 · zgłoszone · Infra / Build (tools, generator mapy) · Podział budynku na szwie: passages nie trafiają do kawałka <id>/<k>
@@ -894,7 +901,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-1859 · S4 · zgłoszone · engine · Kierunkowskaz auta graczki gaśnie w trakcie długiego łagodnego łuku w stronę sy…
 - G-1860 · S4 · zgłoszone · engine · Kierunkowskaz gaśnie przy łuku i zmianie pasa w tę samą stronę albo dwóch zmian…
 - G-1861 · S4 · zgłoszone · packages/sim (props, osm-import) · Kosz na Krakowskim (−66,4; 61) przesunięty o 3 m wzdłuż ścieżki na rabatę (ADR-…
-- G-1863 · S3 · zgłoszone · sim · Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
 - G-1865 · S4 · zgłoszone · e2e (QA), Infra · E2E_PORT 4173 wspólny dla agentów, reuseExistingServer może trafić na cudzy pod…
 - G-1866 · S3 · zgłoszone · packages/engine (vehicles), tools/city_… · Spód Datsuna i radiowozu ma dziury: promienie z dołu przechodzą na wylot
 - G-1867 · S4 · zgłoszone · tools · Porsche: odłamek ciemnej listwy na oparciu fotela widoczny przez szybę z boku
@@ -985,7 +991,6 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2008 · S4 · zgłoszone · packages/app (controllers) · Po braku kafli ekran ładowania ma tylko Przeładuj
 - G-2009 · S4 · zgłoszone · packages/app (session-parts, panels) · Panel bez wpisu w PANEL_TRAITS nie zamyka się przy nowej grze
 - G-2010 · S4 · zgłoszone · packages/narrative · Stan rozmów bez visitCounts albo turnIdx wczytuje się bez błędu
-- G-2011 · S2 · w PR · engine · W biegu dłoń Seki przechodzi przez udo i pośladek
 - G-2012 · S3 · zgłoszone · engine · Po założeniu ubrania góra i nogi Seki bywają przez klatkę prześwietlone
 - G-2013 · S4 · zgłoszone · tools · Miernik pól klas nie liczy pól odziedziczonych
 - G-2014 · S3 · potwierdzone · engine · Pod kurtką Hebi reszta skóry i stroju rysuje się na lewą stronę
@@ -1035,6 +1040,15 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2087 · S4 · potwierdzone · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - G-2089 · S3 · potwierdzone · Rendering / NPR · Okna nadbudów 2077 są płaskie obok okien fasad z głębią
 - G-2091 · S4 · zgłoszone · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
+- G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
+- G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
+- G-2094 · S4 · w naprawie · Rendering / NPR · W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
+- G-2095 · S4 · w naprawie · Rendering / NPR · W sprincie z przodu ręka idąca do przodu odchyla się na zewnątrz
+- G-2096 · S4 · w naprawie · Rendering / NPR · Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułow…
+- G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
+- G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
+- G-2099 · S4 · później · packages/sim · Blokada policji liczy w zwolnieniu dojazd bez skali czasu
+- G-2100 · S4 · zgłoszone · tools/blender/garments · Opadanie płachty (cel nauki fartucha) wchodzi w spodnie pod paskiem
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
