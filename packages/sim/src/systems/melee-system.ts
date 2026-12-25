@@ -29,10 +29,12 @@ import { strikeParked } from "./vandalism";
 
 /** A blow that lands is heard and seen this far (ADR-0029). */
 const FIGHT_NOISE = 10;
-import { NPC_CRIT, alertNearbyGangers, defenderOf, guardAgainst, landedDamage, threaten, wearPlayerClothes } from "./combat-system";
+import { NPC_CRIT, alertNearbyGangers, guardAgainst, threaten } from "./combat-system";
+import { defenderOf, landedDamage, wearPlayerClothes } from "../world/player-defence";
 import { rollEvades } from "../world/roll";
 import { dodgeEvades } from "../world/sidestep";
-import { playerStatsOf } from "./player-control-system";
+import { playerStatsOf } from "../world/player-stats";
+import { stagger } from "../world/stagger";
 
 /** A phase that ends within float noise of the step counts as over (0.3 s = 18 steps). */
 const TIME_EPSILON = 1e-6;
@@ -75,25 +77,6 @@ export const startSwing = (ctx: SimContext, entityId: EntityId, m: MeleeState, p
   m.guard = false;
   m.parry = 0;
   ctx.bus.emit("MeleeSwing", { entityId, strike: index, windup, recovery: strikeOf(profile, index, move).recovery, ...(move ? { move } : {}) });
-};
-
-/** Knocks an entity off balance: a swing on its way, a guard or a reload is cut short. */
-export const stagger = (ctx: SimContext, target: Entity, duration: number, cause: "hit" | "parry"): void => {
-  const m = target.melee;
-  if (!m || duration <= 0) return;
-  m.stagger = Math.max(m.stagger, duration);
-  // A parry's stun opens the fighter to a takedown from any side while it lasts (ADR-0065).
-  // A plain hit's stagger replaces the stun: the window does not outlast it.
-  m.stunned = cause === "parry";
-  m.phase = "idle";
-  m.timer = 0;
-  m.queued = false;
-  m.combo = 0;
-  m.guard = false;
-  m.parry = 0;
-  delete m.move;
-  if (target.combatant) target.combatant.reloading = 0;
-  ctx.bus.emit("Staggered", { entityId: target.id, duration, cause });
 };
 
 /**

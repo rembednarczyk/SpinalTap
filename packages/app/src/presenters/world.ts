@@ -1,5 +1,5 @@
-import { type EntityId, FACTIONS, TAUNT_TIME, formatClock } from "@seki/core";
-import { type Translate, translate } from "@seki/ui";
+import { type DialogueInterruptReason, type EntityId, FACTIONS, TAUNT_TIME, formatClock } from "@seki/core";
+import { type MessageKey, type Translate, translate } from "@seki/ui";
 import type { Presenter } from "./context";
 import { crashHeard, hitCue } from "./car-audio";
 
@@ -19,6 +19,13 @@ const BARKS = {
   reload: { hebi: "world.bark.reload.hebi", drill: "world.bark.reload.drill" },
   flank: { hebi: "world.bark.flank.hebi", drill: "world.bark.flank.drill" },
 } as const;
+
+/** The catalog line of what cut a conversation short. "struck" (a car ran into her) comes with ADR-0136 stage 6. */
+const INTERRUPTED = {
+  damage: "world.underFire",
+  gunfire: "world.shotsNearby",
+  struck: "world.struckByCar",
+} as const satisfies Record<DialogueInterruptReason, MessageKey>;
 
 export const presentWorld: Presenter = ({ bus, render, audio, ui, hooks, toast, isPlayer }) => {
   // A toast is written in the language of the moment it appears (ADR-0056).
@@ -51,7 +58,7 @@ export const presentWorld: Presenter = ({ bus, render, audio, ui, hooks, toast, 
     bus.on("PlayerDied", () => hooks.onPlayerDied()),
     bus.on("DialogueInterrupted", (e) => {
       hooks.onDialogueInterrupted(e.reason);
-      toast("system", t("world.interrupted"), e.reason === "damage" ? t("world.underFire") : t("world.shotsNearby"));
+      toast("system", t("world.interrupted"), t(INTERRUPTED[e.reason]));
     }),
     bus.on("InteractionStarted", (e) => {
       if (e.kind === "loot") hooks.onLoot(e.dialogueId);
