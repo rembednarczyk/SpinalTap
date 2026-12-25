@@ -186,6 +186,16 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       const wrong = call(code(1.4, 0.4), [at[0], t], [0, up, up], l);
       expect(far(wrong, leaning)).toBeGreaterThan(0.02);
     }
+    // 0.65 m in and as much over its foot, at 1.05 m: the vault begins over the back wall for a ray that climbs (4.7 - 1.05) / (5.3 - 0.65) of its way in, through an upright pane that stands there too.
+    const vaultAt = (c: PaneCode, y: number, n: V3) => {
+      const { meta, alpha } = paneMeta({ ...c, seed: 5, left: 3.1, right: 6 });
+      const tone = Array.from({ length: 50 }, (_, i) => { const v = [0, -(0.45 + i * 0.01), 1]; const l = Math.hypot(...v); return luma(glsl.call("superPane", [[0, y], [...meta], [...LAMP, alpha], WALL, [...n], v.map((w) => w / l), [1, 0, 0], 4, 1], { fogColor }).value as number[]); });
+      const steps = tone.slice(1).map((t, i) => Math.abs(t - tone[i]!));
+      // Darker the higher up the back wall, one tone on the vault.
+      return 0.45 + (steps.findLastIndex((d) => d > steps[0]! * 0.6) + 1) * 0.01;
+    };
+    expect(vaultAt(code(0.65, 0.4), 0.65, [0, 0, 1])).toBeCloseTo(0.785, 1.5);
+    expect(vaultAt({ ...code(0, 0.4), high: 4 }, 0.65 / up, [0, up, up])).toBeCloseTo(0.785, 1.5);
     expect(paneMeta(code(3.1, 5)).meta[1]).not.toBe(paneMeta(code(3.1, 4.6)).meta[1]);
     expect(paneMeta(code(3.1, 5)).alpha).not.toBe(paneMeta(code(3, 5)).alpha);
     expect([GREEN_STEP.under, GREEN_STEP.behind, PANE_STEP.size]).toEqual([0.02, 0.05, 0.02]);

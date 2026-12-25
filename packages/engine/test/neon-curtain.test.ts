@@ -196,6 +196,10 @@ describe("the curtains of neon of the full look (G-2086)", () => {
   it("hang down the deptak in two threes, 12 to 13 m apart, a line under ten metres and over nine from walls that are higher, and none by chance between them", () => {
     const all = alongIt().map(({ f, own }) => ({ f, own, got: curtainSpans(f, own, entries.acrossAt, entries.drawnGround) }));
     const rows = all.flatMap(({ got }) => got.filter((s) => s.row !== undefined));
+    // Nothing hangs over a square wider than 34 m, and the widest street of these comes near it.
+    const widest = Math.max(...all.flatMap(({ own }) => own.map((s) => s.width)));
+    expect(widest).toBeLessThanOrEqual(34);
+    expect(widest).toBeGreaterThan(20);
     expect(rows).toHaveLength(CURTAIN_ROWS.length);
     for (const { at, high } of CURTAIN_ROWS) {
       const s = rows.find((x) => Math.hypot((x.a.x + x.b.x) / 2 - at.x, (x.a.z + x.b.z) / 2 - at.z) < 3)!;
