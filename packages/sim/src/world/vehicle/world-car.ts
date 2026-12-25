@@ -305,8 +305,8 @@ export const carWheels = (car: CarState): CarWheelPose[] => {
 /** A car's struck getting up from its throw (ADR-0118): on its feet for the car's body again. */
 const rising = (s: Struck): boolean => s.run !== undefined && phaseOf(s.run) === "getup";
 
-/** Out of the car's body: the push's way across its side, or along its front or rear. */
-const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number }): (Contact & { depth: number }) | null => {
+/** Out of the car's body: the push's way across its side, or along its front or rear. `pace`: the walkers' seconds in one of the car's. */
+const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number }, pace: number): (Contact & { depth: number }) | null => {
   const r = b.body!.radius;
   const dx = b.position.x - car.pos.x;
   const dz = b.position.z - car.pos.z;
@@ -320,7 +320,7 @@ const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number
   const push = inLat < inFwd ? side : along;
   // The closing speed: the car's into them along the push, less their own away from it.
   const bv = b.velocity ?? { x: 0, y: 0, z: 0 };
-  const speed = (car.vel.x - bv.x) * push.x + (car.vel.z - bv.z) * push.z;
+  const speed = (car.vel.x - bv.x * pace) * push.x + (car.vel.z - bv.z * pace) * push.z;
   return { side: inLat < inFwd ? "side" : fwd >= 0 ? "front" : "rear", across: lat / half.x, push, out: side, speed, depth: Math.min(inLat, inFwd) };
 };
 
@@ -335,9 +335,10 @@ const contactOf = (car: CarState, b: Entity, f: V3, half: { x: number; z: number
 export const collideBodies = (ctx: SimContext, car: CarState, self: EntityId): void => {
   const half = bodySpec(car.model).half;
   const f = toWorld(car.q, v3(0, 0, 1));
+  const pace = worldPaceFor(ctx, self);
   for (const b of ctx.world.with("body")) {
     if (b.player || (b.struck && !rising(b.struck)) || isLying(b)) continue;
-    const c = contactOf(car, b, f, half);
+    const c = contactOf(car, b, f, half, pace);
     if (!c) continue;
     b.position = { x: b.position.x + c.push.x * c.depth, y: b.position.y, z: b.position.z + c.push.z * c.depth };
     if (c.speed > RUN_OVER) strikeBody(ctx, car, self, b, c);

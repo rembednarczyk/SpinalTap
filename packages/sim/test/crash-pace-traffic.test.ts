@@ -1,13 +1,15 @@
-import { CRASH_SPEC, bodySpec, crashShares, wreckEnergy } from "@seki/core";
+import { CRASH_SPEC, type DomainEvents, bodySpec, crashShares, wreckEnergy } from "@seki/core";
 import { describe, expect, it } from "vitest";
+import type { Entity } from "../src";
 import { PACE, type Slow } from "./car-pace-scene";
-import { WHERE, type Where, physical, trafficCrash } from "./crash-pace-scene";
+import { WHERE, type Where, carCrash, physical, trafficCrash } from "./crash-pace-scene";
 import { floorAt } from "./fixtures/determinism-floor";
+import { collect } from "./helpers";
 
 /*
- * Her car into the street's traffic while the world is slowed (ADR-0136 stage 4b): it goes at the
- * world's pace, so she meets it at the speed it is seen at, and what a hit's, a ram's and a deed's thresholds read is
- * that. A patrol car or a car nobody drives meets it in the world's time, theirs both.
+ * Her car into the street's traffic and into those on foot while the world is slowed (ADR-0136 stage 4b): both go at the
+ * world's pace, so she meets them at the speeds they are seen at, and what a hit's, a ram's, a deed's and a strike's
+ * thresholds read is that. A patrol car or a car nobody drives meets them in the world's time, theirs both.
  */
 
 const ALL: readonly Slow[] = ["none", "scanner", "overdrive"];
@@ -79,5 +81,31 @@ describe("her car into a vehicle of the traffic in the slowed world (ADR-0136 st
     const share = crashShares(CRASH_SPEC.sedan.mass, CRASH_SPEC.sedan.mass, 40 * PACE.overdrive);
     expect(s.hits).toHaveLength(2);
     for (const h of s.hits) expect(Math.abs(h.energy / share.a - 1)).toBeLessThan(0.01);
+  });
+});
+
+describe("a car against someone on foot in the slowed world", () => {
+  /** Someone walking north at `own` m/s of the world's, 2 cm into the front of a car at `v` m/s of its own: hers, or one nobody drives. */
+  const meet = (slow: Slow, hers: boolean, v: number, own: number): number | null => {
+    const s = carCrash({ slow, her: hers ? v : 0, gap: 40 });
+    const struck = collect<DomainEvents["VehicleRanOver"]>(s.sim, "VehicleRanOver");
+    const car = hers ? s.hers : physical(s.sim, "sedan", 40, -30, 0, v);
+    const at = { x: car.position.x, y: car.position.y, z: car.position.z + 2.2 + 0.38 };
+    s.sim.world.add({ id: 9_990_400, position: at, prevPosition: { ...at }, yaw: 0, prevYaw: 0, pitch: 0, velocity: { x: 0, y: 0, z: own }, body: { radius: 0.38, height: 1.8 }, health: { current: 100, max: 100 }, view: { kind: "npc", preset: "civilian", look: 0 } } as Entity);
+    s.step();
+    return struck[0]?.speed ?? null;
+  };
+
+  it("hers strikes past 4 m/s more than they are seen to walk away at", () => {
+    for (const slow of ALL) {
+      expect(meet(slow, true, 3 * PACE[slow] + 3.8, 3), slow).toBeNull();
+      expect(meet(slow, true, 3 * PACE[slow] + 4.2, 3), slow).toBeGreaterThan(4);
+      expect(meet(slow, true, 10, 3)! / (10 - 3 * PACE[slow]), slow).toBeCloseTo(1, 1);
+    }
+  });
+
+  it("one of the world's in their common time, whatever the pace", () => {
+    for (const slow of ALL) expect(meet(slow, false, 10, 3), slow).toBeCloseTo(7, 0);
+    for (const slow of ALL) expect(meet(slow, false, 6.8, 3), slow).toBeNull();
   });
 });
