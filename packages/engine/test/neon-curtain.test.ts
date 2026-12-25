@@ -226,6 +226,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
 
   it("are as wide as a pixel and a half from afar and as much fainter, nearer their own colours than the tubes", () => {
     const [vertex, fragment] = [MAP_SIGNS_VERTEX, MAP_SIGNS_FRAGMENT];
+    expect(ROD_LOOK.least).toBeGreaterThanOrEqual(1);
+    expect(ROD_LOOK.least).toBeLessThanOrEqual(2);
+    // Six metres off the rod is thicker than that and stays as it is; from fifty it is not.
+    const wider = (dist: number) => Math.max(1, (dist * ROD_LOOK.pixel * ROD_LOOK.least) / (2 * NEON_CURTAIN.radius));
+    expect(wider(40)).toBe(1);
+    expect(wider(110)).toBeGreaterThan(1.5);
     // The shader's own numbers: the mark, the rod's width, the pixel, the district's share.
     expect(vertex).toContain(`uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5}`);
     expect(vertex).toContain(`* ${ROD_LOOK.pixel} * ${ROD_LOOK.least} / ${2 * NEON_CURTAIN.radius}`);

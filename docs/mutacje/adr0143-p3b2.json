@@ -90,8 +90,8 @@
   {
    "nazwa": "balustrada wysokość ×0,5",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "rail: [0.92, 0.24]",
-   "zamiana": "rail: [0.46, 0.24]",
+   "tekst": "rail: [0.95, 0.24]",
+   "zamiana": "rail: [0.475, 0.24]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -100,8 +100,8 @@
   {
    "nazwa": "balustrada wysokość ×3",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "rail: [0.92, 0.24]",
-   "zamiana": "rail: [2.76, 0.24]",
+   "tekst": "rail: [0.95, 0.24]",
+   "zamiana": "rail: [2.85, 0.24]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -110,8 +110,8 @@
   {
    "nazwa": "balustrada krok ×0,5",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "rail: [0.92, 0.24]",
-   "zamiana": "rail: [0.92, 0.12]",
+   "tekst": "rail: [0.95, 0.24]",
+   "zamiana": "rail: [0.95, 0.12]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -120,8 +120,8 @@
   {
    "nazwa": "balustrada krok ×3",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "rail: [0.92, 0.24]",
-   "zamiana": "rail: [0.92, 0.72]",
+   "tekst": "rail: [0.95, 0.24]",
+   "zamiana": "rail: [0.95, 0.72]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -270,8 +270,8 @@
   {
    "nazwa": "ludzie krok ×0,5",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "crowd: [1.5, 0.55]",
-   "zamiana": "crowd: [0.75, 0.55]",
+   "tekst": "crowd: [1.5, 0.4]",
+   "zamiana": "crowd: [0.75, 0.4]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -280,8 +280,8 @@
   {
    "nazwa": "ludzie krok ×3",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "crowd: [1.5, 0.55]",
-   "zamiana": "crowd: [4.5, 0.55]",
+   "tekst": "crowd: [1.5, 0.4]",
+   "zamiana": "crowd: [4.5, 0.4]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -290,7 +290,7 @@
   {
    "nazwa": "ludzie nikt",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "crowd: [1.5, 0.55]",
+   "tekst": "crowd: [1.5, 0.4]",
    "zamiana": "crowd: [1.5, 0.0001]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
@@ -300,7 +300,7 @@
   {
    "nazwa": "ludzie wszędzie",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "crowd: [1.5, 0.55]",
+   "tekst": "crowd: [1.5, 0.4]",
    "zamiana": "crowd: [1.5, 1]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
@@ -650,8 +650,8 @@
   {
    "nazwa": "kurtyna na telefonie",
    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
-   "tekst": "return lite || !hangs ? null",
-   "zamiana": "return !hangs ? null",
+   "tekst": "return lite || !(hangs",
+   "zamiana": "return !(hangs",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -660,8 +660,8 @@
   {
    "nazwa": "Akwedukt jaśniejszy",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
-   "tekst": "scale(c, 1.4 + 0.9 *",
-   "zamiana": "scale(c, 1.9 + 0.9 *",
+   "tekst": "scale(c, 1 + 0.25 *",
+   "zamiana": "scale(c, 1.5 + 0.25 *",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts",
     "packages/engine/test/superstructure-measures.test.ts"
@@ -671,8 +671,8 @@
   {
    "nazwa": "Akwedukt bez różnicy z wysokością",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
-   "tekst": "scale(c, 1.4 + 0.9 *",
-   "zamiana": "scale(c, 1.4 + 0.0 *",
+   "tekst": "scale(c, 1 + 0.25 *",
+   "zamiana": "scale(c, 1 + 0.0 *",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts",
     "packages/engine/test/superstructure-measures.test.ts"
@@ -748,7 +748,7 @@
   {
    "nazwa": "Jarzmo bez parapetów",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts",
-   "tekst": "if (bay === \"window\" || bay === \"wide\") fr.part(\"sill\")",
+   "tekst": "if (wide || bay === \"window\" || bay === \"home\") fr.part(\"sill\")",
    "zamiana": "if (bay === \"shut\") fr.part(\"sill\")",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts",
@@ -871,8 +871,8 @@
   {
    "nazwa": "prześwit od progu, nie od nasypu",
    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
-   "tekst": "Math.max(street, s.groundAt?.(at.x, at.z) ?? street)",
-   "zamiana": "street",
+   "tekst": "Math.max(street, ground) : ground",
+   "zamiana": "street : ground",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -987,8 +987,8 @@
   {
    "nazwa": "conservatory PANE ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
-   "tekst": "const PANE = 2.1;",
-   "zamiana": "const PANE = 1.05;",
+   "tekst": "const PANE = 1.7;",
+   "zamiana": "const PANE = 0.85;",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts",
     "packages/engine/test/superstructure-measures.test.ts",
@@ -999,8 +999,8 @@
   {
    "nazwa": "conservatory PANE ×3",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
-   "tekst": "const PANE = 2.1;",
-   "zamiana": "const PANE = 6.3;",
+   "tekst": "const PANE = 1.7;",
+   "zamiana": "const PANE = 5.1;",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts",
     "packages/engine/test/superstructure-measures.test.ts",
@@ -1265,6 +1265,787 @@
    "zamiana": "export const CURTAIN_DROP = 13.2;",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska szerokość w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.05, 0.16, 1.4, 1.95]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska szerokość w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.3, 0.48, 1.4, 1.95]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska małej szyby w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.1, 0.08, 1.4, 1.95]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska małej szyby w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.1, 0.48, 1.4, 1.95]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska jasność w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.1, 0.16, 0.7, 1.95]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska jasność w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.1, 0.16, 4.2, 1.95]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "parapet jasność w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.1, 0.16, 1.4, 0.975]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "parapet jasność w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
+   "zamiana": "band: [0.1, 0.16, 1.4, 5.85]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ościeże najmniej w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "jamb: [0.32, 0.7]",
+   "zamiana": "jamb: [0.16, 0.7]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ościeże najmniej w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "jamb: [0.32, 0.7]",
+   "zamiana": "jamb: [0.96, 0.7]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ościeże światło pokoju w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "jamb: [0.32, 0.7]",
+   "zamiana": "jamb: [0.32, 0.35]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ościeże światło pokoju w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "jamb: [0.32, 0.7]",
+   "zamiana": "jamb: [0.32, 2.1]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bliska osoba odległość w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "close: [0.9, 0.6]",
+   "zamiana": "close: [0.45, 0.6]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bliska osoba odległość w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "close: [0.9, 0.6]",
+   "zamiana": "close: [2.7, 0.6]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bliska osoba wysokość w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "close: [0.9, 0.6]",
+   "zamiana": "close: [0.9, 0.3]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bliska osoba wysokość w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "close: [0.9, 0.6]",
+   "zamiana": "close: [0.9, 1.8]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "połysk siła w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "glint: [0.5, 3]",
+   "zamiana": "glint: [0, 3]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "połysk siła w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "glint: [0.5, 3]",
+   "zamiana": "glint: [1.5, 3]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "połysk co która w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "glint: [0.5, 3]",
+   "zamiana": "glint: [0.5, 1]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "połysk co która w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "glint: [0.5, 3]",
+   "zamiana": "glint: [0.5, 9]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rośliny ile w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "plants: 0.1,",
+   "zamiana": "plants: 0.02,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rośliny ile w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "plants: 0.1,",
+   "zamiana": "plants: 0.3,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury własne światło w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "own: 0.36,",
+   "zamiana": "own: 0.18,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury własne światło w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "own: 0.36,",
+   "zamiana": "own: 1.08,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury bok w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "turned: [0.74, 0.85, 0.4]",
+   "zamiana": "turned: [0.37, 0.85, 0.4]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury bok w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "turned: [0.74, 0.85, 0.4]",
+   "zamiana": "turned: [2.22, 0.85, 0.4]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury spód w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "turned: [0.74, 0.85, 0.4]",
+   "zamiana": "turned: [0.74, 0.85, 0.2]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury spód w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "turned: [0.74, 0.85, 0.4]",
+   "zamiana": "turned: [0.74, 0.85, 1.2]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znacznik murów w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "export const SUPER_MARK = 0.83;",
+   "zamiana": "export const SUPER_MARK = 0.77;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znacznik murów w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "export const SUPER_MARK = 0.83;",
+   "zamiana": "export const SUPER_MARK = 0.97;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury bez własnego światła",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "color = max(color, own2077 * night);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury świecą w dzień",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "color = max(color, own2077 * night);",
+   "zamiana": "color = max(color, own2077);",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "mury dodają zamiast brać większe",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "color = max(color, own2077 * night);",
+   "zamiana": "color += own2077 * night;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyba bez własnego światła stali",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "    own2077 = superNight(albedo, n);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyba zachowuje światło pomnika",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "if (isPane(vUV2)) kept = 0.0;",
+   "zamiana": "if (isPane(vUV2)) kept = 1.0;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "z0 odwrócony w szybie",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "- in2.y * dot(up, outward);",
+   "zamiana": "+ in2.y * dot(up, outward);",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "z0 pominięty w oranżerii",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "if (z > hit.x || z < z0) continue;",
+   "zamiana": "if (z > hit.x) continue;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "połysk w każdej szybie",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "seed, px, day, glint);",
+   "zamiana": "seed, px, day, 1.0);",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dwie bliskie osoby",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "* (0.2 + 0.6 * hash(vec2(id, 55.0)))",
+   "zamiana": "* (w.x > size.x * 0.5 ? 0.75 : 0.25)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oś pokoju bez normalizacji",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "vec3 wallward = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-6, 0.0, 0.0));",
+   "zamiana": "vec3 wallward = cross(vec3(0.0, 1.0, 0.0), n);",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "barwy bez tasowania",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "const colors = shuffled(rand);",
+   "zamiana": "const colors = ROD_COLORS;",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "barwy z powtórzeniem",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": ".splice(Math.min(left.length - 1, Math.floor(rand() * left.length)), 1)[0]!",
+   "zamiana": "[Math.floor(rand() * 3.99)]!",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd na każdej ścianie, nie na froncie",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "if (w.nz <= 0 || u < 0",
+   "zamiana": "if (u < 0",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe kurtyny także na deptaku",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "spans.filter((s) => !onStretch(s))",
+   "zamiana": "spans",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odcinek rzędów ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "aside: 7 }",
+   "zamiana": "aside: 0.5 }",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odcinek rzędów od",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "from: 247,",
+   "zamiana": "from: 300,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odcinek rzędów do",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "to: 412,",
+   "zamiana": "to: 340,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odcinek rzędów wszędzie",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "const STRETCH = { from: 247, to: 412, aside: 7 }",
+   "zamiana": "const STRETCH = { from: 0, to: 900, aside: 90 }",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd wysokość",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "z: -96.5 }, high: 9.8 }",
+   "zamiana": "z: -96.5 }, high: 12.8 }",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd nad progiem, nie nad brukiem",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "(s.groundAt?.((s.a.x + s.b.x) / 2, (s.a.z + s.b.z) / 2) ?? street) + s.row",
+   "zamiana": "street + s.row",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wyciszenie tylko w środku ulicy",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "hushed(s.remembrance, curtainPoint(s, off, 0, 0), curtainPoint(s, off, s.width, 0))",
+   "zamiana": "hushed(s.remembrance, curtainPoint(s, off, s.width / 2, 0), curtainPoint(s, off, s.width / 2, 0))",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak pręta",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "[ROD_SEED, MAP_SIGN_KIND.tube]",
+   "zamiana": "[0, MAP_SIGN_KIND.tube]",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez linek kurtyn",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "    planNeonLines(sink, cell.curtains, lite);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linki z przęseł, nie z rzędów",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "planNeonLines(sink, cell.curtains, lite)",
+   "zamiana": "planNeonLines(sink, cell.spans, lite)",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pręty z przęseł, nie z rzędów",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "cityLook.facades, cell.curtains)",
+   "zamiana": "cityLook.facades)",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kurtyny bez drawnGround",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)",
+   "zamiana": "findSpans(f, entries.acrossAt), entries.acrossAt, () => null)",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kurtyny bez parametru",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "cell.curtains = facades ?",
+   "zamiana": "cell.curtains = true ?",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pręt cieńszy niż piksel",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "least: 1.5,",
+   "zamiana": "least: 0.5,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "udział dzielnicy w dół",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "share: 0.25,",
+   "zamiana": "share: 0.125,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "udział dzielnicy w górę",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "share: 0.25,",
+   "zamiana": "share: 0.55,",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "patrole: ulica bez powierzchni",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "curtainSpans(f, spans, entries.acrossAt, surfaceAt)",
+   "zamiana": "curtainSpans(f, spans, entries.acrossAt, () => 0)",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "patrole: bez rzędów",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "facades ? curtainSpans(f, spans, entries.acrossAt, surfaceAt) : spans",
+   "zamiana": "spans",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/lane-planner.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "planer bez facades",
+   "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+   "tekst": "this.deps.facades ?? false",
+   "zamiana": "false",
+   "testy": [
+    "packages/engine/test/lane-planner.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "renderer bez facades",
+   "plik": "packages/engine/src/renderer/babylon-renderer.ts",
+   "tekst": ", facades: this.materials.cityLook.facades }",
+   "zamiana": "}",
+   "testy": [
+    "packages/engine/test/lane-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sąsiad z podstawą tego domu",
+   "plik": "packages/engine/src/renderer/mapcity/map-entries.ts",
+   "tekst": "clutter ?? 0, base: b.base }",
+   "zamiana": "clutter ?? 0, base: 0 }",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria bez between",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "room: \"green\", between: [u0, u1], floor: v, behind",
+   "zamiana": "room: \"green\", floor: v, behind",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria mniej rzędów",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "const ARC = 10;",
+   "zamiana": "const ARC = 6;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria więcej rzędów",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "const ARC = 10;",
+   "zamiana": "const ARC = 30;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria bez sterczyn",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "high: 0.62,",
+   "zamiana": "high: 0.2,",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria sterczyny za wysokie",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "high: 0.62,",
+   "zamiana": "high: 1.86,",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściany bez znacznika",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "? SUPER_MARK : DRESS_FLAG.lit",
+   "zamiana": "? DRESS_FLAG.solid : DRESS_FLAG.lit",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zbiornik bez płyt",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "new Set([\"wall\", \"great tank\"])",
+   "zamiana": "new Set([\"wall\"])",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "barwa muru w dół",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+   "tekst": "const WEIGHT = 0.85;",
+   "zamiana": "const WEIGHT = 0.425;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "barwa muru w górę",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+   "tekst": "const WEIGHT = 0.85;",
+   "zamiana": "const WEIGHT = 1;",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obręcze gęściej",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "const HOOPS = 1.75;",
+   "zamiana": "const HOOPS = 0.9;",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obręcze rzadziej",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "const HOOPS = 1.75;",
+   "zamiana": "const HOOPS = 5.25;",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wizjer za gauge",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "porthole(fr, p, c, i % 2 ? 12 : 9, low",
+   "zamiana": "porthole(fr, p, c, i % 2 ? 2 : 3, low",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "Jarzmo bez światła",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts",
+   "tekst": "[\"home\", \"wide\", \"plate\"",
+   "zamiana": "[\"window\", \"wide\", \"plate\"",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
    ],
    "oczekiwanie": "pada"
   }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP } from "../src/npr/toon-panes";
+import { GREEN_STEP, PANE_MARK, PANE_ROOM, PANE_STEP, SUPER_MARK } from "../src/npr/toon-panes";
+import { DRESS_FLAG } from "../src/renderer/mesh-sink";
 import { type SuperType, lighter, superColors } from "../src/renderer/mapcity/superstructure/colors";
 import type { FaceOptions, Paint, Pt, Rgb, SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
@@ -206,6 +207,34 @@ describe("the rooms the panes are told", () => {
         return n[1]! > 0 && Math.min(...along) >= 0 && Math.max(...along) <= 1 ? Math.max(...ds.map((d) => Math.abs(d - 0.03))) : Infinity;
       });
       expect(Math.min(...off)).toBeLessThan(1e-6);
+    }
+  });
+
+  it("mark every painted face for the light of its own, and lay plates on the walls and the tanks alone", () => {
+    for (const h of houses()) for (const level of ["full", "medium", "far"] as const) {
+      const { solid } = built(h, level);
+      const alphas = new Set(Array.from({ length: solid.vertexCount }, (_, v) => v).filter((v) => solid.uvs2[v * 2 + 1]! < PANE_MARK).map((v) => solid.colors[v * 4 + 3]!));
+      expect([...alphas].sort(), `${h.d.id} ${level}`).toEqual(alphas.size > 1 ? [DRESS_FLAG.lit, SUPER_MARK] : [SUPER_MARK]);
+    }
+    const plates = (type: SuperType) => {
+      const { solid } = built(houses().find(({ d }) => d.type === type)!, "full");
+      return Array.from({ length: solid.vertexCount }, (_, v) => v).filter((v) => solid.uvs2[v * 2] === 0.5 && solid.uvs2[v * 2 + 1]! < PANE_MARK).length;
+    };
+    // Two tanks of fourteen staves, four corners each, their lids as many and a hatch of eight sides and its cover: no other part of the waterworks is a wall.
+    expect(plates("wodociag")).toBe(2 * (2 * 14 * 4 + 8 * 4 + 8));
+    expect(plates("jarzmo")).toBeGreaterThan(20);
+  });
+
+  it("are one greenhouse behind all of the conservatory's glass, as wide as it and as deep", () => {
+    const { solid } = faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 9, bay: 2.9, depth: 7.7 }));
+    const glass = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.green);
+    const front = glass.filter((f) => Math.abs(f.pts[0]![0] - f.pts[1]![0]) > 0.5);
+    expect(front).toHaveLength(6 * 6);
+    for (const f of front) {
+      const { a, b } = walls(f, 0);
+      expect(b - a).toBeGreaterThan(5.4);
+      expect(b - a).toBeLessThan(6.6);
+      expect(Math.abs(a - 1.65)).toBeLessThan(0.3);
     }
   });
 
