@@ -6246,6 +6246,18 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: tools/blender/garments, engine
 
+### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
+- Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
+- Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.
+- Status: potwierdzone
+- Pakiet właściciela: tools/blender/garments, engine
+
+### G-2108 Pręty kurtyn neonów wiszą w bryle budynku
+- Ważność: S4 · Zasięg: 27 kurtyn, 378 z 8878 prętów w mapie; z ?look=elewacje, tak samo przed P3b-2
+- Opis: Pomiar z kontroli P3b-2 (25.12): 378 prętów kurtyn neonów leży wewnątrz brył budynków, więc świecą zza ściany albo przez nią przechodzą. Przy okazji: w canyon-plan.ts szukanie drugiej ściany przez połowienie i próg SPAN_MIN nie mają testu (obie mutacje przeszły).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
