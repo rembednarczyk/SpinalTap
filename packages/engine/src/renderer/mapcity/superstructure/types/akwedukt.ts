@@ -1,6 +1,6 @@
-import { AMBER, COLD, CREAM, DARK, GRIMY, HONEY, type SuperColors, darker } from "../colors";
+import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker } from "../colors";
 import { type Level, type Pt, type Rgb, type SuperFrame, scale, steps } from "../frame";
-import { bar, bloomStrip, darkPane, lamp, litPane, neonLine, person, plant, rim, sideOn } from "../glow";
+import { type PaneLook, bloomStrip, darkPane, litPane, neonLine, rim, sideOn, upright } from "../glow";
 import { bearBox, mast, patina, railing, ties, washing } from "../parts";
 import { councilLantern, lanternAxis } from "./council-lantern";
 import { type SuperKind, type SuperSize } from "./kind";
@@ -113,34 +113,29 @@ const floorBeams = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   for (const u of p.piers.slice(1, -1)) under(u - 0.25, u + 0.25, back, FRONT - DEEP, hall - 0.12);
 };
 
-const BAYS = 4;
-/** The heart behind an outer arch: four panes up to the vault, bars, hanging lamps, people at the rail, light on the piers' cheeks. */
-const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
+/** The council's hall, one room behind both arches' whole outline: `n` cuts of its vault to a field. */
+const fields = (p: Plan, i: number, n: number): { readonly look: PaneLook; readonly panes: readonly Pt[][] } => {
   const [a, b] = opening(p, i);
   const { mid, r, high, foot } = vault(p, a, b);
-  const right = i > 0;
-  const arc = (u: number): number => foot + high * Math.sqrt(Math.max(0, 1 - ((u - mid) / r) ** 2)) - 0.05;
-  const tones = [CREAM, AMBER, HONEY, CREAM];
-  for (let j = 0; j < BAYS; j++) {
-    const [x, y, q] = [a + ((b - a) * j) / BAYS + 0.05, a + ((b - a) * (j + 1)) / BAYS - 0.05, j + (right ? 1 : 0)];
-    const grimy = (q + (right ? 1 : 0)) % 4 === 3;
-    const strength = grimy ? 0.75 : [1, 0.88, 0.95, 0.8][q % 4]!;
-    litPane(fr, COUNCIL_HALL, [[x, 0.35, PANE], [y, 0.35, PANE], [y, foot, PANE], [x, foot, PANE]], { color: grimy ? GRIMY : tones[q % 4]!, strength, floor: 0.46 }, [0.35, foot + high * 0.7]);
-    litPane(fr, COUNCIL_HALL, [[x, foot + 0.1, PANE], [y, foot + 0.1, PANE], [y, Math.max(foot + 0.12, arc(y)), PANE], [x, Math.max(foot + 0.12, arc(x)), PANE]], { color: tones[(q + 1) % 4]!, strength: strength * 0.85, floor: 1 });
-  }
-  bar(fr, a, b, 2.35, 2.43, PANE + 0.02);
-  for (let j = 0; j < 3; j++) {
-    const [u, v] = [a + ((b - a) * (j + 0.5)) / 3, foot + 0.3 - (j % 2) * 0.5];
-    bar(fr, u - 0.015, u + 0.015, v + 0.1, foot + high * 0.75, PANE + 0.03);
-    lamp(fr, (x, y) => [u + x, v + y, PANE + 0.04], 0.17);
-  }
-  const on = (u: number) => (x: number, y: number): Pt => [u + x, 0.4 + y, PANE + 0.05];
-  person(fr, on(mid - 0.9), { pose: "lean", high: 1.75 });
-  if (!right) {
-    person(fr, on(mid + 0.1), { pose: "cup", high: 1.62, mirror: true });
-    person(fr, on(mid + 1.25), { pose: "bend" });
-  }
-  plant(fr, right ? mid + 1.2 : a + 0.6, 0.4, PANE + 0.05, 1.6);
+  const top = foot + high;
+  const v0 = 0.35;
+  const spring = top - r;
+  const panes = [-1, 0, 1].map((k) => {
+    const [x, y] = [mid + (k - 0.5) * ((2 * r) / 3), mid + (k + 0.5) * ((2 * r) / 3)];
+    const turn = (u: number): number => Math.acos(Math.max(-1, Math.min(1, (u - mid) / r)));
+    const arc = steps(turn(y), turn(x), n).map((t): Pt => [mid + Math.cos(t) * r, spring + Math.sin(t) * r, PANE]);
+    return [[x, v0, PANE], [y, v0, PANE], ...arc] as Pt[];
+  });
+  return { look: { shape: "arch", room: "office", between: [a, b], floor: 0, seed: 12 + i, bars: 2, transom: true, rail: true, of: { mid, half: r, v0, v1: top } }, panes };
+};
+
+/** The heart behind an outer arch: three fields of glass up into the vault, each its own light, and that light on the piers' cheeks. */
+const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
+  const [a, b] = opening(p, i);
+  const { foot } = vault(p, a, b);
+  const { look, panes } = fields(p, i, 4);
+  const lights = i ? [[AMBER, 0.95], [CREAM, 1], [HONEY, 0.85]] as const : [[CREAM, 1], [HONEY, 0.9], [AMBER, 0.95]] as const;
+  panes.forEach((pts, k) => litPane(fr, COUNCIL_HALL, pts, { color: lights[k]![0], strength: lights[k]![1] }, look));
   bloomStrip(fr, [a, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, PANE + 0.1], [b, fr.bed + 0.03, FRONT + 1.4], [a, fr.bed + 0.03, FRONT + 1.4], HONEY, 0.55);
   for (const [u, s] of [[a, 1], [b, -1]] as const) bloomStrip(fr, [u + s * 0.02, 0.3, PANE + 0.05], [u + s * 0.02, foot, PANE + 0.05], [u + s * 0.02, foot, FRONT], [u + s * 0.02, 0.3, FRONT], HONEY, 0.5);
 };
@@ -148,8 +143,9 @@ const hallBehind = (fr: SuperFrame, p: Plan, i: number): void => {
 /** The heart on a phone: one pane under each outer arch. */
 const plainHall = (fr: SuperFrame, p: Plan, i: number): void => {
   const [a, b] = opening(p, i);
-  const { mid, high, foot } = vault(p, a, b);
-  litPane(fr, COUNCIL_HALL, [[a, 0.3, PANE], [b, 0.3, PANE], [b, foot, PANE], [mid, foot + high * 0.92, PANE], [a, foot, PANE]], { color: i ? AMBER : CREAM, strength: 0.95, floor: 0.4 }, [0, foot + high]);
+  const { mid, r, high, foot } = vault(p, a, b);
+  const pts = [[a, 0.35, PANE], [b, 0.35, PANE], ...steps(0, Math.PI, 4).map((t): Pt => [mid + Math.cos(t) * r, foot + high - r + Math.sin(t) * r, PANE])] as Pt[];
+  litPane(fr, COUNCIL_HALL, pts, { color: i ? AMBER : CREAM, strength: 0.95 }, fields(p, i, 1).look);
 };
 
 /** The neon round the middle arch, for the carp: the accent, weaker than the hall. */
@@ -165,6 +161,9 @@ const archNeon = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
 /** The wall in the light of the sky, more of it the higher: over the lamps' reach the plaster alone was as dark as the night behind it. */
 const skylit = (c: Rgb, p: Plan) => (at: Pt): Rgb => scale(c, 1.4 + 0.9 * Math.max(0, Math.min(1, (at[1] - p.hall) / (p.eave - p.hall))));
 
+/** A slit of the hall's wall: nobody ever saw what is behind it. */
+const SLIT: PaneLook = { room: "shaft" };
+
 /** The hall's side near: the front's pilasters and slits run on round it, by one blind arch as high as both its floors. */
 const sideWall = (fr: SuperFrame, m: SuperColors, p: Plan, u: number, s: number): void => {
   const { back, hall: v0, eave } = p;
@@ -173,13 +172,12 @@ const sideWall = (fr: SuperFrame, m: SuperColors, p: Plan, u: number, s: number)
   const foot = eave - 1.1 - half;
   const arc = steps(0, Math.PI, 6).map((a): Pt => [x, foot + Math.sin(a) * half, c - s * Math.cos(a) * half]);
   fr.part("blind arch").fan([[x, v0 + 1, c + s * half], [x, v0 + 1, c - s * half], ...arc], darker(m.skin));
-  fr.part("dark pane").quad(...sideOn(u + s * 0.05, s, c - 0.2, c + 0.2, v0 + 1.6, eave - 1.9), DARK);
+  darkPane(fr, sideOn(u + s * 0.05, s, c - 0.2, c + 0.2, v0 + 1.6, eave - 1.9), SLIT);
   fr.part("pilaster");
   const half2 = (FRONT - back) / 2;
   for (const d of [-half2 + 0.14, -half - 0.3, half + 0.3, half2 - 0.14]) fr.quad(...sideOn(u + s * 0.04, s, c + d - 0.13, c + d + 0.13, v0, eave - 0.4), skylit(m.steel, p));
   const slit = (half2 + half + 0.16) / 2;
-  fr.part("dark pane");
-  for (const d of [-slit, slit]) fr.quad(...sideOn(x, s, c + d - 0.17, c + d + 0.17, v0 + 1.1, eave - 1.2), DARK);
+  for (const d of [-slit, slit]) darkPane(fr, sideOn(x, s, c + d - 0.17, c + d + 0.17, v0 + 1.1, eave - 1.2), SLIT);
 };
 
 /** The sky's cold line on the hall's two front edges, its cornice, its pinnacles and its ridge: it parts the mass from a night darker than it. */
@@ -218,10 +216,9 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const q = (u1 - u0) / n;
   fr.part("pilaster");
   for (const u of steps(u0, u1, n)) if (Math.abs(u - p.c) >= r + 0.4) fr.box(Math.max(u0, u - 0.13), Math.min(u1, u + 0.13), v0 + 0.4, eave - 0.4, FRONT, FRONT + 0.22, skylit(m.steel, p), "flr");
-  fr.part("dark pane");
   for (let i = 0; i < n; i++) {
     const u = u0 + q * (i + 0.5);
-    if (Math.abs(u - p.c) >= r + 0.6) darkPane(fr, u - 0.17, u + 0.17, v0 + 1.1, eave - 1.2, FRONT + 0.03);
+    if (Math.abs(u - p.c) >= r + 0.6) darkPane(fr, upright(u - 0.17, u + 0.17, v0 + 1.1, eave - 1.2, FRONT + 0.03), SLIT);
   }
   railing(fr, [[u0 + 0.2, back + 0.3], [u0 + 0.2, FRONT + 0.35], [u1 - 0.2, FRONT + 0.35], [u1 - 0.2, back + 0.3]], eave, m, { high: 0.9, step: 2.4 });
 };
@@ -234,9 +231,8 @@ const attic = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   fr.layer(c - half, c + half, far, near, eave, top);
   fr.part("wall").box(c - half, c + half, eave, top, far, near, skylit(m.skin, p), fr.full ? "fblr" : "flr");
   if (fr.full) {
-    fr.part("dark pane");
     const q = (half * 2 - 0.5) / 4;
-    for (let i = 0; i < 4; i++) darkPane(fr, c - half + 0.3 + i * q, c - half + 0.1 + (i + 1) * q, eave + 0.4, eave + 1.4, near + 0.03);
+    for (let i = 0; i < 4; i++) darkPane(fr, upright(c - half + 0.3 + i * q, c - half + 0.1 + (i + 1) * q, eave + 0.4, eave + 1.4, near + 0.03), { floor: eave, seed: 5 + i, bars: 1 });
   }
   const [e, mid, peak] = [0.3, (near + far) / 2, rise - 0.12];
   const [a, b, d, f]: Pt[] = [[c - half - e, top, near + e], [c + half + e, top, near + e], [c + half + e, top, far - e], [c - half - e, top, far - e]] as Pt[];

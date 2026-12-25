@@ -1,6 +1,6 @@
-import { CREAM, CYAN, DARK, GRIMY, HONEY, PINK, type SuperColors, darker } from "../colors";
+import { CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker } from "../colors";
 import { type Pt, type Rgb, type SuperFrame } from "../frame";
-import { type Light, bar, bloomDisc, bloomStrip, lamp, litPane, person, plant, sideOn, skyward } from "../glow";
+import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, darkPane, litPane, sideOn } from "../glow";
 import { bracket, brass, deck, railing } from "../parts";
 
 /** The conservatory on the merchants' gallery (ADR-0143, P3b): the heart of its house, an iron shell with one row of upright panes and rows of the vault over them. */
@@ -26,7 +26,7 @@ const PANE = 2.1;
 const FLAT = 0.8 * 1.25;
 const PANES = 6;
 
-const L = (color: Rgb, strength: number): Light => ({ color, strength, floor: 0.55 });
+const L = (color: Rgb, strength: number): Light => ({ color, strength });
 /** The panes row by row from the front's foot up over the vault: honey and cream, one pink, one cyan, the grimy ones nobody washed. */
 const rows = (warm: Rgb): readonly (readonly Light[])[] => [
   [L(CREAM, 0.9), L(HONEY, 0.85), L(PINK, 0.8), L(CREAM, 1), L(GRIMY, 0.5), L(warm, 0.9)],
@@ -62,6 +62,9 @@ const shell = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
   fr.part("ridge").box(u0 - 0.1, u1 + 0.1, ridge - 0.04, ridge + 0.14, (w0 + FRONT) / 2 - 0.12, (w0 + FRONT) / 2 + 0.12, m.steel, "fblr");
 };
 
+/** The one room behind all of the glass: its beds, its plants and its lamps run on from pane to pane and up into the vault. `behind`: how far in from the front's foot the pane's own foot is. */
+const inside = (u0: number, u1: number, v: number, behind: number): PaneLook => ({ room: "green", between: [u0, u1], floor: v, behind });
+
 /** The panes, 3 cm off the shell: its ribs are the gaps between them. */
 const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number, w0: number): void => {
   const pts = profile(w0);
@@ -75,40 +78,23 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
       const [a, b] = [u0 + ((u1 - u0) * j) / PANES + 0.04, u0 + ((u1 - u0) * (j + 1)) / PANES - 0.04];
       const at = (u: number, t: number): Pt => [u, v + y + dy * t + nv, w + dw * t + nw];
       const { color, strength } = lights[Math.min(i, 2)]![j]!;
-      litPane(fr, CONSERVATORY, [at(a, e), at(b, e), at(b, 1 - e), at(a, 1 - e)], { color, strength: strength * (i > 2 ? 0.8 : 1), floor: i === 0 ? 0.55 : 1 });
+      litPane(fr, CONSERVATORY, [at(a, e), at(b, e), at(b, 1 - e), at(a, 1 - e)], { color, strength: strength * (i > 2 ? 0.8 : 1) }, inside(u0, u1, v, i < 4 ? FRONT - w : x - w0));
     }
   }
   const [c, r] = [(w0 + FRONT) / 2, (FRONT - w0) / 2];
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
-    // The gable is glass as well: dark under the vault with the sky in it, two weak fields and an empty one by the floor.
-    const end = pts.slice(1, -1).map(([w, y]): Pt => [u + s * 0.03, v + 0.15 + y * 0.88, c + (w - c) * 0.86]);
-    const [w0c, w1c, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
-    end.push([u + s * 0.03, sill, w0c]);
-    fr.part("gable glass").fan(s > 0 ? end.reverse() : end, skyward(sill, v + 0.15 + (PANE + r) * 0.88));
-    const k = (w1c - w0c) / 3;
+    // The gable is glass as well: dark under the vault, two weak fields and an empty one by the floor.
+    const X = u + s * 0.03;
+    const [a, b, sill] = [c - r * 0.86, c + r * 0.86, v + 0.15 + PANE * 0.88];
+    const gable: PaneLook = { ...inside(w0, FRONT, v, 0) };
+    darkPane(fr, arched((x, y) => [X, y, c - s * x], r * 0.86, sill, sill + r * 0.86, 6), gable);
+    const k = (b - a) / 3;
     [L(GRIMY, 0.6), null, L(HONEY, 0.6)].forEach((light, j) => {
-      const field = sideOn(u + s * 0.03, s, w0c + k * j + 0.05, w0c + k * (j + 1) - 0.05, v + 0.15, sill - 0.05);
-      if (light) litPane(fr, CONSERVATORY, field, light);
-      else fr.part("gable glass").quad(...field, skyward(v - 2, sill + 1));
+      const field = sideOn(X, s, a + k * j + 0.05, a + k * (j + 1) - 0.05, v + 0.15, sill - 0.05);
+      if (light) litPane(fr, CONSERVATORY, field, light, gable);
+      else darkPane(fr, field, gable);
     });
-    const X = u + s * 0.045;
-    fr.part("glazing bars");
-    for (const d of [-1.45, 0, 1.45]) if (Math.abs(d) < r - 0.5) fr.quad(...sideOn(X, s, c + d - 0.04, c + d + 0.04, v + 0.14, v + 0.14 + (d ? 3.3 : 3.8) * Math.min(1, (PANE + r) / 4.6)), DARK);
-    for (const y of [1.34, 2.54]) fr.quad(...sideOn(X, s, w0 + 0.45, FRONT - 0.4, v + y, v + y + 0.07), DARK);
   }
-};
-
-/** Who is in: two people, two plants, two lamps, before the upright panes. */
-const guests = (fr: SuperFrame, u0: number, u1: number, v: number): void => {
-  const [k, w] = [(u1 - u0) / PANES, FRONT + 0.07];
-  bar(fr, u0, u1, v + 1.12, v + 1.17, w);
-  for (const j of [0, 2, 3, 5]) bar(fr, u0 + k * (j + 0.48), u0 + k * (j + 0.52), v + 0.04, v + 2.04, w);
-  plant(fr, u0 + 0.45, v + 0.02, w, 1.5);
-  plant(fr, u1 - 0.5, v + 0.02, w, 1.25);
-  person(fr, (x, y) => [u0 + k * 2.5 + x, v + 0.02 + y, w], { pose: "lean" });
-  person(fr, (x, y) => [u0 + k * 3.6 + x, v + 0.02 + y, w], { pose: "cup", high: 1.62, mirror: true });
-  lamp(fr, (x, y) => [u0 + k * 1.5 + x, v + 1.59 + y, w + 0.01]);
-  lamp(fr, (x, y) => [u0 + k * 4.3 + x, v + 1.34 + y, w + 0.01], 0.1);
 };
 
 export const conservatory = (fr: SuperFrame, m: SuperColors, g: Greenhouse & { readonly axes: readonly number[]; readonly back: number }): void => {
@@ -120,7 +106,6 @@ export const conservatory = (fr: SuperFrame, m: SuperColors, g: Greenhouse & { r
   fr.layer(u0, u1, w0, FRONT, v, v);
   shell(fr, m, u0, u1, v, w0);
   panes(fr, m, u0, u1, v, w0);
-  guests(fr, u0, u1, v);
   bloomDisc(fr, (x, y) => [(u0 + u1) / 2 + x, v + 0.02, -0.8 + y * 0.3], (u1 - u0) / 2, 1, HONEY, 0.4);
   bloomStrip(fr, [g.u0 - 0.1, v - 0.02, LEDGE + 0.02], [g.u1 + 0.1, v - 0.02, LEDGE + 0.02], [g.u1 + 0.1, g.foot - 0.5, LEDGE + 0.02], [g.u0 - 0.1, g.foot - 0.5, LEDGE + 0.02], HONEY, 0.35);
 };
@@ -137,8 +122,8 @@ export const farConservatory = (fr: SuperFrame, m: SuperColors, { u0, u1, depth,
   const k = (u1 - u0) / wide.length;
   wide.forEach((light, i) => {
     const [a, b] = [u0 + k * i + 0.06, u0 + k * (i + 1) - 0.06];
-    litPane(fr, CONSERVATORY, [[a, foot, w1], [b, foot, w1], [b, y, w1], [a, y, w1]], light);
-    litPane(fr, CONSERVATORY, [[a, y, w1], [b, y, w1], [b, t, mid], [a, t, mid]], { ...over[i]!, floor: 1 });
+    litPane(fr, CONSERVATORY, [[a, foot, w1], [b, foot, w1], [b, y, w1], [a, y, w1]], light, inside(u0, u1, foot, 0));
+    litPane(fr, CONSERVATORY, [[a, y, w1], [b, y, w1], [b, t, mid], [a, t, mid]], over[i]!, inside(u0, u1, foot, 0));
   });
   fr.part("shell");
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {

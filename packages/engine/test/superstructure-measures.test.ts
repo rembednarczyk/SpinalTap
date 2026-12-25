@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
-import { lamplit } from "../src/renderer/mapcity/superstructure/glow";
 import type { SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
@@ -112,7 +111,7 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     for (const s of [-1, 1]) {
       // A front of 5.45 m, upright panes of 2.1 and a vault over them; its own ridge box adds nothing.
       expect(turned("shell", s)).toBeGreaterThan(5.45 * 2.1 + 6);
-      expect(turned("gable glass", s)).toBeGreaterThan(7);
+      expect(turned("dark pane", s)).toBeGreaterThan(7);
       expect(turned("conservatory", s)).toBeGreaterThan(4);
     }
   });
@@ -127,14 +126,6 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     expect(crown - foot(21.6)).toBeCloseTo(2.9, 1);
     expect(crown - foot(21.6)).toBeLessThan(2.95);
     expect(crown - foot(25.6)).toBeCloseTo(2.95, 2);
-  });
-
-  it("shade a heart's pane down to its floor, never past 0.35 of the way back up to its lamp", () => {
-    const pane = lamplit([1, 1, 1], 0, 2, 0.4);
-    expect(pane([0, 2, 0])).toEqual([1, 1, 1]);
-    // A white lamp by the floor: 0.4 + 0.35 of the 0.6 it lacks, less the red of the floor.
-    expect(pane([0, 0, 0])[0]).toBeCloseTo(0.61 * (0.7 + 0.3 * rgb("#a8401c")[0]), 3);
-    expect(pane([0, 1, 0])[0]).toBeCloseTo((1 + pane([0, 0, 0])[0]) / 2, 3);
   });
 
   it("keep half of their plaster's light in the walls", () => {

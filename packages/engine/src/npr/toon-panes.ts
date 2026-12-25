@@ -1,0 +1,371 @@
+import { ROOM_LOOK } from "./toon-rooms";
+
+/**
+ * The panes of the superstructures of 2077 (ADR-0143 P3b-2, `?look=elewacje`), compiled in with the PANES define: a flat
+ * polygon on a wall is a hole in it, with its reveal, its frame and the room behind it. The rays, the homes, the shops,
+ * the lamps and the sky are the facades' own (`toon-rooms.ts`); new here are the panes' shapes and their numbers.
+ *
+ * A function of its own in the facades' material, not a branch in `facadeRoom`: that one works out its pane from the
+ * wall's grid of windows, these are told theirs in their corners, and a facade's pixel pays for one comparison.
+ */
+
+export const PANES = "PANES";
+
+/** The outlines: upright sides under a level top, under half a circle, an ellipse, and a tooth of a saw roof (its slope from the lower left up). */
+export const PANE_SHAPE = { rect: 0, arch: 1, round: 2, tooth: 3 } as const;
+/** What is behind: a home, a sleeping capsule, a greenhouse, four of the shops' rooms, a shaft nobody lights. */
+export const PANE_ROOM = { home: 0, capsule: 1, green: 2, bar: 3, works: 4, office: 5, goods: 6, shaft: 7 } as const;
+/** The upright bars: none, one, two; on a round pane three is a rose, spokes and a ring over stained glass. */
+export type PaneBars = 0 | 1 | 2 | 3;
+
+export interface PaneCode {
+  /** Half its width and its height along its own plane (m). */
+  readonly half: number;
+  readonly high: number;
+  readonly shape: keyof typeof PANE_SHAPE;
+  readonly room: keyof typeof PANE_ROOM;
+  readonly lit: boolean;
+  /** Which room: panes of one room share it, 0..31. */
+  readonly seed: number;
+  readonly bars?: PaneBars;
+  readonly transom?: boolean;
+  /** An iron balustrade before it. */
+  readonly rail?: boolean;
+  /** How far the room goes to the left and to the right of the pane's middle, and its floor under the pane's foot (m). */
+  readonly left: number;
+  readonly right: number;
+  readonly under: number;
+  /** How far the pane's foot stands behind the foot of its room's front (m): a greenhouse's vault leans in. */
+  readonly behind?: number;
+}
+
+/** Metres to a step of each number. */
+export const PANE_STEP = { size: 0.02, side: 0.2, under: 0.32 } as const;
+/** A greenhouse's: its rows of panes lean in one over the other, so its floor and its front are told finer, in the place of the bars and of its right end. */
+export const GREEN_STEP = { side: 0.35, under: 0.02, behind: 0.05 } as const;
+/** The lowest second coordinate of a pane: over everything `wallMeta` and `trimMeta` write. */
+export const PANE_MARK = 32768 * 64;
+
+const step = (x: number, unit: number, most: number): number => Math.max(0, Math.min(most, Math.round(x / unit)));
+
+/** A pane's numbers as its corners carry them: uv2, and the colour's alpha (under a quarter, as all that is self-lit). Each keeps to 17 bits: the card's interpolation loses the last ones. */
+export const paneMeta = (p: PaneCode): { readonly meta: readonly [number, number]; readonly alpha: number } => {
+  const size = step(p.half, PANE_STEP.size, 255) * 512 + step(p.high, PANE_STEP.size, 511);
+  const green = p.room === "green";
+  const deep = step(p.under, GREEN_STEP.under, 255);
+  const more = green ? deep >> 4 : (p.bars ?? 0) + (p.transom ? 4 : 0) + (p.rail ? 8 : 0);
+  const code = (green ? step(p.right, GREEN_STEP.side, 31) : p.seed & 31) + (p.lit ? 32 : 0) + PANE_ROOM[p.room] * 64 + PANE_SHAPE[p.shape] * 512 + more * 2048;
+  const room = step(p.left, PANE_STEP.side, 63) * 1024 + (green ? step(p.behind ?? 0, GREEN_STEP.behind, 63) : step(p.right, PANE_STEP.side, 63)) * 16 + (green ? deep & 15 : step(p.under, PANE_STEP.under, 15));
+  return { meta: [size, PANE_MARK + code * 64], alpha: room / 262144 };
+};
+
+/** The panes' own look (m). */
+export const PANE_LOOK = {
+  /** How deep the glass sits in the wall, the frame's width, a bar's and how thick the bars are. */
+  reveal: 0.16,
+  frame: 0.05,
+  bar: 0.045,
+  thick: 0.06,
+  /** The balustrade's height and its pickets' step. */
+  rail: [0.92, 0.24],
+  /** How deep the capsules and the greenhouse are, and the greenhouse's height. */
+  depth: { capsule: 1.7, green: 5.3 },
+  roof: 4.7,
+  /** The frame's steel. */
+  steel: [0.2, 0.2, 0.235],
+  /** How much of a room's lamps is left by day. */
+  day: 0.3,
+  /** The plates of the walls: how wide and high, half their seam. */
+  plate: [1.15, 1.7, 0.014],
+  /** A step between two people of a hall, and how many of the places are taken. */
+  crowd: [1.5, 0.55],
+} as const;
+
+const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const L = PANE_LOOK;
+const R = ROOM_LOOK;
+
+export const PANES_GLSL = /* glsl */ `
+#ifdef PANES
+bool isPane(vec2 meta) {
+  return meta.y > ${f(PANE_MARK - 32)};
+}
+
+/** The plates of a superstructure's wall: seams dark over a lit edge, no two plates in quite the same tone. */
+float plated(vec2 q, float dist) {
+  float px = max(dist * 0.0016, 0.0015);
+  float row = floor(q.y / ${f(L.plate[1])});
+  vec2 at = vec2(q.x / ${f(L.plate[0])} + 0.5 * mod(row, 2.0), q.y / ${f(L.plate[1])});
+  vec2 cell = floor(at);
+  vec2 in2 = fract(at) * vec2(${f(L.plate[0])}, ${f(L.plate[1])});
+  vec2 off = min(in2, vec2(${f(L.plate[0])}, ${f(L.plate[1])}) - in2);
+  float seam = calm(cut(-${f(L.plate[2])}, -min(off.x, off.y), px), 0.03, 0.03 / px);
+  float lit = calm(span(in2.y, ${f(L.plate[2])}, ${f(3 * L.plate[2])}, px), 0.02, 0.03 / px);
+  float tone = 0.9 + 0.2 * hash(cell + 3.0);
+  return mix(1.0, tone, clear(0.4 / px)) * (1.0 - 0.6 * seam + 0.35 * lit);
+}
+
+/** How far inside a pane's outline a point is (m), below 0 outside; q from the middle of its foot, half2 and high its sizes. */
+float paneInside(vec2 q, float half2, float high, float shape) {
+  float side = half2 - abs(q.x);
+  float level = min(q.y, high - q.y);
+  if (shape < 0.5) return min(side, level);
+  if (shape < 1.5) {
+    float spring = max(high - half2, 0.0);
+    return q.y < spring ? min(side, q.y) : min(q.y, half2 - length(vec2(q.x, q.y - spring)));
+  }
+  vec2 r = vec2(half2, high * 0.5);
+  if (shape < 2.5) return (1.0 - length((q - vec2(0.0, r.y)) / r)) * min(r.x, r.y);
+  return min(min(q.y, half2 - q.x), ((q.x + half2) * high - q.y * 2.0 * half2) / length(vec2(high, 2.0 * half2)));
+}
+
+/** The frame's bars at q, 1 on them: uprights, a transom, a rose's spokes and ring. */
+float paneBars(vec2 q, float half2, float high, float shape, float bars, float transom, float px) {
+  float w = ${f(L.bar / 2)};
+  if (shape > 1.5 && shape < 2.5 && bars > 2.5) {
+    vec2 c = q - vec2(0.0, high * 0.5);
+    float turn = abs(fract(atan(c.y, c.x) / 0.7853982) - 0.5) * 0.7853982;
+    float spoke = cut(-w * 1.3, -length(c) * (0.3926991 - turn), px) * step(0.44 * half2, length(c));
+    return max(spoke, span(length(c), 0.44 * half2 - w * 1.4, 0.44 * half2 + w * 1.4, px));
+  }
+  float upright = bars < 0.5 ? 0.0 : bars < 1.5 ? cut(-w, -abs(q.x), px) : cut(-w, -abs(abs(q.x) - half2 / 3.0), px);
+  float at = shape > 0.5 && shape < 1.5 ? high - half2 : high * 0.7;
+  return max(upright, transom * cut(-w, -abs(q.y - at), px));
+}
+
+/** People over a room's width at z metres in: x how much of the pixel is theirs, y how much of that is hair. */
+vec2 paneCrowd(vec2 from, vec2 s, float z, float id, float px) {
+  float x = from.x + s.x * z;
+  float n = floor(x / ${f(L.crowd[0])});
+  float h = hash(vec2(n, id + z));
+  if (h > ${f(L.crowd[1])}) return vec2(0.0);
+  float turn = h * 40.0 - floor(h * 40.0) > 0.5 ? 1.0 : -1.0;
+  return shopper(vec2((x - (n + 0.35 + 0.3 * h) * ${f(L.crowd[0])}) * turn, from.y + s.y * z), floor(h / ${f(L.crowd[1])} * 2.99), px);
+}
+
+/** A sleeping capsule: a warm shell with two bands of light, a mattress and its pillow, somebody sitting up or a bag. */
+vec3 capsuleRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float px, float dist) {
+  vec2 hit = roomHit(from, s, vec4(0.0, 0.0, size), ${f(L.depth.capsule)});
+  vec2 at = from + s * hit.x;
+  float fine = px * (1.0 + hit.x / dist);
+  vec3 pale = mix(light, vec3(1.0), 0.5) * 1.08;
+  vec3 col = hit.y > 2.5 ? dusk(light, 0.6) : hit.y > 1.5 ? light * 1.02 : hit.y > 0.5 ? dusk(light, 0.88) : light;
+  if (hit.y < 0.5) {
+    // The back: a screen, a shelf over it with somebody's things.
+    float left = hash(vec2(id, 4.0)) > 0.5 ? 0.3 : 0.68;
+    vec2 p = at - vec2(size.x * left, size.y * 0.62);
+    col = mix(col, dusk(light, 0.4) * vec3(0.7, 0.9, 1.2), cut(-0.3, -abs(p.x), fine) * cut(-0.18, -abs(p.y), fine));
+    col = mix(col, dusk(light, 0.42), span(p.y, 0.3, 0.34, fine));
+    float h = hash(vec2(floor(at.x / 0.16), id));
+    col = mix(col, dusk(light, 0.55), span(fract(at.x / 0.16), 0.15, 0.85, fine / 0.16) * span(p.y, 0.34, 0.38 + 0.16 * h, fine) * step(0.4, h));
+  } else if (hit.y < 1.5) col = mix(col, pale, span(at.y, size.y * 0.72, size.y * 0.78, fine));
+  // The mattress along the capsule, its edge lit, a pillow and a turned-back cover.
+  float mz = 0.45;
+  if (mz < hit.x) {
+    vec2 m = from + s * mz;
+    float mp = px * (1.0 + mz / dist);
+    float bed = cut(-0.52, -m.y, mp);
+    vec3 cloth = m.x < size.x * (0.35 + 0.3 * hash(vec2(id, 9.0))) ? dusk(light, 0.62) * vec3(1.0, 0.72, 0.78) : dusk(light, 0.8);
+    float who = step(0.45, hash(vec2(id, 13.0)));
+    vec2 body = shopper(m - vec2(size.x * mix(0.36, 0.62, hash(vec2(id, 15.0))), 0.1), 2.0, mp);
+    col = mix(col, mix(dusk(light, 0.34) * vec3(1.0, 0.72, 0.78), dusk(light, 0.14), body.y), body.x * who);
+    col = mix(col, mix(cloth, pale, span(m.y, 0.47, 0.52, mp)), bed);
+  }
+  vec2 l = from + s * 0.8 - vec2(size.x * 0.5, size.y - 0.42);
+  return 0.8 < hit.x ? hungLamp(col, l, light, px * (1.0 + 0.8 / dist)) : col;
+}
+
+/** Leaves on stems, 1 on a plant: p from the middle of a pot's foot, high metres of it. */
+float leafy(vec2 p, float high, float h, float px) {
+  float pot = cut(-0.16 - 0.1 * p.y, -abs(p.x), px) * span(p.y, 0.0, 0.3, px);
+  float bent = p.x - 0.07 * sin(p.y * 3.0 + h * 9.0);
+  float x = abs(bent);
+  // The leaves grow by turns, now to the left and now to the right, each of its own length and droop.
+  float at = p.y / 0.3 + (bent > 0.0 ? 0.5 : 0.0);
+  float n = floor(at);
+  float roll = hash(vec2(n, h * 91.0 + (bent > 0.0 ? 7.0 : 0.0)));
+  float reach = (0.2 + 0.34 * roll) * (1.0 - 0.5 * p.y / high);
+  float far = x / reach;
+  float leaf = cut(0.0, 0.34 * reach * far * (1.0 - far) * 1.6 - abs(fract(at) * 0.3 - 0.1 - 0.5 * x * (1.0 - (0.6 + 0.5 * roll) * far)), px);
+  return max(pot, max(leaf, cut(-0.018, -x, px)) * span(p.y, 0.25, high, px));
+}
+
+/** A greenhouse: iron ribs over dark glass behind, three rows of plants, lamps between them, somebody at the beds. */
+vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, float px, float dist) {
+  vec2 hit = roomHit(from, s, vec4(0.0, 0.0, size), ${f(L.depth.green)});
+  vec2 at = from + s * hit.x;
+  float fine = px * (1.0 + hit.x / dist);
+  bool side = hit.y > 0.5 && hit.y < 1.5;
+  float along = side ? hit.x : at.x;
+  float rib = max(cut(-0.035, -abs(fract(along / 0.92) - 0.5) * 0.92, fine), cut(-0.03, -abs((hit.y > 1.5 ? hit.x : at.y) - 2.1), fine));
+  // The light lies on the beds and dies up the vault.
+  float up = clamp(at.y / size.y, 0.0, 1.0);
+  vec3 col = hit.y > 2.5 ? dusk(light, 0.5) : mix(light * 1.02, dusk(light, 0.62), up);
+  col = mix(col, dusk(light, 0.2), rib * step(hit.y, 2.5));
+  for (int k = 2; k >= 0; k--) {
+    float z = 0.55 + 1.45 * float(k);
+    if (z > hit.x || z < z0) continue;
+    vec2 g = from + s * z;
+    float gp = px * (1.0 + z / dist);
+    float n = floor(g.x / 0.95);
+    float h = hash(vec2(n + 7.0 * float(k), id));
+    float high = 0.8 + 1.5 * h;
+    float leaf = leafy(vec2(g.x - (n + 0.35 + 0.3 * h) * 0.95, g.y - 0.55), high, h, gp) * step(0.12, h);
+    vec3 tone = mix(vec3(0.1, 0.19, 0.12), light * vec3(0.34, 0.52, 0.22), 0.35 + 0.32 * float(k)) * (h > 0.6 ? 1.15 : 0.85);
+    // The bed the pots stand on.
+    float bed = cut(-0.6, -g.y, gp);
+    if (k == 1) {
+      vec2 who = paneCrowd(from, s, z - 0.3, id, gp);
+      col = mix(col, mix(light * vec3(0.24, 0.15, 0.2), light * 0.1, who.y), who.x);
+    }
+    col = mix(col, tone, leaf);
+    col = mix(col, dusk(light, mix(0.2, 0.5, cut(0.54, g.y, gp))), bed * step(0.3, h + float(k)));
+    // Lamps hang between the rows.
+    vec2 l = vec2(abs(fract(g.x / 1.8 + 0.5 * float(k)) - 0.5) * 1.8, g.y - 2.55 + 0.2 * h);
+    col = mix(col, vec3(1.0, 0.95, 0.82) * 1.05, cut(-0.11, -length(l * vec2(1.0, 1.25)), gp));
+    col = mix(col, dusk(light, 0.2), cut(-0.012, -l.x, gp) * cut(0.09, l.y, gp));
+  }
+  return col;
+}
+
+/** The room behind a pane: from = the ray's point in the plane of the room's front, z0 = how far in the pane itself is. */
+vec3 paneRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float kind, float id, float z0, float px, float dist) {
+  if (kind < 0.5) return homeRoom(from, s, size, pane, light, id, px, dist);
+  if (kind < 1.5) return capsuleRoom(from, s, size, light, id, px, dist);
+  if (kind < 2.5) return greenRoom(from, s, size, light, id, z0, px, dist);
+  if (kind > 6.5) {
+    // A shaft: black, or a lamp's column in a lantern.
+    vec2 m = from + s * 0.35;
+    return light * (0.5 + 0.7 * cut(-0.1, -abs(m.x - size.x * 0.5), px));
+  }
+  vec3 col = shopRoom(from, s, size, pane, light, id, kind < 3.5 ? 1.0 : kind - 1.0, px, dist);
+  // A hall is wider than a shop: a row of lamps and people all along it.
+  float lp = px * (1.0 + 1.9 / dist);
+  vec2 l = from + s * 1.9;
+  bool open = l.x > 0.0 && l.x < size.x && l.y > 0.0;
+  if (open) {
+    col = hungLamp(col, vec2((fract(l.x / 1.7) - 0.5) * 1.7, l.y - min(size.y - 0.55, 3.0)), light, lp);
+    vec2 who = paneCrowd(from, s, 1.7, id, lp);
+    col = mix(col, mix(light * vec3(0.3, 0.17, 0.2), light * 0.11, who.y), who.x);
+  }
+  vec2 near = paneCrowd(from, s, 0.75, id + 3.0, px);
+  return mix(col, light * vec3(0.13, 0.09, 0.13), near.x * step(0.5, fract(id * 0.37 + floor((from.x + s.x * 0.75) / ${f(L.crowd[0])}) * 0.5)));
+}
+
+/** A pane with its reveal, frame and room. q = its own metres, code and tint = \`paneMeta\` and the lamp's colour, wall = the steel round it in this place's light. */
+vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 along, float dist, float night) {
+  float size2 = floor(meta.x + 0.5);
+  float half2 = floor(size2 / 512.0) * ${f(PANE_STEP.size)};
+  float high = mod(size2, 512.0) * ${f(PANE_STEP.size)};
+  float code = floor(meta.y / 64.0 + 0.5) - 32768.0;
+  float seed = mod(code, 32.0);
+  float lit = mod(floor(code / 32.0), 2.0);
+  float kind = mod(floor(code / 64.0), 8.0);
+  float shape = mod(floor(code / 512.0), 4.0);
+  float more = floor(code / 2048.0);
+  bool green = kind > 1.5 && kind < 2.5;
+  float bars = green ? 0.0 : mod(more, 4.0);
+  float transom = green ? 0.0 : mod(floor(more / 4.0), 2.0);
+  float rail = green ? 0.0 : floor(more / 8.0);
+  float far = floor(tint.a * 262144.0 + 0.5);
+  float left = floor(far / 1024.0) * ${f(PANE_STEP.side)};
+  float ends = mod(floor(far / 16.0), 64.0);
+  float right = green ? seed * ${f(GREEN_STEP.side)} : ends * ${f(PANE_STEP.side)};
+  float under = green ? (more * 16.0 + mod(far, 16.0)) * ${f(GREEN_STEP.under)} : mod(far, 16.0) * ${f(PANE_STEP.under)};
+  if (green) seed = 5.0;
+
+  float day = 1.0 - night;
+  float facing = max(dot(v, n), 0.05);
+  vec3 up = normalize(vec3(0.0, 1.0, 0.0) - n * n.y);
+  vec2 s = vec2(-dot(v, along), -dot(v, up)) / facing;
+  float px = max(dist * 0.0014 / mix(1.0, facing, ${f(R.slant)}), 0.0015);
+  float show = 1.0 - smoothstep(${f(R.near)}, ${f(R.far)}, dist);
+  // A greenhouse's glass lies on its ribs, not in a wall.
+  float deep = (green ? 0.03 : ${f(L.reveal)}) * show;
+  vec2 in2 = q + s * deep;
+  float open = paneInside(in2, half2, high, shape);
+  float brink = paneInside(q, half2, high, shape);
+  float lamp = lit * mix(${f(L.day)}, 1.0, night);
+  vec3 light = tint.rgb;
+
+  // The reveal, by which way its face looks: the lintel in shadow, the sill in the light, one jamb darker than the other.
+  vec2 e = vec2(0.01, 0.0);
+  vec2 face = vec2(paneInside(in2 + e.xy, half2, high, shape) - paneInside(in2 - e.xy, half2, high, shape), paneInside(in2 + e.yx, half2, high, shape) - paneInside(in2 - e.yx, half2, high, shape)) * 50.0;
+  float tone = 0.31 - 0.1 * face.x + (face.y > 0.0 ? 0.5 : 0.16) * face.y;
+  float into = clamp(brink / max(brink - open, 1e-4), 0.0, 1.0);
+  vec3 col = wall * tone + light * lamp * 0.42 * smoothstep(0.0, 1.0, into);
+
+  if (open > -px) {
+    float id = seed * 7.0 + 3.0;
+    // From afar a flat light, a little less of it by the floor, or the sky in a dark pane.
+    float rise = clamp(in2.y / max(high, 0.1), 0.0, 1.0);
+    vec3 flat2 = mix(mix(vec3(0.03, 0.034, 0.055), vec3(0.17, 0.19, 0.28), rise * rise) * mix(1.0, 1.8, day), light * mix(0.62, 0.95, rise), lamp);
+    vec3 seen = flat2;
+    bool rose = shape > 1.5 && shape < 2.5 && bars > 2.5;
+    vec3 stain = vec3(1.0);
+    if (rose) {
+      vec2 c = in2 - vec2(0.0, high * 0.5);
+      float wedge = floor(atan(c.y, c.x) / 0.3926991 + 0.5);
+      bool heart = length(c) < 0.44 * half2;
+      if (heart) light = vec3(1.0, 0.6, 0.25);
+      else stain = mix(vec3(0.6, 0.35, 0.5), vec3(1.25, 1.1, 1.15), hash(vec2(mod(wedge, 16.0), seed)));
+      flat2 = light * stain * 0.75 * lamp;
+      seen = flat2;
+    }
+    if (show > 0.0) {
+      vec3 outward = normalize(vec3(n.x, 0.0, n.z) + along * 1e-5);
+      float fwd = max(dot(v, outward), 0.07);
+      vec2 s2 = vec2(-dot(v, along), -v.y) / fwd;
+      // Where the pane is in its room: over the floor, and in from the foot of the front.
+      float z0 = (green ? ends * ${f(GREEN_STEP.behind)} : 0.0) - in2.y * dot(up, outward);
+      vec2 from = vec2(in2.x + left, under + in2.y * up.y) - s2 * z0;
+      float ceil2 = green ? ${f(L.roof)} : max(under + high * up.y + 0.32, kind > 0.5 && kind < 1.5 ? 0.0 : 2.5);
+      vec2 size = vec2(max(left + right, 2.0 * half2), ceil2);
+      vec4 pane = vec4(left - half2, under, left + half2, under + high);
+      vec3 room = paneRoom(from, s2, size, pane, light, kind, id, z0, px, dist) * stain;
+      vec3 mirror = paneSky(in2, reflect(-v, n), seed, px, day);
+      seen = mix(seen, glazed(room, mirror, pow(1.0 - facing, 3.0), cut(-0.18, -open, px) * step(face.y, -0.5), lamp, day) + vec3(0.085, 0.095, 0.14) * rise * rise * (1.0 - lamp), show);
+    }
+    // The bars stand out of the glass: their front, and behind it their dark side.
+    float edge = cut(-${f(L.frame)}, -open, px);
+    float front = max(edge, paneBars(in2, half2, high, shape, bars, transom, px));
+    vec2 in3 = in2 + s * ${f(L.thick)} * show;
+    float back = max(cut(-${f(L.frame)}, -paneInside(in3, half2, high, shape), px), paneBars(in3, half2, high, shape, bars, transom, px));
+    vec3 iron = green ? wall * 0.7 : wall * 0.55;
+    seen = mix(seen, wall * 0.12 + light * lamp * 0.1, back);
+    seen = mix(seen, iron, front);
+    col = mix(col, seen, cut(0.0, open, px));
+  }
+  // The wall's edge round the opening, as the ink draws a corner.
+  float ink = cut(-max(${f(R.edge[0])}, ${f(R.edge[1])} * px), -brink, px);
+  col = mix(col, wall * 0.1 + vec3(0.008, 0.008, 0.014), 0.85 * ink * show);
+  // A balustrade in the plane of the wall: a handrail in the sky's light, a foot rail and its pickets.
+  if (rail > 0.5) {
+    float picket = calm(cut(-0.012, -abs(fract(q.x / ${f(L.rail[1])}) - 0.5) * ${f(L.rail[1])}, px), 0.1, 0.03 / px) * cut(-${f(L.rail[0])}, -q.y, px);
+    col = mix(col, wall * 0.3, max(picket, span(q.y, 0.06, 0.1, px)));
+    col = mix(col, wall * 1.25, span(q.y, ${f(L.rail[0] - 0.03)}, ${f(L.rail[0] + 0.03)}, px));
+  }
+  return col;
+}
+#endif
+`;
+
+/** After `kept`: a pane's code is over the landmarks' mark, and a pane is no landmark. */
+export const PANES_KEPT_GLSL = /* glsl */ `#if defined(PANES) && defined(DUSK)
+  if (isPane(vUV2)) kept = 0.0;
+#endif
+`;
+
+/** Before the lights: what is round a pane is its frame's steel, its corners' colour is the lamp behind it; a wall is plated. */
+export const PANES_PAINT_GLSL = /* glsl */ `#ifdef PANES
+  if (isPane(vUV2)) albedo = vec3(${L.steel.map(f).join(", ")});
+  else if (vUV2.x > 0.25 && vUV2.x < 0.75 && abs(n.y) < 0.5) albedo *= plated(vUV, dist);
+#endif
+`;
+
+/** After the facades' own glass, while \`color\` is still the wall's: nothing of that glass is on a pane. */
+export const PANES_MAIN_GLSL = /* glsl */ `#ifdef PANES
+  bool pane2077 = isPane(vUV2);
+  vec3 paneSeen = pane2077 ? superPane(vUV, vUV2, vColor, color, n, v, wallward, dist, night) : vec3(0.0);
+#endif
+`;

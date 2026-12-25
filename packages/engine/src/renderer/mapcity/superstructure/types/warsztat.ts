@@ -1,6 +1,6 @@
 import { CREAM, CYAN, DARK, GRIMY, HONEY, type SuperColors, darker } from "../colors";
-import { type Pt, type Rgb, type SuperFrame, mix, scale, steps } from "../frame";
-import { bar, bloomStrip, lamp, litPane, neonLine, person, sideOn, upright } from "../glow";
+import { type Rgb, type SuperFrame, mix, scale, steps } from "../frame";
+import { type PaneLook, bloomStrip, darkPane, litPane, neonLine, sideOn, upright } from "../glow";
 import { chimney, footing, girder, post, ties } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -61,6 +61,9 @@ const fields = (warm: Rgb): readonly Field[] => [
   { color: HONEY, strength: 0.8, blind: 0 }, { color: CREAM, strength: 0.85, blind: 0.5 }, { color: HONEY, strength: 0.6, blind: 0 },
 ];
 
+/** The one hall behind the fields: its machines, its lamps and its crew from end to end. */
+const roomOf = ({ u0, u1, v }: Plan): PaneLook => ({ room: "works", between: [u0, u1], floor: v, seed: 6, transom: true });
+
 /** The heart: one glazed hall between pilasters. */
 const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const { u0, u1, v, eave } = p;
@@ -71,43 +74,30 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     const [a, b, foot, head] = [u0 + q * i + 0.14, u0 + q * (i + 1) - 0.14, v + 0.3, eave - 0.3];
     const { color, strength, blind } = fields(m.warm)[i % 6]!;
     if (fr.far) {
-      if (i % 2 === 0) litPane(fr, HALL, upright(a, b, foot, head, w), { color: m.warm, strength: 0.7, floor: 1 });
+      if (i % 2 === 0) litPane(fr, HALL, upright(a, b, foot, head, w), { color: m.warm, strength: 0.7 }, roomOf(p));
       continue;
     }
     const sill = head - (fr.full ? blind : 0);
-    litPane(fr, HALL, upright(a, b, foot, sill, w), { color, strength, floor: 0.4 }, [foot, head]);
+    litPane(fr, HALL, upright(a, b, foot, sill, w), { color, strength }, { ...roomOf(p), bars: i % 2 ? 2 : 1, of: { mid: (a + b) / 2, half: (b - a) / 2, v0: foot, v1: head } });
     if (!fr.full) continue;
     if (blind) fr.part("blind").quad(...upright(a, b, sill, head, w), darker(m.steel));
-    for (const t of i % 2 ? [0.36, 0.7] : [0.5]) bar(fr, a + (b - a) * t - 0.03, a + (b - a) * t + 0.03, foot, sill, w + 0.02);
-    bar(fr, a, b, foot + 1.05, foot + 1.11, w + 0.02);
   }
-  if (fr.full) crew(fr, p, q);
+  if (fr.full) spill(fr, p);
 };
 
-const crew = (fr: SuperFrame, { u0, u1, v, open }: Plan, q: number): void => {
-  const w = FRONT + 0.075;
-  const on = (u: number, y0: number) => (x: number, y: number): Pt => [u + x, y0 + y, w];
-  person(fr, on(u0 + q * 0.45, v + 0.3), { pose: "bend", high: 1.6 });
-  person(fr, on(u0 + q * 1.62, v + 0.3), { pose: "lean", high: 1.72, mirror: true });
-  fr.part("cart").fan([[u0 + q * 1.12, v + 0.3, w], [u0 + q * 1.45, v + 0.3, w], [u0 + q * 1.45, v + 0.95, w], [u0 + q * 1.2, v + 1.05, w]], [0.05, 0.04, 0.06]);
-  lamp(fr, on(u0 + q * 0.7, v + 1.9));
-  lamp(fr, on(u0 + q * 1.35, v + 1.75), 0.1);
+/** The hall's light on the wall under it, and down on the roof where the workshop stands low. */
+const spill = (fr: SuperFrame, { u0, u1, v, open }: Plan): void => {
   bloomStrip(fr, [u0, v, FRONT + 0.17], [u1, v, FRONT + 0.17], [u1, v - 0.7, FRONT + 0.17], [u0, v - 0.7, FRONT + 0.17], HONEY, 0.2);
   if (!open) bloomStrip(fr, [u0, v, FRONT], [u1, v, FRONT], [u1, 0.12, -0.1], [u0, 0.12, -0.1], HONEY, 0.34);
 };
 
-/** The panes of one tooth, weaker than the hall's: a slope of glass from its foot at `a` up to its ridge at `c`. */
-const toothPanes = (fr: SuperFrame, m: SuperColors, p: Plan, i: number, a: number, c: number): void => {
-  const n = fr.full ? 3 : 1;
-  const [x0, x1, w] = [a + p.k * 0.16, c - 0.16, FRONT + 0.03];
-  const under = (u: number): number => p.eave + ((u - a) / p.k) * (p.top - p.eave) - 0.2;
-  const tones = [CREAM, m.warm, HONEY];
-  for (let j = 0; j < n; j++) {
-    const [b, d, foot] = [x0 + ((x1 - x0) * j) / n + 0.04, x0 + ((x1 - x0) * (j + 1)) / n - 0.04, p.eave + 0.12];
-    const pts: Pt[] = [[b, foot, w], [d, foot, w], [d, under(d), w]];
-    if (under(b) > foot + 0.1) pts.push([b, under(b), w]);
-    litPane(fr, SHEDS, pts, { color: i === 1 && j === 1 ? CYAN : tones[(i + j) % 3]!, strength: [0.75, 0.55, 0.4][(i * 2 + j) % 3]!, floor: 0.55 }, [p.eave, p.top]);
-  }
+/** The glass of one tooth, weaker than the hall's: from its foot at `a` up its slope to the ridge at `c`, over the roof's own room. */
+const toothPane = (fr: SuperFrame, m: SuperColors, p: Plan, i: number, a: number, c: number): void => {
+  const foot = p.eave + 0.12;
+  const over = (v: number): number => a + ((v + 0.2 - p.eave) / (p.top - p.eave)) * p.k;
+  const [x0, x1, w] = [over(foot), c - 0.16, FRONT + 0.03];
+  const head = p.eave + ((x1 - a) / p.k) * (p.top - p.eave) - 0.2;
+  litPane(fr, SHEDS, [[x0, foot, w], [x1, foot, w], [x1, head, w]], { color: [CREAM, CYAN, m.warm][i % 3]!, strength: [0.7, 0.55, 0.45][i % 3]! }, { shape: "tooth", room: "works", between: [p.u0, p.u1], floor: p.eave - 1, seed: 7, bars: fr.full ? 2 : 1 });
 };
 
 const saw = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
@@ -115,14 +105,14 @@ const saw = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   for (let i = 0; i < teeth; i++) {
     const [a, c] = [p.u0 + k * i, p.u0 + k * (i + 1)];
     fr.part("saw roof").fan([[a, eave, FRONT], [c, eave, FRONT], [c, top, FRONT]], m.skin);
-    if (!fr.far) toothPanes(fr, m, p, i, a, c);
+    if (!fr.far) toothPane(fr, m, p, i, a, c);
     fr.part("saw roof").quad([a - 0.05, eave + 0.05, FRONT + 0.25], [c + 0.05, top + 0.05, FRONT + 0.25], [c + 0.05, top + 0.05, -depth], [a - 0.05, eave + 0.05, -depth], mix(m.steel, DARK, 0.5));
     if (!fr.far || i === teeth - 1) fr.quad(...sideOn(c, 1, -depth, FRONT, eave, top), DARK);
     if (!fr.full) continue;
     fr.fan([[c, eave, -depth], [a, eave, -depth], [c, top, -depth]], m.skin);
     for (let j = 0; j < 3; j++) {
       const w1 = FRONT - 0.3 - ((depth - 2.2) * j) / 3;
-      litPane(fr, SHEDS, sideOn(c + 0.03, 1, w1 - (depth - 2.2) / 3 + 0.15, w1, eave + 0.3, top - 0.2), { color: [m.warm, CREAM, HONEY][j]!, strength: 0.6 - 0.15 * j, floor: 1 });
+      litPane(fr, SHEDS, sideOn(c + 0.03, 1, w1 - (depth - 2.2) / 3 + 0.15, w1, eave + 0.3, top - 0.2), { color: [m.warm, CREAM, HONEY][j]!, strength: 0.6 - 0.15 * j }, { room: "works", floor: eave - 1, seed: 8 + j, bars: 2 });
     }
   }
 };
@@ -155,7 +145,13 @@ export const warsztat: SuperKind<WarsztatSize> = {
     if (fr.full) {
       fr.part("pilaster");
       for (const u of steps(u0, u1, p.teeth)) fr.box(u - 0.1, u + 0.1, v, eave, FRONT, FRONT + 0.16, m.steel, "flr");
-      fr.box(u0 - 0.1, u1 + 0.1, eave - 0.22, eave, FRONT, FRONT + 0.2, m.steel, "fd");
+      // One sill along the whole front, and on its bare sides a rib and a row of dark windows.
+      fr.part("sill").box(u0, u1, v + 0.2, v + 0.3, FRONT, FRONT + 0.14, m.steel, "ft");
+      for (const [u, s] of [[u1, 1], [u0, -1]] as const) for (const t of [0.28, 0.72]) {
+        const w = FRONT - (FRONT + depth) * t;
+        darkPane(fr, sideOn(u + s * 0.03, s, w - 0.8, w + 0.8, v + 0.95, eave - 0.45), { ...roomOf(p), between: [-depth, FRONT], seed: 10, bars: 2 });
+      }
+      fr.part("cornice").box(u0 - 0.1, u1 + 0.1, eave - 0.22, eave, FRONT, FRONT + 0.2, m.steel, "fd");
     }
     saw(fr, m, p);
     if (fr.far) return;

@@ -3,6 +3,7 @@ import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
+import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
@@ -207,7 +208,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -261,12 +262,12 @@ void main(void) {
 #endif
 #endif
   float dist = length(cameraPosition - vWorldPos);
-${DUSK_KEPT_GLSL}#ifdef FACADE
+${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
 #ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-#endif
+${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif
@@ -446,7 +447,7 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
   float facadeGlow;
   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
-${ROOMS_MAIN_GLSL}#ifdef DUSK
+${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
   glass.rgb *= duskGlass(facadeGlow);
 #endif
   color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
@@ -464,7 +465,11 @@ ${ROOMS_MAIN_GLSL}#ifdef DUSK
   fog *= 1.0 - 0.35 * selfLitMask;
 #endif
 #if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
+#ifdef PANES
+  color = pane2077 ? paneSeen : mix(color, vColor.rgb * selfLit, litFlag);
+#else
   color = mix(color, vColor.rgb * selfLit, litFlag);
+#endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));

@@ -1,6 +1,6 @@
 import { DARK, LAMP_COLD, type SuperColors, darker, lighter, rgb } from "../colors";
 import { type Pt, type SuperFrame, mix, steps } from "../frame";
-import { bar, bloomDisc, darkPane, neonLine, rim, rimSide, sideOn, underLamp, upright } from "../glow";
+import { bloomDisc, darkPane, neonLine, rim, rimSide, sideOn, underLamp, upright } from "../glow";
 import { AD_OFF, type AdWall, bearBeam, bearBox, bearPlate, mast, ties, washing } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -119,19 +119,23 @@ const storeyFront = (fr: SuperFrame, m: SuperColors, bays: readonly Bay[], a: nu
   for (const bay of bays) {
     const [u0, u1] = [u + 0.26, (u += q * (SPAN[bay] ?? 1)) - 0.26];
     drawBay(fr, m, bay, u0, u1, v, w);
+    // A rib between two bays and, under a window, its sill.
+    if (u < b - 0.1) fr.part("pilaster").box(u - 0.09, u + 0.09, v + 0.1, v + STOREY - 0.4, w, w + 0.08, m.steel, "flr");
+    if (bay === "window" || bay === "wide") fr.part("sill").box(u0, u1, v + (bay === "wide" ? 0.6 : 0.35), v + (bay === "wide" ? 0.7 : 0.45), w, w + 0.12, m.steel, "ft");
   }
 };
 
 const drawBay = (fr: SuperFrame, m: SuperColors, bay: Bay, u0: number, u1: number, v: number, w: number): void => {
   const [face, light, dark] = [w + 0.03, lighter(m.skin), darker(m.skin)];
+  // Whose home it is: every window its own.
+  const seed = Math.abs(Math.round(u0 * 7 + v * 3)) % 32;
   const slats = (n: number, v0: number, v1: number, high: number): void => {
     for (let k = 0; k < n; k++) fr.quad(...upright(u0, u1, v0 + ((v1 - v0) * (k + 0.5)) / n, v0 + ((v1 - v0) * (k + 0.5)) / n + high, w + 0.05), light);
   };
   switch (bay) {
-    case "window": return darkPane(fr.part("dark pane"), u0 + 0.06, u1 - 0.06, v + 0.45, v + 2, face);
+    case "window": return darkPane(fr, upright(u0 + 0.06, u1 - 0.06, v + 0.45, v + 2, face), { floor: v, seed, bars: 1, transom: true, rail: true });
     case "wide":
-      darkPane(fr.part("dark pane"), u0, u1, v + 0.7, v + 2, face);
-      return bar(fr, u0 + (u1 - u0) * 0.38, u0 + (u1 - u0) * 0.38 + 0.08, v + 0.7, v + 2, w + 0.05);
+      return darkPane(fr, upright(u0, u1, v + 0.7, v + 2, face), { floor: v, seed, bars: 2 });
     case "shut":
       fr.part("shutter").quad(...upright(u0, u1, v + 0.45, v + 2, face), dark);
       return slats(3, v + 0.45, v + 2, 0.07);
@@ -140,7 +144,7 @@ const drawBay = (fr: SuperFrame, m: SuperColors, bay: Bay, u0: number, u1: numbe
       fr.part("grille").quad(...upright(u0, u1, v + 1.15, v + 2, face), DARK);
       return slats(2, v + 1.15, v + 2, 0.06);
     case "cooled":
-      darkPane(fr.part("dark pane"), u0 + 0.06, u1 - 0.06, v + 0.95, v + 2, face);
+      darkPane(fr, upright(u0 + 0.06, u1 - 0.06, v + 0.95, v + 2, face), { floor: v, seed, bars: 1 });
       return fr.part("air conditioner").box(u0 + 0.02, u1 - 0.02, v + 0.3, v + 0.8, w, w + 0.13, m.steel, "flrd");
     default:
       fr.part("louvres").quad(...upright(u0 - 0.26, u1 + 0.26, v + 0.35, v + 2.1, face), DARK);
@@ -176,6 +180,8 @@ const plainBlock = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
 const outline = (fr: SuperFrame, p: Plan): void => {
   const { u0, u1, rise, yoke, back } = p;
   rim(fr, u0, rise - 0.06, u1, rise - 0.06, REACH + 0.02, 0.4);
+  // The truss's lower chord too: with its head's line alone it hung in the dark by nothing.
+  rim(fr, u0 + 0.2, yoke + 0.17, u1 - 0.2, yoke + 0.17, p.w1 - 0.19, 0.3);
   for (const s of [-1, 1]) rimSide(fr, (s > 0 ? ends(p)[1] : ends(p)[0]) + s * 0.26, s, back, REACH, rise - 0.1, rise - 0.02);
   for (const u of [p.a + 0.04, p.b - 0.04]) rim(fr, u, p.foot, u, yoke - 0.5, p.w1 + 0.13);
   for (const u of [u0 + 0.05, u1 - 0.05]) rim(fr, u, 0.2, u, yoke - 0.3, FRONT + 0.03, 0.28);
@@ -200,7 +206,7 @@ const full = (fr: SuperFrame, m: SuperColors, o: JarzmoSize, p: Plan): void => {
   neonLine(fr, a, b, foot - 0.08, w1 + 0.12, m.accent);
   outline(fr, p);
   const u = c - (b - a) * 0.22;
-  underLamp(fr, { u, v: foot - 0.37, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.6 });
+  underLamp(fr, { u, v: foot - 0.12, w: w1 - 1.3, color: LAMP_COLD, rx: 1.4, ry: 1.2, strength: 0.6 });
   bloomDisc(fr, (x, y) => [u + x, 0.04, -3.2 + y], Math.min(2.8, u - 0.1), 2.6, LAMP_COLD, 0.2);
   if (o.side) sideBoard(fr, p, o.side.at, o.side.cell);
   fr.part("shaft").box(c - 0.95, c + 0.95, 0, foot - 0.1, w0 + 0.2, w0 + 2.1, darker(m.skin), "flr");

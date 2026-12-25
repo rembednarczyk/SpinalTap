@@ -1,6 +1,6 @@
 import { AMBER, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, lighter, rgb } from "../colors";
-import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
-import { type Light, bar, bloomDisc, bloomStrip, lamp, litPane, mirrored, neonLine, person, plant, upright } from "../glow";
+import { type Rgb, type SuperFrame, steps } from "../frame";
+import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, darkPane, litPane, neonLine, upright } from "../glow";
 import { AD_OFF, type AdWall, adBoard, bearBox, bracket, brass, deck, footing, girder, mast, post, railing, tank, ties } from "../parts";
 import { CONSERVATORY, conservatory, farConservatory } from "./conservatory";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
@@ -68,26 +68,25 @@ const arcade = (fr: SuperFrame, p: Plan, m: SuperColors): void => {
   fr.part("wall").box(u0, u1, DECK, eave, -depth, FRONT, m.skin, "fbt");
   fr.wall([u0, -depth], [u0, FRONT], DECK, eave, m.skin, 2.3);
   fr.wall([u1, FRONT], [u1, -depth], DECK, eave, m.skin, 2.3);
-  for (let i = 0; i < p.bays * 2; i++) archway(fr, u0 + k * i + 0.14, u0 + k * (i + 1) - 0.14, eave, m, p.lights[i - p.first] ?? null);
+  for (let i = 0; i < p.bays * 2; i++) archway(fr, p, u0 + k * i + 0.14, u0 + k * (i + 1) - 0.14, m, p.lights[i - p.first] ?? null);
   fr.part("pilaster");
   for (let i = 0; i <= p.bays * 2; i++) fr.box(u0 + k * i - 0.09, u0 + k * i + 0.09, DECK, eave - 0.3, FRONT, FRONT + 0.13, m.steel, "flr");
+  // The arches' one sill, and the band their arcs spring from.
+  fr.part("sill").box(u0, u1, DECK, DECK + 0.12, FRONT, FRONT + 0.14, m.steel, "ft");
   fr.part("cornice").box(u0 - 0.2, u1 + 0.2, eave - 0.3, eave, -depth, FRONT + 0.3, lighter(m.steel), "flrtd");
   fr.box(u0 - 0.1, u1 + 0.1, eave - 0.46, eave - 0.3, FRONT, FRONT + 0.16, m.steel, "flrd");
 };
 
-/** One arch: a pane, the wall's two corners over it, a mullion and a transom. */
-const archway = (fr: SuperFrame, a: number, b: number, eave: number, m: SuperColors, light: Light | null): void => {
-  const [v0, v1, r, w] = [DECK + 0.12, eave - 0.36, (b - a) / 2, FRONT + 0.03];
-  if (light) litPane(fr, GALLERY, upright(a, b, v0, v1, w), light);
-  else fr.part("dark arch").quad(...upright(a, b, v0, v1, w), mirrored(a, b, v0, v1));
-  fr.part("arch");
-  for (const [u, s] of [[a, 1], [b, -1]] as const) {
-    const pts: Pt[] = [[u, v1, w + 0.03]];
-    for (const t of steps(0, Math.PI / 2, 3)) pts.push([u + s * r * (1 - Math.sin(t)), v1 - r * (1 - Math.cos(t)), w + 0.03]);
-    fr.fan(s > 0 ? pts.reverse() : pts, m.skin);
-  }
-  bar(fr, a + r - 0.03, a + r + 0.03, v0, v1, w + 0.02);
-  bar(fr, a, b, v1 - r - 0.05, v1 - r + 0.02, w + 0.02);
+/** The room behind the arches: one, as long as the front, its counter and its lamps running on from arch to arch. */
+const roomOf = (p: Plan): PaneLook => ({ shape: "arch", room: p.top ? "goods" : "bar", between: [p.u0, p.u1], floor: DECK, seed: 9, bars: 1, transom: true });
+
+/** One arch: its pane, a sill that comes out of the wall and a keystone over it. */
+const archway = (fr: SuperFrame, p: Plan, a: number, b: number, m: SuperColors, light: Light | null): void => {
+  const [mid, half] = [(a + b) / 2, (b - a) / 2];
+  const pane = arched((x, y) => [mid + x, y, FRONT + 0.03], half, DECK + 0.12, p.eave - 0.5, 5);
+  if (light) litPane(fr, GALLERY, pane, light, roomOf(p));
+  else darkPane(fr, pane, roomOf(p));
+  fr.part("arch").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, lighter(m.steel), "flrd");
 };
 
 /** The frame it stands on: posts and girders in the house's axes, a deck before the arches. */
@@ -124,25 +123,6 @@ const terrace = (fr: SuperFrame, p: Plan, m: SuperColors, rise: number, length: 
   }
 };
 
-/** The people and lamps of the gallery that is the heart: at an arch of `GALLERY_LIGHT`, and none where the front has no such arch. */
-const life = (fr: SuperFrame, p: Plan): void => {
-  const w = FRONT + 0.08;
-  const at = (q: number, draw: (u: number) => void): void => {
-    if (q + p.first > 0.2 && q + p.first < p.bays * 2 - 0.2) draw(p.u0 + arch(p) * (q + p.first));
-  };
-  const on = (u: number, v: number, off = 0) => (x: number, y: number): Pt => [u + x, v + y, w + off];
-  if (p.top) {
-    at(3.5, (u) => person(fr, on(u, DECK + 0.12, -0.02), { pose: "cup" }));
-    return;
-  }
-  at(1.45, (u) => person(fr, on(u, DECK + 0.12), { pose: "lean", high: 1.72 }));
-  at(2.36, (u) => person(fr, on(u, DECK + 0.12), { pose: "bend", high: 1.6 }));
-  at(4.5, (u) => person(fr, on(u, DECK + 0.12), { pose: "cup", high: 1.75, mirror: true }));
-  at(2.65, (u) => lamp(fr, on(u, DECK + 1.85, 0.01)));
-  at(4.3, (u) => lamp(fr, on(u, DECK + 1.7, 0.01), 0.1));
-  at(3.45, (u) => plant(fr, u, DECK + 0.12, w, 1.2));
-};
-
 const SIGN = { wide: 0.9, foot: 2.6, top: 6.2, out: -1.6 } as const;
 /** The sign on its own rack, right of the panes. */
 const signOf = (p: Plan, m: SuperColors, cell: number): AdWall => {
@@ -175,21 +155,20 @@ const full = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => {
     mast(fr, u1 - 0.6, -depth + 1.2, eave, 5);
     tank(fr, u0 + 1, -depth + 1.3, eave, 0.8, 1.3, darker(m.skin));
   }
-  life(fr, p);
   ties(fr, m, { up: { u: u0 - 0.55, w: -3.6, v: DECK, by: "ladder" }, pipes: [u1 - 0.9, FRONT + 0.1, DECK + 0.3], coolers: [[u0 + o.bay * 0.5, DECK, FRONT + 0.53], [u1 - 0.5, eave + (p.top ? 0.16 : 0), -depth + 3]] });
 };
 
-/** An arch of the plain version: a pane with a pointed top, lit or not. */
+/** The arches of the plain version, lit or not. */
 const plainArches = (fr: SuperFrame, p: Plan): void => {
   const n = p.bays > 4 ? p.bays : p.bays * 2;
   const k = (p.u1 - p.u0) / n;
   for (let i = 0; i < n; i++) {
     const [a, b, w] = [p.u0 + k * i + 0.2, p.u0 + k * (i + 1) - 0.2, FRONT + 0.03];
-    const pts: Pt[] = [[a, DECK + 0.2, w], [b, DECK + 0.2, w], [b, p.eave - 0.95, w], [(a + b) / 2, p.eave - 0.4, w], [a, p.eave - 0.95, w]];
+    const pane = arched((x, y) => [(a + b) / 2 + x, y, w], (b - a) / 2, DECK + 0.2, p.eave - 0.4, 3);
     const mid = n >> 1;
     const color: Rgb = i === mid + 1 ? CYAN : i % 2 ? CREAM : AMBER;
-    if (!p.top && Math.abs(i - mid + 0.5) < 2) litPane(fr, GALLERY, pts, { color, strength: 0.85, floor: 0.5 }, [DECK, p.eave]);
-    else fr.part("dark arch").fan(pts, mirrored(a, b, DECK, p.eave));
+    if (!p.top && Math.abs(i - mid + 0.5) < 2) litPane(fr, GALLERY, pane, { color, strength: 0.85 }, roomOf(p));
+    else darkPane(fr, pane, roomOf(p));
   }
 };
 

@@ -32,6 +32,8 @@ export interface LanePlannerDeps {
   /** A chunk's map data (its streets' axes); Lublin's by default. */
   readonly chunk?: (id: string) => LublinChunkData | undefined;
   readonly groundAt?: (x: number, z: number) => number | null;
+  /** Whether the city draws the full look's fronts and their close curtains over the streets (ADR-0143 P3b-2). */
+  readonly facades?: boolean;
   /** Milliseconds for the slices (tests); `performance.now` by default. */
   readonly now?: () => number;
 }
@@ -193,7 +195,7 @@ export class LanePlanner {
     for (const c of far) add(c, "far");
     for (const c of near) add(c, "near");
     const paving = yield* drawnPavingSteps(items, groundY, surfaceY);
-    const world = yield* patrolWorldSteps(items, streetAxes(this.data(near), PATROL_STREETS), groundAt, quietAt, paving, (i) => ids[i] ?? null);
+    const world = yield* patrolWorldSteps(items, streetAxes(this.data(near), PATROL_STREETS), groundAt, quietAt, paving, (i) => ids[i] ?? null, this.deps.facades ?? false);
     const lanes = yield* patrolLaneSteps(world, canyon.lanes);
     return { drones: canyon.world, droneLanes: canyon.lanes, patrols: world, patrolLanes: lanes };
   }

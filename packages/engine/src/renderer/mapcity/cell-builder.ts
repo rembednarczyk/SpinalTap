@@ -10,6 +10,7 @@ import { planAlchemiaSigns } from "../alchemia/front-signs";
 import { planDeptakSigns } from "../alchemia/deptak-signs";
 import { findSpans, planFarCanyon, planNearCanyon } from "./canyon-plan";
 import { planCanyonSigns } from "./canyon-signs";
+import { planNeonLines } from "./neon-curtain";
 import { type FaraLook, planFaraHolo } from "./fara-holo-signs";
 import { planKagamiAd } from "./fara-kagami-ad";
 import { planVigilCandles } from "./fara-vigil-candles";
@@ -198,6 +199,7 @@ export class CellBuilder {
     planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built);
     if (facadeProps) bakeSlots(sink, facadeProps, slots, lite);
     planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround);
+    if (this.deps.materials.cityLook.facades) planNeonLines(sink, cell.spans, lite);
     if (sink.empty) return;
     const m = this.mesh(`map-near-${cell.key}`, sink, "facade");
     m.setEnabled(false);

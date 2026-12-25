@@ -6,6 +6,7 @@ import type { DetailBinding } from "./detail-textures";
 import { DUSK } from "./dusk-look";
 import { type CityLook, TODAY_LOOK } from "./city-look";
 import { PAINTED_INK } from "./painted-ink";
+import { PANES } from "./toon-panes";
 import { ROOMS } from "./toon-rooms";
 import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
 
@@ -112,6 +113,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
         ...(look.ink ? [PAINTED_INK] : []),
         ...(look.dusk ? [DUSK] : []),
         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
+        ...(look.facades && p.city === "facade" ? [PANES] : []),
       ],
       needAlphaBlending: alpha === "ALPHABLEND",
       // Babylon's own passes over the figure cut the same holes (G-493): the ink hull, and the depth

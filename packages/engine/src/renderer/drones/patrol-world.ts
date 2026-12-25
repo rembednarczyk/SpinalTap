@@ -2,7 +2,7 @@ import { DECAL_KINDS, type EntityId, type StreetPropItem, type StreetPropKind, t
 import { SCENERY_ID_BASE, WORLD_SCENERY, chunkAt, furniturePrisms, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
 import { LANTERN_DROP, cablePoint, findSpans, spanBillboard, spanCables, spanFootbridge } from "../mapcity/canyon-plan";
-import { CURTAIN_DROP, spanCurtain } from "../mapcity/canyon-signs";
+import { spanCurtain } from "../mapcity/canyon-signs";
 import { facadeFrame } from "../mapcity/facade-frame";
 import { isLandmarkFrame, landmarkAt, withLandmark } from "../mapcity/landmarks";
 import { cableRuns } from "../mapcity/landmarks/cables";
@@ -149,7 +149,7 @@ const solidEnvelope = (item: StreetPropItem): { r: number; top: number } => {
 };
 
 /** The buildings' solids and what hangs over the streets between them near the given axes. */
-function* buildingAir(items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number, idOf: IdOf): Steps<{ prisms: AirPrism[]; posts: AirPost[] }> {
+function* buildingAir(items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number, idOf: IdOf, facades: boolean): Steps<{ prisms: AirPrism[]; posts: AirPost[] }> {
   const entries = new MapEntries();
   const prisms: AirPrism[] = [];
   const posts: AirPost[] = [];
@@ -186,10 +186,10 @@ function* buildingAir(items: readonly Item[], near: (x: number, z: number) => bo
       if (bb) prisms.push({ ring: boxRing(mid, across, s.width / 2, 0.15), bottom: bb.c.y - bb.h / 2 - 0.15, top: bb.c.y + bb.h / 2 + 2.6, pad: 0 });
       const fb = spanFootbridge(s);
       if (fb) prisms.push({ ring: fb.ring, bottom: fb.y, top: fb.y + FOOTBRIDGE_H, pad: 0 });
-      const cu = spanCurtain(s, false);
+      const cu = spanCurtain(s, false, facades);
       if (cu) {
         const c = { x: s.a.x + across.x * ((cu.from + cu.to) / 2) + s.along.x * cu.off, z: s.a.z + across.z * ((cu.from + cu.to) / 2) + s.along.z * cu.off };
-        prisms.push({ ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - CURTAIN_DROP, top: cu.y, pad: 0 });
+        prisms.push({ ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - cu.drop, top: cu.y, pad: 0 });
       }
     }
   }
@@ -204,9 +204,10 @@ export const patrolWorldOf = (
   quietAt: (x: number, z: number) => boolean,
   surfaceAt: (x: number, z: number) => number,
   idOf: IdOf = LISTED,
-): PatrolWorld => drain(patrolWorldSteps(items, axes, groundAt, quietAt, surfaceAt, idOf));
+  facades = false,
+): PatrolWorld => drain(patrolWorldSteps(items, axes, groundAt, quietAt, surfaceAt, idOf, facades));
 
-/** The low patrols' world in steps (ADR-0115 C1): a building framed or a view of furniture a step. */
+/** The low patrols' world in steps (ADR-0115 C1): a building framed or a view of furniture a step. `facades`: with the full look's curtains over the streets (ADR-0143 P3b-2). */
 export function* patrolWorldSteps(
   items: readonly Item[],
   axes: readonly (readonly P2[])[],
@@ -214,6 +215,7 @@ export function* patrolWorldSteps(
   quietAt: (x: number, z: number) => boolean,
   surfaceAt: (x: number, z: number) => number,
   idOf: IdOf = LISTED,
+  facades = false,
 ): Steps<PatrolWorld> {
   const roads: P2[][] = [];
   const squares = new BinIndex();
@@ -231,7 +233,7 @@ export function* patrolWorldSteps(
   const squareAt = (x: number, z: number) => [...squares.at(x, z)].some((i) => pointInRing({ x, z }, squareRings[i] as P2[]));
   yield;
   const near = nearAxes(axes);
-  const built = yield* buildingAir(items, near, surfaceAt, idOf);
+  const built = yield* buildingAir(items, near, surfaceAt, idOf, facades);
   const posts = yield* furniturePosts(items, near);
   const air = yield* patrolAirSteps(built.prisms, [...built.posts, ...posts]);
   return { axes, roads, air, groundAt, quietAt, surfaceAt, squareAt };
