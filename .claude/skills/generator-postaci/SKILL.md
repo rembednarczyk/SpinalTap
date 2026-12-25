@@ -52,7 +52,9 @@ Cel, styl, pętla pracy, dalsze etapy i reguła stopu są w ADR-0132; tu jest ty
 2. `python3 -I tools/blender/characters/bodybuild.py --card <karta> --out <scratchpad>/<zadanie>/<id>.vrm`, potem arkusz `bodysheet.py` obok innych ciał. Kształt zmieniaj w karcie, a nie w pliku.
 3. **Warunek wyjścia:** `test_body_file.py`, `test_body_ends.py`, `test_body_poses.py` i `test_body_head.py` kończą się kodem 0 (CI ich nie uruchamia), a arkusz jest obejrzany. Opis pola, źródła i testów: README katalogu, „Ciało z karty”.
 
-## Ubrania z elementów (E3e)
+## Ubrania z elementów i materiałów (E3e, E3f)
+Grubość, ciężar, zgięcie, tarcie, luz i brzegi tkaniny stoją tylko w `tools/blender/garments/materials/<klucz>.json`; ubranie wskazuje materiał polem `tkanina`. Jak płachta wisiałaby naprawdę, mierzy `wzor.py` w Blenderze (sama miara, nic z niej nie trafia do pliku).
+
 Biblioteka i budowa: `tools/blender/garments/README.md`. Kolejność: karta elementu albo ubrania, `gcard.py`, `garmentbuild.py` (z `--bez-wyciec` do porównania), `garmentcheck.py` w pozach silnika, `garmentsheet.py` i obejrzenie arkusza na wszystkich ciałach. Miary nie widzą rozerwanej tkaniny, więc każde ciało obejrzyj. Fartuch oglądaj w klęku (`kucanie`) i w biegu w klatkach 6 i 14: tam uniesione udo najłatwiej przebija płachtę. Zapas wycięcia większy niż trzeba (np. `CUFF` 0,20 zamiast 0,14) wypuszcza skórę ramienia przez rękaw w kucaniu, więc po jego zmianie obejrzyj też siad i kucanie w rendererze gry.
 
 ## Podgląd w stylu gry i raport liczbowy (E2b)

@@ -46,6 +46,9 @@ class Settings(unittest.TestCase):
                 self.assertTrue(.8 < own['tension'] / tension < 1.25, own['tension'])
                 self.assertTrue(.7 < own['bending'] / bending < 1.4, own['bending'])
         self.assertEqual(wzor.settings(MATERIALS['guma'])['friction'], 80)  # the most Blender takes
+        canvas = wzor.settings(MATERIALS['plotno'])
+        self.assertEqual((canvas['friction'], canvas['room']), (50, .014))
+        self.assertAlmostEqual(canvas['mass'], .8)
 
     def test_a_finer_net_keeps_the_sheet(self):
         p, t = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0.]]), np.array([[0, 1, 2], [0, 2, 3]])
