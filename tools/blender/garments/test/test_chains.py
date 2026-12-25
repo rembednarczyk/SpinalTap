@@ -69,6 +69,15 @@ class Numbers(unittest.TestCase):
         self.assertLess(bend(curve), bend(straight) / 5)
         self.assertTrue(np.allclose(curve[:7], straight[:7]) and np.allclose(curve[-7:], straight[-7:]))
 
+    def test_the_middle_chain_ends_as_high_as_the_hem_beside_it(self):
+        flat, low = net(), net()
+        low[1, 2:, 1] -= np.array([.005, .01, .015, .02])
+        beside = np.zeros((2, 6, 3))
+        beside[:, -1, 1] = -(low[0, -1, 1] + low[1, -1, 1]) / 2 + flat[0, -1, 1]  # the hem half-way lies as high as at the sides
+        self.assertTrue(np.allclose(chains.level(low, beside), flat))
+        beside[:, -1, 1] -= .05  # lower than the middle's own end: a chain is never let down
+        self.assertTrue(np.array_equal(chains.level(low, beside), low))
+
     def test_only_what_is_under_the_belts_points_hangs(self):
         p = np.array([[0, y, 0] for y in (1.1, 1.0, .998, .996, .7)])
         self.assertEqual(chains.loose(net(), p).tolist(), [False, False, False, True, True])
@@ -165,15 +174,16 @@ class Files(unittest.TestCase):
             with self.subTest(kind):
                 self.assertEqual(np.array(entry['rest']).shape, (CHAINS, JOINTS + chains.HELD, 3))
                 for chain, rest in zip(entry['joints'], entry['rest']):
-                    for name, at in zip(chain, rest[chains.HELD - 1:]):
-                        self.assertTrue(np.allclose(place[name], at, atol=2e-6), name)
+                    long = [np.linalg.norm(np.diff(x, axis=0), axis=1).sum() for x in (rest[chains.HELD - 1:-1], [place[name] for name in chain])]
+                    self.assertAlmostEqual(long[0] / long[1], 1, delta=.03)  # the middle one is drawn up
+                    self.assertTrue(np.allclose(place[chain[0]], rest[chains.HELD - 1], atol=2e-6), chain)
                 for node, bone in entry['copies']:
                     self.assertTrue(np.allclose(place[node], place[bone], atol=2e-6), node)
                 # what holds a point gives its own place back in the file's pose
-                for rest, hold in zip(entry['rest'], entry['hold']):
-                    for at, parts in zip(rest, hold):
+                for chain, hold in zip(entry['joints'], entry['hold']):
+                    for name, parts in zip(chain, hold[chains.HELD - 1:]):
                         self.assertAlmostEqual(sum(h['share'] for h in parts), 1, places=5)
-                        self.assertTrue(np.allclose(sum(h['share'] * (place[h['bone']] + h['at']) for h in parts), at, atol=1e-5))
+                        self.assertTrue(np.allclose(sum(h['share'] * (place[h['bone']] + h['at']) for h in parts), place[name], atol=1e-5), name)
 
     def test_the_legs_are_as_thick_as_legs_and_the_sheet_hangs_outside_them(self):
         entry = sheet_of(self.body['lancuszki'])

@@ -27,6 +27,16 @@ def pinned(sheet):
     return {'at': sheet.p[at], 'bulge': sheet.p[mid] - (sheet.p[at[:-1]] + sheet.p[at[1:]]) / 2, 'w': sheet.w[at]}
 
 
+def level(at, bulge):
+    """The chains' points with the middle one drawn up until it ends as high as the hem half-way to the sides: the learnt shape has a point a centimetre lower
+    there, which the still sheet's weights take back in each pose and a chain would show."""
+    belt, end = at[1, HELD - 1], at[1, -1, 1]
+    beside = ((at[:-1, -1] + at[1:, -1]) / 2 + bulge[:, -1])[:, 1].mean()
+    out = at.copy()
+    out[1, HELD - 1:] = belt + (at[1, HELD - 1:] - belt) * min(1, (belt[1] - beside) / (belt[1] - end))
+    return out
+
+
 def across(at, p):
     """For each point the place between the chains (0 the first, 1 the second) and down them (0 the belt, 1 the next point)."""
     order = np.argsort([c[0, 0] for c in at])
@@ -140,7 +150,7 @@ def hung(who, sewn, places, material, more):
     legs = [{'bone': bone, 'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
             for bone, a, b, r in (*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who))]
     cloth = drape.sukno(material)
-    entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
+    entry = {'joints': joints, 'rest': rounded(level(at, pins['bulge'])), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
              'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, .8))}
     nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows[HELD - 1:])]
     return entry, nodes, weights
