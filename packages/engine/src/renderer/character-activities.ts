@@ -19,7 +19,7 @@ const MOVING = 0.6;
  * How long arms take down from an activity into the walk (s), slower than the body goes (`ACTIVITY_BLEND_SECONDS`):
  * with it a hand came from the ear to the hip in a third of a second, 25 cm in a frame, and the elbow through the chest (G-2096).
  */
-const ARMS_DOWN_SECONDS = 1;
+const ARMS_DOWN_SECONDS = 1.6;
 
 interface HeldProp {
   readonly kind: ActivityProp;

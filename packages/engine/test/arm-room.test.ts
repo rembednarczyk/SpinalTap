@@ -20,16 +20,16 @@ const viewOf = (cast: string): CharacterDescriptor =>
 /** The deepest a hand may be in the body or the clothes, and a forearm, which a loose sleeve pads (m). */
 const IN = { hand: 0.0005, fore: 0.005 } as const;
 /**
- * How far off the clothes a hand passes at most where it comes nearest in a stride (m): under a palm's breadth
- * (8 cm). With 9 cm (Kurosawa's hoodie at 20°, the sheets of G-2011) the arms stood off as a wrestler's.
+ * How far off the clothes a hand passes at most where it comes nearest in a stride (m): two fingers' breadth, at a
+ * jog; the walk is held closer in `arm-close.test.ts` (G-2104). Before the arms went by the stride it was 7.5 cm.
  */
-const NEAR = 0.075;
+const NEAR = 0.045;
 
-/** As much for an arm at rest: it does not swing past the hips, so it hangs a finger's breadth further off where the walk's would come the nearest. */
-const STILL = 0.09;
-/** Off Kurosawa's hoodie, which is as wide at the hem as at the chest, the hands hang a little further: 8 to 10 cm by where in its sway the body is. */
-const STILL_HOODIE = 0.11;
-const still = (cast: string): number => (cast === "kurosawa" ? STILL_HOODIE : STILL);
+/** As much for an arm at rest. */
+const STILL = 0.035;
+/** Ume's stoop has her hands before her skirt, not beside it. */
+const STILL_STOOP = 0.075;
+const still = (cast: string): number => (cast === "ume" ? STILL_STOOP : STILL);
 /** Two figures at different points of the sway: their ids are its seed. */
 const SEEDS = [1, 27] as const;
 /** How far off the clothes the hand is at most at the holster, where the pistol changes places (m): the grip stands out from the hip some 5 cm. */

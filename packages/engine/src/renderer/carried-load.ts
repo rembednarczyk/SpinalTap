@@ -9,7 +9,7 @@ import { type HandFrame, applyArm, rigReach, solveArm } from "./two-hand-hold";
  */
 
 /** The crate (m), and its middle from the middle of the shoulders: down and ahead. */
-export const CRATE = { w: 0.42, h: 0.3, d: 0.32, down: 0.31, ahead: 0.32 } as const;
+export const CRATE = { w: 0.42, h: 0.3, d: 0.32, down: 0.22, ahead: 0.36 } as const;
 /** The bag (m): how thick across the leg, how high and how long along it, and its top under the fist. */
 export const BAG = { w: 0.09, h: 0.3, d: 0.26, drop: 0.09 } as const;
 

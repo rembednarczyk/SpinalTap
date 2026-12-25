@@ -182,7 +182,8 @@ describe("CharacterActivities", () => {
     const bend = Quaternion.FromEulerAngles(rig.elbowR.rotation.x, rig.elbowR.rotation.y, rig.elbowR.rotation.z);
     expect(2 * Math.acos(Math.min(1, Math.abs(bend.w)))).toBeGreaterThan(0.3);
     acts.set(7, null);
-    for (let i = 0; i < 30; i++) {
+    // The arms take 1.6 s to come down, the cigarette with them (G-2096).
+    for (let i = 0; i < 130; i++) {
       animateRig(rig, 0, DT);
       acts.apply(7, rig, 0, DT, null);
     }

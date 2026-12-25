@@ -115,8 +115,8 @@ const turnFor = (lack: number, sign: number, lever: number): number => {
 };
 
 /** The bag under the fist: spots of its side to the leg, down from the fist and ahead, and half its thickness with room for its swing (m). */
-const BAG_SPOTS = [0.14, 0.24, 0.32].flatMap((down) => [-0.1, 0, 0.1].map((ahead) => ({ down, ahead })));
-const BAG_ROOM = BAG.w / 2 + 0.008;
+const BAG_SPOTS = [0.14, 0.26, 0.38].flatMap((down) => [-0.1, 0, 0.1].map((ahead) => ({ down, ahead })));
+const BAG_ROOM = BAG.w / 2 + 0.012;
 /** Where the fist is among the hand's spots. */
 const FIST = 4;
 
@@ -154,6 +154,8 @@ const [AHEAD, SOFT] = [6 / 57.3, 9 / 57.3];
 
 /** Radians a second: an arm opens as it must and closes slowly, or a hand would dart round the thigh at each step. */
 const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
+/** An arm with a bag in the hand comes back this much slower: it stays out over the stride. */
+const LADEN = 0.1;
 /** A run (m/s): from so fast, all told so much faster. */
 const RUNS = { from: 1.6, over: 1.4 } as const;
 const follow = (from: number, to: number, up: number, down: number): number => Math.max(from - down, Math.min(from + up, to));
@@ -193,7 +195,7 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
   }
   if (!shown.fresh) {
     // Running, the legs come round before the arm would be back.
-    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over));
+    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over)) * (s.bag ? LADEN : 1);
     out = follow(shown.out[side], out, dt * OPENS, slack * CLOSES);
     inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
   }

@@ -29,6 +29,12 @@ export interface Doing {
   readonly with?: Partial<Transform>;
 }
 
+export interface Front {
+  readonly ahead: number;
+  readonly hand: number;
+  readonly elbow: number;
+}
+
 export interface Seen {
   /** The deepest each hand and each forearm was in anything (m), and in what. */
   readonly hand: [number, number];
@@ -40,20 +46,25 @@ export interface Seen {
   readonly mean: [number, number];
   /** How far out from straight down each upper arm was on average, as seen from the front (degrees). */
   readonly out: [number, number];
+  /** Where each hand came the furthest ahead: how far ahead (m), how far from the body's middle its knuckles were then and how far its elbow. */
+  readonly front: [Front, Front];
   /** The most each wrist went in a frame against the figure (m). */
   readonly jump: [number, number];
 }
 
+const NOWHERE: Front = { ahead: -Infinity, hand: 0, elbow: 0 };
+
+/** Where a node is, all it hangs on worked out anew. */
+export const worldOf = (n: TransformNode): Vector3 => {
+  if (n.parent) worldOf(n.parent as TransformNode);
+  return n.computeWorldMatrix(true).getTranslation();
+};
+
 export const armScene = () => {
   const stage = fingerStage(() => 999 as EntityId);
-  /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. */
-  const dressed = async (cast: string, seed: number = 1) => {
-    serveModels();
-    const id = seed as EntityId;
-    // One a failed test left.
-    stage.views.despawn(id, false);
-    stage.views.spawn(id, viewOf(cast), STAND);
-    await stage.ready();
+  let [x, z, yaw] = [0, 0, 0];
+  /** A figure as it is drawn now. */
+  const look = (id: EntityId) => {
     const rig = stage.views.rigOf(id)!;
     const own = new Set<unknown>(rig.meshes);
     const under = (n: unknown): boolean => n === rig.root || (!!(n as { parent?: unknown })?.parent && under((n as { parent: unknown }).parent));
@@ -63,11 +74,24 @@ export const armScene = () => {
     // A model back from the pool keeps the names it was made with.
     const hips = stage.scene.transformNodes.find((n) => under(n) && n.name.endsWith("J_Bip_C_Hips"))!;
     const bone = (name: string): TransformNode => stage.scene.transformNodes.find((n) => under(n) && n.name === hips.name.replace("C_Hips", name))!;
-    const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`) }));
-    return { id, rig, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
+    const bones = (["L", "R"] as const).map((s) => ({ shoulder: bone(`${s}_UpperArm`), elbow: bone(`${s}_LowerArm`), wrist: bone(`${s}_Hand`), knuckle: bone(`${s}_Middle1`) }));
+    const legs = (["L", "R"] as const).map((s) => [bone(`${s}_UpperLeg`), bone(`${s}_LowerLeg`), bone(`${s}_Foot`)]);
+    return { id, rig, legs, meshes, bones: [bones[0]!, bones[1]!] as const, arms: ArmClearance.of(meshes, hips.name.replace("J_Bip_C_Hips", "")) };
+  };
+
+  /** `cast` in its model, by an id of its own choosing: the id seeds the clips and the sway, so a test measures the same whatever ran before it. */
+  const dressed = async (cast: string, seed: number = 1) => {
+    serveModels();
+    const id = seed as EntityId;
+    // One a failed test left.
+    stage.views.despawn(id, false);
+    stage.acts.forget(id);
+    [x, z, yaw] = [0, 0, 0];
+    stage.views.spawn(id, viewOf(cast), STAND);
+    await stage.ready();
+    return look(id);
   };
   type Dressed = Awaited<ReturnType<typeof dressed>>;
-  let [x, z, yaw] = [0, 0, 0];
   const frame = ({ id }: Dressed, { speed = 0, way = [0, 1], spin = 0, activity, with: more }: Doing): void => {
     x += way[0] * speed * DT;
     z += way[1] * speed * DT;
@@ -79,24 +103,22 @@ export const armScene = () => {
   };
   /** Does it for `frames`, looking at the arms every `every`; `each` runs before a frame. */
   const watch = (d: Dressed, doing: Doing | ((i: number) => Doing), frames: number, every = 1, each?: (i: number) => void): Seen => {
-    const seen: Seen = { hand: [0, 0], fore: [0, 0], into: ["", ""], near: [Infinity, Infinity], far: [0, 0], mean: [0, 0], out: [0, 0], jump: [0, 0] };
+    const seen: Seen = { hand: [0, 0], fore: [0, 0], into: ["", ""], near: [Infinity, Infinity], far: [0, 0], mean: [0, 0], out: [0, 0], front: [NOWHERE, NOWHERE], jump: [0, 0] };
     const at = (n: TransformNode): Vector3 => {
-      const over = (m: TransformNode): void => {
-        if (m.parent) over(m.parent as TransformNode);
-        m.computeWorldMatrix(true);
-      };
-      over(n);
-      return Vector3.TransformCoordinates(n.getAbsolutePosition(), d.rig.root.getWorldMatrix().clone().invert());
+      const world = worldOf(n);
+      return Vector3.TransformCoordinates(world, d.rig.root.getWorldMatrix().clone().invert());
     };
     const was = d.bones.map(({ wrist }) => at(wrist));
     let looks = 0;
     for (let i = 0; i < frames; i++) {
       each?.(i);
       frame(d, typeof doing === "function" ? doing(i) : doing);
-      d.bones.forEach(({ wrist }, side) => {
+      d.bones.forEach(({ wrist, elbow, knuckle }, side) => {
         const now = at(wrist);
         seen.jump[side as 0 | 1] = Math.max(seen.jump[side as 0 | 1], Vector3.Distance(now, was[side]!));
         was[side] = now;
+        const k = at(knuckle);
+        if (k.z > seen.front[side as 0 | 1].ahead) seen.front[side as 0 | 1] = { ahead: k.z, hand: Math.abs(k.x), elbow: Math.abs(at(elbow).x) };
       });
       if (i % every > 0) continue;
       looks++;
@@ -121,5 +143,5 @@ export const armScene = () => {
   const go = (d: Dressed, doing: Doing, frames = 45): void => {
     for (let i = 0; i < frames; i++) frame(d, doing);
   };
-  return { stage, dressed, watch, go, leave: ({ id }: Dressed) => stage.views.despawn(id, false) };
+  return { stage, dressed, look: ({ id }: Dressed) => look(id), watch, go, leave: ({ id }: Dressed) => stage.views.despawn(id, false) };
 };
