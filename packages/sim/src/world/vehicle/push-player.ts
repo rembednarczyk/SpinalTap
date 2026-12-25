@@ -3,6 +3,7 @@ import type { Entity } from "../components";
 import type { SimContext } from "../context";
 import { BODY } from "../factory";
 import { crewInside } from "../police-seats";
+import { realVelocity } from "./car-pace";
 import { type P2, carGaps, fits, floorOf, solidGaps, wedged } from "./beside-car";
 import { type Quat, attitude } from "./frame";
 import type { CarState } from "./state";
@@ -130,6 +131,6 @@ export const partPlayer = (ctx: SimContext, player: Entity, cars: readonly Car[]
     const stood = before.get(e.id);
     if (!stood || !meets(e, player)) continue;
     partFrom(ctx, player, e, stood, player.prevPosition);
-    placeEntity(e, e.car);
+    placeEntity(e, e.car, realVelocity(ctx, e));
   }
 };

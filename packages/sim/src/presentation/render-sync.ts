@@ -43,6 +43,17 @@ const aimOf = (e: Entity, alpha: number): AimFields => {
   return out;
 };
 
+/**
+ * A car's speed in its own time beside the one it is seen at (`Transform.speed`): a street car's always; a car's with
+ * physics only while the world is slowed over it (`realVelocity`, ADR-0136 stage 4a), so the one she drives, in her own
+ * time, never has it. Read off `speed`, the rear lamps took the world's slowing for braking (G-1773).
+ */
+const ownSpeedOf = (e: Entity): Pick<Transform, "ownSpeed"> => {
+  if (e.vehicle) return { ownSpeed: e.vehicle.v };
+  if (!e.car || !e.velocity || (e.velocity.x === e.car.vel.x && e.velocity.z === e.car.vel.z)) return {};
+  return { ownSpeed: Math.hypot(e.car.vel.x, e.car.vel.z) };
+};
+
 /** The takedown under way as far as the picture goes (the session's `TakedownRun`, ADR-0075). */
 export interface GrabView {
   readonly target: EntityId;
@@ -139,8 +150,8 @@ export class RenderSync {
         yaw: e.velocity ? lerpAngle(e.prevYaw, e.yaw, alpha) : e.yaw,
         pitch: e.pitch,
         speed: e.velocity ? Math.hypot(e.velocity.x, e.velocity.z) : 0,
-        // A street car's speed in its own time (G-1773): its `velocity` is the move it is seen to make, slowed or hurried.
-        ...(e.vehicle ? { ownSpeed: e.vehicle.v } : {}),
+        // Its speed in its own time (G-1773, G-1863), where the one it is seen at is another.
+        ...ownSpeedOf(e),
         ...(e.posture ? { crouch: e.posture.prevAmount + (e.posture.amount - e.posture.prevAmount) * alpha } : {}),
         // A bystander cowering from a shot (ADR-0029) is drawn down on its haunches (ADR-0041).
         ...(e.civilian?.crowd?.state === "cowering" ? { crouch: 1 } : {}),

@@ -8,7 +8,7 @@ import { stepEjectedDrivers } from "../world/vehicle/ejected-driver";
 import { stepStruckBodies } from "../world/vehicle/struck";
 import { bumpyGround, lyingNear, runOverLying } from "../world/vehicle/run-over";
 import { driveCar, wake } from "../world/vehicle/step";
-import { carPace } from "../world/vehicle/car-pace";
+import { carPace, realVelocity } from "../world/vehicle/car-pace";
 import { FootZoneWatch } from "../world/vehicle/foot-zones";
 import { HIT_SPEED, addDamage, takeHit } from "../world/vehicle/damage";
 import { type TrafficHit, catchFallen, collideBodies, collideSolids, collideTraffic, placeEntity, worldGround } from "../world/vehicle/world-car";
@@ -120,7 +120,7 @@ export const createVehicleSystem = (): System => {
           // The body takes the hit (ADR-0097 §5): past a wreck's worth the engine dies.
           if (takeHit(e.car, energy)) ctx.bus.emit("VehicleWrecked", { vehicleId: e.id, at: { ...e.position } });
         }
-        placeEntity(e, e.car);
+        placeEntity(e, e.car, realVelocity(ctx, e));
         if (mine && ctx.session.carAct && toTheDoor(ctx, player, e, ctx.session.carAct)) {
           // On her feet by the car: the car held still, the door up for her.
         } else if (mine) {

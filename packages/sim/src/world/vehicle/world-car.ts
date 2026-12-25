@@ -267,13 +267,16 @@ export const collideTraffic = (ctx: SimContext, car: CarState, self: EntityId): 
   return hit;
 };
 
-/** The entity's transform from the car: on the ground under it (the renderer's models stand there), its heading and tilt. */
-export const placeEntity = (e: Entity, car: CarState): void => {
+/**
+ * The entity's transform from the car: on the ground under it (the renderer's models stand there), its heading and tilt, its
+ * velocity the one it is seen at (`seen`: `realVelocity` where the world may be slowed, else the car's own).
+ */
+export const placeEntity = (e: Entity, car: CarState, seen: V3 = car.vel): void => {
   const a = attitude(car.q);
   e.position = { x: car.pos.x, y: car.pos.y - restOf(car.model), z: car.pos.z };
   e.yaw = a.yaw;
   e.pitch = a.pitch;
-  e.velocity = { x: car.vel.x, y: car.vel.y, z: car.vel.z };
+  e.velocity = { x: seen.x, y: seen.y, z: seen.z };
 };
 
 /** The car's tilt for the renderer (pitch nose down, roll over to the right, ADR-0097 §2a). */
