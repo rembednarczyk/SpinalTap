@@ -1,0 +1,62 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { setWeaponDrawn, startStagger } from "../src/renderer/characters";
+import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
+
+/* Arms a blow or a jump flings out, and ones that come down from a phone: out of the body, not into it. */
+
+/** A hand may lie on the cloth (m), a forearm press its loose sleeve. */
+const [HAND, FORE] = [0.005, 0.0055];
+
+const scene = armScene();
+afterAll(() => scene.stage.scene.getEngine().dispose());
+afterEach(() => vi.unstubAllGlobals());
+
+describe("arms flung out", () => {
+  it.each(CAST)("%s staggered by a heavy blow: they fly out of the body, not into it (G-2092)", async (who) => {
+    const d = await scene.dressed(who);
+    if (who === "seki") setWeaponDrawn(d.rig, false, true);
+    scene.go(d, {});
+    startStagger(d.rig, 0.7);
+    const start = scene.watch(d, {}, 6);
+    const rest = scene.watch(d, {}, 18, 2);
+    for (const seen of [start, rest])
+      for (const side of [0, 1] as const) expect(seen.hand[side], seen.into[side]).toBeLessThan(who === "hana" ? 0.015 : HAND);
+    // Off the hips at the blow (m), both of them.
+    for (const side of [0, 1] as const) expect(start.far[side]).toBeGreaterThan(0.06);
+    scene.leave(d);
+  });
+
+  it.each(["mei", "ume", "kaito", "kurosawa"])("%s jumping: the hands are further out than the shoulders, both (G-2093)", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, {}, 30);
+    const seen = scene.watch(d, (i) => ({ with: { air: 7 - i * 0.667 } }), 21, 2);
+    const aside = d.bones.map(({ shoulder, wrist }) => [shoulder, wrist].map((n) => Math.abs(Vector3.TransformCoordinates(worldOf(n), d.rig.body.getWorldMatrix().clone().invert()).x)));
+    for (const side of [0, 1] as const) {
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(0.0005);
+      const [shoulder, wrist] = aside[side]!;
+      expect(wrist! - shoulder!).toBeGreaterThan(0.05);
+    }
+    scene.leave(d);
+  });
+});
+
+describe("from the phone into a walk (G-2096)", () => {
+  /** The most a wrist goes in a frame (m): some 2 cm in a walk, 8 in a jog. It jumped 19 to 25. */
+  const JUMP = 0.04;
+  it.each(["mei", "seki", "kurosawa"])("%s: the hand comes down by the body in one move", async (who) => {
+    const d = await scene.dressed(who);
+    if (who === "seki") setWeaponDrawn(d.rig, false, true);
+    const call: Doing = { activity: "phone" };
+    scene.go(d, call);
+    const seen = scene.watch(d, (i) => (i < 5 ? call : { speed: 1.4 }), 70, 3);
+    for (const side of [0, 1] as const) {
+      expect(seen.jump[side]).toBeLessThan(JUMP);
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(HAND);
+      expect(seen.fore[side], seen.into[side]).toBeLessThan(FORE);
+    }
+    // It is down in the end.
+    expect(scene.watch(d, { speed: 1.4 }, 30, 3).mean[1]).toBeLessThan(0.05);
+    scene.leave(d);
+  });
+});

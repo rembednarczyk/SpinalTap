@@ -1,0 +1,303 @@
+{
+ "opis": "paczka G-2104, G-1399, G-2092 do G-2098: ręka przy ciele, progi w obie strony, znaki, torba i skrzynka",
+ "testy": [
+  "packages/engine/test/arm-close.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "ROOM.hand 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hand: 0.014, legs",
+   "zamiana": "hand: 0, legs",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.hand 0,042",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hand: 0.014, legs",
+   "zamiana": "hand: 0.042, legs",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ruch z prawej w lewo: ręka nie wraca przedramieniem",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "MOST_BACK] = [0.05, 0.4, 0.25]",
+   "zamiana": "MOST_BACK] = [0.05, 0.4, 0]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "MOST_OUT 0,2",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.05, 0.4, 0.25]",
+   "zamiana": "[0.05, 0.2, 0.25]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LEAST_OUT 0,2",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.05, 0.4, 0.25]",
+   "zamiana": "[0.2, 0.4, 0.25]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OPENS 0,1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.6, 0.25, 0.3, 0.6]",
+   "zamiana": "[0.1, 0.25, 0.3, 0.6]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "CLOSES 0,02",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.6, 0.25, 0.3, 0.6]",
+   "zamiana": "[0.6, 0.02, 0.3, 0.6]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "TOUCH.hand 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hand: 0.01, fore",
+   "zamiana": "hand: 0, fore",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "TOUCH.fore 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "fore: 0.018",
+   "zamiana": "fore: 0",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SWEEPS 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "SWEEPS = 3;",
+   "zamiana": "SWEEPS = 1;",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LADEN 1: torba wraca jak wolna ręka",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LADEN = 0.1;",
+   "zamiana": "LADEN = 1;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BAG_ROOM bez zapasu",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "BAG.w / 2 + 0.012",
+   "zamiana": "0",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "EASE 0,3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "EASE = 8;",
+   "zamiana": "EASE = 0.3;",
+   "testy": [
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLDS.by 0",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "by: 0.024 }",
+   "zamiana": "by: 0 }",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLDS.by 0,072",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "by: 0.024 }",
+   "zamiana": "by: 0.072 }",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bez łydki",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "if (!leg.bent) return best;",
+   "zamiana": "return best;",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spódnica jak spodnie",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "skirted = rig.skirt !== undefined;",
+   "zamiana": "skirted = false;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wysokie udo jak w tabeli",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "if (skirted || leg.high)",
+   "zamiana": "if (skirted)",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LEAD 0",
+   "plik": "packages/engine/src/renderer/skirt-sides.ts",
+   "tekst": "LEAD = 1;",
+   "zamiana": "LEAD = 0;",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LEAD 3",
+   "plik": "packages/engine/src/renderer/skirt-sides.ts",
+   "tekst": "LEAD = 1;",
+   "zamiana": "LEAD = 3;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ogłuszenie do ciała (G-2092)",
+   "plik": "packages/engine/src/renderer/character-poses.ts",
+   "tekst": "outBy(0, 0.5 * k)",
+   "zamiana": "outBy(0, -0.5 * k)",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ogłuszenie, prawa do ciała (G-2092)",
+   "plik": "packages/engine/src/renderer/character-poses.ts",
+   "tekst": "outBy(1, 0.5 * k)",
+   "zamiana": "outBy(1, -0.5 * k)",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skok, lewa do ciała (G-2093)",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "outBy(0, w * 0.35)",
+   "zamiana": "outBy(0, -w * 0.35)",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skok, prawa do ciała (G-2093)",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "outBy(1, w * 0.35)",
+   "zamiana": "outBy(1, -w * 0.35)",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RUN_IN 0,3",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "RUN_IN = 0.68;",
+   "zamiana": "RUN_IN = 0.3;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RUN_IN 2",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "RUN_IN = 0.68;",
+   "zamiana": "RUN_IN = 2;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ARMS_DOWN 0,3",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "ARMS_DOWN_SECONDS = 1.6;",
+   "zamiana": "ARMS_DOWN_SECONDS = 0.3;",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ARMS_DOWN 6",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "ARMS_DOWN_SECONDS = 1.6;",
+   "zamiana": "ARMS_DOWN_SECONDS = 6;",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mankiet bez grubości (G-2098)",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "at === WRIST ? cuff : 0",
+   "zamiana": "0",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skrzynka przy brzuchu",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "down: 0.22, ahead: 0.36",
+   "zamiana": "down: 0.31, ahead: 0.3",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skrzynka szersza niż dłonie",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "out: 0.03, back",
+   "zamiana": "out: 0.1, back",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "torba 10 cm od pięści",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "at.addInPlace(reach.palm.clone()",
+   "zamiana": "at.addInPlace(reach.palm.scale(2.5)",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  }
+ ]
+}
