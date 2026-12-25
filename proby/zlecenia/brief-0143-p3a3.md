@@ -26,6 +26,9 @@ P1c (npr/toon-wet-ground, wet-reflection) i P1d-2 (światło na ścianach) mogą
 ## Oddanie
 S/pm/p3a3/ark.png i raport.md, PR: S/pr-p3a3.md bez nagłówka z tytułem, plik w changelog.d. Wizja po tym etapie: ocena wzorcowego fragmentu od kliniki do Neon Koi, osobno i niezależnie.
 
+## Zmiana zakresu 25.12
+Szum koloru, zacieki i przesunięcie progu światła na ścianach robi P1d-1 (runda 2). P3a-3 buduje na nich, nie pisze ich drugi raz.
+
 ## Dopisek 25.12: zdobienia (pytanie użytkownika o tekstury i zdobienia z wizji)
 Wzorzec: S/wizja/src/variants/pelna-moc/ozdoby.js, S/wizja/src/kit/{ornament*,detal,fasady}.js, kadry S/wizja/shots/pelna-moc-zdobienia.png i -pion.png. Karta wizji opisuje sieć tylko jako wzór tła ściany, a kadr ma jeszcze trzy rzeczy:
 1. **Pola sieci między oknami** (gwiazda, serca, koło) w ramce, jaśniejsze od ściany, na froncie kliniki i na domach rodziny Sieć; pas sieci we fryzie nad portalem. W shaderze, z miejscem z planu okien, a nie z samej pozycji na ścianie.

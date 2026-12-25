@@ -35,3 +35,11 @@ Szkic „mrok 1” odzyskany od użytkownika: `S/wizja/shots/mrok/{klinika,depta
 - na deptaku lewa pierzeja jest fioletowa na całej wysokości, prawa rdzawoczerwona; w grze lewa jest prawie czarna;
 - mokra ulica odbija kolory witryn (to zakres P1c).
 Po P1d-2 te same dwa kadry idą do użytkownika obok szkicu.
+
+## Decyzje orkiestratora po pierwszej ocenie obrazu P1d-1 (25.12, 23:45), dla rundy 2
+Ocena: plama farby 4, zgodność z wizją 4, postacie 4. Główna przyczyna: ściany są gładkim gradientem, więc filtr nie ma czego scalić. Dlatego:
+1. **Malunek ściany wchodzi do P1d-1**, w najmniejszym kształcie: trzy wzory z karty wizji (część „Ściana”): kolor domu razy szum, zacieki i przesunięcie progów światła o szum. Zakotwiczone w świecie, w shaderze fasad, za tym samym parametrem co farba. Osobny commit i osobny test. Reszta ściany (sieć, ubytki do cegły, opaski, boniowanie, portale, zdobienia) zostaje w P3a-3; nie zaczynaj jej. Worktree glebia (P3b-2) zmienia toon-panes.ts, map-signs.ts i neon-curtain.ts: tych plików nie ruszaj.
+2. **Nieruchomi ludzie z siatki mebli** (`bakeFigure`) są postaciami i mają zostać co do piksela, jak żywe. Test na figurze siedzącej, stojącej i palącej, także na `low`. Sprawdź też piksel w lewym oku Seki.
+3. **Jedna korekcja koloru:** z farbą wyłącz winietę i podbicie kontrastu z Grading, krzywe dzielnic zostają. Cień ku śliwce (R/B 0,80-1,0 na Krakowskim), dno skali ok. 0,03-0,04 przy udziale cienia nadal 55-65%. Kontrast sylwetek i drzwi nie może spaść poniżej stanu przed farbą.
+4. **Fugi, kostka i cienkie listwy** zostają czytelne: rysunek na farbie, nie pod nią. Ziarno z farbą o połowę słabsze.
+5. Cel tej rundy: każda cecha co najmniej 7, a „plama farby” i „zgodność z wizją” tyle, ile da się bez P1d-2, P1c i P3a-3. Oceniający wymienia osobno, co należy do tamtych etapów. Zmierz czas klatki na `high` i `medium` przed i po.
