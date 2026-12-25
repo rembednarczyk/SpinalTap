@@ -21,19 +21,22 @@ interface Shot {
   readonly night?: number;
   /** The mark of its outermost pixel, where the samples share it with the wall. */
   readonly edge?: number;
+  /** Its cloth folds in the middle: the normal turns between the pixels 0 and 1. */
+  readonly fold?: boolean;
 }
 
 /** The pass's picture of pixel x: 0 the middle, 2 the outermost of the thing. */
-const drawn = (x: number, { d = 15, mark = INK_MARK.figure, behind = 0.05, far = 30, night = 1, edge = mark }: Shot = {}): number[] => {
+const drawn = (x: number, { d = 15, mark = INK_MARK.figure, behind = 0.05, far = 30, night = 1, edge = mark, fold = false }: Shot = {}): number[] => {
   const on = (uv: Value) => Math.abs((uv as number[])[0]!);
   const markOf = (px: number) => (px < 1.5 ? mark : px < 2.5 ? edge : 1);
+  const normalOf = (px: number) => (fold && px > 0.5 ? [1, 0, 0] : [0, 0, -1]);
   const glsl = glslProgram(PAINTED_INK_GLSL + PAINTED_LINE_GLSL, [], {
     depthAt: (uv) => (on(uv!) < 2.5 ? d : far),
-    normalAt: () => [0, 0, -1],
+    normalAt: (uv) => normalOf((uv as number[])[0]!),
     markAt: (uv) => markOf(on(uv!)),
     sceneAt: (uv) => (on(uv!) < 2.5 ? [CLOTH, CLOTH, CLOTH] : [behind, behind, behind]),
   });
-  return glsl.call("paintedInk", [[CLOTH, CLOTH, CLOTH], markOf(Math.abs(x)), [0, 0, -1], d], {
+  return glsl.call("paintedInk", [[CLOTH, CLOTH, CLOTH], markOf(Math.abs(x)), normalOf(x), d], {
     texel: [1, 1], lineParams: [1, 0.035, 0.35, 70], inkSide: [0, 1, 0], vUV: [x, 0], inkEye: [0, 0, 0], inkMiddle: [0, 0, 1], inkAcross: [1e-6, 0, 0], inkUp: [0, 1e-6, 0],
     inkColor: [0.04, 0.06, 0.09], inkStrength: 1, airColor: [0.3, 0.2, 0.5], airDensity: 0, inkRim: [...RIM, night],
   }).value as number[];
@@ -48,6 +51,10 @@ describe("a character's outline in the dusk", () => {
     for (const x of [-1, 0, 1]) drawn(x).forEach((c) => expect(c).toBeCloseTo(CLOTH, 6));
     expect(DARK).toBeLessThan(CLOTH);
     expect(lit({ far: 0 })).toBeCloseTo(RIM[0], 6);
+    // A fold in it is drawn in ink, as ever: only what lies before something further is lit.
+    const fold = drawn(0, { fold: true })[0]!;
+    expect(fold).toBeLessThan(CLOTH);
+    expect(fold).toBeCloseTo(drawn(0, { fold: true, night: 0 })[0]!, 9);
   });
 
   it("stays dark before what is bright, fading from one to the other with how bright it is behind", () => {
@@ -56,6 +63,9 @@ describe("a character's outline in the dusk", () => {
     expect(lit({ behind: from + 0.05 })).toBeLessThan(RIM[0] - 0.02);
     expect(lit({ behind: to - 0.05 })).toBeGreaterThan(DARK + 0.02);
     expect(lit({ behind: to * 1.1 })).toBeCloseTo(DARK, 6);
+    // Half way at a wall under a lamp.
+    expect(lit({ behind: 0.25 })).toBeGreaterThan(DARK + 0.1);
+    expect(lit({ behind: 0.25 })).toBeLessThan(RIM[0] - 0.1);
     // A dark street's wall is under it, a shop window over it.
     expect(from).toBeGreaterThan(0.1);
     expect(to).toBeLessThan(0.45);

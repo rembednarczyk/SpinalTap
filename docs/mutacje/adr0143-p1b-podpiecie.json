@@ -251,8 +251,7 @@
    "zamiana": "? ${INK_MARK.figure} :",
    "oczekiwanie": "pada",
    "testy": [
-    "packages/engine/test/dusk-outline.test.ts",
-    "packages/engine/test/painted-ink.test.ts"
+    "packages/engine/test/dusk-pixel.test.ts"
    ]
   },
   {
