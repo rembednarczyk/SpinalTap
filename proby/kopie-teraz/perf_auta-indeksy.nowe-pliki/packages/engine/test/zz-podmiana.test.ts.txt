@@ -1,0 +1,32 @@
+// @ts-nocheck
+import { readFileSync } from "node:fs";
+import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
+import { it } from "vitest";
+import { Scene } from "../src/babylon";
+import { ToonMaterials } from "../src/npr/toon-material";
+import { CityKit } from "../src/renderer/city-kit";
+import { parseCityKit } from "../src/renderer/city-kit-data";
+import { mergeCityProps, parseCityProps } from "../src/renderer/city-props";
+import { VehicleViews } from "../src/renderer/vehicle-views";
+import { ShownTriangles } from "../src/renderer/shown-triangles";
+import { PARKED_CARS } from "../../sim/src/content/parked-cars";
+const bytesOf = (name) => { const b = readFileSync(new URL(`../../app/public/city/${name}`, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+import { appendFileSync } from "node:fs"; const log = (...a) => appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/karta-podmiana.txt", a.map((x) => typeof x === "object" ? JSON.stringify(x) : x).join(" ") + "\n");
+it("mierzy", () => {
+  const data = parseCityKit(bytesOf("city-kit.glb"));
+  const props = ["vehicle-props.glb", "vehicles/veh-koziol-hi.glb"].map((n) => parseCityProps(bytesOf(n))).reduce(mergeCityProps, parseCityProps(bytesOf("city-props.glb")));
+  const scene = new Scene(new NullEngine()); const kit = new CityKit(scene, new ToonMaterials(scene), null, data, { labels: false }); kit.setProps(props);
+  const eye = { x: 270, z: -81 };
+  const views = new VehicleViews({ scene, kit: () => kit, glow: null, eye: () => eye, quality: "high" });
+  log("auta", PARKED_CARS.length, PARKED_CARS[0], PARKED_CARS.filter((c) => Math.abs(c.z + 81) < 40 && c.x > 60 && c.x < 480).map((c) => `${c.x.toFixed(0)},${c.z.toFixed(0)}`).join(" "));
+  PARKED_CARS.forEach((c, i) => views.spawn(i + 1, { kind: "vehicle", model: c.model, tint: i, parked: true }, { position: { x: c.x, y: 0, z: c.z }, yaw: c.yaw, pitch: 0, speed: 0 }));
+  views.update();
+  const mesh = scene.getMeshByName("parked");
+  // Droga próby e4b2d0515, na tej samej siatce i tych samych autach.
+  const F = views.parked; let listed = null; const old = [];
+  const setOld = () => { const t0 = performance.now(); const shown = [...F.members.values()].filter((m) => m.pair && (m.shown === "near" || m.shown === "far")); const key = shown.map((m) => `${m.offset}${m.shown}`).join(); if (key === listed) return; listed = key; const out = []; for (const { pair, offset, shown: s } of shown) { const far = offset + pair.near.vertexCount; if (s === "near") for (const i of pair.near.indices) out.push(i + offset); if (s === "far") for (const i of pair.far.indices) out.push(i + far); } new Uint32Array(out); old.push(performance.now() - t0); };
+  const mine = [], sizes = []; const proto = F.list.bind(F); F.list = (m) => { const t0 = performance.now(); proto(m); mine.push(performance.now() - t0); sizes.push(m.subMeshes[0]?.indexCount / 3); };
+  for (let r = 0; r < 3; r++) for (let d = 0; d <= 210; d += 0.05) { eye.x = 270 + (r % 2 ? 210 - d : d); views.update(); setOld(); }
+  const f = (a) => `${a.length} podmian, najdłuższa ${Math.max(...a).toFixed(2)} ms, średnia ${(a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)}`;
+  log("moja:", f(mine), "próba (bez setIndices):", f(old), "trójkątów najwyżej", Math.max(...sizes), "wierzchołków", mesh.getTotalVertices());
+}, 100000);

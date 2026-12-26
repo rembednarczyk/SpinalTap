@@ -1,0 +1,112 @@
+diff --git a/packages/engine/src/npr/dusk-look.ts b/packages/engine/src/npr/dusk-look.ts
+index 6b02ed327..3863cd7a0 100644
+--- a/packages/engine/src/npr/dusk-look.ts
++++ b/packages/engine/src/npr/dusk-look.ts
+@@ -1,5 +1,5 @@
+ import { type LightingRig, mixHex } from "./lighting";
+-import { NEON_SPILL } from "./neon-look";
++import { NEON_COLD, NEON_SPILL } from "./neon-look";
+ import { SHOP_LIGHT } from "./toon-rooms";
+ 
+ /**
+@@ -106,6 +106,9 @@ vec3 duskCold(vec3 color, vec3 air) {
+   float l = duskLuma(color);
+   vec3 grey = mix(${vec3(L.cold.grey)}, air / max(duskLuma(air), 0.001), ${f(L.cold.air)});
+   float dark = 1.0 - smoothstep(${f(L.cold.from)}, ${f(L.cold.to)}, l);
++#ifdef NEON
++  dark *= ${NEON_COLD};
++#endif
+   color = mix(color, l * grey, ${f(L.cold.share)} * dark * duskNow.x);
+   return mix(color, vec3(l), ${f(L.day.grey)} * duskNow.y);
+ }
+diff --git a/packages/engine/src/npr/neon-look.ts b/packages/engine/src/npr/neon-look.ts
+index 1b35e19e0..c6f8a9bfc 100644
+--- a/packages/engine/src/npr/neon-look.ts
++++ b/packages/engine/src/npr/neon-look.ts
+@@ -30,8 +30,13 @@ export const NEON_LOOK = {
+   white: [0.8, 0.74, 0.78],
+   pale: 0.2,
+   own: 0.3,
+-  /** Between the lights a wall keeps this much of its own hue, which the dusk's grey takes. */
+-  hue: 0.65,
++  /** Between the lights a wall is left this much of the dusk's cold grey: it keeps its own colour, only darker. */
++  cold: 0.25,
++  /**
++   * The vision's shade: plum, navy on a wall of a cold paint (its green over its red, from and from which on wholly) and rust
++   * on a warm one (red over green). It turns the hue of what is under these brightnesses by \`share\`, as bright as it was.
++   */
++  shade: { plum: "#443c66", navy: "#344668", rust: "#5a3c56", cold: [1, 1.08], warm: [1.03, 1.2], from: 0.1, to: 0.34, share: 0.6 },
+   /** The stucco at night over the wall: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
+   trim: 1.35,
+   frame: 0.13,
+@@ -44,6 +49,11 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+ const L = NEON_LOOK;
+ const F = NEON_FIELD;
+ const EYE = vec3(SEEN);
++/** A colour of the shade as the screen has it, its strongest part at 1. */
++const shade = (hex: string): string => {
++  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
++  return vec3(c.map((x) => x / Math.max(...c)));
++};
+ 
+ export const NEON_GLSL = /* glsl */ `
+ #ifdef NEON
+@@ -103,9 +113,14 @@ vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
+   return pow(lit, vec3(${f(1 / FILM.gamma)}));
+ }
+ 
+-/** A wall between the lights in its own hue, as bright as it was. */
+-vec3 neonHue(vec3 color, vec3 paint, float known) {
+-  return mix(color, dot(color, ${EYE}) * paint / max(dot(paint, ${EYE}), 0.001), ${f(L.hue)} * known);
++/** A wall's shade between the lights: its hue turned to the plum, the navy or the rust its paint asks for. */
++vec3 neonShade(vec3 color, vec3 paint, float known) {
++  float l = dot(color, ${EYE});
++  float warmth = paint.r / max(paint.g, 0.001);
++  vec3 hue = mix(${shade(L.shade.plum)}, ${shade(L.shade.navy)}, smoothstep(${L.shade.cold.map(f).join(", ")}, 1.0 / max(warmth, 0.001)));
++  hue = color * mix(hue, ${shade(L.shade.rust)}, smoothstep(${L.shade.warm.map(f).join(", ")}, warmth));
++  hue *= l / max(dot(hue, ${EYE}), 0.0001);
++  return mix(color, hue, ${f(L.shade.share)} * known * (1.0 - smoothstep(${f(L.shade.from)}, ${f(L.shade.to)}, l)));
+ }
+ #endif
+ `;
+@@ -128,11 +143,14 @@ export const NEON_PAINT_GLSL = {
+ export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
+   if (abs(n.y) < 0.5) {
+     float known = neonKnown(vWorldPos) * neonNight;
+-    vec3 wall = neonWall(neonHue(color, albedo, known), min(albedo * neonDim, vec3(1.0)), vWorldPos, n, known);
++    vec3 wall = neonWall(neonShade(color, albedo, known), min(albedo * neonDim, vec3(1.0)), vWorldPos, n, known);
+     color = mix(wall, color, glass.a);
+   }
+ #endif
+ `;
+ 
++/** How much of the dusk's grey is left on a wall, as GLSL. */
++export const NEON_COLD = f(L.cold);
++
+ /** How much of a shop front's light is left up its wall, as GLSL. */
+ export const NEON_SPILL = `${f(L.spill.gain)} * pow(1.0 - clamp((q.y - ground + 0.6) / ${f(L.spill.reach)}, 0.0, 1.0), 2.0)`;
+diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
+index 6a17793ac..f2e47264e 100644
+--- a/packages/engine/src/renderer/mapcity/neon-sources.ts
++++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
+@@ -16,7 +16,7 @@ type Colour = readonly [number, number, number];
+ 
+ export const NEON_POWER = {
+   /** A board: over `size` metres of it one source, `gain` times `least` and `more` for each square metre of it, `most` at the most; how far (m); this far off its wall. */
+-  sign: { size: 1.7, gain: 1.38, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
++  sign: { size: 1.7, gain: 1.8, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
+   /** A hologram, a pane of light half as strong as a board. */
+   holo: 0.45,
+   /** A line under the eaves: one every so many metres. */
+@@ -25,9 +25,9 @@ export const NEON_POWER = {
+   rod: { power: 0.183, reach: 6 },
+   lantern: { power: 0.1, reach: 3.8 },
+   /** A shop front throws its light over the street: one every so many metres of it. */
+-  shop: { every: 4, power: 1, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
++  shop: { every: 4, power: 0.35, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
+   /** A street lamp. */
+-  lamp: { power: 4, reach: 14 },
++  lamp: { power: 1.5, reach: 14 },
+ } as const;
+ 
+ const P = NEON_POWER;

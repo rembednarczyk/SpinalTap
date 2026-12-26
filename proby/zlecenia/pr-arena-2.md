@@ -35,7 +35,7 @@ Gra pobiera o dwa małe pliki więcej, bo części wspólne z areną są teraz o
 - **Gra nie ładuje areny:** `boot.test.ts` sprawdza stronę dla każdego adresu i to, że o arenę pyta tylko `boot.ts`.
 - **Przeglądarka:** jeden nowy spec `e2e/arena.spec.ts` (strona startuje i daje różne klatki obu kamer).
 - **Mutacje:** `docs/mutacje/adr0144-arena-2.json` z progami automatycznymi, 68 z 68 zgodnie z oczekiwaniem (na maszynach GitHuba). Trzy z nich mają przechodzić, z powodem w pliku.
-@@BRAMKI@@
+- **Bramki lokalnie:** wszystkie 7 zielone. W pełnym biegu padło tylko `code-health` (nieaktualna ściąga narzędzi po zmianie pomocy `pnpm podglad`); po jej odświeżeniu ta bramka przeszła, a w kodzie nic się od pełnego biegu nie zmieniło. Hashe bez zmian. Nowy spec: 9,5 s, sam test 2,1 s.
 
 ## Co widać na paskach (do paczki ruchu, tu bez poprawek)
 - Seki stoi na podłodze i na stopniu, a kamera z boku pokazuje całą postać we wszystkich sytuacjach.
