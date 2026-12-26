@@ -17,6 +17,8 @@ type Colour = readonly [number, number, number];
 export const NEON_POWER = {
   /** A board: over `size` metres of it one source, `gain` times `least` and `more` for each square metre of it, `most` at the most; how far (m); this far off its wall. */
   sign: { size: 1.7, gain: 1.5, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
+  /** The game's own signs are of full letters: so many times stronger than a board, and they reach further (m). */
+  own: { gain: 1.5, reach: 8 },
   /** A hologram, a pane of light half as strong as a board. */
   holo: 0.45,
   /** A line under the eaves: one every so many metres. */
@@ -25,9 +27,9 @@ export const NEON_POWER = {
   rod: { power: 0.183, reach: 6 },
   lantern: { power: 0.1, reach: 3.8 },
   /** A shop front throws its light over the street: one every so many metres of it. */
-  shop: { every: 4, power: 0.35, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
+  shop: { every: 4, power: 0.25, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
   /** A street lamp. */
-  lamp: { power: 1.1, reach: 14 },
+  lamp: { power: 0.9, reach: 14 },
 } as const;
 
 const P = NEON_POWER;
@@ -166,11 +168,11 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
   const n: Colour = [ox / len, 0, oz / len];
   const wide = Math.max(view.size.x, view.size.z);
   const [nu, nv] = [Math.max(1, Math.round(wide / S.size)), Math.max(1, Math.round(view.size.y / S.size))];
-  const power = S.gain * Math.min(S.most, S.least + (S.more * wide * view.size.y) / (nu * nv));
+  const power = P.own.gain * S.gain * Math.min(S.most, S.least + (S.more * wide * view.size.y) / (nu * nv));
   return Array.from({ length: nu * nv }, (_, i): NeonSource => {
     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
-    return { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: S.reach, n };
+    return { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n };
   });
 };
 

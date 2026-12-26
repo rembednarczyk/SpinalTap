@@ -36,9 +36,11 @@ export const NEON_LOOK = {
    * The vision's shade: plum, navy on a wall of a cold paint (its green over its red, from and from which on wholly) and rust
    * on a warm one (red over green). It turns the hue of what is under these brightnesses by `share`, as bright as it was.
    */
-  shade: { plum: "#443c66", navy: "#344668", rust: "#5a3c56", cold: [1, 1.08], warm: [1.03, 1.2], from: 0.1, to: 0.34, share: 0.6 },
+  shade: { plum: "#443c66", navy: "#344668", rust: "#5a3c56", cold: [1, 1.08], warm: [1.03, 1.2], from: 0.1, to: 0.34, share: 0.8 },
   /** The light of the lit sky in that shade, over a wall's own paint, in linear light: the vision has 0.25 of it. */
   sky: 0.3,
+  /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
+  pastel: 0.7,
   /** The stucco at night over the wall: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
   trim: 1.35,
   frame: 0.13,
@@ -148,7 +150,7 @@ export const NEON_PAINT_GLSL = {
 export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
   if (abs(n.y) < 0.5) {
     float known = neonKnown(vWorldPos) * neonNight;
-    vec3 wall = neonWall(neonShade(color, albedo, known), min(albedo * neonDim, vec3(1.0)), vWorldPos, n, known);
+    vec3 wall = neonWall(neonShade(color, albedo, known), min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), vWorldPos, n, known);
     color = mix(wall, color, glass.a);
   }
 #endif
