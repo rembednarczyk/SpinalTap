@@ -66,6 +66,25 @@ describe("a sheet on chains", () => {
     }
   });
 
+  it("is not let go sideways on a step or in a seat, only on one raised thigh (G-2105, G-2107)", () => {
+    /** Where the ends of the hem are sideways (m) three seconds after the thighs were raised so. */
+    const ends = (left: number, right: number): [number, number] => {
+      const f = sheetFigure();
+      f.pose(left, right, left, right);
+      go(f, 3 * FPS);
+      const p = f.points();
+      return [p[RIGHT]!.x, p[LEFT]!.x];
+    };
+    const wide = (left: number, right: number): number => ends(left, right)[0] - ends(left, right)[1];
+    // Let go with the square of the way between the thighs, the sheet showed the trousers in two pictures of a turn: on this step it was 228 mm wide.
+    expect(wide(1, 0)).toBeGreaterThan(0.23);
+    expect(wide(0, 1)).toBeGreaterThan(0.23);
+    // A seat carries both sides of the sheet: let go there too, it slid off one thigh into a strip of 46 mm.
+    const [right, left] = ends(1.5, 1.5);
+    expect(right - left).toBeGreaterThan(0.2);
+    expect(Math.abs(right + left)).toBeLessThan(0.02);
+  });
+
   it("lies on a thigh as thin as it is over its bone when bent (G-2105)", () => {
     const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.08], over: "hips", bent: [0.06, 0.07] } as const;
     /** Metres from the bone to a sheet that lies on a thigh raised by `angle`, near its upper and its lower end. */

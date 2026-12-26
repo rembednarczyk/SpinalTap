@@ -7,8 +7,8 @@ import type { Bones } from "./sheet-net";
  */
 export class SheetLegs {
   readonly count: number;
-  /** How far the thigh lifted higher stands out from the hips: 0 as in the file's own pose, 1 square to them. */
-  raised = 0;
+  /** How much further one thigh stands out from the hips than the other: 0 on a stand and in a seat, near 1 on one knee. */
+  apart = 0;
   /** The bones now and a step ago, within a picture. */
   readonly bones: Bones;
   readonly was: Bones;
@@ -37,7 +37,7 @@ export class SheetLegs {
   /** Puts the legs where the bones are now. */
   place(): void {
     const { bones, ends, thick } = this;
-    this.raised = 0;
+    let [most, least] = [0, 1];
     this.spec.legs.forEach(({ from, to, radius, bent }, l) => {
       const [own, over] = this.numbers[l]!;
       const [b, o] = [own * 12, over * 12];
@@ -52,9 +52,10 @@ export class SheetLegs {
       }
       // How far it stands out from the bone it hangs on: 0 as in the file's own pose, 1 square to it.
       const bend = Math.min(1, 1 - straight / (x * x + y * y + z * z));
-      if (over === this.numbers[0]![1]) this.raised = Math.max(this.raised, bend);
+      if (over === this.numbers[0]![1]) [most, least] = [Math.max(most, bend), Math.min(least, bend)];
       for (const e of [0, 1] as const) thick[l * 2 + e] = radius[e] + (bent[e] - radius[e]) * bend;
     });
+    this.apart = most - least;
   }
 
   /** Writes to `out` the way out of a leg for a place, and says whether it was inside. */

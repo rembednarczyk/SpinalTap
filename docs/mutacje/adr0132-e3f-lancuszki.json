@@ -502,7 +502,7 @@
     {
       "nazwa": "tkanina nie ciągnięta w bok",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "      this.spread(still, ((SPREAD * h) / STEP) * (1 - LAP * legs.raised * legs.raised));\n",
+      "tekst": "      this.spread(still, ((SPREAD * h) / STEP) * (1 - LAP * legs.apart ** APART));\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
@@ -654,24 +654,38 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "podniesienie uda niezerowane w kroku",
-      "plik": "packages/engine/src/renderer/sheet-legs.ts",
-      "tekst": "    this.raised = 0;\n    this.spec.legs",
-      "zamiana": "    this.spec.legs",
+      "nazwa": "APART w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const APART = 3;",
+      "zamiana": "const APART = 1.5;",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "podniesienie tylko ostatniego uda",
-      "plik": "packages/engine/src/renderer/sheet-legs.ts",
-      "tekst": "this.raised = Math.max(this.raised, bend);",
-      "zamiana": "this.raised = bend;",
+      "nazwa": "APART w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const APART = 3;",
+      "zamiana": "const APART = 9;",
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "podniesienie liczone też z goleni",
+      "nazwa": "siad puszcza płachtę jak klęk",
       "plik": "packages/engine/src/renderer/sheet-legs.ts",
-      "tekst": "if (over === this.numbers[0]![1]) this.raised",
-      "zamiana": "this.raised",
+      "tekst": "this.apart = most - least;",
+      "zamiana": "this.apart = most;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "udo niżej liczone jako proste",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "let [most, least] = [0, 1];",
+      "zamiana": "let [most, least] = [0, 0];",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "różnica ud liczona też z goleni",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "      if (over === this.numbers[0]![1]) [most",
+      "zamiana": "      [most",
       "oczekiwanie": "pada"
     }
   ]
