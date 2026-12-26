@@ -6222,27 +6222,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR
 - Test przyjęcia: arm-room.test.ts: dłoń 0 mm w ubraniu i średnio najwyżej 3 cm od niego w staniu i chodzie, osobno każda ręka; arkusz obejrzany przez użytkownika
 
-### G-2105 Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
-- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
-- Opis: W kucaniu płachta zsuwa się z uniesionego uda w wąski, poszarpany pas i zostaje tak przez cały klęk; przy pasie robi się szpara. Wzór z Blendera leży szeroko na udzie. Widać na filmie trzech wersji z 25.12, zgłoszone w kontroli części 2. Ma być naprawione przed wejściem Moriego do gry (E7).
-- Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
-- Pakiet właściciela: tools/blender/garments, engine
-- Po poprawce (26.12): rąbek w klęku ma 13 do 17 cm szerokości (wzór 12-16, przed 8,5), średnio najdalszy punkt od wzoru 13,9 cm (przed 16,4), boczny brzeg stoi najdalej 13,9 cm od spodni (przed 18,6-19,0, wzór 10,4-12,5), dziury przy pasku nie ma. Zostaje brzeg podniesiony przy pasku o 4,6-4,9 cm (przed 5,8-6,2, wzór do 0,4), z przodu mały rożek. Mierzone na pliku końcowym, u pięciu postaci.
-
-### G-2106 Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
-- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
-- Opis: W staniu, chodzie i biegu brzeg płachty łamie się o 34-39 stopni między łańcuszkami, a w biegu (klatki 46-50) wychodzi ostry szpic. Brzeg ma być gładką linią w każdym ruchu. Jedna paczka z fartuchem zsuwającym się z uda.
-- Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
-- Pakiet właściciela: tools/blender/garments, engine
-- Po poprawce (26.12): załamanie środka rąbka najwyżej 8° w siedmiu ruchach u pięciu postaci (plik końcowy), próg 15° (najmniejsza średnia wzoru). Największe szarpnięcie punktu w biegu 57 mm na klatkę (przed 97).
-
-### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
-- Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
-- Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.
-- Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
-- Pakiet właściciela: tools/blender/garments, engine
-- Po poprawce (26.12): 0 cm² spodni w każdej klatce siedmiu ruchów u pięciu postaci próbnych, mierzone na pliku końcowym i pozach z silnika po poprawce.
-
 ### G-2108 Pręty kurtyn neonów wiszą w bryle budynku
 - Ważność: S4 · Zasięg: 27 kurtyn, 378 z 8878 prętów w mapie; z ?look=elewacje, tak samo przed P3b-2
 - Opis: Pomiar z kontroli P3b-2 (25.12): 378 prętów kurtyn neonów leży wewnątrz brył budynków, więc świecą zza ściany albo przez nią przechodzą. Przy okazji: w canyon-plan.ts szukanie drugiej ściany przez połowienie i próg SPAN_MIN nie mają testu (obie mutacje przeszły).
@@ -6260,6 +6239,36 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: ADR-0090 pkt 4 (17.11) zostawił górę ciała proceduralną. poseBody nie skręca tułowia, a pochylenie i ręce biegu zaczynają się od 5 m/s (nogi biegną od 2-4 m/s); retarget nie rusza kręgosłupa ani klatki. W klipach biegu pochylenie 5-14 stopni, skręt barków wobec bioder do 29, łokieć 76-121; w chodzie skręt do 22, łokieć 25-66. Uwaga użytkownika 26.12.
 - Status: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
+
+### G-2111 Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI
+- Ważność: S3 · Zasięg: tools/blender/garments/test
+- Opis: Puszcza je tylko autor zmiany ręcznie, razem ok. 20 minut. Zmiana w generatorze może zepsuć plik postaci bez czerwonej bramki.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
+### G-2112 Maszt lampionów przy kościele nie ma kolizji
+- Ważność: S4 · Zasięg: deptak, x 394,8, z -89,9, tylko ?look=elewacje
+- Opis: Stoi 0,66 m od muru; gracz i przechodnie przejdą przez niego. Zmiana P3b-3 nie rusza symulacji, więc kolizję trzeba dodać w danych mapy, gdy elewacje staną się domyślne.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
+### G-2113 Fartuch Moriego w kucaniu ma mały rożek przy pasku nad podniesionym udem
+- Ważność: S4 · Zasięg: Mori na nowym ciele (E7), tylko kucanie
+- Opis: Brzeg płachty stoi 4,6-4,9 cm ponad pasem (wzór najwyżej 0,4), z boku widać spód. Cieńsze udo obniża go do 3,9 cm, ale w siadzie pokazuje do 3,7 cm2 spodni. Użytkownik zgodził się na to 26.12; wraca przy okazji zmian w płachcie (płaszcz próbny, E3d).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
+### G-2114 Przekazanie startu gry i adresu plików do opcji renderera bez testu w Node
+- Ważność: S4 · Zasięg: packages/app/src/main.tsx, gameRendererOptions(boot, document.baseURI)
+- Opis: Atrapa BabylonRenderer w character-textures.test.ts pomija argumenty, więc pomyłkę w main.tsx łapie dopiero e2e. Tak samo było przed krokiem 1 areny (ADR-0144).
+- Status: potwierdzone
+- Pakiet właściciela: app
+
+### G-2115 Farba: brak testów kolejności malunku i zakresu sterczyn zamku
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/mapcity/landmarks/castle.ts (pinnacles, const from), npr/toon-shader.ts (WALL_COAT_GLSL przed PANES_PAINT_GLSL)
+- Opis: Kod jest dobry, ale mutacje przechodzą: from = 0 nadpisałoby znak elewacji wszystkiego, co leży w siatce przed sterczynami, także bez ?look=; zamiana kolejności dwóch wstawek zmieniłaby odcień ram okien nadbudów. Znalezione w kontroli P1d-1.
+- Status: potwierdzone
+- Pakiet właściciela: engine
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
