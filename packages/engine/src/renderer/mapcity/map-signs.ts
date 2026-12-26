@@ -8,6 +8,7 @@ import { markThroughAdditive } from "../../npr/light-mark";
 import { DUSK, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
+import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
 import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
 import { LAMP_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
@@ -46,6 +47,8 @@ varying float vFacing;
 varying vec2 vWater;
 varying float vRod;
 varying float vAcross;
+varying float vPane;
+varying float vSwell;
 void main(void) {
   vUV = uv;
   vWater = uv3;
@@ -54,6 +57,11 @@ void main(void) {
   vWorld = position;
   vRod = 0.0;
   vAcross = 0.0;
+  vPane = 0.0;
+  vSwell = 1.0;
+  if (uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
+    ${LANTERN_VERTEX}
+  }
   if (uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5} && uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
     // A curtain's rod: never thinner than a pixel, or it would flash as the eye moves; as much dimmer as it is wider.
     float dist = length(cameraPosition - position);
@@ -109,6 +117,9 @@ varying vec2 vWater;
 varying float vRod;
 /** How far aside of a rod's middle the pixel is, in its radii. */
 varying float vAcross;
+/** Over 0 on a lantern's glass: a pixel's share of its width; how many times its own size it is drawn. */
+varying float vPane;
+varying float vSwell;
 uniform sampler2D atlas;
 uniform sampler2D names;
 uniform sampler2D ads;
@@ -126,8 +137,7 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 ${WATER_GLSL}
-${SCREEN_GLSL}
-void main(void) {
+${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
   float kind = floor(vMeta.y + 0.5);
   float near = step(${NEAR_ONLY.kind - 0.5}, kind);
   kind -= ${NEAR_ONLY.kind}.0 * near;
@@ -254,6 +264,10 @@ void main(void) {
     float m = texture2D(names, nuv).r;
     a = (m * 1.2 + 0.1) * hum;
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
+  } else if (vPane > 0.0) {
+    vec4 pane = lanternGlass(col, uv, vPane, clamp(intensity * 2.0 - 1.0, 0.0, 1.0));
+    col = pane.rgb;
+    a = pane.a * hum / (vSwell * vSwell);
   } else if (kind < 3.5) {
     a = (0.6 + 0.4 * (1.0 - abs(uv.y * 2.0 - 1.0))) * hum;
     // A rod by day is coloured glass, fuller than a lamp that is out.
@@ -283,6 +297,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
   a *= neonGain;
 #endif
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
+  if (vPane > 0.0) a = min(a, 1.0);
   if (vRod > 0.5) {
     a = min(a, ${ROD_LOOK.most.toFixed(1)});
     // Close by a white core in a soft rim of its colour; by day the glass alone, to its edge.

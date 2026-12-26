@@ -321,12 +321,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     corner: (position: readonly number[], normal: readonly number[], up: number, eye: readonly number[], meta: readonly number[] = [ROD_SEED, MAP_SIGN_KIND.tube]) => {
       const { out } = glslProgram(MAP_SIGNS_VERTEX).call("main", [], {
         position: [...position], normal: [...normal], color: [1, 1, 1, 1], uv: [0, up], uv2: [...meta], uv3: [0, 0], cameraPosition: [...eye], viewProjection: 1,
-        gl_Position: [0, 0, 0, 0], vUV: [0, 0], vColor: [0, 0, 0, 0], vMeta: [0, 0], vWorld: [0, 0, 0], vFacing: 0, vRod: 0, vAcross: 0, vWater: [0, 0],
+        gl_Position: [0, 0, 0, 0], vUV: [0, 0], vColor: [0, 0, 0, 0], vMeta: [0, 0], vWorld: [0, 0, 0], vFacing: 0, vRod: 0, vAcross: 0, vPane: 0, vSwell: 1, vWater: [0, 0],
       });
       return { at: out["gl_Position"] as number[], rod: out["vRod"] as number, across: out["vAcross"] as number };
     },
     light: (color: readonly number[], rod: number, over: Record<string, Value> = {}, defines: readonly string[] = []) => glslProgram(MAP_SIGNS_FRAGMENT, defines, { texture2D: () => [0, 0, 0, 0] }).call("main", [], {
-      vUV: [0.5, 0.5], vColor: [...color, 1.2], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vAcross: 0, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
+      vUV: [0.5, 0.5], vColor: [...color, 1.2], vMeta: [ROD_SEED, 3], vWorld: [0, 5, 0], vFacing: 1, vRod: rod, vAcross: 0, vPane: 0, vSwell: 1, vWater: [0, 0], cameraPosition: [0, 1.6, 8], time: 0, intensity: 1, fogDensity: 0, reduce: 1, atlas: 0, names: 0, ads: 0, glyphs: 0,
       gl_FragColor: [0, 0, 0, 0], neonA: [1, 0.31, 0.66], neonB: [0.63, 0.42, 1], neonShare: DUSK_LOOK.neon.share, neonGain: DUSK_LOOK.neon.gain, ...over,
     }).out["gl_FragColor"] as number[],
   };
