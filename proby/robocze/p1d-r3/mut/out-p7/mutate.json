@@ -1,0 +1,679 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/mut/p7.json",
+ "ref": "HEAD",
+ "sha": "995bfe87fde0d371be9ce1da0cd8aa612704271f",
+ "baseline": {
+  "files": 3,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dzień jak noc",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "ściana w cieniu bez farby",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "cień farby na dachu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "cień farby na szybie",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "roleta bez pociągnięć",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "dwie tekstury wzorów",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' and the ground's alone, one texture with the paint, and none of the player's game: AssertionError: expected RawTexture{ _wrapU: 1, …(90) } to be RawTexture{ _wrapU: 1, …(90) } // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "malunek bez wzorów",
+   "file": "packages/engine/src/npr/toon-material.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' and the ground's alone, one texture with the paint, and none of the player's game: AssertionError: expected [ [ true, true ], …(2) ] to deeply equal [ Array(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "meble przed człowiekiem",
+   "file": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are on the still people of the street furniture, sitting, standing and smoking, on a phone as well: AssertionError: expected [ Array(96) ] to deeply equal [ 0.5, 0.4, 0.3, 1, 0.5, 0.4, …(90) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "name": "okruch bez miary zacieku",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ] to deeply equal [ 1.5, 3, 1.5, 1.5, 1.5, 1.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "okruch bez miary pociągnięcia",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 3, 1.5, 1.5, 1.5, 3 ] to deeply equal [ 1.5, 3, 3, 1.5, 1.5, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "okruch bez miary rdzy",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 3, 3, 1.5, 1.5, 1.5 ] to deeply equal [ 1.5, 3, 3, 1.5, 1.5, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "komórki noise w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the vision's: a noise round the middle and strokes of every shade: AssertionError: expected 0.5908441610193194 to be less than 0.56",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 0, in the shade: expected 0.07163501123282812 to be less than 0.05",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 1.5048879884030724, 1.5, …(3) ] to deeply equal [ 1.5, 3, 1.5, 1.5, 1.5, 1.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "komórki noise w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1: expected 0.02114069472869229 to be less than 0.02",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 3, 1.5, 1.5, 1.5, …(1) ] to deeply equal [ 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ]",
+     "packages/engine/test/wall-paint.test.ts > a wall in the shade goes in patches from plum to navy and rust, keeps the house's own hue, and on the average turns neither way: AssertionError: expected 0.8929688177529121 to be greater than 0.94"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "komórki broad w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.18411458333333333 to be greater than 0.19",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 3, 1.5446778831587358, …(3) ] to deeply equal [ 1.5, 3, 3, 1.5, 1.5, 3 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "komórki broad w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the vision's: a noise round the middle and strokes of every shade: AssertionError: expected 0.43953001968503935 to be greater than 0.5",
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.40458579881656803 to be greater than 0.4450443786982249",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves no crumbs far off: what is a few pixels wide there is read coarser yet, each by the size of its own cells: AssertionError: expected [ 1.5, 1.5, 1.8125188352644013, …(3) ] to deeply equal [ 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 51,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "komórki fine w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.13091299019607844 to be greater than 0.19"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "komórki fine w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the vision's: a noise round the middle and strokes of every shade: AssertionError: expected 0.3268331692913386 to be greater than 0.5",
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.37933517156862745 to be less than 0.23"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "w ciemni od w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.04785964132809809 to be greater than 0.1",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "w ciemni od w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.24397223502782425 to be less than 0.1",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "w ciemni do w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: 0.7: expected 0.33398181682466793 to be close to 0.19249574820211113, received difference is 0.1414860686225568, but expected 0.05",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "w ciemni do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.004628874432573585 to be greater than 0.1",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch od w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on high, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.7494970811924078 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on medium, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.7740285731416744 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is one from a share of the light on, seen from both sides: AssertionError: expected 0.36456316103992226 to be greater than 0.3779221917461282"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch od w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on high, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.22047357134163595 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on medium, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.3230631626114049 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is one from a share of the light on, seen from both sides: AssertionError: expected 0.17681721997119562 to be greater than 0.3779221917461282"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch do w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on high, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.6291449434554153 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on medium, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.666828346142231 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is one from a share of the light on, seen from both sides: AssertionError: expected 0.19506534916927126 to be greater than 0.3779221917461282"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is no crumb: what ends all round goes into the paint, where the brush looks often enough to tell: AssertionError: high -0.6 1: expected 0.9891365120498457 to be less than 0.5",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch zostaje",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is no crumb: what ends all round goes into the paint, where the brush looks often enough to tell: AssertionError: high -0.6 1: expected 1 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch dwóch pikseli zostaje",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is no crumb: what ends all round goes into the paint, where the brush looks often enough to tell: AssertionError: high -0.3 2: expected 1 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "linia tylko w dwóch kierunkach",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "okruch na low bez linii",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on low, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.44315833024693535 to be greater than 0.97"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}
