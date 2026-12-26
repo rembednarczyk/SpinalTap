@@ -6270,6 +6270,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: sim
 
+### G-2113 Fartuch Moriego w kucaniu ma mały rożek przy pasku nad podniesionym udem
+- Ważność: S4 · Zasięg: Mori na nowym ciele (E7), tylko kucanie
+- Opis: Brzeg płachty stoi 4,6-4,9 cm ponad pasem (wzór najwyżej 0,4), z boku widać spód. Cieńsze udo obniża go do 3,9 cm, ale w siadzie pokazuje do 3,7 cm2 spodni. Użytkownik zgodził się na to 26.12; wraca przy okazji zmian w płachcie (płaszcz próbny, E3d).
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
