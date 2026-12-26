@@ -783,3 +783,5 @@ Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą je
 **Ręce, jedna poprawka po filmie (użytkownik, 26.12):** „Tak, puść poprawkę rąk na bieg i chód rannych”. Zakres zamknięty: zwykły bieg 3,5 m/s i chód rannych, reszta paczki rąk zostaje jak na filmie.
 
 **Tułów w chodzie i biegu z klipów (użytkownik, 26.12):** „W zasadzie wszystkie nasze animacje powinny już to ogarnąć (pochylenie podczas biegu i ogólną pracę tułowia)”. Zmienia to punkt 4 ADR-0090 („górna część ciała zostaje proceduralna”) dla wolnych rąk i tułowia w chodzie i biegu; celowanie zostaje bez zmian. Osobny etap po paczce rąk (G-2110), najpierw film.
+
+**Farba, decyzja odłożona do całej pełnej mocy (użytkownik, 26.12):** „Narazie nie jestem zadowolony z efektu plam farby, bo wygląd szczerze mówiąc pogarsza dla mnie miasto. Ale decyzję podejmiemy jak już będzie cała pełna moc”. Do tego czasu farba nie staje się domyślna i ma własny przełącznik. Kolejne etapy (światło, mokra ulica, ściany) mają działać i wyglądać dobrze także bez niej, a użytkownik dostaje ich zdjęcia z farbą i bez. Decyzja: farba w całości, słabsza albo wcale.
