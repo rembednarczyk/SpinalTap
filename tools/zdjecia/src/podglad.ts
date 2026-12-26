@@ -10,7 +10,7 @@ import { statePath, type Order, type State } from "./zywa.ts";
 
 const HELP = `Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
 Użycie: pnpm podglad <kadr|lista.json>… [--parametry "weather=clear&look=full"] [--godzina 22] [--rozmiar 1280x720] [--out <katalog>]
-  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 1056x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
+  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 480x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
   pnpm podglad … --sam-shader: podmień tylko teksty shaderów, choć zmieniły się też liczby albo kod w TS (reszta zmiany nie wejdzie)
   pnpm podglad --stop: zamknij grę i oddaj 4,6 GB pamięci; po 30 minutach bez zleceń zamyka się sama
 Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: ${frameNames().join(", ")};
@@ -37,7 +37,7 @@ export const parsePodgladArgs = (argv: readonly string[]): Args => {
   });
   const order = (plan: unknown, arena: StripOrder | null = null): Args => ({ stop: v.stop, order: { plan, arena, out: resolve(v.out), textsOnly: v["sam-shader"] } });
   if (v.stop) return order(null);
-  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios, oslona, oslona-ranny, auto" : "podaj kadr albo listę zdjęć");
+  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios" : "podaj kadr albo listę zdjęć");
   if (v.arena) {
     const hour = Number(v.godzina ?? 13);
     if (!(hour >= 0 && hour < 24)) throw new Error("--godzina: od 0 do 24");

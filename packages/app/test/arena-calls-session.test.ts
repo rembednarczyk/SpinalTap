@@ -63,12 +63,9 @@ describe("the arena's calls to the renderer (ADR-0144)", () => {
     };
     const all = same(0);
     inputsOf(SITUATIONS[id]).forEach((input, i) => {
-      // A picture between the last two steps, as the panel's slower speeds draw it, then one at a step's end.
-      const alpha = i % 2 === 0 ? 0.25 : 1;
       session.step(input);
-      session.render(alpha);
-      run.advance();
-      run.draw(alpha);
+      session.render(1);
+      run.step();
       all.push(...same(i + 1));
     });
     // Two simulations were compared, she moved in them, and nothing on the list is there for nothing.

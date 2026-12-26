@@ -1,6 +1,5 @@
 import { FixedStepLoop } from "@seki/sim";
 import { describe, expect, it } from "vitest";
-import { CARD_TIMES } from "../src/city-cost-run";
 import { EvenFrames, FrameGate } from "../src/frame-gate";
 import { runOnPhone } from "./fixtures/phone";
 
@@ -43,9 +42,8 @@ describe("even frames", () => {
     const { windows, perWindow } = runOnPhone({ hz: 60, step: 2, prepare: 6, draw: 5, pixels: 20 }, ["base", "even", "base"]);
     expect(windows.map((w) => w.beats!.map((b) => b.toFixed(2)))[1]).toEqual(["0.00", "1.00", "0.00"]);
     const { steps, frames, moved } = perWindow.even!;
-    // The window is closed at most half a second late.
-    const seconds = CARD_TIMES.measure / 1000 + 0.25;
-    expect([steps, frames].map((n) => n / seconds).map((n, i) => Math.abs(n - [60, 30][i]!) < [1.5, 0.75][i]!)).toEqual([true, true]);
+    // The window is 11 s, closed at most half a second late.
+    expect([steps, frames].map((n) => n / 11.25).map((n, i) => Math.abs(n - [60, 30][i]!) < [1.5, 0.75][i]!)).toEqual([true, true]);
     expect(Math.abs(moved / 1000 - steps / 60)).toBeLessThan(0.05);
   });
 });

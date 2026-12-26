@@ -5,7 +5,7 @@ import type { CityCostParams } from "./boot-params";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
 import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
-import { savingRows, verdictRows } from "./city-cost-verdict";
+import { verdictRows } from "./city-cost-verdict";
 import { HudSync } from "./controllers/hud-sync";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
 import { FrameGate } from "./frame-gate";
@@ -21,9 +21,6 @@ const RUNS = { city: CITY_RUN, card: CARD_RUN, look: LOOK_RUN } as const;
 
 /** The screen's beat the running turn began on (ms): the time `requestAnimationFrame` hands all of its calls. */
 const beatNow = (): number => Number(document.timeline.currentTime);
-
-/** `,ulica`: on Krakowskie Przedmieście, looking east between the tenements, the heaviest of the perf scenes (`krakowskie-tpp`), with parked cars within the draw distance. */
-const STREET = { x: 274, z: -81, yaw: Math.PI / 2 } as const;
 
 /** What the pages of the run of looks hand on. */
 const KEPT = "seki-koszt";
@@ -94,7 +91,7 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   // A page past the run's end, or one whose pages before it are not measured, starts the run again.
   const page = look && params.step < LOOK_RUN.length && params.step <= kept.windows.length ? params.step : 0;
   if (look && !(page === params.step && drawsPage(location.href, page))) return location.replace(lookPage(location.href, page));
-  await playOnSpot(host, params.off.includes("street") ? STREET : undefined);
+  await playOnSpot(host);
   // The wait for the hour is a command: done in this step, before the clock is held.
   host.debug.step(1);
   const loaded = performance.now();
@@ -190,7 +187,6 @@ const windowOf = ({ stage, probe }: CityCostHost, meter: CostMeter, variant: Cos
 
 const machineOf = ({ stage, quality, params }: CityCostHost, gpuTime: boolean): CostMachine => ({
   run: params.run,
-  street: params.off.includes("street"),
   quality,
   screen: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio}`,
   card: stage.engine.getGlInfo().renderer,
@@ -227,12 +223,7 @@ const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, betwe
   const t = translatorOf(host);
   const text = (): string => {
     const now = performance.now();
-    // The answers first, what holds the frame and what could go before the pacer's: a phone on its side shows eleven lines,
-    // and one picture of the screen has them.
-    if (run.phase === "done") {
-      const verdict = verdictRows(windows, t);
-      return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
-    }
+    if (run.phase === "done") return [t("cityCost.done"), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!, ...verdictRows(windows, t)].join("\n");
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };

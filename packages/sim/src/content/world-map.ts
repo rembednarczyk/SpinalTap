@@ -10,7 +10,7 @@ import { FARA_BENCHES } from "./po-farze-detail";
 import { LUBARTOWSKA_FURNITURE } from "./lubartowska-detail";
 import { PLAC_LITEWSKI_FURNITURE } from "./plac-litewski-detail";
 import { type GroundPoint, type TerrainGrid, type StreetPropItem, tileOfBounds, tileSlot } from "@seki/core";
-import { type ActorDef, type CoverPoint, type NavGraph, type Rect, type StaticProp, lazyNav, mergeNav } from "./builders";
+import { type ActorDef, type NavGraph, type Rect, type StaticProp, lazyNav, mergeNav } from "./builders";
 import { S7_STASHES } from "./district-m0";
 import { KANAL_ALLEY_STASH, KANAL_SCENERY } from "./district-kanal";
 import { type RoofStash, TARG_OVERPASS_STASH, TARG_ROOF_STASH } from "./alchemia/market";
@@ -110,11 +110,6 @@ export interface ChunkDef {
    * none; theirs is `WORLD_NAV`.
    */
   readonly nav?: NavGraph;
-  /**
-   * The cover points of a world of its own (ADR-0089 stage 7a, ADR-0144: the arena's), beside the
-   * city's. The city's chunks carry none; theirs are `COVER_POINTS`.
-   */
-  readonly cover?: readonly CoverPoint[];
   /**
    * Ground dug out to a floor of its own in the chunk (`GroundCut`, ADR-0074: the food hall of
    * Alchemia under its terrace): the ground of the simulation there, a hole in the drawn terrain.
