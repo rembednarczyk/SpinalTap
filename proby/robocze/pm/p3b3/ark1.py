@@ -1,9 +1,9 @@
 # python3 ark1.py <runda>: ark1.png (wizja | main | po)
-import sys; N=sys.argv[1]
+import sys; NR=sys.argv[1]
 S='/tmp/claude-0/s/999399459739/scratchpad/'; P3=S+'pm/p3b3/'
 sys.argv=['x','r5/po']
 exec(open(S+'pm/p3b2/ark.py').read().split('full=(0,0')[0])
-P=P3; full=(0,0,1280,720); A=P3+'przed/'; B=P3+f'r{N}/'
+P=P3; full=(0,0,1280,720); A=P3+'przed/'; B=P3+f'r{NR}/'
 v=lambda n,b=full:('wizja',W+n+'.png',b)
 m=lambda n,f,b=full:('main: '+n,f,b)
 p=lambda f,b=full:('po',f,b)
@@ -15,6 +15,6 @@ sheet([
  [v('dachy'),m('dachy',A+'dachy-22.png'),p(B+'dachy-22.png')],
  [v('zdobienia',(420,0,900,270)),m('lampion z 3 m',A+'bliski-22.png'),p(B+'bliski-22.png')],
  [('',None,None),m('z dachu na ulicę',A+'dachul-22.png'),p(B+'dachul-22.png')],
- [('',None,None),m('dzień, 13:00',P3+'dzprzed/mega-13.png'),p(P3+f'dz{N}/mega-13.png')],
- [('',None,None),m('telefon',P3+'telprzed/mega-22.png'),p(P3+f'tel{N}/mega-22.png')],
+ [('',None,None),m('dzień, 13:00',P3+'dzprzed/mega-13.png'),p(P3+f'dz{NR}/mega-13.png')],
+ [('',None,None),m('telefon',P3+'telprzed/mega-22.png'),p(P3+f'tel{NR}/mega-22.png')],
 ],'ark1.png')
