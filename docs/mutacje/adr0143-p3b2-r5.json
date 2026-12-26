@@ -522,8 +522,8 @@
   {
    "nazwa": "poręcz oranżerii stalowa",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
-   "tekst": ", iron: true }",
-   "zamiana": " }",
+   "tekst": "iron: true, drawn: true }",
+   "zamiana": "drawn: true }",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts"
@@ -554,6 +554,16 @@
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
    "tekst": "FRONT, FRONT + 0.12, m.trim, \"flrd\"",
    "zamiana": "FRONT, FRONT + 0.12, m.steel, \"flrd\"",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "pręty z brył przed szybą oranżerii",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "iron: true, drawn: true }",
+   "zamiana": "iron: true }",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts"

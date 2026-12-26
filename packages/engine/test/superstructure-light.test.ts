@@ -105,6 +105,10 @@ describe("the light of the superstructures of 2077", () => {
       { type: "golebnik", own: faces("golebnik", 7.26, (fr, m) => golebnik.draw(fr, m, { rise: 6, bay: 2.9, depth: 7 })) },
     ] as const) {
       const rails = own.solid.filter((f) => f.part === "railing");
+      // The gallery's bars, two between its posts; before the conservatory's panes posts alone, for the shader draws the pickets there.
+      const thin = rails.filter((f) => f.pts.length === 4 && Math.abs(f.pts[0]![0] - f.pts[1]![0]) > 0.03 && Math.abs(f.pts[0]![0] - f.pts[1]![0]) < 0.04 && Math.abs(f.pts[2]![1] - f.pts[1]![1]) > 0.8);
+      expect(thin.length > 0, type).toBe(true);
+      if (type === "arkada") expect(Math.max(...thin.map((f) => f.pts[0]![1])), type).toBeLessThan(2);
       expect(rails.length, type).toBeGreaterThan(30);
       for (const f of rails) {
         expect(Math.max(...f.colors.flat()), type).toBeLessThan(0.05);

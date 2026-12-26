@@ -113,7 +113,7 @@ export const conservatory = (fr: SuperFrame, m: SuperColors, g: Greenhouse & { r
   const [u0, u1, w0] = [g.u0 + 0.1, g.u1 - 0.1, back(g.depth)];
   deck(fr, g.u0, g.u1, -g.depth, LEDGE, v, m, FLOOR);
   for (const u of g.axes) bracket(fr, u, g.foot - 0.05, g.back, LEDGE - 0.05, m, 0.4);
-  railing(fr, [[g.u0 - 0.04, -3], [g.u0 - 0.04, LEDGE - 0.06], [g.u1 + 0.04, LEDGE - 0.06], [g.u1 + 0.04, -3]], v, m, { high: PANE_LOOK.fence[0], iron: true });
+  railing(fr, [[g.u0 - 0.04, -3], [g.u0 - 0.04, LEDGE - 0.06], [g.u1 + 0.04, LEDGE - 0.06], [g.u1 + 0.04, -3]], v, m, { high: PANE_LOOK.fence[0], iron: true, drawn: true });
   fr.layer(u0, u1, w0, FRONT, v, v);
   shell(fr, m, u0, u1, v, w0);
   panes(fr, m, u0, u1, v, w0);

@@ -60,12 +60,14 @@ export interface Railing {
   readonly step?: number;
   /** Its handrail catches a light of this colour. */
   readonly rail?: Rgb;
-  /** Wrought iron, all but black: before lit panes, whose pickets the shader draws. */
+  /** Wrought iron, all but black. */
   readonly iron?: boolean;
+  /** Towards the street it has posts alone: the shader draws its pickets on the panes behind it. */
+  readonly drawn?: boolean;
 }
 
 /** A railing along (u, w) points: posts, two rails and two bars a stretch; none on a phone or afar. */
-export const railing = (fr: SuperFrame, pts: readonly (readonly [number, number])[], v: number, m: SuperColors, { high = 0.95, step = 2.1, rail, iron }: Railing = {}): void => {
+export const railing = (fr: SuperFrame, pts: readonly (readonly [number, number])[], v: number, m: SuperColors, { high = 0.95, step = 2.1, rail, iron, drawn }: Railing = {}): void => {
   if (!fr.full) return;
   const paint = iron ? IRON : m.steel;
   fr.part("railing");
@@ -80,7 +82,7 @@ export const railing = (fr: SuperFrame, pts: readonly (readonly [number, number]
       const [du, dw] = [(((b[0] - a[0]) / l) * wide) / 2, (((b[1] - a[1]) / l) * wide) / 2];
       fr.plate([[u - du, v, w - dw], [u + du, v, w + dw], [u + du, v + high, w + dw], [u - du, v + high, w - dw]], paint);
     };
-    for (let k = 0; k < n; k++) for (const [t, wide] of [[0, 0.08], [0.33, 0.035], [0.67, 0.035]] as const) upright((k + t) / n, wide);
+    for (let k = 0; k < n; k++) for (const [t, wide] of [[0, 0.08], [0.33, 0.035], [0.67, 0.035]] as const) if (!t || !drawn || a[1] !== b[1]) upright((k + t) / n, wide);
   }
 };
 
