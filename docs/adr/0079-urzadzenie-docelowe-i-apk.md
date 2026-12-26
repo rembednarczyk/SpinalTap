@@ -213,6 +213,7 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 | równe 30 kl./s | 44,1 | +5,9 | 75,1 | 0 / 50 / 50% |
 
 - **Klatkę trzyma `GpuPacer`:** trzecia klatka w locie jest najlepszym oknem w obu miejscach (-8,0 tu, -2,0 na Rynku) i w trzech pomiarach z rzędu nie zaszkodziła. To zmienia decyzję z czwartego pomiaru: gra na prawdziwej karcie ma dostać trzy klatki, a rysowanie programowe (SwiftShader, G-029) zostaje przy dwóch. Koszt to opóźnienie obrazu: 2 × 37,5 = 75 ms do 3 × 30,8 = 92 ms, ok. 17 ms więcej w najgorszym razie.
+- **Okno przeglądarki różniło się między pomiarami:** wysokość 271 px w czwartym i szóstym, 347 w piątym; szósty był na pewno w Chrome (słowa użytkownika). Tempo pętli nie pokazuje, żeby Chrome był szybszy. Miejsca porównywać w tej samej przeglądarce; raport ma ją podawać od C1.
 - **Równe 30 kl./s (E3d) jeszcze nie wchodzi:** na Rynku trzyma się w całości, tu co druga klatka trwa trzy odświeżenia. Zmierzyć ponownie razem z trzema klatkami w locie.
 - **Procesor też jest na granicy:** 28,6–32,7 ms, z tego rysowanie 18, a odświeżenia bez rysunku 5,2 (z pytaniem na początku 1,2).
 - **Drugie rysowanie miasta kosztuje tu ok. 3,4 ms** (209 wywołań), tuż nad szumem; na Rynku nic. K1 zostaje w planie dla ulic.
