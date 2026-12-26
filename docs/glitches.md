@@ -6276,6 +6276,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 
+### G-2114 Przekazanie startu gry i adresu plików do opcji renderera bez testu w Node
+- Ważność: S4 · Zasięg: packages/app/src/main.tsx, gameRendererOptions(boot, document.baseURI)
+- Opis: Atrapa BabylonRenderer w character-textures.test.ts pomija argumenty, więc pomyłkę w main.tsx łapie dopiero e2e. Tak samo było przed krokiem 1 areny (ADR-0144).
+- Status: potwierdzone
+- Pakiet właściciela: app
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
