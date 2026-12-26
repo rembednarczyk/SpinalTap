@@ -1,0 +1,171 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece3/p2.json",
+ "ref": "HEAD",
+ "sha": "b20172af39bcf35b7793b8765379d2676e19bea6",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "FASTEST 0,5",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 101,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out ume staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 1: expected 0.00643576594806653 to be less than 0.005",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) mei: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive0, frame 56: expected 0.02192682636363855 to be less than 0.005",
+     "packages/engine/test/arm-poses.test.ts > hurt, walking (G-2097) mei: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive0, frame 0: expected 0.0072808880903026405 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 175,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "ROOM.hurt 0,03",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 186,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "LIFT.most 0,1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip kaito, id 1: no hand in the body, no wrist jumps: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 44: expected 0.03679994195870244 to be less than 0.005",
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip kurosawa, id 1: no hand in the body, no wrist jumps: AssertionError: fore e1-m-Body_primitive4 into e1-m-Body_primitive5, frame 72: expected 0.02983606480869385 to be less than 0.005",
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip tetsu, id 1: no hand in the body, no wrist jumps: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 44: expected 0.030950549805354662 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 104,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "LIFT.up 6",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 105,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "SLIDE 0,1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip kaito, id 1: no hand in the body, no wrist jumps: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 88: expected 0.00786374126334792 to be less than 0.005",
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip kurosawa, id 1: no hand in the body, no wrist jumps: AssertionError: fore e1-m-Body_primitive4 into e1-m-Body_primitive5, frame 88: expected 0.00598546967557956 to be less than 0.005",
+     "packages/engine/test/arm-rest.test.ts > hurt, standing, the whole of its clip tetsu, id 1: no hand in the body, no wrist jumps: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 84: expected 0.007053682742015397 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 99,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "UPWARD 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 95,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "name": "LAP 0,3",
+   "file": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/arm-rest.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-rest.test.ts > seated kaito: both hands lie on the thighs: AssertionError: expected 0.015425690033375301 to be less than 0.012",
+     "packages/engine/test/arm-rest.test.ts > seated kurosawa: both hands lie on the thighs: AssertionError: fore e1-m-Body_primitive4 into e1-m-Body_primitive4, frame 0: expected 0.028510354136067607 to be less than 0.0055",
+     "packages/engine/test/arm-rest.test.ts > seated kaito: the hands lie past the middle of the thighs, the fingers in and along them: AssertionError: expected 0.2655180439511858 to be greater than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 93,
+   "tests": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

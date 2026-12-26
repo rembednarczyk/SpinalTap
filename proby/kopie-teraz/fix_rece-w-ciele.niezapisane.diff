@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 279fe0a0c..fe245a586 100644
+index 279fe0a0c..901a74563 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -70,6 +70,8 @@ interface Shown {
@@ -11,15 +11,49 @@ index 279fe0a0c..fe245a586 100644
    /** How far off the middle of its thigh a hand resting on it is held (the rig's metres). */
    readonly lift: [number, number];
    /** How far down its thigh it is (the rig's metres). */
-@@ -294,6 +296,8 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
- const LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 } as const;
+@@ -290,12 +292,14 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
+   setTurn(arm, own);
+ };
+ 
+-/** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and follows the cloth so fast (m a second). */
+-const LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 } as const;
++/** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and goes back down with the cloth so fast (m a second). */
++const LIFT = { least: 0.05, most: 0.24, down: 0.15 } as const;
  /** It goes down the thigh and back up it so fast (m a second), as the body bends over it. */
  const SLIDE = 1;
+-/** The spots of a forearm's lower end, and how far up off the thigh what pushes them out has to point. */
+-const [LOWER, UPWARD] = [2, 0.6];
 +/** How fast a hand goes to its thigh and off it at most (per second): a blow lets it go within a frame. */
-+const RESTS = +(process.env.K_R ?? 6);
- /** The spots of a forearm's lower end, and how far up off the thigh what pushes them out has to point. */
- const [LOWER, UPWARD] = [2, 0.6];
++const RESTS = 6;
++/** The spots of a forearm's lower end. */
++const LOWER = +(process.env.K_LO ?? 2);
  
+ /** How much further off the thigh an arm resting on it (`own`, `bent`, `held`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
+ const liftLacking = (s: Side, at: OnThigh, size: number): number => {
+@@ -306,12 +310,12 @@ const liftLacking = (s: Side, at: OnThigh, size: number): number => {
+   // On trousers the palm lies, a wide skirt is off the thigh and swings.
+   const off = s.room.flare < 0.5 ? -HAND_THICK : 0;
+   let most = -Infinity;
+-  // Of the forearm its lower end, where the thigh pushes it and not the belly.
++  // Of the forearm its lower end, which the thigh may push.
+   for (let i = 0; i < HAND_SPOTS + LOWER; i++) {
+     const p = points[i]!;
+     const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + off) / size;
+     const upward = Vector3.Dot(way.set(away[0]!, away[1]!, away[2]!).normalize(), at.up);
+-    if (upward > (i < HAND_SPOTS ? 0 : UPWARD)) most = Math.max(most, lacks / Math.max(0.5, upward));
++    if (upward > 0) most = Math.max(most, lacks / Math.max(0.5, upward));
+   }
+   return most === -Infinity ? 0 : most;
+ };
+@@ -324,7 +328,7 @@ const restArm = (s: Side, shown: Shown, w: number, size: number, dt: number): vo
+   for (let k = first ? FIRST_STEPS : 1; k > 0; k--) {
+     const on = onThigh(rig, side, lift);
+     const to = Math.min(LIFT.most, Math.max(LIFT.least, lift + liftLacking(s, on, size)));
+-    lift = first ? to : follow(lift, to, dt * LIFT.up, dt * LIFT.down);
++    lift = first ? to : Math.max(to, lift - dt * LIFT.down);
+     at = first ? on.at : follow(at, on.at, dt * SLIDE, dt * SLIDE);
+   }
+   [shown.lift[side], shown.at[side]] = [lift, at];
 @@ -358,12 +362,13 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
    const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
    const still = Math.max(0, 1 - speed / STANDING);
