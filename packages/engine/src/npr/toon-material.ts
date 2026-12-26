@@ -10,6 +10,7 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
 import { ToonWetGround } from "./toon-wet-ground";
+import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
 
 export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
@@ -94,7 +95,8 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null, look: this.cityLook });
+      const paint = this.cityLook.paint && p.city === "facade" ? [[PAINT_SAMPLER, paintTexture(this.scene)] as const] : [];
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook });
       if (city) this.detailed.add(m);
       return m;
     });

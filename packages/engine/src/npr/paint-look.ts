@@ -2,6 +2,7 @@ import { Color3 } from "../babylon";
 import { FILM_GLSL } from "./film-curve";
 import { INK_READ } from "./painted-ink";
 import type { RenderQuality } from "./quality";
+import { WALL_PAINT } from "./wall-paint";
 
 /**
  * The paint of the trial look (ADR-0143 P1d-1, `?look=farba`): the vision's gouache, a Kuwahara filter. Round each pixel lie
@@ -67,6 +68,10 @@ export const PERSON_FLAG = 0.97;
 export const PAINT_MARKS_GLSL = /* glsl */ `#if defined(PAINTED_INK) && defined(FACADE)
   // A pane with its frame and the room behind it: the brush goes over them lightly.
   if (glass.a > 0.5 && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
+#endif
+#if defined(PAINTED_INK) && defined(PAINTED)
+  // The joints of the paving and of a rusticated wall lie on the paint.
+  if (drawnLine > ${WALL_PAINT.line} && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
 #endif
 #if defined(PAINTED_INK) && defined(VERTEXCOLOR)
   // A cable over the street, thinner than the brush, which would break it into dashes.

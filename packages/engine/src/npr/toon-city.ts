@@ -76,7 +76,13 @@ vec3 facadePaint(vec3 albedo, vec2 q, vec2 meta, vec3 n, vec3 p, float dist) {
   float ground = storey * 1.25;
   float u = fract(q.x / bay);
   if (q.y < ground) {
-    if (style < 1.5 || (style > 2.5 && style < 3.5)) k -= 0.16 * gridLine(q.y, 0.42, 0.022) * near;
+    if (style < 1.5 || (style > 2.5 && style < 3.5)) {
+      float line = gridLine(q.y, 0.42, 0.022) * near;
+      k -= 0.16 * line;
+#ifdef PAINTED
+      drawnLine = line;
+#endif
+    }
   } else if (style < 3.5) {
     float fy = fract((q.y - ground) / storey);
     if (style < 1.5 && seed > 0.45) k += 0.09 * (1.0 - step(0.07, min(u, 1.0 - u)));
@@ -265,6 +271,11 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
   float near = 1.0 - smoothstep(25.0, 75.0, dist);
   vec2 w = p.xz;
   float k = 1.0;
+  // The joints and the like.
+  float line = 0.0;
+#ifdef PAINTED
+  settsClear(w);
+#endif
   if (code > ${STEP_LOOK.code.tread - 0.5}) {
     // A flight: the stone's mottle, and from far the mean of its treads and risers.
     albedo = mix(albedo, ${glslVec3(STEPS_MEAN)}, smoothstep(${STEP_LOOK.far[0].toFixed(1)}, ${STEP_LOOK.far[1].toFixed(1)}, dist));
@@ -275,12 +286,14 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
     k = 0.92 + 0.08 * step(0.6, vnoise(w * 0.3)) - 0.1 * step(0.74, vnoise(w * 0.07 + 3.0));
   } else if (code < 2.5) {
     // Sidewalk slabs of a metre, each its own shade (the comic version keeps them drawn, 19.11).
-    k -= 0.24 * max(gridLine(q.x, 1.0, 0.018), gridLine(q.y, 1.0, 0.018)) * near;
+    line = max(gridLine(q.x, 1.0, 0.018), gridLine(q.y, 1.0, 0.018)) * near;
+    k -= 0.24 * line;
     k += 0.06 * (hash(floor(q)) - 0.5);
   } else if (code < 3.5) {
     // Granite slabs in running bond.
     vec2 g = vec2(q.x / 1.2 + 0.5 * step(0.5, fract(q.y / 1.2)), q.y / 0.6);
-    k -= 0.14 * max(gridLine(g.x, 1.0, 0.015), gridLine(g.y, 1.0, 0.03)) * near;
+    line = max(gridLine(g.x, 1.0, 0.015), gridLine(g.y, 1.0, 0.03)) * near;
+    k -= 0.14 * line;
     k += 0.08 * (hash(floor(g)) - 0.5);
     // Bands of a darker stone every 6 m.
     k -= 0.07 * step(0.5, fract(q.y / 6.0)) * step(fract(q.y / 6.0), 0.6);
@@ -291,11 +304,17 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
     float joint = 1.0 - step(0.12, min(min(f.x, 1.0 - f.x) * 1.6, min(f.y, 1.0 - f.y) * 0.9));
     k = 0.8 + 0.35 * hash(floor(g));
     float fine = 1.0 - smoothstep(12.0, 35.0, dist);
+#ifdef PAINTED
+    fine *= settsSeen;
+#endif
     k = mix(0.95, k, fine) - 0.3 * joint * fine;
+    // Every stone is drawn, not its joints alone: the brush would run their shades together.
+    line = fine;
   } else if (code < 5.5) {
     vec2 g = w / 0.3;
     float fine = 1.0 - smoothstep(12.0, 35.0, dist);
-    k -= 0.14 * max(gridLine(g.x, 1.0, 0.05), gridLine(g.y + 0.5 * step(0.5, fract(g.x * 0.5)), 1.0, 0.05)) * fine;
+    line = max(gridLine(g.x, 1.0, 0.05), gridLine(g.y + 0.5 * step(0.5, fract(g.x * 0.5)), 1.0, 0.05)) * fine;
+    k -= 0.14 * line;
   } else if (code < 6.5) {
     k = 0.75 + 0.3 * step(0.5, vnoise(w * 0.5)) + 0.12 * step(0.7, vnoise(w * 3.1));
   } else if (code < 7.5) {
@@ -307,6 +326,9 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
   }
 #ifdef DETAIL
   k *= groundDetail(code, q, w, dist);
+#endif
+#ifdef PAINTED
+  drawnLine = line;
 #endif
   return albedo * k;
 }
