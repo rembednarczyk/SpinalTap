@@ -6,6 +6,7 @@ import { type VehicleTemplates, paintOf, vehicleTemplates } from "./vehicle-mode
 import { pickVariant } from "./vehicle-variants";
 import { hoverFx } from "./vehicle-hover-fx";
 import type { CarAt } from "./alchemia/parking-traffic";
+import { keepHurt } from "./car-smoke";
 import { foldVertices, placeTemplate } from "./vehicle-closeups";
 import { CloseUpPools, type LookMember } from "./vehicle-closeup-pools";
 import type { CloseUpFiles } from "./vehicle-closeup-files";
@@ -14,6 +15,7 @@ import type { CarLamps } from "./vehicle-headlights";
 import { REAR_AS_BUILT, type RearLamps, writeTailLevel } from "./tail-lamps";
 import { DRIVING_TINT } from "./vehicle-glass";
 import { VertexRanges } from "./vertex-ranges";
+import { ShownTriangles } from "./shown-triangles";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -123,16 +125,10 @@ const boxInView = (planes: readonly Plane[], x: number, y: number, z: number): b
   return true;
 };
 
-/** Keeps `id` among a fleet's damaged (`hurt`) while its transform has damage (their smoke, ADR-0130 stage 7). */
-const keepHurt = (hurt: Map<EntityId, Transform>, id: EntityId, t: Transform): void => {
-  if ((t.damage ?? 0) > 0) hurt.set(id, t);
-  else if (hurt.size > 0) hurt.delete(id);
-};
-
 /**
  * Vehicles sharing one mesh: each is a slot of its buffers (its near and its far geometry), the
- * buffers laid out again only when vehicles come or go. A parked car is written only when its
- * level of detail changes. The nearest few wear their look's close-up in that look's pool.
+ * buffers laid out again only when vehicles come or go; only the versions shown are drawn. A parked car is written
+ * only when its level of detail changes. The nearest few wear their look's close-up in that look's pool.
  */
 export class Fleet {
   private readonly members = new Map<EntityId, Member>();
@@ -149,6 +145,8 @@ export class Fleet {
   private colors = new Float32Array(0);
   /** Written and not yet sent: the vertices (a parked car that turns near or far sends its own, not the 650 others', ADR-0079), and whether any colour. */
   private readonly owed = { vertices: new VertexRanges(), colors: false };
+  /** The triangles of the versions shown: the folded ones cost none (ADR-0079 B1). */
+  private readonly triangles = new ShownTriangles();
   /** Each car's rear lamps now (`update`'s), as built without. */
   private rear: ((id: EntityId) => RearLamps) | null = null;
   private readonly min = new Vector3();
@@ -294,7 +292,6 @@ export class Fleet {
     const lod = VEHICLE_LOD[this.deps.quality];
     this.min.set(Infinity, Infinity, Infinity);
     this.max.set(-Infinity, -Infinity, -Infinity);
-    let any = false;
     let wrote = this.releaseHigh(this.closest(kit, eye));
     this.drawn.length = 0;
     for (const [id, m] of this.members) {
@@ -313,10 +310,10 @@ export class Fleet {
         }
         if (want === "high" && high) this.closeUps.take(m, pair.look, high, () => this.looks.materialOf(kit, pair.look, high));
         m.shown = want === "high" && m.slot < 0 ? "near" : want;
+        this.triangles.due = true;
         wrote = true;
       }
       if (m.shown === "none") continue;
-      any = true;
       this.drawn.push(p.x, p.y, p.z);
       // A hover bobs and flashes its bar (`vehicle-hover-fx.ts`): written every frame, parked or not.
       const hover = pair.near.beacon !== undefined;
@@ -337,12 +334,24 @@ export class Fleet {
       this.max.set(Math.max(this.max.x, p.x + PAD), Math.max(this.max.y, p.y + 7), Math.max(this.max.z, p.z + PAD));
     }
     this.closeUps.upload(this.min, this.max);
+    if (this.triangles.due) this.list(mesh);
+    const { any } = this.triangles;
     if (mesh.isEnabled(false) !== any) mesh.setEnabled(any);
     if (!any || !wrote) return;
     this.owed.vertices.send(mesh, { [VertexBuffer.PositionKind]: this.positions, [VertexBuffer.NormalKind]: this.normals });
     if (this.owed.colors) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     this.owed.colors = false;
-    mesh.buildBoundingInfo(this.min, this.max);
+    // Its one sub-mesh does not draw the whole of the index buffer, so it does not ask the mesh.
+    mesh.subMeshes[0]!.setBoundingInfo(mesh.buildBoundingInfo(this.min, this.max));
+  }
+
+  /** The triangles of the versions shown go to the card, in the cars' order. */
+  private list(mesh: Mesh): void {
+    this.triangles.begin();
+    for (const { pair, shown, offset } of this.members.values()) {
+      if (pair && (shown === "near" || shown === "far")) this.triangles.add(pair[shown].indices, placeOf(offset, pair, shown)[0]);
+    }
+    this.triangles.send(mesh);
   }
 
   /** Writes a car's rear lamps' glass `level` into the colours of its near and far geometry when it changed. */
@@ -427,13 +436,12 @@ export class Fleet {
     return gave;
   }
 
-  /** Lays out the shared buffers for the vehicles there are now: colours, UVs and triangles change only here. */
+  /** Lays out the shared buffers for the vehicles there are now: the UVs change only here. */
   private rebuild(kit: CityKit): void {
     this.dirty = false;
     this.owed.vertices.clear();
     this.closeUps.releaseAll();
     let total = 0;
-    let triangles = 0;
     for (const m of this.members.values()) {
       m.pair = this.pairOf(kit, m.view);
       m.offset = total;
@@ -441,26 +449,20 @@ export class Fleet {
       m.tail = 1;
       if (!m.pair) continue;
       total += m.pair.near.vertexCount + m.pair.far.vertexCount;
-      triangles += m.pair.near.indices.length + m.pair.far.indices.length;
     }
-    if (total === 0) {
-      this.mesh?.setEnabled(false);
-      return;
-    }
+    this.triangles.relay(total);
+    if (total === 0) return;
     this.positions = new Float32Array(total * 3);
     this.normals = new Float32Array(total * 3);
     const uvs = new Float32Array(total * 2);
     const colors = new Float32Array(total * 4);
     this.colors = colors;
-    const indices = new Uint32Array(triangles);
-    let k = 0;
     for (const m of this.members.values()) {
       if (!m.pair) continue;
       let at = m.offset;
       for (const t of [m.pair.near, m.pair.far]) {
         uvs.set(t.uvs, at * 2);
         colors.set(t.colors, at * 4);
-        for (const i of t.indices) indices[k++] = i + at;
         foldVertices(this.positions, at, t.vertexCount, m.transform.position);
         at += t.vertexCount;
       }
@@ -470,7 +472,6 @@ export class Fleet {
     mesh.setVerticesData(VertexBuffer.NormalKind, this.normals, true, 3);
     mesh.setVerticesData(VertexBuffer.UVKind, uvs, false, 2);
     mesh.setVerticesData(VertexBuffer.ColorKind, colors, true, 4);
-    mesh.setIndices(indices, total);
   }
 
   private createMesh(kit: CityKit): Mesh {
