@@ -1,4 +1,5 @@
 import { type LightingRig, mixHex } from "./lighting";
+import { NEON_SPILL } from "./neon-look";
 import { SHOP_LIGHT } from "./toon-rooms";
 
 /**
@@ -199,7 +200,11 @@ vec3 shopSpill(vec2 q, vec2 meta) {
   float storey; float bay; float style; float shop; float seed;
   facadeDecode(meta, storey, bay, style, shop, seed);
   float ground = storey * 1.25;
+#ifdef NEON
+  float low = ${NEON_SPILL};
+#else
   float low = 1.0 - smoothstep(ground - 0.6, ground + ${f(L.spill.reach)}, q.y);
+#endif
   if (shop < 0.5 || low <= 0.0) return vec3(0.0);
   float sb = bay * (fract(seed * 3.1) > 0.5 ? 1.0 : 2.0);
   float x = q.x / sb - 0.5;
