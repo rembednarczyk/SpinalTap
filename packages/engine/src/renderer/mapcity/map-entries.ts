@@ -101,14 +101,6 @@ export class MapEntries {
     return false;
   }
 
-  /** The buildings standing over a box, their outlines and how high they stand: what is in the way of the neons' light; a lifted one lets it by. */
-  solidsIn(minX: number, minZ: number, maxX: number, maxZ: number): { readonly ring: readonly P2[]; readonly top: number }[] {
-    return [...this.buildingIndex.within({ minX, minZ, maxX, maxZ })].flatMap((id) => {
-      const b = this.buildings.get(id);
-      return b && b.view.soffit === undefined ? [{ ring: b.ring, top: b.base + b.view.height + 0.6 }] : [];
-    });
-  }
-
   /** Ground height at (x, z) from the terrain of the chunk there, or null outside every terrain. */
   heightAt(x: number, z: number): number | null {
     return this.terrains.heightAt(x, z);

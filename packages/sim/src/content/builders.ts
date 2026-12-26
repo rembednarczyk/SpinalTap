@@ -72,6 +72,8 @@ export interface GangerSpawn extends ActorSpawn {
 /** A keyed character placed by content. Its state survives unloading and saves. */
 // Presence lives with the world (a daily plan's variants use it too, ADR-0108).
 export { type Presence, isPresent } from "../world/presence";
+// What a chunk is written with comes from here, its cover points too (`ChunkDef.cover`).
+export type { CoverPoint } from "./cover-point";
 
 /**
  * What is left of a character once killed (ADR-0119 E5): `keep` for one of the story, every one
