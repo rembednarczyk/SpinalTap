@@ -19,6 +19,7 @@ OFF = .005  # the least metres between the coat and what is worn under it
 PAD = .008  # metres the shoulder is squared by
 WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
 EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
+WAVE = .005, 3  # metres in and out, and how many times round a flap, its cloth waves at the hem: as Blender's wool falls
 LAPS_FROM = .10  # metres under the belt from which on the two flaps lap whole
 UNDER = .014  # metres his left flap runs before the right one where they lap
 STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
@@ -194,6 +195,8 @@ def with_flaps(who, form, p, t, w):
             q = form.on(fine, np.full(120, y))
             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
             q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
+            wave = WAVE[0] * np.sin(2 * np.pi * WAVE[1] * s) * ss(.05, .9, r)
+            q[:, [0, 2]] *= (1 + wave / np.linalg.norm(q[:, [0, 2]], axis=1))[:, None]
             k = ss(.12, 0, r)
             if side < 0:
                 q[:, 2] -= UNDER * ss(form.laps + .05, form.laps * .5, np.abs(q[:, 0])) * (q[:, 2] > 0) * ss(0, .02, form.belt - y)

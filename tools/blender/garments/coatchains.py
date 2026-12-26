@@ -12,8 +12,8 @@ CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
 PLACES = 0, .17, .42, .71, 1  # where the chains' points hang between the belt and the hem: the first one close under the belt, where the flap folds over a raised thigh
 OVER = .05  # metres over the belt at which he holds the chains' upper point
 ROOM = .010, .022  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
-AROUND = (60, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
-BENT = (80, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
+AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
+BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 BEHIND = .10  # metres: how round the seat is
 GRIP, FOLDS = .2, .86  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
 
