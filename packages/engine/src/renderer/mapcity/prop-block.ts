@@ -219,7 +219,7 @@ const nearMesh = (deps: PropBakeDeps, block: PropBlock, packed: PackedMesh): voi
     m.material = deps.materials.get("streetProp");
     m.setEnabled(false);
     if (layout && layout.tiles.length > 0) {
-      block.lod = new TileLod(m, packed.indices, layout);
+      block.lod = new TileLod(m, packed.indices, layout, packed.positions);
       // Coarse until the next update reads the camera.
       block.lod.show({ x: Infinity, z: Infinity });
     }

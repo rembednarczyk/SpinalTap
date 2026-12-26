@@ -105,6 +105,11 @@ describe("the cost trial's switches", () => {
     expect(drawn(s)).toEqual(drawn(whole).slice(0, drawn(s).length));
   });
 
+  it("stops the geometry buffer alone, with every pass that reads it left on", () => {
+    const s = without("still");
+    expect([s.buffer, changed(s)]).toEqual([[false, false, false], ["buffer"]]);
+  });
+
   it("takes every pass off with the ink and the effects both out", () => {
     expect(drawn(without("post", "ink"))).toEqual([]);
   });
