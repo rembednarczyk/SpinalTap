@@ -38,7 +38,7 @@ const kneel = (f: SheetFigure, seconds: number): void =>
     const on = Math.min(1, i / 20);
     f.pose(1.45 * on, 0.1 * on, 1.4 * on, 1.6 * on);
   });
-const [RIGHT, LEFT] = [3, 11];
+const [RIGHT, MIDDLE, LEFT] = [3, 7, 11];
 
 describe("a sheet on chains", () => {
   it("keeps its hem one soft line in a run (G-2106)", () => {
@@ -99,5 +99,27 @@ describe("a sheet on chains", () => {
     // Its edge went 44 mm to the side in half a turn and showed the trousers beside it; nailed to its place it would not move.
     expect(most).toBeLessThan(0.015);
     expect(most).toBeGreaterThan(0.005);
+  });
+
+  it("falls on a child as fast as on a man, so by more of its own length", () => {
+    /** How far the middle of the hem falls between two pictures after both thighs went down in a tenth of a second, in the figure's own measure. */
+    const fallen = (scale: number): number => {
+      const f = sheetFigure(SHEET, scale);
+      f.pose(1.2, 1.2, 1.2, 1.2);
+      go(f, 60);
+      const lower = (from: number): number => {
+        go(f, 6, (i) => {
+          const left = 1.2 * Math.max(0, 1 - (from + i) / 6);
+          f.pose(left, left, left, left);
+        });
+        return f.points()[MIDDLE]!.y;
+      };
+      const first = lower(0);
+      return first - lower(6);
+    };
+    const more = fallen(0.7) / fallen(1);
+    // By 1 / 0.7 in free fall; the legs and the air take a little.
+    expect(more).toBeGreaterThan(1.2);
+    expect(more).toBeLessThan(1.5);
   });
 });
