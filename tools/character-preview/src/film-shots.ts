@@ -38,7 +38,7 @@ export const doingAt = (shot: Pick<FilmShot, "doing" | "yaw">, t: number): Stanc
   return { ...now, yaw };
 };
 
-const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly low?: boolean })[] = [
+const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly low?: boolean; readonly ahead?: number })[] = [
   { name: "stanie", seconds: 2.5, doing: [] },
   { name: "chód", seconds: 4, doing: [{ from: -9, stance: { speed: 1.4 } }] },
   { name: "bieg", seconds: 4, doing: [{ from: -9, stance: { speed: 5 } }] },
@@ -51,17 +51,18 @@ const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly
     ],
   },
   { name: "siad", seconds: 4.5, doing: [{ from: 0.5, stance: { activity: "sit" } }, { from: 3.2, stance: {} }], low: true },
-  { name: "kucanie", seconds: 4.5, doing: [{ from: 0.5, stance: { crouch: 1 } }, { from: 3.2, stance: {} }], low: true },
+  { name: "kucanie", seconds: 4.5, doing: [{ from: 0.5, stance: { crouch: 1 } }, { from: 3.2, stance: {} }], low: true, ahead: 0.15 },
 ];
 
-/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down, and looks at each figure straight on. */
+/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down, and looks at each figure straight on. `ahead`: metres it
+ * stands before him at his side, where a movement reaches forward. */
 export const clothShots = (): FilmShot[] =>
-  MOVES.flatMap(({ name, seconds, doing, low }) =>
+  MOVES.flatMap(({ name, seconds, doing, low, ahead = 0 }) =>
     ([["z przodu", 0], ["z boku", Math.PI / 2]] as const).map(([side, yaw]): FilmShot => ({
       name: `${name}, ${side}`,
       width: 424,
       height: 640,
-      camera: { from: [0, low ? 1.15 : 1.0, 3.4], to: [0, low ? 0.68 : 0.72, 0], fov: 0.46 },
+      camera: { from: [Math.sin(yaw) * ahead, low ? 1.15 : 1.0, 3.4], to: [Math.sin(yaw) * ahead, low ? 0.68 : 0.72, 0], fov: 0.46 },
       before: 2,
       seconds,
       doing,

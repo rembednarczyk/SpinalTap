@@ -13,7 +13,9 @@ describe("the film of clothes in movement", () => {
 
   it("looks straight at the one figure of a picture and holds him whole across", () => {
     for (const { camera, width, height, name } of shots) {
-      expect([camera.from[0], camera.to[0]], name).toEqual([0, 0]);
+      // Straight on; at the side of the crouch before him, where the raised knee was cut off.
+      const ahead = name === "kucanie, z boku" ? 0.15 : 0;
+      expect([camera.from[0], camera.to[0]], name).toEqual([ahead, ahead]);
       // A thigh that stands out before him ends 65 cm from where he stood.
       expect(((Math.tan(camera.fov / 2) * camera.from[2]) * width) / height, name).toBeGreaterThan(0.5);
       expect(width % 2, name).toBe(0);
