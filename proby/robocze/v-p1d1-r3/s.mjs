@@ -1,6 +1,6 @@
 // s.mjs <po|main> <F|R|K>  farba włączona i wyłączona w tej samej, zamrożonej klatce
 import { gra, ustaw, start, gotowe, klatka, KADRY, PO, PRZED } from './h.mjs';
-const [w, z, look = 'full,elewacje', par = 'weather=rain', godz = '22', q = 'high'] = process.argv.slice(2), po = w === 'po';
+const [w, z, look = 'full,elewacje', par = 'weather=rain', godz = '22', q = process.argv[3] === 'A' ? 'low' : 'high'] = process.argv.slice(2), po = w === 'po';
 const n0 = [w, z, q === 'high' ? '' : q, godz === '22' ? '' : 'd'].filter(Boolean).join('-');
 const { page, stop } = await gra(po ? PO : PRZED, `${par}&look=${look}`, { godzina: +godz, quality: q });
 const para = async (n) => { await klatka(page, `out/${n0}-${n}-z`, { off: 0 }); await klatka(page, `out/${n0}-${n}-bez`, { off: 1, czekaj: false }); };

@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/body-now.ts b/packages/engine/src/renderer/body-now.ts
+index 9e1511c57..3d290f2af 100644
+--- a/packages/engine/src/renderer/body-now.ts
++++ b/packages/engine/src/renderer/body-now.ts
+@@ -217,7 +217,7 @@ const offLimb = (top: number, end: number, long: number): number => {
+ 
+ /** The nearer of `best` and the side's own thigh, lifted to the arm in a skirt or high in anything. */
+ const byThigh = (leg: Leg, x: number, y: number, z: number, best: number): number => {
+-  if (!skirted && !leg.high) return best;
++  if (!skirted) return best;
+   into(leg.thigh, x - leg.hipX, hipY - y, z, at);
+   const d = offLimb(THIGH_TOP, THIGH_END, leg.long);
+   if (d >= best) return best;

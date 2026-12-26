@@ -1,0 +1,4 @@
+{"type":"launched","inputSha256":"6963a6a5c09ce344b9fed7dc1062d5e87f715cb15c014187eeb0f6ffad0466cb"}
+{"type":"started","key":"v2:912b5b96683fe9ef023eccf52db73dacad80e9825b5ab8a7c2686f5ecaf8a2da","agentId":"a83dce933662d382b","label":"droga startu","phase":"Rozpoznanie"}
+{"type":"started","key":"v2:2fc9390138e47e7286b96afa90f5675229f686a89f140a5449508c8d5a37252b","agentId":"a6aef47e845c13ee1","label":"renderer sam","phase":"Rozpoznanie"}
+{"type":"started","key":"v2:9f9ec8907f4a6428538bd13d24ec50d64e19d844298455b1340e3626de094ae5","agentId":"a2a4c6ba01432ca45","label":"symulacja areny","phase":"Rozpoznanie"}

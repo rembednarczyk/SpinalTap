@@ -1,10 +1,11 @@
 # Stan orkiestratora (po kompakcji przeczytaj to najpierw)
 Historia: stan-orkiestratora-dziennik.md (tylko grep). Kopia obu plików: gałąź proby/generator-22-12, proby/stan/. Limit 12 KB.
 
-## Teraz (26.12, 11:58; wyzwalacz 13:20)
+## Teraz (26.12, 13:22; wyzwalacz 14:25)
 - Kontener wymieniony 22:18; wszystko odtworzone z kopii 21:45. S = /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad (dowiązanie do nowego katalogu).
 - origin/main fe35ab51e (#2097). Rejestr równy main. Następny G-2110, T-446. Otwartych PR-ów brak.
 - **NOWY TRYB (użytkownik 26.12: „Tak, wprowadź wszystkie pięć zmian, zacznij od lampionów”), WPROWADZONY #2096, #2097:** najpierw obraz, testy raz po przyjęciu; mutacje na GitHubie (S/mutacje-ci.md; worktree `narzedzie` = stałe narzędzie, odświeżać po zmianach tools/dowod); --po; najwyżej 2 ciężkie + 2 lekkie; jedna widoczna cecha na PR. Zmierzone: 199 mutacji 8 min 20 s na 8 maszynach; lokalnie stary sposób 107-117 s na mutację pod obciążeniem, nowy 6 w 112 s. Serwer git nie pozwala usuwać gałęzi (403): została mutacje/04a93fdc-my4e0egllff, użytkownik wie, nie obchodzić. Wspólny skrypt S/etap-workflow.js, args = pozycja z S/porcje.json. Na lampionach zmierzyć czas rundy wobec 5 h (start obrazu 11:48) i powiedzieć użytkownikowi.
+- **SZYBKI PODGLĄD (użytkownik 26.12 ok. 13:00: „Tak, zrób wszystkie trzy, zacznij od zdjęć na GitHubie”):** (1) `pnpm zdjecia --ci`: worktree zdjecia, feat/zdjecia-ci cd3e97b1e, tools/zdjecia + zdjecia.yml, PR jeszcze nie otwarty; próba lokalna S/zdj-proba.log ma się zgadzać co do bajtu z S/pm/p3b3/przed; po scaleniu próba --ci, potem S/zdjecia-ci.md dla agentów. (2) sandbox miasta przed p1d2-a, (3) arena przed nogi-1: projekt wrrh8d9l3 (wf_a773db8b-52c), wynik S/plan-sandbox-razem.md.
 - Praca (4/4, kolejność użytkownika: nadbudowy, farba, ręce, pomiar):
   - P3b-2 nadbudowy: SCALONE 10:04 (#2094, zgoda użytkownika), wdrożone 10:05. after-merge, rejestr (G-2109) i tablica zrobione; luki testów greenRoom w toon-panes.ts (`lz < hit.x`, `z0 > rows[0]`), opaski dniem za liliowe, smugi żeber oranżerii (do P3a-3).
   - P3b-3 lampiony W NOWYM TRYBIE od 11:48: wu4k46gm4, wf_c6e2d1c4-b1a, S/p3b3-v2-workflow.js, worktree lampiony. Brak zgody na scalenie.

@@ -2,3 +2,4 @@
 - feat/adr0132-e3f-fartuch: af51d77e7a7449c066c60e62486a4bef74869826, worktree gen-fartuch, odtworzenie: git fetch <plik> feat/adr0132-e3f-fartuch:feat/adr0132-e3f-fartuch
 - feat/adr0143-p3b3-lampiony: 62274d2eccf42997001d952f9a7b145cea59e5e9, worktree lampiony, odtworzenie: git fetch <plik> feat/adr0143-p3b3-lampiony:feat/adr0143-p3b3-lampiony
 - fix/rece-w-ciele: f51ecb773524ccee8232b6189348ad764be95f96, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- feat/zdjecia-ci: cd3e97b1e3db291d8aa888d935e273181d4c093b, worktree zdjecia, odtworzenie: git fetch <plik> feat/zdjecia-ci:feat/zdjecia-ci
