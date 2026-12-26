@@ -294,9 +294,9 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
     }
     col = mix(col, tone, leaf);
     col = mix(col, dusk(light, mix(0.2, 0.5, cut(0.31, g.y, gp))), bed * step(0.3, h + float(k)));
-    if (k > 1) continue;
-    // Round lamps over the beds, their flexes no more than a shade on the glass; by day balls of white glass.
-    vec2 l = vec2((abs(fract(g.x / pitch + (k > 0 ? 0.75 : 0.25)) - 0.5)) * pitch, g.y - ${f(L.globes[2])} + 0.1 * h);
+    if (k > 0) continue;
+    // Round lamps in one row by the glass, so none slips behind a rib as the eye walks along the house, their flexes no more than a shade on the glass; by day balls of white glass.
+    vec2 l = vec2((abs(fract(g.x / pitch + 0.25) - 0.5)) * pitch, g.y - ${f(L.globes[2])} + 0.1 * h);
     col *= 1.0 - 0.07 * cut(-0.012, -l.x, gp) * cut(0.17, l.y, gp);
     col = mix(col, mix(dusk(light, 0.9), vec3(1.0, 0.95, 0.82) * 1.05, burn), cut(-${f(L.globes[1])}, -length(l), gp));
   }
