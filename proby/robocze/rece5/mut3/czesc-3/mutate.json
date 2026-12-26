@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "40b9731622ca4f3f1fce4713b3796b7491a386cc",
+ "baseline": {
+  "files": 2,
+  "tests": 51,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ROOM.jog -0,03",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/arm-jog.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-jog.test.ts > a jog seki at 3.5 m/s: the hands go by the waist, no further off the clothes than in a walk: AssertionError: expected 0.03722314698510778 to be less than 0.034"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "68be6f3e288beeaf"
+  },
+  {
+   "name": "limpArm: od 0,9",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 10.711265846264801 to be greater than 17"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "ef108cc470775032"
+  },
+  {
+   "name": "LIMPS_SOONER 7,2",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog a limping figure's arm comes in sooner than a jogger's, wholly at 2.45 m/s: AssertionError: expected 1 to be close to 0.48, received difference is 0.52, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "ee85f170ee2795cd"
+  },
+  {
+   "name": "zapas rannego także u lewej przy krótkiej spódnicy",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 0.0608421251154526 to be less than 0.057"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "0c9b2d30be1f227a"
+  },
+  {
+   "name": "lewa ustępuje każdej spódnicy szybko",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog kaito, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 0.06056617789369075 to be less than 0.058"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "248fe28a1bdc1d3f"
+  }
+ ],
+ "stopped": null
+}
