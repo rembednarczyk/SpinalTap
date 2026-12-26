@@ -11,13 +11,13 @@ import apron
 import drape
 
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
-ROOM = .004  # metres over the material's own room in movement: between two points of a chain the cloth lies nearer than they do; with 4 mm a knee showed 0.6 cm2 of the trousers beside the sheet, with 8 the belly of one who kneels a tenth of that
+ROOM = .004  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers
 HELD = 2  # points of a chain he holds (`sheet-file.ts`)
-LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the third kind has more points, and the middle chain's fold is a curve
-ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole in the third kind
+LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the net gets more points, and the middle chain's fold is a curve
+ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole
 BELLY = .06, .09  # metres: half the way between the thighs, and how round the front of the hips is there
 EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
-SEAT = drape.STEPS[12]
+SEAT = drape.STEPS[12]  # he sits
 STANDS, BENT = 90, 75  # per cent of a leg's cloth that is no further out than its radius: a sheet over a raised thigh lay 5 to 9 cm above it with the standing one
 WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
@@ -51,9 +51,9 @@ def rounded_over(s, r):
     return straight + full * (np.array([(.5 - u) ** 2 / 2, .75 - u * u, (.5 + u) ** 2 / 2]) - straight)
 
 
-def shares(at, p, smooth=False):
+def shares(at, p):
     """The points' shares of the joints, chain by chain: of the two chains beside each and two joints in either. A joint carries the cloth from its own point
-    to the next, so in the middle between two points it has it alone, and at a point the two that meet there have it by halves. `smooth`: see `rounded_over`."""
+    to the next, so in the middle between two points it has it alone, and at a point the two that meet there have it by halves."""
     at = at[:, HELD - 1:]
     chains, joints = at.shape[0], at.shape[1] - 1
     out = np.zeros((len(p), chains, joints))
@@ -61,7 +61,7 @@ def shares(at, p, smooth=False):
         c = np.zeros(chains)
         k = min(int(s), chains - 2)
         c[k], c[k + 1] = 1 - (s - k), s - k
-        if smooth and abs(s - 1) < .5:
+        if abs(s - 1) < .5:
             c[:] = rounded_over(s, r)
         r = np.clip(r - .5, 0, joints - 1)
         k = min(int(r), joints - 2)
@@ -142,16 +142,15 @@ def even(sheet):
     p[face:] += (p - rest)[cKDTree(rest[:face]).query(rest[face:])[1]]
 
 
-def hung(who, sewn, places, material, more):
+def hung(who, sewn, places, material):
     """(the sheet's entry for `extras.sheets`, [(node's name, its place)] of the new bones, {element's number: its points' weights over the new bones}, copies first)
-    for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones; `more`: with the row of points in the middle, and its fold rounded off."""
+    for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones."""
     made = next(made for g, made in sewn if g['klucz'] == 'fartuch')
     sheet = made['przod']
     even(sheet)
     pins = pinned(sheet)
     at = pins['at']
-    if more:
-        denser(sheet)
+    denser(sheet)
     held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
@@ -160,7 +159,7 @@ def hung(who, sewn, places, material, more):
         e = made[name]
         own = loose(at, e.p)
         two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
-        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own], more)]) / 2
+        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
         weights[id(e)] = own, two
     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
