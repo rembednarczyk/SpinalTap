@@ -27,7 +27,7 @@ interface Board {
 const drawn = (...boards: readonly Board[]): MeshSink => {
   const sink = new MeshSink();
   for (const { x = 0, y = 0, z = 0, w, h, kind = K.board, seed = 0, color = [1, 1, 1], n = { x: 0, y: 0, z: -1 } } of boards) {
-    sink.quad([{ x, y, z }, { x: x + w, y, z }, { x: x + w, y: y + h, z }, { x, y: y + h, z }], n, [...color, 1], undefined, [seed, kind]);
+    sink.quad([{ x, y, z }, { x: x + w, y, z }, { x: x + w, y: y + h, z }, { x, y: y + h, z }], n, [color[0], color[1], color[2], 1], undefined, [seed, kind]);
   }
   return sink;
 };

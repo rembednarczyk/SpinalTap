@@ -207,7 +207,7 @@ export class PropViews {
    * for one under it. Call when terrain arrives.
    */
   settleGround(): void {
-    const { atmosphere } = this.deps;
+    const { atmosphere, materials } = this.deps;
     for (const [id, u] of this.unsettled) {
       const e = this.props.get(id);
       const ground = this.deps.groundAt?.(u.at.x, u.at.z) ?? null;
@@ -218,6 +218,7 @@ export class PropViews {
       for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
       if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
       e.decor = this.decorate(u.name, u.view, u.at, e.prop, buried ? null : ground);
+      if (buried) materials.neon.field?.give(u.name, []);
     }
   }
 
