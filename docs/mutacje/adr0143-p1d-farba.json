@@ -3183,8 +3183,8 @@
   {
    "nazwa": "listwa bez piętra w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "storey < 0.05 ?",
-   "zamiana": "storey < 0.025 ?",
+   "tekst": "least: 2 }",
+   "zamiana": "least: 1 }",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3193,8 +3193,8 @@
   {
    "nazwa": "listwa bez piętra w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "storey < 0.05 ?",
-   "zamiana": "storey < 0.15 ?",
+   "tekst": "least: 2 }",
+   "zamiana": "least: 6 }",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"

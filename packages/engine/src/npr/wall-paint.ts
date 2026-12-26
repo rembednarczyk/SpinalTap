@@ -45,8 +45,8 @@ export const WALL_PAINT = {
     /** The least light on a wall, and from which brightness on none is added: only a wall's, so that who stands before it stays dark. */
     floor: [0.04, 0.08],
   },
-  /** Where the boards hang, under the top of the ground floor (m): the middle, half the height and the edge. The wall there is plain, or its paint would run down behind the letters. */
-  board: { under: 0.45, half: 0.65, edge: 0.05 },
+  /** Where the boards hang, under the top of the ground floor (m): the middle, half the height and the edge. The wall there is plain, or its paint would run down behind the letters. What is lower than `least` is no ground floor. */
+  board: { under: 0.45, half: 0.65, edge: 0.05, least: 2 },
   /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
   brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
   /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
@@ -145,9 +145,9 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
   float fine = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3, ${f(W.soft)}).g - 0.5;
   float hue = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[0])} + 0.13, ${f(W.soft)}).r;
   float rust = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[1])} + 0.6, farSoft(${f(W.shade.size[1] / CELLS.noise)}, px)).r;
-  // Behind a board the wall is plain. A trim has no storey, and no board hangs on it.
+  // Behind a board the wall is plain. A trim has no storey: no board hangs by its foot.
   float storey = mod(floor(meta.x + 0.0005), 128.0) / 10.0;
-  float open = storey < 0.05 ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
+  float open = storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
   brushEdge = (broad.g - 0.5) * ${f(W.brush.reach[0])} + fine * ${f(W.brush.reach[1])};
   float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, open);
   float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), open);

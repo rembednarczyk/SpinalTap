@@ -133,7 +133,7 @@ describe("a wall's paint", () => {
         from: 0.12, to: 0.36, power: 1.3, deep: 2, black: [0.05, 0.11], body: { from: 0.74, more: 0.52, even: 0.945 },
         size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3, own: 0.4, floor: [0.04, 0.08],
       },
-      board: { under: 0.45, half: 0.65, edge: 0.05 },
+      board: { under: 0.45, half: 0.65, edge: 0.05, least: 2 },
       brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, far: { wide: [6, 3], soft: 3 }, line: 0.35, least: 0.03, setts: [0.5, 1.8],
       course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
     });
@@ -187,6 +187,11 @@ describe("a wall's paint", () => {
     // The brush still goes round its light, and a trim, which has no storey, has the paint at any height.
     expect(at(3.55).edge).toBeGreaterThan(0.2);
     expect(at(3.55, trimMeta(SEED)).albedo[0]!).toBeLessThan(plain[0]! * 0.85);
+    expect(at(0.05, trimMeta(SEED)).albedo[0]!).toBeLessThan(plain[0]! * 0.85);
+    // Nor has a storey lower than a shop: a crate on a roof, a parapet.
+    const middle = (storey: number) => at(storey * 1.25 - 0.45, wallMeta(storey, 3, 1, SEED)).albedo[0]! / plain[0]!;
+    expect(middle(1.9)).toBeLessThan(0.85);
+    expect(middle(2.1)).toBeCloseTo(at(3.55).albedo[0]! / plain[0]!, 2);
     expect(at(3.55).dab).toBe(1);
   });
 
