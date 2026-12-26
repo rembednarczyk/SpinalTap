@@ -255,8 +255,8 @@
     {
       "nazwa": "gra w czasie wczytywania",
       "plik": "packages/app/src/arena/arena-play.ts",
-      "tekst": "    if (this.state.loading) return;\n    if (this.state.playing)",
-      "zamiana": "    if (this.state.playing)",
+      "tekst": "if (!this.state.loading) this.set({ playing: true });",
+      "zamiana": "this.set({ playing: true });",
       "testy": [
         "packages/app/test/arena-play.test.ts"
       ],
@@ -369,6 +369,26 @@
       "zamiana": "return 0;",
       "testy": [
         "packages/engine/test/character-inspect.test.ts"
+      ],
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "STRIDE gęściej: kamera pyta o podłogę częściej, wynik ten sam",
+      "plik": "packages/app/src/arena/arena-camera.ts",
+      "tekst": "const STRIDE = 0.1",
+      "zamiana": "const STRIDE = 0.05",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
+      ],
+      "oczekiwanie": "przechodzi"
+    },
+    {
+      "nazwa": "STRIDE rzadziej: słupek przeoczony",
+      "plik": "packages/app/src/arena/arena-camera.ts",
+      "tekst": "const STRIDE = 0.1",
+      "zamiana": "const STRIDE = 0.3",
+      "testy": [
+        "packages/app/test/arena-situations.test.ts"
       ],
       "oczekiwanie": "pada"
     }

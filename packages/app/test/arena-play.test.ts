@@ -167,6 +167,13 @@ describe("the panel", () => {
     return { ...s, part, choose, press };
   };
 
+  it("has no part lower or narrower than a finger", async () => {
+    await panel();
+    const parts = [...document.querySelectorAll<HTMLElement>("button, select, output")];
+    expect(parts).toHaveLength(8);
+    for (const { dataset, style } of parts) expect([dataset.arena, style.minHeight, Number.parseInt(style.minWidth) >= 44]).toEqual([dataset.arena, "44px", true]);
+  });
+
   it("has every situation and every hour, and opens the one chosen", async () => {
     const { part, choose, log } = await panel();
     expect([...part<HTMLSelectElement>("situation").options].map((o) => [o.value, o.text])).toEqual(SITUATION_IDS.map((id) => [id, ARENA_TEXT.pl[`arena.${id}`]]));

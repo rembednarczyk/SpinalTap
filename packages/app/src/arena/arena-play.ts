@@ -64,7 +64,6 @@ export class ArenaPlay {
 
   /** Plays or pauses; at the end plays it from the start again. */
   async toggle(): Promise<void> {
-    if (this.state.loading) return;
     if (this.state.playing) return this.pause();
     if (this.state.step >= this.state.steps) await this.open();
     if (!this.state.loading) this.set({ playing: true });

@@ -9,26 +9,26 @@ import { W3_COVER_POINTS } from "../src/content/tessen-w3/cover";
 
 const EAST = Math.PI / 2;
 /** A floor with a low wall 9 m ahead of her and a Tessen gunner on its far side. */
-const floor = (cover: ChunkDef["cover"]): ChunkDef => ({
+const floor = (cover: ChunkDef["cover"], from = 18): ChunkDef => ({
   id: "floor",
   district: "doki",
   bounds: { minX: -40, maxX: 40, minZ: -40, maxZ: 40 },
   props: [deck(-40, 40, -40, 40, 0), crate(16.1, 0, 0.4, 1.2, 2.4)],
-  actors: [{ kind: "ganger", enemy: "tessen_guard", spawn: { key: "gunner", position: { x: 18, y: 0, z: 0 }, yaw: -EAST, tag: null } }],
+  actors: [{ kind: "ganger", enemy: "tessen_guard", spawn: { key: "gunner", position: { x: from, y: 0, z: 0 }, yaw: -EAST, tag: null } }],
   ...(cover ? { cover } : {}),
 });
 const POINT = { id: "floor-1", at: { x: 17, y: 0, z: 0 }, facing: -EAST, low: true } as const;
 
-/** Two seconds of the fight, she standing at the origin: the gunner after them, the points he hid at in them. */
-const fought = (cover: ChunkDef["cover"]) => {
-  const chunks = [floor(cover)];
+/** Two seconds of the fight, or `steps`, she standing at the origin: the gunner after them, the points he hid at in them. */
+const fought = (cover: ChunkDef["cover"], from?: number, steps = 120) => {
+  const chunks = [floor(cover, from)];
   const fresh = Simulation.create({ seed: 7, chunks }).snapshot(null, "floor", "");
   const entities = fresh.entities.map((e) => (e.key === "player" ? { ...e, position: { x: 0, y: 0, z: 0 }, yaw: EAST } : e));
   const sim = Simulation.fromSnapshot({ ...fresh, entities }, undefined, "off", "off", chunks);
   const g = [...sim.world].find((e) => e.key === "gunner")!;
   g.ai!.alerted = true;
   const hidAt = new Set<string>();
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < steps; i++) {
     sim.step();
     if (g.cover) hidAt.add(g.cover.pointId);
   }
@@ -43,6 +43,10 @@ describe("a world of its own", () => {
     expect(sim.streamer.cover.of("floor-2")).toBeUndefined();
     expect([g.ai!.tactic?.cover?.point, hidAt]).toEqual(["floor-1", ["floor-1"]]);
     expect(Math.abs(g.position.x - POINT.at.x)).toBeLessThan(0.5);
+  });
+  it("has a gunner go to a point within 15 m of him, not to one farther", () => {
+    const chosen = (away: number) => fought([POINT], POINT.at.x + away, 6).g.ai!.tactic?.cover?.point;
+    expect([chosen(11), chosen(17)]).toEqual(["floor-1", undefined]);
   });
   it("without one: the wall alone hides nobody", () => {
     const { sim, g, hidAt } = fought(undefined);

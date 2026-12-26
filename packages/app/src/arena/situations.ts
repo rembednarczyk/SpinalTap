@@ -58,7 +58,7 @@ const ALONE = { bok: { distance: 5, ahead: 0, turn: RIGHT }, przod: { distance: 
 /** Behind a low wall each, so far apart that the submachine gun of his is in its band. */
 const HERS = { x: -9, z: 0, yaw: EAST } as const;
 const HIS = { x: -0.5, z: 0, yaw: -EAST } as const;
-/** After the first job with the fixer: until then the Hebi spare an unarmed newcomer. At this level they are no novices, who take no cover. */
+/** After the first job with the fixer: until then the Hebi spare a newcomer who carries no gun (hers alone would do here). At this level they are no novices, who take no cover. */
 const ARMED = { flags: ["met_fixer"], level: 5, weapon: "unity9" } as const;
 /** From her wall at his chest: her gun is over her right shoulder. */
 const AT_HIM = EAST - 0.062;

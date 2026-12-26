@@ -1,4 +1,4 @@
-import { type Vec3, verticalFov } from "@seki/core";
+import { type Vec3, WEAPON_CATALOG, verticalFov } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { arenaAddress, arenaSearch } from "../src/arena/arena-address";
 import { ARENA_FOV_DEG, ARENA_VIEWS, type ArenaView, arenaEye, arenaFov, situationEye } from "../src/arena/arena-camera";
@@ -146,6 +146,25 @@ describe("the fight from cover", () => {
     expect(frames.some(({ step }) => step > hers[0]! && step < hers[1]! && at.get(step)!.hidden === 1)).toBe(true);
     expect([second!.crouch, last.hidden]).toEqual([0, 1]);
   });
+});
+
+it("oslona gives her what the story has given her by then: past the fixer, no novice, a gun with three more magazines", () => {
+  const { flags, progression, ammo, equipment, inventory } = arenaSimulation(SITUATIONS.oslona, { hour: 13 }).domain;
+  expect([flags.includes("met_fixer"), progression.level, equipment.active]).toEqual([true, 5, "secondary"]);
+  const { ammo: kind, magazine } = WEAPON_CATALOG.unity9;
+  expect(inventory.items.find((i) => i.uid === equipment.secondary)).toMatchObject({ def: "unity9" });
+  expect(kind && ammo[kind]).toBe(3 * magazine);
+});
+
+it("her shot from behind the wall goes to his chest", () => {
+  const r = run(SITUATIONS.oslona);
+  const heights: number[] = [];
+  r.bus.on("DamageDealt", (e) => e.sourceId === r.sim.player()!.id && void heights.push(e.at.y - [...r.sim.world].find((o) => o.enemy)!.position.y));
+  while (r.steps < r.length) r.step();
+  // Over the wall (1.2 m) and under his shoulders.
+  expect(heights).toHaveLength(1);
+  expect(heights[0]).toBeGreaterThan(1.22);
+  expect(heights[0]).toBeLessThan(1.38);
 });
 
 it("auto: she gets in, drives off, brakes to a stand and gets out beside the car", () => {
