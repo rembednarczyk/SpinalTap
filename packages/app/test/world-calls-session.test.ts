@@ -35,14 +35,18 @@ const setup = () => {
     expect({ at, call: calls[at], length: calls.length }).toEqual({ at: -1, call: undefined, length: want.length });
     return calls;
   };
-  /** A step and a frame half way to it, `n` times; every call of them. */
+  /**
+   * A step and a frame between the last two, `n` times; every call of them. A quarter of the way and three quarters by
+   * turns: no fixed alpha gives both, and one counted from the wrong end gives neither, as it would half way.
+   */
   const play = (n: number, input: InputFrame = EMPTY_INPUT): string[] => {
     const all: string[] = [];
     for (let i = 0; i < n; i++) {
       session.step(input);
       game.take();
-      session.render(0.5);
-      all.push(...same(0.5));
+      const alpha = i % 2 === 0 ? 0.25 : 0.75;
+      session.render(alpha);
+      all.push(...same(alpha));
     }
     return all;
   };
@@ -70,16 +74,21 @@ describe("the world as the game hands it to the renderer (ADR-0144)", () => {
     expect(walk.filter((c) => c.startsWith(`move ${session.sim.player()!.id} `))).toHaveLength(5 * SIM_HZ);
   });
 
-  it("through a dawn, minute by minute", () => {
+  it("through a dawn and the dusk after it, minute by minute", () => {
     const { session, play } = setup();
     const wait = (minutes: number): string[] => {
       session.sim.enqueue({ type: "wait", minutes });
       return play(1);
     };
-    while (session.sim.clock.seconds % 86_400 !== 0 && Math.floor((session.sim.clock.seconds % 86_400) / 3600) !== 4) wait(60);
-    const dawn = Array.from({ length: 300 }, () => wait(1)).flat();
-    // Every step of the light, 1/64 to 64/64.
-    expect(lights(dawn)).toHaveLength(64);
+    const waitTill = (hour: number): void => {
+      while (Math.floor((session.sim.clock.seconds % 86_400) / 3600) !== hour) wait(60);
+    };
+    const minutes = (n: number): string[] => Array.from({ length: n }, () => wait(1)).flat();
+    waitTill(4);
+    // Every step of the light: 1/64 to 64/64, and 63/64 down to 0.
+    expect(lights(minutes(300))).toHaveLength(64);
+    waitTill(17);
+    expect(lights(minutes(300))).toHaveLength(64);
   });
 
   it("after a load, the light anew", async () => {
