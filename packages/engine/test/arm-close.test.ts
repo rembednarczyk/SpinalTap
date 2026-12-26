@@ -60,24 +60,20 @@ describe("a free arm hangs by the body (G-2104)", () => {
     scene.leave(d);
   });
 
-  it("jogging and sprinting the elbows stay by the body, and in a sprint a hand comes forward no further out than its elbow (G-2095)", async () => {
-    for (const cast of ["seki", "kurosawa"]) {
-      const d = await figure(cast);
-      for (const speed of [3.5, 5.95]) {
-        scene.go(d, { speed }, 60);
-        const seen = scene.watch(d, { speed }, 24, 2);
-        for (const side of [0, 1] as const) {
-          expect(seen.hand[side], seen.into[side]).toBeLessThan(IN);
-          if (speed < 5) continue;
-          const { hand, elbow, ahead } = seen.front[side];
-          expect(ahead).toBeGreaterThan(0.1);
-          expect(hand).toBeLessThan(elbow);
-          // Forward, not across the chest.
-          expect(hand).toBeGreaterThan(0.05);
-        }
-      }
-      scene.leave(d);
+  it.each(["seki", "kurosawa"].flatMap((cast) => [3.5, 5.95].map((speed) => [cast, speed] as const)))("%s at a run of %d m/s: the elbows stay by the body, and in a sprint a hand comes forward no further out than its elbow (G-2095)", async (cast, speed) => {
+    const d = await figure(cast);
+    scene.go(d, { speed }, 60);
+    const seen = scene.watch(d, { speed }, 24, 2);
+    for (const side of [0, 1] as const) {
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(IN);
+      if (speed < 5) continue;
+      const { hand, elbow, ahead } = seen.front[side];
+      expect(ahead).toBeGreaterThan(0.1);
+      expect(hand).toBeLessThan(elbow);
+      // Forward, not across the chest.
+      expect(hand).toBeGreaterThan(0.05);
     }
+    scene.leave(d);
   });
 
   // Out of the way of a thigh in one frame, the wrist went 87 to 110 mm hurt, and 205 in a sprint, 56 more than the swing itself.
