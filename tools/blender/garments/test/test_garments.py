@@ -84,12 +84,12 @@ class Built(unittest.TestCase):
         cls.addClassCleanup(cls.folder.cleanup)
         tmp = cls.folder.name
         cls.cut, cls.whole = ({n: os.path.join(tmp, n + end) for n in CAST + ['mori']} for end in ('.vrm', '-cale.vrm'))
-        cls.again, cls.one = os.path.join(tmp, 'drugi.vrm'), os.path.join(tmp, 'jeden.vrm')
+        cls.again, cls.one, cls.still = (os.path.join(tmp, n) for n in ('drugi.vrm', 'jeden.vrm', 'nieruchomy.vrm'))
         head = os.path.join(tmp, 'glowa.vrm')
         run([sys.executable, '-I', os.path.join(CHARACTERS, 'head.py'), '--card', os.path.join(CHARACTERS, 'chars', 'mori', 'karta.json'), '--out', head])
         mori = dict(garments='koszula,spodnie,fartuch')
         jobs = [order(n, cls.cut[n]) for n in CAST] + [order(n, cls.whole[n], '--bez-wyciec') for n in CAST]
-        jobs += [order('mori', out, '--baza', head, *more, **mori) for out, more in ((cls.cut['mori'], ()), (cls.whole['mori'], ('--bez-wyciec',)), (cls.one, ('--polaczone',)), (cls.again, ()))]
+        jobs += [order('mori', out, '--baza', head, *more, **mori) for out, more in ((cls.cut['mori'], ()), (cls.whole['mori'], ('--bez-wyciec',)), (cls.one, ('--polaczone',)), (cls.still, ('--plachta', 'stala')), (cls.again, ()))]
         with ProcessPoolExecutor(3) as pool:
             list(pool.map(run, jobs))
 
@@ -313,7 +313,7 @@ class Sewn(Built):
                     self.assertLess(px, most)
 
     def test_one_mesh_looks_as_the_layers_apart(self):
-        a, b = gc.Ubrany(self.cut['mori']), gc.Ubrany(self.one)
+        a, b = gc.Ubrany(self.still), gc.Ubrany(self.one)  # one mesh has no chains, and its apron no finer net for them
         self.assertEqual(sum(m['name'].startswith('Ubranie') for m in b.glb.json['meshes']), 1)
         self.assertEqual(len(a.t), len(b.t))
         for turn in (0, 50, 180):

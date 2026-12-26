@@ -18,8 +18,6 @@ export interface ToonPreset {
   readonly city?: "facade" | "ground";
   /** The map city's ground: its third UV channel is the water field (ADR-0084). */
   readonly water?: boolean;
-  /** In somebody's hands: the trial look's paint leaves it as it does the characters (`PAINT_MARK.clean`, ADR-0143 P1d-1). */
-  readonly held?: boolean;
 }
 
 const CHAR = { rim: "#9ff6ff", rimStrength: 0.55, outline: true, fill: 0.55 } as const;
@@ -90,8 +88,7 @@ export const PRESETS = {
   vendingGlow: { base: "#000000", emissive: "#9fe8ff", rimStrength: 0, outline: false },
   // Imported glTF characters: colour comes from the model.
   importedCharacter: { base: "#ffffff", ...CHAR },
-  // The weapons' models (`weapon-mount.ts`).
-  importedProp: { base: "#ffffff", rimStrength: 0.12, rim: "#8fb3c9", held: true },
+  importedProp: { base: "#ffffff", rimStrength: 0.12, rim: "#8fb3c9" },
   // City kit buildings and vehicles (ADR-0022): colour from the swatch palette.
   cityKit: { base: "#ffffff", gloss: 0.12, rimStrength: 0.1, rim: "#8fb3c9" },
   // Buildings and ground of the city from map data (ADR-0044): colour per vertex, patterns from the UVs.

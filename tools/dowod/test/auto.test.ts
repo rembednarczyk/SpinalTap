@@ -176,7 +176,6 @@ describe("a threshold held from one side", () => {
         cpSync(src, dir, { recursive: true });
         return { dir };
       },
-      reset: (c) => cpSync(src, c.dir, { recursive: true }),
       close: (c) => rmSync(c.dir, { recursive: true, force: true }),
       relatedTests: () => ["t/a.test.ts"],
       runTests: async (c) => outcomeOf(report(!(3 < Number(/LIMIT = (\d+)/.exec(readFileSync(join(c.dir, "src/a.ts"), "utf8"))![1]))), (p) => p.slice(3)),

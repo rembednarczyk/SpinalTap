@@ -10,8 +10,6 @@
  * `przechodzi` (a mutation the tests should not see, e.g. an equivalent one).
  */
 
-import { createHash } from "node:crypto";
-
 export type Expected = "pada" | "przechodzi";
 
 /** The side an automatic threshold mutation (`--auto-progi`, `auto.ts`) moves its constant to. */
@@ -48,23 +46,6 @@ const strings = (v: unknown): string[] | null => (Array.isArray(v) && v.every((s
 
 const safePath = (p: string): boolean => !p.startsWith("/") && !p.split("/").includes("..");
 
-/** What a mutation is, whatever its name: the file, both texts, the expected result and its tests. */
-export const keyOf = (m: Mutation): string =>
-  createHash("sha256").update(JSON.stringify([m.file, m.text, m.replacement, m.expected, m.tests])).digest("hex").slice(0, 16);
-
-/** The spec as a mutation file again: what `--ci` sends, with the marks of the automatic mutations. */
-export const specJson = (s: Spec): unknown => ({
-  opis: s.description,
-  mutacje: s.mutations.map((m) => ({
-    nazwa: m.name, plik: m.file, tekst: m.text, zamiana: m.replacement, oczekiwanie: m.expected,
-    ...(m.tests.length > 0 ? { testy: m.tests } : {}), ...(m.auto ? { auto: m.auto } : {}),
-  })),
-});
-
-/** The mark of an automatic mutation in a file `specJson` wrote; anything else is no mark. */
-const autoOf = (v: unknown): AutoMark | null =>
-  isRecord(v) && typeof v.constant === "string" && (v.side === "×0,5" || v.side === "×3") ? { constant: v.constant, side: v.side } : null;
-
 /** One mutation of the file's list, or the reasons it is wrong. */
 const mutationOf = (m: unknown, i: number, shared: readonly string[] | null): Mutation | string[] => {
   const at = `mutacje[${i}]`;
@@ -83,8 +64,7 @@ const mutationOf = (m: unknown, i: number, shared: readonly string[] | null): Mu
   const expected = m.oczekiwanie ?? "pada";
   if (expected !== "pada" && expected !== "przechodzi") errors.push(`${at}.oczekiwanie: "pada" albo "przechodzi"`);
   if (errors.length > 0) return errors;
-  const auto = autoOf(m.auto);
-  return { name: name as string, file: m.plik as string, text: m.tekst as string, replacement: m.zamiana as string, tests: tests!, expected: expected as Expected, ...(auto ? { auto } : {}) };
+  return { name: name as string, file: m.plik as string, text: m.tekst as string, replacement: m.zamiana as string, tests: tests!, expected: expected as Expected };
 };
 
 /** The parsed file, or every reason it is wrong (all at once, so one edit fixes them). */

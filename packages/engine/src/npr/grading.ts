@@ -27,10 +27,6 @@ void main(void) {
 /** Wobble of the memory glitch, cycles per second: under the three-flashes-a-second ceiling. */
 export const GLITCH_WOBBLE_HZ = 2.5;
 
-/** The film grain of the picture, and under the trial look's paint (ADR-0143 P1d-1), whose even dabs it would break up. */
-export const GRAIN = 6;
-export const GRAIN_ON_PAINT = 3;
-
 /**
  * Post-process colour grading: the district's colour script (ADR-0030) through ColorCurves,
  * plus the knobs the memory-glitch effect animates (chromatic aberration, grain).
@@ -53,13 +49,11 @@ export class Grading {
   private readonly chromatic: PassGate<PostProcess>;
   /** The quality's bloom weight; 0 where it builds none (Low, Medium). */
   private readonly bloomWeight: number;
-  /** The grain of the film, without the glitch's. */
-  private readonly grain: number;
 
   constructor(
     scene: Scene,
     camera: Camera,
-    options: { reference: boolean; sharpen?: number; bloom?: number; grain?: number },
+    options: { reference: boolean; sharpen?: number; bloom?: number },
     private readonly limiter: FlashLimiter = new FlashLimiter(),
   ) {
     const p = new DefaultRenderingPipeline("grading", false, scene, [camera]);
@@ -79,8 +73,7 @@ export class Grading {
     p.chromaticAberrationEnabled = true;
     p.chromaticAberration.aberrationAmount = 0;
     p.grainEnabled = !options.reference;
-    this.grain = options.grain ?? GRAIN;
-    p.grain.intensity = this.grain;
+    p.grain.intensity = 6;
     p.grain.animated = !options.reference;
     // After FXAA: gives back the crispness it takes from the ink lines (graphics backlog 13.11).
     const sharpen = options.sharpen ?? 0;
@@ -189,7 +182,7 @@ export class Grading {
     this.pipeline.chromaticAberration.aberrationAmount = aberration;
     // At amount 0 the pass is a copy of the frame; on the change only, never a pipeline rebuild.
     this.chromatic.set(aberration > 0);
-    this.pipeline.grain.intensity = this.grain + (this.reduce ? 12 : 40) * glitch;
+    this.pipeline.grain.intensity = 6 + (this.reduce ? 12 : 40) * glitch;
     const brighten = this.glitchFlash && !this.reduce ? 0.35 * glitch : 0;
     this.pipeline.imageProcessing.exposure = 1.08 + brighten + this.pulseTime * 0.8 * this.pulseScale;
   }

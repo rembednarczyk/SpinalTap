@@ -25,7 +25,6 @@ packages:
   - "tools/gates"
   - "tools/car-probes"
   - "tools/dowod"
-  - "tools/zdjecia"
   - "tools/wt-start"
   - "tools/czekaj"
   - "tools/sonda"
