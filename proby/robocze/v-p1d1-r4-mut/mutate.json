@@ -1,0 +1,240 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1-r4.json",
+ "ref": "HEAD",
+ "sha": "a781dc55cf04f041e5ac203e4976b620a033daaa",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "szyldy na low bez znaku",
+   "file": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 4065,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 313,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "6947d7d170efe148"
+  },
+  {
+   "name": "neon rekwizytu na low bez znaku",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 792,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs tells a neon sign that comes into the game that it is a light, with the ink on: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 294,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "790d2815fee90e1e"
+  },
+  {
+   "name": "materialy na low bez znaku",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 1099,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are written with the paint alone too, on Low as well, and never in the player's game: AssertionError: expected [ 'DRESS_FLAGS', 'UV1', 'UV2', …(3) ] to include 'PAINTED_INK'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 248,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "8ba0799c8b26c741"
+  },
+  {
+   "name": "bron na low bez trybu",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 1154,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are the weapon's own though it is drawn among the see-through, since its file has colours with an alpha: AssertionError: expected [ 770, 771, +0, 1 ] to deeply equal [ 1, +0, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 349,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "c768af14270126ad"
+  },
+  {
+   "name": "para na low zdejmuje znak",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by stay under everything see-through: whatever blends its colour in leaves the target's alpha, in every mode of the engine: AssertionError: expected [ 770, 771, 1, 1 ] to deeply equal [ 770, 771, +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "cc555e7ccad7d0dc"
+  },
+  {
+   "name": "cien sciany normalna w dol",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "f361e86b137d941a"
+  },
+  {
+   "name": "kostka tylko px.x",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "74b43595e27b1037"
+  },
+  {
+   "name": "kostka tylko px.y",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "f84e5108673ab3d5"
+  },
+  {
+   "name": "rzedy na wyraznej kostce",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "8976a76a70d2dd19"
+  },
+  {
+   "name": "malunek dnia w polowie nocny",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "aa69cc0fac31e1c1"
+  }
+ ],
+ "stopped": null
+}

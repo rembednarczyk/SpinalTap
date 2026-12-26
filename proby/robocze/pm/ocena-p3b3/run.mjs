@@ -1,0 +1,3 @@
+import { createServer } from "/home/user/SpinalTap/.claude/worktrees/lampiony/node_modules/.pnpm/vite@8.3.5_@types+node@22.20.5/node_modules/vite/dist/node/index.js";
+const s = await createServer({ root: "/home/user/SpinalTap/.claude/worktrees/lampiony/packages/engine", configFile: false, cacheDir: "/tmp/claude-0/s/999399459739/scratchpad/pm/ocena-p3b3/cache", server: { middlewareMode: true, watch: null, fs: { strict: false } }, optimizeDeps: { noDiscovery: true }, appType: "custom" });
+try { await s.ssrLoadModule("/tmp/claude-0/s/999399459739/scratchpad/pm/ocena-p3b3/m.ts"); } finally { await s.close(); }

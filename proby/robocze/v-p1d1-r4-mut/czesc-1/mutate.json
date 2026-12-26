@@ -1,0 +1,131 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a781dc55cf04f041e5ac203e4976b620a033daaa",
+ "baseline": {
+  "files": 441,
+  "tests": 4065,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szyldy na low bez znaku",
+   "file": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 4065,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 313,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "6947d7d170efe148"
+  },
+  {
+   "name": "materialy na low bez znaku",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 1099,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are written with the paint alone too, on Low as well, and never in the player's game: AssertionError: expected [ 'DRESS_FLAGS', 'UV1', 'UV2', …(3) ] to include 'PAINTED_INK'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 248,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "8ba0799c8b26c741"
+  },
+  {
+   "name": "para na low zdejmuje znak",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by stay under everything see-through: whatever blends its colour in leaves the target's alpha, in every mode of the engine: AssertionError: expected [ 770, 771, 1, 1 ] to deeply equal [ 770, 771, +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "cc555e7ccad7d0dc"
+  },
+  {
+   "name": "kostka tylko px.x",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "74b43595e27b1037"
+  },
+  {
+   "name": "rzedy na wyraznej kostce",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "8976a76a70d2dd19"
+  }
+ ],
+ "stopped": null
+}

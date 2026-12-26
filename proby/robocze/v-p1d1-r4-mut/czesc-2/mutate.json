@@ -1,0 +1,134 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a781dc55cf04f041e5ac203e4976b620a033daaa",
+ "baseline": {
+  "files": 441,
+  "tests": 4065,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "neon rekwizytu na low bez znaku",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 792,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs tells a neon sign that comes into the game that it is a light, with the ink on: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 294,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "790d2815fee90e1e"
+  },
+  {
+   "name": "bron na low bez trybu",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 441,
+    "tests": 1154,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are the weapon's own though it is drawn among the see-through, since its file has colours with an alpha: AssertionError: expected [ 770, 771, +0, 1 ] to deeply equal [ 1, +0, 1, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 349,
+   "tests": [
+    "packages/engine/test"
+   ],
+   "key": "c768af14270126ad"
+  },
+  {
+   "name": "cien sciany normalna w dol",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "f361e86b137d941a"
+  },
+  {
+   "name": "kostka tylko px.y",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "f84e5108673ab3d5"
+  },
+  {
+   "name": "malunek dnia w polowie nocny",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 107,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "aa69cc0fac31e1c1"
+  }
+ ],
+ "stopped": null
+}
