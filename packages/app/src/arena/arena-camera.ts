@@ -1,12 +1,15 @@
-import type { Vec3 } from "@seki/core";
+import { FOV_ASPECT_RANGE, type Vec3, degToRad, horizontalFovOf } from "@seki/core";
 import type { Situation } from "./situations";
 
 export const ARENA_VIEWS = ["bok", "przod"] as const;
 /** From her side, and from ahead of her. */
 export type ArenaView = (typeof ARENA_VIEWS)[number];
 
-/** Horizontal angle of the cameras at 16:9: a long lens, so the figure near the edge keeps its shape. */
-export const ARENA_FOV_DEG = 45;
+/** Angle of the cameras from the bottom of the picture to its top: a long lens, so the figure near the edge keeps its shape. */
+export const ARENA_FOV_DEG = 30;
+/** The rig's angle across for it, in a window of `aspect`: a figure is as big in the picture whatever the window's shape. */
+export const arenaFov = (aspect: number): number => horizontalFovOf(degToRad(ARENA_FOV_DEG), Math.min(FOV_ASPECT_RANGE[1], Math.max(FOV_ASPECT_RANGE[0], aspect)));
+
 /** What the cameras look at over her feet: a little over the middle of her, room for a jump and for the ground. */
 const AIM_Y = 0.95;
 /** The eye over the ground it stands on. */
