@@ -17,6 +17,8 @@ export const WALL_PAINT = {
   patch: { size: 11, from: 0.8, more: 0.4 },
   /** Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint. */
   streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] },
+  /** What the patches and the streaks take of a wall's light on the average (a sixth), given back: how dark a street is, the dusk decides (P1b). */
+  even: 1.19,
   /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
   brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
   /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
@@ -57,7 +59,7 @@ vec3 wallPaint(vec3 albedo, vec2 meta, vec3 n, vec3 p) {
   float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house).r;
   float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house).r;
   brushEdge = (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}).g - 0.5) * ${f(W.brush.reach[0])} + (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3).g - 0.5) * ${f(W.brush.reach[1])};
-  return albedo * (${f(W.patch.from)} + ${f(W.patch.more)} * patch1) * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak));
+  return albedo * ${f(W.even)} * (${f(W.patch.from)} + ${f(W.patch.more)} * patch1) * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak));
 }
 
 /** The place on a wall whose light a point has: the light falling off up it comes in steps with a ragged edge. */

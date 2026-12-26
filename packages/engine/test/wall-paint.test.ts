@@ -74,16 +74,30 @@ describe("a wall's paint", () => {
   it("is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers", () => {
     // The first look is the patches', the second the streaks'.
     const of = (patch: number, streak: number) => wall((_u, _v, k) => [k === 0 ? patch : streak, 0.5]).albedo;
-    const own = [0.5, 0.4, 0.3];
+    const own = [0.5, 0.4, 0.3].map((x) => x * WALL_PAINT.even);
     of(0, 0).forEach((x, i) => expect(x).toBeCloseTo(own[i]! * 0.8, 6));
     of(1, 0.5).forEach((x, i) => expect(x).toBeCloseTo(own[i]! * 1.2, 6));
     of(0.5, 0.9).forEach((x, i) => expect(x).toBeCloseTo(own[i]! * [0.5, 0.46, 0.58][i]!, 6));
-    expect(of(0.5, 0.56)[0]).toBeLessThan(0.499);
-    expect(of(0.5, 0.76)[0]).toBeGreaterThan(0.2505);
+    expect(of(0.5, 0.56)[0]).toBeLessThan(0.499 * WALL_PAINT.even);
+    expect(of(0.5, 0.76)[0]).toBeGreaterThan(0.2505 * WALL_PAINT.even);
     expect(WALL_PAINT).toEqual({
-      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] },
+      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] }, even: 1.19,
       brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, line: 0.35, setts: [1, 2.5],
     });
+  });
+
+  it("leaves a wall as bright as it was on the average: the dusk decides how dark a street is", () => {
+    const { noise } = paintPattern(128);
+    const at = (u: number, v: number): readonly [number, number] => {
+      const texel = (x: number) => Math.floor((((x % 1) + 1) % 1) * 128);
+      return [noise[texel(v) * 128 + texel(u)]!, 0.5];
+    };
+    let sum = 0;
+    for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) {
+      const [r, g, b] = wall(at, [i * 0.83, j * 1.27, 0]).albedo as [number, number, number];
+      sum += (0.2126 * r) / 0.5 + (0.7152 * g) / 0.4 + (0.0722 * b) / 0.3;
+    }
+    expect(Math.abs(sum / 1600 - 1)).toBeLessThan(0.03);
   });
 
   it("lies fixed on the wall whichever way it faces, metres along and up it, another on the next house", () => {
