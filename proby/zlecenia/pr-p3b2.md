@@ -33,7 +33,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 | to samo, Jarzmo | 8 | 23 |
 
 - **Skaczące piksele** to te, które przy przesunięciu oka o 3 cm odstają od obu sąsiednich klatek o ponad 40 z 255. Gałąź ma ich trochę więcej niż main, bo ma więcej cienkich prętów. Przed ostatnią poprawką było 0,325%, 0,359% i 0,69%.
-- **Korony zasłonięte prętami** (udział wierzchołków, pręt co najmniej 2 piksele). Z 20 m Koi i Fala: 0%. Z 50 m Fala: 0%, Akwedukt nad Neon Koi 4,0% od zachodu i 0% od wschodu. Najwięcej traci gołębnik kliniki: 14,3% z 50 m od zachodu (przed ostatnią poprawką 17,2%). Reszta najwyżej 6,9%.
+- **Korony zasłonięte prętami** (udział wierzchołków, pręt co najmniej 2 piksele). Z 20 m Koi i Fala: 0%. Z 50 m Fala: 0%, Akwedukt nad Neon Koi 4,0% od zachodu i 0% od wschodu. Najwięcej traci gołębnik (w67499274): 14,3% z 50 m od zachodu (przed ostatnią poprawką 17,2%). Reszta najwyżej 6,9%.
 - **Paralaksa:** przy przesunięciu oka o 0,5 m tylna ściana przesuwa się względem ramy tak jak na fasadzie, z dokładnością do 7% (test po obu stronach progu).
 - **Bez parametru:** trzy kadry nocą przy zatrzymanym czasie shaderów. Neon Koi w górę: 0 innych pikseli względem main. 50 m od zachodu: 275 pikseli o najwyżej 8 z 255, tyle samo co między dwoma przebiegami main. Strona północna: różni się tylko poświata szyldu PACHINKO na parterze, a ona zmienia się też między przebiegami samego main (pięć przebiegów main: 104-4320 pikseli odstających o ponad 8; gałąź wobec main: 189-8616).
 
@@ -41,7 +41,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 - Odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic, Jarzmo, zbiorniki, kapsuły, Nawis i wysokie sale Koi (P3a-3).
 
 ## Sprawdzone
-- `pnpm gates`: @GATES@
+- `pnpm gates`: padło 0 z 7.
 - Dowód: testy szyb, światła i kurtyn padają bez zmiany i przechodzą z nią.
 - Mutacje: 80 nowych wierszy w `docs/mutacje/adr0143-p3b2-r4.json`. Dwa przeszły za pierwszym razem (lampa oranżerii paląca się dniem i grubość ołowiu szyby), dopisałem testy i teraz padają. 21 dawnych wierszy, których stałe się zmieniły, też pada. Pozostałych dawnych mutacji nie powtarzałem.
 - Przy tych testach wyszło dzielenie przez zero w liściach oranżerii (szyba bez barwy na jednej wysokości). Naprawione, z testem.

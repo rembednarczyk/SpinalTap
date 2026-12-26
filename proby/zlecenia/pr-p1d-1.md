@@ -38,7 +38,7 @@ Winiety i kontrastu z `Grading` nie wyłączałem, bo nie działają na shadery 
 | migające piksele | marsz 1,12 → 1,05%, obrót 1,50 → 1,76% |
 | reszta po dopasowaniu ruchu (pływanie) | marsz 0,95 → 1,13, obrót 0,90 → 0,96 poziomu z 255 |
 
-Koszt, 1280 × 720, bez karty graficznej, zajęta maszyna:
+Koszt, 1280 × 720, bez karty graficznej, zajęta maszyna, po jednym pomiarze (wersja przed pogrubieniem wzorów ściany, które nie dodaje pracy):
 | | `high` | `medium` | `low` |
 | --- | --- | --- | --- |
 | cała klatka | 2800 → 2992 ms | 2539 → 2538 ms | 662 → 953 ms |
@@ -48,7 +48,16 @@ Koszt, 1280 × 720, bez karty graficznej, zajęta maszyna:
 
 Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`. Gdy telefon nie wyrobi, najpierw odpada pędzel, a kolor zostaje.
 
-@@SPRAWDZONE@@
+## Sprawdzone
+- Dowód: testy padają na plikach sprzed zmiany i przechodzą z nią. Mutacje: 238, każdy próg w obie strony, wszystkie wykryte. `--auto-progi`: 8 z 10, a dwie pozostałe zmieniają numer trybu rysowania broni (`SOLID_MODE`), który jest nazwą, nie progiem. Test pilnuje, że nie jest to tryb Babylona.
+- Bez parametru: klatka odniesienia (`?reference`) ma 0 różnych pikseli wobec `main`. Trzy shadery mają inny tekst, wynik jest ten sam.
+- Ogranicznik błysków przepuścił 3 z 8 i odmówił kolejnym; opcja mniejszych efektów zdejmuje i przywraca cień styku i poświatę.
+- `pnpm gates`: zielone. Złoty hash bez zmian. `e2e/npr-perf.spec.ts`: 17 z 17, migawki bez zmian (load 8). Skan glitchy na świeżo: 359 z 359. Pełne e2e puszcza CI.
+
+## Czego nie ma
+- Czasu na prawdziwym telefonie: do sprawdzenia przed P2.
+- Światła i mgły (P1d-2), mokrej ulicy (P1c), tynku z ubytkami i cegłą (P3a-3). Dlatego Neon Koi, deptak i dachy są nadal dużo ciemniejsze niż w wizji.
+- Odcień kabla łapie też inne rzeczy w tym samym kolorze: zostają bez farby.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
