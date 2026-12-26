@@ -76,7 +76,7 @@ Są dwa osobne wyłączniki, gdy telefon nie wyrobi: najpierw malunek (`PAINTED`
 Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`. 
 
 ## Sprawdzone
-- Dowód: testy padają na plikach sprzed zmiany i przechodzą z nią. Mutacje na maszynach GitHuba: 436 z 436 wykrytych (434 z `docs/mutacje/adr0143-p1d-farba.json`, stałe liczbowe w obie strony, i 2 z `--auto-progi`).
+- Dowód: testy padają na plikach sprzed zmiany i przechodzą z nią. Mutacje na maszynach GitHuba: 484 z 484 wykrytych (482 z `docs/mutacje/adr0143-p1d-farba.json`, stałe liczbowe w obie strony, i 2 z `--auto-progi`).
 - Bez parametru: klatka odniesienia (`?reference`) co do bajtu równa z `main` razem z #2094, na `high` i `low` (`a781dc55c`). Późniejsze zmiany w shaderach miasta są za `PAINTED`, a te w filmie w przebiegu farby, którego bez parametru nie ma.
 - Ogranicznik błysków przepuścił 3 z 8 i odmówił kolejnym; opcja mniejszych efektów zdejmuje i przywraca cień styku i poświatę.
 - Litery szyldów mają znak „czyste” także na `low` (osobny test).
