@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@seki/ui";
 import { lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
@@ -23,7 +21,6 @@ const boot = async () => {
   // Set anew for each boot: a stub is made once, and the test hears of it then.
   vi.doMock("../src/main", () => (opened.push("game"), {}));
   vi.doMock("../src/lublin-preview/preview-main", () => (opened.push("preview"), {}));
-  vi.doMock("../src/arena/arena-main", () => (opened.push("arena"), {}));
   const booting = import("../src/boot");
   const { bootTiles } = await import("../src/boot-tiles");
   return { booting, bootTiles };
@@ -79,9 +76,6 @@ describe("the pages of the boot (ADR-0144)", () => {
     ["/?look=kreska", "game", true],
     ["/?lublin-preview", "preview", false],
     ["/?props-gallery=1", "preview", false],
-    // The arena's place is off the map: the boot's tiles are enough, none is asked for later.
-    ["/?arena=cios", "arena", true],
-    ["/?arena", "arena", true],
   ])("%s opens the %s's chunk alone, over its own tiles", async (address, page, streamed) => {
     history.replaceState(null, "", address);
     port = flakyPort(() => false);
@@ -93,11 +87,4 @@ describe("the pages of the boot (ADR-0144)", () => {
     const quay = lublinTables().chunks.find((c) => c.id.startsWith("nabrzeze"))!;
     expect(lublinTables().holdsChunk!(quay.id)).toBe(!streamed);
   });
-});
-
-it("the arena's code is asked for by the boot alone, on its address (ADR-0144)", () => {
-  const src = join(import.meta.dirname, "../src");
-  const asking = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.startsWith("arena/") && /["'][^"']*\/arena\//.test(readFileSync(join(src, f), "utf8")));
-  expect(asking).toEqual(["boot.ts"]);
-  expect(readFileSync(join(src, "boot.ts"), "utf8").match(/.*\/arena\/.*/g)).toEqual([expect.stringContaining('() => import("./arena/arena-main")')]);
 });

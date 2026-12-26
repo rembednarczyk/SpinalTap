@@ -11,12 +11,18 @@ export interface SheetHold {
   readonly at: Point;
 }
 
-export interface SheetLeg {
-  readonly bone: string;
+/** A cone about a bone: its ends, and its thickness with the trousers on at either (m). */
+export interface SheetCone {
   readonly from: Point;
   readonly to: Point;
-  /** Its thickness with the trousers on at either end (m). */
   readonly radius: readonly [number, number];
+}
+
+export interface SheetLeg extends SheetCone {
+  readonly bone: string;
+  /** The bone it hangs on, and the leg when it stands square to that one: a raised thigh is flat on top, 5 cm over its bone and 8 beside it. */
+  readonly over: string;
+  readonly bent: SheetCone;
 }
 
 export interface SheetSpec {
@@ -33,7 +39,7 @@ export interface SheetSpec {
   readonly copies: readonly (readonly [node: string, bone: string])[];
   /** How far off the trousers the sheet's middle line stays (m). */
   readonly room: number;
-  /** The share of its slide over a leg that is taken back each pass. */
+  /** The material's friction: of its slide over a leg cloth is held for this share of how far it is pressed on. */
   readonly grip: number;
   /** How near two neighbours come at most, a share of their distance at rest: the cloth folds no tighter. */
   readonly fold: number;
@@ -47,9 +53,13 @@ const isHold = (v: unknown): v is SheetHold => {
   const h = v as SheetHold;
   return !!h && isText(h.bone) && Number.isFinite(h.share) && isPoint(h.at);
 };
+const isCone = (v: unknown): v is SheetCone => {
+  const c = v as SheetCone;
+  return !!c && isPoint(c.from) && isPoint(c.to) && Array.isArray(c.radius) && c.radius.length === 2 && c.radius.every((r) => r > 0);
+};
 const isLeg = (v: unknown): v is SheetLeg => {
   const l = v as SheetLeg;
-  return !!l && isText(l.bone) && isPoint(l.from) && isPoint(l.to) && Array.isArray(l.radius) && l.radius.length === 2 && l.radius.every((r) => r > 0);
+  return isCone(l) && isText(l.bone) && isText(l.over) && isCone(l.bent);
 };
 const rowsOf =
   <T>(ok: (x: unknown) => x is T, count: number) =>

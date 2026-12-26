@@ -11,7 +11,6 @@ import type { Camera } from "./spec.ts";
 
 export { chromium };
 export { cameraNamed } from "./spec.ts";
-export { openArena, strip } from "./pasek.ts";
 
 const TYPES: Readonly<Record<string, string>> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 
@@ -68,8 +67,8 @@ interface Hooks {
 }
 export type Win = { __seki: Hooks; __kadr: { fov: number; przes: number } | null; __stand?: { x: number; z: number } };
 
-export const LAUNCH_ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--disable-gpu-watchdog"];
-export const START_MS = 300_000;
+const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--disable-gpu-watchdog"];
+const START_MS = 300_000;
 /** The city around a new place loads in seconds; past this it never will. */
 const SETTLE_MS = 240_000;
 
@@ -88,7 +87,7 @@ export const setHour = async (page: Page, hour: number): Promise<void> => {
 /** A new game in TPP, stopped at the hour. */
 export const openGame = async (dist: string, params: string, hour: number, [width, height]: readonly [number, number], say: (line: string) => void = console.log): Promise<Game> => {
   const site = await serve(dist);
-  const browser = await chromium.launch({ args: LAUNCH_ARGS });
+  const browser = await chromium.launch({ args: ARGS });
   const stop = async (): Promise<void> => {
     await browser.close();
     site.stop();
