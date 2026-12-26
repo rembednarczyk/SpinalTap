@@ -24,4 +24,4 @@ Gałąź `feat/adr0132-e3f-fartuch`, worktree `/home/user/SpinalTap/.claude/work
 python3 -I tools/rejestry/rej.py g-new "Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI" --waznosc S3 --zasieg "tools/blender/garments/test" --opis "test_chains.py (18 testów) i test_garments.py (27) puszcza tylko autor zmiany ręcznie, razem ok. 20 minut. Zmiana w generatorze może zepsuć plik postaci bez czerwonej bramki." --status zgłoszone --pakiet tools
 
 ## Uwaga o procesach
-Raz zatrzymałem własne pomiary poleceniem z `pgrep -f widac.py` zamiast po zapisanym PID. Był to mój proces z katalogu `f4`; potem tylko po PID.
+Dwa razy zatrzymałem pomiary po wzorcu nazwy zamiast po zapisanym PID (`pgrep -f widac.py`, `grep opt3.py`), wbrew zasadzie. Skrypty o tych nazwach leżą w moich katalogach, ale przed zatrzymaniem nie sprawdziłem listy, więc nie wykluczam, że trafił się cudzy `widac.py`. Od tamtej pory tylko PID-y.

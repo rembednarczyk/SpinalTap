@@ -1,0 +1,23 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { runPreview } from "./run.ts";
+import { builtPage, PUBLIC } from "./site.ts";
+const [out, only] = process.argv.slice(2) as [string, string];
+const M = join(PUBLIC, "models");
+const m = JSON.parse(readFileSync(join(M, "manifest.json"), "utf8"));
+const of = ({ url, ...spec }: any) => ({ path: join(M, url), spec });
+const who = ["seki", "cialo-1", "cialo-2", "cialo-3"] as const;
+const figures: any = { seki: of(m.heroine), "cialo-1": of(m.cast.mei), "cialo-2": of(m.cast.hana), "cialo-3": of(m.cast.tetsu) };
+const MOVES: any[] = [
+  ["stoi", 2, {}], ["idzie", 3, { speed: 1.4 }], ["biegnie", 3, { speed: 3.5 }], ["sprint", 2.5, { speed: 5.5 }],
+  ["ranna-stoi", 2, { hurt: 1 }], ["ranna-idzie", 3.5, { speed: 1.2, hurt: 1 }],
+];
+const shots: any[] = MOVES.flatMap(([name, seconds, stance]) => ([["przod", 0], ["tyl", Math.PI * 0.8]] as const).map(([side, yaw]) => ({
+  name: `${name}-${side}`, who, apart: 1.15, width: 1280, height: 560, before: 2, seconds, yaw,
+  camera: { from: [0, 1.15, 5.2], to: [0, 0.9, 0], fov: 0.4 }, doing: [{ from: -9, stance }],
+}))).filter((s) => only.split(",").includes(s.name.replace(/-(przod|tyl)$/, "")));
+for (const s of shots) mkdirSync(join(out, s.name), { recursive: true });
+const r = await runPreview({ page: await builtPage(), figures, pictures: [], reports: [], shading: "gra", quality: "medium", captions: false, ktx2: null,
+  film: { shots, frame: (k: number, i: number, jpeg: Buffer) => writeFileSync(join(out, shots[k].name, `${String(i).padStart(4, "0")}.jpg`), jpeg) } } as any);
+for (const l of [...r.refused, ...r.warnings]) console.log(l);
+console.log(shots.map((s) => `${s.name} ${r.seconds[s.name]} s`).join("\n"));

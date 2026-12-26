@@ -1,64 +1,78 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 370d23f60..38d161f37 100644
+index 370d23f60..4bea3f122 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
-@@ -1,4 +1,5 @@
- import { Quaternion, Vector3 } from "../babylon";
-+import { T } from "./arm-room";
- import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
+@@ -3,6 +3,7 @@ import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
  import type { ArmSpot, BodyRoom } from "./body-room";
  import { BAG, hasBag } from "./carried-load";
-@@ -208,6 +209,11 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
-   turn.multiplyToRef(bent, bent);
-   turn.multiplyToRef(held, held);
-   // A little before the hip, the elbow softer.
-+  if (side === 0 && s.hurt > 0) {
-+    Quaternion.RotationAxisToRef(Vector3.Right(), T.D, turn).multiplyToRef(own, own);
-+    Quaternion.RotationAxisToRef(Vector3.Right(), T.D - T.G, turn);
-+    turn.multiplyToRef(bent, bent); turn.multiplyToRef(held, held);
-+  }
-   const before = room.flare * shown.still;
-   const [ahead, soft] = [before * AHEAD, before * SOFT];
-   Quaternion.RotationAxisToRef(Vector3.Right(), -ahead, turn).multiplyToRef(own, own);
-@@ -218,13 +224,20 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
+ import type { CharacterRig } from "./character-rig";
++import { limpOf } from "./clips/leg-pose";
+ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
+ import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
+ 
+@@ -30,7 +31,7 @@ const EASE = 8;
+ const [OUT, BACK] = [40, 4];
+ 
+ /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk; the forearm, beside a chest bent over a wound. */
+-const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005 } as const;
++const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005, jog: -0.005 } as const;
+ /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
+ const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
+ /** Steps towards where an arm first seen hangs; later it takes one a frame. */
+@@ -99,6 +100,8 @@ interface Side {
+   readonly pad: number;
+   /** How far it is hurt (0..1). */
+   readonly hurt: number;
++  /** How far it limps along (0..1). */
++  readonly limp: number;
+   /** A bag hangs from its hand. */
+   readonly bag: boolean;
+   /** Its hand's spots as the fingers are now. */
+@@ -183,6 +186,8 @@ const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
+ const LADEN = 0.1;
+ /** A run (m/s): from so fast, all told so much faster. */
+ const RUNS = { from: 1.6, over: 1.4 } as const;
++/** Limping, an arm goes round the bad leg's thigh, the left, and back so many times faster and further out (radians): out of its way for the whole stride, the arms stood off the body (G-2104). The skirt over that thigh is nearer than the table has it, by so much (m). */
++const LIMPS = { opens: 3, closes: 8, out: 0.05, skirt: 0.01 } as const;
+ const follow = (from: number, to: number, up: number, down: number): number => Math.max(from - down, Math.min(from + up, to));
+ 
+ /** Hangs an arm by the body, as far as it hangs and `w` of the way. */
+@@ -218,13 +223,13 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
    let [out, inward] = [shown.out[side], shown.back[side]];
    for (let k = shown.fresh ? FIRST_STEPS : 1; k > 0; k--) {
      // Out as far as it needs with the forearm straight on, then the forearm in as far as it may.
 -    out = Math.min(MOST_OUT, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
-+    out = Math.min(T.M, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
++    out = Math.min(MOST_OUT + LIMPS.out * s.limp, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
      inward = Math.min(MOST_BACK, Math.max(0, inward - lacking(s, out, inward, 0, HAND_SPOTS + 1, true)));
    }
-+  if ((globalThis as any).DBG) {
-+    let [o, n] = [out, inward];
-+    for (let k = 0; k < 15; k++) { o = Math.min(T.M, Math.max(LEAST_OUT, o + lacking(s, o, 0, 0, points.length, false))); n = Math.min(MOST_BACK, Math.max(0, n - lacking(s, o, n, 0, HAND_SPOTS + 1, true))); }
-+    let [b, bi] = [-9, -1];
-+    for (let i = 0; i < points.length; i++) { const l = lacking({ ...s, bag: false }, o, 0, i, i + 1, false); if (l > b) [b, bi] = [l, i]; }
-+    (globalThis as any).DBG.push([side, Math.round(o * 57.3), Math.round(n * 57.3), bi, Math.round(shown.out[side] * 57.3), Math.round(shown.back[side] * 57.3), Math.round(h * 100), Math.round(2 * Math.acos(Math.min(1, shown.turn[side].w)) * 57.3), Math.round(2 * Math.acos(Math.min(1, shown.fold[side].w)) * 57.3), Math.round(s.folds * 1000)]);
-+  }
    if (!shown.fresh) {
-     // Running, the legs come round before the arm would be back.
+-    // Running, the legs come round before the arm would be back.
 -    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over)) * (s.bag ? LADEN : 1);
 -    out = follow(shown.out[side], out, dt * OPENS, slack * CLOSES);
-+    const slack = T.C * dt * (1 - T.S * eased((speed - RUNS.from) / RUNS.over)) * (s.bag ? LADEN : 1);
-+    out = follow(shown.out[side], out, dt * OPENS * T.O, slack * CLOSES);
++    // Sprinting, the legs come round before the arm would be back.
++    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over) * (1 - eased(rig.jog ?? 0))) * (s.bag ? LADEN : 1);
++    out = follow(shown.out[side], out, dt * OPENS * (1 + (LIMPS.opens - 1) * s.limp), slack * CLOSES * (1 + (LIMPS.closes - 1) * s.limp));
      inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
    }
    [shown.out[side], shown.back[side]] = [out, inward];
-@@ -349,7 +362,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+@@ -349,22 +354,24 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
    const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
    readBody(rig, room, size, hipY);
    const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
 -  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING);
-+  const off = ROOM.hand + T.H + (skirt ? 0 : ROOM.legs) + T.W * ROOM.walk * Math.min(1, speed / STANDING);
    // A runner's forearm goes past the clothes, it does not lie on them.
    const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
    const still = Math.max(0, 1 - speed / STANDING);
-@@ -358,13 +371,20 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+   let shown = states.get(rig);
+   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
    shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
++  const limp = limpOf(rig.hurt ?? 0) * (1 - shown.still);
++  const jog = eased(rig.jog ?? 0);
++  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - limp) * (1 - jog) + ROOM.jog * jog;
    for (const side of [0, 1] as const) {
      shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
 -    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
-+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: T.Fo * foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - limp) - (side === 0 ? LIMPS.skirt * room.flare * limp : 0), off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
      shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
      const rests = shown.rests[side] * shown.free[side];
 -    const free = shown.free[side] - rests;
@@ -68,114 +82,121 @@ index 370d23f60..38d161f37 100644
      if (rests > 0) restArm(s, shown, rests, size, dt);
 +    // On its way to the thigh it goes round it, not through.
 +    clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
-+    if ((globalThis as any).DBG2) {
-+      readArm(s); placeSpots(s, points);
-+      let [m, mi, kind] = [9, 0, 0];
-+      for (let i = 0; i < HAND_SPOTS; i++) { const p = points[i]!; const g = -lackAt(s, p.x, p.y, p.z, thickOf(room, i)); if (g < m) [m, mi, kind] = [g, i, (globalThis as any).KIND]; }
-+      const p = points[mi]!;
-+      (globalThis as any).DBG2.push([side, Math.round(m * 1000), mi, kind, Math.round(p.x * 1000 * s.sign), Math.round(p.y * 1000), Math.round(p.z * 1000)]);
-+    }
    }
    shown.fresh = false;
  };
 diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
-index 0d0045082..25263977f 100644
+index 0d0045082..a60429d96 100644
 --- a/packages/engine/src/renderer/arm-room.ts
 +++ b/packages/engine/src/renderer/arm-room.ts
-@@ -24,7 +24,8 @@ export interface ArmsOut {
- type Gait = "walk" | "run";
- 
- /** The free arm's swing at `swing` of the stride (ahead: positive), `run` 0 walking .. 1 at a full run: the shoulder and the elbow about x. */
--export const freeArm = (swing: number, run: number): { armX: number; elbowX: number } => ({
-+export const T = { B: 0.4, A: 0.35, E: 1.0, F: 0.2, S: 0.7, Y: 0, W: 1, C: 1, Fo: 1, O: 1, on: 1, D: 0, G: 0, H: 0, M: 0.4 };
-+export const freeArm = (swing: number, run: number, jog = 0): { armX: number; elbowX: number } => (jog ? { armX: T.B - swing * T.A, elbowX: -T.E - swing * T.F } : {
-   // Walking arms swing loose; running arms pump, bent at the elbow.
-   armX: -swing * (0.6 + 0.5 * run),
+@@ -30,6 +30,13 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
    elbowX: -0.18 - Math.max(0, swing) * 0.4 * (1 - run) - 1.25 * run,
-diff --git a/packages/engine/src/renderer/body-now.ts b/packages/engine/src/renderer/body-now.ts
-index 9e1511c57..0fba21890 100644
---- a/packages/engine/src/renderer/body-now.ts
-+++ b/packages/engine/src/renderer/body-now.ts
-@@ -195,7 +195,7 @@ const byCloth = (side: 0 | 1, x: number, y: number, z: number): number => {
-   let other: number;
-   if (skirted) {
-     d = bySkirt(leg, x, y, z, t, false, away);
--    if (t === 1) return d;
-+    if (t === 1) { (globalThis as any).KIND = 0; return d; }
-     // Lifted knees take the cloth up over the hips.
-     other = bySkirt(leg, x, y, z, 1, true, spare);
-   } else {
-@@ -204,6 +204,7 @@ const byCloth = (side: 0 | 1, x: number, y: number, z: number): number => {
-     if (room.flare > 0.5) return d;
-     other = byTurn(leg.thigh, leg.hipX, x, y, z, 1, true, spare);
-   }
-+  (globalThis as any).KIND = other < d ? 2 : 1;
-   if (other < d) away.set(spare);
-   return Math.min(d, other);
- };
-@@ -221,6 +222,7 @@ const byThigh = (leg: Leg, x: number, y: number, z: number, best: number): numbe
-   into(leg.thigh, x - leg.hipX, hipY - y, z, at);
-   const d = offLimb(THIGH_TOP, THIGH_END, leg.long);
-   if (d >= best) return best;
-+  (globalThis as any).KIND = 3;
-   backOut(leg.thigh, at, away);
-   return d;
- };
+ });
+ 
++/** Speeds (m/s) between which a walk goes over into a jog, as the legs' clips do (`clips/leg-pose.ts`), and a jog into the sprint. */
++const JOGS = { from: 2, full: 3, to: 4.5, gone: 5.5 } as const;
++/** How much of a jog a step at `speed` is, 0..1. */
++export const jogOf = (speed: number): number => Math.max(0, Math.min(1, (speed - JOGS.from) / (JOGS.full - JOGS.from), (JOGS.gone - speed) / (JOGS.gone - JOGS.to)));
++/** A jog's arm at `swing` of the stride: the upper arm held back and the elbow bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). */
++export const jogArm = (swing: number): { armX: number; elbowX: number } => ({ armX: 0.7 - swing * 0.35, elbowX: -1.3 });
++
+ /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
+ export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
+ 
 diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
-index afaa97c34..2bf74f3e8 100644
+index afaa97c34..2ac54df09 100644
 --- a/packages/engine/src/renderer/character-animation.ts
 +++ b/packages/engine/src/renderer/character-animation.ts
 @@ -1,6 +1,6 @@
  import { MELEE_KNOCKDOWN } from "@seki/core";
  import { outBy } from "./arm-out";
 -import { armLean, freeArm } from "./arm-room";
-+import { armLean, freeArm, T } from "./arm-room";
++import { armLean, freeArm, jogArm, jogOf } from "./arm-room";
  import type { CharacterRig, Swing } from "./character-rig";
  import { nextBlow, noteStagger } from "./fight-notes";
  import { closeHand, easeHands } from "./finger-pose";
-@@ -243,17 +243,19 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
+@@ -188,6 +188,8 @@ interface Gait {
+   readonly c: number;
+   /** 0 walking .. 1 sprinting. */
+   readonly run: number;
++  /** 0 not jogging .. 1 the arms a jogger's. */
++  readonly jog: number;
+   readonly lean: number;
+   readonly thigh: number;
+   readonly knee: number;
+@@ -196,11 +198,16 @@ interface Gait {
+   readonly swing: number;
+ }
+ 
++/** How fast the arms go over into a jog's and out of them (per second): the speed is there within a frame. */
++const JOG_EASE = 5;
++
+ /** Advances the stride phase and works out the gait at `speed`. */
+ const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): Gait => {
+   const c = smooth(Math.min(1, Math.max(0, Math.max(crouch, rig.landing * LANDING_DIP))));
+   // 0 walking .. 1 sprinting: longer stride, forward lean, pumping arms, a flight phase.
+   const run = smooth(Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)))) * (1 - c);
++  const jogs = jogOf(speed) * (1 - c);
++  rig.jog = Math.max((rig.jog ?? jogs) - dt * JOG_EASE, Math.min((rig.jog ?? jogs) + dt * JOG_EASE, jogs));
+   const lean = CROUCH_LEAN * c + RUN_LEAN * run;
+   const thigh = CROUCH_THIGH * c;
+   const knee = CROUCH_KNEE * c;
+@@ -208,7 +215,7 @@ const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): G
+   rig.phase += dt * (4 + speed * 1.9) * (amount > 0.05 ? 1 : 0);
+   // Shorter steps for an older figure (ADR-0076 decision 7).
+   const swing = Math.sin(rig.phase) * (WALK_SWING + RUN_SWING * run) * amount * (1 - (1 - CROUCH_STRIDE) * c) * (rig.pace ?? 1);
+-  return { c, run, lean, thigh, knee, amount, swing };
++  return { c, run, jog: smooth(rig.jog), lean, thigh, knee, amount, swing };
+ };
+ 
+ /** Knee of a leg at stride phase `phase` (its thigh swings forward while cos(phase) < 0). */
+@@ -243,7 +250,14 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
    (side === 0 ? rig.armL : rig.armR).rotation.y += outBy(side, -RUN_IN * Math.max(0, swing) ** 2 * run * w);
  };
  
-+export const J = { on: 0 };
- const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
+-const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
++/** Takes an arm posed as `freeArm` over into a jog's, `w` of the way. */
++const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
++  const [from, to] = [freeArm(swing, run), jogArm(swing)];
++  (side === 0 ? rig.armL : rig.armR).rotation.x += (to.armX - from.armX) * w;
++  (side === 0 ? rig.elbowL : rig.elbowR).rotation.x += (to.elbowX - from.elbowX) * w;
++};
++
++const poseArms = (rig: CharacterRig, { swing, run, jog, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
    relaxHands(rig, run);
    if (rig.leftHold) {
      rig.armL.rotation.x = rig.leftHold[0];
-     rig.elbowL.rotation.x = rig.leftHold[1];
-   } else {
--    const { armX, elbowX } = freeArm(swing, run);
-+    const { armX, elbowX } = freeArm(swing, run, J.on);
-     rig.armL.rotation.x = armX;
-     rig.elbowL.rotation.x = elbowX;
-   }
-   const out = armLean(rig, run);
-+  if (J.on) { rig.armL.rotation.y += T.Y; rig.armR.rotation.y -= T.Y; }
-   rig.armL.rotation.z = outBy(0, out);
-   if (rig.aiming && rig.melee) poseMeleeArms(rig, swing, dt, run, combat.guard ?? 0);
-   else if (rig.aiming) {
-@@ -262,7 +264,7 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
-     if (rig.swing) hurryReload(rig, dt);
-     poseWeaponArms(rig, swing, amount, dt, run, combat.aim ?? 0);
-   } else {
--    const { armX, elbowX } = freeArm(-swing, run);
-+    const { armX, elbowX } = freeArm(-swing, run, J.on);
-     rig.armR.rotation.x = armX;
-     rig.armR.rotation.z = outBy(1, out);
+@@ -268,10 +282,14 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
      rig.elbowR.rotation.x = elbowX;
-diff --git a/packages/engine/src/renderer/clips/hurt-move.ts b/packages/engine/src/renderer/clips/hurt-move.ts
-index 9d6ae7905..e3a8cd544 100644
---- a/packages/engine/src/renderer/clips/hurt-move.ts
-+++ b/packages/engine/src/renderer/clips/hurt-move.ts
-@@ -114,7 +114,7 @@ export const layHurtMove = (rig: CharacterRig, move: number, speed: number, free
-   const before = rotationOf(rig.body).clone();
-   const head = leanLess(Quaternion.Inverse(full).multiply(f.chest).multiply(f.head), k, before);
-   const thighs = [rig.legL, rig.legR].map((t) => rotationOf(t).clone());
--  const x = layPose(rig, { ...f, chest: bend, head, arms: hold.arms, fingers: hold.fingers }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
-+  const x = layPose(rig, { ...f, chest: bend, head, arms: (globalThis as any).HOLD ? [...(globalThis as any).HOLD, ...hold.arms.slice(9)] : hold.arms, fingers: hold.fingers }, w, [free[0], 0], false, { legs: false, hips: "height", depth: 0 });
-   const back = Quaternion.Inverse(rotationOf(rig.body)).multiply(before);
-   [rig.legL, rig.legR].forEach((t, i) => setRotation(t, back.multiply(thighs[i]!)));
-   return x;
+   }
+   // The arm swings against the leg of its side; one that holds something stays with it.
+-  if (run > 0) {
+-    if (!rig.leftHold) swingIn(rig, 0, swing, run, rig.aiming ? 1 - rig.drawn * (rig.melee || rig.grip ? 1 : smooth(rig.aim)) : 1);
++  if (run > 0 || jog > 0) {
++    const left = rig.leftHold ? 0 : rig.aiming ? 1 - rig.drawn * (rig.melee || rig.grip ? 1 : smooth(rig.aim)) : 1;
+     // Not on its way to the holster, which is beside the hip.
+-    swingIn(rig, 1, -swing, run, rig.aiming ? Math.max(0, 1 - 3 * rig.drawn) : 1);
++    const right = rig.aiming ? Math.max(0, 1 - 3 * rig.drawn) : 1;
++    swingIn(rig, 0, swing, run, left);
++    swingIn(rig, 1, -swing, run, right);
++    jogIn(rig, 0, swing, run, jog * left);
++    jogIn(rig, 1, -swing, run, jog * right);
+   }
+   // Arms hang and aim in world terms, so the lean is taken out of them too.
+   rig.armL.rotation.x -= lean;
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index 8f4ae537b..2988e569d 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -38,6 +38,8 @@ export interface CharacterRig {
+   masculine?: boolean;
+   /** How hurt it is, 0..1, eased from the transform's `hurt` (ADR-0090 point 14): the injured walk and stance. */
+   hurt?: number;
++  /** How far its arms are a jogger's, 0..1, eased (`character-animation.ts`). */
++  jog?: number;
+   /** Carries a pistol: holster at the right hip, drawn into the right hand. */
+   readonly aiming: boolean;
+   /** Pistol in the hand and in the holster; the one not in use is scaled to zero. */
 diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
 index cbcdbfc2b..852fef0a6 100644
 --- a/packages/engine/test/arm-rest.test.ts
