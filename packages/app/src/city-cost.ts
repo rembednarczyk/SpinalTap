@@ -227,8 +227,12 @@ const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, betwe
   const t = translatorOf(host);
   const text = (): string => {
     const now = performance.now();
-    // The answers first: a phone on its side shows a dozen lines, and one picture of the screen has them all.
-    if (run.phase === "done") return [t("cityCost.done"), ...verdictRows(windows, t), ...savingRows(windows, t), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+    // The answers first, what holds the frame and what could go before the pacer's: a phone on its side shows eleven lines,
+    // and one picture of the screen has them.
+    if (run.phase === "done") {
+      const verdict = verdictRows(windows, t);
+      return [t("cityCost.done"), ...verdict.slice(-1), ...savingRows(windows, t), ...verdict.slice(0, -1), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+    }
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };

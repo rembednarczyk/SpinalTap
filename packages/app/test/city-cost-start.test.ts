@@ -131,9 +131,9 @@ describe("the run of the card on the page", () => {
       "Ogranicznik nie blokuje klatki: wstrzymał rysunek 150 razy na 100 klatek (3 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.6); odświeżenia bez rysunku biorą 5.9 ms procesora na klatkę, z pytaniem na początku 1.4 ms",
       "Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 16.0, połowa pikseli zmienia ją o 0.0 ms, a karta zajmuje od 40.0 do 48.0 ms.",
     ]);
-    // The screen ends with the same answers at its top, where a phone on its side shows them.
+    // The screen ends with the same answers at its top, where a phone on its side shows them, the pacer's last.
     const shown = document.querySelector('[data-testid="city-cost"] pre')!.textContent!.split("\n");
-    expect(shown.slice(0, 6)).toEqual(["Gotowe: skopiuj wynik", ...line.slice(-4), "baza: 40.0"]);
+    expect(shown.slice(0, 6)).toEqual(["Gotowe: skopiuj wynik", ...line.slice(-3), line.at(-4), "baza: 40.0"]);
   });
 
   it("starts on the Rynek's spot, and with `,ulica` at the start of the perf scene of Krakowskie Przedmieście, looking along it", async () => {
