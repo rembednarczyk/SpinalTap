@@ -1,5 +1,7 @@
 import type { SheetSpec } from "./sheet-file";
-import type { Bones } from "./sheet-net";
+
+/** Bones as 12 numbers each: three columns of the turn, then the place. */
+type Bones = Float64Array;
 
 /**
  * The legs a loose sheet lies on (ADR-0132 E3f): a cone about each thigh and shin, as thick as the trousers there, and thinner over the bone when it is bent.

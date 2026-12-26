@@ -36,9 +36,6 @@ const APART = 3;
 /** How many steps a picture of `dt` seconds takes. */
 export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.ceil(dt / STEP - 1e-6)));
 
-/** Bones as 12 numbers each: three columns of the turn, then the place. */
-export type Bones = Float64Array;
-
 /**
  * The way of the bones, and of the points the figure holds, from the last picture kept to this one. Between the two they go in a curve that
  * comes from the picture before: on a straight line the steps of a slow picture cut the corners of a running leg.
