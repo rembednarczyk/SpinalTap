@@ -361,7 +361,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const at = (x: number, y: number, more: Partial<PaneCode> = {}) => seen({ ...HOME, ...more }, [x, y], { eye: [x, y, 3] }).map((c, k) => c / WALL[k]!);
     // The wall's steel by the lilac's own three shares: more blue and red, less green.
     const lilac = (times: number) => [1.12, 0.96, 1.22].map((c) => c * times);
-    const [ROUND, SILL] = [lilac(2), lilac(2.7)];
+    const [ROUND, SILL] = [lilac(1.8), lilac(2.45)];
     for (const s of [-1, 1]) {
       expect(far(at(s * 0.75, 0.9), ROUND)).toBeLessThan(0.01);
       expect(far(at(s * 0.715, 0.9), ROUND)).toBeLessThan(0.1);
@@ -389,7 +389,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
   it("keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac", () => {
     const at = (more: Partial<PaneCode>, q: [number, number]) => seen({ ...HOME, lit: false, room: "shaft", ...more }, q, { eye: [...q, 3], night: 0 }).map((c, k) => c / WALL[k]!);
     const noon = (times: number) => [1.06, 0.98, 1.11].map((c) => c * times * 0.75);
-    expect(far(at({}, [0.75, 0.9]), noon(2))).toBeLessThan(0.01);
+    expect(far(at({}, [0.75, 0.9]), noon(1.8))).toBeLessThan(0.01);
     expect(far(at({ bars: 1 }, [0, 0.8]), noon(1.5))).toBeLessThan(0.01);
   });
 
@@ -466,10 +466,12 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     // The clinic's own six metres. Its upright panes end 1.7 m up; the row over them leans in 0.13 m by its head, 0.94 m higher: rails and lead of three centimetres round each.
     const [foot, head, lean] = [1.73, 2.61, 0.133];
     const slopes = [-0.5, 0, 0.4, 0.9];
-    for (const up of slopes) for (const aside of [-0.4, 0, 0.4]) {
+    // And from fifty degrees aside, a little from above: the roof past the gable.
+    const looks = [...slopes.flatMap((up) => [-0.4, 0, 0.4].map((aside) => [up, aside] as const)), [-0.2, -1.2], [-0.2, 1.2]] as const;
+    for (const [up, aside] of looks) {
       const name = `${up} ${aside}`;
       // Up through the middle of the first one: as high as it is wide, nothing of the ball is missing.
-      const column = Array.from({ length: 41 }, (_, i) => 1.5 + i * 0.03).filter((y) => glare([0.5 - 0.3 * aside, y], { aside, up }));
+      const column = Array.from({ length: 41 }, (_, i) => 1.5 + i * 0.03).filter((y) => glare([0.5 - 0.2 * aside, y], { aside, up }));
       expect(column.length * 0.03, name).toBeGreaterThan(0.32);
       expect(column.length * 0.03, name).toBeLessThan(0.44);
       expect(column[0]!, name).toBeGreaterThan(foot);
@@ -481,13 +483,13 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
         for (const rib of [0, 1, 2, 3, 4, 5, 6]) expect(a > rib + 0.05 || b < rib - 0.05, `${name} ${a} ${b}`).toBe(true);
       }
     }
-    // Behind the middle of every other pane, 0.3 m in: from 22 degrees aside so much further along.
+    // Behind the middle of every other pane, 0.2 m in: from 22 degrees aside so much further along.
     const mids = (aside: number) => globe(6, 2.3, { aside, by: 0.02 }).map(([a, b]) => (a + b) / 2);
     mids(0).forEach((x, i) => expect(x).toBeCloseTo(1 / 2 + 2 * i, 1));
-    mids(0.4).forEach((x, i) => expect(mids(0)[i]! - x).toBeCloseTo(0.12, 1.7));
+    mids(0.4).forEach((x, i) => expect(mids(0)[i]! - x).toBeCloseTo(0.08, 1.7));
     // A pane further in than they hang does not show them again; one just before them does.
-    expect(globe(6, 2.3, { z0: 0.31 })).toEqual([]);
-    expect(globe(6, 2.3, { z0: 0.29 })).toHaveLength(3);
+    expect(globe(6, 2.3, { z0: 0.21 })).toEqual([]);
+    expect(globe(6, 2.3, { z0: 0.19 })).toHaveLength(3);
     for (const wide of [2.4, 3, 3.4, 3.5, 4.6, 5.4, 5.7, 5.8, 6.2, 7.3, 8.1, 9]) {
       const runs = globe(wide, 2.3);
       expect(runs.length, `${wide}`).toBe(Math.max(1, Math.round(wide / 2.3)));
@@ -573,7 +575,8 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
 
   it("puts nothing before those who tend a greenhouse but its beds, wherever one looks from, and turns the second one to the first", () => {
     const light = [1, 0.8, 0.5];
-    let [seen2, green] = [[0, 0], 0];
+    const seen2 = [0, 0];
+    let green = 0;
     for (const k of [0, 1]) for (let a = -4; a <= 4; a++) for (const slope of [0, 0.4]) for (let i = 0; i < 7; i++) for (const y of [1.15, 1.45, 1.75]) {
       // Through the middle of the body and of the face, whichever way the ray goes in.
       const z = PANE_LOOK.gardeners[k ? 3 : 1];
@@ -680,7 +683,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect([SUPER_MARK - 0.05 > 0.75, SUPER_MARK + 0.05 < DRESS_FLAG.solid]).toEqual([true, true]);
     // The steel round a pane has it as well.
     const { meta, alpha } = paneMeta(HOME);
-    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma(strong([0.33, 0.36, 0.43]).map((c, k) => c * [1.12, 0.96, 1.22][k]!)) * 0.36 * 2, 2);
+    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma(strong([0.33, 0.36, 0.43]).map((c, k) => c * [1.12, 0.96, 1.22][k]!)) * 0.36 * 1.8, 2);
   });
 
   it("is no landmark to the dusk, whose number is under its own: what is round it keeps no light of the day's look", () => {
@@ -692,7 +695,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(text.indexOf("if (isPane(vUV2)) kept = 0.0;")).toBeGreaterThan(text.indexOf("float kept = duskMonument(vUV2);"));
     // A wall of the same steel that is a landmark's keeps its light: brighter than the pane's surround by far, for all its band.
     expect(glsl.call("isPane", [[...meta]]).value).toBe(true);
-    expect(round).toBeLessThan(luma(PANE_LOOK.steel) * 1.4 * 2 * 1.05);
+    expect(round).toBeLessThan(luma(PANE_LOOK.steel) * 1.4 * 1.8 * 1.05);
   });
 
   it("stands high over the street whatever its own height says: its surround takes no more of the street's lamps by its foot than by its head", () => {

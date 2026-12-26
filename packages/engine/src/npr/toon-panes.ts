@@ -80,7 +80,7 @@ export const PANE_LOOK = {
   rail: [0.95, 0.24],
   fence: [0.9, 0.56],
   /** The surround of an opening: how wide it is at most, its share of a small pane's half, its light and its sill's over the steel's: about twice the wall's light. */
-  band: [0.1, 0.16, 2, 2.7],
+  band: [0.1, 0.16, 1.8, 2.45],
   /** The cold lilac of a surround and of the bars before a dark room, over the steel's own colour; how light those bars are, and before a lit room. */
   lilac: [1.12, 0.96, 1.22],
   bars: [1.5, 0.55],
@@ -94,8 +94,8 @@ export const PANE_LOOK = {
   glint: [0.5, 3],
   /** How many of the places in each of a greenhouse's three rows have a plant: a quarter of its panes show one. */
   plants: 0.1,
-  /** A greenhouse's round lamps: about how far apart in a row, how big, how high they hang, how far behind the glass: so near that between the pane's foot and its head each is whole from the street, from the roofs' height and from across. Its trough along the back: from and to, and how high the leaves over it reach (m). */
-  globes: [2.3, 0.19, 2.3, 0.3],
+  /** A greenhouse's round lamps: about how far apart in a row, how big, how high they hang, how far behind the glass: so near that each is whole in its pane from the street, from the roofs' height, from across and from the roof past the gable. Its trough along the back: from and to, and how high the leaves over it reach (m). */
+  globes: [2.3, 0.19, 2.3, 0.2],
   trough: [1.55, 1.85, 0.5],
   /** Its rows of beds: how far in the first is, how far apart they are (m). */
   rows: [0.55, 1.45],
@@ -272,8 +272,8 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
   // The light lies on the beds and dies up the vault.
   float up = clamp(at.y / size.y, 0.0, 1.0);
   vec3 col = hit.y > 2.5 ? dusk(light, 0.72) : mix(light * 1.04, dusk(light, 0.82), up);
-  // One rib along the back, faint: the vault's glass stays clear.
-  col *= 1.0 - 0.08 * cut(-0.03, -abs((hit.y > 1.5 ? hit.x : at.y) - 2.1), fine) * step(hit.y, 2.5);
+  // One rib along the back and one along the vault, faint: its glass stays clear. None on an end wall, where it ran aslant through the panes.
+  col *= 1.0 - 0.08 * cut(-0.03, -abs((hit.y > 1.5 ? hit.x : at.y) - 2.1), fine) * (hit.y > 0.5 && hit.y < 1.5 ? 0.0 : step(hit.y, 2.5));
   // Two panes to a lamp: the lamps hang in the middle of a pane, the back's ribs stand behind the glass's.
   float pitch = lampStep(size.x, ${f(L.globes[0])});
   if (hit.y < 1.5) {

@@ -390,9 +390,9 @@ describe("the rooms the panes are told", () => {
       const end = glass.filter((f) => !front.includes(f) && s * (f.pts[0]![0] - 4.65) > 0);
       expect(end.map((f) => told(f).lit)).toEqual([true, true, true, true]);
       near(end[2]!.colors[0]!, HONEY, 0.5);
-      near(end[0]!.colors[0]!, HONEY, 0.8);
+      near(end[0]!.colors[0]!, AMBER, 0.8);
       near(end[1]!.colors[0]!, CREAM, 0.8);
-      near(end[3]!.colors[0]!, HONEY, 0.8);
+      near(end[3]!.colors[0]!, AMBER, 0.8);
     }
   });
 
@@ -421,7 +421,7 @@ describe("the rooms the panes are told", () => {
       // What the shader makes of it: straight in at 0.45 of the arch's radius the spokes stand every thirty degrees, the glass between them.
       const seen = (deg: number, at = 0.45): number => {
         const [x, y] = [Math.cos((deg * Math.PI) / 180) * half * at, top - foot - half + Math.sin((deg * Math.PI) / 180) * half * at];
-        const c = glsl.call("superPane", [[x, y], [...f.opt.meta!], [...f.colors[0]!, f.opt.alpha!], [0.075, 0.075, 0.1], [0, 0, 1], [0, 0, 1], [1, 0, 0], 8, 1], { fogColor: [0.08, 0.11, 0.15] }).value as Rgb;
+        const c = glsl.call("superPane", [[x, y], [...f.opt.meta!], [...f.colors[0]!, f.opt.alpha!], [0.075, 0.075, 0.1], [0, 0, 1], [0, 0, 1], [1, 0, 0], 8, 1], { fogColor: [0.08, 0.11, 0.15] }).value as unknown as Rgb;
         return sum(c);
       };
       for (const deg of [30, 60, 90, 120, 150]) expect(seen(deg), `${deg}`).toBeLessThan(0.3);

@@ -1,5 +1,5 @@
 import { PANE_LOOK } from "../../../../npr/toon-panes";
-import { CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker, rgb } from "../colors";
+import { AMBER, CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker, rgb } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
 import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, litPane, sideOn } from "../glow";
 import { bracket, deck, railing } from "../parts";
@@ -102,9 +102,9 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
     const [X, half] = [u + s * 0.03, r * GABLE.wide];
     const [a, b, sill] = [c - half, c + half, v + 0.15 + PANE * 0.88];
     const gable: PaneLook = { ...inside(w0, FRONT, v, 0) };
-    litPane(fr, CONSERVATORY, arched((x, y) => [X, y, c - s * x], half, sill, sill + r * GABLE.up + half, ARC), L(HONEY, GABLE.glow), { ...gable, shape: "arch" });
+    litPane(fr, CONSERVATORY, arched((x, y) => [X, y, c - s * x], half, sill, sill + r * GABLE.up + half, ARC), L(AMBER, GABLE.glow), { ...gable, shape: "arch" });
     const k = (b - a) / 3;
-    [L(CREAM, GABLE.glow), L(HONEY, GABLE.middle), L(HONEY, GABLE.glow)].forEach((light, j) => litPane(fr, CONSERVATORY, sideOn(X, s, a + k * j + 0.05, a + k * (j + 1) - 0.05, v + 0.15, sill - 0.05), light, gable));
+    [L(CREAM, GABLE.glow), L(HONEY, GABLE.middle), L(AMBER, GABLE.glow)].forEach((light, j) => litPane(fr, CONSERVATORY, sideOn(X, s, a + k * j + 0.05, a + k * (j + 1) - 0.05, v + 0.15, sill - 0.05), light, gable));
   }
 };
 
