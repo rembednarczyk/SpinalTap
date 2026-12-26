@@ -29,7 +29,7 @@ if (which === "arena") {
       }
       if (!spot) return { start, spot, state: s.state() };
       const frame = async (view) => { if (view) s.view(...view); const f = s.frames(); const end = performance.now() + 60000; while (!(s.frames() > f && s.modelsLoading() === 0)) { if (performance.now() > end) throw new Error("klatka"); await new Promise((q) => requestAnimationFrame(q)); } };
-      window.__kadr = { fov: 2 * Math.atan((Math.tan(Math.PI / 8) * 9) / 16), przes: 0 };
+      window.__kadr = { fov: Math.PI / 6, przes: 0 };
       s.teleport(spot.x, spot.z, spot.yaw); s.step(1);
       for (let i = 0; i < 2; i++) await frame();
       const { yaw } = spot;
