@@ -5,9 +5,6 @@ import { boxOffView } from "../mapcity/frustum-box";
 /** The furniture's detailed blocks, 256 m each and drawn whole: neither the far ones nor the halos. */
 const BLOCK = /^props-(?!far-|halo)/;
 
-/** More rows of tiles than the city has. */
-const ROW = 4096;
-
 interface Tile {
   readonly min: Vector3;
   readonly max: Vector3;
@@ -20,15 +17,16 @@ interface Tile {
  * is as large as its triangles.
  */
 export const trianglesInView = (positions: ArrayLike<number>, indices: ArrayLike<number>, planes: readonly Plane[]): Uint32Array => {
-  const tiles = new Map<number, Tile>();
+  const tiles = new Map<string, Tile>();
   const of: Tile[] = [];
-  let [last, lastKey, shown] = [null as Tile | null, NaN, 0];
+  let [last, lastX, lastZ, shown] = [null as Tile | null, 0, 0, 0];
   const tileOf = (x: number, z: number): Tile => {
-    const key = Math.floor(x / DETAIL_TILE) * ROW + Math.floor(z / DETAIL_TILE);
+    const [tx, tz] = [Math.floor(x / DETAIL_TILE), Math.floor(z / DETAIL_TILE)];
     // The triangles of one piece come one after another.
-    if (last && key === lastKey) return last;
-    last = tiles.get(key) ?? { min: new Vector3(Infinity, Infinity, Infinity), max: new Vector3(-Infinity, -Infinity, -Infinity), shown: false };
-    tiles.set((lastKey = key), last);
+    if (last && tx === lastX && tz === lastZ) return last;
+    [lastX, lastZ] = [tx, tz];
+    last = tiles.get(`${tx}:${tz}`) ?? { min: new Vector3(Infinity, Infinity, Infinity), max: new Vector3(-Infinity, -Infinity, -Infinity), shown: false };
+    tiles.set(`${tx}:${tz}`, last);
     return last;
   };
   // Millions of them: nothing is made for a triangle.
