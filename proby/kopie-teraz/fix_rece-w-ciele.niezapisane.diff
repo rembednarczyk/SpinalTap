@@ -1,13 +1,13 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 539d681a6..0fe1ca0b2 100644
+index 539d681a6..74869ad1a 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
-@@ -293,7 +293,7 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
- };
- 
- /** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and goes back down with the cloth so fast (m a second). */
--const LIFT = { least: 0.05, most: 0.24, down: 0.15 } as const;
-+const LIFT = { least: 0.05, most: 0.24, down: 5 } as const;
- /** It goes down the thigh and back up it so fast (m a second), as the body bends over it. */
- const SLIDE = 1;
- /** How fast a hand goes to its thigh and off it at most (per second): a blow lets it go within a frame. */
+@@ -301,7 +301,7 @@ const RESTS = 6;
+ /** How much further off the thigh a hand resting on it (`at`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
+ const liftLacking = (s: Side, at: OnThigh, size: number): number => {
+   // On trousers the palm lies, a wide skirt is off the thigh and swings.
+-  const thick = s.room.flare < 0.5 ? 0 : HAND_THICK;
++  const thick = s.room.flare < 0.5 ? HAND_THICK : HAND_THICK;
+   let most = -Infinity;
+   for (const spot of s.hand) {
+     const p = spotOnThigh(at, s.side, spot, size, tip);
