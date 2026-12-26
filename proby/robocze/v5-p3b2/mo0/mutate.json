@@ -1,0 +1,233 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v5-p3b2/mut0.json",
+ "ref": "HEAD",
+ "sha": "66eec829be3a3bf465c9794387743692103c7f71",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "sala 1.6",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "sala 1.68",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told hang one row of lamps behind all the panes of a hall: as many through each, each in one place of the wall, on all nine houses: AssertionError: expected 0.36000000000000004 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "lampa wys 2.15",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) hangs a greenhouse's round lamps whole: from the street, from the roofs' height and from across, none cut by a rib, an end wall or the row's own rails: AssertionError: expected [] to have a length of 3 but got +0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "lampa wys 2.45",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) hangs a greenhouse's round lamps whole: from the street, from the roofs' height and from across, none cut by a rib, an end wall or the row's own rails: AssertionError: -0.5 -0.4: expected 0.3 to be greater than 0.32",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) puts a greenhouse's lamps out by day: balls of white glass no lighter than its light: AssertionError: expected 0.3268005133617021 to be greater than 0.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "lampa gleb 0.35",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) hangs a greenhouse's round lamps whole: from the street, from the roofs' height and from across, none cut by a rib, an end wall or the row's own rails: AssertionError: -0.2 -1.2: expected 0.09 to be greater than 0.32"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "lampy przesuniete",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) hangs a greenhouse's round lamps whole: from the street, from the roofs' height and from across, none cut by a rib, an end wall or the row's own rails: AssertionError: -0.5 -0.4: expected 0 to be greater than 0.32",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) puts a greenhouse's lamps out by day: balls of white glass no lighter than its light: AssertionError: expected 0.3268005133617021 to be greater than 0.9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "lampa mimo sciany",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "blizsza osoba z gornej szyby",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "dzien i noc liliowego zamienione",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has a surround ten centimetres wide in a cold lilac, lighter than its wall, over a sill lighter still, a line round the hole and round the surround: AssertionError: expected 0.1980000000000004 to be less than 0.01",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) draws the frame and the bars of a dark pane twice as light as a lit one's, in the surround's lilac, so an empty window reads: AssertionError: expected 0.16500000000000026 to be less than 0.01",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac: AssertionError: expected 0.14849999999999985 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "opaska 1.6",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has a surround ten centimetres wide in a cold lilac, lighter than its wall, over a sill lighter still, a line round the hole and round the surround: AssertionError: expected 0.24400000000000022 to be less than 0.01",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac: AssertionError: expected 0.16650000000000031 to be less than 0.01",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) gives a superstructure a light of its own at night: its front the most, a side less, an underside the least, and none by day: AssertionError: expected 0.21482098905599997 to be close to 0.241673612688, received difference is 0.026852623632000028, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

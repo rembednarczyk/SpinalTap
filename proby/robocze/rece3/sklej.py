@@ -20,7 +20,7 @@ for t,n in (('RANNY\nstoi','ranny-stoi'),('RANNY\nidzie','ranny'),('SIAD','siad'
     r+=[(t+'\ndziś (main)',(N['dzis3'] if n=='ranny-stoi' else K+'dzis/')+n+'.png',0),(t+'\npo',N['po']+n+'.png',1)]
 sheet('ranny-siad-palenie.png',r,A)
 r=[]
-for t,n,p in (('OGŁUSZENIE','ogluszenie',K+'po/'),('SKOK','skok',N['po']),('SPRINT\nprzód','sprint',K+'po/')):
+for t,n,p in (('OGŁUSZENIE','ogluszenie',K+'po/'),('SKOK','skok',K+'po/'),('SPRINT\nprzód','sprint',K+'po/')):
     r+=[(t+'\ndziś (main)',D(n),0),(t+'\npo',p+n+'.png',1)]
 sheet('ogluszenie-skok-sprint.png',r,A)
 r=[]
