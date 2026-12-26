@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap/.claude/worktrees/arena
+node_modules/.bin/tsc --noEmit -p packages/app && node_modules/.bin/eslint packages/app/src packages/app/test/world-calls-session.test.ts packages/app/test/fixtures/world-calls.ts packages/app/test/boot*.ts && NO_COLOR=1 node_modules/.bin/vitest run packages/app/test/world-calls-session.test.ts packages/app/test/session-order.test.ts packages/app/test/m2-schedules.test.ts packages/app/test/boot $2 2>&1 | grep -E "×|Tests |rror"
+TAG=$1 node_modules/.bin/vitest run --config /tmp/claude-0/s/999399459739/scratchpad/arena-probe/d.config.ts 2>&1 | grep -E "rror"; tail -1 /tmp/claude-0/s/999399459739/scratchpad/arena-probe/dump.txt | cut -c1-90

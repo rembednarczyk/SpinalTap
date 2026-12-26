@@ -1,0 +1,79 @@
+diff --git a/packages/app/src/controllers/hud-sync.ts b/packages/app/src/controllers/hud-sync.ts
+index a493844f5..6d1799eda 100644
+--- a/packages/app/src/controllers/hud-sync.ts
++++ b/packages/app/src/controllers/hud-sync.ts
+@@ -1,6 +1,7 @@
+ import { FaraHoloSync } from "../presenters/fara-holo";
++import { TimeOfDaySync } from "../presenters/time-of-day";
+ import { W3MissionSync } from "../presenters/w3-mission";
+-import { ABILITY_CATALOG, type DomainState, type AudioPort, type ImplantGrades, type RenderPort, dayOf, dayPhase, daylight, formatClock, loadoutAbility, secondOfDay, stackRoom, workingCyberware } from "@seki/core";
++import { ABILITY_CATALOG, type DomainState, type AudioPort, type ImplantGrades, type RenderPort, dayOf, dayPhase, formatClock, loadoutAbility, stackRoom, workingCyberware } from "@seki/core";
+ import { DISTRICTS, type DistrictId, type Entity, SIM_HZ, type Simulation, contractSiteSpot, ground, interiorAt } from "@seki/sim";
+ import { type AbilityVm, type ContractIntents, type LootVm, type PanelsUiState, type Screen, type TradeVm, type UiStore, patchUi } from "@seki/ui";
+ import { createStatsCache } from "../character-view";
+@@ -26,8 +27,6 @@ const NO_GRADES: ImplantGrades = {};
+ const SPREAD_STEP = 0.002;
+ /** A point in no interior, for a frame without the player (on the metro). */
+ const NOWHERE = { x: 0, y: -1000, z: 0 } as const;
+-/** Daylight reaches the renderer in steps of 1/64. */
+-const DAYLIGHT_STEPS = 64;
+ 
+ /** The player's current field of view as a share of the hip one: 1 + (zoom - 1) * aim (ADR-0019). */
+ const aimZoomOf = (player: Entity | undefined): number => {
+@@ -96,8 +95,7 @@ export class HudSync implements ContractIntents {
+   private framing = false;
+   /** Last district the player was seen in; a change raises a toast. */
+   private district: DistrictId | null = null;
+-  /** Daylight level last sent to the renderer; null after the views were cleared. */
+-  private daylightSent: number | null = null;
++  private readonly timeOfDay: TimeOfDaySync;
+   /** W-3's line by the job (ADR-0082 stage 3): its beacons and screens. */
+   private readonly w3Mission: W3MissionSync;
+   private readonly faraHolo: FaraHoloSync;
+@@ -108,6 +106,7 @@ export class HudSync implements ContractIntents {
+     // and no level is shown, instead of a height read over the tile's chunks, which fails once the tile left.
+     this.minimap = createMinimapTracker((x, z) => (tiles && !tiles.holds({ x, z }) ? Number.NaN : ground(x, z).y));
+     this.crimes = createCrimeMarkers(tiles ? (at) => tiles.holds(at) : undefined);
++    this.timeOfDay = new TimeOfDaySync(deps.render);
+     this.w3Mission = new W3MissionSync(deps.render, deps.audio);
+     this.faraHolo = new FaraHoloSync(deps.render);
+   }
+@@ -127,7 +126,7 @@ export class HudSync implements ContractIntents {
+ 
+   /** A new game or a load: the views were cleared and the district is the new one's. The waves and the GPS start over before it, on their own (`SESSION_PARTS`). */
+   reset(next: Simulation): void {
+-    this.daylightSent = null;
++    this.timeOfDay.reset();
+     this.w3Mission.reset();
+     this.faraHolo.reset();
+     this.district = next.district;
+@@ -140,8 +139,8 @@ export class HudSync implements ContractIntents {
+ 
+   /** The render-time part: time of day, the district name, then the store push. */
+   frame(): void {
+-    this.syncTimeOfDay();
+     const sim = this.deps.sim();
++    this.timeOfDay.frame(sim.clock);
+     this.w3Mission.frame(sim.domain, sim.tick, sim.player()?.position ?? null);
+     this.faraHolo.frame(sim.domain);
+     this.announceDistrict();
+@@ -260,19 +259,6 @@ export class HudSync implements ContractIntents {
+     return next;
+   }
+ 
+-  /**
+-   * Time of day reaches the renderer as world state (ADR-0017): a time-of-day effect whenever
+-   * the light level moves a step of 1/64, which is every ~2 game minutes at dawn and dusk and
+-   * never during the night or the day.
+-   */
+-  private syncTimeOfDay(): void {
+-    const clock = this.deps.sim().clock;
+-    const level = Math.round(daylight(clock) * DAYLIGHT_STEPS) / DAYLIGHT_STEPS;
+-    if (level === this.daylightSent) return;
+-    this.daylightSent = level;
+-    this.deps.render.playEffect({ kind: "time-of-day", daylight: level, hour: secondOfDay(clock) / 3600 });
+-  }
+-
+   /** Names the district when the player crosses into another one (streaming itself is silent). */
+   private announceDistrict(): void {
+     const next = this.deps.sim().district;

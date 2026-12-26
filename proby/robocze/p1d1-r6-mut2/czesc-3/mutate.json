@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0ca3dbaceaa81de3e3f8279feabedec9a440a5de",
+ "baseline": {
+  "files": 2,
+  "tests": 19,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "listwa od ściany bez okien tuż niżej",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of a wall without windows and of a trim are in the seed's bin, on a monument too, and all but the paint read the same seed: AssertionError: 0: expected [ true, true, false, false, …(2) ] to deeply equal [ Array(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "8199b24e80100554"
+  },
+  {
+   "name": "attyka od dachu jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of a wall without windows and of a trim are written by the plans: an attic over the eaves is a wall, its cornices are trims: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "d11fa8b6d6fa618b"
+  },
+  {
+   "name": "sterczyna zamku jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/landmarks/castle.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of the landmarks are the wall's on the castle's walls, its attic and its turrets, a trim's on what is cut into them: AssertionError: expected [ …(48) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "ddfc41d867f61314"
+  },
+  {
+   "name": "hełm sygnaturki jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/landmarks/church-roof.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of the landmarks are the wall's on a church's domes and its ridge turret, a trim's on the domes' cornices: AssertionError: #5a9a80: expected [ …(16) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "37e0b79117920918"
+  },
+  {
+   "name": "lico arkady w dół",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w67499277 post 5: -0.66: expected 0.625 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "key": "704ccd764e6b4c61"
+  }
+ ],
+ "stopped": null
+}

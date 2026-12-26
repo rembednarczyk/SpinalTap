@@ -19,7 +19,7 @@ Nad deptakiem przy klinice wiszą gęste kable z lampionami, tak jak na wizji. C
 |---|---|---|
 | kable i lampiony na tym odcinku | losowe | 48 i 640 |
 | wierzchołki nadbudów zasłonięte kablami, średnio z 9 domów | 4,0% | 3,7% |
-| najgorszy dom (r1156579) | 1,0% | 2,3% |
+| największy przyrost, dom (r1156579) | 1,0% | 2,3% |
 | mrugające piksele przy ruchu oka co 3 cm, kadr z 50 m (granica 0,40%) | 0,33% | 0,38% |
 | to samo, kadr `mega` | 0,36% | 0,40% |
 | trójkąty na telefonie, komórka kliniki (bliska siatka i szyldy) | 18,2 tys. | 20,3 tys. |
@@ -32,7 +32,7 @@ Nad deptakiem przy klinice wiszą gęste kable z lampionami, tak jak na wizji. C
 - **Bez parametru, patrole:** te same pasy co na main, punkt w punkt (13 w całym mieście), i te same bryły w powietrzu.
 - **Z parametrem, patrole:** te same miejsca, a pas z x 435 leci do x 360 zamiast 371, bo nie ucinają go już losowe kable.
 - **Prześwit i kolizje:** test sprawdza każdy kabel i lampion na narysowanym mieście. Nic nie przecina szyldów, prętów kurtyn, wykuszy, balkonów, nadbudów, koron drzew ani telebimów, a wszystko wisi co najmniej 3,5 m nad brukiem.
-- **Mutacje:** `docs/mutacje/adr0143-p3b3.json`, 195 z 195 zgodnych: 193 padają, a dwie (gęstość miary kabla) z założenia nic nie zmieniają. Liczby lampionu są przesunięte w obie strony. Kolor, obrót, zawieszka i kwadrat na telefonie mają test tam, gdzie są rysowane (`lantern-wiring.test.ts` porównuje gotową komórkę z tabelą kabli); czego testy nie pilnują, jest w „Znanych brakach”.
+- **Mutacje:** `docs/mutacje/adr0143-p3b3.json`, 197 z 197 zgodnych (195 na maszynach GitHuba, dwie ostatnie, o bruku podnoszącym kable, lokalnie): 195 pada, a dwie (gęstość miary kabla) z założenia nic nie zmieniają. Liczby lampionu są przesunięte w obie strony. Kolor, obrót, zawieszka i kwadrat na telefonie mają test tam, gdzie są rysowane (`lantern-wiring.test.ts` porównuje gotową komórkę z tabelą kabli); czego testy nie pilnują, jest w „Znanych brakach”.
 - **Migawka `nadbudowy-2077`** jest nowa, bo lampiony wchodzą w jej kadr (różnica 6% pikseli). Obejrzana: wiszą nowe wachlarze, a na fasadzie Neon Koi wrócił balkon, który wcześniej ustępował losowym kablom.
 
 ## Czego jest mniej niż na wizji
@@ -41,7 +41,7 @@ Przy x 286 wiszą dwa kable zamiast trzech: trzeci przechodziłby przez koronę 
 ## Znane braki
 - Maszt przy kościele (x 394,8; z -89,9) nie ma kolizji: stoi 0,66 m od muru, a gracz i przechodnie mogą przez niego przejść. Zmiana nie rusza symulacji.
 - Migotanie w kadrze `mega` (0,397%) jest tuż pod granicą 0,40%, bez zapasu.
-- Bez własnego testu zostają trzy drobne rzeczy: bruk podawany lampionom losowych kabli przy budowie komórki (dotyczy 2 ze 125 kabli w okolicy), wybór skrzynek patroli przy samej krawędzi zasięgu i wysokość pojedynczego haka zmieniona w granicach dozwolonego zakresu.
+- Bez własnego testu zostają dwie drobne rzeczy: wybór skrzynek patroli przy samej krawędzi zasięgu i wysokość pojedynczego haka zmieniona w granicach dozwolonego zakresu.
 
 ## Czego nie sprawdzono
 - Prawdziwego telefonu i karty graficznej: kadry są z przeglądarki bez GPU, a czas budowy komórki kliniki zmierzono tylko wskazówkowo, w teście na obciążonej maszynie: najkrócej 126 ms wobec 88 ms na main.

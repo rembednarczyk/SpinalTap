@@ -1,6 +1,6 @@
 # Zlecenie: kreska bez drugiego rysowania miasta, próba (odchudzanie karty K1, razem z K3)
 
-Najpierw S/brief-rules.md. Plan: `docs/plany/odchudzanie-miasta.md` („Wynik 0b”, etap 5, rezerwa 8), pomiar: ADR-0079 „Czwarty pomiar” (gałąź rejestr-1374, `git show origin/rejestr-1374:docs/...`, dopóki nie wejdzie do main). Glitch G-2103.
+Najpierw S/brief-rules.md (S=/tmp/claude-0/s/999399459739/scratchpad). Worktree /home/user/SpinalTap/.claude/worktrees/karta, gałąź perf/kreska-karta, baza origin/main (dokumenty z pomiarem są już w main). Plan: `docs/plany/odchudzanie-miasta.md` („Wynik 0b”, etap 5, rezerwa 8), pomiar: ADR-0079 „Czwarty pomiar”. Glitch G-2103.
 
 ## Po co
 Na telefonie użytkownika klatkę trzyma karta (31,5 ms). Kreska z buforem geometrii kosztuje 6,4 ms, tyle co połowa pikseli: `LineArt` (`npr/line-art.ts`) każe Babylonowi (9.32) narysować miasto drugi raz do bufora głębokości i normalnych. 5,29 → 2,75 mln trójkątów, 368 → 240 wywołań. 6,4 ms to górna granica: jest w niej też sam przebieg kreski i cień kontaktowy.

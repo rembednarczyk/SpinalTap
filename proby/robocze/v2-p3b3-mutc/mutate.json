@@ -1,0 +1,65 @@
+{
+ "spec": "docs/mutacje/v2b-adr0143-p3b3.json",
+ "ref": "HEAD",
+ "sha": "9e565155a785a191facf8f8bf639738abb0a98f7",
+ "baseline": {
+  "files": 5,
+  "tests": 54,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V19 szkło losowych lampionów nad innym brukiem niż kabel",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "53644b6a00a85eb6"
+  },
+  {
+   "name": "V20 bryły losowych lampionów nad innym brukiem niż kabel",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 54,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/map-city.test.ts"
+   ],
+   "key": "d9c544e68ce3f840"
+  }
+ ],
+ "stopped": null
+}
