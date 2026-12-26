@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./arena-text": "./src/i18n/arena-text.ts",
     "./boot-text": "./src/i18n/boot-text.ts"
   },
   "scripts": {

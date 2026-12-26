@@ -235,13 +235,9 @@ describe("garment assets (ADR-0086)", () => {
     expect(jacket!.isDisposed()).toBe(true);
     for (const m of tops(model.meshes)) expect(m.isEnabled(false)).toBe(true);
     expect(scene.meshes.filter((m) => m.name.endsWith("-rest"))).toEqual([]);
-    expect(loadouts.dress.loading).toBe(0);
     loadouts.set(rig, HEBI, "c");
-    // On its way until it is on, for one who waits with a picture (ADR-0144).
-    expect([loadouts.dress.loading, loadouts.dress.garments(rig)]).toEqual([1, []]);
     await loadouts.dress.settled();
     expect(loadouts.dress.garments(rig)).toEqual(["jacket-techwear"]);
-    expect(loadouts.dress.loading).toBe(0);
     loadouts.setModel(rig, null);
     expect(loadouts.dress.garments(rig)).toEqual([]);
     expect(scene.getMeshByName("c-jacket-techwear")).toBeNull();

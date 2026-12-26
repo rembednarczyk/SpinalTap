@@ -130,11 +130,6 @@ export class CharacterModels {
     return this.loading.size;
   }
 
-  /** Garments on their way to the dressed models. */
-  get garmentsLoading(): number {
-    return this.deps.loadouts.dress.loading;
-  }
-
   /** Model files in memory now, weapons' too (ADR-0076 stage 4b). */
   loadedFiles(): string[] {
     return this.deps.library.loadedFiles();

@@ -7,7 +7,7 @@ export interface StripOrder {
   readonly situations: readonly string[];
   readonly params: string;
   readonly hour: number;
-  /** The page's window at its widest; a situation's is as wide of it as its figures need. */
+  /** The page's window; a situation's picture is as wide of it as its figures need. */
   readonly size: readonly [number, number];
 }
 
@@ -22,7 +22,7 @@ type Win = { __arena?: Arena };
 
 /** The cameras by their names on the page and on the strip. */
 export const STRIP_VIEWS = [["bok", "z boku"], ["przod", "z przodu"]] as const;
-export const STRIP_SIZE = [1056, 480] as const;
+export const STRIP_SIZE = [480, 480] as const;
 
 /** Opens the arena of the built game in `dist` with the situation `first` at its start. */
 export const openArena = async (dist: string, params: string, first: string, [width, height]: readonly [number, number], say: (line: string) => void = console.log): Promise<Game> => {
@@ -50,19 +50,21 @@ export const openArena = async (dist: string, params: string, first: string, [wi
 export const captionOf = (f: { readonly seconds: number; readonly act: string }): string => `${f.seconds.toFixed(2).replace(".", ",")} s  ${f.act}`;
 
 /** A situation played from its start at the hour: every moment of it from the side and from the front, one PNG. */
-export const strip = async (page: Page, situation: string, hour: number, [widest, height]: readonly [number, number]): Promise<Buffer> => {
-  const wide = await page.evaluate((situation) => (window as unknown as { __arena: Arena }).__arena.aspect(situation), situation);
-  await page.setViewportSize({ width: Math.min(widest, Math.round(height * wide)), height });
-  const frames = await page.evaluate(({ situation, hour }) => (window as unknown as { __arena: Arena }).__arena.open(situation, { hour }), { situation, hour });
+export const strip = async (page: Page, situation: string, hour: number): Promise<Buffer> => {
+  const { frames, aspect } = await page.evaluate(async ({ situation, hour }) => {
+    const arena = (window as unknown as { __arena: Arena }).__arena;
+    return { frames: await arena.open(situation, { hour }), aspect: arena.aspect(situation) };
+  }, { situation, hour });
   const rows: string[][] = STRIP_VIEWS.map(() => []);
   for (let i = 0; i < frames.length; i++)
     for (const [r, [view]] of STRIP_VIEWS.entries()) rows[r]!.push(await page.evaluate(({ i, view }) => (window as unknown as { __arena: Arena }).__arena.shoot(i, view), { i, view }));
   const png = await page.evaluate(
-    async ({ rows, captions, title, names }) => {
+    async ({ rows, captions, title, names, aspect }) => {
       const load = async (url: string): Promise<ImageBitmap> => createImageBitmap(await (await fetch(url)).blob());
       const pictures = await Promise.all(rows.map((r) => Promise.all(r.map(load))));
       const [HEAD, LINE, GAP] = [30, 26, 4];
-      const { width: w, height: h } = pictures[0]![0]!;
+      const { width, height: h } = pictures[0]![0]!;
+      const w = Math.min(width, Math.round(h * aspect));
       const canvas = document.createElement("canvas");
       canvas.width = captions.length * (w + GAP) - GAP;
       canvas.height = HEAD + LINE + pictures.length * (h + GAP) - GAP;
@@ -77,7 +79,7 @@ export const strip = async (page: Page, situation: string, hour: number, [widest
       captions.forEach((c, i) => g.fillText(c, i * (w + GAP) + 8, HEAD + LINE / 2, w - 16));
       pictures.forEach((r, y) => {
         const top = HEAD + LINE + y * (h + GAP);
-        r.forEach((p, i) => g.drawImage(p, i * (w + GAP), top));
+        r.forEach((p, i) => g.drawImage(p, Math.floor((width - w) / 2), 0, w, h, i * (w + GAP), top, w, h));
         g.fillStyle = "#000a";
         g.fillRect(0, top, 84, 24);
         g.fillStyle = "#fff";
@@ -85,7 +87,7 @@ export const strip = async (page: Page, situation: string, hour: number, [widest
       });
       return canvas.toDataURL("image/png");
     },
-    { rows, captions: frames.map(captionOf), title: `arena: ${situation}, godz. ${hour}`, names: STRIP_VIEWS.map(([, name]) => name) },
+    { rows, captions: frames.map(captionOf), aspect, title: `arena: ${situation}, godz. ${hour}`, names: STRIP_VIEWS.map(([, name]) => name) },
   );
   return Buffer.from(png.slice(png.indexOf(",") + 1), "base64");
 };

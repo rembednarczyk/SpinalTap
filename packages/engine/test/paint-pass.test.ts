@@ -33,7 +33,7 @@ const crowdProps = (): CityProps => {
   return (crowd ??= parseCityProps(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer));
 };
 const PAINT_ONLY = { ...TODAY_LOOK, paint: true };
-const FULL = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true };
+const FULL = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true, neons: true };
 type Parts = Pick<BabylonRenderer, "materials" | "lineArt"> & { stage: Stage; rig: { camera: { _postProcesses: (PostProcess | null)[] } }; fx: ScreenFx };
 const made = (look: RendererOptions["look"] | undefined, quality: RenderQuality = "medium") => {
   const parts = nullRenderer(look ? { look } : {}, { quality }) as unknown as Parts;

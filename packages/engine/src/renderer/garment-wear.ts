@@ -76,14 +76,9 @@ export class GarmentWear {
     this.wearers.delete(who);
   }
 
-  /** Garments on their way to the characters. */
-  get loading(): number {
-    return [...this.wearers.values()].reduce((n, w) => n + w.coming.size, 0);
-  }
-
   /** Resolves once every garment on its way has arrived (tests). */
   async settled(): Promise<void> {
-    while (this.loading > 0) await new Promise((r) => setTimeout(r, 0));
+    while ([...this.wearers.values()].some((w) => w.coming.size > 0)) await new Promise((r) => setTimeout(r, 0));
   }
 
   private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string, meshes: readonly AbstractMesh[]): void {
