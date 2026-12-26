@@ -1,0 +1,131 @@
+{
+ "opis": "weryfikacja areny 3",
+ "testy": [
+  "packages/app/test/arena-calls-session.test.ts",
+  "packages/app/test/arena-play.test.ts",
+  "packages/app/test/arena-situations.test.ts",
+  "packages/sim/test/own-world-cover.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "walka zza osłony nie zna punktu",
+   "plik": "packages/sim/src/systems/ai/ganger-cover.ts",
+   "tekst": "ctx && c?.point ? ctx.streamer.cover.of(c.point) : undefined",
+   "zamiana": "ctx && c?.point ? (undefined as CoverPoint | undefined) : undefined",
+   "testy": [
+    "packages/sim/test/own-world-cover.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ukrycie nie zna punktu",
+   "plik": "packages/sim/src/systems/cover-system.ts",
+   "tekst": "c?.phase === \"hide\" && c.point ? ctx.streamer.cover.of(c.point)",
+   "zamiana": "c?.phase === \"hide\" && c.point ? ctx.streamer.cover.of(\"x\")",
+   "testy": [
+    "packages/sim/test/own-world-cover.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "arena bez id gracza",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "playerId: () => this.sim.player()?.id ?? null",
+   "zamiana": "playerId: () => null",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "arena bez czasu gry",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "playSeconds: () => this.sim.tick / SIM_HZ",
+   "zamiana": "playSeconds: () => 0",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tryb kamery przed czyszczeniem",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "    this.view.reset();\n    render.setCameraMode(this.sim.domain.preferences.cameraMode);",
+   "zamiana": "    render.setCameraMode(this.sim.domain.preferences.cameraMode);\n    this.view.reset();",
+   "testy": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "otwarcie bez czasu na końcu kroku",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "    const mine = ++this.opening;\n    this.past = SIM_DT;",
+   "zamiana": "    const mine = ++this.opening;",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "koniec bez wyrównania",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "    if (end) this.past = SIM_DT;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obraz bez liczby kroków",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "passed, step - from)",
+   "zamiana": "passed, 0)",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "klatka bez czasu",
+   "plik": "packages/app/src/arena/arena-play.ts",
+   "tekst": "this.scene.draw(this.state.view, 1, SIM_DT, 1);",
+   "zamiana": "this.scene.draw(this.state.view, 1, 0, 1);",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lista godzin bez skutku",
+   "plik": "packages/app/src/arena/arena-panel.ts",
+   "tekst": "void play.open({ hour: Number(h) })",
+   "zamiana": "void h",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lista tempa bez skutku",
+   "plik": "packages/app/src/arena/arena-panel.ts",
+   "tekst": "play.setTempo(Number(t) as Tempo)",
+   "zamiana": "void t",
+   "testy": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "auto z boku pasażera",
+   "plik": "packages/app/src/arena/situations.ts",
+   "tekst": "ahead: 0, turn: -RIGHT, yaw: EAST",
+   "zamiana": "ahead: 0, turn: RIGHT, yaw: EAST",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
