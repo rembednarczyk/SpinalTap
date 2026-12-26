@@ -48,6 +48,13 @@ describe("the trial look on its way to the programs", () => {
     expect(m.towers).toContain(MOONLIT);
   });
 
+  it("marks the letters of the signs on a phone too, where the ink is off and the brush alone would go over them", () => {
+    const m = made(FULL, "low");
+    expect([m.materials.cityLook.ink, m.materials.cityLook.paint]).toEqual([false, true]);
+    expect(m.signs).toContain(PAINTED_INK);
+    expect(made({ ...FULL, paint: false }, "low").signs).not.toContain(PAINTED_INK);
+  });
+
   it("leaves the player's game without a word of it", () => {
     const m = made(undefined);
     for (const program of [m.facade, m.ground, m.dressing, m.figure, m.towers, m.cityKit, m.signs]) for (const word of [PAINTED_INK, ROOMS, MOONLIT, DUSK, PANES]) expect(program).not.toContain(word);

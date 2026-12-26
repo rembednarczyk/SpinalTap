@@ -242,6 +242,14 @@ export const WALL_SHADE_GLSL = /* glsl */ `#ifdef PAINTED
 #endif
 `;
 
+/** The haze over what is far, before a painted house in the patches of its paint. */
+export const WALL_HAZE_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE)
+  color = mix(color, fogColor * hazeWash, clamp(fog, 0.0, 1.0));
+#else
+  color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
+#endif
+`;
+
 /** The vision's noise, strokes and the paint in them, `size` texels to a side: r, g and b of `PAINT_SAMPLER`, 0..1. */
 export const paintPattern = (size: number): { readonly noise: Float32Array; readonly strokes: Float32Array; readonly body: Float32Array } => {
   const fract = (x: number): number => x - Math.floor(x);

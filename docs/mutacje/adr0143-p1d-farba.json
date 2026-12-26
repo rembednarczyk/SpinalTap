@@ -2843,8 +2843,8 @@
   {
    "nazwa": "tablica brzeg w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "edge: 0.05 }",
-   "zamiana": "edge: 0.025 }",
+   "tekst": "edge: 0.05, least",
+   "zamiana": "edge: 0.025, least",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -2853,8 +2853,8 @@
   {
    "nazwa": "tablica brzeg w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "edge: 0.05 }",
-   "zamiana": "edge: 0.15 }",
+   "tekst": "edge: 0.05, least",
+   "zamiana": "edge: 0.15, least",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3183,8 +3183,8 @@
   {
    "nazwa": "listwa bez piętra w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "least: 2 }",
-   "zamiana": "least: 1 }",
+   "tekst": "least: 2, calm",
+   "zamiana": "least: 1, calm",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3193,8 +3193,8 @@
   {
    "nazwa": "listwa bez piętra w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "least: 2 }",
-   "zamiana": "least: 6 }",
+   "tekst": "least: 2, calm",
+   "zamiana": "least: 6, calm",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3243,8 +3243,8 @@
   {
    "nazwa": "malunek pod literami",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": ", abs(q0.y - storey * 1.25 + ${f(W.board.under)}));",
-   "zamiana": ", 9.0);",
+   "tekst": "${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));",
+   "zamiana": "${f(W.board.half + W.board.edge)}, 9.0);",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3384,7 +3384,7 @@
    "nazwa": "cień farby na dachu",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "  if (abs(n.y) < 0.5) color = mix(",
-   "zamiana": "  color = mix(",
+   "zamiana": "  if (abs(n.y) < 9.0) color = mix(",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -3647,6 +3647,707 @@
    "zamiana": "${false ? \"\" :",
    "oczekiwanie": "pada",
    "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szyldy na low bez znaku",
+   "plik": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "tekst": "marksScene(deps.materials.cityLook)",
+   "zamiana": "deps.materials.cityLook.ink",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień ściany normalną w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "  if (abs(n.y) < 0.5) color = mix(",
+   "zamiana": "  if (abs(n.y) < 0.25) color = mix(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cień ściany normalną w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "  if (abs(n.y) < 0.5) color = mix(",
+   "zamiana": "  if (abs(n.y) < 0.75) color = mix(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bruk tylko w x",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "0.12 / max(px.x, px.y)",
+   "zamiana": "0.12 / px.x",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bruk tylko w z",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "0.12 / max(px.x, px.y)",
+   "zamiana": "0.12 / px.y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rzędy na wyraźnej kostce",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": " * (1.0 - settsSeen);",
+   "zamiana": ";",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dzień w połowie nocny",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "vWorldPos, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0)",
+   "zamiana": "vWorldPos, clamp(selfLit, 0.0, 1.0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu od w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [0.515, 1.09]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu od w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [3.09, 1.09]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu do w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [1.03, 0.545]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu do w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [1.03, 3.27]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu od tuż wyżej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [1.05, 1.09]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu od tuż niżej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [1.01, 1.09]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu do tuż wyżej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [1.03, 1.11]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "jeden kolor domu do tuż niżej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm: [1.03, 1.09]",
+   "zamiana": "warm: [1.03, 1.07]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy jasności domu w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "tone: 2.4,",
+   "zamiana": "tone: 1.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy jasności domu w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "tone: 2.4,",
+   "zamiana": "tone: 7.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy jasności reszta w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "- 0.5), 0.05), warm)",
+   "zamiana": "- 0.5), 0.025), warm)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy jasności reszta w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "- 0.5), 0.05), warm)",
+   "zamiana": "- 0.5), 0.15), warm)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy jasności z jednego szumu",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "(0.5 * (hue + rust) - 0.5)",
+   "zamiana": "(hue - 0.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odcień cienia od pociągnięcia",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "vec3(hued * ${f(W.shade.hue)})",
+   "zamiana": "vec3(dark * ${f(W.shade.hue)})",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "własna barwa od pociągnięcia",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "vec3(hued * ${f(W.shade.own)})",
+   "zamiana": "vec3(dark * ${f(W.shade.own)})",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spokój przy tablicy w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "calm: 0.35 }",
+   "zamiana": "calm: 0.175 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "spokój przy tablicy w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "calm: 0.35 }",
+   "zamiana": "calm: 1.05 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tablica tylko w sklepie w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "code < 7.5 ||",
+   "zamiana": "code < 3.75 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tablica tylko w sklepie w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "code < 7.5 ||",
+   "zamiana": "code < 22.5 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tablica pod niskim piętrem",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "code < 7.5 || storey < ${f(W.board.least)}",
+   "zamiana": "code < 7.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy pod tablicą",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "patch1 = mix(0.5, patch1, calm * ",
+   "zamiana": "patch1 = mix(0.5, patch1, ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odcień pod tablicą",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm), calm * (1.0 - trim));",
+   "zamiana": "warm), 1.0 - trim);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa plamy w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "trim: { patch: 0.4,",
+   "zamiana": "trim: { patch: 0.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa plamy w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "trim: { patch: 0.4,",
+   "zamiana": "trim: { patch: 1.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa zacieki w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "streak: 0.8, even: 1.05",
+   "zamiana": "streak: 0.4, even: 1.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa zacieki w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "streak: 0.8, even: 1.05",
+   "zamiana": "streak: 2.4, even: 1.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa jasność w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "streak: 0.8, even: 1.05 }",
+   "zamiana": "streak: 0.8, even: 0.525 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa jasność w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "streak: 0.8, even: 1.05 }",
+   "zamiana": "streak: 0.8, even: 3.15 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa każda ściana",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "step(0.5, code)",
+   "zamiana": "step(1.5, code)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa żadna",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "step(0.5, code)",
+   "zamiana": "step(-0.5, code)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa z pociągnięciami",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "float laidOn = open * (1.0 - trim);",
+   "zamiana": "float laidOn = open;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa z pędzlem w świetle",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "* ${f(W.brush.reach[1])}) * (1.0 - trim);",
+   "zamiana": "* ${f(W.brush.reach[1])});",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa z plamą barwy",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "warm), calm * (1.0 - trim));",
+   "zamiana": "warm), calm);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa bez znaku",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (trim > 0.5) drawnLine",
+   "zamiana": "if (trim > 1.5) drawnLine",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana ze znakiem listwy",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (trim > 0.5) drawnLine",
+   "zamiana": "if (trim > -0.5) drawnLine",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa ze stopniem światła",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (stucco > 0.5) return q;",
+   "zamiana": "if (stucco > 1.5) return q;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana bez stopni światła",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (stucco > 0.5) return q;",
+   "zamiana": "if (stucco > -0.5) return q;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa bez miary światła",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "  stucco = trim;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach plama w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "roof: { size: 30,",
+   "zamiana": "roof: { size: 15,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach plama w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "roof: { size: 30,",
+   "zamiana": "roof: { size: 90,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach głębokość w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "size: 30, deep: 2,",
+   "zamiana": "size: 30, deep: 1,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach głębokość w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "size: 30, deep: 2,",
+   "zamiana": "size: 30, deep: 6,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach w dzień w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "deep: 2, day: 0.4,",
+   "zamiana": "deep: 2, day: 0.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach w dzień w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "deep: 2, day: 0.4,",
+   "zamiana": "deep: 2, day: 1.2,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach mgła w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "haze: 1.6,",
+   "zamiana": "haze: 0.8,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach mgła w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "haze: 1.6,",
+   "zamiana": "haze: 4.8,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach miękko w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "soft: 3.5 }",
+   "zamiana": "soft: 1.75 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach miękko w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "soft: 3.5 }",
+   "zamiana": "soft: 10.5 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach bez wysokości",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "(p.xz + vec2(0.37, 0.61) * p.y)",
+   "zamiana": "p.xz",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wierzch gzymsu jak dach",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "${MONUMENT_MARK}.0) > 0.5) color = roofShade",
+   "zamiana": "${MONUMENT_MARK}.0) > -0.5) color = roofShade",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wierzch gzymsu w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "${MONUMENT_MARK}.0) > 0.5) color = roofShade",
+   "zamiana": "${MONUMENT_MARK}.0) > 1.5) color = roofShade",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach bez plam",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "color = roofShade(color, vWorldPos);",
+   "zamiana": "color = color;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła bez plam domu",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "fogColor * hazeWash",
+   "zamiana": "fogColor",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mgła bez plam ściany",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "hazeWash = 1.0 + ${f(W.roof.haze)} * (patch1 - 0.5);",
+   "zamiana": "hazeWash = 1.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "okruch bez miary plamy",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "farSoft(${f(W.patch.size / CELLS.noise)}, px)",
+   "zamiana": "${f(W.soft)}",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat od w dół",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "far: [60, 160",
+   "zamiana": "far: [30, 160",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat od w górę",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "far: [60, 160",
+   "zamiana": "far: [180, 160",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat do w dół",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "far: [60, 160, 0.05",
+   "zamiana": "far: [60, 80, 0.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat do w górę",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "far: [60, 160, 0.05",
+   "zamiana": "far: [60, 480, 0.05",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat udział w dół",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "160, 0.05]",
+   "zamiana": "160, 0.025]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat udział w górę",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "160, 0.05]",
+   "zamiana": "160, 0.15]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "nazwa": "niebo bez granatu",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "d) : 1.0;\n",
+   "zamiana": "d) : 0.0;\n",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "granat wszędzie",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "float filmFar = 0.0;",
+   "zamiana": "float filmFar = 1.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/film-curve.test.ts",
     "packages/engine/test/paint-look.test.ts"
    ]
   }

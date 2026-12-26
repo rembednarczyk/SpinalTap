@@ -263,6 +263,24 @@ describe("its size and its cost", () => {
     expect(reach(0)).toBeCloseTo(least, 3);
   });
 
+  it("leaves the shadows far off their haze's navy, from 60 m to 160, and those of the sky", () => {
+    // A cold dark wall: near by the district's plum turns it, far off a twelfth of that.
+    const c: Pixel = [0.062, 0.066, 0.081, 1];
+    const rb = (depth: number | null) => { const { out } = paint(() => c, { depth, quality: depth === null ? "low" : "high" }); return (out[0] as number) / (out[2] as number); };
+    const [near1, far] = [rb(20), rb(400)];
+    expect(near1).toBeGreaterThan(0.85);
+    expect(far).toBeLessThan(0.79);
+    expect(rb(59)).toBeCloseTo(near1, 9);
+    expect(rb(66)).toBeLessThan(near1 - 0.0005);
+    expect((rb(110) - far) / (near1 - far)).toBeGreaterThan(0.4);
+    expect((rb(110) - far) / (near1 - far)).toBeLessThan(0.6);
+    expect(rb(154)).toBeGreaterThan(far + 0.0005);
+    expect(rb(161)).toBeCloseTo(far, 9);
+    expect(rb(0)).toBeCloseTo(far, 9);
+    // Without a depth, as on Low, nothing is known to be far.
+    expect(rb(null)).toBeCloseTo(near1, 9);
+  });
+
   it("is as broad as the vision's on its picture, and follows the picture's size", () => {
     expect(paintScale(1280, 720)).toBeCloseTo(1.4, 6);
     expect(paintScale(2560, 1440)).toBeCloseTo(2.8, 6);

@@ -7,7 +7,7 @@ import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_U
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
-import { WALL_COAT_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
+import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -489,12 +489,7 @@ ${WALL_SHADE_GLSL}#endif
 #endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
-#if defined(PAINTED) && defined(FACADE)
-  color = mix(color, fogColor * hazeWash, clamp(fog, 0.0, 1.0));
-#else
-  color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
-#endif
-#if defined(ALPHABLEND) && defined(TEXTURE)
+${WALL_HAZE_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);

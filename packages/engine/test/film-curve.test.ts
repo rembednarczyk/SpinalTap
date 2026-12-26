@@ -109,6 +109,18 @@ describe("the film's colour", () => {
     expect(lb).toBeGreaterThan(lg);
   });
 
+  it("turns a shadow far off by its own small share, as bright as near by", () => {
+    const c: Rgb = [0.1, 0.105, 0.125];
+    const at = (filmFar: number) => program.call("film", [[...c], 1], { filmTone: [...TONE], filmFar }).value as number[];
+    const [near, half, far] = [at(0), at(0.5), at(1)];
+    near.forEach((x, i) => expect(x).toBeCloseTo(filmed(c)[i]!, 6));
+    // What is left of its own colour: 0.4 near by, 0.95 far off, and straight between them.
+    const own = near.map((x, i) => (x - 0.6 * seen(near) * TONE[i]!) / 0.4);
+    far.forEach((x, i) => expect(x).toBeCloseTo(own[i]! * 0.95 + 0.05 * seen(near) * TONE[i]!, 4));
+    half.forEach((x, i) => expect(x).toBeCloseTo((near[i]! + far[i]!) / 2, 6));
+    expect(seen(far)).toBeCloseTo(seen(near), 6);
+  });
+
   it("leaves a green tree and a rusty wall in the shadow their own colour", () => {
     const kept = (c: Rgb) => {
       const [got, own] = [filmed(c), filmed(c, c.map((x) => x / seen(c)) as unknown as Rgb)];

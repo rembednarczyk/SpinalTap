@@ -128,7 +128,7 @@ vec3 film(vec3 screen, float light) {
 }
 `;
 
-/** The same on the CPU in the middle of the picture, for the colours the passes after the paint are handed (the haze in the far ink). */
+/** The same on the CPU in the middle of the picture and near by, for the colours the passes after the paint are handed (the haze in the far ink). */
 export const filmed = (screen: Rgb, shade: Rgb): Rgb => {
   const lin = each(screen, (x) => Math.max(x, 0) ** FILM.gamma);
   const l = luma(lin);
