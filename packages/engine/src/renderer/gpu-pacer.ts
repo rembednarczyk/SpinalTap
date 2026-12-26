@@ -24,7 +24,8 @@ export class GpuPacer {
 
   constructor(
     private readonly gl: FenceGl | null,
-    private readonly maxInFlight = 2,
+    /** The game keeps its two; only the measurement (`?koszt=karta`) tries three. */
+    public maxInFlight = 2,
   ) {}
 
   /** The GPU has caught up enough for another frame. Polls the fences, never waits for them. */

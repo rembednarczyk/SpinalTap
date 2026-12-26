@@ -60,7 +60,7 @@ test("the city's cost, a part out at a time", async ({ browser }, info) => {
 
 test("the run from its address to the line to copy", async ({ browser }, info) => {
   const run = process.env.CITY_COST_RUN;
-  test.skip(!out || !run, "CITY_COST_OUT and CITY_COST_RUN (miasto, wyglad) not set");
+  test.skip(!out || !run, "CITY_COST_OUT and CITY_COST_RUN (miasto, karta, wyglad) not set");
   test.setTimeout(1_500_000);
   mkdirSync(out!, { recursive: true });
   const page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: PHONE });
@@ -72,6 +72,8 @@ test("the run from its address to the line to copy", async ({ browser }, info) =
   const panel = page.locator('[data-testid="city-cost"]');
   await panel.waitFor({ timeout: 180_000 });
   writeFileSync(join(out!, `${run}-start.txt`), await panel.innerText());
+  const drawnSize = () => page.evaluate(() => [document.querySelector<HTMLCanvasElement>("#game-canvas")!].map((c) => `${c.width}x${c.height}`)[0]);
+  const size = await drawnSize();
   await page.waitForFunction(
     (last) => {
       const root = document.querySelector<HTMLElement>('[data-testid="city-cost"]');
@@ -85,6 +87,8 @@ test("the run from its address to the line to copy", async ({ browser }, info) =
   expect(layout.button).toBeLessThanOrEqual(layout.height);
   expect([layout.scrolled, layout.touch]).toEqual([layout.hidden, "auto"]);
   const line = await panel.getAttribute("data-line");
+  // The frame is whole again: a run that ends with half of the pixels would leave the game so.
+  expect(await drawnSize()).toBe(size);
   const state = await page.evaluate(() => window.__seki!.state());
   writeFileSync(join(out!, `${run}.json`), `${JSON.stringify({ line, layout, text: await panel.innerText(), clock: state.clock, hp: state.hp, screen: state.screen, errors, pages }, null, 2)}\n`);
   await page.close();

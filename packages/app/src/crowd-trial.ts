@@ -1,4 +1,5 @@
 import { type BabylonRenderer, CrowdTrial, OUTLINE_PASSES, type PerfProbe, type Stage, type TrialLibrary, readLibrary, textureMemory } from "@seki/engine";
+import type { FixedStepLoop } from "@seki/sim";
 import { type createUiStore, translator } from "@seki/ui";
 import type { CrowdTrialParams } from "./boot-params";
 import { CrowdTrialPanel } from "./crowd-trial-panel";
@@ -24,6 +25,7 @@ export interface CrowdTrialHost {
   readonly renderer: BabylonRenderer;
   readonly debug: DebugApi;
   readonly session: GameSession;
+  readonly loop: FixedStepLoop;
   readonly probe: PerfProbe;
   readonly ui: ReturnType<typeof createUiStore>;
 }

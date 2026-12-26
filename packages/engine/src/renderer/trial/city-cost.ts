@@ -4,14 +4,15 @@ import type { BabylonRenderer } from "../babylon-renderer";
 import type { Stage } from "../stage";
 
 /**
- * The parts of the city's picture the cost trial takes out one at a time (ADR-0079 E3b, `?koszt=`), in the order they go
+ * The parts of the city's picture the cost trial takes out one at a time (ADR-0079 E3b, `?koszt=`), and what `?koszt=karta`
+ * does to the graphics card in their place: more pixels, a third frame in flight, a wait for each frame. In the order they go
  * out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
  */
-export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution"] as const;
+export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "double", "three", "read"] as const;
 export type CityPart = (typeof CITY_PARTS)[number];
 
 export interface CityCostDeps {
-  readonly stage: Pick<Stage, "scene" | "engine" | "glow">;
+  readonly stage: Pick<Stage, "scene" | "engine" | "glow" | "pacer">;
   readonly renderer: Pick<BabylonRenderer, "materials" | "shadow" | "lineArt" | "rig">;
 }
 
@@ -42,7 +43,10 @@ export class CityCost {
       case "wet": return this.wet();
       case "furniture": return this.hidden(FURNITURE);
       case "far": return this.hidden(FAR);
-      case "resolution": return this.resolution();
+      case "resolution": return this.pixels(1 / 2);
+      case "double": return this.pixels(2);
+      case "three": return this.inFlight(3);
+      case "read": return this.read();
     }
   }
 
@@ -142,15 +146,35 @@ export class CityCost {
     };
   }
 
-  /** Half of the pixels. */
-  private resolution(): () => void {
+  /** `share` of the pixels. */
+  private pixels(share: number): () => void {
     const { engine } = this.deps.stage;
     const level = engine.getHardwareScalingLevel();
     const scale = (to: number) => {
       engine.setHardwareScalingLevel(to);
       engine.resize();
     };
-    scale(level * Math.SQRT2);
+    scale(level / Math.sqrt(share));
     return () => scale(level);
+  }
+
+  /** The pacer lets the card fall `frames` behind in place of its own number. */
+  private inFlight(frames: number): () => void {
+    const { pacer } = this.deps.stage;
+    const own = pacer.maxInFlight;
+    pacer.maxInFlight = frames;
+    return () => (pacer.maxInFlight = own);
+  }
+
+  /** Every frame waits for the card to finish it. */
+  private read(): () => void {
+    const { onAfterRenderObservable } = this.deps.stage.scene;
+    const reading = onAfterRenderObservable.add(() => this.waitForCard());
+    return () => onAfterRenderObservable.remove(reading);
+  }
+
+  /** Reads a pixel of the picture back, which the card can give only once it is drawn; the cost trial counts it as asking the card. */
+  waitForCard(): void {
+    void this.deps.stage.engine.readPixels(0, 0, 1, 1);
   }
 }

@@ -4,15 +4,23 @@ import { translator } from "@seki/ui";
 import type { CityCostParams } from "./boot-params";
 import { CostMeter, LONG_KEPT, type LongFrame } from "./city-cost-meter";
 import { type CostHitches, type CostMachine, type CostWindow, costLine, costRows, hitchRows, manualText, partName, spreadRow, workRows } from "./city-cost-report";
-import { CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
+import { CARD_RUN, CARD_TIMES, CITY_RUN, CostRun, type CostVariant, LOOK_RUN, drawsPage, loadedBy, lookPage } from "./city-cost-run";
+import { verdictRows } from "./city-cost-verdict";
 import { HudSync } from "./controllers/hud-sync";
 import { type CrowdTrialHost, playOnSpot } from "./crowd-trial";
+import { FrameGate } from "./frame-gate";
 import type { GameSession } from "./game-session";
 import { MeasurePanel } from "./measure-panel";
 import { paceNow } from "./pace";
 import { restPeriod } from "./screen-period";
 
 export type CityCostHost = Omit<CrowdTrialHost, "params"> & { readonly params: CityCostParams };
+
+/** The windows of each run that is not by hand. */
+const RUNS = { city: CITY_RUN, card: CARD_RUN, look: LOOK_RUN } as const;
+
+/** The screen's beat the running turn began on (ms): the time `requestAnimationFrame` hands all of its calls. */
+const beatNow = (): number => Number(document.timeline.currentTime);
 
 /** What the pages of the run of looks hand on. */
 const KEPT = "seki-koszt";
@@ -90,21 +98,25 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
   const { gl, meter, tag } = meterOf(host, loaded, params.run === "panel" ? await restPeriod(stage.engine) : null);
   const held = holdGame(session, (run) => gl.step(run), params.run !== "panel");
   const parts = new CityCost({ stage, renderer });
+  gl.split.watch(parts, "waitForCard", () => "ask");
+  const gate = params.run === "card" ? new FrameGate({ loop: host.loop, engine: stage.engine, pacer: stage.pacer, beat: beatNow, period: () => meter.rest }) : null;
   Object.assign(window, { __cityCost: { parts, held } });
   const apply = (off: readonly CostVariant[]) => {
     parts.only(CITY_PARTS.filter((p) => off.includes(p)));
     held.running = !off.includes("simulation");
+    gate?.set(off.includes("first") ? "first" : off.includes("even") ? "even" : null);
   };
   if (params.run === "panel") {
     apply(params.off);
     return showManual(host, meter, gl.gpuAvailable, tag);
   }
   holdScreen();
+  const variants = RUNS[params.run];
   const before = page > 0 ? kept : NOTHING;
   const windows = before.windows.slice(0, page);
   let pace: number | null = null;
   const paced = () => paceNow(() => performance.now());
-  const run = new CostRun(look ? LOOK_RUN : CITY_RUN, {
+  const run = new CostRun(variants, {
     apply: (variant) => {
       tag.now = null;
       apply([variant]);
@@ -124,9 +136,9 @@ export const startCityCost = async (host: CityCostHost): Promise<void> => {
     stop: () => {
       tag.now = null;
     },
-  }, page, look ? page + 1 : CITY_RUN.length);
+  }, page, look ? page + 1 : variants.length, params.run === "card" ? CARD_TIMES : undefined);
   const hitches = (): CostHitches => ({ count: before.count + meter.longCount, long: [...before.long, ...meter.long].slice(-LONG_KEPT) });
-  showRun(host, { run, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
+  showRun(host, { run, of: variants.length, windows, hitches, gpuTime: gl.gpuAvailable, between: look ? loaded : 0 }, () => {
     apply([]);
     if (!look || page + 1 === LOOK_RUN.length) return;
     sessionStorage.setItem(KEPT, JSON.stringify({ windows, ...hitches() } satisfies Kept));
@@ -150,13 +162,14 @@ const meterOf = ({ stage, renderer, session, params }: CityCostHost, start: numb
   const clock = () => performance.now();
   const gl = new FrameCost({
     engine, scene, clock,
+    beat: beatNow,
     gl: engine.webGLVersion >= 2 ? (engine._gl as WebGL2RenderingContext) : null,
     // Not the function itself: the browser takes it only as its own window's.
     after: (run) => queueMicrotask(run),
     onFrame: (frame) => meter.add(frame, tag.now),
     onGpu: (ms) => meter.addGpu(clock(), ms),
   });
-  countCityWork(gl.split, { stage, renderer });
+  countCityWork(gl.split, { stage, renderer, refused: () => gl.refuse() });
   countSessionWork(gl.split, session.tiles);
   const turn = (at: number) => {
     meter.addTurn(at);
@@ -196,6 +209,8 @@ const showManual = (host: CityCostHost, meter: CostMeter, gpuTime: boolean, tag:
 
 interface RunView {
   readonly run: CostRun;
+  /** How many windows it has. */
+  readonly of: number;
   readonly windows: readonly CostWindow[];
   readonly hitches: () => CostHitches;
   readonly gpuTime: boolean;
@@ -204,12 +219,11 @@ interface RunView {
 }
 
 /** Drives the run and tells how far it is; `done` once, when this page's part is over. */
-const showRun = (host: CityCostHost, { run, windows, hitches, gpuTime, between }: RunView, done: () => void): void => {
+const showRun = (host: CityCostHost, { run, of, windows, hitches, gpuTime, between }: RunView, done: () => void): void => {
   const t = translatorOf(host);
-  const of = host.params.run === "look" ? LOOK_RUN.length : CITY_RUN.length;
   const text = (): string => {
     const now = performance.now();
-    if (run.phase === "done") return [t("cityCost.done"), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!].join("\n");
+    if (run.phase === "done") return [t("cityCost.done"), ...costRows(windows, t), ...workRows(windows, t), spreadRow(windows, t), hitchRows(hitches(), t)[0]!, ...verdictRows(windows, t)].join("\n");
     const where = { at: run.at, of, name: partName(run.variant, t), left: Math.ceil(run.left(now) / 1000) };
     return [t("cityCost.hold"), t(`cityCost.${run.phase}`, where), t("cityCost.left", { time: minutes(run.leftOfAll(now, between)) })].join("\n");
   };

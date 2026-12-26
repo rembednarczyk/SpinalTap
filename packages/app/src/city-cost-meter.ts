@@ -34,6 +34,14 @@ export interface CostSample {
   readonly gpu: number | null;
   /** The screen's period; null until it is known. */
   readonly period: number | null;
+  /** The mean if the card took no time and the pacer held nothing back; null until the period is known. */
+  readonly floor: number | null;
+  /** The shares of the frames that stood one, two, and three or more of the screen's periods; null until it is known. */
+  readonly beats: readonly [number, number, number] | null;
+  /** How many times the pacer held a frame back. */
+  readonly refused: number;
+  /** Of `cpu` the turns that drew nothing. */
+  readonly idle: number;
   /** The shortest mean the screen and the processor allow, when `mean` is at it: the card may do with less, and it does not show. */
   readonly limit: number | null;
 }
@@ -44,8 +52,22 @@ const meanOf = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.redu
 export const meanWork = (all: readonly FrameWork[]): FrameWork | null =>
   all.length === 0 ? null : (Object.fromEntries(Object.keys(all[0]!).map((part) => [part, meanOf(all.map((w) => w[part as keyof FrameWork]))])) as unknown as FrameWork);
 
-/** The mean of `frames` if the card took no time: each waits for the screen's first beat after its longest turn. */
-const floorOf = (frames: readonly FrameRecord[], period: number): number => meanOf(frames.map((f) => Math.ceil(f.turn / period + NEAR) * period));
+/** How many of the screen's periods a frame stood. */
+const stoodOf = ({ gap }: FrameRecord, period: number): number => Math.max(1, Math.round(gap / period));
+
+/**
+ * The mean of `frames` if the card took no time: each waits for the screen's first beat after its longest turn. A turn that
+ * ends just before a beat may make it or miss it; how long the frame stood tells which.
+ */
+const floorOf = (frames: readonly FrameRecord[], period: number): number =>
+  meanOf(frames.map((f) => Math.min(stoodOf(f, period), Math.ceil(f.turn / period + NEAR)) * period));
+
+/** The shares of `frames` by how many periods they stood: one, two, more. */
+const beatsOf = (frames: readonly FrameRecord[], period: number): readonly [number, number, number] => {
+  const shares: [number, number, number] = [0, 0, 0];
+  for (const f of frames) shares[Math.min(3, stoodOf(f, period)) - 1]! += 1 / frames.length;
+  return shares;
+};
 
 /** The frames of the measured window and the hitches of the whole trial. */
 export class CostMeter {
@@ -112,6 +134,10 @@ export class CostMeter {
       count: this.frames.length,
       gpu: this.gpu.length > 0 ? meanOf(this.gpu.map((g) => g.ms)) : null,
       period,
+      floor,
+      beats: period === null || this.frames.length === 0 ? null : beatsOf(this.frames, period),
+      refused: this.frames.reduce((sum, f) => sum + f.refused, 0),
+      idle: meanOf(of.map((f) => f.idle)),
       limit: floor !== null && mean <= floor + NEAR * period! ? floor : null,
     };
   }

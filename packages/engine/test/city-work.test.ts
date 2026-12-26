@@ -70,6 +70,26 @@ describe("the renderer's parts", () => {
     });
   });
 
+  it("tell of every frame the pacer held back, and of no other", () => {
+    const { renderer, stage } = world();
+    let signaled = false;
+    const gl = { fenceSync: () => ({}), getSyncParameter: () => (signaled ? 3 : 4), SIGNALED: 3, deleteSync: () => {}, isContextLost: () => false };
+    Object.assign(stage, { pacer: new GpuPacer(gl as unknown as ConstructorParameters<typeof GpuPacer>[0]) });
+    let refused = 0;
+    const split = splitOf();
+    countCityWork(split, { stage, renderer, refused: () => refused++ });
+    const seen: [boolean, number][] = [];
+    const ask = () => seen.push([stage.pacer.canDraw, refused]);
+    split.begin();
+    ask();
+    stage.pacer.drawn();
+    stage.pacer.drawn();
+    ask();
+    signaled = true;
+    ask();
+    expect(seen).toEqual([[true, 0], [false, 1], [true, 1]]);
+  });
+
   it("are not counted in a game without the trial: its calls are the classes' own", () => {
     const { renderer, stage } = world();
     const own = [renderer["characters"], renderer["crowd"], renderer["drones"], renderer.vehicles, stage.pacer, stage.scene.postProcessManager].flatMap((o) => ["update", "canDraw", "drawn", "_finalizeFrame"].filter((name) => Object.hasOwn(o, name)));

@@ -287,7 +287,7 @@ createRoot(uiRoot).render(<GameUi store={ui} intents={session.intents} touch={to
 
 const debug = wireDebug({ session, ui, loop, stage, renderer, preview, probe, frames, reference });
 window.__seki = debug;
-if (boot.crowdTrial || boot.cost) void import("./trials").then(({ startTrial }) => startTrial(boot, { quality, stage, renderer, debug, session, probe, ui }));
+if (boot.crowdTrial || boot.cost) void import("./trials").then(({ startTrial }) => startTrial(boot, { quality, stage, renderer, debug, session, loop, probe, ui }));
 
 bindGameplayFx(session.bus, renderer.effects, () => session.sim.player()?.id);
 

@@ -59,15 +59,17 @@ export class WorkSplit {
     return work;
   }
 
-  /** Counts every call of `owner[name]` (a method or a getter) as the part `partOf` its object, null as no part of its own. */
-  watch<T extends object>(owner: T, name: keyof T & string, partOf: (self: T) => WorkPart | null): void {
+  /** Counts every call of `owner[name]` (a method or a getter) as the part `partOf` its object, null as no part of its own; `seen` gets what a counted one gave. */
+  watch<T extends object>(owner: T, name: keyof T & string, partOf: (self: T) => WorkPart | null, seen: (result: unknown) => void = () => {}): void {
     const own = descriptorOf(owner, name);
     const timed = (self: T, run: () => unknown): unknown => {
       const part = partOf(self);
       if (part === null) return run();
       this.enter(part);
       try {
-        return run();
+        const result = run();
+        seen(result);
+        return result;
       } finally {
         this.leave();
       }

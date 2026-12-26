@@ -2,7 +2,7 @@ import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import { describe, expect, it, vi } from "vitest";
 import { MeshClass, RenderTargetTexture } from "../src/babylon";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
-import type { Stage } from "../src/renderer/stage";
+import { GpuPacer, type Stage } from "../src/renderer/stage";
 import { CITY_PARTS, CityCost, type CityPart } from "../src/renderer/trial";
 import { nullRenderer } from "./fixtures/null-renderer";
 
@@ -23,6 +23,10 @@ const world = () => {
   // Nor has it multisampling: the pass the scene renders into has two samples here, as on a phone.
   stage.engine.getCaps().maxMSAASamples = 4;
   renderer.rig.camera._postProcesses.find((p) => p !== null)!.samples = 2;
+  // The fixture's stage has a stand-in for it.
+  Object.assign(stage, { pacer: new GpuPacer(null) });
+  const reads: number[][] = [];
+  stage.engine.readPixels = (...of) => (reads.push(of as number[]), Promise.resolve(new Uint8Array(4)));
   const mesh = (name: string) => new MeshClass(name, stage.scene);
   const meshes = ["props-3:4", "props-far-3:4", "props-halo", "map-far-1:2", "map-skyline", "map-skyline-lights", "map-near-1:2", "map-ground-1:2", "propsy"].map(mesh);
   const hiddenAlready = mesh("props-9:9");
@@ -45,6 +49,8 @@ const world = () => {
     wet: [uniform(ground, "_floats", "envStrength"), uniform(ground, "_floats", "streakCount")],
     shown: stage.scene.meshes.filter((m) => meshes.includes(m as MeshClass) && m.isVisible).map((m) => m.name),
     scaling: stage.engine.getHardwareScalingLevel(),
+    inFlight: stage.pacer.maxInFlight,
+    read: (reads.splice(0), stage.scene.onAfterRenderObservable.notifyObservers(stage.scene), reads.splice(0)),
   });
   return { renderer, stage, mesh, hiddenAlready, seen, cost: new CityCost({ stage, renderer: renderer as BabylonRenderer }) };
 };
@@ -111,6 +117,14 @@ describe("the cost trial's switches", () => {
     w.renderer.materials.wet.setLampStreaks([1, 2, 3, 4], [1, 1, 1, 1]);
     expect(w.seen().wet).toEqual([0, 0]);
     expect(without("resolution").scaling ** 2).toBeCloseTo(whole.scaling ** 2 * 2);
+  });
+
+  it("draws twice the pixels, lets a third frame in flight, and reads one pixel after every frame", () => {
+    const double = without("double");
+    expect([double.scaling ** 2, changed(double)]).toEqual([expect.closeTo(whole.scaling ** 2 / 2), ["scaling"]]);
+    const three = without("three");
+    expect([whole.inFlight, three.inFlight, changed(three)]).toEqual([2, 3, ["inFlight"]]);
+    expect([whole.read, without("read").read, changed(without("read"))]).toEqual([[], [[0, 0, 1, 1]], ["read"]]);
   });
 
   it("hides the furniture or the far city alone, also what is built meanwhile, and shows again only what it hid", async () => {
