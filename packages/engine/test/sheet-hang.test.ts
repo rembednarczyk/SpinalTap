@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Quaternion, Vector3 } from "../src/babylon";
 import { SheetLegs } from "../src/renderer/sheet-legs";
+import { SheetNet, Way } from "../src/renderer/sheet-net";
 import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
 
 /** How a sheet on chains looks where it hung wrong (ADR-0132 E3f): its hem, over a raised thigh, in a turn and on a child. */
@@ -141,5 +142,40 @@ describe("a sheet on chains", () => {
     // By 1 / 0.7 in free fall; the legs and the air take a little.
     expect(more).toBeGreaterThan(1.2);
     expect(more).toBeLessThan(1.5);
+  });
+
+  it("takes the bones between two pictures along the curve they are on, not straight", () => {
+    // A bone at the square of the time: 0, 1 and 4 cm at the pictures 0, 1 and 2.
+    const way = new Way(1, 1);
+    way.start();
+    way.now[9] = 0.01;
+    way.keep(1 / 30);
+    way.now[9] = 0.04;
+    const bones = new Float64Array(12);
+    const at = (share: number): number => {
+      way.at(share, 1 / 30, bones, new Float64Array(18), 18);
+      return bones[9]!;
+    };
+    expect([0, 0.5, 1].map(at).map((v) => Math.round(v * 1e6) / 1e4)).toEqual([1, 2.25, 4]);
+  });
+
+  it("smooths out as slowly in slowed time as at full speed", () => {
+    /** How much wider (m) the hem gets in a step of `dt` seconds after the sheet was pushed together by a tenth, without weight and legs. */
+    const wider = (dt: number): number => {
+      const net = new SheetNet({ ...SHEET, legs: [{ ...SHEET.legs[0]!, from: [9, 0, 0], to: [9, 1, 0] }] }, [[0, 0]], 1);
+      const put = Float64Array.from(net.points, (v, i) => (i % 3 === 0 ? v * 0.9 : v));
+      const way = new Way(1, 3);
+      way.now.set([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+      for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[12 + c * 6 + k] = put[c * 18 + k]!;
+      way.start();
+      net.settle(put);
+      const width = (): number => net.points[5 * 3]! - net.points[17 * 3]!;
+      const was = width();
+      net.advance(dt, way, put, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
+      return width() - was;
+    };
+    const share = wider(1 / 600) / wider(1 / 60);
+    expect(share).toBeGreaterThan(0.08);
+    expect(share).toBeLessThan(0.15);
   });
 });
