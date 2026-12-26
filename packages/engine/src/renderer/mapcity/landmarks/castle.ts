@@ -1,5 +1,5 @@
 import type { MeshSink, Rgba, Vec } from "../../mesh-sink";
-import { type Wall, trimMeta } from "../facade-frame";
+import { type Wall, plainMeta, trimMeta } from "../facade-frame";
 import { slab } from "../facade-parts";
 import { doorwaysOn } from "../facade-plan";
 import { type P2, cross } from "../polygon";
@@ -164,11 +164,12 @@ const triangle = (sink: MeshSink, w: Wall, u: number, half: number, y0: number, 
 /** An octagonal turret round c from the foot to `top` (merlons included), a dark metal spire with a small pennant on it when near. */
 const turret = (sink: MeshSink, f: LandmarkFrame, c: P2, face0: Wall, spec: CastleFront["turret"], top: number, near: boolean, color: Rgba): void => {
   const meta = trimMeta(f.style.seed);
+  const plain = plainMeta(f.style.seed);
   const r = spec.radius;
   const phase = Math.atan2(face0.nz, face0.nx) - Math.PI / 8;
   const foot = { x: c.x, y: f.b.foot - 0.2, z: c.z };
   const body = top - (near ? spec.merlon : 0) - foot.y;
-  revolve(sink, foot, near ? [[r, 0], [r, body - 0.35], [r + 0.15, body - 0.15], [r + 0.15, body]] : [[r, 0], [r, body]], 8, phase, color, meta);
+  revolve(sink, foot, near ? [[r, 0], [r, body - 0.35], [r + 0.15, body - 0.15], [r + 0.15, body]] : [[r, 0], [r, body]], 8, phase, color, plain);
   const k = near ? r + 0.15 : r;
   const ring = Array.from({ length: 8 }, (_, j) => ({ x: c.x + Math.cos(phase + (j * Math.PI) / 4) * k, z: c.z + Math.sin(phase + (j * Math.PI) / 4) * k }));
   slabRing(sink, ring, foot.y + body, solid(SWATCH.stone), meta);
@@ -196,7 +197,7 @@ const turret = (sink: MeshSink, f: LandmarkFrame, c: P2, face0: Wall, spec: Cast
   for (let j = 0; j < 8; j++) {
     const a = phase + ((j + 0.5) * Math.PI) / 4;
     const d = k * Math.cos(Math.PI / 8) - 0.15;
-    sink.box({ x: c.x + Math.cos(a) * d, y: top - spec.merlon / 2, z: c.z + Math.sin(a) * d }, side * 0.55, spec.merlon, 0.3, color, { rotY: Math.atan2(-Math.cos(a), -Math.sin(a)), bottom: false, uv2: meta });
+    sink.box({ x: c.x + Math.cos(a) * d, y: top - spec.merlon / 2, z: c.z + Math.sin(a) * d }, side * 0.55, spec.merlon, 0.3, color, { rotY: Math.atan2(-Math.cos(a), -Math.sin(a)), bottom: false, uv2: plain });
   }
   // A dark metal spire with a small pennant across the gate's front (the photograph), both faces.
   const metal = solid(SWATCH.metal);
@@ -214,7 +215,10 @@ const turret = (sink: MeshSink, f: LandmarkFrame, c: P2, face0: Wall, spec: Cast
 const pinnacles = (sink: MeshSink, f: LandmarkFrame, spec: CastleFront["pinnacle"], color: Rgba): void => {
   for (const p of spec.at) {
     const head = zoneValue(zonesOf(f), p, "crown", atticTop(f)) + spec.shaft;
+    const from = sink.vertexCount;
     sink.prism({ x: p.x, y: f.top, z: p.z }, spec.radius, head - f.top, 8, color, false);
+    // The shaft is as wide as a turret: a wall to the painted look, not an ornament.
+    for (let i = from; i < sink.vertexCount; i++) sink.uvs2[2 * i + 1] = plainMeta(0)[1];
     sink.prism({ x: p.x, y: head, z: p.z }, spec.radius * 1.1, p.top - head, 8, solid(SWATCH.metal), false, 0);
   }
 };
@@ -224,9 +228,9 @@ const pinnacles = (sink: MeshSink, f: LandmarkFrame, spec: CastleFront["pinnacle
  * battlements (near), and on the gate's front the parapet with triangular merlons and the turrets.
  */
 export const castleCrown = (sink: MeshSink, f: LandmarkFrame, merlon: number, pitch: number, front: CastleFront | undefined, near: boolean, color: Rgba): void => {
-  const meta = trimMeta(f.style.seed);
+  const meta = plainMeta(f.style.seed);
   // Triangulated: a fan from the centroid would roof the courtyard of a C outline.
-  slab(sink, f.b.ring, f.top, solid(SWATCH.stone), meta);
+  slab(sink, f.b.ring, f.top, solid(SWATCH.stone), trimMeta(f.style.seed));
   const gate = front ? gateWall(f, f.landmark.recipe.layer) : null;
   const turrets = gate ? turretCentres(f, gate.w) : [];
   const covered = (w: Wall) => turrets.some((c) => [0, w.length].every((u) => Math.hypot(onWall(w, u, 0, 0).x - c.x, onWall(w, u, 0, 0).z - c.z) < (front?.turret.radius ?? 0) + 1));

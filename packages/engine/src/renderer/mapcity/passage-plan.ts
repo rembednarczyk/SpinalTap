@@ -1,7 +1,7 @@
 import { pointInRingEvenOdd } from "@seki/core";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
 import { darken } from "./facade-style";
-import { type FacadeFrame, type WorldPassage, trimMeta } from "./facade-frame";
+import { type FacadeFrame, type WorldPassage, plainMeta, trimMeta } from "./facade-frame";
 import type { P2 } from "./polygon";
 import { type Uv, quadUv } from "./sink-ops";
 
@@ -114,7 +114,7 @@ const sideWall = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage
   const n: Vec = { x: -f.n.x * side, y: 0, z: -f.n.z * side };
   const bottom = Math.min(p.floor[0], p.floor[1]) - BELOW;
   const base = Math.max(p.floor[0], p.floor[1]) + 0.7;
-  const meta = trimMeta(0.37);
+  const meta = plainMeta(0.37);
   const len = t1 - t0;
   const quad = (y0: number, y1: number, color: Rgba, inset: number) =>
     quadUv(
@@ -138,7 +138,7 @@ const sideWall = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage
 /** The barrel vault, each strip clipped to the outline at its own offset. */
 const vault = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c: Colors): void => {
   const pts = profile(p);
-  const meta = trimMeta(0.61);
+  const meta = plainMeta(0.61);
   for (let k = 0; k + 1 < pts.length; k++) {
     const a = pts[k] as { s: number; y: number };
     const b = pts[k + 1] as { s: number; y: number };
@@ -168,7 +168,7 @@ const vault = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c
 const ends = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c: Colors): void => {
   const pts = profile(p);
   const outer = profile(p, ARCH_TRIM);
-  const meta = trimMeta(0.37);
+  const meta = plainMeta(0.37);
   for (const end of [0, 1] as const) {
     const out: Vec = end === 0 ? { x: -f.u.x, y: 0, z: -f.u.z } : { x: f.u.x, y: 0, z: f.u.z };
     // A hair outside the end, so the spandrels win over the vault's last strip.
@@ -193,7 +193,7 @@ const ends = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c:
       const lift = end === 0 ? -0.04 : 0.04;
       const tga = t(ga.s) ?? ta;
       const tgb = t(gb.s) ?? tb;
-      quadUv(sink, [at(f, ta + lift, a.s, a.y), at(f, tb + lift, b.s, b.y), at(f, tgb + lift, gb.s, gb.y), at(f, tga + lift, ga.s, ga.y)], out, c.trim, UNIT, meta);
+      quadUv(sink, [at(f, ta + lift, a.s, a.y), at(f, tb + lift, b.s, b.y), at(f, tgb + lift, gb.s, gb.y), at(f, tga + lift, ga.s, ga.y)], out, c.trim, UNIT, trimMeta(0.37));
     }
   }
 };

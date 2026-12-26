@@ -80,7 +80,7 @@ describe("bootParams", () => {
     expect(bootParams("?tlum=probka").textures).toBeNull();
   });
 
-  it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
+  it("compiles in the parts of the trial look the address names, all but the paint and the fronts with full (ADR-0143)", () => {
     const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
     expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
@@ -88,10 +88,12 @@ describe("bootParams", () => {
     expect(bootParams("?look=wieze,kreska").look).toEqual({ ...today, ink: true, towers: true });
     expect(bootParams("?look=elewacje").look).toEqual({ ...today, facades: true });
     expect(bootParams("?look=farba").look).toEqual({ ...today, paint: true });
-    // The fronts of 2077 join `full` once P3a is accepted.
-    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: true };
+    // The fronts of 2077 join `full` once P3a is accepted, the paint if the user takes it once the whole look is there (26.12).
+    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false };
     expect(bootParams("?look=full").look).toEqual(full);
     expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
+    expect(bootParams("?look=full,farba").look).toEqual({ ...full, paint: true });
+    expect(bootParams("?look=full,farba,elewacje").look).toEqual({ ...full, paint: true, facades: true });
     expect(bootParams("?reference&look=full").look).toEqual(full);
     // Nothing it knows is the player's look, with no trial program at all.
     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();

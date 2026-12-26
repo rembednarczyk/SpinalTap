@@ -163,7 +163,8 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
   // The patches end softly there, and only where there is a shop to have a board.
   float code = mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0);
   float calm = code < 7.5 || storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.calm)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
-  float trim = 1.0 - step(0.5, code);
+  // Without windows as well are an attic, a gable, a tower: these have their seed further on in its bin (PLAIN_WALL).
+  float trim = code < 0.5 && fract(fract(meta.y) * 256.0) < 0.65 ? 1.0 : 0.0;
   stucco = trim;
   patch1 = mix(0.5, patch1, calm * mix(1.0, ${f(W.trim.patch)}, trim));
   hazeWash = 1.0 + ${f(W.roof.haze)} * (patch1 - 0.5);

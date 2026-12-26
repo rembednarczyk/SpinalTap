@@ -1,6 +1,6 @@
 import { SUPER_MARK } from "../../../npr/toon-panes";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec } from "../../mesh-sink";
-import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
+import { type FacadeFrame, type Wall, plainMeta, trimMeta, wallMeta } from "../facade-frame";
 import { WINDOW_STYLE } from "../facade-style";
 import { isFront } from "../facade2077/assigned";
 import { LAMP_SEED, MAP_SIGN_KIND } from "../sign-plan";
@@ -52,10 +52,12 @@ export interface FaceOptions {
 }
 
 /** uv2 of a superstructure's wall: no storey, so no windows, and half a bay in place of none, which the shader reads as plates (`plated`). */
-const platedMeta = (seed: number): Uv => [0.5, trimMeta(seed)[1]];
+const platedMeta = (seed: number): Uv => [0.5, plainMeta(seed)[1]];
 
 /** The parts made of plates. */
 const PLATED: ReadonlySet<string> = new Set(["wall", "great tank"]);
+/** The other bodies, in the walls' own skin: walls to the painted look as well, where the frames, the steel and the bands are trims. */
+const BODIES: ReadonlySet<string> = new Set(["pier", "arch", "side arch", "blind arch", "saw roof", "roof", "capsule", "flank", "shaft", "council lantern", "tank", "water main"]);
 
 /** The longest front of a building on Krakowskie, or null. */
 export const superFront = (f: FacadeFrame): Wall | null => f.walls.filter((w) => isFront(f, w)).reduce<Wall | null>((best, w) => (best && best.length >= w.length ? best : w), null);
@@ -105,6 +107,11 @@ export class SuperFrame {
     return this;
   }
 
+  /** uv2 of an ornament on a body, whatever the part it is drawn in. */
+  get trim(): Uv {
+    return trimMeta(this.site.seed);
+  }
+
   /** A piece that carries: what `draw` draws is its own group in the ledger. */
   bears(kind: string, draw: () => void): void {
     this.part(kind);
@@ -134,7 +141,7 @@ export class SuperFrame {
     const { along, out, over, seed } = this.site;
     const normal = { x: along.x * n[0] + out.x * n[2], y: n[1], z: along.z * n[0] + out.z * n[2] };
     const flag = alpha ?? (glow === undefined ? SUPER_MARK : DRESS_FLAG.lit);
-    const plain = PLATED.has(this.piece) ? platedMeta(seed) : trimMeta(seed);
+    const plain = PLATED.has(this.piece) ? platedMeta(seed) : BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed);
     const k = glow ?? 1;
     const side = Math.abs(n[0]) > 0.7 ? 2 : 0;
     const [first] = pts.map((p, i) => vertex(sink, this.world(p), normal, [...scale(colors[i]!, k), flag] as Rgba, uv?.[i] ?? [p[side], over + p[1]], meta ?? plain));

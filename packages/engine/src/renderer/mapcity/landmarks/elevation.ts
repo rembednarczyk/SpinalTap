@@ -1,5 +1,5 @@
 import type { MeshSink, Rgba } from "../../mesh-sink";
-import { type FacadeFrame, type Wall, trimMeta } from "../facade-frame";
+import { type FacadeFrame, type Wall, plainMeta, trimMeta } from "../facade-frame";
 import { doorwaysOn } from "../facade-plan";
 import { pointInRing } from "../polygon";
 import { type Uv, quadUv } from "../sink-ops";
@@ -86,11 +86,11 @@ export const battlements = (sink: MeshSink, f: LandmarkFrame, merlon: number, pi
   for (const w of shownWalls(f)) {
     const { free, under } = coveredRanges(f, w);
     const rotY = alongWall(w);
-    for (const [u0, u1] of under) panel(sink, w, u0, u1, y0, f.top, 0, color, meta);
+    for (const [u0, u1] of under) panel(sink, w, u0, u1, y0, f.top, 0, color, plainMeta(f.style.seed));
     for (const [u0, u1] of free) {
       const n = u1 - u0 < wide ? 0 : Math.max(1, Math.round((u1 - u0 - wide) / pitch));
       const width = n === 0 ? u1 - u0 : wide;
-      for (let k = 0; k <= n; k++) sink.box(onWall(w, n === 0 ? (u0 + u1) / 2 : u0 + wide / 2 + ((u1 - u0 - wide) * k) / n, y0 + merlon / 2, -0.22), width, merlon, 0.44, color, { rotY, bottom: false });
+      for (let k = 0; k <= n; k++) sink.box(onWall(w, n === 0 ? (u0 + u1) / 2 : u0 + wide / 2 + ((u1 - u0 - wide) * k) / n, y0 + merlon / 2, -0.22), width, merlon, 0.44, color, { rotY, bottom: false, uv2: plainMeta(0) });
     }
   }
   slabRing(sink, f.b.ring, y0, floor, meta);

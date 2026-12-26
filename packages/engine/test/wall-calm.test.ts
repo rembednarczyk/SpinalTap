@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { MONUMENT_MARK } from "../src/npr/dusk-look";
 import { FILM } from "../src/npr/film-curve";
 import { PAINT_MARK } from "../src/npr/paint-look";
 import { PAINTED_INK } from "../src/npr/painted-ink";
 import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL } from "../src/npr/wall-paint";
-import { roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
+import { plainMeta, roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { type Value, glslProgram } from "./glsl-functions";
 import { GAMMA, META, SEED, but, seenOf, wall } from "./painted-wall";
 import { toonPixel } from "./toon-pixel";
@@ -63,6 +64,8 @@ describe("a house in the shade", () => {
     const left = (light: number) => Math.abs(at(0.5, light) - 1);
     expect(left(0.45)).toBeGreaterThan(1.4 * left(0.6));
     expect(left(0.6)).toBeGreaterThan(2 * left(0.8));
+    // Half of it exactly halfway between the two, in the light there is.
+    expect(at(0.5, 0.6)).toBeCloseTo(at(0.5, 0.1) ** 0.5, 6);
   });
 });
 
@@ -105,10 +108,13 @@ describe("the wall round a board", () => {
   });
 });
 
+/** On a monument, which the dusk marks over its style (`monumentLit`). */
+const monument = ([x, y]: readonly number[]): number[] => [x!, y! + MONUMENT_MARK];
+
 describe("a trim, the frame of a window or a cornice", () => {
   const meta = trimMeta(SEED);
   const of = (at: Parameters<typeof but>[0], o: Parameters<typeof wall>[1] = {}) => wall(but(at), { meta, ...o });
-  const [even] = WALL_PAINT.even;
+  const [even, day] = WALL_PAINT.even;
 
   it("has no strokes, neither in its colour nor in the shade, and the edge of no light is moved on it", () => {
     const painted = { broad: [0.5, 1, 1], fine: [0.5, 1, 0.5] } as const;
@@ -129,6 +135,11 @@ describe("a trim, the frame of a window or a cornice", () => {
     expect(red({ patch: [1, 0.5, 0.5] })).toBeCloseTo(1 + 0.4 * 0.5 * 0.4, 6);
     expect(red({ patch: [0, 0.5, 0.5] })).toBeCloseTo(1 - 0.4 * 0.5 * 0.4, 6);
     expect(red({ streak: [0.9, 0.5, 0.5] })).toBeCloseTo(1 - 0.5 * 0.8, 6);
+    // By day as well, of the day's deeper patches.
+    const byDay = (at: Parameters<typeof but>[0]) => (of(at, { night: 0 }).albedo[0]! / (0.5 * day * 1.05)) ** (1 / GAMMA);
+    expect(byDay({})).toBeCloseTo(1, 6);
+    expect(byDay({ patch: [1, 0.5, 0.5] })).toBeCloseTo(1 + 1.7 * 0.4 * 0.5 * 0.4, 6);
+    expect(byDay({ patch: [0, 0.5, 0.5] })).toBeCloseTo(1 - 1.7 * 0.4 * 0.5 * 0.4, 6);
   });
 
   it("is of one hue in the shade, whatever the patch it stands in", () => {
@@ -141,6 +152,15 @@ describe("a trim, the frame of a window or a cornice", () => {
     expect(mark(meta)).toBe(THIN);
     for (const style of [1, 9]) expect(mark(wallMeta(3.2, 3, style, SEED)), String(style)).toBe(1);
     expect(mark(roofMeta(SEED))).toBe(1);
+  });
+
+  it("is one on a monument as well, and a wall without windows is one nowhere", () => {
+    const mark = (vUV2: readonly number[]) => pixel([0.5, 0.5], { vUV2: [...vUV2] }, [PAINTED_INK, PAINTED, "DUSK"])[3];
+    for (const on of [(m: readonly number[]) => m, monument]) {
+      expect(mark(on(meta))).toBe(THIN);
+      expect(mark(on(plainMeta(SEED)))).toBe(1);
+      expect([wall(but({}), { meta: on(meta) }), wall(but({}), { meta: on(plainMeta(SEED)) })].map((w) => w.out["stucco"])).toEqual([1, 0]);
+    }
   });
 });
 
@@ -157,6 +177,12 @@ describe("a roof", () => {
     for (const light of [0.05, 0.119]) for (const cloud of [0.3, 0.8]) expect(roof(cloud, light).over, `${light} ${cloud}`).toBeCloseTo(1 + 2 * (cloud - 0.5), 6);
     for (const light of [0.361, 0.8]) expect(roof(0.8, light).over, String(light)).toBeCloseTo(1 + 2 * 0.4 * 0.3, 6);
     expect(roof(0.8, 0.24).over).toBeCloseTo(1 + 2 * 0.7 * 0.3, 6);
+    // How dark it is, the eye says and not one of its colours: a red and a blue roof of one brightness are alike.
+    for (const c of [[0.7, 0.09, 0.09], [0.1, 0.2, 0.9]]) {
+      const dark = c.map((x) => (x * 0.24) / seenOf(c));
+      const { value } = glslProgram(WALL_PAINT_GLSL, [PAINTED, "FACADE"], { texture2D: () => [0.8, 0.5, 0.5, 1], fwidth: () => [0, 0] }).call("roofShade", [dark, [0, 0, 0]], { [PAINT_SAMPLER]: 7 });
+      expect((value as number[])[0]! / dark[0]!, String(c)).toBeCloseTo(1 + 2 * 0.7 * 0.3, 6);
+    }
   });
 
   it("has them 30 m to a tile, far coarser than the strokes, and moved with its height, so that two steps of a roof are not alike", () => {
@@ -176,6 +202,8 @@ describe("a roof", () => {
     };
     for (const up of [0.51, 1]) for (const meta of [META, roofMeta(SEED)]) expect(patches(meta, up), `${up} ${meta}`).toBeCloseTo(1.6, 2);
     for (const up of [0.51, 1]) expect(patches(trimMeta(SEED), up), String(up)).toBeCloseTo(1, 9);
+    // On a monument too.
+    for (const up of [0.51, 1]) expect([patches(monument(trimMeta(SEED)), up), patches(monument(roofMeta(SEED)), up)].map((x) => x.toFixed(2)), String(up)).toEqual(["1.00", "1.60"]);
     // The strokes of a wall are far stronger in the dark than a roof's, up to where it is a roof.
     const strokes = (up: number) => {
       const at = { ...dark, vNormal: [0, up, Math.sqrt(1 - up * up)] };
@@ -195,6 +223,37 @@ describe("a roof", () => {
       expect(over(r, {}, []), `the player's game ${r}`).toBeCloseTo(1, 6);
       const ground = toonPixel({ defines: ["MAP_GROUND", "UV2", PAINTED], pattern: () => [r, 0.5], with: { ...far, vNormal: [0, 1, 0], vUV2: [1, 0], cameraPosition: [0, 5, 6] } });
       expect(ground[2]! / 0.15, `ground ${r}`).toBeCloseTo(1, 6);
+    }
+  });
+});
+
+describe("the patterns", () => {
+  it("lie on the wall and on the roof and not on the picture: the camera goes by, they stay; another place has others", () => {
+    // Every texel its own, slowly turning.
+    const texels = (u: number, v: number) => [0.5 + 0.3 * Math.sin(5 * u + 3 * v), 0.5 + 0.3 * Math.sin(7 * v - 4 * u + 1)] as const;
+    const at = (place: readonly number[], eye: readonly number[], surface: Record<string, Value>) => {
+      const looks: string[] = [];
+      const color = toonPixel({
+        defines: ["FACADE", PAINTED],
+        pattern: (u, v) => (looks.push(`${u.toFixed(6)} ${v.toFixed(6)}`), texels(u, v)),
+        with: { sunColor: [0, 0, 0], rimStrength: 0, vUV: [0.1, 12], vWorldPos: [...place], cameraPosition: place.map((x, i) => x + eye[i]!), ...surface },
+      });
+      return { looks, color };
+    };
+    const wallAt = { vUV2: [...META], vNormal: [0, 0, 1] };
+    const roofAt = { vUV2: [...roofMeta(SEED)], vNormal: [0, 1, 0] };
+    for (const [name, surface] of [["wall", wallAt], ["roof", roofAt]] as const) {
+      const here = at([3, 12, -7], [0, 3, 6], surface);
+      const moved = at([3, 12, -7], [4, 1, 9], surface);
+      expect(here.looks.length, name).toBeGreaterThan(1);
+      expect(moved.looks, name).toEqual(here.looks);
+      moved.color.forEach((x, i) => expect(x, name).toBeCloseTo(here.color[i]!, 9));
+      // Along it and across it, each of its patterns.
+      for (const place of [[8, 12, -7], ...(name === "roof" ? [[3, 12, -2]] : [[3, 14, -7]])]) {
+        const there = at(place, [0, 3, 6], surface);
+        there.looks.forEach((x, i) => expect(x, `${name} ${place} ${i}`).not.toBe(here.looks[i]));
+        expect(Math.abs(there.color[0]! / here.color[0]! - 1), `${name} ${place}`).toBeGreaterThan(0.01);
+      }
     }
   });
 });
