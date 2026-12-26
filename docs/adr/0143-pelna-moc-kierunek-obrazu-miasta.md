@@ -85,13 +85,14 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Próg światła (24.12):** zamiast progu 8–12% kadru obowiązuje wymóg widocznych wysp światła na każdej ulicy. Powód: wzór sam nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%), a ulice bez neonów mają mało barwnych pikseli, choć lampa i plama pod nią są widoczne. W dziewięciu zmierzonych kadrach ulic światło zajmuje 1–17%. Najsłabsza wyspa jest na ulicy bloków, gdzie plama lampy na ziemi jest ledwo widoczna.
   - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
   - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
-- **Stan P1d-1 (26.12), farba i kolor, za `?look=farba` i w `?look=full`:**
+- **Stan P1d-1 (26.12), farba i kolor, za `?look=farba` albo `?look=full,farba`:** samo `full` farby nie włącza, dopóki użytkownik nie zdecyduje o niej po całej pełnej mocy (`decyzje.md`, 26.12).
   - Jeden nowy przebieg całego ekranu, pierwszy w łańcuchu, przed cieniem styku i kreską: filtr farby z wizji (8 wycinków, 6, 4 i 2 próbki na `high`, `medium` i `low`, promień 3,4 i 2,6 px razy skala obrazu) i kolor filmu z wizji. Kreska idzie po nim i zostaje ostra. Odbicia mokrej ulicy (P1c) wchodzą przed ten przebieg.
   - **Ściana ma malunek (orkiestrator, 25.12):** wzory z karty i z kodu próby (`gl.js`), związane ze światem, w shaderze elewacji. Kolor kamienicy ma plamy i fioletowe zacieki, a pociągnięcia pędzla widać i w kolorze, i na brzegach światła. Bez nich filtr nie miał czego scalić. Jedna tekstura 256² (0,35 MB) liczona przy starcie.
   - **Ściana w cieniu:** żadne światło nie ma tam brzegu, więc pociągnięcia liczą się w kolorze tym mocniej, im ciemniej. Cień szarego domu idzie w plamy śliwki, granatu i rdzy z wizji (siła 0,3), a dom odzyskuje część własnej barwy (0,4). Dno czerni 0,04 mają tylko ściany. Ziemia i to, co za sylwetkami, zostaje na 0,028.
   - **Dodatkowa runda (użytkownik, 26.12), pięć uwag z oceny obrazu:**
     - Dom ceglasty albo brązowy (czerwień nad zielenią w jego farbie od 1,03, w pełni od 1,09) ma jeden kolor, a te same plamy zmieniają na nim tylko jasność. Plamy śliwki i granatu robiły z niego rdzę i pleśń. Odcień cienia idzie za światłem ściany, nie za pociągnięciem.
-    - Opaski okien i gzymsy (listwy bez piętra w danych elewacji) nie mają pociągnięć ani przesuniętych progów światła, mają 0,4 plam i 0,8 zacieków, a pędzel przechodzi po nich lekko. Jasny stiuk zostaje dla P3a-3.
+    - Opaski okien, gzymsy i inne listwy (`trimMeta`) nie mają pociągnięć ani przesuniętych progów światła, mają 0,4 plam i 0,8 zacieków, a pędzel przechodzi po nich lekko. Jasny stiuk zostaje dla P3a-3.
+    - Ściana bez okien (attyka, szczyt, przejście bramne, zabytek, bryła nadbudowy) ma ten sam kod elewacji co listwa, ale malunek jak każda ściana. Rozróżnia je miejsce nasionka w jego przedziale (`PLAIN_WALL`, 0,8 zamiast 0,5), którego nie czyta nic poza farbą.
     - Dachy mają miękkie plamy (30 m na kafel, w cieniu pełne, w świetle 0,4), a mgła przed dalekim domem niesie plamy jego farby.
     - Odcień śliwki słabnie od 60 do 160 m do 0,05, więc panorama zostaje w granacie mgły. Na `low` nie ma głębi ekranu, więc tam panorama zostaje w śliwce.
     - Plamy koloru gasną w promieniu 0,35 m wokół tablicy sklepu.
