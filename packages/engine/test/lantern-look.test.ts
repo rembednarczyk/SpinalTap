@@ -54,6 +54,8 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     expect(Math.max(...ys)).toBeCloseTo(LANTERN.hang, 9);
     // The body's paint a third of its colour, painted and not lit.
     expect(s.colors.slice(0, 4).map((x, k) => x / [...hexColor(RED).slice(0, 3), 1][k]!)).toEqual([0.35, 0.35, 0.35, 1].map((x) => expect.closeTo(x, 9)));
+    // Its faces have one normal, so that the ink draws no line over the glass where they meet.
+    expect(new Set(Array.from({ length: 20 }, (_, v) => vec(s.normals, v).join()))).toEqual(new Set(["0,-1,0"]));
     // The cap reaches over it by an eighth, and is three centimetres thick.
     const caps = Array.from({ length: 24 }, (_, i) => vec(s.positions, 20 + i));
     const wide = Math.max(...caps.map((p) => Math.hypot(p[0] - AT.x, p[2] - AT.z))) * Math.SQRT2;
@@ -70,7 +72,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     const thread = Array.from({ length: 4 }, (_, i) => vec(s.positions, 44 + i)[2]);
     expect(Math.max(...thread) - Math.min(...thread)).toBeCloseTo(0.016, 9);
     // They do not all hang alike, and none turns past 46 degrees.
-    const yaws = streetLanterns().map(({ at }) => { const b = new MeshSink(); lanternBody(b, at, RED); return Math.atan2(b.normals[2]!, b.normals[0]!); });
+    const yaws = streetLanterns().map(({ at }) => { const b = new MeshSink(); lanternBody(b, at, RED); const [p, q] = [vec(b.positions, 0), vec(b.positions, 1)]; return Math.atan2(p[0] - q[0], q[2] - p[2]); });
     expect(Math.min(...yaws)).toBeLessThan(0.05);
     expect(Math.max(...yaws)).toBeGreaterThan(0.75);
     expect(Math.max(...yaws)).toBeLessThan(0.8);
@@ -109,7 +111,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     }
   });
 
-  it("is two pixels wide from afar, larger about its own middle and as much dimmer, one even light over its body and its cap", () => {
+  it("is two pixels wide from afar, larger about its own middle and as much dimmer, one even light on every pane", () => {
     const s = glass(false);
     const share = (dist: number) => (dist * 0.0014) / 0.23;
     for (const [dist, swell] of [[60, 1], [81, 1], [120, 240 * 0.0014 / 0.23], [200, 400 * 0.0014 / 0.23]] as const) {
@@ -119,10 +121,10 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
       out.slice(0, 16).forEach((c, v) => {
         const p = vec(s.positions, v);
         const at = [AT.x, AT.y, AT.z];
-        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * (c.swell * 1.15 + (0.004 + dist * 0.0003) / ((k === 1 ? LANTERN.high : LANTERN.wide) / 2)), 2));
+        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * (c.swell + (0.004 + dist * 0.0003) / ((k === 1 ? LANTERN.high : LANTERN.wide) / 2)), 2));
       });
       // Its foot goes straight down with them.
-      expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell * 1.15 - 0.004 - dist * 0.0003, 2);
+      expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell - 0.004 - dist * 0.0003, 2);
     }
     const heart = [0.5, 0.45];
     expect(sum(light(heart, { vSwell: 2 }, [])) / sum(light(heart, {}, []))).toBeCloseTo(0.25, 2);

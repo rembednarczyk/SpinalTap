@@ -45,7 +45,11 @@ export const lanternBody = (sink: MeshSink, at: Vec, hex: string, hang: number =
   const [r, g, b] = hexColor(hex);
   const yaw = turned(at);
   const color: Rgba = [r * FRAME, g * FRAME, b * FRAME, 1];
+  const from = sink.normals.length;
   for (const { corners, n } of panes(at, yaw)) quadUv(sink, corners, n, color, CORNERS, trimMeta(0.5));
+  // One normal for all its faces: the painted ink draws a line where they turn, over the glass, and from afar that dark
+  // pixel flashes. The frame of the glass tells its corners.
+  for (let i = from; i < sink.normals.length; i += 3) [sink.normals[i], sink.normals[i + 1], sink.normals[i + 2]] = [0, -1, 0];
   const top = at.y + LANTERN.high / 2;
   const cap = LANTERN.wide * CAP.over;
   sink.box({ x: at.x, y: top, z: at.z }, cap, CAP.thick, cap, IRON, { rotY: -yaw, bottom: true });

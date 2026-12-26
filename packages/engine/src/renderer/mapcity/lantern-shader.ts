@@ -4,8 +4,8 @@ import { LANTERN_SEED } from "./sign-plan";
 /**
  * How the sign shader draws a lantern's glass (`lantern.ts`, ADR-0143 P3b-3), as the sketch of the look has it: a heart
  * pale and warm a little over its middle, its own colour towards its top and foot, and a frame round every pane where the
- * dark body shows, itself faintly of that colour. Farther off it has no frame, its light over its cap and its edges too,
- * and from afar no heart, one even light. It is held as the curtains' rods are (`ROD_LOOK`): never under two pixels wide
+ * dark body shows, itself faintly of that colour. Farther off it has no frame and from afar no heart, one even light a
+ * little dimmer on the panes seen aslant. It is held as the curtains' rods are (`ROD_LOOK`): never under two pixels wide
  * and as much dimmer as it is larger, so nothing of it flashes as the eye moves.
  */
 export const LANTERN_LOOK = {
@@ -19,10 +19,9 @@ export const LANTERN_LOOK = {
   spread: 0.3,
   /** The frame's own light at night, of the lantern's colour. */
   rim: 0.12,
-  /** From where to where (m) its frame goes over to light, a dark line there a pixel wide that would flash: how bright its panes are then, and how much larger than its body, over its cap. */
+  /** From where to where (m) its frame goes over to light, a dark line there a pixel wide that would flash: how bright its panes are then. */
   frameless: [9, 19],
   even: 0.75,
-  cover: 1.15,
   /** A pane seen aslant is this much of one seen straight, so its corners still tell without the frame. */
   aslant: 0.72,
   /** From where to where (m) its heart goes over to one light all over the pane, this far to the heart's own. */
@@ -60,7 +59,7 @@ export const LANTERN_VERTEX = /* glsl */ `if (${is(LANTERN_SEED.pane)} || ${is(L
       } else {
         // A pane: out from the lantern's middle, the foot straight down.
         vec3 out3 = normal + (vec3(-normal.z, 0.0, normal.x) * at.x + vec3(0.0, 1.0, 0.0) * at.y) * (1.0 - abs(normal.y));
-        vWorld += out3 * half3 * (vSwell * mix(1.0, ${f(L.cover)}, ${past(L.frameless, "dist")}) - 1.0) + out3 * (${f(L.lift[0])} + dist * ${f(L.lift[1])});
+        vWorld += out3 * half3 * (vSwell - 1.0) + out3 * (${f(L.lift[0])} + dist * ${f(L.lift[1])});
       }
     }`;
 
