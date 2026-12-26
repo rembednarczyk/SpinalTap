@@ -8,7 +8,7 @@ const FADE = 0.35;
 /** A camera this many times the reach away stills the sheet again: at the very edge it would come and go. */
 const LEAVE = 1.15;
 /** The share of the figure's own turn the sheet stays behind. With twice as much a turn on the spot shook it by 10 cm in a picture, no nearer to the simulated cloth. */
-const TURN_LAG = 0.2;
+const TURN_LAG = 0.1;
 /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
 const CUT_TURN = 0.7;
 const CUT_WAY = 0.35;
@@ -218,7 +218,7 @@ export class SheetChains {
   private advance(dt: number, lag: number): void {
     const m = this.toModel.m;
     for (let k = 0; k < 3; k++) this.down[k] = -m[4 + k]!;
-    this.net.advance(dt, this.way, this.still, this.down, this.since.turn, lag);
+    this.net.advance(dt, this.way, this.down, this.since.turn, lag);
   }
 
   /** Writes to `scratch` how the world turned under the figure since the last picture; true when it or the pose jumped. */

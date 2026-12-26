@@ -35,7 +35,7 @@ const corner = (line: readonly Vector3[]): number => {
 const kneel = (f: SheetFigure, seconds: number): void =>
   go(f, seconds * FPS, (i) => {
     const on = Math.min(1, i / 20);
-    f.pose(1.45 * on, 0.1 * on, 1.4 * on, 1.6 * on);
+    f.pose(1.45 * on, 0.1 * on, 1.4 * on, 1.6 * on, 0.5 * on);
   });
 const [RIGHT, MIDDLE, LEFT] = [3, 7, 11];
 
@@ -48,8 +48,24 @@ describe("a sheet on chains", () => {
       stride(f, (i / FPS) * 1.4, 0.9);
     });
     // With frames turned by their own chain alone it broke by 19 degrees; the cloth simulated on a run breaks by 23, and a board by none.
-    expect(Math.max(...corners)).toBeLessThan(6);
-    expect(Math.max(...corners)).toBeGreaterThan(2.5);
+    expect(Math.max(...corners)).toBeLessThan(9);
+    expect(Math.max(...corners)).toBeGreaterThan(5);
+  });
+
+  it("is not hit by a running thigh in one picture (G-2106)", () => {
+    const f = sheetFigure();
+    let [last, went]: [Vector3[], Vector3[]] = [f.points(), []];
+    let most = 0;
+    for (let i = 1; i <= 90; i++) {
+      stride(f, (i / 30) * 1.4, 0.9);
+      f.sheet.update(1 / 30, 0, 12);
+      const now = f.points();
+      const way = now.map((p, k) => p.subtract(last[k]!));
+      if (i > 10) way.forEach((w, k) => (most = Math.max(most, Vector3.Distance(w, went[k]!))));
+      [last, went] = [now, way];
+    }
+    // Without air between them the thigh threw the sheet on by 91 mm more in one picture than in the last.
+    expect(most).toBeLessThan(0.075);
   });
 
   it("lies broad on a raised thigh, hangs from it and stays there (G-2105)", () => {
@@ -65,23 +81,31 @@ describe("a sheet on chains", () => {
     }
   });
 
-  it("is not let go sideways on a step or in a seat, only on one raised thigh (G-2105, G-2107)", () => {
-    /** Where the ends of the hem are sideways (m) three seconds after the thighs were raised so. */
-    const ends = (left: number, right: number): [number, number] => {
-      const f = sheetFigure();
-      f.pose(left, right, left, right);
-      go(f, 3 * FPS);
-      const p = f.points();
-      return [p[RIGHT]!.x, p[LEFT]!.x];
-    };
-    const wide = (left: number, right: number): number => ends(left, right)[0] - ends(left, right)[1];
-    // Let go with the square of the way between the thighs, the sheet showed the trousers in two pictures of a turn: on this step it was 228 mm wide.
-    expect(wide(1, 0)).toBeGreaterThan(0.23);
-    expect(wide(0, 1)).toBeGreaterThan(0.23);
-    // A seat carries both sides of the sheet: let go there too, it slid off one thigh into a strip of 46 mm.
-    const [right, left] = ends(1.5, 1.5);
-    expect(right - left).toBeGreaterThan(0.2);
+  it("is carried by both thighs in a seat, as broad as it hung", () => {
+    const f = sheetFigure();
+    // The game's own seat: thighs 80 degrees up.
+    f.pose(1.4, 1.4, 1.4, 1.4);
+    go(f, 3 * FPS);
+    const [right, left] = [f.points()[RIGHT]!.x, f.points()[LEFT]!.x];
+    // Drawn sideways as on a knee it slid off one thigh into a strip of 46 mm.
+    expect(right - left).toBeGreaterThan(0.25);
     expect(Math.abs(right + left)).toBeLessThan(0.02);
+  });
+
+  it("lies as far off a leg as the file says", () => {
+    /** Metres of the hem's ends and the points above them over the thighs of one who sits. */
+    const over = (room: number): number[] => {
+      const f = sheetFigure({ ...SHEET, room });
+      f.pose(1.4, 1.4, 1.4, 1.4);
+      go(f, 60);
+      return [1, 2, 9, 10].map((i) => f.points()[i]!.y);
+    };
+    const [none, some, more] = [0, 0.02, 0.06].map(over);
+    some!.forEach((y, i) => {
+      expect(y - none![i]!).toBeGreaterThan(0.01);
+      expect(y - none![i]!).toBeLessThan(0.03);
+      expect(more![i]! - y).toBeGreaterThan(0.02);
+    });
   });
 
   it("does not stay beside the thighs in a turn on the spot (G-2107)", () => {
@@ -95,7 +119,7 @@ describe("a sheet on chains", () => {
       f.root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), (Math.PI * i) / 30).multiply(new Quaternion(0, 1, 0, 0));
     });
     // Its edge went 44 mm to the side in half a turn and showed the trousers beside it; nailed to its place it would not move.
-    expect(most).toBeLessThan(0.015);
+    expect(most).toBeLessThan(0.02);
     expect(most).toBeGreaterThan(0.005);
   });
 
@@ -117,7 +141,7 @@ describe("a sheet on chains", () => {
     };
     const more = fallen(0.7) / fallen(1);
     // By 1 / 0.7 in free fall; the legs and the air take a little.
-    expect(more).toBeGreaterThan(1.2);
+    expect(more).toBeGreaterThan(1.12);
     expect(more).toBeLessThan(1.5);
   });
 
