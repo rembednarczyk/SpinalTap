@@ -1,0 +1,567 @@
+diff --git a/packages/engine/src/npr/film-curve.ts b/packages/engine/src/npr/film-curve.ts
+index 2fd2c9fce..366a49990 100644
+--- a/packages/engine/src/npr/film-curve.ts
++++ b/packages/engine/src/npr/film-curve.ts
+@@ -1,12 +1,14 @@
+ import { Color3 } from "../babylon";
+ 
+ /**
+- * The colour of the vision's film (ADR-0143 P1d-1, `docs/plany/karta-wizji.md`): its toe, curve, S, saturation and the
++ * The colour of the vision's film (ADR-0143 P1d-1, `docs/plany/karta-wizji.md`): its toe, curve, S and saturation, and the
+  * plum of its shadows. The brightness is anchored: the dusk (P1b) decides how dark the street is, so up to `anchor[0]` a
+  * pixel keeps its own, and from there on it follows the vision's curve, laid between that and the vision's own crossing,
+- * `anchor[1]`. The curve only rises, so what was in the shadow stays in it. In the dark the curve goes channel by channel,
+- * as the vision has it, and deepens the colours; the lights keep the hue the district gives them, or an orange window
+- * would turn yellow.
++ * `anchor[1]`; only the near black is lifted a little (`shadow.floor`), far under what counts as shadow, so that a floor of
++ * a house in the dark is not a hole. The curve only rises, so what was in the shadow stays in it. In the middle tones the
++ * curve goes channel by channel, as the vision has it, and deepens the colours. The lights keep the hue the district gives
++ * them, or an orange window would turn yellow, and the shadows theirs, or the dusk's cold grey would turn navy blue: they
++ * lean to the plum of the district's own ambient light (`filmShade`) instead.
+  */
+ export const FILM = {
+   gamma: 2.2,
+@@ -22,7 +24,17 @@ export const FILM = {
+   anchor: [0.03, 0.1008],
+   /** Brightness from which a colour keeps its own hue, and from which it is all its own. */
+   hue: [0.1, 0.3],
+-  shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 },
++  /** Brightness up to which a shadow keeps its own as well, and from which the curve deepens it. */
++  deep: [0.01, 0.05],
++  shadow: {
++    /** What makes plum of a district's ambient light, a factor: Krakowskie's violet leans to red, the old town's teal stays cold. */
++    lean: [1.25, 0.95, 1],
++    /** How far a shadow goes over to it, up to which brightness all of that, and from which nothing. */
++    share: 0.45,
++    until: [0.01, 0.12],
++    /** What the black is lifted to and from which brightness on nothing is lifted, both of the screen's values. */
++    floor: [0.035, 0.1],
++  },
+   light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
+   /**
+    * The picture's darker rim: how much of the light goes, from and to which way out (the corner is at 0.89), wider than
+@@ -56,17 +68,29 @@ export const FILM_LAY = ((): { readonly gain: number; readonly lift: number } =>
+   return { gain, lift: FROM - gain * grey(FROM) };
+ })();
+ 
+-const ADD = Color3.FromHexString(FILM.shadow.add);
+-/** The vision's tint of the shadows at an unchanged brightness: the dusk's own is dark enough, and a figure stands out against it. */
+-const SHADE = each(FILM.shadow.tint, (x) => x / luma(FILM.shadow.tint));
+-/** The plum added to the shadows, in linear light. */
+-const PLUM = each([ADD.r, ADD.g, ADD.b], (x) => x ** FILM.gamma * FILM.shadow.share);
++/** The hue of the shadows in a district: `tone` in linear light at brightness 1, `floor` what is added to black, in the screen's values. */
++export interface FilmShade {
++  readonly tone: Rgb;
++  readonly floor: Rgb;
++}
++
++/** The shade of the district whose ambient light this is. */
++export const filmShade = (ambient: string): FilmShade => {
++  const a = Color3.FromHexString(ambient);
++  const seen = each([a.r, a.g, a.b], (x, i) => Math.max(x, 0.02) * (FILM.shadow.lean[i] as number));
++  const lin = each(seen, (x) => x ** FILM.gamma);
++  return { tone: each(lin, (x) => x / luma(lin)), floor: each(seen, (x) => (x / luma(seen)) * FILM.shadow.floor[0]) };
++};
+ 
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+ 
+ /** `film(rgb, light)`: a colour of the screen as the vision's film shows it, with `filmRim(uv)` of its light. The same steps as `filmed`. */
+ export const FILM_GLSL = /* glsl */ `
++/** The district's \`FilmShade\`. */
++uniform vec3 filmTone;
++uniform vec3 filmFloor;
++
+ float filmLuma(vec3 c) {
+   return dot(c, ${vec3(FILM.luma)});
+ }
+@@ -90,38 +114,38 @@ vec3 film(vec3 screen, float light) {
+   float bright = l > ${f(FROM)} ? ${f(FILM_LAY.gain)} * filmCurve(vec3(l * l / (l + ${f(FILM.toe)}))).x + ${f(FILM_LAY.lift)} : l;
+   vec3 own = max(mix(vec3(l), c, ${f(FILM.saturation)}), 0.0);
+   c = filmCurve(own * l / (l + ${f(FILM.toe)}));
+-  c = mix(c * bright / max(filmLuma(c), 0.00001), own * bright / max(l, 0.00001), smoothstep(${f(FILM.hue[0])}, ${f(FILM.hue[1])}, bright));
++  c = mix(c * bright / max(filmLuma(c), 0.00001), own * bright / max(l, 0.00001), max(smoothstep(${f(FILM.hue[0])}, ${f(FILM.hue[1])}, bright), 1.0 - smoothstep(${FILM.deep.map(f).join(", ")}, bright)));
+   c /= max(max(c.r, max(c.g, c.b)), 1.0);
+-  c = mix(c, c * ${vec3(SHADE)} + ${vec3(PLUM)}, 1.0 - smoothstep(0.0, ${f(FILM.shadow.until)}, bright));
++  c = mix(c, filmLuma(c) * filmTone, ${f(FILM.shadow.share)} * (1.0 - smoothstep(${FILM.shadow.until.map(f).join(", ")}, bright)));
+   c = mix(c, c * ${vec3(FILM.light.tint)}, smoothstep(${f(FILM.light.from)}, ${f(FILM.light.to)}, bright));
+-  return pow(clamp(c, 0.0, 1.0), vec3(${f(1 / FILM.gamma)}));
++  c = pow(clamp(c, 0.0, 1.0), vec3(${f(1 / FILM.gamma)}));
++  float black = max(1.0 - filmLuma(c) * ${f(1 / FILM.shadow.floor[1])}, 0.0);
++  return min(c + filmFloor * black * black, 1.0);
+ }
+ `;
+ 
+ /** The same on the CPU in the middle of the picture, for the colours the passes after the paint are handed (the haze in the far ink). */
+-export const filmed = (screen: Rgb): Rgb => {
++export const filmed = (screen: Rgb, shade: FilmShade): Rgb => {
+   const lin = each(screen, (x) => Math.max(x, 0) ** FILM.gamma);
+   const l = luma(lin);
+   const bright = l > FROM ? FILM_LAY.gain * grey(l) + FILM_LAY.lift : l;
+   const own = each(lin, (x) => Math.max(l + (x - l) * FILM.saturation, 0));
+   const deep = each(own, (x) => curve((x * l) / (l + FILM.toe)));
+   const [up, plain] = [bright / Math.max(luma(deep), 0.00001), bright / Math.max(l, 0.00001)];
+-  const keep = smooth(FILM.hue[0], FILM.hue[1], bright);
++  const keep = Math.max(smooth(FILM.hue[0], FILM.hue[1], bright), 1 - smooth(FILM.deep[0], FILM.deep[1], bright));
+   const mixed = each(deep, (x, i) => x * up + ((own[i] as number) * plain - x * up) * keep);
+   // Over the top of the screen a colour gives up brightness, not hue.
+   const over = Math.max(...mixed, 1);
+-  const dark = 1 - smooth(0, FILM.shadow.until, bright);
++  const shown = each(mixed, (x) => x / over);
++  const dark = FILM.shadow.share * (1 - smooth(FILM.shadow.until[0], FILM.shadow.until[1], bright));
+   const light = smooth(FILM.light.from, FILM.light.to, bright);
+-  const c = each(mixed, (x, i) => {
+-    const y = x / over;
+-    const shaded = y + (y * SHADE[i as 0 | 1 | 2] + PLUM[i as 0 | 1 | 2] - y) * dark;
+-    return shaded * (1 + (FILM.light.tint[i as 0 | 1 | 2] - 1) * light);
+-  });
+-  return each(c, (x) => clamp01(x) ** (1 / FILM.gamma));
++  const c = each(shown, (x, i) => clamp01((x + (luma(shown) * (shade.tone[i] as number) - x) * dark) * (1 + ((FILM.light.tint[i] as number) - 1) * light)) ** (1 / FILM.gamma));
++  const black = Math.max(1 - luma(c) / FILM.shadow.floor[1], 0);
++  return each(c, (x, i) => Math.min(x + (shade.floor[i] as number) * black * black, 1));
+ };
+ 
+ /** A colour of the light rig through the film, as a hex colour again. */
+-export const filmedHex = (hex: string): string => {
++export const filmedHex = (hex: string, ambient: string): string => {
+   const c = Color3.FromHexString(hex);
+-  return new Color3(...filmed([c.r, c.g, c.b])).toHexString();
++  return new Color3(...filmed([c.r, c.g, c.b], filmShade(ambient))).toHexString();
+ };
+diff --git a/packages/engine/src/npr/line-art.ts b/packages/engine/src/npr/line-art.ts
+index c5a12bb64..df9d85d5e 100644
+--- a/packages/engine/src/npr/line-art.ts
++++ b/packages/engine/src/npr/line-art.ts
+@@ -261,7 +261,7 @@ const filmedRig = (rigOf: () => LightingRig): (() => LightingRig) => {
+   let shown: LightingRig | null = null;
+   return () => {
+     const rig = rigOf();
+-    if (rig !== last || shown === null) shown = { ...rig, fogColor: filmedHex(rig.fogColor) };
++    if (rig !== last || shown === null) shown = { ...rig, fogColor: filmedHex(rig.fogColor, rig.ambientColor) };
+     last = rig;
+     return shown;
+   };
+diff --git a/packages/engine/src/npr/paint-look.ts b/packages/engine/src/npr/paint-look.ts
+index b6c48f6ff..cbe09bf9e 100644
+--- a/packages/engine/src/npr/paint-look.ts
++++ b/packages/engine/src/npr/paint-look.ts
+@@ -2,18 +2,19 @@ import { Color3 } from "../babylon";
+ import { FILM_GLSL } from "./film-curve";
+ import { INK_READ } from "./painted-ink";
+ import type { RenderQuality } from "./quality";
++import { WALL_PAINT } from "./wall-paint";
+ 
+ /**
+  * The paint of the trial look (ADR-0143 P1d-1, `?look=farba`): the vision's gouache, a Kuwahara filter. Round each pixel lie
+  * eight sectors; the pixel takes the mean of the calmest ones, so a surface runs together into dabs and an edge stays an
+- * edge. The ink goes over it afterwards and stays sharp. The scene's alpha says what is painted (`INK_MARK`): the
++ * edge. The ink goes over it afterwards and stays sharp; a line finer than the brush stays on it. The scene's alpha says what is painted (`INK_MARK`): the
+  * characters, their weapons, the signs and the lights are not, and do not run into what is.
+  */
+ 
+ /**
+  * The marks for the brush alone, all over `INK_READ.world`: to the ink they are the world, as they were. `clean` nothing is
+  * painted (the characters' outlines, the letters, the cables), `thin` a little (the panes with their rooms and frames, the far
+- * towers with their windows, as in the vision); the world is 1. A pixel half outline and half wall lies between `clean` and
++ * towers with their windows, as in the vision, and the joints of the paving, which the brush beside them passes over); the world is 1. A pixel half outline and half wall lies between `clean` and
+  * the world, and stays clean: hence `thin` under them both. Under `thin` lie the ink's own marks, and nothing of theirs is painted.
+  */
+ export const PAINT_MARK = { clean: 253 / 255, thin: 252 / 255 } as const;
+@@ -46,7 +47,12 @@ export const PAINT = {
+    * step by its share of the light, and the dusk's shadows on the ground would melt where the vision's keep their edge.
+    */
+   dim: [0.05, 0.2],
+-} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[] };
++  /**
++   * A pixel that differs from both sides of it by this share of the light, from and to, is a line finer than the brush: a
++   * cornice's edge, a bar of a window, a rail. The vision draws its lines after the paint; the game's thin ledges are there before it.
++   */
++  line: [0.12, 0.25],
++} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[]; line: readonly number[] };
+ 
+ /** The cables over the streets, unpainted as in the vision: their colour, and how near to it a mesh's colour is one (the poles' cables are 0.0096 off). */
+ export const CABLE = { color: "#15161b", near: 0.0105 } as const;
+@@ -63,6 +69,10 @@ export const PAINT_MARKS_GLSL = /* glsl */ `#if defined(PAINTED_INK) && defined(
+   // A pane with its frame and the room behind it: the brush goes over them lightly.
+   if (glass.a > 0.5 && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
+ #endif
++#if defined(PAINTED_INK) && defined(PAINTED)
++  // The joints of the paving and of a rusticated wall lie on the paint.
++  if (drawnLine > ${WALL_PAINT.line} && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
++#endif
+ #if defined(PAINTED_INK) && defined(VERTEXCOLOR)
+   // A cable over the street, thinner than the brush, which would break it into dashes.
+   if (${CABLE_GLSL} > 0.5) gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});
+@@ -81,6 +91,9 @@ export const paintScale = (width: number, height: number): number => Math.max(0.
+ 
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(5))));
+ 
++/** Near black a step of the target is no line. */
++const LINE_DARK = "0.02";
++
+ /** Where a sector's samples lie, in radii, for the first of the sectors: the vision's, spread evenly over the area. */
+ export const paintTaps = (taps: number): readonly (readonly [number, number])[] =>
+   Array.from({ length: taps }, (_, i) => {
+@@ -123,6 +136,10 @@ ${
+ }  vec3 sum = vec3(0.0);
+   float all = 0.0;
+   vec2 turn = vec2(1.0, 0.0);
++  // How bright the sectors are without the pixel itself: the first half turn of them and the ones across from these.
++  vec4 here = vec4(0.0);
++  vec4 across = vec4(0.0);
++  float mine = (own.r + own.g + own.b) / 3.0;
+   for (int k = 0; k < ${PAINT.sectors}; k++) {
+     vec3 m = own;
+     vec3 s = own * own;
+@@ -132,13 +149,16 @@ ${
+ ${paintTaps(PAINT.tiers[quality].taps)
+   .map(
+     ([x, y]) => `    t = texture2D(textureSampler, vUV + vec2(${f(x)} * turn.x - ${f(y)} * turn.y, ${f(x)} * turn.y + ${f(y)} * turn.x) * reach);
+-    on = step(0.1, brushed(t.a));
++    on = step(much, brushed(t.a));
+     m += t.rgb * on;
+     s += t.rgb * t.rgb * on;
+     n += on;
+ `,
+   )
+-  .join("")}    m /= n;
++  .join("")}    float side = n > 1.0 ? ((m.r + m.g + m.b) / 3.0 - mine) / (n - 1.0) : mine;
++    if (k < ${PAINT.sectors / 2}) here = vec4(here.yzw, side);
++    else across = vec4(across.yzw, side);
++    m /= n;
+     s = abs(s / n - m * m);
+     float dim = ${f(PAINT.dim[1])} / clamp((m.r + m.g + m.b) / 3.0, ${PAINT.dim.map(f).join(", ")});
+     float w = max(1.0 / (1.0 + pow(${f(PAINT.edge)} * dim * dim * (s.r + s.g + s.b), 3.0)), 0.000001);
+@@ -146,6 +166,11 @@ ${paintTaps(PAINT.tiers[quality].taps)
+     all += w;
+     turn = vec2(turn.x - turn.y, turn.x + turn.y) * 0.70710678;
+   }
++  // A line darker than both its sides, or brighter, stays on the paint.
++  vec4 low = 1.0 - (mine + ${LINE_DARK}) / (min(here, across) + ${LINE_DARK});
++  vec4 high = 1.0 - (max(here, across) + ${LINE_DARK}) / (mine + ${LINE_DARK});
++  vec4 line = max(low, high);
++  much *= 1.0 - smoothstep(${PAINT.line.map(f).join(", ")}, max(max(line.x, line.y), max(line.z, line.w)));
+   return mix(own, sum / all, much);
+ }
+ 
+diff --git a/packages/engine/src/npr/paint-pass.ts b/packages/engine/src/npr/paint-pass.ts
+index 7163c44cc..e7a5d711a 100644
+--- a/packages/engine/src/npr/paint-pass.ts
++++ b/packages/engine/src/npr/paint-pass.ts
+@@ -1,5 +1,6 @@
+ import { type Camera, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, outlinePixelShader } from "../babylon";
+ import type { CityLook } from "./city-look";
++import { filmShade } from "./film-curve";
+ import { PAINT, PAINT_MARK, paintFragment, paintScale } from "./paint-look";
+ import type { RenderQuality } from "./quality";
+ 
+@@ -10,6 +11,8 @@ export interface PaintOptions {
+   readonly depth: (() => GeometryBufferRenderer | null) | null;
+   /** How far the scanner is on, 0..1: it shows the street as it is. */
+   readonly scan: () => number;
++  /** The ambient light on the materials now, whose hue the shadows lean to. */
++  readonly ambient: () => string;
+ }
+ 
+ /**
+@@ -20,13 +23,19 @@ export interface PaintOptions {
+ export class PaintPass {
+   readonly postProcess: PostProcess;
+ 
+-  constructor(scene: Scene, camera: Camera, { look, quality, depth, scan }: PaintOptions) {
++  constructor(scene: Scene, camera: Camera, { look, quality, depth, scan, ambient }: PaintOptions) {
+     ShaderStore.ShadersStore["sekiPaintFragmentShader"] = paintFragment({ quality, depth: depth !== null, keepMarks: look.ink });
+     markOutlines();
+     const engine = scene.getEngine();
+     const { radius } = PAINT.tiers[quality];
+-    this.postProcess = new PostProcess("paint", "sekiPaint", ["paint"], depth ? ["depthSampler"] : null, 1, camera);
++    this.postProcess = new PostProcess("paint", "sekiPaint", ["paint", "filmTone", "filmFloor"], depth ? ["depthSampler"] : null, 1, camera);
++    let of = "";
++    let shade = filmShade(ambient());
+     this.postProcess.onApply = (effect) => {
++      // Made anew only as the light changes.
++      if (of !== ambient()) shade = filmShade((of = ambient()));
++      effect.setFloat3("filmTone", ...shade.tone);
++      effect.setFloat3("filmFloor", ...shade.floor);
+       const w = engine.getRenderWidth();
+       const h = engine.getRenderHeight();
+       const reach = radius * paintScale(w, h);
+diff --git a/packages/engine/src/npr/scene-passes.ts b/packages/engine/src/npr/scene-passes.ts
+index 78b9ee70e..36919aa5f 100644
+--- a/packages/engine/src/npr/scene-passes.ts
++++ b/packages/engine/src/npr/scene-passes.ts
+@@ -23,7 +23,7 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
+   const tier = qualityTier(quality);
+   if (marksScene(materials.cityLook)) keepMarks(scene.getEngine());
+   let lineArt: LineArt | null = null;
+-  paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan });
++  paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan, ambient: () => materials.currentRig.ambientColor });
+   if (!tier.lineArt) return null;
+   lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
+   lineArt.geometryBuffer.renderTransparentMeshes = false;
+diff --git a/packages/engine/src/npr/toon-city.ts b/packages/engine/src/npr/toon-city.ts
+index 19ee413c0..8b6ec598c 100644
+--- a/packages/engine/src/npr/toon-city.ts
++++ b/packages/engine/src/npr/toon-city.ts
+@@ -76,7 +76,13 @@ vec3 facadePaint(vec3 albedo, vec2 q, vec2 meta, vec3 n, vec3 p, float dist) {
+   float ground = storey * 1.25;
+   float u = fract(q.x / bay);
+   if (q.y < ground) {
+-    if (style < 1.5 || (style > 2.5 && style < 3.5)) k -= 0.16 * gridLine(q.y, 0.42, 0.022) * near;
++    if (style < 1.5 || (style > 2.5 && style < 3.5)) {
++      float line = gridLine(q.y, 0.42, 0.022) * near;
++      k -= 0.16 * line;
++#ifdef PAINTED
++      drawnLine = line;
++#endif
++    }
+   } else if (style < 3.5) {
+     float fy = fract((q.y - ground) / storey);
+     if (style < 1.5 && seed > 0.45) k += 0.09 * (1.0 - step(0.07, min(u, 1.0 - u)));
+@@ -265,6 +271,11 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
+   float near = 1.0 - smoothstep(25.0, 75.0, dist);
+   vec2 w = p.xz;
+   float k = 1.0;
++  // The joints and the like.
++  float line = 0.0;
++#ifdef PAINTED
++  settsClear(w);
++#endif
+   if (code > ${STEP_LOOK.code.tread - 0.5}) {
+     // A flight: the stone's mottle, and from far the mean of its treads and risers.
+     albedo = mix(albedo, ${glslVec3(STEPS_MEAN)}, smoothstep(${STEP_LOOK.far[0].toFixed(1)}, ${STEP_LOOK.far[1].toFixed(1)}, dist));
+@@ -275,12 +286,14 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
+     k = 0.92 + 0.08 * step(0.6, vnoise(w * 0.3)) - 0.1 * step(0.74, vnoise(w * 0.07 + 3.0));
+   } else if (code < 2.5) {
+     // Sidewalk slabs of a metre, each its own shade (the comic version keeps them drawn, 19.11).
+-    k -= 0.24 * max(gridLine(q.x, 1.0, 0.018), gridLine(q.y, 1.0, 0.018)) * near;
++    line = max(gridLine(q.x, 1.0, 0.018), gridLine(q.y, 1.0, 0.018)) * near;
++    k -= 0.24 * line;
+     k += 0.06 * (hash(floor(q)) - 0.5);
+   } else if (code < 3.5) {
+     // Granite slabs in running bond.
+     vec2 g = vec2(q.x / 1.2 + 0.5 * step(0.5, fract(q.y / 1.2)), q.y / 0.6);
+-    k -= 0.14 * max(gridLine(g.x, 1.0, 0.015), gridLine(g.y, 1.0, 0.03)) * near;
++    line = max(gridLine(g.x, 1.0, 0.015), gridLine(g.y, 1.0, 0.03)) * near;
++    k -= 0.14 * line;
+     k += 0.08 * (hash(floor(g)) - 0.5);
+     // Bands of a darker stone every 6 m.
+     k -= 0.07 * step(0.5, fract(q.y / 6.0)) * step(fract(q.y / 6.0), 0.6);
+@@ -291,11 +304,17 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
+     float joint = 1.0 - step(0.12, min(min(f.x, 1.0 - f.x) * 1.6, min(f.y, 1.0 - f.y) * 0.9));
+     k = 0.8 + 0.35 * hash(floor(g));
+     float fine = 1.0 - smoothstep(12.0, 35.0, dist);
++#ifdef PAINTED
++    fine *= settsSeen;
++#endif
+     k = mix(0.95, k, fine) - 0.3 * joint * fine;
++    // Every stone is drawn, not its joints alone: the brush would run their shades together.
++    line = fine;
+   } else if (code < 5.5) {
+     vec2 g = w / 0.3;
+     float fine = 1.0 - smoothstep(12.0, 35.0, dist);
+-    k -= 0.14 * max(gridLine(g.x, 1.0, 0.05), gridLine(g.y + 0.5 * step(0.5, fract(g.x * 0.5)), 1.0, 0.05)) * fine;
++    line = max(gridLine(g.x, 1.0, 0.05), gridLine(g.y + 0.5 * step(0.5, fract(g.x * 0.5)), 1.0, 0.05)) * fine;
++    k -= 0.14 * line;
+   } else if (code < 6.5) {
+     k = 0.75 + 0.3 * step(0.5, vnoise(w * 0.5)) + 0.12 * step(0.7, vnoise(w * 3.1));
+   } else if (code < 7.5) {
+@@ -307,6 +326,9 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
+   }
+ #ifdef DETAIL
+   k *= groundDetail(code, q, w, dist);
++#endif
++#ifdef PAINTED
++  drawnLine = line;
+ #endif
+   return albedo * k;
+ }
+diff --git a/packages/engine/src/npr/toon-material-factory.ts b/packages/engine/src/npr/toon-material-factory.ts
+index 7abb22f36..c44577353 100644
+--- a/packages/engine/src/npr/toon-material-factory.ts
++++ b/packages/engine/src/npr/toon-material-factory.ts
+@@ -6,6 +6,7 @@ import type { DetailBinding } from "./detail-textures";
+ import { DUSK } from "./dusk-look";
+ import { type CityLook, TODAY_LOOK, marksScene } from "./city-look";
+ import { UNPAINTED } from "./paint-look";
++import { PAINTED } from "./wall-paint";
+ import { PAINTED_INK } from "./painted-ink";
+ import { ROOMS } from "./toon-rooms";
+ import { TOON_FRAGMENT, TOON_VERTEX } from "./toon-shader";
+@@ -111,6 +112,7 @@ export const createToonMaterial = (scene: Scene, name: string, p: ToonPreset, sp
+         ...(env ? ["ENV_REFLECT"] : []),
+         ...(detail ? ["DETAIL"] : []),
+         ...(marksScene(look) ? [PAINTED_INK, ...(p.held ? [UNPAINTED] : [])] : []),
++        ...(look.paint && p.city ? [PAINTED] : []),
+         ...(look.dusk ? [DUSK] : []),
+         ...(look.rooms && p.city === "facade" ? [ROOMS] : []),
+       ],
+diff --git a/packages/engine/src/npr/toon-material.ts b/packages/engine/src/npr/toon-material.ts
+index 3a2a32965..b7cd1ed4e 100644
+--- a/packages/engine/src/npr/toon-material.ts
++++ b/packages/engine/src/npr/toon-material.ts
+@@ -10,6 +10,7 @@ import { ToonPointLights } from "./toon-point-lights";
+ import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
+ import { ToonDusk } from "./toon-dusk";
+ import { ToonWetGround } from "./toon-wet-ground";
++import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
+ 
+ export type { CityLook } from "./city-look";
+ export type { ShadowBinding } from "./toon-scene-uniforms";
+@@ -94,7 +95,8 @@ export class ToonMaterials {
+     return this.cached(preset, () => {
+       const p: ToonPreset = PRESETS[preset];
+       const city = p.city !== undefined;
+-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null, look: this.cityLook });
++      const paint = this.cityLook.paint && p.city === "facade" ? [[PAINT_SAMPLER, paintTexture(this.scene)] as const] : [];
++      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook });
+       if (city) this.detailed.add(m);
+       return m;
+     });
+diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
+index 1e132a709..9dc4bb367 100644
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -6,6 +6,7 @@ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
+ import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
+ import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
+ import { SURFACE_GLSL } from "./toon-surface";
++import { WALL_PAINT, WALL_PAINT_GLSL } from "./wall-paint";
+ import { PAINT_MARKS_GLSL } from "./paint-look";
+ import { INK_MARK_GLSL } from "./painted-ink";
+ import { LAMP_STREAK_GLSL } from "./lamp-streaks";
+@@ -181,7 +182,11 @@ uniform samplerCube envSampler;
+ uniform float envStrength;
+ #endif
+ 
++${WALL_PAINT_GLSL}
+ float band(float x) {
++#if defined(PAINTED) && defined(FACADE)
++  x *= 1.0 + ${WALL_PAINT.brush.share} * brushEdge;
++#endif
+   return smoothstep(0.03, 0.07, x) * 0.55 + smoothstep(0.42, 0.47, x) * 0.45;
+ }
+ 
+@@ -267,6 +272,9 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
+ #ifdef DUSK
+   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
+ #endif
++#ifdef PAINTED
++  albedo = wallPaint(albedo, vUV2, n, vWorldPos);
++#endif
+ #endif
+ #ifdef MAP_GROUND
+   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
+@@ -309,7 +317,9 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
+   // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
+   float lamp = 1.0;
+   if (fill <= 0.0) {
+-#ifdef FACADE
++#if defined(FACADE) && defined(PAINTED)
++    float up = duskUp(brushedAt(vUV), n);
++#elif defined(FACADE)
+     float up = duskUp(vUV, n);
+ #else
+     float up = 0.0;
+@@ -452,7 +462,11 @@ ${ROOMS_MAIN_GLSL}#ifdef DUSK
+ #endif
+   color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
+ #ifdef DUSK
+-  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22, shopSpill(vUV, vUV2), duskNow.x) * night * (1.0 - glass.a);
++  vec2 lightAt = vUV;
++#ifdef PAINTED
++  lightAt = brushedAt(vUV);
++#endif
++  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, lightAt.y)) * 0.22, shopSpill(lightAt, vUV2), duskNow.x) * night * (1.0 - glass.a);
+ #else
+   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
+ #endif
+diff --git a/packages/engine/src/npr/water-mask.ts b/packages/engine/src/npr/water-mask.ts
+index a74c3980c..387315779 100644
+--- a/packages/engine/src/npr/water-mask.ts
++++ b/packages/engine/src/npr/water-mask.ts
+@@ -131,6 +131,9 @@ float settJoint(vec2 w, float dist) {
+   vec2 g = vec2(w.x / 0.2 + 0.5 * step(0.5, fract(w.y / 0.24)), w.y / 0.12);
+   vec2 f = fract(g);
+   float joint = 1.0 - step(0.12, min(min(f.x, 1.0 - f.x) * 1.6, min(f.y, 1.0 - f.y) * 0.9));
++#ifdef PAINTED
++  joint *= settsSeen;
++#endif
+   return joint * (1.0 - smoothstep(12.0, 35.0, dist));
+ }
+ `;
+diff --git a/packages/engine/test/paint-look.test.ts b/packages/engine/test/paint-look.test.ts
+index 16d6b31ba..26b2cad2c 100644
+--- a/packages/engine/test/paint-look.test.ts
++++ b/packages/engine/test/paint-look.test.ts
+@@ -93,6 +93,39 @@ describe("the brush", () => {
+   });
+ });
+ 
++describe("a line finer than the brush", () => {
++  const wall = 0.4;
++  /** How much of a line a pixel wide is left after the brush, along x or on the slant. */
++  const left = (by: number, { quality = "high", slant = false, wide = 1 }: { quality?: RenderQuality; slant?: boolean; wide?: number } = {}) => {
++    const own = wall * (1 + by);
++    const got = paint((x, y) => ((slant ? x - y : y) >= 0 && (slant ? x - y : y) < wide ? [own, own, own, 1] : [wall, wall, wall, 1]), { quality }).out[0] as number;
++    return (got - (film(wall)[0] as number)) / ((film(own)[0] as number) - (film(wall)[0] as number));
++  };
++
++  it.each(["high", "medium", "low"] as const)("stays on the paint on %s, dark and bright, level and slanting: a cornice's edge, a rail", (quality) => {
++    for (const by of [-0.5, -0.32, 0.5]) for (const slant of [false, true]) expect(left(by, { quality, slant }), `${by} ${slant}`).toBeGreaterThan(0.97);
++  });
++
++  it("is one from a share of the light on, seen from both sides", () => {
++    // Under the first number the brush takes it, over the second it leaves it, and between them some of it.
++    expect(left(-0.1)).toBeLessThan(0.5);
++    expect(left(-0.17)).toBeGreaterThan(left(-0.1) + 0.15);
++    expect(left(-0.17)).toBeLessThan(0.9);
++    expect(left(-0.27)).toBeGreaterThan(0.97);
++  });
++
++  it("is not the edge of a broad thing, nor the grain of the dark", () => {
++    // By a step in the light the pixel goes with its own side, as before.
++    const step1: Picture = (x) => (x >= 0 ? [0.3, 0.3, 0.3, 1] : [0.2, 0.2, 0.2, 1]);
++    const rough: Picture = (x, y) => (step1(x, y).slice(0, 3).map((c) => c + 0.02 * grain(x, y)).concat(1) as unknown as Pixel);
++    expect(Math.abs((paint(rough).out[0] as number) - (film(0.3)[0] as number))).toBeLessThan(0.02);
++    // One step of the target in the black is half of its light and still no line.
++    const black: Picture = (x, y) => (x === 0 && y === 0 ? [1 / 255, 1 / 255, 1 / 255, 1] : [2 / 255, 2 / 255, 2 / 255, 1]);
++    const [got, own, dab] = [paint(black).out[0] as number, film(1 / 255)[0] as number, film(2 / 255)[0] as number];
++    expect((got - own) / (dab - own)).toBeGreaterThan(0.3);
++  });
++});
++
+ describe("what the brush does not touch", () => {
+   const own: Pixel = [0.31, 0.22, 0.4, 0];
+   const marked = (alpha: number): Picture => (x, y) => (x === 0 && y === 0 ? [own[0], own[1], own[2], alpha] : [0.8, 0.8, 0.8, 1]);
+@@ -108,13 +141,17 @@ describe("what the brush does not touch", () => {
+     const beside = (alpha: number): Picture => (x) => (x >= 2 ? [0.42, 0.3, 0.3, alpha] : [0.4, 0.3, 0.3, 1]);
+     near(paint(beside(INK_MARK.figure)).out, film(0.4, 0.3, 0.3));
+     near(paint(beside(PAINT_MARK.clean)).out, film(0.4, 0.3, 0.3));
+-    for (const alpha of [1, PAINT_MARK.thin]) expect(paint(beside(alpha)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.003);
++    expect(paint(beside(1)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.003);
++    // Nor of a pane or a joint: the wall's dab ends at it. The pane itself looks at both.
++    near(paint(beside(PAINT_MARK.thin)).out, film(0.4, 0.3, 0.3));
++    const pane = (alpha: number): Picture => (x) => (x >= 2 ? [0.42, 0.3, 0.3, alpha] : [0.4, 0.3, 0.3, PAINT_MARK.thin]);
++    expect(paint(pane(1)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.001);
+   });
+ 
+   it("a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour", () => {
+-    // A dark bar a pixel wide, as a window's frame is.
+-    const bar = (alpha: number): Picture => (x) => (x === 0 ? [0.1, 0.1, 0.1, alpha] : [0.5, 0.5, 0.5, alpha]);
+-    const [frame, pane] = [film(0.1)[0] as number, film(0.5)[0] as number];
++    // A faint bar a pixel wide, no line of the drawing.
++    const bar = (alpha: number): Picture => (x) => (x === 0 ? [0.46, 0.46, 0.46, alpha] : [0.5, 0.5, 0.5, alpha]);
++    const [frame, pane] = [film(0.46)[0] as number, film(0.5)[0] as number];
+     const gone = (alpha: number) => ((paint(bar(alpha)).out[0] as number) - frame) / (pane - frame);
+     expect(gone(PAINT_MARK.thin)).toBeLessThan(0.3);
+     expect(gone(1)).toBeGreaterThan(2 * gone(PAINT_MARK.thin));
+@@ -150,7 +187,7 @@ describe("its size and its cost", () => {
+   it("holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness", () => {
+     expect(PAINT).toEqual({
+       sectors: 8, tiers: { high: { taps: 6, radius: 3.4 }, medium: { taps: 4, radius: 2.6 }, low: { taps: 2, radius: 2.6 } },
+-      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.05, 0.2],
++      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.05, 0.2], line: [0.12, 0.25],
+     });
+   });
+ 
