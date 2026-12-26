@@ -109,7 +109,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (949: ID · ważność · status · pakiet · tytuł)
+## Glitche (950: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1059,6 +1059,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2109 · S4 · zgłoszone · Rendering / NPR · Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
 - G-2110 · S3 · zgłoszone · engine (renderer/clips, model-rig), too… · W chodzie i biegu z klipu są tylko nogi: tułów bez skrętu, przy zwykłym biegu w…
 - G-2111 · S3 · zgłoszone · tools · Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach…
+- G-2112 · S4 · potwierdzone · sim · Maszt lampionów przy kościele nie ma kolizji
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”

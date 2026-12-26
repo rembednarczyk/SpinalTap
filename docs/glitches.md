@@ -6264,6 +6264,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone
 - Pakiet właściciela: tools
 
+### G-2112 Maszt lampionów przy kościele nie ma kolizji
+- Ważność: S4 · Zasięg: deptak, x 394,8, z -89,9, tylko ?look=elewacje
+- Opis: Stoi 0,66 m od muru; gracz i przechodnie przejdą przez niego. Zmiana P3b-3 nie rusza symulacji, więc kolizję trzeba dodać w danych mapy, gdy elewacje staną się domyślne.
+- Status: potwierdzone
+- Pakiet właściciela: sim
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
