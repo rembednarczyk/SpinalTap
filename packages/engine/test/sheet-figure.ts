@@ -22,8 +22,8 @@ const holdOf = ([x, y, z]: P): SheetHold[] => {
 const legs = (["L", "R"] as const).flatMap((s) => {
   const [hip, knee] = [BONES[`J_Bip_${s}_UpperLeg`]!, BONES[`J_Bip_${s}_LowerLeg`]!];
   return [
-    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const },
-    { bone: `J_Bip_${s}_LowerLeg`, from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const },
+    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const, over: "J_Bip_C_Hips", bent: [0.07, 0.08] as const },
+    { bone: `J_Bip_${s}_LowerLeg`, from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const, over: `J_Bip_${s}_UpperLeg`, bent: [0.085, 0.08] as const },
   ];
 });
 
@@ -44,7 +44,7 @@ export interface SheetFigure {
   readonly sheet: SheetChains;
   /** Lifts the thighs and bends the knees (radians). */
   pose(left: number, right: number, kneeL?: number, kneeR?: number): void;
-  /** The chains' points under the belt as the joints show them, in the figure's own frame; the last chain's hem is the last point. */
+  /** The chains' points under the belt as the joints show them, in the figure's own frame (across and down a joint draws the cloth together, z is its bare size); the last chain's hem is the last point. */
   points(): Vector3[];
   node(name: string): TransformNode;
   /** Where a bone stands in the file's own pose. */
@@ -84,7 +84,7 @@ export const sheetFigure = (spec: SheetSpec = SHEET, scale = 1): SheetFigure => 
           const n = made.get(name)!;
           const to = spec.rest[c]![r + 2]!;
           const own = new Vector3(...minus(to, spec.rest[c]![r + 1]!));
-          return own.applyRotationQuaternion(n.rotationQuaternion!).add(n.position.scale(1 / n.scaling.x));
+          return own.multiply(n.scaling).applyRotationQuaternion(n.rotationQuaternion!).add(n.position).scale(1 / n.scaling.z);
         }),
       ),
     node: (name) => made.get(name)!,

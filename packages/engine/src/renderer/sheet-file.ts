@@ -74,6 +74,7 @@ const isSheet = (v: unknown): v is SheetSpec => {
     rowsOf(rowsOf((h: unknown): h is SheetHold[] => listOf(h, isHold), rows), chains)(s.hold) &&
     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
     listOf(s.legs, isLeg) &&
+    s.legs.length > 0 &&
     listOf(s.copies, (c): c is [string, string] => Array.isArray(c) && c.length === 2 && c.every(isText)) &&
     [s.room, s.grip, s.fold].every(Number.isFinite)
   );

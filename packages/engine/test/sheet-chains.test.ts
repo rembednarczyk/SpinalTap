@@ -98,7 +98,7 @@ describe("SheetChains", () => {
     expect(least).toBeGreaterThan(-0.09);
     SHEET.joints.forEach((chain, c) =>
       chain.slice(1).forEach((name, r) => {
-        const [a, b] = [f.node(chain[r]!), f.node(name)].map((n) => n.position.scale(1 / n.scaling.x));
+        const [a, b] = [f.node(chain[r]!), f.node(name)].map((n) => n.position.scale(1 / n.scaling.z));
         const [p, q] = [SHEET.rest[c]![r + 1]!, SHEET.rest[c]![r + 2]!];
         expect(Vector3.Distance(a!, b!)).toBeCloseTo(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), 4);
       }),
@@ -155,7 +155,8 @@ describe("SheetChains", () => {
     expect(furthest(f.points(), other.points())).toBeLessThan(0.005);
     const after = speeds(1.3, 6, 1 / 60);
     // A step of the slowed time that went on by the way of a whole one threw the cloth at 5.9 m/s. In pictures it goes by a tenth of the way, so a point at rest is told by its speed too.
-    expect(Math.max(...slowed)).toBeLessThan(before.at(-1)!);
+    // The first slowed picture takes the time gathered since the last thirtieth in shorter steps: a fiftieth quicker than the last whole one.
+    expect(Math.max(...slowed)).toBeLessThan(before.at(-1)! * 1.05);
     // Up to the middle, before the leg turns back, it goes at 0.18 m/s and more in every picture; held as in a whole step it would all but stop after each thirtieth.
     expect(Math.min(...slowed.slice(0, 30))).toBeGreaterThan(0.15);
     expect(Math.max(...after)).toBeLessThan(0.6);
@@ -249,7 +250,7 @@ describe("SheetChains", () => {
       const at = new Vector3(...SHEET.rest[c]!.at(-1)!);
       const under = (node: string, from: readonly number[], share: number): Vector3 => {
         const n = f.node(node);
-        const own = at.subtract(new Vector3(from[0], from[1], from[2])).scale(n.scaling.x);
+        const own = at.subtract(new Vector3(from[0], from[1], from[2])).multiply(n.scaling);
         return own.applyRotationQuaternion(n.rotationQuaternion!).add(n.position).scale(share / 2);
       };
       return SHEET.hold[c]!
@@ -340,7 +341,7 @@ describe("readSheets", () => {
   it("takes a whole sheet and leaves out one that is not", () => {
     expect(readSheets({ extras: { sheets: [SHEET] } })).toEqual([SHEET]);
     expect(readSheets({})).toEqual([]);
-    const broken = [{ ...SHEET, joints: SHEET.joints.slice(1) }, { ...SHEET, room: null }, { ...SHEET, legs: [{ ...SHEET.legs[0], radius: [0.1] }] }, { ...SHEET, hold: SHEET.hold.map((c) => c.slice(1)) }, { ...SHEET, rest: SHEET.rest.map((c) => c.slice(0, 2)) }, null, 3];
+    const broken = [{ ...SHEET, joints: SHEET.joints.slice(1) }, { ...SHEET, room: null }, { ...SHEET, legs: [] }, { ...SHEET, legs: [{ ...SHEET.legs[0], radius: [0.1] }] }, { ...SHEET, legs: [{ ...SHEET.legs[0], bent: undefined }] }, { ...SHEET, legs: [{ ...SHEET.legs[0], over: undefined }] }, { ...SHEET, hold: SHEET.hold.map((c) => c.slice(1)) }, { ...SHEET, rest: SHEET.rest.map((c) => c.slice(0, 2)) }, null, 3];
     expect(readSheets({ extras: { sheets: broken } })).toEqual([]);
   });
 });
@@ -348,14 +349,15 @@ describe("readSheets", () => {
 describe("SheetNet", () => {
   /** What is left of a chain's length from its point `a` to `b` a step after the points under the belt were pushed together to a tenth of it, without weight and legs. */
   const crumpled = (a: number, b: number): number => {
-    const net = new SheetNet({ ...SHEET, legs: [], fold: 0 }, [], 0);
+    const net = new SheetNet({ ...SHEET, legs: [{ ...SHEET.legs[0]!, from: [9, 0, 0], to: [9, 1, 0] }], fold: 0 }, [[0, 0]], 1);
     const put = Float64Array.from(net.points);
     for (let c = 0; c < 3; c++) for (let r = 2; r < 6; r++) for (let k = 0; k < 3; k++) put[(c * 6 + r) * 3 + k] = put[(c * 6 + 1) * 3 + k]! * (1 - 0.1 * (r - 1)) + SHEET.rest[c]![r]![k]! * 0.1 * (r - 1);
-    const way = new Way(0, 3);
-    for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[c * 6 + k] = put[c * 18 + k]!;
+    const way = new Way(1, 3);
+    way.now.set([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+    for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[12 + c * 6 + k] = put[c * 18 + k]!;
     way.start();
     net.settle(put);
-    net.advance(1 / 60, way, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
+    net.advance(1 / 60, way, put, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
     const [p, q] = [a, b].map((r) => new Vector3(...net.points.subarray((6 + r) * 3, (6 + r) * 3 + 3)));
     const [u, v] = [a, b].map((r) => new Vector3(...SHEET.rest[1]![r]!));
     return Vector3.Distance(p!, q!) / Vector3.Distance(u!, v!);
@@ -375,15 +377,15 @@ describe("SheetNet", () => {
     const mm = [3, 7, 11].flatMap((i) => f.points()[i]!.asArray().map((v) => Math.round(v * 1000)));
     expect(mm).toMatchInlineSnapshot(`
       [
-        88,
-        651,
-        -169,
-        19,
-        682,
-        -291,
-        -83,
-        737,
-        -375,
+        123,
+        655,
+        -235,
+        6,
+        684,
+        -313,
+        -116,
+        730,
+        -374,
       ]
     `);
   });

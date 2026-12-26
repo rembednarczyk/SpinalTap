@@ -52,7 +52,7 @@ const worn = async (reach: number): Promise<{ joint: number; copy: number; swing
     stage.views.update(1 / 30);
     swing = Math.max(swing, Vector3.Distance(end.position, last) * 1000);
   }
-  const out = { joint: node(SHEET.joints[0]![0]!).scaling.x, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
+  const out = { joint: node(SHEET.joints[0]![0]!).scaling.z, copy: node(SHEET.copies[0]![0]).scaling.x, swing };
   stage.scene.getEngine().dispose();
   return out;
 };

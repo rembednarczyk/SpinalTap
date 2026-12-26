@@ -12,6 +12,9 @@ const TURN_LAG = 0.2;
 /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
 const CUT_TURN = 0.7;
 const CUT_WAY = 0.35;
+/** Tenths of a second the cloth falls before a figure is seen that has just come or was put into another pose, and before the still sheet gives way to it again. */
+const HANGS = 10;
+const BACK = 2;
 /**
  * The cloth goes on for good once this much time (s) has gathered, two pictures at 60 a second and one at 30; a picture before that shows it a way on from
  * the last such moment, worked out anew each time. Worked on from every picture, it lay up to 77 mm elsewhere at 30 pictures a second than at 60: where it slides
@@ -177,8 +180,7 @@ export class SheetChains {
     if (!this.primed) this.share = wanted ? 1 : 0;
     this.near = wanted;
     if (wanted || this.share > 0) {
-      if (cut || this.share === 0) this.net.settle(this.still);
-      if (cut) this.hang();
+      if (cut || this.share === 0) this.hang(cut ? HANGS : BACK);
       else if (dt > 0) this.goOn(dt);
     } else this.stay(dt);
     this.share = Math.min(1, Math.max(0, this.share + ((wanted ? 1 : -1) * Math.max(0, dt)) / FADE));
@@ -188,10 +190,11 @@ export class SheetChains {
     this.show();
   }
 
-  /** A figure just come, or put into another pose, falls into its folds before it is seen: a second at once. */
-  private hang(): void {
+  /** The cloth falls from where the still sheet has it into its folds before it is seen, `tenths` of a second at once. */
+  private hang(tenths: number): void {
+    this.net.settle(this.still);
     this.way.start();
-    for (let i = 0; i < 10; i++) this.advance(0.1, 0);
+    for (let i = 0; i < tenths; i++) this.advance(0.1, 0);
     this.net.stay();
     this.stay(0);
   }
