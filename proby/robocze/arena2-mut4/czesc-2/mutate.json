@@ -1,0 +1,197 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4d57178ee5a64d573796349522dd2101cf885e31",
+ "baseline": {
+  "files": 6,
+  "tests": 81,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "Hebi poza zasięgiem ciosu",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the pictures of a situation cios: her two blows land on him and his on her, each in the very step of a picture: AssertionError: expected [ 'her', 'him' ] to deeply equal [ 'her', 'her', 'him' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "a73c286939046acf"
+  },
+  {
+   "name": "schody bez wysokości stopnia",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 23,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 3.4 to be close to 4.1, received difference is 0.6999999999999997, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "778927aa21a6cbc9"
+  },
+  {
+   "name": "NOON ×3",
+   "file": "packages/app/src/arena/arena-address.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the address names the situation and the hour, at one in the afternoon of the first one by default: AssertionError: expected { situation: 'stop', hour: 39 } to deeply equal { situation: 'stop', hour: 13 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "0d4f425287eb5e2d",
+   "auto": {
+    "constant": "NOON",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ANKLE_Y ×3",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 3.4 to be close to 4.1, received difference is 0.6999999999999997, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "ecf23dff7bb87dd5",
+   "auto": {
+    "constant": "ANKLE_Y",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CLIMB_Z ×3",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's place is a floor with steps up to a landing 3 m high and a ramp down from it: AssertionError: expected [ +0, +0, +0, +0, +0, +0 ] to deeply equal [ +0, 1.5, 3, 3, 1.5, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "45fcd5a9b3f05a14",
+   "auto": {
+    "constant": "CLIMB_Z",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LANDING_Y ×3",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's place is a floor with steps up to a landing 3 m high and a ramp down from it: AssertionError: expected [ +0, 4.5, 9, 9, 4.5, +0 ] to deeply equal [ +0, 1.5, 3, 3, 1.5, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "f2170f19d3174bd9",
+   "auto": {
+    "constant": "LANDING_Y",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

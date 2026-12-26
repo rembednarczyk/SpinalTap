@@ -1,0 +1,176 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b2c75836b778c9b6b85b4ab299373a9d448bf7a3",
+ "baseline": {
+  "files": 8,
+  "tests": 121,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "auta: pudło siatki bez pudła podsiatki",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 117,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) are sorted by the bounds of the cars shown now: TypeError: Cannot read properties of undefined (reading 'boundingBox')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "df9fc3f49362a79b"
+  },
+  {
+   "name": "lista: karta dostaje cały bufor z zapasem",
+   "file": "packages/engine/src/renderer/shown-triangles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 117,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) go up only when what is shown changes, into the buffer that is there, with the mesh's sub-mesh and its programs kept: AssertionError: the cars shown now, once: expected 30228 to be 24876 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "e60fb49df93e35fd"
+  },
+  {
+   "name": "okno still: bufor nie staje",
+   "file": "packages/engine/src/renderer/trial/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/engine/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-cost.test.ts > the cost trial's switches stops the geometry buffer alone, with every pass that reads it left on: AssertionError: expected [ [ true, true, true ], [] ] to deeply equal [ [ false, false, false ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "dcf1b96fae18a3ff"
+  },
+  {
+   "name": "oszczędność: rozrzut dzielony przez n",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > what could be saved is the windows against their own bases: the mean of the furniture's three, how far it may be off, each of them and the triangles: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "80037f466b70cede"
+  },
+  {
+   "name": "LATE_SHARE ×3",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 87,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by both where the card needs hardly more than the two refreshes of the processor: AssertionError: expected [ [ 'screen' ], [ 'both', 'screen' ] ] to deeply equal [ [ 'both' ], [ 'both' ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "74fb5fe5146a8030",
+   "auto": {
+    "constant": "LATE_SHARE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,172 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "b2c75836b778c9b6b85b4ab299373a9d448bf7a3",
+ "baseline": {
+  "files": 8,
+  "tests": 121,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "auta: na liście tylko dalekie",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 117,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) are those of the cars shown, each in its version, and of no car past the draw distance: TypeError: actual value must be number or bigint, received \"undefined\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "83d95d5f567d5118"
+  },
+  {
+   "name": "lista: relay nie prosi o listę",
+   "file": "packages/engine/src/renderer/shown-triangles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 117,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) come back after a save is loaded: other cars in other places, more of them and then fewer: AssertionError: expected 2484 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "2b95b5f56c19b9b5"
+  },
+  {
+   "name": "meble: także schowane bloki",
+   "file": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/engine/test/furniture-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/furniture-in-view.test.ts > the furniture in view alone leaves the far furniture, the halos and what is hidden alone, and a block with nothing in view one folded triangle: AssertionError: props-1:0: expected [] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "dc65628e35389766"
+  },
+  {
+   "name": "oszczędność: przebiegi mimo wstrzymanego okna",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > what could be saved is no less than told where the screen or the processor held a window, and the passes unknown where it held the still buffer's: AssertionError: expected 'Kreska kosztuje ≥6.0 ms: drugie rysow…' to be 'Kreska kosztuje ≥6.0 ms: drugie rysow…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "b01b92f6fc9052eb"
+  },
+  {
+   "name": "adres: ulica nie dociera do ustawienia gracza",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 69,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page starts on the Rynek's spot, and with `,ulica` at the start of the perf scene of Krakowskie Przedmieście, looking along it: AssertionError: expected last \"vi.fn()\" call to have been called with [ { params: { …(3) }, …(8) }, …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "8a6ec278cafd4c9d"
+  }
+ ],
+ "stopped": null
+}
