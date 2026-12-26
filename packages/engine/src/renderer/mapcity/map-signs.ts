@@ -236,8 +236,8 @@ ${DUSK_NEON_STREAK_GLSL}  }
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
   gl_FragColor = vec4(col * a, a);
 #ifdef PAINTED_INK
-  // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive). Letters say it to
-  // the brush alone (ADR-0143 P1d-1), or it would run them into the wall; to the ink they are the wall they hang on.
+  // A tube over the ink's edges is a light (markThroughAdditive). Letters are clean to the brush alone (ADR-0143 P1d-1), to the
+  // ink the wall they hang on; but two over each other leave 248 to 251, and there it draws its firm line.
   gl_FragColor.a = max(tube, ${(1 - PAINT_MARK.clean).toFixed(5)} * step(0.02, a) * (1.0 - airy));
 #endif
 }

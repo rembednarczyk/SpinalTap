@@ -18,7 +18,7 @@ import { bakeFigure } from "../src/renderer/mapcity/figure-models";
 import { type Span, planNearCanyon } from "../src/renderer/mapcity/canyon-plan";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { POLE_CABLE } from "../src/renderer/mapcity/utility-poles";
-import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
+import { DRESS_FLAG, MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import type { ScreenFx } from "../src/renderer/screen-fx";
 import type { Stage } from "../src/renderer/stage";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -267,6 +267,13 @@ describe("the marks the paint goes by", () => {
       }
       expect(embers).toBe(pose === "smoke" ? 1 : 0);
     }
+    // The furniture baked before it stays the world's: a bench is painted, the one who sits on it is not.
+    const street = new MeshSink();
+    street.box({ x: 0, y: 0.4, z: 0 }, 1, 0.1, 0.4, [0.5, 0.4, 0.3, DRESS_FLAG.solid]);
+    const [bench, count] = [[...street.colors], street.vertexCount];
+    expect(bakeFigure(street, crowdProps(), { prop: "figure", x: 0, y: 0, z: 0, yaw: 0, shape: 0, scale: 1, variant: figureVariant({ pose: "sit", body: "a", seat: 0.45, look: 6 }) }, "high")).toBe(true);
+    expect(street.vertexCount).toBeGreaterThan(count);
+    expect(street.colors.slice(0, 4 * count)).toEqual(bench);
     // On both sides of the flag: a door's paint in the dusk look and plain paint are the world's.
     for (const a of [1, 0.99, 0.95, 0.9]) expect(mark([0.5, 0.4, 0.3, a])[3], String(a)).toBe(1);
     for (const a of [0.958, 0.982]) expect(mark([0.5, 0.4, 0.3, a])[3], String(a)).toBe(clean);
