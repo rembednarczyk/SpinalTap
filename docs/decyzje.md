@@ -779,3 +779,7 @@ Pytanie: „Pomyślmy co sprawia, że poszczególne etapy zajmują tyle czasu i 
 Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą jest czas rundy autora: przed zmianą 4,5–5,5 godziny, cel 2,5–3.
 
 **Farba P1d-1, jedna dodatkowa runda (użytkownik, 26.12):** „Tak dodatkowa runda farby”, po ostatniej niezależnej ocenie (zgodność z wizją 7, dzień 6,5) i trzech rundach naprawczych. Zakres zamknięty: rdzawe i zielonkawe łaty na ścianach (Kowalska, dom nad Setką Krotexu), ramy okien, gładkie dachy i dalekie domy, zbyt różowy cień panoramy, tło tablicy Setki w dzień oraz brakujące testy. Farba nie wchodzi do gry przed tą rundą. Jeśli ocena po niej nie da 7 na 10 w każdym punkcie, rozstrzyga użytkownik, a nie kolejna runda.
+
+**Ręce, jedna poprawka po filmie (użytkownik, 26.12):** „Tak, puść poprawkę rąk na bieg i chód rannych”. Zakres zamknięty: zwykły bieg 3,5 m/s i chód rannych, reszta paczki rąk zostaje jak na filmie.
+
+**Tułów w chodzie i biegu z klipów (użytkownik, 26.12):** „W zasadzie wszystkie nasze animacje powinny już to ogarnąć (pochylenie podczas biegu i ogólną pracę tułowia)”. Zmienia to punkt 4 ADR-0090 („górna część ciała zostaje proceduralna”) dla wolnych rąk i tułowia w chodzie i biegu; celowanie zostaje bez zmian. Osobny etap po paczce rąk (G-2110), najpierw film.
