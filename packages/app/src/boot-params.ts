@@ -84,7 +84,6 @@ const COST_WORDS = {
   "bez-dali": "far",
   "polowa-pikseli": "resolution",
   "bez-symulacji": "simulation",
-  "bufor-stoi": "still",
 } as const;
 export type CostSwitch = (typeof COST_WORDS)[keyof typeof COST_WORDS];
 

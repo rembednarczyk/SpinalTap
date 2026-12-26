@@ -51,7 +51,6 @@ export const enCityCost = {
   "cityCost.part.read": "a pixel read after the frame",
   "cityCost.part.three": "3 frames in flight",
   "cityCost.part.first": "pacer asked first",
-  "cityCost.part.still": "geometry buffer stands still, ink drawn",
   "cityCost.part.even": "even 30 fps",
   "cityCost.part.ink-look": "look: ink",
   "cityCost.part.rooms-look": "look: rooms",

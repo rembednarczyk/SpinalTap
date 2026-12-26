@@ -130,7 +130,7 @@ describe("the run", () => {
   });
 
   it("asks the graphics card in seven ways within five minutes, each between two bases", () => {
-    expect(CARD_RUN.filter((v) => v !== "base")).toEqual(["resolution", "still", "read", "three", "first", "ink", "even"]);
+    expect(CARD_RUN.filter((v) => v !== "base")).toEqual(["resolution", "double", "read", "three", "first", "ink", "even"]);
     expect(CARD_RUN.flatMap((v, i) => (v === "base" ? [i] : []))).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
     expect(CARD_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure)).toBe(285_000);
   });

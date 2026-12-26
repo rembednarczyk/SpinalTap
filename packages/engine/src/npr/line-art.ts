@@ -5,8 +5,6 @@ import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
 import type { ToonMaterials } from "./toon-material";
-import { halfTangents } from "./contact-shade";
-import { probe } from "../renderer/trial/karta-probe";
 
 /**
  * Joint bilateral upsampling of the half-resolution shade: four neighbours weighed by how close
@@ -47,23 +45,7 @@ uniform float inkStrength;
 
 float depthAt(vec2 uv) { return texture2D(depthSampler, uv).r; }
 ${NORMAL_DECODE_GLSL}
-#ifdef NORMAL_Z_GLEBI
-/** PRÓBA K1 droga 4: the face's normal from the depths round uv, on each axis from the side that runs on flatter. */
-uniform vec2 tanHalf;
-vec3 pointAt(vec2 uv) { float z = depthAt(uv); return vec3((uv * 2.0 - 1.0) * tanHalf * z, z); }
-vec3 normalAt(vec2 uv) {
-  vec3 p = pointAt(uv);
-  vec2 x = vec2(texel.x, 0.0);
-  vec2 y = vec2(0.0, texel.y);
-  vec3 r = pointAt(uv + x) - p;
-  vec3 l = p - pointAt(uv - x);
-  vec3 u = pointAt(uv + y) - p;
-  vec3 d = p - pointAt(uv - y);
-  return normalize(cross(abs(u.z) < abs(d.z) ? u : d, abs(r.z) < abs(l.z) ? r : l) + 1e-9);
-}
-#else
 vec3 normalAt(vec2 uv) { return decodeNormal(texture2D(normalSampler, uv)); }
-#endif
 uniform vec3 shadeTint;
 /** x: unused, y: strength (0 off), z: step threshold. */
 uniform vec4 shadeParams;
@@ -205,7 +187,7 @@ export class LineArt {
     this.postProcess = new PostProcess(
       "line-art",
       "seekiLineArt",
-      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint", "tanHalf", ...(painted ? PAINTED_INK_UNIFORMS : [])],
+      ["texel", "lineParams", "inkColor", "inkStrength", "shadeParams", "shadeTint", ...(painted ? PAINTED_INK_UNIFORMS : [])],
       shade ? ["depthSampler", "normalSampler", "colorSampler"] : ["depthSampler", "normalSampler"],
       1,
       camera,
@@ -214,16 +196,6 @@ export class LineArt {
       undefined,
       lineDefines(this.shadeOn, encoded, painted !== null),
     );
-    // PRÓBA K1: the probes of ways 3 and 4, looked at before each frame.
-    let [samples, derived] = [false, false];
-    scene.onBeforeRenderObservable.add(() => {
-      if (probe("probki") !== samples) gbuffer.samples = (samples = !samples) ? 2 : 1;
-      if (probe("znormalna") !== derived) {
-        derived = !derived;
-        const defines = lineDefines(this.shadeOn, encoded, painted !== null);
-        this.postProcess.updateEffect(derived ? `${defines}\n#define NORMAL_Z_GLEBI` : defines);
-      }
-    });
     this.postProcess.onApply = (effect) => {
       const w = engine.getRenderWidth();
       const h = engine.getRenderHeight();
@@ -231,8 +203,6 @@ export class LineArt {
       effect.setTexture("depthSampler", g.textures[gbuffer.getTextureIndex(GeometryBufferRenderer.DEPTH_TEXTURE_TYPE)] ?? null);
       effect.setTexture("normalSampler", g.textures[gbuffer.getTextureIndex(GeometryBufferRenderer.NORMAL_TEXTURE_TYPE)] ?? null);
       effect.setFloat2("texel", 1 / w, 1 / h);
-      const [tx, ty] = halfTangents(camera.fov, camera.fovMode === 1, w, h);
-      effect.setFloat2("tanHalf", tx, ty);
       effect.setFloat4("lineParams", Math.max(1, (params[0] * h) / 720), params[1], params[2], params[3]);
       effect.setColor3("inkColor", ink);
       effect.setFloat("inkStrength", this.enabled ? strength : 0);

@@ -33,7 +33,7 @@ describe("the run on a phone", () => {
   it("held by the card, its pixels or its triangles", () => {
     const pixels = tell({ ...heavy, pixels: 40 });
     expect(holderOf(pixels.evidence)).toBe("card");
-    expect(pixels.rows[1]).toBe("Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 33.3, połowa pikseli zmienia ją o -6.7 ms, a karta zajmuje od 40.0 do 52.0 ms.");
+    expect(pixels.rows[1]).toBe("Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 33.3, połowa pikseli zmienia ją o -6.7 ms, a karta zajmuje od 40.1 do 52.1 ms.");
     const triangles = tell({ ...heavy, pixels: 1, vertices: 39 });
     expect([holderOf(triangles.evidence), Math.abs(triangles.evidence.half) < triangles.evidence.noise]).toEqual(["card", true]);
     // Two refreshes of three empty: the game prepares the frame in each before it asks the card.
@@ -75,7 +75,7 @@ describe("the run on a phone", () => {
     const times = phone(20, 33.5);
     expect([heldBy(times), heldBy({ ...times, spread: 0.3, pixels: 32 })]).toEqual([["both"], ["both"]]);
     const { rows, evidence } = tell(times);
-    expect(rows[1]).toBe("Klatkę trzymają razem ekran i karta: trwa 33.5 ms, procesorowi i ekranowi wystarczy 32.4, a karta zajmuje od 33.6 do 45.4 ms; połowa pikseli zmienia średnią o -1.3 ms, a co dwudziestą klatkę z 46.6 na 34.4 ms. Sam szybszy procesor nie zejdzie poniżej czasu karty.");
+    expect(rows[1]).toBe("Klatkę trzymają razem ekran i karta: trwa 33.5 ms, procesorowi i ekranowi wystarczy 32.4, a karta zajmuje od 33.6 do 45.4 ms; połowa pikseli zmienia średnią o -1.3 ms, a co dwudziestą klatkę z 46.5 na 34.4 ms. Sam szybszy procesor nie zejdzie poniżej czasu karty.");
     // What the sentence tells is so: a processor of a third of the time changes nothing.
     expect(evidence.mean - runOnPhone(phone(8, 33.5), ["base"]).windows[0]!.mean).toBeLessThan(0.5);
   });
@@ -113,7 +113,7 @@ describe("the run on a phone", () => {
 
 describe("the evidence", () => {
   const window = (variant: CostVariant, mean: number, more: Partial<CostWindow> = {}): CostWindow => ({ variant, mean, cpu: 20, step: 2, draw: 12, work: CITY_WORK, p95: 40, count: 500, gpu: null, period: 10, limit: null, floor: 20, beats: null, refused: 0, idle: 3, calls: 364, triangles: 5_190_000, image: "", pace: null, ...more });
-  const MEANS: Readonly<Record<string, number>> = { base: 30, resolution: 27, still: 29, read: 45, three: 28, first: 31, ink: 25, even: 33 };
+  const MEANS: Readonly<Record<string, number>> = { base: 30, resolution: 27, double: 40, read: 45, three: 28, first: 31, ink: 25, even: 33 };
   const run = (bases: readonly number[] = []) => {
     let base = 0;
     return CARD_RUN.map((v) => window(v, v === "base" ? (bases[base++] ?? 30) : MEANS[v]!, { ...(v === "first" ? { idle: 1 } : {}), ...(v === "resolution" ? { p95: 35 } : {}), ...(v === "base" ? { p95: 41, refused: 250 } : {}) }));

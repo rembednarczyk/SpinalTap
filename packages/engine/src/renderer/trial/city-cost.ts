@@ -8,7 +8,7 @@ import type { Stage } from "../stage";
  * does to the graphics card in their place: more pixels, a third frame in flight, a wait for each frame. In the order they go
  * out together: the ink hands the scene's multisampling to the pass behind it before the effects leave the chain.
  */
-export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "double", "three", "read", "still"] as const;
+export const CITY_PARTS = ["shadow", "ink", "outline", "post", "wet", "furniture", "far", "resolution", "double", "three", "read"] as const;
 export type CityPart = (typeof CITY_PARTS)[number];
 
 export interface CityCostDeps {
@@ -47,7 +47,6 @@ export class CityCost {
       case "double": return this.pixels(2);
       case "three": return this.inFlight(3);
       case "read": return this.read();
-      case "still": return this.still();
     }
   }
 
@@ -94,18 +93,6 @@ export class CityCost {
       lineArt.setContactShade(shade);
       buffer.refreshRate = every;
     };
-  }
-
-  /**
-   * The geometry buffer stands still, and the line art with the contact shade go on reading it: against `ink` it tells the
-   * drawing of the city's triangles again from the passes (ADR-0079 K1). On a still camera the picture stays the same.
-   */
-  private still(): () => void {
-    const buffer = this.deps.renderer.lineArt?.geometryBuffer.getGBuffer();
-    if (!buffer) return () => {};
-    const every = buffer.refreshRate;
-    buffer.refreshRate = Infinity;
-    return () => (buffer.refreshRate = every);
   }
 
   /** The figures' outlines, a second draw of each. */

@@ -19,6 +19,8 @@ import { type Uv, quadUv } from "./sink-ops";
 export const MAP_SIGN_KIND = { board: 0, holo: 1, name: 2, tube: 3, reflection: 4, blade: 5, disc: 6, ad: 7, beam: 8, mist: 9, strobe: 10, venue: 11, glyph: 12, screen: 13, holoPanel: 14, glass: 15 } as const;
 /** The tube seed of a lamp's or a lit window's bloom: warm in every district, where a tube turns to the district's neon (P1b). */
 export const LAMP_SEED = 34;
+/** The tube seeds of a street lantern's glass (`lantern-shader.ts`): a pane of its body, and a phone's one quad. */
+export const LANTERN_SEED = { pane: 36, flat: 37 } as const;
 
 /**
  * A kind plus `kind` is drawn near only (ADR-0074 C4): Alchemia's front hangs its letters, holograms
