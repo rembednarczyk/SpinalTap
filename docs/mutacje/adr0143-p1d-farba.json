@@ -4775,7 +4775,7 @@
    "nazwa": "klucz arkady jak ściana",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
    "tekst": ", { meta: fr.trim }",
-   "zamiana": ", { meta: fr.trim }",
+   "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-marks.test.ts"
