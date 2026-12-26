@@ -368,6 +368,32 @@ describe("the light on a painted wall", () => {
   });
 });
 
+describe("the paint in the whole picture of a wall", () => {
+  const pixel = (at: Record<string, Value>, pattern: readonly [number, number], defines: readonly string[] = [PAINTED]) =>
+    toonPixel({ defines: ["FACADE", ...defines], pattern: () => pattern, with: { sunColor: [0, 0, 0], rimStrength: 0, vUV: [0.1, 12], vUV2: META, cameraPosition: [0, 1, 200], ...at } });
+  const red = (...of: Parameters<typeof pixel>) => pixel(...of)[0] as number;
+
+  it("has the strokes stronger in the shade than in the light, and deeper patches by day than by night", () => {
+    const strokes = (light: number) => red({ ambientColor: [light, light, light] }, [0.5, 1]) / red({ ambientColor: [light, light, light] }, [0.5, 0]);
+    expect(strokes(0.1)).toBeGreaterThan(strokes(1.5) * 1.2);
+    const patches = (selfLit: number) => red({ ambientColor: [1.5, 1.5, 1.5], selfLit }, [WALL_PAINT.streak.from, 0.5]) / red({ ambientColor: [1.5, 1.5, 1.5], selfLit }, [0, 0.5]);
+    expect(patches(0.5)).toBeGreaterThan(patches(1) * 1.05);
+  });
+
+  it("leaves the dark of a roof and of a pane as it is, and goes over a shutter in plain strokes", () => {
+    const dark = { ambientColor: [0.1, 0.1, 0.1] };
+    const roof = { ...dark, vNormal: [0, 1, 0], vUV2: [...roofMeta(SEED)] };
+    expect(pixel(roof, [0.5, 0.5])).toEqual(pixel(roof, [0.5, 0.5], []));
+    // Along a street of shops at night: the panes keep every bit, one in five is shut, and that has the strokes of the wall round it.
+    const shops = Array.from({ length: 60 }, (_, i) => ({ ...dark, vUV: [i * 1.5 + 0.75, 1.5], vUV2: [...wallMeta(3.2, 3, 9, SEED)], cameraPosition: [0, 1, 6] })).filter((at) => pixel(at, [0.5, 0.5], [PAINTED_INK])[3] !== 1);
+    const over = shops.map((at) => red(at, [0.5, 1]) / red(at, [0.5, 0], []));
+    const shut = over.filter((x) => Math.abs(x - 1) > 1e-9);
+    expect(shut.length / over.length).toBeGreaterThan(0.05);
+    expect(shut.length / over.length).toBeLessThan(0.5);
+    for (const x of shut) expect(x).toBeCloseTo(1.25 ** 0.7, 2);
+  });
+});
+
 describe("the joints on the paint", () => {
   const thin = Number(PAINT_MARK.thin.toFixed(5));
   const ground = (code: number, x: number, z: number, { defines = [PAINTED_INK, PAINTED], far = 5, fwidth = 0.01 }: { defines?: readonly string[]; far?: number; fwidth?: number } = {}) =>
