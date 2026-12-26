@@ -245,7 +245,7 @@ class Files(unittest.TestCase):
     def test_a_row_more_stays_in_the_aprons_limit_and_its_hem_has_no_corner(self):
         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}
         still, moved = count[garmentbuild.STILL], count[garmentbuild.CHAINS]
-        self.assertEqual([len(ruch.hem(self.body[k])) for k in (garmentbuild.STILL, garmentbuild.CHAINS)], [7, 11])
+        self.assertEqual([len(ruch.hem(self.body[k])) for k in (garmentbuild.STILL, garmentbuild.CHAINS)], [7, 9])  # two more of the middle than the still one: eleven, with those between columns 11 mm apart, took Mori over the figure's limit
         self.assertTrue(still + 40 < moved <= LIMIT, count)
         corner = {k: ruch.corner(b.p[ruch.hem(b)]) for k, b in self.body.items()}
         self.assertLess(corner[garmentbuild.CHAINS], 5, corner)  # measured 3; with the notch it learnt 27
