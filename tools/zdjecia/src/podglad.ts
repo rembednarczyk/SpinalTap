@@ -4,11 +4,13 @@ import { request } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { repoRoot } from "../../dowod/src/copies.ts";
+import { STRIP_SIZE, type StripOrder } from "./pasek.ts";
 import { frameNames, parsePlan, planJson } from "./spec.ts";
 import { statePath, type Order, type State } from "./zywa.ts";
 
 const HELP = `Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
 Użycie: pnpm podglad <kadr|lista.json>… [--parametry "weather=clear&look=full"] [--godzina 22] [--rozmiar 1280x720] [--out <katalog>]
+  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 480x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
   pnpm podglad … --sam-shader: podmień tylko teksty shaderów, choć zmieniły się też liczby albo kod w TS (reszta zmiany nie wejdzie)
   pnpm podglad --stop: zamknij grę i oddaj 4,6 GB pamięci; po 30 minutach bez zleceń zamyka się sama
 Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: ${frameNames().join(", ")};
@@ -21,23 +23,32 @@ interface Args {
   readonly order: Order;
 }
 
+const sizeOf = (text: string): readonly [number, number] => {
+  const size = /^(\d+)x(\d+)$/.exec(text);
+  if (!size) throw new Error("--rozmiar: SZERxWYS, na przykład 1280x720");
+  return [Number(size[1]), Number(size[2])];
+};
+
 export const parsePodgladArgs = (argv: readonly string[]): Args => {
   const { values: v, positionals } = parseArgs({
     args: [...argv],
     allowPositionals: true,
-    options: { parametry: { type: "string" }, godzina: { type: "string" }, rozmiar: { type: "string" }, out: { type: "string", default: "reports/podglad/zdjecia" }, "sam-shader": { type: "boolean", default: false }, stop: { type: "boolean", default: false } },
+    options: { parametry: { type: "string" }, godzina: { type: "string" }, rozmiar: { type: "string" }, out: { type: "string", default: "reports/podglad/zdjecia" }, arena: { type: "boolean", default: false }, "sam-shader": { type: "boolean", default: false }, stop: { type: "boolean", default: false } },
   });
-  const order = (plan: unknown): Args => ({ stop: v.stop, order: { plan, out: resolve(v.out), textsOnly: v["sam-shader"] } });
+  const order = (plan: unknown, arena: StripOrder | null = null): Args => ({ stop: v.stop, order: { plan, arena, out: resolve(v.out), textsOnly: v["sam-shader"] } });
   if (v.stop) return order(null);
-  if (positionals.length === 0) throw new Error("podaj kadr albo listę zdjęć");
+  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios" : "podaj kadr albo listę zdjęć");
+  if (v.arena) {
+    const hour = Number(v.godzina ?? 13);
+    if (!(hour >= 0 && hour < 24)) throw new Error("--godzina: od 0 do 24");
+    return order(null, { situations: positionals, params: v.parametry ?? "", hour, size: v.rozmiar === undefined ? STRIP_SIZE : sizeOf(v.rozmiar) });
+  }
   const list = positionals.find((p) => p.endsWith(".json"));
   if (list) {
     if (positionals.length > 1 || v.parametry !== undefined || v.godzina !== undefined || v.rozmiar !== undefined) throw new Error("lista zdjęć ma w sobie kadry, parametry, godzinę i rozmiar: podaj ją samą");
     return order(planJson(parsePlan(JSON.parse(readFileSync(list, "utf8")), dirname(resolve(list)))));
   }
-  const size = /^(\d+)x(\d+)$/.exec(v.rozmiar ?? "1280x720");
-  if (!size) throw new Error("--rozmiar: SZERxWYS, na przykład 1280x720");
-  const common = { parametry: v.parametry ?? "", godzina: Number(v.godzina ?? 22), rozmiar: [Number(size[1]), Number(size[2])] };
+  const common = { parametry: v.parametry ?? "", godzina: Number(v.godzina ?? 22), rozmiar: sizeOf(v.rozmiar ?? "1280x720") };
   return order(planJson(parsePlan({ wspolne: common, zdjecia: [{ kadry: positionals }] }, null)));
 };
 
