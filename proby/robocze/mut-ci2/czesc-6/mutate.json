@@ -1,0 +1,625 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "e4fdb74316a2f82e5fab6e5813512892f95fe9e7",
+ "baseline": {
+  "files": 7,
+  "tests": 123,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bar ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 95 cm on pickets 24 cm apart: AssertionError: expected 0.04276250000000001 to be greater than 0.558626208"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "4dbb61b210531216"
+  },
+  {
+   "name": "kapsuła głębokość ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has a capsule 1.7 m deep, a greenhouse 5.3 deep and 4.7 high, three tenths of the lamps by day, a hall's people a metre and a half apart: AssertionError: expected [ 0.88, 0.88, 0.88 ] to not deeply equal [ 0.88, 0.88, 0.88 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "d9d14366b3ba5ae7"
+  },
+  {
+   "name": "płyta szerokość ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) plates the walls: seams a metre and fifteen apart, a tone to a plate, and the plain wall's light on the whole: AssertionError: expected 0.9099982029227249 to be less than 0.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "038105b53bc27950"
+  },
+  {
+   "name": "ludzie wszędzie",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has a capsule 1.7 m deep, a greenhouse 5.3 deep and 4.7 high, three tenths of the lamps by day, a hall's people a metre and a half apart: AssertionError: expected 1 to be less than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "5de58e0d8fefe0ef"
+  },
+  {
+   "name": "zwis ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are a rod every 0.45 m from wall to wall, a metre off both, on a line that sags by 0.4: AssertionError: expected 0.21999999999999886 to be close to 0.42, received difference is 0.20000000000000112, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "a5c4fc5343ed190a"
+  },
+  {
+   "name": "długość przy ścianie do ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are a metre long over the middle and a metre and up to 3.6 more by the walls, give or take a quarter: AssertionError: expected 2.8853547475267245 to be close to 3.5640824566363456, received difference is 0.6787277091096211, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "c2b98518195fdd39"
+  },
+  {
+   "name": "najkrótszy pręt ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) leave 3.4 m of air under every rod, shortened or left out where a house is low: AssertionError: expected [ { t: 8.5, …(2) } ] to have a length of +0 but got 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "c32f145f3ec6c9c0"
+  },
+  {
+   "name": "linka odcinki ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) hang from a dark line of their own in the near mesh, tied to both walls: AssertionError: expected 24 to be 48 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "14c181b93eb288eb"
+  },
+  {
+   "name": "plama lampy szerokość",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/jarzmo.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 lays a lamp's patch on the underside it hangs from: bright in its middle, nothing at its rim, as wide as it is told: AssertionError: expected 2.8 to be close to 1.4, received difference is 1.4, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "key": "a3882f9db010ba4b"
+  },
+  {
+   "name": "pokój bez podłogi od typu",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/glow.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told are one hall behind all of a workshop's fields, wall to wall, on one floor: AssertionError: expected 0.33999999999999997 to be less than or equal to 0.160001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts"
+   ],
+   "key": "0fecc5a867689f62"
+  },
+  {
+   "name": "niższy z dwóch progów",
+   "file": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) leave 3.4 m of air under every rod, shortened or left out where a house is low: AssertionError: expected 2.5581281314476185 to be greater than or equal to 2.699999999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "1637ab2f550e0792"
+  },
+  {
+   "name": "conservatory FRONT ×3",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w67499277 conservatory 3: 7.40: expected 1.2799544307980018 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts"
+   ],
+   "key": "44c26ab8c6e98064"
+  },
+  {
+   "name": "council-lantern OUT ×3",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/council-lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w66330644 council lantern 5: 2.49: expected 1.6600000000000001 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts"
+   ],
+   "key": "880c71ba89cbf598"
+  },
+  {
+   "name": "kapsuly FRONT ×3",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w66330638 footing 5: -3.15: expected 1.9 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts"
+   ],
+   "key": "e63d1d59ff575448"
+  },
+  {
+   "name": "canyon-signs CURTAIN_DROP ×3",
+   "file": "packages/engine/src/renderer/mapcity/canyon-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are not in the game without the parameter: today's curtain is as it was: AssertionError: expected 13.2 to be 4.4 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "55a02889e0b1fb38"
+  },
+  {
+   "name": "parapet jasność w górę",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has a surround ten centimetres wide in a cold lilac, lighter than its wall, over a sill lighter still, a line round the hole and round the surround: AssertionError: expected 5.978 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "8498db4869a80eeb"
+  },
+  {
+   "name": "bliska osoba wysokość w górę",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) shows at most one person close by the glass of a hall, 0.9 m in, the head a little over half the pane from the street: AssertionError: 0: expected 0.75 to be less than 0.72"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "921eec7fec65759b"
+  },
+  {
+   "name": "mury własne światło w górę",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) gives a superstructure a light of its own at night: its front the most, a side less, an underside the least, and none by day: AssertionError: expected 0.4807620000000001 to be close to 0.160254, received difference is 0.32050800000000007, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "ee6b365719150033"
+  },
+  {
+   "name": "mury świecą w dzień",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) gives a superstructure a light of its own at night: its front the most, a side less, an underside the least, and none by day: AssertionError: expected 0.12078 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "5c8161a5e9710b33"
+  },
+  {
+   "name": "oś pokoju bez normalizacji",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) looks along its wall whatever way the wall leans: the room behind a vault's pane is as wide as behind an upright one: AssertionError: expected 0.088 to be close to 0.14, received difference is 0.05200000000000002, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "9353ad93baa1d2b0"
+  },
+  {
+   "name": "odcinek rzędów wszędzie",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) hang down the deptak in two threes, 12 to 13 m apart, a line under ten metres and over nine from walls that are higher, and none by chance between them: AssertionError: expected 0 to be greater than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "c4da3eb3a0d9b66c"
+  },
+  {
+   "name": "kurtyny bez drawnGround",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 10,
+    "failedFiles": [
+     "packages/engine/test/facade2077-cell.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-cell.test.ts > the superstructures of 2077 in the clinic's cell (ADR-0143, P3b) hang the curtains in the cell the game builds: the rows, each from its dark line, 3.4 m clear of the street as it is drawn: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "key": "d466c0b9dd62e3bd"
+  },
+  {
+   "name": "renderer bez facades",
+   "file": "packages/engine/src/renderer/babylon-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/engine/test/lane-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lane-wiring.test.ts > the lanes wired through the renderer (ADR-0115 C1) tells the planner of the full look's curtains (ADR-0143 P3b-2), and of none without it: AssertionError: expected '[[-0.9,20,[{\"x\":576,\"z\":-43.5},{\"x\":5…' not to be '[[-0.9,20,[{\"x\":576,\"z\":-43.5},{\"x\":5…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lane-wiring.test.ts"
+   ],
+   "key": "172f4f1ae7a13e5e"
+  },
+  {
+   "name": "zbiornik bez płyt",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told mark every painted face for the light of its own, and lay plates on the walls and the tanks alone: AssertionError: expected +0 to be 304 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "key": "cebfea186d360514"
+  },
+  {
+   "name": "tralki znikają z bliska",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 95 cm on pickets 24 cm apart: AssertionError: expected 0 to be greater than 0.24439896599999994"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "4401229dadeaa31e"
+  }
+ ],
+ "stopped": null
+}
