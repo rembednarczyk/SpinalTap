@@ -1,0 +1,13 @@
+diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
+index 68c4c8a38..71e07aed6 100644
+--- a/tools/blender/garments/chains.py
++++ b/tools/blender/garments/chains.py
+@@ -11,7 +11,7 @@ import apron
+ import drape
+ 
+ COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
+-ROOM = .004  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers
++ROOM = .006  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers, with 4 mm one on the way down on a knee as much
+ HELD = 2  # points of a chain he holds (`sheet-file.ts`)
+ LOW, NARROW, APART = .80, .062, .02  # metres: below this height and this far from the middle the net gets a point more between columns further apart than the last, and the middle chain's fold is a curve
+ ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole
