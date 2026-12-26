@@ -29,7 +29,7 @@ const GRAVITY = 9.81;
 /** How much of the push of a leg is not the cloth's own speed after it: with none a running thigh threw the sheet up before it. */
 const SOAK = 0.6;
 /** The share of its way sideways to the still sheet's place that the cloth goes in a step of `STEP`. */
-const SPREAD = 0.3;
+const SPREAD = 0.35;
 /** A way in one step of `STEP` (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
 const STILL = 0.001;
 

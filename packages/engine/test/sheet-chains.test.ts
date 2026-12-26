@@ -377,14 +377,14 @@ describe("SheetNet", () => {
     const mm = [3, 7, 11].flatMap((i) => f.points()[i]!.asArray().map((v) => Math.round(v * 1000)));
     expect(mm).toMatchInlineSnapshot(`
       [
-        123,
-        655,
-        -235,
+        126,
+        657,
+        -242,
         6,
-        684,
-        -313,
-        -116,
-        730,
+        685,
+        -316,
+        -119,
+        729,
         -374,
       ]
     `);

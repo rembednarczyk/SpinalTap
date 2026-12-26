@@ -59,7 +59,7 @@ export class SheetSkin {
     });
     const made = this.columns(spec).flatMap(({ shares, at }) => {
       const out: { spot: Spot; parts: Part[] }[] = [];
-      for (let r = HELD; r <= this.rows - 1; r += 0.5) out.push(this.spot(shares, r, at));
+      for (let r = HELD; r < this.rows; r++) out.push(this.spot(shares, r, at));
       return out;
     });
     this.spots = made.map((m) => m.spot);
