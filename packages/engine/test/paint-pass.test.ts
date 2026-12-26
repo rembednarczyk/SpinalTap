@@ -4,7 +4,7 @@ import { figureVariant } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Constants, type PostProcess, RawTexture, type ShaderMaterial, ShaderStore } from "../src/babylon";
 import { TODAY_LOOK, marksScene } from "../src/npr/city-look";
-import { filmedHex } from "../src/npr/film-curve";
+import { filmShade, filmedHex } from "../src/npr/film-curve";
 import { inkLightOf } from "../src/npr/line-art";
 import { PAINT, PAINT_MARK, UNPAINTED, paintScale } from "../src/npr/paint-look";
 import { outlineProgram } from "../src/npr/paint-pass";
@@ -46,6 +46,17 @@ const told = (pass: PostProcess): Map<string, unknown[]> => {
   pass.onApplyObservable.notifyObservers(new Proxy({}, { get: () => (name: string, ...values: unknown[]) => set.set(name, values) }) as never);
   return set;
 };
+
+describe("the hue of the shadows", () => {
+  it("is of the light round the player, and turns with it from one district to the next", () => {
+    const { chain, materials } = made(PAINT_ONLY);
+    const tone = () => told(chain()[0]!).get("filmTone");
+    for (const ambient of ["#433658", "#34405a", "#433658"]) {
+      materials.setRig({ ...materials.currentRig, ambient });
+      expect(tone()).toEqual([...filmShade(ambient)]);
+    }
+  });
+});
 
 describe("the film grain", () => {
   it("is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it", () => {
