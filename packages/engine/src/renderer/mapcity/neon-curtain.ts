@@ -1,0 +1,217 @@
+import { prng } from "../city-kit-data";
+import { type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
+import { type AcrossAt, type CurtainRow, type GroundAt, type Span, SPAN_MIN, reachAcross, spanTo } from "./canyon-plan";
+import { type FacadeFrame, trimMeta } from "./facade-frame";
+import { isFront } from "./facade2077/assigned";
+import type { P2 } from "./polygon";
+import { hushed } from "./remembrance-clear";
+import { MAP_SIGN_KIND } from "./sign-plan";
+import { type Uv, quadUv } from "./sink-ops";
+
+/**
+ * The curtains of neon of the full look (ADR-0143 P3b-2, G-2086, `?look=elewacje`): a dark line sags from wall to wall
+ * under the cornices, and round rods hang close along the whole of it, short over the middle of the street and long by
+ * its sides, so the street's end and the crowns over it stay in sight between them.
+ *
+ * Down the deptak they hang where the sketch of the look has them: in threes, one behind the other, far enough from the
+ * clinic's crossing to close the view along the street, and none over the crossing itself. Elsewhere chance hangs them.
+ */
+
+export const NEON_CURTAIN = {
+  /** From rod to rod, a rod's radius, the first one's distance from a wall (m). */
+  every: 0.45,
+  radius: 0.05,
+  edge: 1,
+  /** The same in the deptak's rows: past the ends of the blades on its walls, which stand out up to 1.56 m, so no rod cuts through a sign's letters. */
+  rowEdge: 1.75,
+  /** How high the line is tied over the street, from and to, and how far under the lower of the two cornices; its sag. */
+  high: [9.4, 9.8],
+  cornice: 0.6,
+  sag: 0.4,
+  /** Tied lower than this there is none: a street of cottages. */
+  low: 5,
+  /** A rod's length: `mid` by the middle, up to `more` more by a wall as the distance to the `power`, give or take `by`. */
+  mid: 1,
+  more: [3.2, 3.6],
+  power: 1.7,
+  by: 0.25,
+  /** The least air under a rod over the street, and the shortest rod worth hanging (m). */
+  clear: 3.4,
+  least: 0.5,
+} as const;
+const C = NEON_CURTAIN;
+
+/** The rods' four colours: turquoise, violet, magenta and green, each once in a curtain before the first comes again. */
+export const ROD_COLORS = ["#00e5ff", "#b46cff", "#ff2e88", "#39ff8a"] as const;
+/** The three rows of a three, from the crossing away: all four, turquoise with violet, violet with magenta, so one stands out before the next as in the sketch. */
+const [CYAN, VIOLET, MAGENTA] = ROD_COLORS;
+const FIRST = ROD_COLORS;
+const SECOND = [CYAN, VIOLET] as const;
+const THIRD = [VIOLET, MAGENTA] as const;
+
+/**
+ * The rows down the deptak: a point of the street's middle and what hangs there. The first to the west stands 1.2 m nearer
+ * the crossing than the even step has it: there the street's lantern cables hang behind it, not across the ends of its rods.
+ */
+export const CURTAIN_ROWS: readonly (CurtainRow & { readonly at: P2 })[] = [
+  { at: { x: 378, z: -96.5 }, high: 9.8, colors: FIRST }, { at: { x: 391, z: -98 }, high: 9.6, colors: SECOND }, { at: { x: 404, z: -98.6 }, high: 9.4, colors: THIRD },
+  { at: { x: 279.2, z: -75.9 }, high: 9.8, colors: FIRST }, { at: { x: 266.3, z: -72.1 }, high: 9.6, colors: SECOND }, { at: { x: 253.8, z: -69.2 }, high: 9.4, colors: THIRD },
+];
+/** The stretch of the deptak the rows stand for (world x) and how far from the line through them it reaches (m): chance hangs nothing there. */
+const STRETCH = { from: 247, to: 412, aside: 7 } as const;
+const AXIS = [...CURTAIN_ROWS.map((r) => r.at), { x: 322, z: -83.5 }].sort((p, q) => p.x - q.x);
+
+/** Is a span over the stretch the rows stand for? */
+const onStretch = (s: Span): boolean => {
+  const [x, z] = [(s.a.x + s.b.x) / 2, (s.a.z + s.b.z) / 2];
+  if (x < STRETCH.from || x > STRETCH.to) return false;
+  const i = Math.max(1, Math.min(AXIS.length - 1, AXIS.findIndex((p) => p.x >= x)));
+  const [p, q] = [AXIS[i - 1]!, AXIS[i]!];
+  return Math.abs(p.z + ((q.z - p.z) * (x - p.x)) / (q.x - p.x) - z) < STRETCH.aside;
+};
+
+/** The rows that hang from this building: from its front on the deptak square across to the house on the other side, told once, by the houses of the south side. */
+const rowSpans = (f: FacadeFrame, across: AcrossAt, groundAt: GroundAt): Span[] => CURTAIN_ROWS.flatMap(({ at, high, colors }, i) => f.walls.flatMap((w) => {
+  const d = { x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length };
+  const u = (at.x - w.a.x) * d.x + (at.z - w.a.z) * d.z;
+  const off = (at.x - w.a.x) * w.nx + (at.z - w.a.z) * w.nz;
+  if (w.nz <= 0 || u < 0 || u >= w.length || off < 0 || off > SPAN_MIN * 4 || !isFront(f, w)) return [];
+  const a = { x: w.a.x + d.x * u, z: w.a.z + d.z * u };
+  const far = reachAcross(f, w, a, across);
+  return far ? [{ ...spanTo(f, w, a, far, false, (i + 0.5) / CURTAIN_ROWS.length, groundAt), row: { high, colors } }] : [];
+}));
+
+/** The spans of a building the full look may hang its curtains on: its own, but for those over the rows' stretch of the deptak, and the rows. */
+export const curtainSpans = (f: FacadeFrame, spans: readonly Span[], across: AcrossAt, groundAt: GroundAt): Span[] => [...spans.filter((s) => !onStretch(s)), ...rowSpans(f, across, groundAt)];
+
+export interface NeonRod {
+  /** Metres across the street from the span's start, its top's height, its length. */
+  readonly t: number;
+  readonly top: number;
+  readonly long: number;
+}
+
+export interface NeonCurtain {
+  /** Where its line is tied on both walls, and its offset along the street. */
+  readonly y: number;
+  readonly off: number;
+  readonly rods: readonly NeonRod[];
+  /** Its rods' colours, by turns: all of `ROD_COLORS`, in its own order; a row's own. */
+  readonly colors: readonly string[];
+}
+
+/** A curtain's point `t` metres across, at height `y`. */
+export const curtainPoint = (s: Span, off: number, t: number, y: number): Vec => ({
+  x: s.a.x + ((s.b.x - s.a.x) / s.width) * t + s.along.x * off, y, z: s.a.z + ((s.b.z - s.a.z) / s.width) * t + s.along.z * off,
+});
+
+/** The four colours in an order of the draws' own. */
+const shuffled = (rand: () => number): readonly string[] => {
+  const left: string[] = [...ROD_COLORS];
+  return ROD_COLORS.map(() => left.splice(Math.min(left.length - 1, Math.floor(rand() * left.length)), 1)[0]!);
+};
+
+/** How high a curtain's line is tied, or null: the houses are too low for one. A row of the deptak hangs over the street as it is drawn, from walls that are all higher (tested). */
+const tiedAt = (s: Span, street: number, rand: () => number): number | null => {
+  if (s.row !== undefined) return (s.groundAt?.((s.a.x + s.b.x) / 2, (s.a.z + s.b.z) / 2) ?? street) + s.row.high;
+  const y = Math.min(s.top - C.cornice, street + C.high[0] + rand() * (C.high[1] - C.high[0]));
+  return y < street + C.low ? null : y;
+};
+
+/** The curtain over a span whose own draw hung one, from the draws after it (`rand`); null where the houses are too low for one or it would hang by a place of remembrance (G-943). */
+export const neonCurtain = (s: Span, rand: () => number): NeonCurtain | null => {
+  const street = s.foot ?? s.base;
+  const y = tiedAt(s, street, rand);
+  if (y === null) return null;
+  const off = s.row === undefined ? (rand() - 0.5) * 6 : 0;
+  const more = C.more[0] + rand() * (C.more[1] - C.more[0]);
+  const own = shuffled(rand);
+  const colors = s.row?.colors ?? own;
+  if (hushed(s.remembrance, curtainPoint(s, off, 0, 0), curtainPoint(s, off, s.width, 0))) return null;
+  const mid = s.width / 2;
+  const n = Math.floor((mid - (s.row ? C.rowEdge : C.edge)) / C.every);
+  const rods: NeonRod[] = [];
+  for (let k = -n; k <= n; k++) {
+    const t = mid + k * C.every;
+    const q = Math.abs(k * C.every) / mid;
+    const top = y - C.sag * (1 - q * q) - 0.02;
+    // Over the street as it lies there: on an embankment it is higher than either house's ground floor.
+    const at = curtainPoint(s, off, t, top);
+    const ground = s.groundAt?.(at.x, at.z) ?? street;
+    const under = s.row === undefined ? Math.max(street, ground) : ground;
+    const long = Math.min((C.mid + more * q ** C.power) * (1 - C.by + 2 * C.by * rand()), top - under - C.clear);
+    if (long >= C.least) rods.push({ t, top, long });
+  }
+  return rods.length ? { y, off, rods, colors } : null;
+};
+
+/** The seed of a rod's corners (uv2.x) among the tubes: the signs' shader keeps it at least a pixel wide and nearer its own colour (`map-signs.ts`). No tube's own seed comes near it. */
+export const ROD_SEED = 32;
+/** How strong a rod burns: over a tube's, as its light is spread over more than its own width far off. */
+const GLOW = 1.2;
+
+/** The rods into the additive sign mesh: three sides each, the light of a side fullest along its middle, so a rod reads round from wherever it is seen. */
+const drawNeonRods = (sink: MeshSink, s: Span, c: NeonCurtain): void => {
+  const across = { x: (s.b.x - s.a.x) / s.width, z: (s.b.z - s.a.z) / s.width };
+  const UVS: readonly [Uv, Uv, Uv, Uv] = [[0, 0], [0, 1], [1, 1], [1, 0]];
+  c.rods.forEach(({ t, top, long }, k) => {
+    const [r, g, b] = hexColor(c.colors[k % c.colors.length]!);
+    const color: Rgba = [r, g, b, GLOW];
+    const at = curtainPoint(s, c.off, t, top);
+    const rim = (i: number, y: number): Vec => {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 2;
+      const [e, d] = [Math.cos(a) * C.radius, Math.sin(a) * C.radius];
+      return { x: at.x + across.x * e - across.z * d, y, z: at.z + across.z * e + across.x * d };
+    };
+    for (let i = 0; i < 3; i++) {
+      const a = ((i + 0.5) / 3) * Math.PI * 2 + Math.PI / 2;
+      const n = { x: across.x * Math.cos(a) - across.z * Math.sin(a), y: 0, z: across.z * Math.cos(a) + across.x * Math.sin(a) };
+      quadUv(sink, [rim(i, top - long), rim(i + 1, top - long), rim(i + 1, top), rim(i, top)], n, color, UVS, [ROD_SEED, MAP_SIGN_KIND.tube]);
+    }
+  });
+};
+
+const LINE: Rgba = [0.05, 0.05, 0.07, 1];
+/** Half its thickness (m) and its pieces: less of a cable than those the street's wires are (`cable`), whose upper faces are there for the moon's shadow. */
+const THIN = 0.02;
+const PIECES = 6;
+/** The dark line they hang from, into the near mesh: upright and seen from both ends of the street. */
+export const drawCurtainLine = (sink: MeshSink, s: Span, c: NeonCurtain): void => {
+  const at = (i: number, d: number): Vec => {
+    const q = (2 * i) / PIECES - 1;
+    return curtainPoint(s, c.off, (s.width * i) / PIECES, c.y - C.sag * (1 - q * q) + d);
+  };
+  const n = { x: -(s.b.z - s.a.z) / s.width, y: 0, z: (s.b.x - s.a.x) / s.width };
+  const UVS: readonly [Uv, Uv, Uv, Uv] = [[0, 9], [1, 9], [1, 9], [0, 9]];
+  for (let i = 0; i < PIECES; i++) for (const k of [1, -1]) {
+    quadUv(sink, [at(i, -THIN), at(i + 1, -THIN), at(i + 1, THIN), at(i, THIN)], { x: n.x * k, y: 0, z: n.z * k }, LINE, UVS, trimMeta(0.5));
+  }
+};
+
+/** Whether a span hangs a curtain at all, and the stream its measures are drawn from after that. */
+export const curtainStream = (s: Span): { readonly hangs: boolean; readonly rand: () => number } => {
+  const rand = prng(Math.floor(s.seed * 0xfffffff) ^ 0x5c1);
+  return { hangs: rand() < s.clutter * 0.5, rand };
+};
+
+/** The full look's curtain of a span, or null (`neonCurtain`); none on a phone. */
+export const spanNeon = (s: Span, lite: boolean): NeonCurtain | null => {
+  const { hangs, rand } = curtainStream(s);
+  return lite || !(hangs || s.row !== undefined) ? null : neonCurtain(s, rand);
+};
+
+/** The rods of the full look's curtains over a cell's streets, into its sign mesh. */
+export const planNeonRods = (sink: MeshSink, spans: readonly Span[], lite: boolean): void => {
+  for (const s of spans) {
+    const c = spanNeon(s, lite);
+    if (c) drawNeonRods(sink, s, c);
+  }
+};
+
+/** The lines they hang from, into its near mesh. */
+export const planNeonLines = (sink: MeshSink, spans: readonly Span[], lite: boolean): void => {
+  for (const s of spans) {
+    const c = spanNeon(s, lite);
+    if (c) drawCurtainLine(sink, s, c);
+  }
+};

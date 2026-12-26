@@ -15,6 +15,7 @@ import { PATROL_ALTITUDE, PATROL_BOB, PATROL_CEILING, PATROL_POP, PATROL_REACH, 
  * - over the street's surfaces `ROOM` metres either side of the axis;
  * - the patrol's height band (its box, bobbing included) `ROOM` metres round clear of the air
  *   (`PatrolAir`: buildings with their facades' room, furniture, poles, cables, curtains, billboards);
+ *   over the rows of the full look's curtains it rises (`leapLifts`), so they cut no lane (ADR-0143 P3b-2);
  * - not within `SEPARATION` metres of a lane already planned, so two patrols never meet.
  * Runs of good samples between two samples whose whole column up to their ceiling is clear (where a
  * patrol comes into sight high over everyone, comes down, climbs and goes: clear of the buildings and
@@ -52,6 +53,17 @@ export const CANYON_GAP = 2;
 /** The canyon drones' loops reach `LEG` past their axis and half the widest drone more; with the patrol's reach and a margin (m). */
 const CANYON_ROOM = 8;
 
+/** How steeply a patrol rises to a row of curtains and comes down after it (m up a metre along): at its speed slower than it climbs a column. */
+export const LEAP_SLOPE = 0.7;
+
+/** How high over its level a patrol flies at each sample: `needs` and the slopes up to them and down after them. */
+export const leapLifts = (needs: readonly number[]): number[] => {
+  const out = [...needs];
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i]!, out[i - 1]! - LEAP_SLOPE * STEP);
+  for (let i = out.length - 2; i >= 0; i--) out[i] = Math.max(out[i]!, out[i + 1]! - LEAP_SLOPE * STEP);
+  return out;
+};
+
 const around = (p: P2, r: number): Box2 => ({ minX: p.x - r, maxX: p.x + r, minZ: p.z - r, maxZ: p.z + r });
 
 /** Boxes put in their bins a step at a time. */
@@ -68,17 +80,27 @@ function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
   const index = new BinIndex();
   yield* eachSteps(roads, BOXES_A_STEP, (r, i) => index.add(i, boundsOf(r.ring)));
   const onRoad = (p: P2): boolean => [...index.at(p.x, p.z)].some((i) => pointInRing(p, (roads[i] as { ring: readonly P2[] }).ring));
-  const band = (p: P2, top: number): boolean => {
-    const ground = world.surfaceAt(p.x, p.z);
+  const band = (p: P2, top: number, lift = 0): boolean => {
+    const ground = world.surfaceAt(p.x, p.z) + lift;
     return world.air.clear(p, ground + PATROL_ALTITUDE - PATROL_BOB - MARGIN, ground + top + PATROL_BOB + MARGIN, ROOM);
   };
   return {
-    /** The band from `p` a step on towards `q`, metre by metre: over the street either side, clear of the air. */
-    band: (p: P2, q: P2, nx: number, nz: number): boolean => {
+    /** How much higher than its level a patrol has to fly from `p` a step on to `q` to pass over the rows of curtains there. */
+    need: (p: P2, q: P2): number => {
+      let need = 0;
+      for (let t = 0; t <= STEP; t++) {
+        const c = { x: p.x + ((q.x - p.x) * t) / STEP, z: p.z + ((q.z - p.z) * t) / STEP };
+        const top = world.air.leapTop(c, ROOM);
+        if (top > -Infinity) need = Math.max(need, top + PATROL_BOB + MARGIN - PATROL_ALTITUDE - world.surfaceAt(c.x, c.z));
+      }
+      return need;
+    },
+    /** The band from `p` a step on towards `q`, metre by metre: over the street either side, clear of the air; `up` and `next`, how far over its level it flies at both. */
+    band: (p: P2, q: P2, nx: number, nz: number, up: number, next: number): boolean => {
       for (let t = 0; t < STEP; t++) {
         const c = { x: p.x + ((q.x - p.x) * t) / STEP, z: p.z + ((q.z - p.z) * t) / STEP };
         if (!onRoad({ x: c.x + nx * ROOM, z: c.z + nz * ROOM }) || !onRoad({ x: c.x - nx * ROOM, z: c.z - nz * ROOM }) || !onRoad(c)) return false;
-        if (!band(c, PATROL_ALTITUDE + PATROL_SIZE.height)) return false;
+        if (!band(c, PATROL_ALTITUDE + PATROL_SIZE.height, up + ((next - up) * t) / STEP)) return false;
       }
       return true;
     },
@@ -102,6 +124,7 @@ function* querySteps(world: PatrolWorld, canyon: readonly DroneLane[]) {
 interface Sample {
   readonly p: P2;
   readonly band: boolean;
+  readonly lift: number;
   /** Its column, where a patrol may come down and climb, null where it may not. */
   readonly column: { readonly roof: number; readonly ceiling: number } | null;
 }
@@ -121,6 +144,7 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
   for (const line of yield* joinSteps(world.axes)) {
     const pts = resample(line);
     if ((pts.length - 1) * STEP < MIN_LANE) continue;
+    const lifts = yield* liftSteps(world, q, pts);
     const samples: Sample[] = [];
     yield* eachSteps(pts, SAMPLES_A_STEP, (p, i) => {
       const a = pts[Math.max(0, i - 1)] as P2;
@@ -130,8 +154,8 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
       const nz = (b.x - a.x) / d;
       const free = world.groundAt(p.x, p.z) !== null && [...taken.within(around(p, SEPARATION))].length === 0;
       // The last sample has no step on: only itself.
-      const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz);
-      samples.push({ p, band, column: band ? q.column(p) : null });
+      const band = free && q.band(p, i + 1 < pts.length ? b : p, nx, nz, lifts[i] ?? 0, lifts[i + 1] ?? lifts[i] ?? 0);
+      samples.push({ p, band, lift: lifts[i] ?? 0, column: band ? q.column(p) : null });
     });
     for (const run of runsOf(samples)) {
       const lane = laneOf(run, world);
@@ -141,6 +165,18 @@ export function* patrolLaneSteps(world: PatrolWorld, canyon: readonly DroneLane[
     yield;
   }
   return lanes;
+}
+
+/** The lifts of an axis' samples over the rows of curtains across it; none where the air has nothing to fly over. */
+function* liftSteps(world: PatrolWorld, q: { need(p: P2, q: P2): number }, pts: readonly P2[]): Steps<readonly number[]> {
+  if (!world.air.leaps) return [];
+  const needs = pts.map(() => 0);
+  yield* eachSteps(pts.slice(1), SAMPLES_A_STEP, (b, i) => {
+    const need = q.need(pts[i]!, b);
+    needs[i] = Math.max(needs[i]!, need);
+    needs[i + 1] = need;
+  });
+  return needs.some((n) => n > 0) ? leapLifts(needs) : [];
 }
 
 /** Runs of samples clear in the band, cut to their first and last with a clear column, at least `MIN_LANE` long. */
@@ -168,6 +204,7 @@ const laneOf = (run: readonly Sample[], world: PatrolWorld): PatrolLane => {
   return {
     points,
     grounds: points.map((p) => world.surfaceAt(p.x, p.z)),
+    ...(run.some((s) => s.lift > 0) ? { lifts: run.map((s) => s.lift) } : {}),
     length: (run.length - 1) * STEP,
     seed: (Math.imul(Math.round(first.x * 10), 83492791) ^ Math.imul(Math.round(first.z * 10), 2654435761)) >>> 0,
     quiet: points.filter((p) => world.quietAt(p.x, p.z)).length * 2 > points.length,
