@@ -1,0 +1,787 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/mut/p6.json",
+ "ref": "HEAD",
+ "sha": "7c10515c9220a1af11f02afa276985498964b58b",
+ "baseline": {
+  "files": 1,
+  "tests": 27,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rzędy siła w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy od w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 0.015007830231578811 to be close to +0, received difference is 0.015007830231578811, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy od w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of the old town's setts go with their stones to the last trace of them, and fade slowly: AssertionError: 4: expected NaN to be less than 0.45",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 0 to be greater than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy do w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy do w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 0.00920395911289451 to be greater than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy kreska w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy kreska w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 9 to be greater than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy udział w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 14 to be greater than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy udział w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 40 to be less than 33"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "fuga nie cieńsza od piksela w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected -0.0007163952013367059 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "fuga nie cieńsza od piksela w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of the old town's setts go with their stones to the last trace of them, and fade slowly: AssertionError: expected 0.98824 to be 1 // Object.is equality",
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 0 to be greater than 0.001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "ściana od dachu normalną w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes: AssertionError: expected [ false, false, +0, +0 ] to deeply equal [ true, true, +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "ściana od dachu normalną w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is not finer than the brush: every pattern is read from a coarser mipmap: AssertionError: expected [ 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ] to deeply equal [ 1.5 ]",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes: AssertionError: expected 0.47731888962699864 to be close to 0.5580846886218854, received difference is 0.08076579899488678, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "styl dachu w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes: AssertionError: 8 0: expected 0 to be greater than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "styl dachu w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes: AssertionError: roof 0: expected { albedo: [ …(3) ], edge: 0.29, …(4) } to match object { edge: +0, albedo: [ …(3) ] }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "listwa bez piętra w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "listwa bez piętra w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "długość pociągnięcia w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.23534007352941178 to be less than 0.23"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "długość pociągnięcia w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.1397671568627451 to be greater than 0.19",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1, in the shade: expected 0.05566382882085619 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "udział drobnych w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.17806372549019608 to be greater than 0.19"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "udział drobnych w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the vision's: a noise round the middle and strokes of every shade: AssertionError: expected [ true, true, false, false ] to deeply equal [ true, true, true, true ]",
+     "packages/engine/test/wall-paint.test.ts > the patterns have strokes of the vision's length, broad ones with fine ones over them, and the paint thinner at their edges: AssertionError: expected 0.2984467455621302 to be greater than 0.3624630177514793",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1, in the shade: expected 0.05146724381628509 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 33,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "malunek pod literami",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is plain behind a board, half a metre under the top of the ground floor, and nowhere else: AssertionError: 2.92: expected [ 0.4393566277583511, …(2) ] to deeply equal [ 0.544, 0.43520000000000003, 0.3264 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "cień bez pociągnięć",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1: expected 0.13684028598176692 to be greater than 0.2",
+     "packages/engine/test/wall-paint.test.ts > a wall in the shade shows its strokes the more the darker it is, for there is no light whose edge they could move: AssertionError: expected 1.014961194820921 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "farba ściany w wartościach ekranu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected 0.43520000000000003 to be close to 0.4915287144199874, received difference is 0.05632871441998738, but expected 0.0000049999999999999996",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint has the strokes in its colour: by the vision's sixth and twelfth at the most: AssertionError: 1 0.5: expected 1.1700000000000002 to be close to 1.0739735200846188, received difference is 0.09602647991538138, but expected 0.0000049999999999999996",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint has weaker streaks and deeper patches by day: AssertionError: expected 0.6599999999999999 to be close to 0.8278935825507081, received difference is 0.1678935825507082, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "dno po malunku",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall in the shade shows its strokes the more the darker it is, for there is no light whose edge they could move: AssertionError: expected 3.7781058359795847 to be close to 4.3, received difference is 0.5218941640204151, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "dach bez pociągnięć",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is not finer than the brush: every pattern is read from a coarser mipmap: AssertionError: expected [] to deeply equal [ 1.5 ]",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes: AssertionError: expected 0.5 to be close to 0.5580846886218854, received difference is 0.05808468862188543, but expected 0.0000049999999999999996",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is a shop front's wall's on the screen as well, and a steep roof's is the strokes': AssertionError: expected 1 to be close to 1.1161693772437709, received difference is 0.11616937724377085, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "ziemia bez pociągnięć",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint hold no strokes of their own: the ground has those of the broad brush, plain ones, in the world's metres: AssertionError: expected 1 to be close to 1.1161693772437709, received difference is 0.11616937724377085, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "bruk urywa się",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of the old town's setts go with their stones to the last trace of them, and fade slowly: AssertionError: 0.13: expected 1 to be 0.98824 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "bruk bez rzędów",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected 0 to be greater than 15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy bez znaku",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected [ 1, 1 ] to deeply equal [ 0.98824, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "mokra fuga bez kamieni",
+   "file": "packages/engine/src/npr/water-mask.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of the mirror of the rain in them fade with them: the glint of a joint does not outlive it: AssertionError: expected 0.44999999999999984 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "witryny bez stopni",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the light on a painted wall falls off up it in steps, whose edges the strokes make ragged: AssertionError: expected 0.9697118491498434 to be close to 0.8203597585854542, received difference is 0.14935209056438925, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 51,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "ściana bez farby",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 27,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is a shop front's wall's on the screen as well, and a steep roof's is the strokes': AssertionError: 1: expected [ 0.31252566524866493, …(3) ] to not deeply equal [ 0.31252566524866493, …(3) ]",
+     "packages/engine/test/wall-paint.test.ts > the light on a painted wall has the edge the brush gave it: ±0.21 by the broad strokes, ±0.08 by the fine ones: AssertionError: expected 0.3709985185185186 to be greater than 0.40099851851851864",
+     "packages/engine/test/wall-paint.test.ts > the light on a painted wall has strokes in the moon's as in the vision, and is even in the sun's, where they would lie all over the wall: AssertionError: expected 1 to be greater than 1.5136364824780892"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

@@ -47,7 +47,7 @@ const T0=cov(today);console.log('dziś',T0.tot.toFixed(2),'pręty',T0.rods.toFix
 let fan=null;const X0=[246,256,266,276,286,296,304,313,323,333,346,357,369,384,402];const N=['#ffa410','#ff2470','#00d8f4','#ff3a26','#a04cff'];let nk=0;const miss=[];
 for(const x of X0)for(let i=0;i<(x>300&&x<340?4:3);i++){const w={ax:x+(los()-.5)*3,ah:7+los()*2.4,bx:x+(i-1.2)*6.5+los()*2,bh:6+los()*3};const k=i===3?null:N[(nk*3+(i===2?1:0))%5];nk++;if(i===0)fan=null;
  const near=(L,cx,ch,r)=>L.map(q=>({q,c:Math.abs(q.x-cx)+Math.abs(q.h-ch)*.8})).filter(e=>e.c<r).sort((p,q)=>p.c-q.c);
- let a=near(A.N,w.ax,w.ah,4.5),b=near(A.S,w.bx,w.bh,5);if(a.length<20)a=near(A.N,w.ax,w.ah,12);if(b.length<20)b=near(A.S,w.bx,w.bh,13);if(fan){const a2=near(A.N,fan.ax,w.ah,3).filter(e=>Math.abs(e.q.x-fan.ax)<1.6);if(a2.length>5)a=a2;const lo=b.filter(e=>e.q.x>fan.bx+3);if(lo.length>5)b=lo;}const pairs=[];
+ let a=near(A.N,w.ax,w.ah,4.5),b=near(A.S,w.bx,w.bh,5);if(a.length<20)a=near(A.N,w.ax,w.ah,12);if(b.length<20)b=near(A.S,w.bx,w.bh,13);if(fan){const a2=near(A.N,fan.ax,w.ah,4).filter(e=>Math.abs(e.q.x-fan.ax)<2.6);if(a2.length>5)a=a2;const lo=b.filter(e=>e.q.x>fan.bx+3);if(lo.length>5)b=lo;}const pairs=[];
  for(let t=0;t<N0*4&&pairs.length<N0;t++){const p=a[Math.floor(los()**1.5*a.length)],q=b[Math.floor(los()**1.5*b.length)];if(!p||!q)break;const c={a:[p.q.x,p.q.y,p.q.z],b:[q.q.x,q.q.y,q.q.z],na:p.q.n,nb:q.q.n,k,x,i};c.len=Math.hypot(...sub(c.a,c.b));if(c.len>34)continue;c.sag=.35+.035*c.len;c.l=k?lanterns(c):[];c.cost=p.c+q.c;c.o=seen(c);c.s=c.cost+LAM*c.o;pairs.push(c)}
  pairs.sort((p,q)=>p.s-q.s);let got=null;const wh={};for(const c of pairs){const e=ok(c);if(e){wh[e]=(wh[e]??0)+1;continue}got=c;break}
  if(got){placed.push(got);fan={ax:fan?.ax??got.a[0],bx:got.b[0]}}else miss.push(`${x}/${i} a${a.length} b${b.length} ${JSON.stringify(wh)}`)}
@@ -55,4 +55,4 @@ const T1=cov(placed);D.sup.forEach((h,j)=>{const m=T=>[0,1,2,3].map(d=>T.g.get(j
 const mil=D.bl;for(const c of placed)for(const e of [c.a,c.b]){const h=mil.filter(b=>b.landmark).flatMap(b=>b.walls.map(w=>Math.min(Math.hypot(w.a.x-e[0],w.a.z-e[2]),Math.hypot(w.b.x-e[0],w.b.z-e[2]))));if(Math.min(...h)<4)console.log('blisko zabytku',c.x,e.map(v=>v.toFixed(1)).join(),Math.min(...h).toFixed(1))}
 console.log('kabli',placed.length,'lampionów',placed.reduce((s,c)=>s+c.l.length,0));console.log(miss.join('\n'));
 for(const c of placed)console.log(c.x,c.i,c.k,'A',c.a.map(v=>v.toFixed(2)).join(','),'B',c.b.map(v=>v.toFixed(2)).join(','),'h',(c.a[1]-ground(c.a[0],c.a[2]-2)).toFixed(1),(c.b[1]-ground(c.b[0],c.b[2]+2)).toFixed(1),'len',c.len.toFixed(1),'o',c.o.toFixed(2),'cost',c.cost.toFixed(1),'n',c.l.length);
-writeFileSync(S+'p3b3-lines.json',JSON.stringify(placed.map(({a,b,k,x,l,sag})=>({a,b,k,x,l,sag}))));
+writeFileSync(S+`p3b3-lines-${process.argv[2]}-${process.argv[3]}.json`,JSON.stringify(placed.map(({a,b,k,x,l,sag})=>({a,b,k,x,l,sag}))));

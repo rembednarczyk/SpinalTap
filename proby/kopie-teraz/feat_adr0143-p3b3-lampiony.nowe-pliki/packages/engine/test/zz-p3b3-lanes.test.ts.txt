@@ -1,0 +1,12 @@
+import { LanePlanner } from "../src/renderer/drones/lane-planner";
+import { WORLD_SCENERY_CATALOG } from "@seki/sim";
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+it("x", { timeout: 200000 }, () => {
+  const all = WORLD_SCENERY_CATALOG.chunks().map((c) => c.id).filter((c) => /krakowskie|stare/.test(c));
+  const held = { version: 1, chunks: () => all, catalog: WORLD_SCENERY_CATALOG };
+  for (const facades of [false, true]) {
+    const p = new LanePlanner({ held: held as never, facades }); p.run(Infinity);
+    appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/p3b3-lanes.txt", `== ${facades}\n${p.plan!.patrolLanes.map((l) => `${l.points.length} [${[l.points[0]!, l.points.at(-1)!].map((q) => `${q.x.toFixed(0)},${q.z.toFixed(0)}`).join(" > ")}] ${l.lifts ? `lift max ${Math.max(...l.lifts).toFixed(1)}` : ""}`).join("\n")}\n`);
+  }
+});
