@@ -96,6 +96,18 @@ const faults = async (page: Page, w: number, h: number, scale: number, label: st
   return out;
 };
 
+/**
+ * The frozen game stops drawing its city. These tests measure the interface laid over it, and under
+ * SwiftShader every question to the page waited for a frame of Lublin, 3 to 20 s on a slow machine:
+ * the contract card alone went past its 300 s in CI. The game's own loop, the layout and the
+ * interface run on as before. Pictures (`SHOTS`) keep the city.
+ */
+const stopDrawing = (page: Page) =>
+  page.evaluate(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    gl.drawElements = gl.drawArrays = gl.drawElementsInstanced = gl.drawArraysInstanced = () => undefined;
+  });
+
 /** The game started, frozen on the deptak, with the "Use" button and the arrival card up. */
 const start = async (page: Page, touch: boolean) => {
   // The arrival card's own 4.5 s could run out on a loaded machine before it is measured.
@@ -109,6 +121,7 @@ const start = async (page: Page, touch: boolean) => {
   await newGame(page, touch ? "tap" : "click");
   await waitForPlay(page);
   await freeze(page);
+  if (!process.env.SHOTS) await stopDrawing(page);
   await teleport(page, 321.4, -80);
   await page.evaluate(() => {
     window.__seki!.session.intents.changeSettings({ hudAlwaysShow: true });

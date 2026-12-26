@@ -7,6 +7,8 @@ import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_U
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
+import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
+import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
@@ -181,7 +183,11 @@ uniform samplerCube envSampler;
 uniform float envStrength;
 #endif
 
+${WALL_PAINT_GLSL}
 float band(float x) {
+#if defined(PAINTED) && defined(FACADE)
+  x *= 1.0 + ${WALL_PAINT.brush.share} * brushEdge;
+#endif
   return smoothstep(0.03, 0.07, x) * 0.55 + smoothstep(0.42, 0.47, x) * 0.45;
 }
 
@@ -267,7 +273,7 @@ ${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
 #ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-${PANES_PAINT_GLSL}#endif
+${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif
@@ -303,14 +309,21 @@ ${PANES_PAINT_GLSL}#endif
   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
 #endif
 
-  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+#if defined(PAINTED) && defined(FACADE)
+  brushEdge = strokes;
+#endif
   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
 #ifdef DUSK
   // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
   float lamp = 1.0;
   if (fill <= 0.0) {
 #ifdef FACADE
+#ifdef PAINTED
+    float up = duskUp(brushedAt(vUV), n);
+#else
     float up = duskUp(vUV, n);
+#endif
 ${PANES_UP_GLSL}#else
     float up = 0.0;
 #endif
@@ -452,11 +465,15 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
 #endif
   color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
 #ifdef DUSK
-  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22, shopSpill(vUV, vUV2), duskNow.x) * night * (1.0 - glass.a);
+  vec2 lightAt = vUV;
+#ifdef PAINTED
+  lightAt = brushedAt(vUV);
+#endif
+  if (abs(n.y) < 0.5) color += albedo * mix(mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, lightAt.y)) * 0.22, shopSpill(lightAt, vUV2), duskNow.x) * night * (1.0 - glass.a);
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
-#endif
+${WALL_SHADE_GLSL}#endif
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE
   fog *= 1.0 - 0.4 * facadeGlow;
@@ -472,11 +489,10 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
 #endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
-  color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
-#if defined(ALPHABLEND) && defined(TEXTURE)
+${WALL_HAZE_GLSL}#if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);
 #endif
-}
+${PAINT_MARKS_GLSL}}
 `;
