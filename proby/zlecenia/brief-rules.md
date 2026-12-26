@@ -30,6 +30,7 @@
 ## Nowy kontener (25.12, 22:18) i wspólne zdjęcia
 Kontener wymieniono. Zostały gałęzie, briefy i kod wizji; kadry, arkusze, dist, dzienniki i narzędzia z S/pm sprzed 22:18 przepadły, więc ścieżki do nich w briefach są martwe. Na miejscu są:
 - `S/wizja/shots/pelna-moc-{zdobienia,prog,dachy,mega}[-pion].png` (wizja) i `S/wizja/shot.mjs` do innych kadrów wizji (13 s na kadr, `--p kam=x,y,z,cx,cy,cz,fov,przes`);
+- NAJPIERW: komplety kadrów i pomiary idą na maszyny GitHuba, instrukcja `S/zdjecia-ci.md`; poniższe tylko do pojedynczego podglądu;
 - `S/pm/lib.mjs` (`KADRY`, `gra`, `kadr`) i `S/pm/zdj.mjs <dist> <katalog> "<parametry>" <godzina> <kadry> [kadry.json]`: gra z kamer wizji i z własnych;
 - `S/pm/wspolne/f2a2439/dist`: zbudowany origin/main (z mrokiem), czyli „przed” dla każdego etapu Pełnej mocy; gotowe kadry w `S/pm/wspolne/f2a2439/{noc,dzien}`. Nie buduj go drugi raz.
 - Autor po ostatnim commicie zostawia swój dist w `S/pm/<etap>/dist-po` i pisze jego sha w raporcie; oceniający używają go zamiast budować od nowa. Dist usuwa orkiestrator.
