@@ -1,6 +1,5 @@
 import { FOV_ASPECT_RANGE, type Vec3, degToRad, horizontalFovOf } from "@seki/core";
 import { arenaPoint } from "./place";
-import type { Situation } from "./situations";
 
 export const ARENA_VIEWS = ["bok", "przod"] as const;
 /** From the side, and from the front. */
@@ -64,6 +63,6 @@ export const arenaEye = (shot: Shot, her: Vec3, facing: number, floorAt: (x: num
   return { eye: { x, y: Math.max(target.y, floorAt(x, z) + EYE_CLEAR, at.y + ANKLE_Y + slope * distance), z }, target };
 };
 
-/** The camera of a situation's `view` now. */
-export const situationEye = (s: Situation, view: ArenaView, her: { readonly position: Vec3; readonly yaw: number }, floorAt: (x: number, z: number) => number) =>
-  arenaEye(s.camera[view], her.position, her.yaw, floorAt);
+/** The camera of a situation's `view` now, of its `cameras`. */
+export const situationEye = (cameras: Readonly<Record<ArenaView, Shot>>, view: ArenaView, her: { readonly position: Vec3; readonly yaw: number }, floorAt: (x: number, z: number) => number) =>
+  arenaEye(cameras[view], her.position, her.yaw, floorAt);

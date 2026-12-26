@@ -190,7 +190,7 @@ describe("the arena's cameras", () => {
   const at = { x: 1, y: 0, z: 2 };
   it("stand on her right and ahead of her, level with what they look at", () => {
     // Facing +z her right is +x.
-    const [side, ahead] = ARENA_VIEWS.map((view) => situationEye(SITUATIONS.stop, view, { position: at, yaw: 0 }, () => 0));
+    const [side, ahead] = ARENA_VIEWS.map((view) => situationEye(SITUATIONS.stop.camera, view, { position: at, yaw: 0 }, () => 0));
     expect(side!.eye.x - at.x).toBeCloseTo(5);
     expect(side!.eye.z - at.z).toBeCloseTo(0);
     expect(ahead!.eye.x - at.x).toBeCloseTo(0);
@@ -273,7 +273,7 @@ describe("everyone a view is for stands in it whole at every picture", () => {
     for (const { step } of framesOf(s)) {
       while (r.steps < step) r.step();
       for (const view of ARENA_VIEWS) {
-        const camera = situationEye(s, view, r.sim.player()!, (x, z) => arenaFloor(r.sim.world, x, z));
+        const camera = situationEye(s.camera, view, r.sim.player()!, (x, z) => arenaFloor(r.sim.world, x, z));
         for (const [name, reach] of Object.entries(SHOWN[id][view])) {
           const { position: p } = who[name as keyof typeof who]!;
           const feet = name === "car" ? 0 : p.y;

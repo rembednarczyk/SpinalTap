@@ -72,7 +72,7 @@ const look = (view: ArenaView): void => {
   renderer.rig.horizontalFov = arenaFov(canvas.clientWidth / canvas.clientHeight, SITUATIONS[open].camera.aspect);
   const p = run.sim.player();
   if (!p) return;
-  const { eye, target } = situationEye(SITUATIONS[open], view, p, (x, z) => arenaFloor(run.sim.world, x, z));
+  const { eye, target } = situationEye(SITUATIONS[open].camera, view, p, (x, z) => arenaFloor(run.sim.world, x, z));
   renderer.rig.setReferenceView(eye, target);
 };
 
