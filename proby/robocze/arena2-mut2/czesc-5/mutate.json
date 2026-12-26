@@ -1,0 +1,241 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "baaadb02cdc1e3853d70caa7f53ca5f4cac93c22",
+ "baseline": {
+  "files": 6,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arena bez efektów świata",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) what only a situation to come would show: a man's taunt, the camera's mode: AssertionError: expected [] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "772c51e37c0452a9"
+  },
+  {
+   "name": "skręt w lewo",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the pictures of a situation chod: slower than the run, faster in the sprint, and a quarter turn to her right on the run: AssertionError: expected -1.5707963267948954 to be close to 1.5707963267948966, received difference is 3.1415926535897922, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "87f4c5bcbbfd1d22"
+  },
+  {
+   "name": "arena bierze godzinę 24",
+   "file": "tools/zdjecia/src/podglad.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "tools/zdjecia/test/podglad.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/zdjecia/test/podglad.test.ts > the command's words refuses [\"--arena\",\"stop\",\"--godzina\",\"24\"]: AssertionError: expected [Function] to throw an error"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "c2fa15a9029dc30a"
+  },
+  {
+   "name": "STRIDE gęściej: kamera pyta o podłogę częściej, wynik ten sam",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "18e6bdbf5437443c"
+  },
+  {
+   "name": "EYE_CLEAR ×0,5",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras rise over the ground they stand on where it is higher than her, not where it is lower: AssertionError: expected 0.4500000000000002 to be close to 0.9, received difference is 0.44999999999999984, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "a3ad29257a2a2472",
+   "auto": {
+    "constant": "EYE_CLEAR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "HALF ×0,5",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's place is one chunk of 80 m with everything on it, and the figures too: AssertionError: expected [ 40, 40 ] to deeply equal [ 80, 80 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "cff1ade3f5b37fe9",
+   "auto": {
+    "constant": "HALF",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "RAMP_TO ×0,5",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's place is a floor with steps up to a landing 3 m high and a ramp down from it: AssertionError: expected [ +0, 1.5, 3, 3, +0, +0 ] to deeply equal [ +0, 1.5, 3, 3, 1.5, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "1a33f4a59c8c0169",
+   "auto": {
+    "constant": "RAMP_TO",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARENA_FREE_GB ×0,5",
+   "file": "tools/zdjecia/src/zywa.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 78,
+    "failedFiles": [
+     "tools/zdjecia/test/podglad.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/zdjecia/test/podglad.test.ts > asks for more free memory than a page was seen to take, and for less than this machine has: AssertionError: expected 2 to be greater than 2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "cc827b7b26b3f3fc",
+   "auto": {
+    "constant": "ARENA_FREE_GB",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

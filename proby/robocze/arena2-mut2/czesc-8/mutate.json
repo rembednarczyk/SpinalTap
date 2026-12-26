@@ -1,0 +1,221 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "baaadb02cdc1e3853d70caa7f53ca5f4cac93c22",
+ "baseline": {
+  "files": 6,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "inna pogoda",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: 65, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "7aa2ceae31dee36a"
+  },
+  {
+   "name": "kamera nie wznosi się nad schody",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 3.4 to be close to 4.1, received difference is 0.6999999999999997, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "1cbb6dbcf25c1ce1"
+  },
+  {
+   "name": "jedna kamera na pasku",
+   "file": "tools/zdjecia/src/pasek.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "tools/zdjecia/test/podglad.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/zdjecia/test/podglad.test.ts > a strip of the arena plays the situation once, both cameras at each moment, and names the moments: AssertionError: expected [ 'cios 21', '0 bok', '0 bok', …(2) ] to deeply equal [ 'cios 21', '0 bok', '0 przod', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "b9e8610fefb02f5a"
+  },
+  {
+   "name": "NOON ×3",
+   "file": "packages/app/src/arena/arena-address.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the address names the situation and the hour, at one in the afternoon of the first one by default: AssertionError: expected { situation: 'stop', hour: 39 } to deeply equal { situation: 'stop', hour: 13 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "0d4f425287eb5e2d",
+   "auto": {
+    "constant": "NOON",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "ANKLE_Y ×3",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 3.4 to be close to 4.1, received difference is 0.6999999999999997, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "ecf23dff7bb87dd5",
+   "auto": {
+    "constant": "ANKLE_Y",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "CLIMB_Z ×3",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's place is a floor with steps up to a landing 3 m high and a ramp down from it: AssertionError: expected [ +0, +0, +0, +0, +0, +0 ] to deeply equal [ +0, 1.5, 3, 3, 1.5, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "45fcd5a9b3f05a14",
+   "auto": {
+    "constant": "CLIMB_Z",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LANDING_Y ×3",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 40,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's place is a floor with steps up to a landing 3 m high and a ramp down from it: AssertionError: expected [ +0, 4.5, 9, 9, 4.5, +0 ] to deeply equal [ +0, 1.5, 3, 3, 1.5, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "f2170f19d3174bd9",
+   "auto": {
+    "constant": "LANDING_Y",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

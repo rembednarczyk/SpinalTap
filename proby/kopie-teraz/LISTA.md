@@ -1,5 +1,5 @@
 - feat/arena-2: baaadb02cdc1e3853d70caa7f53ca5f4cac93c22, worktree arena2, odtworzenie: git fetch <plik> feat/arena-2:feat/arena-2
 - feat/adr0143-p1d-farba: aef3bcc8d2e6fcca1c8efeef561f076d6cf5683e, worktree farba, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
-- feat/adr0132-e3f-fartuch: 8faec9e132cd7f9b3024cab2cac30473b6cfb931, worktree gen-fartuch, odtworzenie: git fetch <plik> feat/adr0132-e3f-fartuch:feat/adr0132-e3f-fartuch
+- feat/adr0132-e3f-fartuch: 50f30a2b6ccf3f58b5831cbe4a998abe19c057a5, worktree gen-fartuch, odtworzenie: git fetch <plik> feat/adr0132-e3f-fartuch:feat/adr0132-e3f-fartuch
 - perf/kreska-karta: e4b2d05159c21804ba51fb06896ee826a559cf84, worktree karta, odtworzenie: git fetch <plik> perf/kreska-karta:perf/kreska-karta
 - fix/rece-w-ciele: a721d588ddb68a12b4f0d8ea383afbdf53c56915, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
