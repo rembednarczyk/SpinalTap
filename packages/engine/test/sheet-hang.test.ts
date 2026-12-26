@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Quaternion, Vector3 } from "../src/babylon";
 import { SheetLegs } from "../src/renderer/sheet-legs";
 import { SheetNet, Way } from "../src/renderer/sheet-net";
+import { SheetSkin } from "../src/renderer/sheet-skin";
 import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
 
 /** How a sheet on chains looks where it hung wrong (ADR-0132 E3f): its hem, over a raised thigh, in a turn and on a child. */
@@ -177,5 +178,51 @@ describe("a sheet on chains", () => {
     const share = wider(1 / 600) / wider(1 / 60);
     expect(share).toBeGreaterThan(0.08);
     expect(share).toBeLessThan(0.15);
+  });
+
+  it("draws the cloth of a joint together with its chain, so its pieces meet where a seat folds them", () => {
+    const f = sheetFigure();
+    f.pose(1.5, 1.5, 1.5, 1.5);
+    go(f, 60);
+    const ends = f.points();
+    const gaps = SHEET.joints.flatMap((chain, c) =>
+      chain.slice(1).map((name, r) => {
+        const next = f.node(name);
+        return Vector3.Distance(ends[c * chain.length + r]!, next.position.scale(1 / next.scaling.z));
+      }),
+    );
+    // As long as at rest, a piece went 60 mm past the next one.
+    expect(Math.max(...gaps)).toBeLessThan(0.025);
+  });
+
+  it("asks about the legs where the middle chain has the cloth in the file: three quarters of it, and an eighth each beside it", () => {
+    const { spots } = new SheetSkin(SHEET);
+    expect(spots.filter((s) => s.points.length === 3).map((s) => s.shares)).toEqual(Array.from({ length: 4 }, () => [0.125, 0.75, 0.125]));
+  });
+
+  it("has fallen into its folds before it is seen, and falls no longer than that takes", () => {
+    const advance = vi.spyOn(SheetNet.prototype, "advance");
+    const far = (a: readonly Vector3[], b: readonly Vector3[]): number => Math.max(...a.map((p, i) => Vector3.Distance(p, b[i]!)));
+    const f = sheetFigure();
+    f.pose(0.7, -0.5);
+    go(f, 1);
+    // Half as long left it 11 mm from where it comes to rest.
+    expect(advance.mock.calls.length).toBeLessThanOrEqual(12);
+    const first = f.points();
+    go(f, 180);
+    expect(far(first, f.points())).toBeLessThan(0.004);
+    // Back from far off it falls on while it is mixed in: at once from the still sheet's place it went 116 mm in a picture, after a tenth of a second 23.
+    for (let i = 0; i < 30; i++) f.sheet.update(1 / FPS, 99, 12);
+    advance.mockClear();
+    go(f, 1);
+    expect(advance.mock.calls.length).toBeLessThanOrEqual(3);
+    let last = f.points();
+    let most = 0;
+    go(f, 40, (i) => {
+      if (i > 1) most = Math.max(most, far(f.points(), last));
+      last = f.points();
+    });
+    expect(most).toBeLessThan(0.018);
+    advance.mockRestore();
   });
 });
