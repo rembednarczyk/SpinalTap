@@ -11,7 +11,13 @@ export interface FrameRecord extends GlWork {
   readonly ms: number;
   /** The page's own work in that time, also in the turns that drew nothing because the card was behind (`GpuPacer`). */
   readonly cpu: number;
-  /** The longest of those turns: what it takes past the screen's period costs a whole period more. */
+  /** Of it the turns that drew nothing. */
+  readonly idle: number;
+  /** How many times the pacer held it back, a whole turn each. */
+  readonly refused: number;
+  /** From the screen's beat the drawn frame before began on to this one's: a whole number of the screen's periods. */
+  readonly gap: number;
+  /** The longest turn begun in `gap`, the drawn frame before's own among them: what it takes past the screen's period costs a whole period more. This frame's own turn falls to the next one. */
   readonly turn: number;
   /** Of it the simulation's steps (`step`) and the scene's drawing calls. */
   readonly step: number;
@@ -26,6 +32,8 @@ export interface FrameCostDeps {
   /** The engine's WebGL2 context, null without one (WebGL1, tests): no work counted, no card's time. */
   readonly gl: (WatchedGl & TimerGl) | null;
   readonly clock: () => number;
+  /** The screen's beat the running turn began on (ms), as `requestAnimationFrame` tells it: the clock is late by the page's own work. */
+  readonly beat: () => number;
   /** Runs what it is given after the page's work the frame left behind: the HUD's components draw themselves there (`queueMicrotask`). */
   readonly after: (run: () => void) => void;
   readonly onFrame: (frame: FrameRecord) => void;
@@ -41,7 +49,9 @@ export class FrameCost {
   readonly split: WorkSplit;
   private readonly glWork: GlWatch | null;
   private readonly gpu: GpuTimer;
-  private last: number | null = null;
+  private last: { readonly at: number; readonly beat: number } | null = null;
+  private beat = 0;
+  private refused = 0;
   private drew = false;
   /** Of the frame's turns before this one. */
   private before = 0;
@@ -54,6 +64,7 @@ export class FrameCost {
     this.gpu = new GpuTimer(gl, deps.onGpu);
     engine.onBeginFrameObservable.add(() => {
       this.split.begin();
+      this.beat = deps.beat();
       this.gpu.poll();
     });
     scene.onBeforeRenderObservable.add(() => {
@@ -83,6 +94,11 @@ export class FrameCost {
     this.split.leave();
   }
 
+  /** The pacer held a frame back (`countCityWork`). */
+  refuse(): void {
+    this.refused++;
+  }
+
   /** The page was out of sight, or held by the measurement itself: the time to its next frame is no frame's. */
   skip(): void {
     this.last = null;
@@ -92,14 +108,20 @@ export class FrameCost {
   private ended(at: number): void {
     this.split.end();
     const cpu = this.split.total;
-    this.longest = Math.max(this.longest, cpu - this.before);
+    const idle = this.before;
+    const own = cpu - idle;
     this.before = cpu;
-    if (!this.drew) return;
+    if (!this.drew) {
+      this.longest = Math.max(this.longest, own);
+      return;
+    }
     const work = this.split.take();
     const gl = this.glWork?.take() ?? NO_WORK;
-    if (this.last !== null) this.deps.onFrame({ at, ms: at - this.last, cpu, turn: this.longest, step: work.step, draw: workOf(work, DRAW_PARTS), work, ...gl });
-    this.last = at;
+    const { last, beat, refused } = this;
+    if (last !== null) this.deps.onFrame({ at, ms: at - last.at, cpu, idle, refused, gap: beat - last.beat, turn: this.longest, step: work.step, draw: workOf(work, DRAW_PARTS), work, ...gl });
+    this.last = { at, beat };
     this.drew = false;
-    this.before = this.longest = 0;
+    this.longest = own;
+    this.before = this.refused = 0;
   }
 }

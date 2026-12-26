@@ -3,7 +3,9 @@ import { sameRefresh } from "./screen-period";
 
 /** A look of `?look=` in its run. */
 export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
-export type CostVariant = "base" | CostSwitch | CostLook;
+/** What `?koszt=karta` does to the graphics card and to the pacer. */
+export type CostProbe = "double" | "read" | "three" | "first" | "even";
+export type CostVariant = "base" | CostSwitch | CostLook | CostProbe;
 
 /** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
 export const SETTLE_MS = 12_000;
@@ -13,11 +15,29 @@ export const REST_AT_MS = 5_000;
 /** What the picture has at least to settle again after it; only a very slow page waits longer than `SETTLE_MS` for that. */
 export const AFTER_REST_MS = 5_000;
 
+/** A run's times (ms), as the four above. */
+export interface RunTimes {
+  readonly settle: number;
+  readonly measure: number;
+  readonly restAt: number;
+  readonly afterRest: number;
+}
+const CITY_TIMES: RunTimes = { settle: SETTLE_MS, measure: MEASURE_MS, restAt: REST_AT_MS, afterRest: AFTER_REST_MS };
+/** Shorter, for the run of the card to end within five minutes: its switches build no new programs. */
+export const CARD_TIMES: RunTimes = { settle: 8_000, measure: 11_000, restAt: 3_000, afterRest: 3_000 };
+
 /**
  * `?koszt=miasto`: the whole frame before, between and after the parts, so a phone that warms up or slows down in half a
  * minute does not count as a part's cost. 13 windows, 5 min 51 s. The other parts have `?koszt=panel,…`.
  */
 export const CITY_RUN: readonly CostVariant[] = ["base", "shadow", "base", "ink", "base", "post", "base", "furniture", "base", "far", "base", "simulation", "base"];
+
+/**
+ * `?koszt=karta`: what holds the frame, the screen, the card or our pacer. Half of the pixels and twice as many, a wait for
+ * the card after each frame, a third frame in flight, the pacer asked first, no ink with its geometry buffer, 30 even
+ * frames a second. 15 windows, 4 min 45 s.
+ */
+export const CARD_RUN: readonly CostVariant[] = ["base", "resolution", "base", "double", "base", "read", "base", "three", "base", "first", "base", "ink", "base", "even", "base"];
 
 /** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
 export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];
@@ -74,6 +94,7 @@ export class CostRun {
     private readonly hooks: CostRunHooks,
     private index = 0,
     private readonly to = variants.length,
+    private readonly times: RunTimes = CITY_TIMES,
   ) {}
 
   /** The variant on the screen, and its place in the run from 1. */
@@ -92,21 +113,23 @@ export class CostRun {
 
   /** What is left of the whole run (ms), with `between` for each page to load. */
   leftOfAll(now: number, between = 0): number {
-    const whole = SETTLE_MS + MEASURE_MS;
+    const { settle, measure } = this.times;
+    const whole = settle + measure;
     const after = (this.variants.length - this.index - 1) * (whole + between);
     if (this.phase === "done") return (this.variants.length - this.to) * (whole + between);
-    return after + (this.phase === "waiting" ? whole : this.left(now) + (this.phase === "settle" ? MEASURE_MS : 0));
+    return after + (this.phase === "waiting" ? whole : this.left(now) + (this.phase === "settle" ? measure : 0));
   }
 
   /** Moves the run on; `playing`: the game runs and its page is on the screen. */
   tick(now: number, playing: boolean): void {
+    const { settle, measure, restAt } = this.times;
     if (this.phase === "done") return;
     if (!playing) {
       this.phase = "waiting";
       this.hooks.stop();
     } else if (this.phase === "waiting") {
       this.settle(now);
-    } else if (this.restDue && now >= this.until - SETTLE_MS + REST_AT_MS) {
+    } else if (this.restDue && now >= this.until - settle + restAt) {
       this.restDue = false;
       if (this.resting) return;
       this.resting = true;
@@ -115,7 +138,7 @@ export class CostRun {
       return;
     } else if (now >= this.until && this.phase === "settle") {
       this.phase = "measure";
-      this.until = now + MEASURE_MS;
+      this.until = now + measure;
       this.hooks.open();
     } else if (now >= this.until) {
       this.hooks.close(this.variant);
@@ -128,13 +151,13 @@ export class CostRun {
   /** The screen's period is measured and the picture drawn again. */
   rested(now: number): void {
     this.resting = false;
-    if (this.phase === "settle") this.until = Math.max(this.until, now + AFTER_REST_MS);
+    if (this.phase === "settle") this.until = Math.max(this.until, now + this.times.afterRest);
   }
 
   private settle(now: number): void {
     this.phase = "settle";
     this.restDue = true;
-    this.until = now + SETTLE_MS;
+    this.until = now + this.times.settle;
     this.hooks.apply(this.variant);
   }
 }
@@ -155,6 +178,12 @@ export const againstBase = (windows: readonly { readonly variant: CostVariant; r
     const base = after < 0 ? from : from + ((windows[after]!.mean - from) * (i - before)) / (after - before);
     return mean - base;
   });
+
+/** A difference as it is written: "-2.4", "+0.6", "0.0". */
+export const signed = (ms: number): string => {
+  const size = Math.abs(ms).toFixed(1);
+  return `${Number(size) === 0 ? "" : ms < 0 ? "-" : "+"}${size}`;
+};
 
 /** How far apart the bases are (ms): a difference smaller than that says nothing. */
 export const baseSpread = (windows: readonly { readonly variant: CostVariant; readonly mean: number }[]): number => {

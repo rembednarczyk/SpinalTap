@@ -88,8 +88,8 @@ const COST_WORDS = {
 export type CostSwitch = (typeof COST_WORDS)[keyof typeof COST_WORDS];
 
 export interface CityCostParams {
-  /** `miasto`: the parts one after another; `wyglad`: the looks of `?look=`, a page each; `panel`: by hand, for as long as one likes. */
-  readonly run: "city" | "look" | "panel";
+  /** `miasto`: the parts one after another; `karta`: what holds the frame, the screen, the card or the pacer; `wyglad`: the looks of `?look=`, a page each; `panel`: by hand, for as long as one likes. */
+  readonly run: "city" | "look" | "panel" | "card";
   /** What is out for the whole of a `panel`. */
   readonly off: readonly CostSwitch[];
   /** `&krok=<n>`: the page of the run of looks, which it writes itself. */
@@ -124,7 +124,7 @@ const crowdTrialOf = (value: string | null): CrowdTrialParams | null => {
   return { people, shadow: !rest.includes("bez-cienia"), outline: !rest.includes("bez-obrysu"), panel: rest.includes("panel") };
 };
 
-/** `?koszt=miasto`, `?koszt=wyglad` or `?koszt=panel[,bez-cienia,…]`; null for anything else, one unknown word included. */
+/** `?koszt=miasto`, `?koszt=karta`, `?koszt=wyglad` or `?koszt=panel[,bez-cienia,…]`; null for anything else, one unknown word included. */
 const costOf = (value: string | null, step: string | null): CityCostParams | null => {
   const [first, ...rest] = value?.split(",") ?? [];
   const off = rest.flatMap((word) => {
@@ -135,6 +135,7 @@ const costOf = (value: string | null, step: string | null): CityCostParams | nul
   if (first === "panel") return { run: "panel", off, step: 0 };
   if (rest.length > 0) return null;
   if (first === "miasto") return { run: "city", off, step: 0 };
+  if (first === "karta") return { run: "card", off, step: 0 };
   return first === "wyglad" ? { run: "look", off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 } : null;
 };
 
