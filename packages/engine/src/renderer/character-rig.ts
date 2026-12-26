@@ -1,3 +1,4 @@
+import type { Resting } from "./hands-on-thighs";
 import type { ActivityId, MeleeMove } from "@seki/core";
 import type { Mesh, Quaternion, TransformNode } from "../babylon";
 import type { ArmsOut } from "./arm-room";
@@ -29,6 +30,8 @@ export interface CharacterRig {
   reach: ArmReach | null;
   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
   hips?: number;
+  /** The hands resting on their thighs this frame (`hands-on-thighs.ts`). */
+  readonly resting: Resting;
   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
   headY?: number;
   /** What the fingers do, shown by an imported model (`finger-pose.ts`). */

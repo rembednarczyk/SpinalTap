@@ -40,14 +40,19 @@ describe("arms flung out", () => {
     scene.leave(d);
   });
 
-  // The clip of a fall takes over within three frames: which way the pose itself takes them shows at the take-off.
-  it.each([["mei", 57, 34], ["kaito", 58, 27.5]] as const)("%s taking off: the arms open at once, by %i and %i degrees (G-2093)", async (who, left, right) => {
+  // The clip of a fall takes over within a few frames: which way the pose itself takes them shows on the way there. Let
+  // out of hanging at once, a wrist went 35 cm in a frame; on main 22.
+  it.each([["mei", [54.5, 12.5], [73, 19]], ["kaito", [48.4, 3.7], [68, 11]]] as const)("%s taking off: the arms are open within four frames, by %j and then %j degrees, and no wrist jumps (G-2093)", async (who, third, fourth) => {
     const d = await scene.dressed(who);
     scene.go(d, {}, 32);
-    scene.go(d, { with: { air: 7 } }, 1);
-    const { out } = scene.watch(d, { with: { air: 6.333 } }, 1);
-    expect(out[0]).toBeGreaterThan(left);
-    expect(out[1]).toBeGreaterThan(right);
+    const falling = (from: number) => (i: number): Doing => ({ with: { air: 7 - (from + i) * 0.667 } });
+    const start = scene.watch(d, falling(0), 2);
+    const seen = [scene.watch(d, falling(2), 1), scene.watch(d, falling(3), 1)] as const;
+    for (const side of [0, 1] as const) {
+      expect(seen[0].out[side]).toBeGreaterThan(third[side]);
+      expect(seen[1].out[side]).toBeGreaterThan(fourth[side]);
+      for (const { jump } of [start, ...seen]) expect(jump[side]).toBeLessThan(0.2);
+    }
     scene.leave(d);
   });
 });

@@ -4,6 +4,7 @@ import { armLean } from "../arm-room";
 import type { CharacterRig } from "../character-rig";
 import { takeStagger } from "../fight-notes";
 import { layFingers } from "../finger-pose";
+import { KNEES, restHands } from "../hands-on-thighs";
 import type { BodyClip } from "./body-clip";
 import { airFrame } from "./air-clips";
 import { coverFrames } from "./cover-clips";
@@ -139,6 +140,21 @@ export const idleClipOf = (rig: CharacterRig): BodyClip => {
 /** Hurt (ADR-0090 point 14), it stands bent over the wound or stumbles about, its own of three. */
 const IDLES_HURT = [BODY_CLIPS.idleHurt, BODY_CLIPS.idleHurt2, BODY_CLIPS.idleHurt3] as const;
 export const hurtIdleOf = (rig: CharacterRig): BodyClip => IDLES_HURT[Math.floor(figureSeed(rig) * IDLES_HURT.length)]!;
+/**
+ * Two of them bend to the knees and fling the arms about, a wrist up to 11 cm in a frame, through the belly and the
+ * thighs (G-2097): their arms hang as in the calm one. In trousers the hands go to the thighs and hold the body up;
+ * a wide skirt has no thigh to hold. Of their stoop over the calm one's only so much: bent double, the belly lay on the
+ * forearms.
+ */
+const HALF_BENT = 0.5;
+const hurtFrame = (rig: CharacterRig, s: BodyState): BodyFrame => {
+  const clip = hurtIdleOf(rig);
+  const f = sampleBody(clip, rig.time + s.offset * clip.cycle, true);
+  if (clip === BODY_CLIPS.idleHurt) return f;
+  const calm = sampleBody(BODY_CLIPS.idleHurt, rig.time + s.offset * BODY_CLIPS.idleHurt.cycle, true);
+  return { ...f, chest: Quaternion.Slerp(f.chest, calm.chest, HALF_BENT), arms: calm.arms, fingers: calm.fingers };
+};
+const bracesHurt = (rig: CharacterRig): boolean => hurtIdleOf(rig) !== BODY_CLIPS.idleHurt && (rig.armsOut.room?.flare ?? 1) < 0.5;
 
 /** The clips of the whole figure under way this frame: they take the idle's place, as each is laid over what is under it (`layPose`). */
 interface WholeClips {
@@ -176,11 +192,11 @@ const poseIdle = (rig: CharacterRig, s: BodyState, target: number, dt: number, l
   // Hurt, the injured stance over it as far as it is hurt; the hips' shift is the two mixed.
   const h = rig.hurt ?? 0;
   if (h > 1e-3) {
-    const hurt = hurtIdleOf(rig);
-    const hurtAt = sampleBody(hurt, rig.time + s.offset * hurt.cycle, true);
+    const hurtAt = hurtFrame(rig, s);
     // In a fight stance only as much of the lean as on the move: the wound's turn and stoop took the chest and the eyes off the opponent.
     const f = { ...hurtAt, chest: Quaternion.Slerp(hurtAt.chest, bendOf(hurtAt.chest, HURT_MOVE_LEAN), stance), head: Quaternion.Slerp(hurtAt.head, Quaternion.Identity(), stance) };
     x = x * (1 - h) + layPose(rig, f, w * h, freeArms(rig), true, { armsOut });
+    if (bracesHurt(rig)) restHands(rig, freeArms(rig).map((free) => w * h * (1 - stance) * free) as [number, number], KNEES);
   }
   if (turn) x += layPose(rig, turn.frame, turn.w, freeArms(rig), true, { armsOut });
   // Aiming, the torso stays as the arms were aimed over it (`animateRig`): the idle's sway, the
@@ -345,6 +361,7 @@ export const poseBodyFromClips = (rig: CharacterRig, speed: number, dt: number, 
   for (const h of [rig.wristL, rig.wristR]) if (!h.rotationQuaternion) h.rotation.setAll(0);
   // Dying, the death fall has the body: nothing of the clips stays on it.
   const alive = rig.dying === null;
+  restHands(rig, [0, 0], 0);
   if (!alive) {
     s.idle = 0;
     s.move = 0;

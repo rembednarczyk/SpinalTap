@@ -9,6 +9,7 @@ import { poseWake } from "./clips/wake-clip";
 import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { closeHand } from "./finger-pose";
+import { LAP, restHands } from "./hands-on-thighs";
 import type { HumanoidRetarget } from "./model-rig";
 
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
@@ -19,6 +20,7 @@ const MOVING = 0.6;
 /**
  * How long arms take down from an activity into the walk (s), slower than the body goes (`ACTIVITY_BLEND_SECONDS`):
  * with it a hand came from the ear to the hip in a third of a second, 25 cm in a frame, and the elbow through the chest (G-2096).
+ * From a lap they go with the body: left behind, they went 12 cm in a frame against a figure getting up.
  */
 const ARMS_DOWN_SECONDS = 1.6;
 
@@ -161,6 +163,9 @@ export class CharacterActivities {
     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
     if (showing) layClips(rig, b, w, own, d.stride);
     if (showing) holdThings(rig, b, w);
+    // Off the lap before the thighs drop from under the hands.
+    const seat = showing ? w * w * seatedShare(b) : 0;
+    if (seat > 0) restHands(rig, [seat, seat], LAP);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing && arms <= 0) {
       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
@@ -210,7 +215,7 @@ const lowerArms = (d: Doing, dt: number, clock: number, showing: boolean): numbe
   const { blend: b, down } = d;
   if (showing && !isCarry(b.current) && b.weight >= (b.current === down.activity || down.weight <= 0 ? down.weight : 1)) [down.activity, down.time, down.weight] = [b.current, b.time, b.weight];
   else {
-    down.weight = Math.max(0, down.weight - dt / ARMS_DOWN_SECONDS);
+    down.weight = Math.max(0, down.weight - dt / (down.activity !== null && isSeated(down.activity) ? ACTIVITY_BLEND_SECONDS : ARMS_DOWN_SECONDS));
     down.time = b.current === down.activity ? b.time : down.time + clock;
   }
   return smoothstep(down.weight);
@@ -228,6 +233,12 @@ const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, arms: number, 
   if (isCarry(b.current)) layCarryClip(rig, b.current, b.time, w * cross, stride);
   else layActivityClip(rig, b.current, b.time, w * cross, arms * cross);
   if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
+};
+
+/** How much of the blend's arms is a seated activity's. */
+const seatedShare = (b: ActivityBlend): number => {
+  const cross = smoothstep(b.cross);
+  return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
 };
 
 /** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
