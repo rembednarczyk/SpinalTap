@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "4e308a9a9d3f13178aa52cb9c556a935c7257f83",
+ "baseline": {
+  "files": 1,
+  "tests": 11,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "listwa od ściany bez okien w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of a wall without windows and of a trim are in the seed's bin, on a monument too, and all but the paint read the same seed: AssertionError: 0: expected [ true, true, true, true, true, true ] to deeply equal [ Array(6) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "c949ecb2a973d4e5"
+  },
+  {
+   "name": "ściana z oknami ze znakiem",
+   "file": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of a wall without windows and of a trim are the wall's on a gable, and on a blind house's own walls: AssertionError: expected 0.8000000000001819 to be close to 0.5, received difference is 0.3000000000001819, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "7ae5a4ad5477f642"
+  },
+  {
+   "name": "nad łukiem przejścia jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/passage-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of a wall without windows and of a trim are the wall's in a passage, on its sides, its vault and over its arch, and a trim's on the arch round its mouth: AssertionError: #b17e6b: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "553c8ff2e70e1264"
+  },
+  {
+   "name": "iglica jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/landmarks/spire.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of the landmarks are the wall's on the towers: the copper over the town hall's, the helmet of Brama Krakowska, the spire and its gables: AssertionError: the spire: expected [ …(24) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "f18f635065123551"
+  },
+  {
+   "name": "płyty nadbudowy jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of the superstructures of 2077 are the wall's on each body, a trim's on the frames, the steel and the bands: Error: w67499280 full: wall is calm"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-marks.test.ts"
+   ],
+   "key": "ae5e81b7120b9a63"
+  }
+ ],
+ "stopped": null
+}

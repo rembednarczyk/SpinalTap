@@ -50,7 +50,7 @@ Odstęp to średnia odległość dłoni od ciała i ubrania, w mm. „W ciele”
 | Kurosawa | 105 / 110 | 17 / 20 | 32 / 26 | 62 / 72 | 73 / 36 | 18 / 0 | 0 / 0 |
 
 - W biegu dłoń jest 0 mm w ciele, a skok nadgarstka to 17 do 30 mm na klatkę (main 29 do 80).
-- Ranni mają ręce szerzej niż na main tylko tam, gdzie main ma dłoń w ubraniu. Średni kąt ramienia widziany z przodu, lewa: Hana 29 stopni (main 21), Mei 24 (21), Seki 23 (21). Klip przechyla tułów w bok od chorej nogi, a jej udo wypycha spódnicę.
+- Ranni mają ręce szerzej niż na main tylko tam, gdzie main ma dłoń w ubraniu. Średni kąt ramienia widziany z przodu, lewa: Hana i Kurosawa 29 stopni (main 21), Hina i Mei 24 (21), Seki 23 (21). Klip przechyla tułów w bok od chorej nogi, a jej udo wypycha spódnicę.
 - Prawa ręka Seki na main ma pistolet w dłoni w tym pomiarze, więc nie ma z czym jej porównać.
 - Ranna Hana ma prawą dłoń do 17 mm w spódnicy przez jedną klatkę innego miejsca cyklu (main 54).
 - Zatrzymanie z biegu: nadgarstek do 97 mm w klatce u Kaito, Tetsu i Kurosawy, 51 do 66 u pozostałych. Przed tą zmianą 80 u Seki, 74 u Hany.
@@ -139,7 +139,8 @@ Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeh
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.
-- Przeładowanie długiej broni trzyma dłoń 80 do 90 mm w ciele, tak samo na main.
+- Przeładowanie długiej broni trzyma lewą dłoń w ciele, tak samo na main: Seki 80 do 90 mm, gangster 39 mm.
+- Przewrót ma prawą dłoń 35 do 50 mm w ciele (main 37 do 49), a śmierć Seki lewą 56 mm (main 125).
 - Dalecy siedzący (`crowd-pose.ts`) mają ręce ze starej pozy; różnicy przy przejściu z bliska nie porównywałem.
 - Tetsu, Kaito i Kurosawa w części cyklu stania mocno schylają głowę i plecy. Kąty głowy, tułowia i nóg są identyczne z main.
 

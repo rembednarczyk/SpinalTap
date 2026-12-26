@@ -18,7 +18,11 @@ const t0 = Date.now(), lap = (s) => console.log(((Date.now() - t0) / 1000).toFix
 try {
   const page = await b.newPage({ viewport: { width: W, height: H } });
   page.on('pageerror', (e) => console.log('[błąd]', e.message)); page.on('console', (m) => { if (m.type() === 'error') console.log('[konsola]', m.text().slice(0, 400)); });
-  await page.addInitScript(() => { globalThis.__proba = new Set(); });
+  await page.addInitScript(() => { globalThis.__proba = new Set();
+    // Zamrożony czas i losowanie w czasie porównań: szyldy, mgła, ziarno i drony stoją.
+    const pn = performance.now.bind(performance), dn = Date.now, mr = Math.random, raf = window.requestAnimationFrame.bind(window); let f = null, fd = 0;
+    globalThis.__mroz = (on) => { f = on ? pn() : null; fd = dn(); }; performance.now = () => f ?? pn(); Date.now = () => (f === null ? dn() : fd); Math.random = () => (f === null ? mr() : 0.5);
+    window.requestAnimationFrame = (c) => raf((t) => c(f ?? t)); });
   await page.goto(`http://127.0.0.1:${srv.address().port}/?seed=3&${par}`);
   await page.evaluate(async () => { for (const n of ['New Game', 'Start']) for (;;) { const g = [...document.querySelectorAll('[data-testid="title-screen"] button')].find((x) => x.textContent?.trim() === n && !x.disabled); if (g) { g.click(); break; } await new Promise((r) => setTimeout(r, 50)); } });
   await page.waitForFunction(() => window.__seki?.state().screen === 'playing', null, { timeout: 300000 }); lap('gra');
@@ -33,8 +37,8 @@ try {
   const M = { rynek: { tp: [531, -53, Math.PI / 2], n: 30 }, krakowskie: { tp: [270, -81, Math.PI / 2], n: 72, walk: 1 }, dach: { tp: [268, -81, Math.PI / 2], n: 1, view: [{ x: 282, y: 29, z: -82 }, { x: 440, y: 20, z: -92.5 }] } };
   let tpp = false; const wyn = {};
   for (const g of godziny.split(',').map(Number)) for (const n of kadry.split(',')) { const k = M[n];
-    await page.evaluate(async ({ k, tpp, g }) => { const s = window.__seki; __proba.clear(); s.jump({ clock: { seconds: g * 3600 } }); await s.tilesAt(k.tp[0], k.tp[1]); s.view(null); s.teleport(...k.tp); if (!tpp) s.step(1, { toggleCamera: true }); s.step(k.n, k.walk ? { moveZ: 1 } : undefined); if (k.view) s.view(...k.view);
-      const kl = () => new Promise((r) => requestAnimationFrame(() => r())), od = s.frames(); while (!(s.frames() > od + 2 && s.citySettled() && s.modelsLoading() === 0)) await kl(); }, { k, tpp, g }); tpp = true; lap(`${n} ${g} gotowy`);
+    await page.evaluate(async ({ k, tpp, g }) => { const s = window.__seki; __mroz(false); __proba.clear(); s.jump({ clock: { seconds: g * 3600 } }); await s.tilesAt(k.tp[0], k.tp[1]); s.view(null); s.teleport(...k.tp); if (!tpp) s.step(1, { toggleCamera: true }); s.step(k.n, k.walk ? { moveZ: 1 } : undefined); if (k.view) s.view(...k.view);
+      const kl = () => new Promise((r) => requestAnimationFrame(() => r())), od = s.frames(); while (!(s.frames() > od + 2 && s.citySettled() && s.modelsLoading() === 0)) await kl(); }, { k, tpp, g }); tpp = true; await page.evaluate(() => __mroz(true)); lap(`${n} ${g} gotowy`);
     const zdj = async (v, nazwa) => { const o = await page.evaluate(async (v) => { const s = window.__seki, kl = () => new Promise((r) => requestAnimationFrame(() => r())); __proba.clear(); for (const p of v.split('+')) if (!p.startsWith('dzis')) __proba.add(p);
         const od = s.frames(); while (!(s.frames() > od + 2 && s.citySettled())) await kl();
         const R = __R, sc = __cam.getScene(), e = sc.getEngine(); R.rows = []; await new Promise((ok) => { sc.onBeforeRenderObservable.addOnce(() => { R.on = true; }); sc.onAfterRenderObservable.addOnce(() => { R.on = false; ok(); }); });
