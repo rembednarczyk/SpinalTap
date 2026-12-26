@@ -1,6 +1,7 @@
 import { RenderTargetTexture } from "../../babylon";
 import type { WorkPart, WorkSplit } from "../../perf/frame-work";
 import type { BabylonRenderer } from "../babylon-renderer";
+import { SheetChains } from "../sheet-chains";
 import { SpringBones } from "../spring-bones";
 import type { Stage } from "../stage";
 
@@ -18,6 +19,7 @@ export const countCityWork = (split: WorkSplit, { stage, renderer }: CityWorkDep
   split.watch(renderer["characters"], "update", () => "poses");
   split.watch(renderer["crowd"], "update", () => "poses");
   split.watch(SpringBones.prototype, "update", () => "springs");
+  split.watch(SheetChains.prototype, "update", () => "springs");
   split.watch(renderer["drones"], "update", () => "drones");
   // Their vertices are written as the scene asks whether they are in the view, inside its drawing.
   split.watch(renderer["drones"], "show", () => "drones");
