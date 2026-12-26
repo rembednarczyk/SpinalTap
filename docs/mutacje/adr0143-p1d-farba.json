@@ -1430,6 +1430,16 @@
    ]
   },
   {
+   "nazwa": "tryb broni jak u Babylona",
+   "plik": "packages/engine/src/npr/light-mark.ts",
+   "tekst": "SOLID_MODE = 1000",
+   "zamiana": "SOLID_MODE = 10",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
    "nazwa": "odcień cienia bez dzielnicy",
    "plik": "packages/engine/src/npr/paint-pass.ts",
    "tekst": "      if (of !== ambient()) shade = filmShade((of = ambient()));\n",

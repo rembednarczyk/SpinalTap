@@ -1,7 +1,7 @@
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine";
 import { describe, expect, it } from "vitest";
 import { Constants, type Mesh, RawTexture, Scene, type StandardMaterial, Vector3 } from "../src/babylon";
-import { LightMark, MARK_BLEND } from "../src/npr/light-mark";
+import { LightMark, MARK_BLEND, SOLID_MODE } from "../src/npr/light-mark";
 import { PAINT_MARK } from "../src/npr/paint-look";
 import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
 import { MAP_SIGNS_FRAGMENT, MapSignMaterial } from "../src/renderer/mapcity/map-signs";
@@ -17,6 +17,14 @@ const neon = (inked?: boolean) => {
   return (view.glowing[0] as Mesh).material as StandardMaterial;
 };
 const markOf = (m: StandardMaterial) => m.pluginManager?.getPlugin("LightMark") as LightMark | null | undefined;
+
+describe("the blend mode of what is solid among the see-through", () => {
+  it("is none of Babylon's own, whose factors it would take away from the steam or the glass", () => {
+    const own = Object.entries(Constants).filter(([name]) => name.startsWith("ALPHA_")).map(([, mode]) => mode as number);
+    expect(own).toContain(Constants.ALPHA_COMBINE);
+    expect(own).not.toContain(SOLID_MODE);
+  });
+});
 
 describe("the lights' mark on the signs", () => {
   it("is on a neon sign of the painted look and on none of the player's game", () => {
