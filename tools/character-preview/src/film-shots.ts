@@ -16,6 +16,8 @@ export interface FilmShot {
   readonly yaw: number;
   /** A box under him where he sits. */
   readonly seat: boolean;
+  /** How high the box is for one who sits lower or higher than the clip's own figure (m). */
+  readonly seatHeight?: number;
 }
 
 /** The figure's number in the film: the engine takes the idle from it (`figureSeed`), and by this one he stands upright with his feet together, clear of the box. */
@@ -25,7 +27,7 @@ export const CALM = 7247;
 export const SEAT = { size: { x: 0.42, y: 0.53, z: 0.4 }, back: 0.3 } as const;
 
 /** Where the box of a shot stands: behind the figure's back, whichever way he faces. */
-export const seatAt = (yaw: number): Place => [-Math.sin(yaw) * SEAT.back, SEAT.size.y / 2, -Math.cos(yaw) * SEAT.back];
+export const seatAt = (yaw: number, height: number = SEAT.size.y): Place => [-Math.sin(yaw) * SEAT.back, height / 2, -Math.cos(yaw) * SEAT.back];
 
 /** What the figure of a shot does at a moment of it. */
 export const doingAt = (shot: Pick<FilmShot, "doing" | "yaw">, t: number): Stance => {
