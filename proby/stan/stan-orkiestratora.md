@@ -1,11 +1,11 @@
 # Stan orkiestratora (po kompakcji przeczytaj to najpierw)
 Historia: stan-orkiestratora-dziennik.md (tylko grep). Kopia obu plików: gałąź proby/generator-22-12, proby/stan/. Limit 12 KB.
 
-## Teraz (26.12, 07:10)
+## Teraz (26.12, 08:15)
 - Kontener wymieniony 22:18; wszystko odtworzone z kopii 21:45. S = /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad (dowiązanie do nowego katalogu).
 - origin/main 8f7498dc3 (#2093). Otwartych PR-ów brak. Rejestr: worktree rejestr-1374 równy main, następny G-2109, T-446.
 - Praca (4/4, kolejność użytkownika: nadbudowy, farba, ręce, pomiar):
-  - P3b-2 nadbudowy: runda 4 (ef982ba0d): kod NIE PRZYJĘTY z jednego powodu (lampy galerii r1156579 niezgodne między łukami), obraz 6,5-8; arkusz rundy 4 wysłany użytkownikowi 06:25. Domknięcie wc2cnqmuq, wf_b89b6871-12f (S/p3b2-r5-workflow.js, uwagi S/p3b2-r4-ocena.json, worktree glebia). Pytanie: scalić po domknięciu i kontroli, resztę do P3a-3/P1c/P1d-2? Bez odpowiedzi nie scalaj. Potem rejestr: G-2086 „2 piksele”, G-2089 odwrócone plamy.
+  - P3b-2 nadbudowy: runda 4 (ef982ba0d): kod NIE PRZYJĘTY z jednego powodu (lampy galerii r1156579 niezgodne między łukami), obraz 6,5-8; arkusz rundy 4 wysłany użytkownikowi 06:25. Domknięcie wc2cnqmuq, wf_b89b6871-12f (S/p3b2-r5-workflow.js, uwagi S/p3b2-r4-ocena.json, worktree glebia). ZGODA użytkownika 26.12 ok. 08:10: „Scal nadbudowy po przyjęciu” (tylko nadbudowy; ręce i farba nadal czekają na pokaz). Po PRZYJĘTE: PR (S/pr-p3b2.md), CI, scalenie. Potem rejestr: G-2086 „2 piksele”, G-2089 odwrócone plamy.
   - P1d-1 farba, runda 2 (f82846ffc) obraz: plama 6,5, kolor 8, kontrast 6, tusz 8, postacie 9, ruch 8, dzień 7, zgodność 6 (cień bez pędzla, bruk Rynku urywa się linią); kod runda 2 NIE PRZYJĘTY tylko przez braki testów i opis kosztu (na low malunek ściany droższy od pędzla), błędów w obrazie brak; runda 3 (ostatnia) trwa od ok. 07:00, potem kadr obok wizji do użytkownika: wd39enuph, wf_56c99544-930, worktree farba.
   - Ręce: autor skończył (c257c0da4), kontrola ruchu NIE PRZYJĘTE (ranny w staniu: dłoń w spodniach i szarpnięcia, szew pętli palenia, siad Hany i Kurosawy), autor poprawia, 7ec048dd2: wyi4c0xat, wf_be29042c-531, worktree rece. Arkusz dla użytkownika PRZED scaleniem.
   - Pomiar 0b: SCALONY #2093 (8f7498dc3), wdrożony 03:40. Czeka na wiersz z telefonu użytkownika: https://seki-senshi.onrender.com/?koszt=karta (prośba wysłana 03:45). Potem decyzja o GpuPacer, G-2103 i E3d.
