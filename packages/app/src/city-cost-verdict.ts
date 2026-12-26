@@ -110,7 +110,10 @@ export const holderOf = (e: CardEvidence): Holder => {
   return fits && (fewer || e.late > e.lateNoise) ? "both" : "screen";
 };
 
-/** Whether our pacer blocks the frame and what its empty turns cost, then in one sentence what holds the frame; no row of another run. */
+/**
+ * Whether our pacer blocks the frame and what its empty turns cost, then in one sentence what holds the frame; no row of
+ * another run. The pacer is blamed by the same rule in both: a gain past the noise alone comes of windows apart, too.
+ */
 export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): readonly string[] => {
   const e = cardEvidence(windows);
   if (e === null) return [];
@@ -141,5 +144,5 @@ export const verdictRows = (windows: readonly MeasuredWindow[], t: Translate): r
   };
   // A card that may miss that refresh too: a faster processor would only wait for it instead.
   const held = holder === "screen" && e.card[1] > next ? "screenThenCard" : holder;
-  return [`${t(gain > e.noise ? "cityCost.pacer.blocks" : "cityCost.pacer.free", values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
+  return [`${t(holder === "pacer" ? "cityCost.pacer.blocks" : "cityCost.pacer.free", values)}; ${t("cityCost.pacer.idle", values)}`, t(`cityCost.holds.${held}`, values)];
 };

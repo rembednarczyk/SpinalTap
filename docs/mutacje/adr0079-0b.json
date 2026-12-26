@@ -43,6 +43,12 @@
     { "nazwa": "brama nigdy nie włączona", "plik": "packages/app/src/city-cost.ts", "tekst": "gate?.set(off.includes(\"first\") ? \"first\" : off.includes(\"even\") ? \"even\" : null);", "zamiana": "gate?.set(null);", "testy": ["packages/app/test/city-cost-start.test.ts"] },
     { "nazwa": "odczyt nieliczony jako pytanie do karty", "plik": "packages/app/src/city-cost.ts", "tekst": "gl.split.watch(parts, \"waitForCard\", () => \"ask\");", "zamiana": "", "testy": ["packages/app/test/city-cost-start.test.ts"] },
     { "nazwa": "wstrzymania nieliczone", "plik": "packages/app/src/city-cost.ts", "tekst": ", refused: () => gl.refuse() }", "zamiana": " }", "testy": ["packages/app/test/city-cost-start.test.ts"] },
-    { "nazwa": "czasy karty nieużyte", "plik": "packages/app/src/city-cost.ts", "tekst": "params.run === \"card\" ? CARD_TIMES : undefined", "zamiana": "undefined", "testy": ["packages/app/test/city-cost-start.test.ts"] }
+    { "nazwa": "czasy karty nieużyte", "plik": "packages/app/src/city-cost.ts", "tekst": "params.run === \"card\" ? CARD_TIMES : undefined", "zamiana": "undefined", "testy": ["packages/app/test/city-cost-start.test.ts"] },
+    { "nazwa": "ogranicznik obwiniony z samego szumu", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "holder === \"pacer\" ? \"cityCost.pacer.blocks\"", "zamiana": "gain > e.noise ? \"cityCost.pacer.blocks\"" },
+    { "nazwa": "ogranicznik obwiniony z każdego zysku", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "holder === \"pacer\" ? \"cityCost.pacer.blocks\"", "zamiana": "gain > 0 ? \"cityCost.pacer.blocks\"" },
+    { "nazwa": "ogranicznik nigdy nie obwiniony", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "holder === \"pacer\" ? \"cityCost.pacer.blocks\"", "zamiana": "false ? \"cityCost.pacer.blocks\"" },
+    { "nazwa": "szum ogranicznika ×0,5", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "if (gain > e.noise && gain >= -e.half", "zamiana": "if (gain > e.noise * 0.5 && gain >= -e.half" },
+    { "nazwa": "szum ogranicznika ×3", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "if (gain > e.noise && gain >= -e.half", "zamiana": "if (gain > e.noise * 3 && gain >= -e.half" },
+    { "nazwa": "brama bez okresu ekranu", "plik": "packages/app/src/city-cost.ts", "tekst": "period: () => meter.rest }) : null", "zamiana": "period: () => null }) : null", "testy": ["packages/app/test/city-cost-start.test.ts"] }
   ]
 }

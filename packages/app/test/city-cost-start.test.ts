@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 /** The page: its clock, its beat, its turns and its timers, all by hand. */
-const page = () => {
+const page = (period = PERIOD) => {
   const at = { now: 0, beat: 0 };
   let ticked = 0;
   const turns: ((beat: number) => void)[] = [];
@@ -38,7 +38,7 @@ const page = () => {
   Object.defineProperty(document, "timeline", { configurable: true, value: { get currentTime() { return at.beat; } } });
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
   const turn = async () => {
-    do at.beat += PERIOD;
+    do at.beat += period;
     while (at.beat < at.now);
     at.now = at.beat;
     if (at.beat >= ticked + PANEL_MS) {
@@ -53,7 +53,7 @@ const page = () => {
 };
 
 /** A game whose card needs `card` ms a frame, whatever its pixels. */
-const game = ({ at }: ReturnType<typeof page>, card: number) => {
+const game = ({ at }: ReturnType<typeof page>, card: number, period = PERIOD) => {
   let cardFree = 0;
   const fences = new Map<object, number>();
   const pacer = new GpuPacer({
@@ -71,7 +71,7 @@ const game = ({ at }: ReturnType<typeof page>, card: number) => {
   const loops: (() => void)[] = [];
   const engine = {
     onBeginFrameObservable: begin, onEndFrameObservable: end, webGLVersion: 1, activeRenderLoops: loops,
-    getDeltaTime: () => PERIOD,
+    getDeltaTime: () => period,
     getHardwareScalingLevel: () => 1, setHardwareScalingLevel: () => {}, resize: () => {},
     getRenderWidth: () => 1833, getRenderHeight: () => 616, getGlInfo: () => ({ renderer: "Adreno" }),
     runRenderLoop: (run: () => void) => void loops.push(run), stopRenderLoop: () => void loops.splice(0),
@@ -104,9 +104,9 @@ const game = ({ at }: ReturnType<typeof page>, card: number) => {
 };
 
 /** The whole run with a card of `card` ms: the line to copy, entry by entry, and when it was over. */
-const runWith = async (card: number) => {
-  const p = page();
-  const { host, draw } = game(p, card);
+const runWith = async (card: number, period = PERIOD) => {
+  const p = page(period);
+  const { host, draw } = game(p, card, period);
   await startCityCost(host);
   while (p.timers.size > 0 && p.at.now < 400_000) {
     await p.turn();
@@ -137,5 +137,10 @@ describe("the run of the card on the page", () => {
     expect(of("równe 30 kl./s")).toMatch(/^równe 30 kl\.\/s 32\.0 \(\+16\.0\), .* odświeżenia 0\/100\/0%/);
     expect(line.filter((entry) => entry.includes("odświeżenia 100/0/0%"))).toHaveLength(6);
     expect(line.at(-1)).toBe("Klatki nic nie trzyma: trwa 16.0 ms, czyli jedno odświeżenie ekranu (16.0 ms).");
+  });
+
+  it("draws 30 even frames a second on a faster screen, too: the gate is told its period", async () => {
+    const { of } = await runWith(6, 7);
+    expect(of("równe 30 kl./s")).toMatch(/^równe 30 kl\.\/s 35\.0 /);
   });
 });

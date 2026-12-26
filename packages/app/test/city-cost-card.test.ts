@@ -157,7 +157,16 @@ describe("the evidence", () => {
     const line = costLine({ run: "card", quality: "high", screen: "", card: "", gpuTime: false }, run(), { count: 0, long: [] }, t).split(" | ");
     expect(line[0]).toMatch(/^koszt miasta karta: /);
     expect(line.at(-1)).toMatch(/^Pomiar nie rozstrzyga, co trzyma klatkę: /);
-    expect(line.at(-2)).toMatch(/^Ogranicznik blokuje klatkę o 2\.0 ms: wstrzymał rysunek 50 razy na 100 klatek /);
+    expect(line.at(-2)).toMatch(/^Ogranicznik nie blokuje klatki: wstrzymał rysunek 50 razy na 100 klatek \(3 klatki w locie -2\.0 ms, /);
+  });
+
+  it("blames the pacer only where it holds the frame: past the noise, half of the unexplained and what half of the pixels take off", () => {
+    const row = (mean: number, three: number, half = 0) =>
+      verdictRows(run([mean]).map((w) => (w.variant === "read" ? w : { ...w, mean: mean + (w.variant === "three" ? three : w.variant === "resolution" ? half : 0) })), t)[0]!.split(":")[0];
+    const [blocks, free] = [(ms: string) => `Ogranicznik blokuje klatkę o ${ms} ms`, "Ogranicznik nie blokuje klatki"];
+    expect([row(21.5, -0.9), row(21.5, -1.1)]).toEqual([free, blocks("1.1")]);
+    expect([row(28, -3.9), row(28, -4.1)]).toEqual([free, blocks("4.1")]);
+    expect([row(28, -4.5, -4.6), row(28, -4.5, -4.4)]).toEqual([free, blocks("4.5")]);
   });
 });
 
