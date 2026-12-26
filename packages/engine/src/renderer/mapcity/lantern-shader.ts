@@ -12,15 +12,15 @@ export const LANTERN_LOOK = {
   /** The least pixels it is wide, a pixel's width a metre away as in `ROD_LOOK`. */
   least: 2,
   pixel: 0.0014,
-  /** How far its glass stands before its body: this much, and this share of the distance (m). */
-  lift: [0.004, 0.0003],
+  /** How far its glass is drawn before its body, towards the eye: this much, and this share of the distance (m). Less, and from 12 m on the body comes through it in black shreds. */
+  lift: [0.004, 0.0015],
   /** The frame: from where to where across a pane it begins, of its width; the most a pixel spreads it. */
   frame: [0.045, 0.075],
   spread: 0.3,
   /** The frame's own light at night, of the lantern's colour. */
   rim: 0.12,
   /** From where to where (m) its frame goes over to light, a dark line there a pixel wide that would flash: how bright its panes are then. */
-  frameless: [9, 19],
+  frameless: [8, 17],
   even: 0.75,
   /** A pane seen aslant is this much of one seen straight, so its corners still tell without the frame. */
   aslant: 0.72,
@@ -59,7 +59,7 @@ export const LANTERN_VERTEX = /* glsl */ `if (${is(LANTERN_SEED.pane)} || ${is(L
       } else {
         // A pane: out from the lantern's middle, the foot straight down.
         vec3 out3 = normal + (vec3(-normal.z, 0.0, normal.x) * at.x + vec3(0.0, 1.0, 0.0) * at.y) * (1.0 - abs(normal.y));
-        vWorld += out3 * half3 * (vSwell - 1.0) + out3 * (${f(L.lift[0])} + dist * ${f(L.lift[1])});
+        vWorld += out3 * half3 * (vSwell - 1.0) + (cameraPosition - position) / dist * (${f(L.lift[0])} + dist * ${f(L.lift[1])});
       }
     }`;
 
