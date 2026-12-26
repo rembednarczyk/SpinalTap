@@ -2,6 +2,24 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
+- Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
+- Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.
+- Status: naprawione (26.12, 2104 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: tools/blender/garments, engine
+
+### G-2106 Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
+- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
+- Opis: W staniu, chodzie i biegu brzeg płachty łamie się o 34-39 stopni między łańcuszkami, a w biegu (klatki 46-50) wychodzi ostry szpic. Brzeg ma być gładką linią w każdym ruchu. Jedna paczka z fartuchem zsuwającym się z uda.
+- Status: naprawione (26.12, 2104 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: tools/blender/garments, engine
+
+### G-2105 Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
+- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
+- Opis: W kucaniu płachta zsuwa się z uniesionego uda w wąski, poszarpany pas i zostaje tak przez cały klęk; przy pasie robi się szpara. Wzór z Blendera leży szeroko na udzie. Widać na filmie trzech wersji z 25.12, zgłoszone w kontroli części 2. Ma być naprawione przed wejściem Moriego do gry (E7).
+- Status: naprawione (26.12, 2104 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: tools/blender/garments, engine
+
 ### G-2086 Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powietrzu
 - Ważność: S3 · Zasięg: dziewięć domów przy klinice, tylko za ?look=elewacje
 - Opis: Druga ocena obrazu P3b, 24.12 (#2072): co drugi pręt, różne długości i brak linki; najgorzej przed Neon Koi i na skrzyżowaniu przy Obrączkach. Miejsce: curtain() w packages/engine/src/renderer/mapcity/canyon-signs.ts. Poprawka: ciemna linka od pierwszego do ostatniego pręta i długości 0,8-1,4 m, albo usunięcie takiej kurtyny w całości. Zrobić razem z P3a-3, przed włączeniem elewacji na stałe.

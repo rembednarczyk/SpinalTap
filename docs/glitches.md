@@ -6222,24 +6222,6 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR
 - Test przyjęcia: arm-room.test.ts: dłoń 0 mm w ubraniu i średnio najwyżej 3 cm od niego w staniu i chodzie, osobno każda ręka; arkusz obejrzany przez użytkownika
 
-### G-2105 Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
-- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
-- Opis: W kucaniu płachta zsuwa się z uniesionego uda w wąski, poszarpany pas i zostaje tak przez cały klęk; przy pasie robi się szpara. Wzór z Blendera leży szeroko na udzie. Widać na filmie trzech wersji z 25.12, zgłoszone w kontroli części 2. Ma być naprawione przed wejściem Moriego do gry (E7).
-- Status: potwierdzone
-- Pakiet właściciela: tools/blender/garments, engine
-
-### G-2106 Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
-- Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
-- Opis: W staniu, chodzie i biegu brzeg płachty łamie się o 34-39 stopni między łańcuszkami, a w biegu (klatki 46-50) wychodzi ostry szpic. Brzeg ma być gładką linią w każdym ruchu. Jedna paczka z fartuchem zsuwającym się z uda.
-- Status: potwierdzone
-- Pakiet właściciela: tools/blender/garments, engine
-
-### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
-- Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
-- Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.
-- Status: potwierdzone
-- Pakiet właściciela: tools/blender/garments, engine
-
 ### G-2108 Pręty kurtyn neonów wiszą w bryle budynku
 - Ważność: S4 · Zasięg: 27 kurtyn, 378 z 8878 prętów w mapie; z ?look=elewacje, tak samo przed P3b-2
 - Opis: Pomiar z kontroli P3b-2 (25.12): 378 prętów kurtyn neonów leży wewnątrz brył budynków, więc świecą zza ściany albo przez nią przechodzą. Przy okazji: w canyon-plan.ts szukanie drugiej ściany przez połowienie i próg SPAN_MIN nie mają testu (obie mutacje przeszły).
