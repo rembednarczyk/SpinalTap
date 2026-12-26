@@ -23,7 +23,7 @@ export const anchors=(s)=>{const out=[];for(const {b,w,L,s:q} of W){if(q!==s)con
 const A={N:anchors('N'),S:anchors('S')};console.log('zaczepów',A.N.length,A.S.length);
 export const lanterns=(c)=>{const out=[];const n=200;let s=.8,p=pt(c,0);let len=0;for(let i=1;i<=n;i++)len+=Math.hypot(...sub(pt(c,i/n),pt(c,(i-1)/n)));let at=0;for(let i=1;i<=n;i++){const q=pt(c,i/n),d=Math.hypot(...sub(q,p));while(s<at+d){if(s<=len-.6){const k=(s-at)/d;out.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k-.27,p[2]+(q[2]-p[2])*k])}s+=1.55}at+=d;p=q}return out};
 const placed=[];
-const ok=(c)=>{const n=Math.ceil(c.len/.12);const pts=[];for(let i=0;i<=n;i++)pts.push(pt(c,i/n));
+const ok=(c)=>{const n=Math.ceil(c.len/.12);const pts=[];for(let i=0;i<=n;i++)pts.push(pt(c,i/n));c.pts=pts;
  for(const p of pts){const g=ground(p[0],p[2]);if(p[1]-g<3.5+(c.k!==null?.43:.05)+.03)return 'grunt'}
  c.l=c.k!==null?lanterns(c):[];
  const bb=(q)=>{let a=1e9,b=-1e9;for(const p of q){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0]}return [a,b]};const cb=bb(pts);
