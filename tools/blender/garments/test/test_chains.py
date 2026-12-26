@@ -232,16 +232,21 @@ class Files(unittest.TestCase):
         self.assertTrue(((radii > .05) & (radii < .13)).all(), radii)
         self.assertTrue(.0185 < entry['room'] < .022 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
 
-    def test_a_thigh_is_thinner_over_its_bone_when_he_sits(self):
+    def test_a_raised_thigh_is_flat_over_its_bone_and_broad_beside_it(self):
         entry = sheet_of(self.body[garmentbuild.CHAINS])
         for leg in entry['legs']:
-            top = leg['radius'][0] - leg['bent'][0]
-            with self.subTest(leg['bone']):
-                if leg['bone'].endswith('UpperLeg'):
+            bent, name = leg['bent'], leg['bone']
+            low = np.subtract([bent['from'], bent['to']], [leg['from'], leg['to']])
+            self.assertTrue(np.allclose(low[:, :2], 0), name)  # straight behind the bone
+            top = np.array(bent['radius']) - low[:, 2]  # over the bone, where the sheet lies
+            with self.subTest(name):
+                if name.endswith('UpperLeg'):
                     self.assertEqual(leg['over'], 'J_Bip_C_Hips')
-                    self.assertTrue(.02 < top < .045, top)
+                    # five centimetres over the bone near the hip, seven near the knee; about the bone itself it was 7.7 and 8.7, and the sheet stood off like a roof with a horn
+                    self.assertTrue(.035 < top[0] < .052 and .058 < top[1] < .073, top)
+                    self.assertTrue(.10 < bent['radius'][0] < .125 and .085 < bent['radius'][1] < .105, bent)
                 else:
-                    self.assertLess(abs(top), .006)
+                    self.assertTrue(np.allclose(low, 0) and np.abs(np.subtract(leg['radius'], bent['radius'])).max() < .006, name)
 
     def test_the_hem_turned_in_lies_close_behind_the_sheet_where_it_folds_over_a_thigh(self):
         b = self.body[garmentbuild.CHAINS]

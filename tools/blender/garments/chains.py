@@ -19,7 +19,9 @@ BELLY = .06, .09  # metres: half the way between the thighs, and how round the f
 EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
 FLAT = .4  # of its thickness the hem turned in keeps in the row the sheet folds up from
 SEAT = drape.STEPS[12]  # he sits
-STANDS, BENT = 90, 75  # per cent of a leg's cloth that is no further out than its radius: a sheet over a raised thigh lay 5 to 9 cm above it with the standing one
+STANDS, BENT = 90, (50, 75)  # per cent of a leg's cloth that is no further out than its radius, standing, and of a thigh and a shin when bent
+SUNK = (.65, .33), (0, 0)  # of a thigh's and a shin's radius standing, at the upper and the lower end: how far behind its bone the middle of a bent leg lies. A raised thigh is
+# broad and flat, 5 cm over its bone and 8 beside it: about the bone the sheet stood 3 to 5 cm over it like a roof, with a sharp horn at the belt
 WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
 
@@ -85,23 +87,26 @@ def flat(sheet):
 
 
 def belly(who):
-    """[(bone, from, to, radii, the bone over it, radii when bent)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
+    """[(bone, the bone over it, cone, cone when bent)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
     hip = who.s.at['UpperLeg'][1]
     near = who.legs[(np.abs(who.legs[:, 0]) < BELLY[0]) & (np.abs(who.legs[:, 1] - hip) < BELLY[0] / 2)]
     ends = [np.array([x, hip, near[:, 2].min() + BELLY[1]]) for x in (-BELLY[0], BELLY[0])]
-    return [('J_Bip_C_Hips', *ends, [BELLY[1]] * 2, 'J_Bip_C_Hips', [BELLY[1]] * 2)]
+    return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BELLY[1]] * 2)] * 2)]
 
 
 def leg_sizes(who, side):
-    """[(bone, from, to, radii, the bone it hangs on, radii when bent)] of a thigh and a shin with the trousers on, in the file's own pose: as thick as they are
-    at the front and at the side the sheet lies on, standing and in a seat (`SEAT`), where a thigh is up to 3 cm thinner over its bone."""
+    """[(bone, the bone it hangs on, cone, cone when bent)] of a thigh and a shin with the trousers on, a cone being (from, to, radii) in the file's own pose: as thick
+    as they are at the front and at the side the sheet lies on, standing and in a seat (`SEAT`)."""
     turn, shift = drape.bones(who.s.at, who.names, SEAT)
     lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
     out, mark = [], 1 if side == 'L' else -1
-    for bone, a, b, over in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips'), (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg')):
+    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], BENT[0]),
+                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], BENT[1])):
         k = who.names.index(bone)
         ends = [who.s.at[n] * [mark, 1, 1] for n in (a, b)]
-        out.append((bone, *ends, thick(who.legs, who.legs_t, *ends, STANDS), over, thick((lap - shift[k]) @ turn[k], who.legs_t, *ends, BENT)))
+        stands = thick(who.legs, who.legs_t, *ends, STANDS)
+        low = [end + [0, 0, share * r] for end, share, r in zip(ends, sunk, stands)]
+        out.append((bone, over, (*ends, stands), (*low, thick((lap - shift[k]) @ turn[k], who.legs_t, *low, most))))
     return out
 
 
@@ -174,8 +179,9 @@ def hung(who, sewn, places, material):
         weights[id(e)] = own, two
     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
-    legs = [{'bone': bone, 'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r), 'over': over, 'bent': rounded(bent)}
-            for bone, a, b, r, over, bent in sizes]
+    def cone(bone, a, b, r):
+        return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
+    legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in sizes]
     cloth = drape.sukno(material)
     entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
              'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie']), 'fold': rounded(min(cloth.stiff, .8))}
