@@ -4,7 +4,7 @@ import { sameRefresh } from "./screen-period";
 /** A look of `?look=` in its run. */
 export type CostLook = "full-look" | "ink-look" | "rooms-look" | "towers-look";
 /** What `?koszt=karta` does to the graphics card and to the pacer. */
-export type CostProbe = "double" | "read" | "three" | "first" | "even";
+export type CostProbe = "still" | "tiles" | "read" | "three" | "first" | "even";
 export type CostVariant = "base" | CostSwitch | CostLook | CostProbe;
 
 /** The first frames of a variant are its switch's (programs, targets): the measurement begins this much later. */
@@ -24,7 +24,7 @@ export interface RunTimes {
 }
 const CITY_TIMES: RunTimes = { settle: SETTLE_MS, measure: MEASURE_MS, restAt: REST_AT_MS, afterRest: AFTER_REST_MS };
 /** Shorter, for the run of the card to end within five minutes: its switches build no new programs. */
-export const CARD_TIMES: RunTimes = { settle: 8_000, measure: 11_000, restAt: 3_000, afterRest: 3_000 };
+export const CARD_TIMES: RunTimes = { settle: 7_000, measure: 9_500, restAt: 3_000, afterRest: 3_000 };
 
 /**
  * `?koszt=miasto`: the whole frame before, between and after the parts, so a phone that warms up or slows down in half a
@@ -33,11 +33,13 @@ export const CARD_TIMES: RunTimes = { settle: 8_000, measure: 11_000, restAt: 3_
 export const CITY_RUN: readonly CostVariant[] = ["base", "shadow", "base", "ink", "base", "post", "base", "furniture", "base", "far", "base", "simulation", "base"];
 
 /**
- * `?koszt=karta`: what holds the frame, the screen, the card or our pacer. Half of the pixels and twice as many, a wait for
- * the card after each frame, a third frame in flight, the pacer asked first, no ink with its geometry buffer, 30 even
- * frames a second. 15 windows, 4 min 45 s.
+ * `?koszt=karta`: what holds the frame, the screen, the card or our pacer, and what of the card's work could go. Half of the
+ * pixels, a geometry buffer standing still under the ink that reads it and then no ink at all, a wait for the card after each
+ * frame, a third frame in flight, the pacer asked first, 30 even frames a second. The furniture in view alone comes three
+ * times, each between two bases: what tiles would save is less than two windows of the same picture may differ by. 17
+ * windows, 4 min 41 s.
  */
-export const CARD_RUN: readonly CostVariant[] = ["base", "resolution", "base", "double", "base", "read", "base", "three", "base", "first", "base", "ink", "base", "even", "base"];
+export const CARD_RUN: readonly CostVariant[] = ["base", "tiles", "base", "resolution", "base", "tiles", "base", "still", "ink", "base", "tiles", "base", "read", "three", "first", "even", "base"];
 
 /** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
 export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];

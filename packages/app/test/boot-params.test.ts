@@ -81,15 +81,16 @@ describe("bootParams", () => {
   });
 
   it("compiles in the parts of the trial look the address names, all but the paint and the fronts with full (ADR-0143)", () => {
-    const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false };
+    const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false };
     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
     expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
     expect(bootParams("?look=wieze").look).toEqual({ ...today, towers: true });
     expect(bootParams("?look=wieze,kreska").look).toEqual({ ...today, ink: true, towers: true });
     expect(bootParams("?look=elewacje").look).toEqual({ ...today, facades: true });
     expect(bootParams("?look=farba").look).toEqual({ ...today, paint: true });
+    expect(bootParams("?look=neony").look).toEqual({ ...today, neons: true });
     // The fronts of 2077 join `full` once P3a is accepted, the paint if the user takes it once the whole look is there (26.12).
-    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false };
+    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false, neons: true };
     expect(bootParams("?look=full").look).toEqual(full);
     expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
     expect(bootParams("?look=full,farba").look).toEqual({ ...full, paint: true });
@@ -100,7 +101,7 @@ describe("bootParams", () => {
   });
 
   it("hands the renderer what the address tries out, and not so much as a key where it tries nothing (ADR-0143)", () => {
-    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false, dusk: false, paint: false }, coverPreview: "low" });
+    expect(tryOuts(bootParams("?look=kreska&cover=low"))).toEqual({ look: { ink: true, rooms: false, towers: false, facades: false, dusk: false, paint: false, neons: false }, coverPreview: "low" });
     expect(Object.keys(tryOuts(bootParams("?look=full")))).toEqual(["look"]);
     expect(Object.keys(tryOuts(bootParams("")))).toEqual([]);
   });
@@ -130,6 +131,8 @@ describe("bootParams", () => {
     expect(bootParams("?koszt=wyglad").cost).toEqual({ ...run, run: "look" });
     expect(bootParams("?koszt=wyglad&krok=3&look=kreska").cost).toEqual({ ...run, run: "look", step: 3 });
     expect(bootParams("?koszt=karta")).toEqual({ ...PLAYER, seed: 3, wake: false, weather: "rain", cost: { ...run, run: "card" } });
+    // On Krakowskie Przedmieście in place of the Rynek.
+    expect(bootParams("?koszt=karta,ulica").cost).toEqual({ ...run, run: "card", off: ["street"] });
     for (const step of ["-1", "x", "1.5", ""]) expect(bootParams(`?koszt=wyglad&krok=${step}`).cost?.step, step).toBe(0);
   });
 
@@ -142,7 +145,7 @@ describe("bootParams", () => {
   });
 
   it("takes any other cost trial as none", () => {
-    for (const value of ["", "miasta", "miasto,bez-cienia", "wyglad,bez-cienia", "karta,bez-cienia", "kart", "panel,cien", "panel,", "panel,toString", "panel,bez-cienia,bez-cienia", "bez-cienia"]) expect(bootParams(`?koszt=${value}`), value).toEqual(PLAYER);
+    for (const value of ["", "miasta", "miasto,bez-cienia", "miasto,ulica", "karta,ulica,ulica", "karta,ulica,bez-cienia", "wyglad,bez-cienia", "karta,bez-cienia", "kart", "panel,cien", "panel,", "panel,toString", "panel,bez-cienia,bez-cienia", "bez-cienia"]) expect(bootParams(`?koszt=${value}`), value).toEqual(PLAYER);
     expect(bootParams("?reference&koszt=miasto").cost).toBeNull();
   });
 });

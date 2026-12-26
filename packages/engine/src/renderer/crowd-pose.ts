@@ -1,6 +1,5 @@
 import type { ActivityId } from "@seki/core";
 import { type ActivityBlend, type ActivityJoints, REST, blendJoints, blendWeight, freshBlend, isCarry, mixJoints, setBlendTarget, stepBlend } from "./activity-poses";
-import { outBy } from "./arm-out";
 import { PART, PART_COUNT, type PuppetDims, UMBRELLA_ARM } from "./crowd-puppet";
 
 /**
@@ -47,7 +46,7 @@ export interface PuppetPose extends ActivityJoints {
 }
 
 /** Down on the haunches, arms over the head, looking at the ground. */
-const COWER: ActivityJoints = { ...REST, legLX: -1.25, legRX: -1.1, kneeL: 2.05, kneeR: 1.9, lean: 0.45, armLX: -2.3, armLOut: 0.3, elbowL: -1.7, armRX: -2.3, armROut: 0.3, elbowR: -1.7, headX: 0.5 };
+const COWER: ActivityJoints = { ...REST, legLX: -1.25, legRX: -1.1, kneeL: 2.05, kneeR: 1.9, lean: 0.45, armLX: -2.3, armLZ: -0.3, elbowL: -1.7, armRX: -2.3, armRZ: 0.3, elbowR: -1.7, headX: 0.5 };
 
 /** The walk (or run) cycle at `speed`. */
 export const gaitJoints = (phase: number, speed: number): ActivityJoints => {
@@ -98,7 +97,7 @@ export const puppetPose = (s: PuppetState, speed: number, d: PuppetDims, umbrell
     planted = Math.max(planted, c);
   }
   // The umbrella stays up in the left hand, whatever else the figure does.
-  if (umbrella) j = { ...j, armLX: UMBRELLA_ARM.armX + j.lean, armLOut: UMBRELLA_ARM.out, elbowL: UMBRELLA_ARM.elbow };
+  if (umbrella) j = { ...j, armLX: UMBRELLA_ARM.armX + j.lean, armLZ: UMBRELLA_ARM.armZ, elbowL: UMBRELLA_ARM.elbow };
   const hips = plantedHips(d, (j.legLX + j.legRX) / 2, (j.kneeL + j.kneeR) / 2);
   const bob = Math.abs(Math.cos(s.phase)) * 0.035 * Math.min(1, speed / 1.2) + Math.sin(s.time * 1.7) * 0.005;
   return { ...j, dropY: hips.y * planted + bob * (1 - planted), shiftZ: hips.z * planted - j.back };
@@ -203,17 +202,17 @@ export const poseParts = (out: Affine[], d: PuppetDims, p: PuppetPose, x: number
   // The left leg is at -X: a negative turn about Z opens it (G-511).
   leg(PART.thighL, PART.shinL, -1, p.legLX, p.kneeL, -p.spread);
   leg(PART.thighR, PART.shinR, 1, p.legRX, p.kneeR, p.spread);
-  const arm = (upper: number, fore: number, side: number, armX: number, open: number, elbow: number) => {
+  const arm = (upper: number, fore: number, side: number, armX: number, armZ: number, elbow: number) => {
     const u = out[upper] as Affine;
     u.set(torso);
     translate(u, side * d.shoulderX, d.shoulderY, 0);
     rotX(u, armX - p.lean);
-    rotZ(u, outBy(side < 0 ? 0 : 1, open));
+    rotZ(u, armZ);
     const f = out[fore] as Affine;
     f.set(u);
     translate(f, 0, -d.upper, 0);
     rotX(f, elbow);
   };
-  arm(PART.upperL, PART.foreL, -1, p.armLX, p.armLOut, p.elbowL);
-  arm(PART.upperR, PART.foreR, 1, p.armRX, p.armROut, p.elbowR);
+  arm(PART.upperL, PART.foreL, -1, p.armLX, p.armLZ, p.elbowL);
+  arm(PART.upperR, PART.foreR, 1, p.armRX, p.armRZ, p.elbowR);
 };

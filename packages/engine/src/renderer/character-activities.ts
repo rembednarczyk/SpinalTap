@@ -1,28 +1,19 @@
 import type { ActivityId, ActivityOptions, EntityId } from "@seki/core";
 import type { Mesh, Scene, TransformNode } from "../babylon";
 import type { ToonMaterials } from "../npr/toon-material";
-import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, activityJoints, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
+import { ACTIVITY_BLEND_SECONDS, type ActivityBlend, type ActivityProp, blendJoints, blendWeight, freshBlend, isCarry, isSeated, propsOf, setBlendTarget, stepBlend } from "./activity-poses";
 import { ActivityProps, PROP_DRAW_DISTANCE, PROP_FIST, isLoad } from "./activity-props";
 import { applyActivityPose } from "./activity-rig";
 import { handAtLips, layActivityClip, layCarryClip } from "./clips/activity-clips";
 import { poseWake } from "./clips/wake-clip";
-import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { closeHand } from "./finger-pose";
-import { seatHands } from "./hands-on-thighs";
 import type { HumanoidRetarget } from "./model-rig";
 
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
 
 /** Walking faster than this (m/s) holds an activity's pose out. */
 const MOVING = 0.6;
-
-/**
- * How long arms take down from an activity into the walk (s), slower than the body goes (`ACTIVITY_BLEND_SECONDS`):
- * with it a hand came from the ear to the hip in a third of a second, 25 cm in a frame, and the elbow through the chest (G-2096).
- * From a lap they go with the body: left behind, they went 12 cm in a frame against a figure getting up.
- */
-const ARMS_DOWN_SECONDS = 1.6;
 
 interface HeldProp {
   readonly kind: ActivityProp;
@@ -41,8 +32,6 @@ interface Doing {
   propsFor: ActivityId | null;
   /** No stool: the character sits on something of the scene (the metro bench, a bench of the map). */
   seated: boolean;
-  /** The arms of the activity it was in last, on their way down: how far they are in it still (0..1), and the seconds into it. */
-  readonly down: { activity: ActivityId | null; time: number; weight: number };
   /** 0 standing .. 1 walking, eased: a carrier's clip goes from its stand to its walk (ADR-0128). */
   stride: number;
 }
@@ -80,7 +69,7 @@ export class CharacterActivities {
     let d = this.doing.get(id);
     if (!d) {
       if (activity === null) return;
-      d = { blend: freshBlend(), props: [], propsFor: null, seated: options.seat === "scene", down: { activity: null, time: 0, weight: 0 }, stride: 0 };
+      d = { blend: freshBlend(), props: [], propsFor: null, seated: options.seat === "scene", stride: 0 };
       this.doing.set(id, d);
     }
     // From a bench to a doorway (or back) before the last activity has blended out: the stool follows the new place.
@@ -155,19 +144,12 @@ export class CharacterActivities {
     const joints = blendJoints(b);
     const w = blendWeight(b);
     // Walking with a load the walk keeps the legs: the procedural pose only where the carrier stands.
-    const arms = lowerArms(d, dt, clock, showing);
-    const still = arms > 0 && showing && d.down.activity === b.current;
-    if (arms > 0 && !still) layArms(rig, d.down.activity!, d.down.time, arms);
-    const own = still ? Math.max(w, arms) : w;
-    applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0, showing && joints ? own * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
+    applyActivityPose(rig, joints ?? zeroJoints, showing && joints ? w * (isCarry(b.current) ? 1 - d.stride : 1) : 0);
     // The activity's Mixamo clip over its pose (ADR-0090), as it blends in from the walk or the one before.
-    if (showing) layClips(rig, b, w, own, d.stride);
+    if (showing) layClips(rig, b, w, d.stride);
     if (showing) holdThings(rig, b, w);
-    // Off the lap before the thighs drop from under the hands.
-    const seat = showing ? w * w * seatedShare(b) : 0;
-    if (seat > 0) seatHands(rig, seat);
     rig.doing = showing ? doingOf(d.blend) : [];
-    if (!showing && arms <= 0) {
+    if (!showing) {
       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
       if (dt > 0 || d.blend.target === null) this.forget(id);
       return;
@@ -177,9 +159,7 @@ export class CharacterActivities {
 
   private updateProps(d: Doing, rig: CharacterRig, retarget: HumanoidRetarget | null): void {
     const b = d.blend;
-    // A thing in the hand goes away as the hand comes down with it, not up at the ear.
-    const held = isCarry(d.down.activity) || (d.down.activity !== null && isSeated(d.down.activity)) ? 0 : d.down.weight;
-    const wanted = b.weight > 0.5 ? b.current : held > 0.5 ? d.down.activity : null;
+    const wanted = b.weight > 0.5 ? b.current : null;
     if (wanted !== d.propsFor) {
       this.dropProps(d);
       d.propsFor = wanted;
@@ -191,7 +171,6 @@ export class CharacterActivities {
     const near = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) <= PROP_DRAW_DISTANCE;
     for (const h of d.props) {
       if (h.node.isEnabled() !== near) h.node.setEnabled(near);
-      if (!near) leaveBag(rig, h.node);
       if (retarget && h.hand === "right" && h.onModel !== retarget && this.props.holdOnModel(h.node, retarget)) h.onModel = retarget;
       // A load is placed between the hands only where it is drawn (G-1401: three world matrices a frame).
       if (near && isLoad(h.kind)) this.props.holdLoad(rig, h.node, h.kind);
@@ -210,35 +189,12 @@ export class CharacterActivities {
   }
 }
 
-/** Moves the arms of the last activity down by a frame, or keeps up with the one it is in; how far they are in it still, eased. */
-const lowerArms = (d: Doing, dt: number, clock: number, showing: boolean): number => {
-  const { blend: b, down } = d;
-  if (showing && !isCarry(b.current) && b.weight >= (b.current === down.activity || down.weight <= 0 ? down.weight : 1)) [down.activity, down.time, down.weight] = [b.current, b.time, b.weight];
-  else {
-    down.weight = Math.max(0, down.weight - dt / (down.activity !== null && isSeated(down.activity) ? ACTIVITY_BLEND_SECONDS : ARMS_DOWN_SECONDS));
-    down.time = b.current === down.activity ? b.time : down.time + clock;
-  }
-  return smoothstep(down.weight);
-};
-
-/** The arms alone of an activity already left. */
-const layArms = (rig: CharacterRig, activity: ActivityId, t: number, w: number): void => {
-  applyActivityPose(rig, activityJoints(activity, t), 0, w);
-  layActivityClip(rig, activity, t, 0, w);
-};
-
-/** The clips of the blend over its pose: the current activity's, its arms `arms` of the way, and a load still fading out of the hands. */
-const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, arms: number, stride: number): void => {
+/** The clips of the blend over its pose: the current activity's, and a load still fading out of the hands. */
+const layClips = (rig: CharacterRig, b: ActivityBlend, w: number, stride: number): void => {
   const cross = smoothstep(b.cross);
   if (isCarry(b.current)) layCarryClip(rig, b.current, b.time, w * cross, stride);
-  else layActivityClip(rig, b.current, b.time, w * cross, arms * cross);
+  else layActivityClip(rig, b.current, b.time, w * cross);
   if (cross < 1 && isCarry(b.from)) layCarryClip(rig, b.from, b.fromTime, w * (1 - cross), stride);
-};
-
-/** How much of the blend's arms is a seated activity's. */
-const seatedShare = (b: ActivityBlend): number => {
-  const cross = smoothstep(b.cross);
-  return (b.current !== null && isSeated(b.current) ? cross : 0) + (b.from !== null && isSeated(b.from) ? 1 - cross : 0);
 };
 
 /** The hands close on the things of the blend's activities (`PROP_FIST`); one on a weapon or its fore-end keeps that. */
@@ -262,10 +218,10 @@ const doingOf = (b: ActivityBlend): ActivityId[] => {
 /** Neutral joints for the last frame of a blend (only the channels the walk never sets are read). */
 const zeroJoints = {
   armLX: 0,
-  armLOut: 0,
+  armLZ: 0,
   elbowL: 0,
   armRX: 0,
-  armROut: 0,
+  armRZ: 0,
   elbowR: 0,
   legLX: 0,
   legRX: 0,

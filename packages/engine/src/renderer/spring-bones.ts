@@ -23,22 +23,8 @@ export interface SpringSettings {
 
 export const DEFAULT_SPRING: SpringSettings = { stiffness: 1.4, drag: 0.45, gravity: 0.15, follow: 0.75, maxAngle: 1.1 };
 
-/** A bone on the way from the model's root to a joint or a collider: what the frame worked out of it, kept so nothing is made anew. */
-interface Link {
-  readonly node: TransformNode;
-  /** The bone it hangs on; null right under the root. */
-  readonly up: Link | null;
-  /** Its turn relative to the root; `turned` counts when it was worked out, 0 when it is not known. */
-  readonly rotation: Quaternion;
-  turned: number;
-  /** From the bone it hangs on to it, in the root's frame, for that bone's turn of the count `stepOf`. */
-  readonly step: Vector3;
-  stepOf: number;
-}
-
 interface Joint {
   readonly node: TransformNode;
-  readonly link: Link;
   /** Bind rotation of the joint, relative to its parent. */
   readonly bind: Quaternion;
   /** Unit direction to the child in the joint's bind frame, and its length (model units). */
@@ -83,13 +69,11 @@ export interface SpringCollider {
 /** Middle of a collider in model space, shared by every sphere on the same node and offset. */
 interface Centre {
   readonly node: TransformNode;
-  readonly link: Link;
   readonly offset: Vector3;
   /** On a spring bone or below one: it moves while the joints are solved, so it is never kept. */
   readonly swings: boolean;
-  readonly at: Vector3;
-  /** `at` is this frame's. */
-  known: boolean;
+  /** Worked out this frame, or null. */
+  at: Vector3 | null;
 }
 
 interface Sphere {
@@ -105,14 +89,8 @@ const isWithin = (node: TransformNode, tops: ReadonlySet<TransformNode>): boolea
   return false;
 };
 
-const rotationTo = (node: TransformNode, out: Quaternion): Quaternion =>
-  node.rotationQuaternion ? out.copyFrom(node.rotationQuaternion) : Quaternion.FromEulerAnglesToRef(node.rotation.x, node.rotation.y, node.rotation.z, out);
-
-const UPRIGHT = Quaternion.Identity();
-const [own, inverse, turn] = [new Quaternion(), new Quaternion(), new Quaternion()];
-const [head, rest, tail, prev, next, dir, axis, end, off, bindDir] = Array.from({ length: 10 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
-/** `to` += `v` * `by`. */
-const addScaled = (to: Vector3, v: Vector3, by: number): Vector3 => to.set(to.x + v.x * by, to.y + v.y * by, to.z + v.z * by);
+const rotationOf = (node: TransformNode): Quaternion =>
+  node.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(node.rotation.x, node.rotation.y, node.rotation.z);
 
 /**
  * Spring bones after the VRM 0.x algorithm: every secondary joint chases its bind direction
@@ -125,10 +103,7 @@ export class SpringBones {
   private readonly joints: Joint[] = [];
   private readonly toModel = new Matrix();
   private readonly fromModel = new Matrix();
-  private readonly links = new Map<TransformNode, Link>();
-  /** The bones whose turns `forget` drops. */
-  private readonly chain: Link[] = [];
-  private turns = 0;
+  private readonly memo = new Map<TransformNode, Quaternion>();
   private readonly centres: Centre[] = [];
   private readonly lastRoot = new Vector3();
   private primed = false;
@@ -175,8 +150,7 @@ export class SpringBones {
       spheres.set(colliders, candidates);
       self.joints.push({
         node,
-        link: self.linkOf(node)!,
-        bind: rotationTo(node, new Quaternion()),
+        bind: rotationOf(node),
         axis: child.position.normalizeToNew(),
         length: child.position.length(),
         tail: Vector3.Zero(),
@@ -195,8 +169,7 @@ export class SpringBones {
   private centreOf(c: SpringCollider, moving: ReadonlySet<TransformNode>): Centre {
     const known = this.centres.find((o) => o.node === c.node && sameOffset(o.offset, c.offset));
     if (known) return known;
-    const link = this.linkOf(c.node);
-    const centre: Centre = { node: c.node, link: link!, offset: c.offset, swings: isWithin(c.node, moving), at: new Vector3(), known: false };
+    const centre: Centre = { node: c.node, offset: c.offset, swings: isWithin(c.node, moving), at: null };
     this.centres.push(centre);
     return centre;
   }
@@ -228,48 +201,50 @@ export class SpringBones {
       j.prevTail.addInPlace(carried);
     }
     for (const j of this.joints) {
-      const parent = j.link.up ? this.rotationIn(j.link.up) : UPRIGHT;
-      this.positionTo(j.link, head);
+      const parent = this.modelRotation(j.node.parent as TransformNode);
+      const head = this.modelPosition(j.node);
       // Bind direction of the bone in model space, given the parent's current pose.
-      j.axis.applyRotationQuaternionToRef(parent.multiplyToRef(j.bind, own), rest);
-      Vector3.TransformCoordinatesToRef(j.tail, this.toModel, tail);
-      Vector3.TransformCoordinatesToRef(j.prevTail, this.toModel, prev);
+      const rest = j.axis.applyRotationQuaternion(parent.multiply(j.bind));
+      const tail = Vector3.TransformCoordinates(j.tail, this.toModel);
+      const prev = Vector3.TransformCoordinates(j.prevTail, this.toModel);
       // A teleport (respawn, load) would fling the hair across the map: re-prime instead.
       if (Vector3.Distance(tail, head) > j.length * 4) {
         this.prime();
         return;
       }
       const k = j.settings;
-      addScaled(next.copyFrom(tail), tail.subtractToRef(prev, off), 1 - k.drag);
-      addScaled(next, rest, k.stiffness * step);
-      addScaled(next, gravity, k.gravity * step);
-      next.subtractToRef(head, dir).normalize();
+      const next = tail
+        .add(tail.subtract(prev).scale(1 - k.drag))
+        .add(rest.scale(k.stiffness * step))
+        .add(gravity.scale(k.gravity * step));
+      let dir = next.subtract(head).normalize();
       const swing = Math.acos(Math.min(1, Math.max(-1, Vector3.Dot(dir, rest))));
       if (swing > k.maxAngle) {
         // Pull back onto the cone around the rest direction.
-        Vector3.CrossToRef(rest, dir, axis);
-        if (axis.lengthSquared() > 1e-10) rest.applyRotationQuaternionToRef(Quaternion.RotationAxisToRef(axis.normalize(), k.maxAngle, turn), dir);
+        const axis = Vector3.Cross(rest, dir);
+        if (axis.lengthSquared() > 1e-10) dir = rest.applyRotationQuaternion(Quaternion.RotationAxis(axis.normalize(), k.maxAngle));
       }
-      this.collide(j);
+      for (const c of j.hits) dir = this.collide(c, head, dir, j.length, j.radius);
       dir.normalize();
-      addScaled(end.copyFrom(head), dir, j.length);
-      const was = j.prevTail;
+      const solved = head.add(dir.scale(j.length));
       j.prevTail = j.tail;
-      j.tail = Vector3.TransformCoordinatesToRef(end, this.fromModel, was);
+      j.tail = Vector3.TransformCoordinates(solved, this.fromModel);
       // Turn the joint from its bind direction to the solved one, in the parent's frame.
-      dir.applyRotationQuaternionToRef(Quaternion.InverseToRef(parent, inverse), dir);
-      j.axis.applyRotationQuaternionToRef(j.bind, bindDir);
-      Quaternion.FromUnitVectorsToRef(bindDir, dir.normalize(), turn);
-      j.node.rotationQuaternion ??= new Quaternion();
-      turn.multiplyToRef(j.bind, j.node.rotationQuaternion);
-      j.link.turned = 0;
+      const local = dir.applyRotationQuaternion(Quaternion.Inverse(parent));
+      const bindDir = j.axis.applyRotationQuaternion(j.bind);
+      const turn = new Quaternion();
+      Quaternion.FromUnitVectorsToRef(bindDir, local.normalize(), turn);
+      const q = turn.multiply(j.bind);
+      if (j.node.rotationQuaternion) j.node.rotationQuaternion.copyFrom(q);
+      else j.node.rotationQuaternion = q;
+      this.memo.delete(j.node);
     }
   }
 
   /** Drops what was worked out from the last pose. */
   private forget(): void {
-    for (const l of this.chain) l.turned = 0;
-    for (const c of this.centres) c.known = false;
+    this.memo.clear();
+    for (const c of this.centres) c.at = null;
   }
 
   private prime(): void {
@@ -279,10 +254,11 @@ export class SpringBones {
     }
     this.forget();
     for (const j of this.joints) {
-      const tip = this.positionTo(j.link, new Vector3()).add(j.axis.applyRotationQuaternion(this.rotationIn(j.link)).scale(j.length));
-      j.tail = Vector3.TransformCoordinates(tip, this.fromModel);
+      const head = this.modelPosition(j.node);
+      const tail = head.add(j.axis.applyRotationQuaternion(this.modelRotation(j.node)).scale(j.length));
+      j.tail = Vector3.TransformCoordinates(tail, this.fromModel);
       j.prevTail = j.tail.clone();
-      j.hits = j.candidates.filter((c) => Vector3.Distance(tip, this.centreAt(c.centre)) >= c.radius + j.radius);
+      j.hits = j.candidates.filter((c) => Vector3.Distance(tail, this.centreAt(c.centre)) >= c.radius + j.radius);
     }
     this.lastRoot.copyFrom(this.root.getAbsolutePosition());
     this.primed = true;
@@ -290,67 +266,39 @@ export class SpringBones {
 
   /** Read only: the vector is shared within the frame. */
   private centreAt(c: Centre): Vector3 {
-    if (c.known) return c.at;
-    this.positionTo(c.link, c.at).addInPlace(c.offset.applyRotationQuaternionToRef(this.rotationIn(c.link), off));
-    c.known = !c.swings;
-    return c.at;
+    if (c.at) return c.at;
+    const at = this.modelPosition(c.node).add(c.offset.applyRotationQuaternion(this.modelRotation(c.node)));
+    if (!c.swings) c.at = at;
+    return at;
   }
 
-  /** Turns `dir` so that the joint's tail comes out of what it may hit. */
-  private collide({ hits, length, radius }: Joint): void {
-    let moved = true;
-    for (const c of hits) {
-      const centre = this.centreAt(c.centre);
-      if (moved) {
-        dir.normalizeToRef(end).scaleInPlace(length);
-        head.addToRef(end, end);
-        moved = false;
-      }
-      const [x, y, z] = [end.x - centre.x, end.y - centre.y, end.z - centre.z];
-      const d = Math.sqrt(x * x + y * y + z * z);
-      const reach = c.radius + radius;
-      if (d >= reach || d < 1e-6) continue;
-      const by = reach / d;
-      dir.set(centre.x + x * by - head.x, centre.y + y * by - head.y, centre.z + z * by - head.z);
-      moved = true;
-    }
+  private collide(c: Sphere, head: Vector3, dir: Vector3, length: number, radius: number): Vector3 {
+    const centre = this.centreAt(c.centre);
+    const tail = head.add(dir.normalizeToNew().scale(length));
+    const away = tail.subtract(centre);
+    const d = away.length();
+    const reach = c.radius + radius;
+    if (d >= reach || d < 1e-6) return dir;
+    return centre.add(away.scale(reach / d)).subtract(head);
   }
 
-  /** The bone's way to the root, for its joints and colliders to share; null for the root. */
-  private linkOf(node: TransformNode | null): Link | null {
-    if (!node || node === this.root) return null;
-    const known = this.links.get(node);
-    if (known) return known;
-    const link: Link = { node, up: this.linkOf(node.parent as TransformNode | null), rotation: new Quaternion(), turned: 0, step: new Vector3(), stepOf: 0 };
-    this.links.set(node, link);
-    this.chain.push(link);
-    return link;
-  }
-
-  /** Rotation of a bone relative to the model root. */
-  private rotationIn(link: Link): Quaternion {
-    if (link.turned > 0) return link.rotation;
-    rotationTo(link.node, link.rotation);
-    if (link.up) this.rotationIn(link.up).multiplyToRef(link.rotation, link.rotation);
-    link.turned = ++this.turns;
-    return link.rotation;
-  }
-
-  /** Position of a bone relative to the model root (glTF units, no root scale). */
-  private positionTo(link: Link, out: Vector3): Vector3 {
-    out.set(0, 0, 0);
-    for (let l: Link | null = link; l; l = l.up) {
-      if (!l.up) out.addInPlace(l.node.position);
-      else {
-        const by = this.rotationIn(l.up);
-        if (l.stepOf !== l.up.turned) {
-          l.node.position.applyRotationQuaternionToRef(by, l.step);
-          l.stepOf = l.up.turned;
-        }
-        out.addInPlace(l.step);
-      }
-    }
+  /** Rotation of a node relative to the model root. */
+  private modelRotation(node: TransformNode | null): Quaternion {
+    if (!node || node === this.root) return Quaternion.Identity();
+    const cached = this.memo.get(node);
+    if (cached) return cached;
+    const out = this.modelRotation(node.parent as TransformNode | null).multiply(rotationOf(node));
+    this.memo.set(node, out);
     return out;
+  }
+
+  /** Position of a node relative to the model root (glTF units, no root scale). */
+  private modelPosition(node: TransformNode): Vector3 {
+    let p = Vector3.Zero();
+    for (let n: TransformNode | null = node; n && n !== this.root; n = n.parent as TransformNode | null) {
+      p = p.add(n.position.applyRotationQuaternion(this.modelRotation(n.parent as TransformNode | null)));
+    }
+    return p;
   }
 }
 
