@@ -1,7 +1,7 @@
 import { MEMORIAL_CLEAR, WORLD_SCENERY, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import { patrolWorldOf } from "../src/renderer/drones/patrol-world";
-import { type Span, findSpans } from "../src/renderer/mapcity/canyon-plan";
+import { type Span, cablePoint, findSpans, spanCables } from "../src/renderer/mapcity/canyon-plan";
 import { planCanyonSigns, spanCurtain } from "../src/renderer/mapcity/canyon-signs";
 import { CURTAIN_ROWS, NEON_CURTAIN, ROD_COLORS, ROD_SEED, curtainPoint, curtainSpans, neonCurtain, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
@@ -150,9 +150,11 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       const colors = tubes(one).filter((_, i) => i % 12 === 0).map((v) => one.colors.slice(v * 4, v * 4 + 3).map((x) => x.toFixed(2)).join());
       // The four of the sketch, each once before the first comes again.
       const four = [...ROD_COLORS].map((h) => hexColor(h).slice(0, 3).map((x) => x.toFixed(2)).join());
-      expect([...colors.slice(0, 4)].sort()).toEqual([...four].sort());
-      colors.slice(4).forEach((c, i) => expect(c).toBe(colors[i]));
-      orders.add(colors.slice(0, 4).join("|"));
+      if (s.row === undefined) {
+        expect([...colors.slice(0, 4)].sort()).toEqual([...four].sort());
+        colors.slice(4).forEach((c, i) => expect(c).toBe(colors[i]));
+        orders.add(colors.slice(0, 4).join("|"));
+      }
       for (const v of tubes(one)) expect([one.colors[v * 4 + 3], one.uvs2[v * 2]]).toEqual([1.2, ROD_SEED]);
     }
     expect(orders.size).toBeGreaterThan(3);
@@ -217,6 +219,14 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(spanNeon(s, true)).toBeNull();
     }
     for (const k of [0, 1, 3, 4]) {
+      // The first of a three has all four colours, the second turquoise and violet, the third violet and magenta: the rows stand apart in depth.
+      const nth = CURTAIN_ROWS.findIndex((r) => r.at === at) % 3;
+      expect(c.colors).toEqual([[...ROD_COLORS], ["#00e5ff", "#b46cff"], ["#b46cff", "#ff2e88"]][nth]);
+      // No rod nearer than 1.75 m to a wall, and none as far as a step more off it.
+      for (const left of [c.rods[0]!.t, s.width - c.rods.at(-1)!.t]) {
+        expect(left, `${at.x}`).toBeGreaterThanOrEqual(1.75 - 1e-9);
+        expect(left, `${at.x}`).toBeLessThan(1.75 + 0.45);
+      }
       const [p, q] = [CURTAIN_ROWS[k]!.at, CURTAIN_ROWS[k + 1]!.at];
       expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(12);
       expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThan(13.6);
@@ -246,6 +256,66 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       const { out } = glslProgram(MAP_SIGNS_VERTEX).call("main", [], {
         position: [...position], normal: [...normal], color: [1, 1, 1, 1], uv: [0, up], uv2: [...meta], uv3: [0, 0], cameraPosition: [...eye], viewProjection: 1,
         gl_Position: [0, 0, 0, 0], vUV: [0, 0], vColor: [0, 0, 0, 0], vMeta: [0, 0], vWorld: [0, 0, 0], vFacing: 0, vRod: 0, vAcross: 0, vWater: [0, 0],
+  const rowsOf = () => alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).filter((s) => s.row !== undefined);
+  /** A span's point across it and along the street (m). */
+  const flat = (s: Span, p: { readonly x: number; readonly z: number }) => {
+    const [ex, ez] = [(s.b.x - s.a.x) / s.width, (s.b.z - s.a.z) / s.width];
+    return { t: (p.x - s.a.x) * ex + (p.z - s.a.z) * ez, along: (p.x - s.a.x) * -ez + (p.z - s.a.z) * ex };
+  };
+
+  it("cut through no sign on the deptak's walls: every row's rods clear of the blades and the banners by it", () => {
+    const sink = new MeshSink();
+    planCanyonSigns(sink, deptak, alongIt().flatMap(({ own }) => own), false, true, []);
+    let by = 0;
+    for (const s of rowsOf()) {
+      const { rods } = spanNeon(s, false)!;
+      for (let q = 0; q + 3 < sink.vertexCount; q += 4) {
+        const kind = sink.uvs2[q * 2 + 1]!;
+        if (kind !== MAP_SIGN_KIND.ad && kind !== MAP_SIGN_KIND.blade) continue;
+        const pts = [0, 1, 2, 3].map((k) => ({ ...flat(s, { x: sink.positions[(q + k) * 3]!, z: sink.positions[(q + k) * 3 + 2]! }), y: sink.positions[(q + k) * 3 + 1]! }));
+        const [t0, t1] = [Math.min(...pts.map((p) => p.t)), Math.max(...pts.map((p) => p.t))];
+        const [y0, y1] = [Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))];
+        // A sign on a wall by this row, a metre and a half before or behind it; the wide screens over the shops are none.
+        if (t1 - t0 > 2 || t1 < 0 || t0 > s.width || Math.min(...pts.map((p) => Math.abs(p.along))) > 1.5) continue;
+        by++;
+        for (const r of rods) if (r.top > y0 && r.top - r.long < y1) expect(r.t < t0 - 0.1 || r.t > t1 + 0.1, `${s.a.x} ${r.t} ${t0} ${t1}`).toBe(true);
+      }
+    }
+    expect(by).toBeGreaterThan(2);
+  });
+
+  it("are not cut near their ends by the street's lantern cables, seen from the crossing: the first western row hangs before them", () => {
+    const row = rowsOf().find((s) => Math.abs((s.a.x + s.b.x) / 2 - 279.2) < 3)!;
+    const cables = alongIt().flatMap(({ own }) => own.flatMap((s) => spanCables(s, false, entries.drawnGround)));
+    /** Of the rods seen from so far up the street, how many a cable before them cuts within 45 cm of their lower end; the row moved `dx` metres along x. */
+    const cut = (dx: number): number => {
+      const s = { ...row, a: { x: row.a.x + dx, z: row.a.z - dx * 0.3 }, b: { x: row.b.x + dx, z: row.b.z - dx * 0.3 } };
+      const { rods } = spanNeon(s, false)!;
+      let [tails, all] = [0, 0];
+      for (const d of [8, 10, 13, 16, 20, 25]) {
+        const eye = { x: 278 + d * 0.95, y: 1.3, z: -75.5 - d * 0.35 };
+        for (const r of rods) {
+          all++;
+          const e = curtainPoint(s, 0, r.t, 0);
+          const side = (q: { x: number; z: number }) => (e.x - eye.x) * (q.z - eye.z) - (e.z - eye.z) * (q.x - eye.x);
+          const over = cables.some((c) => {
+            const [s0, s1] = [side(c.a), side(c.b)];
+            if (s0 * s1 > 0) return false;
+            const q = cablePoint(c, s0 / (s0 - s1));
+            const k = ((q.x - eye.x) * (e.x - eye.x) + (q.z - eye.z) * (e.z - eye.z)) / ((e.x - eye.x) ** 2 + (e.z - eye.z) ** 2);
+            const tail = eye.y + (q.y - eye.y) / k - (r.top - r.long);
+            return k > 0 && k < 1 && tail > 0 && tail < Math.min(0.45, r.long);
+          });
+          if (over) tails++;
+        }
+      }
+      return tails / all;
+    };
+    expect(cut(0)).toBeLessThan(0.22);
+    // Where it hung before, 1.2 m further off, half of them were.
+    expect(cut(-1.2)).toBeGreaterThan(0.4);
+  });
+
       });
       return { at: out["gl_Position"] as number[], rod: out["vRod"] as number, across: out["vAcross"] as number };
     },
@@ -421,9 +491,6 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     const fresh = full.filter((p) => !new Set(today.map(flat)).has(flat(p)));
     expect(fresh.length).toBeGreaterThan(2);
     for (const p of fresh) {
-  /** Far enough for a rod to be a stripe of its own colour, and close enough for it to be a tube of light with a white core. */
-  const [AFAR, CLOSE] = [{ cameraPosition: [0, 5, 30] }, { cameraPosition: [0, 5, 8] }];
-
       expect(p.top - p.bottom).toBeGreaterThan(1);
       expect(p.top - p.bottom).toBeLessThan(1.25 * 4.6 + 0.4);
     }
@@ -433,18 +500,13 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     const at = (p: (typeof today)[number]) => [p.ring.reduce((sum, q) => sum + q.x / p.ring.length, 0), p.ring.reduce((sum, q) => sum + q.z / p.ring.length, 0)] as const;
     const rowOf = (ps: ReturnType<typeof over>) => ps.filter((p) => p.top - p.bottom > 1 && p.top - p.bottom < 7 && Math.hypot(at(p)[0] - CURTAIN_ROWS[0]!.at.x, at(p)[1] - CURTAIN_ROWS[0]!.at.z) < 3);
     const [low, high] = [rowOf(over(0)), rowOf(over(1.5))];
-      // Green stays the green it is: with a little of the violet it was turquoise, and the row all pink and turquoise.
-      if (c[1]! > c[0]! && c[1]! > c[2]!) {
-        now.slice(0, 3).forEach((x, k) => expect(x).toBeCloseTo(c[k]!, 6));
-        continue;
-      }
     expect([low.length, high.length]).toEqual([1, 1]);
     expect(high[0]!.top - low[0]!.top).toBeCloseTo(1.5, 6);
     // As long as from its first rod to its last and ten centimetres past both, twenty thick: the rods' five and the line's sway.
     const [r0, r1, r2] = low[0]!.ring as [{ x: number; z: number }, { x: number; z: number }, { x: number; z: number }];
     const [long, thick] = [Math.hypot(r1.x - r0.x, r1.z - r0.z), Math.hypot(r2.x - r1.x, r2.z - r1.z)];
     expect(thick).toBeCloseTo(0.2, 6);
-    const row = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).find((s) => s.row === CURTAIN_ROWS[0]!.high && Math.abs((s.a.x + s.b.x) / 2 - CURTAIN_ROWS[0]!.at.x) < 3)!;
+    const row = alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).find((s) => s.row !== undefined && Math.abs((s.a.x + s.b.x) / 2 - CURTAIN_ROWS[0]!.at.x) < 3)!;
     const { rods: its } = spanNeon(row, false)!;
     expect(long).toBeCloseTo(its.at(-1)!.t - its[0]!.t + 0.2, 1);
     // Every curtain about, a row or chance's, is there where its rods hang: its middle, its line and its lowest end.

@@ -33,6 +33,12 @@ export type AcrossAt = (x: number, z: number, self: number) => Across | null;
 
 export type GroundAt = (x: number, z: number) => number | null;
 
+/** A row of the curtains down the deptak: how high over the street its line is tied (m), and its rods' colours by turns. */
+export interface CurtainRow {
+  readonly high: number;
+  readonly colors: readonly string[];
+}
+
 export interface Span {
   /** On this building's wall. */
   readonly a: P2;
@@ -54,8 +60,8 @@ export interface Span {
   readonly seed: number;
   /** The places of remembrance its building's signs keep off (G-943): its billboard and curtain too. */
   readonly remembrance?: MapBuilding["remembrance"];
-  /** One of the rows of curtains down the deptak hangs here, this high over the street (m, `curtainSpans`). */
-  readonly row?: number;
+  /** One of the rows of curtains down the deptak hangs here (`curtainSpans`). */
+  readonly row?: CurtainRow;
   /** Another footbridge of the same building hangs within FOOTBRIDGE_GAP: this span carries none. */
   readonly footbridgeless?: true;
 }
