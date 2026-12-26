@@ -6,6 +6,7 @@ import { isCalm } from "./controllers/hud-sync";
 import { noticeMapUpdate } from "./controllers/loading-controller";
 import type { SessionScreen } from "./session-screen";
 import type { SessionTiles, TilesAt } from "./session-deps";
+import { drawWorld } from "./world-view";
 
 export interface SessionLoopDeps {
   readonly ui: UiStore;
@@ -58,12 +59,11 @@ export class SessionLoop {
   render(alpha: number): void {
     const c = this.deps.controllers();
     c.character.renderPreview();
-    const simulation = this.deps.sim();
     const at = this.focus();
     // The picture holds while the tiles round her come in: the scenery would read the chunks of those not in yet.
     const holding = this.holding();
     if (holding) this.heldFrames++;
-    if (!holding) this.deps.renderSync.sync(simulation.world, alpha, simulation.streamer.streamedOut, simulation.domain, simulation.session.takedown, simulation.session.passenger, simulation.session.street.parkedDamage);
+    if (!holding) drawWorld(this.deps.renderSync, this.deps.sim(), alpha);
     // After the rings moved, and not while the picture holds (ADR-0115 B3c8d): the renderer's rings are still round
     // where she was then, and the tiles there are its to read (the drones' planner, the scenery) till they move.
     if (at) this.pump(at, !holding);
