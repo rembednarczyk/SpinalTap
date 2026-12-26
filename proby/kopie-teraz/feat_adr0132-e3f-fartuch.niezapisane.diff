@@ -1,0 +1,125 @@
+diff --git a/docs/adr/0132-generator-postaci-z-szesciu-widokow.md b/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
+index 19cf7eab6..6ddfcc7b1 100644
+--- a/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
++++ b/docs/adr/0132-generator-postaci-z-szesciu-widokow.md
+@@ -147,39 +147,33 @@ Zasada (orkiestrator): jedna duża modyfikacja na osobę, z powodem w jej histor
+ - **Ta sama metoda dla luźnych części:** poły kurtki, kaptur, paski, kable i kolczyki, z kolizją z ciałem.
+ - **Granice:** tylko obraz, bez wpływu na `sim`, zapis i złoty hash; stały krok, wynik niezależny od liczby klatek; liczone tylko z bliska, dalej kości stoją w spoczynku. Ragdoll zostaje przy swoich 14 cząstkach.
+ 
+-### Fartuch na łańcuszkach (E3f, próba 25.12, użytkownik wybrał łańcuszki z rzędem punktów)
+-Trzy wersje jednego pliku Moriego (`garmentbuild.py --plachta`): dzisiejsza stała płachta (A), trzy łańcuszki kości po cztery stawy (B) oraz te same łańcuszki z rzędem punktów w środku dołu i zaokrągloną fałdą (C). Domyślna w narzędziu jest A i żadna postać gry nie ma łańcuszków; wejdą z Morim (E7). Wzór to tkanina z Blendera na tych samych nogach, klatka po klatce; odległość w centymetrach liczona w punktach poniżej paska.
++### Fartuch na łańcuszkach (E3f; wybór użytkownika 25.12, poprawki 26.12)
++Dół fartucha Moriego wisi na trzech łańcuszkach kości po cztery stawy, które silnik rusza jak tkaninę. Użytkownik wybrał je po filmie dla wszystkich ruchów, także siadu i kucania (`docs/decyzje.md`). Płachta nieruchoma (A, `--plachta stala`) zostaje w narzędziu do porównania, a w grze daleko i na `low`. Wersja bez rzędu punktów w środku dołu (dawne B) jest usunięta: rąbek łamał się w niej o 57–74°. Mori wejdzie do gry dopiero w E7, więc gra jeszcze nie ma łańcuszków. Wzór to tkanina z Blendera na tych samych nogach, klatka po klatce; odległość liczona w punktach poniżej paska.
+ 
+-| ruch (pierwsza postać) | odległość od wzoru A / B / C: średnio najdalszy punkt (najgorsza klatka) | załamanie rąbka A / B / C / wzór | szarpnięcie, 99% ruchu, A / B / C |
+-|---|---|---|---|
+-| stanie | 13,9 (19,6) / 9,1 (12,9) / 9,1 (12,9) cm | 34 / 55 / 36 / 18° | 5 / 4 / 4 mm |
+-| chód | 10,2 (18,9) / 7,3 (10,4) / 7,5 (10,8) cm | 53 / 59 / 35 / 15° | 10 / 14 / 13 mm |
+-| bieg | 16,0 (24,2) / 12,0 (18,0) / 12,1 (18,0) cm | 67 / 68 / 34 / 23° | 42 / 35 / 34 mm |
+-| zwrot w miejscu | 17,9 (27,8) / 10,9 (32,9) / 10,8 (32,9) cm | 25 / 62 / 37 / 53° | 36 / 30 / 30 mm |
+-| zwrot w biegu | 17,9 (41,4) / 13,7 (26,5) / 13,7 (26,5) cm | 66 / 67 / 34 / 31° | 39 / 32 / 31 mm |
+-| siad | 26,4 (28,4) / 30,0 (32,6) / 30,4 (33,1) cm | 40 / 60 / 37 / 81° | 16 / 16 / 16 mm |
+-| kucanie | 25,6 (31,1) / 16,0 (21,6) / 16,4 (21,8) cm | 63 / 74 / 41 / 58° | 5 / 6 / 6 mm |
+-
+-- **Spodnie przed płachtą, w każdej klatce, u trzech postaci:** wzór ma 0 cm². A: do 0,54 cm² w biegu i 0,45 w zwrocie w biegu. C: 0 w staniu, chodzie, biegu, siadzie i kucaniu; w zwrocie w miejscu 0 u pierwszej postaci, u drugiej do 0,27 cm² w dwóch klatkach z 60 (trzy piksele pomiaru po 3 mm), u trzeciej 0,09 cm² w jednej; A ma tam 0. **Warunek „nie gorsze w żadnej klatce” nie jest więc spełniony w tych klatkach zwrotu.** Tkanina nie przebija wtedy nogawki, tylko odsuwa się w bok i odsłania brzeg uda; większy luz tego nie zmienia (sprawdzone 26 mm). Granica testów ubrań to 1 cm². W spodnie nie wchodzi żadna wersja.
+-- **Luz 24 mm zamiast 18:** przy 18 mm C pokazywała do 0,63 cm² w trzech klatkach stania z rzędu i do 0,18 cm² w sześciu klatkach kucania drugiej postaci. Płachta wisi za to o 6 mm dalej od nóg, a w kucaniu jest od wzoru dalej o 3 cm niż przy 18 mm (dalej bliżej niż A).
+-- **Rozciąganie materiału:** krawędzie siatki A rozciągają się do 14,6 razy w kucaniu i 10,9 razy w biegu, C najwyżej 2,8 i 1,9 raza, B 1,8 i 1,9 (krawędzie od 12 mm). Stąd u A schodek rąbka i gumowy wygląd.
+-- **Chód, bieg, zwrot: łańcuszki lepsze.** A idzie rogiem za nogę, która zostaje z tyłu: róg widać między nogami, a z przodu rąbek ma schodek jak rozcięcie. B i C wiszą skosem od uda do uda, jak wzór. B łamie rąbek pod środkowym łańcuszkiem (średnio 57–74°, wzór w biegu 23°), C ma 34–41°, ale w biegu w pojedynczych klatkach pokazuje z przodu ostry szpic rąbka (G-2106). Widać go w ujęciu z zamianą miejsc, bo kamera ogląda skrajne postacie pod kątem ok. 17°.
+-- **Kucanie: C do poprawy (G-2105).** Bliżej wzoru są łańcuszki, ale tkanina zsuwa się z podniesionego uda (we wzorze też) w wąski, poszarpany pas i zostaje tak przez cały klęk. A leży gładko na udzie.
+-- **Siad:** C jest dalej od wzoru niż A (tabela), który marszczy się w pachwinie i zostaje na kolanach krzywo. Na oko C leży równo na obu udach, z rąbkiem ok. 10 cm za kolanem.
+-- **Wybór użytkownika (25.12, `docs/decyzje.md`):** C we wszystkich ruchach, także w siadzie i kucaniu; A zostaje daleko i na `low`. B odpada: kosztuje tyle co C, a rąbek łamie się mocniej. Użytkownik oglądał film z luzem 18 mm i ruchem sprzed poprawki 30 a 60 klatek. Przed wejściem Moriego do gry (E7) osobny PR i nowy film: płachta w kucaniu leży na udzie bez rozdarcia (G-2105), rąbek jest gładki (G-2106).
+-- **30 a 60 klatek: warunek 2 mm spełniony.** Ruch idzie na stałe naprzód co 1/30 s, a klatka pośrednia pokazuje drogę od ostatniego takiego momentu, liczoną od nowa. Od tej samej chwili startu płachta leży przy 30, 60 i 120 klatkach tak samo (0,0 mm w siedmiu klipach gry; przedtem połowa klatek biegu o 14 mm, najgorsza w zwrocie o 77). Szarpnięcie przy 60 klatkach się nie zmieniło (99% ruchu w biegu ok. 14 mm na klatkę). Granica tej poprawki: gdy klatki wypadają w innych chwilach, silnik widzi inne momenty kroku i płachta leży inaczej: przy starcie o 1/60 s wcześniej połowa klatek biegu o 16 mm, najgorsza w zwrocie o 95 mm; przy 45, 75 i 144 klatkach na kroku testu do 10 mm.
+-- **Drgania:** w bezruchu po siadzie poniżej 0,01 mm na klatkę, w staniu najwyżej 0,9 mm (z oddechem; A 2,3). Pojedyncze szarpnięcie w biegu, gdy udo dogania płachtę, ma 97 mm wobec 64 mm w A, ale 99% ruchu jest spokojniejsze (34 wobec 42 mm). Teleport, wczytanie, pauza i zwolniony czas mają testy.
+-- **Koszt procesora** (węzeł 22, jeden rdzeń maszyny dzielonej z innymi zadaniami; ten sam pomiar bez poprawki 30 a 60 klatek dawał przy 60 klatkach ok. połowę tego); przyjście postaci raz ok. 7 ms:
+-
+-| postaci na łańcuszkach | 60 klatek/s | 30 klatek/s | A w tym samym pliku |
+-|---|---|---|---|
+-| 1 | 0,2 ms | 0,3 ms | 0,01 ms |
+-| 5 | 1,1 ms | 1,4 ms | 0,06 ms |
+-| 12 | 2,6 ms | 3,4 ms | 0,14 ms |
+-
+-- **Przed wejściem do gry zmierzyć na telefonie:** kosztu karty graficznej nikt nie mierzył, a fartuch z łańcuszkami ma osiem wpływów kości na wierzchołek zamiast czterech. Na `low` tkanina nie jest liczona, ale plik jest ten sam.
+-- **Zasięg:** ruch tkaniny do 12 m od kamery (`QualityTier.sheetReach`), dalej i na `low` stała płachta, z przejściem bez skoku; przy oddalaniu się dopiero od 13,8 m. C kosztuje tyle samo procesora co B i 84 trójkąty.
++| ruch (pierwsza postać) | średnio najdalszy punkt od wzoru (najgorsza klatka): A / część 2 / teraz | załamanie środka rąbka, średnio (najwięcej): A / część 2 / teraz / wzór | załamanie całego rąbka, najwięcej: część 2 / teraz | szarpnięcie, 99% ruchu: A / część 2 / teraz |
++|---|---|---|---|---|
++| stanie | 13,9 (19,6) / 9,1 (12,9) / 10,9 (14,2) cm | 34 (50) / 36 (38) / 4 (4) / 18° | 38 / 24° | 5 / 4 / 4 mm |
++| chód | 10,2 (18,9) / 7,5 (10,8) / 9,7 (15,5) cm | 53 (77) / 35 (39) / 4 (5) / 15° | 48 / 26° | 10 / 13 / 17 mm |
++| bieg | 16,0 (24,2) / 12,1 (18,0) / 13,4 (22,8) cm | 67 (84) / 34 (40) / 4 (5) / 23° | 110 / 29° | 42 / 34 / 42 mm |
++| zwrot w miejscu | 17,9 (27,8) / 10,8 (32,9) / 12,4 (30,0) cm | 25 (48) / 37 (43) / 4 (6) / 53° | 45 / 29° | 36 / 30 / 26 mm |
++| zwrot w biegu | 17,9 (41,4) / 13,7 (26,5) / 14,4 (28,5) cm | 66 (84) / 34 (41) / 4 (5) / 31° | 112 / 30° | 39 / 31 / 46 mm |
++| siad | 26,4 (28,4) / 30,4 (33,1) / 30,8 (33,3) cm | 40 (41) / 37 (40) / 3 (5) / 81° | 40 / 26° | 16 / 16 / 18 mm |
++| kucanie | 25,6 (31,1) / 16,4 (21,8) / 14,5 (19,8) cm | 63 (69) / 41 (43) / 6 (6) / 58° | 112 / 31° | 5 / 6 / 5 mm |
++
++- **Rąbek (G-2106):** próg to 15° w środku rąbka w każdej klatce, czyli najmniejsza średnia wzoru (chód). Teraz jest najwyżej 6°. Od dołu pilnuje test: w biegu ma się łamać o więcej niż 2,5°, bo prosta deska to nie tkanina. Przyczyny były dwie. Staw brał kierunek tylko z własnego łańcuszka, więc sąsiednie obracały się każdy po swojemu; teraz ramka stawu bierze też kierunek w poprzek, do sąsiadów (`sheet-skin.ts`). Wyuczony kształt spoczynkowy miał też w środku wcięcie głębokie na centymetr; dół płachty jest wygładzony w poprzek (`chains.even`).
++- **Kucanie (G-2105):** płachta leży na podniesionym udzie jednym kawałkiem i zwisa z niego do środka, jak wzór; dziury przy pasku i szpica nie ma. Rąbek w klęku ma 15 cm szerokości, wzór 12–16, część 2 miała 8,5, a A rozciąga się do 46. Sprawdzone po kolei: samo tarcie płótna nie trzyma płachty na udzie; uda miały zły kształt, bo zgięte są nad kością do 3 cm cieńsze niż proste, więc noga ma teraz dwa promienie, a o drogę między nimi pyta kąt zgięcia; na końcu cel w bok, czyli płachta idzie w poprzek bioder do miejsca wersji nieruchomej (35% drogi na krok, a gdy jedno udo jest podniesione do poziomu, 5%, żeby brzeg zwisał, a nie sterczał jak deska). Nowych kości nie ma.
++- **Siad:** równo na obu udach (brzegi rąbka 15 cm w prawo i 16 w lewo od środka bioder), ale 30,8 cm od wzoru, a A 26,4: **warunek 26,4 cm nie jest spełniony** u pierwszej postaci. Tam zawiódł wzór: uda podnoszą się w ćwierć sekundy i w symulacji podrzucone płótno zsunęło się całe na jedno udo (rąbek od 9 do 22 cm w lewo). U drugiej i trzeciej postaci wzór leży na obu udach (15 i 16 cm) i nasza płachta jest w bok na centymetr od niego, razem 12,8 i 12,5 cm. Tak samo wzór, który opada na siedzącą postać od razu (krok `siad` z `drape.py`): najdalej 11,5 cm (A 8,2).
++- **Spodnie przed płachtą:** SPODNIE
++- **Luz 18 mm** (w części 2: 24): po poprawce kształtu ud wystarcza. Przy 14 mm siad pokazywał 0,36 cm², a zwrot 1,08.
++- **Szarpnięcie:** w staniu, siadzie i kucaniu jak w części 2, w zwrocie w miejscu mniejsze. W chodzie, biegu i zwrocie w biegu większe niż w części 2: w biegu równe A, w chodzie i zwrocie w biegu większe też od A (17 wobec 10 mm i 46 wobec 39).
++- **30 a 60 klatek:** od tej samej chwili startu płachta leży przy 30, 60 i 120 klatkach tak samo (0,0 mm). Start o klatkę wcześniej zmienia ją mniej niż w części 2: w zwrocie najwyżej o 18 mm zamiast 95.
++- **Powrót z daleka:** tkanina opada przez 0,2 s, zanim ją widać. Przedtem ruszała z kształtu wersji nieruchomej, który w wykroku stoi w nodze.
++- **Koszt procesora** (węzeł 22, jeden rdzeń maszyny dzielonej z innymi zadaniami, oba pliki mierzone na zmianę): jedna postać 0,21 ms na klatkę przy 60 klatkach (część 2: 0,15; A 0,005), dwanaście 2,5 ms (1,8); przy 30 klatkach 0,31 ms na postać. Przyjście postaci raz ok. 7 ms.
++- **Kości na wierzchołek zostają cztery i cztery.** Więcej niż czterech wpływów potrzebuje 272 z 916 wierzchołków fartucha, czyli wszystkie pod paskiem. Gdy zostają same stawy, a wersję nieruchomą kładą na nich punkty łańcuszków, płachta z daleka różni się od dzisiejszej średnio o 5–13 mm, a najgorszy punkt o 55–203 mm; granicą było 2 mm. Koszt karty graficznej na telefonie trzeba zmierzyć przed E7.
++- **Płachta z daleka** ma ten sam wygładzony kształt spoczynkowy, więc jej rąbek w staniu i zwrocie łamie się trochę mocniej niż w A (średnio 41 i 35° zamiast 34 i 26).
++- **Zasięg:** ruch tkaniny do 12 m od kamery (`QualityTier.sheetReach`), dalej i na `low` płachta nieruchoma, z przejściem bez skoku; przy oddalaniu się dopiero od 13,8 m.
+ - **Zamiast `spring-bones.ts`:** tam uda mają po jednej kuli o promieniu 7,5 cm, a goleń żadnej, i łańcuszki nie trzymają się sąsiadów. Płachta ma więc własny mały solver: Verlet z więzami długości i kapsułami nóg.
++- **Nie zrobione:** w czasie zwolnionym do ×0,1 płachta w biegu dalej potrafi przeskoczyć co 1/30 s, gdy krok liczy się od nowa (w części 2 do 11,5 mm na klatkę). Poprawka wymaga innego podziału kroków, więc nie jest tania.
+ 
+ ## Stroje, ubrania z ekwipunku i modyfikacje
+ **Od użytkownika (22.12):** „Wydaje mi się, że generator też powinien tworzyć stroje do gry oraz assety ubraniowe, prawda? Oraz różnego rodzaju modyfikacje. Skoro będzie już miał wymiary wszystkiego?”. Podział i kolejność niżej to propozycja orkiestratora, bez pomiaru.
+@@ -236,7 +230,7 @@ E1, E2 i E2b działają (podgląd `pnpm podglad:postac`, raport liczbowy i `pnpm
+ | E3 | karta Moriego z cytatami i modyfikacją, `views.svg`, preset `cyberpunk` w nowym kierunku, dziennik | M | nic | `chars/mori/`, `styles/cyberpunk.json` |
+ | E3b | głowa Moriego drogą B z uchem i portami na dzisiejszym ciele `ganger.vrm`; włosy z własnych pasm (użytkownik, 22.12), dwa lub trzy warianty na arkuszu; zrzuty z kliniki | M | E2b, E3, pytanie 5 (wszczep Moriego) | `tools/blender/characters/{head,paint,mech}.py`, plik poza manifestem |
+ | E3c | parametry ciała: pole odkształceń na siatce szablonu CC0, karta liczb z zakresami, arkusz ośmiu dorosłych ciał z jednego kodu, blokada dla dzieci | M | E2b | `tools/blender/characters/{karta,bodybuild,bodywarp,bodymeasure,basewear,clothcheck,bodysheet}.py`, `chars/*/karta.json` |
+-| E3f (karty i wzór scalone 25.12; łańcuszki: próba i wybór, „Fartuch na łańcuszkach”) | **materiały i luźne części (użytkownik, 24.12), przed E3d:** karty materiałów (grubość, ciężar, sztywność na zgięciu, tarcie), symulacja tkaniny w Blenderze jako wzór fałd i miara, łańcuszki kości w luźnych brzegach odpychane przez uda; próba na fartuchu Moriego; po niej osobny PR z próbnym płaszczem do kolan, na który Mori nie czeka | M | E3e | `tools/blender/garments/`, `materials/<klucz>.json`, `spring-bones.ts`, test w `packages/engine/test` |
++| E3f (karty i wzór scalone 25.12; łańcuszki fartucha 26.12, „Fartuch na łańcuszkach”; został próbny płaszcz) | **materiały i luźne części (użytkownik, 24.12), przed E3d:** karty materiałów (grubość, ciężar, sztywność na zgięciu, tarcie), symulacja tkaniny w Blenderze jako wzór fałd i miara, łańcuszki kości w luźnych brzegach odpychane przez uda; próba na fartuchu Moriego; po niej osobny PR z próbnym płaszczem do kolan, na który Mori nie czeka | M | E3e | `tools/blender/garments/`, `materials/<klucz>.json`, `spring-bones.ts`, test w `packages/engine/test` |
+ | E3d | ruch tkanek miękkich dorosłych ciał z E3c: kości, sprężyny z objętości, tłumienie przez ubranie, pomiar przenikania w ruchu | M | E3c, E3f | `tools/blender/characters/karta.py`, `spring-bones.ts`, test w `packages/engine/test` |
+ | E3e (scalone 25.12, #2077) | moduł ubrań: element, połączenie, warstwa; biblioteka elementów i próba na jednym ubraniu z dwiema warstwami (koszula i fartuch Moriego) | M | E3c | nowe `tools/blender/garments/`, `garments/<klucz>.json` |
+ | E4 | ciało z siatki szablonu CC0 (skóra i ubranie podstawowe) z szyją dociętą do nowej głowy, dłonie z szablonu z wagami, koszula, spodnie, fartuch, buty, szkielet, eksport | L | E3b przyjęte przez użytkownika, E3e | `{template,build,body,dress}.py`, test w `packages/engine/test` |
+diff --git a/tools/blender/garments/README.md b/tools/blender/garments/README.md
+index f821b1e66..ffc4104e4 100644
+--- a/tools/blender/garments/README.md
++++ b/tools/blender/garments/README.md
+@@ -5,13 +5,13 @@ Ubranie składa się z elementów krawieckich, a postać z warstw ubrań. Pliki
+ ```
+ python3 -I tools/blender/garments/gcard.py                      # karty biblioteki, zwykły Python, także w CI
+ python3 -I tools/blender/garments/garmentbuild.py --card tools/blender/characters/chars/<id>/karta.json \
+-    --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta stala|lancuszki|lancuszki-rzad]
++    --ubrania koszula,spodnie[,fartuch] --out postac.vrm [--baza glowa.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
+ python3 -I tools/blender/garments/garmentcheck.py --pozy pozy.json postac.vrm …
+ python3 -I tools/blender/garments/garmentsheet.py --out katalog --card … --ubrania … [--pozy pozy.json] postac.vrm …
+ python3 -I tools/blender/garments/test/test_garments.py [Corner|Sewn|Poses]   # numpy, scipy, Pillow, Node; 10–25 min
+ python3 -I tools/blender/garments/wzor.py --card … --baza glowa.vrm --out wzor.npz [--kroki 0,9,12]   # Blender 4.0, ok. 1 min na krok
+ python3 -I tools/blender/garments/test/test_wzor.py [Settings|Measures|Cloth|Hanging|Stride|Kneel]   # dwie pierwsze klasy bez Blendera; Hanging, Stride i Kneel ok. minuty na krok
+-python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje cztery pliki, ok. 3 min
++python3 -I tools/blender/garments/test/test_chains.py [Numbers|Files]   # pierwsza klasa w sekundę, druga buduje trzy pliki, ok. minuty
+ python3 -I tools/blender/garments/ruch.py wzor|miara …   # łańcuszki w ruchu gry wobec tkaniny z Blendera, niżej
+ ```
+ 
+@@ -67,11 +67,12 @@ Ta sama płachta w tych samych czternastu krokach wisi jako tkanina w Blenderze,
+ 
+ ## Płachta na łańcuszkach (`chains.py`, `ruch.py`)
+ 
+-`--plachta` wybiera, jak rusza się dół fartucha. Domyślna `stala` daje te same bajty co dotąd i tylko taką mają postacie gry. Dwie pozostałe to próba (ADR-0132 E3f); użytkownik wybrał po filmie `lancuszki-rzad`, do gry wejdzie z Morim (E7) po poprawkach G-2105 i G-2106:
++Dół fartucha wisi na trzech łańcuszkach po cztery stawy, od paska do rąbka, przy bokach i w środku (`lancuszki-rzad`, domyślnie). `--plachta stala` daje płachtę bez łańcuszków, do porównania; tylko ona działa z `--polaczone`. Do gry łańcuszki wejdą z Morim (E7).
+ 
+-- **`lancuszki`:** trzy łańcuszki po cztery stawy, od paska do rąbka, przy bokach i w środku. Punkty pod paskiem mają każdą wagę dwa razy po połowie: na kopiach kości, z którymi się dotąd ruszały, i na stawach. Silnik pokazuje jedno, drugie albo drogę między nimi, więc przejście przy oddalaniu nie skacze, a z daleka i na telefonie widać dokładnie płachtę stałą. Plik niesie opis w `extras.sheets`: łańcuszki, grubość nóg w spodniach, luz, tarcie i zgięcie z karty płótna.
+-- **`lancuszki-rzad`:** do tego punkt więcej między środkowymi kolumnami dołu (84 trójkąty, razem 1488 z 1700) i zaokrąglona fałda pod środkowym łańcuszkiem (`rounded_over`). Same punkty nie wystarczały: rąbek szedł po prostych od łańcuszka do łańcuszka i łamał się w środku tak samo ostro.
++- **Wagi:** punkty pod paskiem mają każdą wagę dwa razy po połowie: na kopiach kości, z którymi się dotąd ruszały, i na stawach. Silnik pokazuje jedno, drugie albo drogę między nimi, więc przejście przy oddalaniu nie skacze, a z daleka i na telefonie widać płachtę nieruchomą. Dlatego 272 z 916 wierzchołków fartucha ma więcej niż cztery wpływy; po zejściu do czterech płachta z daleka odchodziła o centymetry.
++- **Kształt:** dół jest wygładzony w poprzek (`even`), bo nauka robi w środku rąbka wcięcie na centymetr. W środku dołu jest punkt więcej między kolumnami (84 trójkąty, razem 1488 z 1700), a fałda pod środkowym łańcuszkiem jest zaokrąglona (`rounded_over`).
++- **Opis w pliku** (`extras.sheets`): łańcuszki, nogi, luz, tarcie i zgięcie z karty płótna. Każda noga ma dwa promienie: `radius` w pozie pliku i `bent` w siadzie, gdzie udo jest do 3 cm cieńsze nad kością, oraz kość `over`, na której wisi i od której liczy się kąt zgięcia.
+ 
+-Ruch liczy `packages/engine/src/renderer/sheet-net.ts`: opadanie, nitki wzdłuż, w poprzek i na skos, odpychanie od ud, goleni i pachwiny (stożki o grubości nogi w spodniach; `spring-bones.ts` ma jedną kulę o promieniu 7,5 cm w połowie uda i nic na goleni, a jego łańcuszki nie trzymają się sąsiadów) i tarcie o nogę. Naprzód idzie na stałe co 1/30 s, a klatka pośrednia pokazuje drogę od ostatniego takiego momentu (`GATHER` w `sheet-chains.ts`), więc przy 30, 60 i 120 klatkach na sekundę płachta leży tak samo.
++Ruch liczy `packages/engine/src/renderer/sheet-net.ts`: opadanie, nitki wzdłuż, w poprzek i na skos, odpychanie od ud, goleni i pachwiny (stożki o grubości nogi w spodniach; `spring-bones.ts` ma jedną kulę o promieniu 7,5 cm w połowie uda i nic na goleni, a jego łańcuszki nie trzymają się sąsiadów) i tarcie o nogę. O drogę nóg pyta w miejscach tkaniny także między łańcuszkami, bo ramka stawu (`sheet-skin.ts`) obraca się i w dół łańcuszka, i w poprzek do sąsiadów. W bok płachta idzie do miejsca wersji nieruchomej, nad podniesionym udem dużo słabiej. Naprzód idzie na stałe co 1/30 s, a klatka pośrednia pokazuje drogę od ostatniego takiego momentu (`GATHER` w `sheet-chains.ts`), więc przy 30, 60 i 120 klatkach na sekundę płachta leży tak samo.
+ 
+ `ruch.py wzor` wiesza tkaninę w Blenderze na tych samych nogach klatka po klatce (1–2 min na klip), a `ruch.py miara` porównuje z nią gotowe pliki (`--co-ile 1`: spodnie przed płachtą w każdej klatce, ok. 2 s na klatkę). Pozy daje `tools/character-preview/src/poses` z `SEKI_POZY_PLACHTA=1`. Wyniki na Morim są w ADR-0132, „Fartuch na łańcuszkach”.
+diff --git a/tools/character-preview/README.md b/tools/character-preview/README.md
+index 8a2171bf0..d7ae59fd2 100644
+--- a/tools/character-preview/README.md
++++ b/tools/character-preview/README.md
+@@ -55,4 +55,4 @@ Zestaw łączy arkusze o tej samej nazwie z dwóch katalogów w strony L i P, ka
+ 
+ ## Film ubrań w ruchu (`src/film.ts`)
+ 
+-`node tools/character-preview/src/film.ts --out film.mp4 --klatki <katalog> [--ujecia 0,1,…] a.vrm=podpis b.vrm=podpis …` nagrywa do ośmiu plików obok siebie w rendererze gry: stanie, chód, bieg, zwrot, siad i kucanie, z przodu i z boku, a na końcu bieg z zamianą miejsc (kamera widzi skrajne postacie pod kątem ok. 17°), 30 klatek na sekundę (`src/film-shots.ts`). Klatki ujęcia zostają w katalogu, więc serię trzynastu ujęć można podzielić na kilka wejść do kolejki; film (ffmpeg, H.264) powstaje, gdy są wszystkie. Bez karty graficznej klatka trzech postaci zajmuje ok. sekundy.
++`node tools/character-preview/src/film.ts --out film.mp4 --klatki <katalog> [--ujecia 0,1,…] [--pliki 0,2] a.vrm=podpis b.vrm=podpis …` nagrywa pliki postaci w rendererze gry: stanie, chód, bieg, zwrot, siad i kucanie, z przodu i z boku, 30 klatek na sekundę (`src/film-shots.ts`). Każda postać ma osobne ujęcie z tą samą kamerą i w tych samych chwilach, a film składa je obok siebie: w jednym szerokim kadrze skrajne było widać skosem. W siadzie pod postacią stoi skrzynka narzędzia, nie stołek silnika. Klatki zostają w katalogu, więc serię można podzielić na wejścia do kolejki, jedno ujęcie jednego pliku na wejście (20–50 s bez karty graficznej); film (ffmpeg, H.264) powstaje, gdy są wszystkie.
