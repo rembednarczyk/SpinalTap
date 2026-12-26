@@ -1,6 +1,6 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { setWeaponDrawn } from "../src/renderer/characters";
-import { CAST, armScene } from "./arm-scene";
+import { CAST, armScene, worldOf } from "./arm-scene";
 
 /*
  * G-2104 (the user, 25.12: "the hands are too far from the body"): a free arm hangs by the body as far out as it
@@ -73,6 +73,19 @@ describe("a free arm hangs by the body (G-2104)", () => {
       // Forward, not across the chest.
       expect(hand).toBeGreaterThan(0.05);
     }
+    scene.leave(d);
+  });
+
+  // Her speed goes from nothing to a walk within a frame; the hand before the hip went back 7 to 8 cm with it.
+  it.each(["seki", "hana"])("%s setting off: no hand jumps back from before the hip, and it is there again when she stands", async (cast) => {
+    const d = await figure(cast);
+    const ahead = (): number[] => d.bones.map(({ shoulder, wrist }) => worldOf(wrist).z - worldOf(shoulder).z);
+    scene.go(d, {}, 60);
+    const stand = ahead();
+    const seen = scene.watch(d, { speed: 1.4 }, 8, 8);
+    for (const side of [0, 1] as const) expect(seen.jump[side]).toBeLessThan(0.03);
+    scene.go(d, {}, 60);
+    for (const [side, z] of ahead().entries()) expect(Math.abs(z - stand[side]!)).toBeLessThan(0.02);
     scene.leave(d);
   });
 

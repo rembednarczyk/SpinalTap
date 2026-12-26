@@ -87,20 +87,28 @@ describe("a hanging arm", () => {
     const d = await scene.dressed("hana");
     scene.go(d, {}, 60);
     const again = poseOf(d.rig);
-    /** How far ahead of the shoulder each wrist is, from the same pose. */
-    const ahead = (speed: number): number[] => {
-      again();
-      clearArms(d.rig, speed, 0);
+    /** How far ahead of the shoulder each wrist is, from the same pose, `seconds` of that speed on. */
+    const ahead = (speed: number, seconds = 1): number[] => {
+      for (let i = 0; i < 30 * seconds; i++) {
+        again();
+        clearArms(d.rig, speed, 1 / 30);
+      }
       const into = d.rig.body.computeWorldMatrix(true).clone().invert();
       return [d.rig.wristL, d.rig.wristR].map((n) => Vector3.TransformCoordinates(worldOf(n), into).z);
     };
     const [stand, slow, walk] = [ahead(0), ahead(0.3), ahead(1.4)];
+    ahead(0);
+    // Not within a frame, as her speed does: some 60% of the way in a fifth of a second.
+    const going = ahead(1.4, 0.2);
     for (const side of [0, 1]) {
       const all = stand[side]! - walk[side]!;
       expect(all).toBeGreaterThan(0.03);
       const share = (stand[side]! - slow[side]!) / all;
       expect(share).toBeGreaterThan(0.35);
       expect(share).toBeLessThan(0.65);
+      const gone = (stand[side]! - going[side]!) / all;
+      expect(gone).toBeGreaterThan(0.45);
+      expect(gone).toBeLessThan(0.75);
     }
     scene.leave(d);
   });

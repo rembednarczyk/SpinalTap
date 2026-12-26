@@ -61,6 +61,8 @@ interface Shown {
   readonly fold: readonly [Quaternion, Quaternion];
   readonly out: [number, number];
   readonly back: [number, number];
+  /** How far it stands still, eased (`SETTLES`). */
+  still: number;
   fresh: boolean;
 }
 
@@ -155,6 +157,8 @@ const lacking = (s: Side, out: number, inward: number, from: number, to: number,
 
 /** Standing in a wide skirt an arm hangs a little before the hip, where the body is narrower, its elbow softer (radians). */
 const [AHEAD, SOFT] = [6 / 57.3, 9 / 57.3];
+/** How fast it goes there and back (per second): she stops and starts within a frame, and a hand would jump 8 cm with her. */
+const SETTLES = 3;
 
 /** Radians a second: an arm opens as it must and closes slowly, or a hand would dart round the thigh at each step. */
 const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
@@ -184,7 +188,7 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
   turn.multiplyToRef(bent, bent);
   turn.multiplyToRef(held, held);
   // A little before the hip, the elbow softer.
-  const before = room.flare * Math.max(0, 1 - speed / STANDING);
+  const before = room.flare * shown.still;
   const [ahead, soft] = [before * AHEAD, before * SOFT];
   Quaternion.RotationAxisToRef(Vector3.Right(), -ahead, turn).multiplyToRef(own, own);
   Quaternion.RotationAxisToRef(Vector3.Right(), -ahead - soft, turn);
@@ -292,8 +296,10 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   // A runner's forearm goes past the clothes, it does not lie on them.
   const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
   const fastest = speed > STANDING ? FASTEST_MOVING : FASTEST;
+  const still = Math.max(0, 1 - speed / STANDING);
   let shown = states.get(rig);
-  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], fresh: true }));
+  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, fresh: true }));
+  shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, fastest, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };

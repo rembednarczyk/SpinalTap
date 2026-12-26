@@ -1,6 +1,6 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
-import { setWeaponDrawn, startStagger } from "../src/renderer/characters";
+import { setWeaponDrawn, startStagger, startSwing } from "../src/renderer/characters";
 import { type Doing, CAST, armScene, worldOf } from "./arm-scene";
 
 /* Arms a blow or a jump flings out, and ones that come down from a phone: out of the body, not into it. */
@@ -69,5 +69,38 @@ describe("from the phone into a walk (G-2096)", () => {
     // It is down in the end.
     expect(scene.watch(d, { speed: 1.4 }, 30, 3).mean[1]).toBeLessThan(0.05);
     scene.leave(d);
+  });
+});
+
+describe("arms at work", () => {
+  /** What has the arms: what it holds, what it does, how many frames of that and from which on the arms are its own. */
+  const WORK: Readonly<Record<string, { slot: "primary" | "secondary" | "melee"; look: string; doing: (i: number) => Doing; stowed?: boolean; blow?: number; frames: number; from: number }>> = {
+    "a rifle held low": { slot: "primary", look: "rifle", doing: () => ({}), frames: 40, from: 30 },
+    "a blade held low": { slot: "melee", look: "blade", doing: () => ({}), frames: 40, from: 30 },
+    "a blow of the fist": { slot: "melee", look: "fists", stowed: true, doing: () => ({}), blow: 0.8, frames: 20, from: 14 },
+    "up a ladder": { slot: "secondary", look: "pistol", stowed: true, doing: () => ({ with: { climb: 1 } }), frames: 40, from: 30 },
+    "off a ladder": { slot: "secondary", look: "pistol", doing: (i) => ({ with: { ladderOut: { kind: "top", t: i / 30 } } }), frames: 24, from: 16 },
+    "a roll": { slot: "secondary", look: "pistol", doing: (i) => ({ speed: 4, with: { crouch: 1, moves: { roll: i / 30 } } }), frames: 24, from: 16 },
+  };
+  it.each(Object.entries(WORK))("%s: they are left as they are", async (_, { slot, look, doing, stowed = false, blow, frames, from }) => {
+    const none = { primary: null, secondary: null, melee: null };
+    /** Where the wrists go, the arms hung by the body or not at all. */
+    const wrists = async (hung: boolean): Promise<Vector3[]> => {
+      const d = await scene.dressed("seki");
+      scene.stage.views.setAppearance(d.id, { weapons: { ...none, [slot]: look, active: slot }, garments: {}, implants: [] });
+      setWeaponDrawn(d.rig, !stowed, true);
+      if (!hung) d.rig.armsOut = { ...d.rig.armsOut, room: undefined };
+      scene.go(d, {}, 30);
+      if (blow) startSwing(d.rig, 0, blow / 2, blow, { own: true });
+      const at: Vector3[] = [];
+      for (let i = 0; i < frames; i++) {
+        scene.go(d, doing(i), 1);
+        if (i >= from) for (const { wrist } of d.bones) at.push(Vector3.TransformCoordinates(worldOf(wrist), d.rig.root.getWorldMatrix().clone().invert()));
+      }
+      scene.leave(d);
+      return at;
+    };
+    const [hung, own] = [await wrists(true), await wrists(false)];
+    hung.forEach((p, i) => expect(Vector3.Distance(p, own[i]!), i % 2 ? "right" : "left").toBeLessThan(0.01));
   });
 });
