@@ -52,5 +52,17 @@ Do prób w trakcie pracy, także przed commitem. Gra zostaje otwarta, a zmiana w
 - Między zleceniami gra śpi (ok. 1 % rdzenia), ale trzyma 4,6 GB pamięci. Po pracy `pnpm podglad --stop`; po 30 minutach bez zleceń zamyka się sama. Gdy system zamknie ją z braku pamięci, podgląd otwiera ją od nowa i kończy zdjęcia (ok. 80 s dłużej).
 - Zdjęcia do oceny i porównania „przed” i „po” rób przez `pnpm zdjecia --ci`: podgląd jest do szukania, a nie do dowodu.
 
+## Pasek ruchu z areny (`pnpm podglad --arena`, ADR-0144)
+Do pracy nad nogami, rękami i tułowiem: ta sama sytuacja, klatka obok klatki, bez tytułu i nowej gry.
+```
+/home/user/bin/seki-heavy timeout 600 pnpm podglad --arena stop chod cios --out <scratchpad>/<zadanie>-pasek
+```
+- Wynik: `stop.png`, `chod.png`, `cios.png`. Górny rząd z boku, dolny z przodu, nad kolumną czas od startu i to, co się dzieje. Domyślnie godzina 13 i okno 480×480 (`--godzina`, `--rozmiar`; reszta adresu gry w `--parametry`).
+- Sytuacje: `stop` (bieg i zatrzymanie, na płaskim i na schodach), `chod` (chód, bieg, sprint, skręt), `cios` (dwa ciosy Seki trafiają Hebi, potem jego pałka trafia ją). Są danymi w `packages/app/src/arena/situations.ts`: ziarno, start, akty z wejściem gracza, chwile klatek, kamery. Nowa sytuacja to nowy wiersz tabeli; testy biorą ją same.
+- Ten sam adres daje te same klatki co do kroku symulacji. Zdjęcia porównuj w parze z tej samej maszyny.
+- Zimny start (budowanie, przeglądarka, pierwszy pasek) trwał 32 s, następna sytuacja na otwartej stronie 8–10 s (26.12, wolna maszyna). Strona areny trzyma ok. 1,8 GB pamięci. Zmiana w kodzie ruchu buduje grę i otwiera stronę od nowa, zmiana tekstu shadera wchodzi bez tego.
+- Jeden proces trzyma jedną stronę: po kadrze miasta arena startuje od nowa i na odwrót. Po zmianie w samym `tools/zdjecia` zamknij go (`pnpm podglad --stop`), bo pracuje na starym kodzie narzędzia.
+- W przeglądarce: `?arena=cios&godzina=21&seed=3`, dalej `__arena.open("stop")` i `__arena.shoot(0, "bok")` w konsoli.
+
 ## Na tej maszynie
 `pnpm zdjecia lista.json --dist po=<katalog zbudowanej gry>` przez `seki-heavy`, tylko gdy GitHub nie działa albo szukasz przyczyny.
