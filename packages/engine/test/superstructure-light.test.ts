@@ -98,6 +98,14 @@ describe("the light of the superstructures of 2077", () => {
     expect(solid.filter((f) => f.part === "surround")).toHaveLength(16);
   });
 
+  it("sets a keystone of the surrounds' lilac over every arch of an arcade, not of the pilasters' steel", () => {
+    const { m, solid } = faces("arkada", 9.3, (fr, c) => arkada.draw(fr, c, { rise: 6, bay: 3.1, depth: 8 }));
+    const stones = solid.filter((f) => f.part === "arch");
+    expect(stones).toHaveLength(4 * 4);
+    for (const f of stones) for (const c of f.colors) near(c, m.trim);
+    expect(sum(m.trim) / sum(m.steel)).not.toBeCloseTo(1, 1);
+  });
+
   it("draws every top edge and every arch's surround in a cold lilac of twice its wall's light", () => {
     const luma = (c: Rgb) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
     for (const { d, f } of houses()) for (const plaster of ["#d7b289", "#8a8a90"]) {

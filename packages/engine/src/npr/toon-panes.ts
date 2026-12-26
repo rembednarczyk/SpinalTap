@@ -152,12 +152,12 @@ float lampStep(float wide, float about) {
   return wide / max(floor(wide / about + 0.5), 1.0);
 }
 
-/** The light of its own a superstructure keeps at night, so its walls stand out of the sky and its edges read: its sides darker than its front, its undersides darkest. */
+/** The light of its own a superstructure keeps at night, laid under the street's (\`max\`), so its walls stand out of the sky and its edges read: its sides darker than its front, its undersides darkest. */
 vec3 superNight(vec3 paint, vec3 n) {
   float turned = mix(1.0, ${f(L.turned[0])}, smoothstep(0.3, 0.9, abs(n.x)));
   turned = n.y > 0.5 ? ${f(L.turned[1])} : n.y < -0.5 ? ${f(L.turned[2])} : turned;
   float grey = dot(paint, vec3(0.3, 0.59, 0.11));
-  return max(mix(vec3(grey), paint, ${f(L.rich)}), 0.0) * ${f(L.own)} * turned;
+  return mix(vec3(grey), paint, ${f(L.rich)}) * ${f(L.own)} * turned;
 }
 
 /** How far inside a pane's outline a point is (m), below 0 outside; q from the middle of its foot, half2 and high its sizes. */
