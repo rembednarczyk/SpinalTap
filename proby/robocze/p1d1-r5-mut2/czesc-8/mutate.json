@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "26d7453fb86c0ed97ec88354166191816b5f911e",
+ "baseline": {
+  "files": 1,
+  "tests": 17,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "jeden kolor domu od w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a house in the shade of brick or brown plaster is of one colour, a grey one goes in patches of plum, navy and rust, and one between them in fainter ones: AssertionError: expected 2.220446049250313e-16 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "c047904cf0ac4567"
+  },
+  {
+   "name": "plamy jasności domu w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a house in the shade of brick has the same patches lighter and darker instead, half by the one noise and half by the other: AssertionError: expected 1.5806195509729186 to be close to 1.2668546920110242, received difference is 0.31376485896189443, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "c42939543b47d280"
+  },
+  {
+   "name": "tablica tylko w sklepie w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > the wall round a board is so only where a shop is, for no other house has a board: AssertionError: 5: expected +0 to be close to 1, received difference is 1, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "1d0cdc6410614b36"
+  },
+  {
+   "name": "listwa zacieki w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a trim, the frame of a window or a cornice has two fifths of the patches and four of the streaks, and their light back: AssertionError: expected NaN to be close to 0.6, received difference is NaN, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "01aae216b3cbb2db"
+  },
+  {
+   "name": "listwa bez znaku",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a trim, the frame of a window or a cornice is marked for a light brush, or a frame would run together with its window; the wall is not: AssertionError: expected 1 to be 0.98824 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "194611bba1f4ed82"
+  },
+  {
+   "name": "dach głębokość w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a roof goes in soft patches, whole in the shade and two fifths of them in the light, as bright on the average: AssertionError: 0.05 0.3: expected -0.20000000000000018 to be close to 0.6, received difference is 0.8000000000000002, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "49df39f10f328f15"
+  },
+  {
+   "name": "wierzch gzymsu jak dach",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a roof is what lies flat, a wall leaning by less than half is one still, and the top of a sill is a trim as its front is: AssertionError: 0.51: expected 1.6 to be close to 1, received difference is 0.6000000000000001, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "1788d8f960f813ce"
+  }
+ ],
+ "stopped": null
+}

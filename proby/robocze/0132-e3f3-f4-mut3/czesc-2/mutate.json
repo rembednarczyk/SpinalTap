@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9f5bf6f92635080ec9e687d057e5fb5b3c84a6ec",
+ "baseline": {
+  "files": 1,
+  "tests": 2,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "zasięg nie dochodzi z jakości",
+   "file": "packages/engine/src/renderer/character-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected { joint: 2, copy: +0, …(2) } to deeply equal { joint: +0, copy: 2, swing: +0, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/sheet-worn.test.ts"
+   ],
+   "key": "a29efd69b718a07d"
+  },
+  {
+   "name": "zasięg 36 m na średniej",
+   "file": "packages/engine/src/npr/quality.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > reaches as far as an apron is looked at, on a computer only: AssertionError: expected [ +0, 36, 12 ] to deeply equal [ +0, 12, 12 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-worn.test.ts"
+   ],
+   "key": "223c1b27444e2ed7"
+  },
+  {
+   "name": "płachta w grze dziesięć razy wolniej",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected 77.25563664184007 to be greater than 148"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-worn.test.ts"
+   ],
+   "key": "a763693c29ce1317"
+  },
+  {
+   "name": "płachta w grze bez odległości kamery",
+   "file": "packages/engine/src/renderer/character-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected 2 to be close to 1.603, received difference is 0.397, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-worn.test.ts"
+   ],
+   "key": "67e401f551982b31"
+  }
+ ],
+ "stopped": null
+}

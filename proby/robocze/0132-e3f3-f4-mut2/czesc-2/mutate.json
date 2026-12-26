@@ -1,0 +1,391 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "323ddf5351d2aa88ebeb29a9a5e9c4c914afe0d0",
+ "baseline": {
+  "files": 4,
+  "tests": 42,
+  "failedFiles": [
+   "packages/engine/test/sheet-worn.test.ts"
+  ],
+  "note": "",
+  "result": "pada",
+  "loadOnly": false,
+  "failed": [
+   "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected 153.53031292472235 to be greater than 155"
+  ]
+ },
+ "rows": [
+  {
+   "name": "FADE w górę",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains comes back from far off as it hangs now, not as it hung when it went: AssertionError: expected 0.032264108207322166 to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "49c9207a368670d1"
+  },
+  {
+   "name": "STEPS w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains takes a step of a sixtieth of a second and at most six a picture: AssertionError: expected [ +0, 1, 1, 2, 2, 3, 6, 18 ] to deeply equal [ +0, 1, 1, 2, 2, 3, 6, 6 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "d5d254b4c883d593"
+  },
+  {
+   "name": "przyjście bez opadnięcia",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains has fallen into its folds before it is seen, and falls no longer than that takes: AssertionError: expected 0.2659034072257942 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "0ee083d9473613f8"
+  },
+  {
+   "name": "telefon z ruchem",
+   "file": "packages/engine/src/npr/quality.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected 153.53031292472235 to be greater than 155"
+    ]
+   },
+   "baselineFails": [
+    "packages/engine/test/sheet-worn.test.ts"
+   ],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/sheet-worn.test.ts"
+   ],
+   "key": "9fc707bb75ba0413"
+  },
+  {
+   "name": "klatka pośrednia liczona od poprzedniej, nie od ostatniego postoju",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains moves a sheet the same at 30, 60 and 120 pictures a second, also of a figure that turns, and near it at others: AssertionError: expected 0.04984305849817104 to be less than 0.000001",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains falls on a child as fast as on a man, so by more of its own length: AssertionError: expected 0.8387761187361643 to be greater than 1.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "f43dc24e59102867"
+  },
+  {
+   "name": "HELD w górę",
+   "file": "packages/engine/src/renderer/sheet-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-hang.test.ts",
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains keeps its hem one soft line in a run (G-2106): AssertionError: expected 11.167470338245696 to be less than 9",
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains smooths out as slowly in slowed time as at full speed: AssertionError: expected 1.0007239536021424 to be less than 0.15"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "76510aebd4bfb58d"
+  },
+  {
+   "name": "BACK w górę",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains has fallen into its folds before it is seen, and falls no longer than that takes: AssertionError: expected 0.031408992386585684 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "1f6f437297bb03e0"
+  },
+  {
+   "name": "kość nad nogą nieznana plikowi",
+   "file": "packages/engine/src/renderer/sheet-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > readSheets takes a whole sheet and leaves out one that is not: AssertionError: expected [ Array(1) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "582b8eacafbdc24e"
+  },
+  {
+   "name": "DRAG w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains has fallen into its folds before it is seen, and falls no longer than that takes: AssertionError: expected 0.005173781492445711 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "837c08cd4f837c33"
+  },
+  {
+   "name": "PASSES w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 1.3993044311810823 to be less than 1.1277983809460475",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains keeps its hem one soft line in a run (G-2106): AssertionError: expected 9.876703302224223 to be less than 9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "442789fa845d1c29"
+  },
+  {
+   "name": "nogi pytane co drugi punkt łańcuszka",
+   "file": "packages/engine/src/renderer/sheet-skin.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains asks about the legs where the middle chain has the cloth in the file: three quarters of it, and an eighth each beside it: AssertionError: expected 18 to be 63 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "1e2087fcbc911637"
+  },
+  {
+   "name": "luz od nogi pominięty",
+   "file": "packages/engine/src/renderer/sheet-legs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains puts air between a leg and the cloth it comes at: a point goes ahead of it by a share of their way towards each other, less the further off it is: AssertionError: expected [ 6.22, 3.11 ] to deeply equal [ 8, 4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "b0cfac0ec15f95f7"
+  },
+  {
+   "name": "powietrze pcha też punkty przy pasku",
+   "file": "packages/engine/src/renderer/sheet-legs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-parts.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-parts.test.ts > the parts of a sheet on chains goes the same way in two steps at once as in one after the other: each has the leg's way of its own time: AssertionError: expected 0.03297920881387966 to be less than 1e-9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "71b6e287a03a6c73"
+  },
+  {
+   "name": "przytrzymanie zostaje w ruchu",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains is held hard while it is laid on the legs, not so hard that it cannot fall, and let go then: AssertionError: expected 0 to be greater than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
+   ],
+   "key": "d970c8eed79bca82"
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,139 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "199a47bf3a4efe3ef888bd4bb66edfc77efd98bd",
+ "baseline": {
+  "files": 3,
+  "tests": 32,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "W3 wachlarze w jednym kolorze",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "9c27961ffc5a3799"
+  },
+  {
+   "name": "W7 bryła w innym kolorze niż szkło",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "776835faad79767f"
+  },
+  {
+   "name": "W11 hak odwrócony w ścianę",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/lantern-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-light.test.ts > what the lanterns' cables are tied to (ADR-0143 P3b-3) are a plate of 12 by 12 cm, 3 cm thick, flat on the wall and an ear of 7 cm out of it, whose end holds the cable; none on a phone: AssertionError: expected [ …(3) ] to deeply equal [ [ …(2) ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "dfc4f51598cad0fd"
+  },
+  {
+   "name": "W15 środek serca wyżej",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/lantern-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-light.test.ts > a lantern's glass by the distance (ADR-0143 P3b-3) goes over from its frame to three quarters of its light between 8 and 17 m: AssertionError: expected 0.004514297534642608 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "47daf10fb4ea6de8"
+  },
+  {
+   "name": "W19 dwa sąsiednie kable na jednym haku",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) keep off one another: no lantern in another nor on another's cable: AssertionError: expected 0.2139347671418039 to be greater than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "663a4188b9c45753"
+  }
+ ],
+ "stopped": null
+}

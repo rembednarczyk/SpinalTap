@@ -1,0 +1,135 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "199a47bf3a4efe3ef888bd4bb66edfc77efd98bd",
+ "baseline": {
+  "files": 6,
+  "tests": 69,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "W1 fronty planowane pod losowe kable",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/facade2077-cell.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/facade2077-cell.test.ts > the fronts of 2077 in the clinic's cell (ADR-0143, P3a) are the light ones on a phone: AssertionError: expected 4117 to be 4053 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "key": "31bb8ccf3de49017"
+  },
+  {
+   "name": "W5 szkło bez koloru lampionu",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "2988b8a3b448916e"
+  },
+  {
+   "name": "W9 komórka: szkło nad innym brukiem",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 42,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "key": "aee3d8f19f64964a"
+  },
+  {
+   "name": "W13 skrzynki tylko gdy cała blisko osi",
+   "file": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 5,
+    "tests": 59,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "e3b6865c0d2b4040"
+  },
+  {
+   "name": "W17 kabel o 0,8 m niżej na północnym haku",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 32,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "e62020990bc4d716"
+  }
+ ],
+ "stopped": null
+}

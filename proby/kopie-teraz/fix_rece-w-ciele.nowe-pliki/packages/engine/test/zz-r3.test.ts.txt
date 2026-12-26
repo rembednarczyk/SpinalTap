@@ -28,7 +28,7 @@ import { J } from "../src/renderer/character-animation";
 const VARS = process.env.VARS ? process.env.VARS.split(";").map((v) => v.split(",").map(Number)) : [null];
 it.each(process.env.WHO.split(","))("%s", async (who) => {
   for (const v of VARS) for (const [name0, [warm, wn, doing, n]] of Object.entries(P)) {
-    J.on = v ? 1 : 0; if (v) [T.B, T.A, T.E, T.F] = v;
+    J.on = v ? 1 : 0; if (v) [T.B, T.A, T.E, T.F, T.S = 0.7, T.Y = 0, T.W = 1, T.C = 1, T.Fo = 1, T.O = 1, T.on = 1] = v; if (v) J.on = T.on;
     const name = v ? name0 + " " + v.join(",") : name0;
     const d = await scene.dressed(who, 1);
     scene.go(d, {}, 10); scene.go(d, warm, wn);
@@ -36,7 +36,7 @@ it.each(process.env.WHO.split(","))("%s", async (who) => {
     const at = (b) => Vector3.TransformCoordinates(worldOf(b), inv());
     let was = d.bones.map((b) => at(b.wrist)), v0 = [null, null];
     const o = { who, name, dep: [[], []], fore: [[], []], gap: [[], []], out: [[], []], bend: [[], []], jump: [[], []], jerk: [[], []], x: [[], []], into: new Set() };
-    if (process.env.TRACE) globalThis.DBG = [];
+    if (process.env.TRACE) { globalThis.DBG = []; globalThis.DBG2 = []; }
     for (let i = 0; i < n; i++) {
       scene.go(d, doing, 1);
       d.bones.forEach((b, k) => { const p = at(b.wrist), v = p.subtract(was[k]); o.jump[k].push(v.length()); o.jerk[k].push(v0[k] ? v.subtract(v0[k]).length() : 0); v0[k] = v; was[k] = p;
@@ -49,6 +49,7 @@ it.each(process.env.WHO.split(","))("%s", async (who) => {
       for (const k of [0, 1]) { o.dep[k].push([i, r.hand[k].depth]); o.fore[k].push([i, r.fore[k].depth]); o.gap[k].push(r.hand[k].gap); if (r.hand[k].depth > .005) o.into.add("d" + "LP"[k] + ":" + r.hand[k].into.replace("_primitive", "").replace(/^.*Body/, "B")); if (r.fore[k].depth > .006) o.into.add("p" + "LP"[k] + ":" + r.fore[k].into.replace(/^.*Body_primitive/, "B")); }
     }
     if (process.env.TRACE) for (const k of [0, 1]) for (const [q, nm] of ['side','need','needback','spot','out','back','h','turn','fold','folds'].entries()) if (q) appendFileSync(process.env.OUT, JSON.stringify({ t: 2, who, name, k, nm, v: globalThis.DBG.filter((r) => r[0] === k).filter((_, i) => i % 2 === 0).map((r) => r[q]).join(' ') }) + '\n');
+    if (process.env.TRACE) for (const k of [0, 1]) for (const [q, nm] of ['side','margin','mspot','mkind','mx','my','mz'].entries()) if (q) appendFileSync(process.env.OUT, JSON.stringify({ t: 2, who, name, k, nm, v: globalThis.DBG2.filter((r) => r[0] === k).filter((_, i) => i % 2 === 0).map((r) => r[q]).join(' ') }) + '\n');
     if (process.env.TRACE) for (const k of [0, 1]) appendFileSync(process.env.OUT, JSON.stringify({ t: 1, who, name, k, gap: o.gap[k].map((v) => Math.round(v * 1000)).join(" "), out: o.out[k].filter((_, i) => i % 2 === 0).map(Math.round).join(" ") , bend: o.bend[k].filter((_, i) => i % 2 === 0).map(Math.round).join(" ")}) + "\n");
     const mm = (v) => Math.round(v * 1000), max = (a) => Math.max(...a), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
     const best = (a) => a.reduce((x, y) => (y[1] > x[1] ? y : x));
