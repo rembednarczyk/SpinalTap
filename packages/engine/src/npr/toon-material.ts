@@ -10,6 +10,7 @@ import { ToonPointLights } from "./toon-point-lights";
 import { type ShadowBinding, ToonSceneUniforms } from "./toon-scene-uniforms";
 import { ToonDusk } from "./toon-dusk";
 import { ToonWetGround } from "./toon-wet-ground";
+import { PAINT_SAMPLER, paintTexture } from "./wall-paint";
 
 export type { CityLook } from "./city-look";
 export type { ShadowBinding } from "./toon-scene-uniforms";
@@ -64,6 +65,8 @@ export class ToonMaterials {
   /** The detail layers of the city's facades and ground (ADR-0092). */
   readonly detail: DetailTextures;
   private readonly detailed = new Set<ShaderMaterial>();
+  /** The brush's patterns on the walls and the ground (ADR-0143 P1d-1), one texture for both. */
+  private patterns: BaseTexture | null = null;
 
   constructor(
     private readonly scene: Scene,
@@ -94,7 +97,8 @@ export class ToonMaterials {
     return this.cached(preset, () => {
       const p: ToonPreset = PRESETS[preset];
       const city = p.city !== undefined;
-      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? this.detail.binding : null, look: this.cityLook });
+      const paint = this.cityLook.paint && city ? [[PAINT_SAMPLER, (this.patterns ??= paintTexture(this.scene))] as const] : [];
+      const m = createToonMaterial(this.scene, preset, p, { env: this.env.bindingFor(preset), detail: city ? [...this.detail.binding, ...paint] : null, look: this.cityLook });
       if (city) this.detailed.add(m);
       return m;
     });
