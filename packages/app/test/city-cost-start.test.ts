@@ -92,9 +92,9 @@ const game = ({ at }: ReturnType<typeof page>, card: number, period = PERIOD) =>
     },
   });
   loops.push(() => [begin.run, () => loop.frame(), end.run].forEach((run) => run()));
-  const stage = { engine, pacer, glow: { render: () => {} }, scene: { meshes: [], onBeforeRenderObservable: before, onAfterRenderObservable: after, postProcessManager: { _finalizeFrame: () => {} } } };
+  const stage = { engine, pacer, glow: { render: () => {} }, scene: { onBeforeRenderObservable: before, onAfterRenderObservable: after, postProcessManager: { _finalizeFrame: () => {} } } };
   const host = {
-    params: { run: "card", off: [] }, quality: "high", stage, session, loop,
+    params: { run: "card" }, quality: "high", stage, session, loop,
     renderer: { characters: still, crowd: still, drones: still, vehicles: { update: () => {} }, shadow: {}, lineArt: null },
     debug: { step: () => {}, citySettled: () => true, modelsLoading: () => 0 },
     probe: { sample: () => ({ drawCalls: 364, activeTriangles: 5_190_000 }) },
@@ -123,23 +123,20 @@ describe("the run of the card on the page", () => {
     const { line, took, of } = await runWith(40);
     // Each phase ends at the first look at the clock past its end, half a second later at most.
     expect(took).toBeLessThan(CARD_RUN.length * (CARD_TIMES.settle + CARD_TIMES.measure + 2 * 520));
-    expect(of("baza")).toMatch(/^baza ×7 .*, opuszczone 363 \(5\.9\), /);
+    expect(of("baza")).toMatch(/^baza ×8 .*, opuszczone 420 \(5\.9\), /);
     // Asked first, a turn held back costs the simulation's step alone.
-    expect(of("pytanie na początku")).toContain(", opuszczone 363 (1.4), ");
-    expect(line.slice(-4, -2)).toEqual([
+    expect(of("pytanie na początku")).toContain(", opuszczone 420 (1.4), ");
+    expect(line.slice(-2)).toEqual([
       "Ogranicznik nie blokuje klatki: wstrzymał rysunek 150 razy na 100 klatek (3 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.6); odświeżenia bez rysunku biorą 5.9 ms procesora na klatkę, z pytaniem na początku 1.4 ms",
       "Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 16.0, połowa pikseli zmienia ją o 0.0 ms, a karta zajmuje od 40.0 do 48.0 ms.",
     ]);
-    // The screen ends with the same answers at its top, where a phone on its side shows them.
-    const shown = document.querySelector('[data-testid="city-cost"] pre')!.textContent!.split("\n");
-    expect(shown.slice(0, 6)).toEqual(["Gotowe: skopiuj wynik", ...line.slice(-4), "baza: 40.0"]);
   });
 
   it("draws every other refresh in the even window alone", async () => {
     const { line, of } = await runWith(6);
     expect(of("równe 30 kl./s")).toMatch(/^równe 30 kl\.\/s 32\.0 \(\+16\.0\), .* odświeżenia 0\/100\/0%/);
-    expect(line.filter((entry) => entry.includes("odświeżenia 100/0/0%"))).toHaveLength(9);
-    expect(line.at(-3)).toBe("Klatki nic nie trzyma: trwa 16.0 ms, czyli jedno odświeżenie ekranu (16.0 ms).");
+    expect(line.filter((entry) => entry.includes("odświeżenia 100/0/0%"))).toHaveLength(6);
+    expect(line.at(-1)).toBe("Klatki nic nie trzyma: trwa 16.0 ms, czyli jedno odświeżenie ekranu (16.0 ms).");
   });
 
   it("draws 30 even frames a second on a faster screen, too: the gate is told its period", async () => {

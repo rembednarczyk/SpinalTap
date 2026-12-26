@@ -132,7 +132,7 @@ const walls = (fr: SuperFrame, m: SuperColors, p: Plan, j: number): void => {
   fr.part("seam").quad(...sideOn(far + s * 0.02, s, back, front, v1 - 0.34, v1 - 0.22), m.steel);
   fr.quad(...sideOn(far + s * 0.02, s, back * 0.45 - 0.05, back * 0.45 + 0.05, v0, v1 - 0.34), m.steel);
   if (top) return side(back, front, p.b, scale(m.skin, 0.8));
-  fr.box(a, b, v0, v1, back, front, skin, left ? "l" : "r");
+  fr.part("flank").box(a, b, v0, v1, back, front, skin, left ? "l" : "r");
   const n = Math.min(5, Math.floor((-back - 1.8) / p.b));
   for (let i = 0; i < n; i++) {
     if ((i * 3 + j * 2) % 7 === 4) continue;
