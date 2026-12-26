@@ -1,0 +1,105 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "03be375a8bf5e72bb071a21542bb4057ad801bbc",
+ "baseline": {
+  "files": 3,
+  "tests": 65,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arena bez id gracza",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 7,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "e03a5b4876314ca8"
+  },
+  {
+   "name": "otwarcie bez czasu na końcu kroku",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "0a2ccbd0b57d43fa"
+  },
+  {
+   "name": "klatka bez czasu",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand paused, stands at the end of the step under way; a frame on is one step, to the last: AssertionError: expected { view: 'bok', at: 3, …(2) } to match object { seconds: NumberCloseTo{…}, steps: 1 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "709c235604b3efbd"
+  },
+  {
+   "name": "auto z boku pasażera",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > everyone a view is for stands in it whole at every picture auto: AssertionError: expected { step: 9, view: 'bok', …(2) } to deeply equal { step: 9, view: 'bok', …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "4d68b6ce7a7ac02b"
+  }
+ ],
+ "stopped": null
+}

@@ -11,7 +11,7 @@ Nocą szyldy, witryny, latarnie, rurki, pręty i lampiony świecą na ściany ka
 - `npr/neon-field.ts`: siatka światła wokół oka, 256 × 40 × 256 m, komórka 1 m (na `low` 2 m). Domy zasłaniają światło. Okno idzie za graczem blokami 16 m, a nowy blok pojawia się tam, gdzie światło na ścianie już wygasło.
 - `mapcity/neon-sources.ts`: źródła czytane z narysowanych szyldów, elewacji i latarni oraz z szyldów gry. Co zgaśnie albo zniknie, gaśnie też w siatce.
 - `npr/neon-look.ts`: jeden odczyt siatki na piksel ściany i cztery stopnie światła z karty wizji.
-- **Dlaczego na bieżąco, a nie kafle z budowy mapy:** kafle to 160 MB na km² (z rachunku) i osobne wersje dla zgaszonego hologramu i `elewacje`. Na bieżąco jest stałe 10,5 MB i najwyżej ok. 3 ms na klatkę.
+- **Dlaczego na bieżąco, a nie kafle z budowy mapy:** kafle to 160 MB na km² (z rachunku) i osobne wersje dla zgaszonego hologramu i `elewacje`. Na bieżąco jest stałe 10,5 MB i zwykle ok. 3 ms na klatkę, dopóki jest co liczyć.
 
 ## Kolor ścian wobec szkicu (mediana jasności / nasycenia, noc w deszczu)
 Kadry są z przyjętego obrazu (`ab62f4cbe`), „przed” to farba bez tej zmiany.
@@ -49,3 +49,11 @@ Pary z maszyn GitHuba, 640 × 360, bez karty graficznej, `?look=full` przed (mai
 - Niebo nad deptakiem jest jaśniejsze niż w szkicu, nad dachami nadal ciemniejsze.
 
 ## Testy
+- Progi z obu stron: `neon-look.test.ts` (kolor, stopnie światła, jasność, stiuk), `neon-field.test.ts` (siatka i zasłanianie), `neon-sources.test.ts` (siła i zasięg źródeł), `neon-wiring.test.ts` (podłączenie do miasta, szyldów gry, latarni i telefonu), do tego niebo w `dusk-look.test.ts`.
+- Mutacje na maszynach GitHuba: `docs/mutacje/adr0143-p1d2a.json`, 335 z 335 zgodnych. 333 mają paść i padają. Dwie zmieniają znak „tu nie ma dachu” i mają przechodzić, bo nic od nich nie zależy.
+- `pnpm dowod`: testy nieba, lampionów i `?look=` padają z plikami z main, przechodzą ze zmianą.
+- `pnpm gates` zielone, hash symulacji bez zmian.
+- **Bez parametru:** tekst shadera ścian i ziemi jest ten sam co w main w 512 z 512 zestawów opcji, a nieba bez mroku też. Zdjęcia nie są powtarzalne co do piksela, bo szyldy, kurtyny neonów, kałuże i drony się ruszają. W sześciu kadrach para main i ta gałąź różni się na 2–12% pikseli, para main i main na 2–11%. Na ścianach obejrzanych kadrów różnic powyżej 8 z 255 nie ma.
+- **Po domknięciu** obraz `?look=full` jest ten sam co przyjęty: sześć kadrów, różnice powyżej 8 z 255 tylko na rzeczach w ruchu.
+
+Przy testach znalazł się jeden błąd, poprawiony tutaj: szyld albo lampa pod ulicą świeciły na ściany nad nią, gdy teren doczytał się po nich. Żaden z 30 szyldów i lamp gry na mapie Lublina nie leży dziś pod ulicą, więc obrazu to nie zmienia. Podziemi (W-3, Trasa Podziemna) nie sprawdzałem.
