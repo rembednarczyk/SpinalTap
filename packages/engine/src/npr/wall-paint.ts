@@ -53,6 +53,8 @@ export const WALL_PAINT = {
   light: { step: 0.9, up: 2.2, along: 2 },
   /** How many times finer than the brush the patterns may be, in steps of their mipmaps: what is finer would only glitter as the street goes by. */
   soft: 1.5,
+  /** The same for the drawn grain of the wall's own surface (`detailTex` has 1): a crack or a joint stays, a pore goes. */
+  grain: 2.5,
   /** A line of a surface's own drawing (a joint) is one to the brush from this strength on. */
   line: 0.35,
   /** The setts and their courses are one as long as this much of them is left. */

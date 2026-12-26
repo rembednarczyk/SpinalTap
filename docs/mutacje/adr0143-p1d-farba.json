@@ -2861,6 +2861,26 @@
    ]
   },
   {
+   "nazwa": "ziarno ściany w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "grain: 2.5,",
+   "zamiana": "grain: 1.25,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ziarno ściany w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "grain: 2.5,",
+   "zamiana": "grain: 7.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
    "nazwa": "linia do końca w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "least: 0.03,",
@@ -3365,6 +3385,16 @@
    "plik": "packages/engine/src/npr/toon-material.ts",
    "tekst": "this.cityLook.paint && city ? [[",
    "zamiana": "this.cityLook.paint && p.city === \"facade\" ? [[",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ziarno ściany jak w grze",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "texture2D(${sampler}, q * wl.x, ${WALL_PAINT.grain.toFixed(1)})",
+   "zamiana": "texture2D(${sampler}, q * wl.x, 1.0)",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"

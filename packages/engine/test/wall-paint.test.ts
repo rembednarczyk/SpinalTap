@@ -6,6 +6,7 @@ import { PAINT_MARK } from "../src/npr/paint-look";
 import { PAINTED_INK } from "../src/npr/painted-ink";
 import { PAINTED, PAINT_SAMPLER, WALL_PAINT, WALL_PAINT_GLSL, paintPattern, paintTexture } from "../src/npr/wall-paint";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
+import { TOON_FRAGMENT } from "../src/npr/toon-shader";
 import { roofMeta, trimMeta, wallMeta } from "../src/renderer/mapcity/facade-frame";
 import type { Stage } from "../src/renderer/stage";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -134,7 +135,7 @@ describe("a wall's paint", () => {
         size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3, own: 0.4, floor: [0.04, 0.08],
       },
       board: { under: 0.45, half: 0.65, edge: 0.05 },
-      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, line: 0.35, least: 0.03, setts: [0.5, 1.8],
+      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, grain: 2.5, line: 0.35, least: 0.03, setts: [0.5, 1.8],
       course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
     });
   });
@@ -209,6 +210,22 @@ describe("a wall's paint", () => {
     at([9, 5, 0], [1, 0, 0]).flat().forEach((x, i) => expect(x).toBeCloseTo(at([3, 5, 0], [1, 0, 0]).flat()[i]!, 3));
     expect(Math.abs(at([9, 5, 11], [1, 0, 0])[0]![0]! - at([9, 5, 0], [1, 0, 0])[0]![0]!)).toBeCloseTo(1, 4);
     expect(at([3, 5, 0], undefined, 0.6)[0]).not.toEqual(a[0]);
+  });
+
+  it("reads the grain of the wall's surface two and a half steps coarser: its pores would be crumbs on the paint, too big for the brush", () => {
+    const read = (material: number, defines: readonly string[]) => {
+      const seen: Value[] = [];
+      const samplers = { detailWalls: 11, detailGround: 12, detailRoofs: 13, detailExtra: 14, [PAINT_SAMPLER]: 7 };
+      const look = (step?: Value) => (sampler: Value, _uv: Value, bias?: Value): Value => (seen.push([sampler as number, (step ?? bias) as number]), [0.5, 0.5, 0.5, 1]);
+      const program = glslProgram(TOON_FRAGMENT, ["FACADE", "DETAIL", ...defines], { texture2D: look(), detailTex: look(1), fwidth: () => [0, 0] });
+      const [x, y] = wallMeta(3.2, 3, 1, SEED);
+      program.call("facadePaint", [[0.5, 0.5, 0.5], [0.1, 6], [x + 128 * material, y], [0, 0, 1], [0, 6, 0], 5], samplers);
+      return seen;
+    };
+    for (const [material, sampler] of [[0, 11], [4, 13], [5, 14]] as const) {
+      expect(read(material, [PAINTED])).toEqual([[sampler, 2.5]]);
+      expect(read(material, [])).toEqual([[sampler, 1]]);
+    }
   });
 
   it("is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes", () => {

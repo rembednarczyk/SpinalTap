@@ -158,7 +158,7 @@ describe("a line finer than the brush", () => {
     const rough: Picture = (x, y) => (step1(x, y).slice(0, 3).map((c) => c + 0.02 * grain(x, y)).concat(1) as unknown as Pixel);
     expect(Math.abs((paint(rough).out[0] as number) - (film(0.3)[0] as number))).toBeLessThan(0.02);
     // One step of the target in the black is half of its light and still no line.
-    const black: Picture = (x, y) => (x === 0 && y === 0 ? [1 / 255, 1 / 255, 1 / 255, 1] : [2 / 255, 2 / 255, 2 / 255, 1]);
+    const black: Picture = (_x, y) => (y === 0 ? [1 / 255, 1 / 255, 1 / 255, 1] : [2 / 255, 2 / 255, 2 / 255, 1]);
     const [got, own, dab] = [paint(black).out[0] as number, film(1 / 255)[0] as number, film(2 / 255)[0] as number];
     expect((got - own) / (dab - own)).toBeGreaterThan(0.3);
   });

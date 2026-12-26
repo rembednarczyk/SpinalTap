@@ -11,6 +11,9 @@ import { WALL_PAINT } from "./wall-paint";
  * distance so far grids do not shimmer.
  */
 
+/** A wall's detail layer under the paint, as coarse as `WALL_PAINT.grain` says. */
+const GRAIN = (sampler: string): string => `texture2D(${sampler}, q * wl.x, ${WALL_PAINT.grain.toFixed(1)})`;
+
 /**
  * Facades: uv = (along the wall, up from the ground floor) in metres; uv2.x = storey in
  * decimetres (integer) + 128 × the surface's detail layer (ADR-0092) + bay / 10, uv2.y = style (integer: window style, +8 shop front, 16 roof)
@@ -68,7 +71,12 @@ vec3 facadePaint(vec3 albedo, vec2 q, vec2 meta, vec3 n, vec3 p, float dist) {
   float wcode = q.y < 0.55 && mat < 0.5 ? 2.0 : mat;
   vec4 wm;
   vec2 wl = wallLayer(wcode, wm);
+#ifdef PAINTED
+  // Coarser yet: the plaster's grain would be left on the paint as dark crumbs, too big for the brush to take.
+  vec4 wt = wcode > 4.5 ? ${GRAIN("detailExtra")} : wcode > 3.5 ? ${GRAIN("detailRoofs")} : ${GRAIN("detailWalls")};
+#else
   vec4 wt = wcode > 4.5 ? detailTex(detailExtra, q * wl.x) : wcode > 3.5 ? detailTex(detailRoofs, q * wl.x) : detailTex(detailWalls, q * wl.x);
+#endif
   k *= detailK(wt, wm, wl.y * fade);
 #endif
   if (q.y < 0.55) k *= 0.7;
