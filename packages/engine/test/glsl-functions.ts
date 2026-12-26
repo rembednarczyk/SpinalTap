@@ -101,6 +101,8 @@ const swizzle = (letters: string): number[] => [...letters].map((c) => ("xyzw".i
 /** One text's parser: a cursor over its tokens, functions read as closures over an environment. */
 class Reader {
   readonly functions = new Map<string, Func>();
+  /** Variables outside of the functions, and what each begins with. */
+  readonly variables = new Map<string, Expr>();
   private readonly tokens: string[];
   private at = 0;
 
@@ -132,6 +134,11 @@ class Reader {
   private topLevel(): void {
     if (!TYPES.test(this.take())) throw new Error(`a type expected near: ${this.tokens.slice(this.at - 2, this.at + 6).join(" ")}`);
     const name = this.take();
+    if (this.has("=")) {
+      this.variables.set(name, this.expression());
+      this.want(";");
+      return;
+    }
     this.want("(");
     const params: Param[] = [];
     while (!this.has(")")) {
@@ -358,11 +365,12 @@ export interface GlslProgram {
 
 /** The functions of `glsl` as compiled with `defines`. */
 export const glslProgram = (glsl: string, defines: readonly string[] = [], extern: Readonly<Record<string, (...args: Value[]) => Value>> = {}): GlslProgram => {
-  const { functions } = new Reader(preprocess(glsl, defines), extern);
+  const { functions, variables } = new Reader(preprocess(glsl, defines), extern);
   return {
     call(name, args, globals = {}) {
       const env = { ...globals } as Env;
       Object.defineProperty(env, GLOBAL, { value: env });
+      for (const [variable, begin] of variables) env[variable] ??= begin(env);
       return invoke(functions.get(name) ?? fail(`no function ${name}`), args, env);
     },
   };

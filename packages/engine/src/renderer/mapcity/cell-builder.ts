@@ -10,8 +10,6 @@ import { planAlchemiaSigns } from "../alchemia/front-signs";
 import { planDeptakSigns } from "../alchemia/deptak-signs";
 import { findSpans, planFarCanyon, planNearCanyon } from "./canyon-plan";
 import { planCanyonSigns } from "./canyon-signs";
-import { quietSpans } from "./lantern-lines";
-import { planLanternBodies, planLanternGlass } from "./street-lanterns";
 import { curtainSpans, planNeonLines } from "./neon-curtain";
 import { type FaraLook, planFaraHolo } from "./fara-holo-signs";
 import { planKagamiAd } from "./fara-kagami-ad";
@@ -92,8 +90,7 @@ export class CellBuilder {
       const e = entries.buildings.get(id);
       return e ? [withLandmark(facadeFrame(entries.building(id, e), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt), e.landmark, dusk)] : [];
     });
-    const spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
-    cell.spans = facades ? quietSpans(spans) : spans;
+    cell.spans = cell.frames.flatMap((f) => findSpans(f, entries.acrossAt));
     cell.curtains = facades ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
@@ -134,7 +131,6 @@ export class CellBuilder {
     cell.names = names;
     cell.asked = asked;
     planCanyonSigns(signs, cell.frames, cell.spans, lite, this.deps.materials.cityLook.facades, cell.curtains);
-    if (this.deps.materials.cityLook.facades) planLanternGlass(signs, cell.spans, cell.bounds, lite, entries.drawnGround);
     // The metro's glass and names (ADR-0071 stage 3) join a cell's signs; the glass is a pavilion's walls, so in any cell.
     planPavilionSigns(signs, cell.bounds, lite);
     // So do the building sites' beacons and boards (ADR-0087 stage 2), the boards in the player's language.
@@ -203,9 +199,7 @@ export class CellBuilder {
     const place = facadeProps ? (s: PropSlot) => slots.push(s) > 0 : undefined;
     planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built);
     if (facadeProps) bakeSlots(sink, facadeProps, slots, lite);
-    const { facades } = this.deps.materials.cityLook;
-    planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround, facades);
-    if (facades) planLanternBodies(sink, cell.spans, cell.bounds, lite, this.deps.entries.drawnGround);
+    planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround);
     planNeonLines(sink, cell.curtains, lite);
     if (sink.empty) return;
     const m = this.mesh(`map-near-${cell.key}`, sink, "facade");

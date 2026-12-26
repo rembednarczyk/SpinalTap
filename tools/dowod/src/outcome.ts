@@ -61,10 +61,6 @@ export interface MutationRow {
   readonly tests: readonly string[];
   /** A mutation `--auto-progi` made: its constant and side. */
   readonly auto?: AutoMark;
-  /** What the mutation is (`keyOf`), for a later `--po`; none in results older than 26.12. */
-  readonly key?: string;
-  /** The commit it ran on, when the row comes from an earlier result (`--po`). */
-  readonly from?: string;
 }
 
 /** A mutation agrees when its result is the expected one and its tests passed without it. */
@@ -77,7 +73,7 @@ export const mutationTable = (rows: readonly MutationRow[]): string[] => {
   const lines = ["| # | mutacja | plik | wynik | oczekiwano | zgodne | s |", "|---|---|---|---|---|---|---|"];
   rows.forEach((r, i) => {
     const ok = agrees(r) ? "tak" : r.baselineFails.length > 0 ? "NIE (baza pada)" : "NIE";
-    lines.push(`| ${i + 1} | ${cell(r.name)}${r.auto ? " (auto)" : ""} | ${cell(r.file)} | ${resultText(r.outcome)} | ${r.expected} | ${ok} | ${r.from ? `z ${r.from.slice(0, 8)}` : r.seconds} |`);
+    lines.push(`| ${i + 1} | ${cell(r.name)}${r.auto ? " (auto)" : ""} | ${cell(r.file)} | ${resultText(r.outcome)} | ${r.expected} | ${ok} | ${r.seconds} |`);
   });
   for (const [i, r] of rows.entries()) {
     const why = [...r.outcome.failed, ...(r.outcome.note ? [r.outcome.note] : []), ...r.baselineFails.map((f) => `bez mutacji pada: ${f}`)];
