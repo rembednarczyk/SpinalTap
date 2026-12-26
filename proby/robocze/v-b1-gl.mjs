@@ -1,0 +1,4 @@
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { join } from 'node:path';
+const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage();
+console.log(await p.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'), B = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B); const o = {}; for (const mb of [0.05, 0.5, 1, 3.2]) { const d = new Uint32Array(mb * 1e6 / 4), t = []; for (let i = 0; i < 60; i++) { const a = performance.now(); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); t.push(performance.now() - a); } t.sort((x, y) => x - y); o[mb] = [t[30], t[59]]; } return JSON.stringify(o); })); await b.close();
