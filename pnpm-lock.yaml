@@ -352,8 +352,6 @@ importers:
 
   tools/wt-start: {}
 
-  tools/zdjecia: {}
-
 packages:
 
   '@asamuzakjp/css-color@7.1.9':

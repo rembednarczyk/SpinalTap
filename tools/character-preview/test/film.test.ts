@@ -1,24 +1,25 @@
 import { describe, expect, it } from "vitest";
-import type { CharacterRig } from "../../../packages/engine/src/renderer/characters.ts";
-import { figureSeed } from "../../../packages/engine/src/renderer/clips/pose-lay.ts";
-import { ALIKE, clothShots, doingAt } from "../src/film-shots.ts";
-import { BODIES } from "../src/sheets.ts";
+import { SEAT, clothShots, doingAt, seatAt } from "../src/film-shots.ts";
 
 describe("the film of clothes in movement", () => {
-  const shots = clothShots(BODIES.slice(0, 3));
+  const shots = clothShots();
 
   it("shows every movement from the front and from the side, in a minute", () => {
     const moves = ["stanie", "chód", "bieg", "zwrot", "siad", "kucanie"];
-    expect(shots.map((s) => s.name)).toEqual([...moves.flatMap((m) => [`${m}, z przodu`, `${m}, z boku`]), "bieg, z przodu, zamiana miejsc"]);
+    expect(shots.map((s) => s.name)).toEqual(moves.flatMap((m) => [`${m}, z przodu`, `${m}, z boku`]));
     expect(shots.reduce((sum, s) => sum + s.seconds, 0)).toBeLessThan(60);
     for (const s of shots) expect(Number.isInteger(s.seconds * 30), s.name).toBe(true);
   });
 
-  it("shows the run once more with the places changed", () => {
-    const [first, again] = [shots[4]!, shots.at(-1)!];
-    expect(again).toEqual({ ...first, name: again.name, who: [...first.who].reverse() });
-    expect(again.who).not.toEqual(first.who);
-    expect(clothShots(BODIES.slice(0, 1))).toHaveLength(12);
+  it("looks straight at the one figure of a picture and holds him whole across", () => {
+    for (const { camera, width, height, name } of shots) {
+      // Straight on; at the side of the crouch before him, where the raised knee was cut off.
+      const ahead = name === "kucanie, z boku" ? 0.15 : 0;
+      expect([camera.from[0], camera.to[0]], name).toEqual([ahead, ahead]);
+      // A thigh that stands out before him ends 65 cm from where he stood.
+      expect(((Math.tan(camera.fov / 2) * camera.from[2]) * width) / height, name).toBeGreaterThan(0.5);
+      expect(width % 2, name).toBe(0);
+    }
   });
 
   it("does each thing from its second on, and turns back to where he stood", () => {
@@ -31,18 +32,11 @@ describe("the film of clothes in movement", () => {
     expect(doingAt(shot, 9)).toEqual({ crouch: 1, yaw: 1 });
   });
 
-  it("gives everyone the same idle at the same moment of it", () => {
-    const seeds = ALIKE.map((n) => figureSeed({ root: { name: `e${n}` } } as CharacterRig));
-    expect(ALIKE.length).toBe(BODIES.length);
-    expect(new Set(seeds.map((s) => Math.floor(s * 5))).size).toBe(1);
-    // A clip takes some ten seconds.
-    expect(Math.max(...seeds) - Math.min(...seeds)).toBeLessThan(0.0001);
-  });
-
-  it("keeps three figures side by side in the picture", () => {
-    for (const { camera, apart, width, height, name } of shots) {
-      const half = (Math.tan(camera.fov / 2) * (camera.from[2] - camera.to[2]) * width) / height;
-      expect(half, name).toBeGreaterThan(apart + 0.35);
-    }
+  it("puts the box behind his back, whichever way he faces, and only where he sits", () => {
+    expect(shots.filter((s) => s.seat).map((s) => s.name)).toEqual(["siad, z przodu", "siad, z boku"]);
+    const [front, side] = [seatAt(0), seatAt(Math.PI / 2)].map((p) => p.map((v) => Math.round(v * 1000) / 1000 + 0));
+    expect(front).toEqual([0, 0.265, -0.3]);
+    expect(side).toEqual([-0.3, 0.265, 0]);
+    expect(SEAT.size.y).toBeLessThan(0.54); // the hips come down to 0.53 m
   });
 });

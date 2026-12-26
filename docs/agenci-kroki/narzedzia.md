@@ -22,8 +22,6 @@ Bez pomocy (skrypty gry, bake i import mapy): `dev`, `build`, `preview`, `typech
 - `pnpm wypiek:ktx2`: Wypiek tekstur postaci do KTX2 (UASTC) obok plików gry: siatki, morphy, materiały i rozszerzenia VRM bez zmian (ADR-0076).
 - `pnpm podglad:postac`: Podgląd pliku postaci w rendererze gry bez miasta: stałe arkusze i raport liczbowy (ADR-0132 E2b).
 - `pnpm ocena:slepa`: Zestaw do ślepej oceny arkuszy (pary w obu kolejnościach, strony kontrolne, klucz osobno) i jego wynik (ADR-0132 E2b).
-- `pnpm podglad`: Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
-- `pnpm zdjecia`: Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
 - `pnpm shots:compare`: Zrzuty przed i po zmianie obok siebie, z liczbami (ADR-0054): build i e2e/glitch-shots.spec.ts dla dwóch refów.
 - `pnpm shots:palette`: Podział 60-30-10 zrzutów: baza, światło motywowane, akcenty (docs/zasady-lokacji.md §13).
 - `pnpm bench:ab`: Pomiar A/B czasu dwóch refów w parach (ADR-0046): test Vitest albo dowolne polecenie.
@@ -210,34 +208,6 @@ Wejście: katalogi z PNG o tych samych nazwach, z pnpm podglad:postac --bez-podp
 Wyjście: zestaw: <out>/NN.png, instrukcja.md i odpowiedzi.json do wypełnienia; klucz musi leżeć poza <out> i sędzia go nie dostaje.
   wynik: trafienia wad, fałszywe alarmy, wygrane a i b (tylko te same w obu kolejnościach) i udział wyborów lewej strony.
 Kody: 0 w porządku, 1 sędziowie nie przeszli stron kontrolnych (próg 27 z 30 trafień, 1 alarm na 12 czystych), 2 zły argument.
-```
-
-## pnpm podglad
-
-```text
-Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
-Użycie: pnpm podglad <kadr|lista.json>… [--parametry "weather=clear&look=full"] [--godzina 22] [--rozmiar 1280x720] [--out <katalog>]
-  pnpm podglad … --sam-shader: podmień tylko teksty shaderów, choć zmieniły się też liczby albo kod w TS (reszta zmiany nie wejdzie)
-  pnpm podglad --stop: zamknij grę i oddaj 4,6 GB pamięci; po 30 minutach bez zleceń zamyka się sama
-Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: zdobienia, prog, dachy, mega, gora, dach, polnoc, polnoc-dach, kurt50, klinika-dach, bliski, dachul, tele;
-  albo lista jak w pnpm zdjecia (docs/agenci-kroki/zdjecia.md). Zmiana poza tekstem shaderów sama buduje grę i startuje ją od nowa.
-Wyjście: <out>/<kadr>.png (domyślnie reports/podglad/zdjecia) i linie mówiące, co zrobiono: podmiana, nowy start z powodem, czasy.
-Kody: 0 wszystkie zdjęcia są, 1 shader albo gra się nie buduje lub zdjęcia brakuje, 2 zły argument.
-```
-
-## pnpm zdjecia
-
-```text
-Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
-Użycie: pnpm zdjecia <lista.json> --ci [--ref HEAD] [--przed <ref>] [--maszyny 8] [--out <katalog>]
-  pnpm zdjecia <lista.json> --dist po=<zbudowana gra> [--dist przed=<zbudowana gra>] [--czesc k/n] [--out <katalog>]
-  --ci: grę budują i fotografują maszyny GitHuba, a nie ta; puszczaj w tle, bez kolejki seki-heavy. Build tego samego commitu jest pamiętany.
-  --przed: te same kadry z drugiego commitu, każda para na tej samej maszynie, z odpowiedzią „co do piksela” albo „różne”.
-Wejście: {"wspolne": {"parametry": "weather=rain&look=full", "godzina": 22}, "zdjecia": [{"kadry": ["mega", "prog"]}, {"nazwa", "kadr":
-  {"oko", "cel", "fov", "przes", "seki"}, "rozmiar", "seria": {"klatki", "krok"}}], "skrypty": [{"nazwa", "plik"}]} (docs/agenci-kroki/zdjecia.md);
-  kadry po nazwie: zdobienia, prog, dachy, mega, gora, dach, polnoc, polnoc-dach, kurt50, klinika-dach, bliski, dachul, tele; liczy commit --ref, niezatwierdzone zmiany nie wchodzą.
-Wyjście: <out>/po/<nazwa>.png, <out>/przed/<nazwa>.png, <out>/skrypty/<nazwa>/, tabela, zdjecia.json i zdjecia.txt (domyślnie reports/zdjecia).
-Kody: 0 wszystkie zdjęcia są, 1 któregoś brakuje, 2 zły argument albo lista.
 ```
 
 ## pnpm shots:compare
@@ -758,18 +728,19 @@ Kody:     0 gotowe, 2 zły argument.
 
 ```text
 Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
-Użycie: pnpm mutate <plik-mutacji.json> [--ci [--maszyny 8]] [--po <mutate.json,…>] [--out <katalog>] [--only <nazwa,…>] [--ref HEAD]
-  [--no-baseline] [--timeout 900] [--no-lock] [--czesc k/n] [--auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]]
-  --ci: liczą maszyny GitHuba, a nie ta (26.12); tak puszczasz każdą listę dłuższą niż kilka mutacji, w tle, bez kolejki seki-heavy.
-  --po: mutacja zgodna w podanym wyniku nie rusza drugi raz, gdy ona, jej plik i testy są takie same („z <sha>” zamiast czasu).
-  --auto-progi: dokłada stałe NAZWA = liczba z diffu --base...--ref, zmienione albo użyte w zmienionej linii, ×0,5 i ×3 („pada”);
-  plik mutacji jest wtedy zbędny, a --lista tylko wypisuje stałe i ich testy.
+Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
+  pnpm mutate [<plik-mutacji.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20] […]
+  --auto-progi: dokłada stałe liczbowe NAZWA = liczba z plików .ts diffu --base...--ref (bez testów), zmienione
+  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); testy: --testy, testy pliku
+  albo powiązane z plikiem stałej i z plikami, które ją importują po nazwie; --lista tylko je wypisuje z testami.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
-  (docs/agenci-kroki/dowod.md); bez testy: testy powiązane z plikiem; liczy commit --ref, niezatwierdzone zmiany nie wchodzą.
-Wyjście: przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania; mutate.json, mutate.txt i logi w --out
-  (domyślnie reports/mutate). Automatyczna, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
-Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza
-  mutacja bez wyniku testów (przerwanie z powodem).
+  (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
+  liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
+Wyjście: najpierw przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania;
+  mutate.json, mutate.txt i logi w --out (domyślnie reports/mutate). Checkout wołającego nietknięty.
+  Automatyczna mutacja, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
+Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
+  bez wyniku testów (przerwanie z powodem).
 ```
 
 ## pnpm dowod
