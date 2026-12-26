@@ -71,7 +71,7 @@ export const FILM_LAY = ((): { readonly gain: number; readonly lift: number } =>
 })();
 
 /** The eye's brightness of a colour of the screen: what the shadows are measured by, so their hue turns and their share of the picture does not. */
-const SEEN = [0.2126, 0.7152, 0.0722] as const;
+export const SEEN = [0.2126, 0.7152, 0.0722] as const;
 const seen = (c: Rgb): number => c[0] * SEEN[0] + c[1] * SEEN[1] + c[2] * SEEN[2];
 
 /** The hue the shadows of a district lean to, at brightness 1, in the screen's values: that of its ambient light, turned to plum. */

@@ -1,19 +1,20 @@
 import { Constants, RawTexture, type Scene } from "../babylon";
 import { MONUMENT_MARK } from "./dusk-look";
-import { FILM } from "./film-curve";
+import { FILM, SEEN } from "./film-curve";
 
 /**
  * The painted walls of the trial look (ADR-0143 P1d-1, `?look=farba`): what the brush of `paint-look.ts` has to run
- * together. Three patterns of the vision's plaster (`docs/plany/karta-wizji.md`, "Ściana"), fixed to the world: a house's
- * colour in patches, violet streaks down it, and the edge of every light on it drawn by the brush. The rest of the vision's
- * wall (the net, the bare brick, the stucco) is P3a-3. The ground has nothing of it but the marks of its joints. The numbers of
- * the colour are the vision's, in linear light as it holds its walls; the game holds the screen's values, where half the
- * light is 0.73 of the colour, so they are applied there with the film's gamma.
+ * together. The patterns of the vision's plaster (`docs/plany/karta-wizji.md`, "Ściana"; `gl.js` of the trial), fixed to the
+ * world: a house's colour in patches, violet streaks down it, the brush's strokes in the colour and in the edge of every
+ * light, and the shadow in patches of plum, navy and rust. The ground, the roofs and the shutters have the strokes alone. The
+ * rest of the vision's wall (the net, the bare brick, the stucco) is P3a-3. The numbers are the vision's, in linear light as
+ * it holds its walls; the game holds the screen's values, where half the light is 0.73 of the colour, so they are applied
+ * there with the film's gamma.
  */
 
 /** The define of the facades' and the ground's programs under the paint. */
 export const PAINTED = "PAINTED";
-/** The sampler of the patterns: r the vision's noise of 14 cells, g its brush strokes; tiled. */
+/** The sampler of the patterns: r the vision's noise of 14 cells, g the shades of its brush strokes, b how the paint lies in them; tiled. */
 export const PAINT_SAMPLER = "paintSampler";
 
 export const WALL_PAINT = {
@@ -21,8 +22,31 @@ export const WALL_PAINT = {
   patch: { size: 11, from: 0.8, more: 0.4 },
   /** Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint. */
   streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] },
-  /** What the patches and the streaks take of a wall's light on the average (a twelfth), given back: how dark a street is, the dusk decides (P1b). */
-  even: 1.09,
+  /** By day the streaks are this much of the night's and the patches so many times as deep: in an even light the streaks are a pattern, and a patch is what is left of the brush. */
+  day: { patch: 1.7, streak: 0.6 },
+  /** What the patches and the streaks take of a wall's light on the average, given back at night and by day: how dark a street is, the dusk decides (P1b). */
+  even: [1.088, 1.035],
+  /** The strokes in a surface's colour, the broad and the fine ones; on a plain surface the broad ones alone, and they count by `power`, for it has nothing else. */
+  dab: { broad: 0.34, fine: 0.16, power: 0.7 },
+  /**
+   * A wall in the shade, where no light has an edge to move: all of it under the one brightness of the screen, none over
+   * the other. Its patches and strokes count by `power` more than the film's gamma alone gives them, and by `deep` more yet
+   * in the near black: the vision's toe spreads the dark by as much, the game's film leaves it as the dusk has it. The
+   * streaks do not, or a dark house would be all icicles.
+   */
+  shade: {
+    from: 0.12, to: 0.36, power: 1.3, deep: 2, black: [0.05, 0.11],
+    /** How the paint lies in a stroke, thin at its edge: from and how much more at the most, and what gives the mean of it back. */
+    body: { from: 0.74, more: 0.52, even: 0.945 },
+    /** Patches of 9 and 5 m go from the one colour to the next; what is left of their hue in the screen's values. */
+    size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3,
+    /** How much of the house's own hue comes back: the dusk's grey and the film's plum make all of them alike. */
+    own: 0.4,
+    /** The least light on a wall, and from which brightness on none is added: only a wall's, so that who stands before it stays dark. */
+    floor: [0.04, 0.08],
+  },
+  /** Where the boards hang, under the top of the ground floor (m): the middle, half the height and the edge. The wall there is plain, or its paint would run down behind the letters. */
+  board: { under: 0.45, half: 0.65, edge: 0.05 },
   /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
   brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
   /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
@@ -31,43 +55,112 @@ export const WALL_PAINT = {
   soft: 1.5,
   /** A line of a surface's own drawing (a joint) is one to the brush from this strength on. */
   line: 0.35,
+  /** The setts and their courses are one as long as this much of them is left. */
+  least: 0.03,
   /** Pixels a sett has to be deep to be drawn: from, and from which it is all there. */
-  setts: [1, 2.5],
+  setts: [0.5, 1.8],
+  /**
+   * Where the setts are too fine, every eighth course of them is left as a faint broken line: metres apart, half its width
+   * (and half a pixel at the least, or it would glitter), how dark, the pixels between two of them from which they are
+   * drawn and all there, how long the dashes are and how many of them there are.
+   */
+  course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const W = WALL_PAINT;
+const GAMMA = f(Number((1 / FILM.gamma).toFixed(6)));
+/** The eye's brightness of a colour of the screen (`film-curve.ts`). */
+const EYE = `vec3(${SEEN.map(f).join(", ")})`;
 
-/** Before everything that paints: the marks of a drawing's lines, the wall's paint, and the bands of light, whose edge it moves. */
+/** A colour of the vision's shade over the mean of the three, in linear light: the patches turn the hue, and the mean of the shade is the dusk's. */
+const shadeOver = ((): ((hex: string) => string) => {
+  const linear = (hex: string): number[] => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** FILM.gamma);
+  const { plum, navy, rust, rustShare } = W.shade;
+  // How often the vision's noise makes each of them, over a tile.
+  const [toNavy, toRust] = [0.58, 0.31 * rustShare];
+  const mean = linear(plum).map((p, i) => (p + (linear(navy)[i]! - p) * toNavy) * (1 - toRust) + linear(rust)[i]! * toRust);
+  return (hex) => `vec3(${linear(hex).map((x, i) => f(Number((x / mean[i]!).toFixed(4)))).join(", ")})`;
+})();
+
+/** Before everything that paints: the marks of a drawing's lines, the paint of a surface, and the bands of light, whose edge it moves. */
 export const WALL_PAINT_GLSL = /* glsl */ `
 #ifdef PAINTED
+uniform sampler2D ${PAINT_SAMPLER};
 /** How much of a line of the surface's own drawing there is: it lies on the paint, the brush does not go over it (\`PAINT_MARKS_GLSL\`). */
 float drawnLine = 0.0;
 
-/** How well the old town's setts can be seen here: far off they are finer than the picture, and one colour. */
+/** How well the old town's setts can be seen here: far off they are finer than the picture. */
 float settsSeen = 1.0;
-/** Sets it, w = their plane (m). Asked at every pixel, or there were no \`fwidth\`. */
+/** And the courses left of them, and half the width of one (m). */
+float coursesSeen = 0.0;
+float courseHalf = 0.0;
+/** Sets them, w = their plane (m). Asked at every pixel, or there were no \`fwidth\`. */
 void settsClear(vec2 w) {
-  vec2 px = fwidth(w);
-  settsSeen = smoothstep(${W.setts.map(f).join(", ")}, 0.12 / max(max(px.x, px.y), 0.00001));
+  vec2 px = max(fwidth(w), vec2(0.00001));
+  settsSeen = smoothstep(${W.setts.map(f).join(", ")}, 0.12 / max(px.x, px.y));
+  coursesSeen = smoothstep(${W.course.seen.map(f).join(", ")}, ${f(W.course.every)} / px.y) * (1.0 - settsSeen);
+  courseHalf = max(${f(W.course.half)}, 0.5 * px.y);
+}
+
+/** The strokes in the colour of a plain surface (the ground, a roof), about 1; q in metres. */
+float dabAt(vec2 q) {
+  return pow(1.0 + ${f(W.dab.broad)} * (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, ${f(W.soft)}).g - 0.5), ${f(W.dab.power)});
 }
 #ifdef FACADE
-uniform sampler2D ${PAINT_SAMPLER};
 /** Where the brush has moved the edge of a light to, -0.29 .. 0.29. */
 float brushEdge = 0.0;
+/** The strokes at this point of a wall, for the shutters. */
+float wallDab = 1.0;
+/** The hue of the shade on a wall, the brightness of its paint over the bare wall's, how the brush laid it (in linear light), and the house's own hue: for \`wallShade\`. */
+vec3 shadeHue = vec3(1.0);
+float coatLight = 1.0;
+float brushBody = 1.0;
+float brushLight = 1.0;
+vec3 ownHue = vec3(1.0);
 
-/** A wall's paint: its colour in patches with streaks down it, meta.y = the house's seed. */
-vec3 wallPaint(vec3 albedo, vec2 meta, vec3 n, vec3 p) {
-  // Not a roof, however steep: its style is over the walls' (facadeDecode).
-  if (abs(n.y) > 0.5 || mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0) > 15.5) return albedo;
+/** A wall's paint: its colour in patches with streaks and strokes on it; q = along and up it from its foot, meta = as \`facadeDecode\` reads it, night 0..1. */
+vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
+  // Not a roof, however steep: its style is over the walls' (facadeDecode). It has the strokes alone.
+  if (abs(n.y) > 0.5 || mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0) > 15.5) return albedo * dabAt(p.xz);
   vec2 q = vec2(dot(p.xz, normalize(vec2(-n.z, n.x) + vec2(0.00001, 0.0))), p.y);
   // Neighbours have other patches.
   float house = floor(fract(meta.y) * 256.0) * 0.137;
   float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house, ${f(W.soft)}).r;
   float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house, ${f(W.soft)}).r;
-  brushEdge = (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, ${f(W.soft)}).g - 0.5) * ${f(W.brush.reach[0])} + (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3, ${f(W.soft)}).g - 0.5) * ${f(W.brush.reach[1])};
-  vec3 k = (${f(W.patch.from)} + ${f(W.patch.more)} * patch1) * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak));
-  return albedo * ${f(W.even)} * pow(k, vec3(${f(Number((1 / FILM.gamma).toFixed(6)))}));
+  vec3 broad = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, ${f(W.soft)}).rgb;
+  float fine = texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3, ${f(W.soft)}).g - 0.5;
+  float hue = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[0])} + 0.13, ${f(W.soft)}).r;
+  float rust = texture2D(${PAINT_SAMPLER}, q / ${f(W.shade.size[1])} + 0.6, ${f(W.soft)}).r;
+  // Behind a board the wall is plain. A trim has no storey, and no board hangs on it.
+  float storey = mod(floor(meta.x + 0.0005), 128.0) / 10.0;
+  float open = storey < 0.05 ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
+  brushEdge = (broad.g - 0.5) * ${f(W.brush.reach[0])} + fine * ${f(W.brush.reach[1])};
+  float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, open);
+  float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), open);
+  wallDab = pow(dab, ${f(W.dab.power)});
+  shadeHue = mix(mix(${shadeOver(W.shade.plum)}, ${shadeOver(W.shade.navy)}, smoothstep(${W.shade.toNavy.map(f).join(", ")}, hue)), ${shadeOver(W.shade.rust)}, ${f(W.shade.rustShare)} * smoothstep(${W.shade.toRust.map(f).join(", ")}, rust));
+  float deep = mix(${f(W.day.patch)}, 1.0, night);
+  float laid = (1.0 + deep * (${f(W.patch.from - 1)} + ${f(W.patch.more)} * patch1)) * dab;
+  vec3 k = laid * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak) * open * mix(${f(W.day.streak)}, 1.0, night));
+  k = mix(${f(W.even[1])}, ${f(W.even[0])}, night) * pow(k, vec3(${GAMMA}));
+  coatLight = dot(k, ${EYE});
+  brushLight = laid * body;
+  brushBody = pow(body, ${GAMMA});
+  ownHue = albedo / max(dot(albedo, ${EYE}), 0.001);
+  return albedo * k;
+}
+
+/** The light of a wall as the brush leaves it in the shade: no black hole, the house's own hue, and paint enough to be seen there. */
+vec3 wallShade(vec3 color) {
+  float l = dot(color, ${EYE});
+  float dark = 1.0 - smoothstep(${f(W.shade.from)}, ${f(W.shade.to)}, l);
+  // By the light on it, not by its paint, or the lift would take the paint away.
+  float bare = max(l / coatLight, 0.001);
+  float lift = max(1.0 - bare * ${f(Number((1 / W.shade.floor[1]).toFixed(4)))}, 0.0);
+  color *= 1.0 + ${f(W.shade.floor[0])} * lift * lift / bare;
+  float more = ${f(W.shade.power)} * dark + ${f(W.shade.deep)} * (1.0 - smoothstep(${W.shade.black.map(f).join(", ")}, bare));
+  return color * pow(brushLight, more * ${GAMMA}) * mix(1.0, brushBody, dark) * pow(shadeHue, vec3(dark * ${f(W.shade.hue)})) * pow(max(ownHue, 0.05), vec3(dark * ${f(W.shade.own)}));
 }
 
 /** The place on a wall whose light a point has: the light falling off up it comes in steps with a ragged edge. */
@@ -78,8 +171,14 @@ vec2 brushedAt(vec2 q) {
 #endif
 `;
 
-/** The vision's noise and strokes, `size` texels to a side: r and g of `PAINT_SAMPLER`, 0..1. */
-export const paintPattern = (size: number): { readonly noise: Float32Array; readonly strokes: Float32Array } => {
+/** After the light of the lamps and of the shop fronts, before the haze: the shade of a wall, not of its panes nor of a roof. */
+export const WALL_SHADE_GLSL = /* glsl */ `#ifdef PAINTED
+  if (abs(n.y) < 0.5) color = mix(wallShade(color), color, glass.a);
+#endif
+`;
+
+/** The vision's noise, strokes and the paint in them, `size` texels to a side: r, g and b of `PAINT_SAMPLER`, 0..1. */
+export const paintPattern = (size: number): { readonly noise: Float32Array; readonly strokes: Float32Array; readonly body: Float32Array } => {
   const fract = (x: number): number => x - Math.floor(x);
   const hash = (x: number, y: number): number => {
     let [a, b, c] = [fract(x * 0.1031), fract(y * 0.1031), fract(x * 0.1031)];
@@ -87,23 +186,30 @@ export const paintPattern = (size: number): { readonly noise: Float32Array; read
     [a, b, c] = [a + d, b + d, c + d];
     return fract((a + b) * c);
   };
+  const noise = octaves(size, 14, 0.5, hash).map((x) => Math.max(0, Math.min(1, (x - 0.22) * 1.75)));
+  const [broad, fine] = [strokesOf(size, 9, 0.35, 0, hash), strokesOf(size, 21, -0.5, 0.37, hash)];
+  const mist = octaves(size, 6, 0, hash);
+  return { noise, strokes: broad.shade.map((x, i) => x + (fine.shade[i]! - x) * 0.35), body: broad.body.map((x, i) => (x + mist[i]!) / 2) };
+};
+
+/** The vision's noise of six octaves from `cells` to a side on, the picture moved by `shift` of it; the octaves finer than two texels are left to the mean. */
+const octaves = (size: number, first: number, moved: number, hash: (x: number, y: number) => number): Float32Array => {
   const noise = new Float32Array(size * size);
-  // Six octaves in the vision; the ones finer than two texels are left to the mean.
-  let [cells, weight] = [14, 0.5];
+  let [cells, weight] = [first, 0.5];
   for (let o = 0; o < 6; o++, cells *= 2, weight *= 0.52) {
     const shift = o * 17;
     const grid = 2 * cells <= size ? Float32Array.from({ length: cells * cells }, (_, i) => hash(i % cells, Math.floor(i / cells))) : null;
     for (let y = 0; y < size; y++) {
-      const v = (((y + 0.5) / size + 0.5) * cells + shift) % cells;
-      const [j, fy] = [Math.floor(v), ease(fract(v))];
+      const v = (((y + 0.5) / size + moved) * cells + shift) % cells;
+      const [j, fy] = [Math.floor(v), ease(fract01(v))];
       for (let x = 0; x < size; x++) {
         const at = y * size + x;
         if (!grid) {
           noise[at]! += weight * 0.5;
           continue;
         }
-        const u = (((x + 0.5) / size + 0.5) * cells + shift) % cells;
-        const [i, fx] = [Math.floor(u), ease(fract(u))];
+        const u = (((x + 0.5) / size + moved) * cells + shift) % cells;
+        const [i, fx] = [Math.floor(u), ease(fract01(u))];
         const [i1, j1] = [(i + 1) % cells, (j + 1) % cells];
         const [a, b] = [grid[j * cells + i]!, grid[j * cells + i1]!];
         const [c, d] = [grid[j1 * cells + i]!, grid[j1 * cells + i1]!];
@@ -111,16 +217,14 @@ export const paintPattern = (size: number): { readonly noise: Float32Array; read
       }
     }
   }
-  for (let i = 0; i < noise.length; i++) noise[i] = Math.max(0, Math.min(1, (noise[i]! - 0.22) * 1.75));
-  const [broad, fine] = [strokesOf(size, 9, 0.35, 0, hash), strokesOf(size, 21, -0.5, 0.37, hash)];
-  return { noise, strokes: broad.map((x, i) => x + (fine[i]! - x) * 0.35) };
+  return noise;
 };
 
 const ease = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10);
 
-/** Strokes of a flat brush, one to a cell of `cells`, turned round `turn`: over each other by their roll, the last one's shade wins. */
-const strokesOf = (size: number, cells: number, turn: number, shift: number, hash: (x: number, y: number) => number): Float32Array => {
-  const out = new Float32Array(size * size).fill(0.5);
+/** Strokes of a flat brush, one to a cell of `cells`, turned round `turn`: over each other by their roll, the last one's shade wins; `body` is 0 at its edge and 1 inside. */
+const strokesOf = (size: number, cells: number, turn: number, shift: number, hash: (x: number, y: number) => number): { readonly shade: Float32Array; readonly body: Float32Array } => {
+  const [out, body] = [new Float32Array(size * size).fill(0.5), new Float32Array(size * size).fill(0.5)];
   const order = Array.from({ length: cells * cells }, (_, i) => [i % cells, Math.floor(i / cells)] as const).sort((a, b) => hash(a[0] + 3.1, a[1] + 3.1) - hash(b[0] + 3.1, b[1] + 3.1));
   const texel = cells / size;
   for (const [cx, cy] of order) {
@@ -138,11 +242,14 @@ const strokesOf = (size: number, cells: number, turn: number, shift: number, has
       const bristle = across * 9 + r * 40;
       const [k, t] = [Math.floor(bristle), ease(fract01(bristle))];
       const fray = hash(k, Math.floor(r * 9)) * (1 - t) + hash(k + 1, Math.floor(r * 9)) * t;
-      if (Math.max(Math.abs(along) - 1.25 - fray * 0.55, (Math.abs(across) - 0.52) * 2.2) >= 0) continue;
-      out[(((y % size) + size) % size) * size + (((x % size) + size) % size)] = shade;
+      const edge = Math.max(Math.abs(along) - 1.25 - fray * 0.55, (Math.abs(across) - 0.52) * 2.2);
+      if (edge >= 0) continue;
+      const at = (((y % size) + size) % size) * size + (((x % size) + size) % size);
+      out[at] = shade;
+      body[at] = Math.min(1, -2 * edge);
     }
   }
-  return out;
+  return { shade: out, body };
 };
 const fract01 = (x: number): number => x - Math.floor(x);
 
@@ -151,9 +258,9 @@ const SIZE = 256;
 
 /** The patterns on the graphics card, made once for a scene's materials: 0.35 MB with its mipmaps. */
 export const paintTexture = (scene: Scene): RawTexture => {
-  const { noise, strokes } = paintPattern(SIZE);
+  const { noise, strokes, body } = paintPattern(SIZE);
   const data = new Uint8Array(4 * SIZE * SIZE);
-  for (let i = 0; i < SIZE * SIZE; i++) data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), 0, 255], 4 * i);
+  for (let i = 0; i < SIZE * SIZE; i++) data.set([Math.round(noise[i]! * 255), Math.round(strokes[i]! * 255), Math.round(body[i]! * 255), 255], 4 * i);
   const t = new RawTexture(data, SIZE, SIZE, Constants.TEXTUREFORMAT_RGBA, scene, true, false, Constants.TEXTURE_TRILINEAR_SAMPLINGMODE);
   t.name = "wall-paint";
   t.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;

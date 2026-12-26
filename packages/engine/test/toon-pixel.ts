@@ -9,8 +9,8 @@ export interface ToonPixel {
   readonly with?: Readonly<Record<string, Value | readonly number[] | readonly (readonly number[])[]>>;
   /** What the wet ground's probe holds, wherever it is looked at. */
   readonly probe?: readonly number[];
-  /** What the paint's patterns hold at a place (`wall-paint.ts`), r and g; the mean without it. */
-  readonly pattern?: (u: number, v: number) => readonly [number, number];
+  /** What the paint's patterns hold at a place (`wall-paint.ts`), r and g and maybe b; the mean without them. */
+  readonly pattern?: (u: number, v: number) => readonly [number, number, number?];
   /** How much a varying changes from pixel to pixel; 0 without it. */
   readonly fwidth?: number;
 }
@@ -23,6 +23,12 @@ const PLAIN: Record<string, unknown> = {
   streakLamp: [], streakColor: [], streakCount: 0, duskNow: [0, 0, 0, 0], envSampler: 0, baseSampler: 0, paintSampler: 7, shadowSampler: 0, shadowMovingSampler: 0, gl_FrontFacing: true, gl_FragCoord: [100, 100, 0, 1], gl_FragColor: [0, 0, 0, 0],
 };
 const programs = new Map<string, GlslProgram>();
+/** The body of a stroke that leaves a wall's brightness alone. */
+const BODY = 0.6118;
+const patterned = (uv: Value): number[] => {
+  const [r, g, b = BODY] = pattern(...(uv as [number, number]));
+  return [r, g, b, 1];
+};
 /** The derivatives of a pixel on its own. */
 const flat = (v: Value): Value => (Array.isArray(v) ? v.map(() => 0) : 0);
 let probe: readonly number[] = [0, 0, 0];
@@ -32,7 +38,7 @@ let width = 0;
 /** The colour and the alpha `main` leaves. */
 export const toonPixel = (p: ToonPixel): number[] => {
   const key = p.defines.join(" ");
-  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { textureCube: () => [...probe, 1], texture2D: (sampler, uv) => (sampler === 7 ? [...pattern(...(uv as [number, number])), 0, 1] : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
+  const program = programs.get(key) ?? glslProgram(TOON_FRAGMENT, p.defines, { textureCube: () => [...probe, 1], texture2D: (sampler, uv) => (sampler === 7 ? patterned(uv) : [0.5, 0.5, 0.5, 1]), dFdx: flat, dFdy: flat, fwidth: (v) => (Array.isArray(v) ? v.map(() => width) : width) });
   programs.set(key, program);
   probe = p.probe ?? [0, 0, 0];
   pattern = p.pattern ?? (() => [0.5, 0.5]);

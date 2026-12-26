@@ -2,6 +2,7 @@ import { STEP_NORM, normTread } from "@seki/core";
 import { DUSK_HOMES, MONUMENT_MARK } from "./dusk-look";
 import { layerGlsl } from "./detail-layers";
 import { HOME_LIGHT, SHOP_LIGHT } from "./toon-rooms";
+import { WALL_PAINT } from "./wall-paint";
 
 /**
  * Toon shader parts of the city from map data (ADR-0044), compiled in only with the FACADE or
@@ -144,6 +145,9 @@ vec4 facadeGlass(vec2 q, vec2 meta, vec3 n, vec3 v, float dist, float night, out
     float frame = max(gridLine(u * sb, sb * 0.5, 0.035), gridLine(q.y - top + 0.55, 100.0, 0.03));
     col = mix(col, vec3(0.025, 0.03, 0.04), frame);
     if (shutter > 0.5) col = vec3(0.11, 0.12, 0.14) * (0.8 + 0.2 * step(0.5, fract(q.y / 0.12)));
+#ifdef PAINTED
+    if (shutter > 0.5) col *= wallDab;
+#endif
     glow = vit * lit * (1.0 - frame);
     return vec4(col, vit);
   }
@@ -235,6 +239,7 @@ const EARTH = layerGlsl("forest_ground_04");
 const GRANITE = layerGlsl("granite_tile");
 const SETTS = layerGlsl("cobblestone_floor_08");
 const BALLAST = layerGlsl("gray_rocks");
+const COURSE = WALL_PAINT.course;
 
 /**
  * The detail layer of a ground surface (ADR-0092): terrain the forest floor, a road its asphalt,
@@ -310,6 +315,13 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
     k = mix(0.95, k, fine) - 0.3 * joint * fine;
     // Every stone is drawn, not its joints alone: the brush would run their shades together.
     line = fine;
+#ifdef PAINTED
+    // To the last trace of them, or they would end at a line across the square.
+    line = step(${WALL_PAINT.least}, fine);
+    float course = coursesSeen * (1.0 - smoothstep(12.0, 35.0, dist)) * gridLine(w.y, ${COURSE.every}, courseHalf) * step(hash(vec2(floor(w.x / ${COURSE.dash}), floor(w.y / ${COURSE.every} + 0.5))), ${COURSE.on});
+    k -= ${COURSE.dark} * course;
+    line = max(line, step(${WALL_PAINT.least}, course));
+#endif
   } else if (code < 5.5) {
     vec2 g = w / 0.3;
     float fine = 1.0 - smoothstep(12.0, 35.0, dist);
@@ -329,6 +341,7 @@ vec3 groundPaint(vec3 albedo, vec2 q, vec2 meta, vec3 p, float dist) {
 #endif
 #ifdef PAINTED
   drawnLine = line;
+  k *= dabAt(w);
 #endif
   return albedo * k;
 }

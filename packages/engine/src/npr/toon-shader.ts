@@ -6,7 +6,7 @@ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
-import { WALL_PAINT, WALL_PAINT_GLSL } from "./wall-paint";
+import { WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL } from "./wall-paint";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -273,7 +273,7 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
 #ifdef PAINTED
-  albedo = wallPaint(albedo, vUV2, n, vWorldPos);
+  albedo = wallPaint(albedo, vUV, vUV2, n, vWorldPos, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
 #endif
 #endif
 #ifdef MAP_GROUND
@@ -478,7 +478,7 @@ ${ROOMS_MAIN_GLSL}#ifdef DUSK
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
-#endif
+${WALL_SHADE_GLSL}#endif
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE
   fog *= 1.0 - 0.4 * facadeGlow;
