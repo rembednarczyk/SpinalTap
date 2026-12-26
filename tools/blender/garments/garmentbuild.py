@@ -1,11 +1,11 @@
 """Garments sewn on a card's body, as a file (ADR-0132 E3e).
 
     python3 -I tools/blender/garments/garmentbuild.py --card chars/<id>/karta.json --ubrania koszula,spodnie[,fartuch] --out FILE.vrm
-        [--baza HEAD.vrm] [--polaczone] [--bez-wyciec] [--plachta lancuszki-rzad|stala]
+        [--baza HEAD.vrm] [--polaczone] [--bez-wyciec] [--plachta stala|lancuszki|lancuszki-rzad]
 
 Every garment is a mesh of its own, in the order of the layers from the skin; `--polaczone` writes them as one, for a crowd, with the same look.
-What nobody sees under a higher layer is left out, unless `--bez-wyciec`. `--plachta`: how the apron's loose sheet moves: on chains of bones the engine moves as
-cloth (`chains.py`), or with the legs as it has learnt (`stala`: to compare with, and in one mesh, where it is the only one). Beside the file: `<name>.json` with the triangles a layer.
+What nobody sees under a higher layer is left out, unless `--bez-wyciec`. `--plachta`: how the apron's loose sheet moves (`chains.py`): with the legs as it has learnt
+(`stala`, and every figure of the game's), or on chains of bones the engine moves as cloth; those are a trial for the user to look at (E3f). Beside the file: `<name>.json` with the triangles a layer.
 The game takes nothing from here yet: the file is for the preview and the tests.
 """
 import argparse
@@ -18,7 +18,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, '..', 'characters')]
 import gcard  # noqa: E402
 import karta  # noqa: E402
 
-CHAINS, STILL = PLACHTY = 'lancuszki-rzad', 'stala'
+PLACHTY = 'stala', 'lancuszki', 'lancuszki-rzad'  # the last with a row of points more in the middle of the sheet's low end
 
 
 def asked(argv):
@@ -30,16 +30,14 @@ def asked(argv):
     args.add_argument('--baza')
     args.add_argument('--polaczone', action='store_true')
     args.add_argument('--bez-wyciec', action='store_true')
-    args.add_argument('--plachta', choices=PLACHTY)
+    args.add_argument('--plachta', choices=PLACHTY, default=PLACHTY[0])
     a = args.parse_args(argv)
     card, elements, garments, a.materials = karta.wczytaj(a.card), gcard.read('elements'), gcard.read('garments'), gcard.read('materials')
     faults = gcard.faults(elements, garments, a.materials) + (karta.sprawdz(card) if card.get('cialo') else ['karta nie ma sekcji `cialo`'])
     names = a.ubrania.split(',')
     faults += [f'ubrania {k} nie ma w bibliotece' for k in names if k not in garments]
-    able = 'fartuch' in names and not a.polaczone
-    if a.plachta == CHAINS and not able:
+    if a.plachta != PLACHTY[0] and ('fartuch' not in names or a.polaczone):
         faults.append('--plachta: łańcuszki ma tylko fartuch, w pliku z osobnymi warstwami')
-    a.plachta = a.plachta or (CHAINS if able else STILL)
     if not faults:
         a.garments = sorted((garments[k] for k in names), key=lambda g: g['warstwa'])
     return a, card, elements, faults
@@ -178,7 +176,7 @@ def accessor(blob, glb, x, width):
     return len(glb.json['accessors']) - 1
 
 
-def dressed(card, garments, elements, materials, base=None, whole=False, one=False, cloth=STILL):
+def dressed(card, garments, elements, materials, base=None, whole=False, one=False, cloth=PLACHTY[0]):
     """(the file's bytes, the report) of the body in the garments, from the skin outwards."""
     glb, body, who = figure(card, base)
     sewn, worn = [], []
@@ -191,9 +189,9 @@ def dressed(card, garments, elements, materials, base=None, whole=False, one=Fal
     skins, left, said = cut_away(who, sewn, body, whole)
     said['skora']['zostalo'] = sum(map(len, left))
     blob, tree, loose = bytearray(glb.bin), glb.json, None
-    if cloth == CHAINS:
+    if cloth != PLACHTY[0]:
         apron_ = next(g for g in garments if g['klucz'] == 'fartuch')
-        entry, new, loose = chains.hung(who, sewn, [body.joints[n] for n in who.names], materials[apron_['tkanina']])
+        entry, new, loose = chains.hung(who, sewn, [body.joints[n] for n in who.names], materials[apron_['tkanina']], cloth == PLACHTY[2])
         chains.boned(blob, glb, bodymeasure.BODY, new, accessor)
         tree['extras'] = {**tree.get('extras', {}), 'sheets': [entry]}
     mesh = tree['meshes'][bodymeasure.BODY]
