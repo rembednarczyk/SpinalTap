@@ -1,6 +1,6 @@
 import type { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial";
 import { describe, expect, it, vi } from "vitest";
-import { MeshClass, RenderTargetTexture } from "../src/babylon";
+import { MeshClass, RenderTargetTexture, VertexBuffer } from "../src/babylon";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
 import { GpuPacer, type Stage } from "../src/renderer/stage";
 import { CITY_PARTS, CityCost, type CityPart } from "../src/renderer/trial";
@@ -29,6 +29,11 @@ const world = () => {
   stage.engine.readPixels = (...of) => (reads.push(of as number[]), Promise.resolve(new Uint8Array(4)));
   const mesh = (name: string) => new MeshClass(name, stage.scene);
   const meshes = ["props-3:4", "props-far-3:4", "props-halo", "map-far-1:2", "map-skyline", "map-skyline-lights", "map-near-1:2", "map-ground-1:2", "propsy"].map(mesh);
+  // One triangle behind the camera.
+  const behind = renderer.rig.camera.globalPosition.subtract(renderer.rig.camera.getForwardRay().direction.scale(300));
+  meshes[0]!.setVerticesData(VertexBuffer.PositionKind, [0, 0, 0, 1, 0, 0, 0, 1, 0].map((v, i) => v + [behind.x, behind.y, behind.z][i % 3]!));
+  meshes[0]!.setIndices([0, 1, 2], 3);
+  stage.scene.setTransformMatrix(renderer.rig.camera.getViewMatrix(true), renderer.rig.camera.getProjectionMatrix(true));
   const hiddenAlready = mesh("props-9:9");
   hiddenAlready.isVisible = false;
   const uniform = (m: ShaderMaterial, kind: "_floats" | "_vectors3", name: string) => (m as unknown as Record<string, Record<string, unknown>>)[kind]![name];
@@ -48,6 +53,7 @@ const world = () => {
     glow: stage.glow.isEnabled,
     wet: [uniform(ground, "_floats", "envStrength"), uniform(ground, "_floats", "streakCount")],
     shown: stage.scene.meshes.filter((m) => meshes.includes(m as MeshClass) && m.isVisible).map((m) => m.name),
+    furniture: meshes[0]!.getIndices(),
     scaling: stage.engine.getHardwareScalingLevel(),
     inFlight: stage.pacer.maxInFlight,
     read: (reads.splice(0), stage.scene.onAfterRenderObservable.notifyObservers(stage.scene), reads.splice(0)),
@@ -98,6 +104,11 @@ describe("the cost trial's switches", () => {
     expect([samples(whole).indexOf("2"), samples(s).indexOf("2")]).toEqual([0, 0]);
   });
 
+  it("stops the geometry buffer alone, with every pass that reads it left on", () => {
+    const s = without("still");
+    expect([s.buffer, changed(s)]).toEqual([[false, false, false], ["buffer"]]);
+  });
+
   it("leaves of the full-screen passes only the line art's", () => {
     const s = without("post");
     expect([s.glow, changed(s)]).toEqual([false, ["chain", "glow"]]);
@@ -119,9 +130,7 @@ describe("the cost trial's switches", () => {
     expect(without("resolution").scaling ** 2).toBeCloseTo(whole.scaling ** 2 * 2);
   });
 
-  it("draws twice the pixels, lets a third frame in flight, and reads one pixel after every frame", () => {
-    const double = without("double");
-    expect([double.scaling ** 2, changed(double)]).toEqual([expect.closeTo(whole.scaling ** 2 / 2), ["scaling"]]);
+  it("lets a third frame in flight, and reads one pixel after every frame", () => {
     const three = without("three");
     expect([whole.inFlight, three.inFlight, changed(three)]).toEqual([2, 3, ["inFlight"]]);
     expect([whole.read, without("read").read, changed(without("read"))]).toEqual([[], [[0, 0, 1, 1]], ["read"]]);

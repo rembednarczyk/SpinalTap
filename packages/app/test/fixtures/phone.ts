@@ -14,6 +14,11 @@ export interface PhoneTimes {
   /** The card's work that goes with the pixels, and that which does not. */
   readonly pixels: number;
   readonly vertices?: number;
+  /** Of the ink, the city drawn again for its geometry buffer and the passes that read it. */
+  readonly buffer?: number;
+  readonly passes?: number;
+  /** The furniture out of view. */
+  readonly unseen?: number;
   /** The browser tells of a finished frame so much later. */
   readonly late?: number;
   /** The browser gives the page only every n-th refresh, for no reason the page can see. */
@@ -37,13 +42,13 @@ const observable = () => {
  * counters and run, on a clock and a graphics card that only add up `times` (the same in every run).
  */
 export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] = CARD_RUN) => {
-  const { step, prepare, draw, pixels, vertices = 0, late = 0, every = 1, spread = 0.1, seed: first = 7, unpaced = false, change = [Infinity, times.hz] } = times;
+  const { step, prepare, draw, pixels, vertices = 0, buffer = 0, passes = 0, unseen = 0, late = 0, every = 1, spread = 0.1, seed: first = 7, unpaced = false, change = [Infinity, times.hz] } = times;
   let [now, beat, seed, cardFree] = [0, 0, first, 0];
   const about = (ms: number) => ms * (1 - spread + 2 * spread * ((seed = (seed * 16807) % 2147483647) / 2147483647));
   const spend = (ms: number) => void (now += about(ms));
   const period = () => 1000 / (now < change[0] ? times.hz : change[1]);
   /** What the variant on the screen does to the frame. */
-  const of = { share: 1, read: false };
+  const of = { share: 1, read: false, rest: vertices + buffer + passes + unseen };
   const fences = new Map<object, number>();
   const pacer = new GpuPacer({
     SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3,
@@ -72,7 +77,7 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
       if (!pacer.canDraw) return;
       before.run();
       spend(draw);
-      cardFree = Math.max(cardFree, now) + about(pixels * of.share + vertices);
+      cardFree = Math.max(cardFree, now) + about(pixels * of.share + of.rest);
       after.run();
       if (of.read) {
         cost.split.enter("ask");
@@ -98,7 +103,8 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
   const windows: CostWindow[] = [];
   const run: CostRun = new CostRun(variants, {
     apply: (variant) => {
-      Object.assign(of, { share: variant === "resolution" ? 0.5 : variant === "double" ? 2 : 1, read: variant === "read" });
+      Object.assign(of, { share: variant === "resolution" ? 0.5 : 1, read: variant === "read" });
+      of.rest = vertices + (variant === "ink" || variant === "still" ? 0 : buffer) + (variant === "ink" ? 0 : passes) + (variant === "tiles" ? 0 : unseen);
       pacer.maxInFlight = variant === "three" ? 3 : 2;
       gate.set(variant === "first" || variant === "even" ? variant : null);
     },

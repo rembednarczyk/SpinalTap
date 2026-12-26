@@ -42,15 +42,15 @@ const until = (ready: () => boolean): Promise<void> =>
     look();
   });
 
-/** A new game with the player on the measurements' spot of the Rynek at 20:00, seen from behind; the file the spot is from. */
-export const playOnSpot = async ({ debug, session }: Pick<CrowdTrialHost, "debug" | "session">): Promise<TrialLibrary> => {
+/** A new game with the player at 20:00 on `spot`, else on the measurements' of the Rynek, seen from behind; the file that one is from. */
+export const playOnSpot = async ({ debug, session }: Pick<CrowdTrialHost, "debug" | "session">, spot?: TrialLibrary["places"]["spot"]): Promise<TrialLibrary> => {
   const library = readLibrary(await (await fetch(new URL("crowd-trial/crowd-trial.bin", document.baseURI))).arrayBuffer());
   await until(() => debug.state().screen === "title" || debug.state().screen === "playing");
   if (debug.state().screen === "title") session.intents.newGame();
   await until(() => debug.state().screen === "playing");
   const wait = minutesTo(debug.state().clock, HOUR);
   if (wait > 0) debug.wait(wait);
-  const { x, z, yaw } = library.places.spot;
+  const { x, z, yaw } = spot ?? library.places.spot;
   await debug.tilesAt(x, z);
   debug.teleport(x, z, yaw);
   if (session.sim.domain.preferences.cameraMode !== "TPP") debug.step(1, { toggleCamera: true });
