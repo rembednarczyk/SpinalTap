@@ -408,6 +408,26 @@
    "oczekiwanie": "pada"
   },
   {
+   "nazwa": "CABLE_R ×0,5",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const CABLE_R = 0.05;",
+   "zamiana": "const CABLE_R = 0.025;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CABLE_R ×3",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const CABLE_R = 0.05;",
+   "zamiana": "const CABLE_R = 0.15;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
    "nazwa": "LOOK.lift ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
    "tekst": "lift: [0.004, 0.0003]",
@@ -470,8 +490,8 @@
   {
    "nazwa": "LOOK.white ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
-   "tekst": "white: 0.55",
-   "zamiana": "white: 0.275",
+   "tekst": "white: 0.38",
+   "zamiana": "white: 0.19",
    "testy": [
     "packages/engine/test/lantern-look.test.ts"
    ],
@@ -480,7 +500,7 @@
   {
    "nazwa": "LOOK.white ×3",
    "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
-   "tekst": "white: 0.55",
+   "tekst": "white: 0.38",
    "zamiana": "white: 1",
    "testy": [
     "packages/engine/test/lantern-look.test.ts"

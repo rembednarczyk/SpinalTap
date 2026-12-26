@@ -131,14 +131,14 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     expect(LANTERN_LOOK.spread).toBe(0.3);
   });
 
-  it("is a frame of four dark sides round a nearly white heart, its own colour at its top and its foot, no brighter than the screen", () => {
+  it("is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen", () => {
     const [mid, top, foot] = [[0.5, 0.45], [0.5, 0.88], [0.5, 0.12]].map((uv) => light(uv));
     const red = hexColor(RED);
     for (const uv of [[0.05, 0.5], [0.95, 0.5], [0.5, 0.05], [0.5, 0.95]]) expect(sum(light(uv)), `${uv}`).toBeCloseTo(0, 6);
     for (const uv of [[0.11, 0.5], [0.89, 0.5], [0.5, 0.11], [0.5, 0.89]]) expect(sum(light(uv)), `${uv}`).toBeGreaterThan(0.3);
-    // The heart: over half the way from its colour to cream; the rest its colour, half as bright.
-    expect(mid![1]! / mid![0]!).toBeGreaterThan(0.5);
-    expect(mid![1]! / mid![0]!).toBeLessThan(0.75);
+    // The heart: over a third of the way from its colour to cream; the rest its colour, half as bright.
+    expect(mid![1]! / mid![0]!).toBeGreaterThan(0.42);
+    expect(mid![1]! / mid![0]!).toBeLessThan(0.58);
     for (const c of [top!, foot!]) {
       expect(c[1]! / c[0]!).toBeLessThan(red[1]! / red[0]! + 0.2);
       expect(sum(c)).toBeLessThan(sum(mid!) * 0.6);

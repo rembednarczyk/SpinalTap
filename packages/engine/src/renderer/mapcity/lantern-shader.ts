@@ -3,7 +3,7 @@ import { LANTERN_SEED } from "./sign-plan";
 
 /**
  * How the sign shader draws a lantern's glass (`lantern.ts`, ADR-0143 P3b-3), as the sketch of the look has it: a heart
- * nearly white a little over its middle, its own colour towards its top and foot, and a frame round every pane where the
+ * pale and warm a little over its middle, its own colour towards its top and foot, and a frame round every pane where the
  * dark body shows. From afar it is held as the curtains' rods are (`ROD_LOOK`): never under two pixels wide and as much
  * dimmer as it is larger, its frame spread over the pixel it falls in, so nothing of it flashes as the eye moves.
  */
@@ -18,7 +18,7 @@ export const LANTERN_LOOK = {
   spread: 0.3,
   /** Its light: the heart's share of cream and its strength, its colour's at the top and the foot. */
   cream: [1, 0.949, 0.863],
-  white: 0.55,
+  white: 0.38,
   heart: 1.2,
   edge: 0.5,
   /** By day the glass of a lamp that is out, of its light at night. */
