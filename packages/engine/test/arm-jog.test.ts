@@ -160,6 +160,17 @@ describe("limping", () => {
     scene.leave(d);
   });
 
+  // Without any room for the folds of his hip 10 mm.
+  it("tetsu: the left hand goes round the bad leg's thigh as it comes up", async () => {
+    const d = await figure("tetsu");
+    const limp: Doing = { speed: 1.4, with: { hurt: 1 } };
+    scene.go(d, {}, 10);
+    scene.go(d, limp, 60);
+    const { hand, into } = scene.watch(d, limp, 6, 1);
+    expect(hand[0], into[0]).toBeLessThan(0.008);
+    scene.leave(d);
+  });
+
   // Running, the thighs come too fast for the arms to follow: the left hand was 41 mm in the skirt for a frame.
   it("hana, running hurt: the hands stay out of the skirt", async () => {
     const d = await figure("hana");
