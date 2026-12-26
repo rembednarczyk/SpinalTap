@@ -32,6 +32,8 @@ Dłoń i przedramię: najgłębiej w ciele. Skok: najwięcej, ile nadgarstek prz
 
 Trzeci klip (ziarno 7): dłoń 0 mm u wszystkich (main do 49), skok 32 do 68 (main 66 do 110). Klip spokojny (ziarno 2): 0 mm, skok do 24 (main do 13).
 
+Przejścia rannego, najwięcej skoku w klatce, main i po, mm: siada (Tetsu i Kurosawa) 118 do 145 i 96 do 115; cios (Tetsu i Kurosawa) 211 do 310 i 158 do 214, dłoń w ciele do 73 i do 46; cios, Seki i Mei: dłoń w ciele przez 3 klatki zamiast 15, ale u Seki najgłębiej 92 zamiast 68; skok (cztery postacie) 149 do 420 i 124 do 256.
+
 **Reszta**
 
 | miara | main | po |

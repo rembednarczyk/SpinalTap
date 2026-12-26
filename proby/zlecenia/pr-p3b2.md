@@ -4,7 +4,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 
 ## Co widać
 - **Okna nadbudów (G-2089):** szyba jest cofnięta o 16 cm. Widać liliową opaskę z kreską, jasny parapet, ościeże, ramę, szprosy z grubością i pokój za szybą. Wszystkie szyby jednej sali pokazują tę samą salę: lampy i ludzie są w tym samym miejscu za każdą z nich, a w galerii r1156579 za środkiem każdego łuku wisi lampa.
-- **Oranżeria:** jedna sala za pięcioma rzędami szyb. Donica stoi przy tylnej ścianie, dwie osoby stoją osobno i liście ich nie zasłaniają. Trzy lampy widać w całości z ulicy, z 9 m, z 12 m i z dachu za szczytem. Przez sam szczyt widać je za łukiem wachlarza, który częściowo na nie zachodzi. Szczyt jest łukiem z wachlarzem szprosów i świeci cały na złoto. Balustrada jest prawie czarna, z prętem co 0,24 m. Na dachu złote sterczyny. Dniem lampy są zgaszone.
+- **Oranżeria:** jedna sala za pięcioma rzędami szyb. Donica stoi przy tylnej ścianie, dwie osoby stoją osobno i liście ich nie zasłaniają. Trzy lampy widać w całości z ulicy, z 9 m i z 12 m; patrząc mocno z ukosa albo przez szczyt, częściowo zachodzą na nie szprosy. Przez sam szczyt widać je za łukiem wachlarza, który częściowo na nie zachodzi. Szczyt jest łukiem z wachlarzem szprosów i świeci cały na złoto. Balustrada jest prawie czarna, z prętem co 0,24 m. Na dachu złote sterczyny. Dniem lampy są zgaszone.
 - **Mury:** granat, śliwka, zgaszona zieleń i rdza z karty wizji, własna siła światła nadbudów w nocy. Gzymsy i opaski są chłodno liliowe, nocą dwa razy jaśniejsze od muru (zmierzone 2,07), dniem spokojniejsze. Rdza zbiorników jest mniej nasycona. Mroku dla reszty miasta to nie zmienia.
 - **Wodociąg i Jarzmo:** po dwa świecące wizjery w zbiorniku i trzy zapalone okna w wiszącym domu.
 - **Neon Koi:** zewnętrzne łuki mają opaskę, a światło sali wchodzi na całą grubość muru. Wcześniej było tam czarno. Lampy w sali wiszą w całości.
@@ -39,7 +39,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 - **Ostatnie poprawki a migotanie:** przy klinice z ulicy, oko co 3 cm, skacze 1,32% pikseli, przed nimi 1,30%.
 
 ## Ocena obrazu
-Czwarta ocena, przed ostatnimi poprawkami (skala do 10). Po poprawkach nikt jeszcze nie oceniał obrazu od nowa.
+Czwarta ocena, przed ostatnimi poprawkami (skala do 10). Po poprawkach kontrola obejrzała kadry i przyjęła zmianę, ale nie dawała nowych ocen liczbowych.
 
 | | ocena |
 |---|---|
@@ -62,10 +62,12 @@ Ostatnie poprawki dotyczą oranżerii, opasek, balustrad, rdzy i lamp w salach. 
 
 ## Sprawdzone
 - `pnpm gates`: padło 0 z 7.
-- Dowód: testy szyb, światła i kurtyn padają bez zmiany i przechodzą z nią.
+- Dowód: w rundzie 4 testy szyb, światła i kurtyn padały bez zmiany i przechodziły z nią. Dla ostatnich poprawek dowodem są mutacje.
+- Niezależna kontrola ostatnich poprawek: PRZYJĘTE. Własne kadry (9), sonda lamp w dziewięciu domach, 20 własnych mutacji, 18 pada. Dwie przechodzą: lampa za ścianą końcową przy patrzeniu wzdłuż frontu i bliższa osoba widziana stromo z góry.
+- Dniem opaski są nadal liliowe: nadmiar błękitu spadł o jedną trzecią, celem była połowa.
 - Mutacje: 59 wierszy ostatnich poprawek w `docs/mutacje/adr0143-p3b2-r5.json`, wszystkie padają. W `adr0143-p3b2-r4.json` zostały wiersze poprzedniej rundy, po zmianie ich tekstów nie puszczałem ich ponownie.
 - Przy tych testach wyszło dzielenie przez zero w liściach oranżerii (szyba bez barwy na jednej wysokości). Naprawione, z testem.
-- Migawka `nadbudowy-2077.png` jest nowa i obejrzana.
+- Migawka `nadbudowy-2077.png` jest nowa i obejrzana. Jej test uruchamia grę w `beforeAll`, jak sąsiednie sceny: na CI sam start zajmował 52-63 s z limitu 90 s. Limit i próg porównania bez zmian.
 - Nie sprawdzone: prawdziwa karta graficzna i prawdziwy telefon.
 
 Zdjęcia porównawcze (wzór, przed ostatnią poprawką, po): `pm/p3b2/ark5.png` i `pm/p3b2/kurtyny4.png` w scratchpadzie sesji.

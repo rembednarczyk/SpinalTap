@@ -1,0 +1,274 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v5-p3b2/mut1.json",
+ "ref": "HEAD",
+ "sha": "66eec829be3a3bf465c9794387743692103c7f71",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "sala 1.45 z testem szyb",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) hangs a hall's lamps whole as well, its last one no nearer to an end wall than half a step: AssertionError: 3.9: expected [ Array(3) ] to have a length of 2 but got 3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "opaska 2.0",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has a surround ten centimetres wide in a cold lilac, lighter than its wall, over a sill lighter still, a line round the hole and round the surround: AssertionError: expected 0.24399999999999977 to be less than 0.01",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac: AssertionError: expected 0.16649999999999965 to be less than 0.01",
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) gives a superstructure a light of its own at night: its front the most, a side less, an underside the least, and none by day: AssertionError: expected 0.26852623631999994 to be close to 0.241673612688, received difference is 0.026852623631999945, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "dzien 0.65",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac: AssertionError: expected 0.19980000000000042 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "dzien lil 0.65",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac: AssertionError: expected 0.04455000000000009 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "porecz 0.8",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) stands an iron balustrade before a greenhouse on the edge of its deck: pickets 24 cm apart up to 90 cm, 0.56 m before the glass: AssertionError: expected 0.7899999999999999 to be close to 0.9, received difference is 0.1100000000000001, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "porecz odst 0.45",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) stands an iron balustrade before a greenhouse on the edge of its deck: pickets 24 cm apart up to 90 cm, 0.56 m before the glass: AssertionError: expected 0.22999999999999998 to be close to 0.336, received difference is 0.10600000000000004, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "szczyt 0.90",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told fill the conservatory's gables with a fan of bars in a round arch, in a frame a hand and a half wide at most: AssertionError: 7.680000000000001,5.556000000000001,-1.4225000000000003: expected 0.2725000000000004 to be less than 0.23",
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w67499277 conservatory 4: -6.33: expected 0.13250000000000028 to be less than 0.05",
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) close the conservatory's two gables with glass turned out to the roofs next door: AssertionError: expected 0.7998973182786652 to be greater than 0.83"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "name": "szczyt 0.98",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told fill the conservatory's gables with a fan of bars in a round arch, in a frame a hand and a half wide at most: AssertionError: 7.680000000000001,5.556000000000001,-1.1908750000000006: expected 0.04087500000000066 to be greater than 0.05",
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w67499277 conservatory 4: -6.56: expected 0.09912499999999991 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "name": "szczyt luk 8 odc",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 33,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts",
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told fill the conservatory's gables with a fan of bars in a round arch, in a frame a hand and a half wide at most: AssertionError: expected [ [ 7.680000000000001, …(2) ], …(10) ] to have a length of 13 but got 11",
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) are the design's, to five centimetres: AssertionError: w67499277 conservatory: expected 102 to be 106 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "name": "rdza 1.15",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light: AssertionError: warsztat: expected 0.36424117647058823 to be close to 0.37581176470588235, received difference is 0.01157058823529411, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "name": "rdza 1.45",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/colors.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 9,
+    "failedFiles": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-measures.test.ts > the measures of the superstructures of 2077 (ADR-0143, P3b) take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light: AssertionError: warsztat: expected 0.38738235294117646 to be close to 0.37581176470588235, received difference is 0.01157058823529411, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}
