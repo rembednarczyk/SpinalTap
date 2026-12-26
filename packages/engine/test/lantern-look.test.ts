@@ -230,6 +230,10 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
     const boxed = new MeshSink();
     planNearCanyon(boxed, full.spans, false, ground);
     expect(missing(boxed, corners(full.near))).toBe(boxed.vertexCount - bare.vertexCount);
+    // Six faces to a box.
+    const boxes = full.spans.flatMap((s) => spanCables(s, false, ground).flatMap((c) => spanLanterns(s, c, 0.2))).length;
+    expect(boxes).toBeGreaterThan(0);
+    expect(boxed.vertexCount - bare.vertexCount).toBe(boxes * 24);
   });
 
   it("are glass alone on a phone, one quad each, on the fans' cables: no more than 3000 triangles in the cell and no mesh more", { timeout: 20_000 }, () => {

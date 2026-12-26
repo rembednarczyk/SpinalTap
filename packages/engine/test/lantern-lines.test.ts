@@ -246,7 +246,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
 
   it("hang chance's lanterns as they hung: every 1.6 m of the street's width, two at the least", () => {
     const c = { ...STREET_CABLES[0]!, sag: 0.4 };
-    for (const [width, n] of [[4.9, 2], [6.3, 2], [6.5, 3], [15.9, 8], [16.1, 9]] as const) {
+    for (const [width, n] of [[4.7, 2], [4.9, 2], [6.3, 2], [6.5, 3], [15.9, 8], [16.1, 9]] as const) {
       const spots = spanLanterns({ width } as Span, c, 0.2);
       expect(spots, `${width}`).toHaveLength(n);
       spots.forEach((s, i) => { const p = cablePoint(c, (i + 1) / (n + 1)); expect(s).toEqual({ x: p.x, y: p.y - 0.2, z: p.z }); });
