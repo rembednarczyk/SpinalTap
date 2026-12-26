@@ -1,0 +1,167 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "11afe13fbdf5aa057652899058d6a6a7093b402e",
+ "baseline": {
+  "files": 7,
+  "tests": 119,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "auta: zmiana poziomu nie prosi o listę",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 115,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) are those of the cars shown, each in its version, and of no car past the draw distance: TypeError: expected value must be number or bigint, received \"undefined\""
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "5661affa484aa662"
+  },
+  {
+   "name": "lista: szersza gubi zapisane",
+   "file": "packages/engine/src/renderer/shown-triangles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 115,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) a car stolen leaves the parked ones' and joins the driving ones', and the row beside it stays whole: AssertionError: expected { '3': 2484, '4': 70 } to deeply equal { '1': 2484, '2': 2484, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "e4044f93cca1a8f1"
+  },
+  {
+   "name": "meble: kafel 32 m",
+   "file": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 119,
+    "failedFiles": [
+     "packages/engine/test/furniture-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/furniture-in-view.test.ts > the furniture in view alone draws a tile whole where any of it reaches into the view, and nothing of one behind the camera or beside it: AssertionError: expected [ +0, 3, 5 ] to deeply equal [ +0, 3, 4, 5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "e4309277c8f7859d"
+  },
+  {
+   "name": "połowa pikseli: cała",
+   "file": "packages/engine/src/renderer/trial/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 119,
+    "failedFiles": [
+     "packages/engine/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-cost.test.ts > the cost trial's switches switches the outlines, the wet street's mirrors and half of the pixels: AssertionError: expected 1 to be close to 2, received difference is 1, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "e809809e1676d458"
+  },
+  {
+   "name": "adres: ulica przy każdym biegu",
+   "file": "packages/app/src/boot-params.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 85,
+    "failedFiles": [
+     "packages/app/test/boot-params.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot-params.test.ts > bootParams takes any other cost trial as none: AssertionError: miasto,ulica: expected { reference: false, …(16) } to deeply equal { reference: false, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "9622cefb701e5557"
+  }
+ ],
+ "stopped": null
+}
