@@ -19,8 +19,8 @@ import { hearHovers } from "./presenters/hover-audio";
 import { buttonModesFor, keymapFor } from "./controls";
 import { pushToastTimed } from "./controllers/shared";
 import { bindAudioMix } from "./controllers/audio-mix";
-import { cityPropUrls } from "./city-prop-files";
 import { bindCrashWatch } from "./crash-watch";
+import { gameRendererOptions } from "./game-renderer";
 import { bindHotkeys } from "./hotkeys";
 import { bindPageHidden } from "./page-lifecycle";
 import { pointerFocus } from "./pointer-focus";
@@ -35,7 +35,7 @@ import { type SettingsStorage, applyEffects, applyVolumes, defaultAimMode, defau
 import { webHaptics } from "./haptics";
 import { type PadMenuTarget, createPadAimFeed, feedPadMenu } from "./pad-menu-feed";
 import { bindBackdrop, startReference } from "./reference-mode";
-import { bootParams, tryOuts } from "./boot-params";
+import { bootParams } from "./boot-params";
 import { bootMapUpdated, bootTiles } from "./boot-tiles";
 
 declare global {
@@ -81,21 +81,7 @@ const settings = settingsInForce(boot, saved);
 const quality = settings.quality;
 const renderQuality = quality;
 const stage = new Stage(canvas, { reference, quality: renderQuality });
-// Buildings and vehicles from the CC0 city kit (public/city/README.md, ADR-0022); ?city=off keeps
-// the plain blocks. The reference frame uses it too: the scene is ready only once it is in.
-// Lublin is drawn to the horizon from the map (ADR-0045): no far city of the old streets.
-const cityOn = boot.city;
-const renderer = new BabylonRenderer(stage, {
-  cityKit: cityOn ? new URL("city/city-kit.glb", document.baseURI).href : null,
-  // The props' files (`city-prop-files.ts`), after the kit; ?city=off leaves them out too.
-  cityProps: cityOn ? cityPropUrls(document.baseURI) : null,
-  // The looks' close-ups in files of their own, loaded when a car of that look comes near (4.12).
-  vehicleCloseUps: cityOn ? new URL("city/vehicles/", document.baseURI).href : null,
-  farCity: false,
-  // The grain of the city's plaster, brick, asphalt and roofs (ADR-0092).
-  detailTextures: new URL("textures/", document.baseURI).href,
-  ...tryOuts(boot), ...(boot.crowdTrial?.people ? { crowdDistance: 0 } : {}),
-});
+const renderer = new BabylonRenderer(stage, gameRendererOptions(boot, document.baseURI));
 // The driven car's telemetry (ADR-0097 §3), a developer's mode: made only behind `?telemetry=1`.
 const telemetry = boot.telemetry ? new VehicleTelemetry(stage.scene) : null;
 

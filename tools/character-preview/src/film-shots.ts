@@ -1,31 +1,33 @@
-import type { Actor, Place, Stance } from "./sheets.ts";
+import type { Place, Stance } from "./sheets.ts";
 
-/** The shots of a film of clothes in movement (ADR-0132 E3f): each movement from the front and from the side, the same figures side by side. */
-
-/**
- * The figures' numbers in the film: the engine takes a figure's idle and its phase from its number (`figureSeed`), and by these eight all
- * do the same within a millisecond, so only the clothes differ.
- */
-export const ALIKE = [7247, 14637, 11227, 16411, 19803, 18084, 16000, 16262] as const;
+/** The shots of a film of clothes in movement (ADR-0132 E3f): each movement from the front and from the side, one figure at a time. */
 
 export interface FilmShot {
   readonly name: string;
-  readonly who: readonly Actor[];
-  /** Metres between two figures. */
-  readonly apart: number;
   readonly width: number;
   readonly height: number;
   readonly camera: { readonly from: Place; readonly to: Place; readonly fov: number };
   /** Seconds before the first picture, and of the shot. */
   readonly before: number;
   readonly seconds: number;
-  /** What everyone does, each from its second on; before the first they stand. */
+  /** What he does, each from its second on; before the first he stands. */
   readonly doing: readonly { readonly from: number; readonly stance: Stance; readonly turn?: { readonly by: number; readonly in: number } }[];
-  /** The way they face (radians): 0 to the camera. */
+  /** The way he faces (radians): 0 to the camera. */
   readonly yaw: number;
+  /** A box under him where he sits. */
+  readonly seat: boolean;
 }
 
-/** What the figures of a shot do at a moment of it. */
+/** The figure's number in the film: the engine takes the idle from it (`figureSeed`), and by this one he stands upright with his feet together, clear of the box. */
+export const CALM = 7247;
+
+/** The box: its size, and how far behind the place of the figure its middle stands (m). The clip lets his hips down to 0.53 m, 0.30 m behind where he stood. */
+export const SEAT = { size: { x: 0.42, y: 0.53, z: 0.4 }, back: 0.3 } as const;
+
+/** Where the box of a shot stands: behind the figure's back, whichever way he faces. */
+export const seatAt = (yaw: number): Place => [-Math.sin(yaw) * SEAT.back, SEAT.size.y / 2, -Math.cos(yaw) * SEAT.back];
+
+/** What the figure of a shot does at a moment of it. */
 export const doingAt = (shot: Pick<FilmShot, "doing" | "yaw">, t: number): Stance => {
   let [now, yaw]: [Stance, number] = [{}, shot.yaw];
   for (const d of shot.doing) {
@@ -36,7 +38,7 @@ export const doingAt = (shot: Pick<FilmShot, "doing" | "yaw">, t: number): Stanc
   return { ...now, yaw };
 };
 
-const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly low?: boolean })[] = [
+const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly low?: boolean; readonly ahead?: number })[] = [
   { name: "stanie", seconds: 2.5, doing: [] },
   { name: "chód", seconds: 4, doing: [{ from: -9, stance: { speed: 1.4 } }] },
   { name: "bieg", seconds: 4, doing: [{ from: -9, stance: { speed: 5 } }] },
@@ -49,27 +51,22 @@ const MOVES: readonly (Pick<FilmShot, "name" | "seconds" | "doing"> & { readonly
     ],
   },
   { name: "siad", seconds: 4.5, doing: [{ from: 0.5, stance: { activity: "sit" } }, { from: 3.2, stance: {} }], low: true },
-  { name: "kucanie", seconds: 4.5, doing: [{ from: 0.5, stance: { crouch: 1 } }, { from: 3.2, stance: {} }], low: true },
+  { name: "kucanie", seconds: 4.5, doing: [{ from: 0.5, stance: { crouch: 1 } }, { from: 3.2, stance: {} }], low: true, ahead: 0.15 },
 ];
 
-/** The shot that is taken once more with the places changed: the camera sees who stands at an end some 17 degrees from the side, always the same one. */
-const AGAIN = "bieg, z przodu";
-
-/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down. The run once more, the other way round. */
-export const clothShots = (who: readonly Actor[]): FilmShot[] => {
-  const shots = MOVES.flatMap(({ name, seconds, doing, low }) =>
+/** Every movement from the front, then from the side; the camera frames the clothes, from the chest down, and looks at each figure straight on. `ahead`: metres it
+ * stands before him at his side, where a movement reaches forward. */
+export const clothShots = (): FilmShot[] =>
+  MOVES.flatMap(({ name, seconds, doing, low, ahead = 0 }) =>
     ([["z przodu", 0], ["z boku", Math.PI / 2]] as const).map(([side, yaw]): FilmShot => ({
       name: `${name}, ${side}`,
-      who,
-      apart: 1.05,
-      width: 1280,
+      width: 424,
       height: 640,
-      camera: { from: [0, low ? 1.15 : 1.0, 3.4], to: [0, low ? 0.68 : 0.72, 0], fov: 0.46 },
+      camera: { from: [Math.sin(yaw) * ahead, low ? 1.15 : 1.0, 3.4], to: [Math.sin(yaw) * ahead, low ? 0.68 : 0.72, 0], fov: 0.46 },
       before: 2,
       seconds,
       doing,
       yaw,
+      seat: name === "siad",
     })),
   );
-  return [...shots, ...shots.filter((s) => s.name === AGAIN && who.length > 1).map((s) => ({ ...s, name: `${s.name}, zamiana miejsc`, who: [...who].reverse() }))];
-};

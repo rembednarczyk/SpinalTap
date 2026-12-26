@@ -1,5 +1,5 @@
 import type { MeshSink, Rgba } from "../../mesh-sink";
-import { trimMeta } from "../facade-frame";
+import { plainMeta, trimMeta } from "../facade-frame";
 import { type Uv, quadUv } from "../sink-ops";
 import { coveredRanges } from "./elevation";
 import { SWATCH, archPanel, clearOf, revolve, shownWalls, solid, spireCross } from "./kit";
@@ -69,13 +69,13 @@ const dormer = (sink: MeshSink, d: ChurchRoof["dormers"][number], wall: Rgba, ro
 };
 
 /** A chapel's dome: a drum with its cornice, the copper dome, an open lantern with its own small dome, a ball and a cross. */
-const dome = (sink: MeshSink, d: ChurchRoof["domes"][number], wall: Rgba, trim: Rgba, copper: Rgba, meta: Uv): void => {
+const dome = (sink: MeshSink, d: ChurchRoof["domes"][number], wall: Rgba, trim: Rgba, copper: Rgba, plain: Uv, meta: Uv): void => {
   const r = d.r;
-  revolve(sink, { x: d.x, y: d.y, z: d.z }, [[r, 0], [r, d.drum]], 8, Math.PI / 8, wall, meta);
+  revolve(sink, { x: d.x, y: d.y, z: d.z }, [[r, 0], [r, d.drum]], 8, Math.PI / 8, wall, plain);
   revolve(sink, { x: d.x, y: d.y + d.drum - 0.3, z: d.z }, [[r + 0.15, 0], [r + 0.15, 0.3]], 8, Math.PI / 8, trim, meta);
   const top = d.y + d.drum;
   const h = d.top - top - 1.6;
-  revolve(sink, { x: d.x, y: top, z: d.z }, [[r, 0], [r * 0.95, h * 0.3], [r * 0.75, h * 0.62], [r * 0.4, h * 0.88], [r * 0.24, h]], 8, Math.PI / 8, copper, meta);
+  revolve(sink, { x: d.x, y: top, z: d.z }, [[r, 0], [r * 0.95, h * 0.3], [r * 0.75, h * 0.62], [r * 0.4, h * 0.88], [r * 0.24, h]], 8, Math.PI / 8, copper, plain);
   revolve(sink, { x: d.x, y: top + h, z: d.z }, [[r * 0.22, 0], [r * 0.22, 0.75]], 8, Math.PI / 8, wall, meta);
   revolve(sink, { x: d.x, y: top + h + 0.75, z: d.z }, [[r * 0.3, 0], [r * 0.12, 0.35], [0.03, 0.6]], 8, Math.PI / 8, copper, meta);
   spireCross(sink, { x: d.x, z: d.z }, d.top - 0.25, d.top + 0.5, 0);
@@ -88,11 +88,11 @@ export const churchRoof = (sink: MeshSink, f: LandmarkFrame, spec: ChurchRoof): 
   const trim = solid(SWATCH.plasterTrim);
   const copper = solid(SWATCH.patina);
   for (const d of spec.dormers) dormer(sink, d, wall, solid(SWATCH.roofMetal), meta);
-  for (const d of spec.domes) dome(sink, d, wall, trim, copper, meta);
+  for (const d of spec.domes) dome(sink, d, wall, trim, copper, plainMeta(f.style.seed), meta);
   const t = spec.turret;
   if (t) {
-    revolve(sink, { x: t.x, y: t.y, z: t.z }, [[0.8, 0], [0.8, 1.6]], 8, Math.PI / 8, wall, meta);
-    revolve(sink, { x: t.x, y: t.y + 1.6, z: t.z }, [[0.95, 0], [0.7, 0.6], [0.35, 1.4], [0.06, t.top - t.y - 2.2]], 8, Math.PI / 8, copper, meta);
+    revolve(sink, { x: t.x, y: t.y, z: t.z }, [[0.8, 0], [0.8, 1.6]], 8, Math.PI / 8, wall, plainMeta(f.style.seed));
+    revolve(sink, { x: t.x, y: t.y + 1.6, z: t.z }, [[0.95, 0], [0.7, 0.6], [0.35, 1.4], [0.06, t.top - t.y - 2.2]], 8, Math.PI / 8, copper, plainMeta(f.style.seed));
     spireCross(sink, { x: t.x, z: t.z }, t.top - 0.6, t.top + 0.3, 0);
   }
 };
