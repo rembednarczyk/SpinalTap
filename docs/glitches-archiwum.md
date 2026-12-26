@@ -2,6 +2,19 @@
 
 Pełne wpisy naprawionych, odrzuconych i zdublowanych glitchy, przeniesione z [rejestru](glitches.md), który trzyma tylko otwarte sprawy (ADR-0054).
 
+### G-2086 Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powietrzu
+- Ważność: S3 · Zasięg: dziewięć domów przy klinice, tylko za ?look=elewacje
+- Opis: Druga ocena obrazu P3b, 24.12 (#2072): co drugi pręt, różne długości i brak linki; najgorzej przed Neon Koi i na skrzyżowaniu przy Obrączkach. Miejsce: curtain() w packages/engine/src/renderer/mapcity/canyon-signs.ts. Poprawka: ciemna linka od pierwszego do ostatniego pręta i długości 0,8-1,4 m, albo usunięcie takiej kurtyny w całości. Zrobić razem z P3a-3, przed włączeniem elewacji na stałe.
+- Status: naprawione (26.12, 2094 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Użytkownik, 24.12: kurtyny mają być gęstsze, jak w wizji. Pełna gęstość co 0,45 m na zwisającej lince, krótkie nad osią, długie przy ścianach; korony odsłania zawieszenie pod gzymsem (9,4-9,8 m). Usunięcie kurtyny odpada. Robi to P3b-2 razem z G-2089.
+
+### G-2089 Okna nadbudów 2077 są płaskie obok okien fasad z głębią
+- Ważność: S3 · Zasięg: dziewięć domów przy klinice, za ?look=elewacje
+- Opis: Użytkownik, 24.12, po #2072: „u nas trochę jak płytka tekstura”. Fasada liczy pokój za szybą i wnękę 0,20 m (npr/toon-rooms.ts, facadeRoom), a nadbudowa rysuje płaski świecący wielokąt z przejściem koloru (litPane w mapcity/superstructure/glow.ts), ludzie i szprosy leżą przy szybie, nic nie przesuwa się z ruchem. Poprawka: etap P3b-2 w ADR-0143, po P1b.
+- Status: naprawione (26.12, 2094 scalony); wcześniej: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+
 ### G-1863 Radiowozy z bryłą jadą z ctx.dt i nie zwalniają w zwolnionym czasie
 - Ważność: S3 · Zasięg: radiowozy z fizyką, zwolniony czas (skaner)
 - Opis: driveCar w packages/sim/src/systems/vehicle-system.ts używa ctx.dt bez worldTimeScale; reszta świata zwalnia. Po poprawce G-1828 faza skrętu PIT trwa w czasie świata tyle co zwykle, więc przy skanerze (skala 0,6) to 1,2 s fizyki auta. Znalezisko fixera G-1828/29 (21.12).
