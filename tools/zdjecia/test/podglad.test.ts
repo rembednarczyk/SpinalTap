@@ -2,11 +2,11 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { parsePodgladArgs } from "../src/podglad.ts";
-import { compilerLines } from "../src/podmiana.ts";
+import { compilerLines, swapTexts } from "../src/podmiana.ts";
 import { changedOutsideText, codeOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "../src/teksty.ts";
-import { stepOf } from "../src/zywa.ts";
+import { pageLost, stepOf } from "../src/zywa.ts";
 
 /** `pnpm podglad` (decision of the user 26.12): what of a change can go into a game already open. No browser here. */
 
@@ -102,6 +102,76 @@ describe("the step from the open game to the sources", () => {
   it("takes the texts alone when asked to, though a number changed too", () => {
     expect(stepOf(was, at("f(2);", { A: "one", B: "three" }), true)).toMatchObject({ kind: "podmiana" });
   });
+});
+
+describe("a swap in the open game", () => {
+  /** The engine's own bookkeeping of programs, without a graphics card: a text with `bad` in it does not compile. */
+  const openEngine = (fragment: string) => {
+    const live = new Set<object>();
+    const effect = (name: { vertexSource: string; fragmentSource: string }) => {
+      const e = {
+        name,
+        _rawVertexSourceCode: name.vertexSource,
+        _rawFragmentSourceCode: name.fragmentSource,
+        _isReady: true,
+        _pipelineContext: {} as object | null,
+        onError: null as ((e: unknown, why: string) => void) | null,
+        onCompiled: null as ((e: unknown) => void) | null,
+        _processShaderCodeAsync: async (): Promise<void> => {
+          [e._rawVertexSourceCode, e._rawFragmentSourceCode] = [e.name.vertexSource, e.name.fragmentSource];
+          live.add((e._pipelineContext = {}));
+          if (e.name.fragmentSource.includes("bad")) e.onError?.(e, "ERROR: 0:3: bad");
+          else e.onCompiled?.(e);
+        },
+      };
+      live.add(e._pipelineContext!);
+      return e;
+    };
+    const programs: Record<string, ReturnType<typeof effect>> = {};
+    const engine = {
+      _compiledEffects: programs,
+      _currentEffect: {} as object | null,
+      _deletePipelineContext: (c: object) => void live.delete(c),
+      scenes: [],
+      createEffect: (n: { vertexSource: string; fragmentSource: string; vertexToken?: string; fragmentToken?: string }) => (programs[`${n.vertexToken ?? n.vertexSource}+${n.fragmentToken ?? n.fragmentSource}`] ??= effect(n)),
+    };
+    const ask = () => engine.createEffect({ vertexSource: "v", fragmentSource: fragment });
+    const page = { evaluate: (run: (arg: unknown) => unknown, arg: unknown) => run(arg) } as unknown as Parameters<typeof swapTexts>[0];
+    ask();
+    vi.stubGlobal("window", { __kamera: { getScene: () => ({ getEngine: () => engine }) } });
+    return { engine, live, page, ask };
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("frees the program it takes the place of, so ten swaps leave as many as there were", async () => {
+    const { engine, live, page } = openEngine("wall 0");
+    for (let i = 0; i < 10; i++) expect(await swapTexts(page, [{ name: "WALL", from: `wall ${i}`, to: `wall ${i + 1}` }])).toEqual({ programs: 1, unused: [], errors: [] });
+    expect(live.size).toBe(1);
+    expect(engine._currentEffect).toBeNull();
+    expect(Object.values(engine._compiledEffects)[0]!._rawFragmentSourceCode).toBe("wall 10");
+  });
+  it("gives a material that asks for the first text the program already swapped", async () => {
+    const { live, page, ask } = openEngine("wall 0");
+    const first = ask();
+    await swapTexts(page, [{ name: "WALL", from: "wall 0", to: "wall 1" }]);
+    expect(ask()).toBe(first);
+    expect(live.size).toBe(1);
+  });
+  it("goes back to the text it had after one that does not compile, and keeps no program of it", async () => {
+    const { engine, live, page } = openEngine("wall 0");
+    expect((await swapTexts(page, [{ name: "WALL", from: "wall 0", to: "bad" }])).errors).toEqual(["ERROR: bad"]);
+    expect(Object.values(engine._compiledEffects)[0]!._rawFragmentSourceCode).toBe("wall 0");
+    expect(live.size).toBe(1);
+  });
+});
+
+it.each([
+  ["page.evaluate: Target crashed ", true],
+  ["page.screenshot: Target page, context or browser has been closed", true],
+  ["gra się nie buduje:\nboom", false],
+  ["page.evaluate: TypeError: x is not a function", false],
+])("tells a lost page from an error of the order: %s", (message, lost) => {
+  expect(pageLost(new Error(message))).toBe(lost);
 });
 
 it("says a shader's error once, without the engine's stack", () => {
