@@ -6239,7 +6239,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: W kucaniu płachta zsuwa się z uniesionego uda w wąski, poszarpany pas i zostaje tak przez cały klęk; przy pasie robi się szpara. Wzór z Blendera leży szeroko na udzie. Widać na filmie trzech wersji z 25.12, zgłoszone w kontroli części 2. Ma być naprawione przed wejściem Moriego do gry (E7).
 - Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
 - Pakiet właściciela: tools/blender/garments, engine
-- Po poprawce (26.12): rąbek w klęku ma 15 cm szerokości (wzór 12-16, przed 8,5), średnio najdalszy punkt od wzoru 14,5 cm (przed 16,4), dziury przy pasku nie ma. Zostaje rożek ok. 2 cm przy pasku nad podniesionym udem.
+- Po poprawce (26.12): rąbek w klęku ma 15 cm szerokości (wzór 12-16, przed 8,5), średnio najdalszy punkt od wzoru 14,8 cm (przed 16,4), dziury przy pasku nie ma. Zostaje rożek ok. 2 cm przy pasku nad podniesionym udem.
 
 ### G-2106 Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
 - Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze

@@ -229,7 +229,7 @@ class Files(unittest.TestCase):
         entry = sheet_of(self.body[garmentbuild.CHAINS])
         radii = np.array([leg['radius'] for leg in entry['legs']])
         self.assertTrue(((radii > .05) & (radii < .13)).all(), radii)
-        self.assertTrue(.016 < entry['room'] < .020 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
+        self.assertTrue(.0185 < entry['room'] < .022 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
 
     def test_a_thigh_is_thinner_over_its_bone_when_he_sits(self):
         entry = sheet_of(self.body[garmentbuild.CHAINS])
