@@ -37,12 +37,12 @@ export interface Situation {
   /** The moments of the strip's pictures, seconds from the start. */
   readonly frames: readonly number[];
   /** The cameras: metres from what they look at, how far ahead of her that is, and the front one's turn off her facing (radians). */
-  readonly camera: { readonly distance: number; readonly ahead: number; readonly frontTurn: number };
+  readonly camera: { readonly distance: number; readonly ahead: number; readonly frontTurn: number; readonly aspect: number };
 }
 
 const EAST = Math.PI / 2;
 /** Her alone: the whole figure with a hand's breadth over and under. */
-const ALONE = { distance: 5, ahead: 0, frontTurn: 0 } as const;
+const ALONE = { distance: 5, ahead: 0, frontTurn: 0, aspect: 2 / 3 } as const;
 
 const TABLE = {
   /** A run brought to a stand, on the flat and half way up the steps. */
@@ -93,7 +93,7 @@ const TABLE = {
     ],
     // Those at 0.75, 1.15 and 2.835 s are the steps the blows land in (`arena-situations.test.ts`).
     frames: [0.5, 0.65, 0.75, 0.9, 1.15, 1.35, 2.6, 2.835, 2.95, 3.2],
-    camera: { distance: 6, ahead: 0.6, frontTurn: 0.75 },
+    camera: { distance: 7, ahead: 0.8, frontTurn: 0.75, aspect: 1 },
   },
 } as const satisfies Record<string, Situation>;
 

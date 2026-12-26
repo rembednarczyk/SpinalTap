@@ -11,6 +11,7 @@ import { applyEffects } from "../settings";
 import { connectWorldRays } from "../world-rays";
 import { ARENA_FOV_DEG, type ArenaView, arenaEye } from "./arena-camera";
 import { type ArenaOptions, ArenaRun } from "./arena-run";
+import { countFetches, untilQuiet } from "./quiet";
 import { type ArenaFrame, SITUATIONS, type SituationId, SITUATION_IDS, framesOf, isSituation } from "./situations";
 
 /**
@@ -22,6 +23,8 @@ export interface ArenaApi {
   /** Loaded and compiled; the situation of the address stands at its start. */
   ready: boolean;
   readonly situations: readonly string[];
+  /** Width of a situation's picture for its height; what is wider may be cut off its sides. */
+  aspect(name: string): number;
   /** A situation from its start, in place of the one before: the pictures it has. */
   open(name: string, options?: Partial<ArenaOptions>): Promise<readonly ArenaFrame[]>;
   /** Plays on to the picture `frame` of the open situation and gives it from `view`, a PNG as a data URL. */
@@ -38,6 +41,7 @@ const NOON = 13;
 /** Frames drawn for a picture: the first moves the camera's shadow and light, the last is what is read. */
 const DRAWS = 2;
 
+const fetches = countFetches(window);
 const params = new URLSearchParams(location.search);
 const boot = bootParams(location.search);
 const settings = DEFAULT_SETTINGS;
@@ -91,14 +95,14 @@ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 const api: ArenaApi = {
   ready: false,
   situations: SITUATION_IDS,
+  aspect: (name) => SITUATIONS[named(name)].camera.aspect,
   async open(name, options = {}) {
     const id = named(name);
     start(id, options);
-    // A figure not worn yet is dressed as its files come in.
-    while (renderer.stats.modelsLoading > 0) {
-      renderer.frame(0);
-      await nextFrame();
-    }
+    await untilQuiet(
+      () => fetches() > 0 || stage.scene.isLoading || renderer.stats.modelsLoading > 0,
+      () => (renderer.frame(0), nextFrame()),
+    );
     return framesOf(SITUATIONS[id]);
   },
   shoot(frame, view) {
