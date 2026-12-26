@@ -4,3 +4,5 @@
 26.12 00:50 runda: 4/4 prace trwają; P1d-1 kod NIE PRZYJĘTE (broń, para), runda 2 idzie; e3f3 brief uzupełniony, pr-0132-e3f-3.md
 26.12 01:55 P3b-2 r3 obraz: głębia 7,5 sylw 7 okno 8 ściany 6,5 kurtyny 7,5 korony 7,5 dzień 7 zgodność 6,5; runda 4 opisana w briefie; 0b kontrola 1 NIE; ręce mutacje; farba r2 zdjęcia
 26.12 02:05 P3b-2 r3 kod PRZYJĘTE, runda 4 start
+26.12 02:58 arkusz rąk z 01:36 wysłany użytkownikowi (przed kontrolą); p3b2 r4 zdjęcia wyglądają dobrze (oranżeria jedna sala, rdzeń prętów); farba r2 na zdjęciach nadal ciemna
+26.12 03:16 PR #2093 (0b) otwarty, bramki 7/7, mutacje 6/6

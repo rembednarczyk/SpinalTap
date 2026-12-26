@@ -8,8 +8,9 @@ Historia: stan-orkiestratora-dziennik.md (tylko grep). Kopia obu plików: gałą
   - P3b-2 nadbudowy: runda 3 (3bbdd563) kod PRZYJĘTY, obraz 6,5-8; runda 4 uruchomiona 02:05 (S/p3b2-r4-workflow.js, worktree glebia). Pytanie do użytkownika: scalić po rundzie 4, resztę do P3a-3? Bez odpowiedzi nie scalaj. Potem rejestr: G-2086 „2 piksele”, G-2089 odwrócone plamy.
   - P1d-1 farba, runda 2 trwa od 00:28 (obraz 4/10, kod: broń malowana, para i dym kasują znak postaci i szyb): wd39enuph, wf_56c99544-930, worktree farba.
   - Ręce, końcowe bramki i kontrola: wyi4c0xat, wf_be29042c-531, worktree rece. Arkusz dla użytkownika PRZED scaleniem.
-  - Pomiar 0b, kontrola 1 NIE PRZYJĘTE (zdanie końcowe fałszywe na granicy karty), poprawka i kontrola 2 idą same, potem PR z S/pr-0079-0b.md: wy62lfnut, wf_4eb8086c-1fc, worktree karta.
-- Następne: e3f3 (pierwszy wolny slot; brief uzupełniony 26.12) → P1d-2 po farbie → nogi po rękach → P1c → P3a-3 (ze zdobieniami) → P2.
+  - Pomiar 0b: kontrola 2 znalazła jedną małą lukę (wiersz o ograniczniku), poprawiona przeze mnie 03:06 w worktree karta; biegną mutacje i bramki ($S/karta-gates-3.log); potem krótka kontrola i PR z S/pr-0079-0b.md.
+  - Fartuch E3f część 3: wtflj8apt, wf_da3d88e5-3d2, worktree gen-fartuch (od 03:03).
+- Następne: P1d-2 po farbie → nogi po rękach → P1c → P3a-3 (ze zdobieniami) → P2.
 - Przepadło: arkusze ocen, tablica /root/.claude/tablica (odtworzy `pnpm board plan`), Mixamo FBX (źródła; w razie potrzeby z Dysku, folder w docs/animacje-mixamo.md, do /root/mixamo), zdjęcia S/pm.
 - Kopia: `bash $S/kopie.sh` co rundę. Wyzwalacz trig_01LECn32iCZqvGJeSxJTQQZZ co ok. 1 h.
 - Szkic „mrok 1” odzyskany od użytkownika 25.12: S/wizja/shots/mrok/, kopia na gałęzi kopii; wzór P1d-2 w brief-0143-p1d.md (dopisek).
