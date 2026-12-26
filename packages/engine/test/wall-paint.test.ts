@@ -144,6 +144,14 @@ describe("the light on a painted wall", () => {
     expect(lit(1, [])).toBe(lit(0, []));
   });
 
+  it("is even where it is the sun's or the moon's, which has no edge on a flat wall", () => {
+    // Its second band begins at 0.42 .. 0.47 of the light: right there a stroke would tip it over.
+    const lit = (strokes: number) => toonPixel({ defines: ["FACADE", PAINTED], pattern: () => [0.5, strokes], with: { vUV: [0.1, 6], vUV2: META, sunColor: [1, 1, 1], sunDir: [0.893, 0, 0.45] } });
+    expect(lit(1)).toEqual(lit(0));
+    const half = (z: number) => toonPixel({ defines: ["FACADE", PAINTED], with: { vUV: [0.1, 6], vUV2: META, sunColor: [1, 1, 1], sunDir: [Math.sqrt(1 - z * z), 0, z] } })[0] as number;
+    expect([half(0.4) < half(0.45), half(0.45) < half(0.5)]).toEqual([true, true]);
+  });
+
   it("falls off up it in steps, whose edges the strokes make ragged", () => {
     const program = glslProgram(WALL_PAINT_GLSL, [PAINTED, "FACADE"], { texture2D: () => [0, 0, 0, 1], fwidth: () => [0, 0] });
     const at = (y: number, edge = 0) => program.call("brushedAt", [[2, y]], { brushEdge: edge }).value as [number, number];

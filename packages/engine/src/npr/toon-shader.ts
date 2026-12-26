@@ -311,7 +311,15 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
 #endif
 
+#if defined(PAINTED) && defined(FACADE)
+  // The sun and the moon light a wall evenly: there is no edge for the strokes to move, they would lie all over it.
+  float strokes = brushEdge;
+  brushEdge = 0.0;
+#endif
   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+#if defined(PAINTED) && defined(FACADE)
+  brushEdge = strokes;
+#endif
   vec3 lit = ambientColor * (1.0 + fill) + sunColor * moon;
 #ifdef DUSK
   // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.

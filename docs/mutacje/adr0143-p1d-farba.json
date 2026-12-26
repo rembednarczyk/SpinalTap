@@ -2169,6 +2169,26 @@
    ]
   },
   {
+   "nazwa": "pociągnięcia na słońcu",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "  brushEdge = 0.0;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lampy bez pociągnięć",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "  brushEdge = strokes;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
    "nazwa": "światło bez stopni",
    "plik": "packages/engine/src/npr/toon-shader.ts",
    "tekst": "duskUp(brushedAt(vUV), n)",

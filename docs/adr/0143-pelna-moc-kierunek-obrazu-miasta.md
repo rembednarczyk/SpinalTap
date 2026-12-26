@@ -85,12 +85,20 @@ Status: Przyjęte do wdrożenia (22.12). Użytkownik: „Tak, przyjmuję Pełną
   - **Próg światła (24.12):** zamiast progu 8–12% kadru obowiązuje wymóg widocznych wysp światła na każdej ulicy. Powód: wzór sam nie trzyma tego przedziału (mrok 1: 20,2 i 9,8%, mrok 2: 13,9 i 6,9%), a ulice bez neonów mają mało barwnych pikseli, choć lampa i plama pod nią są widoczne. W dziewięciu zmierzonych kadrach ulic światło zajmuje 1–17%. Najsłabsza wyspa jest na ulicy bloków, gdzie plama lampy na ziemi jest ledwo widoczna.
   - Bez zmian w liczbie wywołań rysowania, przebiegów, modeli i tekstur.
   - **Dla P2:** sprawdzić na telefonie i na niskiej jakości, i powtórzyć kadry z nadbudowami po P3b.
-- **Stan P1d-1 (25.12), farba i kolor, za `?look=farba` i w `?look=full`:**
+- **Stan P1d-1 (26.12), farba i kolor, za `?look=farba` i w `?look=full`:**
   - Jeden nowy przebieg całego ekranu, pierwszy w łańcuchu, przed cieniem styku i kreską: filtr farby z wizji (8 wycinków, 6, 4 i 2 próbki na `high`, `medium` i `low`, promień 3,4 i 2,6 px razy skala obrazu) i kolor filmu z wizji. Kreska idzie po nim i zostaje ostra. Odbicia mokrej ulicy (P1c) wchodzą przed ten przebieg.
-  - Znak w alfie sceny mówi, co farba omija: postacie z bronią i konturem, napisy i neony, kable. Szyby z pokojami i dalekie wieże biorą ćwierć farby. Skaner zdejmuje farbę.
-  - **Odstępstwa od karty wizji, każde z powodem:** jasność do 0,03 światła liniowego zostaje z P1b, a krzywa wizji działa powyżej (mrok ustala P1b); odcień cieni jest wyrównany do tej samej jasności, bo gasił kontrast sylwetek; winieta gasi tylko światło; światła trzymają barwę dzielnicy, bo pomarańczowe okno żółkło; próg krawędzi pędzla 660 zamiast 1800, bo gra trzyma w scenie wartości ekranu, a nie światło liniowe, i jest 2,4 razy ciemniejsza od kadrów wizji.
-  - Farba nie dodaje faktury, tylko scala to, co jest. Ściany gry są gładkie, więc plama jest widoczna głównie na bruku, w kałużach i na przejściach światła. Faktura ścian z wizji to P3a-3.
-  - Udział cienia zmienia się o −3,0 do +0,4 pkt, sylwetki bez cienia rzucanego o −0,2 do −0,9%, drzwi o najwyżej −1,5%. Farba rozjaśnia plamę cienia pod postacią (6–22% słabszy kontrast) i scala fugi drobnego bruku na Rynku. Pomiary są w opisie PR.
+  - **Ściana ma malunek (orkiestrator, 25.12):** trzy wzory z karty, związane ze światem, w shaderze elewacji: kolor kamienicy w plamach, fioletowe zacieki i brzegi światła przesunięte pociągnięciami pędzla. Bez nich filtr nie miał czego scalić. Jedna tekstura 256² (0,35 MB) liczona przy starcie. Sieć, ubytki do cegły, stiuk, bonie i portale zostają w P3a-3.
+  - Znak w alfie sceny mówi, co farba omija: postacie z konturem, broń, nieruchomi ludzie z siatki mebli, napisy i neony, kable. Szyby z pokojami, dalekie wieże i fugi (płyty, granit, bruk, bonie) biorą ćwierć farby, więc rysunek leży na farbie. Rzeczy przezroczyste (para, dym, szyby aut) zostawiają znak tego, co za nimi. Skaner zdejmuje farbę.
+  - Kreskę cieńszą od pędzla (gzyms, szpros, balustrada) filtr rozpoznaje po obu bokach i zostawia.
+  - **Odstępstwa od karty wizji, każde z powodem:**
+    - jasność cieni zostaje z P1b, a krzywa wizji działa od 0,03 światła liniowego w górę (o tym, jak ciemna jest ulica, decyduje mrok);
+    - cień przechyla się ku śliwce ze światła otoczenia dzielnicy, zamiast stałej domieszki granatu, i nie zmienia przy tym jasności; zieleń i rdza w cieniu trzymają swój kolor;
+    - najgłębsza czerń ma dno 0,028, nie 0,03–0,04, bo wyższe obniżało kontrast ciemnej sylwetki na ciemnym tle;
+    - światła trzymają barwę dzielnicy, bo pomarańczowe okno żółkło, a winieta gasi tylko światło;
+    - próg krawędzi pędzla 660 zamiast 1800, a malunek ściany działa przez gammę filmu: wizja liczy w świetle liniowym, gra trzyma w scenie wartości ekranu;
+    - malunek ściany oddaje średnią jasność, którą zabiera (mnożnik 1,09).
+  - Ziarno filmu ma z farbą połowę siły. Winiety i kontrastu z `Grading` nie trzeba było wyłączać: ten krok nie obejmuje shaderów miasta, tylko zwykłe materiały Babylona, razem z krzywymi dzielnic.
+  - Pomiary są w opisie PR.
   - **Dla P2:** czas przebiegu na telefonie. Gdy `low` nie wyrobi, najpierw ujmuje się pędzel, a kolor zostaje.
 - `?look=elewacje` zostaje po P2, dopóki P3a nie wejdzie dla gracza.
 
