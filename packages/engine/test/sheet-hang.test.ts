@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Vector3 } from "../src/babylon";
+import { SheetLegs } from "../src/renderer/sheet-legs";
 import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
 
 /** How a sheet on chains looks where it hung wrong (ADR-0132 E3f): its hem, over a raised thigh, in a turn and on a child. */
@@ -31,6 +32,13 @@ const corner = (line: readonly Vector3[]): number => {
   return Math.max(...ways.slice(1).map((w, i) => (Math.acos(Math.min(1, Vector3.Dot(w, ways[i]!))) * 180) / Math.PI));
 };
 
+/** One thigh square to the hips, the other hanging: a figure on one knee, a third of a second on the way. */
+const kneel = (f: SheetFigure, seconds: number): void =>
+  go(f, seconds * FPS, (i) => {
+    const on = Math.min(1, i / 20);
+    f.pose(1.45 * on, 0.1 * on, 1.4 * on, 1.6 * on);
+  });
+const [RIGHT, LEFT] = [3, 11];
 
 describe("a sheet on chains", () => {
   it("keeps its hem one soft line in a run (G-2106)", () => {
@@ -43,5 +51,38 @@ describe("a sheet on chains", () => {
     // With frames turned by their own chain alone it broke by 19 degrees; the cloth simulated on a run breaks by 23, and a board by none.
     expect(Math.max(...corners)).toBeLessThan(6);
     expect(Math.max(...corners)).toBeGreaterThan(2.5);
+  });
+
+  it("lies broad on a raised thigh and stays there (G-2105)", () => {
+    const f = sheetFigure();
+    for (const seconds of [1, 3]) {
+      kneel(f, seconds);
+      const p = f.points();
+      // It slid off into a strip 9 cm wide between the legs, its end over the raised thigh 4 cm from the middle.
+      expect(p[RIGHT]!.x - p[LEFT]!.x).toBeGreaterThan(0.2);
+      expect(p[RIGHT]!.x - p[LEFT]!.x).toBeLessThan(0.27);
+      expect(p[LEFT]!.x).toBeLessThan(-0.11);
+    }
+  });
+
+  it("lies on a thigh as thin as it is over its bone when bent (G-2105)", () => {
+    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.08], over: "hips", bent: [0.06, 0.07] } as const;
+    /** Metres from the bone to a sheet that lies on a thigh raised by `angle`, near its upper and its lower end. */
+    const near = (angle: number): number[] => {
+      const legs = new SheetLegs({ legs: [leg], room: 0, grip: 0 }, [[1, 0]], 2);
+      const [c, s] = [Math.cos(angle), Math.sin(angle)];
+      legs.bones.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, c, s, 0, -s, c, 0, 0, 0]);
+      legs.place();
+      return [0, 1].map((t) => {
+        const out = new Float64Array(3);
+        expect(legs.pushOut(0, 0.03, -0.4 * t * c, -0.4 * t * s, out)).toBe(true);
+        return Math.round((0.03 + out[0]!) * 1e4) / 1e4;
+      });
+    };
+    expect(near(0)).toEqual([0.1, 0.08]);
+    expect(near(Math.PI / 3)).toEqual([0.08, 0.075]);
+    expect(near(Math.PI / 2)).toEqual([0.06, 0.07]);
+    // Drawn up to the chest it gets no thinner.
+    expect(near(2)).toEqual([0.06, 0.07]);
   });
 });
