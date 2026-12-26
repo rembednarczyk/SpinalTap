@@ -256,7 +256,7 @@ void main(void) {
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
   } else if (kind < 3.5) {
     a = (0.6 + 0.4 * (1.0 - abs(uv.y * 2.0 - 1.0))) * hum;
-    // A rod by day is a tube of coloured glass, fuller than a lamp that is out.
+    // A rod by day is coloured glass, fuller than a lamp that is out.
     if (vRod > 0.5) a *= mix(${ROD_LOOK.day}, 1.0, clamp(intensity * 2.0 - 1.0, 0.0, 1.0)) / vRod;
 #ifdef DUSK
     if (vRod > 0.5) {
