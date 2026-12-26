@@ -20,7 +20,7 @@ import { preprocess } from "./glsl-functions";
 
 /** How the trial look of the city (ADR-0143, `?look=`) gets from the renderer's options to its programs, without a browser. */
 
-const FULL = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true };
+const FULL = { ink: true, rooms: true, towers: true, facades: true, dusk: true };
 type Quality = NonNullable<Stage["options"]["quality"]>;
 const definesOf = (m: ShaderMaterial): readonly string[] => m.options.defines;
 /** What the renderer made of the look: the defines of each program it draws the city with. */
@@ -91,7 +91,7 @@ describe("the trial look on its way to the programs", () => {
   });
 
   it("marks no alpha for an ink pass that is not there: Low has the rooms and the towers, without the ink", () => {
-    const low = made({ ...FULL, paint: false }, "low");
+    const low = made(FULL, "low");
     expect(low.lineArt).toBeNull();
     for (const program of [low.facade, low.ground, low.dressing, low.figure, low.cityKit, low.signs]) expect(program).not.toContain(PAINTED_INK);
     expect(low.facade).toContain(ROOMS);
@@ -129,9 +129,7 @@ describe("the trial look on its way to the programs", () => {
     };
     expect(sign(FULL)).not.toBeNull();
     expect(sign(undefined)).toBeNull();
-    expect(sign({ ...FULL, ink: false, paint: false })).toBeNull();
-    // The brush goes by the same mark.
-    expect(sign({ ...TODAY_LOOK, paint: true })).not.toBeNull();
+    expect(sign({ ...FULL, ink: false })).toBeNull();
   });
 
   it("sets the ink's uniforms each time the pass is drawn, and none of them in the player's game", () => {

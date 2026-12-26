@@ -1,16 +1,20 @@
 import { Matrix, Quaternion, type TransformNode } from "../babylon";
 import { HELD, type SheetSpec } from "./sheet-file";
-import { SheetNet, Way, turnTo } from "./sheet-net";
+import { SheetNet, Way } from "./sheet-net";
+import { FRAME } from "./sheet-skin";
 
 /** How long the sheet takes from the still shape to the moving one and back (s). */
 const FADE = 0.35;
 /** A camera this many times the reach away stills the sheet again: at the very edge it would come and go. */
 const LEAVE = 1.15;
 /** The share of the figure's own turn the sheet stays behind. With twice as much a turn on the spot shook it by 10 cm in a picture, no nearer to the simulated cloth. */
-const TURN_LAG = 0.2;
+const TURN_LAG = 0.1;
 /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
 const CUT_TURN = 0.7;
 const CUT_WAY = 0.35;
+/** Tenths of a second the cloth falls before a figure is seen that has just come or was put into another pose, and before the still sheet gives way to it again. */
+const HANGS = 10;
+const BACK = 2;
 /**
  * The cloth goes on for good once this much time (s) has gathered, two pictures at 60 a second and one at 30; a picture before that shows it a way on from
  * the last such moment, worked out anew each time. Worked on from every picture, it lay up to 77 mm elsewhere at 30 pictures a second than at 60: where it slides
@@ -126,7 +130,6 @@ export class SheetChains {
   private readonly lastWorld = new Matrix();
   private readonly scratch = new Matrix();
   private readonly since = new Gathered();
-  private readonly turn = new Float64Array(9);
   private readonly down = new Float64Array(3);
   private primed = false;
   /** 0 the still sheet, 1 the moving one. */
@@ -142,7 +145,7 @@ export class SheetChains {
     const bone = (name: string): number => this.skeleton.add(named.get(name)!);
     this.copies = spec.copies.map(([node, of]) => ({ node: named.get(node)!, bone: bone(of) }));
     this.hold = spec.hold.flat().map((parts) => parts.map((p) => ({ bone: bone(p.bone), share: p.share, at: p.at })));
-    const legs = spec.legs.map((l) => bone(l.bone));
+    const legs = spec.legs.map((l) => [bone(l.bone), bone(l.over)] as const);
     this.joints = spec.joints.map((chain) => chain.map((n) => named.get(n)!));
     this.net = new SheetNet(spec, legs, this.skeleton.size);
     this.rest = Float64Array.from(spec.rest.flat(2));
@@ -154,7 +157,7 @@ export class SheetChains {
   /** The sheet of a figure under `root`, its nodes named with the instance's `prefix`; null when one of them is missing. */
   static create(root: TransformNode, spec: SheetSpec, prefix = ""): SheetChains | null {
     const named = new Map((root.getDescendants(false) as TransformNode[]).filter((n) => n.name.startsWith(prefix)).map((n) => [n.name.slice(prefix.length), n]));
-    const asked = [...spec.joints.flat(), ...spec.copies.flat(), ...spec.hold.flat(2).map((h) => h.bone), ...spec.legs.map((l) => l.bone)];
+    const asked = [...spec.joints.flat(), ...spec.copies.flat(), ...spec.hold.flat(2).map((h) => h.bone), ...spec.legs.flatMap((l) => [l.bone, l.over])];
     return asked.every((n) => named.has(n)) ? new SheetChains(root, spec, named) : null;
   }
 
@@ -177,8 +180,7 @@ export class SheetChains {
     if (!this.primed) this.share = wanted ? 1 : 0;
     this.near = wanted;
     if (wanted || this.share > 0) {
-      if (cut || this.share === 0) this.net.settle(this.still);
-      if (cut) this.hang();
+      if (cut || this.share === 0) this.hang(cut ? HANGS : BACK);
       else if (dt > 0) this.goOn(dt);
     } else this.stay(dt);
     this.share = Math.min(1, Math.max(0, this.share + ((wanted ? 1 : -1) * Math.max(0, dt)) / FADE));
@@ -188,10 +190,11 @@ export class SheetChains {
     this.show();
   }
 
-  /** A figure just come, or put into another pose, falls into its folds before it is seen: a second at once. */
-  private hang(): void {
+  /** The cloth falls from where the still sheet has it into its folds before it is seen, `tenths` of a second at once. */
+  private hang(tenths: number): void {
+    this.net.settle(this.still);
     this.way.start();
-    for (let i = 0; i < 10; i++) this.advance(0.1, 0);
+    for (let i = 0; i < tenths; i++) this.advance(0.1, 0);
     this.net.stay();
     this.stay(0);
   }
@@ -251,13 +254,14 @@ export class SheetChains {
     const smooth = this.share * this.share * (3 - 2 * this.share);
     const bones = this.skeleton.at;
     for (const { node, bone } of this.copies) this.put(node, bones, bone * 12, bones, bone * 12 + 9, 2 * (1 - smooth));
-    const { points, rows } = this.net;
+    const { points, rows, skin } = this.net;
+    if (smooth > 0) skin.lay(points);
     this.joints.forEach((chain, c) =>
       chain.forEach((node, r) => {
-        const i = (c * rows + r + HELD - 1) * 3;
-        const along = (p: Float64Array, k: number): number => p[i + 3 + k]! - p[i + k]!;
-        if (smooth > 0) turnTo(along(this.rest, 0), along(this.rest, 1), along(this.rest, 2), along(points, 0), along(points, 1), along(points, 2), this.turn);
-        this.put(node, this.turn, 0, points, i, 2 * smooth);
+        const i = c * rows + r + HELD - 1;
+        const o = i * FRAME;
+        this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z);
       }),
     );
   }
