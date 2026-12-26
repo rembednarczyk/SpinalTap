@@ -35,8 +35,8 @@ const carcass = (fr: SuperFrame, m: SuperColors, { c, v, high }: Plan): void => 
   const [g, a, b, e] = [0.09, AXIS - HALF, AXIS + HALF, HALF];
   fr.part("pilaster");
   for (const s of [-1, 1]) fr.box(s < 0 ? c - e - g : c + e - 0.16, s < 0 ? c - e + 0.16 : c + e + g, v, v + high, b - 0.16, b + g, m.steel, "flr");
-  fr.part("cornice").box(c - e - g, c + e + g, v + 1.8, v + 1.94, a, b + g + 0.05, lighter(m.steel), "flrtd");
-  fr.box(c - e - g, c + e + g, v + high - 0.16, v + high, a, b + g + 0.05, m.steel, "flrd");
+  fr.part("cornice").box(c - e - g, c + e + g, v + 1.8, v + 1.94, a, b + g + 0.05, m.trim, "flrtd");
+  fr.box(c - e - g, c + e + g, v + high - 0.16, v + high, a, b + g + 0.05, m.trim, "flrd");
 };
 
 /** The legs, a frame of girders on them, two ties. */

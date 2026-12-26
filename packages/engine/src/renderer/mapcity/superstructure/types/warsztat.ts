@@ -151,7 +151,7 @@ export const warsztat: SuperKind<WarsztatSize> = {
         const w = FRONT - (FRONT + depth) * t;
         darkPane(fr, sideOn(u + s * 0.03, s, w - 0.8, w + 0.8, v + 0.95, eave - 0.45), { ...roomOf(p), between: [-depth, FRONT], seed: 10, bars: 2 });
       }
-      fr.part("cornice").box(u0 - 0.1, u1 + 0.1, eave - 0.22, eave, FRONT, FRONT + 0.2, m.steel, "fd");
+      fr.part("cornice").box(u0 - 0.1, u1 + 0.1, eave - 0.22, eave, FRONT, FRONT + 0.2, m.trim, "fd");
     }
     saw(fr, m, p);
     if (fr.far) return;

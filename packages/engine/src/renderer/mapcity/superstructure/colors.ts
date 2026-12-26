@@ -27,14 +27,21 @@ export interface SuperColors {
   /** The walls. */
   readonly skin: Rgb;
   readonly steel: Rgb;
+  /** The top edge of a wall, the arches' surrounds: a cold lilac of twice the wall's light, the line a crown is read by from the street. */
+  readonly trim: Rgb;
   /** The house's one accent, from its front (`designOf`). */
   readonly accent: Rgb;
   /** The warm light of its rooms. */
   readonly warm: Rgb;
 }
 
+const LILAC = rgb("#8f86b8");
+const TRIM = 2;
+const lightOf = (c: Rgb): number => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+
 export const superColors = (type: SuperType, plaster: string, accent: string, warm: string): SuperColors => {
-  return { skin: mix(scale(rgb(plaster), DUSK), rgb(TONE[type]), WEIGHT), steel: mix(rgb("#5f687e"), scale(rgb(plaster), 0.35), 0.2), accent: rgb(accent), warm: rgb(warm) };
+  const skin = mix(scale(rgb(plaster), DUSK), rgb(TONE[type]), WEIGHT);
+  return { skin, trim: scale(LILAC, (TRIM * lightOf(skin)) / lightOf(LILAC)), steel: mix(rgb("#5f687e"), scale(rgb(plaster), 0.35), 0.2), accent: rgb(accent), warm: rgb(warm) };
 };
 
 /** The lamps of a heart: cream and honey, amber between them, one pink pane, one cyan, and a pane nobody washed. */

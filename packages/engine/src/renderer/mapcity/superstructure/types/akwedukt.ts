@@ -1,4 +1,4 @@
-import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker, lighter } from "../colors";
+import { AMBER, COLD, CREAM, HONEY, type SuperColors, darker } from "../colors";
 import { type Level, type Pt, type Rgb, type SuperFrame, scale, steps } from "../frame";
 import { type PaneLook, bloomStrip, darkPane, litPane, neonLine, rim, sideOn, upright } from "../glow";
 import { bearBox, mast, patina, railing, ties, washing } from "../parts";
@@ -152,7 +152,7 @@ const surround = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
   const at = (t: number, d: number): Pt => [mid + Math.cos(t) * (r + d), foot + Math.sin(t) * (high + d), FRONT + 0.03];
   const cuts = steps(Math.PI, 0, CUTS.full);
   fr.part("surround");
-  for (let j = 0; j + 1 < cuts.length; j++) fr.quad(at(cuts[j]!, 0), at(cuts[j + 1]!, 0), at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), lighter(m.steel));
+  for (let j = 0; j + 1 < cuts.length; j++) fr.quad(at(cuts[j]!, 0), at(cuts[j + 1]!, 0), at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), m.trim);
 };
 
 /** The heart on a phone: one pane under each outer arch. */
@@ -228,7 +228,7 @@ const hall = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     if (fr.full) sideWall(fr, m, p, u, s);
     else fr.wall([u, s > 0 ? FRONT : back], [u, s > 0 ? back : FRONT], v0, eave, skylit(m.skin, p), 1.6);
   }
-  fr.part("cornice").box(u0, u1, eave - 0.4, eave, back, FRONT + 0.5, m.steel, fr.full ? "flrtd" : "f");
+  fr.part("cornice").box(u0, u1, eave - 0.4, eave, back, FRONT + 0.5, m.trim, fr.full ? "flrtd" : "f");
   // Honey, not the accent: from the street it runs on right behind the pink neon of the house's own gable (P3a-2).
   neonLine(fr, u0, u1, eave - 0.26, FRONT + 0.52, HONEY, 0.4);
   if (!fr.full) return;

@@ -67,12 +67,17 @@ export const PANE_LOOK = {
   /** How deep the glass sits in the wall, the frame's width, a bar's and how thick the bars are. */
   reveal: 0.16,
   frame: 0.05,
+  /** The lead round a greenhouse's panes: its ribs are the gaps between them (`types/conservatory.ts`). */
+  lead: 0.008,
   bar: 0.045,
   thick: 0.06,
   /** The balustrade's height and its pickets' step. */
   rail: [0.95, 0.24],
-  /** The surround of an opening: how wide it is at most, its share of a small pane's half, its light and its sill's over the wall's. */
-  band: [0.1, 0.16, 1.4, 1.95],
+  /** The surround of an opening: how wide it is at most, its share of a small pane's half, its light and its sill's over the steel's. */
+  band: [0.1, 0.16, 1.6, 2.2],
+  /** The cold lilac of a surround and of the bars before a dark room, over the steel's own colour; how light those bars are, and before a lit room. */
+  lilac: [1.12, 0.96, 1.22],
+  bars: [1.1, 0.55],
   /** The least light of a reveal's faces, and how much of its lamps a lit room throws on them. */
   jamb: [0.32, 0.7],
   /** Somebody by the glass of a hall: how far in, and how high up the pane the head comes, seen from the street. */
@@ -89,6 +94,8 @@ export const PANE_LOOK = {
   /** How much of its own paint a superstructure shows at night with no light on it, and of that its sides, its tops and its undersides. */
   own: 0.36,
   turned: [0.74, 0.85, 0.4],
+  /** How far that light pulls a paint from its grey: the night's own blue-grey over it eats a third of its colour. */
+  rich: 1.7,
   /** How much of a room's lamps is left by day. */
   day: 0.3,
   /** The plates of the walls: how wide and high, half their seam. */
@@ -127,7 +134,8 @@ float plated(vec2 q, float dist) {
 vec3 superNight(vec3 paint, vec3 n) {
   float turned = mix(1.0, ${f(L.turned[0])}, smoothstep(0.3, 0.9, abs(n.x)));
   turned = n.y > 0.5 ? ${f(L.turned[1])} : n.y < -0.5 ? ${f(L.turned[2])} : turned;
-  return paint * ${f(L.own)} * turned;
+  float grey = dot(paint, vec3(0.3, 0.59, 0.11));
+  return max(mix(vec3(grey), paint, ${f(L.rich)}), 0.0) * ${f(L.own)} * turned;
 }
 
 /** How far inside a pane's outline a point is (m), below 0 outside; q from the middle of its foot, half2 and high its sizes. */
@@ -373,11 +381,12 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
       seen = mix(seen, glazed(room, mirror, pow(1.0 - facing, 3.0), cut(-0.18, -open, px) * step(face.y, -0.5), lamp, day) + vec3(0.085, 0.095, 0.14) * rise * rise * (1.0 - lamp), show);
     }
     // The bars stand out of the glass: their front, and behind it their dark side.
-    float edge = cut(-${f(L.frame)}, -open, px);
+    float rim = green ? ${f(L.lead)} : ${f(L.frame)};
+    float edge = cut(-rim, -open, px);
     float front = max(edge, paneBars(in2, half2, high, shape, bars, transom, px));
     vec2 in3 = in2 + s * ${f(L.thick)} * show;
-    float back = max(cut(-${f(L.frame)}, -paneInside(in3, half2, high, shape), px), paneBars(in3, half2, high, shape, bars, transom, px));
-    vec3 iron = green ? wall * 0.7 : wall * 0.55;
+    float back = max(cut(-rim, -paneInside(in3, half2, high, shape), px), paneBars(in3, half2, high, shape, bars, transom, px));
+    vec3 iron = green ? wall * 0.7 : mix(wall * vec3(${L.lilac.map(f).join(", ")}) * ${f(L.bars[0])}, wall * ${f(L.bars[1])}, lit);
     seen = mix(seen, wall * 0.12 + light * lamp * 0.1, back);
     seen = mix(seen, iron, front);
     col = mix(col, seen, cut(0.0, open, px));
@@ -386,7 +395,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   vec3 line = wall * 0.1 + vec3(0.008, 0.008, 0.014);
   float wide = max(${f(R.edge[0])}, ${f(R.edge[1])} * px);
   if (band > 0.0) {
-    vec3 round2 = wall * (q.y < band && shape < 1.5 ? ${f(L.band[3])} : ${f(L.band[2])});
+    vec3 round2 = wall * vec3(${L.lilac.map(f).join(", ")}) * (q.y < band && shape < 1.5 ? ${f(L.band[3])} : ${f(L.band[2])});
     round2 = mix(round2, line, 0.85 * cut(-0.5 * wide, -edge2, px) * show);
     col = mix(col, round2, cut(0.0, -brink, px));
   }

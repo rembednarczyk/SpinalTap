@@ -350,22 +350,33 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(taken / 300).toBeLessThan(0.5);
   });
 
-  it("has a surround ten centimetres wide, lighter than its wall, over a sill lighter still, a line round the hole and round the surround", () => {
-    const at = (x: number, y: number, more: Partial<PaneCode> = {}) => luma(seen({ ...HOME, ...more }, [x, y], { eye: [x, y, 3] })) / luma(WALL);
+  it("has a surround ten centimetres wide in a cold lilac, lighter than its wall, over a sill lighter still, a line round the hole and round the surround", () => {
+    const at = (x: number, y: number, more: Partial<PaneCode> = {}) => seen({ ...HOME, ...more }, [x, y], { eye: [x, y, 3] }).map((c, k) => c / WALL[k]!);
+    // The wall's steel by the lilac's own three shares: more blue and red, less green.
+    const lilac = (times: number) => [1.12, 0.96, 1.22].map((c) => c * times);
+    const [ROUND, SILL] = [lilac(1.6), lilac(2.2)];
     for (const s of [-1, 1]) {
-      expect(at(s * 0.75, 0.9)).toBeCloseTo(1.4, 2);
-      expect(at(s * 0.715, 0.9)).toBeCloseTo(1.4, 1);
+      expect(far(at(s * 0.75, 0.9), ROUND)).toBeLessThan(0.01);
+      expect(far(at(s * 0.715, 0.9), ROUND)).toBeLessThan(0.1);
       // The hole's line, then its lit reveal's far end: the glass's frame.
-      expect(at(s * 0.7, 0.9)).toBeLessThan(0.7);
-      expect(at(s * 0.8, 0.9)).toBeLessThan(1.1);
+      expect(Math.max(...at(s * 0.7, 0.9))).toBeLessThan(0.8);
+      expect(Math.max(...at(s * 0.8, 0.9))).toBeLessThan(1.3);
     }
-    expect(at(0.1, 1.65)).toBeCloseTo(1.4, 2);
-    for (const y of [0.05, 0.08]) expect(at(0.1, y)).toBeCloseTo(1.95, 1);
+    expect(far(at(0.1, 1.65), ROUND)).toBeLessThan(0.01);
+    for (const y of [0.05, 0.08]) expect(far(at(0.1, y), SILL)).toBeLessThan(0.1);
     // A capsule's ring has no sill; a small pane's surround is narrower; a greenhouse's and a rose's glass goes out to the outline.
-    expect(at(0, 0.05, { shape: "round", room: "capsule", high: 1.6 })).toBeCloseTo(1.4, 2);
-    expect(at(0.27, 0.5, { half: 0.3, high: 1 })).toBeCloseTo(1.4, 1);
-    expect(at(0.235, 0.5, { half: 0.3, high: 1 })).not.toBeCloseTo(1.4, 1);
-    for (const more of [{ room: "green" }, { shape: "round", room: "office", bars: 3, half: 1, high: 2 }] as const) expect(Math.abs(at(more.room === "green" ? 0.72 : 0.92, more.room === "green" ? 0.9 : 1, more) - 1.4), more.room).toBeGreaterThan(0.3);
+    expect(far(at(0, 0.05, { shape: "round", room: "capsule", high: 1.6 }), ROUND)).toBeLessThan(0.01);
+    expect(far(at(0.27, 0.5, { half: 0.3, high: 1 }), ROUND)).toBeLessThan(0.1);
+    expect(far(at(0.235, 0.5, { half: 0.3, high: 1 }), ROUND)).toBeGreaterThan(0.3);
+    for (const more of [{ room: "green" }, { shape: "round", room: "office", bars: 3, half: 1, high: 2 }] as const) expect(far(at(more.room === "green" ? 0.72 : 0.92, more.room === "green" ? 0.9 : 1, more), ROUND), more.room).toBeGreaterThan(0.3);
+  });
+
+  it("draws the frame and the bars of a dark pane twice as light as a lit one's, in the surround's lilac, so an empty window reads", () => {
+    const bar = (lit: boolean) => seen({ ...HOME, lit, bars: 1, room: "shaft" }, [0, 0.8], { eye: [0, 0.8, 3] }).map((c, k) => c / WALL[k]!);
+    expect(far(bar(true), [0.55, 0.55, 0.55])).toBeLessThan(0.01);
+    expect(far(bar(false), [1.12 * 1.1, 0.96 * 1.1, 1.22 * 1.1])).toBeLessThan(0.01);
+    const frame = seen({ ...HOME, lit: false, room: "shaft" }, [0.68, 0.8], { eye: [0.68, 0.8, 3] }).map((c, k) => c / WALL[k]!);
+    expect(far(frame, bar(false))).toBeLessThan(0.15);
   });
 
   it("shows at most one person close by the glass of a hall, 0.9 m in, the head a little over half the pane from the street", () => {
@@ -450,7 +461,10 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const dark = { ambientColor: [0, 0, 0], sunColor: [0, 0, 0], rimStrength: 0, vUV: [2.2, 17.8], vUV2: [0, 0.3], cameraPosition: [0, 1, 5] };
     const of = (alpha: number, more = {}) => toonPixel({ defines: flags, with: { ...dark, vColor: [...paint, alpha], ...more } });
     const front = of(SUPER_MARK);
-    paint.forEach((c, i) => expect(front[i]!).toBeCloseTo(c * 0.36, 3));
+    // As light as three eighths of its paint, its colour seven tenths stronger: the night over it is grey.
+    const strong = (c: readonly number[]) => c.map((x) => luma(c) + (x - luma(c)) * 1.7);
+    strong(paint).forEach((c, i) => expect(front[i]!).toBeCloseTo(c * 0.36, 3));
+    expect(luma(front)).toBeCloseTo(luma(paint) * 0.36, 3);
     // The street's own light over it wins where it is stronger, it does not add up.
     expect(luma(of(SUPER_MARK, { ambientColor: [2, 2, 2] }))).toBeCloseTo(luma(of(1, { ambientColor: [2, 2, 2] })), 6);
     const [side, top, under] = [[1, 0, 0], [0, 1, 0], [0, -1, 0]].map((vNormal) => luma(of(SUPER_MARK, { vNormal })) / luma(front)) as [number, number, number];
@@ -462,7 +476,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect([SUPER_MARK - 0.05 > 0.75, SUPER_MARK + 0.05 < DRESS_FLAG.solid]).toEqual([true, true]);
     // The steel round a pane has it as well.
     const { meta, alpha } = paneMeta(HOME);
-    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma([0.33, 0.36, 0.43]) * 0.36 * 1.4, 2);
+    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma(strong([0.33, 0.36, 0.43]).map((c, k) => c * [1.12, 0.96, 1.22][k]!)) * 0.36 * 1.6, 2);
   });
 
   it("is no landmark to the dusk, whose number is under its own: what is round it keeps no light of the day's look", () => {

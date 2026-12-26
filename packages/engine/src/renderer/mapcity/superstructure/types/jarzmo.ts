@@ -166,7 +166,7 @@ const block = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     fr.wall([a, w0], [a, w1], v, v + STOREY - 0.4, m.skin, 1.6);
     storeyFront(fr, m, FLOORS[i % FLOORS.length]!, a, b, v, w1);
     fr.part("gap").box(a + 0.5, b - 0.5, v + STOREY - 0.4, v + STOREY, w0 + 0.4, w1 - 0.4, DARK, "fblr");
-    fr.part("cornice").box(a - 0.1, b + 0.1, v - 0.12, v + 0.1, w0 - 0.1, w1 + 0.1, m.steel, "flrtd");
+    fr.part("cornice").box(a - 0.1, b + 0.1, v - 0.12, v + 0.1, w0 - 0.1, w1 + 0.1, m.trim, "flrtd");
   }
 };
 
@@ -178,7 +178,7 @@ const plainBlock = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   if (fr.far) return fr.box(a, b, v0, v1, w0, w1, m.skin, "lrd");
   fr.box(a, b, v0, v1, w0, w1, m.skin, "lrd");
   fr.part("cornice");
-  for (let i = 0; i < Math.min(p.n, 3); i++) fr.box(a - 0.1, b + 0.1, foot + STOREY * i - 0.12, foot + STOREY * i + 0.12, w1, w1 + 0.1, m.steel, "f");
+  for (let i = 0; i < Math.min(p.n, 3); i++) fr.box(a - 0.1, b + 0.1, foot + STOREY * i - 0.12, foot + STOREY * i + 0.12, w1, w1 + 0.1, m.trim, "f");
 };
 
 /** The sky's line on the truss, the block's edges and the posts, for the outline from the street. */

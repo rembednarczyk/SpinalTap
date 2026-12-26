@@ -132,7 +132,7 @@ const storey = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
     fr.quad(...sideOn(u + s * 0.02, s, p.back, w, v + 0.62, v + 0.72), m.steel);
   }
   fr.part("cornice").box(u0, u1, v, v + 0.24, w, w + 0.05, m.steel, "ft");
-  fr.box(u0, u1, v + p.h - 0.28, v + p.h - 0.08, w, w + 0.05, m.steel, "fd");
+  fr.box(u0, u1, v + p.h - 0.28, v + p.h - 0.08, w, w + 0.05, m.trim, "fd");
 };
 
 const AD = { half: 2.7, amber: rgb("#ffb000") } as const;

@@ -83,7 +83,7 @@ describe("the light of the superstructures of 2077", () => {
       expect(Math.min(...strips.flatMap((f) => f.pts.map((p) => p[1])))).toBeCloseTo(foot, 9);
       const ring = solid.filter((f) => mine(f) && f.part === "surround");
       expect(ring).toHaveLength(8);
-      for (const f of ring) for (const c of f.colors) near(c, lighter(m.steel));
+      for (const f of ring) for (const c of f.colors) near(c, m.trim);
       const [inner, outer] = [Math.min, Math.max].map((pick) => pick(...ring.flatMap((f) => f.pts.map((p) => Math.abs(p[0] - mid))).filter((d) => d > 2)));
       expect(outer! - inner!).toBeGreaterThan(0.2);
       const crown = ring.flatMap((f) => f.pts.filter((p) => Math.abs(p[0] - mid) < 1e-6).map((p) => p[1]));
@@ -92,6 +92,24 @@ describe("the light of the superstructures of 2077", () => {
     }
     // The middle arch has its neon, and stays dark for the carp.
     expect(solid.filter((f) => f.part === "surround")).toHaveLength(16);
+  });
+
+  it("draws every top edge and every arch's surround in a cold lilac of twice its wall's light", () => {
+    const luma = (c: Rgb) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    for (const { d, f } of houses()) for (const plaster of ["#d7b289", "#8a8a90"]) {
+      const m = superColors(d.type, plaster, "#ff7a2f", "#ffbe6a");
+      expect(luma(m.trim) / luma(m.skin), d.id).toBeCloseTo(2, 9);
+      expect(m.trim[2] / m.trim[0]).toBeGreaterThan(1.2);
+      expect(m.trim[0]).toBeGreaterThan(m.trim[1]);
+      // The highest cornice of the front is of it: the line the crown is read by.
+      if (plaster !== "#d7b289" || !["arkada", "golebnik", "warsztat", "akwedukt", "nawis", "jarzmo"].includes(d.type)) continue;
+      const own = faces(d.type, superSite(f)!.length, (fr, c) => d.draw(fr, c, f.b.rise!, 2.9));
+      const edges = own.solid.filter((x) => x.part === "cornice");
+      const top = Math.max(...edges.filter((x) => !(x.opt.glow ?? 0)).flatMap((x) => x.pts.map((p) => p[1])));
+      const highest = edges.filter((x) => Math.max(...x.pts.map((p) => p[1])) > top - 0.01);
+      expect(highest.length, d.id).toBeGreaterThan(0);
+      for (const x of highest) near(x.colors[0]!, own.m.trim);
+    }
   });
 
   it("turns every patch of light to who can see it: with the face it lies on, up from a roof, out to the street", () => {

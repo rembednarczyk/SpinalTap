@@ -73,7 +73,7 @@ const arcade = (fr: SuperFrame, p: Plan, m: SuperColors): void => {
   for (let i = 0; i <= p.bays * 2; i++) fr.box(u0 + k * i - 0.09, u0 + k * i + 0.09, DECK, eave - 0.3, FRONT, FRONT + 0.13, m.steel, "flr");
   // The arches' one sill, and the band their arcs spring from.
   fr.part("sill").box(u0, u1, DECK, DECK + 0.12, FRONT, FRONT + 0.14, m.steel, "ft");
-  fr.part("cornice").box(u0 - 0.2, u1 + 0.2, eave - 0.3, eave, -depth, FRONT + 0.3, lighter(m.steel), "flrtd");
+  fr.part("cornice").box(u0 - 0.2, u1 + 0.2, eave - 0.3, eave, -depth, FRONT + 0.3, m.trim, "flrtd");
   fr.box(u0 - 0.1, u1 + 0.1, eave - 0.46, eave - 0.3, FRONT, FRONT + 0.16, m.steel, "flrd");
 };
 
@@ -86,7 +86,7 @@ const archway = (fr: SuperFrame, p: Plan, a: number, b: number, m: SuperColors, 
   const pane = arched((x, y) => [mid + x, y, FRONT + 0.03], half, DECK + 0.12, p.eave - 0.5, 5);
   if (light) litPane(fr, GALLERY, pane, light, roomOf(p));
   else darkPane(fr, pane, roomOf(p));
-  fr.part("arch").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, lighter(m.steel), "flrd");
+  fr.part("arch").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, m.trim, "flrd");
 };
 
 /** The frame it stands on: posts and girders in the house's axes, a deck before the arches. */
@@ -183,7 +183,7 @@ const plain = (fr: SuperFrame, m: SuperColors, o: ArkadaSize, p: Plan): void => 
   fr.part("wall").box(u0, u1, DECK, eave, -depth, FRONT, m.skin, "flrt");
   if (near) {
     plainArches(fr, p);
-    fr.part("cornice").box(u0 - 0.15, u1 + 0.15, eave - 0.25, eave, -depth, FRONT + 0.28, lighter(m.steel), "fd");
+    fr.part("cornice").box(u0 - 0.15, u1 + 0.15, eave - 0.25, eave, -depth, FRONT + 0.28, m.trim, "fd");
   }
   if (p.top) {
     farConservatory(fr, m, { u0: u0 + 0.35, u1: u1 - 0.35, depth, foot: eave });
