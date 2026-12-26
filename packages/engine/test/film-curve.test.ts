@@ -164,7 +164,7 @@ describe("the film's colour", () => {
   it("holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own", () => {
     expect(FILM).toEqual({
       gamma: 2.2, luma: [0.27, 0.62, 0.11], saturation: 1.1, toe: 0.017, curve: [2.35, 0.1, 2.15, 0.72, 0.13], s: 0.3,
-      deep: [0.01, 0.05], shadow: { lean: [1.25, 0.95, 1], share: 0.6, until: [0.15, 0.35], warm: [-0.1, 0.15], floor: [0.028, 0.06] }, light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
+      deep: [0.01, 0.05], shadow: { lean: [1.25, 0.95, 1], share: 0.6, far: [60, 160, 0.05], until: [0.15, 0.35], warm: [-0.1, 0.15], floor: [0.028, 0.06] }, light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
       rim: { share: 0.5, from: 0.3, to: 1.05, out: [1.2, 1.32] },
       anchor: [0.03, 0.1008], hue: [0.1, 0.3],
     });

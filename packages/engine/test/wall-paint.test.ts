@@ -131,9 +131,10 @@ describe("a wall's paint", () => {
       dab: { broad: 0.34, fine: 0.16, power: 0.7 },
       shade: {
         from: 0.12, to: 0.36, power: 1.3, deep: 2, black: [0.05, 0.11], body: { from: 0.74, more: 0.52, even: 0.945 },
-        size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3, own: 0.4, floor: [0.04, 0.08],
+        size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3, own: 0.4, warm: [1.03, 1.09], tone: 2.4, floor: [0.04, 0.08],
       },
-      board: { under: 0.45, half: 0.65, edge: 0.05, least: 2 },
+      board: { under: 0.45, half: 0.65, edge: 0.05, least: 2, calm: 0.35 },
+      trim: { patch: 0.4, streak: 0.8, even: 1.05 }, roof: { size: 30, deep: 2, day: 0.4, haze: 1.6, soft: 3.5 },
       brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, far: { wide: [6, 3], soft: 3 }, line: 0.35, least: 0.03, setts: [0.5, 1.8],
       course: { every: 0.96, half: 0.03, dark: 0.16, seen: [2, 6], dash: 1.1, on: 0.6 },
     });

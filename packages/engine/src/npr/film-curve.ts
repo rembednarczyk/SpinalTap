@@ -31,6 +31,8 @@ export const FILM = {
     lean: [1.25, 0.95, 1],
     /** How far a shadow goes over to it, and between which brightnesses of the screen it comes to do so less and less. */
     share: 0.6,
+    /** Metres from which a shadow keeps its haze's navy instead, to which, and the share left there: a whole town in plum turned pink. */
+    far: [60, 160, 0.05],
     until: [0.15, 0.35],
     /** A green or a rusty shadow has a colour of its own: how far blue is under the strongest channel where it begins to keep it, and where it is all its own. */
     warm: [-0.1, 0.15],
@@ -88,6 +90,8 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 export const FILM_GLSL = /* glsl */ `
 /** The hue of the district's shadows (\`filmShade\`). */
 uniform vec3 filmTone;
+/** How far off the pixel is, 0..1 (\`FILM.shadow.far\`). */
+float filmFar = 0.0;
 
 float filmLuma(vec3 c) {
   return dot(c, ${vec3(FILM.luma)});
@@ -118,7 +122,7 @@ vec3 film(vec3 screen, float light) {
   c = pow(clamp(c, 0.0, 1.0), vec3(${f(1 / FILM.gamma)}));
   l = dot(c, ${vec3(SEEN)});
   float cold = 1.0 - smoothstep(${FILM.shadow.warm.map(f).join(", ")}, 1.0 - c.b / max(max(c.r, c.g), 0.001));
-  c = mix(c, l * filmTone, ${f(FILM.shadow.share)} * cold * (1.0 - smoothstep(${FILM.shadow.until.map(f).join(", ")}, l)));
+  c = mix(c, l * filmTone, mix(${f(FILM.shadow.share)}, ${f(FILM.shadow.far[2])}, filmFar) * cold * (1.0 - smoothstep(${FILM.shadow.until.map(f).join(", ")}, l)));
   float black = max(1.0 - l * ${f(1 / FILM.shadow.floor[1])}, 0.0);
   return min(c + filmTone * ${f(FILM.shadow.floor[0])} * black * black, 1.0);
 }

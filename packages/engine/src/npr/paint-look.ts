@@ -1,5 +1,5 @@
 import { Color3 } from "../babylon";
-import { FILM_GLSL } from "./film-curve";
+import { FILM, FILM_GLSL } from "./film-curve";
 import { CABLE, PERSON_FLAG } from "./paint-flags";
 import { INK_READ } from "./painted-ink";
 import type { RenderQuality } from "./quality";
@@ -134,6 +134,7 @@ ${
   depth
     ? `  float d = texture2D(depthSampler, vUV).r;
   reach *= d > 0.0 ? mix(1.0, ${f(PAINT.far[2])}, smoothstep(${f(PAINT.far[0])}, ${f(PAINT.far[1])}, d)) : ${f(PAINT.far[2])};
+  filmFar = d > 0.0 ? smoothstep(${f(FILM.shadow.far[0])}, ${f(FILM.shadow.far[1])}, d) : 1.0;
 `
     : ""
 }  vec3 sum = vec3(0.0);

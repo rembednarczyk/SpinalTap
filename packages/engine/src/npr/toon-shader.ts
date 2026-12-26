@@ -489,7 +489,11 @@ ${WALL_SHADE_GLSL}#endif
 #endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
+#if defined(PAINTED) && defined(FACADE)
+  color = mix(color, fogColor * hazeWash, clamp(fog, 0.0, 1.0));
+#else
   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
+#endif
 #if defined(ALPHABLEND) && defined(TEXTURE)
   gl_FragColor = vec4(color, texel.a);
 ${INK_MARK_GLSL}#else
