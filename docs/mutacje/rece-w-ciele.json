@@ -885,13 +885,23 @@
    ]
   },
   {
-   "nazwa": "MOST_TURN 0,1",
+   "nazwa": "MOST_TURN 0,02",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "MOST_TURN = 0.5;",
-   "zamiana": "MOST_TURN = 0.1;",
+   "zamiana": "MOST_TURN = 0.02;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "MOST_TURN 1,5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "MOST_TURN = 0.5;",
+   "zamiana": "MOST_TURN = 1.5;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
     "packages/engine/test/arm-rest.test.ts"
    ]
   },

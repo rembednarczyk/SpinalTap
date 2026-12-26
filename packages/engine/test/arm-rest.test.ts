@@ -1,5 +1,6 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { type Doing, armScene } from "./arm-scene";
+import { Vector3 } from "../src/babylon";
+import { type Doing, armScene, worldOf } from "./arm-scene";
 
 /*
  * Hands that rest on the thighs, seated and hurt, and the way there and back (G-2097): over the whole of a clip, as
@@ -12,6 +13,22 @@ const HURT: Doing = { with: { hurt: 1 } };
 const scene = armScene();
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
+
+const degrees = (r: number): number => (r * 180) / Math.PI;
+/** How each hand lies on its thigh: how far down it (0 at the hip, 1 at the knee) and out from its middle (m), how far its fingers point in and down into it (degrees), and how far out the elbow is from the shoulder (m). */
+const lie = (d: Awaited<ReturnType<typeof scene.dressed>>) => {
+  const into = d.rig.root.computeWorldMatrix(true).clone().invert();
+  return d.bones.map(({ shoulder, elbow, wrist, knuckle }, side) => {
+    const sign = side === 0 ? -1 : 1;
+    const [hip, knee] = d.legs[side]!;
+    const [h, k, s, e, w, f] = [hip!, knee!, shoulder, elbow, wrist, knuckle].map((n) => Vector3.TransformCoordinates(worldOf(n), into)) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
+    const thigh = k.subtract(h);
+    const along = Vector3.Dot(w.subtract(h), thigh) / thigh.lengthSquared();
+    const off = w.subtract(h).subtract(thigh.scale(along));
+    const fingers = f.subtract(w).normalize();
+    return { along, aside: off.x * sign, inward: degrees(Math.asin(-fingers.x * sign)), down: degrees(Math.asin(-Vector3.Dot(fingers, off.normalize()))), elbow: (e.x - s.x) * sign };
+  });
+};
 
 describe("hurt, standing, the whole of its clip", () => {
   /** The frames of the clip each id gets: two bend to the knees, one stands calm. */
@@ -43,6 +60,16 @@ describe("hurt, standing, the whole of its clip", () => {
     const seen = scene.watch(d, HURT, CLIPS[1], 6);
     // 6 and 9 cm off them on main, the right one in the air.
     for (const mean of seen.mean) expect(mean).toBeLessThan(0.028);
+    // The deeper the bend the nearer the knees, and not past them.
+    const most = [0, 0];
+    for (let i = 0; i < CLIPS[1]; i++) {
+      scene.go(d, HURT, 1);
+      lie(d).forEach(({ along }, side) => (most[side] = Math.max(most[side]!, along)));
+    }
+    for (const along of most) {
+      expect(along).toBeGreaterThan(0.8);
+      expect(along).toBeLessThan(1);
+    }
     scene.leave(d);
   });
 });
@@ -58,6 +85,24 @@ describe("seated", () => {
       expect(seen.hand[side], seen.into[side]).toBeLessThan(HAND);
       expect(seen.fore[side], seen.into[side]).toBeLessThan(FORE);
       expect(seen.far[side]).toBeLessThan(off);
+    }
+    scene.leave(d);
+  });
+
+  // His elbows by the ribs, hers past the wide skirt no further out than the waist.
+  it.each([["kaito", 0.045], ["mei", 0.045], ["hana", 0.07]] as const)("%s: the hands lie past the middle of the thighs, the fingers in and along them", async (who, elbows) => {
+    const d = await scene.dressed(who);
+    scene.go(d, { activity: "sit" }, 60);
+    for (const { along, aside, inward, down, elbow } of lie(d)) {
+      expect(along).toBeGreaterThan(0.45);
+      expect(along).toBeLessThan(0.75);
+      expect(aside).toBeGreaterThan(0);
+      expect(aside).toBeLessThan(0.045);
+      expect(inward).toBeGreaterThan(8);
+      expect(inward).toBeLessThan(25);
+      expect(Math.abs(down)).toBeLessThan(8);
+      expect(elbow).toBeGreaterThan(0.015);
+      expect(elbow).toBeLessThan(elbows);
     }
     scene.leave(d);
   });
