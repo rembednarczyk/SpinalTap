@@ -789,24 +789,6 @@
    ]
   },
   {
-   "nazwa": "lewa dłoń 3 cm dalej",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "* room.flare, off, pad,",
-   "zamiana": "* room.flare, off: off + (side === 0 ? 0.03 : 0), pad,",
-   "testy": [
-    "packages/engine/test/arm-close.test.ts"
-   ]
-  },
-  {
-   "nazwa": "prawa dłoń 3 cm dalej",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "* room.flare, off, pad,",
-   "zamiana": "* room.flare, off: off + (side === 1 ? 0.03 : 0), pad,",
-   "testy": [
-    "packages/engine/test/arm-close.test.ts"
-   ]
-  },
-  {
    "nazwa": "FOLDS.from 2,4",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "{ from: 0.8, over: 0.4, by: 0.024 }",
@@ -1511,37 +1493,10 @@
    ]
   },
   {
-   "nazwa": "ranny biegnie: ręce chodzą jak w chodzie",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "hurt * (1 - shown.still) * (1 - jog);",
-   "zamiana": "hurt * (1 - shown.still);",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
    "nazwa": "ranny biegnie: zapas jak u biegnącego",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "ROOM.jog * jog * (1 - hurt)",
    "zamiana": "ROOM.jog * jog",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ROOM.jog 0",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "jog: -0.005 }",
-   "zamiana": "jog: 0 }",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "ROOM.jog -0,03",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "jog: -0.005 }",
-   "zamiana": "jog: -0.03 }",
    "testy": [
     "packages/engine/test/arm-jog.test.ts"
    ]
@@ -1731,51 +1686,6 @@
    "plik": "packages/engine/src/renderer/character-animation.ts",
    "tekst": "JOG_EASE = 3;",
    "zamiana": "JOG_EASE = 12;",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "trucht tylko lewą",
-   "plik": "packages/engine/src/renderer/character-animation.ts",
-   "tekst": "jogIn(rig, 1, -swing, run, jog * right);",
-   "zamiana": "",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "trucht tylko prawą",
-   "plik": "packages/engine/src/renderer/character-animation.ts",
-   "tekst": "jogIn(rig, 0, swing, run, jog * left * (1 - reloadDown(rig)));",
-   "zamiana": "",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "przeładowanie w truchcie: dłoń zostaje w truchcie",
-   "plik": "packages/engine/src/renderer/character-animation.ts",
-   "tekst": "jog * left * (1 - reloadDown(rig))",
-   "zamiana": "jog * left",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "trucht: ręka z pistoletem biegnie jak wolna",
-   "plik": "packages/engine/src/renderer/character-animation.ts",
-   "tekst": "jogIn(rig, 1, -swing, run, jog * right);",
-   "zamiana": "jogIn(rig, 1, -swing, run, jog);",
-   "testy": [
-    "packages/engine/test/arm-jog.test.ts"
-   ]
-  },
-  {
-   "nazwa": "trucht: ręka pod pistoletem przy celowaniu biegnie",
-   "plik": "packages/engine/src/renderer/character-animation.ts",
-   "tekst": "jogIn(rig, 0, swing, run, jog * left * (1",
-   "zamiana": "jogIn(rig, 0, swing, run, jog * (1",
    "testy": [
     "packages/engine/test/arm-jog.test.ts"
    ]

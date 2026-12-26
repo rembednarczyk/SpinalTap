@@ -105,6 +105,9 @@ describe("limping at a jog", () => {
     expect([hurt.turn, hurt.share]).toEqual([0, 1]);
     expect(hurt.elbowX).toBeCloseTo(-0.45);
     expect(hurt.armX).toBeCloseTo(0.14);
+    // Ahead with the opposite leg, a third as far as a jogger's; at 2.45 m/s it hangs from the chest.
+    expect(hurt.armX - pacedArm(1, 1, 1).armX).toBeCloseTo(0.15);
+    expect(pacedArm(0, 0.43, 1).armX).toBeCloseTo(-0.02);
     const half = pacedArm(0, 0.5, 0.5);
     expect(half.share).toBeCloseTo(0.75);
     expect(half.armX).toBeCloseTo(0.35);
