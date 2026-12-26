@@ -1,0 +1,132 @@
+diff --git a/docs/mutacje/rece-w-ciele.json b/docs/mutacje/rece-w-ciele.json
+index 545dec8f9..6e0687bb2 100644
+--- a/docs/mutacje/rece-w-ciele.json
++++ b/docs/mutacje/rece-w-ciele.json
+@@ -360,26 +360,24 @@
+    "oczekiwanie": "przechodzi"
+   },
+   {
+-   "nazwa": "OVER_JOINT 1 (różnica do 7 mm nad stawem)",
++   "nazwa": "OVER_JOINT 1",
+    "plik": "packages/engine/src/renderer/body-now.ts",
+    "tekst": "OVER_JOINT = 3;",
+    "zamiana": "OVER_JOINT = 1;",
+    "testy": [
+     "packages/engine/test/arm-poses.test.ts",
+     "packages/engine/test/arm-close.test.ts"
+-   ],
+-   "oczekiwanie": "przechodzi"
++   ]
+   },
+   {
+-   "nazwa": "OVER_JOINT 9 (różnica do 7 mm nad stawem)",
++   "nazwa": "OVER_JOINT 9",
+    "plik": "packages/engine/src/renderer/body-now.ts",
+    "tekst": "OVER_JOINT = 3;",
+    "zamiana": "OVER_JOINT = 9;",
+    "testy": [
+     "packages/engine/test/arm-poses.test.ts",
+     "packages/engine/test/arm-close.test.ts"
+-   ],
+-   "oczekiwanie": "przechodzi"
++   ]
+   },
+   {
+    "nazwa": "STANDING 0.3",
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 539d681a6..370d23f60 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -4,7 +4,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
+ import { BAG, hasBag } from "./carried-load";
+ import type { CharacterRig } from "./character-rig";
+ import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
+-import { type OnThigh, onThigh, reachThigh, spotOnThigh } from "./hands-on-thighs";
++import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
+ 
+ /*
+  * The last word on a free arm's pose. One that hangs is held by the body as people hold theirs (G-2104): no further
+@@ -359,7 +359,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+   for (const side of [0, 1] as const) {
+     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
+     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+-    shown.rests[side] = follow(shown.rests[side], rig.resting.hands[side], dt * RESTS, dt * RESTS);
++    shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
+     const rests = shown.rests[side] * shown.free[side];
+     const free = shown.free[side] - rests;
+     const hung = hangArm(s, shown, free, speed, dt);
+diff --git a/packages/engine/src/renderer/character-builds.ts b/packages/engine/src/renderer/character-builds.ts
+index 0c57c61f6..804040309 100644
+--- a/packages/engine/src/renderer/character-builds.ts
++++ b/packages/engine/src/renderer/character-builds.ts
+@@ -89,7 +89,6 @@ const finish = (
+     ladderOut: null,
+     cover: null,
+     airBlend: 0,
+-    resting: { hands: [0, 0], far: 0 },
+     landing: 0,
+     climbBlend: 0,
+     climbPhase: 0,
+diff --git a/packages/engine/src/renderer/character-rig.ts b/packages/engine/src/renderer/character-rig.ts
+index e6586165b..8f4ae537b 100644
+--- a/packages/engine/src/renderer/character-rig.ts
++++ b/packages/engine/src/renderer/character-rig.ts
+@@ -1,4 +1,3 @@
+-import type { Resting } from "./hands-on-thighs";
+ import type { ActivityId, MeleeMove } from "@seki/core";
+ import type { Mesh, Quaternion, TransformNode } from "../babylon";
+ import type { ArmsOut } from "./arm-room";
+@@ -30,8 +29,6 @@ export interface CharacterRig {
+   reach: ArmReach | null;
+   /** The dressed model's hip joints over its feet (m), where they differ from the rig's own; unset: the rig's. */
+   hips?: number;
+-  /** The hands resting on their thighs this frame (`hands-on-thighs.ts`). */
+-  readonly resting: Resting;
+   /** The dressed model's head bone over its feet (m), where it differs from the rig's own; unset: the rig's. */
+   headY?: number;
+   /** What the fingers do, shown by an imported model (`finger-pose.ts`). */
+diff --git a/packages/engine/src/renderer/hands-on-thighs.ts b/packages/engine/src/renderer/hands-on-thighs.ts
+index 1211423a2..0d78f465f 100644
+--- a/packages/engine/src/renderer/hands-on-thighs.ts
++++ b/packages/engine/src/renderer/hands-on-thighs.ts
+@@ -21,19 +21,25 @@ const [IN, DIP] = [0.2, 0.15];
+ const ASIDE = 0.02;
+ 
+ /** How far each hand rests on its thigh, left and right (0..1), and how far down it at most (of the way to the knee). */
+-export interface Resting {
+-  readonly hands: [number, number];
+-  far: number;
++interface Resting {
++  readonly hands: readonly [number, number];
++  readonly far: number;
+ }
+ 
++const FREE: Resting = { hands: [0, 0], far: 0 };
++const rests = new WeakMap<CharacterRig, Resting>();
++
++/** The hands of a figure resting on their thighs this frame. */
++export const restingOf = (rig: CharacterRig): Resting => rests.get(rig) ?? FREE;
++
+ /** Has the hands rest on the thighs this frame. */
+-export const restHands = ({ resting }: CharacterRig, hands: readonly [number, number], far: number): void => {
+-  [resting.hands[0], resting.hands[1], resting.far] = [hands[0], hands[1], far];
++export const restHands = (rig: CharacterRig, hands: readonly [number, number], far: number): void => {
++  rests.set(rig, { hands, far });
+ };
+ 
+ /** Has them rest in the lap, `w` of the way from where they rest already: one hurt sits down with the hands on the knees. */
+ export const seatHands = (rig: CharacterRig, w: number): void => {
+-  const { hands, far } = rig.resting;
++  const { hands, far } = restingOf(rig);
+   const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];
+   restHands(rig, [left, right], hands[0] + hands[1] > 0 ? far + (LAP - far) * w : LAP);
+ };
+@@ -69,7 +75,7 @@ export const onThigh = (rig: CharacterRig, side: 0 | 1, lift: number, held?: num
+   const to = from.subtract(shoulder);
+   const middle = -Vector3.Dot(to, along);
+   const spare = middle * middle - to.lengthSquared() + ((reach.upper + reach.fore) * STRETCH) ** 2;
+-  const at = held ?? Math.max(NEAR * THIGH, Math.min(rig.resting.far * THIGH, middle + Math.sqrt(Math.max(0, spare))));
++  const at = held ?? Math.max(NEAR * THIGH, Math.min(restingOf(rig).far * THIGH, middle + Math.sqrt(Math.max(0, spare))));
+   const fingers = along.scale(Math.cos(IN)).addInPlaceFromFloats(-sign * Math.sin(IN), 0, 0).subtractInPlace(up.scale(DIP)).normalize();
+   const back = up.subtract(fingers.scale(Vector3.Dot(up, fingers))).normalize();
+   const [x, y] = [back.scale(sign), fingers.negate()];

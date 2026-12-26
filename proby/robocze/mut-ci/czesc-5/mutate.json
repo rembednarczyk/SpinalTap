@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "04a93fdc1f694ae630b02509928d772270c72e98",
+ "baseline": {
+  "files": 1,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "p3b2 bar ×0,5",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 95 cm on pickets 24 cm apart: AssertionError: expected 0.8841765 to be less than 0.279313104"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "d24c6ade1a843718"
+  },
+  {
+   "name": "p3b2 balustrada wysokość ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) carries its bars, a rose's stains and a balustrade before the glass: AssertionError: expected 0.012660000000000012 to be close to 0.8841765, received difference is 0.8715165, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "754dd3e548ae5371"
+  },
+  {
+   "name": "p3b2 oranżeria głębokość ×0,5",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) leans with a greenhouse's vault: a pane higher up and further in looks into the same greenhouse: AssertionError: expected 0.94 to be close to 0.785, received difference is 0.15499999999999992, but expected 0.015811388300841896"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "7a3b0ac67f795f70"
+  },
+  {
+   "name": "p3b2 lampy w dzień ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) is lit by its lamps at night, by less of them in the day, and dark without them: AssertionError: home: expected 0.9174661919539856 to be less than 0.75"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "e38865e4b2e57742"
+  }
+ ],
+ "stopped": null
+}
