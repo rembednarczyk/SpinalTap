@@ -41,12 +41,12 @@ Winiety i kontrastu z `Grading` nie wyłączałem, bo nie działają na shadery 
 | prawa opaska okna kliniki | zmienność jasności 0,041 → 0,047 przy murze 0,287, jasność 0,163 → 0,184 |
 | górna opaska okna kliniki nocą | zmienność 0,710 → 0,517 przy murze 0,287, **nad celem** (połowa muru): pada na nią przejście światła z witryny; jasność 0,039 → 0,049 |
 | zmienność jasności dachów i dalekich domów | pięć wycinków 0,062–0,179 → 0,091–0,226, wszystkie w górę |
-| zmienność jasności ścian nadbudowy | czerwona wieża 0,145 → 0,212 i 0,190 → 0,263, bęben 0,037 → 0,081 |
+| zmienność jasności ścian nadbudowy | czerwona wieża 0,145 → 0,212 i 0,190 → 0,263, bęben 0,037 → 0,081; w jednym z pięciu mierzonych miejsc lekko spada, 0,141 → 0,132 |
 | tło tablicy Setki w dzień | rozrzut R/G 0,078 → 0,079, zmienność jasności 0,05 → 0,05 |
 | R/B cienia (jasność 0,06–0,12) | panorama 0,74 → 0,78 (wizja 0,78), klinika 0,77 → 0,85 (0,88), Neon Koi 0,87 → 0,90 (1,08), deptak 0,77 → 0,86 (0,86) |
 | cień poniżej 0,12 | klinika 54,0 → 53,7%, Neon Koi 64,2 → 63,1%, deptak 77,5 → 77,1%, dachy 80,5 → 80,3% |
 | prawie czarne (poniżej 0,04) | klinika 17,8 → 13,0%, Neon Koi 30,0 → 14,5%, deptak 37,9 → 29,8%, dachy 28,9 → 24,5% |
-| piksele postaci i wszystkiego ze znakiem „czyste” zmienione przez przebieg farby (przed ostatnią poprawką) | 0 w 6 klatkach z postaciami przed Neon Koi (3 i 12 m) |
+| piksele postaci i wszystkiego ze znakiem „czyste” zmienione przez przebieg farby | 0 w 12 klatkach (6 na `high`, 6 na `low`, 3 i 12 m, noc w deszczu) |
 
 Z kodu sprzed dodatkowej rundy (`4c1606007`), nie powtarzane:
 
@@ -77,7 +77,7 @@ Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`.
 
 ## Sprawdzone
 - Dowód: testy padają na plikach sprzed zmiany i przechodzą z nią. Mutacje na maszynach GitHuba: 485 z 485 wykrytych (483 z `docs/mutacje/adr0143-p1d-farba.json`, stałe liczbowe w obie strony, i 2 z `--auto-progi`).
-- Bez parametru: klatka odniesienia (`?reference`) co do bajtu równa z `main` (`f088d517`), na `high` i `low`, zmierzona na `0ca3dbac`. Znak ściany bez okien nie zmienia też żadnego piksela mroku, pokoi i szyb nadbudów bez farby (test na shaderze).
+- Bez parametru: klatka odniesienia (`?reference`) co do bajtu równa z `main` (`32054c2f`), na `high` i `low`, zmierzona na `aef3bcc8` w niezależnej kontroli. Znak ściany bez okien nie zmienia też żadnego piksela mroku, pokoi i szyb nadbudów bez farby (test na shaderze).
 - Ogranicznik błysków przepuścił 3 z 8 i odmówił kolejnym; opcja mniejszych efektów zdejmuje i przywraca cień styku i poświatę.
 - Wzory ścian i dachów leżą w tym samym miejscu przy każdej kamerze, a listwy zabytków są listwami (testy na całym shaderze).
 - Litery szyldów mają znak „czyste” także na `low` (osobny test).
@@ -85,10 +85,11 @@ Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`.
 
 ## Czego nie ma
 - Czasu na prawdziwym telefonie: do zmierzenia w P2, osobno malunek ściany i osobno przebieg farby.
+- Pociągnięć pędzla na cokołach domów: mają znak listwy, a na stoku Kowalskiej sięgają 4 do 6 m, w jednym domu 12 m, więc są tam gładkie. Wraca w P3a-3.
 - Malunku na drzwiach, cokołach przy drzwiach i markizach: mają własne materiały i zostają dla P3a-3.
 - Granatu w oddali na `low`: nie ma tam głębi ekranu, więc panorama zostaje w śliwce. Kreska w oddali na `high` i `medium` dostaje barwę mgły jeszcze ze śliwką.
 - Światła i mgły (P1d-2), mokrej ulicy (P1c), tynku z ubytkami i cegłą (P3a-3). Dlatego Neon Koi, deptak i dachy są nadal dużo ciemniejsze niż w wizji.
-- Nowych zdjęć postaci, broni i kosztu klatki po ostatniej poprawce (ściany bez okien): zmienia tylko warunek w malunku ściany.
+- Nowych zdjęć broni i kosztu klatki po ostatniej poprawce (ściany bez okien): zmienia tylko warunek w malunku ściany.
 - Oceny lampionów z #2103 pod farbą: szkło idzie ze szyldami, więc ma znak „czyste”, ale zdjęć z farbą nie robiłem.
 - Farby na oknach nadbudów z #2094: mają znak światła, więc pędzel ich nie dotyka, a okna kamienic biorą ćwierć farby.
 - Odcień kabla łapie też inne rzeczy w tym samym kolorze: zostają bez farby.

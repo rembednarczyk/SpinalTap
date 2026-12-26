@@ -8,7 +8,10 @@ A=seki,mei,hina,hana; B=ume,tetsu,kaito,kurosawa
 case $1 in
 1) s r2 k $B; s po c $A & s po c $B & wait; s main a $A & s main a $B & wait;;
 2) s po b $A & s po b $B & wait; b po & b r2 & wait;;
-3) s main b $A & s main b $B & wait; s r2 c tetsu,kaito,kurosawa & s po a ganger,riko,nao,kiku,sachiko,goro,koji 2 & wait;;
+3) for v in po r2 main; do (cd $V/v4-$v; V4_OUT=$V/v4-hana-$v.jsonl timeout 850 npx vitest run packages/engine/test/v4-hana.test.ts > $V/v4-l-hana-$v.log 2>&1) & done; wait; s main b $A & s main b $B & wait; s r2 c tetsu,kaito,kurosawa & s po a ganger,riko,nao,kiku,sachiko,goro,koji 2 & wait;;
+l) for v in po r2 main; do (cd $V/v4-$v; V4_OUT=$V/v4-lok-$v.jsonl timeout 850 npx vitest run packages/engine/test/v4-lokiec.test.ts > $V/v4-l-lok-$v.log 2>&1) & done; wait;;
 4) d po 0.016667 & d po 0.066667 & wait; d main 0.066667 & d main 0.016667 & wait;;
+h) for v in po r2 main; do (cd $V/v4-$v; V4_OUT=$V/v4-hana-$v.jsonl timeout 850 npx vitest run packages/engine/test/v4-hana.test.ts > $V/v4-l-hana-$v.log 2>&1) & done; wait;;
 esac
+[ "$1" = 3 ] && bash $V/v4-blok.sh l
 echo BLOK$1 >> $V/v4-run.log

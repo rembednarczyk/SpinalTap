@@ -43,3 +43,13 @@ Ocena: plama farby 4, zgodność z wizją 4, postacie 4. Główna przyczyna: śc
 3. **Jedna korekcja koloru:** z farbą wyłącz winietę i podbicie kontrastu z Grading, krzywe dzielnic zostają. Cień ku śliwce (R/B 0,80-1,0 na Krakowskim), dno skali ok. 0,03-0,04 przy udziale cienia nadal 55-65%. Kontrast sylwetek i drzwi nie może spaść poniżej stanu przed farbą.
 4. **Fugi, kostka i cienkie listwy** zostają czytelne: rysunek na farbie, nie pod nią. Ziarno z farbą o połowę słabsze.
 5. Cel tej rundy: każda cecha co najmniej 7, a „plama farby” i „zgodność z wizją” tyle, ile da się bez P1d-2, P1c i P3a-3. Oceniający wymienia osobno, co należy do tamtych etapów. Zmierz czas klatki na `high` i `medium` przed i po.
+
+## Dopisek 26.12, 20:00: start P1d-2 porcja a (światło neonów na ścianach); ma pierwszeństwo przed resztą
+- Worktree /home/user/SpinalTap/.claude/worktrees/swiatlo, gałąź feat/adr0143-p1d2-swiatlo-sciany, już założone od gałęzi farby (feat/adr0143-p1d-farba, przyjęta, PR w CI) z main po lampionach; pakiety zainstalowane. Gdy farba wejdzie do main (squash), scal origin/main i w plikach farby bierz stronę main. Nie zmieniaj plików farby ponad konieczne wpięcie.
+- „Przed” to kod farby (HEAD z chwili startu). Oceniane adresy: `?look=full` (bez farby) i `?look=full,farba`; światło ma wyglądać dobrze w obu. Farba nie jest częścią `full`, a elewacje, nadbudowy 2077 i lampiony są za `elewacje`: jeden kadr arkusza zrób z `?look=full,elewacje`.
+- Światło jest częścią `?look=` o własnej nazwie (`neony`) i wchodzi do `full`. Bez parametru 0 różnych pikseli. Mrok zostaje osobnym przełącznikiem.
+- Źródła światła z prawdziwych danych mapy: szyldy, witryny, latarnie, kurtyny i lampiony (`streetLanterns()` w `mapcity/lantern-lines.ts` daje miejsce i kolor każdego; tylko przy `elewacje`). Lampiony z daleka są o ok. 20% ciemniejsze niż na wizji: tu wolno podnieść `LANTERN_LOOK.even` z 0,75 do 0,90-0,95, jako osobny commit.
+- Niebo na wizji jest śliwkowe, w grze prawie czarne: zmierz medianę koloru nieba w kadrach deptaka i dachów wobec szkicu i zbliż je; to jest w zakresie tej porcji, w osobnym commicie. Prawa połowa deptaka bywa czarna: zmierz i napisz dlaczego.
+- Koszt: telefon ma dziś 31,5 ms na klatkę i kartę u granic (ADR-0079 „Czwarty pomiar”). Światło na ścianach nie może dodać przebiegu ani drugiego rysowania miasta; policz odczyty tekstur na piksel ściany i podaj tańszą wersję na `low`.
+- Dwa domy mają barwne światło z farbą poszarpane przy brzegach (ściana nad Setką nocą, rozrzut R/G 0,244 przy celu 0,08): światło z siatki ma mieć miękki brzeg (4-6 pikseli z 20 m).
+- Nie ruszaj: `packages/engine/src/npr/line-art.ts` i bufora geometrii (worktree karta), `packages/app/src/arena*` i `tools/zdjecia` (worktree arena2), rąk i fartucha.
