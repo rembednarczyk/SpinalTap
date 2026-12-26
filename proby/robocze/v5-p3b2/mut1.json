@@ -7,6 +7,16 @@
  ],
  "mutacje": [
   {
+   "nazwa": "sala 1.45 z testem szyb",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "hung: 1.65,",
+   "zamiana": "hung: 1.45,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
    "nazwa": "opaska 2.0",
    "plik": "packages/engine/src/npr/toon-panes.ts",
    "tekst": "band: [0.1, 0.16, 1.8, 2.45]",

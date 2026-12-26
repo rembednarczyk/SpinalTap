@@ -1,0 +1,17 @@
+import { it } from "vitest";
+import { appendFileSync } from "node:fs";
+import { Vector3 } from "../src/babylon";
+import { armScene, worldOf } from "./arm-scene";
+const scene = armScene();
+it.each(["kaito", "tetsu"])("%s", async (who) => {
+  for (const act of ["phone", "smoke", "drink", "terminal", "talk", "carry_bag", "lean", "eat"]) {
+    const o: string[] = [];
+    for (const hurt of [0, 1]) {
+      const d = await scene.dressed(who); scene.go(d, { activity: act as never, with: { hurt } }, 120);
+      const inv = d.rig.root.getWorldMatrix().clone().invert();
+      o.push(d.bones.map((b) => Vector3.TransformCoordinates(worldOf(b.wrist), inv).asArray().map((x: number) => Math.round(x * 100)).join(",")).join(" ") + " rest " + ((d.rig as any).resting?.hands.map((x: number) => x.toFixed(2)).join("/") ?? "-"));
+      scene.leave(d);
+    }
+    appendFileSync(process.env.V_OUT!, `${who} ${act}: zdrowy ${o[0]} | ranny ${o[1]}\n`);
+  }
+}, 3e5);

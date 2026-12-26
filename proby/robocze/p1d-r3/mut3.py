@@ -18,7 +18,7 @@ for n,c,v in [('dzień plamy','day: { patch: @,','1.7'),('dzień zacieki','strea
  ('w granat od','toNavy: [@, 0.65]','0.35'),('w granat do','toNavy: [0.35, @]','0.65'),('w rdzę od','toRust: [@, 0.8]','0.55'),('w rdzę do','toRust: [0.55, @]','0.8'),('udział rdzy','rustShare: @, hue','0.8'),
  ('barwa cienia ściany','hue: @,\n','0.3'),('własna barwa domu','own: @,\n','0.4'),('dno ściany','floor: [@, 0.08],\n  },','0.04'),('dno ściany do','floor: [0.04, @],\n  },','0.08'),
  ('tablica niżej','board: { under: @','0.45'),('tablica wysokość','half: @, edge: 0.05','0.65'),('tablica brzeg','edge: @ }','0.05'),
- ('szerokość zacieku','cell: @, wide','0.136'),('zaciek wyraźny','wide: [@, 3]','6'),('zaciek okruchem','wide: [6, @]','3'),('zaciek z daleka','far: @ }','3'),('linia do końca','least: @,','0.03'),('bruk od','setts: [@, 1.8]','0.5'),('bruk do','setts: [0.5, @]','1.8'),
+ ('wyraźny z daleka','wide: [@, 3]','6'),('okruch z daleka','wide: [6, @]','3'),('okruch grubiej','soft: @ },\n  /** A line','3'),('linia do końca','least: @,','0.03'),('bruk od','setts: [@, 1.8]','0.5'),('bruk do','setts: [0.5, @]','1.8'),
  ('rzędy odstęp','every: @,','0.96'),('rzędy szerokość','half: @, dark','0.03'),('rzędy siła','dark: @, seen','0.16'),('rzędy od','seen: [@, 6]','2'),('rzędy do','seen: [2, @]','6'),('rzędy kreska','dash: @,','1.1'),('rzędy udział','on: @ }','0.6'),
  ('fuga nie cieńsza od piksela','courseHalf = max(${f(W.course.half)}, @ * px.y)','0.5'),
  ('ściana od dachu normalną','if (abs(n.y) > @ || mod','0.5'),('styl dachu','${MONUMENT_MARK}.0) > @)','15.5'),
@@ -46,6 +46,10 @@ add('malunek bez wzorów','toon-material.ts','this.cityLook.paint && city ? [[',
 add('meble przed człowiekiem','packages/engine/src/renderer/mapcity/figure-models.ts','let i = 4 * from + 3;','let i = 3;','paint-pass')
 for m in keep[:]:
     if m['nazwa'].startswith('ziarno ściany'): keep.remove(m)
+add('okruch bez miary zacieku',WP,'farSoft(${f(W.streak.size[0] / CELLS.noise)}, px)','${f(W.soft)}',W)
+add('okruch bez miary pociągnięcia',WP,'farSoft(${f(W.brush.size[0] / CELLS.broad)}, px)','${f(W.soft)}',W)
+add('okruch bez miary rdzy',WP,'farSoft(${f(W.shade.size[1] / CELLS.noise)}, px)','${f(W.soft)}',W)
+for n,v in (('noise','14'),('broad','9'),('fine','21')): num('komórki '+n,WP,n+': @'+(' }' if n=='fine' else ','),v,W)
 K='paint-look.ts';L='paint-look'
 num('w ciemni od',K,'dim: [@, 0.2]','0.03',L); num('w ciemni do',K,'dim: [0.03, @]','0.2',L)
 num('okruch od',K,'speck: [@, 0.94]','0.88',L); num('okruch do',K,'speck: [0.88, @]','0.94',L)
