@@ -1,6 +1,6 @@
-import { type Vec3, degToRad } from "@seki/core";
+import { degToRad } from "@seki/core";
 import { BabylonRenderer, Stage, captureFrame } from "@seki/engine";
-import { SIM_DT, SeededRandom, rayGeometry } from "@seki/sim";
+import { SIM_DT, SeededRandom } from "@seki/sim";
 import { DEFAULT_SETTINGS } from "@seki/ui";
 import { loadCast } from "../boot-cast";
 import { bootParams } from "../boot-params";
@@ -10,9 +10,11 @@ import { graphicsEffectsOfSettings } from "../presenters/graphics-effects";
 import { applyEffects } from "../settings";
 import { connectWorldRays } from "../world-rays";
 import { ARENA_FOV_DEG, type ArenaView, arenaEye } from "./arena-camera";
+import { arenaAddress, situationNamed } from "./arena-address";
 import { type ArenaOptions, ArenaRun } from "./arena-run";
+import { arenaFloor } from "./place";
 import { countFetches, untilQuiet } from "./quiet";
-import { type ArenaFrame, SITUATIONS, type SituationId, SITUATION_IDS, framesOf, isSituation } from "./situations";
+import { type ArenaFrame, SITUATIONS, type SituationId, SITUATION_IDS, framesOf } from "./situations";
 
 /**
  * `?arena=<situation>` (ADR-0144): a situation of the game's mechanics on the arena, step by step and drawn on demand, by
@@ -37,13 +39,10 @@ declare global {
   }
 }
 
-const NOON = 13;
-/** Frames drawn for a picture: the first moves the camera's shadow and light, the last is what is read. */
-const DRAWS = 2;
 
 const fetches = countFetches(window);
-const params = new URLSearchParams(location.search);
 const boot = bootParams(location.search);
+const address = arenaAddress(location.search);
 const settings = DEFAULT_SETTINGS;
 const quality = boot.quality ?? settings.quality;
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
@@ -61,16 +60,10 @@ let run: ArenaRun;
 let open: SituationId;
 connectWorldRays(renderer, () => run.sim);
 
-const DOWN: Vec3 = { x: 0, y: -1, z: 0 };
-/** How far over her the ground is looked for: a flight of steps ahead of her, not a roof. */
-const ABOVE = 4;
-
 const look = (view: ArenaView): void => {
   const p = run.sim.player();
   if (!p) return;
-  const top = p.position.y + ABOVE;
-  const floorAt = (x: number, z: number) => top - (rayGeometry(run.sim.world, { x, y: top, z }, DOWN, top + 1) ?? top);
-  const { eye, target } = arenaEye(view, p.position, p.yaw, SITUATIONS[open].camera, floorAt);
+  const { eye, target } = arenaEye(view, p.position, p.yaw, SITUATIONS[open].camera, (x, z) => arenaFloor(run.sim.world, x, z));
   renderer.rig.setReferenceView(eye, target);
 };
 
@@ -80,24 +73,24 @@ const start = (id: SituationId, options: Partial<ArenaOptions>): void => {
   const random = new SeededRandom(seed);
   Math.random = () => random.next();
   open = id;
-  run = new ArenaRun(renderer, SITUATIONS[id], { hour: options.hour ?? Number(params.get("godzina") ?? NOON), seed });
+  run = new ArenaRun(renderer, SITUATIONS[id], { hour: options.hour ?? address.hour, seed });
   bindGameplayFx(run.bus, renderer.effects, () => run.sim.player()?.id);
   look("bok");
 };
 
-const named = (name: string): SituationId => {
-  if (!isSituation(name)) throw new Error(`arena: ${name}? (${SITUATION_IDS.join(", ")})`);
-  return name;
-};
-
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+const drawn = (): void => {
+  renderer.frame(0);
+  stage.scene.render();
+};
 
 const api: ArenaApi = {
   ready: false,
   situations: SITUATION_IDS,
-  aspect: (name) => SITUATIONS[named(name)].camera.aspect,
+  aspect: (name) => SITUATIONS[situationNamed(name)].camera.aspect,
   async open(name, options = {}) {
-    const id = named(name);
+    const id = situationNamed(name);
     start(id, options);
     await untilQuiet(
       () => fetches() > 0 || stage.scene.isLoading || renderer.stats.modelsLoading > 0,
@@ -114,16 +107,15 @@ const api: ArenaApi = {
       renderer.frame(SIM_DT);
     }
     look(view);
-    for (let i = 0; i < DRAWS; i++) {
-      renderer.frame(0);
-      stage.scene.render();
-    }
+    // The first moves the camera's shadow and light, the second is what is read.
+    drawn();
+    drawn();
     return captureFrame(stage);
   },
 };
 
 // The address's situation is on the arena while the renderer prepares, so its figures' files and shaders come first.
-const first = named(params.get("arena") || SITUATION_IDS[0]!);
+const first = address.situation;
 start(first, {});
 renderer.loading.stepped = true;
 stage.engine.runRenderLoop(() => renderer.frame(SIM_DT));

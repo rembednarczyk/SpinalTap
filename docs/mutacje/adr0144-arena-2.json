@@ -318,6 +318,36 @@
     "tools/zdjecia/test/podglad.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "START_MS 150_000: limit czekania na start przeglądarki, nie próg gry; bez przeglądarki nic go nie widzi",
+   "plik": "tools/zdjecia/src/game.ts",
+   "tekst": "START_MS = 300_000",
+   "zamiana": "START_MS = 150_000",
+   "testy": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "START_MS 900_000: limit czekania na start przeglądarki, nie próg gry; bez przeglądarki nic go nie widzi",
+   "plik": "tools/zdjecia/src/game.ts",
+   "tekst": "START_MS = 300_000",
+   "zamiana": "START_MS = 900_000",
+   "testy": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "arena bez podanej sytuacji w innej godzinie",
+   "plik": "packages/app/src/arena/arena-address.ts",
+   "tekst": "params.get(\"godzina\") ?? NOON",
+   "zamiana": "NOON",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

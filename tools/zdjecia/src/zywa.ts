@@ -16,9 +16,9 @@ import { parsePlan } from "./spec.ts";
 import { changedOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "./teksty.ts";
 
 /** An open game takes 4.6 GB; what is left has to carry the other work on the machine. */
-const FREE_GB = 7;
+export const FREE_GB = 7;
 /** The arena without the city takes less. */
-const ARENA_FREE_GB = 3;
+export const ARENA_FREE_GB = 3;
 /** An open game nobody asks anything gives its memory back. */
 const IDLE_MS = 30 * 60_000;
 
