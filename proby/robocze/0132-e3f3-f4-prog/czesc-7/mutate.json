@@ -1,0 +1,161 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "9f5bf6f92635080ec9e687d057e5fb5b3c84a6ec",
+ "baseline": {
+  "files": 22,
+  "tests": 276,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "HELD ×0,5",
+   "file": "packages/engine/src/renderer/sheet-file.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 21,
+    "tests": 207,
+    "failedFiles": [
+     "packages/engine/test/sheet-worn.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-worn.test.ts > moves a sheet as cloth near the camera and holds it still beyond the reach and on a phone: AssertionError: expected { joint: 1, copy: 1, swing: +0, …(1) } to match object { joint: 2, copy: +0 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-parts.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts",
+    "packages/engine/test/aim-point.test.ts",
+    "packages/engine/test/boots-ground.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/cover-boots.test.ts",
+    "packages/engine/test/forearm-rings.test.ts",
+    "packages/engine/test/recoil.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/seated-walk.test.ts",
+    "packages/engine/test/two-hand-hold.test.ts",
+    "packages/engine/test/two-hand-motion.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-work.test.ts"
+   ],
+   "key": "9d22d836c7d33870",
+   "auto": {
+    "constant": "HELD",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PASSES ×0,5",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 1.1811871643964966 to be less than 1.0680218523976885"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-parts.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ],
+   "key": "04cc218c9ae8e141",
+   "auto": {
+    "constant": "PASSES",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LAID ×0,5",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 83,
+    "failedFiles": [
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains lies as broad on a figure that is first seen on one knee, and stays so (G-2105): AssertionError: expected -0.07846531653113309 to be greater than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-parts.test.ts",
+    "packages/engine/test/model-figure-grip.test.ts",
+    "packages/engine/test/model-loader.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-worn.test.ts",
+    "packages/engine/test/model-coverings.test.ts",
+    "packages/engine/test/model-still-body.test.ts"
+   ],
+   "key": "5c4294346fca7007",
+   "auto": {
+    "constant": "LAID",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CALM ×0,5",
+   "file": "tools/character-preview/src/film-shots.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "tools/character-preview/test/film.test.ts"
+   ],
+   "key": "3f82401e936d3207",
+   "auto": {
+    "constant": "CALM",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

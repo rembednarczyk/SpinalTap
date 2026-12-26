@@ -28,7 +28,7 @@ import { J } from "../src/renderer/character-animation";
 const VARS = process.env.VARS ? process.env.VARS.split(";").map((v) => v.split(",").map(Number)) : [null];
 it.each(process.env.WHO.split(","))("%s", async (who) => {
   for (const v of VARS) for (const [name0, [warm, wn, doing, n]] of Object.entries(P)) {
-    J.on = v ? 1 : 0; if (v) [T.B, T.A, T.E, T.F, T.S = 0.7, T.Y = 0, T.W = 1, T.C = 1, T.Fo = 1, T.O = 1, T.on = 1] = v; if (v) J.on = T.on;
+    J.on = v ? 1 : 0; if (v) globalThis.HOLD = undefined; if (v && v.length > 15) globalThis.HOLD = v.slice(15); if (v) [T.B, T.A, T.E, T.F, T.S = 0.7, T.Y = 0, T.W = 1, T.C = 1, T.Fo = 1, T.O = 1, T.on = 1, T.D = 0, T.G = 0, T.H = 0, T.M = 0.4] = v; if (v) J.on = T.on;
     const name = v ? name0 + " " + v.join(",") : name0;
     const d = await scene.dressed(who, 1);
     scene.go(d, {}, 10); scene.go(d, warm, wn);
