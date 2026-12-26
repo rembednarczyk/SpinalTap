@@ -25,7 +25,8 @@ pnpm zdjecia lista.json --ci --przed origin/main --out <scratchpad>/<zadanie>-zd
 }
 ```
 - `kadr` to nazwa albo kamera: `oko`, `cel`, `fov` (pion, stopnie; bez niego kąt gry), `przes` (przesunięcie obiektywu z wizji), `seki` (`x`, `z`, `yaw`; bez niego Seki stoi za kamerą, poza kadrem). Nazwane kadry, w tym cztery z wizji (`zdobienia`, `prog`, `dachy`, `mega`), są w `tools/zdjecia/src/kadry.json`; kadr, który przyda się innym, dopisz tam.
-- Zdjęcia o tych samych parametrach, godzinie i rozmiarze dzielą jeden start gry (po 6), więc nie mieszaj ich bez potrzeby.
+- Na GitHubie zdjęcia rozkładają się po równo na maszyny. Lokalnie te o tych samych parametrach, godzinie i rozmiarze dzielą jeden start gry (po 6), więc nie mieszaj ich bez potrzeby.
+- GitHub przydziela różne procesory (pomiar 26.12): kadr 1280×720 trwa 22–40 s na nowszym i 60–120 s na starszym, start gry 50–115 s. Do prób bierz `"rozmiar": [640, 360]`, do oceny pełny. Skrypt pomiaru z limitem 20 minut zmieści około 8 kadrów.
 - `rozmiar` domyślnie `[1280, 720]`. Do próbnych kadrów mniejszy jest szybszy.
 - `seria` przesuwa oko i cel o `krok` na klatkę (migotanie w ruchu).
 
@@ -38,6 +39,18 @@ const png = await shoot(g.page, cameraNamed("mega"));
 await g.stop();
 ```
 Limit 20 minut na skrypt. Czas klatki z maszyn GitHuba porównuj tylko w parze z jednego przebiegu: maszyny bywają różne.
+
+## Podgląd na żywo (`pnpm podglad`)
+Do prób w trakcie pracy, także przed commitem. Gra zostaje otwarta, a zmiana w tekście shadera wchodzi do niej bez budowania i nowego startu:
+```
+/home/user/bin/seki-heavy timeout 600 pnpm podglad mega prog --parametry "weather=clear&look=full&crowd=off&traffic=off" --out <scratchpad>/<zadanie>-podglad
+```
+- Czyta pliki z dysku worktree, z którego je puszczasz. Bierze te same kadry i tę samą listę co `pnpm zdjecia`. Następne zdjęcia nadpisują poprzednie w tym samym `--out`, więc do porównań dawaj nowy katalog.
+- Sam sprawdza, co się zmieniło. Tekst shadera (szablony w stałych `NAZWA_WIELKIMI` w `packages/engine/src`, razem z kawałkami, które wchodzą w większe) podmienia. Liczba, kod, dane albo inny pakiet: buduje grę i startuje ją od nowa, z powodem w wyniku.
+- `--sam-shader`: podmienia teksty, choć zmieniła się też liczba w TS. Dobre, gdy liczba wchodzi tylko do tekstu (`${LOOK.x.toFixed(2)}`). Jeśli idzie też do uniformu albo geometrii, na zdjęciu jej nie będzie, więc potem zrób zdjęcie bez tej opcji.
+- Shader z błędem: linia z błędem kompilatora, kod 1, a gra zostaje na poprzednim.
+- Między zleceniami gra śpi (ok. 1 % rdzenia), ale trzyma 4,6 GB pamięci. Po pracy `pnpm podglad --stop`; po 30 minutach bez zleceń zamyka się sama. Gdy system zamknie ją z braku pamięci, podgląd otwiera ją od nowa i kończy zdjęcia (ok. 80 s dłużej).
+- Zdjęcia do oceny i porównania „przed” i „po” rób przez `pnpm zdjecia --ci`: podgląd jest do szukania, a nie do dowodu.
 
 ## Na tej maszynie
 `pnpm zdjecia lista.json --dist po=<katalog zbudowanej gry>` przez `seki-heavy`, tylko gdy GitHub nie działa albo szukasz przyczyny.

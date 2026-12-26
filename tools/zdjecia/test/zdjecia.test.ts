@@ -6,7 +6,7 @@ import { MACHINES_DEFAULT, MACHINES_MAX, pack, partOf, unpack } from "../../dowo
 import { joinRows, parseZdjeciaArgs } from "../src/cli.ts";
 import { serve, standOf, type Game } from "../src/game.ts";
 import { picturesOf, runUnits, tableOf, type Camerawork, type Dists } from "../src/run.ts";
-import { cameraNamed, frameNames, parsePlan, PER_START, planJson, unitsOf, type Unit } from "../src/spec.ts";
+import { cameraNamed, frameNames, parsePlan, PER_START, planJson, spread, unitsOf, type Unit } from "../src/spec.ts";
 
 /** `pnpm zdjecia` (decision of the user 26.12): the list, its split over the machines, the pictures and their table. No browser here. */
 
@@ -51,6 +51,16 @@ describe("the list of photos", () => {
     const many = Array.from({ length: PER_START + 1 }, (_, i) => ({ nazwa: `z${i}`, kadr: "mega" }));
     const units = unitsOf(plan({ zdjecia: [...many, { nazwa: "dzien", kadr: "mega", godzina: 13 }, { nazwa: "seria", kadr: "mega", godzina: 13, seria: { klatki: PER_START, krok: { x: 1, y: 0, z: 0 } } }] }));
     expect(units.map(photosOf)).toEqual([many.slice(0, PER_START).map((m) => m.nazwa), [`z${PER_START}`], ["dzien"], ["seria"]]);
+  });
+
+  it("spreads the photos over the machines, a script keeping one, and the split goes with the list", () => {
+    const p = plan({ zdjecia: [{ kadry: ["mega", "prog", "dachy", "gora", "dach"] }], skrypty: [{ nazwa: "s", tresc: "" }] });
+    expect(unitsOf(p).map(photosOf)).toEqual([["mega", "prog", "dachy", "gora", "dach"], ["s"]]);
+    for (const [machines, sizes] of [[8, [1, 1, 1, 1, 1, 1]], [4, [2, 2, 1, 1]], [2, [5, 1]], [1, [5, 1]]] as const) {
+      const sent = parsePlan(unpack(pack(planJson(spread(p, machines)))), null);
+      expect(unitsOf(sent).map((u) => photosOf(u).length), `${machines} machines`).toEqual(sizes);
+    }
+    expect(() => plan({ naStart: 7, zdjecia: [{ kadr: "mega" }] })).toThrow("naStart");
   });
 
   it("stands Seki out of the picture unless the frame has a place for her", () => {

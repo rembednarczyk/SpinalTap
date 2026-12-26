@@ -20,7 +20,7 @@ const TYPES: Readonly<Record<string, string>> = { ".html": "text/html; charset=u
  * file on the disk stays as it is.
  */
 const FIND = "getProjectionMatrix(t){if(this._doNotComputeProjectionMatrix";
-const PUT = 'getProjectionMatrix(t){const g=this.name==="main-camera"?globalThis.__kadr:null;if(!g)return this.__rzut(t);this.fov=g.fov;const m=this.__rzut(t),a=m.m;a[9]=-2*g.przes;m.markAsUpdated&&m.__k!==m.updateFlag&&(m.markAsUpdated(),m.__k=m.updateFlag);return m}__rzut(t){if(this._doNotComputeProjectionMatrix';
+const PUT = 'getProjectionMatrix(t){const k=this.name==="main-camera";if(k)globalThis.__kamera=this;const g=k?globalThis.__kadr:null;if(!g)return this.__rzut(t);this.fov=g.fov;const m=this.__rzut(t),a=m.m;a[9]=-2*g.przes;m.markAsUpdated&&m.__k!==m.updateFlag&&(m.markAsUpdated(),m.__k=m.updateFlag);return m}__rzut(t){if(this._doNotComputeProjectionMatrix';
 
 export interface Site {
   readonly url: string;
@@ -65,7 +65,7 @@ interface Hooks {
   modelsLoading(): number;
   capture(): Promise<string>;
 }
-type Win = { __seki: Hooks; __kadr: { fov: number; przes: number } | null; __stand?: { x: number; z: number } };
+export type Win = { __seki: Hooks; __kadr: { fov: number; przes: number } | null; __stand?: { x: number; z: number } };
 
 const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--disable-gpu-watchdog"];
 const START_MS = 300_000;
@@ -77,6 +77,12 @@ export interface Game {
   readonly seconds: number;
   readonly stop: () => Promise<void>;
 }
+
+/** The jump goes through the loading screen, which also lets a fixed camera go. */
+export const setHour = async (page: Page, hour: number): Promise<void> => {
+  await page.evaluate((seconds) => (window as unknown as Win).__seki.jump({ clock: { seconds } }), hour * 3600);
+  await page.waitForFunction(() => (window as unknown as Win).__seki.state().screen === "playing", null, { timeout: START_MS });
+};
 
 /** A new game in TPP, stopped at the hour. */
 export const openGame = async (dist: string, params: string, hour: number, [width, height]: readonly [number, number], say: (line: string) => void = console.log): Promise<Game> => {
@@ -105,14 +111,13 @@ export const openGame = async (dist: string, params: string, hour: number, [widt
         }
     }, START_MS);
     await page.waitForFunction(() => (window as unknown as Partial<Win>).__seki?.state().screen === "playing", null, { timeout: START_MS });
-    await page.evaluate((seconds) => {
+    await page.evaluate(() => {
       const s = (window as unknown as Win).__seki;
       s.setPaused(true);
       s.simClock(true);
       s.step(1, { toggleCamera: true });
-      s.jump({ clock: { seconds } });
-    }, hour * 3600);
-    await page.waitForFunction(() => (window as unknown as Win).__seki.state().screen === "playing", null, { timeout: START_MS });
+    });
+    await setHour(page, hour);
     if (!site.wired()) throw new Error("kamera nie jest wpięta: wzorzec getProjectionMatrix nie pasuje do tego wydania Babylona (tools/zdjecia/src/game.ts)");
     return { page, seconds: Math.round((Date.now() - from) / 1000), stop };
   } catch (e) {
