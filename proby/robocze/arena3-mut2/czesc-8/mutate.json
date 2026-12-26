@@ -1,0 +1,181 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "790871d85cf20e38c99e344a2228203766df0cbe",
+ "baseline": {
+  "files": 9,
+  "tests": 131,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez flagi met_fixer",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > oslona gives her what the story has given her by then: past the fixer, no novice, a gun with three more magazines: AssertionError: expected [ false, 5, 'secondary' ] to deeply equal [ true, 5, 'secondary' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "7fb92328ed255ca8"
+  },
+  {
+   "name": "wąskie okno ucina boki",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > a figure's size in the picture smaller in a window too narrow for the situation, by as much as the window is: AssertionError: expected 0.6157883832488646 to be close to 0.3078941916244323, received difference is 0.3078941916244323, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "f078c4c3a8f8de9d"
+  },
+  {
+   "name": "gra w czasie wczytywania",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand does nothing while its files load, and only the last situation asked for counts: AssertionError: expected [ true, true, [], +0 ] to deeply equal [ true, false, [], +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "352af242906e57f7"
+  },
+  {
+   "name": "STRIDE gęściej: kamera pyta o podłogę częściej, wynik ten sam",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "przechodzi",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "18e6bdbf5437443c"
+  },
+  {
+   "name": "TOUCH ×0,5",
+   "file": "packages/app/src/arena/arena-panel.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 65,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > the panel has no part lower or narrower than a finger: AssertionError: expected [ 'situation', '22px', false ] to deeply equal [ 'situation', '44px', true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "7ed4f982a80a1065",
+   "auto": {
+    "constant": "TOUCH",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "COVER_REACH ×0,5",
+   "file": "packages/sim/src/systems/ai/ganger-cover.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 96,
+    "failedFiles": [
+     "packages/sim/test/own-world-cover.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/own-world-cover.test.ts > a world of its own has a gunner go to a point within 15 m of him, not to one farther: AssertionError: expected [ undefined, undefined ] to deeply equal [ 'floor-1', undefined ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "40bcb1fbba73348c",
+   "auto": {
+    "constant": "COVER_REACH",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "790871d85cf20e38c99e344a2228203766df0cbe",
+ "baseline": {
+  "files": 9,
+  "tests": 131,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "punkt osłony bez wyszukiwania po id",
+   "file": "packages/sim/src/content/cover-points.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/sim/test/own-world-cover.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/sim/test/own-world-cover.test.ts > a world of its own has its chunks' cover points beside the city's, and a gunner there hides at one: AssertionError: expected undefined to deeply equal { id: 'floor-1', …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/sim/test/own-world-cover.test.ts"
+   ],
+   "key": "fe8c4c38de0998a1"
+  },
+  {
+   "name": "wróg cały mimo rany",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona-ranny: hit on his way, he walks behind the wall hurt, hides, is hit again as he stands over it and hides once more: AssertionError: expected 0.7956989247311828 to be less than 0.35"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "7379f1c09f55b72c"
+  },
+  {
+   "name": "adres nie idzie za sytuacją",
+   "file": "packages/app/src/arena/arena-address.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the address keeps up with the page: the situation and the hour of the moment, the rest as it was: AssertionError: expected '?arena=&quality=low&godzina=0' to be '?arena=oslona-ranny&quality=low&godzi…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "726a139ce6e80b33"
+  },
+  {
+   "name": "na końcu nie zaczyna od nowa",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand played again at its end starts anew, at the same hour: AssertionError: expected [ [ 'stop 13' ], 1, true ] to deeply equal [ [ 'stop 13', 'stop 13' ], +0, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "ec00970081e6aa32"
+  },
+  {
+   "name": "ARENA_FOV_DEG ×0,5",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 74,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > everyone a view is for stands in it whole at every picture stop: AssertionError: expected { step: 81, view: 'bok', …(2) } to deeply equal { step: 81, view: 'bok', …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "81a4cd405c950a2f",
+   "auto": {
+    "constant": "ARENA_FOV_DEG",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LONGEST_FRAME ×0,5",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 65,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand does not leap after a hidden tab: a frame counts for a tenth of a second at most: AssertionError: expected 3 to be 6 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "6b2f0dce6b9126ff",
+   "auto": {
+    "constant": "LONGEST_FRAME",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

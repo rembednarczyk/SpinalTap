@@ -1,0 +1,1029 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "f67a6fdd67c6e6f1dfd4768c179a3379df18b2f7",
+ "baseline": {
+  "files": 5,
+  "tests": 110,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stopień 1 próg w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the steps of the light on a wall has a step at 0.18 that goes from 0 to 0.06: AssertionError: expected 7.870023438932739e-8 to be close to 0.03, received difference is 0.02999992129976561, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "a99aacfc59573d95"
+  },
+  {
+   "name": "stopień 3 próg w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the steps of the light on a wall has a step at 1.18 that goes from 0.3 to 0.76: AssertionError: expected 0.3000009063549569 to be close to 0.53, received difference is 0.22999909364504312, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "c587bcba28d81201"
+  },
+  {
+   "name": "brzeg bez farby w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the steps of the light on a wall has a step at 0.18 that goes from 0 to 0.06: AssertionError: expected 0.01495311175596731 to be close to +0, received difference is 0.01495311175596731, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "cfe8b02f4e2206f0"
+  },
+  {
+   "name": "równa część w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the steps of the light on a wall has a step at 0.18 that goes from 0 to 0.06: AssertionError: expected 0.027880886864770835 to be close to +0, received difference is 0.027880886864770835, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "673f23ace607ae61"
+  },
+  {
+   "name": "zimna szarość w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > what the neons take off the dusk is three quarters of its cold grey: AssertionError: expected -0.0011765137160614988 to be close to -0.0023530274321229977, received difference is 0.0011765137160614988, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "f76d28e885e7e3f0"
+  },
+  {
+   "name": "cień pod pędzlem od w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the colour of a house at night is colder under the brush for a grey one in its shade, from a brightness of 14 to 36%, and for no other: AssertionError: expected [ -3.6052879663409695e-7, …(2) ] to deeply equal [ NumberCloseTo 0 (3 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "55bbaf11bbb78b8b"
+  },
+  {
+   "name": "czerwień do w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the colour of a house at night is a tan's from a red 8.5% over the green, wholly from 13%, and a mauve's from a blue of 80%, wholly from 88%: AssertionError: expected [ 1.0062021189891896e-7, …(2) ] to deeply equal [ NumberCloseTo 0 (3 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "c11738a3df6d0e25"
+  },
+  {
+   "name": "czysta farba do w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the colour of a house at night keeps the paint of an awning clearer than 35 to 50%, and none of a tan's: AssertionError: expected [ 0.8800004720558784, +0, +0 ] to deeply equal [ NumberCloseTo 0.88 (3 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "3abecc0bf5aac62a"
+  },
+  {
+   "name": "cień domu od w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the colour of a house at night is in it by 88% in the shade and by half in the full light, a tan one by 72%: AssertionError: expected [ 0.8800004720558784, …(4) ] to deeply equal [ NumberCloseTo 0.88 (3 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "bb84373da06aa228"
+  },
+  {
+   "name": "przy szyldzie jaśniej w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign is up to half as bright again, a tan one by 40%, from a light of 0.18 to one of 0.95: AssertionError: expected [ 1.0000000009755843, …(3) ] to deeply equal [ NumberCloseTo 1 (3 digits), …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "32377a043556a945"
+  },
+  {
+   "name": "barwa neonu szeroko w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign goes over to the sign's colour by 42% close by, a tan one by 66%, and by 8 and 22% in any light of a neon: AssertionError: expected 0.040000020094276556 to be close to 0.08, received difference is 0.039999979905723446, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "166b8ce3f0257b0e"
+  },
+  {
+   "name": "liliowe tablice",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign is lilac by a pale cold board, and in its own light by a pale warm one: AssertionError: expected 0.05085207274627004 to be close to 0.42, received difference is 0.36914792725372997, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "239974815908c83e"
+  },
+  {
+   "name": "jasność fioletu w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > how bright a wall is is of each colour so bright, an ochre one the brighter and no roof of tiles: AssertionError: expected 3.5400001962576 to be close to 1.18, received difference is 2.3600001962576, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "2848edbec7b7ea2e"
+  },
+  {
+   "name": "ochra do w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the colour of a house at night goes by the hue of its plaster: AssertionError: berry: expected 0.7351349194994836 to be close to 0.7273059360730595, received difference is 0.00782898342642413, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "d302976adc0b025a"
+  },
+  {
+   "name": "zimna farba od w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the lit sky on a wall in the shade is 30% of a violet, and four times that on a cold paint: AssertionError: expected [ 0.062328690186622966, …(2) ] to deeply equal [ NumberCloseTo{…}, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "b9925e3daef23115"
+  },
+  {
+   "name": "stiuk w cieniu w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > how bright a wall is has its stucco 1.45 times as bright in the shade and 1.4 times in the full light: AssertionError: expected [ 0.725, 1.0625, 1.4 ] to deeply equal [ NumberCloseTo 1.45 (4 digits), …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "b6d5866858352a11"
+  },
+  {
+   "name": "siła światła witryny w dół",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > what the neons take off the dusk has a shop front's light go up nine metres of its wall, 1.8 times as strong at its foot: AssertionError: expected 0.9 to be close to 1.8, received difference is 0.9, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "782720169013de76"
+  },
+  {
+   "name": "siatka do brzegu w pionie, niżej",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > where the light in the air is read is known to 15 m over and under the grid's middle and gone at 19, a metre short of its edge: AssertionError: expected [ 1, +0, +0 ] to deeply equal [ 1, NumberCloseTo 0.5 (3 digits), +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "5572d0df0d48b03a"
+  },
+  {
+   "name": "opaska na kościele",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > the lighter stucco goes from 50 to 130 m off, and is on no ground floor, church, roof or wall that lies: AssertionError: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "d07bac8d71851501"
+  },
+  {
+   "name": "neon od słabego światła, próg dolny w górę",
+   "file": "packages/engine/src/npr/neon-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > a wall by a sign goes over to the sign's colour by 42% close by, a tan one by 66%, and by 8 and 22% in any light of a neon: AssertionError: expected 0.006160573308747829 to be close to 0.11, received difference is 0.10383942669125217, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "e04e290f6c9537b6"
+  },
+  {
+   "name": "wysokość siatki w górę",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 51,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > where the light in the air is read is known to 15 m over and under the grid's middle and gone at 19, a metre short of its edge: AssertionError: expected [ 1, 1, 1 ] to deeply equal [ 1, NumberCloseTo 0.5 (3 digits), +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "3a324cf6b179c7d5"
+  },
+  {
+   "name": "spód pod ulicą w górę",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-field.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-field.test.ts > the light of the neons in the air has its foot 8 m under the street and goes with it in steps of 8, with half a step to spare: AssertionError: expected -24 to be -8 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts"
+   ],
+   "key": "7d81b992a7cc01e0"
+  },
+  {
+   "name": "gaśnięcie od w górę",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/neon-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-look.test.ts > where the light in the air is read is known to 96 m from the eye, gone at 112 and not there before it has come up: AssertionError: expected [ 1, 1, +0 ] to deeply equal [ 1, NumberCloseTo 0.5 (3 digits), +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts"
+   ],
+   "key": "6ac5932fd2b6b480"
+  },
+  {
+   "name": "spadek światła, kwadrat w górę",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-field.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-field.test.ts > the light of the neons in the air falls off as the vision's: by the square of the way, and wholly at its reach: AssertionError: expected [ 1.6666666666666667, …(5) ] to deeply equal [ NumberCloseTo{…}, …(5) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts"
+   ],
+   "key": "8bb5406e5bd82412"
+  },
+  {
+   "name": "za tablicą w górę",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-field.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-field.test.ts > the light of the neons in the air is before a board by its whole light and behind it by an eighth: AssertionError: expected 0.367309458218549 to be close to 0.12, received difference is 0.247309458218549, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts"
+   ],
+   "key": "01431ba93342835c"
+  },
+  {
+   "name": "sąsiednie bloki",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/neon-field.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-field.test.ts > the light of the neons in the air writes only the blocks a change or a step touches: AssertionError: expected 259 to be 265 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-field.test.ts"
+   ],
+   "key": "c26a78f260550b4b"
+  },
+  {
+   "name": "siła tablicy w górę",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is 0.42 times a half and 0.35 a square metre more, one and a half at the most, 75 cm before it: AssertionError: expected { x: 4.5, y: 3.5, z: 1.25, …(4) } to deeply equal { …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "438272d0d42d2279"
+  },
+  {
+   "name": "zasięg tablicy w górę",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is 0.42 times a half and 0.35 a square metre more, one and a half at the most, 75 cm before it: AssertionError: expected { x: 4.5, y: 3.5, z: 1.25, …(4) } to deeply equal { …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "650a00e3fffc3441"
+  },
+  {
+   "name": "przy tablicy siła w górę",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is 0.42 times a half and 0.35 a square metre more, one and a half at the most, 75 cm before it: AssertionError: expected { x: 4.5, y: 3.5, z: 1.25, …(4) } to deeply equal { x: 4.5, y: 3.5, z: 1.25, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "3017f49d02c30942"
+  },
+  {
+   "name": "rurka co ile w górę",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a tube's light is one every two metres of it, a little under and before it, and as much weaker of a short piece: AssertionError: expected { x: 2, y: 8.75, z: 4.3, …(3) } to deeply equal { x: NumberCloseTo 1 (4 digits), …(5) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "9d8b4a6c46e486fc"
+  },
+  {
+   "name": "rurka niżej, dalej",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a tube's light is one every two metres of it, a little under and before it, and as much weaker of a short piece: AssertionError: expected { x: 1, y: 8.15, z: 4.3, …(3) } to deeply equal { x: NumberCloseTo 1 (4 digits), …(5) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "4a677ccd14cc2dc9"
+  },
+  {
+   "name": "lampion zasięg w górę",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of a rod and a lantern is one for all its sides, all round: AssertionError: expected [ { x: 1.1500000000000001, …(5) } ] to deeply equal [ { x: NumberCloseTo{…}, …(5) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "b658f1d3fdc337a6"
+  },
+  {
+   "name": "witryna przed ścianą w górę",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the shop fronts is one every four metres of a wall with shops, half a metre before it and half up its ground floor: AssertionError: expected { x: 1.8, y: 4.25, z: -1.5, …(4) } to deeply equal { x: Any<Number>, …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "1792e87e13dd17d0"
+  },
+  {
+   "name": "światło od smug i szkła",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is none of the streaks, the beams, the mist, the glass, the small print and the blinking strips, nor of a lamp's bloom: AssertionError: expected [ …(2) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "ce908b2a13b858d0"
+  },
+  {
+   "name": "wiersz tekstury",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light's texture and its uniform takes each block to its place on the graphics card, and leaves the card's settings as they were: AssertionError: expected 1024 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "91d542493654fbc4"
+  },
+  {
+   "name": "dom znika bez odświeżenia",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air stop at a house that comes in between and go through where it stood: AssertionError: expected +0 to be 0.06662053056516723 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "3b903b279819fedf"
+  },
+  {
+   "name": "bliska bryła bez okien nad wejściem",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the windows of the floors over a doorway run on in the cells of a city with the neons, and in no other: AssertionError: expected [ 40, 336 ] to deeply equal [ 40, 344 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "cbb1fdd3137ad002"
+  },
+  {
+   "name": "szyld gaśnie po terenie",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light of the game's own signs is none of a sign under the street, whether the street or the sign came first: AssertionError: expected 0 to be greater than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "ebe63ae826cc286c"
+  },
+  {
+   "name": "okna nad wejściem od nowa",
+   "file": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the windows of the floors over a doorway run on past it from the wall's start, near, and the shops beside it stay as they are: AssertionError: expected +0 to be close to 6.2, received difference is 6.2, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "acab03c08383a30f"
+  },
+  {
+   "name": "śliwka czerwień w górę",
+   "file": "packages/engine/src/npr/dusk-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/dusk-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dusk-look.test.ts > the sky and the neon is plummer over the roofs by half, for an eye from 12 to 24 m high: AssertionError: expected [ +0, +0, 0.7500000000000001, …(2) ] to deeply equal [ NumberCloseTo 0 (3 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "c74bf529cfe728c8"
+  },
+  {
+   "name": "dachy do w górę",
+   "file": "packages/engine/src/npr/dusk-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/dusk-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/dusk-look.test.ts > the sky and the neon is plummer over the roofs by half, for an eye from 12 to 24 m high: AssertionError: expected [ +0, +0, 0.013999999999999997, …(2) ] to deeply equal [ NumberCloseTo 0 (3 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/dusk-look.test.ts"
+   ],
+   "key": "8ae34d25826ac29f"
+  },
+  {
+   "name": "NO_SOLID ×0,5",
+   "file": "packages/engine/src/npr/neon-field.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 81,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/neon-look.test.ts",
+    "packages/engine/test/neon-field.test.ts",
+    "packages/engine/test/neon-sources.test.ts",
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "6e895babbd3e022c",
+   "auto": {
+    "constant": "NO_SOLID",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

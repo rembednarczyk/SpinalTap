@@ -109,13 +109,13 @@ add('tylko z bliska',S,'near >= NEAR_ONLY.kind ? near - NEAR_ONLY.kind : near','
 X=N+'toon-neon.ts'
 both('wejście światła',X,'const RISE = ','0.4',';',WIRE)
 add('od nowa po skoku',X,'at.w = 0;',';',WIRE); add('wiersz tekstury',X,'gl.pixelStorei(gl.UNPACK_ROW_LENGTH, field.cells);','',WIRE); add('warstwa tekstury',X,'gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, field.high);','',WIRE); add('miejsce bloku w tekstach',X,'4 * (cz * high * cells + cx)','4 * (cz * high * cells)',WIRE); add('ustawienia karty po bloku',X,'gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);','',WIRE)
-C=M+'map-city.ts'
-both('ms na klatkę',C,'const NEON_SLICE = ','3',';',WIRE)
+C=M+'map-city.ts'; CN=M+'city-neon.ts'
+both('ms na klatkę',CN,'const NEON_SLICE = ','3',';',WIRE)
 add('domy nie zasłaniają',C,'deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);','',WIRE)
-add('nowy dom bez odświeżenia',C,'if (view.kind === "building") this.deps.materials.neon.field?.touch(bounds.minX, bounds.minZ, bounds.maxX, bounds.maxZ);','',WIRE)
-add('dom znika bez odświeżenia',C,'if (b) this.deps.materials.neon.field?.touch(b.bounds.minX, b.bounds.minZ, b.bounds.maxX, b.bounds.maxZ);','',WIRE)
-add('światło przed komórkami',C,'if (this.queue.pending > this.queue.later) return;','',WIRE); add('gracz czeka na światło',C,'this.queue.later - this.neonWaiting;','this.queue.later;',WIRE); add('miasto gotowe bez światła',C,' + this.neonWaiting;',';',WIRE)
-add('siatka bez wysokości ulicy',C,'this.entries.heightAt(eye.x, eye.z) ?? 0, this.stepped','0, this.stepped',WIRE); add('całość przy krokach',C,'this.stepped ? Infinity : NEON_SLICE','NEON_SLICE',WIRE)
+add('nowy dom bez odświeżenia',C,'if (view.kind === "building") this.deps.materials.neon.touch(bounds);','',WIRE)
+add('dom znika bez odświeżenia',C,'if (b) this.deps.materials.neon.touch(b.bounds);','',WIRE)
+add('światło przed komórkami',C,'if (this.queue.pending <= this.queue.later) lightCity','lightCity',WIRE); add('gracz czeka na światło',C,'this.queue.later - this.deps.materials.neon.waiting;','this.queue.later;',WIRE); add('miasto gotowe bez światła',C,' + this.deps.materials.neon.waiting;',';',WIRE)
+add('siatka bez wysokości ulicy',CN,'entries.heightAt(eye.x, eye.z) ?? 0, whole','0, whole',WIRE); add('całość przy krokach',CN,'whole ? Infinity : NEON_SLICE','NEON_SLICE',WIRE)
 B=M+'cell-builder.ts'
 add('komórka bez świateł',B,'    this.giveNeon(cell, signs);\n','',WIRE); add('daleka bryła bez okien nad wejściem',B,'cell.frames, facades, neons);','cell.frames, facades);',WIRE); add('bliska bryła bez okien nad wejściem',B,'cell.fronts?.built, neons);','cell.fronts?.built);',WIRE)
 add('pusta komórka świeci dalej',M+'cell-queue.ts','    this.deps.builder.forgetNeon(key);\n','',WIRE)
@@ -139,6 +139,7 @@ add('śliwka w dzień',U,'* duskNow * mix(1.0, ','* mix(1.0, ',DUSK)
 both('lampion z daleka',M+'lantern-shader.ts','even: ','0.92',',',LAMP)
 A='packages/app/src/boot-params.ts'
 add('neony poza full',A,'neons: on("neony")','neons: parts.includes("neony")',['packages/app/test/boot-params.test.ts']); add('sam parametr neony',A,'|| look.neons ? look','? look',['packages/app/test/boot-params.test.ts'])
+for k in ('-50','-297'): add(f'znak braku dachu {k}, bez różnicy',F,'const NO_SOLID = -99;',f'const NO_SOLID = {k};',FIELD,'przechodzi')
 names=[m['nazwa'] for m in muts]; dup={n for n in names if names.count(n)>1}
 if dup: sys.exit(dup)
 json.dump(dict(opis='ADR-0143 P1d-2, porcja a: światło neonów na ścianach (liczby z obu stron, siatka, źródła, podłączenie)',testy=LOOK+FIELD+SRC+WIRE,mutacje=muts),open(R+'docs/mutacje/adr0143-p1d2a.json','w'),ensure_ascii=False,indent=1)

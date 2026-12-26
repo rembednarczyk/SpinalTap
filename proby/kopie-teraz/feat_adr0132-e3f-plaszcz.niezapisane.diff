@@ -1,20 +1,29 @@
-diff --git a/tools/blender/garments/coatchains.py b/tools/blender/garments/coatchains.py
-index 4b2a55310..247fa74c1 100644
---- a/tools/blender/garments/coatchains.py
-+++ b/tools/blender/garments/coatchains.py
-@@ -11,13 +11,13 @@ from chains import HELD, rounded
- CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
- PLACES = 0, .17, .42, .71, 1  # where the chains' points hang between the belt and the hem: the first one close under the belt, where the flap folds over a raised thigh
- OVER = .05  # metres over the belt at which he holds the chains' upper point
--ROOM = .010, .022  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
-+ROOM = .013, .020  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
- AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
- BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
- SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him
- BEHIND = .10  # metres: how round the seat is
- LOOSE = {'turn': 1, 'drag': 3, 'air': 2, 'down': [.6, .6, .75, .75], 'across': .8, 'soft': .02}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
--THIN = (.015, .003), (.010, .002)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
-+THIN = (.008, -.010), (0, -.010)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
- SUNK = .012  # metres the seat presses into one who sits
- LAP = .010  # metres between the two flaps where they lap at the vent
- GRIP, FOLDS = .2, .65  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
+diff --git a/tools/blender/garments/coat.py b/tools/blender/garments/coat.py
+index 0cf8d8a0a..674ea5f64 100644
+--- a/tools/blender/garments/coat.py
++++ b/tools/blender/garments/coat.py
+@@ -18,6 +18,7 @@ CLOSE = .012  # metres the shoulders and the sleeves lie over the shirt's own cu
+ OFF = .005  # the least metres between the coat and what is worn under it
+ PAD = .008  # metres the shoulder is squared by
+ WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
++PIPED = .0035  # metres the inner side of the edge stands out before the outer one: with the drawn line it is as wide as a pixel from three metres
+ EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
+ WAVE = .009, 3, .4  # metres in and out, and how many times round a flap, its cloth falls in folds at the hem, and the share by which it stands off for them: none goes into the trousers
+ DEEP = .75  # how dark a fold is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
+@@ -275,12 +276,14 @@ def turned_in(who, name, role, p, t, n, w, thick):
+         inside = pieces.unit(np.cross(up, along))
+         for _ in range(2):
+             inside = pieces.unit(np.roll(inside, 1, 0) + 2 * inside + np.roll(inside, -1, 0))
+-        low, back = q - up * thick, q + inside * EDGE - up * thick * TURNED
++        low, back = q - up * thick - inside * PIPED, q + inside * EDGE - up * thick * TURNED
+         m = len(walk)
+         rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .2 * up), pieces.unit(-inside - .3 * up), -up])
+         tri = pieces.outward(rows, pieces.net(3, m, True), np.where((np.arange(3 * m) < 2 * m)[:, None], lean, 0))
+         parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.0, .0, .02], m)))
+-    return pieces.joined(name, parts)
++    e = pieces.joined(name, parts)
++    e.shade = (e.edge < .01).astype(float)  # as dark as the drawn line, which light beside it broke into dashes
++    return e
+ 
+ 
+ def collar(who, form, name, own, under):

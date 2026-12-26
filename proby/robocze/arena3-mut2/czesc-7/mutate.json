@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "790871d85cf20e38c99e344a2228203766df0cbe",
+ "baseline": {
+  "files": 9,
+  "tests": 131,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "bez wątku fabuły",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture: AssertionError: expected [] to deeply equal [ 'hers', 'his', 'his' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "a514c4b98164ddbb"
+  },
+  {
+   "name": "kamera punktu unosi się nad murek",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras on a spot of the arena stay there, whatever she does, and mind no wall before them: AssertionError: expected { x: -1991, y: 21.6, z: -2004 } to deeply equal { x: -1991, y: 0.95, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "e8a1198a80aa3407"
+  },
+  {
+   "name": "spóźnione wczytanie wygrywa",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand does nothing while its files load, and only the last situation asked for counts: AssertionError: expected { situation: 'auto', hour: 21, …(6) } to match object { situation: 'auto', loading: true }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "77a58c4f9c03fe86"
+  },
+  {
+   "name": "przycisk kamery stoi",
+   "file": "packages/app/src/arena/arena-panel.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > the panel plays, pauses, steps, starts anew and changes the speed and the camera, saying what is on: AssertionError: expected [ 'Z boku', 'bok' ] to deeply equal [ 'Z przodu', 'przod' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "b3ffceaa4cf1fa48"
+  },
+  {
+   "name": "STEP_DEEP ×3",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 74,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 3.4 to be close to 4.1, received difference is 0.6999999999999997, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "e724d1cf11d0747f",
+   "auto": {
+    "constant": "STEP_DEEP",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "AT_CHEST ×3",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 74,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture: AssertionError: expected [ 'his' ] to deeply equal [ 'hers', 'his', 'his' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "1dc89d1bdd3d7d68",
+   "auto": {
+    "constant": "AT_CHEST",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,185 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "790871d85cf20e38c99e344a2228203766df0cbe",
+ "baseline": {
+  "files": 9,
+  "tests": 131,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arena bez punktów osłony",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the fight from cover oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture: AssertionError: expected [ 45, 66, 81, 85, 93, 111, 138, …(5) ] to include 86"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "27980cbbe2e356eb"
+  },
+  {
+   "name": "bez auta",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > auto: she gets in, drives off, brakes to a stand and gets out beside the car: TypeError: Cannot read properties of undefined (reading 'car')"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "fda552fa9cd578c4"
+  },
+  {
+   "name": "adres nie idzie za godziną",
+   "file": "packages/app/src/arena/arena-address.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 43,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the address keeps up with the page: the situation and the hour of the moment, the rest as it was: AssertionError: expected '?arena=oslona-ranny&quality=low' to be '?arena=oslona-ranny&quality=low&godzi…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "8749724bc383cf14"
+  },
+  {
+   "name": "inna kamera bez nowego obrazu",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand the other camera shows the same moment, playing or not: AssertionError: expected { view: 'bok', …(3) } to deeply equal { view: 'przod', …(3) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/arena-play.test.ts"
+   ],
+   "key": "f141f2ddd50d437e"
+  },
+  {
+   "name": "ARENA_FOV_DEG ×3",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 74,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > a figure's size in the picture half of its height or more in a view of every situation, a third in the other, whatever the window's shape: AssertionError: expected 0.16500000000000006 to be greater than 0.48"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "71bde738e8656089",
+   "auto": {
+    "constant": "ARENA_FOV_DEG",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "LONGEST_FRAME ×3",
+   "file": "packages/app/src/arena/arena-play.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 65,
+    "failedFiles": [
+     "packages/app/test/arena-play.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-play.test.ts > a situation played by hand does not leap after a hidden tab: a frame counts for a tenth of a second at most: AssertionError: expected 24 to be 12 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-play.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "tools/zdjecia/test/podglad.test.ts",
+    "packages/sim/test/own-world-cover.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/garment-assets.test.ts"
+   ],
+   "key": "977b44fef25efec4",
+   "auto": {
+    "constant": "LONGEST_FRAME",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}
