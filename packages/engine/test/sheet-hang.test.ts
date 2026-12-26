@@ -65,7 +65,7 @@ describe("a sheet on chains", () => {
       [last, went] = [now, way];
     }
     // Without air between them the thigh threw the sheet on by 91 mm more in one picture than in the last.
-    expect(most).toBeLessThan(0.075);
+    expect(most).toBeLessThan(0.07);
   });
 
   it("lies broad on a raised thigh, hangs from it and stays there (G-2105)", () => {
