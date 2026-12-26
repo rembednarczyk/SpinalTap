@@ -53,15 +53,16 @@ describe("a sheet on chains", () => {
     expect(Math.max(...corners)).toBeGreaterThan(2.5);
   });
 
-  it("lies broad on a raised thigh and stays there (G-2105)", () => {
+  it("lies broad on a raised thigh, hangs from it and stays there (G-2105)", () => {
     const f = sheetFigure();
     for (const seconds of [1, 3]) {
       kneel(f, seconds);
       const p = f.points();
-      // It slid off into a strip 9 cm wide between the legs, its end over the raised thigh 4 cm from the middle.
-      expect(p[RIGHT]!.x - p[LEFT]!.x).toBeGreaterThan(0.2);
-      expect(p[RIGHT]!.x - p[LEFT]!.x).toBeLessThan(0.27);
-      expect(p[LEFT]!.x).toBeLessThan(-0.11);
+      const wide = p[RIGHT]!.x - p[LEFT]!.x;
+      // On the game's own kneel the simulated cloth's hem is 12 to 16 cm wide; it slid off into a strip of 9 here, and drawn as hard as in a turn it stood out 23 wide like a board.
+      expect(wide).toBeGreaterThan(0.14);
+      expect(wide).toBeLessThan(0.2);
+      expect(p[LEFT]!.x).toBeLessThan(-0.07);
     }
   });
 

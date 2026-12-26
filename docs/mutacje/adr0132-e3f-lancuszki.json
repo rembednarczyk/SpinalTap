@@ -502,7 +502,7 @@
     {
       "nazwa": "tkanina nie ciągnięta w bok",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "      this.spread(still, (SPREAD * h) / STEP);\n",
+      "tekst": "      this.spread(still, ((SPREAD * h) / STEP) * (1 - LAP * legs.raised * legs.raised));\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
@@ -637,6 +637,41 @@
       "plik": "packages/engine/src/renderer/sheet-skin.ts",
       "tekst": "r < this.rows; r++) out.push",
       "zamiana": "r < this.rows; r += 2) out.push",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAP w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LAP = 0.85;",
+      "zamiana": "const LAP = 0.425;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAP w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LAP = 0.85;",
+      "zamiana": "const LAP = 2.55;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podniesienie uda niezerowane w kroku",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "    this.raised = 0;\n    this.spec.legs",
+      "zamiana": "    this.spec.legs",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podniesienie tylko ostatniego uda",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "this.raised = Math.max(this.raised, bend);",
+      "zamiana": "this.raised = bend;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "podniesienie liczone też z goleni",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "if (over === this.numbers[0]![1]) this.raised",
+      "zamiana": "this.raised",
       "oczekiwanie": "pada"
     }
   ]

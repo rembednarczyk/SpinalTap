@@ -28,8 +28,9 @@ const DRAG = 6.3;
 const GRAVITY = 9.81;
 /** How much of the push of a leg is not the cloth's own speed after it: with none a running thigh threw the sheet up before it. */
 const SOAK = 0.6;
-/** The share of its way sideways to the still sheet's place that the cloth goes in a step of `STEP`. */
+/** The share of its way sideways to the still sheet's place that the cloth goes in a step of `STEP`, and how much of it a thigh raised square to the hips takes off. */
 const SPREAD = 0.35;
+const LAP = 0.85;
 /** A way in one step of `STEP` (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
 const STILL = 0.001;
 
@@ -206,7 +207,7 @@ export class SheetNet {
       way.at(s / steps, dt, bones, points, this.rows * 3);
       legs.place();
       this.skin.lay(points);
-      this.spread(still, (SPREAD * h) / STEP);
+      this.spread(still, ((SPREAD * h) / STEP) * (1 - LAP * legs.raised * legs.raised));
       for (let pass = 0; pass < PASSES; pass++) {
         this.pullAcross(pass % 2 === 0);
         this.pullAlong();
@@ -278,7 +279,8 @@ export class SheetNet {
 
   /**
    * Draws the cloth sideways to where the still sheet has it, without giving it speed. Its own friction alone does not hold it: it slid off a raised thigh within
-   * a second and hung in a strip between the legs, and in a turn its edge stayed behind the thigh.
+   * a second and hung in a strip between the legs, and in a turn its edge stayed behind the thigh. Over a raised thigh it goes more gently: drawn as hard as in
+   * a turn, its free side stood out in the air like a board.
    */
   private spread(still: ArrayLike<number>, by: number): void {
     const { points, before, legs, rows } = this;
