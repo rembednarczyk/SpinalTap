@@ -56,9 +56,9 @@ describe("the measurement's panel", () => {
 });
 
 describe("the text of `?koszt=panel`", () => {
-  const frame: Omit<FrameRecord, "at"> = { ms: 468, cpu: 21, turn: 21, step: 2, draw: 5, work: CITY_WORK, programs: 2, names: ["facade"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 };
+  const frame: Omit<FrameRecord, "at"> = { ms: 468, cpu: 21, turn: 21, step: 2, draw: 5, work: CITY_WORK, idle: 0, refused: 0, gap: 468, programs: 2, names: ["facade"], buffers: 12, bufferBytes: 3.5 * 1024 * 1024, textures: 1 };
   const long: LongFrame[] = Array.from({ length: LONG_KEPT }, (_, i) => ({ tag: "baza", second: 40 + i, frame }));
-  const window: CostWindow = { variant: "base", mean: 16.8, cpu: 9, step: 2, draw: 5, work: CITY_WORK, pace: null, p95: 40, count: 500, gpu: null, period: 16.67, limit: 16.67, calls: 479, triangles: 5_343_000, image: "1833x616" };
+  const window: CostWindow = { variant: "base", mean: 16.8, cpu: 9, step: 2, draw: 5, work: CITY_WORK, pace: null, p95: 40, count: 500, gpu: null, period: 16.67, limit: 16.67, floor: 16.67, beats: null, refused: 0, idle: 0, calls: 479, triangles: 5_343_000, image: "1833x616" };
 
   it("has the newest hitches first, only as many as leave the game to be seen", () => {
     const rows = manualText(window, { count: 11, long }, t).split("\n");

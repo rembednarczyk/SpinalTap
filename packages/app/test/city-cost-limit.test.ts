@@ -11,7 +11,8 @@ import { REST_GAPS, SAME, periodOf, restPeriod, sameRefresh } from "../src/scree
 /** `?koszt=` on a phone: a window at the screen's or the processor's limit no longer shows the graphics card's cost, and says so. */
 
 const HZ60 = 1000 / 60;
-const frame = (at: number, ms: number, turn = 9): FrameRecord => ({ at, ms, cpu: turn, turn, step: 2, draw: 5, work: NO_WORK, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
+/** `turn`: the longest since the drawn frame before began; `gap`: from its beat to this one's. */
+const frame = (at: number, ms: number, turn = 9, gap = ms): FrameRecord => ({ at, ms, cpu: turn, turn, step: 2, draw: 5, work: NO_WORK, idle: 0, refused: 0, gap, programs: 0, names: [], buffers: 0, bufferBytes: 0, textures: 0 });
 
 /** 15 s of a phone: the page turns with the screen, the processor takes `cpu` and the card `gpu` a frame (each ±20%), two frames in flight as in `GpuPacer`. `rests`: the browser itself gives no turn while the card is behind, and the period is known from the rest. */
 const phone = (hz: number, cpu: number, gpu: number, rests = false) => {
@@ -20,6 +21,7 @@ const phone = (hz: number, cpu: number, gpu: number, rests = false) => {
   const about = (ms: number) => ms * (0.8 + 0.4 * ((seed = (seed * 16807) % 2147483647) / 2147483647));
   const inFlight: number[] = [];
   let [busy, card, last] = [0, 0, 0];
+  let before = { at: 0, turn: 0 };
   for (let at = 0; at < 15_000; at += 1000 / hz) {
     if (at < busy) continue;
     while (inFlight.length > 0 && inFlight[0]! <= at) inFlight.shift();
@@ -30,7 +32,8 @@ const phone = (hz: number, cpu: number, gpu: number, rests = false) => {
     busy = at + turn;
     card = Math.max(card, busy) + about(gpu);
     inFlight.push(card);
-    m.add(frame(busy, busy - last, turn), null);
+    m.add(frame(busy, busy - last, before.turn, at - before.at), null);
+    before = { at, turn };
     last = busy;
   }
   return m.sample();
@@ -49,7 +52,7 @@ describe("a window at the limit", () => {
 
   it("tells the screen's period and what the limit is", () => {
     const [screen, processor] = [phone(60, 9, 12), phone(60, 20, 12)];
-    expect([screen.period, screen.limit, processor.limit].map((v) => v!.toFixed(1))).toEqual(["16.7", "16.7", "33.3"]);
+    expect([screen.period, screen.limit, processor.limit].map((v) => v!.toFixed(1))).toEqual(["16.7", "16.7", "32.0"]);
     expect(phone(120, 9, 28).period!.toFixed(1)).toBe("8.3");
   });
 
@@ -68,6 +71,10 @@ describe("a window at the limit", () => {
 
   it("takes a turn that ends a tenth before the beat for one that misses it", () => {
     expect([window(20, 8.9), window(20, 9.1)]).toEqual([null, 20]);
+  });
+
+  it("but not where the frame made that beat: the limit is never longer than the frame", () => {
+    expect([window(10, 9.9), window(10.9, 19), window(20, 19)]).toEqual([10, 10, 20]);
   });
 
   it("counts neither hitches nor a window without a frame", () => {
@@ -149,6 +156,7 @@ describe("a screen that changes its refresh rate", () => {
     let [at, seed, busy, card, last, ticked] = [0, 7, 0, 0, 0, -Infinity];
     vi.spyOn(performance, "now").mockImplementation(() => at);
     const about = (ms: number) => ms * (0.8 + 0.4 * ((seed = (seed * 16807) % 2147483647) / 2147483647));
+    let before = { at: 0, turn: 0 };
     const loops = [() => {}];
     const engine = { activeRenderLoops: loops, stopRenderLoop: () => void loops.splice(0), runRenderLoop: (run: () => void) => void loops.push(run) };
     const next: ((at: number) => void)[] = [];
@@ -176,7 +184,8 @@ describe("a screen that changes its refresh rate", () => {
       busy = at + took;
       card = Math.max(card, busy) + about(CARD[run.variant]!);
       inFlight.push(card);
-      meter.add(frame(busy, busy - last, took), null);
+      meter.add(frame(busy, busy - last, before.turn, at - before.at), null);
+      before = { at, turn: took };
       last = busy;
     }
     return { windows, rows: costRows(windows, t), took: at };
@@ -200,21 +209,21 @@ describe("a screen that changes its refresh rate", () => {
     const heavy = await trial(PARTS, down, 18);
     expect(heavy.rows).toEqual([
       "baza: 26.6",
-      `bez kreski i bufora geometrii: 28.2 ${APART}, odświeżanie 60 Hz, przy granicy 31.9`,
-      `bez cienia: 28.3 ${APART}, odświeżanie 60 Hz, przy granicy 32.1`,
-      "baza: 30.0, odświeżanie 60 Hz, przy granicy 31.7",
+      `bez kreski i bufora geometrii: 28.2 ${APART}, odświeżanie 60 Hz, przy granicy 28.2`,
+      `bez cienia: 28.3 ${APART}, odświeżanie 60 Hz, przy granicy 28.3`,
+      "baza: 30.0, odświeżanie 60 Hz, przy granicy 29.3",
     ]);
     const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
     expect(line[0]).toContain("odświeżanie 8.3 ms (120 Hz)");
-    expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), wywołania 479, trójkąty 5343k, klatek 930`);
+    expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), odświeżenia 100/0/0%, klatek 930`);
   });
 
   it("rises to 120 Hz: the first base says it was measured on another", async () => {
     expect((await trial(PARTS, up, 6)).rows).toEqual(["baza: 26.2, odświeżanie 60 Hz", `bez kreski i bufora geometrii: 14.1 ${APART}`, `bez cienia: 11.0 ${APART}`, "baza: 26.0"]);
     expect((await trial(PARTS, up, 18)).rows).toEqual([
-      "baza: 30.1, odświeżanie 60 Hz, przy granicy 31.5",
-      `bez kreski i bufora geometrii: 22.3 ${APART}, przy granicy 23.4`,
-      `bez cienia: 22.4 ${APART}, przy granicy 23.3`,
+      "baza: 30.1, odświeżanie 60 Hz, przy granicy 29.4",
+      `bez kreski i bufora geometrii: 22.3 ${APART}, przy granicy 22.3`,
+      `bez cienia: 22.4 ${APART}, przy granicy 22.4`,
       "baza: 26.4",
     ]);
   });

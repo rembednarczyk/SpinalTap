@@ -102,7 +102,7 @@ describe("a frame's cost", () => {
     const cost = new FrameCost({
       engine: { onBeginFrameObservable: begin, onEndFrameObservable: end } as unknown as FrameCostDeps["engine"],
       scene: { onBeforeRenderObservable: before, onAfterRenderObservable: after } as unknown as FrameCostDeps["scene"],
-      gl, clock: () => now, after: (run) => ((now += late.ms), run()), onFrame: (f) => frames.push(f), onGpu: () => {},
+      gl, clock: () => now, beat: () => Math.floor(now / 16) * 16, after: (run) => ((now += late.ms), run()), onFrame: (f) => frames.push(f), onGpu: () => {},
     });
     /** One turn of the page `at`: a step of 2 ms, 1 ms (and `more`) of the rest and, when it draws, 4 ms of drawing. */
     const turn = (at: number, draws = true, more = 0) => {
@@ -147,15 +147,28 @@ describe("a frame's cost", () => {
     expect(frames).toMatchObject([{ ms: 32, cpu: 10, turn: 7, step: 4, draw: 4 }]);
   });
 
-  it("tells the longest turn of each frame anew", () => {
-    const { frames, turn } = loop();
+  it("tells what those turns took, how often the pacer held the frame back, and how many beats of the screen it stood", () => {
+    const { frames, turn, cost } = loop();
     turn(0);
+    turn(18, false);
+    cost.refuse();
+    turn(32, false, 1);
+    cost.refuse();
+    turn(50);
+    turn(64);
+    expect(frames.map((f) => [f.cpu, f.idle, f.refused, f.gap])).toEqual([[14, 7, 2, 48], [7, 0, 0, 16]]);
+  });
+
+  it("tells the longest turn since the frame before began, its own among them: this one's makes the next one late", () => {
+    const { frames, turn } = loop();
+    turn(0, true, 1);
     turn(16, false, 9);
     turn(32, false);
     expect(frames).toEqual([]);
-    turn(48);
-    turn(64);
-    expect(frames.map((f) => [f.cpu, f.turn])).toEqual([[22, 12], [7, 7]]);
+    turn(48, true, 20);
+    turn(80);
+    turn(96);
+    expect(frames.map((f) => [f.cpu, f.turn, f.gap])).toEqual([[42, 12, 48], [7, 27, 32], [7, 7, 16]]);
   });
 
   it("counts no frame for the time the page was out of sight", () => {
@@ -211,7 +224,8 @@ describe("a frame's cost", () => {
       const { frames, work, spend, late, cost, g } = watched();
       late.ms = 0.9;
       work(30, () => (cost.step(() => spend(2.3)), g.poses(), spend(0.6), expect(g.done).toBe(true)), () => (spend(1.5), g.shadow(), spend(2.5)));
-      const { work: of, cpu, turn, step, draw } = frames[0]!;
+      work(60, () => {}, () => {});
+      const [{ work: of, cpu, step, draw }, { turn }] = frames as [FrameRecord, FrameRecord];
       const rounded = Object.fromEntries(Object.entries(of).map(([part, ms]) => [part, Math.round(ms * 1000) / 1000]));
       expect(rounded).toEqual({ step: 2.3, shadow: 3.5, buffer: 0, image: 4, effects: 0, poses: 1.3, springs: 1.4, drones: 0, cars: 0, tiles: 0, hud: 0.9, ask: 0.3, other: 0.6 });
       // From the turn's start to the HUD's end, on the clock: 14.3 ms.
