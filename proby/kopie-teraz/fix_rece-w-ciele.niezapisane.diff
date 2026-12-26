@@ -1,0 +1,78 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 279fe0a0c..fe245a586 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -70,6 +70,8 @@ interface Shown {
+   readonly hung: [number, number];
+   /** How far out from the upper arm each forearm was turned back from (radians). */
+   readonly flare: [number, number];
++  /** How far each hand rests on its thigh, eased (`RESTS`). */
++  readonly rests: [number, number];
+   /** How far off the middle of its thigh a hand resting on it is held (the rig's metres). */
+   readonly lift: [number, number];
+   /** How far down its thigh it is (the rig's metres). */
+@@ -294,6 +296,8 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
+ const LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 } as const;
+ /** It goes down the thigh and back up it so fast (m a second), as the body bends over it. */
+ const SLIDE = 1;
++/** How fast a hand goes to its thigh and off it at most (per second): a blow lets it go within a frame. */
++const RESTS = +(process.env.K_R ?? 6);
+ /** The spots of a forearm's lower end, and how far up off the thigh what pushes them out has to point. */
+ const [LOWER, UPWARD] = [2, 0.6];
+ 
+@@ -358,12 +362,13 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+   const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
+   const still = Math.max(0, 1 - speed / STANDING);
+   let shown = states.get(rig);
+-  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
++  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
+   shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
+   for (const side of [0, 1] as const) {
+     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
+     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+-    const rests = rig.resting.hands[side] * shown.free[side];
++    shown.rests[side] = follow(shown.rests[side], rig.resting.hands[side], dt * RESTS, dt * RESTS);
++    const rests = shown.rests[side] * shown.free[side];
+     const free = shown.free[side] - rests;
+     const hung = hangArm(s, shown, free, speed, dt);
+     clearArm(s, shown, free, hung, dt);
+diff --git a/packages/engine/src/renderer/character-activities.ts b/packages/engine/src/renderer/character-activities.ts
+index 26fe430c0..be7fc4acb 100644
+--- a/packages/engine/src/renderer/character-activities.ts
++++ b/packages/engine/src/renderer/character-activities.ts
+@@ -9,7 +9,7 @@ import { poseWake } from "./clips/wake-clip";
+ import { leaveBag } from "./carried-load";
+ import type { CharacterRig } from "./character-rig";
+ import { closeHand } from "./finger-pose";
+-import { LAP, restHands } from "./hands-on-thighs";
++import { seatHands } from "./hands-on-thighs";
+ import type { HumanoidRetarget } from "./model-rig";
+ 
+ const smoothstep = (t: number): number => t * t * (3 - 2 * t);
+@@ -165,7 +165,7 @@ export class CharacterActivities {
+     if (showing) holdThings(rig, b, w);
+     // Off the lap before the thighs drop from under the hands.
+     const seat = showing ? w * w * seatedShare(b) : 0;
+-    if (seat > 0) restHands(rig, [seat, seat], LAP);
++    if (seat > 0) seatHands(rig, seat);
+     rig.doing = showing ? doingOf(d.blend) : [];
+     if (!showing && arms <= 0) {
+       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.
+diff --git a/packages/engine/src/renderer/hands-on-thighs.ts b/packages/engine/src/renderer/hands-on-thighs.ts
+index 5d0041b0a..1211423a2 100644
+--- a/packages/engine/src/renderer/hands-on-thighs.ts
++++ b/packages/engine/src/renderer/hands-on-thighs.ts
+@@ -31,6 +31,13 @@ export const restHands = ({ resting }: CharacterRig, hands: readonly [number, nu
+   [resting.hands[0], resting.hands[1], resting.far] = [hands[0], hands[1], far];
+ };
+ 
++/** Has them rest in the lap, `w` of the way from where they rest already: one hurt sits down with the hands on the knees. */
++export const seatHands = (rig: CharacterRig, w: number): void => {
++  const { hands, far } = rig.resting;
++  const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];
++  restHands(rig, [left, right], hands[0] + hands[1] > 0 ? far + (LAP - far) * w : LAP);
++};
++
+ const turnOf = (n: TransformNode): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
+ 
+ /** Where a hand on its thigh is, in the body's frame. */
