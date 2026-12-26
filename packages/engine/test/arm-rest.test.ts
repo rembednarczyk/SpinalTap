@@ -87,8 +87,9 @@ describe("hurt, standing, the whole of its clip", () => {
   // The hands let go of the knees within a frame, 20 to 24 cm sitting down and 32 to 35 at a blow; on main 14 and 31.
   it.each(["tetsu", "kurosawa"])("%s: the hands go from the knees to the lap, and off them at a blow, in one move", async (who) => {
     const d = await scene.dressed(who);
+    scene.go(d, {}, 40);
     scene.go(d, HURT, 60);
-    const down = scene.watch(d, { ...HURT, activity: "sit" }, 40, 2);
+    const down = scene.watch(d, { ...HURT, activity: "sit" }, 40, 1);
     for (const side of [0, 1] as const) {
       expect(down.jump[side]).toBeLessThan(0.13);
       expect(down.hand[side], down.into[side]).toBeLessThan(HAND);
