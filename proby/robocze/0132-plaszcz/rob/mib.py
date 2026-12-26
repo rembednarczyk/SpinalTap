@@ -34,4 +34,4 @@ def one(a):
 if __name__=='__main__':
     ile=int(sys.argv[1])
     with Pool(2) as p:
-        for r in p.imap(one,[(f,c,ile) for f in sys.argv[2:] for c in ('siad','kucanie')]): print(r,flush=True)
+        for r in p.imap(one,[(f,c,ile) for f in sys.argv[2:] for c in os.environ.get('KLIP','stanie,chód,bieg,zwrot,siad,kucanie').split(',')]): print(r,flush=True)

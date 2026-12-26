@@ -1,150 +1,112 @@
-diff --git a/packages/engine/src/renderer/sheet-chains.ts b/packages/engine/src/renderer/sheet-chains.ts
-index badeafe4a..ca558d0d4 100644
---- a/packages/engine/src/renderer/sheet-chains.ts
-+++ b/packages/engine/src/renderer/sheet-chains.ts
-@@ -135,6 +135,7 @@ export class SheetChains {
-   /** 0 the still sheet, 1 the moving one. */
-   private share = 0;
-   private near = false;
-+  private readonly lag: number;
+diff --git a/tools/blender/garments/coat.py b/tools/blender/garments/coat.py
+index 7671e2cfc..390a83df6 100644
+--- a/tools/blender/garments/coat.py
++++ b/tools/blender/garments/coat.py
+@@ -19,7 +19,9 @@ OFF = .005  # the least metres between the coat and what is worn under it
+ PAD = .008  # metres the shoulder is squared by
+ WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
+ EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
+-WAVE = .005, 3  # metres in and out, and how many times round a flap, its cloth waves at the hem: as Blender's wool falls
++WAVE = .009, 3, .4  # metres in and out, and how many times round a flap, its cloth falls in folds at the hem, and the share by which it stands off for them: none goes into the trousers
++DEEP = .75  # how dark a fold is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
++CUFF = {'szerokosc_mm': 28, 'grubosc_mm': 2, 'podwiniecie_mm': 25}, 14, (.10, .02)  # the sleeve's band, its sides, and metres from its end over which the sleeve grows round
+ LAPS_FROM = .10  # metres under the belt from which on the two flaps lap whole
+ UNDER = .014  # metres his left flap runs before the right one where they lap
+ STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
+@@ -33,9 +35,10 @@ def coat(who, card, build, worn):
+     k = {**k, 'luz_mm': entry['przod_L'][1]['luz_mm']}
+     form = Form(who, k, worn)
+     out, t, w, arm = top(who, k, worn, form)
++    round_ends(who, out, arm, t)
+     p, t, w = with_flaps(who, form, out, t, w)
+     n = placed(p, t)
+-    made, mid = {}, p[t].mean(1)
++    made, cuffs, mid = {}, {}, p[t].mean(1)
+     flap = w[t][:, :, -1].all(1) & (mid[:, 1] < form.belt)
+     side = np.where(np.where(flap, w[t][:, :, -1].sum(1), mid[:, 0]) < 0, 'L', 'R')  # where the flaps lap each runs past the middle
+     sleeve = arm[t].min(1) >= 0 if len(arm) == len(p) else np.concatenate([arm, np.full(len(p) - len(arm), -1.0)])[t].mean(1) > 0
+@@ -45,17 +48,53 @@ def coat(who, card, build, worn):
+             continue
+         kind, s = name.split('_')
+         mask = (side == s) & (sleeve if kind == 'rekaw' else ~sleeve & (front if kind == 'przod' else ~front))
+-        made[name] = cut_out(name, own['rola'], p, n, w, t, mask)
++        e = made[name] = cut_out(name, own['rola'], p, n, w, t, mask)
++        on = e.w[:, -1] != 0
++        e.shade[on] = DEEP * np.clip(-folds(e.w[on, -FLAP], e.w[on, 1 - FLAP]) / WAVE[0], 0, 1) ** 1.5
++        if kind == 'rekaw':
++            e = made[name] = pieces.rounded(e, CUFF[1])
++            cuffs['mankiet_' + s] = pieces.cuff('mankiet_' + s, own['rola'], e, sleeve_way(who, -1 if s == 'L' else 1), CUFF[0])
+     made['brzeg'] = turned_in(who, 'brzeg', entry['przod_L'][1]['rola'], p, t, n, w, thick)
+     if 'kolnierz' in entry:
+         own = entry['kolnierz'][1]
+         made['kolnierz'] = collar(who, form, 'kolnierz', own, [made[x] for x in made if x.startswith(('przod', 'plecy', 'rekaw'))])
++    made.update(cuffs)
+     for e in made.values():
+         e.w, e.flap = e.w[:, :-FLAP], e.w[:, -FLAP:]
+         e.form = form
+     return made
  
-   private constructor(
-     private readonly root: TransformNode,
-@@ -147,6 +148,7 @@ export class SheetChains {
-     this.hold = spec.hold.flat().map((parts) => parts.map((p) => ({ bone: bone(p.bone), share: p.share, at: p.at })));
-     const legs = spec.legs.map((l) => [bone(l.bone), bone(l.over)] as const);
-     this.joints = spec.joints.map((chain) => chain.map((n) => named.get(n)!));
-+    this.lag = spec.loose?.turn ?? TURN_LAG;
-     this.net = new SheetNet(spec, legs, this.skeleton.size);
-     this.rest = Float64Array.from(spec.rest.flat(2));
-     this.still = new Float64Array(this.rest.length);
-@@ -207,7 +209,7 @@ export class SheetChains {
-   private goOn(dt: number): void {
-     this.since.add(dt, this.scratch);
-     this.net.back();
--    this.advance(this.since.seconds, TURN_LAG);
-+    this.advance(this.since.seconds, this.lag);
-     if (this.since.seconds < GATHER) return;
-     this.net.stay();
-     this.stay(this.since.seconds);
-diff --git a/packages/engine/src/renderer/sheet-file.ts b/packages/engine/src/renderer/sheet-file.ts
-index 78146e47b..9ee406e30 100644
---- a/packages/engine/src/renderer/sheet-file.ts
-+++ b/packages/engine/src/renderer/sheet-file.ts
-@@ -25,6 +25,17 @@ export interface SheetLeg extends SheetCone {
-   readonly bent: SheetCone;
- }
  
-+/** How a sheet that hangs from the belt all round moves: a coat's flap (`coatchains.py`). */
-+export interface SheetLoose {
-+  /** The share of the figure's own turn the sheet stays behind: 1 as cloth in still air. */
-+  readonly turn: number;
-+  /** Speed lost in a second (1/s). */
-+  readonly drag: number;
-+  /** How near a point comes to the one two below it, row by row from the belt, and to the one two chains on: shares of their distance at rest. */
-+  readonly down: readonly number[];
-+  readonly across: number;
-+}
++def sleeve_way(who, side):
++    """The way down a forearm."""
++    return pieces.unit((who.s.at['Hand'] - who.s.at['LowerArm']) * [side * np.sign(who.s.at['Hand'][0]), 1, 1])
 +
- export interface SheetSpec {
-   /** Node names, chain by chain, from the belt to the last joint; neither the point over the belt nor the hem's has a node. */
-   readonly joints: readonly (readonly string[])[];
-@@ -43,6 +54,8 @@ export interface SheetSpec {
-   readonly grip: number;
-   /** How near two neighbours come at most, a share of their distance at rest: the cloth folds no tighter. */
-   readonly fold: number;
-+  /** A sheet that hangs free, as a coat's flap (an apron leaves them out): */
-+  readonly loose?: SheetLoose;
- }
- 
- type Json = Record<string, unknown>;
-@@ -69,6 +82,11 @@ const rowsOf =
- /** Points of a chain the figure holds: the one over the belt and the one at it. */
- export const HELD = 2;
- 
-+const isLoose = (v: unknown): v is SheetLoose => {
-+  const l = v as SheetLoose;
-+  return !!l && [l.turn, l.drag, l.across].every(Number.isFinite) && listOf(l.down, (x): x is number => Number.isFinite(x));
-+};
 +
- const isSheet = (v: unknown): v is SheetSpec => {
-   const s = v as SheetSpec;
-   const rows = s?.rest?.[0]?.length ?? 0;
-@@ -81,7 +99,8 @@ const isSheet = (v: unknown): v is SheetSpec => {
-     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
-     listOf(s.legs, isLeg) &&
-     listOf(s.copies, (c): c is [string, string] => Array.isArray(c) && c.length === 2 && c.every(isText)) &&
--    [s.room, s.grip, s.fold].every(Number.isFinite)
-+    [s.room, s.grip, s.fold].every(Number.isFinite) &&
-+    (s.loose === undefined || isLoose(s.loose))
-   );
- };
++def round_ends(who, p, arm, t):
++    """Makes the sleeves' ends round and cut square, in place: the skin they are cut from has a dozen uneven sides there."""
++    for walk in loops(t):
++        if np.abs(p[walk, 0]).min() < abs(who.s.at['LowerArm'][0]):
++            continue
++        side = np.sign(p[walk[0], 0])
++        way, core = sleeve_way(who, side), p[walk].mean(0)
++        own = np.flatnonzero((arm > .5) & (p[:, 0] * side > 0))
++        off = p[own] - core
++        far = off @ way
++        out = off - far[:, None] * way
++        wide = np.linalg.norm(out, axis=1)
++        end = np.isin(own, walk)
++        k = np.where(end, 1, ss(-CUFF[2][0], -CUFF[2][1], far))
++        radius = np.linalg.norm(p[walk] - core - ((p[walk] - core) @ way)[:, None] * way, axis=1)
++        near = wide + k * (np.percentile(radius, 60) - wide)
++        far = np.where(end, 0, np.minimum(far, -.004 * k))
++        p[own] = np.where((k > 0)[:, None], core + far[:, None] * way + out * (near / np.maximum(wide, 1e-9))[:, None], p[own])
++
++
++def folds(s, r):
++    """How far out of its even round a flap falls at the shares `s` from its front edge and `r` below the belt, in metres."""
++    return WAVE[0] * np.sin(2 * np.pi * (WAVE[1] * s + .08 * np.sin(2 * np.pi * s))) * ss(.06, .75, r)
++
++
+ class Form:
+     """The outline the coat hangs in below the armpits, its lengths and its front edges."""
  
-diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
-index a01329aa7..8cc2f0805 100644
---- a/packages/engine/src/renderer/sheet-net.ts
-+++ b/packages/engine/src/renderer/sheet-net.ts
-@@ -107,12 +107,13 @@ export class SheetNet {
-   private readonly stayed: Float64Array;
-   /** Seconds the last step took: in slowed time the points go on at their speed, not by the same way. */
-   private took = STEP;
-+  private readonly drag: number;
-   /** `SOFT` for the step that runs. */
-   private soft = SOFT;
- 
-   /** `legBones`: the numbers of each leg's bone, and of the one it hangs on, in the `Way`. */
-   constructor(
--    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold">,
-+    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold" | "loose">,
-     legBones: readonly (readonly [own: number, over: number])[],
-     bones: number,
-   ) {
-@@ -124,6 +125,7 @@ export class SheetNet {
-     this.stayed = new Float64Array(this.rest.length * 2 + 1);
-     this.legs = new SheetLegs(spec, legBones, bones);
-     this.skin = new SheetSkin(spec);
-+    this.drag = spec.loose?.drag ?? DRAG;
-     this.along = new Float64Array(this.chains * this.rows);
-     const at = (c: number, r: number): number => (c * this.rows + r) * 3;
-     const thread = (a: number, b: number, fold = spec.fold): void => {
-@@ -139,7 +141,9 @@ export class SheetNet {
-         thread(at(c, r + 1), at(c + 1, r));
-       }
-     // Over one point to the next: the cloth folds no tighter along the chain either, nor over its belt.
--    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2), DOWN);
-+    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2), spec.loose?.down[r] ?? DOWN);
-+    // A free edge would roll up: over one chain to the next the cloth folds no tighter than it is stiff.
-+    if (spec.loose) for (let c = 0; c + 2 < this.chains; c++) for (let r = HELD; r < this.rows; r++) thread(at(c, r), at(c + 2, r), spec.loose.across);
-   }
- 
-   /** Lays the points where the still sheet has them, at rest. */
-@@ -194,7 +198,7 @@ export class SheetNet {
-       if (s > 1) was.set(bones);
-       else way.at(0, dt, was, points, side);
-       if (behind > 0) this.lag(turn, behind / steps);
--      const keep = (Math.exp(-DRAG * h) * h) / this.took;
-+      const keep = (Math.exp(-this.drag * h) * h) / this.took;
-       this.took = h;
-       this.soft = (SOFT * h) / STEP;
-       for (let i = 0; i < points.length; i++) {
-diff --git a/tools/blender/garments/coatchains.py b/tools/blender/garments/coatchains.py
-index 906c2c7a4..6a6f986a0 100644
---- a/tools/blender/garments/coatchains.py
-+++ b/tools/blender/garments/coatchains.py
-@@ -15,6 +15,7 @@ ROOM = .010, .022  # metres from the trousers to the middle line of his left and
- AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
- BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
- BEHIND = .10  # metres: how round the seat is
-+LOOSE = {'turn': 1, 'drag': 4, 'down': [.6, .6, .9, .92], 'across': .8}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
- GRIP, FOLDS = .2, .86  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
+@@ -195,7 +234,7 @@ def with_flaps(who, form, p, t, w):
+             q = form.on(fine, np.full(120, y))
+             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+             q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
+-            wave = WAVE[0] * np.sin(2 * np.pi * WAVE[1] * s) * ss(.05, .9, r)
++            wave = folds(s, r) + WAVE[2] * WAVE[0] * ss(.06, .75, r) * ss(0, .1, s) * ss(1, .9, s)
+             q[:, [0, 2]] *= (1 + wave / np.linalg.norm(q[:, [0, 2]], axis=1))[:, None]
+             k = ss(.12, 0, r)
+             if side < 0:
+@@ -229,6 +268,8 @@ def turned_in(who, name, role, p, t, n, w, thick):
+     """The coat's edges turned in: a strip as thick as the edge all along them, and one that runs back under the cloth."""
+     parts = []
+     for walk in loops(t):
++        if np.abs(p[walk, 0]).min() > abs(who.s.at['LowerArm'][0]):  # a sleeve has its band
++            continue
+         q, up = p[walk], n[walk]
+         along = np.roll(q, -1, 0) - np.roll(q, 1, 0)
+         inside = pieces.unit(np.cross(up, along))
+@@ -236,9 +277,9 @@ def turned_in(who, name, role, p, t, n, w, thick):
+             inside = pieces.unit(np.roll(inside, 1, 0) + 2 * inside + np.roll(inside, -1, 0))
+         low, back = q - up * thick, q + inside * EDGE - up * thick * TURNED
+         m = len(walk)
+-        rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .5 * up), pieces.unit(-inside - .7 * up), -up])
++        rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .2 * up), pieces.unit(-inside - .3 * up), -up])
+         tri = pieces.outward(rows, pieces.net(3, m, True), np.where((np.arange(3 * m) < 2 * m)[:, None], lean, 0))
+-        parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.02, .02, .02], m)))
++        parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.0, .0, .02], m)))
+     return pieces.joined(name, parts)
  
  
-@@ -98,7 +99,7 @@ def hung(who, made, places, material):
-             return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
-         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
-         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
--                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS))})
-+                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': LOOSE})
-         nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
-     first = sum(map(len, copies))
-     count, weights = CHAINS * JOINTS, {}
