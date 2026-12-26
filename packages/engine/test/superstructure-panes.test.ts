@@ -536,6 +536,36 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(front[1]! - aside[1]!).toBeCloseTo(0.54, 1);
   });
 
+  it("lays a greenhouse's trough along its back alone: an end wall is bare, with no beam and no leaves down through its panes", () => {
+    const light = [1, 0.8, 0.5];
+    // Off to either end from a metre before it, at every height of the trough and of its leaves.
+    for (const s of [-1, 1]) for (const slope of [0, 0.3]) {
+      const wall = Array.from({ length: 40 }, (_, i) => glsl.call("greenRoom", [[s > 0 ? 5 : 1, 1.5 + (i % 5) * 0.2], [s * (0.35 + 0.05 * Math.floor(i / 5)), slope], [6, PANE_LOOK.roof], light, 38, 2.1, 0.002, 6, 1]).value as number[]);
+      expect(Math.min(...wall.map(luma)), `${s} ${slope}`).toBeGreaterThan(0.38);
+      expect(wall.filter((c) => c[1]! > c[0]! * 0.95), `${s} ${slope}`).toEqual([]);
+    }
+  });
+
+  it("puts nothing before those who tend a greenhouse but its beds, wherever one looks from, and turns the second one to the first", () => {
+    const light = [1, 0.8, 0.5];
+    let [seen2, green] = [[0, 0], 0];
+    for (const k of [0, 1]) for (let a = -4; a <= 4; a++) for (const slope of [0, 0.4]) for (let i = 0; i < 7; i++) for (const y of [1.15, 1.45, 1.75]) {
+      // Through the middle of the body and of the face, whichever way the ray goes in.
+      const z = PANE_LOOK.gardeners[k ? 3 : 1];
+      const at = [6 * PANE_LOOK.gardeners[k ? 2 : 0] + (i - 3) * 0.07 - a * 0.1 * z, y - slope * z];
+      if ((glsl.call("gardener", [at, [a * 0.1, slope], 6, k, 0.002, 6]).value as number[])[0]! < 0.99) continue;
+      seen2[k]!++;
+      const c = glsl.call("greenRoom", [at, [a * 0.1, slope], [6, PANE_LOOK.roof], light, 38, 0, 0.002, 6, 1]).value as number[];
+      if (c[1]! > c[0]!) green++;
+    }
+    expect(Math.min(...seen2)).toBeGreaterThan(100);
+    expect(green).toBe(0);
+    // The second one bends over the bed with an arm out to the left, towards the first.
+    const arm = (s: number) => Math.max(...Array.from({ length: 20 }, (_, i) => i * 0.03).filter((d) => [1.25, 1.3, 1.35].some((y) => (glsl.call("gardener", [[4.2 + s * d, y], [0, 0], 6, 1, 0.002, 6]).value as number[])[0]! > 0.5)));
+    expect(arm(-1)).toBeGreaterThan(0.42);
+    expect(arm(1)).toBeLessThan(0.36);
+  });
+
   it("hangs a hall's lamps whole as well, its last one no nearer to an end wall than half a step", () => {
     for (const wide of [3, 3.9, 4.3, 5, 6.1, 7.4, 9]) {
       // Just over a shade's rim: a metre ninety in, three metres up or over half a metre under a lower ceiling.

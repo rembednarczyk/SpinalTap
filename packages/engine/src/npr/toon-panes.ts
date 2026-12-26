@@ -278,9 +278,11 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
     float low = 1.0 - smoothstep(2.4, 3.0, at.y);
     float rib = cut(-0.035, -abs(fract(along / pitch * 2.0 + 0.5) - 0.5) * pitch * 0.5, fine);
     col = mix(col, dusk(light, 0.5), rib * low);
-    // The trough of green along both walls, its lip in the light, its leaves of many heights.
-    float n = floor(along / 0.21);
-    float leaves = ${f(L.trough[1])} + ${f(L.trough[2])} * hash(vec2(n, id)) * (1.0 - abs(fract(along / 0.21) - 0.5) * 1.6);
+  }
+  if (hit.y < 0.5) {
+    // The trough of green along the back alone, its lip in the light, its leaves of many heights: on an end wall it ran down through the panes as a fallen beam.
+    float n = floor(at.x / 0.21);
+    float leaves = ${f(L.trough[1])} + ${f(L.trough[2])} * hash(vec2(n, id)) * (1.0 - abs(fract(at.x / 0.21) - 0.5) * 1.6);
     col = mix(col, mix(vec3(0.1, 0.19, 0.12), light * vec3(0.34, 0.52, 0.22), 0.55 + 0.3 * hash(vec2(n, id + 1.0))), span(at.y, ${f(L.trough[1])}, leaves, fine));
     col = mix(col, dusk(light, mix(0.26, 0.6, cut(${f(L.trough[1] - 0.05)}, at.y, fine))), span(at.y, ${f(L.trough[0])}, ${f(L.trough[1])}, fine));
   }
@@ -302,7 +304,8 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
       vec2 who = k > 0 ? deep2 : near2;
       col = mix(col, mix(light * vec3(0.24, 0.15, 0.2), light * 0.1, who.y), who.x);
     }
-    col = mix(col, tone, leaf);
+    // No leaf goes over anybody: from wherever one looks they stand before the plants, behind the beds.
+    col = mix(col, tone, leaf * (1.0 - max(near2.x, deep2.x)));
     // The bed the pots stand on.
     float bed = cut(-0.36, -g.y, gp);
     col = mix(col, dusk(light, mix(0.2, 0.5, cut(0.31, g.y, gp))), bed * step(0.3, h + float(k)));
