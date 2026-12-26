@@ -1711,8 +1711,8 @@
   {
    "nazwa": "jasność ściany oddana w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "even: 1.19,",
-   "zamiana": "even: 0.595,",
+   "tekst": "even: 1.09,",
+   "zamiana": "even: 0.545,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -1721,8 +1721,8 @@
   {
    "nazwa": "jasność ściany oddana w górę",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "even: 1.19,",
-   "zamiana": "even: 3.57,",
+   "tekst": "even: 1.09,",
+   "zamiana": "even: 3.27,",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"
@@ -2111,8 +2111,38 @@
   {
    "nazwa": "farba na dachu",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "if (abs(n.y) > 0.5) return albedo;",
-   "zamiana": "",
+   "tekst": "if (abs(n.y) > 0.5 || mod",
+   "zamiana": "if (mod",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "farba na stromym dachu",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": " || mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0) > 15.5) return",
+   "zamiana": ") return",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek jak dach",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0) > 15.5",
+   "zamiana": "meta.y > 15.5",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "farba ściany w wartościach ekranu",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "pow(k, vec3(${f(Number((1 / FILM.gamma).toFixed(6)))}))",
+   "zamiana": "k",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"

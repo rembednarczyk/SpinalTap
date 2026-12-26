@@ -1,10 +1,14 @@
 import { Constants, RawTexture, type Scene } from "../babylon";
+import { MONUMENT_MARK } from "./dusk-look";
+import { FILM } from "./film-curve";
 
 /**
  * The painted walls of the trial look (ADR-0143 P1d-1, `?look=farba`): what the brush of `paint-look.ts` has to run
  * together. Three patterns of the vision's plaster (`docs/plany/karta-wizji.md`, "Ściana"), fixed to the world: a house's
  * colour in patches, violet streaks down it, and the edge of every light on it drawn by the brush. The rest of the vision's
- * wall (the net, the bare brick, the stucco) is P3a-3. The ground has nothing of it but the marks of its joints.
+ * wall (the net, the bare brick, the stucco) is P3a-3. The ground has nothing of it but the marks of its joints. The numbers of
+ * the colour are the vision's, in linear light as it holds its walls; the game holds the screen's values, where half the
+ * light is 0.73 of the colour, so they are applied there with the film's gamma.
  */
 
 /** The define of the facades' and the ground's programs under the paint. */
@@ -17,8 +21,8 @@ export const WALL_PAINT = {
   patch: { size: 11, from: 0.8, more: 0.4 },
   /** Metres of a tile along and up the wall in the streaks, the noise from which they begin and are whole, and their paint. */
   streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] },
-  /** What the patches and the streaks take of a wall's light on the average (a sixth), given back: how dark a street is, the dusk decides (P1b). */
-  even: 1.19,
+  /** What the patches and the streaks take of a wall's light on the average (a twelfth), given back: how dark a street is, the dusk decides (P1b). */
+  even: 1.09,
   /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
   brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
   /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
@@ -52,14 +56,16 @@ float brushEdge = 0.0;
 
 /** A wall's paint: its colour in patches with streaks down it, meta.y = the house's seed. */
 vec3 wallPaint(vec3 albedo, vec2 meta, vec3 n, vec3 p) {
-  if (abs(n.y) > 0.5) return albedo;
+  // Not a roof, however steep: its style is over the walls' (facadeDecode).
+  if (abs(n.y) > 0.5 || mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0) > 15.5) return albedo;
   vec2 q = vec2(dot(p.xz, normalize(vec2(-n.z, n.x) + vec2(0.00001, 0.0))), p.y);
   // Neighbours have other patches.
   float house = floor(fract(meta.y) * 256.0) * 0.137;
   float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house).r;
   float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house).r;
   brushEdge = (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}).g - 0.5) * ${f(W.brush.reach[0])} + (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3).g - 0.5) * ${f(W.brush.reach[1])};
-  return albedo * ${f(W.even)} * (${f(W.patch.from)} + ${f(W.patch.more)} * patch1) * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak));
+  vec3 k = (${f(W.patch.from)} + ${f(W.patch.more)} * patch1) * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak));
+  return albedo * ${f(W.even)} * pow(k, vec3(${f(Number((1 / FILM.gamma).toFixed(6)))}));
 }
 
 /** The place on a wall whose light a point has: the light falling off up it comes in steps with a ragged edge. */

@@ -74,14 +74,15 @@ describe("a wall's paint", () => {
   it("is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers", () => {
     // The first look is the patches', the second the streaks'.
     const of = (patch: number, streak: number) => wall((_u, _v, k) => [k === 0 ? patch : streak, 0.5]).albedo;
-    const own = [0.5, 0.4, 0.3].map((x) => x * WALL_PAINT.even);
-    of(0, 0).forEach((x, i) => expect(x).toBeCloseTo(own[i]! * 0.8, 6));
-    of(1, 0.5).forEach((x, i) => expect(x).toBeCloseTo(own[i]! * 1.2, 6));
-    of(0.5, 0.9).forEach((x, i) => expect(x).toBeCloseTo(own[i]! * [0.5, 0.46, 0.58][i]!, 6));
-    expect(of(0.5, 0.56)[0]).toBeLessThan(0.499 * WALL_PAINT.even);
-    expect(of(0.5, 0.76)[0]).toBeGreaterThan(0.2505 * WALL_PAINT.even);
+    // In linear light, as the vision holds its walls; the game's colours are the screen's.
+    const paint = (i: number, k: number) => [0.5, 0.4, 0.3][i]! * WALL_PAINT.even * k ** (1 / 2.2);
+    of(0, 0).forEach((x, i) => expect(x).toBeCloseTo(paint(i, 0.8), 5));
+    of(1, 0.5).forEach((x, i) => expect(x).toBeCloseTo(paint(i, 1.2), 5));
+    of(0.5, 0.9).forEach((x, i) => expect(x).toBeCloseTo(paint(i, [0.5, 0.46, 0.58][i]!), 5));
+    expect(of(0.5, 0.56)[0]).toBeLessThan(paint(0, 0.995));
+    expect(of(0.5, 0.76)[0]).toBeGreaterThan(paint(0, 0.505));
     expect(WALL_PAINT).toEqual({
-      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] }, even: 1.19,
+      patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] }, even: 1.09,
       brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, line: 0.35, setts: [1, 2.5],
     });
   });
@@ -114,7 +115,14 @@ describe("a wall's paint", () => {
     expect(at([3, 5, 0], undefined, 0.6)[0]).not.toEqual(a[0]);
   });
 
-  it("is not a roof's", () => {
+  it("is not a roof's, however steep", () => {
+    const steep = (meta: readonly number[]) => toonPixel({ defines: ["FACADE", PAINTED], with: { vNormal: [0, 0.4, 0.9165], vUV: [0.1, 6], vUV2: meta, cameraPosition: [0, 1, 200] }, pattern: () => [1, 1] });
+    const bare = (meta: readonly number[]) => toonPixel({ defines: ["FACADE"], with: { vNormal: [0, 0.4, 0.9165], vUV: [0.1, 6], vUV2: meta, cameraPosition: [0, 1, 200] } });
+    expect(steep(roofMeta(SEED))).toEqual(bare(roofMeta(SEED)));
+    expect(steep(META)).not.toEqual(bare(META));
+    // A wall of a place of remembrance bears its mark (32) over the roofs' style, and is a wall.
+    const place = [META[0], META[1] + 32];
+    expect(steep(place)).not.toEqual(bare(place));
     expect(wall(() => [1, 1], [3, 5, 0], [0, 1, 0])).toEqual({ albedo: [0.5, 0.4, 0.3], edge: 0, seen: [] });
     const roof = (defines: readonly string[]) => toonPixel({ defines: ["FACADE", ...defines], with: { vNormal: [0, 1, 0], vUV2: roofMeta(SEED) }, pattern: () => [1, 1] });
     expect(roof([PAINTED])).toEqual(roof([]));
