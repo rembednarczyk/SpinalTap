@@ -1,0 +1,250 @@
+{
+ "opis": "ADR-0144 krok 1: wspólne części gry i areny (rysowanie świata, pora dnia, opcje renderera, strony po kaflach startu)",
+ "testy": [
+  "packages/app/test/world-calls-session.test.ts",
+  "packages/app/test/game-renderer.test.ts",
+  "packages/app/test/boot.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "sync bez alfy",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": "sim.world, alpha,",
+   "zamiana": "sim.world, 1,",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sync bez chunków zostawionych",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": "sim.streamer.streamedOut",
+   "zamiana": "undefined",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sync bez domeny",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": "sim.domain",
+   "zamiana": "undefined",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sync bez chwytu",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": "session.takedown",
+   "zamiana": "undefined",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sync bez jadącej metrem",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": "session.passenger",
+   "zamiana": "undefined",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sync bez uszkodzeń zaparkowanych",
+   "plik": "packages/app/src/world-view.ts",
+   "tekst": ", session.street.parkedDamage",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gra bez pory dnia",
+   "plik": "packages/app/src/controllers/hud-sync.ts",
+   "tekst": "    this.timeOfDay.frame(sim.clock);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pora dnia nie wraca po wczytaniu",
+   "plik": "packages/app/src/controllers/hud-sync.ts",
+   "tekst": "    this.timeOfDay.reset();\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "reset pory dnia nic nie robi",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "    this.sent = null;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pora dnia co klatkę",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "    if (level === this.sent) return;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stopnie światła ×0,5",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "DAYLIGHT_STEPS = 64",
+   "zamiana": "DAYLIGHT_STEPS = 32",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stopnie światła ×3",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "DAYLIGHT_STEPS = 64",
+   "zamiana": "DAYLIGHT_STEPS = 192",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "godzina ×0,5",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "/ 3600 }",
+   "zamiana": "/ 7200 }",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "godzina ×3",
+   "plik": "packages/app/src/presenters/time-of-day.ts",
+   "tekst": "/ 3600 }",
+   "zamiana": "/ 1200 }",
+   "testy": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "miasto mimo ?city=off",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "boot.city ? new URL(\"city/city-kit.glb\", base).href : null",
+   "zamiana": "new URL(\"city/city-kit.glb\", base).href",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "elementy miasta mimo ?city=off",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "boot.city ? cityPropUrls(base) : null",
+   "zamiana": "cityPropUrls(base)",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zbliżenia aut mimo ?city=off",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "boot.city ? new URL(\"city/vehicles/\", base).href : null",
+   "zamiana": "new URL(\"city/vehicles/\", base).href",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dalekie miasto starej mapy",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "farCity: false",
+   "zamiana": "farCity: true",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez prób z adresu",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "  ...tryOuts(boot),\n",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "tłum gry pod próbą tłumu",
+   "plik": "packages/app/src/game-renderer.ts",
+   "tekst": "crowdDistance: 0",
+   "zamiana": "crowdDistance: 1",
+   "testy": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gra rysuje całe miasto",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": "game: { wholeCity: false",
+   "zamiana": "game: { wholeCity: true",
+   "testy": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podgląd na kaflach startu",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": "preview: { wholeCity: true",
+   "zamiana": "preview: { wholeCity: false",
+   "testy": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "galeria otwiera grę",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": " || params.has(\"props-gallery\")",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "podgląd otwiera grę",
+   "plik": "packages/app/src/boot.ts",
+   "tekst": "params.has(\"lublin-preview\") || ",
+   "zamiana": "",
+   "testy": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
