@@ -5,9 +5,9 @@
 import { readFileSync } from "node:fs";
 import type { MutateArgs } from "./args.ts";
 import { autoMutations, autoPlan, planLines, type AutoPlan } from "./auto.ts";
-import { partOf } from "./ci.ts";
 import { shaOf } from "./copies.ts";
 import type { MutationRow } from "./outcome.ts";
+import { partOf } from "./remote.ts";
 import { changedBetween, readEarlier, withoutKept, type Earlier } from "./since.ts";
 import { parseSpec, type Spec } from "./spec.ts";
 import { relatedOf } from "./users.ts";

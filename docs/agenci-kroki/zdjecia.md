@@ -1,0 +1,42 @@
+# Zdjęcia gry (`pnpm zdjecia`, decyzja użytkownika 26.12)
+Zdjęcia z gry robią maszyny GitHuba, a nie ta: `tools/zdjecia`, `.github/workflows/zdjecia.yml`. Puszczaj w tle, bez kolejki `seki-heavy`, po commicie (liczy się commit, nie pliki na dysku). Gałęzi zmiany nie wypychasz.
+
+```
+pnpm zdjecia lista.json --ci --przed origin/main --out <scratchpad>/<zadanie>-zdj1
+```
+- Wynik: `po/<nazwa>.png`, `przed/<nazwa>.png`, tabela z czasem i odpowiedzią, czy para jest **co do piksela** ta sama, `zdjecia.json`. Każda para powstaje na jednej maszynie, więc porównanie jest uczciwe. Zdjęć z różnych przebiegów albo z tej maszyny nie porównuj piksel po pikselu.
+- Kody: 0 wszystkie zdjęcia są, 1 któregoś brakuje (tabela mówi którego i dlaczego), 2 zła lista.
+- Domyślnie 8 maszyn, najwyżej 12: CI PR-ów też ich potrzebuje. Jeden przebieg naraz na zadanie.
+- Zbudowana gra jest pamiętana dla commitu, więc drugie spojrzenie na ten sam commit nie buduje jej od nowa.
+
+## Lista
+```json
+{
+  "wspolne": { "parametry": "weather=rain&look=full,elewacje", "godzina": 22 },
+  "kadry": { "okno": { "oko": { "x": 324.6, "y": 5.2, "z": -86 }, "cel": { "x": 322.3, "y": 6.2, "z": -84.1 }, "fov": 50 } },
+  "zdjecia": [
+    { "kadry": ["mega", "zdobienia", "prog", "dachy", "okno"] },
+    { "nazwa": "dzien", "kadr": "mega", "godzina": 13, "parametry": "weather=clear&look=full,elewacje" },
+    { "nazwa": "telefon", "kadr": "mega", "parametry": "weather=rain&look=full,elewacje&quality=low" },
+    { "nazwa": "ruch", "kadr": "kurt50", "seria": { "klatki": 3, "krok": { "x": 0.03, "y": 0, "z": 0 } } }
+  ],
+  "skrypty": [{ "nazwa": "pomiar", "plik": "pomiar.mjs", "argumenty": [] }]
+}
+```
+- `kadr` to nazwa albo kamera: `oko`, `cel`, `fov` (pion, stopnie; bez niego kąt gry), `przes` (przesunięcie obiektywu z wizji), `seki` (`x`, `z`, `yaw`; bez niego Seki stoi za kamerą, poza kadrem). Nazwane kadry, w tym cztery z wizji (`zdobienia`, `prog`, `dachy`, `mega`), są w `tools/zdjecia/src/kadry.json`; kadr, który przyda się innym, dopisz tam.
+- Zdjęcia o tych samych parametrach, godzinie i rozmiarze dzielą jeden start gry (po 6), więc nie mieszaj ich bez potrzeby.
+- `rozmiar` domyślnie `[1280, 720]`. Do próbnych kadrów mniejszy jest szybszy.
+- `seria` przesuwa oko i cel o `krok` na klatkę (migotanie w ruchu).
+
+## Własny skrypt
+Pomiar, którego lista nie obejmuje, idzie jako `skrypty`: jeden plik `.mjs`, bez importów z dysku tej maszyny. Dostaje w środowisku `DIST_PO`, `DIST_PRZED` (katalogi zbudowanej gry), `OUT` (tu zapisuje pliki) i `ZDJECIA_LIB`:
+```js
+const { openGame, shoot, cameraNamed, chromium } = await import(process.env.ZDJECIA_LIB);
+const g = await openGame(process.env.DIST_PO, "look=full", 22, [1280, 720]);
+const png = await shoot(g.page, cameraNamed("mega"));
+await g.stop();
+```
+Limit 20 minut na skrypt. Czas klatki z maszyn GitHuba porównuj tylko w parze z jednego przebiegu: maszyny bywają różne.
+
+## Na tej maszynie
+`pnpm zdjecia lista.json --dist po=<katalog zbudowanej gry>` przez `seki-heavy`, tylko gdy GitHub nie działa albo szukasz przyczyny.

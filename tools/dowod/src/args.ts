@@ -9,7 +9,7 @@ export const MUTATE_USAGE =
   "        pnpm mutate --auto-progi [--testy <ścieżki…>] [--base origin/main] [--lista] [--max 20] […]";
 export const DOWOD_USAGE = "użycie: pnpm dowod <test…> --files <ścieżki…> [--base origin/main] [--ref HEAD] [--out <katalog>] [--timeout 900] [--no-lock]";
 
-import { MACHINES_DEFAULT, MACHINES_MAX } from "./ci.ts";
+import { MACHINES_DEFAULT, MACHINES_MAX } from "./remote.ts";
 
 export const TIMEOUT_DEFAULT_S = 900;
 /** `--max` of `--auto-progi`: more candidates run only the first ones in the diff's order. */

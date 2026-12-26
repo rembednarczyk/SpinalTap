@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { parseDowodArgs, parseMutateArgs, TIMEOUT_DEFAULT_S } from "../src/args.ts";
-import { MACHINES_DEFAULT, MACHINES_MAX } from "../src/ci.ts";
+import { MACHINES_DEFAULT, MACHINES_MAX } from "../src/remote.ts";
 import { closeWorktree, dirtyIn, openWorktree, restoreFiles, worktreePorts } from "../src/copies.ts";
 import { agrees, mutationTable, outcomeOf, proofOf, type MutationRow, type Outcome } from "../src/outcome.ts";
 import { baselineFailsOf, noTestResult, runMutations, runProof, type Copy, type Ports } from "../src/runs.ts";

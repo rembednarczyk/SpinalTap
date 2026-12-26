@@ -2,9 +2,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { BRANCH, decodeSpec, encodeSpec, joinParts, machinesFor, MACHINES_DEFAULT, partOf, PER_MACHINE_MIN, repoOf, sendCommit, type Part } from "../src/ci.ts";
+import { encodeSpec, joinParts, machinesFor, PER_MACHINE_MIN, type Part } from "../src/ci.ts";
 import { git } from "../src/copies.ts";
 import { agrees, outcomeOf, type MutationRow } from "../src/outcome.ts";
+import { BRANCH, MACHINES_DEFAULT, partOf, repoOf, sendCommit, unpack } from "../src/remote.ts";
 import { inOrder, keptRow, withoutKept, type Earlier } from "../src/since.ts";
 import { keyOf, parseSpec, type Mutation, type Spec } from "../src/spec.ts";
 
@@ -18,7 +19,7 @@ const row = (m: Mutation, over: Partial<MutationRow> = {}): MutationRow => ({ na
 describe("the mutations on GitHub's machines", () => {
   it("sends the same mutations, the marks of the automatic ones and the missing tests with them", () => {
     const s: Spec = { description: "ó", mutations: [mutation("a"), mutation("LIMIT ×3", { tests: [], auto: { constant: "LIMIT", side: "×3" } }), mutation("c", { expected: "przechodzi" })] };
-    expect(parseSpec(decodeSpec(encodeSpec(s)))).toEqual({ spec: s });
+    expect(parseSpec(unpack(encodeSpec(s)))).toEqual({ spec: s });
   });
 
   it("gives every mutation to one machine, and joins the rows in the file's order", () => {
