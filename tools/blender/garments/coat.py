@@ -18,6 +18,7 @@ CLOSE = .012  # metres the shoulders and the sleeves lie over the shirt's own cu
 OFF = .005  # the least metres between the coat and what is worn under it
 PAD = .008  # metres the shoulder is squared by
 WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
+PIPED = .0035  # metres the inner side of the edge stands out before the outer one: with the drawn line it is as wide as a pixel from three metres
 EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
 WAVE = .009, 3, .4  # metres in and out, and how many times round a flap, its cloth falls in folds at the hem, and the share by which it stands off for them: none goes into the trousers
 DEEP = .75  # how dark a fold is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
@@ -275,12 +276,14 @@ def turned_in(who, name, role, p, t, n, w, thick):
         inside = pieces.unit(np.cross(up, along))
         for _ in range(2):
             inside = pieces.unit(np.roll(inside, 1, 0) + 2 * inside + np.roll(inside, -1, 0))
-        low, back = q - up * thick, q + inside * EDGE - up * thick * TURNED
+        low, back = q - up * thick - inside * PIPED, q + inside * EDGE - up * thick * TURNED
         m = len(walk)
         rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .2 * up), pieces.unit(-inside - .3 * up), -up])
         tri = pieces.outward(rows, pieces.net(3, m, True), np.where((np.arange(3 * m) < 2 * m)[:, None], lean, 0))
         parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.0, .0, .02], m)))
-    return pieces.joined(name, parts)
+    e = pieces.joined(name, parts)
+    e.shade = (e.edge < .01).astype(float)  # as dark as the drawn line, which light beside it broke into dashes
+    return e
 
 
 def collar(who, form, name, own, under):
