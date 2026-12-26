@@ -1,0 +1,332 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "53cbd2ef6fd1e73e51dec50801be1eccdf895742",
+ "baseline": {
+  "files": 3,
+  "tests": 32,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "LANTERN.high ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook, its middle 27 cm under the cable, and tell where each hangs and its colour: AssertionError: expected [ 0.23, 0.155 ] to deeply equal [ 0.23, 0.31 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "78edd4795edcbdc7"
+  },
+  {
+   "name": "LANTERN.last ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook, its middle 27 cm under the cable, and tell where each hangs and its colour: AssertionError: expected 0.4928591263235482 to be greater than 0.58"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "5701aa78e92047e9"
+  },
+  {
+   "name": "komórka: połowa kabli w dwóch",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) belong each to one cell, and those of chance's cables hang where the boxes of today hang, no lower: AssertionError: expected [ …(58) ] to have a length of 48 but got 58"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "216e8779aa004a42"
+  },
+  {
+   "name": "komórka: kabel z dalszej granicy zostaje (z)",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) belong each to one cell, and those of chance's cables hang where the boxes of today hang, no lower: AssertionError: expected [ true, true, false, false, …(2) ] to deeply equal [ true, true, false, false, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "9a419026c01866f1"
+  },
+  {
+   "name": "maszt.wide ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/lantern-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-light.test.ts > what the lanterns' cables are tied to (ADR-0143 P3b-3) is before the church a mast 18 cm thick and 9.55 m high in a shoe and a collar, in its own cell, on a phone too: AssertionError: expected [ [ 0.09000000000003183, …(3) ], …(2) ] to deeply equal [ [ NumberCloseTo{…}, …(3) ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "key": "d7d954dcc567e101"
+  },
+  {
+   "name": "CAP.over ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is a dark body in its colour under a cap, hung by a thread from the cable: AssertionError: expected 0.565000000000002 to be close to 1.13, received difference is 0.564999999999998, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "5081536ff259a65e"
+  },
+  {
+   "name": "LANTERN_GLOW ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen: AssertionError: 0.04,0.5: expected 0.0828 to be close to 0.12, received difference is 0.0372, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "66791247a8fb4442"
+  },
+  {
+   "name": "LOOK.least ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is two pixels wide from afar, larger about its own middle and as much dimmer, one even light on every pane: AssertionError: 120: expected 1 to be close to 1.4608695652173913, received difference is 0.4608695652173913, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "e33e1fede6e125a5"
+  },
+  {
+   "name": "LOOK.lift do ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) has five panes of glass a hair before the body, one quad on a phone turned to the eye: AssertionError: expected 10.161863654501559 to be close to 10.163996731977624, received difference is 0.0021330774760652815, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "661cec8b0e2a6af6"
+  },
+  {
+   "name": "THICK ×3",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) hang on cables 5 cm thick in twelve pieces that sag as they are told, five on a phone: AssertionError: expected 0.14400000000000013 to be close to 0.048, received difference is 0.09600000000000013, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "b3cf89a68a5ca07d"
+  },
+  {
+   "name": "wachlarze bez lampionów",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) are glass alone on a phone, one quad each, on the fans' cables: no more than 3000 triangles in the cell and no mesh more: AssertionError: expected +0 to be 2212 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "739f01b30bdfbd71"
+  },
+  {
+   "name": "cableless pominięte",
+   "file": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) cut through nothing that stands or hangs there and keep 3.5 m over the paving: no sign, rod, bay, balcony, superstructure, crown of a tree, screen or lamp: AssertionError: expected [ null, null, null, …(45) ] to deeply equal [ null, null, null, null, null, …(43) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "key": "65b2c6c003bb24df"
+  },
+  {
+   "name": "skrzynki kabli wszędzie",
+   "file": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 11,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) are in the low patrols' air as they hang, in boxes three metres long a patrol flies over, and only with the parameter: AssertionError: expected 399 to be less than 359"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "key": "5c8e800bb268a470"
+  }
+ ],
+ "stopped": null
+}

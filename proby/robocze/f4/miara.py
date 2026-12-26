@@ -44,7 +44,7 @@ def one(x):
                 h=(np.column_stack([q[own]*[1,1,flip],np.ones(208)])@m[:,:3]).reshape(16,13,3)[-1]; w.append(f'{(h[1,0]-h[11,0])*100:.0f}')
             s+=' odstaje '+' '.join(r)+' szer '+' '.join(w)
         if a.w:
-            v=[ruch.seen(b,f) for f in P[c][::a.w]]; s+=f' SPODNIE {max(v):.2f} w {sum(q>0 for q in v)}/{len(v)}'
+            v=[ruch.seen(b,f) for f in P[c][::a.w]]; s+=f" SPODNIE {max(v):.2f} w {sum(q>0 for q in v)}/{len(v)} {[(i*a.w,round(q,2)) for i,q in enumerate(v) if q>0][:6]}"
         out.append(s)
     return '\n'.join(out)
 if __name__=='__main__':
