@@ -44,7 +44,7 @@ Przejścia rannego, najwięcej skoku w klatce, main i po, mm: siada (Tetsu i Kur
 | wybicie, skok | 154 do 228 mm | 82 do 180 mm |
 | średnia odległość dłoni w chodzie | 35 do 87 mm | 14 do 30 mm |
 | ogłuszenie, dłoń w ciele | 68 do 168 mm | do 11 mm |
-| czas procesora na pozowanie, 5 par w Node | 100% | chód 70%, siad 80%, ranny 78% |
+| czas procesora na pozowanie, 5 par w Node, zmierzone przed ostatnimi uproszczeniami | 100% | chód 70%, siad 80%, ranny 78% |
 
 ## Odstępstwa: gdzie skok nadgarstka urósł
 Najwięcej z ośmiu chwil startu, lewa / prawa, mm. Ręka omija nogę albo ubranie, w które na main wchodziła, więc w tych miejscach rusza się szybciej.
@@ -100,13 +100,13 @@ Inne odstępstwa:
 `joint-pose.ts` przepisuje surowe wartości z `grab-pose.ts` i `knockout-pose.ts`.
 
 ## Testy
-Nowe: `arm-close`, `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 testów `arm-rest` i `arm-poses`.
+Nowe: `arm-close`, `arm-poses`, `arm-flung`, `arm-load`, `arm-body`, `arm-rest` (cały klip rannego dla trzech klipów, siad, wstawanie, szew palenia), `arm-signs` (znaki przy przeładowaniu, podparciu, ciosie i śmierci). Zgięte plecy Ume ze skrzynką mają własny test. Na kodzie sprzed tej rundy pada 32 z 75 ówczesnych testów `arm-rest` i `arm-poses`.
 
 Test wybicia w tej gałęzi zmieniony: wymagał otwarcia rąk w jednej klatce, a to był właśnie skok 21 do 35 cm. Teraz mierzy drogę przez cztery klatki, oba znaki i skok nadgarstka.
 
 Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98).
 
-Mutacje: 148 w `docs/mutacje/rece-w-ciele.json`, @@LICZBA@@. Pięć ma wpisane oczekiwanie „przechodzi” z powodem w nazwie (`CUFF`, `OVER_JOINT`, `FIRST_STEPS`). `OF_HAND` 12 pada wyjątkiem, a nie progiem: dłoń nie ma wtedy żadnego punktu pomiaru.
+Mutacje: 148 w `docs/mutacje/rece-w-ciele.json`, 141 pada, 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1: różnica do 3 mm). `OF_HAND` 12 pada wyjątkiem, a nie progiem: dłoń nie ma wtedy żadnego punktu pomiaru. Mutacje szły własnym skryptem (vitest z `--bail 1`), nie przez `pnpm mutate`.
 
 Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeholder VRoid cast…”) nie zmieścił się w limicie czasu w żadnym z czterech lokalnych przebiegów tej gałęzi. Na czystym main, jeden przebieg na tej samej maszynie, też nie. Rozstrzyga CI. Test z migawkami Rynku przechodzi.
 
