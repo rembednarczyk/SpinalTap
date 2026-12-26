@@ -752,15 +752,14 @@
    ]
   },
   {
-   "nazwa": "HIGH 0,3 (udo i tak jest w tabeli)",
+   "nazwa": "HIGH 0,3",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "HIGH = Math.cos(1);",
    "zamiana": "HIGH = Math.cos(0.3);",
    "testy": [
     "packages/engine/test/arm-close.test.ts",
     "packages/engine/test/arm-poses.test.ts"
-   ],
-   "oczekiwanie": "przechodzi"
+   ]
   },
   {
    "nazwa": "LIFTED 0,9",
