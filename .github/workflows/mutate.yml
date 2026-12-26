@@ -1,0 +1,77 @@
+name: Mutacje
+
+# `pnpm mutate … --ci` (tools/dowod/src/ci.ts; decision of the user 26.12): the mutations of a
+# commit on GitHub's machines, so the agents' own machine is free for the browser and the gates.
+# Started only by that command. The tool comes from main and the code from the commit, so a branch
+# older than this workflow works too. Nothing here writes to the repository.
+run-name: Mutacje ${{ inputs.znak }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit (full sha)"
+        required: true
+      znak:
+        description: "Mark of the call: the run is found by it"
+        required: true
+      czesci:
+        description: "Parts, a JSON list from 1: [1,2,3]"
+        required: true
+      lista:
+        description: "The mutations: JSON, gzip, base64"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  mutacje:
+    name: Part ${{ matrix.czesc }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        czesc: ${{ fromJSON(inputs.czesci) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: narzedzie
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          path: kod
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: narzedzie/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: narzedzie/pnpm-lock.yaml
+      - run: pnpm --dir narzedzie install --frozen-lockfile
+      # The inputs go through the environment, never into the script's text. Exit 1 is a mutation no
+      # test saw: the caller's table says so, and the machine did its work.
+      - name: Run this part's mutations
+        working-directory: kod
+        env:
+          LISTA: ${{ inputs.lista }}
+          CZESC: ${{ matrix.czesc }}
+          CZESCI: ${{ inputs.czesci }}
+          VITEST_MAX_WORKERS: "3"
+        run: |
+          printf '%s' "$LISTA" | base64 -d | gunzip > "$RUNNER_TEMP/lista.json"
+          n=$(node -e 'console.log(JSON.parse(process.env.CZESCI).length)')
+          rc=0
+          node ../narzedzie/tools/dowod/src/mutate.ts "$RUNNER_TEMP/lista.json" --czesc "$CZESC/$n" --out "$RUNNER_TEMP/wynik" || rc=$?
+          [ "$rc" -le 1 ] || exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutacje-${{ matrix.czesc }}
+          path: ${{ runner.temp }}/wynik
+          if-no-files-found: ignore
+          retention-days: 3
