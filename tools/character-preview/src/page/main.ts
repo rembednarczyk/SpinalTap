@@ -3,7 +3,7 @@
  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
  */
 import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
-import { ALIKE, type FilmShot, doingAt } from "../film-shots.ts";
+import { type FilmShot, SEAT, doingAt, seatAt } from "../film-shots.ts";
 import { type FigureReport, figureReport } from "../measure/report.ts";
 import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
 
@@ -34,6 +34,7 @@ const KEYS = {
 } as const satisfies Record<Exclude<Actor, "seki">, string>;
 
 const FLOOR = 900;
+const BOX = 901;
 /** Nobody is drawn here: where the figures load before the first picture. */
 const FAR = -300;
 /** Tries of 20 ms for the shaders and the models: a stuck one fails instead of hanging the tool. */
@@ -93,13 +94,13 @@ const holdFaces = (cell: Pick<Cell, "face" | "who"> | null): void => {
 };
 
 /** Fresh figures in their stance, so a pose never depends on the cell before it. */
-const place = async (who: Cell["who"], numbers?: readonly number[]): Promise<void> => {
+const place = async (who: Cell["who"]): Promise<void> => {
   random = SEED;
   holdFaces(null);
   for (const id of ids.values()) renderer.despawn(id, "unloaded");
   ids.clear();
   for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
-    ids.set(actor, numbers?.[ids.size] ?? ids.size + 1);
+    ids.set(actor, ids.size + 1);
     spawn(actor, stance);
   }
   await patiently("modele", () => renderer.stats.modelsLoading === 0);
@@ -190,17 +191,19 @@ const preview = {
   },
 
   /**
-   * Pictures `from` to `from + count` of a shot (JPEG data URLs), 30 a second, the figures side by side on the spot; the first of a shot puts
-   * them there anew, the rest go on from the last.
+   * Pictures `from` to `from + count` of a shot of one figure (JPEG data URLs), 30 a second, on the spot; the first of a shot puts him there anew,
+   * the rest go on from the last.
    */
-  async film(shot: FilmShot, from: number, count: number): Promise<string[]> {
+  async film(who: Actor, shot: FilmShot, from: number, count: number): Promise<string[]> {
     canvas.style.width = `${shot.width}px`;
     canvas.style.height = `${shot.height}px`;
     stage.engine.setSize(shot.width, shot.height);
-    const stances = (i: number): [Actor, Stance][] => shot.who.map((who, k) => [who, { ...doingAt(shot, i / 30), at: [(k - (shot.who.length - 1) / 2) * shot.apart, 0, 0] }]);
     if (from === 0) {
       light(1);
-      await place(Object.fromEntries(stances(-shot.before * 30)), ALIKE);
+      renderer.despawn(BOX, "unloaded");
+      const [x, y, z] = seatAt(shot.yaw);
+      if (shot.seat) renderer.spawn(BOX, { kind: "block", size: SEAT.size, material: "concrete" }, { position: { x, y, z }, yaw: shot.yaw, pitch: 0, speed: 0 });
+      await place({ [who]: doingAt(shot, -shot.before) });
       aim(shot.camera);
       walk(shot.before * 30);
       stage.scene.render();
@@ -208,10 +211,10 @@ const preview = {
     }
     const out: string[] = [];
     for (let i = from; i < from + count; i++) {
-      for (const [who, stance] of stances(i)) {
-        renderer.updateTransform(ids.get(who)!, standing(stance));
-        renderer.setActivity(ids.get(who)!, stance.activity ?? null);
-      }
+      const stance = doingAt(shot, i / 30);
+      renderer.updateTransform(ids.get(who)!, standing(stance));
+      // The stool the engine brings stands where the hips would be without a clip.
+      renderer.setActivity(ids.get(who)!, stance.activity ?? null, { seat: "scene" });
       walk(1);
       aim(shot.camera);
       stage.scene.render();
