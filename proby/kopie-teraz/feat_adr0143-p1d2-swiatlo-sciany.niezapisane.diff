@@ -1,201 +1,218 @@
-diff --git a/packages/engine/src/npr/neon-field.ts b/packages/engine/src/npr/neon-field.ts
-index c34d9ca63..acda5bc3f 100644
---- a/packages/engine/src/npr/neon-field.ts
-+++ b/packages/engine/src/npr/neon-field.ts
-@@ -55,6 +55,17 @@ export const neonFalloff = (d: number, reach: number): number => {
-   return (f * f) / (d * d * 0.55 + 0.6);
- };
+diff --git a/packages/engine/src/npr/dusk-look.ts b/packages/engine/src/npr/dusk-look.ts
+index 9030b0e04..42b3b569f 100644
+--- a/packages/engine/src/npr/dusk-look.ts
++++ b/packages/engine/src/npr/dusk-look.ts
+@@ -56,9 +56,9 @@ export const DUSK_LOOK = {
+   /**
+    * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
+    * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
+-   * overhead, where the glow is gone, or the night is a black hole.
++   * overhead, where the glow is gone, or the night is a black hole; so much more of it over the roofs, for an eye as high (m) as from and to.
+    */
+-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053] },
++  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053], roofs: { high: [12, 24], more: 1.5 } },
+   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
+   neon: { share: 0.7, gain: 1.5 },
+ } as const;
+@@ -239,8 +239,9 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
+ /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
+ export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
+   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
+-  col += ${vec3(L.sky.plum)} * duskNow * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
+-  clouds += ${vec3(L.sky.plum)} * duskNow;
++  vec3 plum = ${vec3(L.sky.plum)} * duskNow * mix(1.0, ${f(L.sky.roofs.more)}, smoothstep(${L.sky.roofs.high.map(f).join(", ")}, vHigh));
++  col += plum * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
++  clouds += plum;
+ `;
  
-+/** The corners of a metre from its middle, a little within it. */
-+const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
-+const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
-+  let inside = false;
-+  for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
-+    const [p, q] = [ring[a]!, ring[b]!];
-+    if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
-+  }
-+  return inside;
-+};
-+
- const mod = (a: number, n: number): number => ((a % n) + n) % n;
- const blockKey = (bx: number, bz: number): string => `${bx}:${bz}`;
- const signature = (s: NeonSource): string => `${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)},${s.power.toFixed(3)},${s.reach},${s.color.map((c) => c.toFixed(3)).join()}`;
-@@ -209,7 +220,7 @@ export class NeonField {
-     return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, next: 0 };
-   }
- 
--  /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street. */
-+  /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street and in a metre a wall runs through, or a wall would stand in the way of the light along it. */
-   private topsOf(bx: number, bz: number): Float32Array {
-     const key = blockKey(bx, bz);
-     const kept = this.solidTops.get(key);
-@@ -219,12 +230,7 @@ export class NeonField {
-     for (const { ring, top } of this.solids(x0, z0, x0 + F.block, z0 + F.block)) {
-       for (let k = 0; k < F.block; k++) for (let i = 0; i < F.block; i++) {
-         const [x, z] = [x0 + i + 0.5, z0 + k + 0.5];
--        let inside = false;
--        for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
--          const [p, q] = [ring[a]!, ring[b]!];
--          if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
--        }
--        if (inside) tops[k * F.block + i] = Math.max(tops[k * F.block + i]!, top);
-+        if (CORNERS.every(([dx, dz]) => within(ring, x + dx, z + dz))) tops[k * F.block + i] = Math.max(tops[k * F.block + i]!, top);
-       }
-     }
-     if (this.solidTops.size > 4 * BLOCKS * BLOCKS) this.solidTops.clear();
+ /** On the neon's own streaks on the wet ground (`map-signs.ts`), as the lamps': over the signs' gain at night. */
 diff --git a/packages/engine/src/npr/neon-look.ts b/packages/engine/src/npr/neon-look.ts
-index a90120678..21a85df21 100644
+index 21a85df21..65d27c2f8 100644
 --- a/packages/engine/src/npr/neon-look.ts
 +++ b/packages/engine/src/npr/neon-look.ts
-@@ -34,11 +34,18 @@ export const NEON_LOOK = {
-   cold: 0.25,
-   /**
-    * Every house has one dark, clear colour at night, after the hue of its plaster: `slate` a grey or a cold one, `violet` a
--   * mauve one (red over green by `red`, blue over red by `blue`), `wine` a tan, a red or a brick one. A paint clearer than
-+   * mauve one (red over green by `red`, blue over red by `blue`), `wine` a tan, a red or a brick one, `plum` every other cold one
-+   * (by its `seed`: two blue houses side by side are no longer one). A paint clearer than
+@@ -37,17 +37,18 @@ export const NEON_LOOK = {
+    * mauve one (red over green by `red`, blue over red by `blue`), `wine` a tan, a red or a brick one, `plum` every other cold one
+    * (by its `seed`: two blue houses side by side are no longer one). A paint clearer than
     * `clear` that is none of the last two (an awning, a door) keeps its own. The wall is turned to it by `dark` in the shade
-    * and by `lit` in the full light, between these brightnesses; the light makes it brighter and hardly another colour.
+-   * and by `lit` in the full light, between these brightnesses; the light makes it brighter and hardly another colour.
++   * and by `lit` (`lamped`: a wine one, or the lamps turned it brown) in the full light, between these brightnesses; the light makes it brighter and hardly another colour.
     */
--  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, from: 0.1, to: 0.34 },
-+  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", plum: "#46284a", seed: 0.5, red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, from: 0.1, to: 0.34 },
-+  /**
-+   * By a sign: light of these strengths and up is a neon's close by. There the wall is up to `gain` brighter over all of the
-+   * above, and its house's colour goes over to the light's by `hue`; `wide` is how much it does so in any light of a neon,
-+   * told by how clear its colour is (`clear`: a street lamp's is pale).
-+   */
-+  glow: { from: 0.22, to: 1, gain: 0.6, hue: 0.42, wide: 0.12, clear: [0.7, 0.95] },
-   /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and is this much darker all over. */
-   knee: { from: 0.13, room: 0.25, wine: 0.55, dim: 0.88 },
+-  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", plum: "#46284a", seed: 0.5, red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, from: 0.1, to: 0.34 },
++  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", plum: "#46284a", seed: 0.5, red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, lamped: 0.72, from: 0.1, to: 0.34 },
+   /**
+    * By a sign: light of these strengths and up is a neon's close by. There the wall is up to `gain` brighter over all of the
+-   * above, and its house's colour goes over to the light's by `hue`; `wide` is how much it does so in any light of a neon,
+-   * told by how clear its colour is (`clear`: a street lamp's is pale).
++   * above (a wine house by the second), and its house's colour goes over to the light's by `hue` (so too); `wide` is how much
++   * it does so in any light of a neon, told by how clear its colour is (`clear`: a street lamp's is pale). The light of a pale
++   * cold sign is `lilac`, as the vision's white boards are.
+    */
+-  glow: { from: 0.22, to: 1, gain: 0.6, hue: 0.42, wide: 0.12, clear: [0.7, 0.95] },
+-  /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and is this much darker all over. */
+-  knee: { from: 0.13, room: 0.25, wine: 0.55, dim: 0.88 },
++  glow: { from: 0.18, to: 0.95, gain: [0.5, 0.4], hue: [0.42, 0.66], wide: [0.08, 0.22], clear: [0.7, 0.95], lilac: "#e29cff" },
++  /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and a house of each colour is so bright all over (`ochre`: a wine one of as clear a plaster). */
++  knee: { from: 0.13, room: 0.25, wine: 0.55, bright: { violet: 1.18, wine: 0.88, ochre: 1.15, clear: [0.44, 0.5] } },
    /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
-@@ -46,7 +53,7 @@ export const NEON_LOOK = {
+   sky: { light: 0.3, tint: "#443c66", cold: [1, 1.08], more: 4 },
    /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
-   pastel: 0.7,
-   /** The stucco at night over the wall in the shade and in the full light: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
--  trim: [1.45, 1.22],
-+  trim: [1.45, 1.4],
-   frame: 0.13,
-   /** The light of a wall's own shop fronts goes up to the third floor, so many metres over the ground floor, and this strong. */
-   spill: { reach: 9, gain: 1.8 },
-@@ -110,9 +117,8 @@ float neonStep(float light, float from, float px) {
-   return smoothstep(from - w, from + w, light);
- }
- 
--/** A wall's colour with the neons' light on it; paint = the wall's own, not dimmed by the dusk, known = \`neonKnown\` by night. */
--vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
--  vec4 l = neonAround(p + n * ${f(L.off)});
-+/** A wall's colour with the neons' light \`l\` on it; paint = the wall's own, not dimmed by the dusk, known = \`neonKnown\` by night. */
-+vec3 neonWall(vec3 color, vec3 paint, vec4 l, float known) {
-   float light = l.a * ${f(L.fall)};
-   float px = min(${f(L.soft)} * fwidth(light), 0.5 * light);
- #if defined(PAINTED)
-@@ -129,23 +135,33 @@ vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
-   return pow(lit, vec3(${f(1 / FILM.gamma)}));
- }
- 
--/** A wall at night in the one colour of its house (\`hue\`: its plaster's own), no brighter than a wall is, its stucco lighter. */
--vec3 neonHouse(vec3 color, vec3 hue, float stucco, float night) {
-+/** A wall at night in the one colour of its house (\`hue\`: its plaster's own), no brighter than a wall is, its stucco lighter; by a sign in that one's light \`l\`. */
-+vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float known, float night) {
-   float red = smoothstep(${L.house.red.map(f).join(", ")}, hue.r / max(hue.g, 0.001));
-   float blue = smoothstep(${L.house.blue.map(f).join(", ")}, hue.b / max(hue.r, 0.001));
-   float wine = red * (1.0 - blue);
-   float top = max(hue.r, max(hue.g, hue.b));
-   float clear = (top - min(hue.r, min(hue.g, hue.b))) / max(top, 0.001);
-   float plaster = max(red, 1.0 - smoothstep(${L.house.clear.map(f).join(", ")}, clear));
--  float l = dot(color, ${EYE});
-+  float seen0 = dot(color, ${EYE});
+@@ -64,6 +65,8 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+ const L = NEON_LOOK;
+ const F = NEON_FIELD;
+ const EYE = vec3(SEEN);
++/** A colour as the screen has it. */
++const screen = (hex: string): string => vec3([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
+ /** A colour as linear light. */
+ const linear = (hex: string): string => vec3([1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** FILM.gamma));
+ /** A colour as the screen has it, at the brightness 1. */
+@@ -147,19 +150,21 @@ vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float kno
    float knee = ${f(L.knee.from)} * mix(1.0, ${f(L.knee.wine)}, wine);
    float room = ${f(L.knee.room)} * mix(1.0, ${f(L.knee.wine)}, wine);
--  float over = max(l - knee, 0.0);
--  float seen = (l - over + over / (1.0 + over / room)) * mix(1.0, ${f(L.knee.dim)}, wine);
--  vec3 house = mix(${hueOf(L.house.slate)}, mix(${hueOf(L.house.wine)}, ${hueOf(L.house.violet)}, blue), red);
--  float share = mix(${f(L.house.dark)}, ${f(L.house.lit)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, l)) * plaster;
--  seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, l));
--  return mix(color, mix(color / max(l, 0.0001), house, share) * seen, night);
-+  float over = max(seen0 - knee, 0.0);
-+  float seen = (seen0 - over + over / (1.0 + over / room)) * mix(1.0, ${f(L.knee.dim)}, wine);
-+  float plum = step(${f(L.sky.cold[1])}, hue.g / max(hue.r, 0.001)) * step(seed, ${f(L.house.seed)});
-+  vec3 house = mix(mix(${hueOf(L.house.slate)}, ${hueOf(L.house.plum)}, plum), mix(${hueOf(L.house.wine)}, ${hueOf(L.house.violet)}, blue), red);
-+  float share = mix(${f(L.house.dark)}, ${f(L.house.lit)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0)) * plaster;
-+  float bright = max(l.r, max(l.g, l.b));
-+  float near = l.a * ${f(L.fall)};
-+  float glow = smoothstep(${f(L.glow.from)}, ${f(L.glow.to)}, near) * known;
-+  float neon = smoothstep(${L.glow.clear.map(f).join(", ")}, 1.0 - min(l.r, min(l.g, l.b)) / max(bright, 0.0001)) * smoothstep(0.02, 0.2, near) * known;
-+  vec3 light = pow(l.rgb / max(bright, 0.0001), vec3(${f(1 / FILM.gamma)}));
-+  light /= max(dot(light, ${EYE}), 0.05);
-+  house = mix(house, light, max(${f(L.glow.wide)} * neon, ${f(L.glow.hue)} * glow));
-+  share = mix(share, ${f(L.house.dark)} * plaster, glow);
-+  seen *= 1.0 + ${f(L.glow.gain)} * glow;
-+  seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0));
-+  return mix(color, mix(color / max(seen0, 0.0001), house, share) * seen, night);
+   float over = max(seen0 - knee, 0.0);
+-  float seen = (seen0 - over + over / (1.0 + over / room)) * mix(1.0, ${f(L.knee.dim)}, wine);
++  float seen = (seen0 - over + over / (1.0 + over / room));
++  seen *= mix(1.0, mix(mix(${f(L.knee.bright.wine)}, ${f(L.knee.bright.ochre)}, smoothstep(${L.knee.bright.clear.map(f).join(", ")}, clear)), ${f(L.knee.bright.violet)}, blue), red);
+   float plum = step(${f(L.sky.cold[1])}, hue.g / max(hue.r, 0.001)) * step(seed, ${f(L.house.seed)});
+   vec3 house = mix(mix(${hueOf(L.house.slate)}, ${hueOf(L.house.plum)}, plum), mix(${hueOf(L.house.wine)}, ${hueOf(L.house.violet)}, blue), red);
+-  float share = mix(${f(L.house.dark)}, ${f(L.house.lit)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0)) * plaster;
++  float share = mix(${f(L.house.dark)}, mix(${f(L.house.lit)}, ${f(L.house.lamped)}, wine), smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0)) * plaster;
+   float bright = max(l.r, max(l.g, l.b));
+   float near = l.a * ${f(L.fall)};
+   float glow = smoothstep(${f(L.glow.from)}, ${f(L.glow.to)}, near) * known;
+   float neon = smoothstep(${L.glow.clear.map(f).join(", ")}, 1.0 - min(l.r, min(l.g, l.b)) / max(bright, 0.0001)) * smoothstep(0.02, 0.2, near) * known;
+   vec3 light = pow(l.rgb / max(bright, 0.0001), vec3(${f(1 / FILM.gamma)}));
++  light = mix(${screen(L.glow.lilac)}, light, max(neon, smoothstep(0.9, 1.1, l.r / max(l.b, 0.0001))));
+   light /= max(dot(light, ${EYE}), 0.05);
+-  house = mix(house, light, max(${f(L.glow.wide)} * neon, ${f(L.glow.hue)} * glow));
++  house = mix(house, light, max(mix(${L.glow.wide.map(f).join(", ")}, wine) * neon, mix(${L.glow.hue.map(f).join(", ")}, wine) * glow));
+   share = mix(share, ${f(L.house.dark)} * plaster, glow);
+-  seen *= 1.0 + ${f(L.glow.gain)} * glow;
++  seen *= 1.0 + mix(${L.glow.gain.map(f).join(", ")}, wine) * glow;
+   seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0));
+   return mix(color, mix(color / max(seen0, 0.0001), house, share) * seen, night);
  }
- #endif
+diff --git a/packages/engine/src/renderer/atmosphere.ts b/packages/engine/src/renderer/atmosphere.ts
+index 66b747cc5..2ce31ac77 100644
+--- a/packages/engine/src/renderer/atmosphere.ts
++++ b/packages/engine/src/renderer/atmosphere.ts
+@@ -7,10 +7,18 @@ const SKY_VERTEX = /* glsl */ `
+ precision highp float;
+ attribute vec3 position;
+ uniform mat4 worldViewProjection;
++#ifdef DUSK
++uniform mat4 world;
++varying float vHigh;
++#endif
+ varying vec3 vDir;
+ void main(void) {
+   vDir = position;
+   gl_Position = worldViewProjection * vec4(position, 1.0);
++#ifdef DUSK
++  // The dome goes with the eye: how high over the city that is.
++  vHigh = world[3].y;
++#endif
+ }
  `;
-@@ -168,8 +184,9 @@ export const NEON_PAINT_GLSL = {
- export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
-   if (abs(n.y) < 0.5) {
-     float known = neonKnown(vWorldPos) * neonNight;
--    vec3 wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), vWorldPos, n, known);
--    wall = neonHouse(wall, neonHue, neonStucco(vUV, vUV2, n, dist), neonNight);
-+    vec4 l = neonAround(vWorldPos + n * ${f(L.off)});
-+    vec3 wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), l, known);
-+    wall = neonHouse(wall, neonHue, l, floor(fract(vUV2.y) * 256.0) / 256.0, neonStucco(vUV, vUV2, n, dist), known, neonNight);
-     color = mix(wall, color, glass.a);
-   }
+ 
+@@ -79,6 +87,8 @@ uniform float coverHi;
+ #ifdef DUSK
+ /** How much of the night's dusk there is (ADR-0143 P1b). */
+ uniform float duskNow;
++/** How high the eye is (m). */
++varying float vHigh;
  #endif
+ float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+ float noise(vec2 p) {
+@@ -388,7 +398,7 @@ export class Atmosphere {
+     const sky = MeshBuilder.CreateSphere("sky", { diameter: SKY_DIAMETER, segments: 24, sideOrientation: MeshClass.BACKSIDE }, this.scene);
+     const m = new ShaderMaterial("sky", this.scene, { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT }, {
+       attributes: ["position"],
+-      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow"] : [])],
++      uniforms: ["worldViewProjection", "zenith", "horizon", "cityGlow", "cloudLit", "flash", "coverLo", "coverHi", ...(this.dusk ? ["duskNow", "world"] : [])],
+       ...(this.dusk ? { defines: [DUSK] } : {}),
+     });
+     if (this.dusk) m.setFloat("duskNow", 1);
+diff --git a/packages/engine/src/renderer/mapcity/lamp-halos.ts b/packages/engine/src/renderer/mapcity/lamp-halos.ts
+index 784f81de2..a09b7fb27 100644
+--- a/packages/engine/src/renderer/mapcity/lamp-halos.ts
++++ b/packages/engine/src/renderer/mapcity/lamp-halos.ts
+@@ -34,7 +34,7 @@ export class LampHalos {
+     private readonly materials: ToonMaterials,
+     quality: RenderQuality,
+   ) {
+-    this.halo = new PropHaloMaterial(scene);
++    this.halo = new PropHaloMaterial(scene, materials.cityLook.neons);
+     this.streaks = new LampStreakFeed(materials.wet, quality);
+   }
+ 
 diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
-index 84a04d264..f074723de 100644
+index f074723de..76a60cc8c 100644
 --- a/packages/engine/src/renderer/mapcity/neon-sources.ts
 +++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
-@@ -19,6 +19,8 @@ export const NEON_POWER = {
+@@ -18,9 +18,9 @@ export const NEON_POWER = {
+   /** A board: over `size` metres of it one source, `gain` times `least` and `more` for each square metre of it, `most` at the most; how far (m); this far off its wall. */
    sign: { size: 1.7, gain: 0.42, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
    /** The game's own signs are of full letters: so many times stronger than a board of the map, and they reach further (m). */
-   own: { gain: 7.2, reach: 11 },
-+  /** The wall right by a board shines the most: so many times its strength more there and so far (m), a board of the map and a sign of the game's. */
-+  close: { gain: 4, own: 1, reach: 3.2 },
+-  own: { gain: 7.2, reach: 11 },
++  own: { gain: 5.4, reach: 11 },
+   /** The wall right by a board shines the most: so many times its strength more there and so far (m), a board of the map and a sign of the game's. */
+-  close: { gain: 4, own: 1, reach: 3.2 },
++  close: { gain: 3.3, own: 1.8, reach: 3.2 },
    /** A hologram, a pane of light half as strong as a board. */
    holo: 0.45,
    /** A line under the eaves: one every so many metres. */
-@@ -129,19 +131,20 @@ export const signSources = (sink: MeshSink, neon: readonly [string, string] | nu
-       for (const c of [0, 1, 2] as const) heap.n[c] += n[c] * part;
-     }
-   }
--  for (const heap of heaps.values()) out.push(ofHeap(heap));
-+  for (const heap of heaps.values()) out.push(...ofHeap(heap));
-   return out;
- };
+diff --git a/packages/engine/src/renderer/mapcity/prop-halo.ts b/packages/engine/src/renderer/mapcity/prop-halo.ts
+index 2c1c689cf..c237cc4ba 100644
+--- a/packages/engine/src/renderer/mapcity/prop-halo.ts
++++ b/packages/engine/src/renderer/mapcity/prop-halo.ts
+@@ -33,7 +33,8 @@ void main(void) {
+ }
+ `;
  
--const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource => {
-+const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
-   const at = { x: x / area, y: y / area, z: z / area, color: linear(color) };
--  if (what === "lantern") return { ...at, power: P.lantern.power, reach: P.lantern.reach };
--  if (what === "rod") return { ...at, power: P.rod.power, reach: P.rod.reach };
-+  if (what === "lantern") return [{ ...at, power: P.lantern.power, reach: P.lantern.reach }];
-+  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach }];
-   const len = Math.hypot(...n) || 1;
-   const out: Colour = [n[0] / len, n[1] / len, n[2] / len];
-   const S = P.sign;
-   const power = S.gain * Math.min(S.most, S.least * Math.min(1, area) + S.more * area) * (what === "holo" ? P.holo : 1);
--  return { x: at.x + out[0] * S.out, y: at.y + out[1] * S.out, z: at.z + out[2] * S.out, color: at.color, power, reach: S.reach, n: out };
-+  const board: NeonSource = { x: at.x + out[0] * S.out, y: at.y + out[1] * S.out, z: at.z + out[2] * S.out, color: at.color, power, reach: S.reach, n: out };
-+  return what === "holo" ? [board] : [board, { ...board, power: power * P.close.gain, reach: P.close.reach }];
- };
+-const FRAGMENT = /* glsl */ `
++/** `glow`: how strong the light in the air round a lamp is, as GLSL; its pool on the ground stays. */
++const fragment = (glow: string) => /* glsl */ `
+ precision highp float;
+ varying vec2 vUV;
+ varying vec3 vColor;
+@@ -44,12 +45,15 @@ uniform float fogDensity;
+ void main(void) {
+   float r = length(vUV);
+   float k = max(1.0 - r, 0.0);
+-  float a = vKind < 0.5 ? pow(k, 2.2) * 0.85 + pow(k, 9.0) * 0.7 : pow(k, 1.5) * 0.38;
++  float a = vKind < 0.5 ? ${glow} : pow(k, 1.5) * 0.38;
+   a *= intensity * exp(-fogDensity * vDist * 0.6);
+   gl_FragColor = vec4(vColor * a, a);
+ }
+ `;
  
- /** The light of the shop fronts over the street before them: the mean of their colours, which the shader alone draws (`SHOP_LIGHT`). */
-@@ -169,11 +172,12 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
-   const wide = Math.max(view.size.x, view.size.z);
-   const [nu, nv] = [Math.max(1, Math.round(wide / S.size)), Math.max(1, Math.round(view.size.y / S.size))];
-   const power = P.own.gain * S.gain * Math.min(S.most, S.least + (S.more * wide * view.size.y) / (nu * nv));
--  return Array.from({ length: nu * nv }, (_, i): NeonSource => {
-+  return Array.from({ length: nu * nv }, (_, i): NeonSource[] => {
-     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
-     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
--    return { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n };
--  });
-+    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n };
-+    return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
-+  }).flat();
- };
++/** Among the neons (ADR-0143 P1d-2) a lamp's wide light is this much, or it turns the front behind it brown; its core stays. */
++const HALO = { soft: 0.53, core: 0.7 };
++
+ /**
+  * The street lamps' halos (ADR-0047): camera-facing additive sprites at every light and soft
+  * pools on the pavement under them, one mesh per cell, no dynamic lights. They fade out by day
+@@ -58,8 +62,8 @@ void main(void) {
+ export class PropHaloMaterial {
+   readonly material: ShaderMaterial;
  
- /** The street lamps, from the list the wet street mirrors. */
+-  constructor(scene: Scene) {
+-    const m = new ShaderMaterial("street-prop-halos", scene, { vertexSource: VERTEX, fragmentSource: FRAGMENT }, {
++  constructor(scene: Scene, soft = false) {
++    const m = new ShaderMaterial("street-prop-halos", scene, { vertexSource: VERTEX, fragmentSource: fragment(soft ? `${HALO.soft} * pow(k, 2.2) + ${HALO.core} * pow(k, 9.0)` : "pow(k, 2.2) * 0.85 + pow(k, 9.0) * 0.7") }, {
+       attributes: ["position", "color", "uv", "uv2"],
+       uniforms: ["view", "viewProjection", "cameraPosition", "intensity", "fogDensity"],
+       needAlphaBlending: true,
+diff --git a/packages/engine/test/dusk-look.test.ts b/packages/engine/test/dusk-look.test.ts
+index 2042f9788..98c0fe7c1 100644
+--- a/packages/engine/test/dusk-look.test.ts
++++ b/packages/engine/test/dusk-look.test.ts
+@@ -343,7 +343,7 @@ describe("the sky and the neon", () => {
+   const skyColour = (rise: number, dusk: number | null, cover = 2): number[] => {
+     const d = Math.sqrt(1 - rise * rise);
+     const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK]).call("main", [], {
+-      vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, gl_FragColor: [0, 0, 0, 0],
++      vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, vHigh: 1.6, gl_FragColor: [0, 0, 0, 0],
+     }).out["gl_FragColor"] as number[];
+     return out;
+   };
