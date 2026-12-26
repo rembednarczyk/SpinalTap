@@ -3,6 +3,7 @@ import { SCENERY_ID_BASE, WORLD_SCENERY, chunkAt, furniturePrisms, groundY, surf
 import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
 import { LANTERN_DROP, type Span, cablePoint, findSpans, spanBillboard, spanCables, spanFootbridge } from "../mapcity/canyon-plan";
 import { spanCurtain } from "../mapcity/canyon-signs";
+import { LANTERN, STREET_CABLES, quietSpans } from "../mapcity/lantern-lines";
 import { curtainSpans } from "../mapcity/neon-curtain";
 import { facadeFrame } from "../mapcity/facade-frame";
 import { isLandmarkFrame, landmarkAt, withLandmark } from "../mapcity/landmarks";
@@ -48,6 +49,9 @@ const POLE_TOP = 10;
 const FRAME_NEAR = 32;
 /** A cable's radius as a post (m): the thickest is 0.07 m. */
 const CABLE_R = 0.05;
+/** Half a lantern's reach across its cable, turned any way, and how far its foot hangs under it (m). */
+const LINE_HALF = 0.17;
+const LINE_DROP = LANTERN.hang + LANTERN.high / 2 + 0.01;
 /** The glazed box of a footbridge over its floor (m, `canyon-plan.ts`). */
 const FOOTBRIDGE_H = 2.8;
 
@@ -158,11 +162,26 @@ const curtainBox = (s: Span, facades: boolean): AirPrism | null => {
   return { ring: boxRing(c, across, (cu.to - cu.from) / 2 + 0.1, 0.1), bottom: cu.y - cu.drop, top: cu.y, pad: 0, ...(s.row === undefined ? {} : { leap: true as const }) };
 };
 
+/** How a fixed cable of the deptak's lanterns is cut for the air (m): each piece's box is as low as its own lanterns, so a patrol flies over it. */
+const LINE_PIECE = 3;
+/** The boxes of the full look's fixed lantern cables near the axes: the patrols fly over them, as over the curtains' rows. */
+export const lineBoxes = (near: (x: number, z: number) => boolean): AirPrism[] => STREET_CABLES.flatMap((c) => {
+  const long = Math.hypot(c.b.x - c.a.x, c.b.z - c.a.z);
+  const across = { x: (c.b.x - c.a.x) / long, z: (c.b.z - c.a.z) / long };
+  const n = Math.ceil(long / LINE_PIECE);
+  return Array.from({ length: n }, (_, i): AirPrism => {
+    const [p, q] = [cablePoint(c, i / n), cablePoint(c, (i + 1) / n)];
+    const mid = cablePoint(c, (i + 0.5) / n);
+    return { ring: boxRing(mid, across, long / n / 2, LINE_HALF), bottom: Math.min(p.y, q.y, mid.y) - (c.lanterns ? LINE_DROP : CABLE_R), top: Math.max(p.y, q.y) + CABLE_R, pad: 0, leap: true };
+  }).filter((b) => b.ring.some((r) => near(r.x, r.z)));
+});
+
 /** The buildings' solids and what hangs over the streets between them near the given axes. */
 function* buildingAir(items: readonly Item[], near: (x: number, z: number) => boolean, surfaceAt: (x: number, z: number) => number, idOf: IdOf, facades: boolean): Steps<{ prisms: AirPrism[]; posts: AirPost[] }> {
   const entries = new MapEntries();
   const prisms: AirPrism[] = [];
   const posts: AirPost[] = [];
+  if (facades) prisms.push(...lineBoxes(near));
   for (let i = 0; i < items.length; i++) {
     if (i % STEP_VIEWS === STEP_VIEWS - 1) yield;
     const { view, at } = items[i] as Item;
@@ -185,7 +204,8 @@ function* buildingAir(items: readonly Item[], near: (x: number, z: number) => bo
       for (const r of cableRuns(f)) posts.push(...runPosts((t) => cablePoint(r, t), Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z), CABLE_R, 0));
       continue;
     }
-    const spans = findSpans(f, entries.acrossAt, facades ? surfaceAt : undefined);
+    const own = findSpans(f, entries.acrossAt, facades ? surfaceAt : undefined);
+    const spans = facades ? quietSpans(own) : own;
     for (const s of spans) {
       // A span a step, its cables' points and what hangs from it (ADR-0115 C2: a building's spans at once took up to 13 ms).
       yield;
