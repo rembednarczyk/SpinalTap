@@ -2,6 +2,18 @@ import { Constants, RawTexture3D, type Scene, type ShaderMaterial } from "../bab
 import { NEON_FIELD, NeonField, type NeonSolid } from "./neon-field";
 import { NEON_SAMPLER } from "./neon-look";
 
+/** What of the graphics card writes a block of a 3D texture, which Babylon only takes whole (the tools' types know no WebGL). */
+interface Card {
+  readonly TEXTURE_3D: number;
+  readonly RGBA: number;
+  readonly UNSIGNED_BYTE: number;
+  readonly UNPACK_ALIGNMENT: number;
+  readonly UNPACK_ROW_LENGTH: number;
+  readonly UNPACK_IMAGE_HEIGHT: number;
+  pixelStorei(name: number, value: number): void;
+  texSubImage3D(target: number, level: number, x: number, y: number, z: number, width: number, height: number, depth: number, format: number, type: number, data: Uint8Array, offset: number): void;
+}
+
 /** Seconds the light takes to come up where the eye has jumped to. */
 const RISE = 0.4;
 
@@ -53,8 +65,8 @@ export class ToonNeon {
     if (field.pending === 0) at.w = Number.isFinite(slice) ? Math.min(1, at.w + dt / RISE) : 1;
   }
 
-  private get gl(): WebGL2RenderingContext | undefined {
-    return (this.scene.getEngine() as unknown as { _gl?: WebGL2RenderingContext })._gl;
+  private get gl(): Card | undefined {
+    return (this.scene.getEngine() as unknown as { _gl?: Card })._gl;
   }
 
   private made(field: NeonField): RawTexture3D {
