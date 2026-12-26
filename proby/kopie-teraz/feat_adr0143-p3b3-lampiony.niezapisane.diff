@@ -211,3 +211,126 @@ index 47cdd67ce..86313dc17 100644
    for (const { at, color, hang } of hungIn(spans, b, lite, ground)) lanternBody(sink, at, color, hang);
  };
  
+diff --git a/packages/engine/test/lantern-lines.test.ts b/packages/engine/test/lantern-lines.test.ts
+index 8a3b15c67..c986cba5d 100644
+--- a/packages/engine/test/lantern-lines.test.ts
++++ b/packages/engine/test/lantern-lines.test.ts
+@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
+ import { type SpanCable, cablePoint, findSpans, spanCables, spanLanterns } from "../src/renderer/mapcity/canyon-plan";
+ import { upperGlass } from "../src/renderer/mapcity/facade2077/window-grid";
+ import { isLandmarkFrame } from "../src/renderer/mapcity/landmarks";
+-import { LANTERN, LANTERN_COLORS, LANTERN_FANS, LINE_SAG, STREET_CABLES, lanternSpots, lineCable, quietSpans, streetLanterns } from "../src/renderer/mapcity/lantern-lines";
++import { HOOK, LANTERN, LANTERN_COLORS, LANTERN_FANS, LANTERN_MAST, LINE_SAG, STREET_CABLES, lanternSpots, lineCable, quietSpans, streetLanterns } from "../src/renderer/mapcity/lantern-lines";
+ import { CURTAIN_ROWS, onStretch } from "../src/renderer/mapcity/neon-curtain";
+ import { planNearSuper } from "../src/renderer/mapcity/superstructure";
+ import { MeshSink, type Vec } from "../src/renderer/mesh-sink";
+@@ -26,8 +26,8 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+     expect(LANTERN_FANS.map((f) => f.x)).toEqual([246, 256, 266, 276, 286, 296, 304, 313, 323, 333, 346, 357, 369, 384, 402]);
+     for (const { x, cables } of LANTERN_FANS) {
+       const crossing = x > 300 && x < 340;
+-      // At 286 the crown of a tree stands where two of the three would hang.
+-      expect(cables.length, `${x}`).toBe(x === 286 ? 1 : crossing ? 4 : 3);
++      // At 286 the crown of a tree stands where one of the three would hang.
++      expect(cables.length, `${x}`).toBe(x === 286 ? 2 : crossing ? 4 : 3);
+       expect(cables.map((c) => c[6] === null), `${x}`).toEqual(cables.map((_, i) => i === 3));
+       const [from, to] = [cables.map((c) => c[0]), cables.map((c) => c[3])];
+       expect(Math.max(...from) - Math.min(...from), `${x}`).toBeLessThan(3.2);
+@@ -36,7 +36,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+       const own = cables.flatMap((c) => c[6] ?? []);
+       expect(new Set(own).size, `${x}`).toBe(own.length);
+     }
+-    expect(STREET_CABLES).toHaveLength(47);
++    expect(STREET_CABLES).toHaveLength(48);
+     expect(new Set(STREET_CABLES.flatMap((c) => c.lanterns ?? []))).toEqual(new Set(LANTERN_COLORS));
+   });
+ 
+@@ -54,7 +54,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+     expect([LINE_SAG.least, LINE_SAG.share]).toEqual([0.35, 0.035]);
+   });
+ 
+-  it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern wall, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
++  it("carry a lantern of 23 by 31 cm every 1.55 m, the first 0.8 m from the northern hook, its middle 27 cm under the cable, and tell where each hangs and its colour", () => {
+     expect([LANTERN.wide, LANTERN.high]).toEqual([0.23, 0.31]);
+     let all = 0;
+     for (const c of STREET_CABLES) {
+@@ -83,24 +83,47 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+     expect(told[0]!.at).toEqual(lanternSpots(STREET_CABLES[0]!)[0]);
+   });
+ 
+-  it("are tied to the drawn fronts, on their plaster under the eaves, none on a landmark nor within 4 m of one", () => {
++  /** Where nothing is tied: a landmark, and a church, one with a recipe of its own or not. */
++  const spared = (f: (typeof frames)[number]): boolean => isLandmarkFrame(f) || f.b.use === "church";
++
++  it("are tied by hooks to the drawn fronts, on their plaster under the eaves and 30 cm off every window, none on a landmark nor a church nor within 4 m of one, but the last fan to its mast", () => {
+     const walls = frames.flatMap((f) => f.walls.map((w) => ({ f, w, glass: isLandmarkFrame(f) ? [] : upperGlass(f, w) })));
+     const off = ({ w }: (typeof walls)[number], e: Vec) => {
+       const u = Math.max(0, Math.min(w.length, ((e.x - w.a.x) * (w.b.x - w.a.x) + (e.z - w.a.z) * (w.b.z - w.a.z)) / w.length));
+       return { u, d: Math.hypot(w.a.x + ((w.b.x - w.a.x) * u) / w.length - e.x, w.a.z + ((w.b.z - w.a.z) * u) / w.length - e.z) };
+     };
+     expect(walls.some(({ f }) => isLandmarkFrame(f))).toBe(true);
+-    for (const c of STREET_CABLES) for (const e of [c.a, c.b]) {
++    expect(walls.some(({ f }) => spared(f) && !isLandmarkFrame(f))).toBe(true);
++    let masted = 0;
++    for (const c of STREET_CABLES) for (const [i, e] of c.hooks.map((h) => h.at).entries()) {
++      const { n } = c.hooks[i]!;
++      const tied = i === 0 ? c.a : c.b;
++      expect([tied.x - e.x, tied.y - e.y, tied.z - e.z]).toEqual([n.x * HOOK.reach, 0, n.z * HOOK.reach].map((v) => expect.closeTo(v, 9)));
++      if (i === 0 && Math.abs(e.x - LANTERN_MAST.x) < 0.01) {
++        expect([e.z, n.z]).toEqual([LANTERN_MAST.z - LANTERN_MAST.wide / 2, -1].map((v) => expect.closeTo(v, 6)));
++        expect(e.y).toBeLessThan(LANTERN_MAST.top - 0.2);
++        masted++;
++        continue;
++      }
+       const near = walls.map((x) => ({ x, ...off(x, e) })).sort((p, q) => p.d - q.d);
+       const { x: { f, w, glass }, u, d } = near[0]!;
+       expect(d, `${e.x}`).toBeLessThan(0.02);
+-      expect([w.blind, isLandmarkFrame(f)], `${e.x}`).toEqual([false, false]);
++      expect([w.blind, spared(f)], `${e.x}`).toEqual([false, false]);
++      expect(w.nx * n.x + w.nz * n.z, `${e.x}`).toBeGreaterThan(0.999);
+       // The street's fronts: the northern end's looks south, the other's north.
+-      expect(e === c.a ? w.nz : -w.nz, `${e.x}`).toBeLessThan(-0.7);
++      expect(i === 0 ? w.nz : -w.nz, `${e.x}`).toBeLessThan(-0.7);
+       expect(e.y, `${e.x}`).toBeLessThan(f.eave - 0.55);
+-      expect(glass.filter((g) => u > g.u0 - 0.05 && u < g.u1 + 0.05 && e.y - f.b.base > g.y0 - 0.05 && e.y - f.b.base < g.y1 + 0.05), `${e.x} ${e.y}`).toEqual([]);
+-      expect(near.find((n) => isLandmarkFrame(n.x.f))!.d, `${e.x}`).toBeGreaterThan(4);
++      const y = e.y - f.b.base;
++      expect(Math.min(9, ...glass.map((g) => Math.hypot(Math.max(g.u0 - u, u - g.u1, 0), Math.max(g.y0 - y, y - g.y1, 0)))), `${e.x} ${e.y}`).toBeGreaterThan(0.3);
++      expect(near.find((q) => spared(q.x.f))!.d, `${e.x}`).toBeGreaterThan(4);
+     }
++    expect(masted).toBe(3);
++    // The mast stands on the paving, 0.5 to 1 m before the church's wall.
++    const m = { x: LANTERN_MAST.x, y: 0, z: LANTERN_MAST.z };
++    const wall = Math.min(...walls.filter(({ f }) => spared(f)).map((w) => off(w, m).d));
++    expect(wall).toBeGreaterThan(0.5);
++    expect(wall).toBeLessThan(1);
++    expect(LANTERN_MAST.foot).toBeLessThan(ground(m.x, m.z)!);
+   });
+ 
+   const { things, slots } = deptakThings(frames);
+@@ -208,8 +231,10 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+   });
+ 
+   it("are read from the table corner for corner", () => {
+-    const c = lineCable([1, 2, 3, 4, 5, 15, 2]);
+-    expect([c.a, c.b, c.lanterns]).toEqual([{ x: 1, y: 2, z: 3 }, { x: 4, y: 5, z: 15 }, "#00d8f4"]);
+-    expect(lineCable([1, 2, 3, 4, 5, 15, null]).lanterns).toBeNull();
++    const c = lineCable([1, 2, 3, 4, 5, 15, 2, 90, 180]);
++    const near = (x: number, y: number, z: number) => ({ x: expect.closeTo(x, 9), y, z: expect.closeTo(z, 9) });
++    expect([c.a, c.b, c.lanterns]).toEqual([near(1, 2, 3.1), near(3.9, 5, 15), "#00d8f4"]);
++    expect(c.hooks.map((h) => h.at)).toEqual([{ x: 1, y: 2, z: 3 }, { x: 4, y: 5, z: 15 }]);
++    expect(lineCable([1, 2, 3, 4, 5, 15, null, 90, 180]).lanterns).toBeNull();
+   });
+ });
+diff --git a/packages/engine/test/lantern-look.test.ts b/packages/engine/test/lantern-look.test.ts
+index fbf426e66..c4bf738a1 100644
+--- a/packages/engine/test/lantern-look.test.ts
++++ b/packages/engine/test/lantern-look.test.ts
+@@ -243,7 +243,7 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
+     for (const [lite, pieces] of [[false, 12], [true, 6]] as const) {
+       const { near } = planned([], lite, box);
+       const line = Array.from({ length: pieces * 16 }, (_, v) => vec(near.positions, v));
+-      expect(near.vertexCount - (lite ? 0 : lanternSpots(c!).length * 52)).toBe(pieces * 16);
++      expect(near.vertexCount - (lite ? 0 : lanternSpots(c!).length * 52 + 2 * 48)).toBe(pieces * 16);
+       // Each piece's upright face from its start to its end, as thick at both.
+       for (let i = 0; i < pieces; i++) for (const [at, low, up] of [[i, 0, 3], [i + 1, 1, 2]] as const) {
+         const on = cablePoint(c!, at / pieces);
