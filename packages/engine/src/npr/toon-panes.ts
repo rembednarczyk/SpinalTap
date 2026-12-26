@@ -41,8 +41,8 @@ export interface PaneCode {
 
 /** Metres to a step of each number. */
 export const PANE_STEP = { size: 0.02, side: 0.2, under: 0.32 } as const;
-/** A greenhouse's: its rows of panes lean in one over the other, so its floor and its front are told finer, in the place of the bars and of its right end. */
-export const GREEN_STEP = { side: 0.35, under: 0.02, behind: 0.05 } as const;
+/** A greenhouse's: its panes stand edge to edge and lean in one over the other, so its left end, its floor and its front are told finer, and its width in the seed's place, one for all of them. */
+export const GREEN_STEP = { wide: 0.4, side: 0.1, under: 0.02, behind: 0.05 } as const;
 /** The lowest second coordinate of a pane: over everything `wallMeta` and `trimMeta` write. */
 export const PANE_MARK = 32768 * 64;
 
@@ -50,12 +50,14 @@ const step = (x: number, unit: number, most: number): number => Math.max(0, Math
 
 /** A pane's numbers as its corners carry them: uv2, and the colour's alpha (under a quarter, as all that is self-lit). Each keeps to 17 bits: the card's interpolation loses the last ones. */
 export const paneMeta = (p: PaneCode): { readonly meta: readonly [number, number]; readonly alpha: number } => {
-  const size = step(p.half, PANE_STEP.size, 255) * 512 + step(p.high, PANE_STEP.size, 511);
   const green = p.room === "green";
+  // A greenhouse's pane is under 5.1 m high: the height's top bit is the odd one of its left end's finer steps.
+  const fine = step(p.left, GREEN_STEP.side, 127);
+  const size = step(p.half, PANE_STEP.size, 255) * 512 + (green ? step(p.high, PANE_STEP.size, 255) + (fine & 1) * 256 : step(p.high, PANE_STEP.size, 511));
   const deep = step(p.under, GREEN_STEP.under, 255);
   const more = green ? deep >> 4 : (p.bars ?? 0) + (p.transom ? 4 : 0) + (p.rail ? 8 : 0);
-  const code = (green ? step(p.right, GREEN_STEP.side, 31) : p.seed & 31) + (p.lit ? 32 : 0) + PANE_ROOM[p.room] * 64 + PANE_SHAPE[p.shape] * 512 + more * 2048;
-  const left = step(p.left, PANE_STEP.side, 63);
+  const code = (green ? step(p.left + p.right, GREEN_STEP.wide, 31) : p.seed & 31) + (p.lit ? 32 : 0) + PANE_ROOM[p.room] * 64 + PANE_SHAPE[p.shape] * 512 + more * 2048;
+  const left = green ? fine >> 1 : step(p.left, PANE_STEP.side, 63);
   // All panes of a hall tell one width of it, or its lamps would hang at another step behind each: the right end is what the left one leaves of it. The hair's breadth less keeps a width on a half step to one side.
   const right = step(step(p.left + p.right - 1e-6, PANE_STEP.side, 126) - left, 1, 63);
   const room = left * 1024 + (green ? step(p.behind ?? 0, GREEN_STEP.behind, 63) : right) * 16 + (green ? deep & 15 : step(p.under, PANE_STEP.under, 15));
@@ -89,9 +91,11 @@ export const PANE_LOOK = {
   glint: [0.5, 3],
   /** How many of the places in each of a greenhouse's three rows have a plant: a quarter of its panes show one. */
   plants: 0.1,
-  /** A greenhouse's round lamps: about how far apart in a row, how big, how high they hang; its trough along the back: from and to, and how high the leaves over it reach (m). */
-  globes: [2.3, 0.19, 2.2],
+  /** A greenhouse's round lamps: about how far apart in a row, how big, how high they hang, how far behind the glass: so near that between the pane's foot and its head each is whole from the street, from the roofs' height and from across. Its trough along the back: from and to, and how high the leaves over it reach (m). */
+  globes: [2.3, 0.19, 2.3, 0.3],
   trough: [1.55, 1.85, 0.5],
+  /** Its rows of beds: how far in the first is, how far apart they are (m). */
+  rows: [0.55, 1.45],
   /** Its two people: where along the house, how far in (m). */
   gardeners: [0.24, 1.25, 0.7, 2.7],
   /** About how far apart a hall's lamps hang (m): in whole steps, half of one from its end walls. */
@@ -250,6 +254,13 @@ float leafy(vec2 p, float high, float h, float px) {
   return max(pot, max(leaf, cut(-0.018, -x, px)) * span(p.y, 0.25, high, px));
 }
 
+/** One of the two who tend a greenhouse: k 0 by its near bed, 1 further in and turned the other way. No wall is ever before them: they stand inside the room. */
+vec2 gardener(vec2 from, vec2 s, float wide, float k, float px, float dist) {
+  float in3 = k > 0.5 ? ${f(L.gardeners[3])} : ${f(L.gardeners[1])};
+  vec2 m = from + s * in3;
+  return shopper(vec2((m.x - wide * (k > 0.5 ? ${f(L.gardeners[2])} : ${f(L.gardeners[0])})) * (k > 0.5 ? -1.0 : 1.0), m.y - 0.2), k, px * (1.0 + in3 / dist));
+}
+
 /** A greenhouse, one hall behind all of its panes: ribs and a trough of green along its back at one height, a plant here and there on its low beds, two people, big lamps that burn as much as \`burn\`, clear glass high up. */
 vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, float px, float dist, float burn) {
   vec2 hit = roomHit(from, s, vec4(0.0, 0.0, size), ${f(L.depth.green)});
@@ -260,9 +271,8 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
   vec3 col = hit.y > 2.5 ? dusk(light, 0.72) : mix(light * 1.04, dusk(light, 0.82), up);
   // One rib along the back, faint: the vault's glass stays clear.
   col *= 1.0 - 0.08 * cut(-0.03, -abs((hit.y > 1.5 ? hit.x : at.y) - 2.1), fine) * step(hit.y, 2.5);
-  // Two panes to a lamp: the lamps hang in the middle of a pane, the back's ribs stand behind the glass's. By half metres, for no two panes tell the house's length to better than a hand.
-  float wide = floor(size.x * 2.0 + 0.5) * 0.5;
-  float pitch = lampStep(wide, ${f(L.globes[0])});
+  // Two panes to a lamp: the lamps hang in the middle of a pane, the back's ribs stand behind the glass's.
+  float pitch = lampStep(size.x, ${f(L.globes[0])});
   if (hit.y < 1.5) {
     float along = hit.y < 0.5 ? at.x : hit.x;
     float low = 1.0 - smoothstep(2.4, 3.0, at.y);
@@ -274,8 +284,10 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
     col = mix(col, mix(vec3(0.1, 0.19, 0.12), light * vec3(0.34, 0.52, 0.22), 0.55 + 0.3 * hash(vec2(n, id + 1.0))), span(at.y, ${f(L.trough[1])}, leaves, fine));
     col = mix(col, dusk(light, mix(0.26, 0.6, cut(${f(L.trough[1] - 0.05)}, at.y, fine))), span(at.y, ${f(L.trough[0])}, ${f(L.trough[1])}, fine));
   }
+  vec2 near2 = z0 > ${f(L.rows[0])} ? vec2(0.0) : gardener(from, s, size.x, 0.0, px, dist);
+  vec2 deep2 = gardener(from, s, size.x, 1.0, px, dist);
   for (int k = 2; k >= 0; k--) {
-    float z = 0.55 + 1.45 * float(k);
+    float z = ${f(L.rows[0])} + ${f(L.rows[1])} * float(k);
     if (z > hit.x || z < z0) continue;
     vec2 g = from + s * z;
     float gp = px * (1.0 + z / dist);
@@ -285,22 +297,22 @@ vec3 greenRoom(vec2 from, vec2 s, vec2 size, vec3 light, float id, float z0, flo
     float high = 0.7 + 0.9 * grown;
     float leaf = leafy(vec2(g.x - (n + 0.35 + 0.3 * grown) * 0.95, g.y - 0.32), high, h, gp) * step(${f(1 - L.plants)}, h);
     vec3 tone = mix(vec3(0.1, 0.19, 0.12), light * vec3(0.34, 0.52, 0.22), 0.35 + 0.32 * float(k)) * (grown > 0.5 ? 1.15 : 0.85);
-    // The bed the pots stand on.
-    float bed = cut(-0.36, -g.y, gp);
     if (k < 2) {
-      // Behind this bed one of the two who tend them.
-      float in3 = k > 0 ? ${f(L.gardeners[3])} : ${f(L.gardeners[1])};
-      if (in3 < hit.x) {
-        vec2 m = from + s * in3;
-        vec2 who = shopper(vec2((m.x - wide * (k > 0 ? ${f(L.gardeners[2])} : ${f(L.gardeners[0])})) * (k > 0 ? -1.0 : 1.0), m.y - 0.2), float(k), px * (1.0 + in3 / dist));
-        col = mix(col, mix(light * vec3(0.24, 0.15, 0.2), light * 0.1, who.y), who.x);
-      }
+      // Behind this bed one of the two.
+      vec2 who = k > 0 ? deep2 : near2;
+      col = mix(col, mix(light * vec3(0.24, 0.15, 0.2), light * 0.1, who.y), who.x);
     }
     col = mix(col, tone, leaf);
+    // The bed the pots stand on.
+    float bed = cut(-0.36, -g.y, gp);
     col = mix(col, dusk(light, mix(0.2, 0.5, cut(0.31, g.y, gp))), bed * step(0.3, h + float(k)));
-    if (k > 0) continue;
-    // Round lamps in one row by the glass, so none slips behind a rib as the eye walks along the house, their flexes no more than a shade on the glass; by day balls of white glass.
-    vec2 l = vec2((abs(fract(g.x / pitch + 0.25) - 0.5)) * pitch, g.y - ${f(L.globes[2])} + 0.1 * h);
+  }
+  // Round lamps in one row close behind the glass, so none slips behind a rib as the eye walks along the house or looks up from the street, their flexes no more than a shade on the glass; by day balls of white glass.
+  float lz = ${f(L.globes[3])};
+  if (lz < hit.x && lz >= z0) {
+    vec2 g = from + s * lz;
+    float gp = px * (1.0 + lz / dist);
+    vec2 l = vec2((abs(fract(g.x / pitch + 0.25) - 0.5)) * pitch, g.y - ${f(L.globes[2])});
     col *= 1.0 - 0.07 * cut(-0.012, -l.x, gp) * cut(0.17, l.y, gp);
     col = mix(col, mix(dusk(light, 0.9), vec3(1.0, 0.95, 0.82) * 1.05, burn), cut(-${f(L.globes[1])}, -length(l), gp));
   }
@@ -341,7 +353,7 @@ vec3 paneRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float kind, f
 vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 along, float dist, float night) {
   float size2 = floor(meta.x + 0.5);
   float half2 = floor(size2 / 512.0) * ${f(PANE_STEP.size)};
-  float high = mod(size2, 512.0) * ${f(PANE_STEP.size)};
+  float tall = mod(size2, 512.0);
   float code = floor(meta.y / 64.0 + 0.5) - 32768.0;
   float seed = mod(code, 32.0);
   float lit = mod(floor(code / 32.0), 2.0);
@@ -349,13 +361,15 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   float shape = mod(floor(code / 512.0), 4.0);
   float more = floor(code / 2048.0);
   bool green = kind > 1.5 && kind < 2.5;
+  float odd = green ? floor(tall / 256.0) : 0.0;
+  float high = (tall - odd * 256.0) * ${f(PANE_STEP.size)};
   float bars = green ? (shape > 0.5 ? 3.0 : 0.0) : mod(more, 4.0);
   float transom = green ? 0.0 : mod(floor(more / 4.0), 2.0);
   float rail = green ? 0.0 : floor(more / 8.0);
   float far = floor(tint.a * 262144.0 + 0.5);
-  float left = floor(far / 1024.0) * ${f(PANE_STEP.side)};
+  float left = floor(far / 1024.0) * ${f(PANE_STEP.side)} + odd * ${f(GREEN_STEP.side)};
   float ends = mod(floor(far / 16.0), 64.0);
-  float right = green ? seed * ${f(GREEN_STEP.side)} : ends * ${f(PANE_STEP.side)};
+  float wide2 = green ? seed * ${f(GREEN_STEP.wide)} : left + ends * ${f(PANE_STEP.side)};
   float under = green ? (more * 16.0 + mod(far, 16.0)) * ${f(GREEN_STEP.under)} : mod(far, 16.0) * ${f(PANE_STEP.under)};
   if (green) seed = 5.0;
 
@@ -408,7 +422,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
       float z0 = (green ? ends * ${f(GREEN_STEP.behind)} : 0.0) - in2.y * dot(up, outward);
       vec2 from = vec2(in2.x + left, under + in2.y * up.y) - s2 * z0;
       float ceil2 = green ? ${f(L.roof)} : max(under + high * up.y + 0.32, kind > 0.5 && kind < 1.5 ? 0.0 : 2.5);
-      vec2 size = vec2(max(left + right, 2.0 * half2), ceil2);
+      vec2 size = vec2(max(wide2, 2.0 * half2), ceil2);
       vec4 pane = vec4(left - half2, under, left + half2, under + high);
       vec3 room = paneRoom(from, s2, size, pane, light, kind, id, z0, px, dist, night) * stain;
       float glint = ${f(L.glint[0])} * step(mod(seed + floor(half2 * 50.0), ${f(L.glint[1])}), 0.5);

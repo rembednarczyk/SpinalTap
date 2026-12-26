@@ -49,7 +49,8 @@ const told = (f: Face) => {
   const code = Math.round((f.opt.meta![1] - PANE_MARK) / 64);
   const room = Math.round(f.opt.alpha! * 262144);
   const green = ((code >> 6) & 7) === PANE_ROOM.green;
-  return { lit: ((code >> 5) & 1) === 1, room: (code >> 6) & 7, seed: code & 31, left: (room >> 10) * PANE_STEP.side, right: green ? (code & 31) * GREEN_STEP.side : ((room >> 4) & 63) * PANE_STEP.side, under: (room & 15) * PANE_STEP.under };
+  const left = (room >> 10) * PANE_STEP.side + (green ? ((f.opt.meta![0] >> 8) & 1) * GREEN_STEP.side : 0);
+  return { lit: ((code >> 5) & 1) === 1, room: (code >> 6) & 7, seed: code & 31, left, right: green ? (code & 31) * GREEN_STEP.wide - left : ((room >> 4) & 63) * PANE_STEP.side, under: (room & 15) * PANE_STEP.under };
 };
 const panesOf = (solid: readonly Face[]): readonly Face[] => solid.filter((f) => (f.opt.meta?.[1] ?? 0) >= PANE_MARK);
 
@@ -359,9 +360,9 @@ describe("the rooms the panes are told", () => {
     expect(front).toHaveLength(6 * 6);
     for (const f of front) {
       const { a, b } = walls(f, 0);
-      expect(b - a).toBeGreaterThan(5.4);
-      expect(b - a).toBeLessThan(6.6);
-      expect(Math.abs(a - 1.65)).toBeLessThan(0.3);
+      // One width through all of them and each to five centimetres in its place, or whoever stands behind a rib is seen twice, once in the pane on either side of it.
+      expect(b - a).toBeCloseTo(5.6, 9);
+      expect(Math.abs(a - 1.85)).toBeLessThanOrEqual(GREEN_STEP.side / 2 + 1e-6);
     }
   });
 

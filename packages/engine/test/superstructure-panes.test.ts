@@ -429,43 +429,50 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const row = Array.from({ length: Math.round(wide / by) }, (_, i) => on((i + 0.5) * by));
     return row.flatMap((o, i) => (o && !row[i - 1] ? [[i * by, (i + (row.slice(i).findIndex((x) => !x) + 1 || row.length - i + 1) - 1) * by] as const] : []));
   };
-  const globe = (wide: number, y: number, z0 = 0, aside = 0) => runsOf(wide, (x) => {
-    const c = glsl.call("greenRoom", [[x, y], [aside, 0], [wide, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, z0, 0.002, 6, 1]).value as number[];
+  /** Where the glare of a greenhouse's lamps shows, straight in or up or aside by so much for a metre in: every run along the house at y over its floor, in the plane of its front. */
+  interface Look { readonly wide?: number; readonly z0?: number; readonly aside?: number; readonly up?: number; readonly by?: number }
+  const glare = (at: readonly number[], { wide = 6, z0 = 0, aside = 0, up = 0 }: Look): boolean => {
+    const c = glsl.call("greenRoom", [[...at], [aside, up], [wide, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, z0, 0.002, 6, 1]).value as number[];
     return c[0]! > 0.95 && c[2]! > 0.8;
-  });
+  };
+  const globe = (wide: number, y: number, look: Look = {}) => runsOf(wide, (x) => glare([x, y], { ...look, wide }), look.by ?? 0.04);
 
-  it("hangs a greenhouse's round lamps whole: none cut by an end wall or by a rib of its row, whatever its length", () => {
-    // The conservatory's own six metres: a lamp behind the middle of every other pane.
-    const row = (aside: number) => [2.12, 2.16, 2.2].map((y) => globe(6, y, 0, aside)).reduce((a, b) => (b.reduce((n, r) => n + r[1] - r[0], 0) > a.reduce((n, r) => n + r[1] - r[0], 0) ? b : a));
-    expect(row(0).map(([a, b]) => Math.round((a + b) * 5) / 10)).toEqual([0.5, 2.5, 4.5]);
-    // From straight before it and from 22 degrees to either side, as far aside as the clinic's crossing and the roof across see it.
-    for (const aside of [-0.4, 0, 0.4]) {
-      const runs = row(aside);
-      expect(runs).toHaveLength(3);
+  it("hangs a greenhouse's round lamps whole: from the street, from the roofs' height and from across, none cut by a rib, an end wall or the row's own rails", () => {
+    // The clinic's own six metres. Its upright panes end 1.7 m up; the row over them leans in 0.13 m by its head, 0.94 m higher: rails and lead of three centimetres round each.
+    const [foot, head, lean] = [1.73, 2.61, 0.133];
+    const slopes = [-0.5, 0, 0.4, 0.9];
+    for (const up of slopes) for (const aside of [-0.4, 0, 0.4]) {
+      const name = `${up} ${aside}`;
+      // Up through the middle of the first one: as high as it is wide, nothing of the ball is missing.
+      const column = Array.from({ length: 41 }, (_, i) => 1.5 + i * 0.03).filter((y) => glare([0.5 - 0.3 * aside, y], { aside, up }));
+      expect(column.length * 0.03, name).toBeGreaterThan(0.32);
+      expect(column.length * 0.03, name).toBeLessThan(0.44);
+      expect(column[0]!, name).toBeGreaterThan(foot);
+      expect(column.at(-1)! + up * lean, name).toBeLessThan(head);
+      const runs = globe(6, column[column.length >> 1]!, { aside, up });
+      expect(runs, name).toHaveLength(3);
       for (const [a, b] of runs) {
-        expect(b - a).toBeGreaterThan(0.3);
-        expect(b - a).toBeLessThan(0.42);
-        // The ribs of the row stand a metre apart.
-        for (const rib of [0, 1, 2, 3, 4, 5, 6]) expect(a > rib + 0.05 || b < rib - 0.05, `${aside} ${a} ${b}`).toBe(true);
+        expect(b - a, name).toBeGreaterThan(0.31);
+        for (const rib of [0, 1, 2, 3, 4, 5, 6]) expect(a > rib + 0.05 || b < rib - 0.05, `${name} ${a} ${b}`).toBe(true);
       }
     }
-    // The pane that is past the row further in does not show it again.
-    expect(globe(6, 2.16, 0.6)).toEqual([]);
+    // Behind the middle of every other pane, 0.3 m in: from 22 degrees aside so much further along.
+    const mids = (aside: number) => globe(6, 2.3, { aside, by: 0.02 }).map(([a, b]) => (a + b) / 2);
+    mids(0).forEach((x, i) => expect(x).toBeCloseTo(1 / 2 + 2 * i, 1));
+    mids(0.4).forEach((x, i) => expect(mids(0)[i]! - x).toBeCloseTo(0.12, 1.7));
+    // A pane further in than they hang does not show them again; one just before them does.
+    expect(globe(6, 2.3, { z0: 0.31 })).toEqual([]);
+    expect(globe(6, 2.3, { z0: 0.29 })).toHaveLength(3);
     for (const wide of [2.4, 3, 3.4, 3.5, 4.6, 5.4, 5.7, 5.8, 6.2, 7.3, 8.1, 9]) {
-      const runs = globe(wide, 2.12);
-      expect(runs.length, `${wide}`).toBe(Math.max(1, Math.round((Math.round(wide * 2) * 0.5) / 2.3)));
+      const runs = globe(wide, 2.3);
+      expect(runs.length, `${wide}`).toBe(Math.max(1, Math.round(wide / 2.3)));
       for (const [a, b] of runs) {
         expect(a, `${wide}`).toBeGreaterThan(0.05);
         expect(wide - b, `${wide}`).toBeGreaterThan(0.05);
-        expect(b - a, `${wide}`).toBeGreaterThan(0.24);
+        expect(b - a, `${wide}`).toBeGreaterThan(0.31);
       }
     }
-    // High enough for the pane over the upright one, whose foot is at 1.7 m and whose top is at 2.6.
-    const column = Array.from({ length: 200 }, (_, i) => 1 + i * 0.01).filter((y) => glob(0.5, y));
-    expect(Math.min(...column)).toBeGreaterThan(1.8);
-    expect(Math.max(...column)).toBeLessThan(2.5);
   });
-  const glob = (x: number, y: number) => (glsl.call("greenRoom", [[x, y], [0, 0], [6, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, 0, 0.002, 6, 1]).value as number[])[2]! > 0.8;
 
   it("holds a greenhouse's glass in lead of 8 mm, for its ribs are the bars: black 5 mm from the pane's edge, light 4 cm from it", () => {
     const green: PaneCode = { ...HOME, room: "green", half: 0.5, high: 0.9, left: 0.6, right: 5.6, under: 1.7, behind: 0 };
