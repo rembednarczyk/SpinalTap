@@ -29,6 +29,7 @@ import { CAPSULE_DOOR, CAPSULE_PROPS, CAPSULE_SITE } from "./capsule-room";
 import { ALCHEMIA_CENTRE, ALCHEMIA_CUTS, ALCHEMIA_PROPS, ALCHEMIA_VAULTS, ALCHEMIA_HALL_PROPS, ALCHEMIA_ROOF_PROPS, C7_PROPS, FRONT_GREEN_PROPS, FRONT_ROOM_MODELS, FRONT_PLAZA_PROPS, P1_CARS, P2_CARS, T1_FURNITURE, type P1Car, p1CarView, p2CarView } from "./alchemia";
 import { alchemiaNav } from "./alchemia/nav";
 import { METRO_DOOR_LINK } from "./alchemia/metro-door";
+import type { CoverPoint } from "./cover-point";
 import type { GroundCut } from "../world/ground";
 import type { GroundVault } from "../world/vault";
 import { SHAPED_TERRAIN } from "./lublin/terrain";
@@ -110,6 +111,11 @@ export interface ChunkDef {
    * none; theirs is `WORLD_NAV`.
    */
   readonly nav?: NavGraph;
+  /**
+   * The cover points of a world of its own (ADR-0089 stage 7a, ADR-0144: the arena's), beside the
+   * city's. The city's chunks carry none; theirs are `COVER_POINTS`.
+   */
+  readonly cover?: readonly CoverPoint[];
   /**
    * Ground dug out to a floor of its own in the chunk (`GroundCut`, ADR-0074: the food hall of
    * Alchemia under its terrace): the ground of the simulation there, a hole in the drawn terrain.
