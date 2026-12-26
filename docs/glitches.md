@@ -6237,20 +6237,23 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2105 Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
 - Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
 - Opis: W kucaniu płachta zsuwa się z uniesionego uda w wąski, poszarpany pas i zostaje tak przez cały klęk; przy pasie robi się szpara. Wzór z Blendera leży szeroko na udzie. Widać na filmie trzech wersji z 25.12, zgłoszone w kontroli części 2. Ma być naprawione przed wejściem Moriego do gry (E7).
-- Status: potwierdzone
+- Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
 - Pakiet właściciela: tools/blender/garments, engine
+- Po poprawce (26.12): rąbek w klęku ma 15 cm szerokości (wzór 12-16, przed 8,5), średnio najdalszy punkt od wzoru 14,5 cm (przed 16,4), dziury przy pasku nie ma. Zostaje rożek ok. 2 cm przy pasku nad podniesionym udem.
 
 ### G-2106 Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
 - Ważność: S3 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
 - Opis: W staniu, chodzie i biegu brzeg płachty łamie się o 34-39 stopni między łańcuszkami, a w biegu (klatki 46-50) wychodzi ostry szpic. Brzeg ma być gładką linią w każdym ruchu. Jedna paczka z fartuchem zsuwającym się z uda.
-- Status: potwierdzone
+- Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
 - Pakiet właściciela: tools/blender/garments, engine
+- Po poprawce (26.12): załamanie środka rąbka najwyżej 6° w siedmiu ruchach, próg 15° (najmniejsza średnia wzoru).
 
 ### G-2107 W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
 - Ważność: S4 · Zasięg: fartuch Moriego z generatora, wersja z rzędem punktów (ADR-0132 E3f); jeszcze nie w grze
 - Opis: Druga postać próbna pokazuje do 0,27 cm² spodni w dwóch klatkach z 60, trzecia 0,09 cm² w jednej; stała płachta ma tam 0. Tkanina odsuwa się w bok i odsłania brzeg uda. Warunek ADR-0132 (nie gorsze od stałej w żadnej klatce) zostaje i ma być spełniony przed wejściem Moriego do gry. Jedna paczka z G-2105 i G-2106.
-- Status: potwierdzone
+- Status: w PR (26.12, feat/adr0132-e3f-fartuch); wcześniej: potwierdzone
 - Pakiet właściciela: tools/blender/garments, engine
+- Po poprawce (26.12): 0 cm² spodni w każdej klatce zwrotu u pięciu postaci próbnych i w pozostałych ruchach u trzech.
 
 ### G-2108 Pręty kurtyn neonów wiszą w bryle budynku
 - Ważność: S4 · Zasięg: 27 kurtyn, 378 z 8878 prętów w mapie; z ?look=elewacje, tak samo przed P3b-2

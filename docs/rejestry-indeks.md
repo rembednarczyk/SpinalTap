@@ -5,7 +5,7 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (10):
+Glitche w naprawie i w PR (13):
 - G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
@@ -16,6 +16,9 @@ Glitche w naprawie i w PR (10):
 - G-2096 · S4 · w naprawie · Rendering / NPR · Przejście telefon-chód: skok prawej dłoni do 25 cm w klatce, przedramię w tułow…
 - G-2097 · S4 · w naprawie · Rendering / NPR · Ręka w ciele w ranach, kucaniu, kroku w bok, siadzie i paleniu
 - G-2098 · S4 · w naprawie · Rendering / NPR · Kąt rąk nie liczy się od ubrań założonych przez gracza
+- G-2105 · S3 · w PR · tools/blender/garments, engine · Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
+- G-2106 · S3 · w PR · tools/blender/garments, engine · Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
+- G-2107 · S4 · w PR · tools/blender/garments, engine · W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
 
 Glitche S1–S2 zgłoszone i potwierdzone (3):
 - G-2042 · S2 · zgłoszone · packages/engine (renderer) · Zacięcie 850 ms przy pierwszym obrocie na Rynku (telefon)
@@ -1054,9 +1057,9 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2102 · S4 · później · sim · Auto rzucone zderzeniem w zwolnieniu jedzie dalej i mocniej rani leżącego niż b…
 - G-2103 · S3 · potwierdzone · engine · Na telefonie co najmniej co dwudziesta klatka trwa trzy odświeżenia (p95 52 ms)…
 - G-2104 · S2 · potwierdzone · Rendering / NPR · Ręce wiszą za daleko od ciała w staniu i chodzie
-- G-2105 · S3 · potwierdzone · tools/blender/garments, engine · Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
-- G-2106 · S3 · potwierdzone · tools/blender/garments, engine · Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
-- G-2107 · S4 · potwierdzone · tools/blender/garments, engine · W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
+- G-2105 · S3 · w PR · tools/blender/garments, engine · Fartuch na łańcuszkach zsuwa się z uda w kucaniu i wygląda na rozdarty
+- G-2106 · S3 · w PR · tools/blender/garments, engine · Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
+- G-2107 · S4 · w PR · tools/blender/garments, engine · W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
