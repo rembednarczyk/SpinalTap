@@ -1,7 +1,7 @@
 import { AMBER, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, rgb } from "../colors";
 import { type Rgb, type SuperFrame, steps } from "../frame";
 import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, darkPane, litPane, neonLine, upright } from "../glow";
-import { AD_OFF, type AdWall, adBoard, bearBox, bracket, brass, deck, footing, girder, mast, post, railing, tank, ties } from "../parts";
+import { AD_OFF, type AdWall, adBoard, bearBox, bracket, deck, footing, girder, mast, post, railing, tank, ties } from "../parts";
 import { CONSERVATORY, conservatory, farConservatory } from "./conservatory";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -98,7 +98,7 @@ const base = (fr: SuperFrame, p: Plan, m: SuperColors): void => {
     bracket(fr, u, DECK - 0.5, FRONT, p.out - 0.1, m, 0.42);
   }
   deck(fr, u0 - 0.35, u1 + 0.35, -depth, p.out, DECK, m);
-  railing(fr, [[u0 - 0.29, -3], [u0 - 0.29, p.out - 0.06], [u1 + 0.29, p.out - 0.06], [u1 + 0.29, -3]], DECK, m, { rail: brass });
+  railing(fr, [[u0 - 0.29, -3], [u0 - 0.29, p.out - 0.06], [u1 + 0.29, p.out - 0.06], [u1 + 0.29, -3]], DECK, m, { iron: true });
 };
 
 /** The two-storey gallery's roof: a pergola with its green and its lamps. */

@@ -33,6 +33,13 @@ const seen = (code: PaneCode, q: readonly [number, number], { eye = [0, 1.2, 6],
 /** The middle of a pane, off its bars. */
 const inside = (code: PaneCode): [number, number] => [code.half * 0.12, code.high * 0.47];
 
+/** Where along `wide` metres a thing shows, straight in: from and to of every run. */
+const runsOf = (wide: number, on: (x: number) => boolean, by = 0.02): (readonly [number, number])[] => {
+  const row = Array.from({ length: Math.round(wide / by) }, (_, i) => on((i + 0.5) * by));
+  return row.flatMap((o, i) => (o && !row[i - 1] ? [[i * by, (i + (row.slice(i).findIndex((x) => !x) + 1 || row.length - i + 1) - 1) * by] as const] : []));
+};
+/** Where the glare of a greenhouse's lamps shows, straight in or up or aside by so much for a metre in: every run along the house at y over its floor, in the plane of its front. */
+
 describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
   it("is in the full look's fronts alone: neither today's program nor the rooms' of the facades has it", () => {
     for (const defines of [["FACADE"], ["FACADE", "DETAIL", ROOMS]]) expect(preprocess(TOON_FRAGMENT, defines)).not.toMatch(/superPane|plated|pane2077/);
@@ -354,7 +361,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const at = (x: number, y: number, more: Partial<PaneCode> = {}) => seen({ ...HOME, ...more }, [x, y], { eye: [x, y, 3] }).map((c, k) => c / WALL[k]!);
     // The wall's steel by the lilac's own three shares: more blue and red, less green.
     const lilac = (times: number) => [1.12, 0.96, 1.22].map((c) => c * times);
-    const [ROUND, SILL] = [lilac(1.6), lilac(2.2)];
+    const [ROUND, SILL] = [lilac(2), lilac(2.7)];
     for (const s of [-1, 1]) {
       expect(far(at(s * 0.75, 0.9), ROUND)).toBeLessThan(0.01);
       expect(far(at(s * 0.715, 0.9), ROUND)).toBeLessThan(0.1);
@@ -374,9 +381,33 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
   it("draws the frame and the bars of a dark pane twice as light as a lit one's, in the surround's lilac, so an empty window reads", () => {
     const bar = (lit: boolean) => seen({ ...HOME, lit, bars: 1, room: "shaft" }, [0, 0.8], { eye: [0, 0.8, 3] }).map((c, k) => c / WALL[k]!);
     expect(far(bar(true), [0.55, 0.55, 0.55])).toBeLessThan(0.01);
-    expect(far(bar(false), [1.12 * 1.1, 0.96 * 1.1, 1.22 * 1.1])).toBeLessThan(0.01);
+    expect(far(bar(false), [1.12 * 1.5, 0.96 * 1.5, 1.22 * 1.5])).toBeLessThan(0.01);
     const frame = seen({ ...HOME, lit: false, room: "shaft" }, [0.68, 0.8], { eye: [0.68, 0.8, 3] }).map((c, k) => c / WALL[k]!);
     expect(far(frame, bar(false))).toBeLessThan(0.15);
+  });
+
+  it("keeps by day three quarters of a surround's and of a dark window's bars' light, and half of their lilac", () => {
+    const at = (more: Partial<PaneCode>, q: [number, number]) => seen({ ...HOME, lit: false, room: "shaft", ...more }, q, { eye: [...q, 3], night: 0 }).map((c, k) => c / WALL[k]!);
+    const noon = (times: number) => [1.06, 0.98, 1.11].map((c) => c * times * 0.75);
+    expect(far(at({}, [0.75, 0.9]), noon(2))).toBeLessThan(0.01);
+    expect(far(at({ bars: 1 }, [0, 0.8]), noon(1.5))).toBeLessThan(0.01);
+  });
+
+  it("stands an iron balustrade before a greenhouse on the edge of its deck: pickets 24 cm apart up to 90 cm, 0.56 m before the glass", () => {
+    const green = (rail: boolean): PaneCode => ({ ...HOME, room: "green", half: 0.5, high: 1.7, left: 1.5, right: 4.5, under: 0, behind: 0, rail });
+    const iron = (x: number, y: number, eye: V3 = [x, y, 5]) => luma(seen(green(true), [x, y], { eye })) / luma(seen(green(false), [x, y], { eye }));
+    const row = (y: number, e?: V3) => runsOf(0.96, (x) => iron(x - 0.48, y, e) < 0.4, 0.008).map(([a, b]) => ({ mid: (a + b) / 2 - 0.48, wide: b - a }));
+    const pickets = row(0.6);
+    expect(pickets).toHaveLength(4);
+    pickets.slice(1).forEach((p, i) => expect(p.mid - pickets[i]!.mid).toBeCloseTo(0.24, 1.7));
+    for (const p of pickets) expect(Math.abs(p.wide - 0.032)).toBeLessThan(0.017);
+    // As high as the handrail over the deck: seen level, and from below, where it stands before a higher part of the glass.
+    const x = pickets[1]!.mid;
+    const top = (slope: number) => Math.max(...Array.from({ length: 80 }, (_, i) => 0.7 + i * 0.01).filter((y) => iron(x, y, [x, y - slope * 5, 5]) < 0.4));
+    expect(top(0)).toBeCloseTo(0.9, 1);
+    expect(top(0.6) - top(0)).toBeCloseTo(0.6 * 0.56, 1);
+    // None on a pane that is told of none.
+    expect(paneMeta(green(true)).meta[1]).toBe(paneMeta(green(false)).meta[1] + 2 ** 21);
   });
 
   it("shows at most one person close by the glass of a hall, 0.9 m in, the head a little over half the pane from the street", () => {
@@ -424,12 +455,6 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     }
   });
 
-  /** Where along `wide` metres a thing shows, straight in: from and to of every run. */
-  const runsOf = (wide: number, on: (x: number) => boolean, by = 0.02): (readonly [number, number])[] => {
-    const row = Array.from({ length: Math.round(wide / by) }, (_, i) => on((i + 0.5) * by));
-    return row.flatMap((o, i) => (o && !row[i - 1] ? [[i * by, (i + (row.slice(i).findIndex((x) => !x) + 1 || row.length - i + 1) - 1) * by] as const] : []));
-  };
-  /** Where the glare of a greenhouse's lamps shows, straight in or up or aside by so much for a metre in: every run along the house at y over its floor, in the plane of its front. */
   interface Look { readonly wide?: number; readonly z0?: number; readonly aside?: number; readonly up?: number; readonly by?: number }
   const glare = (at: readonly number[], { wide = 6, z0 = 0, aside = 0, up = 0 }: Look): boolean => {
     const c = glsl.call("greenRoom", [[...at], [aside, up], [wide, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, z0, 0.002, 6, 1]).value as number[];
@@ -655,7 +680,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect([SUPER_MARK - 0.05 > 0.75, SUPER_MARK + 0.05 < DRESS_FLAG.solid]).toEqual([true, true]);
     // The steel round a pane has it as well.
     const { meta, alpha } = paneMeta(HOME);
-    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma(strong([0.33, 0.36, 0.43]).map((c, k) => c * [1.12, 0.96, 1.22][k]!)) * 0.36 * 1.6, 2);
+    expect(luma(toonPixel({ defines: flags, with: { ...dark, vUV: [0.75, 0.9], vUV2: [...meta], vColor: [...LAMP, alpha] } }))).toBeCloseTo(luma(strong([0.33, 0.36, 0.43]).map((c, k) => c * [1.12, 0.96, 1.22][k]!)) * 0.36 * 2, 2);
   });
 
   it("is no landmark to the dusk, whose number is under its own: what is round it keeps no light of the day's look", () => {
@@ -667,7 +692,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(text.indexOf("if (isPane(vUV2)) kept = 0.0;")).toBeGreaterThan(text.indexOf("float kept = duskMonument(vUV2);"));
     // A wall of the same steel that is a landmark's keeps its light: brighter than the pane's surround by far, for all its band.
     expect(glsl.call("isPane", [[...meta]]).value).toBe(true);
-    expect(round).toBeLessThan(luma(PANE_LOOK.steel) * 1.4 * 1.6 * 1.05);
+    expect(round).toBeLessThan(luma(PANE_LOOK.steel) * 1.4 * 2 * 1.05);
   });
 
   it("stands high over the street whatever its own height says: its surround takes no more of the street's lamps by its foot than by its head", () => {

@@ -29,7 +29,7 @@ export interface PaneCode {
   readonly seed: number;
   readonly bars?: PaneBars;
   readonly transom?: boolean;
-  /** An iron balustrade before it. */
+  /** An iron balustrade before it: at a wall's opening in the hole itself, before a greenhouse on the edge of its deck. */
   readonly rail?: boolean;
   /** How far the room goes to the left and to the right of the pane's middle, and its floor under the pane's foot (m). */
   readonly left: number;
@@ -55,7 +55,7 @@ export const paneMeta = (p: PaneCode): { readonly meta: readonly [number, number
   const fine = step(p.left, GREEN_STEP.side, 127);
   const size = step(p.half, PANE_STEP.size, 255) * 512 + (green ? step(p.high, PANE_STEP.size, 255) + (fine & 1) * 256 : step(p.high, PANE_STEP.size, 511));
   const deep = step(p.under, GREEN_STEP.under, 255);
-  const more = green ? deep >> 4 : (p.bars ?? 0) + (p.transom ? 4 : 0) + (p.rail ? 8 : 0);
+  const more = green ? (deep >> 4) + (p.rail ? 16 : 0) : (p.bars ?? 0) + (p.transom ? 4 : 0) + (p.rail ? 8 : 0);
   const code = (green ? step(p.left + p.right, GREEN_STEP.wide, 31) : p.seed & 31) + (p.lit ? 32 : 0) + PANE_ROOM[p.room] * 64 + PANE_SHAPE[p.shape] * 512 + more * 2048;
   const left = green ? fine >> 1 : step(p.left, PANE_STEP.side, 63);
   // All panes of a hall tell one width of it, or its lamps would hang at another step behind each: the right end is what the left one leaves of it. The hair's breadth less keeps a width on a half step to one side.
@@ -76,13 +76,16 @@ export const PANE_LOOK = {
   lead: 0.008,
   bar: 0.045,
   thick: 0.06,
-  /** The balustrade's height and its pickets' step. */
+  /** The balustrade's height and its pickets' step; a greenhouse's: its height, how far before the glass it stands (`conservatory.ts`). */
   rail: [0.95, 0.24],
-  /** The surround of an opening: how wide it is at most, its share of a small pane's half, its light and its sill's over the steel's. */
-  band: [0.1, 0.16, 1.6, 2.2],
+  fence: [0.9, 0.56],
+  /** The surround of an opening: how wide it is at most, its share of a small pane's half, its light and its sill's over the steel's: about twice the wall's light. */
+  band: [0.1, 0.16, 2, 2.7],
   /** The cold lilac of a surround and of the bars before a dark room, over the steel's own colour; how light those bars are, and before a lit room. */
   lilac: [1.12, 0.96, 1.22],
-  bars: [1.1, 0.55],
+  bars: [1.5, 0.55],
+  /** By day, when the sun lights them as well: how much of that light and of that lilac is left. */
+  noon: [0.75, 0.5],
   /** The least light of a reveal's faces, and how much of its lamps a lit room throws on them. */
   jamb: [0.32, 0.7],
   /** Somebody by the glass of a hall: how far in, and how high up the pane the head comes, seen from the street. */
@@ -368,7 +371,8 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   float high = (tall - odd * 256.0) * ${f(PANE_STEP.size)};
   float bars = green ? (shape > 0.5 ? 3.0 : 0.0) : mod(more, 4.0);
   float transom = green ? 0.0 : mod(floor(more / 4.0), 2.0);
-  float rail = green ? 0.0 : floor(more / 8.0);
+  float rail = green ? floor(more / 16.0) : floor(more / 8.0);
+  if (green) more -= 16.0 * rail;
   float far = floor(tint.a * 262144.0 + 0.5);
   float left = floor(far / 1024.0) * ${f(PANE_STEP.side)} + odd * ${f(GREEN_STEP.side)};
   float ends = mod(floor(far / 16.0), 64.0);
@@ -391,6 +395,8 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   float open = paneInside(in2, half2, high, shape) - band;
   float edge2 = paneInside(q, half2, high, shape);
   float brink = edge2 - band;
+  // The lilac steel of the surround and of a dark room's bars, over the wall's.
+  vec3 lilac = mix(vec3(1.0), vec3(${L.lilac.map(f).join(", ")}), mix(${f(L.noon[1])}, 1.0, night)) * mix(${f(L.noon[0])}, 1.0, night);
   float lamp = lit * mix(${f(L.day)}, 1.0, night);
   vec3 light = tint.rgb;
 
@@ -400,6 +406,12 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   float tone = max(0.36 - 0.1 * face.x + (face.y > 0.0 ? 0.5 : 0.16) * face.y, ${f(L.jamb[0])});
   float into = clamp(brink / max(brink - open, 1e-4), 0.0, 1.0);
   vec3 col = wall * tone + light * lamp * ${f(L.jamb[1])} * smoothstep(0.0, 1.0, into);
+
+  // Where the pane is in its room: over the floor, and in from the foot of the front.
+  vec3 outward = normalize(vec3(n.x, 0.0, n.z) + along * 1e-5);
+  vec2 s2 = vec2(-dot(v, along), -v.y) / max(dot(v, outward), 0.07);
+  float z0 = (green ? ends * ${f(GREEN_STEP.behind)} : 0.0) - in2.y * dot(up, outward);
+  vec2 from = vec2(in2.x + left, under + in2.y * up.y) - s2 * z0;
 
   if (open > -px) {
     float id = seed * 7.0 + 3.0;
@@ -418,12 +430,6 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
       seen = flat2;
     }
     if (show > 0.0) {
-      vec3 outward = normalize(vec3(n.x, 0.0, n.z) + along * 1e-5);
-      float fwd = max(dot(v, outward), 0.07);
-      vec2 s2 = vec2(-dot(v, along), -v.y) / fwd;
-      // Where the pane is in its room: over the floor, and in from the foot of the front.
-      float z0 = (green ? ends * ${f(GREEN_STEP.behind)} : 0.0) - in2.y * dot(up, outward);
-      vec2 from = vec2(in2.x + left, under + in2.y * up.y) - s2 * z0;
       float ceil2 = green ? ${f(L.roof)} : max(under + high * up.y + 0.32, kind > 0.5 && kind < 1.5 ? 0.0 : 2.5);
       vec2 size = vec2(max(wide2, 2.0 * half2), ceil2);
       vec4 pane = vec4(left - half2, under, left + half2, under + high);
@@ -440,7 +446,7 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
     float front = max(edge, paneBars(in2, half2, high, shape, bars, transom, px));
     vec2 in3 = in2 + s * ${f(L.thick)} * show;
     float back = max(cut(-rim, -paneInside(in3, half2, high, shape), px), paneBars(in3, half2, high, shape, bars, transom, px));
-    vec3 iron = green ? wall * 0.7 : mix(wall * vec3(${L.lilac.map(f).join(", ")}) * ${f(L.bars[0])}, wall * ${f(L.bars[1])}, lit);
+    vec3 iron = green ? wall * 0.7 : mix(wall * lilac * ${f(L.bars[0])}, wall * ${f(L.bars[1])}, lit);
     seen = mix(seen, wall * 0.12 + light * lamp * 0.1, back);
     seen = mix(seen, iron, front);
     col = mix(col, seen, cut(0.0, open, px));
@@ -449,14 +455,19 @@ vec3 superPane(vec2 q, vec2 meta, vec4 tint, vec3 wall, vec3 n, vec3 v, vec3 alo
   vec3 line = wall * 0.1 + vec3(0.008, 0.008, 0.014);
   float wide = max(${f(R.edge[0])}, ${f(R.edge[1])} * px);
   if (band > 0.0) {
-    vec3 round2 = wall * vec3(${L.lilac.map(f).join(", ")}) * (q.y < band && shape < 1.5 ? ${f(L.band[3])} : ${f(L.band[2])});
+    vec3 round2 = wall * lilac * (q.y < band && shape < 1.5 ? ${f(L.band[3])} : ${f(L.band[2])});
     round2 = mix(round2, line, 0.85 * cut(-0.5 * wide, -edge2, px) * show);
     col = mix(col, round2, cut(0.0, -brink, px));
   }
   float ink = band > 0.0 ? span(brink, -0.25 * wide, 0.75 * wide, px) : cut(-wide, -brink, px);
   col = mix(col, line, 0.85 * ink * show);
   // A black balustrade before the hole: a foot rail, pickets and a handrail with the sky on its top.
-  if (rail > 0.5) {
+  if (rail > 0.5 && green) {
+    // Its posts and its handrail are the deck's own (\`railing\`): the pickets between them stand in their plane, before the glass.
+    vec2 r = from - s2 * ${f(L.fence[1])};
+    float picket = calm(cut(-0.016, -abs(fract(r.x / ${f(L.rail[1])}) - 0.5) * ${f(L.rail[1])}, px), 0.133, 0.14 / px);
+    col = mix(col, vec3(0.012, 0.012, 0.018), picket * span(r.y, 0.0, ${f(L.fence[0])}, px));
+  } else if (rail > 0.5) {
     float picket = calm(cut(-0.02, -abs(fract(q.x / ${f(L.rail[1])}) - 0.5) * ${f(L.rail[1])}, px), 0.167, 0.14 / px) * cut(-${f(L.rail[0])}, -q.y, px);
     float bar = max(span(q.y, 0.1, 0.14, px), span(q.y, ${f(L.rail[0] - 0.05)}, ${f(L.rail[0])}, px));
     col = mix(col, vec3(0.012, 0.012, 0.018), max(picket, bar));

@@ -53,28 +53,32 @@ export const deck = (fr: SuperFrame, u0: number, u1: number, w0: number, w1: num
   fr.layer(u0, u1, w0, w1, v - thick, v);
 };
 
+const IRON = scale(DARK, 0.5);
 export interface Railing {
   readonly high?: number;
   /** The longest stretch between two posts (m). */
   readonly step?: number;
   /** Its handrail catches a light of this colour. */
   readonly rail?: Rgb;
+  /** Wrought iron, all but black: before lit panes, whose pickets the shader draws. */
+  readonly iron?: boolean;
 }
 
 /** A railing along (u, w) points: posts, two rails and two bars a stretch; none on a phone or afar. */
-export const railing = (fr: SuperFrame, pts: readonly (readonly [number, number])[], v: number, m: SuperColors, { high = 0.95, step = 2.1, rail }: Railing = {}): void => {
+export const railing = (fr: SuperFrame, pts: readonly (readonly [number, number])[], v: number, m: SuperColors, { high = 0.95, step = 2.1, rail, iron }: Railing = {}): void => {
   if (!fr.full) return;
+  const paint = iron ? IRON : m.steel;
   fr.part("railing");
   for (let i = 0; i + 1 < pts.length; i++) {
     const [a, b] = [pts[i]!, pts[i + 1]!];
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const n = Math.max(1, Math.round(l / step));
-    fr.beam([a[0], v + high, a[1]], [b[0], v + high, b[1]], 0.05, 0.07, rail ?? m.steel, rail ? { glow: 1 } : undefined);
-    fr.beam([a[0], v + 0.16, a[1]], [b[0], v + 0.16, b[1]], 0.05, 0.04, m.steel);
+    fr.beam([a[0], v + high, a[1]], [b[0], v + high, b[1]], 0.05, 0.07, rail ?? paint, rail ? { glow: 1 } : undefined);
+    fr.beam([a[0], v + 0.16, a[1]], [b[0], v + 0.16, b[1]], 0.05, 0.04, paint);
     const upright = (t: number, wide: number): void => {
       const [u, w] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       const [du, dw] = [(((b[0] - a[0]) / l) * wide) / 2, (((b[1] - a[1]) / l) * wide) / 2];
-      fr.plate([[u - du, v, w - dw], [u + du, v, w + dw], [u + du, v + high, w + dw], [u - du, v + high, w - dw]], m.steel);
+      fr.plate([[u - du, v, w - dw], [u + du, v, w + dw], [u + du, v + high, w + dw], [u - du, v + high, w - dw]], paint);
     };
     for (let k = 0; k < n; k++) for (const [t, wide] of [[0, 0.08], [0.33, 0.035], [0.67, 0.035]] as const) upright((k + t) / n, wide);
   }
@@ -199,5 +203,4 @@ export const adBloom = (fr: SuperFrame, u: number, v: number, w: number, rx: num
 
 /** Old copper on a roof. */
 export const patina = (c: Rgb, by: number): Rgb => mix(c, rgb("#3f6a5c"), by);
-export const brass = scale(rgb("#ffab58"), 0.2);
 export const chilled = scale(rgb("#7d93c4"), 0.3);

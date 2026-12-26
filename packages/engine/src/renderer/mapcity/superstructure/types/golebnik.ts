@@ -1,7 +1,7 @@
 import { AMBER, BLIND, CREAM, DARK, HONEY, type SuperColors, lighter } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, WHITE, mix } from "../frame";
 import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, litPane, neonLine, sideOn, upright } from "../glow";
-import { bearBeam, bearBox, brass, deck, footing, mast, patina, railing, ties } from "../parts";
+import { bearBeam, bearBox, deck, footing, mast, patina, railing, ties } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
 /** The pigeon post (ADR-0143, P3b), 2–3 storeys: a tower of nests on four spread legs, its gallery at the foot the heart, a small lantern in the accent on top. */
@@ -158,7 +158,7 @@ export const golebnik: SuperKind = {
       carcass(fr, m, p);
       neonLine(fr, c - r, c + r, v - 0.15, AXIS + r + 0.02, m.accent, 0.28);
       const e = r - 0.06;
-      railing(fr, [[c - e, AXIS - e], [c - e, AXIS + e], [c + e, AXIS + e], [c + e, AXIS - e]], v, m, { rail: brass });
+      railing(fr, [[c - e, AXIS - e], [c - e, AXIS + e], [c + e, AXIS + e], [c + e, AXIS - e]], v, m, { iron: true });
       gallery(fr, p);
       nests(fr, m, p);
     } else if (!fr.far) plainFront(fr, p);

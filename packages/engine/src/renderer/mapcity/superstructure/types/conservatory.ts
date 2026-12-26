@@ -1,7 +1,8 @@
+import { PANE_LOOK } from "../../../../npr/toon-panes";
 import { CREAM, CYAN, GRIMY, HONEY, PINK, type SuperColors, darker, rgb } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
 import { type Light, type PaneLook, arched, bloomDisc, bloomStrip, litPane, sideOn } from "../glow";
-import { bracket, brass, deck, railing } from "../parts";
+import { bracket, deck, railing } from "../parts";
 
 /** The conservatory on the merchants' gallery (ADR-0143, P3b): the heart of its house, an iron shell with one row of upright panes and rows of the vault over them. */
 
@@ -92,7 +93,7 @@ const panes = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number
       const at = (u: number, t: number): Pt => [u, v + y + dy * t + nv, w + dw * t + nw];
       // Over the third row the colours come again, two panes on.
       const { color, strength } = lights[i % 3]![(j + (i > 2 ? 2 : 0)) % PANES]!;
-      litPane(fr, CONSERVATORY, [at(a, e), at(b, e), at(b, 1 - e), at(a, 1 - e)], { color, strength: strength * (i > 2 ? 0.85 : 1) }, inside(u0, u1, v, FRONT - w));
+      litPane(fr, CONSERVATORY, [at(a, e), at(b, e), at(b, 1 - e), at(a, 1 - e)], { color, strength: strength * (i > 2 ? 0.85 : 1) }, { ...inside(u0, u1, v, FRONT - w), rail: i === 0 });
     }
   }
   const [c, r] = [(w0 + FRONT) / 2, (FRONT - w0) / 2];
@@ -112,7 +113,7 @@ export const conservatory = (fr: SuperFrame, m: SuperColors, g: Greenhouse & { r
   const [u0, u1, w0] = [g.u0 + 0.1, g.u1 - 0.1, back(g.depth)];
   deck(fr, g.u0, g.u1, -g.depth, LEDGE, v, m, FLOOR);
   for (const u of g.axes) bracket(fr, u, g.foot - 0.05, g.back, LEDGE - 0.05, m, 0.4);
-  railing(fr, [[g.u0 - 0.04, -3], [g.u0 - 0.04, LEDGE - 0.06], [g.u1 + 0.04, LEDGE - 0.06], [g.u1 + 0.04, -3]], v, m, { high: 0.9, rail: brass });
+  railing(fr, [[g.u0 - 0.04, -3], [g.u0 - 0.04, LEDGE - 0.06], [g.u1 + 0.04, LEDGE - 0.06], [g.u1 + 0.04, -3]], v, m, { high: PANE_LOOK.fence[0], iron: true });
   fr.layer(u0, u1, w0, FRONT, v, v);
   shell(fr, m, u0, u1, v, w0);
   panes(fr, m, u0, u1, v, w0);

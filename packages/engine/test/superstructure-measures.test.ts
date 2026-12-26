@@ -140,6 +140,10 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
   it("take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light", () => {
     const [r] = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").skin;
     expect(r).toBeCloseTo(0.5 * 0.15 + rgb("#6a3a4c")[0] * 0.85, 3);
+    // Rust is painted nearer to its own grey, by 1.3 in 1.7: the night pulls every wall from its grey by 1.7, and the tanks were louder than anything on the roofs.
+    const card = rgb("#7a4436");
+    const grey = 0.3 * card[0] + 0.59 * card[1] + 0.11 * card[2];
+    for (const type of ["warsztat", "wodociag"] as const) superColors(type, "#000000", "#ff3d8b", "#ffcf90").skin.forEach((x, k) => expect(x, type).toBeCloseTo(0.85 * (grey + ((card[k]! - grey) * 1.3) / 1.7), 3));
     // The steel: the sketch's grey blue, a fifth of it the plaster's.
     const steel = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").steel;
     rgb("#5f687e").forEach((x, k) => expect(steel[k]!).toBeCloseTo(0.8 * x + 0.2 * 0.35, 3));
