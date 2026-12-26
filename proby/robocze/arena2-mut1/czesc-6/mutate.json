@@ -1,0 +1,262 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "acb4f8bde038f1318a2aacc92767ee6006d9ede4",
+ "baseline": {
+  "files": 6,
+  "tests": 72,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arena nie czyści renderera",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: +0, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "154873bc0038fcfd"
+  },
+  {
+   "name": "nazwa z prototypu jest sytuacją",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > knows its situations by name, and no property every object has: AssertionError: expected [ true, true, true, true, false ] to deeply equal [ true, true, true, false, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "f5a44567e821bdae"
+  },
+  {
+   "name": "cisza liczona z przerwami",
+   "file": "packages/app/src/arena/quiet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/arena-quiet.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-quiet.test.ts > ends after three quiet frames in a row, a gap of two between a file and its mesh not taken for the end: AssertionError: expected 5 to be 7 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/arena-quiet.test.ts"
+   ],
+   "key": "67bc55fe19e9e77e"
+  },
+  {
+   "name": "jedna kamera na pasku",
+   "file": "tools/zdjecia/src/pasek.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 34,
+    "failedFiles": [
+     "tools/zdjecia/test/podglad.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "tools/zdjecia/test/podglad.test.ts > a strip of the arena plays the situation once, both cameras at each moment, and names the moments: AssertionError: expected [ 'cios 21', '0 bok', '0 bok', …(2) ] to deeply equal [ 'cios 21', '0 bok', '0 przod', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "b9e8610fefb02f5a"
+  },
+  {
+   "name": "ANKLE_Y ×0,5",
+   "file": "packages/app/src/arena/arena-camera.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 31,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the arena's cameras look down a flight of steps ahead of her from high enough to see her ankles over every step drawn: AssertionError: expected 4.55 to be close to 4.1, received difference is 0.4500000000000002, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "9e13f12b4cb12df9",
+   "auto": {
+    "constant": "ANKLE_Y",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "NOON ×0,5",
+   "file": "packages/app/src/arena/arena-main.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "238e080af42a1fea",
+   "auto": {
+    "constant": "NOON",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "CLIMB_Z ×0,5",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "f48367396b82ba24",
+   "auto": {
+    "constant": "CLIMB_Z",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "LANDING_Y ×0,5",
+   "file": "packages/app/src/arena/place.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "6acc69ac7b7c910b",
+   "auto": {
+    "constant": "LANDING_Y",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "ARENA_FREE_GB ×0,5",
+   "file": "tools/zdjecia/src/zywa.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 72,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts",
+    "packages/app/test/arena-quiet.test.ts",
+    "packages/app/test/boot.test.ts",
+    "packages/app/test/world-calls-session.test.ts",
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "key": "cc827b7b26b3f3fc",
+   "auto": {
+    "constant": "ARENA_FREE_GB",
+    "side": "×0,5"
+   }
+  }
+ ],
+ "stopped": null
+}

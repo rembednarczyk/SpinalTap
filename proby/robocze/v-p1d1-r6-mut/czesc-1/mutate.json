@@ -1,0 +1,263 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "aef3bcc8d2e6fcca1c8efeef561f076d6cf5683e",
+ "baseline": {
+  "files": 27,
+  "tests": 399,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "blanki wieżyczki jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/landmarks/castle.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 27,
+    "tests": 324,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of the landmarks are the wall's on the castle's walls, its attic and its turrets, a trim's on what is cut into them: AssertionError: expected 42 to be greater than 73.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-archikatedra.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-towers.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-table.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-tiles.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "b44508385e623a83"
+  },
+  {
+   "name": "latarnia rady jak listwa",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 27,
+    "tests": 70,
+    "failedFiles": [
+     "packages/engine/test/wall-marks.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-marks.test.ts > the marks of the superstructures of 2077 are the wall's on each body, a trim's on the frames, the steel and the bands: Error: w66330644 full: council lantern is calm"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-archikatedra.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-towers.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-table.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-tiles.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "23cf90f529e39665"
+  },
+  {
+   "name": "barwa dzielnicy bez podłączenia",
+   "file": "packages/engine/src/npr/scene-passes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 27,
+    "tests": 220,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the hue of the shadows is of the light round the player, and turns with it from one district to the next: AssertionError: expected [ 1.2286340538043425, …(2) ] to deeply equal [ 1.3763666910386285, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-archikatedra.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-towers.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-table.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-tiles.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "ea70988a705155cc"
+  },
+  {
+   "name": "żar i światła człowieka jak skóra",
+   "file": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 27,
+    "tests": 399,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 54,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-archikatedra.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-towers.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-table.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-tiles.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "8595be7aa4e3dc00"
+  },
+  {
+   "name": "słońce z pociągnięciami",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 27,
+    "tests": 163,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the light on a painted wall has strokes in the moon's as in the vision, and is even in the sun's, where they would lie all over the wall: AssertionError: expected 2.404036257314466 to be less than 1.2739773727523918"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-marks.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmarks.test.ts",
+    "packages/engine/test/landmark-zamek.test.ts",
+    "packages/engine/test/landmark-archikatedra-roof.test.ts",
+    "packages/engine/test/landmark-archikatedra.test.ts",
+    "packages/engine/test/landmark-katedra-2077.test.ts",
+    "packages/engine/test/landmark-towers.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-table.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/renderer-tiles.test.ts",
+    "packages/engine/test/weapon-mount.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/painted-ink.test.ts"
+   ],
+   "key": "7b4444070f3b23bd"
+  }
+ ],
+ "stopped": null
+}

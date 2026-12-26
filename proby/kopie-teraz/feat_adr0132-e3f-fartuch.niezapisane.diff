@@ -29,3 +29,16 @@ index 86f02777e..089bccc3e 100644
    await teleport(page, 321.4, -80);
    await page.evaluate(() => {
      window.__seki!.session.intents.changeSettings({ hudAlwaysShow: true });
+diff --git a/packages/ui/src/scale/zones.css b/packages/ui/src/scale/zones.css
+index 351856534..585da338e 100644
+--- a/packages/ui/src/scale/zones.css
++++ b/packages/ui/src/scale/zones.css
+@@ -15,7 +15,7 @@
+ /* The contract card in the middle zone (G-846): under the top band (the objective up to three lines,
+    the wallet, the clock and the messages' newest line from 108 px) and over the bottom band (health
+    and the weapon strip, 106 px up). While it is up the messages keep their newest title only. */
+-.debrief { top: 156px; max-height: calc(100% - 156px - 116px); }
++.debrief { top: 40px; max-height: calc(100% - 156px - 116px); }
+ /* The buffs lie in the card's zone: in its top-left corner on a phone, and on a low desktop their
+    column rises into its lower part. Neither has height to spare for both, so the buffs step aside
+    while the card is up and come back when it closes (G-876). */

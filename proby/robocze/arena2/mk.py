@@ -13,7 +13,7 @@ m("arena nie czyści renderera",R,"    this.view.reset();\n","",calls)
 m("arena bez trybu kamery",R,"    render.setCameraMode(this.sim.domain.preferences.cameraMode);\n","",calls)
 m("inna pogoda",R,'typicalWeather("clear")','typicalWeather("rain")',calls)
 m("ziarno z adresu zignorowane",R,"Simulation.create({ seed, chunks })","Simulation.create({ seed: s.seed, chunks })",sit)
-m("Hebi oszczędza ją bez broni",A+"situations.ts",'flags: ["met_fixer"]','flags: []',sit)
+m("Hebi poza zasięgiem ciosu",A+"situations.ts",'x: 1.3, z: CLIMB_Z','x: 2.6, z: CLIMB_Z',sit)
 m("klatka obok trafienia",A+"situations.ts","0.65, 0.75, 0.9","0.65, 0.77, 0.9",sit)
 m("klatka kroku o jeden dalej",A+"situations.ts","acts[step - 1]","acts[step]",sit)
 m("skręt w lewo",A+"situations.ts","{ lookYaw: turn / n }","{ lookYaw: -turn / n }",sit)
@@ -38,6 +38,12 @@ m("arena bierze godzinę ujemną",P,"hour >= 0 && ","",pod)
 m("adres dla areny zgubiony",P,'params: v.parametry ?? ""','params: ""',pod)
 m("jedna kamera na pasku",K,'[["bok", "z boku"], ["przod", "z przodu"]]','[["bok", "z boku"], ["bok", "z przodu"]]',pod)
 m("godzina paska zgubiona",K,"arena.open(situation, { hour })","arena.open(situation, { hour: 13 })",pod)
+G="tools/zdjecia/src/game.ts"
+for a in ("150_000","900_000"):
+    M.append(dict(nazwa="START_MS "+a+": limit czekania na start przeglądarki, nie próg gry; bez przeglądarki nic go nie widzi",plik=G,tekst="START_MS = 300_000",zamiana="START_MS = "+a,testy=[pod],oczekiwanie="przechodzi"))
+m("arena bez podanej sytuacji w innej godzinie",A+"arena-address.ts",'params.get("godzina") ?? NOON','NOON',sit)
+M.append(dict(nazwa="STRIDE gęściej: kamera pyta o podłogę częściej, wynik ten sam",plik=A+"arena-camera.ts",tekst="const STRIDE = 0.1",zamiana="const STRIDE = 0.05",testy=[sit],oczekiwanie="przechodzi"))
+m("STRIDE rzadziej: słupek przeoczony",A+"arena-camera.ts","const STRIDE = 0.1","const STRIDE = 0.3",sit)
 json.dump(dict(opis="ADR-0144 krok 2: strona areny, sytuacje, wywołania rendera zgodne z grą, pasek klatek",testy=[calls,sit,quiet,boot,world,pod],mutacje=M),open("docs/mutacje/adr0144-arena-2.json","w"),ensure_ascii=False,indent=1)
 import os
 for x in M:
