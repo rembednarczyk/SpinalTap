@@ -13,7 +13,7 @@ import drape
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
 ROOM = .004  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers
 HELD = 2  # points of a chain he holds (`sheet-file.ts`)
-LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the net gets more points, and the middle chain's fold is a curve
+LOW, NARROW, APART = .80, .062, .02  # metres: below this height and this far from the middle the net gets a point more between columns further apart than the last, and the middle chain's fold is a curve
 ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole
 BELLY = .06, .09  # metres: half the way between the thighs, and how round the front of the hips is there
 EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
@@ -112,7 +112,7 @@ def denser(e):
     x = e.p[:, 0]
     pairs = np.unique(np.sort(np.concatenate([e.t[:, [0, 1]], e.t[:, [1, 2]], e.t[:, [2, 0]]]), axis=1), axis=0)
     a, b = pairs.T
-    own = (e.p[pairs][:, :, 1] < LOW).all(1) & (np.abs(x[pairs]) < NARROW).all(1) & (np.abs(x[a] - x[b]) > .01)
+    own = (e.p[pairs][:, :, 1] < LOW).all(1) & (np.abs(x[pairs]) < NARROW).all(1) & (np.abs(x[a] - x[b]) > APART)
     new = {tuple(k): len(e.p) + i for i, k in enumerate(pairs[own].tolist())}
     a, b = pairs[own].T
     halves = lambda v: np.concatenate([v, (v[a] + v[b]) / 2])

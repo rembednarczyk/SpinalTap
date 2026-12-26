@@ -125,6 +125,13 @@ class Numbers(unittest.TestCase):
         self.assertEqual(set(count[rim]), {1})
         self.assertEqual(set(count[~rim]), {2})
 
+    def test_the_net_gets_no_point_between_columns_two_centimetres_apart(self):
+        for apart, finer in ((.019, False), (.021, True)):
+            x, y = (k.ravel() for k in np.meshgrid(np.arange(-2, 3) * apart, [.7, .6]))
+            t = np.concatenate([[[i, i + 6, i + 1], [i, i + 5, i + 6]] for i in range(4)])
+            e = SimpleNamespace(p=np.column_stack([x, y, 0 * x]), t=t, n=np.tile([0, 0, 1.0], (10, 1)), w=np.eye(10), edge=x.copy(), shade=y.copy())
+            self.assertEqual(len(chains.denser(e).t) > len(t), finer, apart)
+
     def test_a_shake_is_a_change_of_the_way_not_the_way(self):
         even = np.array([[[k * .01, 0, 0]] for k in range(5)])
         self.assertAlmostEqual(ruch.shaken(even).max(), 0)
