@@ -68,7 +68,7 @@ index 3e5e22180..0274b3b85 100644
      const rests = shown.rests[side] * shown.free[side];
      const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
 diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
-index 763a6f755..2acb47935 100644
+index 763a6f755..73d4f43d3 100644
 --- a/packages/engine/src/renderer/arm-room.ts
 +++ b/packages/engine/src/renderer/arm-room.ts
 @@ -44,8 +44,30 @@ export const easeJog = (rig: object, to: number, step: number): number => {
@@ -90,7 +90,7 @@ index 763a6f755..2acb47935 100644
 + * already, and goes back a little more the more of a jog it is. With a jogger's arm on top the elbow stood out behind,
 + * level with the shoulder, on every step (G-2104). A short, soft swing: the skirt comes up round the hand.
 + */
-+const limpArm = (swing: number, jog: number): PacedArm => ({ armX: (jog - 0.3) * 0.15 - swing * 0.15, turn: 0, elbowX: -0.45 });
++const limpArm = (swing: number, jog: number): PacedArm => ({ armX: (jog - 0.3) * 0.18 - swing * 0.15, turn: 0, elbowX: -0.45 });
 +/** Limping, the arm is there this much sooner than a jogger's would be: at a gravely hurt figure's 2.45 m/s wholly. */
 +const LIMPS_SOONER = 2.4;
 +/** How far the arms of a figure so much of a jogger (0..1) would be a limping one's. */
@@ -159,3 +159,45 @@ index 330cf3c03..9b8432f6f 100644
    }
    // Arms hang and aim in world terms, so the lean is taken out of them too.
    rig.armL.rotation.x -= lean;
+diff --git a/packages/engine/test/arm-jog.test.ts b/packages/engine/test/arm-jog.test.ts
+index f2b6c7b84..5fa269555 100644
+--- a/packages/engine/test/arm-jog.test.ts
++++ b/packages/engine/test/arm-jog.test.ts
+@@ -1,6 +1,6 @@
+ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+ import { Vector3 } from "../src/babylon";
+-import { jogOf } from "../src/renderer/arm-room";
++import { jogOf, jogShown } from "../src/renderer/arm-room";
+ import { setWeaponDrawn, startReload } from "../src/renderer/characters";
+ import { CAST, type Doing, armScene, worldOf } from "./arm-scene";
+ 
+@@ -99,6 +99,29 @@ describe("a jog", () => {
+     scene.leave(d);
+   });
+ 
++  it("is there from the first frame of a figure met running, and not in a crouch as fast", async () => {
++    const d = await figure("mei");
++    scene.go(d, JOG, 1);
++    expect(jogShown(d.rig)).toBe(1);
++    scene.go(d, { ...JOG, with: { crouch: 1 } }, 30);
++    expect(jogShown(d.rig)).toBe(0);
++    scene.leave(d);
++  });
++
++  it("a hand that holds something up stays with it", async () => {
++    const d = await figure("mei");
++    d.rig.leftHold = [-0.55, -1.45];
++    const [walk, jog] = [{ speed: 1.4 }, JOG].map((doing) => {
++      scene.go(d, doing, 45);
++      return over(d, doing, 20);
++    });
++    expect(Math.abs(jog![0]!.bend[0] - walk![0]!.bend[0])).toBeLessThan(2);
++    expect(Math.abs(jog![0]!.ahead[1] - walk![0]!.ahead[1])).toBeLessThan(0.02);
++    expect(jog![1]!.bend[0]).toBeGreaterThan(65);
++    d.rig.leftHold = null;
++    scene.leave(d);
++  });
++
+   it("seki, the pistol drawn: the free arm jogs, the other carries the pistol, and both aim it", async () => {
+     const d = await scene.dressed("seki");
+     scene.go(d, JOG, 60);

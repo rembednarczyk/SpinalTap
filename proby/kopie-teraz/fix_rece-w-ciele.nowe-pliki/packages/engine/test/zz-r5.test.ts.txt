@@ -9,9 +9,9 @@ const V = JSON.parse(process.env.R5_V ?? "[[2.45,1],[2.65,0.8],[2.97,0.5],[3.3,0
 const N = Number(process.env.R5_N ?? 60);
 it.each(process.env.R5_WHO.split(","))("%s", async (who) => {
   for (const [speed, hurt] of V) {
-    const d = await scene.dressed(who, 1); if (who === "seki") setWeaponDrawn(d.rig, false, true);
+    const d = await scene.dressed(who, Number(process.env.R5_SEED ?? 1)); if (who === "seki") setWeaponDrawn(d.rig, false, true);
     const D = { speed, with: hurt ? { hurt } : {} };
-    scene.go(d, {}, 10); scene.go(d, D, 70);
+    scene.go(d, {}, 10); scene.go(d, D, Number(process.env.R5_PRE ?? 70));
     const o = [0, 1].map(() => ({ back: [], gap: [], dep: 0, fore: 0, jump: 0, out: [], bend: [] })); let was = null;
     for (let i = 0; i < N; i++) { scene.go(d, D, 1);
       const inv = d.rig.root.computeWorldMatrix(true).clone().invert(); const at = (x) => Vector3.TransformCoordinates(worldOf(x), inv);
