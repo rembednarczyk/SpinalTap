@@ -95,6 +95,19 @@ const gestureFrame = (list: readonly BodyClip[], seed: number, t: number): BodyF
   return mixFrames(sampleBody(before, before.cycle, false), now, k * k * (3 - 2 * k));
 };
 
+/**
+ * The smoking clip was cut into a loop where the left hand drops from the hip within three frames, 10 cm in a frame of
+ * the game: the end eases over so many seconds into where the hand has come down, so many into the clip.
+ */
+const SMOKE_SEAM = { over: 0.8, to: 0.4 } as const;
+const smokeFrame = (t: number): BodyFrame => {
+  const clip = BODY_CLIPS.smoke;
+  const at = ((t % clip.cycle) + clip.cycle) % clip.cycle;
+  const down = Math.max(at, SMOKE_SEAM.to);
+  const k = (at - clip.cycle) / SMOKE_SEAM.over + 1;
+  return k > 0 ? mixFrames(sampleBody(clip, at, false), sampleBody(clip, SMOKE_SEAM.to, false), k * k * (3 - 2 * k)) : sampleBody(clip, down, false);
+};
+
 /** The frame of `activity` for this figure at `t` seconds into it, or null when it has no clip. */
 export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number): BodyFrame | null => {
   const seed = figureSeed(rig);
@@ -107,6 +120,7 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
   const choices = CLIPS[activity];
   if (!choices) return null;
   const clip = choices[Math.floor(seed * choices.length)]!;
+  if (clip === BODY_CLIPS.smoke) return smokeFrame(t + seed * clip.cycle);
   const f = sampleBody(clip, t + seed * clip.cycle, true);
   if (clip !== BODY_CLIPS.phonePace) return f;
   // On the spot: the hips stay over it and the feet step under them, not sliding where the clip walked.
