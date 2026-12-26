@@ -1,0 +1,226 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/mut/pb.json",
+ "ref": "HEAD",
+ "sha": "a781dc55cf04f041e5ac203e4976b620a033daaa",
+ "baseline": {
+  "files": 2,
+  "tests": 59,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "linia w czerni w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is not the edge of a broad thing, nor the grain of the dark: AssertionError: expected -0.07792954852124576 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "listwa bez piętra w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is plain behind a board, half a metre under the top of the ground floor, and nowhere else: AssertionError: expected 1 to be less than 0.85"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "listwa bez piętra w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }",
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is plain behind a board, half a metre under the top of the ground floor, and nowhere else: AssertionError: 2.92: expected [ 0.4393566277583511, …(2) ] to deeply equal [ 0.544, 0.43520000000000003, 0.3264 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "dzień jak noc",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the paint in the whole picture of a wall has the strokes stronger in the shade than in the light, and deeper patches by day than by night: AssertionError: expected 1.1090761412397883 to be greater than 1.1558000970401032"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "ściana w cieniu bez farby",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the paint in the whole picture of a wall has the strokes stronger in the shade than in the light, and deeper patches by day than by night: AssertionError: expected 1.1031538082337404 to be greater than 1.484542158558084"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "cień farby na dachu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the paint in the whole picture of a wall leaves the dark of a roof and of a pane as it is, and goes over a shutter in plain strokes: AssertionError: expected [ 0.04332033038404726, …(3) ] to deeply equal [ 0.025800000000000003, …(3) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "cień farby na szybie",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the paint in the whole picture of a wall leaves the dark of a roof and of a pane as it is, and goes over a shutter in plain strokes: AssertionError: expected 1.2291238330474958 to be close to 1.1690605597782766, received difference is 0.06006327326921923, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "roleta bez pociągnięć",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the paint in the whole picture of a wall leaves the dark of a roof and of a pane as it is, and goes over a shutter in plain strokes: AssertionError: expected 0 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "linia tylko w dwóch kierunkach",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 30,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays at any slant: every way it can lie has a pair of sectors on its two sides: AssertionError: high -0.5 30°: expected 0.24035574410383395 to be greater than 0.7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}
