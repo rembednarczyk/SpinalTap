@@ -779,6 +779,16 @@
       "tekst": "const LAID = 0.7;",
       "zamiana": "const LAID = 2.1;",
       "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "skręcone udo nie niesie płachty leżącej z boku",
+      "plik": "packages/engine/src/renderer/sheet-legs.ts",
+      "tekst": "const u = now[b]! * px + now[b + 1]! * py + now[b + 2]! * pz;",
+      "zamiana": "const u = 0;",
+      "oczekiwanie": "pada",
+      "testy": [
+        "packages/engine/test/sheet-parts.test.ts"
+      ]
     }
   ]
 }

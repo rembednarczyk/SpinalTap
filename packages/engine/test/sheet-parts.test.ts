@@ -154,6 +154,21 @@ describe("the parts of a sheet on chains", () => {
     expect(taken(3, 5, -10)).toBe(0);
   });
 
+  it("goes with a leg that turns about itself, not only with one that lifts: a place on its side goes round with it", () => {
+    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1], over: "hips", bent: { from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1] } } as const;
+    const legs = new SheetLegs({ legs: [leg], room: 0, grip: 3 }, [[1, 0]], 2);
+    const [c, s] = [Math.cos(0.1), Math.sin(0.1)];
+    legs.bones.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
+    legs.was.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, c, 0, s, 0, 1, 0, -s, 0, c, 0, 0, 0]);
+    legs.place();
+    const out = new Float64Array(3);
+    expect(legs.pushOut(0, 0.095, -0.2, 0, out)).toBe(true);
+    legs.hold(0, 0.095, -0.2, 0, new Float64Array(3), out);
+    // A tenth of a radian on a leg 10 cm thick from its middle: 10 mm.
+    expect(out[2]).toBeCloseTo(-0.1 * s, 6);
+    expect(out[1]).toBeCloseTo(0, 9);
+  });
+
   it("goes the same way in two steps at once as in one after the other: each has the leg's way of its own time", () => {
     /** The cloth on a leg that lifts and slides, after four sixtieths of a second in pictures of `steps` steps. */
     const after = (steps: number): Float64Array => {
