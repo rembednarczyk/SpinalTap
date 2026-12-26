@@ -55,7 +55,8 @@ export const DUSK_LOOK = {
   day: { sky: 0.7, sun: 0.66, grey: 0.18, glass: 0.28, haze: 0.86 },
   /**
    * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
-   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum over all of it, or the night is a black hole.
+   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
+   * overhead, where the glow is gone, or the night is a black hole.
    */
   sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.024, 0.012, 0.02] },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
@@ -238,7 +239,7 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
 /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
 export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
-  col += ${vec3(L.sky.plum)} * duskNow;
+  col += ${vec3(L.sky.plum)} * duskNow * smoothstep(${f(L.sky.from)}, ${f(L.sky.to)}, h);
   clouds += ${vec3(L.sky.plum)} * duskNow;
 `;
 

@@ -340,16 +340,17 @@ describe("the homes and the shop fronts", () => {
 
 describe("the sky and the neon", () => {
   /** The sky's light at a height; `cover` 0 a sky all cloud, 2 one without any. */
-  const sky = (rise: number, dusk: number | null, cover = 2) => {
+  const skyColour = (rise: number, dusk: number | null, cover = 2): number[] => {
     const d = Math.sqrt(1 - rise * rise);
     const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK]).call("main", [], {
       vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, gl_FragColor: [0, 0, 0, 0],
     }).out["gl_FragColor"] as number[];
-    return luma(out);
+    return out;
   };
+  const sky = (rise: number, dusk: number | null, cover = 2) => luma(skyColour(rise, dusk, cover));
   const over = (rise: number, cover?: number) => sky(rise, 1, cover) / sky(rise, null, cover);
 
-  it("glows some 1.7 times as bright in a band behind the roofs and falls to near black overhead", () => {
+  it("glows some 1.7 times as bright in a band behind the roofs and falls to a dark plum overhead", () => {
     // From the pavement the roofs along a street end up to 7 degrees over the horizon; at 27 degrees the glow is gone.
     for (const rise of [0.03, 0.08, 0.12]) {
       expect(over(rise)).toBeGreaterThan(1.5);
@@ -358,10 +359,14 @@ describe("the sky and the neon", () => {
     expect(over(0.2)).toBeLessThan(1.6);
     expect(over(0.285)).toBeGreaterThan(0.85);
     expect(over(0.285)).toBeLessThan(1.2);
-    expect(over(0.4)).toBeGreaterThan(over(0.46) + 0.03);
     for (const rise of [0.46, 0.7, 0.95]) {
-      expect(over(rise)).toBeGreaterThan(0.2);
-      expect(over(rise)).toBeLessThan(0.4);
+      // As dark as today's, in plum and not in black (ADR-0143 P1d-2: the sketch has (13, 10, 15) over the promenade).
+      expect(over(rise)).toBeGreaterThan(0.8);
+      expect(over(rise)).toBeLessThan(1.15);
+      const [r, g, b] = skyColour(rise, 1) as [number, number, number];
+      expect(r / g).toBeGreaterThan(1.25);
+      expect(r / g).toBeLessThan(1.5);
+      expect(b).toBeGreaterThan(r);
     }
     for (const rise of [-0.05, 0.05, 0.3, 0.9]) for (const cover of [0, 2]) expect(sky(rise, 0, cover)).toBe(sky(rise, null, cover));
   });
