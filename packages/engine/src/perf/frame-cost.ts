@@ -17,7 +17,7 @@ export interface FrameRecord extends GlWork {
   readonly refused: number;
   /** From the screen's beat the drawn frame before began on to this one's: a whole number of the screen's periods. */
   readonly gap: number;
-  /** The longest of those turns: what it takes past the screen's period costs a whole period more. */
+  /** The longest turn begun in `gap`, the drawn frame before's own among them: what it takes past the screen's period costs a whole period more. This frame's own turn falls to the next one. */
   readonly turn: number;
   /** Of it the simulation's steps (`step`) and the scene's drawing calls. */
   readonly step: number;
@@ -109,15 +109,19 @@ export class FrameCost {
     this.split.end();
     const cpu = this.split.total;
     const idle = this.before;
-    this.longest = Math.max(this.longest, cpu - this.before);
+    const own = cpu - idle;
     this.before = cpu;
-    if (!this.drew) return;
+    if (!this.drew) {
+      this.longest = Math.max(this.longest, own);
+      return;
+    }
     const work = this.split.take();
     const gl = this.glWork?.take() ?? NO_WORK;
     const { last, beat, refused } = this;
     if (last !== null) this.deps.onFrame({ at, ms: at - last.at, cpu, idle, refused, gap: beat - last.beat, turn: this.longest, step: work.step, draw: workOf(work, DRAW_PARTS), work, ...gl });
     this.last = { at, beat };
     this.drew = false;
-    this.before = this.longest = this.refused = 0;
+    this.longest = own;
+    this.before = this.refused = 0;
   }
 }

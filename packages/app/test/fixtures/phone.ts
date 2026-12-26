@@ -18,6 +18,11 @@ export interface PhoneTimes {
   readonly late?: number;
   /** The browser gives the page only every n-th refresh, for no reason the page can see. */
   readonly every?: number;
+  /** Each time is off by up to this share (a tenth), drawn from `seed`. */
+  readonly spread?: number;
+  readonly seed?: number;
+  /** The pacer lets every frame through: the browser alone keeps the queue. */
+  readonly unpaced?: boolean;
   /** The screen's rate from so far into the run on (ms, Hz). */
   readonly change?: readonly [number, number];
 }
@@ -29,12 +34,12 @@ const observable = () => {
 
 /**
  * The whole run of `?koszt=karta` on a phone of the test's own: the game's loop as `main.tsx` has it, with the real pacer, gate,
- * counters and run, on a clock and a graphics card that only add up `times` (each ±10%, the same in every run).
+ * counters and run, on a clock and a graphics card that only add up `times` (the same in every run).
  */
 export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] = CARD_RUN) => {
-  const { step, prepare, draw, pixels, vertices = 0, late = 0, every = 1, change = [Infinity, times.hz] } = times;
-  let [now, beat, seed, cardFree] = [0, 0, 7, 0];
-  const about = (ms: number) => ms * (0.9 + 0.2 * ((seed = (seed * 16807) % 2147483647) / 2147483647));
+  const { step, prepare, draw, pixels, vertices = 0, late = 0, every = 1, spread = 0.1, seed: first = 7, unpaced = false, change = [Infinity, times.hz] } = times;
+  let [now, beat, seed, cardFree] = [0, 0, first, 0];
+  const about = (ms: number) => ms * (1 - spread + 2 * spread * ((seed = (seed * 16807) % 2147483647) / 2147483647));
   const spend = (ms: number) => void (now += about(ms));
   const period = () => 1000 / (now < change[0] ? times.hz : change[1]);
   /** What the variant on the screen does to the frame. */
@@ -47,7 +52,7 @@ export const runOnPhone = (times: PhoneTimes, variants: readonly CostVariant[] =
       fences.set(sync, cardFree + late);
       return sync as WebGLSync;
     },
-    getSyncParameter: (sync) => (fences.get(sync)! <= now ? 3 : 4),
+    getSyncParameter: (sync) => (unpaced || fences.get(sync)! <= now ? 3 : 4),
     deleteSync: (sync) => void fences.delete(sync!),
     isContextLost: () => false,
   });

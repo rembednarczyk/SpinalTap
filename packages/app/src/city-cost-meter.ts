@@ -52,13 +52,20 @@ const meanOf = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.redu
 export const meanWork = (all: readonly FrameWork[]): FrameWork | null =>
   all.length === 0 ? null : (Object.fromEntries(Object.keys(all[0]!).map((part) => [part, meanOf(all.map((w) => w[part as keyof FrameWork]))])) as unknown as FrameWork);
 
-/** The mean of `frames` if the card took no time: each waits for the screen's first beat after its longest turn. */
-const floorOf = (frames: readonly FrameRecord[], period: number): number => meanOf(frames.map((f) => Math.ceil(f.turn / period + NEAR) * period));
+/** How many of the screen's periods a frame stood. */
+const stoodOf = ({ gap }: FrameRecord, period: number): number => Math.max(1, Math.round(gap / period));
+
+/**
+ * The mean of `frames` if the card took no time: each waits for the screen's first beat after its longest turn. A turn that
+ * ends just before a beat may make it or miss it; how long the frame stood tells which.
+ */
+const floorOf = (frames: readonly FrameRecord[], period: number): number =>
+  meanOf(frames.map((f) => Math.min(stoodOf(f, period), Math.ceil(f.turn / period + NEAR)) * period));
 
 /** The shares of `frames` by how many periods they stood: one, two, more. */
 const beatsOf = (frames: readonly FrameRecord[], period: number): readonly [number, number, number] => {
   const shares: [number, number, number] = [0, 0, 0];
-  for (const { gap } of frames) shares[Math.min(3, Math.max(1, Math.round(gap / period))) - 1]! += 1 / frames.length;
+  for (const f of frames) shares[Math.min(3, stoodOf(f, period)) - 1]! += 1 / frames.length;
   return shares;
 };
 

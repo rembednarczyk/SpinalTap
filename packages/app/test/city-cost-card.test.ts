@@ -2,8 +2,8 @@ import { translator } from "@seki/ui";
 import { describe, expect, it } from "vitest";
 import { type CostWindow, costLine } from "../src/city-cost-report";
 import { CARD_RUN, CARD_TIMES, CITY_RUN, type CostVariant } from "../src/city-cost-run";
-import { type CardEvidence, PACER_SHARE, cardEvidence, holderOf, verdictRows } from "../src/city-cost-verdict";
-import { CITY_WORK } from "./fixtures/frame-work";
+import { type CardEvidence, LATE_SHARE, PACER_SHARE, cardEvidence, holderOf, verdictRows } from "../src/city-cost-verdict";
+import { CITY_WORK, NO_WORK } from "./fixtures/frame-work";
 import { type PhoneTimes, runOnPhone } from "./fixtures/phone";
 
 /** `?koszt=karta` (ADR-0079 stage 0b): what holds the frame, on a phone of the test's own and at every border of the rule. */
@@ -21,8 +21,8 @@ describe("the run on a phone", () => {
     const { evidence, rows, took, windows } = tell({ ...heavy, pixels: 12 });
     expect(holderOf(evidence)).toBe("screen");
     expect(rows).toEqual([
-      "Ogranicznik nie blokuje klatki (3 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.7); odświeżenia bez rysunku biorą 0.0 ms procesora na klatkę, z pytaniem na początku 0.0 ms",
-      "Klatkę trzyma ekran: procesor zajmuje 22.0 ms, a klatka czeka na pełne odświeżenie (co 16.7 ms) i trwa 33.3 ms; skróci się dopiero z procesorem poniżej 16.7 ms.",
+      "Ogranicznik nie blokuje klatki: wstrzymał rysunek 0 razy na 100 klatek (3 klatki w locie 0.0 ms, pytanie na początku 0.0 ms, szum 1.7); odświeżenia bez rysunku biorą 0.0 ms procesora na klatkę, z pytaniem na początku 0.0 ms",
+      "Klatkę trzyma ekran: procesor zajmuje średnio 22.0 ms, klatka czeka na pełne odświeżenie (co 16.7 ms) i trwa 33.3 ms; skrócą się tylko te klatki, w których procesor zmieści się w 16.7 ms, ale nie poniżej czasu karty, która zajmuje od 12.0 do 23.9 ms.",
     ]);
     expect(windows.map((w) => w.variant)).toEqual(CARD_RUN);
     // Every phase ends at the first look at the clock past its end, half a second later at most.
@@ -33,7 +33,7 @@ describe("the run on a phone", () => {
   it("held by the card, its pixels or its triangles", () => {
     const pixels = tell({ ...heavy, pixels: 40 });
     expect(holderOf(pixels.evidence)).toBe("card");
-    expect(pixels.rows[1]).toBe("Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 33.3, połowa pikseli zmienia ją o -6.7 ms, a karta zajmuje najwyżej 52.1 ms.");
+    expect(pixels.rows[1]).toBe("Klatkę trzyma karta: trwa 40.0 ms, procesorowi i ekranowi wystarczy 33.3, połowa pikseli zmienia ją o -6.7 ms, a karta zajmuje od 40.1 do 52.1 ms.");
     const triangles = tell({ ...heavy, pixels: 1, vertices: 39 });
     expect([holderOf(triangles.evidence), Math.abs(triangles.evidence.half) < triangles.evidence.noise]).toEqual(["card", true]);
     // Two refreshes of three empty: the game prepares the frame in each before it asks the card.
@@ -45,7 +45,7 @@ describe("the run on a phone", () => {
     const { evidence, rows } = tell({ hz: 60, step: 2, prepare: 3, draw: 7, pixels: 8, late: 30 });
     expect(holderOf(evidence)).toBe("pacer");
     expect(rows).toEqual([
-      "Ogranicznik blokuje klatkę o 8.3 ms (3 klatki w locie -8.3, pytanie na początku 0.0, szum 1.7); odświeżenia bez rysunku biorą 2.5 ms procesora na klatkę, z pytaniem na początku 1.0 ms",
+      "Ogranicznik blokuje klatkę o 8.3 ms: wstrzymał rysunek 50 razy na 100 klatek (3 klatki w locie -8.3, pytanie na początku 0.0, szum 1.7); odświeżenia bez rysunku biorą 2.5 ms procesora na klatkę, z pytaniem na początku 1.0 ms",
       "Klatkę trzyma nasz ogranicznik: trwa 25.0 ms, a zmiana „3 klatki w locie” skraca ją o 8.3 ms.",
     ]);
   });
@@ -58,12 +58,50 @@ describe("the run on a phone", () => {
   it("held by what it cannot see: it says that it does not tell", () => {
     const { evidence, rows } = tell({ hz: 60, step: 2, prepare: 2, draw: 5, pixels: 6, every: 2 });
     expect(holderOf(evidence)).toBe("unknown");
-    expect(rows[1]).toBe("Pomiar nie rozstrzyga, co trzyma klatkę: trwa 33.3 ms, procesorowi i ekranowi wystarczy 16.7, karta zajmuje najwyżej 11.0 ms, a różnice poniżej 1.7 ms to szum.");
+    expect(rows[1]).toBe("Pomiar nie rozstrzyga, co trzyma klatkę: trwa 33.3 ms, procesorowi i ekranowi wystarczy 16.7, karta zajmuje od 6.0 do 11.0 ms, a różnice poniżej 1.7 ms to szum.");
   });
 
   it("on a screen that changed its rate on the way: it asks for another run", () => {
     const { windows } = runOnPhone({ ...heavy, pixels: 12, change: [60_000, 120] });
     expect(verdictRows(windows, t)).toEqual(["Pomiar nie rozstrzyga, co trzyma klatkę: ekran zmienił w trakcie częstotliwość odświeżania, powtórz go."]);
+  });
+
+  /** The user's screen, and a processor of so many ms on it. */
+  const phone = (cpu: number, pixels: number, more: Partial<PhoneTimes> = {}): PhoneTimes => ({ hz: 61.7, step: 1.5, prepare: (cpu - 3) * 0.3, draw: (cpu - 3) * 0.7, pixels, ...more });
+  const SEEDS = [1, 2, 3, 4, 5, 6].map((n) => n * 7919);
+  const heldBy = (times: PhoneTimes) => [...new Set(SEEDS.map((seed) => holderOf(tell({ ...times, seed }).evidence)))].sort();
+
+  it("held by both where the card needs hardly more than the two refreshes of the processor", () => {
+    const times = phone(20, 33.5);
+    expect([heldBy(times), heldBy({ ...times, spread: 0.3, pixels: 32 })]).toEqual([["both"], ["both"]]);
+    const { rows, evidence } = tell(times);
+    expect(rows[1]).toBe("Klatkę trzymają razem ekran i karta: trwa 33.5 ms, procesorowi i ekranowi wystarczy 32.4, a karta zajmuje od 33.6 do 45.4 ms; połowa pikseli zmienia średnią o -1.3 ms, a co dwudziestą klatkę z 46.5 na 34.4 ms. Sam szybszy procesor nie zejdzie poniżej czasu karty.");
+    // What the sentence tells is so: a processor of a third of the time changes nothing.
+    expect(evidence.mean - runOnPhone(phone(8, 33.5), ["base"]).windows[0]!.mean).toBeLessThan(0.5);
+  });
+
+  it("held by the screen with a card that would hold it next: the sentence says how far a faster processor gets", () => {
+    const { rows } = tell(phone(20, 32));
+    expect(heldBy(phone(20, 32))).toEqual(["screen"]);
+    expect(rows[1]).toMatch(/zmieści się w 16\.2 ms, ale nie poniżej czasu karty, która zajmuje od 3[12]\.\d do 4[34]\.\d ms\.$/);
+    expect(rows[1]).toMatch(/^Klatkę trzyma ekran: /);
+  });
+
+  it.each([[17, 0.1], [17.5, 0.1], [17, 0.3], [18, 0.3]])("not held by a pacer that held nothing back, nor by a card of 10 ms: a processor of %d ms, ±%d", (cpu, spread) => {
+    for (const unpaced of [true, false]) expect(heldBy(phone(cpu, 10, { spread, unpaced }))).toEqual(["screen"]);
+    for (const seed of SEEDS) expect(tell(phone(cpu, 10, { spread, unpaced: true, seed })).rows[0]).toMatch(/^Ogranicznik nie blokuje klatki: wstrzymał rysunek 0 razy na 100 klatek/);
+  });
+
+  it("not held by the card alone where a faster processor helps more", () => {
+    for (const seed of SEEDS) expect(["screen", "both"]).toContain(holderOf(tell(phone(18, 24, { spread: 0.3, seed })).evidence));
+  });
+
+  it("never needs more for the processor and the screen than the frame lasts", () => {
+    for (const cpu of [16, 17, 18, 20]) for (const { mean, floor } of tell(phone(cpu, 10, { spread: 0.3 })).windows) expect(floor).toBeLessThan(mean + 0.1);
+  });
+
+  it("not held by a card shorter than the frame, where the browser gives every third refresh", () => {
+    for (const pixels of [10, 28, 40]) expect(heldBy(phone(20, pixels, { every: 3 }))).toEqual(["unknown"]);
   });
 
   it("counts the refreshes of every frame", () => {
@@ -78,17 +116,28 @@ describe("the evidence", () => {
   const MEANS: Readonly<Record<string, number>> = { base: 30, resolution: 27, double: 40, read: 45, three: 28, first: 31, ink: 25, even: 33 };
   const run = (bases: readonly number[] = []) => {
     let base = 0;
-    return CARD_RUN.map((v) => window(v, v === "base" ? (bases[base++] ?? 30) : MEANS[v]!, v === "first" ? { idle: 1 } : {}));
+    return CARD_RUN.map((v) => window(v, v === "base" ? (bases[base++] ?? 30) : MEANS[v]!, { ...(v === "first" ? { idle: 1 } : {}), ...(v === "resolution" ? { p95: 35 } : {}), ...(v === "base" ? { p95: 41, refused: 250 } : {}) }));
   };
 
   it("is each window against the bases round it, and of the read one the wait with the drawing beside it", () => {
-    expect(cardEvidence(run())).toEqual({ mean: 30, cpu: 20, period: 10, floor: 20, noise: 1, half: -3, three: -2, first: 1, card: expect.closeTo(12.3), idle: 3, idleFirst: 1 });
+    expect(cardEvidence(run())).toEqual({ mean: 30, cpu: 20, period: 10, floor: 20, noise: 1, half: -3, three: -2, first: 1, late: 3, lateNoise: 0.5, p95: 41, halfP95: 35, card: [CITY_WORK.ask, expect.closeTo(12.3)], held: 5, idle: 3, idleFirst: 1 });
   });
 
   it("takes for noise how far a base stands from the two round it, a tenth of a period at least: a phone slowing down is none", () => {
     const noise = (bases: readonly number[]) => (cardEvidence(run(bases)) as CardEvidence).noise;
     expect(noise([30, 32, 34, 36, 38, 40, 42, 44])).toBe(1);
     expect([noise([30, 30, 30.9]), noise([30, 30, 31.1]), noise([30, 30, 26])]).toEqual([1, expect.closeTo(1.1), 4]);
+  });
+
+  it("tells the time past the processor's and the screen's apart from theirs, which may wander", () => {
+    const of = (floors: readonly number[], half: number) => {
+      let base = 0;
+      const windows = run(floors.map((f) => f + 10)).map((w) => (w.variant === "base" ? { ...w, floor: floors[base++] ?? 20 } : w.variant === "resolution" ? { ...w, floor: half } : w));
+      return cardEvidence(windows) as CardEvidence;
+    };
+    expect(LATE_SHARE).toBe(0.05);
+    expect(of([20, 24, 20], 18)).toMatchObject({ noise: 4, late: 1, lateNoise: 0.5 });
+    expect((cardEvidence(run([30, 32, 30])) as CardEvidence).lateNoise).toBe(2);
   });
 
   it("is none of a run without its windows, nor of one not done yet", () => {
@@ -107,32 +156,45 @@ describe("the evidence", () => {
   it("ends the line to copy with the sentence for the player", () => {
     const line = costLine({ run: "card", quality: "high", screen: "", card: "", gpuTime: false }, run(), { count: 0, long: [] }, t).split(" | ");
     expect(line[0]).toMatch(/^koszt miasta karta: /);
-    expect(line.at(-1)).toMatch(/^Klatkę trzyma karta: /);
-    expect(line.at(-2)).toMatch(/^Ogranicznik blokuje klatkę o 2\.0 ms /);
+    expect(line.at(-1)).toMatch(/^Pomiar nie rozstrzyga, co trzyma klatkę: /);
+    expect(line.at(-2)).toMatch(/^Ogranicznik blokuje klatkę o 2\.0 ms: wstrzymał rysunek 50 razy na 100 klatek /);
   });
 });
 
 describe("the rule", () => {
-  /** 30 ms a frame on a 10 ms screen, 20 of them explained; nothing else in it. */
-  const of = (more: Partial<CardEvidence>): CardEvidence => ({ mean: 30, cpu: 15, period: 10, floor: 20, noise: 1, half: 0, three: 0, first: 0, card: 5, idle: 0, idleFirst: 0, ...more });
+  /** 30 ms a frame on a 10 ms screen, 20 of them explained; a card of 5 ms at most, a pacer that held nothing back. */
+  const of = (more: Partial<CardEvidence>): CardEvidence => ({ mean: 30, cpu: 15, period: 10, floor: 20, noise: 1, half: 0, three: 0, first: 0, late: 0, lateNoise: 0.5, p95: 40, halfP95: 30, card: [0, 5], held: 0, idle: 0, idleFirst: 0, ...more });
   const holders = (...all: Partial<CardEvidence>[]) => all.map((e) => holderOf(of(e)));
+  /** A card that may take as long as the frame. */
+  const slow = { card: [10, 40] } as const;
 
   it("nothing: up to a tenth over one refresh", () => {
-    expect(holders({ mean: 10.9, floor: 10, three: -5 }, { mean: 11.1, floor: 10, three: -5 })).toEqual(["nothing", "pacer"]);
+    expect(holders({ mean: 10.9, floor: 9.5, half: -5, ...slow }, { mean: 11.1, floor: 9.5, half: -5, ...slow })).toEqual(["nothing", "card"]);
   });
 
   it("the pacer: easing it either way takes off half of the unexplained, and more than the noise", () => {
     expect(PACER_SHARE).toBe(0.5);
-    expect(holders({ three: -5.1 }, { three: -4.9 }, { first: -5.1 }, { first: -4.9 }, { first: 5.1 })).toEqual(["pacer", "unknown", "pacer", "unknown", "unknown"]);
-    expect(holders({ mean: 21, three: -1.1 }, { mean: 21, three: -0.9 })).toEqual(["pacer", "screen"]);
+    const held = 10;
+    expect(holders({ held, three: -5.1 }, { held, three: -4.9 }, { held, first: -5.1 }, { held, first: -4.9 }, { held, first: 5.1 })).toEqual(["pacer", "unknown", "pacer", "unknown", "unknown"]);
+    expect(holders({ held, mean: 21.5, three: -1.1 }, { held, mean: 21.5, three: -0.9 })).toEqual(["pacer", "unknown"]);
   });
 
-  it("the card: half of the pixels shorten the frame past the noise", () => {
-    expect(holders({ half: -1.1 }, { half: -0.9 }, { half: 1.1 })).toEqual(["card", "unknown", "unknown"]);
+  it("the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain", () => {
+    expect(holders({ three: -8, held: 5.1 }, { three: -8, held: 4.9 }, { three: -8, held: 0 })).toEqual(["pacer", "unknown", "unknown"]);
+    expect(holders({ three: -8, held: 10, mean: 21.1 }, { three: -8, held: 10, mean: 20.9 })).toEqual(["pacer", "screen"]);
   });
 
-  it("the card: longer than the processor and the screen, where the frame is, too", () => {
-    expect(holders({ card: 20.1 }, { card: 19.9 }, { card: 20.1, mean: 21.1 }, { card: 20.1, mean: 20.9 })).toEqual(["card", "unknown", "card", "screen"]);
+  it("the card before the pacer where fewer pixels take off more than easing it", () => {
+    expect(holders({ ...slow, held: 10, three: -6, half: -5.9 }, { ...slow, held: 10, three: -6, half: -6.1 })).toEqual(["pacer", "card"]);
+  });
+
+  it("the card: half of the pixels shorten the frame past the noise, or the pacer waits for it as long", () => {
+    expect(holders({ ...slow, half: -1.1 }, { ...slow, half: -0.9 }, { ...slow, half: 1.1 })).toEqual(["card", "unknown", "unknown"]);
+    expect(holders({ ...slow, held: 1.1 }, { ...slow, held: 0.9 })).toEqual(["card", "unknown"]);
+  });
+
+  it("the card: only one that may take as long as the frame lasts", () => {
+    expect(holders({ card: [0, 29.1], half: -5 }, { card: [0, 28.9], half: -5 }, { card: [28, 28.9], held: 10 })).toEqual(["card", "unknown", "unknown"]);
   });
 
   it("the screen: the frame is explained, and the processor misses a refresh", () => {
@@ -140,11 +202,26 @@ describe("the rule", () => {
     expect(holders({ mean: 11.5, floor: 11.1 }, { mean: 11.5, floor: 10.9 })).toEqual(["screen", "unknown"]);
   });
 
+  it("the screen and the card: the frame is explained, and fewer pixels still shorten it or its late frames", () => {
+    const mean = 20.9;
+    expect(holders({ ...slow, mean, late: 0.6 }, { ...slow, mean, late: 0.4 })).toEqual(["both", "screen"]);
+    expect(holders({ ...slow, mean, half: -1.1 }, { ...slow, mean, half: -0.9 })).toEqual(["both", "screen"]);
+    expect(holders({ mean, late: 5, card: [0, 20] }, { mean, late: 5, card: [0, 19.8] })).toEqual(["both", "screen"]);
+    expect(holders({ ...slow, mean: 21.1, half: -1.1, late: 0.6 })).toEqual(["card"]);
+  });
+
+  /** The last sentence of a run whose every window stands `floor` ms, the card taking `ask` and up to `draw` more. */
+  const sentence = (floor: number, ask = 0) => {
+    const work = { ...NO_WORK, ask };
+    return verdictRows(CARD_RUN.map((variant) => ({ variant, mean: floor, cpu: 15, work, idle: 0, period: 10, floor, refused: 0, count: 100, p95: floor })), t)[1]!;
+  };
+
   it("names the refresh the processor has to make next", () => {
-    const next = (floor: number) => {
-      const windows = CARD_RUN.map((variant) => ({ variant, mean: floor, cpu: 15, work: CITY_WORK, idle: 0, period: 10, floor }));
-      return /poniżej (.*) ms\.$/.exec(verdictRows(windows, t)[1]!)?.[1];
-    };
+    const next = (floor: number) => /zmieści się w (.*) ms\.$/.exec(sentence(floor))?.[1];
     expect([next(19), next(20), next(20.9), next(21.1), next(30)]).toEqual(["10.0", "10.0", "10.0", "20.0", "20.0"]);
+  });
+
+  it("and the card, where that may miss it too", () => {
+    expect([sentence(20, 9.9), sentence(20, 10.1), sentence(30, 19.9), sentence(30, 20.1)].map((s) => /od (.*) do (.*) ms\.$/.exec(s)?.[1])).toEqual([undefined, "10.1", undefined, "20.1"]);
   });
 });
