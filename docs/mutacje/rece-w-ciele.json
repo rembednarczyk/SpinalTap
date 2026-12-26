@@ -88,14 +88,15 @@
    ]
   },
   {
-   "nazwa": "SWEEPS 1",
+   "nazwa": "SWEEPS 1 (różnica do 3 mm w przejściach rannego)",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "SWEEPS = 3;",
    "zamiana": "SWEEPS = 1;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-flung.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "LADEN 1: torba wraca jak wolna ręka",
