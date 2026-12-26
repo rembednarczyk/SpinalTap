@@ -19,14 +19,14 @@ import { planWallClutter } from "./wall-clutter";
  * (G-270), its superstructure (ADR-0051), clutter and signs.
  */
 
-/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves, and the superstructures of 2077 (P3b); `runOn`: every building has its windows run on, so none is cut in half beside a doorway and its frame of light stucco is whole (P1d-2). */
+/** The far solids of a cell's buildings; `facades` with the fronts of 2077 (ADR-0143), whose windows run on past the doorways near and far alike and whose crowns stand over the eaves, and the superstructures of 2077 (P3b); `runOn`: every other building has the windows of its upper floors run on, so none is cut in half beside a doorway and its frame of light stucco is whole (P1d-2). */
 export const planFarSolids = (far: MeshSink, frames: readonly FacadeFrame[], facades = false, runOn = false): void => {
   for (const f of frames) {
     if (isLandmarkFrame(f)) {
       monumentLit(far, f, () => planFarLandmark(far, f));
       continue;
     }
-    planFarBuilding(far, f, runOn || (facades && designOf(f) !== null));
+    planFarBuilding(far, f, (facades && designOf(f) !== null) || (runOn && "upper"));
     if (!facades || !planFarSuper(far, f)) planFarVertical(far, f);
     if (facades) planFarFacade2077(far, f);
   }
@@ -62,7 +62,7 @@ export const planNearFrames = (sink: MeshSink, frames: readonly FacadeFrame[], l
       continue;
     }
     const front = fronts?.get(f);
-    planNearBuilding(sink, f, runOn || front !== undefined);
+    planNearBuilding(sink, f, front !== undefined || (runOn && "upper"));
     doorwayFrames(sink, f);
     // With a front of 2077 comes its superstructure of 2077 (P3b), on the houses of that table.
     if (!front || !planNearSuper(sink, f, lite, place)) planNearVertical(sink, f, place);

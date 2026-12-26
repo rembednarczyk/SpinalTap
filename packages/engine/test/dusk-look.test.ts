@@ -358,14 +358,15 @@ describe("the sky and the neon", () => {
     }
     expect(over(0.2)).toBeLessThan(1.6);
     expect(over(0.285)).toBeGreaterThan(0.85);
-    expect(over(0.285)).toBeLessThan(1.2);
+    expect(over(0.285)).toBeLessThan(1.35);
     for (const rise of [0.46, 0.7, 0.95]) {
-      // As dark as today's, in plum and not in black (ADR-0143 P1d-2: the sketch has (13, 10, 15) over the promenade).
-      expect(over(rise)).toBeGreaterThan(0.8);
-      expect(over(rise)).toBeLessThan(1.15);
+      // Plum and not black (ADR-0143 P1d-2: the second look at the picture asked for (16, 11, 17) over the promenade), and far darker than the glow.
       const [r, g, b] = skyColour(rise, 1) as [number, number, number];
+      expect(255 * r).toBeGreaterThan(13);
+      expect(255 * r).toBeLessThan(19);
+      expect(sky(rise, 1)).toBeLessThan(sky(0.08, 1) / 5);
       expect(r / g).toBeGreaterThan(1.25);
-      expect(r / g).toBeLessThan(1.5);
+      expect(r / g).toBeLessThan(1.6);
       expect(b).toBeGreaterThan(r);
     }
     for (const rise of [-0.05, 0.05, 0.3, 0.9]) for (const cover of [0, 2]) expect(sky(rise, 0, cover)).toBe(sky(rise, null, cover));
@@ -382,7 +383,7 @@ describe("the sky and the neon", () => {
   it("has darker clouds than the sky without the dusk, at every height", () => {
     for (const rise of [0.25, 0.4, 0.6, 0.95]) {
       expect(over(rise, 0)).toBeGreaterThan(0.35);
-      expect(over(rise, 0)).toBeLessThan(0.66);
+      expect(over(rise, 0)).toBeLessThan(0.75);
     }
     expect(over(0.95, 0)).toBeCloseTo(over(0.6, 0), 1);
   });

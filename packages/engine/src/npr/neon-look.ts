@@ -39,17 +39,17 @@ export const NEON_LOOK = {
    * and by `lit` in the full light, between these brightnesses; the light makes it brighter and hardly another colour.
    */
   house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, from: 0.1, to: 0.34 },
-  /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one is darker. */
-  knee: { from: 0.13, room: 0.25, wine: 0.55 },
+  /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and is this much darker all over. */
+  knee: { from: 0.13, room: 0.25, wine: 0.55, dim: 0.88 },
   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
-  sky: { light: 0.3, tint: "#443c66", cold: [1, 1.08], more: 3.5 },
+  sky: { light: 0.3, tint: "#443c66", cold: [1, 1.08], more: 4 },
   /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
   pastel: 0.7,
   /** The stucco at night over the wall in the shade and in the full light: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
   trim: [1.45, 1.22],
   frame: 0.13,
   /** The light of a wall's own shop fronts goes up to the third floor, so many metres over the ground floor, and this strong. */
-  spill: { reach: 9, gain: 1.4 },
+  spill: { reach: 9, gain: 1.8 },
 } as const;
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(6))));
@@ -141,7 +141,7 @@ vec3 neonHouse(vec3 color, vec3 hue, float stucco, float night) {
   float knee = ${f(L.knee.from)} * mix(1.0, ${f(L.knee.wine)}, wine);
   float room = ${f(L.knee.room)} * mix(1.0, ${f(L.knee.wine)}, wine);
   float over = max(l - knee, 0.0);
-  float seen = l - over + over / (1.0 + over / room);
+  float seen = (l - over + over / (1.0 + over / room)) * mix(1.0, ${f(L.knee.dim)}, wine);
   vec3 house = mix(${hueOf(L.house.slate)}, mix(${hueOf(L.house.wine)}, ${hueOf(L.house.violet)}, blue), red);
   float share = mix(${f(L.house.dark)}, ${f(L.house.lit)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, l)) * plaster;
   seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, l));
