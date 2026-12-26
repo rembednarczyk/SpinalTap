@@ -1,0 +1,7 @@
+import {D,ground,W,MIL,A,lanterns,placed,ok,cov,T0,seen} from './p3b3-lib5.mjs';import {px,inside} from './p3b3-cam.mjs';import {readFileSync} from 'node:fs';
+const src=readFileSync(process.argv[2]??'/home/user/SpinalTap/.claude/worktrees/lampiony/packages/engine/src/renderer/mapcity/lantern-lines.ts','utf8');
+const fans=[...src.matchAll(/\{ x: (\d+), cables: (\[\[.*?\]\]) \}/g)].map(m=>({x:+m[1],c:JSON.parse(m[2])}));
+const wall=(p)=>{let best=null;for(const b of D.bl)for(const w of b.walls){const L=Math.hypot(w.b.x-w.a.x,w.b.z-w.a.z),u=Math.max(0,Math.min(L,((p[0]-w.a.x)*(w.b.x-w.a.x)+(p[2]-w.a.z)*(w.b.z-w.a.z))/L)),d=Math.hypot(w.a.x+(w.b.x-w.a.x)*u/L-p[0],w.a.z+(w.b.z-w.a.z)*u/L-p[2]);if(!best||d<best.d)best={b,w,u,d}}return best};
+for(const {x,c} of fans)c.forEach((l,i)=>{const e=[];for(const [n,p] of [['A',l.slice(0,3)],['B',l.slice(3,6)]]){const {b,w,u}=wall(p);const m=Math.min(...w.glass.map(g=>Math.hypot(Math.max(g[0]-u,u-g[1],0),Math.max(g[2]-p[1],p[1]-g[3],0))),9);const s=Math.min(...MIL.map(q=>Math.hypot(q[0]-p[0],q[1]-p[2])));if(b.i===7||m<.3||s<4)e.push(`${n} dom${b.i} okno ${m.toFixed(2)} zab ${s.toFixed(1)}`)}
+ const cc={a:l.slice(0,3),b:l.slice(3,6),sag:.35+.035*Math.hypot(l[3]-l[0],l[4]-l[1],l[5]-l[2])};const ls=l[6]===null?[]:lanterns(cc);
+ const cnt=['mega','zdobienia','prog'].map(k=>{const q=ls.map(p=>px(k,p)).filter(inside);return q.length?`${k}:${q.length} (${q[0].map(Math.round)})..(${q.at(-1).map(Math.round)})`:''}).join(' ');console.log(x,i,l[6],e.join('; '),'|',cnt)});

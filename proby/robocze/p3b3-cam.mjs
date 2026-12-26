@@ -1,0 +1,4 @@
+const v=(x,y,z)=>({x,y,z});
+export const K={zdobienia:{o:v(327.6,.9,-83.2),c:v(320.3,1.9,-72.6),f:65,p:.27},prog:{o:v(321.5,.75,-73.3),c:v(316.4,1.7,-93.6),f:62,p:.24},dachy:{o:v(282,29,-82),c:v(440,20,-92.5),f:62,p:.24},mega:{o:v(340.2,.7,-92.9),c:v(420,9.5,-95.4),f:55,p:.2},bliski:{o:v(324.6,5.2,-86),c:v(322.33,6.15,-84.07),f:50,p:0}};
+export const px=(k,q)=>{const {o,c,f,p}=K[k];let F=[c.x-o.x,c.y-o.y,c.z-o.z];const L=Math.hypot(...F);F=F.map(a=>a/L);const h=Math.hypot(F[0],F[2]);const R=[F[2]/h,0,-F[0]/h];const U=[F[1]*R[2]-F[2]*R[1],F[2]*R[0]-F[0]*R[2],F[0]*R[1]-F[1]*R[0]];const d=[q[0]-o.x,q[1]-o.y,q[2]-o.z];const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];const z=dot(d,F);if(z<.3)return null;const s=360/Math.tan(f*Math.PI/360);return [640+dot(d,R)/z*s,360-dot(d,U)/z*s+720*p,z]};
+export const inside=(q)=>q&&q[0]>=0&&q[0]<=1280&&q[1]>=0&&q[1]<=720;

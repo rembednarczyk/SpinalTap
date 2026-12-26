@@ -1,0 +1,59 @@
+diff --git a/tools/zdjecia/src/game.ts b/tools/zdjecia/src/game.ts
+index 56e16dfe7..6fe173484 100644
+--- a/tools/zdjecia/src/game.ts
++++ b/tools/zdjecia/src/game.ts
+@@ -56,7 +56,8 @@ interface Hooks {
+   setPaused(on: boolean): void;
+   simClock(on: boolean): void;
+   step(n: number, input?: { toggleCamera: boolean }): void;
+-  jump(to: { clock: { seconds: number } }): void;
++  jump(to: { clock?: { seconds: number } }): void;
++  tilesAt(x: number, z: number): Promise<void>;
+   teleport(x: number, z: number, yaw: number): void;
+   view(eye: unknown, at: unknown): void;
+   frames(): number;
+@@ -64,7 +65,7 @@ interface Hooks {
+   modelsLoading(): number;
+   capture(): Promise<string>;
+ }
+-type Win = { __seki: Hooks; __kadr: { fov: number; przes: number } | null };
++type Win = { __seki: Hooks; __kadr: { fov: number; przes: number } | null; __stand?: { x: number; z: number } };
+ 
+ const ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "--disable-gpu-watchdog"];
+ const START_MS = 300_000;
+@@ -128,14 +129,25 @@ export const standOf = (c: Camera): { x: number; z: number; yaw: number } => {
+   return { x: c.eye.x - (dx / d) * 14, z: c.eye.z - (dz / d) * 14, yaw: 0 };
+ };
+ 
++/**
++ * Farther than this from the last stand, metres, the city round the new one is loaded as after a save:
++ * all of it at once. A walk brings it in two pieces a frame, and `citySettled` counts only those already in.
++ */
++const RELOAD_M = 100;
++
+ /** One picture, a PNG, once the city and the models around the camera are there. */
+ export const shoot = async (page: Page, camera: Camera): Promise<Buffer> => {
+   const png = await page.evaluate(
+-    async ({ c, stand, limit }) => {
++    async ({ c, stand, limit, reload }) => {
+       const w = window as unknown as Win;
+       const s = w.__seki;
++      const last = w.__stand;
++      const far = !last || Math.hypot(last.x - stand.x, last.z - stand.z) > reload;
++      if (far) await s.tilesAt(stand.x, stand.z);
+       s.teleport(stand.x, stand.z, stand.yaw);
+       s.step(1);
++      if (far) s.jump({});
++      w.__stand = { x: stand.x, z: stand.z };
+       w.__kadr = c.fov === null ? null : { fov: (c.fov * Math.PI) / 180, przes: c.shift };
+       s.view(c.eye, c.at);
+       const from = s.frames();
+@@ -146,7 +158,7 @@ export const shoot = async (page: Page, camera: Camera): Promise<Buffer> => {
+       }
+       return s.capture();
+     },
+-    { c: camera, stand: standOf(camera), limit: SETTLE_MS },
++    { c: camera, stand: standOf(camera), limit: SETTLE_MS, reload: RELOAD_M },
+   );
+   return Buffer.from(png.slice(png.indexOf(",") + 1), "base64");
+ };

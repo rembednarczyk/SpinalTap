@@ -1,16 +1,3 @@
-diff --git a/docs/mutacje/rece-w-ciele.json b/docs/mutacje/rece-w-ciele.json
-index 4d8a409e1..289fca4b9 100644
---- a/docs/mutacje/rece-w-ciele.json
-+++ b/docs/mutacje/rece-w-ciele.json
-@@ -167,7 +167,7 @@
-    "tekst": "if (!skirted && !leg.high) return best;",
-    "zamiana": "if (!skirted) return best;",
-    "testy": [
--    "packages/engine/test/arm-poses.test.ts"
-+    "packages/engine/test/arm-rest.test.ts"
-    ]
-   },
-   {
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
 index 370d23f60..9a40bd892 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
@@ -24,25 +11,3 @@ index 370d23f60..9a40bd892 100644
  /** A hand keeps this much more room at least (m), and so does a forearm that does not hang: a loose sleeve on it lies any way round. */
  const TOUCH = { hand: 0.01, fore: 0.018 } as const;
  /** An arm turns out by no more at a time (radians). */
-diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
-index 78c8defcf..cbcdbfc2b 100644
---- a/packages/engine/test/arm-rest.test.ts
-+++ b/packages/engine/test/arm-rest.test.ts
-@@ -84,6 +84,17 @@ describe("hurt, standing, the whole of its clip", () => {
-     scene.leave(d);
-   });
- 
-+  // The thigh comes up under the hand higher than the table of the standing body knows: 13 and 18 mm in it without the thigh itself.
-+  it("tetsu: hurt, turning about, the hands stay off the thigh that comes up", async () => {
-+    const d = await scene.dressed("tetsu");
-+    const turning: Doing = { ...HURT, spin: 2.5 };
-+    scene.go(d, {}, 40);
-+    scene.go(d, turning, 60);
-+    const { hand, into } = scene.watch(d, turning, 40, 2);
-+    for (const side of [0, 1] as const) expect(hand[side], into[side]).toBeLessThan(HAND);
-+    scene.leave(d);
-+  });
-+
-   // The skirt rises under the hand and falls away again: a hand that drops after it at once ends 26 mm inside.
-   it("hana: hurt, sitting down, the hand stays on the skirt", async () => {
-     const d = await scene.dressed("hana");

@@ -1,0 +1,22 @@
+import {D,ground,hit,MIL,A,lanterns,placed,ok,cov,T0,seen,sub} from './p3b3-lib5.mjs';import {px,inside} from './p3b3-cam.mjs';import {readFileSync,writeFileSync} from 'node:fs';
+const src=readFileSync(process.env.SRC??'/home/user/SpinalTap/.claude/worktrees/lampiony/packages/engine/src/renderer/mapcity/lantern-lines.ts','utf8');
+const fans=[...src.matchAll(/\{ x: (\d+), cables: (\[\[.*?\]\]) \}/g)].map(m=>({x:+m[1],c:JSON.parse(m[2])}));
+const mk=(a,b,k,na,nb)=>{const c={a,b,k,na,nb};c.len=Math.hypot(...sub(a,b));c.sag=.35+.035*c.len;return c};
+const wallOf=(p)=>{let best=null;for(const b of D.bl)for(const w of b.walls){const L=Math.hypot(w.b.x-w.a.x,w.b.z-w.a.z),u=Math.max(0,Math.min(L,((p[0]-w.a.x)*(w.b.x-w.a.x)+(p[2]-w.a.z)*(w.b.z-w.a.z))/L)),d=Math.hypot(w.a.x+(w.b.x-w.a.x)*u/L-p[0],w.a.z+(w.b.z-w.a.z)*u/L-p[2]);if(!best||d<best.d)best={b,w,u,d}}return best};
+const winGap=(p)=>{const {b,w,u}=wallOf(p);return b.i===7?-1:Math.min(9,...w.glass.map(g=>Math.hypot(Math.max(g[0]-u,u-g[1],0),Math.max(g[2]-p[1],p[1]-g[3],0))))};
+export const S5={};
+for(const {x,c} of fans)c.forEach((l,i)=>{const a=l.slice(0,3),b=l.slice(3,6);const q=mk(a,b,l[6],wallOf(a).w.n,wallOf(b).w.n);q.l=q.k===null?[]:lanterns(q);const n=Math.ceil(q.len/.12);q.pts=Array.from({length:n+1},(_,j)=>{const t=j/n;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*q.sag,a[2]+(b[2]-a[2])*t]});q.id=x+'/'+i;S5[q.id]=q});
+const MAST={x:394.82,z:-89.95};const sync=(...drop)=>{placed.length=0;for(const id in S5)if(S5[id]&&!drop.includes(id))placed.push(S5[id])};
+// a task: id, color, N and S candidate lists with their cost, extra(c) -> null or cost
+const go=(id,k,N,S,{lam=25,extra=()=>0,max=60000}={})=>{sync(id,...pend);const P=[];for(const p of N)for(const q of S){const c=mk([p.q.x,p.q.y,p.q.z],[q.q.x,q.q.y,q.q.z],k,p.q.n,q.q.n);if(c.len>=34)continue;c.s=p.c+q.c;P.push(c)}P.sort((a,b)=>a.s-b.s);let best=null;const wh={};let n=0;for(const c of P){if(best&&c.s>=best.t)break;if(++n>max)break;c.l=k===null?[]:lanterns(c);const e0=extra(c);if(e0===null||(best&&c.s+e0>=best.t)){wh.cel=(wh.cel??0)+1;continue}const e=ok(c);if(e){wh[e]=(wh[e]??0)+1;continue}const t=c.s+e0+lam*seen(c);if(!best||t<best.t){c.t=t;best=c}}
+ if(!best){console.log('BRAK',id,N.length,S.length,JSON.stringify(wh));return}best.id=id;S5[id]=best;const i=pend.indexOf(id);if(i>=0)pend.splice(i,1);console.log(id,k,best.a.map(v=>v.toFixed(2)).join(),'->',best.b.map(v=>v.toFixed(2)).join(),'koszt',best.t.toFixed(1),'len',best.len.toFixed(1),['mega','zdobienia','prog'].map(kk=>{const q=best.l.map(p=>px(kk,p)).filter(inside);return q.length?`${kk}:${q.length}(${q[0].slice(0,2).map(Math.round)}..${q.at(-1).slice(0,2).map(Math.round)}) y<290&x<500:${q.filter(p=>p[1]<290&&p[0]<500).length}`:''}).join(' '))};
+const sel=(L,tx,ty,rx,y0,y1,w=1)=>L.filter(q=>Math.abs(q.x-tx)<=rx&&q.y>=y0&&q.y<=y1).map(q=>({q,c:Math.abs(q.x-tx)+Math.abs(q.y-ty)*w}));
+const pend=['346/0','346/1','346/2','333/2','304/0','304/1','304/2','313/0','313/1','313/2','313/3','304/3','369/0','369/1','369/2','384/0','384/1','384/2','402/0','402/1','402/2'];
+const cnt=(k,c,f=()=>1)=>c.l.map(p=>px(k,p)).filter(q=>inside(q)&&f(q)).length;
+globalThis.api={S5,go,sel,A,MAST,pend,cnt,px,inside,lanterns,cov,T0,winGap,sync,mk,fans,ground,wallOf};
+await import(process.argv[2]);
+// nudge the ends that hang too near a window
+for(const id in S5){const c=S5[id];const [ga,gb]=[winGap(c.a),winGap(c.b)];const m=id.startsWith('402');if((m||ga>=.3)&&gb>=.3)continue;const N=m||ga>=.3?[{q:{x:c.a[0],y:c.a[1],z:c.a[2],n:c.na},c:0}]:sel(A.N,c.a[0],c.a[1],1.6,0,99);const S=gb>=.3?[{q:{x:c.b[0],y:c.b[1],z:c.b[2],n:c.nb},c:0}]:sel(A.S,c.b[0],c.b[1],1.6,0,99);console.log('odsuń',id,ga.toFixed(2),gb.toFixed(2));go(id,c.k,N,S,{lam:10})}
+sync();const T1=cov(placed);D.sup.forEach((h,j)=>{const m=T=>[0,1,2,3].map(d=>T.g.get(j*4+d)??0);const a=m(T0),b=m(T1);console.log(h.id,a.map((x,d)=>x.toFixed(1)+'->'+b[d].toFixed(1)).join(' | '),'średnio',((b.reduce((s,x)=>s+x,0)-a.reduce((s,x)=>s+x,0))/4).toFixed(1))});console.log('razem',T0.tot.toFixed(2),'->',T1.tot.toFixed(2),'pręty',T0.rods.toFixed(1),'->',T1.rods.toFixed(1),'kabli',placed.length,'lampionów',placed.reduce((s,c)=>s+c.l.length,0));
+for(const k of ['zdobienia','mega']){const all=Object.values(S5).map(c=>[c.id,cnt(k,c,k==='zdobienia'?q=>q[1]<290&&q[0]<500:q=>q[1]<160)]).filter(e=>e[1]);console.log(k,JSON.stringify(all))}
+writeFileSync('p3b3-v5.json',JSON.stringify(Object.values(S5).map(({id,a,b,k,na,nb})=>({id,a,b,k,na,nb}))));

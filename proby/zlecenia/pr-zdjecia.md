@@ -1,6 +1,6 @@
 Zdjęcia z gry robią maszyny GitHuba, a maszyna sesji zostaje wolna (decyzja użytkownika 26.12, ADR-0143).
 
-**Dlaczego.** Obejrzenie jednej poprawki ulicy kosztuje tu ok. 100 s budowania, 66 s startu gry i ok. 15 s na kadr, a do tego czekanie w kolejce.
+**Dlaczego.** Obejrzenie jednej poprawki ulicy kosztuje tu czekanie w kolejce maszyny (mediana ok. 4 min), 37–78 s startu gry i ok. 15 s na kadr; samo budowanie trwa 3–9 s.
 
 **Co jest**
 - `pnpm zdjecia lista.json --ci [--przed <ref>]`: lista kadrów z kamer wizji albo własnych, pora, pogoda, rozmiar, seria klatek z przesuwaną kamerą, własne skrypty pomiaru. Wynik wraca jako pliki i tabela.
