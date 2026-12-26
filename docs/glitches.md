@@ -6216,6 +6216,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 - Przyczyna znana (26.12, ?koszt=karta na telefonie): klatkę trzyma karta graficzna, 35,5-48,4 ms pracy na klatkę 31,5 ms; GpuPacer jej nie blokuje. Połowa pikseli -6,5 ms, bez kreski i bufora geometrii -6,4 ms. Naprawa: K1-K3 w docs/plany/odchudzanie-miasta.md, potem równe 30 kl./s.
+- 26.12 (#2109, B1): zaparkowane i jadące auta wysyłają na kartę tylko to, co widać: Krakowskie 11,41 do 6,29 mln trójkątów na klatkę, dach 11,13 do 6,02, Rynek bez zmian. Czeka na pomiar użytkownika na telefonie: ?quality=high&crowd=off&koszt=karta i &koszt=karta,ulica.
 
 ### G-2104 Ręce wiszą za daleko od ciała w staniu i chodzie
 - Ważność: S2 · Zasięg: wszystkie postacie, najbardziej w spódnicach (Seki, Mei, Hana, Ume)
