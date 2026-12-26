@@ -71,6 +71,7 @@ Inne odstępstwa:
 - Ranny w miejscu: prawe przedramię Kurosawy 25 do 30 mm w przodzie własnej bluzy w najgłębszym skłonie, prawe przedramię Hany 39 mm w spódnicy przez jedną klatkę trzeciego klipu, dłoń Ume przy kolanie do 18 mm przez jedną klatkę (main 31 mm przez 11 klatek).
 - Wstawanie: dłoń Hany w sztywnej spódnicy do 32 mm przez trzy klatki, zależnie od chwili (main 72 mm przez sześć); przedramię Kurosawy 22 mm (main 51).
 - Siadanie: przedramię Hany 26 mm (main 54).
+- Ranny siada i wstaje: skok do 147 mm (main do 119), dłoń w ciele Hana 26 mm, reszta do 2 (main do 90), przedramię Hany 32 i Kurosawy 28 mm (main 68 i 55).
 - Najdalsze miejsce kroku: cel 60 mm, Tetsu i Kaito mają 62 do 67, Kurosawa 68.
 - Ramię w staniu: cel ok. 10°. Lewe jest szersze (do 26° u Hany), bo odstawiona lewa noga klipu wypycha spódnicę albo bluzę.
 
