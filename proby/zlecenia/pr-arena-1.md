@@ -28,7 +28,7 @@ Plac poza miastem ze schodami, pochylnią, Seki i dwoma Hebi, 60 s symulacji:
 | krok symulacji | średnio 0,2–0,5 ms, najdłuższy 34–54 ms |
 | dwa przebiegi z tym samym ziarnem | te same pozycje w każdym kroku, także w osobnych procesach |
 
-Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończyło się jej śmiercią. Bez tego też działa i jest powtarzalna, a Seki ginie między 35. a 40. sekundą. W każdej wersji ruszał się tylko `hebi_brawler`; strzelec `hebi_ganger` nie zauważył Seki i stał w miejscu. Sytuacja `cios` w kroku 2 nie może więc zakładać, że samo postawienie wroga na placu uruchomi walkę.
+Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończyło się jej śmiercią. Bez tego też działa i jest powtarzalna, a Seki ginie ok. 40. sekundy (zależnie od ziarna między 35. a 45.). W każdej wersji ruszał się tylko `hebi_brawler`; strzelec `hebi_ganger` nie zauważył Seki i stał w miejscu. Sytuacja `cios` w kroku 2 nie może więc zakładać, że samo postawienie wroga na placu uruchomi walkę.
 
 ## Czego nie sprawdzono
 - Przeglądarki: rozruch gry i podglądu miasta sprawdza e2e w CI.

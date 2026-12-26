@@ -1,0 +1,116 @@
+diff --git a/e2e/ui-scale.spec.ts b/e2e/ui-scale.spec.ts
+index 86f02777e..42cade783 100644
+--- a/e2e/ui-scale.spec.ts
++++ b/e2e/ui-scale.spec.ts
+@@ -2,7 +2,7 @@ import { join } from "node:path";
+ import { type Page, expect, test } from "@playwright/test";
+ import { HUD_SCALE_RANGE } from "../packages/ui/src/store/hud-vm";
+ import { uiScale } from "../packages/ui/src/scale/ui-scale";
+-import { freeze, newGame, place, sayAll, step, teleport, teleportTo, waitForGame, waitForPlay } from "./helpers";
++import { freeze, place, sayAll, startNewGame, step, teleport, teleportTo, waitForPlay } from "./helpers";
+ import { targetFaults } from "./touch-targets";
+ 
+ /**
+@@ -105,8 +105,7 @@ const start = async (page: Page, touch: boolean) => {
+   });
+   // `SHOT_MODELS=on` takes the pictures with the character models, as the player sees the game.
+   await page.goto(`/?seed=7&audio=off${process.env.SHOT_MODELS === "on" ? "" : "&models=off"}${touch ? "&touch" : ""}`);
+-  await waitForGame(page);
+-  await newGame(page, touch ? "tap" : "click");
++  await startNewGame(page);
+   await waitForPlay(page);
+   await freeze(page);
+   await teleport(page, 321.4, -80);
+@@ -192,6 +191,43 @@ const UNDER_CARD = [
+   "[data-testid=touch-controls] button",
+ ].join(", ");
+ 
++/**
++ * The end-of-contract card at one scale, told anew when `locale` is given: its box, its close button's
++ * and those of what it must leave clear. All in one round trip (G-1166): under SwiftShader every
++ * question to the page waits for a frame, 5-20 s of them on a slow CI machine, and asked one by one
++ * they took the desktop test past its 300 s.
++ */
++const debriefAt = (page: Page, scale: number, locale: "en" | "pl" | null) =>
++  page.evaluate(async ([hudScale, l, sel]) => {
++    const seki = window.__seki!;
++    if (l) {
++      seki.session.intents.changeSettings({ locale: l });
++      seki.emit("ContractCompleted", { contract: { id: "g846", kind: "infiltrate", siteId: "car_wash", targets: 2, reward: 1200, status: "cleared" }, reward: 1200 } as never);
++      seki.emit("ContractDebrief", {
++        contractId: "g846",
++        badges: ["ghost", "no_alarm", "clean", "untouched", "swift", "netrunner"],
++        rank: "S",
++        reward: 12000,
++        bonus: 3000,
++        styleBonus: 1500,
++        seconds: 3254,
++        variation: { modifiers: ["night_only", "time_limit", "bodyguards"], security: "lockdown", trait: "creature_of_habit", twist: "setup" },
++      });
++    }
++    seki.session.intents.changeSettings({ hudScale });
++    seki.step(1);
++    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
++    /** Those laid out and not hidden, as `boxes` tells them. */
++    const shown = (what: string): Box[] =>
++      [...document.querySelectorAll<HTMLElement>(what)].flatMap((el, i) => {
++        const r = el.getBoundingClientRect();
++        const st = getComputedStyle(el);
++        if (r.width <= 0 || r.height <= 0 || st.visibility === "hidden" || st.display === "none") return [];
++        return [{ name: el.getAttribute("aria-label") ?? el.dataset.testid ?? `${el.className.split(" ")[0]}#${i}`, x: r.x, y: r.y, width: r.width, height: r.height }];
++      });
++    return { card: shown("[data-testid=debrief]")[0] ?? null, close: shown(".debrief__close")[0] ?? null, under: shown(sel) };
++  }, [scale, locale, UNDER_CARD] as const);
++
+ /**
+  * The end-of-contract card (G-846) at its longest, every badge earned and a variation with a twist,
+  * in English and Polish at the ends `scales` of the HUD scale, with every buff running: on screen,
+@@ -212,43 +248,15 @@ const debriefFaults = async (page: Page, sizes: readonly (readonly [number, numb
+   for (const [w, h] of sizes) {
+     await page.setViewportSize({ width: w, height: h });
+     for (const locale of ["en", "pl"] as const) {
+-      await page.evaluate((l) => {
+-        const seki = window.__seki!;
+-        seki.session.intents.changeSettings({ locale: l });
+-        seki.emit("ContractCompleted", { contract: { id: "g846", kind: "infiltrate", siteId: "car_wash", targets: 2, reward: 1200, status: "cleared" }, reward: 1200 } as never);
+-        seki.emit("ContractDebrief", {
+-          contractId: "g846",
+-          badges: ["ghost", "no_alarm", "clean", "untouched", "swift", "netrunner"],
+-          rank: "S",
+-          reward: 12000,
+-          bonus: 3000,
+-          styleBonus: 1500,
+-          seconds: 3254,
+-          variation: { modifiers: ["night_only", "time_limit", "bodyguards"], security: "lockdown", trait: "creature_of_habit", twist: "setup" },
+-        });
+-      }, locale);
+       for (const s of scales) {
+-        await page.evaluate((v) => window.__seki!.session.intents.changeSettings({ hudScale: v }), s);
+-        await step(page, 1);
+-        await settle(page);
+         const at = `${label} ${w}x${h} ${locale} @${s}`;
++        const { card, close, under } = await debriefAt(page, s, s === scales[0] ? locale : null);
+         if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `ui-scale-debrief-${label}-${w}x${h}-${locale}-${s}.png`) });
+-        const card = page.getByTestId("debrief");
+-        await expect(card, at).toBeVisible();
+-        const box = { name: "debrief", ...(await card.boundingBox())! };
+-        const close = (await page.locator(".debrief__close").boundingBox())!;
++        expect(card, `${at}: card not shown`).not.toBeNull();
++        expect(close, `${at}: close button not shown`).not.toBeNull();
++        const box = card!;
+         if (box.x < -0.5 || box.y < -0.5 || box.x + box.width > w + 0.5 || box.y + box.height > h + 0.5) out.push(`${at}: card off screen`);
+-        if (close.y < box.y - 0.5 || close.y + close.height > Math.min(h, box.y + box.height) + 0.5) out.push(`${at}: close button out of sight`);
+-        const under = await page.evaluate((sel) => {
+-          const found: Box[] = [];
+-          document.querySelectorAll<HTMLElement>(sel).forEach((el, i) => {
+-            const r = el.getBoundingClientRect();
+-            const st = getComputedStyle(el);
+-            if (r.width <= 0 || r.height <= 0 || st.visibility === "hidden" || st.display === "none") return;
+-            found.push({ name: el.getAttribute("aria-label") ?? el.dataset.testid ?? `${el.className.split(" ")[0]}#${i}`, x: r.x, y: r.y, width: r.width, height: r.height });
+-          });
+-          return found;
+-        }, UNDER_CARD);
++        if (close!.y < box.y - 0.5 || close!.y + close!.height > Math.min(h, box.y + box.height) + 0.5) out.push(`${at}: close button out of sight`);
+         for (const b of under) if (overlap(box, b)) out.push(`${at}: card × ${b.name}`);
+       }
+     }

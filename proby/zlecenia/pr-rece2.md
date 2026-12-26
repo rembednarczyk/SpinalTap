@@ -97,7 +97,7 @@ Inne odstępstwa:
 - Wstawanie: dłoń Hany w sztywnej spódnicy do 32 mm przez trzy klatki, zależnie od chwili (main 72 mm przez sześć); przedramię Kurosawy 22 mm (main 51).
 - Siadanie: przedramię Hany 26 mm (main 54).
 - Ranny siada i wstaje: skok do 147 mm (main do 119), dłoń w ciele Hana 26 mm, reszta do 2 (main do 90), przedramię Hany 32 i Kurosawy 28 mm (main 68 i 55).
-- Ręce w zwykłym biegu zmieniły się (brief paczki zakładał trucht bez zmian, zakres rozszerzono 26.12). Chód 1,4 m/s i sprint 5,95 m/s są takie same jak przed tą poprawką. Tułów w chodzie i biegu to osobny etap.
+- Ręce w zwykłym biegu zmieniły się (brief paczki zakładał trucht bez zmian, zakres rozszerzono 26.12). Chód 1,4 m/s, sprint 5,95 m/s, stanie, siad, torba, skrzynka, kucanie, krok w bok, papieros i telefon są takie same jak przed tą poprawką (8 postaci, ta sama sonda). Po G-2097 zmieniło się wstawanie i chwila, gdy ktoś zostaje ranny: dłoń Hany 0 zamiast 24 mm w ciele, przedramię Kurosawy 0 zamiast 23. Tułów w chodzie i biegu to osobny etap.
 - Siad Ume: jedna dłoń nad udem, druga niżej z boku, średnio 42 i 45 mm nad ubraniem.
 - Najdalsze miejsce kroku: cel 60 mm, Tetsu i Kaito mają 62 do 67, Kurosawa 68.
 - Ramię w staniu: cel ok. 10°. Lewe jest szersze (do 26° u Hany), bo odstawiona lewa noga klipu wypycha spódnicę albo bluzę.
@@ -131,11 +131,11 @@ Nowe: `arm-jog` (bieg 3,5 m/s, przejścia, broń i przeładowanie w biegu, chód
 
 Test wybicia w tej gałęzi zmieniony: wymagał otwarcia rąk w jednej klatce, a to był właśnie skok 21 do 35 cm. Teraz mierzy drogę przez cztery klatki, oba znaki i skok nadgarstka.
 
-Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98).
+Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98), `characters` (nazywał chodem 4,2 m/s i wymagał tam łokcia poniżej 0,7 rad; ten sam próg pilnuje teraz chodu 1,4 m/s, a przy 4,2 m/s łokieć ma być zgięty ponad 1,2 rad).
 
 Mutacje: 191 w `docs/mutacje/rece-w-ciele.json`. Ostatnie 43 (bieg i chód rannych) padają wszystkie. Z wcześniejszych 148 pada 141, a 7 przechodzi i ma to wpisane jako oczekiwanie z powodem w nazwie (`CUFF` dwa razy, `OVER_JOINT` dwa razy, `HIGH` 0,3, `FIRST_STEPS` 36, `SWEEPS` 1: różnica do 3 mm). `OF_HAND` 12 pada wyjątkiem, a nie progiem: dłoń nie ma wtedy żadnego punktu pomiaru. Mutacje szły własnym skryptem (vitest z `--bail 1`), nie przez `pnpm mutate`. Po ostatniej poprawce z tych 148 powtórzone są tylko dwie, których tekst się zmienił.
 
-Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeholder VRoid cast…”) nie zmieścił się w limicie czasu w żadnym z czterech lokalnych przebiegów tej gałęzi. Na czystym main, jeden przebieg na tej samej maszynie, też nie. Rozstrzyga CI. Test z migawkami Rynku przechodzi.
+Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeholder VRoid cast…”) nie zmieścił się w limicie czasu w żadnym z czterech lokalnych przebiegów tej gałęzi. Na czystym main, jeden przebieg na tej samej maszynie, też nie. Rozstrzyga CI. Test z migawkami Rynku przeszedł lokalnie z odświeżeniem `rynek-marsz`.
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.
@@ -144,7 +144,7 @@ Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeh
 - Dalecy siedzący (`crowd-pose.ts`) mają ręce ze starej pozy; różnicy przy przejściu z bliska nie porównywałem.
 - Tetsu, Kaito i Kurosawa w części cyklu stania mocno schylają głowę i plecy. Kąty głowy, tułowia i nóg są identyczne z main.
 
-Migawki `rynek-twarz` i `rynek-marsz` odświeżone w osobnym commicie: zmieniły się tylko ramiona i dłonie Seki oraz cień ręki na nodze.
+Migawki `rynek-twarz` i `rynek-marsz` odświeżone w osobnych commitach: zmieniły się tylko ramiona i dłonie Seki oraz cień ręki na nodze. `rynek-marsz` ma teraz ręce z biegu.
 
 Symulacja, zapis i złote hashe bez zmian.
 
