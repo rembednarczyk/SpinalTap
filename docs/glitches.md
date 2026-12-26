@@ -6282,6 +6282,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: app
 
+### G-2115 Farba: brak testów kolejności malunku i zakresu sterczyn zamku
+- Ważność: S4 · Zasięg: packages/engine/src/renderer/mapcity/landmarks/castle.ts (pinnacles, const from), npr/toon-shader.ts (WALL_COAT_GLSL przed PANES_PAINT_GLSL)
+- Opis: Kod jest dobry, ale mutacje przechodzą: from = 0 nadpisałoby znak elewacji wszystkiego, co leży w siatce przed sterczynami, także bez ?look=; zamiana kolejności dwóch wstawek zmieniłaby odcień ram okien nadbudów. Znalezione w kontroli P1d-1.
+- Status: potwierdzone
+- Pakiet właściciela: engine
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
