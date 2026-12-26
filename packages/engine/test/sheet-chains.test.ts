@@ -95,7 +95,8 @@ describe("SheetChains", () => {
     // The sheet was shown in the pose before this one: a picture's way of a thigh, some 1 cm, may be missing.
     f.sheet.update(1 / 30, 0, NEAR);
     for (const p of f.points()) expect(offLegs(f, p)).toBeGreaterThan(SHEET.room - 0.006);
-    expect(least).toBeGreaterThan(-0.09);
+    // All the way through the run, 15 mm measured.
+    expect(least).toBeGreaterThan(SHEET.room - 0.008);
     SHEET.joints.forEach((chain, c) =>
       chain.slice(1).forEach((name, r) => {
         const [a, b] = [f.node(chain[r]!), f.node(name)].map((n) => n.position.scale(1 / n.scaling.z));
