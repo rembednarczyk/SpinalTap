@@ -160,25 +160,6 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - Cztery klatki ponad 100 ms (207–297 ms), wszystkie w procesorze, bez nowych programów, buforów i tekstur: jak dotąd, G-2042. Poprzednio siedem, największa 677 ms.
 - **Decyzje:** etap 5 odchudzania nie wraca (0,3 ms procesora niczego dziś nie zmieni). Najpierw etap 0b, zapas karty. Równe 30 kl./s (E3d) ma na procesorze ok. 12 ms zapasu; czy starcza karty, powie 0b.
 
-**Czwarty pomiar (`?koszt=karta`, ten sam telefon i scena, 26.12).** `high`, 1833 × 616, 62 Hz, dzisiejszy wygląd bez `?look=`. Rozrzut ośmiu baz 2,9 ms, próg szumu w odpowiedzi 2,2 ms.
-
-| Okno | Klatka | Różnica | p95 | Procesor | Klatki na 1 / 2 / 3+ odświeżenia |
-|---|---|---|---|---|---|
-| cała gra, osiem baz | 30,2–33,1, średnio 31,5 | | 49–51 | 22,9–24,7 | 47 / 17 / 36% |
-| połowa pikseli | 24,8 | -6,5 | 43,3 | 20,7 | 61 / 29 / 10% |
-| dwa razy więcej pikseli | 37,3 | +6,7 | 56,9 | 26,7 | 28 / 24 / 47% |
-| bez kreski i bufora geometrii | 25,0 | -6,4 | 44,3 | 20,0 | 55 / 39 / 6% |
-| 3 klatki w locie | 29,7 | -2,6 | 53,6 | 22,7 | 38 / 46 / 16% |
-| pytanie karty na początku | 33,1 | +1,6 | 52,4 | 20,4 | 49 / 3 / 48% |
-| równe 30 kl./s | 33,2 | +1,7 | 49,8 | 20,2 | 24 / 52 / 24% |
-
-- **Klatkę trzyma karta.** Trwa 31,5 ms, procesorowi i ekranowi wystarczyłoby 25,4. Karta zajmuje od 35,5 do 48,4 ms (dolna granica to czekanie po klatce, górna z rysowaniem, obok którego mogła pracować).
-- **`GpuPacer` nie jest winny** i zostaje przy dwóch klatkach: trzecia daje 2,6 ms przy progu szumu 2,2, a p95 nie maleje. Pytanie na początku oszczędza ok. 3,5 ms procesora w pustych odświeżeniach, ale klatki nie skraca.
-- **Kreska z buforem geometrii kosztuje tyle, co połowa pikseli:** miasto rysuje się drugi raz (5,29 → 2,75 mln trójkątów, 368 → 240 wywołań).
-- **Równe 30 kl./s (E3d) samo nie wystarczy:** co czwarta klatka dalej trwa trzy odświeżenia. Etap wchodzi po odchudzeniu karty.
-- **WebGPU odkładamy:** przyspiesza głównie procesor, a on ma zapas.
-- Nie zmierzono: nowego wyglądu (`?look=`), marszu i nagrzanego telefonu.
-
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`; 15 okien, 4 min 45 s, na końcu jedno zdanie z odpowiedzią), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.

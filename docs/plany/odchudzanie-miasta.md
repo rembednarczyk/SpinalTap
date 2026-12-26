@@ -21,12 +21,6 @@ Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny
 
 **Wynik po etapach 1–4 (trzeci pomiar, 25.12, ADR-0079):** procesor 26,5 → 19,9 ms, klatka bez zmiany (29,5 → 30,6 ms), p95 gorsze (41 → 52). Procesor nie wyznacza już klatki, trzyma ją ekran albo karta. Tabela wyżej liczyła klatkę po procesorze, więc jej cele w milisekundach klatki nie obowiązują. Etap 5 nie wraca. Następny jest etap 0b.
 
-**Wynik 0b (czwarty pomiar, 26.12, ADR-0079): klatkę trzyma karta.** Dlatego dalsze odchudzanie dotyczy karty, bez zmiany wyglądu:
-- **K1. Kreska bez drugiego rysowania miasta** (do 6,4 ms, górna granica z wyłączenia całości): głębokość i normalne z tego samego przebiegu, co obraz (kilka celów naraz, WebGL2), albo tylko głębokość, a normalne z niej. Najpierw próba na jednej scenie z porównaniem pikseli i pomiarem na telefonie; kreska ma zostać taka sama.
-- **K2. Rozdzielczość na telefonie** (połowa pikseli daje 6,5 ms): mniej pikseli z ostrzejszym powiększeniem, napisy HUD bez zmian. To zmienia obraz, więc zdjęcia i decyzja użytkownika.
-- **K3. Meble w kaflach 64 m** (rezerwa 8, warunek spełniony): bez mebli trzeci pomiar pokazał -1,9 ms, więc zysk będzie mniejszy.
-- Potem równe 30 kl./s (E3d) i piąty pomiar. Każdy nowy przebieg „Pełnej mocy” dostaje wersję na telefon z kosztem na karcie.
-
 ## Etap 0. Pomiar (trzy PR)
 Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 

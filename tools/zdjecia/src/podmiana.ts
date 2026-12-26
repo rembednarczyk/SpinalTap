@@ -7,21 +7,18 @@ interface Effect {
   _rawVertexSourceCode: string;
   _rawFragmentSourceCode: string;
   _isReady: boolean;
-  _pipelineContext: unknown;
+  _key: string;
   onError: ((e: unknown, why: string) => void) | null;
   onCompiled: ((e: unknown) => void) | null;
   _processShaderCodeAsync(): Promise<void>;
 }
-/** The engine tells effects apart by the tokens where there are any, and by the texts where there are none. */
-type Named = { vertexSource?: string; fragmentSource?: string; vertexToken?: string; fragmentToken?: string };
+type Named = { vertexSource?: string; fragmentSource?: string };
 interface Engine {
   _compiledEffects: Record<string, Effect>;
-  _currentEffect: unknown;
-  _deletePipelineContext(context: unknown): void;
   scenes: { resetCachedMaterial(): void; markAllMaterialsAsDirty(flag: number): void }[];
   createEffect(name: unknown, ...rest: unknown[]): unknown;
 }
-type Win = { __kamera: { getScene(): { getEngine(): Engine } }; __teksty?: Map<string, string>; __spi?: boolean; __czeka?: FrameRequestCallback[]; __klatka?: typeof requestAnimationFrame };
+type Win = { __kamera: { getScene(): { getEngine(): Engine } }; __teksty?: Map<string, string>; __podmian?: number; __spi?: boolean; __czeka?: FrameRequestCallback[]; __klatka?: typeof requestAnimationFrame };
 
 /** The driver without a graphics card needs 2–3 s for the city's shader; past this it hangs. */
 const COMPILE_MS = 120_000;
@@ -60,9 +57,7 @@ export const swapTexts = async (page: Page, pairs: readonly { readonly name: str
         engine.createEffect = (name, ...rest) => {
           const n = name as Named | null;
           if (!n || typeof n !== "object" || (!n.vertexSource && !n.fragmentSource)) return make(name, ...rest);
-          const [v, f] = [n.vertexSource, n.fragmentSource];
-          // The first text stays its name, so a material asking for it gets the program already swapped and not a second one.
-          return make({ ...n, ...(v && { vertexToken: n.vertexToken ?? v, vertexSource: later.get(v) ?? v }), ...(f && { fragmentToken: n.fragmentToken ?? f, fragmentSource: later.get(f) ?? f }) }, ...rest);
+          return make({ ...n, ...(n.vertexSource && { vertexSource: later.get(n.vertexSource) ?? n.vertexSource }), ...(n.fragmentSource && { fragmentSource: later.get(n.fragmentSource) ?? n.fragmentSource }) }, ...rest);
         };
       }
       const later = w.__teksty;
@@ -70,6 +65,7 @@ export const swapTexts = async (page: Page, pairs: readonly { readonly name: str
         const used = new Set<string>();
         const errors = new Set<string>();
         const waits: Promise<void>[] = [];
+        const turn = (w.__podmian = (w.__podmian ?? 0) + 1);
         for (const e of Object.values(engine._compiledEffects)) {
           const [v, f] = [e._rawVertexSourceCode, e._rawFragmentSourceCode];
           if (!texts.has(v) && !texts.has(f)) continue;
@@ -83,9 +79,7 @@ export const swapTexts = async (page: Page, pairs: readonly { readonly name: str
               };
               e.name = { vertexSource: texts.get(v) ?? v, fragmentSource: texts.get(f) ?? f };
               e._isReady = false;
-              // The program it had, which nothing else frees: 17 programs grew to 24 in seven swaps, some 40 MB each (measured 26.12).
-              if (e._pipelineContext) engine._deletePipelineContext(e._pipelineContext);
-              e._pipelineContext = null;
+              e._key = `${e._key.replace(/\|podmiana \d+$/, "")}|podmiana ${turn}`;
               e.onError = (_e, why) => {
                 errors.add(String(why));
                 end();
@@ -97,7 +91,6 @@ export const swapTexts = async (page: Page, pairs: readonly { readonly name: str
         }
         const out = await Promise.race([Promise.all(waits).then(() => false), new Promise<boolean>((r) => setTimeout(() => r(true), limit))]);
         if (out) errors.add(`kompilacja nie skończyła się w ${limit / 1000} s`);
-        engine._currentEffect = null;
         for (const s of engine.scenes) {
           s.resetCachedMaterial();
           s.markAllMaterialsAsDirty(127);

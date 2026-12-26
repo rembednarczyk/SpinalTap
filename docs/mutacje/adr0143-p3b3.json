@@ -1,0 +1,1975 @@
+{
+ "opis": "ADR-0143 P3b-3: wachlarze kabli z lampionami nad deptakiem, lampion i miejsca podpięcia; liczby w obie strony",
+ "testy": [
+  "packages/engine/test/lantern-lines.test.ts",
+  "packages/engine/test/lantern-look.test.ts",
+  "packages/engine/test/lantern-light.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "LANTERN.wide ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "wide: 0.23",
+   "zamiana": "wide: 0.115",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.wide ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "wide: 0.23",
+   "zamiana": "wide: 0.69",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.high ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "high: 0.31",
+   "zamiana": "high: 0.155",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.high ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "high: 0.31",
+   "zamiana": "high: 0.93",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.hang ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "hang: 0.27",
+   "zamiana": "hang: 0.135",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.hang ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "hang: 0.27",
+   "zamiana": "hang: 0.81",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.first ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "first: 0.8",
+   "zamiana": "first: 0.4",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.first ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "first: 0.8",
+   "zamiana": "first: 2.4",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.every ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "every: 1.55",
+   "zamiana": "every: 0.775",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.every ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "every: 1.55",
+   "zamiana": "every: 4.65",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.last ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "last: 0.6",
+   "zamiana": "last: 0.3",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN.last ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "last: 0.6",
+   "zamiana": "last: 1.8",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_SAG.least ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "least: 0.35",
+   "zamiana": "least: 0.175",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_SAG.least ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "least: 0.35",
+   "zamiana": "least: 1.05",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_SAG.share ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "share: 0.035",
+   "zamiana": "share: 0.0175",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_SAG.share ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "share: 0.035",
+   "zamiana": "share: 0.105",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "MEASURED ×0,5: miara równa z dokładnością testu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "const MEASURED = 60;",
+   "zamiana": "const MEASURED = 30;",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "MEASURED ×3: miara równa z dokładnością testu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "const MEASURED = 60;",
+   "zamiana": "const MEASURED = 180;",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "komórka: połowa kabli w dwóch",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "x >= b.minX && x < b.maxX",
+   "zamiana": "x >= b.minX && x <= b.maxX + 20",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "quietSpans niczego nie cichnie",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "onStretch(s) ? { ...s, cableless: true } : s",
+   "zamiana": "s",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "północny hak niżej o 1,5 m",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "hookAt(ax, ay, az, aFaces)",
+   "zamiana": "hookAt(ax, ay - 1.5, az, aFaces)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "południowy hak o 1,5 m wzdłuż ulicy",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "hookAt(bx, by, bz, bFaces)",
+   "zamiana": "hookAt(bx + 1.5, by, bz, bFaces)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kabel zaczepiony w ścianie, nie na haku",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "x: at.x + n.x * HOOK.reach",
+   "zamiana": "x: at.x",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka: kabel z bliższej granicy wypada (x)",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "x >= b.minX &&",
+   "zamiana": "x > b.minX &&",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka: kabel z dalszej granicy zostaje (x)",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "x < b.maxX &&",
+   "zamiana": "x <= b.maxX &&",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka: kabel z bliższej granicy wypada (z)",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "z >= b.minZ &&",
+   "zamiana": "z > b.minZ &&",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka: kabel z dalszej granicy zostaje (z)",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "z < b.maxZ;",
+   "zamiana": "z <= b.maxZ;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kabel wraca na kościół",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "[394.82, 8.36, -89.95,",
+   "zamiana": "[390.82, 8.36, -89.29,",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.plate ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "plate: 0.12",
+   "zamiana": "plate: 0.06",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.plate ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "plate: 0.12",
+   "zamiana": "plate: 0.36",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.thick ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "thick: 0.03",
+   "zamiana": "thick: 0.015",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.thick ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "thick: 0.03",
+   "zamiana": "thick: 0.09",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.reach ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "reach: 0.1",
+   "zamiana": "reach: 0.05",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.reach ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "reach: 0.1",
+   "zamiana": "reach: 0.3",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.ear ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "ear: 0.045",
+   "zamiana": "ear: 0.0225",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HOOK.ear ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "ear: 0.045",
+   "zamiana": "ear: 0.135",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.x −1",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "{ x: 394.82, z: -89.86",
+   "zamiana": "{ x: 393.82, z: -89.86",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.z −1 (w mur kościoła)",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "z: -89.86,",
+   "zamiana": "z: -88.86,",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.foot nad brukiem",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "foot: -0.1",
+   "zamiana": "foot: 0",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.foot ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "foot: -0.1",
+   "zamiana": "foot: -0.3",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.top −0,4",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "top: 9.45",
+   "zamiana": "top: 9.05",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.top +0,4",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "top: 9.45",
+   "zamiana": "top: 9.85",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.wide ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "wide: 0.18",
+   "zamiana": "wide: 0.09",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt.wide ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "wide: 0.18",
+   "zamiana": "wide: 0.54",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRETCH.from −5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "from: 247",
+   "zamiana": "from: 242",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRETCH.from +5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "from: 247",
+   "zamiana": "from: 252",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRETCH.to −5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "to: 412",
+   "zamiana": "to: 407",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRETCH.to +5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "to: 412",
+   "zamiana": "to: 417",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRETCH.aside ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "aside: 7",
+   "zamiana": "aside: 3.5",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRETCH.aside ×3",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "aside: 7",
+   "zamiana": "aside: 21.0",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CAP.over ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "over: 1.13",
+   "zamiana": "over: 0.565",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CAP.over ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "over: 1.13",
+   "zamiana": "over: 3.39",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CAP.thick ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "thick: 0.03",
+   "zamiana": "thick: 0.015",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CAP.thick ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "thick: 0.03",
+   "zamiana": "thick: 0.09",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HANGER ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const HANGER = 0.016;",
+   "zamiana": "const HANGER = 0.008;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "HANGER ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const HANGER = 0.016;",
+   "zamiana": "const HANGER = 0.048;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "FRAME ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const FRAME = 0.35;",
+   "zamiana": "const FRAME = 0.175;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "FRAME ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const FRAME = 0.35;",
+   "zamiana": "const FRAME = 1.05;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN_GLOW ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "export const LANTERN_GLOW = 1;",
+   "zamiana": "export const LANTERN_GLOW = 0.5;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LANTERN_GLOW ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "export const LANTERN_GLOW = 1;",
+   "zamiana": "export const LANTERN_GLOW = 3;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obrót ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "* 0.8;\n",
+   "zamiana": "* 0.4;\n",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obrót ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "* 0.8;\n",
+   "zamiana": "* 2.4;\n",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zawieszka zawsze",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "  if (line - top < CAP.thick) return;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściany bryły z własnymi normalnymi",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "[sink.normals[i], sink.normals[i + 1], sink.normals[i + 2]] = [0, -1, 0]",
+   "zamiana": "[sink.normals[i]] = [sink.normals[i]!]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło w miejscu zwykłej rury",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "[LANTERN_SEED.pane, MAP_SIGN_KIND.tube]",
+   "zamiana": "[0, MAP_SIGN_KIND.tube]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: szkło w miejscu zwykłej rury",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "[LANTERN_SEED.flat, MAP_SIGN_KIND.tube]",
+   "zamiana": "[0, MAP_SIGN_KIND.tube]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.least ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "least: 2,",
+   "zamiana": "least: 1,",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.least ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "least: 2,",
+   "zamiana": "least: 6,",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.pixel ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "pixel: 0.0014",
+   "zamiana": "pixel: 0.0007",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.pixel ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "pixel: 0.0014",
+   "zamiana": "pixel: 0.0042",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CABLE_R ×0,5",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const CABLE_R = 0.05;",
+   "zamiana": "const CABLE_R = 0.025;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "CABLE_R ×3",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const CABLE_R = 0.05;",
+   "zamiana": "const CABLE_R = 0.15;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.lift od ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "lift: [0.004, 0.0015]",
+   "zamiana": "lift: [0.002, 0.0015]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.lift od ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "lift: [0.004, 0.0015]",
+   "zamiana": "lift: [0.012, 0.0015]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.lift do ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "lift: [0.004, 0.0015]",
+   "zamiana": "lift: [0.004, 0.00075]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.lift do ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "lift: [0.004, 0.0015]",
+   "zamiana": "lift: [0.004, 0.0045]",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frame od ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frame: [0.045, 0.075]",
+   "zamiana": "frame: [0.0225, 0.075]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frame od ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frame: [0.045, 0.075]",
+   "zamiana": "frame: [0.135, 0.075]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frame do ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frame: [0.045, 0.075]",
+   "zamiana": "frame: [0.045, 0.0375]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frame do ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frame: [0.045, 0.075]",
+   "zamiana": "frame: [0.045, 0.225]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frameless od ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [8, 17]",
+   "zamiana": "frameless: [4.0, 17]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frameless od ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [8, 17]",
+   "zamiana": "frameless: [24, 17]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frameless do ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [8, 17]",
+   "zamiana": "frameless: [8, 8.5]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.frameless do ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "frameless: [8, 17]",
+   "zamiana": "frameless: [8, 51]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.flat od ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "flat: [18, 35]",
+   "zamiana": "flat: [9.0, 35]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.flat od ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "flat: [18, 35]",
+   "zamiana": "flat: [54, 35]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.flat do ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "flat: [18, 35]",
+   "zamiana": "flat: [18, 17.5]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.flat do ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "flat: [18, 35]",
+   "zamiana": "flat: [18, 105]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.rim ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  rim: 0.12,",
+   "zamiana": "  rim: 0.06,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.rim ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  rim: 0.12,",
+   "zamiana": "  rim: 0.36,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.even ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  even: 0.75,",
+   "zamiana": "  even: 0.375,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.even ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  even: 0.75,",
+   "zamiana": "  even: 2.25,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.aslant ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  aslant: 0.72,",
+   "zamiana": "  aslant: 0.36,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.aslant ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  aslant: 0.72,",
+   "zamiana": "  aslant: 2.16,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.mean ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  mean: 0.5,",
+   "zamiana": "  mean: 0.25,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.mean ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  mean: 0.5,",
+   "zamiana": "  mean: 1.5,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.white ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  white: 0.38,",
+   "zamiana": "  white: 0.19,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.white ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  white: 0.38,",
+   "zamiana": "  white: 1.14,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.heart ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  heart: 1.2,",
+   "zamiana": "  heart: 0.6,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.heart ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  heart: 1.2,",
+   "zamiana": "  heart: 3.6,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.edge ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  edge: 0.5,",
+   "zamiana": "  edge: 0.25,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.edge ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  edge: 0.5,",
+   "zamiana": "  edge: 1.5,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.day ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  day: 0.52,",
+   "zamiana": "  day: 0.26,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.day ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  day: 0.52,",
+   "zamiana": "  day: 1.56,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.noon ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  noon: 0.15,",
+   "zamiana": "  noon: 0.075,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.noon ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "  noon: 0.15,",
+   "zamiana": "  noon: 0.45,",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.green ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.2, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.green ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 1.2, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.blue ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.4, blue: 0.1, white: 0.5, edge: 0.72 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.blue ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.4, blue: 0.6, white: 0.5, edge: 0.72 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.white ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.4, blue: 0.2, white: 0.25, edge: 0.72 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.white ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.4, blue: 0.2, white: 1.5, edge: 0.72 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.edge ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.36 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.ember.edge ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 }",
+   "zamiana": "ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 2.16 }",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LOOK.cream bez ciepła",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "cream: [1, 0.949, 0.863]",
+   "zamiana": "cream: [1, 1, 1]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ukos od 0,2 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.2, 0.9, facing)",
+   "zamiana": "smoothstep(0.1, 0.9, facing)",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ukos od 0,2 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.2, 0.9, facing)",
+   "zamiana": "smoothstep(0.6, 0.9, facing)",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ukos do 0,9 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.2, 0.9, facing)",
+   "zamiana": "smoothstep(0.2, 0.45, facing)",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ukos do 0,9 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.2, 0.9, facing)",
+   "zamiana": "smoothstep(0.2, 2.7, facing)",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pas od 0,1 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 1.0, abs",
+   "zamiana": "smoothstep(0.05, 1.0, abs",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pas od 0,1 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 1.0, abs",
+   "zamiana": "smoothstep(0.3, 1.0, abs",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pas do 1 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 1.0, abs",
+   "zamiana": "smoothstep(0.1, 0.5, abs",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pas do 1 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 1.0, abs",
+   "zamiana": "smoothstep(0.1, 3.0, abs",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "serce od 0,1 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 0.5, length",
+   "zamiana": "smoothstep(0.05, 0.5, length",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "serce od 0,1 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 0.5, length",
+   "zamiana": "smoothstep(0.3, 0.5, length",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "serce do 0,5 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 0.5, length",
+   "zamiana": "smoothstep(0.1, 0.25, length",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "serce do 0,5 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "smoothstep(0.1, 0.5, length",
+   "zamiana": "smoothstep(0.1, 1.5, length",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "serce 0,4 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "1.0 - 0.4 * smoothstep",
+   "zamiana": "1.0 - 0.2 * smoothstep",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "serce 0,4 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "1.0 - 0.4 * smoothstep",
+   "zamiana": "1.0 - 1.2 * smoothstep",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: kwadrat bez obrotu do oka",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec3(-to.y, 0.0, to.x)",
+   "zamiana": "vec3(1.0, 0.0, 0.0)",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyba lampionu niepodpięta",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "} else if (vPane > 0.0) {",
+   "zamiana": "} else if (vPane > 9.0) {",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez przygaszenia z rozmiarem",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": " / (vSwell * vSwell)",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez górnej granicy światła",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "  if (vPane > 0.0) a = min(a, 1.0);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wierzchołki lampionu niepodpięte",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "    ${LANTERN_VERTEX}\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: kwadrat ciemnieje z boku",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "vMeta.x > ${LANTERN_SEED.flat - 0.5} ? 1.0 : vFacing",
+   "zamiana": "vFacing",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampy o każdej porze",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "1.0 : vFacing, clamp(intensity * 2.0 - 1.0, 0.0, 1.0));",
+   "zamiana": "1.0 : vFacing, 1.0);",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ucho haka 1,6 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "HOOK.ear * 1.6",
+   "zamiana": "HOOK.ear * 0.8",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ucho haka 1,6 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "HOOK.ear * 1.6",
+   "zamiana": "HOOK.ear * 4.8",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stopa masztu ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "[2.6, 0.14]",
+   "zamiana": "[1.3, 0.07]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "stopa masztu ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "[2.6, 0.14]",
+   "zamiana": "[7.8, 0.42]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kołnierz masztu ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "[1.6, 1.1]",
+   "zamiana": "[0.8, 0.55]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kołnierz masztu ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "[1.6, 1.1]",
+   "zamiana": "[4.8, 3.3]",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez haków",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "  for (const c of cablesIn(b)) for (const h of c.hooks) drawHook(sink, h);\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez masztu",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "z < b.maxZ) drawMast(sink);",
+   "zamiana": "z < b.minZ) drawMast(sink);",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt w każdej komórce",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "if (x >= b.minX && x < b.maxX && z >= b.minZ && z < b.maxZ) drawMast",
+   "zamiana": "drawMast",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt z bliższej granicy wypada (x)",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "x >= b.minX",
+   "zamiana": "x > b.minX",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt z dalszej granicy zostaje (x)",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "x < b.maxX",
+   "zamiana": "x <= b.maxX",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt z bliższej granicy wypada (z)",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "z >= b.minZ",
+   "zamiana": "z > b.minZ",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "maszt z dalszej granicy zostaje (z)",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "z < b.maxZ",
+   "zamiana": "z <= b.maxZ",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "THICK ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "const THICK = 0.048;",
+   "zamiana": "const THICK = 0.024;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "THICK ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "const THICK = 0.048;",
+   "zamiana": "const THICK = 0.144;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PIECES.full ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "full: 12",
+   "zamiana": "full: 6",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PIECES.full ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "full: 12",
+   "zamiana": "full: 36",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PIECES.lite ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lite: 5",
+   "zamiana": "lite: 3",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "PIECES.lite ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lite: 5",
+   "zamiana": "lite: 15",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHORT ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "const SHORT = 0.2;",
+   "zamiana": "const SHORT = 0.1;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "SHORT ×3",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "const SHORT = 0.2;",
+   "zamiana": "const SHORT = 0.6;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon z bryłami",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "  if (lite) return;\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wachlarze bez lampionów",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "  ...cablesIn(b).flatMap(onCable),\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez kabli wachlarzy",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "for (const c of cablesIn(b)) cable(",
+   "zamiana": "for (const c of cablesIn(b).slice(0, 0)) cable(",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka: losowe kable zostają",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "facades ? quietSpans(spans) : spans",
+   "zamiana": "spans",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka: ciche bez parametru",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "facades ? quietSpans(spans) : spans",
+   "zamiana": "quietSpans(spans)",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka bez szkła",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "    if (this.deps.materials.cityLook.facades) planLanternGlass(",
+   "zamiana": "    if (!this.deps.signs) planLanternGlass(",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło bez parametru",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "    if (this.deps.materials.cityLook.facades) planLanternGlass(",
+   "zamiana": "    planLanternGlass(",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "komórka bez brył",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "if (facades) planLanternBodies(",
+   "zamiana": "if (!this.deps) planLanternBodies(",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bryły bez parametru",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "if (facades) planLanternBodies(",
+   "zamiana": "planLanternBodies(",
+   "testy": [
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dawne kostki zostają",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "this.deps.entries.drawnGround, facades);",
+   "zamiana": "this.deps.entries.drawnGround);",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "cableless pominięte",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "high <= low || s.cableless",
+   "zamiana": "high <= low",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bare pominięte",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "c.lanterns === null || bare",
+   "zamiana": "c.lanterns === null",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odcinki losowego kabla ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "segments = 6",
+   "zamiana": "segments = 3",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odcinki losowego kabla ×3",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "segments = 6",
+   "zamiana": "segments = 18",
+   "testy": [
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony co 1,6 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "s.width / 1.6)",
+   "zamiana": "s.width / 0.8)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony co 1,6 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "s.width / 1.6)",
+   "zamiana": "s.width / 4.8)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony od 3 ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "Math.max(3, Math.floor(s.width / 1.6))",
+   "zamiana": "Math.max(2, Math.floor(s.width / 1.6))",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony od 3 ×3",
+   "plik": "packages/engine/src/renderer/mapcity/canyon-plan.ts",
+   "tekst": "Math.max(3, Math.floor(s.width / 1.6))",
+   "zamiana": "Math.max(9, Math.floor(s.width / 1.6))",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_DROP zapas ×0,5",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "LANTERN.high / 2 + 0.01",
+   "zamiana": "LANTERN.high / 2 + 0.005",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_DROP zapas ×3",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "LANTERN.high / 2 + 0.01",
+   "zamiana": "LANTERN.high / 2 + 0.03",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "skrzynki kabli wszędzie",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": ".filter((b) => b.ring.some((r) => near(r.x, r.z)))",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_PIECE ×0,5",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const LINE_PIECE = 3;",
+   "zamiana": "const LINE_PIECE = 2;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_PIECE ×3",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const LINE_PIECE = 3;",
+   "zamiana": "const LINE_PIECE = 9;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_HALF ×0,5",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const LINE_HALF = 0.17;",
+   "zamiana": "const LINE_HALF = 0.085;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "LINE_HALF ×3",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const LINE_HALF = 0.17;",
+   "zamiana": "const LINE_HALF = 0.51;",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "powietrze bez wachlarzy",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "  if (facades) prisms.push(...lineBoxes(near));\n",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wachlarze w powietrzu bez parametru",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "if (facades) prisms.push(...lineBoxes",
+   "zamiana": "prisms.push(...lineBoxes",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "patrole omijają zdjęte kable",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "facades ? quietSpans(own) : own",
+   "zamiana": "own",
+   "testy": [
+    "packages/engine/test/lane-planner.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "patrole nie przelatują nad kablami",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "pad: 0, leap: true };\n  }).filter",
+   "zamiana": "pad: 0 };\n  }).filter",
+   "testy": [
+    "packages/engine/test/lantern-look.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło nie obraca się z bryłą",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "panes(at, turned(at))",
+   "zamiana": "panes(at, 0)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wachlarze w jednym kolorze",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: LANTERN.hang })",
+   "zamiana": "({ at, color: \"#ffa410\", hang: LANTERN.hang })",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony w jednym kolorze",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: SHORT })",
+   "zamiana": "({ at, color: \"#ffa410\", hang: SHORT })",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło bez koloru lampionu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const color: Rgba = [r, g, b, LANTERN_GLOW];",
+   "zamiana": "const color: Rgba = [r, r, r, LANTERN_GLOW];",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: kwadrat nie rośnie z daleka",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * vSwell;",
+   "zamiana": "vec3(0.0, 1.0, 0.0) * at.y) * half3;",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bryła w innym kolorze niż szkło",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lanternBody(sink, at, color, hang)",
+   "zamiana": "lanternBody(sink, at, \"#ffa410\", hang)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony na długiej zawieszce",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lanternBody(sink, at, color, hang)",
+   "zamiana": "lanternBody(sink, at, color)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wachlarze na krótkiej zawieszce",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: LANTERN.hang })",
+   "zamiana": "({ at, color: c.lanterns!, hang: SHORT })",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: kwadrat rośnie trzy razy za szybko",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * vSwell;",
+   "zamiana": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * (vSwell * 3.0 - 2.0);",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

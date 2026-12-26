@@ -54,9 +54,6 @@ export const stepOf = (was: { sources: Sources; texts: Texts }, is: { sources: S
   return pairs.length > 0 ? { kind: "podmiana", pairs } : { kind: "nic" };
 };
 
-/** Whether the page is gone: the machine's memory is shared, and past its limit the system ends the largest program, which is the game. */
-export const pageLost = (e: unknown): boolean => /crashed|(page|context|browser) has been closed/i.test(e instanceof Error ? e.message : "");
-
 class Preview {
   #open: Open | null = null;
   #reader: TextReader | null = null;
@@ -74,19 +71,12 @@ class Preview {
     const texts = await this.#reader.read(sources);
     try {
       for (const p of plan.photos) {
-        const again = () => this.#start(p, JSON.stringify([p.params, p.size]), { sources, texts }, "strona padła, zwykle z braku pamięci", say);
-        let game = await this.#ready(p, { sources, texts }, o.textsOnly, say).catch((e: unknown) => (this.#open && pageLost(e) ? again() : Promise.reject(e as Error)));
+        const game = await this.#ready(p, { sources, texts }, o.textsOnly, say);
         if (!game) return false;
         for (const { name, camera } of picturesOf(p)) {
           const from = Date.now();
           const file = join(o.out, `${name}.png`);
-          const { page } = game;
-          const picture = await shoot(page, camera).catch(async (e: unknown) => {
-            if (!pageLost(e)) throw e;
-            game = await again();
-            return shoot(game.page, camera);
-          });
-          writeFileSync(file, picture);
+          writeFileSync(file, await shoot(game.page, camera));
           say(`${file}  ${seconds(from)}`);
         }
       }
