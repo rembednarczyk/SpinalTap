@@ -1,5 +1,6 @@
 import { type Camera, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, outlinePixelShader } from "../babylon";
 import type { CityLook } from "./city-look";
+import { filmShade } from "./film-curve";
 import { PAINT, PAINT_MARK, paintFragment, paintScale } from "./paint-look";
 import type { RenderQuality } from "./quality";
 
@@ -10,6 +11,8 @@ export interface PaintOptions {
   readonly depth: (() => GeometryBufferRenderer | null) | null;
   /** How far the scanner is on, 0..1: it shows the street as it is. */
   readonly scan: () => number;
+  /** The ambient light on the materials now, whose hue the shadows lean to. */
+  readonly ambient: () => string;
 }
 
 /**
@@ -20,13 +23,18 @@ export interface PaintOptions {
 export class PaintPass {
   readonly postProcess: PostProcess;
 
-  constructor(scene: Scene, camera: Camera, { look, quality, depth, scan }: PaintOptions) {
+  constructor(scene: Scene, camera: Camera, { look, quality, depth, scan, ambient }: PaintOptions) {
     ShaderStore.ShadersStore["sekiPaintFragmentShader"] = paintFragment({ quality, depth: depth !== null, keepMarks: look.ink });
     markOutlines();
     const engine = scene.getEngine();
     const { radius } = PAINT.tiers[quality];
-    this.postProcess = new PostProcess("paint", "sekiPaint", ["paint"], depth ? ["depthSampler"] : null, 1, camera);
+    this.postProcess = new PostProcess("paint", "sekiPaint", ["paint", "filmTone"], depth ? ["depthSampler"] : null, 1, camera);
+    let of = "";
+    let shade = filmShade(ambient());
     this.postProcess.onApply = (effect) => {
+      // Made anew only as the light changes.
+      if (of !== ambient()) shade = filmShade((of = ambient()));
+      effect.setFloat3("filmTone", ...shade);
       const w = engine.getRenderWidth();
       const h = engine.getRenderHeight();
       const reach = radius * paintScale(w, h);

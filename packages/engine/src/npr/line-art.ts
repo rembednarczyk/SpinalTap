@@ -261,7 +261,7 @@ const filmedRig = (rigOf: () => LightingRig): (() => LightingRig) => {
   let shown: LightingRig | null = null;
   return () => {
     const rig = rigOf();
-    if (rig !== last || shown === null) shown = { ...rig, fogColor: filmedHex(rig.fogColor) };
+    if (rig !== last || shown === null) shown = { ...rig, fogColor: filmedHex(rig.fogColor, rig.ambient) };
     last = rig;
     return shown;
   };

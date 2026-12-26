@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { FILM, FILM_GLSL, FILM_LAY, filmed, filmedHex } from "../src/npr/film-curve";
+import { FILM, FILM_GLSL, FILM_LAY, filmShade, filmed as filmedIn, filmedHex } from "../src/npr/film-curve";
+import { DISTRICT_PALETTES } from "../src/npr/district-palette";
 import { glslProgram } from "./glsl-functions";
 
-/** The vision's film (ADR-0143 P1d-1): its contrast and the plum of its shadows, without its brightness. */
+/** The vision's film (ADR-0143 P1d-1): its contrast, without its brightness, and the plum of its shadows, by the district. */
 
 type Rgb = readonly [number, number, number];
 const program = glslProgram(FILM_GLSL);
-const shader = (c: Rgb, light = 1) => program.call("film", [[...c], light]).value as number[];
+/** Krakowskie's shadows. */
+const TONE = filmShade(DISTRICT_PALETTES["shinsekai-7"].ambient);
+const filmed = (c: Rgb, tone: Rgb = TONE) => filmedIn(c, tone);
+/** Brightness on the screen. */
+const seen = (c: readonly number[]) => 0.2126 * (c[0] as number) + 0.7152 * (c[1] as number) + 0.0722 * (c[2] as number);
+const shader = (c: Rgb, light = 1) => program.call("film", [[...c], light], { filmTone: [...TONE] }).value as number[];
 const rim = (x: number, y: number) => program.call("filmRim", [[x, y]]).value as number;
 const toScreen = (l: number) => l ** (1 / FILM.gamma);
 const grey = (l: number): Rgb => [toScreen(l), toScreen(l), toScreen(l)];
@@ -19,11 +25,13 @@ describe("the film's colour", () => {
     for (const r of [0, 0.08, 0.2, 0.45, 1]) for (const g of [0, 0.15, 0.5, 0.9]) for (const b of [0, 0.3, 0.75]) shader([r, g, b]).forEach((x, i) => expect(x, `${r} ${g} ${b}`).toBeCloseTo(filmed([r, g, b])[i] as number, 6));
   });
 
-  it("leaves the shadows as dark as the dusk made them", () => {
+  it("leaves the shadows as dark as the dusk made them, whatever their hue, over the near black", () => {
     const [edge] = FILM.anchor;
-    for (const l of [0.004, 0.01, 0.02, edge * 0.98]) {
-      expect(after(l) / l, String(l)).toBeGreaterThan(0.995);
-      expect(after(l) / l, String(l)).toBeLessThan(1.1);
+    for (const l of [0.0025, 0.004, 0.01, 0.02, edge * 0.98]) expect(seen(filmed(grey(l))) / toScreen(l), String(l)).toBeCloseTo(1, 2);
+    // What counts as shadow (0.12) does not change places with what does not: the dusk's cold grey, a green tree, a rusty wall.
+    for (const own of [[0.88, 0.95, 1.16], [0.7, 1.2, 0.8], [1.3, 0.9, 0.8]] as const) for (const at of [0.112, 0.128]) {
+      const c = own.map((x) => (x * at) / seen(own)) as unknown as Rgb;
+      expect(seen(filmed(c)) < 0.12, `${own} ${at}`).toBe(at < 0.12);
     }
     // Right over the edge the vision's curve sets in where the shadows end, without a step.
     expect(after(edge * 1.02) - after(edge * 0.98)).toBeLessThan(edge * 0.05);
@@ -47,16 +55,75 @@ describe("the film's colour", () => {
     }
   });
 
-  it("tints the shadows plum and the lights rose", () => {
-    const [r, g, b] = filmed(grey(0.01));
-    expect(b / g).toBeGreaterThan(1.1);
-    expect(r).toBeGreaterThan(g);
+  it("lifts the near black to a plum the eye can part from black, and nothing over it", () => {
+    const [lift, until] = FILM.shadow.floor;
+    const black = filmed([0, 0, 0]);
+    expect(seen(black)).toBeCloseTo(lift, 4);
+    expect(lift).toBeGreaterThan(0.025);
+    expect((black[2] as number) / (black[1] as number)).toBeGreaterThan(1.5);
+    // It only rises, and is far under the shadow's own bound.
+    let last = -1;
+    for (let v = 0; v <= 0.12; v += 0.001) {
+      const now = seen(filmed([v, v, v]));
+      expect(now).toBeGreaterThan(last);
+      last = now;
+    }
+    expect(seen(filmed([0.045, 0.045, 0.045]))).toBeGreaterThan(0.0462);
+    for (const v of [until, 0.09]) expect(seen(filmed([v, v, v])) / v).toBeCloseTo(1, 2);
+  });
+
+  it("turns the dusk's cold grey into Krakowskie's plum and leaves the old town cold", () => {
+    // What the city between the islands of light is painted with (DUSK_LOOK.cold), at half of the shadow's bound.
+    const cold: Rgb = [0.062, 0.066, 0.081];
+    const ratio = (c: readonly number[]) => (c[0] as number) / (c[2] as number);
+    const krakowskie = filmed(cold);
+    expect(ratio(krakowskie)).toBeGreaterThan(0.8);
+    expect(ratio(krakowskie)).toBeLessThan(1);
+    expect((krakowskie[1] as number) / (krakowskie[2] as number)).toBeLessThan(0.75);
+    const rynek = filmed(cold, filmShade(DISTRICT_PALETTES.kanal.ambient));
+    expect(ratio(rynek)).toBeLessThan(0.78);
+    expect(ratio(rynek)).toBeGreaterThan(0.6);
+    // Podzamcze's go to its red.
+    expect(ratio(filmed(cold, filmShade(DISTRICT_PALETTES.targ.ambient)))).toBeGreaterThan(1.1);
+    expect(seen(TONE)).toBeCloseTo(1, 6);
+    // No light at all is no hue of its own.
+    for (const x of filmShade("#000000")) expect(Number.isFinite(x)).toBe(true);
+  });
+
+  it("does so less and less from the shadows to the lights, whose tint is rose", () => {
+    const lean = (v: number) => {
+      const c = filmed([v, v, v]);
+      return ((c[2] as number) - (c[1] as number)) / seen(c);
+    };
+    const whole = lean(0.1);
+    expect(whole).toBeGreaterThan(0.2);
+    expect(lean(0.14)).toBeCloseTo(whole, 2);
+    // Halfway between the two brightnesses, about half of it; at the second none.
+    const at = (v: number) => lean(v) / whole;
+    expect(at(0.22)).toBeGreaterThan(0.5);
+    expect(at(0.3)).toBeLessThan(0.5);
+    expect(at(0.3)).toBeGreaterThan(0.05);
+    expect(Math.abs(at(0.4))).toBeLessThan(0.02);
     const [lr, lg, lb] = filmed(grey(0.8));
     expect(lr / lg).toBeGreaterThan(1.01);
     expect(lb).toBeGreaterThan(lg);
-    // The plum is gone by `shadow.until`, the rose not there yet.
-    const [mr, mg, mb] = filmed(grey(0.27));
-    expect(Math.max(mr, mg, mb) - Math.min(mr, mg, mb)).toBeLessThan(0.004);
+  });
+
+  it("leaves a green tree and a rusty wall in the shadow their own colour", () => {
+    const kept = (c: Rgb) => {
+      const [got, own] = [filmed(c), filmed(c, c.map((x) => x / seen(c)) as unknown as Rgb)];
+      const bare = c.map((x) => x / seen(c));
+      const tone = TONE as readonly number[];
+      // 1: its own hue, 0: as far over to the district's as a cold grey goes.
+      const gone = Math.hypot(...got.map((x, i) => x / seen(got) - (own[i] as number) / seen(own))) / Math.hypot(...bare.map((x, i) => (tone[i] as number) - x));
+      return 1 - gone / FILM.shadow.share;
+    };
+    expect(kept([0.06, 0.11, 0.075])).toBeGreaterThan(0.95);
+    expect(kept([0.13, 0.08, 0.07])).toBeGreaterThan(0.95);
+    // Blue as strong as the strongest: some of it; well over it: none.
+    expect(kept([0.08, 0.1, 0.1])).toBeGreaterThan(0.2);
+    expect(kept([0.08, 0.1, 0.1])).toBeLessThan(0.7);
+    expect(kept([0.08, 0.085, 0.1])).toBeLessThan(0.1);
   });
 
   it("leaves a lit window its hue, and deepens the same colour in the dark", () => {
@@ -94,10 +161,10 @@ describe("the film's colour", () => {
     row.slice(1).forEach((x, i) => expect(x).toBeGreaterThanOrEqual(row[i] as number));
   });
 
-  it("holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own", () => {
+  it("holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own", () => {
     expect(FILM).toEqual({
       gamma: 2.2, luma: [0.27, 0.62, 0.11], saturation: 1.1, toe: 0.017, curve: [2.35, 0.1, 2.15, 0.72, 0.13], s: 0.3,
-      shadow: { tint: [0.96, 0.94, 1.1], add: "#14102c", share: 0.05, until: 0.3 }, light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
+      deep: [0.01, 0.05], shadow: { lean: [1.25, 0.95, 1], share: 0.6, until: [0.15, 0.35], warm: [-0.1, 0.15], floor: [0.028, 0.06] }, light: { tint: [1.04, 0.985, 1], from: 0.35, to: 0.9 },
       rim: { share: 0.5, from: 0.3, to: 1.05, out: [1.2, 1.32] },
       anchor: [0.03, 0.1008], hue: [0.1, 0.3],
     });
@@ -111,7 +178,7 @@ describe("the film's colour", () => {
 
   it("turns the haze's colour into the one the paint shows", () => {
     const c = filmed([0x3a / 255, 0x40 / 255, 0x66 / 255]);
-    const hex = filmedHex("#3a4066");
+    const hex = filmedHex("#3a4066", DISTRICT_PALETTES["shinsekai-7"].ambient);
     c.forEach((x, i) => expect(Number.parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16)).toBeCloseTo(x * 255, -0.5));
   });
 });

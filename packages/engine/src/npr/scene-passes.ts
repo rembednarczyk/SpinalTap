@@ -23,7 +23,7 @@ export const buildScenePasses = (scene: Scene, camera: Camera, { materials, qual
   const tier = qualityTier(quality);
   if (marksScene(materials.cityLook)) keepMarks(scene.getEngine());
   let lineArt: LineArt | null = null;
-  paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan });
+  paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan, ambient: () => materials.currentRig.ambient });
   if (!tier.lineArt) return null;
   lineArt = new LineArt(scene, camera, { contactShade: tier.contactShade ? CONTACT_SHADE : null, painted: inkLightOf(materials) });
   lineArt.geometryBuffer.renderTransparentMeshes = false;

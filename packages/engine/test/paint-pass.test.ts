@@ -249,12 +249,12 @@ describe("the haze in the far ink", () => {
   it("is the haze as the paint shows it, made anew only as the light changes", () => {
     const { materials } = made(FULL);
     const { rig } = inkLightOf(materials)!;
-    expect(rig().fogColor).toBe(filmedHex(materials.currentRig.fogColor));
+    expect(rig().fogColor).toBe(filmedHex(materials.currentRig.fogColor, materials.currentRig.ambient));
     expect(rig()).toBe(rig());
     const last = rig();
     materials.setRig({ ...materials.currentRig, fogColor: "#406080" });
     expect(rig()).not.toBe(last);
-    expect(rig().fogColor).toBe(filmedHex("#406080"));
+    expect(rig().fogColor).toBe(filmedHex("#406080", materials.currentRig.ambient));
     // Without the paint nothing comes between the light and the ink.
     const plain = made({ ...FULL, paint: false }).materials;
     expect(inkLightOf(plain)!.rig()).toBe(plain.currentRig);

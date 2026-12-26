@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filmed } from "../src/npr/film-curve";
+import { filmShade, filmed } from "../src/npr/film-curve";
 import { PAINT, PAINT_MARK, PAINT_READ, type PaintProgram, paintFragment, paintScale, paintTaps } from "../src/npr/paint-look";
 import { INK_MARK, PAINTED_INK_GLSL } from "../src/npr/painted-ink";
 import type { RenderQuality } from "../src/npr/quality";
@@ -7,6 +7,7 @@ import { type GlslProgram, type Value, glslProgram } from "./glsl-functions";
 
 /** The brush of ADR-0143 P1d-1 on pictures made up here, a pixel at a time on the CPU. */
 
+const TONE = filmShade("#433658");
 type Pixel = readonly [number, number, number, number];
 type Picture = (x: number, y: number) => Pixel;
 const SIZE = 64;
@@ -26,12 +27,12 @@ const paint = (picture: Picture, { quality = "high", depth = null, keepMarks = t
   const spec: PaintProgram = { quality, depth: depth !== null, keepMarks };
   const program: GlslProgram = glslProgram(paintFragment(spec), [], { texture2D });
   const at = (SIZE / 2 + 0.5) / SIZE;
-  const globals = { vUV: [at, at], textureSampler: 1, depthSampler: 2, paint: [REACH / SIZE, REACH / SIZE, much], gl_FragColor: [0, 0, 0, 0] };
+  const globals = { vUV: [at, at], textureSampler: 1, depthSampler: 2, paint: [REACH / SIZE, REACH / SIZE, much], filmTone: [...TONE], gl_FragColor: [0, 0, 0, 0] };
   const out = program.call("main", [], globals).out["gl_FragColor"] as number[];
   return { out, looks: seen.length, reach: Math.max(...seen) };
 };
 /** The pass's colour in the middle of the picture, where the rim takes nothing. */
-const film = (r: number, g = r, b = r) => [...filmed([r, g, b])];
+const film = (r: number, g = r, b = r) => [...filmed([r, g, b], TONE)];
 const near = (got: readonly number[], want: readonly number[], digits = 4) => want.forEach((x, i) => expect(got[i]).toBeCloseTo(x, digits));
 /** The same grain for the same pixel, -1..1. */
 const grain = (x: number, y: number) => (((x * 7349 + y * 9151) % 17) + 17) % 17 / 8 - 1;
@@ -44,7 +45,7 @@ describe("the brush", () => {
   it("darkens the picture's rim, but for the marked things there", () => {
     const at = (vUV: readonly number[], alpha: number) => {
       const program = glslProgram(paintFragment({ quality: "low", depth: false, keepMarks: true }), [], { texture2D: () => [0.4, 0.4, 0.4, alpha] });
-      return program.call("main", [], { vUV: [...vUV], textureSampler: 1, paint: [0.01, 0.01, 1], gl_FragColor: [0, 0, 0, 0] }).out["gl_FragColor"] as number[];
+      return program.call("main", [], { vUV: [...vUV], textureSampler: 1, paint: [0.01, 0.01, 1], filmTone: [...TONE], gl_FragColor: [0, 0, 0, 0] }).out["gl_FragColor"] as number[];
     };
     expect(at([0.98, 0.98], 1)[0]).toBeLessThan(0.85 * (at([0.5, 0.5], 1)[0] as number));
     expect(at([0.98, 0.98], INK_MARK.figure)[0]).toBe(0.4);
