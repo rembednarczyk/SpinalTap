@@ -177,6 +177,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     for (let v = 0; v < near.vertexCount; v++) expect(Math.max(near.colors[v * 4]!, near.colors[v * 4 + 1]!, near.colors[v * 4 + 2]!)).toBeLessThan(0.1);
     // Four centimetres thick, in six pieces seen from both ends of the street.
     expect(near.vertexCount).toBe(48);
+    // Of the two faces of a piece one looks up the street and the other down it, each lit from its own side.
+    for (let i = 0; i < 48; i += 8) {
+      const [up, down] = [i, i + 4].map((v) => [0, 1, 2].map((k) => near.normals[v * 3 + k]!)) as [number[], number[]];
+      up.forEach((x, k) => expect(x).toBeCloseTo(-down[k]!, 9));
+      expect(Math.abs(up[0]! * s.along.x + up[2]! * s.along.z)).toBeGreaterThan(0.95);
+    }
     const corners = Array.from({ length: near.vertexCount }, (_, v) => [0, 1, 2].map((k) => near.positions[v * 3 + k]!) as [number, number, number]);
     const tied = corners.filter((p) => Math.hypot(p[0] - ends[0]!.x, p[2] - ends[0]!.z) < 1e-6).map((p) => p[1]);
     expect(Math.max(...tied) - Math.min(...tied)).toBeCloseTo(0.04, 9);
@@ -213,12 +219,6 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(high).toBeGreaterThanOrEqual(9.4);
       expect(high).toBeLessThanOrEqual(9.8);
       expect(c.off).toBe(0);
-      // Both houses' walls are there for its ends.
-      expect(c.y, `${at.x}`).toBeLessThan(s.top - 0.2);
-      expect(c.rods.length).toBeGreaterThan(20);
-      expect(spanNeon(s, true)).toBeNull();
-    }
-    for (const k of [0, 1, 3, 4]) {
       // The first of a three has all four colours, the second turquoise and violet, the third violet and magenta: the rows stand apart in depth.
       const nth = CURTAIN_ROWS.findIndex((r) => r.at === at) % 3;
       expect(c.colors).toEqual([[...ROD_COLORS], ["#00e5ff", "#b46cff"], ["#b46cff", "#ff2e88"]][nth]);
@@ -227,6 +227,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
         expect(left, `${at.x}`).toBeGreaterThanOrEqual(1.75 - 1e-9);
         expect(left, `${at.x}`).toBeLessThan(1.75 + 0.45);
       }
+      // Both houses' walls are there for its ends.
+      expect(c.y, `${at.x}`).toBeLessThan(s.top - 0.2);
+      expect(c.rods.length).toBeGreaterThan(20);
+      expect(spanNeon(s, true)).toBeNull();
+    }
+    for (const k of [0, 1, 3, 4]) {
       const [p, q] = [CURTAIN_ROWS[k]!.at, CURTAIN_ROWS[k + 1]!.at];
       expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(12);
       expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThan(13.6);
@@ -250,12 +256,6 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect([-7.3, -6.7, 0, 6.7, 7.3].map(moved)).toEqual([true, false, false, false, true]);
   });
 
-  /** A rod's pixel: as the vertex stage puts its corner out, and as the fragment stage lights it, both run from the shaders' own text. */
-  const stage = {
-    corner: (position: readonly number[], normal: readonly number[], up: number, eye: readonly number[], meta: readonly number[] = [ROD_SEED, MAP_SIGN_KIND.tube]) => {
-      const { out } = glslProgram(MAP_SIGNS_VERTEX).call("main", [], {
-        position: [...position], normal: [...normal], color: [1, 1, 1, 1], uv: [0, up], uv2: [...meta], uv3: [0, 0], cameraPosition: [...eye], viewProjection: 1,
-        gl_Position: [0, 0, 0, 0], vUV: [0, 0], vColor: [0, 0, 0, 0], vMeta: [0, 0], vWorld: [0, 0, 0], vFacing: 0, vRod: 0, vAcross: 0, vWater: [0, 0],
   const rowsOf = () => alongIt().flatMap(({ f, own }) => curtainSpans(f, own, entries.acrossAt, entries.drawnGround)).filter((s) => s.row !== undefined);
   /** A span's point across it and along the street (m). */
   const flat = (s: Span, p: { readonly x: number; readonly z: number }) => {
@@ -316,6 +316,12 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect(cut(-1.2)).toBeGreaterThan(0.4);
   });
 
+  /** A rod's pixel: as the vertex stage puts its corner out, and as the fragment stage lights it, both run from the shaders' own text. */
+  const stage = {
+    corner: (position: readonly number[], normal: readonly number[], up: number, eye: readonly number[], meta: readonly number[] = [ROD_SEED, MAP_SIGN_KIND.tube]) => {
+      const { out } = glslProgram(MAP_SIGNS_VERTEX).call("main", [], {
+        position: [...position], normal: [...normal], color: [1, 1, 1, 1], uv: [0, up], uv2: [...meta], uv3: [0, 0], cameraPosition: [...eye], viewProjection: 1,
+        gl_Position: [0, 0, 0, 0], vUV: [0, 0], vColor: [0, 0, 0, 0], vMeta: [0, 0], vWorld: [0, 0, 0], vFacing: 0, vRod: 0, vAcross: 0, vWater: [0, 0],
       });
       return { at: out["gl_Position"] as number[], rod: out["vRod"] as number, across: out["vAcross"] as number };
     },
@@ -351,6 +357,24 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(c.rise).toBe(0);
     }
     expect(seen(34).every((c) => c.times === 1 || Math.abs(c.times - 1) < 1e-9)).toBe(true);
+    // Close by the outer two of its three corners go out to its full width on both hands, whichever way it is seen, its third stays between them.
+    const mids = { x: 4, z: -7 };
+    for (let turn = 0; turn < 360; turn += 15) for (const [dist, rim] of [[6, 1.5], [17.5, 1.5], [18.4, 1.481], [0.1 / 0.0014 / 3.5, 1.25]] as const) {
+      const [ex, ez] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+      const across = [0, 1, 2].map((i) => {
+        const [a, n] = [(i / 3) * Math.PI * 2, ((i + 0.5) / 3) * Math.PI * 2];
+        const at = [mids.x + Math.cos(a) * 0.05, 3, mids.z + Math.sin(a) * 0.05];
+        // The first corner of the side it begins: that side's normal, and the lower end of its light's run across.
+        const c = stage.corner(at, [Math.cos(n), 0, Math.sin(n)], 0, [mids.x + ex * dist, 3, mids.z + ez * dist]);
+        const drawn = ((c.at[2]! - mids.z) * ex - (c.at[0]! - mids.x) * ez) / 0.05;
+        expect(drawn, `${turn} ${dist} ${i}`).toBeCloseTo(c.across, 1);
+        return c.across;
+      }).sort((p, q) => p - q);
+      if (rim < 1.3) continue;
+      expect(across[0]!, `${turn} ${dist}`).toBeCloseTo(-rim, 1);
+      expect(across[2]!, `${turn} ${dist}`).toBeCloseTo(rim, 1);
+      expect(Math.abs(across[1]!), `${turn} ${dist}`).toBeLessThan(rim * 0.6);
+    }
     // Any other tube stays where it is built, whichever of the two numbers is not a rod's.
     for (const meta of [[ROD_SEED - 1, MAP_SIGN_KIND.tube], [ROD_SEED + 1, MAP_SIGN_KIND.tube], [ROD_SEED, MAP_SIGN_KIND.tube - 1], [ROD_SEED, MAP_SIGN_KIND.tube + 1], [0, MAP_SIGN_KIND.tube]]) {
       const { at, rod: wide } = stage.corner([1, 2, 3], [0, 0, 1], 1, [1, 2, 200], meta);
@@ -368,6 +392,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     expect(rods.match(bare)).toBeNull();
   });
 
+  /** Far enough for a rod to be a stripe of its own colour, and close enough for it to be a tube of light with a white core. */
+  const [AFAR, CLOSE] = [{ cameraPosition: [0, 5, 30] }, { cameraPosition: [0, 5, 8] }];
+
   it("burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider", () => {
     const four = ROD_COLORS.map((h) => hexColor(h).slice(0, 3) as number[]);
     const [least, most] = [(c: readonly number[]) => Math.min(...c.slice(0, 3)), (c: readonly number[]) => Math.max(...c.slice(0, 3))];
@@ -377,6 +404,11 @@ describe("the curtains of neon of the full look (G-2086)", () => {
       expect(most(now)).toBeGreaterThan(0.93);
       // As clear a hue as its own: the grey in it does not grow over the grey it has.
       expect(least(now)).toBeCloseTo(least(c), 6);
+      // Green stays the green it is: with a little of the violet it was turquoise, and the row all pink and turquoise.
+      if (c[1]! > c[0]! && c[1]! > c[2]!) {
+        now.slice(0, 3).forEach((x, k) => expect(x).toBeCloseTo(c[k]!, 6));
+        continue;
+      }
       // A quarter of the way to the nearer of its district's two, then as clear as it was.
       const to = [[1, 0.31, 0.66], [0.63, 0.42, 1]].sort((p, q) => Math.hypot(...p.map((x, k) => x - c[k]!)) - Math.hypot(...q.map((x, k) => x - c[k]!)))[0]!;
       const leant = c.map((x, k) => x + (to[k]! - x) * 0.25);
@@ -457,24 +489,6 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     let n = 0;
     for (const s of spans) {
       const line = spanCurtain(s, false);
-    // Close by the outer two of its three corners go out to its full width on both hands, whichever way it is seen, its third stays between them.
-    const mids = { x: 4, z: -7 };
-    for (let turn = 0; turn < 360; turn += 15) for (const [dist, rim] of [[6, 1.5], [17.5, 1.5], [18.4, 1.481], [0.1 / 0.0014 / 3.5, 1.25]] as const) {
-      const [ex, ez] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
-      const across = [0, 1, 2].map((i) => {
-        const [a, n] = [(i / 3) * Math.PI * 2, ((i + 0.5) / 3) * Math.PI * 2];
-        const at = [mids.x + Math.cos(a) * 0.05, 3, mids.z + Math.sin(a) * 0.05];
-        // The first corner of the side it begins: that side's normal, and the lower end of its light's run across.
-        const c = stage.corner(at, [Math.cos(n), 0, Math.sin(n)], 0, [mids.x + ex * dist, 3, mids.z + ez * dist]);
-        const drawn = ((c.at[2]! - mids.z) * ex - (c.at[0]! - mids.x) * ez) / 0.05;
-        expect(drawn, `${turn} ${dist} ${i}`).toBeCloseTo(c.across, 1);
-        return c.across;
-      }).sort((p, q) => p - q);
-      if (rim < 1.3) continue;
-      expect(across[0]!, `${turn} ${dist}`).toBeCloseTo(-rim, 1);
-      expect(across[2]!, `${turn} ${dist}`).toBeCloseTo(rim, 1);
-      expect(Math.abs(across[1]!), `${turn} ${dist}`).toBeLessThan(rim * 0.6);
-    }
       const now = tubes(signs([s], false));
       expect(now.length).toBe(line ? 8 * Math.ceil((line.to - line.from) / 0.45 - 1e-9) : 0);
       if (line) n++;

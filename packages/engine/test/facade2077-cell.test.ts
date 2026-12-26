@@ -166,6 +166,12 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
     const lite = build(true, true);
     const seeds = lite.cell.signs?.getVerticesData("uv2") ?? [];
     expect(Array.from({ length: seeds.length / 2 }, (_, v) => v).filter((v) => Math.round(seeds[v * 2]!) === ROD_SEED && Math.round(seeds[v * 2 + 1]!) === MAP_SIGN_KIND.tube)).toEqual([]);
+    // Nor the dark lines alone, with nothing on them.
+    lite.builder.near(lite.cell, null, () => []);
+    const plain = lite.cell.near!.getVerticesData("position")!;
+    const drawn2 = new Set(Array.from({ length: plain.length / 3 }, (_, v) => at(plain, v)));
+    expect(plain.length).toBeGreaterThan(300);
+    expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => drawn2.has(x))).toEqual([]);
   });
 
   it("put the dishes and aerials on the new roofs, turned to the street, where a roof has room for them", () => {

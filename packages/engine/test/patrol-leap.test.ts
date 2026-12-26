@@ -95,20 +95,27 @@ describe("low patrols over the rows of curtains (ADR-0143 P3b-2)", () => {
   });
 
   it("come down over a lane's end that lies under the slope to its level there, not under it", () => {
-    const lane = planPatrolLanes(street([row(10)]))[0]!;
-    const first = lane.lifts![0]!;
-    expect(first).toBeGreaterThan(0);
-    const p = patrolOf(lane);
-    let [least, most] = [Infinity, 0];
-    for (let t = 0; t < patrolCycle(p); t += 0.02) {
-      const q = patrolPose(p, t - p.offset);
-      if (q && Math.abs(q.x - lane.points[0]!.x) < 1e-6) [least, most] = [Math.min(least, q.y), Math.max(most, q.y)];
+    // By a row at its start, and by one at its end: each end's column by its own lift.
+    for (const at of [8, 92]) {
+      const lane = planPatrolLanes(street([row(at)]))[0]!;
+      const lifts = [lane.lifts![0]!, lane.lifts!.at(-1)!] as const;
+      expect(lifts[at < 50 ? 0 : 1]).toBeGreaterThan(0.5);
+      expect(lifts[at < 50 ? 1 : 0]).toBe(0);
+      const p = patrolOf(lane);
+      for (const k of [0, 1] as const) {
+        const end = lane.points.at(k ? -1 : 0)!;
+        let [least, most] = [Infinity, 0];
+        for (let t = 0; t < patrolCycle(p); t += 0.02) {
+          const q = patrolPose(p, t - p.offset);
+          if (q && Math.abs(q.x - end.x) < 1e-6) [least, most] = [Math.min(least, q.y), Math.max(most, q.y)];
+        }
+        expect(least, `${at} ${k}`).toBeGreaterThan(PATROL_ALTITUDE + lifts[k] - PATROL_BOB - 1e-6);
+        expect(least, `${at} ${k}`).toBeLessThan(PATROL_ALTITUDE + lifts[k] + PATROL_BOB + 0.05);
+        // And its column goes up to the lane's ceiling, not as much over it as it is lifted.
+        expect(most, `${at} ${k}`).toBeGreaterThan(lane.ceilings[k] - 0.5);
+        expect(most, `${at} ${k}`).toBeLessThan(lane.ceilings[k] + PATROL_BOB + 1e-6);
+      }
     }
-    expect(least).toBeGreaterThan(PATROL_ALTITUDE + first - PATROL_BOB - 1e-6);
-    expect(least).toBeLessThan(PATROL_ALTITUDE + first + PATROL_BOB + 0.05);
-    // And its column goes up to the lane's ceiling, not as much over it as it is lifted.
-    expect(most).toBeGreaterThan(lane.ceilings[0] - 0.5);
-    expect(most).toBeLessThan(lane.ceilings[0] + PATROL_BOB + 1e-6);
   });
 
   it("know the top of a row within their reach alone, and whether there is one", () => {
