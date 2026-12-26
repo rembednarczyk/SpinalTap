@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { parsePodgladArgs } from "../src/podglad.ts";
+import { compilerLines } from "../src/podmiana.ts";
 import { changedOutsideText, codeOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "../src/teksty.ts";
 import { stepOf } from "../src/zywa.ts";
 
@@ -101,6 +102,11 @@ describe("the step from the open game to the sources", () => {
   it("takes the texts alone when asked to, though a number changed too", () => {
     expect(stepOf(was, at("f(2);", { A: "one", B: "three" }), true)).toMatchObject({ kind: "podmiana" });
   });
+});
+
+it("says a shader's error once, without the engine's stack", () => {
+  const of = (line: number): string => `Error: FRAGMENT SHADER ERROR: 0:${line}: 'x' : undeclared identifier\n\n    at k (http://127.0.0.1:1/assets/a.js:3:1168)`;
+  expect(compilerLines([of(318), of(322), "Error: other"])).toEqual(["Error: FRAGMENT SHADER ERROR: 'x' : undeclared identifier", "Error: other"]);
 });
 
 describe("the command's words", () => {

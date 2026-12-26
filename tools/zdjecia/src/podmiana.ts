@@ -31,13 +31,23 @@ export interface Swap {
   readonly errors: readonly string[];
 }
 
+/** The compiler's own lines, each once: every variant of a shader repeats them with the line's number moved and the engine's stack after them. */
+export const compilerLines = (errors: readonly string[]): string[] => {
+  const seen = new Set<string>();
+  for (const line of errors.flatMap((e) => e.split("\n")).map((l) => l.trim())) {
+    if (!line || /^at .*:\d+:\d+\)?$/.test(line)) continue;
+    seen.add(line.replace(/\b\d+:\d+: /, ""));
+  }
+  return [...seen].slice(0, 12);
+};
+
 /**
  * Puts `to` in place of `from` in every program made of it, and in those the game makes later (a
  * material first seen behind a corner still brings the old text). A text that does not compile leaves
  * the page on the texts it had.
  */
-export const swapTexts = (page: Page, pairs: readonly { readonly name: string; readonly from: string; readonly to: string }[]): Promise<Swap> =>
-  page.evaluate(
+export const swapTexts = async (page: Page, pairs: readonly { readonly name: string; readonly from: string; readonly to: string }[]): Promise<Swap> => {
+  const r = await page.evaluate(
     async ({ pairs, limit }) => {
       const w = window as unknown as Win;
       const engine = w.__kamera.getScene().getEngine();
@@ -71,7 +81,7 @@ export const swapTexts = (page: Page, pairs: readonly { readonly name: string; r
               e._isReady = false;
               e._key = `${e._key.replace(/\|podmiana \d+$/, "")}|podmiana ${turn}`;
               e.onError = (_e, why) => {
-                errors.add(String(why).trim().slice(0, 600));
+                errors.add(String(why));
                 end();
               };
               e.onCompiled = end;
@@ -100,6 +110,8 @@ export const swapTexts = (page: Page, pairs: readonly { readonly name: string; r
     },
     { pairs, limit: COMPILE_MS },
   );
+  return { ...r, errors: compilerLines(r.errors) };
+};
 
 /** Asleep, the game asks for no frames: 1 % of a core instead of all of it (measured 26.12). */
 export const setAsleep = (page: Page, on: boolean): Promise<void> =>
