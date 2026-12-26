@@ -54,3 +54,13 @@ describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, e
     scene.leave(d);
   });
 });
+
+it("hana at a tablet: the room for a loose sleeve does not spread her elbows", async () => {
+  const d = await scene.dressed("hana");
+  const typing: Doing = { activity: "terminal" };
+  scene.go(d, {}, 40);
+  scene.go(d, typing, 60);
+  // Degrees; 34 and 35 with 8 cm of it.
+  for (const out of scene.watch(d, typing, 40, 4).out) expect(out).toBeLessThan(28);
+  scene.leave(d);
+});
