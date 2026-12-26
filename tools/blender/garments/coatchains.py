@@ -9,12 +9,13 @@ import drape
 from chains import HELD, rounded
 
 CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
+PLACES = 0, .17, .42, .71, 1  # where the chains' points hang between the belt and the hem: the first one close under the belt, where the flap folds over a raised thigh
 OVER = .05  # metres over the belt at which he holds the chains' upper point
 ROOM = .010, .022  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
 AROUND = (60, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
 BENT = (80, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 BEHIND = .10  # metres: how round the seat is
-GRIP, FOLDS = .2, .75  # as the apron's (`chains.HOLDS`, `chains.FOLDS`)
+GRIP, FOLDS = .2, .86  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
 
 
 def place_of(form, side, s, r):
@@ -31,7 +32,7 @@ def place_of(form, side, s, r):
 def shares(place):
     """The points' shares of a flap's joints, chain by chain, for their places [from the front edge, from the belt]: `chains.shares` on more chains."""
     out = np.zeros((len(place), CHAINS, JOINTS))
-    for i, (s, r) in enumerate(place[:, :2] * [CHAINS - 1, JOINTS]):
+    for i, (s, r) in enumerate(np.column_stack([place[:, 0] * (CHAINS - 1), np.interp(place[:, 1], PLACES, range(JOINTS + 1))])):
         c, near = np.zeros(CHAINS), int(np.floor(s + .5))
         if 0 < near < CHAINS - 1:
             c[near - 1:near + 2] = chains.rounded_over(s - near + 1, r)
@@ -81,7 +82,7 @@ def hung(who, made, places, material):
     """As `chains.hung`, for the coat `made` = {name: Element}: (the two sheets' entries, the new bones, the weights of the elements' points, how many joints)."""
     from coat import still
     form, entries, nodes, copies, joints = next(iter(made.values())).form, [], [], [], []
-    rows = np.array([-1, *range(JOINTS + 1)]) / JOINTS
+    rows = np.array([-1, *PLACES])
     across = np.linspace(0, 1, CHAINS)
     cloth = drape.sukno(material)
     for side, letter in ((-1, 'L'), (1, 'R')):
