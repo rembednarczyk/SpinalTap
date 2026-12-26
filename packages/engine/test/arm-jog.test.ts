@@ -1,6 +1,6 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
-import { jogOf } from "../src/renderer/arm-room";
+import { jogOf, jogShown } from "../src/renderer/arm-room";
 import { setWeaponDrawn, startReload } from "../src/renderer/characters";
 import { CAST, type Doing, armScene, worldOf } from "./arm-scene";
 
@@ -96,6 +96,29 @@ describe("a jog", () => {
     for (const jump of scene.watch(d, {}, 8, 8).jump) expect(jump).toBeLessThan(0.08);
     scene.go(d, {}, 5);
     for (const { bend } of armsOf(d)) expect(bend).toBeLessThan(35);
+    scene.leave(d);
+  });
+
+  it("is there from the first frame of a figure met running, and not in a crouch as fast", async () => {
+    const d = await figure("mei");
+    scene.go(d, JOG, 1);
+    expect(jogShown(d.rig)).toBe(1);
+    scene.go(d, { ...JOG, with: { crouch: 1 } }, 30);
+    expect(jogShown(d.rig)).toBe(0);
+    scene.leave(d);
+  });
+
+  it("a hand that holds something up stays with it", async () => {
+    const d = await figure("mei");
+    d.rig.leftHold = [-0.55, -1.45];
+    const [walk, jog] = [{ speed: 1.4 }, JOG].map((doing) => {
+      scene.go(d, doing, 45);
+      return over(d, doing, 20);
+    });
+    expect(Math.abs(jog![0]!.bend[0] - walk![0]!.bend[0])).toBeLessThan(2);
+    expect(Math.abs(jog![0]!.ahead[1] - walk![0]!.ahead[1])).toBeLessThan(0.02);
+    expect(jog![1]!.bend[0]).toBeGreaterThan(65);
+    d.rig.leftHold = null;
     scene.leave(d);
   });
 

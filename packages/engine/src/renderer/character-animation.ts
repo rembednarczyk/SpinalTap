@@ -1,6 +1,6 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { outBy } from "./arm-out";
-import { armLean, easeJog, freeArm, jogArm, jogOf } from "./arm-room";
+import { armLean, easeJog, freeArm, jogOf, pacedArm } from "./arm-room";
 import type { CharacterRig, Swing } from "./character-rig";
 import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
@@ -9,6 +9,7 @@ import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./c
 import { turnToes } from "./toes-up";
 import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-motion";
 import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
+import { limpOf } from "./clips/leg-pose";
 import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
 
 const DEATH_FALL = 0.65;
@@ -249,16 +250,19 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: 
   (side === 0 ? rig.armL : rig.armR).rotation.y += outBy(side, -RUN_IN * Math.max(0, swing) ** 2 * run * w);
 };
 
-/** Takes an arm posed as `freeArm` over into a jog's, `w` of the way. */
-const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
-  const [from, to] = [freeArm(swing, run), jogArm(swing)];
+/** Takes an arm posed as `freeArm` over into a jog's, or a limping one's as fast, as far as it is free (0..1). */
+const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, { run, jog }: Gait, free: number): void => {
+  const from = freeArm(swing, run);
+  const to = pacedArm(swing, jog, limpOf(rig.hurt ?? 0));
+  const w = to.share * free;
   const [arm, elbow] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
   arm.rotation.x += (to.armX - from.armX) * w;
   arm.rotation.y += outBy(side, to.turn * w);
   elbow.rotation.x += (to.elbowX - from.elbowX) * w;
 };
 
-const poseArms = (rig: CharacterRig, { swing, run, jog, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
+const poseArms = (rig: CharacterRig, gait: Gait, dt: number, combat: RigCombat): void => {
+  const { swing, run, jog, amount, lean } = gait;
   relaxHands(rig, run);
   if (rig.leftHold) {
     rig.armL.rotation.x = rig.leftHold[0];
@@ -290,8 +294,8 @@ const poseArms = (rig: CharacterRig, { swing, run, jog, amount, lean }: Gait, dt
     swingIn(rig, 0, swing, run, left);
     swingIn(rig, 1, -swing, run, right);
     // A hand after a magazine is the reload's.
-    jogIn(rig, 0, swing, run, jog * left * (1 - reloadDown(rig)));
-    jogIn(rig, 1, -swing, run, jog * right);
+    jogIn(rig, 0, swing, gait, left * (1 - reloadDown(rig)));
+    jogIn(rig, 1, -swing, gait, right);
   }
   // Arms hang and aim in world terms, so the lean is taken out of them too.
   rig.armL.rotation.x -= lean;

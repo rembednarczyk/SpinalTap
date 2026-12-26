@@ -44,8 +44,30 @@ export const easeJog = (rig: object, to: number, step: number): number => {
   jogs.set(rig, jog);
   return jog;
 };
-/** A jog's arm at `swing` of the stride: the upper arm held back, the elbow in behind the ribs and bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). `turn`: out about the upright. */
-export const jogArm = (swing: number): { armX: number; turn: number; elbowX: number } => ({ armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2 });
+/** A free arm on the move: the upper arm about x and out about the upright (`turn`), the elbow about x. */
+interface PacedArm {
+  readonly armX: number;
+  readonly turn: number;
+  readonly elbowX: number;
+}
+/** A jog's arm at `swing` of the stride: the upper arm held back, the elbow in behind the ribs and bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). */
+const jogArm = (swing: number): PacedArm => ({ armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2 });
+/**
+ * As fast, but limping: the arm hangs from a chest bent over the wound, which takes it back about as far as a jogger's
+ * already, and goes back a little more the more of a jog it is. With a jogger's arm on top the elbow stood out behind,
+ * level with the shoulder, on every step (G-2104). A short, soft swing: the skirt comes up round the hand.
+ */
+const limpArm = (swing: number, jog: number): PacedArm => ({ armX: (jog - 0.5) * 0.28 - swing * 0.15, turn: 0, elbowX: -0.45 });
+/** Limping, the arm is there this much sooner than a jogger's would be: at a gravely hurt figure's 2.45 m/s wholly. */
+const LIMPS_SOONER = 2.4;
+/** How far the arms of a figure so much of a jogger (0..1) would be a limping one's. */
+export const limpPace = (jog: number): number => Math.min(1, jog * LIMPS_SOONER);
+/** The arm of a figure so much of a jogger that limps so far (each 0..1), and how much of it it shows. */
+export const pacedArm = (swing: number, jog: number, limp: number): PacedArm & { readonly share: number } => {
+  const [whole, hurt] = [jogArm(swing), limpArm(swing, jog)];
+  const mix = (a: number, b: number): number => a + (b - a) * limp;
+  return { armX: mix(whole.armX, hurt.armX), turn: mix(whole.turn, hurt.turn), elbowX: mix(whole.elbowX, hurt.elbowX), share: mix(jog, limpPace(jog)) };
+};
 
 /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
 export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
