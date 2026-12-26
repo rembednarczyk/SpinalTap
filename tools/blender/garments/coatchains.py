@@ -1,0 +1,114 @@
+"""The coat's two flaps on chains of bones (ADR-0132 E3f): the apron's mechanism (`chains.py`, `packages/engine/src/renderer/sheet-net.ts`), a sheet a flap.
+
+Five chains hang down a flap from the belt, from the front edge round the hip to the vent; the engine's numbers stand in `extras.sheets` as the apron's do.
+"""
+import numpy as np
+
+import chains
+import drape
+from chains import HELD, rounded
+
+CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
+OVER = .05  # metres over the belt at which he holds the chains' upper point
+ROOM = .014  # metres from the trousers to the flap's middle line at least: at rest the card's room keeps it further
+AROUND = .92  # share of the trousers' points round a standing leg that lie inside its cone
+BEHIND = .10  # metres: how round the seat is
+GRIP, FOLDS = .2, .75  # as the apron's (`chains.HOLDS`, `chains.FOLDS`)
+
+
+def place_of(form, side, s, r):
+    """The rest place of the flap's points at the shares `s` from its front edge and `r` below the belt; over it the coat's own outline."""
+    from coat import ROWS
+    own, grid = form.flaps[side]
+    if r < 0:
+        ring = np.stack([np.interp(s, own, grid[0][:, i]) for i in range(3)], 1)
+        return form.on(form.cloth.way(ring), ring[:, 1] + OVER)
+    row = np.stack([[np.interp(r, ROWS, grid[:, j, i]) for i in range(3)] for j in range(len(own))])
+    return np.stack([np.interp(s, own, row[:, i]) for i in range(3)], 1)
+
+
+def shares(place):
+    """The points' shares of a flap's joints, chain by chain, for their places [from the front edge, from the belt]: `chains.shares` on more chains."""
+    out = np.zeros((len(place), CHAINS, JOINTS))
+    for i, (s, r) in enumerate(place[:, :2] * [CHAINS - 1, JOINTS]):
+        c, near = np.zeros(CHAINS), int(np.floor(s + .5))
+        if 0 < near < CHAINS - 1:
+            c[near - 1:near + 2] = chains.rounded_over(s - near + 1, r)
+        else:
+            k = min(int(s), CHAINS - 2)
+            c[k], c[k + 1] = 1 - (s - k), s - k
+        r = np.clip(r - .5, 0, JOINTS - 1)
+        k = min(int(r), JOINTS - 2)
+        out[i, :, k], out[i, :, k + 1] = c * (1 - (r - k)), c * (r - k)
+    return out.reshape(len(place), CHAINS * JOINTS)
+
+
+def round_leg(who, side):
+    """[(from, to, radii)] of the trousers about a standing thigh and shin: circles round their sections near either end."""
+    p, mark, out = who.legs, 1 if side == 'L' else -1, []
+    own = p[p[:, 0] * np.sign(who.s.at['UpperLeg'][0] * mark) > -1e-9]
+    for a, b in (('UpperLeg', 'LowerLeg'), ('LowerLeg', 'Foot')):
+        a, b = (who.s.at[n] * [mark, 1, 1] for n in (a, b))
+        ends, radii = [], []
+        for t in (.12, .88):
+            near = own[np.abs(own[:, 1] - (a + (b - a) * t)[1]) < .045]
+            low, high = near[:, [0, 2]].min(0), near[:, [0, 2]].max(0)
+            mid = (low + high) / 2
+            radii.append(float(np.percentile(np.linalg.norm(near[:, [0, 2]] - mid, axis=1), AROUND * 100)))
+            ends.append(np.array([mid[0], a[1] if t < .5 else b[1], mid[1]]))
+        out.append((*ends, radii))
+    return out
+
+
+def seat(who):
+    """The cone of the hips from one buttock to the other."""
+    hip = who.s.at['UpperLeg'][1]
+    near = who.legs[(np.abs(who.legs[:, 0]) < .10) & (np.abs(who.legs[:, 1] - hip) < .07)]
+    back = near[np.argmax(near[:, 2])]
+    ends = [np.array([x, back[1], back[2] - BEHIND]) for x in (-.07, .07)]
+    return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BEHIND] * 2)] * 2)]
+
+
+def legs_of(who, side):
+    out = []
+    for own in (side, 'R' if side == 'L' else 'L'):
+        out += [(bone, over, stands, bent) for (bone, over, _, bent), stands in zip(chains.leg_sizes(who, own), round_leg(who, own))]
+    return out + chains.belly(who) + seat(who)
+
+
+def hung(who, made, places, material):
+    """As `chains.hung`, for the coat `made` = {name: Element}: (the two sheets' entries, the new bones, the weights of the elements' points, how many joints)."""
+    from coat import still
+    form, entries, nodes, copies, joints = next(iter(made.values())).form, [], [], [], []
+    rows = np.array([-1, *range(JOINTS + 1)]) / JOINTS
+    across = np.linspace(0, 1, CHAINS)
+    cloth = drape.sukno(material)
+    for side, letter in ((-1, 'L'), (1, 'R')):
+        at = np.stack([place_of(form, side, across, r) for r in rows], 1)
+        middle = np.stack([place_of(form, side, (across[1:] + across[:-1]) / 2, r) for r in rows], 1)
+        name = f'J_Sheet_plaszcz_{letter}_'
+        own = [b for b, n in enumerate(who.names) if n in ('J_Bip_C_Hips', f'J_Bip_{letter}_UpperLeg')]
+        copies.append([(name + who.names[b], who.names[b], b) for b in own])
+        joints.append([[f'{name}{c}_{r}' for r in range(JOINTS)] for c in range(CHAINS)])
+        w = still(who, np.stack(np.broadcast_arrays(across[:, None], np.maximum(rows, 0)[None], float(side)), -1).reshape(-1, 3)).reshape(CHAINS, len(rows), -1)
+        hold = [[[{'bone': who.names[b], 'share': rounded(v[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(v)] for q, v in zip(*x)] for x in zip(at, w)]
+        def cone(bone, a, b, r):
+            return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
+        legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
+        entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
+                        'room': rounded(ROOM), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS))})
+        nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
+    first = sum(map(len, copies))
+    count, weights = CHAINS * JOINTS, {}
+    for e in made.values():
+        own = (e.flap[:, 2] != 0) & (e.flap[:, 1] > 1e-6)
+        two = np.zeros((len(e.p), first + 2 * count))
+        for i, side in enumerate((-1, 1)):
+            here = own & (np.sign(e.flap[:, 2]) == side)
+            for j, (_, _, b) in enumerate(copies[i]):
+                two[here, i * len(copies[0]) + j] = e.w[here, b] / 2
+            two[here, first + i * count:first + (i + 1) * count] = shares(e.flap[here]) / 2
+        if own.any():
+            weights[id(e)] = own, two
+    bones = [(n, places[b]) for part in copies for n, _, b in part] + [x for part in nodes for x in part]
+    return entries, bones, weights, 2 * count

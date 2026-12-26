@@ -1,0 +1,297 @@
+"""The coat (ADR-0132 E3f): to the knees, worn open, over a shirt and trousers; its two flaps hang on chains of bones (`coatchains.py`).
+
+One net runs from the collar to the hem. Down to the belt it is cut from the skin as the shirt is (`tailor.py`) and lies over what is worn; below it two nets, a
+flap to each side from the front edge round the hip to the vent behind, fall straight from the seat and flare. Each point of a flap keeps its place in it
+(`FLAP`): the chains take their shares from it.
+"""
+import numpy as np
+
+import basewear
+import pieces
+from bodywarp import ss
+from panels import Element, cut_out, four, loops, placed, rims, split
+from wearcut import Obrys, evened, normals
+
+FLAP = 3  # columns behind a point's weights: its place from the front edge (0) to the vent (1), from the belt (0) to the hem (1), and 1 at a flap's points
+ROWS = 0, .05, .11, .18, .26, .35, .45, .55, .66, .77, .885, .97, 1  # of a flap's net, from the belt to the hem
+CLOSE = .012  # metres the shoulders and the sleeves lie over the shirt's own cut
+OFF = .005  # the least metres between the coat and what is worn under it
+PAD = .008  # metres the shoulder is squared by
+WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
+EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
+STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
+
+
+def coat(who, card, build, worn):
+    """The coat's elements over the garments `worn` = [Element]; the weights of the flaps' points carry `FLAP` columns more."""
+    k = card
+    entry = {e['id']: (e, own) for e, own in build}
+    thick = entry['przod_L'][1]['grubosc_mm'] / 1000
+    k = {**k, 'luz_mm': entry['przod_L'][1]['luz_mm']}
+    form = Form(who, k, worn)
+    out, t, w, arm = top(who, k, worn, form)
+    p, t, w = with_flaps(who, form, out, t, w)
+    n = placed(p, t)
+    made, side, mid = {}, np.where(p[t].mean(1)[:, 0] < 0, 'L', 'R'), p[t].mean(1)
+    sleeve = arm[t].min(1) >= 0 if len(arm) == len(p) else np.concatenate([arm, np.full(len(p) - len(arm), -1.0)])[t].mean(1) > 0
+    front = form.seam(mid) > 0
+    for name, (e, own) in entry.items():
+        if own['rodzaj'] != 'panel':
+            continue
+        kind, s = name.split('_')
+        mask = (side == s) & (sleeve if kind == 'rekaw' else ~sleeve & (front if kind == 'przod' else ~front))
+        made[name] = cut_out(name, own['rola'], p, n, w, t, mask)
+    made['brzeg'] = turned_in(who, 'brzeg', entry['przod_L'][1]['rola'], p, t, n, w, thick)
+    if 'kolnierz' in entry:
+        own = entry['kolnierz'][1]
+        made['kolnierz'] = collar(who, form, 'kolnierz', own, [made[x] for x in made if x.startswith(('przod', 'plecy', 'rekaw'))])
+    for e in made.values():
+        e.w, e.flap = e.w[:, :-FLAP], e.w[:, -FLAP:]
+        e.form = form
+    return made
+
+
+class Form:
+    """The outline the coat hangs in below the armpits, its lengths and its front edges."""
+
+    def __init__(self, who, k, worn):
+        self.at, self.belt = who.s.at, who.belt
+        self.hem = self.at['LowerLeg'][1] + k['nad_kolanem_mm'] / 1000
+        self.arm = self.at['UpperArm'][1]
+        self.pit = self.arm - .075
+        self.flare = k['rozszerzenie_na_m_mm'] / 1000
+        self.vent = self.at['UpperLeg'][1] - k['rozciecie_pod_biodrem_mm'] / 1000
+        self.open = np.array(k['rozpiecie_mm']) / 1000
+        self.flaps = {}  # {side: (the columns' places from the front edge to the vent, points [row, column])}
+        pod = pieces.Pod([e for e in worn if not e.name.startswith(('rekaw', 'mankiet', 'kolnierz', 'karczek', 'klamra', 'guziki', 'listwa', 'kieszen'))])
+        chest, room = k['luz_klatka_mm'] / 1000, k['luz_mm'] / 1000
+        self.cloth = Obrys(pod.p, pod.t, self.hem - .02, self.arm, None, lambda y, _: float(np.interp(y, [self.belt, self.pit], [room, chest])), lambda way: .02 + 0 * way, lambda way: .8 + 0 * way)
+
+    def on(self, way, y):
+        """The coat's place at the turn `way` and the height `y`."""
+        out = self.cloth.on(way, y)
+        x, z = self.cloth.axis(y)
+        far = np.stack([out[:, 0] - x, out[:, 2] - z], 1)
+        far *= (1 + self.flare * np.maximum(self.belt - y, 0) / np.linalg.norm(far, axis=1))[:, None]
+        return np.column_stack([x + far[:, 0], y, z + far[:, 1]])
+
+    def half(self, y):
+        """How far from the middle the front edges hang."""
+        return np.interp(-np.asarray(y), [-self.arm, -self.belt, -self.hem], self.open)
+
+    def front_way(self, y, side):
+        """The turn at which a front edge lies."""
+        fine = np.linspace(0, 1.4, 60)
+        q = self.on(np.pi - fine, np.full(60, y))
+        return side * (np.pi - np.interp(self.half(y), q[:, 0], fine))
+
+    def back_way(self, y, side):
+        """The turn at which the edge of the vent lies."""
+        gap = .0005 + .014 * ss(self.vent + .02, self.hem, y)
+        fine = np.linspace(0, .5, 30)
+        return side * np.interp(gap, self.on(fine, np.full(30, y))[:, 0], fine)
+
+    def seam(self, p):
+        """Above nought in front of the side seam."""
+        arm, hip = self.at['UpperArm'], self.at['UpperLeg']
+        return np.interp(p[:, 1], [hip[1], self.pit, arm[1], arm[1] + .06], [hip[2] + .02, arm[2] + .012, arm[2] + .006, arm[2] - .002]) - p[:, 2]
+
+
+def top(who, k, worn, form):
+    """(points, triangles, weights, above nought in a sleeve) of the coat down to the belt, open in front."""
+    import tailor
+    s0, at0 = who.s0, who.s0.at
+    joint, elbow, hand = (abs(at0[n][0]) for n in ('UpperArm', 'LowerArm', 'Hand'))
+    cuff = (hand - k['rekaw_przed_nadgarstkiem_mm'] / 1000 - joint) / (elbow - joint)
+    p0, t, w, arm, along = basewear.pattern(s0, cuff, -(basewear.BELT - .05), -.004)
+    cut = tailor.Kroj(s0, p0, t, w, arm, along, ())
+    p, out = basewear.draped(who.s, cut, who.field)
+    n = evened(out, t, normals(out, t), 4)
+    pad = np.exp(-(((np.abs(out[:, 0]) - abs(form.at['UpperArm'][0]) + .01) / .045) ** 2)) * np.maximum(n[:, 1], 0)
+    close = out + n * CLOSE + np.column_stack([0 * pad, PAD * pad, 0 * pad])
+    hung = form.on(form.cloth.way(out), np.clip(out[:, 1], form.hem, form.arm))
+    aside = np.clip(np.abs(p[:, 0]) / abs(form.at['UpperArm'][0]) * 4.5 - 3.3, 0, 1)
+    b = np.clip((form.arm - (form.arm - form.pit - .02) * aside - p[:, 1]) / .07, 0, 1) * (1 - arm)
+    b = (b * b * (3 - 2 * b))[:, None]
+    q = close * (1 - b) + np.column_stack([hung[:, 0], out[:, 1], hung[:, 2]]) * b
+    q = evened(p, t, q, 3, cut.edge)
+    under = [e for e in worn if e.name.startswith(('przod', 'plecy', 'rekaw', 'mankiet', 'pasek', 'nogawki', 'kieszen', 'listwa'))]
+    for e in under:
+        near = e.t[(e.p[e.t][:, :, 1] > form.belt - .06).all(1)]
+        if len(near):
+            q += evened(p, t, basewear.cleared(q, t, e.p, near, OFF + .003) - q, 2)
+            q = basewear.cleared(q, t, e.p, near, OFF)
+    width = w.shape[1]
+    armhole = tailor.seams(s0)[0]
+    rows = np.column_stack([w, q, arm])
+    flat, t, rows = split(p0, t, rows, armhole)
+    keep = lambda rows: rows[:, width:width + 3]
+
+    def cut_at(f, both):
+        """The hanging net cut where f = 0; with `both` its two sides stay."""
+        nonlocal flat, t, rows
+        x, t, rest = split(keep(rows), t, np.column_stack([rows, flat]), f)
+        rows, flat = rest[:, :-3], rest[:, -3:]
+        rows[:, width:width + 3] = x
+        if not both:
+            used, t = np.unique(t[f(x)[t].min(1) > -1e-6], return_inverse=True)
+            rows, flat, t = rows[used], flat[used], t.reshape(-1, 3)
+    cut_at(lambda x: x[:, 1] - form.belt, False)
+    hole = lambda x: np.where(x[:, 2] < form.at['UpperArm'][2] - .01, np.abs(x[:, 0]) - form.half(x[:, 1]), 1.0)
+    cut_at(hole, False)
+    cut_at(lambda x: np.where((x[:, 2] > form.at['UpperArm'][2]) & (np.abs(x[:, 0]) < .1), x[:, 0], np.where(x[:, 0] < 0, -1.0, 1.0)), True)
+    q, w = keep(rows).copy(), rows[:, :width]
+    q[np.abs(q[:, 0]) < 1e-5, 0] = 0
+    cut_at_side = form.seam
+    x, t, rest = split(q, t, np.column_stack([w, flat]), cut_at_side)
+    w, flat = rest[:, :width], rest[:, width:]
+    hips = who.bone('J_Bip_C_Hips')
+    b = (1 - ss(form.belt + .01, form.belt + .12, x[:, 1]))[:, None]
+    return x, t, w * (1 - b) + hips * b, armhole(flat)
+
+
+def finer_edge(p, t, w, walk):
+    """The net with points put into the longest edges of the open edge `walk` until none is longer than `WIDEST`."""
+    p, w, t, walk = list(p), list(w), [list(x) for x in t.tolist()], list(walk)
+    i = 0
+    while i + 1 < len(walk):
+        a, b = walk[i], walk[i + 1]
+        if np.linalg.norm(p[a] - p[b]) <= WIDEST:
+            i += 1
+            continue
+        new = len(p)
+        p.append((p[a] + p[b]) / 2)
+        w.append((w[a] + w[b]) / 2)
+        j = next(j for j, x in enumerate(t) if a in x and b in x)
+        x = t[j]
+        t[j] = [new if v == b else v for v in x]
+        t.append([new if v == a else v for v in x])
+        walk.insert(i + 1, new)
+    return np.array(p), np.array(t), np.array(w), walk
+
+
+def with_flaps(who, form, p, t, w):
+    """The whole coat: the top with a flap sewn to its lower edge on either side; its weights with the `FLAP` columns."""
+    w = np.column_stack([w, np.zeros((len(w), FLAP))])
+    for side in (-1, 1):
+        low = [i for i in np.unique(rims(t)[:, 0]) if abs(p[i, 1] - form.belt) < 1e-6 and side * p[i, 0] > -1e-9]
+        way = side * form.cloth.way(p[low])
+        walk = [low[i] for i in np.argsort(-way)]  # from the front edge back
+        p, t, w, walk = finer_edge(p, t, w, walk)
+        ring, cols = p[walk], len(walk)
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))])
+        s /= s[-1]
+        first, rows = len(p), []
+        for r in ROWS[1:]:
+            y = form.belt + (form.hem - form.belt) * r
+            a, b = form.front_way(y, side), form.back_way(y, side)
+            fine = np.linspace(a, b, 120)  # even along the cloth, not round the axis
+            q = form.on(fine, np.full(120, y))
+            long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+            q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
+            k = ss(.12, 0, r)
+            q[:, [0, 2]] += k * (ring - form.on(form.cloth.way(ring), ring[:, 1]))[:, [0, 2]]
+            rows.append(q)
+        form.flaps[side] = s, np.array([ring, *rows])
+        q = np.concatenate(rows)
+        place = np.column_stack([np.tile(s, len(rows)), np.repeat(ROWS[1:], cols), np.full(len(q), side)])
+        w[walk, -FLAP:] = np.column_stack([s, 0 * s, 0 * s + side])
+        grid = np.concatenate([[walk], first + np.arange(len(q)).reshape(-1, cols)])
+        a, b, c, d = (x.ravel() for x in (grid[:-1, :-1], grid[:-1, 1:], grid[1:, 1:], grid[1:, :-1]))
+        new = np.concatenate([np.column_stack([a, b, c]), np.column_stack([a, c, d])])
+        p, w = np.concatenate([p, q]), np.concatenate([w, np.column_stack([still(who, place), place])])
+        out = p - [0, 0, form.at['UpperLeg'][2]]
+        out[:, 1] = 0
+        t = np.concatenate([t, pieces.outward(p, new, out)])
+    return p, t, w
+
+
+def still(who, place):
+    """The weights of the flap that hangs still, far off and on a phone: with its thigh, less so behind."""
+    names = 'J_Bip_L_UpperLeg', 'J_Bip_R_UpperLeg'
+    share = np.interp(place[:, 0], [0, .5, 1], STILL[0]) * np.interp(place[:, 1], [0, .45, 1], STILL[1])
+    thigh = np.where((place[:, 2] < 0)[:, None], who.bone(names[0]), who.bone(names[1]))
+    return who.bone('J_Bip_C_Hips') * (1 - share)[:, None] + thigh * share[:, None]
+
+
+def turned_in(who, name, role, p, t, n, w, thick):
+    """The coat's edges turned in: a strip as thick as the edge all along them, and one that runs back under the cloth."""
+    parts = []
+    for walk in loops(t):
+        q, up = p[walk], n[walk]
+        along = np.roll(q, -1, 0) - np.roll(q, 1, 0)
+        inside = pieces.unit(np.cross(up, along))
+        for _ in range(2):
+            inside = pieces.unit(np.roll(inside, 1, 0) + 2 * inside + np.roll(inside, -1, 0))
+        low, back = q - up * thick, q + inside * EDGE - up * thick * TURNED
+        m = len(walk)
+        rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .5 * up), pieces.unit(-inside - .7 * up), -up])
+        tri = pieces.outward(rows, pieces.net(3, m, True), np.where((np.arange(3 * m) < 2 * m)[:, None], lean, 0))
+        parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.02, .02, .02], m)))
+    return pieces.joined(name, parts)
+
+
+def collar(who, form, name, own, under):
+    """The collar and the lapels in one strip along the coat's edge, from the end of one lapel round the neck to the other's: it stands behind the neck and
+    falls over the shoulders, and lies on the chest in front, with a notch between the two."""
+    k, pod = own['kroj'], pieces.Pod(under)
+    stand, wide, lapel = (k[x] / 1000 for x in ('stojka_tyl_mm', 'kolnierz_mm', 'wyloga_mm'))
+    foot = form.belt + k['od_paska_mm'] / 1000
+    line = edge_line(pod, form, foot)
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+    neck = form.at['Neck']
+    # stations: closer at the notch
+    corner = s[np.argmax(line[:, 1] - 9 * (line[:, 2] > neck[2] - .03))]  # where the front edge turns into the neckline
+    half = s[-1] / 2
+    notch = corner + .012
+    at = np.concatenate([np.linspace(0, notch - .012, 11), [notch, notch + .012], np.linspace(notch + .035, half, 9)])
+    u = np.concatenate([at, s[-1] - at[-2::-1]])
+    a = np.minimum(u, s[-1] - u)
+    q = np.stack([np.interp(u, s, line[:, i]) for i in range(3)], 1)
+    q = pieces.evened_rows(q, 1)
+    behind = ss(notch, half * .92, a)
+    width = np.where(a < notch - .001, lapel * np.interp(a / notch, [0, .12, .8, .96, 1], [.02, .22, 1, .93, .55]), np.interp(a, [notch, notch + .012, half], [.45 * wide, .92 * wide, wide]))
+    along = pieces.unit(np.gradient(q, axis=0))
+    up = pieces.evened_rows(pod.under(q)[1], 3)
+    away = pieces.unit(np.cross(along, up))
+    centre = np.array([0, 0, neck[2]])
+    sign = np.sign((away * ((q - centre) * [1, 0, 1])).sum(1))
+    away *= sign[:, None]
+    rows, lift = [], []
+    fold = q + np.array([0, 1.0, 0]) * (stand * behind)[:, None] + away * (.004 * behind)[:, None]
+    rows.append(q - up * .002 - away * .004)
+    rows.append(fold)
+    for v in (.12, .4, .7, 1.0):
+        far = q + away * (width * v)[:, None]
+        place, nn, _ = pod.under(far)
+        nn = pieces.unit(pieces.evened_rows(nn, 3))
+        flat = place + nn * (.0065 + .005 * np.sin(np.pi * min(v, .9)))
+        drop = (1 - v) ** 1.5 * (1 - .1 * v)
+        rows.append(flat + np.array([0, 1.0, 0]) * (stand * behind * drop)[:, None] + away * (.006 * behind * (1 - v))[:, None])
+    place, nn, _ = pod.under(rows[-1])
+    rows.append(place + nn * .0015 - away * .003)
+    for i in range(2, len(rows) - 1):
+        rows[i] = pieces.evened_rows(rows[i], 1) if i < 5 else rows[i]
+    p, m, cols = np.concatenate(rows), len(rows), len(q)
+    t = pieces.net(m, cols)
+    look = np.concatenate([np.zeros((2 * cols, 3)), np.tile(up, (m - 2, 1))])
+    t = pieces.outward(p, t, look)
+    full = np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1) > 1e-9
+    t = t[full]
+    _, _, w = pod.under(np.concatenate([q] * 2 + rows[2:]))
+    edge = np.concatenate([np.full(cols, .02), np.full(cols, .02), *(np.minimum(width * (1 - v), .05) for v in (.12, .4, .7, 1.0)), np.zeros(cols)])
+    return Element(name, own['rola'], p, placed(p, t), w, t, edge)
+
+
+def edge_line(pod, form, foot):
+    """The coat's front edges and neckline above the height `foot` as one line from his left lapel round the neck to the right one."""
+    t = np.unique(np.round(pod.p, 5), axis=0, return_inverse=True)[1].ravel()[pod.t]
+    p = np.zeros((t.max() + 1, 3))
+    p[t.ravel()] = pod.p[pod.t.ravel()]
+    walk = max(loops(t), key=lambda r: len(r) if np.abs(p[r, 0]).max() < abs(form.at['LowerArm'][0]) * .8 else 0)
+    q = p[walk]
+    on = q[:, 1] >= foot
+    first = next(i for i in range(len(q)) if on[i] and not on[i - 1])
+    q, on = np.roll(q, -first, 0), np.roll(on, -first)
+    q = q[:np.argmin(on)] if not on.all() else q
+    return q if q[0, 0] < 0 else q[::-1]

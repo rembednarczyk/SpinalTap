@@ -191,10 +191,10 @@ def hung(who, sewn, places, material):
     return entry, nodes, weights
 
 
-def eight(elements, loose, bones, weights):
+def eight(elements, loose, bones, weights, joints=12):
     """The rows of `garmentbuild.added` for eight bones a point: `bones`, `weights`: the four each point has without the chains. The new bones stand behind
-    the skeleton's own, the copies in the first four, the joints in the others."""
-    old, copies = elements[0].w.shape[1], next(iter(loose.values()))[1].shape[1] - 12
+    the skeleton's own, the copies in the first four, the `joints` in the others."""
+    old, copies = elements[0].w.shape[1], next(iter(loose.values()))[1].shape[1] - joints
     more, heavy, at = np.zeros_like(bones), np.zeros_like(weights), 0
     for e in elements:
         if id(e) in loose:
