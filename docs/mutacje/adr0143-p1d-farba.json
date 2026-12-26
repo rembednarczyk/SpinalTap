@@ -1709,6 +1709,26 @@
    ]
   },
   {
+   "nazwa": "wzory grubsze od pędzla w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "soft: 1.5,",
+   "zamiana": "soft: 0.75,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wzory grubsze od pędzla w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "soft: 1.5,",
+   "zamiana": "soft: 4.5,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
    "nazwa": "jasność ściany oddana w dół",
    "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "even: 1.09,",

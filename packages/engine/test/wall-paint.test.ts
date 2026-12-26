@@ -61,13 +61,15 @@ describe("the patterns", () => {
 /** `wallPaint` on a wall facing along z, the patterns by their place in the tile, and where it looked. */
 const wall = (pattern: (u: number, v: number, k: number) => readonly [number, number], p: readonly number[] = [3, 5, 0], n: readonly number[] = [0, 0, 1], seed = SEED) => {
   const seen: number[][] = [];
-  const texture2D = (_: Value, uv: Value): Value => {
+  const soft = new Set<Value | undefined>();
+  const texture2D = (_: Value, uv: Value, softer?: Value): Value => {
     seen.push([...(uv as number[])]);
+    soft.add(softer);
     return [...pattern((uv as number[])[0]!, (uv as number[])[1]!, seen.length - 1), 0, 1];
   };
   const program = glslProgram(WALL_PAINT_GLSL, [PAINTED, "FACADE"], { texture2D, fwidth: () => [0, 0] });
   const { value, out } = program.call("wallPaint", [[0.5, 0.4, 0.3], [...wallMeta(3.2, 3, 1, seed)], [...n], [...p]], { [PAINT_SAMPLER]: 7, brushEdge: 0 });
-  return { albedo: value as number[], edge: out["brushEdge"] as number, seen };
+  return { albedo: value as number[], edge: out["brushEdge"] as number, seen, soft: [...soft] };
 };
 
 describe("a wall's paint", () => {
@@ -83,7 +85,7 @@ describe("a wall's paint", () => {
     expect(of(0.5, 0.76)[0]).toBeGreaterThan(paint(0, 0.505));
     expect(WALL_PAINT).toEqual({
       patch: { size: 11, from: 0.8, more: 0.4 }, streak: { size: [1.9, 17], from: 0.52, to: 0.8, tint: [0.5, 0.46, 0.58] }, even: 1.09,
-      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, line: 0.35, setts: [1, 2.5],
+      brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 }, light: { step: 0.9, up: 2.2, along: 2 }, soft: 1.5, line: 0.35, setts: [1, 2.5],
     });
   });
 
@@ -99,6 +101,10 @@ describe("a wall's paint", () => {
       sum += (0.2126 * r) / 0.5 + (0.7152 * g) / 0.4 + (0.0722 * b) / 0.3;
     }
     expect(Math.abs(sum / 1600 - 1)).toBeLessThan(0.03);
+  });
+
+  it("is not finer than the brush: every pattern is read from a coarser mipmap", () => {
+    expect(wall(() => [0.5, 0.5]).soft).toEqual([1.5]);
   });
 
   it("lies fixed on the wall whichever way it faces, metres along and up it, another on the next house", () => {
@@ -123,7 +129,7 @@ describe("a wall's paint", () => {
     // A wall of a place of remembrance bears its mark (32) over the roofs' style, and is a wall.
     const place = [META[0], META[1] + 32];
     expect(steep(place)).not.toEqual(bare(place));
-    expect(wall(() => [1, 1], [3, 5, 0], [0, 1, 0])).toEqual({ albedo: [0.5, 0.4, 0.3], edge: 0, seen: [] });
+    expect(wall(() => [1, 1], [3, 5, 0], [0, 1, 0])).toEqual({ albedo: [0.5, 0.4, 0.3], edge: 0, seen: [], soft: [] });
     const roof = (defines: readonly string[]) => toonPixel({ defines: ["FACADE", ...defines], with: { vNormal: [0, 1, 0], vUV2: roofMeta(SEED) }, pattern: () => [1, 1] });
     expect(roof([PAINTED])).toEqual(roof([]));
   });

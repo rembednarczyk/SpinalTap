@@ -27,6 +27,8 @@ export const WALL_PAINT = {
   brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
   /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
   light: { step: 0.9, up: 2.2, along: 2 },
+  /** How many times finer than the brush the patterns may be, in steps of their mipmaps: what is finer would only glitter as the street goes by. */
+  soft: 1.5,
   /** A line of a surface's own drawing (a joint) is one to the brush from this strength on. */
   line: 0.35,
   /** Pixels a sett has to be deep to be drawn: from, and from which it is all there. */
@@ -61,9 +63,9 @@ vec3 wallPaint(vec3 albedo, vec2 meta, vec3 n, vec3 p) {
   vec2 q = vec2(dot(p.xz, normalize(vec2(-n.z, n.x) + vec2(0.00001, 0.0))), p.y);
   // Neighbours have other patches.
   float house = floor(fract(meta.y) * 256.0) * 0.137;
-  float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house).r;
-  float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house).r;
-  brushEdge = (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}).g - 0.5) * ${f(W.brush.reach[0])} + (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3).g - 0.5) * ${f(W.brush.reach[1])};
+  float patch1 = texture2D(${PAINT_SAMPLER}, q / ${f(W.patch.size)} + house, ${f(W.soft)}).r;
+  float streak = texture2D(${PAINT_SAMPLER}, q / vec2(${W.streak.size.map(f).join(", ")}) + house, ${f(W.soft)}).r;
+  brushEdge = (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[0])}, ${f(W.soft)}).g - 0.5) * ${f(W.brush.reach[0])} + (texture2D(${PAINT_SAMPLER}, q / ${f(W.brush.size[1])} + 0.3, ${f(W.soft)}).g - 0.5) * ${f(W.brush.reach[1])};
   vec3 k = (${f(W.patch.from)} + ${f(W.patch.more)} * patch1) * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak));
   return albedo * ${f(W.even)} * pow(k, vec3(${f(Number((1 / FILM.gamma).toFixed(6)))}));
 }
