@@ -34,7 +34,7 @@ const ARM_X = 1.3;
 /** The pole's lamp: warm white under its hood, a pool on the pavement. */
 const POLE_LIGHT = { color: "#ffd9a8", size: 2.2, pool: true } as const;
 
-const CABLE = hexColor("#141519");
+export const POLE_CABLE = hexColor("#141519");
 
 interface Segment {
   readonly ax: number;
@@ -189,6 +189,6 @@ export const bakePoles = (sink: MeshSink, props: CityProps, model: KitModel, pol
   for (const p of poles) addPropToSink(sink, props, model, poleXform(p));
   for (const [a, b] of polePairs(poles)) {
     const span = Math.hypot(b.x - a.x, b.z - a.z);
-    for (const [p, q] of poleCables(a, b)) cable(sink, p, q, 0.25 + 0.03 * span, CABLE, 0.035);
+    for (const [p, q] of poleCables(a, b)) cable(sink, p, q, 0.25 + 0.03 * span, POLE_CABLE, 0.035);
   }
 };

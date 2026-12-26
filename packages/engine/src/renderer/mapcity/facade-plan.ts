@@ -1,6 +1,6 @@
 import { prng } from "../city-kit-data";
 import { DRESS_FLAG, type MeshSink, type Rgba, hexColor } from "../mesh-sink";
-import { type FacadeFrame, PLINTH_BAND, type Palette, type Wall, type WorldDoorway, frameWallMeta, hiddenWall, plinthBand, frameRoofMeta, trimBands, trimMeta } from "./facade-frame";
+import { type FacadeFrame, PLINTH_BAND, type Palette, type Wall, type WorldDoorway, frameWallMeta, hiddenWall, plinthBand, frameRoofMeta, plainMeta, trimBands, trimMeta } from "./facade-frame";
 import { planBrackets } from "./bracket-plan";
 import { planCanopy } from "./canopy-plan";
 import { DOWN, band, slab, wallQuad } from "./facade-parts";
@@ -38,7 +38,7 @@ const parapet = (sink: MeshSink, f: FacadeFrame, from: number, colors: { wall: R
     const b = inner[(i + 1) % inner.length] as P2;
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     // Facing into the roof: the inward normal.
-    wallQuad(sink, a, b, { x: -(b.z - a.z) / len, z: (b.x - a.x) / len }, from, f.top, f.b.base, colors.wall, meta);
+    wallQuad(sink, a, b, { x: -(b.z - a.z) / len, z: (b.x - a.x) / len }, from, f.top, f.b.base, colors.wall, plainMeta(f.style.seed));
   }
   band(sink, inner, 0.3, f.top - 0.02, f.top + 0.12, colors.trim, meta, f.b.base);
   slab(sink, inner, from, colors.roof, frameRoofMeta(f));
@@ -122,7 +122,7 @@ export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba, r
 const atticFaces = (sink: MeshSink, f: FacadeFrame, color: Rgba): void => {
   for (const w of f.walls) {
     if (hiddenWall(f, w)) continue;
-    wallQuad(sink, w.a, w.b, { x: w.nx, z: w.nz }, f.eave, f.top, f.b.base, color, trimMeta(f.style.seed));
+    wallQuad(sink, w.a, w.b, { x: w.nx, z: w.nz }, f.eave, f.top, f.b.base, color, plainMeta(f.style.seed));
   }
 };
 

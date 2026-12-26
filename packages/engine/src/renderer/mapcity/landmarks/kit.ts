@@ -1,5 +1,5 @@
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../../mesh-sink";
-import { type FacadeFrame, type Wall, hiddenWall, trimMeta } from "../facade-frame";
+import { type FacadeFrame, type Wall, hiddenWall, plainMeta, trimMeta } from "../facade-frame";
 import { band } from "../facade-parts";
 import { doorwaysOn } from "../facade-plan";
 import { type P2, centroid, offsetRing } from "../polygon";
@@ -293,7 +293,7 @@ export const helmet = (sink: MeshSink, f: FacadeFrame, h: HelmProfile, roof: num
   const meta = trimMeta(f.style.seed);
   const at = { x: base.c.x, y: f.top, z: base.c.z };
   const p = helmProfile(h, base.r, roof);
-  revolve(sink, at, near ? p.shell : [p.shell[0] as [number, number], p.shell[p.shell.length - 1] as [number, number]], 8, base.phase, color, meta);
+  revolve(sink, at, near ? p.shell : [p.shell[0] as [number, number], p.shell[p.shell.length - 1] as [number, number]], 8, base.phase, color, plainMeta(f.style.seed));
   revolve(sink, at, p.lantern, 8, base.phase, trim, meta);
   if (near) {
     const lr = (p.lantern[0] as [number, number])[0];
@@ -308,7 +308,7 @@ export const helmet = (sink: MeshSink, f: FacadeFrame, h: HelmProfile, roof: num
       quadUv(sink, [q(-w, y0), q(w, y0), q(w, y1), q(-w, y1)], n, solid(SWATCH.opening), [[0, 0], [1, 0], [1, 1], [0, 1]], meta);
     }
   }
-  revolve(sink, at, near ? p.onion : [p.onion[0] as [number, number], p.onion[3] as [number, number], p.onion[5] as [number, number]], 8, base.phase, color, meta);
+  revolve(sink, at, near ? p.onion : [p.onion[0] as [number, number], p.onion[3] as [number, number], p.onion[5] as [number, number]], 8, base.phase, color, plainMeta(f.style.seed));
   revolve(sink, at, p.spire, near ? 6 : 4, base.phase, color, meta);
   if (near) revolve(sink, at, p.ball, 6, base.phase, color, meta);
   return base;

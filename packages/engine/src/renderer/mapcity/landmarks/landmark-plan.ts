@@ -1,6 +1,6 @@
 import { groundY } from "@seki/sim";
 import type { MeshSink, Rgba } from "../../mesh-sink";
-import { type FacadeFrame, type Wall, trimMeta } from "../facade-frame";
+import { type FacadeFrame, type Wall, plainMeta, trimMeta } from "../facade-frame";
 import { band } from "../facade-parts";
 import { doorwaysOn, walls } from "../facade-plan";
 import { WINDOW_STYLE } from "../facade-style";
@@ -162,7 +162,7 @@ const faces = (sink: MeshSink, f: LandmarkFrame, part: PartRecipe): void => {
     clockFace(sink, old, old.length / 2, c.y, c.r, solid("#efe6cf"), solid("#1b1d22"), meta);
   }
   // The upper zone clad in copper over the string course (Nowy Ratusz's tower).
-  if (t.split && t.upper) for (const w of shownWalls(f)) panel(sink, w, 0, w.length, f.b.foot + t.split + 0.08, f.top - 0.5, 0.012, solid(SWATCH[t.upper]), meta);
+  if (t.split && t.upper) for (const w of shownWalls(f)) panel(sink, w, 0, w.length, f.b.foot + t.split + 0.08, f.top - 0.5, 0.012, solid(SWATCH[t.upper]), plainMeta(f.style.seed));
   if (t.split) band(sink, f.b.ring, 0.12, f.b.foot + t.split - 0.12, f.b.foot + t.split + 0.1, solid(SWATCH.plasterTrim), meta, f.b.base);
   if (t.gallery && neon) gallery(sink, f, neon, solid(SWATCH.plasterTrim), solid(SWATCH.opening));
   if (!t.openings) return;

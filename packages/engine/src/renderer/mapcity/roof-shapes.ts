@@ -1,5 +1,5 @@
 import type { MeshSink, Rgba, Vec } from "../mesh-sink";
-import { type FacadeFrame, frameRoofMeta, trimMeta } from "./facade-frame";
+import { type FacadeFrame, frameRoofMeta, plainMeta, trimMeta } from "./facade-frame";
 import { DOWN } from "./facade-parts";
 import { type P2, centroid, obbLocal, offsetRing, triangulate } from "./polygon";
 import { lathe } from "./roof-plan";
@@ -146,7 +146,7 @@ const bends = (planes: readonly Plane[], a: P2, b: P2): number[] => {
 
 /** Walls from the eaves up to the roof where it stands over them (the gables); low slivers under the eaves are left out. */
 const gables = (sink: MeshSink, f: FacadeFrame, planes: readonly Plane[], y0: number, color: Rgba): void => {
-  const meta = trimMeta(f.style.seed);
+  const meta = plainMeta(f.style.seed);
   for (const w of f.walls) {
     const ts = bends(planes, w.a, w.b);
     const at = (t: number): P2 => ({ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t });
