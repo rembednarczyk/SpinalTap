@@ -135,6 +135,7 @@ export class SheetChains {
   /** 0 the still sheet, 1 the moving one. */
   private share = 0;
   private near = false;
+  private readonly lag: number;
 
   private constructor(
     private readonly root: TransformNode,
@@ -147,6 +148,7 @@ export class SheetChains {
     this.hold = spec.hold.flat().map((parts) => parts.map((p) => ({ bone: bone(p.bone), share: p.share, at: p.at })));
     const legs = spec.legs.map((l) => [bone(l.bone), bone(l.over)] as const);
     this.joints = spec.joints.map((chain) => chain.map((n) => named.get(n)!));
+    this.lag = spec.loose?.turn ?? TURN_LAG;
     this.net = new SheetNet(spec, legs, this.skeleton.size);
     this.rest = Float64Array.from(spec.rest.flat(2));
     this.still = new Float64Array(this.rest.length);
@@ -207,7 +209,7 @@ export class SheetChains {
   private goOn(dt: number): void {
     this.since.add(dt, this.scratch);
     this.net.back();
-    this.advance(this.since.seconds, TURN_LAG);
+    this.advance(this.since.seconds, this.lag);
     if (this.since.seconds < GATHER) return;
     this.net.stay();
     this.stay(this.since.seconds);

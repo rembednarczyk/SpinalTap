@@ -91,6 +91,8 @@ interface Thread {
 
 const dist = (p: ArrayLike<number>, a: number, b: number): number => length(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
 
+const dist3 = (p: ArrayLike<number>, q: ArrayLike<number>, i: number): number => length(p[i]! - q[i]!, p[i + 1]! - q[i + 1]!, p[i + 2]! - q[i + 2]!);
+
 export class SheetNet {
   readonly chains: number;
   readonly rows: number;
@@ -107,12 +109,14 @@ export class SheetNet {
   private readonly stayed: Float64Array;
   /** Seconds the last step took: in slowed time the points go on at their speed, not by the same way. */
   private took = STEP;
+  private readonly drag: number;
+  private readonly air: number;
   /** `SOFT` for the step that runs. */
   private soft = SOFT;
 
   /** `legBones`: the numbers of each leg's bone, and of the one it hangs on, in the `Way`. */
   constructor(
-    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold">,
+    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold" | "loose">,
     legBones: readonly (readonly [own: number, over: number])[],
     bones: number,
   ) {
@@ -124,6 +128,8 @@ export class SheetNet {
     this.stayed = new Float64Array(this.rest.length * 2 + 1);
     this.legs = new SheetLegs(spec, legBones, bones);
     this.skin = new SheetSkin(spec);
+    this.drag = spec.loose?.drag ?? DRAG;
+    this.air = spec.loose?.air ?? 0;
     this.along = new Float64Array(this.chains * this.rows);
     const at = (c: number, r: number): number => (c * this.rows + r) * 3;
     const thread = (a: number, b: number, fold = spec.fold): void => {
@@ -139,7 +145,9 @@ export class SheetNet {
         thread(at(c, r + 1), at(c + 1, r));
       }
     // Over one point to the next: the cloth folds no tighter along the chain either, nor over its belt.
-    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2), DOWN);
+    for (let c = 0; c < this.chains; c++) for (let r = 0; r + 2 < this.rows; r++) thread(at(c, r), at(c, r + 2), spec.loose?.down[r] ?? DOWN);
+    // A free edge would roll up: over one chain to the next the cloth folds no tighter than it is stiff.
+    if (spec.loose) for (let c = 0; c + 2 < this.chains; c++) for (let r = HELD; r < this.rows; r++) thread(at(c, r), at(c + 2, r), spec.loose.across);
   }
 
   /** Lays the points where the still sheet has them, at rest. */
@@ -194,9 +202,10 @@ export class SheetNet {
       if (s > 1) was.set(bones);
       else way.at(0, dt, was, points, side);
       if (behind > 0) this.lag(turn, behind / steps);
-      const keep = (Math.exp(-DRAG * h) * h) / this.took;
+      const keep = (Math.exp(-this.drag * h) * h) / this.took;
       this.took = h;
       this.soft = (SOFT * h) / STEP;
+      if (this.air > 0) this.slowed(h);
       for (let i = 0; i < points.length; i++) {
         const x = points[i]!;
         points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
@@ -212,6 +221,15 @@ export class SheetNet {
         for (let l = 0; l < legs.count; l++) this.clear(l);
       }
       this.keepLength();
+    }
+  }
+
+  /** Still air takes the more of a point's speed the faster it goes; `h`: seconds of the step to come. */
+  private slowed(h: number): void {
+    const { points, before } = this;
+    for (let i = 0; i < points.length; i += 3) {
+      const took = 1 - Math.exp((-this.air * dist3(points, before, i) * h) / this.took);
+      for (let k = 0; k < 3; k++) before[i + k]! += (points[i + k]! - before[i + k]!) * took;
     }
   }
 

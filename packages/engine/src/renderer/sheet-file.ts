@@ -25,6 +25,18 @@ export interface SheetLeg extends SheetCone {
   readonly bent: SheetCone;
 }
 
+/** How a sheet that hangs from the belt all round moves: a coat's flap (`coatchains.py`). */
+export interface SheetLoose {
+  /** The share of the figure's own turn the sheet stays behind: 1 as cloth in still air. */
+  readonly turn: number;
+  /** Speed lost in a second (1/s), and how much more for each m/s: still air takes a flap that is thrown up, not one that sways. */
+  readonly drag: number;
+  readonly air: number;
+  /** How near a point comes to the one two below it, row by row from the belt, and to the one two chains on: shares of their distance at rest. */
+  readonly down: readonly number[];
+  readonly across: number;
+}
+
 export interface SheetSpec {
   /** Node names, chain by chain, from the belt to the last joint; neither the point over the belt nor the hem's has a node. */
   readonly joints: readonly (readonly string[])[];
@@ -43,6 +55,8 @@ export interface SheetSpec {
   readonly grip: number;
   /** How near two neighbours come at most, a share of their distance at rest: the cloth folds no tighter. */
   readonly fold: number;
+  /** A sheet that hangs free, as a coat's flap (an apron leaves them out): */
+  readonly loose?: SheetLoose;
 }
 
 type Json = Record<string, unknown>;
@@ -69,6 +83,11 @@ const rowsOf =
 /** Points of a chain the figure holds: the one over the belt and the one at it. */
 export const HELD = 2;
 
+const isLoose = (v: unknown): v is SheetLoose => {
+  const l = v as SheetLoose;
+  return !!l && [l.turn, l.drag, l.air, l.across].every(Number.isFinite) && listOf(l.down, (x): x is number => Number.isFinite(x));
+};
+
 const isSheet = (v: unknown): v is SheetSpec => {
   const s = v as SheetSpec;
   const rows = s?.rest?.[0]?.length ?? 0;
@@ -81,7 +100,8 @@ const isSheet = (v: unknown): v is SheetSpec => {
     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
     listOf(s.legs, isLeg) &&
     listOf(s.copies, (c): c is [string, string] => Array.isArray(c) && c.length === 2 && c.every(isText)) &&
-    [s.room, s.grip, s.fold].every(Number.isFinite)
+    [s.room, s.grip, s.fold].every(Number.isFinite) &&
+    (s.loose === undefined || isLoose(s.loose))
   );
 };
 
