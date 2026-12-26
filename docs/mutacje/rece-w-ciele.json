@@ -607,8 +607,8 @@
   {
    "nazwa": "ROOM.fore 0,03",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
-   "zamiana": "fore: 0.03, hand: 0.014, legs: 0.003, walk: 0.005",
+   "tekst": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.03, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005",
    "testy": [
     "packages/engine/test/arm-close.test.ts"
    ]
@@ -616,8 +616,8 @@
   {
    "nazwa": "ROOM.legs 0,03",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
-   "zamiana": "fore: 0.003, hand: 0.014, legs: 0.03, walk: 0.005",
+   "tekst": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.03, walk: 0.005",
    "testy": [
     "packages/engine/test/arm-close.test.ts"
    ]
@@ -625,8 +625,8 @@
   {
    "nazwa": "ROOM.walk 0,03",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
-   "zamiana": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.03",
+   "tekst": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.03",
    "testy": [
     "packages/engine/test/arm-close.test.ts"
    ]
@@ -634,8 +634,8 @@
   {
    "nazwa": "ROOM.walk 0",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
-   "zamiana": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0",
+   "tekst": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0",
    "testy": [
     "packages/engine/test/arm-body.test.ts"
    ]
@@ -657,57 +657,6 @@
    "zamiana": "hand: 0.01, fore: 0.08",
    "testy": [
     "packages/engine/test/arm-poses.test.ts"
-   ]
-  },
-  {
-   "nazwa": "MOST_TURN 0,1",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[0.5, 6, 3];",
-   "zamiana": "[0.1, 6, 3];",
-   "testy": [
-    "packages/engine/test/arm-poses.test.ts",
-    "packages/engine/test/arm-flung.test.ts"
-   ]
-  },
-  {
-   "nazwa": "FASTEST 3",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[0.5, 6, 3];",
-   "zamiana": "[0.5, 3, 3];",
-   "testy": [
-    "packages/engine/test/arm-poses.test.ts",
-    "packages/engine/test/arm-flung.test.ts"
-   ]
-  },
-  {
-   "nazwa": "FASTEST 60",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[0.5, 6, 3];",
-   "zamiana": "[0.5, 60, 3];",
-   "testy": [
-    "packages/engine/test/arm-poses.test.ts",
-    "packages/engine/test/arm-flung.test.ts",
-    "packages/engine/test/arm-load.test.ts"
-   ]
-  },
-  {
-   "nazwa": "FASTEST_MOVING 1",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[0.5, 6, 3];",
-   "zamiana": "[0.5, 6, 1];",
-   "testy": [
-    "packages/engine/test/arm-close.test.ts",
-    "packages/engine/test/arm-poses.test.ts",
-    "packages/engine/test/arm-flung.test.ts"
-   ]
-  },
-  {
-   "nazwa": "FASTEST_MOVING 9",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[0.5, 6, 3];",
-   "zamiana": "[0.5, 6, 9];",
-   "testy": [
-    "packages/engine/test/arm-close.test.ts"
    ]
   },
   {
@@ -933,6 +882,535 @@
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-room.test.ts",
     "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "MOST_TURN 0,1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "MOST_TURN = 0.5;",
+   "zamiana": "MOST_TURN = 0.1;",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FASTEST 0,5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[1.5, 3];",
+   "zamiana": "[0.5, 3];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FASTEST 6",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[1.5, 3];",
+   "zamiana": "[6, 3];",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SHARE 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[1.5, 3];",
+   "zamiana": "[1.5, 0];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SHARE 20",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[1.5, 3];",
+   "zamiana": "[1.5, 20];",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HUNG 1,3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const HUNG = 4;",
+   "zamiana": "const HUNG = 1.3;",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HUNG 12",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const HUNG = 4;",
+   "zamiana": "const HUNG = 12;",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SETTLES 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "SETTLES = 3;",
+   "zamiana": "SETTLES = 1;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-body.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SETTLES 30",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "SETTLES = 3;",
+   "zamiana": "SETTLES = 30;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-body.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FLARE 0,6",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const FLARE = 2;",
+   "zamiana": "const FLARE = 0.6;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FLARE 60",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const FLARE = 2;",
+   "zamiana": "const FLARE = 60;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.hurt 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hurt: 0.002,",
+   "zamiana": "hurt: 0,",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.hurt 0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hurt: 0.002,",
+   "zamiana": "hurt: 0.03,",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.least 0,15",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.15, most: 0.24, up: 0.6, down: 0.15 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.least 0,02",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.02, most: 0.24, up: 0.6, down: 0.15 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.most 0,1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.1, up: 0.6, down: 0.15 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.most 0,7",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.7, up: 0.6, down: 0.15 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.up 0,1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.1, down: 0.15 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.up 6",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 6, down: 0.15 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.down 0,01",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.01 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIFT.down 5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 5 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SLIDE 0,1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "SLIDE = 1;",
+   "zamiana": "SLIDE = 0.1;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "SLIDE 20",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "SLIDE = 1;",
+   "zamiana": "SLIDE = 20;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LOWER 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[LOWER, UPWARD] = [2, 0.6]",
+   "zamiana": "[LOWER, UPWARD] = [0, 0.6]",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "UPWARD 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[LOWER, UPWARD] = [2, 0.6]",
+   "zamiana": "[LOWER, UPWARD] = [2, 0]",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na spodniach jak na spódnicy",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "? -HAND_THICK : 0;",
+   "zamiana": "? 0 : 0;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłoń na spódnicy jak na spodniach",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "? -HAND_THICK : 0;",
+   "zamiana": "? -HAND_THICK : -HAND_THICK;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LAP 0,3",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[0.6, 0.9];",
+   "zamiana": "[0.3, 0.9];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LAP 1,2",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[0.6, 0.9];",
+   "zamiana": "[1.2, 0.9];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEES 0,4",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[0.6, 0.9];",
+   "zamiana": "[0.6, 0.4];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNEES 1,8",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[0.6, 0.9];",
+   "zamiana": "[0.6, 1.8];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "NEAR 0,5",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[0.1, 0.97];",
+   "zamiana": "[0.5, 0.97];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "STRETCH 0,7",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[0.1, 0.97];",
+   "zamiana": "[0.1, 0.7];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "IN -0,6",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[IN, DIP] = [0.2, 0.15]",
+   "zamiana": "[IN, DIP] = [-0.6, 0.15]",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DIP 0,8",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "[IN, DIP] = [0.2, 0.15]",
+   "zamiana": "[IN, DIP] = [0.2, 0.8]",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ASIDE 0,08",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "ASIDE = 0.02;",
+   "zamiana": "ASIDE = 0.08;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łokieć w spodniach jak przy spódnicy",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "< 0.5 ? 2 : 0.6;",
+   "zamiana": "< 0.5 ? 0.6 : 0.6;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łokieć przy spódnicy jak w spodniach",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "< 0.5 ? 2 : 0.6;",
+   "zamiana": "< 0.5 ? 2 : 2;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HALF_BENT 0,1",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "HALF_BENT = 0.5;",
+   "zamiana": "HALF_BENT = 0.1;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny macha rękami klipu",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "arms: calm.arms, fingers",
+   "zamiana": "arms: f.arms, fingers",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny w spodniach bez oparcia",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "?? 1) < 0.5;",
+   "zamiana": "?? 1) < 0;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranna w spódnicy też się opiera",
+   "plik": "packages/engine/src/renderer/clips/body-pose.ts",
+   "tekst": "?? 1) < 0.5;",
+   "zamiana": "?? 1) < 9;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dłonie nie leżą na udach",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "if (seat > 0) restHands",
+   "zamiana": "if (seat > 9) restHands",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "z uda schodzą jak od ucha",
+   "plik": "packages/engine/src/renderer/character-activities.ts",
+   "tekst": "isSeated(down.activity) ? ACTIVITY_BLEND_SECONDS",
+   "zamiana": "isSeated(down.activity) ? ARMS_DOWN_SECONDS",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szew palenia, over 0,1",
+   "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "tekst": "{ over: 0.8, to: 0.4 }",
+   "zamiana": "{ over: 0.1, to: 0.4 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szew palenia, to 0",
+   "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "tekst": "{ over: 0.8, to: 0.4 }",
+   "zamiana": "{ over: 0.8, to: 0 }",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "skrzynka od prostych pleców",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "reach.shoulderR).addInPlaceFromFloats(0, -down, ahead)",
+   "zamiana": "reach.shoulderR).addInPlaceFromFloats(0, 0, 0)",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ręce do skrzynki od prostych pleców",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "reach.shoulderR).add(new Vector3(0, -down, ahead))",
+   "zamiana": "reach.shoulderR).add(new Vector3(0, 0, 0))",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa do magazynka na zewnątrz",
+   "plik": "packages/engine/src/renderer/character-poses.ts",
+   "tekst": "outBy(0, -0.5)",
+   "zamiana": "outBy(0, 0.5)",
+   "testy": [
+    "packages/engine/test/arm-signs.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa pod pistoletem na zewnątrz",
+   "plik": "packages/engine/src/renderer/character-poses.ts",
+   "tekst": "outBy(0, -0.42)",
+   "zamiana": "outBy(0, 0.42)",
+   "testy": [
+    "packages/engine/test/arm-signs.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa do ciała przy ciosie",
+   "plik": "packages/engine/src/renderer/melee-poses.ts",
+   "tekst": "outBy(0, 0.35)",
+   "zamiana": "outBy(0, -0.35)",
+   "testy": [
+    "packages/engine/test/arm-signs.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śmierć, lewa do ciała",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "outBy(0, 0.9 * ease)",
+   "zamiana": "outBy(0, -0.9 * ease)",
+   "testy": [
+    "packages/engine/test/arm-signs.test.ts"
+   ]
+  },
+  {
+   "nazwa": "śmierć, prawa do ciała",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "outBy(1, 0.9 * ease)",
+   "zamiana": "outBy(1, -0.9 * ease)",
+   "testy": [
+    "packages/engine/test/arm-signs.test.ts"
+   ]
+  },
+  {
+   "nazwa": "freeOf bez: cios",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "if (rig.handsBusy || rig.doing?.includes(\"carry_box\") || rig.swing || rig.roll !== null || rig.ladderOut",
+   "zamiana": "if (rig.handsBusy || rig.doing?.includes(\"carry_box\") || rig.roll !== null || rig.ladderOut",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "freeOf bez: przewrót",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "if (rig.handsBusy || rig.doing?.includes(\"carry_box\") || rig.swing || rig.roll !== null || rig.ladderOut",
+   "zamiana": "if (rig.handsBusy || rig.doing?.includes(\"carry_box\") || rig.swing || rig.ladderOut",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "freeOf bez: zejście z drabiny",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "rig.roll !== null || rig.ladderOut ||",
+   "zamiana": "rig.roll !== null ||",
+   "testy": [
+    "packages/engine/test/arm-flung.test.ts"
    ]
   }
  ]
