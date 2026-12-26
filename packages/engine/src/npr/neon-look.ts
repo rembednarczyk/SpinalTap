@@ -34,11 +34,18 @@ export const NEON_LOOK = {
   cold: 0.25,
   /**
    * Every house has one dark, clear colour at night, after the hue of its plaster: `slate` a grey or a cold one, `violet` a
-   * mauve one (red over green by `red`, blue over red by `blue`), `wine` a tan, a red or a brick one. A paint clearer than
+   * mauve one (red over green by `red`, blue over red by `blue`), `wine` a tan, a red or a brick one, `plum` every other cold one
+   * (by its `seed`: two blue houses side by side are no longer one). A paint clearer than
    * `clear` that is none of the last two (an awning, a door) keeps its own. The wall is turned to it by `dark` in the shade
    * and by `lit` in the full light, between these brightnesses; the light makes it brighter and hardly another colour.
    */
-  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, from: 0.1, to: 0.34 },
+  house: { slate: "#2f2e52", violet: "#2c2559", wine: "#502033", plum: "#46284a", seed: 0.5, red: [1.085, 1.13], blue: [0.8, 0.88], clear: [0.35, 0.5], dark: 0.88, lit: 0.5, from: 0.1, to: 0.34 },
+  /**
+   * By a sign: light of these strengths and up is a neon's close by. There the wall is up to `gain` brighter over all of the
+   * above, and its house's colour goes over to the light's by `hue`; `wide` is how much it does so in any light of a neon,
+   * told by how clear its colour is (`clear`: a street lamp's is pale).
+   */
+  glow: { from: 0.22, to: 1, gain: 0.6, hue: 0.42, wide: 0.12, clear: [0.7, 0.95] },
   /** A wall is no lamp: over this brightness it goes on up to `room` more at the most; a wine one has this much of both, and is this much darker all over. */
   knee: { from: 0.13, room: 0.25, wine: 0.55, dim: 0.88 },
   /** The light of the lit sky in the shade, over a wall's own paint, in linear light: the vision has 0.25 of it; a cold paint (green over red, from and from which on wholly) has more. */
@@ -46,7 +53,7 @@ export const NEON_LOOK = {
   /** The dusk brings a pastel wall down to a mid tone; the neons light it as much brighter than that as this power of it, or a pale front would blaze. */
   pastel: 0.7,
   /** The stucco at night over the wall in the shade and in the full light: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
-  trim: [1.45, 1.22],
+  trim: [1.45, 1.4],
   frame: 0.13,
   /** The light of a wall's own shop fronts goes up to the third floor, so many metres over the ground floor, and this strong. */
   spill: { reach: 9, gain: 1.8 },
@@ -110,9 +117,8 @@ float neonStep(float light, float from, float px) {
   return smoothstep(from - w, from + w, light);
 }
 
-/** A wall's colour with the neons' light on it; paint = the wall's own, not dimmed by the dusk, known = \`neonKnown\` by night. */
-vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
-  vec4 l = neonAround(p + n * ${f(L.off)});
+/** A wall's colour with the neons' light \`l\` on it; paint = the wall's own, not dimmed by the dusk, known = \`neonKnown\` by night. */
+vec3 neonWall(vec3 color, vec3 paint, vec4 l, float known) {
   float light = l.a * ${f(L.fall)};
   float px = min(${f(L.soft)} * fwidth(light), 0.5 * light);
 #if defined(PAINTED)
@@ -129,23 +135,33 @@ vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
   return pow(lit, vec3(${f(1 / FILM.gamma)}));
 }
 
-/** A wall at night in the one colour of its house (\`hue\`: its plaster's own), no brighter than a wall is, its stucco lighter. */
-vec3 neonHouse(vec3 color, vec3 hue, float stucco, float night) {
+/** A wall at night in the one colour of its house (\`hue\`: its plaster's own), no brighter than a wall is, its stucco lighter; by a sign in that one's light \`l\`. */
+vec3 neonHouse(vec3 color, vec3 hue, vec4 l, float seed, float stucco, float known, float night) {
   float red = smoothstep(${L.house.red.map(f).join(", ")}, hue.r / max(hue.g, 0.001));
   float blue = smoothstep(${L.house.blue.map(f).join(", ")}, hue.b / max(hue.r, 0.001));
   float wine = red * (1.0 - blue);
   float top = max(hue.r, max(hue.g, hue.b));
   float clear = (top - min(hue.r, min(hue.g, hue.b))) / max(top, 0.001);
   float plaster = max(red, 1.0 - smoothstep(${L.house.clear.map(f).join(", ")}, clear));
-  float l = dot(color, ${EYE});
+  float seen0 = dot(color, ${EYE});
   float knee = ${f(L.knee.from)} * mix(1.0, ${f(L.knee.wine)}, wine);
   float room = ${f(L.knee.room)} * mix(1.0, ${f(L.knee.wine)}, wine);
-  float over = max(l - knee, 0.0);
-  float seen = (l - over + over / (1.0 + over / room)) * mix(1.0, ${f(L.knee.dim)}, wine);
-  vec3 house = mix(${hueOf(L.house.slate)}, mix(${hueOf(L.house.wine)}, ${hueOf(L.house.violet)}, blue), red);
-  float share = mix(${f(L.house.dark)}, ${f(L.house.lit)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, l)) * plaster;
-  seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, l));
-  return mix(color, mix(color / max(l, 0.0001), house, share) * seen, night);
+  float over = max(seen0 - knee, 0.0);
+  float seen = (seen0 - over + over / (1.0 + over / room)) * mix(1.0, ${f(L.knee.dim)}, wine);
+  float plum = step(${f(L.sky.cold[1])}, hue.g / max(hue.r, 0.001)) * step(seed, ${f(L.house.seed)});
+  vec3 house = mix(mix(${hueOf(L.house.slate)}, ${hueOf(L.house.plum)}, plum), mix(${hueOf(L.house.wine)}, ${hueOf(L.house.violet)}, blue), red);
+  float share = mix(${f(L.house.dark)}, ${f(L.house.lit)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0)) * plaster;
+  float bright = max(l.r, max(l.g, l.b));
+  float near = l.a * ${f(L.fall)};
+  float glow = smoothstep(${f(L.glow.from)}, ${f(L.glow.to)}, near) * known;
+  float neon = smoothstep(${L.glow.clear.map(f).join(", ")}, 1.0 - min(l.r, min(l.g, l.b)) / max(bright, 0.0001)) * smoothstep(0.02, 0.2, near) * known;
+  vec3 light = pow(l.rgb / max(bright, 0.0001), vec3(${f(1 / FILM.gamma)}));
+  light /= max(dot(light, ${EYE}), 0.05);
+  house = mix(house, light, max(${f(L.glow.wide)} * neon, ${f(L.glow.hue)} * glow));
+  share = mix(share, ${f(L.house.dark)} * plaster, glow);
+  seen *= 1.0 + ${f(L.glow.gain)} * glow;
+  seen *= 1.0 + stucco * mix(${f(L.trim[0] - 1)}, ${f(L.trim[1] - 1)}, smoothstep(${f(L.house.from)}, ${f(L.house.to)}, seen0));
+  return mix(color, mix(color / max(seen0, 0.0001), house, share) * seen, night);
 }
 #endif
 `;
@@ -168,8 +184,9 @@ export const NEON_PAINT_GLSL = {
 export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
   if (abs(n.y) < 0.5) {
     float known = neonKnown(vWorldPos) * neonNight;
-    vec3 wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), vWorldPos, n, known);
-    wall = neonHouse(wall, neonHue, neonStucco(vUV, vUV2, n, dist), neonNight);
+    vec4 l = neonAround(vWorldPos + n * ${f(L.off)});
+    vec3 wall = neonWall(color, min(albedo * pow(neonDim, ${f(L.pastel)}), vec3(1.0)), l, known);
+    wall = neonHouse(wall, neonHue, l, floor(fract(vUV2.y) * 256.0) / 256.0, neonStucco(vUV, vUV2, n, dist), known, neonNight);
     color = mix(wall, color, glass.a);
   }
 #endif

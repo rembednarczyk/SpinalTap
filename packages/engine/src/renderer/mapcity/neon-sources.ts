@@ -19,6 +19,8 @@ export const NEON_POWER = {
   sign: { size: 1.7, gain: 0.42, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
   /** The game's own signs are of full letters: so many times stronger than a board of the map, and they reach further (m). */
   own: { gain: 7.2, reach: 11 },
+  /** The wall right by a board shines the most: so many times its strength more there and so far (m), a board of the map and a sign of the game's. */
+  close: { gain: 4, own: 1, reach: 3.2 },
   /** A hologram, a pane of light half as strong as a board. */
   holo: 0.45,
   /** A line under the eaves: one every so many metres. */
@@ -129,19 +131,20 @@ export const signSources = (sink: MeshSink, neon: readonly [string, string] | nu
       for (const c of [0, 1, 2] as const) heap.n[c] += n[c] * part;
     }
   }
-  for (const heap of heaps.values()) out.push(ofHeap(heap));
+  for (const heap of heaps.values()) out.push(...ofHeap(heap));
   return out;
 };
 
-const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource => {
+const ofHeap = ({ area, x, y, z, n, color, what }: Heap): NeonSource[] => {
   const at = { x: x / area, y: y / area, z: z / area, color: linear(color) };
-  if (what === "lantern") return { ...at, power: P.lantern.power, reach: P.lantern.reach };
-  if (what === "rod") return { ...at, power: P.rod.power, reach: P.rod.reach };
+  if (what === "lantern") return [{ ...at, power: P.lantern.power, reach: P.lantern.reach }];
+  if (what === "rod") return [{ ...at, power: P.rod.power, reach: P.rod.reach }];
   const len = Math.hypot(...n) || 1;
   const out: Colour = [n[0] / len, n[1] / len, n[2] / len];
   const S = P.sign;
   const power = S.gain * Math.min(S.most, S.least * Math.min(1, area) + S.more * area) * (what === "holo" ? P.holo : 1);
-  return { x: at.x + out[0] * S.out, y: at.y + out[1] * S.out, z: at.z + out[2] * S.out, color: at.color, power, reach: S.reach, n: out };
+  const board: NeonSource = { x: at.x + out[0] * S.out, y: at.y + out[1] * S.out, z: at.z + out[2] * S.out, color: at.color, power, reach: S.reach, n: out };
+  return what === "holo" ? [board] : [board, { ...board, power: power * P.close.gain, reach: P.close.reach }];
 };
 
 /** The light of the shop fronts over the street before them: the mean of their colours, which the shader alone draws (`SHOP_LIGHT`). */
@@ -169,11 +172,12 @@ export const propSources = (view: { readonly kind: string; readonly size?: { rea
   const wide = Math.max(view.size.x, view.size.z);
   const [nu, nv] = [Math.max(1, Math.round(wide / S.size)), Math.max(1, Math.round(view.size.y / S.size))];
   const power = P.own.gain * S.gain * Math.min(S.most, S.least + (S.more * wide * view.size.y) / (nu * nv));
-  return Array.from({ length: nu * nv }, (_, i): NeonSource => {
+  return Array.from({ length: nu * nv }, (_, i): NeonSource[] => {
     const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
     const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
-    return { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n };
-  });
+    const board: NeonSource = { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: P.own.reach, n };
+    return [board, { ...board, power: power * P.close.own, reach: P.close.reach }];
+  }).flat();
 };
 
 /** The street lamps, from the list the wet street mirrors. */

@@ -55,6 +55,17 @@ export const neonFalloff = (d: number, reach: number): number => {
   return (f * f) / (d * d * 0.55 + 0.6);
 };
 
+/** The corners of a metre from its middle, a little within it. */
+const CORNERS = [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]] as const;
+const within = (ring: NeonSolid["ring"], x: number, z: number): boolean => {
+  let inside = false;
+  for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
+    const [p, q] = [ring[a]!, ring[b]!];
+    if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
+  }
+  return inside;
+};
+
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
 const blockKey = (bx: number, bz: number): string => `${bx}:${bz}`;
 const signature = (s: NeonSource): string => `${s.x.toFixed(2)},${s.y.toFixed(2)},${s.z.toFixed(2)},${s.power.toFixed(3)},${s.reach},${s.color.map((c) => c.toFixed(3)).join()}`;
@@ -209,7 +220,7 @@ export class NeonField {
     return { slot: this.slots[at]!, at, bx, bz, floor: this.floor, sources, next: 0 };
   }
 
-  /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street. */
+  /** The tops of the buildings over a block, metre by metre; `NO_SOLID` over the street and in a metre a wall runs through, or a wall would stand in the way of the light along it. */
   private topsOf(bx: number, bz: number): Float32Array {
     const key = blockKey(bx, bz);
     const kept = this.solidTops.get(key);
@@ -219,12 +230,7 @@ export class NeonField {
     for (const { ring, top } of this.solids(x0, z0, x0 + F.block, z0 + F.block)) {
       for (let k = 0; k < F.block; k++) for (let i = 0; i < F.block; i++) {
         const [x, z] = [x0 + i + 0.5, z0 + k + 0.5];
-        let inside = false;
-        for (let a = 0, b = ring.length - 1; a < ring.length; b = a++) {
-          const [p, q] = [ring[a]!, ring[b]!];
-          if (p.z > z !== q.z > z && x < ((q.x - p.x) * (z - p.z)) / (q.z - p.z) + p.x) inside = !inside;
-        }
-        if (inside) tops[k * F.block + i] = Math.max(tops[k * F.block + i]!, top);
+        if (CORNERS.every(([dx, dz]) => within(ring, x + dx, z + dz))) tops[k * F.block + i] = Math.max(tops[k * F.block + i]!, top);
       }
     }
     if (this.solidTops.size > 4 * BLOCKS * BLOCKS) this.solidTops.clear();
