@@ -1,0 +1,133 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "11afe13fbdf5aa057652899058d6a6a7093b402e",
+ "baseline": {
+  "files": 7,
+  "tests": 119,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "lista: begin nie zeruje",
+   "file": "packages/engine/src/renderer/shown-triangles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 115,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) follow the player: a car she walks up to turns near, wears its close-up, and turns back behind her: AssertionError: at -89 nothing folded is on the list: expected 2554 to be 2484 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "6420f09e6bf44adf"
+  },
+  {
+   "name": "meble: kafel 128 m",
+   "file": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 119,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "60f40d2897878ae2"
+  },
+  {
+   "name": "okno still: bufor nie wraca",
+   "file": "packages/engine/src/renderer/trial/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 119,
+    "failedFiles": [
+     "packages/engine/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-cost.test.ts > the cost trial's switches leaves of the full-screen passes only the line art's: AssertionError: expected [ Array(2) ] to deeply equal [ false, [ 'chain', 'glow' ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "6920d71fc8f0b412"
+  },
+  {
+   "name": "oszczędność: przy zmianie odświeżania",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 119,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > what could be saved is no row of a run without those windows, nor where the screen changed its rate: AssertionError: expected [ …(2) ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts"
+   ],
+   "key": "43fb2cc680235d93"
+  }
+ ],
+ "stopped": null
+}
