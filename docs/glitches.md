@@ -6258,6 +6258,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: zgłoszone (brief gotowy, start po scaleniu paczki rąk G-2104)
 - Pakiet właściciela: engine (renderer/clips, model-rig), tools/animations
 
+### G-2111 Testy generatora fartucha (test_chains.py, test_garments.py) nie są w bramkach ani w CI
+- Ważność: S3 · Zasięg: tools/blender/garments/test
+- Opis: Puszcza je tylko autor zmiany ręcznie, razem ok. 20 minut. Zmiana w generatorze może zepsuć plik postaci bez czerwonej bramki.
+- Status: zgłoszone
+- Pakiet właściciela: tools
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
