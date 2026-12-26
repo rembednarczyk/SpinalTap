@@ -44,3 +44,4 @@ W nowym kontenerze doinstaluj `python3 -m pip install scipy` (generator postaci)
 3. **Mutacje na GitHubie** (DZIAŁA od 26.12 12:25; polecenie i zasady: S/mutacje-ci.md, przeczytaj przed pierwszą listą; dotyczy też prac zaczętych wcześniej), nie na tej maszynie. Lokalnie najwyżej kilka, gdy szukasz przyczyny.
 4. **Tylko to, co nowe.** W kolejnej rundzie puszczasz mutacje, których plik albo test zmienił się od ostatniego zielonego przebiegu. Weryfikator nie powtarza mutacji autora, robi własne na tym, czego autor nie objął.
 5. **Kolejka jest wspólna**: jeden zestaw 6 kadrów na obejrzaną zmianę, bez zdjęć „na wszelki wypadek”; kadry „przed” robi się raz.
+6. **Podgląd na żywo** do prób shadera w trakcie pracy: S/podglad-zywo.md (gra zostaje otwarta, poprawka w 2-3 s). Zanotuj w raporcie, ile razy go użyto i ile trwały próby.

@@ -34,11 +34,11 @@ M=[
 ("lewa ranna 3 cm dalej",A,"hurt: rig.hurt ?? 0,","hurt: (rig.hurt ?? 0) * (side === 0 ? 15 : 1),","poses rest"),
 ("prawa ranna 3 cm dalej",A,"hurt: rig.hurt ?? 0,","hurt: (rig.hurt ?? 0) * (side === 1 ? 15 : 1),","poses rest"),
 ]
-a,b=int(sys.argv[1]),int(sys.argv[2])
-for i,(n,p,f,t,ts) in list(enumerate(M))[a:b]:
+W=[int(x) for x in sys.argv[1].split(',')]
+for i,(n,p,f,t,ts) in [(i,M[i]) for i in W]:
     p=R+p; s=open(p).read()
     if s.count(f)!=1: print(i,n,'ILE',s.count(f),flush=True); continue
-    if len(sys.argv)>3: continue
+    
     open(p,'w').write(s.replace(f,t))
     try: r=subprocess.run(['timeout','500','npx','vitest','run','--bail','1',*[T%x for x in ts.split()]],cwd=R,capture_output=True,text=True)
     finally: open(p,'w').write(s)

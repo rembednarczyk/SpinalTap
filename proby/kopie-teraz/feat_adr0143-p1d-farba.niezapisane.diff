@@ -1,0 +1,162 @@
+diff --git a/packages/engine/src/npr/film-curve.ts b/packages/engine/src/npr/film-curve.ts
+index bc65185a9..42155ceac 100644
+--- a/packages/engine/src/npr/film-curve.ts
++++ b/packages/engine/src/npr/film-curve.ts
+@@ -31,6 +31,8 @@ export const FILM = {
+     lean: [1.25, 0.95, 1],
+     /** How far a shadow goes over to it, and between which brightnesses of the screen it comes to do so less and less. */
+     share: 0.6,
++    /** Metres from which a shadow keeps its haze's navy instead, to which, and the share left there: a whole town in plum turned pink. */
++    far: [80, 220, 0.2],
+     until: [0.15, 0.35],
+     /** A green or a rusty shadow has a colour of its own: how far blue is under the strongest channel where it begins to keep it, and where it is all its own. */
+     warm: [-0.1, 0.15],
+@@ -88,6 +90,8 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+ export const FILM_GLSL = /* glsl */ `
+ /** The hue of the district's shadows (\`filmShade\`). */
+ uniform vec3 filmTone;
++/** How far off the pixel is, 0..1 (\`FILM.shadow.far\`). */
++float filmFar = 0.0;
+ 
+ float filmLuma(vec3 c) {
+   return dot(c, ${vec3(FILM.luma)});
+@@ -118,7 +122,7 @@ vec3 film(vec3 screen, float light) {
+   c = pow(clamp(c, 0.0, 1.0), vec3(${f(1 / FILM.gamma)}));
+   l = dot(c, ${vec3(SEEN)});
+   float cold = 1.0 - smoothstep(${FILM.shadow.warm.map(f).join(", ")}, 1.0 - c.b / max(max(c.r, c.g), 0.001));
+-  c = mix(c, l * filmTone, ${f(FILM.shadow.share)} * cold * (1.0 - smoothstep(${FILM.shadow.until.map(f).join(", ")}, l)));
++  c = mix(c, l * filmTone, mix(${f(FILM.shadow.share)}, ${f(FILM.shadow.far[2])}, filmFar) * cold * (1.0 - smoothstep(${FILM.shadow.until.map(f).join(", ")}, l)));
+   float black = max(1.0 - l * ${f(1 / FILM.shadow.floor[1])}, 0.0);
+   return min(c + filmTone * ${f(FILM.shadow.floor[0])} * black * black, 1.0);
+ }
+diff --git a/packages/engine/src/npr/paint-look.ts b/packages/engine/src/npr/paint-look.ts
+index 597399efb..dca3d5c98 100644
+--- a/packages/engine/src/npr/paint-look.ts
++++ b/packages/engine/src/npr/paint-look.ts
+@@ -1,5 +1,5 @@
+ import { Color3 } from "../babylon";
+-import { FILM_GLSL } from "./film-curve";
++import { FILM, FILM_GLSL } from "./film-curve";
+ import { CABLE, PERSON_FLAG } from "./paint-flags";
+ import { INK_READ } from "./painted-ink";
+ import type { RenderQuality } from "./quality";
+@@ -134,6 +134,7 @@ ${
+   depth
+     ? `  float d = texture2D(depthSampler, vUV).r;
+   reach *= d > 0.0 ? mix(1.0, ${f(PAINT.far[2])}, smoothstep(${f(PAINT.far[0])}, ${f(PAINT.far[1])}, d)) : ${f(PAINT.far[2])};
++  filmFar = d > 0.0 ? smoothstep(${f(FILM.shadow.far[0])}, ${f(FILM.shadow.far[1])}, d) : 1.0;
+ `
+     : ""
+ }  vec3 sum = vec3(0.0);
+diff --git a/packages/engine/src/npr/toon-shader.ts b/packages/engine/src/npr/toon-shader.ts
+index 7b00b42d5..ae4b4ada7 100644
+--- a/packages/engine/src/npr/toon-shader.ts
++++ b/packages/engine/src/npr/toon-shader.ts
+@@ -489,7 +489,11 @@ ${WALL_SHADE_GLSL}#endif
+ #endif
+   fog *= 1.0 - 0.35 * litFlag;
+ #endif
++#if defined(PAINTED) && defined(FACADE)
++  color = mix(color, fogColor * hazeWash, clamp(fog, 0.0, 1.0));
++#else
+   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));
++#endif
+ #if defined(ALPHABLEND) && defined(TEXTURE)
+   gl_FragColor = vec4(color, texel.a);
+ ${INK_MARK_GLSL}#else
+diff --git a/packages/engine/src/npr/wall-paint.ts b/packages/engine/src/npr/wall-paint.ts
+index 11755c67c..4ca523c73 100644
+--- a/packages/engine/src/npr/wall-paint.ts
++++ b/packages/engine/src/npr/wall-paint.ts
+@@ -42,11 +42,17 @@ export const WALL_PAINT = {
+     size: [9, 5], plum: "#443c66", navy: "#344668", rust: "#5a3c56", toNavy: [0.35, 0.65], toRust: [0.55, 0.8], rustShare: 0.8, hue: 0.3,
+     /** How much of the house's own hue comes back: the dusk's grey and the film's plum make all of them alike. */
+     own: 0.4,
++    /** A house of brick or of brown plaster (red over green in its paint, from and from which on wholly) stays of the one colour: patches of plum and navy turned it to rust and mould. */
++    warm: [1.03, 1.09],
+     /** The least light on a wall, and from which brightness on none is added: only a wall's, so that who stands before it stays dark. */
+     floor: [0.04, 0.08],
+   },
+   /** Where the boards hang, under the top of the ground floor (m): the middle, half the height and the edge. The wall there is plain, or its paint would run down behind the letters. What is lower than `least` is no ground floor. */
+-  board: { under: 0.45, half: 0.65, edge: 0.05, least: 2 },
++  board: { under: 0.45, half: 0.65, edge: 0.05, least: 2, calm: 0.5 },
++  /** A trim (the frame of a window, a cornice) is of stucco: no strokes, this much of the patches and the streaks, and what gives their light back. */
++  trim: { patch: 0.4, streak: 0.66, even: 1.05 },
++  /** A roof has no light on it whose edge would show the brush: soft patches in its shade, metres of a tile of them and how deep; the haze before a far house takes them too, by \`haze\`. */
++  roof: { size: 11, deep: 1.3, day: 0.4, haze: 0.9 },
+   /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
+   brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
+   /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
+@@ -125,6 +131,8 @@ float coatLight = 1.0;
+ float brushBody = 1.0;
+ float brushLight = 1.0;
+ vec3 ownHue = vec3(1.0);
++/** The haze before a house in the patches of its paint: far off nothing else is left of them. */
++float hazeWash = 1.0;
+ 
+ /** How coarse a pattern is read whose cell is so many metres, with px of them to a pixel. */
+ float farSoft(float cell, float px) {
+@@ -148,19 +156,29 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
+   // Behind a board the wall is plain. A trim has no storey: no board hangs by its foot.
+   float storey = mod(floor(meta.x + 0.0005), 128.0) / 10.0;
+   float open = storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
++  // The patches end softly there, and only where there is a shop to have a board.
++  float code = mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0);
++  float calm = code < 7.5 || storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.calm)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
++  float trim = 1.0 - step(0.5, code);
++  patch1 = mix(0.5, patch1, calm * mix(1.0, ${f(W.trim.patch)}, trim));
++  hazeWash = 1.0 + ${f(W.roof.haze)} * (patch1 - 0.5);
+   brushEdge = (broad.g - 0.5) * ${f(W.brush.reach[0])} + fine * ${f(W.brush.reach[1])};
+-  float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, open);
+-  float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), open);
++  float laidOn = open * (1.0 - trim);
++  float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, laidOn);
++  float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), laidOn);
+   wallDab = pow(dab, ${f(W.dab.power)});
+   shadeHue = mix(mix(${shadeOver(W.shade.plum)}, ${shadeOver(W.shade.navy)}, smoothstep(${W.shade.toNavy.map(f).join(", ")}, hue)), ${shadeOver(W.shade.rust)}, ${f(W.shade.rustShare)} * smoothstep(${W.shade.toRust.map(f).join(", ")}, rust));
++  ownHue = albedo / max(dot(albedo, ${EYE}), 0.001);
++  shadeHue = mix(vec3(1.0), shadeHue, calm * (1.0 - trim) * (1.0 - smoothstep(${W.shade.warm.map(f).join(", ")}, ownHue.r / max(ownHue.g, 0.001))));
++  // The brush would run a frame together with its window and the wall.
++  if (trim > 0.5) drawnLine = 1.0;
+   float deep = mix(${f(W.day.patch)}, 1.0, night);
+   float laid = (1.0 + deep * (${f(W.patch.from - 1)} + ${f(W.patch.more)} * patch1)) * dab;
+-  vec3 k = laid * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak) * open * mix(${f(W.day.streak)}, 1.0, night));
+-  k = mix(${f(W.even[1])}, ${f(W.even[0])}, night) * pow(k, vec3(${GAMMA}));
++  vec3 k = laid * mix(vec3(1.0), vec3(${W.streak.tint.map(f).join(", ")}), smoothstep(${f(W.streak.from)}, ${f(W.streak.to)}, streak) * open * mix(${f(W.day.streak)}, 1.0, night) * mix(1.0, ${f(W.trim.streak)}, trim));
++  k = mix(${f(W.even[1])}, ${f(W.even[0])}, night) * mix(1.0, ${f(W.trim.even)}, trim) * pow(k, vec3(${GAMMA}));
+   coatLight = dot(k, ${EYE});
+   brushLight = laid * body;
+   brushBody = pow(body, ${GAMMA});
+-  ownHue = albedo / max(dot(albedo, ${EYE}), 0.001);
+   return albedo * k;
+ }
+ 
+@@ -171,9 +189,19 @@ vec3 wallShade(vec3 color) {
+   // By the light on it, not by its paint, or the lift would take the paint away.
+   float bare = max(l / coatLight, 0.001);
+   float lift = max(1.0 - bare * ${f(Number((1 / W.shade.floor[1]).toFixed(4)))}, 0.0);
++  // The hue as well, or every stroke would have its own.
++  float hued = 1.0 - smoothstep(${f(W.shade.from)}, ${f(W.shade.to)}, bare);
+   color *= 1.0 + ${f(W.shade.floor[0])} * lift * lift / bare;
+   float more = ${f(W.shade.power)} * dark + ${f(W.shade.deep)} * (1.0 - smoothstep(${W.shade.black.map(f).join(", ")}, bare));
+-  return color * pow(brushLight, more * ${GAMMA}) * mix(1.0, brushBody, dark) * pow(shadeHue, vec3(dark * ${f(W.shade.hue)})) * pow(max(ownHue, 0.05), vec3(dark * ${f(W.shade.own)}));
++  return color * pow(brushLight, more * ${GAMMA}) * mix(1.0, brushBody, dark) * pow(shadeHue, vec3(hued * ${f(W.shade.hue)})) * pow(max(ownHue, 0.05), vec3(hued * ${f(W.shade.own)}));
++}
++
++/** A roof as the brush leaves it: soft patches, whole in the shade. */
++vec3 roofShade(vec3 color, vec3 p) {
++  float cloud = texture2D(${PAINT_SAMPLER}, (p.xz + vec2(0.37, 0.61) * p.y) / ${f(W.roof.size)}, ${f(W.soft)}).r - 0.5;
++  hazeWash = 1.0 + ${f(W.roof.haze)} * cloud;
++  float dark = 1.0 - smoothstep(${f(W.shade.from)}, ${f(W.shade.to)}, dot(color, ${EYE}));
++  return color * (1.0 + ${f(W.roof.deep)} * mix(${f(W.roof.day)}, 1.0, dark) * cloud);
+ }
+ 
+ /** The place on a wall whose light a point has: the light falling off up it comes in steps with a ragged edge. */
+@@ -201,6 +229,7 @@ export const WALL_SUN_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE)
+ /** After the light of the lamps and of the shop fronts, before the haze: the shade of a wall, not of its panes nor of a roof. */
+ export const WALL_SHADE_GLSL = /* glsl */ `#ifdef PAINTED
+   if (abs(n.y) < 0.5) color = mix(wallShade(color), color, glass.a);
++  else color = roofShade(color, vWorldPos);
+ #endif
+ `;
+ 

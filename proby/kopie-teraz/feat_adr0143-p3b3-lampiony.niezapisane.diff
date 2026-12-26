@@ -1,0 +1,12 @@
+diff --git a/packages/engine/test/lantern-lines.test.ts b/packages/engine/test/lantern-lines.test.ts
+index 785be3b8f..c759899bd 100644
+--- a/packages/engine/test/lantern-lines.test.ts
++++ b/packages/engine/test/lantern-lines.test.ts
+@@ -224,6 +224,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+       }, 0);
+       return { id: d.id, before: share(today), after: share(fans) };
+     });
++    console.log("ROWS", JSON.stringify(rows.map((r) => [r.id, r.before.toFixed(2), r.after.toFixed(2)])));
+     const mean = (k: "before" | "after") => rows.reduce((s, r) => s + r[k], 0) / rows.length;
+     expect(mean("before")).toBeGreaterThan(3);
+     expect(mean("after")).toBeLessThan(mean("before"));
