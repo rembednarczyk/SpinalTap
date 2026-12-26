@@ -14,6 +14,7 @@ import type { CarLamps } from "./vehicle-headlights";
 import { REAR_AS_BUILT, type RearLamps, writeTailLevel } from "./tail-lamps";
 import { DRIVING_TINT } from "./vehicle-glass";
 import { VertexRanges } from "./vertex-ranges";
+import { probe } from "./trial/karta-probe";
 
 export type VehicleDescriptor = Extract<ViewDescriptor, { kind: "vehicle" }>;
 
@@ -338,11 +339,32 @@ export class Fleet {
     }
     this.closeUps.upload(this.min, this.max);
     if (mesh.isEnabled(false) !== any) mesh.setEnabled(any);
+    this.listShown(mesh);
     if (!any || !wrote) return;
     this.owed.vertices.send(mesh, { [VertexBuffer.PositionKind]: this.positions, [VertexBuffer.NormalKind]: this.normals });
     if (this.owed.colors) mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors, false, false);
     this.owed.colors = false;
     mesh.buildBoundingInfo(this.min, this.max);
+  }
+
+  /** PRÓBA K1 (`auta`): what each car showed when the index buffer was set last, null with every car's triangles in it. */
+  private listed: string | null = null;
+
+  /** PRÓBA K1: only the versions shown now in the index buffer; the folded ones drew nothing but cost their triangles in each pass. */
+  private listShown(mesh: Mesh): void {
+    if (!probe("auta") && this.listed === null) return;
+    const shown = [...this.members.values()].filter((m) => m.pair && (!probe("auta") || m.shown === "near" || m.shown === "far"));
+    const key = probe("auta") ? shown.map((m) => `${m.offset}${m.shown}`).join() : null;
+    if (key === this.listed) return;
+    this.listed = key;
+    const out: number[] = [];
+    for (const { pair, offset, shown: s } of shown) {
+      const far = offset + pair!.near.vertexCount;
+      if (key === null || s === "near") for (const i of pair!.near.indices) out.push(i + offset);
+      if (key === null || s === "far") for (const i of pair!.far.indices) out.push(i + far);
+    }
+    // One folded triangle where every car shown wears its close-up: the mesh stays as it was.
+    mesh.setIndices(new Uint32Array(out.length > 0 ? out : [0, 0, 0]), mesh.getTotalVertices());
   }
 
   /** Writes a car's rear lamps' glass `level` into the colours of its near and far geometry when it changed. */
@@ -471,6 +493,7 @@ export class Fleet {
     mesh.setVerticesData(VertexBuffer.UVKind, uvs, false, 2);
     mesh.setVerticesData(VertexBuffer.ColorKind, colors, true, 4);
     mesh.setIndices(indices, total);
+    this.listed = null;
   }
 
   private createMesh(kit: CityKit): Mesh {

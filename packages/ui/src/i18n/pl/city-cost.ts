@@ -52,6 +52,7 @@ export const plCityCost = {
   "cityCost.part.read": "odczyt piksela po klatce",
   "cityCost.part.three": "3 klatki w locie",
   "cityCost.part.first": "pytanie na początku",
+  "cityCost.part.still": "bufor geometrii stoi, kreska rysuje",
   "cityCost.part.even": "równe 30 kl./s",
   "cityCost.part.ink-look": "wygląd kreska",
   "cityCost.part.rooms-look": "wygląd okna",

@@ -33,11 +33,11 @@ export const CARD_TIMES: RunTimes = { settle: 8_000, measure: 11_000, restAt: 3_
 export const CITY_RUN: readonly CostVariant[] = ["base", "shadow", "base", "ink", "base", "post", "base", "furniture", "base", "far", "base", "simulation", "base"];
 
 /**
- * `?koszt=karta`: what holds the frame, the screen, the card or our pacer. Half of the pixels and twice as many, a wait for
- * the card after each frame, a third frame in flight, the pacer asked first, no ink with its geometry buffer, 30 even
- * frames a second. 15 windows, 4 min 45 s.
+ * `?koszt=karta`: what holds the frame, the screen, the card or our pacer. Half of the pixels, the geometry
+ * buffer standing still under the ink that reads it (K1: against no ink at all it tells the triangles from the passes), a wait
+ * for the card after each frame, a third frame in flight, the pacer asked first, no ink with its buffer, 30 even frames a second. 15 windows, 4 min 45 s.
  */
-export const CARD_RUN: readonly CostVariant[] = ["base", "resolution", "base", "double", "base", "read", "base", "three", "base", "first", "base", "ink", "base", "even", "base"];
+export const CARD_RUN: readonly CostVariant[] = ["base", "resolution", "base", "still", "base", "read", "base", "three", "base", "first", "base", "ink", "base", "even", "base"];
 
 /** `?koszt=wyglad`: the looks of ADR-0143, compiled in, so each is a page of its own. 7 windows, 3 min 9 s and the loadings. */
 export const LOOK_RUN: readonly CostVariant[] = ["base", "full-look", "ink-look", "base", "rooms-look", "towers-look", "base"];

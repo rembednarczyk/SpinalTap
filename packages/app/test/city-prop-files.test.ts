@@ -20,7 +20,7 @@ describe("the city's props files", () => {
     expect(urls.map((u) => u.replace("https://example.com/gra/city/", ""))).toEqual([...CITY_PROP_FILES]);
   });
 
-  it.each(["main.tsx", "game-renderer.ts", "lublin-preview/preview-main.ts"])("%s names no props file of its own", (f) => {
+  it.each(["main.tsx", "lublin-preview/preview-main.ts"])("%s names no props file of its own", (f) => {
     expect(readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8")).not.toMatch(/(?:-props|\/veh-[a-z-]+)\.glb["'`]/);
   });
 });

@@ -1,6 +1,7 @@
 import type { Mesh } from "../../babylon";
 import type { RenderQuality } from "../../npr/quality";
 import type { MeshSink } from "../mesh-sink";
+import { setTiled, tileSide } from "../trial/karta-probe";
 import { type WorldProp, bake } from "./prop-batch";
 import { tree } from "./prop-green";
 import { chainModel, farModel, nearModel } from "./prop-models";
@@ -103,18 +104,23 @@ export class TileLayout {
 export class TileLod {
   private readonly full: boolean[];
   private set = false;
+  /** PRÓBA K3: the side of the tiles its submeshes were made with. */
+  private side = 0;
 
   constructor(
     private readonly mesh: Mesh,
     private readonly indices: Uint16Array | Uint32Array,
     private readonly layout: Pick<TileLayout, "tiles" | "own">,
+    private readonly positions: Float32Array | null = null,
   ) {
     this.full = layout.tiles.map(() => false);
   }
 
   /** The levels for the camera at `eye`; true when the index buffer changed. */
   show(eye: { readonly x: number; readonly z: number }): boolean {
-    let changed = !this.set;
+    const side = tileSide();
+    let changed = !this.set || side !== this.side;
+    this.side = side;
     this.layout.tiles.forEach((t, i) => {
       const d = Math.hypot(t.x - eye.x, t.z - eye.z);
       const full = d < DETAIL_REACH + (this.full[i] ? HYSTERESIS : 0);
@@ -124,6 +130,10 @@ export class TileLod {
     if (!changed) return false;
     this.set = true;
     const ranges: (readonly [number, number])[] = [[0, this.layout.own], ...this.layout.tiles.map((t, i) => (this.full[i] ? t.full : t.coarse))];
+    if (side > 0 && this.positions) {
+      setTiled(this.mesh, this.positions, this.indices, ranges, side);
+      return true;
+    }
     const count = ranges.reduce((n, [a, b]) => n + b - a, 0);
     const out = this.indices instanceof Uint16Array ? new Uint16Array(count) : new Uint32Array(count);
     let at = 0;
