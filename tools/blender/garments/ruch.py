@@ -7,7 +7,7 @@
 is `drape.STEPS`. `wzor` writes `<klip>.npz` with the simulated sheet at every picture (a minute or two a clip). `miara` prints for each file (its poses in
 `DIR/<name>.json`) and clip: the furthest point from that cloth, half of the points, the trousers seen before the sheet and the sheet inside them (cm2, the
 worst picture), how much a point's way changes from one picture to the next (mm, in the hips' own frame), over the clip and in its last third of a second, and the
-sharpest corner of the hem's middle (degrees, the mean and the worst picture; `rabek_wzor`: of the simulated cloth).
+sharpest corner of the hem's middle (degrees, the mean and the worst picture; `rabek_caly`: from side to side, `rabek_wzor`: the middle of the simulated cloth's).
 """
 import argparse
 import json
@@ -82,7 +82,7 @@ def front(body):
 
 
 def hem(body, wide=.09):
-    """The points of the middle of the hem from his left to his right, those a finer net has in the middle of two of them too."""
+    """The points of the hem, as far as `wide` from its middle, from his left to his right, those a finer net has in the middle of two of them too."""
     row = front(body)[-apron.BIB[1]:]
     others = np.setdiff1d(np.unique(body.t[(body.layer == 'fartuch') & (body.piece == 'przod')]), row)
     middles = (body.p[row[1:]] + body.p[row[:-1]]) / 2
@@ -103,9 +103,10 @@ def measured(body, frames, cloth, free, every):
     own, hangs = front(body), free == 1
     ways = shaken(np.array([in_hips(body, f, own) for f in frames]))
     out = {'szarpniecie_p99': float(np.percentile(ways, 99)), 'szarpniecie': float(ways.max()), 'bezruch': float(ways[-10:].max())}
-    row = hem(body)
-    bends = [corner(body.posed(f)[0][row]) for f in frames]
-    out['rabek'] = [round(float(np.mean(bends))), round(max(bends))]
+    placed = [body.posed(f)[0] for f in frames]
+    for name, row in (('rabek_caly', hem(body, 9)), ('rabek', hem(body))):
+        bends = [corner(p[row]) for p in placed]
+        out[name] = [round(float(np.mean(bends))), round(max(bends))]
     if cloth is not None:
         same = np.searchsorted(own, np.intersect1d(row, own))
         bends = [corner(q[same[np.argsort(-body.p[own[same], 0])]].astype(float)) for q in cloth]
