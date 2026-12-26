@@ -1549,7 +1549,7 @@
   {
    "nazwa": "trucht: ręka wraca wolno jak w sprincie",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": " * (1 - eased(rig.jog ?? 0))) * (s.bag",
+   "tekst": " * (1 - eased(jogShown(rig)))) * (s.bag",
    "zamiana": ") * (s.bag",
    "testy": [
     "packages/engine/test/arm-jog.test.ts"

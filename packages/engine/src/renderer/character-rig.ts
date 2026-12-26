@@ -38,8 +38,6 @@ export interface CharacterRig {
   masculine?: boolean;
   /** How hurt it is, 0..1, eased from the transform's `hurt` (ADR-0090 point 14): the injured walk and stance. */
   hurt?: number;
-  /** How far its arms are a jogger's, 0..1, eased (`character-animation.ts`). */
-  jog?: number;
   /** Carries a pistol: holster at the right hip, drawn into the right hand. */
   readonly aiming: boolean;
   /** Pistol in the hand and in the holster; the one not in use is scaled to zero. */

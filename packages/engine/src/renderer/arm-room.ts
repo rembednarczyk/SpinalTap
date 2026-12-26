@@ -34,6 +34,16 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
 const JOGS = { from: 2, full: 3, to: 4.5, gone: 5.5 } as const;
 /** How much of a jog a step at `speed` is, 0..1. */
 export const jogOf = (speed: number): number => Math.max(0, Math.min(1, (speed - JOGS.from) / (JOGS.full - JOGS.from), (JOGS.gone - speed) / (JOGS.gone - JOGS.to)));
+/** How far each figure's arms are a jogger's, 0..1. */
+const jogs = new WeakMap<object, number>();
+export const jogShown = (rig: object): number => jogs.get(rig) ?? 0;
+/** Takes the figure's arms towards `to` of a jogger's, by `step` at most; the first time all the way. */
+export const easeJog = (rig: object, to: number, step: number): number => {
+  const from = jogs.get(rig) ?? to;
+  const jog = Math.max(from - step, Math.min(from + step, to));
+  jogs.set(rig, jog);
+  return jog;
+};
 /** A jog's arm at `swing` of the stride: the upper arm held back, the elbow in behind the ribs and bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). `turn`: out about the upright. */
 export const jogArm = (swing: number): { armX: number; turn: number; elbowX: number } => ({ armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2 });
 

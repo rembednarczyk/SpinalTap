@@ -1,6 +1,6 @@
 import { MELEE_KNOCKDOWN } from "@seki/core";
 import { outBy } from "./arm-out";
-import { armLean, freeArm, jogArm, jogOf } from "./arm-room";
+import { armLean, easeJog, freeArm, jogArm, jogOf } from "./arm-room";
 import type { CharacterRig, Swing } from "./character-rig";
 import { nextBlow, noteStagger } from "./fight-notes";
 import { closeHand, easeHands } from "./finger-pose";
@@ -206,8 +206,7 @@ const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): G
   const c = smooth(Math.min(1, Math.max(0, Math.max(crouch, rig.landing * LANDING_DIP))));
   // 0 walking .. 1 sprinting: longer stride, forward lean, pumping arms, a flight phase.
   const run = smooth(Math.min(1, Math.max(0, (speed - RUN_FROM) / (RUN_FULL - RUN_FROM)))) * (1 - c);
-  const jogs = jogOf(speed) * (1 - c);
-  rig.jog = Math.max((rig.jog ?? jogs) - dt * JOG_EASE, Math.min((rig.jog ?? jogs) + dt * JOG_EASE, jogs));
+  const jog = smooth(easeJog(rig, jogOf(speed) * (1 - c), dt * JOG_EASE));
   const lean = CROUCH_LEAN * c + RUN_LEAN * run;
   const thigh = CROUCH_THIGH * c;
   const knee = CROUCH_KNEE * c;
@@ -215,7 +214,7 @@ const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): G
   rig.phase += dt * (4 + speed * 1.9) * (amount > 0.05 ? 1 : 0);
   // Shorter steps for an older figure (ADR-0076 decision 7).
   const swing = Math.sin(rig.phase) * (WALK_SWING + RUN_SWING * run) * amount * (1 - (1 - CROUCH_STRIDE) * c) * (rig.pace ?? 1);
-  return { c, run, jog: smooth(rig.jog), lean, thigh, knee, amount, swing };
+  return { c, run, jog, lean, thigh, knee, amount, swing };
 };
 
 /** Knee of a leg at stride phase `phase` (its thigh swings forward while cos(phase) < 0). */

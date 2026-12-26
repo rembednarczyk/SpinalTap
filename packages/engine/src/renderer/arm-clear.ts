@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from "../babylon";
+import { jogShown } from "./arm-room";
 import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
 import type { ArmSpot, BodyRoom } from "./body-room";
 import { BAG, hasBag } from "./carried-load";
@@ -233,7 +234,7 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
   }
   if (!shown.fresh) {
     // Sprinting, the legs come round before the arm would be back.
-    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over) * (1 - eased(rig.jog ?? 0))) * (s.bag ? LADEN : 1);
+    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over) * (1 - eased(jogShown(rig)))) * (s.bag ? LADEN : 1);
     out = follow(shown.out[side], out, dt * OPENS * (1 + (LIMPS.opens - 1) * s.limp), slack * CLOSES * (1 + (LIMPS.closes - 1) * s.limp));
     inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
   }
@@ -365,7 +366,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
   shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
-  const [jog, hurt] = [eased(rig.jog ?? 0), limpOf(rig.hurt ?? 0)];
+  const [jog, hurt] = [eased(jogShown(rig)), limpOf(rig.hurt ?? 0)];
   // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
   const limp = hurt * (1 - shown.still) * (1 - jog);
   const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - Math.max(limp, jog * (1 - hurt))) + ROOM.jog * jog * (1 - hurt);
