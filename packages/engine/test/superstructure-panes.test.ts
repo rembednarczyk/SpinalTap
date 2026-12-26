@@ -467,6 +467,23 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
   });
   const glob = (x: number, y: number) => (glsl.call("greenRoom", [[x, y], [0, 0], [6, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, 0, 0.002, 6, 1]).value as number[])[2]! > 0.8;
 
+  it("holds a greenhouse's glass in lead of 8 mm, for its ribs are the bars: black 5 mm from the pane's edge, light 4 cm from it", () => {
+    const green: PaneCode = { ...HOME, room: "green", half: 0.5, high: 0.9, left: 0.6, right: 5.6, under: 1.7, behind: 0 };
+    const at = (off: number) => luma(seen(green, [0.5 - off, 0.5], { eye: [0.5 - off, 0.5, 2] }));
+    // The lead is all but black, the glass by it at least three times as light though its line lies on it.
+    expect(at(0.005) / at(0.04)).toBeLessThan(0.05);
+    expect(at(0.013) / at(0.005)).toBeGreaterThan(3);
+    expect(at(0.04)).toBeGreaterThan(0.6);
+  });
+
+  it("gives every point of a greenhouse a colour, at twice a plant's height too, where its leaves have no length", () => {
+    for (const high of [0.7, 0.9, 1.6]) for (const k of [0.5, 1, 2, 2.5]) {
+      expect(glsl.call("leafy", [[0.1, high * k], high, 0.4, 0.002]).value, `${high} ${k}`).toSatisfy(Number.isFinite);
+      if (k > 1) expect(glsl.call("leafy", [[0.1, high * k], high, 0.4, 0.002]).value).toBe(0);
+    }
+    expect(glsl.call("greenRoom", [[0.8, 1.72], [0, 0], [6, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, 0, 0.0028, 2, 1]).value).toSatisfy((c: number[]) => c.every(Number.isFinite));
+  });
+
   it("puts a greenhouse's lamps out by day: balls of white glass no lighter than its light", () => {
     const at = (burn: number) => glsl.call("greenRoom", [[0.5, 2.15], [0, 0], [6, PANE_LOOK.roof], [0.5, 0.36, 0.2], 38, 0, 0.002, 6, burn]).value as number[];
     expect(luma(at(1))).toBeGreaterThan(0.9);

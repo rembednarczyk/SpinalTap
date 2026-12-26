@@ -777,6 +777,36 @@
     "packages/engine/test/superstructure-panes.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ołów szyb oranżerii ×0,5",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "lead: 0.008",
+   "zamiana": "lead: 0.004",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ołów szyb oranżerii ×3",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "lead: 0.008",
+   "zamiana": "lead: 0.024",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "liść bez długości dzieli przez zero",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "min(p.y / high, 1.0)",
+   "zamiana": "p.y / high",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

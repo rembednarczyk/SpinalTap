@@ -240,7 +240,8 @@ float leafy(vec2 p, float high, float h, float px) {
   float at = p.y / 0.3 + (bent > 0.0 ? 0.5 : 0.0);
   float n = floor(at);
   float roll = hash(vec2(n, h * 91.0 + (bent > 0.0 ? 7.0 : 0.0)));
-  float reach = (0.2 + 0.34 * roll) * (1.0 - 0.5 * p.y / high);
+  // Never nought: over the plant's top the leaves are masked, but a division by nought there would be no colour at all.
+  float reach = (0.2 + 0.34 * roll) * (1.0 - 0.5 * min(p.y / high, 1.0));
   float far = x / reach;
   float leaf = cut(0.0, 0.34 * reach * far * (1.0 - far) * 1.6 - abs(fract(at) * 0.3 - 0.1 - 0.5 * x * (1.0 - (0.6 + 0.5 * roll) * far)), px);
   return max(pot, max(leaf, cut(-0.018, -x, px)) * span(p.y, 0.25, high, px));
