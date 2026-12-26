@@ -213,7 +213,7 @@ describe("a screen that changes its refresh rate", () => {
       `bez cienia: 28.3 ${APART}, odświeżanie 60 Hz, przy granicy 28.3`,
       "baza: 30.0, odświeżanie 60 Hz, przy granicy 29.3",
     ]);
-    const line = costLine({ run: "city", street: false, quality: "high", screen: "806x271 @3.25", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
+    const line = costLine({ run: "city", quality: "high", screen: "806x271 @3.25", card: "Adreno", gpuTime: false }, light.windows, { count: 0, long: [] }, t).split(" | ");
     expect(line[0]).toContain("odświeżanie 8.3 ms (120 Hz)");
     expect(line[2]).toBe(`bez kreski i bufora geometrii 16.7 ${APART}, odświeżanie 60 Hz, przy granicy 16.7, p95 18.2, procesor 6.0 (krok 2.0, rysowanie 5.0), odświeżenia 100/0/0%, klatek 930`);
   });

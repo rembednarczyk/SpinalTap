@@ -24,7 +24,6 @@ export { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 export { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 export type { Camera } from "@babylonjs/core/Cameras/camera";
 export { Ray } from "@babylonjs/core/Culling/ray";
-export { BoundingInfo } from "@babylonjs/core/Culling/boundingInfo";
 export { DefaultRenderingPipeline } from "@babylonjs/core/PostProcesses/RenderPipeline/Pipelines/defaultRenderingPipeline";
 export { ParticleSystem } from "@babylonjs/core/Particles/particleSystem";
 export { SceneInstrumentation } from "@babylonjs/core/Instrumentation/sceneInstrumentation";
