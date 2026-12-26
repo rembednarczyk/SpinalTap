@@ -886,6 +886,54 @@
    "testy": [
     "packages/engine/test/arm-load.test.ts"
    ]
+  },
+  {
+   "nazwa": "WRIST 0.475",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const WRIST = 0.95;",
+   "zamiana": "const WRIST = 0.475;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "WRIST 2.85",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const WRIST = 0.95;",
+   "zamiana": "const WRIST = 2.85;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BAND 0.01",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "const BAND = 0.02;",
+   "zamiana": "const BAND = 0.01;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BAND 0.06",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "const BAND = 0.02;",
+   "zamiana": "const BAND = 0.06;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
   }
  ]
 }
