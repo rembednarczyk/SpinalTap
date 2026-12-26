@@ -16,8 +16,11 @@ AROUND = (50, 92), (92, 92)  # per cent of the trousers' points round a standing
 BENT = (90, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 SHIN = .3  # of a shin's thickness once the knee is bent square: the calf of one who runs or kneels parts the flap at the vent, as Blender's cloth has it; whole, it threw the corner up and stood it off behind him
 BEHIND = .10  # metres: how round the seat is
-LOOSE = {'turn': 1, 'drag': 2, 'air': 4, 'down': [.6, .6, .9, .92], 'across': .8}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
-GRIP, FOLDS = .2, .86  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
+LOOSE = {'turn': 1, 'drag': 3, 'air': 2, 'down': [.6, .6, .75, .75], 'across': .8, 'soft': .02}  # `sheet-file.ts`: how the flaps stay behind a turn and how stiff they are
+THIN = (.015, .003), (.010, .002)  # metres a thigh's cone is thinner than its cloth at either end, standing and raised: whole, it stood the flap off the hip in a step under the belt
+SUNK = .012  # metres the seat presses into one who sits
+LAP = .010  # metres between the two flaps where they lap at the vent
+GRIP, FOLDS = .2, .65  # as `chains.HOLDS` and `chains.FOLDS`; the wool of a coat folds less than an apron's canvas
 
 
 def place_of(form, side, s, r):
@@ -73,11 +76,25 @@ def seat(who):
     return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BEHIND] * 2)] * 2)]
 
 
+def sat_on(who):
+    """How far under the thighs' joints the seat lies for one who sits (`chains.SEAT`)."""
+    turn, shift = drape.bones(who.s.at, who.names, chains.SEAT)
+    lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
+    k = who.names.index('J_Bip_L_UpperLeg')
+    joint = turn[k] @ (who.s.at['UpperLeg']) + shift[k]
+    near = lap[np.abs(lap[:, 2] - joint[2]) < .14]
+    return joint[1] - near[:, 1].min() - SUNK
+
+
 def legs_of(who, side):
     out = []
     for own in (side, 'R' if side == 'L' else 'L'):
         for (bone, over, _, bent), stands in zip(chains.leg_sizes(who, own, BENT), round_leg(who, own)):
-            out.append((bone, over, stands, (*bent[:2], [r * SHIN for r in bent[2]]) if 'LowerLeg' in bone else bent))
+            if 'LowerLeg' in bone:
+                bent = (*bent[:2], [r * SHIN for r in bent[2]])
+            else:
+                stands, bent = ((*c[:2], [r - x for r, x in zip(c[2], thin)]) for c, thin in zip((stands, bent), THIN))
+            out.append((bone, over, stands, bent))
     return out + chains.belly(who) + seat(who)
 
 
@@ -87,7 +104,7 @@ def hung(who, made, places, material):
     form, entries, nodes, copies, joints = next(iter(made.values())).form, [], [], [], []
     rows = np.array([-1, *PLACES])
     across = np.linspace(0, 1, CHAINS)
-    cloth = drape.sukno(material)
+    cloth, seat_ = drape.sukno(material), sat_on(who)
     for side, letter in ((-1, 'L'), (1, 'R')):
         at = np.stack([place_of(form, side, across, r) for r in rows], 1)
         middle = np.stack([place_of(form, side, (across[1:] + across[:-1]) / 2, r) for r in rows], 1)
@@ -101,7 +118,7 @@ def hung(who, made, places, material):
             return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
-                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': LOOSE})
+                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS)), 'loose': {**LOOSE, 'seat': rounded(seat_), **({'over': {'sheet': 0, 'by': LAP}} if side > 0 else {})}})
         nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
     first = sum(map(len, copies))
     count, weights = CHAINS * JOINTS, {}

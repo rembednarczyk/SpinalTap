@@ -1,6 +1,6 @@
 import { HELD, type SheetSpec } from "./sheet-file";
 import { SheetLegs } from "./sheet-legs";
-import { SheetSkin, length } from "./sheet-skin";
+import { FRAME, SheetSkin, length } from "./sheet-skin";
 
 /**
  * The movement of a garment's loose sheet (ADR-0132 E3f), numbers only: the points of its chains fall, keep the length of
@@ -28,6 +28,13 @@ const DRAG = 5;
 /** How hard the legs hold a sheet that is laid on them, a share of the press. */
 const LAID = 0.7;
 const GRAVITY = 9.81;
+/** How far one flap's edge is through the other's at most to be brought back, and how far beside it (m): past it they hang apart. */
+const DEEPEST = 0.07;
+const BESIDE = 0.06;
+/** How much tighter the cloth folds over the edge of a seat, a share. */
+const OVER_SEAT = 0.5;
+/** The last chains of a flap, which he sits on. */
+const TAIL = 2;
 
 /** How many steps a picture of `dt` seconds takes. */
 export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.ceil(dt / STEP - 1e-6)));
@@ -111,8 +118,13 @@ export class SheetNet {
   private took = STEP;
   private readonly drag: number;
   private readonly air: number;
+  /** The first number of the chains he sits on. */
+  private readonly tail: number;
   /** `SOFT` for the step that runs. */
   private soft = SOFT;
+
+  /** The sheet whose last chain hangs under this one's. */
+  under: SheetNet | null = null;
 
   /** `legBones`: the numbers of each leg's bone, and of the one it hangs on, in the `Way`. */
   constructor(
@@ -129,6 +141,7 @@ export class SheetNet {
     this.legs = new SheetLegs(spec, legBones, bones);
     this.skin = new SheetSkin(spec);
     this.drag = spec.loose?.drag ?? DRAG;
+    this.tail = (this.chains - TAIL) * this.rows * 3;
     this.air = spec.loose?.air ?? 0;
     this.along = new Float64Array(this.chains * this.rows);
     const at = (c: number, r: number): number => (c * this.rows + r) * 3;
@@ -204,7 +217,7 @@ export class SheetNet {
       if (behind > 0) this.lag(turn, behind / steps);
       const keep = (Math.exp(-this.drag * h) * h) / this.took;
       this.took = h;
-      this.soft = (SOFT * h) / STEP;
+      this.soft = ((this.spec.loose?.soft ?? SOFT) * h) / STEP;
       if (this.air > 0) this.slowed(h);
       for (let i = 0; i < points.length; i++) {
         const x = points[i]!;
@@ -213,12 +226,15 @@ export class SheetNet {
       }
       way.at(s / steps, dt, bones, points, side);
       legs.place();
+      legs.sit(down);
       this.skin.lay(points);
       legs.cushion(points, before, side);
       for (let pass = 0; pass < PASSES; pass++) {
         this.pullAcross(pass % 2 === 0);
         this.pullAlong();
         for (let l = 0; l < legs.count; l++) this.clear(l);
+        legs.carry(points, before, side, this.tail);
+        if (this.under) this.layOver(this.under);
       }
       this.keepLength();
     }
@@ -236,10 +252,11 @@ export class SheetNet {
   /** Threads across, aslant and over a point: no longer than at rest, no shorter than the cloth folds. */
   private pullAcross(down: boolean): void {
     const { points, threads, rows } = this;
+    const slack = 1 - OVER_SEAT * this.legs.seated;
     for (let n = 0; n < threads.length; n++) {
       const { a, b, long, least } = threads[down ? n : threads.length - 1 - n]!;
       const d = dist(points, a, b);
-      const off = d > long ? d - long : Math.min((d - long) * this.soft, d - least);
+      const off = d > long ? d - long : Math.min((d - long) * this.soft, d - least * slack);
       if (off === 0 || d < 1e-9) continue;
       const heldA = a % (rows * 3) < HELD * 3;
       const heldB = b % (rows * 3) < HELD * 3;
@@ -272,6 +289,51 @@ export class SheetNet {
       }
   }
 
+  /** Keeps the edge of this sheet over that of `low`, which it laps behind: its last two chains go off the other's as far as they must. */
+  private layOver(low: SheetNet): void {
+    const by = this.spec.loose!.over!.by;
+    const last = (this.chains - 1) * this.rows;
+    for (let r = HELD; r < this.rows; r++) {
+      const frame = (last + Math.min(r, this.rows - 2)) * FRAME + 6;
+      this.liftOff(low.points, low.skin.frames, frame, (last + r) * 3, by, true);
+      this.liftOff(low.points, low.skin.frames, frame, (last + r) * 3, by, false);
+    }
+  }
+
+  /** The point `i` of the last chain and the line from it to the chain before: `mine` asks this sheet's point over the other's line, or this one's line over the other's point. */
+  private liftOff(other: Float64Array, n: Float64Array, f: number, i: number, by: number, mine: boolean): void {
+    const { points, before } = this;
+    const j = i - this.rows * 3;
+    const [line, point] = mine ? [other, points] : [points, other];
+    let along = 0;
+    let long = 0;
+    for (let k = 0; k < 3; k++) {
+      const way = line[j + k]! - line[i + k]!;
+      along += (point[i + k]! - line[i + k]!) * way;
+      long += way * way;
+    }
+    const t = along / (long || 1);
+    if (t < -0.2 || t > 1) return;
+    let off = 0;
+    let apart = 0;
+    for (let k = 0; k < 3; k++) {
+      const way = point[i + k]! - line[i + k]! - (line[j + k]! - line[i + k]!) * t;
+      off += (mine ? way : -way) * n[f + k]!;
+      apart += way * way;
+    }
+    if (off >= by || off < -DEEPEST || apart - off * off > BESIDE * BESIDE) return;
+    const push = by - off;
+    const share = mine ? 0 : Math.max(0, t);
+    const square = (1 - share) ** 2 + share ** 2;
+    for (let k = 0; k < 3; k++) {
+      const way = (n[f + k]! * push) / square;
+      points[i + k]! += way * (1 - share);
+      before[i + k]! += way * (1 - share);
+      points[j + k]! += way * share;
+      before[j + k]! += way * share;
+    }
+  }
+
   /** From the belt down no thread longer than at rest, to the bit. */
   private keepLength(): void {
     const { points, along, rows } = this;
@@ -292,6 +354,8 @@ export class SheetNet {
   private clear(l: number): void {
     const { points, before, legs } = this;
     const { spots, off } = this.skin;
+    // What he sits on lies as his weight has it, under the thighs and through their cones.
+    const sits = legs.seated > 0.5;
     for (let i = 0; i < spots.length; i++) {
       const { points: own, shares, pull } = spots[i]!;
       let x = off[i * 3]!;
@@ -305,6 +369,8 @@ export class SheetNet {
         z += points[p + 2]! * share;
       }
       if (!legs.pushOut(l, x, y, z, OUT)) continue;
+      const give = sits && own[own.length - 1]! >= this.tail ? legs.over(x, y, z) : 1;
+      if (give === 0) continue;
       CAME.fill(0);
       for (let k = 0; k < own.length; k++) for (let n = 0; n < 3; n++) CAME[n]! += (points[own[k]! + n]! - before[own[k]! + n]!) * shares[k]!;
       let into = 0;
@@ -318,8 +384,8 @@ export class SheetNet {
       legs.hold(l, x, y, z, CAME, OUT);
       for (let k = 0; k < own.length; k++)
         for (let n = 0; n < 3; n++) {
-          points[own[k]! + n]! += OUT[n]! * shares[k]! * pull;
-          before[own[k]! + n]! += PUSH[n]! * free * shares[k]! * pull;
+          points[own[k]! + n]! += OUT[n]! * shares[k]! * pull * give;
+          before[own[k]! + n]! += PUSH[n]! * free * shares[k]! * pull * give;
         }
     }
   }

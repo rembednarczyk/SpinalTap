@@ -163,6 +163,21 @@ export class SheetChains {
     return asked.every((n) => named.has(n)) ? new SheetChains(root, spec, named) : null;
   }
 
+  /** The sheets of a figure, each over the one it says it laps. */
+  static allOf(root: TransformNode, specs: readonly SheetSpec[], prefix = ""): SheetChains[] {
+    const made = specs.map((s) => SheetChains.create(root, s, prefix));
+    specs.forEach((s, n) => {
+      const low = s.loose?.over && s.loose.over.sheet < n ? made[s.loose.over.sheet] : null;
+      if (low) made[n]?.layOver(low);
+    });
+    return made.filter((s): s is SheetChains => s !== null);
+  }
+
+  /** Hangs this sheet's last chain over that of `low`, which is moved first. */
+  private layOver(low: SheetChains): void {
+    this.net.under = low.net;
+  }
+
   /** How much of what is seen moves as cloth, 0..1. */
   get moving(): number {
     return this.share;

@@ -9,6 +9,14 @@ const AIR = 0.09;
 const CUSHION = 0.4;
 /** How much of that is not the cloth's own speed after it: with none it flew on before the leg, with all of it it trailed 2 cm behind the simulated cloth. */
 const SOAK = 0.5;
+/** How square both thighs stand to the hips when he begins to sit and when he sits, and how far under its place the seat is at first (m). */
+const SITS = [0.45, 0.8] as const;
+const RISES = 0.25;
+/** The most the seat lifts a point in a pass (m), and how far ahead of the hips it leaves it. */
+const UP = 0.02;
+const UNDER_THIGH = 0.05;
+/** How far over the seat (m) the thighs' cones let the cloth be. */
+const PRESSED = 0.04;
 
 /**
  * The legs a loose sheet lies on (ADR-0132 E3f): a cone about each thigh and shin, as thick as the trousers there, and flatter when it is bent.
@@ -22,6 +30,12 @@ export class SheetLegs {
   /** Six numbers a leg, its ends now, and how thick it is at either. */
   private readonly ends: Float64Array;
   private readonly thick: Float64Array;
+  /** How far each leg stands out from the bone it hangs on, 0..1. */
+  private readonly bend: Float64Array;
+  /** Which of the legs are the thighs; what is under them (`sit`): the middle of the hips, the ways down and ahead, the level; how much he sits, 0..1. */
+  private readonly thighs: readonly number[];
+  private readonly seat = new Float64Array(10);
+  seated = 0;
   /** How hard the legs hold what is pressed on them, a share of the press. */
   grip: number;
   /** The way from a leg to a place, as `measure` left it. */
@@ -29,7 +43,7 @@ export class SheetLegs {
 
   /** `numbers`: of each leg's own bone in `Bones`, and of the one it hangs on. */
   constructor(
-    private readonly spec: Pick<SheetSpec, "legs" | "room" | "grip">,
+    private readonly spec: Pick<SheetSpec, "legs" | "room" | "grip" | "loose">,
     private readonly numbers: readonly (readonly [own: number, over: number])[],
     bones: number,
   ) {
@@ -39,6 +53,71 @@ export class SheetLegs {
     this.was = new Float64Array(bones * 12);
     this.ends = new Float64Array(this.count * 6);
     this.thick = new Float64Array(this.count * 2);
+    this.bend = new Float64Array(this.count);
+    this.thighs = spec.legs.flatMap((l, n) => (l.bone.endsWith("UpperLeg") ? [n] : []));
+  }
+
+  /** Finds the seat under him where the bones are now: only one whose both thighs are raised sits. */
+  sit(down: ArrayLike<number>): void {
+    this.seated = 0;
+    const loose = this.spec.loose;
+    if (!loose || this.thighs.length !== 2) return;
+    const { bones, seat, ends } = this;
+    const [i, j] = this.thighs as [number, number];
+    const share = Math.min(1, (Math.min(this.bend[i]!, this.bend[j]!) - SITS[0]) / (SITS[1] - SITS[0]));
+    if (share <= 0) return;
+    this.seated = share;
+    const [a, b] = [this.numbers[i]![0] * 12 + 9, this.numbers[j]![0] * 12 + 9];
+    let level = 0;
+    let along = 0;
+    for (let k = 0; k < 3; k++) {
+      const mid = (bones[a + k]! + bones[b + k]!) / 2;
+      const way = ends[i * 6 + 3 + k]! - ends[i * 6 + k]! + ends[j * 6 + 3 + k]! - ends[j * 6 + k]!;
+      seat[k] = mid;
+      seat[3 + k] = down[k]!;
+      seat[6 + k] = way;
+      level += mid * down[k]!;
+      along += way * down[k]!;
+    }
+    seat[9] = level + loose.seat + (1 - share) * RISES;
+    let long = 0;
+    for (let k = 0; k < 3; k++) {
+      seat[6 + k]! -= along * down[k]!;
+      long += seat[6 + k]! * seat[6 + k]!;
+    }
+    for (let k = 0; k < 3; k++) seat[6 + k]! /= Math.sqrt(long) || 1;
+  }
+
+  /** How much a thigh's cone holds a place of the tail out, 0..1: near the seat his weight, not the thigh's round, says how the cloth lies. */
+  over(x: number, y: number, z: number): number {
+    const { seat } = this;
+    return Math.min(1, Math.max(0, (seat[9]! - x * seat[3]! - y * seat[4]! - z * seat[5]!) / PRESSED - 1));
+  }
+
+  /**
+   * One who sits has the tail of his coat under him: what hangs behind him, from the number `tail` on, is taken up onto the seat and forward under the
+   * thighs. What he sits on is not known, and a tail that hung on went through a chair or a bench.
+   */
+  carry(points: Float64Array, before: Float64Array, side: number, tail: number): void {
+    if (this.seated === 0) return;
+    const { seat } = this;
+    for (let i = tail; i < points.length; i += 3) {
+      if (i % side < HELD * 3) continue;
+      let deep = -seat[9]!;
+      let ahead = 0;
+      for (let k = 0; k < 3; k++) {
+        deep += points[i + k]! * seat[3 + k]!;
+        ahead += (points[i + k]! - seat[k]!) * seat[6 + k]!;
+      }
+      if (deep <= 0) continue;
+      const on = Math.min(deep, UP) * this.seated;
+      const forth = Math.min(on, Math.max(0, UNDER_THIGH - ahead));
+      for (let k = 0; k < 3; k++) {
+        const by = seat[6 + k]! * forth - seat[3 + k]! * on;
+        points[i + k]! += by;
+        before[i + k]! += by;
+      }
+    }
   }
 
   /** Puts the legs where the bones are now. */
@@ -56,6 +135,7 @@ export class SheetLegs {
         const [p, q] = e === 0 ? [from, bent.from] : [to, bent.to];
         const at = (k: 0 | 1 | 2): number => p[k] + (q[k] - p[k]) * bend;
         for (let k = 0; k < 3; k++) ends[l * 6 + e * 3 + k] = bones[b + k]! * at(0) + bones[b + 3 + k]! * at(1) + bones[b + 6 + k]! * at(2) + bones[b + 9 + k]!;
+        this.bend[l] = bend;
         thick[l * 2 + e] = radius[e] + (bent.radius[e] - radius[e]) * bend;
       }
     });

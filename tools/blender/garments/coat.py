@@ -13,13 +13,15 @@ from panels import Element, cut_out, four, loops, placed, rims, split
 from wearcut import Obrys, evened, normals
 
 FLAP = 3  # columns behind a point's weights: its place from the front edge (0) to the vent (1), from the belt (0) to the hem (1), and 1 at a flap's points
-ROWS = 0, .05, .11, .18, .26, .35, .45, .55, .66, .77, .885, .97, 1  # of a flap's net, from the belt to the hem
+ROWS = 0, .05, .12, .21, .31, .42, .54, .66, .77, .885, .97, 1  # of a flap's net, from the belt to the hem
 CLOSE = .012  # metres the shoulders and the sleeves lie over the shirt's own cut
 OFF = .005  # the least metres between the coat and what is worn under it
 PAD = .008  # metres the shoulder is squared by
 WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
 EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
-WAVE = .005, 3  # metres in and out, and how many times round a flap, its cloth waves at the hem: as Blender's wool falls
+WAVE = .009, 3, .4  # metres in and out, and how many times round a flap, its cloth falls in folds at the hem, and the share by which it stands off for them: none goes into the trousers
+DEEP = .75  # how dark a fold is at its bottom: the toon light has two tones, and a fold 2 cm deep turned from neither
+CUFF = {'szerokosc_mm': 28, 'grubosc_mm': 2, 'podwiniecie_mm': 25}, 14, (.10, .02)  # the sleeve's band, its sides, and metres from its end over which the sleeve grows round
 LAPS_FROM = .10  # metres under the belt from which on the two flaps lap whole
 UNDER = .014  # metres his left flap runs before the right one where they lap
 STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
@@ -33,9 +35,10 @@ def coat(who, card, build, worn):
     k = {**k, 'luz_mm': entry['przod_L'][1]['luz_mm']}
     form = Form(who, k, worn)
     out, t, w, arm = top(who, k, worn, form)
+    round_ends(who, out, arm, t)
     p, t, w = with_flaps(who, form, out, t, w)
     n = placed(p, t)
-    made, mid = {}, p[t].mean(1)
+    made, cuffs, mid = {}, {}, p[t].mean(1)
     flap = w[t][:, :, -1].all(1) & (mid[:, 1] < form.belt)
     side = np.where(np.where(flap, w[t][:, :, -1].sum(1), mid[:, 0]) < 0, 'L', 'R')  # where the flaps lap each runs past the middle
     sleeve = arm[t].min(1) >= 0 if len(arm) == len(p) else np.concatenate([arm, np.full(len(p) - len(arm), -1.0)])[t].mean(1) > 0
@@ -45,15 +48,51 @@ def coat(who, card, build, worn):
             continue
         kind, s = name.split('_')
         mask = (side == s) & (sleeve if kind == 'rekaw' else ~sleeve & (front if kind == 'przod' else ~front))
-        made[name] = cut_out(name, own['rola'], p, n, w, t, mask)
+        e = made[name] = cut_out(name, own['rola'], p, n, w, t, mask)
+        on = e.w[:, -1] != 0
+        e.shade[on] = DEEP * np.clip(-folds(e.w[on, -FLAP], e.w[on, 1 - FLAP]) / WAVE[0], 0, 1) ** 1.5
+        if kind == 'rekaw':
+            e = made[name] = pieces.rounded(e, CUFF[1])
+            cuffs['mankiet_' + s] = pieces.cuff('mankiet_' + s, own['rola'], e, sleeve_way(who, -1 if s == 'L' else 1), CUFF[0])
     made['brzeg'] = turned_in(who, 'brzeg', entry['przod_L'][1]['rola'], p, t, n, w, thick)
     if 'kolnierz' in entry:
         own = entry['kolnierz'][1]
         made['kolnierz'] = collar(who, form, 'kolnierz', own, [made[x] for x in made if x.startswith(('przod', 'plecy', 'rekaw'))])
+    made.update(cuffs)
     for e in made.values():
         e.w, e.flap = e.w[:, :-FLAP], e.w[:, -FLAP:]
         e.form = form
     return made
+
+
+def sleeve_way(who, side):
+    """The way down a forearm."""
+    return pieces.unit((who.s.at['Hand'] - who.s.at['LowerArm']) * [side * np.sign(who.s.at['Hand'][0]), 1, 1])
+
+
+def round_ends(who, p, arm, t):
+    """Makes the sleeves' ends round and cut square, in place: the skin they are cut from has a dozen uneven sides there."""
+    for walk in loops(t):
+        if np.abs(p[walk, 0]).min() < abs(who.s.at['LowerArm'][0]):
+            continue
+        side = np.sign(p[walk[0], 0])
+        way, core = sleeve_way(who, side), p[walk].mean(0)
+        own = np.flatnonzero((arm > .5) & (p[:, 0] * side > 0))
+        off = p[own] - core
+        far = off @ way
+        out = off - far[:, None] * way
+        wide = np.linalg.norm(out, axis=1)
+        end = np.isin(own, walk)
+        k = np.where(end, 1, ss(-CUFF[2][0], -CUFF[2][1], far))
+        radius = np.linalg.norm(p[walk] - core - ((p[walk] - core) @ way)[:, None] * way, axis=1)
+        near = wide + k * (np.percentile(radius, 60) - wide)
+        far = np.where(end, 0, np.minimum(far, -.004 * k))
+        p[own] = np.where((k > 0)[:, None], core + far[:, None] * way + out * (near / np.maximum(wide, 1e-9))[:, None], p[own])
+
+
+def folds(s, r):
+    """How far out of its even round a flap falls at the shares `s` from its front edge and `r` below the belt, in metres."""
+    return WAVE[0] * np.sin(2 * np.pi * (WAVE[1] * s + .08 * np.sin(2 * np.pi * s))) * ss(.06, .75, r)
 
 
 class Form:
@@ -195,7 +234,7 @@ def with_flaps(who, form, p, t, w):
             q = form.on(fine, np.full(120, y))
             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
             q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
-            wave = WAVE[0] * np.sin(2 * np.pi * WAVE[1] * s) * ss(.05, .9, r)
+            wave = folds(s, r) + WAVE[2] * WAVE[0] * ss(.06, .75, r) * ss(0, .1, s) * ss(1, .9, s)
             q[:, [0, 2]] *= (1 + wave / np.linalg.norm(q[:, [0, 2]], axis=1))[:, None]
             k = ss(.12, 0, r)
             if side < 0:
@@ -229,6 +268,8 @@ def turned_in(who, name, role, p, t, n, w, thick):
     """The coat's edges turned in: a strip as thick as the edge all along them, and one that runs back under the cloth."""
     parts = []
     for walk in loops(t):
+        if np.abs(p[walk, 0]).min() > abs(who.s.at['LowerArm'][0]):  # a sleeve has its band
+            continue
         q, up = p[walk], n[walk]
         along = np.roll(q, -1, 0) - np.roll(q, 1, 0)
         inside = pieces.unit(np.cross(up, along))
@@ -236,9 +277,9 @@ def turned_in(who, name, role, p, t, n, w, thick):
             inside = pieces.unit(np.roll(inside, 1, 0) + 2 * inside + np.roll(inside, -1, 0))
         low, back = q - up * thick, q + inside * EDGE - up * thick * TURNED
         m = len(walk)
-        rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .5 * up), pieces.unit(-inside - .7 * up), -up])
+        rows, lean = np.concatenate([q, low, back]), np.concatenate([pieces.unit(-inside + .2 * up), pieces.unit(-inside - .3 * up), -up])
         tri = pieces.outward(rows, pieces.net(3, m, True), np.where((np.arange(3 * m) < 2 * m)[:, None], lean, 0))
-        parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.02, .02, .02], m)))
+        parts.append(Element(name, role, rows, lean, np.tile(w[walk], (3, 1)), tri, np.repeat([.0, .0, .02], m)))
     return pieces.joined(name, parts)
 
 
