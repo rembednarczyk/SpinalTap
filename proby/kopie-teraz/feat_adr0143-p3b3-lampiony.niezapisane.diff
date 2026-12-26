@@ -1,12 +1,30 @@
 diff --git a/packages/engine/test/lantern-lines.test.ts b/packages/engine/test/lantern-lines.test.ts
-index 785be3b8f..c759899bd 100644
+index 785be3b8f..93b68c221 100644
 --- a/packages/engine/test/lantern-lines.test.ts
 +++ b/packages/engine/test/lantern-lines.test.ts
+@@ -150,7 +150,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+     return null;
+   };
+ 
+-  it("cut through nothing that stands or hangs there and keep 3.5 m over the paving: no sign, rod, bay, balcony, superstructure, crown of a tree, screen or lamp", { timeout: 20_000 }, () => {
++  it("cut through nothing that stands or hangs there and keep 3.5 m over the paving: no sign, rod, bay, balcony, superstructure, crown of a tree, screen or lamp", { timeout: 20_000 }, async () => {
+     expect(STREET_CABLES.map(fault)).toEqual(STREET_CABLES.map(() => null));
+     // Each of them is seen by the same check once a cable is moved into it.
+     const first: SpanCable = STREET_CABLES[0]!;
+@@ -190,7 +190,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+     expect(kept).toBeGreaterThan(40);
+   });
+ 
+-  it("leave the superstructures over the street in sight: less of them hidden than behind chance's cables, and no house's two points more", { timeout: 20_000 }, () => {
++  it("leave the superstructures over the street in sight: less of them hidden than behind chance's cables, and no house's two points more", { timeout: 20_000 }, async () => {
+     const spans = frames.flatMap((f) => findSpans(f, entries.acrossAt)).filter(onStretch);
+     type Hung = { readonly c: SpanCable; readonly spots: readonly Vec[]; readonly half: readonly [number, number] };
+     const today: Hung[] = spans.flatMap((s) => spanCables(s, false, ground).map((c) => ({ c, spots: spanLanterns(s, c, 0.2), half: [0.12, 0.13] as const })));
 @@ -224,6 +224,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
        }, 0);
        return { id: d.id, before: share(today), after: share(fans) };
      });
-+    console.log("ROWS", JSON.stringify(rows.map((r) => [r.id, r.before.toFixed(2), r.after.toFixed(2)])));
++    (await import("node:fs")).appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/p3b3-liczby.txt", JSON.stringify(rows.map((r) => [r.id, r.before.toFixed(2), r.after.toFixed(2)])) + "\n");
      const mean = (k: "before" | "after") => rows.reduce((s, r) => s + r[k], 0) / rows.length;
      expect(mean("before")).toBeGreaterThan(3);
      expect(mean("after")).toBeLessThan(mean("before"));

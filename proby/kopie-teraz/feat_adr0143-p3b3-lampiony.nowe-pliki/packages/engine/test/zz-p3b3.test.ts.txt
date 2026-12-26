@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs";
 import { it } from "vitest";
 import { cablePoint } from "../src/renderer/mapcity/canyon-plan";
 import { STREET_CABLES, streetLanterns } from "../src/renderer/mapcity/lantern-lines";
@@ -11,5 +12,5 @@ it("x", () => {
   const cell = { minX: 256, maxX: 384, minZ: -128, maxZ: 0 };
   const n = (lite: boolean) => { const [a, b] = [new MeshSink(), new MeshSink()]; planLanternBodies(a, spans, cell, lite, g); planLanternGlass(b, spans, cell, lite, g); return [a.vertexCount, a.indices.length / 3, b.vertexCount, b.indices.length / 3]; };
   const col: Record<string, number> = {}; STREET_CABLES.forEach((c) => { col[c.lanterns ?? "goly"] = (col[c.lanterns ?? "goly"] ?? 0) + 1; });
-  console.log("KABLE", STREET_CABLES.length, "LAMPIONY", streetLanterns().length, "hak", Math.min(...o), Math.max(...o), "przeswit", low, "pc", n(false), "tel", n(true), JSON.stringify(col));
+  appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/p3b3-liczby.txt", JSON.stringify({ kable: STREET_CABLES.length, lampiony: streetLanterns().length, hak: [Math.min(...o), Math.max(...o)], przeswit: low, pc: n(false), tel: n(true), col }) + "\n");
 });

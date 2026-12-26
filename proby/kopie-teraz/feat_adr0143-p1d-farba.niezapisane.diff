@@ -65,7 +65,7 @@ index 7b00b42d5..ae4b4ada7 100644
    gl_FragColor = vec4(color, texel.a);
  ${INK_MARK_GLSL}#else
 diff --git a/packages/engine/src/npr/wall-paint.ts b/packages/engine/src/npr/wall-paint.ts
-index 11755c67c..4ca523c73 100644
+index 11755c67c..e16122c36 100644
 --- a/packages/engine/src/npr/wall-paint.ts
 +++ b/packages/engine/src/npr/wall-paint.ts
 @@ -42,11 +42,17 @@ export const WALL_PAINT = {
@@ -83,7 +83,7 @@ index 11755c67c..4ca523c73 100644
 +  /** A trim (the frame of a window, a cornice) is of stucco: no strokes, this much of the patches and the streaks, and what gives their light back. */
 +  trim: { patch: 0.4, streak: 0.66, even: 1.05 },
 +  /** A roof has no light on it whose edge would show the brush: soft patches in its shade, metres of a tile of them and how deep; the haze before a far house takes them too, by \`haze\`. */
-+  roof: { size: 11, deep: 1.3, day: 0.4, haze: 0.9 },
++  roof: { size: 24, deep: 1.5, day: 0.4, haze: 0.9 },
    /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
    brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
    /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */

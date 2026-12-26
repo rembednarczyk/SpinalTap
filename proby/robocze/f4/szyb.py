@@ -40,6 +40,7 @@ class Baza:
             if leg:
                 E=L.reshape(-1,16,13,3)*100
                 r=[t.query(Y[k][s.io].reshape(16,13,3)[5:])[0]*100 for k,t in leg.items()]; o.update(brz=max(q[:,[0,-1]].max() for q in r),odst=max(q.max() for q in r))
+                o['dach']=max(cKDTree(np.concatenate([pn[k]])).query(Y[k][s.io].reshape(16,13,3)[6:11,11:13].reshape(-1,3))[0].max()*100 for k in (20,40,60))
                 o['rog']=max((E[k,6:12,11:13,1]-E[k,5,11:13,1]).max() for k in (20,40,60)); o['szer']=min((E[k,-1,1,0]-E[k,-1,11,0]) for k in (20,40,60))
             out[c]=o
         return out
@@ -49,7 +50,7 @@ def przebicie(s,Y,pn):
         g=q.reshape(16,13,3)[4:]; g=np.concatenate([g[:-1],(g[:-1]+g[1:])/2],1).reshape(-1,13,3) if 0 else g
         f=np.empty((2*len(g)-1,13,3)); f[::2]=g; f[1::2]=(g[:-1]+g[1:])/2; h=np.empty((len(f),25,3)); h[:,::2]=f; h[:,1::2]=(f[:,:-1]+f[:,1:])/2
         du=np.gradient(h,axis=1); dv=np.gradient(h,axis=0); n=np.cross(du,dv); n/=np.linalg.norm(n,axis=2,keepdims=True)+1e-12
-        n*=s.znak; inn=h[1:-1,1:-1].reshape(-1,3); nn=n[1:-1,1:-1].reshape(-1,3); d,i=cKDTree(inn).query(p,distance_upper_bound=.03); k=np.isfinite(d); e=((p[k]-inn[i[k]])*nn[i[k]]).sum(1); lat=np.sqrt(np.maximum(d[k]**2-e**2,0)); worst=max(worst,int(((e>.001)&(lat<.012)).sum()))
+        n*=s.znak; inn=h[1:-1,1:-1].reshape(-1,3); nn=n[1:-1,1:-1].reshape(-1,3); d,i=cKDTree(inn).query(p,distance_upper_bound=.03); k=np.isfinite(d); e=((p[k]-inn[i[k]])*nn[i[k]]).sum(1); lat=np.sqrt(np.maximum(d[k]**2-e**2,0)); worst=max(worst,int(((e>-.001)&(lat<.012)).sum()))
     return worst
 Baza.przebicie=przebicie; Baza.znak=-1
 CEL={'stanie':(9.1,4.5,12),'chod':(7.5,12.9,43),'bieg':(12.1,33.7,97),'zwrot':(10.8,30.2,56),'zwrot w biegu':(13.7,31.0,68),'siad':(30.4,16.4,47),'kucanie':(16.4,6.1,16)}
@@ -57,4 +58,4 @@ def graj(nazwa,env,who='1',ver='b2',plik=PL):
     r=subprocess.run(['node','--experimental-transform-types','--no-warnings','graj.ts',ver,plik,who,f'wyn/{nazwa}'],cwd=S+'/f4',env={**os.environ,**{k:str(v) for k,v in env.items()}},capture_output=True,text=True)
     if r.returncode: raise RuntimeError(r.stderr[-800:])
     return r.stdout.strip()
-def pokaz(o): return ' | '.join(f"{c[:3]+c[-3:]} {v['wzor']:.1f} p{v['p99']:.0f} m{v['max']:.0f}/{v['n60']} r{v['mid']:.0f}/{v['hem']:.0f} s{v['spocz']:.1f} x{v['prz']}"+(f" brz{v['brz']:.1f} rog{v['rog']:.1f} sz{v['szer']:.0f}" if 'rog' in v else '') for c,v in o.items())
+def pokaz(o): return ' | '.join(f"{c[:3]+c[-3:]} {v['wzor']:.1f} p{v['p99']:.0f} m{v['max']:.0f}/{v['n60']} r{v['mid']:.0f}/{v['hem']:.0f} s{v['spocz']:.1f} x{v['prz']}"+(f" brz{v['brz']:.1f} rog{v['rog']:.1f} dach{v['dach']:.1f} sz{v['szer']:.0f}" if 'rog' in v else '') for c,v in o.items())
