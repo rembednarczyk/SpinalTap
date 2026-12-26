@@ -106,11 +106,14 @@ Test wybicia w tej gałęzi zmieniony: wymagał otwarcia rąk w jednej klatce, a
 
 Zmienione oczekiwania istniejących testów: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98).
 
-@@MUTACJE@@
+Mutacje: 148 w `docs/mutacje/rece-w-ciele.json`, @@LICZBA@@. Pięć ma wpisane oczekiwanie „przechodzi” z powodem w nazwie (`CUFF`, `OVER_JOINT`, `FIRST_STEPS`). `OF_HAND` 12 pada wyjątkiem, a nie progiem: dłoń nie ma wtedy żadnego punktu pomiaru.
+
+Czego nie pokazują testy lokalne: pierwszy test `e2e/models.spec.ts` („placeholder VRoid cast…”) nie zmieścił się w limicie czasu w żadnym z czterech lokalnych przebiegów tej gałęzi. Na czystym main, jeden przebieg na tej samej maszynie, też nie. Rozstrzyga CI. Test z migawkami Rynku przechodzi.
 
 ## Znaleziska poboczne, nienaprawiane
 - Podgląd postaci w menu (`preview-stage.ts`) nie woła `clearArms`.
 - Przeładowanie długiej broni trzyma dłoń 80 do 90 mm w ciele, tak samo na main.
+- Dalecy siedzący (`crowd-pose.ts`) mają ręce ze starej pozy; różnicy przy przejściu z bliska nie porównywałem.
 - Tetsu, Kaito i Kurosawa w części cyklu stania mocno schylają głowę i plecy. Kąty głowy, tułowia i nóg są identyczne z main.
 
 Migawki `rynek-twarz` i `rynek-marsz` odświeżone w osobnym commicie: zmieniły się tylko ramiona i dłonie Seki oraz cień ręki na nodze.

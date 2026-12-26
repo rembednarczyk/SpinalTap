@@ -1,0 +1,982 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/mut/p8.json",
+ "ref": "HEAD",
+ "sha": "a781dc55cf04f041e5ac203e4976b620a033daaa",
+ "baseline": {
+  "files": 2,
+  "tests": 35,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nasycenie w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: expected 0.8831074244533629 to be greater than 1.12",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "nasycenie w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves the shadows as dark as the dusk made them, whatever their hue, over the near black: AssertionError: 1.3,0.9,0.8 0.128: expected true to be false // Object.is equality",
+     "packages/engine/test/film-curve.test.ts > the film's colour turns the dusk's cold grey into Krakowskie's plum and leaves the old town cold: AssertionError: expected 0.7391654225694416 to be greater than 0.8",
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a green tree and a rusty wall in the shadow their own colour: AssertionError: expected 0.86413880597316 to be greater than 0.95"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "stopa w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9418093878907499 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }",
+     "packages/engine/test/film-curve.test.ts > the film's colour keeps the vision's own numbers: AssertionError: expected 0.210654613209587 to be close to 0.20122946643021658, received difference is 0.009425146779370425, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "stopa w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }",
+     "packages/engine/test/film-curve.test.ts > the film's colour keeps the vision's own numbers: AssertionError: expected 0.24805536608283163 to be close to 0.2948485183931284, received difference is 0.04679315231029679, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 1 w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9682018093636346 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0060734553268436 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: expected 1.1066174912712397 to be greater than 1.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 1 w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour only rises, so nothing trades places between shadow and light: AssertionError: expected 0.3122558831152439 to be greater than 0.3122558831152439",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected 0.3122558831152437 to be greater than or equal to 0.3122558831152439"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 2 w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }",
+     "packages/engine/test/film-curve.test.ts > the film's colour keeps the vision's own numbers: AssertionError: expected 0.22890938393244908 to be close to 0.256968567009099, received difference is 0.028059183076649896, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 2 w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9753637992961025 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0014971947389641 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: expected 1.09603002785842 to be greater than 1.12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 3 w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour only rises, so nothing trades places between shadow and light: AssertionError: expected 0.7938643536000927 to be greater than 0.7938643536000929",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }",
+     "packages/engine/test/film-curve.test.ts > the film's colour keeps the vision's own numbers: AssertionError: expected 0.23663091739390404 to be close to 0.20648281391738396, received difference is 0.030148103476520083, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 3 w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9703280002320572 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: 0.7,0.5,0.3: expected 0.4446414174647554 to be close to 0.3810338015378596, received difference is 0.06360761592689579, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 4 w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }",
+     "packages/engine/test/film-curve.test.ts > the film's colour keeps the vision's own numbers: AssertionError: expected 0.23024292668905888 to be close to 0.17764094619543136, received difference is 0.05260198049362752, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 4 w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9790887860175584 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: expected 1.0920855852150728 to be greater than 1.12",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 41,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 5 w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9642543329743266 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0026731173450139 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: expected 0.023479944328751445 to be greater than 0.060998357582541074"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 38,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa 5 w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 1.5891363046464169 to be less than 1.5",
+     "packages/engine/test/film-curve.test.ts > the film's colour only rises, so nothing trades places between shadow and light: AssertionError: expected 0.9907 to be greater than 0.9907",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0068934868166957 to be greater than 1.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 37,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa S w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9419813355742503 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0095588882965398 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "krzywa S w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 1.9065659030123245 to be less than 1.5",
+     "packages/engine/test/film-curve.test.ts > the film's colour only rises, so nothing trades places between shadow and light: AssertionError: expected 0.9907 to be greater than 0.9907",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0068934868166957 to be greater than 1.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "próg cienia w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves the shadows as dark as the dusk made them, whatever their hue, over the near black: AssertionError: 0.02: expected 0.9383427490129895 to be close to 1, received difference is 0.06165725098701047, but expected 0.005",
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected [ 0.18993574954950287, …(2) ] to deeply equal [ 0.20388630273204128, …(2) ]",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "próg cienia w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9994799529417824 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0074674125039298 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: 0.06: expected 0.2902984113845642 to be close to 0.2694992495402544, received difference is 0.0207991618443098, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "przecięcie krzywej w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 1.0142170821215841 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "przecięcie krzywej w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9680062331478413 to be less than 0.93",
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.0071277342195435 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "odcień świateł od w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 35,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "odcień świateł od w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: expected 0.06820301250550626 to be greater than 0.1428321500628975",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "odcień świateł do w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "odcień świateł do w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves a lit window its hue, and deepens the same colour in the dark: AssertionError: 1,0.7,0.42: expected 0.43384177439655347 to be close to 0.36158491208140486, received difference is 0.0722568623151486, but expected 0.05",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 34,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "róż świateł od w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "róż świateł od w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "róż świateł do w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "róż świateł do w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.00116215944046 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta siła w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: 1 0.5: expected 0.912 to be close to 0.8240000000000001, received difference is 0.08799999999999997, but expected 5e-7",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta siła w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: 1 0.5: expected 0.472 to be close to 0.8240000000000001, received difference is 0.3520000000000001, but expected 5e-7",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 36,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta od w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected [ 1, 0.9683383703703704, 0.967292416 ] to deeply equal [ 1, 1, 1 ]",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta od w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected 1 to be less than 0.999",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta do w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: 1 0.5: expected 0.5 to be close to 0.8240000000000001, received difference is 0.32400000000000007, but expected 5e-7",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta do w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected 0.9997626802740924 to be less than 0.999",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 31,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "cień bez zakotwiczenia",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour is the same in the shader and on the CPU: AssertionError: 0 0 0.3: expected 0.03540107898452873 to be close to 0.033635328450427805, received difference is 0.0017657505341009266, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "kolor obcięty zamiast ściszony",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour is the same in the shader and on the CPU: AssertionError: 1 0 0.3: expected 0.2787899451881015 to be close to 0.24831313838615524, received difference is 0.030476806801946282, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta gasi też cień",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected [ 0.18166127913212227, …(2) ] to deeply equal [ 0.22471991430290206, …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "winieta bez wpływu",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: 0.06: expected 0.28097068020187094 to be close to 0.2603579536182485, received difference is 0.020612726583622454, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  },
+  {
+   "name": "skaner bez wpływu",
+   "file": "packages/engine/src/npr/paint-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > what the paint is told the scanner takes the paint off as it comes on: AssertionError: expected 1 to be less than 1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 51,
+   "tests": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "name": "kontur bez znaku",
+   "file": "packages/engine/src/npr/paint-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are on a character's outline and not on the scanner's fill, which is blended by its alpha: AssertionError: expected '#ifdef LOGARITHMICDEPTH\\n#extension G…' to contain '0.99216'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 51,
+   "tests": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}
