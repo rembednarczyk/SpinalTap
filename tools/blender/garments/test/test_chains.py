@@ -96,7 +96,7 @@ class Numbers(unittest.TestCase):
         k = np.arange(48)
         t = np.concatenate([np.column_stack(q) + 48 * r for r in range(20) for q in ((k, (k + 1) % 48, k + 48), ((k + 1) % 48, (k + 1) % 48 + 48, k + 48))])
         a, b = np.array([.1, 1, 0]), np.array([.1, .6, 0])
-        half, most = (chains.thick(p, t, a, b, share) for share in (50, 90))
+        half, most = (chains.thick(p, t, a, b, (share, share)) for share in (50, 90))
         self.assertTrue(np.allclose(half, .06, atol=.002), half)
         self.assertTrue(np.allclose(most, .078, atol=.002), most)
 
@@ -230,7 +230,7 @@ class Files(unittest.TestCase):
         entry = sheet_of(self.body[garmentbuild.CHAINS])
         radii = np.array([leg['radius'] for leg in entry['legs']])
         self.assertTrue(((radii > .05) & (radii < .13)).all(), radii)
-        self.assertTrue(.0185 < entry['room'] < .022 and 0 < entry['grip'] < 1 and .3 < entry['fold'] < .9, entry)
+        self.assertTrue(.0185 < entry['room'] < .022 and entry['grip'] == .1 and entry['fold'] == .75, entry)
 
     def test_a_raised_thigh_is_flat_over_its_bone_and_broad_beside_it(self):
         entry = sheet_of(self.body[garmentbuild.CHAINS])
@@ -242,9 +242,9 @@ class Files(unittest.TestCase):
             with self.subTest(name):
                 if name.endswith('UpperLeg'):
                     self.assertEqual(leg['over'], 'J_Bip_C_Hips')
-                    # five centimetres over the bone near the hip, seven near the knee; about the bone itself it was 7.7 and 8.7, and the sheet stood off like a roof with a horn
-                    self.assertTrue(.035 < top[0] < .052 and .058 < top[1] < .073, top)
-                    self.assertTrue(.10 < bent['radius'][0] < .125 and .085 < bent['radius'][1] < .105, bent)
+                    # four and a half centimetres over the bone near the hip, seven and a half near the knee; about the bone itself it was 7.7 and 8.7, and the sheet stood off like a roof with a horn
+                    self.assertTrue(.04 < top[0] < .051 and .071 < top[1] < .083, top)
+                    self.assertTrue(.10 < bent['radius'][0] < .125 and .10 < bent['radius'][1] < .115, bent)
                 else:
                     self.assertTrue(np.allclose(low, 0) and np.abs(np.subtract(leg['radius'], bent['radius'])).max() < .006, name)
 

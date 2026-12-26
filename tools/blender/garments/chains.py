@@ -12,6 +12,8 @@ import drape
 
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
 ROOM = .006  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers, with 4 mm one on the way down on a knee as much
+HOLDS = .2  # of the material's friction: the engine presses a place that lies on a leg nine times a picture, and with all of it the sheet hung on a raised thigh half slid off
+FOLDS = .75  # at most of the way between two neighbouring chains' points stays when the cloth folds: with .8 the free side of the sheet stood off a kneeling man by 3 cm more, with .7 the trousers came through
 HELD = 2  # points of a chain he holds (`sheet-file.ts`)
 LOW, NARROW, APART = .80, .062, .02  # metres: below this height and this far from the middle the net gets a point more between columns further apart than the last, and the middle chain's fold is a curve
 ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole
@@ -19,8 +21,8 @@ BELLY = .06, .09  # metres: half the way between the thighs, and how round the f
 EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
 FLAT = .4  # of its thickness the hem turned in keeps in the row the sheet folds up from
 SEAT = drape.STEPS[12]  # he sits
-STANDS, BENT = 90, (50, 75)  # per cent of a leg's cloth that is no further out than its radius, standing, and of a thigh and a shin when bent
-SUNK = (.65, .33), (0, 0)  # of a thigh's and a shin's radius standing, at the upper and the lower end: how far behind its bone the middle of a bent leg lies. A raised thigh is
+STANDS, BENT = (90, 90), ((50, 75), (75, 75))  # per cent of a leg's cloth that is no further out than its radius at the upper and the lower end, standing, and of a thigh and a shin when bent
+SUNK = (.57, .33), (0, 0)  # of a thigh's and a shin's radius standing, at the upper and the lower end: how far behind its bone the middle of a bent leg lies. A raised thigh is
 # broad and flat, 5 cm over its bone and 8 beside it: about the bone the sheet stood 3 to 5 cm over it like a roof, with a sharp horn at the belt
 WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
@@ -112,14 +114,14 @@ def leg_sizes(who, side):
 
 def thick(p, t, a, b, most):
     """The radii of the cloth `p` with the triangles `t` round a leg's bone from `a` to `b`, near its upper and its lower end, where the sheet lies on it: so far
-    out that `most` per cent of it stays inside."""
+    out that `most` per cent of it stays inside, for either end."""
     q = np.concatenate([np.einsum('c,ncx->nx', share, p[t]) for share in WITHIN])
     way = b - a
     share = (q - a) @ way / (way @ way)
     off = q - a - share[:, None] * way
     far = np.linalg.norm(off, axis=1)
     seen = (q[:, 0] * a[0] > 0) & (off[:, 2] < -AHEAD * far) & (off[:, 0] * np.sign(a[0]) > -.3 * far)
-    return [float(np.percentile(far[seen & (np.abs(share - s) < .18)], most)) for s in (.12, .88)]
+    return [float(np.percentile(far[seen & (np.abs(share - s) < .18)], per)) for s, per in zip((.12, .88), most)]
 
 
 def denser(e):
@@ -184,7 +186,7 @@ def hung(who, sewn, places, material):
     legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in sizes]
     cloth = drape.sukno(material)
     entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
-             'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie']), 'fold': rounded(min(cloth.stiff, .8))}
+             'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie'] * HOLDS), 'fold': rounded(min(cloth.stiff, FOLDS))}
     nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows[HELD - 1:])]
     return entry, nodes, weights
 
