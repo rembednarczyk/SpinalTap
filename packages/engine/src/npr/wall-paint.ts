@@ -184,6 +184,20 @@ vec2 brushedAt(vec2 q) {
 #endif
 `;
 
+/** After a wall's own drawing and the dusk's paint: its coat. */
+export const WALL_COAT_GLSL = /* glsl */ `#ifdef PAINTED
+  albedo = wallPaint(albedo, vUV, vUV2, n, vWorldPos, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
+#endif
+`;
+
+/** Before the sun's own band, which gives the strokes' edge back after it. */
+export const WALL_SUN_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE)
+  // The sun lights a wall evenly: the strokes have no edge to move and would lie all over it. The vision's night has them.
+  float strokes = brushEdge;
+  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
+#endif
+`;
+
 /** After the light of the lamps and of the shop fronts, before the haze: the shade of a wall, not of its panes nor of a roof. */
 export const WALL_SHADE_GLSL = /* glsl */ `#ifdef PAINTED
   if (abs(n.y) < 0.5) color = mix(wallShade(color), color, glass.a);

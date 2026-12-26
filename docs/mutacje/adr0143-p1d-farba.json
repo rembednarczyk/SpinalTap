@@ -2081,7 +2081,7 @@
   },
   {
    "nazwa": "pociągnięcia na słońcu",
-   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);\n",
    "zamiana": "",
    "oczekiwanie": "pada",
@@ -2091,7 +2091,7 @@
   },
   {
    "nazwa": "księżyc bez pociągnięć",
-   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);\n",
    "zamiana": "  brushEdge = 0.0;\n",
    "oczekiwanie": "pada",
@@ -3352,7 +3352,7 @@
   },
   {
    "nazwa": "ściana bez farby",
-   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "  albedo = wallPaint(albedo, vUV, vUV2, n, vWorldPos, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));\n",
    "zamiana": "",
    "oczekiwanie": "pada",
@@ -3362,7 +3362,7 @@
   },
   {
    "nazwa": "dzień jak noc",
-   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
    "tekst": "vWorldPos, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0)",
    "zamiana": "vWorldPos, 1.0",
    "oczekiwanie": "pada",

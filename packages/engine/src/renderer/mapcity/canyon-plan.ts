@@ -26,9 +26,19 @@ export interface Across {
   readonly id: number;
   readonly top: number;
   readonly clutter: number;
+  /** Its own ground floor. */
+  readonly base?: number;
 }
 
 export type AcrossAt = (x: number, z: number, self: number) => Across | null;
+
+export type GroundAt = (x: number, z: number) => number | null;
+
+/** A row of the curtains down the deptak: how high over the street its line is tied (m), and its rods' colours by turns. */
+export interface CurtainRow {
+  readonly high: number;
+  readonly colors: readonly string[];
+}
 
 export interface Span {
   /** On this building's wall. */
@@ -40,6 +50,10 @@ export interface Span {
   readonly width: number;
   /** Street level (this building's ground floor) and the lower of the two tops. */
   readonly base: number;
+  /** The higher of the two ground floors: a street across a slope climbs from one house to the other. */
+  readonly foot?: number;
+  /** The street's surface under it, for what hangs low over it (the full look's curtains, G-2086); told by who plans that. */
+  readonly groundAt?: GroundAt;
   readonly top: number;
   readonly clutter: number;
   /** The first span of a wall: billboards and footbridges go only there. */
@@ -47,6 +61,8 @@ export interface Span {
   readonly seed: number;
   /** The places of remembrance its building's signs keep off (G-943): its billboard and curtain too. */
   readonly remembrance?: MapBuilding["remembrance"];
+  /** One of the rows of curtains down the deptak hangs here (`curtainSpans`). */
+  readonly row?: CurtainRow;
   /** Another footbridge of the same building hangs within FOOTBRIDGE_GAP: this span carries none. */
   readonly footbridgeless?: true;
 }
@@ -64,10 +80,32 @@ export const FOOTBRIDGE_GAP = 40;
 
 const along = (w: Wall): P2 => ({ x: (w.b.x - w.a.x) / w.length, z: (w.b.z - w.a.z) / w.length });
 
+/** What stands across the street from the point `a` of a wall: the building, and how far its wall is (m); null: nothing within `SPAN_MAX`. */
+export const reachAcross = (f: FacadeFrame, w: Wall, a: P2, across: AcrossAt): { readonly hit: Across; readonly width: number } | null => {
+  for (let d = 1; d <= SPAN_MAX; d++) {
+    const hit = across(a.x + w.nx * d, a.z + w.nz * d, f.b.id);
+    if (!hit) continue;
+    // The other wall lies within the last metre: halve towards it.
+    let [lo, hi] = [d - 1, d];
+    for (let i = 0; i < 4; i++) {
+      const mid = (lo + hi) / 2;
+      if (across(a.x + w.nx * mid, a.z + w.nz * mid, f.b.id)) hi = mid;
+      else lo = mid;
+    }
+    return { hit, width: hi };
+  }
+  return null;
+};
+
+/** The span from the point `a` of a wall to what stands `width` metres across from it. */
+export const spanTo = (f: FacadeFrame, w: Wall, a: P2, { hit, width }: { readonly hit: Across; readonly width: number }, main: boolean, seed: number, groundAt?: GroundAt): Span => ({
+  a, b: { x: a.x + w.nx * width, z: a.z + w.nz * width }, along: along(w), width, base: f.b.base, foot: Math.max(f.b.base, hit.base ?? f.b.base), top: Math.min(f.top, hit.top),
+  clutter: ((f.b.clutter ?? 0) + hit.clutter) / 2, main, seed, ...(f.b.remembrance ? { remembrance: f.b.remembrance } : {}), ...(groundAt ? { groundAt } : {}),
+});
+
 /** The spans from one building's street walls to the buildings across. */
-export const findSpans = (f: FacadeFrame, across: AcrossAt): Span[] => {
-  const own = f.b.clutter ?? 0;
-  if (own <= 0) return [];
+export const findSpans = (f: FacadeFrame, across: AcrossAt, groundAt?: GroundAt): Span[] => {
+  if ((f.b.clutter ?? 0) <= 0) return [];
   const rand = prng((f.b.look ^ 0xca7) >>> 0);
   const out: Span[] = [];
   for (const w of f.walls) {
@@ -75,22 +113,8 @@ export const findSpans = (f: FacadeFrame, across: AcrossAt): Span[] => {
     const ts = w.length >= 18 ? [0.5, 0.2, 0.8] : [0.5];
     ts.forEach((t, k) => {
       const a = { x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t };
-      for (let d = 1; d <= SPAN_MAX; d++) {
-        const hit = across(a.x + w.nx * d, a.z + w.nz * d, f.b.id);
-        if (!hit) continue;
-        if (hit.id > f.b.id && hit.clutter > 0 && d >= SPAN_MIN) {
-          // The other wall lies within the last metre: halve towards it.
-          let lo = d - 1;
-          let hi = d;
-          for (let i = 0; i < 4; i++) {
-            const mid = (lo + hi) / 2;
-            if (across(a.x + w.nx * mid, a.z + w.nz * mid, f.b.id)) hi = mid;
-            else lo = mid;
-          }
-          out.push({ a, b: { x: a.x + w.nx * hi, z: a.z + w.nz * hi }, along: along(w), width: hi, base: f.b.base, top: Math.min(f.top, hit.top), clutter: (own + hit.clutter) / 2, main: k === 0, seed: rand(), ...(f.b.remembrance ? { remembrance: f.b.remembrance } : {}) });
-        }
-        break;
-      }
+      const far = reachAcross(f, w, a, across);
+      if (far && far.hit.id > f.b.id && far.hit.clutter > 0 && Math.ceil(far.width) >= SPAN_MIN) out.push(spanTo(f, w, a, far, k === 0, rand(), groundAt));
     });
   }
   return spacedFootbridges(out);

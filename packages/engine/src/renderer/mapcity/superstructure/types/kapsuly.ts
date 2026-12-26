@@ -1,6 +1,6 @@
-import { COLD, CREAM, HONEY, PINK, type SuperColors, darker } from "../colors";
+import { COLD, CREAM, PINK, type SuperColors, darker } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, mix, scale, steps } from "../frame";
-import { lamp, litPane, mirrored, neonLine, person, rim, rimSide, sideOn, upright } from "../glow";
+import { type PaneLook, darkPane, litPane, neonLine, rim, rimSide, rounded, sideOn, upright } from "../glow";
 import { bearBox, footing, ladder, mast, post, tank, ties } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -61,13 +61,13 @@ const isEmpty = (p: Plan, i: number, j: number): boolean => j === p.rows - 1 && 
 const topSpan = (p: Plan, past: number): readonly [number, number] => (p.open < 0 ? [p.axes[1]!, p.g1 + past] : [p.g0 - past, p.axes.at(-2)!]);
 const emptySpan = (p: Plan): readonly [number, number] => (p.open < 0 ? [p.g0 - 0.05, p.axes[1]!] : [p.axes.at(-2)!, p.g1 + 0.05]);
 
-/** Who is in: 1 and 2 with a guest seen, 3 honey, 4 pink; 0 nobody. Counted from the open side. */
+/** Whose lamp is on: 1 the pulled capsule, 2 one under the roof, 3 one by the closed side; 0 nobody. Counted from the open side. None in the lowest row: a lamp there burnt right behind the crown's vases (G-2087). */
 const lodger = (p: Plan, i: number, j: number): number => {
   const from = p.open < 0 ? i : p.cols - 1 - i;
-  return [[0, Math.max(0, p.rows - 2)], [1, p.rows - 1], [p.cols - 1, 0], [p.cols - 1, Math.max(1, p.rows - 2)]].findIndex(([x, y]) => x === from && y === j) + 1;
+  return [[0, Math.max(0, p.rows - 2)], [1, p.rows - 1], [p.cols - 1, Math.max(1, p.rows - 2)]].findIndex(([x, y]) => x === from && y === j) + 1;
 };
 
-const LIGHTS = (warm: Rgb): readonly (readonly [Rgb, number, number])[] => [[warm, 1.05, 0.38], [CREAM, 1, 0.38], [HONEY, 0.95, 0.38], [PINK, 0.8, 0.3]];
+const LIGHTS = (warm: Rgb): readonly (readonly [Rgb, number])[] => [[warm, 1.05], [CREAM, 1], [PINK, 0.8]];
 
 /** A point of a capsule's cell: across from its middle, up from its foot, out of its face. */
 type InCell = (x: number, y: number, off: number) => Pt;
@@ -86,28 +86,15 @@ const capsule = (fr: SuperFrame, m: SuperColors, p: Plan, on: InCell, shade: num
   }
   fr.fan(front, skin);
   const [r, mid] = [guest ? 0.92 : 0.6, h / 2 + 0.05];
-  const v = on(0, mid, 0)[1];
-  const pane = Array.from({ length: 10 }, (_, i) => on(Math.cos(((i + 0.5) / 10) * Math.PI * 2) * Math.min(r * 1.35, a - 0.08), mid + Math.sin(((i + 0.5) / 10) * Math.PI * 2) * r, 0.03));
-  if (!guest) {
-    const us = pane.map((q) => q[0]);
-    fr.part("dark capsule").fan(pane, mirrored(Math.min(...us), Math.max(...us), v - r, v + r));
-    return;
-  }
-  const [color, strength, floor] = LIGHTS(m.warm)[guest - 1]!;
-  litPane(fr, CAPSULES, pane, { color, strength, floor }, [v - r, v + r]);
-  lodging(fr, on, mid, r, guest);
-};
-
-/** Inside a lit capsule: a bunk, a shelf, a curtain's rail, a lamp, and in two of them somebody. */
-const lodging = (fr: SuperFrame, on: InCell, mid: number, r: number, guest: number): void => {
-  const patch = (a: number, b: number, c: number, d: number): void => fr.quad(on(a, c, 0.05), on(b, c, 0.05), on(b, d, 0.05), on(a, d, 0.05), [0.07, 0.05, 0.06]);
-  const odd = guest % 2 === 1;
-  fr.part("bunk");
-  patch(-r * 1.2, r * 1.2, mid - r * 0.52, mid - r * 0.34);
-  if (guest !== 1) patch(r * 0.45, r * 1.22, mid + r * 0.12, mid + r * 0.2);
-  patch(odd ? -r * 0.62 : r * 0.3, odd ? -r * 0.56 : r * 0.36, mid - r * 0.9, mid + r * 0.9);
-  lamp(fr, (x, y) => on((odd ? 0.5 : -0.62) + x, mid + r * 0.5 + y, 0.05), 0.085);
-  if (guest < 3) person(fr, (x, y) => on(x + (guest === 1 ? -0.12 : 0.2), mid - r * 0.42 + y, 0.065), { pose: "bend", high: guest === 1 ? 1.15 : 1.02, mirror: guest !== 1 });
+  const rx = Math.min(r * 1.35, a - 0.08);
+  const pane = rounded((x, y) => on(x, y, 0.03), rx, mid, r, guest ? 12 : 8);
+  // The capsule inside: as wide as its drum, its floor a hand over the drum's.
+  const [e0, e1] = [on(-a + 0.06, 0, 0), on(a - 0.06, 0, 0)];
+  const between: readonly [number, number] = Math.abs(e0[0] - e1[0]) > 0.5 ? [e0[0], e1[0]] : [e0[2], e1[2]];
+  const look: PaneLook = { shape: "round", room: "capsule", between, floor: on(0, 0.12, 0)[1], seed: (guest * 7 + Math.round(shade * 30)) % 32, bars: 0 };
+  if (!guest) return darkPane(fr, pane, look);
+  const [color, strength] = LIGHTS(m.warm)[guest - 1]!;
+  litPane(fr, CAPSULES, pane, { color, strength }, look);
 };
 
 /** The rack's posts and shelves; a deck of the top in part. */
@@ -237,7 +224,7 @@ const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   const [i, j] = p.out;
   const [u0, u1, v] = [axes[i]! + 0.14, axes[i + 1]! - 0.14, at(j)];
   fr.part("capsule").box(u0, u1, v, at(j + 1) - 0.2, f, FRONT + PULLED, m.skin, fr.far ? "flr" : "flrtd");
-  litPane(fr, CAPSULES, upright(u0 + 0.5, u1 - 0.5, v + 0.6, v + p.h - 0.9, FRONT + PULLED + 0.02), { color: m.warm, strength: 0.8, floor: 0.5 });
+  litPane(fr, CAPSULES, upright(u0 + 0.5, u1 - 0.5, v + 0.6, v + p.h - 0.9, FRONT + PULLED + 0.02), { color: m.warm, strength: 0.8 }, { room: "capsule", between: [u0, u1], floor: v + 0.1 });
   if (fr.far) return;
   for (const u of [u0 + 0.3, u1 - 0.3]) bearBox(fr, "girder", u - 0.1, u + 0.1, v - 0.3, v - 0.05, f - 0.2, FRONT + PULLED - 0.1, m.steel, "lr");
   fr.layer(u0, u1, FRONT - 1, FRONT + PULLED, v, v + p.h - 0.2);
@@ -249,16 +236,17 @@ const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   mast(fr, left ? p.g1 - 1.6 : p.g0 + 1.6, -3.6, p.rise - 0.25, 3.6);
 };
 
-/** Up to seven six-sided windows from the top row down, three of them lit as in the full version: two warm, one pink. */
+/** Up to seven round windows from the top row down, three of them lit as in the full version: two warm, one pink. */
 const plainWindows = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
   let n = 0;
   for (let k = p.rows - 1; k >= 0; k--) for (let q = 0; q < p.cols && n < 7; q++) {
     if (isOut(p, q, k) || isEmpty(p, q, k)) continue;
     n++;
     const [u, v] = [p.axes[q]! + p.b / 2, FOOT + p.h * (k + 0.5)];
-    const pane = Array.from({ length: 6 }, (_, z): Pt => [u + Math.cos(((z + 0.5) * Math.PI) / 3) * Math.min(0.95, p.b / 2 - 0.15), v + Math.sin(((z + 0.5) * Math.PI) / 3) * 0.72, EDGE + 0.03]);
-    if (n === 3 || n >= 5 && n < 7) litPane(fr, CAPSULES, pane, { color: n === 6 ? PINK : n === 5 ? CREAM : m.warm, strength: 0.85, floor: 0.4 });
-    else fr.part("dark capsule").fan(pane, mirrored(u - 0.9, u + 0.9, v - 0.7, v + 0.7));
+    const pane = rounded((x, y): Pt => [u + x, y, EDGE + 0.03], Math.min(0.95, p.b / 2 - 0.15), v, 0.72, 8);
+    const look: PaneLook = { shape: "round", room: "capsule", between: [p.axes[q]! + 0.15, p.axes[q + 1]! - 0.15], floor: v - 0.95, seed: n };
+    if (n === 3 || n >= 5 && n < 7) litPane(fr, CAPSULES, pane, { color: n === 6 ? PINK : n === 5 ? CREAM : m.warm, strength: 0.85 }, look);
+    else darkPane(fr, pane, look);
   }
 };
 

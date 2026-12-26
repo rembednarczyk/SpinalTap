@@ -3,10 +3,11 @@ import { KIT_DETAIL_GLSL } from "./detail-kit";
 import { DETAIL_GLSL } from "./detail-layers";
 import { DUSK_GLSL, DUSK_KEPT_GLSL, DUSK_WALL_GLSL, duskLamp } from "./dusk-look";
 import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
+import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
-import { WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL } from "./wall-paint";
+import { WALL_COAT_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
 import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
@@ -213,7 +214,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -267,15 +268,12 @@ void main(void) {
 #endif
 #endif
   float dist = length(cameraPosition - vWorldPos);
-${DUSK_KEPT_GLSL}#ifdef FACADE
+${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
 #ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-#ifdef PAINTED
-  albedo = wallPaint(albedo, vUV, vUV2, n, vWorldPos, clamp(selfLit * 2.0 - 1.0, 0.0, 1.0));
-#endif
-#endif
+${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif
@@ -311,12 +309,7 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
   shine = mix(shine, mix(mix(7.0, 22.0, joint), 22.0, standing), wetness);
 #endif
 
-#if defined(PAINTED) && defined(FACADE)
-  // The sun lights a wall evenly: the strokes have no edge to move and would lie all over it. The vision's night has them.
-  float strokes = brushEdge;
-  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
-#endif
-  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
+${WALL_SUN_GLSL}  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
 #if defined(PAINTED) && defined(FACADE)
   brushEdge = strokes;
 #endif
@@ -325,11 +318,13 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
   // The city's light makes islands (ADR-0143 P1b); the characters (fill) keep theirs and take a rim below.
   float lamp = 1.0;
   if (fill <= 0.0) {
-#if defined(FACADE) && defined(PAINTED)
+#ifdef FACADE
+#ifdef PAINTED
     float up = duskUp(brushedAt(vUV), n);
-#elif defined(FACADE)
-    float up = duskUp(vUV, n);
 #else
+    float up = duskUp(vUV, n);
+#endif
+${PANES_UP_GLSL}#else
     float up = 0.0;
 #endif
     vec2 sky = duskLight(up, kept);
@@ -465,7 +460,7 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
   float night = clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
   float facadeGlow;
   vec4 glass = facadeGlass(vUV, vUV2, n, v, dist, night, facadeGlow);
-${ROOMS_MAIN_GLSL}#ifdef DUSK
+${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
   glass.rgb *= duskGlass(facadeGlow);
 #endif
   color = mix(color, glass.rgb + spec * 0.6 * (1.0 - facadeGlow), glass.a);
@@ -487,7 +482,11 @@ ${WALL_SHADE_GLSL}#endif
   fog *= 1.0 - 0.35 * selfLitMask;
 #endif
 #if defined(DRESS_FLAGS) && defined(VERTEXCOLOR)
+#ifdef PANES
+  color = pane2077 ? paneSeen : mix(color, vColor.rgb * selfLit, litFlag);
+#else
   color = mix(color, vColor.rgb * selfLit, litFlag);
+#endif
   fog *= 1.0 - 0.35 * litFlag;
 #endif
   color = mix(color, fogColor, clamp(fog, 0.0, 1.0));

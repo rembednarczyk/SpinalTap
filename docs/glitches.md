@@ -6121,23 +6121,10 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: AI / NPC
 
-### G-2086 Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powietrzu
-- Ważność: S3 · Zasięg: dziewięć domów przy klinice, tylko za ?look=elewacje
-- Opis: Druga ocena obrazu P3b, 24.12 (#2072): co drugi pręt, różne długości i brak linki; najgorzej przed Neon Koi i na skrzyżowaniu przy Obrączkach. Miejsce: curtain() w packages/engine/src/renderer/mapcity/canyon-signs.ts. Poprawka: ciemna linka od pierwszego do ostatniego pręta i długości 0,8-1,4 m, albo usunięcie takiej kurtyny w całości. Zrobić razem z P3a-3, przed włączeniem elewacji na stałe.
-- Status: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-- Użytkownik, 24.12: kurtyny mają być gęstsze, jak w wizji. Pełna gęstość co 0,45 m na zwisającej lince, krótkie nad osią, długie przy ścianach; korony odsłania zawieszenie pod gzymsem (9,4-9,8 m). Usunięcie kurtyny odpada. Robi to P3b-2 razem z G-2089.
-
 ### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
 - Opis: Oceny P3b, 24.12 (#2072): pomarańczowa kapsuła świeci zza wazonu attyki (kapsuly.ts, lodger); kratownica Jarzma ginie na tle nieba, brak rąbka; lampa pod Jarzmem czyta się jak kostka w powietrzu, wysięgnik kończy się 25 cm pod blokiem (jarzmo.ts:203); szyby serc brązowe w dzień (shader, P3a-3); skarpa i drabina Gołębnika przecinają bryłę sąsiada; w Kapsułach z 2 piętrami zbiornik nad pustą komórką wisi (poza dzisiejszą mapą). Nad dachami za mało tablic wobec wzoru. Testy: 6 z 27 mutacji kontroli przechodzi (jasność i kierunek ścian Akweduktu, plama lampy, kolory prętów, szyb Jarzma).
-- Status: potwierdzone
-- Pakiet właściciela: Rendering / NPR
-
-### G-2089 Okna nadbudów 2077 są płaskie obok okien fasad z głębią
-- Ważność: S3 · Zasięg: dziewięć domów przy klinice, za ?look=elewacje
-- Opis: Użytkownik, 24.12, po #2072: „u nas trochę jak płytka tekstura”. Fasada liczy pokój za szybą i wnękę 0,20 m (npr/toon-rooms.ts, facadeRoom), a nadbudowa rysuje płaski świecący wielokąt z przejściem koloru (litPane w mapcity/superstructure/glow.ts), ludzie i szprosy leżą przy szybie, nic nie przesuwa się z ruchem. Poprawka: etap P3b-2 w ADR-0143, po P1b.
-- Status: potwierdzone
+- Status: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
@@ -6257,6 +6244,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Pomiar z kontroli P3b-2 (25.12): 378 prętów kurtyn neonów leży wewnątrz brył budynków, więc świecą zza ściany albo przez nią przechodzą. Przy okazji: w canyon-plan.ts szukanie drugiej ściany przez połowienie i próg SPAN_MIN nie mają testu (obie mutacje przeszły).
 - Status: potwierdzone
 - Pakiet właściciela: engine
+
+### G-2109 Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
+- Ważność: S4 · Zasięg: oranżeria przy klinice i nadbudowy, tylko za ?look=elewacje
+- Opis: Kontrola domknięcia #2094 (26.12): opaski dniem nadal za liliowe (nadmiar błękitu spadł o jedną trzecią, cel połowa); cienkie pionowe smugi żeber tylnej ściany w skrajnych szybach oranżerii z 9 i 12 m; warunki lz < hit.x (lampa) i z0 > rows[0] (bliższa osoba) w greenRoom, packages/engine/src/npr/toon-panes.ts, bez testu. Bliższa osoba widziana stromo z góry może zniknąć w połowie szyby (z kodu, nie obejrzane). Do P3a-3.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)

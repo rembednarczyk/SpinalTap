@@ -2,6 +2,8 @@ import type { RenderPort } from "@seki/core";
 import { ScenerySync, WORLD_SCENERY_CATALOG } from "@seki/sim";
 import { describe, expect, it } from "vitest";
 import type { BabylonRenderer } from "../src/renderer/babylon-renderer";
+import { TODAY_LOOK } from "../src/npr/city-look";
+import type { LanePlanner } from "../src/renderer/drones/lane-planner";
 import type { MapCitySlot } from "../src/renderer/map-city-slot";
 import { GAME_SCENERY } from "../src/renderer/scenery-held";
 import { nullRenderer } from "./fixtures/null-renderer";
@@ -63,6 +65,18 @@ describe("the lanes wired through the renderer (ADR-0115 C1)", () => {
     renderer.frame(1 / 60);
     expect(renderer.stats.droneStats).toMatchObject({ lanes: 0, patrolLanes: 0, patrols: 0 });
     expect(renderer.stats.entityCount).toBeGreaterThan(0);
+  });
+
+  it("tells the planner of the full look's curtains (ADR-0143 P3b-2), and of none without it", () => {
+    const boxes = (facades: boolean) => {
+      const renderer = nullRenderer({ look: { ...TODAY_LOOK, facades } }, { reference: true });
+      const sync = new ScenerySync(someOf(renderer), WORLD_SCENERY_CATALOG);
+      sync.sync(START, []);
+      renderer.frame(1 / 60);
+      const { lanes } = (renderer as unknown as { drones: { deps: { lanes: LanePlanner } } }).drones.deps;
+      return JSON.stringify(lanes.plan!.patrols.air.prisms.map((p) => [p.bottom, p.top, p.ring]));
+    };
+    expect(boxes(true)).not.toBe(boxes(false));
   });
 
   it("lets go of a chunk past the rings whose views the map city drew nothing for, and of all on a clear (ADR-0115 B3c8d)", () => {

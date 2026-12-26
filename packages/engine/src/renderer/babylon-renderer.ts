@@ -289,7 +289,7 @@ export class BabylonRenderer implements RenderPort {
       scene,
       kit: () => this.cityKit.kit, props: () => this.cityKit.props,
       // Lublin's lanes and the low patrols' (ADR-0058 stage 7b) over the chunks the map city holds (ADR-0115 C1).
-      lanes: new LanePlanner({ held: this.map.held }),
+      lanes: new LanePlanner({ held: this.map.held, facades: this.materials.cityLook.facades }),
       // And the building sites' delivery drones, gate to dig (ADR-0087 stage 2).
       siteLanes: siteDroneLanes,
       eye: () => eye,
