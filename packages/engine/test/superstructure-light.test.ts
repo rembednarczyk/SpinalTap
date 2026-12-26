@@ -8,6 +8,7 @@ import { type FaceOptions, type Paint, type Pt, type Rgb, type SuperFrame, norma
 import { LAMP_SEED, MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { arkada } from "../src/renderer/mapcity/superstructure/types/arkada";
+import { golebnik } from "../src/renderer/mapcity/superstructure/types/golebnik";
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
 import { jarzmo } from "../src/renderer/mapcity/superstructure/types/jarzmo";
 import { kapsuly } from "../src/renderer/mapcity/superstructure/types/kapsuly";
@@ -96,6 +97,20 @@ describe("the light of the superstructures of 2077", () => {
     }
     // The middle arch has its neon, and stays dark for the carp.
     expect(solid.filter((f) => f.part === "surround")).toHaveLength(16);
+  });
+
+  it("rails the galleries, the conservatory and the pigeon house with wrought iron, all but black, with no light of its own", () => {
+    for (const { type, own } of [
+      { type: "arkada", own: faces("arkada", 9.3, (fr, m) => arkada.draw(fr, m, { rise: 9, bay: 3.1, depth: 7.7 })) },
+      { type: "golebnik", own: faces("golebnik", 7.26, (fr, m) => golebnik.draw(fr, m, { rise: 6, bay: 2.9, depth: 7 })) },
+    ] as const) {
+      const rails = own.solid.filter((f) => f.part === "railing");
+      expect(rails.length, type).toBeGreaterThan(30);
+      for (const f of rails) {
+        expect(Math.max(...f.colors.flat()), type).toBeLessThan(0.05);
+        expect(f.opt.glow ?? 0, type).toBe(0);
+      }
+    }
   });
 
   it("sets a keystone of the surrounds' lilac over every arch of an arcade, not of the pilasters' steel", () => {
@@ -366,6 +381,9 @@ describe("the rooms the panes are told", () => {
     const glass = panesOf(solid).filter((f) => told(f).room === PANE_ROOM.green);
     const front = glass.filter((f) => Math.abs(f.pts[0]![0] - f.pts[1]![0]) > 0.5);
     expect(front).toHaveLength(6 * 6);
+    // The balustrade's pickets stand before the lowest row of the front alone.
+    const fenced = (f: Face) => ((Math.round((f.opt.meta![1] - PANE_MARK) / 64) >> 15) & 1) === 1;
+    expect(glass.filter(fenced)).toEqual(front.slice(0, 6));
     for (const f of front) {
       const { a, b } = walls(f, 0);
       // One width through all of them and each to five centimetres in its place, or whoever stands behind a rib is seen twice, once in the pane on either side of it.

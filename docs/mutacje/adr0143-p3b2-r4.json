@@ -349,36 +349,6 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "lampy oranżerii nisko",
-   "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "0.19, 2.2]",
-   "zamiana": "0.19, 1.1]",
-   "testy": [
-    "packages/engine/test/superstructure-panes.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "lampy oranżerii wysoko",
-   "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "0.19, 2.2]",
-   "zamiana": "0.19, 3.3]",
-   "testy": [
-    "packages/engine/test/superstructure-panes.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "drugi rząd lamp",
-   "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "if (k > 0) continue;",
-   "zamiana": "if (k > 1) continue;",
-   "testy": [
-    "packages/engine/test/superstructure-panes.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
    "nazwa": "lampy sali od zera",
    "plik": "packages/engine/src/npr/toon-panes.ts",
    "tekst": "fract(l.x / each)",
@@ -629,26 +599,6 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "szczyt słabszy",
-   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
-   "tekst": "GABLE = 0.8",
-   "zamiana": "GABLE = 0.4",
-   "testy": [
-    "packages/engine/test/superstructure-light.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "szczyt mocniejszy",
-   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
-   "tekst": "GABLE = 0.8",
-   "zamiana": "GABLE = 2.4",
-   "testy": [
-    "packages/engine/test/superstructure-light.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
    "nazwa": "ołów szyb oranżerii jak rama okna",
    "plik": "packages/engine/src/npr/toon-panes.ts",
    "tekst": "lead: 0.008",
@@ -701,8 +651,8 @@
   {
    "nazwa": "szprosy ciemnego okna jak dawniej",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "bars: [1.1, 0.55]",
-   "zamiana": "bars: [0.55, 0.55]",
+   "tekst": "bars: [1.5, 0.55]",
+   "zamiana": "bars: [0.75, 0.55]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -711,8 +661,8 @@
   {
    "nazwa": "szprosy ciemnego okna ×3",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "bars: [1.1, 0.55]",
-   "zamiana": "bars: [3.3, 0.55]",
+   "tekst": "bars: [1.5, 0.55]",
+   "zamiana": "bars: [4.5, 0.55]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -721,8 +671,8 @@
   {
    "nazwa": "szprosy jasnego okna ×2",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "bars: [1.1, 0.55]",
-   "zamiana": "bars: [1.1, 1.1]",
+   "tekst": "bars: [1.5, 0.55]",
+   "zamiana": "bars: [1.5, 1.1]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],

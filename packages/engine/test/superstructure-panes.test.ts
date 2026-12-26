@@ -170,6 +170,18 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(told).toBeGreaterThan(12);
   });
 
+  it("tells one width of a hall through every pane of it, also a width that lies between two of its steps", () => {
+    for (const wide of [9.3, 9.24, 5.8, 6.1, 7.7]) {
+      const told = Array.from({ length: 40 }, (_, i) => {
+        const left = 0.31 + (i * (wide - 0.6)) / 40;
+        const room = Math.round(paneMeta({ ...HOME, room: "bar", left, right: wide - left }).alpha * 262144);
+        return (room >> 10) + ((room >> 4) & 63);
+      });
+      expect(new Set(told).size, `${wide}`).toBe(1);
+      expect(Math.abs(told[0]! * PANE_STEP.side - wide), `${wide}`).toBeLessThanOrEqual(PANE_STEP.side / 2 + 1e-6);
+    }
+  });
+
   it("leans with a greenhouse's vault: a pane higher up and further in looks into the same greenhouse", () => {
     // An upright pane at the front, and one 45° over it: both are asked for the point of the room their ray meets first.
     const code = (behind: number, under: number): PaneCode => ({ ...HOME, room: "green", half: 1, high: 1.4, left: 2.1, right: 3.5, under, behind });
@@ -205,7 +217,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     expect(vaultAt({ ...code(0, 0.4), high: 4 }, 0.65 / up, [0, up, up])).toBeCloseTo(0.785, 1.5);
     expect(paneMeta(code(3.1, 5)).meta[1]).not.toBe(paneMeta(code(3.1, 4.6)).meta[1]);
     expect(paneMeta(code(3.1, 5)).alpha).not.toBe(paneMeta(code(3, 5)).alpha);
-    expect([GREEN_STEP.under, GREEN_STEP.behind, PANE_STEP.size]).toEqual([0.02, 0.05, 0.02]);
+    expect([GREEN_STEP.wide, GREEN_STEP.side, GREEN_STEP.under, GREEN_STEP.behind, PANE_STEP.size]).toEqual([0.4, 0.1, 0.02, 0.05, 0.02]);
   });
 
   it("draws nothing of a greenhouse before the pane it is seen through: a pane further in passes the rows of beds it is over", () => {
@@ -570,6 +582,9 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       const wall = Array.from({ length: 40 }, (_, i) => glsl.call("greenRoom", [[s > 0 ? 5 : 1, 1.5 + (i % 5) * 0.2], [s * (0.35 + 0.05 * Math.floor(i / 5)), slope], [6, PANE_LOOK.roof], light, 38, 2.1, 0.002, 6, 1]).value as number[]);
       expect(Math.min(...wall.map(luma)), `${s} ${slope}`).toBeGreaterThan(0.38);
       expect(wall.filter((c) => c[1]! > c[0]! * 0.95), `${s} ${slope}`).toEqual([]);
+      // Nor the vault's faint rib 2.1 m up, that ran down through them aslant: between two of its upright ribs the wall is one even shade.
+      const up = (y: number) => luma(glsl.call("greenRoom", [[s > 0 ? 5 : 1, y - 1.5 * slope], [s / 1.5, slope], [6, PANE_LOOK.roof], light, 38, 2.1, 0.002, 6, 1]).value as number[]);
+      expect(up(2.1) / ((up(2) + up(2.2)) / 2), `${s} ${slope}`).toBeCloseTo(1, 2);
     }
   });
 
