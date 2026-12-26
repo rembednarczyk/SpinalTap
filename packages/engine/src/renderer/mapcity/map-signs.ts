@@ -16,9 +16,16 @@ import { SCREEN_GLSL } from "./screen-glsl";
  * The curtains' rods (ADR-0143 P3b-2): a pixel's width a metre away (as the rooms' shader has it), the least pixels a rod is
  * wide, how far its colour goes over to its district's (the tubes and the signs go `DUSK_LOOK.neon.share`), its light by day
  * over a tube's, and the most light of it: over that its colour's lesser parts would grow while the first stands at white, and
- * violet, magenta and green all read pale.
+ * violet, magenta and green all read pale. Green keeps its own: a little of the district's violet and it is turquoise.
+ *
+ * A rod wider than three pixels is a tube of light, not a stripe: `near` its width in pixels from which and at which it is
+ * one in full, `white` how far its middle goes over to white, `core` from where to where across it that light dies (in its
+ * radii), `halo` how many radii out its coloured rim reaches and from where on it dies.
  */
-export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, day: 1.8, most: 1 } as const;
+export const ROD_LOOK = { pixel: 0.0014, least: 2, share: 0.25, green: 0, day: 1.3, most: 1, near: [3, 4], white: 0.6, core: [0.2, 0.7], halo: [0.7, 1.5] } as const;
+const f1 = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+/** How much of a tube of light a rod is, `dist` metres away. */
+const ROD_NEAR = `smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])}, ${2 * NEON_CURTAIN.radius} / (${ROD_LOOK.pixel} * max(dist, 0.1)))`;
 
 export const MAP_SIGNS_VERTEX = /* glsl */ `
 precision highp float;
@@ -38,6 +45,7 @@ varying vec3 vWorld;
 varying float vFacing;
 varying vec2 vWater;
 varying float vRod;
+varying float vAcross;
 void main(void) {
   vUV = uv;
   vWater = uv3;
@@ -45,11 +53,26 @@ void main(void) {
   vMeta = uv2;
   vWorld = position;
   vRod = 0.0;
+  vAcross = 0.0;
   if (uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5} && uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
     // A curtain's rod: never thinner than a pixel, or it would flash as the eye moves; as much dimmer as it is wider.
-    vRod = max(1.0, length(cameraPosition - position) * ${ROD_LOOK.pixel} * ${ROD_LOOK.least.toFixed(1)} / ${2 * NEON_CURTAIN.radius});
+    float dist = length(cameraPosition - position);
+    vRod = max(1.0, dist * ${ROD_LOOK.pixel} * ${ROD_LOOK.least.toFixed(1)} / ${2 * NEON_CURTAIN.radius});
     vec3 out3 = normal * 0.5 + vec3(-normal.z, 0.0, normal.x) * (uv.y * 2.0 - 1.0) * 0.8660254;
-    vWorld += out3 * ${NEON_CURTAIN.radius} * (vRod - 1.0);
+    // Close by it is as much wider as its rim of light is.
+    float close = ${ROD_NEAR};
+    float wide = vRod * mix(1.0, ${f1(ROD_LOOK.halo[1])}, close);
+    vWorld += out3 * ${NEON_CURTAIN.radius} * (wide - 1.0);
+    // How far aside of its middle this corner is seen, in its radii: the outer two of the three are drawn out to its full
+    // width, or one with three sides would have its rim on one hand and none on the other.
+    vec2 to = normalize(cameraPosition.xz - position.xz + out3.xz * ${NEON_CURTAIN.radius} + 0.0001);
+    vec2 aside = vec2(-to.y, to.x);
+    float mine = dot(out3.xz, aside);
+    float turn = 0.8660254 * dot(out3.xz, to);
+    float outer = mine > abs(turn) - 0.5 * mine ? 1.0 : mine < -abs(turn) - 0.5 * mine ? -1.0 : mine;
+    float edge = mix(mine, outer, close);
+    vWorld.xz += aside * (edge - mine) * ${NEON_CURTAIN.radius} * wide;
+    vAcross = edge * wide / vRod;
   }
   vFacing = abs(dot(normalize(normal), normalize(cameraPosition - position)));
   gl_Position = viewProjection * vec4(vWorld, 1.0);
@@ -84,6 +107,8 @@ varying float vFacing;
 varying vec2 vWater;
 /** Over 0.5 on a curtain's rod: how many times its own width it is drawn (the vertex stage). */
 varying float vRod;
+/** How far aside of a rod's middle the pixel is, in its radii. */
+varying float vAcross;
 uniform sampler2D atlas;
 uniform sampler2D names;
 uniform sampler2D ads;
@@ -237,7 +262,7 @@ void main(void) {
     if (vRod > 0.5) {
       // Its hue leans to the district's, as clear and as bright as it was: the mix alone would wash it out.
       vec2 own = vec2(min(col.r, min(col.g, col.b)), max(col.r, max(col.g, col.b)));
-      col = mix(col, districtNeon(col), ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)});
+      col = mix(col, districtNeon(col), col.g > max(col.r, col.b) ? ${f1(ROD_LOOK.green / DUSK_LOOK.neon.share)} : ${(ROD_LOOK.share / DUSK_LOOK.neon.share).toFixed(4)});
       vec2 now = vec2(min(col.r, min(col.g, col.b)), max(col.r, max(col.g, col.b)));
       col = own.x + (col - now.x) * ((own.y - own.x) / max(now.y - now.x, 0.001));
     } else if (vMeta.x < ${LAMP_SEED - 0.5} || vMeta.x > ${LAMP_SEED + 0.5}) col = districtNeon(col);
@@ -258,7 +283,15 @@ ${DUSK_NEON_STREAK_GLSL}  }
   a *= neonGain;
 #endif
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
-  if (vRod > 0.5) a = min(a, ${ROD_LOOK.most.toFixed(1)});
+  if (vRod > 0.5) {
+    a = min(a, ${ROD_LOOK.most.toFixed(1)});
+    // Close by a white core in a soft rim of its colour; by day the glass alone, to its edge.
+    float full = ${ROD_NEAR};
+    float lamp = clamp(intensity * 2.0 - 1.0, 0.0, 1.0);
+    float off = abs(vAcross);
+    col = mix(col, vec3(1.0), ${ROD_LOOK.white} * full * lamp * (1.0 - smoothstep(${ROD_LOOK.core[0]}, ${ROD_LOOK.core[1]}, off)));
+    a *= mix(1.0, 1.0 - mix(smoothstep(0.95, 1.05, off), smoothstep(${ROD_LOOK.halo[0]}, ${ROD_LOOK.halo[1]}, off), lamp), full);
+  }
   gl_FragColor = vec4(col * a, a);
 #ifdef PAINTED_INK
   // A tube under a cornice lies over the edges the ink draws: it says it is a light (markThroughAdditive), the rest nothing.
