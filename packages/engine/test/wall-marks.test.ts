@@ -7,7 +7,7 @@ import { cleanRing } from "../src/renderer/mapcity/polygon";
 import { type LandmarkFrame } from "../src/renderer/mapcity/landmarks";
 import { churchRoof } from "../src/renderer/mapcity/landmarks/church-roof";
 import { battlements } from "../src/renderer/mapcity/landmarks/elevation";
-import { SWATCH } from "../src/renderer/mapcity/landmarks/kit";
+import { SWATCH, helmet } from "../src/renderer/mapcity/landmarks/kit";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { cityAround, near3 } from "./landmark-fixture";
 import { SEED, wall } from "./painted-wall";
@@ -129,6 +129,20 @@ describe("the marks of the landmarks", () => {
     }
   });
 
+  it("are the wall's on a helmet's bell and onion, a trim's on its lantern and its point", () => {
+    const f = cityAround(472.6, -91.2).frameOf("w617878341") as LandmarkFrame;
+    const crown = f.landmark.part.crown;
+    if (crown.kind !== "helm") throw new Error(crown.kind);
+    const height = f.b.roof!;
+    const sink = new MeshSink();
+    helmet(sink, f, crown.profile, height, [1, 0, 0, 0], [0, 1, 0, 0], true);
+    const of = (color: readonly number[]) => facesOf(sink).filter((t) => t.color === key(color)).map((t) => ({ calm: t.calm, up: (t.at.y - f.top) / height }));
+    const [copper, trim] = [of([1, 0, 0]), of([0, 1, 0])];
+    const { lantern, onion } = crown.profile;
+    const parts = { bell: copper.filter((t) => t.up < lantern[0]), onion: copper.filter((t) => t.up > lantern[1] && t.up < onion), point: copper.filter((t) => t.up > onion), lantern: trim };
+    expect(Object.fromEntries(Object.entries(parts).map(([part, of]) => [part, [of.length > 10, of.every((t) => t.calm), of.some((t) => t.calm)]]))).toEqual({ bell: [true, false, false], onion: [true, false, false], point: [true, true, true], lantern: [true, true, true] });
+  });
+
   it("are the wall's on a church's domes and its ridge turret, a trim's on the domes' cornices", () => {
     const f = cityAround(615, -184).frameOf("w617763433") as LandmarkFrame;
     const spec = f.landmark.part.tier.roofscape!;
@@ -156,6 +170,12 @@ describe("the marks of the landmarks", () => {
     const merlons = facesOf(sink).filter((t) => t.color === key([0.5, 0.4, 0.3]));
     expect(merlons.length).toBeGreaterThan(20);
     expect(merlons.every((t) => !t.calm)).toBe(true);
+    // Under a part lifted over them the wall goes on to the top in one piece.
+    const under = new MeshSink();
+    battlements(under, { ...f, landmark: { ...f.landmark, above: [f.b.ring] } }, 1, 2, [0.5, 0.4, 0.3, 0], [0.2, 0.2, 0.2, 0]);
+    const wall = facesOf(under).filter((t) => t.color === key([0.5, 0.4, 0.3]));
+    expect(wall.length).toBeGreaterThan(8);
+    expect(wall.every((t) => !t.calm)).toBe(true);
   });
 });
 

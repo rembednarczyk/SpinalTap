@@ -4810,6 +4810,26 @@
    "testy": [
     "packages/app/test/boot-params.test.ts"
    ]
+  },
+  {
+   "nazwa": "lico arkady w dół",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "const FRONT = -1.25;",
+   "zamiana": "const FRONT = -0.625;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lico arkady w górę",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "const FRONT = -1.25;",
+   "zamiana": "const FRONT = -3.75;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/superstructure-measures.test.ts"
+   ]
   }
  ]
 }
