@@ -6245,6 +6245,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: engine
 
+### G-2109 Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
+- Ważność: S4 · Zasięg: oranżeria przy klinice i nadbudowy, tylko za ?look=elewacje
+- Opis: Kontrola domknięcia #2094 (26.12): opaski dniem nadal za liliowe (nadmiar błękitu spadł o jedną trzecią, cel połowa); cienkie pionowe smugi żeber tylnej ściany w skrajnych szybach oranżerii z 9 i 12 m; warunki lz < hit.x (lampa) i z0 > rows[0] (bliższa osoba) w greenRoom, packages/engine/src/npr/toon-panes.ts, bez testu. Bliższa osoba widziana stromo z góry może zniknąć w połowie szyby (z kodu, nie obejrzane). Do P3a-3.
+- Status: zgłoszone
+- Pakiet właściciela: Rendering / NPR
+
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
 - Ważność: S3 (test, nie gra); priorytet średni, bo czerwony CI kosztuje cykl
