@@ -1,0 +1,57 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1-r4b.json",
+ "ref": "HEAD",
+ "sha": "a781dc55cf04f041e5ac203e4976b620a033daaa",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "tablica brzeg w dol",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "5283a7a9d251bfad"
+  },
+  {
+   "name": "tablica brzeg w gore",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(14) } to deeply equal { patch: { size: 11, …(2) }, …(14) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "b3e8a7ab27ee587e"
+  }
+ ],
+ "stopped": null
+}

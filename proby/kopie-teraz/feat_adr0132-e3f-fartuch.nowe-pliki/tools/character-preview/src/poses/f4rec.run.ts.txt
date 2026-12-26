@@ -1,0 +1,20 @@
+// @ts-nocheck
+import { writeFileSync } from "node:fs";
+import { SheetChains } from "../../../../packages/engine/src/renderer/sheet-chains.ts";
+const who = process.env.SEKI_POZY_KTO;
+const log = [];
+const P = SheetChains.prototype;
+const hang = P.hang, update = P.update;
+let hung = 0;
+P.hang = function (t) { hung = t; return hang.call(this, t); };
+P.update = function (dt, away, reach) {
+  hung = 0;
+  update.call(this, dt, away, reach);
+  if (!this.root.name && 0) return;
+  let r = this.root; let n = r.getDescendants(false).find((x) => x.name.includes("J_Bip_C_Hips"));
+  if (!n.name.startsWith(`e${who}-`)) return;
+  log.push({ dt, hung, now: [...this.way.now], still: [...this.still], down: [...this.down], turn: [...this.since.turn], root: [...r.getWorldMatrix().asArray()], bones: this.skeleton.size, legs: this.net.legs.numbers });
+};
+await import("./poses.run.ts");
+import { afterAll } from "vitest";
+afterAll(() => writeFileSync(process.env.F4_OUT, JSON.stringify(log)));
