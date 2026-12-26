@@ -93,6 +93,24 @@ describe("the arms of a carrier (G-1399)", () => {
     scene.leave(d);
   });
 
+  // Ume's back is bent: her shoulders are 7 cm further ahead than the rig's.
+  it.each(["ume", "mei", "kaito"])("%s: the crate is as far from the shoulders and the hands as low on it, a bent back or a straight one", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, { activity: "carry_box" }, 60);
+    const node = scene.stage.scene.transformNodes.find((n) => n.name.endsWith("-crate") && !n.isDisposed())!;
+    const from = Vector3.Center(worldOf(d.bones[0].shoulder), worldOf(d.bones[1].shoulder));
+    const away = Vector3.Distance(worldOf(node), from) / node.scaling.x;
+    expect(away).toBeGreaterThan(0.41);
+    expect(away).toBeLessThan(0.44);
+    const into = node.computeWorldMatrix(true).clone().invert();
+    for (const { knuckle } of d.bones) {
+      const { y } = Vector3.TransformCoordinates(worldOf(knuckle), into);
+      expect(y).toBeGreaterThan(-0.06);
+      expect(y).toBeLessThan(-0.025);
+    }
+    scene.leave(d);
+  });
+
   it.each(["mei", "kaito"])("%s: the arm with the bag swings some half as far as the free one", async (who) => {
     const d = await scene.dressed(who);
     const doing: Doing = { activity: "carry_bag", speed: 1.3 };

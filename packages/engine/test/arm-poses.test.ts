@@ -23,15 +23,14 @@ interface Pose {
 }
 const FILES = ["mei", "hana", "ume", "kaito", "kurosawa"] as const;
 const POSES: Readonly<Record<string, Pose>> = {
-  // On one knee by turns, a hand on it: it rests there on purpose.
-  "hurt, standing": { doing: { with: { hurt: 1 } }, warm: 60, frames: 64, every: 8, cast: FILES, but: { kaito: [0.015, 0.03], kurosawa: [0.01, 0.04] } },
+  // The whole of its clips: arm-rest.test.ts.
+  "hurt, standing": { doing: { with: { hurt: 1 } }, warm: 60, frames: 64, every: 8, cast: FILES, but: { kurosawa: [HAND, 0.034] } },
   "hurt, walking": { doing: { speed: 1.4, with: { hurt: 1 } }, warm: 60, frames: 36, every: 3, cast: FILES, but: { hana: [0.01, FORE] } },
   "crouched, walking": { doing: { speed: 1.4, with: { crouch: 1 } }, warm: 45, frames: 30, every: 3, cast: FILES },
   "going aside": { doing: { speed: 1.4, way: [-1, 0] }, warm: 45, frames: 30, every: 3, cast: FILES },
   // Hana's wide skirt swings out into the hand for some frames.
   "turning on the spot": { doing: { spin: -2.5 }, warm: 45, frames: 40, every: 4, cast: FILES, but: { hana: [0.02, FORE] } },
-  // The hoodie's sleeves lie in its own front.
-  seated: { doing: { activity: "sit" }, warm: 45, frames: 20, every: 10, cast: FILES, but: { kurosawa: [HAND, 0.01] }, off: { kurosawa: 0.25 } },
+  seated: { doing: { activity: "sit" }, warm: 45, frames: 20, every: 10, cast: FILES, off: { mei: 0.04, hana: 0.03, kaito: 0.012, kurosawa: 0.014 } },
   smoking: { doing: { activity: "smoke" }, warm: 45, frames: 240, every: 20, cast: FILES, but: { kurosawa: [HAND, 0.01], ume: [HAND, 0.009] } },
   "at a tablet": { doing: { activity: "terminal" }, warm: 45, frames: 40, every: 20, cast: FILES },
   drinking: { doing: { activity: "drink" }, warm: 45, frames: 150, every: 10, cast: FILES },
