@@ -6143,6 +6143,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR
 - Po ocenie obrazu 25.12: opaska, parapet i balustrada przy każdej szybie, mury widoczne nocą (mediana jasności 25-29 z 255), oranżeria w pięciu rzędach szyb.
 - Po ocenie obrazu 26.12: połowa plam światła leżała tyłem do widza (odwrócone), lampy ucięte na bocznej ścianie w oranżerii i w sali Koi wiszą w całości, oranżeria czyta się jako jedna sala, opaski i gzymsy są liliowe.
+- Po ocenie obrazu 26.12, domknięcie: lampy i osoby w tym samym miejscu za każdą szybą sali, trzy lampy oranżerii całe także z ulicy i z 9 m, szczyt z wachlarzem szprosów i bez czarnego pola, opaska dwa razy jaśniejsza od muru, ciemna gęsta balustrada, spokojniejsza rdza.
 
 ### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
 - Ważność: S4 · Zasięg: DroneViews.hide(), wejście do wnętrza albo teleport przy patrolu z reflektorem
