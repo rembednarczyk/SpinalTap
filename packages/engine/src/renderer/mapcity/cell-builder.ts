@@ -88,7 +88,7 @@ export class CellBuilder {
   /** The facade frames and spans of a cell, its far and sign meshes, then its ground and water. */
   cell(cell: Cell): void {
     const { entries } = this.deps;
-    const { facades, dusk } = this.deps.materials.cityLook;
+    const { facades, dusk, neons } = this.deps.materials.cityLook;
     const ids = [...cell.buildings].sort((a, b) => a - b);
     cell.frames = ids.flatMap((id) => {
       const e = entries.buildings.get(id);
@@ -99,7 +99,7 @@ export class CellBuilder {
     cell.curtains = facades ? cell.frames.flatMap((f) => curtainSpans(f, findSpans(f, entries.acrossAt, entries.drawnGround), entries.acrossAt, entries.drawnGround)) : [];
     cell.fronts = facades ? planFronts2077(cell.frames, this.deps.lite, overheadOf(cell.spans, entries.drawnGround)) : null;
     const far = new MeshSink();
-    planFarSolids(far, cell.frames, facades);
+    planFarSolids(far, cell.frames, facades, neons);
     planFarCanyon(far, cell.spans);
     const field = new WaterField(entries, cell.bounds);
     cell.far = far.empty ? null : this.mesh(`map-far-${cell.key}`, far, "facade");
@@ -218,9 +218,9 @@ export class CellBuilder {
     const lite = this.deps.lite;
     const slots: PropSlot[] = [];
     const place = facadeProps ? (s: PropSlot) => slots.push(s) > 0 : undefined;
-    planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built);
+    const { facades, neons } = this.deps.materials.cityLook;
+    planNearFrames(sink, cell.frames, lite, place, obstacles, cell.fronts?.built, neons);
     if (facadeProps) bakeSlots(sink, facadeProps, slots, lite);
-    const { facades } = this.deps.materials.cityLook;
     planNearCanyon(sink, cell.spans, lite, this.deps.entries.drawnGround, facades);
     if (facades) planLanternBodies(sink, cell.spans, cell.bounds, lite, this.deps.entries.drawnGround);
     planNeonLines(sink, cell.curtains, lite);

@@ -16,9 +16,9 @@ type Colour = readonly [number, number, number];
 
 export const NEON_POWER = {
   /** A board: over `size` metres of it one source, `gain` times `least` and `more` for each square metre of it, `most` at the most; how far (m); this far off its wall. */
-  sign: { size: 1.7, gain: 1.5, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
-  /** The game's own signs are of full letters: so many times stronger than a board, and they reach further (m). */
-  own: { gain: 1.5, reach: 8 },
+  sign: { size: 1.7, gain: 0.55, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
+  /** The game's own signs are of full letters: so many times stronger than a board of the map, and they reach further (m). */
+  own: { gain: 5.5, reach: 11 },
   /** A hologram, a pane of light half as strong as a board. */
   holo: 0.45,
   /** A line under the eaves: one every so many metres. */

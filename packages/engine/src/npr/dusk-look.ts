@@ -58,7 +58,7 @@ export const DUSK_LOOK = {
    * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum on them and
    * overhead, where the glow is gone, or the night is a black hole.
    */
-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.024, 0.012, 0.02] },
+  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.055, 0.03, 0.053] },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
   neon: { share: 0.7, gain: 1.5 },
 } as const;
