@@ -1,4 +1,4 @@
-import { type Camera, GeometryBufferRenderer, type Material, PostProcess, type Scene, ShaderStore, Constants, outlinePixelShader } from "../babylon";
+import { type Camera, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore, outlinePixelShader } from "../babylon";
 import type { CityLook } from "./city-look";
 import { PAINT, PAINT_MARK, paintFragment, paintScale } from "./paint-look";
 import type { RenderQuality } from "./quality";
@@ -48,15 +48,4 @@ const END = "#define CUSTOM_FRAGMENT_MAIN_END";
 export const outlineProgram = (own: string): string => own.replace(END, `if (gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.clean.toFixed(5)};\n${END}`);
 const markOutlines = (): void => {
   ShaderStore.ShadersStore[outlinePixelShader.name] = outlineProgram(outlinePixelShader.shader);
-};
-
-/** The blend factors of `keepMarkThrough` (GL): the colours as ever, the target's alpha as it was. */
-export const KEEP_BLEND = [Constants.GL_ALPHA_FUNCTION_SRC_ALPHA, Constants.GL_ALPHA_FUNCTION_ONE_MINUS_SRC_ALPHA, 0, 1] as const;
-/**
- * A character's see-through layer (the light in the eyes, a blended lock) leaves the mark of what it lies on: Babylon's own
- * blending adds the alphas up to 1, and the brush would take the eye for a wall. Set at each bind, as `markThroughAdditive`.
- */
-export const keepMarkThrough = (m: Material): void => {
-  m.alphaMode = Constants.ALPHA_ONEONE_ONEONE;
-  m.onBindObservable.add(() => m.getScene().getEngine().alphaState.setAlphaBlendFunctionParameters(...KEEP_BLEND));
 };

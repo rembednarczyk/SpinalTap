@@ -1,15 +1,20 @@
+// @ts-expect-error The engine is typed for the browser; the test reads the file off disk.
+import { readFileSync } from "node:fs";
+import { figureVariant } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { Constants, type PostProcess, RawTexture, type ShaderMaterial, ShaderStore } from "../src/babylon";
 import { TODAY_LOOK, marksScene } from "../src/npr/city-look";
 import { filmedHex } from "../src/npr/film-curve";
 import { inkLightOf } from "../src/npr/line-art";
-import { PAINT, PAINT_MARK, paintScale } from "../src/npr/paint-look";
-import { KEEP_BLEND, outlineProgram } from "../src/npr/paint-pass";
+import { PAINT, PAINT_MARK, UNPAINTED, paintScale } from "../src/npr/paint-look";
+import { outlineProgram } from "../src/npr/paint-pass";
 import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
 import type { RenderQuality } from "../src/npr/quality";
 import type { BabylonRenderer, RendererOptions } from "../src/renderer/babylon-renderer";
 import { MapLook } from "../src/renderer/mapcity/map-look";
 import { TOWER_FRAGMENT } from "../src/renderer/mapcity/skyline-shader";
+import { type CityProps, parseCityProps } from "../src/renderer/city-props";
+import { bakeFigure } from "../src/renderer/mapcity/figure-models";
 import { type Span, planNearCanyon } from "../src/renderer/mapcity/canyon-plan";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { POLE_CABLE } from "../src/renderer/mapcity/utility-poles";
@@ -22,6 +27,11 @@ import { toonPixel } from "./toon-pixel";
 
 /** Where the paint (ADR-0143 P1d-1, `?look=farba`) stands among the passes, and what it is told, without a browser. */
 
+let crowd: CityProps | null = null;
+const crowdProps = (): CityProps => {
+  const b = (readFileSync as (url: URL) => Uint8Array)(new URL("../../app/public/city/crowd-props.glb", import.meta.url));
+  return (crowd ??= parseCityProps(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer));
+};
 const PAINT_ONLY = { ...TODAY_LOOK, paint: true };
 const FULL = { ink: true, rooms: true, towers: true, facades: true, dusk: true, paint: true };
 type Parts = Pick<BabylonRenderer, "materials" | "lineArt"> & { stage: Stage; rig: { camera: { _postProcesses: (PostProcess | null)[] } }; fx: ScreenFx };
@@ -163,19 +173,59 @@ describe("the marks the paint goes by", () => {
     expect(last([PAINTED_INK])).toEqual(["gl_FragColor = vec4(col, 1.0);", `gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};`]);
   });
 
-  it("stay under a character's see-through layers, with the paint alone", () => {
-    const layer = (look?: RendererOptions["look"]) => {
-      const { materials, stage } = made(look);
-      return { stage, m: materials.forImported("#ffffff", RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, stage.scene), "importedCharacter", { alphaBlend: true }) };
+  it("stay under everything see-through: whatever blends its colour in leaves the target's alpha, in every mode of the engine", () => {
+    const factors = (look: RendererOptions["look"] | undefined, mode: number, own?: readonly [number, number, number, number]) => {
+      const { alphaState } = made(look).stage.engine as unknown as { alphaState: { _blendFunctionParameters: number[]; setAlphaMode: (mode: number, target: number) => void; setAlphaBlendFunctionParameters: (...f: number[]) => void } };
+      alphaState.setAlphaMode(mode, 0);
+      if (own) alphaState.setAlphaBlendFunctionParameters(...own);
+      return alphaState._blendFunctionParameters.slice(0, 4);
     };
-    const { stage, m } = layer(PAINT_ONLY);
-    const set: number[][] = [];
-    (stage.engine.alphaState as { setAlphaBlendFunctionParameters: (...args: number[]) => void }).setAlphaBlendFunctionParameters = (...args) => void set.push(args);
-    m.onBindObservable.notifyObservers(null!);
-    expect(set).toEqual([[...KEEP_BLEND]]);
-    // GL: SRC_ALPHA 770, ONE_MINUS_SRC_ALPHA 771 for the colours, ZERO and ONE for the target's alpha.
-    expect(KEEP_BLEND).toEqual([770, 771, 0, 1]);
-    for (const look of [undefined, { ...FULL, paint: false }]) expect(layer(look).m.alphaMode).toBe(Constants.ALPHA_COMBINE);
+    // GL: SRC_ALPHA 770, ONE_MINUS_SRC_ALPHA 771. The steam and the smoke, a car's glass, the eyes' lights and lasers, the rain.
+    expect(factors(undefined, Constants.ALPHA_COMBINE)).toEqual([770, 771, 1, 1]);
+    for (const look of [PAINT_ONLY, FULL]) {
+      expect(factors(look, Constants.ALPHA_COMBINE)).toEqual([770, 771, 0, 1]);
+      expect(factors(look, Constants.ALPHA_PREMULTIPLIED)).toEqual([1, 771, 0, 1]);
+      expect(factors(look, Constants.ALPHA_ADD)).toEqual([770, 1, 0, 1]);
+      expect(factors(look, Constants.ALPHA_ONEONE)).toEqual([1, 1, 0, 1]);
+      // The tubes under the cornices put theirs in at the bind, and those hold (MARK_BLEND).
+      expect(factors(look, Constants.ALPHA_ONEONE_ONEZERO, [1, 1, 0, 771])).toEqual([1, 1, 0, 771]);
+    }
+    expect(factors({ ...FULL, ink: false, paint: false }, Constants.ALPHA_COMBINE)).toEqual([770, 771, 1, 1]);
+  });
+
+  it("are on the weapons, in a hand and in the player's view, however plain their preset", () => {
+    const { materials } = made(PAINT_ONLY);
+    const texture = RawTexture.CreateRGBATexture(new Uint8Array(4), 1, 1, made(PAINT_ONLY).stage.scene);
+    const defines = (m: ShaderMaterial) => m.options.defines;
+    for (const m of [materials.forImported("#808080", null, "importedProp"), materials.forImported("#ffffff", texture, "importedProp")]) expect(defines(m)).toContain(UNPAINTED);
+    expect(defines(materials.get("streetProp"))).not.toContain(UNPAINTED);
+    for (const look of [undefined, { ...FULL, ink: false, paint: false }]) expect(defines(made(look).materials.forImported("#808080", null, "importedProp"))).not.toContain(UNPAINTED);
+    const mark = (own: readonly string[]) => toonPixel({ defines: [PAINTED_INK, ...own] })[3];
+    expect([mark([]), mark([UNPAINTED])]).toEqual([1, Number(PAINT_MARK.clean.toFixed(5))]);
+  });
+
+  it("are on the still people of the street furniture, sitting, standing and smoking, on a phone as well", () => {
+    const clean = Number(PAINT_MARK.clean.toFixed(5));
+    const mark = (vColor: readonly number[], defines: readonly string[] = [PAINTED_INK]) => toonPixel({ defines: ["VERTEXCOLOR", "DRESS_FLAGS", ...defines], with: { vColor } });
+    for (const quality of ["high", "low"] as const) for (const pose of ["sit", "perch", "stand", "smoke"] as const) {
+      const sink = new MeshSink();
+      const f = { pose, body: "a", seat: 0.45, look: 6 } as const;
+      expect(bakeFigure(sink, crowdProps(), { prop: "figure", x: 0, y: 0, z: 0, yaw: 0, shape: 0, scale: 1, variant: figureVariant(f) }, quality)).toBe(true);
+      const colors = new Map(Array.from({ length: sink.vertexCount }, (_, i) => sink.colors.slice(4 * i, 4 * i + 4)).map((c) => [c.join(), c]));
+      expect(colors.size).toBeGreaterThan(3);
+      let embers = 0;
+      for (const c of colors.values()) {
+        // The ember glows, a light; the rest of the person is as clean as a character's outline.
+        if (c[3] === 0) embers++;
+        expect(mark(c)[3], `${pose} ${quality} ${c}`).toBe(c[3] === 0 ? INK_MARK.glow : clean);
+        // The colour is the one a plain surface of the same paint has, in the player's game and in the dusk.
+        if (c[3] !== 0) for (const defines of [[], ["DUSK"]]) expect(mark(c, defines).slice(0, 3)).toEqual(mark([...c.slice(0, 3), 1], defines).slice(0, 3));
+      }
+      expect(embers).toBe(pose === "smoke" ? 1 : 0);
+    }
+    // On both sides of the flag: a door's paint in the dusk look and plain paint are the world's.
+    for (const a of [1, 0.99, 0.95, 0.9]) expect(mark([0.5, 0.4, 0.3, a])[3], String(a)).toBe(1);
+    for (const a of [0.958, 0.982]) expect(mark([0.5, 0.4, 0.3, a])[3], String(a)).toBe(clean);
   });
 });
 

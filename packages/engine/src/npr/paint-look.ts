@@ -53,6 +53,29 @@ export const CABLE = { color: "#15161b", near: 0.0105 } as const;
 /** 1 for the paint of a cable. */
 export const CABLE_GLSL = /* glsl */ `step(length(vColor.rgb - vec3(${Color3.FromHexString(CABLE.color).asArray().map((x) => x.toFixed(5)).join(", ")})), ${CABLE.near})`;
 
+/** The define of the materials of what somebody holds (`ToonPreset.held`). */
+export const UNPAINTED = "UNPAINTED";
+/** Vertex alpha of the still people baked into the street furniture (`figure-models.ts`): over a door's 0.9, under plain paint's 1. */
+export const PERSON_FLAG = 0.97;
+
+/** At the end of the toon shader, over the ink's marks: what the brush goes over lightly, and what it leaves. */
+export const PAINT_MARKS_GLSL = /* glsl */ `#if defined(PAINTED_INK) && defined(FACADE)
+  // A pane with its frame and the room behind it: the brush goes over them lightly.
+  if (glass.a > 0.5 && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
+#endif
+#if defined(PAINTED_INK) && defined(VERTEXCOLOR)
+  // A cable over the street, thinner than the brush, which would break it into dashes.
+  if (${CABLE_GLSL} > 0.5) gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});
+#endif
+#if defined(PAINTED_INK) && defined(VERTEXCOLOR) && defined(DRESS_FLAGS)
+  // The still people on the benches and at the tables are people.
+  if (abs(vColor.a - ${PERSON_FLAG}) < 0.015) gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});
+#endif
+#ifdef UNPAINTED
+  gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});
+#endif
+`;
+
 /** The vision's scale of the brush: 1.4 at 1280 x 720, by the narrow side when the picture stands upright. */
 export const paintScale = (width: number, height: number): number => Math.max(0.55, (Math.min(width, height * 1.4) / 720) * (height > width ? 0.95 : 1));
 

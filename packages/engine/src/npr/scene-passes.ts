@@ -1,5 +1,7 @@
 import type { Camera, Scene } from "../babylon";
+import { marksScene } from "./city-look";
 import { CONTACT_SHADE } from "./contact-shade";
+import { keepMarks } from "./light-mark";
 import { LineArt, inkLightOf } from "./line-art";
 import { paintPassFor } from "./paint-pass";
 import { type RenderQuality, qualityTier } from "./quality";
@@ -19,6 +21,7 @@ export interface ScenePasses {
  */
 export const buildScenePasses = (scene: Scene, camera: Camera, { materials, quality = "high", scan }: ScenePasses): LineArt | null => {
   const tier = qualityTier(quality);
+  if (marksScene(materials.cityLook)) keepMarks(scene.getEngine());
   let lineArt: LineArt | null = null;
   paintPassFor(scene, camera, { look: materials.cityLook, quality, depth: tier.lineArt ? () => lineArt?.geometryBuffer ?? null : null, scan });
   if (!tier.lineArt) return null;

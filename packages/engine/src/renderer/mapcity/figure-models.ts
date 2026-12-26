@@ -2,6 +2,7 @@ import { type FigureLayout, figureLayout, isSitting } from "@seki/core";
 import type { KitModel } from "../city-kit-data";
 import { type CityProps, LITE, type PropXform, addPropToSink, facing, propHash } from "../city-props";
 import { DRESS_FLAG, MeshSink, hexColor } from "../mesh-sink";
+import { PERSON_FLAG } from "../../npr/paint-look";
 import type { RenderQuality } from "../../npr/quality";
 import { type WorldProp, placePoint } from "./prop-batch";
 import { blob, paint, v3 } from "./prop-kit";
@@ -78,7 +79,10 @@ export const bakeFigure = (sink: MeshSink, props: CityProps | null, p: WorldProp
   const m = props ? figureModel(props, f, lite) : null;
   if (!m || !props) return false;
   const xf = figureXform(p, f);
+  const from = sink.vertexCount;
   addPropToSink(sink, props, m, xf, figurePaint(f.look));
+  // A person, though of the furniture's mesh: the trial look's paint leaves it alone (ADR-0143 P1d-1).
+  for (let i = 4 * from + 3; i < 4 * sink.vertexCount; i += 4) if (sink.colors[i] === DRESS_FLAG.solid) sink.colors[i] = PERSON_FLAG;
   const hand = m.lights?.[0];
   if (f.pose === "smoke" && hand) sink.box(placed(xf, hand), EMBER.size, EMBER.size, EMBER.size, hexColor(EMBER.color, DRESS_FLAG.lit));
   return true;

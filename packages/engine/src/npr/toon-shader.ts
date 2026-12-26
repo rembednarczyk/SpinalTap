@@ -6,7 +6,7 @@ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
 import { SURFACE_GLSL } from "./toon-surface";
-import { CABLE_GLSL, PAINT_MARK } from "./paint-look";
+import { PAINT_MARKS_GLSL } from "./paint-look";
 import { INK_MARK_GLSL } from "./painted-ink";
 import { LAMP_STREAK_GLSL } from "./lamp-streaks";
 import { DRY_SHADE, SETT_JOINT_GLSL, STREET_FIELD_GLSL, WATER_GLSL, WET_DARKEN } from "./water-mask";
@@ -474,13 +474,5 @@ ${ROOMS_MAIN_GLSL}#ifdef DUSK
 ${INK_MARK_GLSL}#else
   gl_FragColor = vec4(color, 1.0);
 #endif
-#if defined(PAINTED_INK) && defined(FACADE)
-  // A pane with its frame and the room behind it: the brush goes over them lightly.
-  if (glass.a > 0.5 && gl_FragColor.a >= 1.0) gl_FragColor.a = ${PAINT_MARK.thin.toFixed(5)};
-#endif
-#if defined(PAINTED_INK) && defined(VERTEXCOLOR)
-  // A cable over the street, thinner than the brush, which would break it into dashes.
-  if (${CABLE_GLSL} > 0.5) gl_FragColor.a = min(gl_FragColor.a, ${PAINT_MARK.clean.toFixed(5)});
-#endif
-}
+${PAINT_MARKS_GLSL}}
 `;

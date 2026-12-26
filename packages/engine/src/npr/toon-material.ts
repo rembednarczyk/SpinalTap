@@ -3,7 +3,6 @@ import { type CityLook, shownLook } from "./city-look";
 import { mayCut } from "./cut-outs";
 import { DetailTextures } from "./detail-textures";
 import { NIGHT_RIG, type LightingRig, type PointLightDef } from "./lighting";
-import { keepMarkThrough } from "./paint-pass";
 import { PRESETS, type PresetName, type ToonPreset } from "./presets";
 import { ToonEnvironment, WET_PROBE_STRENGTH } from "./toon-environment";
 import { type Leggings, createToonMaterial } from "./toon-material-factory";
@@ -116,7 +115,6 @@ export class ToonMaterials {
       const alpha = cut ? "ALPHATEST" : blend ? "ALPHABLEND" : null;
       const m = createToonMaterial(this.scene, key, { ...PRESETS[preset], base }, { texture, alpha, tint, lining, leggings, env: this.env.bindingFor(key), look: this.cityLook });
       if (options.doubleSided) m.backFaceCulling = false;
-      if (blend && this.cityLook.paint) keepMarkThrough(m);
       if (options.layer) {
         // Polygon offset, so the nearer layer wins the depth test whatever the draw order.
         m.zOffset = -options.layer;
