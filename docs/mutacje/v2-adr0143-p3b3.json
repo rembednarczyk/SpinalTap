@@ -1,0 +1,290 @@
+[
+ {
+  "nazwa": "V1 hak obrócony w złą stronę",
+  "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+  "tekst": "const rotY = -Math.atan2(n.z, n.x);",
+  "zamiana": "const rotY = Math.atan2(n.z, n.x);",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V2 telefon bez kabli wachlarzy",
+  "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+  "tekst": "for (const c of cablesIn(b)) cable(",
+  "zamiana": "if (!lite) for (const c of cablesIn(b)) cable(",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V3 komórka: bryły telefonu jak na komputerze",
+  "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+  "tekst": "planLanternBodies(sink, cell.spans, cell.bounds, lite,",
+  "zamiana": "planLanternBodies(sink, cell.spans, cell.bounds, false,",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V4 komórka: szkło telefonu jak na komputerze",
+  "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+  "tekst": "planLanternGlass(signs, cell.spans, cell.bounds, lite,",
+  "zamiana": "planLanternGlass(signs, cell.spans, cell.bounds, false,",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V5 telefon dostaje lampiony na losowych kablach",
+  "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+  "tekst": "spanCables(s, lite, ground)",
+  "zamiana": "spanCables(s, false, ground)",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V6 dno patrzy w górę",
+  "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+  "tekst": "n: { x: 0, y: -1, z: 0 } }];",
+  "zamiana": "n: { x: 0, y: 1, z: 0 } }];",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V7 czapka obrócona przeciwnie do bryły",
+  "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+  "tekst": "{ rotY: -yaw, bottom: true }",
+  "zamiana": "{ rotY: yaw, bottom: true }",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V8 zawieszka widoczna z jednej strony",
+  "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+  "tekst": "for (const k of [1, -1])",
+  "zamiana": "for (const k of [1])",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V9 szyba z daleka maleje zamiast rosnąć",
+  "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+  "tekst": "* half3 * (vSwell - 1.0) +",
+  "zamiana": "* half3 * (1.0 - vSwell) +",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V10 dzień: jasne serce mimo zgaszenia",
+  "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+  "tekst": ", heart * lamp);",
+  "zamiana": ", heart);",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V11 ramka tylko z boków",
+  "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+  "tekst": "min(e.x, e.y));",
+  "zamiana": "e.x);",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V12 lampion bez migotania",
+  "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+  "tekst": "a = pane.a * hum / (vSwell",
+  "zamiana": "a = pane.a / (vSwell",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V13 patrole nie wiedzą o lampionach pod kablem",
+  "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+  "tekst": "(c.lanterns ? LINE_DROP : CABLE_R), top",
+  "zamiana": "CABLE_R, top",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V14 skrzynka kabla niższa od wyższego końca",
+  "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+  "tekst": "top: Math.max(p.y, q.y) + CABLE_R, pad: 0, leap",
+  "zamiana": "top: Math.min(p.y, q.y) + CABLE_R, pad: 0, leap",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V15 skrzynki w poprzek kabla",
+  "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+  "tekst": "const across = { x: (c.b.x - c.a.x) / long, z: (c.b.z - c.a.z) / long };\n  const n = Math",
+  "zamiana": "const across = { x: -(c.b.z - c.a.z) / long, z: (c.b.x - c.a.x) / long };\n  const n = Math",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V16 streetLanterns w jednym kolorze",
+  "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+  "tekst": "({ at, color: c.lanterns! })));",
+  "zamiana": "({ at, color: LANTERN_COLORS[0] })));",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V17 południowy hak patrzy w swoją ścianę",
+  "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+  "tekst": "hookAt(bx, by, bz, bFaces)",
+  "zamiana": "hookAt(bx, by, bz, bFaces + 180)",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ },
+ {
+  "nazwa": "V18 dno lampionu u góry",
+  "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+  "tekst": "const foot = [0, 1, 2, 3].map((k) => sides[k]!.corners[0])",
+  "zamiana": "const foot = [0, 1, 2, 3].map((k) => sides[k]!.corners[3])",
+  "testy": [
+   "packages/engine/test/lantern-lines.test.ts",
+   "packages/engine/test/lantern-look.test.ts",
+   "packages/engine/test/lantern-light.test.ts",
+   "packages/engine/test/lantern-wiring.test.ts",
+   "packages/engine/test/facade2077-cell.test.ts",
+   "packages/engine/test/lane-planner.test.ts",
+   "packages/engine/test/neon-curtain.test.ts"
+  ],
+  "oczekiwanie": "pada"
+ }
+]
