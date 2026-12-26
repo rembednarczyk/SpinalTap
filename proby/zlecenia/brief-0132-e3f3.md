@@ -27,3 +27,9 @@ Paczka rąk zmienia `arm-room.ts` i `arm-clear.ts`, nie tkaninę. Poza zakresem:
 - **Skala postaci:** mutacja „grawitacja bez skali” przechodzi (dziecko 0,7); parametr `scale` w `sheet-figure.ts` nie jest użyty. Dopisz test.
 - **Luz 24 mm** (wcześniej 18) oddalił płachtę od wzoru w kucaniu z 13,6 do 16,4 cm. Po naprawie kucania sprawdź, czy luz może wrócić do mniejszego.
 - **Zwolniony czas ×0,1:** skok do 11,5 mm na klatkę w biegu, 23 mm zaraz po wejściu; tylko jeśli tanio.
+
+## Stan po wymianie kontenera (26.12)
+- Baza: origin/main (część 2 jest w main jako #2091, commit f2a243922). Film `S/0132-e3f/film.mp4`, jego klatki i pliki robocze części 2 przepadły. „Dziś” i „część 2” nagraj od nowa narzędziami z main, zanim zmienisz kod; to samo z liczbami odniesienia (rąbek, odchylenie od wzoru, przebicia).
+- Mori: przebudowa w ok. 35 s: `head.py --out … --hair A`, potem `garmentbuild.py --card chars/mori/karta.json --ubrania koszula,spodnie,fartuch --baza glowa.vrm --plachta lancuszki-rzad`; gotowe pliki na gałęzi kopii `proby/generator-22-12`, katalog `proby/gen22/mori/` (tylko odczyt przez `git show`).
+- `pnpm podglad:postac` zgłasza ok. 180 mm spodni w fartuchu nawet w staniu: prawdopodobnie mierzy otwartą płachtę jak bryłę. Nie opieraj na tej liczbie wyniku.
+- Film trwa krótko: nagrywaj po jednej postaci i jednym ruchu, części po ok. minucie, sklej na końcu.

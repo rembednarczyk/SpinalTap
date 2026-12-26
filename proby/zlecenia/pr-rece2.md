@@ -11,30 +11,33 @@ Ręka, która niczego celowo nie dotyka, wisi przy ciele i nie wchodzi w ciało 
 - **G-2097** (ranny, siad, papieros, picie, skrzynka, obrót): to samo odsunięcie co w chodzie.
 - **G-2098** (kurtka założona w grze): kąt liczony raz po założeniu ubrania, z grubością mankietu.
 - **G-1399** (torba i skrzynka): torba wisi z prawej pięści obok nogi, skrzynka leży poziomo między dłońmi (`carried-load.ts`).
-- `spring-bones.ts`: kości włosów i ubrań liczą to samo bez nowych obiektów w klatce (obroty identyczne co do bitu, `spring-bones-same.test.ts`). Potrzebne, bo odsuwanie rąk samo dokładało ok. 20% czasu pozowania.
+- `spring-bones.ts`: kości włosów i ubrań liczą to samo bez nowych obiektów w klatce (obroty identyczne co do bitu, `spring-bones-same.test.ts`). Potrzebne, bo odsuwanie rąk dokładało czasu pozowania.
+- W ruchu ręka odchyla się od uda najwyżej 3 rad/s, a przedramię biegnącego nie dostaje zapasu na luźny rękaw: bez tego nadgarstek szarpał do 205 mm w klatce.
 
 ## Pomiary (dłoń; ziarno 1)
 | miara | przed | po |
 |---|---|---|
-| średnia odległość od ubrania w chodzie | 38 do 87 mm | 17 do 30 mm |
-| średnia odległość w staniu | | do 31 mm (Ume 65, pochylone plecy) |
+| średnia odległość od ubrania w chodzie | 35 do 87 mm | 14 do 30 mm |
+| średnia odległość w staniu | 15 do 120 mm | 1 do 31 mm (Ume 66, pochylone plecy) |
 | ogłuszenie, dłoń w ciele | 68 do 168 mm | do 11 mm |
 | ranny na kolanie, dłoń albo przedramię | 33 do 61 mm | dłoń do 12, przedramię do 37 mm |
 | kurtka Hebi, dłoń / przedramię | 28 / 21 mm | 0 / 3 mm |
 | skok nadgarstka na klatkę, telefon do chodu | 195 do 253 mm | 32 do 39 mm (sam chód ok. 20) |
-| czas pozowania w Node, mediana par | 100% | 58 do 64% |
+| skok nadgarstka na klatkę, sprint, Kurosawa | 149 mm | 153 mm |
+| czas procesora na klatkę 8 postaci w chodzie w Node, 5 par | 100% | 76 do 84%, mediana 80% |
 
 W chodzie, truchcie i biegu dłoń ma 0 mm w ubraniu u wszystkich ośmiu postaci.
 
 ## Odstępstwa od celu
 - Najdalsze miejsce kroku: cel 60 mm, a Tetsu i Kaito mają 62 do 67, Kurosawa 68.
 - Ramię w staniu: cel ok. 10°. Lewe / prawe: Seki, Mei i Hina 24 / 9°, Hana 26 / 11°, Ume 17 / 7°, Tetsu i Kaito 14 / 1°, Kurosawa 23 / 5°. Lewe jest szersze, bo odstawiona lewa noga klipu wypycha spódnicę albo bluzę.
-- Skok nadgarstka na klatkę w chodzie urósł z 12 do 20 mm na 16 do 25 mm (30 kl./s), bo ręka omija nogę w ruchu.
+- Skok nadgarstka na klatkę w chodzie urósł z 7 do 20 mm na 9 do 25 mm (30 kl./s), bo ręka omija nogę w ruchu.
+- Ranny w chodzie: skok 28 do 64 mm zamiast 9 do 42, ręka odstaje średnio o 34 do 85 mm. Na main dłoń wchodziła tam w ubranie do 61 mm.
 - Telefon do chodu: skok jest nadal większy niż w samym chodzie.
 - Zostają drobne wejścia: Hana przy obrocie w prawo 18 mm, przedramię Kurosawy w siadzie i przy papierosie 9 mm, Ume przy papierosie 8 mm. Hana w siadzie trzyma dłonie nad kolanami.
 
 ## Testy
-`arm-close`, `arm-poses`, `arm-flung`, `arm-load` (nowe), `crowd` (telefon, picie, zamiatanie), zaostrzone progi w `arm-room`. Zmienione oczekiwania: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98, bo pod pachą ręki wiszącej przy ciele materiał się składa: 97,7% trójkątów zamiast 98,1%). Mutacje: `docs/mutacje/rece-w-ciele.json`.
+`arm-close`, `arm-poses`, `arm-flung`, `arm-load`, `arm-body` (nowe), `crowd` (telefon, picie, zamiatanie), zaostrzone progi w `arm-room`. Zmienione oczekiwania: `arm-lean` (prawa dłoń przy 7 m/s ponad 1° zamiast 2°, skutek G-2095), `activities` (dłuższe czekanie, bo ręce schodzą 1,6 s), `carry-activity` (torba w prawej pięści), `spring-bones-same` (mniej odczytów macierzy), `character-inspect` (siatka sprawdzana w skoku z tym samym progiem 0,98, bo pod pachą ręki wiszącej przy ciele materiał się składa: 97,7% trójkątów zamiast 98,1%). Mutacje: `docs/mutacje/rece-w-ciele.json`.
 
 Symulacja, zapis i złote hashe bez zmian.
 

@@ -36,15 +36,15 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 | to samo, Jarzmo | 8 | 23 |
 
 - **Paralaksa:** przy przesunięciu oka o 0,5 m tylna ściana przesuwa się względem ramy tak jak na fasadzie, z dokładnością do 7% (test po obu stronach progu).
-- **Bez parametru:** siatki wszystkich 1229 budynków, na obu jakościach, mają ten sam skrót co przed poprawkami, a zmiany w shaderze są za `PANES` i `ROOMS`.
+- **Bez parametru:** trzy kadry nocą przy zatrzymanym czasie shaderów. Neon Koi: 0 innych pikseli względem main. W dwóch pozostałych różnice są takie same jak między dwoma przebiegami samego main (najwyżej 94 piksele odstające o ponad 8 z 255, w rogu kadru).
 
 ## Świadomie zostawione
 - Odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic (P3a-3).
 
 ## Sprawdzone
-- `pnpm gates`: 7 z 7 zielone. Regresja szersza: 188 plików, 1442 testy, zielone.
+- `pnpm gates`: padło 0 z 7.
 - Dowód: testy szyb, światła i kurtyn padają bez zmiany i przechodzą z nią.
-- Mutacje: 199 z `docs/mutacje/adr0143-p3b2.json` i 32 z auto-progów. Pięć ocalałych dostało testy, dwie są równoważne (znacznik pręta).
+- Mutacje rundy 3: 91 wierszy w `docs/mutacje/adr0143-p3b2-r3.json`; siedem przeszło, dopisałem testy i teraz padają. Z listy 199 z wcześniejszych rund powtórzone 59 w zmienionych plikach, wszystkie padają. Znaczniki `ROD_SEED` i `LAMP_SEED` nie mają testu wartości, bo inna liczba działa tak samo.
 - Migawka `nadbudowy-2077.png` jest nowa i obejrzana.
 - Szeroki kadr od zachodu ma nieco więcej skaczących pikseli niż main (w poprzednim pomiarze 0,434%, po rundzie 2 0,538%), bo ma więcej krawędzi; przyjęte. Skala tabeli jest inna: liczę piksele odstające o ponad 32 z 255 od średniej sąsiednich przesunięć oka o 3 cm.
 - Czas klatki: renderer programowy, różnice mieszczą się w szumie.
