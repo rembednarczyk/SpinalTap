@@ -368,6 +368,26 @@
     "packages/app/test/arena-situations.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "godzina sytuacji zawsze 13",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "seconds: hour * 3600",
+   "zamiana": "seconds: 13 * 3600",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sytuacja startuje w pierwszej osobie",
+   "plik": "packages/app/src/arena/arena-run.ts",
+   "tekst": "cameraMode: \"TPP\" as const",
+   "zamiana": "cameraMode: \"FPP\" as const",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }

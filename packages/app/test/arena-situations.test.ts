@@ -2,7 +2,7 @@ import { verticalFov } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { arenaAddress } from "../src/arena/arena-address";
 import { ARENA_VIEWS, arenaEye, arenaFov } from "../src/arena/arena-camera";
-import { ArenaRun } from "../src/arena/arena-run";
+import { ArenaRun, arenaSimulation } from "../src/arena/arena-run";
 import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaChunk, arenaFloor, arenaPoint } from "../src/arena/place";
 import { SITUATIONS, SITUATION_IDS, type Situation, framesOf, inputsOf, isSituation } from "../src/arena/situations";
 import { renderCalls } from "./fixtures/render-calls";
@@ -37,6 +37,11 @@ describe("a situation played twice", () => {
     const { cios } = SITUATIONS;
     expect(course(cios, 8)).not.toEqual(course(cios));
   });
+});
+
+it.each([0, 13, 23])("starts at %i o'clock, in third person", (hour) => {
+  const { clock, domain } = arenaSimulation(SITUATIONS.stop, { hour });
+  expect({ seconds: clock.seconds, camera: domain.preferences.cameraMode }).toEqual({ seconds: hour * 3600, camera: "TPP" });
 });
 
 describe("the pictures of a situation", () => {
