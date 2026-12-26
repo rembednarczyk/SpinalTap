@@ -3,9 +3,9 @@ Okna nadbudów przy klinice mają głębię jak okna fasad, ich mury widać noc�
 Mrok (P1b) jest już na main, gałąź ma go w sobie.
 
 ## Co widać
-- **Okna nadbudów (G-2089):** szyba jest cofnięta o 16 cm. Widać liliową opaskę z kreską, jasny parapet, ościeże, ramę, szprosy z grubością i pokój za szybą.
-- **Oranżeria:** jedna sala za pięcioma rzędami szyb. Żebra i donica idą na jednej wysokości przez wszystkie pola, w środku są dwie osoby i trzy całe lampy, szczyt świeci. Szprosy są cienkie, co trzeci gruby. Na dachu złote sterczyny. Dniem lampy są zgaszone.
-- **Mury:** granat, śliwka, zgaszona zieleń i rdza z karty wizji, własna siła światła nadbudów w nocy. Gzymsy i opaski są chłodno liliowe, dwa razy jaśniejsze od muru. Mroku dla reszty miasta to nie zmienia.
+- **Okna nadbudów (G-2089):** szyba jest cofnięta o 16 cm. Widać liliową opaskę z kreską, jasny parapet, ościeże, ramę, szprosy z grubością i pokój za szybą. Wszystkie szyby jednej sali pokazują tę samą salę: lampy i ludzie są w tym samym miejscu za każdą z nich, a w galerii r1156579 za środkiem każdego łuku wisi lampa.
+- **Oranżeria:** jedna sala za pięcioma rzędami szyb. Donica stoi przy tylnej ścianie, dwie osoby stoją osobno i liście ich nie zasłaniają. Trzy lampy widać w całości z ulicy, z 9 m, z 12 m i z dachu za szczytem. Szczyt jest łukiem z wachlarzem szprosów i świeci cały na złoto. Balustrada jest prawie czarna, z prętem co 0,24 m. Na dachu złote sterczyny. Dniem lampy są zgaszone.
+- **Mury:** granat, śliwka, zgaszona zieleń i rdza z karty wizji, własna siła światła nadbudów w nocy. Gzymsy i opaski są chłodno liliowe, nocą dwa razy jaśniejsze od muru (zmierzone 2,07), dniem spokojniejsze. Rdza zbiorników jest mniej nasycona. Mroku dla reszty miasta to nie zmienia.
 - **Wodociąg i Jarzmo:** po dwa świecące wizjery w zbiorniku i trzy zapalone okna w wiszącym domu.
 - **Neon Koi:** zewnętrzne łuki mają opaskę, a światło sali wchodzi na całą grubość muru. Wcześniej było tam czarno. Lampy w sali wiszą w całości.
 - **Światło okien i lamp** leży na tarasach, cokołach i pod podestami, i jest ciepłe. Połowa tych plam była dotąd odwrócona tyłem do widza i nikt ich nie widział.
@@ -21,7 +21,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 ## Pomiary
 | | przed | po |
 |---|---|---|
-| trójkąty nadbudów z bliska (limit 8500) | 8378 | 8350 |
+| trójkąty nadbudów z bliska (limit 8500) | 8378 | 8334 |
 | trójkąty nadbudów na telefonie | 931 | 956 |
 | najniższy pręt kurtyny nad ulicą, całe miasto | 0,6 m | 3,40 m |
 | skaczące piksele, main i gałąź: 50 m od zachodu | 0,296% | 0,309% |
@@ -33,12 +33,32 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 | to samo, Jarzmo | 8 | 23 |
 
 - **Skaczące piksele** to te, które przy przesunięciu oka o 3 cm odstają od obu sąsiednich klatek o ponad 40 z 255. Gałąź ma ich trochę więcej niż main, bo ma więcej cienkich prętów. Przed ostatnią poprawką było 0,325%, 0,359% i 0,69%.
-- **Korony zasłonięte prętami** (udział wierzchołków, pręt co najmniej 2 piksele). Z 20 m Koi i Fala: 0%. Z 50 m Fala: 0%, Akwedukt nad Neon Koi 4,0% od zachodu i 0% od wschodu. Najwięcej traci gołębnik (w67499274): 14,3% z 50 m od zachodu (przed ostatnią poprawką 17,2%). Reszta najwyżej 6,9%.
+- **Korony zasłonięte prętami** (udział wierzchołków, pręt co najmniej 2 piksele). Z 20 m Koi i Fala: 0%. Z 50 m Fala: 0%, Akwedukt nad Neon Koi 4,0% od zachodu i 0% od wschodu. Najwięcej traci gołębnik (w67499274): 14,3% z 50 m od zachodu (przed ostatnią poprawką 17,2%). Warsztat (w67499276) traci 6,8% z 50 m od zachodu; przed przesunięciem prętów było to 0%. Reszta najwyżej 6,9%.
 - **Paralaksa:** przy przesunięciu oka o 0,5 m tylna ściana przesuwa się względem ramy tak jak na fasadzie, z dokładnością do 7% (test po obu stronach progu).
-- **Bez parametru:** trzy kadry nocą przy zatrzymanym czasie shaderów. Neon Koi w górę: 0 innych pikseli względem main. 50 m od zachodu: 275 pikseli o najwyżej 8 z 255, tyle samo co między dwoma przebiegami main. Strona północna: różni się tylko poświata szyldu PACHINKO na parterze, a ona zmienia się też między przebiegami samego main (pięć przebiegów main: 104-4320 pikseli odstających o ponad 8; gałąź wobec main: 189-8616).
+- **Bez parametru:** dwa kadry nocą przy zatrzymanym czasie shaderów, powtórzone po ostatnich poprawkach. Neon Koi w górę: 0 innych pikseli względem main. Strona północna: 0 innych pikseli poza poświatą szyldu PACHINKO na parterze, a ta zmienia się też między przebiegami samego main. Kadr z 50 m od zachodu sprawdzony przed ostatnimi poprawkami: tyle samo różnic co między dwoma przebiegami main.
+- **Ostatnie poprawki a migotanie:** przy klinice z ulicy, oko co 3 cm, skacze 1,32% pikseli, przed nimi 1,30%.
 
-## Świadomie zostawione
-- Odbicie prętów na bruku (P1c), światło neonów na ścianach kamienic (P1d-2), kreska i malunek kamienic, Jarzmo, zbiorniki, kapsuły, Nawis i wysokie sale Koi (P3a-3).
+## Ocena obrazu
+Czwarta ocena, przed ostatnimi poprawkami (skala do 10). Po poprawkach nikt jeszcze nie oceniał obrazu od nowa.
+
+| | ocena |
+|---|---|
+| głębia okien nadbudów | 8 |
+| głębia i sylwetka | 7 |
+| okno nadbudowy obok okna fasady | 8 |
+| ściany i konstrukcja | 7 |
+| kurtyny neonów | 8 |
+| czytelność koron | 8 |
+| dzień | 7,5 |
+| zgodność ze wzorem | 6,5 |
+
+Ostatnie poprawki dotyczą oranżerii, opasek, balustrad, rdzy i lamp w salach. Zgodność ze wzorem obniżają głównie rzeczy spoza tego etapu.
+
+## Zostaje na później
+- **P3a-3 (bryły i sale):** Jarzmo, zbiorniki, kapsuły i Nawis z większą liczbą części; puste górne połowy wysokich łuków Neon Koi; różnica między cienkim a grubym szprosem oranżerii; skośny ton na szybach i odbicie nieba w dzień.
+- **P1c (bruk i powietrze):** odbicie prętów na bruku, mgła i jaśniejsze niebo, na którym będzie widać linkę kurtyny.
+- **P1d-2 (światło neonów):** neony na ścianach kamienic, kreska i malunek kamienic, jaśniejszy rdzeń prętów z 20 m.
+- Gęstsze sznury lampionów między kurtynami to osobne zlecenie.
 
 ## Sprawdzone
 - `pnpm gates`: padło 0 z 7.
@@ -48,7 +68,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 - Migawka `nadbudowy-2077.png` jest nowa i obejrzana.
 - Nie sprawdzone: prawdziwa karta graficzna i prawdziwy telefon.
 
-Zdjęcia porównawcze (wzór, przed ostatnią poprawką, po): `pm/p3b2/ark4.png` i `pm/p3b2/kurtyny4.png` w scratchpadzie sesji.
+Zdjęcia porównawcze (wzór, przed ostatnią poprawką, po): `pm/p3b2/ark5.png` i `pm/p3b2/kurtyny4.png` w scratchpadzie sesji.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
