@@ -27,9 +27,10 @@ both('obrót',B,'* 0.8;\n','0.8',[LK])
 m('zawieszka zawsze',B,'  if (line - top < CAP.thick) return;\n','',[LK])
 S=M+'lantern-shader.ts'
 both('LOOK.least',S,'least: 2,','2',[LK],1,6); both('LOOK.pixel',S,'pixel: 0.0014','0.0014',[LK])
+both('CABLE_R',R+'drones/patrol-world.ts','const CABLE_R = 0.05;','0.05',[LK])
 m('LOOK.lift ×0,5',S,'lift: [0.004, 0.0003]','lift: [0.002, 0.00015]',[LK]); m('LOOK.lift ×3',S,'lift: [0.004, 0.0003]','lift: [0.012, 0.0009]',[LK])
 m('LOOK.frame ×0,5',S,'frame: [0.06, 0.1]','frame: [0.03, 0.05]',[LK]); m('LOOK.frame ×3',S,'frame: [0.06, 0.1]','frame: [0.18, 0.3]',[LK])
-both('LOOK.spread',S,'spread: 0.3','0.3',[LK]); both('LOOK.white',S,'white: 0.55','0.55',[LK],None,1); both('LOOK.heart',S,'heart: 1.2','1.2',[LK]); both('LOOK.edge',S,'edge: 0.5','0.5',[LK]); both('LOOK.day',S,'day: 0.35','0.35',[LK],None,1)
+both('LOOK.spread',S,'spread: 0.3','0.3',[LK]); both('LOOK.white',S,'white: 0.38','0.38',[LK],None,1); both('LOOK.heart',S,'heart: 1.2','1.2',[LK]); both('LOOK.edge',S,'edge: 0.5','0.5',[LK]); both('LOOK.day',S,'day: 0.35','0.35',[LK],None,1)
 G=M+'map-signs.ts'
 m('szyba lampionu niepodpięta',G,'} else if (vPane > 0.0) {','} else if (vPane > 9.0) {',[LK])
 m('bez przygaszenia z rozmiarem',G,' / (vSwell * vSwell)','',[LK])
