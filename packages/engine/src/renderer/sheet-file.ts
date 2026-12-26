@@ -17,6 +17,9 @@ export interface SheetLeg {
   readonly to: Point;
   /** Its thickness with the trousers on at either end (m). */
   readonly radius: readonly [number, number];
+  /** The bone it hangs on, and its thickness when it stands square to that one: the cloth over a raised thigh lies nearer to the bone. */
+  readonly over: string;
+  readonly bent: readonly [number, number];
 }
 
 export interface SheetSpec {
@@ -29,11 +32,13 @@ export interface SheetSpec {
   /** How far the middle between two neighbouring chains bulges out of the line between them, row by row. */
   readonly bulge: readonly (readonly Point[])[];
   readonly legs: readonly SheetLeg[];
+  /** The numbers of the legs whose thighs each chain lies on when they are raised, chain by chain. */
+  readonly laps: readonly (readonly number[])[];
   /** The still sheet's own copies of the bones: node name, and the bone it follows. */
   readonly copies: readonly (readonly [node: string, bone: string])[];
   /** How far off the trousers the sheet's middle line stays (m). */
   readonly room: number;
-  /** The share of its slide over a leg that is taken back each pass. */
+  /** The material's friction: of its slide over a leg cloth is held for this share of how far it is pressed on. */
   readonly grip: number;
   /** How near two neighbours come at most, a share of their distance at rest: the cloth folds no tighter. */
   readonly fold: number;
@@ -47,9 +52,10 @@ const isHold = (v: unknown): v is SheetHold => {
   const h = v as SheetHold;
   return !!h && isText(h.bone) && Number.isFinite(h.share) && isPoint(h.at);
 };
+const isThick = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.every((r) => r > 0);
 const isLeg = (v: unknown): v is SheetLeg => {
   const l = v as SheetLeg;
-  return !!l && isText(l.bone) && isPoint(l.from) && isPoint(l.to) && Array.isArray(l.radius) && l.radius.length === 2 && l.radius.every((r) => r > 0);
+  return !!l && isText(l.bone) && isPoint(l.from) && isPoint(l.to) && isThick(l.radius) && isText(l.over) && isThick(l.bent);
 };
 const rowsOf =
   <T>(ok: (x: unknown) => x is T, count: number) =>
@@ -70,6 +76,7 @@ const isSheet = (v: unknown): v is SheetSpec => {
     rowsOf(rowsOf((h: unknown): h is SheetHold[] => listOf(h, isHold), rows), chains)(s.hold) &&
     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
     listOf(s.legs, isLeg) &&
+    rowsOf((lap: unknown): lap is number[] => listOf(lap, (l): l is number => !!s.legs[l as number]), chains)(s.laps) &&
     listOf(s.copies, (c): c is [string, string] => Array.isArray(c) && c.length === 2 && c.every(isText)) &&
     [s.room, s.grip, s.fold].every(Number.isFinite)
   );

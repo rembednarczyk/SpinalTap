@@ -1,4 +1,6 @@
 import { HELD, type SheetSpec } from "./sheet-file";
+import { SheetLegs } from "./sheet-legs";
+import { SheetSkin } from "./sheet-skin";
 
 /**
  * The movement of a garment's loose sheet (ADR-0132 E3f), numbers only: the points of its chains fall, keep the length of
@@ -24,6 +26,13 @@ const SOFT = 0.05;
 /** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
 const DRAG = 6.3;
 const GRAVITY = 9.81;
+/** How much of the push of a leg is not the cloth's own speed after it: with none a running thigh threw the sheet up before it. */
+const SOAK = 0.6;
+/** The share of its way sideways to the still sheet's place that cloth over a raised thigh goes in a step of `STEP`. */
+const SPREAD = 0.15;
+/** How far a thigh is raised (`SheetLegs.bend`) from which on, and with which whole, it is a lap: 60 and 81 degrees; a running one stays under. */
+const LAP_FROM = 0.5;
+const LAP_WHOLE = 0.85;
 /** A way in one step of `STEP` (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
 const STILL = 0.001;
 
@@ -104,13 +113,8 @@ export class SheetNet {
   private readonly threads: Thread[] = [];
   /** Length from each point to the one below it in its chain. */
   private readonly along: Float64Array;
-  private readonly bulge: Float64Array;
-  private readonly turnedBulge: Float64Array;
-  /** Six numbers a leg, its ends now. */
-  private readonly ends: Float64Array;
-  /** The bones now and a step ago, within a picture. */
-  private readonly bones: Bones;
-  private readonly was: Bones;
+  private readonly legs: SheetLegs;
+  readonly skin: SheetSkin;
   /** The points, their places a step before and `took`, at the last `stay`. */
   private readonly stayed: Float64Array;
   /** Seconds the last step took: in slowed time the points go on at their speed, not by the same way. */
@@ -118,10 +122,10 @@ export class SheetNet {
   /** `SOFT` for the step that runs. */
   private soft = SOFT;
 
-  /** `legBones`: the number of each leg's bone in the `Way`. */
+  /** `legBones`: the numbers of each leg's bone, and of the one it hangs on, in the `Way`. */
   constructor(
-    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold">,
-    private readonly legBones: readonly number[],
+    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "laps" | "room" | "grip" | "fold">,
+    legBones: readonly (readonly [own: number, over: number])[],
     bones: number,
   ) {
     this.chains = spec.rest.length;
@@ -130,11 +134,8 @@ export class SheetNet {
     this.points = Float64Array.from(this.rest);
     this.before = Float64Array.from(this.rest);
     this.stayed = new Float64Array(this.rest.length * 2 + 1);
-    this.bulge = Float64Array.from(spec.bulge.flat(2));
-    this.turnedBulge = Float64Array.from(this.bulge);
-    this.ends = new Float64Array(spec.legs.length * 6);
-    this.bones = new Float64Array(bones * 12);
-    this.was = new Float64Array(bones * 12);
+    this.legs = new SheetLegs(spec, legBones, bones);
+    this.skin = new SheetSkin(spec);
     this.along = new Float64Array(this.chains * this.rows);
     const at = (c: number, r: number): number => (c * this.rows + r) * 3;
     const thread = (a: number, b: number, fold = spec.fold): void => {
@@ -185,13 +186,14 @@ export class SheetNet {
   }
 
   /**
-   * `dt` seconds on, through the poses `way`; `down`: the way down, 1 long times the figure's size; `turn`: how the world turned under
+   * `dt` seconds on, through the poses `way`; `still`: where the still sheet has the points; `down`: the way down, 1 long times the figure's size; `turn`: how the world turned under
    * the figure meanwhile (3 x 3, columns), of which the points stay behind by the share `behind`.
    */
-  advance(dt: number, way: Way, down: ArrayLike<number>, turn: ArrayLike<number>, behind: number): void {
+  advance(dt: number, way: Way, still: ArrayLike<number>, down: ArrayLike<number>, turn: ArrayLike<number>, behind: number): void {
     const steps = stepsIn(dt);
     const h = Math.min(dt / steps, STEP);
-    const { points, before, bones, was } = this;
+    const { points, before, legs } = this;
+    const { bones, was } = legs;
     for (let s = 1; s <= steps; s++) {
       if (s > 1) was.set(bones);
       else way.at(0, dt, was, points, this.rows * 3);
@@ -205,12 +207,13 @@ export class SheetNet {
         before[i] = x;
       }
       way.at(s / steps, dt, bones, points, this.rows * 3);
-      this.placeLegs();
-      this.turnBulge();
+      legs.place();
+      this.skin.lay(points);
+      this.spread(still, (SPREAD * h) / STEP);
       for (let pass = 0; pass < PASSES; pass++) {
         this.pullAcross(pass % 2 === 0);
         this.pullAlong();
-        for (let l = 0; l < this.legBones.length; l++) this.clear(l);
+        for (let l = 0; l < legs.count; l++) this.clear(l);
       }
       this.keepLength();
       this.calm((STILL * h) / STEP);
@@ -223,30 +226,6 @@ export class SheetNet {
       const share = moved(points, before, i) / still;
       if (share < 1) for (let k = 0; k < 3; k++) points[i + k] = before[i + k]! + (points[i + k]! - before[i + k]!) * share;
     }
-  }
-
-  private placeLegs(): void {
-    const { bones, ends } = this;
-    this.spec.legs.forEach((leg, l) => {
-      const b = this.legBones[l]! * 12;
-      [leg.from, leg.to].forEach((p, e) => {
-        for (let k = 0; k < 3; k++) ends[l * 6 + e * 3 + k] = bones[b + k]! * p[0] + bones[b + 3 + k]! * p[1] + bones[b + 6 + k]! * p[2] + bones[b + 9 + k]!;
-      });
-    });
-  }
-
-  /** The bulges between the chains turned as the threads beside them are. */
-  private turnBulge(): void {
-    const { points, rest, rows, bulge, turnedBulge } = this;
-    for (let c = 0; c + 1 < this.chains; c++)
-      for (let r = 0; r < rows; r++) {
-        const at = (c * rows + r) * 3;
-        const [i, j] = r + 1 < rows ? [at, at + 3] : [at - 3, at];
-        const side = rows * 3;
-        const mean = (p: Float64Array, k: number): number => p[j + k]! - p[i + k]! + p[j + side + k]! - p[i + side + k]!;
-        turnTo(mean(rest, 0), mean(rest, 1), mean(rest, 2), mean(points, 0), mean(points, 1), mean(points, 2), TURN);
-        for (let k = 0; k < 3; k++) turnedBulge[at + k] = TURN[k]! * bulge[at]! + TURN[k + 3]! * bulge[at + 1]! + TURN[k + 6]! * bulge[at + 2]!;
-      }
   }
 
   /** Threads across, aslant and over a point: no longer than at rest, no shorter than the cloth folds. */
@@ -300,85 +279,56 @@ export class SheetNet {
       }
   }
 
-  /** Puts the points, and the middles between two chains, out of a leg, which carries what lies on it. */
-  private clear(l: number): void {
-    const { points, rows, turnedBulge } = this;
-    const { grip } = this.spec;
-    const side = rows * 3;
-    for (let i = 0; i < points.length; i += 3) {
-      if (i % side < HELD * 3) continue;
-      if (!this.pushOut(l, points[i]!, points[i + 1]!, points[i + 2]!)) continue;
-      this.ride(this.legBones[l]! * 12, i, grip);
-    }
-    for (let i = 0; i + side < points.length; i += 3) {
-      if (i % side < HELD * 3) continue;
-      const j = i + side;
-      const mid = (k: number): number => (points[i + k]! + points[j + k]!) / 2 + turnedBulge[i + k]!;
-      if (!this.pushOut(l, mid(0), mid(1), mid(2))) continue;
-      for (let k = 0; k < 3; k++) {
-        points[i + k]! += OUT[k]!;
-        points[j + k]! += OUT[k]!;
+  /**
+   * Over a raised thigh the cloth is drawn sideways to where the still sheet has it. With its own friction alone it slid off within a second and hung in a strip
+   * between the legs, as Blender's does when the thigh comes up under it; laid on a thigh already raised, Blender's stays there.
+   */
+  private spread(still: ArrayLike<number>, most: number): void {
+    const { points, legs, rows } = this;
+    const { laps } = this.spec;
+    for (let c = 0; c < this.chains; c++) {
+      let up = 1;
+      for (const l of laps[c]!) up = Math.min(up, (legs.bend[l]! - LAP_FROM) / (LAP_WHOLE - LAP_FROM));
+      if (up <= 0) continue;
+      const by = most * up * up * (3 - 2 * up);
+      // Sideways: the hips' own x.
+      const h = legs.over(laps[c]![0]!);
+      const [ux, uy, uz] = [legs.bones[h]!, legs.bones[h + 1]!, legs.bones[h + 2]!];
+      for (let i = (c * rows + HELD) * 3; i < (c + 1) * rows * 3; i += 3) {
+        const way = ((still[i]! - points[i]!) * ux + (still[i + 1]! - points[i + 1]!) * uy + (still[i + 2]! - points[i + 2]!) * uz) * by;
+        points[i]! += way * ux;
+        points[i + 1]! += way * uy;
+        points[i + 2]! += way * uz;
       }
     }
   }
 
-  /** Writes to `OUT` the way out of a leg for a point, and says whether it was inside. */
-  private pushOut(l: number, x: number, y: number, z: number): boolean {
-    const { ends } = this;
-    const { room, legs } = this.spec;
-    const [ra, rb] = legs[l]!.radius;
-    const e = l * 6;
-    const [ax, ay, az] = [ends[e]!, ends[e + 1]!, ends[e + 2]!];
-    const [dx, dy, dz] = [ends[e + 3]! - ax, ends[e + 4]! - ay, ends[e + 5]! - az];
-    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)));
-    const [ox, oy, oz] = [x - ax - dx * t, y - ay - dy * t, z - az - dz * t];
-    const reach = ra + (rb - ra) * t + room;
-    const d2 = ox * ox + oy * oy + oz * oz;
-    if (d2 >= reach * reach || d2 < 1e-12) return false;
-    const by = reach / Math.sqrt(d2) - 1;
-    OUT[0] = ox * by;
-    OUT[1] = oy * by;
-    OUT[2] = oz * by;
-    return true;
-  }
-
-  /** Point `i` goes the way `OUT` out and gives back the share `grip` of its slide over the bone `b` since the last step. */
-  private ride(b: number, i: number, grip: number): void {
-    const { points, before, bones, was } = this;
-    const [ox, oy, oz] = [OUT[0]!, OUT[1]!, OUT[2]!];
-    const long = Math.hypot(ox, oy, oz) || 1;
-    const [nx, ny, nz] = [ox / long, oy / long, oz / long];
-    const [x, y, z] = [points[i]! + ox, points[i + 1]! + oy, points[i + 2]! + oz];
-    const [px, py, pz] = [x - bones[b + 9]!, y - bones[b + 10]!, z - bones[b + 11]!];
-    // The place in the bone's frame, and where the bone had it a step ago.
-    const u = bones[b]! * px + bones[b + 1]! * py + bones[b + 2]! * pz;
-    const v = bones[b + 3]! * px + bones[b + 4]! * py + bones[b + 5]! * pz;
-    const w = bones[b + 6]! * px + bones[b + 7]! * py + bones[b + 8]! * pz;
-    const slide = (k: number): number => was[b + k]! * u + was[b + 3 + k]! * v + was[b + 6 + k]! * w + was[b + 9 + k]! - before[i + k]!;
-    const [sx, sy, sz] = [slide(0), slide(1), slide(2)];
-    const off = sx * nx + sy * ny + sz * nz;
-    points[i] = x - (sx - nx * off) * grip;
-    points[i + 1] = y - (sy - ny * off) * grip;
-    points[i + 2] = z - (sz - nz * off) * grip;
+  /** Puts the sheet, asked in its spots, out of a leg, which carries what lies on it. */
+  private clear(l: number): void {
+    const { points, before, legs } = this;
+    const { spots, off } = this.skin;
+    for (let i = 0; i < spots.length; i++) {
+      const { points: own, shares, pull } = spots[i]!;
+      let [x, y, z] = [off[i * 3]!, off[i * 3 + 1]!, off[i * 3 + 2]!];
+      CAME.fill(0);
+      for (let k = 0; k < own.length; k++) {
+        const [p, share] = [own[k]!, shares[k]!];
+        x += points[p]! * share;
+        y += points[p + 1]! * share;
+        z += points[p + 2]! * share;
+        for (let n = 0; n < 3; n++) CAME[n]! += (points[p + n]! - before[p + n]!) * share;
+      }
+      if (!legs.pushOut(l, x, y, z, OUT)) continue;
+      legs.hold(l, x, y, z, CAME, OUT);
+      for (let k = 0; k < own.length; k++)
+        for (let n = 0; n < 3; n++) {
+          const way = OUT[n]! * shares[k]! * pull;
+          points[own[k]! + n]! += way;
+          before[own[k]! + n]! += way * SOAK;
+        }
+    }
   }
 }
 
 const OUT = new Float64Array(3);
-const TURN = new Float64Array(9);
-
-/** The shortest turn from one direction to another, as the columns of a 3 x 3 matrix; none for two that face away. */
-export const turnTo = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, out: Float64Array): void => {
-  const long = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz)) || 1;
-  const c = (ax * bx + ay * by + az * bz) / long;
-  const [x, y, z] = [(ay * bz - az * by) / long, (az * bx - ax * bz) / long, (ax * by - ay * bx) / long];
-  const f = c > -0.9999 ? 1 / (1 + c) : 0;
-  out[0] = c + x * x * f;
-  out[1] = x * y * f + z;
-  out[2] = x * z * f - y;
-  out[3] = x * y * f - z;
-  out[4] = c + y * y * f;
-  out[5] = y * z * f + x;
-  out[6] = x * z * f + y;
-  out[7] = y * z * f - x;
-  out[8] = c + z * z * f;
-};
+const CAME = new Float64Array(3);

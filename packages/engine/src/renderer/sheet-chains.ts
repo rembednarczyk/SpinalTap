@@ -1,6 +1,7 @@
 import { Matrix, Quaternion, type TransformNode } from "../babylon";
 import { HELD, type SheetSpec } from "./sheet-file";
-import { SheetNet, Way, turnTo } from "./sheet-net";
+import { SheetNet, Way } from "./sheet-net";
+import { FRAME } from "./sheet-skin";
 
 /** How long the sheet takes from the still shape to the moving one and back (s). */
 const FADE = 0.35;
@@ -126,7 +127,6 @@ export class SheetChains {
   private readonly lastWorld = new Matrix();
   private readonly scratch = new Matrix();
   private readonly since = new Gathered();
-  private readonly turn = new Float64Array(9);
   private readonly down = new Float64Array(3);
   private primed = false;
   /** 0 the still sheet, 1 the moving one. */
@@ -142,7 +142,7 @@ export class SheetChains {
     const bone = (name: string): number => this.skeleton.add(named.get(name)!);
     this.copies = spec.copies.map(([node, of]) => ({ node: named.get(node)!, bone: bone(of) }));
     this.hold = spec.hold.flat().map((parts) => parts.map((p) => ({ bone: bone(p.bone), share: p.share, at: p.at })));
-    const legs = spec.legs.map((l) => bone(l.bone));
+    const legs = spec.legs.map((l) => [bone(l.bone), bone(l.over)] as const);
     this.joints = spec.joints.map((chain) => chain.map((n) => named.get(n)!));
     this.net = new SheetNet(spec, legs, this.skeleton.size);
     this.rest = Float64Array.from(spec.rest.flat(2));
@@ -154,7 +154,7 @@ export class SheetChains {
   /** The sheet of a figure under `root`, its nodes named with the instance's `prefix`; null when one of them is missing. */
   static create(root: TransformNode, spec: SheetSpec, prefix = ""): SheetChains | null {
     const named = new Map((root.getDescendants(false) as TransformNode[]).filter((n) => n.name.startsWith(prefix)).map((n) => [n.name.slice(prefix.length), n]));
-    const asked = [...spec.joints.flat(), ...spec.copies.flat(), ...spec.hold.flat(2).map((h) => h.bone), ...spec.legs.map((l) => l.bone)];
+    const asked = [...spec.joints.flat(), ...spec.copies.flat(), ...spec.hold.flat(2).map((h) => h.bone), ...spec.legs.flatMap((l) => [l.bone, l.over])];
     return asked.every((n) => named.has(n)) ? new SheetChains(root, spec, named) : null;
   }
 
@@ -215,7 +215,7 @@ export class SheetChains {
   private advance(dt: number, lag: number): void {
     const m = this.toModel.m;
     for (let k = 0; k < 3; k++) this.down[k] = -m[4 + k]!;
-    this.net.advance(dt, this.way, this.down, this.since.turn, lag);
+    this.net.advance(dt, this.way, this.still, this.down, this.since.turn, lag);
   }
 
   /** Writes to `scratch` how the world turned under the figure since the last picture; true when it or the pose jumped. */
@@ -251,13 +251,14 @@ export class SheetChains {
     const smooth = this.share * this.share * (3 - 2 * this.share);
     const bones = this.skeleton.at;
     for (const { node, bone } of this.copies) this.put(node, bones, bone * 12, bones, bone * 12 + 9, 2 * (1 - smooth));
-    const { points, rows } = this.net;
+    const { points, rows, skin } = this.net;
+    if (smooth > 0) skin.lay(points);
     this.joints.forEach((chain, c) =>
       chain.forEach((node, r) => {
-        const i = (c * rows + r + HELD - 1) * 3;
-        const along = (p: Float64Array, k: number): number => p[i + 3 + k]! - p[i + k]!;
-        if (smooth > 0) turnTo(along(this.rest, 0), along(this.rest, 1), along(this.rest, 2), along(points, 0), along(points, 1), along(points, 2), this.turn);
-        this.put(node, this.turn, 0, points, i, 2 * smooth);
+        const i = c * rows + r + HELD - 1;
+        const o = i * FRAME;
+        this.put(node, skin.frames, o, points, i * 3, 2 * smooth);
+        node.scaling.set(node.scaling.x * skin.frames[o + 9]!, node.scaling.y * skin.frames[o + 10]!, node.scaling.z);
       }),
     );
   }
