@@ -349,29 +349,29 @@
     {
       "nazwa": "HANGS w dół",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "const HANGS = 10;",
-      "zamiana": "const HANGS = 5;",
+      "tekst": "const HANGS = 14;",
+      "zamiana": "const HANGS = 7;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "HANGS w górę",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "const HANGS = 10;",
-      "zamiana": "const HANGS = 30;",
+      "tekst": "const HANGS = 14;",
+      "zamiana": "const HANGS = 42;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "BACK w dół",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "const BACK = 2;",
-      "zamiana": "const BACK = 1;",
+      "tekst": "const BACK = 5;",
+      "zamiana": "const BACK = 2;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "BACK w górę",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "const BACK = 2;",
-      "zamiana": "const BACK = 6;",
+      "tekst": "const BACK = 5;",
+      "zamiana": "const BACK = 15;",
       "oczekiwanie": "pada"
     },
     {
@@ -440,15 +440,15 @@
     {
       "nazwa": "TURN_LAG w dół",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "const TURN_LAG = 0.1;",
-      "zamiana": "const TURN_LAG = 0.05;",
+      "tekst": "const TURN_LAG = 0.05;",
+      "zamiana": "const TURN_LAG = 0.025;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "TURN_LAG w górę",
       "plik": "packages/engine/src/renderer/sheet-chains.ts",
-      "tekst": "const TURN_LAG = 0.1;",
-      "zamiana": "const TURN_LAG = 0.3;",
+      "tekst": "const TURN_LAG = 0.05;",
+      "zamiana": "const TURN_LAG = 0.15;",
       "oczekiwanie": "pada"
     },
     {
@@ -482,15 +482,15 @@
     {
       "nazwa": "DRAG w dół",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "const DRAG = 7;",
-      "zamiana": "const DRAG = 3.5;",
+      "tekst": "const DRAG = 5;",
+      "zamiana": "const DRAG = 2.5;",
       "oczekiwanie": "pada"
     },
     {
       "nazwa": "DRAG w górę",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "const DRAG = 7;",
-      "zamiana": "const DRAG = 21;",
+      "tekst": "const DRAG = 5;",
+      "zamiana": "const DRAG = 15;",
       "oczekiwanie": "pada"
     },
     {
@@ -552,7 +552,7 @@
     {
       "nazwa": "pchnięcie nogi całe w pęd",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "          before[own[k]! + n]! += way;\n",
+      "tekst": "          before[own[k]! + n]! += PUSH[n]! * free * shares[k]! * pull;\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
@@ -690,13 +690,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "powietrze bez udziału kroku w pędzie",
-      "plik": "packages/engine/src/renderer/sheet-legs.ts",
-      "tekst": "(SOAK + (1 - SOAK) * share)",
-      "zamiana": "1",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "powietrze tak samo mocne na całej grubości",
       "plik": "packages/engine/src/renderer/sheet-legs.ts",
       "tekst": "(near * CUSHION * (1 - gap / AIR))",
@@ -706,7 +699,7 @@
     {
       "nazwa": "powietrze pominięte",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "      legs.cushion(points, before, side, h / STEP);\n",
+      "tekst": "      legs.cushion(points, before, side);\n",
       "zamiana": "",
       "oczekiwanie": "pada"
     },
@@ -715,6 +708,76 @@
       "plik": "packages/engine/src/renderer/sheet-legs.ts",
       "tekst": "if (i % side >= HELD * 3) this.ahead",
       "zamiana": "this.ahead",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pęd w nogę zostaje",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "PUSH[n]! * free * shares",
+      "zamiana": "PUSH[n]! * shares",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "trzymanie nogi wzięte z pędu",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "PUSH[n]! * free * shares",
+      "zamiana": "OUT[n]! * shares",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pęd w nogę zatrzymany bez progu",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "into > 0 ? Math.max(0, 1 - into / long) : 1",
+      "zamiana": "Math.max(0, 1 - into / long)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "pęd w nogę odwrócony",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "Math.max(0, 1 - into / long)",
+      "zamiana": "(1 - into / long)",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "układana płachta bez przytrzymania",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "this.net.laid = i < BACK;",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przytrzymanie tylko przy przyjściu, nie przy powrocie",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "this.net.laid = i < BACK;",
+      "zamiana": "this.net.laid = i < BACK && tenths > BACK;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przytrzymanie do końca układania",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "this.net.laid = i < BACK;",
+      "zamiana": "this.net.laid = true;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "przytrzymanie zostaje w ruchu",
+      "plik": "packages/engine/src/renderer/sheet-chains.ts",
+      "tekst": "    this.net.laid = false;\n",
+      "zamiana": "",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAID w dół",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LAID = 0.7;",
+      "zamiana": "const LAID = 0.35;",
+      "oczekiwanie": "pada"
+    },
+    {
+      "nazwa": "LAID w górę",
+      "plik": "packages/engine/src/renderer/sheet-net.ts",
+      "tekst": "const LAID = 0.7;",
+      "zamiana": "const LAID = 2.1;",
       "oczekiwanie": "pada"
     }
   ]

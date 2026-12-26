@@ -22,6 +22,8 @@ export class SheetLegs {
   /** Six numbers a leg, its ends now, and how thick it is at either. */
   private readonly ends: Float64Array;
   private readonly thick: Float64Array;
+  /** How hard the legs hold what is pressed on them, a share of the press. */
+  grip: number;
   /** The way from a leg to a place, as `measure` left it. */
   private readonly off = new Float64Array(3);
 
@@ -32,6 +34,7 @@ export class SheetLegs {
     bones: number,
   ) {
     this.count = spec.legs.length;
+    this.grip = spec.grip;
     this.bones = new Float64Array(bones * 12);
     this.was = new Float64Array(bones * 12);
     this.ends = new Float64Array(this.count * 6);
@@ -105,14 +108,14 @@ export class SheetLegs {
   }
 
   /**
-   * The air between the legs and the points that hang gives way slowly: the nearer the two come to each other, the more of that way, `share` of `CUSHION`, a
+   * The air between the legs and the points that hang gives way slowly: the nearer the two come to each other, the more of that way, up to `CUSHION`, a
    * point goes ahead of the leg. Without it a running thigh hit the hanging sheet and threw it on in one step. `side`: numbers a chain.
    */
-  cushion(points: Float64Array, before: Float64Array, side: number, share: number): void {
-    for (let l = 0; l < this.count; l++) for (let i = 0; i < points.length; i += 3) if (i % side >= HELD * 3) this.ahead(l, points, before, i, share);
+  cushion(points: Float64Array, before: Float64Array, side: number): void {
+    for (let l = 0; l < this.count; l++) for (let i = 0; i < points.length; i += 3) if (i % side >= HELD * 3) this.ahead(l, points, before, i);
   }
 
-  private ahead(l: number, points: Float64Array, before: Float64Array, i: number, share: number): void {
+  private ahead(l: number, points: Float64Array, before: Float64Array, i: number): void {
     const x = points[i]!;
     const y = points[i + 1]!;
     const z = points[i + 2]!;
@@ -128,7 +131,7 @@ export class SheetLegs {
     if (near <= 0) return;
     const by = (near * CUSHION * (1 - gap / AIR)) / far;
     for (let k = 0; k < 3; k++) {
-      points[i + k]! += this.off[k]! * by * (SOAK + (1 - SOAK) * share);
+      points[i + k]! += this.off[k]! * by;
       before[i + k]! += this.off[k]! * by * SOAK;
     }
   }
@@ -150,7 +153,7 @@ export class SheetLegs {
     const tx = sx - ox * off;
     const ty = sy - oy * off;
     const tz = sz - oz * off;
-    const share = Math.min(1, (this.spec.grip * press) / (length(tx, ty, tz) || 1));
+    const share = Math.min(1, (this.grip * press) / (length(tx, ty, tz) || 1));
     out[0] = ox - tx * share;
     out[1] = oy - ty * share;
     out[2] = oz - tz * share;

@@ -32,7 +32,7 @@ const legs = (["L", "R"] as const).flatMap((s) => {
   const knee = minus(BONES[`J_Bip_${s}_LowerLeg`]!, BONES[`J_Bip_${s}_UpperLeg`]!);
   const shin = { from: NONE, to: [0, -0.45, 0] as P, radius: SHIN };
   return [
-    { bone: `J_Bip_${s}_UpperLeg`, from: NONE, to: knee, radius: THIGH, over: "J_Bip_C_Hips", bent: { from: [0, 0, 0.07] as P, to: [knee[0], knee[1], 0.03] as P, radius: [0.113, 0.095] as const } },
+    { bone: `J_Bip_${s}_UpperLeg`, from: NONE, to: knee, radius: THIGH, over: "J_Bip_C_Hips", bent: { from: [0, 0, 0.061] as P, to: [knee[0], knee[1], 0.037] as P, radius: [0.107, 0.107] as const } },
     { bone: `J_Bip_${s}_LowerLeg`, ...shin, over: `J_Bip_${s}_UpperLeg`, bent: shin },
   ];
 });
@@ -47,8 +47,8 @@ export const SHEET: SheetSpec = {
   legs: [...legs, belly],
   copies: Object.keys(BONES).map((b) => [`J_Sheet_${b}`, b] as const),
   room: 0.02,
-  grip: 0.5,
-  fold: 0.8,
+  grip: 0.1,
+  fold: 0.75,
 };
 
 export interface SheetFigure {

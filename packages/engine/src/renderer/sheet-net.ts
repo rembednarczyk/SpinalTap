@@ -24,7 +24,9 @@ const CREASED = 0.4;
  */
 const SOFT = 0.08;
 /** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
-const DRAG = 7;
+const DRAG = 5;
+/** How hard the legs hold a sheet that is laid on them, a share of the press. */
+const LAID = 0.7;
 const GRAVITY = 9.81;
 
 /** How many steps a picture of `dt` seconds takes. */
@@ -147,6 +149,11 @@ export class SheetNet {
     this.stay();
   }
 
+  /** Whether the legs hold the cloth as it is laid on them: let go at once, it slid off a raised thigh into a strip before it had come to lie. */
+  set laid(on: boolean) {
+    this.legs.grip = on ? LAID : this.spec.grip;
+  }
+
   /** Remembers the cloth as it is, for `back`. */
   stay(): void {
     const { points, before, stayed } = this;
@@ -198,7 +205,7 @@ export class SheetNet {
       way.at(s / steps, dt, bones, points, side);
       legs.place();
       this.skin.lay(points);
-      legs.cushion(points, before, side, h / STEP);
+      legs.cushion(points, before, side);
       for (let pass = 0; pass < PASSES; pass++) {
         this.pullAcross(pass % 2 === 0);
         this.pullAlong();
@@ -260,7 +267,10 @@ export class SheetNet {
       }
   }
 
-  /** Puts the sheet, asked in its spots, out of a leg, which carries what lies on it. The push gives the cloth no speed of its own: a running thigh threw it up before it. */
+  /**
+   * Puts the sheet, asked in its spots, out of a leg, which carries what lies on it. The push ends the cloth's way into the leg and gives it no speed out of it: with it
+   * a running thigh threw the sheet up before it, and a sheet that lay on a thigh kept falling into it, 4 cm at the most between two pictures of slowed time.
+   */
   private clear(l: number): void {
     const { points, before, legs } = this;
     const { spots, off } = this.skin;
@@ -279,12 +289,19 @@ export class SheetNet {
       if (!legs.pushOut(l, x, y, z, OUT)) continue;
       CAME.fill(0);
       for (let k = 0; k < own.length; k++) for (let n = 0; n < 3; n++) CAME[n]! += (points[own[k]! + n]! - before[own[k]! + n]!) * shares[k]!;
+      let into = 0;
+      let long = 0;
+      for (let n = 0; n < 3; n++) {
+        PUSH[n] = OUT[n]!;
+        into -= CAME[n]! * OUT[n]!;
+        long += OUT[n]! * OUT[n]!;
+      }
+      const free = into > 0 ? Math.max(0, 1 - into / long) : 1;
       legs.hold(l, x, y, z, CAME, OUT);
       for (let k = 0; k < own.length; k++)
         for (let n = 0; n < 3; n++) {
-          const way = OUT[n]! * shares[k]! * pull;
-          points[own[k]! + n]! += way;
-          before[own[k]! + n]! += way;
+          points[own[k]! + n]! += OUT[n]! * shares[k]! * pull;
+          before[own[k]! + n]! += PUSH[n]! * free * shares[k]! * pull;
         }
     }
   }
@@ -292,3 +309,4 @@ export class SheetNet {
 
 const OUT = new Float64Array(3);
 const CAME = new Float64Array(3);
+const PUSH = new Float64Array(3);

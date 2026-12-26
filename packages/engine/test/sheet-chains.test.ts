@@ -136,10 +136,8 @@ describe("SheetChains", () => {
   });
 
   it("goes on at its speed when time is slowed to a tenth, and back", () => {
-    const f = sheetFigure();
-    run(f, 1.1, 60, (t) => stride(f, t));
     /** Metres a second the quickest point goes in the next pictures, each `dt` of the slowed time. */
-    const speeds = (from: number, pictures: number, dt: number): number[] => {
+    const speeds = (f: SheetFigure, from: number, pictures: number, dt: number): number[] => {
       let last = f.points();
       return Array.from({ length: pictures }, (_, i) => {
         stride(f, from + (i + 1) * dt);
@@ -150,20 +148,21 @@ describe("SheetChains", () => {
         return speed;
       });
     };
-    const other = sheetFigure();
+    const [f, other] = [sheetFigure(), sheetFigure()];
+    run(f, 1.1, 60, (t) => stride(f, t));
     run(other, 1.3, 60, (t) => stride(other, t));
-    const before = speeds(1.1, 6, 1 / 60);
-    const slowed = speeds(1.2, 60, 1 / 600);
+    const before = speeds(f, 1.1, 6, 1 / 60);
+    const slowed = speeds(f, 1.2, 60, 1 / 600);
     // The same way as at full speed, and never at rest on it.
     expect(furthest(f.points(), other.points())).toBeLessThan(0.005);
-    const after = speeds(1.3, 6, 1 / 60);
+    const [after, full] = [f, other].map((g) => speeds(g, 1.3, 6, 1 / 60));
     // A step of the slowed time that went on by the way of a whole one threw the cloth at 5.9 m/s. In pictures it goes by a tenth of the way, so a point at rest is told by its speed too.
     // A picture after each thirtieth goes 1.5 mm, what the last whole step had left between the threads and the legs, and none quicker than the tenth of a second before.
     expect(Math.max(...slowed)).toBeLessThan(Math.max(...before));
-    // Where the leg turns back it goes at 0.13 m/s at full speed, and at 0.12 and more in every slowed picture; held as in a whole step it would all but stop after each thirtieth.
-    expect(Math.min(...slowed)).toBeGreaterThan(0.1);
-    // At full speed all along it goes at 0.48 to 0.78 there.
-    expect(Math.max(...after)).toBeLessThan(0.85);
+    // Where the leg turns back it goes at 0.18 m/s at full speed, and in no slowed picture under 0.2; held as in a whole step it would all but stop after each thirtieth.
+    expect(Math.min(...slowed)).toBeGreaterThan(0.15);
+    // Back at full speed it goes at once as if it had never been slowed, 0.42 to 0.87.
+    after!.forEach((v, i) => expect(Math.abs(v - full![i]!)).toBeLessThan(0.03));
   });
 
   it("hangs at once in its folds when the figure comes, and when its pose is cut to another", () => {
@@ -200,13 +199,13 @@ describe("SheetChains", () => {
       f.sheet.update(1 / 60, 0, NEAR);
       return furthest(f.points(), before);
     };
-    expect(turned(0.1)).toBeGreaterThan(0.002);
-    expect(turned(0.1)).toBeLessThan(0.006);
-    expect(turned(0.65)).toBeGreaterThan(0.01);
+    expect(turned(0.1)).toBeGreaterThan(0.0008);
+    expect(turned(0.1)).toBeLessThan(0.0015);
+    expect(turned(0.65)).toBeGreaterThan(0.004);
     expect(turned(0.75)).toBeLessThan(0.002);
   });
 
-  it("turns after the figure, a tenth and a little more behind it, whichever way it goes", () => {
+  it("turns after the figure, a twentieth behind it, whichever way it goes", () => {
     for (const angle of [0.1, -0.1]) {
       const f = sheetFigure();
       run(f, 1, 60);
@@ -219,8 +218,8 @@ describe("SheetChains", () => {
       const before = round();
       f.root.rotationQuaternion = facing(angle);
       f.sheet.update(1 / 60, 0, NEAR);
-      expect((front * (round() - before)) / angle).toBeGreaterThan(0.8);
-      expect((front * (round() - before)) / angle).toBeLessThan(0.9);
+      expect((front * (round() - before)) / angle).toBeGreaterThan(0.92);
+      expect((front * (round() - before)) / angle).toBeLessThan(0.97);
     }
   });
 
@@ -382,15 +381,15 @@ describe("SheetNet", () => {
     const mm = [3, 7, 11].flatMap((i) => f.points()[i]!.asArray().map((v) => Math.round(v * 1000)));
     expect(mm).toMatchInlineSnapshot(`
       [
-        93,
+        84,
         649,
-        -174,
-        8,
-        684,
-        -292,
-        -113,
-        742,
-        -356,
+        -171,
+        6,
+        686,
+        -293,
+        -110,
+        754,
+        -360,
       ]
     `);
   });

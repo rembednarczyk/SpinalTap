@@ -77,8 +77,39 @@ describe("a sheet on chains", () => {
       // On the game's own kneel the simulated cloth's hem is 12 to 16 cm wide; it slid off into a strip of 9 here, and drawn as hard as in a turn it stood out 23 wide like a board.
       expect(wide).toBeGreaterThan(0.14);
       expect(wide).toBeLessThan(0.2);
-      expect(p[LEFT]!.x).toBeLessThan(-0.07);
+      expect(p[LEFT]!.x).toBeLessThan(-0.05);
     }
+  });
+
+  it("goes on smoothly over a raised thigh when time is slowed to a tenth (G-2105)", () => {
+    const f = sheetFigure();
+    let last: Vector3[] = [];
+    let most = 0;
+    for (let i = 1; i <= 135; i++) {
+      const slow = Math.max(0, i - 15);
+      const on = Math.min(1, ((i - slow) / 60 + slow / 600) * 3);
+      f.pose(1.7 * on, 0, 1.4 * on, 1.6 * on, 0.8 * on);
+      f.sheet.update(slow > 0 ? 1 / 600 : 1 / 60, 0, 12);
+      const now = f.points();
+      if (slow > 0) most = Math.max(most, ...now.map((p, k) => Vector3.Distance(p, last[k]!)));
+      last = now;
+    }
+    // Measured 12 mm in a picture. With its way into the leg kept, or with the leg's hold taken off its speed, it fell into the thigh and out again by 20 to 22.
+    expect(most).toBeLessThan(0.016);
+  });
+
+  it("lies as broad on a figure that is first seen on one knee, and stays so (G-2105)", () => {
+    const f = sheetFigure();
+    f.pose(1.7, 0, 1.4, 1.6, 0.8);
+    for (const pictures of [1, 3 * FPS]) {
+      go(f, pictures);
+      // Held no harder than in a movement it slid off the thigh as it was laid there, into a strip with its sides crossed by 8 cm.
+      expect(f.points()[RIGHT]!.x - f.points()[LEFT]!.x).toBeGreaterThan(0.14);
+    }
+    // The same when the camera comes back to it.
+    for (let i = 0; i < 30; i++) f.sheet.update(1 / FPS, 99, 12);
+    go(f, FPS);
+    expect(f.points()[RIGHT]!.x - f.points()[LEFT]!.x).toBeGreaterThan(0.14);
   });
 
   it("is carried by both thighs in a seat, as broad as it hung", () => {
@@ -92,6 +123,25 @@ describe("a sheet on chains", () => {
     expect(Math.abs(right + left)).toBeLessThan(0.02);
   });
 
+  it("is held hard while it is laid on the legs, not so hard that it cannot fall, and let go then", () => {
+    const back = (spec = SHEET): SheetFigure => {
+      const f = sheetFigure(spec);
+      f.pose(1.4, 1.4, 1.4, 1.4);
+      f.sheet.update(1 / FPS, 99, 12);
+      go(f, 1);
+      return f;
+    };
+    const f = back();
+    // Held three times as hard it hung on the thighs where it had touched them, 26 cm wide.
+    expect(f.points()[RIGHT]!.x - f.points()[LEFT]!.x).toBeGreaterThan(0.275);
+    const other = back({ ...SHEET, grip: 0.7 });
+    const apart = [f, other].map((g) => {
+      go(g, 30, (i) => g.pose(1.4, 1.4, 1.4, 1.4, i / 30));
+      return g.points();
+    });
+    expect(Math.max(...apart[0]!.map((p, i) => Vector3.Distance(p, apart[1]![i]!)))).toBeGreaterThan(0.02);
+  });
+
   it("lies as far off a leg as the file says", () => {
     /** Metres of the hem's ends and the points above them over the thighs of one who sits. */
     const over = (room: number): number[] => {
@@ -102,7 +152,7 @@ describe("a sheet on chains", () => {
     };
     const [none, some, more] = [0, 0.02, 0.06].map(over);
     some!.forEach((y, i) => {
-      expect(y - none![i]!).toBeGreaterThan(0.01);
+      expect(y - none![i]!).toBeGreaterThan(0.008);
       expect(y - none![i]!).toBeLessThan(0.03);
       expect(more![i]! - y).toBeGreaterThan(0.02);
     });

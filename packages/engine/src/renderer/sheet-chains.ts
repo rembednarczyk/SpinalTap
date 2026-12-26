@@ -7,14 +7,14 @@ import { FRAME } from "./sheet-skin";
 const FADE = 0.35;
 /** A camera this many times the reach away stills the sheet again: at the very edge it would come and go. */
 const LEAVE = 1.15;
-/** The share of the figure's own turn the sheet stays behind. With twice as much a turn on the spot shook it by 10 cm in a picture, no nearer to the simulated cloth. */
-const TURN_LAG = 0.1;
+/** The share of the figure's own turn the sheet stays behind. With twice as much a turn on the spot shook it by a third more, no nearer to the simulated cloth. */
+const TURN_LAG = 0.05;
 /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
 const CUT_TURN = 0.7;
 const CUT_WAY = 0.35;
-/** Tenths of a second the cloth falls before a figure is seen that has just come or was put into another pose, and before the still sheet gives way to it again. */
-const HANGS = 10;
-const BACK = 2;
+/** Tenths of a second the cloth falls before a figure is seen that has just come or was put into another pose, and before the still sheet gives way to it again; for the first five the legs hold it hard. */
+const HANGS = 14;
+const BACK = 5;
 /**
  * The cloth goes on for good once this much time (s) has gathered, two pictures at 60 a second and one at 30; a picture before that shows it a way on from
  * the last such moment, worked out anew each time. Worked on from every picture, it lay up to 77 mm elsewhere at 30 pictures a second than at 60: where it slides
@@ -194,7 +194,11 @@ export class SheetChains {
   private hang(tenths: number): void {
     this.net.settle(this.still);
     this.way.start();
-    for (let i = 0; i < tenths; i++) this.advance(0.1, 0);
+    for (let i = 0; i < tenths; i++) {
+      this.net.laid = i < BACK;
+      this.advance(0.1, 0);
+    }
+    this.net.laid = false;
     this.net.stay();
     this.stay(0);
   }

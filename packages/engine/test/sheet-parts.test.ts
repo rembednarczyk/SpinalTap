@@ -109,7 +109,7 @@ describe("the parts of a sheet on chains", () => {
   it("puts air between a leg and the cloth it comes at: a point goes ahead of it by a share of their way towards each other, less the further off it is", () => {
     const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1], over: "hips", bent: { from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1] } } as const;
     /** Millimetres that a point `gap` metres off the leg goes in a step in which the leg comes `way` metres nearer: in place, and of its speed. */
-    const pushed = (gap: number, way: number, share = 1): [number, number] => {
+    const pushed = (gap: number, way: number): [number, number] => {
       const legs = new SheetLegs({ legs: [leg], room: 0.02, grip: 0 }, [[1, 0]], 2);
       legs.bones.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
       legs.was.set(legs.bones);
@@ -118,7 +118,7 @@ describe("the parts of a sheet on chains", () => {
       const points = new Float64Array(9).fill(-9);
       points.set([0, -0.2, -0.12 - gap], 6);
       const before = Float64Array.from(points);
-      legs.cushion(points, before, 9, share);
+      legs.cushion(points, before, 9);
       const [place, late] = [points, before].map((p) => (-0.12 - gap - p[8]!) * 1000);
       return [Math.round(place! * 100) / 100, Math.round((place! - late!) * 100) / 100];
     };
@@ -186,15 +186,15 @@ describe("the parts of a sheet on chains", () => {
     f.pose(0.7, -0.5);
     go(f, 1);
     // Half as long left it 11 mm from where it comes to rest.
-    expect(advance.mock.calls.length).toBeLessThanOrEqual(12);
+    expect(advance.mock.calls.length).toBeLessThanOrEqual(14);
     const first = f.points();
     go(f, 180);
     expect(far(first, f.points())).toBeLessThan(0.004);
-    // Back from far off it falls on while it is mixed in: at once from the still sheet's place it went 116 mm in a picture, after a tenth of a second 23.
+    // Back from far off it falls on while it is mixed in: at once from the still sheet's place it went 116 mm in a picture, after three tenths of a second 21.
     for (let i = 0; i < 30; i++) f.sheet.update(1 / FPS, 99, 12);
     advance.mockClear();
     go(f, 1);
-    expect(advance.mock.calls.length).toBeLessThanOrEqual(3);
+    expect(advance.mock.calls.length).toBeLessThanOrEqual(5);
     let last = f.points();
     let most = 0;
     go(f, 40, (i) => {
