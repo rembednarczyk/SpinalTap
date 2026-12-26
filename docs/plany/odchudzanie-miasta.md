@@ -26,7 +26,7 @@ Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 
 **0a, `?koszt=miasto`:** baza co drugie okno (6 części, 7 baz, 5 min 51 s). Reszta rozbita: pozy, sprężyny, drony, auta, kafle, HUD, pytanie do karty, inne; rysowanie: cień, bufor, obraz, efekty. Stała pętla ok. 2 ms przed oknem pokazuje, o ile zwolnił telefon. Test: suma części równa czasowi procesora ±0,1 ms. Telefon: rozrzut baz po korekcie do 1 ms (dziś 4,8).
 
-**0b, `?koszt=karta` (25.12):** co trzyma klatkę. Połowa i podwójna liczba pikseli, odczyt 1 piksela po klatce, 3 klatki w locie, pytanie karty na początku odświeżenia, bez kreski, równe 30 kl./s; baza między oknami. Każde okno, także w `?koszt=miasto`, podaje udział klatek na 1, 2 i 3+ odświeżenia, wstrzymania `GpuPacer` i procesor odświeżeń bez rysunku. Czeka na pomiar na telefonie.
+**0b, `?koszt=karta` (25.12):** co trzyma klatkę. Połowa i podwójna liczba pikseli, odczyt 1 piksela po klatce, 3 klatki w locie, pytanie karty na początku odświeżenia, bez kreski, równe 30 kl./s; baza między oknami. Każde okno, także w `?koszt=miasto`, podaje udział klatek na 1, 2 i 3+ odświeżenia, wstrzymania `GpuPacer` i procesor odświeżeń bez rysunku. Odpowiedź: ekran, karta, oboje razem, ogranicznik, nic albo „nie rozstrzyga”; przy ekranie zdanie podaje też, od ilu do ilu ms trwa karta, bo szybszy procesor nie zejdzie poniżej tego czasu. Czeka na pomiar na telefonie.
 
 **Zostaje z 0b:** `?koszt=cieplo` (10 min z tłumem, okna 30 s) i `?koszt=ruch` (stały marsz).
 
