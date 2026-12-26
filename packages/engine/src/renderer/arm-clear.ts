@@ -361,10 +361,10 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
     shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
     const rests = shown.rests[side] * shown.free[side];
-    const free = shown.free[side] - rests;
-    const hung = hangArm(s, shown, free, speed, dt);
-    clearArm(s, shown, free, hung, dt);
+    const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
     if (rests > 0) restArm(s, shown, rests, size, dt);
+    // On its way to the thigh it goes round it, not through.
+    clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
   }
   shown.fresh = false;
 };

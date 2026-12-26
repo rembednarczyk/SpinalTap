@@ -95,6 +95,18 @@ describe("hurt, standing, the whole of its clip", () => {
     scene.leave(d);
   });
 
+  // Half way to the thigh a hand went through it, up to 41 mm for 20 frames (main: 67 for 25), by where in the stride he stopped.
+  it.each(["tetsu", "kaito", "kurosawa"])("%s: hurt, coming to a stand, the hands go round the thighs and onto them", async (who) => {
+    const d = await scene.dressed(who);
+    for (const walk of [60, 67, 74]) {
+      scene.go(d, HURT, 40);
+      scene.go(d, { ...HURT, speed: 1.4 }, walk);
+      const { hand, into } = scene.watch(d, HURT, 32, 3);
+      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(HAND);
+    }
+    scene.leave(d);
+  });
+
   // The skirt rises under the hand and falls away again: a hand that drops after it at once ends 26 mm inside.
   it("hana: hurt, sitting down, the hand stays on the skirt", async () => {
     const d = await scene.dressed("hana");
