@@ -1,6 +1,5 @@
 import { prng } from "../city-kit-data";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
-import { CABLE } from "../../npr/paint-flags";
 import { type FacadeFrame, type MapBuilding, type Wall, trimMeta, wallMeta } from "./facade-frame";
 import { DOWN, slab, wallQuad } from "./facade-parts";
 import { WINDOW_STYLE } from "./facade-style";
@@ -65,6 +64,8 @@ export interface Span {
   readonly row?: CurtainRow;
   /** Another footbridge of the same building hangs within FOOTBRIDGE_GAP: this span carries none. */
   readonly footbridgeless?: true;
+  /** No cable of its own: the fixed fans of lanterns down the deptak hang there in the full look (`lantern-lines.ts`, ADR-0143 P3b-3). */
+  readonly cableless?: true;
 }
 
 /** Narrowest and widest street a span crosses, metres. */
@@ -134,7 +135,7 @@ const spacedFootbridges = (spans: Span[]): Span[] => {
   });
 };
 
-const DARK: Rgba = hexColor(CABLE.color);
+const DARK: Rgba = hexColor("#15161b");
 const LANTERNS = ["#ff2e88", "#00e5ff", "#ffb000", "#ff4040", "#b46cff"] as const;
 
 const lerp = (a: Vec, b: Vec, t: number, sag: number): Vec => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * sag, z: a.z + (b.z - a.z) * t });
@@ -175,8 +176,7 @@ const flatRibbon = (sink: MeshSink, p: Vec, q: Vec, s: { x: number; z: number },
  * A sagging cable as ribbons: an upright one, both faces, one facing down to the street and one up
  * to the moon, at least `CABLE_SHADOW_TOP` wide (seen only from above, it carries the shadow).
  */
-export const cable = (sink: MeshSink, a: Vec, b: Vec, sag: number, color: Rgba, thick = 0.05): void => {
-  const segments = 6;
+export const cable = (sink: MeshSink, a: Vec, b: Vec, sag: number, color: Rgba, thick = 0.05, segments = 6): void => {
   const dx = b.x - a.x;
   const dz = b.z - a.z;
   const len = Math.hypot(dx, dz) || 1;
@@ -249,7 +249,7 @@ export const spanCables = (s: Span, lite: boolean, ground: CanyonGround): SpanCa
   const count = Math.round(s.clutter * (lite ? 1.5 : 5) * (0.5 + rand()));
   const low = s.base + 4.5;
   const high = s.top - 1;
-  if (high <= low) return [];
+  if (high <= low || s.cableless) return [];
   const out: SpanCable[] = [];
   for (let k = 0; k < count; k++) {
     const y = low + rand() * (high - low);
@@ -266,17 +266,23 @@ export const spanCables = (s: Span, lite: boolean, ground: CanyonGround): SpanCa
   return out;
 };
 
-/** Draws the cables of a span, the lanterns hung under those strung with them. */
-const drawSpanCables = (sink: MeshSink, s: Span, lite: boolean, ground: CanyonGround): void => {
+/** The middles of the lanterns strung on a cable of a span, `under` it. */
+export const spanLanterns = (s: Span, c: SpanCable, under: number): Vec[] => {
+  if (c.lanterns === null) return [];
+  const n = Math.max(3, Math.floor(s.width / 1.6));
+  return Array.from({ length: n - 1 }, (_, i) => {
+    const p = cablePoint(c, (i + 1) / n);
+    return { x: p.x, y: p.y - under, z: p.z };
+  });
+};
+
+/** Draws the cables of a span, the lanterns hung under those strung with them; `bare`: none, the full look draws its own (`street-lanterns.ts`). */
+const drawSpanCables = (sink: MeshSink, s: Span, lite: boolean, ground: CanyonGround, bare: boolean): void => {
   for (const c of spanCables(s, lite, ground)) {
     cable(sink, c.a, c.b, c.sag, DARK);
-    if (c.lanterns === null) continue;
+    if (c.lanterns === null || bare) continue;
     const color = hexColor(c.lanterns, DRESS_FLAG.lit);
-    const n = Math.max(3, Math.floor(s.width / 1.6));
-    for (let i = 1; i < n; i++) {
-      const p = lerp(c.a, c.b, i / n, c.sag);
-      sink.box({ x: p.x, y: p.y - 0.2, z: p.z }, 0.2, 0.26, 0.2, color, { bottom: true });
-    }
+    for (const at of spanLanterns(s, c, 0.2)) sink.box(at, 0.2, 0.26, 0.2, color, { bottom: true });
   }
 };
 
@@ -360,11 +366,11 @@ const footbridge = (sink: MeshSink, fb: { y: number; ring: P2[] }, seed: number)
 
 /**
  * Near geometry over the streets from a cell's spans. `lite` (a phone): fewer cables, no lanterns.
- * `ground` is the drawn paving the cables keep clear of.
+ * `ground` is the drawn paving the cables keep clear of; `bare`: the cables without their lanterns.
  */
-export const planNearCanyon = (sink: MeshSink, spans: readonly Span[], lite: boolean, ground: CanyonGround): void => {
+export const planNearCanyon = (sink: MeshSink, spans: readonly Span[], lite: boolean, ground: CanyonGround, bare = false): void => {
   for (const s of spans) {
-    drawSpanCables(sink, s, lite, ground);
+    drawSpanCables(sink, s, lite, ground, bare);
     const bb = spanBillboard(s);
     if (bb) billboardFrame(sink, s, bb);
     const fb = spanFootbridge(s);
