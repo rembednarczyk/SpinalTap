@@ -1,16 +1,17 @@
 import { SIGN_GLYPHS } from "@seki/core";
 import { type BaseTexture, Constants, DynamicTexture, RawTexture, type Scene, ShaderMaterial, Texture } from "../../babylon";
 import { prng } from "../city-kit-data";
-import { drawGlyph } from "../signage";
 import { AD_BANNERS, AD_LANDSCAPE } from "./canyon-signs";
 import { LANDMARK_TEXTS } from "./landmarks/recipes";
 import { markThroughAdditive } from "../../npr/light-mark";
 import { DUSK, DUSK_LOOK, DUSK_NEON_GLSL, DUSK_NEON_STREAK_GLSL, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
 import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
+import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
 import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
-import { LAMP_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
+import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
+import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
 
 /**
  * The curtains' rods (ADR-0143 P3b-2): a pixel's width a metre away (as the rooms' shader has it), the least pixels a rod is
@@ -46,6 +47,8 @@ varying float vFacing;
 varying vec2 vWater;
 varying float vRod;
 varying float vAcross;
+varying float vPane;
+varying float vSwell;
 void main(void) {
   vUV = uv;
   vWater = uv3;
@@ -54,6 +57,11 @@ void main(void) {
   vWorld = position;
   vRod = 0.0;
   vAcross = 0.0;
+  vPane = 0.0;
+  vSwell = 1.0;
+  if (uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
+    ${LANTERN_VERTEX}
+  }
   if (uv2.x > ${ROD_SEED - 0.5} && uv2.x < ${ROD_SEED + 0.5} && uv2.y > ${MAP_SIGN_KIND.tube - 0.5} && uv2.y < ${MAP_SIGN_KIND.tube + 0.5}) {
     // A curtain's rod: never thinner than a pixel, or it would flash as the eye moves; as much dimmer as it is wider.
     float dist = length(cameraPosition - position);
@@ -109,6 +117,9 @@ varying vec2 vWater;
 varying float vRod;
 /** How far aside of a rod's middle the pixel is, in its radii. */
 varying float vAcross;
+/** Over 0 on a lantern's glass: a pixel's share of its width; how many times its own size it is drawn. */
+varying float vPane;
+varying float vSwell;
 uniform sampler2D atlas;
 uniform sampler2D names;
 uniform sampler2D ads;
@@ -126,8 +137,7 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 ${WATER_GLSL}
-${SCREEN_GLSL}
-void main(void) {
+${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
   float kind = floor(vMeta.y + 0.5);
   float near = step(${NEAR_ONLY.kind - 0.5}, kind);
   kind -= ${NEAR_ONLY.kind}.0 * near;
@@ -254,6 +264,10 @@ void main(void) {
     float m = texture2D(names, nuv).r;
     a = (m * 1.2 + 0.1) * hum;
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
+  } else if (vPane > 0.0) {
+    vec4 pane = lanternGlass(col, uv, vPane, vMeta.x > ${LANTERN_SEED.flat - 0.5} ? 1.0 : vFacing, clamp(intensity * 2.0 - 1.0, 0.0, 1.0));
+    col = pane.rgb;
+    a = pane.a * hum / (vSwell * vSwell);
   } else if (kind < 3.5) {
     a = (0.6 + 0.4 * (1.0 - abs(uv.y * 2.0 - 1.0))) * hum;
     // A rod by day is coloured glass, fuller than a lamp that is out.
@@ -283,6 +297,7 @@ ${DUSK_NEON_STREAK_GLSL}  }
   a *= neonGain;
 #endif
   a *= 1.0 - near * smoothstep(${NEAR_ONLY.from.toFixed(1)}, ${NEAR_ONLY.to.toFixed(1)}, dist);
+  if (vPane > 0.0) a = min(a, 1.0);
   if (vRod > 0.5) {
     a = min(a, ${ROD_LOOK.most.toFixed(1)});
     // Close by a white core in a soft rim of its colour; by day the glass alone, to its edge.
@@ -299,43 +314,6 @@ ${DUSK_NEON_STREAK_GLSL}  }
 #endif
 }
 `;
-
-const FONT = `"Rajdhani", "Arial Narrow", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif`;
-
-const isCjk = (ch: string): boolean => /[\u3000-\u9fff\uff00-\uffef]/.test(ch);
-
-/**
- * Whether the browser has a Japanese font: a kana drawn the same as an unassigned code point
- * means it falls back to the missing-glyph box. Without one the Japanese becomes pseudo-kanji.
- */
-export const canDrawJapanese = (ctx: CanvasRenderingContext2D): boolean => {
-  const draw = (ch: string) => {
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, 32, 32);
-    ctx.fillStyle = "#fff";
-    ctx.font = `28px ${FONT}`;
-    ctx.textBaseline = "top";
-    ctx.fillText(ch, 2, 2);
-    return Array.from(ctx.getImageData(0, 0, 32, 32).data).join(",");
-  };
-  return draw("ラ") !== draw("\u{10fffd}");
-};
-
-/** Draws a label centred at (cx, cy): Latin as text, Japanese as text or pseudo-kanji. */
-const drawLabel = (ctx: CanvasRenderingContext2D, label: string, cx: number, cy: number, size: number, maxWidth: number, japanese: boolean, rand: () => number): void => {
-  ctx.font = `bold ${size}px ${FONT}`;
-  if (japanese || ![...label].some(isCjk)) {
-    ctx.fillText(label, cx, cy, maxWidth);
-    return;
-  }
-  const latin = [...label].filter((c) => !isCjk(c)).join("").trim();
-  const glyphs = [...label].filter(isCjk).length;
-  const gs = size * 0.8;
-  const width = Math.min(ctx.measureText(latin).width, maxWidth - glyphs * gs);
-  const start = cx - (width + glyphs * gs) / 2;
-  if (latin) ctx.fillText(latin, start + width / 2, cy, width);
-  for (let k = 0; k < glyphs; k++) drawGlyph(ctx, start + width + k * gs + gs * 0.08, cy - gs / 2, gs * 0.84, rand);
-};
 
 /** The Lublin sign atlas (1024²): eight blades with vertical lettering on top, eight boards below. */
 export const drawMapSignAtlas = (ctx: CanvasRenderingContext2D, japanese: boolean, size = 1024): void => {
