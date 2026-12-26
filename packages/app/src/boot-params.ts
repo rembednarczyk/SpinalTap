@@ -46,11 +46,11 @@ export interface BootParams {
    */
   readonly models: string | null;
   /**
-   * `?look=kreska,okna,wieze,mrok,neony,farba,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
-   * the ink, the rooms behind the windows, the skyline's towers, the dusk, the neons' light on the walls, the paint and the fronts of 2077. `full` leaves out the
+   * `?look=kreska,okna,wieze,mrok,farba,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
+   * the ink, the rooms behind the windows, the skyline's towers, the dusk, the paint and the fronts of 2077. `full` leaves out the
    * paint until it is decided on with the whole look in place, and the fronts until P3a is accepted. Null: the player's look.
    */
-  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean; readonly neons: boolean } | null;
+  readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean } | null;
   /**
    * `?tekstury=ktx2|zwykle`: the characters' textures, compressed in the graphics card or as they are (ADR-0076); wins over
    * the saved setting. The crowd trial without it takes them as they are, so its measurements compare whatever is saved.
@@ -84,7 +84,6 @@ const COST_WORDS = {
   "bez-dali": "far",
   "polowa-pikseli": "resolution",
   "bez-symulacji": "simulation",
-  "ulica": "street",
 } as const;
 export type CostSwitch = (typeof COST_WORDS)[keyof typeof COST_WORDS];
 
@@ -106,8 +105,8 @@ const texturesOf = (value: string | null): CharacterTextures | null => (value ==
 const lookOf = (value: string | null): BootParams["look"] => {
   const parts = value?.split(",") ?? [];
   const on = (part: string) => parts.includes(part) || parts.includes("full");
-  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje"), neons: on("neony") };
-  return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades || look.neons ? look : null;
+  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje") };
+  return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades ? look : null;
 };
 
 /**
@@ -134,7 +133,7 @@ const costOf = (value: string | null, step: string | null): CityCostParams | nul
   });
   if (off.length < rest.length || new Set(off).size !== off.length) return null;
   if (first === "panel") return { run: "panel", off, step: 0 };
-  if (rest.length > 0 && value !== "karta,ulica") return null;
+  if (rest.length > 0) return null;
   if (first === "miasto") return { run: "city", off, step: 0 };
   if (first === "karta") return { run: "card", off, step: 0 };
   return first === "wyglad" ? { run: "look", off, step: /^\d+$/.test(step ?? "") ? Number(step) : 0 } : null;

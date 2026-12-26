@@ -38,9 +38,6 @@ export const MAP_LOD: Readonly<Record<RenderQuality, MapLod>> = {
   low: { near: 80, far: 550, ground: 320, signs: 240 },
 };
 
-/** Milliseconds a frame for the neons' light in the air (`npr/neon-field.ts`). */
-const NEON_SLICE = 3;
-
 export interface MapCityDeps {
   readonly scene: Scene;
   readonly materials: ToonMaterials;
@@ -121,7 +118,6 @@ export class MapCity {
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
     this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });
-    deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;
@@ -186,7 +182,6 @@ export class MapCity {
       this.entries.addGround(id, { surface: view.surface, ring, y: at.y, bounds, cell, ...(view.deck ? { deck: view.deck } : {}), ...(view.zebra ? { zebra: toRing(view.zebra, at) } : {}) });
       this.grid.cellOf(cell).grounds.add(id);
     }
-    if (view.kind === "building") this.deps.materials.neon.field?.touch(bounds.minX, bounds.minZ, bounds.maxX, bounds.maxZ);
     // Neighbours' firewalls and kerbs depend on this one, and the spans across the street (ADR-0051).
     this.grid.touch(grow(bounds, view.kind === "building" ? SPAN_MAX : 1));
   }
@@ -214,7 +209,6 @@ export class MapCity {
     if (!e) return;
     if (b) this.grid.touchUnder(b.ring, b.view);
     if (b) this.namesStale = true;
-    if (b) this.deps.materials.neon.field?.touch(b.bounds.minX, b.bounds.minZ, b.bounds.maxX, b.bounds.maxZ);
     this.entries.remove(id);
     const cell = this.cells.get(e.cell);
     cell?.buildings.delete(id);
@@ -320,7 +314,6 @@ export class MapCity {
     this.furniture.current?.update(eye, this.stepped);
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
     this.look.updateSkyline(dt, eye, frozen);
-    this.updateNeon(dt, eye);
     if (keep !== this.keep) {
       this.keep = keep;
       this.look.setSkylineShown(keep === null);
@@ -332,23 +325,12 @@ export class MapCity {
     this.furniture.current?.closeOff(keep);
   }
 
-  /** The light of the neons in the air round the eye (ADR-0143 P1d-2), a slice of it a frame; not while cells it hangs on are still to be built. */
-  private updateNeon(dt: number, eye: Vec3): void {
-    if (this.queue.pending > this.queue.later) return;
-    this.deps.materials.neon.update(dt, eye, this.entries.heightAt(eye.x, eye.z) ?? 0, this.stepped ? Infinity : NEON_SLICE, this.deps.now ?? (() => performance.now()));
-  }
-
   /** The box round a closed hall the eye is in (ADR-0082 §3.8), null outside. */
   private keep: Box2 | null = null;
 
   /** Cells, near cells and street props still to build after the last update; none: the city is settled. */
   get waiting(): number {
-    return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.neonWaiting;
-  }
-
-  /** Blocks of the neons' light still to be written: the player does not wait for them. */
-  private get neonWaiting(): number {
-    return this.deps.materials.neon.field?.pending ?? 0;
+    return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0);
   }
 
   /**
@@ -356,7 +338,7 @@ export class MapCity {
    * the cells the loading screen left beyond it for the game do not hold the start.
    */
   get waitingInReach(): number {
-    return this.waiting - this.queue.later - this.neonWaiting;
+    return this.waiting - this.queue.later;
   }
 
   /** The facade props have loaded (ADR-0058): the near meshes are rebuilt with them. */

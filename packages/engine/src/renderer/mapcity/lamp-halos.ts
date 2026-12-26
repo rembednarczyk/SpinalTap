@@ -5,7 +5,6 @@ import type { ToonMaterials } from "../../npr/toon-material";
 import { sinkToMesh } from "../dressing";
 import { MeshSink } from "../mesh-sink";
 import { LampStreakFeed, type StreakLamp } from "./lamp-streak-feed";
-import { lampSources } from "./neon-sources";
 import { planHalos, poolLights } from "./prop-batch";
 import { type PropBlock, sortedPieces } from "./prop-block";
 import { PropHaloMaterial } from "./prop-halo";
@@ -31,10 +30,10 @@ export class LampHalos {
 
   constructor(
     private readonly scene: Scene,
-    private readonly materials: ToonMaterials,
+    materials: ToonMaterials,
     quality: RenderQuality,
   ) {
-    this.halo = new PropHaloMaterial(scene, materials.cityLook.neons);
+    this.halo = new PropHaloMaterial(scene);
     this.streaks = new LampStreakFeed(materials.wet, quality);
   }
 
@@ -83,7 +82,6 @@ export class LampHalos {
     }
     planSceneHalos(sink, (key) => (blocks.get(key)?.pieces.size ?? 0) > 0);
     this.streaks.setLamps(lamps);
-    this.materials.neon.field?.give("lamps", lampSources(lamps));
     if (sink.empty) return;
     this.haloMesh = sinkToMesh(this.scene, "props-halo", sink, true);
     this.haloMesh.material = this.halo.material;

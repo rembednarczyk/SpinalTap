@@ -86,16 +86,12 @@ export const doorwaysOn = (w: Wall, doorways: readonly WorldDoorway[]): { u0: nu
     .sort((p, q) => p.u0 - q.u0);
 };
 
-/** Whether the windows run on past a doorway (`walls`). */
-export type RunOn = boolean | "upper";
-
 /**
  * Walls from the foot of the slope to `to`, skipping those a neighbour hides completely; doorways stay open. `runOn`
  * lays the windows of the pieces round a doorway out from the wall's start, as on a whole wall (the fronts of 2077 build
- * round them, ADR-0143); "upper" does so over the ground floor alone, whose shop fronts stand beside the doorway; without it
- * each piece starts its own.
+ * round them, ADR-0143); without it each piece starts its own.
  */
-export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba, runOn: RunOn = false): void => {
+export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba, runOn = false): void => {
   const doorways = f.b.doorways ?? [];
   for (const w of f.walls) {
     if (hiddenWall(f, w)) continue;
@@ -110,13 +106,7 @@ export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba, r
     }
     // The wall in pieces: full height between the openings, over and under each opening.
     const at = (u: number): P2 => ({ x: w.a.x + ((w.b.x - w.a.x) * u) / w.length, z: w.a.z + ((w.b.z - w.a.z) * u) / w.length });
-    const split = f.b.base + f.ground;
-    const piece = (u0: number, a: P2, c: P2, y0: number, y1: number): void => {
-      if (runOn === "upper" && u0 > 0 && y0 < split && y1 > split) {
-        piece(u0, a, c, y0, split);
-        piece(u0, a, c, split, y1);
-      } else wallQuad(sink, a, c, n, y0, y1, f.b.base, color, meta, runOn === true || (runOn === "upper" && y0 >= split) ? u0 : 0);
-    };
+    const piece = (u0: number, a: P2, c: P2, y0: number, y1: number) => wallQuad(sink, a, c, n, y0, y1, f.b.base, color, meta, runOn ? u0 : 0);
     let u = 0;
     for (const o of openings) {
       if (o.u0 > u) piece(u, at(u), at(o.u0), from, to);
@@ -137,7 +127,7 @@ const atticFaces = (sink: MeshSink, f: FacadeFrame, color: Rgba): void => {
 };
 
 /** The detailed building for the near cells; `runOn` as in `walls`. */
-export const planNearBuilding = (sink: MeshSink, f: FacadeFrame, runOn: RunOn = false): void => {
+export const planNearBuilding = (sink: MeshSink, f: FacadeFrame, runOn = false): void => {
   if (f.b.canopy) return planCanopy(sink, f);
   const p = paletteOf(f);
   const s = f.style;
@@ -211,7 +201,7 @@ const roofOf = (sink: MeshSink, f: FacadeFrame, p: Palette): void => {
 };
 
 /** One block per building for the far cells: same walls, the pitched roof or a flat top, towers as boxes; `runOn` as in `walls`. */
-export const planFarBuilding = (sink: MeshSink, f: FacadeFrame, runOn: RunOn = false): void => {
+export const planFarBuilding = (sink: MeshSink, f: FacadeFrame, runOn = false): void => {
   if (f.b.canopy) return planCanopy(sink, f);
   const p = paletteOf(f);
   const roof = f.b.roof ?? 0;

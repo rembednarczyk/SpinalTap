@@ -6,7 +6,6 @@ import { FACADE_GLSL, GROUND_GLSL, STEPS_VERTEX_GLSL } from "./toon-city";
 import { PANES_GLSL, PANES_KEPT_GLSL, PANES_MAIN_GLSL, PANES_PAINT_GLSL, PANES_UP_GLSL } from "./toon-panes";
 import { ROOMS_GLSL, ROOMS_MAIN_GLSL } from "./toon-rooms";
 import { MOON_SHADOW_GLSL } from "./toon-moon-shadow";
-import { NEON_GLSL, NEON_MAIN_GLSL, NEON_PAINT_GLSL } from "./neon-look";
 import { SURFACE_GLSL } from "./toon-surface";
 import { WALL_COAT_GLSL, WALL_HAZE_GLSL, WALL_PAINT, WALL_PAINT_GLSL, WALL_SHADE_GLSL, WALL_SUN_GLSL } from "./wall-paint";
 import { PAINT_MARKS_GLSL } from "./paint-look";
@@ -215,7 +214,7 @@ float gridLine(float x, float period, float w) {
   float d = abs(fract(x / period + 0.5) - 0.5) * period;
   return 1.0 - step(w, d);
 }
-${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${NEON_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
+${DETAIL_GLSL}${KIT_DETAIL_GLSL}${DUSK_GLSL}${FACADE_GLSL}${DUSK_WALL_GLSL}${ROOMS_GLSL}${PANES_GLSL}${GROUND_GLSL}
 ${WATER_GLSL}${WET_REFLECTION_GLSL}
 #ifdef WATER_MASK
 ${SETT_JOINT_GLSL}
@@ -271,10 +270,10 @@ void main(void) {
   float dist = length(cameraPosition - vWorldPos);
 ${DUSK_KEPT_GLSL}${PANES_KEPT_GLSL}#ifdef FACADE
   albedo = facadePaint(albedo, vUV, vUV2, n, vWorldPos, dist);
-${NEON_PAINT_GLSL.before}#ifdef DUSK
+#ifdef DUSK
   albedo = mix(duskPaint(albedo), albedo, kept * duskNow.x);
 #endif
-${NEON_PAINT_GLSL.after}${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
+${WALL_COAT_GLSL}${PANES_PAINT_GLSL}#endif
 #ifdef MAP_GROUND
   albedo = groundPaint(albedo, vUV, vUV2, vWorldPos, dist);
 #endif
@@ -474,7 +473,7 @@ ${ROOMS_MAIN_GLSL}${PANES_MAIN_GLSL}#ifdef DUSK
 #else
   if (abs(n.y) < 0.5) color += albedo * mix(vec3(1.0, 0.45, 0.75), rimTint.rgb, rimTint.a) * (1.0 - smoothstep(0.0, 9.0, vUV.y)) * 0.22 * night * (1.0 - glass.a);
 #endif
-${NEON_MAIN_GLSL}${WALL_SHADE_GLSL}#endif
+${WALL_SHADE_GLSL}#endif
   float fog = 1.0 - exp(-pow(dist * fogDensity, 2.0));
 #ifdef FACADE
   fog *= 1.0 - 0.4 * facadeGlow;
