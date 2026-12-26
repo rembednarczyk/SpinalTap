@@ -57,8 +57,9 @@ describe("a house in the shade", () => {
 
   it("has its hue by the light on it and not by its strokes, or each of them would have its own", () => {
     // Between the two brightnesses of the shade, where a light stroke would lie half out of it.
-    const at = (broad: number, light: number) => rb(wall(but({ broad: [0.5, broad, 0.5], hue: [0, 0.5, 0.5], rust: [0, 0.5, 0.5] }), { albedo: GREY, light }).shade);
-    for (const light of [0.45, 0.6, 0.8]) expect(at(1, light), String(light)).toBeCloseTo(at(0, light), 9);
+    const at = (broad: number, light: number, albedo: readonly number[] = GREY) => rb(wall(but({ broad: [0.5, broad, 0.5], hue: [0, 0.5, 0.5], rust: [0, 0.5, 0.5] }), { albedo, light }).shade);
+    // A blue house has a hue of its own besides, which comes back by the light as well.
+    for (const light of [0.45, 0.6, 0.8]) for (const albedo of [GREY, [0.3, 0.4, 0.6]]) expect(at(1, light, albedo), `${light} ${albedo}`).toBeCloseTo(at(0, light, albedo), 9);
     const left = (light: number) => Math.abs(at(0.5, light) - 1);
     expect(left(0.45)).toBeGreaterThan(1.4 * left(0.6));
     expect(left(0.6)).toBeGreaterThan(2 * left(0.8));
