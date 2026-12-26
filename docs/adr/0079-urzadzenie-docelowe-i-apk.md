@@ -197,7 +197,26 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - **Meble spoza kadru: 1,1 ±0,4 ms**, bez kosztu 52 dodatkowych wywołań, więc kafle 64 m (B2) odpadają.
 - **Równe 30 kl./s trzyma się w całym oknie** (299 klatek, każda po dwa odświeżenia). W czwartym pomiarze co czwarta trwała trzy. Bez tłumu i w miejscu; przyczyny poprawy nie rozdzielono (na Rynku B1 nic nie zdejmuje).
 - **Trzecia klatka w locie** drugi raz daje ok. 2 ms, tym razem z p95 36,4 zamiast 50–54. Cena to jedna klatka opóźnienia sterowania; rozstrzygnąć po pomiarze Krakowskiego.
-- Nie zmierzono: Krakowskiego (`,ulica`), nowego wyglądu, marszu, tłumu i nagrzanego telefonu.
+- Nie zmierzono: nowego wyglądu, marszu i tłumu.
+
+**Szósty pomiar (`?koszt=karta,ulica`, Krakowskie, ten sam telefon, noc 26/27.12).** `high`, 1833 × 616, 61 Hz, bez tłumu. 562 wywołania i 6,30 mln trójkątów. Telefon cieplejszy niż na Rynku: pętla wzorcowa 1,59–1,69 zamiast 1,39–1,41, a bazy rosną w biegu z 33,2 do ok. 39. Rozrzut baz 7,1 ms, próg szumu 2,8 ms.
+
+| Okno | Klatka | Różnica | p95 | Klatki na 1 / 2 / 3+ odświeżenia |
+|---|---|---|---|---|
+| cała gra, siedem baz | 33,2–40,4, średnio 37,5 | | 56–63 | 6 / 47 / 47% |
+| 3 klatki w locie | 30,8 | -8,0 | 48,8 | 10 / 63 / 27% |
+| połowa pikseli | 31,4 | -4,9 | 55,3 | 10 / 62 / 28% |
+| bufor geometrii stoi, kreska rysuje | 36,4 | -3,4 | 59,2 | 4 / 46 / 50% |
+| bez kreski i bufora geometrii | 34,1 | -5,1 | 56,9 | 6 / 54 / 40% |
+| meble tylko w kadrze, trzy razy | 35,8 / 38,4 / 39,3 | +0,4 ±0,4 | 61–62 | ok. 3 / 50 / 47% |
+| pytanie karty na początku | 41,6 | +3,1 | 69,2 | 3 / 48 / 49% |
+| równe 30 kl./s | 44,1 | +5,9 | 75,1 | 0 / 50 / 50% |
+
+- **Klatkę trzyma `GpuPacer`:** trzecia klatka w locie jest najlepszym oknem w obu miejscach (-8,0 tu, -2,0 na Rynku) i w trzech pomiarach z rzędu nie zaszkodziła. To zmienia decyzję z czwartego pomiaru: gra na prawdziwej karcie ma dostać trzy klatki, a rysowanie programowe (SwiftShader, G-029) zostaje przy dwóch. Koszt to opóźnienie obrazu: 2 × 37,5 = 75 ms do 3 × 30,8 = 92 ms, ok. 17 ms więcej w najgorszym razie.
+- **Równe 30 kl./s (E3d) jeszcze nie wchodzi:** na Rynku trzyma się w całości, tu co druga klatka trwa trzy odświeżenia. Zmierzyć ponownie razem z trzema klatkami w locie.
+- **Procesor też jest na granicy:** 28,6–32,7 ms, z tego rysowanie 18, a odświeżenia bez rysunku 5,2 (z pytaniem na początku 1,2).
+- **Drugie rysowanie miasta kosztuje tu ok. 3,4 ms** (209 wywołań), tuż nad szumem; na Rynku nic. K1 zostaje w planie dla ulic.
+- **Meble spoza kadru:** zero. Kafle 64 m (B2) odpadają ostatecznie.
 
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
