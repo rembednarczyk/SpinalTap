@@ -7,7 +7,8 @@ import type { Box2 } from "./polygon";
 /**
  * The fans of lantern cables down the deptak of the full look (ADR-0143 P3b-3, `?look=elewacje`), after the sketch of the
  * look: from a stretch of the northern fronts three cables spread to the southern ones, four by the clinic's crossing,
- * strung with lanterns of one colour each at even steps. They hang there instead of what chance hung (`quietSpans`).
+ * strung with lanterns of one colour each at even steps. They hang there instead of what chance hung (`quietSpans`). None is
+ * tied to the church of the Holy Spirit: the last fan hangs from a mast of 2077 that stands before it (`LANTERN_MAST`).
  *
  * A table and no draw: each place was searched once among the drawn fronts, clear of the windows, the signs, the balconies,
  * the curtains' rods, the crowns of the trees and the screens, so that the superstructures over the street stay in sight;
@@ -15,44 +16,123 @@ import type { Box2 } from "./polygon";
  */
 
 /** The lanterns' colours: amber, magenta, turquoise, vermilion and violet. */
-export const LANTERN_COLORS = ["#ffa410", "#ff2470", "#00d8f4", "#ff3a26", "#a04cff"] as const;
+export const LANTERN_COLORS = ["#ffa410", "#ff2470", "#00d8f4", "#ff4a22", "#a04cff"] as const;
 
 /** A lantern: its width and height, how far its middle hangs under the cable; along the cable from the wall to the first, from one to the next, and the least left before the other wall (m). */
 export const LANTERN = { wide: 0.23, high: 0.31, hang: 0.27, first: 0.8, every: 1.55, last: 0.6 } as const;
 /** How far a cable sags: this much, and this share of its length. */
 export const LINE_SAG = { least: 0.35, share: 0.035 } as const;
 
-/** A cable: its northern end and its southern one (world x, y, z), and the colour of its lanterns (null: a bare one). */
-type Line = readonly [ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: number | null];
+/** A cable: its northern hook and its southern one on their walls (world x, y, z), the colour of its lanterns (null: a bare one), and which way either wall looks (degrees from +x to +z). */
+type Line = readonly [ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: number | null, aFaces: number, bFaces: number];
+
+/** The mast before the church the last fan is tied to: its place, its foot and its top (world y), its thickness (m). */
+export const LANTERN_MAST = { x: 394.82, z: -89.86, foot: -0.1, top: 9.45, wide: 0.18 } as const;
+/** A hook: its plate on the wall, square, and its ear, whose end the cable is tied to, over the wall (m). */
+export const HOOK = { plate: 0.12, thick: 0.03, reach: 0.1, ear: 0.045 } as const;
 
 /** Every fan by the place along the street it stands for in the sketch (world x). */
 export const LANTERN_FANS: readonly { readonly x: number; readonly cables: readonly Line[] }[] = [
-  { x: 246, cables: [[245.38, 7.8, -58.19, 243.11, 7.64, -76.63, 0], [245.38, 9, -58.19, 246.22, 7.63, -77.59, 3], [247.1, 7.8, -58.47, 252.58, 6.66, -79.52, 2]] },
-  { x: 256, cables: [[257.3, 8.36, -60.2, 250.19, 7.48, -78.81, 4], [258.04, 8.16, -60.33, 254.74, 8.66, -80.16, 2], [257.3, 9.16, -60.2, 262.84, 6.13, -82.52, 1]] },
-  { x: 266, cables: [[265.92, 8.95, -61.71, 257.8, 7.18, -81.06, 3], [266.41, 7.36, -61.8, 265.62, 8.93, -83.18, 1], [264.69, 6.74, -61.49, 273.48, 7.08, -85.68, 0]] },
-  { x: 276, cables: [[274.05, 7.9, -63.28, 269.43, 7.92, -84.39, 2], [275.02, 8.3, -63.53, 276.34, 7.86, -86.59, 0], [275.74, 7.32, -63.72, 293.99, 6.1, -91.35, 4]] },
-  { x: 286, cables: [[285.42, 7.19, -66.24, 278.49, 8.76, -87.27, 1]] },
-  { x: 296, cables: [[297.01, 7.08, -69.42, 295.94, 5.3, -91.77, 0], [297.25, 7.68, -69.49, 299.37, 5.71, -92.5, 3], [299.17, 8.48, -70.04, 304.01, 6.24, -93.5, 2]] },
-  { x: 304, cables: [[304.39, 5.64, -71.29, 296.43, 7.5, -91.87, 4], [304.88, 5.84, -71.35, 304.01, 7.04, -93.5, 2], [304.88, 6.44, -71.35, 310.05, 6.82, -94, 1], [304.88, 8.64, -71.35, 315.55, 7.02, -94, null]] },
-  { x: 313, cables: [[313.1, 7.77, -72.16, 307.3, 7.42, -94, 1], [311.6, 5.8, -72.08, 312.05, 8.22, -94, 4], [312.85, 6.97, -72.14, 317.8, 8.22, -94, 3], [312.85, 7.37, -72.14, 325.3, 8.02, -94, null]] },
-  { x: 323, cables: [[323.95, 8.7, -72.5, 320.55, 7.62, -94, 3], [324.45, 7.7, -72.5, 325.05, 8.82, -94, 1], [326.45, 6.3, -72.5, 328.09, 5.4, -94.8, 0], [324.45, 7.1, -72.5, 333.76, 6.42, -95.77, null]] },
-  { x: 333, cables: [[332.24, 6.84, -71.91, 329.08, 5.59, -94.97, 0], [331.99, 7.44, -71.92, 332.28, 6.91, -95.52, 3], [332.24, 5.64, -71.91, 348.16, 5.86, -99.72, 2], [332.49, 6.64, -71.89, 346.22, 5.46, -99.24, null]] },
-  { x: 346, cables: [[352.79, 6.36, -79.58, 344.28, 7.64, -98.76, 2], [353.04, 6.96, -79.61, 348.16, 6.06, -99.72, 0], [355.02, 6.2, -79.92, 352.05, 5.68, -100.67, 4]] },
-  { x: 357, cables: [[356.5, 6.66, -80.15, 350.1, 7.08, -100.19, 1], [356.99, 6.86, -80.23, 357.14, 6.9, -101.92, 4], [356.5, 6.06, -80.15, 367.27, 8.25, -105.83, 3]] },
-  { x: 369, cables: [[369, 8.59, -85.35, 367.27, 8.65, -105.83, 0], [370.74, 6.62, -85.51, 370.51, 7.7, -106.02, 3], [369.5, 8.2, -85.39, 374.51, 7.3, -106.24, 2]] },
-  { x: 384, cables: [[383.9, 5.56, -89.27, 376.5, 5.34, -106.36, 4], [384.15, 5.76, -89.3, 383.82, 5.68, -106.82, 2], [383.65, 7.56, -89.24, 389.56, 8.52, -107.19, 1]] },
-  { x: 402, cables: [[394.78, 8.28, -89.2, 394.81, 6.3, -107.53, 3], [394.78, 8.88, -89.2, 402.25, 6.8, -108.01, 1], [394.78, 6.88, -89.2, 407.5, 7.84, -108.08, 0]] },
+  { x: 246, cables: [
+    [245.13, 7.8, -58.15, 243.11, 7.64, -76.63, 0, -99.2, 72.8],
+    [245.38, 9, -58.19, 246.22, 7.63, -77.59, 3, -99.2, 72.8],
+    [247.1, 7.8, -58.47, 252.58, 6.66, -79.52, 2, -99.2, 73.5],
+  ] },
+  { x: 256, cables: [
+    [257.3, 8.56, -60.2, 250.19, 7.48, -78.81, 4, -99.9, 73.5],
+    [258.28, 8.16, -60.37, 254.74, 8.86, -80.16, 2, -99.9, 73.5],
+    [258.04, 8.96, -60.33, 262.84, 6.13, -82.52, 1, -99.9, 73.8],
+  ] },
+  { x: 266, cables: [
+    [265.92, 8.75, -61.71, 257.56, 7.18, -80.99, 3, -100.1, 73.8],
+    [266.41, 8.56, -61.8, 265.62, 8.93, -83.18, 1, -100.1, 72.3],
+    [264.69, 6.74, -61.49, 273.72, 7.08, -85.76, 0, -100.1, 72.3],
+  ] },
+  { x: 276, cables: [
+    [274.05, 7.9, -63.28, 269.43, 7.92, -84.39, 2, -104.6, 72.3],
+    [274.78, 8.7, -63.47, 274.91, 8.9, -86.14, 0, -104.6, 72.3],
+    [275.5, 6.9, -63.66, 294.23, 7.3, -91.4, 4, -104.6, 77.9],
+  ] },
+  { x: 286, cables: [
+    [285.9, 7.18, -66.37, 278.01, 8.99, -87.12, 1, -104.6, 72.3],
+    [288.32, 8.76, -67, 296.43, 8.7, -91.87, 2, -104.6, 77.9],
+  ] },
+  { x: 296, cables: [
+    [296.77, 7.08, -69.35, 295.94, 5.5, -91.77, 0, -105.9, 77.9],
+    [297.01, 7.48, -69.42, 299.37, 5.91, -92.5, 3, -105.9, 77.9],
+    [299.65, 7.86, -70.17, 304.01, 6.84, -93.5, 2, -105.9, 77.9],
+  ] },
+  { x: 304, cables: [
+    [305.63, 7.44, -71.44, 302.06, 7.88, -93.08, 4, -97.1, 77.9],
+    [305.63, 8.04, -71.44, 307.55, 8.22, -94, 2, -97.1, 90],
+    [305.63, 8.64, -71.44, 312.05, 8.22, -94, 1, -97.1, 90],
+    [304.39, 5.64, -71.29, 296.43, 7.5, -91.87, null, -97.1, 77.9],
+  ] },
+  { x: 313, cables: [
+    [312.85, 8.37, -72.14, 312.55, 8.42, -94, 1, -93, 90],
+    [313.35, 8.15, -72.17, 318.55, 8.62, -94, 4, -93, 90],
+    [314.84, 8.72, -72.25, 324.3, 8.42, -94, 3, -93, 90],
+    [312.85, 7.57, -72.14, 306.8, 7.62, -94, null, -93, 90],
+  ] },
+  { x: 323, cables: [
+    [323.95, 8.5, -72.5, 320.8, 7.62, -94, 3, -90, 90],
+    [324.45, 7.7, -72.5, 324.55, 8.62, -94, 1, -90, 90],
+    [325.95, 6.3, -72.5, 329.08, 5.39, -94.97, 0, -90, 80.2],
+    [324.45, 7.9, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
+  ] },
+  { x: 333, cables: [
+    [331.99, 6.44, -71.92, 329.08, 6.2, -94.97, 0, -86.8, 80.2],
+    [331.99, 7.44, -71.92, 332.28, 6.31, -95.52, 3, -86.8, 80.2],
+    [332.24, 5.64, -71.91, 343.31, 6.23, -98.52, 2, -86.8, 76.2],
+    [332.49, 6.64, -71.89, 346.22, 5.46, -99.24, null, -86.8, 76.2],
+  ] },
+  { x: 346, cables: [
+    [352.79, 6.56, -79.58, 349.13, 6.28, -99.96, 2, -98.8, 76.2],
+    [354.52, 6.8, -79.84, 353.99, 5.3, -101.15, 0, -98.8, 76.2],
+    [355.51, 6.24, -80, 357.39, 6.52, -101.98, 4, -98.8, 76.2],
+  ] },
+  { x: 357, cables: [
+    [356.01, 7.03, -80.07, 352.53, 7.08, -100.79, 1, -98.8, 76.2],
+    [356.99, 6.86, -80.23, 357.87, 7.32, -102.1, 4, -98.8, 76.2],
+    [356.5, 6.06, -80.15, 367.27, 8.25, -105.83, 3, -98.8, 86.7],
+  ] },
+  { x: 369, cables: [
+    [361.38, 6.92, -84.38, 367.27, 8.85, -105.83, 0, -96.5, 86.7],
+    [361.63, 6.32, -84.41, 372.76, 7.7, -106.14, 3, -96.5, 86.7],
+    [362.38, 6.14, -84.49, 376, 8.54, -106.33, 2, -96.5, 86.7],
+  ] },
+  { x: 384, cables: [
+    [362.87, 6.94, -84.55, 379.58, 7, -106.54, 4, -96.5, 86.3],
+    [363.37, 6.96, -84.61, 384.32, 6.7, -106.85, 2, -96.5, 86.3],
+    [363.87, 6.96, -84.66, 389.06, 5.72, -107.16, 1, -96.5, 86.3],
+  ] },
+  { x: 402, cables: [
+    [394.82, 8.36, -89.95, 394.81, 6.7, -107.53, 3, -90, 86.2],
+    [394.82, 8.96, -89.95, 402.25, 6.4, -108.01, 1, -90, 89.2],
+    [394.82, 7.06, -89.95, 407.5, 7.64, -108.08, 0, -90, 89.2],
+  ] },
 ];
 
-/** A cable of a fan, as every other over the streets (`SpanCable`). */
-export const lineCable = ([ax, ay, az, bx, by, bz, color]: Line): SpanCable => ({
-  a: { x: ax, y: ay, z: az }, b: { x: bx, y: by, z: bz },
-  sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(bx - ax, by - ay, bz - az),
-  lanterns: color === null ? null : LANTERN_COLORS[color]!,
-});
+/** A cable's hook: where its plate lies on the wall, and which way that looks. */
+export interface LineHook {
+  readonly at: Vec;
+  readonly n: Vec;
+}
+const hookAt = (x: number, y: number, z: number, faces: number): LineHook => ({ at: { x, y, z }, n: { x: Math.cos((faces * Math.PI) / 180), y: 0, z: Math.sin((faces * Math.PI) / 180) } });
+const tip = ({ at, n }: LineHook): Vec => ({ x: at.x + n.x * HOOK.reach, y: at.y, z: at.z + n.z * HOOK.reach });
+
+/** A cable of a fan, as every other over the streets (`SpanCable`), from its one hook's ear to the other's. */
+export interface LineCable extends SpanCable {
+  readonly hooks: readonly [LineHook, LineHook];
+}
+export const lineCable = ([ax, ay, az, bx, by, bz, color, aFaces, bFaces]: Line): LineCable => {
+  const hooks = [hookAt(ax, ay, az, aFaces), hookAt(bx, by, bz, bFaces)] as const;
+  const [a, b] = [tip(hooks[0]), tip(hooks[1])];
+  return { a, b, sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), lanterns: color === null ? null : LANTERN_COLORS[color]!, hooks };
+};
 
 /** All of them, once. */
-export const STREET_CABLES: readonly SpanCable[] = LANTERN_FANS.flatMap((f) => f.cables.map(lineCable));
+export const STREET_CABLES: readonly LineCable[] = LANTERN_FANS.flatMap((f) => f.cables.map(lineCable));
 
 /** Steps a cable's length is measured in. */
 const MEASURED = 60;
@@ -76,7 +156,7 @@ export const streetLanterns = (): readonly { readonly at: Vec; readonly color: s
   STREET_CABLES.flatMap((c) => lanternSpots(c).map((at) => ({ at, color: c.lanterns! })));
 
 /** The fixed cables whose middle lies in a cell of the map city: that cell draws them. */
-export const cablesIn = (b: Box2): SpanCable[] => STREET_CABLES.filter((c) => {
+export const cablesIn = (b: Box2): LineCable[] => STREET_CABLES.filter((c) => {
   const [x, z] = [(c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2];
   return x >= b.minX && x < b.maxX && z >= b.minZ && z < b.maxZ;
 });

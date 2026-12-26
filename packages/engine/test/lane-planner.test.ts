@@ -98,7 +98,7 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(full.filter((l, i) => l.points.length > today[i]!.points.length)).toHaveLength(1);
     const ends = (l: (typeof full)[number]) => [l.points[0]!, l.points.at(-1)!].map((p) => Math.round(p.x));
     const lifted = full.filter((l) => l.lifts);
-    expect(lifted.map(ends)).toEqual([[435, 336]]);
+    expect(lifted.map(ends)).toEqual([[435, 360]]);
     expect(today.some((l) => l.lifts)).toBe(false);
     // Over every one of the three its foot at its lowest is over the line they hang from, and no more than a hand over the margin.
     const lane = lifted[0]!;
@@ -127,7 +127,7 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
       const foot = (i: number) => lane.grounds[i]! + (lane.lifts![i] ?? 0) + PATROL_ALTITUDE - PATROL_BOB;
       expect(foot(k) + (foot(k + 1) - foot(k)) * t - cablePoint(c, u).y, `${at.x}`).toBeGreaterThan(MARGIN - 0.1);
     }
-    expect(crossed).toBeGreaterThan(10);
+    expect(crossed).toBeGreaterThan(8);
   });
 
   it("plans the same lanes after the metro to Nabrzeże and back, the chunks coming in by two a sync, as at the start", () => {

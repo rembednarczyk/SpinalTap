@@ -214,7 +214,7 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     expect(lines.vertexCount).toBeGreaterThan(3 * 48 - 1);
     expect(lines.vertexCount).toBeLessThan(cell.spans.length * 48);
     expect(own).toBeGreaterThan(10_000);
-    // So are the fans of lanterns and the lanterns' bodies, instead of the cables and boxes of chance (P3b-3).
+    // So are the fans of lanterns with their hooks and the lanterns' bodies, instead of the cables and boxes of chance (P3b-3).
     const { drawnGround } = clinicCell().entries;
     const hung = (facades: boolean) => {
       const sink = new MeshSink();
@@ -224,7 +224,7 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     };
     const lanterns = hung(true) - hung(false);
     expect(lanterns).toBeGreaterThan(10_000);
-    expect(lanterns).toBeLessThan(31_000);
+    expect(lanterns).toBeLessThan(37_000);
     for (let i = 0; i < 2; i++) {
       builder.near(cell, null, () => []);
       // All of them beside the superstructures of 2077 (P3b), less the few air conditioners and dishes they push out (boxes here, without the props' models).

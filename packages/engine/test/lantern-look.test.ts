@@ -105,7 +105,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     }
   });
 
-  it("is two pixels wide from afar, larger about its own middle and as much dimmer, its frame spread over its pixel", () => {
+  it("is two pixels wide from afar, larger about its own middle and as much dimmer, one even light over its body and its cap", () => {
     const s = glass(false);
     const share = (dist: number) => (dist * 0.0014) / 0.23;
     for (const [dist, swell] of [[60, 1], [81, 1], [120, 240 * 0.0014 / 0.23], [200, 400 * 0.0014 / 0.23]] as const) {
@@ -115,33 +115,33 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
       out.slice(0, 16).forEach((c, v) => {
         const [p, n] = [vec(s.positions, v), vec(s.normals, v)];
         const at = [AT.x, AT.y, AT.z];
-        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * c.swell + n[k]! * (0.004 + dist * 0.0003), 2));
+        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * c.swell * 1.15 + n[k]! * (0.004 + dist * 0.0003), 2));
       });
       // Its foot goes straight down with them.
-      expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell - 0.004 - dist * 0.0003, 2);
+      expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell * 1.15 - 0.004 - dist * 0.0003, 2);
     }
     const heart = [0.5, 0.45];
     expect(sum(light(heart, { vSwell: 2 }, [])) / sum(light(heart, {}, []))).toBeCloseTo(0.25, 2);
-    // A frame at 8% of the pane stands sharp close by; from 100 m the pane goes softly dark towards its rim.
+    // A frame at 6% of the pane stands sharp close by; from 35 m there is none, nor a heart: one light all over the pane.
     const rim = (px: number) => [0.03, 0.08, 0.15].map((x) => sum(light([x, 0.5], { vPane: px })) / sum(light([0.5, 0.5], { vPane: px })));
-    expect(rim(0.001)[0]).toBeCloseTo(0, 3);
+    expect(rim(0.001)[0]).toBeLessThan(0.15);
     expect(rim(0.001)[2]).toBeGreaterThan(0.6);
-    expect(rim(0.6)[0]).toBeGreaterThan(0.15);
-    expect(rim(0.6)[2]! - rim(0.6)[0]!).toBeLessThan(0.45);
+    for (const x of rim(0.22)) expect(x).toBeCloseTo(1, 6);
     expect(LANTERN_LOOK.spread).toBe(0.3);
   });
 
   it("is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen", () => {
     const [mid, top, foot] = [[0.5, 0.45], [0.5, 0.88], [0.5, 0.12]].map((uv) => light(uv));
     const red = hexColor(RED);
-    for (const uv of [[0.05, 0.5], [0.95, 0.5], [0.5, 0.05], [0.5, 0.95]]) expect(sum(light(uv)), `${uv}`).toBeCloseTo(0, 6);
+    // The frame: an eighth of its colour, its own light.
+    for (const uv of [[0.04, 0.5], [0.96, 0.5], [0.5, 0.04], [0.5, 0.96]]) light(uv).forEach((v, k) => expect(v / red[k]!, `${uv}`).toBeCloseTo(0.12, 3));
     for (const uv of [[0.11, 0.5], [0.89, 0.5], [0.5, 0.11], [0.5, 0.89]]) expect(sum(light(uv)), `${uv}`).toBeGreaterThan(0.3);
-    // The heart: over a third of the way from its colour to cream; the rest its colour, half as bright.
-    expect(mid![1]! / mid![0]!).toBeGreaterThan(0.42);
-    expect(mid![1]! / mid![0]!).toBeLessThan(0.58);
+    // The heart: a fifth of the way from vermilion to cream, or it would go coral; the rest its colour, less bright.
+    expect(mid![1]! / mid![0]!).toBeGreaterThan(0.36);
+    expect(mid![1]! / mid![0]!).toBeLessThan(0.48);
     for (const c of [top!, foot!]) {
       expect(c[1]! / c[0]!).toBeLessThan(red[1]! / red[0]! + 0.2);
-      expect(sum(c)).toBeLessThan(sum(mid!) * 0.6);
+      expect(sum(c)).toBeLessThan(sum(mid!) * 0.75);
       expect(sum(c)).toBeGreaterThan(sum(mid!) * 0.2);
     }
     // The night's gain takes it to its full strength and no further.
@@ -155,12 +155,12 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     expect(new Set(beat(1)).size).toBe(1);
   });
 
-  it("is out by day: glass of its own colour alone, a third of its light at night", () => {
+  it("is out by day: glass of its own colour alone, half of its light at night", () => {
     const day = { intensity: 0.45, neonGain: 1 };
     const [noon, night] = [light([0.5, 0.45], day), light([0.5, 0.45])];
     const red = hexColor(RED);
     expect(noon[1]! / noon[0]!).toBeCloseTo(red[1]! / red[0]!, 6);
-    expect(sum(noon)).toBeLessThan(sum(night) * 0.12);
+    expect(sum(noon)).toBeLessThan(sum(night) * 0.25);
     expect(sum(noon)).toBeGreaterThan(sum(night) * 0.03);
     expect(sum(light([0.5, 0.45], { ...day, intensity: 0.75 }))).toBeGreaterThan(sum(noon) * 2);
   });
@@ -230,20 +230,20 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
     expect([missing(near, corners(full.near)), missing(signs, corners(full.signs))]).toEqual([0, 0]);
     const own = cablesIn(full.bounds);
     expect(signs.vertexCount).toBe(own.reduce((n, c) => n + lanternSpots(c).length, 0) * 4);
-    expect(near.vertexCount).toBe(own.length * 6 * 16);
+    expect(near.vertexCount).toBe(own.length * 5 * 16);
     expect((signs.indices.length + near.indices.length) / 3).toBeLessThan(3000);
     expect([full.near, full.signs].map((m) => m !== null)).toEqual([today.near, today.signs].map((m) => m !== null));
   });
 
-  it("hang on cables 5 cm thick in twelve pieces that sag as they are told, six on a phone", () => {
+  it("hang on cables 5 cm thick in twelve pieces that sag as they are told, five on a phone", () => {
     const [c] = STREET_CABLES;
     const mid = { x: (c!.a.x + c!.b.x) / 2, z: (c!.a.z + c!.b.z) / 2 };
     const box = { minX: mid.x - 0.01, maxX: mid.x + 0.01, minZ: mid.z - 0.01, maxZ: mid.z + 0.01 };
     expect(cablesIn(box)).toEqual([c]);
-    for (const [lite, pieces] of [[false, 12], [true, 6]] as const) {
+    for (const [lite, pieces] of [[false, 12], [true, 5]] as const) {
       const { near } = planned([], lite, box);
       const line = Array.from({ length: pieces * 16 }, (_, v) => vec(near.positions, v));
-      expect(near.vertexCount - (lite ? 0 : lanternSpots(c!).length * 52)).toBe(pieces * 16);
+      expect(near.vertexCount - (lite ? 0 : lanternSpots(c!).length * 52 + 2 * 48)).toBe(pieces * 16);
       // Each piece's upright face from its start to its end, as thick at both.
       for (let i = 0; i < pieces; i++) for (const [at, low, up] of [[i, 0, 3], [i + 1, 1, 2]] as const) {
         const on = cablePoint(c!, at / pieces);
