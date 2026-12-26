@@ -1,0 +1,105 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "11894d4f648fb815368bc6c118073cad8f7ddcd9",
+ "baseline": {
+  "files": 2,
+  "tests": 24,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "prezentery nie znają gracza",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "c9c0f160123179db"
+  },
+  {
+   "name": "bez pierwszej klatki",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: 2, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "3c03e4edf8f8d4e8"
+  },
+  {
+   "name": "godzina zignorowana przez świat areny",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "232ffb225b32d1ce"
+  },
+  {
+   "name": "wróg nie patrzy na Seki",
+   "file": "packages/app/src/arena/situations.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "626e64ef0900907a"
+  }
+ ],
+ "stopped": null
+}

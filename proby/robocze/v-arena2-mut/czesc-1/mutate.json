@@ -1,0 +1,117 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "11894d4f648fb815368bc6c118073cad8f7ddcd9",
+ "baseline": {
+  "files": 2,
+  "tests": 24,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "tryb kamery przed wyczyszczeniem",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: +0, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "b463f10724157ce1"
+  },
+  {
+   "name": "światło przed pogodą",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: 65, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "3ff655f5c3eaf96c"
+  },
+  {
+   "name": "gra przestaje podawać pogodę co klatkę",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: 1, at: +0, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "bbe1b43db596b167"
+  },
+  {
+   "name": "start bez obrotu",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 24,
+    "failedFiles": [
+     "packages/app/test/arena-situations.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-situations.test.ts > the pictures of a situation stop: she stands in the picture after each run, on the flat and then half way up the steps: AssertionError: expected 0 to be greater than 0.75"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts",
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "key": "f271d4411bac9662"
+  }
+ ],
+ "stopped": null
+}

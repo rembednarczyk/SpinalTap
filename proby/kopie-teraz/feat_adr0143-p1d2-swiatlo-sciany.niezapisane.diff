@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/npr/dusk-look.ts b/packages/engine/src/npr/dusk-look.ts
-index 6b02ed327..3863cd7a0 100644
+index 6b02ed327..2817e9b18 100644
 --- a/packages/engine/src/npr/dusk-look.ts
 +++ b/packages/engine/src/npr/dusk-look.ts
 @@ -1,5 +1,5 @@
@@ -9,6 +9,18 @@ index 6b02ed327..3863cd7a0 100644
  import { SHOP_LIGHT } from "./toon-rooms";
  
  /**
+@@ -55,9 +55,9 @@ export const DUSK_LOOK = {
+   day: { sky: 0.7, sun: 0.66, grey: 0.18, glass: 0.28, haze: 0.86 },
+   /**
+    * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
+-   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; and the clouds.
++   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum over all of it, or the night is a black hole.
+    */
+-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5 },
++  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.024, 0.012, 0.02] },
+   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
+   neon: { share: 0.7, gain: 1.5 },
+ } as const;
 @@ -106,6 +106,9 @@ vec3 duskCold(vec3 color, vec3 air) {
    float l = duskLuma(color);
    vec3 grey = mix(${vec3(L.cold.grey)}, air / max(duskLuma(air), 0.001), ${f(L.cold.air)});
@@ -19,11 +31,26 @@ index 6b02ed327..3863cd7a0 100644
    color = mix(color, l * grey, ${f(L.cold.share)} * dark * duskNow.x);
    return mix(color, vec3(l), ${f(L.day.grey)} * duskNow.y);
  }
+@@ -235,6 +238,8 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
+ /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
+ export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
+   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
++  col += ${vec3(L.sky.plum)} * duskNow;
++  clouds += ${vec3(L.sky.plum)} * duskNow;
+ `;
+ 
+ /** On the neon's own streaks on the wet ground (`map-signs.ts`), as the lamps': over the signs' gain at night. */
 diff --git a/packages/engine/src/npr/neon-look.ts b/packages/engine/src/npr/neon-look.ts
-index 1b35e19e0..c6f8a9bfc 100644
+index 1b35e19e0..1e5e778a4 100644
 --- a/packages/engine/src/npr/neon-look.ts
 +++ b/packages/engine/src/npr/neon-look.ts
-@@ -30,8 +30,13 @@ export const NEON_LOOK = {
+@@ -25,13 +25,20 @@ export const NEON_LOOK = {
+   stepped: 0.84,
+   even: 0.55,
+   /** All of it over the vision's. */
+-  gain: 1.35,
++  gain: 1.15,
+   /** The light's colour goes over to this pale one by `pale`, and `own` of it shows a wall its own paint. */
    white: [0.8, 0.74, 0.78],
    pale: 0.2,
    own: 0.3,
@@ -33,16 +60,20 @@ index 1b35e19e0..c6f8a9bfc 100644
 +  cold: 0.25,
 +  /**
 +   * The vision's shade: plum, navy on a wall of a cold paint (its green over its red, from and from which on wholly) and rust
-+   * on a warm one (red over green). It turns the hue of what is under these brightnesses by \`share\`, as bright as it was.
++   * on a warm one (red over green). It turns the hue of what is under these brightnesses by `share`, as bright as it was.
 +   */
 +  shade: { plum: "#443c66", navy: "#344668", rust: "#5a3c56", cold: [1, 1.08], warm: [1.03, 1.2], from: 0.1, to: 0.34, share: 0.6 },
++  /** The light of the lit sky in that shade, over a wall's own paint, in linear light: the vision has 0.25 of it. */
++  sky: 0.3,
    /** The stucco at night over the wall: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
    trim: 1.35,
    frame: 0.13,
-@@ -44,6 +49,11 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
+@@ -44,6 +51,13 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
  const L = NEON_LOOK;
  const F = NEON_FIELD;
  const EYE = vec3(SEEN);
++/** A colour as linear light. */
++const linear = (hex: string): string => vec3([1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** FILM.gamma));
 +/** A colour of the shade as the screen has it, its strongest part at 1. */
 +const shade = (hex: string): string => {
 +  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -51,7 +82,14 @@ index 1b35e19e0..c6f8a9bfc 100644
  
  export const NEON_GLSL = /* glsl */ `
  #ifdef NEON
-@@ -103,9 +113,14 @@ vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
+@@ -98,14 +112,20 @@ vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
+   vec3 hue = l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001);
+   hue = mix(hue, ${vec3(L.white)}, ${f(L.pale)});
+   vec3 own = pow(paint, vec3(${f(FILM.gamma)}));
++  vec3 sky = own * ${linear(L.shade.plum)} * ${f(L.sky)};
+   own = mix(own * hue, own * dot(hue, vec3(0.3, 0.5, 0.2)) * 1.15, ${f(L.own)});
+-  vec3 lit = pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + own * mix(even * ${f(L.even)}, steps, ${f(L.stepped)}) * ${f(L.gain)} * known;
++  vec3 lit = pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + own * mix(even * ${f(L.even)}, steps, ${f(L.stepped)}) * ${f(L.gain)} * known + sky * known;
    return pow(lit, vec3(${f(1 / FILM.gamma)}));
  }
  
@@ -69,7 +107,7 @@ index 1b35e19e0..c6f8a9bfc 100644
  }
  #endif
  `;
-@@ -128,11 +143,14 @@ export const NEON_PAINT_GLSL = {
+@@ -128,11 +148,14 @@ export const NEON_PAINT_GLSL = {
  export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
    if (abs(n.y) < 0.5) {
      float known = neonKnown(vWorldPos) * neonNight;
@@ -86,7 +124,7 @@ index 1b35e19e0..c6f8a9bfc 100644
  /** How much of a shop front's light is left up its wall, as GLSL. */
  export const NEON_SPILL = `${f(L.spill.gain)} * pow(1.0 - clamp((q.y - ground + 0.6) / ${f(L.spill.reach)}, 0.0, 1.0), 2.0)`;
 diff --git a/packages/engine/src/renderer/mapcity/neon-sources.ts b/packages/engine/src/renderer/mapcity/neon-sources.ts
-index 6a17793ac..f2e47264e 100644
+index 6a17793ac..e03551e44 100644
 --- a/packages/engine/src/renderer/mapcity/neon-sources.ts
 +++ b/packages/engine/src/renderer/mapcity/neon-sources.ts
 @@ -16,7 +16,7 @@ type Colour = readonly [number, number, number];
@@ -94,7 +132,7 @@ index 6a17793ac..f2e47264e 100644
  export const NEON_POWER = {
    /** A board: over `size` metres of it one source, `gain` times `least` and `more` for each square metre of it, `most` at the most; how far (m); this far off its wall. */
 -  sign: { size: 1.7, gain: 1.38, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
-+  sign: { size: 1.7, gain: 1.8, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
++  sign: { size: 1.7, gain: 1.5, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
    /** A hologram, a pane of light half as strong as a board. */
    holo: 0.45,
    /** A line under the eaves: one every so many metres. */
@@ -106,7 +144,53 @@ index 6a17793ac..f2e47264e 100644
 +  shop: { every: 4, power: 0.35, reach: 8, out: 0.5, light: [0.84, 0.72, 0.5] },
    /** A street lamp. */
 -  lamp: { power: 4, reach: 14 },
-+  lamp: { power: 1.5, reach: 14 },
++  lamp: { power: 1.1, reach: 14 },
  } as const;
  
  const P = NEON_POWER;
+@@ -155,6 +155,25 @@ export const shopSources = (frames: readonly FacadeFrame[]): NeonSource[] => {
+   })));
+ };
+ 
++/** A sign or a lamp of the game's own on a wall ("RAMEN", "KLINIKA", "NEON KOI"): a board's sources along it, or a lamp's one; `light` is what it has for the point lights. */
++export const propSources = (view: { readonly kind: string; readonly size?: { readonly x: number; readonly y: number; readonly z: number } }, light: { readonly position: { readonly x: number; readonly y: number; readonly z: number }; readonly color: string }, at: { readonly x: number; readonly z: number }): NeonSource[] => {
++  const color = [1, 3, 5].map((i) => parseInt(light.color.slice(i, i + 2), 16) / 255) as unknown as Colour;
++  const { x, y, z } = light.position;
++  if (view.kind !== "neon" || !view.size) return lampSources([{ x, y, z, color }]);
++  const S = P.sign;
++  const [ox, oz] = [x - at.x, z - at.z];
++  const len = Math.hypot(ox, oz) || 1;
++  const n: Colour = [ox / len, 0, oz / len];
++  const wide = Math.max(view.size.x, view.size.z);
++  const [nu, nv] = [Math.max(1, Math.round(wide / S.size)), Math.max(1, Math.round(view.size.y / S.size))];
++  const power = S.gain * Math.min(S.most, S.least + (S.more * wide * view.size.y) / (nu * nv));
++  return Array.from({ length: nu * nv }, (_, i): NeonSource => {
++    const along = (((i % nu) + 0.5) / nu - 0.5) * wide;
++    const up = ((Math.floor(i / nu) + 0.5) / nv - 0.5) * view.size!.y;
++    return { x: at.x + n[0] * S.out - n[2] * along, y: y + up, z: at.z + n[2] * S.out + n[0] * along, color: linear(color), power, reach: S.reach, n };
++  });
++};
++
+ /** The street lamps, from the list the wet street mirrors. */
+ export const lampSources = (lamps: readonly { readonly x: number; readonly y: number; readonly z: number; readonly color: Colour }[]): NeonSource[] =>
+   lamps.map(({ x, y, z, color }) => ({ x, y, z, color: linear(color), power: P.lamp.power, reach: P.lamp.reach }));
+diff --git a/packages/engine/src/renderer/prop-views.ts b/packages/engine/src/renderer/prop-views.ts
+index d2cdc61a3..d8ebf36ca 100644
+--- a/packages/engine/src/renderer/prop-views.ts
++++ b/packages/engine/src/renderer/prop-views.ts
+@@ -187,6 +187,7 @@ export class PropViews {
+     const decor = this.decorate(name, view, at, prop, buried ? null : (ground ?? 0));
+     const lightKey = prop.light ? name : null;
+     if (prop.light && lightKey) materials.addLight(lightKey, prop.light);
++    if (prop.light && !buried) materials.neon.field?.give(name, propSources(view, prop.light, at));
+     this.props.set(id, { prop, lightKey, decor, at: glowCentre(prop, at), shown: true });
+     this.w3.track(id, prop.root, at);
+     this.underground.track(id, prop.root, at);
+@@ -309,6 +310,7 @@ export class PropViews {
+     this.ladders.delete(id);
+     for (const m of e.prop.blockers) this.blockers.delete(m);
+     if (e.lightKey) materials.removeLight(e.lightKey);
++    if (e.lightKey) materials.neon.field?.give(e.lightKey, []);
+     for (const m of e.decor.meshes) atmosphere.removeDecoration(m);
+     if (e.decor.flicker) atmosphere.removeFlicker(e.decor.flicker);
+     // Glowing parts (neon faces, lamp bulbs) own their material and texture; the rest share toon presets.

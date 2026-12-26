@@ -1,4 +1,4 @@
 - feat/arena-2: 11894d4f648fb815368bc6c118073cad8f7ddcd9, worktree arena2, odtworzenie: git fetch <plik> feat/arena-2:feat/arena-2
-- perf/auta-indeksy: 5ce3dfd274704803c7764f9fc7b1acf629e8b3ca, worktree karta, odtworzenie: git fetch <plik> perf/auta-indeksy:perf/auta-indeksy
+- perf/auta-indeksy: dbacb6347864480d7b4d5f0f835d7145cbfc3017, worktree karta, odtworzenie: git fetch <plik> perf/auta-indeksy:perf/auta-indeksy
 - fix/rece-w-ciele: a721d588ddb68a12b4f0d8ea383afbdf53c56915, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
 - feat/adr0143-p1d2-swiatlo-sciany: 60c47d5593831588be2e2421bc9fcc0d737a732c, worktree swiatlo, odtworzenie: git fetch <plik> feat/adr0143-p1d2-swiatlo-sciany:feat/adr0143-p1d2-swiatlo-sciany

@@ -19,6 +19,7 @@ M=[
 ('prawa w fazie lewej',C,'jogIn(rig, 1, -swing, run, jog * right)','jogIn(rig, 1, swing, run, jog * right)',J),
 ]
 sel=[int(x) for x in sys.argv[1].split(',')] if len(sys.argv)>1 else range(len(M))
+if 0 in sel: (subprocess.run(['bash',V+'v4-fix.sh']),subprocess.run(['bash',V+'v4-film.sh']))
 for i in sel:
     n,f,a,b,t=M[i];s=open(R+f).read();assert s.count(a)==1,(n,s.count(a))
     open(R+f,'w').write(s.replace(a,b))
