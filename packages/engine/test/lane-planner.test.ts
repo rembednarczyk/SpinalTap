@@ -9,6 +9,8 @@ import { PATROL_ALTITUDE, PATROL_BOB } from "../src/renderer/drones/patrol-fligh
 import { MARGIN, planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
 import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
 import { PATROL_STREETS, patrolWorldOf, quietAt } from "../src/renderer/drones/patrol-world";
+import { cablePoint } from "../src/renderer/mapcity/canyon-plan";
+import { STREET_CABLES } from "../src/renderer/mapcity/lantern-lines";
 import { CURTAIN_ROWS } from "../src/renderer/mapcity/neon-curtain";
 import { HeldScenery } from "../src/renderer/scenery-held";
 import { type LublinTables, lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
@@ -84,17 +86,19 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(lanesOf(atStart)).toEqual(cutPlan(all, all));
   });
 
-  it("cuts no patrol's lane with the full look's curtains (ADR-0143 P3b-2): as many as without them, the eastern deptak's rising over its three rows", () => {
+  it("cuts no patrol's lane with the full look's curtains (ADR-0143 P3b-2): as many as without them, the eastern deptak's rising over its three rows and on over the fans of lanterns (P3b-3)", () => {
     const held = new HeldScenery();
     new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG).sync(START, []);
     const planner = new LanePlanner({ held, facades: true });
     planner.run(Infinity);
     const [today, full] = [atStart!.patrolLanes, planner.plan!.patrolLanes];
     expect(full).toHaveLength(today.length);
-    expect(full.map((l) => l.points)).toEqual(today.map((l) => l.points));
+    // Every lane where it was; the one that chance's cables cut short at the crossing flies on over the fixed fans.
+    full.forEach((l, i) => expect(l.points.slice(0, today[i]!.points.length)).toEqual(today[i]!.points));
+    expect(full.filter((l, i) => l.points.length > today[i]!.points.length)).toHaveLength(1);
     const ends = (l: (typeof full)[number]) => [l.points[0]!, l.points.at(-1)!].map((p) => Math.round(p.x));
     const lifted = full.filter((l) => l.lifts);
-    expect(lifted.map(ends)).toEqual([[435, 371]]);
+    expect(lifted.map(ends)).toEqual([[435, 336]]);
     expect(today.some((l) => l.lifts)).toBe(false);
     // Over every one of the three its foot at its lowest is over the line they hang from, and no more than a hand over the margin.
     const lane = lifted[0]!;
@@ -109,6 +113,21 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
       expect(foot(i - 1) + (foot(i) - foot(i - 1)) * t - line, `${at.x}`).toBeGreaterThan(MARGIN - 0.1);
       expect(foot(i - 1) + (foot(i) - foot(i - 1)) * t - line, `${at.x}`).toBeLessThan(MARGIN + 0.45);
     }
+    // And over every fixed cable it crosses, its foot at its lowest stays the margin clear.
+    let crossed = 0;
+    for (const c of STREET_CABLES) for (let k = 0; k + 1 < lane.points.length; k++) {
+      const [p, q] = [lane.points[k]!, lane.points[k + 1]!];
+      const side = (r: { x: number; z: number }) => (c.b.x - c.a.x) * (r.z - c.a.z) - (c.b.z - c.a.z) * (r.x - c.a.x);
+      if (side(p) * side(q) > 0) continue;
+      const t = side(p) / (side(p) - side(q));
+      const at = { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t };
+      const u = ((at.x - c.a.x) * (c.b.x - c.a.x) + (at.z - c.a.z) * (c.b.z - c.a.z)) / ((c.b.x - c.a.x) ** 2 + (c.b.z - c.a.z) ** 2);
+      if (u < 0 || u > 1) continue;
+      crossed++;
+      const foot = (i: number) => lane.grounds[i]! + (lane.lifts![i] ?? 0) + PATROL_ALTITUDE - PATROL_BOB;
+      expect(foot(k) + (foot(k + 1) - foot(k)) * t - cablePoint(c, u).y, `${at.x}`).toBeGreaterThan(MARGIN - 0.1);
+    }
+    expect(crossed).toBeGreaterThan(10);
   });
 
   it("plans the same lanes after the metro to Nabrzeże and back, the chunks coming in by two a sync, as at the start", () => {

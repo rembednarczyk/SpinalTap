@@ -5,6 +5,8 @@ import { TODAY_LOOK } from "../src/npr/city-look";
 import { ToonMaterials } from "../src/npr/toon-material";
 import { CellBuilder, type CellBuilderDeps } from "../src/renderer/mapcity/cell-builder";
 import { MapCells, releaseCell } from "../src/renderer/mapcity/map-cells";
+import { planNearCanyon } from "../src/renderer/mapcity/canyon-plan";
+import { planLanternBodies } from "../src/renderer/mapcity/street-lanterns";
 import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { overheadOf } from "../src/renderer/mapcity/facade2077/taken";
 import { clinicCell } from "./facade2077-fixture";
@@ -212,10 +214,21 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     expect(lines.vertexCount).toBeGreaterThan(3 * 48 - 1);
     expect(lines.vertexCount).toBeLessThan(cell.spans.length * 48);
     expect(own).toBeGreaterThan(10_000);
+    // So are the fans of lanterns and the lanterns' bodies, instead of the cables and boxes of chance (P3b-3).
+    const { drawnGround } = clinicCell().entries;
+    const hung = (facades: boolean) => {
+      const sink = new MeshSink();
+      planNearCanyon(sink, facades ? cell.spans : off.cell.spans, false, drawnGround, facades);
+      if (facades) planLanternBodies(sink, cell.spans, cell.bounds, false, drawnGround);
+      return sink.vertexCount;
+    };
+    const lanterns = hung(true) - hung(false);
+    expect(lanterns).toBeGreaterThan(10_000);
+    expect(lanterns).toBeLessThan(31_000);
     for (let i = 0; i < 2; i++) {
       builder.near(cell, null, () => []);
       // All of them beside the superstructures of 2077 (P3b), less the few air conditioners and dishes they push out (boxes here, without the props' models).
-      const more = cell.near!.getTotalVertices() - off.cell.near!.getTotalVertices() - swapped("full", cell.frames) - lines.vertexCount;
+      const more = cell.near!.getTotalVertices() - off.cell.near!.getTotalVertices() - swapped("full", cell.frames) - lines.vertexCount - lanterns;
       expect(more).toBeLessThan(own);
       expect(more).toBeGreaterThan(own - 1000);
       expect(cell.fronts).toBe(fronts);

@@ -1,6 +1,6 @@
 import { MEMORIAL_CLEAR, WORLD_SCENERY, groundY, surfaceY, worldSceneryId } from "@seki/sim";
 import { describe, expect, it } from "vitest";
-import { patrolWorldOf } from "../src/renderer/drones/patrol-world";
+import { lineBoxes, patrolWorldOf } from "../src/renderer/drones/patrol-world";
 import { type Span, cablePoint, findSpans, spanCables } from "../src/renderer/mapcity/canyon-plan";
 import { planCanyonSigns, spanCurtain } from "../src/renderer/mapcity/canyon-signs";
 import { CURTAIN_ROWS, NEON_CURTAIN, ROD_COLORS, ROD_SEED, curtainPoint, curtainSpans, neonCurtain, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
@@ -500,7 +500,9 @@ describe("the curtains of neon of the full look (G-2086)", () => {
   it("are in the low patrols' air as they are drawn: the box from the first rod to the last, down to the lowest", () => {
     const near = WORLD_SCENERY.map((s, i) => ({ s, i })).filter(({ s }) => s.view.kind === "building" && Math.hypot(s.at.x - 320, s.at.z + 82) < 60);
     const air = (facades: boolean) => patrolWorldOf(near.map(({ s }) => s), [[{ x: 280, z: -82 }, { x: 360, z: -84 }]], groundY, () => false, surfaceY, (i) => worldSceneryId(near[i]!.i), facades).air.prisms;
-    const [today, full] = [air(false), air(true)];
+    // Without the boxes of the fixed lantern cables (P3b-3), which have a test of their own (`lantern-look.test.ts`).
+    const lines = new Set(lineBoxes(() => true).map((p) => JSON.stringify(p)));
+    const [today, full] = [air(false), air(true).filter((p) => !lines.has(JSON.stringify(p)))];
     const flat = (p: (typeof today)[number]) => JSON.stringify([p.ring.map((q) => [q.x.toFixed(3), q.z.toFixed(3)]), p.bottom.toFixed(3), p.top.toFixed(3)]);
     const fresh = full.filter((p) => !new Set(today.map(flat)).has(flat(p)));
     expect(fresh.length).toBeGreaterThan(2);
@@ -510,7 +512,7 @@ describe("the curtains of neon of the full look (G-2086)", () => {
     }
     // Over the street as it is drawn: a metre and a half higher, their lowest ends come up with it.
     const east = WORLD_SCENERY.map((s, i) => ({ s, i })).filter(({ s }) => s.view.kind === "building" && Math.hypot(s.at.x - 378, s.at.z + 97) < 60);
-    const over = (rise: number) => patrolWorldOf(east.map(({ s }) => s), [[{ x: 360, z: -90 }, { x: 410, z: -98 }]], groundY, () => false, (x, z) => surfaceY(x, z) + rise, (i) => worldSceneryId(east[i]!.i), true).air.prisms;
+    const over = (rise: number) => patrolWorldOf(east.map(({ s }) => s), [[{ x: 360, z: -90 }, { x: 410, z: -98 }]], groundY, () => false, (x, z) => surfaceY(x, z) + rise, (i) => worldSceneryId(east[i]!.i), true).air.prisms.filter((p) => !lines.has(JSON.stringify(p)));
     const at = (p: (typeof today)[number]) => [p.ring.reduce((sum, q) => sum + q.x / p.ring.length, 0), p.ring.reduce((sum, q) => sum + q.z / p.ring.length, 0)] as const;
     const rowOf = (ps: ReturnType<typeof over>) => ps.filter((p) => p.top - p.bottom > 1 && p.top - p.bottom < 7 && Math.hypot(at(p)[0] - CURTAIN_ROWS[0]!.at.x, at(p)[1] - CURTAIN_ROWS[0]!.at.z) < 3);
     const [low, high] = [rowOf(over(0)), rowOf(over(1.5))];
