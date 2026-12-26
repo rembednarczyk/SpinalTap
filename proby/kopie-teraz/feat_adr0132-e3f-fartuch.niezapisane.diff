@@ -1,7 +1,16 @@
 diff --git a/packages/engine/src/renderer/sheet-chains.ts b/packages/engine/src/renderer/sheet-chains.ts
-index 9a67cf28b..a14db9be3 100644
+index 9a67cf28b..49033ff8c 100644
 --- a/packages/engine/src/renderer/sheet-chains.ts
 +++ b/packages/engine/src/renderer/sheet-chains.ts
+@@ -8,7 +8,7 @@ const FADE = 0.35;
+ /** A camera this many times the reach away stills the sheet again: at the very edge it would come and go. */
+ const LEAVE = 1.15;
+ /** The share of the figure's own turn the sheet stays behind. With twice as much a turn on the spot shook it by 10 cm in a picture, no nearer to the simulated cloth. */
+-const TURN_LAG = 0.2;
++const TURN_LAG = 0.1;
+ /** A turn (radians) or a way of a belt's or a hem's point (m) in one picture that is a cut, not a movement: the sheet starts anew. */
+ const CUT_TURN = 0.7;
+ const CUT_WAY = 0.35;
 @@ -218,7 +218,7 @@ export class SheetChains {
    private advance(dt: number, lag: number): void {
      const m = this.toModel.m;
@@ -56,10 +65,10 @@ index 39c963220..78146e47b 100644
  const rowsOf =
    <T>(ok: (x: unknown) => x is T, count: number) =>
 diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
-index d36d4edc7..51f0f1ec1 100644
+index d36d4edc7..0015a3095 100644
 --- a/packages/engine/src/renderer/sheet-legs.ts
 +++ b/packages/engine/src/renderer/sheet-legs.ts
-@@ -1,22 +1,26 @@
+@@ -1,22 +1,28 @@
 -import type { SheetSpec } from "./sheet-file";
 +import { HELD, type SheetSpec } from "./sheet-file";
  
@@ -67,8 +76,10 @@ index d36d4edc7..51f0f1ec1 100644
  type Bones = Float64Array;
  
 +/** Air between a leg and the cloth it comes at (m), and the share of their way towards each other it takes up right at the leg in a sixtieth of a second. */
-+const AIR = 0.06;
++const AIR = 0.08;
 +const CUSHION = 0.4;
++/** How much of that is not the cloth's own speed after it: with none it flew on before the leg, with all of it it trailed 2 cm behind the simulated cloth. */
++const SOAK = 0.5;
 +
  /**
 - * The legs a loose sheet lies on (ADR-0132 E3f): a cone about each thigh and shin, as thick as the trousers there, and thinner over the bone when it is bent.
@@ -90,7 +101,7 @@ index d36d4edc7..51f0f1ec1 100644
  
    /** `numbers`: of each leg's own bone in `Bones`, and of the one it hangs on. */
    constructor(
-@@ -31,44 +35,43 @@ export class SheetLegs {
+@@ -31,44 +37,43 @@ export class SheetLegs {
      this.thick = new Float64Array(this.count * 2);
    }
  
@@ -155,7 +166,7 @@ index d36d4edc7..51f0f1ec1 100644
      const d2 = ox * ox + oy * oy + oz * oz;
      if (d2 >= reach * reach || d2 < 1e-12) return false;
      const by = reach / Math.sqrt(d2) - 1;
-@@ -78,22 +81,51 @@ export class SheetLegs {
+@@ -78,22 +83,52 @@ export class SheetLegs {
      return true;
    }
  
@@ -190,9 +201,10 @@ index d36d4edc7..51f0f1ec1 100644
 +    const near = ((WENT[0]! - x + before[i]!) * ox + (WENT[1]! - y + before[i + 1]!) * oy + (WENT[2]! - z + before[i + 2]!) * oz) / far;
 +    if (near <= 0) return;
 +    const by = (near * CUSHION * share * (1 - gap / AIR)) / far;
-+    points[i]! += ox * by;
-+    points[i + 1]! += oy * by;
-+    points[i + 2]! += oz * by;
++    for (let k = 0; k < 3; k++) {
++      points[i + k]! += this.off[k]! * by;
++      before[i + k]! += this.off[k]! * by * SOAK;
++    }
 +  }
 +
    /**
@@ -216,29 +228,39 @@ index d36d4edc7..51f0f1ec1 100644
      const off = (sx * ox + sy * oy + sz * oz) / (press * press);
      const [tx, ty, tz] = [sx - ox * off, sy - oy * off, sz - oz * off];
      const share = Math.min(1, (this.spec.grip * press) / (Math.hypot(tx, ty, tz) || 1));
-@@ -102,3 +134,5 @@ export class SheetLegs {
+@@ -102,3 +137,5 @@ export class SheetLegs {
      out[2] = oz - tz * share;
    }
  }
 +
 +const WENT = new Float64Array(3);
 diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
-index 3cd907e31..35a090eb4 100644
+index 3cd907e31..94e2a57b7 100644
 --- a/packages/engine/src/renderer/sheet-net.ts
 +++ b/packages/engine/src/renderer/sheet-net.ts
-@@ -13,7 +13,7 @@ const STEP = 1 / 60;
+@@ -13,25 +13,19 @@ const STEP = 1 / 60;
  /** Steps a picture at most: after a longer stop the sheet goes on from there. */
  const STEPS = 6;
  /** Passes over the threads and the legs in a step. */
 -const PASSES = 4;
 +const PASSES = 2;
  /** How near a point of a chain comes to the one two below it, a share of their distance at rest: over a lap the cloth folds at the belt. */
- const DOWN = 0.4;
+-const DOWN = 0.4;
++const DOWN = 0.6;
  /** How near two points of a chain come, a share of the thread between them: what is over lies in a crease. */
-@@ -28,10 +28,6 @@ const DRAG = 6.3;
+ const CREASED = 0.4;
+ /**
+  * How much of a thread's shortening is given back in a pass of a step of `STEP`: cloth is a little stiff. With none a slack sheet has many places to rest in,
+  * and a tenth of a millimetre in the legs' way decided between two of them 20 mm apart.
+  */
+-const SOFT = 0.05;
++const SOFT = 0.08;
+ /** Speed lost in a second (1/s, exponential): the air and the cloth's own friction. */
+-const DRAG = 6.3;
++const DRAG = 7;
  const GRAVITY = 9.81;
- /** How much of the push of a leg is not the cloth's own speed after it: with none a running thigh threw the sheet up before it. */
- const SOAK = 0.6;
+-/** How much of the push of a leg is not the cloth's own speed after it: with none a running thigh threw the sheet up before it. */
+-const SOAK = 0.6;
 -/** The share of its way sideways to the still sheet's place that the cloth goes in a step of `STEP`, and how much of it one thigh raised square to the hips takes off: little on a step. */
 -const SPREAD = 0.35;
 -const LAP = 0.85;
@@ -246,7 +268,7 @@ index 3cd907e31..35a090eb4 100644
  
  /** How many steps a picture of `dt` seconds takes. */
  export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.ceil(dt / STEP - 1e-6)));
-@@ -178,17 +174,18 @@ export class SheetNet {
+@@ -178,17 +172,18 @@ export class SheetNet {
    }
  
    /**
@@ -268,7 +290,7 @@ index 3cd907e31..35a090eb4 100644
        if (behind > 0) this.lag(turn, behind / steps);
        const keep = (Math.exp(-DRAG * h) * h) / this.took;
        this.took = h;
-@@ -198,10 +195,10 @@ export class SheetNet {
+@@ -198,10 +193,10 @@ export class SheetNet {
          points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
          before[i] = x;
        }
@@ -281,7 +303,7 @@ index 3cd907e31..35a090eb4 100644
        for (let pass = 0; pass < PASSES; pass++) {
          this.pullAcross(pass % 2 === 0);
          this.pullAlong();
-@@ -262,27 +259,6 @@ export class SheetNet {
+@@ -262,28 +257,7 @@ export class SheetNet {
        }
    }
  
@@ -306,22 +328,90 @@ index 3cd907e31..35a090eb4 100644
 -    }
 -  }
 -
-   /** Puts the sheet, asked in its spots, out of a leg, which carries what lies on it. */
+-  /** Puts the sheet, asked in its spots, out of a leg, which carries what lies on it. */
++  /** Puts the sheet, asked in its spots, out of a leg, which carries what lies on it. The push gives the cloth no speed of its own: a running thigh threw it up before it. */
    private clear(l: number): void {
      const { points, before, legs } = this;
+     const { spots, off } = this.skin;
+@@ -304,7 +278,7 @@ export class SheetNet {
+         for (let n = 0; n < 3; n++) {
+           const way = OUT[n]! * shares[k]! * pull;
+           points[own[k]! + n]! += way;
+-          before[own[k]! + n]! += way * SOAK;
++          before[own[k]! + n]! += way;
+         }
+     }
+   }
 diff --git a/packages/engine/src/renderer/sheet-skin.ts b/packages/engine/src/renderer/sheet-skin.ts
-index bbe1dc1dc..993ba7dba 100644
+index bbe1dc1dc..c101e2f65 100644
 --- a/packages/engine/src/renderer/sheet-skin.ts
 +++ b/packages/engine/src/renderer/sheet-skin.ts
-@@ -59,7 +59,7 @@ export class SheetSkin {
+@@ -34,6 +34,12 @@ interface Part {
+ 
+ type Three = readonly [number, number, number];
+ 
++/** A line of spots down the sheet: the share of each chain in it, and where it is at rest in each row. */
++interface Column {
++  readonly shares: readonly number[];
++  readonly at: (r: number) => Three;
++}
++
+ export class SheetSkin {
+   /** `FRAME` numbers a point, those of the joints written by `lay`. */
+   readonly frames: Float64Array;
+@@ -59,7 +65,7 @@ export class SheetSkin {
      });
      const made = this.columns(spec).flatMap(({ shares, at }) => {
        const out: { spot: Spot; parts: Part[] }[] = [];
 -      for (let r = HELD; r < this.rows; r++) out.push(this.spot(shares, r, at));
-+      for (let r = HELD; r <= this.rows - 1; r += HALF) out.push(this.spot(shares, r, at));
++      for (let r = HELD; r <= this.rows - 1; r += 0.5) out.push(this.spot(shares, r, at));
        return out;
      });
      this.spots = made.map((m) => m.spot);
+@@ -67,19 +73,20 @@ export class SheetSkin {
+     this.off = new Float64Array(made.length * 3);
+   }
+ 
+-  /** The columns of spots: every chain, and the middle between two. */
+-  private columns(spec: Pick<SheetSpec, "rest" | "bulge">): { shares: readonly number[]; at: (r: number) => Three }[] {
+-    const { rest, bulge } = spec;
++  /** The columns of spots: every chain, the middle between two, and the quarters, where a sheet that folds over the edge of a thigh would touch it unasked. */
++  private columns({ rest, bulge }: Pick<SheetSpec, "rest" | "bulge">): Column[] {
+     const only = (own: (c: number) => number): number[] => rest.map((_, c) => own(c));
+-    const chains = rest.map((chain, c) => {
++    const chains = rest.map((chain, c): Column => {
+       const inner = c > 0 && c + 1 < rest.length;
+-      return { shares: only((k) => (inner ? (k === c ? MIDDLE : Math.abs(k - c) === 1 ? (1 - MIDDLE) / 2 : 0) : k === c ? 1 : 0)), at: (r: number): Three => chain[r]! };
++      return { shares: only((k) => (inner ? (k === c ? MIDDLE : Math.abs(k - c) === 1 ? (1 - MIDDLE) / 2 : 0) : k === c ? 1 : 0)), at: (r) => chain[r]! };
++    });
++    /** Half way between two columns, `out` of the bulge before the line. */
++    const between = (a: Column, b: Column, c: number, out: number): Column => ({
++      shares: a.shares.map((v, k) => (v + b.shares[k]!) / 2),
++      at: (r) => [0, 1, 2].map((k) => (a.at(r)[k]! + b.at(r)[k]!) / 2 + bulge[c]![r]![k]! * out) as unknown as Three,
+     });
+-    const between = bulge.map((out, c) => ({
+-      shares: only((k) => (k === c || k === c + 1 ? 0.5 : 0)),
+-      at: (r: number): Three => [0, 1, 2].map((k) => (rest[c]![r]![k]! + rest[c + 1]![r]![k]!) / 2 + out[r]![k]!) as unknown as Three,
+-    }));
+-    return [...chains, ...between];
++    const middles = bulge.map((_, c) => ({ ...between(chains[c]!, chains[c + 1]!, c, 1), shares: only((k) => (k === c || k === c + 1 ? 0.5 : 0)) }));
++    return [...chains, ...middles.flatMap((m, c) => [between(chains[c]!, m, c, 0.25), m, between(m, chains[c + 1]!, c, 0.25)])];
+   }
+ 
+   private spot(shares: readonly number[], r: number, at: (r: number) => Three): { spot: Spot; parts: Part[] } {
+diff --git a/packages/engine/test/sheet-chains.test.ts b/packages/engine/test/sheet-chains.test.ts
+index 7657a1e13..5ffe6b811 100644
+--- a/packages/engine/test/sheet-chains.test.ts
++++ b/packages/engine/test/sheet-chains.test.ts
+@@ -357,7 +357,7 @@ describe("SheetNet", () => {
+     for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[12 + c * 6 + k] = put[c * 18 + k]!;
+     way.start();
+     net.settle(put);
+-    net.advance(1 / 60, way, put, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
++    net.advance(1 / 60, way, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
+     const [p, q] = [a, b].map((r) => new Vector3(...net.points.subarray((6 + r) * 3, (6 + r) * 3 + 3)));
+     const [u, v] = [a, b].map((r) => new Vector3(...SHEET.rest[1]![r]!));
+     return Vector3.Distance(p!, q!) / Vector3.Distance(u!, v!);
 diff --git a/packages/engine/test/sheet-figure.ts b/packages/engine/test/sheet-figure.ts
 index 240ccff42..45cda88c9 100644
 --- a/packages/engine/test/sheet-figure.ts
@@ -345,3 +435,61 @@ index 240ccff42..45cda88c9 100644
    ];
  });
  
+diff --git a/packages/engine/test/sheet-parts.test.ts b/packages/engine/test/sheet-parts.test.ts
+index 7e71ce782..95030d639 100644
+--- a/packages/engine/test/sheet-parts.test.ts
++++ b/packages/engine/test/sheet-parts.test.ts
+@@ -16,25 +16,33 @@ const go = (f: SheetFigure, pictures: number, each: (picture: number) => void =
+ };
+ 
+ describe("the parts of a sheet on chains", () => {
+-  it("lies on a thigh as thin as it is over its bone when bent (G-2105)", () => {
+-    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.08], over: "hips", bent: [0.06, 0.07] } as const;
+-    /** Metres from the bone to a sheet that lies on a thigh raised by `angle`, near its upper and its lower end. */
++  it("lies on a thigh as it is when bent, flatter at the front and off the bone (G-2105)", () => {
++    const bent = { from: [0.03, 0, 0.05], to: [0.01, -0.4, 0.02], radius: [0.12, 0.07] } as const;
++    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.08], over: "hips", bent } as const;
++    /** Metres before the bone, in its own frame, to a sheet that lies on a thigh raised by `angle`, straight before the cone's upper and its lower end; and of the cone's middle to the side. */
+     const near = (angle: number): number[] => {
+       const legs = new SheetLegs({ legs: [leg], room: 0, grip: 0 }, [[1, 0]], 2);
+       const [c, s] = [Math.cos(angle), Math.sin(angle)];
+       legs.bones.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, c, s, 0, -s, c, 0, 0, 0]);
+       legs.place();
+-      return [0, 1].map((t) => {
+-        const out = new Float64Array(3);
+-        expect(legs.pushOut(0, 0.03, -0.4 * t * c, -0.4 * t * s, out)).toBe(true);
+-        return Math.round((0.03 + out[0]!) * 1e4) / 1e4;
++      const out = new Float64Array(3);
++      /** The way out for a place in the bone's frame, in that frame. */
++      const ask = (x: number, y: number, z: number): number[] => {
++        expect(legs.pushOut(0, x, y * c - z * s, y * s + z * c, out)).toBe(true);
++        return [out[0]!, out[1]! * c + out[2]! * s, out[2]! * c - out[1]! * s];
++      };
++      const front = [0, -0.4].map((y) => {
++        // Down the slope of the cone the way out leads a little along the bone, so it is asked close to the surface.
++        const z = [0, 1, 2, 3, 4].reduce((at) => at + ask(0, y, at)[2]! * 0.999, -0.03);
++        return Math.round(-z * 1e3) / 1e3;
+       });
++      return front;
+     };
+     expect(near(0)).toEqual([0.1, 0.08]);
+-    expect(near(Math.PI / 3)).toEqual([0.08, 0.075]);
+-    expect(near(Math.PI / 2)).toEqual([0.06, 0.07]);
+-    // Drawn up to the chest it gets no thinner.
+-    expect(near(2)).toEqual([0.06, 0.07]);
++    expect(near(Math.PI / 2)).toEqual([0.066, 0.049]);
++    // Half of either in between, and drawn up to the chest it gets no flatter.
++    expect(near(Math.PI / 3)).toEqual([0.084, 0.065]);
++    expect(near(2)).toEqual([0.066, 0.049]);
+   });
+ 
+   it("takes the bones between two pictures along the curve they are on, not straight", () => {
+@@ -64,7 +72,7 @@ describe("the parts of a sheet on chains", () => {
+       net.settle(put);
+       const width = (): number => net.points[5 * 3]! - net.points[17 * 3]!;
+       const was = width();
+-      net.advance(dt, way, put, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
++      net.advance(dt, way, [0, 0, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
+       return width() - was;
+     };
+     const share = wider(1 / 600) / wider(1 / 60);

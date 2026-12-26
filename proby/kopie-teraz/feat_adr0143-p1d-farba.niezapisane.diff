@@ -65,7 +65,7 @@ index 7b00b42d5..ae4b4ada7 100644
    gl_FragColor = vec4(color, texel.a);
  ${INK_MARK_GLSL}#else
 diff --git a/packages/engine/src/npr/wall-paint.ts b/packages/engine/src/npr/wall-paint.ts
-index 11755c67c..e16122c36 100644
+index 11755c67c..41eac5018 100644
 --- a/packages/engine/src/npr/wall-paint.ts
 +++ b/packages/engine/src/npr/wall-paint.ts
 @@ -42,11 +42,17 @@ export const WALL_PAINT = {
@@ -83,32 +83,36 @@ index 11755c67c..e16122c36 100644
 +  /** A trim (the frame of a window, a cornice) is of stucco: no strokes, this much of the patches and the streaks, and what gives their light back. */
 +  trim: { patch: 0.4, streak: 0.66, even: 1.05 },
 +  /** A roof has no light on it whose edge would show the brush: soft patches in its shade, metres of a tile of them and how deep; the haze before a far house takes them too, by \`haze\`. */
-+  roof: { size: 24, deep: 1.5, day: 0.4, haze: 0.9 },
++  roof: { size: 24, deep: 1.8, day: 0.4, haze: 1.6 },
    /** Metres of a tile of the broad strokes and of the fine ones, and how far each moves the edge of a light: ±0.21 and ±0.08. */
    brush: { size: [3.1, 0.83], reach: [0.42, 0.16], share: 0.8 },
    /** The light that falls off up a wall comes in steps so high (m), and the brush moves their edges by so many metres per unit of its reach. */
-@@ -125,6 +131,8 @@ float coatLight = 1.0;
+@@ -125,6 +131,10 @@ float coatLight = 1.0;
  float brushBody = 1.0;
  float brushLight = 1.0;
  vec3 ownHue = vec3(1.0);
 +/** The haze before a house in the patches of its paint: far off nothing else is left of them. */
 +float hazeWash = 1.0;
++/** 1 on a trim: the light on it is as it falls, no brush has moved its edge. */
++float stucco = 0.0;
  
  /** How coarse a pattern is read whose cell is so many metres, with px of them to a pixel. */
  float farSoft(float cell, float px) {
-@@ -148,19 +156,29 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
+@@ -148,19 +158,30 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
    // Behind a board the wall is plain. A trim has no storey: no board hangs by its foot.
    float storey = mod(floor(meta.x + 0.0005), 128.0) / 10.0;
    float open = storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.edge)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
+-  brushEdge = (broad.g - 0.5) * ${f(W.brush.reach[0])} + fine * ${f(W.brush.reach[1])};
+-  float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, open);
+-  float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), open);
 +  // The patches end softly there, and only where there is a shop to have a board.
 +  float code = mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0);
 +  float calm = code < 7.5 || storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.calm)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
 +  float trim = 1.0 - step(0.5, code);
++  stucco = trim;
 +  patch1 = mix(0.5, patch1, calm * mix(1.0, ${f(W.trim.patch)}, trim));
 +  hazeWash = 1.0 + ${f(W.roof.haze)} * (patch1 - 0.5);
-   brushEdge = (broad.g - 0.5) * ${f(W.brush.reach[0])} + fine * ${f(W.brush.reach[1])};
--  float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, open);
--  float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), open);
++  brushEdge = ((broad.g - 0.5) * ${f(W.brush.reach[0])} + fine * ${f(W.brush.reach[1])}) * (1.0 - trim);
 +  float laidOn = open * (1.0 - trim);
 +  float dab = mix(1.0, 1.0 + ${f(W.dab.broad)} * (broad.g - 0.5) + ${f(W.dab.fine)} * fine, laidOn);
 +  float body = mix(1.0, ${f(W.shade.body.even)} * (${f(W.shade.body.from)} + ${f(W.shade.body.more)} * broad.b), laidOn);
@@ -131,7 +135,7 @@ index 11755c67c..e16122c36 100644
    return albedo * k;
  }
  
-@@ -171,9 +189,19 @@ vec3 wallShade(vec3 color) {
+@@ -171,13 +192,24 @@ vec3 wallShade(vec3 color) {
    // By the light on it, not by its paint, or the lift would take the paint away.
    float bare = max(l / coatLight, 0.001);
    float lift = max(1.0 - bare * ${f(Number((1 / W.shade.floor[1]).toFixed(4)))}, 0.0);
@@ -152,7 +156,12 @@ index 11755c67c..e16122c36 100644
  }
  
  /** The place on a wall whose light a point has: the light falling off up it comes in steps with a ragged edge. */
-@@ -201,6 +229,7 @@ export const WALL_SUN_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE)
+ vec2 brushedAt(vec2 q) {
++  if (stucco > 0.5) return q;
+   return vec2(q.x + brushEdge * ${f(W.light.along)}, (floor(q.y / ${f(W.light.step)} + brushEdge * ${f(W.light.up)}) + 0.5) * ${f(W.light.step)});
+ }
+ #endif
+@@ -201,6 +233,7 @@ export const WALL_SUN_GLSL = /* glsl */ `#if defined(PAINTED) && defined(FACADE)
  /** After the light of the lamps and of the shop fronts, before the haze: the shade of a wall, not of its panes nor of a roof. */
  export const WALL_SHADE_GLSL = /* glsl */ `#ifdef PAINTED
    if (abs(n.y) < 0.5) color = mix(wallShade(color), color, glass.a);
