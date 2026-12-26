@@ -10,7 +10,7 @@ const METHODS = {
 
 /** Everything handed to the renderer, call by call with its arguments as text, in order (ADR-0144). */
 export const renderCalls = (): RenderPort & { take(): string[] } => {
-  let calls: string[] = [];
+  const calls: string[] = [];
   const record = (name: string) => (...args: unknown[]) => void calls.push(`${name} ${JSON.stringify(args)}`);
   const port = Object.fromEntries(Object.keys(METHODS).map((name) => [name, record(name)])) as unknown as Drawn;
   return { ...port, take: () => calls.splice(0) };
