@@ -102,7 +102,7 @@ const play = new ArenaPlay(
     async open(id, hour, seed) {
       start(id, hour, seed);
       await untilQuiet(
-        () => fetches() > 0 || stage.scene.isLoading || renderer.stats.modelsLoading > 0,
+        () => fetches() > 0 || stage.scene.isLoading || renderer.stats.modelsLoading + renderer.stats.garmentsLoading > 0,
         () => (renderer.frame(0), nextFrame()),
       );
       return run.length;
