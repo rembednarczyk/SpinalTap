@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 279fe0a0c..dd6aa22a5 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -173,7 +173,7 @@ const SETTLES = 3;
+ /** How fast an arm goes over into hanging and out of it (per second): a swing's or a clip's arm may be up within a frame. */
+ const HUNG = 4;
+ /** How fast the flare taken out of its forearm follows a clip's (radians a second). */
+-const FLARE = 2;
++const FLARE = 1000;
+ 
+ /** Radians a second: an arm opens as it must and closes slowly, or a hand would dart round the thigh at each step. */
+ const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];

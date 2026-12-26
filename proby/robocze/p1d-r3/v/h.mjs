@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 export const S = '/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm';
 const { serwer, KADRY } = await import(S + '/lib.mjs');
 export { KADRY };
-export const PO = '/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/dist', PRZED = S + '/wspolne/f2a2439/dist';
+export const PO = '/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/dist2', PRZED = S + '/wspolne/f2a2439/dist';
 const HOOK = () => {
   const P = WebGL2RenderingContext.prototype, G = (globalThis.__g = { paint: new Set(), cur: null, want: 0, out: [], src: [], time: false, times: [], draws: 0, fs: 0, tex: new Map() });
   const wrap = (n, f) => { const o = P[n]; P[n] = function (...a) { return f.call(this, o, a); }; };

@@ -4,7 +4,7 @@ Mrok (P1b) jest już na main, gałąź ma go w sobie.
 
 ## Co widać
 - **Okna nadbudów (G-2089):** szyba jest cofnięta o 16 cm. Widać liliową opaskę z kreską, jasny parapet, ościeże, ramę, szprosy z grubością i pokój za szybą. Wszystkie szyby jednej sali pokazują tę samą salę: lampy i ludzie są w tym samym miejscu za każdą z nich, a w galerii r1156579 za środkiem każdego łuku wisi lampa.
-- **Oranżeria:** jedna sala za pięcioma rzędami szyb. Donica stoi przy tylnej ścianie, dwie osoby stoją osobno i liście ich nie zasłaniają. Trzy lampy widać w całości z ulicy, z 9 m, z 12 m i z dachu za szczytem. Szczyt jest łukiem z wachlarzem szprosów i świeci cały na złoto. Balustrada jest prawie czarna, z prętem co 0,24 m. Na dachu złote sterczyny. Dniem lampy są zgaszone.
+- **Oranżeria:** jedna sala za pięcioma rzędami szyb. Donica stoi przy tylnej ścianie, dwie osoby stoją osobno i liście ich nie zasłaniają. Trzy lampy widać w całości z ulicy, z 9 m, z 12 m i z dachu za szczytem. Przez sam szczyt widać je za łukiem wachlarza, który częściowo na nie zachodzi. Szczyt jest łukiem z wachlarzem szprosów i świeci cały na złoto. Balustrada jest prawie czarna, z prętem co 0,24 m. Na dachu złote sterczyny. Dniem lampy są zgaszone.
 - **Mury:** granat, śliwka, zgaszona zieleń i rdza z karty wizji, własna siła światła nadbudów w nocy. Gzymsy i opaski są chłodno liliowe, nocą dwa razy jaśniejsze od muru (zmierzone 2,07), dniem spokojniejsze. Rdza zbiorników jest mniej nasycona. Mroku dla reszty miasta to nie zmienia.
 - **Wodociąg i Jarzmo:** po dwa świecące wizjery w zbiorniku i trzy zapalone okna w wiszącym domu.
 - **Neon Koi:** zewnętrzne łuki mają opaskę, a światło sali wchodzi na całą grubość muru. Wcześniej było tam czarno. Lampy w sali wiszą w całości.

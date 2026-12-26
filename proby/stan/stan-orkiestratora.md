@@ -12,6 +12,6 @@ Historia: stan-orkiestratora-dziennik.md (tylko grep). Kopia obu plików: gałą
   - Fartuch E3f część 3: wtflj8apt, wf_da3d88e5-3d2, worktree gen-fartuch (od 03:03).
 - Następne: P1d-2 po farbie → nogi po rękach → P1c → P3a-3 (ze zdobieniami) → P2.
 - Przepadło: arkusze ocen, tablica /root/.claude/tablica (odtworzy `pnpm board plan`), Mixamo FBX (źródła; w razie potrzeby z Dysku, folder w docs/animacje-mixamo.md, do /root/mixamo), zdjęcia S/pm.
-- Kopia: `bash $S/kopie.sh` co rundę. Wyzwalacz trig_01LECn32iCZqvGJeSxJTQQZZ co ok. 1 h.
+- Kopia: pętla `$S/kopie-petla.sh` co 10 min (od 26.12 08:20, PID w kopie-petla.pid, log kopie-petla.log); co rundę sprawdź, że żyje, po wymianie kontenera uruchom od nowa (setsid nohup). Zawiera gałęzie (bundle), niezapisane zmiany, nowe pliki (*.nowe-pliki, końcówka .txt), skrypty robocze (proby/robocze). Odtworzenie sprawdzone 26.12 dla 4 gałęzi. Wyzwalacz trig_01LECn32iCZqvGJeSxJTQQZZ co ok. 1 h.
 - Szkic „mrok 1” odzyskany od użytkownika 25.12: S/wizja/shots/mrok/, kopia na gałęzi kopii; wzór P1d-2 w brief-0143-p1d.md (dopisek).
 - Mori odtworzony 25.12 z main (head.py --hair A + garmentbuild koszula,spodnie,fartuch lancuszki-rzad; wymaga pip scipy): kopia proby/gen22/mori/. Seki po zmianach: gen22/stroj/talia-3/.

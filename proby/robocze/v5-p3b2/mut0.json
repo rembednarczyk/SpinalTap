@@ -1,0 +1,110 @@
+{
+ "opis": "v5",
+ "testy": [
+  "packages/engine/test/superstructure-panes.test.ts",
+  "packages/engine/test/superstructure-measures.test.ts",
+  "packages/engine/test/superstructure-light.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "sala 1.6",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "hung: 1.65,",
+   "zamiana": "hung: 1.45,",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "sala 1.68",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "hung: 1.65,",
+   "zamiana": "hung: 1.75,",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa wys 2.15",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "globes: [2.3, 0.19, 2.3, 0.2]",
+   "zamiana": "globes: [2.3, 0.19, 2.1, 0.2]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa wys 2.45",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "globes: [2.3, 0.19, 2.3, 0.2]",
+   "zamiana": "globes: [2.3, 0.19, 2.5, 0.2]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa gleb 0.35",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "globes: [2.3, 0.19, 2.3, 0.2]",
+   "zamiana": "globes: [2.3, 0.19, 2.3, 0.35]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampy przesuniete",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "fract(g.x / pitch + 0.25)",
+   "zamiana": "fract(g.x / pitch + 0.75)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "lampa mimo sciany",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "if (lz < hit.x && lz >= z0) {",
+   "zamiana": "if (lz >= z0) {",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "blizsza osoba z gornej szyby",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "z0 > ${f(L.rows[0])} ? vec2(0.0) : gardener",
+   "zamiana": "z0 > 99.0 ? vec2(0.0) : gardener",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzien i noc liliowego zamienione",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "mix(${f(L.noon[1])}, 1.0, night)) *",
+   "zamiana": "mix(1.0, ${f(L.noon[1])}, night)) *",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska 1.6",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "band: [0.1, 0.16, 1.8, 2.45]",
+   "zamiana": "band: [0.1, 0.16, 1.6, 2.45]",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
