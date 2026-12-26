@@ -628,8 +628,8 @@
     {
       "nazwa": "płachta bez nóg przyjęta",
       "plik": "packages/engine/src/renderer/sheet-file.ts",
-      "tekst": "    s.legs.length > 0 &&\n",
-      "zamiana": "",
+      "tekst": "Array.isArray(v) && v.length > 0 && v.every(ok)",
+      "zamiana": "Array.isArray(v) && v.every(ok)",
       "oczekiwanie": "pada"
     },
     {
