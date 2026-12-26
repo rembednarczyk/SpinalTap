@@ -1,0 +1,161 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/mut6.json",
+ "ref": "HEAD",
+ "sha": "62bcc5ba3d9cfcf7af1ecc4360c1ec3e52734382",
+ "baseline": {
+  "files": 1,
+  "tests": 40,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "p3b2 reveal ×0,5",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) sits in its wall: the reveal shows on the side the eye is off to, the lintel darker than the sill: AssertionError: expected 0.06686499999999998 to be greater than 0.11595066039519923"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "ffc039915bf7ae9c"
+  },
+  {
+   "name": "p3b2 reveal ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) moves the back wall against its frame as a facade's window does, when the eye steps half a metre aside: AssertionError: 2: 0.044 for 0.19210217267423585: expected 0.22904478063668013 to be greater than 0.93"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "40c6a76d673d335f"
+  },
+  {
+   "name": "p3b2 frame ×0,5",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 95 cm on pickets 24 cm apart: AssertionError: expected 0.8422962344004907 to be less than 0.52371207"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "c778fb42b4f3eec0"
+  },
+  {
+   "name": "p3b2 frame ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) moves the back wall against its frame as a facade's window does, when the eye steps half a metre aside: AssertionError: 0: 0.016 for 0.22116141294540445: expected 0.07234535078662088 to be greater than 0.93"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "43df6cb7df3497f1"
+  },
+  {
+   "name": "p3b2 bar ×0,5",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 95 cm on pickets 24 cm apart: AssertionError: expected 0.8841765 to be less than 0.279313104"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "d24c6ade1a843718"
+  },
+  {
+   "name": "p3b2 bar ×3",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 40,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) has the design's measures: a reveal of 16 cm, a frame of 5, bars 45 mm wide and 6 cm thick, a rail at 95 cm on pickets 24 cm apart: AssertionError: expected 0.04276250000000001 to be greater than 0.558626208"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "key": "4dbb61b210531216"
+  }
+ ],
+ "stopped": null
+}
