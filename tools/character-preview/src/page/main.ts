@@ -3,7 +3,7 @@
  * retarget, clips) with one floor, no simulation and no city. The tool drives it through `window.preview`.
  */
 import { BabylonRenderer, type CharacterModelManifest, type CharacterModelSpec, Stage, figureFacts, figureShape, headAt } from "@seki/engine";
-import { type FilmShot, SEAT, doingAt, seatAt } from "../film-shots.ts";
+import { CALM, type FilmShot, SEAT, doingAt, seatAt } from "../film-shots.ts";
 import { type FigureReport, figureReport } from "../measure/report.ts";
 import { type Actor, type Cell, REPORT_POSES, type Sheet, type Stance } from "../sheets.ts";
 
@@ -94,13 +94,13 @@ const holdFaces = (cell: Pick<Cell, "face" | "who"> | null): void => {
 };
 
 /** Fresh figures in their stance, so a pose never depends on the cell before it. */
-const place = async (who: Cell["who"]): Promise<void> => {
+const place = async (who: Cell["who"], first = 1): Promise<void> => {
   random = SEED;
   holdFaces(null);
   for (const id of ids.values()) renderer.despawn(id, "unloaded");
   ids.clear();
   for (const [actor, stance] of Object.entries(who) as [Actor, Stance][]) {
-    ids.set(actor, ids.size + 1);
+    ids.set(actor, first + ids.size);
     spawn(actor, stance);
   }
   await patiently("modele", () => renderer.stats.modelsLoading === 0);
@@ -203,7 +203,7 @@ const preview = {
       renderer.despawn(BOX, "unloaded");
       const [x, y, z] = seatAt(shot.yaw);
       if (shot.seat) renderer.spawn(BOX, { kind: "block", size: SEAT.size, material: "concrete" }, { position: { x, y, z }, yaw: shot.yaw, pitch: 0, speed: 0 });
-      await place({ [who]: doingAt(shot, -shot.before) });
+      await place({ [who]: doingAt(shot, -shot.before) }, CALM);
       aim(shot.camera);
       walk(shot.before * 30);
       stage.scene.render();

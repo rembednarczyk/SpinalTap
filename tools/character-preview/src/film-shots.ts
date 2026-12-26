@@ -18,6 +18,9 @@ export interface FilmShot {
   readonly seat: boolean;
 }
 
+/** The figure's number in the film: the engine takes the idle from it (`figureSeed`), and by this one he stands upright with his feet together, clear of the box. */
+export const CALM = 7247;
+
 /** The box: its size, and how far behind the place of the figure its middle stands (m). The clip lets his hips down to 0.53 m, 0.30 m behind where he stood. */
 export const SEAT = { size: { x: 0.42, y: 0.53, z: 0.4 }, back: 0.3 } as const;
 
