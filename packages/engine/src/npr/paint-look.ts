@@ -47,13 +47,19 @@ export const PAINT = {
    * From the one brightness to the other the spread counts by the square of what is missing to the second: the eye sees a
    * step by its share of the light, and the dusk's shadows on the ground would melt where the vision's keep their edge.
    */
-  dim: [0.05, 0.2],
+  dim: [0.03, 0.2],
   /**
    * A pixel that differs from both sides of it by this share of the light, from and to, is a line finer than the brush: a
    * cornice's edge, a bar of a window, a rail. The vision draws its lines after the paint; the game's thin ledges are there before it.
    */
   line: [0.12, 0.25],
-} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[]; line: readonly number[] };
+  /**
+   * A line goes on along itself, a speck ends all round: where the least of the four differences, on both its sides, is this share of the
+   * greatest, from and to, it is a crumb of the plaster's grain, and the brush takes it. Low looks at a sector in too few
+   * places to tell the two apart, and keeps both.
+   */
+  speck: [0.88, 0.94],
+} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[]; line: readonly number[]; speck: readonly number[] };
 
 /** 1 for the paint of a cable. */
 export const CABLE_GLSL = /* glsl */ `step(length(vColor.rgb - vec3(${Color3.FromHexString(CABLE.color).asArray().map((x) => x.toFixed(5)).join(", ")})), ${CABLE.near})`;
@@ -167,7 +173,12 @@ ${paintTaps(PAINT.tiers[quality].taps)
   vec4 low = 1.0 - (mine + ${LINE_DARK}) / (min(here, across) + ${LINE_DARK});
   vec4 high = 1.0 - (max(here, across) + ${LINE_DARK}) / (mine + ${LINE_DARK});
   vec4 line = max(low, high);
-  much *= 1.0 - smoothstep(${PAINT.line.map(f).join(", ")}, max(max(line.x, line.y), max(line.z, line.w)));
+  float most = max(max(line.x, line.y), max(line.z, line.w));
+  float kept = smoothstep(${PAINT.line.map(f).join(", ")}, most);
+${quality === "low" ? "" : `  // The way it goes on, taken on both its sides, so that a crumb of two pixels, which has one beside it, is still a crumb.
+  vec4 on = 0.5 * (line + max(1.0 - (mine + ${LINE_DARK}) / (max(here, across) + ${LINE_DARK}), 1.0 - (min(here, across) + ${LINE_DARK}) / (mine + ${LINE_DARK})));
+  kept *= 1.0 - smoothstep(${PAINT.speck.map(f).join(", ")}, min(min(on.x, on.y), min(on.z, on.w)) / max(most, 0.001));
+`}  much *= 1.0 - kept;
   return mix(own, sum / all, much);
 }
 

@@ -101,21 +101,26 @@ describe("the brush", () => {
     // Over the second brightness by the plain difference, under the first by no more than there.
     expect(share(0.25, 0.3)).toBeGreaterThan(0.1);
     expect(share(0.25, 0.4)).toBeLessThan(0.06);
-    expect(share(0.02, 0.7)).toBeGreaterThan(0.1);
+    expect(share(0.012, 0.7)).toBeGreaterThan(0.1);
+    // The first number: a wall in the deepest shade still has its strokes by their share.
+    expect(share(0.035, 0.7)).toBeLessThan(0.1);
   });
 });
 
 describe("a line finer than the brush", () => {
   const wall = 0.4;
-  /** How much of a line a pixel wide is left after the brush, along x or on the slant. */
-  const left = (by: number, { quality = "high", slant = false, wide = 1 }: { quality?: RenderQuality; slant?: boolean; wide?: number } = {}) => {
+  const WAYS = { level: (_x: number, y: number) => y, upright: (x: number) => x, rising: (x: number, y: number) => x - y, falling: (x: number, y: number) => x + y } as const;
+  type Way = keyof typeof WAYS;
+  /** How much of the middle pixel's own colour is left after the brush. */
+  const kept = (own: number, picture: Picture, quality: RenderQuality = "high") => ((paint(picture, { quality }).out[0] as number) - (film(wall)[0] as number)) / ((film(own)[0] as number) - (film(wall)[0] as number));
+  /** The same of a line a pixel wide. */
+  const left = (by: number, { quality = "high", way = "level" }: { quality?: RenderQuality; way?: Way } = {}) => {
     const own = wall * (1 + by);
-    const got = paint((x, y) => ((slant ? x - y : y) >= 0 && (slant ? x - y : y) < wide ? [own, own, own, 1] : [wall, wall, wall, 1]), { quality }).out[0] as number;
-    return (got - (film(wall)[0] as number)) / ((film(own)[0] as number) - (film(wall)[0] as number));
+    return kept(own, (x, y) => (WAYS[way](x, y) === 0 ? [own, own, own, 1] : [wall, wall, wall, 1]), quality);
   };
 
-  it.each(["high", "medium", "low"] as const)("stays on the paint on %s, dark and bright, level and slanting: a cornice's edge, a rail", (quality) => {
-    for (const by of [-0.5, -0.32, 0.5]) for (const slant of [false, true]) expect(left(by, { quality, slant }), `${by} ${slant}`).toBeGreaterThan(0.97);
+  it.each(["high", "medium", "low"] as const)("stays on the paint on %s, dark and bright, level, upright and slanting: a cornice's edge, a rail", (quality) => {
+    for (const by of [-0.5, -0.32, 0.5]) for (const way of Object.keys(WAYS) as Way[]) expect(left(by, { quality, way }), `${by} ${way}`).toBeGreaterThan(0.97);
   });
 
   it("is one from a share of the light on, seen from both sides", () => {
@@ -124,6 +129,27 @@ describe("a line finer than the brush", () => {
     expect(left(-0.17)).toBeGreaterThan(left(-0.1) + 0.15);
     expect(left(-0.17)).toBeLessThan(0.9);
     expect(left(-0.27)).toBeGreaterThan(0.97);
+  });
+
+  it("is no crumb: what ends all round goes into the paint, where the brush looks often enough to tell", () => {
+    for (const quality of ["high", "medium"] as const) for (const by of [-0.6, -0.3, 0.5]) for (const size of [1, 2]) {
+      const own = wall * (1 + by);
+      const crumb: Picture = (x, y) => (x >= 0 && x < size && y >= 0 && y < size ? [own, own, own, 1] : [wall, wall, wall, 1]);
+      expect(kept(own, crumb, quality), `${quality} ${by} ${size}`).toBeLessThan(0.5);
+      // A line may end, and turn a corner: a window's frame has no gaps there.
+      for (const [name, on] of [["end", (x: number, y: number) => y === 0 && x >= 0], ["corner", (x: number, y: number) => (y === 0 && x >= 0) || (x === 0 && y >= 0)]] as const) expect(kept(own, (x, y) => (on(x, y) ? [own, own, own, 1] : [wall, wall, wall, 1]), quality), `${quality} ${by} ${name}`).toBeGreaterThan(0.97);
+    }
+    // By the share of its difference it has to its own sides, from both sides of both numbers.
+    const own = wall * 0.5;
+    const along = (share: number) => {
+      const side = wall - (wall - own) * (1 - share);
+      return kept(own, (x, y) => (x === 0 && y === 0 ? [own, own, own, 1] : Math.abs(y) <= 0.5 * Math.abs(x) ? [side, side, side, 1] : [wall, wall, wall, 1]));
+    };
+    expect(along(0.6)).toBeGreaterThan(0.95);
+    expect(along(0.75)).toBeGreaterThan(0.95);
+    expect(along(0.98)).toBeLessThan(0.35);
+    expect(along(0.87)).toBeGreaterThan(along(0.98) + 0.1);
+    expect(along(0.87)).toBeLessThan(along(0.75) - 0.1);
   });
 
   it("is not the edge of a broad thing, nor the grain of the dark", () => {
@@ -199,7 +225,7 @@ describe("its size and its cost", () => {
   it("holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness", () => {
     expect(PAINT).toEqual({
       sectors: 8, tiers: { high: { taps: 6, radius: 3.4 }, medium: { taps: 4, radius: 2.6 }, low: { taps: 2, radius: 2.6 } },
-      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.05, 0.2], line: [0.12, 0.25],
+      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.03, 0.2], line: [0.12, 0.25], speck: [0.88, 0.94],
     });
   });
 
