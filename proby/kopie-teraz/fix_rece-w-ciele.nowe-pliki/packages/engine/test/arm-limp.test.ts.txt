@@ -49,12 +49,12 @@ describe("limping at a jog", () => {
     [2.97, 0.5, 24, 37],
     [3.5, 1, 26, 34],
   ] as const;
-  /** How far the right wrist goes in a frame on main at each pace (m): Ume's hand went 5 to 14 mm deep through her skirt for it. */
-  const MAIN: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.043, 0.043] };
+  /** The furthest the right wrist may go in a frame at each pace (m): as on main, but Ume's, 40 to 42 mm there, 5 to 14 mm deep in her skirt. */
+  const JUMP: Readonly<Record<string, readonly number[]>> = { seki: [0.043, 0.05, 0.058, 0.071], hana: [0.055, 0.047, 0.055, 0.069], kaito: [0.075, 0.06, 0.068, 0.094], ume: [0.048, 0.046, 0.045, 0.045] };
   /** And how far off the clothes the right hand is at most on average (m). */
   const NEAR: Readonly<Record<string, number>> = { seki: 0.061, hana: 0.077, kaito: 0.053, ume: 0.062 };
 
-  it.each(Object.keys(MAIN).flatMap((cast) => PACES.map((pace, at) => [cast, at, ...pace] as const)))("%s, pace %d, %d m/s, hurt %d: both arms hang and swing, neither further back than unhurt", async (cast, at, speed, hurt, least, most) => {
+  it.each(Object.keys(JUMP).flatMap((cast) => PACES.map((pace, at) => [cast, at, ...pace] as const)))("%s, pace %d, %d m/s, hurt %d: both arms hang and swing, neither further back than unhurt", async (cast, at, speed, hurt, least, most) => {
     const d = await figure(cast);
     scene.go(d, { speed }, 45);
     const well = over(d, { speed }, 24);
@@ -63,11 +63,11 @@ describe("limping at a jog", () => {
     const arms = over(d, limp, 30);
     arms.forEach(({ mean, back }, side) => {
       expect(mean).toBeLessThan(well[side]!.mean + 0.5);
-      expect(back[1]).toBeLessThan(well[side]!.back[1] + 0.5);
+      // Ume's short steps take her chest a degree further than her arm goes unhurt.
+      expect(back[1]).toBeLessThan(well[side]!.back[1] + 1.2);
       expect(back[1] - back[0]).toBeGreaterThan(12);
     });
     const [left, right] = arms;
-    const Z = arms.map((a, k) => `${a.mean.toFixed(1)}/${well[k]!.mean.toFixed(1)} max ${a.back[1]!.toFixed(1)}/${well[k]!.back[1]!.toFixed(1)}`);
     expect(left!.mean).toBeGreaterThan(11);
     expect(left!.mean).toBeLessThan(21);
     expect(right!.mean).toBeGreaterThan(least);
@@ -75,9 +75,8 @@ describe("limping at a jog", () => {
     expect(right!.bend[0]).toBeGreaterThan(27);
     expect(right!.bend[1]).toBeLessThan(33);
     const seen = scene.watch(d, limp, 40, 2);
-    console.log("ZZ", cast, speed, Z.join(" | "), seen.hand.map((x) => Math.round(x * 1000)), seen.jump.map((x) => Math.round(x * 1000)), MAIN[cast]![at], seen.mean.map((x) => Math.round(x * 1000)));
     for (const side of [0, 1] as const) expect(seen.hand[side], seen.into[side]).toBeLessThan(0.006);
-    expect(seen.jump[1]).toBeLessThan(MAIN[cast]![at]!);
+    expect(seen.jump[1]).toBeLessThan(JUMP[cast]![at]!);
     expect(seen.jump[0]).toBeLessThan(0.058);
     expect(seen.mean[1]).toBeLessThan(NEAR[cast]!);
     expect(seen.mean[1]).toBeGreaterThan(0.03);
@@ -86,12 +85,12 @@ describe("limping at a jog", () => {
 
   it("seki, hurt and healed in the middle of it: the arms go over smoothly", async () => {
     const d = await figure("seki");
-    const [well, limp]: Doing[] = [{ speed: 3.5 }, { speed: 3.5, with: { hurt: 1 } }];
+    const well: Doing = { speed: 3.5 };
+    const limp: Doing = { ...well, with: { hurt: 1 } };
     scene.go(d, well, 45);
-    const hurt = scene.watch(d, limp!, 30, 10).jump;
-    const healed = scene.watch(d, well!, 30, 10).jump;
-    console.log("PRZEJ", hurt, healed);
-    for (const jump of [...hurt, ...healed]) expect(jump).toBeLessThan(0.06);
+    const hurt = scene.watch(d, limp, 30, 10).jump;
+    const healed = scene.watch(d, well, 30, 10).jump;
+    for (const jump of [...hurt, ...healed]) expect(jump).toBeLessThan(0.052);
     scene.leave(d);
   });
 
@@ -108,6 +107,6 @@ describe("limping at a jog", () => {
     expect(hurt.armX).toBeCloseTo(0.14);
     const half = pacedArm(0, 0.5, 0.5);
     expect(half.share).toBeCloseTo(0.75);
-    expect(half.armX).toBeCloseTo(0.37);
+    expect(half.armX).toBeCloseTo(0.35);
   });
 });

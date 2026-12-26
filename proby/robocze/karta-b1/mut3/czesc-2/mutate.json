@@ -1,0 +1,172 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "552daf1087f97e55c022ecd165a42b7e02bc721d",
+ "baseline": {
+  "files": 8,
+  "tests": 121,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "auta: lista wysyłana co klatkę",
+   "file": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) go up only when what is shown changes, into the buffer that is there, with the mesh's sub-mesh and its programs kept: AssertionError: standing: expected 17424 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "3be3f97da5c8715a"
+  },
+  {
+   "name": "lista: rośnie na styk, każda podmiana to nowy bufor",
+   "file": "packages/engine/src/renderer/shown-triangles.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/vehicle-shown-triangles.test.ts > the triangles of a fleet's shared mesh (ADR-0079 B1) go up only when what is shown changes, into the buffer that is there, with the mesh's sub-mesh and its programs kept: AssertionError: the cars shown now, once: expected +0 to be 24876 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "4129cb2fe005dccb"
+  },
+  {
+   "name": "meble: także dalekie",
+   "file": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 121,
+    "failedFiles": [
+     "packages/engine/test/furniture-in-view.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/furniture-in-view.test.ts > the furniture in view alone leaves the far furniture, the halos and what is hidden alone, and a block with nothing in view one folded triangle: AssertionError: props-far-0:0: expected [] to deeply equal [ +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "fad78f35017c1343"
+  },
+  {
+   "name": "szum: bazy jak w równych odstępach",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 98,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence takes for noise how far a base stands from the two round it, a tenth of a period at least: a phone slowing down is none: AssertionError: expected 3 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "249b268014ffc6ca"
+  },
+  {
+   "name": "bieg: ulica stoi na Rynku",
+   "file": "packages/app/src/crowd-trial.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 94,
+    "failedFiles": [
+     "packages/app/test/play-on-spot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/play-on-spot.test.ts > the measurements' spot is the trial's own of the Rynek, or the one named, with the city there loaded first: AssertionError: expected [ [ [ 531, -53 ] ], …(1) ] to deeply equal [ [ [ 274, -81 ] ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/vehicle-shown-triangles.test.ts",
+    "packages/engine/test/furniture-in-view.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/city-cost-start.test.ts",
+    "packages/app/test/boot-params.test.ts",
+    "packages/app/test/play-on-spot.test.ts"
+   ],
+   "key": "7e9aaa023dae52bc"
+  }
+ ],
+ "stopped": null
+}

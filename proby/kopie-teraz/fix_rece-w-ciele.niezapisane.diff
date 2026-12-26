@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 3e5e22180..0274b3b85 100644
+index 3e5e22180..6f17bec6e 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -1,5 +1,5 @@
@@ -16,7 +16,7 @@ index 3e5e22180..0274b3b85 100644
 -/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk, less in a jog, where it goes over the thigh; the forearm, beside a chest bent over a wound. */
 -const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005, jog: -0.005 } as const;
 +/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk, less in a jog, where it goes over the thigh, and for the right one more limping as fast, where the skirt comes up round it; the forearm, beside a chest bent over a wound. */
-+const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005, jog: -0.005, rush: 0.017 } as const;
++const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005, jog: -0.005, rush: 0.015 } as const;
  /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
  const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
  /** Steps towards where an arm first seen hangs; later it takes one a frame. */
