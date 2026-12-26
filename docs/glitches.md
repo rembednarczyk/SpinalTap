@@ -6127,7 +6127,8 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR, gałąź feat/adr0143-p3b2-glebia; wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Użytkownik, 24.12: kurtyny mają być gęstsze, jak w wizji. Pełna gęstość co 0,45 m na zwisającej lince, krótkie nad osią, długie przy ścianach; korony odsłania zawieszenie pod gzymsem (9,4-9,8 m). Usunięcie kurtyny odpada. Robi to P3b-2 razem z G-2089.
-- Po ocenie obrazu 25.12: na deptaku sześć stałych rzędów po trzy (co 12-13 m, linka 9,4-9,8 m), cztery barwy wizji na przemian, pręt nie węższy niż 1,5 piksela. Szczytów Koi i Fali z 20 i 50 m kurtyny nie zasłaniają (0%).
+- Po ocenie obrazu 25.12: na deptaku sześć stałych rzędów po trzy (co 12-13 m, linka 9,4-9,8 m), cztery barwy wizji na przemian, pręt nie węższy niż 2 piksele. Z 20 m kurtyny nie zasłaniają szczytów Koi i Fali; z 50 m Fali 0%, Akweduktu (Koi) od zachodu 4,0% wierzchołków.
+- Po ocenie obrazu 26.12: bliskie pręty mają biały rdzeń i obwódkę, zieleń jest zielona, rzędy deptaka mają zestawy barw wzoru (cztery, turkus z fioletem, fiolet z różem), pręty omijają szyldy o 1,75 m od ściany.
 
 ### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
@@ -6141,6 +6142,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: w PR, gałąź feat/adr0143-p3b2-glebia; wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Po ocenie obrazu 25.12: opaska, parapet i balustrada przy każdej szybie, mury widoczne nocą (mediana jasności 25-29 z 255), oranżeria w pięciu rzędach szyb.
+- Po ocenie obrazu 26.12: połowa plam światła leżała tyłem do widza (odwrócone), lampy ucięte na bocznej ścianie w oranżerii i w sali Koi wiszą w całości, oranżeria czyta się jako jedna sala, opaski i gzymsy są liliowe.
 
 ### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów
 - Ważność: S4 · Zasięg: DroneViews.hide(), wejście do wnętrza albo teleport przy patrolu z reflektorem
