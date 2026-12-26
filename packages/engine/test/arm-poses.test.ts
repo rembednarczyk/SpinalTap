@@ -55,12 +55,12 @@ describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, e
   });
 });
 
-it("hana at a tablet: the room for a loose sleeve does not spread her elbows", async () => {
+// Degrees; at a tablet 34 and 35 with 8 cm of room for a loose sleeve, smoking 40 without the most an arm turns out.
+it.each([["terminal", 28], ["smoke", 32]] as const)("hana, %s: her arms are not held away from her", async (activity, most) => {
   const d = await scene.dressed("hana");
-  const typing: Doing = { activity: "terminal" };
+  const doing: Doing = { activity };
   scene.go(d, {}, 40);
-  scene.go(d, typing, 60);
-  // Degrees; 34 and 35 with 8 cm of it.
-  for (const out of scene.watch(d, typing, 40, 4).out) expect(out).toBeLessThan(28);
+  scene.go(d, doing, 60);
+  for (const out of scene.watch(d, doing, 40, 4).out) expect(out).toBeLessThan(most);
   scene.leave(d);
 });

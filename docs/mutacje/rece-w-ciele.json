@@ -728,10 +728,7 @@
    "tekst": "[0.05, 0.4, 0.25]",
    "zamiana": "[0.05, 1.2, 0.25]",
    "testy": [
-    "packages/engine/test/arm-close.test.ts",
-    "packages/engine/test/arm-poses.test.ts",
-    "packages/engine/test/arm-flung.test.ts",
-    "packages/engine/test/arm-load.test.ts"
+    "packages/engine/test/arm-poses.test.ts"
    ]
   },
   {
