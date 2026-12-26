@@ -1,0 +1,113 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "69f3b709b91bec338fc648256924ad139ae25c81",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wachlarze w jednym kolorze",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike: AssertionError: 258.12352694251877,7.787127949678107,-61.249553373775804: expected [ '1.000 0.643 0.063', 1 ] to deeply equal [ '0.000 0.847 0.957', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "f6359df1a9c023de"
+  },
+  {
+   "name": "szkło bez koloru lampionu",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike: AssertionError: 258.12352694251877,7.787127949678107,-61.249553373775804: expected [ '0.000 0.000 0.000', 1 ] to deeply equal [ '0.000 0.847 0.957', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "0c679335dded2f3b"
+  },
+  {
+   "name": "bryła w innym kolorze niż szkło",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike: AssertionError: expected 12420 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "7b130b5985588728"
+  },
+  {
+   "name": "wachlarze na krótkiej zawieszce",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang by a thread that ends at the cable: 20 cm over the middle of chance's, 27 of the fans': AssertionError: expected [ 7.589854177653087, …(11) ] to deeply equal [ NumberCloseTo{…}, …(11) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "a0570ec89e526e2b"
+  }
+ ],
+ "stopped": null
+}

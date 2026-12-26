@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "69f3b709b91bec338fc648256924ad139ae25c81",
+ "baseline": {
+  "files": 1,
+  "tests": 5,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "szkło nie obraca się z bryłą",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike: AssertionError: expected 14420 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "b392daa9016ba47c"
+  },
+  {
+   "name": "losowe lampiony w jednym kolorze",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike: AssertionError: 289.9143210766089,8.009406802904524,-98.89174527099287: expected [ '1.000 0.643 0.063', 1 ] to deeply equal [ '1.000 0.180 0.533', 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "93225ac5b0b3a9ce"
+  },
+  {
+   "name": "telefon: kwadrat nie rośnie z daleka",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) are on a phone their own size to 82 m and two pixels wide from there on, as much taller: AssertionError: 84: expected [ 0.22999999999999948, …(1) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "0b9abe43d73040d4"
+  },
+  {
+   "name": "losowe lampiony na długiej zawieszce",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) hang by a thread that ends at the cable: 20 cm over the middle of chance's, 27 of the fans': AssertionError: expected [ 9.509849285114027, …(234) ] to deeply equal [ NumberCloseTo{…}, …(234) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "edc4a44c11a7152d"
+  },
+  {
+   "name": "telefon: kwadrat rośnie trzy razy za szybko",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/lantern-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-wiring.test.ts > what the lanterns are handed where they are drawn (ADR-0143 P3b-3) are on a phone their own size to 82 m and two pixels wide from there on, as much taller: AssertionError: 84: expected [ 0.2455999999999998, …(1) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "key": "98fd06cc4edcd973"
+  }
+ ],
+ "stopped": null
+}

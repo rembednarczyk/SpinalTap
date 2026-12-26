@@ -1,0 +1,99 @@
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { jogOf } from "../src/renderer/arm-room";
+import { setWeaponDrawn } from "../src/renderer/characters";
+import { CAST, type Doing, armScene, worldOf } from "./arm-scene";
+
+/*
+ * G-2104 in Seki's usual pace, 3.5 m/s, and limping: the hands stood 5 to 9 cm off the clothes on average, as far as
+ * on main, the arms straight at a runner's legs, and off a limping body 2 to 5 cm further than on main.
+ */
+
+const IN = 0.0005;
+const JOG: Doing = { speed: 3.5 };
+
+const scene = armScene();
+afterAll(() => scene.stage.scene.getEngine().dispose());
+afterEach(() => vi.unstubAllGlobals());
+
+type Dressed = Awaited<ReturnType<typeof scene.dressed>>;
+const figure = async (cast: string): Promise<Dressed> => {
+  const d = await scene.dressed(cast);
+  if (cast === "seki") setWeaponDrawn(d.rig, false, true);
+  return d;
+};
+
+/** How far each elbow is bent (degrees) and each wrist before its shoulder (m), now. */
+const armsOf = (d: Dressed): { bend: number; ahead: number }[] => {
+  const into = d.rig.root.computeWorldMatrix(true).clone().invert();
+  return d.bones.map(({ shoulder, elbow, wrist }) => {
+    const [s, e, w] = [shoulder, elbow, wrist].map((n) => Vector3.TransformCoordinates(worldOf(n), into)) as [Vector3, Vector3, Vector3];
+    return { bend: (Math.acos(Vector3.Dot(e.subtract(s).normalize(), w.subtract(e).normalize())) * 180) / Math.PI, ahead: w.z - s.z };
+  });
+};
+/** The least and the most of both over `frames`, for each side. */
+const over = (d: Dressed, doing: Doing, frames: number) => {
+  const seen = [0, 1].map(() => ({ bend: [Infinity, -Infinity] as [number, number], ahead: [Infinity, -Infinity] as [number, number] }));
+  for (let i = 0; i < frames; i++) {
+    scene.go(d, doing, 1);
+    armsOf(d).forEach((a, side) => {
+      for (const k of ["bend", "ahead"] as const) seen[side]![k] = [Math.min(seen[side]![k][0], a[k]), Math.max(seen[side]![k][1], a[k])];
+    });
+  }
+  return seen;
+};
+
+describe("a jog", () => {
+  it.each([[2, 0], [2.5, 0.5], [3, 1], [4.5, 1], [5, 0.5], [5.5, 0]])("at %d m/s its arms are %d of the way in", (speed, share) => {
+    expect(jogOf(speed)).toBeCloseTo(share);
+  });
+
+  it.each(CAST)("%s at 3.5 m/s: the hands go by the waist, no further off the clothes than in a walk", async (cast) => {
+    const d = await figure(cast);
+    scene.go(d, { speed: 1.4 }, 90);
+    const walk = scene.watch(d, { speed: 1.4 }, 40, 4);
+    scene.go(d, JOG, 45);
+    const jog = scene.watch(d, JOG, 36, 3);
+    for (const side of [0, 1] as const) {
+      expect(jog.hand[side], jog.into[side]).toBeLessThan(IN);
+      console.log(cast, side, "mean", walk.mean[side].toFixed(4), jog.mean[side].toFixed(4), "far", jog.far[side].toFixed(3), "out", jog.out[side].toFixed(1), "jump", jog.jump[side].toFixed(4));
+    }
+    console.log(JSON.stringify(over(d, JOG, 20)));
+    scene.leave(d);
+  });
+
+  it.each(["seki", "kaito"])("%s setting off and stopping: the arms go over into it and back in a moment, not in a frame", async (cast) => {
+    const d = await figure(cast);
+    scene.go(d, {}, 77);
+    const off = scene.watch(d, JOG, 5, 5);
+    const at5 = armsOf(d);
+    scene.go(d, JOG, 5);
+    console.log(cast, "off", off.jump, "bend5", at5.map((a) => a.bend), "bend10", armsOf(d).map((a) => a.bend));
+    scene.go(d, JOG, 40);
+    const stop = scene.watch(d, {}, 5, 5);
+    const s5 = armsOf(d);
+    scene.go(d, {}, 5);
+    console.log(cast, "stop", stop.jump, "bend5", s5.map((a) => a.bend), "bend10", armsOf(d).map((a) => a.bend));
+    scene.leave(d);
+  });
+
+  it("seki, the pistol drawn: the free arm jogs, the other keeps the pistol", async () => {
+    const d = await scene.dressed("seki");
+    scene.go(d, JOG, 60);
+    console.log("pistol", JSON.stringify(over(d, JOG, 20)));
+    scene.go(d, { ...JOG, with: { aim: 1 } }, 45);
+    console.log("aimed", JSON.stringify(over(d, { ...JOG, with: { aim: 1 } }, 20)));
+    scene.leave(d);
+  });
+});
+
+describe("limping", () => {
+  it.each(CAST)("%s", async (cast) => {
+    const d = await figure(cast);
+    const limp: Doing = { speed: 1.4, with: { hurt: 1 } };
+    scene.go(d, limp, 70);
+    const seen = scene.watch(d, limp, 66, 3);
+    console.log(cast, "limp", JSON.stringify({ mean: seen.mean.map((v) => +v.toFixed(4)), out: seen.out.map((v) => +v.toFixed(1)), hand: seen.hand, fore: seen.fore, jump: seen.jump.map((v) => +v.toFixed(3)), far: seen.far.map((v) => +v.toFixed(3)) }));
+    scene.leave(d);
+  });
+});

@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 370d23f60..4bea3f122 100644
+index 370d23f60..36d3363d9 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -3,6 +3,7 @@ import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
@@ -10,11 +10,13 @@ index 370d23f60..4bea3f122 100644
  import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
  import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
  
-@@ -30,7 +31,7 @@ const EASE = 8;
+@@ -29,8 +30,8 @@ const EASE = 8;
+ /** How fast an arm turns out of the body and back in (per second). */
  const [OUT, BACK] = [40, 4];
  
- /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk; the forearm, beside a chest bent over a wound. */
+-/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk; the forearm, beside a chest bent over a wound. */
 -const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005 } as const;
++/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk, less in a jog, where it goes over the thigh; the forearm, beside a chest bent over a wound. */
 +const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005, jog: -0.005 } as const;
  /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
  const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
@@ -86,7 +88,7 @@ index 370d23f60..4bea3f122 100644
    shown.fresh = false;
  };
 diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
-index 0d0045082..a60429d96 100644
+index 0d0045082..5b3d1347b 100644
 --- a/packages/engine/src/renderer/arm-room.ts
 +++ b/packages/engine/src/renderer/arm-room.ts
 @@ -30,6 +30,13 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
@@ -97,14 +99,14 @@ index 0d0045082..a60429d96 100644
 +const JOGS = { from: 2, full: 3, to: 4.5, gone: 5.5 } as const;
 +/** How much of a jog a step at `speed` is, 0..1. */
 +export const jogOf = (speed: number): number => Math.max(0, Math.min(1, (speed - JOGS.from) / (JOGS.full - JOGS.from), (JOGS.gone - speed) / (JOGS.gone - JOGS.to)));
-+/** A jog's arm at `swing` of the stride: the upper arm held back and the elbow bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). */
-+export const jogArm = (swing: number): { armX: number; elbowX: number } => ({ armX: 0.7 - swing * 0.35, elbowX: -1.3 });
++/** A jog's arm at `swing` of the stride: the upper arm held back, the elbow in behind the ribs and bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). `turn`: out about the upright. */
++export const jogArm = (swing: number): { armX: number; turn: number; elbowX: number } => ({ armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2 });
 +
  /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
  export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
  
 diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
-index afaa97c34..2ac54df09 100644
+index afaa97c34..808c9948d 100644
 --- a/packages/engine/src/renderer/character-animation.ts
 +++ b/packages/engine/src/renderer/character-animation.ts
 @@ -1,6 +1,6 @@
@@ -150,7 +152,7 @@ index afaa97c34..2ac54df09 100644
  };
  
  /** Knee of a leg at stride phase `phase` (its thigh swings forward while cos(phase) < 0). */
-@@ -243,7 +250,14 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
+@@ -243,7 +250,16 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
    (side === 0 ? rig.armL : rig.armR).rotation.y += outBy(side, -RUN_IN * Math.max(0, swing) ** 2 * run * w);
  };
  
@@ -158,15 +160,17 @@ index afaa97c34..2ac54df09 100644
 +/** Takes an arm posed as `freeArm` over into a jog's, `w` of the way. */
 +const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
 +  const [from, to] = [freeArm(swing, run), jogArm(swing)];
-+  (side === 0 ? rig.armL : rig.armR).rotation.x += (to.armX - from.armX) * w;
-+  (side === 0 ? rig.elbowL : rig.elbowR).rotation.x += (to.elbowX - from.elbowX) * w;
++  const [arm, elbow] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
++  arm.rotation.x += (to.armX - from.armX) * w;
++  arm.rotation.y += outBy(side, to.turn * w);
++  elbow.rotation.x += (to.elbowX - from.elbowX) * w;
 +};
 +
 +const poseArms = (rig: CharacterRig, { swing, run, jog, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
    relaxHands(rig, run);
    if (rig.leftHold) {
      rig.armL.rotation.x = rig.leftHold[0];
-@@ -268,10 +282,14 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
+@@ -268,10 +284,14 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
      rig.elbowR.rotation.x = elbowX;
    }
    // The arm swings against the leg of its side; one that holds something stays with it.

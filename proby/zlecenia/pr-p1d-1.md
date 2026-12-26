@@ -76,7 +76,7 @@ Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`.
 - Bez parametru: klatka odniesienia (`?reference`) co do bajtu równa z `main` razem z #2094, na `high` i `low` (`a781dc55c`). Późniejsze zmiany w shaderach miasta są za `PAINTED`, a te w filmie w przebiegu farby, którego bez parametru nie ma.
 - Ogranicznik błysków przepuścił 3 z 8 i odmówił kolejnym; opcja mniejszych efektów zdejmuje i przywraca cień styku i poświatę.
 - Litery szyldów mają znak „czyste” także na `low` (osobny test).
-- `pnpm gates`: zielone (7 z 7). Złoty hash i budżety bez zmian. `e2e/npr-perf.spec.ts`: 17 z 17, migawki bez zmian (load 4,1 na starcie, 3,4 na końcu). Pełne e2e puszcza CI.
+- `pnpm gates`: zielone (7 z 7). Złoty hash i budżety bez zmian. `e2e/npr-perf.spec.ts`: 17 z 17, migawki bez zmian (load 10,9 na starcie, 9,4 na końcu). Pełne e2e puszcza CI.
 
 ## Czego nie ma
 - Czasu na prawdziwym telefonie: do zmierzenia w P2, osobno malunek ściany i osobno przebieg farby.
