@@ -5,7 +5,9 @@ import { darken } from "../src/renderer/mapcity/facade-style";
 import { planPassages } from "../src/renderer/mapcity/passage-plan";
 import { cleanRing } from "../src/renderer/mapcity/polygon";
 import { type LandmarkFrame } from "../src/renderer/mapcity/landmarks";
+import { churchRoof } from "../src/renderer/mapcity/landmarks/church-roof";
 import { battlements } from "../src/renderer/mapcity/landmarks/elevation";
+import { SWATCH } from "../src/renderer/mapcity/landmarks/kit";
 import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { cityAround, near3 } from "./landmark-fixture";
 import { SEED, wall } from "./painted-wall";
@@ -58,10 +60,12 @@ describe("the marks of a wall without windows and of a trim", () => {
   it("are written by the plans: an attic over the eaves is a wall, its cornices are trims", () => {
     const f = facadeFrame(house(), () => null);
     const sink = new MeshSink();
-    planNearBuilding(sink, { ...f, eave: 10.5, top: 12 });
+    planNearBuilding(sink, { ...f, eave: 10.5, top: 12, style: { ...f.style, attic: "crenel", atticHeight: 1.2 } });
     const attic = facesOf(sink).filter((t) => upright(t) && t.at.y > 10.6 && t.at.y < 11.9);
     const plaster = attic.filter((t) => t.color === key(hexColor(f.style.plaster)));
-    expect(plaster.length).toBeGreaterThanOrEqual(8);
+    // From the street, and its other side over the roof.
+    const inner = plaster.filter((t) => t.at.x > 0.2 && t.at.x < 19.8 && t.at.z > 0.2 && t.at.z < 9.8);
+    expect([inner.length, plaster.length]).toEqual([8, 16]);
     expect(plaster.every((t) => !t.calm)).toBe(true);
     const trims = facesOf(sink).filter((t) => t.color === key(hexColor(f.style.trim)) && upright(t));
     expect(trims.length).toBeGreaterThan(8);
@@ -110,6 +114,39 @@ describe("the marks of the landmarks", () => {
       expect(turret.filter((t) => !t.calm).length).toBeGreaterThan(0.6 * turret.length);
     }
     expect(faces.filter((t) => t.calm).length).toBeGreaterThan(100);
+  });
+
+  it("are the wall's on the towers: the copper over the town hall's, the helmet of Brama Krakowska, the spire and its gables", () => {
+    const steep = (x: number, z: number, id: string, hex: string, least: number) => facesOf(near3(cityAround(x, z).frameOf(id))).filter((t) => Math.abs(t.up) < 0.5 && t.color === key(hexColor(hex)) && t.area > least);
+    for (const [name, faces, count] of [
+      ["Nowy Ratusz", steep(416.1, -69.6, "w619138854", SWATCH.patina, 0.6), 8],
+      ["Brama Krakowska", steep(472.6, -91.2, "w617878341", SWATCH.patina, 0.3), 24],
+      ["the spire", steep(586.4, -147.3, "w66286371", SWATCH.patina, 10), 8],
+      ["its gables", steep(586.4, -147.3, "w66286371", SWATCH.plasterTrim, 20), 4],
+    ] as const) {
+      expect(faces.length, name).toBeGreaterThanOrEqual(count);
+      expect(faces.filter((t) => t.calm), name).toEqual([]);
+    }
+  });
+
+  it("are the wall's on a church's domes and its ridge turret, a trim's on the domes' cornices", () => {
+    const f = cityAround(615, -184).frameOf("w617763433") as LandmarkFrame;
+    const spec = f.landmark.part.tier.roofscape!;
+    const sink = new MeshSink();
+    churchRoof(sink, f, spec);
+    const faces = facesOf(sink).filter((t) => Math.abs(t.up) < 0.5);
+    const round = (o: { x: number; z: number }, r: number, hex: string, least: number) => faces.filter((t) => Math.hypot(t.at.x - o.x, t.at.z - o.z) < r && t.color === key(hexColor(hex)) && t.area > least);
+    const { turret } = spec;
+    for (const hex of [f.style.plaster, SWATCH.patina]) {
+      const parts = [round(turret!, 1.1, hex, 0.2), ...spec.domes.map((d) => round(d, d.r + 0.05, hex, 0.5))];
+      for (const part of parts) {
+        expect(part.length, hex).toBeGreaterThanOrEqual(8);
+        expect(part.filter((t) => t.calm), hex).toEqual([]);
+      }
+    }
+    const cornices = round(spec.domes[0]!, spec.domes[0]!.r + 0.2, SWATCH.plasterTrim, 0);
+    expect(cornices.length).toBeGreaterThanOrEqual(16);
+    expect(cornices.every((t) => t.calm)).toBe(true);
   });
 
   it("are the wall's on battlements, whose merlons keep the grain they had", () => {

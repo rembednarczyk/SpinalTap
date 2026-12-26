@@ -4003,8 +4003,8 @@
   {
    "nazwa": "listwa każda ściana",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "step(0.5, code)",
-   "zamiana": "step(1.5, code)",
+   "tekst": "float trim = code < 0.5 && fract(fract(meta.y) * 256.0) < 0.65 ? 1.0 : 0.0;",
+   "zamiana": "float trim = code < 1.5 && fract(fract(meta.y) * 256.0) < 0.65 ? 1.0 : 0.0;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-calm.test.ts"
@@ -4013,8 +4013,8 @@
   {
    "nazwa": "listwa żadna",
    "plik": "packages/engine/src/npr/wall-paint.ts",
-   "tekst": "step(0.5, code)",
-   "zamiana": "step(-0.5, code)",
+   "tekst": "float trim = code < 0.5 && fract(fract(meta.y) * 256.0) < 0.65 ? 1.0 : 0.0;",
+   "zamiana": "float trim = code < -0.5 && fract(fract(meta.y) * 256.0) < 0.65 ? 1.0 : 0.0;",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-calm.test.ts"
@@ -4349,6 +4349,466 @@
    "testy": [
     "packages/engine/test/film-curve.test.ts",
     "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa od ściany bez okien w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "< 0.65 ?",
+   "zamiana": "< 0.325 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa od ściany bez okien w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "< 0.65 ?",
+   "zamiana": "< 1.95 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa od ściany bez okien tuż niżej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "< 0.65 ?",
+   "zamiana": "< 0.6 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa od ściany bez okien tuż wyżej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "< 0.65 ?",
+   "zamiana": "< 0.7 ?",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana bez okien nieodróżniona",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "float trim = code < 0.5 && fract(fract(meta.y) * 256.0) < 0.65 ? 1.0 : 0.0;",
+   "zamiana": "float trim = 1.0 - step(0.5, code);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "zabytek bez listew",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "float code = mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0);",
+   "zamiana": "float code = floor(meta.y + 0.0005);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wierzch gzymsu zabytku jak dach",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "else if (mod(floor(vUV2.y + 0.0005), ${MONUMENT_MARK}.0) > 0.5)",
+   "zamiana": "else if (floor(vUV2.y + 0.0005) > 0.5)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy dachu za kamerą",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "color = roofShade(color, vWorldPos);",
+   "zamiana": "color = roofShade(color, vWorldPos - cameraPosition);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "plamy dachu z normalnej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "color = roofShade(color, vWorldPos);",
+   "zamiana": "color = roofShade(color, n);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "malunek ściany za kamerą",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "wallPaint(albedo, vUV, vUV2, n, vWorldPos, ",
+   "zamiana": "wallPaint(albedo, vUV, vUV2, n, vWorldPos - cameraPosition, ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "malunek ściany z normalnej",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "wallPaint(albedo, vUV, vUV2, n, vWorldPos, ",
+   "zamiana": "wallPaint(albedo, vUV, vUV2, n, n, ",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa jasność tylko nocą",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "mix(1.0, ${f(W.trim.even)}, trim)",
+   "zamiana": "mix(1.0, ${f(W.trim.even)}, trim * night)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwa plamy tylko nocą",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "calm * mix(1.0, ${f(W.trim.patch)}, trim)",
+   "zamiana": "calm * mix(1.0, ${f(W.trim.patch)}, trim * night)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ciemność dachu z czerwieni",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "smoothstep(${f(W.shade.from)}, ${f(W.shade.to)}, dot(color, ${EYE}));",
+   "zamiana": "smoothstep(${f(W.shade.from)}, ${f(W.shade.to)}, color.r);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odcień cienia od jaśniejszego światła",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "${f(W.shade.to)}, bare);",
+   "zamiana": "${f(W.shade.to)}, bare + 0.04);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-calm.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak ściany bez okien w dół",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": "PLAIN_WALL = 0.8;",
+   "zamiana": "PLAIN_WALL = 0.4;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak ściany bez okien w górę",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": "PLAIN_WALL = 0.8;",
+   "zamiana": "PLAIN_WALL = 2.4;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana domu bez okien jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": "w.bay > 0 ? y : y + (PLAIN_WALL - 0.5) / 256",
+   "zamiana": "y",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana z oknami ze znakiem",
+   "plik": "packages/engine/src/renderer/mapcity/facade-frame.ts",
+   "tekst": "w.bay > 0 ? y : y + (PLAIN_WALL - 0.5) / 256",
+   "zamiana": "y + (PLAIN_WALL - 0.5) / 256",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "attyka jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "tekst": "f.eave, f.top, f.b.base, color, plainMeta(f.style.seed)",
+   "zamiana": "f.eave, f.top, f.b.base, color, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "attyka od dachu jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "tekst": "f.top, f.b.base, colors.wall, plainMeta(f.style.seed)",
+   "zamiana": "f.top, f.b.base, colors.wall, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szczyt jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/roof-shapes.ts",
+   "tekst": "const meta = plainMeta(f.style.seed);",
+   "zamiana": "const meta = trimMeta(f.style.seed);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sklepienie przejścia jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/passage-plan.ts",
+   "tekst": "plainMeta(0.61)",
+   "zamiana": "trimMeta(0.61)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "łuk przejścia jak ściana",
+   "plik": "packages/engine/src/renderer/mapcity/passage-plan.ts",
+   "tekst": "c.trim, UNIT, trimMeta(0.37)",
+   "zamiana": "c.trim, UNIT, plainMeta(0.37)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "boki przejścia jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/passage-plan.ts",
+   "tekst": "+ 0.7;\n  const meta = plainMeta(0.37);",
+   "zamiana": "+ 0.7;\n  const meta = trimMeta(0.37);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "nad łukiem przejścia jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/passage-plan.ts",
+   "tekst": "ARCH_TRIM);\n  const meta = plainMeta(0.37);",
+   "zamiana": "ARCH_TRIM);\n  const meta = trimMeta(0.37);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "wieżyczka zamku jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/castle.ts",
+   "tekst": "const plain = plainMeta(f.style.seed);",
+   "zamiana": "const plain = trimMeta(f.style.seed);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "attyka zamku jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/castle.ts",
+   "tekst": "const meta = plainMeta(f.style.seed);",
+   "zamiana": "const meta = trimMeta(f.style.seed);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sterczyna zamku jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/castle.ts",
+   "tekst": "= plainMeta(0)[1];",
+   "zamiana": "= trimMeta(0)[1];",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "blanki jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/elevation.ts",
+   "tekst": "uv2: plainMeta(0)",
+   "zamiana": "uv2: trimMeta(0)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "mur blank jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/elevation.ts",
+   "tekst": "0, color, plainMeta(f.style.seed)",
+   "zamiana": "0, color, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "górna strefa wieży jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/landmark-plan.ts",
+   "tekst": "plainMeta(f.style.seed)",
+   "zamiana": "trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "iglica jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/spire.ts",
+   "tekst": "Math.PI / 8, copper, plainMeta(f.style.seed)",
+   "zamiana": "Math.PI / 8, copper, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "szczyt wieży jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/spire.ts",
+   "tekst": "0.6, trim, copper, plainMeta(f.style.seed)",
+   "zamiana": "0.6, trim, copper, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kopuła kaplicy jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/church-roof.ts",
+   "tekst": "trim, copper, plainMeta(f.style.seed), meta",
+   "zamiana": "trim, copper, trimMeta(f.style.seed), meta",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "sygnaturka jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/church-roof.ts",
+   "tekst": "Math.PI / 8, wall, plainMeta(f.style.seed)",
+   "zamiana": "Math.PI / 8, wall, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "hełm sygnaturki jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/church-roof.ts",
+   "tekst": "Math.PI / 8, copper, plainMeta(f.style.seed)",
+   "zamiana": "Math.PI / 8, copper, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "hełm wieży jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/kit.ts",
+   "tekst": "p.shell[p.shell.length - 1] as [number, number]], 8, base.phase, color, plainMeta(f.style.seed)",
+   "zamiana": "p.shell[p.shell.length - 1] as [number, number]], 8, base.phase, color, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "cebula wieży jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/landmarks/kit.ts",
+   "tekst": "p.onion[5] as [number, number]], 8, base.phase, color, plainMeta(f.style.seed)",
+   "zamiana": "p.onion[5] as [number, number]], 8, base.phase, color, trimMeta(f.style.seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "płyty nadbudowy jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "[0.5, plainMeta(seed)[1]]",
+   "zamiana": "[0.5, trimMeta(seed)[1]]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bryły nadbudowy jak listwa",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed)",
+   "zamiana": "trimMeta(seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "listwy nadbudowy jak ściana",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/frame.ts",
+   "tekst": "BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed)",
+   "zamiana": "plainMeta(seed)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "klucz arkady jak ściana",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": ", { meta: fr.trim }",
+   "zamiana": ", { meta: fr.trim }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bok kapsuł jak spoina",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts",
+   "tekst": "fr.part(\"flank\").box(",
+   "zamiana": "fr.box(",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
+  },
+  {
+   "nazwa": "farba w pełnym wyglądzie",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "paint: parts.includes(\"farba\")",
+   "zamiana": "paint: on(\"farba\")",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "farba nigdy",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "paint: parts.includes(\"farba\")",
+   "zamiana": "paint: false",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/app/test/boot-params.test.ts"
    ]
   }
  ]
