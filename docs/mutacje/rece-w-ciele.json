@@ -360,26 +360,24 @@
    "oczekiwanie": "przechodzi"
   },
   {
-   "nazwa": "OVER_JOINT 1 (różnica do 7 mm nad stawem)",
+   "nazwa": "OVER_JOINT 1",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "OVER_JOINT = 3;",
    "zamiana": "OVER_JOINT = 1;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-close.test.ts"
-   ],
-   "oczekiwanie": "przechodzi"
+   ]
   },
   {
-   "nazwa": "OVER_JOINT 9 (różnica do 7 mm nad stawem)",
+   "nazwa": "OVER_JOINT 9",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "OVER_JOINT = 3;",
    "zamiana": "OVER_JOINT = 9;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-close.test.ts"
-   ],
-   "oczekiwanie": "przechodzi"
+   ]
   },
   {
    "nazwa": "STANDING 0.3",

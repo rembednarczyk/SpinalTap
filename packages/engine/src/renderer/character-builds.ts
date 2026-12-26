@@ -89,7 +89,6 @@ const finish = (
     ladderOut: null,
     cover: null,
     airBlend: 0,
-    resting: { hands: [0, 0], far: 0 },
     landing: 0,
     climbBlend: 0,
     climbPhase: 0,

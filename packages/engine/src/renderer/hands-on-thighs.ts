@@ -21,19 +21,25 @@ const [IN, DIP] = [0.2, 0.15];
 const ASIDE = 0.02;
 
 /** How far each hand rests on its thigh, left and right (0..1), and how far down it at most (of the way to the knee). */
-export interface Resting {
-  readonly hands: [number, number];
-  far: number;
+interface Resting {
+  readonly hands: readonly [number, number];
+  readonly far: number;
 }
 
+const FREE: Resting = { hands: [0, 0], far: 0 };
+const rests = new WeakMap<CharacterRig, Resting>();
+
+/** The hands of a figure resting on their thighs this frame. */
+export const restingOf = (rig: CharacterRig): Resting => rests.get(rig) ?? FREE;
+
 /** Has the hands rest on the thighs this frame. */
-export const restHands = ({ resting }: CharacterRig, hands: readonly [number, number], far: number): void => {
-  [resting.hands[0], resting.hands[1], resting.far] = [hands[0], hands[1], far];
+export const restHands = (rig: CharacterRig, hands: readonly [number, number], far: number): void => {
+  rests.set(rig, { hands, far });
 };
 
 /** Has them rest in the lap, `w` of the way from where they rest already: one hurt sits down with the hands on the knees. */
 export const seatHands = (rig: CharacterRig, w: number): void => {
-  const { hands, far } = rig.resting;
+  const { hands, far } = restingOf(rig);
   const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];
   restHands(rig, [left, right], hands[0] + hands[1] > 0 ? far + (LAP - far) * w : LAP);
 };
@@ -69,7 +75,7 @@ export const onThigh = (rig: CharacterRig, side: 0 | 1, lift: number, held?: num
   const to = from.subtract(shoulder);
   const middle = -Vector3.Dot(to, along);
   const spare = middle * middle - to.lengthSquared() + ((reach.upper + reach.fore) * STRETCH) ** 2;
-  const at = held ?? Math.max(NEAR * THIGH, Math.min(rig.resting.far * THIGH, middle + Math.sqrt(Math.max(0, spare))));
+  const at = held ?? Math.max(NEAR * THIGH, Math.min(restingOf(rig).far * THIGH, middle + Math.sqrt(Math.max(0, spare))));
   const fingers = along.scale(Math.cos(IN)).addInPlaceFromFloats(-sign * Math.sin(IN), 0, 0).subtractInPlace(up.scale(DIP)).normalize();
   const back = up.subtract(fingers.scale(Vector3.Dot(up, fingers))).normalize();
   const [x, y] = [back.scale(sign), fingers.negate()];

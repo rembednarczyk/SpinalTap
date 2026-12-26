@@ -4,7 +4,7 @@ import type { ArmSpot, BodyRoom } from "./body-room";
 import { BAG, hasBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
-import { type OnThigh, onThigh, reachThigh, spotOnThigh } from "./hands-on-thighs";
+import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
 
 /*
  * The last word on a free arm's pose. One that hangs is held by the body as people hold theirs (G-2104): no further
@@ -359,7 +359,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
-    shown.rests[side] = follow(shown.rests[side], rig.resting.hands[side], dt * RESTS, dt * RESTS);
+    shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
     const rests = shown.rests[side] * shown.free[side];
     const free = shown.free[side] - rests;
     const hung = hangArm(s, shown, free, speed, dt);
