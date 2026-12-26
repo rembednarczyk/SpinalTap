@@ -6040,6 +6040,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
+- Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
 
 ### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
 - Ważność: S4 · Zasięg: NPC walczący na pięści
@@ -6269,6 +6270,13 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Opis: Kod jest dobry, ale mutacje przechodzą: from = 0 nadpisałoby znak elewacji wszystkiego, co leży w siatce przed sterczynami, także bez ?look=; zamiana kolejności dwóch wstawek zmieniłaby odcień ram okien nadbudów. Znalezione w kontroli P1d-1.
 - Status: potwierdzone
 - Pakiet właściciela: engine
+
+### G-2116 Ciosy wręcz trafiają, choć pięść albo pałka zatrzymuje się w powietrzu przed celem
+- Ważność: S3 · Zasięg: ciosy pięścią Seki i pałką osiłka Hebi, widoczne z boku i z przodu; pozostałe bronie białe i kopnięcia nie sprawdzone
+- Opis: Arena mechanik, sytuacja cios (26.12, polecenie użytkownika, żeby dopisać): pierwsza pięść Seki kończy ok. 30 cm przed tułowiem Hebi, druga ok. 80 cm (Hebi już się cofnął), pałka Hebi ok. 40 cm od jej głowy; błysk trafienia i odchylenie są, więc trafienie liczy symulacja. Odległości to szacunek z klatek, przed poprawką zmierzyć na wierzchołkach. Trafienie rozstrzyga meleeReach (packages/core/src/combat/melee.ts): odległość środków minus promień celu wobec zasięgu broni, a klip ciosu o odległości do celu nie wie. Kierunek: przy ciosie dosunąć obraz atakującego albo ramię do celu, bez zmiany zasięgu i obrażeń; zmiana zasięgu należy do decyzji użytkownika. Powtórzenie po wejściu kroku 2 areny: pnpm podglad --arena cios --out <katalog>.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
+- Zasięgi w symulacji (packages/core/src/items/catalog.ts): pięści 1,5 m, pałka 2,2 m, liczone od środka atakującego do brzegu ciała celu, więc cios trafia dalej, niż sięga ramię z klipu.
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
