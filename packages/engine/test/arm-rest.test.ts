@@ -88,7 +88,11 @@ describe("hurt, standing, the whole of its clip", () => {
   it.each(["tetsu", "kurosawa"])("%s: the hands go from the knees to the lap, and off them at a blow, in one move", async (who) => {
     const d = await scene.dressed(who);
     scene.go(d, HURT, 60);
-    for (const jump of scene.watch(d, { ...HURT, activity: "sit" }, 40, 40).jump) expect(jump).toBeLessThan(0.13);
+    const down = scene.watch(d, { ...HURT, activity: "sit" }, 40, 2);
+    for (const side of [0, 1] as const) {
+      expect(down.jump[side]).toBeLessThan(0.13);
+      expect(down.hand[side], down.into[side]).toBeLessThan(HAND);
+    }
     scene.go(d, HURT, 90);
     startStagger(d.rig, 0.7);
     for (const jump of scene.watch(d, HURT, 30, 30).jump) expect(jump).toBeLessThan(0.28);
