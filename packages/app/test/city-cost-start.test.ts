@@ -29,7 +29,7 @@ afterEach(() => {
 const page = () => {
   const at = { now: 0, beat: 0 };
   let ticked = 0;
-  let turns: ((beat: number) => void)[] = [];
+  const turns: ((beat: number) => void)[] = [];
   const timers = new Map<number, () => void>();
   vi.spyOn(performance, "now").mockImplementation(() => at.now);
   vi.stubGlobal("requestAnimationFrame", (run: (beat: number) => void) => turns.push(run));
