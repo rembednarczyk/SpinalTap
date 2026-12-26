@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
+index 3cd907e31..2d0fe1c29 100644
+--- a/packages/engine/src/renderer/sheet-net.ts
++++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -30,7 +30,7 @@ const GRAVITY = 9.81;
+ const SOAK = 0.6;
+ /** The share of its way sideways to the still sheet's place that the cloth goes in a step of `STEP`, and how much of it one thigh raised square to the hips takes off: little on a step. */
+ const SPREAD = 0.35;
+-const LAP = 0.85;
++const LAP = 0.6;
+ const APART = 3;
+ 
+ /** How many steps a picture of `dt` seconds takes. */
