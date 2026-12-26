@@ -18,6 +18,8 @@ interface Pose {
   readonly cast: readonly string[];
   /** What a figure does not get clear of without an ugly pose. */
   readonly but?: Limits;
+  /** How far off the clothes a hand is on average at most (m): clear of them, not held away. */
+  readonly off?: Readonly<Record<string, number>>;
 }
 const FILES = ["mei", "hana", "ume", "kaito", "kurosawa"] as const;
 const POSES: Readonly<Record<string, Pose>> = {
@@ -29,7 +31,7 @@ const POSES: Readonly<Record<string, Pose>> = {
   // Hana's wide skirt swings out into the hand for some frames.
   "turning on the spot": { doing: { spin: -2.5 }, warm: 45, frames: 40, every: 4, cast: FILES, but: { hana: [0.02, FORE] } },
   // The hoodie's sleeves lie in its own front.
-  seated: { doing: { activity: "sit" }, warm: 45, frames: 20, every: 10, cast: FILES, but: { kurosawa: [HAND, 0.01] } },
+  seated: { doing: { activity: "sit" }, warm: 45, frames: 20, every: 10, cast: FILES, but: { kurosawa: [HAND, 0.01] }, off: { kurosawa: 0.25 } },
   smoking: { doing: { activity: "smoke" }, warm: 45, frames: 240, every: 20, cast: FILES, but: { kurosawa: [HAND, 0.01], ume: [HAND, 0.009] } },
   "at a tablet": { doing: { activity: "terminal" }, warm: 45, frames: 40, every: 20, cast: FILES },
   drinking: { doing: { activity: "drink" }, warm: 45, frames: 150, every: 10, cast: FILES },
@@ -39,7 +41,7 @@ const scene = armScene();
 afterAll(() => scene.stage.scene.getEngine().dispose());
 afterEach(() => vi.unstubAllGlobals());
 
-describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, every, cast, but }) => {
+describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, every, cast, but, off }) => {
   it.each(cast)("%s: no hand and no forearm in the body or the clothes", async (who) => {
     const d = await scene.dressed(who);
     scene.go(d, doing, warm);
@@ -48,6 +50,7 @@ describe.each(Object.entries(POSES))("%s (G-2097)", (_, { doing, warm, frames, e
     for (const side of [0, 1] as const) {
       expect(seen.hand[side], seen.into[side]).toBeLessThan(hand);
       expect(seen.fore[side], seen.into[side]).toBeLessThan(fore);
+      expect(seen.mean[side]).toBeLessThan(off?.[who] ?? Infinity);
     }
     scene.leave(d);
   });

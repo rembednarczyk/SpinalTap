@@ -1,6 +1,7 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { type TransformNode, Vector3 } from "../src/babylon";
 import { clearArms } from "../src/renderer/arm-clear";
+import type { CharacterRig } from "../src/renderer/character-rig";
 import { BodyColumns, BodyRoom } from "../src/renderer/body-room";
 import { armScene, worldOf } from "./arm-scene";
 
@@ -60,6 +61,17 @@ describe("a hanging arm", () => {
   afterAll(() => scene.stage.scene.getEngine().dispose());
   afterEach(() => vi.unstubAllGlobals());
 
+  /** Puts the arms back as they are now. */
+  const poseOf = ({ armL, elbowL, armR, elbowR }: CharacterRig): (() => void) => {
+    const turns = ([armL, elbowL, armR, elbowR] as TransformNode[]).map((n) => [n, n.rotation.clone(), n.rotationQuaternion?.clone() ?? null] as const);
+    return () => {
+      for (const [n, euler, q] of turns) {
+        n.rotation.copyFrom(euler);
+        n.rotationQuaternion = q?.clone() ?? null;
+      }
+    };
+  };
+
   it("hangs where it stays from the first frame", async () => {
     for (const cast of ["mei", "hana", "ume"]) {
       const d = await scene.dressed(cast);
@@ -74,14 +86,10 @@ describe("a hanging arm", () => {
   it("goes back from before a wide skirt's hip as the walk begins, by the speed, both of them", async () => {
     const d = await scene.dressed("hana");
     scene.go(d, {}, 60);
-    const { armL, elbowL, armR, elbowR } = d.rig;
-    const turns = ([armL, elbowL, armR, elbowR] as TransformNode[]).map((n) => [n, n.rotation.clone(), n.rotationQuaternion?.clone() ?? null] as const);
+    const again = poseOf(d.rig);
     /** How far ahead of the shoulder each wrist is, from the same pose. */
     const ahead = (speed: number): number[] => {
-      for (const [n, euler, q] of turns) {
-        n.rotation.copyFrom(euler);
-        n.rotationQuaternion = q?.clone() ?? null;
-      }
+      again();
       clearArms(d.rig, speed, 0);
       const into = d.rig.body.computeWorldMatrix(true).clone().invert();
       return [d.rig.wristL, d.rig.wristR].map((n) => Vector3.TransformCoordinates(worldOf(n), into).z);
@@ -93,6 +101,27 @@ describe("a hanging arm", () => {
       const share = (stand[side]! - slow[side]!) / all;
       expect(share).toBeGreaterThan(0.35);
       expect(share).toBeLessThan(0.65);
+    }
+    scene.leave(d);
+  });
+
+  it("passes the trousers a few millimetres further off in a walk than it hangs by them in a stand, both of them", async () => {
+    const d = await scene.dressed("kaito");
+    scene.go(d, {}, 60);
+    const again = poseOf(d.rig);
+    /** How far aside each wrist is, once the arms are where they hang at that speed. */
+    const aside = (speed: number): number[] => {
+      for (let i = 0; i < 25; i++) {
+        again();
+        clearArms(d.rig, speed, 1);
+      }
+      const into = d.rig.body.computeWorldMatrix(true).clone().invert();
+      return [d.rig.wristL, d.rig.wristR].map((n) => Math.abs(Vector3.TransformCoordinates(worldOf(n), into).x));
+    };
+    const [stand, walk] = [aside(0), aside(1.4)];
+    for (const side of [0, 1]) {
+      expect(walk[side]! - stand[side]!).toBeGreaterThan(0.002);
+      expect(walk[side]! - stand[side]!).toBeLessThan(0.01);
     }
     scene.leave(d);
   });
