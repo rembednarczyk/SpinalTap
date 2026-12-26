@@ -32,3 +32,12 @@ W toku: worktree mrok (światło, npr), zwolniony (sim, auta), gen-material (too
 
 ## Wznowienie
 Praca wstrzymana 25.12 07:50, stan jest w commicie „wip(engine): paczka rąk, stan przy wstrzymaniu” na gałęzi fix/rece-w-ciele. Zacznij od jego przeglądu.
+
+## Zakres rundy 3 (26.12 ok. 16:45, decyzja użytkownika; ma pierwszeństwo przed punktami wyżej, dotyczy autora i obu kontroli)
+Użytkownik obejrzał film i zgodził się na JEDNĄ dodatkową poprawkę, tylko na dwa ruchy:
+1. **Zwykły bieg 3,5 m/s** (najczęstszy ruch Seki): ręce wiszą najwyżej tak daleko od ciała jak w chodzie 1,4 m/s po zmianie (dziś 67/70 mm u Mei wobec 24/26 mm w chodzie). Wskazówka: nogi biegną z klipu już od 2 do 4 m/s (`leg-pose.ts` WALK/RUN), a ręce i pochylenie przechodzą w bieg dopiero od 5 do 6,6 m/s (`character-animation.ts` RUN_FROM/RUN_FULL), więc przy 3,5 m/s nogi biegną, a ręce machają jak w chodzie.
+2. **Chód rannych**: ręce nie szerzej, niż trzeba, żeby dłonie i przedramiona nie wchodziły w ciało ani ubranie. Punkt odniesienia to main (Hana 20/44 mm, kąt 21/16 stopni); szerzej wolno tylko tam, gdzie main ma dłoń w ciele, z liczbą dla każdej postaci.
+Punkt 5 briefu („trucht i chód bez zmian”) przestaje obowiązywać dla truchtu. Stanie, chód 1,4, sprint, torba, skrzynia, ogłuszenie, skok, kucanie, krok w bok, siad, palenie i telefon są PRZYJĘTE: nie zmieniaj ich i nie oceniaj od nowa, sprawdź tylko, że się nie zmieniły.
+Popraw też to, co blokuje kontrola kodu 2, oraz zdania w opisie PR niezgodne z pomiarem.
+**Tułów w chodzie i biegu to osobny etap po tej paczce** (tułów i ręce z klipów Mixamo). Nie ruszaj tu tułowia, a zmianę rąk w biegu zrób małą, bo ten etap ją zastąpi.
+Dowód: ten sam film co dla użytkownika. Skrypt S/rece-film/film-rece.ts (kopiujesz do tools/character-preview/src, nie commitujesz), klatki wersji „dziś” są w S/rece-film/klatki-przed, wersja z rundy 2 w S/rece-film/klatki-po; nowe zapisz do S/rece-film/klatki-r3 (ruchy: biegnie,ranna-idzie; potem idzie,sprint jako kontrola).

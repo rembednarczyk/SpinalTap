@@ -1,0 +1,9 @@
+import { it } from "vitest";
+import { sheetFigure } from "./sheet-figure";
+it("x", () => {
+  for (const l of [1.2, 1.45, 1.7]) for (const r of [-0.2, 0, 0.1, 0.3]) for (const a of [0, 0.3, 0.5, 0.8]) {
+    const f = sheetFigure(); f.pose(l, r, 1.4, 1.6, a); f.sheet.update(1 / 60, 0, 12);
+    const w = () => f.points()[3]!.x - f.points()[11]!.x; const w0 = w(); for (let i = 0; i < 180; i++) f.sheet.update(1 / 60, 0, 12);
+    console.log("P", l, r, a, w0.toFixed(3), w().toFixed(3));
+  }
+});
