@@ -3,7 +3,7 @@ Historia: stan-orkiestratora-dziennik.md (tylko grep). Kopia obu plików: gałą
 
 ## Teraz (26.12, 10:08)
 - Kontener wymieniony 22:18; wszystko odtworzone z kopii 21:45. S = /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad (dowiązanie do nowego katalogu).
-- origin/main f5fd72870 (#2094). Otwarty PR rejestru #2095 (scal po 6/6). Rejestr: następny G-2110, T-446.
+- origin/main f5fd72870 (#2094). Rejestr #2095 scalony, otwartych PR-ów brak. Rejestr: następny G-2110, T-446.
 - Praca (4/4, kolejność użytkownika: nadbudowy, farba, ręce, pomiar):
   - P3b-2 nadbudowy: SCALONE 10:04 (#2094, zgoda użytkownika), wdrożone 10:05. after-merge, rejestr (G-2109) i tablica zrobione; luki testów greenRoom w toon-panes.ts (`lz < hit.x`, `z0 > rows[0]`), opaski dniem za liliowe, smugi żeber oranżerii (do P3a-3).
   - P3b-3 lampiony: od 10:07, wkl8rllaw, wf_6f2f5c3c-6ea, worktree lampiony, S/brief-0143-p3b3.md, S/p3b3-workflow.js.
