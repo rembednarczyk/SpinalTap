@@ -1,4 +1,4 @@
-import type { Transform } from "@seki/core";
+import type { EntityId, Transform } from "@seki/core";
 import { Color3, type Mesh, MeshBuilder, type Scene, StandardMaterial } from "../babylon";
 
 /*
@@ -21,6 +21,12 @@ const BONNET = { y: 0.85, z: 1.35 } as const;
 
 /** How thick a car's smoke is for its damage (0 none .. 1 a wreck's). */
 export const smokeOf = (damage: number): number => Math.min(1, Math.max(0, (damage - SMOKE_FROM) / (1 - SMOKE_FROM)));
+
+/** Keeps `id` among a fleet's damaged (`hurt`) while its transform has damage (their smoke, ADR-0130 stage 7). */
+export const keepHurt = (hurt: Map<EntityId, Transform>, id: EntityId, t: Transform): void => {
+  if ((t.damage ?? 0) > 0) hurt.set(id, t);
+  else if (hurt.size > 0) hurt.delete(id);
+};
 
 /**
  * The cars that smoke this frame (ADR-0130 stage 7): the `MAX_CARS` nearest to the eye of those offered whose
