@@ -2,7 +2,8 @@
   "opis": "ADR-0132 E3f: łańcuszki płachty fartucha: stałe ruchu z obu stron, zasięg, przejście, pauza i odległość od kamery",
   "testy": [
     "packages/engine/test/sheet-chains.test.ts",
-    "packages/engine/test/sheet-hang.test.ts"
+    "packages/engine/test/sheet-hang.test.ts",
+    "packages/engine/test/sheet-parts.test.ts"
   ],
   "mutacje": [
     {
