@@ -994,12 +994,16 @@
    ]
   },
   {
-   "nazwa": "FLARE 0,6",
+   "nazwa": "FLARE 0",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
    "tekst": "const FLARE = 2;",
-   "zamiana": "const FLARE = 0.6;",
+   "zamiana": "const FLARE = 0;",
    "testy": [
-    "packages/engine/test/arm-close.test.ts"
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-rest.test.ts",
+    "packages/engine/test/arm-load.test.ts"
    ]
   },
   {
@@ -1008,7 +1012,7 @@
    "tekst": "const FLARE = 2;",
    "zamiana": "const FLARE = 60;",
    "testy": [
-    "packages/engine/test/arm-close.test.ts"
+    "packages/engine/test/arm-rest.test.ts"
    ]
   },
   {

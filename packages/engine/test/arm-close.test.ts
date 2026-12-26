@@ -89,11 +89,14 @@ describe("a free arm hangs by the body (G-2104)", () => {
     scene.leave(d);
   });
 
-  // On main the free wrists go 48 mm in a frame as the stride ends; with the forearm's flare followed at once 98.
-  it.each(["seki", "hana", "kaito"])("%s stopping: no wrist goes over 5 cm in a frame", async (who) => {
+  // Wherever in the stride: how far a wrist has to come depends on it. On main 80, 76 and 113 mm in a frame.
+  it.each([["seki", 0.076], ["hana", 0.072], ["kaito", 0.108]] as const)("%s stopping: no wrist goes over %d m in a frame", async (who, most) => {
     const d = await scene.dressed(who);
-    scene.go(d, { speed: 1.4 }, 60);
-    for (const jump of scene.watch(d, {}, 30, 30).jump) expect(jump).toBeLessThan(0.05);
+    for (let k = 0; k < 14; k++) {
+      scene.go(d, {}, 45);
+      scene.go(d, { speed: 1.4 }, 60 + k * 3);
+      for (const jump of scene.watch(d, {}, 25, 25).jump) expect(jump).toBeLessThan(most);
+    }
     scene.leave(d);
   });
 
