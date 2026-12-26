@@ -39,7 +39,6 @@ declare global {
   }
 }
 
-
 const fetches = countFetches(window);
 const boot = bootParams(location.search);
 const address = arenaAddress(location.search);

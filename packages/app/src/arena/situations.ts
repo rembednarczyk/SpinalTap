@@ -31,8 +31,6 @@ export interface Situation {
   /** Where she stands on the floor of the arena and which way she faces (0: +z, a quarter turn: +x). */
   readonly start: { readonly x: number; readonly z: number; readonly yaw: number };
   readonly enemies: readonly ArenaEnemy[];
-  /** Flags of the story the situation needs. */
-  readonly flags: readonly string[];
   readonly acts: readonly Act[];
   /** The moments of the strip's pictures, seconds from the start. */
   readonly frames: readonly number[];
@@ -50,7 +48,6 @@ const TABLE = {
     seed: 7,
     start: { x: 2, z: CLIMB_Z, yaw: EAST },
     enemies: [],
-    flags: [],
     acts: [
       { name: "bieg", seconds: 1.4, hold: { moveZ: 1 } },
       { name: "stop", seconds: 1 },
@@ -65,7 +62,6 @@ const TABLE = {
     seed: 7,
     start: { x: -9, z: 2, yaw: EAST },
     enemies: [],
-    flags: [],
     acts: [
       { name: "chod", seconds: 1.5, hold: { moveZ: 0.5 } },
       { name: "bieg", seconds: 1.5, hold: { moveZ: 1 } },
@@ -81,8 +77,7 @@ const TABLE = {
     seed: 7,
     start: { x: 0, z: CLIMB_Z, yaw: EAST },
     enemies: [{ type: "hebi_brawler", x: 1.3, z: CLIMB_Z, yaw: -EAST }],
-    // Before it the Hebi spare her unarmed (`SPARES_UNARMED_UNTIL`). Her first blow starts the fight, whatever he has noticed.
-    flags: ["met_fixer"],
+    // The Hebi spare her unarmed early in the story (`SPARES_UNARMED_UNTIL`): her first blow is what starts the fight.
     acts: [
       { name: "garda", seconds: 0.6, press: { weaponSlot: 3 } },
       { name: "cios 1", seconds: 0.1, hold: { fire: true } },

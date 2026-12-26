@@ -155,7 +155,8 @@ class Preview {
     if (free < p.free) throw new Error(`wolne ${free.toFixed(1)} GB pamięci, a otwarta strona potrzebuje ${p.free}: zamknij inny podgląd (pnpm podglad --stop) albo użyj pnpm zdjecia --ci`);
     const from = Date.now();
     const dist = join(this.#root, "reports/podglad/dist");
-    const b = spawnSync("pnpm", ["--filter", "@seki/app", "exec", "vite", "build", "--logLevel", "error", "--outDir", dist, "--emptyOutDir"], { cwd: this.#root, encoding: "utf8" });
+    // The texts' reader is a Vite server, which leaves `development` in this process's environment: the build would take React's slow code.
+    const b = spawnSync("pnpm", ["--filter", "@seki/app", "exec", "vite", "build", "--logLevel", "error", "--outDir", dist, "--emptyOutDir"], { cwd: this.#root, encoding: "utf8", env: { ...process.env, NODE_ENV: "production" } });
     if (b.status !== 0) throw new Error(`gra się nie buduje:\n${`${b.stdout}${b.stderr}`.trim().slice(-1500)}`);
     const built = seconds(from);
     const game = await p.open(dist);

@@ -74,4 +74,22 @@ describe("the arena's calls to the renderer (ADR-0144)", () => {
     expect(all.filter((c) => c.startsWith(`updateTransform [${her},`))).toHaveLength(inputsOf(SITUATIONS[id]).length);
     expect(used.size).toBe(LEFT_OUT.length);
   });
+
+  // No situation has a taunt or a change of camera yet: said on both buses, they reach the renderer alike.
+  it("what only a situation to come would show: a man's taunt, the camera's mode", () => {
+    const { session, render: game } = gameOn("cios");
+    const render = renderCalls();
+    const run = new ArenaRun(render, SITUATIONS.cios, { hour: HOUR });
+    game.take();
+    render.take();
+    const said = [session, run].map(({ bus, sim }) => {
+      const him = [...sim.world].find((e) => e.enemy)!;
+      bus.emit("NpcReacted", { entityId: him.id, reaction: "taunt", faction: "hebi" });
+      bus.emit("CameraModeChanged", { mode: "FPP" });
+      return him.id;
+    });
+    const calls = render.take();
+    expect(calls).toEqual(game.take());
+    expect(calls).toEqual([expect.stringContaining(`"kind":"talk","entityId":${said[1]}`), 'setCameraMode ["FPP"]']);
+  });
 });
