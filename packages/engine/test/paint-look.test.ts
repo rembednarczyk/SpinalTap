@@ -67,6 +67,17 @@ describe("the brush", () => {
     expect(paint(over).out[0]).toBeCloseTo(film(0.15)[0] as number, 2);
   });
 
+  it("takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge", () => {
+    // Black and white squares on the left, grey and white ones on the right: every sector is far too rough.
+    const got = paint((x, y) => {
+      const v = (Math.floor(x / 2) + Math.floor(y / 2)) & 1 ? 1 : x < 0 ? 0 : 0.5;
+      return x === 0 && y === 0 ? [0.6, 0.6, 0.6, 1] : [v, v, v, 1];
+    }).out[0] as number;
+    // With three times the least weight 0.699, with half of it over 0.73, with none 0.772.
+    expect(got).toBeGreaterThan(0.704);
+    expect(got).toBeLessThan(0.722);
+  });
+
   it("takes a sector with a slight spread in part: the edge number, from both sides", () => {
     // Half the picture is brighter by `by`: how much of it the middle pixel takes.
     const share = (by: number) => {
@@ -94,6 +105,39 @@ describe("the brush", () => {
   });
 });
 
+describe("a line finer than the brush", () => {
+  const wall = 0.4;
+  /** How much of a line a pixel wide is left after the brush, along x or on the slant. */
+  const left = (by: number, { quality = "high", slant = false, wide = 1 }: { quality?: RenderQuality; slant?: boolean; wide?: number } = {}) => {
+    const own = wall * (1 + by);
+    const got = paint((x, y) => ((slant ? x - y : y) >= 0 && (slant ? x - y : y) < wide ? [own, own, own, 1] : [wall, wall, wall, 1]), { quality }).out[0] as number;
+    return (got - (film(wall)[0] as number)) / ((film(own)[0] as number) - (film(wall)[0] as number));
+  };
+
+  it.each(["high", "medium", "low"] as const)("stays on the paint on %s, dark and bright, level and slanting: a cornice's edge, a rail", (quality) => {
+    for (const by of [-0.5, -0.32, 0.5]) for (const slant of [false, true]) expect(left(by, { quality, slant }), `${by} ${slant}`).toBeGreaterThan(0.97);
+  });
+
+  it("is one from a share of the light on, seen from both sides", () => {
+    // Under the first number the brush takes it, over the second it leaves it, and between them some of it.
+    expect(left(-0.1)).toBeLessThan(0.5);
+    expect(left(-0.17)).toBeGreaterThan(left(-0.1) + 0.15);
+    expect(left(-0.17)).toBeLessThan(0.9);
+    expect(left(-0.27)).toBeGreaterThan(0.97);
+  });
+
+  it("is not the edge of a broad thing, nor the grain of the dark", () => {
+    // By a step in the light the pixel goes with its own side, as before.
+    const step1: Picture = (x) => (x >= 0 ? [0.3, 0.3, 0.3, 1] : [0.2, 0.2, 0.2, 1]);
+    const rough: Picture = (x, y) => (step1(x, y).slice(0, 3).map((c) => c + 0.02 * grain(x, y)).concat(1) as unknown as Pixel);
+    expect(Math.abs((paint(rough).out[0] as number) - (film(0.3)[0] as number))).toBeLessThan(0.02);
+    // One step of the target in the black is half of its light and still no line.
+    const black: Picture = (x, y) => (x === 0 && y === 0 ? [1 / 255, 1 / 255, 1 / 255, 1] : [2 / 255, 2 / 255, 2 / 255, 1]);
+    const [got, own, dab] = [paint(black).out[0] as number, film(1 / 255)[0] as number, film(2 / 255)[0] as number];
+    expect((got - own) / (dab - own)).toBeGreaterThan(0.3);
+  });
+});
+
 describe("what the brush does not touch", () => {
   const own: Pixel = [0.31, 0.22, 0.4, 0];
   const marked = (alpha: number): Picture => (x, y) => (x === 0 && y === 0 ? [own[0], own[1], own[2], alpha] : [0.8, 0.8, 0.8, 1]);
@@ -109,13 +153,17 @@ describe("what the brush does not touch", () => {
     const beside = (alpha: number): Picture => (x) => (x >= 2 ? [0.42, 0.3, 0.3, alpha] : [0.4, 0.3, 0.3, 1]);
     near(paint(beside(INK_MARK.figure)).out, film(0.4, 0.3, 0.3));
     near(paint(beside(PAINT_MARK.clean)).out, film(0.4, 0.3, 0.3));
-    for (const alpha of [1, PAINT_MARK.thin]) expect(paint(beside(alpha)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.003);
+    expect(paint(beside(1)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.003);
+    // Nor of a pane or a joint: the wall's dab ends at it. The pane itself looks at both.
+    near(paint(beside(PAINT_MARK.thin)).out, film(0.4, 0.3, 0.3));
+    const pane = (alpha: number): Picture => (x) => (x >= 2 ? [0.42, 0.3, 0.3, alpha] : [0.4, 0.3, 0.3, PAINT_MARK.thin]);
+    expect(paint(pane(1)).out[0]).toBeGreaterThan((film(0.4, 0.3, 0.3)[0] as number) + 0.001);
   });
 
   it("a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour", () => {
-    // A dark bar a pixel wide, as a window's frame is.
-    const bar = (alpha: number): Picture => (x) => (x === 0 ? [0.1, 0.1, 0.1, alpha] : [0.5, 0.5, 0.5, alpha]);
-    const [frame, pane] = [film(0.1)[0] as number, film(0.5)[0] as number];
+    // A faint bar a pixel wide, no line of the drawing.
+    const bar = (alpha: number): Picture => (x) => (x === 0 ? [0.46, 0.46, 0.46, alpha] : [0.5, 0.5, 0.5, alpha]);
+    const [frame, pane] = [film(0.46)[0] as number, film(0.5)[0] as number];
     const gone = (alpha: number) => ((paint(bar(alpha)).out[0] as number) - frame) / (pane - frame);
     expect(gone(PAINT_MARK.thin)).toBeLessThan(0.3);
     expect(gone(1)).toBeGreaterThan(2 * gone(PAINT_MARK.thin));
@@ -151,7 +199,7 @@ describe("its size and its cost", () => {
   it("holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness", () => {
     expect(PAINT).toEqual({
       sectors: 8, tiers: { high: { taps: 6, radius: 3.4 }, medium: { taps: 4, radius: 2.6 }, low: { taps: 2, radius: 2.6 } },
-      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.05, 0.2],
+      thin: 0.25, least: 0.6, far: [60, 300, 0.62], edge: 660, dim: [0.05, 0.2], line: [0.12, 0.25],
     });
   });
 

@@ -6,14 +6,14 @@ import type { RenderQuality } from "./quality";
 /**
  * The paint of the trial look (ADR-0143 P1d-1, `?look=farba`): the vision's gouache, a Kuwahara filter. Round each pixel lie
  * eight sectors; the pixel takes the mean of the calmest ones, so a surface runs together into dabs and an edge stays an
- * edge. The ink goes over it afterwards and stays sharp. The scene's alpha says what is painted (`INK_MARK`): the
+ * edge. The ink goes over it afterwards and stays sharp; a line finer than the brush stays on it. The scene's alpha says what is painted (`INK_MARK`): the
  * characters, their weapons, the signs and the lights are not, and do not run into what is.
  */
 
 /**
  * The marks for the brush alone, all over `INK_READ.world`: to the ink they are the world, as they were. `clean` nothing is
  * painted (the characters' outlines, the letters, the cables), `thin` a little (the panes with their rooms and frames, the far
- * towers with their windows, as in the vision); the world is 1. A pixel half outline and half wall lies between `clean` and
+ * towers with their windows, as in the vision, and the joints of the paving, which the brush beside them passes over); the world is 1. A pixel half outline and half wall lies between `clean` and
  * the world, and stays clean: hence `thin` under them both. Under `thin` lie the ink's own marks, and nothing of theirs is painted.
  */
 export const PAINT_MARK = { clean: 253 / 255, thin: 252 / 255 } as const;
@@ -46,7 +46,12 @@ export const PAINT = {
    * step by its share of the light, and the dusk's shadows on the ground would melt where the vision's keep their edge.
    */
   dim: [0.05, 0.2],
-} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[] };
+  /**
+   * A pixel that differs from both sides of it by this share of the light, from and to, is a line finer than the brush: a
+   * cornice's edge, a bar of a window, a rail. The vision draws its lines after the paint; the game's thin ledges are there before it.
+   */
+  line: [0.12, 0.25],
+} as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[]; line: readonly number[] };
 
 /** The cables over the streets, unpainted as in the vision: their colour, and how near to it a mesh's colour is one (the poles' cables are 0.0096 off). */
 export const CABLE = { color: "#15161b", near: 0.0105 } as const;
@@ -80,6 +85,9 @@ export const PAINT_MARKS_GLSL = /* glsl */ `#if defined(PAINTED_INK) && defined(
 export const paintScale = (width: number, height: number): number => Math.max(0.55, (Math.min(width, height * 1.4) / 720) * (height > width ? 0.95 : 1));
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(Number(n.toFixed(5))));
+
+/** Near black a step of the target is no line. */
+const LINE_DARK = "0.02";
 
 /** Where a sector's samples lie, in radii, for the first of the sectors: the vision's, spread evenly over the area. */
 export const paintTaps = (taps: number): readonly (readonly [number, number])[] =>
@@ -123,6 +131,10 @@ ${
 }  vec3 sum = vec3(0.0);
   float all = 0.0;
   vec2 turn = vec2(1.0, 0.0);
+  // How bright the sectors are without the pixel itself: the first half turn of them and the ones across from these.
+  vec4 here = vec4(0.0);
+  vec4 across = vec4(0.0);
+  float mine = (own.r + own.g + own.b) / 3.0;
   for (int k = 0; k < ${PAINT.sectors}; k++) {
     vec3 m = own;
     vec3 s = own * own;
@@ -132,13 +144,16 @@ ${
 ${paintTaps(PAINT.tiers[quality].taps)
   .map(
     ([x, y]) => `    t = texture2D(textureSampler, vUV + vec2(${f(x)} * turn.x - ${f(y)} * turn.y, ${f(x)} * turn.y + ${f(y)} * turn.x) * reach);
-    on = step(0.1, brushed(t.a));
+    on = step(much, brushed(t.a));
     m += t.rgb * on;
     s += t.rgb * t.rgb * on;
     n += on;
 `,
   )
-  .join("")}    m /= n;
+  .join("")}    float side = n > 1.0 ? ((m.r + m.g + m.b) / 3.0 - mine) / (n - 1.0) : mine;
+    if (k < ${PAINT.sectors / 2}) here = vec4(here.yzw, side);
+    else across = vec4(across.yzw, side);
+    m /= n;
     s = abs(s / n - m * m);
     float dim = ${f(PAINT.dim[1])} / clamp((m.r + m.g + m.b) / 3.0, ${PAINT.dim.map(f).join(", ")});
     float w = max(1.0 / (1.0 + pow(${f(PAINT.edge)} * dim * dim * (s.r + s.g + s.b), 3.0)), 0.000001);
@@ -146,6 +161,11 @@ ${paintTaps(PAINT.tiers[quality].taps)
     all += w;
     turn = vec2(turn.x - turn.y, turn.x + turn.y) * 0.70710678;
   }
+  // A line darker than both its sides, or brighter, stays on the paint.
+  vec4 low = 1.0 - (mine + ${LINE_DARK}) / (min(here, across) + ${LINE_DARK});
+  vec4 high = 1.0 - (max(here, across) + ${LINE_DARK}) / (mine + ${LINE_DARK});
+  vec4 line = max(low, high);
+  much *= 1.0 - smoothstep(${PAINT.line.map(f).join(", ")}, max(max(line.x, line.y), max(line.z, line.w)));
   return mix(own, sum / all, much);
 }
 
