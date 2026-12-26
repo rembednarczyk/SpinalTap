@@ -7,3 +7,4 @@ S=/tmp/claude-0/s/999399459739/scratchpad. Zasady: S/brief-rules.md. Plan: S/pla
 4. Kadr `cios`: Hebi cały w każdej klatce (dziś ucięty w 0,90 s z boku i 1,15 s z przodu).
 ## Dowód
 Paski nowych sytuacji obejrzane, test zgodności wywołań z sesją gry jak w kroku 2, rozmiar gry przed i po, mutacje na GitHubie, bramki raz, opis PR S/pr-arena-3.md. Budżetów nie podnoś.
+Paski w S/arena3/. Pułapka z kroku 2: obraz nie jest powtarzalny co do piksela (oczy, sylwetka Hebi, pasy błysku), nie obiecuj tego w dokumentach.

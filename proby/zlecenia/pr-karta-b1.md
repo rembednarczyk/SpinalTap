@@ -25,12 +25,13 @@ Na Rynku i w `phone-low` tych aut nie ma w kadrze, więc nic się tam nie zmieni
 - **Ten sam obraz:** ta sama zamrożona klatka z nową listą i ze wszystkimi trójkątami jak dawniej, na Krakowskim, dachu i w zatoce z autami, o 13:00 i 22:00, dziś i w `?look=full`, oraz na Rynku o 13:00 dziś. 0 pikseli ponad próg 0,2. Wyjątek to Krakowskie w `full` w dzień: 4–12 pikseli, tyle co dwa zdjęcia bez żadnej zmiany.
 - **Te same auta:** pokazane trójkąty zaparkowanych aut mają te same pozycje i kolory co na main, co do bitu.
 - **Osobne uruchomienia main i tej gałęzi** różnią się o tyle, o ile różnią się dwa uruchomienia main, poza nocą. Na dachu, na Rynku i w zatoce w nocy było więcej (np. dach 322–595 pikseli przy 246–270 między biegami main), dlatego rozstrzyga porównanie w jednej klatce.
-- **Podmiana listy:** marsz 210 m przy 712 autach, w Node: najdłużej 3,5 ms, średnio 0,06 ms. Sposób z próby na tej samej trasie: 6,8 i 0,23 ms.
-- **Testy:** każde pokazane auto jest na liście, niepokazanego nie ma, także przy zbliżeniu, kradzieży i po wczytaniu zapisu. 39 z 39 mutacji pada.
+- **Podmiana listy:** marsz 210 m przy 712 autach, w Node: najdłużej 3,5 ms, średnio 0,06 ms. Sposób z próby na tej samej trasie: 6,8 i 0,23 ms. Przez Podwale i Podzamcze, przy dużych parkingach, lista rośnie do 271 tys. trójkątów: średnio 0,54 ms, 99% podmian do 1,7 ms, pojedyncze do ok. 17 ms (z próby: 5,7, 22 i 114 ms).
+- **Testy:** każde pokazane auto jest na liście, niepokazanego nie ma, także przy zbliżeniu, kradzieży i po wczytaniu zapisu. 39 z 39 mutacji pada; jedna z 12 mutacji niezależnej kontroli przechodziła, więc doszedł test kafla za dalekim rogiem kadru.
 - **Pomiar w grze:** oba adresy przechodzą do końca. W oknach „bufor stoi” i „meble w kadrze” obraz jest ten sam, a trójkątów mniej (Rynek 5,08 → 3,30 mln, Krakowskie 6,14 → 4,64 mln).
 
 ## Czego nie sprawdzono
 - Telefonu ani milisekund na prawdziwej karcie.
+- Okna „odczyt”, „3 klatki w locie”, „pytanie na początku” i „równe 30” idą teraz jedno po drugim bez okna bazowego pomiędzy. Gdy telefon nagle zwolni w tym odcinku, różnica pójdzie na ich konto.
 - Aut widocznych z bliska w miejscu `,ulica`: na tym odcinku są w zasięgu rysowania, ale stoją za domami.
 
 ## Do decyzji
