@@ -26,7 +26,6 @@ const setup = () => {
     return list.filter((v, i) => i % 3 === 0 && v !== list[i + 1]).map((v) => v / 3);
   };
   const cut = () => {
-    camera.computeWorldMatrix(true);
     scene.setTransformMatrix(camera.getViewMatrix(true), camera.getProjectionMatrix());
     return furnitureInView(scene.meshes, scene.frustumPlanes);
   };
