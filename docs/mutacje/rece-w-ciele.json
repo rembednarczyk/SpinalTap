@@ -298,6 +298,594 @@
    "testy": [
     "packages/engine/test/arm-load.test.ts"
    ]
+  },
+  {
+   "nazwa": "ACTIVITY_BLEND_SECONDS 0.15",
+   "plik": "packages/engine/src/renderer/activity-poses.ts",
+   "tekst": "ACTIVITY_BLEND_SECONDS = 0.3;",
+   "zamiana": "ACTIVITY_BLEND_SECONDS = 0.15;",
+   "testy": [
+    "packages/engine/test/activities.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ACTIVITY_BLEND_SECONDS 0.9",
+   "plik": "packages/engine/src/renderer/activity-poses.ts",
+   "tekst": "ACTIVITY_BLEND_SECONDS = 0.3;",
+   "zamiana": "ACTIVITY_BLEND_SECONDS = 0.9;",
+   "testy": [
+    "packages/engine/test/activities.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FIST 2",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "FIST = 4;",
+   "zamiana": "FIST = 2;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FIST 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "FIST = 4;",
+   "zamiana": "FIST = 0;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "CUFF 0.015 (mankiet każdego pliku gry mieści się w paśmie)",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "const CUFF = 0.03;",
+   "zamiana": "const CUFF = 0.015;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "CUFF 0.09 (mankiet każdego pliku gry mieści się w paśmie)",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "const CUFF = 0.03;",
+   "zamiana": "const CUFF = 0.09;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "OVER_JOINT 1 (różnica do 7 mm nad stawem)",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "OVER_JOINT = 3;",
+   "zamiana": "OVER_JOINT = 1;",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "OVER_JOINT 9 (różnica do 7 mm nad stawem)",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "OVER_JOINT = 3;",
+   "zamiana": "OVER_JOINT = 9;",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "STANDING 0.3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "STANDING = 0.6;",
+   "zamiana": "STANDING = 0.3;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "STANDING 1.8",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "STANDING = 0.6;",
+   "zamiana": "STANDING = 1.8;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FIRST_STEPS 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "FIRST_STEPS = 12;",
+   "zamiana": "FIRST_STEPS = 1;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FIRST_STEPS 36 (ręka staje po kilku krokach)",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "FIRST_STEPS = 12;",
+   "zamiana": "FIRST_STEPS = 36;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "CELL 0.01",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const CELL = 0.02;",
+   "zamiana": "const CELL = 0.01;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "CELL 0.06",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const CELL = 0.02;",
+   "zamiana": "const CELL = 0.06;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HOLE 2",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "HOLE = 4;",
+   "zamiana": "HOLE = 2;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HOLE 12",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "HOLE = 4;",
+   "zamiana": "HOLE = 12;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNOT 0.015",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const KNOT = 0.03;",
+   "zamiana": "const KNOT = 0.015;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "KNOT 0.09",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "const KNOT = 0.03;",
+   "zamiana": "const KNOT = 0.09;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FAR 0.06",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "FAR = 0.12;",
+   "zamiana": "FAR = 0.06;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FAR 0.36",
+   "plik": "packages/engine/src/renderer/body-room.ts",
+   "tekst": "FAR = 0.12;",
+   "zamiana": "FAR = 0.36;",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DOWN -0.6",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "const DOWN = 0.35;",
+   "zamiana": "const DOWN = -0.6;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "DOWN 1.05",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "const DOWN = 0.35;",
+   "zamiana": "const DOWN = 1.05;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ELBOW_OUT 0",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "ELBOW_OUT = 0.6;",
+   "zamiana": "ELBOW_OUT = 0;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ELBOW_OUT 1.8",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "ELBOW_OUT = 0.6;",
+   "zamiana": "ELBOW_OUT = 1.8;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ARM 0.215",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "const ARM = 0.43;",
+   "zamiana": "const ARM = 0.215;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ARM 1.29",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "const ARM = 0.43;",
+   "zamiana": "const ARM = 1.29;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LADEN 0",
+   "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "tekst": "LADEN = 0.7;",
+   "zamiana": "LADEN = 0;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LADEN 2.1",
+   "plik": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "tekst": "LADEN = 0.7;",
+   "zamiana": "LADEN = 2.1;",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HAND_THICK 0.004",
+   "plik": "packages/engine/src/renderer/hand-spots.ts",
+   "tekst": "HAND_THICK = 0.012;",
+   "zamiana": "HAND_THICK = 0.004;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HAND_THICK 0.036",
+   "plik": "packages/engine/src/renderer/hand-spots.ts",
+   "tekst": "HAND_THICK = 0.012;",
+   "zamiana": "HAND_THICK = 0.036;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OF_HAND 0",
+   "plik": "packages/engine/src/renderer/hand-spots.ts",
+   "tekst": "OF_HAND = 6;",
+   "zamiana": "OF_HAND = 0;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OF_HAND 12",
+   "plik": "packages/engine/src/renderer/hand-spots.ts",
+   "tekst": "OF_HAND = 6;",
+   "zamiana": "OF_HAND = 12;",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.fore 0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.03, hand: 0.014, legs: 0.003, walk: 0.005",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.legs 0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.003, hand: 0.014, legs: 0.03, walk: 0.005",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.walk 0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.03",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.walk 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0.005",
+   "zamiana": "fore: 0.003, hand: 0.014, legs: 0.003, walk: 0",
+   "testy": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "nazwa": "TOUCH.hand 0,05",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hand: 0.01, fore: 0.018",
+   "zamiana": "hand: 0.05, fore: 0.018",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "TOUCH.fore 0,08",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hand: 0.01, fore: 0.018",
+   "zamiana": "hand: 0.01, fore: 0.08",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "MOST_TURN 0,1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.5, 6, 3];",
+   "zamiana": "[0.1, 6, 3];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FASTEST 3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.5, 6, 3];",
+   "zamiana": "[0.5, 3, 3];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FASTEST 60",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.5, 6, 3];",
+   "zamiana": "[0.5, 60, 3];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FASTEST_MOVING 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.5, 6, 3];",
+   "zamiana": "[0.5, 6, 1];",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FASTEST_MOVING 9",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.5, 6, 3];",
+   "zamiana": "[0.5, 6, 9];",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RUNS.over 9",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "over: 1.4 }",
+   "zamiana": "over: 9 }",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "OUT 4",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[40, 4];",
+   "zamiana": "[4, 4];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BACK 40",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[40, 4];",
+   "zamiana": "[40, 40];",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "CLOSES 2",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.6, 0.25, 0.3, 0.6]",
+   "zamiana": "[0.6, 2, 0.3, 0.6]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BACK_IN 0,02",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.6, 0.25, 0.3, 0.6]",
+   "zamiana": "[0.6, 0.25, 0.02, 0.6]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BACK_OUT 0,06",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.6, 0.25, 0.3, 0.6]",
+   "zamiana": "[0.6, 0.25, 0.3, 0.06]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "MOST_OUT 1,2",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[0.05, 0.4, 0.25]",
+   "zamiana": "[0.05, 1.2, 0.25]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "nazwa": "AHEAD i SOFT 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[6 / 57.3, 9 / 57.3]",
+   "zamiana": "[0, 0]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "AHEAD i SOFT ×3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "[6 / 57.3, 9 / 57.3]",
+   "zamiana": "[25 / 57.3, 30 / 57.3]",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "HIGH 0,3 (udo i tak jest w tabeli)",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "HIGH = Math.cos(1);",
+   "zamiana": "HIGH = Math.cos(0.3);",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "LIFTED 0,9",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "LIFTED = Math.cos(0.15);",
+   "zamiana": "LIFTED = Math.cos(0.9);",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tylko lewa ręka",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "for (const side of [0, 1] as const) {\n    shown.free[side] +=",
+   "zamiana": "for (const side of [0] as const) {\n    shown.free[side] +=",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "tylko prawa ręka",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "for (const side of [0, 1] as const) {\n    shown.free[side] +=",
+   "zamiana": "for (const side of [1] as const) {\n    shown.free[side] +=",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "lewa dłoń 3 cm dalej",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "build, down, ahead, folds: foldsOf(side), off, pad,",
+   "zamiana": "build, down, ahead, folds: foldsOf(side), off: off + (side === 0 ? 0.03 : 0), pad,",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "prawa dłoń 3 cm dalej",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "build, down, ahead, folds: foldsOf(side), off, pad,",
+   "zamiana": "build, down, ahead, folds: foldsOf(side), off: off + (side === 1 ? 0.03 : 0), pad,",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLDS.from 2,4",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "{ from: 0.8, over: 0.4, by: 0.024 }",
+   "zamiana": "{ from: 2.4, over: 0.4, by: 0.024 }",
+   "testy": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "FOLDS.from 0,2",
+   "plik": "packages/engine/src/renderer/body-now.ts",
+   "tekst": "{ from: 0.8, over: 0.4, by: 0.024 }",
+   "zamiana": "{ from: 0.2, over: 0.4, by: 0.024 }",
+   "testy": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "nazwa": "BAG.drop 0,27",
+   "plik": "packages/engine/src/renderer/carried-load.ts",
+   "tekst": "h: 0.3, d: 0.26, drop: 0.09",
+   "zamiana": "h: 0.3, d: 0.26, drop: 0.27",
+   "testy": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
   }
  ]
 }
