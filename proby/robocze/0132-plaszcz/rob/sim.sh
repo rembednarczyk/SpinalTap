@@ -1,0 +1,2 @@
+cd /home/user/SpinalTap/.claude/worktrees/plaszcz; O=/tmp/claude-0/s/999399459739/scratchpad/0132-plaszcz/rob
+for k in stanie,chód bieg,zwrot siad,kucanie; do for c in kurosawa:kuro ume:ume; do /home/user/bin/seki-heavy timeout 850 python3 -I tools/blender/garments/coatsim.py --card tools/blender/characters/chars/${c%:*}/karta.json --pozy $O/${c#*:}8.poz.json --klip $k --out $O/wzor8-${c#*:}; done; done; echo KONIEC

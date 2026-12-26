@@ -22,7 +22,7 @@ it.each(process.env.R5_WHO.split(","))("%s", async (who) => {
       if (i % 2 === 0) { const r = d.arms.read(); o.forEach((q, k) => { q.dep = Math.max(q.dep, r.hand[k].depth * 1000); q.fore = Math.max(q.fore, r.fore[k].depth * 1000); q.gap.push(r.hand[k].gap * 1000); }); }
     }
     const m = (a) => Math.round(a.reduce((x, y) => x + y, 0) / a.length), M = (a) => Math.round(Math.max(...a)), L = (a) => Math.round(Math.min(...a));
-    appendFileSync(process.env.R5_OUT, `${JSON.stringify(P)} ${who} ${speed} h${hurt}: ` + o.map((q) => `tyl ${m(q.back)} (${L(q.back)}..${M(q.back)}) bok ${m(q.out)} zgi ${L(q.bend)}..${M(q.bend)} odst ${m(q.gap)} max ${M(q.gap)} wciele ${Math.round(q.dep)}/${Math.round(q.fore)} skok ${Math.round(q.jump)}`).join(" | ") + "\n");
+    appendFileSync(process.env.R5_OUT, `${JSON.stringify(P)} ${who} ${speed} h${hurt} fl${(+globalThis.FL).toFixed(2)}: ` + o.map((q) => `tyl ${m(q.back)} (${L(q.back)}..${M(q.back)}) bok ${m(q.out)} zgi ${L(q.bend)}..${M(q.bend)} odst ${m(q.gap)} max ${M(q.gap)} wciele ${Math.round(q.dep)}/${Math.round(q.fore)} skok ${Math.round(q.jump)}`).join(" | ") + "\n");
     scene.leave(d);
   }
 }, 3e6);

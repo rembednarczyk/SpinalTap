@@ -1,8 +1,51 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 3e5e22180..75ded4c65 100644
+index 3e5e22180..d21844ff0 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
-@@ -381,6 +381,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+@@ -103,6 +103,9 @@ interface Side {
+   readonly hurt: number;
+   /** How far it limps along (0..1). */
+   readonly limp: number;
++  readonly wide: number;
++  readonly opens: number;
++  readonly closes: number;
+   /** A bag hangs from its hand. */
+   readonly bag: boolean;
+   /** Its hand's spots as the fingers are now. */
+@@ -229,13 +232,13 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
+   let [out, inward] = [shown.out[side], shown.back[side]];
+   for (let k = shown.fresh ? FIRST_STEPS : 1; k > 0; k--) {
+     // Out as far as it needs with the forearm straight on, then the forearm in as far as it may.
+-    out = Math.min(MOST_OUT + LIMPS.out * s.limp, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
++    out = Math.min(MOST_OUT + LIMPS.out * s.wide, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
+     inward = Math.min(MOST_BACK, Math.max(0, inward - lacking(s, out, inward, 0, HAND_SPOTS + 1, true)));
+   }
+   if (!shown.fresh) {
+     // Sprinting, the legs come round before the arm would be back.
+     const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over) * (1 - eased(jogShown(rig)))) * (s.bag ? LADEN : 1);
+-    out = follow(shown.out[side], out, dt * OPENS * (1 + (LIMPS.opens - 1) * s.limp), slack * CLOSES * (1 + (LIMPS.closes - 1) * s.limp));
++    out = follow(shown.out[side], out, dt * OPENS * (1 + (LIMPS.opens - 1) * s.opens), slack * CLOSES * (1 + (LIMPS.closes - 1) * s.closes));
+     inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
+   }
+   [shown.out[side], shown.back[side]] = [out, inward];
+@@ -369,18 +372,23 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+   const [jog, hurt] = [eased(jogShown(rig)), limpOf(rig.hurt ?? 0)];
+   // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
+   const limp = hurt * (1 - shown.still) * (1 - jog);
++  const way0 = hurt * (1 - shown.still);
++  const Q = ((globalThis as any).P ?? []).slice(5);
++  if (Q.length < 4) Q.push(0, 0, 1, 1);
+   const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - Math.max(limp, jog * (1 - hurt))) + ROOM.jog * jog * (1 - hurt);
++  (globalThis as any).FL = room.flare;
+   for (const side of [0, 1] as const) {
+     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
+     // Beside the bad leg.
+     const bad = side === 0 ? limp : 0;
+-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, room.flare)) - bad * LIMPS.skirt * room.flare, off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, room.flare)) - bad * LIMPS.skirt * room.flare, off: off + (Q[5] ?? 0) * way0 * Math.min(1, jog * 2.4), pad, hurt: rig.hurt ?? 0, limp, wide: Q[0] ? way0 : limp, opens: Q[1] ? way0 : limp, closes: way0 * (1 - Math.min(1, jog * 2.4) * Q[2 + side]), bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+     shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
+     const rests = shown.rests[side] * shown.free[side];
+     const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
      if (rests > 0) restArm(s, shown, rests, size, dt);
      // On its way to the thigh it goes round it, not through.
      clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
@@ -31,7 +74,7 @@ index 763a6f755..80087c5bd 100644
  /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
  export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
 diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
-index 330cf3c03..83eef46b6 100644
+index 330cf3c03..4f76e811d 100644
 --- a/packages/engine/src/renderer/character-animation.ts
 +++ b/packages/engine/src/renderer/character-animation.ts
 @@ -5,6 +5,7 @@ import type { CharacterRig, Swing } from "./character-rig";
@@ -42,11 +85,14 @@ index 330cf3c03..83eef46b6 100644
  import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
  import { turnToes } from "./toes-up";
  import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-motion";
-@@ -251,7 +252,7 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
+@@ -250,8 +251,9 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
+ };
  
  /** Takes an arm posed as `freeArm` over into a jog's, `w` of the way. */
- const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
+-const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
 -  const [from, to] = [freeArm(swing, run), jogArm(swing)];
++const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w0: number): void => {
++  const hl = limpOf(rig.hurt ?? 0), PM = (globalThis as any).P?.[9] ?? 1; const w = w0 + (Math.min(1, PM * w0) - w0) * hl;
 +  const [from, to] = [freeArm(swing, run), jogArm(swing, limpOf(rig.hurt ?? 0))];
    const [arm, elbow] = side === 0 ? [rig.armL, rig.elbowL] : [rig.armR, rig.elbowR];
    arm.rotation.x += (to.armX - from.armX) * w;

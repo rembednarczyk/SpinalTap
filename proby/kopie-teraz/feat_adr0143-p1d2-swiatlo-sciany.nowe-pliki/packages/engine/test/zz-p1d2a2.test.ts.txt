@@ -21,3 +21,28 @@ it("clinic", () => {
   for (let v = 0; v < s.positions.length / 3; v++) if (s.normals[3 * v + 2]! < -0.98 && s.uvs2[2 * v]! % 128 > 0.5) out.push([s.positions[3 * v], s.positions[3 * v + 1], s.positions[3 * v + 2], s.uvs[2 * v], s.uvs[2 * v + 1], s.uvs2[2 * v]].map((x) => x!.toFixed(2)).join(" "));
   writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/p1d2a2-clinic.txt", out.join("\n"));
 });
+import { planFrameSigns, planFarSolids } from "../src/renderer/mapcity/cell-plan";
+import { planCanyonSigns } from "../src/renderer/mapcity/canyon-signs";
+import { findSpans } from "../src/renderer/mapcity/canyon-plan";
+import { quietSpans } from "../src/renderer/mapcity/lantern-lines";
+import { neonOf, signSources, shopSources } from "../src/renderer/mapcity/neon-sources";
+import { neonFalloff } from "../src/npr/neon-field";
+void planFarSolids;
+it("sources", () => {
+  const fr = deptakFrames(); const { entries } = clinicCell();
+  const spans = quietSpans(fr.flatMap((f) => findSpans(f, entries.acrossAt)));
+  const out: string[] = [];
+  const s = new MeshSink(); planFrameSigns(s, fr, () => 0, entries.drawnGround); planCanyonSigns(s, fr, spans, false, false, []);
+  const src = [...signSources(s, null ).map((x) => ({ ...x, w: "sign" })), ...shopSources(fr).map((x) => ({ ...x, w: "shop" }))];
+  const want = [1419, 1390, 1423, 1388, 1389, 1404, 1422];
+  for (const f of fr.filter((x) => want.includes(x.b.id))) for (const w of f.walls) {
+    if (w.bay <= 0 || w.length < 6) continue;
+    for (const t of [0.25, 0.75]) for (const h of [f.ground + 1.5, f.ground + f.storey + 1.5, f.ground + 2 * f.storey + 1.5]) {
+      if (h > f.eave - f.b.base) continue;
+      const p = { x: w.a.x + (w.b.x - w.a.x) * t + w.nx * 0.42, y: f.b.base + h, z: w.a.z + (w.b.z - w.a.z) * t + w.nz * 0.42 };
+      const c = src.map((q) => { const d = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z); return { q, v: neonFalloff(d, q.reach) * q.power * ((q.x - p.x) * w.nx + (q.z - p.z) * w.nz > 0 ? 1 : 0), d }; }).filter((x) => x.v > 0.01).sort((a, b) => b.v - a.v);
+      out.push(`${f.b.id} n(${w.nx.toFixed(1)},${w.nz.toFixed(1)}) at ${p.x.toFixed(0)},${p.z.toFixed(0)} h ${h.toFixed(1)} sum ${c.reduce((a, x) => a + x.v, 0).toFixed(2)}: ` + c.slice(0, 5).map((x) => `${x.q.w} ${x.v.toFixed(2)} d${x.d.toFixed(1)} y${x.q.y.toFixed(1)} p${x.q.power.toFixed(2)} [${x.q.color.map((k) => k.toFixed(2))}]`).join(" | "));
+    }
+  }
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/p1d2a2-src.txt", out.join("\n"));
+});

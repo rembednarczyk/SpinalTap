@@ -15,7 +15,7 @@ def seen(b,p):
         g,r=raster.shot(p,b.t[lid],look[0],mid,.7,(n,n),look[1]); on=(f>=0)&(g>=0); on[on]=b.layer[f[on]]=='spodnie'
         if not on.any(): continue
         d=lambda k,s: np.einsum('nk,nkc->nc',s,p[b.t[k]])@tw
-        a=d(f[on],s[on])-d(lid[g[on]],r[on]); k=(a>.0005)&(a<.08); c=k.sum()*PX*PX*1e4
+        a=d(f[on],s[on])-d(lid[g[on]],r[on]); k=(a>.0005)&(a<.045); c=k.sum()*PX*PX*1e4
         if c>best[0]: best=(round(float(c),1),look,np.round(np.einsum('nk,nkc->nc',s[on][k],p[b.t[f[on][k]]]).mean(0),2).tolist())
     return best
 def one(a):
