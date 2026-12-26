@@ -37,7 +37,7 @@ Status: Przyjęty (26.12; decyzja użytkownika w `docs/decyzje.md`, „Szybsze e
 | dwa przebiegi z ziarnem 7 | te same pozycje w każdym kroku, także w osobnych procesach i na 0, 24 i 28 kaflach |
 | ziarno 8 | inne pozycje |
 
-Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończyło się jej śmiercią. Bez tego też działa i jest powtarzalna, a Seki ginie między 35. a 40. sekundą. W każdej wersji ruszał się tylko `hebi_brawler`; strzelec `hebi_ganger` nie zauważył Seki i stał w miejscu. Sytuacja `cios` w kroku 2 nie może więc zakładać, że samo postawienie wroga na placu uruchomi walkę.
+Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończyło się jej śmiercią. Bez tego też działa i jest powtarzalna, a Seki ginie ok. 40. sekundy (zależnie od ziarna między 35. a 45.). W każdej wersji ruszał się tylko `hebi_brawler`; strzelec `hebi_ganger` nie zauważył Seki i stał w miejscu. Sytuacja `cios` w kroku 2 nie może więc zakładać, że samo postawienie wroga na placu uruchomi walkę.
 
 ## Konsekwencje
 - Strona areny otwiera te same kafle co gra. `sim` i `engine` nie wymagają dla niej zmian.
