@@ -47,7 +47,9 @@ export const enCityCost = {
   "cityCost.part.far": "no far city",
   "cityCost.part.resolution": "half the pixels",
   "cityCost.part.simulation": "no simulation",
-  "cityCost.part.double": "twice the pixels",
+  "cityCost.part.still": "the geometry buffer standing still",
+  "cityCost.part.tiles": "only the furniture in view",
+  "cityCost.part.street": "Krakowskie Przedmieście",
   "cityCost.part.read": "a pixel read after the frame",
   "cityCost.part.three": "3 frames in flight",
   "cityCost.part.first": "pacer asked first",
@@ -73,6 +75,9 @@ export const enCityCost = {
   "cityCost.holds.pacer": "Our pacer holds the frame: it lasts {mean} ms, and “{name}” takes {gain} ms off it.",
   "cityCost.holds.unknown": "The measurement does not tell what holds the frame: it lasts {mean} ms, {floor} would do for the CPU and the screen, the card takes {least} to {most} ms, and differences under {noise} ms are noise.",
   "cityCost.holds.refresh": "The measurement does not tell what holds the frame: the screen changed its refresh rate on the way, run it again.",
+  "cityCost.saves.ink": "The ink costs {ink} ms: the city drawn a second time into the geometry buffer {geometry}, the passes over the picture {passes} (noise {noise}).",
+  "cityCost.saves.tiles": "The furniture out of view costs {mean} ±{error} ms ({each}), {triangles}k triangles a frame: tiles of 64 m would save no more.",
+  "cityCost.saves.tilesHeld": "The furniture out of view costs {mean} ±{error} ms ({each}), {triangles}k triangles a frame. The screen or the processor held a window, so it may cost more.",
 } as const satisfies Readonly<Record<string, Message>>;
 
 export type CityCostKey = keyof typeof enCityCost;

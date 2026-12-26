@@ -24,15 +24,55 @@ Przeliczniki: „reszta” na telefonie to 9,9 ms, udziały w niej są z maszyny
 **Wynik 0b (czwarty pomiar, 26.12, ADR-0079): klatkę trzyma karta.** Dlatego dalsze odchudzanie dotyczy karty, bez zmiany wyglądu:
 - **K1. Kreska bez drugiego rysowania miasta** (do 6,4 ms, górna granica z wyłączenia całości): głębokość i normalne z tego samego przebiegu, co obraz (kilka celów naraz, WebGL2), albo tylko głębokość, a normalne z niej. Najpierw próba na jednej scenie z porównaniem pikseli i pomiarem na telefonie; kreska ma zostać taka sama.
 - **K2. Rozdzielczość na telefonie** (połowa pikseli daje 6,5 ms): mniej pikseli z ostrzejszym powiększeniem, napisy HUD bez zmian. To zmienia obraz, więc zdjęcia i decyzja użytkownika.
-- **K3. Meble w kaflach 64 m** (rezerwa 8, warunek spełniony): bez mebli trzeci pomiar pokazał -1,9 ms, więc zysk będzie mniejszy.
+- **K3. Meble w kaflach 64 m** (rezerwa 8, warunek spełniony; warunki w „Karta”, B2): bez mebli trzeci pomiar pokazał -1,9 ms, więc zysk będzie mniejszy.
 - Potem równe 30 kl./s (E3d) i piąty pomiar. Każdy nowy przebieg „Pełnej mocy” dostaje wersję na telefon z kosztem na karcie.
+
+## Karta: co rysuje klatka i cztery drogi (próba K1/K3, 26.12)
+Tysiące trójkątów, 806x271, `high`, 20:00, deszcz, przed B1. Odległość liczona od oka do środka trójkąta. Obraz i bufor geometrii mają prawie to samo, więc tabela pokazuje jeden przebieg (bufor); poświata rysowała ponadto auta.
+
+| Rodzaj | Rynek: do 25 / 25–75 / dalej | Krakowskie | Dach |
+|---|---|---|---|
+| meble | 10 / 85 / 1434 | 39 / 208 / 1540 | 0 / 240 / 1607 |
+| auta | 0 (siatka poza kadrem) | 0 / 0 / 1710 | 0 / 0 / 1708 |
+| grunt | 4 / 28 / 550 | 3 / 20 / 483 | 0 / 23 / 594 |
+| ściany | 1 / 10 / 112 | 11 / 73 / 253 | 1 / 85 / 252 |
+| postacie | 91 / 75 / 18 | 34 / 224 / 20 | 0 / 4 / 20 |
+| horyzont, drony, reszta | 0 / 1 / 119 | 0 / 5 / 125 | 0 / 0 / 125 |
+| **Cała klatka** (cień, bufor, obraz, poświata, efekty) | 5289, 368 wywołań | 11 383, 569 wywołań | 11 173, 192 wywołania |
+
+Z 1,5–1,8 mln trójkątów mebli w kadrze leży 0,45–0,79 mln, reszta za plecami albo z boku.
+
+| Droga | Trójkąty na klatkę: Rynek / Krakowskie / dach | Wywołania | Obraz | Wynik |
+|---|---|---|---|---|
+| dziś | 5,27 / 11,41 / 11,13 mln | 385 / 570 / 193 | | |
+| **auta:** tylko pokazane | bez zmian / 6,29 / 6,02 | bez zmian | 0 pikseli | **B1, zrobione** |
+| auta i kafle mebli 64 m | 3,56 / 4,86 / 4,59 | 437 / 622 / 245 | 0 pikseli ponad szum | czeka na telefon (B2) |
+| to samo, meble w buforze do 75 m | 3,07 / 4,21 / 3,94 | 412 / 598 / 221 | dach 3 piksele w nocy, 34 w dzień, w przejeździe 13–33 na klatkę; `full` odpada | odrzucone |
+| bufor z próbek obrazu | jeden przebieg mniej | | 850–5761 pikseli | odrzucone |
+| normalne z głębokości | bez zmian | | 719–6991 pikseli | odrzucone |
+
+Kafle 32 m: 541, 726 i 335 wywołań, a tylko 0,2–0,5 mln trójkątów mniej niż 64 m.
+
+**B2, kafle mebli, dopiero po pomiarze telefonu** (`?koszt=karta`, wiersz „Meble spoza kadru”). Szacunek to ok. 1 ms. Warunki krytyka:
+1. Podział raz, przy wypiekaniu, po całym meblu, nie po trójkącie i nie przy wczytaniu dzielnicy (w próbie przebudowa trwała 72–213 ms).
+2. Limit czasu przebudowy bloku z testem.
+3. Kolejność mebli w bloku zachowana, bo od niej zależy, co wygrywa przy równej głębokości.
+4. Kafle dodają 52–56 wywołań na klatkę. Przed decyzją o limicie zmierzyć sceny `w3-zewnatrz`, `zielona-budowa-tpp`, `alchemia-p2` i `phone-low`, bo stoją najbliżej limitu. Limitów nie podnosić bez decyzji użytkownika.
+
+**B1 zrobione (26.12):** zaparkowane i jadące auta (`vehicle-fleet.ts`, `shown-triangles.ts`) wysyłają na kartę tylko trójkąty wersji, które widać. Dotąd 1,648 z 1,654 mln trójkątów siatki `parked` było złożonych w punkt i rysowało się w buforze geometrii, obrazie i poświacie.
+- Krakowskie 11,41 → 6,29 mln trójkątów na klatkę, dach 11,13 → 6,02, Rynek bez zmian (5,27). Wywołania bez zmian. Pamięć na indeksy ok. 20 → 0,5 MB, a przy dużych parkingach do 3,4 MB (main 21,4); bufor już się nie zmniejsza.
+- Obraz: ta sama zamrożona klatka z listą i ze wszystkimi trójkątami jak dawniej, 13:00 i 22:00, dziś i `full` (Krakowskie, dach, zatoka z autami; Rynek o 13:00 dziś): 0 pikseli ponad próg 0,2, poza Krakowskim w `full` w dzień (4–12, tyle samo co dwa zdjęcia bez zmiany). W tych samych miejscach pokazane trójkąty zaparkowanych aut mają te same pozycje i kolory co na main, co do bitu.
+- Podmiana listy w marszu 210 m Krakowskim (712 aut, Node, 3 przejścia): 192 razy, najdłużej 3,5 ms (pierwsza), średnio 0,06 ms; sposób z próby na tej samej trasie 6,8 i 0,23 ms. W przeglądarce samo wysłanie listy na kartę trwa najwyżej 0,1 ms (do 0,5 MB, SwiftShader). Przez Podwale i Podzamcze lista rośnie do 271 tys. trójkątów (niezależna kontrola, Node, 3 przejścia): średnio 0,54 ms, 99% podmian do 1,7 ms, pojedyncze do ok. 17 ms; sposób z próby 5,7, 22 i 114 ms. Wysłanie 3,2 MB trwa zwykle 0,2 ms, najwyżej 2,7.
+- `phone-low`: bez zmian, 1,33 mln trójkątów i 185 wywołań przed i po (na `low` żadne auto nie jest tam w zasięgu). Limit 1,47 mln ma 11% zapasu niezależnie od B1; obniżenie do 1,40 mln to osobna decyzja.
+- Na Rynku tych aut nie ma w kadrze, więc zysku nie pokaże dzisiejsze miejsce pomiaru. Telefonu nie zmierzono.
+- `?koszt=karta` mierzy teraz dwie rzeczy więcej: bufor geometrii osobno od przebiegów kreski i meble spoza kadru (trzy razy w biegu). W tych oknach obraz się nie zmienia, a trójkątów ubywa: Rynek 5,08 → 3,30 mln, Krakowskie 6,14 → 4,64 (bez deszczu, tłumu i modeli). `?koszt=karta,ulica` stoi na Krakowskim.
 
 ## Etap 0. Pomiar (trzy PR)
 Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 
 **0a, `?koszt=miasto`:** baza co drugie okno (6 części, 7 baz, 5 min 51 s). Reszta rozbita: pozy, sprężyny, drony, auta, kafle, HUD, pytanie do karty, inne; rysowanie: cień, bufor, obraz, efekty. Stała pętla ok. 2 ms przed oknem pokazuje, o ile zwolnił telefon. Test: suma części równa czasowi procesora ±0,1 ms. Telefon: rozrzut baz po korekcie do 1 ms (dziś 4,8).
 
-**0b, `?koszt=karta` (25.12):** co trzyma klatkę. Połowa i podwójna liczba pikseli, odczyt 1 piksela po klatce, 3 klatki w locie, pytanie karty na początku odświeżenia, bez kreski, równe 30 kl./s; baza między oknami. Każde okno, także w `?koszt=miasto`, podaje udział klatek na 1, 2 i 3+ odświeżenia, wstrzymania `GpuPacer` i procesor odświeżeń bez rysunku. Odpowiedź: ekran, karta, oboje razem, ogranicznik, nic albo „nie rozstrzyga”; przy ekranie zdanie podaje też, od ilu do ilu ms trwa karta, bo szybszy procesor nie zejdzie poniżej tego czasu. Czeka na pomiar na telefonie.
+**0b, `?koszt=karta` (25.12, okna zmienione w B1 26.12):** co trzyma klatkę. Połowa pikseli (do 26.12 także podwójna liczba), odczyt 1 piksela po klatce, 3 klatki w locie, pytanie karty na początku odświeżenia, bez kreski, równe 30 kl./s; baza między oknami. Każde okno, także w `?koszt=miasto`, podaje udział klatek na 1, 2 i 3+ odświeżenia, wstrzymania `GpuPacer` i procesor odświeżeń bez rysunku. Odpowiedź: ekran, karta, oboje razem, ogranicznik, nic albo „nie rozstrzyga”; przy ekranie zdanie podaje też, od ilu do ilu ms trwa karta, bo szybszy procesor nie zejdzie poniżej tego czasu. Czeka na pomiar na telefonie.
 
 **Zostaje z 0b:** `?koszt=cieplo` (10 min z tłumem, okna 30 s) i `?koszt=ruch` (stały marsz).
 

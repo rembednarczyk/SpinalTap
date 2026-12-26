@@ -1,0 +1,237 @@
+{
+ "opis": "Odchudzanie karty B1 (ADR-0079, G-2103): lista trójkątów pokazanych aut, okna „bufor stoi” i „meble tylko w kadrze” w ?koszt=karta, wiersze oszczędności",
+ "testy": [
+  "packages/engine/test/vehicle-shown-triangles.test.ts",
+  "packages/engine/test/furniture-in-view.test.ts",
+  "packages/engine/test/city-cost.test.ts",
+  "packages/app/test/city-cost.test.ts",
+  "packages/app/test/city-cost-card.test.ts",
+  "packages/app/test/city-cost-start.test.ts",
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/play-on-spot.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "auta: zmiana poziomu nie prosi o listę",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "        this.owed.triangles.due = true;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "auta: lista wysyłana co klatkę",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "if (this.owed.triangles.due) sendShown",
+   "zamiana": "if (true) sendShown"
+  },
+  {
+   "nazwa": "auta: na liście także schowane",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "if (pair && (shown === \"near\" || shown === \"far\")) triangles.add(pair[shown].indices, placeOf(offset, pair, shown)[0]);",
+   "zamiana": "if (pair) triangles.add(pair[shown === \"near\" ? \"near\" : \"far\"].indices, placeOf(offset, pair, shown === \"near\" ? \"near\" : \"far\")[0]);"
+  },
+  {
+   "nazwa": "auta: na liście tylko dalekie",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "(shown === \"near\" || shown === \"far\")",
+   "zamiana": "(shown === \"far\")"
+  },
+  {
+   "nazwa": "auta: trójkąty bez przesunięcia auta w buforze",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "placeOf(offset, pair, shown)[0])",
+   "zamiana": "0)"
+  },
+  {
+   "nazwa": "auta: nowy układ buforów bez relay",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "    this.owed.triangles.relay(total);\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "auta: pudło siatki bez pudła podsiatki",
+   "plik": "packages/engine/src/renderer/vehicle-fleet.ts",
+   "tekst": "mesh.subMeshes[0]!.setBoundingInfo(mesh.buildBoundingInfo(this.min, this.max));",
+   "zamiana": "mesh.buildBoundingInfo(this.min, this.max);"
+  },
+  {
+   "nazwa": "lista: begin nie zeruje",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "  begin(): void {\n    this.count = 0;",
+   "zamiana": "  begin(): void {\n"
+  },
+  {
+   "nazwa": "lista: szersza gubi zapisane",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "      wider.set(this.list.subarray(0, this.count));\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "lista: rośnie na styk, każda podmiana to nowy bufor",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "new Uint32Array(end * 2)",
+   "zamiana": "new Uint32Array(end)"
+  },
+  {
+   "nazwa": "lista: relay nie układa siatki od nowa",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "    this.laid = null;\n    this.due = true;",
+   "zamiana": "    this.due = true;"
+  },
+  {
+   "nazwa": "lista: relay nie prosi o listę",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "    this.laid = null;\n    this.due = true;",
+   "zamiana": "    this.laid = null;"
+  },
+  {
+   "nazwa": "lista: podsiatka rysuje cały bufor",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "    mesh.subMeshes[0]!.indexCount = this.count;\n",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "lista: zawsze setIndices",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "if (this.laid !== this.list)",
+   "zamiana": "if (true)"
+  },
+  {
+   "nazwa": "lista: karta dostaje cały bufor z zapasem",
+   "plik": "packages/engine/src/renderer/shown-triangles.ts",
+   "tekst": "this.list.subarray(0, this.count));\n    mesh",
+   "zamiana": "this.list);\n    mesh"
+  },
+  {
+   "nazwa": "meble: kafel 128 m",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": "const [tx, tz] = [Math.floor(x / DETAIL_TILE), Math.floor(z / DETAIL_TILE)];",
+   "zamiana": "const [tx, tz] = [Math.floor(x / DETAIL_TILE / 2), Math.floor(z / DETAIL_TILE / 2)];"
+  },
+  {
+   "nazwa": "meble: kafel 32 m",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": "const [tx, tz] = [Math.floor(x / DETAIL_TILE), Math.floor(z / DETAIL_TILE)];",
+   "zamiana": "const [tx, tz] = [Math.floor((x / DETAIL_TILE) * 2), Math.floor((z / DETAIL_TILE) * 2)];"
+  },
+  {
+   "nazwa": "meble: także dalekie",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": "/^props-(?!far-|halo)/",
+   "zamiana": "/^props-(?!halo)/"
+  },
+  {
+   "nazwa": "meble: także poświaty",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": "/^props-(?!far-|halo)/",
+   "zamiana": "/^props-(?!far-)/"
+  },
+  {
+   "nazwa": "meble: także schowane bloki",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": " || !mesh.isEnabled()",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "meble: pusta siatka bez trójkąta",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": "kept.length > 0 ? kept : new Uint32Array(3)",
+   "zamiana": "kept"
+  },
+  {
+   "nazwa": "meble: powrót nadpisuje blok zbudowany od nowa",
+   "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
+   "tekst": "!mesh.isDisposed() && mesh.getIndices() === cut",
+   "zamiana": "!mesh.isDisposed()"
+  },
+  {
+   "nazwa": "okno still: bufor nie staje",
+   "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+   "tekst": "    buffer.refreshRate = Infinity;\n    return () => (buffer.refreshRate = every);",
+   "zamiana": "    return () => (buffer.refreshRate = every);"
+  },
+  {
+   "nazwa": "okno still: bufor nie wraca",
+   "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+   "tekst": "return () => (buffer.refreshRate = every);",
+   "zamiana": "return () => {};"
+  },
+  {
+   "nazwa": "połowa pikseli: cała",
+   "plik": "packages/engine/src/renderer/trial/city-cost.ts",
+   "tekst": "level * Math.SQRT2",
+   "zamiana": "level"
+  },
+  {
+   "nazwa": "szum: bazy jak w równych odstępach",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "* (at - from.at)) / (to.at - from.at)",
+   "zamiana": ") / 2"
+  },
+  {
+   "nazwa": "oszczędność: przebiegi bez odjęcia bufora",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "ms(ink.saved - still.saved, ink.least)",
+   "zamiana": "ms(ink.saved, ink.least)"
+  },
+  {
+   "nazwa": "oszczędność: przebiegi mimo wstrzymanego okna",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "still.least ? \"?\" : ",
+   "zamiana": ""
+  },
+  {
+   "nazwa": "oszczędność: bez ≥",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "least: w.limit !== null",
+   "zamiana": "least: false"
+  },
+  {
+   "nazwa": "oszczędność: rozrzut okna zamiast błędu średniej",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "(tiles.length - 1) / tiles.length)",
+   "zamiana": "(tiles.length - 1))"
+  },
+  {
+   "nazwa": "oszczędność: rozrzut dzielony przez n",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "/ (tiles.length - 1) /",
+   "zamiana": "/ tiles.length /"
+  },
+  {
+   "nazwa": "oszczędność: przy zmianie odświeżania",
+   "plik": "packages/app/src/city-cost-verdict.ts",
+   "tekst": "  if (e === null || e === \"refresh\") return [];\n  const against",
+   "zamiana": "  if (e === null) return [];\n  const against"
+  },
+  {
+   "nazwa": "adres: ulica przy każdym biegu",
+   "plik": "packages/app/src/boot-params.ts",
+   "tekst": "value !== \"karta,ulica\"",
+   "zamiana": "!off.includes(\"street\")"
+  },
+  {
+   "nazwa": "bieg: ulica stoi na Rynku",
+   "plik": "packages/app/src/crowd-trial.ts",
+   "tekst": "spot ?? library.places.spot",
+   "zamiana": "library.places.spot"
+  },
+  {
+   "nazwa": "nagłówek bez miejsca",
+   "plik": "packages/app/src/city-cost-report.ts",
+   "tekst": "machine.street ?",
+   "zamiana": "false ?"
+  },
+  {
+   "nazwa": "adres: ulica nie dociera do ustawienia gracza",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "params.off.includes(\"street\") ? STREET : undefined",
+   "zamiana": "undefined"
+  },
+  {
+   "nazwa": "ulica: gracz patrzy w poprzek",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "z: -81, yaw: Math.PI / 2 }",
+   "zamiana": "z: -81, yaw: 0 }"
+  }
+ ]
+}
