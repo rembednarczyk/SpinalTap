@@ -40,5 +40,17 @@ await g.stop();
 ```
 Limit 20 minut na skrypt. Czas klatki z maszyn GitHuba porównuj tylko w parze z jednego przebiegu: maszyny bywają różne.
 
+## Podgląd na żywo (`pnpm podglad`)
+Do prób w trakcie pracy, także przed commitem. Gra zostaje otwarta, a zmiana w tekście shadera wchodzi do niej bez budowania i nowego startu:
+```
+/home/user/bin/seki-heavy timeout 600 pnpm podglad mega prog --parametry "weather=clear&look=full&crowd=off&traffic=off" --out <scratchpad>/<zadanie>-podglad
+```
+- Czyta pliki z dysku worktree, z którego je puszczasz. Bierze te same kadry i tę samą listę co `pnpm zdjecia`. Następne zdjęcia nadpisują poprzednie w tym samym `--out`, więc do porównań dawaj nowy katalog.
+- Sam sprawdza, co się zmieniło. Tekst shadera (szablony w stałych `NAZWA_WIELKIMI` w `packages/engine/src`, razem z kawałkami, które wchodzą w większe) podmienia. Liczba, kod, dane albo inny pakiet: buduje grę i startuje ją od nowa, z powodem w wyniku.
+- `--sam-shader`: podmienia teksty, choć zmieniła się też liczba w TS. Dobre, gdy liczba wchodzi tylko do tekstu (`${LOOK.x.toFixed(2)}`). Jeśli idzie też do uniformu albo geometrii, na zdjęciu jej nie będzie, więc potem zrób zdjęcie bez tej opcji.
+- Shader z błędem: linia z błędem kompilatora, kod 1, a gra zostaje na poprzednim.
+- Między zleceniami gra śpi (ok. 1 % rdzenia), ale trzyma 4,6 GB pamięci. Po pracy `pnpm podglad --stop`; po 30 minutach bez zleceń zamyka się sama.
+- Zdjęcia do oceny i porównania „przed” i „po” rób przez `pnpm zdjecia --ci`: podgląd jest do szukania, a nie do dowodu.
+
 ## Na tej maszynie
 `pnpm zdjecia lista.json --dist po=<katalog zbudowanej gry>` przez `seki-heavy`, tylko gdy GitHub nie działa albo szukasz przyczyny.
