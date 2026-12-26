@@ -36,3 +36,10 @@ Kontener wymieniono. Zostały gałęzie, briefy i kod wizji; kadry, arkusze, dis
 Commituj po każdym kroku: kopia gałęzi idzie na GitHub co godzinę, a reszta dysku nie.
 
 W nowym kontenerze doinstaluj `python3 -m pip install scipy` (generator postaci); już jest od 22:46.
+
+## Tryb pracy od 26.12 (decyzja użytkownika; dla prac rozpoczętych po 11:50 i dla lampionów)
+1. **Najpierw obraz.** Etap „Obraz”: wersja, na którą można patrzeć obok wizji. Wystarcza, że gra się buduje, typy zmienionego pakietu przechodzą i testy plików, które ruszasz, są zielone. Bez mutacji, bez `pnpm gates`, bez nowych testów progów, bez opisu PR.
+2. **Domknięcie raz**, dopiero po przyjęciu obrazu: testy progów z obu stron, plik mutacji, bramki, opis PR, ADR, dziennik zmian.
+3. **Mutacje na GitHubie** (`pnpm mutate:ci`, gdy narzędzie jest na main; polecenie poda brief), nie na tej maszynie. Lokalnie najwyżej kilka, gdy szukasz przyczyny.
+4. **Tylko to, co nowe.** W kolejnej rundzie puszczasz mutacje, których plik albo test zmienił się od ostatniego zielonego przebiegu. Weryfikator nie powtarza mutacji autora, robi własne na tym, czego autor nie objął.
+5. **Kolejka jest wspólna**: jeden zestaw 6 kadrów na obejrzaną zmianę, bez zdjęć „na wszelki wypadek”; kadry „przed” robi się raz.
