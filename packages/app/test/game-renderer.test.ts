@@ -29,4 +29,10 @@ describe("the renderer's options in the game (ADR-0144)", () => {
     expect(boot.crowdTrial?.people).toBeTruthy();
     expect(gameRendererOptions(boot, BASE)).toStrictEqual({ ...GAME, look: boot.look, coverPreview: "low", crowdDistance: 0 });
   });
+
+  it("with the crowd trial's panel alone: today's crowd is what it measures, so it stays", () => {
+    const boot = bootParams("?tlum=panel");
+    expect(boot.crowdTrial?.panel).toBe(true);
+    expect(gameRendererOptions(boot, BASE)).toStrictEqual(GAME);
+  });
 });
