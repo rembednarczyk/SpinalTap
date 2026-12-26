@@ -476,6 +476,12 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
     const most = (night: number) => Math.max(...Array.from({ length: 120 }, (_, i) => seen(green, [-0.35 + (i % 12) * 0.06, 0.1 + Math.floor(i / 12) * 0.075], { eye: [0, 0.5, 5], night, light: [0.5, 0.36, 0.2] })[2]!));
     expect(most(1)).toBeGreaterThan(0.75);
     expect(most(0)).toBeLessThan(most(1) - 0.25);
+    // Along a line through its lamp the ball stands out at night, and by day is as light as the glass round it.
+    const line = (night: number) => Array.from({ length: 41 }, (_, i) => luma(seen(green, [-0.4 + i * 0.02, 0.45], { eye: [0, 0.5, 5], night, light: [0.5, 0.36, 0.2] })));
+    // [the glass at the end of the line, the ball in its middle]
+    const [night, noon] = [1, 0].map(line).map((l) => [l[0]!, l[20]!] as const);
+    expect(night![1] - night![0]).toBeGreaterThan(0.6);
+    expect(noon![1] - noon![0]).toBeLessThan(0.05);
   });
 
   it("reads as one hall: its ribs behind the glass's, a trough of green along the back at one height, two people in it", () => {
