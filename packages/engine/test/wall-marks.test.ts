@@ -67,6 +67,10 @@ describe("the marks of a wall without windows and of a trim", () => {
       lit.add(color.join(" "));
     }
     expect(lit.size).toBeGreaterThan(5);
+    // The grime down a wall goes by the seed itself, a step as fine as this one would show within a metre or two.
+    const row = (meta: readonly number[]) => Array.from({ length: 240 }, (_, i) => at(meta, [], [0.05 * i, 4.1], [0, 0, 1])[0]);
+    expect(new Set(row(trimMeta(SEED))).size).toBeGreaterThan(1);
+    expect(row(plainMeta(SEED))).toEqual(row(trimMeta(SEED)));
   });
 
   it("are written by the plans: an attic over the eaves is a wall, its cornices are trims", () => {
