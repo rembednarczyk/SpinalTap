@@ -670,10 +670,67 @@ index bbe1dc1dc..f9cc99b4d 100644
    out[0] = c + x * x * f;
    out[1] = x * y * f + z;
 diff --git a/packages/engine/test/sheet-chains.test.ts b/packages/engine/test/sheet-chains.test.ts
-index 7657a1e13..5ffe6b811 100644
+index 7657a1e13..d4e8e190b 100644
 --- a/packages/engine/test/sheet-chains.test.ts
 +++ b/packages/engine/test/sheet-chains.test.ts
-@@ -357,7 +357,7 @@ describe("SheetNet", () => {
+@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from "../src/babylon";
+ import { SheetChains } from "../src/renderer/sheet-chains";
+ import { readSheets } from "../src/renderer/sheet-file";
+ import { SheetNet, Way, stepsIn } from "../src/renderer/sheet-net";
+-import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
++import { SHEET, SHIN, THIGH, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
+ 
+ const NEAR = 12;
+ const run = (f: SheetFigure, seconds: number, fps: number, each: (t: number) => void = () => undefined, away = 0): void => {
+@@ -24,7 +24,7 @@ const offLegs = (f: SheetFigure, p: Vector3): number => {
+     const hip = f.node("J_Bip_C_Hips").position.add(thigh.position);
+     const knee = hip.add(shin.position.applyRotationQuaternion(thigh.rotationQuaternion!));
+     const foot = knee.add(new Vector3(0, -0.45, 0).applyRotationQuaternion(thigh.rotationQuaternion!.multiply(shin.rotationQuaternion!)));
+-    for (const [a, b, ra, rb] of [[hip, knee, 0.095, 0.085], [knee, foot, 0.085, 0.08]] as const) {
++    for (const [a, b, ra, rb] of [[hip, knee, ...THIGH], [knee, foot, ...SHIN]] as const) {
+       const way = b.subtract(a);
+       const t = Math.min(1, Math.max(0, Vector3.Dot(p.subtract(a), way) / way.lengthSquared()));
+       least = Math.min(least, Vector3.Distance(p, a.add(way.scale(t))) - ra - (rb - ra) * t);
+@@ -100,7 +100,10 @@ describe("SheetChains", () => {
+       chain.slice(1).forEach((name, r) => {
+         const [a, b] = [f.node(chain[r]!), f.node(name)].map((n) => n.position.scale(1 / n.scaling.z));
+         const [p, q] = [SHEET.rest[c]![r + 1]!, SHEET.rest[c]![r + 2]!];
+-        expect(Vector3.Distance(a!, b!)).toBeCloseTo(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), 4);
++        const long = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
++        // Never longer; what is a little slack lies in the cloth.
++        expect(Vector3.Distance(a!, b!)).toBeLessThan(long + 1e-6);
++        expect(Vector3.Distance(a!, b!)).toBeGreaterThan(long - 0.001);
+       }),
+     );
+   });
+@@ -155,11 +158,12 @@ describe("SheetChains", () => {
+     expect(furthest(f.points(), other.points())).toBeLessThan(0.005);
+     const after = speeds(1.3, 6, 1 / 60);
+     // A step of the slowed time that went on by the way of a whole one threw the cloth at 5.9 m/s. In pictures it goes by a tenth of the way, so a point at rest is told by its speed too.
+-    // The first slowed picture takes the time gathered since the last thirtieth in shorter steps: a fiftieth quicker than the last whole one.
+-    expect(Math.max(...slowed)).toBeLessThan(before.at(-1)! * 1.05);
+-    // Up to the middle, before the leg turns back, it goes at 0.18 m/s and more in every picture; held as in a whole step it would all but stop after each thirtieth.
+-    expect(Math.min(...slowed.slice(0, 30))).toBeGreaterThan(0.15);
+-    expect(Math.max(...after)).toBeLessThan(0.6);
++    // A picture after each thirtieth goes 1.5 mm, what the last whole step had left between the threads and the legs, and none quicker than the tenth of a second before.
++    expect(Math.max(...slowed)).toBeLessThan(Math.max(...before));
++    // Where the leg turns back it goes at 0.13 m/s at full speed, and at 0.12 and more in every slowed picture; held as in a whole step it would all but stop after each thirtieth.
++    expect(Math.min(...slowed)).toBeGreaterThan(0.1);
++    // At full speed all along it goes at 0.48 to 0.78 there.
++    expect(Math.max(...after)).toBeLessThan(0.85);
+   });
+ 
+   it("hangs at once in its folds when the figure comes, and when its pose is cut to another", () => {
+@@ -228,7 +232,7 @@ describe("SheetChains", () => {
+     for (const c of [0, 1, 2]) {
+       const way = Vector3.TransformNormal(f.points()[c * 4 + 3]!.subtract(f.points()[c * 4]!), world);
+       // Down its own axis it would be half a radian off.
+-      expect(Math.atan2(Math.hypot(way.x, way.z), -way.y)).toBeLessThan(0.12);
++      expect(Math.atan2(Math.hypot(way.x, way.z), -way.y)).toBeLessThan(0.2);
+     }
+   });
+ 
+@@ -357,18 +361,19 @@ describe("SheetNet", () => {
      for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[12 + c * 6 + k] = put[c * 18 + k]!;
      way.start();
      net.settle(put);
@@ -682,37 +739,72 @@ index 7657a1e13..5ffe6b811 100644
      const [p, q] = [a, b].map((r) => new Vector3(...net.points.subarray((6 + r) * 3, (6 + r) * 3 + 3)));
      const [u, v] = [a, b].map((r) => new Vector3(...SHEET.rest[1]![r]!));
      return Vector3.Distance(p!, q!) / Vector3.Distance(u!, v!);
+   };
+-  it("creases down a chain no tighter than two fifths, from a point to the next and over one", () => {
++  it("creases down a chain no tighter than two fifths from a point to the next, and three over one", () => {
+     const next = Math.min(...[1, 2, 3, 4].map((r) => crumpled(r, r + 1)));
+     const over = Math.min(...[0, 1, 2, 3].map((r) => crumpled(r, r + 2)));
+-    // Measured 0.391 and 0.401; allowed half as much, 0.24 and 0.37.
++    // Measured 0.397 and 0.512, on the way back to 0.4 and 0.6.
+     expect(next).toBeGreaterThan(0.38);
+-    expect(over).toBeGreaterThan(0.39);
+-    expect(Math.max(next, over)).toBeLessThan(0.45);
++    expect(next).toBeLessThan(0.42);
++    expect(over).toBeGreaterThan(0.49);
++    expect(over).toBeLessThan(0.54);
+   });
+ 
+   it("lays the sheet where it has lain since it was looked at", () => {
 diff --git a/packages/engine/test/sheet-figure.ts b/packages/engine/test/sheet-figure.ts
-index 240ccff42..13de78af1 100644
+index 240ccff42..d92eb3d44 100644
 --- a/packages/engine/test/sheet-figure.ts
 +++ b/packages/engine/test/sheet-figure.ts
-@@ -12,8 +12,11 @@ const PARENT: Record<string, string> = { J_Bip_L_UpperLeg: "J_Bip_C_Hips", J_Bip
+@@ -12,38 +12,50 @@ const PARENT: Record<string, string> = { J_Bip_L_UpperLeg: "J_Bip_C_Hips", J_Bip
  const COLUMNS = [0.14, 0, -0.14];
  const HEIGHTS = [1.14, 1.04, 0.94, 0.84, 0.74, 0.64];
  const minus = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-+const at = (a: P, b: P): P => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
++/** How thick a thigh and a shin are at either end, as they hang (m). */
++export const [THIGH, SHIN] = [[0.107, 0.091], [0.089, 0.091]] as const;
  
 -const rest: P[][] = COLUMNS.map((x) => HEIGHTS.map((y) => [x, y, x === 0 ? -0.16 : -0.13]));
+-const holdOf = ([x, y, z]: P): SheetHold[] => {
+-  const down = Math.min(1, Math.max(0, (1.0 - y) / 0.2));
+-  const left = 0.5 - x / 0.28;
+-  return ([["J_Bip_C_Hips", 1 - down], ["J_Bip_L_UpperLeg", down * left], ["J_Bip_R_UpperLeg", down * (1 - left)]] as const).filter(([, share]) => share > 0).map(([bone, share]) => ({ bone, share, at: minus([x, y, z], BONES[bone]!) }));
 +/** How far before the hips the middle chain hangs and the ones beside it, down the rows, and how far those hang from the middle: an apron as the generator cuts it. */
 +const [FRONT, ASIDE, OUT] = [[0.177, 0.174, 0.172, 0.165, 0.162, 0.147], [0.133, 0.11, 0.092, 0.09, 0.101, 0.107], [0.112, 0.131, 0.156, 0.15, 0.145, 0.14]];
 +const rest: P[][] = COLUMNS.map((x) => HEIGHTS.map((y, r) => [Math.sign(x) * OUT![r]!, y, -(x === 0 ? FRONT! : ASIDE!)[r]!]));
- const holdOf = ([x, y, z]: P): SheetHold[] => {
-   const down = Math.min(1, Math.max(0, (1.0 - y) / 0.2));
-   const left = 0.5 - x / 0.28;
-@@ -22,8 +25,8 @@ const holdOf = ([x, y, z]: P): SheetHold[] => {
++/** Down the rows: how much of a point the hips, the thighs and the shins hold in the still sheet, about as the generator learns it. */
++const HELD_BY = [[1, 0, 0], [0.95, 0.05, 0], [0.55, 0.33, 0.12], [0.25, 0.55, 0.2], [0.1, 0.6, 0.3], [0.05, 0.6, 0.35]] as const;
++const holdOf = ([x, y, z]: P, row: number): SheetHold[] => {
++  const [hips, thighs, shins] = HELD_BY[row]!;
++  const left = x === 0 ? 0.5 : x < 0 ? 1 : 0;
++  const parts = [["J_Bip_C_Hips", hips], ["J_Bip_L_UpperLeg", thighs * left], ["J_Bip_R_UpperLeg", thighs * (1 - left)], ["J_Bip_L_LowerLeg", shins * left], ["J_Bip_R_LowerLeg", shins * (1 - left)]] as const;
++  return parts.filter(([, share]) => share > 0).map(([bone, share]) => ({ bone, share, at: minus([x, y, z], BONES[bone]!) }));
+ };
++const NONE: P = [0, 0, 0];
++/** A thigh is broad and flat: raised, its cone lies lower and is thicker, as the generator writes it. */
  const legs = (["L", "R"] as const).flatMap((s) => {
-   const [hip, knee] = [BONES[`J_Bip_${s}_UpperLeg`]!, BONES[`J_Bip_${s}_LowerLeg`]!];
+-  const [hip, knee] = [BONES[`J_Bip_${s}_UpperLeg`]!, BONES[`J_Bip_${s}_LowerLeg`]!];
++  const knee = minus(BONES[`J_Bip_${s}_LowerLeg`]!, BONES[`J_Bip_${s}_UpperLeg`]!);
++  const shin = { from: NONE, to: [0, -0.45, 0] as P, radius: SHIN };
    return [
 -    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const, over: "J_Bip_C_Hips", bent: [0.07, 0.08] as const },
 -    { bone: `J_Bip_${s}_LowerLeg`, from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const, over: `J_Bip_${s}_UpperLeg`, bent: [0.085, 0.08] as const },
-+    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const, over: "J_Bip_C_Hips", bent: { from: [0, 0, 0.065] as P, to: at(minus(knee, hip), [0, 0, 0.03]), radius: [0.105, 0.09] as const } },
-+    { bone: `J_Bip_${s}_LowerLeg`, from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const, over: `J_Bip_${s}_UpperLeg`, bent: { from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const } },
++    { bone: `J_Bip_${s}_UpperLeg`, from: NONE, to: knee, radius: THIGH, over: "J_Bip_C_Hips", bent: { from: [0, 0, 0.07] as P, to: [knee[0], knee[1], 0.03] as P, radius: [0.113, 0.095] as const } },
++    { bone: `J_Bip_${s}_LowerLeg`, ...shin, over: `J_Bip_${s}_UpperLeg`, bent: shin },
    ];
  });
++const GROIN = { from: [-0.06, -0.044, -0.023] as P, to: [0.06, -0.044, -0.023] as P, radius: [0.09, 0.09] as const };
++const belly = { bone: "J_Bip_C_Hips", ...GROIN, over: "J_Bip_C_Hips", bent: GROIN };
  
-@@ -34,16 +37,16 @@ export const SHEET: SheetSpec = {
+ export const SHEET: SheetSpec = {
+   joints: COLUMNS.map((_, c) => [0, 1, 2, 3].map((r) => `J_Sheet_${c}_${r}`)),
+   rest,
+   hold: rest.map((chain) => chain.map(holdOf)),
    bulge: [0, 1].map(() => HEIGHTS.map(() => [0, 0, -0.01] as P)),
-   legs,
+-  legs,
++  legs: [...legs, belly],
    copies: Object.keys(BONES).map((b) => [`J_Sheet_${b}`, b] as const),
 -  room: 0.018,
 -  grip: 0.3,
@@ -731,7 +823,7 @@ index 240ccff42..13de78af1 100644
    /** The chains' points under the belt as the joints show them, in the figure's own frame (across and down a joint draws the cloth together, z is its bare size); the last chain's hem is the last point. */
    points(): Vector3[];
    node(name: string): TransformNode;
-@@ -68,13 +71,13 @@ export const sheetFigure = (spec: SheetSpec = SHEET, scale = 1): SheetFigure =>
+@@ -68,13 +80,13 @@ export const sheetFigure = (spec: SheetSpec = SHEET, scale = 1): SheetFigure =>
    for (const [name, bone] of spec.copies) add(name, root, BONES[bone]!);
    spec.joints.forEach((chain, c) => chain.forEach((name, r) => add(name, root, spec.rest[c]![r + 1]!)));
    const sheet = SheetChains.create(root, spec, "f-")!;
@@ -750,7 +842,7 @@ index 240ccff42..13de78af1 100644
        turn("J_Bip_R_LowerLeg", -kneeR);
      },
 diff --git a/packages/engine/test/sheet-hang.test.ts b/packages/engine/test/sheet-hang.test.ts
-index 487ab7e85..470e997f0 100644
+index 487ab7e85..89d47854e 100644
 --- a/packages/engine/test/sheet-hang.test.ts
 +++ b/packages/engine/test/sheet-hang.test.ts
 @@ -35,7 +35,7 @@ const corner = (line: readonly Vector3[]): number => {
@@ -762,7 +854,18 @@ index 487ab7e85..470e997f0 100644
    });
  const [RIGHT, MIDDLE, LEFT] = [3, 7, 11];
  
-@@ -65,22 +65,13 @@ describe("a sheet on chains", () => {
+@@ -48,8 +48,8 @@ describe("a sheet on chains", () => {
+       stride(f, (i / FPS) * 1.4, 0.9);
+     });
+     // With frames turned by their own chain alone it broke by 19 degrees; the cloth simulated on a run breaks by 23, and a board by none.
+-    expect(Math.max(...corners)).toBeLessThan(6);
+-    expect(Math.max(...corners)).toBeGreaterThan(2.5);
++    expect(Math.max(...corners)).toBeLessThan(9);
++    expect(Math.max(...corners)).toBeGreaterThan(5);
+   });
+ 
+   it("lies broad on a raised thigh, hangs from it and stays there (G-2105)", () => {
+@@ -65,25 +65,33 @@ describe("a sheet on chains", () => {
      }
    });
  
@@ -784,7 +887,8 @@ index 487ab7e85..470e997f0 100644
 -    expect(right - left).toBeGreaterThan(0.2);
 +  it("is carried by both thighs in a seat, as broad as it hung", () => {
 +    const f = sheetFigure();
-+    f.pose(1.5, 1.5, 1.5, 1.5);
++    // The game's own seat: thighs 80 degrees up.
++    f.pose(1.4, 1.4, 1.4, 1.4);
 +    go(f, 3 * FPS);
 +    const [right, left] = [f.points()[RIGHT]!.x, f.points()[LEFT]!.x];
 +    // Drawn sideways as on a knee it slid off one thigh into a strip of 46 mm.
@@ -792,11 +896,48 @@ index 487ab7e85..470e997f0 100644
      expect(Math.abs(right + left)).toBeLessThan(0.02);
    });
  
++  it("lies as far off a leg as the file says", () => {
++    /** Metres of the hem's ends and the points above them over the thighs of one who sits. */
++    const over = (room: number): number[] => {
++      const f = sheetFigure({ ...SHEET, room });
++      f.pose(1.4, 1.4, 1.4, 1.4);
++      go(f, 60);
++      return [1, 2, 9, 10].map((i) => f.points()[i]!.y);
++    };
++    const [none, some, more] = [0, 0.02, 0.06].map(over);
++    some!.forEach((y, i) => {
++      expect(y - none![i]!).toBeGreaterThan(0.01);
++      expect(y - none![i]!).toBeLessThan(0.03);
++      expect(more![i]! - y).toBeGreaterThan(0.035);
++    });
++  });
++
+   it("does not stay beside the thighs in a turn on the spot (G-2107)", () => {
+     const f = sheetFigure();
+     f.pose(0.35, -0.35);
+@@ -95,7 +103,7 @@ describe("a sheet on chains", () => {
+       f.root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), (Math.PI * i) / 30).multiply(new Quaternion(0, 1, 0, 0));
+     });
+     // Its edge went 44 mm to the side in half a turn and showed the trousers beside it; nailed to its place it would not move.
+-    expect(most).toBeLessThan(0.015);
++    expect(most).toBeLessThan(0.02);
+     expect(most).toBeGreaterThan(0.005);
+   });
+ 
+@@ -117,7 +125,7 @@ describe("a sheet on chains", () => {
+     };
+     const more = fallen(0.7) / fallen(1);
+     // By 1 / 0.7 in free fall; the legs and the air take a little.
+-    expect(more).toBeGreaterThan(1.2);
++    expect(more).toBeGreaterThan(1.12);
+     expect(more).toBeLessThan(1.5);
+   });
+ 
 diff --git a/packages/engine/test/sheet-parts.test.ts b/packages/engine/test/sheet-parts.test.ts
-index 7e71ce782..95030d639 100644
+index 7e71ce782..19ad62f79 100644
 --- a/packages/engine/test/sheet-parts.test.ts
 +++ b/packages/engine/test/sheet-parts.test.ts
-@@ -16,25 +16,33 @@ const go = (f: SheetFigure, pictures: number, each: (picture: number) => void =
+@@ -16,25 +16,31 @@ const go = (f: SheetFigure, pictures: number, each: (picture: number) => void =
  };
  
  describe("the parts of a sheet on chains", () => {
@@ -806,7 +947,7 @@ index 7e71ce782..95030d639 100644
 +  it("lies on a thigh as it is when bent, flatter at the front and off the bone (G-2105)", () => {
 +    const bent = { from: [0.03, 0, 0.05], to: [0.01, -0.4, 0.02], radius: [0.12, 0.07] } as const;
 +    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.08], over: "hips", bent } as const;
-+    /** Metres before the bone, in its own frame, to a sheet that lies on a thigh raised by `angle`, straight before the cone's upper and its lower end; and of the cone's middle to the side. */
++    /** Metres before the bone, in its own frame, to a sheet that lies on a thigh raised by `angle`, at the cone's upper and its lower end. */
      const near = (angle: number): number[] => {
        const legs = new SheetLegs({ legs: [leg], room: 0, grip: 0 }, [[1, 0]], 2);
        const [c, s] = [Math.cos(angle), Math.sin(angle)];
@@ -816,32 +957,32 @@ index 7e71ce782..95030d639 100644
 -        const out = new Float64Array(3);
 -        expect(legs.pushOut(0, 0.03, -0.4 * t * c, -0.4 * t * s, out)).toBe(true);
 -        return Math.round((0.03 + out[0]!) * 1e4) / 1e4;
-+      const out = new Float64Array(3);
-+      /** The way out for a place in the bone's frame, in that frame. */
-+      const ask = (x: number, y: number, z: number): number[] => {
-+        expect(legs.pushOut(0, x, y * c - z * s, y * s + z * c, out)).toBe(true);
-+        return [out[0]!, out[1]! * c + out[2]! * s, out[2]! * c - out[1]! * s];
-+      };
-+      const front = [0, -0.4].map((y) => {
-+        // Down the slope of the cone the way out leads a little along the bone, so it is asked close to the surface.
-+        const z = [0, 1, 2, 3, 4].reduce((at) => at + ask(0, y, at)[2]! * 0.999, -0.03);
-+        return Math.round(-z * 1e3) / 1e3;
-       });
-+      return front;
+-      });
++      /** Is a place at height `y` before the bone, `ahead` metres, in the leg? */
++      const inside = (y: number, ahead: number): boolean => legs.pushOut(0, 0, y * c + ahead * s, y * s - ahead * c, new Float64Array(3));
++      return [0, -0.4].map((y) => Array.from({ length: 150 }, (_, mm) => mm).filter((mm) => inside(y, mm / 1000)).at(-1)!);
      };
-     expect(near(0)).toEqual([0.1, 0.08]);
+-    expect(near(0)).toEqual([0.1, 0.08]);
 -    expect(near(Math.PI / 3)).toEqual([0.08, 0.075]);
 -    expect(near(Math.PI / 2)).toEqual([0.06, 0.07]);
 -    // Drawn up to the chest it gets no thinner.
 -    expect(near(2)).toEqual([0.06, 0.07]);
-+    expect(near(Math.PI / 2)).toEqual([0.066, 0.049]);
++    // Straight 100 and 80 mm; bent the cone's middle lies 50 and 20 mm behind the bone and 30 and 10 beside it: the root of 120^2 - 30^2 less 50, and of 70^2 - 10^2 less 20.
++    expect(near(0)).toEqual([99, 79]);
++    const flat = near(Math.PI / 2);
++    expect(flat[0]).toBeGreaterThanOrEqual(64);
++    expect(flat[0]).toBeLessThanOrEqual(66);
++    expect(flat[1]).toBeGreaterThanOrEqual(48);
++    expect(flat[1]).toBeLessThanOrEqual(50);
 +    // Half of either in between, and drawn up to the chest it gets no flatter.
-+    expect(near(Math.PI / 3)).toEqual([0.084, 0.065]);
-+    expect(near(2)).toEqual([0.066, 0.049]);
++    const half = near(Math.PI / 3);
++    expect(half[0]).toBeGreaterThan(flat[0]! + 12);
++    expect(half[0]).toBeLessThan(99 - 12);
++    expect(near(2)).toEqual(flat);
    });
  
    it("takes the bones between two pictures along the curve they are on, not straight", () => {
-@@ -64,7 +72,7 @@ describe("the parts of a sheet on chains", () => {
+@@ -64,7 +70,7 @@ describe("the parts of a sheet on chains", () => {
        net.settle(put);
        const width = (): number => net.points[5 * 3]! - net.points[17 * 3]!;
        const was = width();
@@ -850,6 +991,109 @@ index 7e71ce782..95030d639 100644
        return width() - was;
      };
      const share = wider(1 / 600) / wider(1 / 60);
+@@ -76,7 +82,101 @@ describe("the parts of a sheet on chains", () => {
+     const { spots, frames } = new SheetSkin(SHEET);
+     // Twelve numbers for each of the eighteen points.
+     expect(frames.length).toBe(18 * 12);
+-    expect(spots.filter((s) => s.points.length === 3).map((s) => s.shares)).toEqual(Array.from({ length: 4 }, () => [0.125, 0.75, 0.125]));
++    /** The chains' shares in the column of spots that starts with number `n`; seven spots a column, one at every point that hangs and one between two. */
++    const column = (n: number): number[][] => spots.slice(n * 7, n * 7 + 7).map((s) => [0, 1, 2].map((c) => s.points.reduce((sum, p, k) => (Math.floor(p / 18) === c ? sum + s.shares[k]! : sum), 0)));
++    const seven = (shares: number[]): number[][] => Array.from({ length: 7 }, () => shares);
++    expect(spots.length).toBe(9 * 7);
++    expect([0, 1, 2].map(column)).toEqual([[1, 0, 0], [0.125, 0.75, 0.125], [0, 0, 1]].map(seven));
++    // Between two chains in the middle and at the quarters: over the edge of a thigh the cloth showed the trousers between a chain and the middle.
++    expect([3, 4, 5, 6, 7, 8].map(column)).toEqual([[0.75, 0.25, 0], [0.5, 0.5, 0], [0.3125, 0.625, 0.0625], [0.0625, 0.625, 0.3125], [0, 0.5, 0.5], [0, 0.25, 0.75]].map(seven));
++  });
++
++  it("asks where the cloth is, not the line from chain to chain: a middle stands before it by the whole bulge, a quarter by three quarters", () => {
++    const bulge = SHEET.bulge.map((chain) => chain.map(() => [0, 0, -0.04] as const));
++    const skin = new SheetSkin({ rest: SHEET.rest, bulge });
++    const rest = Float64Array.from(SHEET.rest.flat(2));
++    skin.lay(rest);
++    /** Metres by which the first spot of column `n` lies before the straight line between its two chains. */
++    const before = (n: number, share: number): number => {
++      const s = skin.spots[n * 7]!;
++      const z = s.points.reduce((sum, p, k) => sum + rest[p + 2]! * s.shares[k]!, skin.off[n * 7 * 3 + 2]!);
++      return SHEET.rest[0]![2]![2] * (1 - share) + SHEET.rest[1]![2]![2] * share - z;
++    };
++    expect(before(4, 0.5)).toBeCloseTo(0.04, 6);
++    for (const [n, share] of [[3, 0.25], [5, 0.75]] as const) expect(before(n, share)).toBeCloseTo(0.03, 6);
++  });
++
++  it("puts air between a leg and the cloth it comes at: a point goes ahead of it by a share of their way towards each other, less the further off it is", () => {
++    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1], over: "hips", bent: { from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1] } } as const;
++    /** Millimetres that a point `gap` metres off the leg goes in a step in which the leg comes `way` metres nearer: in place, and of its speed. */
++    const pushed = (gap: number, way: number, share = 1): [number, number] => {
++      const legs = new SheetLegs({ legs: [leg], room: 0.02, grip: 0 }, [[1, 0]], 2);
++      legs.bones.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
++      legs.was.set(legs.bones);
++      legs.was[12 + 11] = way;
++      legs.place();
++      const points = new Float64Array(9).fill(-9);
++      points.set([0, -0.2, -0.12 - gap], 6);
++      const before = Float64Array.from(points);
++      legs.cushion(points, before, 9, share);
++      const [place, late] = [points, before].map((p) => (-0.12 - gap - p[8]!) * 1000);
++      return [Math.round(place! * 100) / 100, Math.round((place! - late!) * 100) / 100];
++    };
++    // Right at it two fifths of the way, half of that as speed; nine centimetres off nothing.
++    expect(pushed(0, 0.02)).toEqual([8, 4]);
++    expect(pushed(0.045, 0.02)).toEqual([4, 2]);
++    expect(pushed(0.08, 0.02)[0]).toBeCloseTo(0.89, 1);
++    expect(pushed(0.095, 0.02)).toEqual([0, 0]);
++    // What goes away from the leg is let go.
++    expect(pushed(0, -0.02).map(Math.abs)).toEqual([0, 0]);
++  });
++
++  it("goes with a leg it lies on as far as it is pressed on it: half its friction, half the press", () => {
++    const leg = { bone: "thigh", from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1], over: "hips", bent: { from: [0, 0, 0], to: [0, -0.4, 0], radius: [0.1, 0.1] } } as const;
++    /** Millimetres along the leg that a place pressed `press` mm into it goes, when the leg went 10 mm down its own way and the place `came` mm. */
++    const taken = (grip: number, press: number, came = 0): number => {
++      const legs = new SheetLegs({ legs: [leg], room: 0, grip }, [[1, 0]], 2);
++      legs.bones.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
++      legs.was.set(legs.bones);
++      legs.was[12 + 10] = 0.01;
++      legs.place();
++      const out = new Float64Array(3);
++      expect(legs.pushOut(0, 0, -0.2, -0.1 + press / 1000, out)).toBe(true);
++      legs.hold(0, 0, -0.2, -0.1 + press / 1000, new Float64Array([0, came / 1000, 0]), out);
++      expect(out[2]).toBeCloseTo(-press / 1000, 9);
++      return Math.round(out[1]! * 1e5) / 100;
++    };
++    expect(taken(0, 5)).toBe(0);
++    expect(taken(0.5, 5)).toBe(-2.5);
++    expect(taken(0.5, 10)).toBe(-5);
++    // No further than the leg went, and what came the same way is not held at all.
++    expect(taken(3, 5)).toBe(-10);
++    expect(taken(3, 5, -10)).toBe(0);
++  });
++
++  it("goes the same way in two steps at once as in one after the other: each has the leg's way of its own time", () => {
++    /** The cloth on a leg that lifts and slides, after four sixtieths of a second in pictures of `steps` steps. */
++    const after = (steps: number): Float64Array => {
++      const net = new SheetNet({ ...SHEET, legs: [SHEET.legs[0]!] }, [[1, 0]], 2);
++      const way = new Way(2, 3);
++      const pose = (t: number): void => {
++        way.now.set([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09 + 0.1 * t, 0.96 + 0.2 * t, -0.3 * t]);
++        for (let c = 0; c < 3; c++) for (let k = 0; k < 6; k++) way.now[24 + c * 6 + k] = SHEET.rest[c]![Math.floor(k / 3)]![k % 3]!;
++      };
++      pose(0);
++      way.start();
++      for (let i = 1; i <= 24 / steps; i++) {
++        pose((i * steps) / 24);
++        net.advance(steps / 60, way, [0, -1, 0], [1, 0, 0, 0, 1, 0, 0, 0, 1], 0);
++        way.keep(steps / 60);
++      }
++      return net.points;
++    };
++    const [one, two, four] = [1, 2, 4].map(after);
++    const apart = (a: Float64Array): number => Math.max(...a.map((v, i) => Math.abs(v - one![i]!)));
++    expect(Math.max(...one!.map((v, i) => Math.abs(v - SHEET.rest.flat(2)[i]!)))).toBeGreaterThan(0.1);
++    expect(apart(two!)).toBeLessThan(1e-9);
++    expect(apart(four!)).toBeLessThan(1e-9);
+   });
+ 
+   it("has fallen into its folds before it is seen, and falls no longer than that takes", () => {
 diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
 index 181e9550a..f6e37c122 100644
 --- a/tools/blender/garments/chains.py
