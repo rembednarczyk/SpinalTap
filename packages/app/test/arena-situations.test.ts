@@ -1,6 +1,7 @@
+import { verticalFov } from "@seki/core";
 import { describe, expect, it } from "vitest";
 import { arenaAddress } from "../src/arena/arena-address";
-import { ARENA_FOV_DEG, ARENA_VIEWS, arenaEye } from "../src/arena/arena-camera";
+import { ARENA_VIEWS, arenaEye, arenaFov } from "../src/arena/arena-camera";
 import { ArenaRun } from "../src/arena/arena-run";
 import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaChunk, arenaFloor, arenaPoint } from "../src/arena/place";
 import { SITUATIONS, SITUATION_IDS, type Situation, framesOf, inputsOf, isSituation } from "../src/arena/situations";
@@ -143,14 +144,13 @@ describe("the arena's place", () => {
   });
 });
 
-it("her whole figure stands in the picture, and fills over half of it", () => {
-  // The angle is across at 16:9; the picture's height goes by it whatever its shape.
-  const high = (distance: number) => 2 * distance * Math.tan((ARENA_FOV_DEG * Math.PI) / 360) * (9 / 16);
-  for (const id of SITUATION_IDS) {
-    const share = 1.65 / high(SITUATIONS[id].camera.distance);
-    expect(share).toBeGreaterThan(0.5);
-    expect(share).toBeLessThan(0.8);
-  }
+it("her whole figure stands in the picture and fills half of it, whatever the window's shape", () => {
+  for (const aspect of [2 / 3, 1, 16 / 9, 3])
+    for (const id of SITUATION_IDS) {
+      const share = 1.65 / (2 * SITUATIONS[id].camera.distance * Math.tan(verticalFov(arenaFov(aspect), aspect) / 2));
+      expect(share).toBeGreaterThan(0.5);
+      expect(share).toBeLessThan(0.7);
+    }
 });
 
 it("the address names the situation and the hour, at one in the afternoon of the first one by default", () => {

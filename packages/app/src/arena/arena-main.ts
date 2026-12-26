@@ -1,4 +1,3 @@
-import { degToRad } from "@seki/core";
 import { BabylonRenderer, Stage, captureFrame } from "@seki/engine";
 import { SIM_DT, SeededRandom } from "@seki/sim";
 import { DEFAULT_SETTINGS } from "@seki/ui";
@@ -9,7 +8,7 @@ import { bindGameplayFx } from "../presenters/gameplay-fx";
 import { graphicsEffectsOfSettings } from "../presenters/graphics-effects";
 import { applyEffects } from "../settings";
 import { connectWorldRays } from "../world-rays";
-import { ARENA_FOV_DEG, type ArenaView, arenaEye } from "./arena-camera";
+import { type ArenaView, arenaEye, arenaFov } from "./arena-camera";
 import { arenaAddress, situationNamed } from "./arena-address";
 import { type ArenaOptions, ArenaRun } from "./arena-run";
 import { arenaFloor } from "./place";
@@ -48,7 +47,7 @@ const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const stage = new Stage(canvas, { reference: false, quality });
 // No building, no street and no car stands here: the city's files would only hold the start up.
 const renderer = new BabylonRenderer(stage, gameRendererOptions({ ...boot, city: false }, document.baseURI));
-renderer.rig.horizontalFov = degToRad(ARENA_FOV_DEG);
+renderer.rig.horizontalFov = arenaFov(canvas.clientWidth / canvas.clientHeight);
 // The grain is drawn afresh each frame; held, the same moment is the same picture.
 renderer.grading.pipeline.grain.animated = false;
 applyEffects(renderer, settings);

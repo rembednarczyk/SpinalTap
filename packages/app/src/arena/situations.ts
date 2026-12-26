@@ -88,7 +88,7 @@ const TABLE = {
     ],
     // Those at 0.75, 1.15 and 2.835 s are the steps the blows land in (`arena-situations.test.ts`).
     frames: [0.5, 0.65, 0.75, 0.9, 1.15, 1.35, 2.6, 2.835, 2.95, 3.2],
-    camera: { distance: 7, ahead: 0.8, frontTurn: 0.75, aspect: 1 },
+    camera: { distance: 6, ahead: 0.8, frontTurn: 0.75, aspect: 1 },
   },
 } as const satisfies Record<string, Situation>;
 
