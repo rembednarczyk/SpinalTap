@@ -1,73 +1,17 @@
-diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
-index 71e07aed6..16ed80e33 100644
---- a/tools/blender/garments/chains.py
-+++ b/tools/blender/garments/chains.py
-@@ -107,8 +107,9 @@ def thick(p, t, a, b, most):
-     return [float(np.percentile(far[seen & (np.abs(share - s) < .18)], most)) for s in (.12, .88)]
- 
- 
--def denser(e):
--    """The sheet with a point more between the three middle columns of its low end, hem and all: only the net gets finer, the cloth stays where it is."""
-+def denser(e, *more):
-+    """The sheet with a point more between the three middle columns of its low end, hem and all: only the net gets finer, the cloth stays where it is.
-+    Returns it, and `more` rows of a number a point with those of the new ones."""
-     x = e.p[:, 0]
-     pairs = np.unique(np.sort(np.concatenate([e.t[:, [0, 1]], e.t[:, [1, 2]], e.t[:, [2, 0]]]), axis=1), axis=0)
-     a, b = pairs.T
-@@ -128,7 +129,12 @@ def denser(e):
-     n = halves(e.n)
-     e.p, e.w, e.edge, e.shade = halves(e.p), halves(e.w), halves(e.edge), halves(e.shade)
-     e.n, e.t = n / np.linalg.norm(n, axis=1, keepdims=True), np.array(tris)
--    return e
-+    return e, *map(halves, more)
-+
-+
-+def sewn_to(p, face):
-+    """For each point of an apron sheet's turned in hem, those from `face` on, the point of its front it lies behind."""
-+    return cKDTree(p[:face]).query(p[face:])[1]
- 
- 
- def even(sheet):
-@@ -139,7 +145,7 @@ def even(sheet):
-         ways = p[row, :1] ** [0, 2, 4]
-         p[row, 1:] += share * (ways @ np.linalg.lstsq(ways, p[row, 1:], rcond=None)[0] - p[row, 1:])
-     # the hem turned in goes with the points it was sewn to
--    p[face:] += (p - rest)[cKDTree(rest[:face]).query(rest[face:])[1]]
-+    p[face:] += (p - rest)[sewn_to(rest, face)]
- 
- 
- def hung(who, sewn, places, material):
-@@ -150,7 +156,10 @@ def hung(who, sewn, places, material):
-     even(sheet)
-     pins = pinned(sheet)
-     at = pins['at']
--    denser(sheet)
-+    # The hem turned in goes with the front it lies behind: by its own place, some millimetres higher, it came before it in a sharp fold.
-+    face = apron.face()
-+    front = np.concatenate([sheet.p[:face], sheet.p[sewn_to(sheet.p, face)]])
-+    _, front = denser(sheet, front)
-     held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
-     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
-     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
-@@ -159,7 +168,7 @@ def hung(who, sewn, places, material):
-         e = made[name]
-         own = loose(at, e.p)
-         two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
--        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
-+        two[own] = np.hstack([e.w[own][:, held], shares(at, (front if e is sheet else e.p)[own])]) / 2
-         weights[id(e)] = own, two
-     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
-     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
-diff --git a/tools/blender/garments/test/test_chains.py b/tools/blender/garments/test/test_chains.py
-index fd3540ffe..999f4a73a 100644
---- a/tools/blender/garments/test/test_chains.py
-+++ b/tools/blender/garments/test/test_chains.py
-@@ -130,7 +130,7 @@ class Numbers(unittest.TestCase):
-             x, y = (k.ravel() for k in np.meshgrid(np.arange(-2, 3) * apart, [.7, .6]))
-             t = np.concatenate([[[i, i + 6, i + 1], [i, i + 5, i + 6]] for i in range(4)])
-             e = SimpleNamespace(p=np.column_stack([x, y, 0 * x]), t=t, n=np.tile([0, 0, 1.0], (10, 1)), w=np.eye(10), edge=x.copy(), shade=y.copy())
--            self.assertEqual(len(chains.denser(e).t) > len(t), finer, apart)
-+            self.assertEqual(len(chains.denser(e)[0].t) > len(t), finer, apart)
- 
-     def test_a_shake_is_a_change_of_the_way_not_the_way(self):
-         even = np.array([[[k * .01, 0, 0]] for k in range(5)])
+diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
+index d36d4edc7..6cde7115b 100644
+--- a/packages/engine/src/renderer/sheet-legs.ts
++++ b/packages/engine/src/renderer/sheet-legs.ts
+@@ -55,6 +55,12 @@ export class SheetLegs {
+       // How far it stands out from the bone it hangs on: 0 as in the file's own pose, 1 square to it.
+       const bend = Math.min(1, 1 - straight / (x * x + y * y + z * z));
+       if (over === this.numbers[0]![1]) [most, least] = [Math.max(most, bend), Math.min(least, bend)];
++      if (l % 2 === 0 && over === this.numbers[0]![1] && own !== over) {
++        const [du, r] = (process.env["SINK"] ?? "0,0").split(",").map(Number) as [number, number];
++        for (let k = 0; k < 3; k++) ends[l * 6 + k]! += bones[b + 6 + k]! * du * bend;
++        thick[l * 2] = radius[0] + (bent[0] + r - radius[0]) * bend; thick[l * 2 + 1] = radius[1] + (bent[1] - radius[1]) * bend;
++        return;
++      }
+       for (const e of [0, 1] as const) thick[l * 2 + e] = radius[e] + (bent[e] - radius[e]) * bend;
+     });
+     this.apart = most - least;

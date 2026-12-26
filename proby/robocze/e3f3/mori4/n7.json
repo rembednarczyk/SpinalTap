@@ -1,0 +1,114 @@
+{
+ "skora": {
+  "bylo": 6474,
+  "zostalo": 4195
+ },
+ "warstwy": {
+  "koszula": {
+   "warstwa": 10,
+   "bylo": 4626,
+   "zostalo": 4481,
+   "limit": 4800,
+   "elementy": {
+    "przod": [
+     796,
+     748
+    ],
+    "plecy": [
+     577,
+     577
+    ],
+    "rekaw_L": [
+     329,
+     329
+    ],
+    "rekaw_R": [
+     335,
+     335
+    ],
+    "mankiet_L": [
+     192,
+     192
+    ],
+    "mankiet_R": [
+     192,
+     192
+    ],
+    "karczek": [
+     625,
+     625
+    ],
+    "kolnierz": [
+     1160,
+     1160
+    ],
+    "listwa": [
+     116,
+     76
+    ],
+    "guziki": [
+     240,
+     183
+    ],
+    "kieszen": [
+     64,
+     64
+    ]
+   }
+  },
+  "spodnie": {
+   "warstwa": 20,
+   "bylo": 952,
+   "zostalo": 952,
+   "limit": 1000,
+   "elementy": {
+    "nogawki": [
+     596,
+     596
+    ],
+    "pasek": [
+     320,
+     320
+    ],
+    "klamra": [
+     36,
+     36
+    ]
+   }
+  },
+  "fartuch": {
+   "warstwa": 30,
+   "bylo": 1404,
+   "zostalo": 1446,
+   "limit": 1700,
+   "elementy": {
+    "przod": [
+     532,
+     574
+    ],
+    "kieszen": [
+     72,
+     72
+    ],
+    "szelka_L": [
+     248,
+     248
+    ],
+    "szelka_R": [
+     248,
+     248
+    ],
+    "troczek": [
+     268,
+     268
+    ],
+    "klamra": [
+     36,
+     36
+    ]
+   }
+  }
+ },
+ "materialy": 8,
+ "pasek_m": 1.0443
+}
