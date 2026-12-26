@@ -1,0 +1,1346 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "418ca3d53e1e540bddc219fdddbe58af68769c0c",
+ "baseline": {
+  "files": 7,
+  "tests": 143,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "stopa w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "49d781695a1f2c8e"
+  },
+  {
+   "name": "krzywa 4 w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9790887860175584 to be less than 0.93"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "a048778c4b6fb472"
+  },
+  {
+   "name": "przecięcie krzywej w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9680062331478413 to be less than 0.93"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "834cff99c763efdc"
+  },
+  {
+   "name": "róż świateł do w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour does so less and less from the shadows to the lights, whose tint is rose: AssertionError: expected 1.00116215944046 to be greater than 1.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "9712c15915971a55"
+  },
+  {
+   "name": "kolor obcięty zamiast ściszony",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour is the same in the shader and on the CPU: AssertionError: 1 0 0.3: expected 0.2787899451881015 to be close to 0.24831313838615524, received difference is 0.030476806801946282, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "e8a1a66a6d3c700d"
+  },
+  {
+   "name": "promień high w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "6f39cd48d136447d"
+  },
+  {
+   "name": "promień low w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "5a578a852ce4049f"
+  },
+  {
+   "name": "dal do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "c48fef34dcb2d014"
+  },
+  {
+   "name": "skala obrazu w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 1.7777777777777777 to be close to 1.4, received difference is 0.37777777777777777, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "a7fd2e1600fe43c5"
+  },
+  {
+   "name": "znaki giną przed kreską",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a character keeps its own colour to the bit: AssertionError: expected [ 0.31, 0.22, 0.4, 1 ] to deeply equal [ 0.31, 0.22, 0.4, 0.875 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "abbee2ab5f75dcbe"
+  },
+  {
+   "name": "promień bez skali",
+   "file": "packages/engine/src/npr/paint-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > what the paint is told on high: the brush by its quality and the picture's size: AssertionError: expected 3.4 to be close to 1.87, received difference is 1.5299999999999998, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "19d21ac847827d6c"
+  },
+  {
+   "name": "światło w powietrzu 4.5 w dół",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/engine/test/light-mark.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/light-mark.test.ts > the lights' mark on the signs is written by the tubes under the cornices alone, near and far kinds of them alike: AssertionError: 4: expected 0.99216 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/light-mark.test.ts"
+   ],
+   "key": "42e7500f7bd60fd3"
+  },
+  {
+   "name": "wieże bez znaku",
+   "file": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by say the same of the far towers, with the paint alone: AssertionError: expected [] to include 'PAINTED_INK'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "5ecb5ab9f6fb114b"
+  },
+  {
+   "name": "cienka farba do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch an outline keeps its own colour to the bit: AssertionError: expected [ 0.43731906644246193, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.9921568627450981 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "a8eff8b4137dcb0c"
+  },
+  {
+   "name": "śliwka barwa 3 w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour lifts the near black to a plum the eye can part from black, and nothing over it: AssertionError: expected 0.8576998050682262 to be greater than 1.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "ade49f12d0743155"
+  },
+  {
+   "name": "własny kolor cienia od w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens what lies between the shadows and the vision's crossing, and lifts the light over it: AssertionError: expected 0.9322974202705311 to be less than 0.93"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "01839ba46d491d4a"
+  },
+  {
+   "name": "nasycenie głębokiego cienia od w dół",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 14,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and those of its own: AssertionError: expected { gamma: 2.2, …(11) } to deeply equal { gamma: 2.2, …(11) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ],
+   "key": "e2bbdda0e661a130"
+  },
+  {
+   "name": "linia od w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush runs a rough surface together into one dab: AssertionError: expected 0.024364460176357405 to be less than 0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "8173ea4e4920558d"
+  },
+  {
+   "name": "farba czyta cienkie",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 0.4323225060904293 to be close to 0.4247797390569584, received difference is 0.0075427670334708985, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "5183d9e5610f4a90"
+  },
+  {
+   "name": "fugi bez znaku",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of slabs, of granite and of a footway are marked for a light brush, the stone between them is not: AssertionError: joint 2: expected 1 to be 0.98824 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "00ac1dfc576646b3"
+  },
+  {
+   "name": "plamy wielkość w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 5.5, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "575744e8c017e869"
+  },
+  {
+   "name": "zacieki szerokość w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "7cde490fdcc88146"
+  },
+  {
+   "name": "zacieki czerwień w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected 0.2896913588719293 to be close to 0.39697858874535336, received difference is 0.10728722987342404, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "25171ef573d76e0a"
+  },
+  {
+   "name": "małe pociągnięcia w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "9730ad6e9c622f25"
+  },
+  {
+   "name": "stopień światła w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "24e810c006ea93bd"
+  },
+  {
+   "name": "farba na dachu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is not finer than the brush: every pattern is read from a coarser mipmap: AssertionError: expected [ 1.5, 1.5, 1.5, 1.5, 1.5, 1.5 ] to deeply equal [ 1.5 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "1e32a57a2a71324d"
+  },
+  {
+   "name": "malunek bez parametru",
+   "file": "packages/engine/src/npr/toon-material-factory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' and the ground's alone, one texture with the paint, and none of the player's game: AssertionError: expected [ 'DRESS_FLAGS', 'UV1', 'UV2', …(3) ] to not include 'PAINTED'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "8ce0a5882f11b213"
+  },
+  {
+   "name": "ziarno gry w dół",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 22,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the film grain is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it: AssertionError: expected [ 3, 3, true ] to deeply equal [ 6, 6, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/paint-pass.test.ts"
+   ],
+   "key": "f13c35de5d46fcdd"
+  },
+  {
+   "name": "dzień zacieki w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "a3e889fa4e8033f8"
+  },
+  {
+   "name": "pociągnięcia małe w barwie w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "dc06e7f2851065c0"
+  },
+  {
+   "name": "malunek w cieniu w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "5fee23f2e36bd0ef"
+  },
+  {
+   "name": "ciało pociągnięcia od w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "b101640bae73e0fc"
+  },
+  {
+   "name": "plamy rdzy w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "74ddc68e5a95dd8c"
+  },
+  {
+   "name": "w rdzę do w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "3b467575c75c92f9"
+  },
+  {
+   "name": "dno ściany w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "fe3f3bdc5c438557"
+  },
+  {
+   "name": "tablica brzeg w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "5283a7a9d251bfad"
+  },
+  {
+   "name": "linia do końca w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "f00738f04b55497f"
+  },
+  {
+   "name": "rzędy szerokość w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "0a6b9f8b8a0d5ee9"
+  },
+  {
+   "name": "rzędy kreska w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is its colour in patches of 0.8 to 1.2 with violet streaks over them, by the vision's numbers: AssertionError: expected { patch: { size: 11, …(2) }, …(16) } to deeply equal { patch: { size: 11, …(2) }, …(16) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "1d802fb94d2db22f"
+  },
+  {
+   "name": "styl dachu w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is every wall's, by the style's code: plain, with a shop front (8 to 15) and in a place of remembrance (32), and of a roof's (16) only the strokes: AssertionError: 8 0: expected 0 to be greater than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "119fe9ab119f6502"
+  },
+  {
+   "name": "malunek pod literami",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is plain behind a board, half a metre under the top of the ground floor, and nowhere else: AssertionError: 2.92: expected [ 0.4393566277583511, …(2) ] to deeply equal [ 0.544, 0.43520000000000003, 0.3264 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "dad76303fe48445a"
+  },
+  {
+   "name": "rzędy bez znaku",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of every eighth course of them are left as a broken line where the setts are gone, and then that goes too: AssertionError: expected [ 1, 1 ] to deeply equal [ 0.98824, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "40a6af8fd671c360"
+  },
+  {
+   "name": "roleta bez pociągnięć",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the paint in the whole picture of a wall leaves the dark of a roof and of a pane as it is, and goes over a shutter in plain strokes: AssertionError: expected 0 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "5f9fe65fc705ceae"
+  },
+  {
+   "name": "komórki noise w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1: expected 0.02114069472869229 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "0a9d52c4f767d5d4"
+  },
+  {
+   "name": "w ciemni do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.004628874432573585 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "176e4d82d742d2d5"
+  },
+  {
+   "name": "okruch na low bez linii",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on low, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.44315833024693535 to be greater than 0.97"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "955cae055cb9e6e7"
+  },
+  {
+   "name": "jeden kolor domu od w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a house in the shade of brick or brown plaster is of one colour, a grey one goes in patches of plum, navy and rust, and one between them in fainter ones: AssertionError: expected 0.05806931772328516 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "af80b4d98a850d39"
+  },
+  {
+   "name": "plamy jasności domu w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a house in the shade of brick has the same patches lighter and darker instead, half by the one noise and half by the other: AssertionError: expected 1.1514259016263249 to be close to 1.2668546920110242, received difference is 0.11542879038469933, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "1884ba95689ffeb8"
+  },
+  {
+   "name": "spokój przy tablicy w górę",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > the wall round a board has no patch of its colour behind the letters, and they come back over a third of a metre, above and below: AssertionError: expected 0.005276354893141821 to be greater than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "0b2d6bc9ab92101f"
+  },
+  {
+   "name": "listwa zacieki w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a trim, the frame of a window or a cornice has two fifths of the patches and four of the streaks, and their light back: AssertionError: expected 0.8000001785148608 to be close to 0.6, received difference is 0.20000017851486085, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "975246015d3110ac"
+  },
+  {
+   "name": "listwa z plamą barwy",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a trim, the frame of a window or a cornice is of one hue in the shade, whatever the patch it stands in: AssertionError: expected [ 0.03820250000000003, …(2) ] to deeply equal [ 0.76405, 1.02195, 1.0854 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "ccdd0588e836cecd"
+  },
+  {
+   "name": "dach głębokość w dół",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a roof goes in soft patches, whole in the shade and two fifths of them in the light, as bright on the average: AssertionError: 0.05 0.3: expected 0.8000000000000002 to be close to 0.6, received difference is 0.20000000000000018, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "c0b4ca618332f9ba"
+  },
+  {
+   "name": "dach bez wysokości",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a roof has them 30 m to a tile, far coarser than the strokes, and moved with its height, so that two steps of a roof are not alike: AssertionError: expected 1 to be close to 1.1233333333333335, received difference is 0.12333333333333352, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts"
+   ],
+   "key": "bf0f6edf1d159e0f"
+  },
+  {
+   "name": "granat od w górę",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost leaves the shadows far off their haze's navy, from 60 m to 160, and those of the sky: AssertionError: expected 0.7593213461954167 to be greater than 0.85"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ],
+   "key": "ce3418c6abec88d2"
+  },
+  {
+   "name": "SIZE ×3",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 6,
+    "tests": 126,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' and the ground's alone, one texture with the paint, and none of the player's game: AssertionError: expected [ 768, 1, 1 ] to deeply equal [ 256, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts"
+   ],
+   "key": "a46f97c281932c80",
+   "auto": {
+    "constant": "SIZE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

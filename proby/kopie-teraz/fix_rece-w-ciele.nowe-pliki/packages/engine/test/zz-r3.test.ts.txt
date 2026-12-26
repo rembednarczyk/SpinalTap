@@ -1,0 +1,59 @@
+// @ts-nocheck
+import { it, vi, afterEach } from "vitest";
+import { appendFileSync } from "node:fs";
+import { armScene, worldOf } from "./arm-scene";
+import { Vector3 } from "../src/babylon";
+const scene = armScene();
+afterEach(() => vi.unstubAllGlobals());
+const H = { hurt: 1 };
+// name: [warm, warmFrames, doing, frames]
+const P = {
+  stanie: [{}, 60, {}, 300], chod: [{ speed: 1.4 }, 60, { speed: 1.4 }, 66], trucht: [{ speed: 3.5 }, 60, { speed: 3.5 }, 50], sprint: [{ speed: 5.95 }, 60, { speed: 5.95 }, 40],
+  rusza: [{}, 77, { speed: 1.4 }, 45], staje: [{ speed: 1.4 }, 71, {}, 45], "rusza biegiem": [{}, 77, { speed: 5.95 }, 40], "staje z biegu": [{ speed: 5.95 }, 63, {}, 45],
+  "torba stoi": [{ activity: "carry_bag" }, 60, { activity: "carry_bag" }, 90], "torba idzie": [{ activity: "carry_bag", speed: 1.3 }, 60, { activity: "carry_bag", speed: 1.3 }, 66], "torba bierze": [{}, 50, { activity: "carry_bag" }, 60],
+  "skrz stoi": [{ activity: "carry_box" }, 60, { activity: "carry_box" }, 60], "skrz idzie": [{ activity: "carry_box", speed: 1.3 }, 60, { activity: "carry_box", speed: 1.3 }, 66], "skrz odklada": [{ activity: "carry_box" }, 60, {}, 60],
+  "ranny stoi": [{ with: H }, 60, { with: H }, 181], "ranny idzie": [{ speed: 1.4, with: H }, 60, { speed: 1.4, with: H }, 66], "zostaje ranny": [{}, 60, { with: H }, 60], "ranny rusza": [{ with: H }, 95, { speed: 1.4, with: H }, 45],
+  "kucki stoi": [{ with: { crouch: 1 } }, 60, { with: { crouch: 1 } }, 40], "kucki idzie": [{ speed: 1.4, with: { crouch: 1 } }, 60, { speed: 1.4, with: { crouch: 1 } }, 66], "kucki siada": [{}, 60, { with: { crouch: 1 } }, 45],
+  "bok +": [{ speed: 1.4, way: [1, 0] }, 60, { speed: 1.4, way: [1, 0] }, 66], "bok -": [{ speed: 1.4, way: [-1, 0] }, 60, { speed: 1.4, way: [-1, 0] }, 66], obrot: [{ spin: 2.5 }, 60, { spin: 2.5 }, 60],
+  siad: [{ activity: "sit" }, 60, { activity: "sit" }, 90], siada: [{}, 60, { activity: "sit" }, 45], wstaje: [{ activity: "sit" }, 60, {}, 45],
+  pali: [{ activity: "smoke" }, 45, { activity: "smoke" }, 260], telefon: [{ activity: "phone" }, 60, { activity: "phone" }, 90], "tel>chod": [{ activity: "phone" }, 60, { speed: 1.4 }, 70],
+  v2: [{ speed: 2 }, 60, { speed: 2 }, 60], "v2.5": [{ speed: 2.5 }, 60, { speed: 2.5 }, 60], v3: [{ speed: 3 }, 60, { speed: 3 }, 50], v4: [{ speed: 4.1 }, 60, { speed: 4.1 }, 50], "v4.7": [{ speed: 4.7 }, 60, { speed: 4.7 }, 50], "v5.5": [{ speed: 5.5 }, 60, { speed: 5.5 }, 40],
+  "ranny 1.2": [{ speed: 1.2, with: H }, 60, { speed: 1.2, with: H }, 72], "ranny bieg": [{ speed: 3.5, with: H }, 60, { speed: 3.5, with: H }, 50], "ranny pol": [{ speed: 1.4, with: { hurt: 0.4 } }, 60, { speed: 1.4, with: { hurt: 0.4 } }, 66],
+  "rusza trucht": [{}, 77, { speed: 3.5 }, 40], "staje z truchtu": [{ speed: 3.5 }, 63, {}, 45], "trucht>sprint": [{ speed: 3.5 }, 60, { speed: 5.95 }, 40], "sprint>trucht": [{ speed: 5.95 }, 60, { speed: 3.5 }, 40],
+  "trucht bok": [{ speed: 3.5, way: [1, 0] }, 60, { speed: 3.5, way: [1, 0] }, 50], "trucht tyl": [{ speed: 3.5, way: [0, -1] }, 60, { speed: 3.5, way: [0, -1] }, 50], "torba trucht": [{ activity: "carry_bag", speed: 3.5 }, 60, { activity: "carry_bag", speed: 3.5 }, 50],
+};
+for (const k of Object.keys(P)) if (process.env.NAMES && !process.env.NAMES.split(",").includes(k)) delete P[k];
+import { T } from "../src/renderer/arm-room";
+import { J } from "../src/renderer/character-animation";
+const VARS = process.env.VARS ? process.env.VARS.split(";").map((v) => v.split(",").map(Number)) : [null];
+it.each(process.env.WHO.split(","))("%s", async (who) => {
+  for (const v of VARS) for (const [name0, [warm, wn, doing, n]] of Object.entries(P)) {
+    J.on = v ? 1 : 0; if (v) [T.B, T.A, T.E, T.F] = v;
+    const name = v ? name0 + " " + v.join(",") : name0;
+    const d = await scene.dressed(who, 1);
+    scene.go(d, {}, 10); scene.go(d, warm, wn);
+    const inv = () => d.rig.root.getWorldMatrix().clone().invert();
+    const at = (b) => Vector3.TransformCoordinates(worldOf(b), inv());
+    let was = d.bones.map((b) => at(b.wrist)), v0 = [null, null];
+    const o = { who, name, dep: [[], []], fore: [[], []], gap: [[], []], out: [[], []], bend: [[], []], jump: [[], []], jerk: [[], []], x: [[], []], into: new Set() };
+    if (process.env.TRACE) globalThis.DBG = [];
+    for (let i = 0; i < n; i++) {
+      scene.go(d, doing, 1);
+      d.bones.forEach((b, k) => { const p = at(b.wrist), v = p.subtract(was[k]); o.jump[k].push(v.length()); o.jerk[k].push(v0[k] ? v.subtract(v0[k]).length() : 0); v0[k] = v; was[k] = p;
+        const a = at(b.elbow).subtract(at(b.shoulder)), f = p.subtract(at(b.elbow)); const s = k ? 1 : -1;
+        // Out from straight down, seen from the front (degrees); the hand's distance from the middle; whole arm out.
+        o.out[k].push(Math.atan2(s * a.x, -a.y) * 57.3); o.bend[k].push(Math.acos(Vector3.Dot(a, f) / a.length() / f.length()) * 57.3);
+        o.x[k].push(Math.atan2(s * (p.x - at(b.shoulder).x), at(b.shoulder).y - p.y) * 57.3); });
+      if (i % (n > 120 ? 4 : 2)) continue;
+      const r = d.arms.read();
+      for (const k of [0, 1]) { o.dep[k].push([i, r.hand[k].depth]); o.fore[k].push([i, r.fore[k].depth]); o.gap[k].push(r.hand[k].gap); if (r.hand[k].depth > .005) o.into.add("d" + "LP"[k] + ":" + r.hand[k].into.replace("_primitive", "").replace(/^.*Body/, "B")); if (r.fore[k].depth > .006) o.into.add("p" + "LP"[k] + ":" + r.fore[k].into.replace(/^.*Body_primitive/, "B")); }
+    }
+    if (process.env.TRACE) for (const k of [0, 1]) for (const [q, nm] of ['side','need','needback','spot','out','back','h','turn','fold','folds'].entries()) if (q) appendFileSync(process.env.OUT, JSON.stringify({ t: 2, who, name, k, nm, v: globalThis.DBG.filter((r) => r[0] === k).filter((_, i) => i % 2 === 0).map((r) => r[q]).join(' ') }) + '\n');
+    if (process.env.TRACE) for (const k of [0, 1]) appendFileSync(process.env.OUT, JSON.stringify({ t: 1, who, name, k, gap: o.gap[k].map((v) => Math.round(v * 1000)).join(" "), out: o.out[k].filter((_, i) => i % 2 === 0).map(Math.round).join(" ") , bend: o.bend[k].filter((_, i) => i % 2 === 0).map(Math.round).join(" ")}) + "\n");
+    const mm = (v) => Math.round(v * 1000), max = (a) => Math.max(...a), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const best = (a) => a.reduce((x, y) => (y[1] > x[1] ? y : x));
+    const two = (f) => [f(0), f(1)];
+    appendFileSync(process.env.OUT, JSON.stringify({ who, name, dlon: two((k) => mm(best(o.dep[k])[1])), kl: two((k) => best(o.dep[k])[0]), ile: two((k) => o.dep[k].filter((x) => x[1] > .008).length + "/" + o.dep[k].length), przed: two((k) => mm(best(o.fore[k])[1])), sr: two((k) => mm(mean(o.gap[k]))), maxodst: two((k) => mm(max(o.gap[k]))), kat: two((k) => Math.round(mean(o.out[k]))), katmax: two((k) => Math.round(max(o.out[k]))), cala: two((k) => Math.round(mean(o.x[k]))), zgi: two((k) => Math.round(mean(o.bend[k]))), skok: two((k) => mm(max(o.jump[k]))), kls: two((k) => o.jump[k].indexOf(max(o.jump[k]))), szarp: two((k) => mm(max(o.jerk[k]))), into: [...o.into] }) + "\n");
+    scene.leave(d);
+  }
+}, 3e6);

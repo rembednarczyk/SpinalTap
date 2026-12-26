@@ -1,0 +1,98 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 370d23f60..e10390da2 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -221,6 +221,13 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
+     out = Math.min(MOST_OUT, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
+     inward = Math.min(MOST_BACK, Math.max(0, inward - lacking(s, out, inward, 0, HAND_SPOTS + 1, true)));
+   }
++  if ((globalThis as any).DBG) {
++    let [o, n] = [out, inward];
++    for (let k = 0; k < 15; k++) { o = Math.min(MOST_OUT, Math.max(LEAST_OUT, o + lacking(s, o, 0, 0, points.length, false))); n = Math.min(MOST_BACK, Math.max(0, n - lacking(s, o, n, 0, HAND_SPOTS + 1, true))); }
++    let [b, bi] = [-9, -1];
++    for (let i = 0; i < points.length; i++) { const l = lacking({ ...s, bag: false }, o, 0, i, i + 1, false); if (l > b) [b, bi] = [l, i]; }
++    (globalThis as any).DBG.push([side, Math.round(o * 57.3), Math.round(n * 57.3), bi, Math.round(shown.out[side] * 57.3), Math.round(shown.back[side] * 57.3), Math.round(h * 100), Math.round(2 * Math.acos(Math.min(1, shown.turn[side].w)) * 57.3), Math.round(2 * Math.acos(Math.min(1, shown.fold[side].w)) * 57.3), Math.round(s.folds * 1000)]);
++  }
+   if (!shown.fresh) {
+     // Running, the legs come round before the arm would be back.
+     const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over)) * (s.bag ? LADEN : 1);
+@@ -361,10 +368,10 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+     shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
+     const rests = shown.rests[side] * shown.free[side];
+-    const free = shown.free[side] - rests;
+-    const hung = hangArm(s, shown, free, speed, dt);
+-    clearArm(s, shown, free, hung, dt);
++    const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
+     if (rests > 0) restArm(s, shown, rests, size, dt);
++    // On its way to the thigh it goes round it, not through.
++    clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
+   }
+   shown.fresh = false;
+ };
+diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
+index 0d0045082..17de5cde5 100644
+--- a/packages/engine/src/renderer/arm-room.ts
++++ b/packages/engine/src/renderer/arm-room.ts
+@@ -24,7 +24,8 @@ export interface ArmsOut {
+ type Gait = "walk" | "run";
+ 
+ /** The free arm's swing at `swing` of the stride (ahead: positive), `run` 0 walking .. 1 at a full run: the shoulder and the elbow about x. */
+-export const freeArm = (swing: number, run: number): { armX: number; elbowX: number } => ({
++export const T = { B: 0.4, A: 0.35, E: 1.0, F: 0.2 };
++export const freeArm = (swing: number, run: number, jog = 0): { armX: number; elbowX: number } => (jog ? { armX: T.B - swing * T.A, elbowX: -T.E - swing * T.F } : {
+   // Walking arms swing loose; running arms pump, bent at the elbow.
+   armX: -swing * (0.6 + 0.5 * run),
+   elbowX: -0.18 - Math.max(0, swing) * 0.4 * (1 - run) - 1.25 * run,
+diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
+index afaa97c34..4a4320116 100644
+--- a/packages/engine/src/renderer/character-animation.ts
++++ b/packages/engine/src/renderer/character-animation.ts
+@@ -243,13 +243,14 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
+   (side === 0 ? rig.armL : rig.armR).rotation.y += outBy(side, -RUN_IN * Math.max(0, swing) ** 2 * run * w);
+ };
+ 
++export const J = { on: 0 };
+ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: number, combat: RigCombat): void => {
+   relaxHands(rig, run);
+   if (rig.leftHold) {
+     rig.armL.rotation.x = rig.leftHold[0];
+     rig.elbowL.rotation.x = rig.leftHold[1];
+   } else {
+-    const { armX, elbowX } = freeArm(swing, run);
++    const { armX, elbowX } = freeArm(swing, run, J.on);
+     rig.armL.rotation.x = armX;
+     rig.elbowL.rotation.x = elbowX;
+   }
+@@ -262,7 +263,7 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
+     if (rig.swing) hurryReload(rig, dt);
+     poseWeaponArms(rig, swing, amount, dt, run, combat.aim ?? 0);
+   } else {
+-    const { armX, elbowX } = freeArm(-swing, run);
++    const { armX, elbowX } = freeArm(-swing, run, J.on);
+     rig.armR.rotation.x = armX;
+     rig.armR.rotation.z = outBy(1, out);
+     rig.elbowR.rotation.x = elbowX;
+diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
+index cbcdbfc2b..852fef0a6 100644
+--- a/packages/engine/test/arm-rest.test.ts
++++ b/packages/engine/test/arm-rest.test.ts
+@@ -95,6 +95,18 @@ describe("hurt, standing, the whole of its clip", () => {
+     scene.leave(d);
+   });
+ 
++  // Half way to the thigh a hand went through it, up to 41 mm for 20 frames (main: 67 for 25), by where in the stride he stopped.
++  it.each(["tetsu", "kaito", "kurosawa"])("%s: hurt, coming to a stand, the hands go round the thighs and onto them", async (who) => {
++    const d = await scene.dressed(who);
++    for (const walk of [60, 67, 74]) {
++      scene.go(d, HURT, 40);
++      scene.go(d, { ...HURT, speed: 1.4 }, walk);
++      const { hand, into } = scene.watch(d, HURT, 32, 3);
++      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(HAND);
++    }
++    scene.leave(d);
++  });
++
+   // The skirt rises under the hand and falls away again: a hand that drops after it at once ends 26 mm inside.
+   it("hana: hurt, sitting down, the hand stays on the skirt", async () => {
+     const d = await scene.dressed("hana");

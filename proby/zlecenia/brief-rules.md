@@ -45,3 +45,6 @@ W nowym kontenerze doinstaluj `python3 -m pip install scipy` (generator postaci)
 4. **Tylko to, co nowe.** W kolejnej rundzie puszczasz mutacje, których plik albo test zmienił się od ostatniego zielonego przebiegu. Weryfikator nie powtarza mutacji autora, robi własne na tym, czego autor nie objął.
 5. **Kolejka jest wspólna**: jeden zestaw 6 kadrów na obejrzaną zmianę, bez zdjęć „na wszelki wypadek”; kadry „przed” robi się raz.
 6. **Podgląd na żywo** do prób shadera w trakcie pracy: S/podglad-zywo.md (gra zostaje otwarta, poprawka w 2-3 s). Zanotuj w raporcie, ile razy go użyto i ile trwały próby.
+
+## Farba jest pod znakiem zapytania (użytkownik, 26.12 ok. 16:40)
+Użytkownikowi plamy farby na razie nie podobają się („pogarsza dla mnie miasto”); rozstrzygnie, gdy pełna moc będzie cała. Dlatego każdy etap P1d-2, P1c i P3a-3 działa też bez `farba` (ubytki, zacieki i światło nie mogą zależeć od WALL_PAINT ani pędzla), a arkusz dla użytkownika ma dwie wersje: z farbą i bez. Ocena obrazu dotyczy obu; ciemnych plam jak sadza na ścianach nie dokładamy.
