@@ -1010,26 +1010,6 @@
    ]
   },
   {
-   "nazwa": "kabel blisko w dół",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "near: 0.0105",
-   "zamiana": "near: 0.005",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-pass.test.ts"
-   ]
-  },
-  {
-   "nazwa": "kabel blisko w górę",
-   "plik": "packages/engine/src/npr/paint-look.ts",
-   "tekst": "near: 0.0105",
-   "zamiana": "near: 0.0315",
-   "oczekiwanie": "pada",
-   "testy": [
-    "packages/engine/test/paint-pass.test.ts"
-   ]
-  },
-  {
    "nazwa": "ciemny próg krawędzi od w dół",
    "plik": "packages/engine/src/npr/paint-look.ts",
    "tekst": "dim: [0.05, 0.2],",
@@ -1560,8 +1540,28 @@
    ]
   },
   {
+   "nazwa": "kabel blisko w dół",
+   "plik": "packages/engine/src/npr/paint-flags.ts",
+   "tekst": "near: 0.0105 }",
+   "zamiana": "near: 0.00525 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kabel blisko w górę",
+   "plik": "packages/engine/src/npr/paint-flags.ts",
+   "tekst": "near: 0.0105 }",
+   "zamiana": "near: 0.0315 }",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
    "nazwa": "człowiek z mebli w dół",
-   "plik": "packages/engine/src/npr/paint-look.ts",
+   "plik": "packages/engine/src/npr/paint-flags.ts",
    "tekst": "export const PERSON_FLAG = 0.97;",
    "zamiana": "export const PERSON_FLAG = 0.485;",
    "oczekiwanie": "pada",
@@ -1571,7 +1571,7 @@
   },
   {
    "nazwa": "człowiek z mebli w górę",
-   "plik": "packages/engine/src/npr/paint-look.ts",
+   "plik": "packages/engine/src/npr/paint-flags.ts",
    "tekst": "export const PERSON_FLAG = 0.97;",
    "zamiana": "export const PERSON_FLAG = 2.91;",
    "oczekiwanie": "pada",

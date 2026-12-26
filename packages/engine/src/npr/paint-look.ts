@@ -1,5 +1,6 @@
 import { Color3 } from "../babylon";
 import { FILM_GLSL } from "./film-curve";
+import { CABLE, PERSON_FLAG } from "./paint-flags";
 import { INK_READ } from "./painted-ink";
 import type { RenderQuality } from "./quality";
 import { WALL_PAINT } from "./wall-paint";
@@ -54,15 +55,11 @@ export const PAINT = {
   line: [0.12, 0.25],
 } as const satisfies { sectors: number; tiers: Record<RenderQuality, { taps: number; radius: number }>; thin: number; least: number; far: readonly number[]; edge: number; dim: readonly number[]; line: readonly number[] };
 
-/** The cables over the streets, unpainted as in the vision: their colour, and how near to it a mesh's colour is one (the poles' cables are 0.0096 off). */
-export const CABLE = { color: "#15161b", near: 0.0105 } as const;
 /** 1 for the paint of a cable. */
 export const CABLE_GLSL = /* glsl */ `step(length(vColor.rgb - vec3(${Color3.FromHexString(CABLE.color).asArray().map((x) => x.toFixed(5)).join(", ")})), ${CABLE.near})`;
 
 /** The define of the materials of what somebody holds (`ToonPreset.held`). */
 export const UNPAINTED = "UNPAINTED";
-/** Vertex alpha of the still people baked into the street furniture (`figure-models.ts`): over a door's 0.9, under plain paint's 1. */
-export const PERSON_FLAG = 0.97;
 
 /** At the end of the toon shader, over the ink's marks: what the brush goes over lightly, and what it leaves. */
 export const PAINT_MARKS_GLSL = /* glsl */ `#if defined(PAINTED_INK) && defined(FACADE)

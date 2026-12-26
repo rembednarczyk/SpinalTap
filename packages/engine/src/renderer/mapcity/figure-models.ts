@@ -2,7 +2,7 @@ import { type FigureLayout, figureLayout, isSitting } from "@seki/core";
 import type { KitModel } from "../city-kit-data";
 import { type CityProps, LITE, type PropXform, addPropToSink, facing, propHash } from "../city-props";
 import { DRESS_FLAG, MeshSink, hexColor } from "../mesh-sink";
-import { PERSON_FLAG } from "../../npr/paint-look";
+import { PERSON_FLAG } from "../../npr/paint-flags";
 import type { RenderQuality } from "../../npr/quality";
 import { type WorldProp, placePoint } from "./prop-batch";
 import { blob, paint, v3 } from "./prop-kit";

@@ -1,6 +1,6 @@
 import { prng } from "../city-kit-data";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
-import { CABLE } from "../../npr/paint-look";
+import { CABLE } from "../../npr/paint-flags";
 import { type FacadeFrame, type MapBuilding, type Wall, trimMeta, wallMeta } from "./facade-frame";
 import { DOWN, slab, wallQuad } from "./facade-parts";
 import { WINDOW_STYLE } from "./facade-style";
