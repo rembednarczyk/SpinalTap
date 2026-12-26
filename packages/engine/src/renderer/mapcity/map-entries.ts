@@ -188,7 +188,7 @@ export class MapEntries {
   readonly acrossAt: AcrossAt = (x, z, self) => {
     for (const id of this.buildingIndex.at(x, z)) {
       const b = this.buildings.get(id);
-      if (id !== self && b && pointInRing({ x, z }, b.ring)) return { id, top: b.base + b.view.height, clutter: b.view.vertical?.clutter ?? 0 };
+      if (id !== self && b && pointInRing({ x, z }, b.ring)) return { id, top: b.base + b.view.height, clutter: b.view.vertical?.clutter ?? 0, base: b.base };
     }
     return null;
   };

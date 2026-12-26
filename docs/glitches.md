@@ -6124,7 +6124,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 ### G-2087 Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
 - Ważność: S4 · Zasięg: Hotel Vanilla, Jarzmo, Gołębnik, tylko za ?look=elewacje
 - Opis: Oceny P3b, 24.12 (#2072): pomarańczowa kapsuła świeci zza wazonu attyki (kapsuly.ts, lodger); kratownica Jarzma ginie na tle nieba, brak rąbka; lampa pod Jarzmem czyta się jak kostka w powietrzu, wysięgnik kończy się 25 cm pod blokiem (jarzmo.ts:203); szyby serc brązowe w dzień (shader, P3a-3); skarpa i drabina Gołębnika przecinają bryłę sąsiada; w Kapsułach z 2 piętrami zbiornik nad pustą komórką wisi (poza dzisiejszą mapą). Nad dachami za mało tablic wobec wzoru. Testy: 6 z 27 mutacji kontroli przechodzi (jasność i kierunek ścian Akweduktu, plama lampy, kolory prętów, szyb Jarzma).
-- Status: potwierdzone
+- Status: częściowo (P3b-2: kapsuła zza wazonu, lampa pod Jarzmem, rąbek kratownicy i sześć mutacji testów zrobione; reszta w P3a-3); wcześniej: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 
 ### G-2091 Światło reflektora drona zostaje w scenie po ukryciu dronów

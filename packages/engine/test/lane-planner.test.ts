@@ -5,9 +5,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { planDroneLanes } from "../src/renderer/drones/drone-lanes";
 import { droneWorldOf, streetAxes } from "../src/renderer/drones/drone-world";
 import { type HeldChunks, type LanePlan, LanePlanner } from "../src/renderer/drones/lane-planner";
-import { planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
+import { PATROL_ALTITUDE, PATROL_BOB } from "../src/renderer/drones/patrol-flight";
+import { MARGIN, planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
 import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
 import { PATROL_STREETS, patrolWorldOf, quietAt } from "../src/renderer/drones/patrol-world";
+import { CURTAIN_ROWS } from "../src/renderer/mapcity/neon-curtain";
 import { HeldScenery } from "../src/renderer/scenery-held";
 import { type LublinTables, lublinTables, setLublinTables } from "../../sim/src/content/lublin/tile-slot";
 
@@ -82,6 +84,33 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(lanesOf(atStart)).toEqual(cutPlan(all, all));
   });
 
+  it("cuts no patrol's lane with the full look's curtains (ADR-0143 P3b-2): as many as without them, the eastern deptak's rising over its three rows", () => {
+    const held = new HeldScenery();
+    new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG).sync(START, []);
+    const planner = new LanePlanner({ held, facades: true });
+    planner.run(Infinity);
+    const [today, full] = [atStart!.patrolLanes, planner.plan!.patrolLanes];
+    expect(full).toHaveLength(today.length);
+    expect(full.map((l) => l.points)).toEqual(today.map((l) => l.points));
+    const ends = (l: (typeof full)[number]) => [l.points[0]!, l.points.at(-1)!].map((p) => Math.round(p.x));
+    const lifted = full.filter((l) => l.lifts);
+    expect(lifted.map(ends)).toEqual([[435, 371]]);
+    expect(today.some((l) => l.lifts)).toBe(false);
+    // Over every one of the three its foot at its lowest is over the line they hang from, and no more than a hand over the margin.
+    const lane = lifted[0]!;
+    const east = CURTAIN_ROWS.filter(({ at }) => at.x > 371);
+    expect(east).toHaveLength(3);
+    for (const { at, high } of east) {
+      const i = lane.points.findIndex((p) => p.x <= at.x);
+      const [p, q] = [lane.points[i - 1]!, lane.points[i]!];
+      const t = (p.x - at.x) / (p.x - q.x);
+      const foot = (k: number) => lane.grounds[k]! + lane.lifts![k]! + PATROL_ALTITUDE - PATROL_BOB;
+      const line = surfaceY(at.x, at.z) + high;
+      expect(foot(i - 1) + (foot(i) - foot(i - 1)) * t - line, `${at.x}`).toBeGreaterThan(MARGIN - 0.1);
+      expect(foot(i - 1) + (foot(i) - foot(i - 1)) * t - line, `${at.x}`).toBeLessThan(MARGIN + 0.45);
+    }
+  });
+
   it("plans the same lanes after the metro to Nabrzeże and back, the chunks coming in by two a sync, as at the start", () => {
     const held = new HeldScenery();
     const sync = new ScenerySync(heldPort(held), WORLD_SCENERY_CATALOG);
@@ -104,6 +133,19 @@ describe("the drones' and the patrols' lanes per chunk (ADR-0115 C1)", () => {
     expect(held.chunks("far")).not.toContain("krakowskie-0-0");
     const back = leg(START);
     expect(lanesOf(back)).toEqual(lanesOf(atStart));
+  });
+
+  it("keeps the patrols clear of the full look's curtains with it alone (ADR-0143 P3b-2): of the rows down the deptak as they hang", () => {
+    const chunks = [...new Set(WORLD_SCENERY.filter((s) => CURTAIN_ROWS.some(({ at }) => Math.hypot(s.at.x - at.x, s.at.z - at.z) < 25)).map((s) => s.chunk))];
+    const boxes = (facades?: boolean) => {
+      const planner = new LanePlanner({ held: handHeld(chunks, chunks), ...(facades === undefined ? {} : { facades }) });
+      planner.run(Infinity);
+      return planner.plan!.patrols.air.prisms.map((p) => ({ x: p.ring.reduce((s, q) => s + q.x / p.ring.length, 0), z: p.ring.reduce((s, q) => s + q.z / p.ring.length, 0), high: p.top - p.bottom, top: p.top }));
+    };
+    const rows = (ps: ReturnType<typeof boxes>) => CURTAIN_ROWS.filter(({ at }) => ps.some((p) => Math.hypot(p.x - at.x, p.z - at.z) < 3 && p.high < 7)).length;
+    const [today, off, full] = [boxes(), boxes(false), boxes(true)];
+    expect(today).toEqual(off);
+    expect(rows(full)).toBeGreaterThan(rows(off) + 1);
   });
 
   it("plans in slices: the last plan flies on till the next is done, at least a step a frame", () => {
