@@ -32,8 +32,6 @@ const SOAK = 0.6;
 const SPREAD = 0.35;
 const LAP = 0.85;
 const APART = 3;
-/** A way in one step of `STEP` (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
-const STILL = 0.001;
 
 /** How many steps a picture of `dt` seconds takes. */
 export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.ceil(dt / STEP - 1e-6)));
@@ -99,8 +97,6 @@ interface Thread {
 }
 
 const dist = (p: ArrayLike<number>, a: number, b: number): number => Math.hypot(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
-
-const moved = (p: ArrayLike<number>, q: ArrayLike<number>, i: number): number => Math.hypot(p[i]! - q[i]!, p[i + 1]! - q[i + 1]!, p[i + 2]! - q[i + 2]!);
 
 export class SheetNet {
   readonly chains: number;
@@ -215,15 +211,6 @@ export class SheetNet {
         for (let l = 0; l < legs.count; l++) this.clear(l);
       }
       this.keepLength();
-      this.calm((STILL * h) / STEP);
-    }
-  }
-
-  private calm(still: number): void {
-    const { points, before } = this;
-    for (let i = 0; i < points.length; i += 3) {
-      const share = moved(points, before, i) / still;
-      if (share < 1) for (let k = 0; k < 3; k++) points[i + k] = before[i + k]! + (points[i + k]! - before[i + k]!) * share;
     }
   }
 

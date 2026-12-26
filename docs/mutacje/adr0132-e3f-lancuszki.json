@@ -174,20 +174,6 @@
       "oczekiwanie": "pada"
     },
     {
-      "nazwa": "STILL w dół",
-      "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "const STILL = 0.001;",
-      "zamiana": "const STILL = 0.0005;",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "STILL w górę",
-      "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "const STILL = 0.001;",
-      "zamiana": "const STILL = 0.003;",
-      "oczekiwanie": "pada"
-    },
-    {
       "nazwa": "krok dłuższy dwa razy",
       "plik": "packages/engine/src/renderer/sheet-net.ts",
       "tekst": "const STEP = 1 / 60;",
@@ -315,13 +301,6 @@
       "plik": "packages/engine/src/renderer/sheet-net.ts",
       "tekst": "(Math.exp(-DRAG * h) * h) / this.took",
       "zamiana": "Math.exp(-DRAG * h)",
-      "oczekiwanie": "pada"
-    },
-    {
-      "nazwa": "zwolniony czas: bezruch bez kroku",
-      "plik": "packages/engine/src/renderer/sheet-net.ts",
-      "tekst": "this.calm((STILL * h) / STEP)",
-      "zamiana": "this.calm(STILL)",
       "oczekiwanie": "pada"
     },
     {
