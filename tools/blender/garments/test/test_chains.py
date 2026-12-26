@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CHARACTERS = os.path.join(HERE, '..', '..', 'characters')
 sys.path[:0] = [os.path.join(HERE, '..'), CHARACTERS]
 import numpy as np  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 import apron  # noqa: E402
 import chains  # noqa: E402
@@ -241,6 +242,16 @@ class Files(unittest.TestCase):
                     self.assertTrue(.02 < top < .045, top)
                 else:
                     self.assertLess(abs(top), .006)
+
+    def test_the_hem_turned_in_lies_close_behind_the_sheet_where_it_folds_over_a_thigh(self):
+        b = self.body[garmentbuild.CHAINS]
+        face = np.unique(b.t[gc.sheet(b)])
+        hem = np.setdiff1d(np.unique(b.t[(b.layer == 'fartuch') & (b.piece == 'przod')]), face)
+        far = cKDTree(b.p[face]).query(b.p[hem])[0] * 1000
+        belt = np.array(sheet_of(b)['rest'])[:, chains.HELD - 1, 1]
+        fold = (b.p[hem, 1] > belt.min() - .01) & (b.p[hem, 1] < belt.max() + .01)
+        self.assertTrue(.4 < far[fold].min() < far[fold].max() < 2.5, far[fold])  # millimetres: with the whole 5.0 it came before the sheet of one who crouches, 0.45 cm2
+        self.assertGreater(far[~fold].max(), 4.5)
 
     def test_a_row_more_stays_in_the_aprons_limit_and_its_hem_has_no_corner(self):
         count = {k: int((b.layer == 'fartuch').sum()) for k, b in self.body.items()}

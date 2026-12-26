@@ -17,6 +17,7 @@ LOW, NARROW, APART = .80, .062, .02  # metres: below this height and this far fr
 ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole
 BELLY = .06, .09  # metres: half the way between the thighs, and how round the front of the hips is there
 EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
+FLAT = .4  # of its thickness the hem turned in keeps in the row the sheet folds up from
 SEAT = drape.STEPS[12]  # he sits
 STANDS, BENT = 90, 75  # per cent of a leg's cloth that is no further out than its radius: a sheet over a raised thigh lay 5 to 9 cm above it with the standing one
 WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
@@ -72,6 +73,15 @@ def shares(at, p):
 def loose(at, p):
     """Which points hang on the chains: those under the belt's points."""
     return p[:, 1] < at[:, HELD - 1, 1].min() - .003
+
+
+def flat(sheet):
+    """The sheet with the hem turned in laid close behind it in the row of the belt's points: the cloth folds there over a raised thigh, and a hem that stands off
+    behind the upper side of the fold came out before the lower one."""
+    p, face = sheet.p, apron.face()
+    near = cKDTree(p[:face]).query(p[face:])[1]
+    own = near // apron.BIB[1] == ROWS[HELD - 1]
+    p[face:][own] = p[near[own]] + FLAT * (p[face:][own] - p[near[own]])
 
 
 def belly(who):
@@ -148,6 +158,7 @@ def hung(who, sewn, places, material):
     made = next(made for g, made in sewn if g['klucz'] == 'fartuch')
     sheet = made['przod']
     even(sheet)
+    flat(sheet)
     pins = pinned(sheet)
     at = pins['at']
     denser(sheet)
