@@ -1,0 +1,329 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "5a8a406ef747625438e6ee9f9a233c4c0f08c117",
+ "baseline": {
+  "files": 2,
+  "tests": 30,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "najmniej tablicy w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is 0.42 times a half and 0.35 a square metre more, one and a half at the most, 75 cm before it: AssertionError: expected { x: 4.5, y: 3.5, z: 1.25, …(4) } to deeply equal { …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "e0d733d325532a85"
+  },
+  {
+   "name": "przed ścianą tablica w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is 0.42 times a half and 0.35 a square metre more, one and a half at the most, 75 cm before it: AssertionError: expected { x: 4.5, y: 3.5, z: 1.625, …(4) } to deeply equal { …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "a8199fbe4fad32e3"
+  },
+  {
+   "name": "przy szyldzie gry siła w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the game's own signs and lamps is of a sign 5.4 times a board's and reaches 11 m, 1.8 times as strong close by, along the wall it is on: AssertionError: expected { x: 9.15, y: 4, z: -0.75, …(4) } to deeply equal { x: 9.15, y: 4, z: -0.75, …(4) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "f6a3b147da72c3e8"
+  },
+  {
+   "name": "rurka siła w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a tube's light is one every two metres of it, a little under and before it, and as much weaker of a short piece: AssertionError: expected { x: 1, y: 8.75, z: 4.3, …(3) } to deeply equal { x: NumberCloseTo 1 (4 digits), …(5) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "9d0037b00035cf1c"
+  },
+  {
+   "name": "pręt siła w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of a rod and a lantern is one for all its sides, all round: AssertionError: expected [ { x: 1.1500000000000001, …(5) } ] to deeply equal [ { x: NumberCloseTo{…}, …(5) } ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "c856c843b6421475"
+  },
+  {
+   "name": "witryna co ile w dół",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the shop fronts is one every four metres of a wall with shops, half a metre before it and half up its ground floor: AssertionError: expected [ 1, 3, 5, 7, 9, 11, 13, 15, 17 ] to deeply equal [ NumberCloseTo 1.8 (4 digits), …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "f14fe180dd70b953"
+  },
+  {
+   "name": "witryna barwa",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > the light of the shop fronts is one every four metres of a wall with shops, half a metre before it and half up its ground floor: AssertionError: expected { x: 1.8, y: 4.25, z: -0.5, …(4) } to deeply equal { x: Any<Number>, …(6) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "dec41fbd1fe1d93b"
+  },
+  {
+   "name": "światło od poświaty lampy",
+   "file": "packages/engine/src/renderer/mapcity/neon-sources.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 12,
+    "failedFiles": [
+     "packages/engine/test/neon-sources.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-sources.test.ts > a board's light is none of the streaks, the beams, the mist, the glass, the small print and the blinking strips, nor of a lamp's bloom: AssertionError: expected [ { x: 0.5, y: 0.2, z: -0.7, …(3) } ] to deeply equal []"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/engine/test/neon-sources.test.ts"
+   ],
+   "key": "8ed76762a43f2b83"
+  },
+  {
+   "name": "warstwa tekstury",
+   "file": "packages/engine/src/npr/toon-neon.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light's texture and its uniform takes each block to its place on the graphics card, and leaves the card's settings as they were: AssertionError: expected 40960 to be -1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "aebe7b1bafeebfe0"
+  },
+  {
+   "name": "światło przed komórkami",
+   "file": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air wait for the cells they hang on: AssertionError: expected 1.665513264129181 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "7c53475e099d721f"
+  },
+  {
+   "name": "pusta komórka świeci dalej",
+   "file": "packages/engine/src/renderer/mapcity/cell-queue.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the city's lights in the air come from the shop fronts of its houses, and go with them: AssertionError: expected 0.5995847750865052 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "9a1cc6794655edfb"
+  },
+  {
+   "name": "zabrany szyld świeci",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the light of the game's own signs comes and goes with the sign: AssertionError: expected 3.2644059976931956 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "ead94dd09e7b769e"
+  },
+  {
+   "name": "okna parteru dalej za wejściem",
+   "file": "packages/engine/src/renderer/mapcity/facade-plan.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-wiring.test.ts > the windows of the floors over a doorway run on past it from the wall's start, near, and the shops beside it stay as they are: AssertionError: expected 6.2 to be close to +0, received difference is 6.2, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/engine/test/neon-wiring.test.ts"
+   ],
+   "key": "d671b26f56356360"
+  }
+ ],
+ "stopped": null
+}

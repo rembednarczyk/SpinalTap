@@ -28,8 +28,8 @@ Panel: sytuacja, godzina, dwie kamery, start i pauza, klatka po klatce, od pocz�
 - **Paski:** `auto`, `oslona`, `oslona-ranny` i `cios` obejrzane.
 - **Telefon:** `e2e/arena.spec.ts` w oknie 800×360 i 360×800 z dotykiem: każde pole na ekranie i co najmniej 44 px, wybór sytuacji, trzy klatki, start. To emulacja, nie telefon.
 - **Gra nie ładuje areny:** `boot.test.ts`, jak w kroku 2.
-- **Mutacje:** @MUT@
-- **Bramki lokalnie:** @GATES@
+- **Mutacje:** `docs/mutacje/adr0144-arena-3.json` z progami automatycznymi, 54 z 54 zgodnie z oczekiwaniem (na maszynach GitHuba). Jedna ma przechodzić, z powodem w pliku. Po tym biegu doszła tylko zmiana importu w kamerze.
+- **Bramki lokalnie:** wszystkie 7 zielone w drugim pełnym biegu, na ostatnim commicie. W pierwszym padł depcheck (cykl importów kamery i sytuacji, usunięty). Hashe bez zmian. Spec przeglądarki: 2 z 2.
 
 ## Co widać na paskach (do paczki ruchu, tu bez poprawek)
 - **Hebi strzela przez murek.** W `oslona` w 2,98 s i w `oslona-ranny` w 2,65 s jeszcze kuca, a smuga wychodzi z lufy za murkiem i przechodzi przez niego. W `oslona` ten strzał trafia Seki.
