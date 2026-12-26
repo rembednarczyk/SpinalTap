@@ -1,4 +1,4 @@
-- feat/adr0143-p1d-farba: 0a2945e40784a4a92c2387c3ba8740849b5124ae, worktree farba, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
+- feat/adr0143-p1d-farba: b916a4d6b541fca6a6d3bc59a1b3e882e52fc285, worktree farba, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
 - feat/adr0132-e3f-fartuch: 5c48e69f7af0baff945442e12c3892471ba110c1, worktree gen-fartuch, odtworzenie: git fetch <plik> feat/adr0132-e3f-fartuch:feat/adr0132-e3f-fartuch
 - feat/adr0143-p3b3-lampiony: 69f3b709b91bec338fc648256924ad139ae25c81, worktree lampiony, odtworzenie: git fetch <plik> feat/adr0143-p3b3-lampiony:feat/adr0143-p3b3-lampiony
-- fix/rece-w-ciele: c97b67153ac2e3b1dd93445ae3d90eb47e02d83e, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- fix/rece-w-ciele: d8fc3dd24b0e0a1ce0da316167a0c2f1ca156fec, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele

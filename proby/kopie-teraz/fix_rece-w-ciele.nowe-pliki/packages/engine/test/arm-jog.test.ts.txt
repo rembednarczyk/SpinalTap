@@ -1,7 +1,7 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
 import { jogOf } from "../src/renderer/arm-room";
-import { setWeaponDrawn } from "../src/renderer/characters";
+import { setWeaponDrawn, startReload } from "../src/renderer/characters";
 import { CAST, type Doing, armScene, worldOf } from "./arm-scene";
 
 /*
@@ -116,6 +116,21 @@ describe("a jog", () => {
   });
 });
 
+it("seki reloading at a jog: the free hand goes for the magazine as it does in a walk", async () => {
+  const d = await scene.dressed("seki");
+  const reached = (speed: number) => {
+    scene.go(d, { speed }, 60);
+    startReload(d.rig, 1.5);
+    scene.go(d, { speed }, 22);
+    return armsOf(d)[0]!;
+  };
+  const [walk, jog] = [reached(1.4), reached(3.5)];
+  expect(walk.ahead).toBeGreaterThan(0.2);
+  expect(Math.abs(jog.ahead - walk.ahead)).toBeLessThan(0.02);
+  expect(Math.abs(jog.bend - walk.bend)).toBeLessThan(5);
+  scene.leave(d);
+});
+
 describe("limping", () => {
   /**
    * How far off the clothes each hand is on average at most (m), and the upper arm out (degrees). The left goes round
@@ -141,6 +156,19 @@ describe("limping", () => {
     for (const side of [0, 1] as const) {
       expect(seen.fore[side], seen.into[side]).toBeLessThan(HAND);
       expect(seen.jump[side]).toBeLessThan(0.062);
+    }
+    scene.leave(d);
+  });
+
+  // Running, the thighs come too fast for the arms to follow: the left hand was 41 mm in the skirt for a frame.
+  it("hana, running hurt: the hands stay out of the skirt", async () => {
+    const d = await figure("hana");
+    const run: Doing = { ...JOG, with: { hurt: 1 } };
+    scene.go(d, run, 70);
+    const seen = scene.watch(d, run, 50, 1);
+    for (const side of [0, 1] as const) {
+      expect(seen.hand[side], seen.into[side]).toBeLessThan(HAND);
+      expect(seen.mean[side]).toBeLessThan(0.07);
     }
     scene.leave(d);
   });

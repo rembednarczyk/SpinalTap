@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 370d23f60..df43934fe 100644
+index fc07cff3a..64d42411e 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -3,6 +3,7 @@ import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
@@ -36,8 +36,8 @@ index 370d23f60..df43934fe 100644
  const RUNS = { from: 1.6, over: 1.4 } as const;
 +/**
 + * Limping, an arm goes round the thigh of the bad leg, the left, and back in so many times faster, and further out by
-+ * so much (radians): held out of its way for the whole stride, the arms stood off the body (G-2104). Of the folds of
-+ * the hip it leaves room for so much less in trousers and for none in a skirt, which lies nearer to that thigh than
++ * so much (radians): held out of its way for the whole stride, the arms stood off the body (G-2104). It leaves less
++ * room for the folds of the hip by such a share, and none beside a skirt over that thigh, which lies nearer to it than
 + * the table has it, by so much (m).
 + */
 +const LIMPS = { opens: 3, closes: 8, out: 0.05, folds: 0.5, skirt: 0.01 } as const;
@@ -62,7 +62,7 @@ index 370d23f60..df43934fe 100644
      inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
    }
    [shown.out[side], shown.back[side]] = [out, inward];
-@@ -349,22 +359,24 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+@@ -349,16 +359,21 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
    const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
    readBody(rig, room, size, hipY);
    const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
@@ -73,25 +73,19 @@ index 370d23f60..df43934fe 100644
    let shown = states.get(rig);
    if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
    shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
-+  const limp = limpOf(rig.hurt ?? 0) * (1 - shown.still);
-+  const jog = eased(rig.jog ?? 0);
-+  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - limp) * (1 - jog) + ROOM.jog * jog;
++  const [jog, hurt] = [eased(rig.jog ?? 0), limpOf(rig.hurt ?? 0)];
++  // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
++  const limp = hurt * (1 - shown.still) * (1 - jog);
++  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - Math.max(limp, jog * (1 - hurt))) + ROOM.jog * jog * (1 - hurt);
    for (const side of [0, 1] as const) {
      shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
 -    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
-+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - limp * Math.max(LIMPS.folds, room.flare)) - (side === 0 ? LIMPS.skirt * room.flare * limp : 0), off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
++    // The bad leg's side, as far as a skirt goes over it.
++    const bad = side === 0 ? room.flare : 0;
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - limp * Math.max(LIMPS.folds, bad)) - LIMPS.skirt * bad * limp, off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
      shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
      const rests = shown.rests[side] * shown.free[side];
--    const free = shown.free[side] - rests;
--    const hung = hangArm(s, shown, free, speed, dt);
--    clearArm(s, shown, free, hung, dt);
-+    const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
-     if (rests > 0) restArm(s, shown, rests, size, dt);
-+    // On its way to the thigh it goes round it, not through.
-+    clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
-   }
-   shown.fresh = false;
- };
+     const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
 diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
 index 0d0045082..5b3d1347b 100644
 --- a/packages/engine/src/renderer/arm-room.ts
@@ -111,10 +105,10 @@ index 0d0045082..5b3d1347b 100644
  export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
  
 diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
-index afaa97c34..a28db948d 100644
+index afaa97c34..04f913069 100644
 --- a/packages/engine/src/renderer/character-animation.ts
 +++ b/packages/engine/src/renderer/character-animation.ts
-@@ -1,6 +1,6 @@
+@@ -1,13 +1,13 @@
  import { MELEE_KNOCKDOWN } from "@seki/core";
  import { outBy } from "./arm-out";
 -import { armLean, freeArm } from "./arm-room";
@@ -122,6 +116,14 @@ index afaa97c34..a28db948d 100644
  import type { CharacterRig, Swing } from "./character-rig";
  import { nextBlow, noteStagger } from "./fight-notes";
  import { closeHand, easeHands } from "./finger-pose";
+ import { type LadderRungs, reachForRungs } from "./ladder-hands";
+ import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
+ import { turnToes } from "./toes-up";
+-import { beginReload, hurryReload, reloadReach } from "./reload-motion";
++import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-motion";
+ import { applySwingBody, poseMeleeArms, stepSwing } from "./melee-poses";
+ import { bladeOf, holdLongGun, holdWeight } from "./two-hand-hold";
+ 
 @@ -188,6 +188,8 @@ interface Gait {
    readonly c: number;
    /** 0 walking .. 1 sprinting. */
@@ -175,7 +177,7 @@ index afaa97c34..a28db948d 100644
    relaxHands(rig, run);
    if (rig.leftHold) {
      rig.armL.rotation.x = rig.leftHold[0];
-@@ -268,10 +284,14 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
+@@ -268,10 +284,15 @@ const poseArms = (rig: CharacterRig, { swing, run, amount, lean }: Gait, dt: num
      rig.elbowR.rotation.x = elbowX;
    }
    // The arm swings against the leg of its side; one that holds something stays with it.
@@ -188,7 +190,8 @@ index afaa97c34..a28db948d 100644
 +    const right = rig.aiming ? Math.max(0, 1 - 3 * rig.drawn) : 1;
 +    swingIn(rig, 0, swing, run, left);
 +    swingIn(rig, 1, -swing, run, right);
-+    jogIn(rig, 0, swing, run, jog * left);
++    // A hand after a magazine is the reload's.
++    jogIn(rig, 0, swing, run, jog * left * (1 - reloadDown(rig)));
 +    jogIn(rig, 1, -swing, run, jog * right);
    }
    // Arms hang and aim in world terms, so the lean is taken out of them too.
@@ -207,25 +210,16 @@ index 8f4ae537b..2988e569d 100644
    readonly aiming: boolean;
    /** Pistol in the hand and in the holster; the one not in use is scaled to zero. */
 diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
-index cbcdbfc2b..852fef0a6 100644
+index 852fef0a6..fe0c98fb0 100644
 --- a/packages/engine/test/arm-rest.test.ts
 +++ b/packages/engine/test/arm-rest.test.ts
-@@ -95,6 +95,18 @@ describe("hurt, standing, the whole of its clip", () => {
+@@ -102,7 +102,8 @@ describe("hurt, standing, the whole of its clip", () => {
+       scene.go(d, HURT, 40);
+       scene.go(d, { ...HURT, speed: 1.4 }, walk);
+       const { hand, into } = scene.watch(d, HURT, 32, 3);
+-      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(HAND);
++      // The legs stop within a frame, and a hand close to them touches one.
++      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(0.01);
+     }
      scene.leave(d);
    });
- 
-+  // Half way to the thigh a hand went through it, up to 41 mm for 20 frames (main: 67 for 25), by where in the stride he stopped.
-+  it.each(["tetsu", "kaito", "kurosawa"])("%s: hurt, coming to a stand, the hands go round the thighs and onto them", async (who) => {
-+    const d = await scene.dressed(who);
-+    for (const walk of [60, 67, 74]) {
-+      scene.go(d, HURT, 40);
-+      scene.go(d, { ...HURT, speed: 1.4 }, walk);
-+      const { hand, into } = scene.watch(d, HURT, 32, 3);
-+      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(HAND);
-+    }
-+    scene.leave(d);
-+  });
-+
-   // The skirt rises under the hand and falls away again: a hand that drops after it at once ends 26 mm inside.
-   it("hana: hurt, sitting down, the hand stays on the skirt", async () => {
-     const d = await scene.dressed("hana");

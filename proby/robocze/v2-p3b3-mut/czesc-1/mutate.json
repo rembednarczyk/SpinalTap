@@ -1,0 +1,167 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a000d269bc274dffd099a43ec0cc605e16fb277c",
+ "baseline": {
+  "files": 7,
+  "tests": 74,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V1 hak obrócony w złą stronę",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 74,
+    "failedFiles": [
+     "packages/engine/test/lantern-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-light.test.ts > what the lanterns' cables are tied to (ADR-0143 P3b-3) are a plate of 12 by 12 cm, 3 cm thick, flat on the wall and an ear of 7 cm out of it, whose end holds the cable; none on a phone: AssertionError: expected [ …(3) ] to deeply equal [ [ …(2) ], …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "e956bdf5343198ed"
+  },
+  {
+   "name": "V5 telefon dostaje lampiony na losowych kablach",
+   "file": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) are glass alone on a phone, one quad each, on the fans' cables: no more than 3000 triangles in the cell and no mesh more: AssertionError: expected 2884 to be 2212 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "f4f5d2859b6aaaee"
+  },
+  {
+   "name": "V9 szyba z daleka maleje zamiast rosnąć",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is two pixels wide from afar, larger about its own middle and as much dimmer, one even light on every pane: AssertionError: 120 0: expected 0.0839175474489891 to be close to 0.22763793177381783, received difference is 0.14372038432482873, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "894917e10802e66b"
+  },
+  {
+   "name": "V13 patrole nie wiedzą o lampionach pod kablem",
+   "file": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) are in the low patrols' air as they hang, in boxes three metres long a patrol flies over, and only with the parameter: AssertionError: expected 0.04999999999999982 to be close to 0.435, received difference is 0.3850000000000002, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "e145b8ab0e9ef6e5"
+  },
+  {
+   "name": "V17 południowy hak patrzy w swoją ścianę",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 41,
+    "failedFiles": [
+     "packages/engine/test/lantern-lines.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-lines.test.ts > the fans of lanterns over the deptak (ADR-0143 P3b-3) are tied by hooks to the drawn fronts, on their plaster under the eaves and 30 cm off every window, none on a landmark nor a church nor within 4 m of one, but the last fan to its mast: AssertionError: 243.11: expected -0.9999999606494879 to be greater than 0.999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 14,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "157b8b582954d39c"
+  }
+ ],
+ "stopped": null
+}

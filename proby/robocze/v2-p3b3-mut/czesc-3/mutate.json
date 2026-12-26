@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a000d269bc274dffd099a43ec0cc605e16fb277c",
+ "baseline": {
+  "files": 7,
+  "tests": 74,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V3 komórka: bryły telefonu jak na komputerze",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) are glass alone on a phone, one quad each, on the fans' cables: no more than 3000 triangles in the cell and no mesh more: AssertionError: expected [ 2624, +0 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "21100fe16a095de4"
+  },
+  {
+   "name": "V7 czapka obrócona przeciwnie do bryły",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is a dark body in its colour under a cap, hung by a thread from the cable: AssertionError: expected 56.89960809967954 to be less than 0.000001"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "f31da0ad51b098d8"
+  },
+  {
+   "name": "V11 ramka tylko z boków",
+   "file": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen: AssertionError: 0.5,0.04: expected 0.8060824118726053 to be close to 0.12, received difference is 0.6860824118726053, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "a650af3f4e35b73b"
+  },
+  {
+   "name": "V15 skrzynki w poprzek kabla",
+   "file": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 59,
+    "failedFiles": [
+     "packages/engine/test/lane-planner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lane-planner.test.ts > the drones' and the patrols' lanes per chunk (ADR-0115 C1) cuts no patrol's lane with the full look's curtains (ADR-0143 P3b-2): as many as without them, the eastern deptak's rising over its three rows and on over the fans of lanterns (P3b-3): AssertionError: expected [ …(14) ] to deeply equal [ …(17) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "7dee0da7e763a5e6"
+  }
+ ],
+ "stopped": null
+}

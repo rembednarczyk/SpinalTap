@@ -1,0 +1,133 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "a000d269bc274dffd099a43ec0cc605e16fb277c",
+ "baseline": {
+  "files": 7,
+  "tests": 74,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "V4 komórka: szkło telefonu jak na komputerze",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > the lanterns in the game's cells (ADR-0143 P3b-3) are glass alone on a phone, one quad each, on the fans' cables: no more than 3000 triangles in the cell and no mesh more: AssertionError: expected [ +0, 2212 ] to deeply equal [ +0, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "5e87be8649f5b8f7"
+  },
+  {
+   "name": "V8 zawieszka widoczna z jednej strony",
+   "file": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is a dark body in its colour under a cap, hung by a thread from the cable: AssertionError: expected 48 to be 52 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "0d85b7d46b5e9ab5"
+  },
+  {
+   "name": "V12 lampion bez migotania",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/lantern-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lantern-look.test.ts > a lantern of the full look (ADR-0143 P3b-3) is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen: AssertionError: expected 1 to be close to 1.0869565217391304, received difference is 0.08695652173913038, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "da2994fb42d65c11"
+  },
+  {
+   "name": "V16 streetLanterns w jednym kolorze",
+   "file": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 74,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lantern-wiring.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "key": "8c0f6172987c505f"
+  }
+ ],
+ "stopped": null
+}
