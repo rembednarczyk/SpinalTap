@@ -5,6 +5,7 @@ Zdjęcia z gry robią maszyny GitHuba, a nie ta: `tools/zdjecia`, `.github/workf
 pnpm zdjecia lista.json --ci --przed origin/main --out <scratchpad>/<zadanie>-zdj1
 ```
 - Wynik: `po/<nazwa>.png`, `przed/<nazwa>.png`, tabela z czasem i odpowiedzią, czy para jest **co do piksela** ta sama, `zdjecia.json`. Każda para powstaje na jednej maszynie, więc porównanie jest uczciwe. Zdjęć z różnych przebiegów albo z tej maszyny nie porównuj piksel po pikselu.
+- Deszcz, drony, ludzie i neony żyją od startu strony, więc para z nimi różni się także bez zmiany w kodzie. Do porównania piksel po pikselu daj `weather=clear&crowd=off&traffic=off&models=off`, a szum zmierz parą `--ref X --przed X`.
 - Kody: 0 wszystkie zdjęcia są, 1 któregoś brakuje (tabela mówi którego i dlaczego), 2 zła lista.
 - Domyślnie 8 maszyn, najwyżej 12: CI PR-ów też ich potrzebuje. Jeden przebieg naraz na zadanie.
 - Zbudowana gra jest pamiętana dla commitu, więc drugie spojrzenie na ten sam commit nie buduje jej od nowa.
