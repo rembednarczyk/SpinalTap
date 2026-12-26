@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0ca4a44f74d330f21b040963e7ba29a0446366ae",
+ "baseline": {
+  "files": 3,
+  "tests": 78,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ROOM.jog 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 31,
+    "failedFiles": [
+     "packages/engine/test/arm-jog.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-jog.test.ts > a jog mei at 3.5 m/s: the hands go by the waist, no further off the clothes than in a walk: AssertionError: expected 0.028654274809897375 to be less than 0.026997579670454314"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/arm-jog.test.ts"
+   ],
+   "key": "3e47de53bd07e72c"
+  },
+  {
+   "name": "lewa dłoń 3 cm dalej",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.05121733517237044 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ],
+   "key": "afbc8bed6ded7a07"
+  },
+  {
+   "name": "limpArm: wymach 0,07",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 2, 2.97 m/s, hurt 0.5: both arms hang and swing, neither further back than unhurt: AssertionError: expected 10.87417202871394 to be greater than 12"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "721d515eb76dca47"
+  },
+  {
+   "name": "ranny w truchcie: ile ramienia widać, jak u biegnącego",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 21.140169598945587 to be greater than 27"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "4d941292e794cfc1"
+  },
+  {
+   "name": "ranny w truchcie: poza nie widzi rany",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/arm-limp.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-limp.test.ts > limping at a jog seki, pace 0, 2.45 m/s, hurt 1: both arms hang and swing, neither further back than unhurt: AssertionError: expected 39.645258206018816 to be less than 20.504208768584345"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/arm-limp.test.ts"
+   ],
+   "key": "241babc16f7bb005"
+  }
+ ],
+ "stopped": null
+}
