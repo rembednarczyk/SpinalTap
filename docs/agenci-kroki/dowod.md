@@ -6,7 +6,9 @@ Sekcja kroku zasad agentów (ADR-0122 P3, P4, `tools/dowod`). Czytasz ją, gdy p
 - **`pnpm dowod`**: autor przed oddaniem i weryfikator, gdy wątpi w dowód autora. Czy test zmiany pada z plikami z bazy?
 - **`pnpm mutate --auto-progi --base origin/main`**: autor przed oddaniem, zawsze, gdy zmiana dotyka stałych liczbowych albo ich użyć. Weryfikator czyta wynik z raportu.
 - **`pnpm mutate`**: każda nowa stała progowa, granica albo strażnik warunku (przesunięcie w stronę, która przepuszcza więcej; usunięty strażnik) i mutacje, które weryfikator chce sprawdzić. Plik mutacji idzie do PR-a (`docs/mutacje/<gałąź>.json`) albo do scratchpadu, a tabela do raportu.
-- Oba liczą commit (`--ref`, domyślnie `HEAD`) na świeżych kopiach w osobnych `git worktree` poza drzewem, każdą z własnym `node_modules` (ok. 2 s) i kopią pamięci miasta. Twoje drzewo nie jest zapisywane, ale niezatwierdzone zmiany nie trafiają do kopii (narzędzie je wypisze), więc najpierw commit. Cały bieg zajmuje jedno miejsce zamka `seki-heavy` (`--no-lock` go pomija). Kopie znikają po końcu, błędzie i Ctrl-C. Po `kill -9` zostają w `git worktree list` (`seki-dowod-*`).
+- **Gdzie (decyzja użytkownika 26.12):** lista dłuższa niż kilka mutacji idzie na maszyny GitHuba (`--ci`, niżej). Lokalnie zostaje kilka mutacji przy szukaniu przyczyny.
+- **Kiedy przy zmianie, którą widać:** raz, po przyjęciu obrazu.
+- Oba liczą commit (`--ref`, domyślnie `HEAD`) na czystej kopii w osobnym `git worktree` poza drzewem, z własnym `node_modules` (ok. 2 s) i kopią pamięci miasta. Jeden bieg to jedna kopia: przed każdą mutacją wraca do commitu (`git reset --hard`, `git clean`), a pamięć modułów Vitesta zostaje. Twoje drzewo nie jest zapisywane, ale niezatwierdzone zmiany nie trafiają do kopii (narzędzie je wypisze), więc najpierw commit. Cały bieg zajmuje jedno miejsce zamka `seki-heavy` (`--no-lock` go pomija). Kopie znikają po końcu, błędzie i Ctrl-C. Po `kill -9` zostają w `git worktree list` (`seki-dowod-*`).
 
 ## `pnpm dowod <test…> --files <pliki…> [--base origin/main] [--out <katalog>] [--timeout 900]`
 Testy idą najpierw na kopii `HEAD`, potem w tej samej kopii z `--files` w wersji z bazy (plik, którego baza nie ma, znika). `--files` to pliki zmiany bez testów. Wynik:
@@ -17,7 +19,7 @@ Testy idą najpierw na kopii `HEAD`, potem w tej samej kopii z `--files` w wersj
 - `limit`, `brak-testów`, `błąd`: przekroczenia czasu, zła ścieżka albo Vitest bez raportu (log w `--out`).
 
 ## `pnpm mutate <plik.json> [--only <nazwy>] [--no-baseline] [--out <katalog>] [--timeout 900]`
-Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który już pada, niczego nie dowodzi, i taki wiersz dostaje „NIE (baza pada)”. Potem każda mutacja idzie na własnej kopii. Plik mutacji:
+Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który już pada, niczego nie dowodzi, i taki wiersz dostaje „NIE (baza pada)”. Potem mutacje idą po kolei na kopii przywróconej do commitu; bieg mutacji kończy się na pierwszym padającym teście (gdy to tylko przekroczony czas, idą wszystkie testy). Plik mutacji:
 
 ```json
 {
@@ -37,6 +39,12 @@ Najpierw idzie bieg bazowy wszystkich testów pliku bez mutacji. Test, który ju
 - Przykład z prawdziwą mutacją ADR-0120 E2 i mutacjami miary samego narzędzia: `docs/mutacje/adr0122-e3.json`.
 
 Wynik to tabela `| # | mutacja | plik | wynik | oczekiwano | zgodne | s |` i pod nią pierwsze czerwone testy każdego wiersza. Kod wyjścia 0 znaczy, że wszystkie wiersze są zgodne, 1 że któryś nie jest. Kod 2 i linia `PRZERWANE: …` oznaczają, że bieg bazowy albo pierwsza mutacja nie dały wyniku testów (brak raportu Vitesta, żaden test, żaden plik testu się nie załadował); reszta mutacji nie rusza, bo powtórzyłaby ten sam błąd. Popraw wtedy ścieżki testów, konfigurację albo zamianę pierwszej mutacji (ADR-0122 P21). Do raportu wklejasz tabelę i linię `wynik: n/m zgodne`. JSON, logi i raporty Vitesta każdego biegu są w `--out` (domyślnie `reports/mutate`). Wynik `pada (ładowanie)` oznacza, że mutacja zepsuła składnię albo import, a nie zachowanie, więc dobierz inną.
+
+## `pnpm mutate <plik.json> --ci [--maszyny 8] [--po <mutate.json,…>] [--auto-progi …]`
+Mutacje liczą maszyny GitHuba, a twoja nie (decyzja 26.12; `tools/dowod/src/ci.ts`, `.github/workflows/mutate.yml`). Narzędzie wypycha commit na gałąź `mutacje/<znak>` (bez PR-a, więc CI nie rusza; po końcu ją usuwa), dzieli listę na najwyżej 8 części po co najmniej 5 mutacji, czeka i składa jedną tabelę. Wynik i kody jak lokalnie, logi w `--out/czesc-<k>`. Nie bierze miejsca w `seki-heavy`; puszczaj w tle. Gałęzi zmiany nie wypycha.
+- Mutacja z maszyny, która padła, dostaje `błąd`, nigdy nie znika z tabeli.
+- `--po`: mutacja zgodna w poprzednim wyniku nie rusza drugi raz, gdy ona sama, jej plik i jej testy są takie jak wtedy. Wiersz ma `z <sha>` zamiast czasu. Zmiany w innych plikach (np. importowanej stałej) nie widzi: gdy taki plik niesie pilnowane zachowanie, puść całość.
+- `--po` działa też bez `--ci`, a `--auto-progi` razem z oboma.
 
 ## `pnpm mutate [<plik.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]`
 Progi zmiany z obu stron bez pisania mutacji (decyzja 20.12; `tools/dowod/src/auto.ts`). Narzędzie bierze pliki `.ts` z `git diff <base>...<ref>` (bez testów, katalogów `test/` i `e2e/` oraz `*.d.ts`) i szuka w nich stałych `const NAZWA = liczba` (wielkie litery, `_`, `1_000`, ujemne, ułamki; stałe wewnątrz obiektów pomija). Kandydatem jest stała:

@@ -728,19 +728,18 @@ Kody:     0 gotowe, 2 zły argument.
 
 ```text
 Mutacje z listy, każda na czystej kopii commita we własnym worktree, i ich testy (ADR-0122 P3).
-Użycie: pnpm mutate <plik-mutacji.json> [--out <katalog>] [--only <nazwa,…>] [--ref HEAD] [--no-baseline] [--timeout 900] [--no-lock]
-  pnpm mutate [<plik-mutacji.json>] --auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20] […]
-  --auto-progi: dokłada stałe liczbowe NAZWA = liczba z plików .ts diffu --base...--ref (bez testów), zmienione
-  albo użyte w zmienionej linii, każdą ×0,5 i ×3 z oczekiwaniem pada (bez tych z pliku); testy: --testy, testy pliku
-  albo powiązane z plikiem stałej i z plikami, które ją importują po nazwie; --lista tylko je wypisuje z testami.
+Użycie: pnpm mutate <plik-mutacji.json> [--ci [--maszyny 8]] [--po <mutate.json,…>] [--out <katalog>] [--only <nazwa,…>] [--ref HEAD]
+  [--no-baseline] [--timeout 900] [--no-lock] [--czesc k/n] [--auto-progi [--base origin/main] [--testy <ścieżki…>] [--lista] [--max 20]]
+  --ci: liczą maszyny GitHuba, a nie ta (26.12); tak puszczasz każdą listę dłuższą niż kilka mutacji, w tle, bez kolejki seki-heavy.
+  --po: mutacja zgodna w podanym wyniku nie rusza drugi raz, gdy ona, jej plik i testy są takie same („z <sha>” zamiast czasu).
+  --auto-progi: dokłada stałe NAZWA = liczba z diffu --base...--ref, zmienione albo użyte w zmienionej linii, ×0,5 i ×3 („pada”);
+  plik mutacji jest wtedy zbędny, a --lista tylko wypisuje stałe i ich testy.
 Wejście: {"opis", "testy", "mutacje": [{"nazwa", "plik", "tekst", "zamiana", "testy", "oczekiwanie": "pada|przechodzi"}]}
-  (docs/agenci-kroki/dowod.md); mutacja bez testy bierze testy powiązane z plikiem (tools/test-related);
-  liczy commit --ref, niezatwierdzone zmiany nie wchodzą do kopii.
-Wyjście: najpierw przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania;
-  mutate.json, mutate.txt i logi w --out (domyślnie reports/mutate). Checkout wołającego nietknięty.
-  Automatyczna mutacja, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
-Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza mutacja
-  bez wyniku testów (przerwanie z powodem).
+  (docs/agenci-kroki/dowod.md); bez testy: testy powiązane z plikiem; liczy commit --ref, niezatwierdzone zmiany nie wchodzą.
+Wyjście: przebieg bez mutacji (baza), potem tabela pada/przechodzi wobec oczekiwania; mutate.json, mutate.txt i logi w --out
+  (domyślnie reports/mutate). Automatyczna, która przechodzi: „próg NAZWA (plik) bez testu z jednej strony: ×0,5|×3”.
+Kody: 0 każdy wiersz zgodny (także brak kandydatów i --lista), 1 wiersz niezgodny, 2 zły argument, plik mutacji albo baza lub pierwsza
+  mutacja bez wyniku testów (przerwanie z powodem).
 ```
 
 ## pnpm dowod
