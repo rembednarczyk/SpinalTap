@@ -1,0 +1,13 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 370d23f60..ba64d487f 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -32,7 +32,7 @@ const [OUT, BACK] = [40, 4];
+ /** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk; the forearm, beside a chest bent over a wound. */
+ const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005 } as const;
+ /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
+-const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
++const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 1.2, 0.25];
+ /** Steps towards where an arm first seen hangs; later it takes one a frame. */
+ const FIRST_STEPS = 12;
+ /** An arm hangs from here to here on: how far down its way from the shoulder to the fingertips goes. */
