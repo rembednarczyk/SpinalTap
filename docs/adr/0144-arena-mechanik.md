@@ -50,7 +50,7 @@ Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończ
 | od polecenia do pierwszego paska, zimny start | 29 s (cel: 60 s) |
 | następna sytuacja na otwartej stronie | 14–16 s |
 | strona areny w pamięci | ok. 1,8 GB (gra: 4,6 GB) |
-| kod, który pobiera zwykła gra | 7 144 434 → 7 145 923 B (+0,02 %; gzip +1,2 kB), dwa pliki więcej, bo wspólne części są osobno |
+| kod, który pobiera zwykła gra | 7 006 488 → 7 007 591 B (+1,1 kB, po gzip też +1,1 kB), dwa pliki więcej, bo wspólne części są osobno |
 | paczka samej areny | 6,6 kB, tylko pod `?arena` |
 
 ## Konsekwencje
