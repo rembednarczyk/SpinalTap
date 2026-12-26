@@ -11,7 +11,7 @@ import { poseMeleeArms, stepSwing } from "../src/renderer/melee-poses";
 const DT = 1 / 60;
 const armed = (): CharacterRig => {
   const scene = new Scene(new NullEngine());
-  const rig = buildHeroine(scene, new ToonMaterials(scene));
+  const rig = buildHeroine(scene, new ToonMaterials(scene), "seki");
   setWeaponDrawn(rig, true, true);
   return rig;
 };

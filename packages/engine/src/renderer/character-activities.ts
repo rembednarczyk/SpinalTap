@@ -9,7 +9,7 @@ import { poseWake } from "./clips/wake-clip";
 import { leaveBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
 import { closeHand } from "./finger-pose";
-import { LAP, restHands } from "./hands-on-thighs";
+import { seatHands } from "./hands-on-thighs";
 import type { HumanoidRetarget } from "./model-rig";
 
 const smoothstep = (t: number): number => t * t * (3 - 2 * t);
@@ -165,7 +165,7 @@ export class CharacterActivities {
     if (showing) holdThings(rig, b, w);
     // Off the lap before the thighs drop from under the hands.
     const seat = showing ? w * w * seatedShare(b) : 0;
-    if (seat > 0) restHands(rig, [seat, seat], LAP);
+    if (seat > 0) seatHands(rig, seat);
     rig.doing = showing ? doingOf(d.blend) : [];
     if (!showing && arms <= 0) {
       // A frame that moves no time (a frozen game on the simulation's clock, ADR-0128) cannot have blended it out: a new one waits to blend in.

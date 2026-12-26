@@ -1,5 +1,6 @@
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { Vector3 } from "../src/babylon";
+import { startStagger } from "../src/renderer/characters";
 import { type Doing, armScene, worldOf } from "./arm-scene";
 
 /*
@@ -70,6 +71,27 @@ describe("hurt, standing, the whole of its clip", () => {
       expect(along).toBeGreaterThan(0.8);
       expect(along).toBeLessThan(1);
     }
+    scene.leave(d);
+  });
+
+  it("seki: in a skirt the arms hang by the body, not held away", async () => {
+    const d = await scene.dressed("seki");
+    scene.go(d, HURT, 60);
+    const { out } = scene.watch(d, HURT, 64, 8);
+    // Degrees; 24 and 6 with 3 cm of room for the forearm.
+    expect(out[0]).toBeLessThan(20);
+    expect(out[1]).toBeLessThan(4);
+    scene.leave(d);
+  });
+
+  // The hands let go of the knees within a frame, 20 to 24 cm sitting down and 32 to 35 at a blow; on main 14 and 31.
+  it.each(["tetsu", "kurosawa"])("%s: the hands go from the knees to the lap, and off them at a blow, in one move", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, HURT, 60);
+    for (const jump of scene.watch(d, { ...HURT, activity: "sit" }, 40, 40).jump) expect(jump).toBeLessThan(0.13);
+    scene.go(d, HURT, 90);
+    startStagger(d.rig, 0.7);
+    for (const jump of scene.watch(d, HURT, 30, 30).jump) expect(jump).toBeLessThan(0.28);
     scene.leave(d);
   });
 });

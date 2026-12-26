@@ -1038,8 +1038,8 @@
   {
    "nazwa": "LIFT.least 0,15",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.15, most: 0.24, up: 0.6, down: 0.15 }",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.15, most: 0.24, down: 0.15 }",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1047,8 +1047,8 @@
   {
    "nazwa": "LIFT.least 0,02",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.02, most: 0.24, up: 0.6, down: 0.15 }",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.02, most: 0.24, down: 0.15 }",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1056,8 +1056,8 @@
   {
    "nazwa": "LIFT.most 0,1",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.05, most: 0.1, up: 0.6, down: 0.15 }",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.1, down: 0.15 }",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1065,26 +1065,8 @@
   {
    "nazwa": "LIFT.most 0,7",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.05, most: 0.7, up: 0.6, down: 0.15 }",
-   "testy": [
-    "packages/engine/test/arm-rest.test.ts"
-   ]
-  },
-  {
-   "nazwa": "LIFT.up 0,1",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.1, down: 0.15 }",
-   "testy": [
-    "packages/engine/test/arm-rest.test.ts"
-   ]
-  },
-  {
-   "nazwa": "LIFT.up 6",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 6, down: 0.15 }",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.7, down: 0.15 }",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1092,8 +1074,8 @@
   {
    "nazwa": "LIFT.down 0,01",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.01 }",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.24, down: 0.01 }",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1101,8 +1083,8 @@
   {
    "nazwa": "LIFT.down 5",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 5 }",
+   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
+   "zamiana": "LIFT = { least: 0.05, most: 0.24, down: 5 }",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1126,28 +1108,10 @@
    ]
   },
   {
-   "nazwa": "LOWER 0",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[LOWER, UPWARD] = [2, 0.6]",
-   "zamiana": "[LOWER, UPWARD] = [0, 0.6]",
-   "testy": [
-    "packages/engine/test/arm-rest.test.ts"
-   ]
-  },
-  {
-   "nazwa": "UPWARD 0",
-   "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "[LOWER, UPWARD] = [2, 0.6]",
-   "zamiana": "[LOWER, UPWARD] = [2, 0]",
-   "testy": [
-    "packages/engine/test/arm-rest.test.ts"
-   ]
-  },
-  {
    "nazwa": "dłoń na spodniach jak na spódnicy",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "? -HAND_THICK : 0;",
-   "zamiana": "? 0 : 0;",
+   "tekst": "flare < 0.5 ? 0 : HAND_THICK;",
+   "zamiana": "flare < 0.5 ? HAND_THICK : HAND_THICK;",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1155,8 +1119,8 @@
   {
    "nazwa": "dłoń na spódnicy jak na spodniach",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "? -HAND_THICK : 0;",
-   "zamiana": "? -HAND_THICK : -HAND_THICK;",
+   "tekst": "flare < 0.5 ? 0 : HAND_THICK;",
+   "zamiana": "flare < 0.5 ? 0 : 0;",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1299,8 +1263,8 @@
   {
    "nazwa": "dłonie nie leżą na udach",
    "plik": "packages/engine/src/renderer/character-activities.ts",
-   "tekst": "if (seat > 0) restHands",
-   "zamiana": "if (seat > 9) restHands",
+   "tekst": "if (seat > 0) seatHands",
+   "zamiana": "if (seat > 9) seatHands",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]
@@ -1420,6 +1384,33 @@
    "zamiana": "rig.roll !== null ||",
    "testy": [
     "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RESTS 1,5",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const RESTS = 6;",
+   "zamiana": "const RESTS = 1.5;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "RESTS 60",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "const RESTS = 6;",
+   "zamiana": "const RESTS = 60;",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "siad gubi dłonie oparte o kolana",
+   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
+   "tekst": "const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];",
+   "zamiana": "const [left, right] = [w, w];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
    ]
   }
  ]

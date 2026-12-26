@@ -70,6 +70,8 @@ interface Shown {
   readonly hung: [number, number];
   /** How far out from the upper arm each forearm was turned back from (radians). */
   readonly flare: [number, number];
+  /** How far each hand rests on its thigh, eased (`RESTS`). */
+  readonly rests: [number, number];
   /** How far off the middle of its thigh a hand resting on it is held (the rig's metres). */
   readonly lift: [number, number];
   /** How far down its thigh it is (the rig's metres). */
@@ -290,28 +292,22 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
   setTurn(arm, own);
 };
 
-/** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and follows the cloth so fast (m a second). */
-const LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 } as const;
+/** A resting hand comes up no higher than this off the middle of its thigh and no lower (m), and goes back down with the cloth so fast (m a second). */
+const LIFT = { least: 0.05, most: 0.24, down: 0.15 } as const;
 /** It goes down the thigh and back up it so fast (m a second), as the body bends over it. */
 const SLIDE = 1;
-/** The spots of a forearm's lower end, and how far up off the thigh what pushes them out has to point. */
-const [LOWER, UPWARD] = [2, 0.6];
-
-/** How much further off the thigh an arm resting on it (`own`, `bent`, `held`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
+/** How fast a hand goes to its thigh and off it at most (per second): a blow lets it go within a frame. */
+const RESTS = 6;
+/** How much further off the thigh a hand resting on it (`at`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
 const liftLacking = (s: Side, at: OnThigh, size: number): number => {
-  const [upper, fore] = reachThigh(s.rig, s.side, at);
-  own.copyFrom(upper).multiplyToRef(fore, bent);
-  placeSpots(s, points);
-  s.hand.forEach((spot, i) => spotOnThigh(at, s.side, spot, size, points[i]!));
   // On trousers the palm lies, a wide skirt is off the thigh and swings.
-  const off = s.room.flare < 0.5 ? -HAND_THICK : 0;
+  const thick = s.room.flare < 0.5 ? 0 : HAND_THICK;
   let most = -Infinity;
-  // Of the forearm its lower end, where the thigh pushes it and not the belly.
-  for (let i = 0; i < HAND_SPOTS + LOWER; i++) {
-    const p = points[i]!;
-    const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + off) / size;
+  for (const spot of s.hand) {
+    const p = spotOnThigh(at, s.side, spot, size, tip);
+    const lacks = lackAt(s, p.x, p.y, p.z, thick) / size;
     const upward = Vector3.Dot(way.set(away[0]!, away[1]!, away[2]!).normalize(), at.up);
-    if (upward > (i < HAND_SPOTS ? 0 : UPWARD)) most = Math.max(most, lacks / Math.max(0.5, upward));
+    if (upward > 0) most = Math.max(most, lacks / Math.max(0.5, upward));
   }
   return most === -Infinity ? 0 : most;
 };
@@ -324,7 +320,7 @@ const restArm = (s: Side, shown: Shown, w: number, size: number, dt: number): vo
   for (let k = first ? FIRST_STEPS : 1; k > 0; k--) {
     const on = onThigh(rig, side, lift);
     const to = Math.min(LIFT.most, Math.max(LIFT.least, lift + liftLacking(s, on, size)));
-    lift = first ? to : follow(lift, to, dt * LIFT.up, dt * LIFT.down);
+    lift = first ? to : Math.max(to, lift - dt * LIFT.down);
     at = first ? on.at : follow(at, on.at, dt * SLIDE, dt * SLIDE);
   }
   [shown.lift[side], shown.at[side]] = [lift, at];
@@ -358,12 +354,13 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
   const still = Math.max(0, 1 - speed / STANDING);
   let shown = states.get(rig);
-  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
+  if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
   shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
     const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
-    const rests = rig.resting.hands[side] * shown.free[side];
+    shown.rests[side] = follow(shown.rests[side], rig.resting.hands[side], dt * RESTS, dt * RESTS);
+    const rests = shown.rests[side] * shown.free[side];
     const free = shown.free[side] - rests;
     const hung = hangArm(s, shown, free, speed, dt);
     clearArm(s, shown, free, hung, dt);

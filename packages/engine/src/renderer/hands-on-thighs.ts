@@ -31,6 +31,13 @@ export const restHands = ({ resting }: CharacterRig, hands: readonly [number, nu
   [resting.hands[0], resting.hands[1], resting.far] = [hands[0], hands[1], far];
 };
 
+/** Has them rest in the lap, `w` of the way from where they rest already: one hurt sits down with the hands on the knees. */
+export const seatHands = (rig: CharacterRig, w: number): void => {
+  const { hands, far } = rig.resting;
+  const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];
+  restHands(rig, [left, right], hands[0] + hands[1] > 0 ? far + (LAP - far) * w : LAP);
+};
+
 const turnOf = (n: TransformNode): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
 
 /** Where a hand on its thigh is, in the body's frame. */
