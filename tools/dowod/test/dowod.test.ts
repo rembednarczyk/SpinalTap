@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import type { VitestReport } from "../../test-rerun/src/classify.ts";
 import { parseDowodArgs, parseMutateArgs, TIMEOUT_DEFAULT_S } from "../src/args.ts";
+import { MACHINES_DEFAULT, MACHINES_MAX } from "../src/ci.ts";
 import { closeWorktree, dirtyIn, openWorktree, restoreFiles, worktreePorts } from "../src/copies.ts";
 import { agrees, mutationTable, outcomeOf, proofOf, type MutationRow, type Outcome } from "../src/outcome.ts";
 import { baselineFailsOf, noTestResult, runMutations, runProof, type Copy, type Ports } from "../src/runs.ts";
@@ -133,6 +134,10 @@ const fakePorts = (src: string, failOn: string, log: string[], throwOn?: string)
       log.push(`open ${tag}`);
       return { dir };
     },
+    reset(c) {
+      cpSync(src, c.dir, { recursive: true });
+      log.push("reset");
+    },
     close(c: Copy) {
       rmSync(c.dir, { recursive: true, force: true });
       log.push("close");
@@ -141,8 +146,8 @@ const fakePorts = (src: string, failOn: string, log: string[], throwOn?: string)
       log.push(`related ${files.join(",")}`);
       return files.includes("src/a.ts") ? ["t/a.test.ts"] : [];
     },
-    async runTests(c, tests, tag) {
-      log.push(`run ${tag} ${tests.join(",")}`);
+    async runTests(c, tests, tag, bail) {
+      log.push(`run ${tag} ${tests.join(",")}${bail ? " bail" : ""}`);
       const text = readFileSync(join(c.dir, "src/a.ts"), "utf8");
       if (throwOn && text.includes(throwOn)) throw new Error("runner broke");
       return outcomeOf(text.includes(failOn) ? ASSERT : PASS, rel);
@@ -179,14 +184,14 @@ const brokenRunner = (ports: Ports, log: string[]): Ports => ({
 });
 
 describe("the runs over copies", () => {
-  it("runs each mutation on a fresh copy and never writes the source", async () => {
+  it("runs each mutation on the copy put back to the commit and never writes the source", async () => {
     const src = fixture();
     const log: string[] = [];
     const r = await runMutations(spec([["seen", "n < LIMIT", "n <= LIMIT"], ["unseen", "LIMIT = 3", "LIMIT = 4"], ["missing", "LIMIT = 9", "LIMIT = 1"]]), fakePorts(src, "n <= LIMIT", log), { baseline: true });
     expect(r.rows.map((x) => [x.name, x.outcome.result, agrees(x)])).toEqual([["seen", "pada", true], ["unseen", "przechodzi", false], ["missing", "błąd", false]]);
     expect(r.rows[2]!.outcome.note).toBe("src/a.ts: tekst występuje 0 razy (ma raz)");
     expect(r.baseline?.result).toBe("przechodzi");
-    expect(log).toEqual(["open baza", "run baza t/a.test.ts", "close", "open m01", "run m01 t/a.test.ts", "close", "open m02", "run m02 t/a.test.ts", "close", "open m03", "close"]);
+    expect(log).toEqual(["open mutacje", "run baza t/a.test.ts", "reset", "run m01 t/a.test.ts bail", "reset", "run m02 t/a.test.ts bail", "reset", "close"]);
     expect(readFileSync(join(src, "src/a.ts"), "utf8")).toBe(SOURCE);
   });
 
@@ -195,7 +200,7 @@ describe("the runs over copies", () => {
     const r = await runMutations(spec([["seen", "n < LIMIT", "n <= LIMIT"], ["unseen", "LIMIT = 3", "LIMIT = 4"]], []), fakePorts(fixture(), "n <= LIMIT", log), { baseline: true });
     expect(r.stopped).toBeNull();
     expect(r.rows.map((x) => [x.name, x.outcome.result, x.tests])).toEqual([["seen", "pada", ["t/a.test.ts"]], ["unseen", "przechodzi", ["t/a.test.ts"]]]);
-    expect(log).toEqual(["open baza", "related src/a.ts", "run baza t/a.test.ts", "close", "open m01", "related src/a.ts", "run m01 t/a.test.ts", "close", "open m02", "related src/a.ts", "run m02 t/a.test.ts", "close"]);
+    expect(log).toEqual(["open mutacje", "related src/a.ts", "run baza t/a.test.ts", "reset", "related src/a.ts", "run m01 t/a.test.ts bail", "reset", "related src/a.ts", "run m02 t/a.test.ts bail", "close"]);
   });
 
   it("stops after the first mutation with no test result, not running the rest (P21)", async () => {
@@ -203,7 +208,7 @@ describe("the runs over copies", () => {
     const r = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"], ["b", "LIMIT = 3", "LIMIT = 4"], ["c", "LIMIT", "L"]]), brokenRunner(fakePorts(fixture(), "-", log), log), { baseline: false });
     expect(r.rows.map((x) => x.name)).toEqual(["a"]);
     expect(r.stopped).toBe("pierwsza mutacja bez wyniku testów: błąd (brak raportu Vitesta)");
-    expect(log).toEqual(["open m01", "run m01 t/a.test.ts", "close"]);
+    expect(log).toEqual(["open mutacje", "reset", "run m01 t/a.test.ts", "close"]);
     // A file with no related test stops it as well, before any test run.
     const none: string[] = [];
     const n = await runMutations(spec([["a", "n <= LIMIT", "n < LIMIT"], ["b", "LIMIT = 3", "LIMIT = 4"]], [], "src/a.base.ts"), fakePorts(fixture(), "-", none), { baseline: false });
@@ -214,9 +219,18 @@ describe("the runs over copies", () => {
     const log: string[] = [];
     const r = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"], ["b", "LIMIT = 3", "LIMIT = 4"]]), brokenRunner(fakePorts(fixture(), "-", log), log), { baseline: true });
     expect([r.rows.length, r.stopped]).toEqual([0, "baza bez wyniku testów: błąd (brak raportu Vitesta)"]);
-    expect(log).toEqual(["open baza", "run baza t/a.test.ts", "close"]);
+    expect(log).toEqual(["open mutacje", "run baza t/a.test.ts", "close"]);
     const later = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"], ["missing", "LIMIT = 9", "LIMIT = 1"], ["b", "LIMIT = 3", "LIMIT = 4"]]), fakePorts(fixture(), "n <= LIMIT", []), { baseline: false });
     expect([later.rows.map((x) => x.outcome.result), later.stopped]).toEqual([["pada", "błąd", "przechodzi"], null]);
+  });
+
+  it("runs all the tests of a mutation whose first failure only ran out of time", async () => {
+    const log: string[] = [];
+    const ports = fakePorts(fixture(), "-", log);
+    const slow: Ports = { ...ports, async runTests(_c, _tests, tag, bail) { log.push(`run ${tag}${bail ? " bail" : ""}`); return outcomeOf(bail ? TIMEOUT : ASSERT, rel); } };
+    const r = await runMutations(spec([["a", "n < LIMIT", "n <= LIMIT"]]), slow, { baseline: false });
+    expect(r.rows[0]!.outcome.result).toBe("pada");
+    expect(log).toEqual(["open mutacje", "reset", "run m01 bail", "run m01", "close"]);
   });
 
   it("counts as no test result a missing report, no test, and test files that all failed to load", () => {
@@ -228,7 +242,7 @@ describe("the runs over copies", () => {
     const src = fixture();
     const log: string[] = [];
     await expect(runMutations(spec([["boom", "LIMIT = 3", "LIMIT = 0"]]), fakePorts(src, "-", log, "LIMIT = 0"), { baseline: false })).rejects.toThrow("runner broke");
-    expect(log).toEqual(["open m01", "run m01 t/a.test.ts", "close"]);
+    expect(log).toEqual(["open mutacje", "reset", "run m01 t/a.test.ts bail", "close"]);
   });
 
   it("proves with the change against the base's files in one copy", async () => {
@@ -306,6 +320,22 @@ describe("the git worktrees", () => {
     expect(worktrees()).toBe(1);
   });
 
+  it("puts a copy back to the commit: a mutated file, a removed one and a file a test left", () => {
+    const ports = worktreePorts({ root: repo, sha: head, out: scratch, work: join(scratch, "wt4"), timeoutS: 5 });
+    const copy = ports.open("reset");
+    try {
+      writeFileSync(join(copy.dir, "src/a.ts"), "mutant\n");
+      rmSync(join(copy.dir, "src/new.ts"));
+      writeFileSync(join(copy.dir, "src/left.ts"), "left\n");
+      ports.reset(copy);
+      expect(readFileSync(join(copy.dir, "src/a.ts"), "utf8")).toBe("change\n");
+      expect([existsSync(join(copy.dir, "src/new.ts")), existsSync(join(copy.dir, "src/left.ts"))]).toEqual([true, false]);
+    } finally {
+      ports.close(copy);
+    }
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
   it("removes every copy of the real port after an error, the caller's checkout untouched", async () => {
     const ports = worktreePorts({ root: repo, sha: head, out: scratch, work: join(scratch, "wt2"), timeoutS: 5 });
     const broken: Ports = { ...ports, runTests: () => Promise.reject(new Error("vitest broke")) };
@@ -325,7 +355,10 @@ describe("the options", () => {
     expect(parseDowodArgs(["t/a.test.ts", "t/b.test.ts", "--files", "a.ts", "b.ts,c.ts", "--base", "main~1"])).toEqual({
       tests: ["t/a.test.ts", "t/b.test.ts"], files: ["a.ts", "b.ts", "c.ts"], base: "main~1", out: null, ref: "HEAD", timeoutS: TIMEOUT_DEFAULT_S, noLock: false,
     });
-    expect(parseMutateArgs(["m.json", "--only=a,b", "--no-baseline", "--out", "o", "--timeout", "60"])).toEqual({ spec: "m.json", only: ["a", "b"], baseline: false, out: "o", ref: "HEAD", timeoutS: 60, noLock: false, auto: null });
+    expect(parseMutateArgs(["m.json", "--only=a,b", "--no-baseline", "--out", "o", "--timeout", "60"])).toEqual({ spec: "m.json", only: ["a", "b"], baseline: false, out: "o", ref: "HEAD", timeoutS: 60, noLock: false, auto: null, ci: null, after: [], part: null });
+    expect(parseMutateArgs(["m.json", "--ci", "--maszyny", "4", "--po", "a.json,b.json"])).toMatchObject({ ci: { machines: 4 }, after: ["a.json", "b.json"] });
+    expect(parseMutateArgs(["m.json", "--ci"]).ci).toEqual({ machines: MACHINES_DEFAULT });
+    expect(parseMutateArgs(["m.json", "--czesc", "2/8"]).part).toEqual({ k: 2, n: 8 });
   });
 
   it("refuses a wrong call", () => {
@@ -335,5 +368,11 @@ describe("the options", () => {
     expect(() => parseMutateArgs(["a.json", "--base", "x"])).toThrow("pnpm dowod");
     expect(() => parseMutateArgs(["a.json", "--bogus"])).toThrow("nieznana opcja --bogus");
     expect(() => parseMutateArgs(["a.json", "--timeout", "0"])).toThrow("--timeout");
+    expect(() => parseMutateArgs(["a.json", "--maszyny", "4"])).toThrow("tylko z --ci");
+    expect(() => parseMutateArgs(["a.json", "--ci", "--no-lock"])).toThrow("nie z --ci");
+    expect(() => parseMutateArgs(["a.json", "--ci", "--maszyny", String(MACHINES_MAX + 1)])).toThrow("--maszyny");
+    expect(parseMutateArgs(["a.json", "--ci", "--maszyny", String(MACHINES_MAX)]).ci).toEqual({ machines: MACHINES_MAX });
+    for (const part of ["0/2", "3/2", "2", "1/2/3"]) expect(() => parseMutateArgs(["a.json", "--czesc", part]), part).toThrow("--czesc");
+    expect(() => parseDowodArgs(["t.ts", "--files", "a.ts", "--ci"])).toThrow("opcje pnpm mutate");
   });
 });
