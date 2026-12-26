@@ -2831,7 +2831,7 @@
   },
   {
    "nazwa": "ms na klatkę w dół",
-   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
    "tekst": "const NEON_SLICE = 3;",
    "zamiana": "const NEON_SLICE = 1.5;",
    "oczekiwanie": "pada",
@@ -2841,7 +2841,7 @@
   },
   {
    "nazwa": "ms na klatkę w górę",
-   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
    "tekst": "const NEON_SLICE = 3;",
    "zamiana": "const NEON_SLICE = 9;",
    "oczekiwanie": "pada",
@@ -2851,8 +2851,8 @@
   },
   {
    "nazwa": "domy nie zasłaniają",
-   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "neon.solids = (...box) => entries.solidsIn(...box);",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2862,7 +2862,7 @@
   {
    "nazwa": "nowy dom bez odświeżenia",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "if (view.kind === \"building\") this.deps.materials.neon.field?.touch(bounds.minX, bounds.minZ, bounds.maxX, bounds.maxZ);",
+   "tekst": "if (view.kind === \"building\") this.neon.touch(bounds);",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2872,7 +2872,7 @@
   {
    "nazwa": "dom znika bez odświeżenia",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "if (b) this.deps.materials.neon.field?.touch(b.bounds.minX, b.bounds.minZ, b.bounds.maxX, b.bounds.maxZ);",
+   "tekst": "if (b) this.neon.touch(b.bounds);",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2882,8 +2882,8 @@
   {
    "nazwa": "światło przed komórkami",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "if (this.queue.pending > this.queue.later) return;",
-   "zamiana": "",
+   "tekst": "if (this.queue.pending <= this.queue.later) this.neon",
+   "zamiana": "this.neon",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/neon-wiring.test.ts"
@@ -2892,7 +2892,7 @@
   {
    "nazwa": "gracz czeka na światło",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "this.queue.later - this.neonWaiting;",
+   "tekst": "this.queue.later - this.neon.waiting;",
    "zamiana": "this.queue.later;",
    "oczekiwanie": "pada",
    "testy": [
@@ -2902,7 +2902,7 @@
   {
    "nazwa": "miasto gotowe bez światła",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": " + this.neonWaiting;",
+   "tekst": " + this.neon.waiting;",
    "zamiana": ";",
    "oczekiwanie": "pada",
    "testy": [
@@ -2911,9 +2911,9 @@
   },
   {
    "nazwa": "siatka bez wysokości ulicy",
-   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "this.entries.heightAt(eye.x, eye.z) ?? 0, this.stepped",
-   "zamiana": "0, this.stepped",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "this.entries.heightAt(eye.x, eye.z) ?? 0, whole",
+   "zamiana": "0, whole",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/neon-wiring.test.ts"
@@ -2921,8 +2921,8 @@
   },
   {
    "nazwa": "całość przy krokach",
-   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "this.stepped ? Infinity : NEON_SLICE",
+   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
+   "tekst": "whole ? Infinity : NEON_SLICE",
    "zamiana": "NEON_SLICE",
    "oczekiwanie": "pada",
    "testy": [
@@ -3350,6 +3350,26 @@
    "oczekiwanie": "pada",
    "testy": [
     "packages/app/test/boot-params.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak braku dachu -50, bez różnicy",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "const NO_SOLID = -99;",
+   "zamiana": "const NO_SOLID = -50;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak braku dachu -297, bez różnicy",
+   "plik": "packages/engine/src/npr/neon-field.ts",
+   "tekst": "const NO_SOLID = -99;",
+   "zamiana": "const NO_SOLID = -297;",
+   "oczekiwanie": "przechodzi",
+   "testy": [
+    "packages/engine/test/neon-field.test.ts"
    ]
   }
  ]
