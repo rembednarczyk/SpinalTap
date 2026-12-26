@@ -137,9 +137,9 @@ describe("SpringBones: shared collider centres give the old turns (ADR-0079 E3b)
       });
     };
     const now = reads(SpringBones.create);
-    // One turn of the way to the crown for both offsets on it. The jump is found out half way through the plait, and the bind pose starts afresh.
-    expect(now[TELEPORT]).toBe(2);
-    expect(new Set(now.filter((_, i) => i !== TELEPORT))).toEqual(new Set([1]));
+    // Two offsets on the crown. The jump is found out half way through the plait, and the bind pose starts afresh.
+    expect(now[TELEPORT]).toBe(4);
+    expect(new Set(now.filter((_, i) => i !== TELEPORT))).toEqual(new Set([2]));
     expect(Math.min(...reads(OldSpringBones.create))).toBeGreaterThan(20);
   });
 

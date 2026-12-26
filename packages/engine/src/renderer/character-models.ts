@@ -12,7 +12,6 @@ import { HumanoidRetarget, skeletonProblem } from "./model-rig";
 import { type ModelVariant, VariantBudget, backgroundLookOf, backgroundVariantOf, childLookOf, variantOf } from "./model-variant";
 import { wearSoles } from "./soles";
 import { SheetChains } from "./sheet-chains";
-import { SkirtSides } from "./skirt-sides";
 import { SpringBones, humanoidColliders } from "./spring-bones";
 
 /** An imported model dressed over a procedural rig, which keeps animating invisibly. */
@@ -23,7 +22,6 @@ export interface Dressed {
   readonly retarget: HumanoidRetarget;
   /** Hair and cloth secondary motion, if the model has such bones. */
   readonly springs: SpringBones | null;
-  readonly skirt: SkirtSides | null;
   /** The loose sheets of its clothes (ADR-0132 E3f); no file of the game has one yet. */
   readonly sheets: readonly SheetChains[];
   /** Pool key: the model file with its scale, turn and variant (`modelPoolKey`). */
@@ -253,7 +251,6 @@ export class CharacterModels {
       if (seen) this.handsHidden.delete(rig);
       else this.handsHidden.add(rig);
       d.springs?.update(dt);
-      d.skirt?.update();
       for (const s of d.sheets) s.update(dt, camera ? Vector3.Distance(camera.globalPosition, rig.root.position) : 0, this.deps.sheetReach ?? 0);
       d.model.face?.update(clock);
     }
@@ -338,9 +335,8 @@ export class CharacterModels {
     const worn = dressVariant(this.deps, `${at.name}-v`, model.meshes, { retarget, body: rig.root, fit, rig, model }, at.wearing.look, at.donors);
     for (const m of drawnMeshes(model.meshes)) if (m.getTotalVertices() > 0) this.deps.addCaster(m);
     const springs = SpringBones.create(model.root, { vrm: model.springs, prefix: model.prefix, stillBody: at.stillBody, colliders: humanoidColliders(model.root, model.prefix) });
-    const skirt = SkirtSides.create(rig, model.root, model.prefix);
     const sheets = model.sheets.flatMap((s) => SheetChains.create(model.root, s, model.prefix) ?? []);
-    this.dressed.set(rig, { model, url: at.url, retarget, springs, skirt, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
+    this.dressed.set(rig, { model, url: at.url, retarget, springs, sheets, poolKey: at.poolKey, worn, variant: at.wearing.id, budget: at.wearing.budget });
     // The rig solves a two-handed hold for the model's arms, which it no longer shows itself.
     rig.reach = retarget.reach;
     // Its hips sit where its own legs put them (seated at a car's wheel, `poseAtCar`).
@@ -349,7 +345,7 @@ export class CharacterModels {
     // It stands on the model's boots (G-2061), at the size and the build the look gave it.
     wearSoles(rig, retarget.soles(model.soles));
     this.builtArms.set(rig, rig.armsOut);
-    if (model.armsOut) rig.armsOut = { ...model.armsOut, figure: { build: at.wearing.look.figure.build, ...retarget.shouldersMoved() }, ...(skirt ? { skirt: skirt.sides } : {}) };
+    rig.armsOut = model.armsOut ?? rig.armsOut;
     // The model's build decides the gait (a woman on a man's file walks as a man, and the other way).
     this.builtMasculine.set(rig, rig.masculine);
     rig.masculine = retarget.masculine;

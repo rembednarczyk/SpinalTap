@@ -97,8 +97,8 @@ describe("activity blends", () => {
     const mid = blendJoints(b)!;
     const smoke = activityJoints("smoke", b.fromTime);
     const phone = activityJoints("phone", b.time);
-    expect(mid.armROut).toBeGreaterThan(Math.min(smoke.armROut, phone.armROut));
-    expect(mid.armROut).toBeLessThan(Math.max(smoke.armROut, phone.armROut));
+    expect(mid.armRZ).toBeGreaterThan(Math.min(smoke.armRZ, phone.armRZ));
+    expect(mid.armRZ).toBeLessThan(Math.max(smoke.armRZ, phone.armRZ));
     expect(b.weight).toBe(1);
     run(b, 0.3);
     expect(b.from).toBeNull();
@@ -182,8 +182,7 @@ describe("CharacterActivities", () => {
     const bend = Quaternion.FromEulerAngles(rig.elbowR.rotation.x, rig.elbowR.rotation.y, rig.elbowR.rotation.z);
     expect(2 * Math.acos(Math.min(1, Math.abs(bend.w)))).toBeGreaterThan(0.3);
     acts.set(7, null);
-    // The arms take 1.6 s to come down, the cigarette with them (G-2096).
-    for (let i = 0; i < 130; i++) {
+    for (let i = 0; i < 30; i++) {
       animateRig(rig, 0, DT);
       acts.apply(7, rig, 0, DT, null);
     }

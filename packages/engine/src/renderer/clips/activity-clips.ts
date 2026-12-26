@@ -1,13 +1,11 @@
 import type { ActivityId } from "@seki/core";
-import { Quaternion, Vector3 } from "../../babylon";
+import { Vector3 } from "../../babylon";
 import { armLean } from "../arm-room";
-import { holdCrate } from "../carried-load";
 import type { CharacterRig } from "../character-rig";
 import type { BodyClip } from "./body-clip";
 import { BODY_CLIPS } from "./body-clips.generated";
 import { type BodyFrame, mixFrames, sampleBody } from "./body-sample";
-import { turnTowards } from "./leg-pose";
-import { figureSeed, layPose, poseArms, rotationOf } from "./pose-lay";
+import { figureSeed, layPose, rotationOf } from "./pose-lay";
 
 /*
  * The passers-by's activities from Mixamo clips (ADR-0090; the user's clips of 18.11). Over the
@@ -95,19 +93,6 @@ const gestureFrame = (list: readonly BodyClip[], seed: number, t: number): BodyF
   return mixFrames(sampleBody(before, before.cycle, false), now, k * k * (3 - 2 * k));
 };
 
-/**
- * The smoking clip was cut into a loop where the left hand drops from the hip within three frames, 10 cm in a frame of
- * the game: the end eases over so many seconds into where the hand has come down, so many into the clip.
- */
-const SMOKE_SEAM = { over: 0.8, to: 0.4 } as const;
-const smokeFrame = (t: number): BodyFrame => {
-  const clip = BODY_CLIPS.smoke;
-  const at = ((t % clip.cycle) + clip.cycle) % clip.cycle;
-  const down = Math.max(at, SMOKE_SEAM.to);
-  const k = (at - clip.cycle) / SMOKE_SEAM.over + 1;
-  return k > 0 ? mixFrames(sampleBody(clip, at, false), sampleBody(clip, SMOKE_SEAM.to, false), k * k * (3 - 2 * k)) : sampleBody(clip, down, false);
-};
-
 /** The frame of `activity` for this figure at `t` seconds into it, or null when it has no clip. */
 export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number): BodyFrame | null => {
   const seed = figureSeed(rig);
@@ -120,7 +105,6 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
   const choices = CLIPS[activity];
   if (!choices) return null;
   const clip = choices[Math.floor(seed * choices.length)]!;
-  if (clip === BODY_CLIPS.smoke) return smokeFrame(t + seed * clip.cycle);
   const f = sampleBody(clip, t + seed * clip.cycle, true);
   if (clip !== BODY_CLIPS.phonePace) return f;
   // On the spot: the hips stay over it and the feet step under them, not sliding where the clip walked.
@@ -129,17 +113,16 @@ export const activityFrame = (rig: CharacterRig, activity: ActivityId, t: number
 
 /**
  * Lays the clip of the activity the figure does over its procedural pose, `w` of the way (the
- * activity's own blend weight), its arms `armsW`. Call after the activity pose. The hips do not shift sideways: the
+ * activity's own blend weight). Call after the activity pose. The hips do not shift sideways: the
  * body's x is the idle's to keep (`body-pose.ts`).
  */
-export const layActivityClip = (rig: CharacterRig, activity: ActivityId | null, t: number, w: number, armsW = w): void => {
-  if (activity === null || Math.max(w, armsW) <= 1e-3 || rig.dying !== null) return;
+export const layActivityClip = (rig: CharacterRig, activity: ActivityId | null, t: number, w: number): void => {
+  if (activity === null || w <= 1e-3 || rig.dying !== null) return;
   const f = activityFrame(rig, activity, t);
   if (!f) return;
   // Drinking, the procedural arm lifts the can; the clip sways the rest.
-  const arms = rig.handsBusy || activity === "drink" ? 0 : armsW;
-  if (w > 1e-3) layPose(rig, f, w, [0, 0], false);
-  poseArms(rig, f, arms, arms, armLean(rig, 0));
+  const arms = rig.handsBusy || activity === "drink" ? 0 : 1;
+  layPose(rig, f, w, [arms, arms], false, { armsOut: armLean(rig, 0) });
 };
 
 /** How near the right hand is to the head, 0 far (0.5 m and more) .. 1 at the lips: the cigarette's glow follows the drags. */
@@ -157,32 +140,22 @@ const CARRY: Readonly<Record<"carry_bag" | "carry_box", { readonly stand: BodyCl
   carry_box: { stand: BODY_CLIPS.carryBoxIdle, walk: BODY_CLIPS.carryBoxWalk },
 };
 
-/** The arm a bag hangs from, and how far it keeps still. */
-const HANGS = { arm: Quaternion.RotationAxis(new Vector3(0, 0, 1), 0.2), fore: Quaternion.RotationAxis(new Vector3(1, 0, 0), -0.12) } as const;
-const LADEN = 0.7;
-
 /**
  * Lays a carry over the walk, `w` of the way (the activity's blend weight), `stride` 0 standing ..
- * 1 walking. Of the walking clip only the chest and the head: the legs and the hips stay
+ * 1 walking. Of the walking clip only the arms, the chest and the head: the legs and the hips stay
  * the walk animation's, so a carrier steps as anyone does. Standing, the stand clip lays all of
- * the figure over that, `1 - stride` of the way. The arms are the load's (`carried-load.ts`): the clips' hands meet no thing.
+ * the figure over that, `1 - stride` of the way, so the arms hold the load either way.
  */
 export const layCarryClip = (rig: CharacterRig, activity: "carry_bag" | "carry_box", t: number, w: number, stride: number): void => {
   if (w <= 1e-3 || rig.dying !== null) return;
   const seed = figureSeed(rig);
   const c = CARRY[activity];
-  const none = [0, 0] as const;
+  const arms = rig.handsBusy ? 0 : 1;
+  // A hand holding an umbrella keeps holding it up (ADR-0041): the load goes in the other one (`holdLoad`).
+  const hands: [number, number] = [rig.leftHold ? 0 : arms, arms];
   // Both laid over the turns of the walk under them, so the stand replaces the walk's chest and head instead of turning on from them.
   const over = { body: rotationOf(rig.body).clone(), head: rotationOf(rig.head).clone() };
-  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, none, false, { legs: false, depth: 0, over });
+  layPose(rig, sampleBody(c.walk, t + seed * c.walk.cycle, true), w, hands, false, { legs: false, depth: 0, over });
   const still = w * (1 - stride);
-  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, none, false, { over });
-  if (rig.handsBusy) return;
-  // A hand holding an umbrella keeps holding it up (ADR-0041): the load goes in the other one.
-  if (activity === "carry_box") holdCrate(rig, w, rig.leftHold ? 0 : 1);
-  else {
-    // A loaded arm swings less.
-    turnTowards(rig.armR, HANGS.arm, w * LADEN);
-    turnTowards(rig.elbowR, HANGS.fore, w * LADEN);
-  }
+  if (still > 1e-3) layPose(rig, sampleBody(c.stand, t + seed * c.stand.cycle, true), still, hands, false, { over });
 };

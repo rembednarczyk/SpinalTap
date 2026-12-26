@@ -1,5 +1,4 @@
 import { type AbstractMesh, type Bone, Matrix, Quaternion, Vector3, VertexBuffer } from "../babylon";
-import { type ArmShape, BodyColumns, BodyRoom, type SkirtSide } from "./body-room";
 
 /*
  * How far a figure's free arms lean out from its body (G-2011). The shoulders of the game's files stand 11 cm
@@ -12,16 +11,8 @@ import { type ArmShape, BodyColumns, BodyRoom, type SkirtSide } from "./body-roo
 export interface ArmsOut {
   readonly walk: number;
   readonly run: number;
-  /** The body and the clothes the arms keep out of (`arm-clear.ts`); none on the procedural figure. */
-  readonly room?: BodyRoom;
-  /** What a look made of the file's body (`model-figure.ts`): its width against the file's, and where a bent back took the shoulders (m, down and ahead). */
-  readonly figure?: { readonly build: number; readonly down: number; readonly ahead: number };
-  /** Where the sides of its skirt hang now, where the cloth has bones; unset: with the legs. */
-  readonly skirt?: readonly [SkirtSide, SkirtSide];
-  /** The same without the garments put on over the file's clothes (`wearArmsOut`). */
-  readonly bare?: ArmsOut;
 }
-type Gait = "walk" | "run";
+type Gait = keyof ArmsOut;
 
 /** The free arm's swing at `swing` of the stride (ahead: positive), `run` 0 walking .. 1 at a full run: the shoulder and the elbow about x. */
 export const freeArm = (swing: number, run: number): { armX: number; elbowX: number } => ({
@@ -29,45 +20,6 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
   armX: -swing * (0.6 + 0.5 * run),
   elbowX: -0.18 - Math.max(0, swing) * 0.4 * (1 - run) - 1.25 * run,
 });
-
-/** Speeds (m/s) between which a walk goes over into a jog, as the legs' clips do (`clips/leg-pose.ts`), and a jog into the sprint. */
-const JOGS = { from: 2, full: 3, to: 4.5, gone: 5.5 } as const;
-/** How much of a jog a step at `speed` is, 0..1. */
-export const jogOf = (speed: number): number => Math.max(0, Math.min(1, (speed - JOGS.from) / (JOGS.full - JOGS.from), (JOGS.gone - speed) / (JOGS.gone - JOGS.to)));
-/** How far each figure's arms are a jogger's, 0..1. */
-const jogs = new WeakMap<object, number>();
-export const jogShown = (rig: object): number => jogs.get(rig) ?? 0;
-/** Takes the figure's arms towards `to` of a jogger's, by `step` at most; the first time all the way. */
-export const easeJog = (rig: object, to: number, step: number): number => {
-  const from = jogs.get(rig) ?? to;
-  const jog = Math.max(from - step, Math.min(from + step, to));
-  jogs.set(rig, jog);
-  return jog;
-};
-/** A free arm on the move: the upper arm about x and out about the upright (`turn`), the elbow about x. */
-interface PacedArm {
-  readonly armX: number;
-  readonly turn: number;
-  readonly elbowX: number;
-}
-/** A jog's arm at `swing` of the stride: the upper arm held back, the elbow in behind the ribs and bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). */
-const jogArm = (swing: number): PacedArm => ({ armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2 });
-/**
- * As fast, but limping: the arm hangs from a chest bent over the wound, which takes it back about as far as a jogger's
- * already, and goes back a little more the more of a jog it is. With a jogger's arm on top the elbow stood out behind,
- * level with the shoulder, on every step (G-2104). A short, soft swing: the skirt comes up round the hand.
- */
-const limpArm = (swing: number, jog: number): PacedArm => ({ armX: (jog - 0.5) * 0.28 - swing * 0.15, turn: 0, elbowX: -0.45 });
-/** Limping, the arm is there this much sooner than a jogger's would be: at a gravely hurt figure's 2.45 m/s wholly. */
-const LIMPS_SOONER = 2.4;
-/** How far the arms of a figure so much of a jogger (0..1) would be a limping one's. */
-export const limpPace = (jog: number): number => Math.min(1, jog * LIMPS_SOONER);
-/** The arm of a figure so much of a jogger that limps so far (each 0..1), and how much of it it shows. */
-export const pacedArm = (swing: number, jog: number, limp: number): PacedArm & { readonly share: number } => {
-  const [whole, hurt] = [jogArm(swing), limpArm(swing, jog)];
-  const mix = (a: number, b: number): number => a + (b - a) * limp;
-  return { armX: mix(whole.armX, hurt.armX), turn: mix(whole.turn, hurt.turn), elbowX: mix(whole.elbowX, hurt.elbowX), share: mix(jog, limpPace(jog)) };
-};
 
 /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
 export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
@@ -94,8 +46,6 @@ export const PRESS = 0.034;
 const LIMB = 0.045;
 /** An arm leans out no further than this (radians), whatever is worn: past it the walk is a wrestler's. */
 export const MOST_OUT = { walk: 0.36, run: 0.39 } as const;
-/** How far up from the wrist its cuff is looked for (m). */
-const CUFF = 0.03;
 /** The grid the body's width is told in (m), and its bands: as far under the shoulders as the fingertips hang (0.7 m), as far ahead and behind as they swing (0.3 m). */
 const BAND = 0.02;
 const DOWN = 35;
@@ -161,13 +111,9 @@ interface ArmJoints {
   readonly lower: Vector3;
 }
 
-/** Turns the arm of the file's pose down. */
-const hangTurn = ({ upper, lower }: ArmJoints): Matrix =>
-  Matrix.FromQuaternionToRef(Quaternion.FromUnitVectorsToRef(lower.subtract(upper).normalize(), new Vector3(0, -1, 0), new Quaternion()), new Matrix());
-
 /** The arm hung straight down from the shoulder as the retarget hangs it: of the forearm's and the hand's points (x y z) the innermost of each slice along it. */
 const hung = (fore: readonly number[], hand: readonly number[], { upper, lower }: ArmJoints, side: number, ahead: number): HungArm => {
-  const turn = hangTurn({ upper, lower });
+  const turn = Matrix.FromQuaternionToRef(Quaternion.FromUnitVectorsToRef(lower.subtract(upper).normalize(), new Vector3(0, -1, 0), new Quaternion()), new Matrix());
   const q = new Vector3();
   const points = [fore, hand].flatMap((from, k) => {
     const inmost = new Map<number, Vector3>();
@@ -218,36 +164,6 @@ const jointsOf = (meshes: readonly AbstractMesh[], by: ArmBones): readonly [ArmJ
   return l.upper && l.lower && r.upper && r.lower ? [{ upper: l.upper, lower: l.lower }, { upper: r.upper, lower: r.lower }] : null;
 };
 
-/** The left wrist as the file binds it, null without one. */
-const wristOf = (meshes: readonly AbstractMesh[], by: ArmBones): Vector3 | null => {
-  const hand = meshes.flatMap((m) => m.skeleton?.bones ?? []).find((b) => by.armBoneOf(b.name)?.joint === "hand" && by.armBoneOf(b.name)?.side === 0);
-  return hand ? Matrix.Invert(hand.getAbsoluteInverseBindMatrix()).getTranslation() : null;
-};
-
-/** How loose the sleeve is, by the mean of how far in from the forearm's middle it hangs: 1.4 cm close to the arm, 2.5 and more a jacket's or a hoodie's. */
-const looseOf = ({ points }: HungArm, elbow: number, fore: Vector3): number => {
-  const inner = points.filter((q) => !q.hand && q.p.y > elbow && q.p.y < elbow + fore.y).map((q) => ((q.p.y - elbow) / fore.y) * fore.x - q.p.x);
-  const mean = inner.reduce((a, b) => a + b, 0) / (inner.length || 1);
-  return Math.min(1, Math.max(0, (mean - 0.014) / 0.011));
-};
-
-/** How thick a sleeve's end is over the wrist (m): a jacket's cuff goes with the hand and does not give. */
-const cuffOf = ({ points }: HungArm, down: number, out: number): number => Math.max(0, ...points.filter((q) => q.hand && q.p.y > down - CUFF && q.p.y < down + BAND / 2).map((q) => out - q.p.x));
-
-/** The arm's bones, the left one's as it hangs. */
-const shapeOf = ([l]: readonly [ArmJoints, ArmJoints], wrist: Vector3 | null, [left]: readonly HungArm[], shoulder: number, ahead: number): ArmShape => {
-  const turn = hangTurn(l);
-  const at = (p: Vector3): Vector3 => {
-    const q = Vector3.TransformNormal(p.subtract(l.upper), turn);
-    return new Vector3(q.x * ahead, -q.y, q.z * ahead);
-  };
-  const { elbow, points } = left!;
-  const tips = Math.max(...points.map(({ p }) => p.y));
-  const hand = at(wrist ?? l.lower.add(l.lower.subtract(l.upper).scale(0.95)));
-  const fore = hand.subtract(new Vector3(0, elbow, 0));
-  return { shoulder, upper: elbow, fore: { out: fore.x, down: fore.y, ahead: fore.z }, hand: tips - hand.y, cuff: cuffOf(left!, hand.y, hand.x), loose: looseOf(left!, elbow, fore) };
-};
-
 /** What each vertex `mesh` draws moves with the most (`movedBy`); `NONE` for one it does not draw. */
 const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones): Uint8Array | null => {
   const bones = mesh.getVerticesData(VertexBuffer.MatricesIndicesKind);
@@ -265,20 +181,16 @@ const movedOf = (mesh: AbstractMesh, triangles: ArrayLike<number>, by: ArmBones)
   return out;
 };
 
-/** A file's body and its arms as `gather` finds them. */
-interface Read {
-  readonly joints: readonly [ArmJoints, ArmJoints];
-  readonly wrist: Vector3 | null;
-  readonly widths: Widths;
-  readonly columns: BodyColumns;
-  /** The left and the right forearm's points, then the hands' (x y z). */
-  readonly arms: readonly number[][];
-}
-
-/** Adds what the meshes of a file, or of a garment fitted to its skeleton, draw. */
-const gather = (meshes: readonly AbstractMesh[], by: ArmBones, { joints: [l, r], widths, columns, arms }: Read): void => {
+/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. */
+export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): ArmsOut | null => {
+  const joints = jointsOf(meshes, by);
+  if (!joints) return null;
+  const [l, r] = joints;
   const middle = Vector3.Center(l.upper, r.upper);
-  const ahead = aheadOf(l, r);
+  // glTF's figures face +Z with their left at +X, VRM 0.x's the other way about.
+  const ahead = Math.sign(l.upper.x - r.upper.x);
+  const widths = new Widths();
+  const arms: number[][] = [[], [], [], []];
   for (const mesh of meshes) {
     const at = mesh.getVerticesData(VertexBuffer.PositionKind);
     const triangles = mesh.getIndices();
@@ -291,51 +203,11 @@ const gather = (meshes: readonly AbstractMesh[], by: ArmBones, { joints: [l, r],
       if (moved[a] !== BODY) continue;
       const [x, y, z] = [at[a * 3]! - middle.x, middle.y - at[a * 3 + 1]!, (at[a * 3 + 2]! - middle.z) * ahead];
       const [dx, dy, dz] = [at[b * 3]! - middle.x - x, middle.y - at[b * 3 + 1]! - y, (at[b * 3 + 2]! - middle.z) * ahead - z];
-      if (i % 3 === 0 && moved[b] === BODY && moved[triangles[i + 2]!] === BODY) {
-        const c = triangles[i + 2]! * 3;
-        columns.triangle(-ahead * x, y, z, -ahead * dx, dy, dz, -ahead * (at[c]! - middle.x - x), middle.y - at[c + 1]! - y, (at[c + 2]! - middle.z) * ahead - z);
-      }
       const n = Math.ceil(Math.max(Math.abs(dy), Math.abs(dz)) / BAND) || 1;
       for (let k = 0; k < n; k++) widths.add(x + (dx * k) / n, y + (dy * k) / n, z + (dz * k) / n);
     }
   }
-};
-
-/** glTF's figures face +Z with their left at +X, VRM 0.x's the other way about. */
-const aheadOf = (l: ArmJoints, r: ArmJoints): number => Math.sign(l.upper.x - r.upper.x);
-
-const armsOutOf = ({ joints, wrist, widths, columns, arms }: Read): ArmsOut => {
-  const [l, r] = joints;
-  const ahead = aheadOf(l, r);
   const both = [hung(arms[FORE]!, arms[HAND]!, l, ahead, ahead), hung(arms[FORE + 1]!, arms[HAND + 1]!, r, -ahead, ahead)];
   const half = Math.abs(l.upper.x - r.upper.x) / 2;
-  const room = BodyRoom.of(columns, shapeOf(joints, wrist, both, half, ahead));
-  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run"), room };
-};
-
-/** Reads how far a loaded file's figures hold their arms out, standing as it is authored (the arms anywhere); null without skinned arms. */
-export const readArmsOut = (meshes: readonly AbstractMesh[], by: ArmBones): ArmsOut | null => {
-  const joints = jointsOf(meshes, by);
-  if (!joints) return null;
-  const read: Read = { joints, wrist: wristOf(meshes, by), widths: new Widths(), columns: new BodyColumns(), arms: [[], [], [], []] };
-  gather(meshes, by, read);
-  return armsOutOf(read);
-};
-
-/** By the file's own room: what its figures hold their arms out for in the garments of each name. */
-const dressed = new WeakMap<BodyRoom, Map<string, ArmsOut | null>>();
-
-/**
- * The arms of a figure that has put garments on over its file's clothes, or taken them off (G-2098): read from the
- * model's meshes and the garments', once for a file and a set of garments. `worn`: skinned to the model's skeleton.
- */
-export const wearArmsOut = (now: ArmsOut, meshes: readonly AbstractMesh[], worn: readonly { readonly id: string; readonly mesh: AbstractMesh }[], by: ArmBones): ArmsOut => {
-  const bare = now.bare ?? now;
-  if (!bare.room || worn.length === 0) return bare;
-  let known = dressed.get(bare.room);
-  if (!known) dressed.set(bare.room, (known = new Map()));
-  const key = worn.map((w) => w.id).sort().join();
-  if (!known.has(key)) known.set(key, readArmsOut([...meshes, ...worn.map((w) => w.mesh)], by));
-  const read = known.get(key);
-  return read ? { ...bare, ...read, bare } : bare;
+  return { walk: leanFor(both, half, widths, "walk"), run: leanFor(both, half, widths, "run") };
 };
