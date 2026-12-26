@@ -6,5 +6,5 @@ for v in vs.split('|'):
     p=dict(P0); ex={}
     for t in v.split():
         k,x=t.split('='); (p if k in p else ex)[k]=float(x)
-    e=env(p); e=({'LEGS':e['LEGS'],'SPEC':e['SPEC']} if LEGI else e); e.update(ex); g_=graj(NAZ,e,kto,ver); print("##",v,g_)
+    e=env(p); e=({**e,'PASSES':2,'CUSHION':p['CUSH']} if LEGI else e); e.update(ex); g_=graj(NAZ,e,kto,ver); print("##",v,g_)
     for w in kto.split(','): print('   ',pokaz(B.licz(NAZ,w)))

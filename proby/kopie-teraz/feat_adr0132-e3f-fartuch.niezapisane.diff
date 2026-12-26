@@ -65,18 +65,19 @@ index 39c963220..78146e47b 100644
  const rowsOf =
    <T>(ok: (x: unknown) => x is T, count: number) =>
 diff --git a/packages/engine/src/renderer/sheet-legs.ts b/packages/engine/src/renderer/sheet-legs.ts
-index d36d4edc7..0015a3095 100644
+index d36d4edc7..efdd22711 100644
 --- a/packages/engine/src/renderer/sheet-legs.ts
 +++ b/packages/engine/src/renderer/sheet-legs.ts
-@@ -1,22 +1,28 @@
+@@ -1,22 +1,29 @@
 -import type { SheetSpec } from "./sheet-file";
 +import { HELD, type SheetSpec } from "./sheet-file";
++import { length } from "./sheet-skin";
  
  /** Bones as 12 numbers each: three columns of the turn, then the place. */
  type Bones = Float64Array;
  
 +/** Air between a leg and the cloth it comes at (m), and the share of their way towards each other it takes up right at the leg in a sixtieth of a second. */
-+const AIR = 0.08;
++const AIR = 0.09;
 +const CUSHION = 0.4;
 +/** How much of that is not the cloth's own speed after it: with none it flew on before the leg, with all of it it trailed 2 cm behind the simulated cloth. */
 +const SOAK = 0.5;
@@ -101,7 +102,7 @@ index d36d4edc7..0015a3095 100644
  
    /** `numbers`: of each leg's own bone in `Bones`, and of the one it hangs on. */
    constructor(
-@@ -31,44 +37,43 @@ export class SheetLegs {
+@@ -31,44 +38,49 @@ export class SheetLegs {
      this.thick = new Float64Array(this.count * 2);
    }
  
@@ -148,8 +149,14 @@ index d36d4edc7..0015a3095 100644
 +  private measure(l: number, x: number, y: number, z: number): number {
 +    const { ends, thick, off } = this;
      const e = l * 6;
-     const [ax, ay, az] = [ends[e]!, ends[e + 1]!, ends[e + 2]!];
-     const [dx, dy, dz] = [ends[e + 3]! - ax, ends[e + 4]! - ay, ends[e + 5]! - az];
+-    const [ax, ay, az] = [ends[e]!, ends[e + 1]!, ends[e + 2]!];
+-    const [dx, dy, dz] = [ends[e + 3]! - ax, ends[e + 4]! - ay, ends[e + 5]! - az];
++    const ax = ends[e]!;
++    const ay = ends[e + 1]!;
++    const az = ends[e + 2]!;
++    const dx = ends[e + 3]! - ax;
++    const dy = ends[e + 4]! - ay;
++    const dz = ends[e + 5]! - az;
      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)));
 -    const [ox, oy, oz] = [x - ax - dx * t, y - ay - dy * t, z - az - dz * t];
 -    const reach = thick[l * 2]! + (thick[l * 2 + 1]! - thick[l * 2]!) * t + this.spec.room;
@@ -162,23 +169,38 @@ index d36d4edc7..0015a3095 100644
 +  /** Writes to `out` the way out of a leg for a place, and says whether it was inside. */
 +  pushOut(l: number, x: number, y: number, z: number, out: Float64Array): boolean {
 +    const reach = this.measure(l, x, y, z);
-+    const [ox, oy, oz] = [this.off[0]!, this.off[1]!, this.off[2]!];
++    const ox = this.off[0]!;
++    const oy = this.off[1]!;
++    const oz = this.off[2]!;
      const d2 = ox * ox + oy * oy + oz * oz;
      if (d2 >= reach * reach || d2 < 1e-12) return false;
      const by = reach / Math.sqrt(d2) - 1;
-@@ -78,22 +83,52 @@ export class SheetLegs {
+@@ -78,27 +90,71 @@ export class SheetLegs {
      return true;
    }
  
+-  /**
+-   * A place at (x, y, z) that came the way `came` in this step goes the way `out` out of leg `l`: takes from `out` its slide over the leg, as much of it as
+-   * the cloth's friction holds where it is pressed on so hard.
+-   */
+-  hold(l: number, x: number, y: number, z: number, came: Float64Array, out: Float64Array): void {
 +  /** Writes to `out` how far the bone of leg `l` took a place at (x, y, z) in this step. */
 +  private carried(l: number, x: number, y: number, z: number, out: Float64Array): void {
-+    const { bones: now, was } = this;
-+    const b = this.numbers[l]![0] * 12;
-+    const [px, py, pz] = [x - now[b + 9]!, y - now[b + 10]!, z - now[b + 11]!];
+     const { bones: now, was } = this;
+     const b = this.numbers[l]![0] * 12;
+-    const [ox, oy, oz] = [out[0]!, out[1]!, out[2]!];
+-    const press = Math.hypot(ox, oy, oz) || 1;
+-    const [px, py, pz] = [x + ox - now[b + 9]!, y + oy - now[b + 10]!, z + oz - now[b + 11]!];
+-    // The place in the bone's frame, and how far the bone took it in this step.
++    const px = x - now[b + 9]!;
++    const py = y - now[b + 10]!;
++    const pz = z - now[b + 11]!;
 +    // The place in the bone's frame.
-+    const u = now[b]! * px + now[b + 1]! * py + now[b + 2]! * pz;
-+    const v = now[b + 3]! * px + now[b + 4]! * py + now[b + 5]! * pz;
-+    const w = now[b + 6]! * px + now[b + 7]! * py + now[b + 8]! * pz;
+     const u = now[b]! * px + now[b + 1]! * py + now[b + 2]! * pz;
+     const v = now[b + 3]! * px + now[b + 4]! * py + now[b + 5]! * pz;
+     const w = now[b + 6]! * px + now[b + 7]! * py + now[b + 8]! * pz;
+-    const went = (k: number): number => (now[b + k]! - was[b + k]!) * u + (now[b + 3 + k]! - was[b + 3 + k]!) * v + (now[b + 6 + k]! - was[b + 6 + k]!) * w + now[b + 9 + k]! - was[b + 9 + k]!;
+-    const [sx, sy, sz] = [came[0]! + ox - went(0), came[1]! + oy - went(1), came[2]! + oz - went(2)];
 +    for (let k = 0; k < 3; k++) out[k] = (now[b + k]! - was[b + k]!) * u + (now[b + 3 + k]! - was[b + 3 + k]!) * v + (now[b + 6 + k]! - was[b + 6 + k]!) * w + now[b + 9 + k]! - was[b + 9 + k]!;
 +  }
 +
@@ -191,59 +213,71 @@ index d36d4edc7..0015a3095 100644
 +  }
 +
 +  private ahead(l: number, points: Float64Array, before: Float64Array, i: number, share: number): void {
-+    const [x, y, z] = [points[i]!, points[i + 1]!, points[i + 2]!];
++    const x = points[i]!;
++    const y = points[i + 1]!;
++    const z = points[i + 2]!;
 +    const reach = this.measure(l, x, y, z);
-+    const [ox, oy, oz] = [this.off[0]!, this.off[1]!, this.off[2]!];
-+    const far = Math.hypot(ox, oy, oz) || 1;
++    const ox = this.off[0]!;
++    const oy = this.off[1]!;
++    const oz = this.off[2]!;
++    const far = length(ox, oy, oz) || 1;
 +    const gap = Math.max(0, far - reach);
 +    if (gap >= AIR) return;
 +    this.carried(l, x, y, z, WENT);
 +    const near = ((WENT[0]! - x + before[i]!) * ox + (WENT[1]! - y + before[i + 1]!) * oy + (WENT[2]! - z + before[i + 2]!) * oz) / far;
 +    if (near <= 0) return;
-+    const by = (near * CUSHION * share * (1 - gap / AIR)) / far;
++    const by = (near * CUSHION * (1 - gap / AIR)) / far;
 +    for (let k = 0; k < 3; k++) {
-+      points[i + k]! += this.off[k]! * by;
++      points[i + k]! += this.off[k]! * by * (SOAK + (1 - SOAK) * share);
 +      before[i + k]! += this.off[k]! * by * SOAK;
 +    }
 +  }
 +
-   /**
-    * A place at (x, y, z) that came the way `came` in this step goes the way `out` out of leg `l`: takes from `out` its slide over the leg, as much of it as
-    * the cloth's friction holds where it is pressed on so hard.
-    */
-   hold(l: number, x: number, y: number, z: number, came: Float64Array, out: Float64Array): void {
--    const { bones: now, was } = this;
--    const b = this.numbers[l]![0] * 12;
-     const [ox, oy, oz] = [out[0]!, out[1]!, out[2]!];
-     const press = Math.hypot(ox, oy, oz) || 1;
--    const [px, py, pz] = [x + ox - now[b + 9]!, y + oy - now[b + 10]!, z + oz - now[b + 11]!];
--    // The place in the bone's frame, and how far the bone took it in this step.
--    const u = now[b]! * px + now[b + 1]! * py + now[b + 2]! * pz;
--    const v = now[b + 3]! * px + now[b + 4]! * py + now[b + 5]! * pz;
--    const w = now[b + 6]! * px + now[b + 7]! * py + now[b + 8]! * pz;
--    const went = (k: number): number => (now[b + k]! - was[b + k]!) * u + (now[b + 3 + k]! - was[b + 3 + k]!) * v + (now[b + 6 + k]! - was[b + 6 + k]!) * w + now[b + 9 + k]! - was[b + 9 + k]!;
--    const [sx, sy, sz] = [came[0]! + ox - went(0), came[1]! + oy - went(1), came[2]! + oz - went(2)];
++  /**
++   * A place at (x, y, z) that came the way `came` in this step goes the way `out` out of leg `l`: takes from `out` its slide over the leg, as much of it as
++   * the cloth's friction holds where it is pressed on so hard.
++   */
++  hold(l: number, x: number, y: number, z: number, came: Float64Array, out: Float64Array): void {
++    const ox = out[0]!;
++    const oy = out[1]!;
++    const oz = out[2]!;
++    const press = length(ox, oy, oz) || 1;
 +    this.carried(l, x + ox, y + oy, z + oz, WENT);
-+    const [sx, sy, sz] = [came[0]! + ox - WENT[0]!, came[1]! + oy - WENT[1]!, came[2]! + oz - WENT[2]!];
++    const sx = came[0]! + ox - WENT[0]!;
++    const sy = came[1]! + oy - WENT[1]!;
++    const sz = came[2]! + oz - WENT[2]!;
      const off = (sx * ox + sy * oy + sz * oz) / (press * press);
-     const [tx, ty, tz] = [sx - ox * off, sy - oy * off, sz - oz * off];
-     const share = Math.min(1, (this.spec.grip * press) / (Math.hypot(tx, ty, tz) || 1));
-@@ -102,3 +137,5 @@ export class SheetLegs {
+-    const [tx, ty, tz] = [sx - ox * off, sy - oy * off, sz - oz * off];
+-    const share = Math.min(1, (this.spec.grip * press) / (Math.hypot(tx, ty, tz) || 1));
++    const tx = sx - ox * off;
++    const ty = sy - oy * off;
++    const tz = sz - oz * off;
++    const share = Math.min(1, (this.spec.grip * press) / (length(tx, ty, tz) || 1));
+     out[0] = ox - tx * share;
+     out[1] = oy - ty * share;
      out[2] = oz - tz * share;
    }
  }
 +
 +const WENT = new Float64Array(3);
 diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
-index 3cd907e31..94e2a57b7 100644
+index 3cd907e31..a129a8587 100644
 --- a/packages/engine/src/renderer/sheet-net.ts
 +++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -1,6 +1,6 @@
+ import { HELD, type SheetSpec } from "./sheet-file";
+ import { SheetLegs } from "./sheet-legs";
+-import { SheetSkin } from "./sheet-skin";
++import { SheetSkin, length } from "./sheet-skin";
+ 
+ /**
+  * The movement of a garment's loose sheet (ADR-0132 E3f), numbers only: the points of its chains fall, keep the length of
 @@ -13,25 +13,19 @@ const STEP = 1 / 60;
  /** Steps a picture at most: after a longer stop the sheet goes on from there. */
  const STEPS = 6;
  /** Passes over the threads and the legs in a step. */
 -const PASSES = 4;
-+const PASSES = 2;
++const PASSES = 3;
  /** How near a point of a chain comes to the one two below it, a share of their distance at rest: over a lap the cloth folds at the belt. */
 -const DOWN = 0.4;
 +const DOWN = 0.6;
@@ -268,7 +302,27 @@ index 3cd907e31..94e2a57b7 100644
  
  /** How many steps a picture of `dt` seconds takes. */
  export const stepsIn = (dt: number): number => Math.min(STEPS, Math.max(0, Math.ceil(dt / STEP - 1e-6)));
-@@ -178,17 +172,18 @@ export class SheetNet {
+@@ -93,7 +87,7 @@ interface Thread {
+   readonly least: number;
+ }
+ 
+-const dist = (p: ArrayLike<number>, a: number, b: number): number => Math.hypot(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
++const dist = (p: ArrayLike<number>, a: number, b: number): number => length(p[b]! - p[a]!, p[b + 1]! - p[a + 1]!, p[b + 2]! - p[a + 2]!);
+ 
+ export class SheetNet {
+   readonly chains: number;
+@@ -170,7 +164,9 @@ export class SheetNet {
+   private lag(m: ArrayLike<number>, by: number): void {
+     for (const p of [this.points, this.before])
+       for (let i = 0; i < p.length; i += 3) {
+-        const [x, y, z] = [p[i]!, p[i + 1]!, p[i + 2]!];
++        const x = p[i]!;
++        const y = p[i + 1]!;
++        const z = p[i + 2]!;
+         p[i] = x + (m[0]! * x + m[3]! * y + m[6]! * z - x) * by;
+         p[i + 1] = y + (m[1]! * x + m[4]! * y + m[7]! * z - y) * by;
+         p[i + 2] = z + (m[2]! * x + m[5]! * y + m[8]! * z - z) * by;
+@@ -178,17 +174,18 @@ export class SheetNet {
    }
  
    /**
@@ -290,7 +344,7 @@ index 3cd907e31..94e2a57b7 100644
        if (behind > 0) this.lag(turn, behind / steps);
        const keep = (Math.exp(-DRAG * h) * h) / this.took;
        this.took = h;
-@@ -198,10 +193,10 @@ export class SheetNet {
+@@ -198,10 +195,10 @@ export class SheetNet {
          points[i] = x + (x - before[i]!) * keep + GRAVITY * down[i % 3]! * h * h;
          before[i] = x;
        }
@@ -303,7 +357,26 @@ index 3cd907e31..94e2a57b7 100644
        for (let pass = 0; pass < PASSES; pass++) {
          this.pullAcross(pass % 2 === 0);
          this.pullAlong();
-@@ -262,28 +257,7 @@ export class SheetNet {
+@@ -219,13 +216,14 @@ export class SheetNet {
+       const d = dist(points, a, b);
+       const off = d > long ? d - long : Math.min((d - long) * this.soft, d - least);
+       if (off === 0 || d < 1e-9) continue;
+-      const [heldA, heldB] = [a % (rows * 3) < HELD * 3, b % (rows * 3) < HELD * 3];
++      const heldA = a % (rows * 3) < HELD * 3;
++      const heldB = b % (rows * 3) < HELD * 3;
+       if (heldA && heldB) continue;
+-      const [ga, gb] = heldA ? [0, 1] : heldB ? [1, 0] : [0.5, 0.5];
++      const share = heldA ? 0 : heldB ? 1 : 0.5;
+       for (let k = 0; k < 3; k++) {
+         const e = ((points[b + k]! - points[a + k]!) / d) * off;
+-        points[a + k]! += e * ga;
+-        points[b + k]! -= e * gb;
++        points[a + k]! += e * share;
++        points[b + k]! -= e * (1 - share);
+       }
+     }
+   }
+@@ -262,49 +260,31 @@ export class SheetNet {
        }
    }
  
@@ -333,7 +406,27 @@ index 3cd907e31..94e2a57b7 100644
    private clear(l: number): void {
      const { points, before, legs } = this;
      const { spots, off } = this.skin;
-@@ -304,7 +278,7 @@ export class SheetNet {
+     for (let i = 0; i < spots.length; i++) {
+       const { points: own, shares, pull } = spots[i]!;
+-      let [x, y, z] = [off[i * 3]!, off[i * 3 + 1]!, off[i * 3 + 2]!];
+-      CAME.fill(0);
++      let x = off[i * 3]!;
++      let y = off[i * 3 + 1]!;
++      let z = off[i * 3 + 2]!;
+       for (let k = 0; k < own.length; k++) {
+-        const [p, share] = [own[k]!, shares[k]!];
++        const p = own[k]!;
++        const share = shares[k]!;
+         x += points[p]! * share;
+         y += points[p + 1]! * share;
+         z += points[p + 2]! * share;
+-        for (let n = 0; n < 3; n++) CAME[n]! += (points[p + n]! - before[p + n]!) * share;
+       }
+       if (!legs.pushOut(l, x, y, z, OUT)) continue;
++      CAME.fill(0);
++      for (let k = 0; k < own.length; k++) for (let n = 0; n < 3; n++) CAME[n]! += (points[own[k]! + n]! - before[own[k]! + n]!) * shares[k]!;
+       legs.hold(l, x, y, z, CAME, OUT);
+       for (let k = 0; k < own.length; k++)
          for (let n = 0; n < 3; n++) {
            const way = OUT[n]! * shares[k]! * pull;
            points[own[k]! + n]! += way;
@@ -343,10 +436,19 @@ index 3cd907e31..94e2a57b7 100644
      }
    }
 diff --git a/packages/engine/src/renderer/sheet-skin.ts b/packages/engine/src/renderer/sheet-skin.ts
-index bbe1dc1dc..c101e2f65 100644
+index bbe1dc1dc..f9cc99b4d 100644
 --- a/packages/engine/src/renderer/sheet-skin.ts
 +++ b/packages/engine/src/renderer/sheet-skin.ts
-@@ -34,6 +34,12 @@ interface Part {
+@@ -27,6 +27,8 @@ interface Part {
+   readonly share: number;
+   readonly frame: number;
+   readonly point: number;
++  /** Number of the spot's first coordinate in `off`. */
++  readonly spot: number;
+   readonly x: number;
+   readonly y: number;
+   readonly z: number;
+@@ -34,15 +36,23 @@ interface Part {
  
  type Three = readonly [number, number, number];
  
@@ -359,16 +461,38 @@ index bbe1dc1dc..c101e2f65 100644
  export class SheetSkin {
    /** `FRAME` numbers a point, those of the joints written by `lay`. */
    readonly frames: Float64Array;
-@@ -59,7 +65,7 @@ export class SheetSkin {
+   readonly spots: readonly Spot[];
+   /** How far each spot lies from the mean of its points, three numbers each. */
+   readonly off: Float64Array;
+-  private readonly parts: readonly (readonly Part[])[];
++  private readonly parts: readonly Part[];
+   /** The two ways of each joint's piece at rest, turned about: nine numbers for each point. */
+   private readonly inverse: Float64Array;
++  /** The two ways themselves: six numbers for each point. */
++  private readonly lain: Float64Array;
+   private readonly rest: Float64Array;
+   private readonly chains: number;
+   private readonly rows: number;
+@@ -53,42 +63,45 @@ export class SheetSkin {
+     this.rest = Float64Array.from(spec.rest.flat(2));
+     this.frames = new Float64Array((this.rest.length / 3) * FRAME);
+     this.inverse = new Float64Array(this.rest.length * 3);
++    this.lain = new Float64Array(this.rest.length * 2);
+     this.eachJoint((c, r) => {
+       this.ways(this.rest, c, r);
++      this.lain.set(WAYS.subarray(0, 6), (c * this.rows + r) * 6);
+       invert(WAYS, this.inverse, (c * this.rows + r) * 9);
      });
      const made = this.columns(spec).flatMap(({ shares, at }) => {
-       const out: { spot: Spot; parts: Part[] }[] = [];
+-      const out: { spot: Spot; parts: Part[] }[] = [];
 -      for (let r = HELD; r < this.rows; r++) out.push(this.spot(shares, r, at));
++      const out: ReturnType<SheetSkin["spot"]>[] = [];
 +      for (let r = HELD; r <= this.rows - 1; r += 0.5) out.push(this.spot(shares, r, at));
        return out;
      });
      this.spots = made.map((m) => m.spot);
-@@ -67,19 +73,20 @@ export class SheetSkin {
+-    this.parts = made.map((m) => m.parts);
++    this.parts = made.flatMap((m, i) => m.parts.map((p) => ({ ...p, spot: i * 3 })));
      this.off = new Float64Array(made.length * 3);
    }
  
@@ -398,7 +522,153 @@ index bbe1dc1dc..c101e2f65 100644
 +    return [...chains, ...middles.flatMap((m, c) => [between(chains[c]!, m, c, 0.25), m, between(m, chains[c + 1]!, c, 0.25)])];
    }
  
-   private spot(shares: readonly number[], r: number, at: (r: number) => Three): { spot: Spot; parts: Part[] } {
+-  private spot(shares: readonly number[], r: number, at: (r: number) => Three): { spot: Spot; parts: Part[] } {
++  private spot(shares: readonly number[], r: number, at: (r: number) => Three): { spot: Spot; parts: Omit<Part, "spot">[] } {
+     const { rows, rest } = this;
+     const [low, high] = [Math.floor(r), Math.ceil(r)];
+     const [p, q] = [at(low), at(high)];
+     const place = [0, 1, 2].map((k) => (p[k]! + q[k]!) / 2);
+     const [points, carried]: [number[], number[]] = [[], []];
+-    const parts: Part[] = [];
++    const parts: Omit<Part, "spot">[] = [];
+     // A joint carries the cloth from its own point to the next; about a point the two that meet there have it by halves (`shares` in `chains.py`).
+     const down = Math.min(rows - 2, Math.max(HELD - 1, r - 0.5));
+     const joints = [...new Set([Math.floor(down), Math.ceil(down)])];
+@@ -115,22 +128,25 @@ export class SheetSkin {
+   lay(points: Float64Array): void {
+     this.eachJoint((c, r) => this.frameAt(points, c, r));
+     const { frames: f, off, spots, parts } = this;
++    off.fill(0);
++    for (let n = 0; n < parts.length; n++) {
++      const { share, frame: o, point: p, spot: i } = parts[n]!;
++      const u = parts[n]!.x * f[o + 9]!;
++      const v = parts[n]!.y * f[o + 10]!;
++      const w = parts[n]!.z * f[o + 11]!;
++      off[i]! += share * (points[p]! + f[o]! * u + f[o + 3]! * v + f[o + 6]! * w);
++      off[i + 1]! += share * (points[p + 1]! + f[o + 1]! * u + f[o + 4]! * v + f[o + 7]! * w);
++      off[i + 2]! += share * (points[p + 2]! + f[o + 2]! * u + f[o + 5]! * v + f[o + 8]! * w);
++    }
+     for (let i = 0; i < spots.length; i++) {
+-      let [x, y, z] = [0, 0, 0];
+-      for (const p of parts[i]!) {
+-        const o = p.frame;
+-        const [u, v, w] = [p.x * f[o + 9]!, p.y * f[o + 10]!, p.z * f[o + 11]!];
+-        x += p.share * (points[p.point]! + f[o]! * u + f[o + 3]! * v + f[o + 6]! * w);
+-        y += p.share * (points[p.point + 1]! + f[o + 1]! * u + f[o + 4]! * v + f[o + 7]! * w);
+-        z += p.share * (points[p.point + 2]! + f[o + 2]! * u + f[o + 5]! * v + f[o + 8]! * w);
+-      }
+       const { points: own, shares } = spots[i]!;
+       for (let k = 0; k < own.length; k++) {
+-        x -= shares[k]! * points[own[k]!]!;
+-        y -= shares[k]! * points[own[k]! + 1]!;
+-        z -= shares[k]! * points[own[k]! + 2]!;
++        const p = own[k]!;
++        const share = shares[k]!;
++        off[i * 3]! -= share * points[p]!;
++        off[i * 3 + 1]! -= share * points[p + 1]!;
++        off[i * 3 + 2]! -= share * points[p + 2]!;
+       }
+-      [off[i * 3], off[i * 3 + 1], off[i * 3 + 2]] = [x, y, z];
+     }
+   }
+ 
+@@ -138,7 +154,8 @@ export class SheetSkin {
+   private ways(p: Float64Array, c: number, r: number): void {
+     const side = this.rows * 3;
+     const at = c * side + r * 3;
+-    const [i, j] = [c > 0 ? at - side : at, c + 1 < this.chains ? at + side : at];
++    const i = c > 0 ? at - side : at;
++    const j = c + 1 < this.chains ? at + side : at;
+     for (let k = 0; k < 3; k++) {
+       WAYS[k] = (p[j + k]! - p[i + k]! + p[j + 3 + k]! - p[i + 3 + k]!) / 2;
+       WAYS[3 + k] = p[at + 3 + k]! - p[at + k]!;
+@@ -151,40 +168,45 @@ export class SheetSkin {
+    * so neither the edge of the cloth nor its folds stand off.
+    */
+   private frameAt(points: Float64Array, c: number, r: number): void {
+-    const { rest, rows, inverse, frames: f } = this;
++    const { lain, rows, inverse, frames: f } = this;
+     const at = (c * rows + r) * 3;
+     const m = at * 3;
+-    this.ways(rest, c, r);
+-    const [ax, ay, az] = [WAYS[0]!, WAYS[1]!, WAYS[2]!];
+-    const [bx, by, bz] = [WAYS[3]!, WAYS[4]!, WAYS[5]!];
++    const b = at * 2;
+     this.ways(points, c, r);
+-    turnTo(bx, by, bz, WAYS[3]!, WAYS[4]!, WAYS[5]!, TURN);
+-    for (let k = 0; k < 3; k++) WAYS[k] = (WAYS[k]! + SURE * (TURN[k]! * ax + TURN[k + 3]! * ay + TURN[k + 6]! * az)) / (1 + SURE);
++    turnTo(lain[b + 3]!, lain[b + 4]!, lain[b + 5]!, WAYS[3]!, WAYS[4]!, WAYS[5]!, TURN);
++    for (let k = 0; k < 3; k++) WAYS[k] = (WAYS[k]! + SURE * (TURN[k]! * lain[b]! + TURN[k + 3]! * lain[b + 1]! + TURN[k + 6]! * lain[b + 2]!)) / (1 + SURE);
+     square(WAYS);
+     for (let k = 0; k < 3; k++) {
+       X[k] = WAYS[k]! * inverse[m]! + WAYS[3 + k]! * inverse[m + 1]! + WAYS[6 + k]! * inverse[m + 2]!;
+       Y[k] = WAYS[k]! * inverse[m + 3]! + WAYS[3 + k]! * inverse[m + 4]! + WAYS[6 + k]! * inverse[m + 5]!;
+     }
+-    const [wide, long] = [Math.hypot(X[0]!, X[1]!, X[2]!) || 1, Math.hypot(Y[0]!, Y[1]!, Y[2]!) || 1];
++    const wide = length(X[0]!, X[1]!, X[2]!) || 1;
++    const long = length(Y[0]!, Y[1]!, Y[2]!) || 1;
+     let cos = 0;
+     for (let k = 0; k < 3; k++) cos += (X[k]! / wide) * (Y[k]! / long);
+     cos = Math.max(-0.999, Math.min(0.999, cos));
+     // The sum and the difference of two directions stand square to each other.
+-    const [sum, less] = [0.5 / Math.sqrt(1 + cos), 0.5 / Math.sqrt(1 - cos)];
++    const sum = 0.5 / Math.sqrt(1 + cos);
++    const less = 0.5 / Math.sqrt(1 - cos);
+     const o = (c * rows + r) * FRAME;
+     for (let k = 0; k < 3; k++) {
+-      const [x, y] = [X[k]! / wide, Y[k]! / long];
+-      const [a, b] = [(x + y) * sum, (x - y) * less];
+-      f[o + k] = a + b;
+-      f[o + 3 + k] = a - b;
++      const x = X[k]! / wide;
++      const y = Y[k]! / long;
++      f[o + k] = (x + y) * sum + (x - y) * less;
++      f[o + 3 + k] = (x + y) * sum - (x - y) * less;
+     }
+     f[o + 6] = f[o + 1]! * f[o + 5]! - f[o + 2]! * f[o + 4]!;
+     f[o + 7] = f[o + 2]! * f[o + 3]! - f[o]! * f[o + 5]!;
+     f[o + 8] = f[o]! * f[o + 4]! - f[o + 1]! * f[o + 3]!;
+-    [f[o + 9], f[o + 10], f[o + 11]] = [wide, long, 1];
++    f[o + 9] = wide;
++    f[o + 10] = long;
++    f[o + 11] = 1;
+   }
+ }
+ 
++/** As `Math.hypot`, which takes several times as long: these are worked out some thousand times a picture. */
++export const length = (x: number, y: number, z: number): number => Math.sqrt(x * x + y * y + z * z);
++
+ const WAYS = new Float64Array(9);
+ const TURN = new Float64Array(9);
+ const X = new Float64Array(3);
+@@ -192,9 +214,13 @@ const Y = new Float64Array(3);
+ 
+ /** The third column of `m`: a metre square to the first two. */
+ const square = (m: Float64Array): void => {
+-  const [x, y, z] = [m[1]! * m[5]! - m[2]! * m[4]!, m[2]! * m[3]! - m[0]! * m[5]!, m[0]! * m[4]! - m[1]! * m[3]!];
+-  const long = Math.hypot(x, y, z) || 1;
+-  [m[6], m[7], m[8]] = [x / long, y / long, z / long];
++  const x = m[1]! * m[5]! - m[2]! * m[4]!;
++  const y = m[2]! * m[3]! - m[0]! * m[5]!;
++  const z = m[0]! * m[4]! - m[1]! * m[3]!;
++  const long = length(x, y, z) || 1;
++  m[6] = x / long;
++  m[7] = y / long;
++  m[8] = z / long;
+ };
+ 
+ /** The inverse of the matrix with the columns `m`, column by column from `o` on. */
+@@ -212,7 +238,9 @@ const invert = (m: Float64Array, out: Float64Array, o: number): void => {
+ export const turnTo = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, out: Float64Array): void => {
+   const long = Math.sqrt((ax * ax + ay * ay + az * az) * (bx * bx + by * by + bz * bz)) || 1;
+   const c = (ax * bx + ay * by + az * bz) / long;
+-  const [x, y, z] = [(ay * bz - az * by) / long, (az * bx - ax * bz) / long, (ax * by - ay * bx) / long];
++  const x = (ay * bz - az * by) / long;
++  const y = (az * bx - ax * bz) / long;
++  const z = (ax * by - ay * bx) / long;
+   const f = c > -0.9999 ? 1 / (1 + c) : 0;
+   out[0] = c + x * x * f;
+   out[1] = x * y * f + z;
 diff --git a/packages/engine/test/sheet-chains.test.ts b/packages/engine/test/sheet-chains.test.ts
 index 7657a1e13..5ffe6b811 100644
 --- a/packages/engine/test/sheet-chains.test.ts
@@ -413,27 +683,114 @@ index 7657a1e13..5ffe6b811 100644
      const [u, v] = [a, b].map((r) => new Vector3(...SHEET.rest[1]![r]!));
      return Vector3.Distance(p!, q!) / Vector3.Distance(u!, v!);
 diff --git a/packages/engine/test/sheet-figure.ts b/packages/engine/test/sheet-figure.ts
-index 240ccff42..45cda88c9 100644
+index 240ccff42..13de78af1 100644
 --- a/packages/engine/test/sheet-figure.ts
 +++ b/packages/engine/test/sheet-figure.ts
-@@ -12,6 +12,7 @@ const PARENT: Record<string, string> = { J_Bip_L_UpperLeg: "J_Bip_C_Hips", J_Bip
+@@ -12,8 +12,11 @@ const PARENT: Record<string, string> = { J_Bip_L_UpperLeg: "J_Bip_C_Hips", J_Bip
  const COLUMNS = [0.14, 0, -0.14];
  const HEIGHTS = [1.14, 1.04, 0.94, 0.84, 0.74, 0.64];
  const minus = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 +const at = (a: P, b: P): P => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
  
- const rest: P[][] = COLUMNS.map((x) => HEIGHTS.map((y) => [x, y, x === 0 ? -0.16 : -0.13]));
+-const rest: P[][] = COLUMNS.map((x) => HEIGHTS.map((y) => [x, y, x === 0 ? -0.16 : -0.13]));
++/** How far before the hips the middle chain hangs and the ones beside it, down the rows, and how far those hang from the middle: an apron as the generator cuts it. */
++const [FRONT, ASIDE, OUT] = [[0.177, 0.174, 0.172, 0.165, 0.162, 0.147], [0.133, 0.11, 0.092, 0.09, 0.101, 0.107], [0.112, 0.131, 0.156, 0.15, 0.145, 0.14]];
++const rest: P[][] = COLUMNS.map((x) => HEIGHTS.map((y, r) => [Math.sign(x) * OUT![r]!, y, -(x === 0 ? FRONT! : ASIDE!)[r]!]));
  const holdOf = ([x, y, z]: P): SheetHold[] => {
-@@ -22,8 +23,8 @@ const holdOf = ([x, y, z]: P): SheetHold[] => {
+   const down = Math.min(1, Math.max(0, (1.0 - y) / 0.2));
+   const left = 0.5 - x / 0.28;
+@@ -22,8 +25,8 @@ const holdOf = ([x, y, z]: P): SheetHold[] => {
  const legs = (["L", "R"] as const).flatMap((s) => {
    const [hip, knee] = [BONES[`J_Bip_${s}_UpperLeg`]!, BONES[`J_Bip_${s}_LowerLeg`]!];
    return [
 -    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const, over: "J_Bip_C_Hips", bent: [0.07, 0.08] as const },
 -    { bone: `J_Bip_${s}_LowerLeg`, from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const, over: `J_Bip_${s}_UpperLeg`, bent: [0.085, 0.08] as const },
-+    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const, over: "J_Bip_C_Hips", bent: { from: [s === "L" ? -0.03 : 0.03, 0, 0.045] as P, to: at(minus(knee, hip), [s === "L" ? -0.01 : 0.01, 0, 0.03]), radius: [0.1, 0.1] as const } },
++    { bone: `J_Bip_${s}_UpperLeg`, from: [0, 0, 0] as P, to: minus(knee, hip), radius: [0.095, 0.085] as const, over: "J_Bip_C_Hips", bent: { from: [0, 0, 0.065] as P, to: at(minus(knee, hip), [0, 0, 0.03]), radius: [0.105, 0.09] as const } },
 +    { bone: `J_Bip_${s}_LowerLeg`, from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const, over: `J_Bip_${s}_UpperLeg`, bent: { from: [0, 0, 0] as P, to: [0, -0.45, 0] as P, radius: [0.085, 0.08] as const } },
    ];
  });
+ 
+@@ -34,16 +37,16 @@ export const SHEET: SheetSpec = {
+   bulge: [0, 1].map(() => HEIGHTS.map(() => [0, 0, -0.01] as P)),
+   legs,
+   copies: Object.keys(BONES).map((b) => [`J_Sheet_${b}`, b] as const),
+-  room: 0.018,
+-  grip: 0.3,
++  room: 0.02,
++  grip: 0.5,
+   fold: 0.8,
+ };
+ 
+ export interface SheetFigure {
+   readonly root: TransformNode;
+   readonly sheet: SheetChains;
+-  /** Lifts the thighs and bends the knees (radians). */
+-  pose(left: number, right: number, kneeL?: number, kneeR?: number): void;
++  /** Lifts the thighs, bends the knees and takes the thighs `apart` from each other (radians, each its half). */
++  pose(left: number, right: number, kneeL?: number, kneeR?: number, apart?: number): void;
+   /** The chains' points under the belt as the joints show them, in the figure's own frame (across and down a joint draws the cloth together, z is its bare size); the last chain's hem is the last point. */
+   points(): Vector3[];
+   node(name: string): TransformNode;
+@@ -68,13 +71,13 @@ export const sheetFigure = (spec: SheetSpec = SHEET, scale = 1): SheetFigure =>
+   for (const [name, bone] of spec.copies) add(name, root, BONES[bone]!);
+   spec.joints.forEach((chain, c) => chain.forEach((name, r) => add(name, root, spec.rest[c]![r + 1]!)));
+   const sheet = SheetChains.create(root, spec, "f-")!;
+-  const turn = (name: string, angle: number): void => void (made.get(name)!.rotationQuaternion = Quaternion.RotationAxis(Vector3.Right(), angle));
++  const turn = (name: string, angle: number, out = 0): void => void (made.get(name)!.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), out).multiply(Quaternion.RotationAxis(Vector3.Right(), angle)));
+   return {
+     root,
+     sheet,
+-    pose: (left, right, kneeL = 0, kneeR = 0) => {
+-      turn("J_Bip_L_UpperLeg", left);
+-      turn("J_Bip_R_UpperLeg", right);
++    pose: (left, right, kneeL = 0, kneeR = 0, apart = 0) => {
++      turn("J_Bip_L_UpperLeg", left, apart / 2);
++      turn("J_Bip_R_UpperLeg", right, -apart / 2);
+       turn("J_Bip_L_LowerLeg", -kneeL);
+       turn("J_Bip_R_LowerLeg", -kneeR);
+     },
+diff --git a/packages/engine/test/sheet-hang.test.ts b/packages/engine/test/sheet-hang.test.ts
+index 487ab7e85..470e997f0 100644
+--- a/packages/engine/test/sheet-hang.test.ts
++++ b/packages/engine/test/sheet-hang.test.ts
+@@ -35,7 +35,7 @@ const corner = (line: readonly Vector3[]): number => {
+ const kneel = (f: SheetFigure, seconds: number): void =>
+   go(f, seconds * FPS, (i) => {
+     const on = Math.min(1, i / 20);
+-    f.pose(1.45 * on, 0.1 * on, 1.4 * on, 1.6 * on);
++    f.pose(1.45 * on, 0.1 * on, 1.4 * on, 1.6 * on, 0.5 * on);
+   });
+ const [RIGHT, MIDDLE, LEFT] = [3, 7, 11];
+ 
+@@ -65,22 +65,13 @@ describe("a sheet on chains", () => {
+     }
+   });
+ 
+-  it("is not let go sideways on a step or in a seat, only on one raised thigh (G-2105, G-2107)", () => {
+-    /** Where the ends of the hem are sideways (m) three seconds after the thighs were raised so. */
+-    const ends = (left: number, right: number): [number, number] => {
+-      const f = sheetFigure();
+-      f.pose(left, right, left, right);
+-      go(f, 3 * FPS);
+-      const p = f.points();
+-      return [p[RIGHT]!.x, p[LEFT]!.x];
+-    };
+-    const wide = (left: number, right: number): number => ends(left, right)[0] - ends(left, right)[1];
+-    // Let go with the square of the way between the thighs, the sheet showed the trousers in two pictures of a turn: on this step it was 228 mm wide.
+-    expect(wide(1, 0)).toBeGreaterThan(0.23);
+-    expect(wide(0, 1)).toBeGreaterThan(0.23);
+-    // A seat carries both sides of the sheet: let go there too, it slid off one thigh into a strip of 46 mm.
+-    const [right, left] = ends(1.5, 1.5);
+-    expect(right - left).toBeGreaterThan(0.2);
++  it("is carried by both thighs in a seat, as broad as it hung", () => {
++    const f = sheetFigure();
++    f.pose(1.5, 1.5, 1.5, 1.5);
++    go(f, 3 * FPS);
++    const [right, left] = [f.points()[RIGHT]!.x, f.points()[LEFT]!.x];
++    // Drawn sideways as on a knee it slid off one thigh into a strip of 46 mm.
++    expect(right - left).toBeGreaterThan(0.25);
+     expect(Math.abs(right + left)).toBeLessThan(0.02);
+   });
  
 diff --git a/packages/engine/test/sheet-parts.test.ts b/packages/engine/test/sheet-parts.test.ts
 index 7e71ce782..95030d639 100644
@@ -493,3 +850,63 @@ index 7e71ce782..95030d639 100644
        return width() - was;
      };
      const share = wider(1 / 600) / wider(1 / 60);
+diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
+index 181e9550a..f6e37c122 100644
+--- a/tools/blender/garments/chains.py
++++ b/tools/blender/garments/chains.py
+@@ -19,7 +19,9 @@ BELLY = .06, .09  # metres: half the way between the thighs, and how round the f
+ EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
+ FLAT = .4  # of its thickness the hem turned in keeps in the row the sheet folds up from
+ SEAT = drape.STEPS[12]  # he sits
+-STANDS, BENT = 90, 75  # per cent of a leg's cloth that is no further out than its radius: a sheet over a raised thigh lay 5 to 9 cm above it with the standing one
++STANDS, BENT = 90, (50, 75)  # per cent of a leg's cloth that is no further out than its radius, standing, and of a thigh and a shin when bent
++SUNK = (.65, .33), (0, 0)  # of a thigh's and a shin's radius standing, at the upper and the lower end: how far behind its bone the middle of a bent leg lies. A raised thigh is
++# broad and flat, 5 cm over its bone and 8 beside it: about the bone the sheet stood 3 to 5 cm over it like a roof, with a sharp horn at the belt
+ WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
+ AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
+ 
+@@ -85,23 +87,26 @@ def flat(sheet):
+ 
+ 
+ def belly(who):
+-    """[(bone, from, to, radii, the bone over it, radii when bent)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
++    """[(bone, the bone over it, cone, cone when bent)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
+     hip = who.s.at['UpperLeg'][1]
+     near = who.legs[(np.abs(who.legs[:, 0]) < BELLY[0]) & (np.abs(who.legs[:, 1] - hip) < BELLY[0] / 2)]
+     ends = [np.array([x, hip, near[:, 2].min() + BELLY[1]]) for x in (-BELLY[0], BELLY[0])]
+-    return [('J_Bip_C_Hips', *ends, [BELLY[1]] * 2, 'J_Bip_C_Hips', [BELLY[1]] * 2)]
++    return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BELLY[1]] * 2)] * 2)]
+ 
+ 
+ def leg_sizes(who, side):
+-    """[(bone, from, to, radii, the bone it hangs on, radii when bent)] of a thigh and a shin with the trousers on, in the file's own pose: as thick as they are
+-    at the front and at the side the sheet lies on, standing and in a seat (`SEAT`), where a thigh is up to 3 cm thinner over its bone."""
++    """[(bone, the bone it hangs on, cone, cone when bent)] of a thigh and a shin with the trousers on, a cone being (from, to, radii) in the file's own pose: as thick
++    as they are at the front and at the side the sheet lies on, standing and in a seat (`SEAT`)."""
+     turn, shift = drape.bones(who.s.at, who.names, SEAT)
+     lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
+     out, mark = [], 1 if side == 'L' else -1
+-    for bone, a, b, over in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips'), (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg')):
++    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], BENT[0]),
++                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], BENT[1])):
+         k = who.names.index(bone)
+         ends = [who.s.at[n] * [mark, 1, 1] for n in (a, b)]
+-        out.append((bone, *ends, thick(who.legs, who.legs_t, *ends, STANDS), over, thick((lap - shift[k]) @ turn[k], who.legs_t, *ends, BENT)))
++        stands = thick(who.legs, who.legs_t, *ends, STANDS)
++        low = [end + [0, 0, share * r] for end, share, r in zip(ends, sunk, stands)]
++        out.append((bone, over, (*ends, stands), (*low, thick((lap - shift[k]) @ turn[k], who.legs_t, *low, most))))
+     return out
+ 
+ 
+@@ -174,8 +179,9 @@ def hung(who, sewn, places, material):
+         weights[id(e)] = own, two
+     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
+     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
+-    legs = [{'bone': bone, 'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r), 'over': over, 'bent': rounded(bent)}
+-            for bone, a, b, r, over, bent in sizes]
++    def cone(bone, a, b, r):
++        return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
++    legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in sizes]
+     cloth = drape.sukno(material)
+     entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
+              'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie']), 'fold': rounded(min(cloth.stiff, .8))}
