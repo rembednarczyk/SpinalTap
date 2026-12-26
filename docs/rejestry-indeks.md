@@ -5,12 +5,10 @@ Na starcie sesji czytaj tylko sekcję „Teraz”; pełne wpisy grepem po ID w `
 
 ## Teraz
 
-Glitche w naprawie i w PR (12):
+Glitche w naprawie i w PR (10):
 - G-1399 · S4 · w naprawie · Rendering / NPR (engine) · Rekwizyt noszenia (skrzynia, torba) liczony z nadgarstków rigu, możliwa szczeli…
 - G-1450 · S3 · w naprawie · Infra / Build (tools) · Zbieg jezdni 3 Maja w Niecałej: pasy przeciwnych kierunków bliżej niż szerokość…
 - G-1807 · S3 · w naprawie · sim · Para jednokierunkowa Bernardyńskiej sklejona w zawracającą pętlę
-- G-2086 · S3 · w PR · Rendering / NPR · Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powi…
-- G-2089 · S3 · w PR · Rendering / NPR · Okna nadbudów 2077 są płaskie obok okien fasad z głębią
 - G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
 - G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
 - G-2094 · S4 · w naprawie · Rendering / NPR · W dalekim tłumie telefon, picie i zamiatanie prowadzą rękę w ciało
@@ -111,7 +109,7 @@ Decyzje z 7 dni do 20.12 (76):
 - 16.12 · Tablice mapy E5, Dolina Czechówki (16.12)
 - 16.12 · Decyzje o otwartych ADR-ach (16.12)
 
-## Glitche (948: ID · ważność · status · pakiet · tytuł)
+## Glitche (947: ID · ważność · status · pakiet · tytuł)
 
 - G-982 · S4 · później · tools/osm-import (streets) · Zygzak krawężnika na narożnikach skrzyżowań ulic z osią przesuniętą przez BDOT1…
 - G-981 · S3 · zgłoszone · packages/sim/src/systems/ai · Przechodzień z trasy tłumu przy ukośnej fasadzie nadal przerzuca stronę skrętu…
@@ -1039,9 +1037,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2083 · S4 · potwierdzone · Rendering / NPR · Klęk mężczyzny i Seki droższy o 6-8% po paczce butów
 - G-2084 · S2 · potwierdzone · engine (mapcity/landmarks), sim (conten… · Brama Krakowska za niska o 27% i z przejazdem obok osi łuku
 - G-2085 · S4 · potwierdzone · AI / NPC · Wróg bez warty zostaje obrócony tam, gdzie ostatnio patrzył, po tropie dalej od…
-- G-2086 · S3 · w PR · Rendering / NPR · Przerzedzone kurtyny neonów przed nadbudowami wyglądają jak luźne kreski w powi…
 - G-2087 · S4 · częściowo · Rendering / NPR · Drobne wady nadbudów 2077 przy klinice po drugiej ocenie
-- G-2089 · S3 · w PR · Rendering / NPR · Okna nadbudów 2077 są płaskie obok okien fasad z głębią
 - G-2091 · S4 · zgłoszone · Rendering / NPR · Światło reflektora drona zostaje w scenie po ukryciu dronów
 - G-2092 · S3 · w naprawie · Rendering / NPR · Ręce w ogłuszeniu po ciosie wchodzą w tułów zamiast odlatywać
 - G-2093 · S4 · w naprawie · Rendering / NPR · W skoku ręce idą do środka zamiast na boki
@@ -1060,6 +1056,7 @@ Decyzje z 7 dni do 20.12 (76):
 - G-2106 · S3 · potwierdzone · tools/blender/garments, engine · Dolny brzeg fartucha na łańcuszkach jest ząbkowany, w biegu robi ostry szpic
 - G-2107 · S4 · potwierdzone · tools/blender/garments, engine · W zwrocie w miejscu spod fartucha na łańcuszkach wystaje skrawek spodni
 - G-2108 · S4 · potwierdzone · engine · Pręty kurtyn neonów wiszą w bryle budynku
+- G-2109 · S4 · zgłoszone · Rendering / NPR · Oranżeria i opaski nadbudów: drobiazgi po przyjęciu P3b-2
 - G-132 · S3 · zgłoszone · e2e (QA), możliwa przyczyna w app (sync… · Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 
 ## Backlog „Następne”
