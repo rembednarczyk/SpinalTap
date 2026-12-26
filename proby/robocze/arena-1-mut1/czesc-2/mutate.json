@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2556f3e0f946dedbec765c5c371af67758d1c589",
+ "baseline": {
+  "files": 3,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "sync bez chunków zostawionych",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) with the chunks left behind and a crash into a parked car: AssertionError: expected { at: 175, …(2) } to deeply equal { Object (at, call, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "88abb26bace20f17"
+  },
+  {
+   "name": "gra bez pory dnia",
+   "file": "packages/app/src/controllers/hud-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: -1, call: undefined, …(1) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "d336b5ff7eb69a3e"
+  },
+  {
+   "name": "stopnie światła ×3",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn, minute by minute: AssertionError: expected { at: 17, …(2) } to deeply equal { at: -1, call: undefined, length: 17 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "156e87cecac345ed"
+  },
+  {
+   "name": "zbliżenia aut mimo ?city=off",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with ?city=off: no file of the city, the textures as ever: AssertionError: expected { Object (cityKit, cityProps, ...) } to strictly equal { Object (cityKit, cityProps, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "5e82b81eeba27c98"
+  },
+  {
+   "name": "podgląd na kaflach startu",
+   "file": "packages/app/src/boot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/boot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot.test.ts > the pages of the boot (ADR-0144) /?lublin-preview opens the preview's chunk alone, over its own tiles: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "fc1d74e5aba31d01"
+  }
+ ],
+ "stopped": null
+}

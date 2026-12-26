@@ -1,5 +1,4 @@
-- feat/arena-1: 2556f3e0f946dedbec765c5c371af67758d1c589, worktree arena, odtworzenie: git fetch <plik> feat/arena-1:feat/arena-1
+- feat/arena-1: cc01ba2544f6da75af2f682e2659f2dc9844bf2a, worktree arena, odtworzenie: git fetch <plik> feat/arena-1:feat/arena-1
 - feat/adr0143-p1d-farba: 0ca3dbaceaa81de3e3f8279feabedec9a440a5de, worktree farba, odtworzenie: git fetch <plik> feat/adr0143-p1d-farba:feat/adr0143-p1d-farba
 - feat/adr0132-e3f-fartuch: 776e4dfa97c2096dd68a0979ec2d0628ab5d7339, worktree gen-fartuch, odtworzenie: git fetch <plik> feat/adr0132-e3f-fartuch:feat/adr0132-e3f-fartuch
-- feat/adr0143-p3b3-lampiony: a15bbef46acb21b33be29e6366d505818a1ba8ba, worktree lampiony, odtworzenie: git fetch <plik> feat/adr0143-p3b3-lampiony:feat/adr0143-p3b3-lampiony
-- fix/rece-w-ciele: e6cf0b5ca9059f1400eaadfdccce60b0a659da38, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele
+- fix/rece-w-ciele: 35ffcd2fbb46fdcf668d5e2b139b2a1d0ba097e5, worktree rece, odtworzenie: git fetch <plik> fix/rece-w-ciele:fix/rece-w-ciele

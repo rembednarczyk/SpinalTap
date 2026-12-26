@@ -1,2 +1,1 @@
-2103|/home/user/SpinalTap/.claude/worktrees/lampiony|/tmp/claude-0/s/999399459739/scratchpad/pr-p3b3.md
 2104|/home/user/SpinalTap/.claude/worktrees/gen-fartuch|/tmp/claude-0/s/999399459739/scratchpad/pr-0132-e3f-3.md

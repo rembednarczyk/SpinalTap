@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "2556f3e0f946dedbec765c5c371af67758d1c589",
+ "baseline": {
+  "files": 3,
+  "tests": 15,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "sync bez alfy",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 35, …(2) } to deeply equal { at: -1, call: undefined, length: 57 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "ee14b184b4d87093"
+  },
+  {
+   "name": "sync bez uszkodzeń zaparkowanych",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) with the chunks left behind and a crash into a parked car: AssertionError: expected { at: +0, …(2) } to deeply equal { at: -1, call: undefined, length: 5 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "a8dd0e015cb196b5"
+  },
+  {
+   "name": "stopnie światła ×0,5",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn, minute by minute: AssertionError: expected { at: -1, call: undefined, length: 17 } to deeply equal { at: -1, call: undefined, length: 18 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "b814f41487de1570"
+  },
+  {
+   "name": "elementy miasta mimo ?city=off",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with ?city=off: no file of the city, the textures as ever: AssertionError: expected { cityKit: null, …(4) } to strictly equal { Object (cityKit, cityProps, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "9f6dcffb3e0a892c"
+  },
+  {
+   "name": "gra rysuje całe miasto",
+   "file": "packages/app/src/boot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/boot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot.test.ts > the page's boot when the map's tiles fail (G-1277) a request that fails once: the boot asks again after its wait and the game starts, no blank page: AssertionError: expected [ 2, false, null ] to deeply equal [ 2, true, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "877071b358e0d1bc"
+  }
+ ],
+ "stopped": null
+}
