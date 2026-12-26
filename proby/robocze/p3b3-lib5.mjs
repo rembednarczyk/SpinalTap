@@ -24,8 +24,8 @@ const A={N:anchors('N'),S:anchors('S')};console.log('zaczepów',A.N.length,A.S.l
 export const lanterns=(c)=>{const out=[];const n=200;let s=.8,p=pt(c,0);let len=0;for(let i=1;i<=n;i++)len+=Math.hypot(...sub(pt(c,i/n),pt(c,(i-1)/n)));let at=0;for(let i=1;i<=n;i++){const q=pt(c,i/n),d=Math.hypot(...sub(q,p));while(s<at+d){if(s<=len-.6){const k=(s-at)/d;out.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k-.27,p[2]+(q[2]-p[2])*k])}s+=1.55}at+=d;p=q}return out};
 const placed=[];
 const ok=(c)=>{const n=Math.ceil(c.len/.12);const pts=[];for(let i=0;i<=n;i++)pts.push(pt(c,i/n));
- for(const p of pts){const g=ground(p[0],p[2]);if(p[1]-g<3.5+(c.k?.43:.05)+.03)return 'grunt'}
- c.l=c.k?lanterns(c):[];
+ for(const p of pts){const g=ground(p[0],p[2]);if(p[1]-g<3.5+(c.k!==null?.43:.05)+.03)return 'grunt'}
+ c.l=c.k!==null?lanterns(c):[];
  for(const q of placed){for(const l of c.l){for(const m of q.l)if(Math.hypot(...sub(l,m))<.5)return 'lampion';}
   for(const l of c.l)for(const p of q.pts)if(Math.hypot(...sub(l,p))<.34)return 'kabel';for(const l of q.l)for(const p of pts)if(Math.hypot(...sub(l,p))<.34)return 'kabel';
   for(let i=4;i<pts.length-4;i++)for(const p of q.pts)if(Math.hypot(...sub(pts[i],p))<.12)return 'styk'}
@@ -37,10 +37,10 @@ const RAYS=[];const axis=[[247,-67],[266,-72],[278,-75.5],[322,-83.5],[378,-96.5
 const ray=(e,p,w,g)=>{const dx=p[0]-e[0],dy=p[1]-e[1],dz=p[2]-e[2],l2=dx*dx+dz*dz;RAYS.push({e,dx,dy,dz,l2,l:Math.sqrt(l2),w,g})};let gi=0;
 for(const h of D.sup){const n=h.p.length/3;const st=Math.max(1,Math.floor(n/700));const v=[];for(let i=0;i<n;i+=st)v.push([h.p[i*3],h.p[i*3+1],h.p[i*3+2]]);const cx=v.reduce((s,p)=>s+p[0],0)/v.length;for(const d of [-50,-20,20,50]){const x=cx+d,z=zAt(x);for(const p of v)ray([x,ground(x,z)+1.6,z],p,1/v.length/36,gi);gi++}}
 for(const [x,z,y] of [[378,-96.5,9.8],[391,-98,9.6],[404,-98.6,9.4]])for(let t=-8;t<=8;t+=.8)for(const f of [.15,.5,.85]){const q=Math.abs(t)/9;ray([340.2,.7,-92.9],[x,y+ground(x,z)-.4*(1-q*q)-(1+3.4*q**1.7)*f,z+t],1/63/20,gi)}
-const seen=(c,cover)=>{let w=0;const pts=Array.from({length:25},(_,i)=>pt(c,i/24));for(let ri=0;ri<RAYS.length;ri++){const r=RAYS[ri];if(cover&&cover[ri]===1)continue;const sd=q=>r.dx*(q[2]-r.e[2])-r.dz*(q[0]-r.e[0]);const s0=sd(c.a),s1=sd(c.b);let hitn=false;
+const seen=(c,cover)=>{let w=0;const pts=Array.from({length:25},(_,i)=>pt(c,i/24));const st=cover?1:7;for(let ri=0;ri<RAYS.length;ri+=st){const r=RAYS[ri];const sd=q=>r.dx*(q[2]-r.e[2])-r.dz*(q[0]-r.e[0]);const s0=sd(c.a),s1=sd(c.b);let hitn=false;
  if(s0*s1<0){const k=s0/(s0-s1),q=pt(c,k),t=((q[0]-r.e[0])*r.dx+(q[2]-r.e[2])*r.dz)/r.l2;if(t>0&&t<1){const y=r.e[1]+r.dy*t-q[1];if(Math.abs(y)<.025)hitn=true;}}
  if(!hitn)for(const m of c.l){const t=((m[0]-r.e[0])*r.dx+(m[2]-r.e[2])*r.dz)/r.l2;if(t<=0||t>=1)continue;if(Math.abs(r.e[1]+r.dy*t-m[1])<.17&&Math.abs((m[0]-r.e[0])*r.dz-(m[2]-r.e[2])*r.dx)/r.l<.14){hitn=true;break}}
- if(hitn){w+=r.w;if(cover==='mark')r.c=(r.c??0)+1}}return w*100};
+ if(hitn){w+=r.w;if(cover==='mark')r.c=(r.c??0)+1}}return w*100*st};
 const cov=(cs)=>{const g=new Map();const mark=new Set();for(const c of cs)for(let ri=0;ri<RAYS.length;ri++){}for(const r of RAYS)r.c=0;for(const c of cs)seen(c,'mark');let tot=0,rods=0;for(const r of RAYS)if(r.c){g.set(r.g,(g.get(r.g)??0)+r.w*36*100);if(r.g<36)tot+=r.w*100;else rods+=r.w*2000}return {tot,rods,g}};
 const today=D.today.filter(c=>c.on).map(c=>{const q={a:[c.a.x,c.a.y,c.a.z],b:[c.b.x,c.b.y,c.b.z],sag:c.sag,l:[]};if(c.lanterns){const n=Math.max(3,Math.floor(c.w/1.6));for(let i=1;i<n;i++){const p=pt(q,i/n);q.l.push([p[0],p[1]-.2,p[2]])}}return q});
 const T0=cov(today);console.log('dziś',T0.tot.toFixed(2),'pręty',T0.rods.toFixed(1));

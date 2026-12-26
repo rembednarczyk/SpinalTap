@@ -9,7 +9,7 @@ try { for (const q of qs.split(',')) {
   const t = await page.evaluate(async () => {
     const s = window.__seki, G = globalThis.__g, r = globalThis.__r, kl = () => new Promise((f) => requestAnimationFrame(() => f())), n = async (k) => { const od = s.frames(); while (s.frames() < od + k) await kl(); };
     await n(2); G.draws = 0; const f0 = s.frames(); await n(3); const draws = G.draws / (s.frames() - f0), k = { 0: [], 1: [], 2: [] };
-    for (let i = 0; i < 6; i++) for (const m of i % 2 ? [2, 1, 0] : [0, 1, 2]) { G.off = m; await n(1); const t0 = performance.now(), a = s.frames(); await n(1); k[m].push(Math.round((performance.now() - t0) / (s.frames() - a))); }
+    for (let i = 0; i < (w === 'main' ? 1 : 6); i++) for (const m of i % 2 ? [2, 1, 0] : [0, 1, 2]) { G.off = m; await n(1); const t0 = performance.now(), a = s.frames(); await n(1); k[m].push(Math.round((performance.now() - t0) / (s.frames() - a))); }
     G.off = 0; await n(1); G.time = true; G.times = []; await n(4); G.time = false;
     const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], T = r ? r.stage.engine.getLoadedTexturesCache() : [];
     return { q: r?.stage.options.quality, draws, calosc: k[0], bez: k[1], pedzel: k[2], med: [med(k[0]), med(k[1]), med(k[2])], farba: G.times.map(Math.round), pp: r?.rig.camera._postProcesses.filter(Boolean).map((p) => p.name + ':' + p.samples).join(' '), ekran: T.filter((t) => t.width === 1280 && t.height === 720).length, tekstur: T.length, mb: +(T.reduce((q, t) => q + (t.width || 0) * (t.height || 0) * 4 * (t.generateMipMaps || t.useMipMaps ? 1.333 : 1), 0) / 1e6).toFixed(1), pisz: T.filter((t) => t.label === 'wall-paint' || (t.width === 256 && t.height === 256 && t.type === 0)).length };

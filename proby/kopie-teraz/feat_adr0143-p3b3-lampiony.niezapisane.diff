@@ -1,0 +1,213 @@
+diff --git a/packages/engine/src/renderer/mapcity/lantern-lines.ts b/packages/engine/src/renderer/mapcity/lantern-lines.ts
+index b4ce48c0a..be92b299e 100644
+--- a/packages/engine/src/renderer/mapcity/lantern-lines.ts
++++ b/packages/engine/src/renderer/mapcity/lantern-lines.ts
+@@ -7,7 +7,8 @@ import type { Box2 } from "./polygon";
+ /**
+  * The fans of lantern cables down the deptak of the full look (ADR-0143 P3b-3, `?look=elewacje`), after the sketch of the
+  * look: from a stretch of the northern fronts three cables spread to the southern ones, four by the clinic's crossing,
+- * strung with lanterns of one colour each at even steps. They hang there instead of what chance hung (`quietSpans`).
++ * strung with lanterns of one colour each at even steps. They hang there instead of what chance hung (`quietSpans`). None is
++ * tied to the church of the Holy Spirit: the last fan hangs from a mast of 2077 that stands before it (`LANTERN_MAST`).
+  *
+  * A table and no draw: each place was searched once among the drawn fronts, clear of the windows, the signs, the balconies,
+  * the curtains' rods, the crowns of the trees and the screens, so that the superstructures over the street stay in sight;
+@@ -15,15 +16,20 @@ import type { Box2 } from "./polygon";
+  */
+ 
+ /** The lanterns' colours: amber, magenta, turquoise, vermilion and violet. */
+-export const LANTERN_COLORS = ["#ffa410", "#ff2470", "#00d8f4", "#ff3a26", "#a04cff"] as const;
++export const LANTERN_COLORS = ["#ffa410", "#ff2470", "#00d8f4", "#ff4a22", "#a04cff"] as const;
+ 
+ /** A lantern: its width and height, how far its middle hangs under the cable; along the cable from the wall to the first, from one to the next, and the least left before the other wall (m). */
+ export const LANTERN = { wide: 0.23, high: 0.31, hang: 0.27, first: 0.8, every: 1.55, last: 0.6 } as const;
+ /** How far a cable sags: this much, and this share of its length. */
+ export const LINE_SAG = { least: 0.35, share: 0.035 } as const;
+ 
+-/** A cable: its northern end and its southern one (world x, y, z), and the colour of its lanterns (null: a bare one). */
+-type Line = readonly [ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: number | null];
++/** A cable: its northern hook and its southern one on their walls (world x, y, z), the colour of its lanterns (null: a bare one), and which way either wall looks (degrees from +x to +z). */
++type Line = readonly [ax: number, ay: number, az: number, bx: number, by: number, bz: number, color: number | null, aFaces: number, bFaces: number];
++
++/** The mast before the church the last fan is tied to: its place, its foot and its top (world y), its thickness (m). */
++export const LANTERN_MAST = { x: 394.82, z: -89.86, foot: -0.1, top: 9.45, wide: 0.18 } as const;
++/** A hook: its plate on the wall, square, and its ear, whose end the cable is tied to, over the wall (m). */
++export const HOOK = { plate: 0.12, thick: 0.03, reach: 0.1, ear: 0.045 } as const;
+ 
+ /** Every fan by the place along the street it stands for in the sketch (world x). */
+ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: readonly Line[] }[] = [
+@@ -44,15 +50,26 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
+   { x: 402, cables: [[394.78, 8.28, -89.2, 394.81, 6.3, -107.53, 3], [394.78, 8.88, -89.2, 402.25, 6.8, -108.01, 1], [394.78, 6.88, -89.2, 407.5, 7.84, -108.08, 0]] },
+ ];
+ 
+-/** A cable of a fan, as every other over the streets (`SpanCable`). */
+-export const lineCable = ([ax, ay, az, bx, by, bz, color]: Line): SpanCable => ({
+-  a: { x: ax, y: ay, z: az }, b: { x: bx, y: by, z: bz },
+-  sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(bx - ax, by - ay, bz - az),
+-  lanterns: color === null ? null : LANTERN_COLORS[color]!,
+-});
++/** A cable's hook: where its plate lies on the wall, and which way that looks. */
++export interface LineHook {
++  readonly at: Vec;
++  readonly n: Vec;
++}
++const hookAt = (x: number, y: number, z: number, faces: number): LineHook => ({ at: { x, y, z }, n: { x: Math.cos((faces * Math.PI) / 180), y: 0, z: Math.sin((faces * Math.PI) / 180) } });
++const tip = ({ at, n }: LineHook): Vec => ({ x: at.x + n.x * HOOK.reach, y: at.y, z: at.z + n.z * HOOK.reach });
++
++/** A cable of a fan, as every other over the streets (`SpanCable`), from its one hook's ear to the other's. */
++export interface LineCable extends SpanCable {
++  readonly hooks: readonly [LineHook, LineHook];
++}
++export const lineCable = ([ax, ay, az, bx, by, bz, color, aFaces, bFaces]: Line): LineCable => {
++  const hooks = [hookAt(ax, ay, az, aFaces), hookAt(bx, by, bz, bFaces)] as const;
++  const [a, b] = [tip(hooks[0]), tip(hooks[1])];
++  return { a, b, sag: LINE_SAG.least + LINE_SAG.share * Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), lanterns: color === null ? null : LANTERN_COLORS[color]!, hooks };
++};
+ 
+ /** All of them, once. */
+-export const STREET_CABLES: readonly SpanCable[] = LANTERN_FANS.flatMap((f) => f.cables.map(lineCable));
++export const STREET_CABLES: readonly LineCable[] = LANTERN_FANS.flatMap((f) => f.cables.map(lineCable));
+ 
+ /** Steps a cable's length is measured in. */
+ const MEASURED = 60;
+@@ -76,7 +93,7 @@ export const streetLanterns = (): readonly { readonly at: Vec; readonly color: s
+   STREET_CABLES.flatMap((c) => lanternSpots(c).map((at) => ({ at, color: c.lanterns! })));
+ 
+ /** The fixed cables whose middle lies in a cell of the map city: that cell draws them. */
+-export const cablesIn = (b: Box2): SpanCable[] => STREET_CABLES.filter((c) => {
++export const cablesIn = (b: Box2): LineCable[] => STREET_CABLES.filter((c) => {
+   const [x, z] = [(c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2];
+   return x >= b.minX && x < b.maxX && z >= b.minZ && z < b.maxZ;
+ });
+diff --git a/packages/engine/src/renderer/mapcity/lantern-shader.ts b/packages/engine/src/renderer/mapcity/lantern-shader.ts
+index 23fd6ea97..34efd758e 100644
+--- a/packages/engine/src/renderer/mapcity/lantern-shader.ts
++++ b/packages/engine/src/renderer/mapcity/lantern-shader.ts
+@@ -4,8 +4,9 @@ import { LANTERN_SEED } from "./sign-plan";
+ /**
+  * How the sign shader draws a lantern's glass (`lantern.ts`, ADR-0143 P3b-3), as the sketch of the look has it: a heart
+  * pale and warm a little over its middle, its own colour towards its top and foot, and a frame round every pane where the
+- * dark body shows. From afar it is held as the curtains' rods are (`ROD_LOOK`): never under two pixels wide and as much
+- * dimmer as it is larger, its frame spread over the pixel it falls in, so nothing of it flashes as the eye moves.
++ * dark body shows, itself faintly of that colour. From afar it is one even light with no frame, over its cap and its edges
++ * too, and held as the curtains' rods are (`ROD_LOOK`): never under two pixels wide and as much dimmer as it is larger, so
++ * nothing of it flashes as the eye moves.
+  */
+ export const LANTERN_LOOK = {
+   /** The least pixels it is wide, a pixel's width a metre away as in `ROD_LOOK`. */
+@@ -14,20 +15,30 @@ export const LANTERN_LOOK = {
+   /** How far its glass stands before its body: this much, and this share of the distance (m). */
+   lift: [0.004, 0.0003],
+   /** The frame: from where to where across a pane it begins, of its width; the most a pixel spreads it. */
+-  frame: [0.06, 0.1],
++  frame: [0.045, 0.075],
+   spread: 0.3,
++  /** The frame's own light at night, of the lantern's colour. */
++  rim: 0.12,
++  /** From where to where (m) it goes over to one even light: how much larger than its body it is there, over its cap; how bright the light is, and how far to its heart's. */
++  afar: [18, 35],
++  cover: 1.15,
++  even: [0.75, 0.5],
+   /** Its light: the heart's share of cream and its strength, its colour's at the top and the foot. */
+   cream: [1, 0.949, 0.863],
+   white: 0.38,
+   heart: 1.2,
+   edge: 0.5,
+-  /** By day the glass of a lamp that is out, of its light at night. */
+-  day: 0.35,
++  /** Vermilion, the one colour with little green and less blue, would go coral in cream: this share of the cream, and its own edge. */
++  ember: { green: 0.4, blue: 0.2, white: 0.5, edge: 0.72 },
++  /** By day the glass of a lamp that is out, of its light at night; how much brighter its middle is than its edge. */
++  day: 0.52,
++  noon: 0.15,
+ } as const;
+ 
+ const L = LANTERN_LOOK;
+ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
++const afar = (dist: string): string => `smoothstep(${f(L.afar[0])}, ${f(L.afar[1])}, ${dist})`;
+ const is = (seed: number): string => `uv2.x > ${f(seed - 0.5)} && uv2.x < ${f(seed + 0.5)}`;
+ 
+ /** In the vertex stage's branch of the tubes: `vPane` is a pixel's share of the lantern's width, 0 on any other sign, `vSwell` how many times its own size it is drawn. */
+@@ -44,19 +55,24 @@ export const LANTERN_VERTEX = /* glsl */ `if (${is(LANTERN_SEED.pane)} || ${is(L
+       } else {
+         // A pane: out from the lantern's middle, the foot straight down.
+         vec3 out3 = normal + (vec3(-normal.z, 0.0, normal.x) * at.x + vec3(0.0, 1.0, 0.0) * at.y) * (1.0 - abs(normal.y));
+-        vWorld += out3 * half3 * (vSwell - 1.0) + normal * (${f(L.lift[0])} + dist * ${f(L.lift[1])});
++        vWorld += out3 * half3 * (vSwell * mix(1.0, ${f(L.cover)}, ${afar("dist")}) - 1.0) + normal * (${f(L.lift[0])} + dist * ${f(L.lift[1])});
+       }
+     }`;
+ 
+ /** Its colour and how much of it there is at a point of a pane; `px` a pixel's share of the pane, `lamp` 1 at night and 0 by day. */
+ export const LANTERN_GLSL = /* glsl */ `
+ vec4 lanternGlass(vec3 hue, vec2 uv, float px, float lamp) {
++  float far = ${afar(`px * ${f(LANTERN.wide / L.pixel)}`)};
++  float ember = step(hue.g, ${f(L.ember.green)}) * step(hue.b, ${f(L.ember.blue)});
+   float soft = min(px, ${f(L.spread)});
+   vec2 e = min(uv, 1.0 - uv);
+   float glass = smoothstep(${f(L.frame[0])} - soft, ${f(L.frame[1])} + soft, min(e.x, e.y));
++  glass = mix(glass, ${f(L.even[0])}, far);
+   float belt = 0.5 + 0.5 * (1.0 - smoothstep(0.1, 1.0, abs(uv.y * 2.0 - 1.0)));
+-  float heart = belt * belt * (1.0 - 0.4 * smoothstep(0.1, 0.5, length(uv - vec2(0.5, 0.42)))) * lamp;
+-  vec3 lit = mix(hue * ${f(L.edge)}, mix(hue, ${vec3(L.cream)}, ${f(L.white)}) * ${f(L.heart)}, heart);
+-  return vec4(lit, glass * mix(${f(L.day)}, 1.0, lamp));
++  float heart = belt * belt * (1.0 - 0.4 * smoothstep(0.1, 0.5, length(uv - vec2(0.5, 0.42))));
++  heart = mix(heart, ${f(L.even[1])}, far);
++  vec3 own = hue * mix(${f(L.edge)}, ${f(L.ember.edge)}, ember) * (1.0 + ${f(L.noon)} * heart * (1.0 - lamp));
++  vec3 lit = mix(own, mix(hue, ${vec3(L.cream)}, ${f(L.white)} * mix(1.0, ${f(L.ember.white)}, ember)) * ${f(L.heart)}, heart * lamp);
++  return vec4(mix(hue * ${f(L.rim)} * lamp, lit, glass), mix(${f(L.day)}, 1.0, lamp));
+ }
+ `;
+diff --git a/packages/engine/src/renderer/mapcity/street-lanterns.ts b/packages/engine/src/renderer/mapcity/street-lanterns.ts
+index 47cdd67ce..86313dc17 100644
+--- a/packages/engine/src/renderer/mapcity/street-lanterns.ts
++++ b/packages/engine/src/renderer/mapcity/street-lanterns.ts
+@@ -1,13 +1,14 @@
+ import { type MeshSink, type Vec, hexColor } from "../mesh-sink";
+ import { type CanyonGround, type Span, type SpanCable, cable, spanCables, spanLanterns } from "./canyon-plan";
+-import { LANTERN, cablesIn, lanternSpots } from "./lantern-lines";
++import { HOOK, LANTERN, LANTERN_MAST, type LineHook, cablesIn, lanternSpots } from "./lantern-lines";
+ import { lanternBody, lanternGlass } from "./lantern";
+ import type { Box2 } from "./polygon";
+ 
+ /**
+  * The lanterns of the full look in a cell of the map city (ADR-0143 P3b-3): the fixed fans down the deptak whose middle it
+  * holds, and those strung on what chance hung over its other streets, at their places of today. Bodies and cables go into
+- * its near mesh, the glass into its sign mesh: no draw call more. A phone draws the fans' cables and glass alone.
++ * its near mesh, with the cables' hooks and the mast before the church, the glass into its sign mesh: no draw call more. A
++ * phone draws the fans' cables, that mast and the glass alone.
+  */
+ 
+ /** A fixed cable's thickness (m) and its pieces, on a computer and on a phone. */
+@@ -30,10 +31,30 @@ const hungIn = (spans: readonly Span[], b: Box2, lite: boolean, ground: CanyonGr
+   ...spans.flatMap((s) => spanCables(s, lite, ground).flatMap((c) => spanLanterns(s, c, SHORT).map((at) => ({ at, color: c.lanterns!, hang: SHORT })))),
+ ];
+ 
+-/** The fans' cables and the lanterns' bodies, into the near mesh. */
++/** What a cable is tied to: a plate flat on the wall and an ear standing out of it, in the cable's colour. */
++const drawHook = (sink: MeshSink, { at, n }: LineHook): void => {
++  const rotY = -Math.atan2(n.z, n.x);
++  const out = (d: number): Vec => ({ x: at.x + n.x * d, y: at.y, z: at.z + n.z * d });
++  sink.box(out(HOOK.thick / 2), HOOK.thick, HOOK.plate, HOOK.plate, DARK, { rotY });
++  sink.box(out((HOOK.thick + HOOK.reach) / 2), HOOK.reach - HOOK.thick, HOOK.ear * 1.6, HOOK.ear, DARK, { rotY });
++};
++
++/** The mast's shoe and its collar over it: how much wider than the mast and how high (m). */
++const SHOE = [[2.6, 0.14], [1.6, 1.1]] as const;
++/** The mast before the church, square to it (the way the hooks on it look). */
++const drawMast = (sink: MeshSink): void => {
++  const { x, z, foot, top, wide } = LANTERN_MAST;
++  sink.box({ x, y: (foot + top) / 2, z }, wide, top - foot, wide, DARK);
++  for (const [times, high] of SHOE) sink.box({ x, y: foot + high / 2, z }, wide * times, high, wide * times, DARK);
++};
++
++/** The fans' cables with their hooks and the lanterns' bodies, into the near mesh; a phone draws no hooks. */
+ export const planLanternBodies = (sink: MeshSink, spans: readonly Span[], b: Box2, lite: boolean, ground: CanyonGround): void => {
+   for (const c of cablesIn(b)) cable(sink, c.a, c.b, c.sag, DARK, THICK, lite ? PIECES.lite : PIECES.full);
++  const { x, z } = LANTERN_MAST;
++  if (x >= b.minX && x < b.maxX && z >= b.minZ && z < b.maxZ) drawMast(sink);
+   if (lite) return;
++  for (const c of cablesIn(b)) for (const h of c.hooks) drawHook(sink, h);
+   for (const { at, color, hang } of hungIn(spans, b, lite, ground)) lanternBody(sink, at, color, hang);
+ };
+ 

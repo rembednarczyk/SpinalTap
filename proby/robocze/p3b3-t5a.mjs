@@ -7,15 +7,17 @@ go('346/2',4,sel(A.N,355.1,6.2,.9,5.5,7.1).filter(e=>e.q.x-S5['346/0'].a[0]<3.1)
 {const c=S5['333/2'];go('333/2',2,fix(c.a,c.na),sel(A.S,343.31,6.03,1.8,5.3,8.5,1).filter(e=>e.q.x>S5['333/1'].b[0]+3.02),{lam:10,extra:c=>cnt('mega',c)?null:0});}
 // the sky over the crown, left of the clinic
 const sky=c=>-2*cnt('zdobienia',c,q=>q[1]<290&&q[0]<500);
-const up=(x,rx=1.6)=>sel(A.N,x,8.9,rx,8.2,9.3,1), sth=(x,rx=2)=>sel(A.S,x,8.8,rx,7.9,9.6,1);
-go('313/0',1,up(312.8),sth(311.5),{lam:12,extra:sky});
-go('313/1',4,up(312.8),sth(317).filter(e=>e.q.x>S5['313/0'].b[0]+3.02),{lam:12,extra:sky});
-go('313/2',3,up(312.8),sth(323).filter(e=>e.q.x>S5['313/1'].b[0]+3.02),{lam:12,extra:sky});
-go('304/0',4,up(304.3),sth(298,3),{lam:12});
-go('304/1',2,up(304.3),sth(304.3).filter(e=>e.q.x>S5['304/0'].b[0]+3.02),{lam:12});
-go('304/2',1,up(304.3),sth(309).filter(e=>e.q.x>S5['304/1'].b[0]+3.02),{lam:12});
-go('313/3',null,sel(A.N,312.8,8,1.6,6.5,9.3,.3),sel(A.S,308,8,3,6.5,9.3,.3),{lam:12});
-go('304/3',null,sel(A.N,304.3,8,1.6,6.5,9.3,.3),sel(A.S,314,8,3,6.5,9.3,.3),{lam:12});
+const up=(x,rx=2.2)=>sel(A.N,x,8.8,rx,7.7,9.3,1), sth=(x,rx=2)=>sel(A.S,x,8.8,rx,7.9,9.6,1);
+const near=(id,L)=>L.filter(e=>Math.abs(e.q.x-S5[id].a[0])<3.1);
+const past=(id,L)=>L.filter(e=>e.q.x>S5[id].b[0]+3.02);
+go('313/2',3,up(313.6),sth(324.6,1.2),{lam:8,extra:sky});
+go('313/1',4,near('313/2',up(313.6)),sth(318.6,2.4).filter(e=>e.q.x<S5['313/2'].b[0]-3.02),{lam:8,extra:sky});
+go('313/0',1,near('313/2',near('313/1',up(312.8))),sth(312.5,2.4).filter(e=>e.q.x<S5['313/1'].b[0]-3.02),{lam:8,extra:sky});
+go('304/2',1,up(305),sth(314.5,2),{lam:8,extra:sky});
+go('304/1',2,near('304/2',up(305)),sth(308.5,2.5).filter(e=>e.q.x<S5['304/2'].b[0]-3.02),{lam:8,extra:sky});
+go('304/0',4,near('304/2',near('304/1',up(304.3))),sth(302,3).filter(e=>e.q.x<S5['304/1'].b[0]-3.02),{lam:8,extra:sky});
+go('313/3',null,sel(A.N,312.8,7.6,1.6,5.8,9.3,.3).filter(e=>Math.abs(e.q.x-S5['313/2'].a[0])<3.1&&Math.abs(e.q.x-S5['313/1'].a[0])<3.1&&Math.abs(e.q.x-S5['313/0'].a[0])<3.1),sel(A.S,306.5,8,3,6.5,9.3,.3),{lam:8});
+go('304/3',null,sel(A.N,304.3,7.6,1.6,5.8,9.3,.3).filter(e=>Math.abs(e.q.x-S5['304/2'].a[0])<3.1&&Math.abs(e.q.x-S5['304/1'].a[0])<3.1&&Math.abs(e.q.x-S5['304/0'].a[0])<3.1),sel(A.S,297,8,3,6.5,9.3,.3),{lam:8});
 // the house beside the church
 go('369/0',0,sel(A.N,362.1,6.6,2.6,5.5,7),sel(A.S,368.3,8.2,1.8,6.5,9.4,.7),{lam:10});
 go('369/1',3,sel(A.N,362.1,6.3,2.6,5.5,7).filter(e=>Math.abs(e.q.x-S5['369/0'].a[0])<3.1),sel(A.S,372,7.7,2.2,6.2,9.4,.7).filter(e=>e.q.x>S5['369/0'].b[0]+3.02),{lam:10});
