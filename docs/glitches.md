@@ -6041,6 +6041,7 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Pakiet właściciela: Rendering / NPR
 - Ocena G-2011 (25.12): skacze też nadgarstek: 0,47-0,56 m w jednej klatce przy ruszeniu do sprintu i 0,38-0,44 m przy zatrzymaniu z biegu, tak samo na main.
 - Arena, sytuacja stop (26.12): 0,05 s po puszczeniu gałki Seki stoi już prosto, bez kroku hamującego. Trzecia kontrola paczki rąk: przy zwolnieniu ze sprintu do biegu nadgarstek przeskakuje o 461 mm u Seki i 524 u Tetsu w jednej klatce, na main 443 i 511.
+- Puszczenie sprintu: łokieć prostuje się w jednej klatce z 60 do 17 stopni i wraca przez ok. 7 klatek, a w tej samej klatce prostuje się cały tułów (gaitOf w character-animation.ts: run spada od razu, jog rośnie 3/s). Próbna łatka kontroli trzyma łokieć powyżej 60 stopni, ale zwiększa skok nadgarstka z 366 do 415 mm.
 
 ### G-2071 Cios postaci na pięści przenosi pięść o 16 cm, a kopnięcie stopę o 23 cm w jednej klatce
 - Ważność: S4 · Zasięg: NPC walczący na pięści
@@ -6277,6 +6278,12 @@ Proces: [ADR-0054](adr/0054-proces-glitchy.md). Skala, priorytety i szablon: umi
 - Status: potwierdzone
 - Pakiet właściciela: Rendering / NPR
 - Zasięgi w symulacji (packages/core/src/items/catalog.ts): pięści 1,5 m, pałka 2,2 m, liczone od środka atakującego do brzegu ciała celu, więc cios trafia dalej, niż sięga ramię z klipu.
+
+### G-2117 Przedramię Hiny i Nao w biegu oraz ręce rannej Hany idącej bokiem wchodzą w ubranie
+- Ważność: S4 · Zasięg: Hina i Nao (dzieci) w biegu, najwięcej przy 4,2 m/s i w biegu tyłem; Hana ranna w kroku w lewo
+- Opis: Trzecia kontrola paczki rąk (26.12), pomiar na wierzchołkach: Hina i Nao przedramię 5-11 mm w ubraniu (main 0-1); Hana lewa dłoń 12 mm i prawe przedramię 16 mm w spódnicy (main dłoń 45, przedramię 10). Test autora przy 3,5 m/s tego nie zgłasza. Miejsce: packages/engine/src/renderer/arm-clear.ts i arm-room.ts.
+- Status: potwierdzone
+- Pakiet właściciela: Rendering / NPR
 
 ### G-132 Smoke „quicksave/quickload” flaky pod obciążeniem (także na main)
 - Status: zgłoszone (weryfikator ADR-0057, 1.11)
