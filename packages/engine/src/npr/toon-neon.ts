@@ -32,6 +32,16 @@ export class ToonNeon {
     m.setVector4("neonAt", this.at);
   }
 
+  /** A building came or went over a box. */
+  touch(b: { readonly minX: number; readonly minZ: number; readonly maxX: number; readonly maxZ: number }): void {
+    this.field?.touch(b.minX, b.minZ, b.maxX, b.maxZ);
+  }
+
+  /** Blocks of the light still to be written: the player does not wait for them. */
+  get waiting(): number {
+    return this.field?.pending ?? 0;
+  }
+
   /** Follows the eye over a street this high and writes for `slice` ms (Infinity: all of it, and the light is up at once). */
   update(dt: number, eye: { readonly x: number; readonly z: number }, street: number, slice: number, now: () => number): void {
     const { field, at } = this;

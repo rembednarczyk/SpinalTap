@@ -181,12 +181,14 @@ describe("the city's lights in the air", () => {
     const { city, field } = cityOf(NEONS, () => 0);
     city.stepped = true;
     city.spawn(1, house(20, 40, { shopfront: true }), { x: 0, y: 0, z: 0 });
+    field.give("sign", [lamp(30.5, -10.5)]);
     (city as unknown as { queue: { pending: number } }).queue.pending = 1;
     city.update(0.016, EYE, false);
-    expect(at(field, 30, 2, -1)).toBe(0);
-    expect(field.floor).toBe(-NEON_FIELD.under);
+    // Not even the light that is there already.
+    expect(at(field, 30, 4, -11)).toBe(0);
     city.flush();
     city.update(0.016, EYE, false);
+    expect(at(field, 30, 4, -11)).toBeGreaterThan(0.1);
     expect(at(field, 30, 2, -1)).toBeGreaterThan(0.1);
   });
 

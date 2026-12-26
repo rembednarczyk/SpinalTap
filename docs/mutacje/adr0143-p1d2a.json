@@ -2851,8 +2851,8 @@
   },
   {
    "nazwa": "domy nie zasłaniają",
-   "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
-   "tekst": "neon.solids = (...box) => entries.solidsIn(...box);",
+   "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
+   "tekst": "deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2862,7 +2862,7 @@
   {
    "nazwa": "nowy dom bez odświeżenia",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "if (view.kind === \"building\") this.neon.touch(bounds);",
+   "tekst": "if (view.kind === \"building\") this.deps.materials.neon.touch(bounds);",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2872,7 +2872,7 @@
   {
    "nazwa": "dom znika bez odświeżenia",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "if (b) this.neon.touch(b.bounds);",
+   "tekst": "if (b) this.deps.materials.neon.touch(b.bounds);",
    "zamiana": "",
    "oczekiwanie": "pada",
    "testy": [
@@ -2882,8 +2882,8 @@
   {
    "nazwa": "światło przed komórkami",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "if (this.queue.pending <= this.queue.later) this.neon",
-   "zamiana": "this.neon",
+   "tekst": "if (this.queue.pending <= this.queue.later) lightCity",
+   "zamiana": "lightCity",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/neon-wiring.test.ts"
@@ -2892,7 +2892,7 @@
   {
    "nazwa": "gracz czeka na światło",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": "this.queue.later - this.neon.waiting;",
+   "tekst": "this.queue.later - this.deps.materials.neon.waiting;",
    "zamiana": "this.queue.later;",
    "oczekiwanie": "pada",
    "testy": [
@@ -2902,7 +2902,7 @@
   {
    "nazwa": "miasto gotowe bez światła",
    "plik": "packages/engine/src/renderer/mapcity/map-city.ts",
-   "tekst": " + this.neon.waiting;",
+   "tekst": " + this.deps.materials.neon.waiting;",
    "zamiana": ";",
    "oczekiwanie": "pada",
    "testy": [
@@ -2912,7 +2912,7 @@
   {
    "nazwa": "siatka bez wysokości ulicy",
    "plik": "packages/engine/src/renderer/mapcity/city-neon.ts",
-   "tekst": "this.entries.heightAt(eye.x, eye.z) ?? 0, whole",
+   "tekst": "entries.heightAt(eye.x, eye.z) ?? 0, whole",
    "zamiana": "0, whole",
    "oczekiwanie": "pada",
    "testy": [

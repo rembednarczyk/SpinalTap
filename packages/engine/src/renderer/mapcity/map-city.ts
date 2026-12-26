@@ -7,7 +7,7 @@ import type { CityProps } from "../city-props";
 import { SPAN_MAX } from "./canyon-plan";
 import { CellBuilder } from "./cell-builder";
 import { CellQueue } from "./cell-queue";
-import { CityNeon } from "./city-neon";
+import { lightCity } from "./city-neon";
 import { SiteTexts, siteBoardSpots } from "./construction/site-signs";
 import { FaraHoloState, faraHoloSpot } from "./fara-holo-signs";
 import { type MapLod, forgetNear, streamCells } from "./cell-stream";
@@ -102,8 +102,6 @@ export class MapCity {
   private readonly furnitureBoxes = new Map<EntityId, Box2>();
   /** The cells due to build again, all at once or nearest first in a frame's slice (ADR-0115 commit 5). */
   private readonly queue: CellQueue;
-  /** The neons' light in the air round the eye (ADR-0143 P1d-2). */
-  private readonly neon: CityNeon;
   /**
    * The next update forgets the detail another camera had built (G-1599): the near meshes and the detail its camera
    * does not want, as the city built from scratch round it would have none (`forgetNear`, `StreetProps.forgetDetail`).
@@ -121,7 +119,7 @@ export class MapCity {
     this.lamps = new SceneLamps(deps.materials);
     this.lod = MAP_LOD[deps.quality];
     this.queue = new CellQueue({ cells: this.cells, builder: this.builder, names: this.names, now: deps.now ?? (() => performance.now()) });
-    this.neon = new CityNeon(deps.materials.neon, this.entries, deps.now);
+    deps.materials.neon.solids = (...box) => this.entries.solidsIn(...box);
     const terrain = deps.materials.get("mapTerrain");
     // Terrain gives way in depth to the surfaces laid on it, at any distance.
     terrain.zOffset = 2;
@@ -186,7 +184,7 @@ export class MapCity {
       this.entries.addGround(id, { surface: view.surface, ring, y: at.y, bounds, cell, ...(view.deck ? { deck: view.deck } : {}), ...(view.zebra ? { zebra: toRing(view.zebra, at) } : {}) });
       this.grid.cellOf(cell).grounds.add(id);
     }
-    if (view.kind === "building") this.neon.touch(bounds);
+    if (view.kind === "building") this.deps.materials.neon.touch(bounds);
     // Neighbours' firewalls and kerbs depend on this one, and the spans across the street (ADR-0051).
     this.grid.touch(grow(bounds, view.kind === "building" ? SPAN_MAX : 1));
   }
@@ -214,7 +212,7 @@ export class MapCity {
     if (!e) return;
     if (b) this.grid.touchUnder(b.ring, b.view);
     if (b) this.namesStale = true;
-    if (b) this.neon.touch(b.bounds);
+    if (b) this.deps.materials.neon.touch(b.bounds);
     this.entries.remove(id);
     const cell = this.cells.get(e.cell);
     cell?.buildings.delete(id);
@@ -321,7 +319,7 @@ export class MapCity {
     this.lamps.update(eye, keep === null, [focus.x, focus.z]);
     this.look.updateSkyline(dt, eye, frozen);
     // Not while cells its lights hang on are still to be built.
-    if (this.queue.pending <= this.queue.later) this.neon.update(dt, eye, this.stepped);
+    if (this.queue.pending <= this.queue.later) lightCity(this.deps.materials.neon, this.entries, dt, eye, this.stepped, this.deps.now);
     if (keep !== this.keep) {
       this.keep = keep;
       this.look.setSkylineShown(keep === null);
@@ -338,7 +336,7 @@ export class MapCity {
 
   /** Cells, near cells and street props still to build after the last update; none: the city is settled. */
   get waiting(): number {
-    return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.neon.waiting;
+    return this.queue.pending + this.waitingNear + (this.furniture.current?.waiting ?? 0) + this.deps.materials.neon.waiting;
   }
 
   /**
@@ -346,7 +344,7 @@ export class MapCity {
    * the cells the loading screen left beyond it for the game do not hold the start.
    */
   get waitingInReach(): number {
-    return this.waiting - this.queue.later - this.neon.waiting;
+    return this.waiting - this.queue.later - this.deps.materials.neon.waiting;
   }
 
   /** The facade props have loaded (ADR-0058): the near meshes are rebuilt with them. */

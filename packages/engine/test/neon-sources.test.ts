@@ -64,6 +64,8 @@ describe("a board's light", () => {
       // One drawn from near by alone lights as well.
       expect(of({ w: 1, h: 1, kind: kind + NEAR_ONLY.kind })).toEqual(of({ w: 1, h: 1, kind }));
     }
+    // And is told apart as the others are.
+    for (const kind of [K.mist, K.tube, K.holo]) expect(of({ w: 1, h: 1, kind: kind + NEAR_ONLY.kind })).toEqual(of({ w: 1, h: 1, kind }));
   });
 
   it("is of a hologram 0.45 as strong, and no stronger close by", () => {
