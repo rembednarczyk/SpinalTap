@@ -42,13 +42,14 @@ Próba w tabeli co krok przywracała Seki pełne zdrowie, żeby 60 s nie skończ
 ## Strona i pasek (krok 2)
 - `app/src/arena/`: `place.ts` plac 80×80 m poza miastem z miarą co metr, schodami i pochylnią na 3 m; `situations.ts` sytuacje jako dane; `arena-run.ts` symulacja z rysowaniem, bez przeglądarki; `arena-main.ts` strona.
 - Klatka powstaje na żądanie: krok symulacji, stały czas `SIM_DT`, dwa rysowania. Gra rysuje między krokami, arena zawsze na końcu kroku, więc ta sama chwila jest w grze o jeden krok dalej.
+- Powtarzalna jest symulacja, a nie każdy piksel: oczy, sylwetka Hebi i pasy w błysku różnią się między otwarciami (`docs/agenci-kroki/zdjecia.md`). Twarz trzyma licznik mrugnięć w modelu, który wraca z puli silnika; strona nie ma jak go wyzerować bez zmiany w `engine`.
 - Strona czeka na pliki strojów (`quiet.ts`). `modelsLoading` ich nie liczy: w pierwszej próbie kurtka Hebi pojawiała się dopiero w 0,9 s.
 - Pasek robi `pnpm podglad --arena`, w tym samym procesie co podgląd miasta (`docs/agenci-kroki/zdjecia.md`).
 
 | pomiar (26.12) | wynik |
 |---|---|
 | od polecenia do pierwszego paska, zimny start | 29 s (cel: 60 s) |
-| następna sytuacja na otwartej stronie | 14–16 s |
+| następna sytuacja na otwartej stronie | 14–16 s, przy obciążeniu maszyny 11: 14,5–18,8 s |
 | strona areny w pamięci | ok. 1,8 GB (gra: 4,6 GB) |
 | kod, który pobiera zwykła gra | 7 006 488 → 7 007 591 B (+1,1 kB, po gzip też +1,1 kB), dwa pliki więcej, bo wspólne części są osobno |
 | paczka samej areny | 6,6 kB, tylko pod `?arena` |

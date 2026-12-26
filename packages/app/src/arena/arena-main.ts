@@ -48,7 +48,7 @@ const stage = new Stage(canvas, { reference: false, quality });
 // No building, no street and no car stands here: the city's files would only hold the start up.
 const renderer = new BabylonRenderer(stage, gameRendererOptions({ ...boot, city: false }, document.baseURI));
 renderer.rig.horizontalFov = arenaFov(canvas.clientWidth / canvas.clientHeight);
-// The grain is drawn afresh each frame; held, the same moment is the same picture.
+// The grain is drawn afresh each frame; held, it adds no difference between two pictures of a moment.
 renderer.grading.pipeline.grain.animated = false;
 applyEffects(renderer, settings);
 renderer.setGraphicsOptions({ effects: graphicsEffectsOfSettings({ ...settings, quality }) });
@@ -67,7 +67,8 @@ const look = (view: ArenaView): void => {
 
 const start = (id: SituationId, options: Partial<ArenaOptions>): void => {
   const seed = options.seed ?? boot.seed ?? SITUATIONS[id].seed;
-  // The engine's own chance (a face's blinks), the same in every run of the page's situation.
+  // The engine's own chance, from the situation's seed. The eyes still differ between two openings: a model comes back
+  // from the engine's pool with its face's count to the next blink, and the chance it was made with.
   const random = new SeededRandom(seed);
   Math.random = () => random.next();
   open = id;
