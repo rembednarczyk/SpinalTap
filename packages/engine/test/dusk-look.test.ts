@@ -343,7 +343,7 @@ describe("the sky and the neon", () => {
   const skyColour = (rise: number, dusk: number | null, cover = 2): number[] => {
     const d = Math.sqrt(1 - rise * rise);
     const out = glslProgram(SKY_FRAGMENT, dusk === null ? [] : [DUSK]).call("main", [], {
-      vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, gl_FragColor: [0, 0, 0, 0],
+      vDir: [d, rise, 0], zenith: [0.012, 0.024, 0.043], horizon: [0.1, 0.086, 0.153], cityGlow: [0.17, 0.16, 0.2], cloudLit: [0.23, 0.2, 0.26], flash: 0, coverLo: cover - 0.02, coverHi: cover, duskNow: dusk ?? 0, vHigh: 1.6, gl_FragColor: [0, 0, 0, 0],
     }).out["gl_FragColor"] as number[];
     return out;
   };

@@ -34,7 +34,7 @@ export class LampHalos {
     private readonly materials: ToonMaterials,
     quality: RenderQuality,
   ) {
-    this.halo = new PropHaloMaterial(scene);
+    this.halo = new PropHaloMaterial(scene, materials.cityLook.neons);
     this.streaks = new LampStreakFeed(materials.wet, quality);
   }
 

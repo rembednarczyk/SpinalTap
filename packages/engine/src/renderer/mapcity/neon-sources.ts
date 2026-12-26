@@ -18,9 +18,9 @@ export const NEON_POWER = {
   /** A board: over `size` metres of it one source, `gain` times `least` and `more` for each square metre of it, `most` at the most; how far (m); this far off its wall. */
   sign: { size: 1.7, gain: 0.42, least: 0.5, more: 0.35, most: 1.5, reach: 7, out: 0.75 },
   /** The game's own signs are of full letters: so many times stronger than a board of the map, and they reach further (m). */
-  own: { gain: 7.2, reach: 11 },
+  own: { gain: 5.4, reach: 11 },
   /** The wall right by a board shines the most: so many times its strength more there and so far (m), a board of the map and a sign of the game's. */
-  close: { gain: 4, own: 1, reach: 3.2 },
+  close: { gain: 3.3, own: 1.8, reach: 3.2 },
   /** A hologram, a pane of light half as strong as a board. */
   holo: 0.45,
   /** A line under the eaves: one every so many metres. */
