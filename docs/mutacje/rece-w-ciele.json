@@ -791,8 +791,8 @@
   {
    "nazwa": "lewa dłoń 3 cm dalej",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "build, down, ahead, folds: foldsOf(side), off, pad,",
-   "zamiana": "build, down, ahead, folds: foldsOf(side), off: off + (side === 0 ? 0.03 : 0), pad,",
+   "tekst": "* room.flare, off, pad,",
+   "zamiana": "* room.flare, off: off + (side === 0 ? 0.03 : 0), pad,",
    "testy": [
     "packages/engine/test/arm-close.test.ts"
    ]
@@ -800,8 +800,8 @@
   {
    "nazwa": "prawa dłoń 3 cm dalej",
    "plik": "packages/engine/src/renderer/arm-clear.ts",
-   "tekst": "build, down, ahead, folds: foldsOf(side), off, pad,",
-   "zamiana": "build, down, ahead, folds: foldsOf(side), off: off + (side === 1 ? 0.03 : 0), pad,",
+   "tekst": "* room.flare, off, pad,",
+   "zamiana": "* room.flare, off: off + (side === 1 ? 0.03 : 0), pad,",
    "testy": [
     "packages/engine/test/arm-close.test.ts"
    ]
@@ -1407,6 +1407,393 @@
    "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
    "tekst": "const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];",
    "zamiana": "const [left, right] = [w, w];",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.opens 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 1, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.opens 9",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 9, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.closes 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 1, out: 0.1, folds: 0.5, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.closes 24",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 24, out: 0.1, folds: 0.5, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.out 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 8, out: 0, folds: 0.5, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.out 0,3",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 8, out: 0.3, folds: 0.5, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.folds 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 8, out: 0.1, folds: 0, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.folds 1",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 8, out: 0.1, folds: 1, skirt: 0.01",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.skirt 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "LIMPS.skirt 0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01",
+   "zamiana": "opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.03",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny idzie: zapas chodu zostaje",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(1 - Math.max(limp, jog * (1 - hurt)))",
+   "zamiana": "(1 - jog * (1 - hurt))",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny biegnie: ręce chodzą jak w chodzie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "hurt * (1 - shown.still) * (1 - jog);",
+   "zamiana": "hurt * (1 - shown.still);",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny biegnie: zapas jak u biegnącego",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "ROOM.jog * jog * (1 - hurt)",
+   "zamiana": "ROOM.jog * jog",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.jog 0",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "jog: -0.005 }",
+   "zamiana": "jog: 0 }",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ROOM.jog -0,03",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "jog: -0.005 }",
+   "zamiana": "jog: -0.03 }",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ręka wraca wolno jak w sprincie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": " * (1 - eased(rig.jog ?? 0))) * (s.bag",
+   "zamiana": ") * (s.bag",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.from 1",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 1, full: 3, to: 4.5, gone: 5.5",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.from 2,6",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2.6, full: 3, to: 4.5, gone: 5.5",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.full 2,4",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2, full: 2.4, to: 4.5, gone: 5.5",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.full 4",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2, full: 4, to: 4.5, gone: 5.5",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.to 3,5",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2, full: 3, to: 3.5, gone: 5.5",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.to 5,3",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2, full: 3, to: 5.3, gone: 5.5",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.gone 4,8",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2, full: 3, to: 4.5, gone: 4.8",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOGS.gone 7",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "from: 2, full: 3, to: 4.5, gone: 5.5",
+   "zamiana": "from: 2, full: 3, to: 4.5, gone: 7",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ramię mniej w tył 0,35",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.35 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ramię w tył 1,4",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 1.4 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: wymach 0,25",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.25, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: wymach 1",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 1, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: łokcie na boki, skręt 0",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.5, turn: 0, elbowX: -1.3 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: skręt 1",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.5, turn: 1, elbowX: -1.3 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: łokieć 0,65",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -0.65 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: łokieć 2,2",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -2.2 + swing * 0.2",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: łokieć stały",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.05",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: łokieć 0,6 wymachu",
+   "plik": "packages/engine/src/renderer/arm-room.ts",
+   "tekst": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2",
+   "zamiana": "armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.6",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOG_EASE 1",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "JOG_EASE = 3;",
+   "zamiana": "JOG_EASE = 1;",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "JOG_EASE 12",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "JOG_EASE = 3;",
+   "zamiana": "JOG_EASE = 12;",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht tylko lewą",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 1, -swing, run, jog * right);",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht tylko prawą",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 0, swing, run, jog * left * (1 - reloadDown(rig)));",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "przeładowanie w truchcie: dłoń zostaje w truchcie",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jog * left * (1 - reloadDown(rig))",
+   "zamiana": "jog * left",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ręka z pistoletem biegnie jak wolna",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 1, -swing, run, jog * right);",
+   "zamiana": "jogIn(rig, 1, -swing, run, jog);",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "trucht: ręka pod pistoletem przy celowaniu biegnie",
+   "plik": "packages/engine/src/renderer/character-animation.ts",
+   "tekst": "jogIn(rig, 0, swing, run, jog * left * (1",
+   "zamiana": "jogIn(rig, 0, swing, run, jog * (1",
+   "testy": [
+    "packages/engine/test/arm-jog.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny staje: odsuwanie przed położeniem na udzie",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(1 - shown.rests[side] ** 4)",
+   "zamiana": "(1 - shown.rests[side])",
+   "testy": [
+    "packages/engine/test/arm-rest.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ranny staje: odsuwanie do końca drogi",
+   "plik": "packages/engine/src/renderer/arm-clear.ts",
+   "tekst": "(1 - shown.rests[side] ** 4)",
+   "zamiana": "1",
    "testy": [
     "packages/engine/test/arm-rest.test.ts"
    ]

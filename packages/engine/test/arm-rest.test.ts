@@ -102,7 +102,8 @@ describe("hurt, standing, the whole of its clip", () => {
       scene.go(d, HURT, 40);
       scene.go(d, { ...HURT, speed: 1.4 }, walk);
       const { hand, into } = scene.watch(d, HURT, 32, 3);
-      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(HAND);
+      // The legs stop within a frame, and a hand close to them touches one.
+      for (const side of [0, 1] as const) expect(hand[side], `${walk}: ${into[side]}`).toBeLessThan(0.01);
     }
     scene.leave(d);
   });

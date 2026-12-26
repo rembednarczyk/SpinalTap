@@ -30,6 +30,13 @@ export const freeArm = (swing: number, run: number): { armX: number; elbowX: num
   elbowX: -0.18 - Math.max(0, swing) * 0.4 * (1 - run) - 1.25 * run,
 });
 
+/** Speeds (m/s) between which a walk goes over into a jog, as the legs' clips do (`clips/leg-pose.ts`), and a jog into the sprint. */
+const JOGS = { from: 2, full: 3, to: 4.5, gone: 5.5 } as const;
+/** How much of a jog a step at `speed` is, 0..1. */
+export const jogOf = (speed: number): number => Math.max(0, Math.min(1, (speed - JOGS.from) / (JOGS.full - JOGS.from), (JOGS.gone - speed) / (JOGS.gone - JOGS.to)));
+/** A jog's arm at `swing` of the stride: the upper arm held back, the elbow in behind the ribs and bent, so the hand goes by the waist, over the thigh and the skirt the leg throws up (G-2104). `turn`: out about the upright. */
+export const jogArm = (swing: number): { armX: number; turn: number; elbowX: number } => ({ armX: 0.7 - swing * 0.5, turn: 0.35, elbowX: -1.3 + swing * 0.2 });
+
 /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
 export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
 

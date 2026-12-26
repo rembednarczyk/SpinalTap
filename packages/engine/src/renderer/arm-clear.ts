@@ -3,6 +3,7 @@ import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
 import type { ArmSpot, BodyRoom } from "./body-room";
 import { BAG, hasBag } from "./carried-load";
 import type { CharacterRig } from "./character-rig";
+import { limpOf } from "./clips/leg-pose";
 import { HAND_SPOTS, HAND_THICK, handSpots } from "./hand-spots";
 import { type OnThigh, onThigh, reachThigh, restingOf, spotOnThigh } from "./hands-on-thighs";
 
@@ -29,8 +30,8 @@ const EASE = 8;
 /** How fast an arm turns out of the body and back in (per second). */
 const [OUT, BACK] = [40, 4];
 
-/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk; the forearm, beside a chest bent over a wound. */
-const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005 } as const;
+/** A hanging arm's room to the clothes (m): the forearm's sleeve lies on them, the hand passes a finger off, a little more beside trouser legs, which bend under it, and in a walk, less in a jog, where it goes over the thigh; the forearm, beside a chest bent over a wound. */
+const ROOM = { fore: 0.003, hurt: 0.002, hand: 0.014, legs: 0.003, walk: 0.005, jog: -0.005 } as const;
 /** A hanging upper arm is out by no less and no more than this (radians), and its forearm comes back in by no more. */
 const [LEAST_OUT, MOST_OUT, MOST_BACK] = [0.05, 0.4, 0.25];
 /** Steps towards where an arm first seen hangs; later it takes one a frame. */
@@ -99,6 +100,8 @@ interface Side {
   readonly pad: number;
   /** How far it is hurt (0..1). */
   readonly hurt: number;
+  /** How far it limps along (0..1). */
+  readonly limp: number;
   /** A bag hangs from its hand. */
   readonly bag: boolean;
   /** Its hand's spots as the fingers are now. */
@@ -183,6 +186,13 @@ const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
 const LADEN = 0.1;
 /** A run (m/s): from so fast, all told so much faster. */
 const RUNS = { from: 1.6, over: 1.4 } as const;
+/**
+ * Limping, an arm goes round the thigh of the bad leg, the left, and back in so many times faster, and further out by
+ * so much (radians): held out of its way for the whole stride, the arms stood off the body (G-2104). Beside
+ * that leg it leaves less room for the folds of the hip by such a share, and none for a skirt's, which lies nearer to
+ * the thigh than the table has it, by so much (m).
+ */
+const LIMPS = { opens: 3, closes: 8, out: 0.1, folds: 0.5, skirt: 0.01 } as const;
 const follow = (from: number, to: number, up: number, down: number): number => Math.max(from - down, Math.min(from + up, to));
 
 /** Hangs an arm by the body, as far as it hangs and `w` of the way. */
@@ -218,13 +228,13 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
   let [out, inward] = [shown.out[side], shown.back[side]];
   for (let k = shown.fresh ? FIRST_STEPS : 1; k > 0; k--) {
     // Out as far as it needs with the forearm straight on, then the forearm in as far as it may.
-    out = Math.min(MOST_OUT, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
+    out = Math.min(MOST_OUT + LIMPS.out * s.limp, Math.max(LEAST_OUT, out + lacking(s, out, 0, 0, points.length, false)));
     inward = Math.min(MOST_BACK, Math.max(0, inward - lacking(s, out, inward, 0, HAND_SPOTS + 1, true)));
   }
   if (!shown.fresh) {
-    // Running, the legs come round before the arm would be back.
-    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over)) * (s.bag ? LADEN : 1);
-    out = follow(shown.out[side], out, dt * OPENS, slack * CLOSES);
+    // Sprinting, the legs come round before the arm would be back.
+    const slack = dt * (1 - 0.7 * eased((speed - RUNS.from) / RUNS.over) * (1 - eased(rig.jog ?? 0))) * (s.bag ? LADEN : 1);
+    out = follow(shown.out[side], out, dt * OPENS * (1 + (LIMPS.opens - 1) * s.limp), slack * CLOSES * (1 + (LIMPS.closes - 1) * s.limp));
     inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
   }
   [shown.out[side], shown.back[side]] = [out, inward];
@@ -349,16 +359,21 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
   const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
   readBody(rig, room, size, hipY);
   const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
-  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING);
   // A runner's forearm goes past the clothes, it does not lie on them.
   const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
   const still = Math.max(0, 1 - speed / STANDING);
   let shown = states.get(rig);
   if (!shown) states.set(rig, (shown = { free: [freeOf(rig, 0), freeOf(rig, 1)], turn: [new Quaternion(), new Quaternion()], fold: [new Quaternion(), new Quaternion()], out: [0.15, 0.15], back: [0, 0], still, hung: [0, 0], flare: [0, 0], rests: [0, 0], lift: [LIFT.least, LIFT.least], at: [0, 0], fresh: true }));
   shown.still = follow(shown.still, still, dt * SETTLES, dt * SETTLES);
+  const [jog, hurt] = [eased(rig.jog ?? 0), limpOf(rig.hurt ?? 0)];
+  // Running hurt, the thighs come too fast for it, and the left arm is not a jogger's.
+  const limp = hurt * (1 - shown.still) * (1 - jog);
+  const off = ROOM.hand + (skirt ? 0 : ROOM.legs) + ROOM.walk * Math.min(1, speed / STANDING) * (1 - Math.max(limp, jog * (1 - hurt))) + ROOM.jog * jog * (1 - hurt);
   for (const side of [0, 1] as const) {
     shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
-    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
+    // Beside the bad leg.
+    const bad = side === 0 ? limp : 0;
+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - bad * Math.max(LIMPS.folds, room.flare)) - bad * LIMPS.skirt * room.flare, off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
     shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
     const rests = shown.rests[side] * shown.free[side];
     const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
