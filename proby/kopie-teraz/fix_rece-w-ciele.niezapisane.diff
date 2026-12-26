@@ -1,0 +1,28 @@
+diff --git a/packages/engine/src/renderer/hands-on-thighs.ts b/packages/engine/src/renderer/hands-on-thighs.ts
+index 1211423a2..09cb38d7a 100644
+--- a/packages/engine/src/renderer/hands-on-thighs.ts
++++ b/packages/engine/src/renderer/hands-on-thighs.ts
+@@ -34,7 +34,7 @@ export const restHands = ({ resting }: CharacterRig, hands: readonly [number, nu
+ /** Has them rest in the lap, `w` of the way from where they rest already: one hurt sits down with the hands on the knees. */
+ export const seatHands = (rig: CharacterRig, w: number): void => {
+   const { hands, far } = rig.resting;
+-  const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];
++  const [left, right] = [w, w];
+   restHands(rig, [left, right], hands[0] + hands[1] > 0 ? far + (LAP - far) * w : LAP);
+ };
+ 
+diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
+index 370780fcd..5dbd4b310 100644
+--- a/packages/engine/test/arm-rest.test.ts
++++ b/packages/engine/test/arm-rest.test.ts
+@@ -87,8 +87,9 @@ describe("hurt, standing, the whole of its clip", () => {
+   // The hands let go of the knees within a frame, 20 to 24 cm sitting down and 32 to 35 at a blow; on main 14 and 31.
+   it.each(["tetsu", "kurosawa"])("%s: the hands go from the knees to the lap, and off them at a blow, in one move", async (who) => {
+     const d = await scene.dressed(who);
++    scene.go(d, {}, 40);
+     scene.go(d, HURT, 60);
+-    const down = scene.watch(d, { ...HURT, activity: "sit" }, 40, 2);
++    const down = scene.watch(d, { ...HURT, activity: "sit" }, 40, 1);
+     for (const side of [0, 1] as const) {
+       expect(down.jump[side]).toBeLessThan(0.13);
+       expect(down.hand[side], down.into[side]).toBeLessThan(HAND);

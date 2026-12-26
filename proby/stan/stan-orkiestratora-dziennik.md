@@ -7,3 +7,4 @@
 26.12 02:58 arkusz rąk z 01:36 wysłany użytkownikowi (przed kontrolą); p3b2 r4 zdjęcia wyglądają dobrze (oranżeria jedna sala, rdzeń prętów); farba r2 na zdjęciach nadal ciemna
 26.12 03:16 PR #2093 (0b) otwarty, bramki 7/7, mutacje 6/6
 - 26.12 03:40 Scalone #2093
+- 26.12 10:05 Scalone #2094 (G-2089, G-2086)
