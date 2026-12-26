@@ -9,7 +9,7 @@ import { PAINTED_INK } from "../../npr/painted-ink";
 import { WATER_GLSL } from "../../npr/water-mask";
 import { LANTERN_GLSL, LANTERN_VERTEX } from "./lantern-shader";
 import { NEON_CURTAIN, ROD_SEED } from "./neon-curtain";
-import { LAMP_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
+import { LAMP_SEED, LANTERN_SEED, MAP_SIGN_BLADES, MAP_SIGN_BOARDS, MAP_SIGN_KIND, NEAR_ONLY } from "./sign-plan";
 import { SCREEN_GLSL } from "./screen-glsl";
 import { FONT, canDrawJapanese, drawLabel, isCjk } from "./sign-lettering";
 
@@ -265,7 +265,7 @@ ${SCREEN_GLSL}${LANTERN_GLSL}void main(void) {
     a = (m * 1.2 + 0.1) * hum;
     col = mix(col * vec3(1.0, 0.85, 0.6), vec3(1.0), m * 0.5);
   } else if (vPane > 0.0) {
-    vec4 pane = lanternGlass(col, uv, vPane, clamp(intensity * 2.0 - 1.0, 0.0, 1.0));
+    vec4 pane = lanternGlass(col, uv, vPane, vMeta.x > ${LANTERN_SEED.flat - 0.5} ? 1.0 : vFacing, clamp(intensity * 2.0 - 1.0, 0.0, 1.0));
     col = pane.rgb;
     a = pane.a * hum / (vSwell * vSwell);
   } else if (kind < 3.5) {

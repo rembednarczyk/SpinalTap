@@ -84,7 +84,11 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     stage(s, eye).forEach((c, v) => {
       const [p, n] = [vec(s.positions, v), vec(s.normals, v)];
       const lift = 0.004 + 0.0003 * Math.hypot(p[0] - eye[0]!, p[1] - eye[1]!, p[2] - eye[2]!);
-      c.at.forEach((x, k) => expect(x).toBeCloseTo(p[k]! + n[k]! * lift, 6));
+      const at = [AT.x, AT.y, AT.z];
+      // Out of the body's face, and as much aside, so that two panes meet at a corner.
+      expect(c.at.reduce((d, x, k) => d + (x - p[k]!) * n[k]!, 0)).toBeCloseTo(lift, 6);
+      const grown = Math.hypot(...c.at.map((x, k) => (x - p[k]!) * (p[k]! - at[k]!)));
+      if (n[1] === 0) expect(grown).toBeGreaterThan(lift * 0.1);
       expect([c.swell, c.rod]).toEqual([1, 0]);
     });
     // The phone's quad stands upright across the line of sight, as large as the lantern, whichever way it is seen, its front to the eye.
@@ -113,9 +117,9 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
       expect(out[0]!.pane, `${dist}`).toBeCloseTo(share(dist), 3);
       out.forEach((c) => expect(c.swell, `${dist}`).toBeCloseTo(swell, 2));
       out.slice(0, 16).forEach((c, v) => {
-        const [p, n] = [vec(s.positions, v), vec(s.normals, v)];
+        const p = vec(s.positions, v);
         const at = [AT.x, AT.y, AT.z];
-        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * c.swell * 1.15 + n[k]! * (0.004 + dist * 0.0003), 2));
+        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * (c.swell * 1.15 + (0.004 + dist * 0.0003) / ((k === 1 ? LANTERN.high : LANTERN.wide) / 2)), 2));
       });
       // Its foot goes straight down with them.
       expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell * 1.15 - 0.004 - dist * 0.0003, 2);
