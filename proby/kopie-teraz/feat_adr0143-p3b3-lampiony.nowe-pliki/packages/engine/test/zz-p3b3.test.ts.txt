@@ -1,0 +1,15 @@
+import { appendFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { WORLD_SCENERY, WORLD_SCENERY_CATALOG, groundY, surfaceY } from "@seki/sim";
+import { LUBLIN_CHUNKS } from "@seki/sim/lublin";
+import { it } from "vitest";
+import { streetAxes } from "../src/renderer/drones/drone-world";
+import { planPatrolLanes } from "../src/renderer/drones/patrol-lanes";
+import { drawnPavingOf } from "../src/renderer/drones/patrol-paving";
+import { PATROL_STREETS, patrolWorldOf, quietAt } from "../src/renderer/drones/patrol-world";
+it("x", { timeout: 60_000 }, () => {
+  void WORLD_SCENERY_CATALOG;
+  const w = patrolWorldOf(WORLD_SCENERY, streetAxes(LUBLIN_CHUNKS, PATROL_STREETS), groundY, quietAt, drawnPavingOf(WORLD_SCENERY, groundY, surfaceY), (i) => i + 1);
+  const l = planPatrolLanes(w, []);
+  appendFileSync("/tmp/claude-0/s/999399459739/scratchpad/p3b3-pasy.txt", `${l.length} pasów ${w.air.prisms.length} brył ${createHash("sha256").update(JSON.stringify(l)).digest("hex").slice(0, 16)} ${createHash("sha256").update(JSON.stringify(w.air)).digest("hex").slice(0, 16)}\n`);
+});
