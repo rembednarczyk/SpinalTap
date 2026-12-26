@@ -7,8 +7,6 @@ import type { Bones } from "./sheet-net";
  */
 export class SheetLegs {
   readonly count: number;
-  /** How far each stands out from the bone it hangs on: 0 as in the file's own pose, 1 square to it. */
-  readonly bend: Float64Array;
   /** The bones now and a step ago, within a picture. */
   readonly bones: Bones;
   readonly was: Bones;
@@ -26,7 +24,6 @@ export class SheetLegs {
     this.bones = new Float64Array(bones * 12);
     this.was = new Float64Array(bones * 12);
     this.ends = new Float64Array(this.count * 6);
-    this.bend = new Float64Array(this.count);
     this.thick = new Float64Array(this.count * 2);
   }
 
@@ -50,8 +47,8 @@ export class SheetLegs {
         ends[l * 6 + k] = at;
         ends[l * 6 + 3 + k] = at + way;
       }
+      // How far it stands out from the bone it hangs on: 0 as in the file's own pose, 1 square to it.
       const bend = Math.min(1, 1 - straight / (x * x + y * y + z * z));
-      this.bend[l] = bend;
       for (const e of [0, 1] as const) thick[l * 2 + e] = radius[e] + (bent[e] - radius[e]) * bend;
     });
   }

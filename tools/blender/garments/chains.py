@@ -20,7 +20,6 @@ EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's 
 SEAT = drape.STEPS[12]
 STANDS, BENT = 90, 75  # per cent of a leg's cloth that is no further out than its radius: a sheet over a raised thigh lay 5 to 9 cm above it with the standing one
 WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
-SIDE = .03  # metres from the middle to which a chain lies on both thighs
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
 
 
@@ -167,10 +166,8 @@ def hung(who, sewn, places, material, more):
     sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
     legs = [{'bone': bone, 'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r), 'over': over, 'bent': rounded(bent)}
             for bone, a, b, r, over, bent in sizes]
-    # a chain lies on the thigh of its own side, the middle one between the two on both
-    laps = [[n for n, (bone, a, *_) in enumerate(sizes) if bone.endswith('UpperLeg') and x * a[0] > -SIDE * abs(a[0])] for x in at[:, -1, 0]]
     cloth = drape.sukno(material)
-    entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'laps': laps, 'copies': copies,
+    entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
              'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie']), 'fold': rounded(min(cloth.stiff, .8))}
     nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows[HELD - 1:])]
     return entry, nodes, weights

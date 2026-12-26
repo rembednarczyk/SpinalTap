@@ -32,8 +32,6 @@ export interface SheetSpec {
   /** How far the middle between two neighbouring chains bulges out of the line between them, row by row. */
   readonly bulge: readonly (readonly Point[])[];
   readonly legs: readonly SheetLeg[];
-  /** The numbers of the legs whose thighs each chain lies on when they are raised, chain by chain. */
-  readonly laps: readonly (readonly number[])[];
   /** The still sheet's own copies of the bones: node name, and the bone it follows. */
   readonly copies: readonly (readonly [node: string, bone: string])[];
   /** How far off the trousers the sheet's middle line stays (m). */
@@ -76,7 +74,6 @@ const isSheet = (v: unknown): v is SheetSpec => {
     rowsOf(rowsOf((h: unknown): h is SheetHold[] => listOf(h, isHold), rows), chains)(s.hold) &&
     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
     listOf(s.legs, isLeg) &&
-    rowsOf((lap: unknown): lap is number[] => listOf(lap, (l): l is number => !!s.legs[l as number]), chains)(s.laps) &&
     listOf(s.copies, (c): c is [string, string] => Array.isArray(c) && c.length === 2 && c.every(isText)) &&
     [s.room, s.grip, s.fold].every(Number.isFinite)
   );
