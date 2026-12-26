@@ -74,12 +74,11 @@ describe("the users of a constant by name", () => {
     const dir = join(scratch, "fake");
     mkdirSync(join(dir, "packages/x/src"), { recursive: true });
     const ports: Ports = {
-      // The commit's file, unmutated, at the start and before each mutation.
+      // A fresh copy each time: the commit's file, unmutated.
       open: () => {
         writeFileSync(join(dir, LIMIT.file), "export const LIMIT = 4;\n");
         return { dir };
       },
-      reset: () => writeFileSync(join(dir, LIMIT.file), "export const LIMIT = 4;\n"),
       close: () => undefined,
       relatedTests: (_c, _files, constants) => {
         asked.push(constants);

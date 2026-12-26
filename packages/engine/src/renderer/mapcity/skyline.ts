@@ -4,6 +4,7 @@ import { Color3, Constants, type Mesh, type Scene, ShaderMaterial, Vector3, Vert
 import type { LightingRig } from "../../npr/lighting";
 import { mixHex } from "../../npr/lighting";
 import { DUSK, DUSK_NEON_UNIFORMS } from "../../npr/dusk-look";
+import { PAINTED_INK } from "../../npr/painted-ink";
 import type { ToonDusk } from "../../npr/toon-dusk";
 import { prng } from "../city-kit-data";
 import { sinkToMesh } from "../dressing";
@@ -356,12 +357,15 @@ export class MapSkyline {
     private readonly moonlit = false,
     /** The neon and the glow of the dusk look (ADR-0143 P1b). */
     private readonly dusk: ToonDusk | null = null,
+    /** The towers tell the brush to go over them lightly (ADR-0143 P1d-1). */
+    painted = false,
   ) {
+    const defines = [...(moonlit ? [MOONLIT] : []), ...(dusk?.on ? [DUSK] : []), ...(painted ? [PAINTED_INK] : [])];
     const plan = withLandmarks(planSkyline(MEGA_SITES, [], layout), layout);
     const towers = new ShaderMaterial("map-skyline", scene, { vertexSource: TOWER_VERTEX, fragmentSource: TOWER_FRAGMENT }, {
       attributes: ["position", "normal", "color", "uv", "uv2"],
       uniforms: ["viewProjection", "eye", "shell", "silhouette", "fogColor", "fogDensity", "lit", "day", "time", ...(moonlit ? ["moonDir", "moonColor", "cityGlow"] : []), ...(dusk?.on ? DUSK_NEON_UNIFORMS : [])],
-      ...(moonlit || dusk?.on ? { defines: [...(moonlit ? [MOONLIT] : []), ...(dusk?.on ? [DUSK] : [])] } : {}),
+      ...(defines.length > 0 ? { defines } : {}),
     });
     if (moonlit) towers.setColor3("cityGlow", Color3.FromHexString(CITY_GLOW));
     towers.setFloat("time", 0);
