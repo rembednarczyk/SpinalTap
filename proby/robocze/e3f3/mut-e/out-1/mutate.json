@@ -1,0 +1,412 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/e3f3/mut-e/1.json",
+ "ref": "HEAD",
+ "sha": "bfb9ec113f9b217da560c8d18af7fea050587414",
+ "baseline": {
+  "files": 2,
+  "tests": 26,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "DOWN w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains moves a sheet the same at 30, 60 and 120 pictures a second, also of a figure that turns, and near it at others: AssertionError: expected 0.12922647493958928 to be less than 0.015",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains stands quite still on a figure that stands, and after a stride: AssertionError: expected 0.012204317763975268 to be less than 0.00005",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.009929232744304762 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "CREASED w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetNet creases down a chain no tighter than two fifths, from a point to the next and over one: AssertionError: expected 0.2394828955459253 to be greater than 0.38"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "CREASED w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains moves a sheet the same at 30, 60 and 120 pictures a second, also of a figure that turns, and near it at others: AssertionError: expected 0.45699134499594085 to be less than 0.015",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains stands quite still on a figure that stands, and after a stride: AssertionError: expected 0.03144378850352707 to be less than 0.00005",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains is never inside a leg, and its threads down a chain keep their length: AssertionError: expected 0.09560063127970542 to be close to 0.09999999999999998, received difference is 0.004399368720294561, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "SOFT w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains hangs at once in its folds when the figure comes, and when its pose is cut to another: AssertionError: expected 0.135243454640418 to be less than 0.03",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet lays the sheet where it has lain since it was looked at: Error: Snapshot `SheetNet > lays the sheet where it has lain since it was looked at 1` mismatched",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains lies broad on a raised thigh, hangs from it and stays there (G-2105): AssertionError: expected -0.06367003766954447 to be less than -0.07"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "SOFT w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.7743097029341873 to be less than 0.7655540025900431",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet lays the sheet where it has lain since it was looked at: Error: Snapshot `SheetNet > lays the sheet where it has lain since it was looked at 1` mismatched",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains lies broad on a raised thigh, hangs from it and stays there (G-2105): AssertionError: expected 0.20775865821520983 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "DRAG w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.9493352087892344 to be less than 0.7654381310840197",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet lays the sheet where it has lain since it was looked at: Error: Snapshot `SheetNet > lays the sheet where it has lain since it was looked at 1` mismatched",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains is not let go sideways on a step or in a seat, only on one raised thigh (G-2105, G-2107): AssertionError: expected 0.21867497938793862 to be greater than 0.23"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "DRAG w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.13408713780631093 to be greater than 0.15",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet lays the sheet where it has lain since it was looked at: Error: Snapshot `SheetNet > lays the sheet where it has lain since it was looked at 1` mismatched",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains lies broad on a raised thigh, hangs from it and stays there (G-2105): AssertionError: expected 0.22428068204640914 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "GRAVITY w dół",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.6597792970761468 to be less than 0.6529183735791136",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet lays the sheet where it has lain since it was looked at: Error: Snapshot `SheetNet > lays the sheet where it has lain since it was looked at 1` mismatched",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains lies broad on a raised thigh, hangs from it and stays there (G-2105): AssertionError: expected 0.22873105213443057 to be less than 0.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "GRAVITY w górę",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.8424069479449471 to be less than 0.6002369030426131",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet lays the sheet where it has lain since it was looked at: Error: Snapshot `SheetNet > lays the sheet where it has lain since it was looked at 1` mismatched",
+     "packages/engine/test/sheet-hang.test.ts > a sheet on chains lies broad on a raised thigh, hangs from it and stays there (G-2105): AssertionError: expected 0.03879068267099333 to be greater than 0.14"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "krok dłuższy dwa razy",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains takes a step of a sixtieth of a second and at most six a picture: AssertionError: expected [ +0, 1, 1, 1, 1, 2, 3, 6 ] to deeply equal [ +0, 1, 1, 2, 2, 3, 6, 6 ]",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains stands quite still on a figure that stands, and after a stride: AssertionError: expected 0.0006290260763994638 to be less than 0.00005",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains goes on at its speed when time is slowed to a tenth, and back: AssertionError: expected 0.8022638717902647 to be less than 0.6773182684318654"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "krok krótszy dwa razy",
+   "file": "packages/engine/src/renderer/sheet-net.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts",
+     "packages/engine/test/sheet-hang.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains takes a step of a sixtieth of a second and at most six a picture: AssertionError: expected [ +0, 1, 2, 3, 4, 6, 6, 6 ] to deeply equal [ +0, 1, 1, 2, 2, 3, 6, 6 ]",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains turns after the figure, a fifth behind it, whichever way it goes: AssertionError: expected 0.9173510672753149 to be less than 0.9",
+     "packages/engine/test/sheet-chains.test.ts > SheetNet creases down a chain no tighter than two fifths, from a point to the next and over one: AssertionError: expected 0.4701622442895414 to be less than 0.45"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "pauza rusza płachtę",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains does not notice a teleport, a fall or a pause: AssertionError: expected 0.09139631531348404 to be less than 1e-9"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "przyjście bez opadnięcia",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains hangs at once in its folds when the figure comes, and when its pose is cut to another: AssertionError: expected 0.09213753743916038 to be less than 0.03",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains stays a little behind a figure that turns, not one put to face another way: AssertionError: expected 0.0037337575697220992 to be less than 0.002",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains the still sheet is shown to the bit on a phone and further off, and nothing is worked out for the cloth: AssertionError: expected \"advance\" to be called at least once"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "zasięg nieważny",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains the still sheet is shown to the bit on a phone and further off, and nothing is worked out for the cloth: AssertionError: expected 1 to be +0 // Object.is equality",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains the still sheet gives way to the cloth and comes back over a third of a second, without a jump: AssertionError: expected 1 to be +0 // Object.is equality",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains comes and goes by the time that passes, not by pictures, and waits in a pause: AssertionError: expected 1 to be close to 0.5714285714285715, received difference is 0.4285714285714285, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  },
+  {
+   "name": "przejście skokiem",
+   "file": "packages/engine/src/renderer/sheet-chains.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 26,
+    "failedFiles": [
+     "packages/engine/test/sheet-chains.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/sheet-chains.test.ts > SheetChains comes back from far off as it hangs now, not as it hung when it went: AssertionError: expected NaN to be less than 0.000001",
+     "packages/engine/test/sheet-chains.test.ts > SheetChains the still sheet gives way to the cloth and comes back over a third of a second, without a jump: AssertionError: expected 0.28012256772197025 to be less than 0.03"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/sheet-chains.test.ts",
+    "packages/engine/test/sheet-hang.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

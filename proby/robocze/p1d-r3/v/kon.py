@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'.')
+import sys; sys.path.insert(0,"/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/v")
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
