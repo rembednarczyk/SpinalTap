@@ -10,7 +10,7 @@
     "luz_klatka_mm": 13,
     "rozpiecie_mm": [62, 70, 108],
     "rozszerzenie_na_m_mm": 60,
-    "rozciecie_pod_biodrem_mm": 60
+    "zaklad_rozciecia_mm": 45
   },
   "elementy": [
     { "id": "przod_L", "element": "przod", "strona": "L", "rola": "plaszcz" },

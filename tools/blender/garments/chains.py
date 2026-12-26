@@ -96,14 +96,14 @@ def belly(who):
     return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BELLY[1]] * 2)] * 2)]
 
 
-def leg_sizes(who, side):
+def leg_sizes(who, side, bent=BENT):
     """[(bone, the bone it hangs on, cone, cone when bent)] of a thigh and a shin with the trousers on, a cone being (from, to, radii) in the file's own pose: as thick
     as they are at the front and at the side the sheet lies on, standing and in a seat (`SEAT`)."""
     turn, shift = drape.bones(who.s.at, who.names, SEAT)
     lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
     out, mark = [], 1 if side == 'L' else -1
-    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], BENT[0]),
-                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], BENT[1])):
+    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], bent[0]),
+                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], bent[1])):
         k = who.names.index(bone)
         ends = [who.s.at[n] * [mark, 1, 1] for n in (a, b)]
         stands = thick(who.legs, who.legs_t, *ends, STANDS)

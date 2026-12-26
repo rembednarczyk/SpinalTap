@@ -19,6 +19,8 @@ OFF = .005  # the least metres between the coat and what is worn under it
 PAD = .008  # metres the shoulder is squared by
 WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
 EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
+LAPS_FROM = .10  # metres under the belt from which on the two flaps lap whole
+UNDER = .014  # metres his left flap runs before the right one where they lap
 STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
 
 
@@ -32,9 +34,11 @@ def coat(who, card, build, worn):
     out, t, w, arm = top(who, k, worn, form)
     p, t, w = with_flaps(who, form, out, t, w)
     n = placed(p, t)
-    made, side, mid = {}, np.where(p[t].mean(1)[:, 0] < 0, 'L', 'R'), p[t].mean(1)
+    made, mid = {}, p[t].mean(1)
+    flap = w[t][:, :, -1].all(1) & (mid[:, 1] < form.belt)
+    side = np.where(np.where(flap, w[t][:, :, -1].sum(1), mid[:, 0]) < 0, 'L', 'R')  # where the flaps lap each runs past the middle
     sleeve = arm[t].min(1) >= 0 if len(arm) == len(p) else np.concatenate([arm, np.full(len(p) - len(arm), -1.0)])[t].mean(1) > 0
-    front = form.seam(mid) > 0
+    front = np.where(flap, w[t][:, :, -FLAP].mean(1) < np.where(side == 'L', form.side[-1], form.side[1]), form.seam(mid) > 0)
     for name, (e, own) in entry.items():
         if own['rodzaj'] != 'panel':
             continue
@@ -60,8 +64,9 @@ class Form:
         self.arm = self.at['UpperArm'][1]
         self.pit = self.arm - .075
         self.flare = k['rozszerzenie_na_m_mm'] / 1000
-        self.vent = self.at['UpperLeg'][1] - k['rozciecie_pod_biodrem_mm'] / 1000
+        self.laps = k['zaklad_rozciecia_mm'] / 1000
         self.open = np.array(k['rozpiecie_mm']) / 1000
+        self.side = {}  # {side: the place of the side seam in its flap}
         self.flaps = {}  # {side: (the columns' places from the front edge to the vent, points [row, column])}
         pod = pieces.Pod([e for e in worn if not e.name.startswith(('rekaw', 'mankiet', 'kolnierz', 'karczek', 'klamra', 'guziki', 'listwa', 'kieszen'))])
         chest, room = k['luz_klatka_mm'] / 1000, k['luz_mm'] / 1000
@@ -86,10 +91,10 @@ class Form:
         return side * (np.pi - np.interp(self.half(y), q[:, 0], fine))
 
     def back_way(self, y, side):
-        """The turn at which the edge of the vent lies."""
-        gap = .0005 + .014 * ss(self.vent + .02, self.hem, y)
-        fine = np.linspace(0, .5, 30)
-        return side * np.interp(gap, self.on(fine, np.full(30, y))[:, 0], fine)
+        """The turn at which the edge of the vent lies: a little past the middle, and that of his left flap further, under the right one."""
+        past = self.laps * ss(self.belt - LAPS_FROM * .2, self.belt - LAPS_FROM, y) if side < 0 else .008 * ss(self.belt, self.belt - .02, y)
+        fine = np.linspace(-.6, .6, 41)
+        return side * np.interp(-past, self.on(fine, np.full(41, y))[:, 0], fine)
 
     def seam(self, p):
         """Above nought in front of the side seam."""
@@ -115,7 +120,7 @@ def top(who, k, worn, form):
     b = (b * b * (3 - 2 * b))[:, None]
     q = close * (1 - b) + np.column_stack([hung[:, 0], out[:, 1], hung[:, 2]]) * b
     q = evened(p, t, q, 3, cut.edge)
-    under = [e for e in worn if e.name.startswith(('przod', 'plecy', 'rekaw', 'mankiet', 'pasek', 'nogawki', 'kieszen', 'listwa'))]
+    under = [e for e in worn if e.name.startswith(('przod', 'plecy', 'pasek', 'nogawki', 'kieszen', 'listwa'))]
     for e in under:
         near = e.t[(e.p[e.t][:, :, 1] > form.belt - .06).all(1)]
         if len(near):
@@ -190,8 +195,11 @@ def with_flaps(who, form, p, t, w):
             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
             q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
             k = ss(.12, 0, r)
+            if side < 0:
+                q[:, 2] -= UNDER * ss(form.laps + .05, form.laps * .5, np.abs(q[:, 0])) * (q[:, 2] > 0) * ss(0, .02, form.belt - y)
             q[:, [0, 2]] += k * (ring - form.on(form.cloth.way(ring), ring[:, 1]))[:, [0, 2]]
             rows.append(q)
+        form.side[side] = s[np.argmin(np.abs(form.seam(ring)))]
         form.flaps[side] = s, np.array([ring, *rows])
         q = np.concatenate(rows)
         place = np.column_stack([np.tile(s, len(rows)), np.repeat(ROWS[1:], cols), np.full(len(q), side)])
@@ -254,10 +262,8 @@ def collar(who, form, name, own, under):
     along = pieces.unit(np.gradient(q, axis=0))
     up = pieces.evened_rows(pod.under(q)[1], 3)
     away = pieces.unit(np.cross(along, up))
-    centre = np.array([0, 0, neck[2]])
-    sign = np.sign((away * ((q - centre) * [1, 0, 1])).sum(1))
-    away *= sign[:, None]
-    rows, lift = [], []
+    away *= np.sign(away[2, 0] * q[2, 0])  # out on the chest, and so all the way round
+    rows = []
     fold = q + np.array([0, 1.0, 0]) * (stand * behind)[:, None] + away * (.004 * behind)[:, None]
     rows.append(q - up * .002 - away * .004)
     rows.append(fold)

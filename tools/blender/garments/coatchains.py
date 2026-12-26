@@ -10,8 +10,9 @@ from chains import HELD, rounded
 
 CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
 OVER = .05  # metres over the belt at which he holds the chains' upper point
-ROOM = .014  # metres from the trousers to the flap's middle line at least: at rest the card's room keeps it further
-AROUND = .92  # share of the trousers' points round a standing leg that lie inside its cone
+ROOM = .010, .022  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
+AROUND = (60, 92), (92, 92)  # per cent of the trousers' points round a standing thigh and shin, at either end, that lie inside its cone: the hips' width is no thigh's
+BENT = (80, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
 BEHIND = .10  # metres: how round the seat is
 GRIP, FOLDS = .2, .75  # as the apron's (`chains.HOLDS`, `chains.FOLDS`)
 
@@ -47,14 +48,14 @@ def round_leg(who, side):
     """[(from, to, radii)] of the trousers about a standing thigh and shin: circles round their sections near either end."""
     p, mark, out = who.legs, 1 if side == 'L' else -1, []
     own = p[p[:, 0] * np.sign(who.s.at['UpperLeg'][0] * mark) > -1e-9]
-    for a, b in (('UpperLeg', 'LowerLeg'), ('LowerLeg', 'Foot')):
+    for a, b, most in (('UpperLeg', 'LowerLeg', AROUND[0]), ('LowerLeg', 'Foot', AROUND[1])):
         a, b = (who.s.at[n] * [mark, 1, 1] for n in (a, b))
         ends, radii = [], []
-        for t in (.12, .88):
+        for t, share in zip((.12, .88), most):
             near = own[np.abs(own[:, 1] - (a + (b - a) * t)[1]) < .045]
             low, high = near[:, [0, 2]].min(0), near[:, [0, 2]].max(0)
             mid = (low + high) / 2
-            radii.append(float(np.percentile(np.linalg.norm(near[:, [0, 2]] - mid, axis=1), AROUND * 100)))
+            radii.append(float(np.percentile(np.linalg.norm(near[:, [0, 2]] - mid, axis=1), share)))
             ends.append(np.array([mid[0], a[1] if t < .5 else b[1], mid[1]]))
         out.append((*ends, radii))
     return out
@@ -72,7 +73,7 @@ def seat(who):
 def legs_of(who, side):
     out = []
     for own in (side, 'R' if side == 'L' else 'L'):
-        out += [(bone, over, stands, bent) for (bone, over, _, bent), stands in zip(chains.leg_sizes(who, own), round_leg(who, own))]
+        out += [(bone, over, stands, bent) for (bone, over, _, bent), stands in zip(chains.leg_sizes(who, own, BENT), round_leg(who, own))]
     return out + chains.belly(who) + seat(who)
 
 
@@ -96,7 +97,7 @@ def hung(who, made, places, material):
             return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
-                        'room': rounded(ROOM), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS))})
+                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS))})
         nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
     first = sum(map(len, copies))
     count, weights = CHAINS * JOINTS, {}

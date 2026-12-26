@@ -133,6 +133,9 @@ def cut_away(who, sewn, body, whole):
     p, n = body.points, glb.array(body.at['NORMAL']).astype(float)
     left = [t[~layers.hidden(p, t, n, tight, edge, safe)] for t in tris]
     left = [t[~layers.apart(p, t, edge, tight, safe)] for t in left]
+    over = next((made for g, made in sewn if g['klucz'] == 'plaszcz'), None)
+    if over:
+        left = under_coat(who, sewn, over, p, left, n)
     for i, (_, made) in enumerate(sewn):  # of the cloth only what lies deep under a sheet that hangs from the chest: a skirt swings away from the legs
         bibs = [sheet(made_['przod']) for g, made_ in sewn[i + 1:] if g['klucz'] == 'fartuch']
         for name, e in made.items():
@@ -140,6 +143,18 @@ def cut_away(who, sewn, body, whole):
                 deep = lid.p[(lid.edge <= .0011) | (lid.p[:, 1] < belt)]
                 layers.compact(e, layers.hidden(e.p, e.t, e.n, [lid], deep, layers.UNDER_BIB))
     return skins, left, said
+
+
+def under_coat(who, sewn, over, p, tris, n):
+    """The skin's triangles `tris` left under the coat `over`, and the shirt under it cut down in place: what lies deep behind its edges. The trousers stay whole, for the flaps swing."""
+    cover = [e for k, e in over.items() if k.startswith(('przod', 'plecy', 'rekaw'))]
+    edge = layers.openings(cover, (0, 0))
+    safe = np.where(np.abs(edge[:, 0]) > abs(who.s.at['LowerArm'][0]), layers.CUFF, np.where(edge[:, 1] < who.belt - .02, layers.LEG, layers.UNDER_COAT))
+    for g, made in sewn:
+        if g['warstwa'] < 20:
+            for name, e in made.items():  # the sleeves lie in the coat's own from the armhole to the wrist
+                layers.compact(e, np.full(len(e.t), True) if name.startswith(('rekaw', 'mankiet')) else layers.hidden(e.p, e.t, e.n, cover, edge, safe))
+    return [t[~layers.hidden(p, t, n, cover, edge, safe)] for t in tris]
 
 
 def sheet(e):

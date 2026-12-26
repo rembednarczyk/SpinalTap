@@ -17,6 +17,7 @@ STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the se
 CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
 ROUND = .40  # metres to each side in which an island of the skin has cloth
 UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
+UNDER_COAT = .09  # the same behind the front edges of an open coat
 SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
 
 
