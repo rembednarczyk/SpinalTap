@@ -1,0 +1,898 @@
+diff --git a/packages/app/src/arena/arena-address.ts b/packages/app/src/arena/arena-address.ts
+index 9b25ce4ef..172e1208f 100644
+--- a/packages/app/src/arena/arena-address.ts
++++ b/packages/app/src/arena/arena-address.ts
+@@ -13,3 +13,11 @@ export const arenaAddress = (search: string): { readonly situation: SituationId;
+   const params = new URLSearchParams(search);
+   return { situation: situationNamed(params.get("arena") || SITUATION_IDS[0]!), hour: Number(params.get("godzina") ?? NOON) };
+ };
++
++/** `search` with the situation and the hour of the moment in it, the rest of it as it was. */
++export const arenaSearch = (search: string, on: { readonly situation: SituationId; readonly hour: number }): string => {
++  const params = new URLSearchParams(search);
++  params.set("arena", on.situation);
++  params.set("godzina", String(on.hour));
++  return `?${params}`;
++};
+diff --git a/packages/app/src/arena/arena-camera.ts b/packages/app/src/arena/arena-camera.ts
+index 60a031a71..39d9c5203 100644
+--- a/packages/app/src/arena/arena-camera.ts
++++ b/packages/app/src/arena/arena-camera.ts
+@@ -1,14 +1,35 @@
+ import { FOV_ASPECT_RANGE, type Vec3, degToRad, horizontalFovOf } from "@seki/core";
++import { arenaPoint } from "./place";
+ import type { Situation } from "./situations";
+ 
+ export const ARENA_VIEWS = ["bok", "przod"] as const;
+-/** From her side, and from ahead of her. */
++/** From the side, and from the front. */
+ export type ArenaView = (typeof ARENA_VIEWS)[number];
+ 
++/** Where a view's camera stands: by default round her, turning as she does. */
++export interface Shot {
++  /** Metres from what it looks at. */
++  readonly distance: number;
++  /** How far ahead of her that is. */
++  readonly ahead: number;
++  /** The camera's angle off her facing, radians; positive to her right. */
++  readonly turn: number;
++  /** A spot of the arena it looks at in her place. */
++  readonly at?: { readonly x: number; readonly z: number };
++  /** A facing in place of hers: she turns about, the camera does not. */
++  readonly yaw?: number;
++}
++
+ /** Angle of the cameras from the bottom of the picture to its top: a long lens, so the figure near the edge keeps its shape. */
+ export const ARENA_FOV_DEG = 30;
+-/** The rig's angle across for it, in a window of `aspect`: a figure is as big in the picture whatever the window's shape. */
+-export const arenaFov = (aspect: number): number => horizontalFovOf(degToRad(ARENA_FOV_DEG), Math.min(FOV_ASPECT_RANGE[1], Math.max(FOV_ASPECT_RANGE[0], aspect)));
++/**
++ * The rig's angle across for it, in a window of `aspect`: a figure is as big in the picture whatever the window's shape,
++ * and smaller only in one too narrow for the situation, whose picture is `wide` times as wide as high.
++ */
++export const arenaFov = (aspect: number, wide: number): number => {
++  const vertical = 2 * Math.atan(Math.tan(degToRad(ARENA_FOV_DEG) / 2) * Math.max(1, wide / aspect));
++  return horizontalFovOf(vertical, Math.min(FOV_ASPECT_RANGE[1], Math.max(FOV_ASPECT_RANGE[0], aspect)));
++};
+ 
+ /** What the cameras look at over her feet: a little over the middle of her, room for a jump and for the ground. */
+ const AIM_Y = 0.95;
+@@ -22,17 +43,19 @@ const STRIDE = 0.1;
+ const STEP_HIGH = 0.25;
+ 
+ /**
+- * Where a camera of the arena stands and what it looks at, for her at `at` facing `yaw`; `floorAt` gives the ground's
+- * height at a point. The side camera is on her right, so she goes to the right of the picture. On a flight of steps up
+- * the one ahead of her rises until no step hides her feet.
++ * Where a camera of the arena stands and what it looks at, for her at `her` facing `facing`; `floorAt` gives the ground's
++ * height at a point. On a flight of steps up the one ahead of her rises until no step hides her feet; one on a spot
++ * of the arena stands level, and a wall in front of it stays there.
+  */
+-export const arenaEye = (view: ArenaView, at: Vec3, yaw: number, camera: Situation["camera"], floorAt: (x: number, z: number) => number): { readonly eye: Vec3; readonly target: Vec3 } => {
+-  const { distance } = camera;
+-  const angle = view === "bok" ? yaw + Math.PI / 2 : yaw + camera.frontTurn;
+-  const target = { x: at.x + Math.sin(yaw) * camera.ahead, y: at.y + AIM_Y, z: at.z + Math.cos(yaw) * camera.ahead };
++export const arenaEye = (shot: Shot, her: Vec3, facing: number, floorAt: (x: number, z: number) => number): { readonly eye: Vec3; readonly target: Vec3 } => {
++  const { distance } = shot;
++  const at = shot.at ? arenaPoint(shot.at.x, 0, shot.at.z) : her;
++  const yaw = shot.yaw ?? facing;
++  const angle = yaw + shot.turn;
++  const target = { x: at.x + Math.sin(yaw) * shot.ahead, y: at.y + AIM_Y, z: at.z + Math.cos(yaw) * shot.ahead };
+   const point = (s: number) => [target.x + Math.sin(angle) * s, target.z + Math.cos(angle) * s] as const;
+   let slope = 0;
+-  for (let i = 0; STEP_DEEP + i * STRIDE < distance; i++) {
++  for (let i = 0; !shot.at && STEP_DEEP + i * STRIDE < distance; i++) {
+     const s = STEP_DEEP + i * STRIDE;
+     const over = floorAt(...point(s)) - at.y - ANKLE_Y;
+     if (over > 0) slope = Math.max(slope, (over + STEP_HIGH) / s);
+@@ -40,3 +63,7 @@ export const arenaEye = (view: ArenaView, at: Vec3, yaw: number, camera: Situati
+   const [x, z] = point(distance);
+   return { eye: { x, y: Math.max(target.y, floorAt(x, z) + EYE_CLEAR, at.y + ANKLE_Y + slope * distance), z }, target };
+ };
++
++/** The camera of a situation's `view` now. */
++export const situationEye = (s: Situation, view: ArenaView, her: { readonly position: Vec3; readonly yaw: number }, floorAt: (x: number, z: number) => number) =>
++  arenaEye(s.camera[view], her.position, her.yaw, floorAt);
+diff --git a/packages/app/src/arena/arena-main.ts b/packages/app/src/arena/arena-main.ts
+index adad5edd4..bf1f9c0a6 100644
+--- a/packages/app/src/arena/arena-main.ts
++++ b/packages/app/src/arena/arena-main.ts
+@@ -3,28 +3,30 @@ import { SIM_DT, SeededRandom } from "@seki/sim";
+ import { DEFAULT_SETTINGS } from "@seki/ui";
+ import { loadCast } from "../boot-cast";
+ import { bootParams } from "../boot-params";
++import { bootLocale } from "../boot-start";
+ import { gameRendererOptions } from "../game-renderer";
+ import { bindGameplayFx } from "../presenters/gameplay-fx";
+ import { graphicsEffectsOfSettings } from "../presenters/graphics-effects";
+-import { applyEffects } from "../settings";
++import { applyEffects, defaultRenderResolution } from "../settings";
+ import { connectWorldRays } from "../world-rays";
+-import { type ArenaView, arenaEye, arenaFov } from "./arena-camera";
+-import { arenaAddress, situationNamed } from "./arena-address";
++import { type ArenaView, arenaFov, situationEye } from "./arena-camera";
++import { arenaAddress, arenaSearch, situationNamed } from "./arena-address";
++import { arenaPanel } from "./arena-panel";
++import { ArenaPlay } from "./arena-play";
+ import { type ArenaOptions, ArenaRun } from "./arena-run";
+ import { arenaFloor } from "./place";
+ import { countFetches, untilQuiet } from "./quiet";
+-import { type ArenaFrame, SITUATIONS, type SituationId, SITUATION_IDS, framesOf } from "./situations";
++import { type ArenaFrame, SITUATIONS, type SituationId, framesOf } from "./situations";
+ 
+ /**
+- * `?arena=<situation>` (ADR-0144): a situation of the game's mechanics on the arena, step by step and drawn on demand, by
+- * the renderer and the parts the game draws with. `&godzina=<n>` sets the hour, `&seed=<n>` another seed; the rest of the
+- * address is the game's (`?quality=`, `?look=`, `?models=`). The strips of `pnpm podglad --arena` are made of it.
++ * `?arena=<situation>` (ADR-0144): a situation of the game's mechanics on the arena, played from its panel or drawn on
++ * demand, by the renderer and the parts the game draws with. `&godzina=<n>` sets the hour, `&seed=<n>` another seed; the
++ * rest of the address is the game's (`?quality=`, `?look=`, `?models=`). The strips of `pnpm podglad --arena` are made of it.
+  */
+ export interface ArenaApi {
+   /** Loaded and compiled; the situation of the address stands at its start. */
+   ready: boolean;
+-  readonly situations: readonly string[];
+-  /** Width of a situation's picture for its height; what is wider may be cut off its sides. */
++  /** Width of a situation's picture for its height; a narrower window shows it smaller. */
+   aspect(name: string): number;
+   /** A situation from its start, in place of the one before: the pictures it has. */
+   open(name: string, options?: Partial<ArenaOptions>): Promise<readonly ArenaFrame[]>;
+@@ -38,20 +40,28 @@ declare global {
+   }
+ }
+ 
++const storage = ((): Storage | null => {
++  try {
++    return window.localStorage;
++  } catch {
++    return null;
++  }
++})();
+ const fetches = countFetches(window);
+ const boot = bootParams(location.search);
+ const address = arenaAddress(location.search);
+-const settings = DEFAULT_SETTINGS;
++const touch = boot.touch || window.matchMedia("(pointer: coarse)").matches;
++const settings = { ...DEFAULT_SETTINGS, renderResolution: defaultRenderResolution(touch, window.devicePixelRatio) };
+ const quality = boot.quality ?? settings.quality;
+ const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
+ const stage = new Stage(canvas, { reference: false, quality });
+-// No building, no street and no car stands here: the city's files would only hold the start up.
+-const renderer = new BabylonRenderer(stage, gameRendererOptions({ ...boot, city: false }, document.baseURI));
+-renderer.rig.horizontalFov = arenaFov(canvas.clientWidth / canvas.clientHeight);
++// Of the city's files only those of the car of `auto`: the rest would hold the start up, nothing else of the city stands here.
++const options = gameRendererOptions(boot, document.baseURI);
++const renderer = new BabylonRenderer(stage, { ...options, cityProps: options.cityProps?.filter((url) => /\/(vehicle-props|veh-koziol-hi)\.glb$/.test(url)) ?? null });
+ // The grain is drawn afresh each frame; held, it adds no difference between two pictures of a moment.
+ renderer.grading.pipeline.grain.animated = false;
+ applyEffects(renderer, settings);
+-renderer.setGraphicsOptions({ effects: graphicsEffectsOfSettings({ ...settings, quality }) });
++renderer.setGraphicsOptions({ effects: graphicsEffectsOfSettings({ ...settings, quality }), resolution: settings.renderResolution });
+ if (boot.models !== null) loadCast({ renderer, preview: { setModels: () => {}, warm: () => {} } }, boot.models, boot.textures ?? settings.characterTextures, document.baseURI);
+ 
+ let run: ArenaRun;
+@@ -59,45 +69,69 @@ let open: SituationId;
+ connectWorldRays(renderer, () => run.sim);
+ 
+ const look = (view: ArenaView): void => {
++  renderer.rig.horizontalFov = arenaFov(canvas.clientWidth / canvas.clientHeight, SITUATIONS[open].camera.aspect);
+   const p = run.sim.player();
+   if (!p) return;
+-  const { eye, target } = arenaEye(view, p.position, p.yaw, SITUATIONS[open].camera, (x, z) => arenaFloor(run.sim.world, x, z));
++  const { eye, target } = situationEye(SITUATIONS[open], view, p, (x, z) => arenaFloor(run.sim.world, x, z));
+   renderer.rig.setReferenceView(eye, target);
+ };
+ 
+-const start = (id: SituationId, options: Partial<ArenaOptions>): void => {
+-  const seed = options.seed ?? boot.seed ?? SITUATIONS[id].seed;
++const start = (id: SituationId, hour: number, seed = boot.seed ?? SITUATIONS[id].seed): void => {
+   // The engine's own chance, from the situation's seed. The eyes still differ between two openings: a model comes back
+   // from the engine's pool with its face's count to the next blink, and the chance it was made with.
+   const random = new SeededRandom(seed);
+   Math.random = () => random.next();
+   open = id;
+-  run = new ArenaRun(renderer, SITUATIONS[id], { hour: options.hour ?? address.hour, seed });
++  run = new ArenaRun(renderer, SITUATIONS[id], { hour, seed });
+   bindGameplayFx(run.bus, renderer.effects, () => run.sim.player()?.id);
+   look("bok");
+ };
+ 
+ const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+ 
++/** The moment as it stands, twice: the first moves the camera's shadow and light, the second is what is seen. */
+ const drawn = (): void => {
+-  renderer.frame(0);
+-  stage.scene.render();
++  for (let i = 0; i < 2; i++) {
++    renderer.frame(0);
++    stage.scene.render();
++  }
+ };
+ 
++const play = new ArenaPlay(
++  {
++    async open(id, hour, seed) {
++      start(id, hour, seed);
++      await untilQuiet(
++        () => fetches() > 0 || stage.scene.isLoading || renderer.stats.modelsLoading > 0,
++        () => (renderer.frame(0), nextFrame()),
++      );
++      return run.length;
++    },
++    advance: () => run.advance(),
++    draw(view, alpha, seconds, steps) {
++      if (seconds === 0) {
++        look(view);
++        return drawn();
++      }
++      run.draw(alpha);
++      look(view);
++      renderer.frame(seconds, steps * SIM_DT);
++      stage.scene.render();
++    },
++  },
++  address,
++);
++
+ const api: ArenaApi = {
+   ready: false,
+-  situations: SITUATION_IDS,
+   aspect: (name) => SITUATIONS[situationNamed(name)].camera.aspect,
+-  async open(name, options = {}) {
+-    const id = situationNamed(name);
+-    start(id, options);
+-    await untilQuiet(
+-      () => fetches() > 0 || stage.scene.isLoading || renderer.stats.modelsLoading > 0,
+-      () => (renderer.frame(0), nextFrame()),
+-    );
+-    return framesOf(SITUATIONS[id]);
++  async open(name, { hour = play.state.hour, seed } = {}) {
++    const situation = situationNamed(name);
++    await play.open({ situation, hour, ...(seed === undefined ? {} : { seed }) });
++    return framesOf(SITUATIONS[situation]);
+   },
+   shoot(frame, view) {
++    play.pause();
+     const to = framesOf(SITUATIONS[open])[frame];
+     if (!to || to.step < run.steps) throw new Error(`arena: no picture ${frame} ahead in ${open}`);
+     while (run.steps < to.step) {
+@@ -106,20 +140,35 @@ const api: ArenaApi = {
+       renderer.frame(SIM_DT);
+     }
+     look(view);
+-    // The first moves the camera's shadow and light, the second is what is read.
+-    drawn();
+     drawn();
++    play.stand(run.steps);
+     return captureFrame(stage);
+   },
+ };
+ 
+ // The address's situation is on the arena while the renderer prepares, so its figures' files and shaders come first.
+-const first = address.situation;
+-start(first, {});
++start(address.situation, address.hour);
+ renderer.loading.stepped = true;
+ stage.engine.runRenderLoop(() => renderer.frame(SIM_DT));
+ await renderer.prepare(run!.sim.player()!.position, () => {});
+ stage.engine.stopRenderLoop();
+-await api.open(first);
++await play.open();
++
++arenaPanel(document, bootLocale(storage), play);
++const shown = play.onChange;
++play.onChange = (s) => {
++  shown(s);
++  // The address keeps up, so the link in the browser's bar opens what is on.
++  const search = arenaSearch(location.search, s);
++  if (search !== location.search) history.replaceState(null, "", search);
++};
++window.addEventListener("resize", () => play.redraw());
++let last = performance.now();
++const tick = (now: number): void => {
++  requestAnimationFrame(tick);
++  play.frame((now - last) / 1000);
++  last = now;
++};
++requestAnimationFrame(tick);
+ api.ready = true;
+ window.__arena = api;
+diff --git a/packages/app/src/arena/arena-run.ts b/packages/app/src/arena/arena-run.ts
+index 9db9852b8..680596ecf 100644
+--- a/packages/app/src/arena/arena-run.ts
++++ b/packages/app/src/arena/arena-run.ts
+@@ -1,5 +1,5 @@
+-import { type AudioPort, type DomainEvents, EventBus, type InputFrame, type RenderPort, typicalWeather } from "@seki/core";
+-import { RenderSync, SIM_HZ, Simulation } from "@seki/sim";
++import { type AudioPort, type DomainEvents, type DomainState, EventBus, type InputFrame, type RenderPort, WEAPON_CATALOG, grantWeapon, typicalWeather } from "@seki/core";
++import { RenderSync, SIM_HZ, Simulation, standingCar } from "@seki/sim";
+ import { createUiStore } from "@seki/ui";
+ import { WeatherController } from "../controllers/weather";
+ import { presentCombat } from "../presenters/combat";
+@@ -17,16 +17,39 @@ export interface ArenaOptions {
+   readonly seed?: number;
+ }
+ 
++const enemyKey = (i: number): string => `arena-${i + 1}`;
++
++/** Magazines of ammo she has besides the one in her gun. */
++const SPARE_MAGAZINES = 3;
++
++/** The part of the player's state a situation is further into the story with than a new game. */
++const storyOf = ({ story }: Situation, domain: DomainState): Partial<DomainState> => {
++  if (!story) return {};
++  const { magazine } = WEAPON_CATALOG[story.weapon];
++  const { inventory, equipment, ammo, slot } = grantWeapon(domain, story.weapon, magazine, SPARE_MAGAZINES * magazine);
++  return { flags: [...domain.flags, ...story.flags], progression: { ...domain.progression, level: story.level }, inventory, ammo, equipment: { ...equipment, active: slot ?? equipment.active } };
++};
++
+ /** The situation's world at its start: a new game's, moved to the arena, on her feet in third person. */
+ export const arenaSimulation = (s: Situation, { hour, seed = s.seed }: ArenaOptions, bus = new EventBus<DomainEvents>()): Simulation => {
+   const chunks = [
+-    arenaChunk(s.enemies.map(({ type, x, z, yaw }, i) => ({ kind: "ganger", enemy: type, spawn: { key: `arena-${i + 1}`, position: { x, y: 0, z }, yaw, tag: null } }))),
++    arenaChunk(
++      s.enemies.map(({ type, x, z, yaw }, i) => ({ kind: "ganger", enemy: type, spawn: { key: enemyKey(i), position: { x, y: 0, z }, yaw, tag: null } })),
++      s.covers,
++    ),
+   ];
+   const fresh = Simulation.create({ seed, chunks }).snapshot(null, "arena", "");
+   // From a snapshot with her already there, so the arena is what the world streams in first, not the clinic.
+   const entities = fresh.entities.map((e) => (e.key === "player" ? { ...e, position: arenaPoint(s.start.x, 0, s.start.z), yaw: s.start.yaw } : e));
+-  const domain = { ...fresh.domain, clock: { ...fresh.domain.clock, seconds: hour * 3600 }, preferences: { ...fresh.domain.preferences, cameraMode: "TPP" as const } };
+-  return Simulation.fromSnapshot({ ...fresh, domain, entities }, bus, "off", "off", chunks);
++  const domain = { ...fresh.domain, ...storyOf(s, fresh.domain), clock: { ...fresh.domain.clock, seconds: hour * 3600 }, preferences: { ...fresh.domain.preferences, cameraMode: "TPP" as const } };
++  const cars = s.car ? [standingCar(s.car.model, 0, arenaPoint(s.car.x, 0, s.car.z), s.car.yaw)] : [];
++  const sim = Simulation.fromSnapshot({ ...fresh, domain, entities, cars }, bus, "off", "off", chunks);
++  // Its people come with the arena's chunk, whole; one hurt from the start is so from here.
++  s.enemies.forEach(({ health = 1 }, i) => {
++    const e = [...sim.world].find((o) => o.key === enemyKey(i));
++    if (e?.health) e.health = { ...e.health, current: Math.round(e.health.max * health) };
++  });
++  return sim;
+ };
+ 
+ const SILENT: AudioPort = { play: () => {}, stopAll: () => {} };
+@@ -64,17 +87,28 @@ export class ArenaRun {
+     this.draw();
+   }
+ 
+-  /** One step of the player's input, drawn where it ends. */
+-  step(): void {
++  /** All its steps. */
++  get length(): number {
++    return this.inputs.length;
++  }
++
++  /** One step of the player's input, not drawn yet. */
++  advance(): void {
+     const input = this.inputs[this.steps];
+     if (!input) throw new Error(`arena: the situation has ${this.inputs.length} steps`);
+     this.sim.step(input);
+     this.steps++;
++  }
++
++  /** One step, drawn where it ends. */
++  step(): void {
++    this.advance();
+     this.draw();
+   }
+ 
+-  private draw(): void {
+-    drawWorld(this.view, this.sim, 1);
++  /** The world at `alpha` between the last two steps, by default where the last one ends. */
++  draw(alpha = 1): void {
++    drawWorld(this.view, this.sim, alpha);
+     this.weather.frame();
+     this.light.frame(this.sim.clock);
+   }
+diff --git a/packages/app/src/arena/place.ts b/packages/app/src/arena/place.ts
+index c7a31417d..2384b916a 100644
+--- a/packages/app/src/arena/place.ts
++++ b/packages/app/src/arena/place.ts
+@@ -40,8 +40,24 @@ const ramp = (x0: number, x1: number): StaticProp => {
+ /** A point of the arena in the world. */
+ export const arenaPoint = (x: number, y: number, z: number): Vec3 => placeAt(AT, v(x, y, z));
+ 
+-/** The arena with a situation's people, in its own coordinates. */
+-export const arenaChunk = (actors: readonly ActorDef[]): ChunkDef => ({
++/** A low wall and the place behind it, where one crouches: `yaw` looks over the wall. */
++export interface ArenaCover {
++  readonly x: number;
++  readonly z: number;
++  readonly yaw: number;
++}
++/** As high as W-3's belts, a crouching gunner's cover, and as far before its feet (`tessen-w3/cover.ts`). */
++const WALL = { long: 2.4, thick: 0.4, high: 1.2, off: 0.7 } as const;
++
++/** Its wall, square to the arena: `yaw` is a whole number of quarter turns. */
++const wallOf = ({ x, z, yaw }: ArenaCover): StaticProp => {
++  const [dx, dz] = [Math.round(Math.sin(yaw)), Math.round(Math.cos(yaw))];
++  const ahead = WALL.off + WALL.thick / 2;
++  return crate(x + dx * ahead, z + dz * ahead, dx ? WALL.thick : WALL.long, WALL.high, dx ? WALL.long : WALL.thick);
++};
++
++/** The arena with a situation's people and low walls, in its own coordinates. */
++export const arenaChunk = (actors: readonly ActorDef[], covers: readonly ArenaCover[] = []): ChunkDef => ({
+   id: "arena",
+   district: "shinsekai-7",
+   bounds: placeRect(AT, { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF }),
+@@ -52,8 +68,11 @@ export const arenaChunk = (actors: readonly ActorDef[]): ChunkDef => ({
+     deck(LANDING_FROM, LANDING_TO, SIDES[0], SIDES[1], LANDING_Y, LANDING_Y),
+     ramp(LANDING_TO, RAMP_TO),
+     crate(-6, 12, 1.2, 1.2, 1.2),
++    ...covers.map(wallOf),
+   ]),
+   actors: actors.map((a) => placeActor(AT, a)),
++  // A gunner takes one by the game's own rules: on its side of the wall, in its weapon's band.
++  cover: covers.map(({ x, z, yaw }, i) => ({ id: `arena-${i + 1}`, at: arenaPoint(x, 0, z), facing: yaw, low: true })),
+ });
+ 
+ /** Height of the arena's top surface at a point of the world; nothing stands over the landing. */
+diff --git a/packages/app/src/arena/situations.ts b/packages/app/src/arena/situations.ts
+index a7e9c713a..2b52133c9 100644
+--- a/packages/app/src/arena/situations.ts
++++ b/packages/app/src/arena/situations.ts
+@@ -1,6 +1,7 @@
+-import { type EnemyTypeId, EMPTY_INPUT, type InputFrame } from "@seki/core";
++import { type EnemyTypeId, EMPTY_INPUT, type InputFrame, type VehicleModel, type WeaponId } from "@seki/core";
+ import { SIM_HZ } from "@seki/sim";
+-import { CLIMB_Z } from "./place";
++import type { ArenaView, Shot } from "./arena-camera";
++import { type ArenaCover, CLIMB_Z } from "./place";
+ 
+ /** A stretch of the player's input. */
+ export interface Act {
+@@ -13,6 +14,8 @@ export interface Act {
+   readonly press?: Partial<InputFrame>;
+   /** Radians she turns through over the act, evenly; positive to her right. */
+   readonly turn?: number;
++  /** Radians her look goes down over the act, evenly. */
++  readonly tilt?: number;
+ }
+ 
+ export interface ArenaEnemy {
+@@ -20,6 +23,8 @@ export interface ArenaEnemy {
+   readonly x: number;
+   readonly z: number;
+   readonly yaw: number;
++  /** Its health at the start, 0..1 of its whole; whole by default. */
++  readonly health?: number;
+ }
+ 
+ /**
+@@ -31,16 +36,33 @@ export interface Situation {
+   /** Where she stands on the floor of the arena and which way she faces (0: +z, a quarter turn: +x). */
+   readonly start: { readonly x: number; readonly z: number; readonly yaw: number };
+   readonly enemies: readonly ArenaEnemy[];
++  /** Low walls, each with the place behind it. */
++  readonly covers?: readonly ArenaCover[];
++  /** A car of her own standing there. */
++  readonly car?: { readonly model: VehicleModel; readonly x: number; readonly z: number; readonly yaw: number };
++  /** What a new game has not given her yet: the story's flags, her level, a gun with a full magazine and ammo to fill it again. */
++  readonly story?: { readonly flags: readonly string[]; readonly level: number; readonly weapon: WeaponId };
+   readonly acts: readonly Act[];
+   /** The moments of the strip's pictures, seconds from the start. */
+   readonly frames: readonly number[];
+-  /** The cameras: metres from what they look at, how far ahead of her that is, and the front one's turn off her facing (radians). */
+-  readonly camera: { readonly distance: number; readonly ahead: number; readonly frontTurn: number; readonly aspect: number };
++  /** The cameras, and how many times wider than high the picture is that holds everyone in it. */
++  readonly camera: Readonly<Record<ArenaView, Shot>> & { readonly aspect: number };
+ }
+ 
+ const EAST = Math.PI / 2;
++/** From her right, so she goes to the right of the picture. */
++const RIGHT = Math.PI / 2;
+ /** Her alone: the whole figure with a hand's breadth over and under. */
+-const ALONE = { distance: 5, ahead: 0, frontTurn: 0, aspect: 2 / 3 } as const;
++const ALONE = { bok: { distance: 5, ahead: 0, turn: RIGHT }, przod: { distance: 5, ahead: 0, turn: 0 }, aspect: 2 / 3 } as const;
++
++/** Behind a low wall each, so far apart that the submachine gun of his is in its band. */
++const HERS = { x: -9, z: 0, yaw: EAST } as const;
++const HIS = { x: -0.5, z: 0, yaw: -EAST } as const;
++/** After the first job with the fixer: until then the Hebi spare an unarmed newcomer. At this level they are no novices, who take no cover. */
++const ARMED = { flags: ["met_fixer"], level: 5, weapon: "unity9" } as const;
++/** From her wall at his chest: her gun is over her right shoulder. */
++const AT_HIM = EAST - 0.062;
++const AT_CHEST = 0.02;
+ 
+ const TABLE = {
+   /** A run brought to a stand, on the flat and half way up the steps. */
+@@ -88,7 +110,63 @@ const TABLE = {
+     ],
+     // Those at 0.75, 1.15 and 2.835 s are the steps the blows land in (`arena-situations.test.ts`).
+     frames: [0.5, 0.65, 0.75, 0.9, 1.15, 1.35, 2.6, 2.835, 2.95, 3.2],
+-    camera: { distance: 6, ahead: 0.8, frontTurn: 0.75, aspect: 1 },
++    camera: { bok: { distance: 6, ahead: 0.95, turn: RIGHT }, przod: { distance: 6, ahead: 0.95, turn: 0.75 }, aspect: 1.25 },
++  },
++  /** She and a Hebi gunner behind a low wall each: she rises, hits him and ducks; he hides, then rises and hits her. */
++  oslona: {
++    seed: 7,
++    start: { x: HERS.x, z: HERS.z, yaw: AT_HIM },
++    enemies: [{ type: "hebi_ganger", x: 0, z: HIS.z, yaw: -EAST }],
++    covers: [HERS, HIS],
++    story: ARMED,
++    acts: [
++      { name: "za oslona", seconds: 0.8, hold: { crouch: true } },
++      { name: "wychylenie", seconds: 0.6, hold: { aim: true }, tilt: AT_CHEST },
++      { name: "ogien Seki", seconds: 0.1, hold: { aim: true, fire: true } },
++      { name: "ogien Seki", seconds: 0.3, hold: { aim: true } },
++      { name: "chowa sie", seconds: 1, hold: { crouch: true } },
++      { name: "ogien Hebi", seconds: 1.6, hold: { aim: true } },
++    ],
++    frames: [0.75, 1.1, 1.35, 1.417, 1.55, 1.85, 2.3, 2.7, 2.983, 3.2, 4.167, 4.3],
++    // Both from the side; from the front him alone.
++    camera: { bok: { distance: 9.2, ahead: 0, turn: RIGHT, at: { x: -4.5, z: 0 }, yaw: EAST }, przod: { distance: 5.6, ahead: 0, turn: 0.6, at: { x: -0.16, z: 0 }, yaw: -EAST }, aspect: 2.2 },
++  },
++  /** A Hebi gunner hurt before he is behind his wall, and hurt again as he rises over it. */
++  "oslona-ranny": {
++    seed: 7,
++    start: { x: HERS.x, z: HERS.z, yaw: EAST - 0.05 },
++    enemies: [{ type: "hebi_ganger", x: 2, z: HIS.z, yaw: -EAST, health: 0.5 }],
++    covers: [HERS, HIS],
++    story: ARMED,
++    acts: [
++      { name: "cel", seconds: 0.6, hold: { aim: true }, tilt: AT_CHEST },
++      { name: "trafienie", seconds: 0.1, hold: { aim: true, fire: true } },
++      { name: "wchodzi ranny", seconds: 1, hold: { aim: true }, turn: -0.012 },
++      { name: "za oslona", seconds: 0.8, hold: { aim: true } },
++      { name: "wychylenie", seconds: 0.8, hold: { aim: true } },
++      { name: "trafienie 2", seconds: 0.1, hold: { aim: true, fire: true } },
++      { name: "ogien Hebi", seconds: 2.4, hold: { aim: true } },
++      { name: "chowa sie", seconds: 0.8, hold: { aim: true } },
++    ],
++    frames: [0.55, 0.617, 0.75, 0.95, 1.15, 1.35, 1.5, 1.95, 2.65, 3.3, 3.317, 3.45, 5.95, 6.4],
++    camera: { bok: { distance: 5.8, ahead: 0, turn: RIGHT, at: { x: 0.6, z: 0 }, yaw: EAST }, przod: { distance: 5.8, ahead: 0, turn: 0.6, at: { x: 0.6, z: 0 }, yaw: -EAST }, aspect: 1.45 },
++  },
++  /** A car of hers: in by the driver's door, off, braked to a stand, out. */
++  auto: {
++    seed: 7,
++    start: { x: 0.2, z: 1.9, yaw: Math.PI },
++    enemies: [],
++    car: { model: "sedan", x: 0, z: 0, yaw: EAST },
++    acts: [
++      { name: "stoi", seconds: 0.2 },
++      { name: "wsiada", seconds: 3.2, press: { interact: true } },
++      { name: "rusza", seconds: 1.5, hold: { moveZ: 1 } },
++      { name: "hamuje", seconds: 1.4, hold: { moveZ: -1 } },
++      { name: "wysiada", seconds: 2.6, press: { interact: true } },
++    ],
++    frames: [0.15, 0.5, 0.9, 1.4, 1.9, 2.4, 3.1, 4, 4.8, 5.5, 6.2, 6.8, 7.4, 8, 8.6],
++    // From the left, the driver's side; the car's heading, for she turns about to get in.
++    camera: { bok: { distance: 6.2, ahead: 0, turn: -RIGHT, yaw: EAST }, przod: { distance: 6.4, ahead: 0.4, turn: -0.7, yaw: EAST }, aspect: 1.85 },
+   },
+ } as const satisfies Record<string, Situation>;
+ 
+@@ -101,9 +179,9 @@ const stepsOf = (seconds: number): number => Math.round(seconds * SIM_HZ);
+ 
+ /** The player's input of each step, over all the acts. */
+ export const inputsOf = (s: Situation): InputFrame[] =>
+-  s.acts.flatMap(({ seconds, hold, press, turn }) => {
++  s.acts.flatMap(({ seconds, hold, press, turn, tilt }) => {
+     const n = stepsOf(seconds);
+-    const held: InputFrame = { ...EMPTY_INPUT, ...hold, ...(turn === undefined ? {} : { lookYaw: turn / n }) };
++    const held: InputFrame = { ...EMPTY_INPUT, ...hold, ...(turn === undefined ? {} : { lookYaw: turn / n }), ...(tilt === undefined ? {} : { lookPitch: tilt / n }) };
+     return Array.from({ length: n }, (_, i) => (i === 0 && press ? { ...held, ...press } : held));
+   });
+ 
+diff --git a/packages/app/test/arena-situations.test.ts b/packages/app/test/arena-situations.test.ts
+index 2c374f06e..79c4b1d4a 100644
+--- a/packages/app/test/arena-situations.test.ts
++++ b/packages/app/test/arena-situations.test.ts
+@@ -1,10 +1,10 @@
+-import { verticalFov } from "@seki/core";
++import { type Vec3, verticalFov } from "@seki/core";
+ import { describe, expect, it } from "vitest";
+-import { arenaAddress } from "../src/arena/arena-address";
+-import { ARENA_VIEWS, arenaEye, arenaFov } from "../src/arena/arena-camera";
++import { arenaAddress, arenaSearch } from "../src/arena/arena-address";
++import { ARENA_FOV_DEG, ARENA_VIEWS, type ArenaView, arenaEye, arenaFov, situationEye } from "../src/arena/arena-camera";
+ import { ArenaRun, arenaSimulation } from "../src/arena/arena-run";
+ import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaChunk, arenaFloor, arenaPoint } from "../src/arena/place";
+-import { SITUATIONS, SITUATION_IDS, type Situation, framesOf, inputsOf, isSituation } from "../src/arena/situations";
++import { SITUATIONS, SITUATION_IDS, type Situation, type SituationId, framesOf, inputsOf, isSituation } from "../src/arena/situations";
+ import { renderCalls } from "./fixtures/render-calls";
+ 
+ /** The arena's situations (ADR-0144): the same each time, and showing what their names and captions say. */
+@@ -94,19 +94,96 @@ describe("the pictures of a situation", () => {
+   });
+ });
+ 
++describe("the fight from cover", () => {
++  /** The shots that hit and by whom, and how the gunner was in the step of each: up or down, hiding or up for his burst. */
++  const fight = (id: SituationId) => {
++    const s = SITUATIONS[id];
++    const r = run(s);
++    const her = r.sim.player()!;
++    const him = [...r.sim.world].find((e) => e.enemy)!;
++    const log: { step: number; what: string }[] = [];
++    r.bus.on("DamageDealt", (e) => void log.push({ step: r.steps + 1, what: e.sourceId === her.id ? "hers" : "his" }));
++    const at = new Map<number, { crouch: number; hidden: number; share: number; away: number; herCrouch: number }>();
++    for (const _ of inputsOf(s)) {
++      r.step();
++      at.set(r.steps, {
++        crouch: him.posture?.amount ?? 0,
++        hidden: him.cover?.t ?? 0,
++        share: him.health!.current / him.health!.max,
++        away: him.position.x - origin.x,
++        herCrouch: her.posture?.amount ?? 0,
++      });
++    }
++    return { at, log, frames: framesOf(s) };
++  };
++
++  it("oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture", () => {
++    const { at, log, frames } = fight("oslona");
++    expect(log.map((l) => l.what)).toEqual(["hers", "his", "his"]);
++    const steps = frames.map((f) => f.step);
++    for (const l of log) expect(steps).toContain(l.step);
++    const [first, second, last] = log.map((l) => at.get(l.step)!);
++    expect(first!.herCrouch).toBeLessThan(0.3);
++    // Both down behind their walls between the two.
++    expect(frames.some(({ step }) => step > log[0]!.step && step < log[1]!.step && at.get(step)!.hidden === 1 && at.get(step)!.crouch === 1 && at.get(step)!.herCrouch > 0.9)).toBe(true);
++    expect(second!.crouch).toBeLessThan(0.3);
++    expect([last!.crouch, last!.herCrouch]).toEqual([0, 0]);
++  });
++
++  it("oslona-ranny: hit on his way, he walks behind the wall hurt, hides, is hit again as he stands over it and hides once more", () => {
++    const { at, log, frames } = fight("oslona-ranny");
++    const hers = log.filter((l) => l.what === "hers").map((l) => l.step);
++    expect(hers).toHaveLength(2);
++    for (const step of hers) expect(frames.map((f) => f.step)).toContain(step);
++    const [first, second] = hers.map((step) => at.get(step)!);
++    const last = at.get(frames.at(-1)!.step)!;
++    expect(first!.away - second!.away).toBeGreaterThan(1.5);
++    // Hurt as the picture tells (`HURT_FROM`) from the first hit on, badly from the second, and alive.
++    expect(at.get(frames[0]!.step)!.share).toBeGreaterThanOrEqual(0.5);
++    expect(first!.share).toBeLessThan(0.35);
++    expect(second!.share).toBeLessThan(0.15);
++    expect(second!.share).toBeGreaterThan(0);
++    expect(frames.some(({ step }) => step > hers[0]! && step < hers[1]! && at.get(step)!.hidden === 1)).toBe(true);
++    expect([second!.crouch, last.hidden]).toEqual([0, 1]);
++  });
++});
++
++it("auto: she gets in, drives off, brakes to a stand and gets out beside the car", () => {
++  const s = SITUATIONS.auto;
++  const r = run(s);
++  const car = r.sim.world.with("car").first!;
++  const shots = framesOf(s).map(({ step, act }) => {
++    while (r.steps < step) r.step();
++    const { driving, carAct } = r.sim.session;
++    return { act, way: carAct?.kind ?? (driving === null ? "on foot" : "driving"), speed: Math.hypot(car.car!.vel.x, car.car!.vel.z), x: car.position.x - origin.x };
++  });
++  const of = (act: string) => shots.filter((q) => q.act === act);
++  expect([...new Set(shots.map((q) => `${q.act}: ${q.way}`))]).toEqual(["stoi: on foot", "wsiada: enter", "rusza: driving", "hamuje: driving", "wysiada: exit", "wysiada: on foot"]);
++  expect(Math.max(...of("rusza").map((q) => q.speed))).toBeGreaterThan(5);
++  for (const q of of("wysiada")) expect(q.speed).toBeLessThan(0.3);
++  expect(shots.at(-1)!.x).toBeGreaterThan(5);
++  const { position: p } = r.sim.player()!;
++  expect(Math.hypot(p.x - car.position.x, p.z - car.position.z)).toBeLessThan(2.5);
++});
++
+ describe("the arena's cameras", () => {
+-  const camera = { distance: 5, ahead: 0, frontTurn: 0, aspect: 1 };
++  const front = { distance: 5, ahead: 0, turn: 0 };
+   const at = { x: 1, y: 0, z: 2 };
+   it("stand on her right and ahead of her, level with what they look at", () => {
+     // Facing +z her right is +x.
+-    const [side, front] = ARENA_VIEWS.map((view) => arenaEye(view, at, 0, camera, () => 0));
++    const [side, ahead] = ARENA_VIEWS.map((view) => situationEye(SITUATIONS.stop, view, { position: at, yaw: 0 }, () => 0));
+     expect(side!.eye.x - at.x).toBeCloseTo(5);
+     expect(side!.eye.z - at.z).toBeCloseTo(0);
+-    expect(front!.eye.x - at.x).toBeCloseTo(0);
+-    expect(front!.eye.z - at.z).toBeCloseTo(5);
+-    for (const { eye, target } of [side!, front!]) expect(eye.y).toBe(target.y);
++    expect(ahead!.eye.x - at.x).toBeCloseTo(0);
++    expect(ahead!.eye.z - at.z).toBeCloseTo(5);
++    for (const { eye, target } of [side!, ahead!]) expect(eye.y).toBe(target.y);
+   });
+-  const eyeOver = (floorAt: (x: number, z: number) => number) => arenaEye("przod", at, 0, camera, floorAt).eye.y;
++  it("on a spot of the arena stay there, whatever she does, and mind no wall before them", () => {
++    const { eye, target } = arenaEye({ ...front, ahead: 1, at: { x: 3, z: -4 }, yaw: Math.PI / 2 }, at, 1, (x) => (x < arenaPoint(6, 0, 0).x ? 2 : 0));
++    expect(target).toEqual({ ...arenaPoint(4, 0.95, -4), z: expect.closeTo(arenaPoint(4, 0, -4).z) });
++    expect(eye).toEqual({ ...arenaPoint(9, 0.95, -4), z: expect.closeTo(arenaPoint(9, 0, -4).z) });
++  });
++  const eyeOver = (floorAt: (x: number, z: number) => number) => arenaEye(front, at, 0, floorAt).eye.y;
+   it("rise over the ground they stand on where it is higher than her, not where it is lower", () => {
+     const from = (floor: number) => eyeOver((_, z) => (z > at.z + 4.95 ? floor : 0)) - floor;
+     expect(from(2)).toBeCloseTo(0.9);
+@@ -149,20 +226,78 @@ describe("the arena's place", () => {
+   });
+ });
+ 
+-it("her whole figure stands in the picture and fills half of it, whatever the window's shape", () => {
+-  for (const aspect of [2 / 3, 1, 16 / 9, 3])
++/** How far a point of the world is off the middle of a view's picture: across and up, in halves of its height. */
++const inPicture = ({ eye, target }: ReturnType<typeof arenaEye>, p: Vec3) => {
++  const f = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z };
++  const level = Math.hypot(f.x, f.z);
++  const long = Math.hypot(level, f.y);
++  const d = { x: p.x - eye.x, y: p.y - eye.y, z: p.z - eye.z };
++  const deep = (d.x * f.x + d.y * f.y + d.z * f.z) / long;
++  const half = deep * Math.tan(((ARENA_FOV_DEG / 2) * Math.PI) / 180);
++  return { across: Math.abs((d.x * f.z - d.z * f.x) / level) / half, up: Math.abs((d.y * level - (f.y * (d.x * f.x + d.z * f.z)) / level) / long) / half };
++};
++
++describe("everyone a view is for stands in it whole at every picture", () => {
++  /** Whom each view shows, and how far an arm, a head thrown back or a bonnet reaches from its middle (m). */
++  const SHOWN: Record<SituationId, Record<ArenaView, Partial<Record<"her" | "him" | "car", number>>>> = {
++    stop: { bok: { her: 0.5 }, przod: { her: 0.5 } },
++    chod: { bok: { her: 0.5 }, przod: { her: 0.5 } },
++    cios: { bok: { her: 0.7, him: 0.9 }, przod: { her: 0.7, him: 0.9 } },
++    oslona: { bok: { her: 0.7, him: 0.7 }, przod: { him: 0.7 } },
++    "oslona-ranny": { bok: { him: 0.7 }, przod: { him: 0.7 } },
++    auto: { bok: { her: 0.5, car: 2.2 }, przod: { her: 0.5, car: 1.8 } },
++  };
++  it.each(SITUATION_IDS)("%s", (id) => {
++    const s = SITUATIONS[id];
++    const r = run(s);
++    const who = { her: r.sim.player(), him: [...r.sim.world].find((e) => e.enemy), car: r.sim.world.with("car").first };
++    for (const { step } of framesOf(s)) {
++      while (r.steps < step) r.step();
++      for (const view of ARENA_VIEWS) {
++        const camera = situationEye(s, view, r.sim.player()!, (x, z) => arenaFloor(r.sim.world, x, z));
++        for (const [name, reach] of Object.entries(SHOWN[id][view])) {
++          const { position: p } = who[name as keyof typeof who]!;
++          const feet = name === "car" ? 0 : p.y;
++          const seen = [0, 1.75].flatMap((y) => [-reach, 0, reach].map((d) => inPicture(camera, { x: p.x + d, y: feet + y, z: p.z })));
++          expect({ step, view, name, whole: Math.max(...seen.map((q) => q.across)) < s.camera.aspect && Math.max(...seen.map((q) => q.up)) < 1 }).toEqual({ step, view, name, whole: true });
++        }
++      }
++    }
++  });
++});
++
++describe("a figure's size in the picture", () => {
++  const share = (distance: number, aspect: number, wide: number) => 1.65 / (2 * distance * Math.tan(verticalFov(arenaFov(aspect, wide), aspect) / 2));
++  it("half of its height or more in a view of every situation, a third in the other, whatever the window's shape", () => {
+     for (const id of SITUATION_IDS) {
+-      const share = 1.65 / (2 * SITUATIONS[id].camera.distance * Math.tan(verticalFov(arenaFov(aspect), aspect) / 2));
+-      expect(share).toBeGreaterThan(0.5);
+-      expect(share).toBeLessThan(0.7);
++      const { bok, przod, aspect: wide } = SITUATIONS[id].camera;
++      for (const aspect of [wide, 2.3, 3]) {
++        const [near, far] = [Math.min(bok.distance, przod.distance), Math.max(bok.distance, przod.distance)];
++        expect(share(near, aspect, wide)).toBeGreaterThan(0.48);
++        expect(share(near, aspect, wide)).toBeLessThan(0.7);
++        expect(share(far, aspect, wide)).toBeGreaterThan(0.33);
++      }
+     }
++  });
++  it("smaller in a window too narrow for the situation, by as much as the window is", () => {
++    const across = (aspect: number, wide: number) => Math.tan(verticalFov(arenaFov(aspect, wide), aspect) / 2) * aspect;
++    expect(share(5, 1, 2)).toBeCloseTo(share(5, 2, 2) / 2);
++    expect(across(1, 2)).toBeCloseTo(across(2, 2));
++    // A phone held upright.
++    expect(across(360 / 800, 2.2)).toBeCloseTo(across(2.2, 2.2));
++  });
+ });
+ 
+ it("the address names the situation and the hour, at one in the afternoon of the first one by default", () => {
+   expect(arenaAddress("?arena=cios&godzina=21&quality=low")).toEqual({ situation: "cios", hour: 21 });
+   expect(arenaAddress("?arena=chod&godzina=0")).toEqual({ situation: "chod", hour: 0 });
+   expect(arenaAddress("?arena")).toEqual({ situation: "stop", hour: 13 });
+-  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios)");
++  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios, oslona, oslona-ranny, auto)");
++});
++
++it("the address keeps up with the page: the situation and the hour of the moment, the rest as it was", () => {
++  expect(arenaSearch("?arena&quality=low", { situation: "oslona-ranny", hour: 0 })).toBe("?arena=oslona-ranny&quality=low&godzina=0");
++  expect(arenaAddress(arenaSearch("?arena=stop&godzina=5", { situation: "auto", hour: 21.5 }))).toEqual({ situation: "auto", hour: 21.5 });
+ });
+ 
+ it("knows its situations by name, and no property every object has", () => {
+diff --git a/packages/ui/package.json b/packages/ui/package.json
+index 2370d6679..252cf8f4a 100644
+--- a/packages/ui/package.json
++++ b/packages/ui/package.json
+@@ -5,6 +5,7 @@
+   "type": "module",
+   "exports": {
+     ".": "./src/index.ts",
++    "./arena-text": "./src/i18n/arena-text.ts",
+     "./boot-text": "./src/i18n/boot-text.ts"
+   },
+   "scripts": {
+diff --git a/tools/zdjecia/src/pasek.ts b/tools/zdjecia/src/pasek.ts
+index ad1a432ab..392a2204a 100644
+--- a/tools/zdjecia/src/pasek.ts
++++ b/tools/zdjecia/src/pasek.ts
+@@ -7,7 +7,7 @@ export interface StripOrder {
+   readonly situations: readonly string[];
+   readonly params: string;
+   readonly hour: number;
+-  /** The page's window; a situation's picture is as wide of it as its figures need. */
++  /** The page's window at its widest; a situation's is as wide of it as its figures need. */
+   readonly size: readonly [number, number];
+ }
+ 
+@@ -22,7 +22,7 @@ type Win = { __arena?: Arena };
+ 
+ /** The cameras by their names on the page and on the strip. */
+ export const STRIP_VIEWS = [["bok", "z boku"], ["przod", "z przodu"]] as const;
+-export const STRIP_SIZE = [480, 480] as const;
++export const STRIP_SIZE = [1056, 480] as const;
+ 
+ /** Opens the arena of the built game in `dist` with the situation `first` at its start. */
+ export const openArena = async (dist: string, params: string, first: string, [width, height]: readonly [number, number], say: (line: string) => void = console.log): Promise<Game> => {
+@@ -50,21 +50,19 @@ export const openArena = async (dist: string, params: string, first: string, [wi
+ export const captionOf = (f: { readonly seconds: number; readonly act: string }): string => `${f.seconds.toFixed(2).replace(".", ",")} s  ${f.act}`;
+ 
+ /** A situation played from its start at the hour: every moment of it from the side and from the front, one PNG. */
+-export const strip = async (page: Page, situation: string, hour: number): Promise<Buffer> => {
+-  const { frames, aspect } = await page.evaluate(async ({ situation, hour }) => {
+-    const arena = (window as unknown as { __arena: Arena }).__arena;
+-    return { frames: await arena.open(situation, { hour }), aspect: arena.aspect(situation) };
+-  }, { situation, hour });
++export const strip = async (page: Page, situation: string, hour: number, [widest, height]: readonly [number, number]): Promise<Buffer> => {
++  const wide = await page.evaluate((situation) => (window as unknown as { __arena: Arena }).__arena.aspect(situation), situation);
++  await page.setViewportSize({ width: Math.min(widest, Math.round(height * wide)), height });
++  const frames = await page.evaluate(({ situation, hour }) => (window as unknown as { __arena: Arena }).__arena.open(situation, { hour }), { situation, hour });
+   const rows: string[][] = STRIP_VIEWS.map(() => []);
+   for (let i = 0; i < frames.length; i++)
+     for (const [r, [view]] of STRIP_VIEWS.entries()) rows[r]!.push(await page.evaluate(({ i, view }) => (window as unknown as { __arena: Arena }).__arena.shoot(i, view), { i, view }));
+   const png = await page.evaluate(
+-    async ({ rows, captions, title, names, aspect }) => {
++    async ({ rows, captions, title, names }) => {
+       const load = async (url: string): Promise<ImageBitmap> => createImageBitmap(await (await fetch(url)).blob());
+       const pictures = await Promise.all(rows.map((r) => Promise.all(r.map(load))));
+       const [HEAD, LINE, GAP] = [30, 26, 4];
+-      const { width, height: h } = pictures[0]![0]!;
+-      const w = Math.min(width, Math.round(h * aspect));
++      const { width: w, height: h } = pictures[0]![0]!;
+       const canvas = document.createElement("canvas");
+       canvas.width = captions.length * (w + GAP) - GAP;
+       canvas.height = HEAD + LINE + pictures.length * (h + GAP) - GAP;
+@@ -79,7 +77,7 @@ export const strip = async (page: Page, situation: string, hour: number): Promis
+       captions.forEach((c, i) => g.fillText(c, i * (w + GAP) + 8, HEAD + LINE / 2, w - 16));
+       pictures.forEach((r, y) => {
+         const top = HEAD + LINE + y * (h + GAP);
+-        r.forEach((p, i) => g.drawImage(p, Math.floor((width - w) / 2), 0, w, h, i * (w + GAP), top, w, h));
++        r.forEach((p, i) => g.drawImage(p, i * (w + GAP), top));
+         g.fillStyle = "#000a";
+         g.fillRect(0, top, 84, 24);
+         g.fillStyle = "#fff";
+@@ -87,7 +85,7 @@ export const strip = async (page: Page, situation: string, hour: number): Promis
+       });
+       return canvas.toDataURL("image/png");
+     },
+-    { rows, captions: frames.map(captionOf), aspect, title: `arena: ${situation}, godz. ${hour}`, names: STRIP_VIEWS.map(([, name]) => name) },
++    { rows, captions: frames.map(captionOf), title: `arena: ${situation}, godz. ${hour}`, names: STRIP_VIEWS.map(([, name]) => name) },
+   );
+   return Buffer.from(png.slice(png.indexOf(",") + 1), "base64");
+ };
+diff --git a/tools/zdjecia/src/podglad.ts b/tools/zdjecia/src/podglad.ts
+index 981138e88..e329ebe5d 100644
+--- a/tools/zdjecia/src/podglad.ts
++++ b/tools/zdjecia/src/podglad.ts
+@@ -10,7 +10,7 @@ import { statePath, type Order, type State } from "./zywa.ts";
+ 
+ const HELP = `Podgląd na żywo: gra zostaje otwarta, a zmiana w shaderze wchodzi do niej w kilka sekund, bez budowania i nowego startu.
+ Użycie: pnpm podglad <kadr|lista.json>… [--parametry "weather=clear&look=full"] [--godzina 22] [--rozmiar 1280x720] [--out <katalog>]
+-  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 480x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
++  pnpm podglad --arena stop chod cios [--godzina 13] [--rozmiar 1056x480]: pasek klatek ruchu z areny (z boku i z przodu), jeden PNG na sytuację
+   pnpm podglad … --sam-shader: podmień tylko teksty shaderów, choć zmieniły się też liczby albo kod w TS (reszta zmiany nie wejdzie)
+   pnpm podglad --stop: zamknij grę i oddaj 4,6 GB pamięci; po 30 minutach bez zleceń zamyka się sama
+ Wejście: pliki na dysku tego worktree, także przed commitem; kadry po nazwie: ${frameNames().join(", ")};
+@@ -37,7 +37,7 @@ export const parsePodgladArgs = (argv: readonly string[]): Args => {
+   });
+   const order = (plan: unknown, arena: StripOrder | null = null): Args => ({ stop: v.stop, order: { plan, arena, out: resolve(v.out), textsOnly: v["sam-shader"] } });
+   if (v.stop) return order(null);
+-  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios" : "podaj kadr albo listę zdjęć");
++  if (positionals.length === 0) throw new Error(v.arena ? "podaj sytuację areny: stop, chod, cios, oslona, oslona-ranny, auto" : "podaj kadr albo listę zdjęć");
+   if (v.arena) {
+     const hour = Number(v.godzina ?? 13);
+     if (!(hour >= 0 && hour < 24)) throw new Error("--godzina: od 0 do 24");
+diff --git a/tools/zdjecia/src/zywa.ts b/tools/zdjecia/src/zywa.ts
+index 179c5827c..960a099a9 100644
+--- a/tools/zdjecia/src/zywa.ts
++++ b/tools/zdjecia/src/zywa.ts
+@@ -91,7 +91,7 @@ class Preview {
+     try {
+       if (arena) {
+         const page: Page = { key: JSON.stringify(["arena", arena.params, arena.size]), open: (dist) => openArena(dist, arena.params, arena.situations[0]!, arena.size, say), free: ARENA_FREE_GB, hour: null };
+-        return await this.#take(page, arena.situations.map((name) => ({ name, take: (g) => strip(g.page, name, arena.hour) })), is, o, say);
++        return await this.#take(page, arena.situations.map((name) => ({ name, take: (g) => strip(g.page, name, arena.hour, arena.size) })), is, o, say);
+       }
+       for (const p of plan!.photos) {
+         const page: Page = { key: JSON.stringify([p.params, p.size]), open: (dist) => openGame(dist, p.params, p.hour, p.size, say), free: FREE_GB, hour: p.hour };
