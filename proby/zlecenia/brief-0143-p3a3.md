@@ -35,3 +35,6 @@ Wzorzec: S/wizja/src/variants/pelna-moc/ozdoby.js, S/wizja/src/kit/{ornament*,de
 2. **Kartusz z koziołkiem** nad portalem kliniki (tarcza, winorośl, złocone detale, dwa spływy po bokach) i prostszy na głównych frontach z listy `blisko`. To jedyna nowa bryła: osobny commit, własny pomiar trójkątów; jeśli budżet komórki nie wystarcza, oddaj wynik z liczbą, a kartusz idzie do P4. Najpierw sprawdź, czy da się użyć `cartouche` z `landmarks/classicist.ts`. Koziołek z herbu miasta, zatwierdza kurator.
 3. **Porównanie detalu sztuk:** naczółki, zworniki, ząbki gzymsu, konsole balkonów, głowice pilastrów, tralki, świecąca attyka z siecią nad kliniką. Wypisz, co wizja ma na tych samych domach, a gra nie; drobne zrób malunkiem, bryły wypisz z ceną w trójkątach.
 Oceniający obraz dostaje osobną ocenę za zdobienia (cel 8).
+
+## Przejęte uwagi z P3b-2 (trzecia ocena obrazu, 26.12)
+Jarzmo: 2-3 okna więcej, balkon, skrzynki na pustych płytach. Zbiorniki: gładkie normalne, szwy co 1,15 m, zacieki, sensowne wnętrze wizjerów. Kapsuły: różne postacie i posłanie. Nawis: 3-4 okna niższych pięter. Sale łuków Koi: druga linia lamp albo antresola na 60% wysokości. Elementy na dachu Jarzma i Nawisu.

@@ -2,3 +2,5 @@
 - 25.12 #2092 (docs: G-2107, G-2108, zdobienia w P3a-3) scalony.
 - 25.12 23:45 P1d-1 ocena obrazu 1 (po wymianie kontenera): NIE PRZYJĘTE (farba 4, zgodność 4, postacie 4, spokój 8). Decyzja: malunek ściany (szum, zacieki, próg światła) przeniesiony z P3a-3 do P1d-1; brief dopisany, runda 2 rusza po ocenie kodu.
 26.12 00:50 runda: 4/4 prace trwają; P1d-1 kod NIE PRZYJĘTE (broń, para), runda 2 idzie; e3f3 brief uzupełniony, pr-0132-e3f-3.md
+26.12 01:55 P3b-2 r3 obraz: głębia 7,5 sylw 7 okno 8 ściany 6,5 kurtyny 7,5 korony 7,5 dzień 7 zgodność 6,5; runda 4 opisana w briefie; 0b kontrola 1 NIE; ręce mutacje; farba r2 zdjęcia
+26.12 02:05 P3b-2 r3 kod PRZYJĘTE, runda 4 start

@@ -50,3 +50,19 @@ Mają pierwszeństwo przed starszym tekstem briefu. Użytkownik chce poziomu wzo
 4. Obie blokady testów (kierunek poszerzenia pręta liczony z tekstu shadera, `ROD_LOOK.day` z obu stron) i pięć drobnych luk z listy popraw w tej rundzie; potem własny przegląd mutacjami każdego podpięcia w shaderze szyldów i w `patrol-world.ts`.
 5. **Koi i kapsuły nocą:** w S/pm/p3b2/ark.png mury obok okien dalej są prawie czarne; podnieś je do tego samego zakresu 20-28 co Jarzmo i zbiorniki, warsztat z 16 też. Ocena obrazu ma pierwszeństwo, jeśli mówi co innego.
 6. Scal origin/main (mrok jest tam od #2089, w jego plikach bierz stronę main) przed bramkami. Zdjęcia: jedna przeglądarka, tylko kadry, które się zmieniły, bo kolejka czeka po 45 minut.
+
+## Runda 4, krótka poprawka po trzeciej ocenie obrazu (26.12, 02:00)
+Ocena: głębia okien 7,5; sylwetka 7; okno obok fasady 8; ściany 6,5; kurtyny 7,5; korony 7,5; dzień 7; zgodność 6,5. Pełne uwagi: dziennik przebiegu wf_f1d1b20b-fca, drugi wynik. Arkusze: S/oc/*.png. Każdy punkt osobny commit z testem.
+1. Oranżeria: lampa ucięta ścianą boczną (`greenRoom`, warunek `z > hit.x`). Rozstaw lamp od środka sali; test: żadna kula nie przecina ściany bocznej ani szprosa rzędu.
+2. Pręty kurtyn: zieleń ma być zielona (#39ff8a; domieszka `ROD_LOOK.share` dla zieleni 0 do 0,08), pręt szerszy niż 3 piksele ma jasny rdzeń (ok. 60% ku bieli) i miękką barwną obwódkę; daleko czyste barwy.
+3. Rzędy deptaka z zestawami barw jak we wzorze: pierwszy cztery barwy, drugi turkus z fioletem, trzeci fiolet z różem (zmienia decyzję 1 z pierwszej oceny).
+4. Pręt nie przecina szyldu karaoke: odstęp od ściany z szyldem 1,6 do 1,8 m albo pominięte pręty przed szyldem. Kable lampionów nie tną końców prętów zachodniego rzędu (przesuń rząd ok. 0,3 m).
+5. Oranżeria czytana jako jedna sala: żebra i donice na jednej wysokości przez wszystkie dolne pola, druga osoba, zapalony wachlarz szczytu, cienkie szprosy i co trzeci gruby.
+6. Opaski łuków, gzymsy i szprosy ciemnych okien chłodno liliowe i ok. 2 razy jaśniejsze od muru; nasycenie murów do barw karty bez podnoszenia jasności (kamienice pod spodem są ciemne, nadbudowa nie może być jaśniejsza niż teraz).
+7. Dzień: kule w oranżerii zgaszone, `ROD_LOOK.day` ok. 1,3.
+8. Podaj procent zasłonięcia koron Koi, Fali i Akweduktu po poszerzeniu prętów do 2 pikseli.
+Limit trójkątów 8500 i wywołania rysowania bez zmian; 0 innych pikseli bez parametru. Reszta uwag (Jarzmo, zbiorniki, kapsuły, Nawis, wysokie sale Koi) idzie do P3a-3.
+9. Luki testów z trzeciej kontroli kodu (kod PRZYJĘTY na 3bbdd563, jeden mały commit): (a) `paneRoom` `kind < 1.5` → `0.5` przechodzi, porównaj `superPane` z `capsuleRoom`; (b) `rises` w patrol-flight.ts `lifts?.[end]` → `[0]` przechodzi, sprawdź zejście także na końcu pasa; (c) `planNeonLines(..., lite)` w cell-builder.ts, telefon nie dostaje linek bez prętów; (d) normalne obu stron linki w `drawCurtainLine`; (e) plama pod półką oranżerii, cień nadproża w `glazed`, zanikanie ościeża `deep`.
+10. Ostatnia lampa w sali Koi też jest ucięta na bocznej ścianie (`l.x < size.x` w `paneRoom`): ta sama poprawka co w punkcie 1.
+11. Opis PR S/pr-p3b2.md: dopisz migotanie main obok gałęzi (50 m od zachodu 0,296 → 0,325%, mega 0,328 → 0,359%, wycinek kurtyn 0,42 → 0,69%), popraw „szczyty 0%”: Fala 0%, Akwedukt 3,4% z 50 m od zachodu.
+Zakres pracy: ok. 2 h. Nie powtarzaj wszystkich dawnych mutacji, tylko nowe i te z plików, które zmieniasz. Nowe pręty i lampy mierz też na migotanie: nie gorsze niż w rundzie 3.
