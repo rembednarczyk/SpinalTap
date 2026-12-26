@@ -284,7 +284,7 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
       const own = boxes.slice(from, (from += n));
       own.forEach((b, i) => {
         const ys = [0, 0.25, 0.5, 0.75, 1].map((k) => cablePoint(c, (i + k) / n).y);
-        expect(b.top - Math.max(...ys)).toBeCloseTo(0.05, 1);
+        expect(b.top - Math.max(...ys)).toBeCloseTo(0.05, 9);
         // The lanterns' feet are in it, and no more than a few centimetres under them.
         const under = Math.min(...ys) - b.bottom;
         expect(under).toBeGreaterThan(c.lanterns ? LANTERN.hang + LANTERN.high / 2 - 0.03 : 0);
