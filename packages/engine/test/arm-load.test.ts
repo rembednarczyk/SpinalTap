@@ -76,6 +76,40 @@ describe("carrying (G-1399)", () => {
   });
 });
 
+describe("the arms of a carrier (G-1399)", () => {
+  it.each(["mei", "hana", "kaito"])("%s: the fingers point ahead and a little down along the crate, the elbows down, not out", async (who) => {
+    const d = await scene.dressed(who);
+    scene.go(d, { activity: "carry_box" }, 60);
+    const into = d.rig.root.computeWorldMatrix(true).clone().invert();
+    for (const [side, { shoulder, elbow, wrist, knuckle }] of d.bones.entries()) {
+      const [s, e, w, k] = [shoulder, elbow, wrist, knuckle].map((n) => Vector3.TransformCoordinates(worldOf(n), into)) as [Vector3, Vector3, Vector3, Vector3];
+      const down = (Math.atan2(w.y - k.y, k.z - w.z) * 180) / Math.PI;
+      expect(down).toBeGreaterThan(8);
+      expect(down).toBeLessThan(35);
+      const out = (side === 0 ? s.x - e.x : e.x - s.x) / Vector3.Distance(s, e);
+      expect(out).toBeGreaterThan(0.15);
+      expect(out).toBeLessThan(0.53);
+    }
+    scene.leave(d);
+  });
+
+  it.each(["mei", "kaito"])("%s: the arm with the bag swings some half as far as the free one", async (who) => {
+    const d = await scene.dressed(who);
+    const doing: Doing = { activity: "carry_bag", speed: 1.3 };
+    scene.go(d, doing, 60);
+    const at: [number[], number[]] = [[], []];
+    for (let i = 0; i < 40; i++) {
+      scene.go(d, doing, 1);
+      const into = d.rig.root.computeWorldMatrix(true).clone().invert();
+      d.bones.forEach(({ wrist }, side) => at[side as 0 | 1].push(Vector3.TransformCoordinates(worldOf(wrist), into).z));
+    }
+    const [free, laden] = at.map((z) => Math.max(...z) - Math.min(...z)) as [number, number];
+    expect(laden).toBeLessThan(free * 0.7);
+    expect(laden).toBeGreaterThan(free * 0.3);
+    scene.leave(d);
+  });
+});
+
 describe("a crate put down on the way", () => {
   it.each(["hana", "kurosawa"])("%s: the arms let go of it at once, and in one move", async (who) => {
     const d = await scene.dressed(who);
