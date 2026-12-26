@@ -1,4 +1,4 @@
-import { type ActorDef, type ChunkDef, type StaticProp, crate, deck, placeActor, placeAt, placeProps, placeRect, slab, stairs, v } from "@seki/sim";
+import { type ActorDef, type ChunkDef, type Simulation, type StaticProp, crate, deck, placeActor, placeAt, placeProps, placeRect, rayGeometry, slab, stairs, v } from "@seki/sim";
 import type { Vec3 } from "@seki/core";
 
 /**
@@ -55,3 +55,9 @@ export const arenaChunk = (actors: readonly ActorDef[]): ChunkDef => ({
   ]),
   actors: actors.map((a) => placeActor(AT, a)),
 });
+
+/** Height of the arena's top surface at a point of the world; nothing stands over the landing. */
+export const arenaFloor = (world: Simulation["world"], x: number, z: number): number => {
+  const top = AT.y + LANDING_Y + 1;
+  return top - (rayGeometry(world, { x, y: top, z }, v(0, -1, 0), top + 1) ?? top);
+};

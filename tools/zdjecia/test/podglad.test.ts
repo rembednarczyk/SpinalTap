@@ -7,7 +7,7 @@ import { strip } from "../src/pasek.ts";
 import { parsePodgladArgs } from "../src/podglad.ts";
 import { compilerLines, swapTexts } from "../src/podmiana.ts";
 import { changedOutsideText, codeOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "../src/teksty.ts";
-import { pageLost, stepOf } from "../src/zywa.ts";
+import { ARENA_FREE_GB, FREE_GB, pageLost, stepOf } from "../src/zywa.ts";
 
 /** `pnpm podglad` (decision of the user 26.12): what of a change can go into a game already open. No browser here. */
 
@@ -178,6 +178,14 @@ it.each([
 it("says a shader's error once, without the engine's stack", () => {
   const of = (line: number): string => `Error: FRAGMENT SHADER ERROR: 0:${line}: 'x' : undeclared identifier\n\n    at k (http://127.0.0.1:1/assets/a.js:3:1168)`;
   expect(compilerLines([of(318), of(322), "Error: other"])).toEqual(["Error: FRAGMENT SHADER ERROR: 'x' : undeclared identifier", "Error: other"]);
+});
+
+it("asks for more free memory than a page was seen to take, and for less than this machine has", () => {
+  // Measured 26.12: the game 4.6 GB, the arena 1.8 GB; the machine has 16.
+  expect(FREE_GB).toBeGreaterThan(4.6);
+  expect(FREE_GB).toBeLessThan(12);
+  expect(ARENA_FREE_GB).toBeGreaterThan(2);
+  expect(ARENA_FREE_GB).toBeLessThan(FREE_GB);
 });
 
 describe("the command's words", () => {

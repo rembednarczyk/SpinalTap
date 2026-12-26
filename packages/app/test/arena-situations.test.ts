@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ARENA_VIEWS, arenaEye } from "../src/arena/arena-camera";
+import { arenaAddress } from "../src/arena/arena-address";
+import { ARENA_FOV_DEG, ARENA_VIEWS, arenaEye } from "../src/arena/arena-camera";
 import { ArenaRun } from "../src/arena/arena-run";
-import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaPoint } from "../src/arena/place";
+import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaChunk, arenaFloor, arenaPoint } from "../src/arena/place";
 import { SITUATIONS, SITUATION_IDS, type Situation, framesOf, inputsOf, isSituation } from "../src/arena/situations";
 import { renderCalls } from "./fixtures/render-calls";
 
@@ -121,6 +122,42 @@ describe("the arena's cameras", () => {
     expect(wall(0.48, 0.52, 0.3)).toBeCloseTo(0.1 + (0.45 / 0.5) * 5);
     expect(wall(0.65, 0.75, 0.3)).toBeCloseTo(0.1 + (0.45 / 0.7) * 5);
   });
+});
+
+describe("the arena's place", () => {
+  it("is a floor with steps up to a landing 3 m high and a ramp down from it", () => {
+    const { world } = run(SITUATIONS.stop).sim;
+    const at = (x: number, z: number) => {
+      const p = arenaPoint(x, 0, z);
+      return arenaFloor(world, p.x, p.z);
+    };
+    // On the ruler's lines a floor is as much higher as they are thick.
+    expect([9.9, 13, 16.5, 19.5, 24.5, 29.1].map((x) => Math.round(at(x, 6) * 10) / 10)).toEqual([0, 1.5, 3, 3, 1.5, 0]);
+    expect([3.9, 4.1, 7.9, 8.1].map((z) => at(18.5, z) > 2.9)).toEqual([false, true, true, false]);
+  });
+  it("is one chunk of 80 m with everything on it, and the figures too", () => {
+    const { bounds: b, props } = arenaChunk([]);
+    expect([b.maxX - b.minX, b.maxZ - b.minZ]).toEqual([80, 80]);
+    const inside = (x: number, z: number) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ;
+    for (const p of props) expect(inside(p.center.x, p.center.z)).toBe(true);
+  });
+});
+
+it("her whole figure stands in the picture, and fills over half of it", () => {
+  // The angle is across at 16:9; the picture's height goes by it whatever its shape.
+  const high = (distance: number) => 2 * distance * Math.tan((ARENA_FOV_DEG * Math.PI) / 360) * (9 / 16);
+  for (const id of SITUATION_IDS) {
+    const share = 1.65 / high(SITUATIONS[id].camera.distance);
+    expect(share).toBeGreaterThan(0.5);
+    expect(share).toBeLessThan(0.8);
+  }
+});
+
+it("the address names the situation and the hour, at one in the afternoon of the first one by default", () => {
+  expect(arenaAddress("?arena=cios&godzina=21&quality=low")).toEqual({ situation: "cios", hour: 21 });
+  expect(arenaAddress("?arena=chod&godzina=0")).toEqual({ situation: "chod", hour: 0 });
+  expect(arenaAddress("?arena")).toEqual({ situation: "stop", hour: 13 });
+  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios)");
 });
 
 it("knows its situations by name, and no property every object has", () => {

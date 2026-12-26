@@ -25,7 +25,7 @@ export const arenaSimulation = (s: Situation, { hour, seed = s.seed }: ArenaOpti
   const fresh = Simulation.create({ seed, chunks }).snapshot(null, "arena", "");
   // From a snapshot with her already there, so the arena is what the world streams in first, not the clinic.
   const entities = fresh.entities.map((e) => (e.key === "player" ? { ...e, position: arenaPoint(s.start.x, 0, s.start.z), yaw: s.start.yaw } : e));
-  const domain = { ...fresh.domain, clock: { ...fresh.domain.clock, seconds: hour * 3600 }, flags: [...fresh.domain.flags, ...s.flags], preferences: { ...fresh.domain.preferences, cameraMode: "TPP" as const } };
+  const domain = { ...fresh.domain, clock: { ...fresh.domain.clock, seconds: hour * 3600 }, preferences: { ...fresh.domain.preferences, cameraMode: "TPP" as const } };
   return Simulation.fromSnapshot({ ...fresh, domain, entities }, bus, "off", "off", chunks);
 };
 

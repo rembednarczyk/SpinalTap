@@ -100,10 +100,10 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "Hebi oszczędza ją bez broni",
+   "nazwa": "Hebi poza zasięgiem ciosu",
    "plik": "packages/app/src/arena/situations.ts",
-   "tekst": "flags: [\"met_fixer\"]",
-   "zamiana": "flags: []",
+   "tekst": "x: 1.3, z: CLIMB_Z",
+   "zamiana": "x: 2.6, z: CLIMB_Z",
    "testy": [
     "packages/app/test/arena-situations.test.ts"
    ],
@@ -316,6 +316,56 @@
    "zamiana": "arena.open(situation, { hour: 13 })",
    "testy": [
     "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "START_MS 150_000: limit czekania na start przeglądarki, nie próg gry; bez przeglądarki nic go nie widzi",
+   "plik": "tools/zdjecia/src/game.ts",
+   "tekst": "START_MS = 300_000",
+   "zamiana": "START_MS = 150_000",
+   "testy": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "START_MS 900_000: limit czekania na start przeglądarki, nie próg gry; bez przeglądarki nic go nie widzi",
+   "plik": "tools/zdjecia/src/game.ts",
+   "tekst": "START_MS = 300_000",
+   "zamiana": "START_MS = 900_000",
+   "testy": [
+    "tools/zdjecia/test/podglad.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "arena bez podanej sytuacji w innej godzinie",
+   "plik": "packages/app/src/arena/arena-address.ts",
+   "tekst": "params.get(\"godzina\") ?? NOON",
+   "zamiana": "NOON",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "STRIDE gęściej: kamera pyta o podłogę częściej, wynik ten sam",
+   "plik": "packages/app/src/arena/arena-camera.ts",
+   "tekst": "const STRIDE = 0.1",
+   "zamiana": "const STRIDE = 0.05",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
+   ],
+   "oczekiwanie": "przechodzi"
+  },
+  {
+   "nazwa": "STRIDE rzadziej: słupek przeoczony",
+   "plik": "packages/app/src/arena/arena-camera.ts",
+   "tekst": "const STRIDE = 0.1",
+   "zamiana": "const STRIDE = 0.3",
+   "testy": [
+    "packages/app/test/arena-situations.test.ts"
    ],
    "oczekiwanie": "pada"
   }

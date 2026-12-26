@@ -16,9 +16,9 @@ import { parsePlan } from "./spec.ts";
 import { changedOutsideText, openTextReader, readSources, type Sources, type TextReader, type Texts } from "./teksty.ts";
 
 /** An open game takes 4.6 GB; what is left has to carry the other work on the machine. */
-const FREE_GB = 7;
+export const FREE_GB = 7;
 /** The arena without the city takes less. */
-const ARENA_FREE_GB = 3;
+export const ARENA_FREE_GB = 3;
 /** An open game nobody asks anything gives its memory back. */
 const IDLE_MS = 30 * 60_000;
 
@@ -155,7 +155,8 @@ class Preview {
     if (free < p.free) throw new Error(`wolne ${free.toFixed(1)} GB pamięci, a otwarta strona potrzebuje ${p.free}: zamknij inny podgląd (pnpm podglad --stop) albo użyj pnpm zdjecia --ci`);
     const from = Date.now();
     const dist = join(this.#root, "reports/podglad/dist");
-    const b = spawnSync("pnpm", ["--filter", "@seki/app", "exec", "vite", "build", "--logLevel", "error", "--outDir", dist, "--emptyOutDir"], { cwd: this.#root, encoding: "utf8" });
+    // The texts' reader is a Vite server, which leaves `development` in this process's environment: the build would take React's slow code.
+    const b = spawnSync("pnpm", ["--filter", "@seki/app", "exec", "vite", "build", "--logLevel", "error", "--outDir", dist, "--emptyOutDir"], { cwd: this.#root, encoding: "utf8", env: { ...process.env, NODE_ENV: "production" } });
     if (b.status !== 0) throw new Error(`gra się nie buduje:\n${`${b.stdout}${b.stderr}`.trim().slice(-1500)}`);
     const built = seconds(from);
     const game = await p.open(dist);
