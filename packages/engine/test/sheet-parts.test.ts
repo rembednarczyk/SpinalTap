@@ -73,7 +73,9 @@ describe("the parts of a sheet on chains", () => {
   });
 
   it("asks about the legs where the middle chain has the cloth in the file: three quarters of it, and an eighth each beside it", () => {
-    const { spots } = new SheetSkin(SHEET);
+    const { spots, frames } = new SheetSkin(SHEET);
+    // Twelve numbers for each of the eighteen points.
+    expect(frames.length).toBe(18 * 12);
     expect(spots.filter((s) => s.points.length === 3).map((s) => s.shares)).toEqual(Array.from({ length: 4 }, () => [0.125, 0.75, 0.125]));
   });
 
