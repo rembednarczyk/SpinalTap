@@ -1,0 +1,340 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p3b2/mut0.json",
+ "ref": "HEAD",
+ "sha": "3bbdd56384dc08ed71511d6f76f8491a1d7fab3b",
+ "baseline": {
+  "files": 9,
+  "tests": 120,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rzędy od 254",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 40,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "rzędy do 420",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "prześwit nad niższym progiem",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) leave 3.4 m of air under every rod, shortened or left out where a house is low: AssertionError: expected 3.2789828963394156 to be greater than or equal to 3.399999999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "linka zwrócona tyłem",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "odległość pręta bez wysokości",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are two pixels wide from afar, put out along the rod's own rim by the shader itself: AssertionError: 38: expected 1 to be close to 1.0639999999999998, received difference is 0.06399999999999983, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 32,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "dzień pręta liczony od zera",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are tubes of coloured glass by day: nearly twice a tube that is out, and no brighter than at night: AssertionError: expected 1.4 to be greater than 1.6"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "barwa pręta bez rozciągnięcia",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) burn in their own four colours at night, no part of them past white, and fainter as they are drawn wider: AssertionError: expected 0.15748109999999996 to be close to +0, received difference is 0.15748109999999996, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "zawis przy pierwszym wolnym miejscu",
+   "file": "packages/engine/src/renderer/drones/patrol-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/patrol-leap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/patrol-leap.test.ts > low patrols over the rows of curtains (ADR-0143 P3b-2) fly so in the air: over the row, with no jump, and hang where their searchlight is on the paving: AssertionError: expected 0 to be greater than 153.416"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "kolumna: bez wzniesienia na końcu",
+   "file": "packages/engine/src/renderer/drones/patrol-flight.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "przelot: cylinder bez pad",
+   "file": "packages/engine/src/renderer/drones/patrol-air.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "planer: facades domyślnie",
+   "file": "packages/engine/src/renderer/drones/lane-planner.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/lane-planner.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/lane-planner.test.ts > the drones' and the patrols' lanes per chunk (ADR-0115 C1) plans at the start the lanes of the whole city cut to her rings, the whole city's lanes today: AssertionError: expected { …(2) } to deeply equal { …(2) }",
+     "packages/engine/test/lane-planner.test.ts > the drones' and the patrols' lanes per chunk (ADR-0115 C1) cuts no patrol's lane with the full look's curtains (ADR-0143 P3b-2): as many as without them, the eastern deptak's rising over its three rows: AssertionError: expected true to be false // Object.is equality",
+     "packages/engine/test/lane-planner.test.ts > the drones' and the patrols' lanes per chunk (ADR-0115 C1) keeps the patrols clear of the full look's curtains with it alone (ADR-0143 P3b-2): of the rows down the deptak as they hang: AssertionError: expected [ …(107) ] to deeply equal [ …(104) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

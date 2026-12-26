@@ -1,0 +1,80 @@
+{
+ "opis": "v4",
+ "testy": [
+  "packages/engine/test/superstructure-panes.test.ts",
+  "packages/engine/test/neon-curtain.test.ts",
+  "packages/engine/test/superstructure-light.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "rząd od ściany 1,95",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "rowEdge: 1.75",
+   "zamiana": "rowEdge: 1.95",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szczyt: środkowe pole zapalone",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "L(CREAM, GABLE), null, L(HONEY, GABLE)",
+   "zamiana": "L(CREAM, GABLE), L(HONEY, GABLE), L(HONEY, GABLE)",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gzyms akweduktu stalowy",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "eave, back, FRONT + 0.5, m.trim",
+   "zamiana": "eave, back, FRONT + 0.5, m.steel",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "łuk arkady: zwornik stalowy",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "tekst": "FRONT, FRONT + 0.12, m.trim",
+   "zamiana": "FRONT, FRONT + 0.12, m.steel",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gzyms warsztatu stalowy",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts",
+   "tekst": "FRONT + 0.2, m.trim",
+   "zamiana": "FRONT + 0.2, m.steel",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "gzyms nawisu stalowy",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "tekst": "w + 0.05, m.trim",
+   "zamiana": "w + 0.05, m.steel",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: lampa sali z krokiem",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "floor(wide / about + 0.5), 1.0)",
+   "zamiana": "floor(wide / about + 0.5), 2.0)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

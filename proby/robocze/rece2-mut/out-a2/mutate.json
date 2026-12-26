@@ -1,0 +1,204 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/a2.json",
+ "ref": "HEAD",
+ "sha": "c832527aebe1cf2005102b547ad051ed3005fd82",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "TOUCH.fore 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 56: expected 0.04235931616448718 to be less than 0.04",
+     "packages/engine/test/arm-poses.test.ts > seated (G-2097) hana: no hand and no forearm in the body or the clothes: AssertionError: fore e1-m-Body_primitive4 into e1-m-Body_primitive4, frame 10: expected 0.009332786195847364 to be less than 0.0055",
+     "packages/engine/test/arm-poses.test.ts > seated (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: fore e1-m-Body_primitive4 into e1-m-Body_primitive4, frame 10: expected 0.030900832507538743 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 67,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "SWEEPS 1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) mei: the hand comes down by the body in one move: AssertionError: expected 0.04211939332757788 to be less than 0.04",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.02029614144389314 to be less than 0.015",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 56: expected 0.04655145040210794 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 103,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "LADEN 1: torba wraca jak wolna ręka",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.039071468008150985 to be greater than 0.04",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) ume: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.028821751129190554 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 79,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "BAG_ROOM bez zapasu",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.03966157704441335 to be greater than 0.04",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) ume: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.039133882046662224 to be greater than 0.04",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) tetsu: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.029843295016770008 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 82,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "EASE 0,3",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a crate put down on the way kurosawa: the arms let go of it at once, and in one move: AssertionError: expected 0.07906076235129685 to be less than 0.055"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 85,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "EASE 100",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a crate put down on the way hana: the arms let go of it at once, and in one move: AssertionError: expected 0.07351316948657796 to be less than 0.065"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 96,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "FOLDS.by 0",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.030269108190417903 to be less than 0.015",
+     "packages/engine/test/arm-poses.test.ts > hurt, walking (G-2097) hana: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 0: expected 0.02368683463299795 to be less than 0.01",
+     "packages/engine/test/arm-poses.test.ts > crouched, walking (G-2097) hana: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 6: expected 0.010153590716676436 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 78,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "FOLDS.by 0,072",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa standing: both hands by the clothes, the upper arms down: AssertionError: expected 0.04107406815676595 to be less than 0.033"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 83,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

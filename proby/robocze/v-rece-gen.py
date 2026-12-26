@@ -1,0 +1,40 @@
+import json
+R='packages/engine/src/renderer/';T='packages/engine/test/'
+t=lambda *a:[T+x+'.test.ts' for x in a]
+M=[]
+def m(n,f,a,b,tests): M.append(dict(nazwa=n,plik=R+f,tekst=a,zamiana=b,testy=tests,oczekiwanie='pada'))
+B1=t('arm-close','arm-poses');L=t('arm-load')
+m('przebranie: przyjście kurtki nie przelicza kąta','garment-wear.ts','        this.onWorn(who);\n','',L)
+m('zdjęcie kurtki nie przelicza kąta','garment-dress.ts','    else this.bodies.delete(rig);\n    this.clearOf(rig);','    else this.bodies.delete(rig);',L)
+m('skrzynka: ręce wolne mimo niesienia','arm-clear.ts','rig.doing?.includes("carry_box") || ','',L)
+m('skrzynka bez pochylenia pleców','carried-load.ts','const shoulders = Vector3.Center(reach.shoulderL, reach.shoulderR).addInPlaceFromFloats(0, -down, ahead);','const shoulders = Vector3.Center(reach.shoulderL, reach.shoulderR).addInPlaceFromFloats(0, -down * 0, ahead * 0);',L)
+m('torba bez miejsca przy nodze','arm-clear.ts','bag: side === 1 && hasBag(rig)','bag: false',L)
+m('bronie: ręka z bronią wolna','arm-clear.ts','if (!rig.aiming) return free;','return free;',t('arm-room','arm-flung','two-hand-hold','fists-stance'))
+m('drabina: ręce wolne','arm-clear.ts','(1 - rig.climbBlend) * (1 - rig.knockout)','(1 - rig.knockout)',t('arm-flung','ladder-hands','ladder-clips','ladder-rungs'))
+m('zejście z drabiny: ręce wolne','arm-clear.ts',' || rig.ladderOut','',t('arm-flung','ladder-off-clips','ladder-hands'))
+m('przewrót: ręce wolne','arm-clear.ts','rig.roll !== null || ','',t('arm-flung','roll-clips','roll-end'))
+m('cios: ręce wolne','arm-clear.ts','rig.swing || ','',t('arm-flung','fists-stance','fight-on-the-move','move-clips'))
+m('pięść przed brzuchem w staniu mężczyzn','clips/body-pose.ts','return calm ?','return calm && false ?',t('arm-close'))
+m('pochylenie pleców bez wpływu na rękę','arm-clear.ts','[figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size]','[figure?.build ?? 1, 0, 0]',B1)
+m('sprint: lewa bez skrętu do osi','character-animation.ts','if (!rig.leftHold) swingIn(rig, 0,','if (false) swingIn(rig, 0,',t('arm-close'))
+m('sprint: prawa bez skrętu do osi','character-animation.ts','swingIn(rig, 1, -swing, run, rig.aiming','if (false) swingIn(rig, 1, -swing, run, rig.aiming',t('arm-close'))
+m('RUN_IN 0,3 po skróceniu testów','character-animation.ts','RUN_IN = 0.68;','RUN_IN = 0.3;',t('arm-close'))
+m('FASTEST_MOVING 9 po skróceniu testów','arm-clear.ts','[0.5, 6, 3];','[0.5, 6, 9];',t('arm-close'))
+m('HANGS.from 0,3','arm-clear.ts','HANGS = { from: 0.6, full: 0.85 }','HANGS = { from: 0.3, full: 0.85 }',B1+t('arm-flung'))
+m('HANGS.full 1 i from 0,85','arm-clear.ts','HANGS = { from: 0.6, full: 0.85 }','HANGS = { from: 0.85, full: 1 }',B1+t('arm-flung'))
+m('RUNS.from 4,8','arm-clear.ts','from: 1.6, over','from: 4.8, over',B1)
+m('RUNS.from 0,8','arm-clear.ts','from: 1.6, over','from: 0.8, over',B1)
+m('udo ×0,5','body-now.ts','[0.08, 0.06, 0.5]','[0.04, 0.03, 0.5]',B1+t('arm-flung'))
+m('udo ×3','body-now.ts','[0.08, 0.06, 0.5]','[0.24, 0.18, 0.5]',B1)
+m('przeładowanie: lewa na zewnątrz','character-poses.ts','outBy(0, -0.5) - rig','outBy(0, 0.5) - rig',t('reload-motion','arm-lean','arm-room'))
+m('celowanie: lewa na zewnątrz','character-poses.ts','outBy(0, -0.42)','outBy(0, 0.42)',t('arm-lean','arm-room','two-hand-hold','reload-motion'))
+m('daleki tłum: telefon jak na main','activity-poses.ts','armROut: 0.3,\n    elbowR: -2.5','armROut: -0.5,\n    elbowR: -2.5',t('crowd'))
+m('daleki tłum: picie jak na main','activity-poses.ts','armLX: -0.1,\n      armLOut: 0.12,\n      elbowL: -0.35','armLX: 0.05,\n      armLOut: -0.35,\n      elbowL: -0.9',t('crowd'))
+m('daleki tłum: zamiatanie jak na main','activity-poses.ts','armRX: -0.55 - 0.12 * s,\n      armROut: 0.25','armRX: -0.25 - 0.12 * s,\n      armROut: 0.15',t('crowd'))
+import re
+base='/tmp/claude-0/s/999399459739/scratchpad/v-rece-po/'
+for x in M:
+    c=open(base+x['plik']).read().count(x['tekst'])
+    if c!=1: print('LICZBA',c,x['nazwa'])
+for i in range(3): json.dump(dict(opis='weryfikator',testy=t('arm-close'),mutacje=M[i*9:i*9+9]),open(f'/tmp/claude-0/s/999399459739/scratchpad/v-rece-mut{i+1}.json','w'),ensure_ascii=False,indent=1)
+print(len(M))

@@ -1,0 +1,1210 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/p1d-r3/mut/p0.json",
+ "ref": "HEAD",
+ "sha": "ec7fa4c4bb87aee2950c20b65fc9254e1b15b70b",
+ "baseline": {
+  "files": 1,
+  "tests": 29,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wycinki w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush runs a rough surface together into one dab: AssertionError: expected 0.024364460176357405 to be less than 0.012",
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.6488012444540694 to be greater than 0.704",
+     "packages/engine/test/paint-look.test.ts > the brush takes a sector with a slight spread in part: the edge number, from both sides: AssertionError: expected 0 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "wycinki w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 24, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }",
+     "packages/engine/test/paint-look.test.ts > its size and its cost looks 48 times round a pixel on High, 32 on Medium and 16 on Low: AssertionError: expected [ 145, 97, 49 ] to deeply equal [ 49, 33, 17 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próbki high w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.6817287711694724 to be greater than 0.704",
+     "packages/engine/test/paint-look.test.ts > the brush takes a sector with a slight spread in part: the edge number, from both sides: AssertionError: expected 0.28392708905504005 to be greater than 0.3",
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.05019631129871937 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próbki high w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.6901999033452239 to be greater than 0.704",
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.4143207654479964 to be less than 0.3",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is not the edge of a broad thing, nor the grain of the dark: AssertionError: expected 0.026886636115663498 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień high w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień high w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próbki medium w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on medium, dark and bright, level, upright and slanting: a cornice's edge, a rail: AssertionError: -0.5 level: expected 0.44315833024693535 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is no crumb: what ends all round goes into the paint, where the brush looks often enough to tell: AssertionError: medium -0.6 end: expected 0.4216450019006826 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próbki medium w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is no crumb: what ends all round goes into the paint, where the brush looks often enough to tell: AssertionError: medium -0.3 2: expected 0.7506402793100216 to be less than 0.5",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }",
+     "packages/engine/test/paint-look.test.ts > its size and its cost looks 48 times round a pixel on High, 32 on Medium and 16 on Low: AssertionError: expected [ 49, 97, 17 ] to deeply equal [ 49, 33, 17 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień medium w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień medium w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próbki low w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }",
+     "packages/engine/test/paint-look.test.ts > its size and its cost looks 48 times round a pixel on High, 32 on Medium and 16 on Low: AssertionError: expected [ 49, 33, 9 ] to deeply equal [ 49, 33, 17 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próbki low w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }",
+     "packages/engine/test/paint-look.test.ts > its size and its cost looks 48 times round a pixel on High, 32 on Medium and 16 on Low: AssertionError: expected [ 49, 33, 49 ] to deeply equal [ 49, 33, 17 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień low w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień low w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "cienka farba w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 0.4251929766982576 to be greater than 0.42577973905695843",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "cienka farba w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 0.5880148400406386 to be less than 0.3",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "najmniejszy promień w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 0.42525199075501574 to be greater than 0.42577973905695843",
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "najmniejszy promień w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "dal od w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "dal od w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "dal do w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "dal do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień w dali w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "promień w dali w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost holds the numbers of the vision's card (docs/plany/karta-wizji.md), Low's taps and the edge at the game's brightness: AssertionError: expected { sectors: 8, tiers: { …(3) }, …(7) } to deeply equal { sectors: 8, tiers: { …(3) }, …(7) }",
+     "packages/engine/test/paint-look.test.ts > its size and its cost draws finer far off, and on the sky as on what is farthest: AssertionError: expected 1.0369581210281205 to be less than 0.999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próg krawędzi w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.7611267521307363 to be less than 0.722",
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.3557494842279078 to be less than 0.3",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is not the edge of a broad thing, nor the grain of the dark: AssertionError: expected 0.022994005152288666 to be less than 0.02"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "próg krawędzi w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.6987152692269207 to be greater than 0.704",
+     "packages/engine/test/paint-look.test.ts > the brush takes a sector with a slight spread in part: the edge number, from both sides: AssertionError: expected 0.19732471147388322 to be greater than 0.3",
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.008291580545836886 to be greater than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "najmniejszy pędzel w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 0.5444444444444444 to be 0.55 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "najmniejszy pędzel w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 1.65 to be close to 1.4, received difference is 0.25, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "skala obrazu w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 0.7 to be close to 1.4, received difference is 0.7, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "skala obrazu w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 1.7777777777777777 to be close to 1.4, received difference is 0.37777777777777777, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "skala pionowa w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 0.55 to be close to 0.95, received difference is 0.3999999999999999, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "skala pionowa w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 2.85 to be close to 0.95, received difference is 1.9000000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "pion i poziom zamienione",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost is as broad as the vision's on its picture, and follows the picture's size: AssertionError: expected 1.3299999999999998 to be close to 1.4, received difference is 0.07000000000000006, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "ostrość wyboru wycinka w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush keeps an edge an edge: a pixel by it takes its own side alone: AssertionError: expected 0.5358752393062114 to be close to 0.5416379859443584, received difference is 0.0057627466381470205, but expected 0.005",
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.7416782225634284 to be less than 0.722",
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.18552746492588204 to be less than 0.1"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "ostrość wyboru wycinka w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush takes the roughest sectors alike, or the least rough of them would be a dab with a hard edge: AssertionError: expected 0.6987152692269207 to be greater than 0.704",
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: expected 0.32005973393341813 to be less than 0.3",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush is one from a share of the light on, seen from both sides: AssertionError: expected 0.36782893083927887 to be greater than 0.39451276982647654"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "skaner nie zdejmuje farby",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the scanner's picture, as far as the scanner is on: AssertionError: expected 0.4232789072785603 to be close to 0.41163945363928023, received difference is 0.011639453639280095, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "niebo jak blisko",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost draws finer far off, and on the sky as on what is farthest: AssertionError: expected 1.0000048179883931 to be close to 0.62, received difference is 0.38000481798839314, but expected 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "znaki giną przed kreską",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a character keeps its own colour to the bit: AssertionError: expected [ 0.31, 0.22, 0.4, 1 ] to deeply equal [ 0.31, 0.22, 0.4, 0.875 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a door keeps its own colour to the bit: AssertionError: expected [ 0.31, 0.22, 0.4, 1 ] to deeply equal [ 0.31, 0.22, 0.4, 0.925 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a light keeps its own colour to the bit: AssertionError: expected [ 0.31, 0.22, 0.4, 1 ] to deeply equal [ 0.31, 0.22, 0.4, +0 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "znaki zostają bez kreski",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch hands the marks on to the ink, and without it leaves a solid picture: AssertionError: expected 0.875 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "znak czysty w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected [ 251, 252 ] to deeply equal [ 253, 252 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch its own marks read to the ink as the world did, alone and mixed with anything by the multisampling: AssertionError: 0.984313725490196 1 1: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "znak czysty w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch an outline keeps its own colour to the bit: AssertionError: expected [ 0.7542752079262257, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 1 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 0.4323225060904293 to be close to 0.4247797390569584, received difference is 0.0075427670334708985, but expected 0.000049999999999999996",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected [ 255, 252 ] to deeply equal [ 253, 252 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "znak cienki w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 1 to be greater than 1",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 0.3 to be close to 0.305204434623173, received difference is 0.005204434623172993, but expected 0.000049999999999999996",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch its own marks read to the ink as the world did, alone and mixed with anything by the multisampling: AssertionError: 0.9858823529411765 1 1: expected 1 to be +0 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "znak cienki w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 1 to be greater than 1",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 0.3 to be close to 0.305204434623173, received difference is 0.005204434623172993, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "cienka farba od w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the step under a pane keeps its own colour to the bit: AssertionError: expected [ 0.43731906644246193, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.984313725490196 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 250.5 to be close to 251.5, received difference is 1, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "cienka farba od w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 1 to be greater than 1",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 0.3 to be close to 0.305204434623173, received difference is 0.005204434623172993, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 20,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "cienka farba do w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 1 to be greater than 1",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 0.3 to be close to 0.305204434623173, received difference is 0.005204434623172993, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "cienka farba do w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch an outline keeps its own colour to the bit: AssertionError: expected [ 0.43731906644246193, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.9921568627450981 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch an outline mixed with the wall keeps its own colour to the bit: AssertionError: expected [ 0.43731906644246193, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.996078431372549 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 254.4 to be close to 252.5, received difference is 1.9000000000000057, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "pełna farba od w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch an outline mixed with the wall keeps its own colour to the bit: AssertionError: expected [ 0.7542752079262257, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.996078431372549 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a pane and a far tower take a quarter of the paint, with a finer brush, and all of the film's colour: AssertionError: expected 253.5 to be close to 254.5, received difference is 1, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "pełna farba od w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush leaves an even wall as it is, in the film's colour: AssertionError: expected 0.3 to be close to 0.305204434623173, received difference is 0.005204434623172993, but expected 0.000049999999999999996",
+     "packages/engine/test/paint-look.test.ts > the brush darkens the picture's rim, but for the marked things there: AssertionError: expected 0.4 to be less than 0.34",
+     "packages/engine/test/paint-look.test.ts > the brush runs a rough surface together into one dab: AssertionError: expected 0.028760234776969262 to be less than 0.012"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "postać w farbie",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush darkens the picture's rim, but for the marked things there: AssertionError: expected 0.33190774364661196 to be 0.4 // Object.is equality",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a character keeps its own colour to the bit: AssertionError: expected [ 0.7542752079262257, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.875 ]",
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch a door keeps its own colour to the bit: AssertionError: expected [ 0.7542752079262257, …(3) ] to deeply equal [ 0.31, 0.22, 0.4, 0.925 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

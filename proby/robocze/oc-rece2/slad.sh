@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/999399459739/scratchpad/oc-rece2/$1 && OCENA_OUT=/tmp/claude-0/s/999399459739/scratchpad/oc-rece2/slad-$1.json VITEST_MAX_WORKERS=2 timeout 1500 pnpm exec vitest run packages/engine/test/zz-slad.test.ts

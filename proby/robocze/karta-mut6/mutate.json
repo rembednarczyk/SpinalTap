@@ -1,0 +1,162 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/karta-mut6.json",
+ "ref": "HEAD",
+ "sha": "cbda8aaafebb34b197d92f88a36c432c3b0c7d9c",
+ "baseline": {
+  "files": 2,
+  "tests": 36,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "ogranicznik obwiniony z samego szumu",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence ends the line to copy with the sentence for the player: AssertionError: expected 'Ogranicznik blokuje klatkę o 2.0 ms: …' to match /^Ogranicznik nie blokuje klatki: wstr…/",
+     "packages/app/test/city-cost-card.test.ts > the evidence blames the pacer only where it holds the frame: past the noise, half of the unexplained and what half of the pixels take off: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ]
+  },
+  {
+   "name": "ogranicznik obwiniony z każdego zysku",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence ends the line to copy with the sentence for the player: AssertionError: expected 'Ogranicznik blokuje klatkę o 2.0 ms: …' to match /^Ogranicznik nie blokuje klatki: wstr…/",
+     "packages/app/test/city-cost-card.test.ts > the evidence blames the pacer only where it holds the frame: past the noise, half of the unexplained and what half of the pixels take off: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ]
+  },
+  {
+   "name": "ogranicznik nigdy nie obwiniony",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by our pacer: the card is done in 8 ms, and the browser says so 30 ms later: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the evidence blames the pacer only where it holds the frame: past the noise, half of the unexplained and what half of the pixels take off: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ]
+  },
+  {
+   "name": "szum ogranicznika ×0,5",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence blames the pacer only where it holds the frame: past the noise, half of the unexplained and what half of the pixels take off: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: easing it either way takes off half of the unexplained, and more than the noise: AssertionError: expected [ 'pacer', 'pacer' ] to deeply equal [ 'pacer', 'unknown' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain: AssertionError: expected [ 'pacer', 'pacer' ] to deeply equal [ 'pacer', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ]
+  },
+  {
+   "name": "szum ogranicznika ×3",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 33,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence blames the pacer only where it holds the frame: past the noise, half of the unexplained and what half of the pixels take off: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: easing it either way takes off half of the unexplained, and more than the noise: AssertionError: expected [ 'unknown', 'unknown' ] to deeply equal [ 'pacer', 'unknown' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain: AssertionError: expected [ 'unknown', 'screen' ] to deeply equal [ 'pacer', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts"
+   ]
+  },
+  {
+   "name": "brama bez okresu ekranu",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 3,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page draws 30 even frames a second on a faster screen, too: the gate is told its period: AssertionError: expected 'równe 30 kl./s 28.0 (+14.0), p95 29.0…' to match /^równe 30 kl\\.\\/s 35\\.0 /s 35\\.0 "
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

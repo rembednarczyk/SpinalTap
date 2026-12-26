@@ -1,0 +1,216 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/b1.json",
+ "ref": "HEAD",
+ "sha": "ac70a6cafb549718ef362fb77c119d6cc0a4d6a0",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "ACTIVITY_BLEND_SECONDS 0.15",
+   "file": "packages/engine/src/renderer/activity-poses.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/activities.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activities.test.ts > activity blends eases from walking into an activity in about 0.3 s and back out: AssertionError: expected 0.15 to be close to 0.3, received difference is 0.15, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/activities.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "ACTIVITY_BLEND_SECONDS 0.9",
+   "file": "packages/engine/src/renderer/activity-poses.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 32,
+    "failedFiles": [
+     "packages/engine/test/activities.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/activities.test.ts > activity blends eases from walking into an activity in about 0.3 s and back out: AssertionError: expected 0.9 to be close to 0.3, received difference is 0.6000000000000001, but expected 0.005",
+     "packages/engine/test/activities.test.ts > activity blends cross-fades between two activities without dropping to walking: AssertionError: expected 'smoke' to be null",
+     "packages/engine/test/activities.test.ts > activity blends walking holds the pose out and it comes back once the character stands: AssertionError: expected 0.4444444444444442 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 44,
+   "tests": [
+    "packages/engine/test/activities.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "STANDING 0.3",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 79,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 103,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "name": "STANDING 1.8",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 79,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03303728725627796 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.034166970954520606 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu at 1.4 m/s, hurt 1: no wrist goes over 0.075 m in a frame: AssertionError: expected 0.11020499555348265 to be less than 0.075"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 100,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "name": "FIRST_STEPS 1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 123,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "name": "FIRST_STEPS 36",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 113,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts"
+   ]
+  },
+  {
+   "name": "FIST 2",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) ume: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.03847481415049028 to be greater than 0.04",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) tetsu: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.03893145379884497 to be greater than 0.04",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) kaito: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.03368934860441593 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 73,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "FIST 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) tetsu: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.030249530473236683 to be greater than 0.04",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) kaito: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.038871993334159693 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 72,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "CUFF 0.015",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 45,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 91,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

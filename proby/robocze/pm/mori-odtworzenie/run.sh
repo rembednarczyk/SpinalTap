@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap
+timeout 200 pnpm -s podglad:postac /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/mori-odtworzenie/mori-nowy.vrm --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/mori-odtworzenie/mori > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/mori-odtworzenie/mori.log 2>&1
+timeout 200 pnpm -s podglad:postac /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/gen22/stroj/talia-3/seki_po.vrm --out /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/mori-odtworzenie/seki > /tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/pm/mori-odtworzenie/seki.log 2>&1

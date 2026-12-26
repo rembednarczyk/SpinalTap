@@ -1,0 +1,193 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1-r2/mut-1.json",
+ "ref": "HEAD",
+ "sha": "f82846ffc7311b49abad0a3019bf462ff2eeb95a",
+ "baseline": {
+  "files": 3,
+  "tests": 56,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "linia: tylko ciemna",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on high, dark and bright, level and slanting: a cornice's edge, a rail: AssertionError: 0.5 false: expected 0.17880045158414737 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on medium, dark and bright, level and slanting: a cornice's edge, a rail: AssertionError: 0.5 false: expected 0.2627282778038101 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on low, dark and bright, level and slanting: a cornice's edge, a rail: AssertionError: 0.5 false: expected 0.36858433921009565 to be greater than 0.97"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "linia: tylko jasna",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on high, dark and bright, level and slanting: a cornice's edge, a rail: AssertionError: -0.5 false: expected 0.22047357134163595 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on medium, dark and bright, level and slanting: a cornice's edge, a rail: AssertionError: -0.5 false: expected 0.3230631626114049 to be greater than 0.97",
+     "packages/engine/test/paint-look.test.ts > a line finer than the brush stays on the paint on low, dark and bright, level and slanting: a cornice's edge, a rail: AssertionError: -0.5 false: expected 0.44315833024693535 to be greater than 0.97"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "linia: dwa kierunki z czterech",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "ciemność liniowo",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 28,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush sees a step in the dark by its share of the light, between two brightnesses: AssertionError: 0.7: expected 0.2258488512628419 to be close to 0.13034674482052228, received difference is 0.09550210644231963, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "name": "kostka bez znaku",
+   "file": "packages/engine/src/npr/toon-city.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the joints on the paint of the old town's setts go with their stones, while the picture can hold a stone, and then it is one colour: AssertionError: expected 1 to be 0.98824 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "fuga kostki w deszczu nie gaśnie",
+   "file": "packages/engine/src/npr/water-mask.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "rozlane światło witryny bez pędzla",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 15,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "name": "winieta na wszystko, nie tylko światło",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 13,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: 0.06: expected 0.23868685728513833 to be close to 0.2603579536182485, received difference is 0.02167109633311015, but expected 0.0000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

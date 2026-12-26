@@ -1,0 +1,1 @@
+cd /home/user/SpinalTap/.claude/worktrees/rece; VITEST_MAX_WORKERS=2 timeout 3000 /home/user/bin/seki-heavy pnpm mutate /tmp/claude-0/s/999399459739/scratchpad/rece3/mut1.json --out /tmp/claude-0/s/999399459739/scratchpad/rece3/mut1 --timeout 900 > /tmp/claude-0/s/999399459739/scratchpad/rece3/mut1.log 2>&1; echo KONIEC $? >> /tmp/claude-0/s/999399459739/scratchpad/rece3/mut1.log

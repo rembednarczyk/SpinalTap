@@ -1,0 +1,122 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/e2.json",
+ "ref": "HEAD",
+ "sha": "de83090f48280740a6a091fcebcec8bb77252629",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "WRIST 0.475",
+   "file": "packages/engine/src/renderer/body-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 153,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.0166290982319882 to be less than 0.015",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 56: expected 0.04651378960321923 to be less than 0.01",
+     "packages/engine/test/arm-poses.test.ts > smoking (G-2097) ume: no hand and no forearm in the body or the clothes: AssertionError: fore e1-m-Body_primitive0 into e1-v-chest, frame 140: expected 0.011296546783624692 to be less than 0.009"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 149,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "WRIST 2.85",
+   "file": "packages/engine/src/renderer/body-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 153,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a jacket put on in the game (G-2098) `hebi_jacket`: her arms make room for it, and come back when it is off: AssertionError: fore e1-jacket-techwear into e1-jacket-techwear, frame 21: expected 0.010312962193145628 to be less than 0.0005",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.03135749615970754 to be less than 0.03",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 56: expected 0.05270428685960644 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 153,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "BAND 0.01",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 153,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-load.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.06065897680850398 to be less than 0.06",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.07027901198997769 to be less than 0.07",
+     "packages/engine/test/arm-load.test.ts > a crate put down on the way hana: the arms let go of it at once, and in one move: AssertionError: expected 0.06798642712369725 to be less than 0.065"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 156,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "BAND 0.06",
+   "file": "packages/engine/src/renderer/arm-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 153,
+    "failedFiles": [
+     "packages/engine/test/arm-room.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-room.test.ts > the free arms clear the body and the clothes (G-2011) the figure of id 27 seki (seki.vrm, the pistol drawn) doing `idle`: the hands and the forearms clear of the body, and not far off: AssertionError: off the clothes: expected 0.035497722690959424 to be less than 0.035"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 146,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-room.test.ts",
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

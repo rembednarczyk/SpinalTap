@@ -1,0 +1,5 @@
+src=open('po/_e1.py').read().split("edit('po/kob.py'")[0];exec(src)
+edit('po/kob.py',[("*ss(p['MY']-1.5,p['MY']-.6,X[...,1])*ss(p['EYE'][1]+1.5","*ss(-1.2,.0,X[...,1])*ss(p['EYE'][1]+1.5"),("lift=.4,","lift=.25,"),("lift=.5,","lift=.4,")])
+edit('po/malo.py',[("|((N[...,1]<-.62)&(y<yj+1.0)&(y>-2)&(z>-2.5)&(y<4.5))","|((N[...,1]<-.62)&(y<yj+1.0)&(y>-2)&(z>-2.5)&(y<4.5))|((N[...,1]<-.30)&(d>-.75)&(d<.6)&(z>-2.5)&(z<5.2)&(y<4.5))")])
+s=open('po/szkic.py').read().replace("[k][o]+e]=c","[k][o]+e]=c").replace("K=kob.Sculpt(p)","K=kob.Sculpt(p,1500,1900)").replace("(X,N","(X,N") 
+open('po/szkic.py','w').write(s.replace("sh=malo.under(np.full(X.shape[:2],128.),X,N,p['lift'])","sh=malo.under(np.full(X.shape[:2],128.),X,N,p['lift'])"))

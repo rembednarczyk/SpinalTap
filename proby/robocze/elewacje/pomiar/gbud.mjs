@@ -1,0 +1,2 @@
+import { createRequire } from 'node:module'; const { build } = createRequire('/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/wizja/package.json')('esbuild');
+await build({ entryPoints: [process.argv[2]], outfile: process.argv[3], bundle: true, format: 'esm', platform: 'node', logLevel: 'error', alias:{'@seki/sim':'/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/elewacje/pomiar/simstub.mjs'}, loader:{'.json':'json'}, banner:{js:"import{createRequire as cR}from'node:module';const require=cR(import.meta.url);"} });

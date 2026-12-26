@@ -1,0 +1,1 @@
+for k in kA kB kS; do nice timeout 170 node rys.mjs $k.json | grep -v '^[a-z]*[0-9]*-'; done; LOD=1 nice timeout 100 node rys.mjs kL1.json|tail -1; LOD=0 nice timeout 100 node rys.mjs kL0.json|tail -1

@@ -1,0 +1,174 @@
+{
+ "spec": "../mut2.json",
+ "ref": "HEAD",
+ "sha": "ef982ba0da6c93f12aee34e349c7882d5a42f285",
+ "baseline": {
+  "files": 3,
+  "tests": 73,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "rząd od ściany 1,95",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) hang down the deptak in two threes, 12 to 13 m apart, a line under ten metres and over nine from walls that are higher, and none by chance between them: AssertionError: 404: expected 2.2937499999999993 to be less than 2.2"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "szczyt: środkowe pole zapalone",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the rooms the panes are told stand between ribs of 2.8 cm, every third one of 5.5, and glow gold at both ends of the conservatory: AssertionError: expected [ true, true, true, true ] to deeply equal [ true, true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "gzyms akweduktu stalowy",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 draws every top edge and every arch's surround in a cold lilac of twice its wall's light: AssertionError: expected 0.35705882352941176 to be close to 0.6078495766801797, received difference is 0.25079075315076793, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "łuk arkady: zwornik stalowy",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "gzyms warsztatu stalowy",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 draws every top edge and every arch's surround in a cold lilac of twice its wall's light: AssertionError: expected 0.35705882352941176 to be close to 0.6633601252033865, received difference is 0.30630130167397474, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "gzyms nawisu stalowy",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/nawis.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 20,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 draws every top edge and every arch's surround in a cold lilac of twice its wall's light: AssertionError: expected 0.35705882352941176 to be close to 0.6078495766801797, received difference is 0.25079075315076793, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "name": "telefon: lampa sali z krokiem",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) hangs a greenhouse's round lamps whole: none cut by an end wall or by a rib of its row, whatever its length: AssertionError: 2.4: expected 2 to be 1 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

@@ -1,0 +1,100 @@
+{
+ "opis": "v4",
+ "testy": [
+  "packages/engine/test/superstructure-panes.test.ts",
+  "packages/engine/test/neon-curtain.test.ts",
+  "packages/engine/test/superstructure-light.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "sala: szerokość bez kroku (n z wide)",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "float each = lampStep(size.x,",
+   "zamiana": "float each = lampStep(size.x + 0.3,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria: zaokrąglenie do pół metra zdjęte",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "float wide = floor(size.x * 2.0 + 0.5) * 0.5;",
+   "zamiana": "float wide = size.x;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "oranżeria: lampa ósemka od prawej",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "fract(g.x / pitch + 0.25)",
+   "zamiana": "fract(g.x / pitch + 0.75)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "liście donicy tylko na tyle",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "float along = hit.y < 0.5 ? at.x : hit.x;",
+   "zamiana": "float along = at.x;",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "osoba druga odwrócona",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "(k > 0 ? -1.0 : 1.0), m.y - 0.2)",
+   "zamiana": "1.0, m.y - 0.2)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "osoba bez progu tyłu",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "if (in3 < hit.x) {",
+   "zamiana": "if (true) {",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "osoby niżej",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "m.y - 0.2)",
+   "zamiana": "m.y + 0.4)",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szyba dolna rzęsa grubość z tyłu",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "float back = max(cut(-rim,",
+   "zamiana": "float back = max(cut(-0.05,",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szprosy ciemnego okna wg lit odwrócone",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": ", wall * ${f(L.bars[1])}, lit);",
+   "zamiana": ", wall * ${f(L.bars[1])}, 1.0 - lit);",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

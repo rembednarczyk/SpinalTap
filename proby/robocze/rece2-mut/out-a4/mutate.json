@@ -1,0 +1,203 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/a4.json",
+ "ref": "HEAD",
+ "sha": "c832527aebe1cf2005102b547ad051ed3005fd82",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "RUN_IN 0,3",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) jogging and sprinting the elbows stay by the body, and in a sprint a hand comes forward no further out than its elbow (G-2095): AssertionError: expected 0.2065609246492386 to be less than 0.17416398227214813"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 52,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "RUN_IN 2",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) jogging and sprinting the elbows stay by the body, and in a sprint a hand comes forward no further out than its elbow (G-2095): AssertionError: expected 0.04368593171238899 to be greater than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 63,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "ARMS_DOWN 0,3",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) mei: the hand comes down by the body in one move: AssertionError: expected 0.06390648032489711 to be less than 0.04",
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) seki: the hand comes down by the body in one move: AssertionError: expected 0.06734713526399251 to be less than 0.04",
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) kurosawa: the hand comes down by the body in one move: AssertionError: expected 0.07655357514270912 to be less than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 54,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "ARMS_DOWN 6",
+   "file": "packages/engine/src/renderer/character-activities.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) mei: the hand comes down by the body in one move: AssertionError: expected 0.07881573457379613 to be less than 0.05",
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) seki: the hand comes down by the body in one move: AssertionError: expected 0.08191405873523407 to be less than 0.05",
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) kurosawa: the hand comes down by the body in one move: AssertionError: expected 0.16853148922643885 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "mankiet bez grubości (G-2098)",
+   "file": "packages/engine/src/renderer/body-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > a jacket put on in the game (G-2098) `hebi_jacket`: her arms make room for it, and come back when it is off: AssertionError: fore e1-jacket-techwear into e1-jacket-techwear, frame 21: expected 0.010312962193145628 to be less than 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 83,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "skrzynka przy brzuchu",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) seki: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.027370161442681652 to be greater than 0.08",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) mei: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.05708274886837148 to be greater than 0.08",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.05708275189240547 to be greater than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "skrzynka szersza niż dłonie",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) seki: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.11291282249177656 to be less than 0.05",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) mei: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.10208274401067549 to be less than 0.05",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.10208276258465074 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "torba 10 cm od pięści",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) seki: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.07861440553256413 to be less than 0.05",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) mei: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.07334829913917548 to be less than 0.05",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.05595640396639733 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

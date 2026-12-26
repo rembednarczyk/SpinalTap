@@ -1,0 +1,242 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1-r2/mut-3.json",
+ "ref": "HEAD",
+ "sha": "f82846ffc7311b49abad0a3019bf462ff2eeb95a",
+ "baseline": {
+  "files": 7,
+  "tests": 124,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "styl dachu 15.5 x0,5",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "normalna 0.5 -> 0.9",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 60,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "znak osoby na meblach przed figurą",
+   "file": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "linia: kierunki x,y",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 75,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "linia: kierunki z,w",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 97,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "linia: bez x",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 106,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "linia: bez z",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 78,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "woda: fuga kostki nie gaśnie",
+   "file": "packages/engine/src/npr/water-mask.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  },
+  {
+   "name": "światło witryny bez pędzla",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 7,
+    "tests": 124,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

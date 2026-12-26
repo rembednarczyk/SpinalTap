@@ -1,0 +1,377 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1/mut.json",
+ "ref": "HEAD",
+ "sha": "d83d457ebe4d18304b152c7e5e4e9e0a75446dc7",
+ "baseline": {
+  "files": 4,
+  "tests": 52,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "próg próbki step 0.1 w górę 0.3 (cienka farba wypada)",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 0.4244838505979809 to be greater than 0.42748385059798105"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 77,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "próg próbki step 0.1 -> 0 (postać wchodzi)",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > what the brush does not touch the world beside them is painted, and takes nothing of them: AssertionError: expected 0.43201616322665415 to be close to 0.42448385059798105, received difference is 0.007532312628673099, but expected 0.000049999999999999996"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 79,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "najmniejsza waga w dół",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 78,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "najmniejsza waga w górę",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > the brush keeps an edge an edge: a pixel by it takes its own side alone: AssertionError: expected 0.5194639908240963 to be close to 0.5416085692110513, received difference is 0.02214457838695494, but expected 0.005",
+     "packages/engine/test/paint-look.test.ts > the brush takes a sector with a slight spread in part: the edge number, from both sides: AssertionError: expected 0.08476517667367678 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 77,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "cień odcień słabszy",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own: AssertionError: expected { gamma: 2.2, …(10) } to deeply equal { gamma: 2.2, …(10) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 81,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "róż świateł odcień",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour tints the shadows plum and the lights rose: AssertionError: expected 1 to be greater than 1.01",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own: AssertionError: expected { gamma: 2.2, …(10) } to deeply equal { gamma: 2.2, …(10) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 79,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "winieta kształt",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour darkens the picture's rim as the vision does, and leaves its middle alone: AssertionError: expected [ 1, 0.999258599424, 1 ] to deeply equal [ 1, 1, 1 ]",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own: AssertionError: expected { gamma: 2.2, …(10) } to deeply equal { gamma: 2.2, …(10) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 80,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "luma",
+   "file": "packages/engine/src/npr/film-curve.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/film-curve.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/film-curve.test.ts > the film's colour leaves the shadows as dark as the dusk made them: AssertionError: 0.004: expected 1.1135680427137187 to be less than 1.1",
+     "packages/engine/test/film-curve.test.ts > the film's colour holds the numbers of the vision's card (docs/plany/karta-wizji.md) and the three of its own: AssertionError: expected { gamma: 2.2, …(10) } to deeply equal { gamma: 2.2, …(10) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 76,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "zmieszanie alfy postaci jak w Babylonie",
+   "file": "packages/engine/src/npr/paint-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by stay under a character's see-through layers, with the paint alone: AssertionError: expected [ 770, 771, 1, 1 ] to deeply equal [ 770, 771, +0, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 82,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "wieże bez farby przy samej kresce",
+   "file": "packages/engine/src/renderer/mapcity/map-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by say the same of the far towers, with the paint alone: AssertionError: expected [] to include 'PAINTED_INK'"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 79,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "napis: próg światła 0.02 w górę",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/light-mark.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/light-mark.test.ts > the lights' mark on the signs is written by the tubes under the cornices alone, near and far kinds of them alike: AssertionError: expected [ 1, 1 ] to deeply equal [ 1, NumberCloseTo{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 80,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "napis: próg światła 0.02 w dół",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/light-mark.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/light-mark.test.ts > the lights' mark on the signs is written by the tubes under the cornices alone, near and far kinds of them alike: AssertionError: expected [ 0.99216, 0.99216 ] to deeply equal [ 1, NumberCloseTo{…} ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 77,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "neon świata bez znaku przy samej farbie",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 81,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  },
+  {
+   "name": "kreska przed skanerem: farba nie gaśnie do zera",
+   "file": "packages/engine/src/npr/paint-pass.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 52,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > what the paint is told the scanner takes the paint off as it comes on: AssertionError: expected 0.09999999999999998 to be close to +0, received difference is 0.09999999999999998, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 76,
+   "tests": [
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/light-mark.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

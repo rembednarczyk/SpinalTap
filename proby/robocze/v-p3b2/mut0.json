@@ -1,0 +1,93 @@
+{
+ "opis": "trzecia ocena P3b-2, mutacje weryfikatora",
+ "testy": [
+  "packages/engine/test/neon-curtain.test.ts",
+  "packages/engine/test/patrol-leap.test.ts",
+  "packages/engine/test/lane-planner.test.ts",
+  "packages/engine/test/superstructure-light.test.ts",
+  "packages/engine/test/superstructure-panes.test.ts",
+  "packages/engine/test/superstructure-measures.test.ts",
+  "packages/engine/test/superstructure.test.ts",
+  "packages/engine/test/facade2077-cell.test.ts",
+  "packages/engine/test/dusk-neon.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "rzędy od 254",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "from: 247",
+   "zamiana": "from: 262",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rzędy do 420",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "to: 412",
+   "zamiana": "to: 440",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "prześwit nad niższym progiem",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "s.row === undefined ? Math.max(street, ground) : ground",
+   "zamiana": "ground",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linka zwrócona tyłem",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "for (const k of [1, -1]) {",
+   "zamiana": "for (const k of [1, 1]) {",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "odległość pręta bez wysokości",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "length(cameraPosition - position) *",
+   "zamiana": "length(cameraPosition.xz - position.xz) *",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień pręta liczony od zera",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "clamp(intensity * 2.0 - 1.0, 0.0, 1.0)",
+   "zamiana": "clamp(intensity, 0.0, 1.0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "barwa pręta bez rozciągnięcia",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "col = own.x + (col - now.x) * ((own.y - own.x) / max(now.y - now.x, 0.001));",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "zawis przy pierwszym wolnym miejscu",
+   "plik": "packages/engine/src/renderer/drones/patrol-flight.ts",
+   "tekst": "(Math.abs(at - s) < Math.abs(best - s) ? at : best)",
+   "zamiana": "(best)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kolumna: bez wzniesienia na końcu",
+   "plik": "packages/engine/src/renderer/drones/patrol-flight.ts",
+   "tekst": "(lane.lifts?.[end] ?? 0)",
+   "zamiana": "(lane.lifts?.[0] ?? 0)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "przelot: cylinder bez pad",
+   "plik": "packages/engine/src/renderer/drones/patrol-air.ts",
+   "tekst": "< r + s.pad) top = s.top",
+   "zamiana": "< r) top = s.top",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "planer: facades domyślnie",
+   "plik": "packages/engine/src/renderer/drones/lane-planner.ts",
+   "tekst": "this.deps.facades ?? false",
+   "zamiana": "this.deps.facades ?? true",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

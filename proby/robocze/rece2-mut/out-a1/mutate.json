@@ -1,0 +1,212 @@
+{
+ "spec": "/tmp/claude-0/-home-user/ddc6f520-6741-5c4a-a4fb-ad093091508f/scratchpad/rece2-mut/a1.json",
+ "ref": "HEAD",
+ "sha": "c832527aebe1cf2005102b547ad051ed3005fd82",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "ROOM.hand 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 30: expected 0.0008281585386385802 to be less than 0.0005",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 6: expected 0.001162083794914255 to be less than 0.0005",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: fore e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 30: expected 0.0008275087567069956 to be less than 0.0005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "ROOM.hand 0,042",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.04920285475147109 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.045465016690139214 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03476974588752156 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 77,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "ruch z prawej w lewo: ręka nie wraca przedramieniem",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.06681582897483887 to be less than 0.06",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.07016567282783223 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa standing: both hands by the clothes, the upper arms down: AssertionError: expected 0.08338378254214285 to be less than 0.033"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "MOST_OUT 0,2",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.06468799580922052 to be less than 0.06",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.05089664941413796 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu standing: both hands by the clothes, the upper arms down: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 10: expected 0.004377875885240064 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 57,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "LEAST_OUT 0,2",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.07322108775645138 to be less than 0.07",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu standing: both hands by the clothes, the upper arms down: AssertionError: expected 18.06688468185188 to be less than 16",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kaito standing: both hands by the clothes, the upper arms down: AssertionError: expected 18.025696280275554 to be less than 16"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 53,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "OPENS 0,1",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 34,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 20: expected 0.0026351059766946236 to be less than 0.0005",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kaito walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 20: expected 0.0006777513399141834 to be less than 0.0005",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) tetsu standing: both hands by the clothes, the upper arms down: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 10: expected 0.00460107990027378 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 61,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "CLOSES 0,02",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.061475114754229634 to be less than 0.06",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03250281086691738 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03590702829744263 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "TOUCH.hand 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.0232046129003433 to be less than 0.015",
+     "packages/engine/test/arm-poses.test.ts > hurt, walking (G-2097) hana: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 0: expected 0.01487564802343549 to be less than 0.01",
+     "packages/engine/test/arm-poses.test.ts > crouched, walking (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 18: expected 0.010929801501242392 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 77,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

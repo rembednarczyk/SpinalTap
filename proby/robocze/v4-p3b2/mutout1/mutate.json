@@ -1,0 +1,223 @@
+{
+ "spec": "../mut1.json",
+ "ref": "HEAD",
+ "sha": "ef982ba0da6c93f12aee34e349c7882d5a42f285",
+ "baseline": {
+  "files": 2,
+  "tests": 53,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "nocne światło bez dolnego obcięcia",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 35,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 42,
+   "tests": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ]
+  },
+  {
+   "name": "czapka pręta: środek z drugiej strony",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are two pixels wide from afar, put out along the rod's own rim by the shader itself: AssertionError: 24: expected -0.4853342720427435 to be close to 0.48621733569569864, received difference is 0.9715516077384421, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "obwódka krótsza w wierzchołku",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are two pixels wide from afar, put out along the rod's own rim by the shader itself: AssertionError: 0 6: expected -1.2 to be close to -1.5, received difference is 0.30000000000000004, but expected 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "rdzeń znika przy oku",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are two pixels wide from afar, put out along the rod's own rim by the shader itself: AssertionError: 0 6: expected -1.1662606678560419 to be close to -1.5, received difference is 0.3337393321439581, but expected 0.05",
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) have a white core in a soft rim of their colour where they are wider than three pixels, and one clean colour where they are not: AssertionError: expected 0.45647058823529413 to be close to 0.6894117647058824, received difference is 0.23294117647058826, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "dzień: brzeg pręta ×0,5",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) have a white core in a soft rim of their colour where they are wider than three pixels, and one clean colour where they are not: AssertionError: expected +0 to be close to 0.16040470588235298, received difference is 0.16040470588235298, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "dzień: brzeg pręta ×1,4",
+   "file": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) have a white core in a soft rim of their colour where they are wider than three pixels, and one clean colour where they are not: AssertionError: expected 0.7176000000000001 to be close to +0, received difference is 0.7176000000000001, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "rząd 3 wsch. inna barwa",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) hang down the deptak in two threes, 12 to 13 m apart, a line under ten metres and over nine from walls that are higher, and none by chance between them: AssertionError: expected [ '#00e5ff', '#b46cff', …(2) ] to deeply equal [ '#b46cff', '#ff2e88' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 21,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "rząd zach. 0,5 m bliżej skrzyżowania",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) hang down the deptak in two threes, 12 to 13 m apart, a line under ten metres and over nine from walls that are higher, and none by chance between them: AssertionError: expected 15.85212919452777 to be less than 13.6",
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) cut through no sign on the deptak's walls: every row's rods clear of the blades and the banners by it: AssertionError: 278.1392120075047 20.0625 19.98137586859461 21.726468417124682: expected false to be true // Object.is equality",
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) are not cut near their ends by the street's lantern cables, seen from the crossing: the first western row hangs before them: AssertionError: expected 0.0975609756097561 to be greater than 0.4"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  },
+  {
+   "name": "rząd od ściany 1,56",
+   "file": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 18,
+    "failedFiles": [
+     "packages/engine/test/neon-curtain.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/neon-curtain.test.ts > the curtains of neon of the full look (G-2086) hang down the deptak in two threes, 12 to 13 m apart, a line under ten metres and over nine from walls that are higher, and none by chance between them: AssertionError: 378: expected 1.7374999999999998 to be greater than or equal to 1.749999999"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

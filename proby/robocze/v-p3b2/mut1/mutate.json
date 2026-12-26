@@ -1,0 +1,338 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p3b2/mut1.json",
+ "ref": "HEAD",
+ "sha": "3bbdd56384dc08ed71511d6f76f8491a1d7fab3b",
+ "baseline": {
+  "files": 9,
+  "tests": 120,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wzniesienia w pasie od złej próbki",
+   "file": "packages/engine/src/renderer/drones/patrol-lanes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/patrol-leap.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/patrol-leap.test.ts > low patrols over the rows of curtains (ADR-0143 P3b-2) turn back from a curtain that is no row, and from what stands in the way over one: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "policzki wodociągu odwrócone",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 turns every patch of light to who can see it: with the face it lies on, up from a roof, out to the street: AssertionError: w67498760 7.4,2.2,-0.9: expected -1 to be greater than 0"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "warsztat plama odwrócona",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 turns every patch of light to who can see it: with the face it lies on, up from a roof, out to the street: AssertionError: w67499276 3.8,0.4,-0.8: expected -0.9132312492718719 to be greater than 0.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "półka oranżerii siła x4",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "opaska także na środkowym łuku",
+   "file": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/superstructure-light.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-light.test.ts > the light of the superstructures of 2077 lights the thickness of the aqueduct's outer arches from the hall behind them, all the way round, and sets a surround on them lighter than the wall: AssertionError: expected [ { part: 'surround', …(3) }, …(23) ] to have a length of 16 but got 24"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "dachy nadbudów ciemne nocą",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) gives a superstructure a light of its own at night: its front the most, a side less, an underside the least, and none by day: AssertionError: expected [ 0.74, 0.3, 0.4 ] to deeply equal [ 0.74, 0.85, 0.4 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "ościeże nie znika z daleka",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 30,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "nadproże bez cienia na ciemnej szybie",
+   "file": "packages/engine/src/npr/toon-rooms.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "pokój bez zanikania w oddali",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [
+     "packages/engine/test/superstructure-panes.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/superstructure-panes.test.ts > a pane of a superstructure (ADR-0143 P3b-2) fades from its room to a flat light over the facades' own distances, its frame staying, with no jump: AssertionError: home 28.09 m: expected 0.3275858823529413 to be less than 0.07"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "kapsuła jak mieszkanie",
+   "file": "packages/engine/src/npr/toon-panes.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  },
+  {
+   "name": "linki kurtyn na telefonie",
+   "file": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 9,
+    "tests": 120,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 29,
+   "tests": [
+    "packages/engine/test/neon-curtain.test.ts",
+    "packages/engine/test/patrol-leap.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/superstructure-light.test.ts",
+    "packages/engine/test/superstructure-panes.test.ts",
+    "packages/engine/test/superstructure-measures.test.ts",
+    "packages/engine/test/superstructure.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/dusk-neon.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

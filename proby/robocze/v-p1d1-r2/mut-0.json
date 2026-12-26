@@ -1,0 +1,103 @@
+{
+ "opis": "mutacje weryfikatora P1d-1 r2",
+ "testy": [
+  "packages/engine/test/dusk-pixel.test.ts",
+  "packages/engine/test/film-curve.test.ts",
+  "packages/engine/test/light-mark.test.ts",
+  "packages/engine/test/paint-look.test.ts",
+  "packages/engine/test/paint-pass.test.ts",
+  "packages/engine/test/wall-paint.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "bez drobnych pociągnięć w teksturze",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "(fine[i]! - x) * 0.35",
+   "zamiana": "(fine[i]! - x) * 0.0",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana: próg normalnej 0.5 w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (abs(n.y) > 0.5 ||",
+   "zamiana": "if (abs(n.y) > 0.95 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ściana: próg normalnej 0.5 w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (abs(n.y) > 0.5 ||",
+   "zamiana": "if (abs(n.y) > 0.1 ||",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach: próg stylu 15.5 w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "> 15.5) return albedo",
+   "zamiana": "> 31.5) return albedo",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "dach: próg stylu 15.5 w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "> 15.5) return albedo",
+   "zamiana": "> 2.5) return albedo",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "bruk: głębokość kostki ×3",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "0.12 / max(max(px.x",
+   "zamiana": "0.36 / max(max(px.x",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "broń nie wymazuje znaku pod sobą",
+   "plik": "packages/engine/src/npr/light-mark.ts",
+   "tekst": "SOLID_BLEND = [1, 0, 1, 0]",
+   "zamiana": "SOLID_BLEND = [1, 0, 0, 1]",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak osoby także na meblu przed nią",
+   "plik": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "tekst": "let i = 4 * from + 3;",
+   "zamiana": "let i = 3;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  },
+  {
+   "nazwa": "znak osoby na żarze i szkle",
+   "plik": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "tekst": "if (sink.colors[i] === DRESS_FLAG.solid) sink",
+   "zamiana": "if (true) sink",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-pass.test.ts"
+   ]
+  }
+ ]
+}

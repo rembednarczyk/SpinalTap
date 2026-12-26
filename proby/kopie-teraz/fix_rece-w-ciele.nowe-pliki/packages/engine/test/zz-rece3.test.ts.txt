@@ -1,0 +1,58 @@
+// @ts-nocheck
+import { appendFileSync } from "node:fs";
+import { it, vi, afterEach } from "vitest";
+import { Vector3 } from "../src/babylon";
+import { setWeaponDrawn, startStagger } from "../src/renderer/characters";
+import { hurtIdleOf } from "../src/renderer/clips/body-pose";
+import { armScene, worldOf } from "./arm-scene";
+const scene = armScene();
+afterEach(() => vi.unstubAllGlobals());
+const POSES = {
+  ranny: { warm: [{}, 30], doing: { with: { hurt: 1 } }, w2: 45, n: "clip", every: 3 },
+  pali: { doing: { activity: "smoke" }, w2: 45, n: 537, every: 8 }, palis: { doing: { activity: "smoke" }, w2: 215, n: 90, every: 4 },
+  siad: { doing: { activity: "sit" }, w2: 45, n: 30, every: 10 },
+  "siad-wstaje": { warm: [{ activity: "sit" }, 60], doing: {}, w2: 0, n: 40, every: 4 },
+  "siada": { warm: [{}, 60], doing: { activity: "sit" }, w2: 0, n: 40, every: 4 },
+  "obrot-l": { doing: { spin: 2.5 }, w2: 45, n: 80, every: 4 }, "obrot-p": { doing: { spin: -2.5 }, w2: 45, n: 80, every: 4 },
+  "bok-l": { warm: [{}, 60], doing: { speed: 1.4, way: [-1, 0] }, w2: 0, n: 60, every: 4 }, "bok-p": { warm: [{}, 60], doing: { speed: 1.4, way: [1, 0] }, w2: 0, n: 60, every: 4 },
+  tablet: { doing: { activity: "terminal" }, w2: 45, n: 300, every: 20 },
+  pije: { doing: { activity: "drink" }, w2: 45, n: 300, every: 10 },
+  chod: { doing: { speed: 1.4 }, w2: 60, n: 72, every: 3 }, stoi: { doing: {}, w2: 60, n: 280, every: 10 },
+  "start": { warm: [{}, 60], doing: { speed: 1.4 }, w2: 0, n: 30, every: 4 }, "stop": { warm: [{ speed: 1.4 }, 60], doing: {}, w2: 0, n: 30, every: 4 },
+  "torba-chod": { doing: { speed: 1.4, activity: "carry_bag" }, w2: 60, n: 72, every: 3 }, "torba-odklada": { warm: [{ activity: "carry_bag" }, 60], doing: {}, w2: 0, n: 50, every: 4 },
+  "skrzynka-odklada": { warm: [{ activity: "carry_box" }, 60], doing: {}, w2: 0, n: 50, every: 4 },
+  "ranny-idzie": { doing: { speed: 1.4, with: { hurt: 1 } }, w2: 60, n: 72, every: 3 },
+  "telefon-chod": { warm: [{ activity: "phone" }, 60], doing: { speed: 1.4 }, w2: 0, n: 60, every: 4 },
+  wybicie: { warm: [{}, 60], doing: (i) => ({ with: { air: 7 - i * 0.667 } }), w2: 0, n: 20, every: 2 },
+  sprint: { doing: { speed: 5.95 }, w2: 60, n: 40, every: 2 }, trucht: { doing: { speed: 3.5 }, w2: 60, n: 48, every: 2 },
+};
+const names = process.env.V_POZY ? process.env.V_POZY.split(",") : Object.keys(POSES);
+const seeds = (process.env.V_SEEDS ?? "1").split(",").map(Number);
+const mm = (v) => Math.round(v * 1000);
+it.each(process.env.V_CAST.split(",").flatMap((c) => seeds.map((s) => [c, s])))("%s %d", async (cast, seed) => {
+  const d = await scene.dressed(cast, seed); if (cast === "seki") setWeaponDrawn(d.rig, false, true);
+  if (process.env.V_RAW) d.rig.armsOut = { ...d.rig.armsOut, room: undefined };
+  for (const name of names) {
+    const p = POSES[name];
+    scene.go(d, {}, 45);
+    if (p.warm) scene.go(d, ...p.warm);
+    if (p.w2) scene.go(d, p.doing, p.w2);
+    const n = p.n === "clip" ? Math.ceil(hurtIdleOf(d.rig).cycle * 30) : p.n;
+    const local = (b) => Vector3.TransformCoordinates(worldOf(b), d.rig.root.getWorldMatrix().clone().invert());
+    let was = d.bones.map((b) => local(b.wrist));
+    const J = [[], []], H = [[], []], F = [[], []], G = [[], []], into = ["", ""];
+    for (let i = 0; i < n; i++) {
+      scene.go(d, typeof p.doing === "function" ? p.doing(i) : p.doing, 1);
+      d.bones.forEach((b, s) => { const q = local(b.wrist); J[s].push(mm(Vector3.Distance(q, was[s]))); was[s] = q; });
+      if (i % p.every) continue;
+      const r = d.arms.read();
+      for (const s of [0, 1]) { if (mm(r.hand[s].depth) > Math.max(0, ...H[s])) into[s] = r.hand[s].into; H[s].push(mm(r.hand[s].depth)); F[s].push(mm(r.fore[s].depth)); G[s].push(mm(r.hand[s].gap)); }
+    }
+    const at = (a, k = 1) => { const m = Math.max(...a); return `${m}@${a.indexOf(m) * k}`; };
+    const avg = (a) => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+    const line = `${cast} ${seed} ${name}${p.n === "clip" ? n : ""}`.padEnd(30) + [0, 1].map((s) => `${"LP"[s]} skok ${at(J[s])} (${J[s].filter((v) => v > 50).length}) dlon ${at(H[s], p.every)} (${H[s].filter((v) => v > 5).length}/${H[s].length}) przedr ${at(F[s], p.every)} odst ${avg(G[s])}/${Math.max(...G[s])} ${into[s].slice(-22)}`.padEnd(100)).join("| ");
+    appendFileSync(process.env.V_OUT, line + "\n");
+    if (process.env.V_FULL) appendFileSync(process.env.V_OUT, ["J", "H", "F", "G"].map((k) => [0, 1].map((s) => `   ${k}${"LP"[s]} ${({ J, H, F, G })[k][s].join(" ")}`).join("\n")).join("\n") + "\n");
+  }
+  scene.leave(d);
+}, 3e6);

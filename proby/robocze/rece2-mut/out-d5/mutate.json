@@ -1,0 +1,259 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/d5.json",
+ "ref": "HEAD",
+ "sha": "90411f413ca098b6c8ad10f8e69d906a464ba852",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "BACK_OUT 0,06",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 83,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) kurosawa standing: both hands by the clothes, the upper arms down: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 10: expected 0.006105572360521372 to be less than 0.004",
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) seki: the hand comes down by the body in one move: AssertionError: expected 0.0453863612674309 to be less than 0.04",
+     "packages/engine/test/arm-poses.test.ts > smoking (G-2097) ume: no hand and no forearm in the body or the clothes: AssertionError: fore e1-m-Body_primitive0 into e1-v-chest, frame 140: expected 0.010216436128455932 to be less than 0.009"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 94,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "MOST_OUT 1,2",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 112,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.050148135324019544 to be less than 0.015",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 56: expected 0.013698902970112755 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 127,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts",
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "AHEAD i SOFT 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki standing: both hands by the clothes, the upper arms down: AssertionError: expected 14.059075120534136 to be less than 11",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei standing: both hands by the clothes, the upper arms down: AssertionError: expected 14.028984214576985 to be less than 11",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina standing: both hands by the clothes, the upper arms down: AssertionError: expected 14.02872062662696 to be less than 11"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 54,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "AHEAD i SOFT ×3",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki standing: both hands by the clothes, the upper arms down: AssertionError: expected 0.11988426053605858 to be less than 0.033",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei standing: both hands by the clothes, the upper arms down: AssertionError: expected 0.11181516890486551 to be less than 0.033",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina standing: both hands by the clothes, the upper arms down: AssertionError: expected 0.08530228735110917 to be less than 0.033"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 56,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "HIGH 0,3",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 66,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 67,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "LIFTED 0,9",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > crouched, walking (G-2097) ume: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive0, frame 15: expected 0.00701467052729437 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 62,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "tylko lewa ręka",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.043405729695968995 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.04239007975415774 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03228943898067866 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 51,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "tylko prawa ręka",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.0541817797781239 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.05027250053411868 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03844837932109121 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 52,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "lewa dłoń 3 cm dalej",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.05121733517237044 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.04738370041501584 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03623222222881381 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 48,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  },
+  {
+   "name": "prawa dłoń 3 cm dalej",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 21,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.05315620152751408 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) mei walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.049846772904868004 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hina walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.03802493077850864 to be less than 0.031"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 50,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

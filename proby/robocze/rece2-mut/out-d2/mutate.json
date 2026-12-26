@@ -1,0 +1,228 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/d2.json",
+ "ref": "HEAD",
+ "sha": "ec5b549f6cb2e24edb6593f582ece2eb1ffa5c56",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "FAR 0.06",
+   "file": "packages/engine/src/renderer/body-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/arm-body.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-body.test.ts > the distances round a body are true to a centimetre beside it, from the elbows to the fingertips: AssertionError: 0.08 off, 0.2 down: expected 0.020000002582867944 to be less than 0.01",
+     "packages/engine/test/arm-body.test.ts > the distances round a body are told up to 12 cm, and no further: AssertionError: expected 0.05999999865889549 to be greater than 0.095"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "name": "FAR 0.36",
+   "file": "packages/engine/src/renderer/body-room.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 5,
+    "failedFiles": [
+     "packages/engine/test/arm-body.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-body.test.ts > the distances round a body are told up to 12 cm, and no further: AssertionError: expected 0.19999999304612476 to be close to 0.12, received difference is 0.07999999304612476, but expected 5e-7"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "name": "DOWN -0.6",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 79,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "DOWN 1.05",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 73,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "ELBOW_OUT 0",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) seki: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.052150448334114835 to be less than 0.05",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) mei: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.052011246250202675 to be less than 0.05",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.052011251689154187 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 55,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "ELBOW_OUT 1.8",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 65,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "ARM 0.215",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the crate is level between the hands, over the legs, standing and walking: AssertionError: expected 0.07988624141894302 to be greater than 0.08"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 68,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "ARM 1.29",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) seki: the crate is level between the hands, over the legs, standing and walking: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 0: expected 0.04422272399725087 to be less than 0.005",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) mei: the crate is level between the hands, over the legs, standing and walking: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 0: expected 0.0348682223010737 to be less than 0.005",
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the crate is level between the hands, over the legs, standing and walking: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 0: expected 0.02659298105032349 to be less than 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 49,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "LADEN 0",
+   "file": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 68,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "LADEN 2.1",
+   "file": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 24,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > carrying (G-1399) hina: the bag hangs in the right hand beside the leg, standing and walking: AssertionError: expected 0.031557480262564705 to be greater than 0.04"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 67,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

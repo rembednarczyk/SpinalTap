@@ -1,0 +1,2 @@
+const f=(n)=>{let h=0x811c9dc5;for(const c of n)h=Math.imul(h^c.charCodeAt(0),0x01000193);h=Math.imul(h^(h>>>16),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return((h^(h>>>16))>>>0)/4294967296};
+for(const p of ["char-","seki-","entity-","civilian-"])console.log(p,[...Array(12)].map((_,i)=>Math.floor(3*f(p+(i+1)))).join(" "));for(const p of ["-root",""])console.log(p,[...Array(12)].map((_,i)=>Math.floor(3*f("npc-"+(i+1)+p))).join(" "))

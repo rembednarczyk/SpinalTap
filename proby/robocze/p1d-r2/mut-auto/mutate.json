@@ -1,0 +1,583 @@
+{
+ "spec": null,
+ "ref": "HEAD",
+ "sha": "b61522d2b3eb771b3bc6cfc5dd388a1f083f8747",
+ "baseline": {
+  "files": 41,
+  "tests": 323,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "GRAIN ×0,5",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 23,
+    "tests": 179,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the film grain is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it: AssertionError: expected [ 3, 3, true ] to deeply equal [ 6, 6, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 121,
+   "tests": [
+    "packages/engine/test/graphics-effects.test.ts",
+    "packages/engine/test/pass-gate.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/engine/test/bench-seat-facade.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/ck-stage-seat-facade.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/scenery-reads.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/app/test/melee-blow-ends.test.ts",
+    "packages/app/test/melee-moves-picture.test.ts",
+    "packages/app/test/taunt-session.test.ts"
+   ],
+   "auto": {
+    "constant": "GRAIN",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "GRAIN ×3",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 23,
+    "tests": 179,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the film grain is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it: AssertionError: expected [ 18, 18, true ] to deeply equal [ 6, 6, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 83,
+   "tests": [
+    "packages/engine/test/graphics-effects.test.ts",
+    "packages/engine/test/pass-gate.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/engine/test/bench-seat-facade.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/ck-stage-seat-facade.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/scenery-reads.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/app/test/melee-blow-ends.test.ts",
+    "packages/app/test/melee-moves-picture.test.ts",
+    "packages/app/test/taunt-session.test.ts"
+   ],
+   "auto": {
+    "constant": "GRAIN",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "GRAIN_ON_PAINT ×0,5",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 23,
+    "tests": 179,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the film grain is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it: AssertionError: expected [ 2, 2, true ] to deeply equal [ 3, 3, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 75,
+   "tests": [
+    "packages/engine/test/graphics-effects.test.ts",
+    "packages/engine/test/pass-gate.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/engine/test/bench-seat-facade.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/ck-stage-seat-facade.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/scenery-reads.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/app/test/melee-blow-ends.test.ts",
+    "packages/app/test/melee-moves-picture.test.ts",
+    "packages/app/test/taunt-session.test.ts"
+   ],
+   "auto": {
+    "constant": "GRAIN_ON_PAINT",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "GRAIN_ON_PAINT ×3",
+   "file": "packages/engine/src/npr/grading.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 23,
+    "tests": 179,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the film grain is half as strong on the paint, whose dabs it would break up, also after a glitch, and the player's own without it: AssertionError: expected [ 9, 9, true ] to deeply equal [ 3, 3, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 93,
+   "tests": [
+    "packages/engine/test/graphics-effects.test.ts",
+    "packages/engine/test/pass-gate.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/renderer-clear-state.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/character-inspect.test.ts",
+    "packages/engine/test/renderer-stats.test.ts",
+    "packages/engine/test/under-street.test.ts",
+    "packages/app/test/tiles-render-session.test.ts",
+    "packages/engine/test/bench-seat-facade.test.ts",
+    "packages/engine/test/city-cost.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/city-work.test.ts",
+    "packages/engine/test/ck-stage-seat-facade.test.ts",
+    "packages/engine/test/lane-wiring.test.ts",
+    "packages/engine/test/renderer-title-revive.test.ts",
+    "packages/engine/test/scenery-reads.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/weapon-instant.test.ts",
+    "packages/app/test/melee-blow-ends.test.ts",
+    "packages/app/test/melee-moves-picture.test.ts",
+    "packages/app/test/taunt-session.test.ts"
+   ],
+   "auto": {
+    "constant": "GRAIN_ON_PAINT",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SOLID_MODE ×0,5",
+   "file": "packages/engine/src/npr/light-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 296,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 43,
+   "tests": [
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/dressing.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/loot-bag.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/props.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "packages/engine/test/w3-prop-bake.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/dusk-roof.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/interior-batch.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/map-names-old-town.test.ts",
+    "packages/engine/test/map-reach-readers.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/skyline-layout.test.ts",
+    "packages/engine/test/skyline-life.test.ts",
+    "packages/engine/test/skyline-topography.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "auto": {
+    "constant": "SOLID_MODE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SOLID_MODE ×3",
+   "file": "packages/engine/src/npr/light-mark.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 296,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/dressing.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/loot-bag.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/neon-sign.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/props.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "packages/engine/test/w3-prop-bake.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/dusk-roof.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/interior-batch.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/map-names-old-town.test.ts",
+    "packages/engine/test/map-reach-readers.test.ts",
+    "packages/engine/test/model-variants.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/parked-smoke.test.ts",
+    "packages/engine/test/skyline-layout.test.ts",
+    "packages/engine/test/skyline-life.test.ts",
+    "packages/engine/test/skyline-topography.test.ts",
+    "packages/engine/test/skyline.test.ts",
+    "packages/engine/test/turn-signal-lamps.test.ts"
+   ],
+   "auto": {
+    "constant": "SOLID_MODE",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "PERSON_FLAG ×0,5",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 673,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts",
+     "tools/glitch-scan/test/glitch-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are on the still people of the street furniture, sitting, standing and smoking, on a phone as well: AssertionError: 0.958: expected 1 to be 0.99216 // Object.is equality",
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of walk-blocked (baseline/walk-blocked.txt): Error: kinds : the maker failed",
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of drone-low-pool (baseline/drone-low-pool.txt): Error: kinds : the maker failed"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 200,
+   "tests": [
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/barrier-models.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/door-light.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/koziolek.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/market-models.test.ts",
+    "packages/engine/test/site-models.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/street-props-e2.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/tree-plan.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/osm-import/test/tree-lanterns.test.ts",
+    "packages/engine/test/renderer-clear-city.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/barrier-blocks-fixed.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/map-names-old-town.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts"
+   ],
+   "auto": {
+    "constant": "PERSON_FLAG",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "PERSON_FLAG ×3",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 41,
+    "tests": 673,
+    "failedFiles": [
+     "packages/engine/test/paint-pass.test.ts",
+     "tools/glitch-scan/test/glitch-scan.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-pass.test.ts > the marks the paint goes by are on the still people of the street furniture, sitting, standing and smoking, on a phone as well: AssertionError: 0.958: expected 1 to be 0.99216 // Object.is equality",
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of walk-blocked (baseline/walk-blocked.txt): Error: kinds : the maker failed",
+     "tools/glitch-scan/test/glitch-scan.test.ts > the glitch scan against its baseline (ADR-0054) finds no new place of drone-low-pool (baseline/drone-low-pool.txt): Error: kinds : the maker failed"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 199,
+   "tests": [
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/barrier-models.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/decal-models.test.ts",
+    "packages/engine/test/detail-tiles.test.ts",
+    "packages/engine/test/door-light.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/koziolek.test.ts",
+    "packages/engine/test/lamp-on-wall.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/map-cull-box.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/market-models.test.ts",
+    "packages/engine/test/site-models.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/street-props-e2.test.ts",
+    "packages/engine/test/street-props.test.ts",
+    "packages/engine/test/tree-plan.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "tools/glitch-scan/test/glitch-scan.test.ts",
+    "tools/osm-import/test/tree-lanterns.test.ts",
+    "packages/engine/test/renderer-clear-city.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/barrier-blocks-fixed.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/ccby-street.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/map-names-old-town.test.ts",
+    "packages/engine/test/monument-light.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts"
+   ],
+   "auto": {
+    "constant": "PERSON_FLAG",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SIZE ×0,5",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 26,
+    "tests": 237,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' alone, one texture with the paint, and none of the player's game: AssertionError: expected [ 128, 1, 1 ] to deeply equal [ 256, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts"
+   ],
+   "auto": {
+    "constant": "SIZE",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SIZE ×3",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 26,
+    "tests": 237,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the patterns are the facades' alone, one texture with the paint, and none of the player's game: AssertionError: expected [ 768, 1, 1 ] to deeply equal [ 256, 1, 1 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 86,
+   "tests": [
+    "packages/engine/test/map-ground-golden.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/alchemia-front-signs.test.ts",
+    "packages/engine/test/alchemia-lights.test.ts",
+    "packages/engine/test/alchemia-p2.test.ts",
+    "packages/engine/test/alchemia-parking.test.ts",
+    "packages/engine/test/alchemia.test.ts",
+    "packages/engine/test/capsule-room.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts",
+    "packages/engine/test/drone-lenses.test.ts",
+    "packages/engine/test/dusk-neon.test.ts",
+    "packages/engine/test/figure-models.test.ts",
+    "packages/engine/test/landmark-grodzka.test.ts",
+    "packages/engine/test/map-names-atlas.test.ts",
+    "packages/engine/test/pavilion-roof.test.ts",
+    "packages/engine/test/scene-lamps.test.ts",
+    "packages/engine/test/skyline-moonlit.test.ts",
+    "packages/engine/test/toon-dusk.test.ts",
+    "packages/engine/test/toon-light-slots.test.ts",
+    "packages/engine/test/vehicle-glass.test.ts",
+    "packages/engine/test/venue-signs.test.ts",
+    "packages/engine/test/wet-weather.test.ts",
+    "packages/engine/test/lamp-streaks.test.ts"
+   ],
+   "auto": {
+    "constant": "SIZE",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

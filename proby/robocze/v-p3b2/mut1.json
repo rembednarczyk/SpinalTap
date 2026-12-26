@@ -1,0 +1,93 @@
+{
+ "opis": "trzecia ocena P3b-2, mutacje weryfikatora",
+ "testy": [
+  "packages/engine/test/neon-curtain.test.ts",
+  "packages/engine/test/patrol-leap.test.ts",
+  "packages/engine/test/lane-planner.test.ts",
+  "packages/engine/test/superstructure-light.test.ts",
+  "packages/engine/test/superstructure-panes.test.ts",
+  "packages/engine/test/superstructure-measures.test.ts",
+  "packages/engine/test/superstructure.test.ts",
+  "packages/engine/test/facade2077-cell.test.ts",
+  "packages/engine/test/dusk-neon.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "wzniesienia w pasie od złej próbki",
+   "plik": "packages/engine/src/renderer/drones/patrol-lanes.ts",
+   "tekst": "lifts[i + 1] ?? lifts[i] ?? 0",
+   "zamiana": "lifts[i] ?? 0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "policzki wodociągu odwrócone",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/wodociag.ts",
+   "tekst": "=> (s > 0 ? bloomStrip",
+   "zamiana": "=> (s < 0 ? bloomStrip",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "warsztat plama odwrócona",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/warsztat.ts",
+   "tekst": "bloomStrip(fr, [u1, v, FRONT], [u0, v, FRONT], [u0, 0.12, -0.1], [u1, 0.12, -0.1]",
+   "zamiana": "bloomStrip(fr, [u0, v, FRONT], [u1, v, FRONT], [u1, 0.12, -0.1], [u0, 0.12, -0.1]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "półka oranżerii siła x4",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/conservatory.ts",
+   "tekst": "HONEY, 0.18)",
+   "zamiana": "HONEY, 0.72)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "opaska także na środkowym łuku",
+   "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
+   "tekst": "for (const i of [0, ARCHES - 1]) surround",
+   "zamiana": "for (let i = 0; i < ARCHES; i++) surround",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dachy nadbudów ciemne nocą",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "turned: [0.74, 0.85, 0.4]",
+   "zamiana": "turned: [0.74, 0.3, 0.4]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ościeże nie znika z daleka",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "(green ? 0.03 : ${f(L.reveal)}) * show",
+   "zamiana": "(green ? 0.03 : ${f(L.reveal)})",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "nadproże bez cienia na ciemnej szybie",
+   "plik": "packages/engine/src/npr/toon-rooms.ts",
+   "tekst": "unlit *= 1.0 - 0.45 * under;",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pokój bez zanikania w oddali",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "float show = 1.0 - smoothstep(${f(R.near)}, ${f(R.far)}, dist);",
+   "zamiana": "float show = 1.0 - step(${f(R.near)}, dist);",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kapsuła jak mieszkanie",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "if (kind < 1.5) return capsuleRoom",
+   "zamiana": "if (kind < 0.5) return capsuleRoom",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linki kurtyn na telefonie",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "planNeonLines(sink, cell.curtains, lite)",
+   "zamiana": "planNeonLines(sink, cell.curtains, false)",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

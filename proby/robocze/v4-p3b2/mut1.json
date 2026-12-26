@@ -1,0 +1,100 @@
+{
+ "opis": "v4",
+ "testy": [
+  "packages/engine/test/superstructure-panes.test.ts",
+  "packages/engine/test/neon-curtain.test.ts",
+  "packages/engine/test/superstructure-light.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "nocne światło bez dolnego obcięcia",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "return max(mix(vec3(grey), paint, ${f(L.rich)}), 0.0)",
+   "zamiana": "return (mix(vec3(grey), paint, ${f(L.rich)}))",
+   "testy": [
+    "packages/engine/test/superstructure-panes.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "czapka pręta: środek z drugiej strony",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "vec2 aside = vec2(-to.y, to.x);",
+   "zamiana": "vec2 aside = vec2(to.y, -to.x);",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "obwódka krótsza w wierzchołku",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "mix(1.0, ${f1(ROD_LOOK.halo[1])}, close)",
+   "zamiana": "mix(1.0, 1.2, close)",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rdzeń znika przy oku",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])},",
+   "zamiana": "0.5 * smoothstep(${f1(ROD_LOOK.near[0])}, ${f1(ROD_LOOK.near[1])},",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: brzeg pręta ×0,5",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "smoothstep(0.95, 1.05, off)",
+   "zamiana": "smoothstep(0.45, 0.55, off)",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dzień: brzeg pręta ×1,4",
+   "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
+   "tekst": "smoothstep(0.95, 1.05, off)",
+   "zamiana": "smoothstep(1.35, 1.45, off)",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd 3 wsch. inna barwa",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "high: 9.4, colors: THIRD },\n  { at: { x: 279.2",
+   "zamiana": "high: 9.4, colors: FIRST },\n  { at: { x: 279.2",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd zach. 0,5 m bliżej skrzyżowania",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "{ x: 279.2, z: -75.9 }",
+   "zamiana": "{ x: 281.5, z: -76.6 }",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rząd od ściany 1,56",
+   "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
+   "tekst": "rowEdge: 1.75",
+   "zamiana": "rowEdge: 1.56",
+   "testy": [
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}

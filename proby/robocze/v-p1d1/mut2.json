@@ -1,0 +1,1 @@
+{"opis": "niezależne mutacje weryfikatora P1d-1", "testy": ["packages/engine/test/city-look-wiring.test.ts"], "mutacje": [{"nazwa": "neon świata bez znaku przy samej farbie", "plik": "packages/engine/src/renderer/prop-views.ts", "tekst": "marksScene(materials.cityLook)", "zamiana": "materials.cityLook.ink", "oczekiwanie": "pada"}]}

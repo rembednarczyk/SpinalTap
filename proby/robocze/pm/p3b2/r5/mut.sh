@@ -1,0 +1,3 @@
+cd /home/user/SpinalTap/.claude/worktrees/glebia; export VITEST_MAX_WORKERS=2
+/home/user/bin/seki-heavy timeout 900 node tools/dowod/src/mutate.ts /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/m1.json --out /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/mout1 > /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/m1.log 2>&1; echo KONIEC $? >> /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/m1.log
+/home/user/bin/seki-heavy timeout 900 node tools/dowod/src/mutate.ts /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/m2.json --out /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/mout2 > /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/m2.log 2>&1; echo KONIEC $? >> /tmp/claude-0/s/999399459739/scratchpad/pm/p3b2/r5/m2.log

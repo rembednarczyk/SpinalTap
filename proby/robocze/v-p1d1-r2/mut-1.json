@@ -1,0 +1,93 @@
+{
+ "opis": "mutacje weryfikatora P1d-1 r2",
+ "testy": [
+  "packages/engine/test/dusk-pixel.test.ts",
+  "packages/engine/test/film-curve.test.ts",
+  "packages/engine/test/light-mark.test.ts",
+  "packages/engine/test/paint-look.test.ts",
+  "packages/engine/test/paint-pass.test.ts",
+  "packages/engine/test/wall-paint.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "linia: tylko ciemna",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "vec4 line = max(low, high);",
+   "zamiana": "vec4 line = low;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "linia: tylko jasna",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "vec4 line = max(low, high);",
+   "zamiana": "vec4 line = high;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "linia: dwa kierunki z czterech",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "max(max(line.x, line.y), max(line.z, line.w))",
+   "zamiana": "max(line.x, line.y)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "ciemność liniowo",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "* dim * dim * (s.r",
+   "zamiana": "* dim * (s.r",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/paint-look.test.ts"
+   ]
+  },
+  {
+   "nazwa": "kostka bez znaku",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "    line = fine;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "fuga kostki w deszczu nie gaśnie",
+   "plik": "packages/engine/src/npr/water-mask.ts",
+   "tekst": "joint *= settsSeen;",
+   "zamiana": "joint *= 1.0;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "rozlane światło witryny bez pędzla",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "shopSpill(lightAt, vUV2)",
+   "zamiana": "shopSpill(vUV, vUV2)",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "winieta na wszystko, nie tylko światło",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "mix(${f(FROM)}, l, light) : l;",
+   "zamiana": "mix(0.0, l, light) : l;",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/film-curve.test.ts"
+   ]
+  }
+ ]
+}

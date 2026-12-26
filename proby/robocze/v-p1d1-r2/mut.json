@@ -1,0 +1,160 @@
+{
+ "opis": "mutacje weryfikatora P1d-1 r2",
+ "testy": [
+  "packages/engine/test/dusk-pixel.test.ts",
+  "packages/engine/test/film-curve.test.ts",
+  "packages/engine/test/light-mark.test.ts",
+  "packages/engine/test/paint-look.test.ts",
+  "packages/engine/test/paint-pass.test.ts",
+  "packages/engine/test/wall-paint.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "szum: skala",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "(noise[i]! - 0.22) * 1.75",
+   "zamiana": "(noise[i]! - 0.22) * 0.9",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pociągnięcie krótsze",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "Math.abs(along) - 1.25 - fray * 0.55",
+   "zamiana": "Math.abs(along) - 0.4 - fray * 0.55",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pociągnięcie dłuższe",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "Math.abs(along) - 1.25 - fray * 0.55",
+   "zamiana": "Math.abs(along) - 1.8 - fray * 0.0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "pociągnięcie węższe",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "(Math.abs(across) - 0.52) * 2.2",
+   "zamiana": "(Math.abs(across) - 0.2) * 2.2",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bez drobnych pociągnięć w teksturze",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "(fine[i]! - x) * 0.35",
+   "zamiana": "(fine[i]! - x) * 0.0",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana: próg normalnej 0.5 w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (abs(n.y) > 0.5 ||",
+   "zamiana": "if (abs(n.y) > 0.95 ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ściana: próg normalnej 0.5 w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (abs(n.y) > 0.5 ||",
+   "zamiana": "if (abs(n.y) > 0.1 ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: próg stylu 15.5 w górę",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "> 15.5) return albedo",
+   "zamiana": "> 31.5) return albedo",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "dach: próg stylu 15.5 w dół",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "> 15.5) return albedo",
+   "zamiana": "> 2.5) return albedo",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bruk: głębokość kostki ×3",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "0.12 / max(max(px.x",
+   "zamiana": "0.36 / max(max(px.x",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "broń nie wymazuje znaku pod sobą",
+   "plik": "packages/engine/src/npr/light-mark.ts",
+   "tekst": "SOLID_BLEND = [1, 0, 1, 0]",
+   "zamiana": "SOLID_BLEND = [1, 0, 0, 1]",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak osoby także na meblu przed nią",
+   "plik": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "tekst": "let i = 4 * from + 3;",
+   "zamiana": "let i = 3;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak osoby na żarze i szkle",
+   "plik": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "tekst": "if (sink.colors[i] === DRESS_FLAG.solid) sink",
+   "zamiana": "if (true) sink",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: tylko ciemna",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "vec4 line = max(low, high);",
+   "zamiana": "vec4 line = low;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: tylko jasna",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "vec4 line = max(low, high);",
+   "zamiana": "vec4 line = high;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: dwa kierunki z czterech",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "max(max(line.x, line.y), max(line.z, line.w))",
+   "zamiana": "max(line.x, line.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "ciemność liniowo",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "* dim * dim * (s.r",
+   "zamiana": "* dim * (s.r",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "kostka bez znaku",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "    line = fine;\n",
+   "zamiana": "",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "fuga kostki w deszczu nie gaśnie",
+   "plik": "packages/engine/src/npr/water-mask.ts",
+   "tekst": "joint *= settsSeen;",
+   "zamiana": "joint *= 1.0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "rozlane światło witryny bez pędzla",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "shopSpill(lightAt, vUV2)",
+   "zamiana": "shopSpill(vUV, vUV2)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "winieta na wszystko, nie tylko światło",
+   "plik": "packages/engine/src/npr/film-curve.ts",
+   "tekst": "mix(${f(FROM)}, l, light) : l;",
+   "zamiana": "mix(0.0, l, light) : l;",
+   "oczekiwanie": "pada"
+  }
+ ]
+}

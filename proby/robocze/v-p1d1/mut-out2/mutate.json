@@ -1,0 +1,40 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1/mut2.json",
+ "ref": "HEAD",
+ "sha": "d83d457ebe4d18304b152c7e5e4e9e0a75446dc7",
+ "baseline": {
+  "files": 1,
+  "tests": 16,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "neon świata bez znaku przy samej farbie",
+   "file": "packages/engine/src/renderer/prop-views.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/city-look-wiring.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/city-look-wiring.test.ts > the trial look on its way to the programs tells a neon sign that comes into the game that it is a light, with the ink on: AssertionError: expected null not to be null"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 74,
+   "tests": [
+    "packages/engine/test/city-look-wiring.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

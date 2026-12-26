@@ -63,7 +63,7 @@ Ostatnie poprawki dotyczą oranżerii, opasek, balustrad, rdzy i lamp w salach. 
 ## Sprawdzone
 - `pnpm gates`: padło 0 z 7.
 - Dowód: testy szyb, światła i kurtyn padają bez zmiany i przechodzą z nią.
-- Mutacje: 80 nowych wierszy w `docs/mutacje/adr0143-p3b2-r4.json`. Dwa przeszły za pierwszym razem (lampa oranżerii paląca się dniem i grubość ołowiu szyby), dopisałem testy i teraz padają. 21 dawnych wierszy, których stałe się zmieniły, też pada. Pozostałych dawnych mutacji nie powtarzałem.
+- Mutacje: 59 wierszy ostatnich poprawek w `docs/mutacje/adr0143-p3b2-r5.json`, wszystkie padają. W `adr0143-p3b2-r4.json` zostały wiersze poprzedniej rundy, po zmianie ich tekstów nie puszczałem ich ponownie.
 - Przy tych testach wyszło dzielenie przez zero w liściach oranżerii (szyba bez barwy na jednej wysokości). Naprawione, z testem.
 - Migawka `nadbudowy-2077.png` jest nowa i obejrzana.
 - Nie sprawdzone: prawdziwa karta graficzna i prawdziwy telefon.

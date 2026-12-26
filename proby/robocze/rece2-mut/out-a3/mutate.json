@@ -1,0 +1,213 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/a3.json",
+ "ref": "HEAD",
+ "sha": "ac70a6cafb549718ef362fb77c119d6cc0a4d6a0",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "spódnica jak spodnie",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 66,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.037462815643748065 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 22: expected 0.001703174230741212 to be less than 0.0005",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) seki standing: both hands by the clothes, the upper arms down: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 30: expected 0.006308449514961499 to be less than 0.004"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 71,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "wysokie udo jak w tabeli",
+   "file": "packages/engine/src/renderer/body-now.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kaito: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive6, frame 56: expected 0.06063887465137359 to be less than 0.015",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive5, frame 56: expected 0.042309863456838584 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 66,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  },
+  {
+   "name": "LEAD 0",
+   "file": "packages/engine/src/renderer/skirt-sides.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 2,
+    "tests": 62,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out hana staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 8: expected 0.02618748492035961 to be less than 0.015",
+     "packages/engine/test/arm-flung.test.ts > from the phone into a walk (G-2096) seki: the hand comes down by the body in one move: AssertionError: expected 0.041774828744757894 to be less than 0.04",
+     "packages/engine/test/arm-poses.test.ts > hurt, walking (G-2097) hana: no hand and no forearm in the body or the clothes: AssertionError: hand e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 0: expected 0.022711811837753344 to be less than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 68,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "LEAD 3",
+   "file": "packages/engine/src/renderer/skirt-sides.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 3,
+    "tests": 83,
+    "failedFiles": [
+     "packages/engine/test/arm-close.test.ts",
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) ume walking: both hands out of the clothes, 3 cm off them on average and never far: AssertionError: expected 0.031564048348697235 to be less than 0.031",
+     "packages/engine/test/arm-close.test.ts > a free arm hangs by the body (G-2104) hana at 3.5 m/s, hurt 0: no wrist goes over 0.075 m in a frame: AssertionError: expected 0.0841432976218114 to be less than 0.075",
+     "packages/engine/test/arm-poses.test.ts > hurt, standing (G-2097) ume: no hand and no forearm in the body or the clothes: AssertionError: fore e1-m-Body_primitive0 into e1-m-Body_primitive4, frame 56: expected 0.008207483447849679 to be less than 0.0055"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 100,
+   "tests": [
+    "packages/engine/test/arm-close.test.ts",
+    "packages/engine/test/arm-poses.test.ts",
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "ogłuszenie do ciała (G-2092)",
+   "file": "packages/engine/src/renderer/character-poses.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out seki staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.0416110948859081 to be greater than 0.06",
+     "packages/engine/test/arm-flung.test.ts > arms flung out mei staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.03448098691653792 to be greater than 0.06",
+     "packages/engine/test/arm-flung.test.ts > arms flung out hina staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.02620368079373383 to be greater than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 47,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "ogłuszenie, prawa do ciała (G-2092)",
+   "file": "packages/engine/src/renderer/character-poses.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out seki staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.03520270676326993 to be greater than 0.06",
+     "packages/engine/test/arm-flung.test.ts > arms flung out mei staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.0295051779217891 to be greater than 0.06",
+     "packages/engine/test/arm-flung.test.ts > arms flung out hina staggered by a heavy blow: they fly out of the body, not into it (G-2092): AssertionError: expected 0.022392226913165787 to be greater than 0.06"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "skok, lewa do ciała (G-2093)",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out mei taking off: the arms open at once, by 57 and 34 degrees (G-2093): AssertionError: expected 54.457156760552515 to be greater than 57",
+     "packages/engine/test/arm-flung.test.ts > arms flung out kaito taking off: the arms open at once, by 58 and 27 degrees (G-2093): AssertionError: expected 55.256624156253885 to be greater than 58"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 46,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  },
+  {
+   "name": "skok, prawa do ciała (G-2093)",
+   "file": "packages/engine/src/renderer/character-animation.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 17,
+    "failedFiles": [
+     "packages/engine/test/arm-flung.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-flung.test.ts > arms flung out mei taking off: the arms open at once, by 57 and 34 degrees (G-2093): AssertionError: expected 31.767054519863496 to be greater than 34",
+     "packages/engine/test/arm-flung.test.ts > arms flung out kaito taking off: the arms open at once, by 58 and 27 degrees (G-2093): AssertionError: expected 24.901258672147076 to be greater than 27.5"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 45,
+   "tests": [
+    "packages/engine/test/arm-flung.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

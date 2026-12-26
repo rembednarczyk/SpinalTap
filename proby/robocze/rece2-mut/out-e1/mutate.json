@@ -1,0 +1,154 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/rece2-mut/e1.json",
+ "ref": "HEAD",
+ "sha": "de83090f48280740a6a091fcebcec8bb77252629",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "DOWN -0.6",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) mei: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected -37.48240882765406 to be greater than 8",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) hana: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected -37.48244169250364 to be greater than 8",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) kaito: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected -37.84827030839971 to be greater than 8"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 69,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "DOWN 1.05",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) mei: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 55.23691183482275 to be less than 35",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) hana: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 55.23692719398443 to be less than 35",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) kaito: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 54.87876875858101 to be less than 35"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 74,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "ELBOW_OUT 1.8",
+   "file": "packages/engine/src/renderer/carried-load.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) mei: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 0.5766509405863866 to be less than 0.53",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) hana: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 0.6013219266343715 to be less than 0.53",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) kaito: the fingers point ahead and a little down along the crate, the elbows down, not out: AssertionError: expected 0.5459859912436786 to be less than 0.53"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 73,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "LADEN 0",
+   "file": "packages/engine/src/renderer/clips/activity-clips.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 29,
+    "failedFiles": [
+     "packages/engine/test/arm-load.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) mei: the arm with the bag swings some half as far as the free one: AssertionError: expected 0.1532909870147705 to be less than 0.09278583526611328",
+     "packages/engine/test/arm-load.test.ts > the arms of a carrier (G-1399) kaito: the arm with the bag swings some half as far as the free one: AssertionError: expected 0.1753370761871338 to be less than 0.11159818172454833"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 77,
+   "tests": [
+    "packages/engine/test/arm-load.test.ts"
+   ]
+  },
+  {
+   "name": "ROOM.walk 0",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/arm-body.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-body.test.ts > a hanging arm passes the trousers a few millimetres further off in a walk than it hangs by them in a stand, both of them: AssertionError: expected 0.000838151950361743 to be greater than 0.002"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/arm-body.test.ts"
+   ]
+  },
+  {
+   "name": "TOUCH.fore 0,08",
+   "file": "packages/engine/src/renderer/arm-clear.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 45,
+    "failedFiles": [
+     "packages/engine/test/arm-poses.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/arm-poses.test.ts > seated (G-2097) kurosawa: no hand and no forearm in the body or the clothes: AssertionError: expected 0.37864400762579914 to be less than 0.25"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 59,
+   "tests": [
+    "packages/engine/test/arm-poses.test.ts"
+   ]
+  }
+ ],
+ "stopped": null
+}

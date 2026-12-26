@@ -1,0 +1,1456 @@
+{
+ "spec": "docs/mutacje/adr0079-0b.json",
+ "ref": "HEAD",
+ "sha": "35623a40797882a7fcd8a7362bdb4ace6883c3d9",
+ "baseline": {
+  "files": 7,
+  "tests": 119,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "PACER_SHARE ×0,5",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: easing it either way takes off half of the unexplained, and more than the noise: AssertionError: expected 0.25 to be 0.5 // Object.is equality",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain: AssertionError: expected [ 'pacer', 'pacer', 'unknown' ] to deeply equal [ 'pacer', 'unknown', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "PACER_SHARE ×3",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by our pacer: the card is done in 8 ms, and the browser says so 30 ms later: AssertionError: expected 'unknown' to be 'pacer' // Object.is equality",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: easing it either way takes off half of the unexplained, and more than the noise: AssertionError: expected 1.5 to be 0.5 // Object.is equality",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain: AssertionError: expected [ 'unknown', 'unknown', 'unknown' ] to deeply equal [ 'pacer', 'unknown', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "szum ×0,5",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen: 20 ms of the processor do not fit a refresh: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by our pacer: the card is done in 8 ms, and the browser says so 30 ms later: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by what it cannot see: it says that it does not tell: AssertionError: expected 'Pomiar nie rozstrzyga, co trzyma klat…' to be 'Pomiar nie rozstrzyga, co trzyma klat…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "szum ×3",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen: 20 ms of the processor do not fit a refresh: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by our pacer: the card is done in 8 ms, and the browser says so 30 ms later: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by what it cannot see: it says that it does not tell: AssertionError: expected 'Pomiar nie rozstrzyga, co trzyma klat…' to be 'Pomiar nie rozstrzyga, co trzyma klat…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "jedno odświeżenie: zapas ×3",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule nothing: up to a tenth over one refresh: AssertionError: expected [ 'nothing', 'nothing' ] to deeply equal [ 'nothing', 'card' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the screen: the frame is explained, and the processor misses a refresh: AssertionError: expected [ 'nothing', 'nothing' ] to deeply equal [ 'screen', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "zmiana odświeżania baz niezauważona",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone on a screen that changed its rate on the way: it asks for another run: AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]",
+     "packages/app/test/city-cost-card.test.ts > the evidence is not to be had where the screen changed its rate or was not measured: AssertionError: expected [ false, false ] to deeply equal [ true, false ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "równe klatki: 60 zamiast 30",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 60 Hz stand 2 refreshes each: AssertionError: expected Set{ 1 } to deeply equal Set{ 2 }",
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 61.7 Hz stand 2 refreshes each: AssertionError: expected Set{ 1 } to deeply equal Set{ 2 }",
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 90 Hz stand 3 refreshes each: AssertionError: expected Set{ 2 } to deeply equal Set{ 3 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "równe klatki: 10 zamiast 30",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts",
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by both where the card needs hardly more than the two refreshes of the processor: AssertionError: expected 'Klatkę trzymają razem ekran i karta: …' to be 'Klatkę trzymają razem ekran i karta: …' // Object.is equality",
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 60 Hz stand 2 refreshes each: AssertionError: expected Set{ 6 } to deeply equal Set{ 2 }",
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 61.7 Hz stand 2 refreshes each: AssertionError: expected Set{ 6 } to deeply equal Set{ 2 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "ekran nieznany: 120 Hz",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > the gate counts a screen not measured yet as one of 60 Hz: a frame may begin 25 ms after the last: AssertionError: expected [ true, false, false, true, false ] to deeply equal [ true, false, true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "ekran nieznany: 20 Hz",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > the gate draws every other refresh of a screen not measured yet, and on the next one when the card was behind: AssertionError: expected [ 'step' ] to deeply equal [ 'step', 'frame 16' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "termin bez tolerancji",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > even frames begin up to half a period before their time: AssertionError: expected [ false, false ] to deeply equal [ false, true ]",
+     "packages/app/test/frame-gate.test.ts > the gate counts a screen not measured yet as one of 60 Hz: a frame may begin 25 ms after the last: AssertionError: expected [ true, false, false, true, false ] to deeply equal [ true, false, true, false, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "termin z tolerancją ×3",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 60 Hz stand 2 refreshes each: AssertionError: expected Set{ 1, 2 } to deeply equal Set{ 2 }",
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 61.7 Hz stand 2 refreshes each: AssertionError: expected Set{ 1, 2 } to deeply equal Set{ 2 }",
+     "packages/app/test/frame-gate.test.ts > even frames on a screen of 90 Hz stand 3 refreshes each: AssertionError: expected Set{ 2, 3 } to deeply equal Set{ 3 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "termin od klatki, nie od terminu",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > even frames keep their beat after a late one, and begin it anew after a stall: AssertionError: expected [ +0, 2, 5, 7, 9, 11 ] to deeply equal [ +0, 2, 5, 6, 8, 10 ]",
+     "packages/app/test/frame-gate.test.ts > the gate draws every other refresh of a screen not measured yet, and on the next one when the card was behind: AssertionError: expected [ 'step' ] to deeply equal [ 'step', 'frame 16' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "przestój nadrabiany",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > even frames keep their beat after a late one, and begin it anew after a stall: AssertionError: expected [ +0, 2, 7, 8, 9, 10 ] to deeply equal [ +0, 2, 7, 9, 11 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "czas wstrzymanych odświeżeń zgubiony",
+   "file": "packages/app/src/frame-gate.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/frame-gate.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/frame-gate.test.ts > even frames move the picture by the time they stand, while the simulation goes on at 60 steps a second: AssertionError: expected 5.600000000000234 to be less than 0.05",
+     "packages/app/test/frame-gate.test.ts > the gate with the pacer asked first does only the steps while the card is behind, then moves the picture by all that time: AssertionError: expected [ [ 'step', 'frame 16' ], …(1) ] to deeply equal [ [ 'step', 'frame 48' ], …(1) ]",
+     "packages/app/test/frame-gate.test.ts > the gate draws every other refresh of a screen not measured yet, and on the next one when the card was behind: AssertionError: expected [ 'step', 'frame 16' ] to deeply equal [ 'step', 'frame 48' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "wstrzymania z poprzedniej klatki zostają",
+   "file": "packages/engine/src/perf/frame-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/frame-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-cost.test.ts > a frame's cost tells what those turns took, how often the pacer held the frame back, and how many beats of the screen it stood: AssertionError: expected [ [ 14, 7, 2, 48 ], [ 7, +0, 2, 16 ] ] to deeply equal [ [ 14, 7, 2, 48 ], [ 7, +0, +0, 16 ] ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/frame-cost.test.ts"
+   ]
+  },
+  {
+   "name": "gra z trzema klatkami w locie",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) holds the next frame while two drawn frames are unfinished, and resumes as one finishes: AssertionError: expected true to be false // Object.is equality",
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) draws again after a context loss: old fences never signal (G-029): AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ]
+  },
+  {
+   "name": "gra z jedną klatką w locie",
+   "file": "packages/engine/src/renderer/gpu-pacer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/engine/test/gpu-pacer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) draws on while the GPU keeps up: AssertionError: expected false to be true // Object.is equality",
+     "packages/engine/test/gpu-pacer.test.ts > GPU pacer (G-029) holds the next frame while two drawn frames are unfinished, and resumes as one finishes: AssertionError: expected false to be true // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/engine/test/gpu-pacer.test.ts"
+   ]
+  },
+  {
+   "name": "jedno odświeżenie: zapas ×0,5",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule nothing: up to a tenth over one refresh: AssertionError: expected [ 'card', 'card' ] to deeply equal [ 'nothing', 'card' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the screen: the frame is explained, and the processor misses a refresh: AssertionError: expected [ 'screen', 'screen' ] to deeply equal [ 'screen', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "LATE_SHARE ×0,5",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence is each window against the bases round it, and of the read one the wait with the drawing beside it: AssertionError: expected { Object (mean, cpu, ...) } to deeply equal { Object (mean, cpu, ...) }",
+     "packages/app/test/city-cost-card.test.ts > the evidence tells the time past the processor's and the screen's apart from theirs, which may wander: AssertionError: expected 0.025 to be 0.05 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "LATE_SHARE ×3",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by both where the card needs hardly more than the two refreshes of the processor: AssertionError: expected [ [ 'screen' ], [ 'both', 'screen' ] ] to deeply equal [ [ 'both' ], [ 'both' ] ]",
+     "packages/app/test/city-cost-card.test.ts > the evidence is each window against the bases round it, and of the read one the wait with the drawing beside it: AssertionError: expected { Object (mean, cpu, ...) } to deeply equal { Object (mean, cpu, ...) }",
+     "packages/app/test/city-cost-card.test.ts > the evidence tells the time past the processor's and the screen's apart from theirs, which may wander: AssertionError: expected 0.15 to be 0.05 // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "szum spóźnień tylko z progu",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the evidence is each window against the bases round it, and of the read one the wait with the drawing beside it: AssertionError: expected { Object (mean, cpu, ...) } to deeply equal { Object (mean, cpu, ...) }",
+     "packages/app/test/city-cost-card.test.ts > the evidence tells the time past the processor's and the screen's apart from theirs, which may wander: AssertionError: expected { mean: 30.5, cpu: 20, …(14) } to match object { noise: 4, late: 1, lateNoise: 0.5 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "ogranicznik bez wstrzymań",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain: AssertionError: expected [ 'pacer', 'pacer', 'pacer' ] to deeply equal [ 'pacer', 'unknown', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 28,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "ogranicznik mimo wyjaśnionej klatki",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: only by the refreshes it refused, and of what the processor and the screen do not explain: AssertionError: expected [ 'pacer', 'pacer' ] to deeply equal [ 'pacer', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "ogranicznik mimo szumu",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen with a card that would hold it next: the sentence says how far a faster processor gets: AssertionError: expected [ 'pacer', 'screen' ] to deeply equal [ 'screen' ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone not held by the card alone where a faster processor helps more: AssertionError: expected [ 'screen', 'both' ] to include 'pacer'",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: easing it either way takes off half of the unexplained, and more than the noise: AssertionError: expected [ 'pacer', 'pacer' ] to deeply equal [ 'pacer', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "ogranicznik mimo pikseli",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the card before the pacer where fewer pixels take off more than easing it: AssertionError: expected [ 'pacer', 'pacer' ] to deeply equal [ 'pacer', 'card' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "karta bez sprawdzenia jej czasu",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone not held by a pacer that held nothing back, nor by a card of 10 ms: a processor of 17 ms, ±0.1: AssertionError: expected [ 'both', 'screen' ] to deeply equal [ 'screen' ]",
+     "packages/app/test/city-cost-card.test.ts > the evidence ends the line to copy with the sentence for the player: AssertionError: expected 'Klatkę trzyma karta: trwa 30.0 ms, pr…' to match /^Pomiar nie rozstrzyga, co trzyma kla…/",
+     "packages/app/test/city-cost-card.test.ts > the rule the pacer: easing it either way takes off half of the unexplained, and more than the noise: AssertionError: expected [ 'pacer', 'card', 'pacer', …(2) ] to deeply equal [ 'pacer', 'unknown', 'pacer', …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "karta porównana z granicą procesora",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the card: only one that may take as long as the frame lasts: AssertionError: expected [ 'card', 'card', 'card' ] to deeply equal [ 'card', 'unknown', 'unknown' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the screen and the card: the frame is explained, and fewer pixels still shorten it or its late frames: AssertionError: expected [ 'screen', 'screen' ] to deeply equal [ 'both', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "karta tylko dłuższa od klatki",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the rule the card: only one that may take as long as the frame lasts: AssertionError: expected [ 'unknown', 'unknown', 'unknown' ] to deeply equal [ 'card', 'unknown', 'unknown' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the screen and the card: the frame is explained, and fewer pixels still shorten it or its late frames: AssertionError: expected [ 'screen', 'screen' ] to deeply equal [ 'both', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "karta bez dowodu",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone not held by a card shorter than the frame, where the browser gives every third refresh: AssertionError: expected [ 'card' ] to deeply equal [ 'unknown' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the card: half of the pixels shorten the frame past the noise, or the pacer waits for it as long: AssertionError: expected [ 'card', 'card', 'card' ] to deeply equal [ 'card', 'unknown', 'unknown' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "spóźnione klatki przemilczane",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by both where the card needs hardly more than the two refreshes of the processor: AssertionError: expected [ [ 'screen' ], [ 'both', 'screen' ] ] to deeply equal [ [ 'both' ], [ 'both' ] ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the screen and the card: the frame is explained, and fewer pixels still shorten it or its late frames: AssertionError: expected [ 'screen', 'screen' ] to deeply equal [ 'both', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "oboje bez dowodu",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen with a card that would hold it next: the sentence says how far a faster processor gets: AssertionError: expected [ 'both' ] to deeply equal [ 'screen' ]",
+     "packages/app/test/city-cost-card.test.ts > the rule the screen and the card: the frame is explained, and fewer pixels still shorten it or its late frames: AssertionError: expected [ 'both', 'both' ] to deeply equal [ 'both', 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 23,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "zdanie bez czasu karty",
+   "file": "packages/app/src/city-cost-verdict.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen: 20 ms of the processor do not fit a refresh: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the rule and the card, where that may miss it too: AssertionError: expected [ undefined, undefined, …(2) ] to deeply equal [ Array(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "granica dłuższa od klatki",
+   "file": "packages/app/src/city-cost-meter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone never needs more for the processor and the screen than the frame lasts: AssertionError: expected 25.087851442402325 to be less than 20.43857078950252",
+     "packages/app/test/city-cost-limit.test.ts > a window at the limit tells the screen's period and what the limit is: AssertionError: expected [ '16.7', '16.7', '33.3' ] to deeply equal [ '16.7', '16.7', '32.0' ]",
+     "packages/app/test/city-cost-limit.test.ts > a window at the limit but not where the frame made that beat: the limit is never longer than the frame: AssertionError: expected [ 20, 20, 20 ] to deeply equal [ 10, 10, 20 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "klatka na odświeżenia w dół",
+   "file": "packages/app/src/city-cost-meter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts",
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen: 20 ms of the processor do not fit a refresh: AssertionError: expected 'unknown' to be 'screen' // Object.is equality",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by both where the card needs hardly more than the two refreshes of the processor: AssertionError: expected [ [ 'unknown' ], …(1) ] to deeply equal [ [ 'both' ], [ 'both' ] ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen with a card that would hold it next: the sentence says how far a faster processor gets: AssertionError: expected [ 'unknown' ] to deeply equal [ 'screen' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "odświeżenia bez kubełka 3+",
+   "file": "packages/app/src/city-cost-meter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone counts the refreshes of every frame: AssertionError: expected [ +0, true, false, '1.000000' ] to deeply equal [ +0, true, true, '1.000000' ]",
+     "packages/app/test/city-cost.test.ts > the window tells how many refreshes each frame stood, how often the pacer held one back and what the empty turns took: AssertionError: expected { mean: 20, cpu: 10, step: 2, …(11) } to match object { beats: [ 0.375, 0.25, 0.375 ], …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ]
+  },
+  {
+   "name": "obrót liczony swojej klatce",
+   "file": "packages/engine/src/perf/frame-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/frame-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-cost.test.ts > a frame's cost tells the longest turn since the frame before began, its own among them: this one's makes the next one late: AssertionError: expected [ [ 42, 27, 48 ], [ 7, 27, 32 ], …(1) ] to deeply equal [ [ 42, 12, 48 ], [ 7, 27, 32 ], …(1) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/frame-cost.test.ts"
+   ]
+  },
+  {
+   "name": "obrót poprzedniej klatki zgubiony",
+   "file": "packages/engine/src/perf/frame-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 16,
+    "failedFiles": [
+     "packages/engine/test/frame-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/frame-cost.test.ts > a frame's cost counts the turns that drew nothing to the frame after them: AssertionError: expected [ { at: 39, ms: 32, cpu: 10, …(12) } ] to match object [ { ms: 32, cpu: 10, turn: 7, …(2) } ]",
+     "packages/engine/test/frame-cost.test.ts > a frame's cost tells the longest turn since the frame before began, its own among them: this one's makes the next one late: AssertionError: expected [ [ 42, 12, 48 ], [ 7, +0, 32 ], …(1) ] to deeply equal [ [ 42, 12, 48 ], [ 7, 27, 32 ], …(1) ]",
+     "packages/engine/test/frame-cost.test.ts > a frame's cost by part gives each its own time, without what ran inside it, and all of them make the processor's: AssertionError: expected [ true, false ] to deeply equal [ true, true ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/engine/test/frame-cost.test.ts"
+   ]
+  },
+  {
+   "name": "brama nigdy nie włączona",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page counts what the pacer held back and what the read waited for the card, and asks first in its window: AssertionError: expected 'pytanie na początku 40.0 (0.0), p95 4…' to contain ', opuszczone 420 (1.4), '",
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page draws every other refresh in the even window alone: AssertionError: expected 'równe 30 kl./s 16.0 (0.0), przy grani…' to match /…/s 32\\.0 \\(\\+16\\.0\\), .* odświeżenia 0\\"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ]
+  },
+  {
+   "name": "odczyt nieliczony jako pytanie do karty",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page counts what the pacer held back and what the read waited for the card, and asks first in its window: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ]
+  },
+  {
+   "name": "wstrzymania nieliczone",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page counts what the pacer held back and what the read waited for the card, and asks first in its window: AssertionError: expected 'baza ×8 40.0 / 40.0 / 40.0 / 40.0 / 4…' to match /^baza ×8 .*, opuszczone 420 \\(5\\.9\\), /"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 15,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ]
+  },
+  {
+   "name": "czasy karty nieużyte",
+   "file": "packages/app/src/city-cost.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 2,
+    "failedFiles": [
+     "packages/app/test/city-cost-start.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-start.test.ts > the run of the card on the page counts what the pacer held back and what the read waited for the card, and asks first in its window: AssertionError: expected 400012 to be less than 300600"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/app/test/city-cost-start.test.ts"
+   ]
+  },
+  {
+   "name": "NEAR ×0,5",
+   "file": "packages/app/src/city-cost-meter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen: 20 ms of the processor do not fit a refresh: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by our pacer: the card is done in 8 ms, and the browser says so 30 ms later: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by what it cannot see: it says that it does not tell: AssertionError: expected 'Pomiar nie rozstrzyga, co trzyma klat…' to be 'Pomiar nie rozstrzyga, co trzyma klat…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "NEAR",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "NEAR ×3",
+   "file": "packages/app/src/city-cost-meter.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-card.test.ts",
+     "packages/app/test/city-cost-limit.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by the screen: 20 ms of the processor do not fit a refresh: AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by our pacer: the card is done in 8 ms, and the browser says so 30 ms later: AssertionError: expected 'screen' to be 'pacer' // Object.is equality",
+     "packages/app/test/city-cost-card.test.ts > the run on a phone held by what it cannot see: it says that it does not tell: AssertionError: expected 'Pomiar nie rozstrzyga, co trzyma klat…' to be 'Pomiar nie rozstrzyga, co trzyma klat…' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 22,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "NEAR",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "SETTLE_MS ×0,5",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate falls to 60 Hz: each window after it has its own limit and says so: AssertionError: expected [ 'baza: 26.2', …(3) ] to deeply equal [ 'baza: 26.1', …(3) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate rises to 120 Hz: the first base says it was measured on another: AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate is compared again once the bases round a window have its refresh rate: AssertionError: expected [ 'baza: 26.2', …(4) ] to deeply equal [ 'baza: 26.1', …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "SETTLE_MS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "SETTLE_MS ×3",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate falls to 60 Hz: each window after it has its own limit and says so: AssertionError: expected [ 'baza: 26.0', …(3) ] to deeply equal [ 'baza: 26.1', …(3) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate rises to 120 Hz: the first base says it was measured on another: AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate is compared again once the bases round a window have its refresh rate: AssertionError: expected [ 'baza: 26.0', …(4) ] to deeply equal [ 'baza: 26.1', …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 27,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "SETTLE_MS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "MEASURE_MS ×0,5",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate falls to 60 Hz: each window after it has its own limit and says so: AssertionError: expected [ 'baza: 26.1', …(3) ] to deeply equal [ 'baza: 26.1', …(3) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate rises to 120 Hz: the first base says it was measured on another: AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate is compared again once the bases round a window have its refresh rate: AssertionError: expected [ 'baza: 26.1', …(4) ] to deeply equal [ 'baza: 26.1', …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "MEASURE_MS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "MEASURE_MS ×3",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate falls to 60 Hz: each window after it has its own limit and says so: AssertionError: expected [ 'baza: 26.1', …(3) ] to deeply equal [ 'baza: 26.1', …(3) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate rises to 120 Hz: the first base says it was measured on another: AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate is compared again once the bases round a window have its refresh rate: AssertionError: expected [ 'baza: 26.1', …(4) ] to deeply equal [ 'baza: 26.1', …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "MEASURE_MS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "REST_AT_MS ×0,5",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost.test.ts > the run measures the screen's period 5 s into every settling, within its 12 s: AssertionError: expected [ 'apply base', 'rest' ] to deeply equal [ 'apply base' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "REST_AT_MS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "REST_AT_MS ×3",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate falls to 60 Hz: each window after it has its own limit and says so: AssertionError: expected [ 'baza: 26.2', …(3) ] to deeply equal [ 'baza: 26.1', …(3) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate rises to 120 Hz: the first base says it was measured on another: AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate is compared again once the bases round a window have its refresh rate: AssertionError: expected [ 'baza: 26.2', …(4) ] to deeply equal [ 'baza: 26.1', …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 24,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "REST_AT_MS",
+    "side": "×3"
+   }
+  },
+  {
+   "name": "AFTER_REST_MS ×0,5",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost.test.ts > the run measures the screen's period 5 s into every settling, within its 12 s: AssertionError: expected [ 5000, 2500 ] to deeply equal [ 5000, 5000 ]",
+     "packages/app/test/city-cost.test.ts > the run opens no window while that lasts, nor before the picture had 5 s to settle again: AssertionError: expected 'measure' to be 'settle' // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 25,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "AFTER_REST_MS",
+    "side": "×0,5"
+   }
+  },
+  {
+   "name": "AFTER_REST_MS ×3",
+   "file": "packages/app/src/city-cost-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 4,
+    "tests": 95,
+    "failedFiles": [
+     "packages/app/test/city-cost-limit.test.ts",
+     "packages/app/test/city-cost.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate falls to 60 Hz: each window after it has its own limit and says so: AssertionError: expected [ 'baza: 26.0', …(3) ] to deeply equal [ 'baza: 26.1', …(3) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate rises to 120 Hz: the first base says it was measured on another: AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+     "packages/app/test/city-cost-limit.test.ts > a screen that changes its refresh rate is compared again once the bases round a window have its refresh rate: AssertionError: expected [ 'baza: 26.0', …(4) ] to deeply equal [ 'baza: 26.1', …(4) ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 26,
+   "tests": [
+    "packages/app/test/city-cost-card.test.ts",
+    "packages/app/test/frame-gate.test.ts",
+    "packages/app/test/city-cost.test.ts",
+    "packages/app/test/city-cost-limit.test.ts"
+   ],
+   "auto": {
+    "constant": "AFTER_REST_MS",
+    "side": "×3"
+   }
+  }
+ ],
+ "stopped": null
+}

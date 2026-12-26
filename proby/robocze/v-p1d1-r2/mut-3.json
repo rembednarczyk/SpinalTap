@@ -1,0 +1,77 @@
+{
+ "opis": "r3",
+ "testy": [
+  "packages/engine/test/dusk-pixel.test.ts",
+  "packages/engine/test/film-curve.test.ts",
+  "packages/engine/test/light-mark.test.ts",
+  "packages/engine/test/paint-look.test.ts",
+  "packages/engine/test/paint-pass.test.ts",
+  "packages/engine/test/wall-paint.test.ts",
+  "packages/engine/test/city-look-wiring.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "styl dachu 15.5 x0,5",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "> 15.5) return albedo",
+   "zamiana": "> 7.75) return albedo",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "normalna 0.5 -> 0.9",
+   "plik": "packages/engine/src/npr/wall-paint.ts",
+   "tekst": "if (abs(n.y) > 0.5 ||",
+   "zamiana": "if (abs(n.y) > 0.9 ||",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "znak osoby na meblach przed figurą",
+   "plik": "packages/engine/src/renderer/mapcity/figure-models.ts",
+   "tekst": "let i = 4 * from + 3;",
+   "zamiana": "let i = 3;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: kierunki x,y",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "max(max(line.x, line.y), max(line.z, line.w))",
+   "zamiana": "max(line.x, line.y)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: kierunki z,w",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "max(max(line.x, line.y), max(line.z, line.w))",
+   "zamiana": "max(line.z, line.w)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: bez x",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "max(max(line.x, line.y), max(line.z, line.w))",
+   "zamiana": "max(line.y, max(line.z, line.w))",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "linia: bez z",
+   "plik": "packages/engine/src/npr/paint-look.ts",
+   "tekst": "max(max(line.x, line.y), max(line.z, line.w))",
+   "zamiana": "max(max(line.x, line.y), line.w)",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "woda: fuga kostki nie gaśnie",
+   "plik": "packages/engine/src/npr/water-mask.ts",
+   "tekst": "joint *= settsSeen;",
+   "zamiana": "joint *= 1.0;",
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "światło witryny bez pędzla",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "shopSpill(lightAt, vUV2)",
+   "zamiana": "shopSpill(vUV, vUV2)",
+   "oczekiwanie": "pada"
+  }
+ ]
+}
