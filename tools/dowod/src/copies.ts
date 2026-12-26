@@ -118,14 +118,19 @@ export const worktreePorts = (o: CopyOptions): Ports & { closeAll(): void } => {
       open.add(dir);
       return { dir };
     },
+    reset(copy: Copy) {
+      // `node_modules` and the caches are ignored files: they stay.
+      git(copy.dir, "reset", "-q", "--hard", o.sha);
+      git(copy.dir, "clean", "-fdq");
+    },
     close(copy: Copy) {
       closeWorktree(o.root, copy.dir, join(o.out, "kopie.log"));
       open.delete(copy.dir);
     },
-    async runTests(copy, tests, tag) {
+    async runTests(copy, tests, tag, bail = false) {
       const report = join(o.out, `${tag}.json`);
       rmSync(report, { force: true });
-      const args = ["exec", "vitest", "run", ...tests, "--reporter=default", "--reporter=json", `--outputFile.json=${report}`];
+      const args = ["exec", "vitest", "run", ...tests, "--reporter=default", "--reporter=json", `--outputFile.json=${report}`, ...(bail ? ["--bail=1"] : [])];
       const r = await runLimited("pnpm", args, copy.dir, log(tag), o.timeoutS);
       const note = r.timedOut ? `przerwany po ${o.timeoutS} s (limit --timeout)` : "";
       return outcomeOf(r.timedOut ? null : readReport(report), (p) => relative(copy.dir, p), note);

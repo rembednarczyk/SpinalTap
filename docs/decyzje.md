@@ -766,3 +766,22 @@ Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian
 
 ## Próba 3D Builds przy partii K1 (użytkownik, 24.12)
 „Tak zróbmy” na propozycję: przy partii K1 katalogu modyfikacji (ADR-0132 E9) ten sam łokieć protezy (`lokiec-krazkowy` z katalogu) powstaje w Blenderze i w 3D Builds. Porównanie z tych samych wymiarów karty: wygląd w rendererze gry, liczba trójkątów po odchudzeniu, czas pracy razem z przeróbką do GLB (tekstura, podpięcie do kości). Gdy 3D Builds nie wygra wyraźnie, zostajemy przy samym Blenderze. Postacie, ubrania, budynki i pokoje zostają w Blenderze bez próby. Broni w 3D Builds nie robimy (zasady narzędzia).
+
+## Szybsze etapy: pięć zmian (użytkownik, 26.12)
+Pytanie: „Pomyślmy co sprawia, że poszczególne etapy zajmują tyle czasu i czy da się to zoptymalizować”. Pomiar 13 godzin: oba miejsca kolejki `seki-heavy` zajęte przez 97% czasu, z tego mutacje 51%, zdjęcia z gry 25%; agenci myślą i piszą przez 3–16% czasu; 7,5% z 2150 mutacji pokazało lukę w testach. Odpowiedź: „Tak, wprowadź wszystkie pięć zmian, zacznij od lampionów”.
+1. Zmiana, którą widać: najpierw obraz i jego ocena obok wizji, testy progów, mutacje i bramki raz, po przyjęciu obrazu.
+2. Mutacje na maszynach GitHuba (`pnpm mutate … --ci`), a nie na maszynie sesji.
+3. Mutacja kończy się na pierwszym padającym teście, a w kolejnej rundzie rusza tylko to, co się zmieniło (`--po`).
+4. Najwyżej dwie ciężkie prace naraz i dwie lekkie (dotąd do czterech ciężkich). Generator postaci zachowuje jedno z ciężkich miejsc.
+5. Mniejsze porcje: jedna widoczna cecha na zlecenie i PR.
+6. (ten sam dzień, „Tak, zrób wszystkie trzy, zacznij od zdjęć na GitHubie”, na pytanie o własne środowisko do szybkiego podglądu) Kolejno: zdjęcia z gry na maszynach GitHuba (`pnpm zdjecia --ci`); sandbox miasta (kawałek ulicy bez menu, przechodniów i symulacji, stale włączony, ten sam kod rysowania, zgodność z grą pilnowana testem, ostateczna ocena zawsze z pełnej gry), przed światłem neonów, mokrą ulicą i ścianami; arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg.
+
+Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą jest czas rundy autora: przed zmianą 4,5–5,5 godziny, cel 2,5–3.
+
+**Farba P1d-1, jedna dodatkowa runda (użytkownik, 26.12):** „Tak dodatkowa runda farby”, po ostatniej niezależnej ocenie (zgodność z wizją 7, dzień 6,5) i trzech rundach naprawczych. Zakres zamknięty: rdzawe i zielonkawe łaty na ścianach (Kowalska, dom nad Setką Krotexu), ramy okien, gładkie dachy i dalekie domy, zbyt różowy cień panoramy, tło tablicy Setki w dzień oraz brakujące testy. Farba nie wchodzi do gry przed tą rundą. Jeśli ocena po niej nie da 7 na 10 w każdym punkcie, rozstrzyga użytkownik, a nie kolejna runda.
+
+**Ręce, jedna poprawka po filmie (użytkownik, 26.12):** „Tak, puść poprawkę rąk na bieg i chód rannych”. Zakres zamknięty: zwykły bieg 3,5 m/s i chód rannych, reszta paczki rąk zostaje jak na filmie.
+
+**Tułów w chodzie i biegu z klipów (użytkownik, 26.12):** „W zasadzie wszystkie nasze animacje powinny już to ogarnąć (pochylenie podczas biegu i ogólną pracę tułowia)”. Zmienia to punkt 4 ADR-0090 („górna część ciała zostaje proceduralna”) dla wolnych rąk i tułowia w chodzie i biegu; celowanie zostaje bez zmian. Osobny etap po paczce rąk (G-2110), najpierw film.
+
+**Farba, decyzja odłożona do całej pełnej mocy (użytkownik, 26.12):** „Narazie nie jestem zadowolony z efektu plam farby, bo wygląd szczerze mówiąc pogarsza dla mnie miasto. Ale decyzję podejmiemy jak już będzie cała pełna moc”. Do tego czasu farba nie staje się domyślna i ma własny przełącznik. Kolejne etapy (światło, mokra ulica, ściany) mają działać i wyglądać dobrze także bez niej, a użytkownik dostaje ich zdjęcia z farbą i bez. Decyzja: farba w całości, słabsza albo wcale. Zgoda na scalenie po kontroli kodu: „Tak, scal farbę jako wyłączoną opcję”, czyli poza `?look=full`, pod `?look=full,farba`.
