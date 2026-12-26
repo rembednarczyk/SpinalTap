@@ -7,7 +7,8 @@
   "packages/app/test/city-cost.test.ts",
   "packages/app/test/city-cost-card.test.ts",
   "packages/app/test/city-cost-start.test.ts",
-  "packages/app/test/boot-params.test.ts"
+  "packages/app/test/boot-params.test.ts",
+  "packages/app/test/play-on-spot.test.ts"
  ],
  "mutacje": [
   {
@@ -103,14 +104,14 @@
   {
    "nazwa": "meble: kafel 128 m",
    "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
-   "tekst": "const key = Math.floor(x / DETAIL_TILE) * ROW + Math.floor(z / DETAIL_TILE);",
-   "zamiana": "const key = Math.floor(x / DETAIL_TILE / 2) * ROW + Math.floor(z / DETAIL_TILE / 2);"
+   "tekst": "const [tx, tz] = [Math.floor(x / DETAIL_TILE), Math.floor(z / DETAIL_TILE)];",
+   "zamiana": "const [tx, tz] = [Math.floor(x / DETAIL_TILE / 2), Math.floor(z / DETAIL_TILE / 2)];"
   },
   {
    "nazwa": "meble: kafel 32 m",
    "plik": "packages/engine/src/renderer/trial/furniture-in-view.ts",
-   "tekst": "const key = Math.floor(x / DETAIL_TILE) * ROW + Math.floor(z / DETAIL_TILE);",
-   "zamiana": "const key = Math.floor((x / DETAIL_TILE) * 2) * ROW + Math.floor((z / DETAIL_TILE) * 2);"
+   "tekst": "const [tx, tz] = [Math.floor(x / DETAIL_TILE), Math.floor(z / DETAIL_TILE)];",
+   "zamiana": "const [tx, tz] = [Math.floor((x / DETAIL_TILE) * 2), Math.floor((z / DETAIL_TILE) * 2)];"
   },
   {
    "nazwa": "meble: także dalekie",
@@ -219,6 +220,18 @@
    "plik": "packages/app/src/city-cost-report.ts",
    "tekst": "machine.street ?",
    "zamiana": "false ?"
+  },
+  {
+   "nazwa": "adres: ulica nie dociera do ustawienia gracza",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "params.off.includes(\"street\") ? STREET : undefined",
+   "zamiana": "undefined"
+  },
+  {
+   "nazwa": "ulica: gracz patrzy w poprzek",
+   "plik": "packages/app/src/city-cost.ts",
+   "tekst": "z: -81, yaw: Math.PI / 2 }",
+   "zamiana": "z: -81, yaw: 0 }"
   }
  ]
 }

@@ -131,7 +131,7 @@ describe("the triangles of a fleet's shared mesh (ADR-0079 B1)", () => {
   });
 
   it("come back after a save is loaded: other cars in other places, more of them and then fewer", () => {
-    const { views, spawn, drawn, cars } = setup();
+    const { views, spawn, drawn, cars, meshOf } = setup();
     for (let i = 0; i < 3; i++) spawn(i + 1, 50 + i * 12);
     expect(drawn().shared).toEqual({ 1: own.near, 2: own.near, 3: own.near });
     const load = (ids: readonly number[]) => {
@@ -143,6 +143,8 @@ describe("the triangles of a fleet's shared mesh (ADR-0079 B1)", () => {
     const many = drawn();
     expect(Object.keys(many.shared)).toHaveLength(14);
     expect(many.listed).toBe(sum(many.shared));
+    // The sub-mesh reaches over the vertices there are now.
+    expect(meshOf("parked")!.subMeshes[0]!.verticesCount).toBe(meshOf("parked")!.getTotalVertices());
     load([200]);
     expect(drawn()).toMatchObject({ shared: { 200: own.near }, listed: own.near });
     load([]);

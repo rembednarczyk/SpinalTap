@@ -3,12 +3,13 @@ import { FixedStepLoop } from "@seki/sim";
 import { GpuPacer } from "@seki/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type CityCostHost, startCityCost } from "../src/city-cost";
+import { playOnSpot } from "../src/crowd-trial";
 import { CARD_RUN, CARD_TIMES } from "../src/city-cost-run";
 import { PANEL_MS } from "../src/measure-panel";
 
 /** `?koszt=karta` from its start to the line to copy: the trial's own wiring, on a page, a clock and a card of the test's. */
 
-vi.mock("../src/crowd-trial", () => ({ playOnSpot: async () => {} }));
+vi.mock("../src/crowd-trial", () => ({ playOnSpot: vi.fn(async () => {}) }));
 vi.mock("../src/pace", () => ({ paceNow: () => 2 }));
 
 const PERIOD = 16;
@@ -133,6 +134,15 @@ describe("the run of the card on the page", () => {
     // The screen ends with the same answers at its top, where a phone on its side shows them.
     const shown = document.querySelector('[data-testid="city-cost"] pre')!.textContent!.split("\n");
     expect(shown.slice(0, 6)).toEqual(["Gotowe: skopiuj wynik", ...line.slice(-4), "baza: 40.0"]);
+  });
+
+  it("starts on the Rynek's spot, and with `,ulica` at the start of the perf scene of Krakowskie Przedmieście, looking along it", async () => {
+    const { host } = game(page(), 6);
+    await startCityCost(host);
+    expect(vi.mocked(playOnSpot)).toHaveBeenLastCalledWith(host, undefined);
+    const street = { ...host, params: { run: "card", off: ["street"], step: 0 } } as CityCostHost;
+    await startCityCost(street);
+    expect(vi.mocked(playOnSpot)).toHaveBeenLastCalledWith(street, { x: 274, z: -81, yaw: Math.PI / 2 });
   });
 
   it("draws every other refresh in the even window alone", async () => {

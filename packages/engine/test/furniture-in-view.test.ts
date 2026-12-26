@@ -58,10 +58,10 @@ describe("the furniture in view alone", () => {
 
   it("measures tiles of 64 m, those the plan is about", () => {
     const { block, drawn, cut } = setup();
-    // One ahead and one behind the camera, in the same tile and in two.
-    const [one, two] = [block("props-0:0", [[60, 70], [2, 70]]), block("props-0:1", [[70, 5], [-3, 5]])];
+    // One in view and one out of it: in the same tile, in two either side of a line of 128 m and in two that 128 m would hold.
+    const [one, two, three] = [block("props-0:0", [[60, 70], [2, 70]]), block("props-0:1", [[70, 5], [-3, 5]]), block("props-0:2", [[30, 5], [30, 100]])];
     cut();
-    expect([DETAIL_TILE, drawn(one), drawn(two)]).toEqual([64, [0, 1], [0]]);
+    expect([DETAIL_TILE, drawn(one), drawn(two), drawn(three)]).toEqual([64, [0, 1], [0], [0]]);
   });
 
   it("leaves the far furniture, the halos and what is hidden alone, and a block with nothing in view one folded triangle", () => {
