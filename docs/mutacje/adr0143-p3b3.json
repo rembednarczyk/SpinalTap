@@ -1880,6 +1880,96 @@
     "packages/engine/test/lantern-look.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło nie obraca się z bryłą",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "panes(at, turned(at))",
+   "zamiana": "panes(at, 0)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wachlarze w jednym kolorze",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: LANTERN.hang })",
+   "zamiana": "({ at, color: \"#ffa410\", hang: LANTERN.hang })",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony w jednym kolorze",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: SHORT })",
+   "zamiana": "({ at, color: \"#ffa410\", hang: SHORT })",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło bez koloru lampionu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const color: Rgba = [r, g, b, LANTERN_GLOW];",
+   "zamiana": "const color: Rgba = [r, r, r, LANTERN_GLOW];",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: kwadrat nie rośnie z daleka",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * vSwell;",
+   "zamiana": "vec3(0.0, 1.0, 0.0) * at.y) * half3;",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bryła w innym kolorze niż szkło",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lanternBody(sink, at, color, hang)",
+   "zamiana": "lanternBody(sink, at, \"#ffa410\", hang)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "losowe lampiony na długiej zawieszce",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lanternBody(sink, at, color, hang)",
+   "zamiana": "lanternBody(sink, at, color)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "wachlarze na krótkiej zawieszce",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: LANTERN.hang })",
+   "zamiana": "({ at, color: c.lanterns!, hang: SHORT })",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "telefon: kwadrat rośnie trzy razy za szybko",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * vSwell;",
+   "zamiana": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * (vSwell * 3.0 - 2.0);",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }
