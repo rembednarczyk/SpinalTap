@@ -1,0 +1,137 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "77524baac030c8ab8f89fcc6788266899b3080bd",
+ "baseline": {
+  "files": 2,
+  "tests": 10,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "alfa liczona od końca",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 35, …(2) } to deeply equal { at: -1, call: undefined, length: 57 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "d947497c695d8cfa"
+  },
+  {
+   "name": "sync bez jadącej metrem",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) on a metro ride, the scenery of the platform she rides to: AssertionError: expected { at: +0, …(2) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "16fb84b55855a8a2"
+  },
+  {
+   "name": "pora dnia tylko w stronę świtu",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn and the dusk after it, minute by minute: AssertionError: expected { at: -1, call: undefined, length: 17 } to deeply equal { at: -1, call: undefined, length: 18 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "f1228d5b5c16def8"
+  },
+  {
+   "name": "miasto mimo ?city=off",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with ?city=off: no file of the city, the textures as ever: AssertionError: expected { …(5) } to strictly equal { Object (cityKit, cityProps, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "e9d593eb55348bfe"
+  },
+  {
+   "name": "panel próby gasi tłum gry",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with the crowd trial's panel alone: today's crowd is what it measures, so it stays: AssertionError: expected { …(6) } to strictly equal { …(5) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "4ca57e26665470d8"
+  }
+ ],
+ "stopped": null
+}

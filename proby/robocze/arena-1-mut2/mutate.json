@@ -1,0 +1,733 @@
+{
+ "spec": "docs/mutacje/adr0144-arena-1.json",
+ "ref": "HEAD",
+ "sha": "77524baac030c8ab8f89fcc6788266899b3080bd",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "sync bez alfy",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 35, …(2) } to deeply equal { at: -1, call: undefined, length: 57 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "ee14b184b4d87093"
+  },
+  {
+   "name": "alfa liczona od końca",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 35, …(2) } to deeply equal { at: -1, call: undefined, length: 57 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "d947497c695d8cfa"
+  },
+  {
+   "name": "alfa pętli zignorowana, stałe 0,5",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 35, …(2) } to deeply equal { at: -1, call: undefined, length: 57 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "8e9e86636af9838a"
+  },
+  {
+   "name": "alfa pętli zignorowana, stałe 0,25",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: +0, …(2) } to deeply equal { at: -1, call: undefined, length: 17 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "6ac36913c43b5d6c"
+  },
+  {
+   "name": "sync bez chunków zostawionych",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) with the chunks left behind and a crash into a parked car: AssertionError: expected { at: 175, …(2) } to deeply equal { Object (at, call, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "88abb26bace20f17"
+  },
+  {
+   "name": "sync bez domeny",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { Object (at, call, ...) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "9b69ef141b4eff38"
+  },
+  {
+   "name": "sync bez chwytu",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) in a takedown's grab: AssertionError: expected { at: +0, …(2) } to deeply equal { at: -1, call: undefined, length: 16 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "338f6e53470a6f0f"
+  },
+  {
+   "name": "sync bez jadącej metrem",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) on a metro ride, the scenery of the platform she rides to: AssertionError: expected { at: +0, …(2) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "16fb84b55855a8a2"
+  },
+  {
+   "name": "sync bez uszkodzeń zaparkowanych",
+   "file": "packages/app/src/world-view.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) with the chunks left behind and a crash into a parked car: AssertionError: expected { at: +0, …(2) } to deeply equal { at: -1, call: undefined, length: 5 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "a8dd0e015cb196b5"
+  },
+  {
+   "name": "gra bez pory dnia",
+   "file": "packages/app/src/controllers/hud-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: -1, call: undefined, …(1) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "d336b5ff7eb69a3e"
+  },
+  {
+   "name": "pora dnia nie wraca po wczytaniu",
+   "file": "packages/app/src/controllers/hud-sync.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) after a load, the light anew: AssertionError: expected { at: -1, call: undefined, …(1) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "9d01e075c2eeef03"
+  },
+  {
+   "name": "reset pory dnia nic nie robi",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) after a load, the light anew: AssertionError: expected { at: -1, call: undefined, …(1) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "77784bcf3aad67c8"
+  },
+  {
+   "name": "pora dnia co klatkę",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 57, …(2) } to deeply equal { at: -1, call: undefined, length: 57 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "513476df5ed07643"
+  },
+  {
+   "name": "pora dnia tylko w stronę świtu",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn and the dusk after it, minute by minute: AssertionError: expected { at: -1, call: undefined, length: 17 } to deeply equal { at: -1, call: undefined, length: 18 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "f1228d5b5c16def8"
+  },
+  {
+   "name": "pora dnia tylko w stronę zmierzchu",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn and the dusk after it, minute by minute: AssertionError: expected { at: -1, call: undefined, length: 17 } to deeply equal { at: -1, call: undefined, length: 18 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "2d5740b79f40619e"
+  },
+  {
+   "name": "stopnie światła ×0,5",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn and the dusk after it, minute by minute: AssertionError: expected { at: -1, call: undefined, length: 17 } to deeply equal { at: -1, call: undefined, length: 18 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 5,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "b814f41487de1570"
+  },
+  {
+   "name": "stopnie światła ×3",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) through a dawn and the dusk after it, minute by minute: AssertionError: expected { at: 17, …(2) } to deeply equal { at: -1, call: undefined, length: 17 }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "156e87cecac345ed"
+  },
+  {
+   "name": "godzina ×0,5",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 13538, …(2) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "e0b1819c49a6b3da"
+  },
+  {
+   "name": "godzina ×3",
+   "file": "packages/app/src/presenters/time-of-day.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/world-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/world-calls-session.test.ts > the world as the game hands it to the renderer (ADR-0144) at the start and over 5 s of walking: AssertionError: expected { at: 13538, …(2) } to deeply equal { at: -1, call: undefined, …(1) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 4,
+   "tests": [
+    "packages/app/test/world-calls-session.test.ts"
+   ],
+   "key": "ce60db055326f08d"
+  },
+  {
+   "name": "miasto mimo ?city=off",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with ?city=off: no file of the city, the textures as ever: AssertionError: expected { …(5) } to strictly equal { Object (cityKit, cityProps, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "e9d593eb55348bfe"
+  },
+  {
+   "name": "elementy miasta mimo ?city=off",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with ?city=off: no file of the city, the textures as ever: AssertionError: expected { cityKit: null, …(4) } to strictly equal { Object (cityKit, cityProps, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "9f6dcffb3e0a892c"
+  },
+  {
+   "name": "zbliżenia aut mimo ?city=off",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with ?city=off: no file of the city, the textures as ever: AssertionError: expected { Object (cityKit, cityProps, ...) } to strictly equal { Object (cityKit, cityProps, ...) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "5e82b81eeba27c98"
+  },
+  {
+   "name": "dalekie miasto starej mapy",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) for the player: the city's files next to the page, no try-outs named: AssertionError: expected { …(5) } to strictly equal { …(5) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "90e4ab07152bd4bc"
+  },
+  {
+   "name": "bez prób z adresu",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with what the address tries out, and no crowd of the game's own under the crowd trial's: AssertionError: expected { …(6) } to strictly equal { …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "e097fa91e2196eeb"
+  },
+  {
+   "name": "tłum gry pod próbą tłumu",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with what the address tries out, and no crowd of the game's own under the crowd trial's: AssertionError: expected { …(8) } to strictly equal { …(8) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "bd0d266beb1674e7"
+  },
+  {
+   "name": "panel próby gasi tłum gry",
+   "file": "packages/app/src/game-renderer.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/game-renderer.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/game-renderer.test.ts > the renderer's options in the game (ADR-0144) with the crowd trial's panel alone: today's crowd is what it measures, so it stays: AssertionError: expected { …(6) } to strictly equal { …(5) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 1,
+   "tests": [
+    "packages/app/test/game-renderer.test.ts"
+   ],
+   "key": "4ca57e26665470d8"
+  },
+  {
+   "name": "gra rysuje całe miasto",
+   "file": "packages/app/src/boot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/boot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot.test.ts > the page's boot when the map's tiles fail (G-1277) a request that fails once: the boot asks again after its wait and the game starts, no blank page: AssertionError: expected [ 2, false, null ] to deeply equal [ 2, true, null ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 2,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "877071b358e0d1bc",
+   "from": "2556f3e0f946dedbec765c5c371af67758d1c589"
+  },
+  {
+   "name": "podgląd na kaflach startu",
+   "file": "packages/app/src/boot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/boot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot.test.ts > the pages of the boot (ADR-0144) /?lublin-preview opens the preview's chunk alone, over its own tiles: AssertionError: expected true to be false // Object.is equality"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "fc1d74e5aba31d01",
+   "from": "2556f3e0f946dedbec765c5c371af67758d1c589"
+  },
+  {
+   "name": "galeria otwiera grę",
+   "file": "packages/app/src/boot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/boot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot.test.ts > the pages of the boot (ADR-0144) /?props-gallery=1 opens the preview's chunk alone, over its own tiles: AssertionError: expected [ 'game' ] to deeply equal [ 'preview' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "3618a6ebac59b877",
+   "from": "2556f3e0f946dedbec765c5c371af67758d1c589"
+  },
+  {
+   "name": "podgląd otwiera grę",
+   "file": "packages/app/src/boot.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 6,
+    "failedFiles": [
+     "packages/app/test/boot.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/boot.test.ts > the pages of the boot (ADR-0144) /?lublin-preview opens the preview's chunk alone, over its own tiles: AssertionError: expected [ 'game' ] to deeply equal [ 'preview' ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 3,
+   "tests": [
+    "packages/app/test/boot.test.ts"
+   ],
+   "key": "8e59b6eefa453f12",
+   "from": "2556f3e0f946dedbec765c5c371af67758d1c589"
+  }
+ ],
+ "stopped": null
+}

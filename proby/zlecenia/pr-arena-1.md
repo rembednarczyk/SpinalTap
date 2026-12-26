@@ -14,8 +14,8 @@ Ruch postaci ocenia się dziś w pełnej grze: tytuł z nową grą zajmuje w CI,
 - **Te same wywołania renderera:** nowy test `world-calls-session.test.ts` porównuje klatka po klatce to, co gra oddaje rendererowi, ze zwykłym narysowaniem tej samej symulacji: start, 5 s ruchu, świt i zmierzch co minutę, wczytanie zapisu, zostawione chunki, uszkodzone zaparkowane auto, chwyt i metro. Dodany przed wydzieleniami, przeszedł na starym kodzie i przechodzi na nowym. Pada bez pory dnia, z porą dnia tylko w jedną stronę, bez każdego z argumentów `sync` i z alfą stałą albo liczoną od końca.
 - **Porównanie przed i po:** jeden zapisany przebieg, 52 381 wywołań `RenderPort` razem z pogodą, kamerą i efektami, ma ten sam skrót SHA-256 przed zmianą i po wydzieleniach.
 - **Strony:** test `boot.test.ts` sprawdza, która paczka kodu się otwiera i na jakich kaflach. Przechodzi też na poprzednim `boot.ts`.
-- **Mutacje:** `docs/mutacje/adr0144-arena-1.json`, 24 z 24 padają zgodnie z oczekiwaniem (na maszynach GitHuba).
-- **Bramki lokalnie:** typy, lint, zależności, testy powiązane, hashe (bez zmian) i build zielone. `code-health` najpierw padł, bo `main.tsx` zmalał ze 154 do 147 linii; po obniżeniu progu jest zielony.
+- **Mutacje:** `docs/mutacje/adr0144-arena-1.json`, 30 z 30 pada zgodnie z oczekiwaniem (na maszynach GitHuba).
+- **Bramki lokalnie:** wszystkie 7 zielonych na ostatnim commicie (hashe bez zmian). Próg `code-health` dla `main.tsx` spadł ze 154 do 147 linii, bo plik zmalał.
 
 ## Próba w Node, zanim powstanie strona
 Plac poza miastem ze schodami, pochylnią, Seki i dwoma Hebi, 60 s symulacji:

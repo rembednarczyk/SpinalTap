@@ -76,9 +76,10 @@ Są dwa osobne wyłączniki, gdy telefon nie wyrobi: najpierw malunek (`PAINTED`
 Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`. 
 
 ## Sprawdzone
-- Dowód: testy padają na plikach sprzed zmiany i przechodzą z nią. Mutacje na maszynach GitHuba: 484 z 484 wykrytych (482 z `docs/mutacje/adr0143-p1d-farba.json`, stałe liczbowe w obie strony, i 2 z `--auto-progi`).
-- Bez parametru: klatka odniesienia (`?reference`) co do bajtu równa z `main` razem z #2094, na `high` i `low` (`a781dc55c`). Późniejsze zmiany w shaderach miasta są za `PAINTED`, a te w filmie w przebiegu farby, którego bez parametru nie ma.
+- Dowód: testy padają na plikach sprzed zmiany i przechodzą z nią. Mutacje na maszynach GitHuba: 485 z 485 wykrytych (483 z `docs/mutacje/adr0143-p1d-farba.json`, stałe liczbowe w obie strony, i 2 z `--auto-progi`).
+- Bez parametru: klatka odniesienia (`?reference`) co do bajtu równa z `main` (`f088d517`), na `high` i `low`, zmierzona na `0ca3dbac`. Znak ściany bez okien nie zmienia też żadnego piksela mroku, pokoi i szyb nadbudów bez farby (test na shaderze).
 - Ogranicznik błysków przepuścił 3 z 8 i odmówił kolejnym; opcja mniejszych efektów zdejmuje i przywraca cień styku i poświatę.
+- Wzory ścian i dachów leżą w tym samym miejscu przy każdej kamerze, a listwy zabytków są listwami (testy na całym shaderze).
 - Litery szyldów mają znak „czyste” także na `low` (osobny test).
 - `pnpm gates`: zielone (7 z 7). Złoty hash i budżety bez zmian. `e2e/npr-perf.spec.ts`: 17 z 17, migawki bez zmian (load 10,9 na starcie, 9,4 na końcu). Pełne e2e puszcza CI.
 
@@ -87,6 +88,8 @@ Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`.
 - Malunku na drzwiach, cokołach przy drzwiach i markizach: mają własne materiały i zostają dla P3a-3.
 - Granatu w oddali na `low`: nie ma tam głębi ekranu, więc panorama zostaje w śliwce. Kreska w oddali na `high` i `medium` dostaje barwę mgły jeszcze ze śliwką.
 - Światła i mgły (P1d-2), mokrej ulicy (P1c), tynku z ubytkami i cegłą (P3a-3). Dlatego Neon Koi, deptak i dachy są nadal dużo ciemniejsze niż w wizji.
+- Nowych zdjęć postaci, broni i kosztu klatki po ostatniej poprawce (ściany bez okien): zmienia tylko warunek w malunku ściany.
+- Oceny lampionów z #2103 pod farbą: szkło idzie ze szyldami, więc ma znak „czyste”, ale zdjęć z farbą nie robiłem.
 - Farby na oknach nadbudów z #2094: mają znak światła, więc pędzel ich nie dotyka, a okna kamienic biorą ćwierć farby.
 - Odcień kabla łapie też inne rzeczy w tym samym kolorze: zostają bez farby.
 
