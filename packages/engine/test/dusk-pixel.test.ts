@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DOOR_MARK, DUSK, DUSK_LOOK, MONUMENT_MARK } from "../src/npr/dusk-look";
-import { INK_MARK, INK_READ, PAINTED_INK } from "../src/npr/painted-ink";
+import { INK_MARK, PAINTED_INK } from "../src/npr/painted-ink";
 import { ROOMS } from "../src/npr/toon-rooms";
 import { wallMeta } from "../src/renderer/mapcity/facade-frame";
 import { type ToonPixel, toonPixel } from "./toon-pixel";
@@ -67,9 +67,7 @@ describe("what keeps its light in the dusk", () => {
     const mark = (defines: readonly string[], w: ToonPixel["with"], look = true) => pixel([...defines, PAINTED_INK, ...(look ? [DUSK] : [])], { duskNow: NIGHT, ...w })[3];
     const door = (alpha: number, look?: boolean) => mark(["VERTEXCOLOR"], { vColor: [1, 1, 1, alpha] }, look);
     expect([door(DOOR_MARK), door(1), door(0.66), door(DOOR_MARK, false)]).toEqual([INK_MARK.firm, 1, 1, 1]);
-    // A pane's own mark for the brush (P1d-1) is the world to the ink.
-    const asInk = (alpha: number) => (alpha > INK_READ.world ? 1 : alpha);
-    const from = (dist: number, style: number) => asInk(mark(["FACADE"], { vUV2: wallMeta(3.2, 3, style, 0.4), cameraPosition: [0, 1, dist] })!);
+    const from = (dist: number, style: number) => mark(["FACADE"], { vUV2: wallMeta(3.2, 3, style, 0.4), cameraPosition: [0, 1, dist] });
     // From 24 m on the painted line is thinner than theirs, and the helmet of Brama Krakowska is seen from 35.
     expect([from(20, 1 + MONUMENT_MARK), from(28, 1 + MONUMENT_MARK), from(28, 1)]).toEqual([1, INK_MARK.firm, 1]);
     expect(mark([], { fill: 0.6 })).toBe(INK_MARK.figure);

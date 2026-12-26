@@ -1,1 +1,0 @@
-Miasto pod parametrem ?look=farba (i w ?look=full) wygląda jak malowane: na ścianach plamy, zacieki i pociągnięcia pędzla (także w cieniu), światło z brzegiem od pędzla, śliwkowe cienie, a kreska, szyldy, broń i postacie zostają ostre (ADR-0143 P1d-1).
