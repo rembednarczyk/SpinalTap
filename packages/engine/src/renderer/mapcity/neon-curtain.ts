@@ -62,7 +62,7 @@ const STRETCH = { from: 247, to: 412, aside: 7 } as const;
 const AXIS = [...CURTAIN_ROWS.map((r) => r.at), { x: 322, z: -83.5 }].sort((p, q) => p.x - q.x);
 
 /** Is a span over the stretch the rows stand for? */
-export const onStretch = (s: Pick<Span, "a" | "b">): boolean => {
+const onStretch = (s: Span): boolean => {
   const [x, z] = [(s.a.x + s.b.x) / 2, (s.a.z + s.b.z) / 2];
   if (x < STRETCH.from || x > STRETCH.to) return false;
   const i = Math.max(1, Math.min(AXIS.length - 1, AXIS.findIndex((p) => p.x >= x)));

@@ -1,6 +1,5 @@
 import { type AbstractMesh, type Color3, type Mesh, Vector3 } from "../babylon";
 import type { EntityId, Transform, ViewDescriptor } from "@seki/core";
-import { marksScene } from "../npr/city-look";
 import type { MoonShadow } from "../npr/moon-shadow";
 import type { ToonMaterials } from "../npr/toon-material";
 import type { Atmosphere } from "./atmosphere";
@@ -177,7 +176,7 @@ export class PropViews {
       view.kind === "block"
         ? buildBlock(scene, materials, name, view, at)
         : view.kind === "neon"
-          ? buildNeon(scene, name, view, at, marksScene(materials.cityLook))
+          ? buildNeon(scene, name, view, at, materials.cityLook.ink)
           : buildLamp(scene, materials, name, view.color, at, view.facing);
     const ground = this.deps.groundAt?.(at.x, at.z) ?? null;
     const buried = underStreet(at.y, ground);

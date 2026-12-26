@@ -1,5 +1,5 @@
 /**
- * The props' files of the city, in `public/city/`, in the order the engine loads them: one list for the game (`main.tsx`)
+ * The props' files of the city, in `public/city/`, in the order the engine loads them: one list for the game (`game-renderer.ts`)
  * and the Lublin preview. A new file is one line here. Facade props (ADR-0058), the CC-BY street furniture (ADR-0063),
  * the vehicles (ADR-0058 stage 4), the drones (stage 7), the still crowd (stage 8) and the rooms (ADR-0063 stage 3).
  * The Kozioł GT's close-up, out of vehicle-props.glb into a file of its own (ADR-0131, 18.12), comes with them, in
