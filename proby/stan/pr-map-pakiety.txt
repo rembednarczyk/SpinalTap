@@ -1,2 +1,1 @@
 2104|/home/user/SpinalTap/.claude/worktrees/gen-fartuch|/tmp/claude-0/s/999399459739/scratchpad/pr-0132-e3f-3.md
-2105|/home/user/SpinalTap/.claude/worktrees/arena|/tmp/claude-0/s/999399459739/scratchpad/pr-arena-1.md

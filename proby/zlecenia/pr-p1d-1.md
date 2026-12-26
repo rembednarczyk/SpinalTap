@@ -46,7 +46,7 @@ Winiety i kontrastu z `Grading` nie wyłączałem, bo nie działają na shadery 
 | R/B cienia (jasność 0,06–0,12) | panorama 0,74 → 0,78 (wizja 0,78), klinika 0,77 → 0,85 (0,88), Neon Koi 0,87 → 0,90 (1,08), deptak 0,77 → 0,86 (0,86) |
 | cień poniżej 0,12 | klinika 54,0 → 53,7%, Neon Koi 64,2 → 63,1%, deptak 77,5 → 77,1%, dachy 80,5 → 80,3% |
 | prawie czarne (poniżej 0,04) | klinika 17,8 → 13,0%, Neon Koi 30,0 → 14,5%, deptak 37,9 → 29,8%, dachy 28,9 → 24,5% |
-| piksele postaci i wszystkiego ze znakiem „czyste” zmienione przez przebieg farby | 0 w 6 klatkach z postaciami przed Neon Koi (3 i 12 m) |
+| piksele postaci i wszystkiego ze znakiem „czyste” zmienione przez przebieg farby (przed ostatnią poprawką) | 0 w 6 klatkach z postaciami przed Neon Koi (3 i 12 m) |
 
 Z kodu sprzed dodatkowej rundy (`4c1606007`), nie powtarzane:
 
@@ -81,7 +81,7 @@ Pamięć: tekstura wzorów 0,35 MB i jeden bufor ekranu na `high` i `medium`.
 - Ogranicznik błysków przepuścił 3 z 8 i odmówił kolejnym; opcja mniejszych efektów zdejmuje i przywraca cień styku i poświatę.
 - Wzory ścian i dachów leżą w tym samym miejscu przy każdej kamerze, a listwy zabytków są listwami (testy na całym shaderze).
 - Litery szyldów mają znak „czyste” także na `low` (osobny test).
-- `pnpm gates`: zielone (7 z 7). Złoty hash i budżety bez zmian. `e2e/npr-perf.spec.ts`: 17 z 17, migawki bez zmian (load 10,9 na starcie, 9,4 na końcu). Pełne e2e puszcza CI.
+- `pnpm gates`: zielone (7 z 7). Złoty hash i budżety bez zmian. `e2e/npr-perf.spec.ts`: 17 z 17 po scaleniu #2103, migawki bez zmian względem `main` (load 4,9 na starcie, 3,0 na końcu). Pełne e2e puszcza CI.
 
 ## Czego nie ma
 - Czasu na prawdziwym telefonie: do zmierzenia w P2, osobno malunek ściany i osobno przebieg farby.
