@@ -111,7 +111,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     for (const [dist, swell] of [[60, 1], [81, 1], [120, 240 * 0.0014 / 0.23], [200, 400 * 0.0014 / 0.23]] as const) {
       const out = stage(s, [AT.x + dist * 0.6, AT.y, AT.z + dist * 0.8]);
       expect(out[0]!.pane, `${dist}`).toBeCloseTo(share(dist), 3);
-      out.forEach((c, v) => expect(c.swell, `${dist}`).toBeCloseTo(swell, 2));
+      out.forEach((c) => expect(c.swell, `${dist}`).toBeCloseTo(swell, 2));
       out.slice(0, 16).forEach((c, v) => {
         const [p, n] = [vec(s.positions, v), vec(s.normals, v)];
         const at = [AT.x, AT.y, AT.z];
