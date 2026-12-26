@@ -180,6 +180,25 @@ Procesor w ms: krok symulacji 2,3; rysowanie 13,5 (cień 3,18, bufor 1,61, obraz
 - Nie zmierzono: nowego wyglądu (`?look=`), marszu i nagrzanego telefonu.
 - **Etap B1 (26.12):** auta rysują tylko pokazane trójkąty, w trzech przebiegach: Krakowskie 11,41 → 6,29 mln na klatkę, dach 11,13 → 6,02, wywołania i obraz bez zmian. Kafle mebli (B2) czekają na telefon, dwie drogi zmieniające kreskę odpadły: `docs/plany/odchudzanie-miasta.md`, „Karta”.
 
+**Piąty pomiar (`?koszt=karta` po B1, ten sam telefon, Rynek, 26.12 wieczorem).** `high`, 1833 × 789 (28% pikseli więcej niż w czwartym), 61 Hz, dzisiejszy wygląd, bez tłumu. Rozrzut siedmiu baz 4,3 ms, próg szumu w odpowiedzi 1,7 ms.
+
+| Okno | Klatka | Różnica | p95 | Klatki na 1 / 2 / 3+ odświeżenia |
+|---|---|---|---|---|
+| cała gra, siedem baz | 27,1–31,4, średnio 29,0 | | 50–54 | 44 / 38 / 19% |
+| połowa pikseli | 24,7 | -5,0 | 36,2 | 52 / 47 / 1% |
+| bufor geometrii stoi, kreska rysuje | 32,9 | +2,5 | 53,3 | 30 / 42 / 28% |
+| bez kreski i bufora geometrii | 25,0 | -4,5 | 36,3 | 49 / 49 / 2% |
+| meble tylko w kadrze, trzy razy | 27,0 / 29,6 / 27,2 | -1,1 ±0,4 | 51–53 | ok. 48 / 36 / 16% |
+| 3 klatki w locie | 26,1 | -2,0 | 36,4 | 44 / 54 / 2% |
+| pytanie karty na początku | 30,7 | +2,5 | 54,4 | 46 / 23 / 31% |
+| równe 30 kl./s | 33,2 | +4,9 | 37,2 | 0 / 100 / 0% |
+
+- **Drugie rysowanie miasta do bufora geometrii nie skraca klatki po wyłączeniu** (różnica w złą stronę, blisko szumu), choć odpada 2,4 mln trójkątów i 107 wywołań. Kosztują przebiegi, które ten bufor czytają: kreska i cień kontaktowy. To poprawia wniosek z czwartego pomiaru.
+- **Meble spoza kadru: 1,1 ±0,4 ms**, bez kosztu 52 dodatkowych wywołań, więc kafle 64 m (B2) odpadają.
+- **Równe 30 kl./s trzyma się w całym oknie** (299 klatek, każda po dwa odświeżenia). W czwartym pomiarze co czwarta trwała trzy. Bez tłumu i w miejscu; przyczyny poprawy nie rozdzielono (na Rynku B1 nic nie zdejmuje).
+- **Trzecia klatka w locie** drugi raz daje ok. 2 ms, tym razem z p95 36,4 zamiast 50–54. Cena to jedna klatka opóźnienia sterowania; rozstrzygnąć po pomiarze Krakowskiego.
+- Nie zmierzono: Krakowskiego (`,ulica`), nowego wyglądu, marszu, tłumu i nagrzanego telefonu.
+
 - **E3a:** test sesji na atrapie zegara: scenariusz przechodzi 5 scen w podanej kolejności, a raport ma dla każdej medianę, p95, wywołania i trójkąty, do tego model urządzenia i wersję gry. Dwa przebiegi z ziarnem 42 dają te same pozycje kamery. Bez `?bench` gra się nie zmienia.
 - **E3b:** raport z telefonu użytkownika wklejony do tego ADR-u; progi: tabela wyżej.
   Co ile kosztuje na telefonie, mierzą adresy deweloperskie `?koszt=miasto` (sześć części, każda między dwiema bazami, 13 okien, 5 min 51 s; czas procesora rozbity na części i tempo telefonu przed każdym oknem), `?koszt=karta` (co trzyma klatkę: ekran, karta, oboje czy `GpuPacer`, ile kosztuje bufor geometrii, a ile przebiegi kreski, i ile meble spoza kadru; 17 okien, 4 min 41 s, odpowiedzi na górze ekranu; `,ulica` stoi na Krakowskim zamiast na Rynku), `?koszt=wyglad` (wyglądy ADR-0143) i `?koszt=panel[,bez-cienia,…]` (ręcznie, z listą klatek ponad 100 ms): `packages/app/src/city-cost*.ts` (reguła odpowiedzi: `city-cost-verdict.ts`), `packages/app/src/frame-gate.ts`, `packages/engine/src/renderer/trial/city-cost.ts`, `packages/engine/src/perf/{frame-cost,frame-work}.ts`. Zwykła gra nie ma żadnego z tych liczników.

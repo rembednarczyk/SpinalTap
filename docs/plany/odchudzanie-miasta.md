@@ -67,6 +67,8 @@ Kafle 32 m: 541, 726 i 335 wywołań, a tylko 0,2–0,5 mln trójkątów mniej n
 - Na Rynku tych aut nie ma w kadrze, więc zysku nie pokaże dzisiejsze miejsce pomiaru. Telefonu nie zmierzono.
 - `?koszt=karta` mierzy teraz dwie rzeczy więcej: bufor geometrii osobno od przebiegów kreski i meble spoza kadru (trzy razy w biegu). W tych oknach obraz się nie zmienia, a trójkątów ubywa: Rynek 5,08 → 3,30 mln, Krakowskie 6,14 → 4,64 (bez deszczu, tłumu i modeli). `?koszt=karta,ulica` stoi na Krakowskim.
 
+**Po piątym pomiarze (26.12, Rynek, ADR-0079):** kafle mebli (B2) odpadają (1,1 ±0,4 ms). Drugie rysowanie miasta nie skraca klatki, gdy je wyłączyć, więc K1 zmienia cel: taniej liczyć przebiegi kreski i cienia kontaktowego, z tym samym obrazem. Czeka na potwierdzenie z Krakowskiego.
+
 ## Etap 0. Pomiar (trzy PR)
 Kod: `app/src/city-cost-*.ts`, `engine/src/perf/frame-cost.ts`.
 
