@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { git, repoRoot, shaOf } from "../../dowod/src/copies.ts";
 import { MACHINES_DEFAULT, MACHINES_MAX, pack, partOf, runRemote } from "../../dowod/src/remote.ts";
 import { picturesOf, runUnits, tableOf, type Dists, type Row, type Version } from "./run.ts";
-import { frameNames, parsePlan, planJson, unitsOf, type Unit } from "./spec.ts";
+import { frameNames, parsePlan, planJson, spread, unitsOf, type Unit } from "./spec.ts";
 
 const HELP = `Zdjęcia gry z listy: z kamer wizji, z własnych kamer, przed i po zmianie, na maszynach GitHuba albo na tej (ADR-0143, decyzja 26.12).
 Użycie: pnpm zdjecia <lista.json> --ci [--ref HEAD] [--przed <ref>] [--maszyny 8] [--out <katalog>]
@@ -90,7 +90,8 @@ const main = async (): Promise<void> => {
   let plan: unknown;
   try {
     a = parseZdjeciaArgs(process.argv.slice(2));
-    const parsed = parsePlan(JSON.parse(readFileSync(a.plan, "utf8")), dirname(resolve(a.plan)));
+    const read = parsePlan(JSON.parse(readFileSync(a.plan, "utf8")), dirname(resolve(a.plan)));
+    const parsed = a.ci ? spread(read, a.machines) : read;
     plan = planJson(parsed);
     units = unitsOf(parsed);
     for (const d of a.dists.values()) if (!existsSync(join(d, "index.html"))) throw new Error(`--dist: brak zbudowanej gry w ${d}`);

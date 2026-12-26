@@ -37,6 +37,8 @@ export interface Script {
 }
 
 export interface Plan {
+  /** Pictures of one start of the game at most. */
+  readonly perStart: number;
   readonly photos: readonly Photo[];
   readonly scripts: readonly Script[];
 }
@@ -109,7 +111,10 @@ export const parsePlan = (json: unknown, dir: string | null): Plan => {
   const scripts = json["skrypty"] ?? [];
   if (!Array.isArray(list) || !Array.isArray(scripts)) throw new Error('"zdjecia" i "skrypty" mają być listami');
   const rest = isObject(json["wspolne"]) ? json["wspolne"] : {};
+  const perStart = json["naStart"] ?? PER_START;
+  if (typeof perStart !== "number" || !Number.isInteger(perStart) || perStart < 1 || perStart > PER_START) throw new Error(`naStart: od 1 do ${PER_START}`);
   const plan: Plan = {
+    perStart,
     photos: list.flatMap((v, i) => photosOf(v, rest, own, `zdjecia[${i}]`)),
     scripts: scripts.map((v, i): Script => {
       if (!isObject(v) || typeof v["nazwa"] !== "string" || !NAME.test(v["nazwa"])) throw new Error(`skrypty[${i}]: brak "nazwa"`);
@@ -127,6 +132,7 @@ export const parsePlan = (json: unknown, dir: string | null): Plan => {
 
 /** The list written back for another machine: every frame by its numbers, every script by its text. */
 export const planJson = (p: Plan): unknown => ({
+  naStart: p.perStart,
   zdjecia: p.photos.map((x) => ({
     nazwa: x.name,
     kadr: { oko: x.camera.eye, cel: x.camera.at, ...(x.camera.fov === null ? {} : { fov: x.camera.fov }), przes: x.camera.shift, ...(x.camera.seki ? { seki: x.camera.seki } : {}) },
@@ -138,16 +144,20 @@ export const planJson = (p: Plan): unknown => ({
   skrypty: p.scripts.map((s) => ({ nazwa: s.name, tresc: s.script, argumenty: s.args })),
 });
 
-/** The starts of the game: photos with the same parameters, hour and size share one, up to `PER_START`; a series counts by its pictures. */
+const count = (ps: readonly Photo[]): number => ps.reduce((n, x) => n + (x.series?.pictures ?? 1), 0);
+
+/** The list for so many machines: their starts run side by side, so each takes its share of the pictures and not all six. */
+export const spread = (p: Plan, machines: number): Plan => ({ ...p, perStart: Math.min(p.perStart, Math.max(1, Math.ceil(count(p.photos) / Math.max(1, machines - p.scripts.length)))) });
+
+/** The starts of the game: photos with the same parameters, hour and size share one, up to `perStart`; a series counts by its pictures. */
 export const unitsOf = (p: Plan): Unit[] => {
   const groups = new Map<string, Photo[][]>();
-  const count = (ps: readonly Photo[]): number => ps.reduce((n, x) => n + (x.series?.pictures ?? 1), 0);
   for (const x of p.photos) {
     const key = JSON.stringify([x.params, x.hour, x.size]);
     const starts = groups.get(key) ?? [];
     groups.set(key, starts);
     const last = starts.at(-1);
-    if (last && count(last) + (x.series?.pictures ?? 1) <= PER_START) last.push(x);
+    if (last && count(last) + (x.series?.pictures ?? 1) <= p.perStart) last.push(x);
     else starts.push([x]);
   }
   return [...[...groups.values()].flat().map((photos): Unit => ({ kind: "photos", photos })), ...p.scripts.map((script): Unit => ({ kind: "script", script }))];
