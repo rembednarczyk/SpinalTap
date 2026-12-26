@@ -27,6 +27,8 @@ export class GarmentWear {
     /** The colour of a garment tint (`GARMENT_TINT`), or null for the garment's own. */
     private readonly tintOf: (key: PaletteKey) => string | null,
     private readonly onMeshes: (meshes: AbstractMesh[]) => void,
+    /** A garment has arrived on a character. */
+    private readonly onWorn: (who: object) => void = () => undefined,
   ) {}
 
   /** The character's look and model meshes now (null: no model); garments come and go to match. */
@@ -76,14 +78,9 @@ export class GarmentWear {
     this.wearers.delete(who);
   }
 
-  /** Garments on their way to the characters. */
-  get loading(): number {
-    return [...this.wearers.values()].reduce((n, w) => n + w.coming.size, 0);
-  }
-
   /** Resolves once every garment on its way has arrived (tests). */
   async settled(): Promise<void> {
-    while (this.loading > 0) await new Promise((r) => setTimeout(r, 0));
+    while ([...this.wearers.values()].some((w) => w.coming.size > 0)) await new Promise((r) => setTimeout(r, 0));
   }
 
   private bring(who: object, w: Wearer, id: SkinnedGarmentId, name: string, meshes: readonly AbstractMesh[]): void {
@@ -101,6 +98,7 @@ export class GarmentWear {
         this.repaint(worn, w.wanted.get(id) ?? null);
         w.worn.set(id, worn);
         this.onMeshes(GarmentAssets.meshesOf(worn));
+        this.onWorn(who);
       })
       .catch(() => w.coming.delete(id));
   }

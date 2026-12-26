@@ -1,3 +1,4 @@
+import { coverPointOf } from "../content/cover-points";
 import type { Entity } from "../world/components";
 import type { SimContext, System } from "../world/context";
 import { incapacitated } from "../world/takedown";
@@ -26,9 +27,9 @@ export const EXIT_COVER_TIME = 0.4;
 const down = (ctx: SimContext, e: Entity): boolean => (e.health?.current ?? 0) <= 0 || !!e.downed || incapacitated(ctx, e);
 
 /** The point it hides behind, while it does. */
-const hidingAt = (ctx: SimContext, e: Entity) => {
+const hidingAt = (e: Entity) => {
   const c = e.ai?.tactic?.cover;
-  return c?.phase === "hide" && c.point ? ctx.streamer.cover.of(c.point) : undefined;
+  return c?.phase === "hide" && c.point ? coverPointOf(c.point) : undefined;
 };
 
 /**
@@ -42,9 +43,9 @@ const hidingAt = (ctx: SimContext, e: Entity) => {
  * crouch no longer tells once a fall stopped it (it stays where it was while its cover went at
  * once): later in its peek it has none (G-1481).
  */
-const startAt = (ctx: SimContext, e: Entity, loaded: boolean, dt: number) => {
+const startAt = (e: Entity, loaded: boolean, dt: number) => {
   const c = e.ai?.tactic?.cover;
-  const point = c?.point ? ctx.streamer.cover.of(c.point) : undefined;
+  const point = c?.point ? coverPointOf(c.point) : undefined;
   if (!c || !point) return undefined;
   if (c.phase === "hide") {
     if (c.crouch >= 1) return { point, t: 1 };
@@ -77,13 +78,13 @@ export const createCoverSystem = (): System => {
           continue;
         }
         if (!e.cover) {
-          const from = startAt(ctx, e, loaded, dt);
+          const from = startAt(e, loaded, dt);
           if (!from) continue;
           ctx.world.addComponent(e, "cover", { pointId: from.point.id, normal: from.point.facing, low: from.point.low, t: from.t });
         }
         const c = e.cover!;
         if (offBalance(e.melee)) continue;
-        const hides = hidingAt(ctx, e)?.id === c.pointId;
+        const hides = hidingAt(e)?.id === c.pointId;
         c.t = hides ? Math.min(1, c.t + dt / ENTER_COVER_TIME) : Math.max(0, c.t - dt / EXIT_COVER_TIME);
         if (!hides && c.t <= 0) ctx.world.removeComponent(e, "cover");
       }

@@ -1,10 +1,10 @@
-import { type Vec3, verticalFov } from "@seki/core";
+import { verticalFov } from "@seki/core";
 import { describe, expect, it } from "vitest";
-import { arenaAddress, arenaSearch } from "../src/arena/arena-address";
-import { ARENA_FOV_DEG, ARENA_VIEWS, type ArenaView, arenaEye, arenaFov, situationEye } from "../src/arena/arena-camera";
+import { arenaAddress } from "../src/arena/arena-address";
+import { ARENA_VIEWS, arenaEye, arenaFov } from "../src/arena/arena-camera";
 import { ArenaRun, arenaSimulation } from "../src/arena/arena-run";
 import { CLIMB_Z, LANDING_Y, STEPS_FROM, arenaChunk, arenaFloor, arenaPoint } from "../src/arena/place";
-import { SITUATIONS, SITUATION_IDS, type Situation, type SituationId, framesOf, inputsOf, isSituation } from "../src/arena/situations";
+import { SITUATIONS, SITUATION_IDS, type Situation, framesOf, inputsOf, isSituation } from "../src/arena/situations";
 import { renderCalls } from "./fixtures/render-calls";
 
 /** The arena's situations (ADR-0144): the same each time, and showing what their names and captions say. */
@@ -94,96 +94,19 @@ describe("the pictures of a situation", () => {
   });
 });
 
-describe("the fight from cover", () => {
-  /** The shots that hit and by whom, and how the gunner was in the step of each: up or down, hiding or up for his burst. */
-  const fight = (id: SituationId) => {
-    const s = SITUATIONS[id];
-    const r = run(s);
-    const her = r.sim.player()!;
-    const him = [...r.sim.world].find((e) => e.enemy)!;
-    const log: { step: number; what: string }[] = [];
-    r.bus.on("DamageDealt", (e) => void log.push({ step: r.steps + 1, what: e.sourceId === her.id ? "hers" : "his" }));
-    const at = new Map<number, { crouch: number; hidden: number; share: number; away: number; herCrouch: number }>();
-    for (const _ of inputsOf(s)) {
-      r.step();
-      at.set(r.steps, {
-        crouch: him.posture?.amount ?? 0,
-        hidden: him.cover?.t ?? 0,
-        share: him.health!.current / him.health!.max,
-        away: him.position.x - origin.x,
-        herCrouch: her.posture?.amount ?? 0,
-      });
-    }
-    return { at, log, frames: framesOf(s) };
-  };
-
-  it("oslona: she rises, hits him and ducks, he hides, then rises and hits her; each hit in the step of a picture", () => {
-    const { at, log, frames } = fight("oslona");
-    expect(log.map((l) => l.what)).toEqual(["hers", "his", "his"]);
-    const steps = frames.map((f) => f.step);
-    for (const l of log) expect(steps).toContain(l.step);
-    const [first, second, last] = log.map((l) => at.get(l.step)!);
-    expect(first!.herCrouch).toBeLessThan(0.3);
-    // Both down behind their walls between the two.
-    expect(frames.some(({ step }) => step > log[0]!.step && step < log[1]!.step && at.get(step)!.hidden === 1 && at.get(step)!.crouch === 1 && at.get(step)!.herCrouch > 0.9)).toBe(true);
-    expect(second!.crouch).toBeLessThan(0.3);
-    expect([last!.crouch, last!.herCrouch]).toEqual([0, 0]);
-  });
-
-  it("oslona-ranny: hit on his way, he walks behind the wall hurt, hides, is hit again as he stands over it and hides once more", () => {
-    const { at, log, frames } = fight("oslona-ranny");
-    const hers = log.filter((l) => l.what === "hers").map((l) => l.step);
-    expect(hers).toHaveLength(2);
-    for (const step of hers) expect(frames.map((f) => f.step)).toContain(step);
-    const [first, second] = hers.map((step) => at.get(step)!);
-    const last = at.get(frames.at(-1)!.step)!;
-    expect(first!.away - second!.away).toBeGreaterThan(1.5);
-    // Hurt as the picture tells (`HURT_FROM`) from the first hit on, badly from the second, and alive.
-    expect(at.get(frames[0]!.step)!.share).toBeGreaterThanOrEqual(0.5);
-    expect(first!.share).toBeLessThan(0.35);
-    expect(second!.share).toBeLessThan(0.15);
-    expect(second!.share).toBeGreaterThan(0);
-    expect(frames.some(({ step }) => step > hers[0]! && step < hers[1]! && at.get(step)!.hidden === 1)).toBe(true);
-    expect([second!.crouch, last.hidden]).toEqual([0, 1]);
-  });
-});
-
-it("auto: she gets in, drives off, brakes to a stand and gets out beside the car", () => {
-  const s = SITUATIONS.auto;
-  const r = run(s);
-  const car = r.sim.world.with("car").first!;
-  const shots = framesOf(s).map(({ step, act }) => {
-    while (r.steps < step) r.step();
-    const { driving, carAct } = r.sim.session;
-    return { act, way: carAct?.kind ?? (driving === null ? "on foot" : "driving"), speed: Math.hypot(car.car!.vel.x, car.car!.vel.z), x: car.position.x - origin.x };
-  });
-  const of = (act: string) => shots.filter((q) => q.act === act);
-  expect([...new Set(shots.map((q) => `${q.act}: ${q.way}`))]).toEqual(["stoi: on foot", "wsiada: enter", "rusza: driving", "hamuje: driving", "wysiada: exit", "wysiada: on foot"]);
-  expect(Math.max(...of("rusza").map((q) => q.speed))).toBeGreaterThan(5);
-  for (const q of of("wysiada")) expect(q.speed).toBeLessThan(0.3);
-  expect(shots.at(-1)!.x - shots[0]!.x).toBeGreaterThan(5);
-  const { position: p } = r.sim.player()!;
-  expect(Math.hypot(p.x - car.position.x, p.z - car.position.z)).toBeLessThan(2.5);
-});
-
 describe("the arena's cameras", () => {
-  const front = { distance: 5, ahead: 0, turn: 0 };
+  const camera = { distance: 5, ahead: 0, frontTurn: 0, aspect: 1 };
   const at = { x: 1, y: 0, z: 2 };
   it("stand on her right and ahead of her, level with what they look at", () => {
     // Facing +z her right is +x.
-    const [side, ahead] = ARENA_VIEWS.map((view) => situationEye(SITUATIONS.stop, view, { position: at, yaw: 0 }, () => 0));
+    const [side, front] = ARENA_VIEWS.map((view) => arenaEye(view, at, 0, camera, () => 0));
     expect(side!.eye.x - at.x).toBeCloseTo(5);
     expect(side!.eye.z - at.z).toBeCloseTo(0);
-    expect(ahead!.eye.x - at.x).toBeCloseTo(0);
-    expect(ahead!.eye.z - at.z).toBeCloseTo(5);
-    for (const { eye, target } of [side!, ahead!]) expect(eye.y).toBe(target.y);
+    expect(front!.eye.x - at.x).toBeCloseTo(0);
+    expect(front!.eye.z - at.z).toBeCloseTo(5);
+    for (const { eye, target } of [side!, front!]) expect(eye.y).toBe(target.y);
   });
-  it("on a spot of the arena stay there, whatever she does, and mind no wall before them", () => {
-    const { eye, target } = arenaEye({ ...front, ahead: 1, at: { x: 3, z: -4 }, yaw: Math.PI / 2 }, at, 1, (x) => (x < arenaPoint(6, 0, 0).x ? 2 : 0));
-    expect(target).toEqual({ ...arenaPoint(4, 0.95, -4), z: expect.closeTo(arenaPoint(4, 0, -4).z) });
-    expect(eye).toEqual({ ...arenaPoint(9, 0.95, -4), z: expect.closeTo(arenaPoint(9, 0, -4).z) });
-  });
-  const eyeOver = (floorAt: (x: number, z: number) => number) => arenaEye(front, at, 0, floorAt).eye.y;
+  const eyeOver = (floorAt: (x: number, z: number) => number) => arenaEye("przod", at, 0, camera, floorAt).eye.y;
   it("rise over the ground they stand on where it is higher than her, not where it is lower", () => {
     const from = (floor: number) => eyeOver((_, z) => (z > at.z + 4.95 ? floor : 0)) - floor;
     expect(from(2)).toBeCloseTo(0.9);
@@ -226,78 +149,20 @@ describe("the arena's place", () => {
   });
 });
 
-/** How far a point of the world is off the middle of a view's picture: across and up, in halves of its height. */
-const inPicture = ({ eye, target }: ReturnType<typeof arenaEye>, p: Vec3) => {
-  const f = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z };
-  const level = Math.hypot(f.x, f.z);
-  const long = Math.hypot(level, f.y);
-  const d = { x: p.x - eye.x, y: p.y - eye.y, z: p.z - eye.z };
-  const deep = (d.x * f.x + d.y * f.y + d.z * f.z) / long;
-  const half = deep * Math.tan(((ARENA_FOV_DEG / 2) * Math.PI) / 180);
-  return { across: Math.abs((d.x * f.z - d.z * f.x) / level) / half, up: Math.abs((d.y * level - (f.y * (d.x * f.x + d.z * f.z)) / level) / long) / half };
-};
-
-describe("everyone a view is for stands in it whole at every picture", () => {
-  /** Whom each view shows, and how far an arm, a head thrown back or a bonnet reaches from its middle (m). */
-  const SHOWN: Record<SituationId, Record<ArenaView, Partial<Record<"her" | "him" | "car", number>>>> = {
-    stop: { bok: { her: 0.5 }, przod: { her: 0.5 } },
-    chod: { bok: { her: 0.5 }, przod: { her: 0.5 } },
-    cios: { bok: { her: 0.7, him: 0.9 }, przod: { her: 0.7, him: 0.9 } },
-    oslona: { bok: { her: 0.7, him: 0.7 }, przod: { him: 0.7 } },
-    "oslona-ranny": { bok: { him: 0.7 }, przod: { him: 0.7 } },
-    auto: { bok: { her: 0.5, car: 2.2 }, przod: { her: 0.5, car: 1.8 } },
-  };
-  it.each(SITUATION_IDS)("%s", (id) => {
-    const s = SITUATIONS[id];
-    const r = run(s);
-    const who = { her: r.sim.player(), him: [...r.sim.world].find((e) => e.enemy), car: r.sim.world.with("car").first };
-    for (const { step } of framesOf(s)) {
-      while (r.steps < step) r.step();
-      for (const view of ARENA_VIEWS) {
-        const camera = situationEye(s, view, r.sim.player()!, (x, z) => arenaFloor(r.sim.world, x, z));
-        for (const [name, reach] of Object.entries(SHOWN[id][view])) {
-          const { position: p } = who[name as keyof typeof who]!;
-          const feet = name === "car" ? 0 : p.y;
-          const seen = [0, 1.75].flatMap((y) => [-reach, 0, reach].map((d) => inPicture(camera, { x: p.x + d, y: feet + y, z: p.z })));
-          expect({ step, view, name, whole: Math.max(...seen.map((q) => q.across)) < s.camera.aspect && Math.max(...seen.map((q) => q.up)) < 1 }).toEqual({ step, view, name, whole: true });
-        }
-      }
-    }
-  });
-});
-
-describe("a figure's size in the picture", () => {
-  const share = (distance: number, aspect: number, wide: number) => 1.65 / (2 * distance * Math.tan(verticalFov(arenaFov(aspect, wide), aspect) / 2));
-  it("half of its height or more in a view of every situation, a third in the other, whatever the window's shape", () => {
+it("her whole figure stands in the picture and fills half of it, whatever the window's shape", () => {
+  for (const aspect of [2 / 3, 1, 16 / 9, 3])
     for (const id of SITUATION_IDS) {
-      const { bok, przod, aspect: wide } = SITUATIONS[id].camera;
-      for (const aspect of [wide, 2.3, 3]) {
-        const [near, far] = [Math.min(bok.distance, przod.distance), Math.max(bok.distance, przod.distance)];
-        expect(share(near, aspect, wide)).toBeGreaterThan(0.48);
-        expect(share(near, aspect, wide)).toBeLessThan(0.7);
-        expect(share(far, aspect, wide)).toBeGreaterThan(0.33);
-      }
+      const share = 1.65 / (2 * SITUATIONS[id].camera.distance * Math.tan(verticalFov(arenaFov(aspect), aspect) / 2));
+      expect(share).toBeGreaterThan(0.5);
+      expect(share).toBeLessThan(0.7);
     }
-  });
-  it("smaller in a window too narrow for the situation, by as much as the window is", () => {
-    const across = (aspect: number, wide: number) => Math.tan(verticalFov(arenaFov(aspect, wide), aspect) / 2) * aspect;
-    expect(share(5, 1, 2)).toBeCloseTo(share(5, 2, 2) / 2);
-    expect(across(1, 2)).toBeCloseTo(across(2, 2));
-    // A phone held upright.
-    expect(across(360 / 800, 2.2)).toBeCloseTo(across(2.2, 2.2));
-  });
 });
 
 it("the address names the situation and the hour, at one in the afternoon of the first one by default", () => {
   expect(arenaAddress("?arena=cios&godzina=21&quality=low")).toEqual({ situation: "cios", hour: 21 });
   expect(arenaAddress("?arena=chod&godzina=0")).toEqual({ situation: "chod", hour: 0 });
   expect(arenaAddress("?arena")).toEqual({ situation: "stop", hour: 13 });
-  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios, oslona, oslona-ranny, auto)");
-});
-
-it("the address keeps up with the page: the situation and the hour of the moment, the rest as it was", () => {
-  expect(arenaSearch("?arena&quality=low", { situation: "oslona-ranny", hour: 0 })).toBe("?arena=oslona-ranny&quality=low&godzina=0");
-  expect(arenaAddress(arenaSearch("?arena=stop&godzina=5", { situation: "auto", hour: 21.5 }))).toEqual({ situation: "auto", hour: 21.5 });
+  expect(() => arenaAddress("?arena=cioss")).toThrow("arena: cioss? (stop, chod, cios)");
 });
 
 it("knows its situations by name, and no property every object has", () => {

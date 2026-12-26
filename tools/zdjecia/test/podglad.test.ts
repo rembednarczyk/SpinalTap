@@ -137,8 +137,7 @@ describe("a swap in the open game", () => {
       createEffect: (n: { vertexSource: string; fragmentSource: string; vertexToken?: string; fragmentToken?: string }) => (programs[`${n.vertexToken ?? n.vertexSource}+${n.fragmentToken ?? n.fragmentSource}`] ??= effect(n)),
     };
     const ask = () => engine.createEffect({ vertexSource: "v", fragmentSource: fragment });
-    const windows: unknown[] = [];
-    const page = { setViewportSize: async (size: unknown) => void windows.push(size), evaluate: (run: (arg: unknown) => unknown, arg: unknown) => run(arg) } as unknown as Parameters<typeof swapTexts>[0];
+    const page = { evaluate: (run: (arg: unknown) => unknown, arg: unknown) => run(arg) } as unknown as Parameters<typeof swapTexts>[0];
     ask();
     vi.stubGlobal("window", { __kamera: { getScene: () => ({ getEngine: () => engine }) } });
     return { engine, live, page, ask };
@@ -207,8 +206,8 @@ describe("the command's words", () => {
   ])("refuses %j", (argv, why) => {
     expect(() => parsePodgladArgs(argv)).toThrow(why);
   });
-  it("orders strips of the arena, at 13 in a window wide enough for each unless told otherwise", () => {
-    expect(parsePodgladArgs(["--arena", "stop", "cios"]).order).toMatchObject({ plan: null, arena: { situations: ["stop", "cios"], params: "", hour: 13, size: [1056, 480] } });
+  it("orders strips of the arena, at 13 in a square window unless told otherwise", () => {
+    expect(parsePodgladArgs(["--arena", "stop", "cios"]).order).toMatchObject({ plan: null, arena: { situations: ["stop", "cios"], params: "", hour: 13, size: [480, 480] } });
     expect(parsePodgladArgs(["--arena", "chod", "--godzina", "0", "--rozmiar", "320x640", "--parametry", "look=full"]).order.arena).toEqual({ situations: ["chod"], params: "look=full", hour: 0, size: [320, 640] });
     expect(parsePodgladArgs(["mega"]).order.arena).toBeNull();
   });
@@ -229,14 +228,9 @@ describe("a strip of the arena", () => {
     vi.stubGlobal("window", { __arena: arena });
     let drawn: unknown;
     // The page's part that draws needs a canvas: here it only hands over what it was given.
-    const windows: unknown[] = [];
-    const page = { setViewportSize: async (size: unknown) => void windows.push(size), evaluate: async (f: (a: unknown) => unknown, a: object | string) => (typeof a === "object" && "rows" in a ? ((drawn = a), `data:image/png;base64,${Buffer.from("png").toString("base64")}`) : f(a)) };
-    expect((await strip(page as never, "cios", 21, [1056, 480])).toString()).toBe("png");
-    expect(windows).toEqual([{ width: 320, height: 480 }]);
+    const page = { evaluate: async (f: (a: unknown) => unknown, a: object) => ("rows" in a ? ((drawn = a), `data:image/png;base64,${Buffer.from("png").toString("base64")}`) : f(a)) };
+    expect((await strip(page as never, "cios", 21)).toString()).toBe("png");
     expect(asked).toEqual(["cios 21", "0 bok", "0 przod", "1 bok", "1 przod"]);
-    expect(drawn).toEqual({ rows: [["bok0", "bok1"], ["przod0", "przod1"]], captions: ["0,50 s  garda", "2,83 s  cios"], title: "arena: cios, godz. 21", names: ["z boku", "z przodu"] });
-    // No wider than the order's window: the page shows the situation smaller there.
-    await strip(page as never, "cios", 21, [300, 480]);
-    expect(windows.at(-1)).toEqual({ width: 300, height: 480 });
+    expect(drawn).toEqual({ rows: [["bok0", "bok1"], ["przod0", "przod1"]], captions: ["0,50 s  garda", "2,83 s  cios"], aspect: 2 / 3, title: "arena: cios, godz. 21", names: ["z boku", "z przodu"] });
   });
 });

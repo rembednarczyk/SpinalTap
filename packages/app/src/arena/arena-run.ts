@@ -1,5 +1,5 @@
-import { type AudioPort, type DomainEvents, type DomainState, EventBus, type InputFrame, type RenderPort, WEAPON_CATALOG, grantWeapon, typicalWeather } from "@seki/core";
-import { RenderSync, SIM_HZ, Simulation, standingCar } from "@seki/sim";
+import { type AudioPort, type DomainEvents, EventBus, type InputFrame, type RenderPort, typicalWeather } from "@seki/core";
+import { RenderSync, SIM_HZ, Simulation } from "@seki/sim";
 import { createUiStore } from "@seki/ui";
 import { WeatherController } from "../controllers/weather";
 import { presentCombat } from "../presenters/combat";
@@ -17,39 +17,16 @@ export interface ArenaOptions {
   readonly seed?: number;
 }
 
-const enemyKey = (i: number): string => `arena-${i + 1}`;
-
-/** Magazines of ammo she has besides the one in her gun. */
-const SPARE_MAGAZINES = 3;
-
-/** The part of the player's state a situation is further into the story with than a new game. */
-const storyOf = ({ story }: Situation, domain: DomainState): Partial<DomainState> => {
-  if (!story) return {};
-  const { magazine } = WEAPON_CATALOG[story.weapon];
-  const { inventory, equipment, ammo, slot } = grantWeapon(domain, story.weapon, magazine, SPARE_MAGAZINES * magazine);
-  return { flags: [...domain.flags, ...story.flags], progression: { ...domain.progression, level: story.level }, inventory, ammo, equipment: { ...equipment, active: slot ?? equipment.active } };
-};
-
 /** The situation's world at its start: a new game's, moved to the arena, on her feet in third person. */
 export const arenaSimulation = (s: Situation, { hour, seed = s.seed }: ArenaOptions, bus = new EventBus<DomainEvents>()): Simulation => {
   const chunks = [
-    arenaChunk(
-      s.enemies.map(({ type, x, z, yaw }, i) => ({ kind: "ganger", enemy: type, spawn: { key: enemyKey(i), position: { x, y: 0, z }, yaw, tag: null } })),
-      s.covers,
-    ),
+    arenaChunk(s.enemies.map(({ type, x, z, yaw }, i) => ({ kind: "ganger", enemy: type, spawn: { key: `arena-${i + 1}`, position: { x, y: 0, z }, yaw, tag: null } }))),
   ];
   const fresh = Simulation.create({ seed, chunks }).snapshot(null, "arena", "");
   // From a snapshot with her already there, so the arena is what the world streams in first, not the clinic.
   const entities = fresh.entities.map((e) => (e.key === "player" ? { ...e, position: arenaPoint(s.start.x, 0, s.start.z), yaw: s.start.yaw } : e));
-  const domain = { ...fresh.domain, ...storyOf(s, fresh.domain), clock: { ...fresh.domain.clock, seconds: hour * 3600 }, preferences: { ...fresh.domain.preferences, cameraMode: "TPP" as const } };
-  const cars = s.car ? [standingCar(s.car.model, 0, arenaPoint(s.car.x, 0, s.car.z), s.car.yaw)] : [];
-  const sim = Simulation.fromSnapshot({ ...fresh, domain, entities, cars }, bus, "off", "off", chunks);
-  // Its people come with the arena's chunk, whole; one hurt from the start is so from here.
-  s.enemies.forEach(({ health = 1 }, i) => {
-    const e = [...sim.world].find((o) => o.key === enemyKey(i));
-    if (e?.health) e.health = { ...e.health, current: Math.round(e.health.max * health) };
-  });
-  return sim;
+  const domain = { ...fresh.domain, clock: { ...fresh.domain.clock, seconds: hour * 3600 }, preferences: { ...fresh.domain.preferences, cameraMode: "TPP" as const } };
+  return Simulation.fromSnapshot({ ...fresh, domain, entities }, bus, "off", "off", chunks);
 };
 
 const SILENT: AudioPort = { play: () => {}, stopAll: () => {} };
@@ -87,28 +64,17 @@ export class ArenaRun {
     this.draw();
   }
 
-  /** All its steps. */
-  get length(): number {
-    return this.inputs.length;
-  }
-
-  /** One step of the player's input, not drawn yet. */
-  advance(): void {
+  /** One step of the player's input, drawn where it ends. */
+  step(): void {
     const input = this.inputs[this.steps];
     if (!input) throw new Error(`arena: the situation has ${this.inputs.length} steps`);
     this.sim.step(input);
     this.steps++;
-  }
-
-  /** One step, drawn where it ends. */
-  step(): void {
-    this.advance();
     this.draw();
   }
 
-  /** The world at `alpha` between the last two steps, by default where the last one ends. */
-  draw(alpha = 1): void {
-    drawWorld(this.view, this.sim, alpha);
+  private draw(): void {
+    drawWorld(this.view, this.sim, 1);
     this.weather.frame();
     this.light.frame(this.sim.clock);
   }
