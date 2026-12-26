@@ -26,7 +26,7 @@ interface Told { readonly at: Vec; readonly color: string }
 const rgb = (c: readonly number[]): string => c.slice(0, 3).map((x) => x.toFixed(3)).join(" ");
 /** What a cell is to hang by the table and by chance's own cables, whoever draws it. */
 const fans = (cables: readonly SpanCable[]): Told[] => cables.flatMap((c) => lanternSpots(c).map((at) => ({ at, color: c.lanterns! })));
-const chance = (of: typeof spans): Told[] => of.flatMap((s) => spanCables(s, false, ground).flatMap((c) => spanLanterns(s, c, 0.2).map((at) => ({ at, color: c.lanterns! }))));
+const chance = (of: typeof spans, over = ground): Told[] => of.flatMap((s) => spanCables(s, false, over).flatMap((c) => spanLanterns(s, c, 0.2).map((at) => ({ at, color: c.lanterns! }))));
 
 /** The clinic's cell of the full look as the game builds it. */
 const build = (lite: boolean) => {
@@ -64,6 +64,14 @@ const holds = (glass: readonly Corner[], size: number, round: number, told: read
   }
 };
 
+/** The corners of the glass with no corner of the dark body behind them: at the same place, in 35% of their colour. */
+const bare = (glass: readonly Corner[], near: Drawn): Corner[] => {
+  const [at, color] = [near!.getVerticesData("position")!, near!.getVerticesData("color")!];
+  const body = new Map<string, number[][]>();
+  for (let v = 0; v < at.length / 3; v++) { const key = vec(at, v).join(); body.set(key, [...(body.get(key) ?? []), vec(color, v, 4).slice(0, 3)]); }
+  return glass.filter((c) => !(body.get(c.at.join()) ?? []).some((own) => own.every((x, k) => Math.abs(x - c.color[k]! * 0.35) < 1e-4)));
+};
+
 describe("what the lanterns are handed where they are drawn (ADR-0143 P3b-3)", () => {
   it("hang in the clinic's cell each in its own cable's colour, the fans' and chance's, glass and body alike", { timeout: 20_000 }, () => {
     const cell = build(false);
@@ -73,12 +81,28 @@ describe("what the lanterns are handed where they are drawn (ADR-0143 P3b-3)", (
     expect(new Set(own[1]!.map((l) => l.color)).size).toBeGreaterThan(1);
     const glass = glassOf(cell.signs, LANTERN_SEED.pane);
     holds(glass, 20, 16, own.flat());
-    // Behind every corner of the glass a corner of the dark body: at its place, in 35% of its colour.
-    const [at, color] = [cell.near!.getVerticesData("position")!, cell.near!.getVerticesData("color")!];
-    const body = new Map<string, number[][]>();
-    for (let v = 0; v < at.length / 3; v++) { const key = vec(at, v).join(); body.set(key, [...(body.get(key) ?? []), vec(color, v, 4).slice(0, 3)]); }
-    const dark = (c: Corner): boolean => (body.get(c.at.join()) ?? []).some((own) => own.every((x, k) => Math.abs(x - c.color[k]! * 0.35) < 1e-4));
-    expect(glass.filter((c) => !dark(c)).length).toBe(0);
+    expect(bare(glass, cell.near).length).toBe(0);
+  });
+
+  it("hang as high as their cables where the paving lifts those, glass and body alike", { timeout: 20_000 }, () => {
+    // No cable of this cell is lifted, 37 of the city's 1171 are, by up to 2 m: here the paving stands a metre and a half higher.
+    const drawn = entries as { drawnGround: typeof ground };
+    const raised: typeof ground = (x, z) => { const y = ground(x, z); return y === null ? null : y + 1.5; };
+    drawn.drawnGround = raised;
+    try {
+      const cell = build(false);
+      const [told, low] = [chance(cell.spans, raised), chance(cell.spans)];
+      expect(told.filter((l) => !low.some((o) => o.at.x === l.at.x && o.at.z === l.at.z && Math.abs(o.at.y - l.at.y) < 0.1)).length).toBeGreaterThan(5);
+      const glass = glassOf(cell.signs, LANTERN_SEED.pane);
+      holds(glass, 20, 16, [...fans(cablesIn(cell.bounds)), ...told]);
+      expect(bare(glass, cell.near).length).toBe(0);
+    } finally {
+      drawn.drawnGround = ground;
+    }
+  });
+
+  it("are told to whoever asks for the street's lanterns each in its own cable's colour", () => {
+    expect(streetLanterns().map(({ at, color }) => ({ at, color }))).toEqual(fans(STREET_CABLES));
   });
 
   it("hang on a phone in their cables' colours too, one quad each", { timeout: 20_000 }, () => {

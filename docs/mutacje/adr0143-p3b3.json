@@ -1970,6 +1970,26 @@
     "packages/engine/test/lantern-wiring.test.ts"
    ],
    "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "szkło lampionów nie zna bruku",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "lite, entries.drawnGround)",
+   "zamiana": "lite, () => null)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "bryły lampionów nie znają bruku",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "lite, this.deps.entries.drawnGround)",
+   "zamiana": "lite, () => null)",
+   "testy": [
+    "packages/engine/test/lantern-wiring.test.ts"
+   ],
+   "oczekiwanie": "pada"
   }
  ]
 }
