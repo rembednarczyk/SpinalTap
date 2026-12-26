@@ -1,5 +1,5 @@
 import { type LightingRig, mixHex } from "./lighting";
-import { NEON_SPILL } from "./neon-look";
+import { NEON_COLD, NEON_SPILL } from "./neon-look";
 import { SHOP_LIGHT } from "./toon-rooms";
 
 /**
@@ -55,9 +55,9 @@ export const DUSK_LOOK = {
   day: { sky: 0.7, sun: 0.66, grey: 0.18, glass: 0.28, haze: 0.86 },
   /**
    * The sky at night over today's: the city's glow in a band behind the roofs, the dark overhead, and between which heights
-   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; and the clouds.
+   * the one gives way to the other; under the horizon, where only an eye high up looks, no glow; the clouds; and the plum over all of it, or the night is a black hole.
    */
-  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5 },
+  sky: { glow: 1.7, overhead: 0.35, from: 0.12, to: 0.45, under: 0.6, below: [-0.08, 0.02], cloud: 0.5, plum: [0.024, 0.012, 0.02] },
   /** How far a neon tube's colour goes over to its district's, and how much brighter the signs burn at night. */
   neon: { share: 0.7, gain: 1.5 },
 } as const;
@@ -106,6 +106,9 @@ vec3 duskCold(vec3 color, vec3 air) {
   float l = duskLuma(color);
   vec3 grey = mix(${vec3(L.cold.grey)}, air / max(duskLuma(air), 0.001), ${f(L.cold.air)});
   float dark = 1.0 - smoothstep(${f(L.cold.from)}, ${f(L.cold.to)}, l);
+#ifdef NEON
+  dark *= ${NEON_COLD};
+#endif
   color = mix(color, l * grey, ${f(L.cold.share)} * dark * duskNow.x);
   return mix(color, vec3(l), ${f(L.day.grey)} * duskNow.y);
 }
@@ -235,6 +238,8 @@ export const DUSK_MIST_GLSL = /* glsl */ `#ifdef DUSK
 /** The sky's part before the clouds go over it: the glow lies behind the roofs, overhead it is near black, and the clouds are darker than it. */
 export const DUSK_SKY_GLSL = /* glsl */ `  col *= mix(1.0, ${skyLight("h")}, duskNow);
   vec3 clouds = cloudLit * mix(1.0, ${f(L.sky.cloud)}, duskNow);
+  col += ${vec3(L.sky.plum)} * duskNow;
+  clouds += ${vec3(L.sky.plum)} * duskNow;
 `;
 
 /** On the neon's own streaks on the wet ground (`map-signs.ts`), as the lamps': over the signs' gain at night. */

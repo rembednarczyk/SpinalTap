@@ -25,13 +25,20 @@ export const NEON_LOOK = {
   stepped: 0.84,
   even: 0.55,
   /** All of it over the vision's. */
-  gain: 1.35,
+  gain: 1.15,
   /** The light's colour goes over to this pale one by `pale`, and `own` of it shows a wall its own paint. */
   white: [0.8, 0.74, 0.78],
   pale: 0.2,
   own: 0.3,
-  /** Between the lights a wall keeps this much of its own hue, which the dusk's grey takes. */
-  hue: 0.65,
+  /** Between the lights a wall is left this much of the dusk's cold grey: it keeps its own colour, only darker. */
+  cold: 0.25,
+  /**
+   * The vision's shade: plum, navy on a wall of a cold paint (its green over its red, from and from which on wholly) and rust
+   * on a warm one (red over green). It turns the hue of what is under these brightnesses by `share`, as bright as it was.
+   */
+  shade: { plum: "#443c66", navy: "#344668", rust: "#5a3c56", cold: [1, 1.08], warm: [1.03, 1.2], from: 0.1, to: 0.34, share: 0.6 },
+  /** The light of the lit sky in that shade, over a wall's own paint, in linear light: the vision has 0.25 of it. */
+  sky: 0.3,
   /** The stucco at night over the wall: a trim, and the lintels, sills and jambs drawn round the windows, so wide (m). */
   trim: 1.35,
   frame: 0.13,
@@ -44,6 +51,13 @@ const vec3 = (c: readonly number[]): string => `vec3(${c.map(f).join(", ")})`;
 const L = NEON_LOOK;
 const F = NEON_FIELD;
 const EYE = vec3(SEEN);
+/** A colour as linear light. */
+const linear = (hex: string): string => vec3([1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** FILM.gamma));
+/** A colour of the shade as the screen has it, its strongest part at 1. */
+const shade = (hex: string): string => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return vec3(c.map((x) => x / Math.max(...c)));
+};
 
 export const NEON_GLSL = /* glsl */ `
 #ifdef NEON
@@ -98,14 +112,20 @@ vec3 neonWall(vec3 color, vec3 paint, vec3 p, vec3 n, float known) {
   vec3 hue = l.rgb / max(max(l.r, max(l.g, l.b)), 0.0001);
   hue = mix(hue, ${vec3(L.white)}, ${f(L.pale)});
   vec3 own = pow(paint, vec3(${f(FILM.gamma)}));
+  vec3 sky = own * ${linear(L.shade.plum)} * ${f(L.sky)};
   own = mix(own * hue, own * dot(hue, vec3(0.3, 0.5, 0.2)) * 1.15, ${f(L.own)});
-  vec3 lit = pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + own * mix(even * ${f(L.even)}, steps, ${f(L.stepped)}) * ${f(L.gain)} * known;
+  vec3 lit = pow(max(color, 0.0), vec3(${f(FILM.gamma)})) + own * mix(even * ${f(L.even)}, steps, ${f(L.stepped)}) * ${f(L.gain)} * known + sky * known;
   return pow(lit, vec3(${f(1 / FILM.gamma)}));
 }
 
-/** A wall between the lights in its own hue, as bright as it was. */
-vec3 neonHue(vec3 color, vec3 paint, float known) {
-  return mix(color, dot(color, ${EYE}) * paint / max(dot(paint, ${EYE}), 0.001), ${f(L.hue)} * known);
+/** A wall's shade between the lights: its hue turned to the plum, the navy or the rust its paint asks for. */
+vec3 neonShade(vec3 color, vec3 paint, float known) {
+  float l = dot(color, ${EYE});
+  float warmth = paint.r / max(paint.g, 0.001);
+  vec3 hue = mix(${shade(L.shade.plum)}, ${shade(L.shade.navy)}, smoothstep(${L.shade.cold.map(f).join(", ")}, 1.0 / max(warmth, 0.001)));
+  hue = color * mix(hue, ${shade(L.shade.rust)}, smoothstep(${L.shade.warm.map(f).join(", ")}, warmth));
+  hue *= l / max(dot(hue, ${EYE}), 0.0001);
+  return mix(color, hue, ${f(L.shade.share)} * known * (1.0 - smoothstep(${f(L.shade.from)}, ${f(L.shade.to)}, l)));
 }
 #endif
 `;
@@ -128,11 +148,14 @@ export const NEON_PAINT_GLSL = {
 export const NEON_MAIN_GLSL = /* glsl */ `#ifdef NEON
   if (abs(n.y) < 0.5) {
     float known = neonKnown(vWorldPos) * neonNight;
-    vec3 wall = neonWall(neonHue(color, albedo, known), min(albedo * neonDim, vec3(1.0)), vWorldPos, n, known);
+    vec3 wall = neonWall(neonShade(color, albedo, known), min(albedo * neonDim, vec3(1.0)), vWorldPos, n, known);
     color = mix(wall, color, glass.a);
   }
 #endif
 `;
+
+/** How much of the dusk's grey is left on a wall, as GLSL. */
+export const NEON_COLD = f(L.cold);
 
 /** How much of a shop front's light is left up its wall, as GLSL. */
 export const NEON_SPILL = `${f(L.spill.gain)} * pow(1.0 - clamp((q.y - ground + 0.6) / ${f(L.spill.reach)}, 0.0, 1.0), 2.0)`;
