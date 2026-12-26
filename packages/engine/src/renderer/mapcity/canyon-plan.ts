@@ -1,6 +1,5 @@
 import { prng } from "../city-kit-data";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
-import { CABLE } from "../../npr/paint-flags";
 import { type FacadeFrame, type MapBuilding, type Wall, trimMeta, wallMeta } from "./facade-frame";
 import { DOWN, slab, wallQuad } from "./facade-parts";
 import { WINDOW_STYLE } from "./facade-style";
@@ -134,7 +133,7 @@ const spacedFootbridges = (spans: Span[]): Span[] => {
   });
 };
 
-const DARK: Rgba = hexColor(CABLE.color);
+const DARK: Rgba = hexColor("#15161b");
 const LANTERNS = ["#ff2e88", "#00e5ff", "#ffb000", "#ff4040", "#b46cff"] as const;
 
 const lerp = (a: Vec, b: Vec, t: number, sag: number): Vec => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * sag, z: a.z + (b.z - a.z) * t });
