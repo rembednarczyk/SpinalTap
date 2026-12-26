@@ -774,4 +774,6 @@ Pytanie: „Pomyślmy co sprawia, że poszczególne etapy zajmują tyle czasu i 
 3. Mutacja kończy się na pierwszym padającym teście, a w kolejnej rundzie rusza tylko to, co się zmieniło (`--po`).
 4. Najwyżej dwie ciężkie prace naraz i dwie lekkie (dotąd do czterech ciężkich). Generator postaci zachowuje jedno z ciężkich miejsc.
 5. Mniejsze porcje: jedna widoczna cecha na zlecenie i PR.
+6. (ten sam dzień, „Tak, zrób wszystkie trzy, zacznij od zdjęć na GitHubie”, na pytanie o własne środowisko do szybkiego podglądu) Kolejno: zdjęcia z gry na maszynach GitHuba (`pnpm zdjecia --ci`); sandbox miasta (kawałek ulicy bez menu, przechodniów i symulacji, stale włączony, ten sam kod rysowania, zgodność z grą pilnowana testem, ostateczna ocena zawsze z pełnej gry), przed światłem neonów, mokrą ulicą i ścianami; arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg.
+
 Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą jest czas rundy autora: przed zmianą 4,5–5,5 godziny, cel 2,5–3.
