@@ -27,3 +27,8 @@ go('384/1',2,sel(A.N,362.1,6.6,2.6,5.5,7),sel(A.S,383.5,7.6,3,6.2,9.4,.7).filter
 go('384/2',1,sel(A.N,362.1,6.6,2.6,5.5,7),sel(A.S,388,8,3,6.2,9.4,.7).filter(e=>e.q.x>(S5['384/1']?.b[0]??0)+3.02),{lam:10});
 const g=ground(MAST.x,MAST.z);
 for(const i of [0,1,2]){const c=S5['402/'+i];go('402/'+i,c.k,fix([MAST.x,g+[8.4,9,7.1][i],MAST.z],[0,-1]),sel(A.S,c.b[0],c.b[1],2.2,5.3,9.4),{lam:10})}
+
+// over the crown at 286: the south side has a street there, its walls end at 279 and begin at 293
+S5['286/1']=null;S5['286/2']=null;
+go('286/1',2,sel(A.N,286,8.6,2.6,8,9.6),sel(A.S,294.5,8.3,2.5,7,9.6),{lam:10});
+go('286/2',3,sel(A.N,286,8.6,2.6,8,9.6),sel(A.S,273.5,8.3,3,7,9.6).filter(e=>e.q.x<S5['286/0'].b[0]-3.02),{lam:10});

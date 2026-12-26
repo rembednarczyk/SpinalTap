@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/mapcity/lantern-lines.ts b/packages/engine/src/renderer/mapcity/lantern-lines.ts
-index b4ce48c0a..be92b299e 100644
+index b4ce48c0a..1fcffce1c 100644
 --- a/packages/engine/src/renderer/mapcity/lantern-lines.ts
 +++ b/packages/engine/src/renderer/mapcity/lantern-lines.ts
 @@ -7,7 +7,8 @@ import type { Box2 } from "./polygon";
@@ -12,7 +12,7 @@ index b4ce48c0a..be92b299e 100644
   *
   * A table and no draw: each place was searched once among the drawn fronts, clear of the windows, the signs, the balconies,
   * the curtains' rods, the crowns of the trees and the screens, so that the superstructures over the street stay in sight;
-@@ -15,15 +16,20 @@ import type { Box2 } from "./polygon";
+@@ -15,44 +16,123 @@ import type { Box2 } from "./polygon";
   */
  
  /** The lanterns' colours: amber, magenta, turquoise, vermilion and violet. */
@@ -36,8 +36,99 @@ index b4ce48c0a..be92b299e 100644
  
  /** Every fan by the place along the street it stands for in the sketch (world x). */
  export const LANTERN_FANS: readonly { readonly x: number; readonly cables: readonly Line[] }[] = [
-@@ -44,15 +50,26 @@ export const LANTERN_FANS: readonly { readonly x: number; readonly cables: reado
-   { x: 402, cables: [[394.78, 8.28, -89.2, 394.81, 6.3, -107.53, 3], [394.78, 8.88, -89.2, 402.25, 6.8, -108.01, 1], [394.78, 6.88, -89.2, 407.5, 7.84, -108.08, 0]] },
+-  { x: 246, cables: [[245.38, 7.8, -58.19, 243.11, 7.64, -76.63, 0], [245.38, 9, -58.19, 246.22, 7.63, -77.59, 3], [247.1, 7.8, -58.47, 252.58, 6.66, -79.52, 2]] },
+-  { x: 256, cables: [[257.3, 8.36, -60.2, 250.19, 7.48, -78.81, 4], [258.04, 8.16, -60.33, 254.74, 8.66, -80.16, 2], [257.3, 9.16, -60.2, 262.84, 6.13, -82.52, 1]] },
+-  { x: 266, cables: [[265.92, 8.95, -61.71, 257.8, 7.18, -81.06, 3], [266.41, 7.36, -61.8, 265.62, 8.93, -83.18, 1], [264.69, 6.74, -61.49, 273.48, 7.08, -85.68, 0]] },
+-  { x: 276, cables: [[274.05, 7.9, -63.28, 269.43, 7.92, -84.39, 2], [275.02, 8.3, -63.53, 276.34, 7.86, -86.59, 0], [275.74, 7.32, -63.72, 293.99, 6.1, -91.35, 4]] },
+-  { x: 286, cables: [[285.42, 7.19, -66.24, 278.49, 8.76, -87.27, 1]] },
+-  { x: 296, cables: [[297.01, 7.08, -69.42, 295.94, 5.3, -91.77, 0], [297.25, 7.68, -69.49, 299.37, 5.71, -92.5, 3], [299.17, 8.48, -70.04, 304.01, 6.24, -93.5, 2]] },
+-  { x: 304, cables: [[304.39, 5.64, -71.29, 296.43, 7.5, -91.87, 4], [304.88, 5.84, -71.35, 304.01, 7.04, -93.5, 2], [304.88, 6.44, -71.35, 310.05, 6.82, -94, 1], [304.88, 8.64, -71.35, 315.55, 7.02, -94, null]] },
+-  { x: 313, cables: [[313.1, 7.77, -72.16, 307.3, 7.42, -94, 1], [311.6, 5.8, -72.08, 312.05, 8.22, -94, 4], [312.85, 6.97, -72.14, 317.8, 8.22, -94, 3], [312.85, 7.37, -72.14, 325.3, 8.02, -94, null]] },
+-  { x: 323, cables: [[323.95, 8.7, -72.5, 320.55, 7.62, -94, 3], [324.45, 7.7, -72.5, 325.05, 8.82, -94, 1], [326.45, 6.3, -72.5, 328.09, 5.4, -94.8, 0], [324.45, 7.1, -72.5, 333.76, 6.42, -95.77, null]] },
+-  { x: 333, cables: [[332.24, 6.84, -71.91, 329.08, 5.59, -94.97, 0], [331.99, 7.44, -71.92, 332.28, 6.91, -95.52, 3], [332.24, 5.64, -71.91, 348.16, 5.86, -99.72, 2], [332.49, 6.64, -71.89, 346.22, 5.46, -99.24, null]] },
+-  { x: 346, cables: [[352.79, 6.36, -79.58, 344.28, 7.64, -98.76, 2], [353.04, 6.96, -79.61, 348.16, 6.06, -99.72, 0], [355.02, 6.2, -79.92, 352.05, 5.68, -100.67, 4]] },
+-  { x: 357, cables: [[356.5, 6.66, -80.15, 350.1, 7.08, -100.19, 1], [356.99, 6.86, -80.23, 357.14, 6.9, -101.92, 4], [356.5, 6.06, -80.15, 367.27, 8.25, -105.83, 3]] },
+-  { x: 369, cables: [[369, 8.59, -85.35, 367.27, 8.65, -105.83, 0], [370.74, 6.62, -85.51, 370.51, 7.7, -106.02, 3], [369.5, 8.2, -85.39, 374.51, 7.3, -106.24, 2]] },
+-  { x: 384, cables: [[383.9, 5.56, -89.27, 376.5, 5.34, -106.36, 4], [384.15, 5.76, -89.3, 383.82, 5.68, -106.82, 2], [383.65, 7.56, -89.24, 389.56, 8.52, -107.19, 1]] },
+-  { x: 402, cables: [[394.78, 8.28, -89.2, 394.81, 6.3, -107.53, 3], [394.78, 8.88, -89.2, 402.25, 6.8, -108.01, 1], [394.78, 6.88, -89.2, 407.5, 7.84, -108.08, 0]] },
++  { x: 246, cables: [
++    [245.13, 7.8, -58.15, 243.11, 7.64, -76.63, 0, -99.2, 72.8],
++    [245.38, 9, -58.19, 246.22, 7.63, -77.59, 3, -99.2, 72.8],
++    [247.1, 7.8, -58.47, 252.58, 6.66, -79.52, 2, -99.2, 73.5],
++  ] },
++  { x: 256, cables: [
++    [257.3, 8.56, -60.2, 250.19, 7.48, -78.81, 4, -99.9, 73.5],
++    [258.28, 8.16, -60.37, 254.74, 8.86, -80.16, 2, -99.9, 73.5],
++    [258.04, 8.96, -60.33, 262.84, 6.13, -82.52, 1, -99.9, 73.8],
++  ] },
++  { x: 266, cables: [
++    [265.92, 8.75, -61.71, 257.56, 7.18, -80.99, 3, -100.1, 73.8],
++    [266.41, 8.56, -61.8, 265.62, 8.93, -83.18, 1, -100.1, 72.3],
++    [264.69, 6.74, -61.49, 273.72, 7.08, -85.76, 0, -100.1, 72.3],
++  ] },
++  { x: 276, cables: [
++    [274.05, 7.9, -63.28, 269.43, 7.92, -84.39, 2, -104.6, 72.3],
++    [275.02, 8.3, -63.53, 276.34, 7.86, -86.59, 0, -104.6, 72.3],
++    [275.74, 7.32, -63.72, 294.23, 7.3, -91.4, 4, -104.6, 77.9],
++  ] },
++  { x: 286, cables: [
++    [286.15, 7.38, -66.43, 278.01, 8.79, -87.12, 1, -104.6, 72.3],
++    [288.32, 8.76, -67, 296.43, 8.9, -91.87, 2, -104.6, 77.9],
++  ] },
++  { x: 296, cables: [
++    [297.25, 7.08, -69.49, 295.94, 5.5, -91.77, 0, -105.9, 77.9],
++    [296.53, 7.68, -69.28, 299.37, 6.51, -92.5, 3, -105.9, 77.9],
++    [299.41, 7.46, -70.1, 304.01, 7.04, -93.5, 2, -105.9, 77.9],
++  ] },
++  { x: 304, cables: [
++    [304.88, 8.44, -71.35, 302.06, 8.08, -93.08, 4, -97.1, 77.9],
++    [305.63, 8.24, -71.44, 307.8, 8.42, -94, 2, -97.1, 90],
++    [305.63, 8.84, -71.44, 312.55, 8.62, -94, 1, -97.1, 90],
++    [304.39, 5.64, -71.29, 296.92, 7.31, -91.98, null, -97.1, 77.9],
++  ] },
++  { x: 313, cables: [
++    [312.85, 8.37, -72.14, 312.55, 8.22, -94, 1, -93, 90],
++    [313.35, 8.15, -72.17, 318.55, 8.62, -94, 4, -93, 90],
++    [314.84, 8.72, -72.25, 325.05, 8.62, -94, 3, -93, 90],
++    [312.85, 7.57, -72.14, 306.8, 7.62, -94, null, -93, 90],
++  ] },
++  { x: 323, cables: [
++    [323.95, 8.5, -72.5, 320.8, 7.42, -94, 3, -90, 90],
++    [324.45, 7.7, -72.5, 325.05, 8.62, -94, 1, -90, 90],
++    [326.2, 6.1, -72.5, 328.34, 5.8, -94.84, 0, -90, 80.2],
++    [324.45, 6.7, -72.5, 333.51, 8.47, -95.73, null, -90, 80.2],
++  ] },
++  { x: 333, cables: [
++    [332.24, 6.84, -71.91, 329.08, 5.59, -94.97, 0, -86.8, 80.2],
++    [331.99, 7.44, -71.92, 332.28, 6.31, -95.52, 3, -86.8, 80.2],
++    [332.24, 5.64, -71.91, 343.31, 6.23, -98.52, 2, -86.8, 76.2],
++    [332.49, 6.64, -71.89, 346.22, 5.46, -99.24, null, -86.8, 76.2],
++  ] },
++  { x: 346, cables: [
++    [352.79, 6.56, -79.58, 349.13, 6.28, -99.96, 2, -98.8, 76.2],
++    [353.29, 6.96, -79.65, 353.99, 5.3, -101.15, 0, -98.8, 76.2],
++    [355.26, 6.2, -79.96, 357.14, 6.1, -101.92, 4, -98.8, 76.2],
++  ] },
++  { x: 357, cables: [
++    [356.5, 6.86, -80.15, 351.07, 6.88, -100.43, 1, -98.8, 76.2],
++    [356.99, 6.86, -80.23, 357.39, 6.72, -101.98, 4, -98.8, 76.2],
++    [356.5, 6.06, -80.15, 367.27, 8.25, -105.83, 3, -98.8, 86.7],
++  ] },
++  { x: 369, cables: [
++    [361.38, 6.92, -84.38, 367.27, 8.85, -105.83, 0, -96.5, 86.7],
++    [361.63, 6.32, -84.41, 372.76, 7.7, -106.14, 3, -96.5, 86.7],
++    [362.38, 6.54, -84.49, 376, 8.14, -106.33, 2, -96.5, 86.7],
++  ] },
++  { x: 384, cables: [
++    [362.63, 5.94, -84.52, 380.83, 7.42, -106.62, 4, -96.5, 86.3],
++    [363.12, 6.94, -84.58, 384.07, 7.1, -106.83, 2, -96.5, 86.3],
++    [363.87, 6.96, -84.66, 387.81, 7.31, -107.08, 1, -96.5, 86.3],
++  ] },
++  { x: 402, cables: [
++    [394.82, 8.36, -89.95, 394.81, 6.9, -107.53, 3, -90, 86.2],
++    [394.82, 8.96, -89.95, 402.25, 6.4, -108.01, 1, -90, 89.2],
++    [394.82, 7.06, -89.95, 407.25, 7.64, -108.08, 0, -90, 89.2],
++  ] },
  ];
  
 -/** A cable of a fan, as every other over the streets (`SpanCable`). */
@@ -70,7 +161,7 @@ index b4ce48c0a..be92b299e 100644
  
  /** Steps a cable's length is measured in. */
  const MEASURED = 60;
-@@ -76,7 +93,7 @@ export const streetLanterns = (): readonly { readonly at: Vec; readonly color: s
+@@ -76,7 +156,7 @@ export const streetLanterns = (): readonly { readonly at: Vec; readonly color: s
    STREET_CABLES.flatMap((c) => lanternSpots(c).map((at) => ({ at, color: c.lanterns! })));
  
  /** The fixed cables whose middle lies in a cell of the map city: that cell draws them. */
@@ -159,10 +250,10 @@ index 23fd6ea97..34efd758e 100644
  }
  `;
 diff --git a/packages/engine/src/renderer/mapcity/street-lanterns.ts b/packages/engine/src/renderer/mapcity/street-lanterns.ts
-index 47cdd67ce..86313dc17 100644
+index 47cdd67ce..181bea497 100644
 --- a/packages/engine/src/renderer/mapcity/street-lanterns.ts
 +++ b/packages/engine/src/renderer/mapcity/street-lanterns.ts
-@@ -1,13 +1,14 @@
+@@ -1,18 +1,19 @@
  import { type MeshSink, type Vec, hexColor } from "../mesh-sink";
  import { type CanyonGround, type Span, type SpanCable, cable, spanCables, spanLanterns } from "./canyon-plan";
 -import { LANTERN, cablesIn, lanternSpots } from "./lantern-lines";
@@ -179,6 +270,12 @@ index 47cdd67ce..86313dc17 100644
   */
  
  /** A fixed cable's thickness (m) and its pieces, on a computer and on a phone. */
+ const THICK = 0.048;
+-const PIECES = { full: 12, lite: 6 } as const;
++const PIECES = { full: 12, lite: 5 } as const;
+ const DARK = hexColor("#15161b");
+ /** How far a lantern's middle hangs under a cable of chance's: its foot where today's box ends (`LANTERN_DROP`), clear of the street as that is. */
+ const SHORT = 0.2;
 @@ -30,10 +31,30 @@ const hungIn = (spans: readonly Span[], b: Box2, lite: boolean, ground: CanyonGr
    ...spans.flatMap((s) => spanCables(s, lite, ground).flatMap((c) => spanLanterns(s, c, SHORT).map((at) => ({ at, color: c.lanterns!, hang: SHORT })))),
  ];
@@ -212,7 +309,7 @@ index 47cdd67ce..86313dc17 100644
  };
  
 diff --git a/packages/engine/test/lantern-lines.test.ts b/packages/engine/test/lantern-lines.test.ts
-index 8a3b15c67..c986cba5d 100644
+index 8a3b15c67..785be3b8f 100644
 --- a/packages/engine/test/lantern-lines.test.ts
 +++ b/packages/engine/test/lantern-lines.test.ts
 @@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
@@ -307,6 +404,15 @@ index 8a3b15c67..c986cba5d 100644
    });
  
    const { things, slots } = deptakThings(frames);
+@@ -130,7 +153,7 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
+   it("cut through nothing that stands or hangs there and keep 3.5 m over the paving: no sign, rod, bay, balcony, superstructure, crown of a tree, screen or lamp", { timeout: 20_000 }, () => {
+     expect(STREET_CABLES.map(fault)).toEqual(STREET_CABLES.map(() => null));
+     // Each of them is seen by the same check once a cable is moved into it.
+-    const [first] = STREET_CABLES as [SpanCable];
++    const first: SpanCable = STREET_CABLES[0]!;
+     const moved = (c: SpanCable, x: number, y: number, z: number): SpanCable => ({ ...c, a: { x: c.a.x + x, y: c.a.y + y, z: c.a.z + z }, b: { x: c.b.x + x, y: c.b.y + y, z: c.b.z + z } });
+     expect(fault(moved(first, 0, -3, 0))).toBe("street");
+     const row = CURTAIN_ROWS[0]!.at;
 @@ -208,8 +231,10 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
    });
  
@@ -322,11 +428,96 @@ index 8a3b15c67..c986cba5d 100644
    });
  });
 diff --git a/packages/engine/test/lantern-look.test.ts b/packages/engine/test/lantern-look.test.ts
-index fbf426e66..c4bf738a1 100644
+index fbf426e66..455aae2b6 100644
 --- a/packages/engine/test/lantern-look.test.ts
 +++ b/packages/engine/test/lantern-look.test.ts
-@@ -243,7 +243,7 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
-     for (const [lite, pieces] of [[false, 12], [true, 6]] as const) {
+@@ -105,7 +105,7 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
+     }
+   });
+ 
+-  it("is two pixels wide from afar, larger about its own middle and as much dimmer, its frame spread over its pixel", () => {
++  it("is two pixels wide from afar, larger about its own middle and as much dimmer, one even light over its body and its cap", () => {
+     const s = glass(false);
+     const share = (dist: number) => (dist * 0.0014) / 0.23;
+     for (const [dist, swell] of [[60, 1], [81, 1], [120, 240 * 0.0014 / 0.23], [200, 400 * 0.0014 / 0.23]] as const) {
+@@ -115,33 +115,33 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
+       out.slice(0, 16).forEach((c, v) => {
+         const [p, n] = [vec(s.positions, v), vec(s.normals, v)];
+         const at = [AT.x, AT.y, AT.z];
+-        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * c.swell + n[k]! * (0.004 + dist * 0.0003), 2));
++        c.at.forEach((x, k) => expect(x - at[k]!, `${dist} ${v}`).toBeCloseTo((p[k]! - at[k]!) * c.swell * 1.15 + n[k]! * (0.004 + dist * 0.0003), 2));
+       });
+       // Its foot goes straight down with them.
+-      expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell - 0.004 - dist * 0.0003, 2);
++      expect(out[16]!.at[1]! - AT.y).toBeCloseTo((-LANTERN.high / 2) * out[16]!.swell * 1.15 - 0.004 - dist * 0.0003, 2);
+     }
+     const heart = [0.5, 0.45];
+     expect(sum(light(heart, { vSwell: 2 }, [])) / sum(light(heart, {}, []))).toBeCloseTo(0.25, 2);
+-    // A frame at 8% of the pane stands sharp close by; from 100 m the pane goes softly dark towards its rim.
++    // A frame at 6% of the pane stands sharp close by; from 35 m there is none, nor a heart: one light all over the pane.
+     const rim = (px: number) => [0.03, 0.08, 0.15].map((x) => sum(light([x, 0.5], { vPane: px })) / sum(light([0.5, 0.5], { vPane: px })));
+-    expect(rim(0.001)[0]).toBeCloseTo(0, 3);
++    expect(rim(0.001)[0]).toBeLessThan(0.15);
+     expect(rim(0.001)[2]).toBeGreaterThan(0.6);
+-    expect(rim(0.6)[0]).toBeGreaterThan(0.15);
+-    expect(rim(0.6)[2]! - rim(0.6)[0]!).toBeLessThan(0.45);
++    for (const x of rim(0.22)) expect(x).toBeCloseTo(1, 6);
+     expect(LANTERN_LOOK.spread).toBe(0.3);
+   });
+ 
+   it("is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen", () => {
+     const [mid, top, foot] = [[0.5, 0.45], [0.5, 0.88], [0.5, 0.12]].map((uv) => light(uv));
+     const red = hexColor(RED);
+-    for (const uv of [[0.05, 0.5], [0.95, 0.5], [0.5, 0.05], [0.5, 0.95]]) expect(sum(light(uv)), `${uv}`).toBeCloseTo(0, 6);
++    // The frame: an eighth of its colour, its own light.
++    for (const uv of [[0.04, 0.5], [0.96, 0.5], [0.5, 0.04], [0.5, 0.96]]) light(uv).forEach((v, k) => expect(v / red[k]!, `${uv}`).toBeCloseTo(0.12, 3));
+     for (const uv of [[0.11, 0.5], [0.89, 0.5], [0.5, 0.11], [0.5, 0.89]]) expect(sum(light(uv)), `${uv}`).toBeGreaterThan(0.3);
+-    // The heart: over a third of the way from its colour to cream; the rest its colour, half as bright.
+-    expect(mid![1]! / mid![0]!).toBeGreaterThan(0.42);
+-    expect(mid![1]! / mid![0]!).toBeLessThan(0.58);
++    // The heart: a fifth of the way from vermilion to cream, or it would go coral; the rest its colour, less bright.
++    expect(mid![1]! / mid![0]!).toBeGreaterThan(0.36);
++    expect(mid![1]! / mid![0]!).toBeLessThan(0.48);
+     for (const c of [top!, foot!]) {
+       expect(c[1]! / c[0]!).toBeLessThan(red[1]! / red[0]! + 0.2);
+-      expect(sum(c)).toBeLessThan(sum(mid!) * 0.6);
++      expect(sum(c)).toBeLessThan(sum(mid!) * 0.75);
+       expect(sum(c)).toBeGreaterThan(sum(mid!) * 0.2);
+     }
+     // The night's gain takes it to its full strength and no further.
+@@ -155,12 +155,12 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
+     expect(new Set(beat(1)).size).toBe(1);
+   });
+ 
+-  it("is out by day: glass of its own colour alone, a third of its light at night", () => {
++  it("is out by day: glass of its own colour alone, half of its light at night", () => {
+     const day = { intensity: 0.45, neonGain: 1 };
+     const [noon, night] = [light([0.5, 0.45], day), light([0.5, 0.45])];
+     const red = hexColor(RED);
+     expect(noon[1]! / noon[0]!).toBeCloseTo(red[1]! / red[0]!, 6);
+-    expect(sum(noon)).toBeLessThan(sum(night) * 0.12);
++    expect(sum(noon)).toBeLessThan(sum(night) * 0.25);
+     expect(sum(noon)).toBeGreaterThan(sum(night) * 0.03);
+     expect(sum(light([0.5, 0.45], { ...day, intensity: 0.75 }))).toBeGreaterThan(sum(noon) * 2);
+   });
+@@ -230,20 +230,20 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
+     expect([missing(near, corners(full.near)), missing(signs, corners(full.signs))]).toEqual([0, 0]);
+     const own = cablesIn(full.bounds);
+     expect(signs.vertexCount).toBe(own.reduce((n, c) => n + lanternSpots(c).length, 0) * 4);
+-    expect(near.vertexCount).toBe(own.length * 6 * 16);
++    expect(near.vertexCount).toBe(own.length * 5 * 16);
+     expect((signs.indices.length + near.indices.length) / 3).toBeLessThan(3000);
+     expect([full.near, full.signs].map((m) => m !== null)).toEqual([today.near, today.signs].map((m) => m !== null));
+   });
+ 
+-  it("hang on cables 5 cm thick in twelve pieces that sag as they are told, six on a phone", () => {
++  it("hang on cables 5 cm thick in twelve pieces that sag as they are told, five on a phone", () => {
+     const [c] = STREET_CABLES;
+     const mid = { x: (c!.a.x + c!.b.x) / 2, z: (c!.a.z + c!.b.z) / 2 };
+     const box = { minX: mid.x - 0.01, maxX: mid.x + 0.01, minZ: mid.z - 0.01, maxZ: mid.z + 0.01 };
+     expect(cablesIn(box)).toEqual([c]);
+-    for (const [lite, pieces] of [[false, 12], [true, 6]] as const) {
++    for (const [lite, pieces] of [[false, 12], [true, 5]] as const) {
        const { near } = planned([], lite, box);
        const line = Array.from({ length: pieces * 16 }, (_, v) => vec(near.positions, v));
 -      expect(near.vertexCount - (lite ? 0 : lanternSpots(c!).length * 52)).toBe(pieces * 16);

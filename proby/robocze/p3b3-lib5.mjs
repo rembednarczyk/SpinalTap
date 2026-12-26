@@ -26,9 +26,10 @@ const placed=[];
 const ok=(c)=>{const n=Math.ceil(c.len/.12);const pts=[];for(let i=0;i<=n;i++)pts.push(pt(c,i/n));
  for(const p of pts){const g=ground(p[0],p[2]);if(p[1]-g<3.5+(c.k!==null?.43:.05)+.03)return 'grunt'}
  c.l=c.k!==null?lanterns(c):[];
- for(const q of placed){for(const l of c.l){for(const m of q.l)if(Math.hypot(...sub(l,m))<.5)return 'lampion';}
-  for(const l of c.l)for(const p of q.pts)if(Math.hypot(...sub(l,p))<.34)return 'kabel';for(const l of q.l)for(const p of pts)if(Math.hypot(...sub(l,p))<.34)return 'kabel';
-  for(let i=4;i<pts.length-4;i++)for(const p of q.pts)if(Math.hypot(...sub(pts[i],p))<.12)return 'styk'}
+ const bb=(q)=>{let a=1e9,b=-1e9;for(const p of q){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0]}return [a,b]};const cb=bb(pts);
+ const cl=(P,Q,r)=>{const r2=r*r;for(const p of P)for(const q of Q){const x=p[0]-q[0];if(x>r||x<-r)continue;const y=p[1]-q[1],z=p[2]-q[2];if(x*x+y*y+z*z<r2)return true}return false};
+ const near=[];for(const q of placed){q.bb??=bb(q.pts);if(q.bb[0]>cb[1]+.6||q.bb[1]<cb[0]-.6)continue;near.push(q);if(cl(c.l,q.l,.5))return 'lampion'}
+ for(const q of near){if(cl(c.l,q.pts,.34)||cl(q.l,pts,.34))return 'kabel';if(cl(pts.slice(4,-4),q.pts,.12))return 'styk'}
  for(let i=0;i<=n;i++){const p=pts[i],da=(p[0]-c.a[0])*c.na[0]+(p[2]-c.a[2])*c.na[1],db=(p[0]-c.b[0])*c.nb[0]+(p[2]-c.b[2])*c.nb[1];if(Math.min(da,db)<.1)continue;const h=hit(p,.1);if(h)return 'k '+h}
  for(const l of c.l)for(const o of [-.1,.1]){const h=hit([l[0],l[1]+o,l[2]],.27);if(h)return 'l '+h}
  c.pts=pts;return null};
@@ -45,4 +46,8 @@ const cov=(cs)=>{const g=new Map();const mark=new Set();for(const c of cs)for(le
 const today=D.today.filter(c=>c.on).map(c=>{const q={a:[c.a.x,c.a.y,c.a.z],b:[c.b.x,c.b.y,c.b.z],sag:c.sag,l:[]};if(c.lanterns){const n=Math.max(3,Math.floor(c.w/1.6));for(let i=1;i<n;i++){const p=pt(q,i/n);q.l.push([p[0],p[1]-.2,p[2]])}}return q});
 const T0=cov(today);console.log('dziś',T0.tot.toFixed(2),'pręty',T0.rods.toFixed(1));
 
-export {seen,cov,T0,A};
+
+const hits=(c)=>{const out=[];const pts=Array.from({length:25},(_,i)=>pt(c,i/24));for(let ri=0;ri<RAYS.length;ri++){const r=RAYS[ri];const sd=q=>r.dx*(q[2]-r.e[2])-r.dz*(q[0]-r.e[0]);const s0=sd(c.a),s1=sd(c.b);let h=false;if(s0*s1<0){const k=s0/(s0-s1),q=pt(c,k),t=((q[0]-r.e[0])*r.dx+(q[2]-r.e[2])*r.dz)/r.l2;if(t>0&&t<1&&Math.abs(r.e[1]+r.dy*t-q[1])<.026)h=true}
+ if(!h)for(const m of c.l){const t=((m[0]-r.e[0])*r.dx+(m[2]-r.e[2])*r.dz)/r.l2;if(t<=0||t>=1)continue;if(Math.abs(r.e[1]+r.dy*t-m[1])<.175&&Math.abs((m[0]-r.e[0])*r.dz-(m[2]-r.e[2])*r.dx)/r.l<.145){h=true;break}}
+ if(h)out.push(ri)}return out};
+export {seen,cov,T0,A,hits,RAYS};
