@@ -123,6 +123,15 @@ describe("a line finer than the brush", () => {
     for (const by of [-0.5, -0.32, 0.5]) for (const way of Object.keys(WAYS) as Way[]) expect(left(by, { quality, way }), `${by} ${way}`).toBeGreaterThan(0.97);
   });
 
+  // A line without soft edges goes up in steps: at 15° from an axis a step keeps three quarters of a dark one, the rest all of it.
+  it("stays at any slant: every way it can lie has a pair of sectors on its two sides", () => {
+    for (const quality of ["high", "medium"] as const) for (const by of [-0.5, 0.5]) for (let turn = 0; turn < 180; turn += 15) {
+      const [c, s] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+      const own = wall * (1 + by);
+      expect(kept(own, (x, y) => (Math.abs(x * s - y * c) <= 0.5 ? [own, own, own, 1] : [wall, wall, wall, 1]), quality), `${quality} ${by} ${turn}°`).toBeGreaterThan(0.7);
+    }
+  });
+
   it("is one from a share of the light on, seen from both sides", () => {
     // Under the first number the brush takes it, over the second it leaves it, and between them some of it.
     expect(left(-0.1)).toBeLessThan(0.5);
