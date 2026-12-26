@@ -1,2 +1,0 @@
-import { defineConfig } from "vitest/config";
-export default defineConfig({ root: import.meta.dirname, test: { include: ["f4rec.run.ts"], setupFiles: ["../../../osm-import/src/tiles-install.ts"], maxWorkers: 1 } });
