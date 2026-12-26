@@ -55,13 +55,13 @@ Najwięcej z ośmiu chwil startu, lewa / prawa, mm. Ręka omija nogę albo ubran
 | chód, inni | 8 do 20 | 15 do 31 | 0 | 0 |
 | krok w lewo | 7 do 20 | 8 do 46 | do 35 | 0 |
 | krok w prawo | 7 do 20 | 8 do 47 | do 36 | 0 |
-| ranny idzie | 15 do 41 | 25 do 55 | do 77 | Hana 25, Tetsu 8, reszta do 3 |
+| ranny idzie | 15 do 41 | 24 do 53 | do 77 | Hana 15, Tetsu 5, reszta do 1 |
 | torba w chodzie, lewa | 12 do 20 | 25 do 40 | do 42 | 0 |
 | torba w chodzie, prawa | 24 do 40 | 13 do 19 | | |
 | skrzynka odłożona, prawa | 31 do 50 | 29 do 79 | 0 | Hana 22, Kaito 7, Tetsu 4 |
 | skrzynka odłożona, lewa | 82 do 124 | 70 do 95 | | |
-| wstawanie z siadu | 37 do 98 | 61 do 109 | Hana 61 | 3 |
-| siadanie | 50 do 109 | 62 do 110 | 0 | Hana 16 |
+| wstawanie z siadu | 37 do 98 | 60 do 104 | Hana 61 | 3 |
+| siadanie | 50 do 109 | 62 do 108 | 0 | Hana 17 |
 | obrót, Hana | 31 do 48 | 44 do 72 | 53 | 28 |
 | tablet, Kurosawa i Hana prawa | 11 do 12 | 24 do 26 | 0 | 0 |
 
@@ -70,7 +70,7 @@ Zatrzymanie, telefon do chodu, odłożenie torby i wybicie mają skoki mniejsze 
 Inne odstępstwa:
 - Ranny w miejscu: prawe przedramię Kurosawy 25 do 30 mm w przodzie własnej bluzy w najgłębszym skłonie, prawe przedramię Hany 39 mm w spódnicy przez jedną klatkę trzeciego klipu, dłoń Ume przy kolanie do 18 mm przez jedną klatkę (main 31 mm przez 11 klatek).
 - Wstawanie: dłoń Hany w sztywnej spódnicy do 32 mm przez trzy klatki, zależnie od chwili (main 72 mm przez sześć); przedramię Kurosawy 22 mm (main 51).
-- Siadanie: przedramię Hany 33 mm (main 54).
+- Siadanie: przedramię Hany 26 mm (main 54).
 - Najdalsze miejsce kroku: cel 60 mm, Tetsu i Kaito mają 62 do 67, Kurosawa 68.
 - Ramię w staniu: cel ok. 10°. Lewe jest szersze (do 26° u Hany), bo odstawiona lewa noga klipu wypycha spódnicę albo bluzę.
 
