@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Vector3 } from "../src/babylon";
+import { Quaternion, Vector3 } from "../src/babylon";
 import { SheetLegs } from "../src/renderer/sheet-legs";
 import { SHEET, type SheetFigure, sheetFigure, stride } from "./sheet-figure";
 
@@ -84,5 +84,20 @@ describe("a sheet on chains", () => {
     expect(near(Math.PI / 2)).toEqual([0.06, 0.07]);
     // Drawn up to the chest it gets no thinner.
     expect(near(2)).toEqual([0.06, 0.07]);
+  });
+
+  it("does not stay beside the thighs in a turn on the spot (G-2107)", () => {
+    const f = sheetFigure();
+    f.pose(0.35, -0.35);
+    go(f, 60);
+    const stood = f.points();
+    let most = 0;
+    go(f, 30, (i) => {
+      f.points().forEach((p, k) => (most = Math.max(most, Math.abs(p.x - stood[k]!.x))));
+      f.root.rotationQuaternion = Quaternion.RotationAxis(Vector3.Up(), (Math.PI * i) / 30).multiply(new Quaternion(0, 1, 0, 0));
+    });
+    // Its edge went 44 mm to the side in half a turn and showed the trousers beside it; nailed to its place it would not move.
+    expect(most).toBeLessThan(0.015);
+    expect(most).toBeGreaterThan(0.005);
   });
 });
