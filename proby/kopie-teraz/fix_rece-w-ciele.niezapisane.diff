@@ -68,7 +68,7 @@ index 3e5e22180..0274b3b85 100644
      const rests = shown.rests[side] * shown.free[side];
      const hung = hangArm(s, shown, shown.free[side] - rests, speed, dt);
 diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
-index 763a6f755..73d4f43d3 100644
+index 763a6f755..10cb26421 100644
 --- a/packages/engine/src/renderer/arm-room.ts
 +++ b/packages/engine/src/renderer/arm-room.ts
 @@ -44,8 +44,30 @@ export const easeJog = (rig: object, to: number, step: number): number => {
@@ -90,7 +90,7 @@ index 763a6f755..73d4f43d3 100644
 + * already, and goes back a little more the more of a jog it is. With a jogger's arm on top the elbow stood out behind,
 + * level with the shoulder, on every step (G-2104). A short, soft swing: the skirt comes up round the hand.
 + */
-+const limpArm = (swing: number, jog: number): PacedArm => ({ armX: (jog - 0.3) * 0.18 - swing * 0.15, turn: 0, elbowX: -0.45 });
++const limpArm = (swing: number, jog: number): PacedArm => ({ armX: (jog - 0.5) * 0.28 - swing * 0.15, turn: 0, elbowX: -0.45 });
 +/** Limping, the arm is there this much sooner than a jogger's would be: at a gravely hurt figure's 2.45 m/s wholly. */
 +const LIMPS_SOONER = 2.4;
 +/** How far the arms of a figure so much of a jogger (0..1) would be a limping one's. */

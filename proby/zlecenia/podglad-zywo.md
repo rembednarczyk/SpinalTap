@@ -8,3 +8,6 @@ Z katalogu SWOJEGO worktree, także przed commitem:
 - Kadry: nazwy z kadry.json albo plik listy jak w pnpm zdjecia (własne kamery). Po próbach w jednym miejscu trzymaj te same parametry i rozmiar: ich zmiana to nowy start.
 - Do szukania liczb, nie do dowodu. Komplet do oceny i pary przed/po: S/zdjecia-ci.md.
 - Na maszynie jedna otwarta gra naraz (4,6 GB). Po skończonym etapie: to samo polecenie z samym `--stop`.
+
+## Ruch: pasek z areny (od 26.12, #2108)
+`pnpm podglad --arena stop chod cios --out <katalog>` daje po jednym pasku klatek na sytuację, z boku i z przodu (start ok. 30 s, następna sytuacja ok. 15 s). Nowa sytuacja to wpis danych w `packages/app/src/arena/situations.ts`. Powtarzają się kroki symulacji; oczy mrugają inaczej, więc pasków nie porównuj różnicą pikseli. Opis: docs/agenci-kroki/zdjecia.md, ADR-0144.

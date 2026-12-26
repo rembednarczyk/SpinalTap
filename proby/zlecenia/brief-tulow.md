@@ -11,3 +11,11 @@ Klipy (S/tulow-klipy.mjs), stopnie: chód K pochylenie -5..-3, barki wobec biode
 5. Sprint: klip do 4 m/s, dalej pochylenie rośnie; bez skoku przy przejściach (tułów i nadgarstek na klatkę).
 ## Odbiór
 Najpierw FILM dziś | po (Seki, Mei, Tetsu; chód 1,4, bieg 3,5, sprint 5,5, ruszanie i zatrzymanie; przód, bok, tył) dla użytkownika, testy i mutacje raz po jego zgodzie. Koszt pozowania na postać dla 46 osób. Dopisek do ADR-0090 (nowy ADR albo 0132/0142 według architekta), bo zmienia jego punkt 4.
+
+## Dopisek 26.12, 21:50 (ma pierwszeństwo)
+- Baza: origin/main po scaleniu paczki rąk (sprawdź `git log origin/main | grep G-2104`). Worktree /home/user/SpinalTap/.claude/worktrees/tulow, gałąź feat/tulow-z-klipow. Film S/tulow/film{N}.mp4 (do 60 s, do 15 MB) i S/tulow/ark{N}.png, przyrządy do rąk z S/oc-rece4 i S/rece-film.
+- Pasek z areny `pnpm podglad --arena stop chod` (S/podglad-zywo.md) do szybkich prób; arena nie mrozi oczu, więc bez różnic pikseli.
+- Prędkość rozstrzyga: nogi biegną od 2 do 4 m/s, więc tułów i ręce przechodzą w tym samym oknie, a dzisiejszy próg 5 m/s znika.
+- Paczka rąk dała trucht przy 3,5 m/s (dłoń przy pasie, odstęp 15-26 mm) i użytkownik go przyjął na filmie. Ręce z klipu mają wyglądać co najmniej tak samo dobrze: gdy klip odsuwa dłoń od ciała albo wprowadza ją w ciało, zostaje pozycja z paczki rąk, a z klipu bierzesz rytm.
+- Ranni: skłon z klipu utykania zostaje jak dziś (G-1594); sprawdź, że tułów z klipu nie dodaje się do niego drugi raz (błąd tej klasy wyszedł w paczce rąk).
+- Etap kończy się filmem i oceną; testy, mutacje i bramki dopiero po zgodzie użytkownika.
