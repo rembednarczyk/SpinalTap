@@ -2171,8 +2171,18 @@
   {
    "nazwa": "pociągnięcia na słońcu",
    "plik": "packages/engine/src/npr/toon-shader.ts",
-   "tekst": "  brushEdge = 0.0;\n",
+   "tekst": "  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);\n",
    "zamiana": "",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-paint.test.ts"
+   ]
+  },
+  {
+   "nazwa": "księżyc bez pociągnięć",
+   "plik": "packages/engine/src/npr/toon-shader.ts",
+   "tekst": "  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);\n",
+   "zamiana": "  brushEdge = 0.0;\n",
    "oczekiwanie": "pada",
    "testy": [
     "packages/engine/test/wall-paint.test.ts"

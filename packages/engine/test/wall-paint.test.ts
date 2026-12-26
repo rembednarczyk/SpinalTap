@@ -144,12 +144,14 @@ describe("the light on a painted wall", () => {
     expect(lit(1, [])).toBe(lit(0, []));
   });
 
-  it("is even where it is the sun's or the moon's, which has no edge on a flat wall", () => {
-    // Its second band begins at 0.42 .. 0.47 of the light: right there a stroke would tip it over.
-    const lit = (strokes: number) => toonPixel({ defines: ["FACADE", PAINTED], pattern: () => [0.5, strokes], with: { vUV: [0.1, 6], vUV2: META, sunColor: [1, 1, 1], sunDir: [0.893, 0, 0.45] } });
-    expect(lit(1)).toEqual(lit(0));
-    const half = (z: number) => toonPixel({ defines: ["FACADE", PAINTED], with: { vUV: [0.1, 6], vUV2: META, sunColor: [1, 1, 1], sunDir: [Math.sqrt(1 - z * z), 0, z] } })[0] as number;
-    expect([half(0.4) < half(0.45), half(0.45) < half(0.5)]).toEqual([true, true]);
+  it("has strokes in the moon's as in the vision, and is even in the sun's, where they would lie all over the wall", () => {
+    // Its second band begins at 0.42 .. 0.47 of the light: right there a stroke tips it over.
+    const lit = (strokes: number, selfLit: number) => toonPixel({ defines: ["FACADE", PAINTED], pattern: () => [0.5, strokes], with: { vUV: [0.1, 6], vUV2: META, selfLit, sunColor: [1, 1, 1], sunDir: [0.893, 0, 0.45] } })[0] as number;
+    expect(lit(1, 1)).toBeGreaterThan(lit(0, 1) * 1.2);
+    expect(lit(1, 0.5)).toBe(lit(0, 0.5));
+    // By day the lamps keep theirs.
+    const lamp = (strokes: number) => toonPixel({ defines: ["FACADE", PAINTED], pattern: () => [0.5, strokes], with: { vUV: [0.1, 6], vUV2: META, selfLit: 0.5, sunDir: [0, 0, -1], pointPos: [[0, 1, 5, 10]], pointColor: [[1, 1, 1, 1]], pointClip: [[-99, -99, 99, 99]], pointClipY: [[-99, 99]], pointCount: 1 } })[0] as number;
+    expect(lamp(1)).toBeGreaterThan(lamp(0) * 1.1);
   });
 
   it("falls off up it in steps, whose edges the strokes make ragged", () => {

@@ -312,9 +312,9 @@ ${DUSK_KEPT_GLSL}#ifdef FACADE
 #endif
 
 #if defined(PAINTED) && defined(FACADE)
-  // The sun and the moon light a wall evenly: there is no edge for the strokes to move, they would lie all over it.
+  // The sun lights a wall evenly: the strokes have no edge to move and would lie all over it. The vision's night has them.
   float strokes = brushEdge;
-  brushEdge = 0.0;
+  brushEdge *= clamp(selfLit * 2.0 - 1.0, 0.0, 1.0);
 #endif
   float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();
 #if defined(PAINTED) && defined(FACADE)
