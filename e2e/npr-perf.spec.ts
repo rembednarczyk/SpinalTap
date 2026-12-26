@@ -260,26 +260,37 @@ test.describe("the market on Plac Litewski by day, one game", () => {
 /**
  * The superstructures of 2077 and the fronts under them (ADR-0143, P3a and P3b, `?look=elewacje`) at 22:00 in clear weather,
  * from a fixed camera on the deptak up at Neon Koi's aqueduct and Hotel Vanilla's capsules. A frozen game of its own, not the
- * reference still: that one puts its own camera back as its screen changes.
+ * reference still: that one puts its own camera back as its screen changes. The game starts before the test, as for the
+ * scenes above: on CI the title and the new game took 52-63 s of the 90, and the shot did not fit in the rest (#2094).
  */
-test("the superstructures of 2077 over Neon Koi match the approved snapshot", async ({ page }) => {
-  await startTpp(page, "/?seed=3&models=off&look=elewacje&weather=clear");
-  const shot = await page.evaluate(async () => {
-    const s = window.__seki!;
-    const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-    s.simClock!(true);
-    // She stands aside, out of the camera's way.
-    s.teleport(331.5, -72, 0);
-    s.jump({ clock: { seconds: 22 * 3600 } });
-    s.step(1);
-    s.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });
-    const from = s.frames!();
-    while (!(s.frames!() > from && s.citySettled())) await frame();
-    return { png: s.capture!(), camera: s.camera!() };
+test.describe("the superstructures of 2077, one game", () => {
+  let page: Page;
+  test.beforeAll(async ({ browser }, info) => {
+    page = await browser.newPage({ baseURL: info.project.use.baseURL, viewport: info.project.use.viewport ?? null });
+    await startTpp(page, "/?seed=3&models=off&look=elewacje&weather=clear");
   });
-  expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
-  expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
-  expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  test.afterAll(async () => {
+    await page?.close();
+  });
+
+  test("the superstructures of 2077 over Neon Koi match the approved snapshot", async () => {
+    const shot = await page.evaluate(async () => {
+      const s = window.__seki!;
+      const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+      s.simClock!(true);
+      // She stands aside, out of the camera's way.
+      s.teleport(331.5, -72, 0);
+      s.jump({ clock: { seconds: 22 * 3600 } });
+      s.step(1);
+      s.view({ x: 330, y: 0.9, z: -74 }, { x: 312, y: 17.8, z: -97 });
+      const from = s.frames!();
+      while (!(s.frames!() > from && s.citySettled())) await frame();
+      return { png: s.capture!(), camera: s.camera!() };
+    });
+    expect(shot.camera.x, "the camera stands where it was put").toBeCloseTo(330, 1);
+    expect(shot.camera.pitch, "and looks up at the roofs").toBeLessThan(-0.3);
+    expect(Buffer.from(shot.png.slice(shot.png.indexOf(",") + 1), "base64")).toMatchSnapshot("nadbudowy-2077.png", { maxDiffPixelRatio: 0.02, threshold: 0.2 });
+  });
 });
 
 /**

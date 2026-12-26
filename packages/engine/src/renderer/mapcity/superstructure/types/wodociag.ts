@@ -1,6 +1,6 @@
-import { COLD, DARK, LAMP_WARM, type SuperColors, darker } from "../colors";
-import { type Pt, type SuperFrame } from "../frame";
-import { type UnderLamp, bloomStrip, rim, rimSide, underLamp, upright } from "../glow";
+import { COLD, CREAM, DARK, HONEY, LAMP_WARM, type SuperColors, darker } from "../colors";
+import { type Pt, type Rgb, type SuperFrame } from "../frame";
+import { type UnderLamp, bloomStrip, litPane, rim, rounded, rimSide, underLamp, upright } from "../glow";
 import { bracket, chilled, deck, footing, girder, mast, post, railing, ties } from "../parts";
 import { type SuperKind, type SuperSize } from "./kind";
 
@@ -19,6 +19,9 @@ export interface WodociagSize extends SuperSize {
 const REACH = 0.93;
 const TALL = 7.4;
 const WIDE = 2.45;
+/** A hoop on a tank every so many metres, and the light between them. */
+const HOOPS = 1.75;
+const PORTHOLE = "porthole";
 /** The sky's line stands so far off a tank: the inside of a shell round it, seen past its outline alone. */
 const HALO = 0.05;
 
@@ -89,8 +92,10 @@ const lamps = (fr: SuperFrame, { places, w, e, v, u0, u1, depth }: Plan): void =
   if (mid > 0) one(places[mid - 1]!, 0.4);
   for (const s of SIDES) {
     const [x, y] = [at + s * (e - 0.16), at + s * (e - 0.17)];
-    bloomStrip(fr, [x, v - 0.5, REACH - 1.4], [x, v - 0.5, w + e], [x, v - 1.7, w + e + 0.1], [x, v - 1.1, REACH - 1.5], LAMP_WARM, 0.55);
-    bloomStrip(fr, [y, v - 0.5, w + e + 0.1], [y, v - 0.5, w + e - 0.15], [y, 0.3, w + e - 0.15], [y, 0.3, w + e + 0.1], LAMP_WARM, 0.4);
+    // The cheeks that look at the lamp: on the right leg to the left, on the left one to the right.
+    const cheek = (a: Pt, b: Pt, c: Pt, d: Pt, strength: number): void => (s > 0 ? bloomStrip(fr, a, b, c, d, LAMP_WARM, strength) : bloomStrip(fr, b, a, d, c, LAMP_WARM, strength));
+    cheek([x, v - 0.5, REACH - 1.4], [x, v - 0.5, w + e], [x, v - 1.7, w + e + 0.1], [x, v - 1.1, REACH - 1.5], 0.55);
+    cheek([y, v - 0.5, w + e + 0.1], [y, v - 0.5, w + e - 0.15], [y, 0.3, w + e - 0.15], [y, 0.3, w + e + 0.1], 0.4);
   }
 };
 
@@ -111,10 +116,24 @@ const tankOn = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
   }
   fr.tube(c, w, rise - 0.3, rise - 0.02, 0.45, 0.45, 8, m.steel, { cap: true });
   fr.part("hoop");
-  for (const t of [0.14, 0.46, 0.8]) fr.tube(c, w, v + (shoulder - v) * t, v + (shoulder - v) * t + 0.22, r + 0.09, r + 0.09, n, m.steel);
+  const hoops = Math.max(2, Math.round((shoulder - v) / HOOPS));
+  const apart = (shoulder - v) / hoops;
+  for (let k = 0; k < hoops; k++) fr.tube(c, w, v + apart * (k + 0.5) - 0.11, v + apart * (k + 0.5) + 0.11, r + 0.09, r + 0.09, n, m.steel);
+  // The keepers' portholes, on two staves by the gauge, between the hoops.
+  const [low, high] = [v + apart, v + apart * Math.max(1, hoops - 2)];
+  porthole(fr, p, c, i % 2 ? 12 : 9, low, i % 2 ? CREAM : HONEY);
+  porthole(fr, p, c, i % 2 ? 9 : 12, high, i % 2 ? HONEY : CREAM);
   fr.part("gauge").box(c - 0.18, c + 0.18, v + 0.5, shoulder - 0.35, w + r - 0.05, w + r + 0.14, DARK, "flr");
   fr.quad(...upright(c - 0.09, c + 0.09, v + 0.65, top, w + r + 0.17), m.accent, { glow: i === 0 ? 0.7 : 0.16 });
   halo(fr, p, c, n);
+};
+
+/** A lit porthole in the tank's stave `k`, its middle at `y`. */
+const porthole = (fr: SuperFrame, { r, w }: Plan, c: number, k: number, y: number, color: Rgb): void => {
+  const a = ((k + 0.5) / CUTS.full) * Math.PI * 2;
+  const q = r * Math.cos(Math.PI / CUTS.full) + 0.03;
+  const u = c + Math.cos(a) * q;
+  litPane(fr, PORTHOLE, rounded((x, h) => [u - Math.sin(a) * x, h, w - Math.sin(a) * q - Math.cos(a) * x], 0.4, y, 0.4, 10), { color, strength: 0.85 }, { shape: "round", room: "works", between: [u - 1.6, u + 1.6], floor: y - 1.3, seed: k, bars: 1 });
 };
 
 /** The back of a shell a little wider than the tank: it shows past the tank's outline alone, wherever it is seen from. */
@@ -142,7 +161,7 @@ const full = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
 export const wodociag: SuperKind<WodociagSize> = {
   type: "wodociag",
   heart: () => null,
-  lesser: [],
+  lesser: [PORTHOLE],
   draw: (fr, m, o) => {
     const p = planOf(fr.length, o);
     const { u0, u1, r, w, v } = p;

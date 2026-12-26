@@ -17,6 +17,8 @@ export interface AirPrism {
   readonly bottom: number;
   readonly top: number;
   readonly pad: number;
+  /** The low patrols fly over it rather than turn back: a row of the full look's curtains down the deptak (ADR-0143 P3b-2). */
+  readonly leap?: true;
 }
 
 /** An upright post: a circle (m) between a foot and a top. */
@@ -72,6 +74,8 @@ export function* patrolAirSteps(prisms: readonly AirPrism[], posts: readonly Air
 export class PatrolAir {
   private readonly prismIndex: BinIndex;
   private readonly postIndex: BinIndex;
+  /** Is there anything here to fly over? */
+  readonly leaps: boolean;
 
   /** `bins`: those made in steps (`patrolAirSteps`), else made now. */
   constructor(
@@ -82,6 +86,7 @@ export class PatrolAir {
     const made = bins ?? drain(binSteps(prisms, posts));
     this.prismIndex = made.prisms;
     this.postIndex = made.posts;
+    this.leaps = prisms.some((p) => p.leap);
   }
 
   /** The highest top of what stands within `r` of (x, z), -Infinity for nothing. */
@@ -90,6 +95,16 @@ export class PatrolAir {
     for (const i of this.prismIndex.within(around(p, r))) {
       const s = this.prisms[i] as AirPrism;
       if (s.top > top && toRing(p, s.ring) <= r) top = s.top;
+    }
+    return top;
+  }
+
+  /** The highest top of what a patrol flies over within `r` of (x, z), -Infinity for nothing. */
+  leapTop(p: P2, r: number): number {
+    let top = -Infinity;
+    for (const i of this.prismIndex.within(around(p, r))) {
+      const s = this.prisms[i] as AirPrism;
+      if (s.leap && s.top > top && toRing(p, s.ring) < r + s.pad) top = s.top;
     }
     return top;
   }

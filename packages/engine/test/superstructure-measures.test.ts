@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { type SuperType, rgb, superColors } from "../src/renderer/mapcity/superstructure/colors";
-import { lamplit } from "../src/renderer/mapcity/superstructure/glow";
 import type { SuperFrame } from "../src/renderer/mapcity/superstructure/frame";
 import { akwedukt } from "../src/renderer/mapcity/superstructure/types/akwedukt";
 import { wodociag } from "../src/renderer/mapcity/superstructure/types/wodociag";
@@ -18,28 +17,28 @@ type Measure = readonly [part: string, triangles: number, u0: number, u1: number
 const MEASURES: Readonly<Record<string, readonly Measure[]>> = {
   "w67499280 nawis": [
     ["footing", 6, 3.92, 15.09, 0, 1, -12.6, -3], ["wall", 48, 0.5, 18.52, 1, 11.6, -12.6, 0.88], ["strut", 32, 0.53, 18.48, -0.11, 9.04, -3.99, 0.91], ["side strut", 48, 0.66, 18.35, -0.06, 8.99, -11.76, -4.44],
-    ["stairwell", 6, 12.67, 13.27, 1.5, 8.3, -2.96, -0.37], ["top floor", 16, 0.47, 18.55, 9.41, 11.15, -12, 0.91], ["ad board", 12, 6.71, 12.31, 5.73, 8.63, 0.12, 0.28],
+    ["stairwell", 6, 12.67, 13.27, 1.5, 8.3, -2.88, -0.29], ["top floor", 16, 0.47, 18.55, 9.41, 11.15, -12, 0.91], ["ad board", 12, 6.71, 12.31, 5.73, 8.63, 0.12, 0.28],
   ],
-  "w67499274 golebnik": [["leg", 32, 1.22, 6.04, -0.06, 1.61, -6.31, -1.49], ["deck", 10, 1.26, 6, 1.55, 1.75, -6.27, -1.53], ["wall", 8, 1.88, 5.38, 1.75, 4.2, -5.65, -2.15], ["roof", 8, 1.48, 5.78, 4.2, 4.9, -6.05, -1.75], ["lantern", 12, 3.16, 4.1, 4.98, 5.7, -4.3, -3.43], ["ladder", 28, 0.68, 1.14, 0, 2.65, -4.5, -4.45]],
+  "w67499274 golebnik": [["leg", 32, 1.22, 6.04, -0.06, 1.61, -6.31, -1.49], ["deck", 10, 1.26, 6, 1.55, 1.75, -6.27, -1.53], ["wall", 36, 1.78, 5.48, 1.75, 4.2, -5.65, -2.05], ["roof", 8, 1.48, 5.78, 4.2, 4.9, -6.05, -1.75], ["lantern", 12, 3.16, 4.1, 4.98, 5.7, -4.3, -3.43], ["ladder", 28, 0.68, 1.14, 0, 2.65, -4.5, -4.45]],
   "w67499276 warsztat": [["post", 96, 0.55, 7.06, 0, 0.4, -8.32, -1.43], ["wall", 10, 0.55, 7.06, 0.65, 3.3, -8.5, -1.4], ["hall", 6, 0.69, 6.92, 1, 3, -1.36, -1.36], ["saw roof", 18, 0.5, 7.11, 3.3, 5.25, -8.5, -1.15], ["crane", 8, 6.68, 6.92, 2.95, 3.25, -7.5, 0.9]],
   "w67499277 arkada": [
     ["post", 72, 1.43, 7.87, 0, 0.75, -7.52, -1.28], ["deck", 20, 1.2, 8.1, 0.75, 3.91, -7.7, -0.2], ["deck", 20, 1.55, 7.75, 3.71, 3.91, -7.7, -0.5, 1.5], ["wall", 10, 1.55, 7.75, 0.95, 3.75, -7.7, -1.25],
-    ["pipes", 44, 6.7, 7.45, 0.05, 1.25, -1.2, -0.75], ["conservatory", 104, 1.62, 7.68, 3.98, 8.75, -6.63, -1.12], ["gable glass", 16, 1.62, 7.68, 4.06, 8.31, -6.22, -1.53], ["shell", 30, 1.65, 7.65, 3.91, 8.73, -6.6, -1.15],
+    ["pipes", 44, 6.7, 7.45, 0.05, 1.25, -1.2, -0.75], ["conservatory", 106, 1.62, 7.68, 3.98, 8.68, -6.46, -1.12], ["shell", 46, 1.65, 7.65, 3.91, 8.66, -6.6, -1.15],
   ],
   "w67499278 jarzmo": [
     ["yoke post", 32, 0.27, 10.45, 0, 17.98, -10.25, -1], ["yoke girder", 40, 0.41, 10.31, 15.56, 17.98, -10.25, 0.93], ["rod", 80, 1.34, 9.38, 3.95, 15.8, -9.32, 0.52], ["wall", 48, 1.57, 9.15, 4.13, 14.85, -9.75, 0.8],
-    ["louvres", 30, 1.57, 6.82, 10.1, 11.85, 0.83, 0.85], ["lamp hood", 14, 3.44, 3.94, 3.54, 3.88, -0.75, -0.25], ["lamp", 8, 3.52, 3.86, 3.44, 3.54, -0.67, -0.33],
+    ["louvres", 30, 1.57, 6.82, 10.1, 11.85, 0.83, 0.85], ["lamp hood", 6, 2.99, 4.39, 3.99, 4.13, -0.66, -0.34], ["lamp", 8, 3.06, 4.32, 3.93, 3.99, -0.61, -0.39],
   ],
   "w66330644 akwedukt": [
-    ["pier", 64, 1.72, 19.58, 0, 7.2, -11, -3], ["arch", 144, 2.72, 18.58, 4.42, 7.2, -11, -3], ["council hall", 32, 2.77, 18.53, 0.35, 6.85, -4.56, -4.56], ["wall", 18, 1.72, 19.58, 7.2, 15.75, -11, -3], ["blind arch", 14, 1.69, 19.61, 8.2, 12.9, -8.45, -5.55],
+    ["pier", 64, 1.72, 19.58, 0, 7.2, -11, -3], ["arch", 144, 2.72, 18.58, 4.42, 7.2, -11, -3], ["council hall", 30, 2.72, 18.58, 0.35, 6.9, -4.56, -4.56], ["wall", 18, 1.72, 19.58, 7.2, 15.75, -11, -3], ["blind arch", 14, 1.69, 19.61, 8.2, 12.9, -8.45, -5.55],
     ["council lantern", 32, 8.1, 13.2, 8.05, 13.15, -3, 0.83], ["saddle", 16, 9.2, 12.1, 7.92, 8.34, -3, 0.68],
   ],
   "w66330638 kapsuly": [
     ["footing", 6, 0.2, 8.55, 0, 0.8, -34, -1.25], ["shelf", 40, 0.15, 8.6, 0.64, 8.8, -34, -0.83], ["shelf", 40, 2.98, 8.6, 8.64, 8.8, -3.1, -0.83, 8.5], ["frame", 16, 0.15, 2.98, 8.64, 8.8, -3.08, -0.83],
-    ["girder", 16, 0.66, 2.53, 3.11, 3.33, -1.85, 0.3], ["capsule", 374, 0.34, 8.41, 0.85, 8.51, -16.43, 0.42], ["capsules", 32, 0.48, 8.27, 1.09, 8.27, -0.9, 0.45],
+    ["girder", 16, 0.66, 2.53, 3.11, 3.33, -1.85, 0.3], ["capsule", 374, 0.34, 8.41, 0.85, 8.51, -16.43, 0.42], ["capsules", 30, 0.46, 8.29, 3.79, 8.24, -0.9, 0.45],
   ],
   "w67498760 wodociag": [["post", 96, 1.38, 16.47, 0, 2.7, -4.85, -1.13], ["deck", 12, 0.45, 17.4, 2.92, 3.1, -5.73, 0.93], ["great tank", 156, 0.7, 11.46, 3.1, 11.98, -5.47, -0.52]],
-  "r1156579 arkada": [["post", 96, 1.42, 10.9, 0, 0.75, -8.82, -1.28], ["deck", 10, 1.19, 11.13, 0.75, 0.95, -9, -0.6], ["wall", 10, 1.54, 10.78, 0.95, 3.95, -9, -1.25], ["gallery", 10, 1.68, 9.1, 1.07, 3.59, -1.22, -1.22]],
+  "r1156579 arkada": [["post", 96, 1.42, 10.9, 0, 0.75, -8.82, -1.28], ["deck", 10, 1.19, 11.13, 0.75, 0.95, -9, -0.6], ["wall", 10, 1.54, 10.78, 0.95, 3.95, -9, -1.25], ["gallery", 30, 1.68, 9.1, 1.07, 3.42, -1.22, -1.22]],
 };
 
 describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
@@ -64,6 +63,13 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     const at = groups.map((g) => (g[0]! + g.at(-1)!) / 2);
     expect(at).toHaveLength(4);
     expect((at[2]! - at[1]!) / (at[3]! - at[0]!)).toBeCloseTo(0.42, 2);
+  });
+
+  it("sill the overhang's windows six centimetres out of their wall, as far as the street allows", () => {
+    const h = built(houses().find(({ d }) => d.type === "nawis")!, "full");
+    const [wall, sill] = [extent(h, "wall")[5]!, extent(h, "sill")[5]!];
+    expect(sill - wall).toBeCloseTo(0.06, 6);
+    expect(sill).toBeLessThanOrEqual(0.95);
   });
 
   it("let a tank grow no higher than 7.4 m, on legs as high as it takes, and no wider than 4.9", () => {
@@ -110,10 +116,12 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
       return (a[0] > 4.65 ? s > 0 && area > 0 : s < 0 && area < 0) ? sum + Math.abs(area) : sum;
     }, 0);
     for (const s of [-1, 1]) {
-      // A front of 5.45 m, upright panes of 2.1 and a vault over them; its own ridge box adds nothing.
-      expect(turned("shell", s)).toBeGreaterThan(5.45 * 2.1 + 6);
-      expect(turned("gable glass", s)).toBeGreaterThan(7);
-      expect(turned("conservatory", s)).toBeGreaterThan(4);
+      // A front of 5.45 m, upright panes of 1.7 and a vault over them; its own ridge box adds nothing.
+      expect(turned("shell", s)).toBeGreaterThan(5.45 * 1.7 + 8);
+      // The fan and all three fields under it are lit, no hole among them, and what is left round them is a thin frame: a sixth of the whole gable.
+      expect(turned("dark pane", s)).toBe(0);
+      expect(turned("conservatory", s) / turned("shell", s)).toBeGreaterThan(0.83);
+      expect(turned("conservatory", s) / turned("shell", s)).toBeLessThan(0.93);
     }
   });
 
@@ -129,17 +137,26 @@ describe("the measures of the superstructures of 2077 (ADR-0143, P3b)", () => {
     expect(crown - foot(25.6)).toBeCloseTo(2.95, 2);
   });
 
-  it("shade a heart's pane down to its floor, never past 0.35 of the way back up to its lamp", () => {
-    const pane = lamplit([1, 1, 1], 0, 2, 0.4);
-    expect(pane([0, 2, 0])).toEqual([1, 1, 1]);
-    // A white lamp by the floor: 0.4 + 0.35 of the 0.6 it lacks, less the red of the floor.
-    expect(pane([0, 0, 0])[0]).toBeCloseTo(0.61 * (0.7 + 0.3 * rgb("#a8401c")[0]), 3);
-    expect(pane([0, 1, 0])[0]).toBeCloseTo((1 + pane([0, 0, 0])[0]) / 2, 3);
+  it("take their walls' colours from the sketch of the look, and a seventh of them from the house's own plaster by half its light", () => {
+    const [r] = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").skin;
+    expect(r).toBeCloseTo(0.5 * 0.15 + rgb("#6a3a4c")[0] * 0.85, 3);
+    // Rust is painted nearer to its own grey, by 1.3 in 1.7: the night pulls every wall from its grey by 1.7, and the tanks were louder than anything on the roofs.
+    const card = rgb("#7a4436");
+    const grey = 0.3 * card[0] + 0.59 * card[1] + 0.11 * card[2];
+    for (const type of ["warsztat", "wodociag"] as const) superColors(type, "#000000", "#ff3d8b", "#ffcf90").skin.forEach((x, k) => expect(x, type).toBeCloseTo(0.85 * (grey + ((card[k]! - grey) * 1.3) / 1.7), 3));
+    // The steel: the sketch's grey blue, a fifth of it the plaster's.
+    const steel = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").steel;
+    rgb("#5f687e").forEach((x, k) => expect(steel[k]!).toBeCloseTo(0.8 * x + 0.2 * 0.35, 3));
+    // No two neighbours of a row alike.
+    const row = (ids: readonly string[]) => ids.map((id) => houses().find(({ d }) => d.id === id)!.d.type).map((t) => superColors(t, "#000000", "#ffffff", "#ffffff").skin.map((x) => x.toFixed(3)).join());
+    for (const ids of [["w67499280", "w67499274", "w67499276", "w67499277", "w67499278"], ["w66330644", "w66330638", "w67498760", "r1156579"]]) row(ids).forEach((c, i, all) => expect(c, ids[i]).not.toBe(all[i + 1]));
   });
 
-  it("keep half of their plaster's light in the walls", () => {
-    // A white plaster under the type's tone, whose weight is in the sketch's table.
-    const [r] = superColors("akwedukt", "#ffffff", "#ff3d8b", "#ffcf90").skin;
-    expect(r).toBeCloseTo(0.5 * 0.75 + rgb("#7a5a34")[0] * 0.25, 3);
+  it("set gilded points along the conservatory's ridge, one over each of its ribs", () => {
+    const h = built(houses().find(({ d }) => d.id === "w67499277")!, "full");
+    expect(h.ledger.count.get("finial")).toBe(7 * 4);
+    const [, , v0, v1] = extent(h, "finial");
+    expect(v1! - v0!).toBeCloseTo(0.62, 2);
+    expect(Math.abs(v0! - extent(h, "ridge")[3]!)).toBeLessThan(1e-6);
   });
 });

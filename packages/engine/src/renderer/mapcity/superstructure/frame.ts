@@ -1,8 +1,9 @@
+import { SUPER_MARK } from "../../../npr/toon-panes";
 import { DRESS_FLAG, type MeshSink, type Rgba, type Vec } from "../../mesh-sink";
 import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
 import { WINDOW_STYLE } from "../facade-style";
 import { isFront } from "../facade2077/assigned";
-import { MAP_SIGN_KIND } from "../sign-plan";
+import { LAMP_SEED, MAP_SIGN_KIND } from "../sign-plan";
 import { type Uv, face, vertex } from "../sink-ops";
 import type { Ledger, Pt } from "./load";
 
@@ -46,7 +47,15 @@ export interface FaceOptions {
   /** The facade shader's paint and its metres along and up; the plain surface without one. */
   readonly meta?: Uv;
   readonly uv?: readonly Uv[];
+  /** The colour's alpha in place of the flag of a painted or a self-lit face (`paneMeta`). */
+  readonly alpha?: number;
 }
+
+/** uv2 of a superstructure's wall: no storey, so no windows, and half a bay in place of none, which the shader reads as plates (`plated`). */
+const platedMeta = (seed: number): Uv => [0.5, trimMeta(seed)[1]];
+
+/** The parts made of plates. */
+const PLATED: ReadonlySet<string> = new Set(["wall", "great tank"]);
 
 /** The longest front of a building on Krakowskie, or null. */
 export const superFront = (f: FacadeFrame): Wall | null => f.walls.filter((w) => isFront(f, w)).reduce<Wall | null>((best, w) => (best && best.length >= w.length ? best : w), null);
@@ -115,7 +124,7 @@ export class SuperFrame {
   }
 
   /** A flat polygon, its corners counter-clockwise as seen from its front: a fan from the first. */
-  fan(pts: readonly Pt[], paint: Paint, { glow, meta, uv }: FaceOptions = {}): void {
+  fan(pts: readonly Pt[], paint: Paint, { glow, meta, uv, alpha }: FaceOptions = {}): void {
     const n = normalOf(pts);
     if (!n) return;
     const colors = pts.map((p) => (typeof paint === "function" ? paint(p) : paint));
@@ -124,10 +133,11 @@ export class SuperFrame {
     if (!sink) return;
     const { along, out, over, seed } = this.site;
     const normal = { x: along.x * n[0] + out.x * n[2], y: n[1], z: along.z * n[0] + out.z * n[2] };
-    const flag = glow === undefined ? DRESS_FLAG.solid : DRESS_FLAG.lit;
+    const flag = alpha ?? (glow === undefined ? SUPER_MARK : DRESS_FLAG.lit);
+    const plain = PLATED.has(this.piece) ? platedMeta(seed) : trimMeta(seed);
     const k = glow ?? 1;
     const side = Math.abs(n[0]) > 0.7 ? 2 : 0;
-    const [first] = pts.map((p, i) => vertex(sink, this.world(p), normal, [...scale(colors[i]!, k), flag] as Rgba, uv?.[i] ?? [p[side], over + p[1]], meta ?? trimMeta(seed)));
+    const [first] = pts.map((p, i) => vertex(sink, this.world(p), normal, [...scale(colors[i]!, k), flag] as Rgba, uv?.[i] ?? [p[side], over + p[1]], meta ?? plain));
     for (let i = 1; i + 1 < pts.length; i++) face(sink, first!, first! + i, first! + i + 1, normal);
   }
 
@@ -190,9 +200,9 @@ export class SuperFrame {
     }
   }
 
-  /** The light's bloom on what is by it: in the additive sign mesh, brightest at the corners of strength 1, out with the signs by day. Drawn near on a computer alone. */
-  bloom(pts: readonly Pt[], color: Rgb, strengths: readonly number[]): void {
-    if (this.full) this.sign(pts, pts.map((_, i) => scale(color, strengths[i]!)), pts.map(() => [0.5, 0.5]), [0, MAP_SIGN_KIND.tube]);
+  /** The light's bloom on what is by it: in the additive sign mesh, brightest at the corners of strength 1, out with the signs by day; a `lamp`'s stays warm in every district. Drawn near on a computer alone. */
+  bloom(pts: readonly Pt[], color: Rgb, strengths: readonly number[], lamp = false): void {
+    if (this.full) this.sign(pts, pts.map((_, i) => scale(color, strengths[i]!)), pts.map(() => [0.5, 0.5]), [lamp ? LAMP_SEED : 0, MAP_SIGN_KIND.tube]);
   }
 
   /** An ad's face from the ads atlas (`canyon-signs.ts`), its corners from the lower left round. */
@@ -237,7 +247,7 @@ const unit = (v: Pt): Pt => {
 };
 
 /** The normal of a polygon wound counter-clockwise (Newell's sum, so a corner told twice does no harm), or null: it has no area. */
-const normalOf = (pts: readonly Pt[]): Pt | null => {
+export const normalOf = (pts: readonly Pt[]): Pt | null => {
   let [x, y, z] = [0, 0, 0];
   for (let i = 0; i < pts.length; i++) {
     const [p, q] = [pts[i]!, pts[(i + 1) % pts.length]!];

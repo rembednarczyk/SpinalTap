@@ -20,6 +20,8 @@ export interface Cell {
   frames: FacadeFrame[];
   /** What hangs over the streets from this cell's buildings (ADR-0051). */
   spans: Span[];
+  /** Those the full look hangs its curtains on (ADR-0143 P3b-2); none without it. */
+  curtains: Span[];
   /** The fronts of 2077 of its buildings (ADR-0143), planned with them for the near mesh; null without the part. */
   fronts: Fronts2077 | null;
   near: Mesh | null;
@@ -63,7 +65,7 @@ export class MapCells {
   cellOf(key: string): Cell {
     let c = this.all.get(key);
     if (!c) {
-      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], fronts: null, near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, waterBox: null, lod: "off", names: [], asked: [] };
+      c = { key, bounds: cellBounds(key), buildings: new Set(), grounds: new Set(), dirty: true, signsDirty: false, frames: [], spans: [], curtains: [], fronts: null, near: null, nearDirty: true, far: null, signs: null, ground: null, water: null, waterBox: null, lod: "off", names: [], asked: [] };
       this.all.set(key, c);
     }
     return c;

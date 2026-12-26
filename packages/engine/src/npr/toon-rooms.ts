@@ -42,7 +42,7 @@ const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n)
 const L = ROOM_LOOK;
 
 export const ROOMS_GLSL = /* glsl */ `
-#ifdef ROOMS
+#if defined(ROOMS) || defined(PANES)
 /** 0 below e, 1 above, over a pixel's width px: a hard cel edge that does not crawl. */
 float cut(float e, float x, float px) {
   return clamp((x - e) / px + 0.5, 0.0, 1.0);
@@ -87,14 +87,14 @@ float standing(vec2 p, float px) {
   return max(max(head, neck), max(body, arm));
 }
 
-/** The night sky or the day's in a pane: the roofs across the street stand dark against it, slanting glints over both. */
-vec3 paneSky(vec2 at, vec3 out3, float pane, float px, float day) {
+/** The night sky or the day's in a pane: the roofs across the street stand dark against it, slanting glints over both, \`glint\` of a tenement's strength. */
+vec3 paneSky(vec2 at, vec3 out3, float pane, float px, float day, float glint) {
   float roofs = 0.1 + 0.16 * hash(vec2(floor(at.x * 0.45 + out3.x * 2.0), pane)) ;
   vec3 sky = mix(fogColor * 1.35 + vec3(0.06, 0.066, 0.11), fogColor * 0.95 + vec3(0.08, 0.1, 0.13), day);
   vec3 street = mix(vec3(0.028, 0.03, 0.05) + fogColor * 0.25, fogColor * 0.42, day);
   vec3 col = mix(street, sky, step(roofs, out3.y));
   float slant = fract((at.x + at.y * 0.55) / 1.9 + pane * 3.7);
-  return col * mix(0.5, 0.8, day) * (1.0 + 0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9));
+  return col * mix(0.5, 0.8, day) * (1.0 + glint * (0.45 * span(slant, 0.2, 0.36, px / 1.9) + 0.3 * span(slant, 0.42, 0.46, px / 1.9)));
 }
 
 /** The first of a box's walls the ray from the pane meets: x its distance behind the pane, y 0 back, 1 side, 2 ceiling, 3 floor. */
@@ -104,6 +104,23 @@ vec2 roomHit(vec2 from, vec2 s, vec4 box, float depth) {
   float t = min(depth, min(side, level));
   float which = t >= depth ? 0.0 : side <= level ? 1.0 : s.y > 0.0 ? 2.0 : 3.0;
   return vec2(t, which);
+}
+
+/** The lamp of a room: a flex, a shade and the light in it; l from its middle across and up (m), lp a pixel there. */
+vec3 hungLamp(vec3 col, vec2 l, vec3 paint, float lp) {
+  col = mix(col, dusk(paint, 0.3), span(l.x, -0.012, 0.012, lp) * cut(0.1, l.y, lp));
+  return mix(col, vec3(1.0, 0.95, 0.82) * 1.05, cut(-0.24 + 0.55 * l.y, -abs(l.x), lp) * span(l.y, -0.1, 0.12, lp));
+}
+
+/** What a pane shows of the room and of the sky: unlit a dim blue shape behind the reflection, under the lintel's shadow; lit the room with a sheen over it. */
+vec3 glazed(vec3 room, vec3 mirror, float sheen, float under, float lit, float day) {
+  // Unlit: the room as a dim blue shape behind the sky's reflection.
+  vec3 dim = (dot(room, vec3(0.3, 0.5, 0.2)) * vec3(0.1, 0.105, 0.15) + room * 0.02) * mix(0.35, 1.5, day);
+  vec3 unlit = mix(dim, mirror, 0.5 + 0.4 * sheen);
+  // The lintel's shadow on the pane.
+  unlit *= 1.0 - 0.45 * under;
+  vec3 bright = room * (1.0 - 0.15 * sheen) + mirror * (0.12 + 0.3 * sheen);
+  return mix(unlit, bright, lit);
 }
 
 /** A home's room: from = the pane's point in the cell (m), s = metres across and up per metre in, size = the cell, dist = the eye's. */
@@ -144,8 +161,7 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   if (lz < hit.x) {
     vec2 l = from + s * lz - vec2(size.x * 0.5, size.y - 0.75);
     float lp = px * (1.0 + lz / dist);
-    col = mix(col, dusk(paint, 0.3), span(l.x, -0.012, 0.012, lp) * cut(0.1, l.y, lp));
-    col = mix(col, vec3(1.0, 0.95, 0.82) * 1.05, cut(-0.24 + 0.55 * l.y, -abs(l.x), lp) * span(l.y, -0.1, 0.12, lp));
+    col = hungLamp(col, l, paint, lp);
   }
   // Somebody by the window, dark against the room.
   float who = step(1.0 - ${f(L.somebody)}, hash(vec2(id, 13.0)));
@@ -177,6 +193,8 @@ vec3 homeRoom(vec2 from, vec2 s, vec2 size, vec4 pane, vec3 light, float id, flo
   return col;
 }
 ${SHOPS_GLSL}
+#endif
+#ifdef ROOMS
 /**
  * The glass of \`facadeGlass\` with a room behind it. wall = the wall's lit colour here, along = the world direction the
  * wall's first coordinate grows in, v = towards the eye; glow stays that of the pane and goes out on the reveal.
@@ -237,16 +255,10 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
       frame = cut(-0.04, -open, px);
       if (style < 3.5 || front) frame = max(frame, span(in2.x, mid - 0.03, mid + 0.03, px));
       if (style < 1.5 || front) frame = max(frame, span(in2.y, bar - 0.03, bar + 0.03, px));
-      vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day);
+      vec3 mirror = paneSky(in2, reflect(-v, n), floor(seed * 256.0) + c, px, day, 1.0);
       float sheen = pow(1.0 - facing, 3.0);
       vec3 room = front ? shopRoom(in2, s, size, pane, light, id, shopKind(floor(seed * 256.0)), px, dist) : homeRoom(in2, s, size, pane, light, id, px, dist);
-      // Unlit: the room as a dim blue shape behind the sky's reflection.
-      vec3 dim = (dot(room, vec3(0.3, 0.5, 0.2)) * vec3(0.1, 0.105, 0.15) + room * 0.02) * mix(0.35, 1.5, day);
-      vec3 unlit = mix(dim, mirror, 0.5 + 0.4 * sheen);
-      // The lintel's shadow on the pane.
-      unlit *= 1.0 - 0.45 * cut(pane.w - 0.16, in2.y, px);
-      vec3 bright = room * (1.0 - 0.15 * sheen) + mirror * (0.12 + 0.3 * sheen);
-      seen = mix(unlit, bright, front ? lit * lit : lit);
+      seen = glazed(room, mirror, sheen, cut(pane.w - 0.16, in2.y, px), front ? lit * lit : lit, day);
       seen = mix(seen, mix(vec3(0.03, 0.035, 0.045), wall * 0.32, 0.6 * day), frame);
     }
     float inside = cut(0.0, open, px);
@@ -264,10 +276,12 @@ vec3 facadeRoom(vec4 glass, vec3 wall, vec2 q, vec2 meta, vec3 n, vec3 v, vec3 a
 `;
 
 /** The material's own lines, between `facadeGlass` and the glass laid over the wall. */
-export const ROOMS_MAIN_GLSL = /* glsl */ `#ifdef ROOMS
+export const ROOMS_MAIN_GLSL = /* glsl */ `#if defined(ROOMS) || defined(PANES)
   // Rooms behind the panes (ADR-0143): the way uv.x grows, read off the picture, whichever end the wall starts at.
-  vec3 wallward = cross(vec3(0.0, 1.0, 0.0), n);
+  vec3 wallward = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-6, 0.0, 0.0));
   wallward *= sign(dot(wallward, dFdx(vWorldPos)) * dFdx(vUV.x) + dot(wallward, dFdy(vWorldPos)) * dFdy(vUV.x) + 1e-12);
+#endif
+#ifdef ROOMS
   glass.rgb = facadeRoom(glass, color, vUV, vUV2, n, v, wallward, dist, night, facadeGlow);
 #endif
 `;

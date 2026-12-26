@@ -8,14 +8,14 @@ import { MapCells, releaseCell } from "../src/renderer/mapcity/map-cells";
 import { planFronts2077 } from "../src/renderer/mapcity/facade2077/plan-near";
 import { overheadOf } from "../src/renderer/mapcity/facade2077/taken";
 import { clinicCell } from "./facade2077-fixture";
-import { AD_BANNERS, AD_LANDSCAPE, CURTAIN_CLEAR, planCanyonSigns, spanCurtain } from "../src/renderer/mapcity/canyon-signs";
+import { AD_BANNERS, AD_LANDSCAPE, planCanyonSigns } from "../src/renderer/mapcity/canyon-signs";
 import { planFarSolids, planNearFrames } from "../src/renderer/mapcity/cell-plan";
-import type { FacadeFrame, Wall } from "../src/renderer/mapcity/facade-frame";
+import type { FacadeFrame } from "../src/renderer/mapcity/facade-frame";
 import type { PropSlot } from "../src/renderer/mapcity/facade-props";
+import { ROD_SEED, planNeonLines, spanNeon } from "../src/renderer/mapcity/neon-curtain";
 import { MAP_SIGN_KIND } from "../src/renderer/mapcity/sign-plan";
 import { planNearSuper, planSuperSigns, superEnvelope } from "../src/renderer/mapcity/superstructure";
 import { superDesignOf } from "../src/renderer/mapcity/superstructure/assigned";
-import { superFront } from "../src/renderer/mapcity/superstructure/frame";
 import { planFarVertical, streetSide } from "../src/renderer/mapcity/vertical-plan";
 import { MeshSink } from "../src/renderer/mesh-sink";
 import { built, houses, swapped } from "./superstructure-kinds";
@@ -45,13 +45,6 @@ const quads = (s: MeshSink, kind: number): number[] => Array.from({ length: s.ve
 /** The quads of the ads atlas: their field and their middle. */
 const ads = (s: MeshSink) => quads(s, MAP_SIGN_KIND.ad)
   .map((v) => ({ cell: s.uvs2[v * 2]!, x: (s.positions[v * 3]! + s.positions[v * 3 + 6]!) / 2, y: (s.positions[v * 3 + 1]! + s.positions[v * 3 + 7]!) / 2, z: (s.positions[v * 3 + 2]! + s.positions[v * 3 + 8]!) / 2 }));
-
-/** Does a point stand on a front's line, up to `past` metres beyond its ends? */
-const besideFront = (w: Wall, p: { readonly x: number; readonly z: number }, past: number): boolean => {
-  const [dx, dz] = [p.x - w.a.x, p.z - w.a.z];
-  const along = (dx * (w.b.x - w.a.x) + dz * (w.b.z - w.a.z)) / w.length;
-  return along > -past && along < w.length + past && Math.abs(dx * w.nx + dz * w.nz) < Math.max(0.5, past / 3);
-};
 
 describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () => {
   const { frames, spans, entries } = clinicCell();
@@ -120,7 +113,7 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
     expect(signs(quiet, false, false, []).vertexCount).toBe(0);
   });
 
-  it("hang in the cell the game builds with the parameter, and in no other: their ads, the bloom of their light, thinner curtains", { timeout: 20_000 }, () => {
+  it("hang in the cell the game builds with the parameter, and in no other: their ads, the bloom of their light, close curtains", { timeout: 20_000 }, () => {
     const quadsOf = (positions: ArrayLike<number>, uvs2: ArrayLike<number>, kind: number): Set<string> => new Set(
       Array.from({ length: uvs2.length / 2 }, (_, v) => v).filter((v) => Math.round(uvs2[v * 2 + 1]!) === kind).map((v) => [0, 1, 2].map((k) => positions[v * 3 + k]!.toFixed(2)).join()));
     const cells = [true, false].map((facades) => build(facades).cell) as [ReturnType<typeof build>["cell"], ReturnType<typeof build>["cell"]];
@@ -146,6 +139,41 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
     expect(whole.filter((x) => !on.light.has(x)).length).toBeGreaterThan(50);
   });
 
+  it("hang the curtains in the cell the game builds: the rows, each from its dark line, 3.4 m clear of the street as it is drawn", { timeout: 20_000 }, () => {
+    const { builder, cell } = build(true);
+    expect(cell.curtains.filter((s) => s.row !== undefined).length).toBeGreaterThan(0);
+    const mesh = cell.signs!;
+    const [p, u] = [mesh.getVerticesData("position")!, mesh.getVerticesData("uv2")!];
+    const rods = Array.from({ length: u.length / 2 }, (_, v) => v).filter((v) => Math.round(u[v * 2]!) === ROD_SEED && Math.round(u[v * 2 + 1]!) === MAP_SIGN_KIND.tube);
+    expect(rods).toHaveLength(cell.curtains.reduce((n, s) => n + (spanNeon(s, false)?.rods.length ?? 0) * 12, 0));
+    const lowest = Math.min(...rods.map((v) => p[v * 3 + 1]! - (clinicCell().entries.drawnGround(p[v * 3]!, p[v * 3 + 2]!) ?? -Infinity)));
+    expect(lowest).toBeGreaterThan(3.35);
+    // The street is not level: over the higher house's ground floor alone some would hang lower than that over the paving.
+    expect(cell.curtains.every((s) => s.groundAt !== undefined)).toBe(true);
+    expect(cell.spans.every((s) => s.groundAt === undefined)).toBe(true);
+    // Their lines, corner for corner, in the near mesh.
+    builder.near(cell, null, () => []);
+    const lines = new MeshSink();
+    planNeonLines(lines, cell.curtains, false);
+    expect(lines.vertexCount).toBeGreaterThan(48);
+    const near = cell.near!.getVerticesData("position")!;
+    const at = (q: ArrayLike<number>, v: number) => [0, 1, 2].map((k) => Math.fround(q[v * 3 + k]!)).join();
+    const has = new Set(Array.from({ length: near.length / 3 }, (_, v) => at(near, v)));
+    expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => !has.has(x))).toEqual([]);
+    // Without the parameter the cell knows no curtains, and a phone hangs none.
+    const off = build(false).cell;
+    expect(off.curtains).toEqual([]);
+    const lite = build(true, true);
+    const seeds = lite.cell.signs?.getVerticesData("uv2") ?? [];
+    expect(Array.from({ length: seeds.length / 2 }, (_, v) => v).filter((v) => Math.round(seeds[v * 2]!) === ROD_SEED && Math.round(seeds[v * 2 + 1]!) === MAP_SIGN_KIND.tube)).toEqual([]);
+    // Nor the dark lines alone, with nothing on them.
+    lite.builder.near(lite.cell, null, () => []);
+    const plain = lite.cell.near!.getVerticesData("position")!;
+    const drawn2 = new Set(Array.from({ length: plain.length / 3 }, (_, v) => at(plain, v)));
+    expect(plain.length).toBeGreaterThan(300);
+    expect(Array.from({ length: lines.vertexCount }, (_, v) => at(lines.positions, v)).filter((x) => drawn2.has(x))).toEqual([]);
+  });
+
   it("put the dishes and aerials on the new roofs, turned to the street, where a roof has room for them", () => {
     // The overhang's flat roof and the waterworks' own deck; the others end in glass, slopes, tanks or a pergola.
     expect(houses().filter(({ f }) => superEnvelope(f)!.roofPad).map(({ d }) => d.type)).toEqual(["nawis", "wodociag"]);
@@ -167,46 +195,6 @@ describe("the superstructures of 2077 in the clinic's cell (ADR-0143, P3b)", () 
       expect(big, d.id).toBe(pad.big || Math.min(pad.u1 - pad.u0, pad.w1 - pad.w0) >= 8 ? 1 : 0);
     }
   });
-
-  it("thin out the curtains before their crowns, and no others: half the strips, two metres shorter and two off the crown", () => {
-    const tubes = (s: MeshSink) => quads(s, MAP_SIGN_KIND.tube).map((v) => ({ at: `${s.positions[v * 3]!.toFixed(3)} ${s.positions[v * 3 + 2]!.toFixed(3)} ${Math.max(s.positions[v * 3 + 1]!, s.positions[v * 3 + 7]!).toFixed(3)}`, len: Math.abs(s.positions[v * 3 + 7]! - s.positions[v * 3 + 1]!) }));
-    const quiet = frames.map((f) => ({ ...f, b: { ...f.b, clutter: 0 } }));
-    let [before, short] = [0, 0];
-    for (const s of spans) {
-      const line = spanCurtain(s, false);
-      const a = tubes(signs([], false, false, [s]));
-      if (!a.length) continue;
-      // The curtain comes after the houses' own light.
-      const all = signs(quiet, true, false, [s]);
-      const alone = signs(quiet, true, false, []).vertexCount;
-      const b = tubes({ uvs2: all.uvs2.slice(alone * 2), positions: all.positions.slice(alone * 3), vertexCount: all.vertexCount - alone } as unknown as MeshSink);
-      before++;
-      // Without the parameter the curtain is the span's whole one, whoever's houses it hangs between (condition 9).
-      expect(a).toHaveLength(2 * Math.ceil((line!.to - line!.from) / 0.45 - 1e-9));
-      expect(Math.min(...a.map((x) => x.len))).toBeGreaterThanOrEqual(1.2 - 1e-3);
-      const plain = signs(quiet, false, false, [s]);
-      expect(tubes(plain)).toEqual(a);
-      expect(text(signs([], true, false, [s]))).toBe(text(plain));
-      const [ends, by] = [0.5, CURTAIN_CLEAR.beside].map((past) => [s.a, s.b].map((p) => houses().some(({ f }) => besideFront(superFront(f)!, p, past)))) as [boolean[], boolean[]];
-      if (!by.some(Boolean)) {
-        expect(b).toEqual(a);
-        continue;
-      }
-      short++;
-      // Two faces a strip: one strip in two, none in the two metres by a crown's own end, each shorter by two.
-      const kept = a.filter((_, i) => {
-        const [k, t] = [i >> 1, line!.from + (i >> 1) * 0.45];
-        return k % 2 === 0 && t >= line!.from + (ends[0] ? 2 : 0) && t <= line!.to - (ends[1] ? 2 : 0);
-      });
-      expect(b.map((x) => x.at)).toEqual(kept.map((x) => x.at));
-      b.forEach((x, i) => expect(x.len).toBeCloseTo(Math.max(0.6, kept[i]!.len - 2), 3));
-      expect(b.length).toBeGreaterThan(4);
-    }
-    expect(CURTAIN_CLEAR).toEqual({ by: 2, least: 0.6, every: 2, off: 2, beside: 7 });
-    // Those before the pigeon post, the waterworks and the overhang, and the one across the street between the waterworks and the terrace.
-    expect(short).toBe(4);
-    expect(short).toBeLessThan(before);
-  });
 });
 
 describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
@@ -218,11 +206,16 @@ describe("the fronts of 2077 in the clinic's cell (ADR-0143, P3a)", () => {
     const fronts = cell.fronts!;
     expect(fronts.built.size).toBeGreaterThan(8);
     const own = fronts.sink.vertexCount;
+    // The lines the full look's curtains hang from are in the near mesh too: some fifty corners each.
+    const lines = new MeshSink();
+    planNeonLines(lines, cell.curtains, false);
+    expect(lines.vertexCount).toBeGreaterThan(3 * 48 - 1);
+    expect(lines.vertexCount).toBeLessThan(cell.spans.length * 48);
     expect(own).toBeGreaterThan(10_000);
     for (let i = 0; i < 2; i++) {
       builder.near(cell, null, () => []);
       // All of them beside the superstructures of 2077 (P3b), less the few air conditioners and dishes they push out (boxes here, without the props' models).
-      const more = cell.near!.getTotalVertices() - off.cell.near!.getTotalVertices() - swapped("full", cell.frames);
+      const more = cell.near!.getTotalVertices() - off.cell.near!.getTotalVertices() - swapped("full", cell.frames) - lines.vertexCount;
       expect(more).toBeLessThan(own);
       expect(more).toBeGreaterThan(own - 1000);
       expect(cell.fronts).toBe(fronts);

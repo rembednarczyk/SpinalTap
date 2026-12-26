@@ -94,6 +94,8 @@ export const PATROL_HOVER: readonly [number, number] = [60, 100];
 export interface PatrolLane {
   readonly points: readonly P2[];
   readonly grounds: readonly number[];
+  /** How far over its level it flies at each point (m): over the rows of the full look's curtains (`leapLifts`); none where nothing hangs across. */
+  readonly lifts?: readonly number[];
   readonly length: number;
   readonly seed: number;
   /** Over the Old Town: long pauses. */
@@ -108,8 +110,8 @@ export interface PatrolLane {
 
 export interface Patrol {
   readonly lane: PatrolLane;
-  /** Where on the lane it hangs on the way out (m from its start; on the way back as far from its end). */
-  readonly hoverAt: number;
+  /** Where on the lane it hangs on the way out and on the way back (m along that way). */
+  readonly hoverAt: readonly [number, number];
   readonly hover: number;
   /** Seconds away after the way out and after the way back. */
   readonly pauses: readonly [number, number];
@@ -132,11 +134,20 @@ export interface PatrolPose {
 const unit = (h: number, salt: number): number => (propHash(h, salt) % 10000) / 10000;
 const span = (r: readonly [number, number], t: number): number => r[0] + (r[1] - r[0]) * t;
 
+/** The place nearest to `s` metres along a lane where nothing lifts it, so it hangs at its level, its searchlight on the paving; `s` itself where the whole lane is lifted. */
+const hangNear = (lane: PatrolLane, s: number): number => {
+  const { lifts } = lane;
+  if (!lifts || liftAt(lane, s) === 0) return s;
+  const low = lifts.flatMap((l, i) => (l === 0 ? [(i * lane.length) / (lifts.length - 1)] : []));
+  return low.reduce((best, at) => (Math.abs(at - s) < Math.abs(best - s) ? at : best), low[0] ?? s);
+};
+
 /** A lane's patrol: where it hangs, how long, its pauses and its start in the cycle, all from the lane's seed. */
 export const patrolOf = (lane: PatrolLane): Patrol => {
   const h = lane.seed;
   const pause = PATROL_PAUSE[lane.quiet ? "quiet" : "busy"];
-  const p: Patrol = { lane, hoverAt: lane.length * span([0.3, 0.7], unit(h, 1)), hover: span(PATROL_HOVER, unit(h, 2)), pauses: [span(pause, unit(h, 3)), span(pause, unit(h, 4))], offset: 0, bob: unit(h, 5) };
+  const at = lane.length * span([0.3, 0.7], unit(h, 1));
+  const p: Patrol = { lane, hoverAt: [hangNear(lane, at), lane.length - hangNear(lane, lane.length - at)], hover: span(PATROL_HOVER, unit(h, 2)), pauses: [span(pause, unit(h, 3)), span(pause, unit(h, 4))], offset: 0, bob: unit(h, 5) };
   return { ...p, offset: patrolCycle(p) * unit(h, 6) };
 };
 
@@ -149,7 +160,8 @@ interface Rise {
 /** The columns over the lane's start and end. */
 const rises = (lane: PatrolLane): readonly [Rise, Rise] => {
   const at = (k: 0 | 1): Rise => {
-    const foot = (lane.grounds[k === 0 ? 0 : lane.grounds.length - 1] as number) + PATROL_ALTITUDE;
+    const end = k === 0 ? 0 : lane.grounds.length - 1;
+    const foot = (lane.grounds[end] as number) + (lane.lifts?.[end] ?? 0) + PATROL_ALTITUDE;
     const all = Math.max(0, lane.ceilings[k] - foot);
     return { all, slow: Math.min(all, Math.max(0, lane.roofs[k] - foot)) };
   };
@@ -182,6 +194,14 @@ export const patrolFleet = (lanes: readonly PatrolLane[], quality: RenderQuality
   const old = squaresFirst(lanes.filter((l) => l.quiet)).slice(0, quiet);
   const busy = longest(lanes.filter((l) => !l.quiet)).slice(0, total - old.length);
   return [...old, ...busy].map(patrolOf);
+};
+
+/** How far over its level a lane runs `s` metres from its start. */
+const liftAt = (lane: PatrolLane, s: number): number => {
+  if (!lane.lifts) return 0;
+  const f = Math.max(0, Math.min(lane.lifts.length - 1, (s / lane.length) * (lane.lifts.length - 1)));
+  const i = Math.min(lane.lifts.length - 2, Math.floor(f));
+  return lane.lifts[i]! + (lane.lifts[i + 1]! - lane.lifts[i]!) * (f - i);
 };
 
 /** The point of a lane `s` metres from its start (clamped to it), its direction and the paving there. */
@@ -218,7 +238,7 @@ const flightAt = (p: Patrol, t: number, back: boolean): { s: number; up: number;
   const fall = riseTime(first);
   if (u < fall) return { s: 0, up: climbed(first, fall - u), hovering: null, scale: 1 };
   u -= fall;
-  const hoverAt = p.hoverAt;
+  const hoverAt = p.hoverAt[back ? 1 : 0];
   const toHover = hoverAt / PATROL_SPEED;
   if (u < toHover) return { s: u * PATROL_SPEED, up: 0, hovering: null, scale: 1 };
   u -= toHover;
@@ -249,5 +269,5 @@ export const patrolPose = (p: Patrol, time: number): PatrolPose | null => {
   const sway = f.hovering === null ? 0 : HOVER_SWAY * Math.sin((f.hovering / SWAY_PERIOD) * 2 * Math.PI);
   const heading = Math.atan2(at.dx, at.dz) + (back ? Math.PI : 0) + sway;
   const bob = PATROL_BOB * Math.sin(((time / BOB_PERIOD + p.bob) * 2 * Math.PI) % (2 * Math.PI));
-  return { x: at.p.x, y: at.ground + PATROL_ALTITUDE + f.up + bob, z: at.p.z, yaw: heading, ground: at.ground, scale: f.scale };
+  return { x: at.p.x, y: at.ground + liftAt(p.lane, s) + PATROL_ALTITUDE + f.up + bob, z: at.p.z, yaw: heading, ground: at.ground, scale: f.scale };
 };

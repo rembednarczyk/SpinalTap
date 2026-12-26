@@ -50,7 +50,7 @@ export const clinicCell = (): Clinic => {
     if (inCell(c.x, c.z)) ids.push(id);
   }
   const frames = ids.map((i) => facadeFrame(entries.building(i, entries.buildings.get(i)!), entries.neighbourAt, entries.neighboursNear, entries.mapEdgeAt));
-  const spans = frames.flatMap((f) => findSpans(f, entries.acrossAt));
+  const spans = frames.flatMap((f) => findSpans(f, entries.acrossAt, entries.drawnGround));
   const fronts = facadeDesigns().map((d) => ({ d, f: frames.find((f) => designOf(f) === d)! }));
   return (made = { entries, frames, spans, over: overheadOf(spans, entries.drawnGround), fronts });
 };

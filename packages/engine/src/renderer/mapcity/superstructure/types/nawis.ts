@@ -1,6 +1,6 @@
-import { BLIND, COLD, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, lighter, rgb } from "../colors";
+import { COLD, CREAM, CYAN, DARK, HONEY, type SuperColors, darker, lighter, rgb } from "../colors";
 import { type Pt, type Rgb, type SuperFrame, steps } from "../frame";
-import { type Light, bar, bloomDisc, darkPane, lamp, litPane, mirrored, neonLine, person, rim, sideOn, upright } from "../glow";
+import { type Light, bloomDisc, darkPane, litPane, neonLine, rim, sideOn, upright } from "../glow";
 import { AD_OFF, type AdWall, adBoard, bearBar, bearBeam, bearBox, footing, mast, railing, tank, ties, washing } from "../parts";
 import { type SuperKind, type SuperSize, storeysOf } from "./kind";
 
@@ -68,10 +68,13 @@ const STRUTS = [-1, -INNER, INNER, 1] as const;
 const sideStruts = (p: Plan): readonly number[] => steps(p.back + 1, -4.6, Math.max(1, Math.ceil((-3.6 - p.back - 2) / 3.6)));
 const strutAt = (p: Plan, k: number, v: number): Pt => [p.c + k * p.spread(v), v, p.reach(v)];
 
+/** How far a sill of the top floor comes out of it (m): the floor itself is as far out over the street as may be. */
+const LIP = 0.06;
+
 /** The eight panes of the heart from the left: how wide, and their light; null a dark one. No two neighbours alike. */
 const PANES = (warm: Rgb): readonly (readonly [number, Light | null])[] => [
-  [1.35, { color: CREAM, strength: 0.95, floor: 0.58 }], [0.75, { color: HONEY, strength: 0.8, floor: 0.58 }], [1.7, { color: warm, strength: 1, floor: 0.58 }], [0.95, null],
-  [1.25, { color: CREAM, strength: 0.85, floor: 0.58 }], [0.7, { color: CYAN, strength: 0.8, floor: 0.58 }], [1.5, { color: HONEY, strength: 0.95, floor: 0.58 }], [1.05, null],
+  [1.35, { color: CREAM, strength: 0.95 }], [0.75, { color: HONEY, strength: 0.8 }], [1.7, { color: warm, strength: 1 }], [0.95, null],
+  [1.25, { color: CREAM, strength: 0.85 }], [0.7, { color: CYAN, strength: 0.8 }], [1.5, { color: HONEY, strength: 0.95 }], [1.05, null],
 ];
 
 const topFloor = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number, w: number): void => {
@@ -82,30 +85,30 @@ const topFloor = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: num
   panes.forEach(([s, light], j) => {
     const [a, b] = [u + 0.07, u + s * k - 0.07];
     u += s * k;
-    if (light) litPane(fr, TOP_FLOOR, upright(a, b, v0, v1, w + 0.03), light);
-    else fr.part("dark pane").quad(...upright(a, b, v0, v1, w + 0.03), mirrored(a, b, v0, v1));
-    const at = (t: number) => (x: number, y: number): Pt => [a + (b - a) * t + x, v0 + y, w + 0.06];
-    const cut = a + (b - a) * (j % 3 ? 0.36 : 0.62);
-    if (s > 0.8) bar(fr, cut - 0.03, cut + 0.03, v0, v1, w + 0.045);
-    if (j % 2 === 0) bar(fr, a, b, v1 - 0.42, v1 - 0.37, w + 0.045);
-    if (j === 0) person(fr, at(0.3), { pose: "lean", high: 1.5 });
-    if (j === 2) {
-      person(fr, at(0.18), { pose: "bend", high: 1.45 });
-      lamp(fr, (x, y) => [a + (b - a) * 0.8 + x, v1 - 0.25 + y, w + 0.055], 0.09);
-    }
-    if (j === 4) lamp(fr, (x, y) => [(a + b) / 2 + x, v1 - 0.28 + y, w + 0.055], 0.09);
-    if (j === 6) person(fr, at(0.75), { pose: "cup", high: 1.55, mirror: true });
+    // Each its own home, a wide one with a mullion, every other with a transom, two with a balustrade.
+    const look = { between: [a - 0.05, b + 0.05], floor: v, seed: 11 + j, bars: s > 1.4 ? 2 : s > 0.8 ? 1 : 0, transom: j % 2 === 0, rail: j % 4 === 2 } as const;
+    const pane = upright(a, b, v0, v1, w + 0.03);
+    if (light) litPane(fr, TOP_FLOOR, pane, light, look);
+    else darkPane(fr, pane, look);
+    fr.part("sill").quad([a - 0.03, v0 - 0.01, w + LIP], [b + 0.03, v0 - 0.01, w + LIP], [b + 0.03, v0 - 0.01, w], [a - 0.03, v0 - 0.01, w], lighter(m.steel));
+    fr.quad(...upright(a - 0.03, b + 0.03, v0 - 0.09, v0 - 0.01, w + LIP), m.steel);
   });
 };
 
 /** A storey under the top one: dark windows, and the stairwell's weak pane, weaker the lower. */
-const lowerFloor = (fr: SuperFrame, p: Plan, i: number, u0: number, u1: number, v: number, w: number): void => {
+const lowerFloor = (fr: SuperFrame, m: SuperColors, p: Plan, i: number, u0: number, u1: number, v: number, w: number): void => {
   const n = Math.max(4, Math.round((2 * p.half(i)) / 2.72));
   const q = (u1 - u0) / n;
-  fr.part("dark pane");
-  for (let j = 0; j < n; j++) darkPane(fr, u0 + q * j + 0.22, u0 + q * (j + 1) - 0.22, v + 1.1, v + 1.72, w + 0.03);
+  for (let j = 0; j < n; j++) {
+    const [a, b] = [u0 + q * j + 0.3, u0 + q * (j + 1) - 0.3];
+    darkPane(fr, upright(a, b, v + 0.88, v + 1.86, w + 0.03), { between: [a - 0.25, b + 0.25], floor: v, seed: (i * 5 + j * 3) % 32, bars: (i + j) % 3 ? 1 : 2 });
+    fr.part("sill").quad(...upright(a - 0.04, b + 0.04, v + 0.78, v + 0.87, w + 0.13), m.steel);
+    fr.quad([a - 0.04, v + 0.87, w + 0.13], [b + 0.04, v + 0.87, w + 0.13], [b + 0.04, v + 0.87, w], [a - 0.04, v + 0.87, w], lighter(m.steel));
+    // A pier between two windows, a hand out of the wall.
+    if (j) fr.part("pilaster").box(u0 + q * j - 0.12, u0 + q * j + 0.12, v + 0.24, v + p.h - 0.28, w, w + 0.09, m.steel, "flr");
+  }
   const u = p.c + p.half(0) * STAIR;
-  litPane(fr, STAIRWELL, upright(u - 0.3, u + 0.3, v + 0.5, v + 2, w + 0.045), { color: HONEY, strength: 0.22 + 0.16 * i, floor: 0.4 });
+  litPane(fr, STAIRWELL, upright(u - 0.3, u + 0.3, v + 0.5, v + 2, w + 0.12), { color: HONEY, strength: 0.22 + 0.16 * i }, { floor: v - 0.6, seed: 2 });
 };
 
 const storey = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
@@ -117,18 +120,19 @@ const storey = (fr: SuperFrame, m: SuperColors, p: Plan, i: number): void => {
   fr.layer(u0, u1, p.back, w, v, v + p.h);
   fr.part("wall").box(u0, u1, v, v + p.h, p.back, w, m.skin, "flrtbd");
   if (top) topFloor(fr, m, u0, u1, v, w);
-  else lowerFloor(fr, p, i, u0, u1, v, w);
+  else lowerFloor(fr, m, p, i, u0, u1, v, w);
   for (const [u, s] of [[u1, 1], [u0, -1]] as const) {
     const ribbon = sideOn(u + s * 0.03, s, p.back + 0.6, w - 0.4, v + 1.1, v + 1.72);
-    if (top) litPane(fr, TOP_FLOOR, ribbon, { color: HONEY, strength: 0.6, floor: 0.5 });
-    else fr.part("dark pane").quad(...ribbon, BLIND);
+    const look = { between: [p.back + 0.3, w - 0.2], floor: v, seed: 20 + i, bars: 2 } as const;
+    if (top) litPane(fr, TOP_FLOOR, ribbon, { color: HONEY, strength: 0.6 }, look);
+    else darkPane(fr, ribbon, look);
     // The side's plates: a seam between two of them, off the middle by turns.
     const seam = p.back + (w - p.back) * (i % 2 ? 0.36 : 0.62);
     fr.part("seam").quad(...sideOn(u + s * 0.025, s, seam - 0.05, seam + 0.05, v + 0.05, v + p.h - 0.05), lighter(m.steel));
     fr.quad(...sideOn(u + s * 0.02, s, p.back, w, v + 0.62, v + 0.72), m.steel);
   }
   fr.part("cornice").box(u0, u1, v, v + 0.24, w, w + 0.05, m.steel, "ft");
-  fr.box(u0, u1, v + p.h - 0.28, v + p.h - 0.08, w, w + 0.05, m.steel, "fd");
+  fr.box(u0, u1, v + p.h - 0.28, v + p.h - 0.08, w, w + 0.05, m.trim, "fd");
 };
 
 const AD = { half: 2.7, amber: rgb("#ffb000") } as const;
@@ -192,7 +196,7 @@ const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
     fr.part("wall").box(u0, u1, v, v + h, p.back, w, m.skin, top ? "flrdt" : "flrd");
     if (fr.far) continue;
     if (top) plainTop(fr, m, u0, u1, v, w);
-    else darkPane(fr.part("dark pane"), u0 + 0.35, u1 - 0.35, v + 1.1, v + 1.72, w + 0.03);
+    else darkPane(fr, upright(u0 + 0.35, u1 - 0.35, v + 0.95, v + 1.86, w + 0.03), { between: [u0, u1], floor: v, seed: i, bars: 2 });
     if (top) rim(fr, u0, v + h - 0.05, u1, v + h - 0.05, w + 0.05, 0.5);
     if (i) plainBeams(fr, m, p, u0, u1, v, w);
   }
@@ -210,7 +214,7 @@ const plain = (fr: SuperFrame, m: SuperColors, p: Plan): void => {
 /** The heart on a phone: three panes of it, no two alike. */
 const plainTop = (fr: SuperFrame, m: SuperColors, u0: number, u1: number, v: number, w: number): void => {
   const at = steps(u0 + 0.35, u1 - 0.35, 3);
-  ([[m.warm, 0.95], [CREAM, 0.75], [HONEY, 0.85]] as const).forEach(([color, strength], i) => litPane(fr, TOP_FLOOR, upright(at[i]! + 0.06, at[i + 1]! - 0.06, v + 0.6, v + 2.1, w + 0.03), { color, strength }));
+  ([[m.warm, 0.95], [CREAM, 0.75], [HONEY, 0.85]] as const).forEach(([color, strength], i) => litPane(fr, TOP_FLOOR, upright(at[i]! + 0.06, at[i + 1]! - 0.06, v + 0.6, v + 2.1, w + 0.03), { color, strength }, { floor: v, seed: 11 + i, bars: 1, transom: true }));
 };
 
 const plainBeams = (fr: SuperFrame, m: SuperColors, p: Plan, u0: number, u1: number, v: number, w: number): void => {
