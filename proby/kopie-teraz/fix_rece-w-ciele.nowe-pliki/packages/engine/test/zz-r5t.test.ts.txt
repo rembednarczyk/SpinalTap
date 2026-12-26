@@ -1,0 +1,14 @@
+// @ts-nocheck
+import { it, vi, afterEach } from "vitest";
+import { appendFileSync } from "node:fs";
+import { armScene, worldOf } from "./arm-scene";
+import { setWeaponDrawn } from "../src/renderer/characters";
+import { Vector3 } from "../src/babylon";
+const scene = armScene(); afterEach(() => vi.unstubAllGlobals());
+for (const [who, speed, hurt, P] of JSON.parse(process.env.R5_T)) it(who + speed, async () => {
+  globalThis.P = P; const d = await scene.dressed(who, 1); if (who === "seki") setWeaponDrawn(d.rig, false, true);
+  const D = { speed, with: { hurt } }; scene.go(d, {}, 10); scene.go(d, D, 70); let was = null; const mm = (v) => Math.round(v * 1000);
+  appendFileSync(process.env.R5_OUT, `== ${who} ${speed} ${JSON.stringify(P)}\n`);
+  for (let i = 0; i < 30; i++) { scene.go(d, D, 1); const inv = d.rig.root.computeWorldMatrix(true).clone().invert(); const w = d.bones.map((b) => Vector3.TransformCoordinates(worldOf(b.wrist), inv)), sh = d.bones.map((b) => Vector3.TransformCoordinates(worldOf(b.shoulder), inv)); const r = d.arms.read(); const k = 1;
+    appendFileSync(process.env.R5_OUT, `${i} v ${was ? mm(w[k].subtract(was[k]).length()) : 0} xyz ${mm(w[k].x)} ${mm(w[k].y)} ${mm(w[k].z)} bark ${mm(sh[k].x)} ${mm(sh[k].y)} ${mm(sh[k].z)} odst ${mm(r.hand[k].gap)} wciele ${mm(r.hand[k].depth)} ${r.hand[k].into} | ${globalThis.DBG ?? ""}\n`); was = w; }
+  scene.leave(d); }, 3e6);

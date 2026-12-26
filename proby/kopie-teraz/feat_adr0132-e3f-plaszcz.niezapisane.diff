@@ -1,0 +1,196 @@
+diff --git a/tools/blender/garments/chains.py b/tools/blender/garments/chains.py
+index 9918f7226..ccdaa9792 100644
+--- a/tools/blender/garments/chains.py
++++ b/tools/blender/garments/chains.py
+@@ -96,14 +96,14 @@ def belly(who):
+     return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BELLY[1]] * 2)] * 2)]
+ 
+ 
+-def leg_sizes(who, side):
++def leg_sizes(who, side, bent=BENT):
+     """[(bone, the bone it hangs on, cone, cone when bent)] of a thigh and a shin with the trousers on, a cone being (from, to, radii) in the file's own pose: as thick
+     as they are at the front and at the side the sheet lies on, standing and in a seat (`SEAT`)."""
+     turn, shift = drape.bones(who.s.at, who.names, SEAT)
+     lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
+     out, mark = [], 1 if side == 'L' else -1
+-    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], BENT[0]),
+-                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], BENT[1])):
++    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], bent[0]),
++                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], bent[1])):
+         k = who.names.index(bone)
+         ends = [who.s.at[n] * [mark, 1, 1] for n in (a, b)]
+         stands = thick(who.legs, who.legs_t, *ends, STANDS)
+diff --git a/tools/blender/garments/coat.py b/tools/blender/garments/coat.py
+index fe77f8f91..71e57d870 100644
+--- a/tools/blender/garments/coat.py
++++ b/tools/blender/garments/coat.py
+@@ -19,6 +19,8 @@ OFF = .005  # the least metres between the coat and what is worn under it
+ PAD = .008  # metres the shoulder is squared by
+ WIDEST = .034  # metres between two points of the seam at the belt at most: the flap's columns start there
+ EDGE, TURNED = .016, .7  # metres the turned-in edge reaches inside, and its share of the edge's thickness there
++LAPS_FROM = .12  # metres under the belt from which on the two flaps lap whole
++UNDER = .014  # metres his left flap runs before the right one where they lap
+ STILL = (.92, .62, .45), (.0, .55, 1)  # a thigh's share in the still flap: at the front edge, the side and the vent; how it grows below the belt
+ 
+ 
+@@ -34,7 +36,7 @@ def coat(who, card, build, worn):
+     n = placed(p, t)
+     made, side, mid = {}, np.where(p[t].mean(1)[:, 0] < 0, 'L', 'R'), p[t].mean(1)
+     sleeve = arm[t].min(1) >= 0 if len(arm) == len(p) else np.concatenate([arm, np.full(len(p) - len(arm), -1.0)])[t].mean(1) > 0
+-    front = form.seam(mid) > 0
++    front = np.where(w[t][:, :, -1].all(1) & (mid[:, 1] < form.belt), w[t][:, :, -FLAP].mean(1) < np.where(mid[:, 0] < 0, form.side[-1], form.side[1]), form.seam(mid) > 0)
+     for name, (e, own) in entry.items():
+         if own['rodzaj'] != 'panel':
+             continue
+@@ -60,8 +62,9 @@ class Form:
+         self.arm = self.at['UpperArm'][1]
+         self.pit = self.arm - .075
+         self.flare = k['rozszerzenie_na_m_mm'] / 1000
+-        self.vent = self.at['UpperLeg'][1] - k['rozciecie_pod_biodrem_mm'] / 1000
++        self.laps = k['zaklad_rozciecia_mm'] / 1000
+         self.open = np.array(k['rozpiecie_mm']) / 1000
++        self.side = {}  # {side: the place of the side seam in its flap}
+         self.flaps = {}  # {side: (the columns' places from the front edge to the vent, points [row, column])}
+         pod = pieces.Pod([e for e in worn if not e.name.startswith(('rekaw', 'mankiet', 'kolnierz', 'karczek', 'klamra', 'guziki', 'listwa', 'kieszen'))])
+         chest, room = k['luz_klatka_mm'] / 1000, k['luz_mm'] / 1000
+@@ -86,10 +89,10 @@ class Form:
+         return side * (np.pi - np.interp(self.half(y), q[:, 0], fine))
+ 
+     def back_way(self, y, side):
+-        """The turn at which the edge of the vent lies."""
+-        gap = .0005 + .014 * ss(self.vent + .02, self.hem, y)
+-        fine = np.linspace(0, .5, 30)
+-        return side * np.interp(gap, self.on(fine, np.full(30, y))[:, 0], fine)
++        """The turn at which the edge of the vent lies: a little past the middle, and that of his left flap further, under the right one."""
++        past = (self.laps if side < 0 else .008) * ss(self.belt - LAPS_FROM * .55, self.belt - LAPS_FROM, y)
++        fine = np.linspace(-.6, .6, 41)
++        return side * np.interp(-past, self.on(fine, np.full(41, y))[:, 0], fine)
+ 
+     def seam(self, p):
+         """Above nought in front of the side seam."""
+@@ -115,7 +118,7 @@ def top(who, k, worn, form):
+     b = (b * b * (3 - 2 * b))[:, None]
+     q = close * (1 - b) + np.column_stack([hung[:, 0], out[:, 1], hung[:, 2]]) * b
+     q = evened(p, t, q, 3, cut.edge)
+-    under = [e for e in worn if e.name.startswith(('przod', 'plecy', 'rekaw', 'mankiet', 'pasek', 'nogawki', 'kieszen', 'listwa'))]
++    under = [e for e in worn if e.name.startswith(('przod', 'plecy', 'pasek', 'nogawki', 'kieszen', 'listwa'))]
+     for e in under:
+         near = e.t[(e.p[e.t][:, :, 1] > form.belt - .06).all(1)]
+         if len(near):
+@@ -190,8 +193,11 @@ def with_flaps(who, form, p, t, w):
+             long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+             q = form.on(np.interp(s * long[-1], long, fine), np.full(cols, y))
+             k = ss(.12, 0, r)
++            if side < 0:
++                q[:, 2] -= UNDER * ss(form.laps + .05, form.laps * .5, np.abs(q[:, 0])) * (q[:, 2] > 0) * ss(LAPS_FROM * .55, LAPS_FROM, form.belt - y)
+             q[:, [0, 2]] += k * (ring - form.on(form.cloth.way(ring), ring[:, 1]))[:, [0, 2]]
+             rows.append(q)
++        form.side[side] = s[np.argmin(np.abs(form.seam(ring)))]
+         form.flaps[side] = s, np.array([ring, *rows])
+         q = np.concatenate(rows)
+         place = np.column_stack([np.tile(s, len(rows)), np.repeat(ROWS[1:], cols), np.full(len(q), side)])
+@@ -254,10 +260,8 @@ def collar(who, form, name, own, under):
+     along = pieces.unit(np.gradient(q, axis=0))
+     up = pieces.evened_rows(pod.under(q)[1], 3)
+     away = pieces.unit(np.cross(along, up))
+-    centre = np.array([0, 0, neck[2]])
+-    sign = np.sign((away * ((q - centre) * [1, 0, 1])).sum(1))
+-    away *= sign[:, None]
+-    rows, lift = [], []
++    away *= np.sign(away[2, 0] * q[2, 0])  # out on the chest, and so all the way round
++    rows = []
+     fold = q + np.array([0, 1.0, 0]) * (stand * behind)[:, None] + away * (.004 * behind)[:, None]
+     rows.append(q - up * .002 - away * .004)
+     rows.append(fold)
+diff --git a/tools/blender/garments/coatchains.py b/tools/blender/garments/coatchains.py
+index f067c744a..d23818080 100644
+--- a/tools/blender/garments/coatchains.py
++++ b/tools/blender/garments/coatchains.py
+@@ -10,8 +10,9 @@ from chains import HELD, rounded
+ 
+ CHAINS, JOINTS = 5, 4  # chains round a flap, and joints down each
+ OVER = .05  # metres over the belt at which he holds the chains' upper point
+-ROOM = .014  # metres from the trousers to the flap's middle line at least: at rest the card's room keeps it further
+-AROUND = .92  # share of the trousers' points round a standing leg that lie inside its cone
++ROOM = .010, .022  # metres from the trousers to the middle line of his left and right flap at least: the left one lies under the other at the vent
++AROUND = .60  # share of the trousers' points round a standing leg that lie inside its cone
++BENT = (80, 85), (85, 85)  # as `chains.BENT`: a flap lies on the thigh's side too, where the hip is widest
+ BEHIND = .10  # metres: how round the seat is
+ GRIP, FOLDS = .2, .75  # as the apron's (`chains.HOLDS`, `chains.FOLDS`)
+ 
+@@ -72,7 +73,7 @@ def seat(who):
+ def legs_of(who, side):
+     out = []
+     for own in (side, 'R' if side == 'L' else 'L'):
+-        out += [(bone, over, stands, bent) for (bone, over, _, bent), stands in zip(chains.leg_sizes(who, own), round_leg(who, own))]
++        out += [(bone, over, stands, bent) for (bone, over, _, bent), stands in zip(chains.leg_sizes(who, own, BENT), round_leg(who, own))]
+     return out + chains.belly(who) + seat(who)
+ 
+ 
+@@ -96,7 +97,7 @@ def hung(who, made, places, material):
+             return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
+         legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in legs_of(who, letter)]
+         entries.append({'joints': joints[-1], 'rest': rounded(at), 'hold': hold, 'bulge': rounded(middle - (at[:-1] + at[1:]) / 2), 'legs': legs, 'copies': [c[:2] for c in copies[-1]],
+-                        'room': rounded(ROOM), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS))})
++                        'room': rounded(ROOM[side > 0]), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, FOLDS))})
+         nodes.append([(n, q) for chain, x in zip(joints[-1], at) for n, q in zip(chain, x[HELD - 1:])])
+     first = sum(map(len, copies))
+     count, weights = CHAINS * JOINTS, {}
+diff --git a/tools/blender/garments/garmentbuild.py b/tools/blender/garments/garmentbuild.py
+index f4993d7f1..7c4daa74d 100644
+--- a/tools/blender/garments/garmentbuild.py
++++ b/tools/blender/garments/garmentbuild.py
+@@ -133,6 +133,9 @@ def cut_away(who, sewn, body, whole):
+     p, n = body.points, glb.array(body.at['NORMAL']).astype(float)
+     left = [t[~layers.hidden(p, t, n, tight, edge, safe)] for t in tris]
+     left = [t[~layers.apart(p, t, edge, tight, safe)] for t in left]
++    over = next((made for g, made in sewn if g['klucz'] == 'plaszcz'), None)
++    if over:
++        left = under_coat(who, sewn, over, p, left, n)
+     for i, (_, made) in enumerate(sewn):  # of the cloth only what lies deep under a sheet that hangs from the chest: a skirt swings away from the legs
+         bibs = [sheet(made_['przod']) for g, made_ in sewn[i + 1:] if g['klucz'] == 'fartuch']
+         for name, e in made.items():
+@@ -142,6 +145,18 @@ def cut_away(who, sewn, body, whole):
+     return skins, left, said
+ 
+ 
++def under_coat(who, sewn, over, p, tris, n):
++    """The skin's triangles `tris` left under the coat `over`, and the shirt under it cut down in place: what lies deep behind its edges. The trousers stay whole, for the flaps swing."""
++    cover = [e for k, e in over.items() if k.startswith(('przod', 'plecy', 'rekaw'))]
++    edge = layers.openings(cover, (0, 0))
++    safe = np.where(np.abs(edge[:, 0]) > abs(who.s.at['LowerArm'][0]), layers.CUFF, np.where(edge[:, 1] < who.belt - .02, layers.LEG, layers.UNDER_COAT))
++    for g, made in sewn:
++        if g['warstwa'] < 20:
++            for name, e in made.items():  # the sleeves lie in the coat's own from the armhole to the wrist
++                layers.compact(e, np.full(len(e.t), True) if name.startswith(('rekaw', 'mankiet')) else layers.hidden(e.p, e.t, e.n, cover, edge, safe))
++    return [t[~layers.hidden(p, t, n, cover, edge, safe)] for t in tris]
++
++
+ def sheet(e):
+     """The front of an apron."""
+     return tailor.Element(e.name, e.role, e.p, e.n, e.w, e.t[(e.t < apron.face()).all(1)], e.edge)
+diff --git a/tools/blender/garments/garments/plaszcz.json b/tools/blender/garments/garments/plaszcz.json
+index cfdc3caad..95c983c16 100644
+--- a/tools/blender/garments/garments/plaszcz.json
++++ b/tools/blender/garments/garments/plaszcz.json
+@@ -10,7 +10,7 @@
+     "luz_klatka_mm": 13,
+     "rozpiecie_mm": [62, 70, 108],
+     "rozszerzenie_na_m_mm": 60,
+-    "rozciecie_pod_biodrem_mm": 60
++    "zaklad_rozciecia_mm": 45
+   },
+   "elementy": [
+     { "id": "przod_L", "element": "przod", "strona": "L", "rola": "plaszcz" },
+diff --git a/tools/blender/garments/layers.py b/tools/blender/garments/layers.py
+index 3e7036f7a..9ddfd568c 100644
+--- a/tools/blender/garments/layers.py
++++ b/tools/blender/garments/layers.py
+@@ -17,6 +17,7 @@ STITCH, SEAM = .0012, .0016  # metres: a stitch line's width, the dark of the se
+ CUFF, LEG = .14, .32  # the same at a cuff and at a trouser leg, down which an eye sees further
+ ROUND = .40  # metres to each side in which an island of the skin has cloth
+ UNDER_BIB = .05  # the same under an apron's bib, whose sides stand off the shirt when the body bends
++UNDER_COAT = .09  # the same behind the front edges of an open coat
+ SAFE, LID = .065, .10  # metres a hidden triangle lies from the edge of what covers it, and the furthest a cover may hang over it
+ 
+ 

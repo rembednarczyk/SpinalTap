@@ -1,0 +1,23 @@
+import { it } from "vitest";
+import { writeFileSync } from "node:fs";
+import { deptakFrames } from "./deptak-fixture";
+it("x", () => {
+  const out: string[] = [];
+  for (const f of deptakFrames()) {
+    const xs = f.b.ring.map((p) => p.x), zs = f.b.ring.map((p) => p.z);
+    out.push(`${f.b.id} ${f.b.name ?? ""} ${f.style.wall ?? JSON.stringify(f.style).slice(0, 300)} mat=${f.style.wallDetail} win=${f.style.window} shop=${f.style.shopfront} st=${f.storey.toFixed(2)} base=${f.b.base.toFixed(1)} top=${f.top.toFixed(1)} x ${Math.min(...xs).toFixed(0)}..${Math.max(...xs).toFixed(0)} z ${Math.min(...zs).toFixed(0)}..${Math.max(...zs).toFixed(0)}`);
+    for (const w of f.walls) if (w.bay > 0) out.push(`   (${w.a.x.toFixed(2)},${w.a.z.toFixed(2)})-(${w.b.x.toFixed(2)},${w.b.z.toFixed(2)}) len ${w.length.toFixed(2)} bay ${w.bay.toFixed(2)} n ${w.nx.toFixed(2)},${w.nz.toFixed(2)}`);
+  }
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/p1d2a2-frames.txt", out.join("\n"));
+});
+import { clinicCell } from "./facade2077-fixture";
+import { MeshSink } from "../src/renderer/mesh-sink";
+import { planNearFrames } from "../src/renderer/mapcity/cell-plan";
+it("clinic", () => {
+  const f = deptakFrames().find((x) => x.b.id === 1423)!;
+  void clinicCell;
+  const s = new MeshSink(); planNearFrames(s, [f], false);
+  const out: string[] = [JSON.stringify({ d: f.b.doorways, p: f.b.plates, l: f.b.levels })];
+  for (let v = 0; v < s.positions.length / 3; v++) if (s.normals[3 * v + 2]! < -0.98 && s.uvs2[2 * v]! % 128 > 0.5) out.push([s.positions[3 * v], s.positions[3 * v + 1], s.positions[3 * v + 2], s.uvs[2 * v], s.uvs[2 * v + 1], s.uvs2[2 * v]].map((x) => x!.toFixed(2)).join(" "));
+  writeFileSync("/tmp/claude-0/s/999399459739/scratchpad/p1d2a2-clinic.txt", out.join("\n"));
+});

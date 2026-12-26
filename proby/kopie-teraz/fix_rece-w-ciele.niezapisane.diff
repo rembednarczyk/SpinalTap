@@ -1,3 +1,15 @@
+diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
+index 3e5e22180..75ded4c65 100644
+--- a/packages/engine/src/renderer/arm-clear.ts
++++ b/packages/engine/src/renderer/arm-clear.ts
+@@ -381,6 +381,7 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+     if (rests > 0) restArm(s, shown, rests, size, dt);
+     // On its way to the thigh it goes round it, not through.
+     clearArm(s, shown, shown.free[side] * (1 - shown.rests[side] ** 4), hung, dt);
++    if (side === 1) (globalThis as any).DBG = `out ${(shown.out[1] * 57.3).toFixed(1)} back ${(shown.back[1] * 57.3).toFixed(1)} turn ${(114.6 * Math.acos(Math.min(1, Math.abs(shown.turn[1].w)))).toFixed(1)} fold ${(114.6 * Math.acos(Math.min(1, Math.abs(shown.fold[1].w)))).toFixed(1)} hung ${shown.hung[1].toFixed(2)}`;
+   }
+   shown.fresh = false;
+ };
 diff --git a/packages/engine/src/renderer/arm-room.ts b/packages/engine/src/renderer/arm-room.ts
 index 763a6f755..80087c5bd 100644
 --- a/packages/engine/src/renderer/arm-room.ts
@@ -19,10 +31,18 @@ index 763a6f755..80087c5bd 100644
  /** How far the figure's free arms lean out (radians) walking (0) .. at a full run (1). */
  export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
 diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
-index 330cf3c03..113a90eb5 100644
+index 330cf3c03..83eef46b6 100644
 --- a/packages/engine/src/renderer/character-animation.ts
 +++ b/packages/engine/src/renderer/character-animation.ts
-@@ -251,7 +251,7 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
+@@ -5,6 +5,7 @@ import type { CharacterRig, Swing } from "./character-rig";
+ import { nextBlow, noteStagger } from "./fight-notes";
+ import { closeHand, easeHands } from "./finger-pose";
+ import { type LadderRungs, reachForRungs } from "./ladder-hands";
++import { limpOf } from "./clips/leg-pose";
+ import { AIM_HOLD, applyStagger, pointPistol, poseWeaponArms, smooth } from "./character-poses";
+ import { turnToes } from "./toes-up";
+ import { beginReload, hurryReload, reloadDown, reloadReach } from "./reload-motion";
+@@ -251,7 +252,7 @@ const swingIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w:
  
  /** Takes an arm posed as `freeArm` over into a jog's, `w` of the way. */
  const jogIn = (rig: CharacterRig, side: 0 | 1, swing: number, run: number, w: number): void => {
