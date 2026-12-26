@@ -1,6 +1,6 @@
 {
   "opis": "ADR-0079 0b, ?koszt=karta: progi rozstrzygnięcia, równe 30 kl./s, pytanie na początku, liczenie odświeżeń",
-  "testy": ["packages/app/test/city-cost-card.test.ts", "packages/app/test/frame-gate.test.ts", "packages/app/test/city-cost.test.ts"],
+  "testy": ["packages/app/test/city-cost-card.test.ts", "packages/app/test/frame-gate.test.ts", "packages/app/test/city-cost.test.ts", "packages/app/test/city-cost-limit.test.ts"],
   "mutacje": [
     { "nazwa": "PACER_SHARE ×0,5", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "export const PACER_SHARE = 0.5;", "zamiana": "export const PACER_SHARE = 0.25;" },
     { "nazwa": "PACER_SHARE ×3", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "export const PACER_SHARE = 0.5;", "zamiana": "export const PACER_SHARE = 1.5;" },
@@ -17,7 +17,7 @@
     { "nazwa": "termin od klatki, nie od terminu", "plik": "packages/app/src/frame-gate.ts", "tekst": "(late > step ? step : step - late)", "zamiana": "step" },
     { "nazwa": "przestój nadrabiany", "plik": "packages/app/src/frame-gate.ts", "tekst": "(late > step ? step : step - late)", "zamiana": "(late === Infinity ? step : step - late)" },
     { "nazwa": "czas wstrzymanych odświeżeń zgubiony", "plik": "packages/app/src/frame-gate.ts", "tekst": "this.held += delta();", "zamiana": "this.held = 0;" },
-    { "nazwa": "wstrzymania z poprzedniej klatki zostają", "plik": "packages/engine/src/perf/frame-cost.ts", "tekst": "this.before = this.longest = this.refused = 0;", "zamiana": "this.before = this.longest = 0;", "testy": ["packages/engine/test/frame-cost.test.ts"] },
+    { "nazwa": "wstrzymania z poprzedniej klatki zostają", "plik": "packages/engine/src/perf/frame-cost.ts", "tekst": "this.before = this.refused = 0;", "zamiana": "this.before = 0;", "testy": ["packages/engine/test/frame-cost.test.ts"] },
     { "nazwa": "gra z trzema klatkami w locie", "plik": "packages/engine/src/renderer/gpu-pacer.ts", "tekst": "public maxInFlight = 2,", "zamiana": "public maxInFlight = 3,", "testy": ["packages/engine/test/gpu-pacer.test.ts"] },
     { "nazwa": "gra z jedną klatką w locie", "plik": "packages/engine/src/renderer/gpu-pacer.ts", "tekst": "public maxInFlight = 2,", "zamiana": "public maxInFlight = 1,", "testy": ["packages/engine/test/gpu-pacer.test.ts"] },
     { "nazwa": "jedno odświeżenie: zapas ×0,5", "plik": "packages/app/src/city-cost-verdict.ts", "tekst": "const everyRefresh = (1 + NEAR) * e.period;", "zamiana": "const everyRefresh = (1 + NEAR * 0.5) * e.period;" },
