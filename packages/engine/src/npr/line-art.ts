@@ -1,11 +1,9 @@
 import { type Camera, Color3, GeometryBufferRenderer, PostProcess, type Scene, ShaderStore } from "../babylon";
 import { CONTACT_SHADE_TINT, type ContactShade } from "./contact-shade";
 import { ContactShadePass } from "./contact-shade-pass";
-import { filmedHex } from "./film-curve";
 import { keepCutOutDepth } from "./gbuffer-cut-outs";
 import { type GBufferCaps, NORMAL_DECODE_GLSL, gbufferBytes, gbufferFormats, normalDefines } from "./gbuffer-formats";
 import { type InkLight, PAINTED_INK, PAINTED_INK_GLSL, PAINTED_INK_UNIFORMS, PAINTED_LINE_GLSL, PaintedInk } from "./painted-ink";
-import type { LightingRig } from "./lighting";
 import type { ToonMaterials } from "./toon-material";
 
 /**
@@ -255,24 +253,9 @@ export class LineArt {
   }
 }
 
-/** The rig with its haze as the paint pass shows it, or far ink would lie lighter on the air than the air itself; made anew only as the haze changes. */
-const filmedRig = (rigOf: () => LightingRig): (() => LightingRig) => {
-  let last: LightingRig | null = null;
-  let shown: LightingRig | null = null;
-  return () => {
-    const rig = rigOf();
-    if (rig !== last || shown === null) shown = { ...rig, fogColor: filmedHex(rig.fogColor, rig.ambient) };
-    last = rig;
-    return shown;
-  };
-};
-
 /** What colours the painted ink (ADR-0143): the materials' own light, null where their look has none. */
-export const inkLightOf = (materials: Pick<ToonMaterials, "cityLook" | "currentRig" | "dusk">): InkLight | null => {
-  const { ink, paint } = materials.cityLook;
-  const rig = () => materials.currentRig;
-  return ink ? { rig: paint ? filmedRig(rig) : rig, rim: () => materials.dusk.inkRim } : null;
-};
+export const inkLightOf = (materials: Pick<ToonMaterials, "cityLook" | "currentRig" | "dusk">): InkLight | null =>
+  materials.cityLook.ink ? { rig: () => materials.currentRig, rim: () => materials.dusk.inkRim } : null;
 
 /** The capabilities that pick the geometry buffer's formats. */
 const gbufferCaps = (scene: Scene): GBufferCaps => {

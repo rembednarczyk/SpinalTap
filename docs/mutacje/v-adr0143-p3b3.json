@@ -1,0 +1,245 @@
+{
+ "opis": "Weryfikacja P3b-3: miejsca, których autor nie objął",
+ "testy": [
+  "packages/engine/test/lantern-lines.test.ts",
+  "packages/engine/test/lantern-look.test.ts",
+  "packages/engine/test/lantern-light.test.ts"
+ ],
+ "mutacje": [
+  {
+   "nazwa": "W1 fronty planowane pod losowe kable",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "overheadOf(cell.spans, entries.drawnGround)",
+   "zamiana": "overheadOf(spans, entries.drawnGround)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W2 szkło nie obraca się z bryłą",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "panes(at, turned(at))",
+   "zamiana": "panes(at, 0)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W3 wachlarze w jednym kolorze",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: LANTERN.hang })",
+   "zamiana": "({ at, color: \"#ffa410\", hang: LANTERN.hang })",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W4 losowe lampiony w jednym kolorze",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ at, color: c.lanterns!, hang: SHORT })",
+   "zamiana": "({ at, color: \"#ffa410\", hang: SHORT })",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W5 szkło bez koloru lampionu",
+   "plik": "packages/engine/src/renderer/mapcity/lantern.ts",
+   "tekst": "const color: Rgba = [r, g, b, LANTERN_GLOW];",
+   "zamiana": "const color: Rgba = [r, r, r, LANTERN_GLOW];",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W6 telefon: kwadrat nie rośnie z daleka",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec3(0.0, 1.0, 0.0) * at.y) * half3 * vSwell;",
+   "zamiana": "vec3(0.0, 1.0, 0.0) * at.y) * half3;",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W7 bryła w innym kolorze niż szkło",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lanternBody(sink, at, color, hang)",
+   "zamiana": "lanternBody(sink, at, \"#ffa410\", hang)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W8 losowe lampiony na długiej zawieszce",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "lanternBody(sink, at, color, hang)",
+   "zamiana": "lanternBody(sink, at, color)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W9 komórka: szkło nad innym brukiem",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "planLanternGlass(signs, cell.spans, cell.bounds, lite, entries.drawnGround)",
+   "zamiana": "planLanternGlass(signs, cell.spans, cell.bounds, lite, () => null)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W10 komórka: bryły nad innym brukiem",
+   "plik": "packages/engine/src/renderer/mapcity/cell-builder.ts",
+   "tekst": "planLanternBodies(sink, cell.spans, cell.bounds, lite, this.deps.entries.drawnGround)",
+   "zamiana": "planLanternBodies(sink, cell.spans, cell.bounds, lite, () => null)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/facade2077-cell.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W11 hak odwrócony w ścianę",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "({ x: at.x + n.x * d, y: at.y, z: at.z + n.z * d })",
+   "zamiana": "({ x: at.x - n.x * d, y: at.y, z: at.z - n.z * d })",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W12 kabel bez zwisu",
+   "plik": "packages/engine/src/renderer/mapcity/street-lanterns.ts",
+   "tekst": "cable(sink, c.a, c.b, c.sag, DARK",
+   "zamiana": "cable(sink, c.a, c.b, 0, DARK",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W13 skrzynki tylko gdy cała blisko osi",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": ".filter((b) => b.ring.some((r) => near(r.x, r.z)))",
+   "zamiana": ".filter((b) => b.ring.every((r) => near(r.x, r.z)))",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W14 skrzynki tylko z pierwszej połowy kabla",
+   "plik": "packages/engine/src/renderer/drones/patrol-world.ts",
+   "tekst": "const n = Math.ceil(long / LINE_PIECE);\n  return Array.from({ length: n }",
+   "zamiana": "const n = Math.ceil(long / LINE_PIECE);\n  return Array.from({ length: Math.ceil(n / 2) }",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts",
+    "packages/engine/test/lane-planner.test.ts",
+    "packages/engine/test/neon-curtain.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W15 środek serca wyżej",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "vec2(0.5, 0.42)",
+   "zamiana": "vec2(0.5, 0.58)",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W16 dno nie rośnie w dół",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-shader.ts",
+   "tekst": "* (1.0 - abs(normal.y))",
+   "zamiana": "",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W17 kabel o 0,8 m niżej na północnym haku",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "[312.85, 8.37, -72.14",
+   "zamiana": "[312.85, 7.57, -72.14",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W18 streetLanterns bez zwisu kabla",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "STREET_CABLES.flatMap((c) => lanternSpots(c)",
+   "zamiana": "STREET_CABLES.flatMap((c) => lanternSpots({ ...c, sag: 0 })",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  },
+  {
+   "nazwa": "W19 dwa sąsiednie kable na jednym haku",
+   "plik": "packages/engine/src/renderer/mapcity/lantern-lines.ts",
+   "tekst": "[313.35, 8.15, -72.17",
+   "zamiana": "[312.85, 8.37, -72.14",
+   "testy": [
+    "packages/engine/test/lantern-lines.test.ts",
+    "packages/engine/test/lantern-look.test.ts",
+    "packages/engine/test/lantern-light.test.ts"
+   ],
+   "oczekiwanie": "pada"
+  }
+ ]
+}
