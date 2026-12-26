@@ -1,0 +1,51 @@
+diff --git a/docs/mutacje/adr0143-p1d-farba.json b/docs/mutacje/adr0143-p1d-farba.json
+index 68136f01d..c3a3b10e2 100644
+--- a/docs/mutacje/adr0143-p1d-farba.json
++++ b/docs/mutacje/adr0143-p1d-farba.json
+@@ -4830,6 +4830,16 @@
+    "testy": [
+     "packages/engine/test/superstructure-measures.test.ts"
+    ]
++  },
++  {
++   "nazwa": "znak ściany widoczny bez farby",
++   "plik": "packages/engine/src/npr/toon-city.ts",
++   "tekst": "seed = (floor(fract(meta.y) * 256.0) + 0.5) / 256.0;",
++   "zamiana": "seed = fract(meta.y);",
++   "oczekiwanie": "pada",
++   "testy": [
++    "packages/engine/test/wall-marks.test.ts"
++   ]
+   }
+  ]
+ }
+diff --git a/packages/engine/test/wall-marks.test.ts b/packages/engine/test/wall-marks.test.ts
+index e37a67fb5..482df7721 100644
+--- a/packages/engine/test/wall-marks.test.ts
++++ b/packages/engine/test/wall-marks.test.ts
+@@ -12,6 +12,7 @@ import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
+ import { cityAround, near3 } from "./landmark-fixture";
+ import { SEED, wall } from "./painted-wall";
+ import { built, houses } from "./superstructure-kinds";
++import { toonPixel } from "./toon-pixel";
+ 
+ /** Which of a building's faces the painted look takes for a trim and which for a wall without windows (`PLAIN_WALL`, ADR-0143 P1d-1): a trim is calm, a wall has the patches and the strokes. */
+ 
+@@ -57,6 +58,17 @@ describe("the marks of a wall without windows and of a trim", () => {
+     }
+   });
+ 
++  it("change no pixel of the player's game, nor of its rooms, its dusk and its panes without the paint", () => {
++    const at = (meta: readonly number[], defines: readonly string[], q: readonly number[], n: readonly number[]) => toonPixel({ defines: ["FACADE", ...defines], with: { vUV2: [...meta], vUV: [...q], vNormal: [...n], vWorldPos: [q[0]!, q[1]!, 0], cameraPosition: [1, 3, 6] } });
++    const lit = new Set<string>();
++    for (const defines of [[], ["DUSK"], ["DUSK", "ROOMS", "PANES"]]) for (const seed of [0.02, SEED, 0.83]) for (const q of [[0.4, 0.3], [2.3, 4.1], [5.7, 9.6]]) for (const n of [[0, 0, 1], [0, 1, 0]]) {
++      const color = at(trimMeta(seed), defines, q, n);
++      expect(at(plainMeta(seed), defines, q, n), `${defines} ${seed} ${q} ${n}`).toEqual(color);
++      lit.add(color.join(" "));
++    }
++    expect(lit.size).toBeGreaterThan(5);
++  });
++
+   it("are written by the plans: an attic over the eaves is a wall, its cornices are trims", () => {
+     const f = facadeFrame(house(), () => null);
+     const sink = new MeshSink();
