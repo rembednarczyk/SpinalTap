@@ -1,5 +1,181 @@
+diff --git a/docs/mutacje/rece-w-ciele.json b/docs/mutacje/rece-w-ciele.json
+index 87e6b81f6..4d8a409e1 100644
+--- a/docs/mutacje/rece-w-ciele.json
++++ b/docs/mutacje/rece-w-ciele.json
+@@ -1038,8 +1038,8 @@
+   {
+    "nazwa": "LIFT.least 0,15",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.15, most: 0.24, up: 0.6, down: 0.15 }",
++   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
++   "zamiana": "LIFT = { least: 0.15, most: 0.24, down: 0.15 }",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1047,8 +1047,8 @@
+   {
+    "nazwa": "LIFT.least 0,02",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.02, most: 0.24, up: 0.6, down: 0.15 }",
++   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
++   "zamiana": "LIFT = { least: 0.02, most: 0.24, down: 0.15 }",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1056,8 +1056,8 @@
+   {
+    "nazwa": "LIFT.most 0,1",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.05, most: 0.1, up: 0.6, down: 0.15 }",
++   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
++   "zamiana": "LIFT = { least: 0.05, most: 0.1, down: 0.15 }",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1065,26 +1065,8 @@
+   {
+    "nazwa": "LIFT.most 0,7",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.05, most: 0.7, up: 0.6, down: 0.15 }",
+-   "testy": [
+-    "packages/engine/test/arm-rest.test.ts"
+-   ]
+-  },
+-  {
+-   "nazwa": "LIFT.up 0,1",
+-   "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.1, down: 0.15 }",
+-   "testy": [
+-    "packages/engine/test/arm-rest.test.ts"
+-   ]
+-  },
+-  {
+-   "nazwa": "LIFT.up 6",
+-   "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 6, down: 0.15 }",
++   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
++   "zamiana": "LIFT = { least: 0.05, most: 0.7, down: 0.15 }",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1092,8 +1074,8 @@
+   {
+    "nazwa": "LIFT.down 0,01",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.01 }",
++   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
++   "zamiana": "LIFT = { least: 0.05, most: 0.24, down: 0.01 }",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1101,8 +1083,8 @@
+   {
+    "nazwa": "LIFT.down 5",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 0.15 }",
+-   "zamiana": "LIFT = { least: 0.05, most: 0.24, up: 0.6, down: 5 }",
++   "tekst": "LIFT = { least: 0.05, most: 0.24, down: 0.15 }",
++   "zamiana": "LIFT = { least: 0.05, most: 0.24, down: 5 }",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1125,29 +1107,11 @@
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+   },
+-  {
+-   "nazwa": "LOWER 0",
+-   "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "[LOWER, UPWARD] = [2, 0.6]",
+-   "zamiana": "[LOWER, UPWARD] = [0, 0.6]",
+-   "testy": [
+-    "packages/engine/test/arm-rest.test.ts"
+-   ]
+-  },
+-  {
+-   "nazwa": "UPWARD 0",
+-   "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "[LOWER, UPWARD] = [2, 0.6]",
+-   "zamiana": "[LOWER, UPWARD] = [2, 0]",
+-   "testy": [
+-    "packages/engine/test/arm-rest.test.ts"
+-   ]
+-  },
+   {
+    "nazwa": "dłoń na spodniach jak na spódnicy",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "? -HAND_THICK : 0;",
+-   "zamiana": "? 0 : 0;",
++   "tekst": "flare < 0.5 ? 0 : HAND_THICK;",
++   "zamiana": "flare < 0.5 ? HAND_THICK : HAND_THICK;",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1155,8 +1119,8 @@
+   {
+    "nazwa": "dłoń na spódnicy jak na spodniach",
+    "plik": "packages/engine/src/renderer/arm-clear.ts",
+-   "tekst": "? -HAND_THICK : 0;",
+-   "zamiana": "? -HAND_THICK : -HAND_THICK;",
++   "tekst": "flare < 0.5 ? 0 : HAND_THICK;",
++   "zamiana": "flare < 0.5 ? 0 : 0;",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1299,8 +1263,8 @@
+   {
+    "nazwa": "dłonie nie leżą na udach",
+    "plik": "packages/engine/src/renderer/character-activities.ts",
+-   "tekst": "if (seat > 0) restHands",
+-   "zamiana": "if (seat > 9) restHands",
++   "tekst": "if (seat > 0) seatHands",
++   "zamiana": "if (seat > 9) seatHands",
+    "testy": [
+     "packages/engine/test/arm-rest.test.ts"
+    ]
+@@ -1421,6 +1385,33 @@
+    "testy": [
+     "packages/engine/test/arm-flung.test.ts"
+    ]
++  },
++  {
++   "nazwa": "RESTS 1,5",
++   "plik": "packages/engine/src/renderer/arm-clear.ts",
++   "tekst": "const RESTS = 6;",
++   "zamiana": "const RESTS = 1.5;",
++   "testy": [
++    "packages/engine/test/arm-rest.test.ts"
++   ]
++  },
++  {
++   "nazwa": "RESTS 60",
++   "plik": "packages/engine/src/renderer/arm-clear.ts",
++   "tekst": "const RESTS = 6;",
++   "zamiana": "const RESTS = 60;",
++   "testy": [
++    "packages/engine/test/arm-rest.test.ts"
++   ]
++  },
++  {
++   "nazwa": "siad gubi dłonie oparte o kolana",
++   "plik": "packages/engine/src/renderer/hands-on-thighs.ts",
++   "tekst": "const [left, right] = [hands[0] + (1 - hands[0]) * w, hands[1] + (1 - hands[1]) * w];",
++   "zamiana": "const [left, right] = [w, w];",
++   "testy": [
++    "packages/engine/test/arm-rest.test.ts"
++   ]
+   }
+  ]
+ }
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 279fe0a0c..901a74563 100644
+index 279fe0a0c..581c6d0cc 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -70,6 +70,8 @@ interface Shown {
@@ -11,7 +187,7 @@ index 279fe0a0c..901a74563 100644
    /** How far off the middle of its thigh a hand resting on it is held (the rig's metres). */
    readonly lift: [number, number];
    /** How far down its thigh it is (the rig's metres). */
-@@ -290,12 +292,14 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
+@@ -290,28 +292,22 @@ const clearArm = (s: Side, shown: Shown, w: number, hung: number, dt: number): v
    setTurn(arm, own);
  };
  
@@ -23,29 +199,34 @@ index 279fe0a0c..901a74563 100644
  const SLIDE = 1;
 -/** The spots of a forearm's lower end, and how far up off the thigh what pushes them out has to point. */
 -const [LOWER, UPWARD] = [2, 0.6];
+-
+-/** How much further off the thigh an arm resting on it (`own`, `bent`, `held`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
 +/** How fast a hand goes to its thigh and off it at most (per second): a blow lets it go within a frame. */
-+const RESTS = 6;
-+/** The spots of a forearm's lower end. */
-+const LOWER = +(process.env.K_LO ?? 2);
- 
- /** How much further off the thigh an arm resting on it (`own`, `bent`, `held`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
++const RESTS = 60;
++/** How much further off the thigh a hand resting on it (`at`) has to be (the rig's metres). What is before it on the way to the knee, a belly bent over it, does not lift it. */
  const liftLacking = (s: Side, at: OnThigh, size: number): number => {
-@@ -306,12 +310,12 @@ const liftLacking = (s: Side, at: OnThigh, size: number): number => {
+-  const [upper, fore] = reachThigh(s.rig, s.side, at);
+-  own.copyFrom(upper).multiplyToRef(fore, bent);
+-  placeSpots(s, points);
+-  s.hand.forEach((spot, i) => spotOnThigh(at, s.side, spot, size, points[i]!));
    // On trousers the palm lies, a wide skirt is off the thigh and swings.
-   const off = s.room.flare < 0.5 ? -HAND_THICK : 0;
+-  const off = s.room.flare < 0.5 ? -HAND_THICK : 0;
++  const thick = s.room.flare < 0.5 ? 0 : HAND_THICK;
    let most = -Infinity;
 -  // Of the forearm its lower end, where the thigh pushes it and not the belly.
-+  // Of the forearm its lower end, which the thigh may push.
-   for (let i = 0; i < HAND_SPOTS + LOWER; i++) {
-     const p = points[i]!;
-     const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + off) / size;
+-  for (let i = 0; i < HAND_SPOTS + LOWER; i++) {
+-    const p = points[i]!;
+-    const lacks = lackAt(s, p.x, p.y, p.z, thickOf(s.room, i) + off) / size;
++  for (const spot of s.hand) {
++    const p = spotOnThigh(at, s.side, spot, size, tip);
++    const lacks = lackAt(s, p.x, p.y, p.z, thick) / size;
      const upward = Vector3.Dot(way.set(away[0]!, away[1]!, away[2]!).normalize(), at.up);
 -    if (upward > (i < HAND_SPOTS ? 0 : UPWARD)) most = Math.max(most, lacks / Math.max(0.5, upward));
 +    if (upward > 0) most = Math.max(most, lacks / Math.max(0.5, upward));
    }
    return most === -Infinity ? 0 : most;
  };
-@@ -324,7 +328,7 @@ const restArm = (s: Side, shown: Shown, w: number, size: number, dt: number): vo
+@@ -324,7 +320,7 @@ const restArm = (s: Side, shown: Shown, w: number, size: number, dt: number): vo
    for (let k = first ? FIRST_STEPS : 1; k > 0; k--) {
      const on = onThigh(rig, side, lift);
      const to = Math.min(LIFT.most, Math.max(LIFT.least, lift + liftLacking(s, on, size)));
@@ -54,7 +235,7 @@ index 279fe0a0c..901a74563 100644
      at = first ? on.at : follow(at, on.at, dt * SLIDE, dt * SLIDE);
    }
    [shown.lift[side], shown.at[side]] = [lift, at];
-@@ -358,12 +362,13 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+@@ -358,12 +354,13 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
    const pad = TOUCH.fore * room.arm.loose * (1 - eased((speed - RUNS.from) / RUNS.over));
    const still = Math.max(0, 1 - speed / STANDING);
    let shown = states.get(rig);
@@ -110,3 +291,55 @@ index 5d0041b0a..1211423a2 100644
  const turnOf = (n: TransformNode): Quaternion => n.rotationQuaternion?.clone() ?? Quaternion.FromEulerAngles(n.rotation.x, n.rotation.y, n.rotation.z);
  
  /** Where a hand on its thigh is, in the body's frame. */
+diff --git a/packages/engine/test/arm-rest.test.ts b/packages/engine/test/arm-rest.test.ts
+index 99772f67d..c02b8448f 100644
+--- a/packages/engine/test/arm-rest.test.ts
++++ b/packages/engine/test/arm-rest.test.ts
+@@ -1,5 +1,6 @@
+ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+ import { Vector3 } from "../src/babylon";
++import { startStagger } from "../src/renderer/characters";
+ import { type Doing, armScene, worldOf } from "./arm-scene";
+ 
+ /*
+@@ -72,6 +73,27 @@ describe("hurt, standing, the whole of its clip", () => {
+     }
+     scene.leave(d);
+   });
++
++  it("seki: in a skirt the arms hang by the body, not held away", async () => {
++    const d = await scene.dressed("seki");
++    scene.go(d, HURT, 60);
++    const { out } = scene.watch(d, HURT, 64, 8);
++    // Degrees; 24 and 6 with 3 cm of room for the forearm.
++    expect(out[0]).toBeLessThan(20);
++    expect(out[1]).toBeLessThan(4);
++    scene.leave(d);
++  });
++
++  // The hands let go of the knees within a frame, 20 to 24 cm sitting down and 32 to 35 at a blow; on main 14 and 31.
++  it.each(["tetsu", "kurosawa"])("%s: the hands go from the knees to the lap, and off them at a blow, in one move", async (who) => {
++    const d = await scene.dressed(who);
++    scene.go(d, HURT, 60);
++    for (const jump of scene.watch(d, { ...HURT, activity: "sit" }, 40, 40).jump) expect(jump).toBeLessThan(0.13);
++    scene.go(d, HURT, 90);
++    startStagger(d.rig, 0.7);
++    for (const jump of scene.watch(d, HURT, 30, 30).jump) expect(jump).toBeLessThan(0.28);
++    scene.leave(d);
++  });
+ });
+ 
+ describe("seated", () => {
+diff --git a/packages/engine/test/arm-signs.test.ts b/packages/engine/test/arm-signs.test.ts
+index c103fdf0b..a11638c54 100644
+--- a/packages/engine/test/arm-signs.test.ts
++++ b/packages/engine/test/arm-signs.test.ts
+@@ -11,7 +11,7 @@ import { poseMeleeArms, stepSwing } from "../src/renderer/melee-poses";
+ const DT = 1 / 60;
+ const armed = (): CharacterRig => {
+   const scene = new Scene(new NullEngine());
+-  const rig = buildHeroine(scene, new ToonMaterials(scene));
++  const rig = buildHeroine(scene, new ToonMaterials(scene), "seki");
+   setWeaponDrawn(rig, true, true);
+   return rig;
+ };
