@@ -12,6 +12,7 @@ import { MeshSink, hexColor } from "../src/renderer/mesh-sink";
 import { cityAround, near3 } from "./landmark-fixture";
 import { SEED, wall } from "./painted-wall";
 import { built, houses } from "./superstructure-kinds";
+import { toonPixel } from "./toon-pixel";
 
 /** Which of a building's faces the painted look takes for a trim and which for a wall without windows (`PLAIN_WALL`, ADR-0143 P1d-1): a trim is calm, a wall has the patches and the strokes. */
 
@@ -55,6 +56,17 @@ describe("the marks of a wall without windows and of a trim", () => {
       // In the numbers of the graphics card, and whatever the surface.
       for (const x of [0, 0.5, 256]) expect([trimMeta, plainMeta].map((of) => calm([x, Math.fround(of(SEED)[1] + monument)]))).toEqual([true, false]);
     }
+  });
+
+  it("change no pixel of the player's game, nor of its rooms, its dusk and its panes without the paint", () => {
+    const at = (meta: readonly number[], defines: readonly string[], q: readonly number[], n: readonly number[]) => toonPixel({ defines: ["FACADE", ...defines], with: { vUV2: [...meta], vUV: [...q], vNormal: [...n], vWorldPos: [q[0]!, q[1]!, 0], cameraPosition: [1, 3, 6] } });
+    const lit = new Set<string>();
+    for (const defines of [[], ["DUSK"], ["DUSK", "ROOMS", "PANES"]]) for (const seed of [0.02, SEED, 0.83]) for (const q of [[0.4, 0.3], [2.3, 4.1], [5.7, 9.6]]) for (const n of [[0, 0, 1], [0, 1, 0]]) {
+      const color = at(trimMeta(seed), defines, q, n);
+      expect(at(plainMeta(seed), defines, q, n), `${defines} ${seed} ${q} ${n}`).toEqual(color);
+      lit.add(color.join(" "));
+    }
+    expect(lit.size).toBeGreaterThan(5);
   });
 
   it("are written by the plans: an attic over the eaves is a wall, its cornices are trims", () => {

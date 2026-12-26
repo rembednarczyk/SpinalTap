@@ -4830,6 +4830,16 @@
    "testy": [
     "packages/engine/test/superstructure-measures.test.ts"
    ]
+  },
+  {
+   "nazwa": "znak ściany widoczny bez farby",
+   "plik": "packages/engine/src/npr/toon-city.ts",
+   "tekst": "seed = (floor(fract(meta.y) * 256.0) + 0.5) / 256.0;",
+   "zamiana": "seed = fract(meta.y);",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/wall-marks.test.ts"
+   ]
   }
  ]
 }
