@@ -35,6 +35,7 @@ export { Constants } from "@babylonjs/core/Engines/constants";
 export { Camera as CameraClass } from "@babylonjs/core/Cameras/camera";
 export { PostProcess } from "@babylonjs/core/PostProcesses/postProcess";
 export { ShaderStore } from "@babylonjs/core/Engines/shaderStore";
+export { outlinePixelShader } from "@babylonjs/core/Shaders/outline.fragment";
 export { GeometryBufferRenderer } from "@babylonjs/core/Rendering/geometryBufferRenderer";
 export { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
 export { MultiMaterial } from "@babylonjs/core/Materials/multiMaterial";

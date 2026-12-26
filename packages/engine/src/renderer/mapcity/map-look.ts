@@ -1,5 +1,6 @@
 import type { Vec3 } from "@seki/core";
 import type { BaseTexture, Scene } from "../../babylon";
+import { marksScene } from "../../npr/city-look";
 import type { LightingRig } from "../../npr/lighting";
 import type { RenderQuality } from "../../npr/quality";
 import type { ToonMaterials } from "../../npr/toon-material";
@@ -30,9 +31,9 @@ export class MapLook {
   private daylight = 0;
 
   constructor(private readonly deps: MapLookDeps) {
-    this.signs = new MapSignMaterial(deps.scene, deps.signAtlas, deps.quality === "low" ? 512 : 1024, deps.materials.cityLook.ink, deps.materials.cityLook.dusk);
+    this.signs = new MapSignMaterial(deps.scene, deps.signAtlas, deps.quality === "low" ? 512 : 1024, marksScene(deps.materials.cityLook), deps.materials.cityLook.dusk);
     this.water = new MapWaterMaterial(deps.scene);
-    this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality), deps.materials.cityLook.towers, deps.materials.dusk);
+    this.skyline = new MapSkyline(deps.scene, deps.quality !== "low", skylineLayoutFor(deps.quality), deps.materials.cityLook.towers, deps.materials.dusk, deps.materials.cityLook.paint);
   }
 
   /** The water's ripples and the signs' hum, after the look of a new lighting rig. */
