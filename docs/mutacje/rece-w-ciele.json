@@ -360,24 +360,26 @@
    "oczekiwanie": "przechodzi"
   },
   {
-   "nazwa": "OVER_JOINT 1",
+   "nazwa": "OVER_JOINT 1 (różnica do 7 mm nad stawem)",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "OVER_JOINT = 3;",
    "zamiana": "OVER_JOINT = 1;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-close.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
-   "nazwa": "OVER_JOINT 9",
+   "nazwa": "OVER_JOINT 9 (różnica do 7 mm nad stawem)",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "OVER_JOINT = 3;",
    "zamiana": "OVER_JOINT = 9;",
    "testy": [
     "packages/engine/test/arm-poses.test.ts",
     "packages/engine/test/arm-close.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "STANDING 0.3",
@@ -750,14 +752,15 @@
    ]
   },
   {
-   "nazwa": "HIGH 0,3",
+   "nazwa": "HIGH 0,3 (udo i tak jest w tabeli)",
    "plik": "packages/engine/src/renderer/body-now.ts",
    "tekst": "HIGH = Math.cos(1);",
    "zamiana": "HIGH = Math.cos(0.3);",
    "testy": [
     "packages/engine/test/arm-close.test.ts",
     "packages/engine/test/arm-poses.test.ts"
-   ]
+   ],
+   "oczekiwanie": "przechodzi"
   },
   {
    "nazwa": "LIFTED 0,9",
