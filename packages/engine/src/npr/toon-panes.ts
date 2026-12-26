@@ -101,8 +101,8 @@ export const PANE_LOOK = {
   rows: [0.55, 1.45],
   /** Its two people: where along the house, how far in (m). */
   gardeners: [0.24, 1.25, 0.7, 2.7],
-  /** About how far apart a hall's lamps hang (m): in whole steps, half of one from its end walls. */
-  hung: 1.7,
+  /** About how far apart a hall's lamps hang (m): in whole steps, half of one from its end walls. So the gallery of the evening light has one behind the middle of each of its arches. */
+  hung: 1.65,
   /** How deep the capsules and the greenhouse are, and the greenhouse's height. */
   depth: { capsule: 1.7, green: 5.3 },
   roof: 4.7,

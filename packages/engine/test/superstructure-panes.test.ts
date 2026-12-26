@@ -614,7 +614,7 @@ describe("a pane of a superstructure (ADR-0143 P3b-2)", () => {
       // Just over a shade's rim: a metre ninety in, three metres up or over half a metre under a lower ceiling.
       const row = (y: number) => runsOf(wide, (x) => (glsl.call("paneRoom", [[x, y], [0, 0], [wide, 3.6], [1, 0, 2, 2.4], [0.5, 0.36, 0.2], PANE_ROOM.bar, 5, 0, 0.002, 6, 1]).value as number[])[2]! > 0.8);
       const lamps = row(2.95).filter(([a, b]) => b - a > 0.4);
-      const step = wide / Math.max(1, Math.round(wide / 1.7));
+      const step = wide / Math.max(1, Math.round(wide / 1.65));
       expect(lamps, `${wide}`).toHaveLength(Math.round(wide / step));
       lamps.forEach(([a, b], i) => {
         expect((a + b) / 2, `${wide}`).toBeCloseTo((i + 0.5) * step, 1);

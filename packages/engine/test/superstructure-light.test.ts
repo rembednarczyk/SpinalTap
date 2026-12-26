@@ -499,6 +499,16 @@ describe("the rooms the panes are told", () => {
       }
     }
     expect(halls).toBeGreaterThan(2);
+    // The gallery's six arches have a lamp each, straight behind their middles: at another step some would hang behind the pilasters.
+    const h = houses().find(({ d }) => d.id === "r1156579")!;
+    const arches = panesOf(faces("arkada", superSite(h.f)!.length, (fr, m) => h.d.draw(fr, m, h.f.b.rise!, superFront(h.f)!.bay)).solid).filter((f) => told(f).room === PANE_ROOM.bar);
+    expect(arches).toHaveLength(6);
+    for (const f of arches) {
+      const t = told(f);
+      const each = glsl.call("lampStep", [t.left + t.right, PANE_LOOK.hung]).value as number;
+      const off = (t.left / each) % 1;
+      expect(Math.abs(off - 0.5) * each).toBeLessThan(0.15);
+    }
   });
 
   it("are one bar behind an arcade's arches", () => {

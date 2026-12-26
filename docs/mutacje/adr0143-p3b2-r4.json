@@ -369,26 +369,6 @@
    "oczekiwanie": "pada"
   },
   {
-   "nazwa": "krok lamp sali ×0,5",
-   "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "hung: 1.7",
-   "zamiana": "hung: 0.85",
-   "testy": [
-    "packages/engine/test/superstructure-panes.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
-   "nazwa": "krok lamp sali ×3",
-   "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "hung: 1.7",
-   "zamiana": "hung: 5.1",
-   "testy": [
-    "packages/engine/test/superstructure-panes.test.ts"
-   ],
-   "oczekiwanie": "pada"
-  },
-  {
    "nazwa": "krok zaokrąglony w dół",
    "plik": "packages/engine/src/npr/toon-panes.ts",
    "tekst": "floor(wide / about + 0.5)",

@@ -568,6 +568,36 @@
    "testy": [
     "packages/engine/test/superstructure-light.test.ts"
    ]
+  },
+  {
+   "nazwa": "odstęp lamp sali w dół",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "hung: 1.65,",
+   "zamiana": "hung: 0.825,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odstęp lamp sali do dawnego 1,7",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "hung: 1.65,",
+   "zamiana": "hung: 1.7,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
+  },
+  {
+   "nazwa": "odstęp lamp sali w górę",
+   "plik": "packages/engine/src/npr/toon-panes.ts",
+   "tekst": "hung: 1.65,",
+   "zamiana": "hung: 4.95,",
+   "oczekiwanie": "pada",
+   "testy": [
+    "packages/engine/test/superstructure-light.test.ts"
+   ]
   }
  ]
 }
