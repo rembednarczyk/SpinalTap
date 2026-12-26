@@ -1,0 +1,126 @@
+diff --git a/packages/engine/src/renderer/sheet-file.ts b/packages/engine/src/renderer/sheet-file.ts
+index bd09e3989..39c963220 100644
+--- a/packages/engine/src/renderer/sheet-file.ts
++++ b/packages/engine/src/renderer/sheet-file.ts
+@@ -32,8 +32,6 @@ export interface SheetSpec {
+   /** How far the middle between two neighbouring chains bulges out of the line between them, row by row. */
+   readonly bulge: readonly (readonly Point[])[];
+   readonly legs: readonly SheetLeg[];
+-  /** The numbers of the legs whose thighs each chain lies on when they are raised, chain by chain. */
+-  readonly laps: readonly (readonly number[])[];
+   /** The still sheet's own copies of the bones: node name, and the bone it follows. */
+   readonly copies: readonly (readonly [node: string, bone: string])[];
+   /** How far off the trousers the sheet's middle line stays (m). */
+@@ -76,7 +74,6 @@ const isSheet = (v: unknown): v is SheetSpec => {
+     rowsOf(rowsOf((h: unknown): h is SheetHold[] => listOf(h, isHold), rows), chains)(s.hold) &&
+     rowsOf(rowsOf(isPoint, rows), chains - 1)(s.bulge) &&
+     listOf(s.legs, isLeg) &&
+-    rowsOf((lap: unknown): lap is number[] => listOf(lap, (l): l is number => !!s.legs[l as number]), chains)(s.laps) &&
+     listOf(s.copies, (c): c is [string, string] => Array.isArray(c) && c.length === 2 && c.every(isText)) &&
+     [s.room, s.grip, s.fold].every(Number.isFinite)
+   );
+diff --git a/packages/engine/src/renderer/sheet-net.ts b/packages/engine/src/renderer/sheet-net.ts
+index b07fccbfb..6e3e8650b 100644
+--- a/packages/engine/src/renderer/sheet-net.ts
++++ b/packages/engine/src/renderer/sheet-net.ts
+@@ -1,6 +1,6 @@
+ import { HELD, type SheetSpec } from "./sheet-file";
+ import { SheetLegs } from "./sheet-legs";
+-import { SheetSkin } from "./sheet-skin";
++import { FRAME, SheetSkin } from "./sheet-skin";
+ 
+ /**
+  * The movement of a garment's loose sheet (ADR-0132 E3f), numbers only: the points of its chains fall, keep the length of
+@@ -28,11 +28,9 @@ const DRAG = 6.3;
+ const GRAVITY = 9.81;
+ /** How much of the push of a leg is not the cloth's own speed after it: with none a running thigh threw the sheet up before it. */
+ const SOAK = 0.6;
+-/** The share of its way sideways to the still sheet's place that cloth over a raised thigh goes in a step of `STEP`. */
+-const SPREAD = 0.15;
+-/** How far a thigh is raised (`SheetLegs.bend`) from which on, and with which whole, it is a lap: 60 and 81 degrees; a running one stays under. */
+-const LAP_FROM = 0.5;
+-const LAP_WHOLE = 0.85;
++/** The share of its way sideways to the still sheet's place that the cloth goes in a step of `STEP`. */
++const SPREAD = 0.3;
++const EVEN = 0.03;
+ /** A way in one step of `STEP` (m) under which a point all but stays: threads and legs that pull against each other would shake a sheet at rest. */
+ const STILL = 0.001;
+ 
+@@ -124,7 +122,7 @@ export class SheetNet {
+ 
+   /** `legBones`: the numbers of each leg's bone, and of the one it hangs on, in the `Way`. */
+   constructor(
+-    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "laps" | "room" | "grip" | "fold">,
++    private readonly spec: Pick<SheetSpec, "rest" | "bulge" | "legs" | "room" | "grip" | "fold">,
+     legBones: readonly (readonly [own: number, over: number])[],
+     bones: number,
+   ) {
+@@ -210,6 +208,7 @@ export class SheetNet {
+       legs.place();
+       this.skin.lay(points);
+       this.spread(still, (SPREAD * h) / STEP);
++      this.even((EVEN * h) / STEP);
+       for (let pass = 0; pass < PASSES; pass++) {
+         this.pullAcross(pass % 2 === 0);
+         this.pullAlong();
+@@ -279,26 +278,42 @@ export class SheetNet {
+       }
+   }
+ 
++  /** An inner chain goes back a little to where it lies at rest between the two beside it, and they to it: canvas bends in wide curves. */
++  private even(by: number): void {
++    const { points, rest, rows } = this;
++    const { frames: f } = this.skin;
++    const side = rows * 3;
++    for (let i = side; i < points.length - side; i += 3) {
++      const r = (i % side) / 3;
++      if (r < HELD) continue;
++      const o = ((i / 3) - (r + 1 === rows ? 1 : 0)) * FRAME;
++      const at = (k: number): number => rest[i + k]! - (rest[i - side + k]! + rest[i + side + k]!) / 2;
++      const [u, v, w] = [at(0) * f[o + 9]!, at(1) * f[o + 10]!, at(2)];
++      for (let k = 0; k < 3; k++) {
++        const way = ((points[i - side + k]! + points[i + side + k]!) / 2 + f[o + k]! * u + f[o + 3 + k]! * v + f[o + 6 + k]! * w - points[i + k]!) * by;
++        points[i + k]! += way / 2;
++        points[i - side + k]! -= way / 4;
++        points[i + side + k]! -= way / 4;
++      }
++    }
++  }
++
+   /**
+-   * Over a raised thigh the cloth is drawn sideways to where the still sheet has it. With its own friction alone it slid off within a second and hung in a strip
+-   * between the legs, as Blender's does when the thigh comes up under it; laid on a thigh already raised, Blender's stays there.
++   * Draws the cloth sideways to where the still sheet has it, without giving it speed. Its own friction alone does not hold it: it slid off a raised thigh within
++   * a second and hung in a strip between the legs, and in a turn its edge stayed behind the thigh.
+    */
+-  private spread(still: ArrayLike<number>, most: number): void {
+-    const { points, legs, rows } = this;
+-    const { laps } = this.spec;
+-    for (let c = 0; c < this.chains; c++) {
+-      let up = 1;
+-      for (const l of laps[c]!) up = Math.min(up, (legs.bend[l]! - LAP_FROM) / (LAP_WHOLE - LAP_FROM));
+-      if (up <= 0) continue;
+-      const by = most * up * up * (3 - 2 * up);
+-      // Sideways: the hips' own x.
+-      const h = legs.over(laps[c]![0]!);
+-      const [ux, uy, uz] = [legs.bones[h]!, legs.bones[h + 1]!, legs.bones[h + 2]!];
+-      for (let i = (c * rows + HELD) * 3; i < (c + 1) * rows * 3; i += 3) {
+-        const way = ((still[i]! - points[i]!) * ux + (still[i + 1]! - points[i + 1]!) * uy + (still[i + 2]! - points[i + 2]!) * uz) * by;
+-        points[i]! += way * ux;
+-        points[i + 1]! += way * uy;
+-        points[i + 2]! += way * uz;
++  private spread(still: ArrayLike<number>, by: number): void {
++    const { points, before, legs, rows } = this;
++    // Sideways: the own x of the hips, which the first thigh hangs on.
++    const h = legs.over(0);
++    const [ux, uy, uz] = [legs.bones[h]!, legs.bones[h + 1]!, legs.bones[h + 2]!];
++    for (let i = 0; i < points.length; i += 3) {
++      if ((i / 3) % rows < HELD) continue;
++      const way = ((still[i]! - points[i]!) * ux + (still[i + 1]! - points[i + 1]!) * uy + (still[i + 2]! - points[i + 2]!) * uz) * by;
++      for (let k = 0; k < 3; k++) {
++        const own = way * legs.bones[h + k]!;
++        points[i + k]! += own;
++        before[i + k]! += own;
+       }
+     }
+   }

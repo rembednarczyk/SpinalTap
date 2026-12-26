@@ -32,7 +32,7 @@ Winiety i kontrastu z `Grading` nie wyłączałem, bo nie działają na shadery 
 | R/B cienia (jasność 0,06–0,12) | klinika 0,77 → 0,88 (wizja 0,88), Neon Koi 0,81 → 0,91 (1,08), deptak 0,77 → 0,87 (0,86), dachy 0,71 → 0,84 (0,78), Rynek 0,61 → 0,64 |
 | prawie czarne (poniżej 0,04) | klinika 17,5 → 15,8%, Neon Koi 36,9 → 30,7%, deptak 34,9 → 28,4%, dachy 31,9 → 25,0% |
 | zmienność jasności gładkiej ściany kliniki | 0,051 → 0,170 (ocena obrazu podała dla wizji 0,157 i 0,204) |
-| kontrast ośmiu sylwetek | cztery wyraźnie w górę, trzy w granicach 1–8%, Seki na tle witryny 0,114 → 0,081 |
+| kontrast ośmiu sylwetek (ta sama poza na obu tłach) | siedem bez zmian albo w górę (Seki 0,161 → 0,165), najgorsza 0,424 → 0,420 |
 | rama drzwi wobec ściany | Ramen 0,46 → 0,53 i 0,40 → 0,53, Rynek 0,780 → 0,778 |
 | piksele postaci, broni i napisów zmienione przez farbę | 0 w 12 kadrach |
 | migające piksele | marsz 1,12 → 1,05%, obrót 1,50 → 1,76% |
