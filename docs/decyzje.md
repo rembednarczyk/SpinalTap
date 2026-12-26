@@ -766,3 +766,14 @@ Użytkownik: „Tak, przyjmuję Pełną moc, przygotuj próbę tych trzech zmian
 
 ## Próba 3D Builds przy partii K1 (użytkownik, 24.12)
 „Tak zróbmy” na propozycję: przy partii K1 katalogu modyfikacji (ADR-0132 E9) ten sam łokieć protezy (`lokiec-krazkowy` z katalogu) powstaje w Blenderze i w 3D Builds. Porównanie z tych samych wymiarów karty: wygląd w rendererze gry, liczba trójkątów po odchudzeniu, czas pracy razem z przeróbką do GLB (tekstura, podpięcie do kości). Gdy 3D Builds nie wygra wyraźnie, zostajemy przy samym Blenderze. Postacie, ubrania, budynki i pokoje zostają w Blenderze bez próby. Broni w 3D Builds nie robimy (zasady narzędzia).
+
+## Szybsze etapy: pięć zmian (użytkownik, 26.12)
+Pytanie: „Pomyślmy co sprawia, że poszczególne etapy zajmują tyle czasu i czy da się to zoptymalizować”. Pomiar 13 godzin: oba miejsca kolejki `seki-heavy` zajęte przez 97% czasu, z tego mutacje 51%, zdjęcia z gry 25%; agenci myślą i piszą przez 3–16% czasu; 7,5% z 2150 mutacji pokazało lukę w testach. Odpowiedź: „Tak, wprowadź wszystkie pięć zmian, zacznij od lampionów”.
+1. Zmiana, którą widać: najpierw obraz i jego ocena obok wizji, testy progów, mutacje i bramki raz, po przyjęciu obrazu.
+2. Mutacje na maszynach GitHuba (`pnpm mutate … --ci`), a nie na maszynie sesji.
+3. Mutacja kończy się na pierwszym padającym teście, a w kolejnej rundzie rusza tylko to, co się zmieniło (`--po`).
+4. Najwyżej dwie ciężkie prace naraz i dwie lekkie (dotąd do czterech ciężkich). Generator postaci zachowuje jedno z ciężkich miejsc.
+5. Mniejsze porcje: jedna widoczna cecha na zlecenie i PR.
+6. (ten sam dzień, „Tak, zrób wszystkie trzy, zacznij od zdjęć na GitHubie”, na pytanie o własne środowisko do szybkiego podglądu) Kolejno: zdjęcia z gry na maszynach GitHuba (`pnpm zdjecia --ci`); sandbox miasta (kawałek ulicy bez menu, przechodniów i symulacji, stale włączony, ten sam kod rysowania, zgodność z grą pilnowana testem, ostateczna ocena zawsze z pełnej gry), przed światłem neonów, mokrą ulicą i ścianami; arena mechanik (plac z przeciwnikami, osłoną, schodami i autem, gotowe sytuacje, także pod linkiem na telefon), przed paczką nóg.
+
+Farba, ręce i fartuch, zaczęte wcześniej, kończą się po staremu. Miarą jest czas rundy autora: przed zmianą 4,5–5,5 godziny, cel 2,5–3.

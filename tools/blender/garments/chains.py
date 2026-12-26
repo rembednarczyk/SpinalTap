@@ -5,24 +5,17 @@ bones it learnt to move with (`drape.learnt`), half on the joints of the chains 
 between (`SheetChains`). The file says in `extras.sheets` what the engine needs: the chains, where the bones hold them, and how thick the legs are.
 """
 import numpy as np
-from scipy.spatial import cKDTree
 
 import apron
 import drape
 
 COLUMNS, ROWS = (1, 6, 11), (3, 5, 8, 11, 13, 15)  # of the sheet's net (`apron.BIB`): where the chains hang, and their points: one over the belt and one at it, which he holds, and those that hang down to the hem
-ROOM = .006  # metres over the material's own room in movement: with none one who sits showed 0.4 cm2 of the trousers, with 4 mm one on the way down on a knee as much
+ROOM = .010  # metres over the material's own room in movement: between two points of a chain the cloth lies nearer than they do; with 4 mm a knee showed 0.6 cm2 of the trousers beside the sheet, with 8 the belly of one who kneels a tenth of that
 HELD = 2  # points of a chain he holds (`sheet-file.ts`)
-LOW, NARROW, APART = .80, .062, .02  # metres: below this height and this far from the middle the net gets a point more between columns further apart than the last, and the middle chain's fold is a curve
-ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole
+GRIP = .6  # of the cloth's friction, taken in each of the engine's passes (`sheet-net.ts`)
+LOW, NARROW = .80, .062  # metres: below this height and this far from the middle the third kind has more points, and the middle chain's fold is a curve
+ROUND_FROM = 1.0  # points of a chain under the belt's from which on its fold is rounded off whole in the third kind
 BELLY = .06, .09  # metres: half the way between the thighs, and how round the front of the hips is there
-EVEN = .25, .5, 1, 1  # how much of the notch in the middle each of the sheet's lowest rows loses
-FLAT = .4  # of its thickness the hem turned in keeps in the row the sheet folds up from
-SEAT = drape.STEPS[12]  # he sits
-STANDS, BENT = 90, (50, 75)  # per cent of a leg's cloth that is no further out than its radius, standing, and of a thigh and a shin when bent
-SUNK = (.65, .33), (0, 0)  # of a thigh's and a shin's radius standing, at the upper and the lower end: how far behind its bone the middle of a bent leg lies. A raised thigh is
-# broad and flat, 5 cm over its bone and 8 beside it: about the bone the sheet stood 3 to 5 cm over it like a roof, with a sharp horn at the belt
-WITHIN = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]]) / [[3], [6], [6], [6]]  # places of a triangle that are asked
 AHEAD = .3  # of the way round a leg from its front to its side: what a sheet that hangs before it can touch
 
 
@@ -32,6 +25,16 @@ def pinned(sheet):
     at = grid[np.ix_(ROWS, COLUMNS)].T
     mid = grid[np.ix_(ROWS, [(a + b) // 2 for a, b in zip(COLUMNS, COLUMNS[1:])])].T
     return {'at': sheet.p[at], 'bulge': sheet.p[mid] - (sheet.p[at[:-1]] + sheet.p[at[1:]]) / 2, 'w': sheet.w[at]}
+
+
+def level(at, bulge):
+    """The chains' points with the middle one drawn up until it ends as high as the hem half-way to the sides: the learnt shape has a point a centimetre lower
+    there, which the still sheet's weights take back in each pose and a chain would show."""
+    belt, end = at[1, HELD - 1], at[1, -1, 1]
+    beside = ((at[:-1, -1] + at[1:, -1]) / 2 + bulge[:, -1])[:, 1].mean()
+    out = at.copy()
+    out[1, HELD - 1:] = belt + (at[1, HELD - 1:] - belt) * min(1, (belt[1] - beside) / (belt[1] - end))
+    return out
 
 
 def across(at, p):
@@ -54,9 +57,9 @@ def rounded_over(s, r):
     return straight + full * (np.array([(.5 - u) ** 2 / 2, .75 - u * u, (.5 + u) ** 2 / 2]) - straight)
 
 
-def shares(at, p):
+def shares(at, p, smooth=False):
     """The points' shares of the joints, chain by chain: of the two chains beside each and two joints in either. A joint carries the cloth from its own point
-    to the next, so in the middle between two points it has it alone, and at a point the two that meet there have it by halves."""
+    to the next, so in the middle between two points it has it alone, and at a point the two that meet there have it by halves. `smooth`: see `rounded_over`."""
     at = at[:, HELD - 1:]
     chains, joints = at.shape[0], at.shape[1] - 1
     out = np.zeros((len(p), chains, joints))
@@ -64,7 +67,7 @@ def shares(at, p):
         c = np.zeros(chains)
         k = min(int(s), chains - 2)
         c[k], c[k + 1] = 1 - (s - k), s - k
-        if abs(s - 1) < .5:
+        if smooth and abs(s - 1) < .5:
             c[:] = rounded_over(s, r)
         r = np.clip(r - .5, 0, joints - 1)
         k = min(int(r), joints - 2)
@@ -77,49 +80,27 @@ def loose(at, p):
     return p[:, 1] < at[:, HELD - 1, 1].min() - .003
 
 
-def flat(sheet):
-    """The sheet with the hem turned in laid close behind it in the row of the belt's points: the cloth folds there over a raised thigh, and a hem that stands off
-    behind the upper side of the fold came out before the lower one."""
-    p, face = sheet.p, apron.face()
-    near = cKDTree(p[:face]).query(p[face:])[1]
-    own = near // apron.BIB[1] == ROWS[HELD - 1]
-    p[face:][own] = p[near[own]] + FLAT * (p[face:][own] - p[near[own]])
-
-
 def belly(who):
-    """[(bone, the bone over it, cone, cone when bent)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
+    """[(bone, from, to, radii)] of the hips from one thigh to the other: over a raised thigh the sheet folds into the groin, where neither thigh is."""
     hip = who.s.at['UpperLeg'][1]
     near = who.legs[(np.abs(who.legs[:, 0]) < BELLY[0]) & (np.abs(who.legs[:, 1] - hip) < BELLY[0] / 2)]
     ends = [np.array([x, hip, near[:, 2].min() + BELLY[1]]) for x in (-BELLY[0], BELLY[0])]
-    return [('J_Bip_C_Hips', 'J_Bip_C_Hips', *[(*ends, [BELLY[1]] * 2)] * 2)]
+    return [('J_Bip_C_Hips', *ends, [BELLY[1]] * 2)]
 
 
 def leg_sizes(who, side):
-    """[(bone, the bone it hangs on, cone, cone when bent)] of a thigh and a shin with the trousers on, a cone being (from, to, radii) in the file's own pose: as thick
-    as they are at the front and at the side the sheet lies on, standing and in a seat (`SEAT`)."""
-    turn, shift = drape.bones(who.s.at, who.names, SEAT)
-    lap = drape.moved(who.legs, who.cut.trousers_w, (turn, shift))[0]
-    out, mark = [], 1 if side == 'L' else -1
-    for bone, a, b, over, sunk, most in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg', 'J_Bip_C_Hips', SUNK[0], BENT[0]),
-                                         (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot', f'J_Bip_{side}_UpperLeg', SUNK[1], BENT[1])):
-        k = who.names.index(bone)
-        ends = [who.s.at[n] * [mark, 1, 1] for n in (a, b)]
-        stands = thick(who.legs, who.legs_t, *ends, STANDS)
-        low = [end + [0, 0, share * r] for end, share, r in zip(ends, sunk, stands)]
-        out.append((bone, over, (*ends, stands), (*low, thick((lap - shift[k]) @ turn[k], who.legs_t, *low, most))))
+    """[(bone, from, to, radii)] of a thigh and a shin with the trousers on, in the file's own pose: as thick as they are at the front and at the side the sheet lies on."""
+    out = []
+    for bone, a, b in ((f'J_Bip_{side}_UpperLeg', 'UpperLeg', 'LowerLeg'), (f'J_Bip_{side}_LowerLeg', 'LowerLeg', 'Foot')):
+        a, b = (who.s.at[n] * [1 if side == 'L' else -1, 1, 1] for n in (a, b))
+        way, own = b - a, np.sign(who.legs[:, 0]) == np.sign(a[0])
+        share = (who.legs - a) @ way / (way @ way)
+        off = who.legs - a - share[:, None] * way
+        far = np.linalg.norm(off, axis=1)
+        seen = own & (off[:, 2] < -AHEAD * far) & (off[:, 0] * np.sign(a[0]) > -.3 * far)
+        radius = [float(np.percentile(far[seen & (np.abs(share - s) < .18)], 90)) for s in (.12, .88)]
+        out.append((bone, a, b, radius))
     return out
-
-
-def thick(p, t, a, b, most):
-    """The radii of the cloth `p` with the triangles `t` round a leg's bone from `a` to `b`, near its upper and its lower end, where the sheet lies on it: so far
-    out that `most` per cent of it stays inside."""
-    q = np.concatenate([np.einsum('c,ncx->nx', share, p[t]) for share in WITHIN])
-    way = b - a
-    share = (q - a) @ way / (way @ way)
-    off = q - a - share[:, None] * way
-    far = np.linalg.norm(off, axis=1)
-    seen = (q[:, 0] * a[0] > 0) & (off[:, 2] < -AHEAD * far) & (off[:, 0] * np.sign(a[0]) > -.3 * far)
-    return [float(np.percentile(far[seen & (np.abs(share - s) < .18)], most)) for s in (.12, .88)]
 
 
 def denser(e):
@@ -127,7 +108,7 @@ def denser(e):
     x = e.p[:, 0]
     pairs = np.unique(np.sort(np.concatenate([e.t[:, [0, 1]], e.t[:, [1, 2]], e.t[:, [2, 0]]]), axis=1), axis=0)
     a, b = pairs.T
-    own = (e.p[pairs][:, :, 1] < LOW).all(1) & (np.abs(x[pairs]) < NARROW).all(1) & (np.abs(x[a] - x[b]) > APART)
+    own = (e.p[pairs][:, :, 1] < LOW).all(1) & (np.abs(x[pairs]) < NARROW).all(1) & (np.abs(x[a] - x[b]) > .01)
     new = {tuple(k): len(e.p) + i for i, k in enumerate(pairs[own].tolist())}
     a, b = pairs[own].T
     halves = lambda v: np.concatenate([v, (v[a] + v[b]) / 2])
@@ -146,27 +127,15 @@ def denser(e):
     return e
 
 
-def even(sheet):
-    """The sheet with the low rows of its net drawn over again in one curve from side to side: the learnt shape has a notch a centimetre deep in the middle of the
-    hem, which the weights of the still sheet take back in each pose and those of the chains show."""
-    p, rest, face = sheet.p, sheet.p.copy(), apron.face()
-    for row, share in zip(np.arange(apron.face()).reshape(apron.BIB)[-len(EVEN):], EVEN):
-        ways = p[row, :1] ** [0, 2, 4]
-        p[row, 1:] += share * (ways @ np.linalg.lstsq(ways, p[row, 1:], rcond=None)[0] - p[row, 1:])
-    # the hem turned in goes with the points it was sewn to
-    p[face:] += (p - rest)[cKDTree(rest[:face]).query(rest[face:])[1]]
-
-
-def hung(who, sewn, places, material):
+def hung(who, sewn, places, material, more):
     """(the sheet's entry for `extras.sheets`, [(node's name, its place)] of the new bones, {element's number: its points' weights over the new bones}, copies first)
-    for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones."""
+    for the apron among `sewn` = [(garment, {name: Element})]; `places`: of the skeleton's bones; `more`: with the row of points in the middle, and its fold rounded off."""
     made = next(made for g, made in sewn if g['klucz'] == 'fartuch')
     sheet = made['przod']
-    even(sheet)
-    flat(sheet)
     pins = pinned(sheet)
     at = pins['at']
-    denser(sheet)
+    if more:
+        denser(sheet)
     held = np.flatnonzero(sum(np.abs(made[n].w[loose(at, made[n].p)]).sum(0) for n in ('przod', 'kieszen')) > 0)
     copies = [(f'J_Sheet_przod_{who.names[b]}', who.names[b]) for b in held]
     joints = [[f'J_Sheet_przod_{c}_{r}' for r in range(at.shape[1] - HELD)] for c in range(len(at))]
@@ -175,16 +144,14 @@ def hung(who, sewn, places, material):
         e = made[name]
         own = loose(at, e.p)
         two = np.zeros((len(e.p), len(held) + sum(map(len, joints))))
-        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own])]) / 2
+        two[own] = np.hstack([e.w[own][:, held], shares(at, e.p[own], more)]) / 2
         weights[id(e)] = own, two
     hold = [[[{'bone': who.names[b], 'share': rounded(w[b]), 'at': rounded(q - places[b])} for b in np.flatnonzero(w)] for q, w in zip(*rows)] for rows in zip(at, pins['w'])]
-    sizes = [*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who)]
-    def cone(bone, a, b, r):
-        return {'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
-    legs = [{'bone': bone, **cone(bone, *stands), 'over': over, 'bent': cone(bone, *bent)} for bone, over, stands, bent in sizes]
+    legs = [{'bone': bone, 'from': rounded(a - places[who.names.index(bone)]), 'to': rounded(b - places[who.names.index(bone)]), 'radius': rounded(r)}
+            for bone, a, b, r in (*leg_sizes(who, 'L'), *leg_sizes(who, 'R'), *belly(who))]
     cloth = drape.sukno(material)
-    entry = {'joints': joints, 'rest': rounded(at), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
-             'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie']), 'fold': rounded(min(cloth.stiff, .8))}
+    entry = {'joints': joints, 'rest': rounded(level(at, pins['bulge'])), 'hold': hold, 'bulge': rounded(pins['bulge']), 'legs': legs, 'copies': copies,
+             'room': rounded(material['luz_w_ruchu_mm'] / 1000 + ROOM), 'grip': rounded(material['tarcie'] * GRIP), 'fold': rounded(min(cloth.stiff, .8))}
     nodes = [(n, places[b]) for (n, _), b in zip(copies, held)] + [(n, q) for chain, rows in zip(joints, at) for n, q in zip(chain, rows[HELD - 1:])]
     return entry, nodes, weights
 
