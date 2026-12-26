@@ -1271,8 +1271,8 @@
   {
    "nazwa": "opaska szerokość w dół",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.05, 0.16, 1.4, 1.95]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.05, 0.16, 1.6, 2.2]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1281,8 +1281,8 @@
   {
    "nazwa": "opaska szerokość w górę",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.3, 0.48, 1.4, 1.95]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.3, 0.48, 1.6, 2.2]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1291,8 +1291,8 @@
   {
    "nazwa": "opaska małej szyby w dół",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.1, 0.08, 1.4, 1.95]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.1, 0.08, 1.6, 2.2]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1301,8 +1301,8 @@
   {
    "nazwa": "opaska małej szyby w górę",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.1, 0.48, 1.4, 1.95]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.1, 0.48, 1.6, 2.2]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1311,8 +1311,8 @@
   {
    "nazwa": "opaska jasność w dół",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.1, 0.16, 0.7, 1.95]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.1, 0.16, 0.8, 2.2]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1321,8 +1321,8 @@
   {
    "nazwa": "opaska jasność w górę",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.1, 0.16, 4.2, 1.95]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.1, 0.16, 4.8, 2.2]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1331,8 +1331,8 @@
   {
    "nazwa": "parapet jasność w dół",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.1, 0.16, 1.4, 0.975]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.1, 0.16, 1.6, 1.1]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1341,8 +1341,8 @@
   {
    "nazwa": "parapet jasność w górę",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "band: [0.1, 0.16, 1.4, 1.95]",
-   "zamiana": "band: [0.1, 0.16, 1.4, 5.85]",
+   "tekst": "band: [0.1, 0.16, 1.6, 2.2]",
+   "zamiana": "band: [0.1, 0.16, 1.6, 6.6]",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -1671,8 +1671,8 @@
   {
    "nazwa": "barwy bez tasowania",
    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
-   "tekst": "const colors = shuffled(rand);",
-   "zamiana": "const colors = ROD_COLORS;",
+   "tekst": "const own = shuffled(rand);",
+   "zamiana": "const own = ROD_COLORS;",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -1751,8 +1751,8 @@
   {
    "nazwa": "rząd wysokość",
    "plik": "packages/engine/src/renderer/mapcity/neon-curtain.ts",
-   "tekst": "z: -96.5 }, high: 9.8 }",
-   "zamiana": "z: -96.5 }, high: 12.8 }",
+   "tekst": "z: -96.5 }, high: 9.8, colors: FIRST }",
+   "zamiana": "z: -96.5 }, high: 12.8, colors: FIRST }",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],

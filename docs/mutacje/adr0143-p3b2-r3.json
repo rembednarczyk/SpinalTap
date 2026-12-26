@@ -42,8 +42,8 @@
   {
    "nazwa": "pręt poszerzony o całą szerokość",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
-   "tekst": "* (vRod - 1.0);",
-   "zamiana": "* vRod;",
+   "tekst": "* (wide - 1.0);",
+   "zamiana": "* wide;",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -162,8 +162,8 @@
   {
    "nazwa": "dzień pręta ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
-   "tekst": "day: 1.8,",
-   "zamiana": "day: 0.9,",
+   "tekst": "day: 1.3,",
+   "zamiana": "day: 0.65,",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -172,8 +172,8 @@
   {
    "nazwa": "dzień pręta ×2",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
-   "tekst": "day: 1.8,",
-   "zamiana": "day: 3.6,",
+   "tekst": "day: 1.3,",
+   "zamiana": "day: 2.6,",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -182,8 +182,8 @@
   {
    "nazwa": "największe światło ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
-   "tekst": "most: 1 }",
-   "zamiana": "most: 0.5 }",
+   "tekst": "most: 1, near",
+   "zamiana": "most: 0.5, near",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -192,8 +192,8 @@
   {
    "nazwa": "największe światło ×3",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
-   "tekst": "most: 1 }",
-   "zamiana": "most: 3 }",
+   "tekst": "most: 1, near",
+   "zamiana": "most: 3, near",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -232,8 +232,8 @@
   {
    "nazwa": "limit światła także dla rurek",
    "plik": "packages/engine/src/renderer/mapcity/map-signs.ts",
-   "tekst": "  if (vRod > 0.5) a = min(a,",
-   "zamiana": "  if (vRod > -0.5) a = min(a,",
+   "tekst": "  if (vRod > 0.5) {\n    a = min(a,",
+   "zamiana": "  if (vRod > -0.5) {\n    a = min(a,",
    "testy": [
     "packages/engine/test/neon-curtain.test.ts"
    ],
@@ -626,8 +626,8 @@
   {
    "nazwa": "opaska ×0,5",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
-   "tekst": "at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), lighter(m.steel)",
-   "zamiana": "at(cuts[j + 1]!, 0.13), at(cuts[j]!, 0.13), lighter(m.steel)",
+   "tekst": "at(cuts[j + 1]!, 0.26), at(cuts[j]!, 0.26), m.trim",
+   "zamiana": "at(cuts[j + 1]!, 0.13), at(cuts[j]!, 0.13), m.trim",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts"
    ],
@@ -636,7 +636,7 @@
   {
    "nazwa": "opaska ciemna",
    "plik": "packages/engine/src/renderer/mapcity/superstructure/types/akwedukt.ts",
-   "tekst": "at(cuts[j]!, 0.26), lighter(m.steel)",
+   "tekst": "at(cuts[j]!, 0.26), m.trim",
    "zamiana": "at(cuts[j]!, 0.26), m.steel",
    "testy": [
     "packages/engine/test/superstructure-light.test.ts"
@@ -656,8 +656,8 @@
   {
    "nazwa": "oranżeria bez lamp",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "vec3(1.0, 0.95, 0.82) * 1.05, cut(-0.19, -length(l), gp)",
-   "zamiana": "vec3(1.0, 0.95, 0.82) * 1.05, 0.0 * cut(-0.19, -length(l), gp)",
+   "tekst": "0.82) * 1.05, burn), cut(-",
+   "zamiana": "0.82) * 1.05, burn), 0.0 * cut(-",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -666,8 +666,8 @@
   {
    "nazwa": "lampy oranżerii ×3",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "cut(-0.19, -length(l), gp)",
-   "zamiana": "cut(-0.57, -length(l), gp)",
+   "tekst": "globes: [2.3, 0.19,",
+   "zamiana": "globes: [2.3, 0.57,",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
@@ -676,8 +676,8 @@
   {
    "nazwa": "lampy oranżerii ×0,5",
    "plik": "packages/engine/src/npr/toon-panes.ts",
-   "tekst": "cut(-0.19, -length(l), gp)",
-   "zamiana": "cut(-0.095, -length(l), gp)",
+   "tekst": "globes: [2.3, 0.19,",
+   "zamiana": "globes: [2.3, 0.095,",
    "testy": [
     "packages/engine/test/superstructure-panes.test.ts"
    ],
