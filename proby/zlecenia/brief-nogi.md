@@ -26,3 +26,5 @@ Do oceny, bez obowiązku naprawy: **G-2080** (kostka 61 stopni) i **G-2082** (ko
 
 ## Kolizje
 Nie ruszaj plików mroku, farby, nadbudów (packages/engine/src/npr, renderer/mapcity), tools/blender ani packages/sim. Ręce należą do paczki rąk: nie zmieniaj ich wartości.
+
+Dopisek 26.12: przejście ze sprintu do biegu (łokieć 60→17→60 stopni, nadgarstek 366-524 mm w klatce) należy do punktu 1; próbna łatka /tmp/claude-0/s/999399459739/scratchpad/v4-sprint-bieg.patch.

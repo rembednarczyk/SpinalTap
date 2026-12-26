@@ -1,0 +1,301 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v3-arena2-mut.json",
+ "ref": "HEAD",
+ "sha": "4d57178ee5a64d573796349522dd2101cf885e31",
+ "baseline": {
+  "files": 1,
+  "tests": 4,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "arena bez listy kawałków za sobą i reszty argumentów",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: 62, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "b870b3d5bb9aa732"
+  },
+  {
+   "name": "arena rysuje dwa razy na krok",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: 1, at: 1, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "01897302968d00b4"
+  },
+  {
+   "name": "arena rysuje przed krokiem",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: 1, at: +0, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "23badc2ae4c15e0a"
+  },
+  {
+   "name": "pogoda z ziarna zamiast czystej",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: 65, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "b87c25db8d850a5d"
+  },
+  {
+   "name": "świat przed walką w prezenterach",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 9,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "980f24c76d1e12ff"
+  },
+  {
+   "name": "prezentery bez renderera",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) cios: the game's, call by call: AssertionError: expected { step: 1, at: +0, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "768f37c0d662d153"
+  },
+  {
+   "name": "arena: wejście ze zgubionym skrętem",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) chod: the game's, call by call: AssertionError: expected { step: 253, at: +0, …(2) } to deeply equal { step: 253, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "105d838e765bf3a3"
+  },
+  {
+   "name": "arena: sprint zgubiony",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) chod: the game's, call by call: AssertionError: expected { step: 181, at: +0, …(2) } to deeply equal { step: 181, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 8,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "7405f34f005e4c47"
+  },
+  {
+   "name": "gra: dodatkowe wywołanie renderera co klatkę",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: 1, at: 1, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "8e759033285cabf4"
+  },
+  {
+   "name": "gra: krok symulacji podwójny",
+   "file": "packages/app/src/session-loop.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: 1, at: +0, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 6,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "4a0e4df84cf7dc68"
+  },
+  {
+   "name": "światło areny wysyłane co klatkę",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: 1, at: 1, …(2) } to deeply equal { step: 1, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "c204bb590029c0f3"
+  },
+  {
+   "name": "arena: tryb kamery wysłany po klatce",
+   "file": "packages/app/src/arena/arena-run.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 1,
+    "tests": 4,
+    "failedFiles": [
+     "packages/app/test/arena-calls-session.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/app/test/arena-calls-session.test.ts > the arena's calls to the renderer (ADR-0144) stop: the game's, call by call: AssertionError: expected { step: +0, at: 67, …(2) } to deeply equal { step: +0, at: -1, …(2) }"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 7,
+   "tests": [
+    "packages/app/test/arena-calls-session.test.ts"
+   ],
+   "key": "8e881ed4e422affa"
+  }
+ ],
+ "stopped": null
+}

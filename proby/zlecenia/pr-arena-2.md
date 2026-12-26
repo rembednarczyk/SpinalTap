@@ -38,7 +38,7 @@ Gra pobiera o dwa małe pliki więcej, bo części wspólne z areną są teraz o
 - **Bramki lokalnie:** wszystkie 7 zielone w jednym pełnym biegu, na ostatnim commicie. Hashe bez zmian. Nowy spec: 9,5 s, sam test 2,1 s.
 
 ## Co widać na paskach (do paczki ruchu, tu bez poprawek)
-- Seki stoi na podłodze i na stopniu, a kamera z boku pokazuje całą postać we wszystkich sytuacjach.
+- Seki stoi na podłodze i na stopniu, a kamera z boku pokazuje ją całą we wszystkich sytuacjach. W `cios` głowę Hebi ucina prawa krawędź w 0,90 s z boku, a w 1,15 s z przodu jego dłoń dotyka krawędzi; poprawka w kroku 3.
 - `stop`: 0,05 s po puszczeniu gałki Seki stoi już prosto ze złączonymi nogami. Nie ma kroku hamującego, na schodach tak samo.
 - `cios`: trafienie działa (błysk, odchylenie Hebi, potem Seki), ale pierwsza pięść kończy ok. 30 cm przed jego tułowiem, druga ok. 80 cm (Hebi już się cofnął), a pałka ok. 40 cm od jej głowy (odległości z klatek).
 - Przy zatrzymaniu na schodach kamera z przodu patrzy z góry, a czubki butów zasłania najbliższy stopień.
@@ -46,7 +46,7 @@ Gra pobiera o dwa małe pliki więcej, bo części wspólne z areną są teraz o
 ## Co się nie powtarza na obrazie
 Kroki symulacji są te same, ale dwóch pasków nie da się porównać różnicą pikseli:
 - **Oczy:** faza mrugnięcia zależy od tego, co grało wcześniej na tej stronie. W 3 z 14 otwarć `stop` oczy Seki różniły się w 4 klatkach (70–568 px). Według kodu model wraca z puli silnika z licznikiem swojej twarzy (osobną próbą nie potwierdzone), a strona nie wyzeruje go bez zmiany w `engine`.
-- **Hebi w `cios`:** między dwoma uruchomieniami 160–370 px na jego sylwetce w każdej klatce. Pozy i chwila ciosu okiem bez różnic, przyczyna nieznana.
+- **Hebi w `cios`:** między dwoma uruchomieniami 160–370 px na jego sylwetce w każdej klatce. Pozy i chwila ciosu okiem bez różnic, przyczyna nieznana. Kontrola miała też dwa uruchomienia bez żadnej różnicy.
 - **Błysk po ciosie w Seki:** układ poziomych pasów liczy zegar strony.
 
 ## Czego nie sprawdzono

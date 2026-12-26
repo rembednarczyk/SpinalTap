@@ -41,3 +41,9 @@ Punkt 5 briefu („trucht i chód bez zmian”) przestaje obowiązywać dla truc
 Popraw też to, co blokuje kontrola kodu 2, oraz zdania w opisie PR niezgodne z pomiarem.
 **Tułów w chodzie i biegu to osobny etap po tej paczce** (tułów i ręce z klipów Mixamo). Nie ruszaj tu tułowia, a zmianę rąk w biegu zrób małą, bo ten etap ją zastąpi.
 Dowód: ten sam film co dla użytkownika. Skrypt S/rece-film/film-rece.ts (kopiujesz do tools/character-preview/src, nie commitujesz), klatki wersji „dziś” są w S/rece-film/klatki-przed, wersja z rundy 2 w S/rece-film/klatki-po; nowe zapisz do S/rece-film/klatki-r3 (ruchy: biegnie,ranna-idzie; potem idzie,sprint jako kontrola).
+
+## Dopisek 26.12, 20:45 (poprawka rannych, ma pierwszeństwo)
+Kontrola kodu przyjęła całą paczkę (G-1399, G-2092 do G-2098, G-2104). Do poprawki rannych dołóż, bez zmiany zachowania:
+1. Testy z /tmp/claude-0/s/999399459739/scratchpad/v4-testy.patch (nakłada się na a721d588d): trzej strażnicy truchtu, dziś ich mutacje przechodzą. Osobny commit.
+2. Opis PR: prawa ręka rannej Seki w chodzie 35 mm (main 31, 0 mm w ciele), bez zdania, że ręce są szerzej tylko tam, gdzie main ma dłoń w ubraniu. Dopisz Hanę przy stawaniu z chodu: prawa dłoń do 36 mm w spódnicy przez 1-3 klatki (main do 80 przez 21 klatek).
+3. Łatki v4-sprint-bieg.patch nie nakładaj: przejście ze sprintu do biegu należy do paczki nóg (G-2070).
