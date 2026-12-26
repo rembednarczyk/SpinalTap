@@ -1,7 +1,7 @@
 // var.mjs <dist> <prefiks> <warianty> : mega z podmianą w shaderze
 import { gra, klatka, KADRY, ustaw, start } from '../p1d-r2/v3/h.mjs';
 const [dist, pre, lista, kadry = 'mega'] = process.argv.slice(2);
-const V = { cialo: [['brushLight = laid * body', 'brushLight = laid']], bezzacieku: [['smoothstep(0.52, 0.8, streak)', '0.0 * streak']], bezbrzegu: [['  float dab = mix(', '  brushEdge = 0.0;\n  float dab = mix(']], bezdrobnych: [['+ 0.3, 1.5).g - 0.5;', '+ 0.3, 1.5).g * 0.0;']], moc0: [['float more = 1.3 * dark + 2.0', 'float more = 0.0 * dark + 0.0']] };
+const V = { cialo: [['brushLight = laid * body', 'brushLight = laid']], bezzacieku: [['smoothstep(0.52, 0.8, streak)', '0.0 * streak']], bezbrzegu: [['  float dab = mix(', '  brushEdge = 0.0;\n  float dab = mix(']], bezdrobnych: [['+ 0.3, 1.5).g - 0.5;', '+ 0.3, 1.5).g * 0.0;']], moc0: [['  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();', '#if defined(PAINTED) && defined(FACADE)\n  float mx = max(dot(n, normalize(sunDir)), 0.0) * (1.0 + 0.8 * brushEdge);\n  float moon = (smoothstep(0.03, 0.07, mx) * 0.55 + smoothstep(0.36, 0.53, mx) * 0.45) * moonShadow();\n#else\n  float moon = band(max(dot(n, normalize(sunDir)), 0.0)) * moonShadow();\n#endif']] };
 const g = await gra(dist, 'weather=rain&look=full,elewacje', { godzina: 22 }); const { page } = g;
 try { for (const v of lista.split(',')) {
   await page.addInitScript((r) => { const P = WebGL2RenderingContext.prototype, o = (P.__o ??= P.shaderSource); globalThis.__n = 0; P.shaderSource = function (s, t) { for (const [a, b] of r) if (t.includes(a)) { globalThis.__n++; t = t.replace(a, b); } return o.call(this, s, t); }; }, V[v] ?? []);
