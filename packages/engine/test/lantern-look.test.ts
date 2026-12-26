@@ -9,7 +9,6 @@ import { LANTERN_DROP, type Span, cablePoint, findSpans, planNearCanyon, spanCab
 import { CellBuilder, type CellBuilderDeps } from "../src/renderer/mapcity/cell-builder";
 import { LANTERN_GLOW, lanternBody, lanternGlass } from "../src/renderer/mapcity/lantern";
 import { LANTERN, LANTERN_COLORS, STREET_CABLES, cablesIn, lanternSpots, streetLanterns } from "../src/renderer/mapcity/lantern-lines";
-import { LANTERN_LOOK } from "../src/renderer/mapcity/lantern-shader";
 import { MapCells } from "../src/renderer/mapcity/map-cells";
 import { MAP_SIGNS_FRAGMENT, MAP_SIGNS_VERTEX } from "../src/renderer/mapcity/map-signs";
 import { onStretch } from "../src/renderer/mapcity/neon-curtain";
@@ -68,7 +67,13 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     const short = new MeshSink();
     lanternBody(short, AT, RED, LANTERN.high / 2 + 0.02);
     expect(short.vertexCount).toBe(4 * (5 + 6));
-    // The thread is 16 mm wide.
+    for (const [over, faces] of [[0.029, 11], [0.031, 13]] as const) {
+      const b = new MeshSink();
+      lanternBody(b, AT, RED, LANTERN.high / 2 + over);
+      expect(b.vertexCount, `${over}`).toBe(4 * faces);
+    }
+    // The thread is 16 mm wide and seen from either end of the street.
+    expect([44, 48].map((v) => vec(s.normals, v)[0])).toEqual([1, -1]);
     const thread = Array.from({ length: 4 }, (_, i) => vec(s.positions, 44 + i)[2]);
     expect(Math.max(...thread) - Math.min(...thread)).toBeCloseTo(0.016, 9);
     // They do not all hang alike, and none turns past 46 degrees.
@@ -131,7 +136,6 @@ describe("a lantern of the full look (ADR-0143 P3b-3)", () => {
     expect(rim(0.001)[0]).toBeLessThan(0.15);
     expect(rim(0.001)[2]).toBeGreaterThan(0.6);
     for (const x of rim(0.22)) expect(x).toBeCloseTo(1, 6);
-    expect(LANTERN_LOOK.spread).toBe(0.3);
   });
 
   it("is a frame of four dark sides round a pale heart, its own colour at its top and its foot, no brighter than the screen", () => {
@@ -262,6 +266,11 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
     const told = boxes.flatMap((b) => cablesIn(b));
     expect(told).toHaveLength(STREET_CABLES.length);
     expect(new Set(told).size).toBe(STREET_CABLES.length);
+    // Its middle on a cell's near edges is in it, on the far ones in the next.
+    const own = STREET_CABLES[7]!;
+    const [x, z] = [(own.a.x + own.b.x) / 2, (own.a.z + own.b.z) / 2];
+    const has = (minX: number, minZ: number) => cablesIn({ minX, maxX: minX + 40, minZ, maxZ: minZ + 40 }).includes(own);
+    expect([has(x, z), has(x - 39.9, z - 39.9), has(x + 0.1, z), has(x, z + 0.1), has(x - 40, z), has(x, z - 40)]).toEqual([true, true, false, false, false, false]);
     const spans = clinicCell().spans.filter((s) => !onStretch(s) && spanCables(s, false, ground).some((c) => c.lanterns));
     const nowhere = { minX: 9e5, maxX: 9e5 + 1, minZ: 0, maxZ: 1 };
     const { near, signs } = planned(spans, false, nowhere);
@@ -289,17 +298,17 @@ describe("the lanterns in the game's cells (ADR-0143 P3b-3)", () => {
       own.forEach((b, i) => {
         const ys = [0, 0.25, 0.5, 0.75, 1].map((k) => cablePoint(c, (i + k) / n).y);
         expect(b.top - Math.max(...ys)).toBeCloseTo(0.05, 9);
-        // The lanterns' feet are in it, and no more than a few centimetres under them.
-        const under = Math.min(...ys) - b.bottom;
-        expect(under).toBeGreaterThan(c.lanterns ? LANTERN.hang + LANTERN.high / 2 - 0.03 : 0);
-        expect(under).toBeLessThan(c.lanterns ? LANTERN.hang + LANTERN.high / 2 + 0.05 : 0.08);
+        // The lanterns' feet, 42.5 cm under the cable, are in it with a centimetre to spare; under a bare cable its half alone.
+        expect(Math.min(...[0, 0.5, 1].map((k) => cablePoint(c, (i + k) / n).y)) - b.bottom).toBeCloseTo(c.lanterns ? 0.435 : 0.05, 9);
         // Two lanterns' half across and more, however they have turned.
         const across = Math.min(Math.hypot(b.ring[1]!.x - b.ring[0]!.x, b.ring[1]!.z - b.ring[0]!.z), Math.hypot(b.ring[2]!.x - b.ring[1]!.x, b.ring[2]!.z - b.ring[1]!.z));
         expect(across).toBeCloseTo(0.34, 6);
       });
     }
     expect(from).toBe(boxes.length);
-    expect(lineBoxes((x) => x < 300).length).toBeLessThan(boxes.length);
+    const west = lineBoxes((x) => x < 300).length;
+    expect(west).toBeGreaterThan(40);
+    expect(west).toBeLessThan(boxes.length - 40);
     const air = (facades: boolean) => patrolWorldOf([], [[{ x: 280, z: -82 }, { x: 360, z: -84 }]], () => 0, () => false, () => 0, undefined, facades).air.prisms;
     expect(air(false)).toEqual([]);
     expect(air(true).length).toBeGreaterThan(100);

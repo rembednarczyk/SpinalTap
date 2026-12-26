@@ -14,9 +14,8 @@ export const LANTERN_LOOK = {
   pixel: 0.0014,
   /** How far its glass is drawn before its body, towards the eye: this much, and this share of the distance (m). Less, and from 12 m on the body comes through it in black shreds. */
   lift: [0.004, 0.0015],
-  /** The frame: from where to where across a pane it begins, of its width; the most a pixel spreads it. */
+  /** The frame: from where to where across a pane it begins, of its width; a pixel spreads it by its own. */
   frame: [0.045, 0.075],
-  spread: 0.3,
   /** The frame's own light at night, of the lantern's colour. */
   rim: 0.12,
   /** From where to where (m) its frame goes over to light, a dark line there a pixel wide that would flash: how bright its panes are then. */
@@ -69,9 +68,8 @@ vec4 lanternGlass(vec3 hue, vec2 uv, float px, float facing, float lamp) {
   float dist = px * ${f(LANTERN.wide / L.pixel)};
   float bare = ${past(L.frameless, "dist")};
   float ember = step(hue.g, ${f(L.ember.green)}) * step(hue.b, ${f(L.ember.blue)});
-  float soft = min(px, ${f(L.spread)});
   vec2 e = min(uv, 1.0 - uv);
-  float glass = smoothstep(${f(L.frame[0])} - soft, ${f(L.frame[1])} + soft, min(e.x, e.y));
+  float glass = smoothstep(${f(L.frame[0])} - px, ${f(L.frame[1])} + px, min(e.x, e.y));
   glass = mix(glass, ${f(L.even)}, bare) * mix(1.0, mix(${f(L.aslant)}, 1.0, smoothstep(0.2, 0.9, facing)), bare);
   float belt = 0.5 + 0.5 * (1.0 - smoothstep(0.1, 1.0, abs(uv.y * 2.0 - 1.0)));
   float heart = belt * belt * (1.0 - 0.4 * smoothstep(0.1, 0.5, length(uv - vec2(0.5, 0.42))));

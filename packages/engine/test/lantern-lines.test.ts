@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type SpanCable, cablePoint, findSpans, spanCables, spanLanterns } from "../src/renderer/mapcity/canyon-plan";
+import { type Span, type SpanCable, cablePoint, findSpans, spanCables, spanLanterns } from "../src/renderer/mapcity/canyon-plan";
 import { upperGlass } from "../src/renderer/mapcity/facade2077/window-grid";
 import { isLandmarkFrame } from "../src/renderer/mapcity/landmarks";
 import { HOOK, LANTERN, LANTERN_COLORS, LANTERN_FANS, LANTERN_MAST, LINE_SAG, STREET_CABLES, lanternSpots, lineCable, quietSpans, streetLanterns } from "../src/renderer/mapcity/lantern-lines";
@@ -47,8 +47,8 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
       expect(c.sag).toBeCloseTo(0.35 + 0.035 * long, 9);
       for (const e of [c.a, c.b]) {
         const over = e.y - ground(e.x, e.z + (e === c.a ? -2 : 2))!;
-        expect(over, `${e.x}`).toBeGreaterThan(5.3);
-        expect(over, `${e.x}`).toBeLessThan(9.45);
+        expect(over, `${e.x}`).toBeGreaterThan(5.6);
+        expect(over, `${e.x}`).toBeLessThan(9.25);
       }
     }
     expect([LINE_SAG.least, LINE_SAG.share]).toEqual([0.35, 0.035]);
@@ -123,7 +123,12 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     const wall = Math.min(...walls.filter(({ f }) => spared(f)).map((w) => off(w, m).d));
     expect(wall).toBeGreaterThan(0.5);
     expect(wall).toBeLessThan(1);
-    expect(LANTERN_MAST.foot).toBeLessThan(ground(m.x, m.z)!);
+    // Its foot is in it, no deeper than its shoe is high, and its top a hand's breadth or two over the last hook.
+    expect(ground(m.x, m.z)! - LANTERN_MAST.foot).toBeGreaterThan(0);
+    expect(ground(m.x, m.z)! - LANTERN_MAST.foot).toBeLessThan(0.14);
+    const last = Math.max(...STREET_CABLES.filter((c) => Math.abs(c.hooks[0].at.x - m.x) < 0.01).map((c) => c.a.y));
+    expect(LANTERN_MAST.top - last).toBeGreaterThan(0.2);
+    expect(LANTERN_MAST.top - last).toBeLessThan(0.6);
   });
 
   const { things, slots } = deptakThings(frames);
@@ -190,6 +195,15 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     expect(kept).toBeGreaterThan(40);
   });
 
+  it("take chance's cables off from x 247 to 412, within 7 m of the street's middle, and from no other span", () => {
+    const quiet = (x: number, z: number) => quietSpans([{ a: { x, z: z - 9 }, b: { x, z: z + 9 } } as unknown as Span])[0]!.cableless ?? false;
+    const [west, east] = [CURTAIN_ROWS[5]!.at, CURTAIN_ROWS[2]!.at];
+    // The street's middle runs on past its last rows as it ran between the last two.
+    const zAt = (x: number) => (x < 300 ? west.z + ((-72.1 - west.z) * (x - west.x)) / (266.3 - west.x) : east.z + ((east.z + 98) * (x - east.x)) / (east.x - 391));
+    expect([246.9, 247.1, 411.9, 412.1].map((x) => quiet(x, zAt(x)))).toEqual([false, true, true, false]);
+    expect([-7.1, -6.9, 6.9, 7.1].map((d) => quiet(west.x, west.z + d))).toEqual([false, true, true, false]);
+  });
+
   it("leave the superstructures over the street in sight: less of them hidden than behind chance's cables, and no house's two points more", { timeout: 20_000 }, () => {
     const spans = frames.flatMap((f) => findSpans(f, entries.acrossAt)).filter(onStretch);
     type Hung = { readonly c: SpanCable; readonly spots: readonly Vec[]; readonly half: readonly [number, number] };
@@ -228,6 +242,16 @@ describe("the fans of lanterns over the deptak (ADR-0143 P3b-3)", () => {
     expect(mean("before")).toBeGreaterThan(3);
     expect(mean("after")).toBeLessThan(mean("before"));
     for (const r of rows) expect(r.after - r.before, r.id).toBeLessThan(2);
+  });
+
+  it("hang chance's lanterns as they hung: every 1.6 m of the street's width, two at the least", () => {
+    const c = { ...STREET_CABLES[0]!, sag: 0.4 };
+    for (const [width, n] of [[4.9, 2], [6.3, 2], [6.5, 3], [15.9, 8], [16.1, 9]] as const) {
+      const spots = spanLanterns({ width } as Span, c, 0.2);
+      expect(spots, `${width}`).toHaveLength(n);
+      spots.forEach((s, i) => { const p = cablePoint(c, (i + 1) / (n + 1)); expect(s).toEqual({ x: p.x, y: p.y - 0.2, z: p.z }); });
+    }
+    expect(spanLanterns({ width: 16 } as Span, { ...c, lanterns: null }, 0.2)).toEqual([]);
   });
 
   it("are read from the table corner for corner", () => {
