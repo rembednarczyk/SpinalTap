@@ -1,5 +1,5 @@
 diff --git a/packages/engine/src/renderer/arm-clear.ts b/packages/engine/src/renderer/arm-clear.ts
-index 370d23f60..36d3363d9 100644
+index 370d23f60..df43934fe 100644
 --- a/packages/engine/src/renderer/arm-clear.ts
 +++ b/packages/engine/src/renderer/arm-clear.ts
 @@ -3,6 +3,7 @@ import { away, distanceNow, eased, foldsOf, readBody } from "./body-now";
@@ -30,16 +30,21 @@ index 370d23f60..36d3363d9 100644
    /** A bag hangs from its hand. */
    readonly bag: boolean;
    /** Its hand's spots as the fingers are now. */
-@@ -183,6 +186,8 @@ const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
+@@ -183,6 +186,13 @@ const [OPENS, CLOSES, BACK_IN, BACK_OUT] = [0.6, 0.25, 0.3, 0.6];
  const LADEN = 0.1;
  /** A run (m/s): from so fast, all told so much faster. */
  const RUNS = { from: 1.6, over: 1.4 } as const;
-+/** Limping, an arm goes round the bad leg's thigh, the left, and back so many times faster and further out (radians): out of its way for the whole stride, the arms stood off the body (G-2104). The skirt over that thigh is nearer than the table has it, by so much (m). */
-+const LIMPS = { opens: 3, closes: 8, out: 0.05, skirt: 0.01 } as const;
++/**
++ * Limping, an arm goes round the thigh of the bad leg, the left, and back in so many times faster, and further out by
++ * so much (radians): held out of its way for the whole stride, the arms stood off the body (G-2104). Of the folds of
++ * the hip it leaves room for so much less in trousers and for none in a skirt, which lies nearer to that thigh than
++ * the table has it, by so much (m).
++ */
++const LIMPS = { opens: 3, closes: 8, out: 0.05, folds: 0.5, skirt: 0.01 } as const;
  const follow = (from: number, to: number, up: number, down: number): number => Math.max(from - down, Math.min(from + up, to));
  
  /** Hangs an arm by the body, as far as it hangs and `w` of the way. */
-@@ -218,13 +223,13 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
+@@ -218,13 +228,13 @@ const hangArm = (s: Side, shown: Shown, w: number, speed: number, dt: number): n
    let [out, inward] = [shown.out[side], shown.back[side]];
    for (let k = shown.fresh ? FIRST_STEPS : 1; k > 0; k--) {
      // Out as far as it needs with the forearm straight on, then the forearm in as far as it may.
@@ -57,7 +62,7 @@ index 370d23f60..36d3363d9 100644
      inward = follow(shown.back[side], inward, slack * BACK_IN, dt * BACK_OUT);
    }
    [shown.out[side], shown.back[side]] = [out, inward];
-@@ -349,22 +354,24 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
+@@ -349,22 +359,24 @@ export const clearArms = (rig: CharacterRig, speed: number, dt: number): void =>
    const hipY = (rig.reach.shoulderL.y - (rig.hips ?? rig.legL.position.y)) * size;
    readBody(rig, room, size, hipY);
    const [build, down, ahead] = [figure?.build ?? 1, (figure?.down ?? 0) * size, (figure?.ahead ?? 0) * size];
@@ -74,7 +79,7 @@ index 370d23f60..36d3363d9 100644
    for (const side of [0, 1] as const) {
      shown.free[side] += (freeOf(rig, side) - shown.free[side]) * Math.min(1, dt * EASE);
 -    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side), off, pad, hurt: rig.hurt ?? 0, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
-+    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - limp) - (side === 0 ? LIMPS.skirt * room.flare * limp : 0), off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
++    const s: Side = { rig, room, hipY, side, sign: side === 0 ? -1 : 1, build, down, ahead, folds: foldsOf(side) * (1 - limp * Math.max(LIMPS.folds, room.flare)) - (side === 0 ? LIMPS.skirt * room.flare * limp : 0), off, pad, hurt: rig.hurt ?? 0, limp, bag: side === 1 && hasBag(rig), hand: handSpots(rig, side, room.arm.hand, spots) };
      shown.rests[side] = follow(shown.rests[side], restingOf(rig).hands[side], dt * RESTS, dt * RESTS);
      const rests = shown.rests[side] * shown.free[side];
 -    const free = shown.free[side] - rests;
@@ -106,7 +111,7 @@ index 0d0045082..5b3d1347b 100644
  export const armLean = (rig: { readonly armsOut: ArmsOut }, run: number): number => rig.armsOut.walk + (rig.armsOut.run - rig.armsOut.walk) * run;
  
 diff --git a/packages/engine/src/renderer/character-animation.ts b/packages/engine/src/renderer/character-animation.ts
-index afaa97c34..808c9948d 100644
+index afaa97c34..a28db948d 100644
 --- a/packages/engine/src/renderer/character-animation.ts
 +++ b/packages/engine/src/renderer/character-animation.ts
 @@ -1,6 +1,6 @@
@@ -131,7 +136,7 @@ index afaa97c34..808c9948d 100644
  }
  
 +/** How fast the arms go over into a jog's and out of them (per second): the speed is there within a frame. */
-+const JOG_EASE = 5;
++const JOG_EASE = 3;
 +
  /** Advances the stride phase and works out the gait at `speed`. */
  const gaitOf = (rig: CharacterRig, speed: number, dt: number, crouch: number): Gait => {

@@ -1,0 +1,527 @@
+{
+ "spec": "/tmp/claude-0/s/999399459739/scratchpad/v-p1d1-r5.json",
+ "ref": "HEAD",
+ "sha": "0a2945e40784a4a92c2387c3ba8740849b5124ae",
+ "baseline": null,
+ "rows": [
+  {
+   "name": "listwa zabytku jak sciana",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 13,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "1d371cf76abdc63f"
+  },
+  {
+   "name": "wierzch gzymsu zabytku jak dach",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "61f74e9187fbf5ae"
+  },
+  {
+   "name": "dach plywa z kamera",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "7aa63076276871aa"
+  },
+  {
+   "name": "dach wedlug normalnej",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "200cf60f1748fcdd"
+  },
+  {
+   "name": "sciana plywa z kamera",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 12,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "e2cfa84936fa0026"
+  },
+  {
+   "name": "witryna bez stopni",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the light on a painted wall falls off up it in steps, whose edges the strokes make ragged: AssertionError: expected 0.9682253683044937 to be close to 0.8191244350272566, received difference is 0.14910093327723706, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "392062263874ab09"
+  },
+  {
+   "name": "listwa bez jasnosci w dzien",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "d883ede2f963b076"
+  },
+  {
+   "name": "listwa bez plam w dzien",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "ea78ef3d494f110f"
+  },
+  {
+   "name": "jeden kolor tylko sliwka",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall in the shade goes in patches from plum to navy and rust, keeps the house's own hue, and on the average turns neither way: AssertionError: expected 1.432461905417616 to be close to 1.3195079107728942, received difference is 0.11295399464472178, but expected 0.005"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "fa38dc0d325a7a69"
+  },
+  {
+   "name": "mgla z plama takze na szybie dachu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 142,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a roof and a far house hand their patches on to the haze before them, the ground does not: AssertionError: expected 1 to be close to 0.6799999999999999, received difference is 0.32000000000000006, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "f96a3b0ecc6d632d"
+  },
+  {
+   "name": "odcien po podniesionym swietle",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "9e6325151ff66270"
+  },
+  {
+   "name": "dach ciemny wedlug czerwieni",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "9d0dbed9a3e0ef0e"
+  },
+  {
+   "name": "daleko skokiem",
+   "file": "packages/engine/src/npr/paint-look.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 125,
+    "failedFiles": [
+     "packages/engine/test/paint-look.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/paint-look.test.ts > its size and its cost leaves the shadows far off their haze's navy, from 60 m to 160, and those of the sky: AssertionError: expected 0.8773199120068211 to be less than 0.8768199120068212"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 11,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "a0a1ef2026fef369"
+  },
+  {
+   "name": "ownHue z farby",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 89,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1, in the shade: expected 0.072323069267624 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "ea092b5bd5562766"
+  },
+  {
+   "name": "cieply dom po zmroku",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 142,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a house in the shade of brick or brown plaster is of one colour, a grey one goes in patches of plum, navy and rust, and one between them in fainter ones: AssertionError: expected 2.220446049250313e-16 to be greater than 0.3"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "bd4d0a9d623cdbf1"
+  },
+  {
+   "name": "tablica od dolu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 142,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > the wall round a board has no patch of its colour behind the letters, and they come back over a third of a metre, above and below: AssertionError: expected 0 to be greater than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "79b4167a8ac027b5"
+  },
+  {
+   "name": "zacieki listwy pod tablica",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 103,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint is plain behind a board, half a metre under the top of the ground floor, and nowhere else: AssertionError: 2.92: expected [ 0.3969787138201865, …(2) ] to deeply equal [ 0.544, 0.43520000000000003, 0.3264 ]"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 10,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "dd31a11221f65611"
+  },
+  {
+   "name": "mgla farby bez granicy",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "b0277362d8d491a1"
+  }
+ ],
+ "stopped": null
+}

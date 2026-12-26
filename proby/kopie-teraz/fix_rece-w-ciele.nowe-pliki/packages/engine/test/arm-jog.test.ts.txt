@@ -48,6 +48,7 @@ describe("a jog", () => {
     expect(jogOf(speed)).toBeCloseTo(share);
   });
 
+  // In the walk each hand is 14 to 29 mm off on average; straight at a jog 52 to 88.
   it.each(CAST)("%s at 3.5 m/s: the hands go by the waist, no further off the clothes than in a walk", async (cast) => {
     const d = await figure(cast);
     scene.go(d, { speed: 1.4 }, 90);
@@ -56,44 +57,91 @@ describe("a jog", () => {
     const jog = scene.watch(d, JOG, 36, 3);
     for (const side of [0, 1] as const) {
       expect(jog.hand[side], jog.into[side]).toBeLessThan(IN);
-      console.log(cast, side, "mean", walk.mean[side].toFixed(4), jog.mean[side].toFixed(4), "far", jog.far[side].toFixed(3), "out", jog.out[side].toFixed(1), "jump", jog.jump[side].toFixed(4));
+      expect(jog.mean[side]).toBeLessThan(Math.max(0.0235, walk.mean[side] + 0.003));
+      // A finger off the cloth, not on it.
+      expect(jog.mean[side]).toBeGreaterThan(0.012);
+      expect(jog.far[side]).toBeLessThan(0.037);
+      expect(jog.out[side]).toBeLessThan(15.5);
+      // In a straight arm's swing 29 to 80.
+      expect(jog.jump[side]).toBeLessThan(0.034);
     }
-    console.log(JSON.stringify(over(d, JOG, 20)));
     scene.leave(d);
   });
 
+  it("the arms are bent at the elbow, the hands go from behind the hip to before it", async () => {
+    const d = await figure("mei");
+    scene.go(d, JOG, 45);
+    for (const { bend, ahead } of over(d, JOG, 20)) {
+      expect(bend[0]).toBeGreaterThan(65);
+      expect(bend[1]).toBeLessThan(89);
+      // It closes as the hand goes back over the hip and opens forward: both by some degrees.
+      expect(bend[1] - bend[0]).toBeGreaterThan(9);
+      expect(bend[1] - bend[0]).toBeLessThan(22);
+      expect(ahead[0]).toBeGreaterThan(-0.15);
+      expect(ahead[0]).toBeLessThan(-0.08);
+      expect(ahead[1]).toBeGreaterThan(-0.01);
+      expect(ahead[1]).toBeLessThan(0.05);
+    }
+    scene.leave(d);
+  });
+
+  // Her speed is there within a frame.
   it.each(["seki", "kaito"])("%s setting off and stopping: the arms go over into it and back in a moment, not in a frame", async (cast) => {
     const d = await figure(cast);
     scene.go(d, {}, 77);
-    const off = scene.watch(d, JOG, 5, 5);
-    const at5 = armsOf(d);
-    scene.go(d, JOG, 5);
-    console.log(cast, "off", off.jump, "bend5", at5.map((a) => a.bend), "bend10", armsOf(d).map((a) => a.bend));
+    for (const jump of scene.watch(d, JOG, 5, 5).jump) expect(jump).toBeLessThan(0.06);
+    scene.go(d, JOG, 8);
+    for (const { bend } of armsOf(d)) expect(bend).toBeGreaterThan(55);
     scene.go(d, JOG, 40);
-    const stop = scene.watch(d, {}, 5, 5);
-    const s5 = armsOf(d);
+    for (const jump of scene.watch(d, {}, 8, 8).jump) expect(jump).toBeLessThan(0.08);
     scene.go(d, {}, 5);
-    console.log(cast, "stop", stop.jump, "bend5", s5.map((a) => a.bend), "bend10", armsOf(d).map((a) => a.bend));
+    for (const { bend } of armsOf(d)) expect(bend).toBeLessThan(35);
     scene.leave(d);
   });
 
-  it("seki, the pistol drawn: the free arm jogs, the other keeps the pistol", async () => {
+  it("seki, the pistol drawn: the free arm jogs, the other carries the pistol, and both aim it", async () => {
     const d = await scene.dressed("seki");
     scene.go(d, JOG, 60);
-    console.log("pistol", JSON.stringify(over(d, JOG, 20)));
-    scene.go(d, { ...JOG, with: { aim: 1 } }, 45);
-    console.log("aimed", JSON.stringify(over(d, { ...JOG, with: { aim: 1 } }, 20)));
+    const [left, right] = over(d, JOG, 20);
+    expect(left!.bend[0]).toBeGreaterThan(65);
+    expect(right!.bend[1]).toBeLessThan(50);
+    expect(right!.ahead[0]).toBeGreaterThan(0.2);
+    const aiming: Doing = { ...JOG, with: { aim: 1 } };
+    scene.go(d, aiming, 45);
+    for (const { bend, ahead } of over(d, aiming, 10)) {
+      expect(bend[1]).toBeLessThan(32);
+      expect(ahead[0]).toBeGreaterThan(0.35);
+    }
     scene.leave(d);
   });
 });
 
 describe("limping", () => {
-  it.each(CAST)("%s", async (cast) => {
+  /**
+   * How far off the clothes each hand is on average at most (m), and the upper arm out (degrees). The left goes round
+   * the bad leg's thigh: on main 20 to 27 mm off a skirt, but 25 to 58 mm deep in it once a stride, and 62 to 80 off trousers. The right: on main 21 to 44 and 34 to 72.
+   */
+  const NEAR: Readonly<Record<string, readonly [left: number, right: number, out: number]>> = {
+    seki: [0.036, 0.026, 24], mei: [0.034, 0.024, 25], hina: [0.027, 0.019, 25], hana: [0.051, 0.034, 29.5], ume: [0.057, 0.03, 18], tetsu: [0.063, 0.029, 17], kaito: [0.055, 0.028, 17], kurosawa: [0.077, 0.034, 28.5],
+  };
+  /** The deepest each may be (m): the skirt swings into Hana's right hand for a frame, on main 54 mm. */
+  const HAND = 0.006;
+  it.each(CAST)("%s: the arms stand off the body no further than they have to", async (cast) => {
     const d = await figure(cast);
     const limp: Doing = { speed: 1.4, with: { hurt: 1 } };
     scene.go(d, limp, 70);
     const seen = scene.watch(d, limp, 66, 3);
-    console.log(cast, "limp", JSON.stringify({ mean: seen.mean.map((v) => +v.toFixed(4)), out: seen.out.map((v) => +v.toFixed(1)), hand: seen.hand, fore: seen.fore, jump: seen.jump.map((v) => +v.toFixed(3)), far: seen.far.map((v) => +v.toFixed(3)) }));
+    const [left, right, out] = NEAR[cast]!;
+    expect(seen.mean[0]).toBeLessThan(left);
+    expect(seen.mean[1]).toBeLessThan(right);
+    expect(seen.out[0]).toBeLessThan(out);
+    expect(seen.out[1]).toBeLessThan(17);
+    expect(seen.hand[0], seen.into[0]).toBeLessThan(HAND);
+    expect(seen.hand[1], seen.into[1]).toBeLessThan(cast === "hana" ? 0.02 : HAND);
+    for (const side of [0, 1] as const) {
+      expect(seen.fore[side], seen.into[side]).toBeLessThan(HAND);
+      expect(seen.jump[side]).toBeLessThan(0.062);
+    }
     scene.leave(d);
   });
 });

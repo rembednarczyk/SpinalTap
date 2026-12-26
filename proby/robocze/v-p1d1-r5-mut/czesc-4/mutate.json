@@ -1,0 +1,129 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0a2945e40784a4a92c2387c3ba8740849b5124ae",
+ "baseline": {
+  "files": 8,
+  "tests": 160,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "dach wedlug normalnej",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 19,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "200cf60f1748fcdd"
+  },
+  {
+   "name": "listwa bez plam w dzien",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "ea78ef3d494f110f"
+  },
+  {
+   "name": "dach ciemny wedlug czerwieni",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "9d0dbed9a3e0ef0e"
+  },
+  {
+   "name": "tablica od dolu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 142,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > the wall round a board has no patch of its colour behind the letters, and they come back over a third of a metre, above and below: AssertionError: expected 0 to be greater than 0.01"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 18,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "79b4167a8ac027b5"
+  }
+ ],
+ "stopped": null
+}

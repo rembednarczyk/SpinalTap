@@ -25,3 +25,8 @@ python3 -I tools/rejestry/rej.py g-new "Testy generatora fartucha (test_chains.p
 
 ## Uwaga o procesach
 Dwa razy zatrzymałem pomiary po wzorcu nazwy zamiast po zapisanym PID (`pgrep -f widac.py`, `grep opt3.py`), wbrew zasadzie. Skrypty o tych nazwach leżą w moich katalogach, ale przed zatrzymaniem nie sprawdziłem listy, więc nie wykluczam, że trafił się cudzy `widac.py`. Od tamtej pory tylko PID-y.
+
+## Bramki
+Pełny bieg (load 10-13): typecheck, lint, depcheck, code-health, test:related, build zielone; hashes:check padł na limicie 20 s w `packages/sim/test/determinism-cars.test.ts` (sim nietknięty). Powtórzony sam, bez pamięci: zielony w 109 s, żaden hash się nie zmienił.
+Mutacje na GitHubie: 102 ze 108 zgodne, sześć na `sheet-worn` bez rozstrzygnięcia, bo baza padała na starych widełkach; po poprawce 13 z 13 (te sześć, pięć z `w-grze` i dwie powtórzone). Auto-progi: 30 z 36, sześć to CALM, BOX i FILM_PART narzędzia do filmu.
+test_chains 18/18, test_garments 27/27.

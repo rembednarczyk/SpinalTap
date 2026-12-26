@@ -1,0 +1,164 @@
+{
+ "spec": "/home/runner/work/_temp/lista.json",
+ "ref": "HEAD",
+ "sha": "0a2945e40784a4a92c2387c3ba8740849b5124ae",
+ "baseline": {
+  "files": 8,
+  "tests": 160,
+  "failedFiles": [],
+  "note": "",
+  "result": "przechodzi",
+  "loadOnly": false,
+  "failed": []
+ },
+ "rows": [
+  {
+   "name": "wierzch gzymsu zabytku jak dach",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "61f74e9187fbf5ae"
+  },
+  {
+   "name": "witryna bez stopni",
+   "file": "packages/engine/src/npr/toon-shader.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 72,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > the light on a painted wall falls off up it in steps, whose edges the strokes make ragged: AssertionError: expected 0.9682253683044937 to be close to 0.8191244350272566, received difference is 0.14910093327723706, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "392062263874ab09"
+  },
+  {
+   "name": "mgla z plama takze na szybie dachu",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 142,
+    "failedFiles": [
+     "packages/engine/test/wall-calm.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-calm.test.ts > a roof and a far house hand their patches on to the haze before them, the ground does not: AssertionError: expected 1 to be close to 0.6799999999999999, received difference is 0.32000000000000006, but expected 5e-10"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "f96a3b0ecc6d632d"
+  },
+  {
+   "name": "ownHue z farby",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 89,
+    "failedFiles": [
+     "packages/engine/test/wall-paint.test.ts"
+    ],
+    "note": "",
+    "result": "pada",
+    "loadOnly": false,
+    "failed": [
+     "packages/engine/test/wall-paint.test.ts > a wall's paint leaves a wall as bright as it was on the average, at night and by day: the dusk decides how dark a street is: AssertionError: night 1, in the shade: expected 0.072323069267624 to be less than 0.05"
+    ]
+   },
+   "baselineFails": [],
+   "seconds": 16,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "ea092b5bd5562766"
+  },
+  {
+   "name": "mgla farby bez granicy",
+   "file": "packages/engine/src/npr/wall-paint.ts",
+   "expected": "pada",
+   "outcome": {
+    "files": 8,
+    "tests": 160,
+    "failedFiles": [],
+    "note": "",
+    "result": "przechodzi",
+    "loadOnly": false,
+    "failed": []
+   },
+   "baselineFails": [],
+   "seconds": 17,
+   "tests": [
+    "packages/engine/test/wall-calm.test.ts",
+    "packages/engine/test/wall-paint.test.ts",
+    "packages/engine/test/paint-pass.test.ts",
+    "packages/engine/test/paint-look.test.ts",
+    "packages/engine/test/film-curve.test.ts",
+    "packages/engine/test/dusk-pixel.test.ts",
+    "packages/engine/test/light-mark.test.ts",
+    "packages/engine/test/city-look-wiring.test.ts"
+   ],
+   "key": "b0277362d8d491a1"
+  }
+ ],
+ "stopped": null
+}

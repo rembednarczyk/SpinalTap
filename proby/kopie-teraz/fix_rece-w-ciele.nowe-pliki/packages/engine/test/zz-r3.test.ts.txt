@@ -43,7 +43,7 @@ it.each(process.env.WHO.split(","))("%s", async (who) => {
         // Out from straight down, seen from the front (degrees); the hand's distance from the middle; whole arm out.
         o.out[k].push(Math.atan2(s * a.x, -a.y) * 57.3); o.bend[k].push(Math.acos(Vector3.Dot(a, f) / a.length() / f.length()) * 57.3);
         o.x[k].push(Math.atan2(s * (p.x - at(b.shoulder).x), at(b.shoulder).y - p.y) * 57.3); });
-      if (i % (n > 120 ? 4 : 2)) continue;
+      if (i % Number(process.env.EV ?? 2)) continue;
       const r = d.arms.read();
       for (const k of [0, 1]) { o.dep[k].push([i, r.hand[k].depth]); o.fore[k].push([i, r.fore[k].depth]); o.gap[k].push(r.hand[k].gap); if (r.hand[k].depth > .005) o.into.add("d" + "LP"[k] + ":" + r.hand[k].into.replace("_primitive", "").replace(/^.*Body/, "B")); if (r.fore[k].depth > .006) o.into.add("p" + "LP"[k] + ":" + r.fore[k].into.replace(/^.*Body_primitive/, "B")); }
     }

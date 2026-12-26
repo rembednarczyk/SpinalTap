@@ -32,7 +32,7 @@ Nad deptakiem przy klinice wiszą gęste kable z lampionami, tak jak na wizji. C
 - **Bez parametru, patrole:** te same pasy co na main, punkt w punkt (13 w całym mieście), i te same bryły w powietrzu.
 - **Z parametrem, patrole:** te same miejsca, a pas z x 435 leci do x 360 zamiast 371, bo nie ucinają go już losowe kable.
 - **Prześwit i kolizje:** test sprawdza każdy kabel i lampion na narysowanym mieście. Nic nie przecina szyldów, prętów kurtyn, wykuszy, balkonów, nadbudów, koron drzew ani telebimów, a wszystko wisi co najmniej 3,5 m nad brukiem.
-@@MUT@@
+- **Mutacje:** `docs/mutacje/adr0143-p3b3.json`, 195 z 195 zgodnych: 193 padają, a dwie (gęstość miary kabla) z założenia nic nie zmieniają. Liczby lampionu są przesunięte w obie strony. Kolor, obrót, zawieszka i kwadrat na telefonie mają test tam, gdzie są rysowane (`lantern-wiring.test.ts` porównuje gotową komórkę z tabelą kabli); czego testy nie pilnują, jest w „Znanych brakach”.
 - **Migawka `nadbudowy-2077`** jest nowa, bo lampiony wchodzą w jej kadr (różnica 6% pikseli). Obejrzana: wiszą nowe wachlarze, a na fasadzie Neon Koi wrócił balkon, który wcześniej ustępował losowym kablom.
 
 ## Czego jest mniej niż na wizji
@@ -44,7 +44,7 @@ Przy x 286 wiszą dwa kable zamiast trzech: trzeci przechodziłby przez koronę 
 - Bez własnego testu zostają trzy drobne rzeczy: bruk podawany lampionom losowych kabli przy budowie komórki (dotyczy 2 ze 125 kabli w okolicy), wybór skrzynek patroli przy samej krawędzi zasięgu i wysokość pojedynczego haka zmieniona w granicach dozwolonego zakresu.
 
 ## Czego nie sprawdzono
-- Prawdziwego telefonu i karty graficznej: kadry są z przeglądarki bez GPU, a czasu budowy komórki nie zmierzono.
+- Prawdziwego telefonu i karty graficznej: kadry są z przeglądarki bez GPU, a czas budowy komórki kliniki zmierzono tylko wskazówkowo, w teście na obciążonej maszynie: najkrócej 126 ms wobec 88 ms na main.
 - Odbić lampionów na mokrym bruku nie ma, należą do P1c. Światła lampionów na ścianach też nie ma, należy do P1d-2.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

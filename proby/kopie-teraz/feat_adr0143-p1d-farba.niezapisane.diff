@@ -1,0 +1,453 @@
+diff --git a/packages/app/src/boot-params.ts b/packages/app/src/boot-params.ts
+index 342c2e4ef..3cd489fb7 100644
+--- a/packages/app/src/boot-params.ts
++++ b/packages/app/src/boot-params.ts
+@@ -47,8 +47,8 @@ export interface BootParams {
+   readonly models: string | null;
+   /**
+    * `?look=kreska,okna,wieze,mrok,farba,elewacje` or `?look=full`: the parts of the trial look of the city (ADR-0143) to turn on,
+-   * the ink, the rooms behind the windows, the skyline's towers, the dusk, the paint and the fronts of 2077. `full` leaves the fronts out
+-   * until P3a is accepted. Null: the player's look.
++   * the ink, the rooms behind the windows, the skyline's towers, the dusk, the paint and the fronts of 2077. `full` leaves out the
++   * paint until it is decided on with the whole look in place, and the fronts until P3a is accepted. Null: the player's look.
+    */
+   readonly look: { readonly ink: boolean; readonly rooms: boolean; readonly towers: boolean; readonly dusk: boolean; readonly paint: boolean; readonly facades: boolean } | null;
+   /**
+@@ -105,7 +105,7 @@ const texturesOf = (value: string | null): CharacterTextures | null => (value ==
+ const lookOf = (value: string | null): BootParams["look"] => {
+   const parts = value?.split(",") ?? [];
+   const on = (part: string) => parts.includes(part) || parts.includes("full");
+-  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: on("farba"), facades: parts.includes("elewacje") };
++  const look = { ink: on("kreska"), rooms: on("okna"), towers: on("wieze"), dusk: on("mrok"), paint: parts.includes("farba"), facades: parts.includes("elewacje") };
+   return look.ink || look.rooms || look.towers || look.dusk || look.paint || look.facades ? look : null;
+ };
+ 
+diff --git a/packages/app/test/boot-params.test.ts b/packages/app/test/boot-params.test.ts
+index 2487ba5a4..5b59c4e95 100644
+--- a/packages/app/test/boot-params.test.ts
++++ b/packages/app/test/boot-params.test.ts
+@@ -80,7 +80,7 @@ describe("bootParams", () => {
+     expect(bootParams("?tlum=probka").textures).toBeNull();
+   });
+ 
+-  it("compiles in the parts of the trial look the address names, all of them with full (ADR-0143)", () => {
++  it("compiles in the parts of the trial look the address names, all but the paint and the fronts with full (ADR-0143)", () => {
+     const today = { ink: false, rooms: false, towers: false, facades: false, dusk: false, paint: false };
+     expect(bootParams("?look=kreska").look).toEqual({ ...today, ink: true });
+     expect(bootParams("?look=okna").look).toEqual({ ...today, rooms: true });
+@@ -88,10 +88,12 @@ describe("bootParams", () => {
+     expect(bootParams("?look=wieze,kreska").look).toEqual({ ...today, ink: true, towers: true });
+     expect(bootParams("?look=elewacje").look).toEqual({ ...today, facades: true });
+     expect(bootParams("?look=farba").look).toEqual({ ...today, paint: true });
+-    // The fronts of 2077 join `full` once P3a is accepted.
+-    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: true };
++    // The fronts of 2077 join `full` once P3a is accepted, the paint if the user takes it once the whole look is there (26.12).
++    const full = { ink: true, rooms: true, towers: true, facades: false, dusk: true, paint: false };
+     expect(bootParams("?look=full").look).toEqual(full);
+     expect(bootParams("?look=full,elewacje").look).toEqual({ ...full, facades: true });
++    expect(bootParams("?look=full,farba").look).toEqual({ ...full, paint: true });
++    expect(bootParams("?look=full,farba,elewacje").look).toEqual({ ...full, paint: true, facades: true });
+     expect(bootParams("?reference&look=full").look).toEqual(full);
+     // Nothing it knows is the player's look, with no trial program at all.
+     for (const none of ["?look=", "?look=off", "?look=FULL", "?look=kreskaokna"]) expect(bootParams(none).look).toBeNull();
+diff --git a/packages/engine/src/npr/wall-paint.ts b/packages/engine/src/npr/wall-paint.ts
+index 7828ff40f..79be46206 100644
+--- a/packages/engine/src/npr/wall-paint.ts
++++ b/packages/engine/src/npr/wall-paint.ts
+@@ -163,7 +163,8 @@ vec3 wallPaint(vec3 albedo, vec2 q0, vec2 meta, vec3 n, vec3 p, float night) {
+   // The patches end softly there, and only where there is a shop to have a board.
+   float code = mod(floor(meta.y + 0.0005), ${MONUMENT_MARK}.0);
+   float calm = code < 7.5 || storey < ${f(W.board.least)} ? 1.0 : smoothstep(${f(W.board.half)}, ${f(W.board.half + W.board.calm)}, abs(q0.y - storey * 1.25 + ${f(W.board.under)}));
+-  float trim = 1.0 - step(0.5, code);
++  // A wall without windows has a mark of its own (PLAIN_WALL, or the plates' half a bay).
++  float trim = code < 0.5 && fract(meta.x) < 0.05 ? 1.0 : 0.0;
+   stucco = trim;
+   patch1 = mix(0.5, patch1, calm * mix(1.0, ${f(W.trim.patch)}, trim));
+   hazeWash = 1.0 + ${f(W.roof.haze)} * (patch1 - 0.5);
+diff --git a/packages/engine/src/renderer/mapcity/facade-frame.ts b/packages/engine/src/renderer/mapcity/facade-frame.ts
+index f2ca59d93..6c76fff4c 100644
+--- a/packages/engine/src/renderer/mapcity/facade-frame.ts
++++ b/packages/engine/src/renderer/mapcity/facade-frame.ts
+@@ -158,7 +158,12 @@ export const wallMeta = (storey: number, bay: number, style: number, seed: numbe
+ ];
+ /** The storey (m) a wall's uv2.x carries, its surface's steps taken off, as `facadeDecode` reads it back. */
+ export const metaStorey = (x: number): number => (Math.floor(x + 0.0005) - DETAIL_STEP * Math.floor((x + 0.0005) / DETAIL_STEP)) / 10;
++/** uv2 of a trim: the frame of a window, a cornice, a plinth, an ornament. The painted look leaves it calm (`wall-paint.ts`). */
+ export const trimMeta = (seed: number): Uv => [0, seedBin(seed)];
++/** What uv2.x has over a trim's on a wall without windows: a bay with no storey, which only the painted look reads. Under the plates' half a bay (`toon-panes.ts`). */
++export const PLAIN_WALL = 0.1;
++/** uv2 of a wall without windows that is no trim: an attic, a gable, a passage's lining, a tower. */
++export const plainMeta = (seed: number): Uv => [PLAIN_WALL, seedBin(seed)];
+ /** uv2 of a roof: x = 128 × its surface (`ROOF_DETAIL`), y = the roof style + seed. */
+ export const roofMeta = (seed: number, detail = 0): Uv => [DETAIL_STEP * detail, ROOF_STYLE + seedBin(seed)];
+ 
+@@ -242,7 +247,10 @@ export const facadeFrame = (b: MapBuilding, neighbour: NeighbourAt, near: Neighb
+ };
+ 
+ /** uv2 of the walls of this frame (the window style with the shop bit). */
+-export const frameWallMeta = (f: FacadeFrame, w: Wall): Uv => wallMeta(f.storey, w.bay, f.style.window + (f.style.shopfront ? SHOPFRONT_BIT : 0), f.style.seed, WALL_DETAIL[f.style.wallDetail]);
++export const frameWallMeta = (f: FacadeFrame, w: Wall): Uv => {
++  const [x, y] = wallMeta(f.storey, w.bay, f.style.window + (f.style.shopfront ? SHOPFRONT_BIT : 0), f.style.seed, WALL_DETAIL[f.style.wallDetail]);
++  return [w.bay > 0 ? x : x + PLAIN_WALL, y];
++};
+ 
+ /** uv2 of this frame's roof surfaces. */
+ export const frameRoofMeta = (f: FacadeFrame): Uv => roofMeta(f.style.seed, ROOF_DETAIL[f.style.roofDetail]);
+diff --git a/packages/engine/src/renderer/mapcity/facade-plan.ts b/packages/engine/src/renderer/mapcity/facade-plan.ts
+index 2cef1e0f5..4effddab1 100644
+--- a/packages/engine/src/renderer/mapcity/facade-plan.ts
++++ b/packages/engine/src/renderer/mapcity/facade-plan.ts
+@@ -1,6 +1,6 @@
+ import { prng } from "../city-kit-data";
+ import { DRESS_FLAG, type MeshSink, type Rgba, hexColor } from "../mesh-sink";
+-import { type FacadeFrame, PLINTH_BAND, type Palette, type Wall, type WorldDoorway, frameWallMeta, hiddenWall, plinthBand, frameRoofMeta, trimBands, trimMeta } from "./facade-frame";
++import { type FacadeFrame, PLINTH_BAND, type Palette, type Wall, type WorldDoorway, frameWallMeta, hiddenWall, plinthBand, frameRoofMeta, plainMeta, trimBands, trimMeta } from "./facade-frame";
+ import { planBrackets } from "./bracket-plan";
+ import { planCanopy } from "./canopy-plan";
+ import { DOWN, band, slab, wallQuad } from "./facade-parts";
+@@ -38,7 +38,7 @@ const parapet = (sink: MeshSink, f: FacadeFrame, from: number, colors: { wall: R
+     const b = inner[(i + 1) % inner.length] as P2;
+     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+     // Facing into the roof: the inward normal.
+-    wallQuad(sink, a, b, { x: -(b.z - a.z) / len, z: (b.x - a.x) / len }, from, f.top, f.b.base, colors.wall, meta);
++    wallQuad(sink, a, b, { x: -(b.z - a.z) / len, z: (b.x - a.x) / len }, from, f.top, f.b.base, colors.wall, plainMeta(f.style.seed));
+   }
+   band(sink, inner, 0.3, f.top - 0.02, f.top + 0.12, colors.trim, meta, f.b.base);
+   slab(sink, inner, from, colors.roof, frameRoofMeta(f));
+@@ -122,7 +122,7 @@ export const walls = (sink: MeshSink, f: FacadeFrame, to: number, color: Rgba, r
+ const atticFaces = (sink: MeshSink, f: FacadeFrame, color: Rgba): void => {
+   for (const w of f.walls) {
+     if (hiddenWall(f, w)) continue;
+-    wallQuad(sink, w.a, w.b, { x: w.nx, z: w.nz }, f.eave, f.top, f.b.base, color, trimMeta(f.style.seed));
++    wallQuad(sink, w.a, w.b, { x: w.nx, z: w.nz }, f.eave, f.top, f.b.base, color, plainMeta(f.style.seed));
+   }
+ };
+ 
+diff --git a/packages/engine/src/renderer/mapcity/landmarks/castle.ts b/packages/engine/src/renderer/mapcity/landmarks/castle.ts
+index 760ed6c46..db8bc5a20 100644
+--- a/packages/engine/src/renderer/mapcity/landmarks/castle.ts
++++ b/packages/engine/src/renderer/mapcity/landmarks/castle.ts
+@@ -1,5 +1,5 @@
+ import type { MeshSink, Rgba, Vec } from "../../mesh-sink";
+-import { type Wall, trimMeta } from "../facade-frame";
++import { PLAIN_WALL, type Wall, plainMeta, trimMeta } from "../facade-frame";
+ import { slab } from "../facade-parts";
+ import { doorwaysOn } from "../facade-plan";
+ import { type P2, cross } from "../polygon";
+@@ -164,11 +164,12 @@ const triangle = (sink: MeshSink, w: Wall, u: number, half: number, y0: number,
+ /** An octagonal turret round c from the foot to `top` (merlons included), a dark metal spire with a small pennant on it when near. */
+ const turret = (sink: MeshSink, f: LandmarkFrame, c: P2, face0: Wall, spec: CastleFront["turret"], top: number, near: boolean, color: Rgba): void => {
+   const meta = trimMeta(f.style.seed);
++  const plain = plainMeta(f.style.seed);
+   const r = spec.radius;
+   const phase = Math.atan2(face0.nz, face0.nx) - Math.PI / 8;
+   const foot = { x: c.x, y: f.b.foot - 0.2, z: c.z };
+   const body = top - (near ? spec.merlon : 0) - foot.y;
+-  revolve(sink, foot, near ? [[r, 0], [r, body - 0.35], [r + 0.15, body - 0.15], [r + 0.15, body]] : [[r, 0], [r, body]], 8, phase, color, meta);
++  revolve(sink, foot, near ? [[r, 0], [r, body - 0.35], [r + 0.15, body - 0.15], [r + 0.15, body]] : [[r, 0], [r, body]], 8, phase, color, plain);
+   const k = near ? r + 0.15 : r;
+   const ring = Array.from({ length: 8 }, (_, j) => ({ x: c.x + Math.cos(phase + (j * Math.PI) / 4) * k, z: c.z + Math.sin(phase + (j * Math.PI) / 4) * k }));
+   slabRing(sink, ring, foot.y + body, solid(SWATCH.stone), meta);
+@@ -196,7 +197,7 @@ const turret = (sink: MeshSink, f: LandmarkFrame, c: P2, face0: Wall, spec: Cast
+   for (let j = 0; j < 8; j++) {
+     const a = phase + ((j + 0.5) * Math.PI) / 4;
+     const d = k * Math.cos(Math.PI / 8) - 0.15;
+-    sink.box({ x: c.x + Math.cos(a) * d, y: top - spec.merlon / 2, z: c.z + Math.sin(a) * d }, side * 0.55, spec.merlon, 0.3, color, { rotY: Math.atan2(-Math.cos(a), -Math.sin(a)), bottom: false, uv2: meta });
++    sink.box({ x: c.x + Math.cos(a) * d, y: top - spec.merlon / 2, z: c.z + Math.sin(a) * d }, side * 0.55, spec.merlon, 0.3, color, { rotY: Math.atan2(-Math.cos(a), -Math.sin(a)), bottom: false, uv2: plain });
+   }
+   // A dark metal spire with a small pennant across the gate's front (the photograph), both faces.
+   const metal = solid(SWATCH.metal);
+@@ -214,7 +215,10 @@ const turret = (sink: MeshSink, f: LandmarkFrame, c: P2, face0: Wall, spec: Cast
+ const pinnacles = (sink: MeshSink, f: LandmarkFrame, spec: CastleFront["pinnacle"], color: Rgba): void => {
+   for (const p of spec.at) {
+     const head = zoneValue(zonesOf(f), p, "crown", atticTop(f)) + spec.shaft;
++    const from = sink.vertexCount;
+     sink.prism({ x: p.x, y: f.top, z: p.z }, spec.radius, head - f.top, 8, color, false);
++    // The shaft is as wide as a turret: a wall to the painted look, not an ornament.
++    for (let i = from; i < sink.vertexCount; i++) sink.uvs2[2 * i] = PLAIN_WALL;
+     sink.prism({ x: p.x, y: head, z: p.z }, spec.radius * 1.1, p.top - head, 8, solid(SWATCH.metal), false, 0);
+   }
+ };
+@@ -224,9 +228,9 @@ const pinnacles = (sink: MeshSink, f: LandmarkFrame, spec: CastleFront["pinnacle
+  * battlements (near), and on the gate's front the parapet with triangular merlons and the turrets.
+  */
+ export const castleCrown = (sink: MeshSink, f: LandmarkFrame, merlon: number, pitch: number, front: CastleFront | undefined, near: boolean, color: Rgba): void => {
+-  const meta = trimMeta(f.style.seed);
++  const meta = plainMeta(f.style.seed);
+   // Triangulated: a fan from the centroid would roof the courtyard of a C outline.
+-  slab(sink, f.b.ring, f.top, solid(SWATCH.stone), meta);
++  slab(sink, f.b.ring, f.top, solid(SWATCH.stone), trimMeta(f.style.seed));
+   const gate = front ? gateWall(f, f.landmark.recipe.layer) : null;
+   const turrets = gate ? turretCentres(f, gate.w) : [];
+   const covered = (w: Wall) => turrets.some((c) => [0, w.length].every((u) => Math.hypot(onWall(w, u, 0, 0).x - c.x, onWall(w, u, 0, 0).z - c.z) < (front?.turret.radius ?? 0) + 1));
+diff --git a/packages/engine/src/renderer/mapcity/landmarks/church-roof.ts b/packages/engine/src/renderer/mapcity/landmarks/church-roof.ts
+index ce896173f..4113027f8 100644
+--- a/packages/engine/src/renderer/mapcity/landmarks/church-roof.ts
++++ b/packages/engine/src/renderer/mapcity/landmarks/church-roof.ts
+@@ -1,5 +1,5 @@
+ import type { MeshSink, Rgba } from "../../mesh-sink";
+-import { trimMeta } from "../facade-frame";
++import { plainMeta, trimMeta } from "../facade-frame";
+ import { type Uv, quadUv } from "../sink-ops";
+ import { coveredRanges } from "./elevation";
+ import { SWATCH, archPanel, clearOf, revolve, shownWalls, solid, spireCross } from "./kit";
+@@ -69,13 +69,13 @@ const dormer = (sink: MeshSink, d: ChurchRoof["dormers"][number], wall: Rgba, ro
+ };
+ 
+ /** A chapel's dome: a drum with its cornice, the copper dome, an open lantern with its own small dome, a ball and a cross. */
+-const dome = (sink: MeshSink, d: ChurchRoof["domes"][number], wall: Rgba, trim: Rgba, copper: Rgba, meta: Uv): void => {
++const dome = (sink: MeshSink, d: ChurchRoof["domes"][number], wall: Rgba, trim: Rgba, copper: Rgba, plain: Uv, meta: Uv): void => {
+   const r = d.r;
+-  revolve(sink, { x: d.x, y: d.y, z: d.z }, [[r, 0], [r, d.drum]], 8, Math.PI / 8, wall, meta);
++  revolve(sink, { x: d.x, y: d.y, z: d.z }, [[r, 0], [r, d.drum]], 8, Math.PI / 8, wall, plain);
+   revolve(sink, { x: d.x, y: d.y + d.drum - 0.3, z: d.z }, [[r + 0.15, 0], [r + 0.15, 0.3]], 8, Math.PI / 8, trim, meta);
+   const top = d.y + d.drum;
+   const h = d.top - top - 1.6;
+-  revolve(sink, { x: d.x, y: top, z: d.z }, [[r, 0], [r * 0.95, h * 0.3], [r * 0.75, h * 0.62], [r * 0.4, h * 0.88], [r * 0.24, h]], 8, Math.PI / 8, copper, meta);
++  revolve(sink, { x: d.x, y: top, z: d.z }, [[r, 0], [r * 0.95, h * 0.3], [r * 0.75, h * 0.62], [r * 0.4, h * 0.88], [r * 0.24, h]], 8, Math.PI / 8, copper, plain);
+   revolve(sink, { x: d.x, y: top + h, z: d.z }, [[r * 0.22, 0], [r * 0.22, 0.75]], 8, Math.PI / 8, wall, meta);
+   revolve(sink, { x: d.x, y: top + h + 0.75, z: d.z }, [[r * 0.3, 0], [r * 0.12, 0.35], [0.03, 0.6]], 8, Math.PI / 8, copper, meta);
+   spireCross(sink, { x: d.x, z: d.z }, d.top - 0.25, d.top + 0.5, 0);
+@@ -88,11 +88,11 @@ export const churchRoof = (sink: MeshSink, f: LandmarkFrame, spec: ChurchRoof):
+   const trim = solid(SWATCH.plasterTrim);
+   const copper = solid(SWATCH.patina);
+   for (const d of spec.dormers) dormer(sink, d, wall, solid(SWATCH.roofMetal), meta);
+-  for (const d of spec.domes) dome(sink, d, wall, trim, copper, meta);
++  for (const d of spec.domes) dome(sink, d, wall, trim, copper, plainMeta(f.style.seed), meta);
+   const t = spec.turret;
+   if (t) {
+-    revolve(sink, { x: t.x, y: t.y, z: t.z }, [[0.8, 0], [0.8, 1.6]], 8, Math.PI / 8, wall, meta);
+-    revolve(sink, { x: t.x, y: t.y + 1.6, z: t.z }, [[0.95, 0], [0.7, 0.6], [0.35, 1.4], [0.06, t.top - t.y - 2.2]], 8, Math.PI / 8, copper, meta);
++    revolve(sink, { x: t.x, y: t.y, z: t.z }, [[0.8, 0], [0.8, 1.6]], 8, Math.PI / 8, wall, plainMeta(f.style.seed));
++    revolve(sink, { x: t.x, y: t.y + 1.6, z: t.z }, [[0.95, 0], [0.7, 0.6], [0.35, 1.4], [0.06, t.top - t.y - 2.2]], 8, Math.PI / 8, copper, plainMeta(f.style.seed));
+     spireCross(sink, { x: t.x, z: t.z }, t.top - 0.6, t.top + 0.3, 0);
+   }
+ };
+diff --git a/packages/engine/src/renderer/mapcity/landmarks/elevation.ts b/packages/engine/src/renderer/mapcity/landmarks/elevation.ts
+index 7ab7b2268..48ccd0a33 100644
+--- a/packages/engine/src/renderer/mapcity/landmarks/elevation.ts
++++ b/packages/engine/src/renderer/mapcity/landmarks/elevation.ts
+@@ -1,5 +1,5 @@
+ import type { MeshSink, Rgba } from "../../mesh-sink";
+-import { type FacadeFrame, type Wall, trimMeta } from "../facade-frame";
++import { type FacadeFrame, type Wall, plainMeta, trimMeta } from "../facade-frame";
+ import { doorwaysOn } from "../facade-plan";
+ import { pointInRing } from "../polygon";
+ import { type Uv, quadUv } from "../sink-ops";
+@@ -86,11 +86,11 @@ export const battlements = (sink: MeshSink, f: LandmarkFrame, merlon: number, pi
+   for (const w of shownWalls(f)) {
+     const { free, under } = coveredRanges(f, w);
+     const rotY = alongWall(w);
+-    for (const [u0, u1] of under) panel(sink, w, u0, u1, y0, f.top, 0, color, meta);
++    for (const [u0, u1] of under) panel(sink, w, u0, u1, y0, f.top, 0, color, plainMeta(f.style.seed));
+     for (const [u0, u1] of free) {
+       const n = u1 - u0 < wide ? 0 : Math.max(1, Math.round((u1 - u0 - wide) / pitch));
+       const width = n === 0 ? u1 - u0 : wide;
+-      for (let k = 0; k <= n; k++) sink.box(onWall(w, n === 0 ? (u0 + u1) / 2 : u0 + wide / 2 + ((u1 - u0 - wide) * k) / n, y0 + merlon / 2, -0.22), width, merlon, 0.44, color, { rotY, bottom: false });
++      for (let k = 0; k <= n; k++) sink.box(onWall(w, n === 0 ? (u0 + u1) / 2 : u0 + wide / 2 + ((u1 - u0 - wide) * k) / n, y0 + merlon / 2, -0.22), width, merlon, 0.44, color, { rotY, bottom: false, uv2: plainMeta(0) });
+     }
+   }
+   slabRing(sink, f.b.ring, y0, floor, meta);
+diff --git a/packages/engine/src/renderer/mapcity/landmarks/kit.ts b/packages/engine/src/renderer/mapcity/landmarks/kit.ts
+index 84d630a12..e018fc12c 100644
+--- a/packages/engine/src/renderer/mapcity/landmarks/kit.ts
++++ b/packages/engine/src/renderer/mapcity/landmarks/kit.ts
+@@ -1,5 +1,5 @@
+ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../../mesh-sink";
+-import { type FacadeFrame, type Wall, hiddenWall, trimMeta } from "../facade-frame";
++import { type FacadeFrame, type Wall, hiddenWall, plainMeta, trimMeta } from "../facade-frame";
+ import { band } from "../facade-parts";
+ import { doorwaysOn } from "../facade-plan";
+ import { type P2, centroid, offsetRing } from "../polygon";
+@@ -293,7 +293,7 @@ export const helmet = (sink: MeshSink, f: FacadeFrame, h: HelmProfile, roof: num
+   const meta = trimMeta(f.style.seed);
+   const at = { x: base.c.x, y: f.top, z: base.c.z };
+   const p = helmProfile(h, base.r, roof);
+-  revolve(sink, at, near ? p.shell : [p.shell[0] as [number, number], p.shell[p.shell.length - 1] as [number, number]], 8, base.phase, color, meta);
++  revolve(sink, at, near ? p.shell : [p.shell[0] as [number, number], p.shell[p.shell.length - 1] as [number, number]], 8, base.phase, color, plainMeta(f.style.seed));
+   revolve(sink, at, p.lantern, 8, base.phase, trim, meta);
+   if (near) {
+     const lr = (p.lantern[0] as [number, number])[0];
+@@ -308,7 +308,7 @@ export const helmet = (sink: MeshSink, f: FacadeFrame, h: HelmProfile, roof: num
+       quadUv(sink, [q(-w, y0), q(w, y0), q(w, y1), q(-w, y1)], n, solid(SWATCH.opening), [[0, 0], [1, 0], [1, 1], [0, 1]], meta);
+     }
+   }
+-  revolve(sink, at, near ? p.onion : [p.onion[0] as [number, number], p.onion[3] as [number, number], p.onion[5] as [number, number]], 8, base.phase, color, meta);
++  revolve(sink, at, near ? p.onion : [p.onion[0] as [number, number], p.onion[3] as [number, number], p.onion[5] as [number, number]], 8, base.phase, color, plainMeta(f.style.seed));
+   revolve(sink, at, p.spire, near ? 6 : 4, base.phase, color, meta);
+   if (near) revolve(sink, at, p.ball, 6, base.phase, color, meta);
+   return base;
+diff --git a/packages/engine/src/renderer/mapcity/landmarks/landmark-plan.ts b/packages/engine/src/renderer/mapcity/landmarks/landmark-plan.ts
+index d125ddc68..2cdddc281 100644
+--- a/packages/engine/src/renderer/mapcity/landmarks/landmark-plan.ts
++++ b/packages/engine/src/renderer/mapcity/landmarks/landmark-plan.ts
+@@ -1,6 +1,6 @@
+ import { groundY } from "@seki/sim";
+ import type { MeshSink, Rgba } from "../../mesh-sink";
+-import { type FacadeFrame, type Wall, trimMeta } from "../facade-frame";
++import { type FacadeFrame, type Wall, plainMeta, trimMeta } from "../facade-frame";
+ import { band } from "../facade-parts";
+ import { doorwaysOn, walls } from "../facade-plan";
+ import { WINDOW_STYLE } from "../facade-style";
+@@ -162,7 +162,7 @@ const faces = (sink: MeshSink, f: LandmarkFrame, part: PartRecipe): void => {
+     clockFace(sink, old, old.length / 2, c.y, c.r, solid("#efe6cf"), solid("#1b1d22"), meta);
+   }
+   // The upper zone clad in copper over the string course (Nowy Ratusz's tower).
+-  if (t.split && t.upper) for (const w of shownWalls(f)) panel(sink, w, 0, w.length, f.b.foot + t.split + 0.08, f.top - 0.5, 0.012, solid(SWATCH[t.upper]), meta);
++  if (t.split && t.upper) for (const w of shownWalls(f)) panel(sink, w, 0, w.length, f.b.foot + t.split + 0.08, f.top - 0.5, 0.012, solid(SWATCH[t.upper]), plainMeta(f.style.seed));
+   if (t.split) band(sink, f.b.ring, 0.12, f.b.foot + t.split - 0.12, f.b.foot + t.split + 0.1, solid(SWATCH.plasterTrim), meta, f.b.base);
+   if (t.gallery && neon) gallery(sink, f, neon, solid(SWATCH.plasterTrim), solid(SWATCH.opening));
+   if (!t.openings) return;
+diff --git a/packages/engine/src/renderer/mapcity/landmarks/spire.ts b/packages/engine/src/renderer/mapcity/landmarks/spire.ts
+index f2fae3497..d1b7e0242 100644
+--- a/packages/engine/src/renderer/mapcity/landmarks/spire.ts
++++ b/packages/engine/src/renderer/mapcity/landmarks/spire.ts
+@@ -1,5 +1,5 @@
+ import type { MeshSink, Rgba, Vec } from "../../mesh-sink";
+-import { type Wall, trimMeta } from "../facade-frame";
++import { type Wall, plainMeta, trimMeta } from "../facade-frame";
+ import { band } from "../facade-parts";
+ import type { P2 } from "../polygon";
+ import { type Uv, quadUv } from "../sink-ops";
+@@ -126,14 +126,14 @@ export const spireTop = (sink: MeshSink, f: LandmarkFrame, s: SpireCrown, near:
+     [foot, 0],
+     [foot * 0.93, s.shoulder],
+     [0.06, roof - 1.6],
+-  ], 8, Math.atan2(sq.d.z, sq.d.x) + Math.PI / 8, copper, meta);
++  ], 8, Math.atan2(sq.d.z, sq.d.x) + Math.PI / 8, copper, plainMeta(f.style.seed));
+   const sides = sidesOf(sq);
+   // The clocks on the gables' faces (0.25 m proud of the body's), so on walls 0.3 m out: a cream dial, its ring and
+   // hands lit cyan (Lublin 2077, as Nowy Ratusz's clock towards the new town): the square's accent by night.
+   const faces = sidesOf(sq, -0.3);
+   sides.forEach((w, k) => {
+     const width = w.length - 2 * s.pinnacle - 0.4;
+-    gable(sink, w, f.top - 0.05, s.gable, width, near ? 2.2 : 0.6, trim, copper, meta);
++    gable(sink, w, f.top - 0.05, s.gable, width, near ? 2.2 : 0.6, trim, copper, plainMeta(f.style.seed));
+     if (near && s.clock) clockFace(sink, faces[k] as Wall, w.length / 2, f.top + s.gable * 0.34, Math.min(1.5, s.gable * 0.17), solid("#efe6cf"), lit("#5ce1ff"), meta);
+   });
+   if (!near) {
+diff --git a/packages/engine/src/renderer/mapcity/passage-plan.ts b/packages/engine/src/renderer/mapcity/passage-plan.ts
+index 0d12d7390..ff67a3574 100644
+--- a/packages/engine/src/renderer/mapcity/passage-plan.ts
++++ b/packages/engine/src/renderer/mapcity/passage-plan.ts
+@@ -1,7 +1,7 @@
+ import { pointInRingEvenOdd } from "@seki/core";
+ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec, hexColor } from "../mesh-sink";
+ import { darken } from "./facade-style";
+-import { type FacadeFrame, type WorldPassage, trimMeta } from "./facade-frame";
++import { type FacadeFrame, type WorldPassage, plainMeta, trimMeta } from "./facade-frame";
+ import type { P2 } from "./polygon";
+ import { type Uv, quadUv } from "./sink-ops";
+ 
+@@ -114,7 +114,7 @@ const sideWall = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage
+   const n: Vec = { x: -f.n.x * side, y: 0, z: -f.n.z * side };
+   const bottom = Math.min(p.floor[0], p.floor[1]) - BELOW;
+   const base = Math.max(p.floor[0], p.floor[1]) + 0.7;
+-  const meta = trimMeta(0.37);
++  const meta = plainMeta(0.37);
+   const len = t1 - t0;
+   const quad = (y0: number, y1: number, color: Rgba, inset: number) =>
+     quadUv(
+@@ -138,7 +138,7 @@ const sideWall = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage
+ /** The barrel vault, each strip clipped to the outline at its own offset. */
+ const vault = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c: Colors): void => {
+   const pts = profile(p);
+-  const meta = trimMeta(0.61);
++  const meta = plainMeta(0.61);
+   for (let k = 0; k + 1 < pts.length; k++) {
+     const a = pts[k] as { s: number; y: number };
+     const b = pts[k + 1] as { s: number; y: number };
+@@ -168,7 +168,7 @@ const vault = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c
+ const ends = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c: Colors): void => {
+   const pts = profile(p);
+   const outer = profile(p, ARCH_TRIM);
+-  const meta = trimMeta(0.37);
++  const meta = plainMeta(0.37);
+   for (const end of [0, 1] as const) {
+     const out: Vec = end === 0 ? { x: -f.u.x, y: 0, z: -f.u.z } : { x: f.u.x, y: 0, z: f.u.z };
+     // A hair outside the end, so the spandrels win over the vault's last strip.
+@@ -193,7 +193,7 @@ const ends = (sink: MeshSink, ring: readonly P2[], f: Frame, p: WorldPassage, c:
+       const lift = end === 0 ? -0.04 : 0.04;
+       const tga = t(ga.s) ?? ta;
+       const tgb = t(gb.s) ?? tb;
+-      quadUv(sink, [at(f, ta + lift, a.s, a.y), at(f, tb + lift, b.s, b.y), at(f, tgb + lift, gb.s, gb.y), at(f, tga + lift, ga.s, ga.y)], out, c.trim, UNIT, meta);
++      quadUv(sink, [at(f, ta + lift, a.s, a.y), at(f, tb + lift, b.s, b.y), at(f, tgb + lift, gb.s, gb.y), at(f, tga + lift, ga.s, ga.y)], out, c.trim, UNIT, trimMeta(0.37));
+     }
+   }
+ };
+diff --git a/packages/engine/src/renderer/mapcity/roof-shapes.ts b/packages/engine/src/renderer/mapcity/roof-shapes.ts
+index f71ed07fc..3e8968217 100644
+--- a/packages/engine/src/renderer/mapcity/roof-shapes.ts
++++ b/packages/engine/src/renderer/mapcity/roof-shapes.ts
+@@ -1,5 +1,5 @@
+ import type { MeshSink, Rgba, Vec } from "../mesh-sink";
+-import { type FacadeFrame, frameRoofMeta, trimMeta } from "./facade-frame";
++import { type FacadeFrame, frameRoofMeta, plainMeta, trimMeta } from "./facade-frame";
+ import { DOWN } from "./facade-parts";
+ import { type P2, centroid, obbLocal, offsetRing, triangulate } from "./polygon";
+ import { lathe } from "./roof-plan";
+@@ -146,7 +146,7 @@ const bends = (planes: readonly Plane[], a: P2, b: P2): number[] => {
+ 
+ /** Walls from the eaves up to the roof where it stands over them (the gables); low slivers under the eaves are left out. */
+ const gables = (sink: MeshSink, f: FacadeFrame, planes: readonly Plane[], y0: number, color: Rgba): void => {
+-  const meta = trimMeta(f.style.seed);
++  const meta = plainMeta(f.style.seed);
+   for (const w of f.walls) {
+     const ts = bends(planes, w.a, w.b);
+     const at = (t: number): P2 => ({ x: w.a.x + (w.b.x - w.a.x) * t, z: w.a.z + (w.b.z - w.a.z) * t });
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/frame.ts b/packages/engine/src/renderer/mapcity/superstructure/frame.ts
+index 271ab39a8..c3341b071 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/frame.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/frame.ts
+@@ -1,6 +1,6 @@
+ import { SUPER_MARK } from "../../../npr/toon-panes";
+ import { DRESS_FLAG, type MeshSink, type Rgba, type Vec } from "../../mesh-sink";
+-import { type FacadeFrame, type Wall, trimMeta, wallMeta } from "../facade-frame";
++import { type FacadeFrame, type Wall, plainMeta, trimMeta, wallMeta } from "../facade-frame";
+ import { WINDOW_STYLE } from "../facade-style";
+ import { isFront } from "../facade2077/assigned";
+ import { LAMP_SEED, MAP_SIGN_KIND } from "../sign-plan";
+@@ -56,6 +56,8 @@ const platedMeta = (seed: number): Uv => [0.5, trimMeta(seed)[1]];
+ 
+ /** The parts made of plates. */
+ const PLATED: ReadonlySet<string> = new Set(["wall", "great tank"]);
++/** The other bodies, in the walls' own skin: walls to the painted look as well, where the frames, the steel and the bands are trims. */
++const BODIES: ReadonlySet<string> = new Set(["pier", "arch", "side arch", "blind arch", "saw roof", "roof", "capsule", "flank", "shaft", "council lantern", "tank", "water main"]);
+ 
+ /** The longest front of a building on Krakowskie, or null. */
+ export const superFront = (f: FacadeFrame): Wall | null => f.walls.filter((w) => isFront(f, w)).reduce<Wall | null>((best, w) => (best && best.length >= w.length ? best : w), null);
+@@ -134,7 +136,7 @@ export class SuperFrame {
+     const { along, out, over, seed } = this.site;
+     const normal = { x: along.x * n[0] + out.x * n[2], y: n[1], z: along.z * n[0] + out.z * n[2] };
+     const flag = alpha ?? (glow === undefined ? SUPER_MARK : DRESS_FLAG.lit);
+-    const plain = PLATED.has(this.piece) ? platedMeta(seed) : trimMeta(seed);
++    const plain = PLATED.has(this.piece) ? platedMeta(seed) : BODIES.has(this.piece) ? plainMeta(seed) : trimMeta(seed);
+     const k = glow ?? 1;
+     const side = Math.abs(n[0]) > 0.7 ? 2 : 0;
+     const [first] = pts.map((p, i) => vertex(sink, this.world(p), normal, [...scale(colors[i]!, k), flag] as Rgba, uv?.[i] ?? [p[side], over + p[1]], meta ?? plain));
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts b/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts
+index f14290193..494e6abc1 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/arkada.ts
+@@ -86,7 +86,7 @@ const archway = (fr: SuperFrame, p: Plan, a: number, b: number, m: SuperColors,
+   const pane = arched((x, y) => [mid + x, y, FRONT + 0.03], half, DECK + 0.12, p.eave - 0.5, 5);
+   if (light) litPane(fr, GALLERY, pane, light, roomOf(p));
+   else darkPane(fr, pane, roomOf(p));
+-  fr.part("arch").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, m.trim, "flrd");
++  fr.part("keystone").box(mid - 0.1, mid + 0.1, p.eave - 0.56, p.eave - 0.3, FRONT, FRONT + 0.12, m.trim, "flrd");
+ };
+ 
+ /** The frame it stands on: posts and girders in the house's axes, a deck before the arches. */
+diff --git a/packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts b/packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts
+index c0ec354de..1674b3cd2 100644
+--- a/packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts
++++ b/packages/engine/src/renderer/mapcity/superstructure/types/kapsuly.ts
+@@ -132,7 +132,7 @@ const walls = (fr: SuperFrame, m: SuperColors, p: Plan, j: number): void => {
+   fr.part("seam").quad(...sideOn(far + s * 0.02, s, back, front, v1 - 0.34, v1 - 0.22), m.steel);
+   fr.quad(...sideOn(far + s * 0.02, s, back * 0.45 - 0.05, back * 0.45 + 0.05, v0, v1 - 0.34), m.steel);
+   if (top) return side(back, front, p.b, scale(m.skin, 0.8));
+-  fr.box(a, b, v0, v1, back, front, skin, left ? "l" : "r");
++  fr.part("flank").box(a, b, v0, v1, back, front, skin, left ? "l" : "r");
+   const n = Math.min(5, Math.floor((-back - 1.8) / p.b));
+   for (let i = 0; i < n; i++) {
+     if ((i * 3 + j * 2) % 7 === 4) continue;
